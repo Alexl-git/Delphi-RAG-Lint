@@ -24,7 +24,7 @@
     {
       "type": "cli",
       "verb": "allow",
-      "usage": "drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
+      "usage": "drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has; exit 1 and nothing written when lint reports no such finding on the line)",
       "flags": [
         {
           "name": "--fix-line",

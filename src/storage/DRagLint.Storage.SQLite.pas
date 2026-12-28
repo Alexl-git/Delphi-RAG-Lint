@@ -265,6 +265,13 @@ type
     Entries: TArray<TUnitUse>; // one per #include, System/SysInit and the unit itself dropped
   end;
 
+  { 2.11: a program whose main block declares variables, and the line of the first of them (ScopeMainBlock). }
+  TMainScope = record
+    FileId   : Int64  ;
+    ProgramId: Int64  ;
+    FirstLine: Integer;
+  end;
+
   /// <summary>2.9: a store that can keep the answers of its lookups by name for a check that writes nothing.</summary>
   /// <remarks>The rules ask for the same names again and again in one file. A write after KeepNameAnswers is not seen for a name that
   /// was asked before, so ForgetNameAnswers ends each check. One thread only, as the store itself.</remarks>
@@ -323,6 +330,9 @@ type
       FHasVariantPath        : Integer      ; { 1.63 FOLD-VREC (F8): -1 unprobed, 0 absent, 1 present -- see HasVariantPath }
       FHasCallEdgeKind       : Integer      ; { 1.68 READ168: 0 unprobed or absent (re-probed), 1 present -- see HasCallEdgeKind }
     FHasResolvedBy         : Integer      ; { 2.2 LSPS7P: as FHasCallEdgeKind, for call_edges.resolved_by }
+    FHasDispatchEdges      : Integer      ; { 2.11: as FHasCallEdgeKind, for the table dispatch_edges }
+    FCallersSql            : string       ; { 2.11: the statement of FindResolvedCallers, '' before its first call }
+    FCallersSqlShape       : Integer      ; { what FCallersSql was made for -- see CallersSqlShape }
     FDlOnly                : Boolean      ; { 2.2 LSPS7P: see DlOnly }
       FHasV163Tables         : Integer      ; { 1.63 EXT163-EMIT: -1 unprobed, 0 absent, 1 present -- see HasV163Tables }
       FHasCondFacts          : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasCondFacts }
@@ -498,6 +508,7 @@ type
         the unscoped path, so every existing consumer keeps today's semantics
         and only the indexing path that wrote through THIS instance is scoped. }
       FScopeFiles            : TDictionary<Int64 , Boolean>;
+      FMainScopes            : TArray<TMainScope>; { LoadMainScopes }
       FScopeAdopted          : Boolean; { 1.70 LIBSPEED: the files outside FScopeFiles came resolved -- see AdoptResolvedRows }
       FScopeNames            : TDictionary<string, Boolean>;
       { 1.52.1 INCR18 (GitHub #18): the names of the LOCALS and PARAMETERS this run removed or
@@ -1284,6 +1295,11 @@ type
       /// </remarks>
       procedure BindRefStream(const AUniverse, AKind, ASuffix: string;
         ABind: TRefBindFn; out ACandidates, ABound: Int64);
+      { 2.11: the program files whose main block declares a variable (or whose anonymous methods do), read once per resolve }
+      procedure LoadMainScopes;
+      { 2.11: gives ARef, which has no enclosing symbol, its program as scope when it stands in such a main block: at or
+        below the first of those variables. In memory only -- readers know a main block by its empty enclosing_symbol_id. }
+      procedure ScopeMainBlock(var ARef: TReference);
       /// <summary>2.7 EXTR27: a bare call whose name is bound to a value (`FWants(ARule)`, FWants a field, variable, local,
       /// parameter, property or typed constant of procedural type) reads that value: its refs row gets access_mode 'read'.
       /// The row stays a `call` and gets no call edge, for the routine it reaches is not known.</summary>
@@ -4123,7 +4139,7 @@ type
       /// <seealso cref="System.SysUtils.IntToStr"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function FindRefsNamingInFiles(const AFileIds: TArray<Int64>; const ALowerNames: TArray<string>): TArray<TReference>;
+      function FindRefsNamingInFiles(const AFileIds: TArray<Int64>; const ALowerNames: TArray<string>; AEnclosingId: Int64 = 0): TArray<TReference>;
       /// <returns><!-- drag-lint:auto -->Int64 -- Observed:
       /// FQCountSymbols.FieldByName('n').AsLargeInt.</returns>
       /// <remarks>
@@ -4803,6 +4819,8 @@ type
       /// <param name="AAlias">The call_edges alias of the statement.</param>
       /// <returns>The SQL term, with a trailing blank.</returns>
       function DlOnlyEdgeFilter(const AAlias: string): string;
+      function CallersSqlShape: Integer;
+      function CallersSql: string;
       /// <summary>2.2 LSPS7P (--dl-only, MCP dl_only): when True, FindResolvedCallers and FindCallersByName[WithContext]
       /// ignore every lsp edge (call_edges.resolved_by = 'lsp'), so find-callers, impact, context and usages answer
       /// exactly as on an index without DelphiLSP facts.</summary>
@@ -6395,7 +6413,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.FormsMap.TNavBuilder.ClassRefSitesFor (DRagLint.FormsMap.pas), DRagLint.FormsMap.TNavBuilder.DispatchCallers (DRagLint.FormsMap.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindDispatchLinks (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveDispatch (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists</para>
-      /// <para>Returns: TableExists('dispatch_edges')</para>
+      /// <para>Returns: FHasDispatchEdges = 1</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AbandonFileTx"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
@@ -7850,7 +7868,8 @@ end;
 
 function TSQLiteSymbolStore.HasDispatchEdges: Boolean;
 begin
-  Result:= TableExists('dispatch_edges');
+  if (FHasDispatchEdges = 0) or (FHasDispatchEdges < 0) and not FReadOnly then FHasDispatchEdges:= if TableExists('dispatch_edges') then 1 else -1; { as HasCallEdgeResolvedBy }
+  Result:= FHasDispatchEdges = 1;
 end;
 
 { ---- data_flows (taint wave T0, 2026-10-27) ----------------------------------
@@ -8470,7 +8489,7 @@ end;
 
 function TSQLiteSymbolStore.HasCallEdgeKind: Boolean;
 begin
-  if FHasCallEdgeKind <> 1 then FHasCallEdgeKind:= if CallEdgeKindExists(FConn) then 1 else 0;
+  if (FHasCallEdgeKind = 0) or (FHasCallEdgeKind < 0) and not FReadOnly then FHasCallEdgeKind:= if CallEdgeKindExists(FConn) then 1 else -1; { as HasCallEdgeResolvedBy }
   Result:= FHasCallEdgeKind = 1;
 end;
 
@@ -8481,7 +8500,9 @@ end;
 
 function TSQLiteSymbolStore.HasCallEdgeResolvedBy: Boolean;
 begin
-  if FHasResolvedBy <> 1 then FHasResolvedBy:= if ColumnExists('call_edges', 'resolved_by') then 1 else 0;
+  { 2.11: most indexes never get the column; asking again for each routine was a tenth of a walk over the callers. Nothing
+    adds it behind a read-only store. }
+  if (FHasResolvedBy = 0) or (FHasResolvedBy < 0) and not FReadOnly then FHasResolvedBy:= if ColumnExists('call_edges', 'resolved_by') then 1 else -1;
   Result:= FHasResolvedBy = 1;
 end;
 
@@ -17487,21 +17508,28 @@ begin
   Result.SQL.Text:= ASql;
 end;
 
-function TSQLiteSymbolStore.FindResolvedCallers(ATargetSymbolId: Int64): TArray<TResolvedCaller>;
+{ 2.11: the rows of FindResolvedCallers and FindDispatchLinks on a kept statement (below RawStatement); False when there is none. }
+function RawCallers(AConn: TFDConnection; var ACache: TObject; const ASql: string; ATargetId: Int64;
+  out ARows: TArray<TResolvedCaller>): Boolean; forward;
+function RawDispatchLinks(AConn: TFDConnection; var ACache: TObject; const ASql: string; ASymbolId: Int64;
+  out ARows: TArray<TDispatchLink>): Boolean; forward;
+
+{ What the statement of FindResolvedCallers depends on, as one number. }
+function TSQLiteSymbolStore.CallersSqlShape: Integer;
+begin
+  Result:= 1;
+  for var Has: Boolean in [HasMemberAccesses, HasRefHostBindings, HasCallEdgeKind, HasCallEdgeResolvedBy, FDlOnly] do
+    Result:= Result * 2 + Ord(Has);
+end;
+
+{ The statement of FindResolvedCallers; its one parameter is ?1. Columns: rcaEnclosing .. rcaResolvedBy, in that order. }
+function TSQLiteSymbolStore.CallersSql: string;
 var
-  Q   : TFDQuery              ;
-  List: TList<TResolvedCaller>;
-  R   : TResolvedCaller       ;
   MemberArm: string           ; { the member_accesses UNION arm, '' on a DB without the table }
   ValueArm : string           ; { the bound-USAGE UNION arm (enum reads, bound bare writes) }
   NoMemberAccess: string      ; { ValueArm's member_accesses exclusion, '' without the table }
   HostArm  : string           ; { 1.51.1 INC2: the ref_host_bindings UNION arm, '' without the table }
-  Owned    : Boolean          ; { 152b O6F: Q is a fresh query to free, not the cached statement }
 begin
-  List:= TList<TResolvedCaller>.Create;
-  Q:= nil;
-  Owned:= False;
-  try
     MemberArm:=
       if HasMemberAccesses then
         'UNION ALL ' +
@@ -17512,7 +17540,7 @@ begin
         'JOIN refs r ON r.id = ma.ref_id ' +
         'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
         'JOIN files f ON f.id = r.file_id ' +
-        'WHERE ma.member_symbol_id = :x OR (ma.accessor_kind = ''field'' AND ma.accessor_symbol_id = :x) '
+        'WHERE ma.member_symbol_id = ?1 OR (ma.accessor_kind = ''field'' AND ma.accessor_symbol_id = ?1) '
       else '';
 
     { 2026-09-23 (enum-value-ref-binding, owner ruling R-A): a BOUND USAGE -- a
@@ -17557,7 +17585,7 @@ begin
       'FROM refs r ' +
       'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
       'JOIN files f ON f.id = r.file_id ' +
-      'WHERE r.symbol_id = :x AND r.kind IN (''read'', ''member-access'', ''write'') ' +
+      'WHERE r.symbol_id = ?1 AND r.kind IN (''read'', ''member-access'', ''write'') ' +
       'AND NOT EXISTS (SELECT 1 FROM call_edges ce2 WHERE ce2.ref_id = r.id) ' +
       NoMemberAccess;
     { 1.51.1 INC2 (B10, owner ruling OQ18): a ref inside a multi-host code include that THIS host
@@ -17570,18 +17598,17 @@ begin
         'UNION ALL ' +
         'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ''certain'' AS confidence, ' +
         'CASE WHEN r.kind = ''write'' THEN ''write'' ' +
-        'WHEN (SELECT t.kind FROM symbols t WHERE t.id = :x) IN (''procedure'',''function'',''method'',''constructor'',''destructor'') THEN '''' ' +
+        'WHEN (SELECT t.kind FROM symbols t WHERE t.id = ?1) IN (''procedure'',''function'',''method'',''constructor'',''destructor'') THEN '''' ' +
         'ELSE ''read'' END AS mode, '''' AS arg_use, NULL AS edge_kind, NULL AS resolved_by ' +
         'FROM ref_host_bindings hb ' +
         'JOIN refs r ON r.id = hb.ref_id ' +
         'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
         'JOIN files f ON f.id = r.file_id ' +
-        'WHERE hb.symbol_id = :x AND r.symbol_id IS NULL AND r.kind IN (''call'', ''read'', ''member-access'', ''write'') ' +
+        'WHERE hb.symbol_id = ?1 AND r.symbol_id IS NULL AND r.kind IN (''call'', ''read'', ''member-access'', ''write'') ' +
         'AND NOT EXISTS (SELECT 1 FROM call_edges ce3 WHERE ce3.ref_id = r.id) '
       else '';
 
-    { 152b O6F: one prepared statement per shape for the store's lifetime (see CachedQuery). }
-    Q:= CachedQuery(
+    Result:=
       { Wrapped in a subquery: a compound SELECT may only ORDER BY a result
         column, and the confidence CASE below is an expression. }
       'SELECT * FROM (' +
@@ -17594,7 +17621,7 @@ begin
       'JOIN refs r ON r.id = ce.ref_id ' +
       'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
       'JOIN files f ON f.id = r.file_id ' +
-      'WHERE ce.target_symbol_id = :x ' +
+      'WHERE ce.target_symbol_id = ?1 ' +
       DlOnlyEdgeFilter('ce') +
       { 2026-09-16: PROPERTY / FIELD accesses. The member itself, and a FIELD
         that backs one of its accessors, are 'called' by every bound access --
@@ -17617,7 +17644,31 @@ begin
       // it will otherwise fall into the ELSE bucket (sorted last, alongside
       // 'ambiguous') rather than silently reordering the existing two.
       ') ORDER BY CASE confidence WHEN ''certain'' THEN 0 ELSE 1 END, encl_qname, ' +
-      'file_path COLLATE NOCASE, start_line, start_col', Owned); { 1.71 IDORDER: total, so no tie falls to row ids }
+      'file_path COLLATE NOCASE, start_line, start_col'; { 1.71 IDORDER: total, so no tie falls to row ids }
+end;
+
+function TSQLiteSymbolStore.FindResolvedCallers(ATargetSymbolId: Int64): TArray<TResolvedCaller>;
+var
+  Q   : TFDQuery              ;
+  List: TList<TResolvedCaller>;
+  R   : TResolvedCaller       ;
+  Owned    : Boolean          ; { 152b O6F: Q is a fresh query to free, not the cached statement }
+begin
+  { 2.11: asked once for each routine by many rules. The text is made once, and the rows are stepped without a TDataSet:
+    opening one costs more than the few rows of most answers. }
+  var Shape: Integer:= CallersSqlShape;
+  if Shape <> FCallersSqlShape then
+  begin
+    FCallersSql     := CallersSql;
+    FCallersSqlShape:= Shape;
+  end;
+  if RawCallers(FConn, FRawStmts, FCallersSql, ATargetSymbolId, Result) then Exit;
+  List:= TList<TResolvedCaller>.Create;
+  Q:= nil;
+  Owned:= False;
+  try
+    { 152b O6F: one prepared statement per shape for the store's lifetime (see CachedQuery). }
+    Q:= CachedQuery(FCallersSql.Replace('?1', ':x'), Owned);
     Q.ParamByName('x').AsLargeInt:= ATargetSymbolId;
     Q.Open;
     var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
@@ -18104,14 +18155,16 @@ begin
     NearCol:= 'base_symbol_id';
     FarCol := 'impl_symbol_id';
   end;
+  var Sql: string:=
+      'SELECT d.' + FarCol + ' AS far_id, s.qualified_name AS far_q, d.kind AS k, d.confidence AS c ' +
+      'FROM dispatch_edges d JOIN symbols s ON s.id = d.' + FarCol + ' ' +
+      'WHERE d.' + NearCol + ' = ?1 ORDER BY s.qualified_name, ' + SQL_BY_S_PATH + ', s.start_line, d.' + FarCol;
+  if RawDispatchLinks(FConn, FRawStmts, Sql, ASymbolId, Result) then Exit;
   List:= TList<TDispatchLink>.Create;
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:=
-      'SELECT d.' + FarCol + ' AS far_id, s.qualified_name AS far_q, d.kind AS k, d.confidence AS c ' +
-      'FROM dispatch_edges d JOIN symbols s ON s.id = d.' + FarCol + ' ' +
-      'WHERE d.' + NearCol + ' = :x ORDER BY s.qualified_name, ' + SQL_BY_S_PATH + ', s.start_line, d.' + FarCol;
+    Q.SQL.Text:= Sql.Replace('?1', ':x');
     Q.ParamByName('x').AsLargeInt:= ASymbolId;
     Q.Open;
     FldId:= Q.FieldByName('far_id');
@@ -20122,7 +20175,9 @@ type
     FRefs: array[TRawRefCol] of Integer;
     FKind    : string;       { the last kind text mapped: rows come in runs of one kind }
     FKindEnum: TSymbolKind;
+    FLast    : array[TRawSymbolCol] of string; { the texts of the row before, see RowText }
     function Text(ACol: Integer): string;
+    function RowText(ACol: TRawSymbolCol): string;
     function Int(ACol: Integer): Int64;
     function Int32Of(ACol: Integer): Integer;
     function ReadRow: TSymbol;
@@ -20137,6 +20192,8 @@ type
     function SymbolRows(ARows: TList<TSymbol>): Boolean;
     function RefRows(AFileId: Int64; out ARows: TArray<TReference>): Boolean;
     function UnplacedCallRows(AEnclosingSymbolId: Int64; out ARows: TArray<TReference>): Boolean;
+    function CallerRows(out ARows: TArray<TResolvedCaller>): Boolean;
+    function LinkRows(out ARows: TArray<TDispatchLink>): Boolean;
     function FactRows(ARows: TList<TSymbolFacts>): Boolean;
     function FirstText(out AText: string): Boolean;
   end;
@@ -20230,6 +20287,18 @@ begin
   SetString(Result, PChar(P), FLib.Fsqlite3_column_bytes(FStmt, ACol) div SizeOf(Char)); { *_text first: it converts to UTF-16 }
 end;
 
+{ 2.11: the text of a symbol column; the string of the row before when it says the same. The rows of a whole index repeat few texts
+  (section, modifiers, directives, the name asked for), and a rule may keep them all. }
+function TRawStatement.RowText(ACol: TRawSymbolCol): string;
+begin
+  if FCols[ACol] < 0 then Exit('');
+  var P: PByte:= FLib.Fsqlite3_column_text(FStmt, FCols[ACol]);
+  if P = nil then Exit('');
+  var Len: Integer:= FLib.Fsqlite3_column_bytes(FStmt, FCols[ACol]) div SizeOf(Char); { *_text first: it converts to UTF-16 }
+  if (Len <> Length(FLast[ACol])) or not CompareMem(P, PChar(FLast[ACol]), Len * SizeOf(Char)) then SetString(FLast[ACol], PChar(P), Len);
+  Result:= FLast[ACol];
+end;
+
 function TRawStatement.Int(ACol: Integer): Int64;
 begin
   Result:= if ACol < 0 then 0 else FLib.Fsqlite3_column_int64(FStmt, ACol); { NULL reads 0, as AsInteger does }
@@ -20252,25 +20321,25 @@ begin
   Result.Id    := Int(FCols[rcId]);
   Result.FileId:= Int(FCols[rcFileId]);
   Result.ParentId:= if IsNull(rcParentId) then -1 else Int(FCols[rcParentId]);
-  var K: string:= Text(FCols[rcKind]);
+  var K: string:= RowText(rcKind);
   if (FKind = '') or (K <> FKind) then
   begin
     FKindEnum:= TSymbolKind.FromText(K);
     FKind    := K;
   end;
   Result.Kind         := FKindEnum;
-  Result.Name         := Text(FCols[rcName]);
-  Result.QualifiedName:= Text(FCols[rcQName]);
-  Result.Signature    := Text(FCols[rcSignature]);
-  Result.Modifiers    := Text(FCols[rcModifiers]);
-  Result.Section      := Text(FCols[rcSection]);
-  Result.Heritage     := Text(FCols[rcHeritage]);
+  Result.Name         := RowText(rcName);
+  Result.QualifiedName:= RowText(rcQName);
+  Result.Signature    := RowText(rcSignature);
+  Result.Modifiers    := RowText(rcModifiers);
+  Result.Section      := RowText(rcSection);
+  Result.Heritage     := RowText(rcHeritage);
   Result.IsVirtual    := Int(FCols[rcIsVirtual]) <> 0;
   Result.IsHelper     := Int(FCols[rcIsHelper]) <> 0;
-  Result.PropAccess   := Text(FCols[rcPropAccess]);
-  Result.Directives   := Text(FCols[rcDirectives]);
+  Result.PropAccess   := RowText(rcPropAccess);
+  Result.Directives   := RowText(rcDirectives);
   Result.VisExplicit  := IsNull(rcVisExplicit) or (Int(FCols[rcVisExplicit]) <> 0);
-  Result.GenericParams:= Text(FCols[rcGenericParams]);
+  Result.GenericParams:= RowText(rcGenericParams);
   Result.IsClassMethod:= Int(FCols[rcIsClassMethod]) <> 0;
   Result.StartLine    := Int32Of(FCols[rcStartLine]);
   Result.StartCol     := Int32Of(FCols[rcStartCol]);
@@ -20312,7 +20381,7 @@ begin
     repeat
       Code:= FLib.Fsqlite3_step(FStmt);
       if Code <> SQLITE_ROW then Break;
-      if Count = Length(ARows) then SetLength(ARows, Max(FIRST_ROWS, 2 * Count));
+      if Count = Length(ARows) then SetLength(ARows, if Count = 0 then 1 else Max(FIRST_ROWS, 2 * Count)); { often one row }
       var R: ^TReference:= @ARows[Count];
       R.Id               := Int(FRefs[rrId]);
       R.SymbolId         := Int(FRefs[rrSymbol]);
@@ -20367,6 +20436,75 @@ begin
       R.ReceiverTypeText := Text(FRefs[rrRcvType]);
       R.ExternalTarget   := Text(FRefs[rrExtTarget]);
       R.ExternalKind     := Text(FRefs[rrExtKind]);
+      Inc(Count);
+    until False;
+  finally
+    FLib.Fsqlite3_reset(FStmt);
+    FDResetFPExc(FpExc);
+  end;
+  Result:= Code = SQLITE_DONE;
+  SetLength(ARows, if Result then Count else 0);
+end;
+
+{ FindResolvedCallers' row, field for field; the columns stand in the order of TCallerCol (CallersSql). }
+function TRawStatement.CallerRows(out ARows: TArray<TResolvedCaller>): Boolean;
+type
+  TCallerCol = (rcaEnclosing, rcaQName, rcaPath, rcaLine, rcaCol, rcaConfidence, rcaMode, rcaArgUse, rcaEdgeKind, rcaResolvedBy);
+const
+  FIRST_ROWS = 8;
+begin
+  ARows:= nil;
+  var Count: Integer:= 0;
+  var Code : Integer;
+  var FpExc: NativeUInt:= FDDisableFPExc;
+  try
+    repeat
+      Code:= FLib.Fsqlite3_step(FStmt);
+      if Code <> SQLITE_ROW then Break;
+      if Count = Length(ARows) then SetLength(ARows, Max(FIRST_ROWS, 2 * Count));
+      var R: ^TResolvedCaller:= @ARows[Count];
+      R.EnclosingSymbolId:= Int(Ord(rcaEnclosing));
+      R.EnclosingQName   := Text(Ord(rcaQName));
+      R.FullPath         := Text(Ord(rcaPath));
+      R.Location         := ExtractFileName(R.FullPath);
+      R.CallSiteLine     := Int32Of(Ord(rcaLine));
+      R.CallSiteCol      := Int32Of(Ord(rcaCol));
+      R.Confidence       := Text(Ord(rcaConfidence));
+      R.Mode             := Text(Ord(rcaMode));
+      R.ArgUse           := Text(Ord(rcaArgUse));
+      R.EdgeKind         := Text(Ord(rcaEdgeKind));
+      R.ResolvedBy       := Text(Ord(rcaResolvedBy));
+      Inc(Count);
+    until False;
+  finally
+    FLib.Fsqlite3_reset(FStmt);
+    FDResetFPExc(FpExc);
+  end;
+  Result:= Code = SQLITE_DONE;
+  SetLength(ARows, if Result then Count else 0);
+end;
+
+{ FindDispatchLinks' row: the other end's id and qualified name, the kind, the confidence. }
+function TRawStatement.LinkRows(out ARows: TArray<TDispatchLink>): Boolean;
+type
+  TLinkCol = (rlOther, rlQName, rlKind, rlConfidence);
+const
+  FIRST_ROWS = 8;
+begin
+  ARows:= nil;
+  var Count: Integer:= 0;
+  var Code : Integer;
+  var FpExc: NativeUInt:= FDDisableFPExc;
+  try
+    repeat
+      Code:= FLib.Fsqlite3_step(FStmt);
+      if Code <> SQLITE_ROW then Break;
+      if Count = Length(ARows) then SetLength(ARows, Max(FIRST_ROWS, 2 * Count));
+      var R: ^TDispatchLink:= @ARows[Count];
+      R.OtherId   := Int(Ord(rlOther));
+      R.OtherQName:= Text(Ord(rlQName));
+      R.Kind      := Text(Ord(rlKind));
+      R.Confidence:= Text(Ord(rlConfidence));
       Inc(Count);
     until False;
   finally
@@ -20477,6 +20615,37 @@ begin
     'SELECT r.* FROM refs r WHERE r.enclosing_symbol_id = ? AND r.kind = ' + QuotedStr(REF_KIND_CALL) + ' ' +
     'AND NOT EXISTS (SELECT 1 FROM call_edges ce WHERE ce.ref_id = r.id) ORDER BY r.start_line, r.start_col');
   Result:= (St <> nil) and St.Bind('', AEnclosingSymbolId, False) and St.UnplacedCallRows(AEnclosingSymbolId, ARows);
+end;
+
+{ 2.11: the row FindReferenceAt answers, by a kept statement; a rule asks it for every call of a file. False: ask through FireDAC. }
+function RawReferenceAt(AConn: TFDConnection; var ACache: TObject; AFileId: Int64; ALine, ACol: Integer; out ARow: TReference): Boolean;
+const
+  COL_PARAM = 3;
+begin
+  ARow:= Default(TReference);
+  var St: TRawStatement:= RawStatement(AConn, ACache, 'SELECT * FROM refs WHERE file_id = ?1 AND start_line = ?2 AND end_line = ?2' +
+    ' AND start_col <= ?3 AND end_col > ?3 ORDER BY end_col - start_col, symbol_id IS NULL, id LIMIT 1');
+  var Rows: TArray<TReference>;
+  Result:= (St <> nil) and St.BindIntAt(1, AFileId) and St.BindIntAt(2, ALine) and St.BindIntAt(COL_PARAM, ACol) and St.RefRows(AFileId, Rows);
+  if Rows = nil then Exit;
+  ARow:= Rows[0];
+  ARow.EnclosingSymbolId:= 0; { as the FireDAC way leaves it }
+end;
+
+function RawCallers(AConn: TFDConnection; var ACache: TObject; const ASql: string; ATargetId: Int64;
+  out ARows: TArray<TResolvedCaller>): Boolean;
+begin
+  ARows:= nil;
+  var St: TRawStatement:= RawStatement(AConn, ACache, ASql);
+  Result:= (St <> nil) and St.Bind('', ATargetId, False) and St.CallerRows(ARows);
+end;
+
+function RawDispatchLinks(AConn: TFDConnection; var ACache: TObject; const ASql: string; ASymbolId: Int64;
+  out ARows: TArray<TDispatchLink>): Boolean;
+begin
+  ARows:= nil;
+  var St: TRawStatement:= RawStatement(AConn, ACache, ASql);
+  Result:= (St <> nil) and St.Bind('', ASymbolId, False) and St.LinkRows(ARows);
 end;
 
 function TSQLiteSymbolStore.RawSymbolRows(const ASql, AName: string; AId: Int64; ABindName: Boolean;
@@ -20943,7 +21112,7 @@ begin
 end; // function
 
 function TSQLiteSymbolStore.FindRefsNamingInFiles(const AFileIds: TArray<Int64>;
-  const ALowerNames: TArray<string>): TArray<TReference>;
+  const ALowerNames: TArray<string>; AEnclosingId: Int64): TArray<TReference>;
 var
   Q     : TFDQuery         ;
   List  : TList<TReference>;
@@ -20971,7 +21140,8 @@ begin
     Q.SQL.Text:=
       'SELECT id, symbol_id, file_id, kind, name_text, start_line, start_col, end_line, end_col, ' +
       '       enclosing_symbol_id, receiver_text FROM refs ' +
-      'WHERE file_id IN (' + Ids + ') AND (lower(name_text) IN (' + Names + ') OR ' +
+      'WHERE ' + (if AEnclosingId = 0 then 'file_id' else Format('enclosing_symbol_id = %d AND +file_id', [AEnclosingId])) +
+      ' IN (' + Ids + ') AND (lower(name_text) IN (' + Names + ') OR ' +
       '  (receiver_text IS NOT NULL AND lower(trim(CASE WHEN instr(receiver_text, ''<'') > 0 ' +
       '     THEN substr(receiver_text, 1, instr(receiver_text, ''<'') - 1) ELSE receiver_text END, ' +
       '     '' '' || char(9) || char(10) || char(13))) IN (' + Names + '))) ' +
@@ -21086,6 +21256,7 @@ var
 begin
   Result:= Default(TReference);
   if AFileId <= 0 then Exit;
+  if RawReferenceAt(FConn, FRawStmts, AFileId, ALine, ACol, Result) then Exit;
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
@@ -26925,6 +27096,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       { Answers an id or 0. Every decline is counted by reason inside the
         resolver (AResolver.EnumStats) and printed on the stage's log line --
         a decline writes nothing, so the counters are its only trace. }
@@ -27023,6 +27195,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       { Every decline is counted by reason inside the resolver (ParenlessStats)
         and printed on the stage's log line -- a decline writes nothing. }
       Edge:= AResolver.ResolveParenlessRead(Ref, Reason);
@@ -27143,6 +27316,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       { Every decline is counted by reason inside the resolver (MemberReadStats). }
       Edge:= AResolver.ResolveBareMemberRead(Ref, Reason);
       if Edge.TargetSymbolId > 0 then
@@ -27211,6 +27385,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       { Every decline is counted by reason inside the resolver (WriteStats) and
         printed on the stage's log line -- a decline writes nothing. }
       { E-USE-EDGES-PHASE2: a property/field target also records its use --
@@ -27295,6 +27470,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       Id:= AResolver.ResolveBareValueRead(Ref, Reason);
       if Id > 0 then
       begin
@@ -27395,6 +27571,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       Target:= AResolver.ResolveLibraryRead(Ref, XKind);
       { a write stores into a variable, field or property: a routine target (a call, a proc value)
         is not what the site does }
@@ -27482,6 +27659,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       Target:= AResolver.ResolveLibraryTypeUse(Ref, XKind);
       if Target <> '' then
       begin
@@ -27506,6 +27684,35 @@ begin
 end;
 
 { B-31 + X6: the loop the identity-only streams share. The contract lives on the declaration. }
+procedure TSQLiteSymbolStore.LoadMainScopes;
+begin
+  FMainScopes:= nil;
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.Open('SELECT p.file_id, p.id, min(c.start_line) AS line FROM files f JOIN symbols p ON p.file_id = f.id AND p.kind = ''program'' ' +
+      'JOIN symbols c ON c.parent_id = p.id AND c.kind IN (''local_var'', ''param'') WHERE f.path NOT LIKE ''%.pas'' GROUP BY p.file_id, p.id');
+    while not Q.Eof do
+    begin
+      var Scope: TMainScope;
+      Scope.FileId:= Q.Fields[0].AsLargeInt;
+      Scope.ProgramId:= Q.Fields[1].AsLargeInt;
+      Scope.FirstLine:= Q.Fields[2].AsInteger;
+      FMainScopes:= FMainScopes + [Scope];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure TSQLiteSymbolStore.ScopeMainBlock(var ARef: TReference);
+begin
+  for var I: Integer:= 0 to High(FMainScopes) do
+    if (FMainScopes[I].FileId = ARef.FileId) and (ARef.StartLine >= FMainScopes[I].FirstLine) then
+      ARef.EnclosingSymbolId:= FMainScopes[I].ProgramId;
+end;
+
 procedure TSQLiteSymbolStore.BindRefStream(const AUniverse, AKind, ASuffix: string;
   ABind: TRefBindFn; out ACandidates, ABound: Int64);
 var
@@ -27544,6 +27751,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       Id:= ABind(Ref, Reason);
       if Id > 0 then
       begin
@@ -27919,7 +28127,7 @@ begin
       Ref.StartLine:= FLine.AsInteger;
       Ref.StartCol := FCol.AsInteger;
       if not FSym.IsNull then Ref.SymbolId:= FSym.AsLargeInt;
-      if not FEncl.IsNull then Ref.EnclosingSymbolId:= FEncl.AsLargeInt;
+      if FEncl.IsNull then ScopeMainBlock(Ref) else Ref.EnclosingSymbolId:= FEncl.AsLargeInt;
       if not FRcv.IsNull then Ref.ReceiverText:= FRcv.AsString;
       var RcvTypeId: Int64:= if FRcvId.IsNull then 0 else FRcvId.AsLargeInt;
       var RcvTypeText: string:= if FRcvText.IsNull then '' else FRcvText.AsString;
@@ -28952,6 +29160,7 @@ begin
   TReadBound     := 0;
   Streamed:= 0;
   SourceShaClear; { 2.3 SHA2X23: a new calls -> dispatch -> indirect chain; the three resolvers share one hash per call-site file }
+  LoadMainScopes;
   Resolver:= TCallResolver.Create(Self, AExtraStores); // prepare name/scope maps ONCE
   except
     FConn.Rollback;
@@ -29207,7 +29416,8 @@ begin
         Ref.EndLine  := LEnd_lineField.AsInteger;
         Ref.EndCol   := LEnd_colField.AsInteger;
         if not LEnclosing_symbol_idField.IsNull then
-          Ref.EnclosingSymbolId:= LEnclosing_symbol_idField.AsLargeInt;
+          Ref.EnclosingSymbolId:= LEnclosing_symbol_idField.AsLargeInt
+        else ScopeMainBlock(Ref);
         { T-11: the receiver the PARSER recorded (or a previous resolve wrote);
           ResolveOne prefers it over re-reading the source line. NULL -> ''. }
         if not LReceiver_textField.IsNull then

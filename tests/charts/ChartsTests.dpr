@@ -131,6 +131,7 @@ uses
   , DRagLint.Charts.Q.Hotspots in '..\..\src\charts\DRagLint.Charts.Q.Hotspots.pas'
   , DRagLint.Charts.Q.ChangeCoupling in '..\..\src\charts\DRagLint.Charts.Q.ChangeCoupling.pas'
   , DRagLint.Charts.Q.KnowledgeMap in '..\..\src\charts\DRagLint.Charts.Q.KnowledgeMap.pas'
+  , DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas'
   , DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas'
   , DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas'
   , DRagLint.Charts.Q.ContainerMap in '..\..\src\charts\DRagLint.Charts.Q.ContainerMap.pas'
@@ -347,7 +348,8 @@ uses
   DRagLint.Report.KnowledgeText in '..\..\src\report\DRagLint.Report.KnowledgeText.pas',
   DRagLint.Report.RoutineHistory in '..\..\src\report\DRagLint.Report.RoutineHistory.pas',
   DRagLint.Report.RoutineHistoryStore in '..\..\src\report\DRagLint.Report.RoutineHistoryStore.pas',
-  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas';
+  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas',
+  DRagLint.Refactor.UnitDirectives in '..\..\src\refactor\DRagLint.Refactor.UnitDirectives.pas';
 
 const
   EXIT_FAILED = 1;

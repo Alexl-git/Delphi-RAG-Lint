@@ -29,9 +29,41 @@ show the rest: the parent does not grow along that axis, or the control is tied 
   With `AutoSize` the stored size counts too: a text that is wider only with the font of this computer is not reported.
 * Another graphic control (an icon, for example) is reported only when it lies wholly outside, because what it draws is not known.
 * One pixel is not reported. The size of a tab sheet comes from the `DesignSize` that Delphi stores for it or for another page of the same page control. Without one it is
-  calculated, so there 10 px are needed, and the message says "about".
+  calculated from the page control and the height of its tabs, as measured on drawn page controls.
 * A control of an ancestor form or a frame is reported there, and in the heir when the heir moves it.
 * A frame that a form makes smaller than its content gives one finding, at the frame: its controls fit in the file of the frame and end outside it here.
+
+## Buttons at the window border
+
+Since 2.11. A form that stores its outer size, `Width` and `Height`, has less room inside than it was drawn with, because the frame of a window has become wider and its title higher. A form without
+`ClientWidth` and `ClientHeight` that was drawn on Windows XP is 8 px narrower and 12 px lower inside on Windows 10 and 11, and a button at the right or lower edge is cut off:
+
+```text
+CloseButton (TButton) is cut off when the window opens: 5 px past the right edge and 4 px past the bottom edge of OrderForm (TOrderForm). The file stores the outer size, 640 x 427 px, of which Windows 10 and 11 leave 624 x 388 px inside: up to 8 px less in width and 12 px less in height than Windows XP left.
+```
+
+What the frame takes, measured with forms of Delphi 13 on Windows 11:
+
+| Screen scale | Frame of a sizeable window, width x height |
+|---|---|
+| 100 % | 16 x 39 |
+| 125 % | 18 x 47 |
+| 150 % | 22 x 56 |
+| 175 % | 24 x 64 |
+| 200 % | 26 x 71 |
+
+A line of menu takes 20 px more at 100 %. `bsNone` takes nothing. A window that cannot be sized takes 16 x 39 too, or 6 x 29 when the program is marked for a Windows before Vista.
+
+* Only buttons are looked at, on the form itself or on panels and pages that follow its size.
+* A button that ends outside is cut off. One that ends less than 4 px from the border is too close; the option `border_distance` changes that number.
+* When the form scrolls, the message says that it opens with scroll bars. These take 17 px more, which the numbers do not contain.
+* A button that is tied to the right or bottom moves with the edge and is not reported.
+* `drag-lint form-realign` repairs such a form: [how](form-realign#buttons-at-the-window-border).
+
+The numbers come from Delphi 13. A program built with Delphi 5 was not opened, and the scales above 100 % were measured in windows made for that scale, not on such a screen.
+
+Checked on 26 sets of form files: 170 findings in 111 files. The forms were opened with the VCL on a hidden desktop. For 161 findings the form could be loaded: 153 have exactly the numbers of the real window, 6 differ by the scroll
+bar only, and 2 by one pixel. The other 9 were not compared.
 
 ## Before a font change
 

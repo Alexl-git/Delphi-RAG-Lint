@@ -19,7 +19,7 @@ type
   TDLV171AllowHeaderTest = class
   strict private
     FWork: string;
-    function Allow(const pFile, pNeedle: string): TArray<string>;
+    function Allow(const pFile, pNeedle: string; const pRule: string = 'concat-in-loop'): TArray<string>;
     function Prepare(const pName, pBody: string): string;
   public
     /// <summary>Creates the scratch folder.</summary>
@@ -60,7 +60,7 @@ end;
 end.
 ''';
 
-  RULE = 'concat-in-loop';
+  RULE_FOR = 'magic-literal'; { the 42 of the "for" line }
 
 procedure TDLV171AllowHeaderTest.SetupFixture;
 begin
@@ -78,39 +78,39 @@ begin
   TT2a1.Put(Result, Format(HEAD, [pName, pBody.Replace('@OK@', 'dl:ok')]));
 end;
 
-function TDLV171AllowHeaderTest.Allow(const pFile, pNeedle: string): TArray<string>;
+function TDLV171AllowHeaderTest.Allow(const pFile, pNeedle: string; const pRule: string): TArray<string>;
 begin
   var L: Integer:= TT2a1.LineOf(TT2a1.GetLines(pFile), pNeedle);
-  Assert.AreEqual(0, TDLEngine.Run(['allow', pFile, '--fix-line', IntToStr(L), '--fix-rule', RULE, '--apply'], FWork).ExitCode, 'allow exit');
+  Assert.AreEqual(0, TDLEngine.Run(['allow', pFile, '--fix-line', IntToStr(L), '--fix-rule', pRule, '--apply'], FWork).ExitCode, 'allow exit');
   Result:= TT2a1.GetLines(pFile);
 end;
 
 procedure TDLV171AllowHeaderTest.ForDoBodyMarkerKept;
 begin
   var F: string:= Prepare('hdA',
-    '  for I := Low(AItems) to High(AItems) do' + sLineBreak +
-    '    Str := Str + AItems[I]; // @OK@ concat-in-loop@0001 -- REVIEWED x: body');
+    '  for I := 42 to High(AItems) do' + sLineBreak +
+    '    Str := Str + AItems[I]; // @OK@ magic-literal@0001 -- REVIEWED x: body');
   var Before: TArray<string>:= TT2a1.GetLines(F);
-  var After: TArray<string>:= Allow(F, 'for I :=');
+  var After: TArray<string>:= Allow(F, 'for I :=', RULE_FOR);
   var L: Integer:= TT2a1.LineOf(Before, 'REVIEWED x: body');
   Assert.AreEqual(Before[L - 1], After[L - 1], 'the body''s marker must stay byte for byte');
   var H: string:= After[TT2a1.LineOf(After, 'for I :=') - 1];
-  Assert.IsTrue(H.Contains('dl:ok ' + RULE + '@'), 'POSITIVE CONTROL: the header got a marker');
+  Assert.IsTrue(H.Contains('dl:ok ' + RULE_FOR + '@'), 'POSITIVE CONTROL: the header got a marker');
   Assert.IsFalse(H.Contains('REVIEWED x: body'), 'the header''s marker must not be the body''s');
 end;
 
 procedure TDLV171AllowHeaderTest.ForDoBeginBodyMarkerKept;
 begin
   var F: string:= Prepare('hdB',
-    '  for I := Low(AItems) to High(AItems) do' + sLineBreak +
+    '  for I := 42 to High(AItems) do' + sLineBreak +
     '  begin' + sLineBreak +
-    '    Str := Str + AItems[I]; // @OK@ concat-in-loop@0001 -- REVIEWED x: body' + sLineBreak +
+    '    Str := Str + AItems[I]; // @OK@ magic-literal@0001 -- REVIEWED x: body' + sLineBreak +
     '  end;');
   var Before: TArray<string>:= TT2a1.GetLines(F);
-  var After: TArray<string>:= Allow(F, 'for I :=');
+  var After: TArray<string>:= Allow(F, 'for I :=', RULE_FOR);
   var L: Integer:= TT2a1.LineOf(Before, 'REVIEWED x: body');
   Assert.AreEqual(Before[L - 1], After[L - 1], 'the body''s marker must stay byte for byte');
-  Assert.IsTrue(After[TT2a1.LineOf(After, 'for I :=') - 1].Contains('dl:ok ' + RULE + '@'), 'POSITIVE CONTROL: the header got a marker');
+  Assert.IsTrue(After[TT2a1.LineOf(After, 'for I :=') - 1].Contains('dl:ok ' + RULE_FOR + '@'), 'POSITIVE CONTROL: the header got a marker');
 end;
 
 procedure TDLV171AllowHeaderTest.WrappedStatementStillSupersedes;

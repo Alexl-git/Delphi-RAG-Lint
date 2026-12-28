@@ -1,5 +1,12 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV311CensusMovableTest.EditedUnitGivesNoFinding
+TDLTV311CensusMovableTest.MovableIsReported
+TDLTV311CensusMovableTest.TouchedUnitIsStillJudged
+TDLTV311CensusPagesTest.ConsoleKnowsTheCommand
+TDLTV311CensusPagesTest.Gui_ConsoleOpensTheLine
+TDLTV311CensusPagesTest.MenuEntry
+TDLTV311CensusPagesTest.PluginCommandLine
 TDLTV311CensusReportTest.ClassFilter
 TDLTV311CensusReportTest.CodeUses
 TDLTV311CensusReportTest.ComponentsAndForms
@@ -20,6 +27,8 @@ TDLTV311CensusReportTest.FitTargetInTwoUnits
 TDLTV311CensusReportTest.FitWithoutLoss
 TDLTV311CensusReportTest.FolderOnly
 TDLTV311CensusReportTest.FromTheIndexAlone
+TDLTV311CensusReportTest.HtmlFit
+TDLTV311CensusReportTest.HtmlPage
 TDLTV311CensusReportTest.NamelessAndTraps
 TDLTV311CensusReportTest.OutputFile
 TDLTV311CensusReportTest.PlacesOnDemand
@@ -35,6 +44,7 @@ TDLTV311CensusReportTest.WithoutIndex
 	.fit without class
 	.no such index
 	.nothing to read
+	.two formats
 	.two groupings
 	.unknown flag
 TDLTV311CensusScaffoldTest.AllPathsOnDemand
@@ -43,8 +53,13 @@ TDLTV311CensusScaffoldTest.AllPathsOnDemand
 	.to
 	.two units
 	.wrong unit
+TDLTV311CensusScaffoldTest.DepthLimitIsNamed
+TDLTV311CensusScaffoldTest.OwnedComponentIsWalked
 TDLTV311CensusScaffoldTest.PropTreeNamesCandidates
+TDLTV311CensusScaffoldTest.PublicObjectsAreNotWalked
+TDLTV311CensusScaffoldTest.ReferencesAreNotWalked
 TDLTV311CensusScaffoldTest.RuntimeHopsAreNotWalked
+TDLTV311CensusScaffoldTest.TooManyPathsLowerTheDepth
 TDLTV311CensusScaffoldTest.UnknownClassStaysShort
 TDLTV311CensusScaffoldTest.UnusedIsLeftOut
 @TDLTV311CensusScaffoldTest.UsedLine

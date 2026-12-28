@@ -254,7 +254,8 @@ begin
       pRec.Add(S, False, 'the mutant was built (4 lines dropped): dropped=' + Dropped.ToString + ' ' + Errors(Mcl));
 end;
 
-/// runs a SERVER test exe with the private embedded Firebird in the environment
+/// runs a SERVER test exe with the private embedded Firebird in the environment. Its lock folder stays the one all Firebirds of
+/// the computer share: with another one Firebird refuses to start beside a running server ('Wrong file for memory mapping')
 function RunServer(const pExe, pEmbed, pFdb, pDdl: string): string;
 begin
   try
@@ -313,7 +314,8 @@ begin
   var Mb: string:= Base.Replace('      Result:= not FQryLoad.IsEmpty;'#13#10'      if Result then'#13#10'        ReadRow(pObj);',
     '      Result:= not FQryLoad.IsEmpty;'#13#10'      ReadRow(pObj);');
   var Built: Boolean;
-  var Out3: string:= ServerMutant(pFx, pStubs, pO, pSrv, pTd, 'srvmutant', 'uMicServerDataService.PAS', Mb, Embed, Fdb, Ddl, Built);
+  { a database of its own for each mutant: one broken file is one red check }
+  var Out3: string:= ServerMutant(pFx, pStubs, pO, pSrv, pTd, 'srvmutant', 'uMicServerDataService.PAS', Mb, Embed, pFx.P('orm3.fdb'), Ddl, Built);
   pRec.Add('S3', (Mb <> Base) and Built and FailedWith(Out3, 'TServerLoadNULTests.LoadMissLeavesObjectUnchanged', 'changed column')
     and FailedWith(Out3, 'TServerLoadENTests.LoadMissLeavesObjectUnchanged', 'changed column'), 'changed=' + (Mb <> Base).ToString + ' ' + Ctx(Out3));
   // S4 (the NULL test can pass): a uNUL_SERVER whose WriteParams binds NULL for an empty column
@@ -324,7 +326,7 @@ begin
     .Replace('Set1Byte(FQrySave.Params[4], pObj.STATUS.ToByte);',
     'if pObj.STATUS.ToByte = 0 then FQrySave.Params[4].Clear else Set1Byte(FQrySave.Params[4], pObj.STATUS.ToByte);');
   var NRepl: Integer:= TRegEx.Matches(Sg, '\.Clear else ').Count;
-  var Out4: string:= ServerMutant(pFx, pStubs, pO, pSrv, pTd, 'srvnull', 'uNUL_SERVER.PAS', Sg, Embed, Fdb, Ddl, Built);
+  var Out4: string:= ServerMutant(pFx, pStubs, pO, pSrv, pTd, 'srvnull', 'uNUL_SERVER.PAS', Sg, Embed, pFx.P('orm4.fdb'), Ddl, Built);
   pRec.Add('S4', (NRepl = CLEAR_REPLACES) and Built and C4Rx(Out4, '(?m)^23 passed, 1 failed\r?$')
     and FailedWith(Out4, 'TServerLoadENTests.NullSurvivesLoadSave', 'NULL column STATUS')
     and not FailedWith(Out4, 'TServerLoadNULTests.NullSurvivesLoadSave', 'NULL column'), 'replaced=' + NRepl.ToString + ' ' + Ctx(Out4));

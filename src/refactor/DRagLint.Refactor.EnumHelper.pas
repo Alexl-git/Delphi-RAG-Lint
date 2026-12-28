@@ -128,6 +128,8 @@ type
     /// `(...)` member list so the type-definition `T&lt;Enum> = (` equals sign
     /// is never mistaken for a member ordinal assignment.</summary>
     HasExplicitOrdinal: Boolean;
+    /// <summary>`TKind.` for an enum under `{$SCOPEDENUMS ON}`, whose members have no other name; else ''.</summary>
+    MemberPrefix: string;
   end;
 
   /// <summary>Result of the GENERATE stage: the synthesized Object Pascal
@@ -329,8 +331,11 @@ type
 implementation
 
 uses
+  System.RegularExpressions,
   DRagLint.Core.Model,
-  DRagLint.Core.Encoding;
+  DRagLint.Core.Encoding,
+  DRagLint.Core.DelphiName,
+  DRagLint.Refactor.UnitDirectives;
 
 { Reads the 1-based AStartLine..AEndLine (inclusive) span of AFilePath, joined
   with a single space between lines, so a multi-line enum declaration (real
@@ -506,7 +511,7 @@ var
   begin
     ASb.AppendLine('  case ' + ACaseExpr + ' of');
     for LM in AResolve.Members do
-      ASb.AppendLine('    Ord(' + LM + '): Result := ' + LM + ';');
+      ASb.AppendLine('    Ord(' + AResolve.MemberPrefix + LM + '): Result := ' + AResolve.MemberPrefix + LM + ';');
     ASb.AppendLine('  else');
     ASb.AppendLine('    Result := ' + FirstMember + ';');
     ASb.AppendLine('  end;');
@@ -516,7 +521,7 @@ begin
   Result:= Default(TEnumHelperGen);
   EnumName  := AResolve.EnumName;
   HelperName:= EnumName + 'Helper';
-  FirstMember:= if Length(AResolve.Members) > 0 then AResolve.Members[0] else '';
+  FirstMember:= if Length(AResolve.Members) > 0 then AResolve.MemberPrefix + AResolve.Members[0] else '';
   WantsDesc := AResolve.DescArrayName <> '';
 
   DeclSb:= TStringBuilder.Create;
@@ -604,7 +609,7 @@ begin
       begin
         BodySb.AppendLine('  case Self of');
         for M in AResolve.Members do
-          BodySb.AppendLine('    ' + M + ': Result := ''' + M + ''';');
+          BodySb.AppendLine('    ' + AResolve.MemberPrefix + M + ': Result := ''' + M + ''';');
         BodySb.AppendLine('  else');
         BodySb.AppendLine('    Result := '''';');
         BodySb.AppendLine('  end;');
@@ -632,9 +637,9 @@ begin
         begin
           M:= AResolve.Members[MemberIdx];
           if MemberIdx = 0 then
-            BodySb.AppendLine('  if AValue = ''' + M + ''' then Result := ' + M)
+            BodySb.AppendLine('  if AValue = ''' + M + ''' then Result := ' + AResolve.MemberPrefix + M)
           else
-            BodySb.AppendLine('  else if AValue = ''' + M + ''' then Result := ' + M);
+            BodySb.AppendLine('  else if AValue = ''' + M + ''' then Result := ' + AResolve.MemberPrefix + M);
         end;
         BodySb.AppendLine('  else');
         BodySb.AppendLine('    Result := ' + FirstMember + ';');
@@ -685,6 +690,17 @@ begin
     T:= LowerCase(Trim(ALines[I]));
     if T = 'implementation' then Exit(I + 1); { 1-based }
   end;
+end;
+
+{ The line above the first routine after AFrom, or above the end of the unit: a word of the list at the start of a line, no comment
+  open there. The comment lines on top of the routine stay with it. }
+function LineAboveFirstRoutine(const ALines: TStringList; AFrom: Integer): Integer;
+begin
+  var Code: TArray<string>:= BlankedCode(ALines.Text).Replace(#13#10, #10).Split([#10]);
+  Result:= AFrom;
+  while (Result < ALines.Count) and
+    not TNameRegEx.IsMatch(Code[Result], '^(class\s+)?(procedure|function|constructor|destructor|operator|initialization|finalization|begin|end\s*\.)(?!\w)', [roIgnoreCase]) do Inc(Result);
+  while (Result > AFrom) and ALines[Result - 1].TrimLeft.StartsWith('//') do Dec(Result);
 end;
 
 { Prefixes AIndent onto every line of ABlock (CRLF- or LF-joined, as produced
@@ -811,6 +827,7 @@ begin
     if (AToStringMode = tsmRtti) and Res.HasExplicitOrdinal then
       EffectiveToStringMode:= tsmCase;
 
+    if ScopedEnumsAt(Lines.ToStringArray, Res.EnumEndLine) then Res.MemberPrefix:= Res.EnumName + '.';
     Gen:= Generate(Res, AMethods, EffectiveToStringMode);
 
     { Indentation for the decl: match the enum's own declaration line (the
@@ -915,6 +932,22 @@ begin
       line; UsesPrefix (set above) is a fresh 'uses System.TypInfo;' block
       prepended only when the unit had no implementation uses clause to
       extend instead. }
+    { 2.11 REFACT311: an enum of the implementation section is declared below that place; its bodies go above the first routine after it. }
+    if Res.EnumEndLine > BodiesLine then
+    begin
+      if UsesPrefix <> '' then
+      begin
+        UsesEdit:= Default(TTextEdit);
+        UsesEdit.FilePath:= Res.EnumFilePath;
+        UsesEdit.Kind    := tekInsertLines;
+        UsesEdit.Line    := BodiesLine;
+        UsesEdit.Text    := UsesPrefix.TrimRight;
+        Edits:= Edits + [UsesEdit];
+        UsesPrefix:= '';
+      end;
+      BodiesLine:= LineAboveFirstRoutine(Lines, Res.EnumEndLine);
+    end;
+
     BodiesEdit:= Default(TTextEdit);
     BodiesEdit.FilePath:= Res.EnumFilePath;
     BodiesEdit.Kind    := tekInsertLines;

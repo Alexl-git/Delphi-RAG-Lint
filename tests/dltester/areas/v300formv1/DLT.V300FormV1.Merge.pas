@@ -63,8 +63,8 @@ type
     [TestCase('page control resized by the heir', 'AreaHeirUnit|OwnSheet|4,24,176,116|0,0,172,92', '|')]
     [TestCase('not mentioned by the heir', 'AreaHeirUnit|FlatSheet|4,6,196,116|0,0,192,110', '|')]
     procedure StoredAreas(const pUnit, pKey, pBounds, pClient: string);
-    /// <summary>Tabs at a side: the place of the page is not known, although its area is stored.</summary>
-    [Test] procedure SideTabsStayNotKnown;
+    /// <summary>Tabs at a side: the page has the size that a line of the font leaves for it, whatever the file stores.</summary>
+    [Test] procedure SideTabsTakeALineOfTheFont;
     /// <summary>Values of the ancestor count: Align, BorderStyle, a caption; Visible of the heir too.</summary>
     [Test] procedure ValuesOfAll;
     /// <summary>A value names the file and line it is written in; an object the asked form when that mentions it.</summary>
@@ -152,11 +152,10 @@ begin
   Assert.AreEqual(pClient, Show(Obj(pKey).Client), 'client area');
 end;
 
-procedure TDLV300FormMergeTest.SideTabsStayNotKnown;
+procedure TDLV300FormMergeTest.SideTabsTakeALineOfTheFont;
 begin
   Load('AreaUnit');
-  Assert.IsFalse(Obj('SideSheet').Bounds.Known);
-  Assert.Contains(Notes, 'TabPosition = tpLeft of SideTabs changes the tabs');
+  Assert.AreEqual('24,4,196,116', Show(Obj('SideSheet').Bounds), 'as a page control with Tahoma 8 gives it, measured in a program; the 170 x 112 of the file are not used');
 end;
 
 procedure TDLV300FormMergeTest.ValuesOfAll;

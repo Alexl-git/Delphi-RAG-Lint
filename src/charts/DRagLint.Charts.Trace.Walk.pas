@@ -314,7 +314,13 @@ type
   private
     FItems: TObjectList<TTraceItem>;
     FConds: TObjectList<TTraceChild>;
+    FFolded: TArray<string>;
   public
+    /// <summary>The routines of the RTL that the walked routine itself calls only to compute something, one entry per call; they are no steps.</summary>
+    property Folded: TArray<string> read FFolded write FFolded;
+    /// <summary>What a reader is told about the folded calls.</summary>
+    /// <returns>`2 calls of the RTL not listed: Format, Trim`; empty when there is none.</returns>
+    function FoldedText: string;
     /// <summary>The trace items, in walk order; owned.</summary>
     property Items: TObjectList<TTraceItem> read FItems write FItems;
     /// <summary>The pending conditions for the caller's CALLS step; owned.</summary>
@@ -907,8 +913,9 @@ type
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.CountRows"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
+    /// <param name="pPath">The file of the routine: a routine of the RTL that only computes is no step and yields nothing.</param>
     function DryYield(pSide: TTraceSide; pId, pDepth: Integer; pVisited: TDictionary<Integer, Byte>; pDry: TTraceContext;
-      out pAny: Boolean): Integer;
+      const pPath: string; out pAny: Boolean): Integer;
     /// <summary><!-- drag-lint:auto sum -->New-OmitStep: the OMITS disclosure (T5-R1)</summary>
     /// <param name="pRecs"><!-- drag-lint:auto type -->const TArray&lt;TOmitRec&gt;</param>
     /// <returns><!-- drag-lint:auto type -->TTraceItem</returns>
@@ -1298,6 +1305,12 @@ type
 /// </remarks>
 function BoundaryLikes(const pPattern: string): string;
 
+/// <summary>A note of a CALLS step with the folded calls of its routine behind it.</summary>
+/// <param name="pNote">The note; may be empty.</param>
+/// <param name="pSub">The walk of the called routine.</param>
+/// <returns>The note, with `, 2 calls of the RTL not listed: Format, Trim` when there are such calls.</returns>
+function WithFolded(const pNote: string; pSub: TWalkResult): string;
+
 /// <summary>The stream format a `SaveToStream(&lt;stream&gt;, &lt;format&gt;)` call names.</summary>
 /// <param name="pRawLine">One raw source line.</param>
 /// <returns>The last argument when it is one plain identifier, as written; '' otherwise.</returns>
@@ -1377,6 +1390,8 @@ const
   STAMP_FORMAT = 'yyyy-mm-dd"T"hh:nn"Z"';
   STAMP_NONE = 'unstamped';
   COMMIT_CALLS: array[0..1] of string = ('CommitUpdates', 'Commit');
+  RTL_UNITS: TArray<string> = ['System', 'SysUtils', 'Classes', 'StrUtils', 'Math', 'DateUtils', 'Variants', 'Types', 'IniFiles', 'Contnrs'];
+  FOLDED_NAMES_MAX = 6;
   BRANCH_FORMS: array[0..1] of string = ('inline', 'block');
   SIDE_THEN = 'then';
   SIDE_ELSE = 'else';
@@ -1665,6 +1680,33 @@ begin
       Result.Seen.AddOrSetValue(P.Key, P.Value);
 end;
 
+function TWalkResult.FoldedText: string;
+begin
+  Result:= '';
+  if Length(FFolded) = 0 then
+    Exit;
+  var Names: TArray<string>:= [];
+  for var N in FFolded do
+    if not InNames(N, Names) then
+      Names:= Names + [N];
+  var Shown:= string.Join(', ', Copy(Names, 0, FOLDED_NAMES_MAX)) + (if Length(Names) > FOLDED_NAMES_MAX then ' and others' else '');
+  Result:= Format('%d call%s of the RTL not listed: %s', [Length(FFolded), if Length(FFolded) = 1 then '' else 's', Shown]);
+end;
+
+{ pNote with the folded calls of pSub behind it }
+function WithFolded(const pNote: string; pSub: TWalkResult): string;
+begin
+  var T:= pSub.FoldedText;
+  Result:= pNote + (if (pNote <> '') and (T <> '') then ', ' else '') + T;
+end;
+
+{ a unit of the RTL that computes: System.*, or one of the old names without the prefix; the network units are no such thing }
+function IsRtlUnit(const pPath: string): Boolean;
+begin
+  var U:= UnitNameOf(pPath);
+  Result:= (StartsText('System.', U) and not StartsText('System.Net.', U)) or InNames(U, RTL_UNITS);
+end;
+
 constructor TWalkResult.Create;
 begin
   inherited Create;
@@ -1784,6 +1826,7 @@ type
     FCtx      : TTraceContext;
     FRoutine        : TRoutineFacts;
     FItems    : TObjectList<TTraceItem>;
+    FRes      : TWalkResult;
     FPend     : TObjectList<TTraceChild>;
     FSrc      : TTraceSource;
     FRefsAt   : TObjectDictionary<Integer, TRowList>;
@@ -1826,6 +1869,7 @@ type
     function ClassifyCrossing(pLn: Integer; const pRs: TArray<TIndexRow>): Boolean;
     function ClassifyOps(pLn: Integer; const pRs, pLits: TArray<TIndexRow>; pDeferred: TObjectList<TDeferred>): Boolean;
     function ClassifyEvent(pLn: Integer; const pRs: TArray<TIndexRow>; pDeferred: TObjectList<TDeferred>): Boolean;
+    function Folds(const pPath, pName: string; pSub: TWalkResult): Boolean;
     procedure ClassifyCalls(pLn: Integer; const pRs, pLits: TArray<TIndexRow>);
     procedure OverwrittenSends;
     procedure SqlFact(const pVerb, pTables, pNote: string);
@@ -1906,6 +1950,7 @@ begin
   FCtx:= pCtx;
   FRoutine:= pW.RoutineFacts(pSide, pId, pCtx.Likes);
   FItems:= pRes.Items;
+  FRes:= pRes;
   FPend:= pRes.Conds;
   FRefsAt:= TObjectDictionary<Integer, TRowList>.Create([doOwnsValues]);
   FLitsAt:= TObjectDictionary<Integer, TRowList>.Create([doOwnsValues]);
@@ -2633,6 +2678,15 @@ begin
     Result:= Result or not IsControlStep(I);
 end;
 
+{ a call that only computes, in a unit of the RTL: counted, no step }
+function TRoutineWalk.Folds(const pPath, pName: string; pSub: TWalkResult): Boolean;
+begin
+  Result:= IsRtlUnit(pPath) and not HasDataStep(pSub);
+  if not Result then
+    Exit;
+  FRes.Folded:= FRes.Folded + [pName];
+end;
+
 procedure TRoutineWalk.ClassifyCalls(pLn: Integer; const pRs, pLits: TArray<TIndexRow>);
 begin
   for var C in Filter(pRs, IsBoundCall) do
@@ -2652,6 +2706,11 @@ begin
     var Sub:= if IsPipe(C) then TWalkResult.Create else FWalker.WalkRoutine(FSide, C.I('tid'), FDepth - 1, FVisited, FCtx);
     { a function without parentheses that only computes: no step }
     if (C.S('bare') <> '') and not G1 and not HasDataStep(Sub) then
+    begin
+      Sub.Free;
+      Continue;
+    end;
+    if Folds(C.S('tpath'), C.S('tname'), Sub) then
     begin
       Sub.Free;
       Continue;
@@ -2679,6 +2738,11 @@ begin
     begin
       var I:= Impl[0];
       var Sub:= FWalker.WalkRoutine(FSide, I.I('id'), FDepth - 1, FVisited, FCtx);
+      if Folds(I.S('path'), C.S('nm'), Sub) then
+      begin
+        Sub.Free;
+        Continue;
+      end;
       var Tgt:= Default(TTraceWalker.TCallTarget);
       Tgt.Found:= True;
       Tgt.Id:= I.I('id');
@@ -3351,7 +3415,7 @@ begin
     if not pAlways and (pSub.Items.Count = 0) and (pSub.Conds.Count = 0) then
       Exit;
     var S:= NewTraceStep(KIND_STEP, 'CALLS ' + pTgt.Short + pLits, TraceAnchorText(pTgt.Path, pTgt.Line), pTgt.Grade, pCaller.Short,
-      if pNote <> '' then pNote else Format('from :%d', [pSiteLine]), pTgt.Ask);
+      WithFolded(if pNote <> '' then pNote else Format('from :%d', [pSiteLine]), pSub), pTgt.Ask);
     { S is nobody's until pList holds it: an error before that frees it here }
     var Held:= False;
     try
@@ -3397,14 +3461,15 @@ end;
 { Get-LineYield: how many STEPS one line would have yielded (T5-R6), the subtrees from a DRY walk over copies of
   Visited and Seen }
 function TTraceWalker.DryYield(pSide: TTraceSide; pId, pDepth: Integer; pVisited: TDictionary<Integer, Byte>; pDry: TTraceContext;
-  out pAny: Boolean): Integer;
+  const pPath: string; out pAny: Boolean): Integer;
 begin
   var V:= TDictionary<Integer, Byte>.Create(pVisited);
   try
     var Sub:= WalkRoutine(pSide, pId, pDepth, V, pDry);
     try
-      pAny:= (Sub.Items.Count > 0) or (Sub.Conds.Count > 0);
-      Result:= Sub.Items.Count;
+      var Folded:= IsRtlUnit(pPath) and not HasDataStep(Sub);
+      pAny:= not Folded and ((Sub.Items.Count > 0) or (Sub.Conds.Count > 0));
+      Result:= if Folded then 0 else Sub.Items.Count;
     finally
       Sub.Free;
     end;
@@ -3449,14 +3514,14 @@ begin
       Hs:= ResolveHandlerByName(pSide, H[High(H)], pF);
     if Hs.Found then
     begin
-      var N:= DryYield(pSide, Hs.Id, pDepth - 1, pVisited, Dry, Any);
+      var N:= DryYield(pSide, Hs.Id, pDepth - 1, pVisited, Dry, Hs.Path, Any);
       Inc(Result, 1 + (if Any then 1 + N else 0));
       Exit;
     end;
     for var C in Filter(Rs, IsBoundCall) do
       if not IsPipe(C) then
       begin
-        var N:= DryYield(pSide, C.I('tid'), pDepth - 1, pVisited, Dry, Any);
+        var N:= DryYield(pSide, C.I('tid'), pDepth - 1, pVisited, Dry, C.S('tpath'), Any);
         if Any then
           Inc(Result, 1 + N);
       end;
@@ -3468,7 +3533,10 @@ begin
       var Impl:= ResolveImplByName(pSide, C.S('recv'), C.S('nm'), pF);
       if Impl.Count <> 1 then
         Continue;
-      Inc(Result, 1 + DryYield(pSide, Impl[0].I('id'), pDepth - 1, pVisited, Dry, Any));
+      var N:= DryYield(pSide, Impl[0].I('id'), pDepth - 1, pVisited, Dry, Impl[0].S('path'), Any);
+      { a folded call of the RTL yields nothing, any other one its step }
+      if Any or not IsRtlUnit(Impl[0].S('path')) then
+        Inc(Result, 1 + N);
       var Fl:= FibLiterals(pSide, Impl[0].I('fid'));
       try
         for var L in Fl do
@@ -3692,7 +3760,7 @@ begin
         Result.Walked:= True;
         var Note:= Format('from :%d', [Arm.CallLine]) + (if Impl.Grade <> '' then ', the interface method resolved to its one implementation'
           else '');
-        var S:= NewTraceStep(KIND_STEP, 'CALLS ' + Impl.Short, TraceAnchorText(Impl.Path, Impl.Line), Impl.Grade, Arm.Routine, Note,
+        var S:= NewTraceStep(KIND_STEP, 'CALLS ' + Impl.Short, TraceAnchorText(Impl.Path, Impl.Line), Impl.Grade, Arm.Routine, WithFolded(Note, Sub),
           if Impl.Grade <> '' then ASK_E2 else '');
         MoveConds(Sub.Conds, S.Children);
         AddRtItem(Result.Items, S, Arm.CallLine, 0);
@@ -4097,9 +4165,9 @@ begin
       AddRtItem(Result.Items, WriteStatementStop(pServerItems, pCtx), 0, 0);
     if Tb = nil then
     begin
-      { no SQL scripts were given: the column is known by the binding alone }
+      { no SQL scripts, or none that declares the table: the column is known by the binding alone }
       AddRtItem(Result.Items, NewTraceStep(KIND_STEP, Verb + ' ' + pCtx.TableColumn, if Length(Fact) > 0 then Fact[High(Fact)].Anchor
-        else Result.Items.Last.Anchor, GRADE_INFERRED, '', 'not checked, no SQL-script index was given', ASK_E4), 0, 0);
+        else Result.Items.Last.Anchor, GRADE_INFERRED, '', 'not checked, ' + WhyNotChecked(FSet, pCtx.Table), ASK_E4), 0, 0);
       Exit;
     end;
     var Cs:= SqlColumnState(FCatalog, FSet, pCtx.Table, pCtx.Column, TServerSqlHit.None, '');

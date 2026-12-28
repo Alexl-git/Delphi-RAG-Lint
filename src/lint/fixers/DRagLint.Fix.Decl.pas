@@ -22,11 +22,12 @@ interface
 implementation
 
 uses
+  System.Character,
   System.SysUtils
   , System.Classes
   , System.Math
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
@@ -72,7 +73,7 @@ var
 begin
   Result:= 0;
   for I:= Min(ALine, ALines.Count) downto Max(1, ALine - DECL_MAX_BACK) do
-    if TRegEx.IsMatch(ALines[I - 1], DECL_ROUTINE_HEAD, [roIgnoreCase]) then Exit(I);
+    if TNameRegEx.IsMatch(ALines[I - 1], DECL_ROUTINE_HEAD, [roIgnoreCase]) then Exit(I);
 end;
 
 { Finds the ';' that ends the routine header opening on line AFirst: first ';' at paren depth 0,
@@ -121,7 +122,7 @@ end;
 function DcDirectivesLast(ALines: TStringList; ASemiLine: Integer): Integer;
 begin
   Result:= ASemiLine;
-  while (Result < ALines.Count) and TRegEx.IsMatch(ALines[Result], DECL_DIRECTIVE, [roIgnoreCase]) do
+  while (Result < ALines.Count) and TNameRegEx.IsMatch(ALines[Result], DECL_DIRECTIVE, [roIgnoreCase]) do
     Inc(Result);
 end;
 
@@ -132,7 +133,7 @@ var
 begin
   AKind:= '';
   AQName:= '';
-  M:= TRegEx.Match(ALine, DECL_ROUTINE_HEAD + '\s+([^\s(;:]+)', [roIgnoreCase]);
+  M:= TNameRegEx.Match(ALine, DECL_ROUTINE_HEAD + '\s+([^\s(;:]+)', [roIgnoreCase]);
   Result:= M.Success;
   if Result then
   begin
@@ -150,13 +151,13 @@ begin
   Result:= False;
   AFirst:= 0;
   ALast:= 0;
-  Rx:= '^\s*' + TRegEx.Escape(AClass) + '\s*(?:<[^>]*>)?\s*=\s*(?:packed\s+)?(?:class|object)\b(?!\s+of\b)(?!\s*;)';
+  Rx:= '^\s*' + TNameRegEx.Escape(AClass) + '\s*(?:<[^>]*>)?\s*=\s*(?:packed\s+)?(?:class|object)\b(?!\s+of\b)(?!\s*;)';
   for I:= 1 to ALines.Count do
-    if TRegEx.IsMatch(ALines[I - 1], Rx, [roIgnoreCase]) then
+    if TNameRegEx.IsMatch(ALines[I - 1], Rx, [roIgnoreCase]) then
     begin
       Ind:= DcIndentOf(ALines[I - 1]);
       for J:= I + 1 to ALines.Count do
-        if (DcIndentOf(ALines[J - 1]) = Ind) and TRegEx.IsMatch(ALines[J - 1], '^\s*end\s*;', [roIgnoreCase]) then
+        if (DcIndentOf(ALines[J - 1]) = Ind) and TNameRegEx.IsMatch(ALines[J - 1], '^\s*end\s*;', [roIgnoreCase]) then
         begin
           AFirst:= I;
           ALast := J;
@@ -184,16 +185,16 @@ begin
     Q:= Pos('<', Cls);
     if Q > 0 then Cls:= Copy(Cls, 1, Q - 1);
     if not DcClassRange(ALines, Cls, S, E) then Exit(dlNone);
-    Rx:= '^\s*(?:class\s+)?(?:procedure|function|constructor|destructor)\s+' + TRegEx.Escape(Meth) + '\s*(?:$|[(;:])';
+    Rx:= '^\s*(?:class\s+)?(?:procedure|function|constructor|destructor)\s+' + TNameRegEx.Escape(Meth) + '\s*(?:$|[(;:])';
   end
   else
   begin
     S:= 1;
     E:= ALines.Count;
-    Rx:= '^(?:procedure|function)\s+' + TRegEx.Escape(AQName) + '\s*(?:$|[(;:])';
+    Rx:= '^(?:procedure|function)\s+' + TNameRegEx.Escape(AQName) + '\s*(?:$|[(;:])';
   end;
   for I:= S to E do
-    if (I <> AImplLine) and TRegEx.IsMatch(ALines[I - 1], Rx, [roIgnoreCase]) then
+    if (I <> AImplLine) and TNameRegEx.IsMatch(ALines[I - 1], Rx, [roIgnoreCase]) then
     begin
       Inc(Cnt);
       ADeclLine:= I;
@@ -260,8 +261,8 @@ begin
   Inner:= Copy(AHeader, Open + 1, Close - Open - 1);
   for Part in DcSplitTop(Inner, ';') do
   begin
-    Group:= Trim(TRegEx.Replace(Part, '^\s*\[[^\]]*\]\s*', ''));
-    Group:= TRegEx.Replace(Group, '^(?:var|const|out)\s+', '', [roIgnoreCase]);
+    Group:= Trim(TNameRegEx.Replace(Part, '^\s*\[[^\]]*\]\s*', ''));
+    Group:= TNameRegEx.Replace(Group, '^(?:var|const|out)\s+', '', [roIgnoreCase]);
     ColonP:= Pos(':', Group);
     EqP   := Pos('=', Group);
     if ColonP > 0 then
@@ -271,7 +272,7 @@ begin
     Names:= Group.Split([',']);
     for Nm in Names do
     begin
-      if not TRegEx.IsMatch(Trim(Nm), '^[A-Za-z_]\w*$') then Exit;
+      if not TNameRegEx.IsMatch(Trim(Nm), '^[A-Za-z_]\w*$') then Exit;
       ANames.Add(Trim(Nm));
     end;
   end;
@@ -302,11 +303,11 @@ begin
     begin
       if ABegin = 0 then
       begin
-        if TRegEx.IsMatch(ALines[I - 1], '^\s*begin\b', [roIgnoreCase]) then ABegin:= I
-        else if TRegEx.IsMatch(ALines[I - 1], '^\s*(?:class\s+)?(?:procedure|function|constructor|destructor|implementation)\b', [roIgnoreCase]) then
+        if TNameRegEx.IsMatch(ALines[I - 1], '^\s*begin\b', [roIgnoreCase]) then ABegin:= I
+        else if TNameRegEx.IsMatch(ALines[I - 1], '^\s*(?:class\s+)?(?:procedure|function|constructor|destructor|implementation)\b', [roIgnoreCase]) then
           Exit;
       end
-      else if TRegEx.IsMatch(ALines[I - 1], '^\s*end\s*;', [roIgnoreCase]) then
+      else if TNameRegEx.IsMatch(ALines[I - 1], '^\s*end\s*;', [roIgnoreCase]) then
       begin
         AEnd:= I;
         Exit(True);
@@ -319,7 +320,7 @@ end;
 { True when a class declaration line in the file declares procedure AMeth with the override directive. }
 function DcDeclaredOverride(ALines: TStrings; const AMeth: string): Boolean;
 begin
-  Result:= TRegEx.IsMatch(ALines.Text, '^\s*procedure\s+' + TRegEx.Escape(AMeth) + '\b[^\r\n]*\boverride\s*;', [roIgnoreCase, roMultiLine]);
+  Result:= TNameRegEx.IsMatch(ALines.Text, '^\s*procedure\s+' + TNameRegEx.Escape(AMeth) + '\b[^\r\n]*\boverride\s*;', [roIgnoreCase, roMultiLine]);
 end;
 
 { inherited-bare: `inherited;` -> `inherited <Method>(<param names>);` from the enclosing implementation header.
@@ -340,7 +341,7 @@ begin
   Span:= Copy(Line, AFinding.StartCol, AFinding.EndCol - AFinding.StartCol);
   if not SameText(Span, 'inherited') then Exit;
   H:= AFinding.StartLine;
-  while (H >= 1) and not TRegEx.IsMatch(ALines[H - 1], DECL_ROUTINE_HEAD, [roIgnoreCase]) do Dec(H);
+  while (H >= 1) and not TNameRegEx.IsMatch(ALines[H - 1], DECL_ROUTINE_HEAD, [roIgnoreCase]) do Dec(H);
   if (H < 1) or not DcParseHead(ALines[H - 1], Kind, QName) then Exit;
   if (Kind = 'function') or not DcHeaderEnd(ALines, H, SemiLine, SemiCol) then Exit;
   if not DcBodyRange(ALines, H, SemiLine, BodyBegin, BodyEnd) then Exit;
@@ -379,7 +380,7 @@ begin
   Last:= DcDirectivesLast(ALines, SemiLine);
   for I:= AKeyLine to Last do
   begin
-    if TRegEx.IsMatch(ALines[I - 1], '^\s*inline\s*;\s*$', [roIgnoreCase]) then
+    if TNameRegEx.IsMatch(ALines[I - 1], '^\s*inline\s*;\s*$', [roIgnoreCase]) then
     begin
       E:= DcNewEdit(AFinding, tekDeleteLines, I);
       E.EndLine   := I;
@@ -388,7 +389,7 @@ begin
       AEdits.Add(E);
       Continue;
     end;
-    M:= TRegEx.Match(ALines[I - 1], ';\s*inline\s*;', [roIgnoreCase]);
+    M:= TNameRegEx.Match(ALines[I - 1], ';\s*inline\s*;', [roIgnoreCase]);
     if M.Success then
     begin
       E:= DcNewEdit(AFinding, tekReplaceInLine, I);
@@ -445,7 +446,7 @@ begin
   if not DcClassRange(ALines, AClass, First, Last) then Exit;
   Text:= '';
   for I:= First to Min(Last, First + DECL_MAX_BACK) do Text:= Text + ' ' + ALines[I - 1];
-  M:= TRegEx.Match(Text, '^\s*[A-Za-z_]\w*\s*(?:<[^>]*>)?\s*=\s*(?:packed\s+)?(?:class|object)\b\s*(?:(?:sealed|abstract)\b\s*)?',
+  M:= TNameRegEx.Match(Text, '^\s*[A-Za-z_]\w*\s*(?:<[^>]*>)?\s*=\s*(?:packed\s+)?(?:class|object)\b\s*(?:(?:sealed|abstract)\b\s*)?',
     [roIgnoreCase]);
   if not M.Success then Exit;
   P:= M.Index + M.Length;
@@ -465,7 +466,7 @@ begin
   Ancestor:= Trim(Parts[0]);
   if Ancestor.Contains('<') then Ancestor:= Copy(Ancestor, 1, Pos('<', Ancestor) - 1);
   if LastDelimiter('.', Ancestor) > 0 then Ancestor:= Copy(Ancestor, LastDelimiter('.', Ancestor) + 1, MaxInt);
-  Result:= (Length(Ancestor) > 1) and (Ancestor[1] = 'I') and CharInSet(Ancestor[2], ['A'..'Z']);
+  Result:= (Length(Ancestor) > 1) and (Ancestor[1] = 'I') and Ancestor[2].IsUpper;
 end;
 
 { True when the nearest code line above ALine (blank and // comment lines skipped) opens an attribute `[...]`. }
@@ -519,7 +520,7 @@ var
 begin
   Result:= False;
   S:= ALines[ALine - 1];
-  if not TRegEx.IsMatch(Copy(S, ACol + ALen, MaxInt), '^\s*:') then Exit;
+  if not TNameRegEx.IsMatch(Copy(S, ACol + ALen, MaxInt), '^\s*:') then Exit;
   Prev:= #0;
   I:= ALine;
   J:= ACol - 1;
@@ -582,7 +583,7 @@ begin
   HitLine:= 0;
   HitCol := 0;
   for I:= DeclLine to SemiLine do
-    for M in TRegEx.Matches(ALines[I - 1], '(?<![\w.])' + TRegEx.Escape(Name) + '(?=\s*:)', [roIgnoreCase]) do
+    for M in TNameRegEx.Matches(ALines[I - 1], '(?<![\w.])' + TNameRegEx.Escape(Name) + '(?=\s*:)', [roIgnoreCase]) do
     begin
       Col:= M.Index;
       if DcLoneParamAt(ALines, I, Col, Length(Name)) then
@@ -615,7 +616,7 @@ var
   Part, Mod1, NamePart, Old, Mask, Merged: string;
   Colon, I, N: Integer;
 begin
-  for M in TRegEx.Matches(AText, DECL_HEADER_RE, [roIgnoreCase, roSingleLine]) do
+  for M in TNameRegEx.Matches(AText, DECL_HEADER_RE, [roIgnoreCase, roSingleLine]) do
   begin
     AHeaderSpans.Add(TPair<Integer, Integer>.Create(M.Index, M.Index + M.Length));
     Mask:= '';
@@ -626,8 +627,8 @@ begin
       begin
         Colon:= Pos(':', Part);
         NamePart:= if Colon > 0 then Trim(Copy(Part, 1, Colon - 1)) else Trim(Part);
-        Mod1:= if TRegEx.IsMatch(NamePart, '^(?:var|out)\b', [roIgnoreCase]) then '1' else '0';
-        NamePart:= TRegEx.Replace(NamePart, '^(?:var|out|const)\s+', '', [roIgnoreCase]);
+        Mod1:= if TNameRegEx.IsMatch(NamePart, '^(?:var|out)\b', [roIgnoreCase]) then '1' else '0';
+        NamePart:= TNameRegEx.Replace(NamePart, '^(?:var|out|const)\s+', '', [roIgnoreCase]);
         N:= Length(DcSplitTop(NamePart, ','));
         Mask:= Mask + StringOfChar(Mod1[1], N);   // dl:ok concat-in-loop@e14b -- REVIEWED 2026-10-27: one char per parameter, a handful per header
       end;
@@ -662,7 +663,7 @@ begin
         Args:= DcSplitTop(Copy(AText, AOpen + 1, I - AOpen - 1), ',');
         for Pos1:= 0 to High(Args) do
           if (Pos1 < Length(AMask)) and (AMask[Pos1 + 1] = '1') and
-             TRegEx.IsMatch(Trim(Args[Pos1]), '^(?:\w+\.)*' + TRegEx.Escape(AName) + '$', [roIgnoreCase]) then Exit(True);
+             TNameRegEx.IsMatch(Trim(Args[Pos1]), '^(?:\w+\.)*' + TNameRegEx.Escape(AName) + '$', [roIgnoreCase]) then Exit(True);
         Exit;
       end;
     end;
@@ -687,7 +688,7 @@ begin
   Spans:= TList<TPair<Integer, Integer>>.Create;
   try
     DcVarParamMasks(Text, Masks, Spans);
-    for M in TRegEx.Matches(Text, DECL_CALL_RE, [roIgnoreCase]) do
+    for M in TNameRegEx.Matches(Text, DECL_CALL_RE, [roIgnoreCase]) do
     begin
       if not Masks.TryGetValue(LowerCase(M.Groups[1].Value), Mask) then Continue;
       InHeader:= False;
@@ -707,9 +708,9 @@ function DcFieldUsedAsVariable(ALines: TStrings; const AName: string): Boolean;
 var
   Esc: string;
 begin
-  Esc:= TRegEx.Escape(AName);
-  Result:= TRegEx.IsMatch(ALines.Text, '\b(?:Inc|Dec|Include|Exclude)\s*\(\s*(?:\w+\.)*' + Esc + '\b', [roIgnoreCase]) or
-    TRegEx.IsMatch(ALines.Text, '@\s*(?:\w+\.)*' + Esc + '\b', [roIgnoreCase]);
+  Esc:= TNameRegEx.Escape(AName);
+  Result:= TNameRegEx.IsMatch(ALines.Text, '\b(?:Inc|Dec|Include|Exclude)\s*\(\s*(?:\w+\.)*' + Esc + '\b', [roIgnoreCase]) or
+    TNameRegEx.IsMatch(ALines.Text, '@\s*(?:\w+\.)*' + Esc + '\b', [roIgnoreCase]);
 end;
 { True when a later plain field line in the class (before ALast) names a field that the fixer will decline
   (var/out argument or Inc / Dec / @ target): it would stay a field AFTER the earlier converted properties, which
@@ -722,7 +723,7 @@ begin
   Result:= False;
   for I:= AFrom to ALast - 1 do
   begin
-    M:= TRegEx.Match(ALines[I - 1], '^\s*(\w+)\s*:\s*[^\s;=\[\(]+\s*;\s*$');
+    M:= TNameRegEx.Match(ALines[I - 1], '^\s*(\w+)\s*:\s*[^\s;=\[\(]+\s*;\s*$');
     if M.Success and (DcFieldPassedAsVarArg(ALines, M.Groups[1].Value) or DcFieldUsedAsVariable(ALines, M.Groups[1].Value)) then Exit(True);
   end;
 end;
@@ -748,7 +749,7 @@ begin
   Name:= Copy(Line, AFinding.StartCol, AFinding.EndCol - AFinding.StartCol);
   if DcFieldPassedAsVarArg(ALines, Name) then Exit;   { decline: passed as var/out }
   if DcFieldUsedAsVariable(ALines, Name) then Exit;   { decline: Inc / Dec / @ target }
-  M:= TRegEx.Match(Line, '^(\s*)' + TRegEx.Escape(Name) + '\s*:\s*([^\s;=\[\(]+)\s*;\s*$', [roIgnoreCase]);
+  M:= TNameRegEx.Match(Line, '^(\s*)' + TNameRegEx.Escape(Name) + '\s*:\s*([^\s;=\[\(]+)\s*;\s*$', [roIgnoreCase]);
   if not M.Success or (Length(M.Groups[1].Value) <> AFinding.StartCol - 1) then Exit;
   Ind:= M.Groups[1].Value;
   TypeText:= M.Groups[2].Value;
@@ -756,13 +757,13 @@ begin
   PubLine:= 0;
   for I:= AFinding.StartLine - 1 downto 1 do
   begin
-    if (PubLine = 0) and TRegEx.IsMatch(ALines[I - 1], DECL_VISIBILITY, [roIgnoreCase]) then
+    if (PubLine = 0) and TNameRegEx.IsMatch(ALines[I - 1], DECL_VISIBILITY, [roIgnoreCase]) then
     begin
-      M:= TRegEx.Match(ALines[I - 1], DECL_VISIBILITY, [roIgnoreCase]);
+      M:= TNameRegEx.Match(ALines[I - 1], DECL_VISIBILITY, [roIgnoreCase]);
       if (M.Groups[1].Value <> '') or not SameText(M.Groups[2].Value, 'public') then Exit;
       PubLine:= I;
     end;
-    if TRegEx.IsMatch(ALines[I - 1], DECL_CLASS_START, [roIgnoreCase]) then
+    if TNameRegEx.IsMatch(ALines[I - 1], DECL_CLASS_START, [roIgnoreCase]) then
     begin
       ClassFirst:= I;
       Break;
@@ -772,7 +773,7 @@ begin
   ClassInd:= DcIndentOf(ALines[ClassFirst - 1]);
   ClassLast:= 0;
   for I:= AFinding.StartLine + 1 to ALines.Count do
-    if (DcIndentOf(ALines[I - 1]) = ClassInd) and TRegEx.IsMatch(ALines[I - 1], '^\s*end\s*;', [roIgnoreCase]) then
+    if (DcIndentOf(ALines[I - 1]) = ClassInd) and TNameRegEx.IsMatch(ALines[I - 1], '^\s*end\s*;', [roIgnoreCase]) then
     begin
       ClassLast:= I;
       Break;
@@ -782,9 +783,9 @@ begin
   PrivLine:= 0;
   for I:= ClassFirst to ClassLast do
   begin
-    if TRegEx.IsMatch(ALines[I - 1], '\bF' + TRegEx.Escape(Name) + '\b', [roIgnoreCase]) then Exit;
+    if TNameRegEx.IsMatch(ALines[I - 1], '\bF' + TNameRegEx.Escape(Name) + '\b', [roIgnoreCase]) then Exit;
     { only a private section ABOVE the public one: a property may not read a field declared after it }
-    if (PrivLine = 0) and (I < PubLine) and TRegEx.IsMatch(ALines[I - 1], '^\s*(?:strict\s+)?private\s*$', [roIgnoreCase]) then PrivLine:= I;
+    if (PrivLine = 0) and (I < PubLine) and TNameRegEx.IsMatch(ALines[I - 1], '^\s*(?:strict\s+)?private\s*$', [roIgnoreCase]) then PrivLine:= I;
   end;
   EProp:= DcNewEdit(AFinding, tekReplaceLines, AFinding.StartLine);
   EProp.EndLine   := AFinding.StartLine;
@@ -824,7 +825,7 @@ begin
   Line:= ALines[AFinding.StartLine - 1];
   if (AFinding.StartCol < 1) or (AFinding.EndCol > Length(Line) + 1) then Exit;
   Span:= Copy(Line, AFinding.StartCol, AFinding.EndCol - AFinding.StartCol);
-  if not TRegEx.IsMatch(Span, '^destructor\s+Destroy\s*;$', [roIgnoreCase]) then Exit;
+  if not TNameRegEx.IsMatch(Span, '^destructor\s+Destroy\s*;$', [roIgnoreCase]) then Exit;
   E:= DcNewEdit(AFinding, tekReplaceInLine, AFinding.StartLine);
   E.Col       := AFinding.StartCol;
   E.EndCol    := AFinding.EndCol;
@@ -854,7 +855,7 @@ begin
   if not DcBodyRange(ALines, AFinding.StartLine, SemiLine, ABegin, AEnd) then Exit;
   Head:= DcHeaderText(ALines, AFinding.StartLine, SemiLine);
   AHeader:= Head;
-  Result:= TRegEx.IsMatch(ALines[ABegin - 1], '^\s*begin\s*(//.*|\{[^}]*\})?\s*$', [roIgnoreCase]);
+  Result:= TNameRegEx.IsMatch(ALines[ABegin - 1], '^\s*begin\s*(//.*|\{[^}]*\})?\s*$', [roIgnoreCase]);
 end;
 
 { missing-inherited-dtor: insert `inherited;` as the last statement of `destructor ...Destroy`. Declines when the
@@ -870,7 +871,7 @@ begin
   if not SameText(Copy(QName, LastDelimiter('.', QName) + 1, MaxInt), 'Destroy') then Exit;
   Prev:= BodyEnd - 1;
   while (Prev > BodyBegin) and (Trim(ALines[Prev - 1]) = '') do Dec(Prev);
-  if (Prev > BodyBegin) and not TRegEx.IsMatch(ALines[Prev - 1], DECL_STMT_END) then Exit;
+  if (Prev > BodyBegin) and not TNameRegEx.IsMatch(ALines[Prev - 1], DECL_STMT_END) then Exit;
   E:= DcNewEdit(AFinding, tekInsertLines, Prev);
   E.ExpectLine:= BodyEnd;
   E.ExpectText:= 'end';
@@ -904,7 +905,7 @@ var
   M: TMatch;
 begin
   AEdit:= Default(TTextEdit);
-  M:= TRegEx.Match(ALines[ALine - 1], DECL_ROUTINE_HEAD, [roIgnoreCase]);
+  M:= TNameRegEx.Match(ALines[ALine - 1], DECL_ROUTINE_HEAD, [roIgnoreCase]);
   Result:= M.Success and not StartsText('class', Trim(ALines[ALine - 1]));
   if not Result then Exit;
   AEdit:= DcNewEdit(AFinding, tekReplaceInLine, ALine);
@@ -924,9 +925,9 @@ begin
   Result:= False;
   for I:= ADeclLine - 1 downto 1 do
   begin
-    M:= TRegEx.Match(ALines[I - 1], DECL_VISIBILITY, [roIgnoreCase]);
+    M:= TNameRegEx.Match(ALines[I - 1], DECL_VISIBILITY, [roIgnoreCase]);
     if M.Success then Exit(not MatchText(M.Groups[2].Value, ['published', 'automated']));
-    if TRegEx.IsMatch(ALines[I - 1], DECL_CLASS_START, [roIgnoreCase]) then Exit;
+    if TNameRegEx.IsMatch(ALines[I - 1], DECL_CLASS_START, [roIgnoreCase]) then Exit;
   end;
 end;
 
@@ -955,7 +956,7 @@ begin
   if not DcHeaderEnd(ALines, DeclLine, SemiLine, SemiCol) then Exit(RefuseFix(AFinding, NO_PLAIN_HEAD));
   Tail:= '';
   for I:= DeclLine to DcDirectivesLast(ALines, SemiLine) do Tail:= Tail + ' ' + ALines[I - 1];
-  if TRegEx.IsMatch(Tail, DECL_BAD_STATIC, [roIgnoreCase]) then Exit(RefuseFix(AFinding, 'a directive of the method does not go with static'));
+  if TNameRegEx.IsMatch(Tail, DECL_BAD_STATIC, [roIgnoreCase]) then Exit(RefuseFix(AFinding, 'a directive of the method does not go with static'));
   if not (DcClassPrefixEdit(AFinding, ALines, K, EImpl) and DcClassPrefixEdit(AFinding, ALines, DeclLine, EDecl)) then
     Exit(RefuseFix(AFinding, NO_PLAIN_HEAD));
   ESemi:= DcNewEdit(AFinding, tekReplaceInLine, SemiLine);

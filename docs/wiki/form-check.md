@@ -73,8 +73,37 @@ names each form file and asks; only these files are written, each with a backup 
 | `--font-change`, `--scale`, `--text-growth` | see "What if" |
 | `--json` | the findings as JSON, schema `form-check/1`, with the rectangle of each control in pixels of the form |
 
-Without `--html` and `--json` the findings are printed as text. The exit code is 0 with and without findings, 1 when the check could not run, 2 for a wrong call, a missing index
-or an unknown form, 3 for an unknown flag.
+Without `--html` and `--json` the findings are printed as text. The exit code is 0 with and without findings, 1 when the check could not run, 2 for a wrong call, a missing index,
+an unknown form, or a form that was not read to its end, 3 for an unknown flag.
+
+## Forms that cannot be read
+
+A form file is read as text in ANSI, UTF-8 or UTF-16, and as a binary form of every Delphi version from 5 on. A file that is empty, cut off or damaged is named with the
+reason, in the text, on the page, in the JSON (`not_read`, `partly_read`) and on stderr, and the exit code is 2. The other forms are checked all the same. *Only partly read*
+means that a part is missing: a line of the form is damaged, or the form inherits from a form (or carries a frame) that was not read to its end. Findings on such a form can be
+missing or wrong.
+
+Delphi itself cannot load a form in UTF-16. It is checked here, but no command writes it: save it as ANSI or UTF-8 first.
+
+## Controls that were not judged
+
+No finding does not always mean that a control is in order. Some controls the rules would look at, but cannot judge: the font is not installed on this computer, code sets the size, the class draws in its
+own way. Since 2.11 they are named with the reason, in the text (`not judged:`), on the page and in the JSON (`not_judged`), also for a form without findings:
+
+```text
+  not judged: NoFont: font No Such Font 77 is not installed on this machine
+```
+
+The text and the page name the first five controls of a reason, the JSON all of them. This covers the rules for cut texts, for overlaps and for controls outside their parent. Kinds of
+controls that no rule looks at are not listed.
+
+A line with the totals says how much of the forms was looked at (in the JSON: `texts`, with all reasons):
+
+```text
+texts: 13 measured, 9 compared in height only (data, or a text the program sets), 12 not measured (5: code sets its size; 4: ...)
+```
+
+*Compared in height only* means: what will stand there is not known, but a line of the font must fit. *Not measured* is the number to look at before you trust a report without findings.
 
 ## Which rules
 

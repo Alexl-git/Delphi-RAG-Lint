@@ -8,7 +8,7 @@
   "summary": "Composes a symbol's callers (upward wing) and callees (downward wing) into one combined chart in a single command",
   "intro": "Read this when you want both directions of a symbol call graph in one picture. butterfly joins its callers (upward wing) and callees (downward wing) into one chart, as dot, mermaid, text or json, in a single command.",
   "help": {
-    "what": "`drag-lint butterfly --qname <X> --db <index>` composes the callers of a symbol (upward wing) and its callees (downward wing) into one chart. The default output is Graphviz DOT; `--format mermaid|text|json` choose others, and `--render <folder>` lets Graphviz lay it out into a bundle with index.html, graph.svg and graph.png. Parallel call sites are merged into one edge marked xN and nodes are coloured by unit.",
+    "what": "`drag-lint butterfly --qname <X> --db <index>` composes the callers of a symbol (upward wing) and its callees (downward wing) into one chart. The default output is Graphviz DOT; `--format mermaid|text|json` choose others, and `--render <folder>` lets Graphviz lay it out into a bundle with index.html, graph.svg and graph.png. Parallel call sites are merged into one edge marked xN and nodes are coloured by unit. A call that runs only under a condition is marked with it, `only when ...`, in every format (2.11).",
     "when": "Use it when you need both sides of a routine at once before changing it: who depends on it and what it depends on. One picture answers what a separate callers query and callees query answer in two lists.",
     "example": "```text\ndrag-lint butterfly --qname DRagLint.CLI.Coverage.RunCoverageVerb --depth 1 --db src\\cli\\_D-RAG\\drag-lint.sqlite --render out\\b\n```\n\nprints `BUNDLE out\\b`, `SVG out\\b\\graph.svg` and `PNG out\\b\\graph.png` (exit 0) and writes the bundle there; open index.html in it to see RunCoverageVerb in the middle with its caller (RunCommand) above and callees such as ParseArgs and Execute below. Without Graphviz installed the command exits 3 and prints the path of the DOT file it did write.",
     "flags": "`--qname <X>` is the symbol. `--depth N` sets how many call levels each wing walks. `--calls-only` drops non-call references. `--format dot|mermaid|text|json` (or `--json`) and `--output F` choose the text output; `--render <folder>` produces the chart bundle. `--db PATH` may be repeated to combine a project index with others."
@@ -18,7 +18,7 @@
     {
       "type": "cli",
       "verb": "butterfly",
-      "usage": "drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)",
+      "usage": "drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; a call that runs only under a condition is marked with it, in every format (2.11); --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)",
       "flags": [
         {
           "name": "--qname",
@@ -59,7 +59,7 @@
         }
       ],
       "helpOrder": 96,
-      "help": ["  drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)"]
+      "help": ["  drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; a call that runs only under a condition is marked with it, in every format (2.11); --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)"]
     },
     {
       "type": "ide-menu",
@@ -80,9 +80,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-24",
+    "date": "2026-12-28",
     "by": "ENGINE",
-    "build": "2.4.0",
-    "surfaceHash": "aa970930d7afbec71ffca6ee880f913ae772e0aeaaf41c0fe56527cc909e9259"
+    "build": "2.11.0",
+    "surfaceHash": "5db65ecb066ba53e7169ff39966b5d454f94b7106cfe1b0de723557efbb054af"
   }
 }

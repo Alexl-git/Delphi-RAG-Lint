@@ -44,6 +44,7 @@ With `--code` the same holds for `Edit1.Color:= clWhite;` and `Edit1.Font.Color:
 | `draws-itself` | An event paints the control. |
 | `columns` | The columns of a grid have colours of their own. |
 | `picture`, `class-not-known`, `transparent-colour`, `index-old` | A line or a picture, or a container with a picture on it; a class of which nothing is known; a form with `TransparentColor`; a unit that is newer than the index. |
+| `form-file` | The form was read only in part, or it is UTF-16, which Delphi cannot load. |
 
 A form that inherits is looked at together with its ancestor, and a frame with the forms it lies on: a white panel stays white when one of the heirs puts a navy label on it.
 
@@ -51,7 +52,9 @@ A form that inherits is looked at together with its ancestor, and a frame with t
 
 `--apply` writes all files or none, with a backup beside each, reads them again and compares every value with the plan. A binary `.dfm` stays binary, a unit keeps its encoding. `--undo` gives the files their old bytes; it refuses when one was changed since.
 
-The JSON has the schema `form-colours/1`: `items` with `file`, `line`, `control`, `property`, `old`, `new`, `changes`, `reason` and `sentence`.
+A form that was not read, or not to its end, is named with the reason, and the exit code is 2. The other forms are planned and, with `--apply`, written. See [form-check](form-check).
+
+The JSON has the schema `form-colours/1`: `items` with `file`, `line`, `control`, `property`, `old`, `new`, `changes`, `reason` and `sentence`; `not_read` and `partly_read` when a form has a gap.
 
 ## Measured on real code
 

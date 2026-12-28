@@ -25,52 +25,172 @@ implementation
 
 uses
   System.SysUtils
+  , System.Generics.Collections
   , FireDAC.Comp.Client
+  , DRagLint.Core.Interfaces
+  , DRagLint.V151.Api
   , DRagLint.V270.Support
   ;
 
 const
-  { The unary plus keeps SQLite on the index of the names: a unit has few locals, a project many symbols. }
-  SQL_HIDDEN = 'SELECT l.name, l.kind AS lkind, l.start_line, l.start_col, r.name AS routine, r.impl_start_line, u.kind AS ukind, u.start_line AS uline, ' +
-    'f.path AS upath, u.file_id AS ufile ' +
+  SQL_LOCALS = 'SELECT l.name, l.kind AS lkind, l.start_line, l.start_col, r.name AS routine, r.impl_start_line ' +
     'FROM symbols l JOIN symbols r ON r.id = l.parent_id AND r.impl_start_line > 0 ' +
-    'JOIN symbols u ON u.name = l.name COLLATE NOCASE AND u.kind IN (''var'', ''const'', ''function'') AND COALESCE(u.signature, '''') NOT LIKE ''%(%'' ' +
-    'JOIN symbols p ON p.id = u.parent_id AND p.kind IN (''unit'', ''program'') JOIN files f ON f.id = u.file_id ' +
-    'WHERE l.file_id = :p0 AND l.kind IN (''local_var'', ''param'') ' +
-    'AND ((+u.file_id = l.file_id AND u.start_line < r.impl_start_line) ' +
-    'OR (u.section = ''interface'' AND EXISTS (SELECT 1 FROM unit_uses w WHERE w.file_id = l.file_id AND w.target_file_id = u.file_id))) ' +
-    'ORDER BY l.start_line, l.start_col, (u.file_id <> l.file_id)';
+    'WHERE l.file_id = :p0 AND l.kind IN (''local_var'', ''param'') ORDER BY l.start_line, l.start_col';
+  SQL_USED = 'SELECT DISTINCT target_file_id FROM unit_uses WHERE file_id = :p0 AND target_file_id IS NOT NULL';
+  { The unary plus: by the index of the files, every file is read once. }
+  SQL_UNIT_NAMES = 'SELECT u.id, u.name, u.kind, u.start_line, COALESCE(u.section, '''') AS section ' +
+    'FROM symbols u JOIN symbols p ON p.id = u.parent_id AND p.kind IN (''unit'', ''program'') ' +
+    'WHERE u.file_id = :p0 AND +u.kind IN (''var'', ''const'', ''function'') AND COALESCE(u.signature, '''') NOT LIKE ''%(%'' ORDER BY u.id';
   MSG_HIDES = '%s %s of %s hides the %s of that name in %s line %d: a use inside the routine means the local one. Give it a name of its own';
+  MOST_NAMES = 300000; { some 30 MB; then the kept units start again from nothing }
+
+type
+  TUnitName = record
+    Id     : Int64;
+    Kind   : string;
+    Line   : Integer;
+    Visible: Boolean; { declared in the interface section }
+  end;
+
+  { The unit-level names of the files, each file read once. A join from every local to all symbols of its name visits every `Value` of the
+    index for every parameter `Value`: on the RTL that was half of the time of all rules of this group. }
+  TUnitNames = class
+  strict private
+    FStore: Pointer; { compared only: a kept reference would hold the index open after the run }
+    FFiles: TObjectDictionary<Int64, TDictionary<string, TArray<TUnitName>>>;
+    FCount: Integer;
+  public
+    constructor Create(const AStore: ISymbolStore);
+    destructor Destroy; override;
+    function OfFile(AReader: TIndexReader; AFileId: Int64): TDictionary<string, TArray<TUnitName>>;
+    property Store: Pointer read FStore;
+  end;
+
+var
+  GNames   : TUnitNames; { of the run GNamesRun }
+  GNamesRun: Integer;
+
+constructor TUnitNames.Create(const AStore: ISymbolStore);
+begin
+  inherited Create;
+  FStore:= Pointer(AStore);
+  FFiles:= TObjectDictionary<Int64, TDictionary<string, TArray<TUnitName>>>.Create([doOwnsValues]);
+end;
+
+destructor TUnitNames.Destroy;
+begin
+  FFiles.Free;
+  inherited Destroy;
+end;
+
+{ The names of one file in lower case (ASCII, as NOCASE folds), each with its declarations in the order of their ids. }
+function TUnitNames.OfFile(AReader: TIndexReader; AFileId: Int64): TDictionary<string, TArray<TUnitName>>;
+begin
+  if FFiles.TryGetValue(AFileId, Result) then Exit;
+  if FCount > MOST_NAMES then
+  begin
+    FFiles.Clear;
+    FCount:= 0;
+  end;
+  Result:= TDictionary<string, TArray<TUnitName>>.Create;
+  FFiles.Add(AFileId, Result);
+  var LRows: TFDQuery:= AReader.Open(SQL_UNIT_NAMES, [AFileId]);
+  try
+    while not LRows.Eof do
+    begin
+      var LName: TUnitName;
+      LName.Id     := LRows.Fields[0].AsLargeInt;
+      LName.Kind   := LRows.Fields[2].AsString;
+      LName.Line   := LRows.Fields[3].AsInteger;
+      LName.Visible:= LRows.Fields[4].AsString = 'interface';
+      var LKey: string:= LowerCase(LRows.Fields[1].AsString);
+      var LSame: TArray<TUnitName>:= nil;
+      Result.TryGetValue(LKey, LSame);
+      Result.AddOrSetValue(LKey, LSame + [LName]);
+      Inc(FCount);
+      LRows.Next;
+    end;
+  finally
+    LRows.Free;
+  end;
+end;
+
+{ What the run has read already, or for a check outside of a run an object of its own: AOwned. }
+function NamesFor(const AStore: ISymbolStore; out AOwned: Boolean): TUnitNames;
+begin
+  AOwned:= V151RunGeneration = 0;
+  if AOwned then Exit(TUnitNames.Create(AStore));
+  if (GNames <> nil) and ((GNamesRun <> V151RunGeneration) or (GNames.Store <> Pointer(AStore))) then FreeAndNil(GNames);
+  if GNames = nil then GNames:= TUnitNames.Create(AStore);
+  GNamesRun:= V151RunGeneration;
+  Result:= GNames;
+end;
 
 function CheckHidesUnitName(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 begin
   Result:= nil;
   if (AUnit.Ctx.Store = nil) or (AUnit.Ctx.FileId = 0) then Exit;
   var LReader: TIndexReader:= TIndexReader.Create(AUnit.Ctx.Store);
-  var LRows: TFDQuery:= nil;
+  var LRows  : TFDQuery   := nil;
+  var LOwned : Boolean    := False;
+  var LNames : TUnitNames := NamesFor(AUnit.Ctx.Store, LOwned);
   try
     if not LReader.Ready then Exit;
-    LRows:= LReader.Open(SQL_HIDDEN, [AUnit.Ctx.FileId]);
+    var LUsed: TArray<Int64>:= nil;
+    LRows:= LReader.Open(SQL_USED, [AUnit.Ctx.FileId]);
+    while not LRows.Eof do
+    begin
+      LUsed:= LUsed + [LRows.Fields[0].AsLargeInt];
+      LRows.Next;
+    end;
+    FreeAndNil(LRows);
+
+    LRows:= LReader.Open(SQL_LOCALS, [AUnit.Ctx.FileId]);
     var LLast: string:= '';
     while not LRows.Eof do
     begin
-      var LKey: string:= Format('%d|%d', [LRows.FieldByName('start_line').AsInteger, LRows.FieldByName('start_col').AsInteger]);  // dl:ok field-by-name-in-loop@8d33 -- REVIEWED 2026-12-25 W37: a unit has few hidden names
+      var LLine: Integer:= LRows.Fields[2].AsInteger;
+      var LCol : Integer:= LRows.Fields[3].AsInteger;
+      var LKey : string := Format('%d|%d', [LLine, LCol]);
+      var LName: string := LRows.Fields[0].AsString;
+      var LHit : TUnitName:= Default(TUnitName);
+      var LFile: Int64  := 0;
       if LKey <> LLast then
+      begin
+        { this unit first, then the used ones; of several the one with the smallest id }
+        var LSame: TArray<TUnitName>;
+        if LNames.OfFile(LReader, AUnit.Ctx.FileId).TryGetValue(LowerCase(LName), LSame) then
+          for var LOne: TUnitName in LSame do
+            if (LHit.Id = 0) and (LOne.Line < LRows.Fields[5].AsInteger) then
+            begin
+              LHit := LOne;
+              LFile:= AUnit.Ctx.FileId;
+            end;
+        if LHit.Id = 0 then
+          for var LTarget: Int64 in LUsed do
+            if LNames.OfFile(LReader, LTarget).TryGetValue(LowerCase(LName), LSame) then
+              for var LOne: TUnitName in LSame do
+                if LOne.Visible and ((LHit.Id = 0) or (LOne.Id < LHit.Id)) then
+                begin
+                  LHit := LOne;
+                  LFile:= LTarget;
+                end;
+      end;
+      if LHit.Id <> 0 then
       begin
         LLast:= LKey;
         var LFinding: TLintFinding:= Default(TLintFinding);
         LFinding.RuleId:= RULE_HIDES_UNIT_NAME;
         LFinding.FileId:= AUnit.Ctx.FileId;
         LFinding.FilePath:= AUnit.Ctx.Path;
-        LFinding.StartLine:= LRows.FieldByName('start_line').AsInteger;
-        LFinding.EndLine:= LFinding.StartLine;
-        LFinding.StartCol:= LRows.FieldByName('start_col').AsInteger;
-        LFinding.EndCol:= LFinding.StartCol + Length(LRows.FieldByName('name').AsString);
-        LFinding.SymbolName:= LRows.FieldByName('name').AsString;
-        LFinding.Message:= Format(MSG_HIDES, [if LRows.FieldByName('lkind').AsString = 'param' then 'Parameter' else 'Local variable', LFinding.SymbolName,
-          LRows.FieldByName('routine').AsString, LRows.FieldByName('ukind').AsString.Replace('var', 'variable').Replace('const', 'constant'),
-          if LRows.FieldByName('ufile').AsLargeInt = AUnit.Ctx.FileId then 'this unit,' else ExtractFileName(LRows.FieldByName('upath').AsString),
-          LRows.FieldByName('uline').AsInteger]);
+        LFinding.StartLine:= LLine;
+        LFinding.EndLine:= LLine;
+        LFinding.StartCol:= LCol;
+        LFinding.EndCol:= LCol + Length(LName);
+        LFinding.SymbolName:= LName;
+        LFinding.Message:= Format(MSG_HIDES, [if LRows.Fields[1].AsString = 'param' then 'Parameter' else 'Local variable', LName,
+          LRows.Fields[4].AsString, LHit.Kind.Replace('var', 'variable').Replace('const', 'constant'),
+          if LFile = AUnit.Ctx.FileId then 'this unit,' else ExtractFileName(AUnit.Ctx.Store.GetFilePath(LFile)), LHit.Line]);
         Result:= Result + [LFinding];
       end;
       LRows.Next;
@@ -78,7 +198,13 @@ begin
   finally
     LRows.Free;
     LReader.Free;
+    if LOwned then LNames.Free;
   end;
 end;
+
+initialization
+
+finalization
+  GNames.Free;
 
 end.

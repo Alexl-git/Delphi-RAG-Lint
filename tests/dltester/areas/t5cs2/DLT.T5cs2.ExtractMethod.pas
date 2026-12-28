@@ -1027,9 +1027,8 @@ begin
   Check('synth-collision: source unchanged', Got = SRC);
 end;
 
-{ (g) method extraction where the class has NO private section -> Build refuses
-  rather than guess where to put the declaration. }
-procedure TestSynthNoPrivateSectionRefuses;
+{ (g) method extraction where the class has NO private section -> one is added at the end of the class (2.11). }
+procedure TestSynthNoPrivateSectionIsAdded;
 const
   SRC =
     'unit u;'#13#10 +                          { 1 }  // dl:ok duplicate-code@42b5 -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
@@ -1051,9 +1050,8 @@ var
   Reason, Got: string;
 begin
   Got:= SynthFor(SRC, 12, 13, 'Helper', Reason);
-  Check('synth-no-private: refuses', Reason <> '');
-  Check('synth-no-private: reason mentions private section', Pos('private section', Reason) > 0);  // dl:ok pos-for-contains@ee27 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
-  Check('synth-no-private: source unchanged', Got = SRC);
+  Check('synth-no-private: accepted', Reason = '');
+  Check('synth-no-private: a private section at the end of the class', Got.Contains('    procedure Go(a: Integer);'#13#10'  private'#13#10'    procedure Helper(a: Integer);'#13#10'  end;'));
 end;
 
 { (h) an Internal to move shares a multi-variable declaration line
@@ -1108,7 +1106,7 @@ begin
     TestSynthInternalLocalMove;
     TestSynthMethodIntoPrivate;
     TestSynthCollisionRefuses;
-    TestSynthNoPrivateSectionRefuses;
+    TestSynthNoPrivateSectionIsAdded;
     TestSynthMultiVarSplitRefuses;
   except
     on Ex: Exception do
@@ -1218,9 +1216,8 @@ initialization
     'synth-collision: refuses',
     'synth-collision: reason mentions already exists',
     'synth-collision: source unchanged',
-    'synth-no-private: refuses',
-    'synth-no-private: reason mentions private section',
-    'synth-no-private: source unchanged',
+    'synth-no-private: accepted',
+    'synth-no-private: a private section at the end of the class',
     'synth-multivar-split: refuses',
     'synth-multivar-split: reason mentions multi-variable',
     'synth-multivar-split: source unchanged',

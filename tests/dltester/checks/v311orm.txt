@@ -2,7 +2,14 @@
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLV311OrmBaseUnits.FoundThroughTheIndex
 TDLV311OrmBaseUnits.MissingFileIsNamed
+TDLV311OrmBaseUnits.NoSecondCopy
 TDLV311OrmBaseUnits.OldBaseIsRefused
+TDLV311OrmBaseUnits.SaveFormIsKept
+TDLV311OrmCopies.ControlOldFormCopiesNothing
+TDLV311OrmCopies.KeptOldFormIsNamed
+TDLV311OrmCopies.NewUnitCopies
+TDLV311OrmCopies.OtherOldUnitsAreNamed
+TDLV311OrmCopies.UpdateRepairsOldUnit
 TDLV311OrmHand.BeginEndAndBack
 @TDLV311OrmHand.LinesBesideRegions
 	.1
@@ -25,6 +32,11 @@ TDLV311OrmHand.BeginEndAndBack
 TDLV311OrmHand.OverwriteIsSeen
 TDLV311OrmHand.SecondRunChangesNothing
 TDLV311OrmHand.UnitsOf210
+TDLV311OrmKeys.ClientKeyText
+TDLV311OrmKeys.ColumnCanBeLeftOut
+TDLV311OrmKeys.OtherTablesAreUnchanged
+TDLV311OrmKeys.RowsAreFoundByTheirKey
+TDLV311OrmKeys.TimeWithZoneIsRefused
 TDLV311OrmLint.NoFindingOfAnyRule
 TDLV311OrmLint.NoFindingOfDefaultRules
 TDLV311OrmLint.ReservedWordAsPropertyName

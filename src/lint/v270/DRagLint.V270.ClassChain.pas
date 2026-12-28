@@ -101,7 +101,8 @@ begin
   Result:= Default(TSymbol);
   if FLib = nil then Exit;
   for var LSymbol: TSymbol in FLib.FindSymbolsByNameAnyCase(AName) do
-    if (LSymbol.Kind = skClass) and not LSymbol.IsHelper and not IsStub(LSymbol) then LFound:= LFound + [LSymbol];
+    if (LSymbol.Kind = skClass) and not LSymbol.IsHelper and not IsStub(LSymbol) and not IsHiddenFrom(LSymbol, IN_LIBRARY) then
+      LFound:= LFound + [LSymbol];
   if Length(LFound) = 1 then Exit(LFound[0]);
   if (LFound = nil) or (FStore = nil) then Exit;
   var LUses: TArray<TUnitUse>:= FStore.GetUnitUsesForFile(AFileId);
