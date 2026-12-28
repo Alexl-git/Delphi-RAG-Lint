@@ -158,11 +158,11 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**818 rules. 166 have an auto-fix. 476 are on by default.** 657 are built-in checks; 156 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
+**825 rules. 166 have an auto-fix. 478 are on by default.** 664 are built-in checks; 156 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 307 | 48 |
+| bug-patterns | 313 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 16 | 3 |
@@ -179,13 +179,13 @@ Rules, autofix, suppression markers and project-wide checks.
 | policy | 8 | - |
 | project-wide | 86 | 9 |
 | refactoring | 47 | 19 |
-| resource-lifetime | 29 | 9 |
+| resource-lifetime | 30 | 9 |
 | review-markers | 6 | 2 |
 | security | 77 | 2 |
 | structure | 43 | 17 |
 | ui | 1 | 1 |
 | visual | 20 | - |
-| **Total** | **818** | **166** |
+| **Total** | **825** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -295,7 +295,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint` |  |
-| [Lint rules](rules) | 818 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 825 rules, 166 fixable; `rules` |  |
 | [lint-all in several processes (--jobs)](lint-all-jobs) | `lint-all` |  |
 | [lint-all says where its time went (--timings)](lint-all-speed) | `lint-all` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
@@ -375,6 +375,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Web and crypto Sonar rules, secrets in config files, sent-not-handled](v169-sonar-4) | `lint`; `lint-all` |  |
 | [Wider built-in rules (1.51)](v151-wid-ast-rules) | `lint` |  |
 | [Wider scm rules and three new fixers](v151-wid-scm-rules) | `lint` |  |
+| [Wrong use of Windows and RTL calls: seven rules](system-call-rules) | `lint-all`; `lint` |  |
 
 ## Documentation
 

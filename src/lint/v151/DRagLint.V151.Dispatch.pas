@@ -316,6 +316,7 @@ uses
   , DRagLint.V300.VisualRun
   , DRagLint.V290.NewbRules
   , DRagLint.V300.OwnFaults
+  , DRagLint.V311.SystemCalls
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
   , DRagLint.V210.Modern
@@ -532,6 +533,7 @@ begin
     // waitfor-synchronize-deadlock (project-wide, over resolved calls).
     Lane('NEWA29',   TV290NewaRules.Catalog, NoFileCheck, TV290NewaRules.CheckDfm, NoBytesCheck, TV290NewaRules.CheckProject),
     Lane('NEWB29',   TV290NewbRules.Catalog, TV290NewbRules.CheckFile, NoFileCheck, NoBytesCheck, TV290NewbRules.CheckProject),
+    Lane('SYSCALLS', TV311SystemCallRules.Catalog, TV311SystemCallRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('OWNFAULT', TV300OwnFaultRules.Catalog, NoFileCheck, NoFileCheck, TV300OwnFaultRules.CheckRawBytes, TV300OwnFaultRules.CheckProject),
     Lane('VISUAL', TV300VisualCutRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualCutRules.CheckProject),
     Lane('VISUALOUTSIDE', TV300VisualOutsideRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOutsideRules.CheckProject),

@@ -22437,7 +22437,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n818 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n825 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -24429,6 +24429,56 @@
         "by": "ENGINE",
         "build": "2.3.0",
         "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+      }
+    },
+    {
+      "id": "v311-system-call-rules",
+      "title": "Wrong use of Windows and RTL calls: seven rules",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.11.0",
+      "summary": "Reports a file opened without a share mode, a registry read that needs administrator rights, process handles nobody closes, and four tests that never succeed",
+      "intro": "Read this to see what the seven rules report, what keeps each of them silent, and what they found in real code.",
+      "help": {
+        "what": "Seven lint rules without an automatic fix. ON: file-read-locks-others, registry-read-needs-admin. OFF: process-handles-not-closed, handle-tested-wrongly, count-never-negative, indexof-skips-first, key-state-tested-wrongly. Each reads one file and runs in lint and in lint-all.",
+        "when": "The first two need no setting. Switch the others on for a check of old code or of code that calls Windows directly: they report seldom, and nearly every finding is a fault.",
+        "example": "drag-lint lint-all --db App.sqlite --rule file-read-locks-others,process-handles-not-closed,handle-tested-wrongly",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>[,<id>]` runs only the rules named. --db names the index; it tells a routine of the project from the Windows or RTL routine with the same name. --json prints the findings as JSON."
+      },
+      "wikiPage": "system-call-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule file-read-locks-others"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint Orders.pas --db <db> --rule process-handles-not-closed"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Where does the program lock a file that it only reads?",
+          "command": "drag-lint lint-all --db <db> --rule file-read-locks-others"
+        },
+        {
+          "ask": "Which settings can an ordinary user not read from the registry?",
+          "command": "drag-lint lint-all --db <db> --rule registry-read-needs-admin"
+        },
+        {
+          "ask": "Which calls of CreateProcess leave a handle open?",
+          "command": "drag-lint lint-all --db <db> --rule process-handles-not-closed"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-27",
+        "by": "ENGINE",
+        "build": "2.10.0",
+        "surfaceHash": "2ebff0e5e086a8f975aad844b81f09e57eda3990ccffe802820a712e68c014ff"
       }
     },
     {
@@ -48755,6 +48805,26 @@
         "wikiAnchor": "cors-allow-any-origin"
       },
       {
+        "id": "rule.count-never-negative",
+        "title": "count-never-negative",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Count or Length compared so that the answer is always the same: it is never below 0 (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule count-never-negative"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "count-never-negative"
+      },
+      {
         "id": "rule.create-inside-try",
         "title": "create-inside-try",
         "group": "linting",
@@ -52375,6 +52445,26 @@
         "wikiAnchor": "file-header"
       },
       {
+        "id": "rule.file-read-locks-others",
+        "title": "file-read-locks-others",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A file is opened with fmOpenRead and no share mode: no other program can open it meanwhile, and the line fails when another program h... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule file-read-locks-others"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "file-read-locks-others"
+      },
+      {
         "id": "rule.filename-compare-case",
         "title": "filename-compare-case",
         "group": "linting",
@@ -53535,6 +53625,26 @@
         "wikiAnchor": "handle-leak"
       },
       {
+        "id": "rule.handle-tested-wrongly",
+        "title": "handle-tested-wrongly",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The result of a handle function is tested against the wrong value: CreateFile fails with INVALID_HANDLE_VALUE and not with 0, CreateM... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule handle-tested-wrongly"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "handle-tested-wrongly"
+      },
+      {
         "id": "rule.handler-type-never-raised",
         "title": "handler-type-never-raised",
         "group": "linting",
@@ -54133,6 +54243,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "indexof-result-unchecked"
+      },
+      {
+        "id": "rule.indexof-skips-first",
+        "title": "indexof-skips-first",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "IndexOf of a list compared with > 0: the first entry has the index 0 and counts as not found (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule indexof-skips-first"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "indexof-skips-first"
       },
       {
         "id": "rule.infinite-loop-no-exit",
@@ -54753,6 +54883,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "kdf-low-iterations"
+      },
+      {
+        "id": "rule.key-state-tested-wrongly",
+        "title": "key-state-tested-wrongly",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "GetKeyState or GetAsyncKeyState compared with 0 or 1: only the sign says that the key is down, the lowest bit is something else (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule key-state-tested-wrongly"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "key-state-tested-wrongly"
       },
       {
         "id": "rule.label-accelerator-without-focuscontrol",
@@ -57775,6 +57925,26 @@
         "wikiAnchor": "process-bare-exe-name"
       },
       {
+        "id": "rule.process-handles-not-closed",
+        "title": "process-handles-not-closed",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "CreateProcess returns a process and a thread handle, and the routine does not close both (resource-lifetime, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule process-handles-not-closed"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "process-handles-not-closed"
+      },
+      {
         "id": "rule.processmessages-in-handler",
         "title": "processmessages-in-handler",
         "group": "linting",
@@ -58553,6 +58723,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "registry-hklm-write"
+      },
+      {
+        "id": "rule.registry-read-needs-admin",
+        "title": "registry-read-needs-admin",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A key of HKEY_LOCAL_MACHINE or HKEY_CLASSES_ROOT is opened for writing and only read: without administrator rights OpenKey fails (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule registry-read-needs-admin"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "registry-read-needs-admin"
       },
       {
         "id": "rule.repeated-else-if-condition",

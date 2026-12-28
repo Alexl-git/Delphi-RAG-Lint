@@ -1430,6 +1430,46 @@ end;
 
 `strict private` came with Delphi 2005. In older versions write `private`.
 
+## file-read-locks-others
+
+A file is opened with fmOpenRead and no share mode: no other program can open it meanwhile, and the line fails when another program has it open
+
+`fmOpenRead` without a share mode opens the file for this program alone. While it is open, nobody else can open it, and the line itself fails when another program has the file open, even for reading. `fmShareDenyWrite` lets others read. `fmShareDenyNone` also reads a file that another program still writes, such as a log.
+
+Default: ON, warning. The code uses `System.Classes, System.SysUtils`.
+
+**Wrong**
+
+```pascal
+procedure ReadPrices(const AFile: string; AList: TStrings);
+var
+  Stream: TFileStream;
+begin
+  Stream := TFileStream.Create(AFile, fmOpenRead);
+  try
+    AList.LoadFromStream(Stream);
+  finally
+    Stream.Free;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+procedure ReadPrices(const AFile: string; AList: TStrings);
+var
+  Stream: TFileStream;
+begin
+  Stream := TFileStream.Create(AFile, fmOpenRead or fmShareDenyWrite);
+  try
+    AList.LoadFromStream(Stream);
+  finally
+    Stream.Free;
+  end;
+end;
+```
+
 ## filename-compare-case
 
 A file or path name is compared with = or \<>, which is case-sensitive although Windows file names are not (and the path form may differ by delimiter or relative parts). Compare with SameText (SameFileName where the unit is available) instead.
@@ -2750,6 +2790,42 @@ type
   end;
 ```
 
+## handle-tested-wrongly
+
+The result of a handle function is tested against the wrong value: CreateFile fails with INVALID\_HANDLE\_VALUE and not with 0, CreateMutex with 0 and not with INVALID\_HANDLE\_VALUE
+
+Windows has two ways to say that a handle function failed. CreateFile and FindFirstFile return INVALID_HANDLE_VALUE, which is -1. CreateMutex, CreateEvent, OpenProcess and LoadLibrary return 0. A test for the other value never sees the failure, and the program works on with a handle that is none. Off by default: 9 findings in 23 code bases, all of them right, too few for a figure.
+
+Default: OFF, warning. The code uses `Winapi.Windows`.
+
+**Wrong**
+
+```pascal
+function CanRead(const AFile: string): Boolean;
+var
+  Handle: THandle;
+begin
+  Handle := CreateFile(PChar(AFile), GENERIC_READ, FILE_SHARE_READ, nil, OPEN_EXISTING, 0, 0);
+  Result := Handle <> 0;
+  if Result then
+    CloseHandle(Handle);
+end;
+```
+
+**Right**
+
+```pascal
+function CanRead(const AFile: string): Boolean;
+var
+  Handle: THandle;
+begin
+  Handle := CreateFile(PChar(AFile), GENERIC_READ, FILE_SHARE_READ, nil, OPEN_EXISTING, 0, 0);
+  Result := Handle <> INVALID_HANDLE_VALUE;
+  if Result then
+    CloseHandle(Handle);
+end;
+```
+
 ## handler-type-never-raised
 
 Exception handler for a project type that nothing raises or builds
@@ -3206,6 +3282,32 @@ begin
   Result := '';
   if I >= 0 then
     Result := AList[I];
+end;
+```
+
+## indexof-skips-first
+
+IndexOf of a list compared with > 0: the first entry has the index 0 and counts as not found
+
+`IndexOf` of a list returns 0 for the first entry and -1 for none. `> 0` finds every entry but the first. `Pos` is different: it counts from 1 and returns 0 for none, and that is where the habit comes from. Off by default: 4 findings in 23 code bases, all of them right, too few for a figure.
+
+Default: OFF, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+function IsBlocked(const ABlocked: TStrings; const AUser: string): Boolean;
+begin
+  Result := ABlocked.IndexOf(AUser) > 0;
+end;
+```
+
+**Right**
+
+```pascal
+function IsBlocked(const ABlocked: TStrings; const AUser: string): Boolean;
+begin
+  Result := ABlocked.IndexOf(AUser) >= 0;
 end;
 ```
 
@@ -3933,6 +4035,32 @@ end
 **Delphi 5**
 
 `strict private` came with Delphi 2005 and `Start` with Delphi 2010. In older versions write `private` and `Resume`, and call `LoadFromFile` without the encoding, which came with Delphi 2009.
+
+## key-state-tested-wrongly
+
+GetKeyState or GetAsyncKeyState compared with 0 or 1: only the sign says that the key is down, the lowest bit is something else
+
+The sign of the result says that the key is down. The lowest bit says something else: whether the key was pressed an odd number of times. After one press and release of Shift, `GetKeyState(VK_SHIFT)` is 1, and `<> 0` still reports it as held. Off by default: 5 findings in 23 code bases, all of them right, too few for a figure.
+
+Default: OFF, warning. The code uses `Winapi.Windows`.
+
+**Wrong**
+
+```pascal
+function IsShiftDown: Boolean;
+begin
+  Result := GetKeyState(VK_SHIFT) <> 0;
+end;
+```
+
+**Right**
+
+```pascal
+function IsShiftDown: Boolean;
+begin
+  Result := GetKeyState(VK_SHIFT) < 0;
+end;
+```
 
 ## large-magic-number
 
