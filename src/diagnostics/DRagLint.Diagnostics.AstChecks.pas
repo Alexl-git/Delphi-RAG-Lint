@@ -3175,7 +3175,7 @@ var
   var
     I, D, M    : Integer;
     Inc1       : Integer;
-    ElseN, C   : TTSNode;  // dl:ok unused-local@61bc -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    C   : TTSNode;
     ChildDepth : Integer;
   begin
     Result:= ADepth;

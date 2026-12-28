@@ -5007,7 +5007,6 @@ var
   Ref           : TReference                  ;
   UsesList      : TArray<TUnitUse>            ;
   U             : TUnitUse                    ;
-  UnitStem      : string                      ;  // dl:ok unused-local@3f6d -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   UF            : TLintFinding                ;
   PrivModifiers : string                      ;
   IsPrivate     : Boolean                     ;

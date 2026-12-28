@@ -7322,7 +7322,6 @@ begin
       var
         Key, Sig: string;
         Syms: TArray<TSymbol>;
-        Parts: TArray<TParamPart>;
         M, Seen, MethodSeen: TParamMode;
         Any, MethodAny: Boolean;
         I: Integer;

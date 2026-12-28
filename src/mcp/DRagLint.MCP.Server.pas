@@ -1894,7 +1894,6 @@ var
   Name      : string              ;
   QName     : string              ;
   Symbols   : TArray<TSymbol>     ;
-  Findings  : TArray<TLintFinding>;
   LintPath  : string              ;
 begin
   if (AParams = nil) or (AParams.GetValue('name') = nil) then
