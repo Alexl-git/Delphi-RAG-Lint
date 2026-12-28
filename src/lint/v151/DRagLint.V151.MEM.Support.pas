@@ -2233,6 +2233,50 @@ var
       and not Locals.ContainsKey(LowerCase(TRegEx.Match(NodeStr(LUp.ChildByField('lhs')), '\w+').Value));
   end;
 
+  { 2.11: a routine of this unit with the name ACallName keeps what its parameter number AIndex points to: it stores the parameter
+    itself somewhere (SyncProc.SyncRec:= ASyncRec) or puts it into a list. Synchronize(LSynchronize, True, True) hands the block on. }
+  function KeptByRoutineHere(const ACallName: string; AIndex, AArgCount: Integer): Boolean;
+
+    function Keeps(const ARoutine: TTSNode): Boolean;
+    begin
+      Result:= False;
+      var Heads: TMatch:= TRegEx.Match(NodeStr(ARoutine.ChildByField('header')), '\(([^()]*)\)');
+      if not Heads.Success then Exit;
+      var Names: TArray<string>:= nil;
+      for var Group: string in Heads.Groups[1].Value.Split([';']) do
+        for var Name: string in Group.Split([':'])[0].Split([',']) do
+          Names:= Names + [TRegEx.Match(Trim(Name), '\w+$').Value];  // dl:ok regex-created-in-loop@0000, concat-in-loop@0000 -- the parameters of one routine
+      if (AIndex > High(Names)) or (AArgCount > Length(Names)) or (Names[AIndex] = '') then Exit;
+      var Param: string:= TRegEx.Escape(Names[AIndex]);
+      Result:= TRegEx.IsMatch(NodeStr(ARoutine.ChildByField('body')), '[.\]^]\s*\w*\s*:=\s*' + Param + '\s*(?:;|\bend\b|\belse\b)|\bF\w+\s*:=\s*' + Param
+        + '\s*(?:;|\bend\b|\belse\b)|\.\s*(?:Add|Push|Enqueue|Insert)\w*\s*\((?:[^();]*,)?\s*' + Param + '\s*[,)]', [roIgnoreCase]);
+    end;
+
+    function Any(const ANode: TTSNode): Boolean;
+    begin
+      if ANode.NodeType = 'defProc' then
+      begin
+        var Full: string:= LowerText(ANode.ChildByField('header').ChildByField('name'));
+        if SameText(Copy(Full, LastDelimiter('.', Full) + 1, MaxInt), ACallName) and Keeps(ANode) then Exit(True);
+      end;
+      Result:= False;
+      for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+        if MatchStr(ANode.NamedChild(I).NodeType, ['implementation', 'defProc', 'unit', 'program', 'library']) and Any(ANode.NamedChild(I)) then Exit(True);
+    end;
+
+  begin
+    Result:= Any(FRoot);
+  end;
+
+  { AArg of ACall is handed to a routine of this unit that keeps it. }
+  function IsKeptByCallee(const ACall, AArg: TTSNode; const ACallName: string): Boolean;
+  begin
+    var Args: TArray<TTSNode>:= CallArgs(ACall);
+    Result:= False;
+    for var I: Integer:= 0 to High(Args) do
+      if Args[I].StartByte = AArg.StartByte then Exit(KeptByRoutineHere(ACallName, I, Length(Args)));
+  end;
+
   { True when the occurrence O of the variable releases it or hands it on. }
   function ReleasedOrEscapes(const O: TTSNode; const AAlloc: TAlloc): Boolean;  // dl:ok too-many-exit-points@45be, cyclomatic-complexity@2659 -- REVIEWED 2026-11-14 v151 MEM: escape walker; each exit is one way the allocation is released or escapes, guard clauses read better than a flag; REVIEWED 2026-12-26 GUARDS28: one early exit for each way a block or handle leaves the routine
   var
@@ -2273,7 +2317,7 @@ var
             if StartsStr(Pre, Nm) and not MatchStr(Nm, HANDLE_READERS) then Exit(True);
           { a cast passes the value on to its own parent; any other call only reads it }
           if not IsCastCall(P) then
-            Exit(WrapsIntoResult(P, Nm) or (InClosure(P) and not MatchStr(Nm, HANDLE_READERS)));
+            Exit(WrapsIntoResult(P, Nm) or IsKeptByCallee(P, O, Nm) or (InClosure(P) and not MatchStr(Nm, HANDLE_READERS)));
         end;
       end;
       if P.NodeType = 'assignment' then

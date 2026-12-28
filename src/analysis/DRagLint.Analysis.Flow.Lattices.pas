@@ -2323,6 +2323,21 @@ begin
     if (Result >= 0) and (Trim(AVars.Get(Result).TypeText) <> '') then Result := -1;
     Exit;
   end;
+  { 2.11: `PDWord(@Block[0])^ := V` writes into the storage of the local. A pointer, a dynamic array and an object field are read
+    first to find the place, so those stay reads. }
+  if (Lhs.NodeType = 'exprUnary') and (Lhs.ChildByField('operator').NodeType = 'kHat') and Assigned(AIsRecordMethodDef) then
+  begin
+    Cast := Lhs.ChildByField('operand');
+    if Cast.IsNull or (Cast.NodeType <> 'exprCall') then Exit;
+    var Place: string := Trim(NodeStr(CastOperand(Cast), ASrc));
+    if not StartsText('@', Place) or Place.Contains('^') or Place.Contains('.') then Exit;
+    Result := LeftmostBaseVar(CastOperand(Cast), ASrc, AVars);
+    if Result < 0 then Exit;
+    var Held: string := Trim(AVars.Get(Result).TypeText);
+    if Place.Contains('[') and (IsPointerTypeText(Held) or StartsText('array of', Held) or StartsText('TArray<', Held)
+      or SameText(Held, 'TBytes') or EndsText('string', Held)) then Result := -1;
+    Exit;
+  end;
   if Cast.IsNull or (Cast.NodeType <> 'exprCall') then Exit;
   if Lhs.NodeType = 'exprDot' then
   begin

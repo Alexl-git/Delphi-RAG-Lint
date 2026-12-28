@@ -934,6 +934,67 @@ var
     end;
   end;
 
+  { 2.11: AMention stands in the then part of an if that goes there only when the event AName has a handler }
+  function UnderTestOf(const AMention: TTSNode; const AName: string): Boolean;
+  begin
+    Result:= False;
+    var Below: TTSNode:= AMention;
+    var Up: TTSNode:= AMention.Parent;
+    while not Up.IsNull and not MatchStr(Up.NodeType, ['defProc', 'lambda']) do
+    begin
+      var Act: TTSNode:= Up.ChildByField('then');
+      if MatchStr(Up.NodeType, ['if', 'ifElse']) and not Act.IsNull and (Act.StartByte = Below.StartByte) then
+      begin
+        var Cond: string:= Low(Up.ChildByField('condition'));
+        if Tests(Cond, AName) and not TRegEx.IsMatch(Cond, '\b(?:not|or|xor)\b|=\s*nil\b|\bnil\s*=') then Exit(True);  // dl:ok regex-created-in-loop@0000 -- the few nested ifs of one statement
+      end;
+      Below:= Up;
+      Up:= Up.Parent;
+    end;
+  end;
+
+  { 2.11: AMethodLow is a private method of AClassLow, and each place of the unit that names it (a call, Synchronize(EnterDirectory))
+    is reached with a handler in the event AFieldLow only }
+  function EveryCallerTests(const AClassLow, AMethodLow, AFieldLow: string): Boolean;
+  begin
+    var IsPrivate: Boolean:= False;
+    for var Cls: TTSNode in AClasses do
+    begin
+      if ClassNameOfDecl(Cls) <> AClassLow then Continue;
+      var Decls:= TList<TTSNode>.Create;
+      try
+        Gather(Cls, 'declProc', Decls);
+        for var P: TTSNode in Decls do
+          if Low(P.ChildByField('name')) = AMethodLow then
+          begin
+            var Section: TTSNode:= P.Parent;
+            if Section.NodeType <> 'declSection' then Exit(False);
+            var Here: Boolean:= False;
+            for var I: Integer:= 0 to Section.NamedChildCount - 1 do
+              Here:= Here or (Section.NamedChild(I).NodeType = 'kPrivate');
+            if not Here or TRegEx.IsMatch(Low(P), '\b(?:virtual|dynamic|override|message)\b') then Exit(False);  // dl:ok regex-created-in-loop@0000 -- one method of the class
+            IsPrivate:= True;
+          end;
+      finally
+        Decls.Free;
+      end;
+    end;
+    Result:= False;
+    if not IsPrivate then Exit;
+    var Names:= TList<TTSNode>.Create;
+    try
+      Gather(ARoot, 'identifier', Names);
+      for var N: TTSNode in Names do
+      begin
+        if (Low(N) <> AMethodLow) or MatchStr(N.Parent.NodeType, ['declProc', 'genericDot']) then Continue;
+        if not UnderTestOf(N, AFieldLow) then Exit(False);
+        Result:= True;
+      end;
+    finally
+      Names.Free;
+    end;
+  end;
+
 begin
   Procedural:= TStringList.Create;
   Infos     := TObjectDictionary<string, TOOEvClass>.Create([doOwnsValues]);
@@ -1016,7 +1077,8 @@ begin
               { 2.8: the class gives the field a handler of its own; 2.9: always, and nothing takes it away }
               Guarded:= Guarded or AlwaysHasHandler(Info, Low(NameN.ChildByField('lhs')), Pair.Key);
               { 2.8: if HasDrawCellHandler then FOnDrawCell(..): the test has a name; 2.9: and tests this field }
-              Guarded:= Guarded or AskedByName(Body, Low(NameN.ChildByField('lhs')), Pair.Key);
+              Guarded:= Guarded or AskedByName(Body, Low(NameN.ChildByField('lhs')), Pair.Key)
+                or EveryCallerTests(Low(NameN.ChildByField('lhs')), Low(NameN.ChildByField('rhs')), Pair.Key);
               var EvName: string:= Txt(if C.NodeType = 'identifier' then C else C.ChildByField('entity'));
               if not Guarded then
                 Add(EVENT_CALL_RULE, 'warning', Format('Event %s is called without checking that a handler is '
