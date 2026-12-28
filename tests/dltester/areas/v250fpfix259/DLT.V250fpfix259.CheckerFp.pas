@@ -314,6 +314,7 @@ begin
     var Db: string:= Fx.P('checker.sqlite');
     var R: TC4Res:= Fx.Run(['index', Fx.P('src'), '--db', Db, '--deep']);
     FRec.Add('index', R.Code = 0, 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
+    Fx.OutOnly:= True;
     var Lint: TC4Res:= Fx.Run(['lint-all', '--db', Db, '--library-db', 'none', '--json', '--rule', CRules]);
     var Units: TArray<string>:= Fx.Text('src\Fp9.pas').Replace(#13, '').Split([#10]);
     var Progs: TArray<string>:= Fx.Text('src\Fp9Prog.dpr').Replace(#13, '').Split([#10]);
