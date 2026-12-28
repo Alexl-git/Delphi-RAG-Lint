@@ -1,0 +1,1 @@
+run_encoding_guard.ps1 -> DLT.V311nops.Encoding   (21 checks, 1:1, same names; before a commit: tests\battery.bat run --run DLT.V311nops.Encoding) DELETED 2.11 GUITEST311 (the script passed on the same tree before it went: 13143 files, exit 0)

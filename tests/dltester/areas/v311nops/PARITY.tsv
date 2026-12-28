@@ -1,0 +1,21 @@
+autotest__run_encoding_guard	every deliberate-violation exemption names a file that exists	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	files scanned	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	no file has a lone LF	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	no stray C0 control byte (anything under 32 that is not TAB/CR/LF)	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	no bare CR (a CR not followed by LF)	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	no BOM in any source file	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	no byte >127 in any source file	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	.gitattributes present	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	.gitattributes still declares *.ps1 text eol=crlf	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	.gitattributes still declares *.pas text eol=crlf	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	.gitattributes still declares *.dpr text eol=crlf	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	.gitattributes still declares *.dpk text eol=crlf	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	.gitattributes still declares *.dfm text eol=crlf	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	.gitattributes still declares *.inc text eol=crlf	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	.gitattributes still declares *.bat text eol=crlf	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	.gitattributes still declares *.cmd text eol=crlf	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	.gitattributes still declares *.rules text eol=crlf	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	declared eol=crlf extensions parsed from .gitattributes	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	every declared eol=crlf extension is scanned or excluded with a reason	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	top-level directories holding scannable files enumerated	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check
+autotest__run_encoding_guard	every directory holding scannable files is scanned or excluded with a reason	TV311EncodingRepoTest.V311EncodingRepoCheck	exe	check-for-check

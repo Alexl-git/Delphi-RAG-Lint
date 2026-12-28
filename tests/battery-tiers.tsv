@@ -4,5 +4,4 @@
 # slow threshold 30 s, lint-all-with-extra-rules threshold 15 s; seconds = measured wall-clock in the battery named
 # by --timings at generation (-1 = none on record).
 runner	tier	reason	seconds
-tests/autotest/run_encoding_guard.ps1	weekly	rule node: runs node	11.9
 tests/dltester/DLTester1.exe	release	override: PINNED release (budget 60 min, owner 2026-12-08): the Delphi tests: they cover the runners they replaced; weekly would leave them unrun at release	2400.7
