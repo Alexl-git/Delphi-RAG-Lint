@@ -51,6 +51,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Forms of the same class name in two units are kept apart in the rules for ShowModal and the main form.
 
 ### Rules
+- A rule that is off in the catalogue no longer reports in a plain run. Three did: `epsilon-too-small`, `format-specifier-invalid`, `regex-class-suspicious-range`. A new test runs over all rules.
 - The rules, the editor help and the convert reports know names with letters outside ASCII in every place where they looked for A to Z only.
 - Fewer wrong findings, found on our own source: `path-concat-without-delimiter` (text in front of a path), `undocumented-check-suppression` (the reason stands beside the switched-off check), `unused-enum-value` (the value 0), evaluation order of `D[E.K]`, a second `FreeAndNil`, calls in one branch of a loop, a loop that an event stops, and `index-loop-to-for-in` (a call changes the element).
 - `lint-all` no longer calls the review marker of a switched-off project rule unused.
