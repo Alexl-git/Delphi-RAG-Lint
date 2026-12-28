@@ -348,7 +348,8 @@ uses
   DRagLint.Report.KnowledgeText in '..\..\src\report\DRagLint.Report.KnowledgeText.pas',
   DRagLint.Report.RoutineHistory in '..\..\src\report\DRagLint.Report.RoutineHistory.pas',
   DRagLint.Report.RoutineHistoryStore in '..\..\src\report\DRagLint.Report.RoutineHistoryStore.pas',
-  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas';
+  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas',
+  DRagLint.Refactor.UnitDirectives in '..\..\src\refactor\DRagLint.Refactor.UnitDirectives.pas';
 
 const
   EXIT_FAILED = 1;
