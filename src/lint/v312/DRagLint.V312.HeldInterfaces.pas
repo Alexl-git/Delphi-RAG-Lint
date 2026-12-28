@@ -127,7 +127,7 @@ begin
   while Accept('.') do
   begin
     Leaf:= NextWord;
-    Name:= Name + '.' + Leaf;  // dl:ok concat-in-loop -- a unit name has a few parts
+    Name:= Name + '.' + Leaf;  // dl:ok concat-in-loop@1859 -- REVIEWED 2026-12-28: a unit name has a few parts
   end;
   if AHeld and HasInterfaceName(Leaf) then
   begin
@@ -166,7 +166,7 @@ begin
   Reader.FAt:= 1;
   Result:= Reader.NextWord;
   while (Result <> '') and Reader.Accept('.') do
-    Result:= Result + '.' + Reader.NextWord;  // dl:ok concat-in-loop -- a unit name has a few parts
+    Result:= Result + '.' + Reader.NextWord;  // dl:ok concat-in-loop@ebf3 -- REVIEWED 2026-12-28: a unit name has a few parts
 end;
 
 function IsUncountedParent(const AParent: string): Boolean;

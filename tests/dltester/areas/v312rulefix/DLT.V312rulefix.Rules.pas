@@ -53,7 +53,7 @@ type
   TDLTV312ParserTest = class
   strict private
     FDir: string;
-    function Rows(const pArgs: TArray<string>): string;
+    class function Rows(const pArgs: TArray<string>): string;
   public
     /// <summary>Writes a broken unit, a file that is no unit and a damaged form.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -239,7 +239,7 @@ begin
 end;
 
 { 'rule@line rule@line' of a run. }
-function TDLTV312ParserTest.Rows(const pArgs: TArray<string>): string;
+class function TDLTV312ParserTest.Rows(const pArgs: TArray<string>): string;
 begin
   var Found: TDLFindings:= TDLJson.Findings(Lint(pArgs).StdOut);
   Assert.IsTrue(Found.Parsed, 'no JSON');
@@ -302,7 +302,7 @@ begin
     Put(Dir, 'uOne.pas', ['unit uOne;', 'interface', 'implementation', 'end.']);
     { the key is put together here, so that no file of the repository holds the shape }
     Put(Dir, 'zzz.ini', ['[cloud]', 'key=AKIA' + 'Q3ZR7TKW9LPX2MNB', 'password=Tr0ub4dor' + 'x9Lq']);
-    Put(Dir, 'zzz.sql', ['select NAME from CUSTOMER where CITY = null;']);
+    Put(Dir, 'zzz.sql', ['select NAME from CUSTOMER where CITY = null;']);  // dl:ok sql-null-comparison@208f -- REVIEWED 2026-12-28: the fixture is the fault itself
     IndexIt(Dir);
     TFile.WriteAllText(TPath.Combine(Dir, pLocked), pText, TEncoding.ASCII);
     var Held: TFileStream:= TFileStream.Create(TPath.Combine(Dir, pLocked), fmOpenReadWrite or fmShareExclusive);
