@@ -1,0 +1,37 @@
+unit uPipeClientConnection;
+
+{ Stands for the pipe of a client: keeps the last request, answers a number request with 42. }
+
+interface
+
+uses
+  System.SysUtils, Winapi.Windows, Pipes.Protocol;
+
+type
+  TPipeClientConnection = class
+  public
+    LastText: string;
+    function Connected: Boolean;
+    function ExecuteCommand(ACmd: TCommandID; const APayload: TBytes; out AHeader: TPipeMessageHeader; out AResponse: TBytes): DWORD;
+  end;
+
+implementation
+
+function TPipeClientConnection.Connected: Boolean;
+begin
+  Result:= True;
+end;
+
+function TPipeClientConnection.ExecuteCommand(ACmd: TCommandID; const APayload: TBytes; out AHeader: TPipeMessageHeader;
+  out AResponse: TBytes): DWORD;
+const
+  ANSWER: Int64 = 42;
+begin
+  LastText:= Ord(ACmd).ToString + ' ' + TEncoding.UTF8.GetString(APayload);
+  AHeader.CommandID:= Ord(rspData);
+  SetLength(AResponse, SizeOf(ANSWER));
+  Move(ANSWER, AResponse[0], SizeOf(ANSWER));
+  Result:= ERROR_SUCCESS;
+end;
+
+end.

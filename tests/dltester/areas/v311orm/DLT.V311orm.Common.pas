@@ -22,7 +22,8 @@ type
   public
     /// <summary>Creates the folder and copies the fixture files; a program loses its .txt.</summary>
     /// <param name="pTag">Name part of the folder.</param>
-    constructor Create(const pTag: string);
+    /// <param name="pFixture">The fixture folder, relative to the repository root.</param>
+    constructor Create(const pTag: string; const pFixture: string = FIXTURE_311);
     /// <summary>Deletes the scratch folder.</summary>
     destructor Destroy; override;
     /// <summary>Runs `repo pArgs --repo pRepo`.</summary>
@@ -50,11 +51,11 @@ implementation
 uses
   System.SysUtils, System.IOUtils, DUnitX.TestFramework, DLT.Paths, DLT.T3s1.Common, DLT.T4ds1.Common;
 
-constructor TOrmRig.Create(const pTag: string);
+constructor TOrmRig.Create(const pTag, pFixture: string);
 begin
   inherited Create;
   FFx:= TC4Fx.Create(pTag);
-  for var FileName: string in TDirectory.GetFiles(TDLPaths.Repo(FIXTURE_311)) do
+  for var FileName: string in TDirectory.GetFiles(TDLPaths.Repo(pFixture)) do
     FFx.Put(TPath.GetFileName(FileName).Replace('.txt', ''), TFile.ReadAllText(FileName));
 end;
 

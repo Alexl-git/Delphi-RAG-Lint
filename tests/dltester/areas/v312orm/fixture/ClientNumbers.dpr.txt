@@ -1,0 +1,31 @@
+program ClientNumbers;
+
+{ What a _CLIENT unit asks the server for when it needs a number. No database. }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, Pipes.Protocol, uPipeClientConnection,
+  uID_ALWAYS_CLIENT, uID_BESIDE_CLIENT, uOWN_SEQ_CLIENT, uUSUAL_SEQ_CLIENT;
+
+var
+  Pipe: TPipeClientConnection;
+  Failures: Integer;
+
+procedure Expect(pNumber: Int64; const pRequest: string);
+begin
+  if (pNumber = 42) and (Pipe.LastText = Ord(cmdNextID).ToString + ' GEN=' + pRequest) then
+    Exit;
+  Inc(Failures);
+  Writeln('FAILED ', pRequest, ': ', pNumber, ' ', Pipe.LastText);
+end;
+
+begin
+  Pipe:= TPipeClientConnection.Create;
+  Expect(TDataService_ID_ALWAYS_CLIENT.Create(Pipe, nil).NextID, 'ID_ALWAYS.ID');
+  Expect(TDataService_ID_BESIDE_CLIENT.Create(Pipe, nil).NextID, 'ID_BESIDE.SERIAL');
+  Expect(TDataService_OWN_SEQ_CLIENT.Create(Pipe, nil).NextID, 'SEQ_ANY');
+  Expect(TDataService_USUAL_SEQ_CLIENT.Create(Pipe, nil).NextID, 'GEN_USUAL_SEQ_ID');
+  Writeln(if Failures > 0 then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failures > 0);
+end.

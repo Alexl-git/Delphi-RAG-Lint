@@ -115,6 +115,7 @@ type
     FScale: Integer;
     FReadOnly: Boolean;
     FIdentityAlways: Boolean;
+    FIdentity: Boolean;
     FDomainName: string;
     FBind: TOrmDomainBind;
     FBindKnown: Boolean;
@@ -204,6 +205,9 @@ type
     /// <summary>2.11: a GENERATED ALWAYS AS IDENTITY column (IDENTITY_TYPE 0): an INSERT that names it needs OVERRIDING SYSTEM VALUE.
     /// LoadTable sets it after Create. False when the repository does not know it.</summary>
     property IdentityAlways: Boolean read FIdentityAlways write FIdentityAlways;
+    /// <summary>2.12: an identity column of either kind whose number the generated Save draws: a whole number, and the repository names no
+    /// sequence for it. LoadTable sets it after Create.</summary>
+    property Identity: Boolean read FIdentity write FIdentity;
     /// <summary>2.11: whether the row holds a DECFLOAT column as TBcd.</summary>
     /// <returns>True for FIELD_TYPE 24 or 25 with VAR_TYPE TBcd.</returns>
     function IsDecFloatBcd: Boolean;
@@ -328,6 +332,8 @@ type
     FExactNames: Boolean;
     { 2.11: the database has a primary key of other columns than the repository, or none }
     FOwnKey: Boolean;
+    { 2.12: the column whose number NextID gives when the table has no sequence; nil = none. A field of FFieldList }
+    FIdentityField: TOrmField;
     FLoadedTable: string;
     FGuidProvider: TFunc<TGUID>;
     FSaveForm: TOrmSaveForm;
@@ -680,6 +686,14 @@ type
     function KeyIsNotOfDatabase: Boolean;
     { 2.11: whether a stored column of the table is GENERATED ALWAYS AS IDENTITY }
     function NeedsOverriding: Boolean;
+    { 2.12: the sequence of a key column: pStored as the repository has it, without quotes when it is GEN_<table>_<column> }
+    function SequenceOf(const pStored, pTable: string; pField: TOrmField): string;
+    { 2.12: the call that draws the next number of an identity column }
+    function DrawIdentity(pField: TOrmField): string;
+    { 2.12: the lines that give the object the numbers of its identity columns before a save }
+    procedure EmitIdentityDraws(pCode: TStringList; const pIndent: string);
+    { 2.12: what a client names in a number request: the sequence, or <table>.<column> of an identity column; '' = the table has neither }
+    function NumberSource: string;
     /// <param name="pKeyField"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->TOrmField -- Observed: F.</returns>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
@@ -1877,6 +1891,12 @@ procedure PlanFieldHelperUnit(const pDirs: TArray<string>; const pResolver: TOrm
 /// <param name="pPlan">The plan so far; receives the unit.</param>
 procedure PlanColumnValuesUnit(const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>);
 
+/// <summary>2.12: plans uMicNextNumber when a unit of the plan uses it and it is absent.</summary>
+/// <param name="pDirs">As PlanPublicUnits.</param>
+/// <param name="pResolver">The index; a uMicNextNumber it holds counts as present. nil = none.</param>
+/// <param name="pPlan">The plan so far; receives the unit.</param>
+procedure PlanNextNumberUnit(const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>);
+
 /// <summary>Writes every planned file whose Kind is not ockUnchanged as 7-bit ASCII
 /// (TableTools TEncoding.ASCII); an existing file is first copied to &lt;file&gt;.BCK&lt;n&gt;
 /// with the first free n (TableTools CreateBackupFile). Each file is written to a temporary file beside it and renamed
@@ -2010,6 +2030,9 @@ const
     ('NullBcd', 'Data.FmtBcd'));
   { 2.11: the routines of uMicColumnValues }
   COLUMN_VALUE_ROUTINES: array [0 .. 6] of string = ('FitBcd', 'FitSingle', 'FitDec16', 'FitDec34', 'CheckAnsi', 'DecFloatToBcd', 'ClearClientError');
+  { 2.12: the routines of uMicNextNumber }
+  IDENTITY_ROUTINE = 'NextIdentity';
+  SEQUENCE_ROUTINE = 'NextSequence';
   { unit that declares the registry enumerations (TableTools named it in its _SERVER template) }
   ENUM_UNIT = 'MSCTYPES';
   { opening of the VALUES list of section 9A (TableTools tested Length > 9; after the first
@@ -3324,6 +3347,7 @@ begin
   FKeyGens.Clear;
   FHasGenerator:= False;
   FGenName:= '';
+  FIdentityField:= nil;
   FLoadedTable:= pTableName;
   FExactNames:= GetRepoMeta(FRepo, REPO_META_SCHEMA_FACTS_VERSION) <> '';
   if not FDomainBindsSet then
@@ -3358,6 +3382,11 @@ begin
         Field.FbType:= Q.Fields[FC_TYPE].AsInteger;
         Field.ReadOnly:= Q.Fields[FC_COMPUTED].AsString.Trim <> '';
         Field.IdentityAlways:= not Q.Fields[FC_IDENTITY].IsNull and (Q.Fields[FC_IDENTITY].AsInteger = IDENTITY_ALWAYS);
+        Field.Identity:= not Q.Fields[FC_IDENTITY].IsNull and (Q.Fields[FC_SEQ].AsString.Trim = '') and not Field.ISENUM and
+          MatchText(Field.FIELD_AS_TYPE, ['AsInteger', 'AsLargeInt', 'AsSmallInt']);
+        { the key first: a table can have an identity column beside it }
+        if Field.Identity and ((FIdentityField = nil) or Q.Fields[FC_PK].AsBoolean) then
+          FIdentityField:= Field;
         Field.Scale:= if Q.Fields[FC_SCALE].IsNull then -1 else Abs(Q.Fields[FC_SCALE].AsInteger);
         Field.Octets:= FbIsOctets(Field.FbType, Q.Fields[FC_SUBTYPE].AsInteger, Q.Fields[FC_CHARSET].AsString.Trim);
         Field.SetDomain(Q.Fields[FC_DOMAIN].AsString.TrimRight, FDomainBinds);
@@ -3366,10 +3395,8 @@ begin
         begin
           FKeyFields.Add(Field.FIELD_NAME);
           FKeyTypes.Add(Field.VAR_TYPE);
-          { 2.9: a name that needs quotes: the sequence the repository has for the column, not one made of the two names }
-          S:= if IsPlainSqlName(pTableName, FExactNames) and IsPlainSqlName(Field.FIELD_NAME, FExactNames) then 'GEN_' + pTableName + '_' + Field.GetCurrentFieldName
-            else SqlName(Q.Fields[FC_SEQ].AsString.Trim);
-          if Q.Fields[FC_SEQ].AsString.Trim <> '' then
+          S:= SequenceOf(Q.Fields[FC_SEQ].AsString.Trim, pTableName, Field);
+          if S <> '' then
           begin
             FKeyGens.Add(S);
             FGenName:= S;
@@ -3415,6 +3442,40 @@ begin
   finally
     Q.Free;
   end;
+end;
+
+function TOrmGenerator.SequenceOf(const pStored, pTable: string; pField: TOrmField): string;
+begin
+  { up to 2.11 any other name was replaced with this one, and every Load and Save failed: the sequence does not exist }
+  Result:= 'GEN_' + pTable + '_' + pField.GetCurrentFieldName;
+  if not SameText(pStored, Result) or not IsPlainSqlName(Result, FExactNames) then
+    Result:= if pStored = '' then '' else SqlName(pStored);
+end;
+
+{ 2.12: not NextID, which ends in an access violation in every server unit and base unit written up to 2.11 }
+function DrawSequence(const pSequence: string): string;
+begin
+  Result:= Format('%s(ThreadStorage, %s)', [SEQUENCE_ROUTINE, QuotedStr(pSequence)]);
+end;
+
+function TOrmGenerator.DrawIdentity(pField: TOrmField): string;
+begin
+  Result:= Format('%s(ThreadStorage, %s, %s)', [IDENTITY_ROUTINE, QuotedStr(FLoadedTable), QuotedStr(pField.FIELD_NAME)]);
+end;
+
+procedure TOrmGenerator.EmitIdentityDraws(pCode: TStringList; const pIndent: string);
+begin
+  for var Field: TOrmField in FFieldList do
+    if Field.Identity then
+    begin
+      pCode.Add(Format('%sif Obj.%s <= 0 then', [pIndent, Field.GetCurrentFieldName]));
+      pCode.Add(Format('%s  Obj.%s:= %s;', [pIndent, Field.GetCurrentFieldName, DrawIdentity(Field)]));
+    end;
+end;
+
+function TOrmGenerator.NumberSource: string;
+begin
+  Result:= if FHasGenerator then FGenName else if Assigned(FIdentityField) then FLoadedTable + '.' + FIdentityField.FIELD_NAME else '';
 end;
 
 function TOrmGenerator.NeedsOverriding: Boolean;
@@ -4862,9 +4923,11 @@ begin
     if FKeyGens[I] <> '' then
     begin
       pCode.Add(Format('  if Obj.%s <= 0 then', [CurField.GetCurrentFieldName]));
-      pCode.Add(Format('    Obj.%s:= NextID;', [CurField.GetCurrentFieldName]));
+      pCode.Add(Format('    Obj.%s:= %s;', [CurField.GetCurrentFieldName, DrawSequence(FKeyGens[I])]));
       Continue;
     end;
+    if CurField.Identity then
+      Continue;
     Test:= KeySetTest(CurField, CurField.GetCurrentFieldName, False);
     if Test <> '' then
     begin
@@ -4872,7 +4935,11 @@ begin
       Tests:= Tests + [Test];
     end;
   end;
-  if (Length(Names) > 0) or (pCode.Count = 0) then
+  { the checks first: a save that is refused draws no number }
+  if Length(Names) > 0 then
+    pCode.Add(CheckKeysLine(Names, Tests, 'Save'));
+  EmitIdentityDraws(pCode, '  ');
+  if pCode.Count = 0 then
     pCode.Add(CheckKeysLine(Names, Tests, 'Save'));
 end;
 
@@ -4906,6 +4973,8 @@ begin
     Result.AddOrSetValue(BindRefName(Ref), BindRefUnit(Ref));
   for var Name: string in COLUMN_VALUE_ROUTINES do
     Result.AddOrSetValue(Name, ORM_COLUMN_VALUES_UNIT);
+  Result.AddOrSetValue(IDENTITY_ROUTINE, ORM_NEXT_NUMBER_UNIT);
+  Result.AddOrSetValue(SEQUENCE_ROUTINE, ORM_NEXT_NUMBER_UNIT);
   if ofoBinaryServices in FForm then
     for var I: Integer:= 0 to High(FORM_UNITS) do
       Result.AddOrSetValue(FORM_UNITS[I, 0], FORM_UNITS[I, 1]);
@@ -5034,7 +5103,10 @@ begin
     pOut.Add('');
     pOut.Add('type');
     pOut.Add(Format('  /// <summary>Server-side data service of table %s.</summary>', [pTable]));
-    pOut.Add(Format('  TDataService_%s_SERVER = class(%s<Imc%s>)', [TableId, ORM_SERVER_BASE_CLASS, TableId]));
+    { 2.12: NextID of the base class knows a sequence by its name only and is not virtual, so the class names its interface again }
+    var OwnNextId: Boolean:= not FHasGenerator and Assigned(FIdentityField);
+    pOut.Add(Format('  TDataService_%s_SERVER = class(%s<Imc%s>%s)', [TableId, ORM_SERVER_BASE_CLASS, TableId,
+      if OwnNextId then Format(', IDataService<Imc%s>', [TableId]) else '']));
     pOut.Add('  protected');
     pOut.Add('    procedure PrepareLoadSql; override;');
     pOut.Add('    procedure PrepareSaveSql; override;');
@@ -5048,6 +5120,12 @@ begin
     pOut.Add('    /// <param name="ALog">The log.</param>');
     pOut.Add('    [InjectAttribute]');
     pOut.Add('    constructor Create(const pThreadStorage: IThreadStorage; const ALog: IABZLoggingSys);');
+    if OwnNextId then
+    begin
+      pOut.Add(Format('    /// <summary>The next number of the identity column %s.</summary>', [FIdentityField.FIELD_NAME]));
+      pOut.Add('    /// <returns>The number; Firebird does not give it out again.</returns>');
+      pOut.Add('    function NextID: Int64;');
+    end;
     pOut.Add('  end;');
     pOut.Add('');
     pOut.Add('implementation');
@@ -5064,6 +5142,14 @@ begin
     pOut.Add(Format('  inherited Create(pThreadStorage, ALog, ''%s'', ''%s'', ''%s'');', [pTable, TableId, FGenName]));
     pOut.Add('end;');
     pOut.Add('');
+    if OwnNextId then
+    begin
+      pOut.Add(Format('function TDataService_%s_SERVER.NextID: Int64;', [TableId]));
+      pOut.Add('begin');
+      pOut.Add(Format('  Result:= %s;', [DrawIdentity(FIdentityField)]));
+      pOut.Add('end;');
+      pOut.Add('');
+    end;
     pOut.Add('end.');
     ApplyParamNames(pOut);
     FinishUses(pOut);
@@ -5357,8 +5443,8 @@ begin
   TableId:= OrmIdentifier(TableName0);
   LoadTable(TableName0);
   UseFreshParamNames;
-  HasGenerator:= FHasGenerator;
-  GenName:= FGenName;
+  GenName:= NumberSource;
+  HasGenerator:= GenName <> '';
 
   ClientKeyStrings(KeyParamSig, KeyArgFromObj, KeyArgDirect, KeyLogFmt, KeyLogArgObj, KeyLogArgDir, KeyTimestamp);
 
@@ -6453,10 +6539,10 @@ begin
       if FKeyGens[I] <> '' then
       begin
         SectionCode.Add(Format('      if Obj.%s <= 0 then', [CurField.GetCurrentFieldName]));
-        SectionCode.Add(Format('        Obj.%s:= NextID;' , [CurField.GetCurrentFieldName]));
+        SectionCode.Add(Format('        Obj.%s:= %s;' , [CurField.GetCurrentFieldName, DrawSequence(FKeyGens[I])]));
       end
       else
-        HasNonGenKey:= True;
+        HasNonGenKey:= HasNonGenKey or not CurField.Identity;
     end;
     if HasNonGenKey then
     begin
@@ -6466,7 +6552,7 @@ begin
         if FKeyGens[I] = '' then
         begin
           CurField:= LocateField(FKeyFields[I]);
-          if CurField.ISENUM then
+          if CurField.ISENUM or CurField.Identity then
             Continue { A16: see GenerateSection8 }
           else if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'aslargeint') or (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') then
           begin
@@ -6484,6 +6570,7 @@ begin
       SectionCode.Add(Format('        raise EUndefinedKeyValue.CreateFmt(''Key field(s) <%%s> are not set. Cannot Save to %s'', [STmp]);', [TableName0]));
     end; // if
   end; // if
+  EmitIdentityDraws(SectionCode, '      ');
   EmitSaveParams(SectionCode);
 end; // procedure
 
@@ -6615,7 +6702,7 @@ begin
   else if pRegionId = 'CL-DEL' then
     GenerateCLSectionDEL(pCode, FLoadedTable)
   else if pRegionId = 'CL-NEXTID' then
-    GenerateCLSectionNEXTID(pCode, FLoadedTable, FHasGenerator, FGenName)
+    GenerateCLSectionNEXTID(pCode, FLoadedTable, NumberSource <> '', NumberSource)
   else if pRegionId = '8K' then
     GenerateSection8K(pCode)
   else if pRegionId = '9K' then
@@ -7307,7 +7394,7 @@ begin
           begin
             Result:= '';
           end;
-        AddOnly:= ORM_REGION_UNITS + [ORM_COLUMN_VALUES_UNIT];
+        AddOnly:= ORM_REGION_UNITS + [ORM_COLUMN_VALUES_UNIT, ORM_NEXT_NUMBER_UNIT];
         { 2.10: the units of the column types; a unit whose first bytes column is new did not compile }
         var TypeUnits: TStringList:= TStringList.Create;
         try
@@ -7508,6 +7595,11 @@ end;
 procedure PlanColumnValuesUnit(const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>);
 begin
   PlanHelperUnit(ORM_COLUMN_VALUES_UNIT, pDirs, pResolver, pPlan);
+end;
+
+procedure PlanNextNumberUnit(const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>);
+begin
+  PlanHelperUnit(ORM_NEXT_NUMBER_UNIT, pDirs, pResolver, pPlan);
 end;
 
 procedure PlanEnumHelperUnit(pGen: TOrmGenerator; const pCodeDir: string; pPlan: TList<TOrmFileChange>);
@@ -7798,6 +7890,7 @@ begin
     if ofoBinaryServices in pForm then
       PlanFieldHelperUnit([pCodeDir, pServerDir], pResolver, L);
     PlanColumnValuesUnit([pCodeDir, pServerDir], pResolver, L);
+    PlanNextNumberUnit([pCodeDir, pServerDir], pResolver, L);
     PlanEnumHelperUnit(Gen, pCodeDir, L);
     Result:= L.ToArray;
   finally

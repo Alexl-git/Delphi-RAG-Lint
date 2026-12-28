@@ -438,6 +438,7 @@ begin
     if ofoBinaryServices in pForm then
       PlanFieldHelperUnit([pServerDir] + pSearchDirs, pResolver, L);
     PlanColumnValuesUnit([pServerDir] + pSearchDirs, pResolver, L);
+    PlanNextNumberUnit([pServerDir] + pSearchDirs, pResolver, L);
     Result:= L.ToArray;
   finally
     DIText2Client.Free;
