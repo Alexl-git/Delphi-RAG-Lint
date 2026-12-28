@@ -165,7 +165,7 @@ columns that changed since the last refresh:
 ```
 
    A vanished column stays in the repository until you choose its change: run `refresh-schema` once more (each run numbers its changes anew), write
-   the numbers into a file, one per line, and run `repo refresh-schema ... --select <file>`. Until then the units still read and write the column, so every Load and Save of its table fails.
+   the numbers into a file, one per line, and run `repo refresh-schema ... --select <file>`. Before that the units still read and write the column, so every Load and Save of its table fails.
 2. `repo update-orm` lists the properties that are new, gone or of another type (`column PARTS.N_DOWN: Int64 -> integer`; `--json`: `columns`).
    A longer or shorter text is the same property and is not listed. A value the column cannot hold is refused when the program saves it.
 3. Hand code that uses a property of another type is listed with `check the use`: Delphi puts an `Int64` into an `Integer`
