@@ -157,6 +157,11 @@ type
 /// <returns>'num', 'str' or 'bool'; '' for any other type.</returns>
 function CsTypeFamily(const pType: string): string;
 
+/// <summary>The bare name of a type.</summary>
+/// <param name="pType">As written, with a unit in front or type arguments behind.</param>
+/// <returns>The name alone.</returns>
+function CsBareType(const pType: string): string;
+
 /// <summary>Finds the one routine of a request, also among overloads.</summary>
 /// <param name="pConn">The connection of the project index.</param>
 /// <param name="pTarget">`Unit.TClass.Name`; for an overload with the number of its parameters (`Name/2`) or with their types in order
@@ -226,6 +231,13 @@ begin
   else if MatchStr(T, CStrTypes) then Result:= 'str'
   else if MatchStr(T, CBoolTypes) then Result:= 'bool'
   else Result:= '';
+end;
+
+function CsBareType(const pType: string): string;
+begin
+  var Lt: Integer:= Pos('<', pType);
+  Result:= Trim(if Lt > 0 then Copy(pType, 1, Lt - 1) else pType);
+  Result:= Copy(Result, LastDelimiter('.', Result) + 1, MaxInt);
 end;
 
 { A type as two spellings of it are compared; a modifier in front of it does not count. }

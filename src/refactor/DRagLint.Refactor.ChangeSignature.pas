@@ -237,6 +237,7 @@ type
     FClosure: TCsUnitClosure;
     FMustFind: Boolean; { a call in a unit that is not found could change its meaning }
     FNotSeen: TArray<string>;
+    FWalked: TDictionary<Int64, Boolean>; { the types WalkHeritage has judged }
     { the change }
     FMap: TArray<Integer>;
     FAdded: TParamItem;
@@ -251,6 +252,7 @@ type
     function OnlyOwnUnits: Boolean;
     function OldCallChangesMeaning(const pOld, pNew: TArray<TParamItem>): Boolean;
     procedure CheckGaps(const pOld, pNew: TArray<TParamItem>);
+    function OverloadScopes(pConn: TFDConnection; const pM: TCsMember): TDictionary<Int64, Boolean>;
     procedure CheckRebinding(const pM: TCsMember; const pOld, pNew: TArray<TParamItem>; const pSites: TArray<TCallSite>);
     procedure CheckMember(const pM: TCsMember);
     procedure WalkHeritage(const pHeritage: string; pDepth: Integer; pIsInterface: Boolean);
@@ -490,6 +492,7 @@ begin
   FGroup:= 'change-signature:' + pReq.Target;
   FSources:= TObjectDictionary<string, TMaskedSource>.Create([doOwnsValues]);
   FCallKeys:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
+  FWalked:= TDictionary<Int64, Boolean>.Create;
   FBoundCallKeys:= TObjectDictionary<Int64, TDictionary<Int64, Boolean>>.Create([doOwnsValues]);
   FEdits:= TList<TTextEdit>.Create;
   FSpans:= TList<TEditSpan>.Create;
@@ -501,6 +504,7 @@ begin
   FSpans.Free;
   FEdits.Free;
   FBoundCallKeys.Free;
+  FWalked.Free;
   FCallKeys.Free;
   FSources.Free;
   inherited Destroy;
@@ -643,6 +647,13 @@ begin
       while not Q.Eof do
       begin
         Hit:= True;
+        { by name: `Assert = class(DUnitX.Assert.Assert)` finds itself again }
+        if FWalked.ContainsKey(Q.Fields[0].AsLargeInt) then
+        begin
+          Q.Next;
+          Continue;
+        end;
+        FWalked.Add(Q.Fields[0].AsLargeInt, True);
         var Kind:= Q.Fields[1].AsString;
         if Kind = 'interface' then
         begin
@@ -728,8 +739,72 @@ begin
     for var I: Integer:= 0 to Count - 1 do Result:= Result or (FMap[I] <> I);
 end;
 
-{ Among overloads a call goes to the one whose parameters fit best. When the new parameters take a number of arguments that the old ones
-  did not, a call of a sibling with that number, or a changed call of the target, could go to the other one and still compile. }
+{ The types whose routines form one overload set with those of pM: its own, its ancestors and its descendants, by name. For a routine of a unit,
+  the units and `0`. }
+function TSigPlanner.OverloadScopes(pConn: TFDConnection; const pM: TCsMember): TDictionary<Int64, Boolean>;
+begin
+  Result:= TDictionary<Int64, Boolean>.Create;
+  var Up: TQueue<string>:= TQueue<string>.Create;
+  var Down: TQueue<string>:= TQueue<string>.Create;
+  var Asked: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    if pConn = FConn then Result.Add(pM.ParentId, True);
+    if pM.ParentKind <> 'class' then Exit;
+    for var Name: string in HeritageTypes(pM.ParentHeritage) do Up.Enqueue(CsBareType(Name));
+    while Up.Count > 0 do
+    begin
+      var Name: string:= Up.Dequeue;
+      if not Asked.TryAdd(LowerCase(Name), True) then Continue;
+      var Q:= OpenCsQuery(pConn, 'SELECT id, COALESCE(heritage, '''') FROM symbols WHERE name = :a COLLATE NOCASE AND kind = ''class''', [Name]);
+      try
+        while not Q.Eof do
+        begin
+          Result.AddOrSetValue(Q.Fields[0].AsLargeInt, True);
+          for var Next: string in HeritageTypes(Q.Fields[1].AsString) do Up.Enqueue(CsBareType(Next));
+          Q.Next;
+        end;
+      finally
+        Q.Free;
+      end;
+    end;
+    if pConn <> FConn then Exit; { no library class descends from one of the project }
+    Asked.Clear;
+    var Own:= Query('SELECT name FROM symbols WHERE id = :a', [pM.ParentId]);
+    try
+      if not Own.Eof then Down.Enqueue(CsBareType(Own.Fields[0].AsString));
+    finally
+      Own.Free;
+    end;
+    while Down.Count > 0 do
+    begin
+      var Name: string:= Down.Dequeue;
+      if not Asked.TryAdd(LowerCase(Name), True) then Continue;
+      var Q:= Query('SELECT id, name, heritage FROM symbols WHERE kind = ''class'' AND heritage LIKE :a', ['%' + Name + '%']);
+      try
+        while not Q.Eof do
+        begin
+          for var Base: string in HeritageTypes(Q.Fields[2].AsString) do
+            if SameText(CsBareType(Base), Name) then
+            begin
+              Result.AddOrSetValue(Q.Fields[0].AsLargeInt, True);
+              Down.Enqueue(CsBareType(Q.Fields[1].AsString));
+            end;
+          Q.Next;
+        end;
+      finally
+        Q.Free;
+      end;
+    end;
+  finally
+    Asked.Free;
+    Down.Free;
+    Up.Free;
+  end;
+end;
+
+{ Among overloads a call goes to the one whose parameters fit best. When the new parameters take arguments that the old ones did not, a call of
+  a sibling, or a changed call of the target, could go to the other one and still compile. A sibling of a class stands in the class, in an
+  ancestor or in a descendant, one of a unit in any unit. }
 procedure TSigPlanner.CheckRebinding(const pM: TCsMember; const pOld, pNew: TArray<TParamItem>; const pSites: TArray<TCallSite>);
 
   function Takes(const pItems: TArray<TParamItem>; pCount: Integer): Boolean;
@@ -738,6 +813,12 @@ procedure TSigPlanner.CheckRebinding(const pM: TCsMember; const pOld, pNew: TArr
     for var P: TParamItem in pItems do
       if P.DefaultText = '' then Inc(Needed);
     Result:= InRange(pCount, Needed, Length(pItems));
+  end;
+
+  { True when the old parameters took these arguments too, each for the same type. }
+  function TookBefore(pCount: Integer): Boolean;
+  begin
+    Result:= Takes(pOld, pCount) and (OverloadKey(Copy(pOld, 0, pCount)) = OverloadKey(Copy(pNew, 0, pCount)));
   end;
 
   { False only when a parameter of one takes numbers and the same one of the other takes text or Boolean values. }
@@ -752,35 +833,65 @@ procedure TSigPlanner.CheckRebinding(const pM: TCsMember; const pOld, pNew: TArr
     end;
   end;
 
-begin
-  var Q:= Query('SELECT s.id, COALESCE(s.signature, ''''), f.path, s.start_line FROM symbols s JOIN files f ON f.id = s.file_id ' +
-    'WHERE COALESCE(s.parent_id, 0) = :a AND s.name = :b COLLATE NOCASE AND s.id <> :c AND s.kind IN (' + CRoutineKinds + ')', [pM.ParentId, pM.Name, pM.Id]);
-  try
-    while not Q.Eof do
-    begin
-      var Items: TArray<TParamItem>;
-      if ParamsOfSignature(Q.Fields[1].AsString, Items) then
-        for var Count: Integer:= 0 to Length(pNew) do
-        begin
-          if not Takes(pNew, Count) or Takes(pOld, Count) or not Takes(Items, Count) or not CouldSwap(Items, Count) then Continue;
-          var Calls:= Query('SELECT f.path, r.start_line FROM call_edges e JOIN refs r ON r.id = e.ref_id JOIN files f ON f.id = r.file_id ' +
-            'WHERE e.target_symbol_id = :a ORDER BY f.path, r.start_line LIMIT 1', [Q.Fields[0].AsLargeInt]);
-          try
-            if not Calls.Eof then
-              Refuse(csrOverloadCollision, '%s: with %d argument(s) the new parameters %s and the overload at %s:%d could both take the call at %s:%d, and it would still compile',
-                [FReq.Target, Count, RenderList(pNew), ExtractFileName(Q.Fields[2].AsString), Q.Fields[3].AsInteger, ExtractFileName(Calls.Fields[0].AsString), Calls.Fields[1].AsInteger]);
-          finally
-            Calls.Free;
-          end;
-          if pSites <> nil then
-            Refuse(csrOverloadCollision, '%s: with %d argument(s) the changed call at %s:%d could go to the overload at %s:%d, and it would still compile',
-              [FReq.Target, Count, ExtractFileName(pSites[0].Path), pSites[0].Line, ExtractFileName(Q.Fields[2].AsString), Q.Fields[3].AsInteger]);
-        end;
-      Q.Next;
+  { A call of the sibling: '' when there is none. A library routine has no edges; there any call of the name that goes to no routine of the
+    project counts. }
+  function CallOf(pConn: TFDConnection; pSibling: Int64): string;
+  begin
+    var Calls: TFDQuery:= if pConn = FConn then
+      Query('SELECT f.path, r.start_line FROM call_edges e JOIN refs r ON r.id = e.ref_id JOIN files f ON f.id = r.file_id ' +
+        'WHERE e.target_symbol_id = :a ORDER BY f.path, r.start_line LIMIT 1', [pSibling])
+    else
+      Query('SELECT f.path, r.start_line FROM refs r JOIN files f ON f.id = r.file_id WHERE r.name_text = :a COLLATE NOCASE AND r.kind = ''call'' AND ' +
+        'NOT EXISTS (SELECT 1 FROM call_edges e JOIN symbols t ON t.id = e.target_symbol_id WHERE e.ref_id = r.id) ORDER BY f.path, r.start_line LIMIT 1', [FName]);
+    try
+      Result:= if Calls.Eof then '' else Format('%s:%d', [ExtractFileName(Calls.Fields[0].AsString), Calls.Fields[1].AsInteger]);
+    finally
+      Calls.Free;
     end;
-  finally
-    Q.Free;
   end;
+
+  procedure Compare(pConn: TFDConnection; pSibling: Int64; const pItems: TArray<TParamItem>; const pPlace: string);
+  begin
+    for var Count: Integer:= 0 to Length(pNew) do
+    begin
+      if not Takes(pNew, Count) or TookBefore(Count) or not Takes(pItems, Count) or not CouldSwap(pItems, Count) then Continue;
+      var Call: string:= CallOf(pConn, pSibling);
+      if Call <> '' then
+        Refuse(csrOverloadCollision, '%s: with %d argument(s) the new parameters %s and the overload at %s could both take the call at %s, and it would still compile',
+          [FReq.Target, Count, RenderList(pNew), pPlace, Call]);
+      if pSites <> nil then
+        Refuse(csrOverloadCollision, '%s: with %d argument(s) the changed call at %s:%d could go to the overload at %s, and it would still compile',
+          [FReq.Target, Count, ExtractFileName(pSites[0].Path), pSites[0].Line, pPlace]);
+    end;
+  end;
+
+  procedure Search(pConn: TFDConnection);
+  begin
+    var Scopes: TDictionary<Int64, Boolean>:= OverloadScopes(pConn, pM);
+    var Q: TFDQuery:= nil;
+    try
+      Q:= OpenCsQuery(pConn, 'SELECT s.id, COALESCE(s.signature, ''''), f.path, s.start_line, COALESCE(s.parent_id, 0), COALESCE(p.kind, ''''), COALESCE(s.directives, '''') ' +
+        'FROM symbols s JOIN files f ON f.id = s.file_id LEFT JOIN symbols p ON p.id = s.parent_id WHERE s.name = :a COLLATE NOCASE AND s.kind IN (' + CRoutineKinds + ')', [pM.Name]);
+      while not Q.Eof do
+      begin
+        var Own: Boolean:= (pConn = FConn) and FFamily.Contains(Q.Fields[0].AsLargeInt);
+        var Same: Boolean:= (pConn = FConn) and (Q.Fields[4].AsLargeInt = pM.ParentId);
+        var InSet: Boolean:= Same or HasWord(pM.Directives, 'overload') and (Scopes.ContainsKey(Q.Fields[4].AsLargeInt) or
+          MatchText(pM.ParentKind, ['', 'unit']) and MatchText(Q.Fields[5].AsString, ['', 'unit']) and HasWord(Q.Fields[6].AsString, 'overload'));
+        var Items: TArray<TParamItem>;
+        if not Own and InSet and ParamsOfSignature(Q.Fields[1].AsString, Items) then
+          Compare(pConn, Q.Fields[0].AsLargeInt, Items, Format('%s:%d', [ExtractFileName(Q.Fields[2].AsString), Q.Fields[3].AsInteger]));
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+      Scopes.Free;
+    end;
+  end;
+
+begin
+  Search(FConn);
+  if (FReq.LibraryStore is TSQLiteSymbolStore) and HasWord(pM.Directives, 'overload') then Search(TSQLiteSymbolStore(FReq.LibraryStore).GetConnection);
 end;
 
 { The units outside the index, for a dispatched family. }

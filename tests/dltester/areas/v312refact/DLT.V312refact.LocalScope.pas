@@ -59,6 +59,32 @@ type
     [Test] procedure AsmOperandsAreUses;
     /// <summary>The name of a register is refused as the new name when an `asm` block uses the local.</summary>
     [Test] procedure AsmRegisterIsRefused;
+    /// <summary>An include file inside the routine that names the local keeps the old name, and another symbol of that name would then answer.</summary>
+    /// <param name="pInclude">The text of the file.</param>
+    /// <param name="pRefused">True when the rename is refused.</param>
+    [Test]
+    [TestCase('it names the local', 'Use(X);|True', '|')]
+    [TestCase('it names the new name', 'Use(Value);|True', '|')]
+    [TestCase('it names neither', 'Use(1); // X|False', '|')]
+    [TestCase('it includes a file that does', '{$I inner.inc}|True', '|')]
+    procedure IncludeInTheRoutine(const pInclude: string; pRefused: Boolean);
+    /// <summary>A heading and its implementation belong together by parameters, result type and `operator`.</summary>
+    [Test] procedure OperatorsAndTheirHeadings;
+    /// <summary>An overload without parameters is not taken for one that does not repeat them.</summary>
+    [Test] procedure OverloadWithoutParameters;
+    /// <summary>A second body behind the first one, in the other branch of a conditional.</summary>
+    /// <param name="pSecond">The second body.</param>
+    [Test]
+    [TestCase('Pascal', 'begin^ Foo(~X + 1);^end;', '#')]
+    [TestCase('assembler', 'asm^ mov eax, ~X^end;', '#')]
+    procedure SecondBody(const pSecond: string);
+    /// <summary>A local constant under a `with` whose target has no such member.</summary>
+    /// <param name="pMember">A member of the target.</param>
+    /// <param name="pPlaces">The edits.</param>
+    [Test]
+    [TestCase('the target has no such member', 'Other|12:7 15:18', '|')]
+    [TestCase('the target has the new name', 'Value|12:7', '|')]
+    procedure LocalConstantInWith(const pMember, pPlaces: string);
     /// <summary>An inline variable of the main block of a program.</summary>
     [Test] procedure MainBlockOfAProgram;
     /// <summary>A field is no local: nothing is changed, and the answer says so.</summary>
@@ -160,6 +186,56 @@ end;
 procedure TDLV312LocalScopeTest.AsmOperandsAreUses;
 begin
   Check(Format(HEAD, ['Item', 'function P(~X: Integer): Integer;^asm^ mov eax, ~X // X^ mov edx, [ecx].X^ @@X: add eax, [ebp + ~X]^end;']), False);
+end;
+
+procedure TDLV312LocalScopeTest.IncludeInTheRoutine(const pInclude: string; pRefused: Boolean);
+begin
+  TFile.WriteAllText(TPath.Combine(FWork, 'body.inc'), pInclude + LINE_BREAK, TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(FWork, 'inner.inc'), 'Use(X);' + LINE_BREAK, TEncoding.ASCII);
+  var FileName: string:= TPath.Combine(FWork, 'Scopes.pas');
+  TFile.WriteAllText(FileName, Format(HEAD, ['Item', 'procedure P(X: Integer);^begin^  Use(X);^  {$I body.inc}^end;']).Replace('^', LINE_BREAK), TEncoding.ASCII);
+  var ExitCode: Integer;
+  var Text: string;
+  Run(FileName, '12:13', 'Value', ExitCode, Text);
+  Assert.AreEqual(pRefused, Text.Contains('local-include'), Text);
+end;
+
+procedure TDLV312LocalScopeTest.OperatorsAndTheirHeadings;
+const
+  RECORDS = 'unit Scopes;^interface^type^ R = record^  class operator Implicit(const A: R): Boolean;^  class operator Implicit(const %sA: R): Integer;^' +
+    '  class function Add(const A: R): R; static;^  class operator Add(const %sA: R): R;^ end;^implementation^' +
+    'class operator R.Implicit(const A: R): Boolean; begin Result:= A.Ok; end;^class operator R.Implicit(const %sA: R): Integer; begin Result:= %sA.No; end;^' +
+    'class function R.Add(const A: R): R; begin Result:= A; end;^class operator R.Add(const %sA: R): R; begin Result:= %sA; end;^end.';
+begin
+  Check(Format(RECORDS, [MARK, '', MARK, MARK, '', '']), True);
+  Check(Format(RECORDS, ['', MARK, '', '', MARK, MARK]), True);
+end;
+
+procedure TDLV312LocalScopeTest.OverloadWithoutParameters;
+begin
+  Check('unit Scopes;^interface^type^ T = class^  constructor Create(const ~A: string); overload;^  constructor Create; overload;^ end;^implementation^' +
+    'constructor T.Create(const ~A: string); begin Foo(~A); end;^constructor T.Create; begin Foo(A); end;^end.', True);
+end;
+
+procedure TDLV312LocalScopeTest.SecondBody(const pSecond: string);
+begin
+  Check(Format(HEAD, ['Item', 'procedure P(~X: Integer);^{$IFNDEF NOPE}^begin^ Foo(~X);^end;^{$ELSE}^' + pSecond + '^{$ENDIF}^procedure Q(X: Integer);^begin^ Foo(X);^end;']), False);
+end;
+
+procedure TDLV312LocalScopeTest.LocalConstantInWith(const pMember, pPlaces: string);
+begin
+  var FileName: string:= TPath.Combine(FWork, 'Scopes.pas');
+  TFile.WriteAllText(FileName, Format('unit Scopes;^interface^type^ TBox = record^  %0:s: Integer;^ end;^procedure Use(A: Integer);^implementation^procedure Use(A: Integer); begin end;^' +
+    'procedure P(B: TBox);^const^      X: array[0..1] of Integer = (1, 2);^begin^ with B do^  Use(%0:s +     X[0]);^end;^end.', [pMember]).Replace('^', LINE_BREAK), TEncoding.ASCII);
+  var Db: string:= TPath.Combine(FWork, 'p.sqlite');
+  var Known: string:= TPath.Combine(FWork, 'Known.pas');
+  TFile.WriteAllText(Known, 'unit Known; interface implementation end.', TEncoding.ASCII);
+  TDLEngine.Run(['index', FileName, '--db', Db, '--library-db', 'none'], FWork);
+  TDLEngine.Run(['index', Known, '--db', TPath.Combine(FWork, 'lib.sqlite'), '--library-db', 'none'], FWork);
+  var Ran: TDLRunResult:= TDLEngine.Run(['rename', '--kind', 'param', '--in', FileName, '--line', '12', '--col', '7', '--to', 'Value', '--plan', '--db', Db,
+    '--library-db', TPath.Combine(FWork, 'lib.sqlite')], FWork);
+  Assert.AreEqual(pPlaces.Contains(' '), Ran.StdOut.Contains('L15:'), Ran.Both);
+  Assert.AreEqual(not pPlaces.Contains(' '), Ran.Both.Contains('shadowed-in-with'), Ran.Both);
 end;
 
 procedure TDLV312LocalScopeTest.AsmRegisterIsRefused;

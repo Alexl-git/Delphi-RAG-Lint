@@ -380,7 +380,8 @@ type
       /// <param name="AWithSites">Out: bare occurrences of the name under a `with`, not in the result: a `with`
       /// target may declare the name, which pure AST cannot tell (RenameProof asks the index).</param>
       /// <param name="ANewNameSites">Out: bare occurrences of ANewName in the routine. Each would bind to the
-      /// renamed local afterwards, and dcc accepts that when the types agree.</param>
+      /// renamed local afterwards, and dcc accepts that when the types agree. An entry with another FilePath than AFile is an include file read
+      /// inside the routine that names one of the two, or that is not found: its text is not rewritten.</param>
       /// <param name="AColumnNote">Out: '' unless ACol is ambiguous (see remarks); then why, and the result is empty.</param>
       /// <returns>What BuildLocal returns.</returns>
       /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
@@ -500,6 +501,7 @@ uses
   , DRagLint.Refactor.TextEdit
   , DRagLint.Refactor.DocParamName
   , DRagLint.Refactor.LocalScope
+  , DRagLint.Preprocess
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   , System.Math
@@ -1083,6 +1085,8 @@ begin
   Result:= BuildLocalScan(AFile, ALine, ACol, ANewName, AColumn, WithSites, NewSites, ColumnNote);
 end;
 
+function IdentOccursIn(const AText, AName: string): Boolean; forward;
+
 class function TRenameRefactoring.BuildLocalScan(const AFile: string; ALine, ACol: Integer; const ANewName: string; AColumn: TRenameColumn; // dl:ok too-many-parameters@18aa, routine-nesting-depth@31eb -- one walk: five inputs and the three separately reported outcomes; two callers; REVIEWED 2026-12-20 v200 SELFLINT: routine-nesting-depth (13 nested routines): the helpers share the one walk state of the local scan; moving them out would turn that state into fields or long parameter lists
   out AWithSites, ANewNameSites: TArray<TRenameEdit>; out AColumnNote: string): TArray<TRenameEdit>;
 var
@@ -1201,15 +1205,25 @@ var
       NoteSeen(OwnerProc, Seen);
       var Range: TByteSpan:= TByteSpan.Of_(RoutineAround(OwnerProc, AMap.SpanOf(AScope), OwnerProc));
       var Depth: Integer:= 0;
-      for var L: Integer:= NLine(OwnerProc) to Min(Integer(OwnerProc.EndPoint.Row) + 1, Length(Text)) do
+      var RoutineScope: Boolean:= AMap.SpanOf(AScope).AFrom = Integer(OwnerProc.StartByte);
+      var LastLine: Integer:= Min(Integer(OwnerProc.EndPoint.Row) + 1, Length(Text));
+      var WithSeen: Boolean:= False; { a `with` in the text of the conditional; the tree may not have it }
+      var AsmSeen: Boolean:= False;
+      for var L: Integer:= NLine(OwnerProc) to Length(Text) do
       begin
+        { a conditional opened inside the routine and still open at its end holds a second body: `begin .. end; $ELSE asm .. end; $ENDIF` }
+        var Behind: Boolean:= L > LastLine;
+        if Behind and (Depth <= 0) then Break;
+        if Depth <= 0 then WithSeen:= False;
+        if Depth > 0 then WithSeen:= WithSeen or TNameRegEx.IsMatch(Code[L - 1], '\bwith\b', [roIgnoreCase]);
+        AsmSeen:= Behind and (AsmSeen or TNameRegEx.IsMatch(Code[L - 1], '\basm\b', [roIgnoreCase]));
         var InConditional: Boolean:= Depth > 0;
         for var Mark: TMatch in TNameRegEx.Matches(Text[L - 1], CDirective, [roIgnoreCase]) do
         begin
           InConditional:= True;
           if MatchText(Mark.Groups[1].Value, ['ENDIF', 'IFEND']) then Dec(Depth) else Inc(Depth);
         end;
-        if not InConditional and not AMap.HasAsm then Continue;
+        if not InConditional and not AMap.HasAsm or Behind and not RoutineScope then Continue;
         for var Hit: TMatch in TNameRegEx.Matches(Code[L - 1], '(?<![\w.&@])&?(\w+)', []) do
         begin
           var Col: Integer:= Hit.Groups[1].Index;
@@ -1217,9 +1231,9 @@ var
           if not (IsTarget or SameName(Hit.Groups[1].Value, ANewName)) or Seen.ContainsKey(Format('%d:%d', [L, Col])) then Continue;
           if Seen.ContainsKey(Format('%d:%d', [L, Hit.Index])) then Continue; { the tree counts the `&` in }
           var At: Integer:= LineFrom[L - 1] + TEncoding.UTF8.GetByteCount(Copy(Text[L - 1], 1, Col - 1));
-          var InAsm: Boolean:= AMap.InAsm(At);
-          if not (InConditional or InAsm) or not Range.Holds(At) then Continue;
-          if IsTarget and ((AMap.ScopeAround(At) <> AScope) or InAsm and IsAsmWord(Hit.Groups[1].Value)) then Continue;
+          var InAsm: Boolean:= AMap.InAsm(At) or AsmSeen;
+          if not (InConditional or InAsm) or not (Behind or Range.Holds(At)) then Continue;
+          if IsTarget and (not Behind and (AMap.ScopeAround(At) <> AScope) or InAsm and IsAsmWord(Hit.Groups[1].Value)) then Continue;
           var Edit: TRenameEdit;
           Edit.FilePath:= AFile;
           Edit.Line    := L;
@@ -1227,7 +1241,7 @@ var
           Edit.OldName := Target.TrimLeft(['&']);
           Edit.NewName := ANewName;
           if not IsTarget then NewList.Add(Edit)
-          else if AMap.InWith(At) then WithList.Add(Edit)
+          else if AMap.InWith(At) or WithSeen then WithList.Add(Edit)
           else Edits.Add(Edit);
           if IsTarget and InAsm and IsAsmWord(ANewName) then NewList.Add(Edit); { the assembler would read the register }
         end;
@@ -1235,6 +1249,34 @@ var
     finally
       Seen.Free;
       LineFrom.Free;
+    end;
+  end;
+
+  { The include files read inside the scope: the tree does not hold their text. One that names the target would keep the old name, and one that names
+    the new one would get another symbol; both can compile. Such a file goes to NewList with its own path, and so does one that is not found. }
+  procedure WalkIncludes(const AText, AFolder: string; AFrom, ATo, ADepth: Integer);
+  const
+    CInclude  = '(?:\{|\(\*)\$I(?:NCLUDE)?\s+(?:''([^'']+)''|([^\s}*'']+))';
+    CMaxDepth = 8;
+  begin
+    for var Hit: TMatch in TNameRegEx.Matches(AText, CInclude, [roIgnoreCase]) do
+    begin
+      if (Hit.Index < AFrom) or (Hit.Index > ATo) then Continue;
+      var Name: string:= if Hit.Groups[1].Length > 0 then Hit.Groups[1].Value else Hit.Groups[2].Value;
+      if TPath.GetExtension(Name) = '' then Name:= Name + '.pas';
+      var Path: string:= PPResolveInclude(Name, AFolder, True, nil);
+      var Text: string:= if Path = '' then '' else ReadSourceFileText(Path);
+      if (Path = '') or IdentOccursIn(Text, Target.TrimLeft(['&'])) or IdentOccursIn(Text, ANewName.TrimLeft(['&'])) then
+      begin
+        var Edit: TRenameEdit;
+        Edit.FilePath:= if Path = '' then Name else Path;
+        Edit.Line    := 1;
+        Edit.Col     := 1;
+        Edit.OldName := Target.TrimLeft(['&']);
+        Edit.NewName := ANewName;
+        NewList.Add(Edit);
+      end
+      else if ADepth < CMaxDepth then WalkIncludes(Text, ExtractFilePath(Path), 1, Length(Text), ADepth + 1);
     end;
   end;
 
@@ -1384,13 +1426,47 @@ var
     for var I: Integer:= 0 to N.NamedChildCount - 1 do FindHeading(N.NamedChild(I), AId, Path, AHeading, AHeadPath, AIsParam);
   end;
 
-  { The implementation of a heading: the routine of that name at the top level with the same parameter list, or with none; a
-    single one of that name when the lists are written differently (`TStrings` and `Classes.TStrings`). Null when there is none. }
-  function ImplementationOf(const ARoot, AHeading: TTSNode; const APath: string): TTSNode;
+  { How well an implementation answers a heading of the same name: 3 = same parameters, same result, both operators or both none; 2 = the same
+    parameters; 1 = one of them repeats no parameters, as Delphi allows; 0 = the lists are written differently (`TStrings`, `Classes.TStrings`). }
+  function MatchOf(const AHeading, AImplementation: TTSNode): Integer;
+
+    function IsOperator(const AHeader: TTSNode): Boolean;
+    begin
+      var NameNode: TTSNode:= AHeader.ChildByField('name');
+      Result:= not NameNode.IsNull and TNameRegEx.IsMatch(TEncoding.UTF8.GetString(Src, AHeader.StartByte, NameNode.StartByte - AHeader.StartByte), '\boperator\b', [roIgnoreCase]);
+    end;
+
+    function ResultType(const AHeader: TTSNode): string;
+    begin
+      var TypeNode: TTSNode:= AHeader.ChildByField('type');
+      Result:= if TypeNode.IsNull then '' else Squeezed(NStr(TypeNode));
+    end;
+
+  begin
+    var Declared: string:= ArgsSig(AHeading);
+    var Own: string:= ArgsSig(AImplementation);
+    if Declared <> Own then Exit(if Own = '' then 1 else 0);
+    Result:= if (IsOperator(AHeading) = IsOperator(AImplementation)) and (ResultType(AHeading) = ResultType(AImplementation)) then 3 else 2;
+  end;
+
+  { The nodes with the best rank; for rank 0 only a single one. }
+  function BestOf(const ANodes: TArray<TTSNode>; const ARanks: TArray<Integer>): TArray<TTSNode>;
+  begin
+    Result:= nil;
+    var Best: Integer:= -1;
+    for var Rank: Integer in ARanks do Best:= Max(Best, Rank);
+    for var I: Integer:= 0 to High(ANodes) do
+      if ARanks[I] = Best then Result:= Result + [ANodes[I]];
+    if (Best = 0) and (Length(Result) > 1) then Result:= nil;
+  end;
+
+  { The implementation of a heading: the routine of that name at the top level that answers it best. Null when there is none; ACount tells
+    how many answer it equally well. }
+  function ImplementationOf(const ARoot, AHeading: TTSNode; const APath: string; out ACount: Integer): TTSNode;
   var
-    Wanted, Sig: string;
-    Exact, Any: TTSNode;
-    ExactCount, AnyCount: Integer;
+    Wanted: string;
+    Found: TArray<TTSNode>;
+    Ranks: TArray<Integer>;
 
     procedure Visit(const N: TTSNode);
     begin
@@ -1399,14 +1475,8 @@ var
       begin
         var Header: TTSNode:= N.ChildByField('header');
         if Header.IsNull or (Squeezed(NStr(Header.ChildByField('name'))) <> Wanted) then Exit;
-        Inc(AnyCount);
-        Any:= N;
-        var Own:= ArgsSig(Header);
-        if (Own = Sig) or (Own = '') then
-        begin
-          Inc(ExactCount);
-          Exact:= N;
-        end;
+        Found:= Found + [N];
+        Ranks:= Ranks + [MatchOf(AHeading, Header)];
         Exit;
       end;
       for var I: Integer:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
@@ -1414,26 +1484,25 @@ var
 
   begin
     Result:= Default(TTSNode);
-    Exact:= Result;
-    Any:= Result;
-    ExactCount:= 0;
-    AnyCount:= 0;
+    Found:= nil;
+    Ranks:= nil;
     Wanted:= Squeezed(NStr(AHeading.ChildByField('name')));
     if APath <> '' then Wanted:= APath + '.' + Wanted;
-    Sig:= ArgsSig(AHeading);
     Visit(ARoot);
-    if ExactCount = 1 then Result:= Exact
-    else if AnyCount = 1 then Result:= Any;
+    var Best: TArray<TTSNode>:= BestOf(Found, Ranks);
+    ACount:= if (Best = nil) and (Found <> nil) then Length(Found) else Length(Best);
+    if Length(Best) = 1 then Result:= Best[0];
   end;
 
-  { The declarations ARoutine implements: same class path, same routine name, same parameter list; any list when the
-    implementation header repeats none, as Delphi allows; the only heading of that name when the lists are written
-    differently. A sibling overload, another class's method and another routine's implementation header are not it.
+  { The declarations ARoutine implements: same class path, same routine name, and the best answer to it. A sibling overload, another class's
+    method and another routine's implementation header are not it.
     AWithin is the unit, or the routine around a nested one (its `forward` heading). }
   function HeadingsOf(const AWithin, ARoutine: TTSNode): TArray<TTSNode>;
   var
-    OwnerShort, OwnerClass, OwnerSig: string;
-    Exact, SameName: TArray<TTSNode>;
+    OwnerShort, OwnerClass: string;
+    Header: TTSNode;
+    Found: TArray<TTSNode>;
+    Ranks: TArray<Integer>;
 
     procedure Visit(const N: TTSNode; const AClassPath: string);
     begin
@@ -1441,8 +1510,8 @@ var
       if N.NodeType = 'declProc' then
       begin
         if (Squeezed(NStr(N.ChildByField('name'))) <> OwnerShort) or (AClassPath <> OwnerClass) then Exit;
-        SameName:= SameName + [N];
-        if (OwnerSig = '') or (ArgsSig(N) = OwnerSig) then Exact:= Exact + [N];
+        Found:= Found + [N];
+        Ranks:= Ranks + [MatchOf(N, Header)];
         Exit;
       end;
       var Path: string:= AClassPath;
@@ -1456,19 +1525,17 @@ var
 
   begin
     Result:= nil;
-    Exact:= nil;
-    SameName:= nil;
-    var Header:= ARoutine.ChildByField('header');
+    Found:= nil;
+    Ranks:= nil;
+    Header:= ARoutine.ChildByField('header');
     if Header.IsNull then Exit;
     var OwnerName:= Squeezed(NStr(Header.ChildByField('name')));
     if OwnerName = '' then Exit;
     var Dot:= LastDelimiter('.', OwnerName);
     OwnerShort:= Copy(OwnerName, Dot + 1, MaxInt);
     OwnerClass:= Copy(OwnerName, 1, Dot - 1);
-    OwnerSig:= ArgsSig(Header);
     Visit(AWithin, '');
-    Result:= Exact;
-    if (Exact = nil) and (Length(SameName) = 1) then Result:= SameName;
+    Result:= BestOf(Found, Ranks);
   end;
   { The outermost routine around a node; in the main block of a program or the initialization of a unit, that block. }
   function RootOf(const N, AId: TTSNode): TTSNode;
@@ -1584,7 +1651,8 @@ begin
       if not IsParam then Exit;
       if not Heading.IsNull then
       begin
-        var Nested: TTSNode:= ImplementationOf(ParentRoutine(OwnerProc, Heading), Heading, '');
+        var Answers: Integer;
+        var Nested: TTSNode:= ImplementationOf(ParentRoutine(OwnerProc, Heading), Heading, '', Answers);
         if not Nested.IsNull then
         begin
           Map:= TLocalNameMap.Create(Src, OwnerProc, Target, HeadingDeclares(OwnerProc, Target));
@@ -1601,7 +1669,16 @@ begin
     var IsParam:= False;
     FindHeading(PF.Tree.RootNode, IdNode, '', Heading, HeadPath, IsParam);
     if not IsParam then Exit;
-    if not Heading.IsNull then OwnerProc:= ImplementationOf(PF.Tree.RootNode, Heading, HeadPath);
+    if not Heading.IsNull then
+    begin
+      var Answers: Integer;
+      OwnerProc:= ImplementationOf(PF.Tree.RootNode, Heading, HeadPath, Answers);
+      if OwnerProc.IsNull and (Answers > 1) then
+      begin
+        AColumnNote:= Format('%d routines of the implementation could belong to this heading; start at the parameter in the implementation', [Answers]);
+        Exit;
+      end;
+    end;
     if not OwnerProc.IsNull then
     begin
       Map:= TLocalNameMap.Create(Src, OwnerProc, Target, HeadingDeclares(OwnerProc, Target));
@@ -1619,6 +1696,9 @@ begin
     begin
       WalkScopes(Map, Scope);
       WalkConditionalText(Map, Scope);
+      var Around: TByteSpan:= Map.SpanOf(Scope);
+      WalkIncludes(TEncoding.UTF8.GetString(Src), ExtractFilePath(AFile), TEncoding.UTF8.GetCharCount(Src, 0, Around.AFrom) + 1,
+        TEncoding.UTF8.GetCharCount(Src, 0, Around.ATo) + 1, 0);
       { a parameter has a name in the headings of its routine too; a loop variable or a parameter of an anonymous method has not }
       var Span: TByteSpan:= Map.SpanOf(Scope);
       var Routine: TTSNode:= RoutineAround(OwnerProc, Span, OwnerProc);

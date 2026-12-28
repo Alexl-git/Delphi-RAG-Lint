@@ -88,6 +88,8 @@ const
   CRefuseWithNeedsIndex = 'with-needs-index';
   /// <summary>The routine already uses the local's new name.</summary>
   CRefuseCaptureLocal = 'capture-local';
+  /// <summary>An include file read inside the routine names the local or the new name, or is not found; its text is not rewritten.</summary>
+  CRefuseLocalInclude = 'local-include';
   /// <summary>A local rename's --col names one local as a UTF-8 byte column and another as a character column.</summary>
   CRefuseColumnAmbiguous = 'column-ambiguous';
   /// <summary>--apply without --project: nothing could gate the write.</summary>
@@ -381,6 +383,7 @@ const
   CDirOverride    = 'override';
   CDirOverload    = 'overload';
   CRootClass      = 'TObject';
+  CLocalOwners    = '''method'', ''procedure'', ''function'', ''constructor'', ''destructor'', ''operator''';
   CNotLocal       = '''' + CKindParam + ''', ''' + CKindLocal + '''';
   CTypeKinds      = '''class'', ''form'', ''interface'', ''record'', ''type'', ''object''';
   CRoutineKinds: array[0..4] of string = (CKindMethod, 'procedure', 'function', 'constructor', 'destructor');
@@ -3005,7 +3008,12 @@ begin
       end;
 
     for var Site in NewSites do
-      AddRefusal(CRefuseCaptureLocal, Site, Format('the routine already uses "%s" here; it would bind to the renamed local, and that can compile', [pNewName]));
+      if SameText(Site.FilePath, Base[0].FilePath) then
+        AddRefusal(CRefuseCaptureLocal, Site, Format('the routine already uses "%s" here; it would bind to the renamed local, and that can compile', [pNewName]))
+      else if TFile.Exists(Site.FilePath) then
+        AddRefusal(CRefuseLocalInclude, Site, Format('the routine includes this file, and it names "%s" or "%s"; its text is not rewritten, and it could compile with another symbol', [Site.OldName, pNewName]))
+      else
+        AddRefusal(CRefuseLocalInclude, Site, Format('the routine includes this file, and it was not found: it may name "%s"', [Site.OldName]));
     if Length(WithSites) > 0 then
     begin
       if pStore is not TSQLiteSymbolStore then
@@ -3026,7 +3034,8 @@ begin
           if not Q.Eof then Fid:= Q.Fields[0].AsLargeInt;
           Q.Close;
           { the local's symbol: the row a declaration identifier sits on; a parameter has one for the heading and one for the implementation }
-          Q.SQL.Text:= 'SELECT id FROM symbols WHERE file_id = :f AND name = :n COLLATE NOCASE AND kind IN (' + CNotLocal + ') AND start_line = :l';
+          Q.SQL.Text:= 'SELECT s.id FROM symbols s LEFT JOIN symbols p ON p.id = s.parent_id WHERE s.file_id = :f AND s.name = :n COLLATE NOCASE AND s.start_line = :l AND ' +
+            '(s.kind IN (' + CNotLocal + ') OR s.kind = ''const'' AND p.kind IN (' + CLocalOwners + '))'; { a local constant has the kind of any other }
           Q.ParamByName('f').AsLargeInt:= Fid;
           Q.ParamByName('n').AsWideString:= WithSites[0].OldName;
           var AtLine: TFDParam:= Q.ParamByName('l');

@@ -68,6 +68,22 @@ type
     procedure CreateOverload_TakesThem(const pName: string; pLine: Integer; const pExisting: string);
     /// <summary>A change that lets a call of a sibling go to the changed overload is refused.</summary>
     [Test] procedure CallThatCouldMove_IsRefused;
+    /// <summary>The other overload may stand in the ancestor, in a descendant or in another unit.</summary>
+    /// <param name="pDecl">Declarations of the unit.</param>
+    /// <param name="pCode">Its implementation.</param>
+    /// <param name="pName">The routine that changes: B is removed.</param>
+    /// <param name="pExit">The exit code.</param>
+    [Test]
+    [TestCase('in the ancestor', 'TA = class procedure Go(X: Int64); overload; end; TB = class(TA) procedure Go(A: Integer; B: string); overload; end;|procedure TA.Go(X: Int64); begin end; ' +
+      'procedure TB.Go(A: Integer; B: string); begin end; procedure Test(T: TB; I: Int64); begin T.Go(I); end;|Sets.TB.Go|2', '|')]
+    [TestCase('in a descendant', 'TA = class procedure Go(A: Integer; B: string); overload; end; TB = class(TA) procedure Go(X: Int64); overload; end;|procedure TB.Go(X: Int64); begin end; ' +
+      'procedure TA.Go(A: Integer; B: string); begin end; procedure Test(T: TB; I: Int64); begin T.Go(I); end;|Sets.TA.Go|2', '|')]
+    [TestCase('the ancestor takes text', 'TA = class procedure Go(X: string); overload; end; TB = class(TA) procedure Go(A: Integer; B: string); overload; end;|procedure TA.Go(X: string); begin end; ' +
+      'procedure TB.Go(A: Integer; B: string); begin end; procedure Test(T: TB); begin T.Go(''''); end;|Sets.TB.Go|0', '|')]
+    [TestCase('in a class of its own', 'TA = class procedure Go(X: Int64); overload; end; TB = class procedure Go(A: Integer; B: string); overload; end;|procedure TA.Go(X: Int64); begin end; ' +
+      'procedure TB.Go(A: Integer; B: string); begin end; procedure Test(T: TA; I: Int64); begin T.Go(I); end;|Sets.TB.Go|0', '|')]
+    [TestCase('a class with the name of its ancestor', 'TA = class(Shapes.TA) procedure Go(A: Integer; B: string); overload; end;|procedure TA.Go(A: Integer; B: string); begin end;|Sets.TA.Go|0', '|')]
+    procedure SiblingElsewhere(const pDecl, pCode, pName: string; pExit: Integer);
   end;
 
 implementation
@@ -210,7 +226,7 @@ procedure TDLV312SignatureTest.CreateOverload_TakesThem(const pName: string; pLi
 begin
   Index('Known');
   var ExitCode: Integer;
-  var Text: string:= Plan(pName, ['--signature', 'A, B: TObject', '--body-args', if pExisting.Contains('string') then ''''',0' else '0,0', '--line', IntToStr(pLine), '--plan'], False, ExitCode);
+  var Text: string:= Plan(pName, ['--signature', 'X: Boolean', '--body-args', if pExisting.Contains('string') then ''''',0' else '0,0', '--line', IntToStr(pLine), '--plan'], False, ExitCode);
   Assert.AreEqual(0, ExitCode, Text);
   Assert.Contains(Text, 'existing: ' + pExisting);
 end;
@@ -223,6 +239,17 @@ begin
   Assert.AreEqual(EXIT_REFUSED, ExitCode, Text);
   Assert.Contains(Text, 'overload-collision');
   Assert.Contains(Text, 'could both take the call at Shapes.pas');
+end;
+
+procedure TDLV312SignatureTest.SiblingElsewhere(const pDecl, pCode, pName: string; pExit: Integer);
+begin
+  Put('Sets.pas', Format('unit Sets;^interface^uses Known;^type %s^implementation^%s^end.^', [pDecl.Replace('; TB = ', ';^  TB = ').Replace('procedure', '^    procedure').Replace(' end;', '^  end;'), pCode.Replace(' procedure ', '^procedure ').Replace('begin ', '^begin^  ').Replace(' end;', '^end;')]));
+  var Ran: TDLRunResult:= TDLEngine.Run(['index', TPath.Combine(FWork, 'Sets.pas'), '--db', FDb, '--library-db', 'none'], FWork);
+  Assert.AreEqual(0, Ran.ExitCode, Ran.Both);
+  var ExitCode: Integer;
+  var Text: string:= Plan(pName, ['--remove', 'B'], False, ExitCode);
+  Assert.AreEqual(pExit, ExitCode, Text);
+  if pExit = EXIT_REFUSED then Assert.Contains(Text, 'could both take the call at Sets.pas');
 end;
 
 initialization

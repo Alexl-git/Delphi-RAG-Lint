@@ -223,6 +223,7 @@ type
     FEdits: TList<TTextEdit>;
     FClosure: TCsUnitClosure;
     FNotSeen: TArray<string>;
+    FWalked: TDictionary<string, Boolean>; { the types WalkHeritage has judged }
     FGroup: string;
     { the target }
     FId: Int64;
@@ -536,6 +537,7 @@ end;
 constructor TOverloadPlanner.Create(const pStore: ISymbolStore; const pReq: TCreateOverloadRequest);
 begin
   inherited Create;
+  FWalked:= TDictionary<string, Boolean>.Create;
   FStore:= pStore;
   FConn:= (pStore as TSQLiteSymbolStore).GetConnection;
   if pReq.LibraryStore is TSQLiteSymbolStore then FLibConn:= (pReq.LibraryStore as TSQLiteSymbolStore).GetConnection;
@@ -548,6 +550,7 @@ end;
 
 destructor TOverloadPlanner.Destroy;
 begin
+  FWalked.Free;
   FClosure.Free;
   FEdits.Free;
   FReadFiles.Free;
@@ -733,6 +736,11 @@ begin
         [FReq.Target, Name, FName]);
     end;
     for var I:= 0 to High(Ids) do
+    begin
+      { by name: `Assert = class(DUnitX.Assert.Assert)` finds itself again }
+      var Key: string:= Format('%d:%d', [Ord(Conn = FLibConn), Ids[I]]);
+      if FWalked.ContainsKey(Key) then Continue;
+      FWalked.Add(Key, True);
       if Kinds[I] = 'interface' then
       begin
         var M:= OpenCsQuery(Conn, 'SELECT f.path, s.start_line FROM symbols s JOIN files f ON f.id = s.file_id WHERE ' +
@@ -751,6 +759,7 @@ begin
         AddAncestorRoutines(Conn, Ids[I]);
         WalkHeritage(Conn, Heritages[I], pDepth + 1, False);
       end;
+    end;
   end;
 end;
 
