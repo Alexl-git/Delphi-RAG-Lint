@@ -16,17 +16,18 @@ files are read. The console sees that the index has changed and offers **Refresh
 1. In Delphi choose **Tools > Configure Tools > Add**.
 2. **Title**: `drag-lint: show this place`.
 3. **Program**: the full path of `dl-console.exe`.
-4. **Parameters**: `--file $EDNAME --line $ROW --column $COL`, with no quotes anywhere: Delphi 5 does not replace a macro that stands in
-   quotes.
+4. **Parameters**: `--file $EDNAME --line $ROW --column $COL`, without any quotes. Delphi 5 does not replace a macro that stands in quotes.
 5. Put the cursor on a name in the editor and choose the new entry in the **Tools** menu.
 
 The console finds the project of the file, opens the **Current file** tab and shows the structure of the unit, and for the name at the
 cursor its usages, callers and callees, the units the file uses and its lint findings. Choose the entry again on another name: the open
 window shows it, no second one starts.
 
-What we checked, and what we did not: a user tried the parameter line above in Delphi 5; the line and the column arrive and the routine at
-the cursor is found. It was **not** tried in Delphi 6 and 7: look whether `$ROW` and `$COL` are in the **Macros** list there. A project folder
-with blanks in its path has **not** been tried in Delphi 5 yet. Save the file first: the console reads the disk, not the editor.
+What we checked, and what we did not: the parameter line above was tried in Delphi 5 (28 December 2026): line, column and the method at the
+cursor arrive. Earlier versions of this page used `--word "$CURTOKEN"`; that does not hand over the word. The macros of the old Tools menu are
+described [here](https://marcocantu.com/ddh/ddh15/ddh15a.htm). A folder with blanks in its path works when the console is started by hand; from
+the Delphi 5 menu it has not been tried. Save the file first: the console reads the disk, not the editor. In Delphi 6 and 7 it was
+not tried: look whether `$ROW` and `$COL` are in the **Macros** list there.
 
 If your entry still says `--word "$CURTOKEN"` (our advice up to 2.10), change it: in Delphi 5 no word arrives. Since 2.11 the bottom line of the
 console says so: `The IDE sent no word (macro not replaced: remove the quotes)`. It says the same of a file, a line or a column. **Line** and
