@@ -501,6 +501,9 @@ uses
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   , System.Math
+  , System.Types
+  , System.RegularExpressions
+  , DRagLint.Refactor.RedundantCast { TMaskedSource }
   ;
 
 // ---------------------------------------------------------------------------
@@ -1253,6 +1256,54 @@ var
     if N.NodeType = 'with' then Dec(WithDepth);
   end;
 
+  { The places that Walk decided or left out: every identifier of the tree, and the whole of a routine that declares Target itself. }
+  procedure NoteSeen(const N: TTSNode; ASeen: TDictionary<string, Boolean>; AHidden: TList<TPoint>);
+  begin
+    if N.IsNull then Exit;
+    if N.NodeType = 'identifier' then ASeen.AddOrSetValue(Format('%d:%d', [NLine(N), NCharCol(N)]), True);
+    if (not (N = OwnerProc)) and (N.NodeType = 'defProc') and NestedRedeclares(N) then  // dl:ok nonminimal-bool@0000 -- TTSNode defines = but no <>
+      AHidden.Add(TPoint.Create(NLine(N), Integer(N.EndPoint.Row) + 1));
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do NoteSeen(N.NamedChild(I), ASeen, AHidden);
+  end;
+
+  { 2.11 REFACT311: the tree holds one branch of a conditional; the compiler may take another one. A name there that the tree does not
+    have is found in the text, comments and strings left out. }
+  procedure WalkConditionalText;
+  begin
+    var Text: TMaskedSource:= TMaskedSource.CreateFromText(TEncoding.UTF8.GetString(Src));
+    var Seen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+    var Hidden: TList<TPoint>:= TList<TPoint>.Create;
+    try
+      NoteSeen(OwnerProc, Seen, Hidden);
+      for var L: Integer:= NLine(OwnerProc) to Min(Integer(OwnerProc.EndPoint.Row) + 1, High(Text.CondAt)) do
+      begin
+        if not Text.CondAt[L] then Continue;
+        var Inside: Boolean:= False;
+        for var Range: TPoint in Hidden do Inside:= Inside or InRange(L, Range.X, Range.Y);
+        if Inside then Continue;
+        var Code: string:= Copy(Text.Masked, Text.Starts[L], Text.LineEnd(L) - Text.Starts[L]);
+        for var Hit: TMatch in TNameRegEx.Matches(Code, '(?<![\w.&])&?(\w+)', []) do
+        begin
+          var Col: Integer:= Hit.Groups[1].Index;
+          var IsTarget: Boolean:= SameText(Hit.Groups[1].Value, Target);
+          if not (IsTarget or SameText(Hit.Groups[1].Value, ANewName)) or Seen.ContainsKey(Format('%d:%d', [L, Col])) then Continue;
+          if Seen.ContainsKey(Format('%d:%d', [L, Hit.Index])) then Continue; { the tree counts the `&` in }
+          var Edit: TRenameEdit;
+          Edit.FilePath:= AFile;
+          Edit.Line    := L;
+          Edit.Col     := Col;
+          Edit.OldName := Target;
+          Edit.NewName := ANewName;
+          if IsTarget then Edits.Add(Edit) else NewList.Add(Edit);
+        end;
+      end;
+    finally
+      Hidden.Free;
+      Seen.Free;
+      Text.Free;
+    end;
+  end;
+
   { A name as the two headings of one routine are compared: small letters, no blanks, and of a generic part only the number
     of its parameters, because the implementation does not repeat their constraints. }
   function Squeezed(const AText: string): string;
@@ -1541,6 +1592,7 @@ begin
     if not OwnerProc.IsNull then
     begin
       Walk(OwnerProc);
+      WalkConditionalText;
       SyncForwardHeaders(PF.Tree.RootNode);
     end
     else if not Heading.IsNull then ScanDeclArgs(Heading) { an interface, an abstract or an external routine }

@@ -128,6 +128,8 @@ type
     /// `(...)` member list so the type-definition `T&lt;Enum> = (` equals sign
     /// is never mistaken for a member ordinal assignment.</summary>
     HasExplicitOrdinal: Boolean;
+    /// <summary>`TKind.` for an enum under `{$SCOPEDENUMS ON}`, whose members have no other name; else ''.</summary>
+    MemberPrefix: string;
   end;
 
   /// <summary>Result of the GENERATE stage: the synthesized Object Pascal
@@ -333,6 +335,7 @@ uses
   DRagLint.Core.Model,
   DRagLint.Core.Encoding,
   DRagLint.Core.DelphiName,
+  DRagLint.Refactor.UnitDirectives,
   DRagLint.Refactor.RedundantCast { TMaskedSource };
 
 { Reads the 1-based AStartLine..AEndLine (inclusive) span of AFilePath, joined
@@ -509,7 +512,7 @@ var
   begin
     ASb.AppendLine('  case ' + ACaseExpr + ' of');
     for LM in AResolve.Members do
-      ASb.AppendLine('    Ord(' + LM + '): Result := ' + LM + ';');
+      ASb.AppendLine('    Ord(' + AResolve.MemberPrefix + LM + '): Result := ' + AResolve.MemberPrefix + LM + ';');
     ASb.AppendLine('  else');
     ASb.AppendLine('    Result := ' + FirstMember + ';');
     ASb.AppendLine('  end;');
@@ -519,7 +522,7 @@ begin
   Result:= Default(TEnumHelperGen);
   EnumName  := AResolve.EnumName;
   HelperName:= EnumName + 'Helper';
-  FirstMember:= if Length(AResolve.Members) > 0 then AResolve.Members[0] else '';
+  FirstMember:= if Length(AResolve.Members) > 0 then AResolve.MemberPrefix + AResolve.Members[0] else '';
   WantsDesc := AResolve.DescArrayName <> '';
 
   DeclSb:= TStringBuilder.Create;
@@ -607,7 +610,7 @@ begin
       begin
         BodySb.AppendLine('  case Self of');
         for M in AResolve.Members do
-          BodySb.AppendLine('    ' + M + ': Result := ''' + M + ''';');
+          BodySb.AppendLine('    ' + AResolve.MemberPrefix + M + ': Result := ''' + M + ''';');
         BodySb.AppendLine('  else');
         BodySb.AppendLine('    Result := '''';');
         BodySb.AppendLine('  end;');
@@ -635,9 +638,9 @@ begin
         begin
           M:= AResolve.Members[MemberIdx];
           if MemberIdx = 0 then
-            BodySb.AppendLine('  if AValue = ''' + M + ''' then Result := ' + M)
+            BodySb.AppendLine('  if AValue = ''' + M + ''' then Result := ' + AResolve.MemberPrefix + M)
           else
-            BodySb.AppendLine('  else if AValue = ''' + M + ''' then Result := ' + M);
+            BodySb.AppendLine('  else if AValue = ''' + M + ''' then Result := ' + AResolve.MemberPrefix + M);
         end;
         BodySb.AppendLine('  else');
         BodySb.AppendLine('    Result := ' + FirstMember + ';');
@@ -830,6 +833,7 @@ begin
     if (AToStringMode = tsmRtti) and Res.HasExplicitOrdinal then
       EffectiveToStringMode:= tsmCase;
 
+    if ScopedEnumsAt(Lines.ToStringArray, Res.EnumEndLine) then Res.MemberPrefix:= Res.EnumName + '.';
     Gen:= Generate(Res, AMethods, EffectiveToStringMode);
 
     { Indentation for the decl: match the enum's own declaration line (the

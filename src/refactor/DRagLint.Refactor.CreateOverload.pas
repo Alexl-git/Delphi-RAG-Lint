@@ -179,6 +179,7 @@ type
     Open: Integer;        // offset of '('; 0 = the header has no parameter list
     Close: Integer;       // offset of the matching ')'
     LastSemi: Integer;    // offset of the ';' that ends the header's last directive
+    OverloadAt: Integer;  // offset of the ';' that `overload;` follows: the compiler takes it before `inline` and `static`, not after them
     ResultText: string;   // ': Integer', or '' for a procedure / constructor
     HasOverload: Boolean;
     Items: TCoParams;
@@ -507,6 +508,7 @@ procedure ScanDirectives(pSrc: TMaskedSource; pSemi: Integer; var pHeader: TCoHe
 begin
   var Len:= Length(pSrc.Masked);
   pHeader.LastSemi:= pSemi;
+  pHeader.OverloadAt:= pSemi;
   var I:= pSemi + 1;
   while I <= Len do
   begin
@@ -522,6 +524,7 @@ begin
     while (S <= Len) and (pSrc.Masked[S] <> ';') do Inc(S);
     if S > Len then Break;
     pHeader.LastSemi:= S;
+    if Word = 'reintroduce' then pHeader.OverloadAt:= S;
     I:= S + 1;
   end;
 end;
@@ -1177,8 +1180,11 @@ begin
   var DText:= LineText(DSrc, DL);
   if not FDecl.HasOverload then
   begin
-    var Cut:= FDecl.LastSemi - DSrc.Starts[DL] + 1;
-    DText:= Copy(DText, 1, Cut) + ' overload;' + Copy(DText, Cut + 1, MaxInt);
+    var OL: Integer:= DSrc.LineOf(FDecl.OverloadAt);
+    var OText: string:= LineText(DSrc, OL);
+    var Cut: Integer:= FDecl.OverloadAt - DSrc.Starts[OL] + 1;
+    OText:= Copy(OText, 1, Cut) + ' overload;' + Copy(OText, Cut + 1, MaxInt);
+    if OL = DL then DText:= OText else AddLineEdit(DSrc, FDecl.Path, OL, OText);
   end;
   var ISrc:= Source(FImpl.Path);
   var HL:= ISrc.LineOf(FImpl.NameStart);

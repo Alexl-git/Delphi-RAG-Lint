@@ -841,6 +841,7 @@ uses
   DRagLint.Refactor.RenameProof in '..\refactor\DRagLint.Refactor.RenameProof.pas',
   DRagLint.Refactor.TextEdit in '..\refactor\DRagLint.Refactor.TextEdit.pas',
   DRagLint.Refactor.CompileGate in '..\refactor\DRagLint.Refactor.CompileGate.pas',
+  DRagLint.Refactor.UnitDirectives in '..\refactor\DRagLint.Refactor.UnitDirectives.pas',
   DRagLint.Refactor.RedundantCast in '..\refactor\DRagLint.Refactor.RedundantCast.pas',
   DRagLint.Refactor.NarrowParam in '..\refactor\DRagLint.Refactor.NarrowParam.pas',
   DRagLint.Refactor.ScratchGate in '..\refactor\DRagLint.Refactor.ScratchGate.pas',

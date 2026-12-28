@@ -28,7 +28,7 @@ Example. `Grow(A, B: Integer)` gets a one-parameter form:
 drag-lint create-overload --name Calc.TCalc.Grow --signature "A: Integer" --body-args "A,1" --plan --db calc.sqlite
 ```
 
-adds `overload;` to the declaration (and the implementation header, when the routine has no separate declaration), the new
+adds `overload;` to the declaration, in front of `inline`, `static` and the other directives as the compiler wants it (and the implementation header, when the routine has no separate declaration), the new
 declaration after it, and the new routine after the old one: `function TCalc.Grow(A: Integer): Integer; begin Result := Grow(A, 1); end;`.
 
 `--plan` writes nothing and prints the edits. `--json` prints a `create-overload/1` document (`target`, `existing`, `new`,

@@ -44,6 +44,24 @@ runs `extract-method ... --preview-json` and shows the unit's change hunks (the 
 selected lines); **Apply** runs the preview's own `--apply` line and the editor reloads the file from disk. Editing the name
 after Preview disables Apply until the next Preview.
 
+## Where the new method goes, and what is refused (2.11)
+
+A method stays a method of the same type, whatever its shape: a nested class, a generic class, a record, a helper. The new
+declaration goes to the end of the last `private` section, below the types of the class; a type without one gets one. A class
+method gives a class method, a `static` one a `static` one. A value that the routine returns stays `Result` in the new function.
+
+Exit code 2, nothing written, with the reason:
+
+| the selection | why |
+|---|---|
+| has the `begin` or the `end` of the block around it, or half of a statement | it is no list of statements |
+| uses a constant, a type or a nested routine that the routine declares for itself | the new routine could not see it |
+| declares an inline variable that the lines below use, or uses `var X: T;` of the lines above | the same |
+| needs a value whose type has no name (`array[0..1] of Integer`) | a parameter cannot have it |
+| reads `Result` before it sets it | the new function has a `Result` of its own |
+| stands in a method with type parameters of its own (`procedure Put<T>`) | the new routine would not know `T` |
+| gives back more than one value | only one result is written |
+
 ## Compile gate (opt-in) and Cancel
 
 With `--apply --project <X.dproj>` the edit goes through the compile gate: the project is built first (a project that

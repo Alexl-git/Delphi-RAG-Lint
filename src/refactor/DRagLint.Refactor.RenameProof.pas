@@ -54,6 +54,7 @@ const
   CRefuseImplementsUnindexed = 'implements-unindexed';
   /// <summary>A descendant republishes the property (`property Name;`).</summary>
   CRefuseRedeclaredProperty = 'redeclared-property';
+  CRefuseLinkedObject = 'linked-object';
   /// <summary>A binary or unindexed form file may bind the name; a form that no longer loads is no compile error.</summary>
   CRefuseDfmNotRewritten = 'dfm-not-rewritten';
   /// <summary>A text form file names a published property, or a component where nothing can tell which one is meant.</summary>
@@ -346,7 +347,7 @@ uses
   System.StrUtils,
   System.Math,
   System.JSON,
-  System.RegularExpressions, DRagLint.Core.DelphiName,
+  System.RegularExpressions, DRagLint.Core.DelphiName, DRagLint.Refactor.UnitDirectives,
   System.Generics.Collections,
   DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- the one spelling of a ref kind the parser writes
   System.Generics.Defaults,
@@ -499,6 +500,7 @@ type
     function LeavesIntoLibrary(const pRow: TRefRow): Boolean;
     function IsRepublished(const pProp: TSymRow): Boolean;
     procedure AddRepublished(const pProp: TSymRow; pWork: TQueue<TSymRow>);
+    procedure CheckLinkedObjects;
     procedure BuildGroup;
     procedure BuildFamily;
     procedure CheckNewNameDeclarations;
@@ -1747,6 +1749,23 @@ begin
   end;
 end;
 
+{ `procedure memset; cdecl; external ..` in the implementation of a unit that links x.obj: the object file is its caller. }
+procedure TProver.CheckLinkedObjects;
+begin
+  for var S: TSymRow in FGroup.Values do
+  begin
+    if not MatchText(S.Kind, ['procedure', 'function']) or IsClassKind(SymRow(S.ParentId).Kind) then Continue;
+    var Path: string:= FStore.GetFilePath(S.FileId);
+    var Text: TArray<string>:= ReadSourceFileLines(Path);
+    if not LinksObjectFile(string.Join(#10, Text)) then Continue;
+    var Impl: Integer:= 0;
+    while (Impl < Length(Text)) and not SameText(Text[Impl].Trim, 'implementation') do Inc(Impl);
+    if (S.Line > Impl) and IsLinkedDeclaration(string.Join(' ', Copy(Text, S.Line - 1, Max(S.EndLine - S.Line, 0) + 1))) then
+      Refuse(CRefuseLinkedObject, Path, S.Line, 0,
+        Format('the unit links object files with {$L ..}, and they reach %s by this name', [S.QName]));
+  end;
+end;
+
 procedure TProver.BuildFamily;
 begin
   var Up  := TQueue<Int64>.Create;
@@ -2861,6 +2880,7 @@ begin
   finally
     Probe.Free;
   end;
+  CheckLinkedObjects;
   BuildFamily;
   BuildScope;
   FTargetInLib:= LibHasQName(FQName);

@@ -72,7 +72,7 @@ type
     [TestCase('a reserved word', 'begin')]
     [TestCase('a dotted name', 'A.B')]
     procedure NoNameIsRefused(const pName: string);
-    /// <summary>ename --kind symbol of a unit says that it renames no files, not that the index is old.</summary>
+    /// <summary>rename --kind symbol of a unit says that it renames no files, not that the index is old.</summary>
     [Test] procedure UnitIsRefusedWithTheReason;
   end;
 

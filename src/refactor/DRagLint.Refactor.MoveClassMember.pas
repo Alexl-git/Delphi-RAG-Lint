@@ -645,19 +645,31 @@ begin
   MaskLines(FTgtLines, FTgtMasked);
 end;
 
-{ The first of pNames written as a whole word on lines pLo..pHi of the masked text; '' when none is. }
+{ The first of pNames written as a whole word on lines pLo..pHi of the masked text, bare or behind `Self.`; '' when none is.
+  The words of a line are taken once: a class with 2,000 members asked every line 4,000 times (2.11 REFACT311: 29 minutes). }
 function TCmPlanner.FirstNameIn(pLo, pHi: Integer; const pNames: TArray<string>; out pLine: Integer): string;
 begin
   pLine:= 0;
-  for var L:= pLo to Min(pHi, FMasked.Count) do
-    for var N in pNames do
-      if TRegEx.IsMatch(FMasked[L - 1], NamePattern('(?<![\w.])' + TRegEx.Escape(N) + '\b'), [roIgnoreCase]) or
-        TRegEx.IsMatch(FMasked[L - 1], NamePattern('\bSelf\s*\.\s*' + TRegEx.Escape(N) + '\b'), [roIgnoreCase]) then
-      begin
-        pLine:= L;
-        Exit(N);
-      end;
   Result:= '';
+  var Words: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    for var L: Integer:= pLo to Min(pHi, FMasked.Count) do
+    begin
+      Words.Clear;
+      for var Hit: TMatch in TNameRegEx.Matches(FMasked[L - 1], '\b(Self)\s*\.\s*&?(\w+)|(?<![\w.])(\w+)', [roIgnoreCase]) do
+        for var I: Integer:= 1 to Hit.Groups.Count - 1 do
+          if Hit.Groups[I].Success then Words.AddOrSetValue(LowerCase(Hit.Groups[I].Value), True);
+      if Words.Count = 0 then Continue;
+      for var N: string in pNames do
+        if Words.ContainsKey(LowerCase(WithoutNameEscape(N))) then
+        begin
+          pLine:= L;
+          Exit(N);
+        end;
+    end;
+  finally
+    Words.Free;
+  end;
 end;
 
 { A strict private member is invisible to the members that stay in the class once it lives in the ancestor: the first

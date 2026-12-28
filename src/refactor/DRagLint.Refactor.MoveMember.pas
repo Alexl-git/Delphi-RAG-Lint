@@ -158,6 +158,8 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.DelphiName, { SameLibraryUnit }
+  DRagLint.Refactor.UnitDirectives,
   System.SysUtils, System.Classes, System.StrUtils, System.Variants, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults, System.Math,
   FireDAC.Comp.Client,
@@ -785,6 +787,10 @@ begin
     Refuse(mmrUnparsedSite, '%s: no implementation line or no final end.', [ExtractFileName(Tgt.Path)]);
   var Decl:= MovedPart(FStart, FEnd, not FIsRoutine);
   var Text:= LinesOf(Src, Decl.TextLo, Decl.TextHi);
+  var Moved: string:= Text;
+  if FIsRoutine and (FImplStart > 0) then Moved:= Moved + CCrLf + LinesOf(Src, FImplStart, FImplEnd);
+  var Reason: string:= MoveChangesMeaning(Moved, Src.Lines.Text, Tgt.Lines.Text);
+  if Reason <> '' then Refuse(mmrUnparsedSite, '%s cannot move: %s', [FReq.Symbol, Reason]);
   if not FIsRoutine then Text:= Decl.Keyword + CCrLf + Text;
   AddLineEdit(tekDeleteLines, FFileId, Decl.DelLo, Decl.DelHi, '', FName, FStart);
   AddLineEdit(tekInsertLines, FTargetId, Tgt.ImplLine - 1, 0, Block(Tgt, Tgt.ImplLine - 1, Text), CImpl, Tgt.ImplLine);
