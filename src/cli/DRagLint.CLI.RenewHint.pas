@@ -7,7 +7,7 @@ unit DRagLint.CLI.RenewHint;
 interface
 
 uses
-  DRagLint.Core.Interfaces,
+  DRagLint.Core.Interfaces,  // dl:unit DRagLint.Core.Interfaces accepted -- the store owns the key of its libraries; this unit only reads it
   DRagLint.Index.Freshness;
 
 const
@@ -127,7 +127,7 @@ uses
   System.JSON,
   DRagLint.Core.Encoding,
   DRagLint.Core.Model,
-  DRagLint.Core.Versions,
+  DRagLint.Core.Versions,  // dl:unit DRagLint.Core.Versions accepted -- the name of the mark belongs to the versions unit; this unit only asks whether it is there
   DRagLint.Project.Coherence,
   DRagLint.Index.Manifest,
   DRagLint.Refactor.MultiProjectRename,
