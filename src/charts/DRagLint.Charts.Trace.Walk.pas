@@ -72,6 +72,8 @@ uses
   , DRagLint.Charts.Sql
   , DRagLint.Charts.Trace.FormA
   , DRagLint.Charts.Trace.Shim
+  , DRagLint.Charts.Trace.Payload
+  , DRagLint.Charts.CallCond
   , DRagLint.Charts.Trace.Anchor  // dl:unit DRagLint.Charts.Trace.Anchor accepted -- RT_EVENTS, the write events, travel with the anchor's dataset and its wiring reader
   ;
 
@@ -240,6 +242,7 @@ type
     FNearIndex: string;
     FFarIndex: string;
     FSeen: TDictionary<string, Byte>;
+    FPayload: TRequestPayload;
   public
     /// <summary>The anchor table; '' when none.</summary>
     property Table: string read FTable write FTable;
@@ -259,6 +262,8 @@ type
     property FarIndex: string read FFarIndex write FFarIndex;
     /// <summary>`<path>|<line>` of every FIB$ literal already shown; case-insensitive keys.</summary>
     property Seen: TDictionary<string, Byte> read FSeen write FSeen;
+    /// <summary>What the request certainly says, while its server side is walked; nil when that is not known. Not owned.</summary>
+    property Payload: TRequestPayload read FPayload write FPayload;
     /// <summary>Constructor: an empty context.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -547,6 +552,8 @@ type
         Condition: string;
         Anchor   : string;
         Routine  : string;
+        { what the request says that decides the condition; '' for a branch of another table }
+        Reason   : string;
       end;
       { the $G Get-ElseNote reads: a shim result's block (with its fail span) or a synthetic block }
       /// <summary><!-- drag-lint:auto sum -->the $G Get-ElseNote reads: a shim result's
@@ -588,6 +595,13 @@ type
         Rs   : TArray<TIndexRow>;
         Lits : TArray<TIndexRow>;
         Chain: TArray<TShimResult>;
+        Col  : Integer;
+      end;
+      { one parameter of a routine heading }
+      TParam = record
+        Name : string;
+        Mode : string;
+        TypeName: string;
       end;
       { the Get-PayloadText object }
       /// <summary><!-- drag-lint:auto sum -->the Get-PayloadText object</summary>
@@ -618,6 +632,16 @@ type
     FImpls     : TObjectDictionary<string, TObjectList<TIndexRow>>;
     FSources   : TDictionary<string, TTraceSource>;
     FOmits     : TDictionary<TTraceItem, TArray<TOmitRec>>;
+    { the request of a crossing, by its anchor; the parameter that holds it, by side and routine; the routines that read one key of it }
+    FRequests  : TObjectDictionary<string, TRequestPayload>;
+    FRequestParam: TDictionary<string, string>;
+    FKeyReaders: TDictionary<string, Integer>;
+    procedure MergeOmits(pSection: TTraceSection; pByRequest: Boolean);
+    procedure NoteRequest(pSide: TTraceSide; pF: TRoutineFacts; pCall: TIndexRow; const pAt: string);
+    function ParamsOf(pSide: TTraceSide; pF: TRoutineFacts): TArray<TParam>;
+    procedure PassRequest(pSide: TTraceSide; pF: TRoutineFacts; pCall: TIndexRow; const pLikes: string);
+    function KeyIndexOf(pSide: TTraceSide; pId: Integer; const pLikes: string): Integer;
+    function ConstText(pSide: TTraceSide; pRef: TIndexRow): TKnownText;
     /// <param name="pSide"><!-- drag-lint:auto type -->TTraceSide</param>
     /// <returns><!-- drag-lint:auto -->TChartsIndex -- Observed: if pSide = tsClient then
     /// FNear.</returns>
@@ -1125,7 +1149,7 @@ type
     /// <seealso cref="DRagLint.Charts.Text.ShortName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function ServerHandling(const pCmdName: string; pCtx: TTraceContext; pDepth: Integer): TServerHandling;
+    function ServerHandling(const pCmdName: string; pCtx: TTraceContext; pDepth: Integer; const pRequestAt: string = ''): TServerHandling;
     /// <summary>The DATABASE steps below a walked server side, on the SERVER index (ruling P15).</summary>
     /// <param name="pServerItems">The server items (TServerHandling.Items, in order).</param>
     /// <param name="pCtx">The context (Table, Column, TableColumn, FarIndex).</param>
@@ -1299,6 +1323,7 @@ uses
   , DRagLint.Charts.Text
   , DRagLint.Charts.Columns
   , DRagLint.Charts.PsSort
+  , DRagLint.Charts.Trace.Branches
   ;
 
 const
@@ -1339,6 +1364,15 @@ const
   RE_SENDS = '^SENDS ';
   RE_DIGITS = '^\d+$';
   RE_RETURNS = '(?:^|\))\s*:\s*\w';
+  RE_ASSIGN = '^%s\s*:=\s*([\s\S]+)$';
+  RE_PASSED = '(?i)[(,]\s*%s\s*[,)]';
+  RE_CALL = '^([A-Za-z_][\w.]*)\s*\(([\s\S]*)\)$';
+  RE_CONTAINS = '^([\s\S]+)\.Contains\s*\(\s*''(?:[^'']*[|;])?([A-Za-z_]\w*)=[^'']*''\s*\)$';
+  RE_CONST_TEXT = '(?i)\b%s\s*(?::[^=]+)?=\s*''((?:[^'']|'''')*)''\s*;';
+  RE_KEY_TAG = '(?i)\b%s\s*\+\s*''=''';
+  RE_EMPTY_RESULT = '(?i)\bResult\s*:=\s*''''\s*;';
+  RE_PARAM = '^(?:(const|var|out)\s+)?([\w\s,]+):\s*([\w.<>\s]+?)(?:\s*=[\s\S]*)?$';
+  HEADING_LINES = 16;
   RE_EVENT_ASSIGN = '(?i)\b(?:On|After|Before)[A-Z]\w*\s*:=$';
   STAMP_FORMAT = 'yyyy-mm-dd"T"hh:nn"Z"';
   STAMP_NONE = 'unstamped';
@@ -1451,10 +1485,11 @@ begin
   Result:= (Int64(pR.I('line')) shl 32) or Cardinal(pR.I('col'));
 end;
 
-{ the reference is bound to a routine with a body here that returns a value }
+{ the reference names a routine with a body here that returns a value; the getter of a property has another name than the property }
 function IsFunctionRow(pR: TIndexRow): Boolean;
 begin
-  Result:= InNames(pR.S('tkind'), ['method', 'function']) and (pR.I('tistart') > 0) and TRegEx.IsMatch(pR.S('tsig'), RE_RETURNS);
+  Result:= InNames(pR.S('tkind'), ['method', 'function']) and (pR.I('tistart') > 0) and SameText(pR.S('nm'), pR.S('tname'))
+    and TRegEx.IsMatch(pR.S('tsig'), RE_RETURNS);
 end;
 
 function IsEnum(pR: TIndexRow): Boolean;
@@ -1624,6 +1659,7 @@ begin
   Result.Likes:= Likes;
   Result.NearIndex:= NearIndex;
   Result.FarIndex:= FarIndex;
+  Result.Payload:= Payload;
   if pWithSeen then
     for var P in Seen do
       Result.Seen.AddOrSetValue(P.Key, P.Value);
@@ -1763,6 +1799,20 @@ type
     FOmitRecs : TList<TTraceWalker.TOmitRec>;
     FOmitFirst: Integer;
     FDropped  : TObjectList<TTraceItem>;
+    FDecided  : TList<TTraceWalker.TOmitRec>;
+    FDecideFirst: Integer;
+    FReader   : TConditionReader;
+    FRequestName: string;
+    FDeciding : TShimResult;   { the condition that Decides reads }
+    FFinally  : TArray<TArray<Integer>>;
+    function SingleWrite(const pName: string): string;
+    function TextOf(pText: string): TKnownText;
+    function TruthOf(pText: string): TTruth;
+    function Decides(const pE: TShimResult; pGuard: Boolean): TTruth;
+    function InFinally(pLine: Integer): Boolean;
+    procedure ReadDecided;
+    procedure LeaveOut(pLine: Integer; const pE: TShimResult);
+    procedure MarkOnly;
     class function RowsAt(pMap: TObjectDictionary<Integer, TRowList>; pLine: Integer): TArray<TIndexRow>; static;
     function Anchor(pLine: Integer): string;
     procedure IndexBody;
@@ -1865,10 +1915,15 @@ begin
   FOmitLines:= TDictionary<Integer, Byte>.Create;
   FOmitRecs:= TList<TTraceWalker.TOmitRec>.Create;
   FDropped:= TObjectList<TTraceItem>.Create;
+  FDecided:= TList<TTraceWalker.TOmitRec>.Create;
+  if (pCtx.Payload <> nil) and FWalker.FRequestParam.TryGetValue(SIDE_KEY[pSide] + '|' + IntToStr(pId), FRequestName) and (FRequestName <> '') then
+    FReader:= TConditionReader.Create(TextOf, TruthOf);
 end;
 
 destructor TRoutineWalk.Destroy;
 begin
+  FReader.Free;
+  FDecided.Free;
   FDropped.Free;
   FOmitRecs.Free;
   FOmitLines.Free;
@@ -1897,11 +1952,13 @@ begin
   ReadGuards;
   ReadLineInfo;
   ReadOmits;
+  ReadDecided;
   ReadBranches;
   Classify;
   OverwrittenSends;
   SqlFacts;
   HostConds;
+  MarkOnly;
 end;
 
 { the body's refs and literals by line, built once }
@@ -1937,6 +1994,208 @@ begin
     for var K:= L.Count - 1 downto 0 do
       if (L[K].I('col') - 1 >= pSp.FromCol) and (L[K].I('col') - 1 < pSp.ToCol) then
         L.Delete(K);
+end;
+
+{ ---- what the request decides ---- }
+
+{ the text a local name gets in its one assignment; '' when it has more, none, or is handed to a routine that could change it }
+function TRoutineWalk.SingleWrite(const pName: string): string;
+begin
+  Result:= '';
+  var At: TIndexRow:= nil;
+  for var R in FRoutine.Refs do
+    if IsKind(R, 'write') and (R.S('recv') = '') and SameText(R.S('nm'), pName) then
+    begin
+      if At <> nil then
+        Exit;
+      At:= R;
+    end;
+  if (At = nil) or (At.I('line') >= FDeciding.StmtLine) then
+    Exit;
+  { the assignment must have run whenever the condition is read, and nothing between the two may change the name }
+  var Around:= ConditionChainFromLines(FSrc.Raw, FSrc.Stripped, FDeciding.StmtLine, FDeciding.StmtCol, FRoutine.ImplStart, FAllTok);
+  if not ChainWithin(ConditionChainFromLines(FSrc.Raw, FSrc.Stripped, At.I('line'), At.I('col') - 1, FRoutine.ImplStart, FAllTok), Around) then
+    Exit;
+  var Last:= FDeciding.StmtLine;
+  for var E in Around do
+    if SameText(E.Form, SHIM_LOOP) then
+      Last:= FRoutine.ImplEnd;
+  for var L:= FRoutine.ImplStart to Last do
+    if TRegEx.IsMatch(FSrc.Stripped[L - 1], Format(RE_PASSED, [pName])) then  // dl:ok regex-created-in-loop -- one routine, only while a request is known
+      Exit;
+  var M:= TRegEx.Match(StatementText(FSrc.Raw, At.I('line'), At.I('col')), Format(RE_ASSIGN, [pName]), [roIgnoreCase]);
+  if M.Success then
+    Result:= M.Groups[1].Value;
+end;
+
+{ what is known about an operand of a condition: a constant, a key read from the request, or a local name that holds one }
+function TRoutineWalk.TextOf(pText: string): TKnownText;
+begin
+  Result:= TKnownText.Unknown;
+  if TRegEx.IsMatch(pText, RE_IDENT) then
+  begin
+    for var R in FRoutine.Refs do
+      if SameText(R.S('nm'), pText) and (R.S('recv') = '') and ContainsText(R.S('tkind'), 'const') then
+        Exit(FWalker.ConstText(FSide, R));
+    var Given:= SingleWrite(pText);
+    if Given <> '' then
+      Result:= FReader.Operand(Given);
+    Exit;
+  end;
+  var M:= TRegEx.Match(pText, RE_CALL);
+  if not M.Success then
+    Exit;
+  var Args:= SplitOutside(M.Groups[2].Value, ',');
+  if Length(Args) <> 2 then
+    Exit;
+  var Name:= LastSegment(M.Groups[1].Value);
+  for var R in FRoutine.Refs do
+    if IsCall(R) and SameText(R.S('nm'), Name) and (R.I('tid') > 0) then
+    begin
+      var KeyAt:= FWalker.KeyIndexOf(FSide, R.I('tid'), FCtx.Likes);
+      if (KeyAt < 0) or not SameText(UnwrapText(Args[1 - KeyAt]), FRequestName) then
+        Exit;
+      var Key:= FReader.Operand(Args[KeyAt]);
+      Exit(if Key.Known then FCtx.Payload.Value(Key.Text) else TKnownText.Unknown);
+    end;
+end;
+
+{ a Boolean local with one assignment, and `Request.Contains('|KEY=')` for a key the request certainly does not have }
+function TRoutineWalk.TruthOf(pText: string): TTruth;
+begin
+  Result:= trUnknown;
+  if TRegEx.IsMatch(pText, RE_IDENT) then
+  begin
+    var Given:= SingleWrite(pText);
+    if Given <> '' then
+      Result:= FReader.Read(Given);
+    Exit;
+  end;
+  var M:= TRegEx.Match(pText, RE_CONTAINS, [roIgnoreCase]);
+  if M.Success and SameText(UnwrapText(M.Groups[1].Value), FRequestName) then
+  begin
+    var Value:= FCtx.Payload.Value(M.Groups[2].Value);
+    if Value.Known and not FCtx.Payload.Has(M.Groups[2].Value) then
+      Result:= trFalse;
+  end;
+end;
+
+{ pGuard: the outcome for the steps AFTER a guard, otherwise for the steps in the branch. trTrue: they certainly run, trFalse: they cannot }
+function TRoutineWalk.Decides(const pE: TShimResult; pGuard: Boolean): TTruth;
+begin
+  if (FReader = nil) or not InNames(pE.Form, BRANCH_FORMS) then
+    Exit(trUnknown);
+  FReader.Forget;
+  FDeciding:= pE;
+  Result:= FReader.Read(pE.Condition);
+  { without a key of the request it is not the request that decides: that is for the reader of the source to judge }
+  if Length(FReader.UsedKeys) = 0 then
+    Exit(trUnknown);
+  if (pE.Keyword = 'UNLESS') and (Result <> trUnknown) then
+    Result:= if Result = trTrue then trFalse else trTrue;
+end;
+
+function TRoutineWalk.InFinally(pLine: Integer): Boolean;
+begin
+  Result:= False;
+  for var R in FFinally do
+    if (pLine >= R[0]) and (pLine <= R[1]) then
+      Exit(True);
+end;
+
+procedure TRoutineWalk.LeaveOut(pLine: Integer; const pE: TShimResult);
+begin
+  if FOmitLines.ContainsKey(pLine) or FSkip.ContainsKey(pLine) then
+    Exit;
+  FOmitLines.Add(pLine, 1);
+  var Info: TTraceWalker.TLineInfo;
+  if not FInfo.TryGetValue(pLine, Info) then
+    Exit;
+  var Y:= FWalker.LineYield(FSide, Info, FRoutine, FDepth, FVisited, FCtx);
+  if Y = 0 then
+    Exit;
+  var Said: TArray<string>:= [];
+  for var K in FReader.UsedKeys do
+    Said:= Said + [if FCtx.Payload.Has(K) then Format('%s=%s', [K, FCtx.Payload.Value(K).Text]) else 'no ' + K];
+  var Rec: TTraceWalker.TOmitRec;
+  Rec.Count:= Y;
+  Rec.Keyword:= pE.Keyword;
+  Rec.Condition:= pE.Condition;
+  Rec.Anchor:= Anchor(pE.IfLine);
+  Rec.Routine:= FRoutine.Short;
+  Rec.Reason:= string.Join(' and ', Said);
+  FDecided.Add(Rec);
+  if FDecideFirst = 0 then
+    FDecideFirst:= pLine;
+end;
+
+{ the lines this request cannot reach: behind an Exit it certainly takes, or in a branch whose condition it decides }
+procedure TRoutineWalk.ReadDecided;
+begin
+  FFinally:= FinallyLines(FAllTok);
+  if FReader = nil then
+    Exit;
+  for var G in FGuardGs do
+  begin
+    var Certain:= Decides(G, True) = trFalse;
+    for var E in ConditionChainFromLines(FSrc.Raw, FSrc.Stripped, G.IfLine, G.StmtCol, FRoutine.ImplStart, FAllTok) do
+      Certain:= Certain and (Decides(E, False) = trTrue);
+    if not Certain then
+      Continue;
+    Decides(G, True);   { the keys that explain it }
+    for var Ln in FAllLines do
+      if (Ln > Max(G.IfLine, G.BlockEnd)) and not InFinally(Ln) then
+        LeaveOut(Ln, G);
+  end;
+  for var Ln in FInfoLines do
+    for var E in FInfo[Ln].Chain do
+      if Decides(E, False) = trFalse then
+      begin
+        LeaveOut(Ln, E);
+        Break;
+      end;
+  { a guard on a line that is left out has nothing to guard }
+  for var K:= FConds.Count - 1 downto 0 do
+    if FConds[K].Guard and FOmitLines.ContainsKey(FConds[K].IfLine) then
+      FConds.Delete(K);
+end;
+
+{ every step of this routine gets the conditions it runs under: the branches around it, then the early Exits before it }
+procedure TRoutineWalk.MarkOnly;
+
+
+  procedure Note(var pFound: TArray<TTraceStepCond>; const pE: TShimResult; pGuard: Boolean);
+  begin
+    var C: TTraceStepCond;
+    C.Text:= StepCondText(pE);
+    if (C.Text = '') or (Decides(pE, pGuard) = trTrue) then
+      Exit;
+    C.Key:= CondKey(pE) + (if pGuard then ':exit' else '');
+    C.Anchor:= Anchor(pE.IfLine);
+    pFound:= pFound + [C];
+  end;
+
+begin
+  var GuardChains: TArray<TArray<TShimResult>>;
+  SetLength(GuardChains, Length(FGuardGs));
+  for var K:= 0 to High(FGuardGs) do
+    GuardChains[K]:= ConditionChainFromLines(FSrc.Raw, FSrc.Stripped, FGuardGs[K].StmtLine, FGuardGs[K].StmtCol, FRoutine.ImplStart, FAllTok);
+  for var I in FItems do
+  begin
+    if (I.Owner <> FId) or I.Omits or (I.Line <= 0) or (I.Line >= FRoutine.ImplEnd) then
+      Continue;
+    var Info: TTraceWalker.TLineInfo;
+    var Col:= if I.Col > 0 then I.Col - 1 else if FInfo.TryGetValue(I.Line, Info) then Info.Col else 0;
+    var Chain:= ConditionChainFromLines(FSrc.Raw, FSrc.Stripped, I.Line, Col, FRoutine.ImplStart, FAllTok);
+    var Found: TArray<TTraceStepCond>:= [];
+    for var E in Chain do
+      Note(Found, E, False);
+    if not InFinally(I.Line) then
+      for var K:= High(FGuardGs) downto 0 do
+        if (Max(FGuardGs[K].IfLine, FGuardGs[K].BlockEnd) < I.Line) and ChainWithin(GuardChains[K], Chain) then
+          Note(Found, FGuardGs[K], True);
+    I.Only:= Found;
+  end;
 end;
 
 { the conditions: one per Exit the index anchored, quoted by the shim (E1); a condition two Exits share is
@@ -2033,6 +2292,7 @@ begin
       var I:= TTraceWalker.TLineInfo.Create;
       I.Rs:= Rs;
       I.Lits:= Lits;
+      I.Col:= MinIntValue(CL.ToArray);
       I.Chain:= EnclosingChainFromLines(FSrc.Raw, FSrc.Stripped, Ln, MinIntValue(CL.ToArray), FRoutine.ImplStart, FAllTok);
       FInfo.Add(Ln, I);
     finally
@@ -2296,6 +2556,7 @@ begin
     end;
   end;
   AddRtItem(FItems, X, pLn, FId);
+  FWalker.NoteRequest(FSide, FRoutine, T0, X.Anchor);
 end;
 
 { DATASET OP / transaction / SQL execution; an ApplyUpdates fires the handlers attached to its receiver }
@@ -2364,6 +2625,14 @@ begin
 end;
 
 { bound calls into project code (descended), and unbound calls with a receiver the index declares (by name) }
+{ a step that is more than a call }
+function HasDataStep(pSub: TWalkResult): Boolean;
+begin
+  Result:= False;
+  for var I in pSub.Items do
+    Result:= Result or not IsControlStep(I);
+end;
+
 procedure TRoutineWalk.ClassifyCalls(pLn: Integer; const pRs, pLits: TArray<TIndexRow>);
 begin
   for var C in Filter(pRs, IsBoundCall) do
@@ -2378,14 +2647,25 @@ begin
       if not Io then
         Continue;
     end;
+    if FReader <> nil then
+      FWalker.PassRequest(FSide, FRoutine, C, FCtx.Likes);
     var Sub:= if IsPipe(C) then TWalkResult.Create else FWalker.WalkRoutine(FSide, C.I('tid'), FDepth - 1, FVisited, FCtx);
+    { a function without parentheses that only computes: no step }
+    if (C.S('bare') <> '') and not G1 and not HasDataStep(Sub) then
+    begin
+      Sub.Free;
+      Continue;
+    end;
     var Tgt:= Default(TTraceWalker.TCallTarget);
     Tgt.Found:= True;
     Tgt.Id:= C.I('tid');
     Tgt.Short:= ShortName(C.S('tq'), UnitNameOf(C.S('tpath')));
     Tgt.Path:= C.S('tpath');
     Tgt.Line:= C.I('tistart');
+    var Before:= FItems.Count;
     FWalker.AddCallsStep(FItems, Tgt, Sub, FRoutine, pLn, FWalker.LineLits(FSide, pLits, FRoutine.Path, FRoutine.Fid), G1 or Io);
+    if FItems.Count > Before then
+      FItems[Before].Col:= C.I('col');
   end;
   for var C in Filter(pRs, function(R: TIndexRow): Boolean begin Result:= IsCall(R) and (R.I('tid') = 0) and (R.S('recv') <> ''); end) do
   begin
@@ -2443,7 +2723,9 @@ begin
       if FOmitLines.ContainsKey(Ln) then
       begin
         if Ln = FOmitFirst then
-          AddRtItem(FItems, FWalker.NewOmitStep(FOmitRecs.ToArray), Ln, FId);
+          AddRtItem(FItems, FWalker.NewOmitStep(FOmitRecs.ToArray), Ln, FId)
+        else if Ln = FDecideFirst then
+          AddRtItem(FItems, FWalker.NewOmitStep(FDecided.ToArray), Ln, FId);
         Continue;
       end;
       var Rs:= RowsAt(FRefsAt, Ln);
@@ -2638,10 +2920,16 @@ begin
   FImpls:= TObjectDictionary<string, TObjectList<TIndexRow>>.Create([doOwnsValues], TIStringComparer.Ordinal);
   FSources:= TDictionary<string, TTraceSource>.Create(TIStringComparer.Ordinal);
   FOmits:= TDictionary<TTraceItem, TArray<TOmitRec>>.Create;
+  FRequests:= TObjectDictionary<string, TRequestPayload>.Create([doOwnsValues]);
+  FRequestParam:= TDictionary<string, string>.Create;
+  FKeyReaders:= TDictionary<string, Integer>.Create;
 end;
 
 destructor TTraceWalker.Destroy;
 begin
+  FKeyReaders.Free;
+  FRequestParam.Free;
+  FRequests.Free;
   FOmits.Free;
   FSources.Free;
   FImpls.Free;
@@ -2740,6 +3028,7 @@ begin
       if After.StartsWith(':=') or Before.EndsWith('@') or (TRegEx.IsMatch(Before, RE_EVENT_ASSIGN) and After.StartsWith(';')) then
         Continue;
       R.Put('kind', 'call');
+      R.Put('bare', '1');
       Called.AddOrSetValue(PosKey(R), 1);
     end;
   finally
@@ -3030,6 +3319,16 @@ begin
       Result.Note:= Format('payload quoted from the assignment at :%d', [Pls[0]]);
     end;
   end;
+  { nothing before the send: the keys may stand in the call itself }
+  if T = '' then
+    for var R in pF.Refs do
+      if (T = '') and (R.I('line') = pLine) and IsCall(R) then
+        for var A in ArgumentsOf(StatementText(TraceSource(pSide, pF.Path).Raw, pLine, R.I('col')), R.S('nm')) do
+          if (T = '') and NamesKeys(A) and not TRegEx.IsMatch(A, RE_TRACE_UNSAFE) then
+          begin
+            T:= A;
+            Result.Note:= 'payload quoted from the call';
+          end;
   var Sv: TIndexRow:= nil;
   for var R in pF.Refs do
     if (R.I('line') < pLine) and SameText(R.S('nm'), 'SaveToStream') and IsCall(R) then
@@ -3194,6 +3493,7 @@ begin
   Rn:= SortUniqueNames(Rn);
   var Seen:= TDictionary<string, Byte>.Create(TIStringComparer.Ordinal);
   var Cs:= TList<string>.Create;
+  var Why:= TList<string>.Create;
   try
     for var R in pRecs do
     begin
@@ -3201,13 +3501,20 @@ begin
       if Seen.ContainsKey(K) then
         Continue;
       Seen.Add(K, 1);
+      if (R.Reason <> '') and not Why.Contains(R.Reason) then
+        Why.Add(R.Reason);
       Cs.Add(if TRegEx.IsMatch(R.Condition, RE_OMIT_UNSAFE) or (TraceCondProblem(R.Condition) <> '') then R.Keyword + ' at ' + R.Anchor
         else R.Keyword + ' ' + R.Condition + ' @' + R.Anchor);
     end;
-    Result:= NewTraceStep(KIND_STEP, Format('OMITS %d step(s) in branches for other tables, every enclosing if read up to a loop or case arm',
-      [N]), pRecs[0].Anchor, '', if Length(Rn) = 1 then Rn[0] else '', 'not walked, the branch conditions: ' + string.Join(' / ', Cs.ToArray),
-      ASK_E1);
+    if pRecs[0].Reason <> '' then
+      Result:= NewTraceStep(KIND_STEP, Format('OMITS %d step(s) that this request cannot reach', [N]), pRecs[0].Anchor, '',
+        if Length(Rn) = 1 then Rn[0] else '', Format('left out, the request sends %s, which decides %s', [string.Join(' and ', Why.ToArray), string.Join(' / ', Cs.ToArray)]), ASK_E1)
+    else
+      Result:= NewTraceStep(KIND_STEP, Format('OMITS %d step(s) in branches for other tables, every enclosing if read up to a loop or case arm',
+        [N]), pRecs[0].Anchor, '', if Length(Rn) = 1 then Rn[0] else '', 'not walked, the branch conditions: ' + string.Join(' / ', Cs.ToArray),
+        ASK_E1);
   finally
+    Why.Free;
     Cs.Free;
     Seen.Free;
   end;
@@ -3299,7 +3606,7 @@ begin
   end;
 end;
 
-function TTraceWalker.ServerHandling(const pCmdName: string; pCtx: TTraceContext; pDepth: Integer): TServerHandling;
+function TTraceWalker.ServerHandling(const pCmdName: string; pCtx: TTraceContext; pDepth: Integer; const pRequestAt: string): TServerHandling;
 begin
   Result:= TServerHandling.Create;
   try
@@ -3358,7 +3665,26 @@ begin
     end;
     var Visited:= TDictionary<Integer, Byte>.Create;
     try
-      var Sub:= WalkRoutine(tsServer, Impl.Id, pDepth, Visited, pCtx);
+      var Request: TRequestPayload;
+      if (pRequestAt <> '') and FRequests.TryGetValue(pRequestAt, Request) then
+      begin
+        { the handler's own parameter for it, known by its name }
+        var Holds: TArray<string>:= [];
+        for var P in ParamsOf(tsServer, RoutineFacts(tsServer, Impl.Id, pCtx.Likes)) do
+          if ContainsText(P.Name, 'payload') and (P.Mode <> 'var') and (P.Mode <> 'out') then
+            Holds:= Holds + [P.Name];
+        if Length(Holds) = 1 then
+        begin
+          FRequestParam.AddOrSetValue(SIDE_KEY[tsServer] + '|' + IntToStr(Impl.Id), Holds[0]);
+          pCtx.Payload:= Request;
+        end;
+      end;
+      var Sub: TWalkResult;
+      try
+        Sub:= WalkRoutine(tsServer, Impl.Id, pDepth, Visited, pCtx);
+      finally
+        pCtx.Payload:= nil;
+      end;
       try
         Result.Walked:= True;
         var Note:= Format('from :%d', [Arm.CallLine]) + (if Impl.Grade <> '' then ', the interface method resolved to its one implementation'
@@ -3965,13 +4291,158 @@ begin
   end;
 end;
 
+{ ---- the request on its way ---- }
+
+{ the payload a crossing sends, when the source shows it whole: an argument that names keys, or a local name with one assignment that does }
+procedure TTraceWalker.NoteRequest(pSide: TTraceSide; pF: TRoutineFacts; pCall: TIndexRow; const pAt: string);
+begin
+  var Raw:= TraceSource(pSide, pF.Path).Raw;
+  var Args:= ArgumentsOf(StatementText(Raw, pCall.I('line'), pCall.I('col')), pCall.S('nm'));
+  var Found: TArray<string>:= [];
+  for var A in Args do
+    if NamesKeys(A) then
+      Found:= Found + [A];
+  if Length(Found) = 0 then
+  begin
+    var Writes:= TDictionary<string, Integer>.Create(TIStringComparer.Ordinal);
+    try
+      for var R in pF.Refs do
+        if IsKind(R, 'write') and (R.S('recv') = '') then
+        begin
+          var N: Integer;
+          Writes.TryGetValue(R.S('nm'), N);
+          Writes.AddOrSetValue(R.S('nm'), N + 1);
+        end;
+      for var R in pF.Refs do
+      begin
+        if not IsKind(R, 'write') or (R.S('recv') <> '') or (R.I('line') >= pCall.I('line')) then
+          Continue;
+        var M:= TRegEx.Match(StatementText(Raw, R.I('line'), R.I('col')), Format(RE_ASSIGN, [R.S('nm')]), [roIgnoreCase]);  // dl:ok regex-created-in-loop -- once per assignment of one routine
+        if M.Success and NamesKeys(M.Groups[1].Value) then
+          Found:= Found + [if Writes[R.S('nm')] = 1 then M.Groups[1].Value else ''];
+      end;
+    finally
+      Writes.Free;
+    end;
+  end;
+  if (Length(Found) <> 1) or (Found[0] = '') then
+    Exit;
+  var P:= TRequestPayload.Create(Found[0]);
+  if P.HasKeys then
+    FRequests.AddOrSetValue(pAt, P)
+  else
+    P.Free;
+end;
+
+function TTraceWalker.ParamsOf(pSide: TTraceSide; pF: TRoutineFacts): TArray<TParam>;
+begin
+  Result:= [];
+  var Raw:= TraceSource(pSide, pF.Path).Raw;
+  if (pF.ImplStart < 1) or (pF.ImplStart > Length(Raw)) then
+    Exit;
+  var Heading:= StatementText(Copy(Raw, 0, Min(pF.ImplStart + HEADING_LINES, Length(Raw))), pF.ImplStart);
+  { the parameters stand in the first brackets after the name; generic names have none of their own }
+  var Text:= '';
+  var Open:= Heading.IndexOf('(');
+  if Open < 0 then
+    Exit;
+  var Parts:= ArgumentsOf('X' + Heading.Substring(Open), 'X');
+  Text:= string.Join(',', Parts);
+  for var Group in SplitOutside(Text, ';') do
+  begin
+    var M:= TRegEx.Match(Group, RE_PARAM, [roIgnoreCase]);  // dl:ok regex-created-in-loop -- once per parameter group of one heading
+    if not M.Success then
+      Continue;
+    for var Name in M.Groups[2].Value.Split([',']) do
+    begin
+      var P: TParam;
+      P.Name:= Trim(Name);
+      P.Mode:= LowerCase(M.Groups[1].Value);
+      P.TypeName:= Trim(M.Groups[3].Value);
+      Result:= Result + [P];
+    end;
+  end;
+end;
+
+{ the routine called with the request as one argument: that parameter holds the request there. A second call that hands over something else
+  makes it unknown again. }
+procedure TTraceWalker.PassRequest(pSide: TTraceSide; pF: TRoutineFacts; pCall: TIndexRow; const pLikes: string);
+begin
+  var Held: string;
+  if not FRequestParam.TryGetValue(SIDE_KEY[pSide] + '|' + IntToStr(pF.Id), Held) or (Held = '') then
+    Exit;
+  var Args:= ArgumentsOf(StatementText(TraceSource(pSide, pF.Path).Raw, pCall.I('line'), pCall.I('col')), pCall.S('nm'));
+  var At:= -1;
+  for var K:= 0 to High(Args) do
+    if SameText(UnwrapText(Args[K]), Held) then
+      At:= K;
+  var Name:= '';
+  if At >= 0 then
+  begin
+    var Ps:= ParamsOf(pSide, RoutineFacts(pSide, pCall.I('tid'), pLikes));
+    if (At < Length(Ps)) and (Ps[At].Mode <> 'var') and (Ps[At].Mode <> 'out') then
+      Name:= Ps[At].Name;
+  end;
+  var Key:= SIDE_KEY[pSide] + '|' + IntToStr(pCall.I('tid'));
+  var Before: string;
+  if FRequestParam.TryGetValue(Key, Before) and not SameText(Before, Name) then
+    Name:= '';
+  FRequestParam.AddOrSetValue(Key, Name);
+end;
+
+{ the index of the key parameter of `function X(Payload, Key): string` that builds the tag Key + '=' and gives '' without a match; -1 for any
+  other routine }
+function TTraceWalker.KeyIndexOf(pSide: TTraceSide; pId: Integer; const pLikes: string): Integer;
+begin
+  var Key:= SIDE_KEY[pSide] + '|' + IntToStr(pId);
+  if FKeyReaders.TryGetValue(Key, Result) then
+    Exit;
+  Result:= -1;
+  var F:= RoutineFacts(pSide, pId, pLikes);
+  if (F.ImplStart > 0) and ReaderOf(pSide).SourceFresh(F.Path) then
+  begin
+    var Ps:= ParamsOf(pSide, F);
+    var Raw:= TraceSource(pSide, F.Path).Raw;
+    var Body:= string.Join(#10, Copy(Raw, F.ImplStart - 1, F.ImplEnd - F.ImplStart + 1));
+    if (Length(Ps) = 2) and TRegEx.IsMatch(Body, RE_EMPTY_RESULT) then
+      for var K:= 0 to 1 do
+        if SameText(Ps[K].TypeName, 'string') and TRegEx.IsMatch(Body, Format(RE_KEY_TAG, [Ps[K].Name])) then
+          Result:= K;
+  end;
+  FKeyReaders.Add(Key, Result);
+end;
+
+{ the text of a string constant, from its declaration }
+function TTraceWalker.ConstText(pSide: TTraceSide; pRef: TIndexRow): TKnownText;
+begin
+  Result:= TKnownText.Unknown;
+  if (pRef.S('tpath') = '') or not ReaderOf(pSide).SourceFresh(pRef.S('tpath')) then
+    Exit;
+  var Raw:= TraceSource(pSide, pRef.S('tpath')).Raw;
+  var L:= pRef.I('tdecl');
+  if (L < 1) or (L > Length(Raw)) then
+    Exit;
+  var M:= TRegEx.Match(Raw[L - 1], Format(RE_CONST_TEXT, [pRef.S('tname')]));
+  if M.Success then
+    Result:= TKnownText.Make(M.Groups[1].Value.Replace('''''', ''''));
+end;
+
 procedure TTraceWalker.MergeTraceOmits(pSection: TTraceSection);
+begin
+  MergeOmits(pSection, False);
+  MergeOmits(pSection, True);
+end;
+
+procedure TTraceWalker.MergeOmits(pSection: TTraceSection; pByRequest: Boolean);
 begin
   var Om:= TList<TTraceItem>.Create;
   try
     for var I in pSection.Items do
-      if I.Omits and FOmits.ContainsKey(I) then
+    begin
+      var Of_: TArray<TOmitRec>;
+      if I.Omits and FOmits.TryGetValue(I, Of_) and ((Of_[0].Reason <> '') = pByRequest) then
         Om.Add(I);
+    end;
     if Om.Count < 2 then
       Exit;
     var Recs:= TList<TOmitRec>.Create;

@@ -421,6 +421,7 @@ type
     function TableOfDataSet(const pDs: TTraceDataSet; const pCol: string): TTableSource;
     function DesignerTable(const pDs: TTraceDataSet): TTableSource;
     function CodeSqlTable(const pDs: TTraceDataSet): TTableSource;
+    function ConstantAfter(const pDs: TTraceDataSet; pLine: Integer): string;
     function LoaderTable(const pDs: TTraceDataSet): TTableSource;
     function BesideTable(const pDs: TTraceDataSet): TTableSource;
     procedure AddDesignerWirings(const pDs: TTraceDataSet; const pEvents: TArray<string>; pList: TList<TEventWiring>);
@@ -640,6 +641,7 @@ const
   RE_SELF = '(?i)^Self\.';
   RE_IDENTIFIER = '^[A-Za-z_]\w*$';
   RE_TABLE_NAME = '^[A-Z][A-Z0-9_$]*$';
+  RE_TABLE_BY_NAME = '''[^'']*TABLE=''\s*\+\s*([A-Za-z_]\w*)\b(?!\s*[.(\[])';
   RE_TABLE_PAYLOAD = '^(?:((?i:TABLE)=))?([A-Z][A-Z0-9_$]*)(?:\||$)';
   PROP_DATASET = 'DataSet';
   RE_T_PREFIX = '(?i)^T';
@@ -1138,6 +1140,30 @@ begin
   end;
 end;
 
+{ the text of the constant in `'TABLE=' + SOME_TABLE` on a line; '' for a variable, or when the index has two different ones of that name }
+function TTraceAnchorResolver.ConstantAfter(const pDs: TTraceDataSet; pLine: Integer): string;
+begin
+  Result:= '';
+  if not FReader.SourceFresh(pDs.FileName) then
+    Exit;
+  var Lines:= SplitLines(ReadLatin1(FReader.ReadPath(pDs.FileName)));
+  if (pLine < 1) or (pLine > Length(Lines)) then
+    Exit;
+  var M:= TRegEx.Match(Lines[pLine - 1], RE_TABLE_BY_NAME);
+  if not M.Success then
+    Exit;
+  var Rows:= FIndex.Query(Format('SELECT DISTINCT sl.text AS t, (s.file_id = %d) AS mine FROM symbols s JOIN string_literals sl ON sl.file_id = s.file_id ' +
+    'AND sl.start_line = s.start_line WHERE s.kind = ''const'' AND s.name = ''%s'' ORDER BY mine DESC', [pDs.Fid, TChartsIndex.SqlText(M.Groups[1].Value)]));
+  try
+    if (Rows.Count = 1) or ((Rows.Count > 1) and (Rows[0].I('mine') = 1) and (Rows[1].I('mine') = 0)) then
+      Result:= UpperCase(Rows[0].S('t'));
+  finally
+    Rows.Free;
+  end;
+  if not TRegEx.IsMatch(Result, RE_TABLE_NAME) then
+    Result:= '';
+end;
+
 { a routine of the class that fills the dataset from a stream names the table in what it asks for: 'ORDERS' or 'TABLE=ORDERS' }
 function TTraceAnchorResolver.LoaderTable(const pDs: TTraceDataSet): TTableSource;
 begin
@@ -1147,6 +1173,25 @@ begin
     'WHERE r.file_id = %d AND r.kind = ''call'' AND r.name_text = ''LoadFromStream'' AND r.receiver_text IN (''%s'', ''Self.%1:s'') ' +
     'ORDER BY sl.start_line, sl.start_col', [pDs.Fid, TChartsIndex.SqlText(pDs.Name)]));
   try
+    { 'TABLE=' + SOME_TABLE: the request names its table by a constant; the other literals of the routine are not it }
+    var Named:= '';
+    var IsOpen:= False;
+    for var R in Rows do
+      if R.S('t').EndsWith('TABLE=') then
+      begin
+        IsOpen:= True;
+        if Named = '' then
+          Named:= ConstantAfter(pDs, R.I('line'));
+        if (Named <> '') and (Length(Result.Names) = 0) then
+        begin
+          Result.Names:= [Named];
+          Result.Path:= pDs.FileName;
+          Result.Line:= R.I('line');
+          Result.Reason:= 'the table named in the request that fills ' + pDs.Name;
+        end;
+      end;
+    if IsOpen then
+      Exit;
     for var R in Rows do
     begin
       var M:= TRegEx.Match(R.S('t'), RE_TABLE_PAYLOAD);

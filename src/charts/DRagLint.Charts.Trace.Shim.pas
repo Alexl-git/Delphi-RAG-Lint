@@ -49,6 +49,10 @@ interface
 const
   /// <summary>TraceWord's default length cap (the PS $Max = 72).</summary>
   TRACE_WORD_MAX = 72;
+  /// <summary>The Form of an arm of a case in ConditionChainFromLines; Condition is `<selector> is <labels>`.</summary>
+  SHIM_CASE_ARM = 'arm';
+  /// <summary>The Form of a loop or a with in ConditionChainFromLines; it has no condition.</summary>
+  SHIM_LOOP = 'loop';
 
 type
   /// <summary>One keyword token of the stripped source (a keyword of the shim's set, `;` or a `:` that is not `:=`).</summary>
@@ -240,6 +244,22 @@ function EnclosingConditionFromLines(const pRaw, pStripped: TArray<string>; pLin
 function EnclosingChainFromLines(const pRaw, pStripped: TArray<string>; pLine, pCol, pRoutineStart: Integer;
   const pAllTok: TArray<TShimToken> = nil): TArray<TShimResult>;
 
+/// <summary>Every condition over a statement, innermost first, read THROUGH loops, with and case arms.</summary>
+/// <param name="pRaw">The source lines as written.</param>
+/// <param name="pStripped">The same lines without comments and literals.</param>
+/// <param name="pLine">The line of the statement, counted from 1.</param>
+/// <param name="pCol">Its column, counted from 0.</param>
+/// <param name="pRoutineStart">The first line of the routine.</param>
+/// <param name="pAllTok">The tokens of the routine (ShimTokens).</param>
+/// <returns>As EnclosingChainFromLines (Keyword says when the STATEMENT runs), and an entry with Form SHIM_CASE_ARM for an arm and
+/// SHIM_LOOP, without a condition, for a loop.</returns>
+function ConditionChainFromLines(const pRaw, pStripped: TArray<string>; pLine, pCol, pRoutineStart: Integer;
+  const pAllTok: TArray<TShimToken>): TArray<TShimResult>;
+
+/// <summary>The line ranges that run however the statements before them end: the `finally` parts.</summary>
+/// <param name="pAllTok">The tokens of the routine (ShimTokens).</param>
+/// <returns>Pairs of first and last line.</returns>
+function FinallyLines(const pAllTok: TArray<TShimToken>): TArray<TArray<Integer>>;
 /// <summary>The FAILURE branch of an if-form Exit guard on its `then` line.</summary>
 /// <param name="pG">A result of GuardConditionFromLines.</param>
 /// <param name="pStripped">The stripped `then` line (line pG.CondL2).</param>
@@ -496,6 +516,7 @@ const
   RE_EQ_LITERAL = '(?<![<>:])=\s*''((?:[^'']|'''')*)''|''((?:[^'']|'''')*)''\s*=';
   { shim result forms and keywords }
   FORM_UNKNOWN = 'unknown';
+  FORM_CASE_ARM = 'sits in a case arm';
   KW_UNLESS = 'UNLESS';
   KW_WHEN = 'WHEN';
   { Get-EnclosingChainFromLines' cap }
@@ -738,10 +759,12 @@ begin
   Result.StmtCol:= pStmtCol;
 end;
 
-function NewShimUnknown(const pX: TShimContext; const pWhy: string): TShimResult;
+{ pAt: the token of the loop, with or case that stopped the reading, where ConditionChainFromLines goes on; -1 for none }
+function NewShimUnknown(const pX: TShimContext; const pWhy: string; pAt: Integer = -1): TShimResult;
 begin
   Result:= NewShimResult(pX, FORM_UNKNOWN, '', '', 0, 0, 0,
-    'the ' + pX.What + ' at :' + IntToStr(pX.ExitLine) + ' ' + pWhy + ', a shape the source shim does not read', 0, 0);
+    'the ' + pX.What + ' at :' + IntToStr(pX.ExitLine) + ' ' + pWhy + ', a shape the source shim does not read', if pAt >= 0 then pX.Tok[pAt].L else 0,
+    if pAt >= 0 then pX.Tok[pAt].C else 0);
 end;
 
 { the `if` token owning the `then` at token pThenIdx (-1: none before a statement boundary) }
@@ -1039,6 +1062,25 @@ end;
 
 function ResolveShimEnclosing(const pX: TShimContext; pP: Integer): TShimResult; forward;
 
+{ the case whose arm the label colon at token pColon opens; -1 when there is none }
+function CaseOfArm(const pX: TShimContext; pColon: Integer): Integer;
+begin
+  Result:= -1;
+  var Depth:= 0;
+  for var Q:= pColon - 1 downto 0 do
+  begin
+    var K:= pX.Tok[Q].T;
+    if IsIn(K, CLOSERS) then
+      Inc(Depth)
+    else if IsIn(K, OPENERS) then
+    begin
+      if Depth = 0 then
+        Exit(if K = 'case' then Q else -1);
+      Dec(Depth);
+    end;
+  end;
+end;
+
 { The statement holding the Exit starts at token pP (TokCount: the Exit itself); pBlkStart..pBlkEnd is that
   statement's first and last line. }
 function ResolveShimStatement(const pX: TShimContext; pP, pBlkStart, pBlkEnd: Integer): TShimResult;  // dl:ok too-many-exit-points@c211 -- REVIEWED 2026-10-17: one Exit per source shape (then, else, do, case arm), each returning its own named result as the PS returns do; a single exit would only add a Result variable and else-chains
@@ -1066,14 +1108,14 @@ begin
       if (H = 'on') and (Q > 0) and ((pX.Tok[Q - 1].T = 'except') or (pX.Tok[Q - 1].T = ';')) then
         Exit(ResolveShimEnclosing(pX, Q));
       if (H = 'with') or (H = 'while') or (H = 'for') then
-        Exit(NewShimUnknown(pX, 'sits under a ' + H + ' statement'));
+        Exit(NewShimUnknown(pX, 'sits under a ' + H + ' statement', Q));
       if IsIn(H, DO_STOPS) then
         Break;
     end;
     Exit(NewShimUnknown(pX, 'sits under a do the shim cannot place'));
   end;
   if K = ':' then
-    Exit(NewShimUnknown(pX, 'sits in a case arm'));
+    Exit(NewShimUnknown(pX, 'sits in a case arm', CaseOfArm(pX, pP - 1)));
   Result:= ResolveShimEnclosing(pX, pP);
 end;
 
@@ -1122,9 +1164,9 @@ begin
           if (Ow.Kind = eoCase) and (Ow.Idx = Q) then
             Exit(NewShimCaseResult(pX, Q, E));
         end;
-        Exit(NewShimUnknown(pX, 'sits in a case arm'));
+        Exit(NewShimUnknown(pX, 'sits in a case arm', Q));
       end;
-      Exit(NewShimUnknown(pX, 'sits inside a ' + K));
+      Exit(NewShimUnknown(pX, 'sits inside a ' + K, if K = 'repeat' then Q else -1));
     end;
     if (Depth = 0) and ((K = 'procedure') or (K = 'function')) then
       Exit(NewShimUnknown(pX, 'is not inside a branch'));
@@ -1245,6 +1287,110 @@ begin
     Result:= List.ToArray;
   finally
     List.Free;
+  end;
+end;
+
+{ the arm of a case that holds a position: `case <selector> is <labels>`, '' when the source does not show it plainly }
+function CaseArmText(const pRaw, pStripped: TArray<string>; const pAllTok: TArray<TShimToken>; pCaseLine, pCaseCol, pLine, pCol: Integer): string;
+begin
+  Result:= '';
+  var Of_:= -1;
+  var Colon:= -1;
+  var From:= -1;
+  var Depth:= 0;
+  var InCase:= False;
+  for var Q:= 0 to High(pAllTok) do
+  begin
+    var T:= pAllTok[Q];
+    if (T.L > pLine) or ((T.L = pLine) and (T.C >= pCol)) then
+      Break;
+    if not InCase then
+    begin
+      InCase:= (T.L = pCaseLine) and (T.C = pCaseCol);
+      Continue;
+    end;
+    if IsIn(T.T, OPENERS) then
+      Inc(Depth)
+    else if IsIn(T.T, CLOSERS) then
+      Dec(Depth)
+    else if (Depth = 0) and (T.T = 'of') and (Of_ < 0) then
+    begin
+      Of_:= Q;
+      From:= Q;
+    end
+    else if (Depth = 0) and (T.T = ';') then
+      From:= Q
+    else if (Depth = 0) and (T.T = ':') then
+      Colon:= Q;
+  end;
+  if (Of_ < 0) or (Colon < 0) then
+    Exit;
+  { the start of the arm: the last `of` or `;` before its colon }
+  for var Q:= Of_ to Colon - 1 do
+    if (pAllTok[Q].T = ';') or (Q = Of_) or (IsIn(pAllTok[Q].T, CLOSERS)) then
+      From:= Q;
+  var Selector, Labels: string;
+  if ShimSpanText(pRaw, pStripped, pCaseLine, pCaseCol + Length('case'), pAllTok[Of_].L, pAllTok[Of_].C, Selector) and
+    ShimSpanText(pRaw, pStripped, pAllTok[From].L, pAllTok[From].E, pAllTok[Colon].L, pAllTok[Colon].C, Labels) and (Labels <> '') then
+    Result:= Format('%s is %s', [Selector, Labels]);
+end;
+
+function ConditionChainFromLines(const pRaw, pStripped: TArray<string>; pLine, pCol, pRoutineStart: Integer;
+  const pAllTok: TArray<TShimToken>): TArray<TShimResult>;
+begin
+  Result:= [];
+  var L:= pLine;
+  var C:= pCol;
+  for var I:= 0 to MAX_CHAIN * 2 - 1 do
+  begin
+    var E:= EnclosingConditionFromLines(pRaw, pStripped, L, C, pRoutineStart, pAllTok);
+    if (E.StmtLine = 0) or (E.StmtLine > L) or ((E.StmtLine = L) and (E.StmtCol >= C)) then
+      Exit;
+    if E.Form <> FORM_UNKNOWN then
+      Result:= Result + [E]
+    else if E.Reason.Contains(FORM_CASE_ARM) then
+    begin
+      var Arm:= CaseArmText(pRaw, pStripped, pAllTok, E.StmtLine, E.StmtCol, L, C);
+      if (Arm <> '') and (TraceCondProblem(Arm) = '') then
+      begin
+        E.Form:= SHIM_CASE_ARM;
+        E.Keyword:= KW_WHEN;
+        E.Condition:= Arm;
+        E.IfLine:= E.StmtLine;
+        Result:= Result + [E];
+      end;
+    end
+    else
+    begin
+      E.Form:= SHIM_LOOP;
+      Result:= Result + [E];
+    end;
+    L:= E.StmtLine;
+    C:= E.StmtCol;
+  end;
+end;
+
+function FinallyLines(const pAllTok: TArray<TShimToken>): TArray<TArray<Integer>>;
+begin
+  Result:= [];
+  var Open:= TStack<TPair<string, Integer>>.Create;   { opener, the line of its `finally` }
+  try
+    for var T in pAllTok do
+      if IsIn(T.T, OPENERS) then
+        Open.Push(TPair<string, Integer>.Create(T.T, 0))
+      else if (T.T = 'finally') and (Open.Count > 0) then
+      begin
+        Open.Pop;
+        Open.Push(TPair<string, Integer>.Create(T.T, T.L));
+      end
+      else if IsIn(T.T, CLOSERS) and (Open.Count > 0) then
+      begin
+        var O:= Open.Pop;
+        if O.Value > 0 then
+          Result:= Result + [[O.Value, T.L]];
+      end;
+  finally
+    Open.Free;
   end;
 end;
 

@@ -12,6 +12,10 @@ type
   public
     /// <summary>The folder of the copy; Drop deletes it.</summary>
     Work: string;
+    /// <summary>Copies the programs without indexing them.</summary>
+    /// <param name="pTag">Names the work folder.</param>
+    /// <returns>The copy. The caller calls Drop.</returns>
+    class function Bare(const pTag: string): TTripFx; static;
     /// <summary>Copies the programs and indexes them: one.sqlite, sql.sqlite, client.sqlite, server.sqlite.</summary>
     /// <param name="pTag">Names the work folder.</param>
     /// <returns>The copy. The caller calls Drop.</returns>
@@ -32,6 +36,13 @@ type
     /// <param name="pMore">Further arguments.</param>
     /// <returns>The text of the answer.</returns>
     function Three(const pTarget: string; const pMore: TArray<string> = nil): string;
+    /// <summary>Indexes the client, the server and the scripts of fixtures\v311chart\branch.</summary>
+    procedure IndexBranch;
+    /// <summary>Asks `round-trip` about the client of the program with conditional steps.</summary>
+    /// <param name="pTarget">The control.</param>
+    /// <param name="pMore">Further arguments.</param>
+    /// <returns>The text of the answer.</returns>
+    function Branch(const pTarget: string; const pMore: TArray<string> = nil): string;
     /// <summary>Runs the engine and checks its exit code.</summary>
     /// <param name="pArgs">The arguments.</param>
     /// <param name="pExit">The expected exit code.</param>
@@ -71,14 +82,32 @@ begin
   Run(['index'] + pArgs + ['--db', At(pDb)]);
 end;
 
-class function TTripFx.Make(const pTag: string): TTripFx;
+class function TTripFx.Bare(const pTag: string): TTripFx;
 begin
   Result.Work:= TDLWorkDir.New(pTag);
   TDirectory.Copy(TDLPaths.Repo('tests\charts\fixtures\v311chart'), Result.Work);
+end;
+
+class function TTripFx.Make(const pTag: string): TTripFx;
+begin
+  Result:= Bare(pTag);
   Result.Index(['--project', Result.At('one\OrderBook.dpr')], 'one.sqlite');
   Result.Index([Result.At('one\sql\schema.sql')], 'sql.sqlite');
   Result.Index(['--project', Result.At('cs\client\OrderClient.dpr')], 'client.sqlite');
   Result.Index(['--project', Result.At('cs\server\OrderServer.dpr')], 'server.sqlite');
+end;
+
+procedure TTripFx.IndexBranch;
+begin
+  Index(['--project', At('branch\client\StockClient.dpr')], 'bclient.sqlite');
+  Index(['--project', At('branch\server\StockServer.dpr')], 'bserver.sqlite');
+  Index([At('branch\sql\schema.sql')], 'bsql.sqlite');
+end;
+
+function TTripFx.Branch(const pTarget: string; const pMore: TArray<string>): string;
+begin
+  Result:= Run(['ask', 'round-trip', '--target', pTarget, '--db', At('bclient.sqlite'), '--server-db', At('bserver.sqlite'), '--sql-db', At('bsql.sqlite'),
+    '--plain', '--out-root', At('out')] + pMore);
 end;
 
 procedure TTripFx.Drop;

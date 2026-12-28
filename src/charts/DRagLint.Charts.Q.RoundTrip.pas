@@ -48,7 +48,7 @@ uses
   DRagLint.Charts.Sql, DRagLint.Charts.Chain, DRagLint.Charts.FormData, DRagLint.Charts.Tools, DRagLint.Charts.Trace.FormA, DRagLint.Charts.Trace.Shim,
   DRagLint.Charts.Trace.Anchor, // dl:unit DRagLint.Charts.Trace.Anchor accepted -- RT_EVENTS, the write events, travel with the wiring reader and the anchor result this unit already uses
   DRagLint.Charts.Trace.Calc, // dl:unit DRagLint.Charts.Trace.Calc accepted -- CALC_KIND_CALCULATED travels with the calc decision (TCalcInfo) this unit reads
-  DRagLint.Charts.Trace.Walk, DRagLint.Charts.Trace.Chart, DRagLint.Charts.Trace.DataFlow;
+  DRagLint.Charts.Trace.Walk, DRagLint.Charts.Trace.Chart, DRagLint.Charts.Trace.DataFlow, DRagLint.Charts.Trace.Branches;
 
 const
   { Emit-RoundTrip.ps1:53 -BoundaryPattern, split on '|' into one LIKE per part (RT7) }
@@ -191,6 +191,8 @@ type
     function ColumnStep(const pVerb, pNote: string): TTraceItem;
     function WriteWithoutBoundary(pClient: TObjectList<TTraceItem>): Boolean;
     function ReadWithoutBoundary: Boolean;
+    function ClientData: TFunc<TTraceItem, Boolean>;
+    function ServerData(pAfter: TTraceItem; pSave: Boolean): TFunc<TTraceItem, Boolean>;
     procedure WriteThroughCrossing(pClient: TObjectList<TTraceItem>; pXi: Integer);
     procedure WalkRead(pRoutes: TObjectList<TFillRoute>);
     procedure ReadThroughRoute(pRoute: TFillRoute);
@@ -612,6 +614,7 @@ begin
   FTrace.Tiers:= TIERS_ONE_PROGRAM;
   if pClient <> nil then
   begin
+    FindSideBranches(pClient.ToArray, ClientData());
     for var I in pClient do
       FSecW.Items.Add(I);
     Disown(pClient);
@@ -675,17 +678,42 @@ begin
   FSecRd.Items.Add(Back);
 end;
 
+{ ---- which steps move the data of the request ---- }
+
+{ on the client: the crossing, the answer, and everything done to the traced dataset }
+function TRoundTripRun.ClientData: TFunc<TTraceItem, Boolean>;
+begin
+  var OfDataSet:= '(?i)^(SENDS|RECEIVES) rsp|^\w+ (Self\.)?' + TRegEx.Escape(FAnchor.DataSet.Name) + '\.|^RUNS (\S+\.)?ExecSQL\b';
+  Result:= function(pItem: TTraceItem): Boolean
+    begin
+      Result:= (pItem.Kind = KIND_CROSSES) or TRegEx.IsMatch(pItem.Text, OfDataSet);
+    end;
+end;
+
+{ on the server: the answer, the statement for the table, and for a save every statement and stream; pAfter: the step that runs the query }
+function TRoundTripRun.ServerData(pAfter: TTraceItem; pSave: Boolean): TFunc<TTraceItem, Boolean>;
+begin
+  var Moves:= '(?i)^SENDS rsp|^(READS|WRITES)\b.*\b' + TRegEx.Escape(FAnchor.Table) + '\b'
+    + (if pSave then '|^(APPLIES|DESERIALIZES|SERIALIZES) |^RUNS (\S+\.)?(ExecSQL|Execute)\b' else '');
+  Result:= function(pItem: TTraceItem): Boolean
+    begin
+      Result:= (pItem = pAfter) or TRegEx.IsMatch(pItem.Text, Moves);
+    end;
+end;
+
 { PS :192-214: the client items to the crossing, the server on its own index, the database, the response and the rest }
 procedure TRoundTripRun.WriteThroughCrossing(pClient: TObjectList<TTraceItem>; pXi: Integer);
 begin
+  FindSideBranches(pClient.ToArray, ClientData());
   var Xing:= pClient[pXi];
   for var K:= 0 to pXi do
     FSecW.Items.Add(pClient[K]);
   Disown(pClient, pXi + 1);
-  var Srv:= FWalker.ServerHandling(Xing.Command, FCtx, FDepth);
+  var Srv:= FWalker.ServerHandling(Xing.Command, FCtx, FDepth, Xing.Anchor);
   try
     if Srv.HasContract then
       Xing.Children.Add(NewTraceFacet(FACET_CONTRACT, Srv.ContractText, Srv.ContractAnchor, NOTE_FAR_SIDE));
+    FindSideBranches(Srv.Items.ToArray, ServerData(nil, True));
     PlaceServerItems(Srv, FSecS);
     { only below a server handler that was walked: a list holding just the server's STOPS has no statement to name }
     if Srv.Walked then
@@ -756,12 +784,13 @@ begin
         Xi:= K;
         Break;
       end;
+    FindSideBranches(Ri.ToArray, ClientData());
     var Xr:= Ri[Xi];
     for var K:= 0 to Xi do
       FSecRd.Items.Add(Ri[K]);
     Disown(Ri, Xi + 1);
     { the far side on the SERVER index, then its DATABASE facts, still on the SERVER index (AC-9) }
-    var Srv:= FWalker.ServerHandling(Xr.Command, pRoute.Ctx, FDepth);
+    var Srv:= FWalker.ServerHandling(Xr.Command, pRoute.Ctx, FDepth, Xr.Anchor);
     try
       if Srv.HasContract then
         Xr.Children.Add(NewTraceFacet(FACET_CONTRACT, Srv.ContractText, Srv.ContractAnchor, NOTE_FAR_SIDE));
@@ -775,6 +804,7 @@ begin
         if Db <> nil then
           for var I in Db.Items do
             I.Actor:= ACTOR_DATABASE;
+        FindSideBranches(Srv.Items.ToArray, ServerData(if Db <> nil then Db.After else nil, False));
         { the DATABASE steps stand right after the SERVER step that RUNS the query (the stop's After), in source order }
         var DbPlaced:= False;
         for var I in Srv.Items do
@@ -1000,6 +1030,9 @@ begin
     TMetaField.Str('OnDbProof', Format('%d/%d', [FWalker.FilesCount(tsClient), FWalker.FilesCount(tsServer)])),
     TMetaField.Int('ClickTargets', pClickTargets), TMetaField.Int('Expected', pClickTargets),
     TMetaField.Bool('AllClickable', pAllClickable)];
+  var Conditional, Side, LeftOut: TArray<string>;
+  BranchLines(FTrace, Conditional, Side, LeftOut);
+  Result:= Result + [TMetaField.StrList('Conditional', Conditional), TMetaField.StrList('SideBranches', Side), TMetaField.StrList('LeftOut', LeftOut)];
 end;
 
 { the picture --mode asks for, drawn from the written bytes pText; pFields: the data-flow view's own counts, none for the full chart }
@@ -1057,6 +1090,7 @@ begin
     end;
   end;
   WriteNotesAndTitle;
+  WriteBranchMarks(FTrace);
   var Text:= WriteFormA(FTrace);
   var TracePath:= TPath.Combine(FOutDir, FBase + TRACE_EXT);
   var Paths:= AnchorPathsOf(Text);

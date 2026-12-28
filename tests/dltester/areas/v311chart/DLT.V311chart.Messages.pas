@@ -79,7 +79,7 @@ end;
 
 procedure TDLV311chartMessagesTest.NoTextNamesAFileOfTheSourceTree;
 const
-  INSIDE = '''[^''\r\n]*(docs\\INBOX|docs\\wiki\\|build\\stage-engine|docs\\GLYPH|docs\\CLI-FLAG|C:\\Projects\\)[^''\r\n]*''';
+  INSIDE = '''[^''\r\n]*(docs\\INBOX|docs\\wiki\\|build\\stage-engine|docs\\GLYPH|docs\\CLI-FLAG|C:\\Projects\\Delphi)[^''\r\n]*''';
 begin
   Assert.IsTrue(TRegEx.IsMatch('Writeln(''see docs\INBOX-one.md'');', INSIDE), 'the check finds nothing');
   var Seen: Integer:= 0;

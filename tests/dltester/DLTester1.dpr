@@ -702,6 +702,8 @@ uses
   DLT.Area.V311chart in 'areas\v311chart\DLT.Area.V311chart.pas',
   DLT.V311chart.Fixture in 'areas\v311chart\DLT.V311chart.Fixture.pas',
   DLT.V311chart.OneProgram in 'areas\v311chart\DLT.V311chart.OneProgram.pas',
+  DLT.V311chart.Branches in 'areas\v311chart\DLT.V311chart.Branches.pas',
+  DLT.V311chart.Callers in 'areas\v311chart\DLT.V311chart.Callers.pas',
   DLT.V311chart.Messages in 'areas\v311chart\DLT.V311chart.Messages.pas',
   DLT.Area.V290w36 in 'areas\v290w36\DLT.Area.V290w36.pas',
   DLT.V290w36.Cycles in 'areas\v290w36\DLT.V290w36.Cycles.pas',

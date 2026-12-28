@@ -1096,6 +1096,8 @@ begin
   Lines:= Lines + [Format('CHART %s %s -- %d %s / %d %s', [pArgs.Question, SentTarget, Chart.LeftCount, LeftLabel, Chart.RightCount, RightLabel])];
   if Chart.ChartError <> '' then
     Rows:= Rows + [NOTE_CHART_FAIL + Chart.ChartError];
+  for var C in Chart.Conditions do
+    Rows:= Rows + ['  CONDITIONAL ' + C];
   Result.Lines:= Lines + Rows;
   Result.BundleDir:= Dir;
 end;
