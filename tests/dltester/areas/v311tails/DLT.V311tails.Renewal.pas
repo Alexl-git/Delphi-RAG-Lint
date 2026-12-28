@@ -32,7 +32,28 @@ type
     /// <summary>How many files were read since MarkRows.</summary>
     function FilesRead: string;
     procedure WriteProject(const pVersion: string);
+    function LibraryDb: string;
+    /// <summary>Writes a library with one unit the changed unit calls, and indexes both.</summary>
+    procedure IndexWithLibrary;
+    /// <summary>The index still says which library all its calls were resolved with, and a call into it is bound.</summary>
+    procedure CheckLibraryKept(const pSaid: string);
+    /// <summary>What the language server gives the re-index it starts; '' when it started none.</summary>
+    function LspReindexCall: string;
+    /// <summary>What the MCP tool reindex answers.</summary>
+    function McpReindex: string;
   public
+    /// <summary>An index resolved with a library is renewed with it, although the lint names none, or none for itself.</summary>
+    /// <param name="pLibrary">The value of --library-db of the lint; '' = not given.</param>
+    [Test]
+    [TestCase('NotNamed', '')]
+    [TestCase('None', 'none')]
+    procedure Lint_RepeatsTheLibrary(const pLibrary: string);
+    /// <summary>The library is gone: one line names it and nothing is renewed.</summary>
+    [Test] procedure Lint_LibraryGone;
+    /// <summary>The MCP tool renews with the library, and refuses when it is gone.</summary>
+    [Test] procedure Mcp_RepeatsTheLibrary;
+    /// <summary>The language server names the library, and starts nothing when it is gone.</summary>
+    [Test] procedure Lsp_RepeatsTheLibrary;
     /// <summary>Writes the project into a fresh temp folder.</summary>
     [Setup] procedure Setup;
     /// <summary>Deletes the temp folder.</summary>
@@ -72,6 +93,7 @@ uses
   DLT.T4fs1.Sqlite,
   DLT.Temp,
   DRagLint.CLI.RenewHint,
+  DRagLint.Core.Interfaces,
   DRagLint.Core.Versions;
 
 const
@@ -81,6 +103,7 @@ const
   NEW_STAMP_S = 20;      { seconds the changed file is newer }
   MARK_SQL = 'UPDATE files SET parsed_at = 1';
   COUNT_SQL = 'SELECT count(*) FROM files WHERE parsed_at <> 1';
+  BOUND_SQL = 'SELECT max(external_target) FROM refs WHERE name_text = ''LibCall'' AND kind = ''call''';
   ENV_MARK = 'DRAGLINT_LSP_TEST_MARK_INCOMPLETE';
   ENV_REINDEX = 'DRAGLINT_LSP_REINDEX_EXE';
   CALL_ID = 2;
@@ -213,20 +236,96 @@ begin
   Assert.IsTrue(R.StdErr.Contains('App.dproj" --db') and R.StdErr.Contains(' --platform "Win32"'), R.StdErr);
 end;
 
+function TDLTV311tailsRenewalTest.LibraryDb: string;
+begin
+  Result:= TPath.Combine(FTemp, 'lib.sqlite');
+end;
+
+procedure TDLTV311tailsRenewalTest.IndexWithLibrary;
+begin
+  var Folder: string:= TPath.Combine(FTemp, 'lib');
+  TDirectory.CreateDirectory(Folder);
+  TFile.WriteAllText(TPath.Combine(Folder, 'LibUnit.pas'), 'unit LibUnit;'#13#10'interface'#13#10'procedure LibCall;'#13#10'implementation'#13#10 +
+    'procedure LibCall;'#13#10'begin'#13#10'end;'#13#10'end.'#13#10, TEncoding.ASCII);
+  Run(['index', Folder, '--db', LibraryDb]);
+  TFile.WriteAllText(UnitFile(CHANGED), TFile.ReadAllText(UnitFile(CHANGED)).Replace('interface'#13#10, 'interface'#13#10'uses LibUnit;'#13#10)
+    .Replace('begin'#13#10, 'begin'#13#10'  LibCall;'#13#10), TEncoding.ASCII);
+  Run(['index', '--project', 'App.dproj', '--db', Db, '--library-db', LibraryDb]);
+  CheckLibraryKept('premise');
+  MarkRows;
+  ChangeOneUnit;
+end;
+
+procedure TDLTV311tailsRenewalTest.CheckLibraryKept(const pSaid: string);
+begin
+  var Stores: string:= Meta(EXTERNAL_STORES_META_KEY);
+  Assert.IsTrue(Stores.Contains('lib.sqlite') and not Stores.Contains('"partial"'), pSaid + ': ' + Stores);
+  Assert.AreEqual('LibUnit.LibCall', TT4fSqlite.Scalar(Db, BOUND_SQL), pSaid);
+end;
+
+procedure TDLTV311tailsRenewalTest.Lint_RepeatsTheLibrary(const pLibrary: string);
+begin
+  IndexWithLibrary;
+  var Args: TArray<string>:= ['lint', UnitFile(CHANGED), '--db', Db];
+  if pLibrary <> '' then
+    Args:= Args + ['--library-db', pLibrary];
+  var R: TDLRunResult:= Run(Args);
+  Assert.IsTrue(R.StdErr.Contains('reindexed incrementally'), R.StdErr);
+  Assert.AreEqual('1', FilesRead, R.StdErr);
+  CheckLibraryKept(R.StdErr);
+end;
+
+procedure TDLTV311tailsRenewalTest.Lint_LibraryGone;
+begin
+  IndexWithLibrary;
+  TFile.Delete(LibraryDb);
+  var R: TDLRunResult:= Run(['lint', UnitFile(CHANGED), '--db', Db]);
+  Assert.IsTrue(R.StdErr.Contains('NOT reindexed (its library ' + LibraryDb + ' does not exist any more'), R.StdErr);
+  Assert.AreEqual('0', FilesRead, R.StdErr);
+end;
+
+procedure TDLTV311tailsRenewalTest.Mcp_RepeatsTheLibrary;
+begin
+  IndexWithLibrary;
+  var Said: string:= McpReindex;
+  Assert.AreEqual('1', FilesRead, Said);
+  CheckLibraryKept(Said);
+  TFile.Delete(LibraryDb);
+  MarkRows;
+  ChangeOneUnit;
+  Said:= McpReindex;
+  Assert.IsTrue(Said.Contains('does not exist any more'), Said);
+  Assert.AreEqual('0', FilesRead, Said);
+end;
+
+procedure TDLTV311tailsRenewalTest.Lsp_RepeatsTheLibrary;
+begin
+  IndexWithLibrary;
+  var Said: string:= LspReindexCall;
+  Assert.IsTrue(Said.Contains(' --library-db "' + LibraryDb + '"'), Said);
+  TFile.Delete(LibraryDb);
+  Assert.AreEqual('', LspReindexCall);
+end;
+
 procedure TDLTV311tailsRenewalTest.Mcp_ReindexReadsTheChangedFileOnly;
 begin
   Run(['index', '--project', 'App.dproj', '--db', Db, '--library-db', 'none', '--platform', 'Win32']);
   var Stamp: string:= Meta(INDEXER_FINGERPRINT_META_KEY);
   MarkRows;
   ChangeOneUnit;
+  var Said: string:= McpReindex;
+  Assert.AreEqual(Stamp, Meta(INDEXER_FINGERPRINT_META_KEY), Said);
+  Assert.AreEqual('1', FilesRead, Said);
+end;
+
+function TDLTV311tailsRenewalTest.McpReindex: string;
+begin
   var Answers: TT4fRpcResult:= TT4fRpc.McpSession(TDLPaths.EngineExe, FTemp, Db, [
     TT4fRpc.Msg(1, 'initialize', '{}'),
     TT4fRpc.Msg(CALL_ID, 'tools/call', '{"name":"reindex","arguments":{"project":' + TT4fRpc.JStr(TPath.Combine(FTemp, 'App.dproj')) + '}}')], [], SESSION_MS);
   try
     Assert.IsNotNull(Answers.ResultOf(CALL_ID), 'the tool answers');
-    var Said: string:= Answers.ResultOf(CALL_ID).ToJSON;
-    Assert.AreEqual(Stamp, Meta(INDEXER_FINGERPRINT_META_KEY), Said);
-    Assert.AreEqual('1', FilesRead, Said);
+    Result:= Answers.ResultOf(CALL_ID).ToJSON;
   finally
     Answers.Free;
   end;
@@ -235,8 +334,16 @@ end;
 procedure TDLTV311tailsRenewalTest.Lsp_ReindexNamesTheOptions;
 begin
   Run(['index', '--project', 'App.dproj', '--db', Db, '--library-db', 'none', '--platform', 'Win32', '--build-config', 'Release']);
+  var Said: string:= LspReindexCall;
+  Assert.IsTrue(Said.Contains(' --platform "Win32" --build-config "Release"'), Said);
+end;
+
+function TDLTV311tailsRenewalTest.LspReindexCall: string;
+begin
   var Stub: string:= TPath.Combine(FTemp, 'stub.cmd');
   var Calls: string:= TPath.Combine(FTemp, 'calls.txt');
+  if TFile.Exists(Calls) then
+    TFile.Delete(Calls);
   TFile.WriteAllText(Stub, '@echo %*>>"%~dp0calls.txt"'#13#10'@exit /b 0'#13#10, TEncoding.ASCII);
   SetEnvironmentVariable(ENV_MARK, PChar(Db));
   SetEnvironmentVariable(ENV_REINDEX, PChar(Stub));
@@ -255,9 +362,7 @@ begin
   var Limit: UInt64:= GetTickCount64 + STUB_WAIT_MS;
   while not TFile.Exists(Calls) and (GetTickCount64 < Limit) do
     Sleep(STUB_SLICE_MS);
-  Assert.IsTrue(TFile.Exists(Calls), 'premise: the language server started a re-index');
-  var Said: string:= TFile.ReadAllText(Calls);
-  Assert.IsTrue(Said.Contains(' --platform "Win32" --build-config "Release"'), Said);
+  Result:= if TFile.Exists(Calls) then TFile.ReadAllText(Calls) else '';
 end;
 
 procedure TDLTV311tailsRenewalTest.Mark_RoundTripAndBadValue;

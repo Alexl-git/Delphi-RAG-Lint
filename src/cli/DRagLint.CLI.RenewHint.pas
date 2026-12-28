@@ -45,13 +45,29 @@ type
 
 /// <summary>The options the index was built with, for the command line of a renewal.</summary>
 /// <param name="pStore">The open index, or nil.</param>
-/// <returns>TIndexBuildOptions.AsArgs of the stored mark; '' without one.</returns>
-function StoredBuildArgs(const pStore: ISymbolStore): string;
+/// <param name="pWithLibraries">False: the caller names the libraries itself.</param>
+/// <returns>TIndexBuildOptions.AsArgs of the stored mark, and --library-db for each library the calls were resolved with; '' without
+/// both.</returns>
+/// <remarks>A run without the library resolves every call anew, and the next run with it does so again. An index whose library comes from
+/// "libraryResolve" of the configuration finds it there, so none is named for it.</remarks>
+function StoredBuildArgs(const pStore: ISymbolStore; pWithLibraries: Boolean = True): string;
+
+/// <summary>A library the index was resolved with and that is not on disk any more.</summary>
+/// <param name="pStore">The open index, or nil.</param>
+/// <returns>'its library X does not exist any more ...', for a message; '' when all are there. A renewal must not run then: it would
+/// resolve in another way.</returns>
+function LibraryGone(const pStore: ISymbolStore): string;
+
+/// <summary>LibraryGone of an index that is not open.</summary>
+/// <param name="pDb">The database.</param>
+/// <returns>'' also when it does not exist or cannot be opened. It is closed again before the return.</returns>
+function LibraryGoneOfDb(const pDb: string): string;
 
 /// <summary>StoredBuildArgs of an index that is not open.</summary>
 /// <param name="pDb">The database.</param>
+/// <param name="pWithLibraries">False: the caller names the libraries itself.</param>
 /// <returns>'' also when it does not exist yet or cannot be opened. It is closed again before the return.</returns>
-function BuildArgsOfDb(const pDb: string): string;
+function BuildArgsOfDb(const pDb: string; pWithLibraries: Boolean = True): string;
 
 /// <summary>The options an index that is not open was built with.</summary>
 /// <param name="pDb">The database.</param>
@@ -108,8 +124,10 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
+  System.JSON,
   DRagLint.Core.Encoding,
   DRagLint.Core.Model,
+  DRagLint.Core.Versions,
   DRagLint.Project.Coherence,
   DRagLint.Index.Manifest,
   DRagLint.Refactor.MultiProjectRename,
@@ -176,22 +194,64 @@ begin
   end;
 end;
 
-function StoredBuildArgs(const pStore: ISymbolStore): string;
+{ The libraries of external_stores: what the last index run with a library resolved the calls with. }
+function StoredLibraries(const pStore: ISymbolStore): TArray<string>;
 begin
-  Result:= if pStore = nil then '' else TIndexBuildOptions.OfMark(pStore.GetMetaValue(INDEX_BUILD_META_KEY)).AsArgs;
+  Result:= nil;
+  if (pStore = nil) or (pStore.GetMetaValue(LIBRARY_RESOLVE_STATE_META_KEY) <> '') then Exit;
+  var Json: TJSONValue:= TJSONObject.ParseJSONValue(pStore.GetMetaValue(EXTERNAL_STORES_META_KEY));
+  try
+    if Json is not TJSONArray then Exit;
+    for var Item: TJSONValue in TJSONArray(Json) do
+    begin
+      var Path: string:= Item.GetValue<string>('path', '');
+      if (Path <> '') and not Path.Contains('"') then Result:= Result + [Path];
+    end;
+  finally
+    Json.Free;
+  end;
 end;
 
-function BuildArgsOfDb(const pDb: string): string;
+function StoredBuildArgs(const pStore: ISymbolStore; pWithLibraries: Boolean): string;
 begin
-  Result:= BuildOptionsOfDb(pDb).AsArgs;
+  Result:= '';
+  if pStore = nil then Exit;
+  var Parts: TArray<string>:= [TIndexBuildOptions.OfMark(pStore.GetMetaValue(INDEX_BUILD_META_KEY)).AsArgs];
+  if pWithLibraries then
+    for var Path: string in StoredLibraries(pStore) do
+      if TFile.Exists(Path) then Parts:= Parts + [' --library-db "' + Path + '"'];
+  Result:= string.Join('', Parts);
+end;
+
+function LibraryGone(const pStore: ISymbolStore): string;
+begin
+  Result:= '';
+  for var Path: string in StoredLibraries(pStore) do
+    if not TFile.Exists(Path) then
+      Exit(Format('its library %s does not exist any more; name another one with --library-db', [Path]));
+end;
+
+{ nil when there is no such file or it cannot be opened. }
+function ReadableIndex(const pDb: string): ISymbolStore;
+begin
+  var Why: string;
+  Result:= if TFile.Exists(pDb) then TSQLiteSymbolStore.OpenReadable(pDb, Why) else nil;
+end;
+
+function LibraryGoneOfDb(const pDb: string): string;
+begin
+  Result:= LibraryGone(ReadableIndex(pDb));
+end;
+
+function BuildArgsOfDb(const pDb: string; pWithLibraries: Boolean): string;
+begin
+  Result:= StoredBuildArgs(ReadableIndex(pDb), pWithLibraries);
 end;
 
 function BuildOptionsOfDb(const pDb: string): TIndexBuildOptions;
 begin
   Result:= Default(TIndexBuildOptions);
-  if not TFile.Exists(pDb) then Exit;
-  var Why: string;
-  var Store: ISymbolStore:= TSQLiteSymbolStore.OpenReadable(pDb, Why);
+  var Store: ISymbolStore:= ReadableIndex(pDb);
   if Store <> nil then Result:= TIndexBuildOptions.OfMark(Store.GetMetaValue(INDEX_BUILD_META_KEY));
 end;
 

@@ -1213,6 +1213,11 @@ procedure StopStaleWarm(const AMarker: string);
 /// </remarks>
 procedure RefreshProjectIndex(var ARx: TUsesReindex);
 
+/// <summary>Do the --library-db values of a command line name a library?</summary>
+/// <param name="ALibraryDbs">The values as given.</param>
+/// <returns>False for no value and for `none`.</returns>
+function NamesLibrary(const ALibraryDbs: TArray<string>): Boolean;
+
 /// <summary>An incremental `index --project &lt;AProjectFile&gt; --db &lt;ADbPath&gt;` in a CHILD engine, never the folder form.</summary>
 /// <param name="AProjectFile">The .dproj to index.</param>
 /// <param name="ADbPath">Its project index.</param>
@@ -2358,6 +2363,11 @@ begin
 end;
 
 
+function NamesLibrary(const ALibraryDbs: TArray<string>): Boolean;
+begin
+  Result:= (Length(ALibraryDbs) > 0) and not SameText(ALibraryDbs[0], 'none');
+end;
+
 procedure RefreshProjectIndex(var ARx: TUsesReindex);
 const
   { how long to wait for a terminated child to actually exit }
@@ -2374,13 +2384,23 @@ var
   WaitErr : string;
   Watch   : TStopwatch;
 begin
-  Cmd:= Format('"%s" index --project "%s" --db "%s"', [ParamStr(0), ARx.Project, ARx.Db]) + BuildArgsOfDb(ARx.Db);
-  { v210 TAILS21B (UNWITHFIX): without the verb's --library-db the child re-index kept the bindings of the last library run
-    and only warned; none given = the child resolves the same manifest library as the verb did }
-  var LibArgs: TArray<string>;
-  SetLength(LibArgs, Length(ARx.LibraryDbs));
-  for var I:= 0 to High(ARx.LibraryDbs) do LibArgs[I]:= Format(' --library-db "%s"', [ARx.LibraryDbs[I]]);
-  Cmd:= Cmd + string.Join('', LibArgs);
+  { 2.11: a library the verb names goes to the child; else (nothing named, or `none`, which is about what the verb reads) the
+    child gets the library the index was resolved with, because without it every call is resolved anew. }
+  var Named: Boolean:= NamesLibrary(ARx.LibraryDbs);
+  if ARx.LibraryDbs = nil then
+  begin
+    var Gone: string:= LibraryGoneOfDb(ARx.Db);
+    if Gone <> '' then
+    begin
+      ARx.Status:= 'failed';
+      ARx.Reason:= Gone;
+      Exit;
+    end;
+  end;
+  var Args: TArray<string>:= [Format('"%s" index --project "%s" --db "%s"', [ParamStr(0), ARx.Project, ARx.Db]), BuildArgsOfDb(ARx.Db, not Named)];
+  if Named or not Args[High(Args)].Contains(' --library-db ') then
+    for var Lib: string in ARx.LibraryDbs do Args:= Args + [Format(' --library-db "%s"', [Lib])];
+  Cmd:= string.Join('', Args);
   FillChar(SI, SizeOf(SI), 0);
   SI.cb         := SizeOf(SI);
   SI.dwFlags    := STARTF_USESHOWWINDOW;

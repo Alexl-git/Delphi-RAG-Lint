@@ -774,6 +774,8 @@ begin
   var Store: ISymbolStore:= TSQLiteSymbolStore.Create(pDb, {AReadOnly=}True);
   if not SameText(Store.GetMetaValue(SCAN_TYPE_KEY), SCAN_TYPE_PROJECT) then
     raise ECliToolError.Create(pDb + ' is not a project index; indexing a project into it would replace what it holds');
+  var Gone: string:= LibraryGone(Store);
+  if Gone <> '' then raise ECliToolError.Create('the index was not renewed: ' + Gone);
 end;
 
 function RunReindex(pArgs: TJSONObject; const pServed: TArray<string>): TCliToolAnswer;

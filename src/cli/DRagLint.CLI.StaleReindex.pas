@@ -90,6 +90,8 @@ type
     Project  : string;
     /// <summary>The options the index was built with, as the refresh repeats them; '' = none were typed.</summary>
     BuildArgs: string;
+    /// <summary>The run named no library and the one the index was resolved with is gone: what to say; else ''.</summary>
+    LibraryGone: string;
     /// <summary>Indexed files whose mtime differed.</summary>
     Changed  : Integer;
     /// <summary>Indexed files compared.</summary>
@@ -197,7 +199,7 @@ end;
   file of a refresh: a --project that exists, else the one project source the index holds. Opened without the
   freshness notes of OpenReadOnlyStore (they would advise a refresh this step is about to make). The store is released
   before return, so a child index never meets this run's read handle. }
-function ProbeProjectIndex(const pDb, pProject: string): TStaleReindexOutcome;
+function ProbeProjectIndex(const pDb, pProject: string; const pLibraryDbs: TArray<string>): TStaleReindexOutcome;
 begin
   Result:= Default(TStaleReindexOutcome);
   Result.Db:= pDb;
@@ -214,7 +216,8 @@ begin
   var BuiltBy: string:= FingerprintVersionLimb(Store.GetMetaValue(INDEXER_FINGERPRINT_META_KEY), EXTRACTOR_LIMB);
   if (BuiltBy <> '') and (CompareDottedVersions(BuiltBy, DRAGLINT_EXTRACTOR_VERSION) < 0) then Result.OldEngine:= BuiltBy;
   if not Result.Stale then Exit;
-  Result.BuildArgs:= StoredBuildArgs(Store);
+  Result.BuildArgs:= StoredBuildArgs(Store, not NamesLibrary(pLibraryDbs));
+  if pLibraryDbs = nil then Result.LibraryGone:= LibraryGone(Store);
   Result.Project:= if TFile.Exists(pProject) then pProject else BuiltFromProject(Store, ProjectFileOfStore(Store));
 end;
 
@@ -247,7 +250,7 @@ end;
 { Decides and, when it may, refreshes; prints the notice. }
 function RefreshStaleIndex(const pArgs: TArgs; const pVerb: string): TStaleReindexOutcome;
 begin
-  Result:= ProbeProjectIndex(ProjectIndexOf(pArgs), pArgs.ProjectPath);
+  Result:= ProbeProjectIndex(ProjectIndexOf(pArgs), pArgs.ProjectPath, pArgs.LibraryDbs);
   if not Result.Stale then Exit;
   var LimitS: Integer;
   TryReindexLimit(pArgs.ReindexLimit, Result, LimitS); { RunWithStaleReindex refused a bad one }
@@ -256,6 +259,8 @@ begin
     Result.Reason:= '--no-reindex'
   else if Result.Project = '' then
     Result.Reason:= 'no project file is known for this index; pass --project <file.dproj>'
+  else if Result.LibraryGone <> '' then
+    Result.Reason:= Result.LibraryGone
   else if IndexWritable(Result.Db, Why) then
     RunRefresh(pArgs, pVerb, LimitS, Result)
   else

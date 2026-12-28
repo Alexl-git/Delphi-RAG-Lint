@@ -5088,8 +5088,11 @@ begin
   HLog:= CreateFile(PChar(Run.LogPath), GENERIC_WRITE, FILE_SHARE_READ, @Sa, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
   HNul:= CreateFile('NUL', GENERIC_READ, FILE_SHARE_READ or FILE_SHARE_WRITE, @Sa, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
   try
+    var Gone: string:= LibraryGoneOfDb(ADb);
     if (HLog = INVALID_HANDLE_VALUE) or (HNul = INVALID_HANDLE_VALUE) then
       Run.Reason:= 'cannot create ' + Run.LogPath
+    else if Gone <> '' then
+      Run.Reason:= Gone
     else
     begin
       FillChar(Si, SizeOf(Si), 0);
