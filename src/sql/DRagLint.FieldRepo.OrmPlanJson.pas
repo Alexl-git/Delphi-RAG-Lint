@@ -21,7 +21,7 @@ uses
 /// <returns>A new object (the caller owns it): "verb", "apply", "units" (OrmUnitJson per planned file, same order as
 /// pPlan), "skipped" (one {"text", "refused"} per line) and "summary" {"new", "changed", "unchanged", "skipped",
 /// "refused", "unit_sets_not_written", "written"}. "hand_code" (2.6) lists the lines of hand-written code to change; they are not
-/// in "skipped".</returns>
+/// in "skipped". "columns" (2.12) lists the properties that are new, gone or of another type, neither.</returns>
 /// <remarks>
 /// The document only describes the plan; it never writes a file. adopt-regions adds its own members to the
 /// unit objects and the summary (DRagLint.FieldRepo.OrmAdopt).
@@ -155,12 +155,19 @@ begin
   VRefused := 0;
   VHand := TJSONArray.Create;
   Result.AddPair('hand_code', VHand);
+  var Columns: TJSONArray := TJSONArray.Create;
+  Result.AddPair('columns', Columns);
   VSets := 0;
   for VLine in pSkipped do
   begin
     if VLine.StartsWith(ORM_HAND_CODE_PREFIX) then
     begin
       VHand.Add(VLine.Substring(Length(ORM_HAND_CODE_PREFIX)));
+      Continue;
+    end;
+    if VLine.StartsWith(ORM_COLUMN_PREFIX) then
+    begin
+      Columns.Add(VLine.Substring(Length(ORM_COLUMN_PREFIX)));
       Continue;
     end;
     if IsOrmSetRefusal(VLine) then

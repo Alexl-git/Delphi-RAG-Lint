@@ -241,11 +241,12 @@ type
   /// a timestamp without a NULL guard (an enum of a byte column was .AsByte before 2.5; it is Set1Byte in both forms now:
   /// .AsByte raises on a BINARY(1) parameter). osfCurrent = TableTools 2026-05-19: .Value, .AsWideMemo
   /// (FB-338), Set1Byte for an enum, Clear when the timestamp Year = 0.
+  /// osfKept (2.12) = update-orm without --save-form: each unit keeps the form its region 9 has; osfLegacy where nothing shows it.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.FieldRepo.DataServiceGen.pas), declaration (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TOrmSaveForm = (osfLegacy, osfCurrent);
+  TOrmSaveForm = (osfLegacy, osfCurrent, osfKept);
 
   /// <summary>1.66 ORMT2-A (ORM redo T2): how one column travels on the ORM3 Binary object format, the
   /// TMicBinaryWriter call BinWrite makes for it and the TMicBinaryReader call BinRead mirrors it with.</summary>
@@ -336,7 +337,9 @@ type
     FIdentityField: TOrmField;
     FLoadedTable: string;
     FGuidProvider: TFunc<TGUID>;
+    { never osfKept: the form of the unit at hand }
     FSaveForm: TOrmSaveForm;
+    FKeepSaveForm: Boolean;
     FTimeStampBind: string;
     { 2.6 ORMBIND26: the bindings in force; read from the repository by the first LoadTable unless given }
     FDomainBinds: TArray<TOrmDomainBind>;
@@ -368,6 +371,8 @@ type
     { 2.7 ORMBIN27: the stream form of the run and what the last UpdateRegions did for it }
     FForm: TOrmFormOptions;
     FFormChanges: TArray<string>;
+    procedure SetSaveForm(pValue: TOrmSaveForm);
+    function SaveFormOf(const pSaveBody: string): TOrmSaveForm;
     procedure ApplyForm(var pText: string);
     { 2.5 ORMENUMTYPED25: EnumSource writer -- forgets what an earlier source said }
     procedure SetEnumSource(const pValue: string);
@@ -1408,8 +1413,8 @@ type
     property Form: TOrmFormOptions read FForm write FForm;
     /// <summary>2.7: what the last UpdateRegions removed or rewrote for Form, one line each.</summary>
     property FormChanges: TArray<string> read FFormChanges;
-    /// <summary>Parameter binding form of region 9; osfLegacy unless set.</summary>
-    property SaveForm: TOrmSaveForm read FSaveForm write FSaveForm;
+    /// <summary>Parameter binding form of region 9; osfLegacy unless set. 2.12: with osfKept UpdateRegions sets the form of the unit.</summary>
+    property SaveForm: TOrmSaveForm read FSaveForm write SetSaveForm;
     /// <summary>2.5 (opt-in, --timestamp-bind): the routine region 9 binds a TSQLTimeStamp parameter with, as
     /// '&lt;Unit&gt;.&lt;Routine&gt;' (e.g. 'uMyDates.BindTimeStamp') or a bare '&lt;Routine&gt;'. '' (the default) keeps the
     /// SaveForm line ('QRYSave.Params[n].AsSQLTimeStamp:= Obj.X;').</summary>
@@ -7242,6 +7247,38 @@ begin
   end;
 end;
 
+procedure TOrmGenerator.SetSaveForm(pValue: TOrmSaveForm);
+begin
+  FKeepSaveForm:= pValue = osfKept;
+  FSaveForm:= if FKeepSaveForm then osfLegacy else pValue;
+end;
+
+{ 2.12: the form a region 9 was written in: which setter most of its columns have. A column that takes .Value in both forms and a time
+  stamp say nothing }
+function TOrmGenerator.SaveFormOf(const pSaveBody: string): TOrmSaveForm;
+const
+  PAT_SETTER = '(?i)\bParams\[\d+\]\.(\w+)\s*:=\s*\w+\.&?(\w+)';
+  VALUE_SETTER = 'Value';
+begin
+  var Current: Integer:= 0;
+  var Legacy: Integer:= 0;
+  for var M: TMatch in TRegEx.Matches(pSaveBody, PAT_SETTER) do
+  begin
+    var Setter: string:= M.Groups[1].Value;
+    if SameText(Setter, VALUE_SETTER) then
+    begin
+      for var Field: TOrmField in FFieldList do
+        if SameText(Field.StoredName, M.Groups[2].Value) and not SameText(ParamAccessor(Field), VALUE_SETTER) then
+          Inc(Current);
+    end
+    else if SameText(Setter, 'AsWideMemo') then
+      Inc(Current)
+    else if not Setter.StartsWith('AsSQLTimeStamp', True) then
+      Inc(Legacy);
+  end;
+  Result:= if Current > Legacy then osfCurrent else osfLegacy;
+end;
+
 function TOrmGenerator.UpdateRegions(const pText, pTableName: string; pIsInterface: Boolean;
   out pRegionCount: Integer): string;
 var
@@ -7332,6 +7369,10 @@ begin
       FStreamNotes:= FStreamNotes + [Note];
   end;
   Regions:= TrustedRegions(Text);
+  if FKeepSaveForm then
+    for Region in Regions do
+      if Region.Id = '9' then
+        FSaveForm:= SaveFormOf(Copy(Text, Region.Body.First, Region.Body.Last - Region.Body.First));
   SB:= TStringBuilder.Create;
   Code:= TStringList.Create;
   try
@@ -7762,6 +7803,12 @@ var
     if SetFiles = nil then
       Exit;
     var Shared: TArray<TOrmSharedChange>:= OrmSharedChanges(SetDrafts, Unreadable);
+    { 2.12: what happened to the columns, in words }
+    var Retyped: TArray<TOrmTypeChange>:= OrmTypeChanges(SetDrafts);
+    for var Change: TOrmTypeChange in Retyped do
+      pSkipped.Add(OrmTypeChangeLine(T, Change, Shared = nil));
+    if Shared = nil then
+      HandScan.AddRetyped(Ident, Retyped);
     if Shared <> nil then
     begin
       pSkipped.Add(OrmSetRefusalLine(T, TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT), SetFiles, Shared));

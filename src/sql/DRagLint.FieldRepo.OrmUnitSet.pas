@@ -21,6 +21,10 @@ uses
 const
   /// <summary>Start of a line of the run's messages that names hand-written code to change; no skipped or refused unit.</summary>
   ORM_HAND_CODE_PREFIX = 'hand code ';
+  /// <summary>End of such a line when the code may be right as it is: the member is still there, with another type.</summary>
+  ORM_HAND_CODE_CHECK = ': check the use';
+  /// <summary>Start of a line of the run's messages about a column whose property is new, gone or of another type; no skipped unit.</summary>
+  ORM_COLUMN_PREFIX = 'column ';
 
 type
   /// <summary>One region of one unit: its body in the unit and the body the generator writes now.</summary>
@@ -55,6 +59,28 @@ type
     /// <summary>The first generated line of the kept region about one of Names that its body lacks; '' when there is none.</summary>
     NewLine: string;
   end;
+
+  /// <summary>A property whose type the generated units change.</summary>
+  TOrmTypeChange = record
+    /// <summary>The property.</summary>
+    Name: string;
+    /// <summary>Its type in the units before the run; '' = it is new.</summary>
+    OldType: string;
+    /// <summary>Its type after the run; '' = it is gone.</summary>
+    NewType: string;
+  end;
+
+/// <summary>The properties a set declares with another type, for the first time or no longer.</summary>
+/// <param name="pDrafts">Every readable region of the set.</param>
+/// <returns>The changes in the order of the text, the vanished ones last; compared with the generated text, also for a kept region.</returns>
+function OrmTypeChanges(const pDrafts: TArray<TOrmRegionDraft>): TArray<TOrmTypeChange>;
+
+/// <summary>The message about one such property.</summary>
+/// <param name="pTable">The table.</param>
+/// <param name="pChange">The change.</param>
+/// <param name="pWritten">False when the set is left unchanged: the line says so.</param>
+/// <returns>ORM_COLUMN_PREFIX + '&lt;table&gt;.&lt;property&gt;: Int64 -&gt; Integer', 'new, ...' or '..., no longer there'.</returns>
+function OrmTypeChangeLine(const pTable: string; const pChange: TOrmTypeChange; pWritten: Boolean): string;
 
 /// <summary>The kept regions of a set whose changed names a region to be written follows too.</summary>
 /// <param name="pDrafts">Every readable region of the set.</param>
@@ -126,7 +152,7 @@ procedure OrmListSelfCopies(const pFile, pText, pIdent: string; pOut: TStrings);
 procedure OrmListOtherSelfCopies(const pDirs, pDone, pRepoTables, pRunTables: TArray<string>; pOut: TStrings);
 
 type
-  /// <summary>Finds hand-written code that uses a member the generated units no longer declare.</summary>
+  /// <summary>Finds hand-written code that uses a member the generated units no longer declare, or declare with another type.</summary>
   /// <remarks>
   /// Reads text, no index: the receiver's type is the nearest declaration of its name above the use in the same file, the type of a cast,
   /// or the class whose method holds the line (a descendant declared in the same file counts as its ancestor). A receiver declared
@@ -136,12 +162,14 @@ type
   strict private
     FRegionIds: TArray<string>;
     FGone: TDictionary<string, TArray<string>>;
+    FRetyped: TDictionary<string, TArray<TOrmTypeChange>>;
     FTexts: TDictionary<string, string>;
     FFiles: TStringList;
     FAnyAssignI: Boolean;
     function HandText(const pText: string): string;
     procedure ScanFile(const pFile: string; pOut: TStrings);
     function IsGone(const pTable, pMember: string): Boolean;
+    function IsRetyped(const pTable, pMember: string; out pChange: TOrmTypeChange): Boolean;
   public
     /// <summary>Creates an empty scan.</summary>
     /// <param name="pRegionIds">The ids of the generated regions; their bodies are no hand code.</param>
@@ -153,6 +181,11 @@ type
     /// <param name="pMembers">OrmGoneMembers of its set; AssignI is added when pUnitTexts do not declare it.</param>
     /// <param name="pUnitTexts">The i and u unit after the run.</param>
     procedure AddTable(const pIdent: string; const pMembers, pUnitTexts: TArray<string>);
+    /// <summary>States which properties of a table have another type.</summary>
+    /// <param name="pIdent">Table identifier, as for AddTable.</param>
+    /// <param name="pChanges">OrmTypeChanges of its set; the new and the vanished ones are left out.</param>
+    /// <remarks>Delphi puts an Int64 into an Integer without a word, so the compiler does not find such a use.</remarks>
+    procedure AddRetyped(const pIdent: string; const pChanges: TArray<TOrmTypeChange>);
     /// <summary>Gives the text a file has after the run; the file on disk is not read then.</summary>
     /// <param name="pFile">Full path.</param>
     /// <param name="pText">The text.</param>
@@ -355,6 +388,76 @@ function TFacts.ValueOf(const pKey: string): string;
 begin
   if not FValues.TryGetValue(pKey, Result) then
     Result:= '';
+end;
+
+{ the properties of some bodies with their types, the first declaration of a name counts }
+function PropertiesOf(const pBodies: TArray<string>): TArray<TOrmTypeChange>;
+begin
+  Result:= nil;
+  var Seen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);
+  try
+    for var Body: string in pBodies do
+      for var M: TMatch in TRegEx.Matches(WithoutComments(Body), PAT_PROPERTY) do
+        if Seen.TryAdd(M.Groups[1].Value, True) then
+        begin
+          var Item: TOrmTypeChange:= Default(TOrmTypeChange);
+          Item.Name:= M.Groups[1].Value;
+          Item.NewType:= M.Groups[2].Value;
+          Result:= Result + [Item];
+        end;
+  finally
+    Seen.Free;
+  end;
+end;
+
+function TypeIn(const pList: TArray<TOrmTypeChange>; const pName: string): string;
+begin
+  Result:= '';
+  for var Item: TOrmTypeChange in pList do
+    if SameText(Item.Name, pName) then
+      Exit(Item.NewType);
+end;
+
+function OrmTypeChanges(const pDrafts: TArray<TOrmRegionDraft>): TArray<TOrmTypeChange>;
+var
+  OldBodies, NewBodies: TArray<string>;
+begin
+  Result:= nil;
+  OldBodies:= nil;
+  NewBodies:= nil;
+  for var Draft: TOrmRegionDraft in pDrafts do
+  begin
+    OldBodies:= OldBodies + [Draft.OldBody];
+    NewBodies:= NewBodies + [Draft.NewBody];
+  end;
+  var OldList: TArray<TOrmTypeChange>:= PropertiesOf(OldBodies);
+  var NewList: TArray<TOrmTypeChange>:= PropertiesOf(NewBodies);
+  { units that held no property yet are not changed, they are written for the first time }
+  if OldList = nil then
+    Exit;
+  for var Item: TOrmTypeChange in NewList do
+  begin
+    var Change: TOrmTypeChange:= Item;
+    Change.OldType:= TypeIn(OldList, Item.Name);
+    if not SameText(Change.OldType, Change.NewType) then
+      Result:= Result + [Change];
+  end;
+  for var Item: TOrmTypeChange in OldList do
+    if TypeIn(NewList, Item.Name) = '' then
+    begin
+      var Change: TOrmTypeChange:= Item;
+      Change.OldType:= Item.NewType;
+      Change.NewType:= '';
+      Result:= Result + [Change];
+    end;
+end;
+
+function OrmTypeChangeLine(const pTable: string; const pChange: TOrmTypeChange; pWritten: Boolean): string;
+begin
+  Result:= if pChange.OldType = '' then 'new, ' + pChange.NewType
+    else if pChange.NewType = '' then pChange.OldType + ', no longer there'
+    else pChange.OldType + ' -> ' + pChange.NewType;
+  Result:= Format('%s%s.%s: %s%s', [ORM_COLUMN_PREFIX, pTable, pChange.Name, Result, if pWritten then '' else ' -- not written, see REFUSED']);
 end;
 
 { TRegionView }
@@ -875,6 +978,7 @@ begin
   inherited Create;
   FRegionIds:= pRegionIds;
   FGone:= TDictionary<string, TArray<string>>.Create;
+  FRetyped:= TDictionary<string, TArray<TOrmTypeChange>>.Create;
   FTexts:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
   FFiles:= TStringList.Create;
   FFiles.Sorted:= True;
@@ -885,6 +989,7 @@ destructor TOrmHandCodeScan.Destroy;
 begin
   FFiles.Free;
   FTexts.Free;
+  FRetyped.Free;
   FGone.Free;
   inherited Destroy;
 end;
@@ -898,6 +1003,16 @@ begin
   if not Declared and not MatchText(ASSIGNI_NAME, Members) then
     Members:= Members + [ASSIGNI_NAME];
   FGone.AddOrSetValue(pIdent.ToUpper, Members);
+end;
+
+procedure TOrmHandCodeScan.AddRetyped(const pIdent: string; const pChanges: TArray<TOrmTypeChange>);
+begin
+  var Retyped: TArray<TOrmTypeChange>:= nil;
+  for var Change: TOrmTypeChange in pChanges do
+    if (Change.OldType <> '') and (Change.NewType <> '') then
+      Retyped:= Retyped + [Change];
+  if Retyped <> nil then
+    FRetyped.AddOrSetValue(pIdent.ToUpper, Retyped);
 end;
 
 procedure TOrmHandCodeScan.AddText(const pFile, pText: string);
@@ -937,6 +1052,20 @@ begin
   Result:= if FGone.TryGetValue(pTable, Members) then MatchText(pMember, Members) else SameText(pMember, ASSIGNI_NAME) and not FAnyAssignI;
 end;
 
+function TOrmHandCodeScan.IsRetyped(const pTable, pMember: string; out pChange: TOrmTypeChange): Boolean;
+var
+  Changes: TArray<TOrmTypeChange>;
+begin
+  Result:= False;
+  if FRetyped.TryGetValue(pTable, Changes) then
+    for var Change: TOrmTypeChange in Changes do
+      if SameText(Change.Name, pMember) then
+      begin
+        pChange:= Change;
+        Exit(True);
+      end;
+end;
+
 procedure TOrmHandCodeScan.ScanFile(const pFile: string; pOut: TStrings);
 var
   Source: TCodeFile;
@@ -948,13 +1077,22 @@ var
     for var I: Integer:= 1 to pAt - 1 do
       if Source.Code[I] = #10 then
         Inc(LineNo);
-    var What: string:= if SameText(pMember, ASSIGNI_NAME) then
+    var Change: TOrmTypeChange;
+    var What: string:= if IsRetyped(Source.TableOf(pOwner), pMember, Change) then
+      Format('uses %s of %s, which was %s and is %s now%s', [pMember, pOwner, Change.OldType, Change.NewType, ORM_HAND_CODE_CHECK])
+    else if SameText(pMember, ASSIGNI_NAME) then
       Format('calls AssignI of %s, which is no longer generated: change it to Assign', [pOwner])
     else
       Format('uses %s of %s, which is no longer generated: change or remove the use', [pMember, pOwner]);
     var Entry: string:= Format('%.8d %s%s(%d): %s', [LineNo, ORM_HAND_CODE_PREFIX, pFile, LineNo, What]);
     if Hits.IndexOf(Entry) < 0 then
       Hits.Add(Entry);
+  end;
+
+  function IsChanged(const pTable, pMember: string): Boolean;
+  begin
+    var Change: TOrmTypeChange;
+    Result:= (pTable <> '') and (IsGone(pTable, pMember) or IsRetyped(pTable, pMember, Change));
   end;
 
   { X.Member, Tmc<T>(X).Member, (X as Tmc<T>).Member }
@@ -985,7 +1123,7 @@ var
         end;
       end;
       var Table: string:= Source.TableOf(Owner);
-      if (Table <> '') and IsGone(Table, pMember) then
+      if IsChanged(Table, pMember) then
         Hit(M.Index + M.Length - 1, pMember, Owner);
     end;
   end;
@@ -1001,7 +1139,7 @@ var
         Continue;
       var Table: string:= Source.TableOf(Owner);
       { a parameter or variable of the same name, declared in the method }
-      if (Table <> '') and IsGone(Table, pMember) and
+      if IsChanged(Table, pMember) and
         not TRegEx.IsMatch(Copy(Source.Code, From, M.Index - From + M.Length + 1), '(?i)\b' + pMember + '\s*(?:,[\w\s,]*)?:(?!=)') then
         Hit(M.Index, pMember, Owner);
     end;
@@ -1020,6 +1158,11 @@ begin
       for var Member: string in Gone.Value do
         if not MatchText(Member, Members) and ContainsText(Text, Member) then
           Members:= Members + [Member];
+  for var Retyped: TPair<string, TArray<TOrmTypeChange>> in FRetyped do
+    if ContainsText(Text, 'mc' + Retyped.Key) then
+      for var Change: TOrmTypeChange in Retyped.Value do
+        if not MatchText(Change.Name, Members) and ContainsText(Text, Change.Name) then
+          Members:= Members + [Change.Name];
   if ContainsText(Text, ASSIGNI_NAME) and not MatchText(ASSIGNI_NAME, Members) then
     Members:= Members + [ASSIGNI_NAME];
   if Members = nil then

@@ -712,6 +712,9 @@ begin
     Writeln(ErrOutput, 'repo ', pSub, ': --save-form takes legacy or current');
     Exit(EXIT_FAIL);
   end;
+  { 2.12: unnamed, a unit keeps the form it has }
+  if (pSub = 'update-orm') and not Opt.SaveFormNamed then
+    Opt.SaveForm:= osfKept;
   { 2.5 ORMBINDTS25 (opt-in): region 9 binds a TSQLTimeStamp with the project's own routine, <Unit>.<Routine> }
   Opt.TimeStampBind:= CommandLineValue('--timestamp-bind', '');
   if (Opt.TimeStampBind <> '') and not TRegEx.IsMatch(Opt.TimeStampBind, '\A[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*\z') then
