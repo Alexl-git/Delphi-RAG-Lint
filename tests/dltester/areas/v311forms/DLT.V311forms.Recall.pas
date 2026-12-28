@@ -110,11 +110,13 @@ begin
     Form:= Form + Control('Check' + I.ToString, 'TCheckBox', 'Caption = ''Alle Angaben des Kunden''', 300, 8 + 40 * I, 140, 17) +
       Control('Upper' + I.ToString, 'TButton', 'Caption = ''...''', if I < PAIRS then 426 else 430, 4 + 40 * I, 60, 25);
   var Code:= SOURCE;
+  var Big: TArray<string>:= nil;
   for var I:= 0 to BIGS - 1 do
   begin
-    Form:= Form + Control('Big' + I.ToString, 'TLabel', FIXED + 'Caption = ''Angabe'';Font.Name = ''Font of nobody'';ParentFont = False', 520, 8 + 20 * I, 60, 9);
+    Big:= Big + [Control('Big' + I.ToString, 'TLabel', FIXED + 'Caption = ''Angabe'';Font.Name = ''Font of nobody'';ParentFont = False', 520, 8 + 20 * I, 60, 18)];
     Code:= Code.Replace('SizeByCode, Handed: TLabel', Format('Big%d, SizeByCode, Handed: TLabel', [I]));
   end;
+  Form:= Form + string.Join('', Big);
   TFile.WriteAllText(TPath.Combine(FWork, 'uOld.dfm'), Form.Replace('Alle Angaben des Kunden', 'Alle Angaben des neuen Kunden') + 'end' + EOL);
   TFile.WriteAllText(TPath.Combine(FWork, 'uOld.pas'), Code);
   var Db:= TPath.Combine(FWork, 'old.sqlite');
@@ -162,7 +164,12 @@ procedure TDLTV311RecallTest.Why(const pControl, pWhy: string);
 begin
   var Named:= False;
   for var Line in FText.Split([EOL]) do
-    Named:= Named or Line.Contains(pControl) and (Line.Contains('not judged: ') and Line.EndsWith(': ' + pWhy) or Line.Contains('possible, look yourself: ') and Line.EndsWith('Not certain: ' + pWhy + '.'));
+    if Line.Contains(pControl) then
+    begin
+      var Silent: Boolean:= Line.Contains('not judged: ') and Line.EndsWith(': ' + pWhy);
+      var Possible: Boolean:= Line.Contains('possible, look yourself: ') and Line.EndsWith('Not certain: ' + pWhy + '.');
+      Named:= Named or Silent or Possible;
+    end;
   Assert.IsTrue(Named, FText);
 end;
 

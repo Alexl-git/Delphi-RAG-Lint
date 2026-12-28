@@ -69,8 +69,8 @@ const
 function Control(const pName, pClass, pValues: string; pLeft, pTop, pWidth, pHeight: Integer): string;
 begin
   Result:= Format('  object %s: %s' + EOL + '    Left = %d' + EOL + '    Top = %d' + EOL + '    Width = %d' + EOL + '    Height = %d' + EOL, [pName, pClass, pLeft, pTop, pWidth, pHeight]);
-  for var Value in pValues.Split([';'], TStringSplitOptions.ExcludeEmpty) do
-    Result:= Result + '    ' + Value + EOL;
+  if pValues <> '' then
+    Result:= Result + '    ' + pValues.TrimRight([';']).Replace(';', EOL + '    ') + EOL;
   Result:= Result + '  end' + EOL;
 end;
 

@@ -608,7 +608,7 @@
     "version": "2.8.0"
   },
   "features/font-replace.md": {
-    "hash": "e76c01b95a16104db5ce9f41bfacdc39e30d2e4aceb6fcb86cabc14fb3707632",
+    "hash": "d6d49af46e63d9539f6b4b687d438df6d6fb490fadcd807594910128134e5871",
     "version": "2.11.0"
   },
   "features/font-report.md": {
@@ -620,7 +620,7 @@
     "version": "2.8.0"
   },
   "features/form-check.md": {
-    "hash": "a015e0360c1f009717d7c0e946d3ba220b239465246ce2c7c4fa9930b80d9480",
+    "hash": "2e1eee68e37d070d4d406196abcd499b023f1a04226b437634f7feecd1445b61",
     "version": "2.11.0"
   },
   "features/form-colours.md": {
@@ -1952,7 +1952,7 @@
     "version": "2.10.0"
   },
   "features/v300-visual-cut.md": {
-    "hash": "bca8a31da1f19b19493367b50e4e01a647b6e522d4982b20a88889bd52c2da47",
+    "hash": "d56ee82f15c5bccbdef57f352fb7a4273547dff1ac8b6d463145c9fbf1af96d1",
     "version": "2.11.0"
   },
   "features/v300-visual-ideas.md": {
@@ -1964,7 +1964,7 @@
     "version": "2.11.0"
   },
   "features/v300-visual-overlap.md": {
-    "hash": "a745594d6c0766bfb828e709d84238fbc098907b2de71e1e83fe27bfa1c7f372",
+    "hash": "857b6bfcfd683dee5ecce7a28e4c58941ef0a407f69e4673fb86d0a20a2e0645",
     "version": "2.11.0"
   },
   "features/v311-class-contract-rules.md": {
