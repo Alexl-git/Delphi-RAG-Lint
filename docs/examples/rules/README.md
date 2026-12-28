@@ -584,7 +584,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 ## project wide
 
 * [`ancestor-not-in-project`](ancestor-not-in-project.md) - A form / frame / data module inherits from a class declared in no unit of the project and not in the platform library -- the project compiles only where that unit happens to be on the search path; add the unit to the .dproj / .dpr
-* [`argument-narrows`](argument-narrows.md) - A call passes a variable, field or function result of a wider numeric type than the by-value parameter (Int64 to Integer): the compiler truncates silently; needs a 1.44 index (ref\_types)
+* [`argument-narrows`](argument-narrows.md) - A call passes a variable, field or function result of a wider integer type than the by-value parameter (Int64 to Integer): the compiler truncates silently; needs a 1.44 index (ref\_types)
 * [`assert-with-side-effect`](assert-with-side-effect.md) - A routine with a PROVEN effect (writes a field, a global, a parameter or frees storage) is called inside Assert -- release builds compile Assert out, so the effect happens in Debug only
 * [`circular-uses`](circular-uses.md) - Circular unit dependency (a uses-graph cycle among project units)
 * [`cycle-edge-in-include`](cycle-edge-in-include.md) - A uses entry or a declaration that a uses cycle runs through is written in an include file -- drag-lint never edits an include, so `cycles --fix` cannot untangle it; write it in the .pas
