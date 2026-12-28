@@ -56,6 +56,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `self-assignment` in lint-all also finds a property and its own field of the same object: `with Dest as TNote do Text := FText` copies nothing, and `FCode := Code` loses the parameter `ACode`. `--fix` leaves these alone.
 - One conversion of the text of an edit has one finding: with `input-text-not-checked` on, `unchecked-conversion` leaves it out. A review mark for `unconnected-control` or `unchecked-conversion` written before 2.11 holds for the newer rule.
 - Fewer false findings: code that the build leaves out, float comparisons of stored copies, flags that say a variable is set, deletes behind an exists check, objects that a method hands back.
+- `uses-movable-to-implementation` no longer calls a move only possible because of a member: `TextHeight` inside `with Canvas do` is found before a function
+  of that name in any unit. Such a move is sure again, and the fix makes it.
 - `lint-all --rule X` takes about half the time for a cheap rule. A marker rule alone runs only the rules the markers name.
 - All rules on very large projects need much less time and memory; the JSON report is written row by row.
 - `lint <file>` without an index reports `object-leak` for well-known classes of the run-time library (`TStringList`, `TFileStream`, ...).
