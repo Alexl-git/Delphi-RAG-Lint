@@ -210,9 +210,9 @@ begin
   { 2. Source line qualified by the target's own class -- "TGroup.Create". Text,
        but SPECIFIC text: it cannot match another class's Create. }
   if Trim(AClassQual) <> '' then
-    for I:= 0 to High(ANameRows) do
-      if ANameRows[I].CodeText.Contains(AClassQual) then
-        AppendUnique(Acc, ANameRows[I]);
+    for var Entry in ANameRows do
+      if Entry.CodeText.Contains(AClassQual) then
+        AppendUnique(Acc, Entry);
   if Length(Acc) > 0 then
   begin
     ASource:= csClassQualified;

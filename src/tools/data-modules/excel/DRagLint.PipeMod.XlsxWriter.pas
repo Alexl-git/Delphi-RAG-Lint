@@ -398,11 +398,13 @@ begin
 end;
 
 function XlsxEscapeText(const pText: string): string;
+const
+  ROOM_FOR_ESCAPES = 16; { characters more than the text at the start; the builder grows by itself }
 var
   VOut: TStringBuilder;
   C: Char;
 begin
-  VOut := TStringBuilder.Create(Length(pText) + 16);
+  VOut := TStringBuilder.Create(Length(pText) + ROOM_FOR_ESCAPES);
   try
     for var i := 1 to Length(pText) do
     begin

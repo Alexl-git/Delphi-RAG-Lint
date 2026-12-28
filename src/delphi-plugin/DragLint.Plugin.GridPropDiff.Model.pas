@@ -210,7 +210,7 @@ var
   VValue: TJSONValue;
   VRoot, VItem, VHunkItem: TJSONObject;
   VChanges, VNotes, VProps, VTexts, VHunks, VIds: TJSONArray;
-  VI, VJ, VAt: Integer;
+  VI, VAt: Integer;
   VRow: TGpdRow;
   VText: TGpdText;
   VHunk: TGpdHunk;
@@ -253,9 +253,9 @@ begin
           and TJSONBool(VItem.GetValue('checked')).AsBoolean];
       end;
     if VProps <> nil then
-      for VI := 0 to VProps.Count - 1 do
+      for var OneItem in VProps do
       begin
-        VItem := VProps[VI] as TJSONObject;
+        VItem := OneItem as TJSONObject;
         VAt := IndexOf(IntOf(VItem, 'id'));
         if VAt < 0 then
           Continue;
@@ -274,8 +274,8 @@ begin
         VIds := ArrOf(VItem, 'requires');
         VRow.Requires := nil;
         if VIds <> nil then
-          for VJ := 0 to VIds.Count - 1 do
-            VRow.Requires := VRow.Requires + [VIds[VJ].AsType<Integer>];
+          for var Entry in VIds do
+            VRow.Requires := VRow.Requires + [Entry.AsType<Integer>];
         FRows[VAt] := VRow;
         FTicked[VAt] := False;
       end;

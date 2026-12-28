@@ -764,7 +764,7 @@ var
   VCount: Integer;
   VStream: TStream;
   VBlob: IPipeModBlob;
-  VMoney, VBack: Double;
+  VMoney, VBack: Double;  // dl:ok money-as-float@4b9a -- the BDE hands a money field over as Double; the value goes to Currency at once and the way back is compared
   VCurrency: Currency;
   VMs: Int64;
 begin

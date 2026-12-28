@@ -1729,9 +1729,9 @@ begin
       MaxNameLen:= 0;
       for I:= 0 to High(AModel.Params) do
         MaxNameLen:= Max(MaxNameLen, Length(AModel.Params[I].Name));
-      for I:= 0 to High(AModel.Params) do
+      for var Elem in AModel.Params do
       begin
-        P:= AModel.Params[I];
+        P:= Elem;
         Emit(sLineBreak + '  ', GetSyntaxColor(srMuted), False);
         if P.Modifier <> '' then Emit(P.Modifier + ' ', GetSyntaxColor(srKeyword), False);
         NamePad:= P.Name;
@@ -2277,7 +2277,7 @@ begin
   if Length(AModel.Returns) = 1 then BodyCands:= BodyCands + ['RETURNS: ' + AModel.ReturnType + '   =   Result := ' + AModel.Returns[0]]
   else
     for I:= 0 to High(AModel.Returns) do BodyCands:= BodyCands + ['    Result := ' + AModel.Returns[I]];
-  for I:= 0 to High(AModel.Facts)   do BodyCands:= BodyCands + ['    ' + AModel.Facts[I]];
+  for var Elem in AModel.Facts do BodyCands:= BodyCands + ['    ' + Elem];
   { THE LINE THAT WAS NEVER MEASURED (owner, 2026-08-19). The DIAGNOSTICS
     section is drawn by the body -- see the Emit block above -- but its lines
     were left out of BodyCands, so the widest text in the popup did not

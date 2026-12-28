@@ -156,7 +156,7 @@ type
     destructor Destroy; override;
   end;
 
-  TFakeDriver = class(TInterfacedObject, IPipeModDriver, IPipeModFaultHooks, IPipeModFieldMeta, IPipeModFinisher)  // dl:ok god-class@af25, high-response@af25 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: the fake implements the whole IPipeModDriver + IPipeModFaultHooks surface by design (test double); REVIEWED 2026-12-05 v167 PIPEMOD-CORE: same as god-class: one test double for the whole driver interface
+  TFakeDriver = class(TInterfacedObject, IPipeModDriver, IPipeModFaultHooks, IPipeModFieldMeta, IPipeModFinisher)  // dl:ok god-class@60f3, high-response@60f3 -- v167 PIPEMOD-CORE: the fake implements the whole IPipeModDriver + IPipeModFaultHooks surface by design (test double) v167 PIPEMOD-CORE: same as god-class: one test double for the whole driver interface
   private
     FContext: IPipeModContext;
     FFaults: TJSONObject;

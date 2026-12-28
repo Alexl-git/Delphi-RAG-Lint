@@ -407,7 +407,6 @@ var
   StartX         : Integer                    ;
   EndX           : Integer                    ;
   BottomY        : Integer                    ;
-  I              : Integer                    ;
   WaveY          : Integer                    ;
   WaveX          : Integer                    ;
   CY             : Integer                    ;

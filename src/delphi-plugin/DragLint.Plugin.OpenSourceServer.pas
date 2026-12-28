@@ -63,7 +63,6 @@ const
   WAKE_PIPE_MS   = 100;
   WAKE_THREAD_MS = 150;
 
-const
   OPEN_SOURCE_PIPE_NAME = '\\.\pipe\drag-lint-open-source';
   { v1.62 SHUTDOWN-AV: the final bounded join of the listener in StopOpenSourceServer. }
   OPEN_SOURCE_STOP_JOIN_MS = 2000;

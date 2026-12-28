@@ -914,7 +914,6 @@ var
   ND         : TStructureNodeData ;
   D          : TDragLintDiagnostic;
   S          : TSymbolInfo        ;
-  i          : Integer            ;
   Shown      : Integer            ;
   Caption    : string             ;
   DiagOrder  : TArray<Integer>    ; { indices into FDiags, sorted by (Line, original index) }
@@ -979,13 +978,13 @@ begin
     RootDiag.Data:= nil;
     SetNodeGlyph(RootDiag, KindGlyphIndex(kgFolder));
     FRootDiag:= RootDiag; { v0.88 AutoFix: remember the root for node discrimination }
-    for i:= 0 to High(DiagOrder) do
+    for var Item in DiagOrder do
     begin
-      D:= FDiags[DiagOrder[i]];
+      D:= FDiags[Item];
       ND:= TStructureNodeData.Create;
       ND.Line:= D.Line + 1;
       ND.Code:= D.Code; { v0.88 AutoFix: rule-id so the popup can offer a per-finding fix }
-      ND.DiagIndex:= DiagOrder[i]; { so Copy can emit exactly the selected rows }
+      ND.DiagIndex:= Item; { so Copy can emit exactly the selected rows }
       { The '[E] ' text tag and the icon are alternatives, not companions:
         showing both is noise. But the tag is only dropped when an icon will
         actually appear -- SeverityGlyphImages returns nil if the list cannot
