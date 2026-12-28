@@ -37,6 +37,7 @@ uses
   System.StrUtils,
   System.Generics.Collections,
   System.Math,
+  DLT.Compiler,
   DLT.T2c4.Common,
   DLT.Paths,
   DLT.Process,
@@ -44,7 +45,7 @@ uses
 
 const
   LOG_TAIL_LINES = 6; { of the build log, shown when the build fails }
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';
+  RSVARS = STUDIO_RSVARS;
   ID_BUILD = 'CallerFilterHarness.dpr builds (Win64 Debug)';
   ID_RAN = 'harness ran to completion';
   ID_A_QUAL = 'class qualifier is TEurekaExceptionInfo.Create';
@@ -71,7 +72,7 @@ begin
   var PluginDir: string:= TDLPaths.Repo('src\delphi-plugin');
   TDirectory.CreateDirectory(pOutDir);
   var Bat: string:= TPath.Combine(pOutDir, 'build_harness.bat');
-  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + RSVARS + '"'#13#10'cd /d "' + FixtureDir + '"'#13#10 +
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /d "' + FixtureDir + '"'#13#10 +
     'dcc64 -CC -U"' + PluginDir + '" -E"' + pOutDir + '" -N0"' + pOutDir + '" CallerFilterHarness.dpr'#13#10 +
     'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
   Result:= TDLProcess.Run('cmd.exe', ['/c', Bat], pOutDir).Both;

@@ -77,7 +77,6 @@ const
   EXIT_MISSING = 1;
   EXIT_USAGE = 2;
   ERRORS_SHOWN = 5;
-  LOADER_SRC = 'C:\Projects\Loader2019';  // dl:ok hardcoded-absolute-path@b43c -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
   DFM_DLL = 'tree-sitter-dfm.dll';
   CLONE = 'CLIENT-Micronite2027.sqlite';
   MSBUILD = 'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal ';
@@ -281,14 +280,6 @@ procedure TDLBPrepare.Inputs;  // dl:ok method-could-be-static@a663 -- REVIEWED 
 begin
   var Root: string:= TDLBInputs.InputsRoot;
   TDirectory.CreateDirectory(Root);
-  var Loader: string:= TPath.Combine(Root, 'Loader2019');
-  if TDirectory.Exists(Loader) then Say('ok      input Loader2019 copy')
-  else if TDirectory.Exists(LOADER_SRC) then
-  begin
-    TDirectory.Copy(LOADER_SRC, Loader);
-    Say('created input Loader2019 copy (' + Loader + ')');
-  end
-  else Say('MISSING-INPUT Loader2019 copy: ' + LOADER_SRC + ' is not there (CYC loader-gate twin will SKIP)');
   var Old: string:= GetEnvironmentVariable('DRAGLINT_OLD_EXE');
   if Old <> '' then Old:= TPath.Combine(ExtractFileDir(Old), DFM_DLL);
   if TFile.Exists(TPath.Combine(Root, DFM_DLL)) then Say('ok      input old ' + DFM_DLL)

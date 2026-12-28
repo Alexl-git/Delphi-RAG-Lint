@@ -46,11 +46,12 @@ uses
   System.RegularExpressions,
   Winapi.Windows,
   DUnitX.TestFramework,
+  DLT.Compiler,
   DLT.Process,
   DLT.T4e.Dcc;
 
 const
-  BDS_BIN = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\';
+  BDS_BIN = STUDIO_BIN64;
   MSG_LEN = 1500;
   RUN_TIMEOUT_MS = 120000;
   BUILD_TIMEOUT_MS = 600000;

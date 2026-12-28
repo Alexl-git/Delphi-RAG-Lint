@@ -17,8 +17,6 @@ uses
   , System.Classes
   , System  .Generics.Collections
   , DRagLint.Index   .Manifest
-  , DRagLint.Index   .Plan
-  , DRagLint.Index   .Glob
   , DRagLint.Project .Resolver
   ;
 
@@ -106,6 +104,11 @@ function ComputeCoverage(const AManifest: TIndexManifest; const ARoot: string; A
 function CoverageKindStr(K: TCoverageKind): string;
 
 implementation
+
+uses
+  DRagLint.Index.Glob,
+  DRagLint.Index.Plan;
+
 
 { ---------------------------------------------------------------------- }
 {  Built-in prune patterns                                                 }
@@ -285,12 +288,12 @@ begin
         begin
           if ExcludeMatched then Break;
           SectionEx:= Sec.Exclude;
-          for I:= 0 to High(SectionEx) do
+          for var Elem in SectionEx do
           begin
-            if TGlob.Matches(Leaf, SectionEx[I]) then
+            if TGlob.Matches(Leaf, Elem) then
             begin
               ExcludeMatched:= True;
-              ExcludeRule:= 'section(' + Sec.Name + '):' + SectionEx[I];
+              ExcludeRule:= 'section(' + Sec.Name + '):' + Elem;
               Break;
             end;
           end;

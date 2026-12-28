@@ -74,11 +74,12 @@ uses
   DRagLint.Query.HappensBefore,
   DRagLint.Query.HappensBefore.Render,
   DRagLint.Query.HappensBefore.Types,
+  DLT.Compiler,
   DLT.Paths,
   DLT.Process;
 
 const
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-18 TESTCONVY: the installed Delphi rsvars.bat, as in the retired runners (their dcc64 batch); a missing file fails the driver build, which the twin reports as the build note
+  RSVARS = STUDIO_RSVARS;
   BUILD_TIMEOUT_MS = 600000;
   NOTE_MAX = 600;
   SRC_DIRS: array[0..43] of string = (
@@ -101,7 +102,7 @@ begin
   Paths:= Paths + TDLPaths.Repo('third_party\delphi-tree-sitter');
   var Dpr: string:= TDLPaths.Repo('tests\fixtures\happens-before\' + pFolder + '\' + pName + '.dpr');
   var Bat: string:= TPath.Combine(pWork, 'b.bat');
-  TFile.WriteAllText(Bat, '@echo off' + #13#10 + 'call "' + RSVARS + '"' + #13#10 + 'cd /D "' + pWork + '"' + #13#10 +
+  TFile.WriteAllText(Bat, '@echo off' + #13#10 + StudioCall + #13#10 + 'cd /D "' + pWork + '"' + #13#10 +
     'dcc64 -B -Q -NU"' + Dcu + '" -E"' + pWork + '" -U"' + Paths + '" -I"' + Paths + '" ' +
     '-NSSystem;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win "' + Dpr + '"' +
     #13#10 + 'echo BUILD_EXITCODE=%errorlevel%' + #13#10, TEncoding.ASCII);

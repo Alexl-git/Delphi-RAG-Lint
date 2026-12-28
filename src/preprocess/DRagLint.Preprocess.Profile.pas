@@ -315,32 +315,6 @@ function CompilerNumerics: TArray<TPair<string, Integer>>;
 /// </remarks>
 function CompilerDefaultSwitches: TArray<TPair<string, Boolean>>;
 
-/// <summary>Lane INC2: the switch states a .dproj sets for one config +
-/// platform: each DCC_ switch property (DCC_RangeChecking -> R,
-/// DCC_Optimize -> O, DCC_DebugInformation -> D, ...) as the LAST group of
-/// DprojGroupChain that sets it leaves it; 'false' and '0' are off, any other
-/// value on.</summary>
-/// <param name="AContent">The .dproj text.</param>
-/// <param name="APlatform">The platform group suffix, used verbatim.</param>
-/// <param name="AConfig">A config name or 'Base'; mapped as in
-/// DprojEffectiveDefines.</param>
-/// <returns>Lowercased letter / on pairs, only for properties the .dproj
-/// sets.</returns>
-/// <remarks>
-/// Pure: reads only AContent. Never raises.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Preprocess.Profile.ProfileFromDproj (DRagLint.Preprocess.Profile.pas)</para>
-/// <para>Calls: DRagLint.Preprocess.Profile.DprojGroupChain, DRagLint.Preprocess.Profile.TryPropertyInGroup, System.Generics.Collections.TPair.Create, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
-/// <para>Returns: nil</para>
-/// <seealso cref="DRagLint.Preprocess.Profile.DprojGroupChain"/>
-/// <seealso cref="DRagLint.Preprocess.Profile.TryPropertyInGroup"/>
-/// <seealso cref="System.Generics.Collections.TPair.Create"/>
-/// <seealso cref="System.SysUtils.SameText"/>
-/// <seealso cref="System.SysUtils.Trim"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function DprojEffectiveSwitches(const AContent, APlatform, AConfig: string): TArray<TPair<string, Boolean>>;
-
 /// <summary>Lane INC2: the profile of a build with no project: the platform
 /// built-in symbols, CompilerNumerics and CompilerDefaultSwitches.</summary>
 /// <param name="APlatform">As for PlatformBuiltins.</param>
@@ -936,6 +910,30 @@ begin
     Result := Result + [TPair<string, Boolean>.Create(S[1], S[2] = '+')];
 end;
 
+/// <summary>Lane INC2: the switch states a .dproj sets for one config +
+/// platform: each DCC_ switch property (DCC_RangeChecking -> R,
+/// DCC_Optimize -> O, DCC_DebugInformation -> D, ...) as the LAST group of
+/// DprojGroupChain that sets it leaves it; 'false' and '0' are off, any other
+/// value on.</summary>
+/// <param name="AContent">The .dproj text.</param>
+/// <param name="APlatform">The platform group suffix, used verbatim.</param>
+/// <param name="AConfig">A config name or 'Base'; mapped as in
+/// DprojEffectiveDefines.</param>
+/// <returns>Lowercased letter / on pairs, only for properties the .dproj
+/// sets.</returns>
+/// <remarks>
+/// Pure: reads only AContent. Never raises.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Preprocess.Profile.ProfileFromDproj (DRagLint.Preprocess.Profile.pas)</para>
+/// <para>Calls: DRagLint.Preprocess.Profile.DprojGroupChain, DRagLint.Preprocess.Profile.TryPropertyInGroup, System.Generics.Collections.TPair.Create, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
+/// <para>Returns: nil</para>
+/// <seealso cref="DRagLint.Preprocess.Profile.DprojGroupChain"/>
+/// <seealso cref="DRagLint.Preprocess.Profile.TryPropertyInGroup"/>
+/// <seealso cref="System.Generics.Collections.TPair.Create"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DprojEffectiveSwitches(const AContent, APlatform, AConfig: string): TArray<TPair<string, Boolean>>;
 var
   Steps: TArray<TPropertyStep>;

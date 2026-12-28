@@ -46,6 +46,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.Process,
   DLT.T3s1.Common,
   DLT.T3s5b.Common;
@@ -61,7 +62,7 @@ const
   Q_COPIES = 'select count(*) as n from project_copies';
   NEW_LEAF = 1;  { the cut writes one new unit, DemoGagePort.Untangle.pas }
   RUN_MS   = 3_600_000;  { one hour cap per spawn: a library-resolved index of the fixture takes ~14 min, the apply two msbuilds plus a re-index }
-  RSVARS   = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-14 CYC-REINDEX: the RAD Studio 37.0 install path is fixed on every build box (as in DLT.V169cyc.CyclefixWithBody)
+  RSVARS   = STUDIO_RSVARS;
 
 function TDLV169CyclefixReindexCopiesTest.Count(const pDb, pQuery: string): Integer;
 begin

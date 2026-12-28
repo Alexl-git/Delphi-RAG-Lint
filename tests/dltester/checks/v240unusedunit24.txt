@@ -19,6 +19,9 @@
 	.fix_removed_some
 	.json_parsed
 	.m4_interposer_possible
+	.m5_helper_member_possible
+	.m5_member_in_with_certain
+	.m5_member_of_self_certain
 	.m5_shadow_possible
 	.m_ctl_certain
 	.mfix_keeps_possible

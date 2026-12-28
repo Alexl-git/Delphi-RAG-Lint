@@ -56,13 +56,14 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Types,
+  DLT.Compiler,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir,
   DLT.T4e.Dcc;
 
 const
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-23 v250 CLITAILS25: the gated twins' own rsvars default; the checks need dcc
+  RSVARS = STUDIO_RSVARS;
   PRIOR_RECOVERY = 'prior recovery text'#13#10;
   BUILD_TIMEOUT = '600';
 
@@ -122,7 +123,7 @@ begin
   Result:= TPath.Combine(pFx.Dir, 'fail-rsvars.bat');
   TFile.WriteAllText(Result,
     '@echo off' + #13#10 +
-    'call "' + RSVARS + '"' + #13#10 +
+    StudioCall + #13#10 +
     'if not exist "' + pFx.Dir + '\*.BCK*" goto :eof' + #13#10 +
     'attrib +R "' + pFx.Basic + '"' + #13#10 +
     'exit /b 1' + #13#10, TEncoding.ASCII);

@@ -26,11 +26,12 @@ uses
   System.SyncObjs,
   System.IOUtils,
   Winapi.Windows,
+  DLT.Compiler,
   DLT.T4e.Dcc,
   DLT.Process;
 
 const
-  BIN = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe'; // dl:ok hardcoded-absolute-path@c40d -- the tool chain of the repository, as in its build scripts
+  BIN = STUDIO_DCC64;
   SPACES = '-NSSystem;Winapi;System.Win;Data;Vcl;FireDAC;Xml';
   LIMIT_MS = 120000;
 

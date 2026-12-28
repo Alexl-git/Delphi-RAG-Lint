@@ -118,7 +118,7 @@ $result['3-CUT'] = [ordered]@{
 }
 
 # ---- criterion 2: build -------------------------------------------------------
-$rs = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat'
+$rs = (Resolve-Path "$PSScriptRoot\..\build\rsvars64.bat").Path
 function Invoke-Build([string]$Root) {
   $dproj = Join-Path $Root $Project
   $log   = Join-Path $Root 'score-build.log'

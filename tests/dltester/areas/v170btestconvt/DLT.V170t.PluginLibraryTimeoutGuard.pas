@@ -40,13 +40,14 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  DLT.Compiler,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir;
 
 const
   CASE_PREFIX_LEN = 5;   // length of 'PASS ' / 'FAIL '
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';   // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-18 TESTCONVT: the runner's own default (-Rsvars) and the same constant as TC4Fx; the RAD Studio 37.0 install is fixed on the battery machine
+  RSVARS = STUDIO_RSVARS;
   EXPECTED = 7;
   ID_BUILD = 'H   LintBudgetHarness.dpr builds (Win64)';
   ID_ALL = 'H   all 7 cases ran and passed';
@@ -73,7 +74,7 @@ begin
   var Work: string:= TDLWorkDir.New('v170t-libtimeout');
   try
     var Bat: string:= TPath.Combine(Work, 'build_harness.bat');
-    TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + RSVARS + '"'#13#10'cd /d "' + TDLPaths.Repo('tests\autotest\fixtures\lintbudget') + '"'#13#10 +
+    TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /d "' + TDLPaths.Repo('tests\autotest\fixtures\lintbudget') + '"'#13#10 +
       'dcc64 -CC -E"' + Work + '" -N0"' + Work + '" LintBudgetHarness.dpr'#13#10'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
     var Log: string:= TDLProcess.Run('cmd.exe', ['/c', Bat], Work).StdOut;
     var BuildOk: Boolean:= C4Rx(Log, 'BUILD_EXITCODE=0') and not C4Rx(Log, 'Error:');

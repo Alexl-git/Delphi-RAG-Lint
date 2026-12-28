@@ -13,13 +13,14 @@ interface
 
 uses
   System.SysUtils,
+  DLT.Compiler,
   DLT.Process,
   DLT.Json,
   DLT.T4e.Dcc;
 
 const
   /// <summary>The RAD Studio 37.0 environment script every compiling runner calls.</summary>
-  T5_RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@1d4c -- REVIEWED 2026-12-07 DTEST5A: machine paths the runners probe (RAD Studio rsvars, lane HOLD files)
+  T5_RSVARS = STUDIO_RSVARS;
   /// <summary>Between two looks for a HOLD file: 2 s.</summary>
   T5_GATE_STEP_MS = 2_000;
   /// <summary>Longest wait for a HOLD file to go: 30 minutes.</summary>
@@ -160,7 +161,7 @@ end;
 
 function RunBat(const pBat, pBody, pWork: string): TDLProcResult;
 begin
-  TFile.WriteAllText(pBat, '@echo off'#13#10'call "' + T5_RSVARS + '"'#13#10 + pBody + #13#10 +
+  TFile.WriteAllText(pBat, '@echo off'#13#10 + StudioCall + #13#10 + pBody + #13#10 +
     'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
   var Slot: IT4eSlot:= T5S5.Gate; // dl:ok write-only-local@943e -- REVIEWED 2026-12-28 TESTS311: the interface holds the slot until the end of this routine
   Result:= TDLProcess.Run('cmd.exe', ['/c', pBat], pWork, T5_BUILD_TIMEOUT_MS);
