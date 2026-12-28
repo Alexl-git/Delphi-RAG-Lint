@@ -45,6 +45,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.Engine,
   DLT.Paths,
   DLT.Process,
@@ -65,7 +66,7 @@ const
   HARNESS = 'tests\fixtures\v167\AUTOFIXFIX';
   MOVED_CASES = 'tests\fixtures\v167\AUTOFIXFIX\cases';
   RUN_TIMEOUT_MS = 60000;
-  RSVARS_BAT = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@c738 -- REVIEWED 2026-12-04 v167 AUTOFIX-FIX: the installed Delphi rsvars.bat, as in DLT.Fix.Common and
+  RSVARS_BAT = STUDIO_RSVARS;
 
 function Cases: TArray<TAfxCase>;
   function C(const pRule, pCase, pProg, pExpect: string): TAfxCase;

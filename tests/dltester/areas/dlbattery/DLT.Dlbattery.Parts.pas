@@ -23,6 +23,9 @@ type
     [Test] procedure PartIsReadOrRefused;
     /// <summary>Each name belongs to exactly one part, whatever its case, and no part is empty while there are names enough.</summary>
     [Test] procedure EveryNameBelongsToOnePart;
+    /// <summary>A fixture with DealTests is dealt test by test, another one stays whole, unless the whole category is dealt. The long fixtures of the
+    /// category fix carry the attribute; without the unit in their uses it would only be a compiler warning.</summary>
+    [Test] procedure MarkedFixtureIsDealtByTest;
     /// <summary>A row of the plan is read; no row = whole; a row that cannot be read is an error, not "whole".</summary>
     [Test] procedure PlanIsReadOrRefused;
     /// <summary>The plan of the repository names known categories only, and none has more parts than fixtures (or tests, when it splits inside them).</summary>
@@ -37,6 +40,11 @@ type
     [Test] procedure DriverIsCurrentByContent;
     /// <summary>With DL_BUILD_GATE a build goes through that script and a build inside it does not ask again; a gate that is not there is an error.</summary>
     [Test] procedure BuildGoesThroughTheGate;
+    /// <summary>With a limit of three exactly three jobs of a test run at a time, each job once; a test that wants two gets two. A job that raises is
+    /// reported.</summary>
+    [Test] procedure WorkersKeepTheLimit;
+    /// <summary>The limit of a shard: the option, else the environment, else the processors divided by the shards; one shard at a time gets few.</summary>
+    [Test] procedure WorkersOfAShard;
     /// <summary>A log that a dying child still has open is read. Control: the plain read of the RTL fails on it.</summary>
     [Test] procedure HeldLogIsRead;
   end;
@@ -48,7 +56,9 @@ uses
   System.SysUtils,
   System.Classes,
   System.IOUtils,
+  System.Math,
   System.StrUtils,
+  System.SyncObjs,
   System.RegularExpressions,
   DLB.Build,
   DLB.Checks,
@@ -56,10 +66,15 @@ uses
   DLB.Plan,
   DLB.SelfCheck,
   DLB.Spawn,
+  DLB.Tester,
   DLT.Parts,
+  DLT.Fix.Declines,
+  DLT.Fix.Fixtures,
+  DLT.Fix.V167Rcf2,
   DLT.Paths,
   DLT.T4e.BuiltExes,
-  DLT.Temp;
+  DLT.Temp,
+  DLT.Workers;
 
 const
   PLANT = 'hygplant';
@@ -138,6 +153,18 @@ begin
     for var N: Integer:= 0 to High(NAMES) do Assert.AreEqual(1, Owners[N].Length, Format('%s in %d parts: %s', [NAMES[N], Count, Owners[N]]));
     Assert.AreEqual(Owners[0], Owners[2], 'the case of a name does not matter');
   end;
+end;
+
+procedure TDLTDlbatteryPartsTest.MarkedFixtureIsDealtByTest;
+const
+  WHOLE = 'F';
+  DEALT = 'F|t';
+begin
+  for var C: TClass in TArray<TClass>.Create(TDLFixFixturesTest, TDLFixV167Rcf2Test, TDLFixDeclinesTest) do
+    Assert.AreEqual(DEALT, TDLPartFilter.DealtName(C, 'F', 't', False), C.ClassName);
+  Assert.AreEqual(WHOLE, TDLPartFilter.DealtName(TDLTDlbatteryPartsTest, 'F', 't', False), 'control: no attribute');
+  Assert.AreEqual(WHOLE, TDLPartFilter.DealtName(nil, 'F', 't', False), 'no class');
+  Assert.AreEqual(DEALT, TDLPartFilter.DealtName(TDLTDlbatteryPartsTest, 'F', 't', True), 'the whole category by test');
 end;
 
 procedure TDLTDlbatteryPartsTest.PlanIsReadOrRefused;
@@ -286,7 +313,74 @@ begin
   end;
 end;
 
-initialization
-  TDUnitX.RegisterTestFixture(TDLTDlbatteryPartsTest);
+procedure TDLTDlbatteryPartsTest.WorkersKeepTheLimit;
+const
+  LIMIT = 3;
+  JOBS = 20;
+  MEET_MS = 60000;
+begin
+  var Before: string:= GetEnvironmentVariable(WORKERS_ENV);
+  SetEnvironmentVariable(WORKERS_ENV, PChar(LIMIT.ToString));
+  try
+    for var Wanted: Integer in [JOBS, LIMIT - 1] do
+    begin
+      var AtATime: Integer:= Min(LIMIT, Wanted);
+      var Now: Integer:= 0;
+      var Most: Integer:= 0;
+      var Missed: Integer:= 0;
+      var Done: TArray<Integer>:= nil; { captured: the same array in both passes of the loop }
+      SetLength(Done, JOBS);
+      var Meet: TCountdownEvent:= TCountdownEvent.Create(AtATime);
+      try
+        TDLWorkers.Run(JOBS, Wanted,
+          procedure(pIndex: Integer)
+          begin
+            var Here: Integer:= TInterlocked.Increment(Now);
+            var Seen: Integer:= Most;
+            while Here > Seen do
+              Seen:= TInterlocked.CompareExchange(Most, Here, Seen);
+            if pIndex < AtATime then
+            begin
+              Meet.Signal; { the first ones wait for each other: with fewer threads they never meet }
+              if Meet.WaitFor(MEET_MS) <> wrSignaled then TInterlocked.Increment(Missed);
+            end;
+            TInterlocked.Increment(Done[pIndex]);
+            TInterlocked.Decrement(Now);
+          end);
+      finally
+        Meet.Free;
+      end;
+      Assert.AreEqual(0, Missed, 'side by side');
+      Assert.AreEqual(AtATime, Most, 'at a time');
+      for var I: Integer:= 0 to High(Done) do Assert.AreEqual(1, Done[I], 'job ' + I.ToString);
+    end;
+    Assert.WillRaise(
+      procedure
+      begin
+        TDLWorkers.Run(JOBS, JOBS, procedure(pIndex: Integer) begin if pIndex = 1 then raise EArgumentException.Create('planted'); end);
+      end, EDLWorker, 'a job that raises');
+    TDLWorkers.Run(0, JOBS, procedure(pIndex: Integer) begin raise EArgumentException.Create('no job'); end);
+  finally
+    SetEnvironmentVariable(WORKERS_ENV, if Before = '' then nil else PChar(Before));
+  end;
+end;
+
+procedure TDLTDlbatteryPartsTest.WorkersOfAShard;
+const
+  CORES = 32;
+begin
+  var O: TDLBTestOptions:= TDLBTestOptions.Defaults('');
+  O.ShardJobs:= 4;
+  Assert.AreEqual(8, TDLBTesterRun.WorkersFor(O, '', CORES), 'divided');
+  Assert.AreEqual(5, TDLBTesterRun.WorkersFor(O, '5', CORES), 'the environment');
+  O.ShardJobs:= 1;
+  Assert.AreEqual(WORKERS_BY_HAND, TDLBTesterRun.WorkersFor(O, '', CORES), 'one shard at a time');
+  O.ShardJobs:= CORES + CORES;
+  Assert.AreEqual(1, TDLBTesterRun.WorkersFor(O, '', CORES), 'never none');
+  O.Workers:= 6;
+  Assert.AreEqual(6, TDLBTesterRun.WorkersFor(O, '5', CORES), 'the option is stronger than the environment');
+end;
+
+initialization  TDUnitX.RegisterTestFixture(TDLTDlbatteryPartsTest);
 
 end.

@@ -129,6 +129,12 @@ A test that asserts "finding X is absent" passes as well when the rule is off or
   `%DLTESTER_RESULTS%` (file lock) and the temp base (run roots are per pid); a new category needs no edit here.
 * Fixture data stays where it is (`tests\<area>\fixtures\...`); read it through `TDLPaths.Repo`.
 
+## Jobs inside a test
+
+A test that starts engines or compilers side by side uses `TDLWorkers.Run` (`common\DLT.Workers.pas`), not a thread pool: it multiplies with the shards beside it.
+The limit for one tester is `DLTESTER_WORKERS`. `DLBattery.exe` sets it: `--workers N`, else the value it was started with, else the processors divided by
+`--shard-jobs`; with `--shard-jobs 1`, and for a tester started by hand, it is 4.
+
 ## Time limits
 
 A fixed limit that is missed on a full machine says nothing about the product. Two helpers in `common\DLT.UnderLoad.pas`; do not raise a limit instead:
@@ -147,11 +153,11 @@ starts a runner:
 | kind | meaning | when absent |
 |---|---|---|
 | `prereq` | a built artifact a runner cannot start without (engine, `DLTester1.exe`, `stub-engine.exe`, `LspStubServer.exe`, `drag-lint-switch.exe`, `drag-lint-open.exe`, `calls.sqlite`) | ONE list (what, where, who makes it), exit 2; `--allow-missing-prereqs` overrides |
-| `input` | optional data a twin SKIPs without: `DL_PS2507_CYC_LOADER` (Loader2019 copy), `DLTESTER_DFMAB_BASEDLL` (old `tree-sitter-dfm.dll`), `CLIENT-Micronite2027.sqlite`, `GlyphDecodeCheck.exe` (needs DevExpress) | its own `INPUT-MISSING` block in the summary, the SKIPs it caused tagged, banner `GREEN BUT INCOMPLETE`; `--strict-inputs` makes it red |
+| `input` | optional data a twin SKIPs without: `DLTESTER_DFMAB_BASEDLL` (old `tree-sitter-dfm.dll`), `CLIENT-Micronite2027.sqlite`, `GlyphDecodeCheck.exe` (needs DevExpress) | its own `INPUT-MISSING` block in the summary, the SKIPs it caused tagged, banner `GREEN BUT INCOMPLETE`; `--strict-inputs` makes it red |
 
 Each row has a scope (the runners that need it): a narrowed `--include run_encoding_guard` run does not demand the DLTester exes.
 `DLBattery.exe prepare` builds the exes and provides the inputs under
-`%DL_BATTERY_INPUTS%` (default `C:\TEMP\battery-inputs`): it copies `C:\Projects\Loader2019`, and the old `tree-sitter-dfm.dll` from beside
+`%DL_BATTERY_INPUTS%` (default `C:\TEMP\battery-inputs`): it copies the old `tree-sitter-dfm.dll` from beside
 `DRAGLINT_OLD_EXE`; the frozen CLIENT-Micronite2027 clone is owner-supplied (it is only reported). `DLBattery.exe` sets each twin's
 env var to the provided path when the caller set none. Order: `build\build_draglint_win64.bat`, then `tests\battery.bat` (prepares by itself; `--skip-prepare` leaves it out).
 

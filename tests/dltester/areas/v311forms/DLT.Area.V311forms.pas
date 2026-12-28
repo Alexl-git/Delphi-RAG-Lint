@@ -13,6 +13,7 @@ uses
   DLT.V311forms.Files,
   DLT.V311forms.Layout,
   DLT.V311forms.Hidden,
+  DLT.V311forms.Recall,
   DLT.V311forms.Scale,
   DLT.V311forms.Window;
 

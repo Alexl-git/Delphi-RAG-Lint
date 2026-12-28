@@ -53,6 +53,8 @@ type
     TimeoutMin: Integer;
     /// <summary>Shards at a time.</summary>
     ShardJobs: Integer;
+    /// <summary>How many engines or compilers one tester may start side by side; 0 = see WorkersFor.</summary>
+    Workers: Integer;
     /// <summary>The defaults: DLTester1, 60 minutes, 4 shards.</summary>
     /// <param name="pRepo">Repo root.</param>
     /// <returns>The options.</returns>
@@ -160,6 +162,13 @@ type
     /// <returns>EngineMode when given; exe when an engine was named, also for a narrowed run; else pEnv; else exe for the full run and inproc for a narrowed one.</returns>
     /// <remarks>In inproc mode TDLEngine.Run tests the code linked into the tester: a run that names an engine must not pass on that.</remarks>
     class function ResolveMode(const pOpt: TDLBTestOptions; const pEnv: string): string; static;
+    /// <summary>How many jobs of its own a tester may run side by side (DLT.Workers).</summary>
+    /// <param name="pOpt">The options of the run.</param>
+    /// <param name="pEnv">Value of DLTESTER_WORKERS.</param>
+    /// <param name="pCores">Logical processors of the machine.</param>
+    /// <returns>Workers when given; else pEnv; else the processors divided by the shards. One shard at a time is the run of somebody who shares the
+    /// machine: it gets the number of a tester started by hand.</returns>
+    class function WorkersFor(const pOpt: TDLBTestOptions; const pEnv: string; pCores: Integer): Integer; static;
     /// <summary>The categories of areas that open windows.</summary>
     /// <param name="pAreasDir">tests\dltester\areas.</param>
     /// <returns>Every category declared in an area folder with a unit that uses DLT.GuiDriver, DLT.GuiStop or DLT.OwnStation.</returns>
@@ -207,7 +216,8 @@ uses
   DLB.Plan,
   DLB.Report,
   DLT.JobAtoms,
-  DLT.Paths;
+  DLT.Paths,
+  DLT.Workers;
 
 const
   GO_ON = -1;
@@ -371,6 +381,14 @@ begin
   Result:= if Full then MODE_EXE else MODE_INPROC;
 end;
 
+class function TDLBTesterRun.WorkersFor(const pOpt: TDLBTestOptions; const pEnv: string; pCores: Integer): Integer;
+begin
+  if pOpt.Workers > 0 then Exit(pOpt.Workers);
+  Result:= StrToIntDef(pEnv, 0);
+  if Result > 0 then Exit;
+  Result:= if pOpt.ShardJobs <= 1 then WORKERS_BY_HAND else Max(1, pCores div pOpt.ShardJobs);
+end;
+
 class function TDLBTesterRun.GuiCategories(const pAreasDir: string): TArray<string>;
 begin
   Result:= nil;
@@ -510,6 +528,7 @@ begin
   if (FMode = MODE_INPROC) and (FOpt.Exe <> '') then
     Say('NOTE: --engine-mode inproc: --exe is not the engine of TDLEngine.Run, only of the process-route tests');
   SetEnv('DLTESTER_ENGINE_MODE', FMode);
+  SetEnv(WORKERS_ENV, WorkersFor(FOpt, GetEnvironmentVariable(WORKERS_ENV), CPUCount).ToString);
   FSharded:= (Length(FOpt.Include) = 0) and (FOpt.Run = '');
   Result:= if FSharded then PlanSharded else PlanNarrowed;
 end;

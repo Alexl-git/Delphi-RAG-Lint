@@ -39,6 +39,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   System.Hash,
+  DLT.Compiler,
   DLT.Process,
   DLT.Paths,
   DLT.WorkDir,
@@ -47,7 +48,7 @@ uses
 
 const
   CTimeoutMs = 600000;
-  CRsVars = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@ef69 -- REVIEWED 2026-12-18 TESTCONVJ: the installed Delphi rsvars.bat as in the runner (the build is a check of the runner, not a machine probe)
+  CRsVars = STUDIO_RSVARS;
 
 type
   /// <summary>One case folder: the copy of the shop fixture and the unit under repair.</summary>
@@ -101,7 +102,7 @@ begin
   var Outp: string:= TPath.Combine(pCase.Dir, 'out');
   TDirectory.CreateDirectory(Outp);
   var Bat: string:= TPath.Combine(pCase.Dir, '_build.bat');
-  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + CRsVars + '"'#13#10'cd /d "' + pCase.Dir + '"'#13#10'dcc64 -B -Q -NSSystem -E"' + Outp + '" -NU"' + Outp +
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /d "' + pCase.Dir + '"'#13#10'dcc64 -B -Q -NSSystem -E"' + Outp + '" -NU"' + Outp +
     '" Shop.dpr > "' + TPath.Combine(pCase.Dir, 'dcc.log') + '" 2>&1'#13#10, TEncoding.ASCII);
   var B: TDLProcResult:= TDLProcess.Run('cmd.exe', ['/c', Bat], pCase.Dir, CTimeoutMs);
   pRc:= B.ExitCode;
