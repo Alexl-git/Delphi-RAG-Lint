@@ -21,6 +21,27 @@
       "usage": "drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH] - document every public decl in every indexed unit (no project scope)",
       "flags": [
         {
+          "name": "--base-dir",
+          "arg": "<repoRoot>",
+          "summary": "the repository that --since asks."
+        },
+        {
+          "name": "--no-seealso",
+          "summary": "managed doc comments without the seealso lines."
+        },
+        {
+          "name": "--seealso",
+          "summary": "accepted and does nothing: seealso lines are the default."
+        },
+        {
+          "name": "--since",
+          "summary": "write a since date from git or hg; without a repository none is written."
+        },
+        {
+          "name": "--strip",
+          "summary": "remove the generated documentation instead of writing it."
+        },
+        {
           "name": "--stubs",
           "summary": "also write documentation stubs for symbols that have none."
         },

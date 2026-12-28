@@ -59,17 +59,19 @@ The pictures open in your browser, not in an IDE window. The docked
 | Title | `drag-lint: field round-trip` |
 | Program | the full path of `drag-lint.exe`: `<install folder>\bin\drag-lint.exe` |
 | Working dir | the folder of your project |
-| Parameters | `ask round-trip --in "$EDNAME" --open --target $PROMPT` |
+| Parameters | `ask round-trip --in $EDNAME --open --target $PROMPT` |
 
 Add a second entry for the pictures, identical except:
 
 | Field | Value |
 |---|---|
 | Title | `drag-lint: callers/callees chart` |
-| Parameters | `ask butterfly --in "$EDNAME" --open --target $PROMPT` |
+| Parameters | `ask butterfly --in $EDNAME --open --target $PROMPT` |
 
 * `$EDNAME` is the file in the active editor tab: the engine uses it only to
-  find the project's index (any `.pas`/`.dfm` of the project works).
+  find the project's index (any `.pas`/`.dfm` of the project works). Delphi 5
+  does not replace a macro that stands in quotes, so it has none here. A newer
+  RAD Studio does: put quotes around it when the path of your project has blanks.
 * `$PROMPT` makes RAD Studio show the parameter line before running it; type the
   target at the end (`frmBlueprint4.dxDBGrid1OperationVName` for the text,
   `Blueprint4.ViewModel.TBlueprint_ViewModel.SendDeltaOperation` for the

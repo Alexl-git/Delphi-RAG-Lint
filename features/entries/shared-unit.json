@@ -21,6 +21,11 @@
       "usage": "drag-lint shared-unit --in <file.pas> [--add-project <name> ...] [--apply] [--json] (read/extend the dl:shared marker; dry-run without --apply)",
       "flags": [
         {
+          "name": "--format",
+          "arg": "json",
+          "summary": "the same as --json."
+        },
+        {
           "name": "--in",
           "arg": "<file.pas>",
           "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."

@@ -640,8 +640,7 @@ const
   MAX_LINES = 60; { of attributes and comments above one name }
 begin
   if not InRange(ACol, 1, Length(ALines[ALine - 1])) or (ALines[ALine - 1][ACol] <> '[') then Exit;
-  var Text: string:= '';
-  for var I: Integer:= ALine - 1 to Min(ALine - 1 + MAX_LINES, ALines.Count) - 1 do Text:= Text + ALines[I] + #10; // dl:ok concat-in-loop -- at most 60 lines, once per declaration with an attribute
+  var Text: string:= string.Join(#10, Copy(ALines.ToStringArray, ALine - 1, MAX_LINES));
   var Depth: Integer:= 0;
   var At: Integer:= ACol;
   while At <= Length(Text) do

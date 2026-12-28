@@ -208,84 +208,84 @@ begin
     Result := [NOTE_INDENT + 'further options:'] + Result;
 end;
 
+{ The verb a usage line is about; pElse for any other line. }
+function VerbOfLine(const pLine, pElse: string): string;
+begin
+  var lM := TRegEx.Match(pLine, '^  drag-lint ([a-z][a-z0-9-]*)');
+  Result := if lM.Success then lM.Groups[1].Value else pElse;
+end;
+
 function VerbReferenceRows(const pReg: TRegistry): TArray<THelpLine>;
 var
-  lRows: TList<TRow>;                       { the surfaces that are shown, and in lTexts their lines }
-  lTexts: TList<TArray<string>>;
+  lLines: TList<THelpLine>;
   lShown: TDictionary<string, Boolean>;
-  lOut: TList<THelpLine>;
   lRow: TRow;
 
-  procedure Show(const pLines: TArray<string>);
+  procedure Add(const pText: string);
   begin
-    lRows.Add(lRow);
-    lTexts.Add(pLines);
-  end;
-
-  procedure Add(const pRow: TRow; const pLines: TArray<string>);
-  begin
-    for var lText in pLines do
-    begin
-      var lNew: THelpLine;
-      lNew.Text := lText;
-      lNew.Verb := pRow.Verb;
-      lNew.EntryIndex := pRow.EntryIndex;
-      lOut.Add(lNew);
-    end;
+    var lNew: THelpLine;
+    lNew.Text := pText;
+    lNew.Verb := lRow.Verb;
+    lNew.EntryIndex := lRow.EntryIndex;
+    lLines.Add(lNew);
+    lShown.AddOrSetValue(Squeezed(pText), True);
   end;
 
 begin
-  lRows := TList<TRow>.Create;
-  lTexts := TList<TArray<string>>.Create;
+  lLines := TList<THelpLine>.Create;
   lShown := TDictionary<string, Boolean>.Create;
-  lOut := TList<THelpLine>.Create;
   var lOfVerb := TDictionary<string, string>.Create; { verb -> all it shows }
-  var lLast := TDictionary<string, Integer>.Create;  { verb -> its last block }
+  var lLast := TDictionary<string, Integer>.Create;  { verb -> its last line }
   try
     for lRow in PublicRows(pReg) do
+    begin
       if lRow.Order > 0 then
       begin
-        Show(pReg.Entries[lRow.EntryIndex].Surfaces[lRow.SurfaceIndex].Help);
-        for var lLine in lTexts.Last do
-          lShown.AddOrSetValue(Squeezed(lLine), True);
-      end;
-    for lRow in PublicRows(pReg) do
-    begin
-      if lRow.Order > 0 then
+        for var lLine in pReg.Entries[lRow.EntryIndex].Surfaces[lRow.SurfaceIndex].Help do
+          Add(lLine);
         Continue;
+      end;
       var lE := pReg.Entries[lRow.EntryIndex];
       var lUsage := USAGE_INDENT + lE.Surfaces[lRow.SurfaceIndex].Usage;
-      if not lShown.TryAdd(Squeezed(lUsage), True) then
+      if lShown.ContainsKey(Squeezed(lUsage)) then
         Continue;
-      var lLines: TArray<string> := [lUsage];
+      Add(lUsage);
       for var lPit in lE.Pitfalls do
-        lLines := lLines + [NOTE_INDENT + '^ ' + lPit];
+        Add(NOTE_INDENT + '^ ' + lPit);
       if lE.WikiPage <> '' then
-        lLines := lLines + [NOTE_INDENT + 'see wiki page: ' + lE.WikiPage];
-      Show(lLines);
+        Add(NOTE_INDENT + 'see wiki page: ' + lE.WikiPage);
     end;
-    for var lI := 0 to lRows.Count - 1 do
+    { A block can hold a usage line of another verb: the lines below that one belong to the other verb. }
+    var lOwners: TArray<string>;
+    SetLength(lOwners, lLines.Count);
+    for var lI := 0 to lLines.Count - 1 do
     begin
+      var lSameBlock := (lI > 0) and (lLines[lI].Verb = lLines[lI - 1].Verb);
+      lOwners[lI] := VerbOfLine(lLines[lI].Text, if lSameBlock then lOwners[lI - 1] else lLines[lI].Verb);
       var lText: string;
-      if not lOfVerb.TryGetValue(lRows[lI].Verb, lText) then
+      if not lOfVerb.TryGetValue(lOwners[lI], lText) then
         lText := '';
-      lOfVerb.AddOrSetValue(lRows[lI].Verb, lText + string.Join(#10, lTexts[lI]) + #10);
-      lLast.AddOrSetValue(lRows[lI].Verb, lI);
+      lOfVerb.AddOrSetValue(lOwners[lI], lText + lLines[lI].Text + #10);
+      lLast.AddOrSetValue(lOwners[lI], lI);
     end;
-    for var lI := 0 to lRows.Count - 1 do
+    Result := nil;
+    for var lI := 0 to lLines.Count - 1 do
     begin
-      Add(lRows[lI], lTexts[lI]);
-      if lLast[lRows[lI].Verb] = lI then
-        Add(lRows[lI], FurtherOptionLines(pReg, lRows[lI].Verb, lOfVerb[lRows[lI].Verb]));
+      Result := Result + [lLines[lI]];
+      if lLast[lOwners[lI]] <> lI then
+        Continue;
+      for var lText in FurtherOptionLines(pReg, lOwners[lI], lOfVerb[lOwners[lI]]) do
+      begin
+        var lNew := lLines[lI];
+        lNew.Text := lText;
+        Result := Result + [lNew];
+      end;
     end;
-    Result := lOut.ToArray;
   finally
     lLast.Free;
     lOfVerb.Free;
-    lOut.Free;
     lShown.Free;
-    lTexts.Free;
-    lRows.Free;
+    lLines.Free;
   end;
 end;
 

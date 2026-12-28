@@ -117,7 +117,7 @@ The job folder `<output>\.dl-data-job\` holds:
 | `job.lock` | held while a run works on the job; a second run is refused with `job is running (pid N)` |
 | `job.log` | the modules' stderr and the progress lines |
 
-`--timeouts` overrides the host's waits, in milliseconds: `hello` (5000), `open` (60000), `first_frame`
+`--timeouts` overrides the host's waits, in milliseconds: `hello` (60000; 5000 before 2.12), `open` (60000), `first_frame`
 (300000), `frame` (300000), `ack` (300000), `done` (3600000: a module may re-read a whole table to report
 its count), `close` (10000). A module that does not answer in time is killed (`E_MODULE_TIMEOUT`); one that
 dies is `E_MODULE_DIED` with its exit code and last stderr lines.
