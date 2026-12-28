@@ -2611,6 +2611,8 @@ var
   Params: TV154ParamList;
   Index : Integer;
 begin
+  { 2.12: the compiler prescribes the var of class operator Initialize / Finalize / Assign }
+  if TRegEx.IsMatch(Text(ARoutine), '^\s*class\s+operator\b', [roIgnoreCase]) then Exit;
   List:= TList<TTSNode>.Create;
   try
     AddUses(ARoutine, Text(AName), FSrc, List);

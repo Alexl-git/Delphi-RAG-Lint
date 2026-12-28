@@ -68,6 +68,7 @@ uses
   System.Classes
   , System.StrUtils
   , System.RegularExpressions, DRagLint.Core.NameRegEx
+  , DRagLint.Lint.DeclBody { WithoutComments }
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   ;
@@ -462,11 +463,13 @@ end;
 procedure TOOScan.CheckMoney(const ARoot: TTSNode);
 const
   DECL_KINDS: array[0..3] of string = ('declField', 'declVar', 'declArg', 'declProp');
+  MONEY_WORDS = 'price|salary|money|invoice|revenue|payment|currency|account|customer|preis|betrag|rechnung|umsatz|zahlung|kunde|konto';
 begin
   if IsTypeLibraryImport then Exit; { 2.9: the types are those of the library }
   var List:= TList<TTSNode>.Create;
   var Generated:= DbRadRows(FSrc);
   try
+    var SpeaksOfMoney: Boolean:= TRegEx.IsMatch(WithoutComments(Txt(ARoot)), MONEY_WORDS, [roIgnoreCase]);
     for var K: string in DECL_KINDS do Gather(ARoot, K, List);
     for var D: TTSNode in List do
     begin
@@ -479,6 +482,8 @@ begin
       var Money: Boolean:= False;
       { 2.9: the amount by which a routine changes a colour: Amount and no word more }
       var Other: Boolean:= (D.NodeType = 'declArg') and MatchText(Txt(NameN), ['Amount', 'AAmount', 'pAmount']) and (ContainsStr(Low(D.Parent), 'color') or ContainsStr(Low(D.Parent), 'rgb'));
+      { 2.12: and the amount of an effect, a brush or a growth: Amount alone is money where the unit speaks of money elsewhere, too }
+      Other:= Other or (MatchText(Txt(NameN), ['Amount', 'AAmount', 'pAmount', 'FAmount']) and not SpeaksOfMoney);
       { 2.8 PREC28-B: the cost unit of a query plan; an estimated price is money }
       Other:= Other or (MatchStr('estimated', NameTokens(Txt(NameN))) and MatchStr('cost', NameTokens(Txt(NameN))));
       for var Tok: string in NameTokens(Txt(NameN)) do

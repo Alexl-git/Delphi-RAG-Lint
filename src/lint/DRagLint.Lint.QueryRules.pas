@@ -1717,7 +1717,7 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..44] of string = (
+  KNOWN_PREDICATES: array[0..45] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
@@ -1725,7 +1725,7 @@ const
     'not-enclosing-class-descends?', 'not-declared-var?', 'declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
     'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?', 'not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
     'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-console-program?',
-    'not-dynamic-array?', 'not-in-closure?', 'not-own-field?', 'not-harmless?', 'not-enclosing-text?', 'runtime-length?');
+    'not-dynamic-array?', 'not-in-closure?', 'not-own-field?', 'not-harmless?', 'not-enclosing-text?', 'runtime-length?', 'not-variant?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -3203,6 +3203,33 @@ begin
   end;
 end;
 
+{ The type of AValue without its indexes: a name, a member (A.B: the type of B) or the call of either. ALevels: the number of
+  indexes behind it. False when nobody knows the type. }
+function TypeOfValue(const AValue: TTSNode; const ASource: TBytes; ACache: TDeclScopeCache; out AType: string; out ALevels: Integer): Boolean;
+begin
+  var Node: TTSNode;
+  ALevels:= IndexCount(AValue, Node);
+  var IsCall: Boolean:= not Node.IsNull and (Node.NodeType = 'exprCall');
+  if IsCall then Node:= Node.ChildByField('entity');
+  { a member and a routine are not names of the scope: a local that happens to be called the same says nothing about them }
+  if not Node.IsNull and (Node.NodeType = 'exprDot') then Result:= OracleTypeOf(Node.ChildByField('rhs'), ASource, ACache, AType)
+  else if IsCall then Result:= OracleTypeOf(Node, ASource, ACache, AType)
+  else Result:= TypeOfIdentifier(Node, ASource, ACache, AType);
+end;
+
+{ (#not-variant? @expr) -- 2.12, boolean-comparison-true. Passes unless the value of @expr is known to be a Variant; an element of
+  a Variant array or of a property of that type is one, too. Malformed arguments pass. }
+function EvalNotVariant(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>; ACache: TDeclScopeCache): Boolean;
+const
+  OP_CAPTURE = 2; // the operator + one capture
+begin
+  if (Length(AArgs) <> OP_CAPTURE) or not AArgs[1].IsCapture then Exit(True);
+  var Ty: string;
+  var Levels: Integer;
+  Result:= not TypeOfValue(ResolveCaptureNode(AMatch, AArgs[1].CaptureIndex), ASource, ACache, Ty, Levels)
+    or not MatchText(Ty, ['Variant', 'OleVariant', 'System.Variant', 'System.OleVariant']);
+end;
+
 { (#not-dynamic-array? @expr) -- 2.7 FPHARV27-B, nil-comparison. Passes unless the value of @expr is PROVEN a dynamic array:
   a name, a member (A.B: the type of B) or the call of either, whose type is written in scope or known to the oracle, and
   (2.9) an element of such an array when the type text itself shows the inner array. Anything else -- a cast, an element
@@ -3218,14 +3245,8 @@ var
 begin
   Result:= True;
   if (Length(AArgs) <> OP_CAPTURE) or not AArgs[1].IsCapture then Exit;
-  var Node: TTSNode;
-  var Levels: Integer:= IndexCount(ResolveCaptureNode(AMatch, AArgs[1].CaptureIndex), Node);
-  var IsCall: Boolean:= not Node.IsNull and (Node.NodeType = 'exprCall');
-  if IsCall then Node:= Node.ChildByField('entity');
-  { a member and a routine are not names of the scope: a local that happens to be called the same says nothing about them }
-  if not Node.IsNull and (Node.NodeType = 'exprDot') then Known:= OracleTypeOf(Node.ChildByField('rhs'), ASource, ACache, Ty)
-  else if IsCall then Known:= OracleTypeOf(Node, ASource, ACache, Ty)
-  else Known:= TypeOfIdentifier(Node, ASource, ACache, Ty);
+  var Levels: Integer;
+  Known:= TypeOfValue(ResolveCaptureNode(AMatch, AArgs[1].CaptureIndex), ASource, ACache, Ty, Levels);
   if Known and (Levels > 0) then
   begin
     Ty:= ElementTypeText(Ty, Levels);
@@ -3972,6 +3993,8 @@ begin
     Exit(EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache));
   if Op = 'not-dynamic-array?' then
     Exit(EvalNotDynamicArray(AMatch, ASource, AArgs, ACache));
+  if Op = 'not-variant?' then
+    Exit(EvalNotVariant(AMatch, ASource, AArgs, ACache));
   { (#runtime-length? @x "regex") -- 2.9: the declared type matches the regex, or it is a dynamic array under a name of its own
     (TRows = array of TRow). A fixed array and an unknown type fail. }
   if Op = 'runtime-length?' then

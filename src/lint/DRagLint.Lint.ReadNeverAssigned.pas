@@ -34,6 +34,8 @@ unit DRagLint.Lint.ReadNeverAssigned;
     * an UNBOUND ref of the same name that writes by any of the shapes above
       (the resolver left it unbound -- a write through it may be this symbol);
     * a property naming it as its `write` accessor;
+    * its name in a branch of its own file that this build leaves out (2.12): the index holds no refs from there, and the
+      other build may assign it;
     * a global declared with an initialiser (`G: Integer = 7`), declared
       `absolute`, or the target of an `absolute` alias.
   Never candidates: typed constants (they are initialised), record fields (a
@@ -98,6 +100,7 @@ implementation
 
 uses
   DRagLint.Lint.InReach,
+  DRagLint.Lint.DirectiveNames,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Math
@@ -1100,6 +1103,7 @@ var
   Parents    : TDictionary<Int64, TSymbol>;
   Coll       : TCollector;
   Findings   : TList<TLintFinding>;
+  LeftOut    : TDictionary<Int64, TArray<THiddenName>>;   { file id -> the names of its left-out branches, read on demand }
   TypedWrites: TObjectDictionary<string, TList<string>>;  { name -> receiver type leaves of the unbound writes }
   RcvQuery   : TFDQuery;                                  { nil: no ref_receivers / ref_types facts }
   SibRefs    : TSiblingRefsByName;                        { 1.68 LINTPERF2: sibling refs of every suspect name, one pass per sibling }
@@ -1288,6 +1292,21 @@ var
     end;
   end;
 
+  { 2.12: named in a conditional branch of its own file that this build leaves out }
+  function NamedInLeftOut(const ASym: TSymbol): Boolean;
+  var
+    Names: TArray<THiddenName>;
+  begin
+    if not LeftOut.TryGetValue(ASym.FileId, Names) then
+    begin
+      Names:= THiddenNames.OfIndexed(AStore, ASym.FileId).LeftOut;
+      LeftOut.Add(ASym.FileId, Names);
+    end;
+    Result:= False;
+    for var Hidden: THiddenName in Names do
+      if SameText(Hidden.Name, ASym.Name) then Exit(True);
+  end;
+
   procedure Report(const ASym: TSymbol; AIsField: Boolean);
   var
     Owner: TSymbol;
@@ -1324,6 +1343,7 @@ begin
   ReadSeen   := TDictionary<Int64, Boolean>.Create;
   NameWritten:= TDictionary<string, Boolean>.Create;
   TypedWrites:= TObjectDictionary<string, TList<string>>.Create([doOwnsValues]);
+  LeftOut    := TDictionary<Int64, TArray<THiddenName>>.Create;
   RcvQuery   := nil;
   SibRefs    := nil;
   SibColls   := TObjectDictionary<Pointer, TCollector>.Create([doOwnsValues]);
@@ -1420,7 +1440,7 @@ begin
             var IsField: Boolean:= S.Kind = skField;
             if not IsField and GlobalExempt(S) then Continue;
 
-            if SiblingMayWrite(S) then Continue;
+            if SiblingMayWrite(S) or NamedInLeftOut(S) then Continue;
             Report(S, IsField);
           end;
         finally
@@ -1448,6 +1468,7 @@ begin
     Pending.Free;
     RcvQuery.Free;
     TypedWrites.Free;
+    LeftOut.Free;
     NameWritten.Free;
     ReadSeen.Free;
     Written.Free;
