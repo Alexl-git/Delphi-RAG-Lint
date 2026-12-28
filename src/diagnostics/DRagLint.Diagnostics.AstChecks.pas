@@ -1805,8 +1805,6 @@ var
 
   // Returns True when ALine falls inside any conditional compilation region.
   function IsInConditionalRegion(ALine: Integer): Boolean;
-  var
-    I: Integer;
   begin
     Result:= False;
     for var Elem in ConditionalRanges do
@@ -1819,8 +1817,6 @@ var
   // separate {$IF}..{$IFEND} blocks still suppresses a node straddling a middle
   // one, not only one spanning the entire first..last span.
   function StraddlesConditionalRegion(AStart, AEnd: Integer): Boolean;
-  var
-    I: Integer;
   begin
     Result:= False;
     for var Item in ConditionalRanges do
@@ -10166,7 +10162,6 @@ var
   var
     Syms : TArray<TSymbol>;
     RSym : TSymbol        ;
-    I    : Integer        ;
     CalleeFid: Int64      ;
     Have, Ambig: Boolean  ;
     CPath: string         ;

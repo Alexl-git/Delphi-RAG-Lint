@@ -1424,7 +1424,6 @@ var
   function Rendered(const ACsv: string; out ACount: Integer): string;
   var
     SL: TStringList;
-    I : Integer;
   begin
     Result:= '';
     ACount:= 0;

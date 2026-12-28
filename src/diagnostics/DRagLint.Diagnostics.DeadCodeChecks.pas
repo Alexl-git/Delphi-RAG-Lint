@@ -4786,7 +4786,7 @@ var
     FieldMaps : TArray<TDictionary<string, Boolean>>   ;
     ReadMaps  : TArray<TDictionary<string, Integer>>   ;
     WriteMaps : TArray<TDictionary<string, Integer>>   ;
-    I, J      : Integer                                ;
+    I      : Integer                                ;
     CI        : TClassInfo                             ;
     FI        : TFieldInfo                             ;
     ReadCnt   : Integer                                ;

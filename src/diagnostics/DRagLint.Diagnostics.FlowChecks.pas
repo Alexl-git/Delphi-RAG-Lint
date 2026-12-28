@@ -7858,7 +7858,6 @@ var
   Causes  : TList<string>;       { one per finding: '' or rule, routine and variable; see OncePerCause }
   InProc  : Cardinal;            { start of the routine being checked }
   Procs: TArray<TTSNode>;
-  PI: Integer;
   OwnsOracle: TCallArgOwns;
   RecMethodDef: TRecordMethodDefPredicate;
   ParamMode   : TParamModeLookup;
