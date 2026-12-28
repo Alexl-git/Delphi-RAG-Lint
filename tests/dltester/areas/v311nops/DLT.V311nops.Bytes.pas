@@ -110,6 +110,8 @@ type
   TOffence = (ofLineFeed, ofControl, ofReturn, ofMark, ofHigh);
 
 const
+  LINE_FEED = 10;
+  CARRIAGE_RETURN = 13;
   { extension, folders }
   SCANNED_FOLDERS: array[0..8, 0..1] of string = (
     ('.ps1', 'src,tests,build,stats,tools,charts,installer,WWW,sdk'),
@@ -149,8 +151,8 @@ begin
   for var I: Integer:= 0 to High(pCounts) do pCounts[I]:= 0;
   for var I: Integer:= 0 to High(pBytes) do
     case pBytes[I] of
-      13: if (I = High(pBytes)) or (pBytes[I + 1] <> 10) then Inc(pCounts[Ord(ofReturn)]);
-      10: if (I = 0) or (pBytes[I - 1] <> 13) then Inc(pCounts[Ord(ofLineFeed)]);
+      CARRIAGE_RETURN: if (I = High(pBytes)) or (pBytes[I + 1] <> LINE_FEED) then Inc(pCounts[Ord(ofReturn)]);
+      LINE_FEED: if (I = 0) or (pBytes[I - 1] <> CARRIAGE_RETURN) then Inc(pCounts[Ord(ofLineFeed)]);
       9: ;
       0..8, 11..12, 14..31: Inc(pCounts[Ord(ofControl)]);
       128..255: Inc(pCounts[Ord(ofHigh)]);

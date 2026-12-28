@@ -227,6 +227,7 @@ uses
   DLT.GuiStop;
 
 const
+  ANSWER_MS = 60_000; // how long a window may take for one message
   ANY_TEXT = '*';
   PLANT_VAR = 'DLTESTER_PLANT_GUI';
   MENU_QUERY = 'ConvRulesEditor.MainMenuHandle';
@@ -333,7 +334,7 @@ var
   Answer: DWORD_PTR;
 begin
   Answer:= 0;
-  if SendMessageTimeout(pWnd, pMsg, pW, pL, SMTO_NORMAL, 60_000, @Answer) = 0 then Exit(0);
+  if SendMessageTimeout(pWnd, pMsg, pW, pL, SMTO_NORMAL, ANSWER_MS, @Answer) = 0 then Exit(0);
   Result:= NativeInt(Answer);
 end;
 

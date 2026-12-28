@@ -201,6 +201,7 @@ begin
     if not Check('worklist.controls', Grid <> 0) then Exit;
     Check('worklist.rows', JoinedColumn(Grid, COL_MEMBER) = 'Layout,WordWrap', JoinedColumn(Grid, COL_MEMBER));
     var Buttons: TWnds:= TGuiWin.Find(Ed.Main, 'TButton', 'Migrate...');
+    if Planted('hidebutton') and (Buttons <> nil) then ShowWindow(Buttons[0], SW_HIDE);
     Check('migrate.button.visible', (Length(Buttons) = 1) and TGuiWin.Shown(Buttons[0]), Format('buttons: %d', [Length(Buttons)]));
     Rules(Ed, Grid);
     Again(Ed, Dir, Book);

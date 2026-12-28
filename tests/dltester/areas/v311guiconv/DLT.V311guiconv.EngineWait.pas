@@ -66,7 +66,7 @@ begin
     if not Check('wait.main', Ed.Main <> 0) then Exit;
     Ed.Idle;
     TGuiStage.Slow('proptree', SLOW_MS);
-    var Why: string:= Ed.OpenClass('TcxButton');
+    var Why: string:= if Planted('noopen') then 'nothing opened' else Ed.OpenClass('TcxButton');
     var Window: HWND:= Ed.WaitCls(CLS_WAIT, STEP_SEC);
     Check('wait.window.appears', Window <> 0, Why);
     var Cancel: HWND:= TGuiWin.Button(Window, 'Cancel');
