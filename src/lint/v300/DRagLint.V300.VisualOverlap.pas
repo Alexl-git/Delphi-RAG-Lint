@@ -105,6 +105,7 @@ const
 
   { drawn pixels: two rows of a text that are gone make it look broken }
   TEXT_PIXELS = 2;
+  NAVIGATOR = 'TDBNavigator';
   STRIP_FROM = 3;
   STRIP_TO = 12;
   { of the width or height of the smaller control: 16 pixels of a check box of 120 are its edge, 16 of an edit of 21 are not }
@@ -212,6 +213,12 @@ begin
   Result:= (Common.Width >= TEXT_PIXELS) and (Common.Height >= TEXT_PIXELS);
 end;
 
+{ Where the data end is not known, so the edge of their place counts as the edge of a control does. }
+function IsWorthData(const pCommon: TRect): Boolean;
+begin
+  Result:= (pCommon.Width >= STRIP_FROM) and (pCommon.Height >= STRIP_FROM);
+end;
+
 function Area(const pRect: TRect): Int64;
 begin
   Result:= if pRect.IsEmpty then 0 else Int64(pRect.Width) * pRect.Height;
@@ -250,10 +257,10 @@ begin
   Result:= Obj.Facts.Windowed = vaYes;
 end;
 
-{ A bar takes the place its parent gives it, but one without Align, as a navigator, lies where the form file says. }
+{ A bar takes the place its parent gives it, some without saying so in the form file (a ribbon). A navigator without Align lies where the file says. }
 function TItem.IsBox: Boolean;
 begin
-  Result:= (Obj.Facts.Role not in NO_BOX) or (Windowed and (IsLabel or (Obj.Facts.Role = vrBar) and MatchText(Obj.Align, ['', 'alNone'])));
+  Result:= (Obj.Facts.Role not in NO_BOX) or (Windowed and (IsLabel or SameText(Obj.ClsName, NAVIGATOR) and MatchText(Obj.Align, ['', 'alNone'])));
 end;
 
 function TItem.Target: TRect;
@@ -616,6 +623,8 @@ begin
       { of two texts the one below is the one that is covered; what two data fields show together is not known }
       if (Other.Obj = Text.Obj) or not IsAbove(Other, Text) or not (Other.Windowed or Other.HasText) or (Text.IsData and not Other.Windowed) or
         (Other.IsData and (Other.Obj.Flag('Transparent') = vaYes)) then
+        Continue;
+      if Text.IsData and not IsWorthData(Shared(Text.Ink, Other.Target)) then
         Continue;
       if (Other.IsLabel and not Other.HasText) or not SharesText(Text.Ink, Other.Target) or SamePlace(Text.Ink, Other.Target) or
         not Judged(pForm, Text, Other, RULE_LABEL_OVERLAP) then

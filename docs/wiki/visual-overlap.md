@@ -12,7 +12,7 @@ A wrong and a right example of each rule: `drag-lint explain <id>`.
 | Rule | Severity | Reports | Runs in |
 |---|---|---|---|
 | `dfm-label-overlap` | hint | the text of a label or static text lies under another control or across another text | `lint-all` |
-| `dfm-control-overlap` | info | two controls share a strip of 3 to 12 pixels at their edges | `lint-all` |
+| `dfm-control-overlap` | info | two controls share a strip at their edges: 3 to 12 pixels, or up to a quarter of the smaller one | `lint-all` |
 | `dfm-controls-same-place` | info | one control lies inside another one, or two share more than 80 % of their place | `lint-all` |
 
 Before 2.10 `dfm-control-overlap` compared plain rectangles and ran in `lint` too. It is a new rule under the old name: it needs an index, and it no longer reports a deep overlap.
@@ -31,21 +31,26 @@ NameLabel (TLabel, AutoSize): 53 x 9 px of the text 'Name of the customer' lie u
 
 ## What counts
 
-* Of a text only the drawn letters count, 3 pixels or more both ways. The empty rows above and below the letters and the empty part of a fixed label do not.
+* Of a text only the drawn letters count, 2 pixels or more both ways (3 before 2.11). The empty rows above and below the letters and the empty part of a fixed label do not.
+* Since 2.11 a data text (`TDBText` of fixed size) under a control with a window is reported by `dfm-label-overlap`: what it shows is not known, but its place is covered. A label
+  under a data text that is not transparent is reported too.
 * Of a check box or radio button that lies below, only the box and its text count.
 * A strip of 2 pixels is not reported: there only the borders meet. The option `smallest_overlap` changes that; 1 reports every strip, 5 only the wider ones:
   `"params": {"dfm-control-overlap": {"smallest_overlap": 5}}` in the configuration.
-* A control that also has a deep overlap is left out of `dfm-control-overlap`.
+* A control that also has a deep overlap is left out of `dfm-control-overlap`: two controls on one place are often shown in turn. [Form Check](form-check) names it under
+  "not judged".
+* Each control has its own finding. When it covers several others, the finding names the first one and says how many more.
 * A control on a panel or group box is meant to be there. A control wholly under one is reported by `dfm-controls-same-place`.
 * An overlap that an ancestor form has too is reported in the ancestor only.
 
 ## When the rules are silent
 
-* code moves, shows, hides or resizes one of the two controls, or hands it to a routine;
+* code moves, shows, hides or resizes one of the two controls, or names it in a `with` statement; for a label or check box also when code sets its text or font, or hands it to a
+  routine. Text that code writes into an edit changes nothing (before 2.11 every write kept the rule silent);
 * one of them is hidden, or they are on different pages;
 * both have an `Align`: the parent places them, or lays them over each other to show them in turn;
 * bevels, shapes, images, tool bars, and parents that place their children themselves;
-* the class of a control is not known. Without a library index that holds for nearly all of them;
+* the class of a control is not known. The usual controls of the VCL are known without a library index since 2.11, classes of other libraries are not;
 * for a text: everything that keeps [dfm-text-cut](visual-cut) silent.
 
 ## Measured on real forms

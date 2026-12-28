@@ -1011,9 +1011,8 @@ begin
   Writeln('                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.');
   Writeln('                               --font-change "Tahoma:8=Segoe UI:9", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.');
   Writeln('                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.');
-  Writeln('                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; not_judged: controls no rule could judge, with the reason; page with --pages; what_if, new_findings, change, touched, gone, notes with a what-if.');
-  Writeln('                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag;');
-  Writeln('                               also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
+  Writeln('                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; not_judged: controls no rule could judge, with the reason; page with --pages; texts {measured, height_only, not_measured, reasons[]}: how many texts were compared with their control, and why not the others; what_if, new_findings, change, touched, gone, notes with a what-if.');
+  Writeln('                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
   Writeln('  drag-lint map-report         --map <file.map> [--top N] [--json]');
   Writeln('                               the units a Delphi linker map links, biggest first: bytes (all segments), share of the image, segments (read-only, no index)');
   Writeln('                               --map is a DETAILED map (link with DCC_MapFile=3 / dcc -GD); a map without the "Detailed map of segments" section is refused.');
@@ -1044,8 +1043,7 @@ begin
   Writeln('                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.');
   Writeln('                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.');
   Writeln('                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.');
-  Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag;');
-  Writeln('                               also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
+  Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
   Writeln('  drag-lint team-export        --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>]');
   Writeln('                               [--branch <name>] [--name <project>] [--author] [--no-messages] [the configuration flags of lint-all]');
   Writeln('                               runs lint-all and writes its result as one zip per project and revision into a shared folder; team-site makes pages of it.');
@@ -2804,9 +2802,8 @@ begin
     Writeln('                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.');
     Writeln('                               --font-change "Tahoma:8=Segoe UI:9", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.');
     Writeln('                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.');
-    Writeln('                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; not_judged: controls no rule could judge, with the reason; page with --pages; what_if, new_findings, change, touched, gone, notes with a what-if.');
-    Writeln('                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag;');
-  Writeln('                               also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
+    Writeln('                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; not_judged: controls no rule could judge, with the reason; page with --pages; texts {measured, height_only, not_measured, reasons[]}: how many texts were compared with their control, and why not the others; what_if, new_findings, change, touched, gone, notes with a what-if.');
+    Writeln('                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
     Exit;
   end;
   if pVerb = 'map-report' then
@@ -2849,8 +2846,7 @@ begin
     Writeln('                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.');
     Writeln('                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.');
     Writeln('                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.');
-    Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag;');
-  Writeln('                               also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
+    Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
     Exit;
   end;
   if pVerb = 'team-export' then

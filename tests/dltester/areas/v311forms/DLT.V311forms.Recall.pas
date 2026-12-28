@@ -37,7 +37,7 @@ type
     [TestCase('CodeFillsTheEdit', 'BesideFilled|lie under Filled (TEdit', '|')]
     [TestCase('CodeHidesTheEdit', 'BesideHidden|', '|')]
     [TestCase('DeepOverlap', 'DeepUpper|', '|')]
-    [TestCase('DataUnderAButton', 'Data1|46 x 7 px of the place for its data lie under OverData1 (TButton', '|')]
+    [TestCase('DataUnderAButton', 'Data1|46 x 5 px of the place for its data lie under OverData1 (TButton', '|')]
     [TestCase('DataBesideAButton', 'Data2|', '|')]
     [TestCase('DataOverALabel', 'UnderData|of the text ''Angabe'' lie under Data3 (TDBText', '|')]
     [TestCase('ClearDataOverALabel', 'UnderClear|', '|')]
@@ -171,18 +171,18 @@ end;
 
 procedure TDLTV311RecallTest.TextsAreCounted;
 begin
-  { TextByCode, TextFits, WideByCode, Amount, Total and four edits by height; SizeByCode and Handed not; the rest, with twenty captions of check boxes and buttons, wholly.
-    The buttons show only dots, which is no text of the form. }
+  { By height: TextByCode, TextFits, WideByCode, Amount, Total, four data fields and four edits. Not: SizeByCode, seven of the same kind, Handed, and the captions '...' of
+    the ten buttons. The rest wholly: Fixed, four labels beside or under something, ten check boxes. }
   var Doc:= TJSONObject.ParseJSONValue(FJson);
   try
-    Assert.AreEqual<Integer>(13, Doc.GetValue<Integer>('texts.measured'));
-    Assert.AreEqual<Integer>(9, Doc.GetValue<Integer>('texts.height_only'));
-    Assert.AreEqual<Integer>(12, Doc.GetValue<Integer>('texts.not_measured'));
+    Assert.AreEqual<Integer>(15, Doc.GetValue<Integer>('texts.measured'));
+    Assert.AreEqual<Integer>(13, Doc.GetValue<Integer>('texts.height_only'));
+    Assert.AreEqual<Integer>(19, Doc.GetValue<Integer>('texts.not_measured'));
   finally
     Doc.Free;
   end;
-  Assert.Contains(FText, 'texts: 13 measured, 9 compared in height only (data, or a text the program sets), 12 not measured (');
-  Assert.Contains(FText, '1: code sets its size');
+  Assert.Contains(FText, 'texts: 15 measured, 13 compared in height only (data, or a text the program sets), 19 not measured (');
+  Assert.Contains(FText, '8: code sets its size');
 end;
 
 initialization

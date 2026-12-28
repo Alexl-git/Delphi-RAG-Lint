@@ -73,8 +73,8 @@ names each form file and asks; only these files are written, each with a backup 
 | `--font-change`, `--scale`, `--text-growth` | see "What if" |
 | `--json` | the findings as JSON, schema `form-check/1`, with the rectangle of each control in pixels of the form |
 
-Without `--html` and `--json` the findings are printed as text. The exit code is 0 with and without findings, 1 when the check could not run, 2 for a wrong call, a missing index
-or an unknown form, 3 for an unknown flag.
+Without `--html` and `--json` the findings are printed as text. The exit code is 0 with and without findings, 1 when the check could not run, 2 for a wrong call, a missing index,
+an unknown form, or a form that was not read to its end, 3 for an unknown flag.
 
 ## Forms that cannot be read
 
@@ -94,7 +94,16 @@ own way. Since 2.11 they are named with the reason, in the text (`not judged:`),
   not judged: NoFont: font No Such Font 77 is not installed on this machine
 ```
 
-This covers the rules for cut texts, for labels under other controls and for controls outside their parent. Kinds of controls that no rule looks at are not listed.
+The text and the page name the first five controls of a reason, the JSON all of them. This covers the rules for cut texts, for overlaps and for controls outside their parent. Kinds of
+controls that no rule looks at are not listed.
+
+A line with the totals says how much of the forms was looked at (in the JSON: `texts`, with all reasons):
+
+```text
+texts: 13 measured, 9 compared in height only (data, or a text the program sets), 12 not measured (5: code sets its size; 4: ...)
+```
+
+*Compared in height only* means: what will stand there is not known, but a line of the font must fit. *Not measured* is the number to look at before you trust a report without findings.
 
 ## Which rules
 

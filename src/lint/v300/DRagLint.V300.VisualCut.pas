@@ -359,6 +359,9 @@ begin
   var Name:= if pObj.Key <> '' then pObj.Key else pObj.ClsName;
   if MatchStr(RULE_TEXT_CUT, FRules) then
   begin
+    { a size in the file says that it is a control; a menu item has none }
+    if (pObj.Facts.Role = vrUnknown) and pObj.Has('Width') and (pObj.Text('Caption') <> '') then
+      pLook.AddNotJudged(RULE_TEXT_CUT, pObj, Format('the kind of %s is not known, its text was not measured', [pObj.ClsName]));
     var Line:= TVisualFieldText.OfLine(FRun.Meter, pObj, Pixels.Value, LimitOf(FRun, RULE_TEXT_CUT));
     if Line.Text <> '' then { the text is not known anyway }
       Line.NotJudged:= TVisualRun.InWords(FRun.ChangesInCode(pForm, pObj, LOOK_CHANGES - [ccText]));

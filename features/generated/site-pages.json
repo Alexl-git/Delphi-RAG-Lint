@@ -616,7 +616,7 @@
     "version": "2.8.0"
   },
   "features/form-check.md": {
-    "hash": "d77d3a06a33c6b1a4bf4ab91dafd4c65d3286894dabae93a2607ce86d3af008a",
+    "hash": "a015e0360c1f009717d7c0e946d3ba220b239465246ce2c7c4fa9930b80d9480",
     "version": "2.10.0"
   },
   "features/form-no-ui-path.md": {
@@ -1936,15 +1936,15 @@
     "version": "2.9.0"
   },
   "features/v300-visual-category.md": {
-    "hash": "a71b2273dd4d85a7a7f342c04fe7b6693ec2a3d64bfe3241120c63b189b2bb29",
-    "version": "2.9.0"
+    "hash": "2978060e902d0f8fc583315cb89d6f17ac0560507cb71173e9cea4b297853124",
+    "version": "2.10.0"
   },
   "features/v300-visual-colours.md": {
     "hash": "a750bcade1607715f6b2056a09448093c239b68f99a9b3e02a435c2142e8dad6",
     "version": "2.10.0"
   },
   "features/v300-visual-cut.md": {
-    "hash": "1eb258ca8209db13a2cf43a12e90a416f836f4e528d4676ac394f1844f99dcc2",
+    "hash": "45f80a8e9f8f9c1b6b294867463092a47871da02914e59a728fae96288ab8417",
     "version": "2.10.0"
   },
   "features/v300-visual-ideas.md": {
@@ -1956,7 +1956,7 @@
     "version": "2.10.0"
   },
   "features/v300-visual-overlap.md": {
-    "hash": "fb241c8a91ab0878c0385496074aecd7c9caaf690ca9e8460ee95af467741425",
+    "hash": "a745594d6c0766bfb828e709d84238fbc098907b2de71e1e83fe27bfa1c7f372",
     "version": "2.10.0"
   },
   "features/verify-before-write.md": {

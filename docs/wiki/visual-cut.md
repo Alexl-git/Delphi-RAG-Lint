@@ -33,6 +33,7 @@ The cause is the font size when the text fits with the font of the parent, a con
 * Since 2.11 a TEdit, TMaskEdit, TDBEdit and TDBText are judged in height only: what the user or the data will put in is not known. An edit field that takes its height from its font
   (`AutoSize` with a border) is never too low.
 * Since 2.11 a TBitBtn or TSpeedButton with a picture is judged: picture, distance (`Spacing`) and text stand in the button as one block.
+* Since 2.11 a label of fixed size whose text is not known (code sets it, or the caption is a number, a time or a place holder) is judged in height too: a line of its font must fit.
 * The title of a grid column starts 3 pixels behind the edge of the column, 1 without column lines, and ends at the next column. Only columns stored in the form file are judged.
 * A single lost row or column of pixels is not reported. The option `smallest_cut` (default 2) changes that: `"params": {"dfm-text-cut": {"smallest_cut": 4}}` in the configuration.
 * With WordWrap a TButton, a check box, a radio button and a TcxLabel break a word that is longer than the line. A TLabel, a TStaticText, a TBitBtn and a TcxButton do not:
@@ -46,8 +47,8 @@ The computer that runs drag-lint measures. A font that is not installed there is
 
 What the form file does not tell stays unknown:
 
-* code sets the text, the font or the size, or hands the control to another routine;
-* the text is only a place holder: the name of the control, a time of day, a binding in braces, no letter at all;
+* code sets the font or the size, names the control in a `with` statement, or hands it to another routine. When code sets the text, only the width stays unknown;
+* the text is only a place holder: the name of the control, a time of day, a binding in braces, no letter at all, words set apart by three or more blanks. Again only the width;
 * the class was not measured. That holds for a descendant of a measured class too, because it can draw in its own way. Measured are TLabel, TStaticText, TButton, TBitBtn,
   TCheckBox, TRadioButton, TGroupBox, TRadioGroup, TcxLabel, TcxButton, TcxCheckBox and TcxGroupBox, since 2.11 also TSpeedButton, TEdit, TMaskEdit, TDBEdit, TDBText and TDBGrid.
   The grids of DevExpress and of other libraries were not measured;
@@ -55,7 +56,9 @@ What the form file does not tell stays unknown:
 * the project has a `TcxDefaultEditStyleController` that does not meet the conditions above, and the DevExpress control has no font of its own;
 * the form file cannot be read, for example a template with two forms.
 
-Without a library index the default of `AutoSize` is unknown, and most labels are not judged.
+Without a library index the usual controls of the VCL are judged as with one; before 2.11 most labels were not. Classes of other libraries need the index.
+
+[Form Check](form-check) counts the texts that it measured and names the reason for each one that it did not.
 
 ## Measured on real forms
 
