@@ -42,6 +42,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `self-assignment` in lint-all also finds a property and its own field of the same object: `with Dest as TNote do Text := FText` copies nothing, and `FCode := Code` loses the parameter `ACode`. `--fix` leaves these alone.
 - One conversion of the text of an edit has one finding: with `input-text-not-checked` on, `unchecked-conversion` leaves it out. A review mark for `unconnected-control` or `unchecked-conversion` written before 2.11 holds for the newer rule.
 - Fewer false findings: code that the build leaves out, float comparisons of stored copies, flags that say a variable is set, deletes behind an exists check, objects that a method hands back.
+- `uses-movable-to-implementation` no longer calls a move only possible because of a member: `TextHeight` inside `with Canvas do` is found before a function
+  of that name in any unit. Such a move is sure again, and the fix makes it.
 
 ### Colours
 - New command `form-colours`: a fixed white, black or light grey that stands for the window, the text or the face of a control becomes `clWindow`, `clWindowText` or `clBtnFace`, in form files and with `--code` in units. It shows a preview; `--apply` writes with a backup, `--undo` takes it back. A colour that means something, one that code reads and one whose surroundings are not known stay, each with its reason (`--all`). A program with a VCL style and controls with a DevExpress skin are named, not changed.
