@@ -273,7 +273,6 @@ extract-constant	0	any
 fan-in	0	any
 fan-out	0	any
 feature-envy	0	any
-field-accessor-unsupported	0	any
 field-by-name-in-loop	33	fix
 field-could-be-local	0	any
 field-created-not-freed	0	any

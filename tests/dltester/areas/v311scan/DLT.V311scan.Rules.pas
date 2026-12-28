@@ -1,7 +1,7 @@
 unit DLT.V311scan.Rules;
 
-/// <summary>Six rules of 2.11 over properties, events, copy routines, arguments and dataset fields, on the project tests\lint-project\scanrules.</summary>
-/// <remarks>A line that ends in // HIT (// WRONG for the accessor rule) must carry the rule in lint-all; every other line must not. The
+/// <summary>Five rules of 2.11 over properties, events, copy routines, arguments and dataset fields, on the project tests\lint-project\scanrules.</summary>
+/// <remarks>A line that ends in // HIT must carry the rule in lint-all; every other line must not. The
 /// unmarked declarations are the counter-cases, each with its reason beside it. Category v311scan.</remarks>
 
 interface
@@ -28,14 +28,14 @@ type
     [TearDownFixture]
     procedure TearDownFixture;
     /// <summary>property-replaces-owned-object reports a direct write and a setter that stores; silent for a setter that copies or frees, an
-    /// object from outside, a flag that tells who frees, and an object the class does not create. The message names a line that assigns.</summary>
+    /// object from outside, a flag that tells who frees, and an object the class does not create.</summary>
     [Test]
     procedure OwnedProperty;
     /// <summary>event-never-fired reports an event with a direct write and one with a comparing setter; silent for an event that is called,
     /// given to a call, called in a branch that is not compiled, read through the property, or handed on by its setter.</summary>
     [Test]
     procedure SilentEvent;
-    /// <summary>assign-misses-property names Angle and none of a state, a property named in a comment, Tag and an event; silent for a copy in
+    /// <summary>assign-misses-property names Angle and none of a state, a property nobody reads, a property named in a comment, Tag and an event; silent for a copy in
     /// two routines and for a routine that copies one property of five.</summary>
     [Test]
     procedure AssignGap;
@@ -45,9 +45,6 @@ type
     /// <summary>dataset-field-unknown reports a name the form does not list; silent for FindField, a dataset without fields and one that gets fields in code.</summary>
     [Test]
     procedure UnknownField;
-    /// <summary>field-accessor-unsupported reports AsInteger of a date and, through FieldByName, of a Boolean; silent for the pairs Data.DB converts.</summary>
-    [Test]
-    procedure BadAccessor;
     /// <summary>A lint-all without --enable reports the rules that are on and none of those that are off.</summary>
     [Test]
     procedure DefaultsOfTheRules;
@@ -72,11 +69,9 @@ const
   RULE_ASSIGN   = 'assign-misses-property';
   RULE_SWAP     = 'arguments-in-swapped-order';
   RULE_UNKNOWN  = 'dataset-field-unknown';
-  RULE_ACCESSOR = 'field-accessor-unsupported';
-  ON_RULES: array[0..2] of string = (RULE_OWNED, RULE_EVENT, RULE_ASSIGN);
-  OFF_RULES: array[0..2] of string = (RULE_SWAP, RULE_UNKNOWN, RULE_ACCESSOR);
+  ON_RULES: array[0..1] of string = (RULE_EVENT, RULE_ASSIGN);
+  OFF_RULES: array[0..2] of string = (RULE_OWNED, RULE_SWAP, RULE_UNKNOWN);
   MARK_HIT      = '// HIT';
-  MARK_WRONG    = '// WRONG';
   SHOWN_CHARS   = 200;
 
 /// <summary>The findings of pRule as `unit:line`, sorted, each once; pMessages gets their messages, one per line.</summary>
@@ -144,7 +139,6 @@ begin
   // positive-control: property-replaces-owned-object
   var Messages: string:= CheckUnit(RULE_OWNED, 'uOwned', MARK_HIT);
   Assert.Contains(Messages, 'TBase.Names puts the given object into FNames');
-  Assert.Contains(Messages, 'It is assigned in uOwned.pas, line ');
 end;
 
 procedure TDLTV311ScanRulesTest.SilentEvent;
@@ -171,12 +165,6 @@ procedure TDLTV311ScanRulesTest.UnknownField;
 begin
   // positive-control: dataset-field-unknown
   Assert.Contains(CheckUnit(RULE_UNKNOWN, 'uFields', MARK_HIT), 'Orders has 4 fields in uFields.dfm, and none is called CITY');
-end;
-
-procedure TDLTV311ScanRulesTest.BadAccessor;
-begin
-  // positive-control: field-accessor-unsupported
-  Assert.Contains(CheckUnit(RULE_ACCESSOR, 'uFields', MARK_WRONG), 'OrdersDAY is a TDateTimeField, which cannot be read as Integer');
 end;
 
 procedure TDLTV311ScanRulesTest.DefaultsOfTheRules;

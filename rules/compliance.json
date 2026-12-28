@@ -267,7 +267,6 @@
   "fan-in": {},
   "fan-out": {"cwe": ["CWE-1048"]},
   "feature-envy": {"cwe": ["CWE-1090"]},
-  "field-accessor-unsupported": {},
   "field-by-name-in-loop": {"cwe": ["CWE-1050"], "weak": ["CWE-1050"]},
   "field-could-be-local": {},
   "field-created-not-freed": {"cwe": ["CWE-401"], "cert": ["MEM31-C"], "misra": ["MISRA-C-2012-R22.1"], "weak": ["MISRA-C-2012-R22.1"]},

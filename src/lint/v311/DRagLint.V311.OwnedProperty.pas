@@ -45,8 +45,7 @@ const
   FREE_AND_NIL = 'freeandnil';
   WORDS_THAT_RELEASE: array[0..4] of string = ('free', 'destroy', 'disposeof', 'freeandnil', 'assign');
   MSG = '%s.%s puts the given object into %s, but the class created the one that is there (%s) and frees whatever it finds at the end (%s): the first object is ' +
-    'lost, and the given one is freed twice.%s Copy the content with Assign, or make the property read-only';
-  MSG_USED = ' It is assigned in %s, line %d.';
+    'lost, and the given one is freed twice. Copy the content with Assign, or make the property read-only';
 
 type
   TOwnedRun = class
@@ -59,7 +58,6 @@ type
     function IsRelease(ARoutine: TPathRoutine; const ANode: TTSNode): Boolean;
     function IsOwned(const AProperty: TClassProperty; AFieldId: Int64; const AField: string; out ACreator, AReleaser: string): Boolean;
     function SetterField(const AProperty: TClassProperty; out AField: TFlowMember; out AAt: TMemberUse): Boolean;
-    function AssignedAt(const AProperty: TClassProperty): string;
   public
     constructor Create(AMembers: TClassMembers);
     function Run: TArray<TLintFinding>;
@@ -169,14 +167,6 @@ begin
   end;
 end;
 
-{ The first place of the project that assigns the property. }
-function TOwnedRun.AssignedAt(const AProperty: TClassProperty): string;
-begin
-  Result:= '';
-  for var LUse: TMemberUse in FMembers.UsesOf(AProperty.Id) do
-    if LUse.IsWrite then Exit(Format(MSG_USED, [ExtractFileName(LUse.Path), LUse.Line]));
-end;
-
 function TOwnedRun.Run: TArray<TLintFinding>;
 var
   LField: TFlowMember;
@@ -199,7 +189,7 @@ begin
     else if not SetterField(LProperty, LField, LAt) then Continue;
     if not IsOwned(LProperty, LField.Id, LField.Name, LCreator, LReleaser) then Continue;
     Result:= Result + [FMembers.Finding(RULE_OWNED_PROPERTY, V210_WARNING, LAt, if LProperty.WritesField then LProperty.Name else LField.Name,
-      LProperty.ClassName + '.' + LProperty.Name, Format(MSG, [LProperty.ClassName, LProperty.Name, LField.Name, LCreator, LReleaser, AssignedAt(LProperty)]))];
+      LProperty.ClassName + '.' + LProperty.Name, Format(MSG, [LProperty.ClassName, LProperty.Name, LField.Name, LCreator, LReleaser]))];
   end;
 end;
 

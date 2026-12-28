@@ -267,7 +267,6 @@
   "fan-in": {"type": "maintainability"},
   "fan-out": {"type": "reliability"},
   "feature-envy": {"type": "reliability"},
-  "field-accessor-unsupported": {"type": "reliability"},
   "field-by-name-in-loop": {"type": "reliability"},
   "field-could-be-local": {"type": "reliability"},
   "field-created-not-freed": {"type": "reliability"},

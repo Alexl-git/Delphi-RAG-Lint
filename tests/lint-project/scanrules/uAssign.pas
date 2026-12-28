@@ -17,6 +17,7 @@ type
     FAngle: Integer;
     FUsed: Integer;
     FNote: string;
+    FUnread: Integer;
     FTag: Integer;
     FHost: TPreviewControl;
     FMenu: TPopupMenu;
@@ -37,6 +38,8 @@ type
     { references: the copy may stand on another form }
     property Host: TPreviewControl read FHost write FHost;
     property Menu: TPopupMenu read FMenu write FMenu;
+    { nobody reads it }
+    property Unread: Integer read FUnread write FUnread;
     property Tag: Integer read FTag write FTag;
     property OnChange: TNotifyEvent read FOnChange write FOnChange;
   end;
@@ -91,7 +94,7 @@ end;
 
 procedure TFontData.Draw;
 begin
-  FUsed := FUsed + 1;
+  FUsed := FUsed + FAngle;
   if Assigned(FOnChange) then
     FOnChange(Self);
 end;

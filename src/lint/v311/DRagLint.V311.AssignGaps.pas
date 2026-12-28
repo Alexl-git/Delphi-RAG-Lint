@@ -3,7 +3,7 @@ unit DRagLint.V311.AssignGaps;
 { assign-misses-property: Assign, AssignTo, CopyFrom or Clone of a class copies most of its properties and leaves out one. The copy then keeps the
   value it had, which nobody sees.
 
-  PROOF. Only properties count that others can read and write and that stand on a field of the class. The body copies at least ASSIGN_MIN of
+  PROOF. Some routine reads the missing property: without that nobody sees the difference. Only properties count that others can read and write and that stand on a field of the class. The body copies at least ASSIGN_MIN of
   them and more than it leaves out. A property counts as copied when the body, a comment in it, or a method of the class that the body calls has its
   name or the name of its field, and when the setter of a copied property writes its field.
 
@@ -61,6 +61,7 @@ type
     function IsSetting(const AProperty: TClassProperty): Boolean;
     function IsReference(const ATypeName: string): Boolean;
     function IsState(const AProperty: TClassProperty): Boolean;
+    function IsRead(const AProperty: TClassProperty): Boolean;
     function RawText(ARoutine: TPathRoutine): string;
     function CopiedText(ARoutine: TPathRoutine; AClassId: Int64): string;
     function Look(ARoutine: TPathRoutine; const AShort: string; AClassId: Int64; out AFinding: TLintFinding): Boolean;
@@ -148,6 +149,19 @@ begin
   Result:= False;
 end;
 
+{ Some routine works with the value; the constructor, the setter and the copy routines do not count. }
+function TGapRun.IsRead(const AProperty: TClassProperty): Boolean;
+var
+  LRoutine: TPathRoutine;
+begin
+  for var LUse: TMemberUse in FMembers.UsesOf(AProperty.ReadId) + FMembers.UsesOf(AProperty.Id) do
+  begin
+    if LUse.IsWrite or LUse.IsDeclaration or (LUse.RoutineId = 0) or (LUse.RoutineId = AProperty.WriteId) then Continue;
+    if FScope.Paths.Find(LUse.RoutineId, LRoutine) and not IsCopyRoutine(LRoutine) and not StartsText('Create', ShortNameOf(LRoutine)) then Exit(True);
+  end;
+  Result:= False;
+end;
+
 { The body as written, with its comments. }
 function TGapRun.RawText(ARoutine: TPathRoutine): string;
 begin
@@ -184,7 +198,7 @@ begin
   var LCopied: Integer:= 0;
   for var LProperty: TClassProperty in LList do
     if (FindWord(LText, LowerCase(LProperty.Name)) >= 0) or (FindWord(LText, LowerCase(LProperty.ReadName)) >= 0) then Inc(LCopied)
-    else if not IsState(LProperty) then LMissing:= LMissing + [LProperty.Name];
+    else if not IsState(LProperty) and IsRead(LProperty) then LMissing:= LMissing + [LProperty.Name];
   if (LMissing = nil) or (LCopied < ASSIGN_MIN) or (LCopied <= Length(LMissing)) then Exit;
   var LAt: TMemberUse:= Default(TMemberUse);
   LAt.Path:= ARoutine.Path;
