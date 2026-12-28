@@ -161,8 +161,8 @@ begin
     Exit;
   end;
   var Dialog: string;
-  if IsCommand and pWants(RULE_NO_ELLIPSIS) and not Caption.EndsWith('.') and not Caption.EndsWith(#$2026) and TRegEx.IsMatch(Caption, '[A-Za-z]{2}') and
-    (pObj.Children.Count = 0) and not FCode.Sets(pForm, pObj, ['caption']) and AsksForFile(pForm, pObj, Dialog) then
+  var EndsPlain:= TRegEx.IsMatch(Caption, '[A-Za-z]{2}') and not TRegEx.IsMatch(Caption, '[.\x{2026}]\z');
+  if IsCommand and EndsPlain and pWants(RULE_NO_ELLIPSIS) and (pObj.Children.Count = 0) and not FCode.Sets(pForm, pObj, ['caption']) and AsksForFile(pForm, pObj, Dialog) then
     FReport(RULE_NO_ELLIPSIS, pForm, pObj.Line, Format('%s ("%s") starts with %s, where the user can still cancel: "%s..." says so.',
       [pObj.Key, Short(Caption), Dialog, Short(Caption)]));
 end;
@@ -198,6 +198,14 @@ begin
   Result:= (Dialog <> nil) and TRegEx.IsMatch(Dialog.ClsName, '(?:Open|Save|Colou?r|Font|Print|Printer|Page|File|Folder|Directory|Picture)\w*(?:Dialog|Dlg)$', [roIgnoreCase]);
 end;
 
+{ Do the control and the command do the same: one caption, one action or one handler? }
+function IsSameCommand(const pObj, pCommand: TVisualObject): Boolean;
+begin
+  var Handler:= pObj.Text('OnClick');
+  Result:= SameText(Short(pObj.Text('Caption')), Short(pCommand.Text('Caption'))) or SameText(pObj.Text('Action'), pCommand.ObjName) or
+    ((Handler <> '') and SameText(Handler, pCommand.Text(if IsAction(pCommand) then 'OnExecute' else 'OnClick')));
+end;
+
 { The control or menu of the menu bar whose caption underlines the letter and that does something else; '' when there is none. }
 function UnderlinedFor(const pForm: TVisualForm; const pCommand: TVisualObject; pLetter: Char): string;
 begin
@@ -205,10 +213,9 @@ begin
   for var Obj in pForm.Objects do
   begin
     var OnBar: Boolean:= IsMenuItem(Obj) and (Obj.Parent <> nil) and SameText(Obj.Parent.ClsName, 'TMainMenu');
-    if (Obj <> pCommand) and ((Obj.Shown = vsShown) or OnBar) and not IsHidden(Obj) and ContainsText(Obj.Text('Caption').Replace('&&', ''), '&' + pLetter) then
-      if not SameText(Short(Obj.Text('Caption')), Short(pCommand.Text('Caption'))) and not SameText(Obj.Text('Action'), pCommand.ObjName) and
-        ((Obj.Text('OnClick') = '') or not SameText(Obj.Text('OnClick'), pCommand.Text(if IsAction(pCommand) then 'OnExecute' else 'OnClick'))) then
-        Exit(Format('%s ("%s")', [Obj.Key, Short(Obj.Text('Caption'))]));
+    var IsSeen: Boolean:= (OnBar or (Obj.Shown = vsShown)) and not IsHidden(Obj);
+    if IsSeen and (Obj <> pCommand) and ContainsText(Obj.Text('Caption').Replace('&&', ''), '&' + pLetter) and not IsSameCommand(Obj, pCommand) then
+      Exit(Format('%s ("%s")', [Obj.Key, Short(Obj.Text('Caption'))]));
   end;
 end;
 

@@ -46,7 +46,7 @@ const
   'K3');
   CHECKS: array[0..2] of string = (
   'K1 .dpk accepted, JSON with ''missing'' (exit 0)',
-  'K2 PkgB (in contains, not in the .dproj) is missing',
+  'K2 PkgC (used by PkgB, in neither list) is missing; PkgB (in contains) is not',
   'K3 --apply on a .dpk writes nothing');
 
 
@@ -63,7 +63,8 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4e4reconciledpk');
   try
     TT4.Stub(Fx, 'PkgA');
-    TT4.Stub(Fx, 'PkgB');
+    Fx.Put('PkgB.pas', TT4.L(['unit PkgB;', 'interface', 'uses PkgC;', 'implementation', 'end.']));
+    TT4.Stub(Fx, 'PkgC');
     Fx.Put('P.dpk', TT4.L(['package P;', 'requires', '  rtl;', 'contains', '  PkgA in ''PkgA.pas'',', '  PkgB in ''PkgB.pas'';', 'end.']));
     Fx.Put('P.dproj', TT4.Dproj('', '', '<DCCReference Include="PkgA.pas"/>'));
     var Before: string:= TT4.Hashes(Fx.Work);
@@ -71,7 +72,8 @@ begin
     var J: TJSONValue:= TT4.Json(R.StdOut);
     try
       Chk('K1', (R.ExitCode = 0) and (J <> nil) and (J.FindValue('missing') <> nil), 'exit ' + IntToStr(R.ExitCode) + ', json ' + BoolToStr(J <> nil, True));
-      Chk('K2', (J <> nil) and ContainsText(TT4.MemberText(J, 'missing'), 'PkgB'), TT4.MemberText(J, 'missing'));
+      { 2.10: the contains clause lists the members of a package, as the uses clause of a program does }
+      Chk('K2', (J <> nil) and (TT4.CountWith(J, 'missing', 'unit', 'PkgC') = 1) and (TT4.CountWith(J, 'missing', 'unit', 'PkgB') = 0), TT4.MemberText(J, 'missing'));
     finally
       J.Free;
     end;

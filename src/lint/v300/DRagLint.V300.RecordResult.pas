@@ -84,12 +84,12 @@ type
 
   TRecordRow = class
   public
-    Name, Path: string;          // dl:ok public-field -- REVIEWED 2026-12-27 a row that Load fills
-    LineFrom, LineTo: Integer;   // dl:ok public-field -- REVIEWED 2026-12-27 a row that Load fills
-    IsOut: Boolean;              // dl:ok public-field -- REVIEWED 2026-12-27 declared twice, a variant part, or an own Initialize
-    IsChecked: Boolean;          // dl:ok public-field -- REVIEWED 2026-12-27 the source was looked at for a variant part
-    Fields: TArray<TRecordField>;  // dl:ok public-field -- REVIEWED 2026-12-27 the fields whose memory is not cleared
-    Names: TArray<string>;       // dl:ok public-field -- REVIEWED 2026-12-27 every field
+    Name, Path: string;          // a row that Load fills
+    LineFrom, LineTo: Integer;   // a row that Load fills
+    IsOut: Boolean;              // declared twice, a variant part, or an own Initialize
+    IsChecked: Boolean;          // the source was looked at for a variant part
+    Fields: TArray<TRecordField>;  // the fields whose memory is not cleared
+    Names: TArray<string>;       // every field
   end;
 
   TReader = record
@@ -125,8 +125,8 @@ type
     FTypes: TDictionary<Int64, string>;   { function -> result type, lower case }
     FConstant, FEnumValue, FResultField: TRegEx;
     procedure Load;
-    procedure AddField(const ARow: TArray<string>; ALast: TRecordRow);
-    function IsUsable(ARecord: TRecordRow): Boolean;
+    class procedure AddField(const ARow: TArray<string>; ALast: TRecordRow);
+    class function IsUsable(ARecord: TRecordRow): Boolean;
     function TagsOf(ARoutine: TPathRoutine; out AOthers: Integer): TArray<string>;
     procedure NoteTags(ARoutine: TPathRoutine; ARecord: TRecordRow);
     function IsTagged(ARoutine: TPathRoutine; ARecord: TRecordRow; AMissing: Integer; AIsNever: Boolean): Boolean;
@@ -256,7 +256,7 @@ begin
   inherited Destroy;
 end;
 
-procedure TRecordResultRun.AddField(const ARow: TArray<string>; ALast: TRecordRow);
+class procedure TRecordResultRun.AddField(const ARow: TArray<string>; ALast: TRecordRow);
 begin
   if ARow[5] <> KIND_FIELD then
   begin
@@ -324,7 +324,7 @@ begin
 end;
 
 { The fields of a variant part share memory: one assignment sets several. }
-function TRecordResultRun.IsUsable(ARecord: TRecordRow): Boolean;
+class function TRecordResultRun.IsUsable(ARecord: TRecordRow): Boolean;
 begin
   if not (ARecord.IsChecked or ARecord.IsOut) then
   begin
@@ -344,6 +344,7 @@ var
   LFirst: string;
 begin
   LFirst:= '';
+  LShown:= Default(TReader);
   for var I: Integer:= 0 to High(ASet) do
   begin
     if ASet[I] or not FReaders.TryGetValue(ARecord.Fields[I].Id, LReader) then Continue;

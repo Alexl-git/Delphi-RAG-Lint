@@ -155,6 +155,7 @@ uses
   System.StrUtils,
   Winapi.PsAPI,
   Winapi.Windows,
+  DRagLint.CLI.RuleWatch,
   DRagLint.CLI.Support,
   DRagLint.Core.ControlChannel,
   DRagLint.Core.DirWalk,
@@ -517,7 +518,6 @@ begin
   Totals.Typed      := TypedCounts;
   Totals.TypedRan   := TypedRulesRan;
   Totals.SchemaSaid := SchemaReportSaid;
-  Totals.Budget     := RuleBudgetTally;
   FWriter.Finish(Totals);
 end;
 
@@ -661,7 +661,6 @@ begin
     AddTypedCounts(Totals.Typed);
     if Totals.TypedRan then NoteTypedRulesRan;
     if Totals.SchemaSaid then NoteSchemaReportSaid;
-    AddRuleBudgetTally(Totals.Budget);
     ATimer.AddProcessorTime(Totals.CpuSeconds);
     DocSeconds:= DocSeconds + Totals.DocSeconds;
     PhaseSeconds:= PhaseSeconds + Totals.PhaseSeconds;
@@ -702,21 +701,27 @@ begin
   end;
 end;
 
-{ One file that ends a scan process must not cost the report: the scan is done again without it. }
+{ One file that ends a scan process, or one rule that never comes back, must not cost the report: the scan is done again without it. }
 function ScanWithoutFatalFiles(const ASetup: TPoolSetup): TPoolOutcome;
 begin
   Result:= Default(TPoolOutcome);
   var Setup: TPoolSetup:= ASetup;
-  for var Number: Integer:= 1 to MAX_TRIES do
+  var Number: Integer:= 0;
+  while Length(Setup.Plan.Fatal) < MAX_TRIES do
   begin
+    Inc(Number);
     Setup.Folder:= TPath.Combine(ASetup.Folder, Number.ToString);
     CreateFolderIfMissing(Setup.Folder);
     Result:= RunScanPool(Setup);
+    if Result.Standstill.Rules <> nil then
+    begin
+      if not LeaveOutAndSay(Result.Standstill) then Exit;
+      Continue;
+    end;
     if Result.Fatal.Path = '' then Exit;
     Setup.Plan.Fatal:= Setup.Plan.Fatal + [Result.Fatal];
   end;
 end;
-
 function ScanInProcesses(AJobs: Integer; const APlan: TScanPlan; const AFindings: TList<TLintFinding>;
   const ALinter: TLinter; const ATimer: ILintPhaseTimer; const AOnProgress: TProc<Integer, string>): TPooledScan;
 begin

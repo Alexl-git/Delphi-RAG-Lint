@@ -38,7 +38,7 @@ uses
   DRagLint.CLI.HelpText,
   DRagLint.CLI.Support,
   DRagLint.Report.FormCheckHtml,
-  DRagLint.Report.FormCheckName,
+  DRagLint.Report.FormCheckName,  // dl:unit DRagLint.Report.FormCheckName accepted -- the names of these constants belong to that unit
   DRagLint.Report.FormCheck,
   DRagLint.Visual.Simulate;
 

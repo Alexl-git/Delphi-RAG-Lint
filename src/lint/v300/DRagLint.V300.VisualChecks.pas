@@ -21,9 +21,9 @@ function VisualCheckRules: TArray<string>;
 implementation
 
 uses
-  DRagLint.V300.VisualCut,
-  DRagLint.V300.VisualOutside,
-  DRagLint.V300.VisualOverlap;
+  DRagLint.V300.VisualCut,  // dl:unit DRagLint.V300.VisualCut accepted -- the names of these constants belong to that unit
+  DRagLint.V300.VisualOutside,  // dl:unit DRagLint.V300.VisualOutside accepted -- the names of these constants belong to that unit
+  DRagLint.V300.VisualOverlap;  // dl:unit DRagLint.V300.VisualOverlap accepted -- the names of these constants belong to that unit
 
 function AllVisualChecks(const pRun: TVisualRun): TArray<IVisualCheck>;
 begin

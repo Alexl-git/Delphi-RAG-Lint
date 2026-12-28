@@ -2572,9 +2572,9 @@ end
 
 The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
 
-Yellow on light grey is there, but nobody reads it.
+Yellow on light grey is there, but nobody reads it. All 205 findings in 25 sets of real code were read: 183 (89 %) were right and worth a change, 24 of them white headings on the grey of Windows.
 
-Default: OFF, hint.
+Default: ON, hint.
 
 **Wrong**
 

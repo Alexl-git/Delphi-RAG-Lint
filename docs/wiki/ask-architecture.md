@@ -30,6 +30,9 @@ Every project unit grouped into a zone per SOURCE DIRECTORY, the cross-zone `use
 
 Rows per zone (default 6); externals can be left out.
 
+`--cap N` bounds the zones drawn (default 16): the largest ones stay, and the chart says how many zones and links are not
+drawn. The links that run against the layers are listed up to 12, with the number of the others.
+
 ## Read it carefully
 
 Zones are directories because most Delphi projects have no namespace layering to read. On a large project the full picture is dense by nature -- for a readable view of one layer, ask [`deps`](ask-deps) on a unit in it (see the sample there).

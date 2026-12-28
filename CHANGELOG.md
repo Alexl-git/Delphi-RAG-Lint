@@ -13,14 +13,23 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.10.0 -- unreleased
 
+### Read this first
+- **Every index is built again, once:** 2.10 reads more from the sources and binds more names than 2.9. The first `lint` or `index` of a project does it; for the platform libraries use `drag-lint > Index & Maintenance > Rebuild Library Index`.
+- **New ORM units have binary streams only**; `--stream-form both` writes the older form too. See "Field repository and ORM generator".
+- 818 rules in 23 categories, 476 on by default (2.9.0: 796 in 22, 468 on). No rule was removed or switched off.
+- Repaired faults of 2.9.0: rules skipped for a whole file, and `--apply` together with `--dry-run` wrote the files. See "Fixes".
+
 ### Rules
 - Six new rules from faults of our own: `result-record-field-not-set` (a function returns a record with a field it never set), `non-ascii-literal-in-ansi-file` (a text that changes with the code page of the computer that compiles), `comment-in-form-file` and `modal-window-in-synchronize` are on; `dataset-event-reenters` and `regex-compiled-per-call` are off.
 - Seven new rules for colours that break a dark style or skin. One is on: `dfm-colour-half-pair` reports a fixed background without a fixed text colour, or the reverse. Off: `dfm-colour-pair-mixed`, `dfm-colour-ignored-by-style`, `dfm-skin-differs`, `colour-fixed-in-code`, `paint-colour-half-pair`, `paint-colour-not-styled`. `dfm-colour-fixed` now names the system colour that fits; `dfm-text-low-contrast` uses 4.5 : 1 for text of normal size.
+- `dfm-text-low-contrast` is on: 183 of the 205 findings read were right.
+- `dfm-event-handler-missing` and `form-field-type-mismatch` report on real forms. With a library index that holds the VCL and FireMonkey they found two classes of each name and stayed silent.
 - `object-leak` finds a leaked object of a well-known RTL / VCL class without a platform library index; projects of old Delphi versions had no leak finding at all.
 - `datamodule-form-global` knows the DevExpress and JEDI form bases without a library; `read-never-assigned` knows `Application.CreateForm`; `with-on-temporary` knows that a component with an owner is owned; a routine that frees its parameter by `with L do Free` takes it.
 - The note "no platform library" names eight more rules as degraded, `object-leak` among them.
 
 ### Small repairs
+- `ui-call-in-console-or-service` and `ui-call-reachable-in-console-or-service` end on very large code; before, a run over the RTL did not. `member-could-be-private` needs about a fifth of the time there.
 - A comment block that is written again keeps the line ends of its old lines in a file with mixed ends (`document`, `doc-drift`, `missing-doc`, `doc-engine-refresh`).
 - `repo gen-param-array` writes its block with the line ends of the unit.
 - `change-signature`, `create-overload`, `extract-interface`, `extract-superclass`, `move-member` and `rename` take names with letters outside ASCII, in ANSI, UTF-8 and UTF-16 files. `rename` refuses when such a name is also written in another case.
@@ -39,9 +48,32 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `lint-all --companion-db <db>` (repeatable): `speculative-generality` also looks for heirs in the index of the test program, so an interface whose second implementor is a test double is not reported.
 - Language server beside DelphiLSP: when you change the project, the note about its index appears at once; before, it waited for the next opened file.
 
+### Time limit of a rule
+- `lint`, `lint-all`: the time limit of a rule counts processor time, so a busy machine gives the same findings as an idle one. A rule that never ends is ended and named, and the rest of the report is complete.
+- **Changes that scripts will notice:** the count line of `lint`, `lint-all` and the MCP tool names the rules that failed or were stopped, and the files (`-- incomplete: ...`). The words "N rule call(s) failed" are gone, and "0 finding(s)" no longer stands alone when a rule did not run.
+- `allow` keeps no backup and refuses `--no-backup` (exit code 2); until 2.9.0 the flag was accepted and did nothing.
+- Editor: a file whose full check gave no answer in time says so at its top (`full-check-missing`).
+
+### Old programs
+- `lint-all`: a project that has only a `.dpr` reports the folder of the `.dpr` and the folders of the units it names with a path, leaves out what only a search path finds and says how many. `--own-root <folder>` adds a folder.
+- Profile `legacy` for old programs: 34 rules of pure style are off. `"profile": "legacy"` in `drag-lint-lint.json`, or the Use box on the Lint rules page, makes it the profile of every run.
+- **Change that scripts will notice:** a profile name that does not exist (`--profile`, `lint.profile`, `"profile"`) ends the run with exit code 2 and the list of known names. It was ignored.
+- `lint-all`: a text report with more than 1,000 findings ends with one line of advice (`--no-tips`: none).
+
+### Charts and reports
+- `ask round-trip --mode data-flow` is drawn in the lanes client, pipe, server and database, with a marked start and the two ways apart.
+- Every chart says what it leaves out; the documented defaults of `--cap` are the real ones; fixed texts about one project are gone.
+- Drawn anew: `main-sequence`, `hotspots`, `findings-map`, `cycles`, `implementors`, `architecture`. Labels, boxes and arrows keep apart.
+- `ask who-writes`: `Inc`, `Dec`, `Include`, `Exclude` and arguments for `out` and `var` parameters count.
+- `ask feeds-from` reaches the table a dataset names in the form file; code maps draw `triggers` links (`Post` to `AfterPost`, `PostMessage`, timers).
+- `graph --format html` is a page to read, with a search field. **Changes that scripts will notice:** `graph --format dot` and `--render` draw 60 units and 180 arrows at most (`--node-limit N`, 0 = all), `report --format dot` 30 folders (`--limit N`).
+- `ask` answers without Graphviz, with exit code 0; only the picture is missing, and the answer says so. A Graphviz path that was set and does not exist stays an error.
+- `facts.json` lists events only for the question that reads them.
+- RAD Studio: the chart window opens at about half the monitor and remembers its place.
+
 ### Forms (Form Check)
 - New rules `dfm-text-cut` and `dfm-caption-cut` (category `visual`, off, lint-all only): the text of a label, button, check box, radio button or group box is larger than its control. The finding names the size of the text and of the room, the font and the cause.
-- Four more rules for forms, lint-all only: `dfm-accelerator-twice` (two controls with the same Alt key in different containers), `dfm-text-low-contrast` (a text close to the colour of its background), `dfm-colour-fixed` (colours that do not follow Windows) and `dfm-mixed-fonts` (several fonts on one form). The first is on, the others are off.
+- Four more rules for forms, lint-all only: `dfm-accelerator-twice` (two controls with the same Alt key in different containers), `dfm-text-low-contrast` (a text close to the colour of its background), `dfm-colour-fixed` (colours that do not follow Windows) and `dfm-mixed-fonts` (several fonts on one form). The first two are on, the others are off.
 - New rules `dfm-label-overlap` and `dfm-controls-same-place`; `dfm-control-overlap` is rebuilt: it reads the drawn text and what the classes are, reports narrow strips only, and runs in lint-all only. All off.
 - New rule `dfm-control-outside-parent` (on, lint-all only): a control reaches past the edge of its parent, or lies wholly outside it, on a side where a larger window cannot show the rest.
 - The Tab order and label accelerator form rules are now in the category `visual` (were in `bug-patterns`). Ids and defaults are unchanged.
@@ -78,6 +110,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `update-orm` over units of 2.8: a domain binding of a column whose property got another name in 2.9 (`MODIFIED` is `MODIFIED_2` now) was lost without a word. The units are left as they are and the output names the column and the option that keeps the binding.
 - `update-orm` without an index (`--db`): a unit that gets its first bytes, time stamp or list column gets the unit of that type in its `uses` clause; without it the unit did not compile. A `uses` clause that a section did not have is written right after `interface` or `implementation`, not behind the first declaration.
 - `repo gen-param-array` is repeatable. Every run added its block once more; now the block stands between two `// region DL-PARAM-ARRAY` lines. The same input changes nothing (`up-to-date`), another input replaces the block, and a block you changed by hand is kept (`edited-block`, exit 1). Copies without marks that earlier versions left become one block.
+- `repo update-orm` keeps the line ends of a unit. In a unit with LF ends the rewritten regions got CRLF, sometimes with an empty line more; now every old line keeps its end and a new line takes the usual one of the unit.
+- Folders whose names have letters outside ASCII: the journal of `repo regen-build` and the manifest of a generator run keep the letters. Before, `--discard` refused such a target and `repo restore --run` called the units unchanged and undid nothing. Files of older versions are still read; where a letter is lost the message says so and nothing is deleted. `restore` also refuses an entry whose folder is gone.
+- `gen-orm` and `gen-dataservice` say when they could not check the base units for the binary form, because these are in none of the folders of the run (`unchecked_base_units` in `--json`).
 
 ### Language server
 - With `--full-rules` the server shows the findings of its own quick pass at once and replaces them when the full check is done. Before, the quick pass was made and thrown away.
@@ -103,6 +138,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `packed set of` is read, and so is a unit whose last lines stand in an include file: before, both lost symbols.
 - Record types nested hundreds deep need 46 MB while indexing instead of 1.7 GB.
 - Faster on large code: long chains of literals while indexing, `mutable-global-variable` with many variables, `implicit-package-import` with many packages, `missing-doc`, `uses-movable-to-implementation`.
+- Long `else if` chains take the same time in every run.
 - Hover on a common name (`BeginUpdate`: thousands of calls) sends the callers the card can show (200), not all of them; the answer was up to 1.8 MB.
 - Hover on a function without parameters shows its result type; the header no longer has two colons (`Amount: : Double`).
 - RAD Studio: a changed file is loaded again from the message loop, so an open editor cannot stop the reload.
@@ -117,7 +153,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `write-only-local`: the fix takes the comment that speaks of the deleted store alone. `extract-interface --own-unit` keeps the line end of every line it does not change.
 - Font report page: a component whose header has blanks before the colon is found.
 - Settings files: one lock per file, however its path is written (SUBST or mapped drive, UNC, junction, short name).
-## v2.9.0 -- unreleased
+
+## v2.9.0 -- 2026-12-27
 
 ### IDE plugin and DL Console
 - Rules of your own have a window: DL Console, tab **Own rules**, in the IDE `drag-lint > Rules > New Rule from a Query...`. It shows the tables of the index, tries a query, opens the rows and saves the query as a rule.

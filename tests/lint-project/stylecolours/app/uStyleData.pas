@@ -13,6 +13,8 @@ type
     OkBackground: TcxStyle;
     Sheet: TcxGridTableViewStyleSheet;
     OkStyleRed: TcxStyle;
+    OkIndicator: TcxStyle;
+    OkHidden: TcxStyle;
     LowStyle: TcxStyle;
   end;
 

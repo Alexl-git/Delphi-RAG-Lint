@@ -947,6 +947,7 @@ end;
 /// that numeric values are not tracked (ValueTracking False in the fields).</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   var Origin:= SameText(pArgs.Question, VALUE_ORIGIN_ID);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   try

@@ -1,7 +1,7 @@
 unit DLT.T3s3.BudgetScale;
 
 /// <summary>Twin of run_v164_budget_scale.ps1. v164 CLI-TAILS item 4: the per-rule time budget scales with the size of the linted file (RuleBudgetScaledMs), so a rule that overruns the flat budget on a SMALL file is no longer skipped on a LARGE one: S1 small file + seam 600 ms + budget 300 ms skips the rule (one note), S2 the same fixture padded to ~800 KB keeps the finding, S3 an overrun past the 8x ceiling (6000 ms) is skipped again.</summary>
-/// <remarks>Same 4 checks as the runner (S0 padded size, S1, S2, S3 -> 4 tests). Fixture tests\autotest\fixtures\v152budget\BudgetFixture.pas is padded with 800 comment lines of 1000 characters in a scratch folder; every `lint <file> --config --json` is a SPAWNED engine with DRAGLINT_TEST_RULE_SLEEP_MS set for that one call (the runner's `$env:DRAGLINT_TEST_RULE_SLEEP_MS`). Category t3s3.</remarks>
+/// <remarks>Same 4 checks as the runner (S0 padded size, S1, S2, S3 -> 4 tests). Fixture tests\autotest\fixtures\v152budget\BudgetFixture.pas is padded with 800 comment lines of 1000 characters in a scratch folder; every `lint <file> --config --json` is a SPAWNED engine with DRAGLINT_TEST_RULE_WORK_MS set for that one call (the runner's `$env:DRAGLINT_TEST_RULE_WORK_MS`). Category t3s3.</remarks>
 
 interface
 
@@ -47,7 +47,7 @@ uses
 function RunLint(pFx: TC4Fx; const pFile, pSleep: string): TArray<string>;
 begin
   Result:= nil;
-  var R: TDLProcResult:= TT3s2.GoEnv(pFx, ['lint', pFile, '--config', pFx.P('cfg.json'), '--json', '--notices-in-findings'], ['DRAGLINT_TEST_RULE_SLEEP_MS', pSleep]);
+  var R: TDLProcResult:= TT3s2.GoEnv(pFx, ['lint', pFile, '--config', pFx.P('cfg.json'), '--json', '--notices-in-findings'], ['DRAGLINT_TEST_RULE_WORK_MS', pSleep]);
   for var F: TTwinFind in TTwinKit.FindsOf(R.StdOut) do
     Result:= Result + [F.Rule];
 end;

@@ -10,4 +10,7 @@ TDLTV300StyleTest.MeaningNamesOption
 TDLTV300StyleTest.OnePlaceOneRule
 TDLTV300StyleTest.PairMixed
 TDLTV300StyleTest.SkinDiffers
+@TDLTV300StyleTest.StyleSetInCode
+	.Plain
+	.Styled
 TDLTV300StyleTest.VisualAndDefaults

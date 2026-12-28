@@ -1,12 +1,12 @@
 # Run Lint All (Full Report)
 
-Runs the full rule catalog (848 rules, 482 on by default across 23 categories,
+Runs the full rule catalog (848 rules, 483 on by default across 23 categories,
 166 auto-fixable) against a project's indexed code and reports every surviving
 finding. Reach for it as the overall project health check.
 
 ## Running it from the CLI
 ```
-drag-lint lint-all [--db <file.sqlite>] [--library-db <lib>|none] [--project <.dproj>] [--disable id,...] [--output <report.txt>] [--json] [--quiet] [--lint-third-party] [--shared-db <db> ...]
+drag-lint lint-all [--db <file.sqlite>] [--library-db <lib>|none] [--project <.dproj>] [--disable id,...] [--output <report.txt>] [--json] [--quiet] [--no-tips] [--lint-third-party] [--own-root <folder> ...] [--shared-db <db> ...]
 ```
 `--project <.dproj|.dpr>` reports only on the units that project compiles (its
 compile closure + their `.dfm` siblings) -- use it when one folder holds
@@ -18,13 +18,25 @@ only the project's own roots. The own roots come from `ownRoots` in
 every undeclared file that is not third-party, see [v154-own-filter](v154-own-filter));
 `excludeRoots` carves a vendored subfolder out of them, e.g.
 `{ "ownRoots": ["."], "excludeRoots": ["vendor"] }` -- an excluded folder is
-named in the skip block like any third-party root. `--disable id,...` turns off specific rule ids;
+named in the skip block like any third-party root. A project with only a `.dpr` owns the folder of
+the `.dpr` and below and the folders of the units it names with a path, and `--own-root <folder>` adds a folder ([v154-own-filter](v154-own-filter), 2.10). `--disable id,...` turns off specific rule ids;
 `--output` writes the report to a file; `--json` emits JSON.
 
 The shared Output/CI flags also apply: `--format sarif`, `--fail-on <level>`,
 `--config <file>`, `--enable id1,id2`, `--profile <name>`, `--baseline <file>`,
 `--write-baseline <file>` (a baseline works in every checkout of the project, see
 [finding-fingerprints](finding-fingerprints)).
+
+## A report with thousands of findings (2.10)
+
+A text report with more than 1,000 findings ends with one line such as
+
+```
+lint-all: tip: 3518 of 8167 findings are style (ifthen-to-if-expression 822, collapsible-if 373, commented-out-code 265). Without them: drag-lint.exe lint-all --db App.sqlite --profile legacy. Only new findings from now on: run once with --write-baseline lint-baseline.json, then with --baseline lint-baseline.json. (--no-tips: no such line)
+```
+
+`--no-tips` and `--quiet` leave it out; `--json`, `--format`, `--rule` and `--fix` runs never have it. What the profile
+switches off, and why: [house-profiles](house-profiles).
 
 ## Which drag-lint-lint.json a run uses
 

@@ -20,7 +20,8 @@ under the editor. The window appears when the first chart arrives.
 * **Tabs**: every chart you ask from the menu is a new tab in the strip at the top of the page. Click a tab to
   switch to it, or click its x to close it. All tabs live in ONE viewer process; up to 20 are kept, and the oldest
   inactive tab goes first.
-* **Resize**: the chart follows the window size.
+* **Resize**: the chart follows the window size. The first time the window opens in the middle of the monitor of RAD Studio and
+  takes about half of it; afterwards a window that is not docked opens where you left it, with the size you gave it (2.10).
 * **Dock, undock or move the window** (1.61): the IDE gives the window a new handle, so the viewer is closed with
   the old one and started again on the active tab; the tab strip comes back as it was. Expect a second's blank
   panel while it restarts. Back / forward history starts fresh after a move.

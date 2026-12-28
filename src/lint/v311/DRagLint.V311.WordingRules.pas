@@ -147,10 +147,8 @@ begin
   if not TRegEx.IsMatch(Words.Replace('%s', ''), '[A-Za-z]{3}') then
     Exit;
   CheckWords(pPath, pLine, pCol, Words);
-  if StartsText('ShowMessage', pName) then
-    Exit;
   var IconAt:= TextAt + (if IsWin then 2 else 1);
-  if IconAt > High(Arguments) then
+  if StartsText('ShowMessage', pName) or (IconAt > High(Arguments)) then
     Exit;
   var OnlyOk: Boolean:= if IsWin then not ContainsText(Arguments[IconAt], 'CANCEL') and not ContainsText(Arguments[IconAt], 'YESNO') and
     not ContainsText(Arguments[IconAt], 'RETRY') else (IconAt < High(Arguments)) and TRegEx.IsMatch(Arguments[IconAt + 1], ONLY_OK, [roIgnoreCase]);

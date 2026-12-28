@@ -358,7 +358,7 @@ type
     GraphDocs: string; // graph --format json|graphify: --with-docs <dir|file|glob> (documents outside the index, R01)
     GraphCommunities: Boolean; // graph: --communities (the Louvain community of each unit on every node)
     GraphInteractive: Boolean; // graph --format html: --interactive (one-page interactive unit graph, G10)
-    GraphNodeLimit: string; // graph --interactive: --node-limit N (raw; '' = the default)
+    GraphNodeLimit: string; // graph --interactive and graph --format dot: --node-limit N (raw; '' = the default)
     GraphCommunityScope: string; // graph --interactive: --community <id> (raw; '' = all)
     GraphSymbolBudget: string; // graph --interactive: --symbol-budget <KB> (raw; '' = the default; 0 = no drill-down, G12)
     UnprovedOut: string; // forms-csv: --unproved <f.csv> (FORMS-REACH-1: the UNPROVED list with reasons)
@@ -538,6 +538,10 @@ type
     // Task 5: lint-all ownership scope. --lint-third-party restores the pre-
     // Task-5 behaviour (every indexed .pas file, vendored code included).
     LintThirdParty: Boolean;
+    // 2.10 LEGACY300: lint-all --own-root <folder> (repeatable): more folders that hold the project's own code.
+    OwnRoots: TArray<string>;
+    // 2.10 LEGACY300: lint-all --no-tips: no advice line at the end of a report with very many findings.
+    NoTips: Boolean;
     // 1.52 BUDGET (D9): lint / lint-all --no-budget -- no rule is skipped for exceeding rule_time_budget_ms.
     NoBudget: Boolean;
     // 2.4 META24: lint / lint-all --notices-file <path> (run notices as a JSON array, written even when empty) and

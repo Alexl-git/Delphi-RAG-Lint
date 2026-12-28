@@ -125,6 +125,7 @@ var
   Rows: TObjectList<TIndexRow>;
   Style: TClusterStyle;
 begin
+  Result:= Default(TChartResult);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   var Dist:= TDictionary<Integer, Integer>.Create;
   try

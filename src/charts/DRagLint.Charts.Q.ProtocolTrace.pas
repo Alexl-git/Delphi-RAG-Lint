@@ -164,6 +164,7 @@ var
   Found: Boolean;
   Rows: TObjectList<TIndexRow>;
 begin
+  Result:= Default(TChartResult);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   Rows:= nil;
   try
@@ -261,7 +262,7 @@ begin
         AddDisclosureRow(FTbl, 'rows are zoned by FILE PATH: a shared unit is in both project indexes', LINE_INK);
         AddDisclosureRow(FTbl, 'read from refs by SQL (the site line and column; find-callers --resolved also reports enum-value refs, without a column)', LINE_INK);
         if Mode <> MODE_FIELD then
-          AddDisclosureRow(FTbl, 'a bare-name binding inside a `with` block is unverified (engine risk R7; 178 such reads on CLIENT)', LINE_INK);
+          AddDisclosureRow(FTbl, 'a bare name inside a `with` block may belong to the object of the block: such a reference is not verified', LINE_INK);
         FTbl.Append('</TABLE>');
         Sb.AppendLine(Format('  subgraph cluster_focus_%d {', [NodeId]));
         Sb.AppendLine(Format('    style="rounded,filled"; color="%s"; fillcolor="%s"; penwidth=2;', [FOCUS_BORDER, FOCUS_FILL]));

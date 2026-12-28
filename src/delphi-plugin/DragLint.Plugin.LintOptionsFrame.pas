@@ -112,6 +112,8 @@ type
     FBtnSave   : TButton  ;
     FLblProfile: TLabel   ;
     FCboProfile: TComboBox;
+    FChkUse    : TCheckBox;     { the shown profile is the one every run of the project uses }
+    FShowingUse: Boolean;       { FChkUse is being set by the page, not by the user }
     { scrollable body }
     FScroll    : TScrollBox;
     { internal catalog + config state }
@@ -617,6 +619,11 @@ type
     function MayReplace(const pTarget: string): Boolean;
     { Puts a profile name into the box without picking it. }
     procedure ShowProfileName(const pProfile: string);
+    { LEGACY300: the profiles that ship with the engine, less those the project file defines itself. }
+    function BuiltInProfiles: TArray<string>;
+    { LEGACY300: FChkUse as the file says it; UseClick writes the choice at once ("profile" of drag-lint-lint.json). }
+    procedure ShowUse;
+    procedure UseClick(Sender: TObject);
     { OPTSAVE27: may the settings file be written? Tells the user when not. }
     function MaySave: Boolean;
   protected
@@ -893,7 +900,7 @@ const
 
   BASE_NAME    = '(base)';
   { What Save writes and the page shows, see TSettingsStamp.Take: the members of TLintConfigWriter plus the two lists. }
-  PAGE_KEYS: TArray<string> = ['disabled', 'enabled', 'autofix_off', 'severity', 'thresholds', 'naming', 'ifdef_allow',
+  PAGE_KEYS: TArray<string> = ['profile', 'disabled', 'enabled', 'autofix_off', 'severity', 'thresholds', 'naming', 'ifdef_allow',
     'platform_divergent_allow', 'params', 'profiles', 'rule_overrides'];
   PRESS_RELOAD = 'Your changes stay on this page. Reload shows the present state of the file; it drops them.';
 
@@ -986,6 +993,12 @@ end;
 function ResolveExe: string;
 begin
   Result:= EngineExeOrEmpty;
+end;
+
+{ The built-in profiles of that engine; '' without an engine. }
+function HouseProfilesFile: string;
+begin
+  Result:= if ResolveExe = '' then '' else TPath.Combine(ExtractFilePath(ResolveExe) + 'rules', HOUSE_PROFILES_FILE);
 end;
 
 { ============================================================
@@ -1457,6 +1470,7 @@ const
   ROW_PAD = 8;    { room above and below its text }
   BTN_W   = 60;
   COMBO_W = 100;
+  USE_W   = 44;   { the Use box }
   OVR_W   = 108;  { the Overrides button }
   EDGE    = 4;    { around and between them }
   INDENT  = 8;    { left edge of the texts }
@@ -1506,7 +1520,19 @@ begin
   FCboProfile.Width   := ScaleValue(COMBO_W);
   FCboProfile.Top     := Gap;
   FCboProfile.Anchors := [akTop, akRight];
-  FCboProfile.Left    := FBtnReload.Left - FCboProfile.Width - Gap;
+  FChkUse:= TCheckBox.Create(Self);
+  FChkUse.Parent  := FPanelTop;
+  FChkUse.Caption := 'Use';
+  FChkUse.Width   := FitWidth(FChkUse, [FChkUse.Caption], USE_W, BUTTON_EXTRA);
+  FChkUse.Height  := RowH;
+  FChkUse.Top     := Gap;
+  FChkUse.Anchors := [akTop, akRight];
+  FChkUse.Left    := FBtnReload.Left - FChkUse.Width - Gap;
+  FChkUse.Hint    := 'Every lint run of this project, the marks in the editor included, uses the profile shown. Written at once.';
+  FChkUse.ShowHint:= True;
+  FChkUse.OnClick := UseClick;
+
+  FCboProfile.Left    := FChkUse.Left - FCboProfile.Width - Gap;
   FCboProfile.OnSelect:= ProfileSelected;
   FCboProfile.Items.Add('(base)');
   FCboProfile.ItemIndex:= 0;
@@ -2655,7 +2681,9 @@ begin
   if Result <> '' then Exit;
   try
     FCfg:= TLintConfig.Load(CfgPath, pProfile);
+    if (pProfile <> '') and not FCfg.UserProfileFound then FCfg.ApplyHouseProfile(HouseProfilesFile, pProfile);
     FStamp:= Stamp;
+    ShowUse;
   except
     on E: ESettingsUnreadable do Result:= E.Message; { held since the line above }
     on E: ELintConfigError do Result:= CfgPath + ' has a value that is not allowed: ' + E.Message + '.';
@@ -2668,6 +2696,7 @@ begin
   FScroll.Enabled:= pWhy = '';
   FBtnSave.Enabled:= pWhy = '';
   FCboProfile.Enabled:= pWhy = '';
+  FChkUse.Enabled:= pWhy = '';
   FBtnOverrides.Enabled:= pWhy = '';
   if (pWhy <> '') and not FHasData then FLblCounts.Caption:= 'Settings not read';
 end;
@@ -2690,6 +2719,50 @@ procedure TLintOptionsFrame.ShowProfileName(const pProfile: string);
 begin
   FCboProfile.ItemIndex:= if pProfile = '' then 0 else FCboProfile.Items.IndexOf(pProfile);
   if FCboProfile.ItemIndex < 0 then FCboProfile.Text:= pProfile; { typed name not yet on disk }
+end;
+
+function TLintOptionsFrame.BuiltInProfiles: TArray<string>;
+begin
+  Result:= nil;
+  var Own: TArray<string>:= TLintConfigWriter.ListProfileNames(CfgPath);
+  for var Name: string in TLintConfig.HouseProfileNames(HouseProfilesFile) do
+    if not MatchText(Name, Own) then Result:= Result + [Name];
+end;
+
+procedure TLintOptionsFrame.ShowUse;
+begin
+  FShowingUse:= True;
+  try
+    FChkUse.Checked:= SameText(FCfg.ActiveProfile, FCfg.LoadedProfile);
+  finally
+    FShowingUse:= False;
+  end;
+end;
+
+procedure TLintOptionsFrame.UseClick(Sender: TObject);
+begin
+  if FShowingUse then Exit;
+  { A cleared box at (base) means nothing: there is no other profile to name. }
+  var Name: string:= if FChkUse.Checked then FProfile else '';
+  { A name typed into the box is no profile before Save writes it, and a run refuses a name that does not exist. }
+  if (Name <> '') and not FCfg.UserProfileFound and not MatchText(Name, BuiltInProfiles) then
+  begin
+    TellUser(Format('There is no profile "%s" yet. Press Save first, then tick the box.', [Name]));
+    ShowUse;
+    Exit;
+  end;
+  if (CfgPath <> '') and (FChkUse.Checked or (FProfile <> '')) and MaySave then
+    try
+      TLintConfigWriter.SetActiveProfile(CfgPath, Name);
+      FCfg.ActiveProfile:= Name;
+      FStamp:= TSettingsStamp.Take(CfgPath, PAGE_KEYS);
+      if Assigned(FOnSaved) then FOnSaved();
+    except
+      on E: ESettingsUnreadable do TellUser(NotSavedText(E.Message, PRESS_RELOAD));
+      on E: EInOutError do TellUser(NotSavedText(E.Message, PRESS_RELOAD));
+      on E: EStreamError do TellUser(NotSavedText(E.Message, PRESS_RELOAD));
+    end;
+  ShowUse;
 end;
 
 function TLintOptionsFrame.MaySave: Boolean;
@@ -2725,6 +2798,8 @@ begin
     begin
       Names:= TLintConfigWriter.ListProfileNames(CP);
       for N in Names do
+        FCboProfile.Items.Add(N);
+      for N in BuiltInProfiles do
         FCboProfile.Items.Add(N);
     end;
     { Restore selection to the active profile }

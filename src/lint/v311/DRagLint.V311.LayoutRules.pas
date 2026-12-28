@@ -192,13 +192,13 @@ begin
     Query.Free;
   end;
 end;
+
 { Can the user see that there are tabs? }
 function ShowsTabs(const pObj: TVisualObject): Boolean;
 begin
-  Result:= (pObj.Facts.Role = vrPages) and (pObj.Shown = vsShown) and ContainsText(pObj.ClsName, 'PageControl') and not SameText(pObj.Text('HideTabs'), 'True') and
-    not SameText(pObj.Text('ShowTabs'), 'False') and not SameText(pObj.Text('Properties.HideTabs'), 'True');
-  if not Result then
-    Exit;
+  Result:= (pObj.Facts.Role = vrPages) and (pObj.Shown = vsShown) and ContainsText(pObj.ClsName, 'PageControl');
+  if not Result or SameText(pObj.Text('HideTabs'), 'True') or SameText(pObj.Text('ShowTabs'), 'False') or SameText(pObj.Text('Properties.HideTabs'), 'True') then
+    Exit(False);
   var Count:= 0;
   for var Page in pObj.Children do
     if (Page.Facts.Role = vrPage) and (Page.Shown <> vsPageNotVisible) then
@@ -236,8 +236,9 @@ end;
 function HasPlaceKeeper(const pForm: TVisualForm): Boolean;
 begin
   Result:= False;
+  var Keeper:= TRegEx.Create('Form(?:Placement|Storage|State|Saver|Pos)|WindowState|PropertiesStore|PropertyStore', [roIgnoreCase]);
   for var Obj in pForm.Objects do
-    if (Obj.Facts.Role = vrNonVisual) and TRegEx.IsMatch(Obj.ClsName, 'Form(?:Placement|Storage|State|Saver|Pos)|WindowState|PropertiesStore|PropertyStore', [roIgnoreCase]) then
+    if (Obj.Facts.Role = vrNonVisual) and Keeper.IsMatch(Obj.ClsName) then
       Exit(True);
 end;
 
@@ -258,8 +259,10 @@ end;
 procedure TLayoutRules.CheckSize(const pForm: TVisualForm);
 begin
   var Root:= pForm.Root;
-  if not MatchText(Root.Text('BorderStyle'), ['bsDialog', 'bsSingle', 'bsToolWindow']) or not Root.Bounds.Known or not pForm.PixelsPerInch.Known or
-    SameText(Root.Text('WindowState'), 'wsMaximized') or SameText(Root.Text('AutoScroll'), 'True') or not SameText(Root.Path, pForm.Path) then
+  if not Root.Bounds.Known or not pForm.PixelsPerInch.Known or not SameText(Root.Path, pForm.Path) then
+    Exit;
+  if not MatchText(Root.Text('BorderStyle'), ['bsDialog', 'bsSingle', 'bsToolWindow']) or SameText(Root.Text('WindowState'), 'wsMaximized') or
+    SameText(Root.Text('AutoScroll'), 'True') then
     Exit;
   var Wide:= Root.Bounds.Rect.Width * STANDARD_PIXELS div pForm.PixelsPerInch.Value;
   var High:= Root.Bounds.Rect.Height * STANDARD_PIXELS div pForm.PixelsPerInch.Value;

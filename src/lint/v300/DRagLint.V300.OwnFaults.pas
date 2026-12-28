@@ -39,12 +39,12 @@ uses
   DRagLint.Storage.SQLite
   , DRagLint.Query.Flow.Scope
   , DRagLint.V270.CallPaths
-  , DRagLint.V300.CodePageText
-  , DRagLint.V300.DatasetReenter
-  , DRagLint.V300.FormComment
-  , DRagLint.V300.QueuedWindow
-  , DRagLint.V300.RecordResult
-  , DRagLint.V300.RegexPerCall
+  , DRagLint.V300.CodePageText  // dl:unit DRagLint.V300.CodePageText accepted -- the names of these constants belong to that unit
+  , DRagLint.V300.DatasetReenter  // dl:unit DRagLint.V300.DatasetReenter accepted -- the names of these constants belong to that unit
+  , DRagLint.V300.FormComment  // dl:unit DRagLint.V300.FormComment accepted -- the names of these constants belong to that unit
+  , DRagLint.V300.QueuedWindow  // dl:unit DRagLint.V300.QueuedWindow accepted -- the names of these constants belong to that unit
+  , DRagLint.V300.RecordResult  // dl:unit DRagLint.V300.RecordResult accepted -- the names of these constants belong to that unit
+  , DRagLint.V300.RegexPerCall  // dl:unit DRagLint.V300.RegexPerCall accepted -- the names of these constants belong to that unit
   ;
 
 const

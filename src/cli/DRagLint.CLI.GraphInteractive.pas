@@ -47,7 +47,7 @@ begin
   ABudgetKb:= if AArgs.GraphSymbolBudget = '' then INTERACTIVE_DEFAULT_SYMBOL_BUDGET_KB else StrToIntDef(AArgs.GraphSymbolBudget, NO_NUMBER);
   ALimit:= if AArgs.GraphNodeLimit = '' then INTERACTIVE_DEFAULT_NODE_LIMIT else StrToIntDef(AArgs.GraphNodeLimit, 0);
   ACommunity:= if AArgs.GraphCommunityScope = '' then ALL_COMMUNITIES else StrToIntDef(AArgs.GraphCommunityScope, NO_NUMBER);
-  Result:= if not AArgs.GraphInteractive then '--node-limit, --community and --symbol-budget need --interactive'
+  Result:= if not AArgs.GraphInteractive then '--community and --symbol-budget need --interactive; --node-limit needs it too, or --format dot'
     else if AFormat <> 'html' then '--interactive needs --format html'
     else if ALimit < 1 then '--node-limit takes a positive number (got "' + AArgs.GraphNodeLimit + '")'
     else if ABudgetKb < 0 then '--symbol-budget takes a size in KB, 0 or more (got "' + AArgs.GraphSymbolBudget + '")'

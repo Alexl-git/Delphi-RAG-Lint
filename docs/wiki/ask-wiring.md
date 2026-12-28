@@ -24,7 +24,7 @@ Spring4D registrations of the interface (implementation class, lifetime, registe
 
 ## It stands on
 
-`di_bindings` -- the data behind the [`wiring`](Show-Wiring-Spring4D-DI-DFM-events) verb.
+`di_bindings`: `RegisterType<TOrders>.Implements<IOrders>`, `.As<IOrders>` and, since 2.10, `RegisterType<IOrders, TOrders>` -- the data behind the [`wiring`](Show-Wiring-Spring4D-DI-DFM-events) verb.
 
 ## Parameters
 

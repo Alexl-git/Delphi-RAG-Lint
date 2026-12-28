@@ -146,6 +146,7 @@ contains
   DragLint.Plugin.CallViewLsp in 'DragLint.Plugin.CallViewLsp.pas',
   DragLint.Plugin.CallViewPanel in 'DragLint.Plugin.CallViewPanel.pas',
   DragLint.Plugin.CallViewWindow in 'DragLint.Plugin.CallViewWindow.pas' {DragLintCallViewFrame: TFrame},
+  DragLint.Plugin.ChartPlace in 'DragLint.Plugin.ChartPlace.pas',
   DragLint.Plugin.ChartFrame in 'DragLint.Plugin.ChartFrame.pas',
   DragLint.Plugin.SearchParse in 'DragLint.Plugin.SearchParse.pas',
   DragLint.Plugin.SearchForm in 'DragLint.Plugin.SearchForm.pas',
@@ -243,6 +244,8 @@ contains
   DragLint.Plugin.Cmd.ExtractSuperclass in 'DragLint.Plugin.Cmd.ExtractSuperclass.pas',
   DragLint.Plugin.DmSplitSpec in 'DragLint.Plugin.DmSplitSpec.pas',
   DragLint.Plugin.Cmd.DmSplit in 'DragLint.Plugin.Cmd.DmSplit.pas',
-  DragLint.Plugin.EditorLocalMenu in 'DragLint.Plugin.EditorLocalMenu.pas';
+  DragLint.Plugin.EditorLocalMenu in 'DragLint.Plugin.EditorLocalMenu.pas',
+  DRagLint.Core.RuleFiles in '..\core\DRagLint.Core.RuleFiles.pas',
+  DRagLint.Lint.Compliance in '..\lint\DRagLint.Lint.Compliance.pas';
 
 end.
