@@ -64,6 +64,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `component-missing-free-notification` knows all standard components without a library index. `public-field` does not report strict private nested classes. `calc-field-read-before-calculated` sees the read in `X.Value := X.Value + 1`.
 
 ### Refactoring
+- Backups never replace an older one: `Unit.pas.bak`, then `Unit.pas.2.bak`, `.3.bak`. This holds for every command that writes: rename and the other refactorings, `lint --fix`, `doc-forget`, the uses commands and `reconcile-project`.
+- A renamed parameter is renamed in `<param name>` and `<paramref name>` of its headings too.
+- `rules disable --scope line` refuses a line without the finding (exit code 1), as `allow` does.
 - Tried at random places of five public code bases, every change compiled and undone: 36 of about 600 runs of 2.10 left code that did not compile, now none does.
 - `extract-method` works in nested and generic types, records and helpers, and adds a private section when the type has none. A class or static method stays one. It refuses what the new routine could not see: own constants and types, nested routines, `inherited`, a bare `raise`, a selection inside an `{$IFDEF}`.
 - `rename --kind param` works from the heading in the class or the interface section, too, and changes the branches of `{$IFDEF}` that are not active. `--kind property` renames the lines `property X;` of derived classes with it. A unit and a routine of a linked `.obj` are refused clearly.

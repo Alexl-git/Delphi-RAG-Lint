@@ -66,7 +66,7 @@ drag-lint lint-all --db <db> --fix
 drag-lint lint-all --db <db> --fix --apply
 ```
 
-`--apply` writes the files and keeps a `.bak` beside each. Keep your sources in version control first. More: [Run Lint All](Run-Lint-All-Full-Report.md).
+`--apply` writes the files and keeps a `.bak` beside each; an older backup stays ([Backup copies](Refactoring.md#backup-copies)). Keep your sources in version control first. More: [Run Lint All](Run-Lint-All-Full-Report.md).
 
 ## 5. Find a symbol, and who calls it
 
