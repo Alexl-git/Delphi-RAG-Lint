@@ -2064,11 +2064,18 @@ var
       { by the unit of the target, not SeenIn: an alias whose target the file does not see is bound itself, below, from the wide types }
       if K.ClassRef or not (InUses(K.UnitStem, Visible) and ScopeVisible(K.UnitStem, Visible)) then Continue;
       if (UnitLc <> '') and (K.UnitStem <> UnitLc) and not K.UnitStem.EndsWith('.' + UnitLc) then Continue;
-      var Decl: TSymbol:= FStores[K.Store].GetSymbolById(K.Ids[0]);
-      { 1.67 TYU1B: a type of another unit's implementation section is visible to no other unit. }
-      if SameText(Decl.Section, 'implementation') then Continue;
-      var IsGeneric: Boolean:= Trim(Decl.GenericParams) <> '';
-      if (ASiteGeneric < 0) or (IsGeneric = (ASiteGeneric = 1)) then Result:= Result + [K];
+      { 2.12: IEnumerable and IEnumerable<T> stand in one unit and are one candidate here: only the rows of the asked form stay }
+      var Kept: TLibCand:= K;
+      Kept.Ids:= [];
+      for var Id: Int64 in K.Ids do
+      begin
+        var Decl: TSymbol:= FStores[K.Store].GetSymbolById(Id);
+        { 1.67 TYU1B: a type of another unit's implementation section is visible to no other unit. }
+        if SameText(Decl.Section, 'implementation') then Continue;
+        var IsGeneric: Boolean:= Trim(Decl.GenericParams) <> '';
+        if (ASiteGeneric < 0) or (IsGeneric = (ASiteGeneric = 1)) then Kept.Ids:= Kept.Ids + [Id];
+      end;
+      if Kept.Ids <> nil then Result:= Result + [Kept];
     end;
   end;
 

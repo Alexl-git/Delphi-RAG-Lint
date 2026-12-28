@@ -14424,9 +14424,15 @@ begin
   var Known: Boolean:= True;
   var Steps: Integer:= 0;
   var AFile: Int64  := SymbolById(AArg.TypeId).FileId;
+  { a library type was found by its name; without that nothing is known of the parameter }
+  var Asked  : string := AParam.Key.Split(['<'])[0];
+  var IsFound: Boolean:= (AParam.TypeId > 0) or (AParam.Kind = vkRootInterface) or Asked.Contains('.');
+  Asked:= Asked.Substring(Asked.LastIndexOf('.') + 1);
   for var A: TTypeAncestor in AncestorsOf(AArg.TypeId) do
   begin
     Inc(Steps);
+    { a copy of the library unit in the project may hold it a second time }
+    if (AParam.TypeId = 0) and SameText(A.Name.Substring(A.Name.LastIndexOf('.') + 1), Asked) then IsFound:= False;
     if A.Resolved and (A.SymbolId > 0) then
     begin
       if (AParam.TypeId > 0) and (A.SymbolId = AParam.TypeId) then Exit(Steps);
@@ -14446,7 +14452,7 @@ begin
       end;
     end;
   end;
-  if not Known or ((AParam.TypeId = 0) and (AParam.Kind <> vkRootInterface)) then Result:= UNKNOWN_DISTANCE;
+  if not (Known and IsFound) then Result:= UNKNOWN_DISTANCE;
 end;
 
 function TCallResolver.ReadInstance(const AReceiver: string; out AInstance: TOwnInstance): Boolean;

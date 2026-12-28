@@ -120,7 +120,10 @@ const
     'heir-nearer-member=Heirs 29 Lock Flows.TFileFlow.Lock 0',
     'heir-class-reference=Heirs 30 ClassName System.TObject.ClassName 0',
     'heir-dictionary-value=Heirs 36 PutInt Heirs.TFlowHelper.PutInt 10',
-    'heir-dictionary-pair=Heirs 37 Reset Flows.TLink.Reset 0'];
+    'heir-dictionary-pair=Heirs 37 Reset Flows.TLink.Reset 0',
+    'heir-own-ancestor-beside-library=Bags 24 Put Bags.TBag.Put 12',
+    'heir-array-beside-library=Bags 25 Put Bags.TBag.Put 10',
+    'heir-library-interface=Bags 26 Put Bags.TBag.Put 11'];
 
 function IdsOf(const ARows: TArray<string>): TArray<string>;
 begin

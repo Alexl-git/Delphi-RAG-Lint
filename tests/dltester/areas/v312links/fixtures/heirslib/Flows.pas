@@ -15,6 +15,12 @@ type
     procedure Mark;
   end;
 
+  IRow = interface
+  end;
+
+  IRow<T> = interface(IRow)
+  end;
+
   TLink<K, V> = record
     procedure Reset;
   end;
