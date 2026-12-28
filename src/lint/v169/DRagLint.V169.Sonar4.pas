@@ -219,7 +219,7 @@ begin
       Result:= Result + AScan(F);
     except
       on ESettingsUnreadable do raise; { ends the run }
-      on ESourceUnreadable do ;  // dl:ok empty-on-handler -- REVIEWED 2026-12-28: the shared reader has named the file and set the exit code
+      on ESourceUnreadable do ;  // dl:ok empty-on-handler@b304 -- REVIEWED 2026-12-28: the shared reader has named the file and set the exit code
     end;
 end;
 

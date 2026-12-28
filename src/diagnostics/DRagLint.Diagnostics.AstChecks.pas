@@ -5865,6 +5865,7 @@ type
     Holds    : TArray<string>; { lowercased interface names held via strong fields }
     Elements : TArray<string>; { those of Holds that are elements of a list or an array }
     Parent   : string        ; { the first name of the ancestor list }
+    Counts   : Boolean       ; { the class declares its own _AddRef }
     Impls    : TArray<string>; { lowercased interface names in the ancestor list }
     UsesUnits: TArray<string>; { lowercased unit names of the uses clauses above the class, in source order }
   end;
@@ -6057,6 +6058,7 @@ var
       finally
         Holds.Free;
       end;
+      Nd.Counts:= ContainsText(NodeStr(ACls), '_AddRef');
       Pt:= ANameN.StartPoint;
       Nd.UnitKey  := UnitKey;
       Nd.UnitDisp := UnitDisp;
@@ -6163,16 +6165,22 @@ var
     Result:= if Units.Count = 1 then Units[0] + '|' + AName else AName;
   end;
 
-  { 2.12: a reference to a form or another component does not keep it alive (its own _AddRef counts nothing) }
+  { 2.12: a reference to a form or another component does not keep it alive (TComponent._AddRef counts nothing),
+    unless the class or an ancestor declares an _AddRef of its own }
   function IsUncounted(const ANode: TCycNode): Boolean;
   begin
+    if ANode.Counts then Exit(False);
     var Parent: string:= ANode.Parent;
-    for var Step: Integer:= 1 to 16 do  // dl:ok magic-literal -- a circle of names ends here
+    for var Step: Integer:= 1 to 16 do  { a circle of names ends here }
     begin
       if IsUncountedParent(Parent) then Exit(True);
       var Next: string:= '';
       for var Nd: TCycNode in Nodes do
-        if SameText(Nd.NameLow, Parent) then Next:= Nd.Parent;
+        if SameText(Nd.NameLow, Parent) then
+        begin
+          if Nd.Counts then Exit(False);
+          Next:= Nd.Parent;
+        end;
       if Next = '' then Exit(False);
       Parent:= Next;
     end;

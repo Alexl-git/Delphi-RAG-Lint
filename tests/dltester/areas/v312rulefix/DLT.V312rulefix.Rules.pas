@@ -31,6 +31,7 @@ type
     [TestCase('a name with its unit', 'TQualA')]
     [TestCase('a list of a name with its unit', 'TQlistA')]
     [TestCase('an ancestor list with a unit name', 'TImplA')]
+    [TestCase('a component that counts for itself', 'TCountedA')]
     procedure Reported(const pClass: string);
     /// <summary>No cycle: the field does not keep the object, or the name means another interface.</summary>
     /// <param name="pClass">The class of the pair with the lowest name.</param>
@@ -123,6 +124,9 @@ type
     [TestCase('a class with a property', 'cmpPlain')]
     [TestCase('a dataset that opens itself', 'qryOpen')]
     [TestCase('a plain menu', 'mnuPlain')]
+    [TestCase('Loaded only raises again at run time', 'cmpRaise')]
+    [TestCase('the same with an inner else', 'cmpNested')]
+    [TestCase('a menu that calls a method to paint itself', 'mnuDraw')]
     [TestCase('a transport without a server', 'trpDead')]
     procedure Reported(const pObject: string);
   end;
@@ -195,7 +199,10 @@ begin
       '  TBaseForm = class(TForm)', '  end;', '  IShown = interface', '  end;', '  IRunner = interface', '  end;',
       '  TShownRunner = class(TInterfacedObject, IRunner)', '  private', '    FLog: TList<IShown>;', '  end;',
       '  TShownForm1 = class(TForm, IShown)', '  private', '    FRun: IRunner;', '  end;', '  TBased1 = class(TBaseForm, IShown)', '  private',
-      '    FRun: IRunner;', '  end;'] + ['implementation', 'end.']);
+      '    FRun: IRunner;', '  end;', '  ICountedA = interface', '  end;', '  ICountedB = interface', '  end;',
+      '  TCountedA = class(TComponent, ICountedA)', '  private', '    FOther: ICountedB;', '    function _AddRef: Integer; stdcall;', '  end;',
+      '  TCountedB = class(TInterfacedObject, ICountedB)', '  private', '    FBack: ICountedA;', '  end;'] + ['implementation',
+      'function TCountedA._AddRef: Integer;', 'begin', '  Result:= 1;', 'end;', 'end.']);
     IndexIt(Dir);
     FFound:= LintAll(Dir, RULE_CYCLE).StdOut;
   finally
@@ -353,8 +360,9 @@ begin
       + Family('TControl', 'TComponent') + Family('TForm', 'TControl') + Family('TFDCustomManager', 'TComponent') + Family('TFDManager', 'TFDCustomManager')
       + Family('TIdAntiFreezeBase', 'TComponent') + Family('TIdAntiFreeze', 'TIdAntiFreezeBase')
       + ['  TStyleBook = class(TComponent)', '  public', '    UseStyleManager: Boolean;', '  end;', '  TCustomTrayIcon = class(TComponent)', '  public', '    Visible: Boolean;', '  end;']
-      + Family('TTrayIcon', 'TCustomTrayIcon') + Loading('TLoads') + Loading('TLeaves') + Loading('TCalls') + Family('TChild', 'TCalls') + Loading('TDesign') + Loading('TBranch')
+      + Family('TTrayIcon', 'TCustomTrayIcon') + Loading('TLoads') + Loading('TLeaves') + Loading('TCalls') + Family('TChild', 'TCalls') + Loading('TDesign') + Loading('TBranch') + Loading('TRaise') + Loading('TNested')
       + ['  TMenu = class(TComponent)', '  end;', '  TSystemMenu = class(TMenu)', '  protected', '    procedure Loaded; override;', '  end;']
+      + ['  TDrawMenu = class(TMenu)', '  private', '    FLevel: Integer;', '    procedure Start;', '  protected', '    procedure Loaded; override;', '  end;']
       + Family('TPopupMenu', 'TMenu') + Family('TRPRender', 'TComponent') + ['  TRenderPdf = class(TRPRender)', '  public', '    Level: Integer;', '  end;',
       '  TkbmMWCustomServerTransport = class(TComponent)', '  public', '    Server: TComponent;', '  end;']
       + Loading('TComment') + ['  TPlain = class(TComponent)', '  published', '    property Level: Integer read Tag write Tag;', '  end;']
@@ -367,13 +375,16 @@ begin
       + Code('TDesign', 'if csDesigning in ComponentState then Start;', 'FLevel:= 1;')
       + Code('TComment', '{ if ' + NOT_DESIGNING + ' then } Start; // ' + NOT_DESIGNING, 'FLevel:= 1;')
       + Code('TBranch', 'if csDesigning in ComponentState then FLevel:= 0 else Start;', 'FLevel:= 1;')
+      + Code('TRaise', 'try Start; except if csDesigning in ComponentState then FLevel:= 0 else raise; end;', 'FLevel:= 1;')
+      + Code('TNested', 'try Start; except if csDesigning in ComponentState then if Tag = 0 then FLevel:= 0 else FLevel:= 2 else raise; end;', 'FLevel:= 1;')
+      + Code('TDrawMenu', 'Start;', 'FLevel:= Ord(' + NOT_DESIGNING + ');')
       + ['procedure TSystemMenu.Loaded;', 'begin', '  if ' + NOT_DESIGNING + ' then Tag:= 1;', 'end;', 'procedure TDataSet.Loaded;', 'begin', '  if ' + NOT_DESIGNING + ' then Active:= True;', 'end;', 'end.']);
     Put(Dir, 'uMain.pas', ['unit uMain;', 'interface', 'uses', '  uBase;', 'type', '  TfrmMain = class(TForm)', '  end;', 'implementation', '{$R *.dfm}', 'end.']);
     var Form: TArray<string>:= ['object frmMain: TfrmMain'];
     for var Row: string in ['mgrData: TFDManager', 'bokAll: TStyleBook|UseStyleManager = True', 'bokNone: TStyleBook', 'icoShown: TTrayIcon|Visible = True',
       'icoHidden: TTrayIcon', 'frzOn: TIdAntiFreeze', 'frzOff: TIdAntiFreeze|Active = False', 'cmpLoads: TLoads', 'cmpLeaves: TLeaves', 'cmpCalls: TCalls',
       'cmpChild: TChild', 'cmpDriver: TDriver', 'cmpDesign: TDesign', 'cmpComment: TComment', 'cmpPlain: TPlain', 'qryOpen: TQuery',
-      'cmpElse: TBranch', 'mnuSystem: TSystemMenu', 'mnuPlain: TPopupMenu', 'rndPdf: TRenderPdf', 'cmpServer: TLoads',
+      'cmpElse: TBranch', 'cmpRaise: TRaise', 'cmpNested: TNested', 'mnuDraw: TDrawMenu', 'mnuSystem: TSystemMenu', 'mnuPlain: TPopupMenu', 'rndPdf: TRenderPdf', 'cmpServer: TLoads',
       'trpLive: TkbmMWCustomServerTransport|Server = cmpServer', 'trpDead: TkbmMWCustomServerTransport'] do
     begin
       var Part: TArray<string>:= Row.Split(['|']);

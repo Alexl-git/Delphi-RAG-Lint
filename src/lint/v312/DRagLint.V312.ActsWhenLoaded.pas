@@ -23,9 +23,9 @@ type
     function LinesOf(const APath: string): TArray<string>;
     function BodyOf(const APath: string; AFirst, ALast: Integer): string;
     function Judge(const AClass: string; const AUses: TArray<string>): Boolean;
-    function FindClass(const AStore: ISymbolStore; const AClass: string; const AUses: TArray<string>): Int64;
-    function RunsWhenLoaded(const AStore: ISymbolStore; AId: Int64): Boolean;
-    function OffersNothing(const AStore: ISymbolStore; AId: Int64): Boolean;
+    class function FindClass(const AStore: ISymbolStore; const AClass: string; const AUses: TArray<string>): Int64;
+    function RunsWhenLoaded(const AStore: ISymbolStore; AId: Int64; out ADirect: Boolean): Boolean;
+    class function OffersNothing(const AStore: ISymbolStore; AId: Int64): Boolean;
   public
     /// <summary>Opens the reader over a project index and the platform library.</summary>
     /// <param name="AStore">The project index (SQLite); not nil.</param>
@@ -39,7 +39,8 @@ type
     /// <returns>True when Loaded or AfterConstruction of the class or of an ancestor, or a method of the same class they call, does something
     /// that is left out at design time (csDesigning); True when neither the class nor its ancestors below TComponent offer a method or
     /// a property, so that nothing could name an object of it for a purpose. False when the source is not known, and for datasets, data
-    /// sources, connections, dialogs and menus: what these do at loading serves whoever names them.</returns>
+    /// sources, connections and dialogs: what these do at loading serves whoever names them. A menu counts when its own loading
+    /// method does so.</returns>
     function Acts(const AClass: string; const AUses: TArray<string>): Boolean;
   end;
 
@@ -66,9 +67,10 @@ const
     'TCustomActionList', 'TBasicAction', 'TdxBarComponent');
   MENU_ROOT = 'TMenu';  { what a menu does at loading serves its form, but a descendant can work on the form itself }
   RX_COMMENT = '\{[^$][^}]*\}|\(\*.*?\*\)|//[^\n]*';
-  { "not (csDesigning in ComponentState)", "if csDesigning in ComponentState then Exit", "then .. else ..", "ComponentState * [csDesigning, csLoading] = []" }
+  { An else branch that only raises again reports an error, it does no work of its own.
+    "not (csDesigning in ComponentState)", "if csDesigning in ComponentState then Exit", "then .. else ..", "ComponentState * [csDesigning, csLoading] = []" }
   RX_RUN_TIME_ONLY = '\bnot\s*\(+\s*csDesigning\s+in\b|\bcsDesigning\s+in\s+[\w.]*ComponentState\b[^;]*?\bthen\s+(begin\s+)?Exit\b|' +
-    '\bcsDesigning\s+in\s+[\w.]*ComponentState\b[^;]*?\bthen\b[^;]*?\belse\b|' +
+    '\bcsDesigning\s+in\s+[\w.]*ComponentState\b[^;]*?\bthen\b[^;]*?\belse\b(?![^;]*\braise\b)|' +
     'ComponentState\s*\*\s*\[[^\]]*csDesigning[^\]]*\]\s*=\s*\[\s*\]|\[[^\]]*csDesigning[^\]]*\]\s*\*\s*ComponentState\s*=\s*\[\s*\]';
 
 type
@@ -118,7 +120,7 @@ begin
 end;
 
 { The full declaration of a class: in a used unit when there is one, else the first; 0 = none. }
-function TLoadedComponents.FindClass(const AStore: ISymbolStore; const AClass: string; const AUses: TArray<string>): Int64;
+class function TLoadedComponents.FindClass(const AStore: ISymbolStore; const AClass: string; const AUses: TArray<string>): Int64;
 begin
   Result:= 0;
   if AStore = nil then Exit;
@@ -140,9 +142,11 @@ begin
   end;
 end;
 
-function TLoadedComponents.RunsWhenLoaded(const AStore: ISymbolStore; AId: Int64): Boolean;
+{ ADirect: the loading method itself says so, not only a method it calls. }
+function TLoadedComponents.RunsWhenLoaded(const AStore: ISymbolStore; AId: Int64; out ADirect: Boolean): Boolean;
 begin
-  Result:= False;
+  Result := False;
+  ADirect:= False;
   var Bodies: TArray<TMethodBody>:= nil;
   var Q: TFDQuery:= OpenQuery(AStore, 'SELECT s.name, f.path, s.impl_start_line, s.impl_end_line FROM symbols s ' +
     'JOIN files f ON f.id = COALESCE(s.impl_file_id, s.file_id) WHERE s.parent_id = :p AND s.impl_start_line > 0');
@@ -162,19 +166,21 @@ begin
   finally
     Q.Free;
   end;
+  var RunTimeOnly: TRegEx:= TRegEx.Create(RX_RUN_TIME_ONLY, [roIgnoreCase, roSingleLine]);
   for var Start: TMethodBody in Bodies do
   begin
     if not MatchText(Start.Name, ['Loaded', 'AfterConstruction']) then Continue;
     var Text: string:= BodyOf(Start.Path, Start.First, Start.Last);
-    if TRegEx.IsMatch(Text, RX_RUN_TIME_ONLY, [roIgnoreCase, roSingleLine]) then Exit(True);
+    ADirect:= RunTimeOnly.IsMatch(Text);
+    if ADirect then Exit(True);
     for var Called: TMethodBody in Bodies do
       if not SameText(Called.Name, Start.Name) and TRegEx.IsMatch(Text, '(?<![\w.])' + TRegEx.Escape(Called.Name) + '\b', [roIgnoreCase])
-         and TRegEx.IsMatch(BodyOf(Called.Path, Called.First, Called.Last), RX_RUN_TIME_ONLY, [roIgnoreCase, roSingleLine]) then Exit(True);
+         and RunTimeOnly.IsMatch(BodyOf(Called.Path, Called.First, Called.Last)) then Result:= True;
   end;
 end;
 
 { No method, property or event that another object or code could use. }
-function TLoadedComponents.OffersNothing(const AStore: ISymbolStore; AId: Int64): Boolean;
+class function TLoadedComponents.OffersNothing(const AStore: ISymbolStore; AId: Int64): Boolean;
 begin
   var Q: TFDQuery:= OpenQuery(AStore, 'SELECT 1 FROM symbols WHERE parent_id = :p AND kind NOT IN (''constructor'', ''destructor'') ' +
     'AND COALESCE(modifiers, '''') NOT LIKE ''%private%'' LIMIT 1');
@@ -191,6 +197,7 @@ function TLoadedComponents.Judge(const AClass: string; const AUses: TArray<strin
 begin
   Result:= False;
   var Runs: Boolean:= False;
+  var Direct: Boolean:= False;
   var Empty: Boolean:= True;
   var Name: string:= AClass;
   var Store: ISymbolStore:= nil;
@@ -198,7 +205,7 @@ begin
   for var Step: Integer:= 1 to MAX_ANCESTORS do
   begin
     if MatchText(Name, SERVES_OTHERS) then Exit(False);
-    if SameText(Name, MENU_ROOT) then Exit(Runs);
+    if SameText(Name, MENU_ROOT) then Exit(Direct); { a menu that calls a method to paint its items paints nothing when nobody shows it }
     if MatchText(Name, PLAIN_ROOTS) then Exit(Runs or (Empty and (Step > 1)));
     if Id = 0 then
     begin
@@ -211,7 +218,9 @@ begin
       end;
       if Id = 0 then Exit(False); { neither its source nor its place in the family is known }
     end;
-    Runs := Runs or RunsWhenLoaded(Store, Id);
+    var Here: Boolean;
+    if RunsWhenLoaded(Store, Id, Here) then Runs:= True;
+    Direct:= Direct or Here;
     Empty:= Empty and OffersNothing(Store, Id);
     var Q: TFDQuery:= OpenQuery(Store, 'SELECT ancestor_name, ancestor_symbol_id FROM type_ancestors WHERE symbol_id = :id AND ordinal = 0');
     try
