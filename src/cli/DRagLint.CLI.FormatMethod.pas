@@ -95,7 +95,7 @@ begin
 end;
 
 { False with pError (and pBadFlag for an unknown flag) set. }
-function ParseArgs(out pArgs: TVerbArgs; out pError, pBadFlag: string): Boolean;
+function ParseArgs(out pArgs: TVerbArgs; out pError, pBadFlag: string): Boolean;  // dl:ok duplicate-code@8444 -- FMT312 2026-12-28: the argument loop of a small verb; only the shape is shared, the flags and the texts are its own
 begin
   pArgs:= Default(TVerbArgs);
   pError:= '';

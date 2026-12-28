@@ -171,7 +171,7 @@ begin
   try
     while ReadFile(FPipe, Buffer[0], PIPE_BUFFER, Got, nil) and (Got > 0) do
       FData.WriteBuffer(Buffer[0], Got);
-  except
+  except  // dl:ok try-except-swallowed@a02a -- FMT312 2026-12-28: kept in FError, Bytes raises it in the thread that asks
     on E: Exception do
       FError:= E.Message; { Bytes raises it in the thread that asks }
   end;
