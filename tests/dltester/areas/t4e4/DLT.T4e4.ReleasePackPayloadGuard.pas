@@ -113,6 +113,8 @@ const
   ID_C_STAGE_BOTH = 'stage-installer-engine copies both';
   ID_C_CONTROL = 'control: without its line the Start menu check fails';
   ID_C_LIST = 'the staging script lists the console files';
+  ID_F_ZIP = 'pack REQUIRES the method formatter with its licence and source in the zip';
+  ID_F_SETUP = 'the setup carries the method formatter with its licences and source';
   /// <summary>Every end-user program (and the console data file) that BOTH the setup and the win64 zip must hold. Owner 2026-12-23; DragLintGraphViewer.exe is the older viewer drag_lint_graph.exe replaces and is deliberately absent.</summary>
   PROGRAMS: array[0..11] of string = ('drag-lint.exe', 'drag-lint-config.exe', 'drag-lint-switch.exe', 'drag-lint-open.exe', 'drag-lint-view.exe',
     'dl-console.exe', 'console-commands.json', 'dl-project-setup.exe', 'drag_lint_graph.exe', 'ConvRulesEditor.exe', 'dl-field-repo.exe', 'dl-field-repo-std.exe');
@@ -303,7 +305,12 @@ begin
   FRec.Add(ID_C_EXE, ContainsStr(pText, '"third_party\dll-win64\dl-console.exe") $stg'), 'not copied');
   FRec.Add(ID_C_JSON, ContainsStr(pText, '"features\generated\console-commands.json") $stg'), 'not copied');
   FRec.Add(ID_C_NEED_EXE, C4Rx(pText, 'foreach \(\$need in ''[^)]*''dl-console\.exe'''), 'the exe is not in the required list');
-  FRec.Add(ID_C_NEED_JSON, C4Rx(pText, 'foreach \(\$data in ''console-commands\.json''\)'), 'the data file is not in the required list');
+  FRec.Add(ID_C_NEED_JSON, C4Rx(pText, 'foreach \(\$data in ''console-commands\.json''[^)]*\)'), 'the data file is not in the required list');
+  // format-method (2.12): YADF2 is MPL-2.0, so the program never travels without its licence and its source.
+  FRec.Add(ID_F_ZIP, C4Rx(pText, 'foreach \(\$data in [^)]*''yadf2/YADF2\.exe''[^)]*''yadf2/YADF2-source\.zip''[^)]*''yadf2/LICENSE-YADF2-MPL-2\.0\.txt'''), 'not in the required list');
+  FRec.Add(ID_F_SETUP, (IssHits(pIss, '^Source: "\{#RepoRoot\}\\third_party\\yadf2\\bin64\\\*";\s+DestDir: "\{app\}\\bin\\yadf2"') = 1)
+    and (IssHits(pIss, '^Source: "\{#RepoRoot\}\\third_party\\yadf2\\LICENSE-\*\.txt"') = 1)
+    and (IssHits(pIss, '^Source: "\{#RepoRoot\}\\third_party\\yadf2\\YADF2-source\.zip"') = 1), 'a line is missing in drag-lint.iss');
   FRec.Add(ID_C_NORM, ContainsStr(Norm, 'build_dl_console.bat') and ContainsStr(Norm, 'dll-win64\dl-console.exe') and ContainsStr(Norm, 'console-commands.json'), 'build_draglint_win64.bat does not stage them');
   for var S: TIssLine in CONSOLE_SETUP do
     FRec.Add(ConsoleSetupId(S.What), IssHits(pIss, S.Rx) = 1, 'no .iss line matches ' + S.Rx);
@@ -408,7 +415,7 @@ begin
     ID_C_RELEASE, ID_C_STAGE, ID_C_EXE, ID_C_JSON, ID_C_NEED_EXE, ID_C_NEED_JSON, ID_C_NORM];
   for var S: TIssLine in CONSOLE_SETUP do
     Result:= Result + [ConsoleSetupId(S.What)];
-  Result:= Result + [ID_C_ICONS, ID_C_BI_NEEDS, ID_C_BI_IMPORTS, ID_C_STAGE_BOTH, ID_C_CONTROL, ID_C_LIST];
+  Result:= Result + [ID_C_ICONS, ID_C_BI_NEEDS, ID_C_BI_IMPORTS, ID_C_STAGE_BOTH, ID_C_CONTROL, ID_C_LIST, ID_F_ZIP, ID_F_SETUP];
   for var P: string in PROGRAMS do
     Result:= Result + [ProgramId(P)];
   Result:= Result + [ID_P_BITS_ZIP, ID_P_BITS_LAYOUT, ID_P_BITS_SETUP, ID_P_CONTROL,
