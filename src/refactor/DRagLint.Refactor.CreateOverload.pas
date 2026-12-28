@@ -224,7 +224,7 @@ type
     FReadFiles: TDictionary<string, string>;
     FEdits: TList<TTextEdit>;
     FClosure: TCsUnitClosure;
-    FNotSeen: TArray<string>;  // dl:ok referenced-never-set -- WhyBlocked fills it through its var parameter
+    FNotSeen: TArray<string>;  // dl:ok referenced-never-set@ed07 -- WhyBlocked fills it through its var parameter
     FWalked: TDictionary<string, Boolean>; { the types WalkHeritage has judged }
     FGroup: string;
     { the target }

@@ -57,8 +57,7 @@ uses
   System.StrUtils,
   System.IOUtils,
   System.RegularExpressions,
-  DRagLint.Core.DelphiName,
-  DRagLint.Core.NameRegEx;
+  DRagLint.Core.DelphiName;
 
 const
   MAX_UNITS = 400; { a chain of unknown units longer than this is taken as "may" }

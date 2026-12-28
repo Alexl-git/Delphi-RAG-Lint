@@ -18,9 +18,11 @@ type
     ATo: Integer;
     /// <summary>True when the byte lies in the span.</summary>
     /// <param name="AByte">0-based offset in the source.</param>
+    /// <returns>The answer.</returns>
     function Holds(AByte: Integer): Boolean;
     /// <summary>The span of a node.</summary>
     /// <param name="ANode">A node of the tree; not null.</param>
+    /// <returns>First byte and the byte behind the last one.</returns>
     class function Of_(const ANode: TTSNode): TByteSpan; static;
   end;
 
@@ -88,12 +90,15 @@ type
     function ScopeAround(AByte: Integer): Integer;
     /// <summary>The bytes of a scope.</summary>
     /// <param name="AIndex">Index of the scope.</param>
+    /// <returns>First byte and the byte behind the last one.</returns>
     function SpanOf(AIndex: Integer): TByteSpan;
     /// <summary>True when the place lies in the text of an `asm` block.</summary>
     /// <param name="AByte">0-based offset in the source.</param>
+    /// <returns>The answer.</returns>
     function InAsm(AByte: Integer): Boolean;
     /// <summary>True when the place lies under a `with`.</summary>
     /// <param name="AByte">0-based offset in the source.</param>
+    /// <returns>The answer.</returns>
     function InWith(AByte: Integer): Boolean;
     /// <summary>The places, in no fixed order.</summary>
     property Occurrences: TList<TLocalOccurrence> read FOccurrences;
@@ -139,7 +144,8 @@ const
 
 function IsOther(const ALeft, ARight: TTSNode): Boolean;
 begin
-  Result:= (ALeft = ARight) = False;
+  var Same: Boolean:= ALeft = ARight;
+  Result:= not Same;
 end;
 
 function IsAsmWord(const AName: string): Boolean;
