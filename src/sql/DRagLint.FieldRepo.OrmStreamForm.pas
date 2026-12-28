@@ -472,7 +472,7 @@ begin
     else
       NewText:= Format('Outcome:= %s.WriteTo(%s, msfBinary);', [Best.Groups[2].Value, Best.Groups[3].Value]) + Indent +
         (if Best.Groups[1].Value <> '' then 'if not Outcome.Ok then' else 'Result:= Outcome.Ok;' + Indent + 'if not Result then' + Indent +
-        '  Log(mtError, FTableId + '': '' + Outcome.Msg);');
+        'begin' + Indent + '  Log(mtError, FTableId + '': '' + Outcome.Msg);' + Indent + 'end;');
     end;
     Result:= Copy(Result, 1, BestAt - 1) + NewText + Copy(Result, BestAt + Best.Length, MaxInt);
     Code:= Copy(Code, 1, BestAt - 1);

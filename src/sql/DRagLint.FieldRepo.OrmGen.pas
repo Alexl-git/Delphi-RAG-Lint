@@ -7106,11 +7106,11 @@ var
     for var Field in FFieldList do
       Columns:= Columns + [Field.FIELD_NAME];
     Foreign.Id:= pId;
-    var Generated: TArray<string>:= [pNew];
+    var Generated: TArray<string>:= nil;
     { 2.11: up to 2.10 without begin .. end around one statement, and no number was checked for its column.
       2.7: an older generator wrote a reserved word as it is, without '&' and quotes (they stand nowhere else in a region).
       2.9: up to 2.8 regions 4 .. 7 compared with nil and left the type of a local variable out }
-    for var Older: string in [pShort, OrmTextOf210(pShort)] do
+    for var Older: string in [pNew, pShort, OrmTextOf210(pShort)] do
       Generated:= Generated + [Older, Older.Replace('&', '').Replace('"', ''), OldNilForm(Older)];
     if pId = '3' then  // dl:ok used-as-enum@b519 -- REVIEWED 2026-12-24 SELFLZ26: region ids as they are written in the generated units
       Generated:= Generated + [OldDateDefaultLines(FFieldList)];

@@ -173,7 +173,11 @@ begin
   Assert.IsTrue(TRegEx.IsMatch(FRig.Text('indexed' + SERVER_PAS), PAT_LISTED), 'control');
   Edit('indexed\srv\uBIN27B_SERVER.PAS', '  inherited Create(pThreadStorage, ALog', '  var Mine: TABZMemoryStream:= nil;'#13#10'  inherited Create(pThreadStorage, ALog');
   var Index: string:= FRig.P('stubs.sqlite');
-  var R: TDLProcResult:= TT3.Go(FRig.Fx, ['index', TDLPaths.Repo('tests\fieldrepo\ormgen'), '--db', Index]);
+  { 2.11 finds the base unit through the index: one that is ready for the binary form }
+  TDirectory.Copy(TDLPaths.Repo('tests\fieldrepo\ormgen'), FRig.P('stubs'));
+  var Base: string:= FRig.P('stubs\uMicObjectBase.pas');
+  TFile.WriteAllText(Base, TFile.ReadAllText(Base).Replace(' virtual; abstract;', ' virtual;'), TEncoding.ASCII);
+  var R: TDLProcResult:= TT3.Go(FRig.Fx, ['index', FRig.P('stubs'), '--db', Index]);
   Assert.AreEqual(0, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
   R:= Run('indexed', [OPT_FORM, BINARY, '--db', Index, '--apply']);
   Assert.IsFalse(TRegEx.IsMatch(FRig.Text('indexed' + SERVER_PAS), PAT_LISTED), Copy(R.Both, 1, MSG_LEN));
