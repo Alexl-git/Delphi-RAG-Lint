@@ -1,5 +1,6 @@
 ---
 rule: bare-free-in-finally
+also: object-leak
 units: System.SysUtils, System.Classes
 ---
 

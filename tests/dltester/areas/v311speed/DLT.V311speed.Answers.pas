@@ -57,7 +57,7 @@ type
     /// <summary>--rule review-marker-unused runs the rules the markers name: a marker that still suppresses a finding is not called unused.</summary>
     [Test]
     procedure MarkerRuleRunsTheMarkedRules;
-    /// <summary>A name that a hundred units declare is read once: the rule cache of such a project is filled within a minute (2.10: over 110 s of
+    /// <summary>A name that a hundred units declare is read once: the rule cache of such a project is filled within half a minute (2.10: over 110 s of
     /// processor time), and the rule still names the declaration that only one unit's implementation holds.</summary>
     [Test]
     procedure ManyUnitsWithTheSameNames;
@@ -231,7 +231,7 @@ procedure TDLTV311SpeedTest.ManyUnitsWithTheSameNames;
 const
   UNITS    = 100;
   ROUTINES = 40;
-  LIMIT_MS = 60000;
+  LIMIT_MS = 30000;
 begin
   // positive-control: duplicate-global-decl
   for var U: Integer:= 1 to UNITS do
@@ -240,16 +240,17 @@ begin
     var Bodies: string:= '';
     for var R: Integer:= 1 to ROUTINES do
     begin
-      Heads := Heads  + Format('procedure Show%d(AItem: TObject; ACount: Integer);~', [R]);
-      Bodies:= Bodies + Format('procedure Show%d(AItem: TObject; ACount: Integer);~begin~  if ACount > %d then Writeln(AItem.ClassName);~end;~', [R, R]);
+      Heads := Heads  + Format('procedure Show%d(AItem, AOther, AThird: TObject; ACount: Integer);~', [R]);
+      Bodies:= Bodies + Format('procedure Show%d(AItem, AOther, AThird: TObject; ACount: Integer);~begin~  if ACount > %d then Writeln(AItem.ClassName, AOther.ClassName, AThird.ClassName);~end;~', [R, R]);
     end;
-    Put(Format('src\U%d.pas', [U]), Format('unit U%d;~interface~%simplementation~%s%send.~', [U, Heads, if U = 1 then 'var ACOUNT: Integer;~' else '', Bodies]));
+    Put(Format('src\U%d.pas', [U]), Format('unit U%d;~interface~%simplementation~%s%send.~', [U, Heads, if U = UNITS then 'var ACOUNT: Integer;~' else '', Bodies]));
   end;
   var Db: string:= TPath.Combine(FWork, 'u.sqlite');
   TDLEngine.Run(['index', TPath.Combine(FWork, 'src'), '--db', Db, '--rule-cache-warm', 'off'], FWork);
   var Watch: TStopwatch:= TStopwatch.StartNew;
-  var Text: string:= LinesAbout(LintAll(['--rule', 'duplicate-global-decl']), '');
+  TDLEngine.Run(['warm-rule-cache', '--db', Db, '--library-db', 'none'], FWork);
   Assert.IsTrue(Watch.ElapsedMilliseconds < LIMIT_MS, Format('%d ms', [Watch.ElapsedMilliseconds]));
+  var Text: string:= LinesAbout(LintAll(['--rule', 'duplicate-global-decl']), '');
   Assert.AreEqual<Integer>(ROUTINES, Length(Text.TrimRight([#10]).Split([#10])), Copy(Text, 1, 1000));
   Assert.Contains(Text, 'ACOUNT');
 end;
