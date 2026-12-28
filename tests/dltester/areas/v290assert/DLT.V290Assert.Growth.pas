@@ -356,7 +356,7 @@ end;
 
 procedure TDLV290AssertGrowthTest.Lint_NestedAnonymousMethods_Ends;
 begin
-  var Ran: TDLProcResult:= RunInStep(['lint', FFx.P('inner\Inner.pas'), '--no-budget', '--rule', 'contradictory-condition'], 'inner', LINE_INNER);
+  var Ran: TDLProcResult:= RunInStep(['lint', FFx.P('inner\Inner.pas'), '--rule', 'contradictory-condition'], 'inner', LINE_INNER);
   Assert.Contains(Ran.StdOut, 'contradictory-condition: ', Ran.Both);
 end;
 
