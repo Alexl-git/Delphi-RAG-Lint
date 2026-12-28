@@ -2300,6 +2300,12 @@ is refused (exit 1) and stderr lists them, `Unit.Class.Member at File.pas:line`,
 Add `--mode data-flow` (1.69) when a person will look at the picture: the bundle's graph then shows only
 where the value goes; the text answer does not change.
 
+Read the conditions before you conclude from an answer (2.11). In `round-trip`, `ONLY when ...` below a step names the
+condition it runs under, `ASIDE steps a to b` marks a side branch, and `OMITS n step(s) that this request cannot reach` says
+which key of the request rules a server branch out. `who-calls`, `what-it-calls` and `path` print `CONDITIONAL` lines, and
+`meta.json` lists the same under `Conditional`. A step without such a line can still depend on a flag that another routine sets.
+A program that talks to the database itself needs only its own index for `round-trip`.
+
 A path or set across units, forms or processes -> the verb first. One member in one file -> `query` /
 `find-callers` or Grep. Question ids, target forms, output and exit codes: `charts\README.md`
 ("For AI agents") and `charts\question-catalogue.md`.

@@ -1247,7 +1247,7 @@ begin
     if Length(Having) = 1 then
     begin
       Result.Table:= Having[0];
-      Result.Reason:= Format('%s; of %s only %s has the column %s', [Result.Reason, string.Join(', ', Result.Names), Having[0], UpperCase(pCol)]);
+      Result.Reason:= Format('%s, and of %s only %s has the column %s', [Result.Reason, string.Join(', ', Result.Names), Having[0], UpperCase(pCol)]);
     end;
   end;
 end;
