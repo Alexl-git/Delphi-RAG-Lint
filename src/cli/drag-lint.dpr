@@ -1245,6 +1245,7 @@ uses
   DRagLint.V311.DatasetFields in '..\lint\v311\DRagLint.V311.DatasetFields.pas',
   DRagLint.V311.OwnedProperty in '..\lint\v311\DRagLint.V311.OwnedProperty.pas',
   DRagLint.V311.ScanRules in '..\lint\v311\DRagLint.V311.ScanRules.pas',
+  DRagLint.V311.SelfCopy in '..\lint\v311\DRagLint.V311.SelfCopy.pas',
   DRagLint.V311.SilentEvent in '..\lint\v311\DRagLint.V311.SilentEvent.pas',
   DRagLint.V311.SwappedArguments in '..\lint\v311\DRagLint.V311.SwappedArguments.pas',
   DRagLint.V311.CallFacts in '..\lint\v311\DRagLint.V311.CallFacts.pas',

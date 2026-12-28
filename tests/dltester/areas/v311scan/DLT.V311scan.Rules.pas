@@ -28,7 +28,8 @@ type
     [TearDownFixture]
     procedure TearDownFixture;
     /// <summary>property-replaces-owned-object reports a direct write and a setter that stores; silent for a setter that copies or frees, an
-    /// object from outside, a flag that tells who frees, and an object the class does not create.</summary>
+    /// object from outside, a flag that tells who frees, and an object the class does not create. Silent for a setter that field-object-overwritten
+    /// reports, as long as that rule is on.</summary>
     [Test]
     procedure OwnedProperty;
     /// <summary>event-never-fired reports an event with a direct write and one with a comparing setter; silent for an event that is called,
@@ -39,9 +40,16 @@ type
     /// two routines and for a routine that copies one property of five.</summary>
     [Test]
     procedure AssignGap;
-    /// <summary>arguments-in-swapped-order reports Target, Source; silent for width and height, first and second, and for a routine that calls both ways.</summary>
+    /// <summary>arguments-in-swapped-order reports Target, Source; silent for width and height, first and second, two arguments whose names say nothing, and for a routine that calls both ways.</summary>
     [Test]
     procedure SwappedArguments;
+    /// <summary>self-assignment reports a property and its field of one object: once per with statement, and outside one when no setter runs; silent for a
+    /// parameter of that name, Self in front, two objects, another property of that name, a field that cannot be seen there, and a setter called on purpose.</summary>
+    [Test]
+    procedure SelfAssignment;
+    /// <summary>--fix deletes `FMark := FMark` and keeps the assignment between a property and its field: there the right value is missing.</summary>
+    [Test]
+    procedure SelfAssignmentFix;
     /// <summary>dataset-field-unknown reports a name the form does not list; silent for FindField, a dataset without fields and one that gets fields in code.</summary>
     [Test]
     procedure UnknownField;
@@ -65,9 +73,11 @@ const
   AREA          = 'v311scan';
   FIXTURE       = 'tests\lint-project\scanrules';
   RULE_OWNED    = 'property-replaces-owned-object';
+  RULE_OLDER    = 'field-object-overwritten';
   RULE_EVENT    = 'event-never-fired';
   RULE_ASSIGN   = 'assign-misses-property';
   RULE_SWAP     = 'arguments-in-swapped-order';
+  RULE_SELF     = 'self-assignment';
   RULE_UNKNOWN  = 'dataset-field-unknown';
   ON_RULES: array[0..1] of string = (RULE_EVENT, RULE_ASSIGN);
   OFF_RULES: array[0..2] of string = (RULE_OWNED, RULE_SWAP, RULE_UNKNOWN);
@@ -141,6 +151,10 @@ begin
   // positive-control: property-replaces-owned-object
   var Messages: string:= CheckUnit(RULE_OWNED, 'uOwned', MARK_HIT);
   Assert.Contains(Messages, 'TBase.Names puts the given object into FNames');
+  // positive-control: the older rule reports the setter that this one leaves out
+  CheckUnit(RULE_OLDER, 'uOwned', '// OLDER');
+  var Alone: string:= TDLEngine.Run(Arguments(['lint-all', '--quiet', '--enable', RULE_OWNED, '--disable', RULE_OLDER]), FWork).StdOut;
+  Assert.AreEqual(MarkedLines('uOwned', MARK_HIT) + ' ' + MarkedLines('uOwned', '// OLDER'), FindingLines(Alone, RULE_OWNED, Messages), 'without the older rule');
 end;
 
 procedure TDLTV311ScanRulesTest.SilentEvent;
@@ -161,6 +175,30 @@ procedure TDLTV311ScanRulesTest.SwappedArguments;
 begin
   // positive-control: arguments-in-swapped-order
   Assert.Contains(CheckUnit(RULE_SWAP, 'uSwap', MARK_HIT), 'gets Target where it expects ASource, and Source where it expects ATarget');
+end;
+
+procedure TDLTV311ScanRulesTest.SelfAssignment;
+begin
+  // positive-control: self-assignment
+  var Messages: string:= CheckUnit(RULE_SELF, 'uSelf', '// SELF');
+  Assert.Contains(Messages, 'FText := Text copies nothing (and 3 more like it in this statement): inside `with Source as TNote`');
+  Assert.Contains(Messages, 'Text := FText changes nothing: FText is the field behind the property Text');
+end;
+
+procedure TDLTV311ScanRulesTest.SelfAssignmentFix;
+begin
+  var Work: string:= TPath.Combine(FWork, 'fix');
+  TDirectory.Copy(TDLPaths.Repo(FIXTURE), Work);
+  var Db: string:= TPath.Combine(FWork, 'fix.sqlite');
+  TDLEngine.Run(['index', Work, '--db', Db], FWork);
+  TDLEngine.Run(['lint-all', '--quiet', '--db', Db, '--library-db', 'none', '--config', TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules'),
+    '--fix', '--apply', '--no-compile-gate'], FWork);
+  var Text: string:= TFile.ReadAllText(TPath.Combine(Work, 'uSelf.pas'));
+  // positive-control: the plain self-assignment goes
+  Assert.DoesNotContain(Text, 'FMark := FMark; // SELF', 'the fix ran');
+  Assert.Contains(Text, 'FSize := Size; // SELF');
+  Assert.Contains(Text, 'Text := FText; // SELF');
+  Assert.Contains(Text, 'FText := Text; // SELF');
 end;
 
 procedure TDLTV311ScanRulesTest.UnknownField;

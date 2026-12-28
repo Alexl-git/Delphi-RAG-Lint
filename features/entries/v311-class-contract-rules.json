@@ -8,7 +8,7 @@
   "summary": "Reports an event nobody calls, an Assign that leaves out a property, a property that replaces an owned object, swapped arguments and an unknown dataset field",
   "intro": "Read this to see what the five rules report, what keeps each of them silent, and what they found in real code.",
   "help": {
-    "what": "Five lint rules without an automatic fix; all run in lint-all only, because they need every use of a property, a field or a routine. ON: event-never-fired, assign-misses-property. OFF: property-replaces-owned-object, arguments-in-swapped-order, dataset-field-unknown.",
+    "what": "Five lint rules without an automatic fix; all run in lint-all only, because they need every use of a property, a field or a routine. ON: event-never-fired, assign-misses-property. OFF: property-replaces-owned-object, arguments-in-swapped-order, dataset-field-unknown. The older rule self-assignment uses the same data in lint-all and also finds a property and its own field of one object, for example inside with.",
     "when": "The two that are on need no setting. Use arguments-in-swapped-order once after you changed the order of parameters. Use dataset-field-unknown on a program with fields from the Fields Editor.",
     "example": "drag-lint lint-all --db App.sqlite --rule event-never-fired",
     "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. --json prints the findings as JSON."
@@ -33,7 +33,7 @@
     }
   ],
   "verified": {
-    "date": "2026-12-27",
+    "date": "2026-12-28",
     "by": "ENGINE",
     "build": "2.10.0",
     "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
