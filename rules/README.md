@@ -205,7 +205,7 @@ Each has a TDD fixture under `tests/lint/` verified by the DLTester area `lint` 
 | `inline-assembly` | info | `asm ... end` block -- not portable across platforms |
 | `self-assignment` | warning | `X := X` is a no-op self-assignment -- likely a copy-paste error |
 | `with-multiple-items` | warning | `with A, B do` -- multiple objects make name resolution highly ambiguous |
-| `empty-loop-body` | warning | `while/for ... do ;` or `repeat until` with no body -- stray `;` or busy-wait |
+| `empty-loop-body` | warning | `while/for ... do ;` or `repeat until` with no body -- stray `;` or busy-wait; a draining `while PeekMessage(..) do` is silent |
 | `redundant-assigned-free` | info | `if Assigned(X) then X.Free`, `if X <> nil then X.Free` (2.7) -- guard redundant (Free/FreeAndNil handle nil) |
 | `sql-injection-concat` | warning | SQL string literal concatenated with a variable -- injection risk (CWE-89) |
 | `hardcoded-credential` | warning | secret-named variable OR const set to a string literal -- hardcoded credential (CWE-798) |
@@ -251,7 +251,7 @@ Each has a TDD fixture under `tests/lint/` verified by the DLTester area `lint` 
 | Rule id | Severity | Description |
 |---------|----------|-------------|
 | `unsafe-shellexecute` | error | `WinExec`/`ShellExecute`/`CreateProcess` with a non-literal command (CWE-78) |
-| `path-traversal` | warning | concatenated path to `AssignFile`/`FileOpen`/`CreateFile`/`TFile.Open` (CWE-22) |
+| `path-traversal` | warning | concatenated path to `AssignFile`/`FileOpen`/`CreateFile`/`TFile.Open` (CWE-22); a fixed name, a number or `ExtractFileName(..)` behind the folder is silent |
 | `loop-executes-at-most-once` | warning | `for`/`while`/`repeat` whose first body statement is `Exit`/`Break`/`raise`, or whose `begin..end` body always ends with one (2.7; silent with a `Continue` in the body and on `while True`) |
 | `format-argument-count` | error | `Format` specifier count != argument count |
 | `format-specifier-type-mismatch` | error | `Format` argument (literal, or a name of a known type) incompatible with its specifier |
@@ -616,7 +616,7 @@ authoritative catalog; `rules\compliance.json` carries their CWE labels.
 | `file-header` | policy | hint | OFF | built-in | File does not start with the configured header (lint config key header, else drag-lint-header.txt) |
 | `boolean-assign-if` | refactoring | info | ON | `.scm` | if/else only assigns True and False to the same variable; assign the condition directly (V := Cond, or V := not Cond). |
 | `missing-begin-end` | refactoring | hint | OFF | `.scm` | The body of this if/else/for/while/with is a single statement without begin..end; bracket it so a later added statement stays inside the branch. |
-| `prefer-case` | refactoring | hint | ON | `.scm` | An if/else-if chain compares the same name with three or more ordinal constants; a case statement states this directly. |
+| `prefer-case` | refactoring | hint | ON | `.scm` | An if/else-if chain compares the same name (no class, no text) with three or more ordinal constants; a case statement states this directly. |
 | `redundant-begin-end` | refactoring | hint | OFF | `.scm` | begin..end around a single statement; the brackets can be removed. |
 | `string-if-chain` | refactoring | hint | ON | `.scm` | An if/else-if chain compares the same string against four or more literals; a lookup (TDictionary, IndexText + case) reads and extends better. |
 | `trivial-accessor` | refactoring | hint | ON | built-in | Accessor method only reads or writes a field |

@@ -16,7 +16,7 @@
 | assign-override-unsafe-cast | ON | an `Assign(Source: TPersistent)` override with a hard cast and no `is` test or inherited fallback (CWE-704) | |
 | compare-result-equals-literal | ON | `CompareStr(A, B) = 1` -- the result is only guaranteed to be < 0, 0 or > 0 | risky |
 | waitfor-result-ignored | ON | `Event.WaitFor(Timeout)` as a bare statement (CWE-252) | |
-| loop-index-exceeds-static-array | ON | `for I := 0 to 10 do A[I]` past the declared bounds of a same-unit static array (CWE-129) | |
+| loop-index-exceeds-static-array | ON | `for I := 0 to 10 do A[I]` past the declared bounds of a same-unit static array (CWE-129). Since 2.12 an `if` that compares the counter (`if (X >= 32) and (X <= 254) then`) guards the access | |
 | setfocus-in-formcreate | ON | `SetFocus` in the handler the DFM binds as the form's OnCreate | risky: `ActiveControl := X` |
 | shift-count-out-of-range | ON | `X shl 32` on a 32-bit operand, `shl 64` on Int64 (CWE-1335) | |
 | sizeof-managed-type | ON | `SizeOf(S)` of a string / dynamic array / interface used as a byte count (CWE-467) | |

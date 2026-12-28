@@ -32,7 +32,7 @@ risky fixer (`lint --fix --fix-rule stream-position-not-reset`).
 | `di-per-thread-in-task` | dependency-injection | warning | ON | project | a Resolve of a singleton-per-thread interface inside a TTask.Run / Future / CreateAnonymousThread / TParallel.For closure |
 | `di-registered-never-resolved` | dependency-injection | hint | OFF | project | a registration nothing resolves or injects (silent with a generic Resolve&lt;I&gt;) |
 | `nested-try-depth` | complexity | hint | ON | file | the 4th nested try |
-| `unused-label` | dead-code | hint | ON | file | a label no goto jumps to |
+| `unused-label` | dead-code | hint | ON | file | a label no goto jumps to. Since 2.12 a `goto` in a conditional branch that this build leaves out counts, too |
 | `negated-condition-with-else` | style | hint | ON | file | `if not X then A else B` with one plain negation and a non-if else |
 | `rsa-key-too-short` | security | warning | ON | file | an RSA key size below 2048 (CWE-326) |
 | `fixed-cipher-iv` | security | warning | ON | file | a constant initialisation vector (CWE-329) |
