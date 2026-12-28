@@ -11,7 +11,7 @@ interface
 
 uses
   DRagLint.CLI.Common,
-  DRagLint.Core.LintBudget;
+  DRagLint.Core.LintBudget;  // dl:unit DRagLint.Core.LintBudget accepted -- the names of these constants belong to that unit
 
 /// <summary>Watches the rules of the calling thread while the command runs.</summary>
 /// <param name="pArgs">The command.</param>
@@ -32,7 +32,7 @@ uses
   System.StrUtils,
   System.SysUtils,
   DRagLint.Core.JobObject,
-  DRagLint.Lint.ScanPool;
+  DRagLint.Lint.ScanPool;  // dl:unit DRagLint.Lint.ScanPool accepted -- the names of these constants belong to that unit
 
 const
   LOOK_MS = 1000;

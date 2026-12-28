@@ -1222,7 +1222,7 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { ReadSettled }
-  DRagLint.Lint.Compliance, { COMPLIANCE_PROFILE_NAMES }
+  DRagLint.Lint.Compliance, { COMPLIANCE_PROFILE_NAMES }  // dl:unit DRagLint.Lint.Compliance accepted -- the names of these constants belong to that unit
   System.StrUtils, { DfmPolicyEntries' StartsText }
   DRagLint.Project.Settings; { LoadForIde: the project's lint.profile }
 

@@ -62,7 +62,7 @@ uses
   DRagLint.Index.Freshness,
   DRagLint.V270.Support,
   DRagLint.V300.VisualCut,
-  DRagLint.V300.VisualOverlap,
+  DRagLint.V300.VisualOverlap,  // dl:unit DRagLint.V300.VisualOverlap accepted -- the names of these constants belong to that unit
   DRagLint.V300.VisualRun,
   DRagLint.Visual.Model,
   DRagLint.Visual.TextPlace;

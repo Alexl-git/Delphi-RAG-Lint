@@ -12,7 +12,7 @@ uses
   System.SysUtils,
   Winapi.Windows,
   System.Generics.Collections,
-  DRagLint.Core.LintBudget,
+  DRagLint.Core.LintBudget,  // dl:unit DRagLint.Core.LintBudget accepted -- the names of these constants belong to that unit
   DRagLint.Lint.ScanShard;
 
 const

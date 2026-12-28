@@ -1,6 +1,6 @@
 # Colours for light and dark
 
-Since 2.10. Nine rules of the category `visual` about colours that do not follow Windows, a VCL style or a DevExpress skin. `dfm-colour-half-pair` is **ON**, the others are **OFF**. No autofix. Nothing is opened or painted: the
+Since 2.10. Nine rules of the category `visual` about colours that do not follow Windows, a VCL style or a DevExpress skin. `dfm-colour-half-pair` and `dfm-text-low-contrast` are **ON**, the others are **OFF**. No autofix. Nothing is opened or painted: the
 rules read the form files and the code.
 
 ```text
@@ -12,7 +12,7 @@ A wrong and a right example of each rule: `drag-lint explain <id>`.
 | Rule | Default | Reports | One finding per |
 |---|---|---|---|
 | `dfm-colour-half-pair` | **ON** | a fixed background without a fixed text colour, or the reverse | form |
-| `dfm-text-low-contrast` | OFF | text and background are too close | control |
+| `dfm-text-low-contrast` | **ON** | text and background are too close | control |
 | `dfm-colour-fixed` | OFF | black, white or a grey for which a system colour exists | form |
 | `dfm-colour-pair-mixed` | OFF | two system colours of different pairs | form |
 | `dfm-colour-ignored-by-style` | OFF | a colour the VCL style of the program never shows | form |
@@ -53,6 +53,7 @@ What a control takes from where differs. This is what the rules use, checked by 
 * Without `seClient` a panel, tree view or list view shows its own `Color`, but the text keeps the colour of the style. An edit or memo then takes its text colour from `Font` too.
 * Without `seFont` the text keeps `Font.Color`, black by default, on the background of the style.
 * A DevExpress control or a `TcxStyle` takes the text colour of the skin unless `TextColor` is set. `Font.Color` does not count. A skin draws the inside of a group box itself.
+* A program has a VCL style when its project options name one, or when a unit of it calls `TStyleManager.TrySetStyle` or `SetStyle`.
 * `clWindow` and the other system colours are those of Windows, not of the style. Painting code asks `StyleServices.GetSystemColor(clWindow)`.
 
 ## Colours that mean something
@@ -73,7 +74,7 @@ A text that cannot be read is reported by `dfm-text-low-contrast` whatever its n
 
 ## Contrast
 
-The contrast is the one of WCAG 2.1: 4.5 : 1 when the form fixes both colours of a text of normal size, 3 : 1 for large text and for colours of Windows. Disabled controls are left out.
+The contrast is the one of WCAG 2.1: 4.5 : 1 when the form fixes both colours of a text of normal size, 3 : 1 for large text and for colours of Windows. Left out: disabled controls, a panel whose caption is still its own name, a `TcxStyle` with the same colour twice, and one that serves only the background or the indicator of a grid.
 More on what is behind a text: [letters, colours and fonts](visual-ideas).
 
 ## In code
@@ -88,14 +89,14 @@ are left out. `paint-colour-half-pair` looks at handlers such as `OnDrawItem` an
 | Rule | Findings | Sources with a finding | Read | Right as stated |
 |---|---|---|---|---|
 | `dfm-colour-half-pair` | 112 forms, 87 of them DevExpress demos | 11 | about 50 | all, after two kinds of false finding were found and taken out: group boxes under a skin, styles for backgrounds only |
-| `dfm-text-low-contrast` | 215, of them 167 colour samples in DevExpress demos | 11 | about 40 | all as stated; many of them are headings in white on grey, which many people accept |
+| `dfm-text-low-contrast` | 205, of them 160 colour samples in DevExpress demos | 11 | all 205 | 183 (89 %); outside the DevExpress demos 42 of 45. 19 are styles that nothing uses, 3 are unclear. 24 of the 183 are white headings on the grey of Windows, 2.3 to 2.6 : 1: whoever accepts those counts 78 % |
 | `dfm-colour-fixed` | 353 forms (829 before the rule asked for a fitting system colour); counted before reports were left out | 19 | about 45 | nearly all; the others were reports, now left out, and a drawing area |
 | `dfm-colour-pair-mixed` | 45 forms | 6 | about 20 | all; the two text colours differ in high-contrast themes only |
-| `dfm-colour-ignored-by-style` | 18 forms | 2 | 18 | 18; fewer than 20, so OFF |
+| `dfm-colour-ignored-by-style` | 19 forms | 4 | 19 | 18; the other is a demo that registers style hooks which do paint the colour of the control, and the rule does not know such hooks. Fewer than 20, so OFF |
 | `dfm-skin-differs` | 22 forms | 1 | 22 | 22; one program only, so OFF |
 | `colour-fixed-in-code` | 212 routines, 128 of them in one program | 12 | about 70 | about 60; the others are highlighters, a lamp, a diagram, code of a style itself |
 | `paint-colour-half-pair` | 10 routines | 7 | 10 | 8; two handlers draw no text in that colour |
 | `paint-colour-not-styled` | 8 routines | 1 | 8 | 8, all in one unit; so OFF |
 
-`dfm-colour-fixed` and `colour-fixed-in-code` stay OFF although they are right: the finding matters only to a program that offers a dark style or skin, or that has users with a
-high-contrast theme. Use them as a list of work.
+`dfm-colour-fixed`, `dfm-colour-pair-mixed` and `colour-fixed-in-code` stay OFF although they are right. Their advice is a system colour, and that follows Windows: it helps users with a
+high-contrast theme. A VCL style or a skin does not change system colours, so a program with a style gains nothing from it, and these rules are not switched on by one. Use them as a list of work.

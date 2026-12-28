@@ -78,7 +78,7 @@ uses
   System.IOUtils,
   System.SyncObjs,
   System.Diagnostics,
-  DRagLint.Core.LintBudget,
+  DRagLint.Core.LintBudget,  // dl:unit DRagLint.Core.LintBudget accepted -- the names of these constants belong to that unit
   DRagLint.Core.Notices,
   DRagLint.Lint.IndexRuleTrust,
   DRagLint.Lint.RuleCatalog,

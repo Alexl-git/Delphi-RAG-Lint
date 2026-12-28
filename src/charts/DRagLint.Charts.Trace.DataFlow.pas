@@ -120,7 +120,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.StrUtils, System.Generics.Defaults,
-  System.Types, System.Math, DRagLint.Charts.Text, DRagLint.Charts.Trace.Chart, DRagLint.Charts.BoxText, DRagLint.Charts.LaneLayout;
+  System.Types, System.Math, DRagLint.Charts.Text, DRagLint.Charts.Trace.Chart, DRagLint.Charts.BoxText, DRagLint.Charts.LaneLayout;  // dl:unit DRagLint.Charts.Trace.Chart accepted -- the names of these constants belong to that unit
 
 const
   /// Rows that only pass control: they carry no value, so they go on an edge.

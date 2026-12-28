@@ -283,7 +283,7 @@ uses
   , DRagLint.Doc.SharedFacts { TSharedFacts.ProjectTag / MigrateLegacyPure }
   , DRagLint.Refactor.ExtractMethod
   , DRagLint.CLI.Unwith
-  , DRagLint.CLI.FixWrite { 2.10: what a fix pass left in the files }
+  , DRagLint.CLI.FixWrite { 2.10: what a fix pass left in the files }  // dl:unit DRagLint.CLI.FixWrite accepted -- the names of these constants belong to that unit
   , DRagLint.Refactor.CompileGate  // dl:unit DRagLint.Refactor.CompileGate accepted -- gbuildtimeoutms, grsvars, cgatecompileerror belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Diagnostics.AstChecks
   , DRagLint.Diagnostics.NamingChecks

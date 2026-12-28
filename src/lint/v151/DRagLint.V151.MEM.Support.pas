@@ -1542,7 +1542,7 @@ begin
   var Open: TArray<string>:= ManagedPathsOf(AType);
   if Open = nil then Exit;
   var Counted: string:= '';
-  for var Path: string in Open do Counted:= Counted + (if Counted = '' then '' else '|') + TRegEx.Escape(Path.Split(['.'])[0]);  // dl:ok concat-in-loop -- the managed fields of one record, a few
+  for var Path: string in Open do Counted:= Counted + (if Counted = '' then '' else '|') + TRegEx.Escape(Path.Split(['.'])[0]);  // dl:ok concat-in-loop@6058 -- the managed fields of one record, a few
   var Name: string:= '(?<![\w.])' + TRegEx.Escape(AVar);
   var Touches: TRegEx:= TRegEx.Create(Name + '(?:\^?\.(?:' + Counted + ')\b|(?!\^?\.)\b)|@' + Name + '\b');
   var S: TTSNode:= N;

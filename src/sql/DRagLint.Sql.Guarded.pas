@@ -276,7 +276,7 @@ implementation
 
 uses
   FireDAC.Phys.SQLiteCli
-  , DRagLint.Core.LintBudget
+  , DRagLint.Core.LintBudget  // dl:unit DRagLint.Core.LintBudget accepted -- the names of these constants belong to that unit
   ;
 
 { Scalar functions refused regardless of the action code that carries them.

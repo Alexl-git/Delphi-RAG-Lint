@@ -36,7 +36,7 @@ uses
   , TreeSitter
   , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
   , DRagLint.V270.CallPaths
-  , DRagLint.V270.TxDialog  // dl:unit DRagLint.V270.TxDialog accepted -- that unit knows which calls open a modal window
+  , DRagLint.V270.TxDialog
   ;
 
 const
@@ -149,7 +149,7 @@ begin
       if not IsQueue(LRoutine, LCall) then Continue;
       var LWay: string:= QueuedWay(LRoutine, LNode);
       if (LWay = '') or LShown.Contains(sLineBreak + LWay + sLineBreak) then Continue;
-      LShown:= LShown + LWay + sLineBreak;  // dl:ok concat-in-loop -- one short line for each reported way of a routine, a few
+      LShown:= LShown + LWay + sLineBreak;  // dl:ok concat-in-loop@c118 -- one short line for each reported way of a routine, a few
       var LFinding: TLintFinding:= Default(TLintFinding);
       LFinding.RuleId:= RULE_QUEUED_WINDOW;
       LFinding.Severity:= FScope.Paths.Ctx.Cfg.ApplySeverity(RULE_QUEUED_WINDOW, V210_WARNING);

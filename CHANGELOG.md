@@ -8,13 +8,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Read this first
 - **Every index is built again, once:** 2.10 reads more from the sources and binds more names than 2.9. The first `lint` or `index` of a project does it; for the platform libraries use `drag-lint > Index & Maintenance > Rebuild Library Index`.
 - **New ORM units have binary streams only**; `--stream-form both` writes the older form too. See "Field repository and ORM generator".
-- 818 rules in 23 categories, 475 on by default (2.9.0: 796 in 22, 468 on). No rule was removed or switched off. [OPEN: STYLE300 round 2: 476 on]
+- 818 rules in 23 categories, 476 on by default (2.9.0: 796 in 22, 468 on). No rule was removed or switched off.
 - Repaired faults of 2.9.0: rules skipped for a whole file, and `--apply` together with `--dry-run` wrote the files. See "Fixes".
 
 ### Rules
 - Six new rules from faults of our own: `result-record-field-not-set` (a function returns a record with a field it never set), `non-ascii-literal-in-ansi-file` (a text that changes with the code page of the computer that compiles), `comment-in-form-file` and `modal-window-in-synchronize` are on; `dataset-event-reenters` and `regex-compiled-per-call` are off.
 - Seven new rules for colours that break a dark style or skin. One is on: `dfm-colour-half-pair` reports a fixed background without a fixed text colour, or the reverse. Off: `dfm-colour-pair-mixed`, `dfm-colour-ignored-by-style`, `dfm-skin-differs`, `colour-fixed-in-code`, `paint-colour-half-pair`, `paint-colour-not-styled`. `dfm-colour-fixed` now names the system colour that fits; `dfm-text-low-contrast` uses 4.5 : 1 for text of normal size.
-- [OPEN: STYLE300 round 2] `dfm-text-low-contrast` is on: 183 of the 205 findings read were right. (Strike out "the others are off" for this rule in the section "Forms".)
+- `dfm-text-low-contrast` is on: 183 of the 205 findings read were right.
 - `dfm-event-handler-missing` and `form-field-type-mismatch` report on real forms. With a library index that holds the VCL and FireMonkey they found two classes of each name and stayed silent.
 - `object-leak` finds a leaked object of a well-known RTL / VCL class without a platform library index; projects of old Delphi versions had no leak finding at all.
 - `datamodule-form-global` knows the DevExpress and JEDI form bases without a library; `read-never-assigned` knows `Application.CreateForm`; `with-on-temporary` knows that a component with an owner is owned; a routine that frees its parameter by `with L do Free` takes it.
@@ -43,6 +43,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Time limit of a rule
 - `lint`, `lint-all`: the time limit of a rule counts processor time, so a busy machine gives the same findings as an idle one. A rule that never ends is ended and named, and the rest of the report is complete.
 - **Changes that scripts will notice:** the count line of `lint`, `lint-all` and the MCP tool names the rules that failed or were stopped, and the files (`-- incomplete: ...`). The words "N rule call(s) failed" are gone, and "0 finding(s)" no longer stands alone when a rule did not run.
+- `allow` keeps no backup and refuses `--no-backup` (exit code 2); until 2.9.0 the flag was accepted and did nothing.
 - Editor: a file whose full check gave no answer in time says so at its top (`full-check-missing`).
 
 ### Old programs
@@ -64,7 +65,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Forms (Form Check)
 - New rules `dfm-text-cut` and `dfm-caption-cut` (category `visual`, off, lint-all only): the text of a label, button, check box, radio button or group box is larger than its control. The finding names the size of the text and of the room, the font and the cause.
-- Four more rules for forms, lint-all only: `dfm-accelerator-twice` (two controls with the same Alt key in different containers), `dfm-text-low-contrast` (a text close to the colour of its background), `dfm-colour-fixed` (colours that do not follow Windows) and `dfm-mixed-fonts` (several fonts on one form). The first is on, the others are off.
+- Four more rules for forms, lint-all only: `dfm-accelerator-twice` (two controls with the same Alt key in different containers), `dfm-text-low-contrast` (a text close to the colour of its background), `dfm-colour-fixed` (colours that do not follow Windows) and `dfm-mixed-fonts` (several fonts on one form). The first two are on, the others are off.
 - New rules `dfm-label-overlap` and `dfm-controls-same-place`; `dfm-control-overlap` is rebuilt: it reads the drawn text and what the classes are, reports narrow strips only, and runs in lint-all only. All off.
 - New rule `dfm-control-outside-parent` (on, lint-all only): a control reaches past the edge of its parent, or lies wholly outside it, on a side where a larger window cannot show the rest.
 - The Tab order and label accelerator form rules are now in the category `visual` (were in `bug-patterns`). Ids and defaults are unchanged.

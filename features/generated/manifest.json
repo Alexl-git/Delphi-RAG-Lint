@@ -6760,7 +6760,7 @@
       "summary": "Finds colours that break a dark style or skin: half a pair of colours, fixed white and black, colours the style hides, painting that does not ask the style",
       "intro": "Read this to see why half a pair of colours is worse than none, which fixed colours are allowed, and what the rules found in real programs.",
       "help": {
-        "what": "Seven lint rules in the category visual, and two older ones that now name the fitting system colour. dfm-colour-half-pair is on, the others are off. They compare the colours of forms, of the styles of DevExpress controls and of code with what Windows, a VCL style or a skin supplies.",
+        "what": "Seven lint rules in the category visual, and two older ones that now name the fitting system colour. dfm-colour-half-pair and dfm-text-low-contrast are on, the others are off. They compare the colours of forms, of the styles of DevExpress controls and of code with what Windows, a VCL style or a skin supplies.",
         "when": "Use them before you offer a dark style or skin, and when users report texts they cannot read. No form has to be opened.",
         "example": "drag-lint lint-all --db App.sqlite --enable dfm-colour-fixed,colour-fixed-in-code",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries. The option meaning_names of dfm-colour-fixed and colour-fixed-in-code adds words that allow a colour, such as the name of an error label. --json prints the findings as JSON."
@@ -6792,7 +6792,7 @@
         "date": "2026-12-27",
         "by": "ENGINE",
         "build": "2.9.0",
-        "surfaceHash": "771518062c43b542f19f4cc103495a114ddc3cf7416dabc4ce84c72920efe1b7"
+        "surfaceHash": "d467006fbd40c897b836ba18fef82dd9de360e4541a91fe50beef5bdc9a20535"
       }
     },
     {
@@ -12691,9 +12691,9 @@
       "summary": "Finds doubled Alt keys across a form, texts whose colour is close to their background, fixed colours, and forms that mix fonts",
       "intro": "Read this to see what the four rules compare, how they share the work with the older letter rules, and what they found in real forms.",
       "help": {
-        "what": "Four lint rules in the category visual; the first is on, the others are off. dfm-accelerator-twice compares the Alt keys of controls in different containers, ancestor forms and frames. dfm-text-low-contrast compares the colour of a text with its background. dfm-colour-fixed names black, white and grey for which a system colour exists; it and dfm-mixed-fonts give one finding per form.",
+        "what": "Four lint rules in the category visual; the first two are on, the others are off. dfm-accelerator-twice compares the Alt keys of controls in different containers, ancestor forms and frames. dfm-text-low-contrast compares the colour of a text with its background. dfm-colour-fixed names black, white and grey for which a system colour exists; it and dfm-mixed-fonts give one finding per form.",
         "when": "Use them before a release, before you add a dark theme, and after forms were put together from older ones. No form has to be opened.",
-        "example": "drag-lint lint-all --db App.sqlite --enable dfm-text-low-contrast,dfm-colour-fixed",
+        "example": "drag-lint lint-all --db App.sqlite --enable dfm-colour-fixed,dfm-mixed-fonts",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a control is unknown and the rules say less. --json prints the findings as JSON."
       },
       "wikiPage": "visual-ideas",
@@ -12701,7 +12701,7 @@
         {
           "type": "cli",
           "verb": "lint-all",
-          "example": "drag-lint lint-all --db <db> --enable dfm-text-low-contrast,dfm-colour-fixed"
+          "example": "drag-lint lint-all --db <db> --enable dfm-colour-fixed,dfm-mixed-fonts"
         }
       ],
       "audience": "both",
@@ -12719,7 +12719,7 @@
         "date": "2026-12-27",
         "by": "ENGINE",
         "build": "2.9.0",
-        "surfaceHash": "771518062c43b542f19f4cc103495a114ddc3cf7416dabc4ce84c72920efe1b7"
+        "surfaceHash": "d467006fbd40c897b836ba18fef82dd9de360e4541a91fe50beef5bdc9a20535"
       }
     },
     {
