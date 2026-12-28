@@ -8334,6 +8334,16 @@ function TaintFindings(const AStore, ALibStore: ISymbolStore; const ACfg: TLintC
 begin
   Result:= RunTaintRules(AStore, ALibStore, AStore.GetAllFileIds, ACfg, LintSubRule(ANarrow, LINT_GATE_TAINT), '');
 end;
+
+{ The library and third-party folders unit-not-in-dpr leaves out; the project file is --project or the one the manifest names. }
+function UnitNotInDprRootsOf(const AArgs: TArgs; const AProjectDb: string): TArray<string>;
+begin
+  Result:= nil;
+  var Project: string:= AArgs.ProjectPath;
+  if Project = '' then Project:= ManifestProjectFileForDb(AProjectDb);
+  if (Project <> '') and TFile.Exists(Project) then Result:= UnitNotInDprLibraryRoots(Project);
+end;
+
 function DoLintAll(const AArgs: TArgs): Integer;
 var
   Dbs      : TArray<string>              ;
@@ -8837,6 +8847,54 @@ begin
   { Scaled to LINTALL_SCAN_PCT, not 100: the scan is not the whole run, and reporting 100 here is what made the bar sit still. }
   var ScanProgress: TProc<Integer, string>:= ScanProgressLines(AArgs.Quiet or SameText(AArgs.Format, 'sarif') or (Worker <> nil), Length(FilePaths), LINTALL_SCAN_PCT);
   var Pooled: TPooledScan:= Default(TPooledScan);
+  var Counterpart: ISymbolStore:= nil;
+  var DprLibRoots: TArray<string>:= nil;
+  var DprRootsKnown: Boolean:= True;
+  { v151 lane FRAME: the v151 rule lanes' project-wide checks, once per run. }
+  var V151ProjectFindings: TFunc<TArray<TLintFinding>>:= function: TArray<TLintFinding>
+    begin
+      Result:= nil;
+      { 1.52 BK-XPROJ: the sibling resolver + lister reach the project-wide v151/v152 checks
+        (member-could-be-private judges a unit other projects compile through TSharedScope). }
+      var V151SibKeep : TList<ISymbolStore>:= TList<ISymbolStore>.Create;
+      var V151SibOwned: TObjectList<TObject>:= TObjectList<TObject>.Create(True);
+      try
+        var PCtx: TV151ProjectCtx:= TV151ProjectCtx.Make(Store, LibStore, Cfg, V151Nr, FilePaths, AArgs.ProjectPath);
+        PCtx.SiblingStore:= MakeSiblingStoreResolver(AArgs, V151SibKeep, V151SibOwned);
+        PCtx.SiblingNames:= MakeSiblingProjectLister(AArgs);
+        PCtx.LibraryRoots:= DprLibRoots;
+        var ListKept: TFunc<string, Boolean>:= NarrowedKeep(Nr, OwnKept);
+        PCtx.RuleKept:= function(const AId: string): Boolean begin Result:= ListKept(AId); end;  { FIX165 item 4: Wants honours the config + --rule / --enable / --disable }
+        PCtx.KeptInFullRun:= OwnKept;
+        PCtx.ProgramHasConsole:= HasConsole;  { 1.54.1 INT: the cross-unit ui-call pass asks the program too }
+        PCtx.CounterpartStore:= Counterpart;  { 1.69 SONAR-4 (G-71): sent-not-handled; nil without --counterpart-db }
+        for var PF: TLintFinding in TV151Dispatch.CheckProject(PCtx) do
+          if DprRootsKnown or not SameText(PF.RuleId, 'unit-not-in-dpr') then Result:= Result + [PF];
+      finally
+        V151SibKeep .Free;
+        V151SibOwned.Free;
+      end;
+      if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then  { 1.68 LINTPERF3: the lanes of this pass }
+        for var PLine: string in TV151Dispatch.ProfileLines({AProject=}True, V151_PROFILE_TOP) do Writeln(ErrOutput, '    v151 lane ' + PLine);
+    end;
+  { 2.12: a project-wide pass by its name, in this process or in a scan process }
+  var PassFindings: TFunc<string, TArray<TLintFinding>>:= function(AName: string): TArray<TLintFinding>
+    begin
+      if SameText(AName, PHASE_V151_PROJECT) then Exit(V151ProjectFindings());
+      if SameText(AName, PHASE_CLASS_METRICS) then
+        Exit(DRagLint.Lint.ClassMetrics.TClassMetrics.Run(Store, Cfg, LintSubRule(Nr, LINT_GATE_CLASS_METRICS), {AOnlyFileId=}0, FlowKeep));
+      if SameText(AName, PHASE_DUPLICATE_CODE) then
+        Exit(DRagLint.Diagnostics.CloneChecks.TCloneChecker.CheckProject(FilePaths,
+          Cfg.ThresholdFor('duplicate-code', DRagLint.Diagnostics.CloneChecks.DUPLICATE_CODE_MIN_TOKENS)));
+      if SameText(AName, PHASE_TAINT) then Exit(TaintFindings(Store, LibStore, Cfg, Nr));
+      if SameText(AName, PHASE_INTERFACE_CYCLES) then Exit(DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles(FilePaths));
+      if SameText(AName, PHASE_MISSING_DOC) then Exit(DRagLint.Lint.DocRules.TDocLintRules.RunMissingDoc(Store));
+      if not SameText(AName, PHASE_PROJECT_RULES) then raise EArgumentException.Create('no pass ' + AName);
+      var OptIn: TArray<string>;
+      var Rules: string;
+      ProjectRulesWanted(AArgs, Cfg, Nr, FlowKeep, OptIn, Rules); { asked before this pass was begun: it is wanted }
+      Result:= ProjectRuleFindings(AArgs, Cfg, Store, LibStore, Counterpart, OptIn, Rules);
+    end;
   var ScanList: TList<TLintFinding>:= TList<TLintFinding>.Create; { v165 LAZYQ: see the join after the loop }
   try
     { 2.9 --jobs: other processes scan the files, and what they found is taken over here; the loop below then has none }
@@ -8846,16 +8904,14 @@ begin
     var Feed: IScanFeed:= if Worker <> nil then Worker else FilesInOrder(if Jobs > 1 then 0 else Length(FilePaths));
     if Worker <> nil then
     begin
-      var Counterpart: ISymbolStore:= OpenCounterpartStore(AArgs);
+      Counterpart:= OpenCounterpartStore(AArgs);
       Worker.StartScan(ScanList, Linter);
       Worker.DoPhases(function(AName: string): TArray<TLintFinding>
         begin
-          var OptIn: TArray<string>;
-          var Rules: string;
           Sleep(LintDelayMs); { test seam, as for a file }
-          if SameText(AName, PHASE_TAINT) then Exit(TaintFindings(Store, LibStore, Cfg, Nr));
-          ProjectRulesWanted(AArgs, Cfg, Nr, FlowKeep, OptIn, Rules); { the parent has handed it out: it is wanted }
-          Result:= ProjectRuleFindings(AArgs, Cfg, Store, LibStore, Counterpart, OptIn, Rules);
+          { an error here gives the pass back to the parent, which then knows no folders either }
+          if SameText(AName, PHASE_V151_PROJECT) and LintRuleWants(Nr, ['unit-not-in-dpr']) then DprLibRoots:= UnitNotInDprRootsOf(AArgs, ProjectDb);
+          Result:= PassFindings(AName);
         end);
     end;
     if Jobs > 1 then
@@ -8867,7 +8923,13 @@ begin
       var OptInAsked: TArray<string>;
       var RulesAsked: string;
       if ProjectRulesWanted(AArgs, Cfg, Nr, FlowKeep, OptInAsked, RulesAsked) then Plan.Phases:= Plan.Phases + [PHASE_PROJECT_RULES];
+      { they are taken in this order, so the long ones come first }
+      if V151Wanted then Plan.Phases:= Plan.Phases + [PHASE_V151_PROJECT];
+      if LintRuleWants(Nr, LINT_GATE_CLASS_METRICS) then Plan.Phases:= Plan.Phases + [PHASE_CLASS_METRICS];
+      if LintRuleWants(Nr, ['duplicate-code']) and Cfg.IsEnabled('duplicate-code') then Plan.Phases:= Plan.Phases + [PHASE_DUPLICATE_CODE];
       if LintRuleWants(Nr, LINT_GATE_TAINT) and TaintWanted(FlowKeep) then Plan.Phases:= Plan.Phases + [PHASE_TAINT];
+      if LintRuleWants(Nr, ['interface-reference-cycle']) then Plan.Phases:= Plan.Phases + [PHASE_INTERFACE_CYCLES];
+      if LintRuleWants(Nr, ['missing-doc']) then Plan.Phases:= Plan.Phases + [PHASE_MISSING_DOC];
       Pooled:= ScanInProcesses(Jobs, Plan, ScanList, Linter, Timer, procedure(ADone: Integer; ALast: string)
         begin
           BeatProgress(ADone, Length(FilePaths));
@@ -9298,10 +9360,13 @@ begin
   { Project-wide rules. }
   { 1.69 SONAR-4 (G-71): the counterpart index of sent-not-handled, opened once and held for the whole pass;
     2.3 TESTREFS23: unused-public-symbol (project rules below) counts its references too. }
-  var V151Counterpart: ISymbolStore:= OpenCounterpartStore(AArgs);
+  Counterpart:= OpenCounterpartStore(AArgs);
   { 2.7: the project-wide passes under one guard, as the per-file loop: a rule that raises costs only its own findings. }
-  var DprLibRoots: TArray<string>:= nil;
-  var DprRootsKnown: Boolean:= True;
+  { the findings of a pass: what a scan process brought back, else done here }
+  var PassResult: TFunc<string, TArray<TLintFinding>>:= function(AName: string): TArray<TLintFinding>
+    begin
+      if not TakeOverPhase(Pooled, AName, Result) then Result:= PassFindings(AName);
+    end;
   var ProjGuard: TRuleGuard:= TRuleGuard.Start('');
   while ProjGuard.NextPass do
   try
@@ -9313,10 +9378,7 @@ begin
     Writeln(ErrOutput, Format('    project-rule keep-filter: %d id(s) not run', [GProjectRulesSkipped])); { 2.5 PROFILECERT25 }  // dl:ok writeln-in-source@b038 -- REVIEWED 2026-12-26 LINTSPEED29-B: this is the output of the command line program itself, on stderr where the report does not go; there is no logger
   if Timer.Due(ProjGuard.Open(LINT_GATE_PROJECT_RULES, ProjWanted, {ASelfGuarded=}True)) then
   begin
-    var Found: TArray<TLintFinding>;
-    if not TakeOverPhase(Pooled, PHASE_PROJECT_RULES, Found) then
-      Found:= ProjectRuleFindings(AArgs, Cfg, Store, LibStore, V151Counterpart, ProjOptIn, ProjRules);
-    Findings:= Findings + Found;
+    Findings:= Findings + PassResult(PHASE_PROJECT_RULES);
     { E18 T16: a circular-uses message ends in a `cycles --fix` pointer; --project names the real
       project in it instead of the placeholder (the stem stays the finding's anchor unit). }
     if AArgs.ProjectPath <> '' then
@@ -9331,20 +9393,14 @@ begin
     ComputeAllFanIn. }
   LintPhase('class-metrics');
   if Timer.Due(WantsDue(ProjGuard, Nr, LINT_GATE_CLASS_METRICS)) then
-    Findings:= Findings + DRagLint.Lint.ClassMetrics.TClassMetrics.Run(Store, Cfg, LintSubRule(Nr, LINT_GATE_CLASS_METRICS),
-      {AOnlyFileId=}0, FlowKeep);  { taint wave T2: store-backed interprocedural taint over every file of the index }
+    Findings:= Findings + PassResult(PHASE_CLASS_METRICS);
+  { taint wave T2: store-backed interprocedural taint over every file of the index }
   LintPhase('taint');
-  if Timer.Due(WantsDue(ProjGuard, Nr, LINT_GATE_TAINT) and TaintWanted(FlowKeep)) then
-  begin
-    var Tainted: TArray<TLintFinding>;
-    if not TakeOverPhase(Pooled, PHASE_TAINT, Tainted) then Tainted:= TaintFindings(Store, LibStore, Cfg, Nr);
-    Findings:= Findings + Tainted;
-  end;
+  if Timer.Due(WantsDue(ProjGuard, Nr, LINT_GATE_TAINT) and TaintWanted(FlowKeep)) then Findings:= Findings + PassResult(PHASE_TAINT);
   { ADF Task 7: missing-doc -- store-backed (symbol_docs join), so it can only
     run where a store is open; ON by default (see RuleCatalog). }
   LintPhase('missing-doc');
-  if Timer.Due(WantsDue(ProjGuard, Nr, ['missing-doc'])) then
-    Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunMissingDoc(Store);
+  if Timer.Due(WantsDue(ProjGuard, Nr, ['missing-doc'])) then Findings:= Findings + PassResult(PHASE_MISSING_DOC);
   { 1.53 FR-LINT: schema rules read the FIELD REPOSITORY (FR-3); the banner is printed once per run. }
   LintPhase('schema');
   if Timer.Due(WantsDue(ProjGuard, Nr, [SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE])) then
@@ -9372,38 +9428,11 @@ begin
   if WantsDue(ProjGuard, Nr, ['unit-not-in-dpr']) then
   begin
     DprRootsKnown:= False;
-    var DprProj: string:= AArgs.ProjectPath;
-    if DprProj = '' then DprProj:= ManifestProjectFileForDb(ProjectDb);
-    if (DprProj <> '') and TFile.Exists(DprProj) then DprLibRoots:= UnitNotInDprLibraryRoots(DprProj);
+    DprLibRoots:= UnitNotInDprRootsOf(AArgs, ProjectDb);
     DprRootsKnown:= True;
   end;
-  { v151 lane FRAME: the v151 rule lanes' project-wide checks, once per run. }
   Timer.Due(V151Wanted);
-  if ProjGuard.Open(V151Ids, V151Wanted, {ASelfGuarded=}True) then
-  begin
-    { 1.52 BK-XPROJ: the sibling resolver + lister reach the project-wide v151/v152 checks
-      (member-could-be-private judges a unit other projects compile through TSharedScope). }
-    var V151SibKeep : TList<ISymbolStore>:= TList<ISymbolStore>.Create;
-    var V151SibOwned: TObjectList<TObject>:= TObjectList<TObject>.Create(True);
-    try
-      var PCtx: TV151ProjectCtx:= TV151ProjectCtx.Make(Store, LibStore, Cfg, V151Nr, FilePaths, AArgs.ProjectPath);
-      PCtx.SiblingStore:= MakeSiblingStoreResolver(AArgs, V151SibKeep, V151SibOwned);
-      PCtx.SiblingNames:= MakeSiblingProjectLister(AArgs);
-      PCtx.LibraryRoots:= DprLibRoots;
-      var ListKept: TFunc<string, Boolean>:= NarrowedKeep(Nr, OwnKept);
-      PCtx.RuleKept:= function(const AId: string): Boolean begin Result:= ListKept(AId); end;  { FIX165 item 4: Wants honours the config + --rule / --enable / --disable }
-      PCtx.KeptInFullRun:= OwnKept;
-      PCtx.ProgramHasConsole:= HasConsole;  { 1.54.1 INT: the cross-unit ui-call pass asks the program too }
-      PCtx.CounterpartStore:= V151Counterpart;  { 1.69 SONAR-4 (G-71): sent-not-handled; nil without --counterpart-db }
-      for var PF: TLintFinding in TV151Dispatch.CheckProject(PCtx) do
-        if DprRootsKnown or not SameText(PF.RuleId, 'unit-not-in-dpr') then Findings:= Findings + [PF];
-    finally
-      V151SibKeep .Free;
-      V151SibOwned.Free;
-    end;
-  end;
-  if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then  { 1.68 LINTPERF3: the lanes of the row above }
-    for var PLine: string in TV151Dispatch.ProfileLines({AProject=}True, V151_PROFILE_TOP) do Writeln(ErrOutput, '    v151 lane ' + PLine);
+  if ProjGuard.Open(V151Ids, V151Wanted, {ASelfGuarded=}True) then Findings:= Findings + PassResult(PHASE_V151_PROJECT);
   LintPhase('rules on the index');
   if ProjGuard.Open(['index rules'], True, {ASelfGuarded=}True) then { 2.9 QRULE29: *.dlrule.json }
   begin
@@ -9415,11 +9444,11 @@ begin
     lint-all (never the per-file Check) so within-file clones are reported once. }
   LintPhase('duplicate-code');
   if Timer.Due(WantsDue(ProjGuard, Nr, ['duplicate-code']) and Cfg.IsEnabled('duplicate-code')) then { DISABLEFIX-167 }
-    Findings:= Findings + DRagLint.Diagnostics.CloneChecks.TCloneChecker.CheckProject(FilePaths, Cfg.ThresholdFor('duplicate-code', DRagLint.Diagnostics.CloneChecks.DUPLICATE_CODE_MIN_TOKENS));
+    Findings:= Findings + PassResult(PHASE_DUPLICATE_CODE);
   { Interface reference cycles (needs all file paths) }
   LintPhase('interface-cycles');
   if Timer.Due(WantsDue(ProjGuard, Nr, ['interface-reference-cycle'])) then
-    Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles(FilePaths);
+    Findings:= Findings + PassResult(PHASE_INTERFACE_CYCLES);
   LintPhase('layering');
     { 2.9: with no layers file the check still runs when the rule was asked for by name: it says that the file is missing }
     if Timer.Due(WantsDue(ProjGuard, Nr, [LAYERING_RULE]) and FlowKeep(LAYERING_RULE)

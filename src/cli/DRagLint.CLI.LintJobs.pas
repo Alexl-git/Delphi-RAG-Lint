@@ -89,6 +89,16 @@ const
   PHASE_PROJECT_RULES = 'project-rules';
   /// <summary>As PHASE_PROJECT_RULES.</summary>
   PHASE_TAINT = 'taint';
+  /// <summary>The class metrics.</summary>
+  PHASE_CLASS_METRICS = 'class-metrics';
+  /// <summary>missing-doc.</summary>
+  PHASE_MISSING_DOC = 'missing-doc';
+  /// <summary>The checks of the rule lanes that look at the whole project.</summary>
+  PHASE_V151_PROJECT = 'v151 project checks';
+  /// <summary>duplicate-code, over all files at once.</summary>
+  PHASE_DUPLICATE_CODE = 'duplicate-code';
+  /// <summary>interface-reference-cycle, over all files at once.</summary>
+  PHASE_INTERFACE_CYCLES = 'interface-cycles';
   /// <summary>MB of source whose parse trees lint-all keeps from one project-wide pass to the next: a small project is not parsed
   /// again, and the trees of a large library are 2 GB.</summary>
   KEPT_BETWEEN_PHASES_MB = 64;
@@ -655,7 +665,8 @@ begin
 end;
 
 { Takes over what the processes brought back; the lists of notes get it in the order of the files. }
-function TakeOver(const AOutcome: TPoolOutcome; const AFindings: TList<TLintFinding>; const ALinter: TLinter; const ATimer: ILintPhaseTimer): TPooledScan;
+function TakeOver(const AOutcome: TPoolOutcome; const AFindings: TList<TLintFinding>; const ALinter: TLinter; const ATimer: ILintPhaseTimer;
+  const APasses: TArray<string>): TPooledScan;
 begin
   Result:= Default(TPooledScan);
   Result.StoppedAt:= if AOutcome.Stopped then Length(AOutcome.Files) else -1;
@@ -685,7 +696,7 @@ begin
     DocSeconds:= DocSeconds + Totals.DocSeconds;
     PhaseSeconds:= PhaseSeconds + Totals.PhaseSeconds;
   end;
-  if Result.Phases <> nil then ATimer.AddFact('project-rules and taint, done in the scan processes, cpu s', 'scan_project_wide_cpu_seconds', Round(PhaseSeconds));
+  if Result.Phases <> nil then ATimer.AddFact('project-wide passes (' + string.Join(', ', APasses) + '), done in the scan processes, cpu s', 'scan_project_wide_cpu_seconds', Round(PhaseSeconds));
   if Result.DocsDone then ATimer.AddFact('doc-drift, done in the scan processes, cpu s', 'scan_doc_drift_cpu_seconds', Round(DocSeconds));
 end;
 
@@ -752,7 +763,7 @@ begin
   Setup.Arguments       := WorkerArguments;
   Setup.Plan            := APlan;
   Setup.Plan.Order      := LongestFirst(APlan.FilePaths);
-  Setup.MemoryLimit     := AJobs * LimitPerProcessMB * BYTES_PER_MB;
+  Setup.MemoryLimit     := (AJobs + Length(APlan.Phases)) * LimitPerProcessMB * BYTES_PER_MB; { a pass over the whole project may need as much as a process for files }
   Setup.OnProgress      := AOnProgress;
   Setup.StopAsked       := function: Boolean begin Result:= BatchStandDownTaken; end;
   Setup.Folder          := TPath.Combine(TPath.GetTempPath, Format('%s%d_%s', [SCAN_DIR_PREFIX, GetCurrentProcessId, TGUID.NewGuid.ToString]));
@@ -766,7 +777,7 @@ begin
         Result.Error:= Outcome.Error;
         Exit;
       end;
-      Result:= TakeOver(Outcome, AFindings, ALinter, ATimer);
+      Result:= TakeOver(Outcome, AFindings, ALinter, ATimer, APlan.Phases);
       Result.PhaseNames:= APlan.Phases;
       ATimer.AddFact('scan processes', 'scan_processes', AJobs);
       var Peak: Int64;
