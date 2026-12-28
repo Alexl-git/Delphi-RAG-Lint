@@ -555,7 +555,7 @@ begin
     '(''%s'', ''Self.%1:s'')', [FAnchor.DataSet.Fid, TChartsIndex.SqlText(FAnchor.DataSet.Name)]));
   try
     for var R in Rows do
-      if TRegEx.IsMatch(FWalker.TraceSource(tsClient, FAnchor.DataSet.FileName).Stripped[R.I('line') - 1], '(?i)CachedUpdates\s*:=\s*True') then
+      if TRegEx.IsMatch(FWalker.TraceSource(tsClient, FAnchor.DataSet.FileName).Stripped[R.I('line') - 1], '(?i)CachedUpdates\s*:=\s*True') then  // dl:ok regex-created-in-loop@c646 -- a dataset has one or two such lines
         Exit(True);
   finally
     Rows.Free;
@@ -605,7 +605,7 @@ begin
     for var I in pClient do
       if (Applied = nil) and TRegEx.IsMatch(I.Text, '(?i)^APPLIES (\S+\.)?' + TRegEx.Escape(Ds.Name) + '\.ApplyUpdates\b') then
         Applied:= I
-      else if (Executed = nil) and TRegEx.IsMatch(I.Text, '(?i)^RUNS \S+\.ExecSQL\b') then
+      else if (Executed = nil) and TRegEx.IsMatch(I.Text, '(?i)^RUNS \S+\.ExecSQL\b') then  // dl:ok regex-created-in-loop@3f81 -- the steps of one report
         Executed:= I;
   var Direct:= IsDirectDataSet;
   Result:= Direct or (FOneIndex and ((Applied <> nil) or (Executed <> nil)));

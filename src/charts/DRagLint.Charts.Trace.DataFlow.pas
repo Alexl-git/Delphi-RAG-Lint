@@ -936,8 +936,8 @@ begin
   else
   begin
     var Title:= if pItem.Routine <> '' then pItem.Routine else '(no routine named)';
-    var Joins:= (FPending = nil) and (FLastNode <> nil) and (FLastNode.Aside = (FAside > 0)) and (FLastNode.Kind = KIND_CARD) and SameText(FLastNode.Lane, Lane)
-      and SameText(FLastNode.Title, Title);
+    var Joins:= (FPending = nil) and (FLastNode <> nil) and (FLastNode.Kind = KIND_CARD);
+    Joins:= Joins and (FLastNode.Aside = (FAside > 0)) and SameText(FLastNode.Lane, Lane) and SameText(FLastNode.Title, Title);
     Result:= if Joins then FLastNode else NodeOf(Own, KIND_CARD, Lane, Title);
   end;
   if (FAside > 0) and (Result.Rows.Count = 0) then

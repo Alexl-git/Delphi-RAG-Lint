@@ -73,7 +73,6 @@ uses
   , DRagLint.Charts.Trace.FormA
   , DRagLint.Charts.Trace.Shim
   , DRagLint.Charts.Trace.Payload
-  , DRagLint.Charts.CallCond
   , DRagLint.Charts.Trace.Anchor  // dl:unit DRagLint.Charts.Trace.Anchor accepted -- RT_EVENTS, the write events, travel with the anchor's dataset and its wiring reader
   ;
 
@@ -1324,6 +1323,7 @@ uses
   , DRagLint.Charts.Columns
   , DRagLint.Charts.PsSort
   , DRagLint.Charts.Trace.Branches
+  , DRagLint.Charts.CallCond
   ;
 
 const
@@ -1808,7 +1808,7 @@ type
     function SingleWrite(const pName: string): string;
     function TextOf(pText: string): TKnownText;
     function TruthOf(pText: string): TTruth;
-    function Decides(const pE: TShimResult; pGuard: Boolean): TTruth;
+    function Decides(const pE: TShimResult): TTruth;
     function InFinally(pLine: Integer): Boolean;
     procedure ReadDecided;
     procedure LeaveOut(pLine: Integer; const pE: TShimResult);
@@ -2021,7 +2021,7 @@ begin
     if SameText(E.Form, SHIM_LOOP) then
       Last:= FRoutine.ImplEnd;
   for var L:= FRoutine.ImplStart to Last do
-    if TRegEx.IsMatch(FSrc.Stripped[L - 1], Format(RE_PASSED, [pName])) then  // dl:ok regex-created-in-loop -- one routine, only while a request is known
+    if TRegEx.IsMatch(FSrc.Stripped[L - 1], Format(RE_PASSED, [pName])) then
       Exit;
   var M:= TRegEx.Match(StatementText(FSrc.Raw, At.I('line'), At.I('col')), Format(RE_ASSIGN, [pName]), [roIgnoreCase]);
   if M.Success then
@@ -2029,7 +2029,7 @@ begin
 end;
 
 { what is known about an operand of a condition: a constant, a key read from the request, or a local name that holds one }
-function TRoutineWalk.TextOf(pText: string): TKnownText;
+function TRoutineWalk.TextOf(pText: string): TKnownText;  // dl:ok too-many-exit-points@22da -- one Exit per form of expression the reader knows
 begin
   Result:= TKnownText.Unknown;
   if TRegEx.IsMatch(pText, RE_IDENT) then
@@ -2081,7 +2081,7 @@ begin
 end;
 
 { pGuard: the outcome for the steps AFTER a guard, otherwise for the steps in the branch. trTrue: they certainly run, trFalse: they cannot }
-function TRoutineWalk.Decides(const pE: TShimResult; pGuard: Boolean): TTruth;
+function TRoutineWalk.Decides(const pE: TShimResult): TTruth;
 begin
   if (FReader = nil) or not InNames(pE.Form, BRANCH_FORMS) then
     Exit(trUnknown);
@@ -2099,7 +2099,7 @@ function TRoutineWalk.InFinally(pLine: Integer): Boolean;
 begin
   Result:= False;
   for var R in FFinally do
-    if (pLine >= R[0]) and (pLine <= R[1]) then
+    if InRange(pLine, R[0], R[1]) then
       Exit(True);
 end;
 
@@ -2137,19 +2137,19 @@ begin
     Exit;
   for var G in FGuardGs do
   begin
-    var Certain:= Decides(G, True) = trFalse;
+    var Certain:= Decides(G) = trFalse;
     for var E in ConditionChainFromLines(FSrc.Raw, FSrc.Stripped, G.IfLine, G.StmtCol, FRoutine.ImplStart, FAllTok) do
-      Certain:= Certain and (Decides(E, False) = trTrue);
+      Certain:= Certain and (Decides(E) = trTrue);
     if not Certain then
       Continue;
-    Decides(G, True);   { the keys that explain it }
+    Decides(G);   { the keys that explain it }
     for var Ln in FAllLines do
       if (Ln > Max(G.IfLine, G.BlockEnd)) and not InFinally(Ln) then
         LeaveOut(Ln, G);
   end;
   for var Ln in FInfoLines do
     for var E in FInfo[Ln].Chain do
-      if Decides(E, False) = trFalse then
+      if Decides(E) = trFalse then
       begin
         LeaveOut(Ln, E);
         Break;
@@ -2168,7 +2168,7 @@ procedure TRoutineWalk.MarkOnly;
   begin
     var C: TTraceStepCond;
     C.Text:= StepCondText(pE);
-    if (C.Text = '') or (Decides(pE, pGuard) = trTrue) then
+    if (C.Text = '') or (Decides(pE) = trTrue) then
       Exit;
     C.Key:= CondKey(pE) + (if pGuard then ':exit' else '');
     C.Anchor:= Anchor(pE.IfLine);
@@ -3012,9 +3012,12 @@ begin
       if IsCall(R) then
         Called.AddOrSetValue(PosKey(R), 1);
     for var R in pF.Refs do
-      if (IsKind(R, 'read') or IsKind(R, 'member-access')) and not Called.ContainsKey(PosKey(R)) and
-        (IsFunctionRow(R) or ((R.I('tid') = 0) and (R.S('recv') <> '') and InNames(R.S('nm'), WRITING_FUNCTIONS))) then
+    begin
+      var IsRead:= (IsKind(R, 'read') or IsKind(R, 'member-access')) and not Called.ContainsKey(PosKey(R));
+      var Writes:= (R.I('tid') = 0) and (R.S('recv') <> '') and InNames(R.S('nm'), WRITING_FUNCTIONS);
+      if IsRead and (IsFunctionRow(R) or Writes) then
         Bare.Add(R);
+    end;
     if (Bare.Count = 0) or not ReaderOf(pSide).SourceFresh(pF.Path) then
       Exit;
     var Lines:= TraceSource(pSide, pF.Path).Stripped;
@@ -3025,7 +3028,7 @@ begin
       var Text:= Lines[R.I('line') - 1];
       var Before:= Text.Substring(0, Max(R.I('col') - 1, 0)).TrimRight;
       var After:= Text.Substring(Max(R.I('col') - 1, 0) + R.S('nm').Length).TrimLeft;
-      if After.StartsWith(':=') or Before.EndsWith('@') or (TRegEx.IsMatch(Before, RE_EVENT_ASSIGN) and After.StartsWith(';')) then
+      if After.StartsWith(':=') or Before.EndsWith('@') or (TRegEx.IsMatch(Before, RE_EVENT_ASSIGN) and After.StartsWith(';')) then  // dl:ok regex-created-in-loop@8469 -- only for the bare reads of one routine
         Continue;
       R.Put('kind', 'call');
       R.Put('bare', '1');
@@ -3324,7 +3327,7 @@ begin
     for var R in pF.Refs do
       if (T = '') and (R.I('line') = pLine) and IsCall(R) then
         for var A in ArgumentsOf(StatementText(TraceSource(pSide, pF.Path).Raw, pLine, R.I('col')), R.S('nm')) do
-          if (T = '') and NamesKeys(A) and not TRegEx.IsMatch(A, RE_TRACE_UNSAFE) then
+          if (T = '') and NamesKeys(A) and not TRegEx.IsMatch(A, RE_TRACE_UNSAFE) then  // dl:ok regex-created-in-loop@cc62 -- the arguments of one call
           begin
             T:= A;
             Result.Note:= 'payload quoted from the call';
@@ -4317,7 +4320,7 @@ begin
       begin
         if not IsKind(R, 'write') or (R.S('recv') <> '') or (R.I('line') >= pCall.I('line')) then
           Continue;
-        var M:= TRegEx.Match(StatementText(Raw, R.I('line'), R.I('col')), Format(RE_ASSIGN, [R.S('nm')]), [roIgnoreCase]);  // dl:ok regex-created-in-loop -- once per assignment of one routine
+        var M:= TRegEx.Match(StatementText(Raw, R.I('line'), R.I('col')), Format(RE_ASSIGN, [R.S('nm')]), [roIgnoreCase]);
         if M.Success and NamesKeys(M.Groups[1].Value) then
           Found:= Found + [if Writes[R.S('nm')] = 1 then M.Groups[1].Value else ''];
       end;

@@ -130,6 +130,7 @@ uses
 
 const
   QUOTE = '''';
+  ARGUMENT_GROUP = 3;    // the group of RE_HAS that holds the argument of Contains / StartsWith
   HOLE = #1;             // a part of the payload that a variable gives
   RE_LITERAL = '^''((?:[^'']|'''')*)''$';
   RE_KEYS = '''(?:[^'']*[|;])?[A-Za-z_]\w*=';
@@ -146,6 +147,14 @@ const
 function IsWordChar(pChar: Char): Boolean;
 begin
   Result:= CharInSet(pChar, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+end;
+
+{ no letter, digit or underscore before or after the part }
+function StandsAlone(const pText: string; pStart, pLength: Integer): Boolean;
+begin
+  Result:= (pStart = 1) or not IsWordChar(pText[pStart - 1]);
+  if pStart + pLength <= Length(pText) then
+    Result:= Result and not IsWordChar(pText[pStart + pLength]);
 end;
 
 function SplitOutside(const pText, pSep: string): TArray<string>;
@@ -167,8 +176,7 @@ begin
         Inc(Depth)
       else if CharInSet(C, [')', ']']) then
         Dec(Depth)
-      else if (Depth = 0) and SameText(Copy(pText, I, Length(pSep)), pSep) and
-        (not Word_ or (((I = 1) or not IsWordChar(pText[I - 1])) and ((I + Length(pSep) > Length(pText)) or not IsWordChar(pText[I + Length(pSep)])))) then
+      else if (Depth = 0) and SameText(Copy(pText, I, Length(pSep)), pSep) and (not Word_ or StandsAlone(pText, I, Length(pSep))) then
       begin
         Result:= Result + [Trim(Copy(pText, From, I - From))];
         Inc(I, Length(pSep));
@@ -322,7 +330,7 @@ begin
   for var Term in SplitOutside(UnwrapText(pExpr), '+') do
   begin
     var Text: string;
-    Pattern:= Pattern + (if LiteralText(Term, Text) then Text else HOLE);
+    Pattern:= Pattern + (if LiteralText(Term, Text) then Text else HOLE);  // dl:ok concat-in-loop@0d22 -- a request has a handful of terms
   end;
   FClosed:= True;
   var Sep:= if Pattern.Contains('|') then '|' else ';';
@@ -501,7 +509,7 @@ begin
   Result:= TruthOf(if pIgnoreCase then SameText(A.Text, B.Text) else A.Text = B.Text);
 end;
 
-function TConditionReader.Atom(const pText: string): TTruth;
+function TConditionReader.Atom(const pText: string): TTruth;  // dl:ok too-many-exit-points@eb8a -- one Exit per form of condition the reader knows
 begin
   if SameText(pText, 'True') then
     Exit(trTrue);
@@ -542,7 +550,7 @@ begin
       Use(Subject);
       Exit(TruthOf(Subject.Text = ''));
     end;
-    var Sought:= Operand(if Has.Groups.Count > 3 then Has.Groups[3].Value else '');
+    var Sought:= Operand(if Has.Groups.Count > ARGUMENT_GROUP then Has.Groups[ARGUMENT_GROUP].Value else '');
     if not Sought.Known then
       Exit(trUnknown);
     Use(Subject);

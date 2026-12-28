@@ -290,7 +290,10 @@ procedure PairOtherIndexes(const pPairs: TReportPairs; const pRequest: TPairRequ
 implementation
 
 uses
-  System.IOUtils, DRagLint.Core.Model, DRagLint.Charts.Index, DRagLint.Charts.Process, DRagLint.Charts.DocInsight, DRagLint.Charts.Tools;
+  System.IOUtils, DRagLint.Charts.Index, DRagLint.Charts.Process, DRagLint.Charts.DocInsight
+  , DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- the name of the index folder is one constant of the engine
+  , DRagLint.Charts.Tools  // dl:unit DRagLint.Charts.Tools accepted -- the variable that names the charts folder
+  ;
 
 const
   PAIRS_FILE_NAME = 'report-pairs.json';

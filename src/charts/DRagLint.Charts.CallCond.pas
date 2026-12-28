@@ -8,7 +8,8 @@ uses
   System.Generics.Collections,
   DRagLint.Charts.Index,
   DRagLint.Charts.Source,
-  DRagLint.Charts.Trace.Shim;
+  DRagLint.Charts.Trace.Shim  // dl:unit DRagLint.Charts.Trace.Shim accepted -- the form name belongs to the condition reader
+  ;
 
 /// <summary>Tells one branch from another.</summary>
 /// <param name="pE">A condition read from the source.</param>
@@ -32,11 +33,11 @@ type
     type
       { one routine: its tokens, and its early Exits with the chain of each }
       TBody = class
-        First, Last: Integer;
-        Raw, Stripped: TArray<string>;
-        Tokens: TArray<TShimToken>;
-        Exits: TArray<TShimResult>;
-        ExitChains: TArray<TArray<TShimResult>>;
+        First, Last: Integer;  // dl:ok public-field@f8f6 -- a private helper class of this unit
+        Raw, Stripped: TArray<string>;  // dl:ok public-field@72d4 -- a private helper class of this unit
+        Tokens: TArray<TShimToken>;  // dl:ok public-field@1a27 -- a private helper class of this unit
+        Exits: TArray<TShimResult>;  // dl:ok public-field@8e18 -- a private helper class of this unit
+        ExitChains: TArray<TArray<TShimResult>>;  // dl:ok public-field@8f9a -- a private helper class of this unit
         function InFinally(pLine: Integer): Boolean;
       end;
     var
@@ -153,7 +154,7 @@ function TCallConditions.TBody.InFinally(pLine: Integer): Boolean;
 begin
   Result:= False;
   for var R in FinallyLines(Tokens) do
-    Result:= Result or ((pLine >= R[0]) and (pLine <= R[1]));
+    Result:= Result or InRange(pLine, R[0], R[1]);
 end;
 
 { TCallConditions }
@@ -179,7 +180,7 @@ class procedure TCallConditions.ReadExits(pBody: TBody);
 begin
   for var L:= pBody.First to Min(pBody.Last, Length(pBody.Stripped)) do
   begin
-    if not TRegEx.IsMatch(pBody.Stripped[L - 1], RE_EXIT) then
+    if not TRegEx.IsMatch(pBody.Stripped[L - 1], RE_EXIT) then  // dl:ok regex-created-in-loop@6a77 -- one pass per line of one routine
       Continue;
     var G:= GuardConditionFromLines(pBody.Raw, pBody.Stripped, L, pBody.First);
     if SameText(G.Form, FORM_UNKNOWN) or SameText(G.Form, FORM_EXCEPT) then

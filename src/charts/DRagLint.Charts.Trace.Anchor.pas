@@ -415,7 +415,7 @@ type
       const pCol: string);
     { the dataset a form owns: a component of a form file, or a field of the class whose routine assigns it }
     function MemberDataSet(const pWhere: string; out pDs: TTraceDataSet): Boolean;
-    function FollowOwnDataSet(const pCh: TDataSourceChain; const pDsText, pDfm: string; const pAssign: TDataSetSite; pHasAssign: Boolean;
+    function FollowOwnDataSet(const pDsText, pDfm: string; const pAssign: TDataSetSite; pHasAssign: Boolean;
       pR: TAnchorResult; const pCol: string): Boolean;
     { the table of a dataset, from the first source that names one }
     function TableOfDataSet(const pDs: TTraceDataSet; const pCol: string): TTableSource;
@@ -1012,7 +1012,7 @@ end;
 
 { The commonest shape of an older program: the dataset stands on the form (the data source names it in the form file), or it is a field of
   the form that code creates and assigns. The class of the dataset is a library class, so the chain over project classes ends there. }
-function TTraceAnchorResolver.FollowOwnDataSet(const pCh: TDataSourceChain; const pDsText, pDfm: string; const pAssign: TDataSetSite;
+function TTraceAnchorResolver.FollowOwnDataSet(const pDsText, pDfm: string; const pAssign: TDataSetSite;  // dl:ok too-many-exit-points@3924 -- a guard clause per case that is no own dataset
   pHasAssign: Boolean; pR: TAnchorResult; const pCol: string): Boolean;
 begin
   var D: TTraceDataSet;
@@ -1119,7 +1119,7 @@ begin
         '(''literal'', ''format'') ORDER BY start_line, start_col', [pDs.Fid, First, Last]));
       try
         for var L in Lits do
-          Text:= Text + ' ' + L.S('t');
+          Text:= Text + ' ' + L.S('t');  // dl:ok concat-in-loop@3eab -- the few literals of one statement
       finally
         Lits.Free;
       end;
@@ -1194,7 +1194,7 @@ begin
       Exit;
     for var R in Rows do
     begin
-      var M:= TRegEx.Match(R.S('t'), RE_TABLE_PAYLOAD);
+      var M:= TRegEx.Match(R.S('t'), RE_TABLE_PAYLOAD);  // dl:ok regex-created-in-loop@fcb7 -- the literals of one routine
       if not M.Success then
         Continue;
       var T:= M.Groups[2].Value;
@@ -1262,7 +1262,7 @@ begin
     'AND c.kind = ''call'')) ORDER BY sl.start_line, sl.start_col', [pDs.Fid, TChartsIndex.SqlText(pDs.Name)]));
   try
     for var R in Rows do
-      if TRegEx.IsMatch(R.S('t'), RE_TABLE_NAME) and not TArray.Contains<string>(Result.Names, R.S('t')) then
+      if TRegEx.IsMatch(R.S('t'), RE_TABLE_NAME) and not TArray.Contains<string>(Result.Names, R.S('t')) then  // dl:ok regex-created-in-loop@5191 -- the literals beside one dataset
       begin
         if Length(Result.Names) = 0 then
         begin
@@ -1306,7 +1306,7 @@ begin
     end;
   if not HasAssign or not pCh.RhsType.Present or (pCh.RhsType.TypePath = '') then
   begin
-    if FollowOwnDataSet(pCh, pDsText, pCh.FormFile, A0, HasAssign, pR, pCol) then
+    if FollowOwnDataSet(pDsText, pCh.FormFile, A0, HasAssign, pR, pCol) then
       Exit;
     pR.Stop:= if pCh.StopReason <> '' then pCh.StopReason
       else Format('the datasource %s names no dataset field this index can follow (chain grade %s)', [pDsText, pCh.Grade]);

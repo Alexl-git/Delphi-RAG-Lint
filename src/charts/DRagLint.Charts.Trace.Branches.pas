@@ -12,7 +12,9 @@ unit DRagLint.Charts.Trace.Branches;
 interface
 
 uses
-  System.SysUtils, DRagLint.Charts.Trace.FormA;
+  System.SysUtils
+  , DRagLint.Charts.Trace.FormA  // dl:unit DRagLint.Charts.Trace.FormA accepted -- the facet names belong to the report format
+  ;
 
 /// <summary>True for a step that passes control and moves no data: CALLS, ROUTES, ATTACHES, OPENS, OMITS.</summary>
 /// <param name="pItem">The step.</param>
@@ -175,8 +177,8 @@ begin
   begin
     I.Branch:= BranchOf(I);
     { two calls of one branch, one after the other, are one detour }
-    if (I.Branch = I) and (Last <> nil) and (Last.Branch <> nil) and (Last.Branch.Owner = I.Owner) and IsWithin(I.Only, Last.Branch.Only)
-      and IsWithin(Last.Branch.Only, I.Only) then
+    var Follows:= (I.Branch = I) and (Last <> nil) and (Last.Branch <> nil) and (Last.Branch.Owner = I.Owner);
+    if Follows and IsWithin(I.Only, Last.Branch.Only) and IsWithin(Last.Branch.Only, I.Only) then
       I.Branch:= Last.Branch;
     Last:= I;
   end;
