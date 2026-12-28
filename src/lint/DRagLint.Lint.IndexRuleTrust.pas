@@ -42,7 +42,7 @@ type
     class procedure Allow(const pRulesFolder: string; const pRules: TArray<TIndexRule>); static;
     /// <summary>Takes the permission for the whole folder back. Repeating it changes nothing.</summary>
     /// <param name="pRulesFolder">The folder _D-RAG\rules of a project.</param>
-    /// <exception cref="EInOutError">The answer cannot be removed.</exception>
+    /// <remarks>An answer that cannot be removed raises the exception of TFile.Delete.</remarks>
     class procedure Revoke(const pRulesFolder: string); static;
   end;
 
