@@ -395,7 +395,7 @@ begin
       var Lib: string:= Fx.P('lib.sqlite');
       Fx.Run(['index', EmptyDir, '--db', Lib]);
       var Fake: string:= Fx.P('rsvars.bat');
-      TFile.WriteAllText(Fake, '@echo off'#13#10 + StudioCall + #13#10'ping -n 600 ' + Host + ' > nul'#13#10,
+      TFile.WriteAllText(Fake, '@echo off'#13#10 + StudioCall + #13#10'if not exist "%~dp0read" (echo x> "%~dp0read" & exit /b 0)'#13#10'ping -n 600 ' + Host + ' > nul'#13#10,
         TEncoding.ASCII);
       FRec.Add(C_SETUP, TFile.Exists(Db), IndexLog);
 

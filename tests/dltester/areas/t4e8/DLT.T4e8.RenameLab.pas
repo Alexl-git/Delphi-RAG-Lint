@@ -159,7 +159,7 @@ end;
 function TT4e8RenameLab.Apply(const pLab: TT4e8Lab; const pQ, pTo: string): TDLProcResult;
 begin
   Result:= TT4eDcc.GatedRun(TDLPaths.EngineExe, ['rename', '--kind', 'symbol', '--name', pQ, '--to', pTo, '--db', pLab.Db,
-    '--library-db', FLib, '--project', pLab.Dproj, '--build-timeout', BUILD_TIMEOUT_S, '--apply', '--no-backup'], FFx.Work);
+    '--library-db', FLib, '--project', pLab.Dproj, '--build-timeout', BUILD_TIMEOUT_S, '--build-in-project', '--apply', '--no-backup'], FFx.Work);
 end;
 
 function TT4e8RenameLab.BuildLab(const pRoot: string): TDLProcResult;

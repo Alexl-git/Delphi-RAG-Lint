@@ -308,7 +308,7 @@ begin
   var Out1: string:= ProgText(Prog, #10);
   var Planned: TC4Res:= R.RunJson(BBase + ['--class', 'TEiWidget', '--plan']);
   var PText: string:= TT4e8Refact.Str(Planned.J, 'text');
-  var Ap: TC4Res:= R.RunJson(BBase + ['--class', 'TEiWidget', '--apply'], True);
+  var Ap: TC4Res:= R.RunJson(BBase + ['--class', 'TEiWidget', '--build-in-project', '--apply'], True);
   Chk(pRec, (Ap.Code = 0) and TT4e8Refact.IsTrue(Ap.J, 'applied'), 'exit ' + Ap.Code.ToString + '; ' + TT4e8Refact.Str(Ap.J, 'gate.refusal') + ' ' +
     TT4e8Refact.Str(Ap.J, 'gate.detail'));
   var T: string:= TFile.ReadAllText(BUnit, TEncoding.ASCII);
@@ -334,7 +334,7 @@ begin
   // ---- reparent
   var C: TT4e8Proj:= R.NewProject('reparent');
   var Rp: TC4Res:= R.RunJson(['extract-interface', '--db', C.Db, '--project', C.Proj, '--library-db', 'none', '--format', 'json', '--class', 'TEiPlain',
-    '--reparent-interfaced', '--apply'], True);
+    '--reparent-interfaced', '--build-in-project', '--apply'], True);
   Chk(pRec, (Rp.Code = 0) and TT4e8Refact.IsTrue(Rp.J, 'applied'), 'exit ' + Rp.Code.ToString + '; ' + TT4e8Refact.Str(Rp.J, 'gate.refusal') + ' ' +
     TT4e8Refact.Str(Rp.J, 'gate.detail'));
   Chk(pRec, Rx(TFile.ReadAllText(TPath.Combine(C.Dir, 'EiWidget.pas'), TEncoding.ASCII), 'TEiPlain = class\(TInterfacedObject, IEiPlain\)'), 'parent');
@@ -367,8 +367,9 @@ begin
     '<DCC_ExeOutput>' + Abs + '</DCC_ExeOutput>'), TEncoding.ASCII);
   var Wrap: string:= TPath.Combine(Fx.P('rs'), 'rsvars.bat');
   TDirectory.CreateDirectory(Fx.P('rs'));
-  TFile.WriteAllText(Wrap, '@echo off'#13#10'if exist "%~dp0once" (set PATH=) else (echo x> "%~dp0once" & call "' + TDLPaths.Repo('build\rsvars64.bat') + '")'#13#10,
-    TEncoding.ASCII);
+  { 2.12: the first call reads the output folders, the second is the scratch build; every later one finds no compiler }
+  TFile.WriteAllText(Wrap, '@echo off'#13#10'if exist "%~dp0twice" goto broken'#13#10'if exist "%~dp0once" (echo x> "%~dp0twice") else (echo x> "%~dp0once")'#13#10 +
+    'call "' + TDLPaths.Repo('build\rsvars64.bat') + '"'#13#10'exit /b 0'#13#10':broken'#13#10'set PATH='#13#10, TEncoding.ASCII);
   var G7: TC4Res:= R.RunJson(['extract-interface', '--db', F.Db, '--project', F.Proj, '--library-db', 'none', '--format', 'json', '--class', 'TEiWidget',
     '--apply', '--rsvars', Wrap], True);
   Chk(pRec, TT4e8Refact.Str(G7.J, 'gate.refusal') = 'dirty-baseline', TT4e8Refact.Str(G7.J, 'gate.refusal') + ' ' + TT4e8Refact.Str(G7.J, 'gate.detail'));
