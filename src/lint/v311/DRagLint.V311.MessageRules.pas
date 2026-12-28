@@ -179,7 +179,7 @@ begin
   FFindings.Add(Finding);
 end;
 
-procedure TMessageCheck.CheckCall(const pPath: string; pLine, pCol: Integer; const pName: string);  // dl:ok too-many-exit-points -- REVIEWED 2026-12-27 UIRULES311: guards first, then one rule per call at most
+procedure TMessageCheck.CheckCall(const pPath: string; pLine, pCol: Integer; const pName: string);  // dl:ok too-many-exit-points@452e -- REVIEWED 2026-12-27 UIRULES311: guards first, then one rule per call at most
 const
   { a report of what went wrong, with a question behind it }
   REPORTS = '\b(?:could not|cannot|can''t|unable to|failed to|error)\s+(?:be\s+)?(?:delet|eras|overwrit|discard|purg|wip)';
@@ -213,7 +213,7 @@ begin
   var IsQuestion: Boolean:= Text.EndKnown and Words.TrimRight([' ', ')', '"', '''']).EndsWith('?');
   if buOther in Buttons then
     Exit;
-  if (buYes in Buttons) and (buCancel in Buttons) and not (buNo in Buttons) then  // dl:ok nonminimal-bool -- REVIEWED 2026-12-27 UIRULES311: reads like the message
+  if (buYes in Buttons) and (buCancel in Buttons) and not (buNo in Buttons) then  // dl:ok nonminimal-bool@1652 -- REVIEWED 2026-12-27 UIRULES311: reads like the message
   begin
     Report(RULE_QUESTION_BUTTONS, pPath, pLine, pCol, Format('"%s": a box with Yes and Cancel has no button for No.', [Shown_]));
     Exit;
