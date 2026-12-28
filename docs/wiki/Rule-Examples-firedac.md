@@ -132,7 +132,7 @@ unit OrderData;
 interface
 
 uses
-  Vcl.Forms, Data.DB, Datasnap.DBClient, System.SysUtils;
+  Vcl.Forms, Data.DB, Datasnap.DBClient;
 
 type
   TOrderForm = class(TForm)
@@ -147,11 +147,8 @@ implementation
 {$R *.dfm}
 
 procedure TOrderForm.ShowTotal;
-var
-  Total: Double;
 begin
-  Total := Orders.FieldByName('AMOUNT').AsFloat;
-  Caption := FloatToStr(Total);
+  Caption := Orders.FieldByName('AMOUNT').AsString;
 end;
 
 end.
@@ -179,7 +176,7 @@ unit OrderData;
 interface
 
 uses
-  Vcl.Forms, Data.DB, Datasnap.DBClient, System.SysUtils;
+  Vcl.Forms, Data.DB, Datasnap.DBClient;
 
 type
   TOrderForm = class(TForm)
@@ -194,11 +191,8 @@ implementation
 {$R *.dfm}
 
 procedure TOrderForm.ShowTotal;
-var
-  Total: Double;
 begin
-  Total := Orders.FieldByName('PRICE').AsFloat;
-  Caption := FloatToStr(Total);
+  Caption := Orders.FieldByName('PRICE').AsString;
 end;
 
 end.
