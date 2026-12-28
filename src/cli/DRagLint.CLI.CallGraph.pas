@@ -267,6 +267,7 @@ uses
   System.Generics.Collections, System.SyncObjs, Data.DB, FireDAC.Comp.Client, FireDAC.Stan.Async,
   FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Index.LibraryOracle, DRagLint.Index.CallSites, DRagLint.Core.Interfaces,
   DRagLint.Report.RCallTree, DRagLint.Query.Callers, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
+  DRagLint.Charts.Index, DRagLint.Charts.CallCond,
   DRagLint.Query.CallPath, DRagLint.Query.UsesPath; // dl:unit DRagLint.Query.CallPath accepted -- the call-path default depth belongs to the query unit that walks it
 
 /// <summary>One Mermaid flowchart edge of a call tree (1.69 CHART-CONF, GDK-3): a solid arrow for an EXTRACTED
@@ -274,16 +275,85 @@ uses
 /// <param name="AFrom">The sanitised source ID.</param>
 /// <param name="ATo">The sanitised target ID.</param>
 /// <param name="AConfidence">The index confidence word of the edge (TRCallNode.Confidence).</param>
+/// <param name="AOnly">The condition the call runs under; '' = it always runs. Written as a quoted label.</param>
 /// <returns>The indented edge line, no line break.</returns>
-function MermaidEdge(const AFrom, ATo, AConfidence: string): string;
+function MermaidEdge(const AFrom, ATo, AConfidence, AOnly: string): string;
 var
   Inferred: Boolean;
   Score: Double;
 begin
   Score:= DotEdgeConfidence(AConfidence, Inferred);
-  Result:= if Inferred then
-    Format('  %s -.->|inferred %s| %s', [AFrom, FormatFloat('0.00', Score, TFormatSettings.Invariant), ATo])
-  else Format('  %s --> %s', [AFrom, ATo]);
+  var Condition:= AOnly.Replace('"', '#quot;');
+  if Inferred then
+  begin
+    var Text:= 'inferred ' + FormatFloat('0.00', Score, TFormatSettings.Invariant);
+    Result:= if Condition <> '' then Format('  %s -.->|"%s, %s"| %s', [AFrom, Text, Condition, ATo]) else Format('  %s -.->|%s| %s', [AFrom, Text, ATo]);
+  end
+  else
+    Result:= if Condition <> '' then Format('  %s -->|"%s"| %s', [AFrom, Condition, ATo]) else Format('  %s --> %s', [AFrom, ATo]);
+end;
+
+/// <summary>The last part of a qualified name.</summary>
+/// <param name="AQName">Unit.TClass.Method.</param>
+/// <returns>Method.</returns>
+function BareName(const AQName: string): string;
+begin
+  Result:= AQName.Substring(AQName.LastIndexOf('.') + 1);
+end;
+
+/// <summary>Writes into every node of a call tree the condition its call runs under.</summary>
+/// <param name="AConditions">Reads the conditions from the sources the index names.</param>
+/// <param name="ANode">The node whose children get their condition; its own is left alone.</param>
+/// <param name="ACallees">True for a tree of callees.</param>
+procedure ReadTreeConditions(AConditions: TCallConditions; var ANode: TRCallNode; ACallees: Boolean);
+begin
+  for var K: Integer:= 0 to High(ANode.Callers) do
+  begin
+    var At: string;
+    if ACallees then ANode.Callers[K].Only:= AConditions.OnlyOfCalls(ANode.Callers[K].CallRefs, BareName(ANode.Callers[K].QName), At)
+    else ANode.Callers[K].Only:= AConditions.OnlyWhen(ANode.Callers[K].SiteFile, ANode.Callers[K].SiteLine, BareName(ANode.QName));
+    ReadTreeConditions(AConditions, ANode.Callers[K], ACallees);
+  end;
+end;
+
+type
+  /// <summary>One call of a call path that runs only under a condition.</summary>
+  TPathCondition = record
+    /// <summary>The caller and the called routine, qualified.</summary>
+    Caller, Callee: string;
+    /// <summary>The place of the first call, Unit.pas:12.</summary>
+    At: string;
+    /// <summary>The condition, only when ...</summary>
+    Only: string;
+  end;
+
+/// <summary>The conditions on a call path.</summary>
+/// <param name="ADbPath">The index the path comes from.</param>
+/// <param name="AStore">The same index, open.</param>
+/// <param name="AIds">The routines of the path, from its start.</param>
+/// <param name="ACallsOnly">True leaves out the places that only take the address of a routine, as the walk did.</param>
+/// <returns>One entry per step that is called under a condition at every place; a step from an interface to its implementation has none.</returns>
+function ConditionsOnPath(const ADbPath: string; const AStore: ISymbolStore; const AIds: TArray<Int64>; ACallsOnly: Boolean): TArray<TPathCondition>;
+begin
+  Result:= [];
+  var Index: TChartsIndex:= TChartsIndex.Create(ADbPath);
+  var Conditions: TCallConditions:= TCallConditions.Create(Index);
+  try
+    for var K: Integer:= 1 to High(AIds) do
+    begin
+      var Refs: TArray<Int64>:= [];
+      for var E: TCallEdge in CallEdgesOnly(AStore.GetCallEdgesFromSymbol(AIds[K - 1]), ACallsOnly) do
+        if E.TargetSymbolId = AIds[K] then Refs:= Refs + [E.RefId];
+      var Step: TPathCondition;
+      Step.Caller:= AStore.GetSymbolById(AIds[K - 1]).QualifiedName;
+      Step.Callee:= AStore.GetSymbolById(AIds[K]).QualifiedName;
+      Step.Only:= Conditions.OnlyOfCalls(Refs, BareName(Step.Callee), Step.At);
+      if Step.Only <> '' then Result:= Result + [Step];
+    end;
+  finally
+    Conditions.Free;
+    Index.Free;
+  end;
 end;
 
 /// <summary>One call-tree node as JSON (reverse-calltree/1 and both butterfly wings), recursing into its
@@ -312,6 +382,7 @@ begin
     Result.AddPair('provenance', DotProvenanceName(Inferred));
     Result.AddPair('confidence', TJSONNumber.Create(Score));
     Result.AddPair('index_confidence', ANode.Confidence);
+    if ANode.Only <> '' then Result.AddPair('only_when', ANode.Only);
   end;
   JKids:= TJSONArray.Create;
   for Kid in ANode.Callers do JKids.AddElement(RCallNodeJson(Kid, False));
@@ -740,6 +811,7 @@ begin
   try
     for i:= 0 to High(PathIds) do
       QNames.Add(Store.GetSymbolById(PathIds[i]).QualifiedName);
+    var Conditions: TArray<TPathCondition>:= ConditionsOnPath(AArgs.DbPath, Store, PathIds, AArgs.CallsOnly);
 
     if AArgs.AsJson then
     begin
@@ -749,10 +821,26 @@ begin
         var JArr:= TJSONArray.Create;
         for i:= 0 to QNames.Count - 1 do JArr.Add(QNames[i]);
         JOut.AddPair('path', JArr);
+        var JOnly:= TJSONArray.Create;
+        for var C: TPathCondition in Conditions do
+        begin
+          var JStep:= TJSONObject.Create;
+          JStep.AddPair('from'     , C.Caller);
+          JStep.AddPair('to'       , C.Callee);
+          JStep.AddPair('at'       , C.At    );
+          JStep.AddPair('only_when', C.Only  );
+          JOnly.AddElement(JStep);
+        end;
+        JOut.AddPair('conditional', JOnly);
         Writeln(JsonDocText(JOut));
       finally JOut.Free; end;
     end
-    else Writeln(string.Join(' -> ', QNames.ToArray));
+    else
+    begin
+      Writeln(string.Join(' -> ', QNames.ToArray));
+      for var C: TPathCondition in Conditions do
+        Writeln(Format('  CONDITIONAL %s -> %s @%s -- %s', [C.Caller, C.Callee, C.At, C.Only]));
+    end;
     Result:= 0;
   finally
     QNames.Free;
@@ -1062,6 +1150,7 @@ var
     Line:= AIndent + ANode.QName;
     if ANode.Site <> '' then Line:= Line + Format(' [%s]', [ANode.Site]);
     if ANode.Cycle then Line:= Line + ' (cycle)';
+    if ANode.Only <> '' then Line:= Line + ' CONDITIONAL ' + ANode.Only;
     ALines.Add(Line);
     if ANode.Cycle then Exit; // already expanded elsewhere -- marker only, no recursion
     for Kid in ANode.Callers do
@@ -1110,7 +1199,7 @@ var
         Dest:= ANode.QName;
       end;
       if AIsDot then ABuf.AppendLine(Format('  "%s" -> "%s";', [From, Dest]))
-      else ABuf.AppendLine(MermaidEdge(SanitizeId(From), SanitizeId(Dest), Kid.Confidence));
+      else ABuf.AppendLine(MermaidEdge(SanitizeId(From), SanitizeId(Dest), Kid.Confidence, Kid.Only));
       if not Kid.Cycle then RenderNodeChart(Kid, ABuf, AIsDot, ACalleeTree);
     end;
   end; // procedure
@@ -1213,6 +1302,20 @@ begin
         Trees.Add(BuildForwardCallTree(Store, Rid, Opts))
       else
         Trees.Add(BuildReverseCallTree(Store, Rid, Opts));
+
+    var CondIndex: TChartsIndex:= TChartsIndex.Create(StoreDb);
+    var Conditions: TCallConditions:= TCallConditions.Create(CondIndex);
+    try
+      for var K: Integer:= 0 to Trees.Count - 1 do
+      begin
+        var Tree: TRCallTree:= Trees[K];
+        ReadTreeConditions(Conditions, Tree.Root, Dir = 'callees');
+        Trees[K]:= Tree;
+      end;
+    finally
+      Conditions.Free;
+      CondIndex.Free;
+    end;
 
     if Fmt = 'dot' then
     begin
@@ -1364,8 +1467,8 @@ var
       end
       else
       begin
-        if AReverseEdges then ABuf.AppendLine(MermaidEdge(SanitizeId(ANode.QName), SanitizeId(Kid.QName), Kid.Confidence))
-        else ABuf.AppendLine(MermaidEdge(SanitizeId(Kid.QName), SanitizeId(ANode.QName), Kid.Confidence));
+        if AReverseEdges then ABuf.AppendLine(MermaidEdge(SanitizeId(ANode.QName), SanitizeId(Kid.QName), Kid.Confidence, Kid.Only))
+        else ABuf.AppendLine(MermaidEdge(SanitizeId(Kid.QName), SanitizeId(ANode.QName), Kid.Confidence, Kid.Only));
       end;
       if not Kid.Cycle then RenderNodeChart(Kid, ABuf, AIsDot, AReverseEdges);
     end;

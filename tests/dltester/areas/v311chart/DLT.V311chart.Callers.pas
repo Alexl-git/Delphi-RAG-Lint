@@ -16,6 +16,7 @@ type
   strict private
     FFx: TTripFx;
     function Callers(const pRoutine: string): string;
+    function Tree(const pRoutine: string; const pMore: TArray<string>): string;
   public
     [SetupFixture] procedure SetupFixture;
     [TearDownFixture] procedure TearDownFixture;
@@ -33,6 +34,19 @@ type
     [Test] procedure WhoCallsNamesTheCondition;
     /// <summary>`path` names the condition of each call on the way.</summary>
     [Test] procedure ThePathNamesTheCondition;
+    /// <summary>`call-path` names the condition of a call under the path, as text and in the JSON answer; a call that always runs has no line.</summary>
+    [Test] procedure CallPathNamesTheCondition;
+    /// <summary>`reverse-calltree` marks the calls under a condition, up to the callers and down to the callees.</summary>
+    [Test]
+    [TestCase('Callers', 'callers|ReadValue|uStockStore.TStockStore.HandleTableLoad [uStockStore.pas:75] (cycle) CONDITIONAL only when not (AnswerFromCache(|uStockCache.AnswerFromCache [uStockCache.pas:49] CONDITIONAL', '|')]
+    [TestCase('Callees', 'callees|TStockStore.HandleTableLoad|uStockStore.TStockStore.WriteAudit CONDITIONAL only when FVerbose, and 1 more|uStockCache.AnswerFromCache CONDITIONAL', '|')]
+    procedure TheCallTreeNamesTheCondition(const pDirection, pRoutine, pMarked, pUnmarked: string);
+    /// <summary>The pictures and the JSON of the call tree carry the condition too.</summary>
+    [Test]
+    [TestCase('Mermaid', 'mermaid*uPipeServer_DispatchCommand -->|"only when pCommand is cmdTableLoad"', '*')]
+    [TestCase('Dot', 'dot*[label="only when pCommand is cmdTableLoad"]', '*')]
+    [TestCase('Json', 'json*"only_when": "only when pCommand is cmdTableLoad"', '*')]
+    procedure TheCallTreePicturesNameTheCondition(const pFormat, pText: string);
   end;
 
 implementation
@@ -118,6 +132,37 @@ begin
     FFx.At('bserver.sqlite'), '--plain', '--out-root', FFx.At('out')]);
   Assert.Contains(T, CONDITIONAL + 'uStockCache.AnswerFromCache -> uStockCache.RefillCache @uStockCache.pas:50 -- only when not (');
   Assert.DoesNotContain(T, CONDITIONAL + 'uStockStore.TStockStore.HandleTableLoad -> uStockCache.AnswerFromCache');
+end;
+
+function TDLV311chartCallersTest.Tree(const pRoutine: string; const pMore: TArray<string>): string;
+begin
+  Result:= FFx.Run(['reverse-calltree', '--qname', pRoutine, '--db', FFx.At('bserver.sqlite')] + pMore);
+end;
+
+procedure TDLV311chartCallersTest.CallPathNamesTheCondition;
+begin
+  var Args: TArray<string>:= ['call-path', '--from', 'HandleTableLoad', '--to', 'RefillCache', '--db', FFx.At('bserver.sqlite')];
+  var T: string:= FFx.Run(Args);
+  Assert.Contains(T, 'uStockStore.TStockStore.HandleTableLoad -> uStockCache.AnswerFromCache -> uStockCache.RefillCache');
+  Assert.Contains(T, CONDITIONAL + 'uStockCache.AnswerFromCache -> uStockCache.RefillCache @uStockCache.pas:50 -- only when not (');
+  Assert.DoesNotContain(T, CONDITIONAL + 'uStockStore.TStockStore.HandleTableLoad');
+  Assert.Contains(FFx.Run(Args + ['--json']), '"only_when": "only when not (');
+end;
+
+procedure TDLV311chartCallersTest.TheCallTreeNamesTheCondition(const pDirection, pRoutine, pMarked, pUnmarked: string);
+begin
+  var T: string:= Tree(pRoutine, ['--direction', pDirection]);
+  Assert.Contains(T, pMarked);
+  Assert.DoesNotContain(T, pUnmarked);
+  Assert.Contains(T, 'uStockCache.AnswerFromCache');
+end;
+
+procedure TDLV311chartCallersTest.TheCallTreePicturesNameTheCondition(const pFormat, pText: string);
+begin
+  var More: TArray<string>:= ['--format', pFormat];
+  if pFormat = 'json' then
+    More:= ['--json'];
+  Assert.Contains(Tree('ReadValue', More), pText);
 end;
 
 initialization

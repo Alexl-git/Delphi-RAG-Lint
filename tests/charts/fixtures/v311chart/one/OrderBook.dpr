@@ -3,7 +3,8 @@ program OrderBook;
 uses
   Vcl.Forms,
   uOrders in 'uOrders.pas' {frmOrders},
-  uParts in 'uParts.pas' {frmParts};
+  uParts in 'uParts.pas' {frmParts},
+  uStreets in 'uStreets.pas';
 
 begin
   Application.Initialize;

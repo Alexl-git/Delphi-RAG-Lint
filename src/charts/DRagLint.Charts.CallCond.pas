@@ -60,6 +60,12 @@ type
     /// <returns>`only when FVerbose`, with `and N more, at Unit.pas:12` when there are several; '' for a call that always runs, a call outside a
     /// routine, and a file that is not as the index read it.</returns>
     function OnlyWhen(const pPath: string; pLine: Integer; const pName: string): string;
+    /// <summary>The condition of a routine that is called at several places.</summary>
+    /// <param name="pRefs">The refs.id of every call.</param>
+    /// <param name="pName">The name of the called routine, without its class.</param>
+    /// <param name="pAt">Receives the place of the first call, `Unit.pas:12`; empty without a condition.</param>
+    /// <returns>The condition of the first call; empty as soon as one call has none.</returns>
+    function OnlyOfCalls(const pRefs: TArray<Int64>; const pName: string; out pAt: string): string;
   end;
 
 implementation
@@ -257,6 +263,33 @@ begin
   Result:= 'only when ' + TraceWord(Texts[0], WORDS_MAX);
   if Length(Texts) > 1 then
     Result:= Format('%s, and %d more, at %s', [Result, Length(Texts) - 1, string.Join(', ', Copy(Places, 1, Length(Places) - 1))]);
+end;
+
+function TCallConditions.OnlyOfCalls(const pRefs: TArray<Int64>; const pName: string; out pAt: string): string;
+begin
+  Result:= '';
+  pAt:= '';
+  var Ids: TArray<string>:= [];
+  for var Id in pRefs do
+    Ids:= Ids + [IntToStr(Id)];
+  if Ids = nil then
+    Exit;
+  var Rows:= FIndex.Query('SELECT f.path AS path, r.start_line AS line FROM refs r JOIN files f ON f.id = r.file_id WHERE r.id IN (' +
+    string.Join(',', Ids) + ') ORDER BY r.start_line, r.start_col');
+  try
+    for var Row in Rows do
+    begin
+      var Only:= OnlyWhen(Row.S('path'), Row.I('line'), pName);
+      if Only = '' then
+        Exit('');
+      if Result <> '' then
+        Continue;
+      Result:= Only;
+      pAt:= Format('%s:%d', [ExtractFileName(Row.S('path')), Row.I('line')]);
+    end;
+  finally
+    Rows.Free;
+  end;
 end;
 
 end.
