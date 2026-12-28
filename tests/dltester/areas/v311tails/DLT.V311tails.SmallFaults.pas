@@ -51,6 +51,8 @@ type
     [TestCase('Interfaced', 'TInterfacedObject,True')]
     [TestCase('Component', 'TComponent,False')]
     procedure HubSurface_BaseOfTheHub(const pBase: string; pRefused: Boolean);
+    /// <summary>TComponent itself is in the index of the project, so the chain has no open end: the hub is not refused.</summary>
+    [Test] procedure HubSurface_ComponentInTheIndex;
     /// <summary>A hub without a uses clause in its interface section: the plan does not take the clause of the implementation for it.</summary>
     [Test] procedure HubSurface_NoInterfaceUses;
   end;
@@ -127,6 +129,18 @@ begin
     '--no-compile']);
   Assert.AreEqual(pRefused, Said.Contains('hub-class-base'), Said);
   Assert.AreEqual(not pRefused, Said.Contains('Verdict: mechanical'), Said);
+end;
+
+procedure TDLTV311tailsSmallFaultsTest.HubSurface_ComponentInTheIndex;
+begin
+  TDirectory.Copy(TDLPaths.Repo(HUB_FIXTURE), Path('hub'));
+  Write('hub\System.Classes.pas', ['unit System.Classes;', 'interface', 'type', '  TPersistent = class(TObject)', '  end;', '  TComponent = class(TPersistent)',
+    '  end;', '  TStringList = class(TPersistent)', '  end;', 'implementation', 'end.']);
+  Run(['index', '--project', Path('hub\HubSurface.dproj'), '--db', Path('h.sqlite'), '--library-db', 'none']);
+  var Said:= Run(['cycles', '--fix', '--hub-surface', '--project', Path('hub\HubSurface.dproj'), '--db', Path('h.sqlite'), '--library-db', 'none', '--cycle', '1',
+    '--no-compile']);
+  Assert.DoesNotContain(Said, 'hub-class-base');
+  Assert.Contains(Said, 'Verdict: mechanical');
 end;
 
 procedure TDLTV311tailsSmallFaultsTest.HubSurface_NoInterfaceUses;

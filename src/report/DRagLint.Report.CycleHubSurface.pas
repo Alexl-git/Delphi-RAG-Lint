@@ -843,6 +843,7 @@ end;
   class the index does not know is left to the compile gate. }
 function THubSurfacePlanner.HasFittingBase(var pPlan: THubGroupPlan): Boolean;
 begin
+  if FStore.IsDescendantOf(FClass.Name, 'TComponent', FClass.FileId) then Exit(True); // the whole chain is in the index
   var Root:= 'TObject';
   for var Name in FStore.UnresolvedAncestorNames(FClass.Name, FClass.FileId) do
     if Name.StartsWith('T', True) and not SameText(Name, Root) then Root:= Name.Substring(Name.LastIndexOf('.') + 1);
