@@ -38,7 +38,6 @@ unit DRagLint.Doc.Regions;  // dl:ok unit-too-large@3502 -- REVIEWED 2026-11-22 
 interface
 
 uses
-  System.SysUtils, System.Classes, System.StrUtils,
   DRagLint.Core.Model, DRagLint.Doc.Facts;
 
 const
@@ -1253,6 +1252,9 @@ function EscXml(const S: string): string;
 implementation
 
 uses
+  System.StrUtils,
+  System.Classes,
+  System.SysUtils,
   // v(ADP3 T3b): MergeComment's exception/example/seealso/since preserve
   // logic re-parses a copy of the existing raw comment block, stripped of
   // the containers it already preserves verbatim, via the SAME
@@ -1317,7 +1319,7 @@ var
   Words  : TArray<string>;
   Sb     : TStringBuilder;
   Cur    : string        ;
-  i, w   : Integer       ;
+  i   : Integer       ;
   First  : Boolean       ;
   CurBud : Integer       ;
 begin
@@ -1337,19 +1339,19 @@ begin
       Words:= Lines[i].Split([' '], TStringSplitOptions.ExcludeEmpty);
       Cur:= '';
       First:= True;
-      for w:= 0 to High(Words) do
+      for var Item in Words do
       begin
         if Cur = '' then
-          Cur:= Words[w]
-        else if Length(Cur) + 1 + Length(Words[w]) <= CurBud then
-          Cur:= Cur + ' ' + Words[w]
+          Cur:= Item
+        else if Length(Cur) + 1 + Length(Item) <= CurBud then
+          Cur:= Cur + ' ' + Item
         else
         begin
           if not First then Sb.Append(#10);
           Sb.Append(Cur);
           First:= False;
           CurBud:= ABudget;   // only the first chunk pays for the open tag
-          Cur:= Words[w];
+          Cur:= Item;
         end;
       end;
       if Cur <> '' then
@@ -1759,7 +1761,7 @@ end;
 // symbol happens to have facts.
 function IsRetractableSurplusContainer(const ATagName: string): Boolean;
 begin
-  Result:= IsSingularMatchContainer(ATagName) and (not SameText(ATagName, 'remarks'));
+  Result:= IsSingularMatchContainer(ATagName) and not SameText(ATagName, 'remarks');
 end;
 
 // v(ADP3 T3h): ParseXmlDoc's own per-tag normalization of a captured body, in
@@ -1783,13 +1785,12 @@ end;
 function MaskMatches(const S: string; const ARe: TRegEx): string;
 var
   MC: TMatchCollection;
-  I : Integer         ;
   J : Integer         ;
 begin
   Result:= S;
   MC:= ARe.Matches(S);
-  for I:= 0 to MC.Count - 1 do
-    for J:= MC[I].Index to MC[I].Index + MC[I].Length - 1 do
+  for var Item in MC do
+    for J:= Item.Index to Item.Index + Item.Length - 1 do
       if (Result[J] <> #13) and (Result[J] <> #10) then Result[J]:= ' ';
 end;
 
@@ -1901,20 +1902,20 @@ var
   I, J : Integer       ;
 begin
   Result:= False;
-  if Pos(AUTO_BEGIN, ARawBlock) + Pos(AUTO_END, ARawBlock) = 0 then Exit; { fast path: no fence at all }
+  if not (ARawBlock.Contains(AUTO_BEGIN) or ARawBlock.Contains(AUTO_END)) then Exit; { fast path: no fence at all }
   Lines:= ARawBlock.Split([sLineBreak, #10, #13]);
   I:= 0;
   while I <= High(Lines) do
   begin
-    if Pos(AUTO_BEGIN, Lines[I]) > 0 then
+    if Lines[I].Contains(AUTO_BEGIN) then
     begin
       J:= I;
-      while (J <= High(Lines)) and (Pos(AUTO_END, Lines[J]) = 0) do Inc(J);
+      while (J <= High(Lines)) and not Lines[J].Contains(AUTO_END) do Inc(J);
       if J > High(Lines) then Exit(True); { BEGIN with no END }
       I:= J + 1;
       Continue;
     end;
-    if Pos(AUTO_END, Lines[I]) > 0 then Exit(True); { END with no opening BEGIN }
+    if Lines[I].Contains(AUTO_END) then Exit(True); { END with no opening BEGIN }
     Inc(I);
   end;
 end;
@@ -2007,11 +2008,10 @@ end;
 procedure ResAddMatches(var S: TResidualScan; const ARe: TRegEx; ATagIx: Integer; AIsExample, AIsRemarks: Boolean);
 var
   MC: TMatchCollection;
-  M : Integer         ;
 begin
   MC:= ARe.Matches(S.Joined);
-  for M:= 0 to MC.Count - 1 do
-    ResAddSpan(S, MC[M].Index, MC[M].Length, ATagIx, AIsExample, AIsRemarks);
+  for var Item in MC do
+    ResAddSpan(S, Item.Index, Item.Length, ATagIx, AIsExample, AIsRemarks);
 end;
 
 // v(ADP3 T3h): True when span AIx sits entirely inside the span of a
@@ -2022,13 +2022,11 @@ end;
 // (a span can only ever be compared against another CONTAINER, never against
 // a marker or a <see>, and never against itself).
 function ResNestedInOtherContainer(const S: TResidualScan; AIx: Integer): Boolean;
-var
-  K2: Integer;
 begin
   Result:= False;
-  for K2:= 0 to High(S.Spans) do
-    if (S.Spans[K2].TagIx >= 0) and (S.Spans[K2].TagIx <> S.Spans[AIx].TagIx)
-       and (S.Spans[K2].Lo <= S.Spans[AIx].Lo) and (S.Spans[AIx].Hi <= S.Spans[K2].Hi) then
+  for var Item in S.Spans do
+    if (Item.TagIx >= 0) and (Item.TagIx <> S.Spans[AIx].TagIx)
+       and (Item.Lo <= S.Spans[AIx].Lo) and (S.Spans[AIx].Hi <= Item.Hi) then
       Exit(True);
 end;
 
@@ -2124,10 +2122,10 @@ begin
   SetLength(S.InFence, Length(S.RawLines));
   I:= 0;
   while I <= High(S.RawLines) do
-    if Pos(AUTO_BEGIN, S.RawLines[I]) > 0 then
+    if S.RawLines[I].Contains(AUTO_BEGIN) then
     begin
       J:= I;
-      while (J <= High(S.RawLines)) and (Pos(AUTO_END, S.RawLines[J]) = 0) do Inc(J);
+      while (J <= High(S.RawLines)) and not S.RawLines[J].Contains(AUTO_END) do Inc(J);
       if J > High(S.RawLines) then Exit(False); // unterminated fence -- fail closed
       for K:= I to J do S.InFence[K]:= True;
       I:= J + 1;
@@ -2217,7 +2215,7 @@ begin
     if not IsRetractableSurplusContainer(PRESERVED_VERBATIM_CONTAINERS[I]) then Continue;
     Ordinal:= 0;
     for J:= 0 to High(S.Spans) do
-      if (S.Spans[J].TagIx = I) and (not S.Spans[J].Dropped) and (not ResNestedInOtherContainer(S, J)) then
+      if (S.Spans[J].TagIx = I) and (not S.Spans[J].Dropped) and not ResNestedInOtherContainer(S, J) then
       begin
         Inc(Ordinal);
         if (Ordinal > 1) and (not S.Spans[J].NonRetractable) then S.Spans[J].Dropped:= True;
@@ -2548,7 +2546,7 @@ var
 begin
   ALast := AStart;
   Result:= ALines[AStart].TrimRight([#13]);
-  if (not Result.Contains(FACT_PARA_OPEN)) or Result.Contains(FACT_PARA_CLOSE) then Exit;
+  if not Result.Contains(FACT_PARA_OPEN) or Result.Contains(FACT_PARA_CLOSE) then Exit;
   Joined:= Result;
   for K:= AStart + 1 to High(ALines) do
   begin
@@ -2662,7 +2660,7 @@ begin
   SetLength(CrLines, Length(Lines));
   for I:= 0 to High(Lines) do CrLines[I]:= Lines[I] + #13;
   Folded:= FoldFactLine(CrLines, 0, L);
-  Expect((not Folded.Contains(#13)) and (Folded = PFX + Text), 'case 7 fold with CRs kept a CR or differs from the text');
+  Expect(not Folded.Contains(#13) and (Folded = PFX + Text), 'case 7 fold with CRs kept a CR or differs from the text');
 
   { case 4: one blank-free token over the limit is returned whole }
   Text := FACT_PARA_OPEN + StringOfChar('X', TOKEN_LEN) + FACT_PARA_CLOSE;
@@ -3428,8 +3426,8 @@ begin
     // gate uses. Chaining is consistent: when nothing else fired, Pure did not
     // append either, so Sb is genuinely empty here.
     if Sb.Length > 0 then
-      for var SeeI:= 0 to High(AFacts.SeeAlso) do
-        Sb.AppendLine(APrefix + '<seealso cref="' + EscXmlAttr(AFacts.SeeAlso[SeeI]) + '"/>');
+      for var Item in AFacts.SeeAlso do
+        Sb.AppendLine(APrefix + '<seealso cref="' + EscXmlAttr(Item) + '"/>');
     Result:= Sb.ToString.TrimRight([#13, #10]);
   finally
     Sb.Free;
@@ -3950,7 +3948,7 @@ begin
     for var D in AF.RaisesDetailed do
     begin
       var M: string:= Trim(D.Message);
-      if (M = '') or (not SameText(D.ExcClass, ACls)) then Continue;
+      if (M = '') or not SameText(D.ExcClass, ACls) then Continue;
       if Seen.IndexOf(M) >= 0 then Continue;
       Seen.Add(M);
       Result:= if Result = '' then M else Result + '; ' + M;
@@ -4269,7 +4267,7 @@ begin
   // case into a 'Returns:' fact line, breaking "never both".
   C.ReturnsHandWritten:= 
     C.AExistingHasAnyTag and C.StandaloneReturns.HasReturnsTag
-    and (not McIsEngineOwnedRegardlessOfContent(C.BodyReturns)) and (not McIsBlankBody(C.BodyReturns));
+    and not McIsEngineOwnedRegardlessOfContent(C.BodyReturns) and not McIsBlankBody(C.BodyReturns);
   C.IncludeReturns:= 
     C.ReturnsHandWritten and C.AHasReturn and (Length(C.AFacts.ReturnCases) > 0);
   C.Facts:= TDocFactsRenderer.RenderFactsBlock(C.AFacts, C.APrefix, C.IncludeReturns, C.AComplexityMin);
@@ -4388,8 +4386,8 @@ begin
   // regeneration could clear. Empty means there is nothing to preserve, so the
   // harvested summary (if any) gets its chance below, and otherwise no tag is
   // written at all.
-  if C.StandaloneSummary.HasSummaryTag and (not McIsEngineOwnedRegardlessOfContent(C.SummaryRaw))
-     and (not McIsBlankSummary(C.SummaryRaw)) then
+  if C.StandaloneSummary.HasSummaryTag and not McIsEngineOwnedRegardlessOfContent(C.SummaryRaw)
+     and not McIsBlankSummary(C.SummaryRaw) then
   begin
     var Untagged: string:= McEmitUntaggedSummary(C);
     if Untagged = '' then
@@ -4437,8 +4435,8 @@ begin
   // routes past EmitTagged's WrapEngineProse call, so a human's own line
   // breaks are not reflowed to the engine's column budget.
   else if C.StandaloneSummary.HasSummaryTag and TDocMarkers.IsManagedText(C.SummaryRaw)
-     and (not TDocMarkers.IsEngineSummaryBody(C.SummaryRaw))
-     and (not McIsBlankSummary(C.SummaryRaw)) then
+     and not TDocMarkers.IsEngineSummaryBody(C.SummaryRaw)
+     and not McIsBlankSummary(C.SummaryRaw) then
     C.Sb.AppendLine(McEmitTagged(C, '<summary>', Trim(TDocMarkers.StripMark(C.SummaryRaw)), '</summary>'));
   // else: engine-owned-and-EMPTY, or genuinely absent, and nothing
   // harvested -- omit the tag entirely (v(ADP3 T3), narrowed above from
@@ -4653,7 +4651,7 @@ begin
       end;
     // E-DOC-ORPHAN-PARAM: the orphan keeps its own bytes (blanks inside the
     // tag); only the trailing marker is appended to its last line.
-    if (not StillThere) and (not TDocMarkers.IsManagedDesc(EP.Desc)) and IsStandaloneParam then
+    if (not StillThere) and not TDocMarkers.IsManagedDesc(EP.Desc) and IsStandaloneParam then
       C.Sb.AppendLine(McEmitPreserved(C, StringReplace(C.Eff.RawBlock, ' <!-- drag-lint: param no longer exists -->', '', [rfReplaceAll]),
           C.LinePrefix, 'param', '<param name="' + EP.Name + '">', EP.Desc, '</param>')
         + ' <!-- drag-lint: param no longer exists -->');
@@ -4939,7 +4937,7 @@ begin
   if (not C.StandaloneSummary.HasSummaryTag) or McIsBlankSummary(C.SummaryRaw) then Exit;
   if not McIsEngineOwnedRegardlessOfContent(C.SummaryRaw) then Exit(C.SummaryRaw);
   if (C.AFacts.HarvestedSummary = '') and TDocMarkers.IsManagedText(C.SummaryRaw)
-     and (not TDocMarkers.IsEngineSummaryBody(C.SummaryRaw)) then
+     and not TDocMarkers.IsEngineSummaryBody(C.SummaryRaw) then
     Result:= C.SummaryRaw;
 end;
 
@@ -5040,7 +5038,7 @@ begin
     try
       for var PL in C.NormProse.Split([#10]) do
       begin
-        if Pos(AUTO_MARK, PL) > 0 then Break;
+        if PL.Contains(AUTO_MARK) then Break;
         if Kept.Length > 0 then Kept.Append(#10);
         Kept.Append(PL);
       end;
@@ -5086,7 +5084,7 @@ begin
   // v(ADP3 T7): ... and no harvested prose to place above a fence. The
   // one-line form has nowhere to put a second, marked paragraph, so harvested
   // remarks take the multi-line path below exactly as Facts already do.
-  if (Trim(C.Prose) <> '') and (C.Facts = '') and (C.HarvestedForEmit = '') and (not C.NormProse.Contains(#10)) then
+  if (Trim(C.Prose) <> '') and (C.Facts = '') and (C.HarvestedForEmit = '') and not C.NormProse.Contains(#10) then
     C.Sb.AppendLine(McEmitPreserved(C, C.Eff.RawBlock, C.LinePrefix, 'remarks', '<remarks>', Trim(C.Prose), '</remarks>'))
   else if (Trim(C.Prose) <> '') or (C.Facts <> '') or (C.HarvestedForEmit <> '') then
   begin

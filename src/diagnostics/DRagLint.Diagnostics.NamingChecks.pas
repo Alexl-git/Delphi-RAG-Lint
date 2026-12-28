@@ -29,9 +29,7 @@ unit DRagLint.Diagnostics.NamingChecks;
 interface
 
 uses
-  System.SysUtils
-  , System.StrUtils
-  , System.Classes
+  System.Classes
   , System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
@@ -108,6 +106,8 @@ type
 implementation
 
 uses
+  System.StrUtils,
+  System.SysUtils,
   DRagLint.Lint.InReach,  // dl:unit DRagLint.Lint.InReach accepted -- IN_LIBRARY is an argument of the lookups of that unit
   System.RegularExpressions,
   TreeSitter,

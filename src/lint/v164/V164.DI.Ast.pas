@@ -208,7 +208,6 @@ const
   N_ARGS = 'exprArgs';
   N_IDENT = 'identifier';
   N_ROUTINE = 'defProc';
-  N_HEADER = 'declProc';
   N_PARAM = 'declArg';
   N_LAMBDA = 'lambda';
   N_TRY = 'try';

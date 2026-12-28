@@ -47,7 +47,6 @@ uses
   FireDAC.Stan.Error,
   FireDAC.Stan.Def,
   FireDAC.Stan.Async,
-  FireDAC.Phys,
   FireDAC.Phys.FB,
   FireDAC.DApt,
   FireDAC.Comp.Client,
@@ -446,12 +445,12 @@ begin
     begin
       FreeAndNil(FConn);
       if ContainsText(E.Message, 'vendor library') then
-        raise EPipeModError.CreateCode(E_DRIVER_MISSING, 'the Firebird client library cannot be loaded (' +
-          (if VLibrary = '' then 'fbclient.dll on the search path' else PmAscii(VLibrary)) + ')').WithNative(E.Message);
+        Exception.RaiseOuterException(EPipeModError.CreateCode(E_DRIVER_MISSING, 'the Firebird client library cannot be loaded (' +
+          (if VLibrary = '' then 'fbclient.dll on the search path' else PmAscii(VLibrary)) + ')').WithNative(E.Message));
       if FbDialectRefusal(E.Message, PmStr(pConn, CONN_KEYS[0])) <> '' then
-        raise EPipeModError.CreateCode(E_OPEN, PmAscii(FbDialectRefusal(E.Message, PmStr(pConn, CONN_KEYS[0]))));
-      raise EPipeModError.CreateCode(E_OPEN, 'cannot open the Firebird database ' +
-        PmAscii(PmStr(pConn, CONN_KEYS[0]))).WithNative(E.Message);
+        Exception.RaiseOuterException(EPipeModError.CreateCode(E_OPEN, PmAscii(FbDialectRefusal(E.Message, PmStr(pConn, CONN_KEYS[0])))));
+      Exception.RaiseOuterException(EPipeModError.CreateCode(E_OPEN, 'cannot open the Firebird database ' +
+        PmAscii(PmStr(pConn, CONN_KEYS[0]))).WithNative(E.Message));
     end;
   end;
   FWrite := pWrite;
@@ -581,7 +580,7 @@ begin
   FreeAndNil(FQuery);
   FQuery := NewQuery(FReadTx, VSql, False);
   try
-    FQuery.Open;  // dl:ok dataset-open-without-close@086b -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: the query lives across driver calls: BeginRead opens it, EndRead / Close free it (the IPipeModDriver read contract)
+    FQuery.Open;  // the query lives across driver calls: BeginRead opens it, EndRead / Close free it (the IPipeModDriver read contract)
   except
     on E: EFDDBEngineException do
     begin
@@ -800,8 +799,8 @@ begin
     on E: EPipeModError do
       raise;
     on E: Exception do
-      raise EPipeModError.CreateCode(E_ROW, 'the target refused row ' + IntToStr(FRow) + ' of ' + PmAscii(FTable))
-        .At(FTable, '', -1, FRow).WithNative(E.Message);
+      Exception.RaiseOuterException(EPipeModError.CreateCode(E_ROW, 'the target refused row ' + IntToStr(FRow) + ' of ' + PmAscii(FTable))
+        .At(FTable, '', -1, FRow).WithNative(E.Message));
   end;
   Inc(FRow);
 end;

@@ -934,19 +934,19 @@ begin
   try
     var Routines:= TJSONArray.Create;
     Doc.AddPair('routines', Routines);
-    for var I:= 0 to High(pRoutines) do
+    for var Item in pRoutines do
     begin
       var Entry:= TJSONObject.Create;
       Routines.AddElement(Entry);
-      Entry.AddPair('routine', pRoutines[I].RoutineQName);
-      Entry.AddPair('routineId', pRoutines[I].RoutineId);
-      Entry.AddPair('file', pRoutines[I].FilePath);
+      Entry.AddPair('routine', Item.RoutineQName);
+      Entry.AddPair('routineId', Item.RoutineId);
+      Entry.AddPair('file', Item.FilePath);
       var Sites:= TJSONArray.Create;
       Entry.AddPair('sites', Sites);
-      for var K:= 0 to High(pRoutines[I].Sites) do Sites.AddElement(SiteJson(pRoutines[I].Sites[K]));
+      for var Site in Item.Sites do Sites.AddElement(SiteJson(Site));
       var Regions:= TJSONArray.Create;
       Entry.AddPair('regions', Regions);
-      for var K:= 0 to High(pRoutines[I].Regions) do Regions.AddElement(RegionJson(pRoutines[I].Regions[K]));
+      for var Region in Item.Regions do Regions.AddElement(RegionJson(Region));
     end;
     Result:= Doc.ToJSON;
   finally

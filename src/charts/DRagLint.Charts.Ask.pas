@@ -32,7 +32,7 @@ unit DRagLint.Charts.Ask;
 interface
 
 uses
-  System.SysUtils, DRagLint.Charts.ReportHeader, DRagLint.Charts.Question;
+  DRagLint.Charts.ReportHeader, DRagLint.Charts.Question;
 
 type
   /// <summary>The answer to one chart question.</summary>
@@ -207,6 +207,7 @@ function UnescapeDataString(const pText: string): string;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Charts.CallCond, // dl:unit DRagLint.Charts.CallCond accepted -- CONDITION_NOT_READ is the start of the text OnlyWhen returns, so the row can tell it from a condition
   DRagLint.Core.DirWalk,
   DRagLint.Charts.Dot, // dl:unit DRagLint.Charts.Dot accepted -- DOT_MAX_PATH is the limit of dot.exe itself and stands beside the code that starts it

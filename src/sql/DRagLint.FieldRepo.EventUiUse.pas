@@ -312,10 +312,12 @@ end;
 { '' or the user interface the code of pUnit reaches. pTop = stored event code: names of the list were reported already. }
 function TFrFormCode.UseIn(pUnit: TFrUnitRoutines; const pCode: string; pSeen: TDictionary<string, Boolean>; pTop: Boolean): string;
 var
-  VName, VText, VFile, VUse: string;
+  VName, VText, VFile: string;
   VIndex: Integer;
 
   function UseOfRoutine(pOwner: TFrUnitRoutines): string;
+  var
+    VUse: string;
   begin
     Result := '';
     if not pSeen.TryAdd(UpperCase(pOwner.FileName + '|' + VName), True) then

@@ -48,7 +48,7 @@ unit DRagLint.Doc.Wiki;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.StrUtils, System.Generics.Collections,
+  System.Classes, System.Generics.Collections,
   DRagLint.Core.Model;
 
 const
@@ -305,6 +305,8 @@ type
 implementation
 
 uses
+  System.StrUtils,
+  System.SysUtils,
   DRagLint.Parser.DocComments,
   DRagLint.Doc.Regions; // dl:unit DRagLint.Doc.Regions accepted -- AUTO_BEGIN/AUTO_END/AUTO_MARK are the managed-block fence TDocRegions writes and parses; every reader and writer of a block must share them (B-33 item 1)
 
@@ -312,7 +314,7 @@ uses
 
 class function TWikiParser.HasMarker(const ARaw: string): Boolean;
 begin
-  Result:= (ARaw <> '') and (Pos(WIKI_MARK, LowerCase(ARaw)) > 0);
+  Result:= (ARaw <> '') and (LowerCase(ARaw).Contains(WIKI_MARK));
 end;
 
 class function TWikiParser.IsMarkupOnly(const ALine: string): Boolean;
@@ -367,8 +369,8 @@ begin
     if P > 1 then Before:= AHay[P - 1];
     After:= ' ';
     if P + Length(ANeedle) <= Length(AHay) then After:= AHay[P + Length(ANeedle)];
-    if (not CharInSet(Before, ['a'..'z', '0'..'9'])) and
-       (not CharInSet(After , ['a'..'z', '0'..'9'])) then Exit(True);
+    if not CharInSet(Before, ['a'..'z', '0'..'9']) and
+       not CharInSet(After , ['a'..'z', '0'..'9']) then Exit(True);
     Start:= P + 1;
   until Start > Length(AHay);
 end;

@@ -80,7 +80,7 @@ begin
   FStarted := GetTickCount64;
   CommandLine := '"' + pExe + '" ' + pArgs;
   FThread := TThread.CreateAnonymousThread(
-    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-16 CONSOLE-S1: the body is one call to Work, which catches everything and reports it as output
+    procedure  // the body is one call to Work, which catches everything and reports it as output
     begin
       Work(pExe, CommandLine);
     end);

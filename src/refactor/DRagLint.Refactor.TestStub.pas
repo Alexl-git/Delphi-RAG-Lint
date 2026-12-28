@@ -29,9 +29,7 @@ unit DRagLint.Refactor.TestStub;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
-  , System.StrUtils
+  System.Classes
   , DRagLint.Core.Interfaces
   ;
 
@@ -81,6 +79,8 @@ type
 implementation
 
 uses
+  System.StrUtils,
+  System.SysUtils,
   DRagLint.Core.Model;
 
 type

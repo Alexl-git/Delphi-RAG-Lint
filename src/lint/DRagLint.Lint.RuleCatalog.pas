@@ -9,8 +9,8 @@ unit DRagLint.Lint.RuleCatalog;
 interface
 
 uses
-  System.SysUtils, System.StrUtils, System.Generics.Collections, System.Generics.Defaults,
-  System.JSON, System.IOUtils, System.Hash,
+  System.Generics.Collections, System.Generics.Defaults,
+  System.IOUtils, System.Hash,
   DRagLint.Lint.Compliance;
 
 const
@@ -505,15 +505,6 @@ function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;  // dl:ok method-pascalca
 /// </remarks>
 function DefaultReasonFor(const AId: string): string;
 
-/// <summary>The rule that supersedes ARuleId: a superseded rule reports a subset of the same sites with the same
-/// remedy, so a site both rules report is ONE finding (the superseding one's).</summary>
-/// <param name="ARuleId">A rule id; compared case-insensitively.</param>
-/// <returns>The superseding rule id, or '' when ARuleId is superseded by nothing.</returns>
-/// <remarks>The one table behind TRuleInfo.SupersededBy (`rules --json` superseded_by) and
-/// DRagLint.Lint.Supersede.DropSupersededTwins. Today one row: public-writable-field -> public-field
-/// (1.67 DECIDE, owner 2026-12-07). Pure; thread-safe.</remarks>
-function SupersedingRuleOf(const ARuleId: string): string;
-
 /// <summary>The rule whose finding stays when it and ARuleId report the same line: the superseding rule, or the rule that names the same
 /// fault for a part of the places (a dialog saved outside the screen belongs to dfm-dialog-position, a conversion of the text of an edit to
 /// input-text-not-checked, 2.11).</summary>
@@ -559,6 +550,9 @@ function IsShippedRule(const AId, ARulesDir: string): Boolean;
 implementation
 
 uses
+  System.JSON,
+  System.StrUtils,
+  System.SysUtils,
   System.Math,
   DRagLint.V280.CompilerNeeds,
   DRagLint.Core.Encoding, { TSourceFile }
@@ -909,6 +903,13 @@ const
   RULE_SUPERSEDED_BY: array[0..0] of TRuleSupersession = (
     (OldId: 'public-writable-field'; NewId: 'public-field'));
 
+/// <summary>The rule that supersedes ARuleId: a superseded rule reports a subset of the same sites with the same
+/// remedy, so a site both rules report is ONE finding (the superseding one's).</summary>
+/// <param name="ARuleId">A rule id; compared case-insensitively.</param>
+/// <returns>The superseding rule id, or '' when ARuleId is superseded by nothing.</returns>
+/// <remarks>The one table behind TRuleInfo.SupersededBy (`rules --json` superseded_by) and
+/// DRagLint.Lint.Supersede.DropSupersededTwins. Today one row: public-writable-field -> public-field
+/// (1.67 DECIDE, owner 2026-12-07). Pure; thread-safe.</remarks>
 function SupersedingRuleOf(const ARuleId: string): string;
 begin
   Result:= '';

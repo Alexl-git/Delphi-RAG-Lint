@@ -23,8 +23,6 @@ unit DRagLint.FieldRepo.ParamArray;
 
 interface
 
-uses
-  System.SysUtils;
 
 type
   /// <summary>Field / parameter data types the assistant distinguishes (the names of
@@ -380,6 +378,7 @@ function PARunProject(const pUnits: array of TPAUnitInput; const pOpts: TPAOptio
 implementation
 
 uses
+  System.SysUtils,
   System.Classes, System.Generics.Collections, System.Generics.Defaults,
   System.RegularExpressions, System.StrUtils, DRagLint.FieldRepo.HandlersRegions;
 

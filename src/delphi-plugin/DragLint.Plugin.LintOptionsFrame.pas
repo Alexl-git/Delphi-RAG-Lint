@@ -301,7 +301,6 @@ uses
   , Vcl.Dialogs
   , Vcl.Graphics
   , DragLint.Plugin.HostContext { R18: GetActiveProjDir }
-  , DragLint.Plugin.Settings
   , DragLint.Plugin.UnsavedPolicy
   , DRagLint.Lint.ConfigWriter
   , DragLint.Plugin.ExeResolver
@@ -322,8 +321,7 @@ const
   EDGE    = 4;    { around and between them }
   BTN_W   = 60;
   { Combo of the naming presets: these two, the saved ones by name, Custom always last (CustomIndex). }
-  PRESET_EMBARCADERO = 0;
-  PRESET_HOUSE        = 1;
+  PRESET_HOUSE = 1; { 0 = Embarcadero }
 
   { Reserved built-in preset combo labels; also the collision-check names in
     SavePresetClick. Single source of truth so the label text never drifts
@@ -340,7 +338,7 @@ const
 
   { Parallel to the 8-field bundle: param_prefix, field_prefix,
     class_prefix, exception_prefix, interface_prefix, pointer_prefix,
-    method_case, local_case. Index by PRESET_EMBARCADERO / PRESET_HOUSE. }
+    method_case, local_case. Index 0 = Embarcadero, PRESET_HOUSE. }
   NAMING_PRESET_BUNDLES: array[0..1] of array[0..7] of string = (
     ( 'A', 'F', 'T', 'E', 'I', 'P', 'PascalCase', 'PascalCase' ), { Embarcadero (A...) }
     ( 'p', 'F', 'T', 'E', 'I', 'P', 'PascalCase', 'PascalCase' )  { House (p...) }
@@ -1066,7 +1064,7 @@ var
   NamingVal, ObjVal, ValsVal: TJSONValue;
   Naming: TJSONObject;
   Arr   : TJSONArray;
-  i, k  : Integer;
+  k  : Integer;
   Obj, Vals: TJSONObject;
   P     : TNamingPreset;
   Res   : TList<TNamingPreset>;
@@ -1088,7 +1086,7 @@ begin
       Exit;
     end;
   end; // try
-  if not (Parsed is TJSONObject) then
+  if (Parsed is not TJSONObject) then
   begin
     Parsed.Free;
     ShowReadState(TSettingsStamp.Take(Path, PAGE_KEYS).WhyNotShown); { '' for a file with nothing in it }
@@ -1106,21 +1104,21 @@ begin
       if ObjVal is TJSONArray then
       begin
         Arr:= TJSONArray(ObjVal);
-        for i:= 0 to Arr.Count - 1 do
-          if Arr.Items[i] is TJSONObject then
+        for var Item in Arr do
+          if Item is TJSONObject then
           begin
-            Obj:= TJSONObject(Arr.Items[i]);
+            Obj:= TJSONObject(Item);
             NameVal:= Obj.GetValue('name');
             if NameVal is TJSONString then
               P.Name:= NameVal.Value
             else
               P.Name:= '';
-            for k:= 0 to 7 do P.Values[k]:= '';
+            for k:= 0 to High(NAMING_PRESET_PARAMS) do P.Values[k]:= '';
             ValsVal:= Obj.GetValue('values');
             if ValsVal is TJSONObject then
             begin
               Vals:= TJSONObject(ValsVal);
-              for k:= 0 to 7 do
+              for k:= 0 to High(NAMING_PRESET_PARAMS) do
               begin
                 NameVal:= Vals.GetValue(NAMING_PRESET_PARAMS[k]);
                 if NameVal is TJSONString then
@@ -1147,7 +1145,7 @@ var
   Naming    : TJSONObject;
   PresetsVal: TJSONValue;
   Arr, NewArr: TJSONArray;
-  i, k      : Integer;
+  k      : Integer;
   ExistingObj, NewObj, ValsObj: TJSONObject;
   Nm        : string;
   NameVal   : TJSONValue;
@@ -1179,10 +1177,10 @@ begin
     if PresetsVal is TJSONArray then
     begin
       Arr:= TJSONArray(PresetsVal);
-      for i:= 0 to Arr.Count - 1 do
-        if Arr.Items[i] is TJSONObject then
+      for var Item in Arr do
+        if Item is TJSONObject then
         begin
-          ExistingObj:= TJSONObject(Arr.Items[i]);
+          ExistingObj:= TJSONObject(Item);
           NameVal:= ExistingObj.GetValue('name');
           if NameVal is TJSONString then Nm:= NameVal.Value else Nm:= '';
           if not SameText(Nm, APreset.Name) then
@@ -1191,7 +1189,7 @@ begin
     end;
 
     ValsObj:= TJSONObject.Create;
-    for k:= 0 to 7 do ValsObj.AddPair(NAMING_PRESET_PARAMS[k], APreset.Values[k]);
+    for k:= 0 to High(NAMING_PRESET_PARAMS) do ValsObj.AddPair(NAMING_PRESET_PARAMS[k], APreset.Values[k]);
     NewObj:= TJSONObject.Create;
     NewObj.AddPair('name', APreset.Name);
     NewObj.AddPair('values', ValsObj);
@@ -1220,7 +1218,6 @@ var
   Naming    : TJSONObject;
   PresetsVal: TJSONValue;
   Arr, NewArr: TJSONArray;
-  i         : Integer;
   ExistingObj: TJSONObject;
   Nm        : string;
   NameVal   : TJSONValue;
@@ -1236,7 +1233,7 @@ begin
   try
     var Text: string:= TSourceFile.ReadSettings(Path); { 2.9 W3-6: a held file raises, as in WriteNamingPreset: the user hears that nothing was deleted }
     Parsed:= TJSONObject.ParseJSONValue(Text);
-    if not (Parsed is TJSONObject) then
+    if (Parsed is not TJSONObject) then
     begin
       Parsed.Free;
       Exit;
@@ -1244,19 +1241,19 @@ begin
     Root:= TJSONObject(Parsed);
 
     NamingVal:= Root.GetValue('naming');
-    if not (NamingVal is TJSONObject) then Exit; { no "naming" object: nothing to delete }
+    if (NamingVal is not TJSONObject) then Exit; { no "naming" object: nothing to delete }
     Naming:= TJSONObject(NamingVal);
 
     PresetsVal:= Naming.GetValue('presets');
-    if not (PresetsVal is TJSONArray) then Exit; { no presets array: nothing to delete }
+    if (PresetsVal is not TJSONArray) then Exit; { no presets array: nothing to delete }
     Arr:= TJSONArray(PresetsVal);
 
     { Rebuild "presets" minus the named entry; do NOT append. }
     NewArr:= TJSONArray.Create;
-    for i:= 0 to Arr.Count - 1 do
-      if Arr.Items[i] is TJSONObject then
+    for var Item in Arr do
+      if Item is TJSONObject then
       begin
-        ExistingObj:= TJSONObject(Arr.Items[i]);
+        ExistingObj:= TJSONObject(Item);
         NameVal:= ExistingObj.GetValue('name');
         if NameVal is TJSONString then Nm:= NameVal.Value else Nm:= '';
         if not SameText(Nm, AName) then
@@ -1474,7 +1471,7 @@ begin
   FCboPreset.Items.BeginUpdate;
   try
     FCboPreset.Items.Clear;
-    FCboPreset.Items.Add(PRESET_LABEL_EMBARCADERO); { PRESET_EMBARCADERO = 0 }
+    FCboPreset.Items.Add(PRESET_LABEL_EMBARCADERO); { index 0 }
     FCboPreset.Items.Add(PRESET_LABEL_HOUSE);       { PRESET_HOUSE = 1 }
     for var Saved: TNamingPreset in FSavedPresets do FCboPreset.Items.Add(Saved.Name); { from 2 on }
     FCboPreset.Items.Add(PRESET_LABEL_CUSTOM);      { always LAST -- see CustomIndex }

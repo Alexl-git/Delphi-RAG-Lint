@@ -700,7 +700,7 @@ var
   Rt: TRoutineInfo;
 
   { a key the maps were built without: name it rather than raise EListError }
-  procedure StaleId(const pMap: string);
+  procedure StaleId(const pMap: string); noreturn;
   begin
     raise EChartsQuestion.CreateFmt('consumers: %s has no entry for id %d -- the index changed while the question ran; ask again',
       [pMap, pKey]);

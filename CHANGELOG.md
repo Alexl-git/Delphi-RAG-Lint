@@ -48,6 +48,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Forms of the same class name in two units are kept apart in the rules for ShowModal and the main form.
 
 ### Rules
+- Fewer wrong findings, found on our own source: `path-concat-without-delimiter` (text in front of a path), `undocumented-check-suppression` (the reason stands beside the switched-off check), `unused-enum-value` (the value 0), evaluation order of `D[E.K]`, a second `FreeAndNil`, calls in one branch of a loop, a loop that an event stops, and `index-loop-to-for-in` (a call changes the element).
 - `lint-all` no longer calls the review marker of a switched-off project rule unused.
 - `doc-drift` takes about a fifth less time; `lint-all` gives the parse trees of a large project back after each phase.
 - Fifteen lint rules for faults the user of a form meets, made with old programs in mind (Delphi 5: only a .dpr, binary form files, no library index). On by default: command-does-nothing, dfm-control-never-on, dfm-default-caption, dfm-resize-leaves-empty, input-text-not-checked, message-box-in-loop, date-order-fixed-on-screen. Off: dfm-button-wrong-result, dfm-command-text-twice, dfm-form-off-screen, dfm-form-not-scaled, item-index-not-checked, ampersand-in-caption, modal-form-not-freed, modal-result-ignored.
@@ -104,6 +105,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `--base-units on` does not write a unit a second time that the index knows. `seeded-csprng` reports a constant seed only for a random generator.
 
 ### Programs
+- `export enums` counts the enumerations in its summary line; it always said 0.
 - An option that a command does not take is named in one plain sentence with the options of that command. Before, some commands ended with a FATAL line.
 - A reader that closes the output early (`| select -First 5`) gets one plain sentence instead of `FATAL: EInOutError: I/O error 232`; the exit code stays 3.
 - On a very busy computer DL Console and the chart viewer could hang at the start and never appear. They no longer do.

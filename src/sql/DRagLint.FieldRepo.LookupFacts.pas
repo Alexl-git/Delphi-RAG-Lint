@@ -963,7 +963,6 @@ uses
   FireDAC.Stan.Def,
   FireDAC.Stan.Async,
   FireDAC.Stan.Param,
-  FireDAC.Phys,
   FireDAC.Phys.SQLite,
   FireDAC.DApt,
   DRagLint.Storage.FileMembership;

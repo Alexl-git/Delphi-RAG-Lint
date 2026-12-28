@@ -6,8 +6,6 @@ unit DRagLint.FieldRepo.CrossTable;
 
 interface
 
-uses
-  System.SysUtils;
 
 type
   /// <summary>One DL_FIELD_INPUTS row: an input alias of a field and the path it follows (design 2.2).</summary>
@@ -97,17 +95,6 @@ function JoinInputPath(const pFirst, pSecond: string): string;
 /// </remarks>
 function SplitInputPath(const pPath: string): TArray<string>;
 
-/// <summary>The alias names of a list of input rows, in order.</summary>
-/// <param name="pInputs">Input rows of one field and binding.</param>
-/// <returns>One alias per row.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.CrossTable.CrossTableClosure.Visit (DRagLint.FieldRepo.CrossTable.pas)</para>
-/// <para>Effect-free (proven)</para>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function InputAliases(const pInputs: TArray<TFrFieldInput>): TArray<string>;
-
 /// <summary>Every field a field needs, transitively, own and foreign (design 2.4, rule N7): selecting it brings
 /// these too.</summary>
 /// <param name="pTable">Home table of the selected field.</param>
@@ -137,6 +124,7 @@ function CrossTableClosure(const pTable, pField: string; const pBodyOf: TFrBodyF
 implementation
 
 uses
+  System.SysUtils,
   System.Generics.Collections,
   DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- repo_path_separator is the one path-text separator the schema facts use; the unit has no other need of the schema unit
   DRagLint.FieldRepo.Kinds;
@@ -161,6 +149,15 @@ begin
       Result := Result + [Trim(VPart)];
 end;
 
+/// <summary>The alias names of a list of input rows, in order.</summary>
+/// <param name="pInputs">Input rows of one field and binding.</param>
+/// <returns>One alias per row.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.CrossTable.CrossTableClosure.Visit (DRagLint.FieldRepo.CrossTable.pas)</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function InputAliases(const pInputs: TArray<TFrFieldInput>): TArray<string>;
 var
   VInput: TFrFieldInput;

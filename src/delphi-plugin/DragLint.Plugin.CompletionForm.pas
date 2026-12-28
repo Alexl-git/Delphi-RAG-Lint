@@ -13,16 +13,10 @@ uses
   , Vcl.Forms
   , Vcl.Controls
   , Vcl.StdCtrls
-  , Vcl.ExtCtrls
   , Vcl.Graphics
   , Winapi.Windows
   , Winapi.Messages
-  , ToolsAPI
   , ToolsAPI.Editor               { INTACodeEditorOptions -- the theme handle }
-  , DragLint.Plugin.SyntaxColors  { the SAME palette the hover popup renders in }
-  , DragLint.Plugin.Theme          { ThemedColor -- the IDE's theme, not Windows' }
-  , DragLint.Plugin.CompletionText { kind word + signature split, pure and guarded }
-  , DRagLint.Hover.Contrast       { EnsureReadable -- keep every run legible }
   ;
 
 type
@@ -156,6 +150,7 @@ type
     public
       /// <summary><!-- drag-lint:auto sum -->---- TDragLintCompletionForm ----</summary>
       /// <param name="AOwner"><!-- drag-lint:auto type -->TComponent</param>
+      /// <param name="pPPI">Screen resolution the form is laid out for; 0 = that of the screen.</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.CompletionForm.ShowDragLintCompletion (DragLint.Plugin.CompletionForm.pas)</para>
@@ -214,7 +209,11 @@ procedure ShowDragLintCompletion(AItems: TJSONArray; AScreenX, AScreenY: Integer
 implementation
 
 uses
-  System.Math
+  DRagLint.Hover.Contrast { EnsureReadable -- keep every run legible }
+  , DragLint.Plugin.CompletionText { kind word + signature split, pure and guarded }
+  , DragLint.Plugin.Theme { ThemedColor -- the IDE's theme, not Windows' }
+  , DragLint.Plugin.SyntaxColors { the SAME palette the hover popup renders in }
+  , System.Math
   , DragLint.Plugin.ThemeHook
   , DragLint.Plugin.WindowFit
   ;
@@ -309,7 +308,7 @@ var
   end;
 
 begin
-  if not (AControl is TListBox) then Exit;
+  if (AControl is not TListBox) then Exit;
   Cnv:= (AControl as TListBox).Canvas;
 
   { Both through the IDE's theme. Bg is also what every run's contrast is
@@ -438,9 +437,9 @@ begin
       InsertStr:= '';
       KindInt  := 0;
 
-      if AItems.Items[i] is TJSONObject then
+      if AItems[i] is TJSONObject then
       begin
-        ItemObj:= AItems.Items[i] as TJSONObject;
+        ItemObj:= AItems[i] as TJSONObject;
         ItemObj.TryGetValue<string>('label'     , LabelStr );
         ItemObj.TryGetValue<string>('detail'    , DetailStr);
         ItemObj.TryGetValue<string>('insertText', InsertStr);

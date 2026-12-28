@@ -25,6 +25,7 @@ interface
 
 uses
   System.Classes
+  , System.Generics.Collections
   , Vcl.Controls
   , Vcl.Forms
   , Vcl.StdCtrls
@@ -52,12 +53,12 @@ type
       FNextTop  : Integer   ;
       { Bottom-bar action wrappers: created once in BuildButtons, live as long as
         the form. }
-      FWrappers : TList     ;
+      FWrappers : TList<TObject>;
       { Fix-button invokers: recreated by every BuildContent, so they are freed
         by ClearContent alongside the controls that point at them. Keeping these
         in FWrappers would accumulate one dead object per row per refresh, and
         the window refreshes after every applied fix. }
-      FRowObjs  : TList     ;
+      FRowObjs  : TList<TObject>;
       FInfoRun  : TCliRunSlot; { the engine info request in flight }
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -465,8 +466,8 @@ begin
   Constraints.MinWidth := ScaleValue(FORM_MIN_W);
   Constraints.MinHeight:= ScaleValue(FORM_MIN_H);
 
-  FWrappers:= TList.Create;
-  FRowObjs := TList.Create;
+  FWrappers:= TList<TObject>.Create;
+  FRowObjs := TList<TObject>.Create;
 
   FButtons:= TPanel.Create(Self);
   FButtons.Parent    := Self;
@@ -499,16 +500,14 @@ begin
 end;
 
 destructor TDragLintAboutForm.Destroy;
-var
-  I: Integer;
 begin
   FreeAndNil(FInfoRun);  { abandons the run in flight: its answer never reaches a dead form }
   ClearContent;   { frees FRowObjs' contents }
-  if FRowObjs <> nil then FRowObjs.Free;
+  FRowObjs.Free;
   if FWrappers <> nil then
   begin
-    for I:= 0 to FWrappers.Count - 1 do
-      TObject(FWrappers[I]).Free;
+    for var Item in FWrappers do
+      Item.Free;
     FWrappers.Free;
   end;
   GAboutForm:= nil;
@@ -525,7 +524,7 @@ begin
     are gone first, so nothing can fire a handler into a freed object. }
   if FRowObjs <> nil then
   begin
-    for I:= FRowObjs.Count - 1 downto 0 do TObject(FRowObjs[I]).Free;
+    for I:= FRowObjs.Count - 1 downto 0 do FRowObjs[I].Free;
     FRowObjs.Clear;
   end;
   FNextTop:= ScaleValue(MARGIN);
@@ -565,7 +564,7 @@ procedure TDragLintAboutForm.RenderContent;
     Rule.Left     := ScaleValue(MARGIN);
     Rule.Top      := FNextTop;
     Rule.Width    := ScaleValue(RULE_W);
-    Rule.Height   := 1;
+    Rule.Height   := 1;  // dl:ok control-fixed-bounds@146e -- a separator line is one pixel at every scale
     Rule.Pen.Color:= ThemedColor(clBtnShadow);
     Inc(FNextTop, ScaleValue(INDENT));
 
@@ -595,7 +594,11 @@ procedure TDragLintAboutForm.RenderContent;
         close to unreadable on a dark IDE theme, and the colour that carries the
         meaning must not be the one you cannot read. }
       case L.Severity of
-        dsBad : begin Val.Font.Color:= ThemedStatusColor(clRed); Val.Font.Style:= [fsBold]; end;
+        dsBad :
+        begin
+          Val.Font.Color:= ThemedStatusColor(clRed);
+          Val.Font.Style:= [fsBold];
+        end;
         dsWarn:       Val.Font.Color:= ThemedStatusColor(clMaroon);
         dsOk  :       Val.Font.Color:= ThemedStatusColor(clGreen);
       else
@@ -910,7 +913,7 @@ finalization
   'begin' with no matching 'end' is where it died. Cheap, and it is the only
   thing that makes a shutdown AV diagnosable after the fact. }
   DLT('teardown', 'AboutForm: finalization BEGIN');
-  if GAboutForm <> nil then FreeAndNil(GAboutForm);
+  FreeAndNil(GAboutForm);
 
   DLT('teardown', 'AboutForm: finalization END');
 

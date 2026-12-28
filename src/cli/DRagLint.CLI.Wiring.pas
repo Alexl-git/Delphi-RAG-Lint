@@ -148,7 +148,7 @@ uses
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Query.Implementors, DRagLint.CLI.GraphRender,
   DRagLint.Query.CrossImpact, DRagLint.Core.OutputEncoding, System.SysUtils, System.IOUtils,
-  System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections,
+  System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections,
   System.SyncObjs, Data.DB, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt,
   DRagLint.Project.Resolver, DRagLint.Index.Manifest, DRagLint.Index.Plan, DRagLint.Wiring,
   DRagLint.Query.Callers,
@@ -493,7 +493,7 @@ begin
         JLevel.AddPair('depth'  , TJSONNumber.Create(L.Depth      ));
         JLevel.AddPair('callers', TJSONNumber.Create(L.CallerCount));
         JLevel.AddPair('units'  , TJSONNumber.Create(L.UnitCount  ));
-      if L.LspCallerCount > 0 then JLevel.AddPair('lsp_callers', TJSONNumber.Create(L.LspCallerCount)); { 2.2 LSPS7P }
+        if L.LspCallerCount > 0 then JLevel.AddPair('lsp_callers', TJSONNumber.Create(L.LspCallerCount)); { 2.2 LSPS7P }
         JArr.AddElement(JLevel);
       end;
       JRoot.AddPair('levels', JArr);

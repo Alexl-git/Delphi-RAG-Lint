@@ -368,14 +368,14 @@ begin
     Writeln(VLine);
   for VLine in pPlan.Warnings do
     Writeln('warning: ', VLine);
-  if not pOptions.Write then
-    Writeln(DRY_RUN_LINE)
-  else
+  if pOptions.Write then
   begin
     Writeln('applied: ', pApplied, ' changes');
     if pBackup <> '' then
       Writeln('backup ', pBackup);
-  end;
+  end
+  else
+    Writeln(DRY_RUN_LINE);
 end;
 
 function RunOptions(const pPath: string; const pOptions: TRunOptions): Integer;

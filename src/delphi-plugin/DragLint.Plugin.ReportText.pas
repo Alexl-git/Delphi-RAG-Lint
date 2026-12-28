@@ -718,7 +718,7 @@ end;
 
 function IsValidReportTarget(const pTarget: string): Boolean;
 begin
-  Result:= (Trim(pTarget) <> '') and (Pos('"', pTarget) = 0);
+  Result:= (Trim(pTarget) <> '') and (not pTarget.Contains('"'));
 end;
 
 function ReportClickQuestion(pSender: TObject; pBoundIndex: Integer; out pQuestion: TReportQuestion;

@@ -15,8 +15,7 @@ unit DRagLint.V220.TypedFacts;
 interface
 
 uses
-    System.SysUtils
-  , TreeSitter
+    TreeSitter
   , DRagLint.LSP.TypeFacts
   ;
 
@@ -152,6 +151,7 @@ function TypedCoverageLine(const pIndexDb: string): string;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
     System.Classes
   , System.Generics.Collections
@@ -179,7 +179,6 @@ const
   KIND_DOT = 'exprDot';
   KIND_IDENT = 'identifier';
   KIND_DEF = 'varAssignDef';
-  KIND_ARGS = 'exprArgs';
   NO_TARGET = '?';
   QUOTE = '''';
   MIN_LITERAL = 3;

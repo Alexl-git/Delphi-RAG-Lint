@@ -589,8 +589,7 @@ constructor TChartsIndex.CreateOn(pStore: TSQLiteSymbolStore);
 begin
   inherited Create;
   FNotes:= TStringList.Create;
-  FStore:= pStore;
-  FOwnsStore:= False;
+  FStore:= pStore; { FOwnsStore stays False: the caller frees it }
 end;
 
 function TChartsIndex.Connection: TFDConnection;

@@ -208,7 +208,6 @@ type
 implementation
 
 uses
-  System.StrUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Generics.Collections
   , System.Generics.Defaults

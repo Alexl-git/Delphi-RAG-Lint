@@ -3,20 +3,14 @@ unit DRagLint.MCP.Server;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
+  System.Classes
   , System.IOUtils
   , System.JSON
   , System  .Generics   .Collections
   , DRagLint.Core       .Model
   , DRagLint.Core       .Interfaces
   , DRagLint.Storage    .SQLite
-  , DRagLint.Context    .Bundler
-  , DRagLint.Resolver   .TypeAt
   , DRagLint.Refactor   .Rename
-  , DRagLint.Diagnostics.CompileCheck
-  , DRagLint.Diagnostics.AstChecks
-  , DRagLint.Wiring
   ;
 
 type
@@ -117,7 +111,8 @@ type
       /// the call graph, else the name match filtered as `query find-callers`
       /// filters it, said to be a name match.</summary>
       /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
-      /// <param name="AContext"><!-- drag-lint:auto type -->Integer</param>
+      /// <param name="AContext">Source lines around each place.</param>
+      /// <param name="ACallsOnly">True leaves out references that are no call (address taken, .dfm events).</param>
       /// <returns><!-- drag-lint:auto type -->string</returns>
       /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
       /// <remarks>
@@ -611,6 +606,12 @@ type
 implementation
 
 uses
+  DRagLint.Wiring,
+  DRagLint.Diagnostics.AstChecks,
+  DRagLint.Diagnostics.CompileCheck,
+  DRagLint.Resolver.TypeAt,
+  DRagLint.Context.Bundler,
+  System.SysUtils,
   DRagLint.CLI.RenewHint,
   DRagLint.CLI.PathConditions, { the conditional list of shortest_path }
   DRagLint.Core.JsonFile, { JsonDocText }
@@ -751,7 +752,8 @@ const
   JSONRPC_SERVER_ERROR = -32000;
   { Beside the find_ tools: they answer over many files and go on without one that cannot be read, as their commands do. }
   SKIPPING_TOOLS: array[0..2] of string = ('lint', 'run_ast_checks', 'search_text');
-  JSONRPC_INVALID_PARAMS = -32602; { get_implementors: a missing or unknown qname }
+  JSONRPC_INVALID_PARAMS = -32602; { a missing or unknown argument }
+  JSONRPC_UNKNOWN_METHOD = -32601;
 
   { get_neighbors bounds: the hop radius a client may ask for and the row cap. }
   NEIGHBOR_MAX_HOPS = 3;
@@ -1894,7 +1896,7 @@ var
 begin
   if (AParams = nil) or (AParams.GetValue('name') = nil) then
   begin
-    SendError(AId, -32602, 'tools/call requires name + arguments');
+    SendError(AId, JSONRPC_INVALID_PARAMS, 'tools/call requires name + arguments');
     Exit;
   end;
   ToolName:= AParams.GetValue('name').Value;
@@ -1933,7 +1935,7 @@ begin
       if Args.GetValue('qname') <> nil then QName:= Args.GetValue('qname').Value;
       if (QName = '') and (Name = '') then
       begin
-        SendError(AId, -32602, 'find_symbol requires name or qname');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'find_symbol requires name or qname');
         Exit;
       end;
       var SymFiles: TArray<string>;
@@ -1951,7 +1953,7 @@ begin
       end;
       if Args.GetValue('name') = nil then
       begin
-        SendError(AId, -32602, 'find_callers requires name');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'find_callers requires name');
         Exit;
       end;
       Name:= Args.GetValue('name').Value;
@@ -2010,13 +2012,13 @@ begin
     begin
       if Args.GetValue('path') = nil then
       begin
-        SendError(AId, -32602, 'lint requires path');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'lint requires path');
         Exit;
       end;
       LintPath:= Args.GetValue('path').Value;
       if not TFile.Exists(LintPath) and not TDirectory.Exists(LintPath) then
       begin
-        SendError(AId, -32602, 'lint path does not exist');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'lint path does not exist');
         Exit;
       end;
       ResultText:= FormatFindings(LintFindings(LintPath)); { 2.7: a rule that raised is named under notices }
@@ -2033,7 +2035,7 @@ begin
       if Args.GetValue('qname') <> nil then QNameVal:= Args.GetValue('qname').Value;
       if QNameVal = '' then
       begin
-        SendError(AId, -32602, 'get_symbol_doc requires qname');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'get_symbol_doc requires qname');
         Exit;
       end;
       var SymsForDoc:= CallStore.FindSymbolsByQualifiedName(QNameVal);
@@ -2088,7 +2090,7 @@ begin
       if Args.GetValue('tag') <> nil then TagVal:= Args.GetValue('tag').Value;
       if TagVal = '' then
       begin
-        SendError(AId, -32602, 'find_by_doc_tag requires tag');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'find_by_doc_tag requires tag');
         Exit;
       end;
       var TagSyms:= CallStore2.FindByDocTag(TagVal);
@@ -2122,7 +2124,7 @@ begin
       if Args.GetValue('qname') <> nil then ImpQName:= Args.GetValue('qname').Value;
       if ImpQName = '' then
       begin
-        SendError(AId, -32602, 'get_impact requires qname');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'get_impact requires qname');
         Exit;
       end;
       var ImpDepth:= 3;
@@ -2330,7 +2332,7 @@ begin
       if Args.GetValue('qname') <> nil then WQName:= Args.GetValue('qname').Value;
       if WQName = '' then
       begin
-        SendError(AId, -32602, 'get_wiring requires qname');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'get_wiring requires qname');
         Exit;
       end;
       var WJson:= BuildWiringJson(WQName, WStore);
@@ -2352,7 +2354,7 @@ begin
       if Args.GetValue('qname') <> nil then SurfQName:= Args.GetValue('qname').Value;
       if SurfQName = '' then
       begin
-        SendError(AId, -32602, 'get_surface requires qname');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'get_surface requires qname');
         Exit;
       end;
       var SurfIncImpl:= False;
@@ -2374,7 +2376,7 @@ begin
       if Args.GetValue('qname') <> nil then SliceQName:= Args.GetValue('qname').Value;
       if SliceQName = '' then
       begin
-        SendError(AId, -32602, 'get_slice requires qname');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'get_slice requires qname');
         Exit;
       end;
       var SliceChunks:= SliceStore.GetSymbolSlice(SliceQName);
@@ -2395,7 +2397,7 @@ begin
       if Args.GetValue('qname') <> nil then BundleQName:= Args.GetValue('qname').Value;
       if BundleQName = '' then
       begin
-        SendError(AId, -32602, 'get_context_bundle requires qname');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'get_context_bundle requires qname');
         Exit;
       end;
 
@@ -2470,12 +2472,12 @@ begin
       if Args.GetValue('col' ) <> nil then TAPosCol := StrToIntDef(Args.GetValue('col' ).Value, 0);
       if TAPosFile = '' then
       begin
-        SendError(AId, -32602, 'get_type_at_position requires file');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'get_type_at_position requires file');
         Exit;
       end;
       if (TAPosLine <= 0) or (TAPosCol <= 0) then
       begin
-        SendError(AId, -32602, 'get_type_at_position: line and col must be positive integers');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'get_type_at_position: line and col must be positive integers');
         Exit;
       end;
       var TAPosResult:= TTypeAtResolver.Resolve( TAPosStore, TAPosFile, TAPosLine, TAPosCol);
@@ -2497,12 +2499,12 @@ begin
       if Args.GetValue('dry_run') <> nil then RenDryRun:= Args.GetValue('dry_run').Value = 'true';
       if RenQName                                                                        = '' then
       begin
-        SendError(AId, -32602, 'rename_symbol requires qname');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'rename_symbol requires qname');
         Exit;
       end;
       if RenTo = '' then
       begin
-        SendError(AId, -32602, 'rename_symbol requires to');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'rename_symbol requires to');
         Exit;
       end;
       { same refusal order as the CLI rename: conflict, include use, binary dfm }
@@ -2600,7 +2602,7 @@ begin
       if Args.GetValue('target') <> nil then AstTarget:= Args.GetValue('target').Value;
       if AstTarget = '' then
       begin
-        SendError(AId, -32602, 'run_ast_checks requires target');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'run_ast_checks requires target');
         Exit;
       end;
       var AstStore:= ResolveStore(Args);
@@ -2627,7 +2629,7 @@ begin
       if Args.GetValue('target') <> nil then CCTarget:= Args.GetValue('target').Value;
       if CCTarget = '' then
       begin
-        SendError(AId, -32602, 'run_compile_check requires target');
+        SendError(AId, JSONRPC_INVALID_PARAMS, 'run_compile_check requires target');
         Exit;
       end;
       if Args.GetValue('msbuild_path') <> nil then CCMsbuild:= Args.GetValue('msbuild_path').Value;
@@ -2667,7 +2669,7 @@ begin
     end // if
     else
     begin
-      SendError(AId, -32601, 'unknown tool: ' + ToolName);
+      SendError(AId, JSONRPC_UNKNOWN_METHOD, 'unknown tool: ' + ToolName);
       Exit;
     end;
   finally
@@ -2747,7 +2749,7 @@ begin
         if (Params <> nil) and (Params.GetValue('uri') <> nil) then Uri:= Params.GetValue('uri').Value;
         SendError(Id, -32002, 'resource not found: ' + Uri);
       end
-      else if Method <> '' then SendError(Id, -32601, 'method not found: ' + Method);
+      else if Method <> '' then SendError(Id, JSONRPC_UNKNOWN_METHOD, 'method not found: ' + Method);
     finally
       Msg.Free;
     end; // try

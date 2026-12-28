@@ -273,7 +273,7 @@ begin
     Row.ResourceOptions.MacroExpand:= False;
     Row.ResourceOptions.ParamCreate:= False;
     Row.ResourceOptions.EscapeExpand:= False;
-    Row.SQL.Text:= pRule.Sql;  // dl:ok taint-sql-injection@ea51 -- running the query of the rule file is the feature; the authorizer of TIndexRuleGuard keeps it to reading the index
+    Row.SQL.Text:= pRule.Sql;  // running the query of the rule file is the feature; the authorizer of TIndexRuleGuard keeps it to reading the index
     Row.Open;
 
     var FileField: TField:= Row.FindField(COL_FILE);

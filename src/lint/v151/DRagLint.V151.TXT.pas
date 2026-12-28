@@ -116,7 +116,6 @@ implementation
 
 uses
   System.Classes
-  , System.IOUtils
   , DRagLint.Core.Encoding
   , DRagLint.Lint.Config { STROPT_HEADER }
   , DRagLint.V151.TXT.Support

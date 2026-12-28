@@ -495,9 +495,10 @@ var
   Body  : TBytes;
   Head  : TBytes;
   Sent  : DWORD;
-  Offset: Integer;
 
   procedure WriteAll(const pBytes: TBytes);
+  var
+    Offset: Integer;
   begin
     Offset:= 0;
     while Offset < Length(pBytes) do

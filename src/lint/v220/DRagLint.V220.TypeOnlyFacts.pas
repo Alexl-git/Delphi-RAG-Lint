@@ -82,12 +82,11 @@ function TypedTypeAt(const pStore: ISymbolStore; const pFile: string; pLine, pCo
 function TypedAnchorOf(const pNode: TTSNode): TTSNode;
 
 /// <summary>The positions the typed rules want asked in one unit (spec 3.2 items 2 to 4).</summary>
-/// <param name="pFile">The source file (its columns are character columns).</param>
 /// <param name="pSrc">The bytes the tree was parsed from.</param>
 /// <param name="pRoot">Root of the parse tree.</param>
 /// <returns>One site per anchor: with-targets, the operand of every `TName(x)` shaped cast, the sides of every
 /// `:=` that is not a plain local name. Sorted by position, without duplicates.</returns>
-function TypedRuleSites(const pFile: string; const pSrc: TBytes; const pRoot: TTSNode): TArray<TTypedRuleSite>;
+function TypedRuleSites(const pSrc: TBytes; const pRoot: TTSNode): TArray<TTypedRuleSite>;
 
 /// <summary>The counters since the last reset.</summary>
 /// <returns>Used / stale / none.</returns>
@@ -383,7 +382,7 @@ begin
     end));
 end;
 
-function TypedRuleSites(const pFile: string; const pSrc: TBytes; const pRoot: TTSNode): TArray<TTypedRuleSite>;
+function TypedRuleSites(const pSrc: TBytes; const pRoot: TTSNode): TArray<TTypedRuleSite>;
 begin
   var Scan: TSiteScan:= TSiteScan.Create(pSrc);
   try

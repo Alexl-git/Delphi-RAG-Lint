@@ -121,9 +121,9 @@ begin
           TJSONObject(P).GetValue<string>('name', ''), N])];
       end;
     var Refusals: TJSONArray;
-    if Obj.TryGetValue<TJSONArray>('refusals', Refusals) and (Refusals.Count > 0) and (Refusals.Items[0] is TJSONObject) then
-      Result.Refusal:= Format('%s: %s', [TJSONObject(Refusals.Items[0]).GetValue<string>('code', ''),
-        TJSONObject(Refusals.Items[0]).GetValue<string>('detail', '')]);
+    if Obj.TryGetValue<TJSONArray>('refusals', Refusals) and (Refusals.Count > 0) and (Refusals[0] is TJSONObject) then
+      Result.Refusal:= Format('%s: %s', [TJSONObject(Refusals[0]).GetValue<string>('code', ''),
+        TJSONObject(Refusals[0]).GetValue<string>('detail', '')]);
   finally
     Doc.Free;
   end;

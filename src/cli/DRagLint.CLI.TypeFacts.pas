@@ -41,7 +41,7 @@ function MakeTypeFactsOnSave(const pArgs: TArgs; out pWhy: string): TProxyFactsO
 /// <returns>The absolute lower-case member paths, main source first.</returns>
 /// <remarks>A .dproj with no MainSource element (FIXREGEX25B: the unmatched Groups[1] raised ERegularExpressionError) takes the
 /// project's own name with the .dpr extension. TFile.ReadAllText raises when the project file cannot be read. No shared state.</remarks>
-function ProjectMemberFiles(const pProject: string): TArray<string>;  // dl:ok unused-public-symbol@248a -- REVIEWED 2026-12-23 INT25-C: public for DLTester v250fixregex25b, which calls it directly
+function ProjectMemberFiles(const pProject: string): TArray<string>;  // public for DLTester v250fixregex25b, which calls it directly
 
 implementation
 
@@ -836,7 +836,7 @@ begin
       if not (TFile.Exists(M) and (SameText(ExtractFileExt(M), '.pas') or SameText(ExtractFileExt(M), '.dpr'))) then Continue;
       var PF: TParsedFile:= TAstParseCache.Get(M);
       if (PF.Tree = nil) or (PF.Src = nil) then Continue;
-      for var R: TTypedRuleSite in TypedRuleSites(M, PF.Src, PF.Tree.RootNode) do
+      for var R: TTypedRuleSite in TypedRuleSites(PF.Src, PF.Tree.RootNode) do
       begin
         S.Path:= if Forms.ContainsKey(M.ToLower) then Forms[M.ToLower] else M;
         S.Line:= R.Line;

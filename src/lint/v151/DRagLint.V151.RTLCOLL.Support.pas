@@ -13,9 +13,7 @@ unit DRagLint.V151.RTLCOLL.Support;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
-  , System.Generics.Collections
+  System.Generics.Collections
   ;
 
 const
@@ -235,7 +233,9 @@ function FindNowForElapsedTime(const AMasked: string): TArray<TRtlCollHit>;
 implementation
 
 uses
-  DRagLint.Core.Encoding, System.IOUtils
+  System.Classes
+  , System.SysUtils
+  , DRagLint.Core.Encoding
   , System.Math
   , System.StrUtils
   , System.RegularExpressions
