@@ -20,8 +20,14 @@ type
 
   TCustomEdit = class(TWinControl)
   private
+    FReadOnly: Boolean;
+    FTabStop: Boolean;
     FText: string;
+    FTextHint: string;
   published
+    property ReadOnly: Boolean read FReadOnly write FReadOnly default False;
+    property TabStop: Boolean read FTabStop write FTabStop;
+    property TextHint: string read FTextHint write FTextHint;
     property Text: string read FText write FText;
   end;
 
@@ -29,6 +35,16 @@ type
   end;
 
   TCustomButton = class(TWinControl)
+  private
+    FCancel: Boolean;
+    FDefault: Boolean;
+    FModalResult: Integer;
+    FTabStop: Boolean;
+  published
+    property Cancel: Boolean read FCancel write FCancel default False;
+    property Default: Boolean read FDefault write FDefault default False;
+    property ModalResult: Integer read FModalResult write FModalResult default 0;
+    property TabStop: Boolean read FTabStop write FTabStop;
   end;
 
   TButton = class(TCustomButton)

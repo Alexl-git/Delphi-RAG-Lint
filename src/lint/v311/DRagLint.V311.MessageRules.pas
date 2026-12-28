@@ -236,8 +236,8 @@ class procedure TV311MessageRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_QUESTION_BUTTONS, CATEGORY_VISUAL, HINT, 'The buttons of a message box do not fit its text: a statement with Yes and No, or Yes' +
     ' and Cancel without No; lint-all only', False));
-  ADecls.Add(V151Rule(RULE_OK_CANCEL, CATEGORY_VISUAL, HINT, 'A message box asks a question and offers OK and Cancel instead of Yes and No; lint-all only', False));
-  ADecls.Add(V151Rule(RULE_DESTRUCTIVE, CATEGORY_VISUAL, HINT, 'A message box asks before something is deleted or overwritten, and Enter answers Yes; lint-all only', False));
+  ADecls.Add(V151Rule(RULE_OK_CANCEL, CATEGORY_VISUAL, HINT, 'A message box asks a question and offers OK and Cancel instead of Yes and No; lint-all only', True));
+  ADecls.Add(V151Rule(RULE_DESTRUCTIVE, CATEGORY_VISUAL, HINT, 'A message box asks before something is deleted or overwritten, and Enter answers Yes; lint-all only', True));
 end;
 
 class function TV311MessageRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
