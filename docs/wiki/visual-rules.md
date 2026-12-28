@@ -22,6 +22,14 @@ Alt+letter that does not go where the form suggests. They read the form files; n
 | `paint-colour-half-pair` | hint | OFF | an owner-draw handler sets one of two colours ([colours for light and dark](visual-colours)) |
 | `paint-colour-not-styled` | hint | OFF | painting with `clWindow` in a program with a VCL style ([colours for light and dark](visual-colours)) |
 | `dfm-mixed-fonts` | hint | OFF | several fonts or sizes on one form ([letters, colours and fonts](visual-ideas)) |
+| `dfm-dialog-position` | hint | ON | a dialog opens where it stood in the designer ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-window-too-big` | hint | OFF | a window of fixed size does not fit on a small screen ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-tabs-single` | hint | OFF | a page control with one tab ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-command-no-ellipsis`, `dfm-ellipsis-dots` | hint | OFF | the three dots of a caption are missing or are not three ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-shortcut-alt-letter`, `dfm-shortcut-known-key` | hint | OFF | a shortcut takes a key that has another meaning ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-hint-too-long` | hint | OFF | a hint is hidden before it is read ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-radio-count` | hint | OFF | one radio button, or more than seven ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `msg-wording`, `msg-icon` | hint | OFF | a message shouts or frightens, or its icon contradicts it ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
 | `dfm-dialog-no-escape`, `dfm-dialog-no-default`, `dfm-default-twice`, `dfm-destructive-default` | hint | ON, ON, OFF, OFF | Enter and Esc in a dialog ([rules from the UI guidelines](ui-guideline-rules)) |
 | `dfm-button-order`, `dfm-button-heights` | hint | OFF | the row of buttons of a dialog ([rules from the UI guidelines](ui-guideline-rules)) |
 | `dfm-icon-button-no-hint`, `dfm-access-key-missing`, `dfm-input-no-label`, `dfm-tabstop-off`, `dfm-shortcut-ctrl-alt` | hint | ON, ON, OFF, OFF, OFF | hints, labels and keys ([rules from the UI guidelines](ui-guideline-rules)) |

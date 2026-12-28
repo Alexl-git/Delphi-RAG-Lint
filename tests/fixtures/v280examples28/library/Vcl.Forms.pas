@@ -5,7 +5,7 @@ unit Vcl.Forms;
 interface
 
 uses
-  System.Classes, Vcl.Controls;
+  System.Classes, Vcl.Controls, Vcl.Menus;
 
 type
   TFormBorderStyle = (bsNone, bsSingle, bsSizeable, bsDialog, bsToolWindow, bsSizeToolWin);
@@ -16,7 +16,7 @@ type
     FBorderStyle: TFormBorderStyle;
     FClientHeight: Integer;
     FClientWidth: Integer;
-    FMenu: TComponent;
+    FMenu: TMainMenu;
     FOnCreate: TNotifyEvent;
     FPosition: TPosition;
   public
@@ -26,7 +26,7 @@ type
     property BorderStyle: TFormBorderStyle read FBorderStyle write FBorderStyle default bsSizeable;
     property ClientHeight: Integer read FClientHeight write FClientHeight;
     property ClientWidth: Integer read FClientWidth write FClientWidth;
-    property Menu: TComponent read FMenu write FMenu;
+    property Menu: TMainMenu read FMenu write FMenu;
     property OnCreate: TNotifyEvent read FOnCreate write FOnCreate;
     property Position: TPosition read FPosition write FPosition default poDesigned;
   end;

@@ -913,7 +913,9 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 851. A 
 * [`dfm-destructive-default`](Rule-Examples-visual#dfm-destructive-default) - A button that deletes, discards or overwrites has Default = True, so Enter does it; lint-all only
 * [`dfm-dialog-no-default`](Rule-Examples-visual#dfm-dialog-no-default) - Enter does nothing in a dialog with an OK button: no button has Default = True; lint-all only
 * [`dfm-dialog-no-escape`](Rule-Examples-visual#dfm-dialog-no-escape) - Esc does nothing in a dialog: no button has Cancel = True and no code looks at the key; lint-all only
+* [`dfm-dialog-position`](Rule-Examples-visual#dfm-dialog-position) - A dialog opens at a fixed point of the screen instead of over its owner; lint-all only
 * [`dfm-duplicate-tab-order`](Rule-Examples-visual#dfm-duplicate-tab-order) - Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order
+* [`dfm-ellipsis-dots`](Rule-Examples-visual#dfm-ellipsis-dots) - A caption ends in two or four dots instead of an ellipsis; lint-all only
 * [`dfm-font-too-small`](Rule-Examples-visual#dfm-font-too-small) - The text of a control is smaller than 8 points; lint-all only
 * [`dfm-form-not-scaled`](Rule-Examples-visual#dfm-form-not-scaled) - One form has Scaled = False, the others of the program do not: with large fonts it stays small beside them; lint-all only
 * [`dfm-form-off-screen`](Rule-Examples-visual#dfm-form-off-screen) - A form with Position = poDesigned was saved at a place outside the screen; lint-all only
@@ -923,10 +925,12 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 851. A 
 * [`dfm-mixed-fonts`](Rule-Examples-visual#dfm-mixed-fonts) - The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
 * [`dfm-skin-differs`](Rule-Examples-visual#dfm-skin-differs) - A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-all only
 * [`dfm-tab-order-not-visual`](Rule-Examples-visual#dfm-tab-order-not-visual) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
+* [`dfm-tabs-single`](Rule-Examples-visual#dfm-tabs-single) - A page control has a single tab, and no code adds another; lint-all only
 * [`dfm-tabstop-off`](Rule-Examples-visual#dfm-tabstop-off) - Controls of a form cannot be reached with the keyboard: TabStop = False and no Alt key, one finding per form; lint-all only
 * [`dfm-target-too-small`](Rule-Examples-visual#dfm-target-too-small) - A button is smaller than 16 x 16 pixels at 96 dpi and hard to hit; lint-all only
 * [`dfm-text-cut`](Rule-Examples-visual#dfm-text-cut) - The text of a label or static text is wider or higher than the control, so the user sees a part of it; lint-all only
 * [`dfm-text-low-contrast`](Rule-Examples-visual#dfm-text-low-contrast) - The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
+* [`dfm-window-too-big`](Rule-Examples-visual#dfm-window-too-big) - A window of fixed size does not fit on a screen of 1366 x 768; lint-all only
 * [`label-accelerator-without-focuscontrol`](Rule-Examples-visual#label-accelerator-without-focuscontrol) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
 * [`paint-colour-half-pair`](Rule-Examples-visual#paint-colour-half-pair) - An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
 * [`paint-colour-not-styled`](Rule-Examples-visual#paint-colour-not-styled) - A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style

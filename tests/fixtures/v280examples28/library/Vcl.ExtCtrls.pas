@@ -5,7 +5,7 @@ unit Vcl.ExtCtrls;
 interface
 
 uses
-  System.Classes, Vcl.Controls;
+  System.Classes, Vcl.Controls, Vcl.StdCtrls;
 
 type
   TCustomPanel = class(TWinControl)

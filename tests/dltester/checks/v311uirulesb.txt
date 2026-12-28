@@ -1,0 +1,23 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV311UiGuideBTest.DefaultsAndCategory
+@TDLTV311UiGuideBTest.Finds
+	.AltLetter
+	.Dots
+	.Hint
+	.Icon
+	.KnownKey
+	.NoEllipsis
+	.Position
+	.Radios
+	.SingleTab
+	.TooBig
+	.Wording
+TDLTV311UiGuideBTest.HintsThatStay
+@TDLTV311UiGuideBTest.Messages
+	.AltLetter
+	.Hint
+	.Icon
+	.KnownKey
+	.NoEllipsis
+	.Position

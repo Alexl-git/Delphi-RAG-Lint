@@ -196,6 +196,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Bare re-raise and Equals overload lint rules (both OFF)](reraise-and-equals-rules) | `lint` |  |
 | [Blocking wait behind a form event lint rule (OFF)](ui-handler-reaches-blocking-wait) | `lint-all` |  |
 | [Bug-shape rules: comparisons and calculations that cannot mean what they say](bug-shape-rules) | `lint`; `lint-all` |  |
+| [Captions, shortcuts, dialogs and messages by the UI guidelines (eleven rules)](ui-wording-layout) | `lint-all` |  |
 | [CLI fixes in 1.51.1](v1511-cli-fixes) | `lint-all`; `rules`; `info`; `index`; `find-deadcode` |  |
 | [Colours for light and dark (rules)](visual-colours) | `lint-all` |  |
 | [Complexity counts the if-expression](complexity-if-expression) | `lint-all` |  |

@@ -1692,6 +1692,171 @@ object RenameDialog: TRenameDialog
 end
 ```
 
+## dfm-dialog-position
+
+A dialog opens at a fixed point of the screen instead of over its owner; lint-all only
+
+The program runs on the right screen, and its question appears on the left one, where the form stood in the designer. The user sees a program that does not answer.  On by default. In 23 sets of real source 92 findings; 40 were read, all of them opened where the form was drawn or where Windows put it.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+unit NameForms;
+
+interface
+
+uses
+  Vcl.Controls, Vcl.StdCtrls, Vcl.Forms;
+
+type
+  TNameForm = class(TForm)
+    NameEdit: TEdit;
+    OkButton: TButton;
+    CancelButton: TButton;
+    procedure NameEditChange(Sender: TObject);
+  public
+    class function Ask: Boolean; static;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TNameForm.NameEditChange(Sender: TObject);
+begin
+  OkButton.Enabled := NameEdit.Text <> '';
+end;
+
+class function TNameForm.Ask: Boolean;
+begin
+  var Dialog := TNameForm.Create(nil);
+  try
+    Result := Dialog.ShowModal = mrOk;
+  finally
+    Dialog.Free;
+  end;
+end;
+
+end.
+```
+
+```dfm
+object NameForm: TNameForm
+  Left = 240
+  Top = 160
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object NameEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 200
+    Height = 21
+    OnChange = NameEditChange
+  end
+  object OkButton: TButton
+    Left = 8
+    Top = 48
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+  end
+  object CancelButton: TButton
+    Left = 91
+    Top = 48
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit NameForms;
+
+interface
+
+uses
+  Vcl.Controls, Vcl.StdCtrls, Vcl.Forms;
+
+type
+  TNameForm = class(TForm)
+    NameEdit: TEdit;
+    OkButton: TButton;
+    CancelButton: TButton;
+    procedure NameEditChange(Sender: TObject);
+  public
+    class function Ask: Boolean; static;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TNameForm.NameEditChange(Sender: TObject);
+begin
+  OkButton.Enabled := NameEdit.Text <> '';
+end;
+
+class function TNameForm.Ask: Boolean;
+begin
+  var Dialog := TNameForm.Create(nil);
+  try
+    Result := Dialog.ShowModal = mrOk;
+  finally
+    Dialog.Free;
+  end;
+end;
+
+end.
+```
+
+```dfm
+object NameForm: TNameForm
+  Left = 240
+  Top = 160
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  Position = poOwnerFormCenter
+  object NameEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 200
+    Height = 21
+    OnChange = NameEditChange
+  end
+  object OkButton: TButton
+    Left = 8
+    Top = 48
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+  end
+  object CancelButton: TButton
+    Left = 91
+    Top = 48
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
+  end
+end
+```
+
 ## dfm-duplicate-tab-order
 
 Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order
@@ -1740,6 +1905,52 @@ object AddressForm: TAddressForm
     DataField = 'TOWN'
     DataSource = AddressSource
     TabOrder = 2
+  end
+end
+```
+
+## dfm-ellipsis-dots
+
+A caption ends in two or four dots instead of an ellipsis; lint-all only
+
+Two dots look like a full stop too many. Next to Open... and Print... the user sees that somebody did not look at the menu again.  Off by default: 5 findings in 23 sets of real source, all true, are too few to judge the rule.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object EditorForm: TEditorForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object FontButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Font..'
+    OnClick = FontButtonClick
+  end
+end
+```
+
+**Right**
+
+```dfm
+object EditorForm: TEditorForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object FontButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Font...'
+    OnClick = FontButtonClick
   end
 end
 ```
@@ -2724,6 +2935,51 @@ object AddressForm: TAddressForm
 end
 ```
 
+## dfm-tabs-single
+
+A page control has a single tab, and no code adds another; lint-all only
+
+A single tab promises other pages. The user clicks on it, nothing happens, and the row costs height. Take a panel until there is a second page.  Off by default: 9 findings in 23 sets of real source, all true, are too few to judge the rule.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OptionsForm: TOptionsForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object Pages: TPageControl
+    Left = 8
+    Top = 8
+    Width = 300
+    Height = 100
+    object GeneralSheet: TTabSheet
+      Caption = 'General'
+    end
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OptionsForm: TOptionsForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object GeneralPanel: TPanel
+    Left = 8
+    Top = 8
+    Width = 300
+    Height = 100
+  end
+end
+```
+
 ## dfm-tabstop-off
 
 Controls of a form cannot be reached with the keyboard: TabStop = False and no Alt key, one finding per form; lint-all only
@@ -2906,6 +3162,42 @@ object OrderForm: TOrderForm
     Font.Name = 'Tahoma'
     ParentFont = False
   end
+end
+```
+
+## dfm-window-too-big
+
+A window of fixed size does not fit on a screen of 1366 x 768; lint-all only
+
+On the screen of the developer the window fits. On a notebook the row with OK and Cancel is below the edge of the screen, and the border cannot be moved.  Off by default: 12 findings in 23 sets of real source, all true, are too few to judge the rule.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object ReportForm: TReportForm
+  BorderStyle = bsDialog
+  ClientHeight = 900
+  ClientWidth = 700
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  PixelsPerInch = 96
+  Position = poScreenCenter
+end
+```
+
+**Right**
+
+```dfm
+object ReportForm: TReportForm
+  BorderStyle = bsSizeable
+  ClientHeight = 900
+  ClientWidth = 700
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  PixelsPerInch = 96
+  Position = poScreenCenter
 end
 ```
 
@@ -3165,6 +3457,197 @@ end.
     <DCCReference Include="Badges.pas"/>
   </ItemGroup>
 </Project>
+```
+
+## paint-colour-half-pair
+
+An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
+
+With a dark style the control prepares a white text colour; the handler puts yellow behind it, and the line cannot be read.
+
+Default: OFF, hint. The code uses `System.Types, Vcl.Controls, Vcl.Graphics, Vcl.Forms, Vcl.StdCtrls`.
+
+**Wrong**
+
+```pascal
+type
+  TOrderForm = class(TForm)
+    OrderList: TListBox;
+    procedure OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+  end;
+
+procedure TOrderForm.OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+begin
+  OrderList.Canvas.Brush.Color:= clYellow;
+  OrderList.Canvas.TextRect(Rect, Rect.Left, Rect.Top, OrderList.Items[Index]);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TOrderForm = class(TForm)
+    OrderList: TListBox;
+    procedure OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+  end;
+
+procedure TOrderForm.OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+begin
+  OrderList.Canvas.Brush.Color:= clYellow;
+  OrderList.Canvas.Font.Color:= clBlack;
+  OrderList.Canvas.TextRect(Rect, Rect.Left, Rect.Top, OrderList.Items[Index]);
+end;
+```
+
+## paint-colour-not-styled
+
+A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
+
+clWindow is the colour of Windows. Under a dark style the badge is a white box between dark controls.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  Vcl.Styles,
+  Badges in 'Badges.pas';
+
+begin
+  TStyleManager.TrySetStyle('Windows Modern Dark');
+  Application.Run;
+end.
+```
+
+```pascal
+unit Badges;
+
+interface
+
+uses
+  Vcl.Controls;
+
+type
+  TBadge = class(TCustomControl)
+  protected
+    procedure Paint; override;
+  end;
+
+implementation
+
+uses
+  Vcl.Graphics, Vcl.Themes;
+
+procedure TBadge.Paint;
+begin
+  Canvas.Brush.Color:= clWindow;
+  Canvas.FillRect(ClientRect);
+end;
+
+end.
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Badges.pas"/>
+  </ItemGroup>
+</Project>
+```
+
+**Right**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  Vcl.Styles,
+  Badges in 'Badges.pas';
+
+begin
+  TStyleManager.TrySetStyle('Windows Modern Dark');
+  Application.Run;
+end.
+```
+
+```pascal
+unit Badges;
+
+interface
+
+uses
+  Vcl.Controls;
+
+type
+  TBadge = class(TCustomControl)
+  protected
+    procedure Paint; override;
+  end;
+
+implementation
+
+uses
+  Vcl.Graphics, Vcl.Themes;
+
+procedure TBadge.Paint;
+begin
+  Canvas.Brush.Color:= StyleServices.GetSystemColor(clWindow);
+  Canvas.FillRect(ClientRect);
+end;
+
+end.
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Badges.pas"/>
+  </ItemGroup>
+</Project>
+```
+
+## msg-wording
+
+A message shouts (capital letters, several exclamation marks) or frightens (illegal, fatal, abort); lint-all only
+
+The user typed a zero, and the program speaks of something illegal. Say what is wrong and what helps, in a normal voice.  Off by default: 25 findings in 23 sets of real source were read, about 20 are right. The wording of a message is partly taste.
+
+Default: OFF, hint. The code uses `Vcl.Dialogs`.
+
+**Wrong**
+
+```pascal
+procedure CheckAmount(AAmount: Integer);
+begin
+  if AAmount < 1 then
+    ShowMessage('Illegal amount!!');
+end;
+```
+
+**Right**
+
+```pascal
+procedure CheckAmount(AAmount: Integer);
+begin
+  if AAmount < 1 then
+    ShowMessage('The amount must be 1 or more.');
+end;
 ```
 
 ## paint-colour-half-pair

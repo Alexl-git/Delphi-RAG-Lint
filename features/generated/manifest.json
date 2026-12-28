@@ -6574,6 +6574,47 @@
       }
     },
     {
+      "id": "v311-ui-wording-layout",
+      "title": "Captions, shortcuts, dialogs and messages by the UI guidelines (eleven rules)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.11.0",
+      "summary": "Finds dialogs that open where they stood in the designer, commands without an ellipsis, shortcuts that mean something else, and messages with the wrong icon",
+      "intro": "Read this to see what the eleven rules take from the public guidelines of Microsoft, where they stay silent, and what they found in real forms.",
+      "help": {
+        "what": "Eleven lint rules in the category visual: nine read the forms together with their code (dfm-dialog-position, dfm-window-too-big, dfm-tabs-single, dfm-ellipsis-dots, dfm-command-no-ellipsis, dfm-shortcut-alt-letter, dfm-shortcut-known-key, dfm-hint-too-long, dfm-radio-count), two read the calls that show a message (msg-wording, msg-icon). dfm-dialog-position is on, the others are off.",
+        "when": "Use them before a release or when an old program gets a new look. No form has to be opened.",
+        "example": "drag-lint lint-all --db App.sqlite --enable dfm-command-no-ellipsis,dfm-shortcut-known-key,msg-icon",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a control is unknown and the rules say less. --json prints the findings as JSON."
+      },
+      "wikiPage": "ui-wording-layout",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable dfm-command-no-ellipsis,msg-icon"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which dialogs open at a fixed place of the screen?",
+          "command": "drag-lint lint-all --db <db> --rule dfm-dialog-position"
+        },
+        {
+          "ask": "Which messages show the wrong icon?",
+          "command": "drag-lint lint-all --db <db> --rule msg-icon"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-27",
+        "by": "ENGINE",
+        "build": "2.10.0",
+        "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
+      }
+    },
+    {
       "id": "v1511-cli-fixes",
       "title": "CLI fixes in 1.51.1",
       "group": "linting",
@@ -50447,6 +50488,26 @@
         "wikiAnchor": "dfm-dialog-no-escape"
       },
       {
+        "id": "rule.dfm-dialog-position",
+        "title": "dfm-dialog-position",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A dialog opens at a fixed point of the screen instead of over its owner; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-dialog-position"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-dialog-position"
+      },
+      {
         "id": "rule.dfm-duplicate-binding",
         "title": "dfm-duplicate-binding",
         "group": "linting",
@@ -50485,6 +50546,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-duplicate-tab-order"
+      },
+      {
+        "id": "rule.dfm-ellipsis-dots",
+        "title": "dfm-ellipsis-dots",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A caption ends in two or four dots instead of an ellipsis; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-ellipsis-dots"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-ellipsis-dots"
       },
       {
         "id": "rule.dfm-event-handler-missing",
@@ -50625,6 +50706,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-hint-inactive"
+      },
+      {
+        "id": "rule.dfm-hint-too-long",
+        "title": "dfm-hint-too-long",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A hint has more than 25 words; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-hint-too-long"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-hint-too-long"
       },
       {
         "id": "rule.dfm-icon-button-no-hint",
@@ -50807,6 +50908,26 @@
         "wikiAnchor": "dfm-property-not-declared"
       },
       {
+        "id": "rule.dfm-radio-count",
+        "title": "dfm-radio-count",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A single radio button, or more than seven in one group; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-radio-count"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-radio-count"
+      },
+      {
         "id": "rule.dfm-radio-none-selected",
         "title": "dfm-radio-none-selected",
         "group": "linting",
@@ -50887,6 +51008,26 @@
         "wikiAnchor": "dfm-tab-order-not-visual"
       },
       {
+        "id": "rule.dfm-tabs-single",
+        "title": "dfm-tabs-single",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A page control has a single tab, and no code adds another; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-tabs-single"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-tabs-single"
+      },
+      {
         "id": "rule.dfm-tabstop-off",
         "title": "dfm-tabstop-off",
         "group": "linting",
@@ -50965,6 +51106,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-text-low-contrast"
+      },
+      {
+        "id": "rule.dfm-window-too-big",
+        "title": "dfm-window-too-big",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A window of fixed size does not fit on a screen of 1366 x 768; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-window-too-big"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-window-too-big"
       },
       {
         "id": "rule.di-build-missing",
@@ -57167,6 +57328,26 @@
         "wikiAnchor": "msg-destructive-default"
       },
       {
+        "id": "rule.msg-icon",
+        "title": "msg-icon",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The icon of a message box contradicts its text: a failure with the icon for information, a success as an error; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule msg-icon"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "msg-icon"
+      },
+      {
         "id": "rule.msg-ok-cancel-question",
         "title": "msg-ok-cancel-question",
         "group": "linting",
@@ -57205,6 +57386,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "msg-question-buttons"
+      },
+      {
+        "id": "rule.msg-wording",
+        "title": "msg-wording",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A message shouts (capital letters, several exclamation marks) or frightens (illegal, fatal, abort); lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule msg-wording"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "msg-wording"
       },
       {
         "id": "rule.multiple-loop-jumps",

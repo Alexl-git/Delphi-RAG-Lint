@@ -17,7 +17,8 @@ const
   /// 2.10 six rules from faults of our own: 811, seven colour rules: 818. 2.11 seven rules about calls of Windows and the RTL: 825.
   /// 2.11 five rules on properties, events, copy routines, arguments and dataset fields.
   /// 2.11 nineteen rules from UI guidelines.
-  /// 2.11 fifteen rules for faults the user meets.</summary>
+  /// 2.11 fifteen rules for faults the user meets.
+  /// 2.11 eleven more rules from UI guidelines.</summary>
   RULES_EXPECT_TOTAL = 830;
   /// <summary>Rules with fixable = true. 1.68.1: 161; 2.0.0 freeze: 161; 2.1 simplification rules: 166.</summary>
   RULES_EXPECT_FIXABLE = 166;
@@ -26,7 +27,8 @@ const
   /// 2.11 file-read-locks-others, registry-read-needs-admin ON: 478.
   /// 2.11 event-never-fired, assign-misses-property ON.
   /// 2.11 dfm-dialog-no-escape, dfm-dialog-no-default, dfm-icon-button-no-hint, dfm-access-key-missing, msg-ok-cancel-question, msg-destructive-default ON.
-  /// 2.11 dfm-default-caption, dfm-resize-leaves-empty, input-text-not-checked, message-box-in-loop, command-does-nothing, dfm-control-never-on, date-order-fixed-on-screen ON.</summary>
+  /// 2.11 dfm-default-caption, dfm-resize-leaves-empty, input-text-not-checked, message-box-in-loop, command-does-nothing, dfm-control-never-on, date-order-fixed-on-screen ON.
+  /// 2.11 dfm-dialog-position ON.</summary>
   RULES_EXPECT_ON = 480;
   /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28). Tests
   /// written before count on them: TDLProcess.WithRulesBefore28 enables them for lint / lint-all.</summary>
