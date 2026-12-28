@@ -91,6 +91,7 @@ uses
   DRagLint.FieldRepo.OrmRun in '..\..\src\sql\DRagLint.FieldRepo.OrmRun.pas',
   DRagLint.FieldRepo.OrmStreamForm in '..\..\src\sql\DRagLint.FieldRepo.OrmStreamForm.pas',
   DRagLint.FieldRepo.OrmTestGen in '..\..\src\sql\DRagLint.FieldRepo.OrmTestGen.pas',
+  DRagLint.FieldRepo.OrmBlocks in '..\..\src\sql\DRagLint.FieldRepo.OrmBlocks.pas',
   DRagLint.FieldRepo.OrmUnitSet in '..\..\src\sql\DRagLint.FieldRepo.OrmUnitSet.pas',
   DRagLint.Sql.FbConnString in '..\..\src\sql\DRagLint.Sql.FbConnString.pas',
   DRagLint.Lint.TargetCompiler in '..\..\src\lint\DRagLint.Lint.TargetCompiler.pas',

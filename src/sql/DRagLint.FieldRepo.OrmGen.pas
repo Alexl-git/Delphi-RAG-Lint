@@ -6446,9 +6446,10 @@ begin
       SectionCode.Add(Format('      if Obj.%s.Year = 0 then QRYSave.Params[%d].Clear', [CurField.StoredName, I]));
       SectionCode.Add(Format('      else QRYSave.Params[%d].AsSQLTimeStamp:= Obj.%s;', [I, CurField.StoredName]));
     end
-    else if SameText(CurField.VAR_TYPE, 'TSQLTimeStampOffset') and (FSaveForm <> osfLegacy) then
+    else if SameText(CurField.VAR_TYPE, 'TSQLTimeStampOffset') then
     begin
-      { 2.6 ORMINST26: '.Value:=' takes no TSQLTimeStampOffset (E2010); a zero record is no moment, as for a TSQLTimeStamp }
+      { 2.6 ORMINST26: '.Value:=' takes no TSQLTimeStampOffset (E2010); a zero record is no moment, as for a TSQLTimeStamp.
+        2.11: in the legacy form too, for --timestamp-bind takes no such column }
       SectionCode.Add(Format('      if Obj.%s.Year = 0 then QRYSave.Params[%d].Clear', [CurField.StoredName, I]));
       SectionCode.Add(Format('      else QRYSave.Params[%d].AsSQLTimeStampOffset:= Obj.%s;', [I, CurField.StoredName]));
     end
