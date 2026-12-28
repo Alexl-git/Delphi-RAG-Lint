@@ -63,7 +63,7 @@ implementation
 uses
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.DirWalk, { IsPascalSource }
-  Winapi.Windows, System.SysUtils, System.IOUtils, System.NetEncoding, System.JSON, System.DateUtils,
+  Winapi.Windows, System.SysUtils, System.IOUtils, System.JSON, System.DateUtils,
   System.SyncObjs, FireDAC.Stan.Async, FireDAC.DApt, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite,
   DRagLint.Format.Yadf;
 

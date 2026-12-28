@@ -9,7 +9,6 @@ unit DRagLint.FieldRepo.GridReadPlan;
 interface
 
 uses
-  System.SysUtils,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.ChangeSet,
   DRagLint.FieldRepo.GridRead,
@@ -204,6 +203,7 @@ function ApplyGridRead(pConn: TFDConnection; const pPlan: TFrGridReadPlan; const
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Sql.WideBind,
   System.Math,
   System.Hash,
@@ -470,15 +470,15 @@ begin
         Add(fcoUpdate, VPrefix + VView.Containers[VI].Name, VNew[VJ].Name, VOld[VJ].Value, VNew[VJ].Value,
           MakeContainerItem(pView, VI, VView.Containers[VI].Name));
   end;
-  for VJ := 0 to High(VStored) do
+  for var Item in VStored do
   begin
     VFound := -1;
     for VI := 0 to High(VView.Containers) do
-      if SameText(VStored[VJ].Name, VView.Containers[VI].Name) then
+      if SameText(Item.Name, VView.Containers[VI].Name) then
         VFound := VI;
     if VFound < 0 then
-      Add(fcoDelete, VPrefix + VStored[VJ].Name, '', CellsText(ContainerCells(VStored[VJ])), '',
-        MakeContainerItem(pView, -1, VStored[VJ].Name));
+      Add(fcoDelete, VPrefix + Item.Name, '', CellsText(ContainerCells(Item)), '',
+        MakeContainerItem(pView, -1, Item.Name));
   end;
 end;
 
@@ -631,16 +631,16 @@ begin
         Add(fcoUpdate, VTarget, VNew[VJ].Name, VOld[VJ].Value, VNew[VJ].Value,
           MakeItem(pView, VI, VView.Columns[VI].Column.ColumnName, False));
   end;
-  for VJ := 0 to High(VStored) do
+  for var Item in VStored do
   begin
     VFound := -1;
     for VI := 0 to High(VView.Columns) do
-      if SameText(VStored[VJ].Column.ColumnName, VView.Columns[VI].Column.ColumnName) then
+      if SameText(Item.Column.ColumnName, VView.Columns[VI].Column.ColumnName) then
         VFound := VI;
     if VFound < 0 then
       Add(fcoDelete, REPO_TABLE_GRID_COLUMNS + ' ' + FPlan.Form.FormName + KEY_SEP + VView.ViewName + KEY_SEP +
-        VStored[VJ].Column.ColumnName, '', CellsText(CellsOf(VStored[VJ], VPlace)), '',
-        MakeItem(pView, -1, VStored[VJ].Column.ColumnName, False));
+        Item.Column.ColumnName, '', CellsText(CellsOf(Item, VPlace)), '',
+        MakeItem(pView, -1, Item.Column.ColumnName, False));
   end;
   if VPlace then
     PlanContainers(pView);

@@ -222,20 +222,6 @@ function InterfaceHalf(const ABufText: string): string;
 /// </remarks>
 function InterfaceHalfHash(const ABufText: string): string;
 
-/// <summary>Cheap rolling hash of a whole buffer, used only to skip the split
-/// scan when nothing changed at all.</summary>
-/// <param name="S">Any text.</param>
-/// <returns>A 32-bit hash. Never used to decide that a fan-out is
-/// unnecessary -- only that a poll saw no edit whatsoever.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.SurfaceSplit.TFanOutGate.Consider (DragLint.Plugin.SurfaceSplit.pas)</para>
-/// <para>Calls: Cardinal</para>
-/// <para>Effect-free (proven)</para>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function CheapBufferHash(const S: string): Cardinal;
-
 implementation
 
 uses
@@ -258,6 +244,18 @@ const
   MEASURED 2026-09-11: 105 EIntOverflow in one session; the fan-out had never
   once run. }
 {$OVERFLOWCHECKS OFF}
+/// <summary>Cheap rolling hash of a whole buffer, used only to skip the split
+/// scan when nothing changed at all.</summary>
+/// <param name="S">Any text.</param>
+/// <returns>A 32-bit hash. Never used to decide that a fan-out is
+/// unnecessary -- only that a poll saw no edit whatsoever.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.SurfaceSplit.TFanOutGate.Consider (DragLint.Plugin.SurfaceSplit.pas)</para>
+/// <para>Calls: Cardinal</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheapBufferHash(const S: string): Cardinal;
 var
   i: Integer;

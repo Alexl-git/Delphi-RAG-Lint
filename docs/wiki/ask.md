@@ -1,20 +1,15 @@
 # ask
 
 Asks one report question -- who writes this field, which tables this routine
-touches, what this unit depends on, and the other 24 -- and prints the answer as
+touches, what this unit depends on, and many more -- and prints the answer as
 text. Reach for it when you want the answer on stdout (an agent, a script, a
 terminal) rather than in the IDE: it is the same answer the **drag-lint > Reports**
 menu shows in its report window (Copy button), because that menu now runs this verb.
 
 ## What it answers
 
-Every question of the chart pipeline, by id:
-
-`butterfly`, `who-calls`, `what-it-calls`, `path`, `effects`, `touches-tables`,
-`exception-paths`, `crosses-boundary`, `protocol-trace`, `change-impact`,
-`tested-by`, `who-writes`, `who-reads`, `feeds-from`, `lands-where`,
-`round-trip`, `class-surface`, `hierarchy`, `wiring`, `implementors`, `event-wiring`,
-`lifecycle`, `deps`, `architecture`, `cycles`, `consumers`, `shown-where`.
+Every question of the chart pipeline, by id. `drag-lint ask --help` lists all of them, and the [Feature-Index](Feature-Index)
+links their pages.
 
 Each id has a page saying what to select and how to read the chart: `ask-<id>`,
 except `round-trip` ([Field-Round-Trip-Report](Field-Round-Trip-Report)) and
@@ -87,7 +82,8 @@ ask-report: Save is ambiguous -- 2 symbols share that name: MyApp.Orders.TOrder.
 **Calls that run only sometimes (2.11).** `who-calls`, `what-it-calls` and `path` name the condition of a call that stands in
 an `if`, in a `case` arm or behind an early `Exit`: a `CONDITIONAL` line in the text answer (`... @UOrders.pas:74 -- only when
 FVerbose, and 1 more, at UOrders.pas:68`), the same words in the picture, and the list `Conditional` in `meta.json`. A routine called
-from several places is marked only when every call has a condition. `round-trip` goes further, see
+from several places is marked only when every call has a condition. With `--allow-stale`, a call in a source that changed after it was indexed says
+`condition not read: <file> changed after it was indexed`. `round-trip` goes further, see
 [Round-trip data-flow diagram](round-trip-data-flow).
 
 `--to` of the `path` question works the same way. In RAD Studio the Reports menu shows the candidates as a list and asks
@@ -110,10 +106,7 @@ exits 2. The candidates are the same.
 
 ## How it answers
 
-All twenty-seven questions (`touches-tables`, `shown-where`, `deps`,
-`class-surface`, `event-wiring`, `tested-by`, `change-impact`, `crosses-boundary`,
-`protocol-trace`, `lifecycle`, `effects`, `feeds-from`, `lands-where`,
-`consumers`, `exception-paths`, `who-calls`, `what-it-calls`, `butterfly`, `hierarchy`, `wiring`, `implementors`, `path`, `architecture`, `cycles`, `who-writes`, `who-reads`, `round-trip`) are answered inside the engine, from the live
+All questions are answered inside the engine, from the live
 index. `crosses-boundary` takes its counterpart from `--counterpart-db`, else from
 the pair in `report-pairs.json`; with neither it draws the one side and says so.
 

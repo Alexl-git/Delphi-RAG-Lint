@@ -29,8 +29,7 @@ unit DRagLint.V152.ATLB.Support;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   ;
@@ -76,6 +75,7 @@ type
     /// <param name="AStore">Project index (not nil).</param>
     /// <param name="ALibStore">Library index used to resolve interface ancestors; may be nil.</param>
     /// <param name="ARuleId">Rule id to stamp on each finding.</param>
+    /// <param name="ASuggestStrict">Name the strict forms too; False leaves them out.</param>
     /// <returns>One hint per member; nil when none or when the index has no attributes table.</returns>
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
@@ -146,9 +146,9 @@ type
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Lint.InReach,  // dl:unit DRagLint.Lint.InReach accepted -- IN_LIBRARY is an argument of the lookups of that unit
   System.Classes
-  , System.IOUtils
   , System.RegularExpressions
   , System.StrUtils                  { MatchText }
   , DRagLint.Core.Encoding          { EnsureUtf8Bytes }
@@ -881,7 +881,7 @@ begin
       var L: TList<TTightRef>;
       if not RefsOf.TryGetValue(C.Key, L) then Continue;
       var Target: string:= TightTarget(AStore, C.Sym, C.Cls, L, EncCache);
-      if (Target = '') or (not ASuggestStrict and (Pos('strict', Target) = 1)) then Continue;  { MEMBERPRIV23: strict forms only on request }
+      if (Target = '') or not ASuggestStrict and (Target.StartsWith('strict')) then Continue;  { MEMBERPRIV23: strict forms only on request }
       var IsPublic: Boolean:= Trim(LowerCase(C.Sym.Modifiers)) = 'public';
       var F: TLintFinding:= Default(TLintFinding);
       F.RuleId    := ARuleId;

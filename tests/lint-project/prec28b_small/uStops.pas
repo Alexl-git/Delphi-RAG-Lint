@@ -5,7 +5,7 @@ unit uStops;
 interface
 
 uses
-  System.Classes;
+  System.Classes, System.SyncObjs;
 
 type
   TTicker = class(TThread)
@@ -19,6 +19,23 @@ type
   private
     FPaused: Boolean;
     function Idle: Boolean;
+  protected
+    procedure Execute; override;
+  end;
+
+  { 2.11: an event stops the thread }
+  TClock = class(TThread)
+  private
+    FStop: TEvent;
+    FCount: Integer;
+  protected
+    procedure Execute; override;
+  end;
+
+  TBlindClock = class(TThread)
+  private
+    FStop: TEvent;
+    FCount: Integer;
   protected
     procedure Execute; override;
   end;
@@ -46,6 +63,18 @@ procedure TPoller.Execute;
 begin
   while not Idle do // HIT
     Sleep(10);
+end;
+
+procedure TClock.Execute;
+begin
+  while FStop.WaitFor(10) = wrTimeout do
+    Inc(FCount);
+end;
+
+procedure TBlindClock.Execute;
+begin
+  while FCount < MaxInt do // HIT
+    FStop.WaitFor(10);
 end;
 
 end.

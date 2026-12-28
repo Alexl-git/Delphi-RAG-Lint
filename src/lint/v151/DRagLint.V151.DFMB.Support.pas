@@ -8,7 +8,6 @@ interface
 
 uses
   System.SysUtils
-  , System.Classes
   , System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Lint.Config
@@ -255,7 +254,8 @@ const
 implementation
 
 uses
-  System.IOUtils
+  System.Classes
+  , System.IOUtils
   , System.StrUtils
   , System.RegularExpressions
   , TreeSitter

@@ -1997,7 +1997,6 @@ var
   SigHead : string;   { implementation header (SigBody, qualified for a method) }
   ProcText: string;
   Locals  : TList<Integer>;
-  I       : Integer;
   IsFunc  : Boolean;
   OutName : string;
   OutType : string;

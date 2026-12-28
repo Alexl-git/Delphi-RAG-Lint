@@ -85,7 +85,6 @@ uses
   System.SysUtils
   , System.Generics.Collections
   , System.Generics.Defaults
-  , System.IOUtils
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   , DRagLint.Core.LiveDocs

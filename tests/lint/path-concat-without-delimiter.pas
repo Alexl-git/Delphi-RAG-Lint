@@ -40,4 +40,13 @@ begin
   Result := Ordner + 'export.csv';
 end;
 
+function Meldung(const P: string): string;
+var
+  Ordner: string;
+begin
+  Ordner := ExtractFileDir(P);
+  Result := 'no ' + Ordner + ' folder, no file';
+  Result := '"' + ExtractFileDir(P) + '" is missing';
+end;
+
 end.

@@ -52,7 +52,7 @@ function RunRepoVerb(const pSub, pRepo, pProject, pConnection, pInFile, pOutFile
 implementation
 
 uses
-  DRagLint.Core.CmdArgs, DRagLint.Core.OutputEncoding,
+  DRagLint.Core.CmdArgs, DRagLint.Core.CliError, DRagLint.Core.OutputEncoding,
   Winapi.Windows,
   System.SysUtils,
   System.Classes,
@@ -678,7 +678,7 @@ begin
   var BadFlag:= UnsupportedOrmFlag(pSub);
   if BadFlag <> '' then
   begin
-    Writeln(ErrOutput, 'error[unknown-flag]: Unknown argument: ', BadFlag, ' (repo ', pSub, ' does not take it)');
+    WriteUnknownOption(Format('%s (repo %s does not take it)', [BadFlag, pSub]));
     Exit(EXIT_UNKNOWN_FLAG);
   end;
   Opt:= Default(TOrmVerbOptions);

@@ -285,7 +285,7 @@ type
     FTables: TArray<TRepoTable>;
     FCounts: TArray<Integer>;
     FEnded: TArray<Boolean>;
-    procedure Fail(const pMessage: string);
+    procedure Fail(const pMessage: string); noreturn;
     procedure SkipWs;
     function Peek: Char;
     procedure Expect(const pText: string);
@@ -619,15 +619,15 @@ end;
 
 procedure SplitLines(const pBytes: TBytes; pLines: TStrings);
 var
-  VI, VLineNo, VStart, VPos: Integer;
+  VLineNo, VStart, VPos: Integer;
   VText, VLine: string;
 begin
   VLineNo := 1;
-  for VI := 0 to High(pBytes) do
+  for var Item in pBytes do
   begin
-    if pBytes[VI] >= ASCII_LIMIT then
-      raise ERepoBackupFormatError.CreateAt(VLineNo, 'non-ASCII byte 0x' + IntToHex(pBytes[VI], HEX_BYTE_DIGITS));
-    if pBytes[VI] = LF_BYTE then
+    if Item >= ASCII_LIMIT then
+      raise ERepoBackupFormatError.CreateAt(VLineNo, 'non-ASCII byte 0x' + IntToHex(Item, HEX_BYTE_DIGITS));
+    if Item = LF_BYTE then
       Inc(VLineNo);
   end;
   VText := TEncoding.ASCII.GetString(pBytes);

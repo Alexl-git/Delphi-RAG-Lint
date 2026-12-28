@@ -88,7 +88,6 @@ uses
   , System.SysUtils
   , System.UITypes
   , Vcl.Graphics
-  , Vcl.Dialogs
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.AiDescribeIde
   , DragLint.Plugin.ThemeHook

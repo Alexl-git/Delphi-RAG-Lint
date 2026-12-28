@@ -83,7 +83,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, System.DateUtils, System.StrUtils,
+  System.SysUtils, System.Classes, System.DateUtils, System.StrUtils,
   System.RegularExpressions, Winapi.Windows, DRagLint.Core.FileTime, DRagLint.Query.Vcs;
 
 const

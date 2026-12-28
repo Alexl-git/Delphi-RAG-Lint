@@ -285,7 +285,7 @@ begin
   if (P = nil) or (P.JsonValue is not TJSONArray) then Exit;
   var Arr: TJSONArray:= TJSONArray(P.JsonValue);
   for var i: Integer:= Arr.Count - 1 downto 0 do
-    if SameText(Arr.Items[i].Value, pId) then
+    if SameText(Arr[i].Value, pId) then
     begin
       Arr.Remove(i).Free;
       Result:= True;

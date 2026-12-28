@@ -8,7 +8,7 @@ interface
 
 uses
   System.Classes,
-  DRagLint.FieldRepo.OrmUses,  // dl:unit DRagLint.FieldRepo.OrmUses accepted: the resolver type and the mark of a file question belong together
+  DRagLint.FieldRepo.OrmUses,  // dl:unit DRagLint.FieldRepo.OrmUses accepted -- the resolver type and the mark of a file question belong together
   DRagLint.FieldRepo.Schema;
 
 const

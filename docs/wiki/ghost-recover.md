@@ -16,7 +16,7 @@ recovery journal and the saved original stay, and the next run tries again. A
 `SKIP` (the file was saved since the crash) is not a failure.
 Passing `--help` (or `-h`, `-?`) prints the general `drag-lint` help banner
 (there is no per-verb text for this verb) and exits 0. Any unrecognized flag
-still ends in `FATAL: Exception: Unknown argument: <flag>` (exit 3) -- no other
+still ends in `error[unknown-flag]: unknown option <flag> for <verb>` (exit 3) -- no other
 flags are documented.
 
 The plugin invokes it as:

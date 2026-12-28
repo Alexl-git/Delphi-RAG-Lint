@@ -367,7 +367,6 @@ implementation
 
 uses
   System.Math,
-  System.StrUtils,
   DRagLint.Core.JobObject,
   DRagLint.Core.Model,
   DRagLint.PipeMod.ModuleMain;

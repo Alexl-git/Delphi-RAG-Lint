@@ -111,7 +111,6 @@ uses
   DRagLint.Query.Implementors;
 
 const
-  KIND_INTERFACE = 'interface';
   KIND_CLASS = 'class';
   ROUTINE_KINDS = '(''method'',''procedure'',''function'',''constructor'',''destructor'')';
   { hops up a chain of classes or overrides, as in DRagLint.Query.Implementors }

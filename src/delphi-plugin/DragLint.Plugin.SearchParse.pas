@@ -207,26 +207,40 @@ end;
 
 function MakeRow(const ACat, AColA, AColB, AFile: string; ALine: Integer): TSearchRow;
 begin
-  Result.Category:= ACat; Result.ColA:= AColA; Result.ColB:= AColB;
-  Result.FilePath:= AFile; Result.Line:= ALine;
+  Result.Category:= ACat;
+  Result.ColA:= AColA;
+  Result.ColB:= AColB;
+  Result.FilePath:= AFile;
+  Result.Line:= ALine;
 end;
 
 function ParseNameJson(const AJson: string): TSearchRows;
 var
-  Root: TJSONValue; Arr: TJSONArray; i: Integer; O: TJSONObject;
-  Nm, Kd, F: string; Ln: Integer; List: TList<TSearchRow>;
+  Root: TJSONValue;
+  Arr: TJSONArray;
+  O: TJSONObject;
+  Nm, Kd, F: string;
+  Ln: Integer;
+  List: TList<TSearchRow>;
 begin
   SetLength(Result, 0);
   Root:= TJSONObject.ParseJSONValue(AJson);
-  if not (Root is TJSONArray) then begin Root.Free; Exit; end;
+  if Root is not TJSONArray then
+  begin
+    Root.Free;
+    Exit;
+  end;
   List:= TList<TSearchRow>.Create;
   try
     Arr:= TJSONArray(Root);
-    for i:= 0 to Arr.Count - 1 do
+    for var Item in Arr do
     begin
-      if not (Arr.Items[i] is TJSONObject) then Continue;
-      O:= TJSONObject(Arr.Items[i]);
-      Nm:= ''; Kd:= ''; F:= ''; Ln:= 0;
+      if (Item is not TJSONObject) then Continue;
+      O:= TJSONObject(Item);
+      Nm:= '';
+      Kd:= '';
+      F:= '';
+      Ln:= 0;
       O.TryGetValue<string>('name', Nm);
       O.TryGetValue<string>('kind', Kd);
       O.TryGetValue<string>('file', F);
@@ -235,26 +249,38 @@ begin
     end;
     Result:= List.ToArray;
   finally
-    List.Free; Root.Free;
+    List.Free;
+    Root.Free;
   end;
 end;
 
 function ParseTextJson(const AJson: string): TSearchRows;
 var
-  Root: TJSONValue; Arr: TJSONArray; i: Integer; O: TJSONObject;
-  Tx, Sr, F: string; Ln: Integer; List: TList<TSearchRow>;
+  Root: TJSONValue;
+  Arr: TJSONArray;
+  O: TJSONObject;
+  Tx, Sr, F: string;
+  Ln: Integer;
+  List: TList<TSearchRow>;
 begin
   SetLength(Result, 0);
   Root:= TJSONObject.ParseJSONValue(AJson);
-  if not (Root is TJSONArray) then begin Root.Free; Exit; end;
+  if Root is not TJSONArray then
+  begin
+    Root.Free;
+    Exit;
+  end;
   List:= TList<TSearchRow>.Create;
   try
     Arr:= TJSONArray(Root);
-    for i:= 0 to Arr.Count - 1 do
+    for var Item in Arr do
     begin
-      if not (Arr.Items[i] is TJSONObject) then Continue;
-      O:= TJSONObject(Arr.Items[i]);
-      Tx:= ''; Sr:= ''; F:= ''; Ln:= 0;
+      if (Item is not TJSONObject) then Continue;
+      O:= TJSONObject(Item);
+      Tx:= '';
+      Sr:= '';
+      F:= '';
+      Ln:= 0;
       O.TryGetValue<string>('text', Tx);
       O.TryGetValue<string>('source', Sr);
       O.TryGetValue<string>('file_path', F);
@@ -263,23 +289,28 @@ begin
     end;
     Result:= List.ToArray;
   finally
-    List.Free; Root.Free;
+    List.Free;
+    Root.Free;
   end;
 end;
 
 function ParseUsagesJson(const AJson: string): TSearchRows;
 var
-  Root: TJSONValue; Obj: TJSONObject; List: TList<TSearchRow>;
+  Root: TJSONValue;
+  Obj: TJSONObject;
+  List: TList<TSearchRow>;
 
   procedure AddGroup(const AKey, ACat: string);
-  var Arr: TJSONArray; i: Integer; O: TJSONObject; F, QN: string; Ln: Integer;
+  var Arr: TJSONArray; O: TJSONObject; F, QN: string; Ln: Integer;
   begin
     if not Obj.TryGetValue<TJSONArray>(AKey, Arr) then Exit;
-    for i:= 0 to Arr.Count - 1 do
+    for var Elem in Arr do
     begin
-      if not (Arr.Items[i] is TJSONObject) then Continue;
-      O:= TJSONObject(Arr.Items[i]);
-      F:= ''; QN:= ''; Ln:= 0;
+      if (Elem is not TJSONObject) then Continue;
+      O:= TJSONObject(Elem);
+      F:= '';
+      QN:= '';
+      Ln:= 0;
       O.TryGetValue<string>('file', F);
       O.TryGetValue<string>('qname', QN);
       O.TryGetValue<Integer>('line', Ln);
@@ -289,14 +320,16 @@ var
   end;
 
   procedure AddImpact;
-  var Arr: TJSONArray; i: Integer; O: TJSONObject; Dp, Ca, Un: Integer;
+  var Arr: TJSONArray; O: TJSONObject; Dp, Ca, Un: Integer;
   begin
     if not Obj.TryGetValue<TJSONArray>('impact', Arr) then Exit;
-    for i:= 0 to Arr.Count - 1 do
+    for var Item in Arr do
     begin
-      if not (Arr.Items[i] is TJSONObject) then Continue;
-      O:= TJSONObject(Arr.Items[i]);
-      Dp:= 0; Ca:= 0; Un:= 0;
+      if (Item is not TJSONObject) then Continue;
+      O:= TJSONObject(Item);
+      Dp:= 0;
+      Ca:= 0;
+      Un:= 0;
       O.TryGetValue<Integer>('depth', Dp);
       O.TryGetValue<Integer>('callers', Ca);
       O.TryGetValue<Integer>('units', Un);
@@ -307,7 +340,11 @@ var
 begin
   SetLength(Result, 0);
   Root:= TJSONObject.ParseJSONValue(AJson);
-  if not (Root is TJSONObject) then begin Root.Free; Exit; end;
+  if Root is not TJSONObject then
+  begin
+    Root.Free;
+    Exit;
+  end;
   List:= TList<TSearchRow>.Create;
   try
     Obj:= TJSONObject(Root);
@@ -321,7 +358,8 @@ begin
     AddImpact;
     Result:= List.ToArray;
   finally
-    List.Free; Root.Free;
+    List.Free;
+    Root.Free;
   end;
 end;
 

@@ -337,11 +337,6 @@ begin
   Result:= StrToInt64Def(pRow.S(pCol), 0);
 end;
 
-function SiteKey(pLine, pCol: Integer): string;
-begin
-  Result:= IntToStr(pLine) + ':' + IntToStr(pCol);
-end;
-
 function SiteBefore(pLine1, pCol1, pLine2, pCol2: Integer): Boolean;
 begin
   Result:= (pLine1 < pLine2) or ((pLine1 = pLine2) and (pCol1 < pCol2));
@@ -1486,9 +1481,9 @@ begin
   try
     var Headline:= hvSet;
     var AnyCounted:= False;
-    for var UseIdx:= 0 to High(FEvents.UseSites) do
+    for var Item in FEvents.UseSites do
     begin
-      var Use:= FEvents.UseSites[UseIdx];
+      var Use:= Item;
       var A:= Default(THbUseAnswer);
       A.Site:= Use.Site;
       A.Verdict:= hvSet;

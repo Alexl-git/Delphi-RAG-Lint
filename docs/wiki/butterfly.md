@@ -21,7 +21,7 @@ Both wings walk address edges -- a handler assigned or passed (`R.OnPage := Hand
 
 ## Calls under a condition (2.11)
 A call that runs only under a condition is marked with it, in both wings: `CONDITIONAL only when FVerbose` in the text, the
-label of the edge in DOT, Mermaid and the picture, `only_when` in the JSON. A callee that is called at several
+label of the edge in DOT, Mermaid and the picture, `only_when` in the JSON (a source that changed after it was indexed: `CONDITION NOT READ: ...`, `condition_not_read`). A callee that is called at several
 places has a mark only when none of the calls always runs.
 
 ## Reaching it in the IDE

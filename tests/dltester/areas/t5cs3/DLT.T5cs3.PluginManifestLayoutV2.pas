@@ -135,7 +135,7 @@ end;
 procedure RunStubControl;
 const
   STUB_BODY =
-    'implementation'#13#10#13#10
+    'implementation'#13#10#13#10'uses'#13#10'  System.IOUtils;'#13#10#13#10
     + 'function PluginManifestIn(const ADir: string): TManifestLocation;'#13#10'begin'#13#10
     + '  Result:= Default(TManifestLocation);'#13#10
     + '  Result.Path   := TPath.Combine(ADir, ''drag-lint.json'');'#13#10

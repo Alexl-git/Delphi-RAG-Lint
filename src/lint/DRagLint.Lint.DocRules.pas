@@ -37,8 +37,7 @@ unit DRagLint.Lint.DocRules;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
+  System.Classes
   , System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
@@ -353,13 +352,13 @@ function DocumentedPublicDecls(const AStore: ISymbolStore; AFileId: Int64 = 0): 
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Diagnostics, { TStopwatch -- DRAGLINT_PROFILE doc-drift attribution }
   System.Math,        { Min -- the stale-callee note }
   System.StrUtils,    { MatchText -- LINTFIX22 rule-narrowed repair }
   { DRagLint.Doc.Facts is in the INTERFACE uses -- TDocFactsRenderOptions appears
     in the signatures below, and it also supplies DocFactsBuildProfile here. }
-  System.IOUtils,
   DRagLint.Doc.Drift, DRagLint.Doc.Document,
   DRagLint.Index.Freshness, { ChangedFilePaths -- see StaleCalleeReads }
   DRagLint.V152.DOCPOL.Support; { MethodImplHasCode -- v1.52 B2 bound-handler policy }

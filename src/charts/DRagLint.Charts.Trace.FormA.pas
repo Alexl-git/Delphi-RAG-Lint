@@ -634,7 +634,7 @@ const
   KIND_FACET = 'facet';
   HEADER_KEYS: array[0..6] of string = ('Name', 'Title', 'From', 'Index', 'AsOf', 'Regenerate', 'Tiers');
 
-procedure Refuse(const pMessage: string);
+procedure Refuse(const pMessage: string); noreturn;
 begin
   raise EChartsTrace.Create(pMessage);
 end;

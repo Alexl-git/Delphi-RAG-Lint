@@ -8,7 +8,6 @@ interface
 
 uses
   System.SysUtils
-  , System.Classes
   , System.Generics.Collections
   , DRagLint.Core.Model
   ;
@@ -129,6 +128,7 @@ procedure TxtCheckHeader(const ASource, AFilePath, AHeaderOption, AConfigDir: st
 implementation
 
 uses
+  System.Classes,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Diagnostics.ParseCache, { InactiveText }
   System.Character
@@ -678,10 +678,10 @@ var
   F: TLintFinding;
 begin
   for F in APending do
-    if not ADrop then
-      AOut.Add(F)
+    if ADrop then
+      Dec(ANHard)
     else
-      Dec(ANHard);
+      AOut.Add(F);
   APending.Clear;
 end;
 
@@ -788,7 +788,7 @@ var
   Word, Lower, LastIdent, Snippet, Content, PrevOp, AssignTarget: string;
   Parens: TList<string>;
   Pending: TList<TLintFinding>;
-  PrecededByDot, InExcluded, Closed, StmtSql, StmtPlus: Boolean;
+  PrecededByDot, InExcluded, StmtSql, StmtPlus: Boolean;
   ProgErr: TArray<string>;
 begin
   if AWantHard and HardstrUnitExempt(ASource, AFilePath) then AWantHard:= False;
@@ -820,8 +820,7 @@ begin
         if (I + 2 <= N) and (S[I + 1] = '''') and (S[I + 2] = '''') and ((K > N) or (S[K] = #10)) then
         begin
           J:= K;
-          Closed:= False;
-          while (J <= N) and not Closed do
+          while J <= N do
           begin
             if S[J] = #10 then
             begin
@@ -831,8 +830,7 @@ begin
               if (K + 2 <= N) and (S[K] = '''') and (S[K + 1] = '''') and (S[K + 2] = '''') then
               begin
                 J:= K + 3;
-                Closed:= True;
-                Continue;
+                Break;
               end;
             end;
             Inc(J);

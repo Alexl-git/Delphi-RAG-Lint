@@ -85,6 +85,7 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.encoding: a cast to a picture type
 	.enum-bare-read-scoped
 	.equals: a virtual Equals with its own parameter type
+	.evaluation-order-dependence: a counter in a table, keyed by an inline variable
 	.evaluation-order-dependence: named harmless shapes
 	.event call: a guard function named Has..Handler
 	.event-call-without-assigned

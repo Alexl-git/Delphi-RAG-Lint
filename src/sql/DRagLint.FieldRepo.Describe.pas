@@ -755,8 +755,8 @@ begin
         for VI := 0 to High(VField.Attrs) do
           if VField.Attrs[VI].Key = 'CAPTION' then VSb.Append(VField.Attrs[VI].Value);
         VSb.Append('" width=');
-        for VI := 0 to High(VField.Attrs) do
-          if VField.Attrs[VI].Key = 'WIDTH' then VSb.Append(VField.Attrs[VI].Value);
+        for var Item in VField.Attrs do
+          if Item.Key = 'WIDTH' then VSb.Append(Item.Value);
         VSb.Append(' offer=').Append(VField.Offer).Append(#10);
         AppendEventLines(VSb, VSides, VField.Name);
       end;

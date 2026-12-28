@@ -10,14 +10,11 @@ unit Config.SettingsFrame;
 interface
 
 uses
-  System.SysUtils,
   System.Classes,
   System.IOUtils,
   Winapi.Windows,
-  Vcl.Controls,
   Vcl.Forms,
   Vcl.StdCtrls,
-  Vcl.ExtCtrls,
   Vcl.Dialogs,
   DRagLint.Index.Manifest,
   Config.IndexesFrame;
@@ -151,11 +148,16 @@ type
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Project.Resolver;
 
 {$R *.dfm}
 
 { helpers }
+
+const
+  DEFAULT_SIZE_GUARD_MB = 1500;
+  DEFAULT_MAX_PARSE_KB  = 2048;
 
 function TSettingsFrame.ProjectsIndexingStr(const AVal: TProjectsIndexing): string;
 begin
@@ -231,9 +233,9 @@ begin
     begin
       cbProjectsIndexing.Text := 'perProject';
       cbDefaultPlatform.Text  := 'Win32';
-      edSizeGuardMB.Text      := '1500';
+      edSizeGuardMB.Text      := IntToStr(DEFAULT_SIZE_GUARD_MB);
       edMaxJobs.Text          := '0';
-      edMaxParseFileKB.Text   := '2048';
+      edMaxParseFileKB.Text   := IntToStr(DEFAULT_MAX_PARSE_KB);
       edEnginePath.Text       := 'auto';
     end;
   finally
@@ -247,9 +249,9 @@ begin
   FManifest^.Settings.CurrentProjectsIndexing :=
     StrToProjectsIndexing(cbProjectsIndexing.Text);
   FManifest^.Settings.DefaultPlatform := Trim(cbDefaultPlatform.Text);
-  FManifest^.Settings.SizeGuardMB    := StrToIntDef(Trim(edSizeGuardMB.Text), 1500);
+  FManifest^.Settings.SizeGuardMB    := StrToIntDef(Trim(edSizeGuardMB.Text), DEFAULT_SIZE_GUARD_MB);
   FManifest^.Settings.MaxJobs        := StrToIntDef(Trim(edMaxJobs.Text), 0);
-  FManifest^.Settings.MaxParseFileKB := StrToIntDef(Trim(edMaxParseFileKB.Text), 2048);
+  FManifest^.Settings.MaxParseFileKB := StrToIntDef(Trim(edMaxParseFileKB.Text), DEFAULT_MAX_PARSE_KB);
   FManifest^.Settings.EnginePath     := Trim(edEnginePath.Text);
 end;
 

@@ -239,8 +239,8 @@ uses
 
 const
   { 100-ns intervals between 1601-01-01 (the FILETIME epoch) and 1970-01-01. }
-  FILETIME_UNIX_DELTA = Int64(116444736000000000);
-  FILETIME_PER_SECOND = Int64(10000000);
+  FILETIME_UNIX_DELTA = Int64(116_444_736_000_000_000);
+  FILETIME_PER_SECOND = Int64(10_000_000);
   { FindFirstFileEx: FindExInfoBasic (no short name) and FIND_FIRST_EX_LARGE_FETCH, as Winapi.Windows names neither. }
   FIND_INFO_BASIC  = TFindexInfoLevels(1);
   FIND_LARGE_FETCH = 2;

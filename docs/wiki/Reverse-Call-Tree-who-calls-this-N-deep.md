@@ -19,7 +19,8 @@ uCache.ReadValue
   uStore.TStore.Load [uStore.pas:75] CONDITIONAL only when not (AnswerFromCache(pPayload))
 ```
 Going up (`callers`) each line is one call and has its own condition. Going down (`callees`) a routine is one line for all
-its calls, so it is marked only if every call has a condition. `--json` has `only_when` at such a node; `dot` and
+its calls, so it is marked only if every call has a condition. A call in a source that changed after
+it was indexed says `CONDITION NOT READ: <file> changed after it was indexed` (JSON `condition_not_read`). `--json` has `only_when` at such a node; `dot` and
 `mermaid` write the condition on the line.
 
 ## Address edges and --calls-only (1.68)

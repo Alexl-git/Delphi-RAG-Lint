@@ -108,7 +108,7 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, DRagLint.Core.FileTime, Winapi.Windows, System.SysUtils,
-  System.Classes, System.IOUtils, DRagLint.Core.Versions, System.NetEncoding, System.JSON, System.StrUtils,
+  System.Classes, System.IOUtils, DRagLint.Core.Versions, System.JSON, System.StrUtils,
   System.DateUtils, System.Generics.Collections, System.Generics.Defaults, System.SyncObjs, System.Math,
   System.Character, Data.DB, FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt,
   TreeSitter, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit, DRagLint.Convert.Rules,
@@ -559,7 +559,7 @@ begin
         begin
           Used[R]:= True;
           for var J: Integer:= ASliceStart[R] to ASliceStart[R + 1] - 1 do
-            Result.AddElement(ABatch.Items[J].Clone as TJSONValue);
+            Result.AddElement(ABatch[J].Clone as TJSONValue);
           Break;
         end;
     Done:= True;
@@ -571,7 +571,6 @@ end;
 function DoConvertApply(const AArgs: TArgs): Integer;  // dl:ok cyclomatic-complexity@37db, too-many-exit-points@2ae6 -- REVIEWED 2026-11-22 SLZ-S02: cyclomatic-complexity measured cyclomatic complexity 40 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-exit-points measured 13 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
 var
   UnitPas   : string            ;
-  DfmPath   : string            ;
   RulesText : string            ;
   Rules     : TConversionRuleSet;
   RuleErrors: TArray<TRuleError>;
@@ -851,6 +850,7 @@ var
   // for every class's members once. Returns the unit's exit code (0 / 1 / 2).
   function RunUnit(const AUnitPas: string): Integer;  // dl:ok too-many-exit-points@7316, cyclomatic-complexity@eae5, method-too-long@5ce6, cognitive-complexity@4135 -- (lint sweep b0bad3cf..HEAD): the branch count and length are that same early-outcome chain; splitting it is a convert-apply refactor, not a sweep fix. Each Exit is a distinct per-unit outcome (refusal incl. an unindexed unit (1.33.0), rule errors, freshness, an unexecutable castlib (1.27.0), plan failure, write failure, dry run) moved from DoConvertApply, which carried the same shape; one result per early outcome is the convert-apply contract (REVIEWED 2026-11-18 INT13: re-measured after 1.52 GA-1 counts if-expressions; shape and reason unchanged); REVIEWED 2026-12-23 SELFLZ25: re-measured, the reason above still holds
   var
+    DfmPath: string;
     UnitStart: Integer; { Trees.ClassesBuilt when this unit started }
     ValHere  : Integer; { classes this unit's call to the book validation built (0 after the first) }
     OnlyEff  : TArray<string>; { this unit's instance allow-list: --only, or --only-type expanded against its .dfm }
@@ -1238,8 +1238,8 @@ var
   begin
     if not UseJson then Exit;
     for var K: Integer:= AFrom to BatchJson.Count - 1 do
-      if BatchJson.Items[K] is TJSONObject then
-        TJSONObject(BatchJson.Items[K]).AddPair('exit_code', TJSONNumber.Create(ACode));
+      if BatchJson[K] is TJSONObject then
+        TJSONObject(BatchJson[K]).AddPair('exit_code', TJSONNumber.Create(ACode));
   end;
 
   // 1.33.0 (CONVERTER G1): --progress -- one JSON line on STDERR per finished
@@ -1388,7 +1388,7 @@ begin
         unit is done -- so under JSON it is collected, stamped, then written }
       Result:= RunUnit(Units[0]);
       StampUnitExit(0, Result);
-      if UseJson and (BatchJson.Count > 0) then WriteStdoutDocument(BatchJson.Items[0].ToJSON + sLineBreak);
+      if UseJson and (BatchJson.Count > 0) then WriteStdoutDocument(BatchJson[0].ToJSON + sLineBreak);
       ReportUnitProgress(0, Result);
       Exit;
     end;
