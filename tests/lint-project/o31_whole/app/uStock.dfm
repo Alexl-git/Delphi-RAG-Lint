@@ -9,4 +9,8 @@ object Stock: TStock
     Left = 40
     Top = 8
   end
+  object Twin: TTable
+    Left = 72
+    Top = 8
+  end
 end

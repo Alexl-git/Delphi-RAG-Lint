@@ -789,6 +789,7 @@ type
     FLoaded   : string;  { the form file the F* form fields hold }
     FShared   : TSharedScope;
     FSiblings : TObjectDictionary<Pointer, TUnusedRun>;
+    FDataSaid : TDictionary<string, Boolean>;  { what datamodule-component-unused reports; nil until it is asked for }
     procedure LoadProjectNames;
     function UsedInSibling(const ASibling: ISymbolStore; const APath, AName: string): Boolean;
     function UsedByOtherProject(const APath: string; const AObj: TFormObject): Boolean;
@@ -796,7 +797,7 @@ type
     procedure LoadForm(AFileId: Int64; const APath: string);
     function OwnedClass(const AClass: string): TDescent;
     function IsControl(const AClass: string): Boolean;
-    function IsDataAccess(const AClass: string): Boolean;
+    function DataRuleSaysIt(AFileId: Int64; const AName: string): Boolean;
     function CodeNames(const AObj: TFormObject): Boolean;
     function ActsAlone(const AObj: TFormObject): Boolean;
     function UsedHere(AIndex: Integer): Boolean;
@@ -833,6 +834,7 @@ end;
 
 destructor TUnusedRun.Destroy;
 begin
+  FDataSaid.Free;
   FSiblings.Free;
   FShared.Free;
   FControl.Free;
@@ -1080,14 +1082,16 @@ begin
   Result:= Verdict in [svUsedElsewhere, svUndecided];
 end;
 
-{ A dataset, a data source or a connection: what datamodule-component-unused judges. }
-function TUnusedRun.IsDataAccess(const AClass: string): Boolean;
-const
-  DATA_BASES: array[0..2] of string = ('TDataSet', 'TDataSource', 'TCustomConnection');
+{ datamodule-component-unused reports this component of a data module. Not every one: it takes each use of the same name in
+  the program for a use, where this rule asks whose name it is. }
+function TUnusedRun.DataRuleSaysIt(AFileId: Int64; const AName: string): Boolean;
 begin
-  Result:= False;
-  for var B: string in DATA_BASES do
-    if FWalker.Descends(AClass, B, FUses) = tdYes then Exit(True);
+  if FDataSaid = nil then
+  begin
+    FDataSaid:= TDictionary<string, Boolean>.Create;
+    TV167DataModuleRules.AddUnused(FCtx, FDataSaid);
+  end;
+  Result:= FDataSaid.ContainsKey(TV167DataModuleRules.UnusedKey(AFileId, AName));
 end;
 
 procedure TUnusedRun.CheckForm(AFileId: Int64; const APath: string; AOut: TList<TLintFinding>);
@@ -1098,8 +1102,6 @@ begin
   if (FObjs.Count < 2) or (FObjs[0].Depth <> 0) then Exit;
   { 2.11: the code of a C++ form is not read, so "named by no code" is not known }
   if not FileExists(ChangeFileExt(APath, '.pas')) then Exit;
-  { the datasets, sources and connections of a data module have a rule of their own, which says the same }
-  var DataHasItsRule: Boolean:= FCtx.Wants(RULE_DM_COMPONENT_UNUSED) and (FWalker.Descends(FRootClass, 'TDataModule', FUses) = tdYes);
   { InControl[I]: an object between I and the root is a control -- I is a part of that control (a grid view,
     column or level, a layout item, a ribbon tab) and belongs to the control's domain, like the control itself }
   var InControl: TArray<Boolean>;
@@ -1116,7 +1118,7 @@ begin
       Chain.Add(I);
       if not SameText(O.Kind, KIND_OBJECT) or InControl[I] or (OwnedClass(O.ClsName) <> tdNo) or SubtreeUsed(I) then
         Continue;
-      if UsedByOtherProject(APath, O) or (DataHasItsRule and IsDataAccess(O.ClsName)) then Continue;
+      if UsedByOtherProject(APath, O) or DataRuleSaysIt(AFileId, O.Name) then Continue;
       AOut.Add(NewFinding(FCtx.Cfg, RULE_DFM_UNUSED, SEV_HINT, Spot(APath, AFileId, O.Line, O.Col, Length(O.Name)),
         Format('%s: %s is not linked by any form-file property, binds no event, is named by no code and looked up ' +
           'by no string (FindComponent) -- remove it from %s or wire it up.', [O.Name, O.ClsName, FObjs[0].Name])));
