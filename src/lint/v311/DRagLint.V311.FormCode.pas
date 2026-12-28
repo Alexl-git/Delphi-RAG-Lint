@@ -365,18 +365,18 @@ begin
   var HasWith:= False;
   for var Match in TRegEx.Matches(Code, HANDED, [roIgnoreCase]) do
     if Match.Groups.Count > 2 then
-      Result:= Result + LowerCase(Match.Groups[2].Value) + '|'  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: Delphi strings grow in place; one text per unit
+      Result:= Result + LowerCase(Match.Groups[2].Value) + '|'  // dl:ok concat-in-loop@ee48 -- REVIEWED 2026-12-27 UIRULES311: Delphi strings grow in place; one text per unit
     else
     begin
       HasWith:= True;
       for var Word in WordsOf(Match.Groups[1].Value) do
-        Result:= Result + LowerCase(Word) + '|';  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: Delphi strings grow in place; one text per unit
+        Result:= Result + LowerCase(Word) + '|';  // dl:ok concat-in-loop@0941 -- REVIEWED 2026-12-27 UIRULES311: Delphi strings grow in place; one text per unit
     end;
   for var Match in TRegEx.Matches(Code, THROUGH, [roIgnoreCase]) do
     if Match.Groups.Count = 2 then
-      Result:= Result + ':' + LowerCase(Match.Groups[1].Value) + '|'  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: Delphi strings grow in place; one text per unit
+      Result:= Result + ':' + LowerCase(Match.Groups[1].Value) + '|'  // dl:ok concat-in-loop@1ca3 -- REVIEWED 2026-12-27 UIRULES311: Delphi strings grow in place; one text per unit
     else if HasWith then
-      Result:= Result + ':with ' + LowerCase(Match.Groups[2].Value) + '|';  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: Delphi strings grow in place; one text per unit
+      Result:= Result + ':with ' + LowerCase(Match.Groups[2].Value) + '|';  // dl:ok concat-in-loop@e5f4 -- REVIEWED 2026-12-27 UIRULES311: Delphi strings grow in place; one text per unit
   FHandedOn.Add(LowerCase(pUnit), Result);
 end;
 

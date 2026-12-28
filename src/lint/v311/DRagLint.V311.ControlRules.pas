@@ -193,7 +193,7 @@ begin
   for var Obj in pForm.Objects do
   begin
     if (Obj.Shown <> vsShown) or not SameText(Obj.Path, pForm.Path) or
-      not (Obj.Facts.Role in [vrLabel, vrStaticText, vrDataText, vrEdit, vrButton, vrCheck, vrGroup]) or not Obj.Has('Font.Height') then
+      (Obj.Facts.Role not in [vrLabel, vrStaticText, vrDataText, vrEdit, vrButton, vrCheck, vrGroup]) or not Obj.Has('Font.Height') then
       Continue;
     var Font:= EffectiveFont(Obj, Pixels.Value, DefaultFormFont(0));
     if not Font.Known or (Font.Why <> '') or not Usual.IsMatch(Font.Font.Name) then
@@ -227,7 +227,7 @@ begin
   begin
     if not SameText(Obj.Text('TabStop'), 'False') or (Obj.Shown <> vsShown) or not SameText(Obj.Path, pForm.Path) or SameText(Obj.Text('Enabled'), 'False') then
       Continue;
-    if not ((Obj.Facts.Role in [vrEdit, vrCheck]) or IsDialogButton(Obj)) or ContainsText(Obj.ClsName, 'Radio') or MatchText(Obj.ObjName, Reached) or  // dl:ok boolean-expression-complexity -- REVIEWED 2026-12-27 UIRULES311: flat list of guards, each a reason of its own to pass the control by
+    if not ((Obj.Facts.Role in [vrEdit, vrCheck]) or IsDialogButton(Obj)) or ContainsText(Obj.ClsName, 'Radio') or MatchText(Obj.ObjName, Reached) or  // dl:ok boolean-expression-complexity@c1d5 -- REVIEWED 2026-12-27 UIRULES311: flat list of guards, each a reason of its own to pass the control by
       SameText(Obj.Text('ReadOnly'), 'True') or SameText(Obj.Text('Properties.ReadOnly'), 'True') or IsDefaultButton(Obj) or IsCancelButton(Obj) then
       Continue;
     var Caption: string;

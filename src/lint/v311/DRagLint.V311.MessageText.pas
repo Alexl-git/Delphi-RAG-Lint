@@ -165,7 +165,7 @@ begin
     if pPart[At] = '''' then
     begin
       var Behind:= EndOfLiteral(pPart, At);
-      pText:= pText + Copy(pPart, At + 1, Behind - At - 2).Replace('''''', '''');  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: a short text of one message or one form, a handful of passes
+      pText:= pText + Copy(pPart, At + 1, Behind - At - 2).Replace('''''', '''');  // dl:ok concat-in-loop@546c -- REVIEWED 2026-12-27 UIRULES311: a short text of one message or one form, a handful of passes
       At:= Behind;
     end
     else if pPart[At] = '#' then
@@ -174,7 +174,7 @@ begin
       if not Match.Success then
         Exit(False);
       var Code:= StrToIntDef(Match.Groups[1].Value, 0);
-      pText:= pText + (if Code < FIRST_PRINTABLE then ' ' else Char(Code));  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: a short text of one message or one form, a handful of passes
+      pText:= pText + (if Code < FIRST_PRINTABLE then ' ' else Char(Code));  // dl:ok concat-in-loop@c4a7 -- REVIEWED 2026-12-27 UIRULES311: a short text of one message or one form, a handful of passes
       Inc(At, Match.Length);
     end
     else if pPart[At].IsWhiteSpace then
@@ -217,7 +217,7 @@ begin
         Value:= ' '
       else if not LiteralOf(Part, Value) then
         Exit(False);
-      pText:= pText + Value;  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: a short text of one message or one form, a handful of passes
+      pText:= pText + Value;  // dl:ok concat-in-loop@ae29 -- REVIEWED 2026-12-27 UIRULES311: a short text of one message or one form, a handful of passes
     end;
   finally
     Query.Free;

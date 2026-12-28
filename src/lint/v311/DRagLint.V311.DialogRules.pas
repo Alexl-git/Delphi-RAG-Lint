@@ -198,8 +198,8 @@ begin
     var Mine:= 0;
     var Says:= if Caption.Trim = '' then MeaningOf(Obj, Caption) else MeaningByText(Obj, Caption);
     case Says of
-      bmCancel: Mine:= 4;  // dl:ok magic-literal -- REVIEWED 2026-12-27 UIRULES311: rank of the button, larger is better
-      bmClose: Mine:= 3;  // dl:ok magic-literal -- REVIEWED 2026-12-27 UIRULES311: rank of the button, larger is better
+      bmCancel: Mine:= 4;  // dl:ok magic-literal@4d1b -- REVIEWED 2026-12-27 UIRULES311: rank of the button, larger is better
+      bmClose: Mine:= 3;  // dl:ok magic-literal@cd9e -- REVIEWED 2026-12-27 UIRULES311: rank of the button, larger is better
       bmNo: Mine:= 2;
       bmOk: Mine:= 1;
     end;
@@ -279,7 +279,7 @@ begin
   for var Obj in pForm.Objects do
   begin
     var Caption: string;
-    if IsDefaultButton(Obj) and (Obj.Shown = vsShown) and SameText(Obj.Path, pForm.Path) and CaptionOf(pForm, Obj, Caption) and IsDestructive(PlainCaption(Caption)) and  // dl:ok boolean-expression-complexity -- REVIEWED 2026-12-27 UIRULES311: flat list of guards, each a reason of its own to pass the control by
+    if IsDefaultButton(Obj) and (Obj.Shown = vsShown) and SameText(Obj.Path, pForm.Path) and CaptionOf(pForm, Obj, Caption) and IsDestructive(PlainCaption(Caption)) and  // dl:ok boolean-expression-complexity@9f3f -- REVIEWED 2026-12-27 UIRULES311: flat list of guards, each a reason of its own to pass the control by
       not FCode.Sets(pForm, Obj, ['default', 'caption']) then
       FReport(RULE_DESTRUCTIVE_DEFAULT, pForm, Obj.Line, Format('%s has Default = True: Enter, pressed by habit, does what cannot be taken back. Make the safe button the default.',
         [ButtonName(pForm, Obj)]));
@@ -293,7 +293,7 @@ begin
   var Rest:= TList<TVisualObject>.Create;
   try
     for var Obj in pForm.Objects do
-      if IsDialogButton(Obj) and Obj.Bounds.Known and (Obj.Parent <> nil) and (Obj.Parent.Facts.Role <> vrLayout) and not FCode.Sets(pForm, Obj, PLACE) and  // dl:ok boolean-expression-complexity -- REVIEWED 2026-12-27 UIRULES311: flat list of guards, each a reason of its own to pass the control by
+      if IsDialogButton(Obj) and Obj.Bounds.Known and (Obj.Parent <> nil) and (Obj.Parent.Facts.Role <> vrLayout) and not FCode.Sets(pForm, Obj, PLACE) and  // dl:ok boolean-expression-complexity@c242 -- REVIEWED 2026-12-27 UIRULES311: flat list of guards, each a reason of its own to pass the control by
         not FCode.Sets(pForm, Obj, ['visible', 'show', 'hide', 'caption']) then
         Rest.Add(Obj);
     while Rest.Count > 0 do

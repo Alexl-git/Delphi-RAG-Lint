@@ -131,7 +131,7 @@ procedure TLabelRules.CheckIcons(const pForm: TVisualForm);
 begin
   for var Obj in pForm.Objects do
   begin
-    if (Obj.Shown <> vsShown) or not ((Obj.Facts.Role = vrButton) or IsToolButton(Obj)) or not SameText(Obj.Path, pForm.Path) or Obj.Incomplete or not HasPicture(Obj) then  // dl:ok boolean-expression-complexity -- REVIEWED 2026-12-27 UIRULES311: flat list of guards, each a reason of its own to pass the control by
+    if (Obj.Shown <> vsShown) or not ((Obj.Facts.Role = vrButton) or IsToolButton(Obj)) or not SameText(Obj.Path, pForm.Path) or Obj.Incomplete or not HasPicture(Obj) then  // dl:ok boolean-expression-complexity@5cc1 -- REVIEWED 2026-12-27 UIRULES311: flat list of guards, each a reason of its own to pass the control by
       Continue;
     if IsToolButton(Obj) and MatchText(Obj.Text('Style'), ['tbsSeparator', 'tbsDivider']) then
       Continue;
@@ -179,10 +179,10 @@ begin
     var LeftGap:= Mine.Left - His.Right;
     var AboveGap:= Mine.Top - His.Bottom;
     var Says:= SaysSomething(pForm, Other);
-    if Says and ((Row and (LeftGap >= -TOUCH) and (LeftGap <= FAR_LEFT)) or (Column and (AboveGap >= -TOUCH) and (AboveGap <= FAR_ABOVE)) or  // dl:ok boolean-expression-complexity -- REVIEWED 2026-12-27 UIRULES311: three places beside an input, one per line of the form
+    if Says and ((Row and (LeftGap >= -TOUCH) and (LeftGap <= FAR_LEFT)) or (Column and (AboveGap >= -TOUCH) and (AboveGap <= FAR_ABOVE)) or  // dl:ok boolean-expression-complexity@00f1 -- REVIEWED 2026-12-27 UIRULES311: three places beside an input, one per line of the form
       (Row and (His.Left - Mine.Right >= -TOUCH) and (His.Left - Mine.Right <= FAR_RIGHT))) then
       Exit;
-    if IsInput(Other) and (Other.Shown = vsShown) and ((Row and (LeftGap >= -TOUCH) and (LeftGap <= NEAR_PIXELS)) or  // dl:ok boolean-expression-complexity -- REVIEWED 2026-12-27 UIRULES311: two places beside an input
+    if IsInput(Other) and (Other.Shown = vsShown) and ((Row and (LeftGap >= -TOUCH) and (LeftGap <= NEAR_PIXELS)) or  // dl:ok boolean-expression-complexity@a3cd -- REVIEWED 2026-12-27 UIRULES311: two places beside an input
       ((Abs(His.Left - Mine.Left) <= SAME_COLUMN) and (AboveGap >= -TOUCH) and (AboveGap <= FAR_ABOVE))) and IsNamed(pForm, Other, pDepth + 1) then
       Exit;
   end;
@@ -221,12 +221,12 @@ begin
       Targets:= Targets + [Obj.Text('FocusControl')];
   for var Obj in pForm.Objects do
   begin
-    if not IsInput(Obj) or (Obj.Shown <> vsShown) or (Obj.Parent = nil) or not SameText(Obj.Path, pForm.Path) or Obj.Incomplete or not Obj.Bounds.Known then  // dl:ok boolean-expression-complexity -- REVIEWED 2026-12-27 UIRULES311: flat list of guards, each a reason of its own to pass the control by
+    if not IsInput(Obj) or (Obj.Shown <> vsShown) or (Obj.Parent = nil) or not SameText(Obj.Path, pForm.Path) or Obj.Incomplete or not Obj.Bounds.Known then  // dl:ok boolean-expression-complexity@55d1 -- REVIEWED 2026-12-27 UIRULES311: flat list of guards, each a reason of its own to pass the control by
       Continue;
     { aligned: what it is for depends on the area it fills; left of the edge: put away }
     if ((Obj.Align <> 'alNone') and (Obj.Align <> '')) or (Obj.Bounds.Rect.Right <= 0) or (Obj.Bounds.Rect.Bottom <= 0) then
       Continue;
-    if SameText(Obj.Text('Enabled'), 'False') or SameText(Obj.Text('ReadOnly'), 'True') or SameText(Obj.Text('Properties.ReadOnly'), 'True') or  // dl:ok boolean-expression-complexity -- REVIEWED 2026-12-27 UIRULES311: flat list of guards, each a reason of its own to pass the control by
+    if SameText(Obj.Text('Enabled'), 'False') or SameText(Obj.Text('ReadOnly'), 'True') or SameText(Obj.Text('Properties.ReadOnly'), 'True') or  // dl:ok boolean-expression-complexity@0ac4 -- REVIEWED 2026-12-27 UIRULES311: flat list of guards, each a reason of its own to pass the control by
       SaysItself.IsMatch(Obj.ClsName) or MatchText(Obj.ObjName, Targets) or NamedByParent(pForm, Obj) then
       Continue;
     var Named:= False;
@@ -271,13 +271,13 @@ begin
       Continue;
     var Key:= AcceleratorOf(Caption);
     if Key <> #0 then
-      Used:= Used + UpCase(Key);  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: a short text of one message or one form, a handful of passes
+      Used:= Used + UpCase(Key);  // dl:ok concat-in-loop@21d2 -- REVIEWED 2026-12-27 UIRULES311: a short text of one message or one form, a handful of passes
     var Asks: Boolean:= IsDialogButton(Obj) or (Obj.Facts.Role = vrCheck) or ((Obj.Facts.Role in [vrLabel, vrStaticText]) and Obj.Has('FocusControl'));
     if not Asks or (CountLetters(Caption) < 2) then
       Continue;
     if Key <> #0 then
       Inc(With_)
-    else if ((Obj.Facts.Role = vrCheck) or not (MeaningOf(Obj, Caption) in [bmOk, bmCancel, bmClose, bmHelp { F1 }])) and not FCode.Sets(pForm, Obj, ['caption']) then
+    else if ((Obj.Facts.Role = vrCheck) or (MeaningOf(Obj, Caption) not in [bmOk, bmCancel, bmClose, bmHelp { F1 }])) and not FCode.Sets(pForm, Obj, ['caption']) then
       Missing:= Missing + [Obj];
   end;
   if (Missing = nil) or (With_ < LEAST_WITH_KEY) or (With_ < LEAST_SHARE * (With_ + Length(Missing))) then
@@ -290,7 +290,7 @@ begin
     var Letter:= FreeLetter(Caption, Used);
     if Letter = '' then
       Continue;
-    Used:= Used + Letter;  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: a short text of one message or one form, a handful of passes
+    Used:= Used + Letter;  // dl:ok concat-in-loop@d2c8 -- REVIEWED 2026-12-27 UIRULES311: a short text of one message or one form, a handful of passes
     if Length(Names) < NAMED_CONTROLS then
       Names:= Names + [Format('%s ("%s", %s is free)', [Obj.Key, Caption, Letter])];
   end;
