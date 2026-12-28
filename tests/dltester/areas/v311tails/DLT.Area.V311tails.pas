@@ -8,7 +8,9 @@ interface
 implementation
 
 uses
-  DLT.V311tails.OldLibrary,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V311tails.IndexFiles,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V311tails.OldLibrary,
+  DLT.V311tails.SmallFaults,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V311tails.Renewal,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V311tails.Console,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V311tails.SameFormName,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
