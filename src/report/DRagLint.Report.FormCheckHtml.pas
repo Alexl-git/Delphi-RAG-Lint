@@ -25,7 +25,7 @@ implementation
 uses
   System.SysUtils,
   DRagLint.Charts.Text,
-  DRagLint.Report.FormCheckName,
+  DRagLint.Report.FormCheckName,  // dl:unit DRagLint.Report.FormCheckName accepted -- the names of these constants belong to that unit
   DRagLint.Site.Html;
 
 const

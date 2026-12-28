@@ -171,7 +171,7 @@ type
   /// count from the top left corner of the parent's client area. Not thread-safe.</remarks>
   TVisualObject = class
   strict private
-    FObjName, FClsName, FKind, FKey, FPath: string;
+    FObjName, FClsName, FKind, FKey, FPath, FDeclaredIn: string;
     FLine, FIndex: Integer;
     FParent, FPage, FStyleController, FDefaultController: TVisualObject;
     FChildren: TList<TVisualObject>;
@@ -252,6 +252,9 @@ type
     property Key: string read FKey write FKey;
     /// <summary>The form file that finds report at: the one that was asked for, when it mentions the object.</summary>
     property Path: string read FPath write FPath;
+    /// <summary>The form file that creates the object, an ancestor form or a frame for example; '' = Path. The unit beside it says which class of
+    /// that name is meant: an heir that mentions the object can use another one.</summary>
+    property DeclaredIn: string read FDeclaredIn write FDeclaredIn;
     /// <summary>The line of the object header in Path, 1-based.</summary>
     property Line: Integer read FLine write FLine;
     /// <summary>Position in TVisualForm.Objects: a parent comes before its children. For siblings of the same kind (both
@@ -1407,7 +1410,7 @@ begin
     Exit;
   for var Obj in FObjects do
     Obj.Facts:= if FClasses = nil then TVisualClassFacts.Opaque(Obj.ClsName, 'no class facts were given')
-      else FClasses.FactsOf(Obj.ClsName, Obj.Path);
+      else FClasses.FactsOf(Obj.ClsName, if Obj.DeclaredIn = '' then Obj.Path else Obj.DeclaredIn);
   var Calculator:= TVisualCalculator.Create(Self);
   try
     Calculator.Run;

@@ -358,7 +358,7 @@ begin
   Q.OutRoot:= TPath.GetFullPath(if pOptions.OutRoot <> '' then pOptions.OutRoot else FOutRoot);
   Q.ChartsRoot:= ChartsRoot;
   Q.ScriptDir:= ScriptDir;  { installed copy: <app>\bin, where graphviz\bin sits beside the engine }
-  Q.Cap:= NumArg(pCommand, 'Cap', DEFAULT_CAP);
+  Q.Cap:= NumArg(pCommand, 'Cap', QuestionDefaultCap(Q.Question));
   Q.Depth:= NumArg(pCommand, 'Depth', QuestionDefaultDepth(Q.Question));
   Q.SurfaceCap:= NumArg(pCommand, 'SurfaceCap', DEFAULT_SURFACE_CAP);
   Q.MaxRows:= NumArg(pCommand, 'MaxRows', DEFAULT_MAX_ROWS);

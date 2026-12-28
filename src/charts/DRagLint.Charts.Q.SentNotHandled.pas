@@ -68,6 +68,7 @@ end;
 /// <remarks>Read-only on both indexes (the counterpart goes through the clone guard). Zero never-handled commands is an answer. Meta fields: Sent, Handled, NeverHandled, Shown, Hidden, ClickTargets, Expected, AllClickable.</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   if pArgs.CounterpartDb = '' then
     raise EChartsQuestion.Create('sent-not-handled needs the other side: give --counterpart-db <index>');
   var Only:= if SameText(Trim(pArgs.Target), PROJECT_TARGET) then '' else Trim(pArgs.Target);
@@ -123,6 +124,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(SENT_NOT_HANDLED_ID, Emit);
+  RegisterChartQuestion(SENT_NOT_HANDLED_ID, Emit, DEFAULT_CAP);
 
 end.

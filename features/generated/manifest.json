@@ -1,7 +1,7 @@
 {
-  "product": "2.9.0",
-  "extractor": "2.9.0",
-  "resolver": "2.9.0",
+  "product": "2.10.0",
+  "extractor": "2.10.0",
+  "resolver": "2.10.0",
   "schema": 30,
   "groups": [
     {
@@ -901,12 +901,12 @@
       "status": "shipped",
       "since": "2.1.0",
       "summary": "Parses and extracts files on N worker threads while one writer stores them in walk order, so the index rows are those of a one-thread run",
-      "intro": "Read this when a big index walk (a library, a large project) takes long and the machine has idle cores. --workers N parses and extracts N files at once; one writer still stores every file in walk order, so the database is byte-for-byte the one a single thread writes. Default 1 until the library measurement is in.",
+      "intro": "Read this when a big index walk (a library, a large project) takes long and the machine has idle cores. --workers N parses and extracts N files at once; one writer still stores every file in walk order, so the database is byte-for-byte the one a single thread writes. Default 1. It shortens the reading only: the resolve pass after it is one thread and slower with more than one worker, so measure both on a large project.",
       "help": {
         "what": "`drag-lint index <folder> --workers N` parses and extracts N files at once on N worker threads while one writer stores them in walk order, so the database is byte for byte the one a single-thread run writes. It works with `index --project <file.dproj>` and `index --all` as well.",
         "when": "Use it when a big index walk (a library, a large project) takes long and the machine has idle cores.",
         "example": "```text\ndrag-lint index src\\core --db _D-RAG\\core.sqlite --workers 4\nDatabase: _D-RAG\\core.sqlite\nPreprocess: ON  (per-config directive resolution; platform=Win32)\nNew database (resolver r=2.3.0;schema=30).\n```\n\nRun on the repo folder src\\core (2.3.0), lines cut, with 4 workers (the example uses a project and 8). That the result is identical to a run without --workers was not compared here.",
-        "flags": "--workers N sets the number of extraction threads (leave it off for one thread)."
+        "flags": "--workers N sets the number of extraction threads (leave it off for one thread, which is often as fast for the whole run)."
       },
       "wikiPage": "index-workers",
       "surfaces": [
@@ -6760,7 +6760,7 @@
       "summary": "Finds colours that break a dark style or skin: half a pair of colours, fixed white and black, colours the style hides, painting that does not ask the style",
       "intro": "Read this to see why half a pair of colours is worse than none, which fixed colours are allowed, and what the rules found in real programs.",
       "help": {
-        "what": "Seven lint rules in the category visual, and two older ones that now name the fitting system colour. dfm-colour-half-pair is on, the others are off. They compare the colours of forms, of the styles of DevExpress controls and of code with what Windows, a VCL style or a skin supplies.",
+        "what": "Seven lint rules in the category visual, and two older ones that now name the fitting system colour. dfm-colour-half-pair and dfm-text-low-contrast are on, the others are off. They compare the colours of forms, of the styles of DevExpress controls and of code with what Windows, a VCL style or a skin supplies.",
         "when": "Use them before you offer a dark style or skin, and when users report texts they cannot read. No form has to be opened.",
         "example": "drag-lint lint-all --db App.sqlite --enable dfm-colour-fixed,colour-fixed-in-code",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries. The option meaning_names of dfm-colour-fixed and colour-fixed-in-code adds words that allow a colour, such as the name of an error label. --json prints the findings as JSON."
@@ -6792,7 +6792,7 @@
         "date": "2026-12-27",
         "by": "ENGINE",
         "build": "2.9.0",
-        "surfaceHash": "771518062c43b542f19f4cc103495a114ddc3cf7416dabc4ce84c72920efe1b7"
+        "surfaceHash": "d467006fbd40c897b836ba18fef82dd9de360e4541a91fe50beef5bdc9a20535"
       }
     },
     {
@@ -10979,8 +10979,8 @@
       "verified": {
         "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.9.0",
-        "surfaceHash": "d467006fbd40c897b836ba18fef82dd9de360e4541a91fe50beef5bdc9a20535"
+        "build": "2.10.0",
+        "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
     {
@@ -12046,10 +12046,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.3.0",
-      "summary": "--profile dl-house: style rules the code base does not follow off, rule params missing-begin-end allow-same-line and nil-comparison prefer=equals",
+      "summary": "--profile dl-house: style rules and rule params of the DL code base; --profile legacy: old programs without the rules of pure style",
       "intro": "Read this when an all-rules lint run floods with style findings that are simply how the code base is written. One --profile switch states the house style instead of a dl:ok marker per line; the same params work from a project config.",
       "help": {
-        "what": "`drag-lint lint-all --profile dl-house` turns off the style rules a code base does not follow and sets rule parameters (missing-begin-end allow-same-line, nil-comparison prefer=equals) in one switch. The same parameters can be set in a project drag-lint-lint.json. Other built-in profiles live in rules\\house-profiles.json, for example compact. The page is docs\\wiki\\house-profiles.md.",
+        "what": "`drag-lint lint-all --profile dl-house` turns off the style rules a code base does not follow and sets rule parameters (missing-begin-end allow-same-line, nil-comparison prefer=equals) in one switch. The same parameters can be set in a project drag-lint-lint.json. Other built-in profiles live in rules\\house-profiles.json: compact-house, and legacy (2.10) for old programs that are kept running, which switches off the 34 default rules whose findings can neither be an error nor hide one. `\"profile\": \"legacy\"` in drag-lint-lint.json makes a profile the one of every run; the Use box on the Lint rules page of the IDE and of the DL Console writes that key. A profile name that does not exist ends the run with exit 2 and the list of the known names. The page is docs\\wiki\\house-profiles.md.",
         "when": "Use it when an all-rules lint run floods with style findings that are simply how the code base is written, and you want to state the house style once instead of one dl:ok marker per line.",
         "example": "```text\ndrag-lint lint FxErr.pas --profile dl-house\nFxErr.pas  [info] outputdebugstring: OutputDebugString -- debug output left in code; remove it or ...\nFxErr.pas  [warning] handle-leak: 'H' receives a handle from CreateFile, but this routine never c...\nFxErr.pas  [warning] getlasterror-after-other-call: GetLastError here may report the error of Ou...\n4 finding(s)\n```\n\nRun on a 13-line scratch unit (2.3.0, messages cut): the profile is accepted by lint and lint-all. Which rules the profile turns off or relaxes was not compared with a run without it. Add --profile to a project config to make it the default."
       },
@@ -12061,8 +12061,12 @@
         }
       ],
       "audience": "both",
-      "aliases": ["allow-same-line", "dl-house", "house-profiles.json", "prefer=equals"],
+      "aliases": ["allow-same-line", "dl-house", "house-profiles.json", "legacy", "old program", "prefer=equals"],
       "questions": [
+        {
+          "ask": "Lint an old Delphi 5 or 7 program without thousands of style findings",
+          "command": "drag-lint lint-all --project OldProgram.dpr --profile legacy"
+        },
         {
           "ask": "Lint the whole project in the house style",
           "command": "drag-lint lint-all --db <db> --profile dl-house"
@@ -12074,9 +12078,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.9.0",
         "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
       }
     },
@@ -12728,9 +12732,9 @@
       "summary": "Finds doubled Alt keys across a form, texts whose colour is close to their background, fixed colours, and forms that mix fonts",
       "intro": "Read this to see what the four rules compare, how they share the work with the older letter rules, and what they found in real forms.",
       "help": {
-        "what": "Four lint rules in the category visual; the first is on, the others are off. dfm-accelerator-twice compares the Alt keys of controls in different containers, ancestor forms and frames. dfm-text-low-contrast compares the colour of a text with its background. dfm-colour-fixed names black, white and grey for which a system colour exists; it and dfm-mixed-fonts give one finding per form.",
+        "what": "Four lint rules in the category visual; the first two are on, the others are off. dfm-accelerator-twice compares the Alt keys of controls in different containers, ancestor forms and frames. dfm-text-low-contrast compares the colour of a text with its background. dfm-colour-fixed names black, white and grey for which a system colour exists; it and dfm-mixed-fonts give one finding per form.",
         "when": "Use them before a release, before you add a dark theme, and after forms were put together from older ones. No form has to be opened.",
-        "example": "drag-lint lint-all --db App.sqlite --enable dfm-text-low-contrast,dfm-colour-fixed",
+        "example": "drag-lint lint-all --db App.sqlite --enable dfm-colour-fixed,dfm-mixed-fonts",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a control is unknown and the rules say less. --json prints the findings as JSON."
       },
       "wikiPage": "visual-ideas",
@@ -12738,7 +12742,7 @@
         {
           "type": "cli",
           "verb": "lint-all",
-          "example": "drag-lint lint-all --db <db> --enable dfm-text-low-contrast,dfm-colour-fixed"
+          "example": "drag-lint lint-all --db <db> --enable dfm-colour-fixed,dfm-mixed-fonts"
         }
       ],
       "audience": "both",
@@ -12756,7 +12760,7 @@
         "date": "2026-12-27",
         "by": "ENGINE",
         "build": "2.9.0",
-        "surfaceHash": "771518062c43b542f19f4cc103495a114ddc3cf7416dabc4ce84c72920efe1b7"
+        "surfaceHash": "d467006fbd40c897b836ba18fef82dd9de360e4541a91fe50beef5bdc9a20535"
       }
     },
     {
@@ -17860,7 +17864,7 @@
         {
           "type": "cli",
           "verb": "lint-all",
-          "usage": "drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none]",
+          "usage": "drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--no-tips] [--lint-third-party] [--own-root <folder> ...] [--no-preprocess] [--shared-db <db> ...] [--library-db none]",
           "flags": [
             {
               "name": "--dl-only",
@@ -17868,13 +17872,13 @@
             }
           ],
           "helpOrder": 22,
-          "help": ["  drag-lint lint-all           [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--jobs <n>] [--changed-since <rev>] [--counterpart-db <db>] [--companion-db <db> ...] [--dl-only] [--preview-json]", "                               call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row); a finding only an lsp call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4); --baseline refuses a baseline of the other edge mode (exit 2)", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --companion-db <db> (repeatable): the index of the test program or another project with the same units; speculative-generality is not reported for a type with another heir there. A missing or unreadable one = exit 2.", "                               --fix [--fix-naming] [--apply] [--diff]: autofix every unit (2.4: a batch writes the certain tier only; --diff = the reviewable plan, writes nothing), as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1). No other database of that folder is read (2.8): a unit is judged with the projects of the manifest, of the same .groupproj, of its dl:shared header and of --shared-db; stderr and the report name each index asked and each one that could not be opened. --notices-file has them in one notice, other-project-indexes (2.9): used[] {name, db, used_there} and left_out[] {name, reason not-opened|not-current}; it is no finding and the exit code is unchanged. --shared-db none (2.9) asks no other project: a symbol that only another project uses is reported.", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto / taint-resource-injection (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93), taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) and taint-resource-injection (2.9, CWE-99: the database a connection opens) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order profile.", "                               --taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config's taint.profile; strict (default) = every", "                               catalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted", "                               (a desktop tool acting on its own user's input); typed text, network and database sources stay. Unknown name: exit 2.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
+          "help": ["  drag-lint lint-all           [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--no-tips] [--lint-third-party] [--own-root <folder> ...] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--jobs <n>] [--changed-since <rev>] [--counterpart-db <db>] [--companion-db <db> ...] [--dl-only] [--preview-json]", "                               call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row); a finding only an lsp call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4); --baseline refuses a baseline of the other edge mode (exit 2)", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --companion-db <db> (repeatable): the index of the test program or another project with the same units; speculative-generality is not reported for a type with another heir there. A missing or unreadable one = exit 2.", "                               --fix [--fix-naming] [--apply] [--diff]: autofix every unit (2.4: a batch writes the certain tier only; --diff = the reviewable plan, writes nothing), as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1). No other database of that folder is read (2.8): a unit is judged with the projects of the manifest, of the same .groupproj, of its dl:shared header and of --shared-db; stderr and the report name each index asked and each one that could not be opened. --notices-file has them in one notice, other-project-indexes (2.9): used[] {name, db, used_there} and left_out[] {name, reason not-opened|not-current}; it is no finding and the exit code is unchanged. --shared-db none (2.9) asks no other project: a symbol that only another project uses is reported.", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto / taint-resource-injection (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93), taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) and taint-resource-injection (2.9, CWE-99: the database a connection opens) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order profile.", "                               --taint-profile strict|desktop (2.4): the taint SOURCE profile, wins over the config's taint.profile; strict (default) = every", "                               catalogued source; desktop = the command line, environment, own registry / INI and dialog / dropped file names are trusted", "                               (a desktop tool acting on its own user's input); typed text, network and database sources stay. Unknown name: exit 2.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
         },
         {
           "type": "cli",
           "verb": "lint-all",
           "example": "drag-lint lint-all --db <db>",
-          "usage": "drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--jobs <n>] [--changed-since <rev>] [--counterpart-db <db>] [--companion-db <db> ...] [--dl-only] [--preview-json]",
+          "usage": "drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--no-tips] [--lint-third-party] [--own-root <folder> ...] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--jobs <n>] [--changed-since <rev>] [--counterpart-db <db>] [--companion-db <db> ...] [--dl-only] [--preview-json]",
           "flags": [
             {
               "name": "--profile",
@@ -17918,7 +17922,16 @@
               "summary": "suppress per-file progress lines written to stderr"
             },
             {
+              "name": "--no-tips",
+              "summary": "no line with advice at the end of a text report with more than 1,000 findings (2.10)"
+            },
+            {
               "name": "--lint-third-party"
+            },
+            {
+              "name": "--own-root",
+              "arg": "<folder>",
+              "summary": "repeatable (2.10): one more folder that holds the project's own code; for a project with only a .dpr: a folder that only a search path names"
             },
             {
               "name": "--no-preprocess"
@@ -17977,7 +17990,7 @@
         "date": "2026-12-27",
         "by": "ENGINE",
         "build": "2.9.0",
-        "surfaceHash": "b4f108b095c2ab1ae38c8c1b397d8a3d2744de543e4e8fd80982801baabb9376"
+        "surfaceHash": "8e3087179439b4f758881242c9df45c9405ca5a623cf02fa2dc2f6c386e626da"
       }
     },
     {
@@ -19420,9 +19433,9 @@
       "summary": "A v151/v152 rule over rule_time_budget_ms (2000 ms) on a file is skipped there with one note (lint-all: explicit budget only); index warns near the parse limit",
       "intro": "Read this when a lint run shows a rule-skipped-budget note, when you want to change or turn off the per-rule time budget, or when index warns that a unit is near the parse limit.",
       "help": {
-        "what": "Each rule of `drag-lint lint` and `lint-all` has a time budget (`rule_time_budget_ms`, 2000 ms) on a file; a slower rule is skipped on that file and one `rule-skipped-budget` note names it and the time it took. Such a run is incomplete, not clean (2.8): its count line ends `-- incomplete: N rule(s) not finished in time on M file(s): <rules>`, `--json` has a row with `skipped_rules` and `incomplete` per file, and exit 0 becomes 2, also with `--rule`. At the end of a lint-all run one `rule budget: N skip(s) on M file(s): <rule> (K files)` line sums the skips. `drag-lint index` warns when a unit nears the parse limit. `--no-budget` turns the budget off for one run.",
+        "what": "Each rule of `drag-lint lint` and `lint-all` has a time budget (`rule_time_budget_ms`, 2000 ms of processor time, so a busy machine changes nothing) on a file; a slower rule is skipped on that file and one `rule-skipped-budget` note names it and the time it took. Such a run is incomplete, not clean (2.8): its count line ends `-- incomplete: N rule(s) not finished in time on M file(s): <rule> (<files>), ..`, `--json` has a row with `skipped_rules` and `incomplete` per file, and exit 0 becomes 2, also with `--rule`. At the end of a lint-all run one `rule budget: N skip(s) on M file(s): <rule> (K files: <names>)` line sums the skips. A rule that never comes back is ended after 60 s of processor time (or 30 minutes on one file, 2 hours over a project) and the run is done again without it there (2.10). `drag-lint index` warns when a unit nears the parse limit. `--no-budget` turns the budget off for one run.",
         "when": "Read it when a lint run prints a rule-skipped-budget note, when you want to change or disable the budget, or when index warns about a unit near the parse limit.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --no-budget\n```\n\nruns every rule on every file however long it takes, the right mode for measuring. Without the flag a slow rule on a slow machine produces a note of the form `<rule> (<ms> ms) exceeded the per-rule time budget of 2000 ms on this file and was skipped for it; raise rule_time_budget_ms in the lint config (0 = off) or run with --no-budget to get its findings`. (A normal lint-all of DL's own 909 units printed no such note; the text is the format string in the code.)",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --no-budget\n```\n\nruns every rule on every file however long it takes, the right mode for measuring. Without the flag a slow rule produces a note of the form `<rule> (<ms> ms) exceeded the per-rule time budget of 2000 ms of processor time on this file and was skipped for it; raise rule_time_budget_ms in the lint config (0 = off) or run with --no-budget to get its findings`. (A normal lint-all of DL's own 909 units printed no such note; the text is the format string in the code.)",
         "flags": "--no-budget (lint, lint-all) switches the budget off for the run; the limit itself is `rule_time_budget_ms` in the lint configuration; index: --max-file-kb sets the file-size ceiling that decides whether a unit is parsed."
       },
       "wikiPage": "rule-time-budget",
@@ -19430,7 +19443,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <file.pas> [--config <lint.json>] [--no-budget] (lint config key rule_time_budget_ms, default 2000 ms per rule per file, 0 = off; --no-budget or DRAGLINT_NO_BUDGET=1 = off; an overrunning rule is skipped for the file with one rule-skipped-budget note: category other, info, on)",
+          "usage": "drag-lint lint <file.pas> [--config <lint.json>] [--no-budget] (lint config key rule_time_budget_ms, default 2000 ms per rule per file, 0 = off; --no-budget or DRAGLINT_NO_BUDGET=1 = off; processor time, not wall time (2.10); an overrunning rule is skipped for the file with one rule-skipped-budget note: category other, info, on)",
           "flags": [
             {
               "name": "--config",
@@ -20701,7 +20714,7 @@
         {
           "type": "cli",
           "verb": "lint-all",
-          "usage": "drag-lint lint-all [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--rule <id>] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--no-stand-down] [--changed-since <rev>]",
+          "usage": "drag-lint lint-all [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--rule <id>] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--no-tips] [--lint-third-party] [--own-root <folder> ...] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--no-stand-down] [--changed-since <rev>]",
           "flags": [
             {
               "name": "--output",
@@ -20741,10 +20754,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "47cd897a8e26d6576a2e55fcb4925b5ef29b407be75b25744056641d8702f8da"
+        "build": "2.9.0",
+        "surfaceHash": "859518d5691a70886be70b79d50d6726ee196d15c4199dd3c086c008b2769e28"
       }
     },
     {
@@ -23157,10 +23170,10 @@
       "summary": "A project lint-all leaves findings in vendored and library code out, says how many and why, and never hides your own shared units",
       "intro": "Read this to see which files lint-all treats as third-party, how to declare the exceptions, and how to show the skipped findings.",
       "help": {
-        "what": "A project `drag-lint lint-all --db <index>` leaves findings in vendored and library code out of its report and counts them: the text report carries a summary line, and a `--json` report ends with a `third-party-skipped` note row. It never hides your own shared units. `--lint-third-party` shows the skipped findings.",
+        "what": "A project `drag-lint lint-all --db <index>` leaves findings in vendored and library code out of its report and counts them: the text report carries a summary line, and a `--json` report ends with a `third-party-skipped` note row. It never hides your own shared units. A project that has only a .dpr and no .dproj is the exception (2.10): its own are the folder of the .dpr and below and the folder of every unit the .dpr names with a path; what only a search path finds is left out and counted, and `--own-root <folder>` adds a folder. `--lint-third-party` shows the skipped findings.",
         "when": "Read it when a lint-all report has fewer findings than a whole-folder lint would, or when you want to see the findings in vendor code that the filter skipped.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite\ndrag-lint lint-all --db _D-RAG\\App.sqlite --lint-third-party\n```\n\nThe first leaves vendor findings out and says how many (a summary line in the text report, the `third-party-skipped` row in --json); the second includes them. DL's own tree keeps its vendored sources (third_party\\) under the project roots, so a run on it filters nothing; the summary wording was not captured here.",
-        "flags": "--lint-third-party includes the vendor findings; --db names the project index (the filter is based on where each file sits relative to the project); --project adds the project file that defines the roots."
+        "flags": "--lint-third-party includes the vendor findings; --own-root `<folder>` (repeatable, 2.10) makes one more folder the project's own; --db names the project index (the filter is based on where each file sits relative to the project); --project adds the project file that defines the roots."
       },
       "wikiPage": "v154-own-filter",
       "surfaces": [
@@ -23173,6 +23186,10 @@
       "audience": "both",
       "questions": [
         {
+          "ask": "My project has only a .dpr: how do I get the findings of a folder that only the search path names?",
+          "command": "drag-lint lint-all --project App.dpr --own-root ..\\components"
+        },
+        {
           "ask": "Why does lint-all not report findings in a third-party folder, and how do I see them?",
           "command": "drag-lint lint-all --db <project.sqlite> --lint-third-party"
         }
@@ -23183,10 +23200,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+        "build": "2.9.0",
+        "surfaceHash": "ff2cdc3bbf7a154c667cfe91ecf576f0a46455da5c11d13b2e9c66b36e08c28a"
       }
     },
     {
@@ -23617,7 +23634,7 @@
         {
           "type": "cli",
           "verb": "lint-all",
-          "usage": "drag-lint lint-all [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--rule <id>] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--no-stand-down] [--changed-since <rev>]"
+          "usage": "drag-lint lint-all [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--rule <id>] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--no-tips] [--lint-third-party] [--own-root <folder> ...] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--no-stand-down] [--changed-since <rev>]"
         },
         {
           "type": "cli",
@@ -31556,9 +31573,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.9.0",
         "surfaceHash": "e06e4ecaa1b602e874d1df67dbd5bff6c97b5e93ecea62d18e813eea0028b756"
       }
     },
@@ -31666,9 +31683,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.8.0",
+        "build": "2.9.0",
         "surfaceHash": "0de15bbb402a246d37508d57f6ef6d94f3f452f86c7b2cf35cd1b990b4dde188"
       }
     },
@@ -32533,7 +32550,7 @@
         "what": "`drag-lint graph --db <index>` writes the indexed call and reference graph as DOT (the default), Mermaid, JSON, HTML, GraphML, graphify, Cypher or an Obsidian vault. The IDE commands drag-lint > Generate & Export > Export Graph (DOT)... and Interactive Graph... do the same; the interactive page opens in the drag-lint Chart window.",
         "when": "Use it when you want a picture of who calls what, either for the whole index or rooted at a name, in Graphviz, Mermaid or a clickable page.",
         "example": "```text\ndrag-lint graph --db _D-RAG\\drag-lint.sqlite --format dot --name DRagLint.Core.ControlChannel --output cc.dot\nWrote cc.dot\ndigraph DragLintDeps {\n  \"DRagLint.Core.ControlChannel\" [label=\"DRagLint.Core.ControlChannel\", tooltip=\"DRagLint.Core.ControlChannel\", fillcolor=\"#eeeeff\"];\n```\n\nRun on the DL source (2.3.0), first lines of the 384 KB file: a DOT graph of the units around the root whose name contains the --name text (a unit name, not a routine or class name: --name TControlChannel produced a graph with no nodes). Render it with Graphviz `dot -Tsvg cc.dot`.",
-        "flags": "--format picks dot, mermaid, json, html, graphml, graphify, cypher or obsidian; --name `<root-substr>` roots the graph; --level unit|symbol sets the node size; --interactive writes the clickable page; --node-limit N and --symbol-budget `<KB>` bound its size; --communities groups by community; --output `<file>` or --render `<folder>` pick where it goes."
+        "flags": "--format picks dot, mermaid, json, html, graphml, graphify, cypher or obsidian; --name `<root-substr>` roots the graph; --level unit|symbol sets the node size; --interactive writes the clickable page; --node-limit N bounds it and the dot drawing (default 60 units there, 0 = all); --symbol-budget `<KB>` bounds the symbols of the page; --communities groups by community; --output `<file>` or --render `<folder>` pick where it goes."
       },
       "wikiPage": "Export-Graph-DOT",
       "surfaces": [
@@ -32630,7 +32647,7 @@
             }
           ],
           "helpOrder": 33,
-          "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line", "                               --with-docs <dir|file|glob> (json, html, graphify, cypher): .md / .markdown / .txt / .sql / .ini / .json documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed; a bare word of a .sql / .ini / .json file links on a unique match only); a .pdf is one node (file name and title, no text)", "                               --format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force", "                               --communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend", "                               --format html --interactive [--node-limit N] [--community <id>] [--name <part of a path>] [--symbol-budget <KB>]: one self-contained page (no network) of the own units coloured by community; search (/), click a unit for its file, uses and used by, hover, zoom and pan; Open symbols (or double-click) drills into the unit: its classes and routines with their call edges, embedded per unit up to --symbol-budget KB (default 8192; 0 = none); above --node-limit (default 400) one node per community, with a notice; --community keeps the units of one community", "                               --rationale on|none (dot, mermaid, json, html, graphify; default on): NOTE / WHY / RATIONALE / IMPORTANT / HACK / WARNING / TODO / FIXME / BUG comments become note nodes linked to the code they explain; secret-looking text is masked unless --no-rationale-mask or the setting rationaleMask = false (one comment: DL:UNMASK); a marker comment continued on the next // lines is one note; --rationale-max <n> keeps at most n notes (default 300, 0 = all; rationale class first, what was dropped is named on the error output)"]
+          "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line", "                               --with-docs <dir|file|glob> (json, html, graphify, cypher): .md / .markdown / .txt / .sql / .ini / .json documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed; a bare word of a .sql / .ini / .json file links on a unique match only); a .pdf is one node (file name and title, no text)", "                               --format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force", "                               --format dot [--node-limit N], also with --render: at most N units (default 60, 0 = all) and three arrows for each, the ones with the most references; the drawing says how many were left out; --format html is a page with a table of the units and one of the links, with a search field", "                               --communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend", "                               --format html --interactive [--node-limit N] [--community <id>] [--name <part of a path>] [--symbol-budget <KB>]: one self-contained page (no network) of the own units coloured by community; search (/), click a unit for its file, uses and used by, hover, zoom and pan; Open symbols (or double-click) drills into the unit: its classes and routines with their call edges, embedded per unit up to --symbol-budget KB (default 8192; 0 = none); above --node-limit (default 400) one node per community, with a notice; --community keeps the units of one community", "                               --rationale on|none (dot, mermaid, json, html, graphify; default on): NOTE / WHY / RATIONALE / IMPORTANT / HACK / WARNING / TODO / FIXME / BUG comments become note nodes linked to the code they explain; secret-looking text is masked unless --no-rationale-mask or the setting rationaleMask = false (one comment: DL:UNMASK); a marker comment continued on the next // lines is one note; --rationale-max <n> keeps at most n notes (default 300, 0 = all; rationale class first, what was dropped is named on the error output)"]
         }
       ],
       "audience": "both",
@@ -32682,10 +32699,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "a34e4105612d0f838b55fb166cf5082e803d220be27a759c5bb4d5c74c4cdc6d"
+        "build": "2.9.0",
+        "surfaceHash": "b5e29b29eef34177910c111af0569f83a47657b61aa4afe19743b9e700b179d8"
       }
     },
     {
@@ -35633,9 +35650,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.8.0",
+        "build": "2.9.0",
         "surfaceHash": "34542da1f386a818789b5d6436f01944d4f86a8f0bd5383d021ec3cb8fa1a10b"
       }
     },
@@ -36051,7 +36068,7 @@
       "summary": "Report charts open in a dockable drag-lint Chart window inside the IDE (drag-lint-view.exe, WebView2): tabs, click to the line, recentre, back / forward",
       "intro": "Read this when you ask a question from drag-lint > Reports and want the chart inside RAD Studio instead of the browser. With drag-lint-view.exe and WebView2Loader.dll installed beside the engine (the installer ships both) every chart opens as a tab of the dockable drag-lint Chart window; a row click opens its line in the editor, a node's recentre asks the same question on that symbol, the page's back / forward buttons walk the history. Needs the Microsoft Edge WebView2 Runtime; without it (or without the host exe) the chart opens in the browser as before.",
       "help": {
-        "what": "With `drag-lint-view.exe` and `WebView2Loader.dll` installed beside the engine (the installer ships both), every chart asked from `drag-lint > Reports` opens as a tab of the dockable drag-lint Chart window inside RAD Studio instead of in the browser. The tabs support click-to-line (a node click jumps to the editor), recentre, back and forward.",
+        "what": "With `drag-lint-view.exe` and `WebView2Loader.dll` installed beside the engine (the installer ships both), every chart asked from `drag-lint > Reports` opens as a tab of the dockable drag-lint Chart window inside RAD Studio instead of in the browser. The tabs support click-to-line (a node click jumps to the editor), recentre, back and forward. The first time it takes about half the monitor; a window that is not docked opens afterwards where you left it (2.10).",
         "when": "Use it when you want charts docked beside the editor and want clicks on nodes to open the code. If a chart still opens in the browser, one of the two files is missing from the engine folder.",
         "example": "Ask a question with drag-lint > Reports and pick a question while the caret is on `TOrder.Post`: the chart opens as a new tab of the drag-lint Chart window; click a node and the editor jumps to that declaration. Ask a second question: it opens as a second tab."
       },
@@ -36081,9 +36098,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-25",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.6.0",
+        "build": "2.9.0",
         "surfaceHash": "ed4d4b96adfbd3ae774cda4297888e3a61cc77f79bd1bbc2e1b208ff483279c0"
       }
     },
@@ -36097,7 +36114,7 @@
       "summary": "Draw where an edited field goes, client to server to column and back: ask round-trip --mode data-flow",
       "intro": "Read this when the full round-trip chart is too large to follow. The same report is drawn with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing.",
       "help": {
-        "what": "`drag-lint ask round-trip --target <Form>.<Control> --mode data-flow` draws the round-trip trace of an edited field (client to server to column and back) with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing. `--mode full` (the default) draws every step; the text answer is the same in both modes.",
+        "what": "`drag-lint ask round-trip --target <Form>.<Control> --mode data-flow` draws the round-trip trace of an edited field (client to server to column and back) with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing. The boxes stand in the lanes client, pipe, server and database; START marks the control, the way there (SAVE) and the way back (LOAD) are drawn in two kinds of line with a legend (2.10). `--mode full` (the default) draws every step; the text answer is the same in both modes.",
         "when": "Use it when the full round-trip chart is too large to follow and you want the data path alone.",
         "example": "```text\ndrag-lint ask round-trip --target TOrderForm.edQty --mode data-flow --project App.dproj --out-root charts\n```\n\nwrites the data-flow diagram of where an edit of `edQty` goes and where it comes back from, beside the text answer. It reads the CLIENT, SERVER and SQL-script indexes of the application: with no entry for the project in `charts\\report-pairs.json` it stops with `ask-report: round-trip also reads the SERVER index and the SQL-script index ... add one` (exit 2; not run further here, drag-lint has no such pair).",
         "flags": "`--target <Form>.<Control>` the control to trace; `--mode full|data-flow` the picture; `--project`, `--db` and the related index options (`--server-db`, `--sql-db`, `--counterpart-db`) say which indexes to read; `--depth N` and `--cap N` bound the trace; `--out-root <folder>` where charts are written; `--allow-stale` accepts an old index."
@@ -36216,9 +36233,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.8.0",
+        "build": "2.9.0",
         "surfaceHash": "9518782fa651a7a438badc8a6066e3c1f9452dfc42995117c589d2e88b45ee02"
       }
     },
@@ -36233,7 +36250,7 @@
       "intro": "Point the charts at a different Graphviz without editing anything: set DRAGLINT_DOT, or put a dot key in %APPDATA%\\drag-lint\\settings.json. A path you set that does not exist is an error naming where it was set; nothing set means the installed layout, then dot.exe on PATH, then the shared default.",
       "help": {
         "what": "The chart engine finds Graphviz `dot.exe` in a fixed order: the environment variable `DRAGLINT_DOT`, then a `dot` key in `%APPDATA%\\drag-lint\\settings.json`, then the layout the installer made, then PATH, then the shared default. A path you set that does not exist is an error that names where it was set; nothing is silently skipped. The rule is written on the page docs\\wiki\\Chart-Graphviz-Lookup.md.",
-        "when": "Use it when charts fail with 'Graphviz not found' or render with the wrong Graphviz version, or when a machine has several Graphviz installs and you must choose one. It is also the answer to why a chart bundle has a .dot but no .svg.",
+        "when": "Use it when charts fail with 'Graphviz not found' or render with the wrong Graphviz version, or when a machine has several Graphviz installs and you must choose one. It is also the answer to why a chart bundle has a .dot but no .svg: without Graphviz `ask` gives its text answer with exit code 0 and a NOTE that only the picture is missing (2.10).",
         "example": "```text\nset DRAGLINT_DOT=C:\\Tools\\Graphviz\\bin\\dot.exe\ndrag-lint butterfly --qname DRagLint.CLI.Coverage.RunCoverageVerb --db src\\cli\\_D-RAG\\drag-lint.sqlite --render out\\b\n```\n\nThe render uses the dot.exe named by the variable. The same path in settings.json under the key `dot` makes it permanent for the user. A wrong path makes the command stop and say that `DRAGLINT_DOT` points to a missing file.",
         "more": ["The order matters when two sources disagree: the environment variable beats settings.json, which beats the installed layout. Unset the variable to fall back to the next source."]
       },
@@ -36263,9 +36280,9 @@
         "by": "CHARTS"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.9.0",
         "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
       }
     },
@@ -37108,7 +37125,7 @@
             }
           ],
           "helpOrder": 100,
-          "help": ["  drag-lint project-facts --dproj PATH [--platform win32|win64] [--config Release|Debug] [--db PATH] [--json]   (what the BUILD does: defines ON and what sets each, <Import>s, output paths, packages; flags a post-processor define with no build step imported)", "", "  Output/CI (lint, lint-all, check-ast):", "    --format sarif            emit SARIF 2.1.0 (in addition to text|json)", "    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).", "                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.", "    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)", "    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)", "    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set); a config profile of the same name wins", "    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project's ProjectVersion (index --all: each section's own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)", "    --baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)", "    --write-baseline <file>   record current findings as the baseline and exit 0", "    --changed-since <rev>     lint-all only: keep the findings on lines changed since a git or hg revision (the working copy on disk", "                              against <rev>; a file the revision does not hold counts whole; a renamed file is a new file). The working", "                              copy is the one holding --project's folder, else the current directory. Refused with exit 2 BEFORE the", "                              scan, never guessed: unknown revision, no .git/.hg, both in one folder, an hg revset naming several", "                              changesets, git/hg not on PATH. Text mode prints one note line with the kept and dropped counts."]
+          "help": ["  drag-lint project-facts --dproj PATH [--platform win32|win64] [--config Release|Debug] [--db PATH] [--json]   (what the BUILD does: defines ON and what sets each, <Import>s, output paths, packages; flags a post-processor define with no build step imported)", "", "  Output/CI (lint, lint-all, check-ast):", "    --format sarif            emit SARIF 2.1.0 (in addition to text|json)", "    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).", "                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.", "    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)", "    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)", "    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins", "    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project's ProjectVersion (index --all: each section's own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)", "    --baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)", "    --write-baseline <file>   record current findings as the baseline and exit 0", "    --changed-since <rev>     lint-all only: keep the findings on lines changed since a git or hg revision (the working copy on disk", "                              against <rev>; a file the revision does not hold counts whole; a renamed file is a new file). The working", "                              copy is the one holding --project's folder, else the current directory. Refused with exit 2 BEFORE the", "                              scan, never guessed: unknown revision, no .git/.hg, both in one folder, an hg revset naming several", "                              changesets, git/hg not on PATH. Text mode prints one note line with the kept and dropped counts."]
         }
       ],
       "audience": "both",

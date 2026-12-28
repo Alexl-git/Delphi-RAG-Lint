@@ -397,10 +397,13 @@ procedure TCheck.CheckStyleContrast(const pForm: TVisualForm; const pObj: TVisua
 begin
   var Text, Back: TColor;
   if not SameText(pObj.Path, pForm.Path) or not FixedColour(pObj.Text('TextColor'), Text) or not FixedColour(pObj.Text('Color'), Back) or
-    FChanges.ChangedInCode(pForm, pObj, chColour) then
+    FChanges.ChangedInCode(pForm, pObj, chColour) or StyleWithoutText(pForm, pObj) then
     Exit;
   var Contrast:= ContrastRatio(Text, Back);
-  if (Contrast >= NORMAL_CONTRAST) or ((Contrast >= LEAST_CONTRAST) and pObj.Has('Font.Height')) then
+  { the same colour twice hides the text on purpose: dfm-colour-fixed is silent about it too }
+  if Text = Back then
+    FReported.AddOrSetValue(pObj, True);
+  if (Text = Back) or (Contrast >= NORMAL_CONTRAST) or ((Contrast >= LEAST_CONTRAST) and pObj.Has('Font.Height')) then
     Exit;
   FReported.AddOrSetValue(pObj, True);
   Add(RULE_LOW_CONTRAST, pForm, pObj.Line, Format('%s (%s): the text is %s on %s, a contrast of %.1f : 1; below 4.5 : 1 a text of normal size is hard to read.',
@@ -420,6 +423,9 @@ begin
       SameText(Obj.Text('Enabled'), 'False') then
       Continue;
     if (Obj.Facts.Role in [vrLabel, vrStaticText, vrPanel]) and not HasLetter(Obj.Text('Caption')) then
+      Continue;
+    { a caption that is still the name was not written to be read, and mostly other controls cover it }
+    if (Obj.Facts.Role = vrPanel) and not ShowsCaption(Obj) then
       Continue;
     var Text:= TextColourOf(Obj);
     var Behind: string;
@@ -592,7 +598,7 @@ begin
   ADecls.Add(V151Rule(RULE_ACCELERATOR_TWICE, CATEGORY_VISUAL, HINT, 'Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same ' +
     'Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only', True));
   ADecls.Add(V151Rule(RULE_LOW_CONTRAST, CATEGORY_VISUAL, HINT, 'The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, ' +
-    'below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only', False));
+    'below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only', True));
   ADecls.Add(V151Rule(RULE_COLOUR_FIXED, CATEGORY_VISUAL, HINT, 'A form stores black, white or grey where a system colour fits (clWindow, clBtnFace, clWindowText): one finding per ' +
     'form with the first places; lint-all only', False, MeaningParams));
   ADecls.Add(V151Rule(RULE_MIXED_FONTS, CATEGORY_VISUAL, HINT, 'The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only', False));

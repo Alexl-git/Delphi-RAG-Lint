@@ -16,8 +16,7 @@ drag-lint index --all --only <Section> --workers 6
   order. Ids and rows are therefore those of a one-thread run: the DLTester area `v210parwalk`
   compares every table and every column at 1, 4, 6 and 8 workers, with random delays that make the
   workers finish out of order.
-* N is capped to the logical processors minus 2. The default is 1 (the old path, unchanged) until
-  the library measurement decides otherwise.
+* N is capped to the logical processors minus 2. The default is 1 (the old path, unchanged).
 * The queue of extracted-but-not-stored files is capped by source size (32 MB of source), so memory
   stays bounded however far the workers run ahead.
 
@@ -47,3 +46,7 @@ stops it the same way.
 * `DRAGLINT_INDEX_WORKERS` set in the environment applies to every drag-lint process started from
   it, so each of them runs on the process heap.
 * The walk is writer-bound from about 4 workers: more workers do not make it faster.
+* The walk is only the first part. The resolve pass that follows is one thread, and with N > 1 it runs on the Windows
+  process heap, which is slower for one thread. On our own source (1,155 units, 2.10) a whole index took 634 s of
+  processor time with 4 workers and 545 s with 1, in the same wall time; on 460 Delphi 5 units 136 s and 123 s. So
+  measure both on your project, and keep the option only where the whole run gets shorter: many files with little to resolve.

@@ -23,13 +23,16 @@ stale index lints code that no longer exists. A second `--db` is the library slo
 - `--disable id,...`: switch rules off for this run; `--profile <name>` picks a rule profile.
 - A source file that cannot be opened (locked, no access) is skipped and named on stderr (notice `unreadable-files`, from 2.7 also a row with `"kind": "notice"` in the `--json` array); the other files are linted, and a run that would exit 0 exits 2.
 - A rule that raises an exception costs only its own findings for that unit (2.7): stderr and a `rule-skipped-error` row in the `--json` array name the rule, the file and the message, all other rules report, and a run that would exit 0 exits 2.
-- A rule that runs over its time budget on a file is left out there, and the run is incomplete, not clean (2.8): the summary ends `-- incomplete: N rule(s) not finished in time on M file(s): <rules>`, see [rule-time-budget](rule-time-budget).
+- A rule that runs over its time budget on a file is left out there, and the run is incomplete, not clean (2.8): the summary ends `-- incomplete: N rule(s) not finished in time on M file(s): <rule> (<files>), ..`, see [rule-time-budget](rule-time-budget).
 - A settings file that cannot be read (locked) is waited for one second; then the run ends with `error[unreadable-settings]` and exit 2, and nothing is linted. The same holds for a baseline and a rule file.
 - `--changed-since <rev>`: keep only findings on lines changed since a git or hg revision (exit 2 when it cannot decide).
 - `--json`, `--output <report.txt>`, `--labels`, `--quiet`: report format, destination and progress output.
 - `--fix [--apply]`: repair every fixable finding across the project; a dry run without `--apply`. With `--json --output <file>`
   the list of repairs goes to the file (2.8; before, it went to the console and the file was not written).
 - `--shared-db <db>`: another project's index, repeatable; units both projects compile are judged with it too. See [shared-unit](shared-unit) for which projects are asked.
+- `--own-root <folder>` (2.10), repeatable: one more folder of the project's own code. A project with only a `.dpr` owns the folder of the `.dpr` and below and the folders of the units the `.dpr` names with a path; what only a search path finds is left out and counted; see [own filter](v154-own-filter).
+- `--profile legacy` (2.10): for old programs, without the rules of pure style; see [house profiles](house-profiles).
+- `--no-tips` (2.10): no advice line at the end of a text report with more than 1,000 findings.
 - `--companion-db <db>` (2.10), repeatable: the index of the test program, or of another project with the same units. `speculative-generality` stays silent for a type that has another heir there; see [smell rules](smell-rules-and-repair-time).
 - `--counterpart-db <db>`, `--dl-only`, `--no-budget`, `--lint-third-party`, `--no-preprocess`: see `drag-lint --help`.
 

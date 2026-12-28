@@ -12,7 +12,7 @@ drag-lint ask table-relations --target ORDERS --depth 2 --db <project.sqlite>
 drag-lint ask table-relations --target TfrmOrders --db <project.sqlite>
 ```
 
-`--depth N` (only for a table or form target) is how many relation steps out from the seed tables the page reaches, either direction (default 1). `--cap N` bounds the tables drawn: the seeds first, then the most related; the chart says how many were left out. Every selected table and every edge between selected tables, drawn or not, is also written as `table_relations.csv` (row, kind, name, target, detail): a `table` row per table (kind `table`, `seed` or `neighbour`) and an `edge` row per edge (kind `fk`, `form`, `hand` or `lookup`; name = child table, target = parent table, detail = constraint or field and the columns).
+`--depth N` (only for a table or form target) is how many relation steps out from the seed tables the page reaches, either direction (default 1). `--cap N` bounds the tables drawn (default 40): the seeds first, then the most related; the chart says how many were left out. Every selected table and every edge between selected tables, drawn or not, is also written as `table_relations.csv` (row, kind, name, target, detail): a `table` row per table (kind `table`, `seed` or `neighbour`) and an `edge` row per edge (kind `fk`, `form`, `hand` or `lookup`; name = child table, target = parent table, detail = constraint or field and the columns).
 
 ## You select
 

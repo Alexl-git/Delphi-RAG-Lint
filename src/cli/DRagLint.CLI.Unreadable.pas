@@ -303,8 +303,8 @@ begin
   GUnreadable:= nil;
   TSourceFile.ForgetUnreadable;
   if (GLint or not GKeepCode) and (pCode = 0) and not GRefused and RuleFailed then Result:= EXIT_NOT_ANSWERED; { a rule that failed or ran over its time: incomplete, never clean }
-  if (GTimeVerb <> '') and (RuleBudgetSummaryLine <> '') then
-    Writeln(ErrOutput, GTimeVerb, ': incomplete -- ', RuleBudgetSummaryLine, '; raise rule_time_budget_ms in the lint config (0 = off) or run with --no-budget');
+  if (GTimeVerb <> '') and (RuleTimeSummaryLine <> '') then
+    Writeln(ErrOutput, GTimeVerb, ': incomplete -- ', RuleTimeSummaryLine, '; raise rule_time_budget_ms in the lint config (0 = off) or run with --no-budget');
   if (Length(Missed) = 0) or GRefused then Exit;
   if not GKeepCode and (pCode <> EXIT_NOT_ANSWERED) and ((pCode = 0) or (GSkips and not GLint)) then Result:= EXIT_NOT_ANSWERED;
   if GSkips then Exit;

@@ -1,10 +1,10 @@
 # Letters, colours and fonts of a form
 
-Since 2.10. Four rules of the category `visual`, without an autofix. `dfm-accelerator-twice` is **ON**, the others are **OFF**. They read the form files; no form is opened. Switch the others on with `--enable <id>` or in the
+Since 2.10. Four rules of the category `visual`, without an autofix. `dfm-accelerator-twice` and `dfm-text-low-contrast` are **ON**, the others are **OFF**. They read the form files; no form is opened. Switch the others on with `--enable <id>` or in the
 configuration:
 
 ```text
-drag-lint lint-all --db App.sqlite --library-db library-Win32-D13.sqlite --enable dfm-text-low-contrast,dfm-colour-fixed
+drag-lint lint-all --db App.sqlite --library-db library-Win32-D13.sqlite --enable dfm-colour-fixed,dfm-mixed-fonts
 ```
 
 A wrong and a right example of each rule: `drag-lint explain <id>`.
@@ -35,7 +35,8 @@ The contrast is the one of WCAG 2.1. System colours count with the values of the
 
 When the form fixes both colours of a text of normal size, the limit is 4.5 : 1; otherwise it is 3 : 1. A pair in a `TcxStyle` counts too.
 
-Silent: a disabled control, a colour that code sets, a picture or a shape behind the text, a container of a class that can draw its own background, a caption without a letter.
+Silent: a disabled control, a colour that code sets, a picture or a shape behind the text, a container of a class that can draw its own background, a caption without a letter, a panel whose caption is still its own name, a
+`TcxStyle` with the same colour twice or for places without a text.
 
 White headings on `clBtnShadow` are reported: that grey has become lighter since Windows XP, and the contrast is 2.6 : 1.
 

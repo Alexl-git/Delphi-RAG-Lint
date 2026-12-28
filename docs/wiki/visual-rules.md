@@ -12,7 +12,7 @@ Alt+letter that does not go where the form suggests. They read the form files; n
 | `dfm-controls-same-place` | info | OFF | a control lies inside another or in its place ([controls on top of each other](visual-overlap)) |
 | `dfm-control-outside-parent` | hint | ON | a control reaches past the edge of its parent ([controls outside their parent](visual-outside)) |
 | `dfm-accelerator-twice` | hint | ON | one Alt+letter for two controls in different containers ([letters, colours and fonts](visual-ideas)) |
-| `dfm-text-low-contrast` | hint | OFF | the colour of a text is close to its background ([letters, colours and fonts](visual-ideas)) |
+| `dfm-text-low-contrast` | hint | ON | the colour of a text is close to its background ([letters, colours and fonts](visual-ideas)) |
 | `dfm-colour-fixed` | hint | OFF | black, white or a grey for which a system colour exists ([colours for light and dark](visual-colours)) |
 | `dfm-colour-half-pair` | hint | ON | a fixed background without a fixed text colour, or the reverse ([colours for light and dark](visual-colours)) |
 | `dfm-colour-pair-mixed` | hint | OFF | two system colours of different pairs ([colours for light and dark](visual-colours)) |

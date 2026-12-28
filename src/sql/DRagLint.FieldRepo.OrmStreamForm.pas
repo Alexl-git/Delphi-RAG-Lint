@@ -106,6 +106,12 @@ procedure OrmTestWithoutMStreams(pLines: TStrings);
 /// ReadFrom. A base unit in none of the folders is not checked.</exception>
 procedure CheckOrmFormBase(const pDirs: TArray<string>; pForm: TOrmFormOptions);
 
+/// <summary>The base units CheckOrmFormBase could not check.</summary>
+/// <param name="pDirs">The folders of the run.</param>
+/// <param name="pForm">The options of the run.</param>
+/// <returns>One line for the output that names the units and what they must have; '' = both found, or the form needs neither.</returns>
+function OrmFormBaseUnchecked(const pDirs: TArray<string>; pForm: TOrmFormOptions): string;
+
 /// <summary>The file of a unit in the folders of a run or the folder above each.</summary>
 /// <param name="pUnit">The unit name.</param>
 /// <param name="pDirs">The folders; '' is skipped.</param>
@@ -553,6 +559,20 @@ begin
     raise EOrmFormError.CreateFmt('--stream-form binary or services%s: IMicObject in %s declares no WriteTo / ReadFrom, which the data ' +
       'services call in the binary form. Add both to the interface first, or keep the older form with --stream-form both; nothing was ' +
       'written', [ByDefault, FileName]);
+end;
+
+function OrmFormBaseUnchecked(const pDirs: TArray<string>; pForm: TOrmFormOptions): string;
+begin
+  Result:= '';
+  { --base-units on: the run writes them itself }
+  if ofoPublicBase in pForm then
+    Exit;
+  if (ofoBinaryObjects in pForm) and (OrmBaseUnitFile(OBJECT_BASE_UNIT, pDirs) = '') then
+    Result:= OBJECT_BASE_UNIT + PASCAL_EXT + ' (TMicObjectBase must not declare Writer / Reader abstract)';
+  if (ofoBinaryServices in pForm) and (OrmBaseUnitFile(INTERFACE_UNIT, pDirs) = '') then
+    Result:= Result + (if Result = '' then '' else ', ') + INTERFACE_UNIT + PASCAL_EXT + ' (IMicObject must have WriteTo / ReadFrom)';
+  if Result <> '' then
+    Result:= 'binary stream form, not checked: ' + Result + ' -- not in the folders of this run nor in the folder above one';
 end;
 
 function OrmStreamCallers(const pDir: string; const pTables, pPlanned: TArray<string>): TArray<string>;

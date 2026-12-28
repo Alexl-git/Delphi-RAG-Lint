@@ -103,6 +103,7 @@ var
   Found: Boolean;
   CmdRows, PipeCalls, Far: TObjectList<TIndexRow>;
 begin
+  Result:= Default(TChartResult);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   CmdRows:= nil;
   PipeCalls:= nil;

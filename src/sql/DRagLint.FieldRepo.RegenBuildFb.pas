@@ -655,12 +655,35 @@ begin
     Result := Copy(Result, 1, SHOWN_SQL) + '...';
 end;
 
-function Ascii(const pText: string): string;
+{ one line of the journal: a control character becomes a question mark }
+function OneLine(const pText: string): string;
 begin
   Result := pText;
   for var i := 1 to Length(Result) do
-    if (Result[i] > #126) or ((Result[i] < #32) and (Result[i] <> #9)) then
+    if (Result[i] = #127) or ((Result[i] < #32) and (Result[i] <> #9)) then
       Result[i] := '?';
+end;
+
+{ the text as a journal up to 2.9 has it: a question mark for every letter above 126 }
+function OldJournalText(const pText: string): string;
+begin
+  Result := OneLine(pText);
+  for var i := 1 to Length(Result) do
+    if Result[i] > #126 then
+      Result[i] := '?';
+end;
+
+{ The journal is UTF-8 without a byte order mark since 2.10, so a journal of an older version stays readable and can go on. }
+procedure AddJournalLine(const pFile, pLine: string);
+begin
+  var VBytes: TBytes := TEncoding.UTF8.GetBytes(pLine + CRLF);
+  var VStream: TFileStream := TFileStream.Create(pFile, (if TFile.Exists(pFile) then fmOpenReadWrite else fmCreate) or fmShareDenyWrite);
+  try
+    VStream.Seek(0, soEnd);
+    VStream.WriteBuffer(VBytes, Length(VBytes));
+  finally
+    VStream.Free;
+  end;
 end;
 
 { ---- the build ---------------------------------------------------------------------------------------------------- }
@@ -731,10 +754,10 @@ procedure TBuild.Journal(const pWord, pDetail: string);
 var
   VLine: string;
 begin
-  VLine := JournalLine(Now, pWord, Ascii(pDetail));
+  VLine := JournalLine(Now, pWord, OneLine(pDetail));
   Say(VLine);
   if FJournal <> '' then
-    TFile.AppendAllText(FJournal, VLine + CRLF, TEncoding.ASCII);
+    AddJournalLine(FJournal, VLine);
 end;
 
 function TBuild.Refusal: string;  // dl:ok too-many-exit-points@f224 -- REVIEWED 2026-12-02 v165 RG-B: a refusal chain: each guard returns its own printable reason, in the order the owner reads them; REVIEWED 2026-12-15 v169 INT-ROLL7: +1 guard (--via-modules without the module exe) with its own reason
@@ -1344,7 +1367,7 @@ end;
 
 function DiscardRegenTarget(const pPlanDir, pTarget: string): string;
 var
-  VHash, VJournal, VReason: string;
+  VHash, VJournal, VReason, VText: string;
 begin
   CheckPlanDir(ExpandFileName(pPlanDir), VHash);
   VJournal := TPath.Combine(ExpandFileName(pPlanDir), RG_FILE_JOURNAL);
@@ -1352,13 +1375,18 @@ begin
   if VReason <> '' then
     raise ERgBuildError.Create(VReason);
   Result := ExpandFileName(ConnDatabase(pTarget));
-  if (VHash = '') or not TFile.Exists(VJournal) or not JournalOwnsTarget(TFile.ReadAllText(VJournal), Result, VHash) then
+  VText := if TFile.Exists(VJournal) then TEncoding.UTF8.GetString(TFile.ReadAllBytes(VJournal)) else '';
+  if (VHash <> '') and (OldJournalText(Result) <> Result) and not JournalOwnsTarget(VText, Result, VHash) and
+    JournalOwnsTarget(VText, OldJournalText(Result), VHash) then
+    raise ERgBuildError.CreateFmt('the journal of %s was written by drag-lint 2.9 or older, which put a question mark for each letter ' +
+      'outside ASCII: it names %s, and that this is %s cannot be proved: not deleted -- when it is the failed target, delete the file by hand',
+      [pPlanDir, OldJournalText(Result), Result]);
+  if (VHash = '') or not JournalOwnsTarget(VText, Result, VHash) then
     raise ERgBuildError.CreateFmt('the journal of %s does not mark %s as an unfinished or failed target this plan created (a built and verified target is a live database): not deleted', [pPlanDir, Result]);
   if not TFile.Exists(Result) then
     raise ERgBuildError.CreateFmt('%s does not exist: nothing to discard', [Result]);
   TFile.Delete(Result);
-  TFile.AppendAllText(VJournal, JournalLine(Now, RG_J_DISCARDED, Format('target=%s plan=%s', [Result, VHash])) + CRLF,
-    TEncoding.ASCII);
+  AddJournalLine(VJournal, JournalLine(Now, RG_J_DISCARDED, Format('target=%s plan=%s', [Result, VHash])));
 end;
 
 end.

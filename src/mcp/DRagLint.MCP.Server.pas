@@ -1370,8 +1370,8 @@ begin
   Sb:= TStringBuilder.Create;
   try
     for F in Own do Sb.AppendLine(Format('%s:%d:%d  [%s] %s: %s', [F.FilePath, F.StartLine, F.StartCol, F.Severity, F.RuleId, F.Message]));
-    if Length(Own) = 0 then Sb.AppendLine('No findings.')
-    else Sb.AppendLine(Format('%d finding(s).', [Length(Own)]));
+    if Length(Own) = 0 then Sb.AppendLine('No findings' + RuleSkipSummarySuffix + '.')
+    else Sb.AppendLine(Format('%d finding(s)%s.', [Length(Own), RuleSkipSummarySuffix]));
     if Length(Notices) > 0 then Sb.AppendLine('notices:');
     for F in Notices do Sb.AppendLine(Format('%s  [%s] %s: %s', [F.FilePath, F.Severity, F.RuleId, F.Message]));
     Result:= Sb.ToString;

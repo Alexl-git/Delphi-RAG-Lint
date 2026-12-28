@@ -112,7 +112,7 @@ begin
       (TT9.MetaInt(O1, 'SaveSteps') = 3) and TT9.MetaFlag(O1, 'SchemaColumn', False) and (TT9.MetaInt(O1, 'Hidden') = 0), TT9.MetaText(O1));  // dl:ok magic-literal@b77b -- REVIEWED 2026-12-06 DTEST3: expected count or literal copied 1:1 from the runner check this test twins
     var Dot: string:= TT9.DotText(O1);
     FRec.Add(ID_OFF, (Dot <> '') and not C4Rx(Dot, 'edtCustStatus') and not C4Rx(Dot, 'tblCust') and not C4Rx(Dot, 'TouchCustomer'));
-    FRec.Add(ID_DASH, C4Rx(Dot, '(?m)^\s+col -> \w+:p\d+ \[[^\]]*style=dashed'));
+    FRec.Add(ID_DASH, C4Rx(Dot, '(?m)^\s+col(?::\w+)* -> \w+:p\d+(?::\w+)? \[[^\]]*style=dashed'));
     FRec.Add(ID_EDGES, (C4Cnt(Dot, 'label="write"') = 2) and (C4Cnt(Dot, 'label="read"') = 1));
     FRec.Add(ID_ROUND, C4Rx(Dot, 'ask round-trip --target FJForm\.edtStatus'));
     FRec.Add(ID_NOSCHEMA, C4Rx(Dot, 'no Firebird schema snapshot'));

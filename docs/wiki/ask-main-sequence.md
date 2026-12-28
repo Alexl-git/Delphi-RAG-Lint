@@ -10,7 +10,7 @@ Answered in-process by the engine (`drag-lint ask`) (see [Charts and the IDE](Ch
 drag-lint ask main-sequence --target project --db <project.sqlite>
 ```
 
-`--cap N` bounds the units drawn (default 60); the units farthest from the main sequence are kept. The numbers of every drawn unit are also written as `main_sequence_metrics.csv` (unit, Ca, Ce, I, A, D) beside the diagram.
+`--cap N` bounds the units drawn (default 60); the units farthest from the main sequence are kept, and the line below the plot says how many others there are. The numbers of every drawn unit are also written as `main_sequence_metrics.csv` (unit, Ca, Ce, I, A, D) beside the diagram.
 
 ## You select
 

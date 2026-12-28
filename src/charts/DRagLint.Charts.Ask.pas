@@ -850,12 +850,19 @@ begin
   Result:= ToCrlf(Result);
 end;
 
+function HtmlText(const pText: string): string;
+begin
+  Result:= pText.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;');
+end;
+
+{ pAnswer: the lines of the text answer, shown when there is no picture. }
 function ShellHtml(const pArgs: TQuestionArgs; const pChart: TChartResult; const pLeftLabel, pRightLabel,
-  pGenerated, pSvgPath, pNodesJson: string): string;
+  pGenerated, pSvgPath, pNodesJson: string; const pAnswer: TArray<string>): string;
 begin
   if pChart.TracePath <> '' then
     Exit(TextShellHtml(pArgs, pChart, pLeftLabel, pRightLabel, pGenerated, pSvgPath, pNodesJson));
-  var Svg:= TRegEx.Replace(TFile.ReadAllText(pSvgPath, TEncoding.UTF8), RE_SVG_PROLOG, '');
+  var Svg:= if TFile.Exists(pSvgPath) then TRegEx.Replace(TFile.ReadAllText(pSvgPath, TEncoding.UTF8), RE_SVG_PROLOG, '')
+    else ERR_OPEN + HtmlText(pChart.ChartError) + ERR_CLOSE + PRE_OPEN + HtmlText(string.Join(CRLF, pAnswer)) + PRE_CLOSE;
   var Short:= if SameText(pArgs.Question, PATH_QUESTION) then pArgs.Target + ' -&gt; ' + pArgs.Command.Get('To') else pArgs.Target;
   Result:= HTML_TEMPLATE
     .Replace('@@QUESTION@@', pArgs.Question)
@@ -1028,6 +1035,14 @@ begin
     LeftLabel:= Chart.LeftLabel;
   if Chart.RightLabel <> '' then
     RightLabel:= Chart.RightLabel;
+  if (Chart.Layout.Dot <> '') and (Chart.Layout.Svg = '') and (Chart.ChartError = '') then
+  begin
+    Chart.ChartError:= pArgs.DotMissing;
+    { the pictures of an earlier answer in this folder }
+    for var Old in [GRAPH_SVG, GRAPH_PLAIN, GRAPH_PNG, GRAPH_PDF] do
+      if TFile.Exists(TPath.Combine(Dir, Old)) then
+        TFile.Delete(TPath.Combine(Dir, Old)); // dl:ok stat-gated-destructive@86ce -- an old picture of our own; a wrong 'not there' only leaves it
+  end;
   MoveOver(Chart.Layout.Svg, TPath.Combine(Dir, GRAPH_SVG));
   MoveOver(Chart.Layout.Plain, TPath.Combine(Dir, GRAPH_PLAIN));
   MoveOver(Chart.Layout.Dot, TPath.Combine(Dir, GRAPH_DOT));
@@ -1046,11 +1061,19 @@ begin
   TFile.WriteAllText(TPath.Combine(Dir, META_JSON), MetaJson(pArgs, Chart, LeftLabel, RightLabel, Generated, Regenerate,
     ViewerNodesJson(Nodes, '    ', CRLF), FactsText),
     TEncoding.ASCII);
-  if not IsText and not TFile.Exists(SvgPath) then
+  if not IsText and not TFile.Exists(SvgPath) and (Chart.ChartError = '') then
     raise EChartsQuestion.CreateFmt('%s drew no chart: %s is missing', [pArgs.Question, SvgPath]);
   var ShellPath:= ExpandFileName(TPath.Combine(Dir, SHELL_HTML));
+  var Rows: TArray<string>:= [];
+  if not IsText then
+  begin
+    var DotPath:= TPath.Combine(Dir, GRAPH_DOT);
+    if TFile.Exists(DotPath) then
+      Rows:= TFile.ReadAllLines(DotPath, TEncoding.UTF8);
+    Rows:= DotAnswerRows(Rows, Regenerate, pArgs.MaxRows, DotPath, ShellPath);
+  end;
   TFile.WriteAllBytes(ShellPath, TEncoding.UTF8.GetBytes(ShellHtml(pArgs, Chart, LeftLabel, RightLabel, Generated, SvgPath,
-    ViewerNodesJson(Nodes, '', LF))));
+    ViewerNodesJson(Nodes, '', LF), Rows)));
   TFile.WriteAllBytes(TPath.Combine(Dir, XREF_TXT), TEncoding.ASCII.GetBytes(XrefText(pArgs, ShellPath, Generated, Regenerate)));
 
   var ToRoutine:= pArgs.Command.Get('To');
@@ -1071,11 +1094,9 @@ begin
     Exit;
   end;
   Lines:= Lines + [Format('CHART %s %s -- %d %s / %d %s', [pArgs.Question, SentTarget, Chart.LeftCount, LeftLabel, Chart.RightCount, RightLabel])];
-  var DotPath:= TPath.Combine(Dir, GRAPH_DOT);
-  var DotLines: TArray<string>:= [];
-  if TFile.Exists(DotPath) then
-    DotLines:= TFile.ReadAllLines(DotPath, TEncoding.UTF8);
-  Result.Lines:= Lines + DotAnswerRows(DotLines, Regenerate, pArgs.MaxRows, DotPath, ShellPath);
+  if Chart.ChartError <> '' then
+    Rows:= Rows + [NOTE_CHART_FAIL + Chart.ChartError];
+  Result.Lines:= Lines + Rows;
   Result.BundleDir:= Dir;
 end;
 

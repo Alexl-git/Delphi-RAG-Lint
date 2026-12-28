@@ -50,6 +50,7 @@ const
   OWN_INC   = 'procedure Inc(out AValue: Integer);' + CRLF + 'begin' + CRLF + '  AValue := 1;' + CRLF + 'end;' + CRLF + CRLF;
   INC_NOTE  = '  // Total := 1; procedure Inc(Total);' + CRLF;
   FRAME_MS  = 120000;
+  ANSWERS_PER_SAVE = 2;
   SHOWN     = 200;
 
 /// <summary>A unit that counts a local up which nothing has set; pDecl stands before the routine, pNote inside it.</summary>
@@ -77,11 +78,14 @@ end;
 /// <summary>Reads frames until the server has published the diagnostics of a file; True when RULE_ID is among them.</summary>
 function PublishedHasRule(const pPipe: TT4fPipe): Boolean;
 begin
+  { with --full-rules the server first shows its own findings, which lack this rule; the second answer is the full set }
+  var Answers: Integer:= 0;
   repeat
     var Frame: TJSONObject:= pPipe.ReadFrame(FRAME_MS);
     Assert.IsNotNull(Frame, 'the server published diagnostics in time');
     try
-      if Frame.GetValue<string>('method', '') = 'textDocument/publishDiagnostics' then Exit(Frame.ToJSON.Contains('"' + RULE_ID + '"'));
+      if Frame.GetValue<string>('method', '') = 'textDocument/publishDiagnostics' then Inc(Answers);
+      if Answers = ANSWERS_PER_SAVE then Exit(Frame.ToJSON.Contains('"' + RULE_ID + '"'));
     finally
       Frame.Free;
     end;
