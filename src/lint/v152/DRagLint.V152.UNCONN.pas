@@ -205,8 +205,8 @@ function IsSwitchedOff(const pNode: TDfmNode): Boolean;
 begin
   Result:= False;
   for var P: TDfmProp in pNode.Props do
-    { a menu item that checks itself holds a state, and code reads it with its neighbours }
-    if SameText(P.Value, 'ivNever') or (SameText(P.Value, 'True') and (SameText(P.Name, 'AutoCheck') or SameText(P.Name, 'RadioItem'))) then Exit(True)
+    { a menu item that checks itself holds a state, and code reads it with its neighbours; RadioItem alone changes nothing on a click }
+    if SameText(P.Value, 'ivNever') or (SameText(P.Value, 'True') and SameText(P.Name, 'AutoCheck')) then Exit(True)
     else if SameText(P.Value, 'False') and (SameText(P.Name, 'Visible') or (SameText(P.Name, 'Enabled') and (not UcIsCommandClass(pNode.CompClass) or SameText(pNode.CompClass, 'TMenuItem')))) then Exit(True);
 end;
 

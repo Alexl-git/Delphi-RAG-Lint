@@ -404,7 +404,10 @@ const
     ASCII are read whole, packed set of, a unit whose last lines stand in an include file, C / C++ include files are left out, two type
     arguments of a Spring4D RegisterType call are a di_bindings row, more read rows in ds_field_accesses (side table ds_field_rejects),
     and an index brought up to date equals one made new. The resolver group below rides the same re-parse. }
-  DRAGLINT_EXTRACTOR_VERSION = '2.10.0';
+  { 2.10.0 -> 2.11.0 (2026-12-28, INT31: ONE bump for the 2.11 lanes, with DRAGLINT_RESOLVER_VERSION 2.11.0; no schema version change,
+    files.deep is an added column): files.deep says whether a unit was read with its bodies, so index --deep reads no unit twice, and
+    paths and names outside the ANSI code page of the machine are stored as they are. The resolver group below rides the same re-parse. }
+  DRAGLINT_EXTRACTOR_VERSION = '2.11.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -746,7 +749,11 @@ const
   { 2.9.0 -> 2.10.0 (2026-12-27, INT30, ONE bump for the 2.10 resolver group, riding the 2.10.0 extractor bump): inherited library
     members before names of used units, routine-local types, property X; with the type of the ancestor, library values and list values
     from units the file can see, WITH over a library class, aliases in a heritage, class helpers with an overload of another type. }
-  DRAGLINT_RESOLVER_VERSION = '2.10.0';
+  { 2.10.0 -> 2.11.0 (2026-12-28, INT31, ONE bump for the 2.11 resolver group, riding the 2.11.0 extractor bump): compiler routines in
+    classes with a library ancestor, library types in reads, raise, handle and casts, generic types by their number of parameters,
+    escaped names, short library unit names (VCL before FMX), elements of array of const, class references of the library, constant
+    tables of routines, and copies of a unit that declare nothing for the platform are passed over. }
+  DRAGLINT_RESOLVER_VERSION = '2.11.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
@@ -4521,6 +4528,10 @@ const
   /// external_target is the dotted name up to and including the segment -- a unit or a namespace prefix
   /// of one the file's uses clause names (2.2 X3).</summary>
   EXTERNAL_KIND_NAMESPACE = 'namespace';
+  /// <summary>refs.external_kind of a ref that names a LIBRARY type (1.67 EXT-CATCH TYU-1): a `type_use`, and since 2.11 a `read`
+  /// (`TStringList.Create`), a `raise` / `handle` and a `call` that is a hard cast (`TRect(R)`). external_target names
+  /// the type.</summary>
+  EXTERNAL_KIND_TYPE      = 'type';
   /// <summary>The synthetic built-in target prefix of a compiler intrinsic written with the `System.`
   /// qualifier (`System.Length`, `System.FillChar`): followed by the intrinsic's name. A NAME, never a
   /// symbol row -- the compiler declares these routines nowhere (2.2 X4).</summary>
@@ -5124,6 +5135,7 @@ implementation
 
 uses
   System.Math,
+  System.StrUtils,
   System.SysUtils,
   System.Generics.Defaults
   ;
@@ -5677,13 +5689,13 @@ end;
 
 function ExternalKindIsNoRoutine(const AKind: string): Boolean;
 begin
-  Result:= SameText(AKind, EXTERNAL_KIND_INTRINSIC) or SameText(AKind, EXTERNAL_KIND_NAMESPACE);
+  Result:= MatchText(AKind, [EXTERNAL_KIND_INTRINSIC, EXTERNAL_KIND_NAMESPACE, EXTERNAL_KIND_TYPE]);
 end;
 
 function ExternalRoutineOnlySql(const ARefAlias: string): string;
 begin
-  Result:= Format('(%s.external_kind IS NULL OR %s.external_kind NOT IN (%s, %s))',
-    [ARefAlias, ARefAlias, QuotedStr(EXTERNAL_KIND_INTRINSIC), QuotedStr(EXTERNAL_KIND_NAMESPACE)]);
+  Result:= Format('(%s.external_kind IS NULL OR %s.external_kind NOT IN (%s, %s, %s))',
+    [ARefAlias, ARefAlias, QuotedStr(EXTERNAL_KIND_INTRINSIC), QuotedStr(EXTERNAL_KIND_NAMESPACE), QuotedStr(EXTERNAL_KIND_TYPE)]);
 end;
 
 function SqlTablesDisplay(const ACsv: string): string;

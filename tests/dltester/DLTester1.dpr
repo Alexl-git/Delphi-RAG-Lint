@@ -32,7 +32,9 @@ uses
   EAppConsole,
   EDialogConsole,
   EFileMemory,
+  DRagLint.Core.EurekaLogStart in '..\..\src\core\DRagLint.Core.EurekaLogStart.pas', { directly before ExceptionLog7: no thread at the start }
   ExceptionLog7,
+  DRagLint.Core.EurekaLogStarted in '..\..\src\core\DRagLint.Core.EurekaLogStarted.pas', { directly behind it }
   {$ENDIF EurekaLog}
   {$I DLTester.EngineUnits.inc}
   DUnitX.TestFramework,
@@ -53,6 +55,12 @@ uses
   DLT.NameFilter in 'common\DLT.NameFilter.pas',
   DLT.RunFilter in 'common\DLT.RunFilter.pas',
   DLT.EmptyRun in 'common\DLT.EmptyRun.pas',
+  DLT.Parts in 'common\DLT.Parts.pas',
+  DLT.JobAtoms in 'common\DLT.JobAtoms.pas',
+  DLT.Compiler in 'common\DLT.Compiler.pas',
+  DLT.OwnHosts in 'common\DLT.OwnHosts.pas',
+  DLT.UnderLoad in 'common\DLT.UnderLoad.pas',
+  DLB.Plan in 'battery\DLB.Plan.pas',
   DLB.Tester in 'battery\DLB.Tester.pas',
   DLT.UnitLists in 'common\DLT.UnitLists.pas',
   { ---- areas: one line per area manifest (INT adds a new area) ---- }
@@ -699,6 +707,12 @@ uses
   DLT.V300charts.NoDot in 'areas\v300charts\DLT.V300charts.NoDot.pas',
   DLT.V300charts.Results in 'areas\v300charts\DLT.V300charts.Results.pas',
   DLT.V300charts.Sources in 'areas\v300charts\DLT.V300charts.Sources.pas',
+  DLT.Area.V311chart in 'areas\v311chart\DLT.Area.V311chart.pas',
+  DLT.V311chart.Fixture in 'areas\v311chart\DLT.V311chart.Fixture.pas',
+  DLT.V311chart.OneProgram in 'areas\v311chart\DLT.V311chart.OneProgram.pas',
+  DLT.V311chart.Branches in 'areas\v311chart\DLT.V311chart.Branches.pas',
+  DLT.V311chart.Callers in 'areas\v311chart\DLT.V311chart.Callers.pas',
+  DLT.V311chart.Messages in 'areas\v311chart\DLT.V311chart.Messages.pas',
   DLT.Area.V290w36 in 'areas\v290w36\DLT.Area.V290w36.pas',
   DLT.V290w36.Cycles in 'areas\v290w36\DLT.V290w36.Cycles.pas',
   DLT.V290w36.Framework in 'areas\v290w36\DLT.V290w36.Framework.pas',
@@ -1219,6 +1233,8 @@ uses
   DLT.Area.V300r1 in 'areas\v300r1\DLT.Area.V300r1.pas',
   DLT.V300r1.Edits in 'areas\v300r1\DLT.V300r1.Edits.pas',
   DLT.V300r1.Names in 'areas\v300r1\DLT.V300r1.Names.pas',
+  DLT.Area.V311resolve in 'areas\v311resolve\DLT.Area.V311resolve.pas',
+  DLT.V311resolve.Links in 'areas\v311resolve\DLT.V311resolve.Links.pas',
   DLT.Area.V290w56 in 'areas\v290w56\DLT.Area.V290w56.pas',
   DLT.V290w56.Runner in 'areas\v290w56\DLT.V290w56.Runner.pas',
   DLT.V290w56.Memo in 'areas\v290w56\DLT.V290w56.Memo.pas',
@@ -1388,6 +1404,11 @@ uses
   DLT.V300legacy.OptionsPage in 'areas\v300legacy\DLT.V300legacy.OptionsPage.pas',
   DLT.Area.V300tails in 'areas\v300tails\DLT.Area.V300tails.pas',
   DLT.V300tails.Limits in 'areas\v300tails\DLT.V300tails.Limits.pas',
+  DLT.Area.V311ansipar in 'areas\v311ansipar\DLT.Area.V311ansipar.pas',
+  DLT.V311ansipar.Binds in 'areas\v311ansipar\DLT.V311ansipar.Binds.pas',
+  DLT.V311ansipar.Engine in 'areas\v311ansipar\DLT.V311ansipar.Engine.pas',
+  DLT.V311ansipar.Guard in 'areas\v311ansipar\DLT.V311ansipar.Guard.pas',
+  DLT.V311ansipar.Stores in 'areas\v311ansipar\DLT.V311ansipar.Stores.pas',
   DLT.Area.V300tailsb in 'areas\v300tailsb\DLT.Area.V300tailsb.pas',
   DLT.V300tailsb.Tails in 'areas\v300tailsb\DLT.V300tailsb.Tails.pas',
   DLT.Area.V300tailsc in 'areas\v300tailsc\DLT.Area.V300tailsc.pas',
@@ -1474,8 +1495,12 @@ uses
   DLT.Dlbattery.Units in 'areas\dlbattery\DLT.Dlbattery.Units.pas',
   DLT.Dlbattery.Inputs in 'areas\dlbattery\DLT.Dlbattery.Inputs.pas',
   DLT.Dlbattery.Harvest in 'areas\dlbattery\DLT.Dlbattery.Harvest.pas',
+  DLT.Dlbattery.MachineData in 'areas\dlbattery\DLT.Dlbattery.MachineData.pas',
   DLT.Dlbattery.Rules in 'areas\dlbattery\DLT.Dlbattery.Rules.pas',
   DLT.Dlbattery.Build in 'areas\dlbattery\DLT.Dlbattery.Build.pas',
+  DLT.SelfTest.UnderLoad in 'areas\selftest\DLT.SelfTest.UnderLoad.pas',
+  DLT.Dlbattery.Parts in 'areas\dlbattery\DLT.Dlbattery.Parts.pas',
+  DLB.SelfCheck in 'battery\DLB.SelfCheck.pas',
   DLT.Dlbattery.Prepare in 'areas\dlbattery\DLT.Dlbattery.Prepare.pas',
   DLT.Dlbattery.Run in 'areas\dlbattery\DLT.Dlbattery.Run.pas',
   DLT.Area.Ps2604b in 'areas\ps2604b\DLT.Area.Ps2604b.pas',
@@ -1550,6 +1575,8 @@ uses
   DLT.V290silent29.Shapes in 'areas\v290silent29\DLT.V290silent29.Shapes.pas',
   DLT.Area.V300r7 in 'areas\v300r7\DLT.Area.V300r7.pas',
   DLT.V300r7.Variants in 'areas\v300r7\DLT.V300r7.Variants.pas',
+  DLT.Area.V311prec in 'areas\v311prec\DLT.Area.V311prec.pas',
+  DLT.V311prec.Rules in 'areas\v311prec\DLT.V311prec.Rules.pas',
   DLT.Area.V290w37 in 'areas\v290w37\DLT.Area.V290w37.pas',
   DLT.V290w37.Rules in 'areas\v290w37\DLT.V290w37.Rules.pas',
   DLT.Area.V290other29 in 'areas\v290other29\DLT.Area.V290other29.pas',
@@ -1692,6 +1719,12 @@ begin
     PlantedNil:= nil;
     PlantedNil^:= 1;
   end;
+  { TESTS311: the proof that DLBattery ends a tester which hangs before its first line. The variable names a folder: a start that finds the file
+    once.txt there takes it away and hangs, one that finds always.txt hangs. Unset in every normal run. }
+  if (System.SysUtils.GetEnvironmentVariable('DLTESTER_PLANT_SILENCE') <> '') and
+    (System.SysUtils.DeleteFile(System.SysUtils.GetEnvironmentVariable('DLTESTER_PLANT_SILENCE') + '\once.txt') or
+    FileExists(System.SysUtils.GetEnvironmentVariable('DLTESTER_PLANT_SILENCE') + '\always.txt')) then
+    Sleep(Cardinal(-1));
   if TDLOwnStation.HandleCommandLine(StatusExit) then
   begin
     System.ExitCode:= StatusExit;
@@ -1725,6 +1758,7 @@ begin
     TDUnitX.CheckCommandLine;
     TDLNameFilter.Install;  { --run names select whole segments, not a name prefix (DLT.NameFilter) }
     TDLRunNameFilter.Install; { --run:<name> exact / dot boundary, trailing * = prefix (SMALL171) }
+    TDLPartFilter.Install; { --part:2/5 runs one part of what the filters select (DLT.Parts) }
     TDLEmptyRun.Install;  { a name or category without a test is an error, not a pass }
     Runner:= TDUnitX.CreateRunner;
     Runner.UseRTTI:= True;

@@ -48,6 +48,7 @@ uses
   , DRagLint.Charts.Columns
   , DRagLint.Charts.Chain
   , DRagLint.Charts.Trace.FormA
+  , DRagLint.Charts.FormData
   ;
 
 const
@@ -164,6 +165,8 @@ type
     Routine     : string;
     /// <summary>Always 'by name': the assignment is not bound (E3).</summary>
     Grade       : string;
+    /// <summary>The file Line lies in: the unit with the assignment, or the form file.</summary>
+    Path        : string;
   end;
 
   /// <summary>The anchor of one target: graded steps, the dataset, the column or the reason it stops.</summary>
@@ -266,6 +269,14 @@ type
         Grade    : string;
         Reason   : string;
         StaleFile: string;
+      end;
+      { where a table name was read: Names holds every candidate, Table the one taken ('' = none or not decided) }
+      TTableSource = record
+        Names : TArray<string>;
+        Table : string;
+        Path  : string;
+        Line  : Integer;
+        Reason: string;
       end;
     var
     FIndex  : TChartsIndex;
@@ -402,6 +413,18 @@ type
     /// </remarks>
     procedure FollowDirectChain(const pCh: TDataSourceChain; const pDsText: string; pS1: TTraceItem; pR: TAnchorResult;
       const pCol: string);
+    { the dataset a form owns: a component of a form file, or a field of the class whose routine assigns it }
+    function MemberDataSet(const pWhere: string; out pDs: TTraceDataSet): Boolean;
+    function FollowOwnDataSet(const pDsText, pDfm: string; const pAssign: TDataSetSite; pHasAssign: Boolean;
+      pR: TAnchorResult; const pCol: string): Boolean;
+    { the table of a dataset, from the first source that names one }
+    function TableOfDataSet(const pDs: TTraceDataSet; const pCol: string): TTableSource;
+    function DesignerTable(const pDs: TTraceDataSet): TTableSource;
+    function CodeSqlTable(const pDs: TTraceDataSet): TTableSource;
+    function ConstantAfter(const pDs: TTraceDataSet; pLine: Integer): string;
+    function LoaderTable(const pDs: TTraceDataSet): TTableSource;
+    function BesideTable(const pDs: TTraceDataSet): TTableSource;
+    procedure AddDesignerWirings(const pDs: TTraceDataSet; const pEvents: TArray<string>; pList: TList<TEventWiring>);
   public
     /// <summary>Constructor.</summary>
     /// <param name="pIndex">The Delphi (CLIENT) index; not owned.</param>
@@ -519,6 +542,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ColumnFactNote(const pCs: TSqlColumnState; pSet: TSqlTableSet): string; static;
+    /// <summary>The component of a form file that a dataset field of the form's class stands for.</summary>
+    /// <param name="pDs">The dataset field.</param>
+    /// <param name="pForm">Receives the form, which the caller frees; nil when the result is nil.</param>
+    /// <returns>The component, owned by pForm; nil for a field that code creates.</returns>
+    function DesignerOf(const pDs: TTraceDataSet; out pForm: TFormDfm): TFormObject;
   end;
 
 /// <summary>SQL: the symbol alias is declared with a dataset class type.</summary>
@@ -587,7 +615,8 @@ function FieldVarSiteGrade(const pSite: TFieldVarWrite; const pDsName: string): 
 implementation
 
 uses
-  System.RegularExpressions
+  System.Generics.Defaults
+  , System.RegularExpressions
   , DRagLint.Charts.Text
   , DRagLint.Charts.Trace.Shim
   ;
@@ -610,6 +639,11 @@ const
   RE_FIELD_SIG = '(?i)^T\w*Field$';
   RE_READ = '(?i)\bread\s+([A-Za-z_][A-Za-z0-9_]*)';
   RE_SELF = '(?i)^Self\.';
+  RE_IDENTIFIER = '^[A-Za-z_]\w*$';
+  RE_TABLE_NAME = '^[A-Z][A-Z0-9_$]*$';
+  RE_TABLE_BY_NAME = '''[^'']*TABLE=''\s*\+\s*([A-Za-z_]\w*)\b(?!\s*[.(\[])';
+  RE_TABLE_PAYLOAD = '^(?:((?i:TABLE)=))?([A-Z][A-Z0-9_$]*)(?:\||$)';
+  PROP_DATASET = 'DataSet';
   RE_T_PREFIX = '(?i)^T';
   RE_BRACKET_PAIR = '\[([^\]]*)\]';
   SYM_COLS = 's.id AS id, s.name AS name, s.signature AS sig, s.start_line AS line, f.path AS path, s.file_id AS fid, s.parent_id AS pid';
@@ -825,35 +859,29 @@ begin
   pR.FieldName:= pCol;
   pR.Items.Add(NewTraceStep(KIND_STEP, 'BINDS ' + pDs.Name + ' : ' + pDs.TypeName, TraceAnchorText(pDs.FileName, pDs.Line), pBindGrade,
     '', pBindNote));
-  var Lit:= FWalker.DataSetTableLiterals(ChainOfDataSet(pDs));
-  if Length(Lit) <> 1 then
+  var Source:= TableOfDataSet(pDs, pCol);
+  if Source.Table = '' then
   begin
-    if Length(Lit) = 0 then
-      pR.Stop:= Format('no upper-case table-name literal shares a line with %s in %s -- the table cannot be inferred',
-        [pDs.Name, UnitNameOf(pDs.FileName)])
+    if Length(Source.Names) = 0 then
+      pR.Stop:= Format('no upper-case table-name literal shares a line with %s in %s, and neither the form file nor an SQL text of it names ' +
+        'a table -- the table cannot be inferred', [pDs.Name, UnitNameOf(pDs.FileName)])
     else
-    begin
-      var Names: TArray<string>:= [];
-      for var L in Lit do
-        Names:= Names + [L.Table];
-      pR.Stop:= Format('%d tables share a line with %s in %s (%s) -- cannot tell which', [Length(Lit), pDs.Name, UnitNameOf(pDs.FileName),
-        string.Join(', ', Names)]);
-    end;
+      pR.Stop:= Format('%d tables share a line with %s in %s (%s) -- cannot tell which', [Length(Source.Names), pDs.Name,
+        UnitNameOf(pDs.FileName), string.Join(', ', Source.Names)]);
     pR.StopAnchor:= TraceAnchorText(pDs.FileName, pDs.Line);
     Exit;
   end;
-  pR.Table:= Lit[0].Table;
+  pR.Table:= Source.Table;
   var Routine:= '';
-  var Encl:= FIndex.Query(Format('SELECT e.qualified_name AS q FROM refs r JOIN symbols e ON e.id = r.enclosing_symbol_id ' +
-    'WHERE r.file_id = %d AND r.start_line = %d AND r.name_text = ''%s'' LIMIT 1', [pDs.Fid, Lit[0].Line, TChartsIndex.SqlText(pDs.Name)]));
+  var Encl:= FIndex.Query(Format('SELECT e.qualified_name AS q FROM refs r JOIN symbols e ON e.id = r.enclosing_symbol_id JOIN files f ' +
+    'ON f.id = r.file_id WHERE f.path = ''%s'' AND r.start_line = %d LIMIT 1', [TChartsIndex.SqlText(Source.Path), Source.Line]));
   try
     if Encl.Count > 0 then
       Routine:= LastSegment(Encl[0].S('q'));
   finally
     Encl.Free;
   end;
-  pR.Items.Add(NewTraceStep(KIND_STEP, 'READS ' + pR.Table, TraceAnchorText(pDs.FileName, Lit[0].Line), GRADE_INFERRED, Routine,
-    Format('the table literal beside %s on %d line(s)', [pDs.Name, Lit[0].Lines])));
+  pR.Items.Add(NewTraceStep(KIND_STEP, 'READS ' + pR.Table, TraceAnchorText(Source.Path, Source.Line), GRADE_INFERRED, Routine, Source.Reason));
   if pCol = '' then
   begin
     pR.Stop:= pDs.Name + ' reaches ' + pR.Table + ' but the selection binds no column';
@@ -862,6 +890,13 @@ begin
   end;
   pR.Column:= UpperCase(pCol);
   pR.TableColumn:= pR.Table + '.' + pR.Column;
+  if Length(FSet.Names) = 0 then
+  begin
+    { one index and no SQL scripts in it: the field name of the binding is all there is to know the column by }
+    pR.Items.Add(NewTraceStep(KIND_STEP, 'READS ' + pR.TableColumn, pR.Items.Last.Anchor, GRADE_INFERRED, '',
+      'the field of the binding, not checked: no SQL-script index was given', ASK_COLUMN));
+    Exit;
+  end;
   var Cs:= SqlColumnState(FCatalog, FSet, pR.Table, pCol, TServerSqlHit.None, '');
   if Cs.IsColumn then
     pR.Items.Add(NewTraceStep(KIND_STEP, 'READS ' + pR.TableColumn, TraceAnchorText(Cs.Path, Cs.Line), GRADE_INFERRED, '',
@@ -940,6 +975,308 @@ begin
   end;
 end;
 
+function TTraceAnchorResolver.DesignerOf(const pDs: TTraceDataSet; out pForm: TFormDfm): TFormObject;
+begin
+  Result:= nil;
+  pForm:= nil;
+  var ClassName_:= '';
+  var Cls:= FIndex.Query('SELECT s.name AS n FROM symbols s WHERE s.id = ' + IntToStr(pDs.ClassId));
+  try
+    if Cls.Count > 0 then
+      ClassName_:= Cls[0].S('n');
+  finally
+    Cls.Free;
+  end;
+  var Fid:= FindFormFile(FIndex, ClassName_);
+  if Fid < 0 then
+    Exit;
+  pForm:= LoadFormDfm(FIndex, Fid);
+  if (pForm <> nil) and SameText(pForm.RootClass, ClassName_) then
+    Result:= pForm.Find(pDs.Name);
+  if Result = nil then
+    FreeAndNil(pForm);
+end;
+
+function TTraceAnchorResolver.MemberDataSet(const pWhere: string; out pDs: TTraceDataSet): Boolean;
+begin
+  pDs:= Default(TTraceDataSet);
+  var Rows:= FIndex.Query('SELECT ' + SYM_COLS + ' FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind = ''field'' AND ' + pWhere);
+  try
+    Result:= Rows.Count = 1;
+    if Result then
+      pDs:= DataSetOfRow(Rows[0]);
+  finally
+    Rows.Free;
+  end;
+end;
+
+{ The commonest shape of an older program: the dataset stands on the form (the data source names it in the form file), or it is a field of
+  the form that code creates and assigns. The class of the dataset is a library class, so the chain over project classes ends there. }
+function TTraceAnchorResolver.FollowOwnDataSet(const pDsText, pDfm: string; const pAssign: TDataSetSite;  // dl:ok too-many-exit-points@3924 -- a guard clause per case that is no own dataset
+  pHasAssign: Boolean; pR: TAnchorResult; const pCol: string): Boolean;
+begin
+  var D: TTraceDataSet;
+  if pHasAssign then
+  begin
+    var Rhs:= TRegEx.Replace(pAssign.Rhs.Trim, RE_SELF, '');
+    if not TRegEx.IsMatch(Rhs, RE_IDENTIFIER) then
+      Exit(False);
+    var Quoted:= TChartsIndex.SqlText(Rhs);
+    Result:= MemberDataSet(Format('UPPER(s.name) = UPPER(''%s'') AND s.parent_id = (SELECT e.parent_id FROM symbols e WHERE e.id = %d) ' +
+      'AND NOT EXISTS (SELECT 1 FROM symbols v WHERE v.parent_id = %1:d AND UPPER(v.name) = UPPER(''%0:s''))', [Quoted, pAssign.Eid]), D);
+    if not Result then
+      Exit;
+    pR.Items.Add(NewTraceStep(KIND_STEP, Format('SETS %s.DataSet := %s', [pDsText, Rhs]), TraceAnchorText(pAssign.Path, pAssign.Line), '',
+      LastSegment(pAssign.Routine)));
+    CompleteAnchorFromDataSet(pR, D, pCol, '', BIND_NOTE);
+    Exit;
+  end;
+  Result:= False;
+  var Dot:= pDsText.LastIndexOf('.');
+  var Form:= LoadFormDfm(FIndex, if Dot > 0 then FindFormFile(FIndex, pDsText.Substring(0, Dot)) else FindFormFile(FIndex, pDfm));
+  if Form = nil then
+    Exit;
+  try
+    var Source:= Form.Find(LastSegment(pDsText));
+    var Named:= if Source <> nil then Source.Value(PROP_DATASET).Trim else '';
+    if Named = '' then
+      Exit;
+    var OwnerClass:= Form.RootClass;
+    Dot:= Named.LastIndexOf('.');
+    if Dot > 0 then
+    begin
+      var Module:= LoadFormDfm(FIndex, FindFormFile(FIndex, Named.Substring(0, Dot)));
+      try
+        OwnerClass:= if Module <> nil then Module.RootClass else '';
+      finally
+        Module.Free;
+      end;
+    end;
+    Result:= MemberDataSet(Format('UPPER(s.name) = UPPER(''%s'') AND s.parent_id IN (SELECT c.id FROM symbols c WHERE c.kind = ''class'' ' +
+      'AND UPPER(c.name) = UPPER(''%s''))', [TChartsIndex.SqlText(LastSegment(Named)), TChartsIndex.SqlText(OwnerClass)]), D);
+    if not Result then
+      Exit;
+    pR.Items.Add(NewTraceStep(KIND_STEP, Format('SETS %s.DataSet := %s', [pDsText, Named]),
+      TraceAnchorText(Form.Path, DfmPropertyLine(FIndex, Form, Source, PROP_DATASET)), '', '', 'in the form file'));
+    CompleteAnchorFromDataSet(pR, D, pCol, '', BIND_NOTE);
+  finally
+    Form.Free;
+  end;
+end;
+
+{ the form file states the table of a dataset by a table property or by its SQL }
+function TTraceAnchorResolver.DesignerTable(const pDs: TTraceDataSet): TTableSource;
+const
+  STATING: array[0..6] of string = ('UpdateOptions.UpdateTableName', 'UpdateTableName', 'TableName', 'SQL.Strings', 'SelectSQL.Strings', 'SQL',
+    'SelectSQL');
+begin
+  Result:= Default(TTableSource);
+  var Form: TFormDfm;
+  var Obj:= DesignerOf(pDs, Form);
+  try
+    if Obj = nil then
+      Exit;
+    for var Prop in STATING do
+    begin
+      var Text:= Obj.Value(Prop);
+      if Text = '' then
+        Continue;
+      if Prop.Contains('SQL') then
+        Result.Names:= SqlTablesOf(Text)
+      else
+        Result.Names:= [TableKeyOf(Text)];
+      if Length(Result.Names) = 0 then
+        Continue;
+      Result.Path:= Form.Path;
+      Result.Line:= DfmPropertyLine(FIndex, Form, Obj, Prop);
+      Result.Reason:= Format('%s of %s in the form file', [Prop.Replace('.Strings', ''), pDs.Name]);
+      Exit;
+    end;
+  finally
+    Form.Free;
+  end;
+end;
+
+{ an SQL text that code gives the dataset: the literals of a statement that starts on a line naming it }
+function TTraceAnchorResolver.CodeSqlTable(const pDs: TTraceDataSet): TTableSource;
+begin
+  Result:= Default(TTableSource);
+  var Starts:= FIndex.Query(Format('SELECT DISTINCT r.start_line AS line FROM refs r WHERE r.file_id = %d AND (r.receiver_text = ''%s'' OR ' +
+    'r.receiver_text = ''Self.%1:s'') AND r.name_text IN (''SQL'', ''SelectSQL'', ''CommandText'', ''Open'', ''TableName'') ORDER BY r.start_line',
+    [pDs.Fid, TChartsIndex.SqlText(pDs.Name)]));
+  try
+    if (Starts.Count = 0) or not FReader.SourceFresh(pDs.FileName) then
+      Exit;
+    var Lines:= FReader.StrippedSourceLines(FReader.ReadPath(pDs.FileName));
+    for var S in Starts do
+    begin
+      var First:= S.I('line');
+      var Last:= First;
+      while (Last < Length(Lines)) and not Lines[Last - 1].Contains(';') do
+        Inc(Last);
+      var Text:= '';
+      var Lits:= FIndex.Query(Format('SELECT text AS t FROM string_literals WHERE file_id = %d AND start_line BETWEEN %d AND %d AND kind IN ' +
+        '(''literal'', ''format'') ORDER BY start_line, start_col', [pDs.Fid, First, Last]));
+      try
+        for var L in Lits do
+          Text:= Text + ' ' + L.S('t');  // dl:ok concat-in-loop@3eab -- the few literals of one statement
+      finally
+        Lits.Free;
+      end;
+      for var T in SqlTablesOf(Text) do
+      begin
+        if Length(Result.Names) = 0 then
+        begin
+          Result.Path:= pDs.FileName;
+          Result.Line:= First;
+          Result.Reason:= 'the SQL text given to ' + pDs.Name;
+        end;
+        if not TArray.Contains<string>(Result.Names, T) then
+          Result.Names:= Result.Names + [T];
+      end;
+    end;
+  finally
+    Starts.Free;
+  end;
+end;
+
+{ the text of the constant in `'TABLE=' + SOME_TABLE` on a line; '' for a variable, or when the index has two different ones of that name }
+function TTraceAnchorResolver.ConstantAfter(const pDs: TTraceDataSet; pLine: Integer): string;
+begin
+  Result:= '';
+  if not FReader.SourceFresh(pDs.FileName) then
+    Exit;
+  var Lines:= SplitLines(ReadLatin1(FReader.ReadPath(pDs.FileName)));
+  if (pLine < 1) or (pLine > Length(Lines)) then
+    Exit;
+  var M:= TRegEx.Match(Lines[pLine - 1], RE_TABLE_BY_NAME);
+  if not M.Success then
+    Exit;
+  var Rows:= FIndex.Query(Format('SELECT DISTINCT sl.text AS t, (s.file_id = %d) AS mine FROM symbols s JOIN string_literals sl ON sl.file_id = s.file_id ' +
+    'AND sl.start_line = s.start_line WHERE s.kind = ''const'' AND s.name = ''%s'' ORDER BY mine DESC', [pDs.Fid, TChartsIndex.SqlText(M.Groups[1].Value)]));
+  try
+    if (Rows.Count = 1) or ((Rows.Count > 1) and (Rows[0].I('mine') = 1) and (Rows[1].I('mine') = 0)) then
+      Result:= UpperCase(Rows[0].S('t'));
+  finally
+    Rows.Free;
+  end;
+  if not TRegEx.IsMatch(Result, RE_TABLE_NAME) then
+    Result:= '';
+end;
+
+{ a routine of the class that fills the dataset from a stream names the table in what it asks for: 'ORDERS' or 'TABLE=ORDERS' }
+function TTraceAnchorResolver.LoaderTable(const pDs: TTraceDataSet): TTableSource;
+begin
+  Result:= Default(TTableSource);
+  var Rows:= FIndex.Query(Format('SELECT sl.text AS t, sl.start_line AS line FROM refs r JOIN symbols e ON e.id = r.enclosing_symbol_id JOIN ' +
+    'string_literals sl ON sl.file_id = r.file_id AND sl.kind = ''literal'' AND sl.start_line BETWEEN e.impl_start_line AND e.impl_end_line ' +
+    'WHERE r.file_id = %d AND r.kind = ''call'' AND r.name_text = ''LoadFromStream'' AND r.receiver_text IN (''%s'', ''Self.%1:s'') ' +
+    'ORDER BY sl.start_line, sl.start_col', [pDs.Fid, TChartsIndex.SqlText(pDs.Name)]));
+  try
+    { 'TABLE=' + SOME_TABLE: the request names its table by a constant; the other literals of the routine are not it }
+    var Named:= '';
+    var IsOpen:= False;
+    for var R in Rows do
+      if R.S('t').EndsWith('TABLE=') then
+      begin
+        IsOpen:= True;
+        if Named = '' then
+          Named:= ConstantAfter(pDs, R.I('line'));
+        if (Named <> '') and (Length(Result.Names) = 0) then
+        begin
+          Result.Names:= [Named];
+          Result.Path:= pDs.FileName;
+          Result.Line:= R.I('line');
+          Result.Reason:= 'the table named in the request that fills ' + pDs.Name;
+        end;
+      end;
+    if IsOpen then
+      Exit;
+    for var R in Rows do
+    begin
+      var M:= TRegEx.Match(R.S('t'), RE_TABLE_PAYLOAD);  // dl:ok regex-created-in-loop@fcb7 -- the literals of one routine
+      if not M.Success then
+        Continue;
+      var T:= M.Groups[2].Value;
+      if (FSet.Table(T) = nil) and ((Length(FSet.Names) > 0) or (M.Groups[1].Value = '')) then
+        Continue;
+      if Length(Result.Names) = 0 then
+      begin
+        Result.Path:= pDs.FileName;
+        Result.Line:= R.I('line');
+        Result.Reason:= 'the table named in the request that fills ' + pDs.Name;
+      end;
+      if not TArray.Contains<string>(Result.Names, T) then
+        Result.Names:= Result.Names + [T];
+    end;
+  finally
+    Rows.Free;
+  end;
+end;
+
+function TTraceAnchorResolver.TableOfDataSet(const pDs: TTraceDataSet; const pCol: string): TTableSource;
+begin
+  Result:= DesignerTable(pDs);
+  if Length(Result.Names) = 0 then
+  begin
+    var Lit:= FWalker.DataSetTableLiterals(ChainOfDataSet(pDs));
+    for var L in Lit do
+      Result.Names:= Result.Names + [L.Table];
+    if Length(Lit) > 0 then
+    begin
+      Result.Path:= pDs.FileName;
+      Result.Line:= Lit[0].Line;
+      Result.Reason:= Format('the table literal beside %s on %d line(s)', [pDs.Name, Lit[0].Lines]);
+    end;
+  end;
+  if Length(Result.Names) = 0 then
+    Result:= CodeSqlTable(pDs);
+  if Length(Result.Names) = 0 then
+    Result:= LoaderTable(pDs);
+  if (Length(Result.Names) = 0) and (Length(FSet.Names) = 0) then
+    Result:= BesideTable(pDs);
+  if Length(Result.Names) = 1 then
+    Result.Table:= Result.Names[0]
+  else if pCol <> '' then
+  begin
+    { a query over several tables: the one that has the column, when it is the only one }
+    var Having: TArray<string>:= [];
+    for var N in Result.Names do
+      if (FSet.Table(N) <> nil) and SqlColumnState(FCatalog, FSet, N, pCol, TServerSqlHit.None, '').IsColumn then
+        Having:= Having + [N];
+    if Length(Having) = 1 then
+    begin
+      Result.Table:= Having[0];
+      Result.Reason:= Format('%s, and of %s only %s has the column %s', [Result.Reason, string.Join(', ', Result.Names), Having[0], UpperCase(pCol)]);
+    end;
+  end;
+end;
+
+{ without SQL scripts any upper-case literal could be a table: only one passed together with the dataset to a routine of the project counts }
+function TTraceAnchorResolver.BesideTable(const pDs: TTraceDataSet): TTableSource;
+begin
+  Result:= Default(TTableSource);
+  var Rows:= FIndex.Query(Format('SELECT sl.text AS t, sl.start_line AS line FROM string_literals sl WHERE sl.file_id = %d AND sl.kind = ''literal'' ' +
+    'AND EXISTS (SELECT 1 FROM refs r WHERE r.file_id = sl.file_id AND r.start_line = sl.start_line AND r.name_text = ''%s'' AND r.start_col > ' +
+    '(SELECT MIN(c.start_col) FROM refs c JOIN call_edges ce ON ce.ref_id = c.id WHERE c.file_id = sl.file_id AND c.start_line = sl.start_line ' +
+    'AND c.kind = ''call'')) ORDER BY sl.start_line, sl.start_col', [pDs.Fid, TChartsIndex.SqlText(pDs.Name)]));
+  try
+    for var R in Rows do
+      if TRegEx.IsMatch(R.S('t'), RE_TABLE_NAME) and not TArray.Contains<string>(Result.Names, R.S('t')) then  // dl:ok regex-created-in-loop@5191 -- the literals beside one dataset
+      begin
+        if Length(Result.Names) = 0 then
+        begin
+          Result.Path:= pDs.FileName;
+          Result.Line:= R.I('line');
+          Result.Reason:= Format('the literal passed together with %s', [pDs.Name]);
+        end;
+        Result.Names:= Result.Names + [R.S('t')];
+      end;
+  finally
+    Rows.Free;
+  end;
+end;
+
 { the datasource chain that did not dangle: its hops, then the dataset field named by the assignment's right-hand side }
 procedure TTraceAnchorResolver.FollowDirectChain(const pCh: TDataSourceChain; const pDsText: string; pS1: TTraceItem; pR: TAnchorResult;
   const pCol: string);
@@ -969,6 +1306,8 @@ begin
     end;
   if not HasAssign or not pCh.RhsType.Present or (pCh.RhsType.TypePath = '') then
   begin
+    if FollowOwnDataSet(pDsText, pCh.FormFile, A0, HasAssign, pR, pCol) then
+      Exit;
     pR.Stop:= if pCh.StopReason <> '' then pCh.StopReason
       else Format('the datasource %s names no dataset field this index can follow (chain grade %s)', [pDsText, pCh.Grade]);
     pR.StopAnchor:= pS1.Anchor;
@@ -1376,6 +1715,44 @@ begin
   end;
 end;
 
+{ the handlers the form file wires: `AfterPost = OrdersAfterPost` below the dataset }
+procedure TTraceAnchorResolver.AddDesignerWirings(const pDs: TTraceDataSet; const pEvents: TArray<string>; pList: TList<TEventWiring>);
+begin
+  var Form: TFormDfm;
+  var Obj:= DesignerOf(pDs, Form);
+  try
+    if Obj = nil then
+      Exit;
+    for var Event in pEvents do
+    begin
+      var Handler:= Obj.Value(Event);
+      if Handler = '' then
+        Continue;
+      var H:= FIndex.Query('SELECT s.id AS id, s.qualified_name AS q, s.impl_start_line AS istart, f.path AS path FROM symbols s ' +
+        'JOIN files f ON f.id = s.file_id WHERE s.parent_id = ' + IntToStr(pDs.ClassId) + ' AND UPPER(s.name) = UPPER(''' + TChartsIndex.SqlText(Handler) +
+        ''') AND s.kind = ''method'' AND s.impl_start_line > 0');
+      try
+        if H.Count <> 1 then
+          Continue;
+        var W:= Default(TEventWiring);
+        W.Line:= DfmPropertyLine(FIndex, Form, Obj, Event);
+        W.Event:= Event;
+        W.Handler:= Handler;
+        W.HandlerId:= H[0].I('id');
+        W.HandlerShort:= ShortName(H[0].S('q'), UnitNameOf(H[0].S('path')));
+        W.HandlerImpl:= H[0].I('istart');
+        W.HandlerPath:= H[0].S('path');
+        W.Path:= Form.Path;
+        pList.Add(W);
+      finally
+        H.Free;
+      end;
+    end;
+  finally
+    Form.Free;
+  end;
+end;
+
 function TTraceAnchorResolver.EventWiring(const pDs: TTraceDataSet; const pEvents: TArray<string>): TArray<TEventWiring>;
 begin
   var Events: TArray<string>:= pEvents;
@@ -1411,6 +1788,7 @@ begin
           W.HandlerPath:= H[0].S('path');
           W.Routine:= LastSegment(R.S('routine'));
           W.Grade:= GRADE_BY_NAME;
+          W.Path:= pDs.FileName;
           Out_.Add(W);
         finally
           H.Free;
@@ -1419,6 +1797,7 @@ begin
     finally
       Rows.Free;
     end;
+    AddDesignerWirings(pDs, Events, Out_);
     Result:= Out_.ToArray;
   finally
     Out_.Free;

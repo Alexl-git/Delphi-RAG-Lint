@@ -21,7 +21,7 @@ begin
   DemoAuditInit;
   try
     DemoConfigLoad('staging');
-    GSession := DemoSessionOpen('alexanderl');
+    GSession := DemoSessionOpen('someone');
     try
       DemoLogSession(GSession, llWarn, 'unit graph contains a cycle');
     finally

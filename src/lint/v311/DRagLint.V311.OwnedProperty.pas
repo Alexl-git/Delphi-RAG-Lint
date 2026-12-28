@@ -7,7 +7,8 @@ unit DRagLint.V311.OwnedProperty;
   the field itself, or its setter stores its parameter there.
 
   SILENT when the setter frees something or calls Assign, and when a condition decides about the creation or the release
-  (`if FOwnsList then`). A condition on the field itself (`if Assigned(FList) then`) does not count. }
+  (`if FOwnsList then`). A condition on the field itself (`if Assigned(FList) then`) does not count. Silent also for a setter that
+  field-object-overwritten reports in the same run: one place, one finding. }
 
 interface
 
@@ -33,6 +34,8 @@ uses
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
+  , DRagLint.V151.Api
+  , DRagLint.V171.RuleRes  // dl:unit DRagLint.V171.RuleRes accepted -- asks field-object-overwritten, by its id, what it reports in a file
   , DRagLint.V270.CallPaths
   , DRagLint.Query.Flow.Scope
   ;
@@ -52,6 +55,8 @@ type
   strict private
     FMembers: TClassMembers;
     FScope: TFlowScope;
+    FOlder: TDictionary<string, TArray<TLintFinding>>;  { file -> what field-object-overwritten reports }
+    function IsReported(const ASetter: TMemberUse; ASetterId: Int64): Boolean;
     function KindOf(AClassId, ARoutineId: Int64; out AName: string): string;
     function RoutineAt(const AUse: TMemberUse; out ARoutine: TPathRoutine; out ANode: TTSNode): Boolean;
     function IsCreate(ARoutine: TPathRoutine; const ANode: TTSNode): Boolean;
@@ -60,6 +65,7 @@ type
     function SetterField(const AProperty: TClassProperty; out AField: TFlowMember; out AAt: TMemberUse): Boolean;
   public
     constructor Create(AMembers: TClassMembers);
+    destructor Destroy; override;
     function Run: TArray<TLintFinding>;
   end;
 
@@ -68,6 +74,31 @@ begin
   inherited Create;
   FMembers:= AMembers;
   FScope:= AMembers.Scope;
+  FOlder:= TDictionary<string, TArray<TLintFinding>>.Create;
+end;
+
+destructor TOwnedRun.Destroy;
+begin
+  FOlder.Free;
+  inherited;
+end;
+
+{ field-object-overwritten is on in this run and reports the assignment in the setter. }
+function TOwnedRun.IsReported(const ASetter: TMemberUse; ASetterId: Int64): Boolean;
+var
+  LRoutine: TPathRoutine;
+  LFound: TArray<TLintFinding>;
+begin
+  Result:= False;
+  var LRun: TV151ProjectCtx:= FScope.Paths.Ctx;
+  if not LRun.Wants(RULE_FIELD_OVERWRITTEN) or not FScope.Paths.Find(ASetterId, LRoutine) then Exit;
+  if not FOlder.TryGetValue(ASetter.Path, LFound) then
+  begin
+    LFound:= TV171RuleResRules.CheckFile(TV151FileCtx.Make(ASetter.Path, LRun.Cfg, LRun.Store, FScope.FileIdOf(LRoutine), LRun.LibStore, RULE_FIELD_OVERWRITTEN));
+    FOlder.Add(ASetter.Path, LFound);
+  end;
+  for var LFinding: TLintFinding in LFound do
+    if LFinding.StartLine = ASetter.Line then Exit(True);
 end;
 
 { constructor, destructor ... when the routine belongs to the class itself; '' for any other. }
@@ -188,6 +219,7 @@ begin
     end
     else if not SetterField(LProperty, LField, LAt) then Continue;
     if not IsOwned(LProperty, LField.Id, LField.Name, LCreator, LReleaser) then Continue;
+    if not LProperty.WritesField and IsReported(LAt, LProperty.WriteId) then Continue;
     Result:= Result + [FMembers.Finding(RULE_OWNED_PROPERTY, V210_WARNING, LAt, if LProperty.WritesField then LProperty.Name else LField.Name,
       LProperty.ClassName + '.' + LProperty.Name, Format(MSG, [LProperty.ClassName, LProperty.Name, LField.Name, LCreator, LReleaser]))];
   end;

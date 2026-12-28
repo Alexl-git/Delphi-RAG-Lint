@@ -11,7 +11,7 @@ A wrong and a right example of each rule: `drag-lint explain <id>`.
 
 | Rule | Severity | Default | Reports in 25 sets of source | Read | Right |
 |---|---|---|---|---|---|
-| `command-does-nothing` | warning | ON | 610 | 55 | 48 |
+| `command-does-nothing` | warning | ON | 620 | 65 | 52 |
 | `dfm-default-caption` | hint | ON | 318 | 62 | 62 |
 | `input-text-not-checked` | hint | ON | 136 | 44 | 38 |
 | `message-box-in-loop` | hint | ON | 97 | 36 | 29 |
@@ -52,9 +52,10 @@ text or the result, or when the handler of the button sets `ModalResult`.
 ### command-does-nothing
 
 A button, a tool button or a menu item has no click event, no `Action`, no `ModalResult`, no submenu, and no line of code names it. The rule works for `lint`
-too. Silent for a form where no command works at all (a drawing of a form), for a hidden command and for a grey menu item, which is a heading. Silent also for a menu item that only
-keeps a check mark, and for a bar item that no bar shows.
-[`unconnected-control`](v152-unconn-rules) says the same of input controls; up to 2.10 it also reported the commands.
+too. Silent for a form where no command works at all (a drawing of a form), for a hidden command and for a grey menu item, which is a heading. Silent also for a menu item that
+checks itself (`AutoCheck`; `RadioItem` alone changes nothing on a click), and for a bar item that no bar shows.
+[`unconnected-control`](v152-unconn-rules) says the same of input controls; up to 2.10 it also reported the commands, and a review
+mark written then, `dl:ok unconnected-control`, still covers a button or a menu item.
 
 ### dfm-control-never-on
 
@@ -79,6 +80,7 @@ The user can make the window larger, but its largest control (a grid, a list, a 
 
 The form was saved on a second monitor: `Left` or `Top` lies outside one screen, and `Position` is `poDesigned`. The VCL does not move such a form back. Silent when code or a
 component restores the position.
+When `dfm-dialog-position` reports the same form (a dialog opened with `ShowModal`), only that finding stays: one `Position` repairs both.
 
 ### dfm-form-not-scaled
 
@@ -91,6 +93,8 @@ reported: the VCL scales each of them for itself.
 
 `StrToInt(Edit1.Text)`, also for floating-point numbers, dates and currency, with no `try..except` around it and no test of the text before it. Silent
 for an edit that takes digits only, for a key filter, and for a control the user cannot type into.
+The older, wider rule [`unchecked-conversion`](v151-rtlstr-rules) (off by default) leaves these places to this rule when both are on, and reports them itself when this one is
+off. A review mark that names `unchecked-conversion` is valid for both.
 
 ### item-index-not-checked
 

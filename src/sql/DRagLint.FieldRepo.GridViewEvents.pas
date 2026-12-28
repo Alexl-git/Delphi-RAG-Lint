@@ -307,6 +307,7 @@ procedure ApplyViewEventChange(pConn: TFDConnection; const pChange: TFrViewEvent
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.StrUtils,
   System.RegularExpressions,
   Data.DB,
@@ -391,7 +392,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pConn;
-    VQuery.Open(SQL_LOAD, [pFormName, pViewName]);
+    OpenWide(VQuery, SQL_LOAD, [pFormName, pViewName]);
     while not VQuery.Eof do
     begin
       VEvent.FormName := VQuery.Fields[COL_FORM].AsString;
@@ -410,7 +411,7 @@ end;
 
 procedure DeleteViewEvent(pConn: TFDConnection; const pEvent: TFrViewEvent);
 begin
-  pConn.ExecSQL(SQL_DELETE, [pEvent.FormName, pEvent.ViewName, pEvent.Event]);
+  ExecWide(pConn, SQL_DELETE, [pEvent.FormName, pEvent.ViewName, pEvent.Event]);
 end;
 
 procedure SaveViewEvent(pConn: TFDConnection; const pEvent: TFrViewEvent);

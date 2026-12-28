@@ -595,6 +595,7 @@ begin
     TStudioEnv.RsvarsBat raises EStudioNotFound when no Studio resolves at all,
     which is the correct outcome here -- there is nothing to compile with. }
   if RsVars = '' then RsVars:= TStudioEnv.RsvarsBat;
+  TStudioEnv.PreferCompiler64(RsVars);
 
   { RAD Studio's DCC msbuild task rejects a lower-case platform ("Platform not
     supported:win32", MSB4018) before dcc even runs -- it wants the exact-case
@@ -642,12 +643,12 @@ begin
     begin
       { -B: full build, recompiling every unit so DCC re-emits hints even for
         units it would otherwise treat as already up to date. }
-      Cmd:= Format('cmd.exe /c "call "%s" && dcc64 -B -Q "%s" 2>&1"', [RsVars, ATarget]);
+      Cmd:= Format('cmd.exe /c "call "%s" && %s -B -Q "%s" 2>&1"', [RsVars, TStudioEnv.CompilerCommand(RsVars, 'dcc64'), ATarget]);
     end
     else
     begin
       { -Q quiet, no -B: incremental compile (reuse DCUs), not build-all-units. }
-      Cmd:= Format('cmd.exe /c "call "%s" && dcc64 -Q "%s" 2>&1"', [RsVars, ATarget]);
+      Cmd:= Format('cmd.exe /c "call "%s" && %s -Q "%s" 2>&1"', [RsVars, TStudioEnv.CompilerCommand(RsVars, 'dcc64'), ATarget]);
     end;
   end;
 

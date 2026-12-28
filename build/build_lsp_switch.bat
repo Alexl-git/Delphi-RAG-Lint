@@ -5,7 +5,7 @@ REM Win64 on purpose, like every other drag-lint process except the design-time
 REM BPL: the BPL has no choice (the IDE is 32-bit), everything else is decoupled
 REM over pipes and stays 64-bit so index size and RAM are never the constraint.
 setlocal
-set RSVARS="C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+set RSVARS="%~dp0rsvars64.bat"
 call %RSVARS%
 if errorlevel 1 exit /b 1
 

@@ -1903,8 +1903,8 @@ begin
     if (AClasses[Block].FromClass.RootType = '') or (GlyphReaderIndexFor(AClasses[Block].FromClass) >= 0) then Continue;
     E        := Default(TRuleError);
     E.LineNo := R.LineNo;
-    E.Message:= Format('link %s <- %s: no glyph-count reader for %s -- investigate the class and add it to ' +
-      'docs\GLYPH-CLASSES.md and the engine''s class table before writing a G-rule',
+    E.Message:= Format('link %s <- %s: no glyph-count reader for %s: this version does not know how the class ' +
+      'counts its glyphs, so no G-rule can use it -- please report the class at https://github.com/Alexl-git/Delphi-RAG-Lint/issues',
       [R.ToPath, R.FromPath, AClasses[Block].FromClass.QName]);
     Result:= Result + [E];
   end;

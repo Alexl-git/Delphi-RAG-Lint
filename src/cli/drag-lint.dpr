@@ -68,7 +68,9 @@ uses
   EAppConsole,
   EDialogConsole,
   EFileMemory,
+  DRagLint.Core.EurekaLogStart in '..\core\DRagLint.Core.EurekaLogStart.pas', { directly before ExceptionLog7: no thread at the start }
   ExceptionLog7,
+  DRagLint.Core.EurekaLogStarted in '..\core\DRagLint.Core.EurekaLogStarted.pas', { directly behind it }
   {$ENDIF DL_EUREKALOG}
   System.SysUtils,
   TreeSitter in '..\..\third_party\delphi-tree-sitter\TreeSitter.pas',
@@ -96,6 +98,7 @@ uses
   DRagLint.Core.ProtocolReg in '..\core\DRagLint.Core.ProtocolReg.pas',
   DragLint.Plugin.OpenSourcePath in '..\delphi-plugin\DragLint.Plugin.OpenSourcePath.pas',
   DRagLint.Storage.Schema in '..\storage\DRagLint.Storage.Schema.pas',
+  DRagLint.Sql.WideBind in '..\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.Storage.SQLite in '..\storage\DRagLint.Storage.SQLite.pas',
   DRagLint.Storage.FastRows in '..\storage\DRagLint.Storage.FastRows.pas',
   DRagLint.Storage.ProtocolCommands in '..\storage\DRagLint.Storage.ProtocolCommands.pas',
@@ -1110,6 +1113,9 @@ uses
   DRagLint.Charts.Q.ValueFlow in '..\charts\DRagLint.Charts.Q.ValueFlow.pas', { v156 FB-1 }
   DRagLint.Charts.Trace.FormA in '..\charts\DRagLint.Charts.Trace.FormA.pas',
   DRagLint.Charts.Trace.Shim in '..\charts\DRagLint.Charts.Trace.Shim.pas',
+  DRagLint.Charts.Trace.Payload in '..\charts\DRagLint.Charts.Trace.Payload.pas',
+  DRagLint.Charts.CallCond in '..\charts\DRagLint.Charts.CallCond.pas',
+  DRagLint.Charts.Trace.Branches in '..\charts\DRagLint.Charts.Trace.Branches.pas',
   DRagLint.Charts.Trace.Anchor in '..\charts\DRagLint.Charts.Trace.Anchor.pas',
   DRagLint.Charts.Trace.Calc in '..\charts\DRagLint.Charts.Trace.Calc.pas',
   DRagLint.Charts.Trace.Walk in '..\charts\DRagLint.Charts.Trace.Walk.pas',
@@ -1251,6 +1257,7 @@ uses
   DRagLint.V311.DatasetFields in '..\lint\v311\DRagLint.V311.DatasetFields.pas',
   DRagLint.V311.OwnedProperty in '..\lint\v311\DRagLint.V311.OwnedProperty.pas',
   DRagLint.V311.ScanRules in '..\lint\v311\DRagLint.V311.ScanRules.pas',
+  DRagLint.V311.SelfCopy in '..\lint\v311\DRagLint.V311.SelfCopy.pas',
   DRagLint.V311.SilentEvent in '..\lint\v311\DRagLint.V311.SilentEvent.pas',
   DRagLint.V311.SwappedArguments in '..\lint\v311\DRagLint.V311.SwappedArguments.pas',
   DRagLint.V311.CallFacts in '..\lint\v311\DRagLint.V311.CallFacts.pas',

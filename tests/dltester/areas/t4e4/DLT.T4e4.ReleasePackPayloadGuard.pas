@@ -134,7 +134,7 @@ begin
   Result:= 'setup has ' + pWhat;
 end;
 
-/// <summary>The runner's literal `Join-Path $repo "..."` paths of the pack script that check 1 looks at, sorted and unique, with the run-time ones (a $ in them, or an .exe) dropped, and the WWW\ ones when the local WWW repo is absent (the runner skips them, named).</summary>
+/// <summary>The runner's literal `Join-Path $repo "..."` paths of the pack script that check 1 looks at, sorted and unique, with the run-time ones (a $ in them, or an .exe) dropped. The WWW\ ones stay in the list when the local WWW repo is absent: their check says SKIP (a check that came and went with an untracked folder made the check list red).</summary>
 function PackPaths: TArray<string>;
 begin
   Result:= nil;
@@ -146,8 +146,7 @@ begin
     for var M: TMatch in TRegEx.Matches(TFile.ReadAllText(TDLPaths.Repo(PACK_REL)), 'Join-Path\s+\$repo\s+"([^"]+)"') do
       Names.Add(M.Groups[1].Value);
     for var P: string in Names do
-      if not ContainsStr(P, '$') and not P.EndsWith('.exe', True)
-        and not (P.StartsWith('WWW\', True) and not TDirectory.Exists(TDLPaths.Repo('WWW'))) then
+      if not ContainsStr(P, '$') and not P.EndsWith('.exe', True) then
         Result:= Result + [P];
   finally
     Names.Free;
@@ -331,7 +330,9 @@ begin
     for var P: string in PackPaths do
     begin
       var Full: string:= TDLPaths.Repo(P);
-      if ContainsStr(P, '*') or ContainsStr(P, '?') then
+      if P.StartsWith('WWW\', True) and not TDirectory.Exists(TDLPaths.Repo('WWW')) then
+        FRec.Add(PathId(P), True, 'SKIP: the WWW repository is not in this checkout')
+      else if ContainsStr(P, '*') or ContainsStr(P, '?') then
         FRec.Add(PathId(P), (TDirectory.Exists(ExtractFileDir(Full))) and (Length(TDirectory.GetFiles(ExtractFileDir(Full), ExtractFileName(Full))) > 0), 'wildcard matched nothing')
       else
         FRec.Add(PathId(P), TFile.Exists(Full) or TDirectory.Exists(Full), 'no such file in the repo');

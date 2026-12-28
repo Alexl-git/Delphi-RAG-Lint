@@ -32,7 +32,9 @@ uses
   EMapWin32,
   EAppVCL,
   EDialogWinAPIEurekaLogDetailed,
+  DRagLint.Core.EurekaLogStart in '..\..\core\DRagLint.Core.EurekaLogStart.pas', { directly before ExceptionLog7: no thread at the start }
   ExceptionLog7,
+  DRagLint.Core.EurekaLogStarted in '..\..\core\DRagLint.Core.EurekaLogStarted.pas', { directly behind it }
   {$ENDIF DL_EUREKALOG}
   Vcl.Forms,
   DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas',

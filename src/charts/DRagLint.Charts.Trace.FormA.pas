@@ -44,7 +44,11 @@ uses
 
 const
   /// <summary>The facet heads a step's child line may open with (REGENERATE: the command that traces a DERIVED row's source).</summary>
-  FORMA_FACETS: array[0..8] of string = ('VIA', 'ONTO', 'AT', 'CONTRACT', 'FROM', 'TO', 'OVER', 'WITH', 'REGENERATE');
+  FORMA_FACETS: array[0..10] of string = ('VIA', 'ONTO', 'AT', 'CONTRACT', 'FROM', 'TO', 'OVER', 'WITH', 'REGENERATE', 'ONLY', 'ASIDE');
+  /// <summary>The facet that names the condition a step runs under: `ONLY when <condition> @<file>:<line>`.</summary>
+  FACET_ONLY = 'ONLY';
+  /// <summary>The facet on the first step of a side branch: `ASIDE steps <n> to <m> -- comes back to <routine>`.</summary>
+  FACET_ASIDE = 'ASIDE';
   /// <summary>The condition keywords.</summary>
   FORMA_CONDS: array[0..1] of string = ('WHEN', 'UNLESS');
   /// <summary>The actor words a numbered line may carry before its text.</summary>
@@ -120,6 +124,16 @@ type
     property Routine: string read FRoutine write FRoutine;
   end;
 
+  /// <summary>One condition a step runs under: a branch around it, or an early Exit before it.</summary>
+  TTraceStepCond = record
+    /// <summary>The place of the condition and its side; equal keys are the same condition.</summary>
+    Key: string;
+    /// <summary>What must hold, e.g. `Count > 0` or `not (Count = 0)`.</summary>
+    Text: string;
+    /// <summary>`<file>:<line>` of the condition.</summary>
+    Anchor: string;
+  end;
+
   /// <summary>One numbered line of the trace (Kind step | stops | crosses) with its child lines.</summary>
   /// <remarks>
   /// Owns Children. The walker fields (Line .. Omits) are set by Trace.Walk and ignored by
@@ -147,6 +161,9 @@ type
     FCalleeId: Integer;
     FCallerConds: Integer;
     FOmits: Boolean;
+    FCol: Integer;
+    FOnly: TArray<TTraceStepCond>;
+    FBranch: TTraceItem;
   public
     /// <summary>'step', 'stops' or 'crosses'.</summary>
     property Kind: string read FKind write FKind;
@@ -180,6 +197,12 @@ type
     property CallerConds: Integer read FCallerConds write FCallerConds;
     /// <summary>Trace.Walk only: True on an OMITS step.</summary>
     property Omits: Boolean read FOmits write FOmits;
+    /// <summary>The column of the call on Line, counted from 1; 0 when the walk did not note it.</summary>
+    property Col: Integer read FCol write FCol;
+    /// <summary>What must hold in the step's own routine for it to run, the nearest condition first.</summary>
+    property Only: TArray<TTraceStepCond> read FOnly write FOnly;
+    /// <summary>The step that opens the side branch this step belongs to; nil on the main line. Not owned.</summary>
+    property Branch: TTraceItem read FBranch write FBranch;
     /// <summary>Constructor: creates an empty item with an empty Children list.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -583,7 +606,7 @@ const
   RE_SECTION_NOTE = '^  -- (.+)$';
   RE_STEP = '^\[(\d{2,3})\] (?:(USER|CLIENT|SERVER|DATABASE) )?(?:(CROSSES|STOPS) )?(.*?)(?: \[(by name|inferred)\])?(?: @(\S+))?(?: -- (.*))?$';
   RE_COND = '^       (WHEN|UNLESS) (.+?) @([A-Za-z0-9_$.\-]+:\d+)(?: -- (.*))?$';
-  RE_FACET = '^       (VIA|ONTO|AT|CONTRACT|FROM|TO|OVER|WITH|REGENERATE) (.*?)(?: @(\S+))?(?: -- (.*))?$';
+  RE_FACET = '^       (VIA|ONTO|AT|CONTRACT|FROM|TO|OVER|WITH|REGENERATE|ONLY|ASIDE) (.*?)(?: @(\S+))?(?: -- (.*))?$';
   RE_END = '^END TRACE  (\d+) steps, (\d+) conditions, (\d+) crossings, (\d+) unresolved\.$';
   STEP_NUMBER = 1;
   STEP_ACTOR = 2;

@@ -193,15 +193,15 @@ begin
     Check(Fx, IdHapTp, 'hap2.pas', U('uses System.Classes;' + CRLF, 'procedure P(L: TStringList);' + CRLF + 'begin'
       + CRLF + '  L.LoadFromFile(''C:\Data\cfg.ini'');' + CRLF + 'end;' + CRLF), R_HAP, 1);
 
-    { stat-gated-destructive }
+    { stat-gated-destructive; 2.11: a delete of the very file that was found is no finding any more, so both cases delete when a file is missing }
     Check(Fx, IdStatLog, 'sg1.pas', U('', 'procedure Log(const F, S: string);' + CRLF + 'var' + CRLF + '  T: TextFile;'
       + CRLF + 'begin' + CRLF + '  AssignFile(T, F);' + CRLF + '  if FileExists(F) then Append(T) else Rewrite(T);'
       + CRLF + '  Writeln(T, S);' + CRLF + '  CloseFile(T);' + CRLF + 'end;' + CRLF), R_STAT, 0);
     Check(Fx, IdStatTest, 'sg2.pas', 'unit sg2;' + CRLF + 'interface' + CRLF + TEST_USES + 'implementation' + CRLF
-      + 'procedure Cleanup(const Tmp: string);' + CRLF + 'begin' + CRLF + '  if FileExists(Tmp) then DeleteFile(Tmp);'
+      + 'procedure Cleanup(const Tmp: string);' + CRLF + 'begin' + CRLF + '  if not FileExists(Tmp + ''.keep'') then DeleteFile(Tmp);'
       + CRLF + 'end;' + CRLF + 'end.' + CRLF, R_STAT, 0);
     Check(Fx, IdStatTp, 'sg3.pas', U('', 'procedure Cleanup(const Tmp: string);' + CRLF + 'begin' + CRLF
-      + '  if FileExists(Tmp) then DeleteFile(Tmp);' + CRLF + 'end;' + CRLF), R_STAT, 1);
+      + '  if not FileExists(Tmp + ''.keep'') then DeleteFile(Tmp);' + CRLF + 'end;' + CRLF), R_STAT, 1);
 
     { dataset-open-without-close }
     Check(Fx, IdDsResult, 'ds1.pas', U('', 'function OpenRepo(const F: string): TFDQuery;' + CRLF + 'begin' + CRLF

@@ -85,7 +85,7 @@ begin
     for var K: Integer:= I + 1 to High(LKeys) do
     begin
       var LCrosswise: Boolean:= (LKeys[I] = AParams[K].Key) and (LKeys[K] = AParams[I].Key);
-      if LCrosswise and (LKeys[I] <> '') and (LKeys[I] <> LKeys[K]) and (AParams[I].TypeName = AParams[K].TypeName) then
+      if LCrosswise and (LKeys[I] <> '') and (LKeys[K] <> '') and (LKeys[I] <> LKeys[K]) and (AParams[I].TypeName = AParams[K].TypeName) then
       begin
         AFirst:= I;
         ASecond:= K;

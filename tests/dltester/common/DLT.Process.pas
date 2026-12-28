@@ -69,6 +69,11 @@ type
   /// <summary>Spawns one child process with captured output and a hard timeout.</summary>
   TDLProcess = class
   public
+    /// <summary>Runs pWork with this process at normal priority and puts the old priority back.</summary>
+    /// <param name="pWork">Starts the programs whose speed or priority the test judges.</param>
+    /// <remarks>A program started by an idle process is idle itself. Below a battery at idle priority on a full machine it can get no processor
+    /// time for seconds, and the test would judge the battery.</remarks>
+    class procedure AtNormalPriority(const pWork: TProc);
     /// <summary>Runs pExe with pArgs and waits for it (and its job) to end.</summary>
     /// <param name="pExe">Full path of the executable (or a name on PATH, e.g. 'cmd.exe').</param>
     /// <param name="pArgs">Arguments; one with whitespace or a quote is quoted with the MSVC
@@ -138,6 +143,10 @@ type
     /// <returns>Window station and desktop this thread works on when it is not Default (a body inside TDLGuiApp.OnPrivateDesktop); else an empty string, and the child inherits as before.</returns>
     /// <remarks>A new process does not follow the thread desktop on its own. Run and TDLAsyncProcess set it; a test that calls CreateProcess for a window sets it too.</remarks>
     class function ChildDesktop: string; static;
+    /// <summary>Makes every child this thread starts from now on start on a named desktop.</summary>
+    /// <param name="pDesktop">Window station and desktop, e.g. WinSta0\x; '' = as before.</param>
+    /// <returns>The name that was set before; the caller sets it again.</returns>
+    class function UseDesktop(const pDesktop: string): string; static;
   end;
 
   /// <summary>One child process started WITHOUT waiting (the asynchronous twin of TDLProcess.Run): the caller polls or waits with a
@@ -279,6 +288,14 @@ function SetInformationJobObject(hJob: THandle; JobObjectInfoClass: Integer; lpJ
 function AssignProcessToJobObject(hJob, hProcess: THandle): BOOL; stdcall; external kernel32;
 function TerminateJobObject(hJob: THandle; uExitCode: UINT): BOOL; stdcall; external kernel32;
 
+{ a program outside its job would outlive its test: end it, still suspended, and say why }
+procedure RaiseUnassigned(pProcess: THandle);
+begin
+  var Error: DWORD:= GetLastError;
+  TerminateProcess(pProcess, Cardinal(-1));
+  RaiseLastOSError(Error);
+end;
+
 function OpenInheritable(const pPath: string; pAccess, pDisposition: DWORD): THandle;
 var
   Sa: TSecurityAttributes;
@@ -316,6 +333,17 @@ begin
 end;
 
 { TDLProcess }
+
+class procedure TDLProcess.AtNormalPriority(const pWork: TProc);
+begin
+  var Before: DWORD:= GetPriorityClass(GetCurrentProcess);
+  Win32Check(SetPriorityClass(GetCurrentProcess, NORMAL_PRIORITY_CLASS));
+  try
+    pWork();
+  finally
+    SetPriorityClass(GetCurrentProcess, Before);
+  end;
+end;
 
 class function TDLProcess.RulesOff: string;
 begin
@@ -427,7 +455,7 @@ begin
         if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
       TInterlocked.Increment(GSpawnCount);
       try
-        AssignProcessToJobObject(Job, Pi.hProcess);
+        if not AssignProcessToJobObject(Job, Pi.hProcess) then RaiseUnassigned(Pi.hProcess);
         ResumeThread(Pi.hThread);
         if WaitForSingleObject(Pi.hProcess, pTimeoutMs) = WAIT_TIMEOUT then
         begin
@@ -545,7 +573,7 @@ begin
     TInterlocked.Increment(GSpawnCount);
     FProc:= Pi.hProcess;
     FPid:= Pi.dwProcessId;
-    AssignProcessToJobObject(FJob, FProc);
+    if not AssignProcessToJobObject(FJob, FProc) then RaiseUnassigned(FProc);
     ResumeThread(Pi.hThread);
     CloseHandle(Pi.hThread);
   finally
@@ -719,8 +747,18 @@ begin
   Result:= Result + StringOfChar('\', Slashes * 2) + '"';
 end;
 
+threadvar
+  GDesktop: string; { set by UseDesktop }
+
+class function TDLProcess.UseDesktop(const pDesktop: string): string;
+begin
+  Result:= GDesktop;
+  GDesktop:= pDesktop;
+end;
+
 class function TDLProcess.ChildDesktop: string;
 begin
+  if GDesktop <> '' then Exit(GDesktop);
   Result:= TDLGuiStop.ThreadDesktop;
   if Result.EndsWith('\Default', True) then
     Result:= '';

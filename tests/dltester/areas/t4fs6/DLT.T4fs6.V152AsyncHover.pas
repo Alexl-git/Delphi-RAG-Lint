@@ -255,7 +255,11 @@ begin
     var Db: string:= TT4fDb.Guard(Fx.P('async.sqlite'));
     TS2.Index(Fx, Fx.P('src'), Db);
     FRec.Add(ID_IDX, FileExists(Db));
-    Session(FRec, Fx, Db);
+    FRec.Timed('async hover',
+      procedure(pRec: TC4Rec)
+      begin
+        Session(pRec, Fx, Db);
+      end);
     SourcePins(FRec);
   finally
     TS4.SetEnv('DRAGLINT_CONTEXT_DEFAULTS', '');

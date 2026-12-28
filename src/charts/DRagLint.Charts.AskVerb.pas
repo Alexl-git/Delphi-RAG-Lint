@@ -575,7 +575,11 @@ begin
       J.Free;
     end;
     if Length(Cands) = 0 then
-      Stop(ASK_VERB_EXIT_SETUP, UnindexedFileMessage(InFull, Code));
+    begin
+      var Beside:= IndexBesideUnit(InFull);
+      if Beside = '' then Stop(ASK_VERB_EXIT_SETUP, UnindexedFileMessage(InFull, Code));
+      Cands:= [Beside];
+    end;
     if Length(Cands) = 1 then Args.DbPath:= Cands[0]
     else
     begin
@@ -799,6 +803,9 @@ begin
     Exit(ASK_VERB_EXIT_ANSWERED);
   end;
   R.CheckFreshness(pErr);
+  if (Id = Q_ROUND_TRIP) and SameIndexPath(R.Args.ServerDb, R.Args.DbPath) then
+    pErr(ASK_VERB_ERR_PREFIX + 'note -- one index: every part of the round trip is read from ' + R.Args.DbPath + '. For a program that talks to ' +
+      'a server of its own add --server-db; --sql-db adds the check of the column against the SQL scripts');
   { 2.2 LSPLINT: --dl-only hides the lsp edges from every reader of the chart; the census says which edges it read }
   SetDlOnlyEdges(pArgs.DlOnly);
   pErr(TakeEdgeCensus(R.Args.DbPath).Line);

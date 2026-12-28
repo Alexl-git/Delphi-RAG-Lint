@@ -16,7 +16,7 @@ This folder is the harness (DTEST0, 1.64) plus the first proof twins.
 
 ## Running
 
-`tests\battery.bat` builds the driver and passes the arguments on; the exe is `tests\dltester\battery\Win64\Debug\DLBattery.exe`.
+`tests\battery.bat` builds the driver when a source of it changed (`DLBattery.exe is-current`) and passes the arguments on; the exe is `tests\dltester\battery\Win64\Debug\DLBattery.exe`.
 
 ```
 tests\battery.bat build                                         # once (incremental ~10 s; a cold build compiles the engine)
@@ -129,6 +129,16 @@ A test that asserts "finding X is absent" passes as well when the rule is off or
   `%DLTESTER_RESULTS%` (file lock) and the temp base (run roots are per pid); a new category needs no edit here.
 * Fixture data stays where it is (`tests\<area>\fixtures\...`); read it through `TDLPaths.Repo`.
 
+## Time limits
+
+A fixed limit that is missed on a full machine says nothing about the product. Two helpers in `common\DLT.UnderLoad.pas`; do not raise a limit instead:
+
+- `TDLUnderLoad.Measure` (`TC4Rec.Timed`, `S3Timed`): a red group is measured again, with the SAME limits, only when the processors were at 85 % or more
+  during the red run, five runs at most. A red on a free machine and a lasting red stay red. Each repeat prints `DLT.Note: REPEATED ...`, also in a green run.
+- `HoldUntilSeen`: for a test that looks at a running engine a number of times. The engine's test seam holds the step longer until there were enough looks.
+
+Better than both: wait for an event, not for a time (`DLT.T5cs3.ProcrunStanddown`: the child says that it is ready, then the cancel comes).
+
 ## Battery prerequisites, inputs, shard caps and `--include` (BATTERYPREREQ25)
 
 The data file `tests\dltester\battery\battery-inputs.tsv` names everything git does not hold, and `DLBattery.exe` checks it before it
@@ -162,5 +172,5 @@ categories. A known category that still runs 0 tests prints why (stale exe, or a
 - `TDLGuiApp`, `TDLProcess` and `TDLAsyncProcess` end a windowed program with WM_CLOSE and kill it only when it is still there after 5 s (`DLT.GuiStop`). Every kill is counted and named on stderr (`DLT.Note: WARNING GUI kill`): a killed VCL program leaves its global atoms in the table of the logon session until sign-out, and a full table stops new VCL programs.
 - A GUI test on a session with fewer than 1,000 free atoms is a SKIP that names the remedy (sign out and in).
 - A `--run` name or an `--include` category that no test has ends with exit code 5 and a line `DLTester1: ERROR --run:X selects no test`, also when other names have tests (`common\DLT.EmptyRun.pas`).
-- `DLTester1.exe --own-station ...` (or `DLTESTER_OWN_STATION=1`, which `DLBattery.exe` passes on; it does so by itself for every category with a window test, and for the ones named in `--own-station a,b`) runs the whole tester in a window station that is not the owner's: other atom table, other desktops, no window on his screen. (Testers of one logon session that run at the same time share that station; only an administrator can name a separate one.) Such a station is not interactive; a test that needs a window on the screen or the focus calls `TDLOwnStation.RequireInteractive` and is a SKIP there. Exit code 4 = the station could not be made.
+- `DLTester1.exe --own-station ...` (or `DLTESTER_OWN_STATION=1`, which `DLBattery.exe` passes on; it does so by itself for every category with a window test, and for the ones named in `--own-station a,b`) runs the whole tester in a window station that is not the owner's: other atom table, other desktops, no window on his screen. (Testers of one logon session that run at the same time share that station; only an administrator can name a separate one.) Such a station is not interactive; a test that needs the focus or a WebView2 page that follows its window runs itself on a HIDDEN desktop of the interactive station (`TDLOwnStation.HiddenWhenNeeded` for one case, `OnHiddenDesktop` for a fixture, see `DLT.T4e10.V158ViewerDriver`): it needs that station, not the screen. Exit code 4 = the station could not be made.
 - One test can move itself: `if TDLOwnStation.Delegated('<unit>.<class>.<method>') then Exit;` (see `DLT.V260guidesk26.PoliteStop`).

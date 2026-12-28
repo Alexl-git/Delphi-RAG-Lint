@@ -87,6 +87,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function S(const pCol: string): string;
+    /// <summary>Replaces the value of a column; nothing happens for an absent column.</summary>
+    /// <param name="pCol">Column name, any case.</param>
+    /// <param name="pValue">The new text; the column is no longer NULL.</param>
+    /// <remarks>For a reader that corrects what a row says before others see it (a call written without parentheses).</remarks>
+    procedure Put(const pCol, pValue: string);
     /// <summary>A column as an integer.</summary>
     /// <param name="pCol">Column name, any case.</param>
     /// <returns>The value; 0 for NULL, an absent column or non-integer text.</returns>
@@ -328,6 +333,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function SqlInList(const pValues: TArray<string>): string;
+    /// <summary>The condition for a reference that calls a routine, the calls without parentheses of the library functions that write
+    /// included (`Errors:= Orders.ApplyUpdates;` is stored as a member access, not as a call).</summary>
+    /// <param name="pAlias">The alias of refs in the query.</param>
+    /// <returns>A condition in brackets, true once for each call.</returns>
+    class function CallRefSql(const pAlias: string): string;
     /// <summary>Collapses a type's forward declarations to its one real declaration row.</summary>
     /// <param name="pRows">Symbol rows carrying qualified_name, generic_params, start_line and end_line.</param>
     /// <returns>A new list the caller frees; it BORROWS its rows from pRows (pRows must outlive it).
@@ -544,6 +554,15 @@ function TIndexRow.S(const pCol: string): string;
 begin
   var K:= IndexOf(pCol);
   Result:= if (K < 0) or FNulls[K] then '' else FValues[K];
+end;
+
+procedure TIndexRow.Put(const pCol, pValue: string);
+begin
+  var K:= IndexOf(pCol);
+  if K < 0 then
+    Exit;
+  FValues[K]:= pValue;
+  FNulls[K]:= False;
 end;
 
 function TIndexRow.I(const pCol: string): Integer;
@@ -990,6 +1009,13 @@ end;
 class function TChartsIndex.EnclosingRoutineJoin(const pRefAlias, pJoinAlias: string): string;
 begin
   Result:= Format('LEFT JOIN symbols %s ON %s.id = %s.enclosing_symbol_id', [pJoinAlias, pJoinAlias, pRefAlias]);
+end;
+
+class function TChartsIndex.CallRefSql(const pAlias: string): string;
+begin
+  Result:= Format('(%0:s.kind = ''call'' OR (%0:s.kind = ''member-access'' AND %0:s.name_text IN (''ApplyUpdates'', ''ExecSQL'') AND NOT EXISTS ' +
+    '(SELECT 1 FROM refs bc WHERE bc.file_id = %0:s.file_id AND bc.start_line = %0:s.start_line AND bc.start_col = %0:s.start_col ' +
+    'AND bc.kind = ''call'')))', [pAlias]);
 end;
 
 function TChartsIndex.CallsOnlySql(const pAlias: string): string;

@@ -1,6 +1,6 @@
 @echo off
 REM Build dl-data-fake.exe (1.67 lane PIPEMOD-CORE). Arg 1: Win64 (default) or Win32. Output: .\<Platform>\Debug\.
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0..\..\..\..\build\rsvars64.bat"
 cd /D "%~dp0"
 set PM_PLATFORM=Win64
 if /I "%~1"=="Win32" set PM_PLATFORM=Win32

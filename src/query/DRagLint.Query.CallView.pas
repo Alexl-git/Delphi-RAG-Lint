@@ -536,7 +536,7 @@ begin
     begin
       if Ref.ExternalTarget = '' then
         Inc(pUnbound)
-      else if Ref.ExternalKind <> EXTERNAL_KIND_INTRINSIC then
+      else if (Ref.ExternalKind <> EXTERNAL_KIND_INTRINSIC) and (Ref.ExternalKind <> EXTERNAL_KIND_TYPE) then
       begin
         Call.Line:= Ref.StartLine;
         Call.External:= Ref.ExternalTarget;

@@ -22,6 +22,7 @@ interface
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -383,7 +384,7 @@ end;
 function TDerivedPlanner.StoredAliases(const pHome, pFieldName: string): TArray<string>;
 begin
   Result := nil;
-  FQuery.Open(SQL_INPUT_ALIASES, [pHome, pFieldName]);
+  OpenWide(FQuery, SQL_INPUT_ALIASES, [pHome, pFieldName]);
   try
     while not FQuery.Eof do
     begin
@@ -429,7 +430,7 @@ begin
   VPlaced := PlaceAll(pReport, VHome, pField.Inputs);
   VBlock := Block(pReport, VHome, pField, VPlaced);
   VInputs := ListOrNone(Macros(VPlaced, pField.Inputs), LIST_SEP);
-  FQuery.Open(SQL_FIELD_ROW, [VHome, VName]);
+  OpenWide(FQuery, SQL_FIELD_ROW, [VHome, VName]);
   try
     VExists := not FQuery.Eof;
     VOldKind := if VExists then FQuery.Fields[1].AsString else '';

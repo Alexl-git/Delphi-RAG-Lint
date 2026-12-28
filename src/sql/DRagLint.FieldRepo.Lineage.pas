@@ -351,6 +351,7 @@ type
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding,
   System.Classes,
   System.IOUtils,
@@ -563,7 +564,7 @@ begin
   try
     Result.Connection := pConn;
     Result.FetchOptions.Unidirectional := True;
-    Result.Open(pSql, pParams);
+    OpenWide(Result, pSql, pParams);
   except
     Result.Free;
     raise;

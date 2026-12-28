@@ -38,6 +38,9 @@ type
     [Test] procedure WrongNameHasItsOwnExitCode;
     /// <summary>--categories beside --run or --include would be ignored: refused, exit 2.</summary>
     [Test] procedure CategoriesBesideRunIsRefused;
+    /// <summary>A tester that writes nothing after its start is ended and started once more: the run is green and names it. One that is silent twice is a failure
+    /// (exit 2) that says so. Control: a tester that speaks starts once.</summary>
+    [Test] procedure SilentTesterIsStartedOnceMore;
     /// <summary>The lists of the repo are those of this tester, category by category: a check taken out or renamed, one that was added and not listed, and a
     /// list without a category are each named. Runs no check, so it sees the areas that cannot run here too.</summary>
     [Test] procedure ListsMatchTheTester;
@@ -46,6 +49,7 @@ type
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
   DLB.Checks,
@@ -113,6 +117,39 @@ procedure TDLTDlbatteryChecksTest.SkipsAreCountedByReason;
 begin
   Assert.AreEqual('    2 x SKIP: no b|    1 x (no reason given)|    1 x SKIP: no a',
     string.Join('|', TDLBTestXml.SkipReasons([C(tvSkip, 'SKIP: no a'), C(tvSkip, 'SKIP: no b'), C(tvPass, ''), C(tvFail, 'red'), C(tvSkip, 'SKIP: no b'), C(tvSkip, '')])));
+end;
+
+procedure TDLTDlbatteryChecksTest.SilentTesterIsStartedOnceMore;
+const
+  ENV_PLANT = 'DLTESTER_PLANT_SILENCE';
+  ENV_LIMIT = 'DLBATTERY_SILENT_START_S';
+begin
+  var Dir: string:= TDLTemp.NewTestDir('DlbChecks', 'silent');
+  var Lists: string:= TPath.Combine(Dir, 'lists');
+  TDirectory.CreateDirectory(Lists);
+  var R: TDLProcResult:= RunPlant(Lists, ['--categories', PLANT_CATEGORY, '--update-checks']);
+  Assert.AreEqual(0, R.ExitCode, 'the list is written; ' + R.Both);
+  SetEnvironmentVariable(ENV_PLANT, PChar(Dir));
+  SetEnvironmentVariable(ENV_LIMIT, '100'); { more than a start takes on a full machine: the second tester has to speak in time }
+  try
+    TFile.WriteAllText(TPath.Combine(Dir, 'once.txt'), '');
+    R:= RunPlant(Lists, ['--categories', PLANT_CATEGORY]);
+    Assert.AreEqual(0, R.ExitCode, 'the second start does the work; ' + R.Both);
+    Assert.IsTrue(R.Both.Contains('RESTARTED ') and R.Both.Contains('shard ' + PLANT_CATEGORY + ' was started twice'), 'and the report says so; ' + R.Both);
+    TFile.WriteAllText(TPath.Combine(Dir, 'always.txt'), '');
+    SetEnvironmentVariable(ENV_LIMIT, '5'); { here nobody speaks }
+    R:= RunPlant(Lists, ['--categories', PLANT_CATEGORY]);
+    Assert.AreEqual(2, R.ExitCode, 'silent twice; ' + R.Both);
+    Assert.IsTrue(R.Both.Contains('it hangs before its first line'), R.Both);
+    TFile.Delete(TPath.Combine(Dir, 'always.txt'));
+    SetEnvironmentVariable(ENV_LIMIT, '100');
+    R:= RunPlant(Lists, ['--categories', PLANT_CATEGORY]);
+    Assert.AreEqual(0, R.ExitCode, 'control: ' + R.Both);
+    Assert.IsFalse(R.Both.Contains('RESTARTED '), 'control: a tester that speaks starts once; ' + R.Both);
+  finally
+    SetEnvironmentVariable(ENV_PLANT, nil);
+    SetEnvironmentVariable(ENV_LIMIT, nil);
+  end;
 end;
 
 procedure TDLTDlbatteryChecksTest.PlantedLossMakesTheRunRed;

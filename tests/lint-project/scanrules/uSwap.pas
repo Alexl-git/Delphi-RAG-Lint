@@ -7,6 +7,7 @@ procedure Resize(AWidth, AHeight: Integer);
 function Compare(const AFirst, ASecond: string): Integer;
 procedure Mixed(const AName: string; ACount: Integer);
 procedure Run(const Source, Target: string; Width, Height, Count: Integer; const First, Second, Name: string);
+procedure Split(const S: string; out Head, Tail: string);
 procedure Both(const Source, Target: string);
 
 implementation
@@ -34,6 +35,19 @@ begin
   Resize(Height, Width);
   if Compare(Second, First) = 0 then
     Mixed(Name, Count);
+end;
+
+procedure Split(const S: string; out Head, Tail: string);
+begin
+end;
+
+{ Head is only the input, and Head2 and S say nothing about the order }
+procedure SplitTwice(const Text: string);
+var
+  Head, Head2, Tail, Tail2: string;
+begin
+  Split(Text, Head, Tail);
+  Split(Head, Head2, Tail2);
 end;
 
 { there and back: on purpose }

@@ -40,7 +40,8 @@ uses
   DRagLint.Core.EngineHold,
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.JobQueue,
-  DLT.Temp;
+  DLT.Temp,
+  DLT.WorkDir;
 
 const
   CHECKS = 12;
@@ -63,7 +64,7 @@ begin
   Result:= '';
   if not TFile.Exists(GRan) then Exit;
   try
-    Result:= TFile.ReadAllText(GRan);
+    Result:= TDLWorkDir.ReadShared(GRan); { ReadAllText would keep the job's echo out while it reads: the line is then lost for ever }
   except  // dl:ok bare-except@86a2 -- REVIEWED 2026-12-07 DTEST5C: marker-file read racing the job that appends to it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Result:= '';
   end;

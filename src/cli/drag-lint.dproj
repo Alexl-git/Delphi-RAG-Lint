@@ -159,6 +159,8 @@
         <DCCReference Include="..\core\DRagLint.Core.PascalText.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.FileTime.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.DirWalk.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.EurekaLogStart.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.EurekaLogStarted.pas"/>
         <DCCReference Include="..\parser\DRagLint.Parser.DocComments.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Fuzzy.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.IdentWords.pas"/>
@@ -608,6 +610,7 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.DatasetFields.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.OwnedProperty.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.ScanRules.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.SelfCopy.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.SilentEvent.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.SwappedArguments.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.CallFacts.pas"/>
@@ -814,6 +817,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EventGen.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupTier.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupFacts.pas"/>
+        <DCCReference Include="..\sql\DRagLint.Sql.WideBind.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.V163Facts.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupTables.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupSource.pas"/>
@@ -1344,6 +1348,9 @@
     <DCCReference Include="..\charts\DRagLint.Charts.Q.ValueFlow.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.FormA.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.Shim.pas"/>
+    <DCCReference Include="..\charts\DRagLint.Charts.Trace.Payload.pas"/>
+    <DCCReference Include="..\charts\DRagLint.Charts.CallCond.pas"/>
+    <DCCReference Include="..\charts\DRagLint.Charts.Trace.Branches.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.Anchor.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.Calc.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.Walk.pas"/>

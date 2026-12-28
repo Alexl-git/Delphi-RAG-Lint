@@ -1,7 +1,7 @@
 @echo off
 REM Build the in-process form apply tests of the IDE plugin (TTOTA 1.61, Win64) from THIS checkout.
 REM Usage: _build_plugin_formapply_tests_local.bat [outdir]
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0rsvars64.bat"
 cd /D "%~dp0..\tests\plugin\formapply"
 set OUT=%~1
 if "%OUT%"=="" set OUT=.

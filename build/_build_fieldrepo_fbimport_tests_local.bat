@@ -1,6 +1,6 @@
 @echo off
 REM Build the field-repository Firebird-import test runner (Win64) from THIS checkout.
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0rsvars64.bat"
 cd /D "%~dp0..\tests\fieldrepo"
 if not exist "dcu" mkdir "dcu"
 dcc64 -B -NUdcu -E. -U"..\..\src\sql" -NSSystem;Winapi;System.Win;Data;FireDAC FbImportTests.dpr

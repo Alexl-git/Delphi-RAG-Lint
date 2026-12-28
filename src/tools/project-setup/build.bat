@@ -1,5 +1,5 @@
 @echo off
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0..\..\..\build\rsvars64.bat"
 cd /D "%~dp0"
 if not exist dcu mkdir dcu
 REM dl-project-setup.res is checked in (manifest asInvoker; regenerate with rc.exe from the .rc)
