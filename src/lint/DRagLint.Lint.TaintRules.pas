@@ -122,7 +122,7 @@ uses
   , System.Generics.Collections
   , DRagLint.Core.Model // dl:unit DRagLint.Core.Model accepted -- the DF_* kind constants ARE the data_flows contract T0 put in the model; the walker compares exactly those
   , DRagLint.Core.Interfaces
-  ;
+  , DRagLint.V312.MemberPath;
 
 const
   /// <summary>Rule id: tainted data reaches an SQL text sink (error, CWE-89).</summary>
@@ -1045,6 +1045,9 @@ type
     function  WriterSummary(AStore: Integer; const X, AWriter: TSymbol; const ARead, AWrite: TDataFlowRow): TSummary;
     function  WritersKey(const ABase: string; const X: TSymbol; const ARead: TDataFlowRow;
                          const AWriters: TArray<TDataFlowRow>): string;
+    function  StorageOf(AStore: Integer; AFileId: Int64; const AStep: TMemberStep; AWrite: Boolean): string;
+    function  MemberReached(AStore: Integer; const AWrite: TDataFlowRow; AReadFile: Int64; const ARead: TArray<TMemberStep>): Boolean;
+    function  WritersOfMember(AStore: Integer; const AWriters: TArray<TDataFlowRow>; const ARead: TDataFlowRow; out AReadPath: string): TArray<TDataFlowRow>;
     function  Top(AStore: Integer; const X: TSymbol; const ASum: TSummary): TSummary;
     function  Implementations(AStore: Integer; const T: TSymbol): TArray<TSymbol>;
     function  BaseMethods(const X: TSymbol): TArray<TSymbol>;
@@ -4681,6 +4684,88 @@ begin
       Exit(Format('%s|cs|%d|%d|%d', [ABase, X.Id, ARead.SrcLine, ARead.DstLine]));
 end;
 
+const
+  LIBRARY_MEMBER = 'lib';
+
+{ 2.12 SQL312: what a member stands for: 'f:<name>' = a field of the project (also through a property that names it), LIBRARY_MEMBER = a
+  member no class of the project declares, '' = not known (a getter, a member the index did not bind). }
+function TTaintWalker.StorageOf(AStore: Integer; AFileId: Int64; const AStep: TMemberStep; AWrite: Boolean): string;
+begin
+  Result:= '';
+  var Bound: TSymbol:= Default(TSymbol);
+  for var Ref: TReference in RefsAt(AStore, AFileId, AStep.Line, AStep.Col) do
+    if SameText(Ref.NameText, AStep.Name) and (Bound.Id = 0) and not SameText(Ref.Kind, REF_TYPE_USE) then
+    begin
+      if Ref.SymbolId > 0 then Bound:= Sym(AStore, Ref.SymbolId)
+      else if AStore = STORE_PROJECT then Bound:= Sym(AStore, MemberOf(Ref.Id));
+    end;
+  if Bound.Id = 0 then
+  begin
+    for var S: TSymbol in SymbolsNamed(AStore, AStep.Name) do
+      if (S.Kind in [skField, skProperty]) or IsRoutine(S) then Exit;
+    Exit(LIBRARY_MEMBER);
+  end;
+  if Bound.Kind = skField then Exit('f:' + LowerCase(Bound.Name));
+  if Bound.Kind <> skProperty then Exit;
+  var Accessor: string:= AccessorOf(LinesOf(AStore, Bound.FileId), Bound.StartLine, AWrite);
+  if (Accessor <> '') and (ChildNamed(AStore, Bound.ParentId, Accessor).Kind = skField) then Result:= 'f:' + Accessor;
+end;
+
+{ 2.12 SQL312: can a value written by AWrite be seen at the members ARead of the same object? True unless the two paths part at two
+  members that are known to hold different things. }
+function TTaintWalker.MemberReached(AStore: Integer; const AWrite: TDataFlowRow; AReadFile: Int64; const ARead: TArray<TMemberStep>): Boolean;
+begin
+  Result:= True;
+  var Written: TArray<TMemberStep>:= MembersAfter(LinesOf(AStore, AWrite.FileId), AWrite.DstLine, AWrite.DstCol, AWrite.DstName);
+  for var I: Integer:= 0 to Min(High(Written), High(ARead)) do
+  begin
+    if Written[I].Name = ARead[I].Name then Continue;
+    var Target: string:= StorageOf(AStore, AWrite.FileId, Written[I], True);
+    var Source: string:= StorageOf(AStore, AReadFile, ARead[I], False);
+    if (Target = '') or (Source = '') then Exit;
+    if (Target = LIBRARY_MEMBER) and (Source = LIBRARY_MEMBER) then Exit(ShowsSameValue(Written[I].Name, ARead[I]));
+    if Target <> Source then Exit(False);
+  end;
+end;
+
+{ 2.12 SQL312: the flow rows mark the whole object for `Obj.Prop := X`. The writers whose member can reach the member this row reads;
+  AReadPath tells two reads with a different answer apart ('' = every writer counts). }
+function TTaintWalker.WritersOfMember(AStore: Integer; const AWriters: TArray<TDataFlowRow>; const ARead: TDataFlowRow; out AReadPath: string): TArray<TDataFlowRow>;
+begin
+  AReadPath:= '';
+  if AWriters = nil then Exit(nil);
+  var Lines: TArray<string>:= LinesOf(AStore, ARead.FileId);
+  { a global read carries no position: every place of the name in the statement }
+  var Places: TArray<TMemberStep>:= nil;
+  if ARead.SrcLine > 0 then
+  begin
+    var Place: TMemberStep:= Default(TMemberStep);
+    Place.Line:= ARead.SrcLine;
+    Place.Col := ARead.SrcCol;
+    Places:= [Place];
+  end
+  else Places:= PlacesInStatement(Lines, ARead.DstLine, ARead.SrcName);
+  var Reads: TArray<TArray<TMemberStep>>:= nil;
+  for var P: TMemberStep in Places do
+  begin
+    var Steps: TArray<TMemberStep>:= MembersAfter(Lines, P.Line, P.Col, ARead.SrcName);
+    if Steps = nil then Exit(AWriters);
+    Reads:= Reads + [Steps];
+    for var Step: TMemberStep in Steps do AReadPath:= AReadPath + '.' + Step.Name + (if Step.IsCall then '()' else '');
+    AReadPath:= AReadPath + ';';
+  end;
+  if Reads = nil then Exit(AWriters);
+  Result:= nil;
+  for var W: TDataFlowRow in AWriters do
+    for var Steps: TArray<TMemberStep> in Reads do
+      if MemberReached(AStore, W, ARead.FileId, Steps) then
+      begin
+        Result:= Result + [W];
+        Break;
+      end;
+  if Length(Result) = Length(AWriters) then AReadPath:= '';
+end;
+
 { A src 'field' row read inside X: every writer of that field in the owner, its ancestors and
   descendants (object-insensitive by design); X's own earlier write per call site (WriterSummary). }
 function TTaintWalker.FieldSummary(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;
@@ -4711,8 +4796,9 @@ begin
       for C in SymbolsNamed(AStore, LastSeg(Dn)) do
         if C.Kind = skClass then Owners:= Owners + [C.Id];
   end;
-  Writers:= FieldWritersOf(AStore, Owners, ARow.SrcName);
-  Key:= WritersKey(Format('%s|field|%d|%d|%s', [CatKey, AStore, ARow.OwnerId, LowerCase(ARow.SrcName)]), X, ARow, Writers);
+  var ReadPath: string;
+  Writers:= WritersOfMember(AStore, FieldWritersOf(AStore, Owners, ARow.SrcName), ARow, ReadPath);
+  Key:= WritersKey(Format('%s|field|%d|%d|%s%s', [CatKey, AStore, ARow.OwnerId, LowerCase(ARow.SrcName), ReadPath]), X, ARow, Writers);
   if not Enter(Key, Result, Cyc) then Exit;
   try
     for W in Writers do
@@ -4772,8 +4858,9 @@ var
   Sub    : TSummary;
   Q      : Integer;
 begin
-  Writers:= GlobalWritersOf(AStore, ARow.SrcName);
-  Key:= WritersKey(Format('%s|global|%d|%s', [CatKey, AStore, LowerCase(ARow.SrcName)]), X, ARow, Writers);
+  var ReadPath: string;
+  Writers:= WritersOfMember(AStore, GlobalWritersOf(AStore, ARow.SrcName), ARow, ReadPath);
+  Key:= WritersKey(Format('%s|global|%d|%s%s', [CatKey, AStore, LowerCase(ARow.SrcName), ReadPath]), X, ARow, Writers);
   if not Enter(Key, Result, Cyc) then Exit;
   try
     Decls:= 0;
