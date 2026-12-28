@@ -38,11 +38,12 @@ type
   /// as a value, or a body call that could resolve to the new routine itself. corUnprovenConversion: a body argument
   /// the index cannot prove has the parameter's type. corUnparsedSite: a header or call the planner cannot read with
   /// certainty (generic, an implementation header without its parameter list, a one-line routine).
-  /// corOutsideRoots: a header lies outside the request's Roots.
+  /// corOutsideRoots: a header lies outside the request's Roots. corUnreadBranch: the name stands in a branch of a
+  /// conditional that the index did not read, in a unit that can reach the routine.
   /// </remarks>
   TCreateOverloadRefusal = (corNone, corBadRequest, corNoTarget, corAmbiguousTarget, corStaleFile,
     corOverloadCollision, corPublishedMethod, corMessageMethod, corInterfaceMethod, corOverrideFamily, corExternal,
-    corAmbiguousCall, corUnprovenConversion, corUnparsedSite, corOutsideRoots);
+    corAmbiguousCall, corUnprovenConversion, corUnparsedSite, corOutsideRoots, corUnreadBranch);
 
   /// <summary>One create-overload request.</summary>
   /// <remarks>Default(TCreateOverloadRequest) plus Target, NewParams and Args is a complete request.</remarks>
@@ -181,6 +182,7 @@ type
     OverloadAt: Integer;  // offset of the ';' that `overload;` follows: the compiler takes it before `inline` and `static`, not after them
     ResultText: string;   // ': Integer', or '' for a procedure / constructor
     HasOverload: Boolean;
+    IsStatic: Boolean;    // a class method of a record must be static, and so must its overload
     Items: TCoParams;
   end;
 
@@ -293,7 +295,7 @@ function CreateOverloadRefusalCode(pRefusal: TCreateOverloadRefusal): string;
 const
   CCodes: array[TCreateOverloadRefusal] of string = ('none', 'bad-request', 'no-target', 'ambiguous-target',
     'stale-file', 'overload-collision', 'published-method', 'message-method', 'interface-method', 'override-family',
-    'external', 'ambiguous-call', 'unproven-conversion', 'unparsed-site', 'outside-roots');
+    'external', 'ambiguous-call', 'unproven-conversion', 'unparsed-site', 'outside-roots', 'unread-branch');
 begin
   Result:= CCodes[pRefusal];
 end;
@@ -523,6 +525,7 @@ begin
     if S > Len then Break;
     pHeader.LastSemi:= S;
     if Word = 'reintroduce' then pHeader.OverloadAt:= S;
+    if Word = 'static' then pHeader.IsStatic:= True;
     I:= S + 1;
   end;
 end;
@@ -1154,6 +1157,17 @@ end;
 { An unresolved reference of the routine's name may be a call the index could not bind -- unless (library store
   given) its file's uses closure is wholly known and does not reach the target's unit. }
 procedure TOverloadPlanner.CheckUnresolved;
+
+  { Why a use of the name in this file may mean the routine; '' when it cannot. }
+  function WhyIn(pFileId: Int64): string;
+  begin
+    if FReq.LibraryStore = nil then Exit('no library store to prove its uses closure');
+    if FClosure = nil then FClosure:= TCsUnitClosure.Create(FStore, FReq.LibraryStore);
+    var Gaps: TArray<TUnitGap>:= nil;
+    if not FClosure.MayReach(pFileId, [FTarget.FileId], Result, Gaps) then
+      Result:= FClosure.WhyBlocked(Gaps, FName, FReq.SearchPath, True, FNotSeen);
+  end;
+
 begin
   var Q:= Query('SELECT r.file_id, f.path, r.start_line FROM refs r JOIN files f ON f.id = r.file_id ' +
     'WHERE r.symbol_id IS NULL AND r.name_text = :a COLLATE NOCASE AND r.kind IN (''call'', ''read'', ''member-access'') ' +
@@ -1162,24 +1176,21 @@ begin
   try
     while not Q.Eof do
     begin
-      var Why:= 'no library store to prove its uses closure';
-      if FReq.LibraryStore <> nil then
-      begin
-        if FClosure = nil then FClosure:= TCsUnitClosure.Create(FStore, FReq.LibraryStore);
-        var Gaps: TArray<TUnitGap>;
-        if not FClosure.MayReach(Q.Fields[0].AsLargeInt, [FTarget.FileId], Why, Gaps) then
-          Why:= FClosure.WhyBlocked(Gaps, FName, FReq.SearchPath, True, FNotSeen);
-        if Why = '' then
-        begin
-          Q.Next;
-          Continue;
-        end;
-      end;
-      Refuse(corAmbiguousCall, '%s: an unresolved reference %s at %s:%d may be a call the index could not bind (%s)',
-        [FReq.Target, FName, ExtractFileName(Q.Fields[1].AsString), Q.Fields[2].AsInteger, Why]);
+      var Why:= WhyIn(Q.Fields[0].AsLargeInt);
+      if Why <> '' then
+        Refuse(corAmbiguousCall, '%s: an unresolved reference %s at %s:%d may be a call the index could not bind (%s)',
+          [FReq.Target, FName, ExtractFileName(Q.Fields[1].AsString), Q.Fields[2].AsInteger, Why]);
+      Q.Next;
     end;
   finally
     Q.Free;
+  end;
+  for var Place: TCsPlace in UnreadUses(FConn, FName) do
+  begin
+    var Why:= WhyIn(Place.FileId);
+    if Why <> '' then
+      Refuse(corUnreadBranch, '%s: %s at %s:%d stands in a branch of a conditional that the index did not read; a call there could bind to the new routine (%s)',
+        [FReq.Target, FName, ExtractFileName(Place.Path), Place.Line, Why]);
   end;
 end;
 
@@ -1229,7 +1240,7 @@ begin
   begin
     var NL:= DSrc.LineOf(FDecl.NameStart);
     DText:= DText + CCrLf + Copy(DSrc.Text, DSrc.Starts[NL], FDecl.NameStart - DSrc.Starts[NL]) + FName + NewList +
-      FDecl.ResultText + '; overload;';
+      FDecl.ResultText + '; overload;' + (if FDecl.IsStatic then ' static;' else '');
   end;
   if DText <> LineText(DSrc, DL) then AddLineEdit(DSrc, FDecl.Path, DL, DText);
   var HLine:= LineText(ISrc, HL);

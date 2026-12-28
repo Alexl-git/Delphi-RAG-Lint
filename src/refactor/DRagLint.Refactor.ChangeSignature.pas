@@ -45,6 +45,8 @@ type
   /// (`procedure I.M = Other`), a delegated (`implements`) answer, members with other parameter counts, or too many
   /// members. An added parameter whose name a member already uses (a parameter, or a declaration or reference in its
   /// body) is csrBadRequest, and so is `Result` on a function and `Self` on a method (the implicit locals, E2004).
+  /// csrUnreadBranch: the name stands in a branch of a conditional that the index did not read, in a unit that can
+  /// reach the routine; a call there would keep its old arguments.
   /// csrCommentInList: a comment the rewrite cannot keep -- any comment in a header's parameter list (the header is
   /// rendered from its parameters), a `//` comment or a directive in a rewritten argument list, a comment on an
   /// argument that is removed, or one between the routine name and its `(`. A block comment inside a kept argument
@@ -55,7 +57,7 @@ type
   TChangeSignatureRefusal = (csrNone, csrBadRequest, csrNoTarget, csrAmbiguousTarget, csrStaleFile, csrAmbiguousCaller,
     csrMethodPointer, csrDfmHandler, csrOverloadCollision, csrOverrideFamily, csrInterfaceMethod, csrExternal,
     csrCallerOutsideIndex, csrParamRead, csrArgumentHasCall, csrOmittedArgument, csrUnparsedSite,
-    csrFamilyOutsideIndex, csrFamilyMismatch, csrCommentInList);
+    csrFamilyOutsideIndex, csrFamilyMismatch, csrCommentInList, csrUnreadBranch);
 
   /// <summary>One change-signature request.</summary>
   /// <remarks>Fields an operation does not use are ignored. Default(TChangeSignatureRequest) plus Target and the
@@ -254,6 +256,8 @@ type
     procedure CheckGaps(const pOld, pNew: TArray<TParamItem>);
     function OverloadScopes(pConn: TFDConnection; const pM: TCsMember): TDictionary<Int64, Boolean>;
     procedure CheckRebinding(const pM: TCsMember; const pOld, pNew: TArray<TParamItem>; const pSites: TArray<TCallSite>);
+    function ArgCountAt(const pPath: string; pLine, pEndCol: Integer): Integer;
+    procedure CheckUncertainCalls(const pM: TCsMember; const pOld: TArray<TParamItem>);
     procedure CheckMember(const pM: TCsMember);
     procedure WalkHeritage(const pHeritage: string; pDepth: Integer; pIsInterface: Boolean);
     function ReadHeader(const pPath: string; pLine: Integer): THeader;
@@ -303,7 +307,7 @@ const
   CCodes: array[TChangeSignatureRefusal] of string = ('none', 'bad-request', 'no-target', 'ambiguous-target',
     'stale-file', 'ambiguous-caller', 'method-pointer', 'dfm-handler', 'overload-collision', 'override-family',
     'interface-method', 'external', 'caller-outside-index', 'param-read', 'argument-has-call', 'omitted-argument',
-    'unparsed-site', 'family-outside-index', 'family-mismatch', 'comment-in-list');
+    'unparsed-site', 'family-outside-index', 'family-mismatch', 'comment-in-list', 'unread-branch');
 begin
   Result:= CCodes[pRefusal];
 end;
@@ -802,18 +806,55 @@ begin
   end;
 end;
 
+function Takes(const pItems: TArray<TParamItem>; pCount: Integer): Boolean;
+begin
+  var Needed: Integer:= 0;
+  for var P: TParamItem in pItems do
+    if P.DefaultText = '' then Inc(Needed);
+  Result:= InRange(pCount, Needed, Length(pItems));
+end;
+
+{ The number of arguments of the call whose name ends at the column; -1 when its list cannot be read. }
+function TSigPlanner.ArgCountAt(const pPath: string; pLine, pEndCol: Integer): Integer;
+begin
+  var Src: TMaskedSource:= Source(pPath);
+  var Open: Integer:= SkipBlanks(Src, Src.OffsetOf(pLine, pEndCol));
+  if (Open > Length(Src.Masked)) or CharInSet(Src.Masked[Open], ['<']) then Exit(-1);
+  if Src.Masked[Open] <> '(' then Exit(0);
+  var Close: Integer:= MatchParen(Src, Open);
+  if Close = 0 then Exit(-1);
+  Result:= if CleanSlice(Src, Open + 1, Close - 1) = '' then 0 else Length(SplitTop(Src, Open + 1, Close - 1, ','));
+end;
+
+{ A call the index binds without certainty carries one routine of an overload set, not always the right one. When it names another routine of the set
+  and passes a number of arguments that this one takes too, it may be a call of this one. }
+procedure TSigPlanner.CheckUncertainCalls(const pM: TCsMember; const pOld: TArray<TParamItem>);
+begin
+  if not HasWord(pM.Directives, 'overload') then Exit;
+  var Scopes: TDictionary<Int64, Boolean>:= OverloadScopes(FConn, pM);
+  var Q:= Query('SELECT f.path, r.start_line, r.end_col, e.confidence, COALESCE(t.parent_id, 0), COALESCE(p.kind, ''''), t.start_line FROM call_edges e ' +
+    'JOIN refs r ON r.id = e.ref_id JOIN files f ON f.id = r.file_id JOIN symbols t ON t.id = e.target_symbol_id LEFT JOIN symbols p ON p.id = t.parent_id ' +
+    'WHERE t.name = :a COLLATE NOCASE AND COALESCE(e.confidence, '''') NOT IN ('''', ''certain'') ORDER BY f.path, r.start_line, r.start_col', [pM.Name]);
+  try
+    while not Q.Eof do
+    begin
+      var InSet: Boolean:= Scopes.ContainsKey(Q.Fields[4].AsLargeInt) or MatchText(pM.ParentKind, ['', 'unit']) and MatchText(Q.Fields[5].AsString, ['', 'unit']);
+      var Count: Integer:= if InSet then ArgCountAt(Q.Fields[0].AsString, Q.Fields[1].AsInteger, Q.Fields[2].AsInteger) else 0;
+      if InSet and ((Count < 0) or Takes(pOld, Count)) then
+        Refuse(csrAmbiguousCaller, '%s: the call at %s:%d is %s, not certain: the index gives it to the overload at line %d, it may be this one', [FReq.Target,
+          ExtractFileName(Q.Fields[0].AsString), Q.Fields[1].AsInteger, Q.Fields[3].AsString, Q.Fields[6].AsInteger]);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+    Scopes.Free;
+  end;
+end;
+
 { Among overloads a call goes to the one whose parameters fit best. When the new parameters take arguments that the old ones did not, a call of
   a sibling, or a changed call of the target, could go to the other one and still compile. A sibling of a class stands in the class, in an
   ancestor or in a descendant, one of a unit in any unit. }
 procedure TSigPlanner.CheckRebinding(const pM: TCsMember; const pOld, pNew: TArray<TParamItem>; const pSites: TArray<TCallSite>);
-
-  function Takes(const pItems: TArray<TParamItem>; pCount: Integer): Boolean;
-  begin
-    var Needed: Integer:= 0;
-    for var P: TParamItem in pItems do
-      if P.DefaultText = '' then Inc(Needed);
-    Result:= InRange(pCount, Needed, Length(pItems));
-  end;
 
   { True when the old parameters took these arguments too, each for the same type. }
   function TookBefore(pCount: Integer): Boolean;
@@ -1220,24 +1261,26 @@ end;
   given) its file's uses closure is wholly known and reaches no family member's unit, so no value there can have a
   type that declares the routine. }
 procedure TSigPlanner.CheckUnresolved;
+
+  { Why a use of the name in this file may mean the routine; '' when it cannot. }
+  function WhyIn(pFileId: Int64): string;
+  begin
+    if FClosure = nil then Exit('no library store to prove its uses closure');
+    var Units: TArray<Int64>:= nil;
+    for var M in FFamily.Members do Units:= Units + [M.FileId];
+    var Gaps: TArray<TUnitGap>:= nil;
+    if not FClosure.MayReach(pFileId, Units, Result, Gaps) then
+      Result:= if OnlyOwnUnits then '' else FClosure.WhyBlocked(Gaps, FName, FReq.SearchPath, FMustFind, FNotSeen);
+  end;
+
 begin
-  var Units: TArray<Int64>:= nil;
-  for var M in FFamily.Members do
-    Units:= Units + [M.FileId];
   var Q:= Query('SELECT r.file_id, f.path, r.start_line, r.start_col FROM refs r JOIN files f ON f.id = r.file_id ' +
     'WHERE r.symbol_id IS NULL AND r.name_text = :a COLLATE NOCASE AND r.kind IN (''call'', ''read'', ''member-access'') ' +
     'AND NOT EXISTS (SELECT 1 FROM call_edges e WHERE e.ref_id = r.id) ORDER BY f.path, r.start_line, r.start_col', [FName]);
   try
     while not Q.Eof do
     begin
-      var Why:= 'no library store to prove its uses closure';
-      if not IsBoundCallAt(Q.Fields[0].AsLargeInt, Q.Fields[2].AsInteger, Q.Fields[3].AsInteger) then
-      begin
-        var Gaps: TArray<TUnitGap>:= nil;
-        if (FClosure <> nil) and not FClosure.MayReach(Q.Fields[0].AsLargeInt, Units, Why, Gaps) then
-          Why:= if OnlyOwnUnits then '' else FClosure.WhyBlocked(Gaps, FName, FReq.SearchPath, FMustFind, FNotSeen);
-      end
-      else Why:= '';
+      var Why:= if IsBoundCallAt(Q.Fields[0].AsLargeInt, Q.Fields[2].AsInteger, Q.Fields[3].AsInteger) then '' else WhyIn(Q.Fields[0].AsLargeInt);
       if Why <> '' then
         Refuse(csrAmbiguousCaller, '%s: an unresolved reference %s at %s:%d may be a call the index could not bind (%s)',
           [FReq.Target, FName, ExtractFileName(Q.Fields[1].AsString), Q.Fields[2].AsInteger, Why]);
@@ -1245,6 +1288,13 @@ begin
     end;
   finally
     Q.Free;
+  end;
+  for var Place: TCsPlace in UnreadUses(FConn, FName) do
+  begin
+    var Why:= WhyIn(Place.FileId);
+    if Why <> '' then
+      Refuse(csrUnreadBranch, '%s: %s at %s:%d stands in a branch of a conditional that the index did not read; a call there would not be changed (%s)',
+        [FReq.Target, FName, ExtractFileName(Place.Path), Place.Line, Why]);
   end;
 end;
 
@@ -1477,7 +1527,11 @@ begin
   CheckDfm;
   var Sites:= CollectSites;
   CheckUnresolved;
-  for var I:= 0 to High(Members) do CheckRebinding(Members[I], Decls[I].Items, News[I], Sites);
+  for var I:= 0 to High(Members) do
+  begin
+    CheckUncertainCalls(Members[I], Decls[I].Items);
+    CheckRebinding(Members[I], Decls[I].Items, News[I], Sites);
+  end;
   for var I:= 0 to High(Members) do
     PlanMember(Members[I], Decls[I], News[I], I = 0);
   for var S in Sites do

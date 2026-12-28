@@ -114,6 +114,7 @@ A symbol declared inside a routine (a local, a parameter, a local constant or ty
 | `new-name-collides`, `new-name-in-library` | the new name meets a member of the class family, a unit-level symbol, or the library |
 | `capture-bare`, `capture-unbound`, `capture-no-ref`, `capture-in-with` | an occurrence of the new name could bind to the renamed symbol |
 | `shadowed-at-site`, `shadowed-in-with` | something nearer answers to the new name at a renamed site |
+| `local-include` | a routine's local: an include file (`{$I x.inc}`) read inside the routine holds the old or the new name, or is not found; it can be read in other places too, so it is not rewritten |
 | `with-undecided`, `with-needs-index`, `capture-local` | a routine's local: an occurrence under a `with`, or a routine already using the name |
 | `no-facts` | the index predates `ref_receivers`: run `index --resolve-only` |
 | `no-project`, `no-compile` | a write needs the compile gate |

@@ -135,6 +135,16 @@ type
       var pNotSeen: TArray<string>): string;
   end;
 
+  /// <summary>A place in the source.</summary>
+  TCsPlace = record
+    /// <summary>files.id.</summary>
+    FileId: Int64;
+    /// <summary>The file.</summary>
+    Path: string;
+    /// <summary>1-based line.</summary>
+    Line: Integer;
+  end;
+
   /// <summary>The routine a request names.</summary>
   TCsTarget = record
     /// <summary>symbols.id.</summary>
@@ -151,6 +161,13 @@ type
 
   /// <summary>The answer of FindCsTarget.</summary>
   TCsTargetAnswer = (ctaFound, ctaBadRequest, ctaNone, ctaSeveral);
+
+/// <summary>The places of a name that the index does not hold: they stand in the branch of a conditional that was not taken when it was made.</summary>
+/// <param name="pConn">The connection of the project index.</param>
+/// <param name="pName">The bare name.</param>
+/// <returns>One entry for each place, in the order of the files. Text outside conditionals is never named.</returns>
+/// <remarks>Reads each indexed Pascal file that holds the name. A line on which the index has a declaration of the name counts as known.</remarks>
+function UnreadUses(const pConn: TFDConnection; const pName: string): TArray<TCsPlace>;
 
 /// <summary>The family of a simple type: a value of one family is never assignment-compatible with a type of another.</summary>
 /// <param name="pType">The type as written; a unit name in front does not count.</param>
@@ -193,7 +210,8 @@ implementation
 
 uses
   System.SysUtils, System.StrUtils, System.Generics.Defaults,
-  DRagLint.Storage.SQLite, DRagLint.Sql.WideBind, DRagLint.Query.Implementors;
+  DRagLint.Storage.SQLite, DRagLint.Sql.WideBind, DRagLint.Query.Implementors,
+  System.RegularExpressions, System.IOUtils, DRagLint.Core.DelphiName, DRagLint.Core.NameRegEx, DRagLint.Core.Encoding;
 
 const
   { type families: a literal of one family is never assignment-compatible with a type of another }
@@ -220,6 +238,71 @@ begin
   except
     Result.Free;
     raise;
+  end;
+end;
+
+{ The places and the declaration lines of the name that the index holds in one file, as `line:column` and `line`. }
+procedure LoadKnownPlaces(const pConn: TFDConnection; pFileId: Int64; const pName: string; pKnown: TDictionary<string, Boolean>);
+begin
+  pKnown.Clear;
+  var Q:= OpenCsQuery(pConn, 'SELECT start_line || '':'' || start_col FROM refs WHERE file_id = :a AND name_text = :b COLLATE NOCASE UNION ALL ' +
+    'SELECT CAST(start_line AS TEXT) FROM symbols WHERE file_id = :a AND name = :b COLLATE NOCASE UNION ALL ' +
+    'SELECT CAST(impl_start_line AS TEXT) FROM symbols WHERE COALESCE(impl_file_id, file_id) = :a AND name = :b COLLATE NOCASE AND impl_start_line > 0', [pFileId, pName]);
+  try
+    while not Q.Eof do
+    begin
+      pKnown.AddOrSetValue(Q.Fields[0].AsString, True);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+function UnreadUses(const pConn: TFDConnection; const pName: string): TArray<TCsPlace>;
+const
+  CDirective = '(?:\{|\(\*)\$(IF|IFDEF|IFNDEF|IFOPT|ENDIF|IFEND)\b';
+begin
+  Result:= nil;
+  var Word: TNameRegEx:= TNameRegEx.Create('(?<!\w)' + TNameRegEx.Escape(pName) + '(?!\w)', [roIgnoreCase]);
+  var Known: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  var Files:= OpenCsQuery(pConn, 'SELECT id, path FROM files ORDER BY path', []);
+  try
+    while not Files.Eof do
+    begin
+      var Place: TCsPlace;
+      Place.FileId:= Files.Fields[0].AsLargeInt;
+      Place.Path:= Files.Fields[1].AsString;
+      Files.Next;
+      if not MatchText(ExtractFileExt(Place.Path), ['.pas', '.dpr', '.dpk', '.inc']) or not TFile.Exists(Place.Path) then Continue;
+      var Text: string:= ReadSourceFileText(Place.Path).Replace(#13#10, #10);
+      if not ContainsText(Text, pName) then Continue;
+      var Lines: TArray<string>:= Text.Split([#10]);
+      var Code: TArray<string>:= BlankedCode(Text).Split([#10]);
+      LoadKnownPlaces(pConn, Place.FileId, pName, Known);
+      var Depth: Integer:= 0;
+      for var L: Integer:= 0 to High(Lines) do
+      begin
+        var Inside: Boolean:= Depth > 0;
+        if Lines[L].Contains('$') then
+          for var Mark: TMatch in TNameRegEx.Matches(Lines[L], CDirective, [roIgnoreCase]) do
+          begin
+            Inside:= True;
+            if MatchText(Mark.Groups[1].Value, ['ENDIF', 'IFEND']) then Dec(Depth) else Inc(Depth);
+          end;
+        Place.Line:= L + 1;
+        if not Inside or Known.ContainsKey(IntToStr(Place.Line)) then Continue;
+        for var Hit: TMatch in Word.Matches(Code[L]) do
+          if not Known.ContainsKey(Format('%d:%d', [Place.Line, Hit.Index])) then
+          begin
+            Result:= Result + [Place];
+            Break;
+          end;
+      end;
+    end;
+  finally
+    Files.Free;
+    Known.Free;
   end;
 end;
 

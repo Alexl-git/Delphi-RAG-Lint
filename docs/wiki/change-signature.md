@@ -45,7 +45,8 @@ file and line. It never guesses.
 | `ambiguous-caller` | A call edge to the routine that is not certain, or an unresolved reference that carries its name. On an index built without the platform library the refusal adds `hint: re-index with the platform library: drag-lint index --project <dproj> --library-db <library db>` (also the `hint` field of `--json`); with the library built in, there is no hint. |
 | `method-pointer` | The routine is used other than as a call (`@Routine`, an event assignment, a property accessor). |
 | `dfm-handler` | A `.dfm` binds an event to the routine. |
-| `overload-collision` | The new signature equals a sibling overload's, or it takes a number of arguments that a call of a sibling (or a changed call) has, so that the call could go to the other routine and still compile. |
+| `overload-collision` | The new signature equals a sibling overload's, or it takes a number of arguments that a call of a sibling (or a changed call) has, so that the call could go to the other routine and still compile. Siblings are the overloads of the class, of its ancestors and descendants, and for a routine of no class those of the other units. |
+| `unread-branch` | The name stands in a branch of a conditional (`{$IFDEF X}`) that the index did not read, in a unit that can reach the routine: a call there would keep its old arguments. The refusal names the line; change that place by hand, or index the project with the defines of that branch. |
 | `override-family`, `interface-method` | `virtual`, `dynamic`, `override`, `abstract`, `message`, or a method of an interface or of an interface the class implements. |
 | `external` | An `external` routine. |
 | `caller-outside-index` | An edit would land outside the project's own folders. |

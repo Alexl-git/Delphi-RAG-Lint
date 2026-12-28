@@ -84,6 +84,27 @@ type
       'procedure TB.Go(A: Integer; B: string); begin end; procedure Test(T: TA; I: Int64); begin T.Go(I); end;|Sets.TB.Go|0', '|')]
     [TestCase('a class with the name of its ancestor', 'TA = class(Shapes.TA) procedure Go(A: Integer; B: string); overload; end;|procedure TA.Go(A: Integer; B: string); begin end;|Sets.TA.Go|0', '|')]
     procedure SiblingElsewhere(const pDecl, pCode, pName: string; pExit: Integer);
+    /// <summary>A call in the branch of a conditional that the index did not read is no call the index knows: the change would leave it behind. It is refused with
+    /// its place; a comment there, a call that was read, and a unit that cannot reach the class are no reason.</summary>
+    /// <param name="pBody">The body of a routine in a second unit.</param>
+    /// <param name="pUses">The unit it uses.</param>
+    /// <param name="pOverload">True = create-overload, else change-signature.</param>
+    /// <param name="pExit">The expected exit code.</param>
+    [Test]
+    [TestCase('a call', '{$IFDEF OTHER}^  S.Hop(1);^  {$ENDIF}|Hops|False|2', '|')]
+    [TestCase('a call for create-overload', '{$IFDEF OTHER}^  S.Hop(1);^  {$ENDIF}|Hops|True|2', '|')]
+    [TestCase('a comment', '{$IFDEF OTHER}^  // S.Hop(1);^  {$ENDIF}|Hops|False|0', '|')]
+    [TestCase('a call that was read', '{$IFNDEF OTHER}^  S.Hop(1);^  {$ENDIF}|Hops|False|0', '|')]
+    [TestCase('a unit that cannot reach it', '{$IFDEF OTHER}^  S.Hop(1);^  {$ENDIF}|Known|False|0', '|')]
+    procedure BranchNotRead(const pBody, pUses: string; pOverload: Boolean; pExit: Integer);
+    /// <summary>A call that the index gives to one of two overloads without certainty may mean the other one: a change of either refuses and names the call.</summary>
+    /// <param name="pName">The overload to change.</param>
+    [Test]
+    [TestCase('the one the index names', 'Finds.TFinder.Find(Pointer;Integer)')]
+    [TestCase('the other one', 'Finds.TFinder.Find(string;Integer)')]
+    procedure UncertainCall_CountsForEachOverload(const pName: string);
+    /// <summary>The overload of a static method is static too: a class method of a record does not compile without it.</summary>
+    [Test] procedure OverloadOfStatic_IsStatic;
   end;
 
 implementation
@@ -250,6 +271,54 @@ begin
   var Text: string:= Plan(pName, ['--remove', 'B'], False, ExitCode);
   Assert.AreEqual(pExit, ExitCode, Text);
   if pExit = EXIT_REFUSED then Assert.Contains(Text, 'could both take the call at Sets.pas');
+end;
+
+procedure TDLV312SignatureTest.BranchNotRead(const pBody, pUses: string; pOverload: Boolean; pExit: Integer);
+begin
+  Put('Hops.pas', 'unit Hops;^interface^uses Known;^type^  THop = class^    procedure Hop(A: Integer); overload;^  end;^implementation^procedure THop.Hop(A: Integer);^begin^end;^end.^');
+  Put('User.pas', Format('unit User;^interface^uses %s;^implementation^procedure Use(S: %s);^begin^  %s^end;^end.^', [pUses, if pUses = 'Hops' then 'THop' else 'TObject', pBody]));
+  for var Name: string in ['Hops.pas', 'User.pas'] do
+  begin
+    var Ran: TDLRunResult:= TDLEngine.Run(['index', TPath.Combine(FWork, Name), '--db', FDb, '--library-db', 'none'], FWork);
+    Assert.AreEqual(0, Ran.ExitCode, Ran.Both);
+  end;
+  var ExitCode: Integer;
+  var Change: TArray<string>:= ['--add', 'B: Integer=0'];
+  if pOverload then Change:= ['--signature', 'X: Boolean', '--body-args', '0', '--plan'];
+  var Text: string:= Plan('Hops.THop.Hop', Change, False, ExitCode);
+  Assert.AreEqual(pExit, ExitCode, Text);
+  if pExit = EXIT_REFUSED then
+  begin
+    Assert.Contains(Text, 'unread-branch');
+    Assert.Contains(Text, 'User.pas:8');
+  end;
+end;
+
+procedure TDLV312SignatureTest.UncertainCall_CountsForEachOverload(const pName: string);
+begin
+  Put('Finds.pas', 'unit Finds;^interface^uses Known;^type^  TFinder = class^    procedure Find(A: Pointer; N: Integer); overload;^    procedure Find(const A: string; N: Integer); overload;^  end;^' +
+    'implementation^procedure TFinder.Find(A: Pointer; N: Integer);^begin^end;^procedure TFinder.Find(const A: string; N: Integer);^begin^end;^procedure Use(F: TFinder);^begin^' +
+    '  F.Find(''text'', 1);^end;^end.^');
+  var Ran: TDLRunResult:= TDLEngine.Run(['index', TPath.Combine(FWork, 'Finds.pas'), '--db', FDb, '--library-db', 'none'], FWork);
+  Assert.AreEqual(0, Ran.ExitCode, Ran.Both);
+  var ExitCode: Integer;
+  var Text: string:= Plan(pName.Replace(';', ','), ['--add', 'B: Integer=0'], False, ExitCode);
+  Assert.AreEqual(EXIT_REFUSED, ExitCode, Text);
+  Assert.Contains(Text, 'ambiguous-caller');
+  Assert.Contains(Text, 'Finds.pas:18');
+end;
+
+procedure TDLV312SignatureTest.OverloadOfStatic_IsStatic;
+begin
+  Put('Recs.pas', 'unit Recs;^interface^uses Known;^type^  TRec = record^    class function Log(A: Integer): Integer; static;^  end;^implementation^' +
+    'class function TRec.Log(A: Integer): Integer;^begin^  Result:= A;^end;^end.^');
+  var Ran: TDLRunResult:= TDLEngine.Run(['index', TPath.Combine(FWork, 'Recs.pas'), '--db', FDb, '--library-db', 'none'], FWork);
+  Assert.AreEqual(0, Ran.ExitCode, Ran.Both);
+  var ExitCode: Integer;
+  var Text: string:= Plan('Recs.TRec.Log', ['--signature', 'X: Boolean', '--body-args', '0', '--preview-json'], False, ExitCode);
+  Assert.AreEqual(0, ExitCode, Text);
+  Assert.Contains(Text, 'class function Log(A: Integer): Integer; overload; static;');
+  Assert.Contains(Text, 'class function Log(X: Boolean): Integer; overload; static;');
 end;
 
 initialization
