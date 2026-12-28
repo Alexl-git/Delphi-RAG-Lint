@@ -342,7 +342,7 @@ begin
 end;
 
 { A bitmap file behind its length: the colour of the lower left pixel is transparent, and only the first of several pictures side by side is shown. }
-function TFormImages.FromGlyph(const pObj: TVisualObject; const pProp: TVisualProp): TFormImage;
+function TFormImages.FromGlyph(const pObj: TVisualObject; const pProp: TVisualProp): TFormImage; // dl:ok too-many-exit-points@2d31 -- REVIEWED 2026-12-28 FORMS312: one guard for each way the bytes can be damaged
 const
   COUNT_AT = 4;     { the length before the file }
   START_AT = 14;    { of the value: where the pixels begin }

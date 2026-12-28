@@ -535,7 +535,7 @@ end;
 
 { Asked about two controls that overlap. When code decides whether they do, that is said, and there is no finding. While the possible places are looked for
   the answer is the other way round. }
-function TCheck.Judged(const pForm: TVisualForm; const pA, pB: TItem; const pRule: string): Boolean; // dl:ok too-many-exit-points -- REVIEWED 2026-12-28 FORMS312: one guard for each thing that decides
+function TCheck.Judged(const pForm: TVisualForm; const pA, pB: TItem; const pRule: string): Boolean; // dl:ok too-many-exit-points@320d -- REVIEWED 2026-12-28 FORMS312: one guard for each thing that decides
 begin
   FWhy:= '';
   FAsShown:= Default(TItem);
@@ -776,7 +776,7 @@ begin
 end;
 
 { The texts the program gives one of the two: do they meet the other control? stTogether: the shortest form of one does. stNever: all are known and none does. }
-function TCheck.ByTextsInCode(const pForm: TVisualForm; const pText, pOther: TItem; pOfText: Boolean): TSeenTogether;
+function TCheck.ByTextsInCode(const pForm: TVisualForm; const pText, pOther: TItem; pOfText: Boolean): TSeenTogether; // dl:ok too-many-exit-points@14a1 -- REVIEWED 2026-12-28 FORMS312: each thing that is not known ends it
 begin
   Result:= stNotKnown;
   var Obj:= if pOfText then pText.Obj else pOther.Obj;

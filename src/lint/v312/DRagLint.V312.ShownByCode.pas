@@ -309,7 +309,7 @@ begin
 end;
 
 { One part of a sum of texts. False = some of its text is not known. }
-function TShownByCode.PartOf(const pWrite: TShownWrite; const pPart: string; var pText: TShownText): Boolean;
+function TShownByCode.PartOf(const pWrite: TShownWrite; const pPart: string; var pText: TShownText): Boolean; // dl:ok too-many-exit-points@44dd -- REVIEWED 2026-12-28 FORMS312: one exit for each kind of call
 begin
   var Words:= FTexts.TextOf(pWrite.FilePath, pWrite.Line, pPart);
   if Words.IsWhole and not TRegEx.IsMatch(pPart, '\bFormat\s*\(', [roIgnoreCase]) then
@@ -515,7 +515,7 @@ begin
       Result:= Result + [Write];
 end;
 
-function TShownByCode.Compare(const pA, pB: string; const pWritesA, pWritesB: TArray<TShownWrite>): TSeenTogether;
+function TShownByCode.Compare(const pA, pB: string; const pWritesA, pWritesB: TArray<TShownWrite>): TSeenTogether; // dl:ok too-many-exit-points@41bb -- REVIEWED 2026-12-28 FORMS312: one exit for each answer that is certain
 
   function Read(const pName: string; const pWrite: TShownWrite; out pValue: string): Boolean;
   begin

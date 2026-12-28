@@ -582,7 +582,7 @@ end;
   is wider than the label, the text that takes its place can be so too. }
 { The texts the program gives a control, one by one. True = it is decided: the shortest form of one of them is cut, or all of them fit, and no other text can
   come. A text of the form file that is cut keeps the place a possible one. }
-function TCutCheck.CheckTextsInCode(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook): Boolean;
+function TCutCheck.CheckTextsInCode(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook): Boolean; // dl:ok too-many-exit-points@36ca -- REVIEWED 2026-12-28 FORMS312: each thing that is not known ends it
 begin
   Result:= False;
   var Texts: TArray<TShownText>;
