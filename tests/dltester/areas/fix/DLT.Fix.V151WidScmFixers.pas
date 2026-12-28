@@ -40,7 +40,8 @@ begin
   try
     var Dir: string:= 'tests\autofix\v151-WID-SCM-' + pId + '\';
     var Target: string:= TDLWorkDir.CopyInto(TFX.Fixture(Dir + pId + '.pas'), Work);
-    TDLEngine.Run(['lint', Target, '--fix', '--fix-rule', pId, '--apply', '--no-backup'], Work);
+    { the fixture is named after the rule, not after its unit: it cannot be compiled }
+    TDLEngine.Run(['lint', Target, '--fix', '--fix-rule', pId, '--apply', '--no-backup', '--no-compile-gate'], Work);
     Assert.AreEqual(TFile.ReadAllText(TFX.Fixture(Dir + pId + '.expected')), TFile.ReadAllText(Target), True,
       'output differs from ' + pId + '.expected');
   finally

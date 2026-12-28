@@ -728,7 +728,7 @@ var
              else 'restore it from the .BCK backups recorded in recovery.txt']));
         end;
       end;
-      Writeln(ErrOutput, NotCompiledLine(BUILD_IT_NOW, BackupsOf(Mappings, TouchedFiles.ToArray)));
+      Writeln(ErrOutput, NotCompiledLine(BackupsOf(Mappings, TouchedFiles.ToArray)));
     finally
       TouchedFiles.Free;
       TouchedSet.Free;

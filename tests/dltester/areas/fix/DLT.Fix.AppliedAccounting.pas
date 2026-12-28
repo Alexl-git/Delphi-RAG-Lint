@@ -204,7 +204,7 @@ begin
     TFile.Copy(Names[0], Tgt, True);
     var Before: string:= TFile.ReadAllText(Tgt);
     var Rows: TFixRows:= TFix.Rows(TDLEngine.Run(['lint', '--file', Tgt, '--fix', '--fix-rule', pRule, '--json', '--apply',
-      '--no-backup'], FWork).StdOut);
+      '--no-backup', '--no-compile-gate'], FWork).StdOut); { the copy has another name than its unit: it cannot be compiled }
     var Applied: Integer:= 0;
     for var R: TFixRow in Rows.Items do
       if (R.Rule = pRule) and (R.Applied = ftTrue) then

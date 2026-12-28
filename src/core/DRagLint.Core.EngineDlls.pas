@@ -11,22 +11,11 @@ const
   /// <summary>Exit code of drag-lint.exe when one of its DLLs cannot be used.</summary>
   EXIT_DLL_UNUSABLE = 10;
 
-/// <summary>Tells Windows to answer a load that fails with an error code instead of a box that waits for the user.</summary>
-/// <remarks>For the whole process and for every program it starts. The initialization of this unit calls it, except inside a package: the
-/// error mode of RAD Studio is not ours. Safe to call again.</remarks>
-procedure QuietSystemBoxes;
-
 /// <summary>Loads the DLLs the engine needs from its own folder and says what is wrong with the first one that cannot be used.</summary>
 /// <returns>'' when all of them can be used; else what is wrong and what to do, as one text for the user.</returns>
 /// <remarks>Checked are the delayed imports of the program itself, each with every routine it takes from there, and sqlite3.dll. A DLL that is
 /// not in the folder of the program is looked for as Windows does it (PATH). The DLLs stay loaded. Call it before the first thread starts.</remarks>
 function UnusableDllText: string;
-
-/// <summary>What is wrong with a DLL file, in words: missing, for the other bitness, damaged, or in need of another DLL.</summary>
-/// <param name="pFile">Full path of the DLL.</param>
-/// <param name="pError">What GetLastError said when it was loaded.</param>
-/// <returns>The rest of a sentence that begins with the file name, such as 'is missing.'.</returns>
-function DllFaultText(const pFile: string; pError: Cardinal): string;
 
 implementation
 
@@ -41,6 +30,8 @@ const
   OUR_DLL_PREFIX = 'tree-sitter';
   RVA_BASED      = 1; { delayimp.h: dlattrRva, the addresses count from the start of the module }
   OWN_BITS       = SizeOf(Pointer) * 8;
+  WIN32_BITS     = 32;
+  WIN64_BITS     = 64;
 
 type
   { delayimp.h / winnt.h: IMAGE_DELAYLOAD_DESCRIPTOR; not in Winapi.Windows }
@@ -56,6 +47,8 @@ type
   end;
   PDelayImport = ^TDelayImport;
 
+{ Windows answers a load that fails with an error code instead of a box that waits for the user: for the whole process and for every program
+  it starts. The initialization calls it, except inside a package: the error mode of RAD Studio is not ours. }
 procedure QuietSystemBoxes;
 begin
   SetErrorMode(SetErrorMode(SEM_FAILCRITICALERRORS) or SEM_FAILCRITICALERRORS or SEM_NOOPENFILEERRORBOX);
@@ -76,8 +69,8 @@ begin
       Stream.Position:= Dos._lfanew;
       if (Stream.Read(Magic, SizeOf(Magic)) <> SizeOf(Magic)) or (Magic <> IMAGE_NT_SIGNATURE) or (Stream.Read(Head, SizeOf(Head)) <> SizeOf(Head)) then Exit;
       case Head.Machine of
-        IMAGE_FILE_MACHINE_I386 : Result:= 32;
-        IMAGE_FILE_MACHINE_AMD64: Result:= 64;
+        IMAGE_FILE_MACHINE_I386 : Result:= WIN32_BITS;
+        IMAGE_FILE_MACHINE_AMD64: Result:= WIN64_BITS;
       end;
     finally
       Stream.Free;
@@ -87,6 +80,7 @@ begin
   end;
 end;
 
+{ What is wrong with a DLL: the rest of a sentence that begins with the file name, such as 'is missing.'. pError = GetLastError of the load. }
 function DllFaultText(const pFile: string; pError: Cardinal): string;
 begin
   if not FileExists(pFile) then Exit('is missing.');
@@ -101,12 +95,13 @@ begin
   end;
 end;
 
-{ From the folder of the program first, by its full path; else where Windows looks. The path that was tried goes to pTried. }
+{ From the folder of the program first, by its full path; else where Windows looks. The path that was tried goes to pTried.
+  The DLL stays loaded until the process ends: every verb needs it. }
 function LoadOwnDll(const pName: string; out pTried: string): HMODULE;
 begin
   pTried:= ExtractFilePath(ParamStr(0)) + pName;
-  if FileExists(pTried) then Exit(LoadLibrary(PChar(pTried))); // dl:ok handle-leak -- MSG312: loaded on purpose until the process ends; every verb needs it
-  Result:= LoadLibrary(PChar(pName)); // dl:ok handle-leak -- MSG312: as above
+  if FileExists(pTried) then Exit(LoadLibrary(PChar(pTried)));
+  Result:= LoadLibrary(PChar(pName));
 end;
 
 function Sentence(const pTried, pWhat: string): string;

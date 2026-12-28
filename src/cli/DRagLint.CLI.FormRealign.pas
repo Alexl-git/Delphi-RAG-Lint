@@ -372,7 +372,7 @@ begin
       Run.Backups:= ApplyRealign(OnlyPlans(Run.Plans), pArgs.Journal);
       Run.Applied:= Run.Backups <> nil;
       if Run.Applied then
-        Writeln(ErrOutput, NotCompiledLine(BUILD_IT_NOW, Run.Backups));
+        Writeln(ErrOutput, NotCompiledLine(Run.Backups));
     end;
     var Text:= if rfHtml in pArgs.Given then RealignToHtml(pArgs.Source, Run.Plans, Run.Gaps) else if rfPreviewJson in pArgs.Given then PreviewText(pArgs, Run, Result)
       else if rfJson in pArgs.Given then PlanJson(pArgs, Run) else PlanText(pArgs, Run);

@@ -51,8 +51,6 @@ const
   REASON_NOT_COMPILED = 'not-compiled';
   /// <summary>possible_reason: the unit compiled before the repairs of this run and not with them.</summary>
   REASON_DOES_NOT_COMPILE = 'does-not-compile';
-  /// <summary>pWhy of NotCompiledLine for the commands that never build.</summary>
-  BUILD_IT_NOW = 'this command builds nothing, build the project now';
 
 /// <summary>Compiles every unit of the edits by itself, before and after, and keeps the edits that may be written.</summary>
 /// <param name="pEdits">The edits of the run; a file is one group, whatever the case of its name.</param>
@@ -66,7 +64,12 @@ function CheckLooseFiles(const pEdits: TArray<TTextEdit>; const pOptions: TLoose
 /// <param name="pWhy">Why nothing was compiled, e.g. 'no project known'.</param>
 /// <param name="pBackups">The backup files; none gives 'no backup'.</param>
 /// <returns>'not compiled: WHY; backup: FILE', with the number of files when there are several.</returns>
-function NotCompiledLine(const pWhy: string; const pBackups: TArray<string>): string;
+function NotCompiledLine(const pWhy: string; const pBackups: TArray<string>): string; overload;
+
+/// <summary>The same line for a command that never builds.</summary>
+/// <param name="pBackups">The backup files; none gives 'no backup'.</param>
+/// <returns>The line; its reason tells the user to build the project now.</returns>
+function NotCompiledLine(const pBackups: TArray<string>): string; overload;
 
 implementation
 
@@ -116,6 +119,11 @@ function HeldFix(const pOwner, pReason: string): THeldFix;
 begin
   Result.Owner:= pOwner;
   Result.Reason:= pReason;
+end;
+
+function NotCompiledLine(const pBackups: TArray<string>): string;
+begin
+  Result:= NotCompiledLine('this command builds nothing, build the project now', pBackups);
 end;
 
 function NotCompiledLine(const pWhy: string; const pBackups: TArray<string>): string;

@@ -506,7 +506,7 @@ begin
     if Applied then
     begin
       Backups:= ApplyFontPlan(Plan);
-      Writeln(ErrOutput, NotCompiledLine(BUILD_IT_NOW, Backups));
+      Writeln(ErrOutput, NotCompiledLine(Backups));
     end;
     var Text:= if pArgs.AsHtml then FontPlanToHtml(Plan, Obstacle, SizeText(Plan.Request)) else if pArgs.AsPreview then PreviewText(Plan, Obstacle) else if pArgs.AsJson then PlanJson(Plan, Obstacle, Backups, Applied)
       else PlanText(Plan, Obstacle, Backups, Applied);
