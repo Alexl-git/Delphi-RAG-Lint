@@ -60,6 +60,11 @@ const
   LINE_INK = '#8A94A6';
   FONT_MONO = 'Consolas';
   FONT_SANS = 'Segoe UI';
+  { zones drawn, the ones with the most units; the rest is one box that says so }
+  DEFAULT_CAP = 16;
+  { back-edges listed in the focus box, the heaviest first; all of them are drawn as arrows }
+  MAX_BACK_ROWS = 12;
+  PERCENT = 100;
   DEPS_DEPTH = 3;
   DEPS_MAX_LIST = 20;
   STEM_MIN = 4;
@@ -130,9 +135,15 @@ begin
 end;
 
 // the focus table (PS 289-312): not AddRowCluster, its own grammar
-function FocusTable(pUnits, pZones, pEdges, pDrawn: Integer; const pRootPath: string; pSingleZone: Boolean;  // dl:ok too-many-parameters@56c9 -- REVIEWED 2026-10-17: the parameter list is the set of numbers and lists the PS focus table interpolates (Emit-Architecture.ps1 289-312); a record would only rename them
-  const pBack: TList<TBackEdge>; pExtUnits, pExtEdges: Integer; const pGaps: TArray<string>): string;
+function FocusTable(pUnits, pZones, pEdges, pDrawn: Integer; const pRootPath: string; pSingleZone: Boolean;  // dl:ok too-many-parameters@a7df -- REVIEWED 2026-10-17: the parameter list is the set of numbers and lists the PS focus table interpolates (Emit-Architecture.ps1 289-312); a record would only rename them
+  const pBack: TList<TBackEdge>; pExtUnits, pExtEdges: Integer; const pGaps: TArray<string>; pDotted: Integer; const pHidden: string): string;
 begin
+  var Back:= pBack.ToArray;
+  TPsSort<TBackEdge>.Sort(Back,
+    function(const pA, pB: TBackEdge): Integer
+    begin
+      Result:= pB.N - pA.N;
+    end);
   var Tbl:= TStringBuilder.Create;
   try
     Tbl.Append('<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5">');
@@ -142,11 +153,16 @@ begin
     AddDisclosureRow(Tbl, Format('%d internal uses edges  &#183;  %d cross-zone arrow(s) drawn', [pEdges, pDrawn]), LINE_INK);
     if pSingleZone then
       AddDisclosureRow(Tbl, 'this project keeps every unit in one folder, so there are no internal zones to draw', LINE_INK);
-    for var B in pBack do
+    if pHidden <> '' then
+      AddDisclosureRow(Tbl, pHidden, LINE_INK);
+    for var B in if Length(Back) > MAX_BACK_ROWS then Copy(Back, 0, MAX_BACK_ROWS) else pBack.ToArray do
       AddDisclosureRow(Tbl, Format('back-edge: %s -> %s, %d edge(s) against %d the other way', [B.From, B.To_, B.N, B.Against]), LINE_INK);
+    if Length(Back) > MAX_BACK_ROWS then
+      AddDisclosureRow(Tbl, Format('+%d more back-edges, the lighter ones; every one between drawn zones is a dashed arrow', [Length(Back) - MAX_BACK_ROWS]), LINE_INK);
     if pBack.Count > 0 then
       AddDisclosureRow(Tbl, 'a back-edge is an asymmetry this index measured; no layer order is declared anywhere', LINE_INK);
-    AddDisclosureRow(Tbl, 'zones are SOURCE DIRECTORIES: namespace prefixes cover only 9% of units here', LINE_INK);
+    AddDisclosureRow(Tbl, Format('zones are SOURCE DIRECTORIES, not namespaces: %d of %d unit names (%d%%) have a namespace prefix',
+      [pDotted, pUnits, Round(pDotted * PERCENT / pUnits)]), LINE_INK);
     AddDisclosureRow(Tbl, Format('%d external units over %d external edges, none resolved in this index', [pExtUnits, pExtEdges]), LINE_INK);
     AddDisclosureRow(Tbl, 'third-party rows carry no link: those units are not in this index', LINE_INK);
     for var V in pGaps do
@@ -164,8 +180,9 @@ end;
 /// <returns>The chart result; LeftCount is the unit count, RightCount the back-edge count.</returns>
 /// <exception cref="EChartsQuestion">The index holds no unit symbols at all.</exception>
 /// <remarks>Opens a read-only TSQLiteSymbolStore beside the TChartsIndex (two read-only handles on one file) and calls BuildDepsReport on it.</remarks>
-function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;  // dl:ok method-too-long@3ed0 -- ports the one-script PS body line for line (H2-H8); the sections share a dozen locals (zones, matrix, degrees, report), so splitting would only thread them as parameters
+function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;  // dl:ok method-too-long@7aad -- ports the one-script PS body line for line (H2-H8); the sections share a dozen locals (zones, matrix, degrees, report), so splitting would only thread them as parameters
 begin
+  Result:= Default(TChartResult);
   var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pArgs.GuardedDb, True);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   try
@@ -311,8 +328,19 @@ begin
         var Clusters:= 0;
         var Anchored:= 0;
 
+        var Cap:= if pArgs.Cap > 0 then pArgs.Cap else DEFAULT_CAP;
+        var ShownZones:= Copy(Zones, 0, Min(Cap, Length(Zones)));
+        var HiddenNote:= '';
+        if Length(Zones) > Length(ShownZones) then
+        begin
+          var HiddenUnits:= 0;
+          for var K:= Length(ShownZones) to High(Zones) do
+            Inc(HiddenUnits, ZoneUnits[Zones[K]].Count);
+          HiddenNote:= Format('%d more zone(s) with %d unit(s) not drawn (--cap %d): the smaller ones', [Length(Zones) - Length(ShownZones), HiddenUnits, Cap]);
+        end;
+
         { LEFT: one cluster per zone, rows are its most-depended-upon units }
-        for var Z in Zones do
+        for var Z in ShownZones do
         begin
           Inc(NodeId);
           Inc(Clusters);
@@ -404,6 +432,11 @@ begin
           AddRowCluster(Sb, 'cluster_ext_' + IntToStr(NodeId), Nid, GName, Format('%d external units', [GC.UnitCount]), Rows, Style);
         end;
 
+        var Dotted:= 0;
+        for var U in Units do
+          if U.S('q').Contains('.') then
+            Inc(Dotted);
+
         { FOCUS }
         Inc(NodeId);
         Inc(Clusters);
@@ -412,7 +445,7 @@ begin
         Sb.AppendLine(Format('    style="rounded,filled"; color="%s"; fillcolor="%s"; penwidth=2;', [FOCUS_BORDER, FOCUS_FILL]));
         Sb.AppendLine('    label=""; margin=10;');
         Sb.AppendLine(Format('    %s [label=<%s>];', [FNid, FocusTable(Units.Count, Length(Zones), Edges.Count, Drawn, RootPath,
-          SingleZone, BackEdges, Rep.Summary.ExternalUnitCount, Rep.Summary.ExternalEdgeCount, Gaps)]));
+          SingleZone, BackEdges, Rep.Summary.ExternalUnitCount, Rep.Summary.ExternalEdgeCount, Gaps, Dotted, HiddenNote)]));
         Sb.AppendLine('  }');
         Sb.AppendLine('}');
 
@@ -425,7 +458,7 @@ begin
         Result.ClickTargets:= Result.Layout.Anchors;
         Result.AllClickable:= Result.Layout.Anchors >= Anchored;
         Result.Fields:= [TMetaField.Int('Units', Units.Count), TMetaField.Int('Zones', Length(Zones)),
-          TMetaField.Int('InternalEdges', Edges.Count), TMetaField.Int('CrossZone', Drawn),
+          TMetaField.Int('HiddenZones', Length(Zones) - Length(ShownZones)), TMetaField.Int('InternalEdges', Edges.Count), TMetaField.Int('CrossZone', Drawn),
           TMetaField.Int('BackEdges', BackEdges.Count), TMetaField.Int('ExternalUnits', Rep.Summary.ExternalUnitCount),
           TMetaField.Int('ExternalEdges', Rep.Summary.ExternalEdgeCount), TMetaField.Int('Groups', Length(Rep.Summary.GroupCounts)),
           TMetaField.Int('ClassifierGaps', Length(Gaps)), TMetaField.Int('Clusters', Clusters),
@@ -452,6 +485,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(ARCHITECTURE_ID, Emit);
+  RegisterChartQuestion(ARCHITECTURE_ID, Emit, DEFAULT_CAP);
 
 end.

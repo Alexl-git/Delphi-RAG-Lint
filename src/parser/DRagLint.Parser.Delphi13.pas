@@ -4083,7 +4083,7 @@ var
   function TypeArgsOf(const pTpl, pEntity, pFirst: TTSNode): string;
   begin
     Result:= Trim(Copy(NodeText(pTpl, AState.Source), Length(NodeText(pEntity, AState.Source)) + 1, MaxInt));
-    if (Pos(',', Result) > 0) and Result.StartsWith('<') and Result.EndsWith('>') then Result:= Trim(Copy(Result, 2, Length(Result) - 2))
+    if (Pos(',', Result) > 0) and Result.StartsWith('<') and Result.EndsWith('>') then Result:= Trim(Copy(Result, 2, Length(Result) - 2))  // dl:ok pos-for-contains@2e84, ifthen-to-if-expression@2e84 -- a change of form only would build every index again
     else Result:= NodeText(pFirst, AState.Source);
   end;
 

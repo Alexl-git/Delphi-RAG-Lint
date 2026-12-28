@@ -98,6 +98,7 @@ function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 var
   Rows: TArray<TWiringRow>;
 begin
+  Result:= Default(TChartResult);
   var Form:= pArgs.Target;
   var Control:= pArgs.Command.Get(CONTROL_ARG);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);

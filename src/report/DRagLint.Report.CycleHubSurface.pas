@@ -1799,7 +1799,7 @@ begin
       end;
       var Msg: string;
       if Planner.Write(Plan, pOptions.NoBackup, Msg) then
-        pOut.Add('- ' + Msg + '; the engine runs no compile gate for R3 yet: build the project now (149)')
+        pOut.Add('- ' + Msg + '; the engine runs no compile gate for R3 yet: build the project now')
       else
       begin
         pOut.Add('- ERROR: ' + Msg);

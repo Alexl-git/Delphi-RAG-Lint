@@ -114,7 +114,7 @@ begin
     for var U: string in ALLOW_ORDER do
     begin
       Run:= Engine(['allow', UnitPath(U), '--fix-line', IntToStr(CYCLE_LINE), '--fix-rule', 'circular-uses',
-                    '--db', FDb, '--apply', '--no-backup']);
+                    '--db', FDb, '--apply']);
       if not TFile.ReadAllText(UnitPath(U)).Contains('dl:ok circular-uses@') then
         raise ELintScope23Setup.Create('allow wrote no marker in ' + U + ': ' + Copy(Run.StdOut + Run.StdErr, 1, MSG_LEN));
     end;

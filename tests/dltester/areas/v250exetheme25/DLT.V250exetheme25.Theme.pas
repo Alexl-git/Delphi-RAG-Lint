@@ -142,6 +142,17 @@ begin
   end;
 end;
 
+/// <summary>True for the font of the root of a form file whose unit sets ParentFont := True first in its constructor: the
+/// file then names the design font for the form check only, and the window decides at run time.</summary>
+function IsDesignFontOnly(const pFile, pHit: string): Boolean;
+begin
+  if not SameText(ExtractFileExt(pFile), '.dfm') or not pHit.Contains('Font.Name') then Exit(False);
+  var Form: string := TFile.ReadAllText(pFile);
+  var LineNo: Integer := StrToInt(pHit.Substring(0, pHit.IndexOf(':')));
+  var RootLines: Integer := Length(Form.Substring(0, Form.IndexOf(#10'  object ')).Split([#10]));
+  Result := (LineNo <= RootLines) and
+    TRegEx.IsMatch(TFile.ReadAllText(ChangeFileExt(pFile, '.pas')), 'constructor [\w.]+\.Create\([^)]*\);\s*begin\s*inherited;\s*ParentFont := True;');
+end;
 /// <summary>True when the text declares or builds a form / frame and never calls TDLTheme.</summary>
 function UnthemedFormText(const pText: string): Boolean;
 begin
@@ -307,7 +318,8 @@ begin
   try
     for var F: string in ScopeFiles('*.pas') + ScopeFiles('*.dfm') do
       for var Hit: string in FixedLines(TFile.ReadAllText(F)) do
-        Bad.Add(ExtractFileName(F) + ':' + Hit);
+        if not IsDesignFontOnly(F, Hit) then
+          Bad.Add(ExtractFileName(F) + ':' + Hit);
     Assert.AreEqual(0, Bad.Count, 'fixed font / colour lines: ' + sLineBreak + Bad.Text);
   finally
     Bad.Free;

@@ -119,7 +119,7 @@ end;
 /// <summary>The disclosure rows for what the index holds UNBOUND in one direction.</summary>
 /// <param name="pTable">The focus table being built; must not be nil.</param>
 /// <param name="pU">The unreported refs of one kind.</param>
-/// <param name="pPrefix">'engine D13' (writes) or 'engine' (reads).</param>
+/// <param name="pPrefix">'engine'.</param>
 /// <param name="pSel">The selection, for the member name and its file.</param>
 /// <remarks>Same-file refs by line (very probably this member), other files by count only (may be other
 /// symbols). None of them is counted in a wing or a total.</remarks>
@@ -159,7 +159,7 @@ begin
     if pData.ShowWrite and (pData.TotalWrites = 0) then
       AddDisclosureRow(Tbl, ZeroNote('write', pData.WU, pData.TotalReads, pData.RU, Sel), LINE_INK);
     if pData.ShowWrite then
-      AddUnreportedRows(Tbl, pData.WU, 'engine D13', Sel);
+      AddUnreportedRows(Tbl, pData.WU, 'engine', Sel);
     if pData.ShowRead and (pData.TotalReads = 0) then
       AddDisclosureRow(Tbl, ZeroNote('read', pData.RU, pData.TotalWrites, pData.WU, Sel), LINE_INK);
     if pData.ShowRead then
@@ -260,6 +260,7 @@ end;
 /// <remarks>Opens a read-only TSQLiteSymbolStore beside the TChartsIndex (two read-only handles on one file).</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   var Writing:= SameText(pArgs.Question, WHO_WRITES_ID);
   var Mode:= MODE_READ;
   if Writing then

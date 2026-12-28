@@ -10,6 +10,7 @@ uses
   DRagLint.V151.Api,
   DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.RuleFiles in '..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Core.FileTime in '..\src\core\DRagLint.Core.FileTime.pas',
   DRagLint.Core.Interfaces in '..\src\core\DRagLint.Core.Interfaces.pas',
   DRagLint.Core.JsonFile in '..\src\core\DRagLint.Core.JsonFile.pas',

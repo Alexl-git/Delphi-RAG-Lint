@@ -85,6 +85,7 @@ var
   Tests: TArray<TCoveringTest>;
   Rows: TObjectList<TIndexRow>;
 begin
+  Result:= Default(TChartResult);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   var TestIds:= TDictionary<Int64, Boolean>.Create;
   var Dist:= TDictionary<Int64, Integer>.Create;

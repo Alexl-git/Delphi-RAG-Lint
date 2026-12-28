@@ -369,7 +369,7 @@ begin
     and (pOldLines[High(pOldLines) - Tail] = pLines[pLines.Count - 1 - Tail]) do Inc(Tail);
   var Starts:= LineStarts(pOld, pEol);
   Result:= Copy(pOld, 1, Starts[Head] - 1);
-  for var I:= Head to pLines.Count - 1 - Tail do Result:= Result + pLines[I] + pEol;
+  for var I:= Head to pLines.Count - 1 - Tail do Result:= Result + pLines[I] + pEol;  // dl:ok concat-in-loop@f4e2 -- the changed lines of one edit, a few
   Result:= Result + Copy(pOld, Starts[Length(pOldLines) - Tail], MaxInt);
 end;
 

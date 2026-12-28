@@ -1024,6 +1024,7 @@ end;
 
 function TThreadMap.Run: TChartResult;
 begin
+  Result:= Default(TChartResult);
   LoadClasses;
   LoadLifetimes;
   LoadThreadEntries;
@@ -1105,6 +1106,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(THREAD_MAP_ID, Emit);
+  RegisterChartQuestion(THREAD_MAP_ID, Emit, DEFAULT_CAP);
 
 end.

@@ -30,6 +30,8 @@ uses
   , DRagLint.Charts.Adapter.FormsCsv in '..\..\src\charts\DRagLint.Charts.Adapter.FormsCsv.pas'
   , DRagLint.Charts.Adapter.Graph in '..\..\src\charts\DRagLint.Charts.Adapter.Graph.pas'
   , DRagLint.Charts.Adapter.Grid in '..\..\src\charts\DRagLint.Charts.Adapter.Grid.pas'
+  , DRagLint.Charts.BoxText in '..\..\src\charts\DRagLint.Charts.BoxText.pas'
+   , DRagLint.Charts.LaneLayout in '..\..\src\charts\DRagLint.Charts.LaneLayout.pas'
   , DRagLint.Charts.Adapters in '..\..\src\charts\DRagLint.Charts.Adapters.pas'
   , ChartsTests.Adapters in 'ChartsTests.Adapters.pas'
   , DRagLint.Charts.Process in '..\..\src\charts\DRagLint.Charts.Process.pas'
@@ -340,7 +342,8 @@ uses
   DRagLint.Report.KnowledgeHtml in '..\..\src\report\DRagLint.Report.KnowledgeHtml.pas',
   DRagLint.Report.KnowledgeText in '..\..\src\report\DRagLint.Report.KnowledgeText.pas',
   DRagLint.Report.RoutineHistory in '..\..\src\report\DRagLint.Report.RoutineHistory.pas',
-  DRagLint.Report.RoutineHistoryStore in '..\..\src\report\DRagLint.Report.RoutineHistoryStore.pas';
+  DRagLint.Report.RoutineHistoryStore in '..\..\src\report\DRagLint.Report.RoutineHistoryStore.pas',
+  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas';
 
 const
   EXIT_FAILED = 1;

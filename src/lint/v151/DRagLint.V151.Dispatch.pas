@@ -312,6 +312,7 @@ uses
   , DRagLint.V300.VisualOutside
   , DRagLint.V300.VisualOverlap
   , DRagLint.V300.VisualIdeas
+  , DRagLint.V300.StyleCode
   , DRagLint.V300.VisualRun
   , DRagLint.V290.NewbRules
   , DRagLint.V300.OwnFaults
@@ -536,6 +537,7 @@ begin
     Lane('VISUALOUTSIDE', TV300VisualOutsideRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOutsideRules.CheckProject),
     Lane('VISUALOVERLAP', TV300VisualOverlapRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOverlapRules.CheckProject),
     Lane('VISUALIDEAS', TV300VisualIdeasRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualIdeasRules.CheckProject),
+    Lane('STYLECODE', TV300StyleCodeRules.Catalog, TV300StyleCodeRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('CALLPATHS', TV270PathRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV270PathRules.CheckProject),
     // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.
     Lane('RULESEC2', TV200RuleSec2Rules.Catalog, TV200RuleSec2Rules.CheckFile, NoFileCheck, NoBytesCheck, TV200RuleSec2Rules.CheckProject),
@@ -767,7 +769,7 @@ begin
   var BudgetMs: Integer:= RuleBudgetScaledMs(RuleBudgetEffectiveMs(
     RuleBudgetConfiguredMs(ACtx.Cfg.RuleTimeBudgetMs, ACtx.Cfg.RuleTimeBudgetSet)),
     SourceSizeOf(ACtx.Path) + SourceSizeOf(ACtx.DfmPath));
-  RuleBudgetBeginFile(BudgetMs);
+  RuleBudgetBeginFile(BudgetMs, ACtx.Path);
   try
     for var E: TLaneEntry in GLanes do
     begin
@@ -845,6 +847,14 @@ begin
   Result:= V151Narrow(Result, ACtx.NarrowRule);
 end;
 
+{ An earlier try of this run stood still in the project-wide part of the lane: it is named and not run again. }
+function LeftOut(const ALane: string): Boolean;
+begin
+  var Said: string;
+  Result:= RuleIsLeftOut([RULE_BUDGET_LANE_PREFIX + ALane], '', Said);
+  if Result then NoteRulesOverBudget([RULE_BUDGET_LANE_PREFIX + ALane], '', Said);
+end;
+
 class function TV151Dispatch.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
@@ -853,14 +863,16 @@ begin
   try
     for var E: TLaneEntry in GLanes do
     begin
-      if not ProjectLaneWanted(E, ACtx) then Continue;
+      if not ProjectLaneWanted(E, ACtx) or LeftOut(E.Name) then Continue;
       var T0: Int64:= LaneStamp;
+      var Before: TRuleWatchMark:= RuleWatchEnter([RULE_BUDGET_LANE_PREFIX + E.Name], '');
       try
         Result:= Result + E.OnProj(ACtx);
       except
         on X: Exception do Result:= Result + RetryLane(E, '', X, function(AId: string): TArray<TLintFinding>
           begin Result:= E.OnProj(OnlyProjectRule(ACtx, AId)); end);
       end;
+      RuleWatchRestore(Before);
       ChargeLane(GProjCost, E.Name, T0);
     end;
   finally

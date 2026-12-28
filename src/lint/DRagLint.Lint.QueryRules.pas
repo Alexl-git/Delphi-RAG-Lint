@@ -2472,7 +2472,9 @@ begin
   Cur:= AId.Parent;
   while not Cur.IsNull do
   begin
-    if Cur.NodeType = 'lambda' then Exit; { an anonymous method's own scope: not modelled }
+    { an anonymous method: its own Result and names are not modelled, a captured name is that of the routine around it }
+    if (Cur.NodeType = 'lambda') and (SameText(Name, 'Result') or TRegEx.IsMatch(NodeText(Cur, ASource),
+      '\b' + TRegEx.Escape(Name) + '\s*(?:,[\w\s,]*)?:(?!=)|\bvar\s+' + TRegEx.Escape(Name) + '\b', [roIgnoreCase])) then Exit;
     if Cur.NodeType = 'defProc' then
     begin
       Hdr:= Default(TTSNode);
@@ -2592,13 +2594,21 @@ function EvalDeclaredNumeric(const AMatch: TTSQueryMatch; const ASource: TBytes;
 const
   OP_AND_CAPTURE = 2;
   CAP_ARG        = 1;
-var
-  T: string;
 begin
   if (Length(AArgs) <> OP_AND_CAPTURE) or not AArgs[CAP_ARG].IsCapture then Exit(True);
-  T:= DeclaredTypeInRoutine(ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex), ASource);
-  if T = '' then T:= FieldTypeInUnit(ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex), ASource);
-  Result:= IsNumericTypeText(T) or IsNonStringNonNumericTypeText(T);
+  var Id: TTSNode:= ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex);
+  if Id.IsNull then Exit(True);
+  var Bytes: TBytes:= ASource;
+  var TypeOf: TFunc<TTSNode, string>:= function(AName: TTSNode): string
+    begin
+      Result:= DeclaredTypeInRoutine(AName, Bytes);
+      if Result = '' then Result:= FieldTypeInUnit(AName, Bytes);
+      if Result = '' then Result:= UnitVarType(AName, Bytes);
+    end;
+  var Written: string:= TypeOf(Id);
+  { 2.10: an array is no string: an alias of this unit, the RTL names, and for a target of unknown type an array that is added }
+  Result:= IsNumericTypeText(Written) or IsNonStringNonNumericTypeText(Written) or IsArrayTypeInUnit(Written, Id, ASource)
+    or ((Written = '') and AddsAnArray(Id.Parent, ASource, TypeOf));
   if ANegated then Result:= not Result;
 end;
 

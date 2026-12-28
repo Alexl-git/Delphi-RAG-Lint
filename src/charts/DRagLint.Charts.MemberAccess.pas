@@ -452,6 +452,34 @@ begin
       Result:= Result + [Row];
 end;
 
+{ The key of one site. }
+function SiteKeyOf(const pPath: string; pLine, pCol: Integer): string;
+begin
+  Result:= Format('%s|%d|%d', [pPath.ToLowerInvariant, pLine, pCol]);
+end;
+
+{ Splits the sites of the member into the two wings. The index stores `Inc(X)`, `SetLength(X, 3)` and a whole var / out
+  argument as a read; such a site belongs to the writers (a var argument to both), as in `usages --rw`.
+  pUse: site key -> its directions, for the sites that are not what the index says. }
+procedure SplitHits(const pRows: TQueryCallerRows; const pQName: string; const pStore: ISymbolStore;
+  pUse: TDictionary<string, TArray<string>>; out pWrites, pReads: TArray<TQueryCallerRow>);
+begin
+  pWrites:= nil;
+  pReads:= nil;
+  var Dirs:= NewUseDirections(pStore);
+  for var Row in HitsOf(pRows, pQName, '') do
+  begin
+    var Modes:= Dirs.ChangeModesOf(Row);
+    if (Length(Modes) <> 1) or not SameText(Modes[0], Row.Mode) then
+      pUse.AddOrSetValue(SiteKeyOf(Row.FullPath, Row.CallSiteLine, Row.CallSiteCol), Modes);
+    for var Mode in Modes do
+      if SameText(Mode, MODE_WRITE) then
+        pWrites:= pWrites + [Row]
+      else if SameText(Mode, MODE_READ) then
+        pReads:= pReads + [Row];
+  end;
+end;
+
 // PS 162-184 verbatim: the two arms (the member or its accessor; a bare ref bound to the member)
 function SiteSql(const pSel: TMemberSelection; const pShownNames: TArray<string>): string;
 begin
@@ -483,7 +511,19 @@ begin
 end;
 
 // PS 139-197: one query for the SITE anchors of the shown routines, keyed "routine|mode"
-procedure LoadSites(pIndex: TChartsIndex; pData: TMemberAccessData);
+procedure LoadSites(pIndex: TChartsIndex; pData: TMemberAccessData; pUse: TDictionary<string, TArray<string>>);
+
+  procedure Put(const pKey: string; const pSite: TSiteAnchor);
+  begin
+    var List: TList<TSiteAnchor>;
+    if not pData.FSites.TryGetValue(pKey, List) then
+    begin
+      List:= TList<TSiteAnchor>.Create;
+      pData.FSites.Add(pKey, List);
+    end;
+    List.Add(pSite);
+  end;
+
 begin
   var Names: TArray<string>:= nil;
   for var Row in pData.FWTop.Shown do
@@ -497,18 +537,15 @@ begin
   try
     for var Row in Rows do
     begin
-      var Key:= Row.S('routine') + '|' + Row.S('mode');
-      var List: TList<TSiteAnchor>;
-      if not pData.FSites.TryGetValue(Key, List) then
-      begin
-        List:= TList<TSiteAnchor>.Create;
-        pData.FSites.Add(Key, List);
-      end;
       var Site: TSiteAnchor;
       Site.Path:= Row.S('path');
       Site.Line:= Row.I('ln');
       Site.Col:= Row.I('col');
-      List.Add(Site);
+      var Modes: TArray<string>;
+      if not pUse.TryGetValue(SiteKeyOf(Site.Path, Site.Line, Site.Col), Modes) then
+        Modes:= [Row.S('mode')];
+      for var Mode in Modes do
+        Put(Row.S('routine') + '|' + Mode, Site);
     end;
   finally
     Rows.Free;
@@ -623,6 +660,7 @@ begin
   var Mode:= CanonicalMode(pMode);
   Result:= TMemberAccessData.Create;
   var Built:= False;
+  var Use:= TDictionary<string, TArray<string>>.Create;
   try
     Result.FMode:= Mode;
     Result.FShowWrite:= (Mode = MODE_WRITE) or (Mode = MODE_BOTH);
@@ -633,8 +671,8 @@ begin
     Result.FUnitName:= UnitNameOf(Result.FSel.Path);
     { ---- 2. the routines and the TOTALS, uncapped, from the engine's own routine ---- }
     var Rows:= ResolvedCallersForName(pStore, Result.FSel.Name);
-    var WriteHits:= HitsOf(Rows, Result.FSel.QName, MODE_WRITE);
-    var ReadHits:= HitsOf(Rows, Result.FSel.QName, MODE_READ);
+    var WriteHits, ReadHits: TArray<TQueryCallerRow>;
+    SplitHits(Rows, Result.FSel.QName, pStore, Use, WriteHits, ReadHits);
     Result.FTotalWrites:= Length(WriteHits);
     Result.FTotalReads:= Length(ReadHits);
     var Rendered: TArray<TQueryCallerRow>:= nil;
@@ -665,7 +703,7 @@ begin
     Result.FWTop:= TRanked<TRoutineHits>.TopRanked(Result.FWriteRoutines, pCap, SiteCount);
     Result.FRTop:= TRanked<TRoutineHits>.TopRanked(Result.FReadRoutines, pCap, SiteCount);
     { ---- 4./5. the site anchors for the shown routines, and the cross-check ---- }
-    LoadSites(pIndex, Result);
+    LoadSites(pIndex, Result, Use);
     CrossCheckSites(Result);
     { ---- the unreported populations (both kinds always) and the backing ---- }
     Result.FWU:= UnreportedOf(pIndex, Result.FSel, MODE_WRITE);
@@ -673,6 +711,7 @@ begin
     Result.FBacking:= BackingOf(pIndex, Result.FSel);
     Built:= True;
   finally
+    Use.Free;
     if not Built then
       FreeAndNil(Result);
   end;
