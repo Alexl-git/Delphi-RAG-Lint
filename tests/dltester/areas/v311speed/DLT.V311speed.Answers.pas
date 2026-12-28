@@ -180,7 +180,7 @@ end;
 procedure TDLTV311SpeedTest.PutElevenKinds;
 begin
   Put('src\UA.pas', 'unit UA;~interface~uses UB;~var~  Total: Integer;~implementation~end.~');
-  Put('src\UB.pas', 'unit UB;~interface~uses UA;~implementation~end.~');
+  Put('src\UB.pas', 'unit UB;~interface~uses UA;~const~  SIZE_B = 1;~implementation~end.~');
   Put('src\UF.dfm', 'object Form1: TForm1~  Caption = ''F''~  object Button1: TButton~    Left = 8~    Top = 8~    Width = 75~    Height = 25~' +
     '    Caption = ''Button1''~  end~end~');
   Put('src\UF.pas', 'unit UF;~interface~uses Classes, Forms, StdCtrls, UA;~type~  TForm1 = class(TForm)~    Button1: TButton;~  private~' +

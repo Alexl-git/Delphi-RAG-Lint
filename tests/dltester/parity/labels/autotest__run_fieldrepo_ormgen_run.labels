@@ -24,7 +24,7 @@ S6: the uses clauses computed with the index equal the ones without (no stray un
 S6: update-orm with the index removes the unused TableTools units and keeps a hand-written one	static+runtime	1	
 S6: update-orm without an index leaves the uses clauses alone (control)	static+runtime	1	
 lint control: <*> fires on LintBad.pas	static+runtime	18	
-lint control: markers stripped, uMicOrmRegister fires component-palette-icon (3: one per class, one line), uORMFIX no rtti-unavailable (v240: DefineProperties streams it) and no palette finding	static+runtime	1
+lint control: markers stripped, uMicOrmRegister fires component-palette-icon (one finding for the 3 classes), uORMFIX no rtti-unavailable (v240: DefineProperties streams it) and no palette finding	static+runtime	1
 new: the u unit declares no Register and calls no RegisterComponents	static+runtime	1	
 new: the design-time package dclMicOrm.dpk compiles	static+runtime	1	
 new: the package imports no RTL / VCL / FireDAC unit implicitly (its requires cover them)	static+runtime	1	

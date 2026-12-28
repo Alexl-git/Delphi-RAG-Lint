@@ -3810,7 +3810,7 @@ StrToInt, StrToFloat or StrToDate on the text of an input control without a chec
 
 The user types "12 pcs" and gets "'12 pcs' is not a valid integer value". What the program had already done before that line stays half done.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 

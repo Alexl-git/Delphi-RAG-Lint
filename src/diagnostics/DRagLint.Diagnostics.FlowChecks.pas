@@ -296,6 +296,7 @@ uses
   System.Classes, { TThread: the run memo belongs to the thread that opened it }
   DRagLint.V156.FACTA.Support,
   DRagLint.Diagnostics.LeakProof,
+  DRagLint.Diagnostics.OncePerCause,
   DRagLint.Diagnostics.UnassignedProof,
   DRagLint.Lint.InReach,
   DRagLint.Lint.RefTypeRules; { TExprTypeReader: the receiver's static type, index fact F1 }
@@ -7855,6 +7856,8 @@ var
   NeedLive    : Boolean; { the liveness solve }
   NeedMembers : Boolean; { the straight-line member checks }
   Findings: TList<TLintFinding>;
+  Causes  : TList<string>;       { one per finding: '' or rule, routine and variable; see OncePerCause }
+  InProc  : Cardinal;            { start of the routine being checked }
   Procs: TArray<TTSNode>;
   PI: Integer;
   OwnsOracle: TCallArgOwns;
@@ -7878,7 +7881,9 @@ var
     Result := (not Assigned(AKeep)) or AKeep(ARule);
   end;
 
-  procedure Emit(const ARule, ASev, AMsg: string; ALine, ACol: Integer);
+  { AVarIx: 2.11, the variable a read is about. One missing assignment makes every read of it wrong, so the reads of one variable
+    in one routine become one finding. -1 = the finding stands for itself. }
+  procedure Emit(const ARule, ASev, AMsg: string; ALine, ACol: Integer; AVarIx: Integer = -1);
   var F: TLintFinding;
   begin
     F := Default(TLintFinding);
@@ -7903,10 +7908,15 @@ var
         if ((Findings[K].RuleId = RULE_UBA) or (Findings[K].RuleId = RULE_MAYBE_UBA)) and (Findings[K].StartLine = F.StartLine) and (Findings[K].StartCol = F.StartCol)
            and (Copy(Findings[K].Message, 1, Pos('" ', Findings[K].Message)) = Copy(F.Message, 1, Pos('" ', F.Message))) then
         begin
-          if Findings[K].Message.Contains(' is used before ') then Findings[K] := F;
+          if Findings[K].Message.Contains(' is used before ') then
+          begin
+            Findings[K] := F;
+            Causes[K] := Format('%s|%d|%d', [ARule, InProc, AVarIx]);
+          end;
           Exit;
         end;
     Findings.Add(F);
+    Causes.Add(if AVarIx < 0 then '' else Format('%s|%d|%d', [ARule, InProc, AVarIx]));
   end;
 
   { v151 WID-FLOW: SL_FIELD / SL_UNSAFE / SL_UNKNOWN for a member name, from
@@ -8332,10 +8342,10 @@ var
         var Col: Integer:= Integer(AIt.Node.StartPoint.Column) + 1;
         if ReadProved(Cfg, Vars, B, I, C) then
           Emit(RULE_UBA, 'error',
-            Format('Local "%s" is passed by value to a method before it is assigned.', [Loc.Name]), Row, Col)
+            Format('Local "%s" is passed by value to a method before it is assigned.', [Loc.Name]), Row, Col, C)
         else
           Emit(RULE_MAYBE_UBA, 'warning',
-            Format('Local "%s" may be passed by value to a method before it is assigned.', [Loc.Name]), Row, Col);
+            Format('Local "%s" may be passed by value to a method before it is assigned.', [Loc.Name]), Row, Col, C);
       end;
     end;
 
@@ -8424,6 +8434,7 @@ var
     end;
 
   begin
+    InProc := AProc.StartByte;
     TickAt := TStopwatch.GetTimeStamp;
     TickEx := 0;
     Scans := nil;
@@ -8631,7 +8642,7 @@ var
                       in principle (a cast, a later enum member) but is not what the analysis sees. }
                     Emit(RULE_MAYBE_UBA, 'hint',
                       Format('%s "%s" may be used before it is assigned: only when the case at line %d matches none of its arms (it has no else).',
-                             [UbaNoun(V), V.Name, CaseLine]), ROW, COL)
+                             [UbaNoun(V), V.Name, CaseLine]), ROW, COL, RIx)
                   else if Perhaps then
                   begin
                     { A recognised witness-flag pairing says POSSIBLE and names the
@@ -8669,21 +8680,21 @@ var
                                'which looks like a witness flag set where "%s" is assigned. Verify that pairing: ' +
                                'the flag must itself be initialised, never set except beside an assignment to "%s", ' +
                                'and never set from a nested routine.',
-                               [LowerCase(UbaNoun(V)), V.Name, WitnessFlag, V.Name, V.Name]), ROW, COL)
+                               [LowerCase(UbaNoun(V)), V.Name, WitnessFlag, V.Name, V.Name]), ROW, COL, RIx)
                     else
                       Emit(RULE_MAYBE_UBA, 'warning',
-                        Format('%s "%s" may be used before it is assigned.', [UbaNoun(V), V.Name]), ROW, COL);
+                        Format('%s "%s" may be used before it is assigned.', [UbaNoun(V), V.Name]), ROW, COL, RIx);
                   end
                   else if FirstPass then
                     Emit(RULE_UBA, 'error',
-                      Format('%s "%s" is used before it is assigned: on the first pass of the loop nothing has set it.', [UbaNoun(V), V.Name]), ROW, COL)
+                      Format('%s "%s" is used before it is assigned: on the first pass of the loop nothing has set it.', [UbaNoun(V), V.Name]), ROW, COL, RIx)
                   else if ReadProved(Cfg, Vars, B, I, RIx) then
                     Emit(RULE_UBA, 'error',
-                      Format('%s "%s" is used before it is assigned.', [UbaNoun(V), V.Name]), ROW, COL)
+                      Format('%s "%s" is used before it is assigned.', [UbaNoun(V), V.Name]), ROW, COL, RIx)
                   else
                     Emit(RULE_MAYBE_UBA, 'warning',
                       Format('%s "%s" may be used before it is assigned: no path assigns it in plain sight, but something before may set it.',
-                        [UbaNoun(V), V.Name]), ROW, COL);
+                        [UbaNoun(V), V.Name]), ROW, COL, RIx);
                 end;
               end;
             if WantByValue then CheckByValueArgs(It);
@@ -8729,11 +8740,11 @@ var
                   if CurMay[Dr.VarIdx] then
                     Emit('not-assigned-interface', 'info',
                       Format('Interface variable "%s" may be used before it is assigned (nil dereference).', [V.Name]),
-                      Dr.Row, Dr.Col)
+                      Dr.Row, Dr.Col, Dr.VarIdx)
                   else
                     Emit('not-assigned-interface', 'warning',
                       Format('Interface variable "%s" is used before it is assigned (nil dereference).', [V.Name]),
-                      Dr.Row, Dr.Col);
+                      Dr.Row, Dr.Col, Dr.VarIdx);
                 end;
               end;
             end;
@@ -9422,6 +9433,7 @@ begin
   PF := TAstParseCache.Get(AFile);
   if PF.Tree = nil then Exit;
   Findings := TList<TLintFinding>.Create;
+  Causes := TList<string>.Create;
   { C1b: this now clears ONLY the store-free managed-type fallback. With a store
     every oracle memo belongs to the store and deliberately OUTLIVES this Check
     -- that is the whole change. What made C1a's per-file clear necessary (a
@@ -9678,7 +9690,7 @@ begin
   try
     Procs := CfgFindProcs(PF.Tree.RootNode);
     for PI := 0 to High(Procs) do CheckRoutine(Procs[PI]);
-    Result := Findings.ToArray;
+    Result := OncePerCause(Findings.ToArray, Causes.ToArray);
   finally
     Care.Free;
     CalleeProcs.Free;
@@ -9688,6 +9700,7 @@ begin
     SameUnitRecMethods.Free;
     SlFacts.Free;
     SlKinds.Free;
+    Causes.Free;
     Findings.Free;
     { 1.66 INPROC: every closure above lives in ONE frame, and ParamMode (via StoreModes) and
       ArgMode (via ParamMode) hold closures of that same frame -- a reference cycle that kept the

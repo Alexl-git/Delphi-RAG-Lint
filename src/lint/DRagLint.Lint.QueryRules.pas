@@ -1724,7 +1724,7 @@ const
     'not-declared-type?', 'oracle-via?', 'not-oracle-via?', 'not-metaclass-receiver?', 'enclosing-class-descends?',
     'not-enclosing-class-descends?', 'not-declared-var?', 'declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
     'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?', 'not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
-    'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-test-program?',
+    'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-console-program?',
     'not-dynamic-array?', 'not-in-closure?', 'not-own-field?', 'not-harmless?', 'not-enclosing-text?', 'runtime-length?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
@@ -3785,7 +3785,7 @@ end;
 const
   { EvalShape picks by position }
   SHAPE_PREDICATES: array[0..7] of string = ('not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
-    'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-test-program?');
+    'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-console-program?');
 
 { 2.6 FPFIX26-2, 2.7 FPHARV27-A: the eight predicates whose question DRagLint.Lint.QueryShapes answers. Each one is the negative form: it
   passes, and the rule fires, unless the shape is proven harmless. Malformed arguments pass, like every predicate here.
@@ -3796,7 +3796,7 @@ const
     (#not-normal-inherited? @inherited) message method, form event handler or parameterless constructor
     (#not-fixed-length-loop? @assign)   the source fixes how often every loop around the append runs
     (#not-test-tally? @assign)          test code, and the append stands under an if of its loop
-    (#not-test-program? @decl)          a console program named as a test program }
+    (#not-console-program? @decl)          a console program }
 function EvalShape(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>; ACache: TDeclScopeCache;
   const AOp: string): Boolean;
 const
@@ -3822,7 +3822,7 @@ begin
     4: Harmless:= BareInheritedIsNormal(Node, ASource);              // dl:ok case-magic-numbers@41b2 -- REVIEWED 2026-12-24 FPMERGE26: index into SHAPE_PREDICATES, named there
     5: Harmless:= RunsFixedTimes(Node, ASource);                                       // dl:ok case-magic-numbers@312d -- REVIEWED 2026-12-24 FPHARV27-A: index into SHAPE_PREDICATES, named there
     6: Harmless:= CollectsOnlyMatches(Node) and IsTestCode(ASource, ACache.FilePath); // dl:ok case-magic-numbers@9552 -- REVIEWED 2026-12-24 FPHARV27-A: index into SHAPE_PREDICATES, named there
-    7: Harmless:= IsConsoleTestProgram(ASource);                                       // dl:ok case-magic-numbers@c5e7 -- REVIEWED 2026-12-24 FPHARV27-A: index into SHAPE_PREDICATES, named there
+    7: Harmless:= IsConsoleProgram(ASource);                                       // dl:ok case-magic-numbers@4e9b -- REVIEWED 2026-12-28 OPEN311: index into SHAPE_PREDICATES, named there
     else Harmless:= False;
   end;
   Result:= not Harmless;
