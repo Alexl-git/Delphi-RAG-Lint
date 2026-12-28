@@ -13856,7 +13856,7 @@
       "groupId": "graphs-reports",
       "entry": "component-report",
       "title": "component-report",
-      "about": "Counts the components on the forms of a project by class, library or unit, with the properties and events that are really set, and checks whether another class can take their place",
+      "about": "Counts the components on the forms by class, library or unit, with the properties really set, and checks whether another class can take their place",
       "wikiPage": "component-report",
       "usage": "component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json] [--output <file>]",
       "summary": "which components are on the forms: per class the number of components and forms, the properties the form files set and how often,\nthe events with a handler, what the code sets and reads, and components created only in code (read-only)\nReads text and binary .dfm files; a .dpr needs no .dproj (Delphi 5). In a descendant form a property counts where it is set; blocks that\nonly change an inherited component are counted apart. The form files need no index; code, unit and library do, and what an index\nwould have told is listed under `not known`.\n--class limits the classes and shows all their properties; --by-library / --by-unit group them; --places adds path:line.\n--units lists units of the uses clauses that give a unit no component and no type (a routine, a constant or start-up code may need them).\n--fit <class> (with --class) compares each used property and event with that class: not there, not published, an event with other\nparameters, or another type. --json has the schema component-report/1.\nExit 0 = written (with --fit: all of it fits); 1 = --fit found something that does not fit; 2 = usage, or an index or class not found; 3 = unknown flag.",
@@ -14504,6 +14504,99 @@
           "alternatives": [
             ["--db"],
             ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "form-colours",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "form-colours",
+      "title": "form-colours",
+      "about": "Turns fixed colours that are the colour of Windows for their role into its name, in forms and code, with a preview and an undo",
+      "wikiPage": "form-colours",
+      "usage": "form-colours (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--code] [--all] [--apply | --undo] [--json | --preview-json] [--output <file>]",
+      "summary": "turns fixed colours that are the colour of Windows for their role into its name: a white background into clWindow, a black text into clWindowText, $F0F0F0 into clBtnFace; a preview unless --apply is given\nNothing looks different with the standard theme; a high-contrast theme then changes text and background together. Only equal values are changed, no other grey.\nA text and the background behind it are looked at together, also in forms that inherit: black on yellow stays. Every other fixed colour stays and has a reason; --all lists them.\nStays, for example: a real colour, a name that means something (error, warning, status), DevExpress controls, a program with a VCL style, code that sets or compares the colour.\n--code changes statements such as Edit1.Color:= clWhite in the units of the forms too. --form looks at these forms only (path or file name).\n--json: schema form-colours/1. --preview-json: the changed lines, schema refactor-preview/1.\n--apply writes all files or none, with a backup beside each, and compares every value with the plan afterwards. --undo gives the files of the last --apply their old bytes.\nExit 0 = shown, applied or taken back; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "help": "the project whose forms are looked at; its index must exist.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index itself, instead of --project.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--library-db",
+          "arg": "<file.sqlite>",
+          "help": "the index of the component libraries, or none; without it the one of the settings is used.",
+          "kind": "db"
+        },
+        {
+          "name": "--form",
+          "arg": "<x.dfm[;y.dfm]>",
+          "help": "only these forms, by path or by file name, with a semicolon between them.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--code",
+          "help": "look at statements in the units of the forms too; a form and its code change together.",
+          "kind": "switch"
+        },
+        {
+          "name": "--all",
+          "help": "list every fixed colour that stays, with its reason.",
+          "kind": "switch"
+        },
+        {
+          "name": "--apply",
+          "help": "write the change; without it the command is a preview and touches nothing.",
+          "kind": "switch",
+          "writes": true
+        },
+        {
+          "name": "--undo",
+          "help": "give the files of the last --apply their old bytes; refused when one was changed since.",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "help": "--json: schema form-colours/1. --preview-json: the changed lines, schema refactor-preview/1.",
+          "kind": "switch"
+        },
+        {
+          "name": "--preview-json",
+          "help": "print the changed lines as a refactor-preview/1 document.",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "help": "write to a file instead of stdout.",
+          "kind": "path-file"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--project"],
+            ["--db"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--undo"]
           ]
         }
       ]

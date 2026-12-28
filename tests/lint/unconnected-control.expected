@@ -1,10 +1,10 @@
 # unconnected-control: a control with a default event, no event, no Action, no data/LiveBindings binding,
 # no ModalResult / BitBtn Kind, and no reference in code (v152 UNCONN, ruling B2 / D12; 1.68 G-69 widens the class list)
-unconnected-control 18
+command-does-nothing 18
 unconnected-control 22
 unconnected-control 24
-unconnected-control 29
-unconnected-control 31
+command-does-nothing 29
+command-does-nothing 31
 unconnected-control 34
 unconnected-control 36
 unconnected-control 38

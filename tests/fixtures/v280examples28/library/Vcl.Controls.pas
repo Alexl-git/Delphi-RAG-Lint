@@ -7,6 +7,10 @@ interface
 uses
   System.Classes;
 
+const
+  mrOk = 1;
+  mrCancel = 2;
+
 type
   TAlign = (alNone, alTop, alBottom, alLeft, alRight, alClient, alCustom);
 
