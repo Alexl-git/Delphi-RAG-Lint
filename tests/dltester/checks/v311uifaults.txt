@@ -5,6 +5,12 @@
 	.None
 	.OldName
 	.OtherRule
+@TDLTV311OldMarkTest.ConversionOnce
+	.BothOn
+	.BothOnMarked
+	.Default
+	.NewOff
+	.NewOffMarked
 TDLTV311OldMarkTest.EditorAgrees
 TDLTV311OldMarkTest.OldNameIsStillChecked
 TDLTV311OldMarkTest.OnePlaceOneFinding
