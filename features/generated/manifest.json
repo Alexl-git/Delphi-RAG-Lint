@@ -10021,7 +10021,7 @@
       "help": {
         "what": "`drag-lint explain <rule-id>` prints what one lint rule means in plain words: why it matters, a bad and a good example, its default (on or off), whether `--fix` can repair it, and the exact line that suppresses it. The id of a run notice (`stale-index`, `rule-skipped-budget`) is explained as a notice, which has no code example. An unknown id lists the nearest ids and exits 2.",
         "when": "Use it when a finding names a rule id you do not know, before you decide to fix it or to suppress it with a dl:ok review.",
-        "example": "```text\ndrag-lint explain manual-min-max\nRule:           manual-min-max  [modernize, builtin]\nMeaning:        An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRange\nWhy it matters: The reader has to follow a test and an assignment to see that this is the smaller of two values. [..]\nBad:\n    procedure LimitRows(var ARowCount: Integer; APageSize: Integer);\n    begin\n      if ARowCount > APageSize then\n        ARowCount := APageSize;\n    end;\nGood:\n    procedure LimitRows(var ARowCount: Integer; APageSize: Integer);\n    begin\n      ARowCount := Min(ARowCount, APageSize);\n    end;\nDefault:        ON, severity hint\nSuppress:       one finding   // dl:ok manual-min-max -- <why this finding is acceptable>\n```\n\nLines cut to the key ones. The examples come from the collection docs/examples/rules, one wrong and one right version per rule; a rule without one yet says so. Add --json to get the same fields for a script.",
+        "example": "```text\ndrag-lint explain manual-min-max\nRule:           manual-min-max  [modernize, builtin]\nMeaning:        An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRange\nWhy it matters: The reader has to follow a test and an assignment to see that this is the smaller of two values. [..]\nBad:\n    procedure LimitRows(var ARowCount: Integer; APageSize: Integer);\n    begin\n      if ARowCount > APageSize then\n        ARowCount := APageSize;\n    end;\nGood:\n    procedure LimitRows(var ARowCount: Integer; APageSize: Integer);\n    begin\n      ARowCount := Min(ARowCount, APageSize);\n    end;\nDefault:        OFF, severity hint\nDefault why:    OFF since 2.11, a matter of style: 1,120 findings on four older code bases; 20 of 20 read [..]\nSuppress:       one finding   // dl:ok manual-min-max -- <why this finding is acceptable>\n```\n\nLines cut to the key ones. The examples come from the collection docs/examples/rules, one wrong and one right version per rule; a rule without one yet says so. Add --json to get the same fields for a script.",
         "flags": "--json (or --format json) prints the explanation as JSON; --rules-dir `<dir>` reads rule definitions from another folder instead of the installed rules."
       },
       "wikiPage": "explain",
@@ -10067,9 +10067,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.8.0",
+        "build": "2.10.0",
         "surfaceHash": "acdc4cb4e3bc2de65ef0defe5e9b4bfd85dcf2d7011de5636d6fb065754d5373"
       }
     },
@@ -12005,10 +12005,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.3.0",
-      "summary": "--profile dl-house: style rules and rule params of the DL code base; --profile legacy: old programs without the rules of pure style",
+      "summary": "--profile dl-house: the style of the DL code base; style: the ten style rules that were on until 2.10; legacy: old programs without rules of pure style",
       "intro": "Read this when an all-rules lint run floods with style findings that are simply how the code base is written. One --profile switch states the house style instead of a dl:ok marker per line; the same params work from a project config.",
       "help": {
-        "what": "`drag-lint lint-all --profile dl-house` turns off the style rules a code base does not follow and sets rule parameters (missing-begin-end allow-same-line, nil-comparison prefer=equals) in one switch. The same parameters can be set in a project drag-lint-lint.json. Other built-in profiles live in rules\\house-profiles.json: compact-house, and legacy (2.10) for old programs that are kept running, which switches off the 34 default rules whose findings can neither be an error nor hide one. `\"profile\": \"legacy\"` in drag-lint-lint.json makes a profile the one of every run; the Use box on the Lint rules page of the IDE and of the DL Console writes that key. A profile name that does not exist ends the run with exit 2 and the list of the known names. The page is docs\\wiki\\house-profiles.md.",
+        "what": "`drag-lint lint-all --profile dl-house` turns off the style rules a code base does not follow and sets rule parameters (missing-begin-end allow-same-line, nil-comparison prefer=equals) in one switch. The same parameters can be set in a project drag-lint-lint.json. Other built-in profiles live in rules\\house-profiles.json: compact-house, and legacy (2.10) for old programs that are kept running, which switches off 34 style rules whose findings can neither be an error nor hide one. style (2.11) switches on the ten rules of pure style that were on by default until 2.10. `\"profile\": \"legacy\"` in drag-lint-lint.json makes a profile the one of every run; the Use box on the Lint rules page of the IDE and of the DL Console writes that key. A profile name that does not exist ends the run with exit 2 and the list of the known names. The page is docs\\wiki\\house-profiles.md.",
         "when": "Use it when an all-rules lint run floods with style findings that are simply how the code base is written, and you want to state the house style once instead of one dl:ok marker per line.",
         "example": "```text\ndrag-lint lint FxErr.pas --profile dl-house\nFxErr.pas  [info] outputdebugstring: OutputDebugString -- debug output left in code; remove it or ...\nFxErr.pas  [warning] handle-leak: 'H' receives a handle from CreateFile, but this routine never c...\nFxErr.pas  [warning] getlasterror-after-other-call: GetLastError here may report the error of Ou...\n4 finding(s)\n```\n\nRun on a 13-line scratch unit (2.3.0, messages cut): the profile is accepted by lint and lint-all. Which rules the profile turns off or relaxes was not compared with a run without it. Add --profile to a project config to make it the default."
       },
@@ -12020,8 +12020,12 @@
         }
       ],
       "audience": "both",
-      "aliases": ["allow-same-line", "dl-house", "house-profiles.json", "legacy", "old program", "prefer=equals"],
+      "aliases": ["allow-same-line", "dl-house", "house-profiles.json", "legacy", "old program", "prefer=equals", "style"],
       "questions": [
+        {
+          "ask": "Report the style findings that were on by default until 2.10",
+          "command": "drag-lint lint-all --db <db> --profile style"
+        },
         {
           "ask": "Lint an old Delphi 5 or 7 program without thousands of style findings",
           "command": "drag-lint lint-all --project OldProgram.dpr --profile legacy"
@@ -12038,8 +12042,8 @@
       "access": "cli-only",
       "verified": {
         "date": "2026-12-27",
-        "by": "ENGINE",
-        "build": "2.9.0",
+        "by": "OPTIONS311",
+        "build": "2.10.0",
         "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
       }
     },
@@ -12050,12 +12054,12 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.42.0-alpha",
-      "summary": "Lint rule, ON by default (info): a name spelled in a different case from its declaration",
+      "summary": "Lint rule, OFF by default since 2.11 (info): a name spelled in a different case from its declaration",
       "intro": "Read this to see what identifier-case-mismatch covers: locals and parameters from the syntax tree, bound refs from an index, reported once per spelling.",
       "help": {
-        "what": "`drag-lint lint-all` reports identifier-case-mismatch (info, ON by default) when a name is spelled in a different case from its declaration. Locals and parameters are judged from the syntax tree, bound references from the index, and each spelling is reported once.",
+        "what": "`drag-lint lint-all` reports identifier-case-mismatch (info, off by default since 2.11; the profile style switches it on) when a name is spelled in a different case from its declaration. Locals and parameters are judged from the syntax tree, bound references from the index, and each spelling is reported once.",
         "when": "Use it when you want one consistent spelling of identifiers (a house rule, or a clean-up before a refactor) and want the places where `OrderId` is written `orderid` or `ORDERID`.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\drag-lint.sqlite --rule identifier-case-mismatch\n...\\src\\charts\\DRagLint.Charts.Q.Architecture.pas  [info] identifier-case-mismatch: PA is declared as pA -- use the declared spelling.\n```\n\nRun on the DL source (2.3.0), path shortened. The rule is on by default (info), so --rule only narrows the run to it. Each finding names the spelling used and the declared spelling.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\drag-lint.sqlite --rule identifier-case-mismatch\n...\\src\\charts\\DRagLint.Charts.Q.Architecture.pas  [info] identifier-case-mismatch: PA is declared as pA -- use the declared spelling.\n```\n\nRun on the DL source (2.3.0), path shortened. The rule is off by default since 2.11; --rule runs it alone. Each finding names the spelling used and the declared spelling.",
         "flags": "--rule `<id>` limits the run to this rule and --disable `<id>` turns one off; --db names the project index (or --project `<x.dproj>` resolves it); --json gives machine-readable findings and --output `<file>` writes the report; --changed-since `<rev>` reports only changed code; --quiet prints findings without progress."
       },
       "wikiPage": "identifier-case-mismatch",
@@ -12070,7 +12074,7 @@
       "questions": [
         {
           "ask": "Why is an identifier written in a different case than its declaration reported?",
-          "command": "drag-lint lint-all --db <db>"
+          "command": "drag-lint lint-all --db <db> --rule identifier-case-mismatch"
         },
         {
           "ask": "How do I silence one finding on a single line?",
@@ -12083,10 +12087,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+        "build": "2.10.0",
+        "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
     {
@@ -13990,10 +13994,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-25",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
+        "build": "2.10.0",
+        "surfaceHash": "c530cf394f0b75be08fd210699a80e8e1c1abeb476d945b79d79dd80891d1007"
       }
     },
     {
@@ -22648,7 +22652,7 @@
       "help": {
         "what": "Three text-hygiene rules of `drag-lint lint` that need no index: `superfluous-semicolon` (an empty statement), `tab-character` (opt-in) and `trailing-whitespace`. Each has an autofix that `lint --fix` routes through the compile gate: remove the semicolon, expand each TAB to the next tab stop, trim trailing blanks.",
         "when": "Use them to normalise a unit before a commit or a review so diffs show only real changes.",
-        "example": "```text\ndrag-lint lint Sample.pas --enable tab-character --rule superfluous-semicolon,tab-character\nSample.pas:<line>:2  [hint] superfluous-semicolon: Superfluous semicolon: this ';' is an empty statement -- remove it\nSample.pas:<line>:1  [hint] tab-character: TAB character in the source -- expand it to spaces (tab width 8)\ndrag-lint lint --in Report.pas --db _D-RAG\\App.sqlite --enable tab-character --fix --fix-rule tab-character --apply --project App.dproj\n```\n\n`superfluous-semicolon` and `trailing-whitespace` are on by default; `--enable tab-character` switches the opt-in tab rule on. The second line expands the tabs of the unit and keeps the result only if the project compiles (not run here).",
+        "example": "```text\ndrag-lint lint Sample.pas --enable tab-character --rule superfluous-semicolon,tab-character\nSample.pas:<line>:2  [hint] superfluous-semicolon: Superfluous semicolon: this ';' is an empty statement -- remove it\nSample.pas:<line>:1  [hint] tab-character: TAB character in the source -- expand it to spaces (tab width 8)\ndrag-lint lint --in Report.pas --db _D-RAG\\App.sqlite --enable tab-character --fix --fix-rule tab-character --apply --project App.dproj\n```\n\n`superfluous-semicolon` is on by default; `--enable tab-character` or `--enable trailing-whitespace` switches an opt-in rule on. The second line expands the tabs of the unit and keeps the result only if the project compiles (not run here).",
         "flags": "--enable tab-character switches on the opt-in tab rule for the run (the other two rules are already on); --fix --fix-rule names the fixer; --apply writes; --project and --db give the compile gate what it needs."
       },
       "wikiPage": "v167-rc-f2",
@@ -22919,10 +22923,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "7667e746178c4cc1d808a18b8cbdd9bcfa15769ee557f8cfd6b0bd444848fc32"
+        "build": "2.10.0",
+        "surfaceHash": "f00ebc3c254e19b583247bb5659fcccc06579379e7aec76b085f6a65e8c872d3"
       }
     },
     {
@@ -37084,7 +37088,7 @@
             }
           ],
           "helpOrder": 100,
-          "help": ["  drag-lint project-facts --dproj PATH [--platform win32|win64] [--config Release|Debug] [--db PATH] [--json]   (what the BUILD does: defines ON and what sets each, <Import>s, output paths, packages; flags a post-processor define with no build step imported)", "", "  Output/CI (lint, lint-all, check-ast):", "    --format sarif            emit SARIF 2.1.0 (in addition to text|json)", "    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).", "                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.", "    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)", "    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)", "    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins", "    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project's ProjectVersion (index --all: each section's own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)", "    --baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)", "    --write-baseline <file>   record current findings as the baseline and exit 0", "    --changed-since <rev>     lint-all only: keep the findings on lines changed since a git or hg revision (the working copy on disk", "                              against <rev>; a file the revision does not hold counts whole; a renamed file is a new file). The working", "                              copy is the one holding --project's folder, else the current directory. Refused with exit 2 BEFORE the", "                              scan, never guessed: unknown revision, no .git/.hg, both in one folder, an hg revset naming several", "                              changesets, git/hg not on PATH. Text mode prints one note line with the kept and dropped counts."]
+          "help": ["  drag-lint project-facts --dproj PATH [--platform win32|win64] [--config Release|Debug] [--db PATH] [--json]   (what the BUILD does: defines ON and what sets each, <Import>s, output paths, packages; flags a post-processor define with no build step imported)", "", "  Output/CI (lint, lint-all, check-ast):", "    --format sarif            emit SARIF 2.1.0 (in addition to text|json)", "    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).", "                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.", "    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)", "    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)", "    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), style (2.11: the ten rules of style that were on by default until 2.10), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins", "    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project's ProjectVersion (index --all: each section's own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)", "    --baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)", "    --write-baseline <file>   record current findings as the baseline and exit 0", "    --changed-since <rev>     lint-all only: keep the findings on lines changed since a git or hg revision (the working copy on disk", "                              against <rev>; a file the revision does not hold counts whole; a renamed file is a new file). The working", "                              copy is the one holding --project's folder, else the current directory. Refused with exit 2 BEFORE the", "                              scan, never guessed: unknown revision, no .git/.hg, both in one folder, an hg revset naming several", "                              changesets, git/hg not on PATH. Text mode prints one note line with the kept and dropped counts."]
         }
       ],
       "audience": "both",
@@ -37105,9 +37109,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.10.0",
         "surfaceHash": "5a2453d7609d4f43aa33d05dd123b4c8b6c0ea3c09911c36042f39b03c9fe3e1"
       }
     },

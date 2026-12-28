@@ -200,6 +200,7 @@ type
   strict private
     FDisabled    : TArray<string> ;
     FEnabled     : TArray<string> ;
+    FNamed       : TArray<string> ; { the part of FEnabled that this run named itself (AddEnabled: --enable, --fix-rule) }
     FOvDisabled  : TArray<string> ; { ids disabled ONLY by a rule_overrides entry: effective, never written to the top-level "disabled" (B44) }
     FOvEnabled   : TArray<string> ; { ids enabled ONLY by a rule_overrides entry }
     FAutoFix     : TArray<string> ;
@@ -644,6 +645,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ShouldKeep(const ARuleId: string; ADefaultDisabled: Boolean): Boolean;
+    /// <summary>True when the command line of this run names the rule (--enable, --fix-rule) and nothing switches it off.</summary>
+    /// <param name="pRuleId">A rule id, case-insensitive.</param>
+    /// <returns>False for a rule that only a settings file or a profile switches on.</returns>
+    /// <remarks>2.11: a rule with a wider form for a run that asks for it (identifier-case-mismatch) keeps its usual form under a
+    /// profile and under the "enabled" list. --rule is not seen here: the callers know it. Effect-free.</remarks>
+    function IsNamedByRun(const pRuleId: string): Boolean;
     /// <summary>Every rule id this configuration switches off explicitly: the
     /// top-level "disabled" list (with --disable) plus the rule_overrides
     /// entries that disable. ShouldKeep is False for each of them whatever the
@@ -1212,8 +1219,8 @@ function IsTypePrefixGapMessage(const AMessage: string): Boolean;
 /// <returns>The winning rule id, or '' when pRuleId yields to no rule. Today only redundant-begin-end yields, to
 /// missing-begin-end.</returns>
 /// <remarks>The single table behind ShouldKeep's precedence and the yields_to field of `rules --json`.
-/// Invariant (DLTester v250ruleconflict25): the yielding rule is on by default and the winner off by default, so
-/// switching the opt-in style rule on is the deliberate choice and no default-profile count changes.
+/// Invariant (DLTester v250ruleconflict25): the winner is off by default, so switching it on is the deliberate choice and no
+/// default-profile count changes. The yielding rule is off by default too since 2.11; the profile style switches it on.
 /// Effect-free.</remarks>
 function RuleYieldsTo(const pRuleId: string): string;
 
@@ -1230,7 +1237,7 @@ const
   TYPE_PREFIX_MSG_MARK = ' should start with the "';
   TYPE_PREFIX_MSG_TAIL = '" prefix';
   TYPE_PREFIX_GAP_MARK = 'is in neither the project nor the library index';
-  RULE_REDUNDANT_BEGIN_END = 'redundant-begin-end'; { its default-on opposite }
+  RULE_REDUNDANT_BEGIN_END = 'redundant-begin-end'; { its opposite; on in the profile style }
 
 function RuleYieldsTo(const pRuleId: string): string;
 begin
@@ -1740,13 +1747,18 @@ begin
   if Contains(FDisabled, ARuleId) or Contains(FOvDisabled, ARuleId) then Exit(False);
   if ADefaultDisabled and (not Contains(FEnabled, ARuleId)) and (not Contains(FOvEnabled, ARuleId)) then Exit(False);
   { 2.1 TAILS21A (N32): missing-begin-end (OFF by default) and redundant-begin-end
-    (ON) ask for opposite styles of the same one-statement body, so with both on
+    (OFF since 2.11, ON in the profile style) ask for opposite styles of the same one-statement body, so with both on
     no source is clean and --fix undoes itself on the next run. Switching the
     OFF rule on is the deliberate style choice, so it wins. 2.5 RULECONFLICT25: the pair
     lives in RuleYieldsTo, which rules --json also reports (yields_to). }
   var LWinner: string:= RuleYieldsTo(ARuleId);
   if (LWinner <> '') and ShouldKeep(LWinner, True) then Exit(False);
   Result:= True;
+end;
+
+function TLintConfig.IsNamedByRun(const pRuleId: string): Boolean;
+begin
+  Result:= Contains(FNamed, pRuleId) and IsEnabled(pRuleId);
 end;
 
 function TLintConfig.ExplicitlyDisabledIds: TArray<string>;
@@ -1965,7 +1977,11 @@ var
   S: string;
 begin
   for S in AIds do
-    if Trim(S) <> '' then FEnabled:= FEnabled + [Trim(S)];
+    if Trim(S) <> '' then
+    begin
+      FEnabled:= FEnabled + [Trim(S)];
+      FNamed:= FNamed + [Trim(S)];
+    end;
 end;
 
 procedure TLintConfig.ApplyProjectSettings(pTaintEnvSource: Boolean);

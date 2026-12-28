@@ -160,7 +160,10 @@ const
     'local-shadows-field', 'is-always-true', 'interface-holder-of-non-refcounted',
     'high-response', 'hardcoded-absolute-path', 'global-form-variable', 'free-of-parameter',
     'float-equality-comparison', 'field-by-name-in-loop', 'exception-escapes-thread', 'default-encoding-io',
-    'deep-nesting', 'dataset-open-without-close', 'begin-end-pair-not-in-finally'];
+    'deep-nesting', 'dataset-open-without-close', 'begin-end-pair-not-in-finally',
+    { 2.11 (owner 2026-12-27): style, true and not worth a change; the built-in profile style switches them on. The other six of the ten are
+      .scm rules ("enabled": false) and provider rows (declared OFF) }
+    'commented-out-code', 'field-name-prefix', 'identifier-case-mismatch', 'reserved-word-casing'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
       classes of the IDXRANGE2 gate, IDXRANGE3 the seven of the FPM2 re-measure (21 FP / 36); re-measured
       0 FP / 12 on YADF and ORM3 CLIENT, 0 / 5 on SERVER (DLTester DLT.T4as5.V152Idxrange3) }
@@ -614,7 +617,29 @@ const
     MEASURE-168A (judged samples) and the lane's own default-state run of the seven LOOPZERO-DL flood rules (R12-R18).
     INBOX-151 (1.69 Q151-REST): rows 16 and 19, whose default the owner left to measurement (2026-12-04), with the
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
-  DEFAULT_REASONS: array[0..98] of TDefaultReason = (
+  { 2.11 (owner 2026-12-27): the end of the reason of the ten rules of style }
+  STYLE_WAY_BACK = '--profile style switches the ten rules of style on again';
+  DEFAULT_REASONS: array[0..108] of TDefaultReason = (
+    (Id: 'commented-out-code';
+     Why: 'OFF since 2.11, a matter of style: 6,902 findings on four older code bases; 40 of 40 read in the source are true, none worth a change in a program that runs. ' + STYLE_WAY_BACK),
+    (Id: 'ifthen-to-if-expression';
+     Why: 'OFF since 2.11, a matter of style: 5,228 findings on four older code bases; 20 of 20 read in the source are true, none worth a change in a program that runs. ' + STYLE_WAY_BACK),
+    (Id: 'trailing-whitespace';
+     Why: 'OFF since 2.11, a matter of style: 4,662 findings on four older code bases; 20 of 20 read in the source are true, none worth a change in a program that runs. ' + STYLE_WAY_BACK),
+    (Id: 'redundant-begin-end';
+     Why: 'OFF since 2.11, a matter of style: 3,461 findings on four older code bases; 20 of 20 read in the source are true, none worth a change in a program that runs. ' + STYLE_WAY_BACK),
+    (Id: 'field-name-prefix';
+     Why: 'OFF since 2.11, a matter of style: 2,296 findings on four older code bases; 20 of 20 read in the source are true, none worth a change in a program that runs. ' + STYLE_WAY_BACK),
+    (Id: 'identifier-case-mismatch';
+     Why: 'OFF since 2.11, a matter of style: 1,811 findings on four older code bases; 20 of 20 read in the source are true, none worth a change in a program that runs. ' + STYLE_WAY_BACK),
+    (Id: 'collapsible-if';
+     Why: 'OFF since 2.11, a matter of style: 1,255 findings on four older code bases; 20 of 20 read in the source are true, none worth a change in a program that runs. ' + STYLE_WAY_BACK),
+    (Id: 'manual-min-max';
+     Why: 'OFF since 2.11, a matter of style: 1,120 findings on four older code bases; 20 of 20 read in the source are true, none worth a change in a program that runs. ' + STYLE_WAY_BACK),
+    (Id: 'reserved-word-casing';
+     Why: 'OFF since 2.11, a matter of style: 932 findings on four older code bases; 20 of 20 read in the source are true, none worth a change in a program that runs. ' + STYLE_WAY_BACK),
+    (Id: 'dfm-default-component-name';
+     Why: 'OFF since 2.11, a matter of style: 925 findings on four older code bases; 20 of 20 read in the source are true, none worth a change in a program that runs. ' + STYLE_WAY_BACK),
     (Id: 'win64-pointer-cast';
      Why: 'OFF since 2.9: 27 read in the source, 15 right; of the others 2 wrong, 10 true but not worth a change'),
     (Id: 'unsafe-shellexecute';
@@ -1110,7 +1135,7 @@ begin
       It also cannot tell code from PROSE ABOUT code: both YADF findings were a
       doc comment showing a before/after example of what the formatter does.
       Opt back in per project with "enabled":["commented-out-code"]. }
-    B('commented-out-code',    'dead-code', 'hint',    'Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported', True);
+    B('commented-out-code',    'dead-code', 'hint',    'Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported', False);
     B('function-result-ignored','dead-code','hint',    'Result of a same-unit function call is discarded', False); { OFF by default -- FP-prone (builders/adders/runners legitimately discard results); opt in via "enabled" }
     B('redundant-cast',        'dead-code', 'hint',    'Cast of a value to the type it already has (no-op); with a 1.44 index (ref_types) also T(a.b), T(F(x)) and x as T, and the index overrules the per-file type map');
 
@@ -1133,7 +1158,7 @@ begin
     B('type-name-prefix',    'naming', 'info', 'Type name must carry the configured prefix', False,
       [MkParam('class_prefix','string','T'), MkParam('exception_prefix','string','E'),
        MkParam('interface_prefix','string','I'), MkParam('pointer_prefix','string','P')]);
-    B('field-name-prefix',   'naming', 'info', 'Field name must carry the configured prefix', True,
+    B('field-name-prefix',   'naming', 'info', 'Field name must carry the configured prefix', False,
       [MkParam('field_prefix','string','F')]);
     { ON since 1.52.2 (owner ruling Q7): accepted-prefix LIST, F always reported,
       typed Hungarian prefixes accepted unless param_hungarian = off. }
@@ -1160,7 +1185,7 @@ begin
       [MkParam('field_prefix','string','F'),
        MkParam('param_prefix','string','p')]);
     B('unit-name-matches-file','naming','info', 'Unit name must equal the file base name');
-    B('reserved-word-casing','naming', 'info', 'Reserved words must be lowercase', True,
+    B('reserved-word-casing','naming', 'info', 'Reserved words must be lowercase', False,
       [MkParam('keyword_case','string','lowercase')]);
     B('hungarian-or-short-identifier','naming','info','Short or Hungarian-prefixed identifier', False,
       [MkParam('min_identifier_len','int','3'),
@@ -1430,7 +1455,7 @@ begin
     { 1.42 lane ruleset: the old ROADMAP candidates. All OFF. }
     B('stream-buffer-after-free', 'resource-lifetime', 'warning', 'Pointer into a memory stream buffer (S.Memory, @S.Bytes[n], Pointer(S.Bytes)) is used after the stream was freed -- it dangles. A TBytes copy of S.Bytes is reference-counted and stays silent', False);
     B('interfaced-object-nil-leak', 'resource-lifetime', 'warning', 'Object reference of a TInterfacedObject descendant is set to nil while it holds a fresh instance -- an object reference holds no count, so nil releases nothing and the instance leaks', False);
-    B('identifier-case-mismatch', 'naming', 'info', 'A name is spelled in a different case from its declaration -- locals and parameters; with an index and the rule named (--rule, --enable) also every other name', True);
+    B('identifier-case-mismatch', 'naming', 'info', 'A name is spelled in a different case from its declaration -- locals and parameters; with an index and the rule named (--rule, --enable) also every other name', False);
     B('datamodule-form-global', 'project-wide', 'hint', 'A unit declaring a TDataModule descendant reaches another unit''s global form variable -- the data layer now needs that form to exist', True);
     B('parameter-type-too-wide', 'project-wide', 'warning', 'A class-typed parameter whose routine uses only members an ancestor of the declared type already declares, proved by the narrow-param plan (not virtual, overloaded, published or an interface method; every use is a member read or call or a nil test): it could be declared as that ancestor, so callers are not tied to the wider type. Reports exactly the fixes of narrow-param --all --plan; the refusals are not findings. Skips library code, overrides, interface methods, published / form-bound handlers and routines taken as a method pointer. ON since 1.52, with an autofix through the compile gate; one dl:ok on the routine line reviews it', False);
     B('global-set-in-initialization-never-freed', 'project-wide', 'hint', 'A unit''s initialization sets its own global to a new object and no source that names the variable frees it -- it lives to process exit and shows in every leak report');

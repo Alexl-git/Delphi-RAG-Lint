@@ -4,7 +4,7 @@ Lists the full lint rule catalog: every rule drag-lint can check, with its
 category, and its default enabled/fixable status. Reach for it to see what a
 lint run can find, or to filter by category.
 
-The catalog currently holds 818 rules -- 476 enabled by default, 166 marked
+The catalog currently holds 818 rules -- 466 enabled by default, 166 marked
 fixable -- across 23 categories. Of the 818, 657 are built-in, 156 are
 external `.scm` rule files and 5 are samples of rules written as a query (off by default).
 
@@ -26,6 +26,12 @@ Four rules are below the line and stay on:
 | `with-hides-outer-symbol` | 8 / 32 (25 %) | 3 of the 32 were wrong; the rest are places where a new member can change what a name means |
 
 Fewer than 20 findings were read of many other rules; they keep the default they had.
+
+Ten rules of pure style are off since 2.11: `commented-out-code`, `trailing-whitespace`, `redundant-begin-end`,
+`collapsible-if`, `ifthen-to-if-expression`, `manual-min-max`, `field-name-prefix`, `identifier-case-mismatch`,
+`reserved-word-casing` and `dfm-default-component-name`. All 220 findings that were read are true, but none was worth a
+change in a program that runs, and the ten made 41 % of all findings on older code. `--profile style` switches them on
+again, `--enable <rule>` one of them. See [House-style profiles](house-profiles).
 
 ## Running it from the CLI
 

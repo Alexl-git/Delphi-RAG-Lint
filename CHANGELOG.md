@@ -3,8 +3,15 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.10.0 -- unreleased
+## v2.11.0 -- unreleased
 
+### Read this first
+- **Ten rules of pure style are off by default:** `commented-out-code`, `trailing-whitespace`, `redundant-begin-end`, `collapsible-if`, `ifthen-to-if-expression`, `manual-min-max`, `field-name-prefix`, `identifier-case-mismatch`, `reserved-word-casing`, `dfm-default-component-name`. They made 41 % of all findings on four older code bases (28,592 of 69,937). 220 were read: all are true, none was worth a change in a program that runs. `explain <rule>` shows the figures.
+- **To have them back:** `--profile style` for one run, `"profile": "style"` in `drag-lint-lint.json` for every run and the editor, `--enable <rule>` or the list `"enabled"` for a single rule. What your project names under `"disabled"` stays off. `--fix` without a rule list no longer repairs these ten; add `--profile style` for that.
+- 818 rules in 23 categories, 466 on by default (2.10.0: 476). No rule was removed.
+- `identifier-case-mismatch` checks names from the index, beside locals and parameters, only when the run names it (`--rule`, `--enable`). The list `"enabled"` alone no longer starts this wider form.
+
+## v2.10.0 -- unreleased
 ### Read this first
 - **Every index is built again, once:** 2.10 reads more from the sources and binds more names than 2.9. The first `lint` or `index` of a project does it; for the platform libraries use `drag-lint > Index & Maintenance > Rebuild Library Index`.
 - **New ORM units have binary streams only**; `--stream-form both` writes the older form too. See "Field repository and ORM generator".

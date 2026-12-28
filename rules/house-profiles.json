@@ -17,6 +17,13 @@
         "nil-comparison": { "prefer": "equals" }
       }
     },
+    "style": {
+      "_why": "The ten rules of pure style that were on by default until 2.10 and are off since 2.11: 28,592 of 69,937 findings on four older code bases, 220 read, all true, none worth a change in a program that runs. This profile switches them on again; every other rule keeps its default.",
+      "enabled": [
+        "commented-out-code", "trailing-whitespace", "redundant-begin-end", "collapsible-if", "ifthen-to-if-expression", "manual-min-max",
+        "field-name-prefix", "identifier-case-mismatch", "reserved-word-casing", "dfm-default-component-name"
+      ]
+    },
     "legacy": {
       "_why": "For old programs that are kept running and not rewritten (2.10). Each default-on rule of the categories naming, structure, refactoring and modernize, and commented-out-code, was asked one question: can this finding be an error or hide one? The rules below answer no: the program does the same after the change. The list with a reason per rule is docs\\wiki\\house-profiles.md. with-statement, nested-with and with-multiple-items stay on.",
       "disabled": [
