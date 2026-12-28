@@ -857,7 +857,7 @@ begin
       begin
         if (C.Kind <> CHILD_FACET) or (C.Head <> FACET_ASIDE) then
           Continue;
-        var M:= TRegEx.Match(C.Text, RE_ASIDE);  // dl:ok regex-created-in-loop -- once per side branch of one report
+        var M:= TRegEx.Match(C.Text, RE_ASIDE);  // dl:ok regex-created-in-loop@6e56 -- once per side branch of one report
         if not M.Success then
           Continue;
         var First:= StrToInt(M.Groups[1].Value);

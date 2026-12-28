@@ -285,7 +285,7 @@ begin
   Result:= Trim(pExpr);
   while True do
   begin
-    var M:= TRegEx.Match(Result, RE_WRAPPER, [roIgnoreCase]);  // dl:ok regex-created-in-loop -- one or two passes, one per wrapper
+    var M:= TRegEx.Match(Result, RE_WRAPPER, [roIgnoreCase]);  // dl:ok regex-created-in-loop@3b27 -- one or two passes, one per wrapper
     var Close: Integer;
     if not M.Success or (Inside(Result, Pos('(', Result), Close) = '') or (Close <> Length(Result)) then
       Exit;
@@ -336,7 +336,7 @@ begin
   var Sep:= if Pattern.Contains('|') then '|' else ';';
   for var Part in Pattern.Split([Sep]) do
   begin
-    var M:= TRegEx.Match(Part, RE_PART);  // dl:ok regex-created-in-loop -- a payload has a handful of parts
+    var M:= TRegEx.Match(Part, RE_PART);  // dl:ok regex-created-in-loop@2cfb -- a payload has a handful of parts
     if not M.Success then
     begin
       if Part.Contains(HOLE) then

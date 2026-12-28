@@ -4353,7 +4353,7 @@ begin
   Text:= string.Join(',', Parts);
   for var Group in SplitOutside(Text, ';') do
   begin
-    var M:= TRegEx.Match(Group, RE_PARAM, [roIgnoreCase]);  // dl:ok regex-created-in-loop -- once per parameter group of one heading
+    var M:= TRegEx.Match(Group, RE_PARAM, [roIgnoreCase]);  // dl:ok regex-created-in-loop@dbcb -- once per parameter group of one heading
     if not M.Success then
       Continue;
     for var Name in M.Groups[2].Value.Split([',']) do
