@@ -1,5 +1,5 @@
 {
-  "product": "2.9.0",
+  "product": "2.10.0",
   "extractor": "2.10.0",
   "resolver": "2.10.0",
   "schema": 30,
@@ -24477,8 +24477,8 @@
       "verified": {
         "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.9.0",
-        "surfaceHash": "f79527290f90586d214f7fbf6f8dd0764019253ea463b059f76a397679815bc2"
+        "build": "2.10.0",
+        "surfaceHash": "2ebff0e5e086a8f975aad844b81f09e57eda3990ccffe802820a712e68c014ff"
       }
     },
     {
