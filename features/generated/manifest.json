@@ -2654,10 +2654,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-25",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "96e62550033f30a3133f060b8b6d37f1b66a1e3f346a12a4f21f56dc8fdb64b4"
+        "build": "2.11.0",
+        "surfaceHash": "2d73305ef0f054ca9b37831451ffe5ad1b5ce81755c901a19344ee9bf3bf2bc3"
       }
     },
     {
@@ -31094,7 +31094,7 @@
       "summary": "Composes a symbol's callers (upward wing) and callees (downward wing) into one combined chart in a single command",
       "intro": "Read this when you want both directions of a symbol call graph in one picture. butterfly joins its callers (upward wing) and callees (downward wing) into one chart, as dot, mermaid, text or json, in a single command.",
       "help": {
-        "what": "`drag-lint butterfly --qname <X> --db <index>` composes the callers of a symbol (upward wing) and its callees (downward wing) into one chart. The default output is Graphviz DOT; `--format mermaid|text|json` choose others, and `--render <folder>` lets Graphviz lay it out into a bundle with index.html, graph.svg and graph.png. Parallel call sites are merged into one edge marked xN and nodes are coloured by unit.",
+        "what": "`drag-lint butterfly --qname <X> --db <index>` composes the callers of a symbol (upward wing) and its callees (downward wing) into one chart. The default output is Graphviz DOT; `--format mermaid|text|json` choose others, and `--render <folder>` lets Graphviz lay it out into a bundle with index.html, graph.svg and graph.png. Parallel call sites are merged into one edge marked xN and nodes are coloured by unit. A call that runs only under a condition is marked with it, `only when ...`, in every format (2.11).",
         "when": "Use it when you need both sides of a routine at once before changing it: who depends on it and what it depends on. One picture answers what a separate callers query and callees query answer in two lists.",
         "example": "```text\ndrag-lint butterfly --qname DRagLint.CLI.Coverage.RunCoverageVerb --depth 1 --db src\\cli\\_D-RAG\\drag-lint.sqlite --render out\\b\n```\n\nprints `BUNDLE out\\b`, `SVG out\\b\\graph.svg` and `PNG out\\b\\graph.png` (exit 0) and writes the bundle there; open index.html in it to see RunCoverageVerb in the middle with its caller (RunCommand) above and callees such as ParseArgs and Execute below. Without Graphviz installed the command exits 3 and prints the path of the DOT file it did write.",
         "flags": "`--qname <X>` is the symbol. `--depth N` sets how many call levels each wing walks. `--calls-only` drops non-call references. `--format dot|mermaid|text|json` (or `--json`) and `--output F` choose the text output; `--render <folder>` produces the chart bundle. `--db PATH` may be repeated to combine a project index with others."
@@ -31104,7 +31104,7 @@
         {
           "type": "cli",
           "verb": "butterfly",
-          "usage": "drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)",
+          "usage": "drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; a call that runs only under a condition is marked with it, in every format (2.11); --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)",
           "flags": [
             {
               "name": "--qname",
@@ -31145,7 +31145,7 @@
             }
           ],
           "helpOrder": 96,
-          "help": ["  drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)"]
+          "help": ["  drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; a call that runs only under a condition is marked with it, in every format (2.11); --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)"]
         },
         {
           "type": "ide-menu",
@@ -31166,10 +31166,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "aa970930d7afbec71ffca6ee880f913ae772e0aeaaf41c0fe56527cc909e9259"
+        "build": "2.11.0",
+        "surfaceHash": "5db65ecb066ba53e7169ff39966b5d454f94b7106cfe1b0de723557efbb054af"
       }
     },
     {
@@ -31274,7 +31274,7 @@
       "summary": "Prints an N-deep resolved call tree for a symbol, in either direction",
       "intro": "Read this when you want to know who calls a routine, or what it calls, several levels deep. callgraph prints an N-deep resolved call tree for a symbol in either direction, guarded against cycles. The IDE menu item always walks 3 levels; the CLI takes --depth.",
       "help": {
-        "what": "`drag-lint callgraph --qname <X> --db <index>` prints an N-deep resolved call tree for one symbol: its callers (`--direction callers`) or its callees (`--direction callees`), indented by depth and cut off at a cycle. In the IDE the menu item `drag-lint > Uses & Dependencies > Call Tree (callers or callees, N-deep)...` shows the same tree, always three levels deep.",
+        "what": "`drag-lint callgraph --qname <X> --db <index>` prints an N-deep resolved call tree for one symbol: its callers (`--direction callers`) or its callees (`--direction callees`), indented by depth and cut off at a cycle. A call that runs only under a condition is marked `CONDITIONAL only when ...` (2.11). In the IDE the menu item `drag-lint > Uses & Dependencies > Call Tree (callers or callees, N-deep)...` shows the same tree, always three levels deep.",
         "when": "Use it when you want the transitive callers of a routine (what could break if it changes) or its transitive callees (what it pulls in), more than one level at a time. For one level, `find-callers` or `find-callees` is shorter.",
         "example": "```text\ndrag-lint callgraph --qname DRagLint.CLI.Coverage.RunCoverageVerb --direction callees --depth 2 --db src\\cli\\_D-RAG\\drag-lint.sqlite\n```\n\nprints the routine, then what it calls, then their callees, indented by level (`ParseArgs`, `WriteCliError`, `Usage`, `Execute`, and under Execute `ParseCoverageReport`, `MergeReports`, `LoadMetrics`, `MatchCoverage`, ...); a routine already on the path is shown with `(cycle)` and not expanded again. `--direction callers` walks the other way.",
         "flags": "`--qname <X>` is the symbol. `--direction callers|callees` picks the tree. `--depth N` sets the levels (the IDE item uses 3). `--calls-only` follows call edges only. `--db PATH` is required. `--json` or `--format text|json` selects the output."
@@ -31284,7 +31284,7 @@
         {
           "type": "cli",
           "verb": "callgraph",
-          "usage": "drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json] (N-deep resolved call tree; cycle-guarded)",
+          "usage": "drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json] (N-deep resolved call tree; cycle-guarded; a call that runs only under a condition is marked CONDITIONAL only when .., JSON only_when (2.11))",
           "flags": [
             {
               "name": "--qname",
@@ -31319,7 +31319,7 @@
             }
           ],
           "helpOrder": 89,
-          "help": ["  drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json]   (N-deep resolved call tree; cycle-guarded; another --format exits 2 -- dot/mermaid: reverse-calltree)"]
+          "help": ["  drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json]   (N-deep resolved call tree; cycle-guarded; a call that runs only under a condition is marked CONDITIONAL only when .., JSON only_when (2.11); another --format exits 2 -- dot/mermaid: reverse-calltree)"]
         },
         {
           "type": "ide-menu",
@@ -31340,10 +31340,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "1796a5977dee23c165ba5112a26677bcb2ed8b7d79e6a5493fb7ff7c4b650801"
+        "build": "2.11.0",
+        "surfaceHash": "dd0a7c239ecf89e1857e0045be3aa1387899af29e71824e2eafd0336b0be9774"
       }
     },
     {
@@ -34552,7 +34552,7 @@
       "summary": "Builds the tree of callers of a chosen symbol, transitively, to a chosen depth",
       "intro": "Read this before changing a routine and you want to know how far the change could ripple back through its callers: it builds the tree of callers to the depth you choose, or the callees with --direction callees.",
       "help": {
-        "what": "`drag-lint reverse-calltree --qname <X>` builds the tree of callers of a symbol, transitively, to the depth you choose; `--direction callees` builds the tree of what it calls instead. The tree is cycle-guarded. In the IDE: drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)....",
+        "what": "`drag-lint reverse-calltree --qname <X>` builds the tree of callers of a symbol, transitively, to the depth you choose; `--direction callees` builds the tree of what it calls instead. The tree is cycle-guarded. A call that runs only under a condition is marked `CONDITIONAL only when ...`; the pictures and the JSON (`only_when`) name it too (2.11). In the IDE: drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)....",
         "when": "Use it before you change a routine and want to know how far the change could ripple back through its callers.",
         "example": "```text\ndrag-lint reverse-calltree --qname DRagLint.CLI.Common.OpenReadOnlyStore --depth 3 --format mermaid --db src\\cli\\_D-RAG\\drag-lint.sqlite\n%% Generated by drag-lint reverse-calltree\ngraph LR\n  DRagLint_CLI_CallGraph_DoAmbiguousCalls --> DRagLint_CLI_Common_OpenReadOnlyStore\n  DRagLint_CLI_RunCommand --> DRagLint_CLI_CallGraph_DoAmbiguousCalls\n  DRagLint_CLI_Run --> DRagLint_CLI_RunCommand\n```\n\nprints the callers up to three levels as a Mermaid diagram (308 lines for this routine); use `--format text` for an indented list.",
         "flags": "`--qname <X>` the routine; `--direction callers|callees` (callers is the default); `--depth N`; `--calls-only` keeps only call edges; `--format text|json|dot|mermaid` or `--json`; `--output F` writes a file; `--render <folder>` draws the picture; `--db PATH` is repeatable."
@@ -34614,9 +34614,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.11.0",
         "surfaceHash": "74c8ef86c970d1d877a476da522669a46437b3db03dc08502f5996eebc28cb81"
       }
     },
@@ -34929,7 +34929,7 @@
           "type": "cli",
           "verb": "butterfly",
           "example": "drag-lint butterfly --qname <X> --depth 2 --render <folder> --db <db>",
-          "usage": "drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)",
+          "usage": "drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; a call that runs only under a condition is marked with it, in every format (2.11); --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)",
           "flags": [
             {
               "name": "--qname",
@@ -35085,10 +35085,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "8cb10d192a6107e3cb7a38369fed8780de27970458e731828c463cf0c278f62d"
+        "build": "2.11.0",
+        "surfaceHash": "8fa198c5a2622f7f824660c89b3682071de52d40769c262ce5d8ae8f6991ee5d"
       }
     },
     {
@@ -36013,7 +36013,7 @@
             }
           ],
           "helpOrder": 11,
-          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--if-leaves <person>] [--no-names] [--html] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]", "                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json]   one report question (47 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               call edges (2.2): stderr says \"edges: dl N, lsp M, facts coverage X %\"; --dl-only draws the chart from no DelphiLSP data (lsp edges hidden; findings-map lints with --dl-only too, 2.4)", "                               --question <id> is the same as the positional <question>.", "                               --since: change-coupling and knowledge-map (the history read). --min-support: change-coupling only (the least shared commits of a pair).", "                               --if-leaves / --no-names / --html: knowledge-map only (the units nobody but this person changed; letters for names; one page on stdout). It needs no --target.", "                               --coverage-db: risk only; the index (the test project's) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).", "                               2.11: round-trip, lands-where and crosses-boundary need only --db for a program that talks to the database itself; the answer says what was not checked.", "                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;", "                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).", "                               --describe: after the chart is drawn, add an AI-written paragraph beside it (description.ai.md, a labelled box in index.html, meta.json aiDescription).", "                               Opt-in and OFF by default: needs \"aiDescribe\": {\"enabled\": true, \"model\": ...} in %APPDATA%\\drag-lint\\settings.json (exit 2 naming the setting otherwise).", "                               One OpenAI-compatible endpoint (default http://localhost:11434/v1, Ollama); a non-local endpoint also needs allowRemote. The model sees the facts packet (facts.json), never source.", "                               --describe-dry-run: print exactly what would be sent and where (the key shows as Bearer ***); send and write nothing."]
+          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--if-leaves <person>] [--no-names] [--html] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]", "                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json]   one report question (47 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               call edges (2.2): stderr says \"edges: dl N, lsp M, facts coverage X %\"; --dl-only draws the chart from no DelphiLSP data (lsp edges hidden; findings-map lints with --dl-only too, 2.4)", "                               --question <id> is the same as the positional <question>.", "                               --since: change-coupling and knowledge-map (the history read). --min-support: change-coupling only (the least shared commits of a pair).", "                               --if-leaves / --no-names / --html: knowledge-map only (the units nobody but this person changed; letters for names; one page on stdout). It needs no --target.", "                               --coverage-db: risk only; the index (the test project's) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).", "                               2.11: round-trip, lands-where and crosses-boundary need only --db for a program that talks to the database itself; the answer says what was not checked.", "                               2.11: lands-where also reads a server without TDataService classes, by the SQL texts of the client and the server.", "                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;", "                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).", "                               --describe: after the chart is drawn, add an AI-written paragraph beside it (description.ai.md, a labelled box in index.html, meta.json aiDescription).", "                               Opt-in and OFF by default: needs \"aiDescribe\": {\"enabled\": true, \"model\": ...} in %APPDATA%\\drag-lint\\settings.json (exit 2 naming the setting otherwise).", "                               One OpenAI-compatible endpoint (default http://localhost:11434/v1, Ollama); a non-local endpoint also needs allowRemote. The model sees the facts packet (facts.json), never source.", "                               --describe-dry-run: print exactly what would be sent and where (the key shows as Bearer ***); send and write nothing."]
         },
         {
           "type": "ide-menu",
@@ -36046,10 +36046,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.9.0",
-        "surfaceHash": "34542da1f386a818789b5d6436f01944d4f86a8f0bd5383d021ec3cb8fa1a10b"
+        "build": "2.11.0",
+        "surfaceHash": "c102f6bab2f14a1339b6f961439b5df570bbd58f4eba7850cddcd761fddca37c"
       }
     },
     {
@@ -36629,10 +36629,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.9.0",
-        "surfaceHash": "9518782fa651a7a438badc8a6066e3c1f9452dfc42995117c589d2e88b45ee02"
+        "build": "2.11.0",
+        "surfaceHash": "dc2d98670dd15b6b3a561c63491b815b0ac15b933c4f85727f807bebdb9b4b70"
       }
     },
     {
@@ -39499,11 +39499,11 @@
       "status": "shipped",
       "since": "1.69.0-alpha",
       "summary": "MCP tool: the fewest-hop call path from one routine to another",
-      "intro": "Ask an MCP client for shortest_path to see how control gets from one routine to another: the fewest resolved call edges from the source to the target, source first. It is the same walk and the same answer as drag-lint call-path --json.",
+      "intro": "Ask an MCP client for shortest_path to see how control gets from one routine to another: the fewest resolved call edges from the source to the target, source first. It is the same walk and the same path as drag-lint call-path --json, with the calls that run only under a condition.",
       "help": {
-        "what": "The MCP tool shortest_path, served by `drag-lint serve --db <index>`, returns the fewest-hop call path from one routine to another over resolved call edges (and interface to implementing method), source first. It is the same walk and the same answer as `drag-lint call-path --json`. found is false with an empty path when none exists within max_depth; an unknown name is an error.",
+        "what": "The MCP tool shortest_path, served by `drag-lint serve --db <index>`, returns the fewest-hop call path from one routine to another over resolved call edges (and interface to implementing method), source first. It is the same walk as `drag-lint call-path --json`: path, links (with run_time) and conditional are the same; from, to and hops are added. conditional lists the calls of the path that run only under a condition: from, to, at, only_when (2.11). found is false with an empty path when none exists within max_depth; an unknown name is an error.",
         "when": "Use it from an AI client to explain how control gets from an entry point to a routine, for example from a button handler to a database write.",
-        "example": "```text\nshortest_path {\"from\": \"DRagLint.CLI.ApplyEditsGated\", \"to\": \"DRagLint.CLI.RunEditsGate\", \"max_depth\": 8}\n{\"from\":\"DRagLint.CLI.ApplyEditsGated\",\"to\":\"DRagLint.CLI.RunEditsGate\",\"found\":true,\"hops\":1,\"path\":[\"DRagLint.CLI.ApplyEditsGated\",\"DRagLint.CLI.RunEditsGate\"]}\n```\n\nRun on the DL index (2.3.0): the routines on the path, source first. found is false with an empty path when none exists within max_depth."
+        "example": "```text\nshortest_path {\"from\": \"DRagLint.CLI.ApplyEditsGated\", \"to\": \"DRagLint.CLI.RunEditsGate\", \"max_depth\": 8}\n{\"from\":\"DRagLint.CLI.ApplyEditsGated\",\"to\":\"DRagLint.CLI.RunEditsGate\",\"found\":true,\"hops\":1,\"path\":[\"DRagLint.CLI.ApplyEditsGated\",\"DRagLint.CLI.RunEditsGate\"],\"conditional\":[..]}\n```\n\nRun on the DL index (2.3.0): the routines on the path, source first. found is false with an empty path when none exists within max_depth."
       },
       "wikiPage": "MCP-Shortest-Path",
       "surfaces": [
@@ -39521,9 +39521,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-25",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.6.0",
+        "build": "2.11.0",
         "surfaceHash": "a6cb9bdd968052c29c41abfbeceeb9a5cccc07de50d2fce288f873f4b92d7ba9"
       }
     },

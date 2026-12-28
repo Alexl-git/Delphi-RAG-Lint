@@ -3231,15 +3231,15 @@ begin
 end; // function
 
 { The command, and what every run leaves behind it. }
-function RunAndCleanUp(out Command: string): Integer;
+function RunAndCleanUp(out pCommand: string): Integer;
 var
   Watch: IInterface;
 begin
-  Command:= '';
+  pCommand:= '';
   if DRagLint.CLI.HeapMM.HeapMemoryManagerInstalled then
     DRagLint.Core.Indexer.SetIndexMemoryManagerName('process heap'); { 2.1 PARWALK2: the profile line names it }
   try
-    Result:= RunCommand(Command, Watch);
+    Result:= RunCommand(pCommand, Watch);
   finally
     Watch:= nil; { 2.10: the last rule is done }
     { 1.66 INPROC: what a CLI process drops at its exit, an in-process host (DLTester, the IDE /

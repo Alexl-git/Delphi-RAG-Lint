@@ -44,7 +44,7 @@ A step that runs only under a condition says so in the box (`only when ...`, sin
 
 * **`ONLY when ...`** below a step, in the text answer and in `trace.dlgraph`: the step
   stands in an `if`, in a `case` arm, or behind an early `Exit`. The nearest condition
-  is quoted; `and 2 more, at Unit.pas:12, ...` gives the places of the others.
+  is quoted; `and 2 more, at Unit.pas:12, ...` gives the places of the others, three at most.
   `ONLY when step 23 runs` means the same condition as step 23.
 * **`ASIDE steps 15 to 18 -- side branch, comes back to ...`**: these steps do other work
   under a condition, for example an audit entry, and then the way goes on. The

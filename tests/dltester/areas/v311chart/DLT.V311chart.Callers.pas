@@ -26,6 +26,11 @@ type
     [TestCase('FormFile', 'uVisits.TfrmVisits.qryVisitsAfterPost,uVisits.TfrmVisits.btnSaveClick')]
     [TestCase('Code', 'uVisits.TfrmVisits.NotesAfterPost,uVisits.TfrmVisits.SaveNotes')]
     procedure ThePostIsACallerOfItsHandler(const pHandler, pCaller: string);
+    /// <summary>A call in a long `else if` chain names three of the places, not thirty.</summary>
+    [Test]
+    [TestCase('Three', 'A.pas:9;A.pas:8;A.pas:7|and 3 more, at A.pas:9, A.pas:8, A.pas:7', '|')]
+    [TestCase('Four', 'A.pas:9;A.pas:8;A.pas:7;A.pas:6|and 4 more, at A.pas:9, A.pas:8, A.pas:7, ...', '|')]
+    procedure ALongChainNamesThreePlaces(const pPlaces, pText: string);
     /// <summary>The walk up the callers follows a certain edge and leaves an ambiguous one.</summary>
     [Test] procedure AnAmbiguousEdgeProvesNothing;
     /// <summary>`what-it-calls` names the condition of a call, also when an early Exit stands before it.</summary>
@@ -88,6 +93,7 @@ uses
   DLT.Paths,
   DLT.T4f.Common,
   DLT.T4fs7.Common,
+  DRagLint.Charts.CallCond,
   DRagLint.Query.CallerWalk;
 
 const
@@ -116,6 +122,11 @@ begin
   var T: string:= Callers(pHandler);
   Assert.Contains(T, pCaller);
   Assert.DoesNotContain(T, 'DropEdits');
+end;
+
+procedure TDLV311chartCallersTest.ALongChainNamesThreePlaces(const pPlaces, pText: string);
+begin
+  Assert.AreEqual(pText, MorePlaces(pPlaces.Split([';'])));
 end;
 
 procedure TDLV311chartCallersTest.AnAmbiguousEdgeProvesNothing;

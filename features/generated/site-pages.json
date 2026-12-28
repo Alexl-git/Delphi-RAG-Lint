@@ -68,20 +68,20 @@
     "version": "2.9.0"
   },
   "features/butterfly.md": {
-    "hash": "1ceff96e382f1a5ced644a9041c3dfa0858102fcee410fb93522e6fd24141f1e",
-    "version": "2.4.0"
+    "hash": "322167a73504d325cfe65de00aba6f89b2eff2a2d6d55b4d6f74a669681aa325",
+    "version": "2.11.0"
   },
   "features/call-graph-butterfly.md": {
     "hash": "548eeeb41987268edada3fd4ddda1e2b974b3c50a6a512ca874ce954db11d2cf",
     "version": "2.4.0"
   },
   "features/call-path.md": {
-    "hash": "cea11a541afcf3da7e2e4fee815e17721b20f68af0c8662546dd9d87d4348e70",
-    "version": "2.10.0"
+    "hash": "3c00f9178f6f405238f120aed5a631939e35c67c169812ff5ceb8df57284e880",
+    "version": "2.11.0"
   },
   "features/callgraph.md": {
-    "hash": "9220aef956df43cb30dc8e2d89feccf795dd0ee177bf2666f59c74c306ccfa7c",
-    "version": "2.4.0"
+    "hash": "0f31b12d91982e84c1e92952355aba3dec3895ade3fb36fdc00f9b79d3da3021",
+    "version": "2.11.0"
   },
   "features/caption-concepts.md": {
     "hash": "62ddb32086ce37949dc2588fce5be9b7ec04936376b7d9176adab91f9edb919b",
@@ -940,8 +940,8 @@
     "version": "2.7.0"
   },
   "features/mcp-shortest-path.md": {
-    "hash": "600a230db0d9dd0600f86610a723725bf50a9305ddd7cbca5a3e2248da0f52b4",
-    "version": "2.7.0"
+    "hash": "8297801f3eab96d2c14a0f4c50932083d2264179e9b538f48990ba4393cee118",
+    "version": "2.11.0"
   },
   "features/menu-tree.md": {
     "hash": "f0e3720afa28b677b689851d1de77a6799949faf12cc6cb8912972a1040cd4c6",
@@ -1056,8 +1056,8 @@
     "version": "2.6.0"
   },
   "features/query-find-callers.md": {
-    "hash": "4d7063983a0c60ca99c84274436c201be1f0ceb0219b21b11efd0997d150508f",
-    "version": "2.6.0"
+    "hash": "b0054d6e227ff625d03e4eabbd549685439db992bd07470fbfce76fd5ecf8b11",
+    "version": "2.11.0"
   },
   "features/query-kind-all.md": {
     "hash": "af58a21bf2459eec0ff2af262457e2db705bde2f84928da93f74802b8f35e557",
@@ -1268,7 +1268,7 @@
     "version": "2.10.0"
   },
   "features/reverse-call-tree-who-calls-this-n-deep.md": {
-    "hash": "9052048eb001fafae7307a1cb89c4a692f320800d8a88f5ba034105882ef82fe",
+    "hash": "45005b96423d52ef328978bbf2f5443ecc02d7395c1238e43e9ec6d20d6b094f",
     "version": "2.11.0"
   },
   "features/review-marker-remeasured.md": {
@@ -1276,7 +1276,7 @@
     "version": "2.8.0"
   },
   "features/round-trip-data-flow.md": {
-    "hash": "9009ee77020fdc98952f2a5e597d719b03d64bf9108184207436611d9fb6392b",
+    "hash": "a5ddd1a3779e9531948ccc5882993c3a210b77153b42e2cbcb8a26b2e7ed6dd5",
     "version": "2.11.0"
   },
   "features/routine-history.md": {
@@ -1332,8 +1332,8 @@
     "version": "2.8.0"
   },
   "features/show-as-graph.md": {
-    "hash": "3825d1d8e8b8adac11a8eaf644461e73582aacb453e166ab6d21db91d845c0aa",
-    "version": "2.10.0"
+    "hash": "0347c53dcdff89ccd4d69d6007d0d48b576b4bae4e9da9ecfbe6436675f1e677",
+    "version": "2.11.0"
   },
   "features/show-completion.md": {
     "hash": "236aed07268819aad7d231b2144c4575760717d1181389f71d3a48179b53ea8a",

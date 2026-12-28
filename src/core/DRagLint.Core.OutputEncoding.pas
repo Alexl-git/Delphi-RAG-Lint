@@ -170,7 +170,8 @@ procedure InstallOutputEncoding(pEncoding: TOutputEncoding);
 type
   /// <summary>Raised by a write to stdout when nobody reads the pipe any more.</summary>
   /// <remarks>No Exception on purpose: a verb that turns every Exception into an error of its own lets this one through, and the command ends.</remarks>
-  TClosedPipe = class(TObject);
+  TClosedPipe = class
+  end;
 
   /// <summary>What a write to a closed stdout pipe does.</summary>
   /// <remarks>cpaError: the I/O error of the RTL, the start value; for lsp and serve, whose stdout is the connection. cpaStop: TClosedPipe in the main
