@@ -26,20 +26,44 @@ function LoadChartBounds(const pKey: string): TRect;
 /// <remarks>Never raises: a place that cannot be stored is a window that opens at its first size again.</remarks>
 procedure SaveChartBounds(const pKey: string; const pBounds: TRect);
 
+/// <summary>The key of the chart window: a subkey of the plugin's settings.</summary>
+/// <returns>The registry key below HKEY_CURRENT_USER.</returns>
+function ChartPlaceKey: string;
+
+/// <summary>Reads the place the window had last, also the one an earlier version stored.</summary>
+/// <param name="pKey">The registry key below HKEY_CURRENT_USER.</param>
+/// <param name="pOldKey">The key of the earlier version; read only when pKey holds no place, never written.</param>
+/// <returns>An empty rectangle when neither key holds one.</returns>
+function LoadChartBoundsOrOld(const pKey, pOldKey: string): TRect;
+
 const
-  /// <summary>The key the plugin uses.</summary>
-  CHART_PLACE_KEY = 'Software\DragLint\ChartWindow';
+  /// <summary>Where 2.10 kept the place, beside the plugin's settings and not below them.</summary>
+  OLD_CHART_PLACE_KEY = 'Software\DragLint\ChartWindow';
 
 implementation
 
 uses
-  Winapi.Windows, System.Win.Registry, System.SysUtils, System.Math;
+  Winapi.Windows, System.Win.Registry, System.SysUtils, System.Math,
+  DragLint.Plugin.Settings;
 
 const
   SHARE = 70;          // percent of each side: 49 percent of the area
   PERCENT = 100;
   SMALLEST = 200;      // a stored side below this is not a window anybody chose
   VALUE_NAMES: array[0..3] of string = ('Left', 'Top', 'Width', 'Height');
+  PLACE_SUBKEY = '\ChartWindow';
+
+function ChartPlaceKey: string;
+begin
+  Result:= PluginSettingsKey + PLACE_SUBKEY;
+end;
+
+function LoadChartBoundsOrOld(const pKey, pOldKey: string): TRect;
+begin
+  Result:= LoadChartBounds(pKey);
+  if Result.IsEmpty then
+    Result:= LoadChartBounds(pOldKey);
+end;
 
 function ChartWindowBounds(const pSaved, pWorkArea: TRect): TRect;
 begin

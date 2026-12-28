@@ -469,8 +469,9 @@ begin
             compiler's library is built; a pinned other one resolves its path
             and is skipped by index --all. }
           var SecBds: string:= if Sec.Studio <> '' then Sec.Studio else LibraryDefaultBds;
-          PS.CompilerLabel:= CompilerLabelOfBds(SecBds);
-          PS.SkipBuild:= not SameText(PS.CompilerLabel, CompilerLabelOfBds(LibraryDefaultBds));
+          PS.CompilerLabel:= if Sec.TargetCompiler <> '' then 'D' + Sec.TargetCompiler else CompilerLabelOfBds(SecBds);
+          { 2.11: the registry has no library path of the Delphi "targetCompiler" names, so --all must not build it }
+          PS.SkipBuild:= (Sec.TargetCompiler <> '') or not SameText(PS.CompilerLabel, CompilerLabelOfBds(LibraryDefaultBds));
           PS.DbPath:= ExpandDbPath(DbTemplate, Plat, PS.CompilerLabel, AManifest.RootDir, AManifest.OutDir);
           var Legacy: string:= LegacyLibraryDbAlias(PS.DbPath, PS.CompilerLabel);
           if Legacy <> '' then
@@ -478,7 +479,7 @@ begin
             PS.DbAliasFor:= PS.DbPath;
             PS.DbPath:= Legacy;
           end;
-          LibRoots:= AResolver.ReadPlatformLibraryPaths(Plat);
+          LibRoots:= if Sec.TargetCompiler <> '' then nil else AResolver.ReadPlatformLibraryPaths(Plat);
           { T-22 (owner 2026-10-25): a library section's "include" folders are
             library roots too, on every platform the section targets -- the
             place `reconcile-project --apply --to library` writes a third-party

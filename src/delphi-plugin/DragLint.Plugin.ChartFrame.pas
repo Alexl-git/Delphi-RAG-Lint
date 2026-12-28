@@ -231,7 +231,7 @@ end;
 destructor TDragLintChartFrame.Destroy;
 begin
   if GChartFrame = Self then GChartFrame:= nil;
-  SaveChartBounds(CHART_PLACE_KEY, GChartBounds);
+  SaveChartBounds(ChartPlaceKey, GChartBounds);
   GChartPlaced:= False;
   inherited Destroy;  { frees FView, which ends the viewer }
 end;
@@ -254,7 +254,7 @@ begin
   if GChartPlaced then Exit;
   if ChartFloats and not GChartRestored then
   begin
-    GChartBounds:= ChartWindowBounds(LoadChartBounds(CHART_PLACE_KEY), Screen.MonitorFromWindow(Application.MainFormHandle).WorkareaRect);
+    GChartBounds:= ChartWindowBounds(LoadChartBoundsOrOld(ChartPlaceKey, OLD_CHART_PLACE_KEY), Screen.MonitorFromWindow(Application.MainFormHandle).WorkareaRect);
     GChartForm.BoundsRect:= GChartBounds;
   end;
   GChartPlaced:= True;

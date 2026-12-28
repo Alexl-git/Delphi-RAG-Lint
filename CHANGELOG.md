@@ -23,9 +23,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - More references are linked to what they name, about 133,000 more in eight large code bases and none lost: compiler routines such as `Assigned` in a class with a library ancestor, library types in casts, `raise` and `on E:`, names behind a short unit name (`Windows.TRect`), escaped names (`Parallel.For`), elements of `array of const`, class references of the library, and units that a project holds in several copies.
 - A generic type goes to the declaration with the same number of parameters; `TFoo<X>` beside `TFoo` went to the first one before.
 - `index --deep` does not read a unit again that was read with its bodies.
+- A refresh before a lint, and one by uses-fix, rename, convert-apply, the language server or the MCP tool, reads the changed files only, also when the index was built with `--platform`, `--build-config`, `--target-compiler` or `--no-preprocess`, or from a `.dproj` of another Delphi version. Before, every file was read, twice.
+- Such a refresh uses the library the index was built with. When that library is gone, the index is not renewed and one line says so.
+- `--db`, `--library-db` and `--project` take forward slashes; a missing folder is made. A database file without an index is no longer called old.
 
 ### Forms (Form Check)
 - Eleven rules from the public UI guidelines, category `visual`, lint-all only. On: `dfm-dialog-position` (a dialog opens where it stood in the designer, not over its owner). Off: `dfm-window-too-big`, `dfm-tabs-single`, `dfm-ellipsis-dots`, `dfm-command-no-ellipsis`, `dfm-shortcut-alt-letter`, `dfm-shortcut-known-key`, `dfm-hint-too-long`, `dfm-radio-count`, `msg-wording`, `msg-icon`.
+- With several forms of one class name (`TForm1`) the rules of 2.11 that compare a form with its code read the unit of that form.
 
 ### Rules
 - Fifteen lint rules for faults the user of a form meets, made with old programs in mind (Delphi 5: only a .dpr, binary form files, no library index). On by default: command-does-nothing, dfm-control-never-on, dfm-default-caption, dfm-resize-leaves-empty, input-text-not-checked, message-box-in-loop, date-order-fixed-on-screen. Off: dfm-button-wrong-result, dfm-command-text-twice, dfm-form-off-screen, dfm-form-not-scaled, item-index-not-checked, ampersand-in-caption, modal-form-not-freed, modal-result-ignored.
@@ -44,6 +48,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Charts
 - A round trip chart leaves out the steps the request cannot reach and says so in one note, marks what runs only under a condition (`only when ...`) and draws side branches. It also works for a program without a server, and it finds calls without parentheses, datasets and private fields of the form, and a table named by a constant.
 - `who-calls`, `what-it-calls` and `path` name the condition of a call. `codemap related` lists a Post as a caller of its handler. `tested-by` and the view of callers follow certain edges only.
+- The place of the chart window is kept with the settings of the plugin.
 
 ### Field repository and ORM generator
 - **Generated ORM units keep every value.** Borders of all numeric types, DECFLOAT, dates from year 1 to 9999, long texts and BLOBs survive save, stream and load; a value the column cannot hold is refused with the name of the column. Computed columns are not saved, tables without a key are inserted, keys can have any type.
@@ -53,6 +58,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Programs
 - On a very busy computer DL Console and the chart viewer could hang at the start and never appear. They no longer do.
 - Compile checks use the 64-bit compiler of RAD Studio when it is installed; the 32-bit one is used otherwise.
+- DL Console, started from the Tools menu of an old Delphi, says when the IDE sent no word, file, line or column. Line and Column always show the place it works with. The parameters for Delphi 5 to 7 are now `--file $EDNAME --line $ROW --column $COL` (tried in Delphi 5).
+- The library of an old Delphi is found for a project with only a `.dpr`, `.dpk` or `.bdsproj`. A library section takes `targetCompiler`, so that a Delphi 5 library serves the Delphi 5 projects only. When no library is found, the message names the line to add. `index --project App.bdsproj` reads the main source of the project.
 
 ### Forms and conversion
 - New: `component-report` -- which component classes are on the forms, how many, which properties and events are really set, classes created only

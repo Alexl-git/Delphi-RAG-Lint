@@ -2389,8 +2389,14 @@ begin
     a real empty answer. Refuse it with 2 instead. }
   if (Length(AArgs.DbPaths) = 0) and (Length(PathsToScan) > 0) and not AnyDbSchemaCurrent(PathsToScan) then
   begin
-    Writeln(ErrOutput, 'ERROR: query: every database the manifest resolved is at an OLD SCHEMA -- nothing was answered.');
-    Writeln(ErrOutput, '       Migrate them: drag-lint index --all (manifest indexes) or index --project <file.dproj|.dpr|.dpk> --db <db>');
+    var Empty: Integer:= 0;
+    for DbPath in PathsToScan do
+      if DbHoldsNoSchema(DbPath) then Inc(Empty);
+    if Empty = Length(PathsToScan) then
+      Writeln(ErrOutput, 'ERROR: query: no database the manifest resolved holds an index yet (an index run was stopped before it wrote anything) -- nothing was answered.')
+    else
+      Writeln(ErrOutput, 'ERROR: query: every database the manifest resolved is at an OLD SCHEMA -- nothing was answered.');
+    Writeln(ErrOutput, (if Empty = Length(PathsToScan) then '       Build them: ' else '       Migrate them: ') + 'drag-lint index --all (manifest indexes) or index --project <file.dproj|.dpr|.dpk> --db <db>');
     Writeln(ErrOutput, '                 or: drag-lint index <dir> --db <db>              (library index)');
     Exit(2);
   end;

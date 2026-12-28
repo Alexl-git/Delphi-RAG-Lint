@@ -208,6 +208,11 @@ type
     /// a library section targets; '' = the default Studio. Names the {compiler} label of
     /// the section's db template (23.0 -> D12). Ignored by non-library sections.</summary>
     Studio: string;
+    /// <summary>Manifest key "targetCompiler" (2.11): the Delphi a library section is of, as --target-compiler takes it ('5').
+    /// Only projects of that Delphi read the section, and before every other one; '' = for all others.</summary>
+    /// <remarks>Such an index is built by hand (index &lt;source folder&gt; --target-compiler 5): `index --all` leaves it alone,
+    /// because the registry names no library path for it.</remarks>
+    TargetCompiler: string;
   end; // record
 
   /// <summary>A named set of sections that one question can be asked over: a client, its server and their tools.</summary>
@@ -1580,6 +1585,9 @@ begin
 
   V:= AObj.GetValue('studio');
   if V <> nil then Result.Studio:= V.Value;
+
+  V:= AObj.GetValue('targetCompiler');
+  if V <> nil then Result.TargetCompiler:= Trim(V.Value);
 end; // function
 
 { ---------------------------------------------------------------------- }
@@ -2592,6 +2600,7 @@ begin
     JSecObj.AddPair('sqlOnlyMS', TJSONBool.Create(Sec.SqlOnlyMS));
     if Sec.LibraryResolve then JSecObj.AddPair('libraryResolve', TJSONBool.Create(True));
     if Sec.Studio <> '' then JSecObj.AddPair('studio', Sec.Studio);
+    if Sec.TargetCompiler <> '' then JSecObj.AddPair('targetCompiler', Sec.TargetCompiler);
   end; // for
 
   if AManifest.Groups <> nil then

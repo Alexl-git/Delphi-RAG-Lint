@@ -5235,7 +5235,7 @@ begin
         ' (pass --library-db <file> to choose another, or --library-db none for none).')
     else
       Writeln(ErrOutput, 'drag-lint: NOTE: no --library-db given and the manifest names no platform library: ' +
-        'casts and ancestors that need a library stay refused (pass --library-db <file>).');
+        'casts and ancestors that need a library stay refused (pass --library-db <file>). ' + MissingLibraryHint(AArgs));
   end;
   for var P in Paths do
   begin
@@ -8358,7 +8358,7 @@ begin
     Writeln(ErrOutput, 'drag-lint: warning: no platform library for this run (no drag-lint.json names one, no --library-db): ' +
       'a type whose ancestry lives there stays unknown -- rules that need a known type stay silent on it, rules that ' +
       'stand down only on a known type (dataset-open-without-close) still fire. ' +
-      'Say --library-db <lib.sqlite>, or --library-db none if that is meant.');
+      'Say --library-db <lib.sqlite>, or --library-db none if that is meant. ' + MissingLibraryHint(AArgs));
   if ProjectDb = '' then begin EmitStatusLine(AArgs, 'ERROR: no drag-lint index found. Pass --db <index.sqlite> or build the index first.'); Exit (2 ); end;
 
   { Open project store }
