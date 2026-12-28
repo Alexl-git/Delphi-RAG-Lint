@@ -8,7 +8,7 @@ unit DRagLint.V300.VisualCut;
   with AutoSize, unless Align sets the size of the control.
 
   SILENT when the answer is not in the form file: a caption that code sets or that is a place holder, a control handed to a
-  routine, a font that is not installed or only assumed, a class whose margins were not measured, a button with a picture, a
+  routine, a font that is not installed or only assumed, a class whose margins were not measured, a button with a picture out of a list, a
   text that is turned. Silent on purpose: a label that ends its text with three dots, a text
   without a letter, with the time of day or with a binding in braces, a control without a size.
 

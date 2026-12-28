@@ -92,6 +92,9 @@ type
     Gone: TArray<string>;
     /// <summary>What the change did not do and what can no longer be judged.</summary>
     Notes: TArray<string>;
+    /// <summary>Controls a rule would look at and could not judge: one line for each reason, with the names. Nil in a check with a change, which says
+    /// in Notes what it can no longer judge.</summary>
+    NotJudged: TArray<string>;
     /// <summary>The file with the page of this form; set by the caller that writes it.</summary>
     Page: string;
   end;
@@ -153,7 +156,9 @@ function BuildFormCheck(const pOptions: TFormCheckOptions): TFormCheckReport;
 implementation
 
 uses
+  System.Classes,
   System.JSON,
+  System.Math,
   System.StrUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
@@ -196,6 +201,7 @@ type
     function RawOf(const pFindings: TArray<TVisualFinding>; const pChange: string): TArray<TRawFinding>;
     procedure Describe(const pForm: TVisualForm; const pRaw: TArray<TRawFinding>; var pResult: TFormCheckForm);
     procedure TryChanges(const pForm: TVisualForm; var pResult: TFormCheckForm);
+    function NotJudged(const pForm: TVisualForm): TArray<string>;
     procedure Visit(const pForm: TVisualForm);
     procedure NameTheRest;
   public
@@ -439,6 +445,44 @@ begin
   pResult:= Changed;
 end;
 
+{ One line for each reason, in the order of the form. A control that several rules could not judge is named once. }
+function TFormCheck.NotJudged(const pForm: TVisualForm): TArray<string>;
+const
+  NAMED = 5;
+begin
+  Result:= nil;
+  var Look:= TVisualLook.Create;
+  var Controls:= TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
+  try
+    for var Check in FChecks do
+      Check.Look(pForm, Look);
+    var Reasons: TArray<string>:= nil;
+    for var Item in Look.NotJudged do
+    begin
+      var Keys: TStringList;
+      if not Controls.TryGetValue(Item.Why, Keys) then
+      begin
+        Keys:= TStringList.Create;
+        Controls.Add(Item.Why, Keys);
+        Reasons:= Reasons + [Item.Why];
+      end;
+      if Keys.IndexOf(Item.Key) < 0 then
+        Keys.Add(Item.Key);
+    end;
+    for var Reason in Reasons do
+    begin
+      var Keys:= Controls[Reason];
+      var Names:= string.Join(', ', Keys.ToStringArray, 0, Min(NAMED, Keys.Count));
+      if Keys.Count > NAMED then
+        Names:= Format('%s and %d more', [Names, Keys.Count - NAMED]);
+      Result:= Result + [Format('%s: %s', [Names, Reason])];
+    end;
+  finally
+    Controls.Free;
+    Look.Free;
+  end;
+end;
+
 procedure TFormCheck.Visit(const pForm: TVisualForm);
 begin
 
@@ -460,6 +504,8 @@ begin
     if (pForm.RootKind = rkDataModule) and (Raw = nil) then
       Exit;
     Describe(pForm, Raw, Form);
+    if pForm.RootKind <> rkDataModule then
+      Form.NotJudged:= NotJudged(pForm);
   end;
   FReport.Forms:= FReport.Forms + [Form];
 end;
@@ -485,9 +531,8 @@ begin
   FRun:= FHold.Run;
   FReport.WhatIf:= FOptions.ChangeTexts;
   if FOptions.Changes = nil then
-    ReadFindings
-  else
-    FChecks:= AllVisualChecks(FRun);
+    ReadFindings;
+  FChecks:= AllVisualChecks(FRun);
   FRun.ForEach(Visit);
   NameTheRest;
   Result:= FReport;

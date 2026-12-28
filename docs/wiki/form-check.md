@@ -85,6 +85,17 @@ missing or wrong.
 
 Delphi itself cannot load a form in UTF-16. It is checked here, but no command writes it: save it as ANSI or UTF-8 first.
 
+## Controls that were not judged
+
+No finding does not always mean that a control is in order. Some controls the rules would look at, but cannot judge: the font is not installed on this computer, code sets the size, the class draws in its
+own way. Since 2.11 they are named with the reason, in the text (`not judged:`), on the page and in the JSON (`not_judged`), also for a form without findings:
+
+```text
+  not judged: NoFont: font No Such Font 77 is not installed on this machine
+```
+
+This covers the rules for cut texts, for labels under other controls and for controls outside their parent. Kinds of controls that no rule looks at are not listed.
+
 ## Which rules
 
 All rules of the category `visual`, also those that are off in `lint-all`: `drag-lint rules --category visual` lists them, and the page names them at its end. The findings are the

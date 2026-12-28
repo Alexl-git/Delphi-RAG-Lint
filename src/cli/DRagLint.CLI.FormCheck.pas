@@ -282,7 +282,9 @@ begin
   if pForm.Page <> '' then
     Result.AddPair('page', pForm.Page);
   if pWithChange then
-    Result.AddPair('touched', TJSONBool.Create(pForm.Touched)).AddPair('gone', TextsJson(pForm.Gone)).AddPair('notes', TextsJson(pForm.Notes));
+    Result.AddPair('touched', TJSONBool.Create(pForm.Touched)).AddPair('gone', TextsJson(pForm.Gone)).AddPair('notes', TextsJson(pForm.Notes))
+  else
+    Result.AddPair('not_judged', TextsJson(pForm.NotJudged));
   Result.AddPair('findings', Findings);
 end;
 
@@ -322,7 +324,7 @@ begin
   try
     for var Form in pReport.Forms do
     begin
-      if (Form.Findings = nil) and (Form.Gone = nil) then
+      if (Form.Findings = nil) and (Form.Gone = nil) and (Form.NotJudged = nil) then
         Continue;
       Text.AppendFormat('%s (%s)', [Form.Name, Form.Path]).AppendLine;
       for var Finding in Form.Findings do
@@ -332,6 +334,8 @@ begin
         Text.Append('  gone: ').AppendLine(Gone);
       for var Note in Form.Notes do
         Text.Append('  note: ').AppendLine(Note);
+      for var Line in Form.NotJudged do
+        Text.Append('  not judged: ').AppendLine(Line);
       Text.AppendLine;
     end;
     for var Gap in pReport.Gaps do

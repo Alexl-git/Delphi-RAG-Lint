@@ -143,6 +143,7 @@ type
   strict private
     FRun: TVisualRun;
     FHost: IRealignHost;
+    FWindowButtons: IVisualWindowButtons;
     FLimits: TRealignLimits;
     FOnly: string;
     FIsOurs: TPredicate<string>;
@@ -604,10 +605,12 @@ begin
   FPlans:= TList<TRealignFormPlan>.Create;
   FRun:= TVisualRun.Create(pCtx);
   FHost:= THost.Create(pCtx, FRun);
+  FWindowButtons:= TV300VisualOutsideRules.WindowButtonsOf(FRun);
 end;
 
 destructor TProject.Destroy;
 begin
+  FWindowButtons:= nil;
   FHost:= nil;
   FRun.Free;
   FPlans.Free;
@@ -809,7 +812,7 @@ begin
     Probe.Items:= Probe.Items + [Row];
   end;
   var Lost: TPoint;
-  var Buttons:= TV300VisualOutsideRules.AtWindowBorder(FRun, pForm, Lost);
+  var Buttons:= FWindowButtons.AtBorder(pForm, Lost);
   for var Button in Buttons do
   begin
     var Row:= Default(TRealignItem);

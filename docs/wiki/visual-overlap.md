@@ -33,7 +33,8 @@ NameLabel (TLabel, AutoSize): 53 x 9 px of the text 'Name of the customer' lie u
 
 * Of a text only the drawn letters count, 3 pixels or more both ways. The empty rows above and below the letters and the empty part of a fixed label do not.
 * Of a check box or radio button that lies below, only the box and its text count.
-* A strip of 2 pixels is not reported: there only the borders meet.
+* A strip of 2 pixels is not reported: there only the borders meet. The option `smallest_overlap` changes that; 1 reports every strip, 5 only the wider ones:
+  `"params": {"dfm-control-overlap": {"smallest_overlap": 5}}` in the configuration.
 * A control that also has a deep overlap is left out of `dfm-control-overlap`.
 * A control on a panel or group box is meant to be there. A control wholly under one is reported by `dfm-controls-same-place`.
 * An overlap that an ancestor form has too is reported in the ancestor only.

@@ -34,7 +34,7 @@ const
     ':root{color-scheme:light dark;--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--muted:#566274;--line:#d5dbe4;--accent:#1d5fc2;--hit:#fde3e5}' + LF +
     '@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1c232d;--ink:#e5e9ef;--muted:#a0acbb;--line:#364150;--accent:#82b1ff;--hit:#57262c}}' + LF +
     '*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}' + LF +
-    'header{padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}h1{font-size:19px;margin:0}h2{font-size:16px;margin:0 0 4px}p{margin:4px 0}' + LF +
+    'header{padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}h1{font-size:19px;margin:0}h2{font-size:16px;margin:0 0 4px}p{margin:4px 0}h1,h2,p{overflow-wrap:anywhere}' + LF +
     'main{max-width:1600px;margin:0 auto;padding:14px 20px}.muted{color:var(--muted)}a{color:var(--accent);text-decoration:none}main a:hover{text-decoration:underline}' + LF +
     ':focus-visible{outline:2px solid var(--accent);outline-offset:2px}' + LF +
     'section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:0 0 16px}' + LF +
@@ -61,6 +61,7 @@ type
     procedure AddForm(pIndex: Integer);
     procedure AddNamed(const pHeading: string; const pItems: TArray<string>);
     procedure AddGaps;
+    procedure AddNotJudged;
     procedure AddRules;
   public
     constructor Create(const pReport: TFormCheckReport; pOnly: Integer);
@@ -187,6 +188,7 @@ begin
     FText.Append('<p>No findings.</p>');
   AddLines('No longer a finding', Form.Gone);
   AddLines('Notes', Form.Notes);
+  AddLines('Not judged', Form.NotJudged);
   FText.Append('</div></div></section>' + LF);
 end;
 
@@ -208,6 +210,19 @@ begin
     if (FOnly = ALL_FORMS) or SameText(Gap.Path, FReport.Forms[FOnly].Path) then
       Lines:= Lines + [Gap.Path + ': ' + Gap.Reason];
   AddNamed('Forms that could not be read, or only partly', Lines);
+end;
+
+{ A form without findings has no section of its own, but it is not proved to be in order. }
+procedure TFormCheckPage.AddNotJudged;
+begin
+  if FOnly <> ALL_FORMS then
+    Exit;
+  var Lines: TArray<string>:= nil;
+  for var Form in FReport.Forms do
+    if (Form.Findings = nil) and (Form.Pictures = nil) then
+      for var Line in Form.NotJudged do
+        Lines:= Lines + [Form.Name + ', ' + Line];
+  AddNamed('Not judged, on forms without findings', Lines);
 end;
 
 procedure TFormCheckPage.AddRules;
@@ -234,6 +249,7 @@ begin
       AddForm(I);
   AddGaps;
   AddNamed('Notes', FReport.Notes);
+  AddNotJudged;
   AddRules;
   FText.Append('</main></body></html>' + LF);
   Result:= FText.ToString;
