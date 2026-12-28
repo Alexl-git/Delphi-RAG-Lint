@@ -51,6 +51,7 @@ const
   CT_NAMES: TArray<string> = [
     'value-beside-far-type=UseHook 14 read LibHook Lib.Hook.LibHook value',
     'type-used-last=UseHookRef 14 read LibHook Lib.HookRef.LibHook type',
+    'alias-as-written=UseKeyMsg 8 type_use TKeyMsg Lib.KeyMsg.TKeyMsg type',
     'far-type=FarHook 8 type_use LibHook Lib.HookRef.LibHook type',
     'intrinsic-in-library-class=UseNames 23 call Assigned System.@intrinsic.Assigned intrinsic',
     'intrinsic-in-library-class-2=UseNames 23 call Inc System.@intrinsic.Inc intrinsic',

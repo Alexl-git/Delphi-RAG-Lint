@@ -1959,8 +1959,9 @@ var
     var UnitLc: string:= LowerCase(AUnit);
     for var K: TLibCand in AAll do
     begin
-      if K.ClassRef or not Seen(K, Visible, True) then Continue;
-      if (UnitLc <> '') and not InUnit(K, UnitLc) then Continue;
+      { by the unit of the target, not SeenIn: an alias whose target the file does not see is bound itself, below, from the wide types }
+      if K.ClassRef or not (InUses(K.UnitStem, Visible) and ScopeVisible(K.UnitStem, Visible)) then Continue;
+      if (UnitLc <> '') and (K.UnitStem <> UnitLc) and not K.UnitStem.EndsWith('.' + UnitLc) then Continue;
       var Decl: TSymbol:= FStores[K.Store].GetSymbolById(K.Ids[0]);
       { 1.67 TYU1B: a type of another unit's implementation section is visible to no other unit. }
       if SameText(Decl.Section, 'implementation') then Continue;
