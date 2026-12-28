@@ -3038,6 +3038,8 @@ begin
     GCaptureRule:= '';
   end;
   Result:= GCaptured;
+  { the rules of a form file run in lint-all only }
+  if (Length(Result.Findings) = 0) and MatchText(ExtractFileExt(AFile), ['.dfm', '.fmx']) then Result.Judged:= False;
 end;
 
 function FinalizeAndOutput(const AArgs: TArgs; AFindings: TArray<TLintFinding>; const ADefaultDisabled: TArray<string>; const AEmitText: TProc<TArray<TLintFinding>>;
