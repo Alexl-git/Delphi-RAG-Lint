@@ -55,11 +55,16 @@ type
   end;
 
   /// <summary>The rules of the page with their groups, filter and unsaved changes.</summary>
-  /// <remarks>Not thread-safe: used by the window's thread only.</remarks>
-  TRuleListModel = class
+  /// <remarks>A category with more than 60 rules has a second level by subject. A filtered list shows the categories only.
+  /// Not thread-safe: used by the window's thread only.</remarks>
+  TRuleListModel = class  // dl:ok god-class@7326, high-response@7326 -- one list: search, groups and changes work on the same arrays; without a window, so it is tested as a whole; see god-class
   private type
     TGroup = record
-      Name     : string;
+      Id       : string;
+      Title    : string;
+      { -1: a category; otherwise the big category this subject belongs to }
+      Parent   : Integer;
+      Subjects : TArray<Integer>;
       Rules    : TArray<Integer>;
       Shown    : TArray<Integer>;
       Best     : Integer;
@@ -79,18 +84,23 @@ type
     FTitleText: TArray<string>;
     FOn, FSavedOn, FDefaultOn: TArray<Boolean>;
     FFixOn, FFixSaved        : TArray<Boolean>;
+    { the innermost group of each rule }
+    FHome     : TArray<Integer>;
     FFiltered : Boolean;
-    FShown    : Integer;
-    FExact    : Integer;
+    FShownCount    : Integer;
+    FExactCount    : Integer;
     procedure BuildGroups;
+    procedure SplitGroup(pGroup: Integer);
     procedure BuildSlots;
     procedure BuildRows;
+    procedure AddRules(pGroup: Integer; var pCount: Integer);
+    function IsNamed(pGroup: Integer; const pParts: TArray<string>): Boolean;
     function Score(pRule: Integer; const pParts: TArray<string>; const pLetters: string; pTitleToo: Boolean): Integer;
-    function IsFolded(pGroup: Integer): Boolean;
-    function GetOn(pRule: Integer): Boolean;
-    procedure SetOn(pRule: Integer; pValue: Boolean);
-    function GetFix(pRule: Integer): Boolean;
-    procedure SetFix(pRule: Integer; pValue: Boolean);
+    function GetFolded(pGroup: Integer): Boolean;
+    function GetChecked(pRule: Integer): Boolean;
+    procedure SetChecked(pRule: Integer; pValue: Boolean);
+    function GetAutoFix(pRule: Integer): Boolean;
+    procedure SetAutoFix(pRule: Integer; pValue: Boolean);
     function GetSlotText(pSlot: Integer): string;
     procedure SetSlotText(pSlot: Integer; const pText: string);
   public
@@ -105,7 +115,8 @@ type
     /// <param name="pKeepEdits">True keeps the unsaved changes on top of them.</param>
     procedure ShowConfig(const pCfg: TLintConfig; pKeepEdits: Boolean = False);
     /// <summary>Shows only the rules that fit. Never changes the state of a rule.</summary>
-    /// <param name="pSearch">Parts between blanks or asterisks: each must occur, in this order, in the name or the title. Letters that
+    /// <param name="pSearch">Parts between blanks or asterisks: each must occur, in this order, in the name or the title. The whole name
+    /// or id of a group finds its rules, after the hits by name and title. Letters that
     /// stand apart in the name (abc = *a*b*c*) come after these hits; in the title up to four of them count when nothing else fits.</param>
     /// <param name="pOnlyChanged">Only the rules that differ from the default now.</param>
     procedure Filter(const pSearch: string; pOnlyChanged: Boolean);
@@ -114,13 +125,20 @@ type
     /// <summary>Opens or closes every group.</summary>
     procedure FoldAll(pFold: Boolean);
     /// <summary>Is the group closed?</summary>
-    property Folded[pGroup: Integer]: Boolean read IsFolded;
+    property Folded[pGroup: Integer]: Boolean read GetFolded;
     /// <summary>The state of the check box of a group, from its shown rules.</summary>
     function GroupState(pGroup: Integer): TGroupState;
     /// <summary>The text beside a group name: "12 of 40 on", with a filter also how many rules are shown.</summary>
     function GroupText(pGroup: Integer): string;
-    /// <summary>Name of a group (the category of its rules).</summary>
+    /// <summary>Readable name of a group.</summary>
     function GroupName(pGroup: Integer): string;
+    /// <summary>Category of a group as the catalog writes it; the group of a subject answers with its name.</summary>
+    function GroupId(pGroup: Integer): string;
+    /// <summary>The group around a subject of a big group; -1 for a category.</summary>
+    function ParentOf(pGroup: Integer): Integer;
+    /// <summary>Index of the line of this rule or group. When it is not on show: the closed group that holds it, without a filter only.</summary>
+    /// <returns>-1 when there is no such line.</returns>
+    function LineOf(const pRow: TRuleRow): Integer;
     /// <summary>Switches the shown rules of a group.</summary>
     procedure SetGroup(pGroup: Integer; pOn: Boolean);
     /// <summary>Switches every shown rule, rules in closed groups included.</summary>
@@ -155,9 +173,9 @@ type
     /// <summary>The text of a parameter on the page.</summary>
     property SlotText[pSlot: Integer]: string read GetSlotText write SetSlotText;
     /// <summary>Is the rule on?</summary>
-    property Checked[pRule: Integer]: Boolean read GetOn write SetOn;
+    property Checked[pRule: Integer]: Boolean read GetChecked write SetChecked;
     /// <summary>May the auto-fix of the rule run? Always True for a rule without one.</summary>
-    property AutoFix[pRule: Integer]: Boolean read GetFix write SetFix;
+    property AutoFix[pRule: Integer]: Boolean read GetAutoFix write SetAutoFix;
     /// <summary>The rules in the order of the catalog.</summary>
     property Rules: TArray<TCatalogRule> read FRules;
     /// <summary>The lines of the list now.</summary>
@@ -165,15 +183,10 @@ type
     /// <summary>Is a search or "only changed" active?</summary>
     property Filtered: Boolean read FFiltered;
     /// <summary>Number of rules that fit the filter.</summary>
-    property ShownCount: Integer read FShown;
+    property ShownCount: Integer read FShownCount;
     /// <summary>Those of them whose parts were found connected.</summary>
-    property ExactCount: Integer read FExact;
+    property ExactCount: Integer read FExactCount;
   end;
-
-/// <summary>The parts of a search text: lower case, split at blanks and asterisks.</summary>
-function SearchParts(const pSearch: string): TArray<string>;
-/// <summary>Do the parts occur in pText in this order, without overlap? Both in lower case.</summary>
-function PartsInOrder(const pText: string; const pParts: TArray<string>): Boolean;
 
 implementation
 
@@ -182,6 +195,7 @@ uses
   System.StrUtils,
   System.JSON,
   System.Generics.Defaults,
+  DragLint.Plugin.RuleSubjects,
   DRagLint.Lint.ConfigWriter;
 
 const
@@ -196,18 +210,24 @@ const
   SCORE_NAME       = 2;
   SCORE_TITLE      = 3;
   SCORE_BOTH       = 4;
-  SCORE_LETTERS    = 5;
+  SCORE_GROUP      = 5;
+  SCORE_LETTERS    = 6;
   SCORE_NONE       = MaxInt;
   { ten letters in this order are in every third title, four are not }
   TITLE_LETTERS    = 4;
+  { a category with more rules has a second level; a subject with fewer goes to the others }
+  BIG_GROUP        = 60;
+  LEAST_SUBJECT    = 3;
 
 { ---- search ---- }
 
+{ The parts of a search text: lower case, split at blanks and asterisks. }
 function SearchParts(const pSearch: string): TArray<string>;
 begin
   Result:= pSearch.ToLower.Split([' ', '*', #9], TStringSplitOptions.ExcludeEmpty);
 end;
 
+{ Do the parts occur in pText in this order, without overlap? Both in lower case. }
 function PartsInOrder(const pText: string; const pParts: TArray<string>): Boolean;
 begin
   var From: Integer:= 1;
@@ -397,11 +417,13 @@ begin
       if not Known.TryGetValue(FRules[I].Category, G) then
       begin
         var Group: TGroup:= Default(TGroup);
-        Group.Name     := FRules[I].Category;
+        Group.Id       := FRules[I].Category;
+        Group.Title    := CategoryTitle(Group.Id);
+        Group.Parent   := -1;
         Group.Collapsed:= True;
         G:= Length(FGroups);
         FGroups:= FGroups + [Group];
-        Known.Add(Group.Name, G);
+        Known.Add(Group.Id, G);
       end;
       FGroups[G].Rules:= FGroups[G].Rules + [I];
     end;
@@ -411,10 +433,53 @@ begin
   TArray.Sort<TGroup>(FGroups, TComparer<TGroup>.Construct(
     function(const pLeft, pRight: TGroup): Integer
     begin
-      Result:= CompareText(pLeft.Name, pRight.Name);
+      Result:= CompareText(pLeft.Title, pRight.Title);
     end));
+  SetLength(FHome, Length(FRules));
+  for var G: Integer:= High(FGroups) downto 0 do
+  begin
+    for var I: Integer in FGroups[G].Rules do FHome[I]:= G;
+    if Length(FGroups[G].Rules) > BIG_GROUP then SplitGroup(G);
+  end;
 end;
 
+{ The subjects follow the categories in FGroups, so the index of a category never changes. }
+procedure TRuleListModel.SplitGroup(pGroup: Integer);
+
+  procedure Add(const pSubject: string; const pRules: TArray<Integer>);
+  begin
+    var Group: TGroup:= Default(TGroup);
+    Group.Id       := pSubject;
+    Group.Title    := pSubject;
+    Group.Parent   := pGroup;
+    Group.Rules    := pRules;
+    Group.Collapsed:= True;
+    for var I: Integer in pRules do FHome[I]:= Length(FGroups);
+    FGroups[pGroup].Subjects:= FGroups[pGroup].Subjects + [Length(FGroups)];
+    FGroups:= FGroups + [Group];
+  end;
+
+begin
+  var Subjects: TDictionary<string, TArray<Integer>>:= TDictionary<string, TArray<Integer>>.Create;
+  try
+    for var I: Integer in FGroups[pGroup].Rules do
+    begin
+      var Name: string:= SubjectOf(FRules[I].Id);
+      var Found: TArray<Integer>;
+      if not Subjects.TryGetValue(Name, Found) then Found:= nil;
+      Subjects.AddOrSetValue(Name, Found + [I]);
+    end;
+    var Names: TArray<string>:= Subjects.Keys.ToArray;
+    TArray.Sort<string>(Names);
+    var Others: TArray<Integer>:= nil;
+    for var Name: string in Names do
+      if (Name = OTHER_SUBJECT) or (Length(Subjects[Name]) < LEAST_SUBJECT) then Others:= Others + Subjects[Name]
+      else Add(Name, Subjects[Name]);
+    if Others <> nil then Add(OTHER_SUBJECT, Others);
+  finally
+    Subjects.Free;
+  end;
+end;
 procedure TRuleListModel.BuildSlots;
 begin
   FSlots  := nil;
@@ -482,6 +547,12 @@ begin
   Result:= if LettersInOrder(if pTitleToo then Both else Id, pLetters) then SCORE_LETTERS else SCORE_NONE;
 end;
 
+{ Are the parts the whole name or the whole id of the group? }
+function TRuleListModel.IsNamed(pGroup: Integer; const pParts: TArray<string>): Boolean;
+begin
+  Result:= SameText(FGroups[pGroup].Id, string.Join('-', pParts)) or SameText(FGroups[pGroup].Title, string.Join(' ', pParts));
+end;
+
 procedure TRuleListModel.Filter(const pSearch: string; pOnlyChanged: Boolean);
 begin
   var Parts: TArray<string>:= SearchParts(pSearch);
@@ -489,21 +560,25 @@ begin
   var Scores: TArray<Integer>;
   SetLength(Scores, Length(FRules));
   FFiltered:= (Parts <> nil) or pOnlyChanged;
+  var Named: TArray<Boolean>:= nil;
+  for var G: Integer:= 0 to High(FGroups) do
+    Named:= Named + [IsNamed(G, Parts) or (FGroups[G].Parent >= 0) and Named[FGroups[G].Parent]];
   { letters apart in a title fit nearly every rule: only when nothing else fits, and only a few of them }
   for var TitleToo: Boolean:= False to True do
   begin
-    FShown:= 0;
-    FExact:= 0;
+    FShownCount:= 0;
+    FExactCount:= 0;
     for var I: Integer:= 0 to High(FRules) do
     begin
       Scores[I]:= if pOnlyChanged and not IsChanged(I) then SCORE_NONE
         else if Parts = nil then SCORE_EXACT
         else Score(I, Parts, Letters, TitleToo);
+      if (Scores[I] >= SCORE_LETTERS) and Named[FHome[I]] and (not pOnlyChanged or IsChanged(I)) then Scores[I]:= SCORE_GROUP;
       if Scores[I] = SCORE_NONE then Continue;
-      Inc(FShown);
-      if Scores[I] < SCORE_LETTERS then Inc(FExact);
+      Inc(FShownCount);
+      if Scores[I] < SCORE_LETTERS then Inc(FExactCount);
     end;
-    if (FShown > 0) or (Letters.Length > TITLE_LETTERS) then Break;
+    if (FShownCount > 0) or (Letters.Length > TITLE_LETTERS) then Break;
   end;
 
   var ByScore: IComparer<Integer>:= TComparer<Integer>.Construct(
@@ -522,7 +597,7 @@ begin
     if FGroups[G].Shown = nil then Continue;
     TArray.Sort<Integer>(FGroups[G].Shown, ByScore);
     FGroups[G].Best:= Scores[FGroups[G].Shown[0]];
-    FOrder:= FOrder + [G];
+    if FGroups[G].Parent < 0 then FOrder:= FOrder + [G];
   end;
   TArray.Sort<Integer>(FOrder, TComparer<Integer>.Construct(
     function(const pLeft, pRight: Integer): Integer
@@ -533,28 +608,36 @@ begin
   BuildRows;
 end;
 
-function TRuleListModel.IsFolded(pGroup: Integer): Boolean;
+function TRuleListModel.GetFolded(pGroup: Integer): Boolean;
 begin
   Result:= if FFiltered then FGroups[pGroup].Folded else FGroups[pGroup].Collapsed;
 end;
 
+{ The line of a group and, when it is open, the lines in it. }
+procedure TRuleListModel.AddRules(pGroup: Integer; var pCount: Integer);
+begin
+  FRows[pCount].Group:= pGroup;
+  FRows[pCount].Rule := -1;
+  Inc(pCount);
+  if GetFolded(pGroup) then Exit;
+  if (FGroups[pGroup].Subjects <> nil) and not FFiltered then
+  begin
+    for var Subject: Integer in FGroups[pGroup].Subjects do AddRules(Subject, pCount);
+    Exit;
+  end;
+  for var I: Integer in FGroups[pGroup].Shown do
+  begin
+    FRows[pCount].Group:= pGroup;
+    FRows[pCount].Rule := I;
+    Inc(pCount);
+  end;
+end;
+
 procedure TRuleListModel.BuildRows;
 begin
-  SetLength(FRows, Length(FOrder) + FShown);
+  SetLength(FRows, Length(FGroups) + FShownCount);
   var Count: Integer:= 0;
-  for var G: Integer in FOrder do
-  begin
-    FRows[Count].Group:= G;
-    FRows[Count].Rule := -1;
-    Inc(Count);
-    if IsFolded(G) then Continue;
-    for var I: Integer in FGroups[G].Shown do
-    begin
-      FRows[Count].Group:= G;
-      FRows[Count].Rule := I;
-      Inc(Count);
-    end;
-  end;
+  for var G: Integer in FOrder do AddRules(G, Count);
   SetLength(FRows, Count);
 end;
 
@@ -590,7 +673,32 @@ end;
 
 function TRuleListModel.GroupName(pGroup: Integer): string;
 begin
-  Result:= FGroups[pGroup].Name;
+  Result:= FGroups[pGroup].Title;
+end;
+
+function TRuleListModel.GroupId(pGroup: Integer): string;
+begin
+  Result:= FGroups[pGroup].Id;
+end;
+
+function TRuleListModel.ParentOf(pGroup: Integer): Integer;
+begin
+  Result:= FGroups[pGroup].Parent;
+end;
+
+function TRuleListModel.LineOf(const pRow: TRuleRow): Integer;
+begin
+  for var I: Integer:= 0 to High(FRows) do
+    if (FRows[I].Rule = pRow.Rule) and ((pRow.Rule >= 0) or (FRows[I].Group = pRow.Group)) then Exit(I);
+  Result:= -1;
+  if FFiltered or (pRow.Group < 0) then Exit;
+  var G: Integer:= if pRow.Rule >= 0 then FHome[pRow.Rule] else FGroups[pRow.Group].Parent;
+  while (G >= 0) and (Result < 0) do
+  begin
+    for var I: Integer:= 0 to High(FRows) do
+      if (FRows[I].Rule < 0) and (FRows[I].Group = G) then Exit(I);
+    G:= FGroups[G].Parent;
+  end;
 end;
 
 procedure TRuleListModel.SetGroup(pGroup: Integer; pOn: Boolean);
@@ -658,10 +766,12 @@ begin
       if FRules[I].DefaultEnabled then TLintConfigWriter.SetRuleDisabled(pCfg, Id, not FOn[I])
       else TLintConfigWriter.SetRuleEnabled(pCfg, Id, FOn[I]);
     if FFixOn[I] = FFixSaved[I] then Continue;
-    if not FFixOn[I] then FixOff:= FixOff + [Id]
-    else
+    if FFixOn[I] then
+    begin
       for var F: Integer:= High(FixOff) downto 0 do
         if SameText(FixOff[F], Id) then Delete(FixOff, F, 1);
+    end
+    else FixOff:= FixOff + [Id];
   end;
   pCfg.SetAutoFixOff(FixOff);
   for var Slot: TParamSlot in FSlots do
@@ -714,22 +824,22 @@ begin
   FSlots[pSlot].Text:= pText;
 end;
 
-function TRuleListModel.GetOn(pRule: Integer): Boolean;
+function TRuleListModel.GetChecked(pRule: Integer): Boolean;
 begin
   Result:= FOn[pRule];
 end;
 
-procedure TRuleListModel.SetOn(pRule: Integer; pValue: Boolean);
+procedure TRuleListModel.SetChecked(pRule: Integer; pValue: Boolean);
 begin
   FOn[pRule]:= pValue;
 end;
 
-function TRuleListModel.GetFix(pRule: Integer): Boolean;
+function TRuleListModel.GetAutoFix(pRule: Integer): Boolean;
 begin
   Result:= FFixOn[pRule];
 end;
 
-procedure TRuleListModel.SetFix(pRule: Integer; pValue: Boolean);
+procedure TRuleListModel.SetAutoFix(pRule: Integer; pValue: Boolean);
 begin
   FFixOn[pRule]:= pValue or not FRules[pRule].Fixable;
 end;

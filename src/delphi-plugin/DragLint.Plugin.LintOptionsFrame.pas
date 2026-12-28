@@ -55,12 +55,11 @@ type
     FOnSaved: TProc;
     { row 1: the profile and the buttons }
     FPanelTop    : TPanel;
-    FLblProfile  : TLabel;
     FCboProfile  : TComboBox;
     FChkUse      : TCheckBox;     { the shown profile is the one every run of the project uses }
     FShowingUse  : Boolean;       { FChkUse is being set by the page, not by the user }
     FBtnOverrides: TButton;       { B44: opens the rule_overrides list }
-    FBtnReload   : TButton;
+    FBtnReload   : TButton;  // dl:ok field-written-never-read@ceee -- the page tests press it by this name
     FBtnCancel   : TButton;
     FBtnSave     : TButton;
     { row 2: the search }
@@ -92,10 +91,7 @@ type
     FStamp      : TSettingsStamp; { OPTSAVE27: the file FCfg and the shown rules came from; Save asks it }
     FUnread     : TUnreadStrip;   { LOCK28: visible while the settings file could not be read }
     { naming presets }
-    FPanelPreset    : TPanel;
-    FLblPreset      : TLabel;
     FCboPreset      : TComboBox;
-    FBtnSavePreset  : TButton;
     FBtnDeletePreset: TButton;
     FSavedPresets   : TArray<TNamingPreset>; { the combo's range [2..CustomIndex-1]; refreshed by RebuildPresetCombo }
     procedure BuildControls;
@@ -710,11 +706,11 @@ const
   MANY    = 999;  { overrides: the button is measured with it }
 begin
   FPanelTop:= NewRow(Self);
-  FLblProfile:= TLabel.Create(Self);
-  FLblProfile.Caption:= 'Profile:';
-  FLblProfile.Layout := tlCenter;
+  var LblProfile: TLabel:= TLabel.Create(Self);
+  LblProfile.Caption:= 'Profile:';
+  LblProfile.Layout := tlCenter;
   { controls without a window come first in Controls, whatever the order: a label only at the start of a row }
-  FLblProfile.Parent := FPanelTop;
+  LblProfile.Parent := FPanelTop;
   FCboProfile:= TComboBox.Create(Self);
   FCboProfile.Parent  := FPanelTop;
   FCboProfile.Style   := csDropDown;   { editable: Save writes under a new name }
@@ -785,13 +781,14 @@ end;
 procedure TLintOptionsFrame.SearchResize(Sender: TObject);
 const
   MANY = '999 found, 999 of them exact';
+  GAPS = 4; { between the icon, the field, its button and the number of hits }
 begin
   var Gap: Integer:= ScaleValue(EDGE);
   var H: Integer:= FitHeight(Self, ROW_H, ROW_PAD);
   var HitsW: Integer:= WidestText(Font, [MANY]);
   FLblSearchIcon.SetBounds(2 * Gap, Gap + (H - FLblSearchIcon.Height) div 2, FLblSearchIcon.Width, FLblSearchIcon.Height);
   var Left: Integer:= FLblSearchIcon.Left + FLblSearchIcon.Width + 2 * Gap;
-  FEdtSearch.SetBounds(Left, Gap, Max(H, FPanelSearch.ClientWidth - Left - H - HitsW - 4 * Gap), H);
+  FEdtSearch.SetBounds(Left, Gap, Max(H, FPanelSearch.ClientWidth - Left - H - HitsW - GAPS * Gap), H);
   FBtnSearchClear.SetBounds(FEdtSearch.Left + FEdtSearch.Width + Gap div 2, Gap, H, H);
   FLblHits.SetBounds(FBtnSearchClear.Left + H + Gap, Gap + (H - FLblHits.Height) div 2, FLblHits.Width, FLblHits.Height);
   if FPanelSearch.Height <> H + 2 * Gap then FPanelSearch.Height:= H + 2 * Gap;
@@ -901,21 +898,21 @@ procedure TLintOptionsFrame.BuildPresetRow;
 const
   LIST_W = 100;
 begin
-  FPanelPreset:= NewRow(FDetails.Fields);
-  FLblPreset:= TLabel.Create(Self);
-  FLblPreset.Caption:= 'Naming preset:';
-  FLblPreset.Parent := FPanelPreset;
+  var Row: TPanel:= NewRow(FDetails.Fields);
+  var Lbl: TLabel:= TLabel.Create(Self);
+  Lbl.Caption:= 'Naming preset:';
+  Lbl.Parent := Row;
   FCboPreset:= TComboBox.Create(Self);
-  FCboPreset.Parent  := FPanelPreset;
+  FCboPreset.Parent  := Row;
   FCboPreset.Style   := csDropDownList;
   FCboPreset.Width   := FitWidth(FCboPreset, [PRESET_LABEL_EMBARCADERO, PRESET_LABEL_HOUSE, PRESET_LABEL_CUSTOM], LIST_W, COMBO_EXTRA);
   FCboPreset.OnSelect:= PresetSelected;
-  FBtnSavePreset  := NewButton(FPanelPreset, ['Save as...'], SavePresetClick);
-  FBtnDeletePreset:= NewButton(FPanelPreset, ['Delete'], DeletePresetClick);
-  FPanelPreset.OnResize:= RowResize;
-  FPanelPreset.Visible := False;
-  FPanelPreset.Align   := alBottom;
-  FDetails.Extra:= FPanelPreset;
+  NewButton(Row, ['Save as...'], SavePresetClick);
+  FBtnDeletePreset:= NewButton(Row, ['Delete'], DeletePresetClick);
+  Row.OnResize:= RowResize;
+  Row.Visible := False;
+  Row.Align   := alBottom;
+  FDetails.Extra:= Row;
 end;
 
 { ---- load ---- }

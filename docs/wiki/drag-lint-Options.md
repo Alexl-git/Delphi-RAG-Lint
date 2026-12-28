@@ -38,11 +38,16 @@ database.
 One list holds all rules of the catalog, in groups. Each group line shows how many of its rules are on. The box
 in the group line switches the whole group; during a search it switches only the rules you see. A click on the
 arrow opens or closes a group.
+A group with more than 60 rules, such as Bug patterns, has a second level by subject: Exceptions, Threads and
+locks, SQL and data access and so on. The subject comes from the words in the name of the rule; it is only for the
+eye and stands in no setting.
+
+![A big group with its subjects](https://raw.githubusercontent.com/Alexl-git/Delphi-RAG-Lint/main/docs/Images/lint-rules-page-groups.png)
 
 * **Search.** Type a part of the name or of the title. Blanks and `*` separate parts, and the parts are found in
   this order: `string free` finds `*string*free*`. Rules with the connected text come first, then rules that have
   the letters in this order somewhere in the name (`abc` finds `*a*b*c*`). When no name fits, up to four letters are
-  also looked for in the titles. The number of hits stands beside the field. **Esc** clears the search.
+  also looked for in the titles. The whole name of a group finds its rules, too: `data-flow` or `Data flow`. The number of hits stands beside the field. **Esc** clears the search.
 * **Check all, Default only, Clear all** change every rule. During a search they change only the rules you see, and
   they say so: "Check 14 shown".
 * **Only changed ones** shows the rules that differ from the default. Their names are bold.

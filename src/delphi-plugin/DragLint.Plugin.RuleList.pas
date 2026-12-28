@@ -16,7 +16,7 @@ uses
 
 type
   /// <summary>Shows the groups and rules of a TRuleListModel with their check boxes.</summary>
-  /// <remarks>Keys: Space switches the line, Right opens a group, Left closes it or goes to it. A click on a check box switches it,
+  /// <remarks>Keys: Space switches the line, Right opens a group, Left closes it or goes to the group around the line. A click on a check box switches it,
   /// a click on the rest of a group line opens or closes the group. The model belongs to the caller.</remarks>
   TRuleListBox = class(TCustomListBox)
   private
@@ -30,9 +30,10 @@ type
     procedure RowText(pControl: TWinControl; pIndex: Integer; var pText: string);
     procedure Measure;
     procedure PickChanged;
-    function BoxRect(const pRow: TRect; pIndent: Boolean): TRect;
+    function LevelOf(const pRow: TRuleRow): Integer;
+    function BoxRect(const pRow: TRect; pLevel: Integer): TRect;
     procedure DrawBox(const pAt: TRect; pState: TGroupState);
-    procedure DrawArrow(const pRow: TRect; pOpen: Boolean);
+    procedure DrawArrow(const pBox: TRect; pOpen: Boolean);
     function RowColor(pColor: TColor): TColor;
     procedure SwitchRow(pIndex: Integer);
     procedure FoldRow(pIndex: Integer; pFold: Boolean);
@@ -47,6 +48,7 @@ type
     procedure Click; override;
   public
     /// <summary>Creates the list without lines.</summary>
+    /// <param name="pOwner">Owner of the list.</param>
     /// <param name="pModel">What it shows; must live longer than the list.</param>
     constructor CreateFor(pOwner: TComponent; pModel: TRuleListModel);
     /// <summary>The rows of the model are new: shows them and keeps the picked rule when it is still there.</summary>
@@ -150,13 +152,7 @@ begin
   Items.BeginUpdate;
   try
     Count:= Length(FModel.Rows);
-    var At: Integer:= -1;
-    for var I: Integer:= 0 to High(FModel.Rows) do
-      if (FModel.Rows[I].Group = Was.Group) and (FModel.Rows[I].Rule = Was.Rule) then At:= I;
-    { a rule whose group was closed: its group; anything else: the first rule }
-    if At < 0 then
-      for var I: Integer:= High(FModel.Rows) downto 0 do
-        if (FModel.Rows[I].Rule < 0) and (FModel.Rows[I].Group = Was.Group) and not FModel.Filtered then At:= I;
+    var At: Integer:= FModel.LineOf(Was);
     if At < 0 then At:= if FModel.Filtered then Min(1, High(FModel.Rows)) else Min(0, High(FModel.Rows));
     ItemIndex:= At;
     if FModel.Filtered and (At <= 1) then TopIndex:= 0;
@@ -229,9 +225,13 @@ begin
         if FModel.Folded[Row.Group] then FoldRow(ItemIndex, False)
         else if ItemIndex < Count - 1 then ItemIndex:= ItemIndex + 1;
     VK_LEFT:
-      if Row.Rule < 0 then FoldRow(ItemIndex, True)
+      if (Row.Rule < 0) and not FModel.Folded[Row.Group] then FoldRow(ItemIndex, True)
       else
-        while (ItemIndex > 0) and (Picked.Rule >= 0) do ItemIndex:= ItemIndex - 1;
+      begin
+        Row.Group:= if Row.Rule >= 0 then Row.Group else FModel.ParentOf(Row.Group);
+        Row.Rule := -1;
+        if Row.Group >= 0 then ItemIndex:= FModel.LineOf(Row);
+      end;
   else Exit;
   end;
   pKey:= 0; { or the Windows list moves its selection as well }
@@ -253,7 +253,7 @@ begin
   var At: Integer:= ItemAtPos(Point(pX, pY), True);
   if (At < 0) or (At > High(FModel.Rows)) then Exit;
   var Row: TRuleRow:= FModel.Rows[At];
-  var Box: TRect:= BoxRect(ItemRect(At), Row.Rule >= 0);
+  var Box: TRect:= BoxRect(ItemRect(At), LevelOf(Row));
   Box.Inflate(ScaleValue(PAD_96) div 2, Box.Height);
   if Box.Contains(Point(pX, pY)) or (Row.Rule >= 0) and (ssDouble in pShift) then SwitchRow(At)
   else if Row.Rule < 0 then FoldRow(At, not FModel.Folded[Row.Group]);
@@ -274,12 +274,18 @@ begin
   if Result = pColor then Result:= StyleServices(Self).GetSystemColor(pColor);
 end;
 
-{ The check box of a line: behind the arrow in a group line, one step further right in a rule line. }
-function TRuleListBox.BoxRect(const pRow: TRect; pIndent: Boolean): TRect;
+{ How far a line is indented: 0 for a category, one more for each level below it. }
+function TRuleListBox.LevelOf(const pRow: TRuleRow): Integer;
+begin
+  Result:= Ord(pRow.Rule >= 0) + Ord(FModel.ParentOf(pRow.Group) >= 0);
+end;
+
+{ The check box of a line, behind the place of the arrow. }
+function TRuleListBox.BoxRect(const pRow: TRect; pLevel: Integer): TRect;
 begin
   var Size: TSize:= TSize.Create(ScaleValue(BOX_96), ScaleValue(BOX_96));
   var Left: Integer:= pRow.Left + ScaleValue(PAD_96) + 2 * ScaleValue(ARROW_96) + ScaleValue(PAD_96);
-  if pIndent then Inc(Left, Size.cx + ScaleValue(PAD_96));
+  Inc(Left, pLevel * (Size.cx + ScaleValue(PAD_96)));
   Result:= TRect.Create(Point(Left, pRow.Top + (pRow.Height - Size.cy) div 2), Size.cx, Size.cy);
 end;
 
@@ -308,11 +314,12 @@ begin
   end;
 end;
 
-procedure TRuleListBox.DrawArrow(const pRow: TRect; pOpen: Boolean);
+{ pBox: the check box behind the arrow. }
+procedure TRuleListBox.DrawArrow(const pBox: TRect; pOpen: Boolean);
 begin
   var R: Integer:= ScaleValue(ARROW_96);
-  var X: Integer:= pRow.Left + ScaleValue(PAD_96) + R;
-  var Y: Integer:= pRow.CenterPoint.Y;
+  var X: Integer:= pBox.Left - ScaleValue(PAD_96) - R;
+  var Y: Integer:= pBox.CenterPoint.Y;
   Canvas.Pen.Color  := Canvas.Font.Color;
   Canvas.Brush.Color:= Canvas.Font.Color;
   if pOpen then Canvas.Polygon([Point(X - R, Y - R div 2), Point(X + R, Y - R div 2), Point(X, Y + R div 2)])
@@ -331,10 +338,10 @@ begin
   Canvas.Font.Color := RowColor(if Marked then clHighlightText else if IsGroup then clBtnText else clWindowText);
   Canvas.FillRect(pRect);
   var Back: TColor:= Canvas.Brush.Color;
-  var Box: TRect:= BoxRect(pRect, not IsGroup);
+  var Box: TRect:= BoxRect(pRect, LevelOf(Row));
   if IsGroup then
   begin
-    DrawArrow(pRect, not FModel.Folded[Row.Group]);
+    DrawArrow(Box, not FModel.Folded[Row.Group]);
     DrawBox(Box, FModel.GroupState(Row.Group));
   end
   else DrawBox(Box, if FModel.Checked[Row.Rule] then gsOn else gsOff);
@@ -351,7 +358,7 @@ begin
     Right.Left:= Max(Area.Left, Area.Right - Canvas.TextWidth(Counts));
     DrawText(Canvas.Handle, Counts, -1, Right, TEXT_FLAGS or DT_RIGHT);
     Area.Right:= Right.Left - 2 * ScaleValue(PAD_96);
-    Canvas.Font.Style:= [fsBold];
+    Canvas.Font.Style:= if FModel.ParentOf(Row.Group) < 0 then [fsBold] else [];
     DrawText(Canvas.Handle, FModel.GroupName(Row.Group), -1, Area, TEXT_FLAGS);
     Exit;
   end;

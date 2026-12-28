@@ -64,7 +64,7 @@ begin
     for var Line: string in TFile.ReadAllLines(FFile, TEncoding.UTF8) do
       if Line.StartsWith(HEAD) then
         FLines.AddOrSetValue(Line.Substring(Length(HEAD), Line.IndexOf('"', Length(HEAD)) - Length(HEAD)).ToLower, Line);
-  except
+  except  // dl:ok try-except-swallowed@2c5e -- the example is only shown beside a rule; without it the page works
     on EInOutError do FLines.Clear;
     on EFOpenError do FLines.Clear; { an engine update writes it just now: no examples this time }
   end;

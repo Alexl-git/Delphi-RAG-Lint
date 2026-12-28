@@ -13,7 +13,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `identifier-case-mismatch` checks names from the index, beside locals and parameters, only when the run names it (`--rule`, `--enable`). The list `"enabled"` alone no longer starts this wider form.
 
 ### Settings
-- **Lint rules:** all rules in one list with groups ("12 of 40 on"), a box for a whole group, a search that filters while you type, and the text and example of the selected rule beside it. **Check all**, **Default only** and **Clear all** change only the rules you see during a search. **Only changed ones** shows what differs from the default; **Cancel** takes everything back.
+- **Lint rules:** all rules in one list with groups ("12 of 40 on"), big groups divided by subject, a box for a whole group, a search that filters while you type, and the text and example of the selected rule beside it. **Check all**, **Default only** and **Clear all** change only the rules you see during a search. **Only changed ones** shows what differs from the default; **Cancel** takes everything back.
 - The page is now in Tools > Options > Third Party > drag-lint and in the settings of DL Console, too. Before, only the tab Lint Options of the drag-lint panel had it.
 - Settings stay valid. A Save without a change does not write the file.
 - DL Console: the settings pages ask the engine given with `--engine`; before, the one from the settings of the plugin.

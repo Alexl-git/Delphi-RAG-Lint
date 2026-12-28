@@ -111,7 +111,7 @@ function EngineExeOrEmpty: string;
 /// <summary>For a program that has chosen its engine itself (DL Console with --engine): every page of it asks this one.</summary>
 /// <param name="pExe">Full path; '' = back to the path of the settings.</param>
 /// <remarks>Main thread only, before the pages are shown.</remarks>
-procedure UseEngine(const pExe: string);
+procedure UseEngine(const pExe: string);  // dl:ok unused-public-symbol@6a97 -- DL Console calls it, another project
 
 implementation
 

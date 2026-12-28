@@ -66,6 +66,7 @@ uses
   DRagLint.Console.SettingsTab in 'DRagLint.Console.SettingsTab.pas',
   DRagLint.Console.HostContext in 'DRagLint.Console.HostContext.pas',
   DragLint.Plugin.OptionsFrames in '..\..\delphi-plugin\DragLint.Plugin.OptionsFrames.pas' {DLPageFrame: TFrame},
+  DragLint.Plugin.RuleSubjects in '..\..\delphi-plugin\DragLint.Plugin.RuleSubjects.pas',
   DragLint.Plugin.RuleListModel in '..\..\delphi-plugin\DragLint.Plugin.RuleListModel.pas',
   DragLint.Plugin.RuleExamples in '..\..\delphi-plugin\DragLint.Plugin.RuleExamples.pas',
   DragLint.Plugin.RuleList in '..\..\delphi-plugin\DragLint.Plugin.RuleList.pas',

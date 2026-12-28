@@ -24,7 +24,7 @@ type
     FNeeded  : Integer;
     FTitle   : TLabel;
     FFields  : TScrollBox;
-    FFix     : TCheckBox;
+    FFixBox     : TCheckBox;
     FExtra   : TWinControl;
     FWhat    : TMemo;
     FCode    : TMemo;
@@ -41,6 +41,7 @@ type
     procedure Resize; override;
   public
     /// <summary>Creates the panel without a rule.</summary>
+    /// <param name="pOwner">Owner of the panel.</param>
     /// <param name="pModel">Holds the rules and their values; must live longer than the panel.</param>
     constructor CreateFor(pOwner: TComponent; pModel: TRuleListModel);
     destructor Destroy; override;
@@ -59,7 +60,7 @@ type
     /// <summary>The field with the example.</summary>
     property Code: TMemo read FCode;
     /// <summary>The box "auto-fix" of the shown rule.</summary>
-    property FixBox: TCheckBox read FFix;
+    property FixBox: TCheckBox read FFixBox;
     /// <summary>The user changed a value.</summary>
     property OnEdited: TNotifyEvent read FOnEdited write FOnEdited;
   end;
@@ -143,12 +144,12 @@ begin
   FFields.Align      := alBottom;
   FFields.BorderStyle:= bsNone;
   FFields.HorzScrollBar.Visible:= False;
-  FFix:= TCheckBox.Create(Self);
-  FFix.Parent := FFields;
-  FFix.Caption:= 'auto-fix';
-  FFix.Hint   := 'The automatic correction of this rule may run';
-  FFix.ShowHint:= True;
-  FFix.OnClick:= FixClick;
+  FFixBox:= TCheckBox.Create(Self);
+  FFixBox.Parent := FFields;
+  FFixBox.Caption:= 'auto-fix';
+  FFixBox.Hint   := 'The automatic correction of this rule may run';
+  FFixBox.ShowHint:= True;
+  FFixBox.OnClick:= FixClick;
 end;
 
 procedure TRuleDetails.UseRulesDir(const pDir: string);
@@ -198,8 +199,8 @@ begin
   FWhat.Text:= if pGroup < 0 then '' else FModel.GroupText(pGroup) + '.' + sLineBreak + sLineBreak +
     'Space or the check box switches the shown rules of the group, Right and Left open and close it.';
   FCode.Text:= '';
-  FFix.Visible:= False;
-  var WithExtra: Boolean:= (FExtra <> nil) and (pGroup >= 0) and SameText(FModel.GroupName(pGroup), NAMING_CATEGORY);
+  FFixBox.Visible:= False;
+  var WithExtra: Boolean:= (FExtra <> nil) and (pGroup >= 0) and SameText(FModel.GroupId(pGroup), NAMING_CATEGORY);
   if FExtra <> nil then FExtra.Visible:= WithExtra;
   if WithExtra then FExtra.Top:= 0;
   PlaceFields(if WithExtra then FExtra.Height else 0);
@@ -212,26 +213,26 @@ begin
   var Text: string:= Rule.Title + '.' + sLineBreak + sLineBreak + 'Default: ' + (if Rule.DefaultEnabled then 'on' else 'off')
     + ', ' + Rule.DefaultSeverity + '.' + (if Rule.Fixable then ' It has an auto-fix.' else '');
   var Example: TRuleExample;
-  var Code: string:= '';
+  var Both: string:= '';
   if FExamples.TryGet(Rule.Id, Example) then
   begin
-    if Example.Why <> '' then Text:= Text + sLineBreak + sLineBreak + Example.Why;
-    if Example.Wrong <> '' then Code:= '// reported' + sLineBreak + Example.Wrong;
-    if Example.Right <> '' then Code:= Code + sLineBreak + sLineBreak + '// not reported' + sLineBreak + Example.Right;
+    if Example.Why <> '' then Both:= Both + sLineBreak + sLineBreak + Example.Why;
+    if Example.Wrong <> '' then Both:= '// reported' + sLineBreak + Example.Wrong;
+    if Example.Right <> '' then Both:= Both + sLineBreak + sLineBreak + '// not reported' + sLineBreak + Example.Right;
   end;
-  if Rule.DefaultReason <> '' then Text:= Text + sLineBreak + sLineBreak + Rule.DefaultReason;
+  if Rule.DefaultReason <> '' then Both:= Both + sLineBreak + sLineBreak + Rule.DefaultReason;
   FWhat.Text:= Text;
   SetCodeFont(FCode.Font, ScaleValue(DESIGN_PPI)); { here and not at the start: only now the panel knows its resolution }
-  FCode.Text:= Code.Trim.Replace(#13, '').Replace(#10, sLineBreak);
+  FCode.Text:= Both.Trim.Replace(#13, '').Replace(#10, sLineBreak);
 
   var Pad: Integer:= ScaleValue(PAD_96);
   var RowH: Integer:= FitHeight(Self, FIELD_96, FIELD_EXTRA);
   var Y: Integer:= Pad;
-  FFix.Visible:= Rule.Fixable;
+  FFixBox.Visible:= Rule.Fixable;
   if Rule.Fixable then
   begin
-    FFix.SetBounds(Pad, Y, FitWidth(FFix, [FFix.Caption], 0, CHECK_EXTRA), RowH);
-    FFix.Checked:= FModel.AutoFix[pRule];
+    FFixBox.SetBounds(Pad, Y, FitWidth(FFixBox, [FFixBox.Caption], 0, CHECK_EXTRA), RowH);
+    FFixBox.Checked:= FModel.AutoFix[pRule];
     Inc(Y, RowH + Pad);
   end;
   var Names: TArray<string>:= nil;
@@ -294,7 +295,7 @@ end;
 procedure TRuleDetails.FixClick(Sender: TObject);
 begin
   if FFilling or (FRow.Rule < 0) then Exit;
-  FModel.AutoFix[FRow.Rule]:= FFix.Checked;
+  FModel.AutoFix[FRow.Rule]:= FFixBox.Checked;
   if Assigned(FOnEdited) then FOnEdited(Self);
 end;
 

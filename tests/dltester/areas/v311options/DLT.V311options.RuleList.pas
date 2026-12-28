@@ -40,6 +40,17 @@ type
     [Test] procedure OnlyShownRulesAreSwitched;
     /// <summary>The group line counts its rules and its box has three states.</summary>
     [Test] procedure GroupLine;
+    /// <summary>A category with more than 60 rules has a level by subject, and each rule is in exactly one of them.</summary>
+    [Test] procedure BigGroupHasSubjects;
+    /// <summary>The id and the readable name of a group both find its rules.</summary>
+    [Test] procedure GroupIsFoundByIdAndName;
+    /// <summary>The words of an id decide the subject; without a known word it is Other.</summary>
+    [Test]
+    [TestCase('thread before exception', 'exception-escapes-thread;Threads and locks', ';')]
+    [TestCase('credential before form', 'dfm-hardcoded-credential;Passwords and encryption', ';')]
+    [TestCase('a key of a dictionary is no secret', 'duplicate-dictionary-key;Arrays, lists and enums', ';')]
+    [TestCase('whole words only', 'performance-platform;Other', ';')]
+    procedure Subject(const pId, pSubject: string);
     /// <summary>Nothing changed: nothing is put into the configuration.</summary>
     [Test] procedure NoChangeNothingApplied;
     /// <summary>A change and its opposite are no change; one change is one entry.</summary>
@@ -64,6 +75,7 @@ uses
   System.RegularExpressions,
   System.SysUtils,
   DRagLint.Lint.Config,
+  DragLint.Plugin.RuleSubjects,
   DLT.T2c4.Common,
   DLT.Paths,
   DLT.Process,
@@ -122,7 +134,7 @@ begin
   Assert.AreEqual(3, Integer(Length(FModel.Rows)), 'three groups, all closed');
   FModel.Filter('leak', False);
   Assert.AreEqual(2, Integer(Length(FModel.Rows)), 'one group with one rule');
-  Assert.AreEqual('life', FModel.GroupName(FModel.Rows[0].Group));
+  Assert.AreEqual('Life', FModel.GroupName(FModel.Rows[0].Group));
   FModel.Filter('', False);
   Assert.AreEqual(3, Integer(Length(FModel.Rows)), 'closed again');
 end;
@@ -148,7 +160,7 @@ procedure TDLTV311OptionsModelTest.GroupLine;
 begin
   var Group: Integer:= -1;
   for var Row: TRuleRow in FModel.Rows do
-    if FModel.GroupName(Row.Group) = 'text' then Group:= Row.Group;
+    if FModel.GroupId(Row.Group) = 'text' then Group:= Row.Group;
   Assert.AreEqual('1 of 2 on', FModel.GroupText(Group));
   Assert.IsTrue(FModel.GroupState(Group) = gsMixed);
   FModel.SetGroup(Group, True);
@@ -156,6 +168,54 @@ begin
   Assert.IsTrue(FModel.GroupState(Group) = gsOn);
   FModel.SetGroup(Group, False);
   Assert.IsTrue(FModel.GroupState(Group) = gsOff);
+end;
+
+procedure TDLTV311OptionsModelTest.BigGroupHasSubjects;
+const
+  RULE = '{"id":"%s-%d","category":"bug-patterns","title":"T","default_enabled":true}';
+begin
+  var List: TArray<string>:= [Format(RULE, ['regex', 0])];
+  for var I: Integer:= 1 to 30 do List:= List + [Format(RULE, ['string', I]), Format(RULE, ['lock', I])];
+  Assert.AreEqual(61, FModel.LoadCatalog('{"rules":[' + string.Join(',', List) + ']}'));
+  Assert.AreEqual(1, Integer(Length(FModel.Rows)), 'closed');
+  FModel.Fold(0, False);
+  Assert.AreEqual(3, Integer(Length(FModel.Rows)), 'the category and two subjects');
+  Assert.AreEqual('Bug patterns', FModel.GroupName(0));
+  Assert.AreEqual('Strings and text, 31 of 31 on', FModel.GroupName(FModel.Rows[1].Group) + ', ' + FModel.GroupText(FModel.Rows[1].Group));
+  Assert.AreEqual('Threads and locks', FModel.GroupName(FModel.Rows[2].Group));
+  FModel.SetGroup(FModel.Rows[2].Group, False);
+  Assert.AreEqual('31 of 61 on', FModel.GroupText(0));
+  FModel.FoldAll(False);
+  Assert.AreEqual(61, Integer(Length(Hits.Split([',']))), 'each rule once');
+  FModel.Filter('string', False);
+  Assert.AreEqual(31, Integer(Length(FModel.Rows)), 'a search shows the category and the 30 hits');
+  { one rule less: no second level }
+  SetLength(List, 60);
+  FModel.LoadCatalog('{"rules":[' + string.Join(',', List) + ']}');
+  FModel.Fold(0, False);
+  Assert.AreEqual(61, Integer(Length(FModel.Rows)));
+end;
+
+procedure TDLTV311OptionsModelTest.GroupIsFoundByIdAndName;
+const
+  RULE = '{"id":"%s","category":"%s","title":"T","default_enabled":true}';
+begin
+  FModel.LoadCatalog('{"rules":[' + Format(RULE, ['xx', 'data-flow']) + ',' + Format(RULE, ['yy', 'ui']) + ']}');
+  for var Text: string in TArray<string>.Create('data-flow', 'Data flow') do
+  begin
+    FModel.Filter(Text, False);
+    Assert.AreEqual('xx', Hits, Text);
+  end;
+  for var Text: string in TArray<string>.Create('ui', 'user interface') do
+  begin
+    FModel.Filter(Text, False);
+    Assert.AreEqual('yy', Hits, Text);
+  end;
+end;
+
+procedure TDLTV311OptionsModelTest.Subject(const pId, pSubject: string);
+begin
+  Assert.AreEqual(pSubject, SubjectOf(pId));
 end;
 
 procedure TDLTV311OptionsModelTest.NoChangeNothingApplied;

@@ -154,6 +154,7 @@ contains
   DRagLint.Lint.Config in '..\lint\DRagLint.Lint.Config.pas',
   DRagLint.Lint.ConfigWriter in '..\lint\DRagLint.Lint.ConfigWriter.pas',
   DRagLint.Lint.Baseline in '..\lint\DRagLint.Lint.Baseline.pas',
+  DragLint.Plugin.RuleSubjects in 'DragLint.Plugin.RuleSubjects.pas',
   DragLint.Plugin.RuleListModel in 'DragLint.Plugin.RuleListModel.pas',
   DragLint.Plugin.RuleExamples in 'DragLint.Plugin.RuleExamples.pas',
   DragLint.Plugin.RuleList in 'DragLint.Plugin.RuleList.pas',

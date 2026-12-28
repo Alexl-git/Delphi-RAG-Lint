@@ -194,6 +194,11 @@ begin
     Press(P.FList, VK_RIGHT);
     Expect('Right opens the group', not P.FModel.Folded[0]);
     Press(P.FList, VK_RIGHT);
+    var Subject: Integer:= P.FList.Picked.Group;
+    Expect('Right again goes to its first subject', (P.FList.Picked.Rule < 0) and (P.FModel.ParentOf(Subject) = 0));
+    Press(P.FList, VK_RIGHT);
+    Expect('Right opens the subject', not P.FModel.Folded[Subject]);
+    Press(P.FList, VK_RIGHT);
     Expect('Right again goes to its first rule', P.FList.Picked.Rule >= 0);
     var Rule: Integer:= P.FList.Picked.Rule;
     Expect('the details show it', P.FDetails.Controls[0] is TLabel and (TLabel(P.FDetails.Controls[0]).Caption = P.FModel.Rules[Rule].Id));
@@ -201,6 +206,10 @@ begin
     Press(P.FList, VK_SPACE);
     Expect('Space switches the rule', (P.FModel.Checked[Rule] <> Was) and P.Dirty and P.FBtnCancel.Enabled);
     Expect('Save says so', P.FBtnSave.Caption = 'Save *');
+    Press(P.FList, VK_LEFT);
+    Expect('Left goes to the subject', (P.FList.Picked.Rule < 0) and (P.FList.Picked.Group = Subject));
+    Press(P.FList, VK_LEFT);
+    Expect('Left closes the subject', P.FModel.Folded[Subject]);
     Press(P.FList, VK_LEFT);
     Expect('Left goes to the group', (P.FList.Picked.Rule < 0) and (P.FList.Picked.Group = 0));
     Press(P.FList, VK_LEFT);

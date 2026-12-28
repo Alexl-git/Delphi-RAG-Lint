@@ -201,6 +201,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.Config.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ConfigWriter.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Baseline.pas"/>
+        <DCCReference Include="DragLint.Plugin.RuleSubjects.pas"/>
         <DCCReference Include="DragLint.Plugin.RuleListModel.pas"/>
         <DCCReference Include="DragLint.Plugin.RuleExamples.pas"/>
         <DCCReference Include="DragLint.Plugin.RuleList.pas"/>
