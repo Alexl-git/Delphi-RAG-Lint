@@ -10,7 +10,6 @@ interface
 
 uses
   System.Generics.Collections,
-  DRagLint.Core.Model,
   DRagLint.V311.FormCode,
   DRagLint.Visual.Model;
 
@@ -56,7 +55,7 @@ type
     procedure CheckHeights(const pForm: TVisualForm; const pRow: TArray<TVisualObject>);
     function Works(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
     function MakesButtons(const pForm: TVisualForm): Boolean;
-    function HasForeignButtons(const pForm: TVisualForm): Boolean;
+    class function HasForeignButtons(const pForm: TVisualForm): Boolean;
     function RowsOf(const pForm: TVisualForm): TArray<TArray<TVisualObject>>;
   public
     /// <summary>Makes the checks.</summary>
@@ -146,12 +145,13 @@ begin
 end;
 
 { A class nobody knows that can be a row of buttons, or the buttons of a wizard. }
-function TDialogRules.HasForeignButtons(const pForm: TVisualForm): Boolean;
+class function TDialogRules.HasForeignButtons(const pForm: TVisualForm): Boolean;
 begin
   Result:= False;
+  var Rows:= TRegEx.Create('wizard|footer|buttonpanel|btnpanel|dialogpanel|buttongroup|ribbon', [roIgnoreCase]);
+  var Perhaps:= TRegEx.Create('button|btn|panel', [roIgnoreCase]);
   for var Obj in pForm.Objects do
-    if TRegEx.IsMatch(Obj.ClsName, 'wizard|footer|buttonpanel|btnpanel|dialogpanel|buttongroup|ribbon', [roIgnoreCase]) or
-      ((Obj.Facts.Role = vrUnknown) and TRegEx.IsMatch(Obj.ClsName, 'button|btn|panel', [roIgnoreCase])) then
+    if Rows.IsMatch(Obj.ClsName) or ((Obj.Facts.Role = vrUnknown) and Perhaps.IsMatch(Obj.ClsName)) then
       Exit(True);
 end;
 
@@ -198,8 +198,8 @@ begin
     var Mine:= 0;
     var Says:= if Caption.Trim = '' then MeaningOf(Obj, Caption) else MeaningByText(Obj, Caption);
     case Says of
-      bmCancel: Mine:= 4;
-      bmClose: Mine:= 3;
+      bmCancel: Mine:= 4;  // dl:ok magic-literal -- REVIEWED 2026-12-27 UIRULES311: rank of the button, larger is better
+      bmClose: Mine:= 3;  // dl:ok magic-literal -- REVIEWED 2026-12-27 UIRULES311: rank of the button, larger is better
       bmNo: Mine:= 2;
       bmOk: Mine:= 1;
     end;
@@ -233,13 +233,14 @@ const
 begin
   if not FCode.IsModal(pForm) or not FCode.ChainKnown(pForm) or FCode.HasHeirs(pForm) or FCode.OnlyInherits(pForm, [vrButton]) then
     Exit;
+  var ManyLines:= TRegEx.Create(MANY_LINES, [roIgnoreCase]);
   var Best: TVisualObject:= nil;
   var Fields:= 0;
   for var Obj in pForm.Objects do
   begin
     if IsDefaultButton(Obj) then
       Exit;
-    if (Obj.Shown = vsShown) and (Obj.Facts.Role in [vrEdit, vrCheck]) and not TRegEx.IsMatch(Obj.ClsName, MANY_LINES, [roIgnoreCase]) then
+    if (Obj.Shown = vsShown) and (Obj.Facts.Role in [vrEdit, vrCheck]) and not ManyLines.IsMatch(Obj.ClsName) then
       Inc(Fields);
     var Caption: string;
     if (Best = nil) and IsDialogButton(Obj) and CaptionOf(pForm, Obj, Caption) and (MeaningByText(Obj, Caption) = bmOk) and not IsDestructive(PlainCaption(Caption)) then
@@ -278,7 +279,7 @@ begin
   for var Obj in pForm.Objects do
   begin
     var Caption: string;
-    if IsDefaultButton(Obj) and (Obj.Shown = vsShown) and SameText(Obj.Path, pForm.Path) and CaptionOf(pForm, Obj, Caption) and IsDestructive(PlainCaption(Caption)) and
+    if IsDefaultButton(Obj) and (Obj.Shown = vsShown) and SameText(Obj.Path, pForm.Path) and CaptionOf(pForm, Obj, Caption) and IsDestructive(PlainCaption(Caption)) and  // dl:ok boolean-expression-complexity -- REVIEWED 2026-12-27 UIRULES311: flat list of guards, each a reason of its own to pass the control by
       not FCode.Sets(pForm, Obj, ['default', 'caption']) then
       FReport(RULE_DESTRUCTIVE_DEFAULT, pForm, Obj.Line, Format('%s has Default = True: Enter, pressed by habit, does what cannot be taken back. Make the safe button the default.',
         [ButtonName(pForm, Obj)]));
@@ -292,7 +293,7 @@ begin
   var Rest:= TList<TVisualObject>.Create;
   try
     for var Obj in pForm.Objects do
-      if IsDialogButton(Obj) and Obj.Bounds.Known and (Obj.Parent <> nil) and (Obj.Parent.Facts.Role <> vrLayout) and not FCode.Sets(pForm, Obj, PLACE) and
+      if IsDialogButton(Obj) and Obj.Bounds.Known and (Obj.Parent <> nil) and (Obj.Parent.Facts.Role <> vrLayout) and not FCode.Sets(pForm, Obj, PLACE) and  // dl:ok boolean-expression-complexity -- REVIEWED 2026-12-27 UIRULES311: flat list of guards, each a reason of its own to pass the control by
         not FCode.Sets(pForm, Obj, ['visible', 'show', 'hide', 'caption']) then
         Rest.Add(Obj);
     while Rest.Count > 0 do

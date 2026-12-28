@@ -9,7 +9,6 @@ uses
   System.Generics.Collections,
   System.RegularExpressions,
   DRagLint.Lint.DfmLoad,
-  DRagLint.V151.Api,
   DRagLint.V270.Support,
   DRagLint.V300.VisualRun,
   DRagLint.Visual.Model;
@@ -111,14 +110,14 @@ implementation
 
 uses
   System.SysUtils,
-  System.StrUtils,
-  Data.DB,
-  DRagLint.Core.Encoding;
+  System.StrUtils;
 
 const
   UNIT_EXTENSION = '.pas';
   SELF_NAME = 'self';
   NO_MODAL_RESULT: array[0..2] of string = ('', '0', 'mrNone');
+  { TBitBtn.SetKind sets the ModalResult; the form file does not repeat it }
+  KINDS_WITH_RESULT: array[0..7] of string = ('bkOK', 'bkCancel', 'bkYes', 'bkNo', 'bkAbort', 'bkRetry', 'bkIgnore', 'bkAll');
   { the VCL classes a form starts from; what they do is known }
   ROOTS: array[0..7] of string = ('TForm', 'TCustomForm', 'TFrame', 'TCustomFrame', 'TDataModule', 'TScrollingWinControl', 'TWinControl', 'TControl');
   LINES_BEFORE_CALL = 30;
@@ -128,7 +127,7 @@ const
     '''align'', ''focuscontrol'', ''texthint'', ''checked'', ''itemindex'', ''items'', ''shortcut'', ''font'', ''size'', ''style'', ''enabled'', ''datasource'', ''datafield'')) ' +
     'OR LOWER(r.name_text) IN (''show'', ''hide'', ''setbounds'', ''assign'', ''settextbuf''))';
   SQL_MODAL = 'SELECT f.path, COALESCE(r.receiver_text, ''''), r.start_line FROM refs r JOIN files f ON f.id = r.file_id ' +
-    'WHERE r.kind = ''call'' AND r.name_text = ''ShowModal'' COLLATE NOCASE';
+    'WHERE r.kind IN (''call'', ''member-access'', ''read'') AND r.name_text = ''ShowModal'' COLLATE NOCASE';
   SQL_PROGRAMS = 'SELECT path FROM files WHERE LOWER(path) LIKE ''%.dpr''';
   SQL_ESC_UNITS = 'SELECT DISTINCT f.path FROM refs r JOIN files f ON f.id = r.file_id WHERE LOWER(r.name_text) IN (''onmessage'', ''onshortcut'', ' +
     '''isshortcut'', ''setwindowshookex'', ''hookmainwindow'')';
@@ -212,9 +211,16 @@ begin
   end;
 end;
 
-{ Every class and variable that is named in the lines before a call of ShowModal, and the unit itself for a call without a receiver. }
+{ Every class and variable that is named in the lines before a call of ShowModal, and the unit itself for a call without a receiver.
+  if Dialog.ShowModal = mrOk is no call in the index but an access to a member. The class in the head of a routine is the one that
+  asks, not the one that is shown, so only the text behind the head counts. }
 procedure TFormCode.LoadModal;
+const
+  ROUTINE_HEAD = '\b(?:procedure|function|constructor|destructor)\s+\w[\w.]*';
+  WITH_RECEIVER = '(\w*)[)\]\^]*\s*\.\s*ShowModal\b';
 begin
+  var Heads:= TRegEx.Create(ROUTINE_HEAD, [roIgnoreCase]);
+  var Shown:= TRegEx.Create(WITH_RECEIVER, [roIgnoreCase]);
   var Query:= FIndex.Open(SQL_MODAL, []);
   try
     while not Query.Eof do
@@ -222,11 +228,19 @@ begin
       var Path:= Query.Fields[0].AsString;
       var Receiver:= LowerCase(Query.Fields[1].AsString);
       var Line:= Query.Fields[2].AsInteger;
-      if (Receiver = '') or (Receiver = SELF_NAME) then
+      var Source:= FIndex.TextOf(Path);
+      var Written:= Shown.Match(Source.CodeOf(Line, Line));
+      if (Receiver = '') and Written.Success then
+        Receiver:= LowerCase(Written.Groups[1].Value);
+      if (Receiver = SELF_NAME) or ((Receiver = '') and not Written.Success) then
         FModal.AddOrSetValue('|' + LowerCase(Path), True);
       if Receiver <> '' then
         FModal.AddOrSetValue(Receiver.Substring(Receiver.LastIndexOf('.') + 1), True);
-      for var Word in WordsOf(FIndex.TextOf(Path).CodeOf(Line - LINES_BEFORE_CALL, Line)) do
+      var Before:= Source.CodeOf(Line - LINES_BEFORE_CALL, Line);
+      var Found:= Heads.Matches(Before);
+      if Found.Count > 0 then
+        Before:= Before.Substring(Found[Found.Count - 1].Index + Found[Found.Count - 1].Length - 1);
+      for var Word in WordsOf(Before) do
         if StartsText('T', Word) then
           FModal.AddOrSetValue(LowerCase(Word), True);
       Query.Next;
@@ -239,11 +253,12 @@ end;
 { The first form a program creates is its main window. }
 procedure TFormCode.LoadMain;
 begin
+  var Creates:= TRegEx.Create('\bApplication\s*\.\s*CreateForm\s*\(\s*([\w.]+)', [roIgnoreCase]);
   var Query:= FIndex.Open(SQL_PROGRAMS, []);
   try
     while not Query.Eof do
     begin
-      var Match:= TRegEx.Match(FIndex.TextOf(Query.Fields[0].AsString).CodeOf(1, MaxInt), '\bApplication\s*\.\s*CreateForm\s*\(\s*([\w.]+)', [roIgnoreCase]);
+      var Match:= Creates.Match(FIndex.TextOf(Query.Fields[0].AsString).CodeOf(1, MaxInt));
       if Match.Success then
       begin
         var Name:= LowerCase(Match.Groups[1].Value);
@@ -350,18 +365,18 @@ begin
   var HasWith:= False;
   for var Match in TRegEx.Matches(Code, HANDED, [roIgnoreCase]) do
     if Match.Groups.Count > 2 then
-      Result:= Result + LowerCase(Match.Groups[2].Value) + '|'
+      Result:= Result + LowerCase(Match.Groups[2].Value) + '|'  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: Delphi strings grow in place; one text per unit
     else
     begin
       HasWith:= True;
       for var Word in WordsOf(Match.Groups[1].Value) do
-        Result:= Result + LowerCase(Word) + '|';
+        Result:= Result + LowerCase(Word) + '|';  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: Delphi strings grow in place; one text per unit
     end;
   for var Match in TRegEx.Matches(Code, THROUGH, [roIgnoreCase]) do
     if Match.Groups.Count = 2 then
-      Result:= Result + ':' + LowerCase(Match.Groups[1].Value) + '|'
+      Result:= Result + ':' + LowerCase(Match.Groups[1].Value) + '|'  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: Delphi strings grow in place; one text per unit
     else if HasWith then
-      Result:= Result + ':with ' + LowerCase(Match.Groups[2].Value) + '|';
+      Result:= Result + ':with ' + LowerCase(Match.Groups[2].Value) + '|';  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: Delphi strings grow in place; one text per unit
   FHandedOn.Add(LowerCase(pUnit), Result);
 end;
 
@@ -419,13 +434,15 @@ begin
   if (pForm.RootKind <> rkForm) or FMain.ContainsKey(Name) then
     Exit(False);
   for var Obj in pForm.Objects do
-    if (Obj.Facts.Role <> vrForm) and not MatchText(Obj.Text('ModalResult'), NO_MODAL_RESULT) then
+    if (Obj.Facts.Role <> vrForm) and (not MatchText(Obj.Text('ModalResult'), NO_MODAL_RESULT) or MatchText(Obj.Text('Kind'), KINDS_WITH_RESULT)) then
       Exit(True);
   Result:= FModal.ContainsKey(Name) or FModal.ContainsKey(LowerCase(pForm.Root.ObjName));
-  if not Result then
-    for var Path in UnitsOf(pForm) do
-      if FModal.ContainsKey('|' + LowerCase(Path)) or TRegEx.IsMatch(FIndex.TextOf(Path).CodeOf(1, MaxInt), SETS_RESULT, [roIgnoreCase]) then
-        Exit(True);
+  if Result then
+    Exit;
+  var Sets:= TRegEx.Create(SETS_RESULT, [roIgnoreCase]);
+  for var Path in UnitsOf(pForm) do
+    if FModal.ContainsKey('|' + LowerCase(Path)) or Sets.IsMatch(FIndex.TextOf(Path).CodeOf(1, MaxInt)) then
+      Exit(True);
 end;
 
 function TFormCode.HasHeirs(const pForm: TVisualForm): Boolean;

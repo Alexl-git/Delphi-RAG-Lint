@@ -3,6 +3,13 @@ object Keys: TKeys
   ClientWidth = 500
   Font.Height = -11
   Font.Name = 'Tahoma'
+  object OkHelp: TButton
+    Left = 8
+    Top = 250
+    Width = 75
+    Height = 25
+    Caption = 'Help'
+  end
   object OkA: TButton
     Left = 8
     Top = 8

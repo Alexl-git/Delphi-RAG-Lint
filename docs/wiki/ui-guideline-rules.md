@@ -16,7 +16,7 @@ Source: [Dialog boxes](https://learn.microsoft.com/en-us/windows/win32/uxguide/w
 | `dfm-button-order` | OFF | the buttons are not in the order OK, Cancel, Apply, Help (Yes, No, Cancel) |
 | `dfm-button-heights` | OFF | buttons beside each other have different heights |
 
-A form counts as a dialog when a button has a `ModalResult`, code calls `ShowModal` for it, or its unit sets `ModalResult`. The main form does not. `ModalResult = mrCancel` alone does not
+A form counts as a dialog when a button has a `ModalResult`, code calls `ShowModal` for it, or its unit sets `ModalResult`; `Kind = bkOK` of a `TBitBtn` sets one too. The main form does not. `ModalResult = mrCancel` alone does not
 react to Esc; `Cancel = True` does. A `TBitBtn` gets it from `Kind = bkCancel` or `bkNo`, not from `bkClose`. Silent when a form has a class of buttons that is not known, or makes buttons in code.
 
 ## Labels, hints and keys
@@ -28,7 +28,7 @@ Sources: [User interface text](https://learn.microsoft.com/en-us/windows/win32/u
 |---|---|---|
 | `dfm-icon-button-no-hint` | ON | a button shows a picture, no caption, and has no hint of its own or of its action |
 | `dfm-input-no-label` | OFF | an input has no label beside or above it, no `TextHint`, and is not the only input of a group or form with a title |
-| `dfm-access-key-missing` | ON | at least three of four controls of a form have an Alt key, a few have none; one finding per form with letters that are free |
+| `dfm-access-key-missing` | ON | at least three of four controls of a form have an Alt key, a few have none; one finding per form with letters that are free; OK, Cancel, Close and Help (F1) need none |
 | `dfm-tabstop-off` | OFF | controls that only the mouse reaches: `TabStop = False`, no Alt key, no shortcut |
 | `dfm-shortcut-ctrl-alt` | OFF | a shortcut Ctrl+Alt and a letter or digit, which is AltGr |
 
@@ -66,29 +66,29 @@ buttons is not known, they say nothing. A call is reported by one of the three o
 
 ## Measured on real programs
 
-24 sets of source code: applications, component libraries with their demos, the sources of RAD Studio. A copy of a form counts once. Read = findings looked up in the form or unit; right = true and worth a change.
+24 sets of source code: applications, component libraries with their demos, the sources of RAD Studio. A copy of a form counts once. Read = findings judged one by one, in the form or unit where the message alone was not enough; right = true and worth a change.
 A rule is on by default only when at least 20 were read and 80 % of them were right.
 
 | Rule | Different findings | Sources with a finding | Read | Right |
 |---|---|---|---|---|
-| `dfm-dialog-no-escape` | 118 | 12 | 30 | 29 |
-| `dfm-dialog-no-default` | 30 | 11 | 29 | 26 |
+| `dfm-dialog-no-escape` | 123 | 12 | 30 | 27 |
+| `dfm-dialog-no-default` | 31 | 11 | 29 | 26 |
 | `dfm-default-twice` | 8 | 3 | 8 | 8 |
 | `dfm-destructive-default` | 0 | 0 | 0 | 0 |
-| `dfm-button-order` | 24 | 6 | 24 | 4 |
+| `dfm-button-order` | 24 | 6 | 24 | 2 |
 | `dfm-button-heights` | 2 | 1 | 2 | 2 |
-| `dfm-icon-button-no-hint` | 202 | 17 | 45 | 40 |
-| `dfm-input-no-label` | 300 | 19 | 30 | 16 |
-| `dfm-access-key-missing` | 41 | 9 | 28 | 26 |
-| `dfm-tabstop-off` | 19 | 8 | 18 | 9 |
-| `dfm-shortcut-ctrl-alt` | 13 | 8 | 11 | 11 |
+| `dfm-icon-button-no-hint` | 202 | 17 | 26 | 25 |
+| `dfm-input-no-label` | 299 | 19 | 20 | 5 |
+| `dfm-access-key-missing` | 35 | 9 | 35 | 33 |
+| `dfm-tabstop-off` | 19 | 8 | 19 | 11 |
+| `dfm-shortcut-ctrl-alt` | 13 | 8 | 13 | 13 |
 | `dfm-submenu-ellipsis` | 2 | 1 | 2 | 2 |
-| `dfm-radio-none-selected` | 15 | 9 | 13 | 10 |
-| `dfm-target-too-small` | 5 | 2 | 1 | 1 |
-| `dfm-font-too-small` | 16 | 9 | 13 | 10 |
-| `msg-question-buttons` | 13 | 4 | 10 | 10 |
-| `msg-ok-cancel-question` | 48 | 10 | 32 | 32 |
-| `msg-destructive-default` | 56 | 11 | 34 | 32 |
-| `devexpress-with-vcl-style` | 4 | 4 | 4 | 4 |
+| `dfm-radio-none-selected` | 15 | 9 | 4 | 3 |
+| `dfm-target-too-small` | 5 | 2 | 5 | 5 |
+| `dfm-font-too-small` | 16 | 9 | 16 | 14 |
+| `msg-question-buttons` | 12 | 4 | 12 | 12 |
+| `msg-ok-cancel-question` | 44 | 10 | 44 | 42 |
+| `msg-destructive-default` | 56 | 11 | 56 | 53 |
+| `devexpress-with-vcl-style` | 4 | 4 | 3 | 3 |
 
 Every rule can be switched on for one run with `--enable <id>`. An example of each: `drag-lint explain <id>`. All visual rules: [Form rules](visual-rules).

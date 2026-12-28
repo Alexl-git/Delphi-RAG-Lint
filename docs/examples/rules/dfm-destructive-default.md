@@ -23,6 +23,7 @@ object CustomerForm: TCustomerForm
     Height = 25
     Caption = 'Delete'
     Default = True
+    OnClick = DeleteButtonClick
   end
   object KeepButton: TButton
     Left = 89
@@ -30,6 +31,7 @@ object CustomerForm: TCustomerForm
     Width = 75
     Height = 25
     Caption = 'Keep'
+    OnClick = KeepButtonClick
   end
 end
 ```
@@ -46,6 +48,7 @@ object CustomerForm: TCustomerForm
     Width = 75
     Height = 25
     Caption = 'Delete'
+    OnClick = DeleteButtonClick
   end
   object KeepButton: TButton
     Left = 89
@@ -54,6 +57,7 @@ object CustomerForm: TCustomerForm
     Height = 25
     Caption = 'Keep'
     Default = True
+    OnClick = KeepButtonClick
   end
 end
 ```

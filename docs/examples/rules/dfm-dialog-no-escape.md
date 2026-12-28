@@ -8,9 +8,30 @@ library: yes
 
 Everybody presses Esc to leave a dialog without a change. Here nothing happens: `ModalResult = 2` says what a click means, only `Cancel = True` makes the button hear the key.
 
-On by default. In 25 sets of real source 118 findings; 30 were read, 29 of them were right and worth a change.
+On by default. In 25 sets of real source 123 findings; 30 were read, 27 of them were right and worth a change.
 
 ## Wrong
+
+```pascal
+unit RenameDialogs;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TRenameDialog = class(TForm)
+    OkButton: TButton;
+    CancelButton: TButton;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
 
 ```dfm
 object RenameDialog: TRenameDialog
@@ -38,6 +59,27 @@ end
 ```
 
 ## Right
+
+```pascal
+unit RenameDialogs;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TRenameDialog = class(TForm)
+    OkButton: TButton;
+    CancelButton: TButton;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
 
 ```dfm
 object RenameDialog: TRenameDialog

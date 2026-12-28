@@ -47,10 +47,9 @@ type
 
 function TSearchForm.FindOptions: string;
 begin
+  Result := 'all';
   if WholeWordsBox.Checked then
-    Result := 'words'
-  else
-    Result := 'all';
+    Result := 'whole words';
 end;
 ```
 

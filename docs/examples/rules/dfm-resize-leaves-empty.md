@@ -20,11 +20,18 @@ uses
 type
   TOrderForm = class(TForm)
     OrderGrid: TStringGrid;
+  public
+    procedure ShowOrders(ACount: Integer);
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderForm.ShowOrders(ACount: Integer);
+begin
+  OrderGrid.RowCount := ACount + 1;
+end;
 
 end.
 ```
@@ -57,11 +64,18 @@ uses
 type
   TOrderForm = class(TForm)
     OrderGrid: TStringGrid;
+  public
+    procedure ShowOrders(ACount: Integer);
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderForm.ShowOrders(ACount: Integer);
+begin
+  OrderGrid.RowCount := ACount + 1;
+end;
 
 end.
 ```

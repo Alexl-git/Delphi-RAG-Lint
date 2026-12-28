@@ -39,6 +39,8 @@ end.
 ```dfm Customers.Form.dfm
 object CustomersForm: TCustomersForm
   Caption = 'Customers'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
 end
 ```
@@ -71,6 +73,42 @@ end.
 ```dfm Items.Form.dfm
 object ItemsForm: TItemsForm
   Caption = 'Items'
+  ClientHeight = 120
+  ClientWidth = 320
+  Position = poScreenCenter
+end
+```
+
+```pascal Prices.Form.pas
+unit Prices.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TPricesForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TPricesForm.Reload;
+begin
+  Caption := 'Prices of today';
+end;
+
+end.
+```
+
+```dfm Prices.Form.dfm
+object PricesForm: TPricesForm
+  Caption = 'Prices'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
 end
 ```
@@ -103,6 +141,8 @@ end.
 ```dfm Invoices.Form.dfm
 object InvoicesForm: TInvoicesForm
   Caption = 'Invoices'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
 end
 ```
@@ -135,6 +175,8 @@ end.
 ```dfm Notes.Form.dfm
 object NotesForm: TNotesForm
   Caption = 'Notes'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
   Scaled = False
 end
@@ -170,6 +212,8 @@ end.
 ```dfm Customers.Form.dfm
 object CustomersForm: TCustomersForm
   Caption = 'Customers'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
 end
 ```
@@ -202,6 +246,42 @@ end.
 ```dfm Items.Form.dfm
 object ItemsForm: TItemsForm
   Caption = 'Items'
+  ClientHeight = 120
+  ClientWidth = 320
+  Position = poScreenCenter
+end
+```
+
+```pascal Prices.Form.pas
+unit Prices.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TPricesForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TPricesForm.Reload;
+begin
+  Caption := 'Prices of today';
+end;
+
+end.
+```
+
+```dfm Prices.Form.dfm
+object PricesForm: TPricesForm
+  Caption = 'Prices'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
 end
 ```
@@ -234,6 +314,8 @@ end.
 ```dfm Invoices.Form.dfm
 object InvoicesForm: TInvoicesForm
   Caption = 'Invoices'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
 end
 ```
@@ -266,6 +348,8 @@ end.
 ```dfm Notes.Form.dfm
 object NotesForm: TNotesForm
   Caption = 'Notes'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
 end
 ```

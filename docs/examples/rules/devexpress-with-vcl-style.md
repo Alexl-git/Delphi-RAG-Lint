@@ -9,7 +9,7 @@ no-compile: needs the DevExpress components
 
 The buttons are drawn by the skin engine of DevExpress, everything else by the VCL style. Colours and borders do not match, and DevExpress says that the two are not compatible (docs.devexpress.com/VCL/405027).
 
-Off by default: 4 findings in 24 sets of real source are too few to judge the rule (4 read, 4 right and worth a change).
+Off by default: 4 findings in 24 sets of real source are too few to judge the rule (3 read, 3 right and worth a change).
 
 ## Wrong
 
@@ -38,11 +38,17 @@ uses
 type
   TOrderMain = class(TForm)
     PrintButton: TcxButton;
+    procedure PrintButtonClick(Sender: TObject);
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderMain.PrintButtonClick(Sender: TObject);
+begin
+  Print;
+end;
 
 end.
 ```
@@ -57,6 +63,7 @@ object OrderMain: TOrderMain
     Width = 75
     Height = 25
     Caption = 'Print'
+    OnClick = PrintButtonClick
   end
 end
 ```
@@ -87,11 +94,17 @@ uses
 type
   TOrderMain = class(TForm)
     PrintButton: TcxButton;
+    procedure PrintButtonClick(Sender: TObject);
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderMain.PrintButtonClick(Sender: TObject);
+begin
+  Print;
+end;
 
 end.
 ```
@@ -106,6 +119,7 @@ object OrderMain: TOrderMain
     Width = 75
     Height = 25
     Caption = 'Print'
+    OnClick = PrintButtonClick
   end
 end
 ```

@@ -38,7 +38,7 @@ type
     /// known, a text that names the button, MB_DEFBUTTON2, a report of an error. devexpress-with-vcl-style: a program without DevExpress controls,
     /// the style Windows.</remarks>
     [Test]
-    [TestCase('Escape', 'dfm-dialog-no-escape|uEscHidden.HitHidden uEscNone.HitCancel', '|')]
+    [TestCase('Escape', 'dfm-dialog-no-escape|uEscAsked.HitAsked uEscHidden.HitHidden uEscKind.HitKind uEscNone.HitCancel', '|')]
     [TestCase('NoDefault', 'dfm-dialog-no-default|uEnterNone.HitOk', '|')]
     [TestCase('TwoDefaults', 'dfm-default-twice|uEnterTwice.HitSecond', '|')]
     [TestCase('DestructiveDefault', 'dfm-destructive-default|uErase.HitDelete', '|')]

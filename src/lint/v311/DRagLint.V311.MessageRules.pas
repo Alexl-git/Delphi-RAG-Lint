@@ -179,12 +179,16 @@ begin
   FFindings.Add(Finding);
 end;
 
-procedure TMessageCheck.CheckCall(const pPath: string; pLine, pCol: Integer; const pName: string);
+procedure TMessageCheck.CheckCall(const pPath: string; pLine, pCol: Integer; const pName: string);  // dl:ok too-many-exit-points -- REVIEWED 2026-12-27 UIRULES311: guards first, then one rule per call at most
 const
   { a report of what went wrong, with a question behind it }
   REPORTS = '\b(?:could not|cannot|can''t|unable to|failed to|error)\s+(?:be\s+)?(?:delet|eras|overwrit|discard|purg|wip)';
   NAMES_BUTTONS = '\b(?:yes|no|ok|cancel|ja|nein|abbrechen|oui|non)\b';
+  { arguments of the Windows function MessageBox, which starts with the window }
+  WINDOWS_ARGUMENTS = 4;
+  { how far the named default button is behind the text; with MessageDlgPos behind X, Y and the help file }
   FIRST_DEFAULT_ARGUMENT = 4;
+  MESSAGE_DLG_POS_ARGUMENTS = 6;
 begin
   var Source:= FIndex.TextOf(pPath).RawOf(pLine, pLine + CALL_LINES);
   var At:= Pos(LowerCase(pName), LowerCase(Source), pCol);
@@ -194,7 +198,7 @@ begin
   if Arguments = nil then
     Exit;
   var IsWin:= SameText(pName, 'MessageBox');
-  var TextAt:= if SameText(pName, 'TaskMessageDlg') or (IsWin and (Length(Arguments) = 4)) then 1 else 0;
+  var TextAt:= if SameText(pName, 'TaskMessageDlg') or (IsWin and (Length(Arguments) = WINDOWS_ARGUMENTS)) then 1 else 0;
   if TextAt > High(Arguments) then
     Exit;
   var Buttons: TButtons;
@@ -209,7 +213,7 @@ begin
   var IsQuestion: Boolean:= Text.EndKnown and Words.TrimRight([' ', ')', '"', '''']).EndsWith('?');
   if buOther in Buttons then
     Exit;
-  if (buYes in Buttons) and (buCancel in Buttons) and not (buNo in Buttons) then
+  if (buYes in Buttons) and (buCancel in Buttons) and not (buNo in Buttons) then  // dl:ok nonminimal-bool -- REVIEWED 2026-12-27 UIRULES311: reads like the message
   begin
     Report(RULE_QUESTION_BUTTONS, pPath, pLine, pCol, Format('"%s": a box with Yes and Cancel has no button for No.', [Shown_]));
     Exit;
@@ -226,7 +230,7 @@ begin
   end;
   var NamesDefault: Boolean:= if IsWin then ContainsText(Arguments[ButtonsAt], 'MB_DEFBUTTON') else Length(Arguments) > TextAt + FIRST_DEFAULT_ARGUMENT;
   if SameText(pName, 'MessageDlgPos') then
-    NamesDefault:= Length(Arguments) > 6;
+    NamesDefault:= Length(Arguments) > MESSAGE_DLG_POS_ARGUMENTS;
   if IsQuestion and (buYes in Buttons) and not NamesDefault and not TRegEx.IsMatch(Words, REPORTS, [roIgnoreCase]) and
     TRegEx.IsMatch(Words, '\b(?:delete|erase|overwrite|discard|purge|wipe|permanently|cannot be undone|can''t be undone|l' + #$00F6 + 'schen|' + #$00FC + 'berschreiben)\b', [roIgnoreCase]) then
     Report(RULE_DESTRUCTIVE, pPath, pLine, pCol, Format('"%s": Enter answers Yes, because the call names no default button. Make No the default.', [Shown_]));
