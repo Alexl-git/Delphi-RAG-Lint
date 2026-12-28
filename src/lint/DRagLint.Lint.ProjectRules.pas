@@ -284,6 +284,7 @@ uses
   DRagLint.Lint.RuleGuard, { 2.7: a rule that raises costs only its own findings }
   DRagLint.Lint.LayersFile, { ReadLayersFile -- layering-violation }
   DRagLint.Lint.UsesCertainty, { TUsesCertainty -- certain / possible of the two uses rules (2.4 UNUSEDUNIT24) }
+  DRagLint.Lint.DirectiveNames,
   DRagLint.Lint.UsesAudit; { TUsesAuditor -- uses-movable-to-implementation (lane G8) } // dl:unit DRagLint.Lint.UsesAudit accepted -- USES_VERDICT_MOVE is how this unit reads the verdict TUsesAuditor returns; it travels with TUsesAuditor, the auditor this unit calls
 
 { Side-effect / operator / helper units that are legitimately used without any
@@ -5053,6 +5054,8 @@ var
     ('0' none, '1' needed, '2' + target list = dead); written name -> canonical lowercase unit
     name; canonical name -> canonical names it uses; the project files' (own name, uses) pairs. }
   InitDepOf     : TDictionary<string, string>       ;
+  Seen          : THiddenNames                      ; { of the file SeenOf }
+  SeenOf        : Int64                             ;
   CanonOfName   : TDictionary<string, string>       ;
   UsesOfCanon   : TDictionary<string, TArray<string>>;
   ProjRoots     : TList<TPair<string, TArray<string>>>;
@@ -5759,6 +5762,17 @@ var
     else Result:= CollectWholeGraphRule(AId, AStore, ALibraryStore);
   end;
 
+  { 2.11: does an IF directive or an include file of the unit name it? No reference is stored for these. }
+  function NamedOutOfSight(AFileId: Int64; const AName: string): Boolean;
+  begin
+    if SeenOf <> AFileId then
+    begin
+      SeenOf:= AFileId;
+      Seen  := THiddenNames.OfIndexed(AStore, AFileId);
+    end;
+    Result:= Seen.Has(AName, 1, MaxInt);
+  end;
+
   procedure Add(const AId, ASeverity, AMsg: string; const ASym: TSymbol);
   var
     F: TLintFinding;
@@ -5786,6 +5800,7 @@ begin
   UnitHasInit  := TDictionary<string, Integer>      .Create;
   UnitInitInfo := TDictionary<string, string>       .Create;
   InitDepOf    := TDictionary<string, string>       .Create;
+  SeenOf       := 0;
   CanonOfName  := TDictionary<string, string>       .Create;
   UsesOfCanon  := TDictionary<string, TArray<string>>.Create;
   ProjRoots    := nil; { built on the first InitDepVerdict that needs a reach set }
@@ -6232,6 +6247,12 @@ begin
               if (not UsesAnyExport) and DfmTextRead then
                 for var ExportName: string in UnitExports.Keys do
                   if RefdUnitStems.ContainsKey(DFM_MODULE_KEY + ExportName) then UsesAnyExport:= True;
+              { 2.11: the unit is needed for a name in an IF directive or in an include file. The compiler is silent when such a
+                name goes, so the finding would lose the program a branch. }
+              if not UsesAnyExport then UsesAnyExport:= NamedOutOfSight(Fid, U.UnitName);
+              if not UsesAnyExport then
+                for var One: THiddenName in Seen.Names do
+                  if UnitExports.ContainsKey(LowerCase(One.Name)) then UsesAnyExport:= True;
               if not UsesAnyExport then
               begin
                 UF:= Default(TLintFinding);
@@ -6499,6 +6520,7 @@ begin
               { 2.8 PREC28-B: `function IFoo.GetId = GetFooId;` is a method resolution clause, no member that could be called }
               if (not Sym.Name.Contains('.')) and (not IsReferenced(Sym)) and (not UsedWithTypeArguments(Path, Sym.Name, Sym.StartLine))  // dl:ok boolean-expression-complexity@50a1 -- INT28: one shape test; its terms are the cases the comment above names
                  and (not RequiredByInterface(Sym)) and (not KeepsForeignLayout(AStore, Path, Sym))
+                 and not NamedOutOfSight(Fid, Sym.Name)
                  { a field that only keeps the layout of a record or a class }
                  and not ((Sym.Kind = skField) and TRegEx.IsMatch(Sym.Name, '^F?_?(dummy|reserved|padding|filler|unused)\w*$', [roIgnoreCase])) then  // dl:ok regex-created-in-loop@318e -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
                 Add('unused-private-member', 'warning',
