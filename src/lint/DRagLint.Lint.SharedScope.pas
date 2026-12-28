@@ -51,7 +51,7 @@ type
   /// listing project was checked, fresh, and none uses it -- report. svUndecided: a listing
   /// project's index is missing, will not open or is stale -- do not report.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.Lint.UsesCertainty.TUsesCertainty.SiblingsKeep (DRagLint.Lint.UsesCertainty.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas) (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.Lint.UsesCertainty.TUsesCertainty.SiblingsKeep (DRagLint.Lint.UsesCertainty.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas) (+3 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSharedVerdict = (svNotShared, svUsedElsewhere, svUnusedEverywhere, svUndecided);
@@ -71,8 +71,8 @@ type
   /// the freshness probe are cached per path / per project for the object's life.
   /// Not thread-safe; one per lint run.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.ReadNeverAssigned.pas) ?, DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned (DRagLint.Lint.ReadNeverAssigned.pas) ?, DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas), DRagLint.V167.RCG4.TUnusedRun.Create (DRagLint.V167.RCG4.pas) (+5 more)</para>
-  /// <para>Used in units: DRagLint.Lint.ProjectRules, DRagLint.Lint.ReadNeverAssigned, DRagLint.Lint.UnusedGlobal, DRagLint.Lint.UsesCertainty, DRagLint.V152.ATLB, DRagLint.V167.RCG4</para>
+  /// <para>Used by: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas), DRagLint.V167.RCG4.TUnusedRun.Create (DRagLint.V167.RCG4.pas), DRagLint.V290.LocalOwnUnit.KeptBySiblings (DRagLint.V290.LocalOwnUnit.pas), DRagLint.V290.NewaCalls.TKnownCalls.WithoutOtherUsers (DRagLint.V290.NewaCalls.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.Lint.ProjectRules, DRagLint.Lint.ReadNeverAssigned, DRagLint.Lint.UnusedGlobal, DRagLint.Lint.UsesCertainty, DRagLint.V152.ATLB, DRagLint.V167.RCG4, DRagLint.V290.LocalOwnUnit, DRagLint.V290.NewaCalls</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSharedScope = class
@@ -94,7 +94,7 @@ type
     /// FResolve(Trim(AName)).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas) ?, DRagLint.FormsMap.GenerateFormsCsvCore (DRagLint.FormsMap.pas) ?, DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.TSharedScope.ResolvePath (DRagLint.Lint.SharedScope.pas), DRagLint.MenuTree.Dfm.TDfmRootBuilder.Q (DRagLint.MenuTree.Dfm.pas) ? (+82 more)</para>
+    /// <para>Called from: DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas) ?, DRagLint.Doc.CoveredBy.TIndexTests.LoadByConvention (DRagLint.Doc.CoveredBy.pas) ?, DRagLint.FormsMap.GenerateFormsCsvCore (DRagLint.FormsMap.pas) ?, DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.TSharedScope.ResolvePath (DRagLint.Lint.SharedScope.pas) (+84 more)</para>
     /// <para>Calls: FResolve, System.SysUtils.Trim</para>
     /// <para>Reads: FResolve</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -152,9 +152,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Lint.SharedScope.AnnounceUnindexedPeer, DRagLint.Lint.SharedScope.NoteScanWithheld, DRagLint.Lint.SharedScope.ScanPeersFor, DRagLint.Lint.SharedScope.TSharedScope.AddsNoFile, DRagLint.Lint.SharedScope.TSharedScope.IsSelf, DRagLint.Lint.SharedScope.TSharedScope.Open, DRagLint.Lint.SharedScope.UnindexedPeerListing, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf (+14 more)</para>
-    /// <para>Complexity: 26 (cyclomatic, outer body), 82 lines (full implementation)</para>
-    /// <para>Reads: FStore, FLister, FNamesOk, FNames, FListing, FWhyNot, FWhyProj   Writes: FNamesOk, FNames</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Lint.SharedScope.AnnounceUnindexedPeer, DRagLint.Lint.SharedScope.NoteScanWithheld, DRagLint.Lint.SharedScope.ScanPeersFor, DRagLint.Lint.SharedScope.TSharedScope.AddsNoFile, DRagLint.Lint.SharedScope.TSharedScope.IsSelf, DRagLint.Lint.SharedScope.TSharedScope.Open, DRagLint.Lint.SharedScope.UnindexedPeerListing, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf (+15 more)</para>
+    /// <para>Complexity: 27 (cyclomatic, outer body), 90 lines (full implementation)</para>
+    /// <para>Reads: FListing, FWhyNot, FWhyProj, FStore, FLister, FNamesOk, FNames   Writes: FNamesOk, FNames</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue"/>
@@ -171,7 +171,7 @@ type
     /// <param name="ALister">Lists the manifest's section names; nil = header names only.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas), DRagLint.V167.RCG4.TUnusedRun.Create (DRagLint.V167.RCG4.pas)</para>
+    /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas), DRagLint.V167.RCG4.TUnusedRun.Create (DRagLint.V167.RCG4.pas), DRagLint.V290.LocalOwnUnit.KeptBySiblings (DRagLint.V290.LocalOwnUnit.pas), DRagLint.V290.NewaCalls.TKnownCalls.WithoutOtherUsers (DRagLint.V290.NewaCalls.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FStore, FResolve, FLister, FListing, FWhyNot, FUsable, FAddsNoFile, FBlocked (+1 more)</para>
@@ -189,14 +189,14 @@ type
     /// Console processes: first writes one stderr line per listing project whose missing or stale index
     /// made verdicts svUndecided (how many, and the reindex command) -- a withheld finding is never silent.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Lint.SharedScope.AnnounceBlocked, DRagLint.Lint.SharedScope.AnnounceScanWithheld, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext</para>
+    /// <para>Calls: DRagLint.Lint.SharedScope.AnnounceBlocked, DRagLint.Lint.SharedScope.AnnounceScanWithheld, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TKeyCollection.ToArray, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Reads: FBlocked, FWhyProj, FUsable, FAddsNoFile, FWhyNot, FListing</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.Lint.SharedScope.AnnounceBlocked"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.AnnounceScanWithheld"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.GetEnumerator"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.GetKeys"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TKeyCollection.ToArray"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -209,7 +209,7 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.Lint.UsesCertainty.TUsesCertainty.SiblingsKeep (DRagLint.Lint.UsesCertainty.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.Lint.UsesCertainty.TUsesCertainty.SiblingsKeep (DRagLint.Lint.UsesCertainty.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas) (+3 more)</para>
     /// <para>Calls: AUsed, DRagLint.Lint.SharedScope.NoteAsked, DRagLint.Lint.SharedScope.TSharedScope.IsUsable, DRagLint.Lint.SharedScope.TSharedScope.Open, DRagLint.Lint.SharedScope.TSharedScope.ResolvePath, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Join/2</para>
     /// <para>Returns: svUndecided; svUnusedEverywhere</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 37 lines (full implementation)</para>
@@ -252,8 +252,8 @@ type
   /// FindRefsNamingInFiles(S.GetAllFileIds, [N]) returns, in the same order. Stores are keyed by
   /// identity: the sibling resolver keeps each store alive for the whole run. Not thread-safe.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.UnusedGlobal.pas) ?, DRagLint.Lint.InitSections.CollectGlobalNeverFreed (DRagLint.Lint.InitSections.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.TSiblingRefIndex.Create (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
-  /// <para>Used in units: DRagLint.Lint.InitSections, DRagLint.Lint.ReadNeverAssigned, DRagLint.Lint.UnusedGlobal, DRagLint.V152.ATLB</para>
+  /// <para>Used by: DRagLint.Lint.InitSections.CollectGlobalNeverFreed (DRagLint.Lint.InitSections.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.TSiblingRefIndex.Create (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas), DRagLint.V290.LocalOwnUnit.KeptBySiblings (DRagLint.V290.LocalOwnUnit.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.Lint.InitSections, DRagLint.Lint.ReadNeverAssigned, DRagLint.Lint.UnusedGlobal, DRagLint.V152.ATLB, DRagLint.V290.LocalOwnUnit, DRagLint.V290.NewaCalls</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiblingRefsByName = class
@@ -288,7 +288,7 @@ type
     /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.InitSections.CollectGlobalNeverFreed (DRagLint.Lint.InitSections.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.TSiblingRefIndex.Create (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
+    /// <para>Called from: DRagLint.Lint.InitSections.CollectGlobalNeverFreed (DRagLint.Lint.InitSections.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.TSiblingRefIndex.Create (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas), DRagLint.V290.LocalOwnUnit.KeptBySiblings (DRagLint.V290.LocalOwnUnit.pas) (+1 more)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TKeyCollection.ToArray, System.Generics.Collections.TObjectDictionary.Create/2</para>
     /// <para>constructor</para>
     /// <para>Writes: FNames, FByStore, FLines</para>
@@ -339,7 +339,7 @@ type
     /// <returns>The matching refs ordered by file id, line, column; empty when none.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.InitSections.CollectGlobalNeverFreed (DRagLint.Lint.InitSections.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.TSiblingRefIndex.NamedElsewhere (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
+    /// <para>Called from: DRagLint.Lint.InitSections.CollectGlobalNeverFreed (DRagLint.Lint.InitSections.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.TSiblingRefIndex.NamedElsewhere (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas), DRagLint.V290.LocalOwnUnit.KeptBySiblings (DRagLint.V290.LocalOwnUnit.pas) (+1 more)</para>
     /// <para>Calls: DRagLint.Lint.SharedScope.TSiblingRefsByName.Load, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: nil</para>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Load"/>
@@ -383,7 +383,7 @@ type
 /// whose finding was withheld for want of a fresh sibling index reads as "cannot judge", not
 /// "suppresses nothing" (DLOK-UNDECIDED).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas), DRagLint.V167.RCG4.TUnusedRun.UsedByOtherProject (DRagLint.V167.RCG4.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintJobs.TakeOverNotes (DRagLint.CLI.LintJobs.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas) (+3 more)</para>
 /// <para>Calls: DRagLint.Lint.SharedScope.SiteKey, System.Generics.Collections.TDictionary.AddOrSetValue</para>
 /// <seealso cref="DRagLint.Lint.SharedScope.SiteKey"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
@@ -395,7 +395,7 @@ procedure NoteUndecidedSite(const AFile: string; ALine: Integer; const ARule, AP
 /// <remarks>
 /// Thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintJobs.TLintWorker.Open (DRagLint.CLI.LintJobs.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: System.Generics.Collections.TDictionary.Clear</para>
 /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
 /// <!-- drag-lint:auto END -->
@@ -407,7 +407,7 @@ procedure ResetUndecidedSites;
 /// <remarks>
 /// Thread-safe (a copy).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LintRun.SharedChecksWithheld (DRagLint.CLI.LintRun.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintJobs.TLintWorker.Closed (DRagLint.CLI.LintJobs.pas), DRagLint.CLI.LintRun.SharedChecksWithheld (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.TValueCollection.ToArray</para>
 /// <para>Returns: GUndecided.Values.ToArray</para>
 /// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
@@ -623,7 +623,7 @@ uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils,
   System.StrUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.Lint.SharedUnit,  { TSharedUnit.ProjectsOf -- the header-declared projects }
   DRagLint.Lint.ProjectChecks.Parse,  { ReadDCCReferences / FindSiblingProgramFile -- what an unindexed peer lists }
   DRagLint.Index.Closure,  { TClosureResolver.ProjectSearchPaths -- the folders an unindexed peer searches }

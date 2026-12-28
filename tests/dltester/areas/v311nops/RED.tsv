@@ -1,0 +1,1 @@
+TV311EncodingRepoTest.V311EncodingRepoCheck	TV311EncodingControlTest makes a small tree with one fault of each kind (lone LF, control byte, bare CR, BOM, byte over 127, missing or changed .gitattributes, unknown folder)	the test compares the names of the failed checks with the planted fault; the clean tree is all green

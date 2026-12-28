@@ -173,7 +173,7 @@ uses
   , System.Classes
   , System.Math
   , System.Generics.Collections
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.UsesInsert { TUsesText.SameUnit -- a unit written with or without its scope prefix }
   ;
 
@@ -294,7 +294,7 @@ function IsTypeName(const AText: string): Boolean;
 begin
   Result:= AText <> '';
   for var C: Char in AText do
-    if not CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) then Exit(False);
+    if not (IsNameChar(C) or (C = '.')) then Exit(False);
 end;
 
 function DfmFinding(const ARule, APath: string; ALine, ACol, AEndLine, AEndCol: Integer; const AMessage: string): TLintFinding;

@@ -31,8 +31,8 @@ type
   /// <summary>Raised when a generated unit cannot be read or written as 7-bit ASCII, or changed on disk meanwhile.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.HandlersRegions.LoadAsciiUnit (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.HandlersRegions.ReplaceDlfrContent (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.HandlersRegions.ReplaceFile (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.HandlersRegions.SaveAsciiUnit (DRagLint.FieldRepo.HandlersRegions.pas)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.HandlersRegions</para>
+  /// <para>Used by: DRagLint.FieldRepo.EventSync.TEventSync.AddRegions (DRagLint.FieldRepo.EventSync.pas) ?, DRagLint.FieldRepo.HandlersRegions.LoadAsciiUnit (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.HandlersRegions.ReplaceDlfrContent (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.HandlersRegions.ReplaceFile (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.HandlersRegions.SaveAsciiUnit (DRagLint.FieldRepo.HandlersRegions.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EventSync, DRagLint.FieldRepo.HandlersRegions</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EDlfrError = class(Exception);
@@ -40,7 +40,7 @@ type
   /// <summary>One compiler directive of a source text.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.Handlers.HandlerHasRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.HasConditional (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.HandlersRegions.TPasScan.IfDepthAt (DRagLint.FieldRepo.HandlersRegions.pas) (+9 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.Handlers.HandlerHasRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.HasConditional (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.IsHandWritten (DRagLint.FieldRepo.Handlers.pas) (+10 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.DfmReadCalc, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.HandlersRegions, DRagLint.FieldRepo.OrmAdopt</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -116,8 +116,8 @@ type
   /// <summary>What ScanPascal found.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.Handlers.CodeProblem (DRagLint.FieldRepo.Handlers.pas) ?, DRagLint.FieldRepo.Handlers.FindMethodSpot (DRagLint.FieldRepo.Handlers.pas) ?, DRagLint.FieldRepo.Handlers.HandlerHasRegion (DRagLint.FieldRepo.Handlers.pas) ?, DRagLint.FieldRepo.Handlers.ReadSpot (DRagLint.FieldRepo.Handlers.pas) ?, DRagLint.FieldRepo.HandlersRegions.TPasScanner.Run (DRagLint.FieldRepo.HandlersRegions.pas) (+21 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.HandlersRegions, DRagLint.FieldRepo.OrmAdopt, DRagLint.FieldRepo.OrmLegacyForm</para>
+  /// <para>Used by: DRagLint.FieldRepo.EventRegions.TFevUnit.MatchPos (DRagLint.FieldRepo.EventRegions.pas) ?, DRagLint.FieldRepo.Handlers.CodeProblem (DRagLint.FieldRepo.Handlers.pas) ?, DRagLint.FieldRepo.Handlers.FindMethodSpot (DRagLint.FieldRepo.Handlers.pas) ?, DRagLint.FieldRepo.Handlers.ReadSpot (DRagLint.FieldRepo.Handlers.pas) ?, DRagLint.FieldRepo.HandlersRegions.TPasScanner.Run (DRagLint.FieldRepo.HandlersRegions.pas) (+23 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EventRegions, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.HandlersRegions, DRagLint.FieldRepo.OrmAdopt, DRagLint.FieldRepo.OrmLegacyForm</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPasScan = record
@@ -149,7 +149,7 @@ type
     /// <returns>0 outside every $IF...</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.Handlers.BlockHolds (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.CollectConsts (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.InConditional (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.MaxLenSpot (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ReadSpot (DRagLint.FieldRepo.Handlers.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.EventRegions.TFevUnit.MatchPos (DRagLint.FieldRepo.EventRegions.pas), DRagLint.FieldRepo.Handlers.BlockHolds (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.CollectConsts (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.InConditional (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.MaxLenSpot (DRagLint.FieldRepo.Handlers.pas) (+2 more)</para>
     /// <para>Calls: DRagLint.FieldRepo.HandlersRegions.TPasDirective.Keyword, System.StrUtils.MatchStr</para>
     /// <para>Reads: Directives</para>
     /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.TPasDirective.Keyword"/>
@@ -163,8 +163,8 @@ type
   /// <summary>One {$REGION} ... {$ENDREGION} pair.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.Handlers.ApplyHandlerJob (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.HasVolatileRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ResultProblem (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.HandlersRegions.FindOrmRegion (DRagLint.FieldRepo.HandlersRegions.pas) (+36 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.DfmReadCalc, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.HandlersRegions, DRagLint.FieldRepo.OrmGen</para>
+  /// <para>Used by: DRagLint.FieldRepo.Handlers.ApplyHandlerJob (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.HasVolatileRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ResultProblem (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.HandlersRegions.FindOrmRegion (DRagLint.FieldRepo.HandlersRegions.pas) (+46 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadCalc, DRagLint.FieldRepo.EventRegions, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.HandlersRegions, DRagLint.FieldRepo.OrmGen, DRagLint.FieldRepo.OrmUnitSet</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDlfrRegion = record
@@ -185,7 +185,7 @@ type
     /// <returns>The lines between the markers, line ends included.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.Handlers.EditMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.UpdateRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.VolatileNote (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.HandlersRegions.OrmRegionEdited (DRagLint.FieldRepo.HandlersRegions.pas) (+3 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.EventRegions.TFevUnit.Apply.PutShared (DRagLint.FieldRepo.EventRegions.pas), DRagLint.FieldRepo.EventRegions.TFevUnit.Contents (DRagLint.FieldRepo.EventRegions.pas), DRagLint.FieldRepo.EventRegions.TFevUnit.Declarations (DRagLint.FieldRepo.EventRegions.pas), DRagLint.FieldRepo.Handlers.EditMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.UpdateRegion (DRagLint.FieldRepo.Handlers.pas) (+6 more)</para>
     /// <para>Calls: Copy</para>
     /// <para>Returns: Copy(pText, Body.First, Body.Last - Body.First)</para>
     /// <para>Reads: Body</para>
@@ -231,7 +231,7 @@ const
 /// <returns>The scan; conditionals are counted, not evaluated.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadInherit.AncestorClassOf (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.UsedUnitsOf (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadLinks.ReadCodeLinks (DRagLint.FieldRepo.DfmReadLinks.pas), DRagLint.FieldRepo.DfmReadLinks.ReadFieldWrites (DRagLint.FieldRepo.DfmReadLinks.pas) (+24 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadInherit.AncestorClassOf (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.UsedUnitsOf (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadLinks.ReadCodeLinks (DRagLint.FieldRepo.DfmReadLinks.pas), DRagLint.FieldRepo.DfmReadLinks.ReadFieldWrites (DRagLint.FieldRepo.DfmReadLinks.pas) (+31 more)</para>
 /// <para>Calls: DRagLint.FieldRepo.HandlersRegions.TPasScanner.Create, DRagLint.FieldRepo.HandlersRegions.TPasScanner.Run</para>
 /// <para>Returns: VScanner.Run</para>
 /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.TPasScanner.Create"/>
@@ -251,7 +251,7 @@ function ScanPascal(const pText: string): TPasScan;
 /// writer of hashed regions keeps its hands off it; `repo gen-calc`, and for a grid event `repo gen-events` / `repo write-grid`
 /// (DlfrRegionUsable), rewrite it.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.Handlers.ApplyHandlerJob (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ApplyMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.EditMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.FillNotes (DRagLint.FieldRepo.Handlers.pas) (+5 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.EventRegions.TFevUnit.Apply.PutShared (DRagLint.FieldRepo.EventRegions.pas), DRagLint.FieldRepo.EventRegions.TFevUnit.Carry (DRagLint.FieldRepo.EventRegions.pas), DRagLint.FieldRepo.EventRegions.TFevUnit.Contents (DRagLint.FieldRepo.EventRegions.pas), DRagLint.FieldRepo.EventRegions.TFevUnit.Declarations (DRagLint.FieldRepo.EventRegions.pas) (+11 more)</para>
 /// <para>Calls: Default, DRagLint.FieldRepo.HandlersRegions.ContentHash, DRagLint.FieldRepo.HandlersRegions.MarkerProblem, DRagLint.FieldRepo.HandlersRegions.ReadRegions, DRagLint.FieldRepo.HandlersRegions.ScanPascal, DRagLint.FieldRepo.HandlersRegions.TDlfrRegion.Content, System.StrUtils.EndsText, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
 /// <para>Returns: drsUnusable; drsAbsent; drsIntact; drsEdited</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 31 lines (full implementation)</para>
@@ -280,7 +280,7 @@ function DlfrRegionIds(const pText, pPrefix: string; out pReason: string): TArra
 /// <returns>The region with a line end behind the end marker.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.Handlers.EditMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.InsertRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.NewHandlerRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.LookupLayer.LookupWireRegion (DRagLint.FieldRepo.LookupLayer.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.EventRegions.TFevUnit.Apply (DRagLint.FieldRepo.EventRegions.pas), DRagLint.FieldRepo.EventRegions.TFevUnit.Apply.PutShared (DRagLint.FieldRepo.EventRegions.pas), DRagLint.FieldRepo.Handlers.EditMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.InsertRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.NewCalcRegion (DRagLint.FieldRepo.Handlers.pas) (+2 more)</para>
 /// <para>Calls: DRagLint.FieldRepo.HandlersRegions.EndMarker, DRagLint.FieldRepo.HandlersRegions.StartMarker</para>
 /// <para>Returns: pIndent + StartMarker(pId, pContent) + pEol + pContent + pIndent + EndMarker(pId) + pEol</para>
 /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.EndMarker"/>
@@ -401,7 +401,7 @@ function OrmRegionId(const pName: string): string;
 /// <returns>False when there is none or the regions of the text cannot be trusted.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.Handlers.MaxLenSpot (DRagLint.FieldRepo.Handlers.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.EventRegions.TFevUnit.PlaceOf (DRagLint.FieldRepo.EventRegions.pas), DRagLint.FieldRepo.Handlers.MaxLenSpot (DRagLint.FieldRepo.Handlers.pas)</para>
 /// <para>Calls: Default, DRagLint.FieldRepo.HandlersRegions.OrmRegionId, DRagLint.FieldRepo.HandlersRegions.ReadRegions, DRagLint.FieldRepo.HandlersRegions.ScanPascal, DRagLint.FieldRepo.HandlersRegions.TPasDirective.RegionName, System.SysUtils.SameText/2</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: pRegion (out)</para>
@@ -429,7 +429,7 @@ function FindOrmRegion(const pText, pOrmId: string; out pRegion: TDlfrRegion): B
 /// keeps it byte for byte, and it never refuses the unit by itself (1.55, owner ruling 2026-11-26; 1.53.1-1.54 refused it,
 /// TableTools emptied it).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.OrmGen.TrustedRegions (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.TrustedRegions (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmUnitSet.DeclaredFields (DRagLint.FieldRepo.OrmUnitSet.pas), DRagLint.FieldRepo.OrmUnitSet.TOrmHandCodeScan.HandText (DRagLint.FieldRepo.OrmUnitSet.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.HandlersRegions.HoldsWholeConditionals, DRagLint.FieldRepo.HandlersRegions.InnerProblem, DRagLint.FieldRepo.HandlersRegions.OrmNameHash, DRagLint.FieldRepo.HandlersRegions.OrmPairProblem, DRagLint.FieldRepo.HandlersRegions.OrmRegionId, DRagLint.FieldRepo.HandlersRegions.ReadRegions, DRagLint.FieldRepo.HandlersRegions.ScanPascal, DRagLint.FieldRepo.HandlersRegions.TPasDirective.RegionName, System.StrUtils.MatchText</para>
 /// <para>Returns: OrmPairProblem(pText, VRegion, pKnown); InnerProblem(VRegion, VAll); 'the region holds a part of a conditional: ' + VRegion.Start.RegionName</para>
 /// <para>Mutates: pRegions (out)</para>
@@ -450,7 +450,7 @@ function ReadOrmRegions(const pText: string; const pKnown: TArray<string>; out p
 /// 1.55 R-155-ORMWS (owner 2026-11-26): any YADF or hand formatting keeps the hash valid. Handler (DLFR) regions
 /// keep their own, whitespace-sensitive hash.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.HandlersRegions.OrmRegionEdited (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.HandlersRegions.OrmStartMarker (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.HandlersRegions.OrmRegionEdited (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.HandlersRegions.OrmStartMarker (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.ParamArray.FindPlace (DRagLint.FieldRepo.ParamArray.pas)</para>
 /// <para>Calls: System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Substring/2, System.SysUtils.TStringHelper.ToLower/0</para>
 /// <para>Returns: THashSHA2.GetHashString(VBuilder.ToString).Substring(0, HASH_LEN).ToLower</para>
 /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
@@ -520,7 +520,7 @@ function RenumberRegions(const pText: string): TDlfrRenumber;
 /// <returns>LF when its first line ends with LF only, else CRLF.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.Handlers.EditMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.InsertRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.MaxLenContent (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.UpdateRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.OrmAdopt.AdoptRegionsText (DRagLint.FieldRepo.OrmAdopt.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.EventRegions.TFevUnit.Create (DRagLint.FieldRepo.EventRegions.pas), DRagLint.FieldRepo.Handlers.EditMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.InsertRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.MaxLenContent (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.UpdateRegion (DRagLint.FieldRepo.Handlers.pas) (+1 more)</para>
 /// <para>Calls: Pos</para>
 /// <para>Returns: if (VPos = 1) or ((VPos &gt; 1) and (pText[VPos - 1] &lt;&gt; CR)) then LF</para>
 /// <para>Effect-free (proven)</para>
@@ -545,7 +545,7 @@ function FirstNonAscii(const pBytes: TBytes): Integer;
 /// <returns>False for one character above 127.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.Handlers.ApplyHandlerJob (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ApplyMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.CodeProblem (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.HandlersRegions.SaveAsciiUnit (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.OrmAdopt.AdoptRegionsText (DRagLint.FieldRepo.OrmAdopt.pas) (+4 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.Handlers.ApplyHandlerJob (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ApplyMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.CodeProblem (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.HandlersRegions.SaveAsciiUnit (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.OrmAdopt.AdoptRegionsText (DRagLint.FieldRepo.OrmAdopt.pas) (+5 more)</para>
 /// <para>Returns: True; False</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -559,14 +559,14 @@ function IsAsciiText(const pText: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoHandlers.PlanRenumber (DRagLint.CLI.RepoHandlers.pas), DRagLint.FieldRepo.Handlers.PlanMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.Create (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.HandlersRegions.SaveAsciiUnit (DRagLint.FieldRepo.HandlersRegions.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.HandlersRegions.FirstNonAscii, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExtractFileName, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetString/1</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.FieldRepo.HandlersRegions.FirstNonAscii, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExtractFileName, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetString/1</para>
 /// <para>Returns: TEncoding.ASCII.GetString(VBytes)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
 /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.FirstNonAscii"/>
 /// <seealso cref="System.SysUtils.Exception.Create"/>
 /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <seealso cref="System.SysUtils.ExtractFileName"/>
-/// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadAsciiUnit(const pFile: string): string;

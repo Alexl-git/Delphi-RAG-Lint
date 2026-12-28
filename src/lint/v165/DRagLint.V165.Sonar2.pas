@@ -51,9 +51,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V165.Sonar2.TSonar2Checks.Check.Walk (DRagLint.V165.Sonar2.pas), DRagLint.V169.Sonar4.TSonar4Checks.ScanConfigText (DRagLint.V169.Sonar4.pas)</para>
-    /// <para>Calls: DRagLint.V165.Sonar2.HasRepeatedRun, System.StrUtils.ContainsText</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Match/2, DRagLint.V165.Sonar2.HasRepeatedRun, System.StrUtils.ContainsText</para>
     /// <para>Returns: False; True</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
     /// <seealso cref="DRagLint.V165.Sonar2.HasRepeatedRun"/>
     /// <seealso cref="System.StrUtils.ContainsText"/>
     /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.Check"/>
@@ -67,14 +68,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V165.Sonar2.TSonar2Checks.Check.Walk (DRagLint.V165.Sonar2.pas)</para>
-    /// <para>Calls: DRagLint.V165.Sonar2.StripCommentsAndStrings, System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Match/3, DRagLint.V165.Sonar2.StripCommentsAndStrings, System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
     /// <para>Returns: False; True</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
     /// <seealso cref="DRagLint.V165.Sonar2.StripCommentsAndStrings"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="System.SysUtils.Trim"/>
-    /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.Check"/>
-    /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.IsSecretShaped"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function HandlerIgnoresException(const AHandlerText: string): Boolean; static;
@@ -200,7 +201,7 @@ type
 implementation
 
 uses
-  System.RegularExpressions
+  System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support

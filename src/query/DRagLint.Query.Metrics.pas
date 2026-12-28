@@ -60,8 +60,8 @@ type
   /// <summary>Raised by LoadMetrics when the index cannot be read.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas) ?, DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas) ?, DRagLint.CLI.TeamExport.ExportTeamBundle (DRagLint.CLI.TeamExport.pas) ?, DRagLint.Lint.DataClump.CollectDataClump (DRagLint.Lint.DataClump.pas) ?, DRagLint.Query.Metrics.LoadMetrics (DRagLint.Query.Metrics.pas) (+1 more)</para>
-  /// <para>Used in units: DRagLint.CLI.Coverage, DRagLint.CLI.Metrics, DRagLint.CLI.TeamExport, DRagLint.Lint.DataClump, DRagLint.Lint.SpeculativeGenerality, DRagLint.Query.Metrics</para>
+  /// <para>Used by: DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas) ?, DRagLint.CLI.CoverageVerb.Gather (DRagLint.CLI.CoverageVerb.pas) ?, DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas) ?, DRagLint.Query.Metrics.LoadMetrics (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.LoadSingleHeirs (DRagLint.Query.Metrics.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Coverage, DRagLint.CLI.CoverageVerb, DRagLint.CLI.Metrics, DRagLint.CLI.RepairOrder, DRagLint.CLI.TeamExport, DRagLint.Lint.DataClump, DRagLint.Lint.SpeculativeGenerality, DRagLint.Query.Metrics</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EMetricsError = class(Exception);
@@ -86,8 +86,8 @@ type
   /// <remarks>
   /// Plain value record; no ownership.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Q.FindingsMap.pas) ?, declaration (DRagLint.Charts.Q.Hotspots.pas) ?, declaration (DRagLint.CLI.Coverage.pas) ?, DRagLint.Explorer.Overlay.AddCoverage (DRagLint.Explorer.Overlay.pas), DRagLint.Query.Metrics.NewRow (DRagLint.Query.Metrics.pas) (+30 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Q.FindingsMap, DRagLint.Charts.Q.Hotspots, DRagLint.CLI.Coverage, DRagLint.CLI.Metrics, DRagLint.Explorer.Overlay, DRagLint.Query.Metrics</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Q.FindingsMap.pas) ?, declaration (DRagLint.Charts.Q.Hotspots.pas) ?, declaration (DRagLint.CLI.Coverage.pas) ?, DRagLint.Explorer.Overlay.AddCoverage (DRagLint.Explorer.Overlay.pas), DRagLint.Query.Metrics.NewRow (DRagLint.Query.Metrics.pas) (+36 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.FindingsMap, DRagLint.Charts.Q.Hotspots, DRagLint.CLI.Coverage, DRagLint.CLI.CoverageVerb, DRagLint.CLI.Metrics, DRagLint.Explorer.Overlay, DRagLint.Query.Metrics, DRagLint.Report.RepairOrder</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TMetricRow = record
@@ -158,8 +158,8 @@ type
   /// <summary>A named place in the source: what a section row points at.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.Metrics.pas), DRagLint.Lint.DataClump.CollectDataClump (DRagLint.Lint.DataClump.pas), DRagLint.Lint.DataClump.ContractMandated (DRagLint.Lint.DataClump.pas), DRagLint.Lint.DataClump.FreeCarriers (DRagLint.Lint.DataClump.pas), DRagLint.Lint.DataClump.SiteSymbol (DRagLint.Lint.DataClump.pas) (+4 more)</para>
-  /// <para>Used in units: DRagLint.Lint.DataClump, DRagLint.Query.Metrics</para>
+  /// <para>Used by: declaration (DRagLint.Lint.SpeculativeGenerality.pas), DRagLint.Lint.DataClump.CollectDataClump (DRagLint.Lint.DataClump.pas), DRagLint.Lint.DataClump.ContractMandated (DRagLint.Lint.DataClump.pas), DRagLint.Lint.DataClump.FreeCarriers (DRagLint.Lint.DataClump.pas), DRagLint.Lint.DataClump.SiteSymbol (DRagLint.Lint.DataClump.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.Lint.DataClump, DRagLint.Lint.SpeculativeGenerality, DRagLint.Query.Metrics</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TMetricSite = record
@@ -178,7 +178,7 @@ type
   /// name; the routines have at least TMetricsOptions.ParamGroupMinRoutines DIFFERENT bare names
   /// (overloads, overrides and a declaration with its implementors count once).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.Metrics.pas), DRagLint.Lint.DataClump.FreeCarriers (DRagLint.Lint.DataClump.pas), DRagLint.Query.Metrics.CompareParamGroups (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.ParamGroupsJson (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.TMetricsLoader.BuildParamGroups (DRagLint.Query.Metrics.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Query.Metrics.pas), DRagLint.Lint.DataClump.FreeCarriers (DRagLint.Lint.DataClump.pas), DRagLint.Lint.DataClump.ScalarOrNodeShape (DRagLint.Lint.DataClump.pas), DRagLint.Query.Metrics.CompareParamGroups (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.ParamGroupsJson (DRagLint.Query.Metrics.pas) (+1 more)</para>
   /// <para>Used in units: DRagLint.Lint.DataClump, DRagLint.Query.Metrics</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -193,8 +193,8 @@ type
   /// Kind is 'interface' or 'class' (the kind of Base). Only ancestor references the
   /// index resolved are counted, so a heir in a unit outside the index is not seen.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.CompareSingleHeirs (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.SingleHeirsJson (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.TMetricsLoader.BuildSingleHeirs (DRagLint.Query.Metrics.pas)</para>
-  /// <para>Used in units: DRagLint.Query.Metrics</para>
+  /// <para>Used by: declaration (DRagLint.Query.Metrics.pas), DRagLint.Lint.SpeculativeGenerality.CollectSpeculativeGenerality (DRagLint.Lint.SpeculativeGenerality.pas), DRagLint.Lint.SpeculativeGenerality.IsExceptionBase (DRagLint.Lint.SpeculativeGenerality.pas), DRagLint.Lint.SpeculativeGenerality.IsLifetimeHandle (DRagLint.Lint.SpeculativeGenerality.pas), DRagLint.Lint.SpeculativeGenerality.IsSeamInterface (DRagLint.Lint.SpeculativeGenerality.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.Lint.SpeculativeGenerality, DRagLint.Query.Metrics</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSingleHeir = record
@@ -259,8 +259,8 @@ type
   /// then path; Folders by path (all case-insensitive). ParamGroups: most routines first, then
   /// most parameters, then the first parameter. SingleHeirs: by kind, then name.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.Metrics.pas) ?, DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas) ?, DRagLint.CLI.Metrics.WriteSections (DRagLint.CLI.Metrics.pas) ?, DRagLint.CLI.Metrics.WriteText (DRagLint.CLI.Metrics.pas) ?, DRagLint.Query.Metrics.TMetricsLoader.Run (DRagLint.Query.Metrics.pas) (+8 more)</para>
-  /// <para>Used in units: DRagLint.CLI.Coverage, DRagLint.CLI.Metrics, DRagLint.Lint.DataClump, DRagLint.Lint.SpeculativeGenerality, DRagLint.Query.Metrics</para>
+  /// <para>Used by: DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas) ?, DRagLint.CLI.CoverageVerb.Execute (DRagLint.CLI.CoverageVerb.pas) ?, DRagLint.CLI.CoverageVerb.Gather (DRagLint.CLI.CoverageVerb.pas), DRagLint.CLI.CoverageVerb.RoutineItems (DRagLint.CLI.CoverageVerb.pas) ?, DRagLint.Query.Metrics.TMetricsLoader.Run (DRagLint.Query.Metrics.pas) (+11 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Coverage, DRagLint.CLI.CoverageVerb, DRagLint.CLI.Metrics, DRagLint.Lint.DataClump, DRagLint.Query.Metrics, DRagLint.Report.RepairOrder</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TMetricsReport = record
@@ -287,7 +287,7 @@ type
 /// <returns>The default options.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.FindingsMap.TFindingsMap.LoadUnits (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.Charts.Q.Hotspots.Emit (DRagLint.Charts.Q.Hotspots.pas), DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas), DRagLint.CLI.TeamExport.ExportTeamBundle (DRagLint.CLI.TeamExport.pas) (+3 more)</para>
+/// <para>Called from: DRagLint.Charts.Q.FindingsMap.TFindingsMap.LoadUnits (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas), DRagLint.CLI.CoverageVerb.Gather (DRagLint.CLI.CoverageVerb.pas), DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas), DRagLint.CLI.TeamExport.ExportTeamBundle (DRagLint.CLI.TeamExport.pas) (+5 more)</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -302,13 +302,14 @@ function DefaultMetricsOptions: TMetricsOptions;
 /// <remarks>
 /// Not thread-safe; opens its own store and closes it before returning.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.FindingsMap.TFindingsMap.LoadUnits (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.Charts.Q.Hotspots.Emit (DRagLint.Charts.Q.Hotspots.pas), DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas), DRagLint.CLI.TeamExport.ExportTeamBundle (DRagLint.CLI.TeamExport.pas) (+3 more)</para>
-/// <para>Calls: DRagLint.Query.Metrics.TMetricsLoader.Create, DRagLint.Query.Metrics.TMetricsLoader.Run, System.SysUtils.Exception.Create/1, System.SysUtils.FileExists</para>
+/// <para>Called from: DRagLint.Charts.Q.FindingsMap.TFindingsMap.LoadUnits (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas), DRagLint.CLI.CoverageVerb.Gather (DRagLint.CLI.CoverageVerb.pas), DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas), DRagLint.CLI.TeamExport.ExportTeamBundle (DRagLint.CLI.TeamExport.pas) (+4 more)</para>
+/// <para>Calls: DRagLint.Query.Metrics.TMetricsLoader.Create, DRagLint.Query.Metrics.TMetricsLoader.Run, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.RaiseOuterException, System.SysUtils.FileExists</para>
 /// <para>Returns: LLoader.Run(pDbPath)</para>
-/// <para>Catches: EMetricsError (re-raise); Exception (raises EMetricsError)</para>
+/// <para>Catches: EMetricsError (re-raise); Exception (swallowed)</para>
 /// <seealso cref="DRagLint.Query.Metrics.TMetricsLoader.Create"/>
 /// <seealso cref="DRagLint.Query.Metrics.TMetricsLoader.Run"/>
 /// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.Exception.RaiseOuterException"/>
 /// <seealso cref="System.SysUtils.FileExists"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

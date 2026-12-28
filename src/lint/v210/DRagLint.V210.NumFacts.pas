@@ -77,8 +77,8 @@ type
   /// <remarks>
   /// Not thread-safe. Does not own the source, the tree or the store; must not outlive them.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.V210.NumFacts.NumFlowFilter (DRagLint.V210.NumFacts.pas), DRagLint.V210.NumFacts.TNumConstFlow.Apply (DRagLint.V210.NumFacts.pas), DRagLint.V210.NumRules.TNumScan.CheckCall (DRagLint.V210.NumRules.pas), DRagLint.V210.NumRules.TNumScan.CheckFloatLoop.Search (DRagLint.V210.NumRules.pas), DRagLint.V210.NumRules.TNumScan.CheckFloatLoop.Try1 (DRagLint.V210.NumRules.pas) (+17 more)</para>
-  /// <para>Used in units: DRagLint.V210.NumFacts, DRagLint.V210.NumRules</para>
+  /// <para>Used by: DRagLint.V210.NumFacts.NumFlowFilter (DRagLint.V210.NumFacts.pas), DRagLint.V210.NumFacts.TNumConstFlow.Apply (DRagLint.V210.NumFacts.pas), DRagLint.V210.NumRules.TNumScan.CheckCall (DRagLint.V210.NumRules.pas), DRagLint.V210.NumRules.TNumScan.CheckFloatLoop.Search (DRagLint.V210.NumRules.pas), DRagLint.V210.NumRules.TNumScan.CheckFloatLoop.Try1 (DRagLint.V210.NumRules.pas) (+23 more)</para>
+  /// <para>Used in units: DRagLint.V210.NumFacts, DRagLint.V210.NumRules, DRagLint.V290.TickCount, DRagLint.V311.ResultTests</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TNumUnit = class  // dl:ok high-response@185d -- REVIEWED 2026-12-20 RULENUM: one facade over the facts of a unit; its callers see eleven questions
@@ -210,7 +210,7 @@ implementation
 uses
   System.Math
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.Model
   , DRagLint.Lint.InReach  // dl:unit DRagLint.Lint.InReach accepted -- IN_LIBRARY is the argument of its IsHiddenFrom
   , DRagLint.Analysis.Cfg

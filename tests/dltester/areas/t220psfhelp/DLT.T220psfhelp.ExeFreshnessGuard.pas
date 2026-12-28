@@ -273,7 +273,6 @@ begin
 
     var MainRoot: string:= MainRootOf(Repo);
     var Runners: TArray<string>:= TDirectory.GetFiles(TPath.Combine(Repo, 'tests'), 'run_*.ps1', TSearchOption.soAllDirectories);
-    FRec.Add(ID_RUNNERS, Length(Runners) > 0, Format('%d run_*.ps1', [Length(Runners)]));
 
     var Targets: TDictionary<string, string>:= TDictionary<string, string>.Create;
     var Unresolved: Integer:= 0;
@@ -349,6 +348,8 @@ begin
               var M: TMatch:= TRegEx.Match(PL, '^autotest__(run_[A-Za-z0-9_]+)\t');  // dl:ok regex-created-in-loop@6fed -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
               if M.Success and not Live.ContainsKey(LowerCase(M.Groups[1].Value)) then Twinned.AddOrSetValue(LowerCase(M.Groups[1].Value), True);
             end;
+        { since 2.11 no script is left in tests\; the retired ones must still be known }
+        FRec.Add(ID_RUNNERS, Length(Runners) + Twinned.Count > 0, Format('%d run_*.ps1, %d retired', [Length(Runners), Twinned.Count]));
         var Num: Integer:= WithResolved + Twinned.Count;
         var Den: Integer:= Length(Runners) + Twinned.Count;
         FRec.Add(ID_FLOOR, FloorMet(Num, Den), Format('%d of %d = %d of %d PS runners + %d twinned; floor %d%%', [Num, Den, WithResolved, Length(Runners), Twinned.Count, FLOOR_PCT]));

@@ -62,14 +62,14 @@ const
 /// and its type may be reported -- the documented false-positive shape.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.Report, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.ScanFile, DRagLint.Lint.UnusedEnumValue.DeclaredTypeName, DRagLint.Lint.UnusedEnumValue.IsOrdinalFiller, Format, SameText, System.Generics.Collections.TDictionary.Add (+13 more)</para>
+/// <para>Calls: DeclaredTypeName, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.UnusedEnumValue.ArrayIndexText, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.BindSetTypes, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.EnumOfSignature, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.NameRangeMembers, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.Report (+39 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
-/// <para>Complexity: 14 (cyclomatic, outer body), 143 lines (full implementation)</para>
+/// <para>Complexity: 27 (cyclomatic, outer body), 315 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
 /// <seealso cref="DRagLint.Core.Model.TLintFinding.SortByLocation"/>
-/// <seealso cref="DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.Report"/>
-/// <seealso cref="DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.ScanFile"/>
+/// <seealso cref="DRagLint.Lint.UnusedEnumValue.ArrayIndexText"/>
+/// <seealso cref="DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.BindSetTypes"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectUnusedEnumValue(const AStore: ISymbolStore): TArray<TLintFinding>;
@@ -83,8 +83,9 @@ function CollectUnusedEnumValue(const AStore: ISymbolStore): TArray<TLintFinding
 /// Shared by unused-enum-value and enum-ordinal-persisted (DUPCODE-LEGACY, 1.41):
 /// both match a typed symbol to an enum type by this name. Pure string function.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted (DRagLint.Lint.EnumOrdinalPersisted.pas), DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue (DRagLint.Lint.UnusedEnumValue.pas)</para>
+/// <para>Called from: DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted (DRagLint.Lint.EnumOrdinalPersisted.pas), DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.BindSetTypes (DRagLint.Lint.UnusedEnumValue.pas), DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.EnumOfSignature (DRagLint.Lint.UnusedEnumValue.pas), DRagLint.Lint.UnusedEnumValue.SetElementName (DRagLint.Lint.UnusedEnumValue.pas)</para>
 /// <para>Calls: Copy, Pos, System.SysUtils.CharInSet/2, System.SysUtils.LastDelimiter, System.SysUtils.TrimLeft</para>
+/// <para>Effect-free (proven)</para>
 /// <seealso cref="System.SysUtils.CharInSet"/>
 /// <seealso cref="System.SysUtils.LastDelimiter"/>
 /// <seealso cref="System.SysUtils.TrimLeft"/>
@@ -146,9 +147,9 @@ begin
   var P: Integer:= Pos(AWord, AText);
   while P > 0 do
   begin
-    var Before: Boolean:= (P = 1) or not CharInSet(AText[P - 1], ['a'..'z', '0'..'9', '_']);
+    var Before: Boolean:= (P = 1) or not IsNameChar(AText[P - 1]);
     var AfterIx: Integer:= P + Length(AWord);
-    var After: Boolean:= (AfterIx > Length(AText)) or not CharInSet(AText[AfterIx], ['a'..'z', '0'..'9', '_']);
+    var After: Boolean:= (AfterIx > Length(AText)) or not IsNameChar(AText[AfterIx]);
     if Before and After then Exit(True);
     P:= Pos(AWord, AText, P + 1);
   end;
@@ -213,7 +214,7 @@ begin
   Between:= Trim(Between);
   if not Between.StartsWith(RANGE_DOTS) then Exit(False);
   for var C: Char in Between do
-    if not CharInSet(C, ['.', ' ', #9, '_', '0'..'9', 'A'..'Z', 'a'..'z']) then Exit(False);
+    if not (IsNameChar(C) or CharInSet(C, [' ', '.', #9])) then Exit(False);
   Result:= True;
 end;
 
@@ -227,7 +228,7 @@ begin
   if I > 0 then S:= Copy(S, I + 1, MaxInt);
   S:= TrimLeft(S);
   I:= 1;
-  while (I <= Length(S)) and CharInSet(S[I], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Inc(I);
+  while (I <= Length(S)) and (IsNameChar(S[I]) or (S[I] = '.')) do Inc(I);
   Result:= Copy(S, 1, I - 1);
   I:= LastDelimiter('.', Result);
   if I > 0 then Result:= Copy(Result, I + 1, MaxInt);

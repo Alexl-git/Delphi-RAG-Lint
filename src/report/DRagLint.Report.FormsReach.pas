@@ -203,7 +203,7 @@ implementation
 uses
   System.IOUtils,
   System.Math,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   FireDAC.Comp.Client,
   FireDAC.Stan.Param,
   DRagLint.Core.Encoding;

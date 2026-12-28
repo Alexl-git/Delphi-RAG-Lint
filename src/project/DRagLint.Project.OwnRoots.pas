@@ -31,10 +31,11 @@ type
   /// Value type; copy freely. Immutable after Load. Thread-safe to
   /// share for reading.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.OwnFilter.pas) ?, [drag-lint]declaration (DRagLint.Project.OwnRoots.pas) ?, [drag-lint]declaration (DRagLint.Refactor.ExtractInterface.pas) ?, [drag-lint]declaration (DRagLint.Refactor.NarrowParam.pas) ?, [drag-lint]declaration (DRagLint.Refactor.RedundantCast.pas) ?, [drag-lint]DRagLint.CLI.BuildSkippedThirdPartyLines (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.MechanisabilityGate (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ResolveSelection (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.CycleFix.RunAllSelected (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RunCycleFixGroups (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RunHubSurfaceFix (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas),
-  /// [drag-lint]DRagLint.CLI.DoSelfTestOwnRoots (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.GroupKeyFor (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.OwnRootsDefaultNote (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ReconcileSuggestedFix (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.SelfTestOwnRootsExclude (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.WriteReconcileSuggestedFixes (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Doc.Batch.FilterToOwnRoots (DRagLint.Doc.Batch.pas), [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentUnit (DRagLint.Doc.Batch.pas), [drag-lint]DRagLint.Project.OwnRoots.TOwnRoots.Load (DRagLint.Project.OwnRoots.pas), [drag-lint]DRagLint.Refactor.ExtractInterface.TIfacePlanner.Create (DRagLint.Refactor.ExtractInterface.pas), [drag-lint]DRagLint.Refactor.LazyInit.PlanSection (DRagLint.Refactor.LazyInit.pas) ?, [drag-lint]DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas),
-  /// [drag-lint]DRagLint.Refactor.NarrowParam.TNarrowPlanner.Create (DRagLint.Refactor.NarrowParam.pas), [drag-lint]DRagLint.Refactor.RedundantCast.TCastPlanner.Create (DRagLint.Refactor.RedundantCast.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.CycleFix, DRagLint.Doc.Batch, DRagLint.Lint.OwnFilter, DRagLint.Project.OwnRoots, DRagLint.Refactor.ExtractInterface, DRagLint.Refactor.LazyInit, DRagLint.Refactor.NarrowParam, DRagLint.Refactor.RedundantCast</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.OldPrograms.pas) ?, [drag-lint]declaration (DRagLint.CLI.Support.pas) ?, [drag-lint]declaration (DRagLint.Lint.OwnFilter.pas) ?, [drag-lint]declaration (DRagLint.Project.OwnRoots.pas) ?, [drag-lint]declaration (DRagLint.Query.DocCoverage.pas) ?, [drag-lint]declaration (DRagLint.Refactor.ExtractInterface.pas) ?, [drag-lint]declaration (DRagLint.Refactor.NarrowParam.pas) ?, [drag-lint]declaration (DRagLint.Refactor.RedundantCast.pas) ?, [drag-lint]declaration (DRagLint.Report.CodeLists.pas) ?, [drag-lint]DRagLint.CLI.CodeList.ReadAnswer (DRagLint.CLI.CodeList.pas), [drag-lint]DRagLint.CLI.CycleFix.MechanisabilityGate (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.ResolveSelection (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.CycleFix.RunAllSelected (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.RunCycleFixGroups (DRagLint.CLI.CycleFix.pas) ?,
+  /// [drag-lint]DRagLint.CLI.CycleFix.RunHubSurfaceFix (DRagLint.CLI.CycleFix.pas) ?, [drag-lint]DRagLint.CLI.DocCoverage.Measure (DRagLint.CLI.DocCoverage.pas), [drag-lint]DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas), [drag-lint]DRagLint.CLI.ExtractSuperclass.Judge (DRagLint.CLI.ExtractSuperclass.pas), [drag-lint]DRagLint.CLI.FormCheck.OptionsOf (DRagLint.CLI.FormCheck.pas), [drag-lint]DRagLint.CLI.FormProject.TFormProject.OwnFiles (DRagLint.CLI.FormProject.pas), [drag-lint]DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.WriteReconcileSuggestedFixes (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.BuildSkippedThirdPartyLines (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.GroupKeyFor (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.OwnRootsDefaultNote (DRagLint.CLI.LintRun.pas) ?,
+  /// [drag-lint]DRagLint.CLI.LintRun.UnitNotInLibraryFindings (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.OldPrograms.LoneProgramNote (DRagLint.CLI.OldPrograms.pas) ?, [drag-lint]DRagLint.CLI.OldPrograms.ScopeOldProgram (DRagLint.CLI.OldPrograms.pas) ?, [drag-lint]DRagLint.CLI.OtherVerbs.ChangeSignatureRequestOf (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoSelfTestOwnRoots (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.SelfTestOwnRootsExclude (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.Support.ReconcileSuggestedFix (DRagLint.CLI.Support.pas) ?, [drag-lint]DRagLint.Doc.Batch.FilterToOwnRoots (DRagLint.Doc.Batch.pas), [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentUnit (DRagLint.Doc.Batch.pas), [drag-lint]DRagLint.Project.OwnRoots.TOwnRoots.Load (DRagLint.Project.OwnRoots.pas), [drag-lint]DRagLint.Query.DocCoverage.DocSurface (DRagLint.Query.DocCoverage.pas) ?,
+  /// [drag-lint]DRagLint.Query.DocCoverage.TOwnFiles.Create (DRagLint.Query.DocCoverage.pas) ?, [drag-lint]DRagLint.Refactor.ExtractInterface.TIfacePlanner.Create (DRagLint.Refactor.ExtractInterface.pas), [drag-lint]DRagLint.Refactor.LazyInit.PlanSection (DRagLint.Refactor.LazyInit.pas) ?, [drag-lint]DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas), [drag-lint]DRagLint.Refactor.NarrowParam.TNarrowPlanner.Create (DRagLint.Refactor.NarrowParam.pas), [drag-lint]DRagLint.Refactor.RedundantCast.TCastPlanner.Create (DRagLint.Refactor.RedundantCast.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.CodeList, [drag-lint]DRagLint.CLI.CycleFix, [drag-lint]DRagLint.CLI.DocCoverage, [drag-lint]DRagLint.CLI.DocVerbs, [drag-lint]DRagLint.CLI.ExtractSuperclass, [drag-lint]DRagLint.CLI.FormCheck, [drag-lint]DRagLint.CLI.FormProject, [drag-lint]DRagLint.CLI.IndexRun, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.CLI.OldPrograms, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.CLI.Support, [drag-lint]DRagLint.Doc.Batch, [drag-lint]DRagLint.Lint.OwnFilter, [drag-lint]DRagLint.Project.OwnRoots, [drag-lint]DRagLint.Query.DocCoverage, [drag-lint]DRagLint.Refactor.ExtractInterface, [drag-lint]DRagLint.Refactor.LazyInit, [drag-lint]DRagLint.Refactor.NarrowParam, [drag-lint]DRagLint.Refactor.RedundantCast, [drag-lint]DRagLint.Report.CodeLists</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOwnRoots = record
@@ -65,18 +66,17 @@ type
     /// however an own root nests. A non-array "excludeRoots", or one covering
     /// every own root, is an Error for the same reason.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.CycleFix.ResolveSelection (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestOwnRoots (DRagLint.CLI.pas) (+8 more)</para>
-    /// <para>Calls: Default, DRagLint.Project.OwnRoots.AllUnder, DRagLint.Project.OwnRoots.NormalizeDir, DRagLint.Project.OwnRoots.ResolveEntries, System.JSON.TJSONArray.GetCount, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, TJSONArray, TJSONObject</para>
+    /// <para>Called from: DRagLint.CLI.CodeList.ReadAnswer (DRagLint.CLI.CodeList.pas), DRagLint.CLI.CycleFix.ResolveSelection (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.DocCoverage.Measure (DRagLint.CLI.DocCoverage.pas), DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.ExtractSuperclass.Judge (DRagLint.CLI.ExtractSuperclass.pas) (+14 more)</para>
+    /// <para>Calls: Default, DRagLint.Core.Encoding.TSourceFile.ReadSettings, DRagLint.Core.JsonFile.SettledFileExists, DRagLint.Project.OwnRoots.AllUnder, DRagLint.Project.OwnRoots.NormalizeDir, DRagLint.Project.OwnRoots.ResolveEntries, System.JSON.TJSONArray.GetCount, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, TJSONArray, TJSONObject</para>
     /// <para>Returns: Default(TOwnRoots)</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 76 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
-    /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadSettings"/>
+    /// <seealso cref="DRagLint.Core.JsonFile.SettledFileExists"/>
     /// <seealso cref="DRagLint.Project.OwnRoots.AllUnder"/>
     /// <seealso cref="DRagLint.Project.OwnRoots.NormalizeDir"/>
     /// <seealso cref="DRagLint.Project.OwnRoots.ResolveEntries"/>
-    /// <seealso cref="System.JSON.TJSONArray.GetCount"/>
-    /// <seealso cref="System.JSON.TJSONObject.GetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Load(const AAnchorDir: string): TOwnRoots; static;
@@ -90,7 +90,7 @@ type
     /// DRagLint.Storage.FileMembership.NormalizeForLookup: forward slashes
     /// folded to backslashes, compared case-insensitively.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.CycleFix.MechanisabilityGate (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestOwnRoots (DRagLint.CLI.pas), DRagLint.CLI.ReconcileSuggestedFix (DRagLint.CLI.pas), DRagLint.CLI.SelfTestOwnRootsExclude (DRagLint.CLI.pas) (+7 more)</para>
+    /// <para>Called from: DRagLint.CLI.CycleFix.MechanisabilityGate (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.ExtractSuperclass.Judge (DRagLint.CLI.ExtractSuperclass.pas), DRagLint.CLI.FormCheck.OptionsOf (DRagLint.CLI.FormCheck.pas), DRagLint.CLI.FormProject.TFormProject.OwnFiles (DRagLint.CLI.FormProject.pas) (+15 more)</para>
     /// <para>Calls: DRagLint.Project.OwnRoots.UnderAny, System.StrUtils.StartsText, System.SysUtils.ExpandFileName, System.SysUtils.StringReplace</para>
     /// <para>Returns: True; False</para>
     /// <para>Reads: FActive, FExcludes, FRoots</para>
@@ -99,7 +99,7 @@ type
     /// <seealso cref="System.StrUtils.StartsText"/>
     /// <seealso cref="System.SysUtils.ExpandFileName"/>
     /// <seealso cref="System.SysUtils.StringReplace"/>
-    /// <seealso cref="DRagLint.Project.OwnRoots.TOwnRoots.Load"/>
+    /// <seealso cref="DRagLint.Project.OwnRoots.TOwnRoots.AddRoots"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsOurs(const AFilePath: string): Boolean;
@@ -133,7 +133,7 @@ type
 /// property of the path, so no manifest lookup and no CWD-sensitive config
 /// discovery is needed to find a project's declaration.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoDocumentAll (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), DRagLint.CLI.DoNarrowParam (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestOwnRoots (DRagLint.CLI.pas), DRagLint.CLI.IfdefProjectFile (DRagLint.CLI.pas) (+7 more)</para>
+/// <para>Called from: DRagLint.CLI.CodeList.ReadAnswer (DRagLint.CLI.CodeList.pas), DRagLint.CLI.DocCoverage.Measure (DRagLint.CLI.DocCoverage.pas), DRagLint.CLI.DocVerbs.DoDocumentAll (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.DocVerbs.DoDocumentUnit (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.FormCheck.OptionsOf (DRagLint.CLI.FormCheck.pas) (+13 more)</para>
 /// <para>Calls: System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.SameText/2, System.SysUtils.StringReplace</para>
 /// <para>Returns: ''; ExtractFileDir(Dir)</para>
 /// <para>Pure</para>

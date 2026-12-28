@@ -19,7 +19,7 @@ interface
 uses
   System.SysUtils,
   System.Generics.Collections,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,
   DRagLint.Analysis.Cfg,

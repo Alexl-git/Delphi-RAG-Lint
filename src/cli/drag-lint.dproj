@@ -118,6 +118,7 @@
         <DCCReference Include="..\core\DRagLint.Core.Interfaces.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Encoding.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.DelphiName.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.NameRegEx.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.RuleFiles.pas"/>
         <DCCReference Include="..\core\DRagLint.Wiring.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Indexer.pas"/>
@@ -227,6 +228,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.MissingUses.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UnusedEnumValue.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UnusedGlobal.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.PackagedUnits.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.DataModuleFormGlobal.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ParamTooWide.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.InReach.pas"/>
@@ -245,6 +247,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.SwitchGroups.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.AncestorNotInProject.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UsesAudit.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.DirectiveNames.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.RuleCache.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Autofix.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixProof.pas"/>
@@ -377,6 +380,7 @@
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.EnumOrdinalCast.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.DisallowedChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.ModernizeChecks.pas"/>
+        <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.OncePerCause.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.OwnershipChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.BoundsNilChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.ExceptionThreadChecks.pas"/>

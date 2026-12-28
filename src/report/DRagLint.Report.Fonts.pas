@@ -187,7 +187,7 @@ uses
 , System.Math
 , System.Generics.Collections
 , System.Generics.Defaults
-, System.RegularExpressions
+, System.RegularExpressions, DRagLint.Core.NameRegEx
 , Winapi.Windows
 , DRagLint.Core.Encoding
 , DRagLint.Core.Model
@@ -644,7 +644,7 @@ procedure BuildUnits(var pReport: TFontReport);
 
   procedure Count(var pUnit: TFontUnitRow; const pFont: string);
   begin
-    for var I:= 0 to High(pUnit.Fonts) do  // dl:ok index-loop-to-for-in@2b40 -- 2026-12-24 FONTS27: the loop writes the element, for-in gives a copy
+    for var I:= 0 to High(pUnit.Fonts) do  // 2026-12-24 FONTS27: the loop writes the element, for-in gives a copy
       if pUnit.Fonts[I].Name = pFont then
       begin
         Inc(pUnit.Fonts[I].Places);

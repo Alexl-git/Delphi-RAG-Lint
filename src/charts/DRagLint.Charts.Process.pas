@@ -25,8 +25,8 @@ type
   /// <summary>What a captured child process produced.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Process.pas), DRagLint.Charts.Dot.DotMessages (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.DotRun (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.MeasureLayout (DRagLint.Charts.Dot.pas), DRagLint.Charts.Pairs.AskEngine (DRagLint.Charts.Pairs.pas) (+8 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Dot, DRagLint.Charts.Pairs, DRagLint.Charts.Process, DRagLint.Charts.Q.FindingsMap, DRagLint.MCP.ClientConfig, DRagLint.MCP.CliTools, DRagLint.Site.Chart</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Process.pas), DRagLint.Charts.Dot.DotMessages (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.DotRun (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.MeasureLayout (DRagLint.Charts.Dot.pas), DRagLint.Charts.Pairs.AskEngine (DRagLint.Charts.Pairs.pas) (+10 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Dot, DRagLint.Charts.Pairs, DRagLint.Charts.Process, DRagLint.MCP.ClientConfig, DRagLint.MCP.CliTools, DRagLint.Report.FindingsSource, DRagLint.Site.Chart</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TProcessResult = record
@@ -55,13 +55,14 @@ type
 /// Only the child itself is terminated on timeout, not grandchildren it started. Safe to call
 /// from any thread; holds no shared state.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Dot.DotRun (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.MeasureLayout (DRagLint.Charts.Dot.pas), DRagLint.Charts.Pairs.AskEngine (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Q.FindingsMap.TFindingsMap.RunLintAll (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.MCP.CliTools.RunVerb (DRagLint.MCP.CliTools.pas) (+2 more)</para>
-/// <para>Calls: CreateFile, CreatePipe, CreateProcessW, DRagLint.Charts.Process.CloseIfOpen, DRagLint.Charts.Process.Decode, DRagLint.Charts.Process.DrainPipe, FillChar, GetExitCodeProcess, Integer, PChar (+6 more)</para>
+/// <para>Called from: DRagLint.Charts.Dot.DotRun (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.MeasureLayout (DRagLint.Charts.Dot.pas), DRagLint.Charts.Pairs.AskEngine (DRagLint.Charts.Pairs.pas), DRagLint.MCP.ClientConfig.RunStep (DRagLint.MCP.ClientConfig.pas), DRagLint.MCP.CliTools.RunVerb (DRagLint.MCP.CliTools.pas) (+2 more)</para>
+/// <para>Calls: CreateFile, CreatePipe, CreateProcessW, DRagLint.Charts.Process.CloseIfOpen, DRagLint.Charts.Process.Decode, DRagLint.Charts.Process.DrainPipe, DRagLint.Charts.Process.TellLines, FillChar, GetExitCodeProcess, GetTickCount64 (+8 more)</para>
 /// <para>Returns: False; True</para>
-/// <para>Complexity: 13 (cyclomatic, outer body), 96 lines (full implementation)</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 99 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Process.CloseIfOpen"/>
 /// <seealso cref="DRagLint.Charts.Process.Decode"/>
 /// <seealso cref="DRagLint.Charts.Process.DrainPipe"/>
+/// <seealso cref="DRagLint.Charts.Process.TellLines"/>
 /// <seealso cref="System.Classes.TBytesStream.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -75,7 +76,7 @@ function RunCapture(const pCommandLine, pWorkDir: string; pTimeoutMs: Cardinal;
 /// <remarks>
 /// Pure; thread-safe. Lives beside RunCapture, whose command line it builds.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Pairs.AskEngine (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Q.FindingsMap.TFindingsMap.RunLintAll (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.MCP.ClientConfig.EngineCommand (DRagLint.MCP.ClientConfig.pas), DRagLint.MCP.ClientConfig.RunInitVerbFromCommandLine (DRagLint.MCP.ClientConfig.pas), DRagLint.Site.Chart.RunBatch (DRagLint.Site.Chart.pas)</para>
+/// <para>Called from: DRagLint.Charts.Pairs.AskEngine (DRagLint.Charts.Pairs.pas), DRagLint.MCP.ClientConfig.EngineCommand (DRagLint.MCP.ClientConfig.pas), DRagLint.MCP.ClientConfig.RunInitVerbFromCommandLine (DRagLint.MCP.ClientConfig.pas), DRagLint.Report.FindingsSource.RunLintAllFindings (DRagLint.Report.FindingsSource.pas), DRagLint.Site.Chart.RunBatch (DRagLint.Site.Chart.pas)</para>
 /// <para>Calls: System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Append/2, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>

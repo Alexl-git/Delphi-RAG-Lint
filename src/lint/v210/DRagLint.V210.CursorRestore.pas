@@ -26,6 +26,7 @@ function CheckCursorRestore(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
   , TreeSitter
@@ -99,7 +100,7 @@ end;
 { True when the text before an `exit` ends a word or is a keyword: the key has no blanks, `ifbadthenexit;`. }
 function WordEnds(const ABefore: string): Boolean;
 begin
-  Result:= (ABefore = '') or not CharInSet(ABefore[Length(ABefore)], ['a'..'z', '0'..'9', '_']);
+  Result:= (ABefore = '') or not IsNameChar(ABefore[Length(ABefore)]);
   for var LWord: string in ['then', 'else', 'do', 'begin'] do Result:= Result or ABefore.EndsWith(LWord);
 end;
 
@@ -111,7 +112,7 @@ begin
   while (LAt > 0) and not Result do
   begin
     var LEnd: Integer:= LAt + Length(EXIT_WORD);
-    Result:= WordEnds(AKey.Substring(0, LAt - 1)) and ((LEnd > Length(AKey)) or not CharInSet(AKey[LEnd], ['a'..'z', '0'..'9', '_']));
+    Result:= WordEnds(AKey.Substring(0, LAt - 1)) and ((LEnd > Length(AKey)) or not IsNameChar(AKey[LEnd]));
     LAt:= PosEx(EXIT_WORD, AKey, LAt + 1);
   end;
 end;

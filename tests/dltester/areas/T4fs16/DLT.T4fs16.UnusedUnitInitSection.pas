@@ -47,7 +47,7 @@ const
     'initialization'#10'  GFlag2 := False;'#10#10'finalization'#10'  GFlag2 := True;'#10#10'end.'#10;
   SrcFdac = 'unit FireDAC.Stan.Def;'#10#10'interface'#10#10'procedure DefExport;'#10#10'implementation'#10#10'procedure RegisterDriver;'#10'begin'#10'end;'#10#10'procedure DefExport;'#10'begin'#10'end;'#10#10 +
     'initialization'#10'  RegisterDriver;'#10#10'end.'#10;
-  SrcHost = 'unit uHost;'#10#10'interface'#10#10'uses'#10'  uIdleInit, uRegInit, uFinInit, FireDAC.Stan.Def;'#10#10'implementation'#10#10'end.'#10;
+  SrcHost = 'unit uHost;'#10#10'interface'#10#10'uses'#10'  uIdleInit, uRegInit, uFinInit, FireDAC.Stan.Def;'#10#10'const'#10'  HOST = 1;'#10#10'implementation'#10#10'end.'#10;
 
 /// <summary>The runner's Run-Lint: lint-all over the project DB (+ the library DB when given), the report lines that name unused-unit-in-uses.</summary>
 function RunLint(pFx: TC4Fx; const pLibDb, pPrjDb, pTag: string): TArray<string>;

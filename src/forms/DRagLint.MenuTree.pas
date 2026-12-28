@@ -296,13 +296,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.MenuTree.TMenuTree.CollectLeaves (DRagLint.MenuTree.pas), DRagLint.MenuTree.TMenuTree.Leaves (DRagLint.MenuTree.pas)</para>
-    /// <para>Calls: Default, DRagLint.MenuTree.TMenuNode.Children, DRagLint.MenuTree.TMenuNode.DisplayCaption, DRagLint.MenuTree.TMenuNode.IsLeaf, DRagLint.MenuTree.TMenuTree.CollectLeaves, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: Default, DRagLint.MenuTree.TMenuNode.Children, DRagLint.MenuTree.TMenuNode.DisplayCaption, DRagLint.MenuTree.TMenuNode.IsLeaf, DRagLint.MenuTree.TMenuTree.CollectLeaves, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.MenuTree.TMenuNode.Children"/>
     /// <seealso cref="DRagLint.MenuTree.TMenuNode.DisplayCaption"/>
     /// <seealso cref="DRagLint.MenuTree.TMenuNode.IsLeaf"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CollectLeaves(pNode: TMenuNode; const pPrefix: string; pExternal: Boolean; pRoot: TMenuNode; pAcc: TList<TMenuLeaf>);
@@ -378,14 +378,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.MenuTree.TWalkCore.LinkOwnerNode (DRagLint.MenuTree.pas), DRagLint.MenuTree.TWalkCore.Parenting (DRagLint.MenuTree.pas)</para>
-    /// <para>Calls: DRagLint.MenuTree.TMenuNode.Create, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.MenuTree.TMenuNode.Create, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.SameText/2</para>
     /// <para>Returns: TMenuNode.Create(mnkExternalRoot, pIdent, pSource)</para>
     /// <para>Reads: FExternal</para>
     /// <seealso cref="DRagLint.MenuTree.TMenuNode.Create"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ExternalRoot(const pIdent, pSource: string; const pIdentPath: string = ''): TMenuNode;
@@ -456,13 +456,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.MenuDrift.ComputeMenuDrift (DRagLint.MenuDrift.pas), DRagLint.MenuTree.TMenuTree.ToPaths (DRagLint.MenuTree.pas)</para>
-    /// <para>Calls: DRagLint.MenuTree.TMenuNode.DisplayCaption, DRagLint.MenuTree.TMenuTree.CollectLeaves, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.ToArray</para>
+    /// <para>Calls: DRagLint.MenuTree.TMenuNode.DisplayCaption, DRagLint.MenuTree.TMenuTree.CollectLeaves, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.Generics.Collections.TList.ToArray</para>
     /// <para>Reads: FRoots, FExternal</para>
     /// <seealso cref="DRagLint.MenuTree.TMenuNode.DisplayCaption"/>
     /// <seealso cref="DRagLint.MenuTree.TMenuTree.CollectLeaves"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Leaves: TArray<TMenuLeaf>;
@@ -488,12 +488,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Workspace.DoMenuTree (DRagLint.CLI.Workspace.pas)</para>
-    /// <para>Calls: DRagLint.MenuTree.TMenuTree.ToText.Emit, MenuConfidenceName, MenuKindName, StringOfChar, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+    /// <para>Calls: DRagLint.MenuTree.TMenuTree.ToText.Emit, MenuConfidenceName, MenuKindName, StringOfChar, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Reads: FRoots, FExternal, FNotes</para>
     /// <seealso cref="DRagLint.MenuTree.TMenuTree.ToText.Emit"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -506,13 +506,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Workspace.DoMenuTree (DRagLint.CLI.Workspace.pas)</para>
-    /// <para>Calls: DateToISO8601, DRagLint.MenuTree.NodeJson, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.Now</para>
+    /// <para>Calls: DateToISO8601, DRagLint.Core.JsonFile.JsonDocText, DRagLint.MenuTree.NodeJson, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.Now</para>
     /// <para>Reads: FRoots, FExternal, FNotes</para>
+    /// <seealso cref="DRagLint.Core.JsonFile.JsonDocText"/>
     /// <seealso cref="DRagLint.MenuTree.NodeJson"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
-    /// <seealso cref="System.JSON.TJSONAncestor.Format"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ToJson(const pEngine, pProject, pDb: string): string;
@@ -625,11 +625,12 @@ function MenuCaptionKey(const pCaption: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.MenuDrift.MenuFormPathKey (DRagLint.MenuDrift.pas)</para>
-/// <para>Calls: DRagLint.MenuTree.MenuCaptionKey, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
+/// <para>Calls: DRagLint.MenuTree.MenuCaptionKey, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TStringHelper.Join/2</para>
 /// <seealso cref="DRagLint.MenuTree.MenuCaptionKey"/>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <seealso cref="System.Generics.Collections.TList.Create"/>
 /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MenuPathKey(const pPath: string): string;

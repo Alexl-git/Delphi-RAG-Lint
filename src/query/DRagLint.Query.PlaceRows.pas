@@ -22,7 +22,7 @@ type
   /// <summary>A set of places.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.PlaceRows.pas), DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas), DRagLint.Query.PlaceRows.ParsePlaces (DRagLint.Query.PlaceRows.pas) (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.Query.PlaceRows.pas), DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQueryText (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.UsesVerbs.DoFindUnit (DRagLint.CLI.UsesVerbs.pas), DRagLint.Query.PlaceRows.ParsePlaces (DRagLint.Query.PlaceRows.pas) (+1 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSearchPlaces = set of TSearchPlace;
@@ -30,8 +30,8 @@ type
   /// <summary>One repository row of `query --name`: a field (repo-field) or a table (repo-table) of the repository copy.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.CLI.DoQuery (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PrintSymbols (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.SymbolsJsonSource (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.PrintRepoRowsText (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.RepoNameRowJson (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.RepoNameRows (DRagLint.Query.PlaceRows.pas), [drag-lint]DRagLint.Query.PlaceRows.RepoNameRowText (DRagLint.Query.PlaceRows.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Query.PlaceRows</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas) ?, [drag-lint]DRagLint.CLI.QueryVerbs.PrintSymbols (DRagLint.CLI.QueryVerbs.pas) ?, [drag-lint]DRagLint.CLI.QueryVerbs.SymbolsJsonSource (DRagLint.CLI.QueryVerbs.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.PrintRepoRowsText (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.RepoNameRowJson (DRagLint.Query.PlaceRows.pas) ?, [drag-lint]DRagLint.Query.PlaceRows.RepoNameRows (DRagLint.Query.PlaceRows.pas), [drag-lint]DRagLint.Query.PlaceRows.RepoNameRowText (DRagLint.Query.PlaceRows.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.QueryVerbs, [drag-lint]DRagLint.Query.PlaceRows</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRepoNameRow = record
@@ -55,7 +55,7 @@ type
 /// <returns>False when a value is unknown or the list names none; the caller prints the usage error and exits 2.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQueryText (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.UsesVerbs.DoFindUnit (DRagLint.CLI.UsesVerbs.pas)</para>
 /// <para>Calls: Include, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: pPlaces (out)</para>
@@ -70,7 +70,7 @@ function ParsePlaces(const pList: string; out pPlaces: TSearchPlaces): Boolean;
 /// <returns>The one-line ERROR text; the caller prints it and exits 2.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQueryText (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.UsesVerbs.DoFindUnit (DRagLint.CLI.UsesVerbs.pas)</para>
 /// <para>Returns: 'ERROR: --place accepts library, project, repository'</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -83,11 +83,13 @@ function PlaceUsageError: string;
 /// <returns>spLibrary for one of pLibraries and for a library-*.sqlite file name, else spProject.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQuery.NotePlace (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas), DRagLint.MCP.CliTools.DbSwitches (DRagLint.MCP.CliTools.pas) (+2 more)</para>
-/// <para>Calls: System.StrUtils.StartsText, System.SysUtils.ExtractFileName</para>
-/// <para>Returns: if StartsText(LIBRARY_DB_PREFIX, ExtractFileName(pDb)) then spLibrary</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQuery.NotePlace (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQueryText (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.UsesVerbs.DoFindUnit (DRagLint.CLI.UsesVerbs.pas), DRagLint.MCP.CliTools.DbSwitches (DRagLint.MCP.CliTools.pas) (+3 more)</para>
+/// <para>Calls: System.StrUtils.StartsText, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileName, System.SysUtils.SameText/2</para>
+/// <para>Returns: if StartsText(LIBRARY_DB_PREFIX, ExtractFileName(pDb)) then spLibrary; spLibrary</para>
 /// <seealso cref="System.StrUtils.StartsText"/>
+/// <seealso cref="System.SysUtils.ExpandFileName"/>
 /// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlaceOfDb(const pDb: string; const pLibraries: TArray<string> = nil): TSearchPlace;
@@ -97,7 +99,7 @@ function PlaceOfDb(const pDb: string; const pLibraries: TArray<string> = nil): T
 /// <returns>The lower-case word printed after place= and accepted by --place.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery.NotePlace (DRagLint.CLI.pas), DRagLint.CLI.DoQuery.PlaceOrderRows (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQuery.NotePlace (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQuery.PlaceOrderRows (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQueryText (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.UsesVerbs.DoFindUnit (DRagLint.CLI.UsesVerbs.pas)</para>
 /// <para>Returns: PLACE_TEXTS[pPlace]</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -109,7 +111,7 @@ function PlaceName(pPlace: TSearchPlace): string;
 /// <returns>The indexes of pPlaces in print order.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoQuery.PlaceOrderRows (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQuery.PlaceOrderRows (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQueryText (DRagLint.CLI.QueryVerbs.pas)</para>
 /// <para>Calls: System.SysUtils.SameText/2</para>
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
@@ -124,15 +126,15 @@ function PlaceSortOrder(const pPlaces: TArray<string>): TArray<Integer>;
 /// <remarks>
 /// Read-only; any failure to open or read the copy answers no rows.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Query.PlaceRows.FirstProjectDb, DRagLint.Query.PlaceRows.KindListed, DRagLint.Query.PlaceRows.RepoPathOf, DRagLint.Query.PlaceRows.WithCopy, Pos, System.SysUtils.Trim</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.Query.PlaceRows.FirstProjectDb, DRagLint.Query.PlaceRows.KindListed, DRagLint.Query.PlaceRows.RepoPathOf, DRagLint.Query.PlaceRows.WithCopy, DRagLint.Sql.WideBind.OpenWide, Pos, System.SysUtils.Trim</para>
 /// <para>Returns: nil; Rows</para>
 /// <para>SQL: reads CONCEPT_FIELDS</para>
 /// <seealso cref="DRagLint.Query.PlaceRows.FirstProjectDb"/>
 /// <seealso cref="DRagLint.Query.PlaceRows.KindListed"/>
 /// <seealso cref="DRagLint.Query.PlaceRows.RepoPathOf"/>
 /// <seealso cref="DRagLint.Query.PlaceRows.WithCopy"/>
-/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="DRagLint.Sql.WideBind.OpenWide"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RepoNameRows(const pDbs: TArray<string>; const pName, pKinds: string): TArray<TRepoNameRow>;
@@ -147,8 +149,8 @@ function RepoNameRows(const pDbs: TArray<string>; const pName, pKinds: string): 
 /// <returns>String-literal matches with Source = repo, StartLine = 0 and FilePath = the repository file.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoQueryText (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Query.PlaceRows.EscapeLike, DRagLint.Query.PlaceRows.FirstProjectDb, DRagLint.Query.PlaceRows.KindListed, DRagLint.Query.PlaceRows.RepoPathOf, DRagLint.Query.PlaceRows.WithCopy, System.Classes.TStrings.SetTextStr, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.Split/2, System.SysUtils.TStringHelper.StartsWith/1</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQueryText (DRagLint.CLI.QueryVerbs.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.Query.PlaceRows.EscapeLike, DRagLint.Query.PlaceRows.FirstProjectDb, DRagLint.Query.PlaceRows.KindListed, DRagLint.Query.PlaceRows.RepoPathOf, DRagLint.Query.PlaceRows.WithCopy, DRagLint.Sql.WideBind.BindText, System.Classes.TStrings.SetTextStr, System.SysUtils.Format/2 (+7 more)</para>
 /// <para>Returns: nil; Rows</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 62 lines (full implementation)</para>
 /// <para>SQL: reads CONCEPT_TEXTS</para>
@@ -166,7 +168,7 @@ function RepoTextRows(const pDbs: TArray<string>; const pPhrase, pMode, pSource,
 /// <returns>A new object; the caller owns it.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.SymbolsJsonSource (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.SymbolsJsonSource (DRagLint.CLI.QueryVerbs.pas)</para>
 /// <para>Calls: System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
@@ -193,7 +195,7 @@ function RepoNameRowText(const pRow: TRepoNameRow): string; // dl:ok unused-publ
 /// <param name="pRows">The rows to print.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.PrintSymbols (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.PrintSymbols (DRagLint.CLI.QueryVerbs.pas)</para>
 /// <para>Calls: DRagLint.Query.PlaceRows.RepoNameRowText, Writeln</para>
 /// <seealso cref="DRagLint.Query.PlaceRows.RepoNameRowText"/>
 /// <!-- drag-lint:auto END -->
@@ -209,7 +211,7 @@ procedure PrintRepoRowsText(const pRows: TArray<TRepoNameRow>);
 /// <param name="pQuiet">True under --quiet: nothing is printed.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQueryText (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.UsesVerbs.DoFindUnit (DRagLint.CLI.UsesVerbs.pas)</para>
 /// <para>Calls: DRagLint.Query.PlaceRows.PlaceOfDb, DRagLint.Query.PlaceRows.RepoNote, Writeln</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Query.PlaceRows.PlaceOfDb"/>

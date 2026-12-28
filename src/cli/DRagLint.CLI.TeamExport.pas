@@ -69,7 +69,7 @@ type
 /// The path goes to stdout, notes and errors to stderr. Reads the sources, the index, the coverage file beside
 /// it and the repository; writes the one bundle file.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoTeamExport (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoTeamExport (DRagLint.CLI.OtherVerbs.pas)</para>
 /// <para>Calls: Default, DRagLint.CLI.Metrics.MetricsSnapshotLine, DRagLint.CLI.TeamExport.BundleCoverage, DRagLint.CLI.TeamExport.BundleFindings, DRagLint.CLI.TeamExport.ConfigDigest, DRagLint.CLI.TeamExport.Fail, DRagLint.CLI.TeamExport.ProjectName, DRagLint.CLI.TeamExport.ResolveBundleRevision, DRagLint.CLI.TeamExport.RuleSetDigest, DRagLint.Query.Metrics.DefaultMetricsOptions (+7 more)</para>
 /// <para>Returns: ResolveBundleRevision(pRun, Revision); Fail(E.Message, EXIT_FAILURE)</para>
 /// <para>Catches: EMetricsError (swallowed); ETeamBundle (swallowed)</para>

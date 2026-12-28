@@ -199,7 +199,7 @@ type
 implementation
 
 uses
-  System.StrUtils, System.RegularExpressions, DRagLint.Diagnostics.ParseCache, DRagLint.V151.CMP.Support;
+  System.StrUtils, System.RegularExpressions, DRagLint.Core.NameRegEx, DRagLint.Diagnostics.ParseCache, DRagLint.V151.CMP.Support;
 
 const
   N_TPL = 'exprTpl';

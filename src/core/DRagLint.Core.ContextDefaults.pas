@@ -16,7 +16,7 @@ const
 /// <remarks>
 /// The ONE definition; DRagLint.Project.ContextFile.DragLintLocalDataDir forwards here.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoBackup.ManifestFile (DRagLint.CLI.RepoBackup.pas), DRagLint.Core.ContextDefaults.ContextDefaultsFile (DRagLint.Core.ContextDefaults.pas), DRagLint.Project.ContextFile.DragLintLocalDataDir (DRagLint.Project.ContextFile.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoBackup.ManifestFile (DRagLint.CLI.RepoBackup.pas), DRagLint.Core.ContextDefaults.ContextDefaultsFile (DRagLint.Core.ContextDefaults.pas), DRagLint.Lint.IndexRuleTrust.AnswerFile (DRagLint.Lint.IndexRuleTrust.pas), DRagLint.Project.ContextFile.DragLintLocalDataDir (DRagLint.Project.ContextFile.pas)</para>
 /// <para>Calls: System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.GetEnvironmentVariable</para>
 /// <para>Returns: ExcludeTrailingPathDelimiter(Base) + PathDelim + 'drag-lint'</para>
 /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
@@ -30,7 +30,7 @@ function DragLintLocalDataDir: string;  // dl:ok duplicate-global-decl@87c8 -- v
 /// else DragLintLocalDataDir\context-defaults.json; '' when neither resolves.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: [drag-lint]DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas), [dclDragLintWizard]DragLint.Plugin.DbResolver.PublishLibraryDefaults (DragLint.Plugin.DbResolver.pas), [drag-lint]DRagLint.Project.ContextFile.ContextDefaultsFile (DRagLint.Project.ContextFile.pas)</para>
+/// <para>Called from: [drag-lint]DRagLint.CLI.Support.ResolveLibraryDbs (DRagLint.CLI.Support.pas), [dclDragLintWizard]DragLint.Plugin.DbResolver.PublishLibraryDefaults (DragLint.Plugin.DbResolver.pas), [drag-lint]DRagLint.Project.ContextFile.ContextDefaultsFile (DRagLint.Project.ContextFile.pas)</para>
 /// <para>Calls: DRagLint.Core.ContextDefaults.DragLintLocalDataDir, System.SysUtils.GetEnvironmentVariable</para>
 /// <para>Returns: GetEnvironmentVariable(CORE_CONTEXT_DEFAULTS_ENV); Dir + PathDelim + DEFAULTS_FILE_NAME</para>
 /// <seealso cref="DRagLint.Core.ContextDefaults.DragLintLocalDataDir"/>
@@ -54,14 +54,13 @@ function ContextDefaultsFile: string;  // dl:ok duplicate-global-decl@b555 -- v1
 /// Not thread-safe across processes beyond the atomic rename; last writer wins.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.DbResolver.PublishLibraryDefaults (DragLint.Plugin.DbResolver.pas)</para>
-/// <para>Calls: DRagLint.Core.ContextDefaults.ChildObject, DRagLint.Core.ContextDefaults.LoadOrNewRoot, DRagLint.Core.JsonFile.WriteJsonFileAtomic, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.RemovePair, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.ExtractFileDir, System.SysUtils.SameText/2</para>
+/// <para>Calls: DRagLint.Core.ContextDefaults.ChildObject, DRagLint.Core.ContextDefaults.LoadOrNewRoot, DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Core.JsonFile.LockForUpdate, DRagLint.Core.JsonFile.WriteJsonFileAtomic, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.RemovePair, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.ExtractFileDir, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.ContextDefaults.ChildObject"/>
 /// <seealso cref="DRagLint.Core.ContextDefaults.LoadOrNewRoot"/>
+/// <seealso cref="DRagLint.Core.DirWalk.CreateFolderIfMissing"/>
+/// <seealso cref="DRagLint.Core.JsonFile.LockForUpdate"/>
 /// <seealso cref="DRagLint.Core.JsonFile.WriteJsonFileAtomic"/>
-/// <seealso cref="System.JSON.TJSONObject.AddPair"/>
-/// <seealso cref="System.JSON.TJSONObject.RemovePair"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MergeLibraryDefault(const AFile, APlatform, ALibraryDb: string): Boolean;
@@ -84,18 +83,18 @@ function ExpandEnvVars(const AText: string): string;
 /// migration runs once. An absent, unreadable or non-object file is left alone (False, no
 /// notice). A %NAME% prefix of the stored path is kept. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas), DRagLint.Project.ContextFile.TryLoadContextDefaults/2 (DRagLint.Project.ContextFile.pas)</para>
-/// <para>Calls: Copy, DRagLint.Core.ContextDefaults.ExpandEnvVars, DRagLint.Core.ContextDefaults.SuccessorLibraryDb, DRagLint.Core.JsonFile.WriteJsonFileAtomic, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.GetCount, System.JSON.TJSONObject.GetPair, System.JSON.TJSONObject.GetValue, System.JSON.TJSONObject.RemovePair, System.JSON.TJSONValue.ParseJSONValue/3 (+6 more)</para>
+/// <para>Called from: DRagLint.CLI.Support.ResolveLibraryDbs (DRagLint.CLI.Support.pas), DRagLint.Project.ContextFile.TryLoadContextDefaults/2 (DRagLint.Project.ContextFile.pas)</para>
+/// <para>Calls: Copy, DRagLint.Core.BackupFile.KeepBackupOf, DRagLint.Core.ContextDefaults.ExpandEnvVars, DRagLint.Core.ContextDefaults.SuccessorLibraryDb, DRagLint.Core.Encoding.TSourceFile.ReadUserText, DRagLint.Core.JsonFile.LockForUpdate, DRagLint.Core.JsonFile.WriteJsonFileAtomic, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.GetCount, System.JSON.TJSONObject.GetPair (+8 more)</para>
 /// <para>Returns: False; True</para>
-/// <para>Complexity: 10 (cyclomatic, outer body), 49 lines (full implementation)</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 50 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Mutates: ANotices (out)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.BackupFile.KeepBackupOf"/>
 /// <seealso cref="DRagLint.Core.ContextDefaults.ExpandEnvVars"/>
 /// <seealso cref="DRagLint.Core.ContextDefaults.SuccessorLibraryDb"/>
-/// <seealso cref="DRagLint.Core.JsonFile.WriteJsonFileAtomic"/>
-/// <seealso cref="System.JSON.TJSONObject.AddPair"/>
-/// <seealso cref="System.JSON.TJSONObject.GetCount"/>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadUserText"/>
+/// <seealso cref="DRagLint.Core.JsonFile.LockForUpdate"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MigrateLegacyLibraryDefaults(const AFile: string; out ANotices: TArray<string>): Boolean;

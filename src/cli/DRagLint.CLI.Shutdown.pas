@@ -30,7 +30,7 @@ uses
 /// DRagLint.Core.EngineHold) -- the IDE and the build run as the same user.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Shutdown.HoldsJson, DRagLint.Core.EngineHold.EngineHoldEntries, DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.EngineIsHeld, DRagLint.Core.EngineHold.HoldEngine, DRagLint.Core.EngineHold.ReleaseEngineHold, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.Format/2, System.SysUtils.SameText/2, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Shutdown.HoldsJson, DRagLint.Core.EngineHold.EngineHoldEntries, DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.EngineIsHeld, DRagLint.Core.EngineHold.HoldEngine, DRagLint.Core.EngineHold.ReleaseEngineHold, DRagLint.Core.JsonFile.JsonDocText, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.Format/2, System.SysUtils.SameText/2, Writeln</para>
 /// <para>Returns: 0; 1</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 112 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.Shutdown.HoldsJson"/>
@@ -65,14 +65,14 @@ function DoIdeRelease(const AArgs: TArgs): Integer;
 /// docs\PLAN-maintenance-shutdown-channel.md.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Cardinal, CloseHandle, Copy, DRagLint.CLI.Shutdown.DoShutdown.DbList, DRagLint.CLI.Shutdown.DoShutdown.WaitGone, DRagLint.Core.ControlChannel.BeatDisplayText, DRagLint.Core.ControlChannel.ControlRequest, DRagLint.Core.ControlChannel.CurrentSessionId, DRagLint.Core.ControlChannel.CurrentUserSidString, DRagLint.Core.ControlChannel.ListControlPipesForThisUser (+14 more)</para>
+/// <para>Calls: Cardinal, CloseHandle, Copy, DRagLint.CLI.Shutdown.CanonicalFolder, DRagLint.CLI.Shutdown.DoShutdown.DbList, DRagLint.CLI.Shutdown.DoShutdown.WaitGone, DRagLint.CLI.Shutdown.PipesOfFolder, DRagLint.Core.ControlChannel.BeatDisplayText, DRagLint.Core.ControlChannel.ControlRequest, DRagLint.Core.ControlChannel.CurrentSessionId (+19 more)</para>
 /// <para>Returns: EXIT_STOPNOW_REFUSED; 0; if Failed then 1</para>
-/// <para>Complexity: 34 (cyclomatic, outer body), 207 lines (full implementation)</para>
+/// <para>Complexity: 40 (cyclomatic, outer body), 227 lines (full implementation)</para>
+/// <seealso cref="DRagLint.CLI.Shutdown.CanonicalFolder"/>
 /// <seealso cref="DRagLint.CLI.Shutdown.DoShutdown.DbList"/>
 /// <seealso cref="DRagLint.CLI.Shutdown.DoShutdown.WaitGone"/>
+/// <seealso cref="DRagLint.CLI.Shutdown.PipesOfFolder"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.BeatDisplayText"/>
-/// <seealso cref="DRagLint.Core.ControlChannel.ControlRequest"/>
-/// <seealso cref="DRagLint.Core.ControlChannel.CurrentSessionId"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoShutdown(const AArgs: TArgs): Integer;

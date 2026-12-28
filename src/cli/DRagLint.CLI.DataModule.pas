@@ -40,7 +40,7 @@ interface
 /// Read-only for the index. Not thread-safe; reads ParamStr.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.DataModule.Execute, DRagLint.CLI.DataModule.Fail, DRagLint.CLI.DataModule.ParseDmArgs, DRagLint.CLI.DataModule.Usage, DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, Writeln</para>
+/// <para>Calls: DRagLint.CLI.DataModule.Execute, DRagLint.CLI.DataModule.Fail, DRagLint.CLI.DataModule.ParseDmArgs, DRagLint.CLI.DataModule.Usage, DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.Core.CliError.WriteUnknownOption, Writeln</para>
 /// <para>Returns: CExitUnknownFlag; Usage(Error); CExitOk; Execute(Args); Fail(E.Message)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.CLI.DataModule.Execute"/>

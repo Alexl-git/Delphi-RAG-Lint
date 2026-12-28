@@ -69,7 +69,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.Encoding
   , DRagLint.Preprocess
   , DRagLint.Preprocess.Profile

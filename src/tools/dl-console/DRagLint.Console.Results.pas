@@ -274,9 +274,9 @@ begin
     Items := TJSONArray(Doc);
     Keys := TList<string>.Create;
     try
-      if (Items.Count > 0) and (Items.Items[0] is TJSONObject) then
+      if (Items.Count > 0) and (Items[0] is TJSONObject) then
       begin
-        First := TJSONObject(Items.Items[0]);
+        First := TJSONObject(Items[0]);
         for Key in CELL_KEYS do
           if First.GetValue(Key) <> nil then
             Keys.Add(Key);
@@ -291,9 +291,9 @@ begin
       begin
         Row := Default(TDLResultRow);
         SetLength(Row.Cells, Keys.Count);
-        if Items.Items[I] is TJSONObject then
+        if Items[I] is TJSONObject then
         begin
-          Obj := TJSONObject(Items.Items[I]);
+          Obj := TJSONObject(Items[I]);
           for C := 0 to Keys.Count - TAIL_COLUMNS - 1 do
             Row.Cells[C] := StringOf(Obj, Keys[C]);
           if FileKey <> '' then

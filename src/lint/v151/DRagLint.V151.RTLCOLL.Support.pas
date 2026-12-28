@@ -59,7 +59,7 @@ type
 /// Handles // line comments, { } and (* *) blocks (compiler directives included) and
 /// doubled quotes inside strings. An unterminated block runs to the end of the text.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile (DRagLint.V151.RTLCOLL.pas), DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckProject (DRagLint.V151.RTLCOLL.pas)</para>
+/// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile (DRagLint.V151.RTLCOLL.pas), DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckProject (DRagLint.V151.RTLCOLL.pas), DRagLint.V270.Support.TSourceText.Create (DRagLint.V270.Support.pas)</para>
 /// <para>Calls: PChar, SetString</para>
 /// <para>Complexity: 32 (cyclomatic, outer body), 85 lines (full implementation)</para>
 /// <!-- drag-lint:auto END -->
@@ -103,14 +103,14 @@ function ReadSourceText(const APath: string): string;
 /// before the read, or handles EKeyNotFoundException / EListError. A write target (Dict[Key] := ...) is not a read.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile (DRagLint.V151.RTLCOLL.pas)</para>
-/// <para>Calls: Copy, DRagLint.V151.RTLCOLL.Support.BaseTypeName, DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.MatchClose, DRagLint.V151.RTLCOLL.Support.NameMatches, DRagLint.V151.RTLCOLL.Support.TScan.Body, DRagLint.V151.RTLCOLL.Support.TScan.Create, DRagLint.V151.RTLCOLL.Support.TScan.Qualifies, DRagLint.V151.RTLCOLL.Support.TScan.RangeIndex (+13 more)</para>
+/// <para>Calls: Copy, DRagLint.V151.RTLCOLL.Support.BaseTypeName, DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.KeyIsRegistered, DRagLint.V151.RTLCOLL.Support.MatchClose, DRagLint.V151.RTLCOLL.Support.NameMatches, DRagLint.V151.RTLCOLL.Support.TScan.Body, DRagLint.V151.RTLCOLL.Support.TScan.Create, DRagLint.V151.RTLCOLL.Support.TScan.Qualifies (+16 more)</para>
 /// <para>Returns: nil</para>
-/// <para>Complexity: 20 (cyclomatic, outer body), 60 lines (full implementation)</para>
+/// <para>Complexity: 23 (cyclomatic, outer body), 65 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.BaseTypeName"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Esc"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Hit"/>
+/// <seealso cref="DRagLint.V151.RTLCOLL.Support.KeyIsRegistered"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.MatchClose"/>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.NameMatches"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindDictionaryGetWithoutCheck(const AMasked: string): TArray<TRtlCollHit>;
@@ -163,9 +163,12 @@ function FindStringListUnsorted(const AMasked: string): TArray<TRtlCollHit>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile (DRagLint.V151.RTLCOLL.pas)</para>
-/// <para>Calls: DRagLint.V151.RTLCOLL.Support.Hit, System.StrUtils.ContainsText</para>
+/// <para>Calls: Copy, DRagLint.V151.RTLCOLL.Support.DeclaresNull, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.PointsToVariant, System.StrUtils.ContainsText, System.SysUtils.TrimRight, System.SysUtils.TStringHelper.EndsWith/1</para>
+/// <seealso cref="DRagLint.V151.RTLCOLL.Support.DeclaresNull"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Hit"/>
+/// <seealso cref="DRagLint.V151.RTLCOLL.Support.PointsToVariant"/>
 /// <seealso cref="System.StrUtils.ContainsText"/>
+/// <seealso cref="System.SysUtils.TrimRight"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindNullCompare(const AMasked: string): TArray<TRtlCollHit>;
@@ -177,13 +180,14 @@ function FindNullCompare(const AMasked: string): TArray<TRtlCollHit>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile (DRagLint.V151.RTLCOLL.pas)</para>
-/// <para>Calls: DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.Slice, DRagLint.V151.RTLCOLL.Support.SplitRoutines, System.StrUtils.ContainsText</para>
+/// <para>Calls: Copy, DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.RunsBefore, DRagLint.V151.RTLCOLL.Support.Slice, DRagLint.V151.RTLCOLL.Support.SplitRoutines, System.StrUtils.ContainsText</para>
 /// <para>Returns: nil</para>
+/// <para>Complexity: 16 (cyclomatic, outer body), 43 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Esc"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Hit"/>
+/// <seealso cref="DRagLint.V151.RTLCOLL.Support.RunsBefore"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Slice"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.SplitRoutines"/>
-/// <seealso cref="System.StrUtils.ContainsText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindRegistryHklmWrite(const AMasked: string): TArray<TRtlCollHit>;
@@ -220,12 +224,12 @@ function SeedsRandom(const AMasked: string): Boolean;
 /// so an age computation against a stored timestamp stays silent.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile (DRagLint.V151.RTLCOLL.pas)</para>
-/// <para>Calls: DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.Slice, DRagLint.V151.RTLCOLL.Support.SplitRoutines, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.StrUtils.ContainsText, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+/// <para>Calls: DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.Slice, DRagLint.V151.RTLCOLL.Support.SplitRoutines, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.StrUtils.ContainsText, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Esc"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Hit"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Slice"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.SplitRoutines"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindNowForElapsedTime(const AMasked: string): TArray<TRtlCollHit>;
@@ -238,7 +242,7 @@ uses
   , DRagLint.Core.Encoding
   , System.Math
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Character
   ;
 
@@ -480,7 +484,7 @@ type
 
 function IsWordChar(C: Char): Boolean; inline;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= IsNameChar(C);
 end;
 
 function IsBlank(C: Char): Boolean; inline;
@@ -1022,7 +1026,7 @@ begin
   if I = 0 then Exit(True);
   if AMasked[I] = ';' then Exit(True);
   var Last: Integer:= I;
-  while (I > 0) and CharInSet(AMasked[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(I);
+  while (I > 0) and IsNameChar(AMasked[I]) do Dec(I);
   Result:= MatchText(Copy(AMasked, I + 1, Last - I), ['const', 'resourcestring', 'type']);
 end;
 

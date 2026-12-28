@@ -12,7 +12,6 @@ interface
 uses
   System.SysUtils
   , System.Classes
-  , System.StrUtils { StartsText / PosEx -- the .dfm text scan in global-only-uses-edge }
   , System.DateUtils { DateTimeToUnix / UnixToDateTime -- R2 dates against the CURRENT disk mtime, not the stored one }
   , System.IOUtils
   , System.JSON
@@ -21,15 +20,7 @@ uses
   , System.Generics.Defaults
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
-  , DRagLint.Lint.SharedUnit { ProjectsOf -- unused-public-symbol must not call a
-                               shared unit's API dead on one project's index }
   , DRagLint.Lint.SharedScope { TSharedScope -- a shared unit is judged by every project that lists it }
-  , DRagLint.Analysis.Purity { TEffectSummary.Decode + the effect flags -- the
-                               purity v2 rules read the STORED summary and
-                               re-derive nothing }
-  , DRagLint.Refactor.DocStub { SignatureDeclaresReturn -- "is this indexed
-                                signature value-returning", the shape test that
-                                a parameterless function needs }
   ;
 
 type
@@ -41,8 +32,8 @@ type
   /// <!-- drag-lint:auto -->TSiblingStoreResolver / TSiblingProjectLister moved to
   /// DRagLint.Lint.SharedScope (1.41).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.ComputeRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, DRagLint.CLI.DoLintAll (DRagLint.CLI.pas) ?, DRagLint.CLI.DoLintProject (DRagLint.CLI.pas) ?, DRagLint.CLI.WholeGraphProvider (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.DoLintProject (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.LayeringFindings (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.ProjectRuleFindings (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.WholeGraphProvider (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.Support.ComputeRuleCacheEntry (DRagLint.CLI.Support.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.CLI.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TProjectLintRules = class  // dl:ok high-response@09ab -- REVIEWED 2026-11-21 SLZ-S05: RFC 99; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -88,16 +79,17 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
-    /// <para>Calls: AddExport, AWholeGraph, CanonUnit, CollectFrom, CollectWholeGraphRule, CompareDottedVersions, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName (+112 more)</para>
-    /// <para>Returns: TDictionary&lt;string, Boolean&gt;.Create; Flags &lt;&gt; 0; InfoIn(AStore, Found); InfoIn(ALibraryStore, Found); nil; Findings.ToArray</para>
-    /// <para>Complexity: 176 (cyclomatic, outer body), 1427 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintProject (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.ProjectRuleFindings (DRagLint.CLI.LintRun.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
+    /// <para>Calls: AddExport, AWholeGraph, CanonUnit, CollectFrom, CollectWholeGraphRule, CompareDottedVersions, Copy, Declares, Default, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3 (+144 more)</para>
+    /// <para>Returns: TDictionary&lt;string, Boolean&gt;.Create; Flags &lt;&gt; 0; InfoIn(AStore, Found); InfoIn(ALibraryStore, Found); False; nil</para>
+    /// <para>Complexity: 179 (cyclomatic, outer body), 1566 lines (full implementation)</para>
     /// <para>Pure</para>
+    /// <para>Catches: Exception (swallowed)</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAttributes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Run(const AStore: ISymbolStore; const ARuleId: string = '';
@@ -121,9 +113,9 @@ type
     /// Exists so the `lint &lt;file&gt;` rule cache can compute live on a miss and
     /// the indexer can warm it. Never raises.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ComputeRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.WholeGraphProvider (DRagLint.CLI.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.Run.WholeGraph (DRagLint.Lint.ProjectRules.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.WholeGraphProvider (DRagLint.CLI.LintRun.pas), DRagLint.CLI.Support.ComputeRuleCacheEntry (DRagLint.CLI.Support.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.Run.WholeGraph (DRagLint.Lint.ProjectRules.pas)</para>
     /// <para>Calls: DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted, DRagLint.Lint.ProjectRules.CollectCircularUses, DRagLint.Lint.ProjectRules.CollectDfmEventHandlerMissing, DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls, DRagLint.Lint.ProjectRules.CollectEnumHelperSeparateUnits, DRagLint.Lint.ProjectRules.CollectRepeatedTypeSwitch, System.SysUtils.SameText/2</para>
-    /// <para>Returns: nil; CollectCircularUses(AStore); CollectDuplicateGlobalDecls(AStore, ALibraryStore); CollectEnumHelperSeparateUnits(AStore); CollectRepeatedTypeSwitch(AStore); CollectEnumOrdinalPersisted(AStore); CollectDfmEventHandlerMissing(AStore, ALibraryStore)</para>
+    /// <para>Returns: nil; CollectCircularUses(AStore); CollectDuplicateGlobalDecls(AStore, ALibraryStore); CollectEnumHelperSeparateUnits(AStore); CollectRepeatedTypeSwitch(AStore); CollectEnumOrdinalPersisted(AStore)</para>
     /// <seealso cref="DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted"/>
     /// <seealso cref="DRagLint.Lint.ProjectRules.CollectCircularUses"/>
     /// <seealso cref="DRagLint.Lint.ProjectRules.CollectDfmEventHandlerMissing"/>
@@ -145,12 +137,10 @@ type
     /// DEFINED layers: a use A(layerX)->B(layerY), X&lt;&gt;Y, is a violation unless Y is in allow[X]. Units
     /// matching no layer are ignored (e.g. RTL/third-party).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.TUnitUse.HostCol, DRagLint.Core.Model.TUnitUse.HostLine, DRagLint.Core.Model.TUnitUse.IncludeSuffix, DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering.LayerOf, System.Classes.TStringList.Add (+22 more)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.LayeringFindings (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.TUnitUse.HostCol, DRagLint.Core.Model.TUnitUse.HostLine, DRagLint.Core.Model.TUnitUse.IncludeSuffix, DRagLint.Lint.LayersFile.ReadLayersFile, DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering.LayerOf (+24 more)</para>
     /// <para>Returns: nil; Findings.ToArray</para>
-    /// <para>Complexity: 29 (cyclomatic, outer body), 140 lines (full implementation)</para>
-    /// <para>Catches: Exception (swallowed)</para>
-    /// <para>Touches: file system</para>
+    /// <para>Complexity: 26 (cyclomatic, outer body), 124 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
@@ -169,8 +159,8 @@ type
   /// belong in a report section, never in Finding.Message -- a finding line is a
   /// single parsed record and a newline in it corrupts every consumer.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectCircularUses (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectCircularUsesDetailed (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectCircularUsesDetailed.StrongConnect (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectCycleEdgeInIncludeRule (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectCycleParticipants (DRagLint.Lint.ProjectRules.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.ProjectRules</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectCircularUses (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectCircularUsesDetailed (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectCircularUsesDetailed.StrongConnect (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectCycleEdgeInIncludeRule (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectCycleParticipants (DRagLint.Lint.ProjectRules.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.Lint.ProjectRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCycleCoupling = record
@@ -196,10 +186,10 @@ type
 /// Runs ONE Tarjan pass over the unit graph and is the single
 /// implementation; the finding-only view is a projection of this. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.Lint.ProjectRules.CollectCircularUses (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectCycleEdgeInIncludeRule (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectCycleParticipants (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: BareUsesBinding, ChangeFileExt, Copy, CouplingLines, CycleFixPointer, CycleUsesLine, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath (+25 more)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.Lint.ProjectRules.CollectCircularUses (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectCycleEdgeInIncludeRule (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectCycleParticipants (DRagLint.Lint.ProjectRules.pas)</para>
+/// <para>Calls: BareUsesBinding, ChangeFileExt, Copy, CouplingLines, CycleFixPointer, CycleUsesLine, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath (+32 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
-/// <para>Complexity: 15 (cyclomatic, outer body), 432 lines (full implementation)</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 439 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
@@ -236,7 +226,7 @@ function CycleFixPointer(const pProject, pStem: string): string;  // dl:ok unuse
 /// <returns>The message ending in exactly one pointer.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CircularUsesForFile (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.CircularUsesForFile (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: Copy, DRagLint.Lint.ProjectRules.CycleFixPointer, Pos</para>
 /// <para>Returns: (if At &gt; 0 then Copy(pMessage, 1, At - 1) else pMessage) + CycleFixPointer(pProject, pStem)</para>
 /// <para>Effect-free (proven)</para>
@@ -248,9 +238,16 @@ function WithCycleFixPointer(const pMessage, pProject, pStem: string): string;
 implementation
 
 uses
+  DRagLint.Refactor.DocStub,
+  DRagLint.Analysis.Purity,
+  DRagLint.Lint.SharedUnit,
+  System.StrUtils, { StartsText / PosEx -- the .dfm text scan in global-only-uses-edge }
   System.Math,
-  System.RegularExpressions, { TRegEx -- EndsInIfExpression in discarded-effect-free-result }
+  System.RegularExpressions, DRagLint.Core.NameRegEx, { TRegEx -- EndsInIfExpression in discarded-effect-free-result }
   DRagLint.Lint.InReach,
+  DRagLint.Lint.PackagedUnits,
+  DRagLint.Lint.SchemaRules, { IndexRecordedProject }
+  DRagLint.Diagnostics.OncePerCause, { FewNames }
   DRagLint.V270.ClassChain,
   DRagLint.Lint.ReviewMarker,
   DRagLint.Lint.SwitchGroups,
@@ -287,6 +284,7 @@ uses
   DRagLint.Lint.RuleGuard, { 2.7: a rule that raises costs only its own findings }
   DRagLint.Lint.LayersFile, { ReadLayersFile -- layering-violation }
   DRagLint.Lint.UsesCertainty, { TUsesCertainty -- certain / possible of the two uses rules (2.4 UNUSEDUNIT24) }
+  DRagLint.Lint.DirectiveNames,
   DRagLint.Lint.UsesAudit; { TUsesAuditor -- uses-movable-to-implementation (lane G8) } // dl:unit DRagLint.Lint.UsesAudit accepted -- USES_VERDICT_MOVE is how this unit reads the verdict TUsesAuditor returns; it travels with TUsesAuditor, the auditor this unit calls
 
 { Side-effect / operator / helper units that are legitimately used without any
@@ -1092,6 +1090,19 @@ begin
   Result:= CollectCycleEdgeInInclude(AStore, Groups);
 end;
 
+{ True for a unit that exists to pull others into the program: it names nothing and declares nothing itself (a list of all
+  units of a library, or a unit whose code this build leaves out), or Lazarus wrote it for a package. Every unit it lists
+  would read as unused. }
+function OnlyCollectsUnits(const AStore: ISymbolStore; AFileId: Int64; const AUses: TArray<TUnitUse>): Boolean;
+begin
+  for var U: TUnitUse in AUses do
+    if SameText(U.UnitName, 'LazarusPackageIntf') then Exit(True);
+  if Length(AStore.GetReferencesFromFile(AFileId)) > 0 then Exit(False);
+  for var S: TSymbol in AStore.FindSymbolsByFile(AStore.GetFilePath(AFileId)) do
+    if S.Kind <> skUnit then Exit(False);
+  Result:= True;
+end;
+
 { duplicate-unit-on-search-path (clippy-parity L11). Two indexed .pas files that
   share a unit stem (case-insensitive) are both on the search path: the compiler
   takes the first it finds and silently ignores the other.
@@ -1101,10 +1112,24 @@ end;
   directory index admits both, and FindUnitFile's first-file-wins only decides
   which file a `uses` clause resolves to. So the DB really holds both rows and
   this pass can see the collision by grouping file paths on their stem.
-  One finding per file in a group, naming the other file(s); dotted unit names
-  keep their dots (Vcl.Forms is one stem). Guarded by
+  One finding per name (2.11: it was one per file), at the first file, naming the others; dotted unit names
+  keep their dots (Vcl.Forms is one stem). In the index of a folder, copies that each lie beside a program of their own
+  (the Unit1 of every demo) are no conflict (2.11). Guarded by
   tests\autotest\run_duplicate_unit_on_search_path.ps1. }
 function CollectDuplicateUnits(const AStore: ISymbolStore): TArray<TLintFinding>;
+
+  { every folder of the list holds a program file: each copy is compiled by its own program }
+  function EachIsOfItsOwnProgram(const APaths: TList<string>): Boolean;
+  begin
+    for var P: string in APaths do
+    try
+      if Length(TDirectory.GetFiles(ExtractFilePath(P), '*.dpr')) = 0 then Exit(False);
+    except
+      on EInOutError do Exit(False); { a folder that cannot be listed proves nothing }
+    end;
+    Result:= True;
+  end;
+
 var
   Groups: TObjectDictionary<string, TList<string>>;
   Paths : TList<string>;
@@ -1118,6 +1143,7 @@ var
 begin
   Result:= nil;
   Groups:= TObjectDictionary<string, TList<string>>.Create([doOwnsValues]);
+  var OfFolder: Boolean:= IndexRecordedProject(AStore.DbPath) = ''; { an index of a project holds what one program compiles }
   try
     for FileId in AStore.GetAllFileIds do
     begin
@@ -1133,8 +1159,9 @@ begin
     end;
     for Pair in Groups do
     begin
-      if Pair.Value.Count < 2 then Continue;
-      for P in Pair.Value do
+      if (Pair.Value.Count < 2) or (OfFolder and EachIsOfItsOwnProgram(Pair.Value)) then Continue;
+      Pair.Value.Sort;
+      P:= Pair.Value[0];
       begin
         Other:= TList<string>.Create;
         try
@@ -1148,8 +1175,8 @@ begin
           F.StartCol := 1;
           F.EndLine  := 1;
           F.EndCol   := 1;
-          F.Message  := Format('Unit %s also exists as %s -- two files with the same unit name are on the search path; the compiler uses the first one it finds',
-            [ChangeFileExt(ExtractFileName(P), ''), string.Join(', ', Other.ToArray)]);
+          F.Message  := Format('Unit %s also exists as %s -- the files have the same unit name; the compiler uses the one it finds first on the search path',
+            [ChangeFileExt(ExtractFileName(P), ''), FewNames(Other.ToArray)]);
           Result:= Result + [F];
         finally
           Other.Free;
@@ -1397,7 +1424,6 @@ var
   function Rendered(const ACsv: string; out ACount: Integer): string;
   var
     SL: TStringList;
-    I : Integer;
   begin
     Result:= '';
     ACount:= 0;
@@ -1408,8 +1434,8 @@ var
       SL.StrictDelimiter:= True;
       SL.DelimitedText:= ACsv;
       SL.Sort;
-      for I:= 0 to SL.Count - 1 do
-        if Trim(SL[I]) <> '' then Inc(ACount);
+      for var Item in SL do
+        if Trim(Item) <> '' then Inc(ACount);
       var Shown: Integer:= 0;
       for var LItem in SL do
       begin
@@ -2459,9 +2485,9 @@ var
 begin
   Result:= AText <> '';
   if not Result then Exit;
-  if not CharInSet(AText[1], ['A'..'Z', 'a'..'z', '_']) then Exit(False);
+  if not IsNameStart(AText[1]) then Exit(False);
   for i:= 2 to Length(AText) do
-    if not CharInSet(AText[i], ['A'..'Z', 'a'..'z', '_', '0'..'9']) then Exit(False);
+    if not IsNameChar(AText[i]) then Exit(False);
 end;
 
 { dfm-event-handler-missing (G8). Every `OnX = Handler` row of a .dfm names a method of the
@@ -3173,7 +3199,7 @@ var
     SL, Names: TStringList;
     Dfm, Line: string     ;
     Lo       : string     ;
-    I, P, Q, E: Integer   ;
+    P, Q, E: Integer   ;
   begin
     Result:= nil;
     if ARoot = '' then Exit;
@@ -3193,9 +3219,9 @@ var
       Names.Sorted       := True;
       Names.Duplicates   := dupIgnore;
       Lo:= LowerCase(ARoot) + '.';
-      for I:= 0 to SL.Count - 1 do
+      for var Item in SL do
       begin
-        Line:= StripQuoted(SL[I]);
+        Line:= StripQuoted(Item);
         P   := 1;
         while True do
         begin
@@ -3203,11 +3229,11 @@ var
           if Q = 0 then Break;
           P:= Q + Length(Lo);
           { 'FdmFix.x' is not a reference to dmFix. }
-          if (Q > 1) and CharInSet(Line[Q - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then
+          if (Q > 1) and IsNameChar(Line[Q - 1]) then
             Continue;
           E:= P;
           while (E <= Length(Line)) and
-                CharInSet(Line[E], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(E);
+                IsNameChar(Line[E]) do Inc(E);
           if E > P then Names.Add(Copy(Line, P, E - P));
         end;
       end;
@@ -3730,7 +3756,6 @@ var
   end;
 
 var
-  Idx   : Integer         ;
   Splitter: TSwitchGroups ;
   Sites : TList<TSwitchSite>;
   Sorted: TList<TSwitchSite>;
@@ -3767,9 +3792,9 @@ begin
     { 2) deterministic order: sort the group keys, then within each qualifying group
          sort sites by (file, line). Emit one finding per site. }
     KeyOrder.Sort;
-    for Idx:= 0 to KeyOrder.Count - 1 do
+    for var Item in KeyOrder do
     begin
-      if not Groups.TryGetValue(KeyOrder[Idx], Sites) then Continue;
+      if not Groups.TryGetValue(Item, Sites) then Continue;
       if CountDistinctMethods(Sites) < MIN_DISTINCT_METHODS then Continue;
       { 2.9: one selector text may stand for fields of different types: each type is counted for itself }
       var LabelsOfSites: TArray<TArray<string>>:= nil;
@@ -3864,8 +3889,6 @@ function CollectDiscardedEffectFreeResult(const AStore: ISymbolStore; AOnlyFileI
 const
   CInheritedKw = 'inherited ';
   { A receiver may only be a dotted chain of identifiers. }
-  CReceiverChars: TSysCharSet = ['A'..'Z', 'a'..'z', '0'..'9', '_', '.'];
-  CWordChars    : TSysCharSet = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
   { A preceding CODE line ending in one of these opens a NEW statement on the
     line after it. Anything else -- an operator, a comma, an open parenthesis,
     a bare identifier -- is a CONTINUATION. }
@@ -3994,7 +4017,7 @@ var
         actually ends in an identifier. A `then` / `else` of an if-EXPRESSION
         continues the expression (EndsInIfExpression). }
       W:= Length(S);
-      while (W > 0) and CharInSet(S[W], CWordChars) do Dec(W);
+      while (W > 0) and IsNameChar(S[W]) do Dec(W);
       if W < Length(S) then
         for var B in CBoundaryWords do
           if SameText(Copy(S, W + 1, MaxInt), B) then
@@ -4056,7 +4079,7 @@ var
       identifier character, so the loop below would wave it through. }
     if (P > 1) and (S[P - 1] <> '.') then Exit(False);
     for I:= 1 to P - 1 do
-      if not CharInSet(S[I], CReceiverChars) then Exit(False);
+      if not (IsNameChar(S[I]) or (S[I] = '.')) then Exit(False);
     Result:= CallTailEndsStatement(S, P + Length(AName));
   end;
 
@@ -4466,8 +4489,6 @@ const
   CSystemName          = 'System';
   { How far above the call line an Assert( may open (a wrapped argument list). }
   CWindowLines         = 20;
-  CWordStart: TSysCharSet = ['A'..'Z', 'a'..'z', '_'];
-  CWordChars: TSysCharSet = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
 var
   Findings : TList<TLintFinding>;
   Facts    : TDictionary<Int64, TSymbolFacts>;
@@ -4542,7 +4563,7 @@ var
     procedure TakeWord(const S: string; var I: Integer; AOnCallLine: Boolean);
     begin
       var W: Integer:= I;
-      while (I <= Length(S)) and CharInSet(S[I], CWordChars) do Inc(I);
+      while (I <= Length(S)) and IsNameChar(S[I]) do Inc(I);
       var Word: string:= Copy(S, W, I - W);
       NextIsAssert:= SameText(Word, CAssertName) and
         ((LastSig <> '.') or SameText(LastWord, CSystemName));
@@ -4587,7 +4608,7 @@ var
         begin
           if SkipComment(S, I) then Continue;
           var Ch: Char:= S[I];
-          if CharInSet(Ch, CWordStart) then
+          if IsNameStart(Ch) then
           begin
             TakeWord(S, I, Ln = ALineNo);
             Continue;
@@ -4988,12 +5009,13 @@ begin
   P^:= 1; { the deliberate fault of the test seam }
 end;
 
-class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@e319, too-many-locals@9947, method-too-long@0abb, cyclomatic-complexity@5da7, cognitive-complexity@8887, routine-nesting-depth@8163, deep-nesting@deb7 -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-locals 118, method-too-long 797, deep-nesting 9, cyclomatic-complexity 177, cognitive-complexity 398, the reason stands; REVIEWED 2026-12-25: the gates of the rule guard, one per rule call (782 lines, 59 locals); REVIEWED 2026-12-22 TESTREFS23 re-stamp: 10 params (ACounterpartStore), 736 lines; REVIEWED 2026-12-09 TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); Run is the project-rule dispatcher, its size is the dispatch table (20 nested helpers)
+class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@e319, too-many-locals@9947, method-too-long@d10a, cyclomatic-complexity@a99b, cognitive-complexity@86bb, routine-nesting-depth@8163, deep-nesting@deb7 -- SELFLZ29: grown to too-many-locals 118, method-too-long 797, deep-nesting 9, cyclomatic-complexity 177, cognitive-complexity 398, the reason stands; the gates of the rule guard, one per rule call (782 lines, 59 locals) TESTREFS23 re-stamp: 10 params (ACounterpartStore), 736 lines TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); Run is the project-rule dispatcher, its size is the dispatch table (20 nested helpers)
   const ASiblingStore: TSiblingStoreResolver; const ALibraryStore: ISymbolStore;
   const AOptInRules: TArray<string>; const AOnlyFileId: Int64;
   const AWholeGraph: TFunc<string, TArray<TLintFinding>>; const ASiblingNames: TSiblingProjectLister;
   const AIdeRequiredUnits: TArray<string>; const ACounterpartStore: ISymbolStore): TArray<TLintFinding>;
 var
+  Packaged      : TPackagedUnits           ; { 2.11: units a .dpk of the index publishes }
   Shared        : TSharedScope             ; { SHARED-UNIT-SCOPE: lazy, opens nothing until a shared candidate }
   Findings      : TList<TLintFinding>         ;
   FileIds       : TArray<Int64>               ;
@@ -5011,7 +5033,6 @@ var
   Ref           : TReference                  ;
   UsesList      : TArray<TUnitUse>            ;
   U             : TUnitUse                    ;
-  UnitStem      : string                      ;  // dl:ok unused-local@3f6d -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   UF            : TLintFinding                ;
   PrivModifiers : string                      ;
   IsPrivate     : Boolean                     ;
@@ -5033,6 +5054,8 @@ var
     ('0' none, '1' needed, '2' + target list = dead); written name -> canonical lowercase unit
     name; canonical name -> canonical names it uses; the project files' (own name, uses) pairs. }
   InitDepOf     : TDictionary<string, string>       ;
+  Seen          : THiddenNames                      ; { of the file SeenOf }
+  SeenOf        : Int64                             ;
   CanonOfName   : TDictionary<string, string>       ;
   UsesOfCanon   : TDictionary<string, TArray<string>>;
   ProjRoots     : TList<TPair<string, TArray<string>>>;
@@ -5739,6 +5762,17 @@ var
     else Result:= CollectWholeGraphRule(AId, AStore, ALibraryStore);
   end;
 
+  { 2.11: does an IF directive or an include file of the unit name it? No reference is stored for these. }
+  function NamedOutOfSight(AFileId: Int64; const AName: string): Boolean;
+  begin
+    if SeenOf <> AFileId then
+    begin
+      SeenOf:= AFileId;
+      Seen  := THiddenNames.OfIndexed(AStore, AFileId);
+    end;
+    Result:= Seen.Has(AName, 1, MaxInt);
+  end;
+
   procedure Add(const AId, ASeverity, AMsg: string; const ASym: TSymbol);
   var
     F: TLintFinding;
@@ -5766,6 +5800,7 @@ begin
   UnitHasInit  := TDictionary<string, Integer>      .Create;
   UnitInitInfo := TDictionary<string, string>       .Create;
   InitDepOf    := TDictionary<string, string>       .Create;
+  SeenOf       := 0;
   CanonOfName  := TDictionary<string, string>       .Create;
   UsesOfCanon  := TDictionary<string, TArray<string>>.Create;
   ProjRoots    := nil; { built on the first InitDepVerdict that needs a reach set }
@@ -5773,6 +5808,7 @@ begin
   InlineNeeds:= TInlineNeeds.Create(AStore, ALibraryStore);
   RefdIds    := TDictionary<Int64 , Boolean>      .Create;
   RefdNames  := TDictionary<string, Boolean>      .Create;
+  Packaged   := TPackagedUnits.Create(AStore);
   Shared     := TSharedScope.Create(AStore, ASiblingStore, ASiblingNames);
   Certainty  := TUsesCertainty.Create(AStore, ALibraryStore, Shared); { 2.5 UNUSEDXPROJ25: judges shared hosts per project }
   Prof:= GetEnvironmentVariable('DRAGLINT_PROFILE') <> '';
@@ -6082,7 +6118,7 @@ begin
          not (SameText(ExtractFileExt(Path), '.dpr') or SameText(ExtractFileExt(Path), '.dpk')) then
       begin
         UsesList:= AStore.GetUnitUsesForFile(Fid);
-        if Length(UsesList) > 0 then
+        if (Length(UsesList) > 0) and not OnlyCollectsUnits(AStore, Fid, UsesList) then
         begin
           { Build the set of unit stems referenced from this file.
             Mirror the uses-audit approach: map each ref's NameText via
@@ -6211,6 +6247,12 @@ begin
               if (not UsesAnyExport) and DfmTextRead then
                 for var ExportName: string in UnitExports.Keys do
                   if RefdUnitStems.ContainsKey(DFM_MODULE_KEY + ExportName) then UsesAnyExport:= True;
+              { 2.11: the unit is needed for a name in an IF directive or in an include file. The compiler is silent when such a
+                name goes, so the finding would lose the program a branch. }
+              if not UsesAnyExport then UsesAnyExport:= NamedOutOfSight(Fid, U.UnitName);
+              if not UsesAnyExport then
+                for var One: THiddenName in Seen.Names do
+                  if UnitExports.ContainsKey(LowerCase(One.Name)) then UsesAnyExport:= True;
               if not UsesAnyExport then
               begin
                 UF:= Default(TLintFinding);
@@ -6372,7 +6414,7 @@ begin
             nothing in the index references or calls -- likely dead public API.
             Restricted to unit-level routines (not class methods) so DFM-wired
             event handlers and virtual/override methods are not false positives. }
-          if RefSetsKnown and WantRule('unused-public-symbol') and (Sym.Section = 'interface') and (Sym.Kind in [skFunction, skProcedure]) and (Sym.ParentId > 0) and  // dl:ok boolean-expression-complexity@97af -- REVIEWED 2026-12-25: one operator more, the unit is judged only when the reference sets are known; REVIEWED 2026-11-21 SLZ-S05: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+          if RefSetsKnown and WantRule('unused-public-symbol') and not Packaged.Contains(AStore.GetFilePath(Sym.FileId)) and (Sym.Section = 'interface') and (Sym.Kind in [skFunction, skProcedure]) and (Sym.ParentId > 0) and  // dl:ok boolean-expression-complexity@97d0 -- REVIEWED 2026-12-28 OPEN311: one operator more, the units of a package are left out; REVIEWED 2026-12-25: one operator more, the unit is judged only when the reference sets are known; REVIEWED 2026-11-21 SLZ-S05: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
             (not LowerCase(Sym.Modifiers).Contains('override')) and not SameText(Sym.Name, 'Register') then
           begin
             Parent:= AStore.GetSymbolById(Sym.ParentId);
@@ -6478,6 +6520,7 @@ begin
               { 2.8 PREC28-B: `function IFoo.GetId = GetFooId;` is a method resolution clause, no member that could be called }
               if (not Sym.Name.Contains('.')) and (not IsReferenced(Sym)) and (not UsedWithTypeArguments(Path, Sym.Name, Sym.StartLine))  // dl:ok boolean-expression-complexity@50a1 -- INT28: one shape test; its terms are the cases the comment above names
                  and (not RequiredByInterface(Sym)) and (not KeepsForeignLayout(AStore, Path, Sym))
+                 and not NamedOutOfSight(Fid, Sym.Name)
                  { a field that only keeps the layout of a record or a class }
                  and not ((Sym.Kind = skField) and TRegEx.IsMatch(Sym.Name, '^F?_?(dummy|reserved|padding|filler|unused)\w*$', [roIgnoreCase])) then  // dl:ok regex-created-in-loop@318e -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
                 Add('unused-private-member', 'warning',
@@ -6535,6 +6578,7 @@ begin
     Result:= Findings.ToArray;
   finally
     Shared     .Free;
+    Packaged   .Free;
     RefdNames  .Free;
     RefdIds    .Free;
     UnitIndexed.Free;

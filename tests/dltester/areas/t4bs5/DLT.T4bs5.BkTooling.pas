@@ -1,6 +1,6 @@
 unit DLT.T4bs5.BkTooling;
 
-/// <summary>Twin of run_v152_BK-TOOLING.ps1 (1.52 BK-TOOLING, B13 B27 B28 B37 B46): the DFM corpus A/B comparator (tools\dfm\compare-corpus.ps1) accepts a clean pair and rejects a regression / a fixture that still fails / a short run; run_encoding_guard.ps1 passes from this tree in under 90 s and flags a lone LF; a tree with an engine has a default engine (B46; the subject was the -Exe default of a retired script); an engine whose manifest says settings.ignoreLocalConfig loads no .drag-lint.json from the cwd (the same engine without the key does).</summary>
+/// <summary>Twin of run_v152_BK-TOOLING.ps1 (1.52 BK-TOOLING, B13 B27 B28 B37 B46): the DFM corpus A/B comparator (tools\dfm\compare-corpus.ps1) accepts a clean pair and rejects a regression / a fixture that still fails / a short run; the byte guard (DLT.V311nops.Bytes since 2.11) passes from this tree in under 90 s and flags a lone LF; a tree with an engine has a default engine (B46; the subject was the -Exe default of a retired script); an engine whose manifest says settings.ignoreLocalConfig loads no .drag-lint.json from the cwd (the same engine without the key does).</summary>
 /// <remarks>COMPLETE: 10 of the runner's 11 checks (12 before the resolver guard B46 check was dropped from both). The 11th, B27 (the hermetic engine guard passes), moved to its own twin DLT.Ps2607a.HermeticEngineGuard (PS26-07A). The script subjects run in pwsh children; the B28 engine copies are scratch folders beside a written drag-lint.json. Category t4bs5.</remarks>
 
 interface
@@ -35,6 +35,7 @@ type
 implementation
 
 uses
+  DLT.V311nops.Bytes,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -92,17 +93,28 @@ begin
   FRec.Add('B13 CONTROL a short run (different file set) is rejected', TT5.PwshAbs(pFx, Cmp, ['-A', pFx.P('A.tsv'), '-B', pFx.P('Bshort.tsv')]).ExitCode <> 0);
 end;
 
+{ The checks of the byte guard that fail on a tree. }
+function FailedIn(const pRoot: string): string;
+begin
+  var G: TByteGuard:= TByteGuard.Create(pRoot);
+  try
+    Result:= G.Failed;
+  finally
+    G.Free;
+  end;
+end;
+
 procedure TDLT4bs5BkToolingTest.ArmB37(pFx: TC4Fx);
 begin
   var Sw: TStopwatch:= TStopwatch.StartNew;
-  var R: TDLProcResult:= TT5.Pwsh(pFx, 'tests\autotest\run_encoding_guard.ps1', []);
+  var Failed: string:= FailedIn(TDLPaths.RepoRoot);
   Sw.Stop;
-  FRec.Add('B37 default run from this tree passes', R.ExitCode = 0, 'exit=' + IntToStr(R.ExitCode));
+  FRec.Add('B37 default run from this tree passes', Failed = '', Failed);
   FRec.Add('B37 default run finishes in under 90 s', Sw.Elapsed.TotalSeconds < 90, FormatFloat('0', Sw.Elapsed.TotalSeconds) + ' s');  // dl:ok magic-literal@71ac -- REVIEWED 2026-12-06 DTEST4B: expected fixture line / count / literal copied from the runner check
   TDirectory.CreateDirectory(TPath.Combine(pFx.P('mini'), 'src'));
   TFile.WriteAllBytes(TPath.Combine(pFx.P('mini'), 'src\lf.pas'), TEncoding.ASCII.GetBytes('unit lf;'#10'end.'#10));
-  var O: string:= TT5.Pwsh(pFx, 'tests\autotest\run_encoding_guard.ps1', ['-Repo', pFx.P('mini')]).Both;
-  FRec.Add('B37 CONTROL a lone-LF .pas is reported', TT4s.Rx(O, '\[FAIL\] no file has a lone LF'));
+  Failed:= FailedIn(pFx.P('mini'));
+  FRec.Add('B37 CONTROL a lone-LF .pas is reported', Failed.Contains(CHECK_LF), Failed);
 end;
 
 procedure TDLT4bs5BkToolingTest.ArmB46(pFx: TC4Fx);

@@ -33,8 +33,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.STY.TV151STYRules.CheckFile (DRagLint.V151.STY.pas)</para>
-/// <para>Calls: DRagLint.V151.STY.Support.StyMaskSource.Blank, PChar, SetString, System.Math.Min/2</para>
-/// <para>Complexity: 25 (cyclomatic, outer body), 59 lines (full implementation)</para>
+/// <para>Calls: DRagLint.Core.TextBlocks.HideTextBlocks, DRagLint.V151.STY.Support.StyMaskSource.Blank, PChar, SetString, System.Math.Min/2</para>
+/// <para>Complexity: 25 (cyclomatic, outer body), 60 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.TextBlocks.HideTextBlocks"/>
 /// <seealso cref="DRagLint.V151.STY.Support.StyMaskSource.Blank"/>
 /// <seealso cref="System.Math.Min"/>
 /// <!-- drag-lint:auto END -->
@@ -81,7 +82,7 @@ implementation
 uses
   System.SysUtils
   , System.Math
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.TextBlocks
   ;
 

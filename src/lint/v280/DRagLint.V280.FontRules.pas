@@ -47,7 +47,7 @@ uses
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.Encoding
   , DRagLint.Core.Interfaces
   , DRagLint.Report.FontCode // dl:unit DRagLint.Report.FontCode accepted -- the token reader that finds font checks

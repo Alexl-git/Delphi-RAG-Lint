@@ -120,13 +120,21 @@ The target class may live in another unit of the project (2.1), when it is decla
 | `published` | the member is `published`, or has default visibility in a form unit (the form reader binds it by name) |
 | `dfm-reference` | a `.dfm` names the member (an event handler, a component) |
 | `visibility` | a pull-up of a member declared before any visibility keyword, or of a `strict private` member that a member which stays uses; across units also a `private` member used outside the moved text, or a `protected` one used outside a method of a descendant of the target (pass `--widen-visibility` to make it `public`) |
-| `not-visible` | across units: the moved text names a routine, type or variable of an implementation section, a symbol of the program file, or a `private` / `protected` member of a class outside the target's ancestor chain |
+| `not-visible` | across units: the moved text names a routine, type or variable of an implementation section, a symbol of the program file, or a `private` / `protected` member of a class outside the target's ancestor chain. In one unit too: the declaration names a type or constant that is declared below the target class, and a declaration sees only what stands above it (2.11) |
 | `uses-cycle` | across units: the interface `uses` entry the target's unit needs for the declaration would close a cycle (the chain is named) |
 | `name-clash` | the target, one of its ancestors or one of its descendants already declares that name |
 | `self-use` | the moved text uses a member that stays behind (in `TFoo`, or in a class between `TFoo` and the target); in a delegated body also `Self`, a `TObject` method, or a bare name that may come from an ancestor outside the index |
 | `ambiguous-via` | several fields have the target type (pass `--via`), or the `--via` field is not one of them |
 | `ambiguous-target` | the member is overloaded |
-| `caller-outside-index` / `stale-file` / `unparsed-site` | as for a unit-level move; `unparsed-site` also when the member shares a line with another declaration, has no implementation in its own file, or the target's `end;` shares its line |
+| `caller-outside-index` / `stale-file` / `unparsed-site` | as for a unit-level move; `unparsed-site` also when the member shares a line or a name list (`A, B: T`, on one line or on several) with another declaration, has no implementation in its own file, or the target's `end;` shares its line |
+
+**A limit of the order in `uses`.** New entries go to the end of the clause. When a body moves that calls a name two units have (`FindClose` of
+`Windows` and of `SysUtils`), the new last unit wins and the text may not compile. The compile gate finds this and nothing is written; with
+`--no-compile-gate` you find it at the next build.
+
+**What to expect in real code (2.11, measured on four open source projects).** Of 250 pairs asked per project, 13 to 53 pull-ups were allowed, but at
+most 5 moves to the class of a field: almost every body uses something of its own class. Expect `--via` to refuse, and use it for routines that work
+on the field alone.
 
 The name checks are textual over the moved text (comments and strings masked), so a local that carries a staying
 member's name refuses too: the planner never guesses.

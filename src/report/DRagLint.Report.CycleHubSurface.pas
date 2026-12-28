@@ -32,8 +32,8 @@ type
   /// <summary>What `cycles --plan --hub-surface` was asked for.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Report.CycleHubSurface.pas) ?, DRagLint.CLI.DoCycles (DRagLint.CLI.pas), DRagLint.Report.CycleHubSurface.RunHubSurface (DRagLint.Report.CycleHubSurface.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Report.CycleHubSurface</para>
+  /// <para>Used by: declaration (DRagLint.Report.CycleHubSurface.pas) ?, DRagLint.CLI.UsesVerbs.DoCycles (DRagLint.CLI.UsesVerbs.pas), DRagLint.Report.CycleHubSurface.RunHubSurface (DRagLint.Report.CycleHubSurface.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.UsesVerbs, DRagLint.Report.CycleHubSurface</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   THubSurfaceOptions = record
@@ -109,7 +109,7 @@ type
 /// declaration stays named in that spoke only (init-order, address-of, name-shadowed), which keeps
 /// that spoke's uses edge.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.UsesVerbs.DoCycles (DRagLint.CLI.UsesVerbs.pas)</para>
 /// <para>Calls: DRagLint.Report.CycleHubSurface.RenderGroup, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Write, System.Classes.TStrings.Add, System.Generics.Collections.TList.GetItem, System.StrUtils.MatchText, System.SysUtils.Format/2</para>
 /// <para>Returns: 2; 1; 0</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 42 lines (full implementation)</para>
@@ -140,7 +140,7 @@ function RunHubSurface(const pStore: ISymbolStore; const pSccs: TList<TArray<str
 /// <remarks>
 /// Writes nothing (a dry run); a group R3 refuses gets nothing here and the planner as before.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.UsesVerbs.DoCycles (DRagLint.CLI.UsesVerbs.pas)</para>
 /// <para>Calls: DRagLint.Report.CycleHub.AnalyseCycleHubs, DRagLint.Report.CycleHub.CycleHubLines, DRagLint.Report.CycleHubSurface.RenderGroup, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup, System.Classes.TStrings.Add, System.Classes.TStrings.AddStrings/1, System.SysUtils.Format/2</para>
 /// <para>Returns: (Plan.Refusal = '') and (Length(Plan.Spokes) &gt; 0) and (pAsked or Plan.Breaks)</para>
 /// <seealso cref="DRagLint.Report.CycleHub.AnalyseCycleHubs"/>
@@ -220,7 +220,7 @@ function HubSurfaceRewrite(const pStore, pLibrary: ISymbolStore; const pGroup: T
 /// The same plan and the same test as the default of `cycles --plan` / `--fix`. Reads the sources; writes
 /// nothing.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.UsesVerbs.DoCycles (DRagLint.CLI.UsesVerbs.pas)</para>
 /// <para>Calls: DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create, DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup</para>
 /// <seealso cref="DRagLint.Report.CycleHubSurface.THubSurfacePlanner.Create"/>
 /// <seealso cref="DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup"/>

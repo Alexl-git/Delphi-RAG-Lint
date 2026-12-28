@@ -16,8 +16,8 @@ type
   /// <summary>Raised when a DFM or unit cannot be edited safely; nothing has been changed then.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RepoDfmWrite.CheckPlanLine (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoDfmWrite.SettingPolicy (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.FieldRepo.DfmWrite.CheckWritable (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.DfmEditorBlock (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.DfmTextToBinary (DRagLint.FieldRepo.DfmWrite.pas) (+36 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoDfmWrite, DRagLint.FieldRepo.Check, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWrite, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.GridWriteProps, DRagLint.FieldRepo.LookupLocal</para>
+  /// <para>Used by: DRagLint.CLI.RepoDfmWrite.CheckPlanLine (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoDfmWrite.SettingPolicy (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.FieldRepo.DfmWrite.CheckWritable (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.DfmEditorBlock (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.DfmTextToBinary (DRagLint.FieldRepo.DfmWrite.pas) (+43 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfmWrite, DRagLint.FieldRepo.Check, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWrite, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.EventSync, DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.GridWriteProps, DRagLint.FieldRepo.LookupLocal, DRagLint.Refactor.DfmValueEdit, DRagLint.Refactor.DmSplitApply, DRagLint.Refactor.FontReplace</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EDfmWriteError = class(Exception);
@@ -41,7 +41,7 @@ type
   /// <summary>One edit: replace Len bytes at Pos by Text (7-bit ASCII).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Edit (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Output (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.SortedEdits (DRagLint.FieldRepo.DfmWrite.pas)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Edit (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Output (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Removed (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.SortedEdits (DRagLint.FieldRepo.DfmWrite.pas)</para>
   /// <para>Used in units: DRagLint.FieldRepo.DfmWrite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -57,8 +57,8 @@ type
   /// <summary>One property of a DFM object (0-based byte offsets, ends exclusive).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertPosition (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.ReadProp (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveProp (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp (DRagLint.FieldRepo.DfmWrite.pas) (+25 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.DfmWrite, DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.GridWriteProps</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertPosition (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.ReadProp (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveProp (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp (DRagLint.FieldRepo.DfmWrite.pas) (+26 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmWrite, DRagLint.FieldRepo.EventUiUse, DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.GridWriteProps</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmwProp = record
@@ -76,8 +76,8 @@ type
   /// <summary>One `object` / `inherited` / `inline` block.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWrite.pas) ?, DRagLint.FieldRepo.DfmWrite.IndexOfProp (DRagLint.FieldRepo.DfmWrite.pas) ?, DRagLint.FieldRepo.DfmWrite.TDfmDocument.ReadHeader (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.ReferencesTo (DRagLint.FieldRepo.DfmWrite.pas) ?, DRagLint.FieldRepo.DfmWritePlan.BindingsIn (DRagLint.FieldRepo.DfmWritePlan.pas) ? (+6 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.DfmWrite, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.LookupLocal</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWrite.pas) ?, DRagLint.FieldRepo.DfmWrite.IndexOfProp (DRagLint.FieldRepo.DfmWrite.pas) ?, DRagLint.FieldRepo.DfmWrite.TDfmDocument.ReadHeader (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.ReferencesTo (DRagLint.FieldRepo.DfmWrite.pas) ?, DRagLint.Refactor.DmSplitApply.TSplitBuilder.SplitDfm (DRagLint.Refactor.DmSplitApply.pas) ? (+7 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmWrite, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.LookupLocal, DRagLint.Refactor.DmSplitApply</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmwObject = record
@@ -160,6 +160,7 @@ type
     /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Output (DRagLint.FieldRepo.DfmWrite.pas)</para>
     /// <para>Calls: Copy</para>
     /// <para>Reads: FEdits</para>
+    /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.BomLength"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.CheckWholeLine"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.ClearEdits"/>
@@ -173,9 +174,10 @@ type
     /// <exception cref="EDfmWriteError"><!-- drag-lint:auto exc -->:</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.ChildInsertPosition (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.Parse (DRagLint.FieldRepo.DfmWrite.pas) (+17 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.ChildInsertPosition (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.ExtractObject (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild (DRagLint.FieldRepo.DfmWrite.pas) (+19 more)</para>
     /// <para>Calls: System.SysUtils.Exception.Create/1</para>
     /// <para>Reads: FFileName</para>
+    /// <para>Directives: noreturn</para>
     /// <seealso cref="System.SysUtils.Exception.Create"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.BomLength"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.CheckWholeLine"/>
@@ -191,7 +193,7 @@ type
     /// <exception cref="EDfmWriteError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail: :</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveObject (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveProp (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetEditor (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp (DRagLint.FieldRepo.DfmWrite.pas) (+3 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertObjectText (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveObject (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveProp (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetEditor (DRagLint.FieldRepo.DfmWrite.pas) (+5 more)</para>
     /// <para>Calls: Char, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail, System.SysUtils.Trim</para>
     /// <para>Reads: FEdits   Writes: FEdits</para>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail"/>
@@ -206,7 +208,7 @@ type
     /// <returns><!-- drag-lint:auto type -->Integer</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.ChildInsertPosition (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveObject (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveProp (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetEditor (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddMethod (DRagLint.FieldRepo.DfmWrite.pas) (+4 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.ChildInsertPosition (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.ExtractObject (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveObject (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveProp (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetEditor (DRagLint.FieldRepo.DfmWrite.pas) (+5 more)</para>
     /// <para>Calls: DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.BomLength</para>
     /// <para>Reads: FBytes</para>
     /// <para>Effect-free (proven)</para>
@@ -224,7 +226,7 @@ type
     /// <returns><!-- drag-lint:auto type -->Integer</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.ChildInsertPosition (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertPosition (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveObject (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveProp (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetEditor (DRagLint.FieldRepo.DfmWrite.pas) (+7 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.ChildInsertPosition (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.ExtractObject (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertPosition (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveObject (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveProp (DRagLint.FieldRepo.DfmWrite.pas) (+8 more)</para>
     /// <para>Reads: FBytes</para>
     /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.BomLength"/>
@@ -292,7 +294,7 @@ type
     /// VStart).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetEditor (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryEditor (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddField (DRagLint.FieldRepo.DfmWrite.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertObjectText (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetEditor (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryEditor (DRagLint.FieldRepo.DfmWrite.pas) (+2 more)</para>
     /// <para>Calls: DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.LineStart, StringOfChar</para>
     /// <para>Reads: FBytes</para>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.LineStart"/>
@@ -310,7 +312,7 @@ type
     /// <returns><!-- drag-lint:auto type -->string</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.CollectStrings (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.ReadWord (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.ReferencesTo (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryEditor (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryProp (DRagLint.FieldRepo.DfmWrite.pas) (+6 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.CollectStrings (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.ExtractObject (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.ReadWord (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.ReferencesTo (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryEditor (DRagLint.FieldRepo.DfmWrite.pas) (+7 more)</para>
     /// <para>Calls: Char</para>
     /// <para>Reads: FBytes</para>
     /// <para>Effect-free (proven)</para>
@@ -365,7 +367,7 @@ type
     /// <exception cref="EDfmWriteError">Two edits overlap.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.RenderBytes (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.AddItem (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.EventGen.ApplyEventGen (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridCopy.ApplyGridCopy (DRagLint.FieldRepo.GridCopy.pas), DRagLint.FieldRepo.GridWrite.ApplyGridWrite (DRagLint.FieldRepo.GridWrite.pas) (+2 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.FileBytes (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWritePlan.RenderBytes (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.AddItem (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.OpenForm (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.EventGen.ApplyEventGen (DRagLint.FieldRepo.EventGen.pas) (+5 more)</para>
     /// <para>Calls: Copy, DRagLint.FieldRepo.DfmWrite.OneBytePerChar, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.SortedEdits, System.Classes.TBytesStream.Create, System.Classes.TStream.GetSize, System.Classes.TStream.WriteBuffer/2, System.Classes.TStream.WriteBuffer/3</para>
     /// <para>Returns: FBytes; Copy(VOut.Bytes, 0, VOut.Size)</para>
     /// <para>Reads: FEdits, FBytes</para>
@@ -401,8 +403,8 @@ type
   /// <summary>A text DFM.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.CalcOrderCheck.CalcHandlersOf (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.CalcOrderCheck.CalcOrderIssues (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.DfmWritePlan.CheckDfm (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.RenderBytes (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.AddModule (DRagLint.FieldRepo.DfmWritePlan.pas) (+60 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.CalcOrderCheck, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.GridWriteProps, DRagLint.FieldRepo.LookupLocal, DRagLint.FieldRepo.LookupSource</para>
+  /// <para>Used by: DRagLint.FieldRepo.CalcOrderCheck.CalcHandlersOf (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.CalcOrderCheck.CalcOrderIssues (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.DfmWritePlan.CheckDfm (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.RenderBytes (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.AddModule (DRagLint.FieldRepo.DfmWritePlan.pas) (+64 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.CalcOrderCheck, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.EventUiUse, DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.GridWriteProps, DRagLint.FieldRepo.LookupLocal, DRagLint.FieldRepo.LookupSource, DRagLint.Refactor.DmSplitApply</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmDocument = class(TDfmwBuffer)  // dl:ok high-response@3b22 -- REVIEWED 2026-11-24 INT-W2: byte-exact document: reader, editor and writer share one buffer
@@ -450,7 +452,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.ChildInsertPosition"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.CollectStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.CreateAny"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure SkipBlanks;
@@ -465,8 +467,8 @@ type
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.ChildInsertPosition"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.CollectStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject"/>
-    /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.CreateAny"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.ExtractObject"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function At(pChar: Char): Boolean;
@@ -613,7 +615,7 @@ type
     /// <exception cref="EDfmWriteError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail: :</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild (DRagLint.FieldRepo.DfmWrite.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertObjectText (DRagLint.FieldRepo.DfmWrite.pas)</para>
     /// <para>Calls: DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.CheckWholeLine, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.IsBlank, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.LineEnd, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.LineStart, System.StrUtils.MatchText</para>
     /// <para>Reads: FObjects</para>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.CheckWholeLine"/>
@@ -632,7 +634,7 @@ type
     /// not understand.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.CalcOrderCheck.CalcHandlersOf (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.CalcOrderCheck.CalcOrderIssues (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.DfmWritePlan.CheckDfm (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.RenderBytes (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.AddModule (DRagLint.FieldRepo.DfmWritePlan.pas) (+13 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.CalcOrderCheck.CalcHandlersOf (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.CalcOrderCheck.CalcOrderIssues (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.CreateAny (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWritePlan.CheckDfm (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.RenderBytes (DRagLint.FieldRepo.DfmWritePlan.pas) (+15 more)</para>
     /// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmTextToBinary, DRagLint.FieldRepo.DfmWrite.IsBinaryDfm, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Parse, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.BomLength, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Create, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail, System.SysUtils.Exception.Create/1</para>
     /// <para>Overrides: DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Create</para>
     /// <para>constructor</para>
@@ -653,7 +655,7 @@ type
     /// <exception cref="EDfmWriteError">More than one component matches (an inline frame may repeat a name).</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.CalcOrderCheck.CalcOrderIssues (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.DfmWritePlan.ApplyItem (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.CheckDfm (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.IsOwn (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.NewComponentName (DRagLint.FieldRepo.DfmWritePlan.pas) (+25 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.CalcOrderCheck.CalcOrderIssues (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.DfmWritePlan.ApplyItem (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.CheckDfm (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.IsOwn (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.NewComponentName (DRagLint.FieldRepo.DfmWritePlan.pas) (+27 more)</para>
     /// <para>Calls: DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail, System.SysUtils.SameText/2</para>
     /// <para>Returns: -1; VI</para>
     /// <para>Reads: FObjects</para>
@@ -672,7 +674,7 @@ type
     /// <returns>True when the object's block states the property.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.CalcOrderCheck.CalcHandlersOf (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.CalcOrderCheck.CalcOrderIssues (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryEditor (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWritePlan.CheckDfm (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.BoundItems (DRagLint.FieldRepo.DfmWritePlan.pas) (+23 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.CalcOrderCheck.CalcHandlersOf (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.CalcOrderCheck.CalcOrderIssues (DRagLint.FieldRepo.CalcOrderCheck.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryEditor (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWritePlan.CheckDfm (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.BoundItems (DRagLint.FieldRepo.DfmWritePlan.pas) (+24 more)</para>
     /// <para>Calls: DRagLint.FieldRepo.DfmWrite.DecodeLiteral, DRagLint.FieldRepo.DfmWrite.IndexOfProp, DRagLint.FieldRepo.DfmWrite.IsStringLiteral, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Slice</para>
     /// <para>Returns: VIdx &gt;= 0</para>
     /// <para>Reads: FObjects, FUtf8</para>
@@ -737,7 +739,7 @@ type
     /// Reads the bytes of the file; a recorded change does not show.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.EditorReadsBack (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanGridEditor (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.GridRead.ReadCxColumns (DRagLint.FieldRepo.GridRead.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEditorRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.ReadCxColumns (DRagLint.FieldRepo.GridWrite.pas) (+1 more)</para>
-    /// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmEditorText, DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryProp, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.IndentAt, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Slice, System.StrUtils.StartsText, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.Substring/1</para>
+    /// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmEditorText, DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryProp, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.IndentAt, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Slice, System.StrUtils.StartsText, System.SysUtils.TStringHelper.Join/2, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.Substring/1</para>
     /// <para>Returns: False; TryProp(pObject, PROP_EDITOR_CLASS, pClassName); True</para>
     /// <para>Reads: FObjects</para>
     /// <para>Mutates: pClassName (out), pProperties (out)</para>
@@ -798,7 +800,7 @@ type
     /// <exception cref="EDfmWriteError">Its first or last line holds other text.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.ApplyItem (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmDocument.ExtractObject (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWritePlan.ApplyItem (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
     /// <para>Calls: DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.CheckWholeLine, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Edit, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.IsBlank, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.LineEnd, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.LineStart</para>
     /// <para>Reads: FObjects</para>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.CheckWholeLine"/>
@@ -955,13 +957,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddMethod (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.IsSafePlace (DRagLint.FieldRepo.DfmWrite.pas)</para>
-    /// <para>Calls: System.StrUtils.MatchText, System.SysUtils.IntToStr/1</para>
+    /// <para>Calls: System.StrUtils.MatchText, System.SysUtils.IntToStr/1, System.SysUtils.TStringHelper.Join/2</para>
     /// <para>Reads: FConditionals</para>
     /// <seealso cref="System.StrUtils.MatchText"/>
     /// <seealso cref="System.SysUtils.IntToStr"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Join"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddField"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddMethod"/>
-    /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AfterAncestors"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ConditionsAt(pPos: Integer): string;
@@ -1295,7 +1297,7 @@ type
     /// <returns>True when found.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.EditorLoads (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.InsertBlockReason (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.MissingUnit (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.MissingUnit (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.ProviderCode (DRagLint.FieldRepo.EventGen.pas) (+3 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.EditorLoads (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.InsertBlockReason (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.MissingUnit (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanDatasetEvent (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.MissingUnit (DRagLint.FieldRepo.EventGen.pas) (+4 more)</para>
     /// <para>Calls: DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Slice, System.StrUtils.MatchText, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Trim/0</para>
     /// <para>Returns: False; MatchText(Slice(VNameStart, VToken.Pos).Trim, pUnits)</para>
     /// <para>Reads: FTokens</para>
@@ -1441,8 +1443,8 @@ type
   /// <summary>The new content of one file.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RepoCalcGen.WriteUnit (DRagLint.CLI.RepoCalcGen.pas), DRagLint.CLI.RepoEventGen.PrintResult (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoEventGen.RunOptions (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoGridCopy.PrintResult (DRagLint.CLI.RepoGridCopy.pas), DRagLint.CLI.RepoGridCopy.RunOptions (DRagLint.CLI.RepoGridCopy.pas) (+19 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoCalcGen, DRagLint.CLI.RepoEventGen, DRagLint.CLI.RepoGridCopy, DRagLint.CLI.RepoGridWrite, DRagLint.FieldRepo.DfmWrite, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridWrite</para>
+  /// <para>Used by: DRagLint.CLI.RepoCalcGen.WriteUnit (DRagLint.CLI.RepoCalcGen.pas), DRagLint.CLI.RepoEventGen.PrintResult (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoEventGen.RunOptions (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoGridCopy.PrintResult (DRagLint.CLI.RepoGridCopy.pas), DRagLint.CLI.RepoGridCopy.RunOptions (DRagLint.CLI.RepoGridCopy.pas) (+37 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoCalcGen, DRagLint.CLI.RepoEventGen, DRagLint.CLI.RepoGridCopy, DRagLint.CLI.RepoGridWrite, DRagLint.FieldRepo.DfmWrite, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.EventSync, DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridWrite, DRagLint.Refactor.ColourRepairApply, DRagLint.Refactor.FontReplace, DRagLint.Refactor.FormProof, DRagLint.Refactor.FormRealignApply, DRagLint.Refactor.UndoJournal</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmwOutput = record
@@ -1476,14 +1478,15 @@ var
 /// <exception cref="EDfmWriteError">The RTL refuses the text; its message is kept.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmWrite.DfmStringLiteral (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.ApplyFieldProps (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.EventGen.ApplyEventGen (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridCopy.ApplyGridCopy (DRagLint.FieldRepo.GridCopy.pas) (+1 more)</para>
-/// <para>Calls: Copy, System.Classes.ObjectTextToBinary/2, System.Classes.TBytesStream.Create, System.Classes.TStream.GetSize, System.SysUtils.Exception.Create/1</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmWrite.DfmBinaryFileOf (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.DfmStringLiteral (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.CreateAny (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.FileBytes (DRagLint.FieldRepo.DfmWrite.pas) (+7 more)</para>
+/// <para>Calls: Copy, System.Classes.ObjectTextToBinary/2, System.Classes.TBytesStream.Create, System.Classes.TStream.GetSize, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.RaiseOuterException</para>
 /// <para>Returns: Copy(VOut.Bytes, 0, VOut.Size)</para>
-/// <para>Catches: Exception (raises EDfmWriteError)</para>
+/// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="System.Classes.ObjectTextToBinary"/>
 /// <seealso cref="System.Classes.TBytesStream.Create"/>
 /// <seealso cref="System.Classes.TStream.GetSize"/>
 /// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.Exception.RaiseOuterException"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DfmTextToBinary(const pText: TBytes): TBytes;
@@ -1506,7 +1509,7 @@ function DfmBinaryFileOf(const pOriginal, pText: TBytes; const pFileName: string
 /// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.Create</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanGridColumn (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanText (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanWiring.PlanColumnName (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddCxRow (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddGridRow (DRagLint.FieldRepo.GridWrite.pas) (+5 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanGridColumn (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanText (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanWiring.PlanColumnName (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddCxRow (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddGridRow (DRagLint.FieldRepo.GridWrite.pas) (+6 more)</para>
 /// <para>Calls: DRagLint.FieldRepo.DfmWrite.BinaryToText, DRagLint.FieldRepo.DfmWrite.DfmTextToBinary, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TrimRight, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.IndexOf/1, System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.Substring/2</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.BinaryToText"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.DfmTextToBinary"/>
@@ -1537,9 +1540,10 @@ function DfmLiteralText(const pLiteral: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmWrite.DfmEditorBlock (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryEditor (DRagLint.FieldRepo.DfmWrite.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanGridColumn (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanGridEditor (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddCxRow (DRagLint.FieldRepo.GridWrite.pas) (+1 more)</para>
-/// <para>Calls: Char, System.SysUtils.TrimRight, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.Split/1</para>
+/// <para>Calls: Char, System.SysUtils.TrimRight, System.SysUtils.TStringHelper.Join/2, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: string.Join(CRLF, VLines)</para>
 /// <seealso cref="System.SysUtils.TrimRight"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
 /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
@@ -1588,7 +1592,7 @@ function DfmBlockOfStream(const pBinary: TBytes): TArray<string>;
 /// <remarks>
 /// Every file is checked before the first byte is written, and replaced by a complete new one.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoCalcGen.WriteUnit (DRagLint.CLI.RepoCalcGen.pas), DRagLint.CLI.RepoEventGen.RunOptions (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoGridCopy.RunOptions (DRagLint.CLI.RepoGridCopy.pas), DRagLint.CLI.RepoGridWrite.RunOptions (DRagLint.CLI.RepoGridWrite.pas), DRagLint.FieldRepo.DfmWritePlan.ApplyDfmWrite (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoCalcGen.WriteUnit (DRagLint.CLI.RepoCalcGen.pas), DRagLint.CLI.RepoEventGen.RunOptions (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoGridCopy.RunOptions (DRagLint.CLI.RepoGridCopy.pas), DRagLint.CLI.RepoGridWrite.RunOptions (DRagLint.CLI.RepoGridWrite.pas), DRagLint.FieldRepo.DfmWritePlan.ApplyDfmWrite (DRagLint.FieldRepo.DfmWritePlan.pas) (+5 more)</para>
 /// <para>Calls: DRagLint.FieldRepo.DfmWrite.BackupName, DRagLint.FieldRepo.DfmWrite.CheckWritable, DRagLint.FieldRepo.DfmWrite.WriteAll</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.BackupName"/>

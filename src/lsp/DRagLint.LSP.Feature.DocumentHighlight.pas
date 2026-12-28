@@ -66,7 +66,7 @@ type
     /// <param name="AParams">textDocument + position; a missing field answers [].</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.References, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.HierarchyUtil.HierIntField, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.Sort/1 (+10 more)</para>
+    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.References, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.HierarchyUtil.HierIntField, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.Sort/1, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext (+12 more)</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.Handle</para>
     /// <para>Complexity: 17 (cyclomatic, outer body), 67 lines (full implementation)</para>
     /// <para>Catches: Exception (re-raise)</para>
@@ -75,7 +75,7 @@ type
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.References"/>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.Reply"/>
     /// <seealso cref="DRagLint.LSP.HierarchyUtil.HierIntField"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Handle(const ACtx: ILspServerContext; const AMethod: string; const AId: TJSONValue; const AParams: TJSONObject); override;

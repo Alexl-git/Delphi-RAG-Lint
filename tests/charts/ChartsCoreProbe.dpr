@@ -254,7 +254,11 @@ uses
   DRagLint.Charts.LaneLayout in '..\..\src\charts\DRagLint.Charts.LaneLayout.pas',
   DRagLint.Charts.DocInsight in '..\..\src\charts\DRagLint.Charts.DocInsight.pas',
   DRagLint.Charts.Pairs in '..\..\src\charts\DRagLint.Charts.Pairs.pas',
-  DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas';
+  DRagLint.Core.NameRegEx in '..\..\src\core\DRagLint.Core.NameRegEx.pas',
+  DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas',
+  DRagLint.Diagnostics.OncePerCause in '..\..\src\diagnostics\DRagLint.Diagnostics.OncePerCause.pas',
+  DRagLint.Lint.DeclBody in '..\..\src\lint\DRagLint.Lint.DeclBody.pas',
+  DRagLint.Lint.DirectiveNames in '..\..\src\lint\DRagLint.Lint.DirectiveNames.pas';
 
 const
   EXIT_USAGE = 2;

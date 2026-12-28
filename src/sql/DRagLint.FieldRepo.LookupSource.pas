@@ -315,7 +315,6 @@ type
 /// <para>Returns: Default(TLookupResolution)</para>
 /// <para>Complexity: 38 (cyclomatic, outer body), 130 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmRead.LoadDfmForm"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.IndexNote"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupSource.Choose"/>
@@ -379,10 +378,10 @@ function TableOfRef(const pFormFile, pRefName: string; const pOptions: TLookupOp
 /// DLLookupAnswerTableLoad answers only the tables the region registers. Never raises; thread-safe (no state).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoLookup.AddRoute (DRagLint.CLI.RepoLookup.pas), DRagLint.CLI.RepoLookup.RouteText (DRagLint.CLI.RepoLookup.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.FieldRepo.LookupSource.InList, Pos, System.SysUtils.FileExists</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.FieldRepo.LookupSource.InList, Pos, System.SysUtils.FileExists</para>
 /// <para>Returns: Default(TLookupRoute)</para>
 /// <para>Catches: Exception (swallowed)</para>
-/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupSource.InList"/>
 /// <seealso cref="System.SysUtils.FileExists"/>
 /// <!-- drag-lint:auto END -->

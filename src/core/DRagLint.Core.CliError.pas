@@ -57,7 +57,7 @@ function CliErrorLine(const pReason, pMessage: string; pAsJson: Boolean; const p
 /// <param name="pValue">The extra member's value.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Compare.CompareEmit (DRagLint.CLI.Compare.pas), DRagLint.CLI.Coverage.RunCoverageVerb (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Data.RunDataVerb (DRagLint.CLI.Data.pas), DRagLint.CLI.DataModule.RunDataModuleVerb (DRagLint.CLI.DataModule.pas), DRagLint.CLI.Explorer.RunExplorerVerb (DRagLint.CLI.Explorer.pas) (+11 more)</para>
+/// <para>Called from: DRagLint.CLI.Compare.CompareEmit (DRagLint.CLI.Compare.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.CLI.Unreadable.RefusedForUnreadable (DRagLint.CLI.Unreadable.pas), DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas), DRagLint.CLI.Workspace.DoMenuTree (DRagLint.CLI.Workspace.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Core.CliError.CliErrorLine, Writeln</para>
 /// <seealso cref="DRagLint.Core.CliError.CliErrorLine"/>
 /// <!-- drag-lint:auto END -->
@@ -77,7 +77,7 @@ procedure SetVerbOptions(pOptions: TVerbOptions);
 /// <summary>The sentence about an option the verb does not take.</summary>
 /// <param name="pFlag">The option as typed; a remark in brackets may follow it.</param>
 /// <param name="pVerb">The verb.</param>
-/// <returns>`unknown option --db for font-report`</returns>
+/// <returns>`unknown option --db for font-report`; `option --db of query needs a value` for an option the verb takes that stands without its value</returns>
 function UnknownOptionText(const pFlag, pVerb: string): string;
 
 /// <summary>Writes the line with the options of a verb to stderr.</summary>
@@ -94,8 +94,8 @@ procedure WriteUnknownOption(const pFlag: string);
 /// <returns>True if any ParamStr is exactly --json.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Coverage.RunCoverageVerb (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Data.RunDataVerb (DRagLint.CLI.Data.pas), DRagLint.CLI.DataModule.RunDataModuleVerb (DRagLint.CLI.DataModule.pas), DRagLint.CLI.Explorer.RunExplorerVerb (DRagLint.CLI.Explorer.pas), DRagLint.CLI.HappensBefore.RunHappensBeforeVerb (DRagLint.CLI.HappensBefore.pas) (+8 more)</para>
-/// <para>Calls: ParamStr</para>
+/// <para>Called from: DRagLint.CLI.Metrics.RunMetricsVerb (DRagLint.CLI.Metrics.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.CLI.Unreadable.BeginReadWatch (DRagLint.CLI.Unreadable.pas), DRagLint.CLI.Unreadable.RefusedForUnreadable (DRagLint.CLI.Unreadable.pas), DRagLint.CLI.UsesRecover.RunUsesRecoverVerb (DRagLint.CLI.UsesRecover.pas) (+2 more)</para>
+/// <para>Calls: ParamCount, ParamStr</para>
 /// <para>Returns: False</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -119,7 +119,7 @@ function LastCliErrorMessage: string;
 implementation
 
 uses
-  System.SysUtils, System.JSON;
+  System.SysUtils, System.JSON, System.Generics.Collections;
 
 var
   GLastReason : string;
@@ -138,9 +138,23 @@ begin
   Result:= if Blank < 0 then pFlag else pFlag.Substring(0, Blank);
 end;
 
+function OptionsOf(const pVerb: string): TArray<string>;
+begin
+  Result:= if Assigned(GVerbOptions) then GVerbOptions(pVerb) else nil;
+end;
+
+{ The option stands on the command line without a value: at the end, or before the next option. }
+function StandsAlone(const pFlag: string): Boolean;
+begin
+  for var I:= 1 to ParamCount do
+    if ParamStr(I) = pFlag then Exit((I = ParamCount) or ParamStr(I + 1).StartsWith('--'));
+  Result:= False;
+end;
+
 function UnknownOptionText(const pFlag, pVerb: string): string;
 begin
   var Flag:= FlagOf(pFlag);
+  if (TArray.IndexOf<string>(OptionsOf(pVerb), Flag) >= 0) and StandsAlone(Flag) then Exit(Format('option %s of %s needs a value', [Flag, pVerb]));
   Result:= Format('unknown option %s for %s', [Flag, pVerb]) + pFlag.Substring(Length(Flag));
 end;
 
@@ -184,11 +198,6 @@ begin
   GLastReason := pReason;
   GLastMessage:= pMessage;
   Writeln(ErrOutput, CliErrorLine(pReason, pMessage, pAsJson, pKey, pValue));
-end;
-
-function OptionsOf(const pVerb: string): TArray<string>;
-begin
-  Result:= if Assigned(GVerbOptions) then GVerbOptions(pVerb) else nil;
 end;
 
 procedure WriteOptionsOf(const pVerb: string);

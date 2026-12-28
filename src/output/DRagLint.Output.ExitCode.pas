@@ -16,7 +16,7 @@ uses
 /// <remarks>
 /// Pure function; no state; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: DRagLint.Output.ExitCode.SeverityRank, System.SysUtils.SameText/2</para>
 /// <para>Returns: 0</para>
 /// <para>Pure</para>
