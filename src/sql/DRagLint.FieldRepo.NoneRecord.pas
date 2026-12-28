@@ -231,7 +231,7 @@ procedure SaveNoneRecords(pRepo: TFDConnection; const pRecords: TArray<TNoneReco
 begin
   for var Rec: TNoneRecord in pRecords do
   begin
-    ExecWide(pRepo, 'DELETE FROM DL_META WHERE upper(META_KEY) = upper(:K)', [NONE_RECORD_META_PREFIX + Rec.Table]);  // dl:ok query-in-loop@20c6 -- REVIEWED 2026-12-24 ORMNONE26: one SQLite delete per given record, a handful per run; each table name is its own parameter
+    ExecWide(pRepo, 'DELETE FROM DL_META WHERE upper(META_KEY) = upper(:K)', [NONE_RECORD_META_PREFIX + Rec.Table]);  // ORMNONE26: one SQLite delete per given record, a handful per run; each table name is its own parameter
     if not Rec.IsOff then
       SetRepoMeta(pRepo, NONE_RECORD_META_PREFIX + Rec.Table, Rec.Text);
   end;

@@ -670,7 +670,7 @@ begin
     begin
       E:= FEntities[I];
       Q.Close;
-      OpenWide(Q, SELECT_FIELD, [E.TableName, E.FieldName]);  // dl:ok query-in-loop@d415 -- one indexed lookup per matched field; the loop is bounded by the fields the query words hit
+      OpenWide(Q, SELECT_FIELD, [E.TableName, E.FieldName]);  // one indexed lookup per matched field; the loop is bounded by the fields the query words hit
       if not Q.Eof then
       begin
         E.InRepo:= True;
@@ -728,7 +728,7 @@ begin
       else
       begin
         Q.Close;
-        OpenWide(Q, SELECT_FIRST_LINK, [E.FieldName, E.TableName]);  // dl:ok query-in-loop@4d6c -- one indexed lookup per project-caption hit; the loop is bounded by the fields the query words hit
+        OpenWide(Q, SELECT_FIRST_LINK, [E.FieldName, E.TableName]);  // one indexed lookup per project-caption hit; the loop is bounded by the fields the query words hit
         if not Q.Eof then
         begin
           H.FilePath:= Q.FieldByName('fpath').AsString;  // dl:ok field-by-name-in-loop@1536 -- a few rows per query (the texts, links or name matches of ONE field; symbols capped by --limit): the lookup is noise next to the query

@@ -17,7 +17,6 @@ unit DRagLint.Refactor.ExtractSuperclass;
 interface
 
 uses
-  DRagLint.Sql.WideBind,
   DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit;
 
 type
@@ -139,6 +138,7 @@ uses
   System.SysUtils, System.Classes, System.StrUtils, System.Math, System.IOUtils, System.RegularExpressions, System.Variants,
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
+  DRagLint.Sql.WideBind,
   DRagLint.Refactor.ChangeSignature.Family, DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ExtractInterface.Units, DRagLint.Storage.SQLite, DRagLint.Core.Model;
 
 const

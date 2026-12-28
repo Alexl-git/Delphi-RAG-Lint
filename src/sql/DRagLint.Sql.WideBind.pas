@@ -28,7 +28,7 @@ procedure BindParam(const pParam: TFDParam; const pValue: Variant);
 /// <param name="pQuery">The query; it is closed first.</param>
 /// <param name="pSql">One statement.</param>
 /// <param name="pArgs">The values in the order in which the parameters appear.</param>
-/// <exception cref="EFDException">What FireDAC raises on prepare or open.</exception>
+/// <remarks>An error of FireDAC on prepare or open passes through.</remarks>
 procedure OpenWide(const pQuery: TFDQuery; const pSql: string; const pArgs: array of Variant);
 
 /// <summary>TFDConnection.ExecSQL with values, its texts wide.</summary>
@@ -36,7 +36,7 @@ procedure OpenWide(const pQuery: TFDQuery; const pSql: string; const pArgs: arra
 /// <param name="pSql">One statement.</param>
 /// <param name="pArgs">The values in the order in which the parameters appear.</param>
 /// <returns>Rows affected.</returns>
-/// <exception cref="EFDException">What FireDAC raises on prepare or execute.</exception>
+/// <remarks>An error of FireDAC on prepare or execute passes through.</remarks>
 function ExecWide(const pConn: TFDCustomConnection; const pSql: string; const pArgs: array of Variant): Integer; overload;
 
 /// <summary>TFDQuery.ExecSQL with values, its texts wide.</summary>
@@ -44,7 +44,7 @@ function ExecWide(const pConn: TFDCustomConnection; const pSql: string; const pA
 /// <param name="pSql">One statement.</param>
 /// <param name="pArgs">The values in the order in which the parameters appear.</param>
 /// <returns>Rows affected.</returns>
-/// <exception cref="EFDException">What FireDAC raises on prepare or execute.</exception>
+/// <remarks>An error of FireDAC on prepare or execute passes through.</remarks>
 function ExecWide(const pQuery: TFDQuery; const pSql: string; const pArgs: array of Variant): Integer; overload;
 
 /// <summary>TFDConnection.ExecSQLScalar with values, its texts wide.</summary>
@@ -52,7 +52,7 @@ function ExecWide(const pQuery: TFDQuery; const pSql: string; const pArgs: array
 /// <param name="pSql">One SELECT.</param>
 /// <param name="pArgs">The values in the order in which the parameters appear.</param>
 /// <returns>The first column of the first row; Unassigned when there is no row.</returns>
-/// <exception cref="EFDException">What FireDAC raises on prepare or execute.</exception>
+/// <remarks>An error of FireDAC on prepare or execute passes through.</remarks>
 function ScalarWide(const pConn: TFDCustomConnection; const pSql: string; const pArgs: array of Variant): Variant;
 
 implementation
@@ -71,7 +71,7 @@ end;
 
 procedure BindText(const pParam: TFDParam; const pText: string);
 begin
-  if not (pParam.DataType in [ftWideString, ftWideMemo, ftFixedWideChar, ftFmtMemo]) then pParam.DataType:= ftWideString;
+  if pParam.DataType not in [ftWideString, ftWideMemo, ftFixedWideChar, ftFmtMemo] then pParam.DataType:= ftWideString;
   pParam.Value:= pText;
 end;
 

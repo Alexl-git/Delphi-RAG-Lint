@@ -10226,7 +10226,7 @@ begin
     begin
       var Rows: TList<TPpRegionRow>:= Entries[Entry];
       var Sig : string:= IncRegionSig(Rows);
-      var IsNew: Boolean:= ExecWide(FConn, 'INSERT OR IGNORE INTO pp_inc_variants(inc_path, sig) VALUES (?, ?)', [Paths[Entry], Sig]) > 0;  // dl:ok query-in-loop@ca20 -- one statement per include ENTRY of the host (a handful), inside the open file tx
+      var IsNew: Boolean:= ExecWide(FConn, 'INSERT OR IGNORE INTO pp_inc_variants(inc_path, sig) VALUES (?, ?)', [Paths[Entry], Sig]) > 0;  // one statement per include ENTRY of the host (a handful), inside the open file tx
       var Vid: Int64:= ScalarWide(FConn, 'SELECT id FROM pp_inc_variants WHERE inc_path = ? AND sig = ?', [Paths[Entry], Sig]);
       if IsNew then
         for var R: TPpRegionRow in Rows do
@@ -10243,11 +10243,11 @@ begin
           PA.AsInteger  := Ord(R.Active);
           Ins.ExecSQL;  // dl:ok query-in-loop@8875 -- one prepared INSERT per branch row of a NEW variant only, inside the open file tx (PutFileFacts pattern)
         end;
-      ExecWide(FConn, 'INSERT OR REPLACE INTO pp_inc_hosts(file_id, entry, variant_id) VALUES (?, ?, ?)', [AToken.FileId, Entry, Vid]);  // dl:ok query-in-loop@cffa -- one link row per include entry, inside the open file tx
+      ExecWide(FConn, 'INSERT OR REPLACE INTO pp_inc_hosts(file_id, entry, variant_id) VALUES (?, ?, ?)', [AToken.FileId, Entry, Vid]);  // one link row per include entry, inside the open file tx
     end;
     { a variant no host links any more goes (its pp_inc_regions rows cascade) }
     for var Old: Int64 in OldIds do
-      ExecWide(FConn, 'DELETE FROM pp_inc_variants WHERE id = ? AND NOT EXISTS (SELECT 1 FROM pp_inc_hosts WHERE variant_id = ?)', [Old, Old]);  // dl:ok query-in-loop@07b0 -- one sweep per variant this host linked before (a handful)
+      ExecWide(FConn, 'DELETE FROM pp_inc_variants WHERE id = ? AND NOT EXISTS (SELECT 1 FROM pp_inc_hosts WHERE variant_id = ?)', [Old, Old]);  // one sweep per variant this host linked before (a handful)
   finally
     Ins.Free;
     Q.Free;
@@ -18991,9 +18991,9 @@ begin
       DeleteStringLiteralsForFile(LItem);                       { fire the FTS5 triggers }  // dl:ok query-in-loop@fb4b -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one FTS5 literal-row clean-up per evicted file inside the single open transaction; the batch is the files being evicted and the FTS triggers need the rows still present per file
       NoteGoneSymbolNames('file_id = ' + IntToStr(LItem));  // dl:ok query-in-loop@0f72 -- REVIEWED 2026-12-20 FACTSPEED: one INSERT..SELECT per evicted file, beside its delete, before the cascade
       { 2.10 R1: what schema_meta holds under the path of the file }
-      ExecWide(FConn, 'DELETE FROM schema_meta WHERE key IN (SELECT k.p || LOWER(f.path) FROM files f, (SELECT ? AS p UNION ALL SELECT ?) k ' +  // dl:ok query-in-loop@5aad -- REVIEWED 2026-12-27 2.10 R1: one DELETE per removed file beside its row
+      ExecWide(FConn, 'DELETE FROM schema_meta WHERE key IN (SELECT k.p || LOWER(f.path) FROM files f, (SELECT ? AS p UNION ALL SELECT ?) k ' +  // 2.10 R1: one DELETE per removed file beside its row
                     'WHERE f.id = ?)', [FILE_INCLUDES_META_KEY, ANCESTOR_FILES_META_KEY, LItem]);
-      ExecWide(FConn, 'DELETE FROM files WHERE id = ?', [LItem]); { cascades the rest      }  // dl:ok query-in-loop@5cc0 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one DELETE per evicted file inside the single open transaction, after its FTS clean-up on the line above; the cascade needs the FTS rows gone first, so the pair stays per file
+      ExecWide(FConn, 'DELETE FROM files WHERE id = ?', [LItem]); { cascades the rest      }  // INTFIX-167 ITEM2: one DELETE per evicted file inside the single open transaction, after its FTS clean-up on the line above; the cascade needs the FTS rows gone first, so the pair stays per file
     end;
     SettleSymbolNames;
     FConn.Commit;
