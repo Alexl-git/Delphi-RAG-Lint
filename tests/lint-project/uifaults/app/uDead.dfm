@@ -70,6 +70,11 @@ object DeadForm: TDeadForm
       object OkLine: TMenuItem
         Caption = '-'
       end
+      object OkBySize: TMenuItem
+        AutoCheck = True
+        Caption = 'By size'
+        RadioItem = True
+      end
       object HitPrint: TMenuItem
         Caption = 'Print'
       end

@@ -55,16 +55,16 @@ const
   FAULT_RULES: array[0..13] of TFaultRule = (
     (Id: RULE_WRONG_RESULT; Category: CATEGORY_VISUAL; Severity: WARNING; Title: 'A button says Cancel and closes the dialog with OK, or the reverse; lint-all only'; IsOn: False),
     (Id: RULE_NEVER_ON; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'A control is disabled or hidden in the form file, and no code names it: nobody can use it; lint-all only'; IsOn: False),
-    (Id: RULE_DEFAULT_CAPTION; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'The user reads a text of the designer: Button1, Label1, Edit1, Form1; lint-all only'; IsOn: False),
+    (Id: RULE_DEFAULT_CAPTION; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'The user reads a text of the designer: Button1, Label1, Edit1, Form1; lint-all only'; IsOn: True),
     (Id: RULE_TEXT_TWICE; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'Two items of one menu, or two buttons beside each other, have the same text and do different things; lint-all only'; IsOn: False),
-    (Id: RULE_RESIZE_EMPTY; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'The window can be made larger, but its grid, list or memo keeps its size; lint-all only'; IsOn: False),
+    (Id: RULE_RESIZE_EMPTY; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'The window can be made larger, but its grid, list or memo keeps its size; lint-all only'; IsOn: True),
     (Id: RULE_OFF_SCREEN; Category: CATEGORY_VISUAL; Severity: WARNING; Title: 'A form with Position = poDesigned was saved at a place outside the screen; lint-all only'; IsOn: False),
-    (Id: RULE_NOT_SCALED; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'One form has Scaled = False, the others of the program do not: large fonts cut its texts; lint-all only'; IsOn: False),
-    (Id: RULE_INPUT_RAW; Category: CATEGORY_BUG; Severity: HINT; Title: 'StrToInt, StrToFloat or StrToDate on the text of an input control without a check: a typing mistake raises an exception; lint-all only'; IsOn: False),
+    (Id: RULE_NOT_SCALED; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'One form has Scaled = False, the others of the program do not: with large fonts it stays small beside them; lint-all only'; IsOn: False),
+    (Id: RULE_INPUT_RAW; Category: CATEGORY_BUG; Severity: HINT; Title: 'StrToInt, StrToFloat or StrToDate on the text of an input control without a check: a typing mistake raises an exception; lint-all only'; IsOn: True),
     (Id: RULE_INDEX_RAW; Category: CATEGORY_BUG; Severity: WARNING; Title: 'Items[ItemIndex] in an event without a look at -1: an exception when nothing is selected; lint-all only'; IsOn: False),
     (Id: RULE_AMPERSAND; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'A caption takes a file name or a name from the database and swallows its ampersand: R&D reads RD; lint-all only'; IsOn: False),
     (Id: RULE_DATE_ORDER; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'The screen shows day and month in a fixed order, whatever the country setting says; lint-all only'; IsOn: False),
-    (Id: RULE_MESSAGE_LOOP; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'A message box in a loop: the user has to close one per pass; lint-all only'; IsOn: False),
+    (Id: RULE_MESSAGE_LOOP; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'A message box in a loop: the user has to close one per pass; lint-all only'; IsOn: True),
     (Id: RULE_MODAL_KEPT; Category: CATEGORY_BUG; Severity: HINT; Title: 'A dialog is created with an owner, shown and not freed: every call leaves one more in memory; lint-all only'; IsOn: False),
     (Id: RULE_RESULT_IGNORED; Category: CATEGORY_BUG; Severity: WARNING; Title: 'A dialog has OK and Cancel, and no code looks which one was pressed; lint-all only'; IsOn: False));
 

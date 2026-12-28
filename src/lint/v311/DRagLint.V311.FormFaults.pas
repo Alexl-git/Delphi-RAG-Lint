@@ -47,6 +47,8 @@ type
       FReport: TFaultReport;
       FUnscaled: TList<TScaledForm>;
       FScaledCount: Integer;
+      FTextPath: string; { the form file whose lines FTextLines holds }
+      FTextLines: TArray<string>;
     procedure Report(const pRule: string; const pForm: TVisualForm; const pObj: TVisualObject; const pMessage: string);
     procedure CheckResult(const pForm: TVisualForm; const pObj: TVisualObject);
     procedure CheckNeverOn(const pForm: TVisualForm; const pObj: TVisualObject);
@@ -57,6 +59,7 @@ type
     procedure NoteScaled(const pForm: TVisualForm);
     function IsOfAncestor(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
     function IsCovered(const pObj: TVisualObject): Boolean;
+    function FormText(const pPath: string; const pLine: Integer): string;
     function CodeHas(const pForm: TVisualForm; const pPattern: string): Boolean;
   public
     /// <summary>Makes the checks.</summary>
@@ -81,7 +84,9 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.Math,
+  System.IOUtils,
   System.RegularExpressions,
+  DRagLint.Core.FormText,
   DRagLint.V311.FormButtons;
 
 const
@@ -122,6 +127,17 @@ end;
 procedure TFormFaults.Report(const pRule: string; const pForm: TVisualForm; const pObj: TVisualObject; const pMessage: string);
 begin
   FReport(pRule, pForm.Path, LineInForm(pForm, pObj), 1, pMessage);
+end;
+
+{ One line of a form file, also of a binary one; '' for a line that is not there. }
+function TFormFaults.FormText(const pPath: string; const pLine: Integer): string;
+begin
+  if not SameText(pPath, FTextPath) then
+  begin
+    FTextPath:= pPath;
+    FTextLines:= if TFile.Exists(pPath) then TEncoding.ANSI.GetString(ReadFormBytes(pPath)).Split([#10]) else nil;
+  end;
+  Result:= if InRange(pLine, 1, Length(FTextLines)) then FTextLines[pLine - 1] else '';
 end;
 
 function TFormFaults.CodeHas(const pForm: TVisualForm; const pPattern: string): Boolean;
@@ -226,7 +242,7 @@ end;
 function TFormFaults.IsOfAncestor(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
 begin
   var Line:= LineInForm(pForm, pObj);
-  Result:= SameText(pObj.Kind, 'inherited') or FCode.Index.TextOf(pForm.Path).RawOf(Line, Line).TrimLeft.StartsWith('inherited ', True);
+  Result:= SameText(pObj.Kind, 'inherited') or FormText(pForm.Path, Line).TrimLeft.StartsWith('inherited ', True);
 end;
 
 procedure TFormFaults.CheckNeverOn(const pForm: TVisualForm; const pObj: TVisualObject);
@@ -312,7 +328,7 @@ begin
   begin
     var Found: TVisualProp;
     if not pObj.Find(Prop, Found) or
-      not TRegEx.IsMatch(FCode.Index.TextOf(Found.Path).RawOf(Found.Line, Found.Line + 1), '\(\s*''' + pObj.ObjName + '''\s*\)', [roIgnoreCase]) then
+      not TRegEx.IsMatch(FormText(Found.Path, Found.Line) + FormText(Found.Path, Found.Line + 1), '\(\s*''' + pObj.ObjName + '''\s*\)', [roIgnoreCase]) then
       Exit;
   end
   else if not SameText(pObj.Text(Prop), pObj.ObjName) then

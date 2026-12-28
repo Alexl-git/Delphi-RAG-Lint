@@ -1,6 +1,7 @@
 unit DLT.V311uifaults.Rules;
 
-/// <summary>The rules of DRagLint.V311.FaultRules on tests\lint-project\uifaults, with and without an index of the platform library.</summary>
+/// <summary>The rules of DRagLint.V311.FaultRules on tests\lint-project\uifaults: with an index of the platform library, without one, and as a
+/// Delphi 5 project, which has only a .dpr and binary form files.</summary>
 /// <remarks>In a form file a control whose name starts with Hit takes part in a finding, one that starts with Ok must not. In a unit the line
 /// of a finding ends in a comment `hit rule`. Category v311uifaults.</remarks>
 
@@ -18,7 +19,9 @@ type
     FWork: string;
     FWithLibrary: string;
     FWithout: string;
-    function LintAll(const pEnable, pLibrary: Boolean): string;
+    FOld: string;
+    function LintAll(const pProject: string; const pEnable, pLibrary: Boolean): string;
+    procedure MakeOldProject;
     class function Forms(const pJson, pRule: string): string; static;
     class function Lines(const pJson, pRule: string): string; static;
     function Marked(const pRule: string): string;
@@ -29,8 +32,7 @@ type
     /// <summary>Removes the work folder.</summary>
     [TearDownFixture]
     procedure TearDownFixture;
-    /// <summary>The findings in form files are exactly the expected ones. A Delphi 5 project has no index of the platform library: the
-    /// findings are the same without it.</summary>
+    /// <summary>The findings in form files are exactly the expected ones, and the same for a Delphi 5 project.</summary>
     [Test]
     [TestCase('WrongResult', 'dfm-button-wrong-result|uResult.HitCancel uResult.HitKind', '|')]
     [TestCase('NeverOn', 'dfm-control-never-on|uNever.HitHidden uNever.HitItem uNever.HitList uNever.HitOff', '|')]
@@ -62,6 +64,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.Classes,
   System.IOUtils,
   System.JSON,
   System.Generics.Collections,
@@ -73,24 +76,50 @@ const
   AREA = 'v311uifaults';
   FIXTURE = 'tests\lint-project\uifaults';
   APP = 'app';
+  OLD = 'old';
   LIBRARY_NAME = 'lib';
   SHOWN = 200;
   MARK = '// hit ';
-  ALL_RULES: array[0..16] of string = ('dfm-button-wrong-result', 'dfm-control-never-on', 'dfm-default-caption', 'dfm-command-text-twice',
+  NEW_RULES: array[0..14] of string = ('dfm-button-wrong-result', 'dfm-control-never-on', 'dfm-default-caption', 'dfm-command-text-twice',
     'dfm-resize-leaves-empty', 'dfm-form-off-screen', 'dfm-form-not-scaled', 'input-text-not-checked', 'item-index-not-checked', 'ampersand-in-caption',
-    'date-order-fixed-on-screen', 'message-box-in-loop', 'modal-form-not-freed', 'modal-result-ignored', 'command-does-nothing',
-    'unconnected-control', 'locale-sensitive-conversion');
-  ON_RULES: TArray<string> = [];
+    'date-order-fixed-on-screen', 'message-box-in-loop', 'modal-form-not-freed', 'modal-result-ignored', 'command-does-nothing');
+  NEIGHBOURS = ',unconnected-control,locale-sensitive-conversion';
+  ON_RULES: TArray<string> = ['dfm-default-caption', 'dfm-resize-leaves-empty', 'input-text-not-checked', 'message-box-in-loop', 'command-does-nothing'];
 
-function TDLTV311UiFaultsTest.LintAll(const pEnable, pLibrary: Boolean): string;
+function TDLTV311UiFaultsTest.LintAll(const pProject: string; const pEnable, pLibrary: Boolean): string;
 begin
-  var Arguments: TArray<string>:= ['lint-all', '--quiet', '--db', TPath.Combine(FWork, APP + '.sqlite'), '--json', '--config',
+  var Arguments: TArray<string>:= ['lint-all', '--quiet', '--db', TPath.Combine(FWork, pProject + '.sqlite'), '--json', '--config',
     TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')];
   if pLibrary then
     Arguments:= Arguments + ['--library-db', TPath.Combine(FWork, LIBRARY_NAME + '.sqlite')];
   if pEnable then
-    Arguments:= Arguments + ['--enable', string.Join(',', ALL_RULES)];
+    Arguments:= Arguments + ['--enable', string.Join(',', NEW_RULES) + NEIGHBOURS];
   Result:= TDLEngine.Run(Arguments, FWork).StdOut;
+end;
+
+{ The same sources as Delphi 5 leaves them: binary form files, a .dpr and no .dproj. }
+procedure TDLTV311UiFaultsTest.MakeOldProject;
+begin
+  var Folder:= TPath.Combine(FWork, 'src\' + OLD);
+  TDirectory.Copy(TPath.Combine(FWork, 'src\' + APP), Folder);
+  for var Path in TDirectory.GetFiles(Folder, '*.dfm') do
+  begin
+    var Text:= TStringStream.Create(TFile.ReadAllText(Path));
+    var Binary:= TMemoryStream.Create;
+    try
+      ObjectTextToResource(Text, Binary);
+      Binary.SaveToFile(Path);
+    finally
+      Binary.Free;
+      Text.Free;
+    end;
+  end;
+  var Members: TArray<string>:= nil;
+  for var Path in TDirectory.GetFiles(Folder, '*.pas') do
+    Members:= Members + [Format('  %s in ''%s''', [TPath.GetFileNameWithoutExtension(Path), TPath.GetFileName(Path)])];
+  var Program_:= TPath.Combine(Folder, 'Old.dpr');
+  TFile.WriteAllText(Program_, 'program Old;'#13#10#13#10'uses'#13#10 + string.Join(','#13#10, Members) + ';'#13#10#13#10'begin'#13#10'end.'#13#10, TEncoding.ASCII);
+  TDLEngine.Run(['index', '--project', Program_, '--db', TPath.Combine(FWork, OLD + '.sqlite')], FWork);
 end;
 
 procedure TDLTV311UiFaultsTest.SetupFixture;
@@ -100,8 +129,10 @@ begin
   TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{}', TEncoding.ASCII);
   for var Project in [LIBRARY_NAME, APP] do
     TDLEngine.Run(['index', TPath.Combine(FWork, 'src\' + Project), '--db', TPath.Combine(FWork, Project + '.sqlite')], FWork);
-  FWithLibrary:= LintAll(True, True);
-  FWithout:= LintAll(True, False);
+  MakeOldProject;
+  FWithLibrary:= LintAll(APP, True, True);
+  FWithout:= LintAll(APP, True, False);
+  FOld:= LintAll(OLD, True, False);
 end;
 
 procedure TDLTV311UiFaultsTest.TearDownFixture;
@@ -167,6 +198,7 @@ procedure TDLTV311UiFaultsTest.FormFindings(const pRule, pExpected: string);
 begin
   Assert.AreEqual(pExpected, Forms(FWithLibrary, pRule), 'with a library');
   Assert.AreEqual(pExpected, Forms(FWithout, pRule), 'without a library');
+  Assert.AreEqual(pExpected, Forms(FOld, pRule), 'as a Delphi 5 project');
 end;
 
 procedure TDLTV311UiFaultsTest.CodeFindings(const pRule: string);
@@ -175,18 +207,19 @@ begin
   Assert.AreNotEqual('', Expected, 'the fixture has a marked line');
   Assert.AreEqual(Expected, Lines(FWithLibrary, pRule), 'with a library');
   Assert.AreEqual(Expected, Lines(FWithout, pRule), 'without a library');
+  Assert.AreEqual(Expected, Lines(FOld, pRule), 'as a Delphi 5 project');
 end;
 
 procedure TDLTV311UiFaultsTest.Defaults;
 begin
-  var Plain:= LintAll(False, True);
-  for var Rule in ALL_RULES do
+  var Plain:= LintAll(APP, False, True);
+  for var Rule in NEW_RULES do
     if TArray.Contains<string>(ON_RULES, Rule) then
       Assert.AreNotEqual('', Lines(Plain, Rule), Rule + ' is ON')
     else
       Assert.AreEqual('', Lines(Plain, Rule), Rule + ' is OFF');
   var Known:= TDLEngine.Run(['rules', '--json', '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut;
-  for var Rule in ALL_RULES do
+  for var Rule in NEW_RULES do
     Assert.Contains(Known, '"' + Rule + '"');
 end;
 

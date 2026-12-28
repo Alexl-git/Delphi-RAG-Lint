@@ -176,7 +176,7 @@ begin
   var Control:= ControlOf(Match.Groups[1].Value);
   if not IsReached(Control) or not ((RoleOf(Control) = vrEdit) or TRegEx.IsMatch(Control.ClsName, 'Edit|Combo', [roIgnoreCase])) or
     ContainsText(Control.ClsName, 'DB') or SameText(Control.Text('NumbersOnly'), 'True') or MatchText(Control.Text('Style'), ['csDropDownList', 'csOwnerDrawFixed']) or
-    TRegEx.IsMatch(Control.ClsName, 'Mask|Spin|Numeric|Number|Currency|Date|Calc|Float|Integer|IntEdit|RealEdit', [roIgnoreCase]) then
+    MatchText(Control.Text('Properties.DropDownListStyle'), ['lsFixedList', 'lsEditFixedList']) or TRegEx.IsMatch(Control.ClsName, 'Mask|Spin|Image|Lookup|Numeric|Number|Currency|Date|Calc|Float|Integer|IntEdit|RealEdit', [roIgnoreCase]) then
     Exit;
   for var Filter in FILTERS do
     if Control.Has(Filter) then
