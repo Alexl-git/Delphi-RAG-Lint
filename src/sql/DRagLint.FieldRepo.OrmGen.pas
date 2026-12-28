@@ -2047,6 +2047,7 @@ const
   { 2.12: the routines of uMicNextNumber }
   IDENTITY_ROUTINE = 'NextIdentity';
   SEQUENCE_ROUTINE = 'NextSequence';
+  INTEGER_ROUTINE = 'NumberAsInteger';
   { unit that declares the registry enumerations (TableTools named it in its _SERVER template) }
   ENUM_UNIT = 'MSCTYPES';
   { opening of the VALUES list of section 9A (TableTools tested Length > 9; after the first
@@ -3472,6 +3473,12 @@ begin
   Result:= Format('%s(ThreadStorage, %s)', [SEQUENCE_ROUTINE, QuotedStr(pSequence)]);
 end;
 
+{ a drawn number as the property takes it }
+function ForProperty(pField: TOrmField; const pNumber: string): string;
+begin
+  Result:= if SameText(pField.VAR_TYPE, 'integer') then Format('%s(%s)', [INTEGER_ROUTINE, pNumber]) else pNumber;
+end;
+
 function TOrmGenerator.DrawIdentity(pField: TOrmField): string;
 begin
   Result:= Format('%s(ThreadStorage, %s, %s)', [IDENTITY_ROUTINE, QuotedStr(FLoadedTable), QuotedStr(pField.FIELD_NAME)]);
@@ -3483,7 +3490,7 @@ begin
     if Field.Identity then
     begin
       pCode.Add(Format('%sif Obj.%s <= 0 then', [pIndent, Field.GetCurrentFieldName]));
-      pCode.Add(Format('%s  Obj.%s:= %s;', [pIndent, Field.GetCurrentFieldName, DrawIdentity(Field)]));
+      pCode.Add(Format('%s  Obj.%s:= %s;', [pIndent, Field.GetCurrentFieldName, ForProperty(Field, DrawIdentity(Field))]));
     end;
 end;
 
@@ -4834,10 +4841,13 @@ begin
 end;
 
 { 2.6 INTORM26: the statement that binds a TBcd column. FireDAC types the parameter of a NUMERIC / DECIMAL of up to 9 digits
-  ftCurrency, which .AsFMTBCD would change (-338). }
+  ftCurrency, which .AsFMTBCD would change (-338). 2.12: one of 10 to 18 digits with 4 decimals ftBCD, the same. }
 function BindBcd(pField: TOrmField; const pParam, pName: string): string;  // dl:ok data-clump@2e46 -- REVIEWED 2026-12-24 SELFLZ26: field, name and parameter of one emitted line, shared by the small emitters of this method
+const
+  FB_BIGINT = 16;
+  BCD_SCALE = 4;
 begin
-  Result:= if FbAccessorRetypes(pField.FbType, 'AsFMTBCD') then Format('%s.Value:= VarFMTBcdCreate(%s) ;', [pParam, FittedBcd(pField, pName)])
+  Result:= if FbAccessorRetypes(pField.FbType, 'AsFMTBCD') or ((pField.FbType = FB_BIGINT) and (pField.Scale = BCD_SCALE)) then Format('%s.Value:= VarFMTBcdCreate(%s) ;', [pParam, FittedBcd(pField, pName)])
     else Format('%s.AsFMTBCD:= %s ;', [pParam, FittedBcd(pField, pName)]);
 end;
 
@@ -4937,7 +4947,7 @@ begin
     if FKeyGens[I] <> '' then
     begin
       pCode.Add(Format('  if Obj.%s <= 0 then', [CurField.GetCurrentFieldName]));
-      pCode.Add(Format('    Obj.%s:= %s;', [CurField.GetCurrentFieldName, DrawSequence(FKeyGens[I])]));
+      pCode.Add(Format('    Obj.%s:= %s;', [CurField.GetCurrentFieldName, ForProperty(CurField, DrawSequence(FKeyGens[I]))]));
       Continue;
     end;
     if CurField.Identity then
@@ -4989,6 +4999,7 @@ begin
     Result.AddOrSetValue(Name, ORM_COLUMN_VALUES_UNIT);
   Result.AddOrSetValue(IDENTITY_ROUTINE, ORM_NEXT_NUMBER_UNIT);
   Result.AddOrSetValue(SEQUENCE_ROUTINE, ORM_NEXT_NUMBER_UNIT);
+  Result.AddOrSetValue(INTEGER_ROUTINE, ORM_NEXT_NUMBER_UNIT);
   if ofoBinaryServices in FForm then
     for var I: Integer:= 0 to High(FORM_UNITS) do
       Result.AddOrSetValue(FORM_UNITS[I, 0], FORM_UNITS[I, 1]);
@@ -6553,7 +6564,7 @@ begin
       if FKeyGens[I] <> '' then
       begin
         SectionCode.Add(Format('      if Obj.%s <= 0 then', [CurField.GetCurrentFieldName]));
-        SectionCode.Add(Format('        Obj.%s:= %s;' , [CurField.GetCurrentFieldName, DrawSequence(FKeyGens[I])]));
+        SectionCode.Add(Format('        Obj.%s:= %s;' , [CurField.GetCurrentFieldName, ForProperty(CurField, DrawSequence(FKeyGens[I]))]));
       end
       else
         HasNonGenKey:= HasNonGenKey or not CurField.Identity;

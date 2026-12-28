@@ -14,11 +14,14 @@ uses
 /// <param name="pRepo">The open repository, not yet changed: it holds the old types.</param>
 /// <param name="pModel">The schema of the source: it holds the new ones.</param>
 /// <param name="pChanges">The changes PlanSchemaChanges found.</param>
+/// <param name="pWrites">True when the run writes: the next run numbers the changes anew, so no id is named.</param>
+/// <param name="pChosen">The changes the run writes; read with pWrites only.</param>
 /// <returns>A heading and one line per column (`  PARTS.N_DOWN: BIGINT -> SMALLINT (smaller range)`), a table that is new or gone as one
 /// line, then what to do next; nil when there is nothing to say.</returns>
-/// <remarks>A vanished column names the ids for --select, because its row stays in the repository until they are chosen. A property the
+/// <remarks>A vanished column names the id for --select, because its row stays in the repository until it is chosen. A property the
 /// repository never held (precision or character set of an older schema version) is no change of the column.</remarks>
-function ColumnChangeLines(pRepo: TFDConnection; const pModel: TFbSchemaModel; const pChanges: TArray<TFrChange>): TArray<string>;
+function ColumnChangeLines(pRepo: TFDConnection; const pModel: TFbSchemaModel; const pChanges: TArray<TFrChange>; pWrites: Boolean;
+  const pChosen: TArray<TFrChange>): TArray<string>;
 
 implementation
 
@@ -77,18 +80,21 @@ type
     FTables: TDictionary<string, TFrRepoTable>;
     FLines: TStringList;
     FGone: Boolean;
+    FWrites: Boolean;
+    FChosen: TArray<TFrChange>;
     procedure Collect(const pChanges: TArray<TFrChange>);
     function RepoTable(const pTable: string): TFrRepoTable;
     function InModel(const pTable: string): Boolean;
     function ModelColumn(const pItem: TColumnChange; out pColumn: TFbColumn): Boolean;
     function OldType(const pItem: TColumnChange): TFrTypeFacts;
     function TextOf(const pType: TFrTypeFacts): string;
+    function Remains(pId: Integer): Boolean;
     procedure AddWholeTables;
     procedure AddColumn(const pItem: TColumnChange);
   public
     constructor Create(pRepo: TFDConnection; const pModel: TFbSchemaModel);
     destructor Destroy; override;
-    function Build(const pChanges: TArray<TFrChange>): TArray<string>;
+    function Build(const pChanges: TArray<TFrChange>; pWrites: Boolean; const pChosen: TArray<TFrChange>): TArray<string>;
   end;
 
 function FactsOf(const pColumn: TFbColumn): TFrTypeFacts;
@@ -249,6 +255,16 @@ begin
     Result:= Format('type %d', [pType.FieldType]);
 end;
 
+{ the row of a vanished column is still there after the run }
+function TChangeLines.Remains(pId: Integer): Boolean;
+begin
+  Result:= True;
+  if FWrites then
+    for var Change: TFrChange in FChosen do
+      if Change.Id = pId then
+        Exit(False);
+end;
+
 { one line for a table all of whose columns are new or gone; its columns leave the list }
 procedure TChangeLines.AddWholeTables;
 begin
@@ -270,7 +286,7 @@ begin
         FColumns.Delete(I);
         Inc(Count);
       end;
-    FGone:= FGone or IsGone;
+    FGone:= FGone or (IsGone and Remains(Item.Vanished));
     FLines.Add(Format('  %s: %s, %d column(s)', [Item.Table, if IsNew then 'new table' else 'table gone from the database', Count]));
   end;
 end;
@@ -280,9 +296,12 @@ begin
   var Name: string:= Format('  %s.%s: ', [pItem.Table, pItem.Column]);
   if pItem.Vanished > 0 then
   begin
-    FGone:= True;
-    FLines.Add(Format('%s%s, gone from the database; its row stays until --select names change %d', [Name, TextOf(OldType(pItem)),
-      pItem.Vanished]));
+    var Stays: Boolean:= Remains(pItem.Vanished);
+    FGone:= FGone or Stays;
+    FLines.Add(Format('%s%s, gone from the database; %s', [Name, TextOf(OldType(pItem)),
+      if not Stays then 'its row is deleted'
+      else if FWrites then 'its row stays: run refresh-schema again for the number of this change and name it with --select'
+      else Format('its row stays until --select names change %d', [pItem.Vanished])]));
     Exit;
   end;
   var Column: TFbColumn;
@@ -314,8 +333,10 @@ begin
     FLines.Add(Name + string.Join(', ', Parts));
 end;
 
-function TChangeLines.Build(const pChanges: TArray<TFrChange>): TArray<string>;
+function TChangeLines.Build(const pChanges: TArray<TFrChange>; pWrites: Boolean; const pChosen: TArray<TFrChange>): TArray<string>;
 begin
+  FWrites:= pWrites;
+  FChosen:= pChosen;
   Collect(pChanges);
   AddWholeTables;
   for var Item: TColumnChange in FColumns do
@@ -330,11 +351,12 @@ begin
   Result:= FLines.ToStringArray;
 end;
 
-function ColumnChangeLines(pRepo: TFDConnection; const pModel: TFbSchemaModel; const pChanges: TArray<TFrChange>): TArray<string>;
+function ColumnChangeLines(pRepo: TFDConnection; const pModel: TFbSchemaModel; const pChanges: TArray<TFrChange>; pWrites: Boolean;
+  const pChosen: TArray<TFrChange>): TArray<string>;
 begin
   var Lines: TChangeLines:= TChangeLines.Create(pRepo, pModel);
   try
-    Result:= Lines.Build(pChanges);
+    Result:= Lines.Build(pChanges, pWrites, pChosen);
   finally
     Lines.Free;
   end;

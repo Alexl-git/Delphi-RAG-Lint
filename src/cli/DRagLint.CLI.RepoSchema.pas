@@ -261,8 +261,10 @@ begin
     else
       for VLine in RenderChangeSetText(VSet) do
         Writeln(VLine);
+    if pWrite then
+      VChosen := ChosenChanges(VSet, pSelectFile);
     if VMode = ssmRefresh then
-      for VLine in ColumnChangeLines(VRepo, pModel, VSet.Changes) do
+      for VLine in ColumnChangeLines(VRepo, pModel, VSet.Changes, pWrite, VChosen) do
         Say(pJson, VLine);
     for VLine in pExtras.Warnings + VWarn do
       Say(pJson, 'warning: ' + VLine);
@@ -273,7 +275,6 @@ begin
       Say(pJson, 'dry run: nothing written (add --apply, or --select <file>, to write)');
       Exit(EXIT_OK);
     end;
-    VChosen := ChosenChanges(VSet, pSelectFile);
     VRes := ApplySchemaChanges(VRepo, pModel, VMode, VChosen, TTimeZone.Local.ToUniversalTime(Now));
     if (VMode = ssmSeed) and (pModel.Source = 'live') then
       SetRepoMeta(VRepo, 'source_database', pModel.Database);

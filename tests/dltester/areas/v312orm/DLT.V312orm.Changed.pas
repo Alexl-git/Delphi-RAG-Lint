@@ -17,7 +17,7 @@ type
     FRig: TOrmRig;
     function Refresh(const pArgs: TArray<string>): string;
     function Update(const pArgs: TArray<string>): string;
-    procedure DropGoneColumns(const pOutput: string);
+    procedure DropGoneColumns;
   public
     /// <summary>A repository and units of changed_old.sql.</summary>
     [Setup] procedure Setup;
@@ -71,13 +71,13 @@ begin
 end;
 
 { takes the ids out of the message, as a reader would }
-procedure TDLV312OrmChanged.DropGoneColumns(const pOutput: string);
+procedure TDLV312OrmChanged.DropGoneColumns;
 begin
   var Ids: string:= '';
-  for var M: TMatch in TRegEx.Matches(pOutput, 'its row stays until --select names change (\d+)') do
+  for var M: TMatch in TRegEx.Matches(Refresh([]), 'its row stays until --select names change (\d+)') do
     Ids:= Ids + M.Groups[1].Value + sLineBreak;
   TFile.WriteAllText(FRig.Fx.P('ids.txt'), Ids);
-  Refresh(['--select', FRig.Fx.P('ids.txt')]);
+  Assert.Contains(Refresh(['--select', FRig.Fx.P('ids.txt')]), 'PARTS.GONE_X: INTEGER, gone from the database; its row is deleted');
 end;
 
 procedure TDLV312OrmChanged.RefreshNamesTheColumns;
@@ -93,12 +93,15 @@ begin
   for var Line: string in LINES do
     Assert.Contains(Output, Line);
   Assert.DoesNotContain(Output, 'PARTS.SAME:', 'a column that only moved');
+  { the numbers of this run are not those of the next one }
+  Output:= Refresh(['--apply']);
+  Assert.Contains(Output, 'PARTS.GONE_X: INTEGER, gone from the database; its row stays: run refresh-schema again');
 end;
 
 procedure TDLV312OrmChanged.ControlNothingChanged;
 begin
   Refresh(['--apply']);
-  DropGoneColumns(Refresh([]));
+  DropGoneColumns;
   var Output: string:= Refresh([]);
   Assert.Contains(Output, ' 0 changes');
   Assert.DoesNotContain(Output, HEADING);
@@ -126,11 +129,12 @@ const
     'column PARTS.NEWNAME: new, string', 'column PARTS.GONE_X: integer, no longer there', 'the client and the server must be built from the same units');
 begin
   TFile.Copy(FRig.Fx.P('uHand.pas'), FRig.Fx.P(UNITS + '\uHand.pas'));
-  DropGoneColumns(Refresh(['--apply']));
+  Refresh(['--apply']);
+  DropGoneColumns;
   var Output: string:= Update([]);
   for var Line: string in LINES do
     Assert.Contains(Output, Line);
-  Assert.DoesNotContain(Output, 'column PARTS.T_LONG', 'a longer text is the same property');
+  Assert.DoesNotContain(Output, 'column PARTS.T_LONG:', 'a longer text is the same property');
   Assert.IsTrue(TRegEx.IsMatch(Output, 'hand code .*uHand\.pas\(14\): uses N_UP of TmcPARTS, which was integer and is Int64 now: check the use'), Output);
   Assert.IsTrue(TRegEx.IsMatch(Output, 'hand code .*uHand\.pas\(15\): uses GONE_X of TmcPARTS, which is no longer generated'), Output);
   Assert.DoesNotContain(Output, 'uHand.pas(16)', 'control: a column that did not change');
@@ -140,7 +144,8 @@ end;
 
 procedure TDLV312OrmChanged.UpdatedUnitsWork;
 begin
-  DropGoneColumns(Refresh(['--apply']));
+  Refresh(['--apply']);
+  DropGoneColumns;
   Update(['--apply']);
   Assert.AreEqual('', Copy(CompileProgram(FRig.Fx, WIN64_BITS, 'Changed', FRig.Fx.P(UNITS), 'out'), 1, SHOWN_LEN));
   Assert.Contains(StartOnFirebird(FRig.Fx, 'out', 'Changed', NEW_SCRIPT), 'ALL OK');

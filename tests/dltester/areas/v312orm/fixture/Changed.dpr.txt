@@ -38,7 +38,7 @@ begin
   Row.T_NUM:= 12;
   Row.T_BLOB.Text:= 'line';
   Row.D_STAMP:= MOMENT;
-  Row.A_UP:= StrToBcd('1234567.8912', TFormatSettings.Invariant);
+  Row.A_UP:= StrToBcd('922337203685477.5807', TFormatSettings.Invariant); { NUMERIC(18,4): FireDAC types this parameter ftBCD }
   Row.A_FLOAT:= 0.1;
   Row.B_FLAG:= True;
   Row.NEWNAME:= 'new';

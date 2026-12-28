@@ -1320,6 +1320,12 @@ const
     '/// <returns>The number. A rollback does not take it back, so a number can stay unused.</returns>',
     'function NextSequence(const pThreadStorage: IThreadStorage; const pSequence: string): Int64;',
     '',
+    '/// <summary>A number for an INTEGER or SMALLINT column.</summary>',
+    '/// <param name="pNumber">The number of NextSequence or NextIdentity.</param>',
+    '/// <returns>The same number.</returns>',
+    '/// <exception cref="EDatabaseError">The sequence has passed the largest Integer.</exception>',
+    'function NumberAsInteger(pNumber: Int64): Integer;',
+    '',
     '/// <summary>Draws the next number of an identity column from the sequence Firebird itself uses for it, with the step of the column.</summary>',
     '/// <param name="pThreadStorage">As NextSequence.</param>',
     '/// <param name="pTable">The table, spelled as in the database.</param>',
@@ -1379,6 +1385,13 @@ const
     '    end);',
     'end;',
     '',
+    'function NumberAsInteger(pNumber: Int64): Integer;',
+    'begin',
+    '  if pNumber > MaxInt then',
+    '    raise EDatabaseError.CreateFmt(''The next number %d is too large for an INTEGER column'', [pNumber]);',
+    '  Result:= Integer(pNumber);',
+    'end;',
+    '',
     'function NextIdentity(const pThreadStorage: IThreadStorage; const pTable, pColumn: string): Int64;',
     'begin',
     '  Result:= InTransaction(pThreadStorage, function(pQuery: TFDQuery): Int64',
@@ -1396,7 +1409,8 @@ const
 
 function OrmTextOf210(const pText: string): string;
 begin
-  Result:= TRegEx.Replace(pText, '\bNextSequence\(ThreadStorage, ''[^'']*''\)', 'NextID');
+  Result:= TRegEx.Replace(pText, '\bNumberAsInteger\((NextSequence\(ThreadStorage, ''[^'']*''\))\)', '$1');
+  Result:= TRegEx.Replace(Result, '\bNextSequence\(ThreadStorage, ''[^'']*''\)', 'NextID');
   Result:= TRegEx.Replace(Result, '\bFit(?:Bcd|Single|Dec16|Dec34)\((p?Obj\.[\w&]+), [^()]*\)', '$1');
   Result:= TRegEx.Replace(Result, '\bDecFloatToBcd\((F?QRYLoad\.Fields\[\d+\])\)', '$1.AsBCD', [roIgnoreCase]);
   Result:= TRegEx.Replace(Result, '(\bCheckKeys\(.*), ''Load''\)', '$1, ''Load from'')');

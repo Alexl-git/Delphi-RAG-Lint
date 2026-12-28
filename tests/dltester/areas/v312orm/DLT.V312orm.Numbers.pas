@@ -39,6 +39,9 @@ type
     /// <summary>A NextID that reads the row before the command has fetched it is named once, however many units have it; one that fetches is
     /// not.</summary>
     [Test] procedure UnfetchedNumberIsNamed;
+    /// <summary>A drawn number is Int64; an INTEGER column takes it through NumberAsInteger, so assignment-narrows finds nothing. Without that
+    /// call it does.</summary>
+    [Test] procedure IntegerColumnTakesTheNumber;
     /// <summary>A unit the generator wrote just now has nothing outside the regions to name.</summary>
     [Test] procedure ControlNewUnitIsNotNamed;
   end;
@@ -46,7 +49,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.RegularExpressions, DLT.Paths, DLT.T4ds1.Common, DLT.V270ormbin27.Common;
+  System.SysUtils, System.IOUtils, System.RegularExpressions, DLT.Paths, DLT.Process, DLT.T3s1.Common, DLT.T4ds1.Common, DLT.V270ormbin27.Common;
 
 const
   REPO = 'n.dlrepo';
@@ -96,17 +99,17 @@ end;
 
 procedure TDLV312OrmNumbers.OldUnitIsUpdated;
 const
-  PAT_OWN_NEXT_ID = '(?s)    /// <summary>The next number of the identity column.*?function NextID: Int64;\r\n|function TDataService_ID_STEPS_SERVER\.NextID.*?\r\nend;\r\n';
   PAT_DRAW = 'NextIdentity\(ThreadStorage, ''ID_STEPS'', ''ID''\)';
+  SET_KIND = 'UPDATE DL_FIELDS_INFO SET IDENTITY_TYPE = %s WHERE TABLE_NAME = ''ID_STEPS'' AND FIELD_NAME = ''ID''';
 begin
   NewRepository;
+  { without the identity the unit is as 2.11 wrote it: no number is drawn, a key of 0 is refused }
+  var Kind: string:= TT4.One(FRig.Fx, FRig.Fx.P(REPO), 'SELECT CAST(IDENTITY_TYPE AS TEXT) FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''ID_STEPS'' AND FIELD_NAME = ''ID''');
+  Assert.AreEqual(0, TT4.Exec(FRig.Fx.P(REPO), Format(SET_KIND, ['NULL'])));
   FRig.Generate(REPO, UNITS);
-  { as 2.11 wrote it: no number is drawn, a key of 0 is refused }
+  Assert.AreEqual(0, TT4.Exec(FRig.Fx.P(REPO), Format(SET_KIND, [Kind])));
   var UnitFile: string:= FRig.Fx.P(UNITS + '\uID_STEPS_SERVER.PAS');
-  var Text: string:= TRegEx.Replace(TFile.ReadAllText(UnitFile), PAT_OWN_NEXT_ID, '');
-  Text:= TRegEx.Replace(Text, '(?s)(DB-RAD 9K) hash=\w+(''\}\r\n).*?(\{\$ENDREGION)', '$1$2  CheckKeys([''ID''], [pObj.ID > 0], ''Save'');'#13#10'$3');
-  TFile.WriteAllText(UnitFile, Text);
-  Assert.IsFalse(TRegEx.IsMatch(Text, PAT_DRAW), 'the old form');
+  Assert.IsFalse(TRegEx.IsMatch(TFile.ReadAllText(UnitFile), PAT_DRAW), 'the old form');
   TFile.Delete(FRig.Fx.P(UNITS + '\uMicNextNumber.PAS'));
   var Output: string:= FRig.Verb(REPO, ['update-orm', '--code-dir', FRig.Fx.P(UNITS), '--server-dir', FRig.Fx.P(UNITS), '--base-units', 'on', '--no-manifest',
     '--no-backup', '--apply']).Both;
@@ -131,6 +134,35 @@ begin
   var Output: string:= FRig.Verb(REPO, Update).Both;
   Assert.Contains(Output, 'uOne.pas(7): NextID reads the number before the command has fetched it');
   Assert.Contains(Output, 'the same in 1 other unit(s)');
+end;
+
+procedure TDLV312OrmNumbers.IntegerColumnTakesTheNumber;
+const
+  RULE = 'assignment-narrows';
+  SERVER_UNIT = UNITS + '\uID_STEPS_SERVER.PAS';
+
+  function Findings(const pName: string): string;
+  begin
+    var Used: TArray<string>:= nil;
+    for var FileName: string in TDirectory.GetFiles(FRig.Fx.P(UNITS), '*.pas') do
+      Used:= Used + [Format('  %s in ''%s\%s''', [TPath.GetFileNameWithoutExtension(FileName), UNITS, TPath.GetFileName(FileName)])];
+    FRig.Fx.Put(pName + '.dpr', Format('program %s;'#13#10'uses'#13#10'%s;'#13#10'begin'#13#10'end.'#13#10, [pName, string.Join(','#13#10, Used)]));
+    var Db: string:= FRig.Fx.P(pName + '.sqlite');
+    var R: TDLProcResult:= TT3.Go(FRig.Fx, ['index', '--project', FRig.Fx.P(pName + '.dpr'), '--db', Db, '--library-db', 'none']);
+    Assert.AreEqual(0, R.ExitCode, R.Both);
+    Result:= TT3.Go(FRig.Fx, ['lint-all', '--db', Db, '--library-db', 'none', '--enable', RULE, '--json']).StdOut;
+    Assert.StartsWith('[', Result.Trim, 'lint-all --json');
+  end;
+
+begin
+  NewRepository;
+  FRig.Generate(REPO, UNITS);
+  Assert.DoesNotContain(Findings('Clean'), RULE);
+  var Text: string:= FRig.Fx.Text(SERVER_UNIT);
+  var Bare: string:= TRegEx.Replace(Text, 'NumberAsInteger\((NextIdentity\([^)]*\))\)', '$1');
+  Assert.AreNotEqual(Text, Bare, 'the unit calls NumberAsInteger');
+  FRig.Fx.Put(SERVER_UNIT, Bare);
+  Assert.Contains(Findings('Control'), RULE, 'control');
 end;
 
 procedure TDLV312OrmNumbers.ControlNewUnitIsNotNamed;
