@@ -50,6 +50,33 @@ const
     'cast-generic-beside-plain=Lists 61 FirstOf Lists.ICounted.FirstOf 12',
     'nested-hides-unit-type=Lists 62 Wrong - 0'];
 
+  { a row with open- in its id is a call no type proves: it must stay a choice }
+  CT_CHOICE: TArray<string> = [
+    'choice-text-sum=Choice 95 Put Choice.TSink.Put 28',
+    'choice-length-of-text=Choice 96 Put Choice.TSink.Put 29',
+    'choice-constant-of-one-character=Choice 97 Put Choice.TSink.Put 33',
+    'choice-constant-text=Choice 98 Put Choice.TSink.Put 28',
+    'choice-comparison=Choice 99 Put Choice.TSink.Put 32',
+    'choice-descendant=Choice 100 Put Choice.TSink.Put 34',
+    'choice-enum-value=Choice 101 Put Choice.TSink.Put 35',
+    'choice-set-of-enum=Choice 102 Put Choice.TSink.Put 36',
+    'choice-conditional-text=Choice 103 Put Choice.TSink.Put 28',
+    'choice-open-length-of-array=Choice 104 Put Choice.TSink.Put 28 ?',
+    'choice-open-unknown-type=Choice 105 Put Choice.TSink.Put 28 ?',
+    'choice-open-two-interfaces=Choice 106 Take Choice.TSink.Take 37 ?',
+    'choice-second-of-two-class=Choice 107 Pair Choice.TSink.Pair 39',
+    'choice-second-of-two-number=Choice 108 Pair Choice.TSink.Pair 41',
+    'choice-open-second-of-two=Choice 109 Pair Choice.TSink.Pair 39 ?',
+    'choice-plain-before-generic=Choice 110 Gen Choice.TSink.Gen 43',
+    'choice-generic-by-inference=Choice 111 Gen Choice.TSink.Gen 44',
+    'choice-type-argument=Choice 112 Gen Choice.TSink.Gen 44',
+    'choice-type-argument-two=Choice 113 Gen Choice.TSink.Gen 45',
+    'choice-receiver-argument=Choice 114 Add Choice.TBag.Add 49',
+    'choice-receiver-same-instance=Choice 115 Add Choice.TBag.Add 51',
+    'choice-ancestor-argument=Choice 116 Add Choice.TBag.Add 49',
+    'choice-ancestor-argument-array=Choice 117 Add Choice.TBag.Add 50',
+    'choice-exact-array=Vectors 21 Equals Vectors.Vector.Equals 14'];
+
 function IdsOf(const ARows: TArray<string>): TArray<string>;
 begin
   Result:= nil;
@@ -78,6 +105,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('v312linkscalls');
   try
     CheckFolder(Fx, 'nested', CT_NESTED);
+    CheckFolder(Fx, 'choice', CT_CHOICE);
   finally
     Fx.Free;
   end;
@@ -94,7 +122,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED));
+  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED + CT_CHOICE));
   TDUnitX.RegisterTestFixture(TDLTV312linksCallsTest);
 
 end.

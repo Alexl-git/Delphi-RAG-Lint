@@ -1,0 +1,35 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV312linksCallsTest.V312linksCallsCheck
+	.cast-generic-beside-plain
+	.cast-plain-beside-generic
+	.choice-ancestor-argument
+	.choice-ancestor-argument-array
+	.choice-comparison
+	.choice-conditional-text
+	.choice-constant-of-one-character
+	.choice-constant-text
+	.choice-descendant
+	.choice-enum-value
+	.choice-exact-array
+	.choice-generic-by-inference
+	.choice-length-of-text
+	.choice-open-length-of-array
+	.choice-open-second-of-two
+	.choice-open-two-interfaces
+	.choice-open-unknown-type
+	.choice-plain-before-generic
+	.choice-receiver-argument
+	.choice-receiver-same-instance
+	.choice-second-of-two-class
+	.choice-second-of-two-number
+	.choice-set-of-enum
+	.choice-text-sum
+	.choice-type-argument
+	.choice-type-argument-two
+	.nested-alias-of-generic-nested
+	.nested-cast
+	.nested-cast-pointer-to-alias
+	.nested-field-of-generic-nested
+	.nested-hides-unit-type
+	.nested-pointer-to-alias

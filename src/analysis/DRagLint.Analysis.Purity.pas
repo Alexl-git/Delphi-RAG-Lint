@@ -497,6 +497,13 @@ function AssignedOnlyInRegion(const ALines: TArray<string>; AImplStart, AImplEnd
 /// refused.</remarks>
 function IsLazyImportBinding(const ALines: TArray<string>; AImplStart, AImplEnd: Integer; const AVar: string): Boolean;
 
+/// <summary>2.12: the column behind type arguments (`<A, B<C>>`) of a name.</summary>
+/// <param name="ALine">The source line.</param>
+/// <param name="AFrom">The column behind the name; blanks may follow.</param>
+/// <param name="AText">Out: what stands between the brackets; empty when these are no type arguments.</param>
+/// <returns>AFrom when these are no type arguments: `<` is a comparison, or the list does not close on this line.</returns>
+function SkipTypeArgs(const ALine: string; AFrom: Integer; out AText: string): Integer;
+
 /// <summary>Lexes the argument list that follows a callee name (spec 3.4
 /// option 1): the FIRST parenthesised group after the name, split on
 /// top-level commas.</summary>
@@ -1858,6 +1865,39 @@ end;
 
 { --------------------------------------------------------------------- lexer }
 
+{ What may stand behind type arguments: no operand, so `A < B, C > D` stays two comparisons. }
+function EndsTypeArgs(const ALine: string; AFrom: Integer): Boolean;
+const
+  WORDS_BEHIND: array[0..14] of string = ('do', 'then', 'of', 'else', 'end', 'to', 'downto', 'in', 'is', 'as', 'and', 'or', 'xor', 'div', 'mod');
+begin
+  while (AFrom <= Length(ALine)) and (ALine[AFrom] = ' ') do Inc(AFrom);
+  if AFrom > Length(ALine) then Exit(True);
+  if not CharInSet(ALine[AFrom], ['A'..'Z', 'a'..'z']) then Exit(CharInSet(ALine[AFrom], ['(', ';', '.', ')', ',', ']', '=', '<', ':', '+', '*', '/', '{']));
+  var Past: Integer:= AFrom;
+  while (Past <= Length(ALine)) and CharInSet(ALine[Past], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(Past);
+  Result:= MatchText(Copy(ALine, AFrom, Past - AFrom), WORDS_BEHIND);
+end;
+
+function SkipTypeArgs(const ALine: string; AFrom: Integer; out AText: string): Integer;
+begin
+  AText := '';
+  Result:= AFrom;
+  var I: Integer:= AFrom;
+  while (I <= Length(ALine)) and (ALine[I] = ' ') do Inc(I);
+  if (I > Length(ALine)) or (ALine[I] <> '<') then Exit;
+  var Open : Integer:= I;
+  var Depth: Integer:= 0;
+  repeat
+    if ALine[I] = '<' then Inc(Depth)
+    else if ALine[I] = '>' then Dec(Depth)
+    else if not CharInSet(ALine[I], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.', ',', ' ', '&']) then Exit;
+    Inc(I);
+  until (Depth = 0) or (I > Length(ALine));
+  if (Depth <> 0) or (I - Open <= Length('<>')) or not EndsTypeArgs(ALine, I) then Exit;
+  AText := Copy(ALine, Open + 1, I - Open - Length('<>'));
+  Result:= I;
+end;
+
 function LexCallArguments(const ALines: TArray<string>; ALine, AColAfterName: Integer;
   out AArgs: TArray<string>): Boolean;
 var
@@ -1970,6 +2010,14 @@ begin
             if (Depth = 1) and (Brackets = 0) then Flush(False)
             else Cur.Append(',');
             Inc(Col);
+          end;
+        '<':
+          begin { 2.12: the comma of `Pair<A, B>.Create` separates no arguments }
+            var TypeArgs: string;
+            var Behind: Integer:= SkipTypeArgs(Line, Col, TypeArgs);
+            if Behind = Col then Inc(Behind);
+            Cur.Append(Line, Col - 1, Behind - Col);
+            Col:= Behind;
           end;
       else
         Cur.Append(Line[Col]);

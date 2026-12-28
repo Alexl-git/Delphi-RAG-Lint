@@ -15,7 +15,7 @@ type
   TValueKind = (vkUnknown, vkUntyped, vkString, vkWideString, vkAnsiString, vkRawString, vkShortString, vkPChar, vkPAnsiChar, vkChar,
     vkAnsiChar, vkInt, vkNativeInt, vkSingle, vkDouble, vkExtended, vkCurrency, vkDateTime, vkBoolean, vkLongBool, vkVariant, vkPointer,
     vkTypedPointer, vkRoot, vkClass, vkRootInterface, vkInterface, vkClassRef, vkEnum, vkSet, vkRecord, vkDynArray, vkStaticArray,
-    vkOpenArray, vkOpenConst, vkProcedure, vkMethodPointer, vkReference,
+    vkOpenArray, vkOpenConst, vkProcedure, vkMethodPointer, vkReference, vkTypeParam,
     vkStringLit, vkCharLit, vkIntLit, vkFloatLit, vkNil, vkAddress, vkTypeInfo, vkEmptyList, vkList, vkRoutine, vkMethod, vkAnonymous);
   TValueKinds = set of TValueKind;
 
@@ -128,6 +128,8 @@ const
   LEVEL_ROOT      = 1000;
   LEVEL_INTERFACE = 2000;
   LEVEL_OTHER     = 3000;
+  { between two levels there is room for a type parameter }
+  LEVEL_STEP      = 2;
 
   STRING_KINDS  = [vkString, vkWideString, vkAnsiString, vkRawString, vkShortString];
   FLOAT_KINDS   = [vkSingle, vkDouble, vkExtended, vkCurrency, vkDateTime];
@@ -274,8 +276,8 @@ end;
 function AtLevel(ALevel: Integer): TArgumentFit;
 begin
   Result.Kind := fkLevel;
-  Result.Level:= ALevel;
-  Result.Worst:= ALevel;
+  Result.Level:= ALevel * LEVEL_STEP;
+  Result.Worst:= Result.Level;
 end;
 
 { The place of AKind in AOrder, best first; what one entry holds is a tie. fkNever when no entry holds it. }
@@ -302,7 +304,7 @@ end;
 function Beside(ALevel, AWorst: Integer): TArgumentFit;
 begin
   Result      := AtLevel(ALevel);
-  Result.Worst:= AWorst;
+  Result.Worst:= AWorst * LEVEL_STEP;
 end;
 
 { Currency beside the three float types, the first of them at ALevel. }
@@ -374,7 +376,7 @@ begin
   Result:= if IsWide
     then ByOrder(AParam.Kind, [[], [vkUntyped], [vkVariant], [vkExtended], [vkDouble, vkDateTime, vkCurrency], [vkSingle]])
     else ByOrder(AParam.Kind, [[], [vkSingle], [vkDouble, vkDateTime, vkCurrency], [vkExtended], [vkUntyped], [vkVariant]]);
-  if Result.Kind = fkLevel then Result:= AtLevel(Result.Level + LEVEL_FLOAT);
+  if Result.Kind = fkLevel then Result:= AtLevel(Result.Level div LEVEL_STEP + LEVEL_FLOAT);
   if AParam.Kind = vkCurrency then Result:= BesideFloats(if IsWide then LEVEL_FLOAT + 3 else LEVEL_FLOAT + 1);
 end;
 function FloatFit(const AArg, AParam: TValueFact): TArgumentFit;
@@ -392,7 +394,7 @@ begin
     if AArg.Key = FLOAT_CONSTANT then Exit(ByOrder(AParam.Kind, [[vkCurrency], [vkVariant], [vkExtended], [vkDouble, vkDateTime], [vkSingle]]));
     if AParam.Kind = vkUntyped then Result:= FIT_DOUBT;
   end;
-  if (AParam.Kind = vkCurrency) and (AArg.Kind in [vkExtended, vkFloatLit]) then Result:= BesideFloats(Result.Level);
+  if (AParam.Kind = vkCurrency) and (AArg.Kind in [vkExtended, vkFloatLit]) then Result:= BesideFloats(Result.Level div LEVEL_STEP);
   if (AParam.Kind = vkOpenArray) and (AParam.ElementKind in [vkUnknown] + FLOAT_KINDS) then Result:= FIT_DOUBT;
 end;
 
@@ -571,8 +573,40 @@ begin
   end;
 end;
 
+{ A type parameter of the routine itself, without type arguments at the call: it becomes the type of the argument. It goes behind that
+  type, its ancestors and the few conversions the compiler takes for equal, and before every other conversion. }
+function TypeParamFit(const AArg: TValueFact): TArgumentFit;
+
+  { behind the level ALevel and before AWorst, which are levels of the other parameters }
+  function Behind(ALevel, AWorst: Integer): TArgumentFit;
+  begin
+    Result.Kind := fkLevel;
+    Result.Level:= ALevel * LEVEL_STEP + 1;
+    Result.Worst:= AWorst * LEVEL_STEP - 1;
+  end;
+
+const
+  ARRAY_LEVEL  = 1; { an open array of the type, a Pointer for a dynamic array }
+  STRING_LEVEL = 2; { string, for a character literal }
+begin
+  case AArg.Kind of
+    vkClass, vkRoot, vkInterface, vkRootInterface: Result:= Behind(LEVEL_OTHER - 1, LEVEL_OTHER + (if AArg.Kind in [vkClass, vkRoot] then 1 else 0));
+    vkString, vkAnsiString, vkWideString, vkRawString, vkBoolean, vkEnum, vkSet, vkRecord, vkSingle, vkDouble, vkExtended, vkCurrency, vkDateTime:
+      Result:= Behind(0, 1);
+    vkCharLit: Result:= Behind(STRING_LEVEL, STRING_LEVEL + 3);
+    vkChar: Result:= Behind(ARRAY_LEVEL, ARRAY_LEVEL + 1);
+    vkInt, vkDynArray: Result:= Behind(ARRAY_LEVEL, ARRAY_LEVEL + 1);
+    vkPointer: Result:= Behind(0, 6);
+    vkTypedPointer: Result:= Behind(0, 2);
+  else Result:= FIT_DOUBT;
+  end;
+end;
+
 function FitOf(const AArg, AParam: TValueFact; ADistance: Integer): TArgumentFit;
 begin
+  if AParam.Kind = vkTypeParam then
+    { with a constraint it may refuse what is no class }
+    Exit(if AParam.ByRef or AParam.Converts and not (AArg.Kind in [vkClass, vkRoot]) then FIT_DOUBT else TypeParamFit(AArg));
   if (AArg.Kind in OPEN_KINDS) or (AParam.Kind in OPEN_KINDS) then
     Exit(if (AArg.Kind = AParam.Kind) and (AArg.TypeId = 0) and (AParam.TypeId = 0) and (AArg.Key <> '') and (AArg.Key = AParam.Key) then AtLevel(0)
       else FIT_DOUBT);
