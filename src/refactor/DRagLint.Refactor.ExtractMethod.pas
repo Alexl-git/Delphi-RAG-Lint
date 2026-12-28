@@ -1386,64 +1386,78 @@ end;
   Task 4 synthesis helpers
   --------------------------------------------------------------------------- }
 
-/// <summary>The `declClass` node of the class named AClassName (case-
-/// insensitive), searched over every `declType` in ATree, or a null node when
-/// no such class is declared. Mirrors DRagLint.Parser.Delphi13's
-/// TryWalkClassOrRecord: a `declType` carries the class name as its child
-/// field 'name' and wraps the class body under child field 'type' ->
-/// `declClass` (FindNamedChildOfType-equivalent scan for the first descendant
-/// of kind 'declClass').</summary>
-function FindDeclClass(const ARoot: TTSNode; const AClassName: string; const ASrc: TBytes): TTSNode;
-var
-  Found: TTSNode;
+/// <summary>The class, record or helper that AOwner names, or a null node when none is declared here.</summary>
+/// <param name="AOwner">The owner as an implementation header writes it: `TOuter.TInner`, `TBag&lt;T&gt;`.</param>
+/// <remarks>A part of the path is looked for inside the type before it only, so two nested types of one name are told apart;
+/// type parameters are not compared.</remarks>
+function FindDeclClass(const ARoot: TTSNode; const AOwner: string; const ASrc: TBytes): TTSNode;
 
-  function FirstDeclClass(const N: TTSNode): TTSNode;
-  var I: Integer; R: TTSNode;
+  { `<...>` taken out, also a nested one. }
+  function WithoutTypeParams(const AText: string): string;
+  begin
+    Result:= '';
+    var Depth: Integer:= 0;
+    for var C: Char in AText do
+    begin
+      if C = '<' then Inc(Depth);
+      if Depth = 0 then Result:= Result + C;
+      if C = '>' then Dec(Depth);
+    end;
+    Result:= Trim(Result);
+  end;
+
+  function BodyIn(const N: TTSNode): TTSNode;
   begin
     Result:= Default(TTSNode);
-    if N.IsNull then Exit;
-    if N.NodeType = 'declClass' then Exit(N);
-    for I:= 0 to N.NamedChildCount - 1 do
+    if N.IsNull or (N.NodeType = 'declClass') or (N.NodeType = 'declHelper') then Exit(N);
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
     begin
-      R:= FirstDeclClass(N.NamedChild(I));
-      if not R.IsNull then Exit(R);
+      Result:= BodyIn(N.NamedChild(I));
+      if not Result.IsNull then Exit;
     end;
   end;
 
-  procedure Walk(const N: TTSNode);
-  var I: Integer; NameN, TypeN, ClassN: TTSNode;
+  { The body of the type AName declared under N; a type of another name is not entered. }
+  function TypeIn(const N: TTSNode; const AName: string): TTSNode;
   begin
-    if N.IsNull or (not Found.IsNull) then Exit;
+    Result:= Default(TTSNode);
+    if N.IsNull then Exit;
     if N.NodeType = 'declType' then
     begin
-      NameN:= N.ChildByField('name');
-      if (not NameN.IsNull) and SameText(Trim(NStr(NameN, ASrc)), AClassName) then
-      begin
-        TypeN:= N.ChildByField('type');
-        if not TypeN.IsNull then
-        begin
-          ClassN:= FirstDeclClass(TypeN);
-          if (not ClassN.IsNull) and (ClassN.NodeType = 'declClass') then
-          begin
-            Found:= ClassN;
-            Exit;
-          end;
-        end;
-      end;
+      var NameN: TTSNode:= N.ChildByField('name');
+      if (not NameN.IsNull) and SameText(WithoutTypeParams(NStr(NameN, ASrc)), AName) then Result:= BodyIn(N.ChildByField('type'));
+      Exit;
     end;
-    for I:= 0 to N.NamedChildCount - 1 do
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
     begin
-      Walk(N.NamedChild(I));
-      if not Found.IsNull then Exit;
+      Result:= TypeIn(N.NamedChild(I), AName);
+      if not Result.IsNull then Exit;
     end;
   end;
 
 begin
-  Found:= Default(TTSNode);
-  Walk(ARoot);
-  Result:= Found;
+  Result:= ARoot;
+  for var Part: string in WithoutTypeParams(AOwner).Split(['.']) do Result:= TypeIn(Result, Trim(Part));
 end;
 
+/// <summary>Line of the `end` of ADeclClass when a private section can be put before it, or -1: the `end` shares its line,
+/// or the record has a variant part, which has to stay last.</summary>
+function EndLineForNewSection(const ADeclClass: TTSNode; const ASrc: TBytes): Integer;
+
+  function HasVariantPart(const N: TTSNode): Boolean;
+  begin
+    if N.NodeType = 'declVariant' then Exit(True);
+    Result:= False;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if HasVariantPart(N.NamedChild(I)) then Exit(True);
+  end;
+
+begin
+  Result:= -1;
+  if ADeclClass.IsNull or HasVariantPart(ADeclClass) then Exit;
+  var Text: TArray<string>:= NStr(ADeclClass, ASrc).Split([#10]);
+  if (Length(Text) > 1) and SameText(Trim(Text[High(Text)]), 'end') then Result:= NEndLine(ADeclClass);
+end;
 /// <summary>1-based end line of the FIRST `private` (or `strict private`)
 /// `declSection` of ADeclClass -- the line after which a new method
 /// declaration should be inserted -- or -1 when the class has no private
@@ -1777,6 +1791,7 @@ var
   CRLF    : string;
   DeclClass  : TTSNode;
   PrivEndLine: Integer;
+  NewSection : Boolean;
   ImplInsertLine: Integer;
   BodyLine : Integer;
   V        : TRoutineVar;
@@ -1840,9 +1855,11 @@ begin
         Exit;
       end;
       PrivEndLine:= PrivateSectionEndLine(DeclClass);
+      NewSection := PrivEndLine < 0;
+      if NewSection then PrivEndLine:= EndLineForNewSection(DeclClass, Src) - 1;
       if PrivEndLine < 0 then
       begin
-        ARefuse:= Format('class "%s" has no private section to hold the new method declaration', [Sel.OwnerClass]);
+        ARefuse:= Format('"%s" has no private section, and none can be added at its end, to hold the new method declaration', [Sel.OwnerClass]);
         Exit;
       end;
     end
@@ -1850,6 +1867,7 @@ begin
     begin
       DeclClass:= Default(TTSNode);  // dl:ok overwrite-before-read@7df8 -- defensive reset of the node before the branch that fills it; kept for readability -- SLZ-S10 2026-11-22
       PrivEndLine:= -1;
+      NewSection := False;
       if UnitHasFreeRoutineNamed(PF.Tree.RootNode, ANewName, Src) then
       begin
         ARefuse:= Format('a symbol named "%s" already exists in the same scope', [ANewName]);
@@ -1964,7 +1982,7 @@ begin
       E.FilePath:= AFile;
       E.Kind:= tekInsertLines;
       E.Line:= PrivEndLine;
-      E.Text:= '    ' + SigBody;
+      E.Text:= (if NewSection then '  private' + CRLF else '') + '    ' + SigBody;
       Edits.Add(E);
     end;
 

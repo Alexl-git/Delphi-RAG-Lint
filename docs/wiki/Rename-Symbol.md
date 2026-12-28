@@ -50,6 +50,8 @@ drag-lint rename --kind symbol --name <QName> --to <New> [--json|--apply|--no-ba
 ```
 Two related forms also exist: `--kind param --in <F> --line <L> --col <C> --to <New> [...]` for a routine-local parameter/var rename, and
 `--qname <Foo.TBar.Baz> --to <NewName> [--db PATH] [--dry-run] [--no-backup]`.
+A parameter can be named at its place in the heading (class, record, interface, interface section) as well as in the
+implementation; both headings and the body change together, and an overload with other parameters stays as it is (2.11).
 Without `--apply` (or with `--dry-run`), the run is a preview only. `--plan [--json]` adds what was decided and every refusal, exit 0.
 
 **Include files.** The index records no references inside `{$I}` included

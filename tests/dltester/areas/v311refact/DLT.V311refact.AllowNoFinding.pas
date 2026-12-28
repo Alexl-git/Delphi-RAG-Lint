@@ -134,7 +134,7 @@ end;
 procedure TDLV311AllowNoFindingTest.LastLineOfAStatement_TakesTheMarker;
 const
   LONG_CODE = 'unit Alw;~interface~function P(const S: string): string;~implementation~function P(const S: string): string;~var I: Integer;~begin~  Result:= '''';~' +
-    '  for I:= 1 to 5 do~    Result:= Result +~      S;~end;~end.~';
+    '  for I:= 1 to Length(S) do~    Result:= Result +~      S;~end;~end.~';
   RULE_CONCAT = 'concat-in-loop';
   LINE_LAST = 11;
 begin

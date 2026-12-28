@@ -9,6 +9,7 @@ implementation
 uses
   DLT.V311refact.Names,
   DLT.V311refact.ParamHeading,
+  DLT.V311refact.ExtractOwner,
   DLT.V311refact.AllowNoFinding;   // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
