@@ -120,9 +120,10 @@ type
   TUnitCopies = class
   strict private
     FByFolder: TDictionary<string, Int64>;   // unit name | folder -> file
-    FFirst: TDictionary<string, Int64>;      // unit name -> the first file seen
+    FFiles: TObjectDictionary<string, TList<Int64>>; // unit name -> its files, in the order of Add
     FCopied: TDictionary<Int64, string>;     // file of a unit with two or more files -> unit name
     class function KeyOf(const AUnit, AFolder: string): string; static;
+    function DeclaringFiles(AConnection: TFDConnection): THashSet<Int64>;
   public
     constructor Create;
     destructor Destroy; override;
@@ -130,10 +131,13 @@ type
     /// <param name="AUnit">The lower-case unit name, from the file name.</param>
     /// <param name="AFolder">The folder of the file, with the last backslash.</param>
     /// <param name="AFileId">Its row in files.</param>
+    /// <remarks>The file added last is the one a uses entry has without a copy beside it.</remarks>
     procedure Add(const AUnit, AFolder: string; AFileId: Int64);
     /// <summary>Binds each uses entry to the copy in the folder of the file that writes it, where there is one.</summary>
     /// <param name="AConnection">The index, inside a write transaction.</param>
-    /// <remarks>Changes unit_uses.target_file_id of entries that are bound to another copy; the rest stays as it is.</remarks>
+    /// <remarks>Changes unit_uses.target_file_id of entries that are bound to another copy; the rest stays as it is. 2.11: a copy without
+    /// declarations (all of it is for another platform, or the parse lost the unit) is passed over; the last file added that has some
+    /// takes its place.</remarks>
     procedure BindBeside(AConnection: TFDConnection);
   end;
 
@@ -163,6 +167,8 @@ const
   P_NAME = 'n';
   P_FILE = 'f';
   SQL_BOUND_USES = 'SELECT u.rowid, u.target_file_id, f.path FROM unit_uses u JOIN files f ON f.id = u.file_id WHERE u.target_file_id > 0';
+  SQL_DECLARES = 'SELECT 1 FROM symbols u WHERE u.file_id = :id AND u.kind = ''unit'' AND EXISTS ' +
+    '(SELECT 1 FROM symbols s WHERE s.file_id = :id AND s.kind <> ''unit'') LIMIT 1';
   SQL_BIND_USE = 'UPDATE unit_uses SET target_file_id = :f WHERE rowid = :id';
   SQL_UNIT_OF = 'SELECT LOWER(s.name), f.path FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.file_id = :id ' +
     'AND s.kind IN (''unit'', ''program'') ORDER BY s.id LIMIT 1';
@@ -209,14 +215,14 @@ constructor TUnitCopies.Create;
 begin
   inherited Create;
   FByFolder:= TDictionary<string, Int64>.Create;
-  FFirst:= TDictionary<string, Int64>.Create;
+  FFiles:= TObjectDictionary<string, TList<Int64>>.Create([doOwnsValues]);
   FCopied:= TDictionary<Int64, string>.Create;
 end;
 
 destructor TUnitCopies.Destroy;
 begin
   FCopied.Free;
-  FFirst.Free;
+  FFiles.Free;
   FByFolder.Free;
   inherited Destroy;
 end;
@@ -229,14 +235,39 @@ end;
 procedure TUnitCopies.Add(const AUnit, AFolder: string; AFileId: Int64);
 begin
   FByFolder.AddOrSetValue(KeyOf(AUnit, AFolder), AFileId);
-  var LFirst: Int64;
-  if FFirst.TryGetValue(AUnit, LFirst) then
+  var LFiles: TList<Int64>;
+  if FFiles.TryGetValue(AUnit, LFiles) then
   begin
-    FCopied.AddOrSetValue(LFirst, AUnit);
+    FCopied.AddOrSetValue(LFiles.First, AUnit);
     FCopied.AddOrSetValue(AFileId, AUnit);
   end
   else
-    FFirst.Add(AUnit, AFileId);
+  begin
+    LFiles:= TList<Int64>.Create;
+    FFiles.Add(AUnit, LFiles);
+  end;
+  LFiles.Add(AFileId);
+end;
+
+{ The copies that have a unit row and another symbol. }
+function TUnitCopies.DeclaringFiles(AConnection: TFDConnection): THashSet<Int64>;
+begin
+  Result:= THashSet<Int64>.Create;
+  var LQuery: TFDQuery:= TFDQuery.Create(nil);
+  try
+    LQuery.Connection:= AConnection;
+    LQuery.SQL.Text:= SQL_DECLARES;
+    var LFile: TFDParam:= LQuery.ParamByName(P_ID);
+    for var LFileId: Int64 in FCopied.Keys do
+    begin
+      LFile.AsLargeInt:= LFileId;
+      LQuery.Open;  // dl:ok query-in-loop -- one prepared, indexed read per copy of a unit; none in an index without copies
+      if not LQuery.Eof then Result.Add(LFileId);
+      LQuery.Close;
+    end;
+  finally
+    LQuery.Free;
+  end;
 end;
 
 procedure TUnitCopies.BindBeside(AConnection: TFDConnection);
@@ -244,8 +275,21 @@ type
   TMove = record Row, FileId: Int64; end;
 var
   LMove: TMove;
+  LDeclaring: THashSet<Int64>;
+
+  { The copy in the folder, else the last one added; each only when it declares something. ATarget when none does. }
+  function WantedCopy(const AUnit, AFolder: string; ATarget: Int64): Int64;
+  begin
+    if FByFolder.TryGetValue(KeyOf(AUnit, AFolder), Result) and LDeclaring.Contains(Result) then Exit;
+    var LFiles: TList<Int64>:= FFiles[AUnit];
+    for var I: Integer:= LFiles.Count - 1 downto 0 do
+      if LDeclaring.Contains(LFiles[I]) then Exit(LFiles[I]);
+    if not FByFolder.TryGetValue(KeyOf(AUnit, AFolder), Result) then Result:= ATarget;
+  end;
+
 begin
   if FCopied.Count = 0 then Exit;
+  LDeclaring:= DeclaringFiles(AConnection);
   var LMoves: TList<TMove>:= TList<TMove>.Create;
   var LQuery: TFDQuery:= TFDQuery.Create(nil);
   try
@@ -256,11 +300,11 @@ begin
     begin
       var LTarget: Int64:= LQuery.Fields[1].AsLargeInt;
       var LUnit: string;
-      if FCopied.TryGetValue(LTarget, LUnit) and
-        FByFolder.TryGetValue(KeyOf(LUnit, ExtractFilePath(LQuery.Fields[2].AsString)), LMove.FileId) and (LMove.FileId <> LTarget) then
+      if FCopied.TryGetValue(LTarget, LUnit) then
       begin
+        LMove.FileId:= WantedCopy(LUnit, ExtractFilePath(LQuery.Fields[2].AsString), LTarget);
         LMove.Row:= LQuery.Fields[0].AsLargeInt;
-        LMoves.Add(LMove);
+        if LMove.FileId <> LTarget then LMoves.Add(LMove);
       end;
       LQuery.Next;
     end;
@@ -277,6 +321,7 @@ begin
   finally
     LQuery.Free;
     LMoves.Free;
+    LDeclaring.Free;
   end;
 end;
 

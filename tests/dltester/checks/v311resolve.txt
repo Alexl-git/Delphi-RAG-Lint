@@ -1,20 +1,58 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 @TDLTV311resolveLinksTest.V311resolveLinksCheck
+	.alias-of-copied-type
+	.alias-of-own-name
 	.ancestor-method
 	.cast
 	.class-name-read
+	.class-reference-member
+	.class-reference-type
+	.compiler-constant
+	.console-intrinsic
+	.const-element-member
+	.const-with-local
+	.const-with-member
+	.copied-type
+	.copied-unit
 	.depth-old-rows
 	.depth-second-deep-run
 	.depth-shallow-again
 	.depth-shallow-run
 	.depth-stored
+	.escaped-library
+	.escaped-library-chain
+	.escaped-library-escaped
+	.escaped-own
+	.escaped-own-chain
+	.escaped-own-escaped
 	.handled-class
 	.intrinsic-beside-method
 	.intrinsic-in-library-class
 	.intrinsic-in-library-class-2
+	.member-of-copied-type
+	.member-of-two-scopes
+	.one-parameter
+	.own-plain-type-hides-no-generic
+	.project-type-behind-unit
 	.raised-class
+	.routine-of-unused-unit
+	.system-unit-name
+	.twin-one-parameter
+	.twin-plain
+	.twin-two-parameters
+	.two-parameters
+	.type-of-implementation
+	.type-of-unused-unit
+	.type-with-parameters
+	.type-without-parameters
+	.unit-cast
+	.unit-name
+	.unit-name-shadowed
 	.unit-routine
+	.unit-type
+	.unit-type-member
+	.variable-of-two-scopes
 	.walk-certain
 	.walk-guess
 	.walk-guess-exists

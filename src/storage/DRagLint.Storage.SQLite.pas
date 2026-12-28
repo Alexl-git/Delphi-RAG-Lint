@@ -25845,6 +25845,7 @@ procedure TSQLiteSymbolStore.ResolveUnitUseTargets;
    D. THE COPY BESIDE (2.10, TUnitCopies): of two or more files of one unit name a file that has one of them in its
       own folder uses that one. JVCL keeps old releases below tests\archive, whose JvComponent.pas declares
       TJvGraphicControl as a class of its own; run\JvComponent.pas makes it an alias.
+      2.11: not a copy that declares nothing here (tests\archive\jvcl\common\ModuleLoader.pas is for Win32 and Linux only).
 
   NOT GUARANTEED: that a resolved target is the unit the Delphi compiler would
   have picked. Without a copy beside the user, two indexed .pas copies of the same unit (two source trees)

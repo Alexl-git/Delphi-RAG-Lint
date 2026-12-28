@@ -2427,6 +2427,12 @@ type
     /// declaration (`TObject = class;`) and the full declaration it announces are one type -- the full declaration
     /// answers.</returns>
     function SystemDeclOf(ACands: TList<TSymbol>): Int64;
+    /// <summary>2.11: TObject, where it ends the chain of a class and this index holds the unit System.</summary>
+    /// <param name="ATypeId">The class.</param>
+    /// <returns>0 for another kind of type, for a helper, and where an ancestor is not in this index.</returns>
+    /// <remarks>`TFoo = class` stores no ancestor row, so the chain alone never reaches TObject. An index without the
+    /// unit System asks the library instead (IMPLICIT_ROOT_CLASS).</remarks>
+    function ImplicitRootOf(ATypeId: Int64): Int64;
     /// <summary>1.70 K3: the type a hard cast PInt64(X) names, when the calling unit can see it.</summary>
     /// <param name="ACallRef">The bare call ref; FileId and NameText are consulted.</param>
     /// <returns>ResolveTypeNameToSymbol's answer when that type is declared in the calling unit, in a unit it
@@ -9790,6 +9796,14 @@ begin
         for A in AncestorsOf(ATypeSymbolId) do
           if A.Resolved and (A.SymbolId > 0) then AddHelperMethods(A.SymbolId);
     end;
+    { 4. 2.11: the root that no heritage names }
+    if Matches.Count = 0 then
+    begin
+      Kids:= ChildrenOf(ImplicitRootOf(ATypeSymbolId));
+      if Kids <> nil then
+        for S in NamedOf(Kids, AMethodName) do
+          if S.Kind in METHOD_KINDS then Matches.Add(S);
+    end;
 
     Result:= PickFromMatches(Matches, AArgCount, AArgsKnown, AConfidence);
   finally
@@ -13148,6 +13162,13 @@ begin
   end;
 end;
 
+{ 2.11: a comma, a closing bracket, a semicolon or a directive follows the name on its line. }
+function EndsValueAt(ALines: TStringList; const ARef: TReference): Boolean;
+begin
+  var After: string:= TrimLeft(Copy(ALines[ARef.StartLine - 1], ARef.StartCol + Length(ARef.NameText), MaxInt));
+  Result:= (After <> '') and (CharInSet(After[1], [',', ')', ';']) or After.StartsWith('{$'));
+end;
+
 function TCallResolver.ResolveParenlessRead(const ARef: TReference; out AReason: string): TCallEdge;
 var
   Lines  : TStringList   ;
@@ -13220,14 +13241,16 @@ begin
       scope answers with exactly ONE routine and either that routine is a
       PROCEDURE (it has no value to be read, so a bare read can only be its
       address) or the site is a procedure-value site (ParenlessIsProcValue).
-      An overload set, or a function needing arguments at a value site, stays
-      'not-callable': which routine the source means is not decidable here. }
+      2.11: or the function needs arguments and the value ends behind its name
+      (`Table: array[0..1] of TConv = (ConvFail, ConvInt)`): no call can be meant.
+      An overload set stays 'not-callable': which routine the source means is not
+      decidable here. }
     if (AReason = 'not-callable') and (Matches.Count = 1) then
     begin
       Target:= PickFromMatches(Matches, 0, True, Conf);
       RetType:= SignatureReturnType(Matches[0].Signature);
       if (Target > 0) and (Conf = 'certain')
-         and ((RetType = '') or ParenlessIsProcValue(ARef, Lines, Rcv, RetType)) then
+         and ((RetType = '') or EndsValueAt(Lines, ARef) or ParenlessIsProcValue(ARef, Lines, Rcv, RetType)) then
       begin
         AReason              := 'proc-value';
         Result.TargetSymbolId:= Target;
@@ -20354,6 +20377,26 @@ begin
   Result:= FOracle.Stats;
 end;
 
+function TCallResolver.ImplicitRootOf(ATypeId: Int64): Int64;
+var
+  Roots: TList<TSymbol>;
+begin
+  Result:= 0;
+  if not FNameToCands.TryGetValue(LowerCase(IMPLICIT_ROOT_CLASS), Roots) then Exit;
+  var Root : Int64:= SystemDeclOf(Roots);
+  var Cur  : Int64:= ATypeId;
+  var Depth: Integer:= 0;
+  while (Root > 0) and (Cur > 0) and (Cur <> Root) and (Depth < MAX_LEXICAL_DEPTH) do
+  begin
+    Inc(Depth);
+    var Cls: TSymbol:= SymbolById(Cur);
+    if (Cls.Kind <> skClass) or Cls.IsHelper then Exit;
+    var Anc: TArray<TTypeAncestor>:= AncestorsOf(Cur);
+    if (Length(Anc) = 0) or (Anc[0].Ordinal <> 0) or (Anc[0].Resolved and (SymbolById(Anc[0].SymbolId).Kind = skInterface)) then Exit(Root);
+    Cur:= if Anc[0].Resolved then Anc[0].SymbolId else 0;
+  end;
+end;
+
 function TCallResolver.FirstUnresolvedAncestorName(ATypeId: Int64): string;
 
   function LibraryHasType(const AName: string): Boolean;
@@ -21259,7 +21302,7 @@ begin
   { 2.11: constants the compiler knows and System.pas does not spell out }
   if (Result = '') and Open and (Rcv = '') and (Kind = Default(TSymbolKind)) and MatchText(ARef.NameText, SYSTEM_CONSTANTS) then
   begin
-    Result       := 'System.' + ARef.NameText;
+    Result       := 'System.' + SYSTEM_CONSTANTS[IndexText(ARef.NameText, SYSTEM_CONSTANTS)];
     AExternalKind:= EXTERNAL_KIND_VALUE;
     Inc(FLibReadStats.Values);
     Exit;

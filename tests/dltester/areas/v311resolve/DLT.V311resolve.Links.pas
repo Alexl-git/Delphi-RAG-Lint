@@ -17,6 +17,7 @@ type
   strict private
     FRec: TC4Rec;
     procedure CheckNames(AFx: TC4Fx);
+    procedure CheckCopies(AFx: TC4Fx);
     procedure CheckTwins(AFx: TC4Fx);
     procedure CheckDepth(AFx: TC4Fx);
     procedure CheckWalk(AFx: TC4Fx);
@@ -69,7 +70,7 @@ const
     'unit-name=UseQual 15 read Base Base namespace',
     'unit-type=UseQual 17 member-access TLibList Lib.Base.TLibList type',
     'unit-type-member=UseQual 17 call Create Lib.Base.TLibList.Create ',
-    'unit-name-shadowed=UseQual 24 read Base - ',
+    'unit-name-shadowed=UseQual 24 read Base UseQual.Shadow.Base ',
     { UseConst.pas: an element of an array of const is a TVarRec, and System is a unit of every file }
     'const-element-member=UseConst 24 member-access VType UseConst.TVarRec.VType ',
     'const-with-member=UseConst 23 read VInteger UseConst.TVarRec.VInteger ',
@@ -88,18 +89,27 @@ const
     'member-of-two-scopes=UseReach 17 call Paint Lib.Base.TLibPanel.Paint ',
     'routine-of-unused-unit=UseReach 18 call Quiet Lib.Plain.Quiet ',
     'project-type-behind-unit=UseReach 19 TNode @6',
-    'compiler-constant=UseReach 20 read MaxInt System.MaxInt value',
+    'compiler-constant=UseReach 20 read maxint System.MaxInt value',
     'class-reference-member=UseReach 23 call Create Lib.Base.TLibList.Create ',
     { Twins.pas: three types of one name; and a record of its own beside the library type with parameters }
     'twin-plain=Twins 23 TPair @9',
     'twin-one-parameter=Twins 24 TPair @13',
     'twin-two-parameters=Twins 25 TPair @17',
-    'own-plain-type-hides-no-generic=Twins 27 type_use TLibBag Lib.Bags.TLibBag type'];
+    'own-plain-type-hides-no-generic=Twins 27 type_use TLibBag Lib.Bags.TLibBag type',
+    { UseTable.pas: a function that needs arguments, in a constant table: its address }
+    'function-in-table=UseTable 23 read Conv2 UseTable.Conv2 ',
+    'function-in-record-constant=UseTable 25 read ConvFail UseTable.ConvFail '];
   { Twins.pas: an alias that has the name of its generic type; two types of one name with one and with two parameters }
   CT_TWINS: TArray<string> = [
     'alias-of-own-name=41 Signal 8',
     'one-parameter=42 Add 15',
     'two-parameters=43 Add 20'];
+  { UseCopy.pas: the project holds a copy of Lib.Cond, because it is compiled with other checks than the library }
+  CT_COPIES: TArray<string> = [
+    'copied-unit=copies 1',
+    'alias-of-copied-type=24 Free System.TObject.Free',
+    'copied-type=25 Free System.TObject.Free',
+    'member-of-copied-type=26 Add Lib.Cond.TCondList.Add'];
   CT_DEPTH: TArray<string> = ['depth-stored', 'depth-second-deep-run', 'depth-shallow-run', 'depth-shallow-again', 'depth-old-rows'];
   CT_WALK: TArray<string> = ['walk-certain', 'walk-guess', 'walk-guess-exists'];
 
@@ -115,9 +125,21 @@ begin
   AFx.Run(['index', AFx.P('names'), '--db', AFx.P('names.sqlite'), '--deep', '--library-db', AFx.P('lib.sqlite')]);
   var Answer: string:= AFx.Run(['sql', '--db', AFx.P('names.sqlite'), '--limit', '0', '--query',
     'SELECT ''['' || replace(replace(f.path, ''' + AFx.P('names') + '\'', ''''), ''.pas'', '''') || '' '' || r.start_line || '' '' || r.kind || '' '' || r.name_text || ' +
-    ''' '' || COALESCE(r.external_target, t.qualified_name, ''-'') || '' '' || COALESCE(r.external_kind, '''') || ''] ['' || replace(replace(f.path, ''' + AFx.P('names') + '\'', ''''), ''.pas'', '''') || '' '' || r.start_line || '' '' || r.name_text || '' @'' || COALESCE(s.start_line, 0) || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id ' +
+    ''' '' || COALESCE(r.external_target, t.qualified_name, s.qualified_name, ''-'') || '' '' || COALESCE(r.external_kind, '''') || ''] ['' || replace(replace(f.path, ''' + AFx.P('names') + '\'', ''''), ''.pas'', '''') || '' '' || r.start_line || '' '' || r.name_text || '' @'' || COALESCE(s.start_line, 0) || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id ' +
     'LEFT JOIN call_edges c ON c.ref_id = r.id LEFT JOIN symbols t ON t.id = c.target_symbol_id LEFT JOIN symbols s ON s.id = r.symbol_id WHERE r.kind IN (''call'', ''read'', ''raise'', ''handle'', ''member-access'', ''type_use'') ORDER BY 1']).Out;
   for var Row: string in CT_NAMES do
+  begin
+    var Parts: TArray<string>:= Row.Split(['=']);
+    FRec.Add(Parts[0], Answer.Contains('[' + Parts[1] + ']'), 'wanted [' + Parts[1] + '] in ' + Copy(Answer, 1, SHOWN_OUT));
+  end;
+end;
+
+procedure TDLTV311resolveLinksTest.CheckCopies(AFx: TC4Fx);
+begin
+  AFx.Run(['index', '--project', AFx.P('copies\Copies.dproj'), '--db', AFx.P('copies.sqlite'), '--library-db', AFx.P('lib.sqlite')]);
+  var Answer: string:= AFx.Run(['sql', '--db', AFx.P('copies.sqlite'), '--query', 'SELECT ''[copies '' || count(*) || '']'' AS r FROM project_copies UNION ALL ' +
+    'SELECT ''['' || r.start_line || '' '' || r.name_text || '' '' || COALESCE(r.external_target, s.qualified_name, ''-'') || '']'' FROM refs r LEFT JOIN symbols s ON s.id = r.symbol_id WHERE r.kind = ''call''']).Out;
+  for var Row: string in CT_COPIES do
   begin
     var Parts: TArray<string>:= Row.Split(['=']);
     FRec.Add(Parts[0], Answer.Contains('[' + Parts[1] + ']'), 'wanted [' + Parts[1] + '] in ' + Copy(Answer, 1, SHOWN_OUT));
@@ -198,8 +220,9 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v311resolvelinks');
   try
-    for var Folder: string in ['lib', 'names', 'twins', 'walk', 'depth'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
+    for var Folder: string in ['lib', 'names', 'copies', 'twins', 'walk', 'depth'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
     CheckNames(Fx);
+    CheckCopies(Fx);
     CheckTwins(Fx);
     CheckDepth(Fx);
     CheckWalk(Fx);
@@ -219,7 +242,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V311resolveLinksCheck', IdsOf(CT_NAMES) + IdsOf(CT_TWINS) + CT_DEPTH + CT_WALK);
+  TC4Registry.Add('V311resolveLinksCheck', IdsOf(CT_NAMES) + IdsOf(CT_COPIES) + IdsOf(CT_TWINS) + CT_DEPTH + CT_WALK);
   TDUnitX.RegisterTestFixture(TDLTV311resolveLinksTest);
 
 end.

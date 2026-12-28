@@ -17,7 +17,7 @@ begin
   LibApp.Paint;
   Quiet;
   App.Trees.TNode.Make;
-  AValue:= MaxInt;
+  AValue:= maxint;
   ARows.Push(1);
   ARows.Free;
   ACls.Create;
