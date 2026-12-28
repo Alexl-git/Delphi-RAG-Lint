@@ -380,6 +380,13 @@ dfm-shortcut-alt-letter	tests\dltester\areas\v311uirulesb\DLT.V311uirulesb.UiGui
 dfm-shortcut-known-key	tests\dltester\areas\v311uirulesb\DLT.V311uirulesb.UiGuideB.pas
 dfm-tabs-single	tests\dltester\areas\v311uirulesb\DLT.V311uirulesb.UiGuideB.pas
 dfm-window-too-big	tests\dltester\areas\v311uirulesb\DLT.V311uirulesb.UiGuideB.pas
+dfm-colour-half-pair	tests\dltester\areas\v300style\DLT.V300style.Colours.pas
+dfm-colour-pair-mixed	tests\dltester\areas\v300style\DLT.V300style.Colours.pas
+dfm-colour-ignored-by-style	tests\dltester\areas\v300style\DLT.V300style.Colours.pas
+dfm-skin-differs	tests\dltester\areas\v300style\DLT.V300style.Colours.pas
+colour-fixed-in-code	tests\dltester\areas\v300style\DLT.V300style.Colours.pas
+paint-colour-half-pair	tests\dltester\areas\v300style\DLT.V300style.Colours.pas
+paint-colour-not-styled	tests\dltester\areas\v300style\DLT.V300style.Colours.pas
 modal-window-in-synchronize	tests\dltester\areas\v300rules\DLT.V300rules.OwnFaults.pas
 msg-icon	tests\dltester\areas\v311uirulesb\DLT.V311uirulesb.UiGuideB.pas
 msg-wording	tests\dltester\areas\v311uirulesb\DLT.V311uirulesb.UiGuideB.pas

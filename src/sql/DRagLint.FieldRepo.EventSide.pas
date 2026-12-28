@@ -35,7 +35,7 @@ const
   /// <summary>Start of a warning about user interface in code for the server.</summary>
   EVENT_WARNING_UI = 'the code uses ';
   /// <summary>The list of user interface names, relative to the folder of the program.</summary>
-  EVENT_UI_NAMES_FILE = 'rules\event-side-ui-names.json';
+  EVENT_UI_NAMES_FILE = 'event-side-ui-names.json';
 
 type
   /// <summary>One stored event and the side that runs it.</summary>
@@ -197,6 +197,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.Core.RuleFiles, { RuleDataFile }
   System.IOUtils,
   System.StrUtils,
   System.Generics.Collections,
@@ -462,7 +463,7 @@ end;
 
 function EventUiNamesFile: string;
 begin
-  Result := ExtractFilePath(ParamStr(0)) + EVENT_UI_NAMES_FILE;
+  Result := RuleDataFile(EVENT_UI_NAMES_FILE);
 end;
 
 function DeriveEventSide(const pScope, pEvent: string; out pReason: string): string;

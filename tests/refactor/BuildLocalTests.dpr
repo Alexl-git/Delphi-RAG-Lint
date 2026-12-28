@@ -17,6 +17,7 @@ uses
   DRagLint.Core.ControlChannel in '..\..\src\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.DirWalk in '..\..\src\core\DRagLint.Core.DirWalk.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Core.FileTime in '..\..\src\core\DRagLint.Core.FileTime.pas',
   DRagLint.Core.ForwardStub in '..\..\src\core\DRagLint.Core.ForwardStub.pas',
   DRagLint.Core.JobObject in '..\..\src\core\DRagLint.Core.JobObject.pas',

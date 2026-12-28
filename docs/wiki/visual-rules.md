@@ -13,7 +13,14 @@ Alt+letter that does not go where the form suggests. They read the form files; n
 | `dfm-control-outside-parent` | hint | ON | a control reaches past the edge of its parent ([controls outside their parent](visual-outside)) |
 | `dfm-accelerator-twice` | hint | ON | one Alt+letter for two controls in different containers ([letters, colours and fonts](visual-ideas)) |
 | `dfm-text-low-contrast` | hint | OFF | the colour of a text is close to its background ([letters, colours and fonts](visual-ideas)) |
-| `dfm-colour-fixed` | hint | OFF | colours that do not follow Windows ([letters, colours and fonts](visual-ideas)) |
+| `dfm-colour-fixed` | hint | OFF | black, white or a grey for which a system colour exists ([colours for light and dark](visual-colours)) |
+| `dfm-colour-half-pair` | hint | ON | a fixed background without a fixed text colour, or the reverse ([colours for light and dark](visual-colours)) |
+| `dfm-colour-pair-mixed` | hint | OFF | two system colours of different pairs ([colours for light and dark](visual-colours)) |
+| `dfm-colour-ignored-by-style` | hint | OFF | a colour that a VCL style of the program hides ([colours for light and dark](visual-colours)) |
+| `dfm-skin-differs` | hint | OFF | a DevExpress control with another skin than the skin controller ([colours for light and dark](visual-colours)) |
+| `colour-fixed-in-code` | hint | OFF | code gives a control a fixed colour ([colours for light and dark](visual-colours)) |
+| `paint-colour-half-pair` | hint | OFF | an owner-draw handler sets one of two colours ([colours for light and dark](visual-colours)) |
+| `paint-colour-not-styled` | hint | OFF | painting with `clWindow` in a program with a VCL style ([colours for light and dark](visual-colours)) |
 | `dfm-mixed-fonts` | hint | OFF | several fonts or sizes on one form ([letters, colours and fonts](visual-ideas)) |
 | `dfm-dialog-position` | hint | ON | a dialog opens where it stood in the designer ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
 | `dfm-window-too-big` | hint | OFF | a window of fixed size does not fit on a small screen ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |

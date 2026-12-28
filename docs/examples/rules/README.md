@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 821. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -878,10 +878,13 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 
 ## visual
 
+* [`colour-fixed-in-code`](colour-fixed-in-code.md) - Code gives a control black, white or grey where a system colour fits, or a real background colour without a text colour: a dark style or a high-contrast theme makes the text unreadable
 * [`dfm-accelerator-twice`](dfm-accelerator-twice.md) - Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only
 * [`dfm-caption-cut`](dfm-caption-cut.md) - The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only
-* [`dfm-colour-fixed`](dfm-colour-fixed.md) - A form stores colours that do not follow the colours of Windows: one finding per form with the counts; lint-all only
-* [`dfm-command-no-ellipsis`](dfm-command-no-ellipsis.md) - A command starts by asking for a file, colour or printer, and its caption has no ellipsis; lint-all only
+* [`dfm-colour-fixed`](dfm-colour-fixed.md) - A form stores black, white or grey where a system colour fits (clWindow, clBtnFace, clWindowText): one finding per form with the first places; lint-all only
+* [`dfm-colour-half-pair`](dfm-colour-half-pair.md) - A control has a fixed background and a text colour that follows Windows, the style or the skin, or the reverse: in a dark style the text cannot be read; one finding per form; lint-all only
+* [`dfm-colour-ignored-by-style`](dfm-colour-ignored-by-style.md) - The program sets a VCL style and a control has a colour that the style never shows, because StyleElements holds seClient or seFont; one finding per form; lint-all only
+* [`dfm-colour-pair-mixed`](dfm-colour-pair-mixed.md) - A control has the background of one pair of system colours and the text colour of another, for example clHighlight without clHighlightText; one finding per form; lint-all only
 * [`dfm-control-outside-parent`](dfm-control-outside-parent.md) - A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part; lint-all only
 * [`dfm-control-overlap`](dfm-control-overlap.md) - Two controls of one parent overlap by a narrow strip at their edges; lint-all only
 * [`dfm-controls-same-place`](dfm-controls-same-place.md) - Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only
@@ -891,16 +894,13 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-hint-too-long`](dfm-hint-too-long.md) - A hint has more than 25 words; lint-all only
 * [`dfm-label-overlap`](dfm-label-overlap.md) - The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only
 * [`dfm-mixed-fonts`](dfm-mixed-fonts.md) - The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
-* [`dfm-radio-count`](dfm-radio-count.md) - A single radio button, or more than seven in one group; lint-all only
-* [`dfm-shortcut-alt-letter`](dfm-shortcut-alt-letter.md) - A shortcut Alt and a letter takes the key away from a menu or control with that underlined letter; lint-all only
-* [`dfm-shortcut-known-key`](dfm-shortcut-known-key.md) - A shortcut everybody knows, Ctrl+C or Ctrl+S, does something else; lint-all only
+* [`dfm-skin-differs`](dfm-skin-differs.md) - A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-all only
 * [`dfm-tab-order-not-visual`](dfm-tab-order-not-visual.md) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
 * [`dfm-tabs-single`](dfm-tabs-single.md) - A page control has a single tab, and no code adds another; lint-all only
 * [`dfm-text-cut`](dfm-text-cut.md) - The text of a label or static text is wider or higher than the control, so the user sees a part of it; lint-all only
-* [`dfm-text-low-contrast`](dfm-text-low-contrast.md) - The colour of a text is so close to its background that it is hard to read (contrast below 3 : 1); lint-all only
-* [`dfm-window-too-big`](dfm-window-too-big.md) - A window of fixed size does not fit on a screen of 1366 x 768; lint-all only
+* [`dfm-text-low-contrast`](dfm-text-low-contrast.md) - The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
 * [`label-accelerator-without-focuscontrol`](label-accelerator-without-focuscontrol.md) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
-* [`msg-icon`](msg-icon.md) - The icon of a message box contradicts its text: a failure with the icon for information, a success as an error; lint-all only
-* [`msg-wording`](msg-wording.md) - A message shouts (capital letters, several exclamation marks) or frightens (illegal, fatal, abort); lint-all only
+* [`paint-colour-half-pair`](paint-colour-half-pair.md) - An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
+* [`paint-colour-not-styled`](paint-colour-not-styled.md) - A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
 
 *Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

@@ -169,6 +169,13 @@ dfm-command-no-ellipsis	0	any
 dfm-dialog-position	0	any
 dfm-ellipsis-dots	0	any
 dfm-hint-too-long	0	any
+dfm-colour-half-pair	0	any
+dfm-colour-pair-mixed	0	any
+dfm-colour-ignored-by-style	0	any
+dfm-skin-differs	0	any
+colour-fixed-in-code	0	any
+paint-colour-half-pair	0	any
+paint-colour-not-styled	0	any
 dfm-mixed-fonts	0	any
 dfm-radio-count	0	any
 dfm-shortcut-alt-letter	0	any

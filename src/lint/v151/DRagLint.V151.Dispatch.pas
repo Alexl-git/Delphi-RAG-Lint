@@ -316,6 +316,7 @@ uses
   , DRagLint.V311.UiRules
   , DRagLint.V311.UiRulesB
   , DRagLint.V311.WordingRules
+  , DRagLint.V300.StyleCode
   , DRagLint.V300.VisualRun
   , DRagLint.V290.NewbRules
   , DRagLint.V300.OwnFaults
@@ -544,6 +545,7 @@ begin
     Lane('UIGUIDE2', TV311UiRulesB.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311UiRulesB.CheckProject),
     Lane('UIWORDING', TV311WordingRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311WordingRules.CheckProject),
     Lane('UIMESSAGE', TV311MessageRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311MessageRules.CheckProject),
+    Lane('STYLECODE', TV300StyleCodeRules.Catalog, TV300StyleCodeRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('CALLPATHS', TV270PathRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV270PathRules.CheckProject),
     // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.
     Lane('RULESEC2', TV200RuleSec2Rules.Catalog, TV200RuleSec2Rules.CheckFile, NoFileCheck, NoBytesCheck, TV200RuleSec2Rules.CheckProject),

@@ -2,6 +2,45 @@
 
 All groups: [Rule examples](Rule-Examples).
 
+## colour-fixed-in-code
+
+Code gives a control black, white or grey where a system colour fits, or a real background colour without a text colour: a dark style or a high-contrast theme makes the text unreadable
+
+In a dark style the background stays yellow and the text turns white. Where one colour is set, the other belongs beside it.
+
+Default: OFF, hint. The code uses `System.Types, Vcl.Controls, Vcl.Graphics, Vcl.Forms, Vcl.StdCtrls`.
+
+**Wrong**
+
+```pascal
+type
+  TOrderForm = class(TForm)
+    NameEdit: TEdit;
+    procedure ShowRequired;
+  end;
+
+procedure TOrderForm.ShowRequired;
+begin
+  NameEdit.Color:= clYellow;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TOrderForm = class(TForm)
+    NameEdit: TEdit;
+    procedure ShowRequired;
+  end;
+
+procedure TOrderForm.ShowRequired;
+begin
+  NameEdit.Color:= clYellow;
+  NameEdit.Font.Color:= clBlack;
+end;
+```
+
 ## dfm-accelerator-twice
 
 Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only
@@ -138,7 +177,7 @@ end
 
 ## dfm-colour-fixed
 
-A form stores colours that do not follow the colours of Windows: one finding per form with the counts; lint-all only
+A form stores black, white or grey where a system colour fits (clWindow, clBtnFace, clWindowText): one finding per form with the first places; lint-all only
 
 The edit stays white when Windows uses a dark or a high-contrast theme, and the text in it, which follows the theme, turns white too.
 
@@ -182,112 +221,269 @@ object OrderForm: TOrderForm
 end
 ```
 
-## dfm-command-no-ellipsis
+## dfm-colour-half-pair
 
-A command starts by asking for a file, colour or printer, and its caption has no ellipsis; lint-all only
+A control has a fixed background and a text colour that follows Windows, the style or the skin, or the reverse: in a dark style the text cannot be read; one finding per form; lint-all only
 
-The user wants to look first and does not dare to press Export, because nothing says that a file name comes next and that Cancel is still possible. The three dots say it.
+The edit stays yellow in a dark style, skin or high-contrast theme, but its text turns white: white on yellow cannot be read. Set both colours, or neither.
 
-Default: OFF, hint.
+Default: ON, hint.
 
 **Wrong**
 
-```pascal
-unit ExportForms;
-
-interface
-
-uses
-  System.Classes, Vcl.Controls, Vcl.StdCtrls, Vcl.Forms, Vcl.Dialogs;
-
-type
-  TExportForm = class(TForm)
-    SaveDialog: TSaveDialog;
-    ExportButton: TButton;
-    procedure ExportButtonClick(Sender: TObject);
-  end;
-
-implementation
-
-{$R *.dfm}
-
-procedure TExportForm.ExportButtonClick(Sender: TObject);
-begin
-  if SaveDialog.Execute then
-    ExportButton.Hint := SaveDialog.FileName;
-end;
-
-end.
-```
-
 ```dfm
-object ExportForm: TExportForm
+object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
   Font.Height = -11
   Font.Name = 'Tahoma'
-  object ExportButton: TButton
+  object NameEdit: TEdit
     Left = 8
     Top = 8
-    Width = 75
-    Height = 25
-    Caption = 'Export'
-    OnClick = ExportButtonClick
-  end
-  object SaveDialog: TSaveDialog
-    Left = 200
-    Top = 8
+    Width = 121
+    Height = 21
+    Color = clYellow
+    OnChange = NameEditChange
   end
 end
 ```
 
 **Right**
 
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object NameEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    Color = clYellow
+    Font.Color = clBlack
+    Font.Height = -11
+    Font.Name = 'Tahoma'
+    ParentFont = False
+    OnChange = NameEditChange
+  end
+end
+```
+
+## dfm-colour-ignored-by-style
+
+The program sets a VCL style and a control has a colour that the style never shows, because StyleElements holds seClient or seFont; one finding per form; lint-all only
+
+The style draws the edit in its own colours: nobody sees the yellow, and the hint it should give is lost. Take seClient and seFont out of StyleElements and set both colours.
+
+Default: OFF, hint.
+
+**Wrong**
+
 ```pascal
-unit ExportForms;
+program Demo;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  Vcl.Styles,
+  Orders in 'Orders.pas' {OrderForm};
+
+begin
+  TStyleManager.TrySetStyle('Windows Modern Dark');
+  Application.CreateForm(TOrderForm, OrderForm);
+  Application.Run;
+end.
+```
+
+```pascal
+unit Orders;
 
 interface
 
 uses
-  System.Classes, Vcl.Controls, Vcl.StdCtrls, Vcl.Forms, Vcl.Dialogs;
+  Vcl.Forms, Vcl.StdCtrls;
 
 type
-  TExportForm = class(TForm)
-    SaveDialog: TSaveDialog;
-    ExportButton: TButton;
-    procedure ExportButtonClick(Sender: TObject);
+  TOrderForm = class(TForm)
+    NameEdit: TEdit;
+    procedure NameEditChange(Sender: TObject);
   end;
+
+var
+  OrderForm: TOrderForm;
 
 implementation
 
 {$R *.dfm}
 
-procedure TExportForm.ExportButtonClick(Sender: TObject);
+procedure TOrderForm.NameEditChange(Sender: TObject);
 begin
-  if SaveDialog.Execute then
-    ExportButton.Hint := SaveDialog.FileName;
+  Caption := NameEdit.Text;
 end;
 
 end.
 ```
 
 ```dfm
-object ExportForm: TExportForm
+object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
   Font.Height = -11
   Font.Name = 'Tahoma'
-  object ExportButton: TButton
+  object NameEdit: TEdit
     Left = 8
     Top = 8
-    Width = 75
-    Height = 25
-    Caption = 'Export...'
-    OnClick = ExportButtonClick
+    Width = 121
+    Height = 21
+    Color = clYellow
+    OnChange = NameEditChange
   end
-  object SaveDialog: TSaveDialog
-    Left = 200
+end
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Orders.pas"><Form>OrderForm</Form></DCCReference>
+  </ItemGroup>
+</Project>
+```
+
+**Right**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  Vcl.Styles,
+  Orders in 'Orders.pas' {OrderForm};
+
+begin
+  TStyleManager.TrySetStyle('Windows Modern Dark');
+  Application.CreateForm(TOrderForm, OrderForm);
+  Application.Run;
+end.
+```
+
+```pascal
+unit Orders;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    NameEdit: TEdit;
+    procedure NameEditChange(Sender: TObject);
+  end;
+
+var
+  OrderForm: TOrderForm;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.NameEditChange(Sender: TObject);
+begin
+  Caption := NameEdit.Text;
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object NameEdit: TEdit
+    Left = 8
     Top = 8
+    Width = 121
+    Height = 21
+    Color = clYellow
+    Font.Color = clBlack
+    Font.Height = -11
+    Font.Name = 'Tahoma'
+    ParentFont = False
+    StyleElements = [seBorder]
+    OnChange = NameEditChange
+  end
+end
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Orders.pas"><Form>OrderForm</Form></DCCReference>
+  </ItemGroup>
+</Project>
+```
+
+## dfm-colour-pair-mixed
+
+A control has the background of one pair of system colours and the text colour of another, for example clHighlight without clHighlightText; one finding per form; lint-all only
+
+Windows promises contrast only inside a pair. In another theme the normal text colour on the selection colour can be hard to read.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object SelectedPanel: TPanel
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    Caption = 'Selected'
+    Color = clHighlight
+    ParentBackground = False
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object SelectedPanel: TPanel
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    Caption = 'Selected'
+    Color = clHighlight
+    Font.Color = clHighlightText
+    Font.Height = -11
+    Font.Name = 'Tahoma'
+    ParentBackground = False
+    ParentFont = False
   end
 end
 ```
@@ -876,98 +1072,34 @@ object OrderForm: TOrderForm
 end
 ```
 
-## dfm-radio-count
+## dfm-skin-differs
 
-A single radio button, or more than seven in one group; lint-all only
+A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-all only
 
-Nine round buttons fill the window, and the eye has to go through all of them. A list takes one line and grows without a new layout.
+The user chooses another skin, and this one button keeps the old one.
 
 Default: OFF, hint.
 
 **Wrong**
 
 ```dfm
-object ColourForm: TColourForm
+object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
   Font.Height = -11
   Font.Name = 'Tahoma'
-  object ColourGroup: TRadioGroup
-    Left = 8
-    Top = 8
-    Width = 120
-    Height = 100
-    Caption = 'Colour'
-    ItemIndex = 0
-    Items.Strings = (
-      'Black'
-      'White'
-      'Red'
-      'Green'
-      'Blue'
-      'Yellow'
-      'Grey'
-      'Brown'
-      'Orange')
+  object SkinController: TdxSkinController
+    NativeStyle = False
+    SkinName = 'WXI'
   end
-end
-```
-
-**Right**
-
-```dfm
-object ColourForm: TColourForm
-  ClientHeight = 120
-  ClientWidth = 320
-  Font.Height = -11
-  Font.Name = 'Tahoma'
-  object ColourBox: TComboBox
+  object SaveButton: TcxButton
     Left = 8
     Top = 8
-    Width = 120
+    Width = 121
     Height = 21
-    Style = csDropDownList
-    ItemIndex = 0
-    Items.Strings = (
-      'Black'
-      'White'
-      'Red'
-      'Green'
-      'Blue'
-      'Yellow'
-      'Grey'
-      'Brown'
-      'Orange')
-  end
-end
-```
-
-## dfm-shortcut-alt-letter
-
-A shortcut Alt and a letter takes the key away from a menu or control with that underlined letter; lint-all only
-
-Alt+F opens the File menu in every program. Here it starts the filter, because a shortcut comes before the underlined letter, and who works with the keyboard cannot open the menu.
-
-Default: OFF, hint.
-
-**Wrong**
-
-```dfm
-object OrderForm: TOrderForm
-  ClientHeight = 120
-  ClientWidth = 320
-  Font.Height = -11
-  Font.Name = 'Tahoma'
-  object Actions: TActionList
-    object FilterAction: TAction
-      Caption = 'Filter'
-      ShortCut = 32838
-    end
-  end
-  object MainMenu: TMainMenu
-    object FileMenu: TMenuItem
-      Caption = '&File'
-    end
+    Caption = 'Save'
+    LookAndFeel.SkinName = 'Office2019Black'
+    OnClick = SaveButtonClick
   end
 end
 ```
@@ -980,58 +1112,17 @@ object OrderForm: TOrderForm
   ClientWidth = 320
   Font.Height = -11
   Font.Name = 'Tahoma'
-  object Actions: TActionList
-    object FilterAction: TAction
-      Caption = 'Filter'
-      ShortCut = 24646
-    end
+  object SkinController: TdxSkinController
+    NativeStyle = False
+    SkinName = 'WXI'
   end
-  object MainMenu: TMainMenu
-    object FileMenu: TMenuItem
-      Caption = '&File'
-    end
-  end
-end
-```
-
-## dfm-shortcut-known-key
-
-A shortcut everybody knows, Ctrl+C or Ctrl+S, does something else; lint-all only
-
-The hand presses Ctrl+P to print, and the transfer stops. Keys that mean the same in every program are pressed without thinking.
-
-Default: OFF, hint.
-
-**Wrong**
-
-```dfm
-object OrderForm: TOrderForm
-  ClientHeight = 120
-  ClientWidth = 320
-  Font.Height = -11
-  Font.Name = 'Tahoma'
-  object Actions: TActionList
-    object PauseAction: TAction
-      Caption = 'Pause'
-      ShortCut = 16464
-    end
-  end
-end
-```
-
-**Right**
-
-```dfm
-object OrderForm: TOrderForm
-  ClientHeight = 120
-  ClientWidth = 320
-  Font.Height = -11
-  Font.Name = 'Tahoma'
-  object Actions: TActionList
-    object PauseAction: TAction
-      Caption = 'Pause'
-      ShortCut = 24656
-    end
+  object SaveButton: TcxButton
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    Caption = 'Save'
+    OnClick = SaveButtonClick
   end
 end
 ```
@@ -1257,7 +1348,7 @@ end
 
 ## dfm-text-low-contrast
 
-The colour of a text is so close to its background that it is hard to read (contrast below 3 : 1); lint-all only
+The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
 
 Yellow on light grey is there, but nobody reads it.
 
@@ -1440,58 +1531,167 @@ object Search: TSearch
 end
 ```
 
-## msg-icon
+## paint-colour-half-pair
 
-The icon of a message box contradicts its text: a failure with the icon for information, a success as an error; lint-all only
+An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
 
-The blue i says that all is well, so the user closes the box without reading it. The order was not loaded, and somebody notices it a day later.
+With a dark style the control prepares a white text colour; the handler puts yellow behind it, and the line cannot be read.
 
-Default: OFF, hint. The code uses `Vcl.Dialogs, System.UITypes`.
+Default: OFF, hint. The code uses `System.Types, Vcl.Controls, Vcl.Graphics, Vcl.Forms, Vcl.StdCtrls`.
 
 **Wrong**
 
 ```pascal
-procedure ReportMissing(const AFileName: string);
+type
+  TOrderForm = class(TForm)
+    OrderList: TListBox;
+    procedure OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+  end;
+
+procedure TOrderForm.OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
 begin
-  MessageDlg('Cannot open the file ' + AFileName, mtInformation, [mbOK], 0);
+  OrderList.Canvas.Brush.Color:= clYellow;
+  OrderList.Canvas.TextRect(Rect, Rect.Left, Rect.Top, OrderList.Items[Index]);
 end;
 ```
 
 **Right**
 
 ```pascal
-procedure ReportMissing(const AFileName: string);
+type
+  TOrderForm = class(TForm)
+    OrderList: TListBox;
+    procedure OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+  end;
+
+procedure TOrderForm.OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
 begin
-  MessageDlg('Cannot open the file ' + AFileName, mtError, [mbOK], 0);
+  OrderList.Canvas.Brush.Color:= clYellow;
+  OrderList.Canvas.Font.Color:= clBlack;
+  OrderList.Canvas.TextRect(Rect, Rect.Left, Rect.Top, OrderList.Items[Index]);
 end;
 ```
 
-## msg-wording
+## paint-colour-not-styled
 
-A message shouts (capital letters, several exclamation marks) or frightens (illegal, fatal, abort); lint-all only
+A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
 
-The user typed a zero, and the program speaks of something illegal. Say what is wrong and what helps, in a normal voice.
+clWindow is the colour of Windows. Under a dark style the badge is a white box between dark controls.
 
-Default: OFF, hint. The code uses `Vcl.Dialogs`.
+Default: OFF, hint.
 
 **Wrong**
 
 ```pascal
-procedure CheckAmount(AAmount: Integer);
+program Demo;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  Vcl.Styles,
+  Badges in 'Badges.pas';
+
 begin
-  if AAmount < 1 then
-    ShowMessage('Illegal amount!!');
+  TStyleManager.TrySetStyle('Windows Modern Dark');
+  Application.Run;
+end.
+```
+
+```pascal
+unit Badges;
+
+interface
+
+uses
+  Vcl.Controls;
+
+type
+  TBadge = class(TCustomControl)
+  protected
+    procedure Paint; override;
+  end;
+
+implementation
+
+uses
+  Vcl.Graphics, Vcl.Themes;
+
+procedure TBadge.Paint;
+begin
+  Canvas.Brush.Color:= clWindow;
+  Canvas.FillRect(ClientRect);
 end;
+
+end.
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Badges.pas"/>
+  </ItemGroup>
+</Project>
 ```
 
 **Right**
 
 ```pascal
-procedure CheckAmount(AAmount: Integer);
+program Demo;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  Vcl.Styles,
+  Badges in 'Badges.pas';
+
 begin
-  if AAmount < 1 then
-    ShowMessage('The amount must be 1 or more.');
+  TStyleManager.TrySetStyle('Windows Modern Dark');
+  Application.Run;
+end.
+```
+
+```pascal
+unit Badges;
+
+interface
+
+uses
+  Vcl.Controls;
+
+type
+  TBadge = class(TCustomControl)
+  protected
+    procedure Paint; override;
+  end;
+
+implementation
+
+uses
+  Vcl.Graphics, Vcl.Themes;
+
+procedure TBadge.Paint;
+begin
+  Canvas.Brush.Color:= StyleServices.GetSystemColor(clWindow);
+  Canvas.FillRect(ClientRect);
 end;
+
+end.
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Badges.pas"/>
+  </ItemGroup>
+</Project>
 ```
 
 *Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

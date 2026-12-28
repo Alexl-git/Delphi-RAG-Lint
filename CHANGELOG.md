@@ -11,7 +11,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.10.0 -- unreleased
 
 ### Rules
-- Six new rules from faults of our own: `result-record-field-not-set` (a function returns a record with a field it never set), `non-ascii-literal-in-ansi-file` (a text that changes with the code page of the computer that compiles) and `comment-in-form-file` are on; `modal-window-in-synchronize`, `dataset-event-reenters` and `regex-compiled-per-call` are off.
+- Six new rules from faults of our own: `result-record-field-not-set` (a function returns a record with a field it never set), `non-ascii-literal-in-ansi-file` (a text that changes with the code page of the computer that compiles), `comment-in-form-file` and `modal-window-in-synchronize` are on; `dataset-event-reenters` and `regex-compiled-per-call` are off.
+- Seven new rules for colours that break a dark style or skin. One is on: `dfm-colour-half-pair` reports a fixed background without a fixed text colour, or the reverse. Off: `dfm-colour-pair-mixed`, `dfm-colour-ignored-by-style`, `dfm-skin-differs`, `colour-fixed-in-code`, `paint-colour-half-pair`, `paint-colour-not-styled`. `dfm-colour-fixed` now names the system colour that fits; `dfm-text-low-contrast` uses 4.5 : 1 for text of normal size.
 - `object-leak` finds a leaked object of a well-known RTL / VCL class without a platform library index; projects of old Delphi versions had no leak finding at all.
 - `datamodule-form-global` knows the DevExpress and JEDI form bases without a library; `read-never-assigned` knows `Application.CreateForm`; `with-on-temporary` knows that a component with an owner is owned; a routine that frees its parameter by `with L do Free` takes it.
 - The note "no platform library" names eight more rules as degraded, `object-leak` among them.
@@ -82,6 +83,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Hover, completion and go to definition no longer wait for a references search or a lint that is still running: `lsp --proxy` answers them on a thread and database connections of their own. A hover is not answered any more with a text that was computed before your last edit.
 
 ### Fixes
+- **Change that scripts will notice:** a command that writes source files refuses a flag about writing that it would ignore, with exit code 2 and nothing written. Before, `lint --fix --apply --dry-run`, `find-unit --apply --dry-run`, `safe-delete --apply --dry-run` and `allow --apply --dry-run` wrote the files.
+- `lint --fix --apply` says after the write what happened to each fix: applied, refused, or taken back; `--json` has the new field `write_state`.
+- `--rules-dir` also moves the data files of the rules (`taint-*.json`, `builtin-symbols.txt` and others); a file missing there is read from beside the engine and named.
+- `concat-in-loop` (off) no longer reports arrays.
 - `lint-all` without `--jobs` takes one process for each 40 files, at most 8, and leaves a quarter of the processors free; the report is the same. `DRAGLINT_LINT_JOBS=1` keeps one process.
 - `lint` of a large unit runs its query rules in one walk.
 - RAD Studio: the hover card is no wider than 1000 pixels at 100 % scaling and 60 % of the monitor. Longer lines are wrapped; the hint of a caller row shows the whole line of code and its path.
