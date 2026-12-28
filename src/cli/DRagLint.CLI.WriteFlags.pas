@@ -22,7 +22,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
-  DRagLint.Refactor.BuildOutputs;
+  DRagLint.Refactor.BuildOutputs;  // dl:unit DRagLint.Refactor.BuildOutputs accepted -- the switch --build-in-project and its value belong to the unit that decides where a check build writes
 
 type
   TWriteFlag = (wfDryRun, wfPlan, wfDiff, wfNoBackup, wfNoCompile, wfCompileGate, wfNoCompileGate, wfRsVars, wfBuildTimeout, wfBuildInProject);

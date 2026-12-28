@@ -63,7 +63,7 @@ uses
   DRagLint.Charts.Index,
   DRagLint.Charts.DataModule, // dl:unit DRagLint.Charts.DataModule accepted
   DRagLint.Query.DfmRefs,
-  DRagLint.Refactor.BuildOutputs,
+  DRagLint.Refactor.BuildOutputs,  // dl:unit DRagLint.Refactor.BuildOutputs accepted -- the switch --build-in-project and its value belong to the unit that decides where a check build writes
   DRagLint.Refactor.DmSplit, // dl:unit DRagLint.Refactor.DmSplit accepted
   DRagLint.Refactor.DmSplitApply, DRagLint.CLI.DataModuleSplit;
 

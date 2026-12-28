@@ -99,6 +99,7 @@ uses
   System.RegularExpressions,
   System.StrUtils,
   DRagLint.Core.DelphiName,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding;
 
 const
@@ -306,8 +307,8 @@ begin
   Result:= nil;
   var Folder:= FolderOf(pProject);
   var Shared:= TPath.Combine(FRoot, SHARED_FOLDER);
-  TDirectory.CreateDirectory(Folder);
-  TDirectory.CreateDirectory(Shared);
+  CreateFolderIfMissing(Folder);
+  CreateFolderIfMissing(Shared);
   for var Name in MOVED_PROPERTIES do Result:= Result + [Quoted(Name, IncludeTrailingPathDelimiter(Folder))];
   for var Name in [P_DCP, P_BPI] do Result:= Result + [Quoted(Name, IncludeTrailingPathDelimiter(Shared))];
   for var Name in EVENTS do Result:= Result + [Quoted(Name, '')];

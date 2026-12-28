@@ -119,7 +119,7 @@ uses
   , DRagLint.Index.Plan
   , DRagLint.Preprocess.Profile
   , DRagLint.Report.Overview
-  , DRagLint.Refactor.BuildOutputs
+  , DRagLint.Refactor.BuildOutputs  // dl:unit DRagLint.Refactor.BuildOutputs accepted -- the switch --build-in-project and its value belong to the unit that decides where a check build writes
   , DRagLint.Report.CyclePlan
   , DRagLint.Query.Callers { v(hover bundle): shared with the LSP -- find-callers renders from it }
   , DRagLint.Charts.AskVerb { RunAskVerbFromCommandLine: the `ask` verb }
