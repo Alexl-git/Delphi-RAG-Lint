@@ -77,7 +77,7 @@ procedure SetVerbOptions(pOptions: TVerbOptions);
 /// <summary>The sentence about an option the verb does not take.</summary>
 /// <param name="pFlag">The option as typed; a remark in brackets may follow it.</param>
 /// <param name="pVerb">The verb.</param>
-/// <returns>`unknown option --db for font-report`</returns>
+/// <returns>`unknown option --db for font-report`; `option --db of query needs a value` for an option the verb takes that stands without its value</returns>
 function UnknownOptionText(const pFlag, pVerb: string): string;
 
 /// <summary>Writes the line with the options of a verb to stderr.</summary>
@@ -119,7 +119,7 @@ function LastCliErrorMessage: string;
 implementation
 
 uses
-  System.SysUtils, System.JSON;
+  System.SysUtils, System.JSON, System.Generics.Collections;
 
 var
   GLastReason : string;
@@ -138,9 +138,23 @@ begin
   Result:= if Blank < 0 then pFlag else pFlag.Substring(0, Blank);
 end;
 
+function OptionsOf(const pVerb: string): TArray<string>;
+begin
+  Result:= if Assigned(GVerbOptions) then GVerbOptions(pVerb) else nil;
+end;
+
+{ The option stands on the command line without a value: at the end, or before the next option. }
+function StandsAlone(const pFlag: string): Boolean;
+begin
+  for var I:= 1 to ParamCount do
+    if ParamStr(I) = pFlag then Exit((I = ParamCount) or ParamStr(I + 1).StartsWith('--'));
+  Result:= False;
+end;
+
 function UnknownOptionText(const pFlag, pVerb: string): string;
 begin
   var Flag:= FlagOf(pFlag);
+  if (TArray.IndexOf<string>(OptionsOf(pVerb), Flag) >= 0) and StandsAlone(Flag) then Exit(Format('option %s of %s needs a value', [Flag, pVerb]));
   Result:= Format('unknown option %s for %s', [Flag, pVerb]) + pFlag.Substring(Length(Flag));
 end;
 
@@ -184,11 +198,6 @@ begin
   GLastReason := pReason;
   GLastMessage:= pMessage;
   Writeln(ErrOutput, CliErrorLine(pReason, pMessage, pAsJson, pKey, pValue));
-end;
-
-function OptionsOf(const pVerb: string): TArray<string>;
-begin
-  Result:= if Assigned(GVerbOptions) then GVerbOptions(pVerb) else nil;
 end;
 
 procedure WriteOptionsOf(const pVerb: string);
