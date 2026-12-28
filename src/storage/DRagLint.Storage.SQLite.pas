@@ -20076,7 +20076,7 @@ type
     rcStartCol, rcEndLine, rcEndCol, rcImplStart, rcImplEnd, rcImplFile);
 
   TRawRefCol = (rrId, rrSymbol, rrKind, rrName, rrStartLine, rrStartCol, rrEndLine, rrEndCol, rrEnclosing, rrReceiver,
-    rrExtTarget, rrExtKind, rrRcvType, rrFileId);
+    rrExtTarget, rrExtKind, rrRcvType, rrFileId, rrMode);
 
   TRawStatement = class
   private
@@ -20113,7 +20113,7 @@ const
     'generic_params', 'is_class_method', 'start_line', 'start_col', 'end_line', 'end_col', 'impl_start_line',
     'impl_end_line', 'impl_file_id');
   RAW_REF_COLS: array[TRawRefCol] of string = ('id', 'symbol_id', 'kind', 'name_text', 'start_line', 'start_col', 'end_line',
-    'end_col', 'enclosing_symbol_id', 'receiver_text', 'external_target', 'external_kind', 'receiver_type_text', 'file_id');
+    'end_col', 'enclosing_symbol_id', 'receiver_text', 'external_target', 'external_kind', 'receiver_type_text', 'file_id', 'access_mode');
 
 constructor TRawStatement.Create(ADb: TSQLiteDatabase; const ASql: string);
 var
@@ -20292,6 +20292,7 @@ begin
       R.ExternalTarget   := Text(FRefs[rrExtTarget]);
       R.ExternalKind     := Text(FRefs[rrExtKind]);
       R.ReceiverTypeText := Text(FRefs[rrRcvType]);
+      R.AccessMode       := Text(FRefs[rrMode]);
       Inc(Count);
     until False;
   finally
@@ -21034,6 +21035,9 @@ begin
       { 1.52 EXTR H2: the receiver's type text rides along too (same FindField guard). }
       var RttF: TField:= Q.FindField('receiver_type_text');
       if (RttF <> nil) and not RttF.IsNull then R.ReceiverTypeText:= RttF.AsString;
+      { 2.11: read / write, as the parser wrote it (NULL in an older DB reads ''). }
+      var ModeF: TField:= Q.FindField('access_mode');
+      if (ModeF <> nil) and not ModeF.IsNull then R.AccessMode:= ModeF.AsString;
       List.Add(R);
       Q.Next;
     end;

@@ -48,7 +48,7 @@ TSpeedButton  108 in 12 form(s)   Buttons [Delphi]
 - **code set/read**: places in code. `Button1.Font.Color := clRed` counts as `Font.Color` of the button.
 - **created in code**: constructor calls. A class that is on no form and only created in code has a row of its own.
 
-A property of a collection item is shown with the collection: `Columns.Width`. It counts once per component.
+A property of a collection item is shown with the collection: `Columns[].Width`. It counts once per component.
 
 ## Without an index
 

@@ -491,6 +491,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Codebase health report](report) | `report` | experimental |
 | [codemap](codemap) | drag-lint > Reports > Maps of the project; `codemap` |  |
 | [communities](communities) | drag-lint > Uses & Dependencies > Communities...; `communities` |  |
+| [component-report](component-report) | `component-report` |  |
 | [coverage](coverage) | `coverage` |  |
 | [Cycles fix (mechanical, compile-gated)](Circular-Uses-Report-cycles-fix-plan) | `cycles`; drag-lint > Uses & Dependencies > Fix Circular Uses Mechanically (dry run)...; View > Tool Windows > drag-lint > Uses & Deps > This project -- Circular uses (cycles --fix); Structure form: Fix this cycle (dry run)...; Structure form: Apply cycle fix...; `charts\src\Emit-Cycles.ps1` |  |
 | [Cycles fix through recipe R3 (hub surface, compile-gated)](Circular-Uses-Report-cycles-fix-plan) | `cycles` |  |

@@ -267,8 +267,14 @@ end;
 
 procedure TDLTV311CensusReportTest.WrongCommandLine(const pLine: string; pCode: Integer);
 begin
-  var Run: TC4Res:= FWork.Run(['component-report'] + pLine.Split([' '], TStringSplitOptions.ExcludeEmpty));
+  var Line: TArray<string>:= ['component-report'];
+  Line:= Line + pLine.Split([' '], TStringSplitOptions.ExcludeEmpty);
+  var Run: TC4Res:= FWork.Run(Line);
   Assert.AreEqual(pCode, Run.Code, Run.Out);
 end;
+
+initialization
+
+TDUnitX.RegisterTestFixture(TDLTV311CensusReportTest);
 
 end.

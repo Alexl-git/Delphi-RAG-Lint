@@ -191,6 +191,11 @@ begin
   end;
 end;
 
+function TextLines(const pText: string): TArray<string>;
+begin
+  Result:= pText.Replace(#13#10, #10).Replace(#13, #10).Split([#10]);
+end;
+
 constructor TFormFileReader.Create(const pPath: string; pFormNo: Integer; const pComponents: TList<TFormComponent>; const pProblems: TList<string>);
 begin
   inherited Create;
@@ -244,7 +249,7 @@ procedure TFormFileReader.ReadMissed(const pText: string; pLineOffset: Integer; 
 begin
   var Nodes: TArray<TDfmNavNodeRow>;
   var NavProps: TArray<TDfmNavPropRow>;
-  ScanDfmNav(DfmNavTextLines(pText), Nodes, NavProps);
+  ScanDfmNav(TextLines(pText), Nodes, NavProps);
   var Known:= TDictionary<Integer, Boolean>.Create;
   try
     for var Obj in pObjects do
@@ -324,7 +329,7 @@ begin
   pForm:= Default(TReadForm);
   pForm.FilePath:= FPath;
   var Text:= TEncoding.UTF8.GetString(DfmTextBytes(FPath, pForm.Binary));
-  FLines:= DfmNavTextLines(Text);
+  FLines:= TextLines(Text);
   var Root: TDfmObjectRow;
   ReadBlocks(string.Join(#13#10, FLines), 0, '', True, Root);
   pForm.Name:= Root.Name;

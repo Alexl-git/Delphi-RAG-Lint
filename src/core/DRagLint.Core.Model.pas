@@ -1402,7 +1402,8 @@ type
     // 'write' when the resolver bound a qualified field/property access
     // (`AJob.Streaming`, `LJob.Streaming := True`; refs.kind 'member-access'
     // carries no direction of its own). '' when there is no member_accesses
-    // row. Filled by FindCallersByName only; `usages` buckets on it.
+    // row. Filled by FindCallersByName (`usages` buckets on it) and, with the
+    // parser's value alone, by GetReferencesFromFile.
     // 1.63 X6-1: on WRITE, UpsertReference stores it in refs.access_mode (one of
     // REF_ACCESS_*; '' -> NULL) -- the parser fills it for 'member-access' refs.
     AccessMode: string;

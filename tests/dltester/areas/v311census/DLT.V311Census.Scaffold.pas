@@ -162,4 +162,8 @@ begin
   Assert.Contains(Run.Out, 'use: --qname OldCtl.TOldButton');
 end;
 
+initialization
+
+TDUnitX.RegisterTestFixture(TDLTV311CensusScaffoldTest);
+
 end.

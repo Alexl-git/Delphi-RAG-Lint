@@ -138,6 +138,7 @@ const
   REF_CALL = 'call';
   REF_TYPE = 'type_use';
   CONSTRUCTOR_NAME = 'Create';
+  TYPE_KINDS = [skClass, skInterface, skRecord, skEnum, skTypeAlias];
   MAX_CHAIN = 16;      { hops of one property path, ancestors looked up from index to index }
   { a base class that settles the question without a library index }
   COMPONENT_BASES: array[0..8] of string = ('TComponent', 'TControl', 'TWinControl', 'TCustomControl', 'TGraphicControl', 'TForm', 'TCustomForm',
@@ -156,6 +157,12 @@ type
     Others: Integer;
   end;
 
+  { One unit that declares a name on its top level. }
+  TDeclaring = record
+    UnitName: string; { lower case }
+    IsType: Boolean;
+  end;
+
   TCodeReader = class
   private
     FStores: TArray<ISymbolStore>;
@@ -167,6 +174,8 @@ type
     FOrigins: TDictionary<string, TClassOrigin>;
     FTargets: TDictionary<string, string>;           { class -> the qualified name its references bind to }
     FUnits: TDictionary<string, TUsedUnitRow>;
+    FDeclaring: TDictionary<string, TArray<TDeclaring>>; { name -> the units that declare it }
+    FOnForm: TDictionary<string, TArray<string>>;    { form file -> the component classes in it }
     FCreates: TList<TComponentCreate>;
     FUses: TList<TComponentCodeUse>;
     FUnknownSets: Integer;
@@ -180,7 +189,9 @@ type
     procedure FindCreates;
     procedure ReadUses(const pPath: string; const pRefs: TArray<TReference>);
     procedure ReadTargets(const pRefs: TArray<TReference>);
-    procedure ReadUnits(pFileId: Int64; const pPath: string; const pRefs: TArray<TReference>);
+    procedure ReadUnits(pFileId: Int64; const pPath: string; const pRefs: TArray<TReference>; const pOnForm: TArray<string>);
+    function IsUsedUnit(const pUnit: string): Boolean;
+    function DeclaringUnits(const pName: string): TArray<TDeclaring>;
     function UnitPath(const pUnit: string): string;
     procedure SetOrigins;
     procedure DropNoComponents;
@@ -202,6 +213,11 @@ end;
 function LastPart(const pName: string): string;
 begin
   Result:= pName.Substring(pName.LastIndexOf('.') + 1);
+end;
+
+function UnitOf(const pName: string): string;
+begin
+  Result:= pName.Substring(0, pName.LastIndexOf('.'));
 end;
 
 function LibraryOfSource(const pUnit, pPath: string): string;
@@ -233,6 +249,8 @@ begin
   FOrigins:= TDictionary<string, TClassOrigin>.Create;
   FTargets:= TDictionary<string, string>.Create;
   FUnits:= TDictionary<string, TUsedUnitRow>.Create;
+  FDeclaring:= TDictionary<string, TArray<TDeclaring>>.Create;
+  FOnForm:= TDictionary<string, TArray<string>>.Create;
   FCreates:= TList<TComponentCreate>.Create;
   FUses:= TList<TComponentCodeUse>.Create;
 end;
@@ -241,6 +259,8 @@ destructor TCodeReader.Destroy;
 begin
   FUses.Free;
   FCreates.Free;
+  FOnForm.Free;
+  FDeclaring.Free;
   FUnits.Free;
   FTargets.Free;
   FOrigins.Free;
@@ -275,8 +295,15 @@ begin
     Result:= SymbolOf(pRef.SymbolId).QualifiedName;
 end;
 
-{ The declaration with the most heritage: a forward declaration has none. Id = 0 when no index has the class, or when only its bare name
-  is known and two units have it; FireMonkey classes do not stand on a .dfm. }
+{ `Vcl.Buttons` for a uses entry `Buttons` or `Vcl.Buttons`. }
+function TCodeReader.IsUsedUnit(const pUnit: string): Boolean;
+begin
+  var Key:= LowerCase(pUnit);
+  Result:= FUnits.ContainsKey(Key) or FOwnUnits.ContainsKey(Key) or FUnits.ContainsKey(Key.Substring(Key.IndexOf('.') + 1));
+end;
+
+{ The declaration with the most heritage: a forward declaration has none. When only the bare name is known and two units have it, the one
+  whose unit the project uses. Id = 0 when no index has the class or the choice stays open; FireMonkey classes do not stand on a .dfm. }
 function TCodeReader.ClassSymbol(const pName: string; out pStore: ISymbolStore): TSymbol;
 begin
   Result:= Default(TSymbol);
@@ -286,18 +313,32 @@ begin
     FTargets.TryGetValue(LowerCase(pName), Target);
   for var Store in FStores do
   begin
+    var Open:= False; { two units, and the project uses both or none }
     for var Symbol in (if Target.Contains('.') then Store.FindSymbolsByQualifiedName(Target) else Store.FindSymbolsByNameOfKinds(pName, [skClass])) do
     begin
       if (Symbol.Kind <> skClass) or (not Target.Contains('.') and StartsText('FMX.', Symbol.QualifiedName)) then
         Continue;
       if (Result.Id <> 0) and not SameText(Result.QualifiedName, Symbol.QualifiedName) then
-        Exit(Default(TSymbol));
+      begin
+        var Before:= IsUsedUnit(UnitOf(Result.QualifiedName));
+        var Now_:= IsUsedUnit(UnitOf(Symbol.QualifiedName));
+        if Now_ and not Before then
+          Result:= Default(TSymbol)
+        else
+        begin
+          Open:= Open or (Before = Now_);
+          Continue;
+        end;
+        Open:= False;
+      end;
       if (Result.Id = 0) or (Length(Symbol.Heritage) > Length(Result.Heritage)) then
       begin
         Result:= Symbol;
         pStore:= Store;
       end;
     end;
+    if Open then
+      Exit(Default(TSymbol));
     if Result.Id <> 0 then
       Exit;
   end;
@@ -454,9 +495,50 @@ begin
   end;
 end;
 
-procedure TCodeReader.ReadUnits(pFileId: Int64; const pPath: string; const pRefs: TArray<TReference>);
+{ The units that declare a type, routine, constant or variable of this name; for a name the index did not bind. }
+function TCodeReader.DeclaringUnits(const pName: string): TArray<TDeclaring>;
 begin
-  var Needs:= TDictionary<string, TUnitNeed>.Create;
+  var Key:= LowerCase(pName);
+  if FDeclaring.TryGetValue(Key, Result) then
+    Exit;
+  Result:= nil;
+  for var Store in FStores do
+    for var Symbol in Store.FindSymbolsByNameOfKinds(pName, TYPE_KINDS + [skFunction, skProcedure, skConstDecl, skVarDecl]) do
+    begin
+      var Unit_:= UnitOf(Symbol.QualifiedName);
+      if Unit_ = '' then
+        Continue;
+      var Item: TDeclaring;
+      Item.UnitName:= LowerCase(Unit_);
+      Item.IsType:= Symbol.Kind in TYPE_KINDS;
+      Result:= Result + [Item];
+    end;
+  FDeclaring.Add(Key, Result);
+end;
+
+procedure TCodeReader.ReadUnits(pFileId: Int64; const pPath: string; const pRefs: TArray<TReference>; const pOnForm: TArray<string>);
+var
+  Needs: TDictionary<string, TUnitNeed>;
+
+  { False when this unit does not use pUnit. }
+  function Credit(const pUnit: string; pIsType: Boolean): Boolean;
+  begin
+    var Key:= pUnit;
+    if not Needs.ContainsKey(Key) then
+      Key:= pUnit.Substring(pUnit.IndexOf('.') + 1); { used without its unit scope }
+    var Need: TUnitNeed;
+    Result:= Needs.TryGetValue(Key, Need);
+    if not Result then
+      Exit;
+    if pIsType then
+      Inc(Need.Types)
+    else
+      Inc(Need.Others);
+    Needs.AddOrSetValue(Key, Need);
+  end;
+
+begin
+  Needs:= TDictionary<string, TUnitNeed>.Create;
   var Names:= TDictionary<string, string>.Create; { key -> as written }
   var Receivers:= TDictionary<string, Boolean>.Create;
   try
@@ -477,26 +559,24 @@ begin
         Receivers.AddOrSetValue(LowerCase(Ref.ReceiverText), True);
     for var Ref in pRefs do
     begin
-      var Parts:= LowerCase(TargetOf(Ref)).Split(['.']);
+      var Target:= TargetOf(Ref);
+      var IsType:= (Ref.Kind = REF_TYPE) or SameText(Ref.ExternalKind, 'type') or (Receivers.ContainsKey(LowerCase(Ref.NameText)) and StartsText('T', Ref.NameText));
+      if (Target = '') and (Ref.Kind <> REF_MEMBER) and (Ref.ReceiverText = '') then
+        for var Item in DeclaringUnits(Ref.NameText) do
+          Credit(Item.UnitName, Item.IsType);
+      var Parts:= LowerCase(Target).Split(['.']);
       var Head:= '';
       for var I:= 0 to High(Parts) - 1 do
       begin
         Head:= if Head = '' then Parts[I] else Head + '.' + Parts[I];
-        var Key:= Head;
-        if not Needs.ContainsKey(Key) then
-          Key:= Head.Substring(Head.IndexOf('.') + 1); { used without its unit scope }
-        var Need: TUnitNeed;
-        if not Needs.TryGetValue(Key, Need) then
-          Continue;
-        if (I = High(Parts) - 1) and ((Ref.Kind = REF_TYPE) or SameText(Ref.ExternalKind, 'type') or
-          (Receivers.ContainsKey(LowerCase(Ref.NameText)) and StartsText('T', Ref.NameText))) then
-          Inc(Need.Types)
-        else
-          Inc(Need.Others);
-        Needs.AddOrSetValue(Key, Need);
-        Break;
+        if Credit(Head, IsType and (I = High(Parts) - 1)) then
+          Break;
       end;
     end;
+    { a component without a name has no field in the unit }
+    for var Name in pOnForm do
+      for var Item in DeclaringUnits(Name) do
+        Credit(Item.UnitName, Item.IsType);
     for var Pair in Needs do
     begin
       var Row: TUsedUnitRow;
@@ -578,7 +658,15 @@ begin
   for var Name in pClasses do
     FFollow.AddOrSetValue(LowerCase(LastPart(Name)), True);
   for var Component in pForms.Components do
+  begin
     FFollow.AddOrSetValue(LowerCase(Component.ClassName), True);
+    var FormFile:= LowerCase(pForms.Forms[Component.FormNo].FilePath);
+    var Classes: TArray<string>;
+    if not FOnForm.TryGetValue(FormFile, Classes) then
+      Classes:= nil;
+    if not MatchText(Component.ClassName, Classes) then
+      FOnForm.AddOrSetValue(FormFile, Classes + [Component.ClassName]);
+  end;
   for var Name in FFollow.Keys do
     FWanted.AddOrSetValue(Name, True);
   if FHasProject then
@@ -601,7 +689,9 @@ begin
     var Refs:= FStores[0].GetReferencesFromFile(Id);
     ReadTargets(Refs);
     ReadUses(Path, Refs);
-    ReadUnits(Id, Path, Refs);
+    var OnForm: TArray<string>:= nil;
+    FOnForm.TryGetValue(LowerCase(ChangeFileExt(Path, '.dfm')), OnForm);
+    ReadUnits(Id, Path, Refs, OnForm);
   end;
   SetOrigins;
   DropNoComponents;

@@ -274,7 +274,10 @@ begin
   pInput:= Default(TComponentInput);
   FindIndexes(pProject, pDbs, pLibraryDb, pInput.ProjectDb, pInput.LibraryDbs);
   pInput.Source:= if pProject <> '' then pProject else if pRoot <> '' then pRoot else pInput.ProjectDb;
-  for var Db in (if pInput.ProjectDb = '' then pInput.LibraryDbs else [pInput.ProjectDb] + pInput.LibraryDbs) do
+  var All:= pInput.LibraryDbs;
+  if pInput.ProjectDb <> '' then
+    All:= [pInput.ProjectDb] + All;
+  for var Db in All do
   begin
     var Readable: Boolean;
     var Store:= OpenReadOnlyStore(Db, Readable);
