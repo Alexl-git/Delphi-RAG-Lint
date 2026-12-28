@@ -105,6 +105,7 @@ uses
   System.IOUtils,
   System.Classes,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.Paths,
   DLT.T4e.Dcc;  // dl:ok uses-global-census@7525 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
 
@@ -201,7 +202,7 @@ class function TT4e6.GatedBat(const pDir: string; const pLines: array of string)
 begin
   TDirectory.CreateDirectory(pDir);
   var Bat: string:= TPath.Combine(pDir, 't4e6_build.bat');
-  var Body: string:= '@echo off'#13#10'call "' + T4E_RSVARS + '"'#13#10;
+  var Body: string:= '@echo off'#13#10 + StudioCall + #13#10;
   for var L: string in pLines do
     Body:= Body + L + #13#10;
   TFile.WriteAllText(Bat, Body + 'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);

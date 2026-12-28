@@ -1,7 +1,7 @@
 unit DLT.T2c1.CompareReal;
 
 /// <summary>`drag-lint compare` against charts\src\Ask-Report.ps1 on the FROZEN fixture pair
-/// tests\fixtures\compare-real: who-reads, feeds-from (unpaired SQL refusal, same text on both sides) and
+/// tests\fixtures\compare-real: who-reads, feeds-from (unpaired SQL refusal, same reason and way out on both sides) and
 /// crosses-boundary answered by Ask-Report and rerun by compare, then the AFTER half of the pair (one unit
 /// replaced) refused while stale and diffed, with its known removed / added rows, once reindexed.</summary>
 /// <remarks>Twin of tests\autotest\run_compare_real.ps1 (check-for-check: one test case per Check of the runner,
@@ -173,7 +173,11 @@ begin
   Rec('ff-ask-refuses', (P.ExitCode = EXIT_USAGE) and Msg.Contains('also reads the SQL-script index'), Format('exit=%d out=%s', [P.ExitCode, P.Both]));
   var R: TDLRunResult:= Rerun(OldFf, 'feeds-from -Target ' + FF_TARGET);
   Rec('ff-compare-exit', R.ExitCode = EXIT_USAGE, Format('exit=%d out=%s', [R.ExitCode, R.Both]));
-  Rec('ff-verbatim', (Msg <> '') and R.Both.Contains('the new run failed (exit 2): ' + Msg), 'ask-report: ' + Msg + ' compare: ' + R.Both);
+  { the two answers send the reader to different files for the pair, so the texts are not equal }
+  var Same: Boolean:= Msg <> '';
+  for var Part: string in ['feeds-from also reads the SQL-script index', FClone, 'pass -SqlDbPath'] do
+    Same:= Same and Msg.Contains(Part) and R.Both.Contains(Part);
+  Rec('ff-same-refusal', Same and R.Both.Contains('the new run failed (exit 2): feeds-from'), 'ask-report: ' + Msg + ' compare: ' + R.Both);
 end;
 
 procedure TDLT2cCompareRealTest.PhaseCrossesBoundary;
@@ -224,7 +228,7 @@ end;
 initialization
   TC4Registry.Add('CompareRealCheck', [
     'fixture', 'ask-script', 'pwsh', 'index', 'sql-index', 'old', 'old-readers', 'same-exit', 'same-result', 'ff-old',
-    'ff-old-binding', 'ff-ask-refuses', 'ff-compare-exit', 'ff-verbatim', 'cb-old', 'cb-compare', 'stale-exit',
+    'ff-old-binding', 'ff-ask-refuses', 'ff-compare-exit', 'ff-same-refusal', 'cb-old', 'cb-compare', 'stale-exit',
     'after-index', 'after-exit', 'after-totals', 'after-rebuild', 'after-refresh', 'after-toggle']);
   TDUnitX.RegisterTestFixture(TDLT2cCompareRealTest);
 

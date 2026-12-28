@@ -12,11 +12,13 @@ unit DLT.Fix.Fixtures;
 interface
 
 uses
-  DUnitX.TestFramework;
+  DUnitX.TestFramework,
+  DLT.Parts;
 
 type
   /// <summary>run_fix_fixtures.ps1 twin: one test case per fixture case.</summary>
   [TestFixture]
+  [DealTests]
   [Category('fix')]
   TDLFixFixturesTest = class
   public

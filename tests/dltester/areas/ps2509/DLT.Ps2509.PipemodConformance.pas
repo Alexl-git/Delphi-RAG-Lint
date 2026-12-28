@@ -42,6 +42,7 @@ uses
   System.RegularExpressions,
   Win.Registry,
   Winapi.Windows,
+  DLT.Compiler,
   DLT.BdeGate,
   DLT.Process,
   DLT.Paths,
@@ -62,7 +63,7 @@ const
   MODULES_REL = 'src\tools\data-modules\';
   PDX_DIR_REL = 'tests\pipemod\fixtures\paradox';
   BDE_KEY = 'SOFTWARE\WOW6432Node\Borland\Database Engine';
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-23 PS25-09: the RAD Studio 37.0 environment script every build wrapper calls (test harness only)
+  RSVARS = STUDIO_RSVARS;
   BUILD_MS = 900_000;
   SUITE_MS = 1_200_000;
 

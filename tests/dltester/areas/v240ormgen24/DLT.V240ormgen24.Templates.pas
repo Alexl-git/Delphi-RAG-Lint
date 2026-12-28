@@ -132,6 +132,7 @@ uses
   System.RegularExpressions,
   System.Win.Registry,
   Winapi.Windows,
+  DLT.Compiler,
   DLT.Process,
   DLT.T3s1.Common,
   DLT.WorkDir,
@@ -169,7 +170,7 @@ const
   LIBRARY_ENV = 'V240ORMGEN24_LIBRARY_DB';
   { the round-trip proof (owner Q1): the installed compiler, the ORM base units the generated pair needs (uMicObjectBase,
     MStreams, uMicBinaryStream, IuMicObject) and the IDE library path for their third-party units }
-  DCC = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe';  // dl:ok hardcoded-absolute-path@203b -- REVIEWED 2026-12-22 v240 ORMGEN24: the installed Delphi compiler, as in DLT.CR.BindNearestDcc; the test fails naming it when absent
+  DCC = STUDIO_DCC64;
   BDS_DIR = 'C:\Program Files (x86)\Embarcadero\Studio\37.0';  // dl:ok hardcoded-absolute-path@d71b -- REVIEWED 2026-12-22 v240 ORMGEN24: expands $(BDS) of the IDE library path
   ORM_BASE_DIR = 'C:\Projects\DB\ORM3\COMMON';  // dl:ok hardcoded-absolute-path@cdd4 -- REVIEWED 2026-12-22 v240 ORMGEN24: the ORM base units, READ only (dcu output goes to a work folder); the test fails naming it when absent
   LIB_KEY = 'Software\Embarcadero\BDS\37.0\Library\Win64';

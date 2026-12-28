@@ -41,6 +41,7 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   System.DateUtils,
+  DLT.Compiler,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
@@ -166,7 +167,7 @@ begin
           var Before: string:= TreeHash(P.Dir);
           var Flag: string:= Fx.P('b21-parked.flag');
           var Bat: string:= Fx.P('b21-rsvars.bat');
-          TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + T4E_RSVARS + '"'#13#10'if not exist "' + P.Dir + '\*.BCK*" goto :eof'#13#10 +
+          TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'if not exist "' + P.Dir + '\*.BCK*" goto :eof'#13#10 +
             'echo.> "' + Flag + '"'#13#10'ping -n 300 ' + PingHost + ' > nul'#13#10, TEncoding.ASCII);
           var Run: TT4e9Bg:= TT4e9Bg.Create(TDLPaths.EngineExe, ['extract-method', '--file', P.Basic, '--from-line', P.From.ToString,
             '--to-line', (P.From + 1).ToString, '--name', 'Extracted', '--apply', '--db', P.Db, '--rsvars', Bat, '--build-timeout', '600'],

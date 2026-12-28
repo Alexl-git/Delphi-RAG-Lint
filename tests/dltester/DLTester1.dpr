@@ -60,6 +60,7 @@ uses
   DLT.Compiler in 'common\DLT.Compiler.pas',
   DLT.OwnHosts in 'common\DLT.OwnHosts.pas',
   DLT.UnderLoad in 'common\DLT.UnderLoad.pas',
+  DLT.Workers in 'common\DLT.Workers.pas',
   DLB.Plan in 'battery\DLB.Plan.pas',
   DLB.Tester in 'battery\DLB.Tester.pas',
   DLT.UnitLists in 'common\DLT.UnitLists.pas',

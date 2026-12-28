@@ -97,6 +97,7 @@ uses
   System.JSON,
   System.Math,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.D2b3.Util,
   DLT.Doc1.Util,
   DLT.Engine,
@@ -107,7 +108,7 @@ uses
 const
   CFactMax = 1000;
   CDccSafe = 1020;
-  CRsVars = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@ef69 -- REVIEWED 2026-12-18 TESTCONVAN: the installed Delphi rsvars.bat, as in the old runner's compile arm
+  CRsVars = STUDIO_RSVARS;
   CCompileTimeoutMs = 180000;
   CTailChars = 300;
   CCallers = 200;
@@ -198,7 +199,7 @@ begin
   TDirectory.CreateDirectory(FWork + '\bin');
   TDirectory.CreateDirectory(FWork + '\dcu');
   var Bat: string:= FWork + '\compile.bat';
-  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + CRsVars + '"'#13#10'cd /d "' + FWork + '"'#13#10 +
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /d "' + FWork + '"'#13#10 +
     'dcc64 -Q -E"' + FWork + '\bin" -NU"' + FWork + '\dcu" ' + TPath.GetFileName(pDpr) + #13#10 +
     'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
   var Out: string:= TDLProcess.Run('cmd.exe', ['/c', Bat], FWork, CCompileTimeoutMs).Both;
