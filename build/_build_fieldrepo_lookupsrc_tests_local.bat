@@ -1,6 +1,6 @@
 @echo off
 REM Build the field-repository lookup source resolver tests (Win64, 1.62 lane LOOKUP-RES) from THIS checkout.
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0rsvars64.bat"
 cd /D "%~dp0..\tests\fieldrepo"
 if not exist "dcu" mkdir "dcu"
 set S=..\..\src

@@ -1,17 +1,17 @@
 {
   "id": "v152-unconn-rules",
-  "title": "Lint rules unconnected-control and hanging-handler",
+  "title": "Lint rules unconnected-control, command-does-nothing and hanging-handler",
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.52.0-alpha",
-  "summary": "Warns on a form control that nothing wires and on an event-handler-shaped method that no form binds and no code assigns or calls",
-  "intro": "Read this to see which controls and handlers the two form rules report, what counts as a connection, and how the index widens the evidence beyond the unit.",
+  "summary": "Warns on an input control nothing wires, on a button or menu item that does nothing, and on an event handler that no form binds and no code calls",
+  "intro": "Read this to see which controls and handlers the form rules report, what counts as a connection, and how the index widens the evidence beyond the unit.",
   "help": {
-    "what": "Two `drag-lint lint` rules for forms: `unconnected-control` warns on a form control that nothing wires up (no event, no code, no data link) and `hanging-handler` on a method shaped like an event handler that no form binds and no code assigns or calls. With an index the evidence widens beyond the unit.",
+    "what": "Three `drag-lint lint` rules for forms: `unconnected-control` warns on an input control that nothing wires up (no event, no code, no data link), `command-does-nothing` on a button or menu item the user clicks in vain, and `hanging-handler` on a method shaped like an event handler that no form binds and no code assigns or calls. With an index the evidence widens beyond the unit.",
     "when": "Use them when you clean up a form after a long life of edits: dead buttons and handlers are what is left when a feature was removed from the screen but not from the code.",
-    "example": "```text\ndrag-lint lint CustomerForm.pas --rule unconnected-control,hanging-handler --db _D-RAG\\App.sqlite\n```\n\nlists each control and each handler that nothing in the unit, its .dfm or (with the index) any other unit connects.",
-    "flags": "--rule takes both ids in one comma list; --db provides the project index that finds connections in other units; --json for tools."
+    "example": "```text\ndrag-lint lint CustomerForm.pas --rule unconnected-control,command-does-nothing,hanging-handler --db _D-RAG\\App.sqlite\n```\n\nlists each control and each handler that nothing in the unit, its .dfm or (with the index) any other unit connects.",
+    "flags": "--rule takes the ids in one comma list; --db provides the project index that finds connections in other units; --json for tools."
   },
   "wikiPage": "v152-unconn-rules",
   "surfaces": [
@@ -95,9 +95,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-23",
+    "date": "2026-12-27",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+    "build": "2.9.0",
+    "surfaceHash": "f18d4e428845fc47cae737587ebb17105d680eb53f2e3a66fbcf6b3bb4995721"
   }
 }

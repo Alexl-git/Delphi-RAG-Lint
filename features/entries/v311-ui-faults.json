@@ -1,0 +1,40 @@
+{
+  "id": "v311-ui-faults",
+  "title": "Rules for faults the user of a form meets (fifteen rules)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.9.0",
+  "summary": "Fifteen lint rules for forms that do something else than the user expects: a Cancel button that answers OK, a dead button, a grid that stays small",
+  "intro": "Read this to see which faults of forms and of the code behind them the rules report, how often they were right in real code, and what holds for an old project.",
+  "help": {
+    "what": "Fifteen rules that look for faults, not for taste, in form files and in the code of forms: a button whose text contradicts its result, a command nobody connected, a control that stays hidden or grey, a text left by the designer, a window that opens outside the screen, typed text converted without a check, a message box in every pass of a loop, a dialog whose Cancel is ignored. They need no index of the platform library and work with a project of Delphi 5. Seven are on: command-does-nothing, dfm-control-never-on, dfm-default-caption, dfm-resize-leaves-empty, input-text-not-checked, message-box-in-loop and date-order-fixed-on-screen.",
+    "when": "Use them before you give a program to users, or when you take over an old program and want to know which windows are broken.",
+    "example": "drag-lint lint-all --db App.sqlite --rule dfm-button-wrong-result,command-does-nothing",
+    "flags": "--rule runs only the rules named; --enable adds rules that are off by default; --json for tools."
+  },
+  "wikiPage": "ui-faults",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which buttons and menu items do nothing?",
+      "command": "drag-lint lint-all --db <db> --rule command-does-nothing"
+    },
+    {
+      "ask": "Where does a typing mistake of the user raise an exception?",
+      "command": "drag-lint lint-all --db <db> --rule input-text-not-checked"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-27",
+    "by": "ENGINE",
+    "build": "2.9.0",
+    "surfaceHash": "d467006fbd40c897b836ba18fef82dd9de360e4541a91fe50beef5bdc9a20535"
+  }
+}

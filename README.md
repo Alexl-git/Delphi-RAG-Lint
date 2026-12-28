@@ -16,7 +16,7 @@
 > or "I wish it could...".
 
 **Code intelligence for Delphi: explains, checks, documents and refactors your projects.**
-It keeps an index of your code (818 lint rules, 476 on by default, 166 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
+It keeps an index of your code (875 lint rules, 494 on by default, 166 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -1066,9 +1066,9 @@ step 3), or build it from source:
 |---|---:|---|
 | [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 24 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 45 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
-| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 186 (+ 818 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
+| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 191 (+ 875 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 18 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
-| [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 33 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
+| [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 34 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
 | [Graphs and reports](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#graphs-and-reports) | 51 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#graphs-and-reports) |
 | [Diagrams and charts](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#diagrams-and-charts) | 9 (+ 47 questions) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#diagrams-and-charts) |
@@ -1258,6 +1258,7 @@ Win64 build.
 | `font-report (--project <x.dproj\|x.dpr\|x.dpk> \| --root <folder>) [--places] [--json \| --html] [--output <file>]` | The fonts the forms (text and binary `.dfm`) and the code set: units, places, sizes and styles per font, and the fonts per unit (read-only, no index; a `.dpr` needs no `.dproj`). Marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only, and says where each font comes from (Windows 10, new in 11, optional, Office, none); a font the source does not tell is listed as such. `--html` is one page: font, units, places, each place a link to the source. `sbom --fonts` lists the same fonts as external components (CycloneDX 1.7). |
 | `code-list <list>\|all (--db <file.sqlite> \| --project <x.dproj>) [--unit <name>] [--json \| --html] [--output <file>]` | Ten lists of your own code to read before a clean-up (read-only): interface names only their unit uses, `var` parameters that could be `out` or `const`, names other units use, names several units declare, routines called once, recursive routines, names marked `deprecated` / `platform` / `inline`, conditional symbols, literals, help contexts |
 | `form-check (<form.dfm\|unit.pas> \| --project <x.dproj> \| --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite\|none>] [--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]` | Checks how the forms look without starting them: runs every rule of the category `visual` and shows each finding as a numbered frame in a picture of the form (read-only, needs the index). `--html` writes a page with the pictures; a page that is not open at the start gets its own picture. Text and binary `.dfm`. `--font-change`, `--scale` and `--text-growth` show what such a change would do to the forms, without writing it; `--pages` writes a page for each form. The DL Console has a page for it. Exit 0 also with findings |
+| `form-colours (--project <x.dproj> \| --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--code] [--all] [--apply \| --undo] [--json \| --preview-json] [--output <file>]` | Turns fixed colours that are exactly the colour of Windows for their role into its name: a white background into `clWindow`, black text into `clWindowText`, `$F0F0F0` into `clBtnFace`. A preview unless `--apply` is given; `--undo` gives back the bytes. A text and the background behind it are looked at together, also in forms that inherit. `--code` changes statements in the units too, `--all` lists every colour that stays with its reason (a meaning, a real colour, DevExpress, a VCL style, code). |
 | `form-realign (--project <x.dproj> \| --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply \| --undo] [--json \| --preview-json \| --html] [--output <file>]` | Gives cut texts, and labels that run under a field, the room they need: moves labels and fields apart, keeps columns, widens the frame around them. A preview unless `--apply` is given; `--undo` gives back the bytes. Every finding it cannot repair has its reason. A form keeps its size unless a limit is given. |
 | `font-replace (--project <x.dproj\|x.dpr\|x.dpk> \| --root <folder>) --from "<font>" --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json \| --preview-json \| --html] [--output <file>]` | Replaces one font by another in the forms (text and binary `.dfm`) and the code of a project. A preview unless `--apply` is given; then all files or none, each with a backup. Names the inherited forms and frames that follow, lists what it cannot decide, keeps encoding, line ends and the binary form. Sizes stay; `--size-map "8=9"` changes them. `--include-alike` also takes other spellings, `--select` only the chosen places, `--html` writes a page with a box per place. With an index of the project the preview warns about texts the new font would cut; `--fail-on-new-visual` then writes nothing. |
 | `map-report --map <file.map> [--top <n>] [--json]` | The units a Delphi linker map links, biggest first: bytes over all segments, share of the image, segment count (read-only, no index). Needs a DETAILED map (`DCC_MapFile=3`); the same reader feeds `sbom --map`. `--top` cuts the text (default 20, 0 = all), `--json` (`map-report/1`) is never cut. |
@@ -1290,7 +1291,7 @@ Win64 build.
 
 #### Lint
 
-**818 rules across 23 categories -- 657 built-in + 156 external `.scm` + 5 sample query rules (off), 476
+**875 rules across 23 categories -- 714 built-in + 156 external `.scm` + 5 sample query rules (off), 494
 enabled by default, 166 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1636,11 +1637,11 @@ CLI-only verbs).
 | `flow` | What can run after a routine (`from`), also through window messages, timers and event properties; with `to` the shortest way there: the JSON of `flow --json` |
 | `repair_order` | Where to start with many lint findings (optional `findings`, `top`, `in`, `since`, `coverage_db`): the JSON of `metrics --repair-order --json` |
 
-### Lint rule pack (818 rules)
+### Lint rule pack (875 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). Today: **818 rules across 23 categories -- 657
-built-in, 156 external `.scm` and 5 sample query rules (off), 476 enabled by default, and 166 with an
+external `.scm`). Today: **875 rules across 23 categories -- 714
+built-in, 156 external `.scm` and 5 sample query rules (off), 494 enabled by default, and 166 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
 | Rule id | Severity | Description |

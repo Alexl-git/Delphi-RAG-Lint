@@ -1,6 +1,6 @@
 @echo off
 REM 1.64 R0 REPO-FACTS: build the V164RepoFactsTests console runner (Win64) from THIS checkout.
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0rsvars64.bat"
 cd /D "%~dp0..\tests"
 if not exist "dcu-v164repofacts" mkdir "dcu-v164repofacts"
 REM PS24-05 (owner): EurekaLog compiled in when it is installed, so a crash leaves a call-stack report (.el). The options are

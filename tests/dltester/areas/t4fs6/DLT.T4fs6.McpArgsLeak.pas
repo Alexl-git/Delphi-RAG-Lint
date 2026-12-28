@@ -51,7 +51,8 @@ const
   ID_ASSERT = 'ASSERT: 150000 calls with arguments "x" grow private bytes < 8 MB (no per-call leak)';
   N_CALLS = 150000;
   N_WARM = 20000;
-  CHUNK = 16;
+  CHUNK = 500; { with 16 the 20000 hand-overs took 21 minutes on a full machine, the calls themselves seconds }
+  PIPE_BYTES = 1024 * 1024; { holds a chunk and its replies, so neither side waits for the other }
   REPLY_WAIT_MS = 60000;
   GROW_LIMIT_MB = 8;
   MB = 1024 * 1024;
@@ -130,7 +131,7 @@ begin
     Fx.Put('src\uA.pas', SRC);
     var Db: string:= TT4fDb.Guard(Fx.P('calls.sqlite'));
     TS2.Index(Fx, Fx.P('src'), Db);
-    var P: TT4fPipe:= TT4fPipe.Create(TS2.Exe, ['serve', '--db', Db], Fx.Work);
+    var P: TT4fPipe:= TT4fPipe.Create(TS2.Exe, ['serve', '--db', Db], Fx.Work, PIPE_BYTES);
     try
       var Pid: Cardinal:= TS4Proc.ChildOf(GetCurrentProcessId, ExtractFileName(TS2.Exe), FIND_MS);
       var NextId: Integer:= 1;

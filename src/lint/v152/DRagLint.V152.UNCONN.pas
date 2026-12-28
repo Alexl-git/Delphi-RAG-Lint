@@ -18,6 +18,8 @@ uses
 const
   /// <summary>Rule id: a control with a default event that nothing wires (ruling B2, D12).</summary>
   RULE_UNCONNECTED_CONTROL = 'unconnected-control';
+  /// <summary>Rule id: a button or menu item that nothing wires, in a form whose other commands work (2.11).</summary>
+  RULE_COMMAND_DOES_NOTHING = 'command-does-nothing';
   /// <summary>Rule id: an event-handler-shaped form method that nothing binds, assigns or calls (ruling B2).</summary>
   RULE_HANGING_HANDLER     = 'hanging-handler';
 
@@ -137,11 +139,13 @@ const
   TOUCHED_BY_LOOP_RX = '(?:\b%0:s\s*\((?:[^()]|\([^()]*\))*\)|\bas\s+%0:s\s*\))\s*\.\s*'
     + '(?:((?:Enabled|Visible|Color|Font\s*\.\s*\w+|Hint|ShowHint|Cursor|Left|Top|Width|Height|Caption)\s*:=)|\w+)';
 
-{ The lane declares two rules, both ON, severity warning (plan D7). }
+{ 2.11: a button or a menu item belongs to command-does-nothing, every other control to unconnected-control. }
 class procedure TV152UNCONNRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_UNCONNECTED_CONTROL, 'dead-code', SEV_WARNING,
-    'Control with a default event that has no event, no Action, no binding and no code reference', False));
+    'Input control that has no event, no Action, no binding and no code reference', False));
+  ADecls.Add(V151Rule(RULE_COMMAND_DOES_NOTHING, 'dead-code', SEV_WARNING,
+    'Button or menu item without a click event, Action, ModalResult or use in code: the user clicks and nothing happens'));
   ADecls.Add(V151Rule(RULE_HANGING_HANDLER, 'dead-code', SEV_WARNING,
     'Event-handler-shaped method bound in no form file and assigned or called nowhere in code'));
 end;
@@ -186,7 +190,35 @@ begin
   Result:= False;
 end;
 
-/// unconnected-control: candidates are the form's own default-event controls that are
+/// An item of a DevExpress bar manager that no bar and no menu links to: the user never sees it.
+function IsUnlinkedBarItem(const pNode: TDfmNode; const pLines: TArray<string>): Boolean;
+begin
+  Result:= pNode.CompClass.StartsWith('TdxBar', True);
+  if not Result then Exit;
+  for var Line: string in pLines do
+    if SameText(Trim(Line), 'ItemName = ' + QuotedStr(pNode.Name)) then Exit(False);
+end;
+
+/// Hidden, or an input control that is grey: nobody can use it, that is what dfm-control-never-on reports. A grey menu item without a
+/// handler is a heading.
+function IsSwitchedOff(const pNode: TDfmNode): Boolean;
+begin
+  Result:= False;
+  for var P: TDfmProp in pNode.Props do
+    { a menu item that checks itself holds a state, and code reads it with its neighbours }
+    if SameText(P.Value, 'ivNever') or (SameText(P.Value, 'True') and (SameText(P.Name, 'AutoCheck') or SameText(P.Name, 'RadioItem'))) then Exit(True)
+    else if SameText(P.Value, 'False') and (SameText(P.Name, 'Visible') or (SameText(P.Name, 'Enabled') and (not UcIsCommandClass(pNode.CompClass) or SameText(pNode.CompClass, 'TMenuItem')))) then Exit(True);
+end;
+
+/// True when a button or menu item of the form is wired: the form is more than a drawing.
+function HasWorkingCommand(const pDfm: TDfmDoc; const pLines: TArray<string>): Boolean;
+begin
+  for var I: Integer:= 1 to High(pDfm.Nodes) do
+    if (pDfm.Nodes[I].Kind = dnkObject) and UcIsCommandClass(pDfm.Nodes[I].CompClass) and UcNodeWiredInDfm(pDfm, I, pLines) then Exit(True);
+  Result:= False;
+end;
+
+/// unconnected-control and command-does-nothing: candidates are the form's own default-event controls that are
 /// not wired in the .dfm; a candidate is silent when its name occurs in the unit text
 /// beyond its field declaration, or (index available) is referenced anywhere -- by its field
 /// symbol, or unresolved by name; a reference bound to another symbol does not count (1.68 G-69).
@@ -202,11 +234,14 @@ begin
   Cand := TList<Integer>.Create;
   Names:= TList<string>.Create;
   try
+    var WantControls: Boolean:= ACtx.Wants(RULE_UNCONNECTED_CONTROL);
+    var WantCommands: Boolean:= ACtx.Wants(RULE_COMMAND_DOES_NOTHING) and HasWorkingCommand(ADfm, Lines);
     for var I: Integer:= 1 to High(ADfm.Nodes) do
     begin
       var N: TDfmNode:= ADfm.Nodes[I];
       if (N.Kind <> dnkObject) or N.InInline or (N.Name = '') then Continue;
       if not UcIsDefaultEventClass(N.CompClass) or UcNodeWiredInDfm(ADfm, I, Lines) then Continue;
+      if not (if UcIsCommandClass(N.CompClass) then WantCommands else WantControls) or IsSwitchedOff(N) or IsUnlinkedBarItem(N, Lines) then Continue;
       var FieldIdx: Integer:= if ACls >= 0 then U.Classes[ACls].FieldIndex(N.Name) else -1;
       var Baseline: Integer:= if FieldIdx >= 0 then 1 else 0;
       if UcIdentCount(ACounts, N.Name) > Baseline then Continue;
@@ -224,13 +259,18 @@ begin
     begin
       if Used[I] then Continue;
       var N: TDfmNode:= ADfm.Nodes[Cand[I]];
-      var Msg: string:= Format('%s: %s has no event handler, no Action, no data binding and no reference in code '
-        + '-- the control does nothing; bind an event or an Action, or remove it', [N.Name, N.CompClass]);
+      var IsCommand: Boolean:= UcIsCommandClass(N.CompClass);
+      var Rule: string:= if IsCommand then RULE_COMMAND_DOES_NOTHING else RULE_UNCONNECTED_CONTROL;
+      var Msg: string:= Format(if IsCommand
+        then '%s: nothing happens when the user clicks this %s: it has no click event, no Action, no ModalResult and no use in code. '
+          + 'Connect it or remove it'
+        else '%s: %s has no event handler, no Action, no data binding and no reference in code '
+          + '-- the control does nothing; bind an event or an Action, or remove it', [N.Name, N.CompClass]);
       var FieldIdx: Integer:= if ACls >= 0 then U.Classes[ACls].FieldIndex(N.Name) else -1;
       Result:= Result + [if FieldIdx >= 0
-        then MakeFinding(RULE_UNCONNECTED_CONTROL, ACtx.Path, U.Classes[ACls].Fields[FieldIdx].Line,
+        then MakeFinding(Rule, ACtx.Path, U.Classes[ACls].Fields[FieldIdx].Line,
           U.Classes[ACls].Fields[FieldIdx].Col, SEV_WARNING, Msg)
-        else MakeFinding(RULE_UNCONNECTED_CONTROL, ACtx.DfmPath, N.Line, N.Col, SEV_WARNING, Msg)];
+        else MakeFinding(Rule, ACtx.DfmPath, N.Line, N.Col, SEV_WARNING, Msg)];
     end;
   finally
     Names.Free;
@@ -291,7 +331,7 @@ end;
 class function TV152UNCONNRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
-  var WantU: Boolean:= ACtx.Wants(RULE_UNCONNECTED_CONTROL);
+  var WantU: Boolean:= ACtx.Wants(RULE_UNCONNECTED_CONTROL) or ACtx.Wants(RULE_COMMAND_DOES_NOTHING);
   var WantH: Boolean:= ACtx.Wants(RULE_HANGING_HANDLER);
   if not (WantU or WantH) then Exit;
   var Dfm: TDfmDoc:= LoadDfm(ACtx.DfmPath);

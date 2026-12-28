@@ -291,7 +291,8 @@ end;
 
 procedure TDLTV210R22ConfirmTest.Menu_EnterRunsTheHighlightedItem(const pTheme: string);
 begin
-  TDLOwnStation.RequireInteractive('the keyboard focus: a menu opens by its letter only in the active window');
+  { a menu opens by its letter only in the active window, and a station of its own has none }
+  if TDLOwnStation.HiddenWhenNeeded(QualifiedClassName + '.Menu_EnterRunsTheHighlightedItem.' + pTheme) then Exit;
   OnOwnDesktop(
     procedure
     var

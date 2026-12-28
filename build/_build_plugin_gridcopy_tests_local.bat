@@ -1,7 +1,7 @@
 @echo off
 REM Build the command-model tests of Copy Grid Columns (GCP-P, Win64) from THIS checkout.
 REM Usage: _build_plugin_gridcopy_tests_local.bat [outdir]
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0rsvars64.bat"
 cd /D "%~dp0..\tests\plugin\gridcopy"
 set OUT=%~1
 if "%OUT%"=="" set OUT=.

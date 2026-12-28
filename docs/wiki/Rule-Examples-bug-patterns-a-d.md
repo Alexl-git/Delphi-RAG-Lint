@@ -360,6 +360,127 @@ end;
 
 nameof came with Delphi 13. In older versions write the name as a text: `'ARows'`.
 
+## arguments-in-swapped-order
+
+Two arguments of a call carry the names of each other's parameters: they stand in the wrong order; lint-all only
+
+Both parameters are strings, so the compiler is content, and the program copies the old file over the new one. Put the arguments in the order of the declaration. When two values are turned round on purpose, leave the rule off.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+procedure CopyData(const ASource, ATarget: string);
+begin
+  Writeln(ASource, ' > ', ATarget);
+end;
+
+procedure Backup(const Source, Target: string);
+begin
+  CopyData(Target, Source);
+end;
+```
+
+**Right**
+
+```pascal
+procedure CopyData(const ASource, ATarget: string);
+begin
+  Writeln(ASource, ' > ', ATarget);
+end;
+
+procedure Backup(const Source, Target: string);
+begin
+  CopyData(Source, Target);
+end;
+```
+
+## assign-misses-property
+
+Assign, AssignTo, CopyFrom or Clone copies most properties of the class and leaves out one; lint-all only
+
+Somebody added a property and did not think of Assign. The copy looks right, and only the new value is the old one. Copy it as well. When the property must not be copied, name it in a comment inside Assign: then the rule is silent, and the next reader knows it too.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TPen = class(TPersistent)
+  private
+    FColor: Integer;
+    FWidth: Integer;
+    FStyle: Integer;
+    FMode: Integer;
+  public
+    procedure Assign(Source: TPersistent); override;
+    function IsInverted: Boolean;
+  published
+    property Color: Integer read FColor write FColor;
+    property Width: Integer read FWidth write FWidth;
+    property Style: Integer read FStyle write FStyle;
+    property Mode: Integer read FMode write FMode;
+  end;
+
+function TPen.IsInverted: Boolean;
+begin
+  Result := FMode = 1;
+end;
+
+procedure TPen.Assign(Source: TPersistent);
+begin
+  if Source is TPen then
+  begin
+    FColor := TPen(Source).Color;
+    FWidth := TPen(Source).Width;
+    FStyle := TPen(Source).Style;
+  end
+  else
+    inherited Assign(Source);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TPen = class(TPersistent)
+  private
+    FColor: Integer;
+    FWidth: Integer;
+    FStyle: Integer;
+    FMode: Integer;
+  public
+    procedure Assign(Source: TPersistent); override;
+    function IsInverted: Boolean;
+  published
+    property Color: Integer read FColor write FColor;
+    property Width: Integer read FWidth write FWidth;
+    property Style: Integer read FStyle write FStyle;
+    property Mode: Integer read FMode write FMode;
+  end;
+
+function TPen.IsInverted: Boolean;
+begin
+  Result := FMode = 1;
+end;
+
+procedure TPen.Assign(Source: TPersistent);
+begin
+  if Source is TPen then
+  begin
+    FColor := TPen(Source).Color;
+    FWidth := TPen(Source).Width;
+    FStyle := TPen(Source).Style;
+    FMode := TPen(Source).Mode;
+  end
+  else
+    inherited Assign(Source);
+end;
+```
+
 ## assign-override-unsafe-cast
 
 Assign(Source: TPersistent) override that hard-casts Source without an is test, or never reaches inherited Assign for a Source of another class. Source as T is a checked cast and is not reported
@@ -1673,6 +1794,36 @@ begin
   ATarget.Street := ASource.Street;
   ATarget.Town := ASource.Town;
   ATarget.Zip := ASource.Zip;
+end;
+```
+
+## count-never-negative
+
+Count or Length compared so that the answer is always the same: it is never below 0
+
+An empty list has the count 0. `Count >= 0` is therefore true for every list, and the line behind it runs for an empty one too. Off by default: 3 findings in 23 code bases; the comparison is always true, but in 2 of them another condition decides.
+
+Default: OFF, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+function FirstLine(const ALines: TStrings): string;
+begin
+  Result := '';
+  if ALines.Count >= 0 then
+    Result := ALines[0];
+end;
+```
+
+**Right**
+
+```pascal
+function FirstLine(const ALines: TStrings): string;
+begin
+  Result := '';
+  if ALines.Count > 0 then
+    Result := ALines[0];
 end;
 ```
 

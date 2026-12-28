@@ -59,6 +59,9 @@ begin
     var Db: string:= Fx.P('idx.sqlite');
     TT3.Go(Fx, ['index', Fx.P('idx'), '--db', Db]);
 
+    FRec.Timed('lint phase budget',
+    procedure(pRec: TC4Rec)
+    begin
     SetEnvironmentVariable('DRAGLINT_PROFILE', '1');
     var Text: string;
     var Done: Boolean;
@@ -86,14 +89,15 @@ begin
         Slow:= Slow + M.Groups[1].Value + ' ';  // dl:ok concat-in-loop@9101 -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
     end;
 
-    FRec.Add('the profile run printed [lint-phase] lines', Length(Seconds) > 0, 'stderr: ' + Copy(Text, 1, 300));  // dl:ok large-magic-number@27cc -- test code: size/timeout literal used once in this check, a named constant adds nothing
-    FRec.Add('budget: every phase <= 15 s, total <= 60 s', Done and (Slow = '') and (Total <= MAX_TOTAL_S),
+    pRec.Add('the profile run printed [lint-phase] lines', Length(Seconds) > 0, 'stderr: ' + Copy(Text, 1, 300));  // dl:ok large-magic-number@27cc -- test code: size/timeout literal used once in this check, a named constant adds nothing
+    pRec.Add('budget: every phase <= 15 s, total <= 60 s', Done and (Slow = '') and (Total <= MAX_TOTAL_S),
       'phases over budget: [' + Slow + '] total ' + FloatToStr(Total, TFormatSettings.Invariant) + ' s done=' + BoolToStr(Done, True));
     var Tripped: Boolean:= False;
     for var S: Double in Seconds do
       if S > TINY_S then
         Tripped:= True;
-    FRec.Add('control: a 0.0001 s threshold fails the same table', Tripped, 'phases: ' + Names);
+    pRec.Add('control: a 0.0001 s threshold fails the same table', Tripped, 'phases: ' + Names);
+    end);
   finally
     Fx.Free;
   end;

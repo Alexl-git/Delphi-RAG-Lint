@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.Classes,
   System.IOUtils,
   System.RegularExpressions,
   DLT.Process,
@@ -124,9 +125,18 @@ begin
   Result:= C4Rx(pOut, '(?s)' + TRegEx.Escape(pTest) + '.{0,400}?' + pRegex);
 end;
 
+{ Every different error first, then the tail: when the database is not created, all later tests say only "end of the file" and the tail hid the reason. }
 function Ctx(const pOut: string): string;
 begin
-  Result:= TT4e10.Tail(pOut, 6);  // dl:ok magic-literal@aa85 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  var Seen: TStringList:= TStringList.Create;
+  try
+    for var M: TMatch in TRegEx.Matches(pOut, '(?m)^\s*Message: ([^\r\n]*)') do
+      if Seen.IndexOf(M.Groups[1].Value.Trim) < 0 then Seen.Add(M.Groups[1].Value.Trim);
+    Result:= 'errors: ' + string.Join(' | ', Seen.ToStringArray) + ' tail: ';
+  finally
+    Seen.Free;
+  end;
+  Result:= Result + TT4e10.Tail(pOut, 6);
 end;
 
 /// one region mutation: drops the line of column pCol from the region DB-RAD pRegion

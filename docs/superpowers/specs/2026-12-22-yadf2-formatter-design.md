@@ -360,7 +360,7 @@ featuregen entry with the full surface list, docs-sync and registry guards green
 
 ### 11.1 Performance targets (measured in A9)
 
-| Case | Target (p95, Win64, ALEX10-class box) |
+| Case | Target (p95, Win64, the big test machine-class box) |
 |---|---|
 | format method, unit <= 2k lines, spawn per call | <= 500 ms |
 | format method, unit <= 10k lines | <= 1.5 s |

@@ -2,7 +2,7 @@
 REM Build drag-lint.exe (Win64 console) via msbuild + Delphi 13.
 setlocal
 
-set RSVARS="C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+set RSVARS="%~dp0rsvars64.bat"
 if not exist %RSVARS% (
   echo ERROR: rsvars.bat not found at %RSVARS%
   exit /b 1

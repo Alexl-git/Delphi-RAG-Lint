@@ -424,6 +424,9 @@ begin
       Continue;
     if (Obj.Facts.Role in [vrLabel, vrStaticText, vrPanel]) and not HasLetter(Obj.Text('Caption')) then
       Continue;
+    { a combo with csDropDownList shows the colours of the theme }
+    if (FPairs.SourceOf(pForm.Path) = csSystem) and (OwnColoursShown(Obj, False) = []) then
+      Continue;
     { a caption that is still the name was not written to be read, and mostly other controls cover it }
     if (Obj.Facts.Role = vrPanel) and not ShowsCaption(Obj) then
       Continue;
@@ -467,8 +470,8 @@ begin
   if FCtx.Wants(RULE_PAIR_MIXED) then
     AddHits(RULE_PAIR_MIXED, pForm, FPairs.MixedPairs(pForm), '%d system colour(s) of two different pairs', 'Windows promises contrast only inside a pair.');
   if FCtx.Wants(RULE_COLOUR_IGNORED) then
-    AddHits(RULE_COLOUR_IGNORED, pForm, FPairs.Ignored(pForm), '%d colour(s) that a VCL style of the program hides', 'The style draws the control in its own colours. Take the element ' +
-      'out of StyleElements and set both colours, or remove the colour.');
+    AddHits(RULE_COLOUR_IGNORED, pForm, FPairs.Ignored(pForm), '%d colour(s) that a VCL style of the program hides', 'The style draws this part of the control in its own ' +
+      'colours. Remove the colour, or take the element out of StyleElements where the control then shows it, and set both colours.');
   if FCtx.Wants(RULE_SKIN_DIFFERS) then
     AddHits(RULE_SKIN_DIFFERS, pForm, FPairs.OwnSkins(pForm), '%d control(s) with a skin setting of their own', 'They keep it when the user chooses another skin.');
 end;
@@ -493,6 +496,9 @@ begin
     Exit;
   if IsText and ReadsOnBoth(Value) then
     Exit;
+  if (FPairs.SourceOf(pForm.Path) = csSystem) and MatchText(pProp.Name, ['Color', 'Font.Color']) and
+    ((if IsText then scText else scBack) not in OwnColoursShown(pObj, False)) then
+    Exit; { the theme draws the control }
   var Element:= if IsText then 'seFont' else 'seClient';
   if (FPairs.SourceOf(pForm.Path) = csVclStyle) and not (pObj.Has('StyleElements') and not ContainsText(pObj.Text('StyleElements'), Element)) then
     Exit;
@@ -509,16 +515,6 @@ begin
       Exit; { DevExpress reads TextColor }
   end;
   Result:= SystemColourFor(Value, IsText, pObj.Facts.Role = vrEdit);
-end;
-
-{ A panel of one or two pixels is a line and has to differ from the form; a control for pictures shows them on a colour of its own; a report is paper. }
-function IsLineOrPicture(const pObj: TVisualObject): Boolean;
-const
-  LINE = 4;
-begin
-  Result:= (StrToIntDef(pObj.Text('Height'), LINE) < LINE) or (StrToIntDef(pObj.Text('Width'), LINE) < LINE);
-  for var Word in ['Image', 'ImgView', 'PaintBox', 'Picture', 'Chart', 'Tfrx', 'TQR'] do
-    Result:= Result or ContainsText(pObj.ClsName, Word);
 end;
 
 procedure TCheck.CheckColours(const pForm: TVisualForm);
