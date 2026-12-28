@@ -115,6 +115,7 @@ A symbol declared inside a routine (a local, a parameter, a local constant or ty
 | `capture-bare`, `capture-unbound`, `capture-no-ref`, `capture-in-with` | an occurrence of the new name could bind to the renamed symbol |
 | `shadowed-at-site`, `shadowed-in-with` | something nearer answers to the new name at a renamed site |
 | `local-include` | a routine's local: an include file (`{$I x.inc}`) read inside the routine holds the old or the new name, or is not found; it can be read in other places too, so it is not rewritten |
+| `column-ambiguous` | a routine's local: the place does not tell which local is meant (a byte column and a character column name two), or the routine has a second implementation in the other branch of a conditional, which would keep the old name |
 | `with-undecided`, `with-needs-index`, `capture-local` | a routine's local: an occurrence under a `with`, or a routine already using the name |
 | `no-facts` | the index predates `ref_receivers`: run `index --resolve-only` |
 | `no-project`, `no-compile` | a write needs the compile gate |

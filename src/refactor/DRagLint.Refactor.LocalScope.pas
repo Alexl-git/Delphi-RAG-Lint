@@ -127,6 +127,7 @@ const
   NODE_ROUTINE = 'defProc';
   NODE_INLINE_VAR = 'varAssignDef';
   NAME_RESULT = 'Result';
+  GENERIC_NODES: array[0..2] of string = ('exprTpl', 'typerefTpl', 'genericTpl');
   SHORT_REGISTER = 3; { length of mm0, cr0, dr7 }
   HEAD_WORDS = 64; { bytes that hold class function }
   FIELD_NAME = 'name';
@@ -408,7 +409,7 @@ begin
   else if (Kind = 'declClass') or (Kind = 'declIntf') or (Kind = 'declHelper') then CollectChildren(ANode, ABlock, ARoutine, AWith, True)
   else if Kind = 'asmBody' then FAsm.Add(TByteSpan.Of_(ANode))
   else if (Kind = 'exprDot') or (Kind = 'genericDot') then Collect(ANode.ChildByField('lhs'), ABlock, ARoutine, AWith, AInClass) { the right side is a member }
-  else if Kind = 'exprTpl' then CollectGeneric(ANode, ABlock, ARoutine, AWith, AInClass)
+  else if MatchStr(Kind, GENERIC_NODES) then CollectGeneric(ANode, ABlock, ARoutine, AWith, AInClass)
   else if Kind = 'inherited' then Exit { the name behind it is a member of the ancestor }
   else if Kind = 'with' then
   begin

@@ -49,6 +49,7 @@ type
     [TestCase('a record constant that names itself', 'procedure P;^const ~X: record V, Q: Pointer; end = (V: @~X.Q; Q: nil);^begin^ Foo(~X.V);^end;', '#')]
     [TestCase('the implicit result of a nested function', 'procedure P(var ~Result);^ function F: Integer; begin Result:= 1; end;^ procedure Q; begin Foo(~Result); end;^begin^ Foo(~Result);^end;', '#')]
     [TestCase('the implicit result of an anonymous function', 'procedure P(var ~Result);^var F: TF;^begin^ F:= function(A: Integer): Integer begin Result:= A; end;^ Foo(~Result);^end;', '#')]
+    [TestCase('its own type is a generic of the same name', 'procedure P;^var ~X: X<Integer>; Other: X<string>;^begin^ ~X:= Foo(~X) as X<Integer>;^ var L: TList<X<string>>:= X<string>.Create(~X);^end;', '#')]
     [TestCase('a generic type of the same name', 'procedure P(~X: Pointer);^begin^ Foo(X<Pointer>(~X));^end;', '#')]
     procedure Places(const pBody: string);
     /// <summary>The heading of the class belongs to the parameter of the method, not to that of an anonymous method.</summary>
@@ -82,6 +83,16 @@ type
     [TestCase('Pascal', 'begin^ Foo(~X + 1);^end;', '#')]
     [TestCase('assembler', 'asm^ mov eax, ~X^end;', '#')]
     procedure SecondBody(const pSecond: string);
+    /// <summary>A routine with a heading and two whole implementations, one in each branch of a conditional: the tree holds one of them, and an edit of
+    /// that one alone would leave the other with the old name.</summary>
+    /// <param name="pOther">The other implementation.</param>
+    /// <param name="pRefused">True when the rename is refused.</param>
+    [Test]
+    [TestCase('it repeats the parameter', 'procedure T.Run(X: Integer);^begin^ Foo(X + 1);^end;|True', '|')]
+    [TestCase('it repeats no parameters', 'procedure T.Run;^begin^ Foo(X + 1);^end;|True', '|')]
+    [TestCase('it is another overload', 'procedure T.Run(Y: string);^begin^ Foo(X + 1);^end;|False', '|')]
+    [TestCase('it is a method of another class', 'procedure T2.Run(X: Integer);^begin^ Foo(X + 1);^end;|False', '|')]
+    procedure SecondImplementation(const pOther: string; pRefused: Boolean);
     /// <summary>A local constant under a `with` whose target has no such member.</summary>
     /// <param name="pMember">A member of the target.</param>
     /// <param name="pPlaces">The edits.</param>
@@ -224,6 +235,20 @@ end;
 procedure TDLV312LocalScopeTest.SecondBody(const pSecond: string);
 begin
   Check(Format(HEAD, ['Item', 'procedure P(~X: Integer);^{$IFNDEF NOPE}^begin^ Foo(~X);^end;^{$ELSE}^' + pSecond + '^{$ENDIF}^procedure Q(X: Integer);^begin^ Foo(X);^end;']), False);
+end;
+
+procedure TDLV312LocalScopeTest.SecondImplementation(const pOther: string; pRefused: Boolean);
+begin
+  var FileName: string:= TPath.Combine(FWork, 'Scopes.pas');
+  TFile.WriteAllText(FileName, Format(HEAD, ['X', '{$IFDEF NOPE}^procedure T.Run(X: Integer);^begin^ Foo(X);^end;^{$ELSE}^' + pOther + '^{$ENDIF}']).Replace('^', LINE_BREAK), TEncoding.ASCII);
+  for var Place: string in ['6:41', '13:17'] do { the heading in the class; the implementation in the tree }
+  begin
+    var ExitCode: Integer;
+    var Text: string;
+    var Edits: string:= Run(FileName, Place, NEW_NAME, ExitCode, Text);
+    Assert.AreEqual(if pRefused then '' else '13:17 15:6 6:41', Edits, Place + ' ' + Text);
+    Assert.AreEqual(pRefused, Text.Contains('second implementation'), Place + ' ' + Text);
+  end;
 end;
 
 procedure TDLV312LocalScopeTest.LocalConstantInWith(const pMember, pPlaces: string);

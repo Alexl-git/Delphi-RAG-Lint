@@ -1516,6 +1516,35 @@ var
     if Length(Best) = 1 then Result:= Best[0];
   end;
 
+  { The line of another implementation of ARoutine that the tree does not hold: IFDEF, procedure T.P(A), ELSE, procedure T.P(A), ENDIF.
+    Counted only when it names the target as a parameter or repeats no parameters; anything else is an overload. 0 when there is none. }
+  function UnreadImplementation(const ARoutine: TTSNode): Integer;
+  begin
+    Result:= 0;
+    var Header: TTSNode:= ARoutine.ChildByField('header');
+    if Header.IsNull or Header.ChildByField('name').IsNull then Exit;
+    var Code: string:= BlankedCode(TEncoding.UTF8.GetString(Src));
+    var Seen: TDictionary<string, Boolean>:= nil;
+    try
+      for var Hit: TMatch in TNameRegEx.Matches(Code, '\b(?:procedure|function|constructor|destructor|operator)\s+(' +
+        TNameRegEx.Escape(NStr(Header.ChildByField('name'))) + ')(?![\w.<])\s*(\([^)]*\))?', [roIgnoreCase]) do
+      begin
+        if Hit.Groups.Count > 2 then
+          if not IdentOccursIn(Hit.Groups[2].Value, Target.TrimLeft(['&'])) then Continue;
+        if Seen = nil then
+        begin
+          Seen:= TDictionary<string, Boolean>.Create;
+          NoteSeen(PF.Tree.RootNode, Seen);
+        end;
+        var Before: string:= Copy(Code, 1, Hit.Groups[1].Index - 1);
+        var AtLine: Integer:= Before.CountChar(#10) + 1;
+        if not Seen.ContainsKey(Format('%d:%d', [AtLine, Length(Before) - Before.LastIndexOf(#10)])) then Exit(AtLine);
+      end;
+    finally
+      Seen.Free;
+    end;
+  end;
+
   { The declarations ARoutine implements: same class path, same routine name, and the best answer to it. A sibling overload, another class's
     method and another routine's implementation header are not it.
     AWithin is the unit, or the routine around a nested one (its `forward` heading). }
@@ -1559,6 +1588,18 @@ var
     Visit(AWithin, '');
     Result:= BestOf(Found, Ranks);
   end;
+
+  { True when the target is a parameter of a routine with a heading of its own and with an implementation the tree does not hold. }
+  function RefusedForTwin(AMap: TLocalNameMap; AScope: Integer): Boolean;
+  begin
+    Result:= False;
+    if (AMap = nil) or (AMap.SpanOf(AScope).AFrom <> Integer(OwnerProc.StartByte)) or (HeadingsOf(PF.Tree.RootNode, OwnerProc) = nil) then Exit;
+    var Twin: Integer:= UnreadImplementation(OwnerProc);
+    Result:= Twin > 0;
+    if Result then
+      AColumnNote:= Format('line %d holds a second implementation of this routine in the other branch of a conditional; it would keep the old name', [Twin]);
+  end;
+
   { The outermost routine around a node; in the main block of a program or the initialization of a unit, that block. }
   function RootOf(const N, AId: TTSNode): TTSNode;
   begin
@@ -1709,6 +1750,11 @@ begin
       if not Header.IsNull then Scope:= Map.ScopeAt(Integer(Header.EndByte));
       if Scope < 0 then FreeAndNil(Map); { the implementation has another name for it }
     end;
+  end;
+  if RefusedForTwin(Map, Scope) then
+  begin
+    Map.Free;
+    Exit;
   end;
 
   Edits:= TList<TRenameEdit>.Create;
