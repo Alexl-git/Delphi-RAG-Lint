@@ -1455,7 +1455,9 @@
 # 2026-12-26 INT29 hash-only re-pin, 2.9.0 not released: the call resolver compares child names in place (speed); edges and references of RTL + VCL are the same as before.
 # superseded: 2.9.0|3fa5957bb31eb9159f613f873bd2c5e69ebebc91445982242c27e768dc56e5db
 #   2026-12-27 (same version, no bump): the reader of Covered by moved from Doc.SymbolFacts to Doc.CoveredBy, which is asked at render time only; 19 files indexed with and without the change gave 87 of 87 tables identical apart from times.
-2.10.0|3977111614cf0b365d40c76bdf776ec9097c90c9e2f933cadcc07d3b1d75c130
+2.11.0|0000000000000000000000000000000000000000000000000000000000000000
+# superseded: 2.10.0|3977111614cf0b365d40c76bdf776ec9097c90c9e2f933cadcc07d3b1d75c130
+#   2026-12-28 2.10.0 -> 2.11.0 (INT31, ONE bump for the 2.11 lanes): CHECK and domain texts of SQL, variables of sections and of the main block, a member of the library in WITH, conditional calls of the round trip, SPEED311 (row writing; same rows), clean-up of 22 units of index / parser / analysis (three indexes identical).
 #   2026-12-28 PREC311 (hash only, no bump): Analysis.Flow.Lattices changed in AssignmentDefIndex and ForEachRebindingArg. Only the lint lattices TDefiniteAssignment and TFreedState call them; the indexer (Doc.SymbolFacts) uses neither, so no row changes.
 # superseded: 2.10.0|c7700c6343380672725619d65019b3c6d0df305c6949e566299e0e70660bfd12
 # superseded: 2.9.0|b74d551d835fc53fe57b3ecf014800ca9f87422efdc830fb36c72bdbe24f1883

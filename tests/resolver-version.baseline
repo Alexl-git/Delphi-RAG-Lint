@@ -876,7 +876,9 @@
 # 2026-12-26 INT28 hash-only re-pin, 2.8.0 not released: AncestorScope opens the source through TSourceFile (retry, report) instead of TFile; the text read is the same.
 # 2026-12-26 INT29 hash-only re-pin, 2.9.0 not released: child names compared in place (speed), same edges and references.
 # 2.10.0 hash only: the slice of ParamModeAt reaches to the next routine, over a class that got one more method (IsIntrinsicWrite); no resolving code changed.
-2.10.0|6f985361e90205a1843e34d913221d08c1ac50fb5095ac907b190a75d82bd08f
+2.11.0|0000000000000000000000000000000000000000000000000000000000000000
+# superseded: 2.10.0|6f985361e90205a1843e34d913221d08c1ac50fb5095ac907b190a75d82bd08f
+#   2026-12-28 2.10.0 -> 2.11.0 (INT31, ONE bump for the 2.11 resolver group): types of the unit System, values of generic lists in for-in, type parameters without comments and line breaks, a field / property / constant of the class before a method of TObject, "Forms" means Vcl.Forms. Win64 library against 2.10.0: 0 call edges lost, 24 wrong references gone.
 # superseded: 2.9.0|1411e1ba37fe6ba0f5bef77187e8a2f845aa1207769e1deac65aa34366dc958b
 #   2026-12-27 2.9.0 -> 2.10.0 (INT30, ONE bump for the 2.10 resolver group): R1 and R1b (inherited library members, routine-local types, properties without a type, values of the library and of lists, WITH over a library class, aliases in a heritage, class helpers), R6 (deep nesting).
 #   2026-12-26 (same unreleased 2.9.0, no bump): effects of ContainsKey caches, BoolToStr and string builders. Only the effect columns of symbol_facts change; references, call edges, reference types and receivers of six indexes are identical.
