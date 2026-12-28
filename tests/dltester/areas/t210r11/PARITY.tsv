@@ -203,7 +203,7 @@ callresolve__run_bare_namespace_unit_bind	Q1  S.Add (uses Classes, one candidate
 callresolve__run_bare_namespace_unit_bind	F1  F.Show (uses Forms, namespace Vcl): Vcl.Forms.TCustomForm.Show	TDLT5as5BareNamespaceUnitBindTest.BareNamespaceCheck	exe	check-for-check
 callresolve__run_bare_namespace_unit_bind	F2  Application.ProcessMessages: Vcl.Forms.TApplication.ProcessMessages	TDLT5as5BareNamespaceUnitBindTest.BareNamespaceCheck	exe	check-for-check
 callresolve__run_bare_namespace_unit_bind	S1  .dproj namespaces removed after the index, --resolve-only: F.Show still Vcl.Forms (stored DCC_Namespace fact)	TDLT5as5BareNamespaceUnitBindTest.BareNamespaceCheck	exe	check-for-check
-callresolve__run_bare_namespace_unit_bind	N1  no DCC_Namespace: F.Show stays unbound (negative control -- the tie is real)	TDLT5as5BareNamespaceUnitBindTest.BareNamespaceCheck	exe	check-for-check
+callresolve__run_bare_namespace_unit_bind	N1  no DCC_Namespace: the short name Forms means Vcl.Forms, never FMX.Forms (2.11)	TDLT5as5BareNamespaceUnitBindTest.BareNamespaceCheck	exe	check-for-check
 callresolve__run_write_refs_bind	W-FIELD-SETTER	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
 callresolve__run_write_refs_bind	W-OUTER-LOCAL	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
 callresolve__run_write_refs_bind	W-LOCAL	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
