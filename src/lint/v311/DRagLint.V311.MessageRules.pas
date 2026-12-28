@@ -43,7 +43,7 @@ uses
   System.StrUtils,
   System.RegularExpressions,
   DRagLint.V270.Support,
-  DRagLint.V311.MessageText;
+  DRagLint.V311.MessageText; // dl:unit DRagLint.V311.MessageText accepted -- the rules read the calls that this unit cuts out of the source
 
 const
   CATEGORY_VISUAL = 'visual';
