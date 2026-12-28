@@ -5733,7 +5733,7 @@ Code given to TThread.Synchronize or TThread.Queue opens a window that waits for
 
 The thread waits until the user answers, and so does every other thread whose call stands behind this one in the queue. If the user is at lunch, the import stands still for an hour. Keep the text, and show it when the work is done.
 
-Default: OFF, warning.
+Default: ON, warning.
 
 **Wrong**
 

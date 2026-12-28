@@ -12,7 +12,7 @@ A wrong and a right example of each rule: `drag-lint explain <id>`.
 | Rule | Severity | Default | Reports | Runs in |
 |---|---|---|---|---|
 | `result-record-field-not-set` | warning | **ON** | a function returns a record with a field it did not set, and other code reads that field | `lint-all` |
-| `modal-window-in-synchronize` | warning | OFF | code given to `Synchronize` or `Queue` opens a window that waits for the user | `lint-all` |
+| `modal-window-in-synchronize` | warning | ON | code given to `Synchronize` or `Queue` opens a window that waits for the user | `lint-all` |
 | `dataset-event-reenters` | warning | OFF | an event of a dataset makes the dataset fire the same event again | `lint-all` |
 | `regex-compiled-per-call` | hint | OFF | a routine compiles a constant pattern in every call, and a loop calls that routine | `lint-all` |
 | `non-ascii-literal-in-ansi-file` | warning | **ON** | a text with a character outside ASCII in a file that is neither UTF-8 nor marked | `lint`, `lint-all` |
@@ -43,7 +43,7 @@ anonymous method or a method of the same object. `ShowMessage`, `MessageDlg`, `I
 common dialogs count.
 
 One finding for each routine and method. `ForceQueue` is not looked at: it is the usual way to open a window after the running event. When nothing
-else in the program uses the queue, only the thread itself waits; that is why the rule is off by default.
+else in the program uses the queue, only the thread itself waits: mark such a place as reviewed (`dl:ok`).
 
 ## dataset-event-reenters
 
@@ -89,7 +89,7 @@ findings compared with the source.
 |---|---|---|---|
 | `result-record-field-not-set` | 36 | 36 | 34; 23 of them are one Boolean that 23 chart functions of drag-lint never set. Of the other 11 right ones, 3 do no harm: nobody reads the field of that result |
 | `non-ascii-literal-in-ansi-file` | 232 files in 14 code bases | 36 | all |
-| `modal-window-in-synchronize` | 27, over 10 different ways to a window | 27 | the window is there each time; one is on purpose |
+| `modal-window-in-synchronize` | 27, over 10 different ways to a window | 27 | the window is there each time, in four code bases (two of them share units, 21 findings are in one program); one is on purpose |
 | `regex-compiled-per-call` | 275, of them 272 in drag-lint | 23 | all |
 | `dataset-event-reenters` | 0 | - | 192 handlers call their own dataset; each call stands behind a condition |
 | `comment-in-form-file` | 0 | - | the compiler refuses such a file, so no project that builds has one |

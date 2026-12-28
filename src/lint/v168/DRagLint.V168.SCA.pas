@@ -311,6 +311,7 @@ end;
 
 function StripGenerics(const AText: string): string;
 begin
+  if not AText.Contains('<') then Exit(AText);
   Result:= TRegEx.Replace(AText, '<[^<>]*>', '');
   Result:= TRegEx.Replace(Result, '<[^<>]*>', '');  { one nested level: TA<TB<C>> }
 end;

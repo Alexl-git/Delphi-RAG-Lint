@@ -117,6 +117,7 @@
         <DCCReference Include="..\core\DRagLint.Core.ForwardStub.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Interfaces.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Encoding.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.RuleFiles.pas"/>
         <DCCReference Include="..\core\DRagLint.Wiring.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Indexer.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.JsonFile.pas"/>
@@ -980,6 +981,10 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.InputFaults.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.ModalFaults.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.FaultRules.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.VisualColours.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.ColourPairs.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.StyleCode.pas"/>
+        <DCCReference Include="..\visual\DRagLint.Visual.Colours.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualChecks.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.DfmValueEdit.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FontFacts.pas"/>
@@ -1200,6 +1205,8 @@
         <DCCReference Include="DRagLint.CLI.ScmFind.pas"/>
         <DCCReference Include="DRagLint.CLI.IndexRun.pas"/>
         <DCCReference Include="DRagLint.CLI.LintJobs.pas"/>
+        <DCCReference Include="DRagLint.CLI.FixWrite.pas"/>
+        <DCCReference Include="DRagLint.CLI.WriteFlags.pas"/>
         <DCCReference Include="DRagLint.CLI.LintRun.pas"/>
         <DCCReference Include="DRagLint.CLI.UsesVerbs.pas"/>
         <DCCReference Include="DRagLint.CLI.WriteTarget.pas"/>
