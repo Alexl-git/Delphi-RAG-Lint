@@ -47978,6 +47978,26 @@
         "wikiAnchor": "collection-modified-in-loop"
       },
       {
+        "id": "rule.colour-fixed-in-code",
+        "title": "colour-fixed-in-code",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Code gives a control black, white or grey where a system colour fits, or a real background colour without a text colour: a dark style or a hig... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule colour-fixed-in-code"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "colour-fixed-in-code"
+      },
+      {
         "id": "rule.com-in-thread-without-coinitialize",
         "title": "com-in-thread-without-coinitialize",
         "group": "linting",
@@ -48016,6 +48036,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "com-string-ownership"
+      },
+      {
+        "id": "rule.comment-in-form-file",
+        "title": "comment-in-form-file",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A comment in a text form file: the format has none, and the build stops without naming the line (bug-patterns, error)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule comment-in-form-file"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "comment-in-form-file"
       },
       {
         "id": "rule.comment-names-missing-member",
@@ -49098,6 +49138,26 @@
         "wikiAnchor": "dataset-edit-without-post"
       },
       {
+        "id": "rule.dataset-event-reenters",
+        "title": "dataset-event-reenters",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An event of a dataset makes the dataset fire the same event again (Post in BeforePost, a move in AfterScroll), or moves or edits it i... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dataset-event-reenters"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dataset-event-reenters"
+      },
+      {
         "id": "rule.dataset-loop-without-disablecontrols",
         "title": "dataset-loop-without-disablecontrols",
         "group": "linting",
@@ -49478,6 +49538,26 @@
         "wikiAnchor": "destructor-without-override"
       },
       {
+        "id": "rule.dfm-accelerator-twice",
+        "title": "dfm-accelerator-twice",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by d... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-accelerator-twice"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-accelerator-twice"
+      },
+      {
         "id": "rule.dfm-action-and-onclick",
         "title": "dfm-action-and-onclick",
         "group": "linting",
@@ -49556,6 +49636,86 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-class-not-component"
+      },
+      {
+        "id": "rule.dfm-colour-fixed",
+        "title": "dfm-colour-fixed",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form stores black, white or grey where a system colour fits (clWindow, clBtnFace, clWindowText): one finding per form with the first places;... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-colour-fixed"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-colour-fixed"
+      },
+      {
+        "id": "rule.dfm-colour-half-pair",
+        "title": "dfm-colour-half-pair",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A control has a fixed background and a text colour that follows Windows, the style or the skin, or the reverse: in a dark style the text canno... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-colour-half-pair"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-colour-half-pair"
+      },
+      {
+        "id": "rule.dfm-colour-ignored-by-style",
+        "title": "dfm-colour-ignored-by-style",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The program sets a VCL style and a control has a colour that the style never shows, because StyleElements holds seClient or seFont; one findin... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-colour-ignored-by-style"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-colour-ignored-by-style"
+      },
+      {
+        "id": "rule.dfm-colour-pair-mixed",
+        "title": "dfm-colour-pair-mixed",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A control has the background of one pair of system colours and the text colour of another, for example clHighlight without clHighlightText; on... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-colour-pair-mixed"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-colour-pair-mixed"
       },
       {
         "id": "rule.dfm-component-unused",
@@ -49638,13 +49798,33 @@
         "wikiAnchor": "dfm-control-field-type-mismatch"
       },
       {
+        "id": "rule.dfm-control-outside-parent",
+        "title": "dfm-control-outside-parent",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the use... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-control-outside-parent"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-control-outside-parent"
+      },
+      {
         "id": "rule.dfm-control-overlap",
         "title": "dfm-control-overlap",
         "group": "linting",
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A visible control covers a sibling in the same parent -- one of them is partly hidden (bug-patterns, info)",
+        "summary": "Two controls of one parent overlap by a narrow strip at their edges; lint-all only (visual, info)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -49656,6 +49836,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-control-overlap"
+      },
+      {
+        "id": "rule.dfm-controls-same-place",
+        "title": "dfm-controls-same-place",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only (visual, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-controls-same-place"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-controls-same-place"
       },
       {
         "id": "rule.dfm-default-component-name",
@@ -49704,7 +49904,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order (bug-patterns, info)",
+        "summary": "Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order (visual, info)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -49838,6 +50038,26 @@
         "wikiAnchor": "dfm-invalid-property-value"
       },
       {
+        "id": "rule.dfm-label-overlap",
+        "title": "dfm-label-overlap",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-label-overlap"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-label-overlap"
+      },
+      {
         "id": "rule.dfm-master-without-fields",
         "title": "dfm-master-without-fields",
         "group": "linting",
@@ -49856,6 +50076,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-master-without-fields"
+      },
+      {
+        "id": "rule.dfm-mixed-fonts",
+        "title": "dfm-mixed-fonts",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-mixed-fonts"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-mixed-fonts"
       },
       {
         "id": "rule.dfm-password-edit-unmasked",
@@ -49918,13 +50158,33 @@
         "wikiAnchor": "dfm-required-field-without-control"
       },
       {
+        "id": "rule.dfm-skin-differs",
+        "title": "dfm-skin-differs",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-skin-differs"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-skin-differs"
+      },
+      {
         "id": "rule.dfm-tab-order-not-visual",
         "title": "dfm-tab-order-not-visual",
         "group": "linting",
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row (bug-patterns, hint)",
+        "summary": "The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row (visual, hint)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -49956,6 +50216,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-text-cut"
+      },
+      {
+        "id": "rule.dfm-text-low-contrast",
+        "title": "dfm-text-low-contrast",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when t... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-text-low-contrast"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-text-low-contrast"
       },
       {
         "id": "rule.di-build-missing",
@@ -54464,7 +54744,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing (bug-patterns, info)",
+        "summary": "A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing (visual, info)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -55878,6 +56158,26 @@
         "wikiAnchor": "mixed-case-hex"
       },
       {
+        "id": "rule.modal-window-in-synchronize",
+        "title": "modal-window-in-synchronize",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Code given to TThread.Synchronize or TThread.Queue opens a window that waits for the user, directly or through calls: other waiting c... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule modal-window-in-synchronize"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "modal-window-in-synchronize"
+      },
+      {
         "id": "rule.money-as-float",
         "title": "money-as-float",
         "group": "linting",
@@ -56336,6 +56636,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "nil-then-used"
+      },
+      {
+        "id": "rule.non-ascii-literal-in-ansi-file",
+        "title": "non-ascii-literal-in-ansi-file",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A string literal with a character outside ASCII in a file without a byte order mark: its value depends on the code page of the comput... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule non-ascii-literal-in-ansi-file"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "non-ascii-literal-in-ansi-file"
       },
       {
         "id": "rule.nonminimal-bool",
@@ -56936,6 +57256,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "owning-record-copied"
+      },
+      {
+        "id": "rule.paint-colour-half-pair",
+        "title": "paint-colour-half-pair",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or s... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule paint-colour-half-pair"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "paint-colour-half-pair"
+      },
+      {
+        "id": "rule.paint-colour-not-styled",
+        "title": "paint-colour-not-styled",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colou... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule paint-colour-not-styled"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "paint-colour-not-styled"
       },
       {
         "id": "rule.parallel-for-shared-write",
@@ -58098,6 +58458,26 @@
         "wikiAnchor": "regex-class-suspicious-range"
       },
       {
+        "id": "rule.regex-compiled-per-call",
+        "title": "regex-compiled-per-call",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A routine compiles a constant TRegEx pattern in every call, and a loop calls that routine; lint-all only (refactoring, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule regex-compiled-per-call"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "regex-compiled-per-call"
+      },
+      {
         "id": "rule.regex-created-in-loop",
         "title": "regex-created-in-loop",
         "group": "linting",
@@ -58716,6 +59096,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "reset-misses-field"
+      },
+      {
+        "id": "rule.result-record-field-not-set",
+        "title": "result-record-field-not-set",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A function returns a record with a number, Boolean, enumeration, pointer or object field it did not set, and code of the project reads t... (data-flow, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule result-record-field-not-set"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "result-record-field-not-set"
       },
       {
         "id": "rule.review-marker-malformed",
