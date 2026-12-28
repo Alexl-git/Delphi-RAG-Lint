@@ -170,7 +170,7 @@ implementation
 uses
   DRagLint.CLI.LibraryReady,
   DRagLint.CLI.RenewHint,
-  DRagLint.Lint.TargetCompiler,
+  DRagLint.Lint.TargetCompiler,  // dl:unit DRagLint.Lint.TargetCompiler accepted -- default_target_compiler belongs to the interface of that unit; this unit only compares with it: "nothing was named"
   System.StrUtils,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
