@@ -167,8 +167,8 @@ begin
   var TaskRx:= TNameRegEx.Create('<(Exec|Copy|Move|Delete|RemoveDir|Touch|WriteLinesToFile|MSBuild)\b', [roIgnoreCase]);
   var NameRx:= TNameRegEx.Create('\bName\s*=\s*["'']([^"'']*)', [roIgnoreCase]);
   var HookRx:= TNameRegEx.Create('\b(Before|After)Targets\s*=', [roIgnoreCase]);
-  var Text:= TRegEx.Replace(pText, '<!--.*?-->', '', [roSingleLine]);
-  for var Step in TRegEx.Matches(Text, '<Target\b([^>]*[^>/])>(.*?)</Target>', [roSingleLine, roIgnoreCase]) do
+  var Text:= TNameRegEx.Replace(pText, '<!--.*?-->', '', [roSingleLine]);
+  for var Step in TNameRegEx.Matches(Text, '<Target\b([^>]*[^>/])>(.*?)</Target>', [roSingleLine, roIgnoreCase]) do
   begin
     var Head:= Step.Groups[1].Value;
     var Task:= TaskRx.Match(Step.Groups[2].Value);
@@ -177,7 +177,7 @@ begin
     if not NameHit.Success then Continue;
     var Name:= NameHit.Groups[1].Value;
     var Runs:= HookRx.IsMatch(Head) or MatchText(Name, BUILD_STEPS) or
-      (TRegEx.Matches(Text, '(?<![\w.])' + TRegEx.Escape(Name) + '(?![\w.])', [roIgnoreCase]).Count > 1);
+      (TNameRegEx.Matches(Text, '(?<![\w.])' + TNameRegEx.Escape(Name) + '(?![\w.])', [roIgnoreCase]).Count > 1);
     if Runs then Result:= Result + [Format('the build step "%s" (%s)', [Name, Task.Groups[1].Value])];
   end;
 end;
@@ -187,7 +187,7 @@ function StepsOf(const pProject: string): TArray<string>;
 begin
   var Text:= TSourceFile.ReadAllText(pProject);
   Result:= WritingSteps(Text);
-  for var Hit in TRegEx.Matches(Text, '<Import\b[^>]*\bProject\s*=\s*"([^"$]+)"', [roIgnoreCase]) do
+  for var Hit in TNameRegEx.Matches(Text, '<Import\b[^>]*\bProject\s*=\s*"([^"$]+)"', [roIgnoreCase]) do
   begin
     var Imported:= TPath.Combine(ExtractFilePath(pProject), Hit.Groups[1].Value);
     if TFile.Exists(Imported) then Result:= Result + WritingSteps(TSourceFile.ReadAllText(Imported));
