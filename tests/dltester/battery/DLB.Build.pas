@@ -60,6 +60,13 @@ type
     /// <param name="pCmd">The command line.</param>
     /// <returns>Exit code and output; the last output line is BUILD_EXITCODE=n of the command.</returns>
     class function Run(const pWork, pName, pDir, pCmd: string): TDLBStep; static;  // dl:ok primitive-obsession@1c22 -- REVIEWED 2026-12-24 SELFLZ26: parts of one run, named at the parameter
+    /// <summary>The command that runs a build script, through the build gate of the machine when there is one.</summary>
+    /// <param name="pGate">Value of DL_BUILD_GATE: a PowerShell script with -Exe, -Arguments and -Dir that waits for a free slot; '' = no gate.</param>
+    /// <param name="pBat">The script.</param>
+    /// <param name="pDir">Its working folder.</param>
+    /// <returns>Program, then its arguments.</returns>
+    /// <exception cref="EDLBBuildInput">The gate is named and does not exist: building past it would take the slots others wait for.</exception>
+    class function CommandOf(const pGate, pBat, pDir: string): TArray<string>; static;
     /// <summary>Reads search path and scopes of a project for Win64, the way MSBuild evaluates them.</summary>
     /// <param name="pDproj">The .dproj.</param>
     /// <returns>The paths; a later property group that ends in $(Prop) goes in front of the earlier value.</returns>
@@ -114,6 +121,7 @@ const
   RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
   EUREKA_DIR = 'C:\Program Files (x86)\Neos Eureka S.r.l\EurekaLog 7';  // dl:ok hardcoded-absolute-path@9929 -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
   EXIT_MARK = 'BUILD_EXITCODE=';
+  GATE_ENV = 'DL_BUILD_GATE';
   ERROR_RX = '\) Error: E\d+|Fatal: F\d+';
   ERRORS_SHOWN = 25;
   MAX_CMD = 32000; { CreateProcess takes 32767 characters }
@@ -163,6 +171,13 @@ begin
   Result.EurekaLogDir:= EUREKA_DIR;
 end;
 
+class function TDLBBuild.CommandOf(const pGate, pBat, pDir: string): TArray<string>;
+begin
+  if pGate = '' then Exit(TArray<string>.Create('cmd.exe', '/c', pBat));
+  if not TFile.Exists(pGate) then raise EDLBBuildInput.CreateFmt('%s names a build gate that does not exist: %s', [GATE_ENV, pGate]);
+  Result:= ['pwsh.exe', '-NoProfile', '-File', pGate, '-Exe', 'cmd.exe', '-Arguments', '/c ' + InQuotes(pBat), '-Dir', pDir];
+end;
+
 class function TDLBBuild.Run(const pWork, pName, pDir, pCmd: string): TDLBStep;  // dl:ok data-clump@dc77 -- REVIEWED 2026-12-24 SELFLZ26: the parts of one build step, named at the parameter
 begin
   TDirectory.CreateDirectory(pWork);
@@ -170,12 +185,16 @@ begin
   Result.LogFile:= TPath.Combine(pWork, pName + '.log');
   TFile.WriteAllText(Bat, string.Join(#13#10, ['@echo off', 'call ' + InQuotes(RSVARS) + ' >NUL', 'cd /d ' + InQuotes(pDir), pCmd,
     'echo ' + EXIT_MARK + '%ERRORLEVEL%', '']), TEncoding.ASCII);
+  var Gate: string:= GetEnvironmentVariable(GATE_ENV);
+  var Cmd: TArray<string>:= CommandOf(Gate, Bat, pDir);
   var C: TDLBChild:= TDLBChild.Create;
   try
-    C.Start('cmd.exe', ['/c', Bat], pDir, Result.LogFile, Result.LogFile + '.err');
+    SetEnvironmentVariable(GATE_ENV, nil); { a build inside the build would wait for a second slot while it holds one }
+    C.Start(Cmd[0], Copy(Cmd, 1), pDir, Result.LogFile, Result.LogFile + '.err');
     C.Wait(INFINITE);
     Result.ExitCode:= C.ExitCode;
   finally
+    if Gate <> '' then SetEnvironmentVariable(GATE_ENV, PChar(Gate));
     C.Free;
   end;
   Result.Text:= TFile.ReadAllText(Result.LogFile, TEncoding.ANSI);

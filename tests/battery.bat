@@ -1,20 +1,36 @@
 @echo off
-rem battery.bat -- builds DLBattery.exe (a few seconds) and passes every argument on. tests\battery.bat --help lists them.
+rem battery.bat -- builds DLBattery.exe when its sources changed and passes every argument on. tests\battery.bat --help lists them.
 rem Examples: tests\battery.bat                          the release tier
 rem           tests\battery.bat run --include selftest   one area, one process
 rem           tests\battery.bat build                    the tester only
 rem With --no-build the DLBattery.exe that is there runs, even while another run uses it; it warns when a source is newer.
+rem DL_BUILD_GATE = a PowerShell script that waits for a free compiler slot (-Exe, -Arguments, -Dir): every compile of the driver and by the driver goes through it.
 setlocal
-for %%A in (%*) do if /I "%%~A"=="--no-build" if exist "%~dp0dltester\battery\Win64\Debug\DLBattery.exe" goto run
+set EXE=%~dp0dltester\battery\Win64\Debug\DLBattery.exe
+set BUILD=%~dp0dltester\battery\build_dlbattery.bat
+if not exist "%EXE%" goto build
+for %%A in (%*) do if /I "%%~A"=="--no-build" goto run
+"%EXE%" is-current >nul 2>&1
+if not errorlevel 1 goto run
+:build
 set LOG=%TEMP%\build_dlbattery_%RANDOM%%RANDOM%.log
-call "%~dp0dltester\battery\build_dlbattery.bat" > "%LOG%" 2>&1
+if defined DL_BUILD_GATE goto gated
+call "%BUILD%" > "%LOG%" 2>&1
+goto built
+:gated
+if not exist "%DL_BUILD_GATE%" (
+  echo battery.bat: DL_BUILD_GATE names a build gate that does not exist: "%DL_BUILD_GATE%"
+  exit /b 2
+)
+pwsh -NoProfile -File "%DL_BUILD_GATE%" -Exe cmd.exe -Arguments "/c ""%BUILD%""" -Dir "%~dp0dltester\battery" > "%LOG%" 2>&1
+:built
 if errorlevel 1 (
   type "%LOG%"
   echo battery.bat: DLBattery.exe did not build, or it is running now. To use the one that runs:
-  echo   "%~dp0dltester\battery\Win64\Debug\DLBattery.exe" [arguments]
+  echo   "%EXE%" [arguments]
   exit /b 2
 )
 del "%LOG%"
 :run
-"%~dp0dltester\battery\Win64\Debug\DLBattery.exe" %*
+"%EXE%" %*
 exit /b %ERRORLEVEL%

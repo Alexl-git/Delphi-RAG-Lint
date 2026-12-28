@@ -43,6 +43,8 @@ type
     PlanOnly: Boolean;
     /// <summary>Print no line for a passed test.</summary>
     Quiet: Boolean;
+    /// <summary>The split plan; '' = tests\dltester\battery\shard-plan.tsv of Repo.</summary>
+    PlanFile: string;
     /// <summary>Folder of the check lists; '' = TDLBChecks.Dir of Repo.</summary>
     ChecksDir: string;
     /// <summary>Write the check lists of the categories that run instead of comparing with them (DLB.Checks).</summary>
@@ -66,6 +68,12 @@ type
     Argv: TArray<string>;  // dl:ok public-field@cd34 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>The categories it runs whole; empty when only a part runs, then its checks are not compared with the lists.</summary>
     Categories: TArray<string>;  // dl:ok public-field@e172 -- REVIEWED 2026-12-24 PARITY27: plain data carrier of the test driver, no invariant to guard
+    /// <summary>The other processes of the same category and this one; 1 = it runs whole.</summary>
+    Parts: Integer;  // dl:ok public-field@15c9 -- REVIEWED 2026-12-27 TESTS311: plain data carrier of the test driver, no invariant to guard
+    /// <summary>Nothing else of this run beside it.</summary>
+    Alone: Boolean;  // dl:ok public-field@15c9 -- REVIEWED 2026-12-27 TESTS311: plain data carrier of the test driver, no invariant to guard
+    /// <summary>Seconds it is expected to take; long ones start first.</summary>
+    Expected: Double;  // dl:ok public-field@15c9 -- REVIEWED 2026-12-27 TESTS311: plain data carrier of the test driver, no invariant to guard
     /// <summary>Cap in minutes.</summary>
     CapMin: Integer;  // dl:ok public-field@15c9 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Working folder.</summary>
@@ -112,7 +120,10 @@ type
     FOnTick: TProc<string>;
     procedure SetEnv(const pName, pValue: string);
     function AreasDir: string;
-    procedure AddShard(const pName, pFilter: string; pGui: Boolean; const pCategories: TArray<string>);
+    function ReadPlan: string;
+    function AddShard(const pName, pFilter: string; pGui: Boolean; const pCategories: TArray<string>): TDLBShard;
+    procedure AddCategory(const pCategory: string; pGui: Boolean);
+    procedure OrderShards;
     function PlanSharded: Integer;
     function PlanNarrowed: Integer;
     function PrepareEngine: Integer;
@@ -120,6 +131,7 @@ type
     procedure JoinEvidence;
     function RunsAlone(const pShard: TDLBShard): Boolean;
     function ChecksDir: string;
+    function CasesOfCategory(const pShard: TDLBShard; out pCases: TArray<TDLBTestCase>): Boolean;
     procedure CompareChecks(pShard: TDLBShard);  // dl:ok feature-envy@0378 -- REVIEWED 2026-12-24 PARITY27: the run judges its shard; the shard stays a plain record of one process
     procedure WriteList(const pCategory: string; const pNames: TArray<string>);
     function UpdateLists: Integer;
@@ -180,12 +192,14 @@ uses
   System.StrUtils,
   System.Math,
   System.IOUtils,
+  System.Generics.Defaults,
   System.RegularExpressions,
   DLB.Build,
   DLB.Checks,
   DLB.Discover,  // dl:ok uses-global-census@f8e2 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
   DLB.Engine,
   DLB.Inputs,
+  DLB.Plan,
   DLB.Report,
   DLT.Paths;
 
@@ -210,6 +224,7 @@ const
   STATE_SKIP = 'SKIP';
   STATE_TIMEOUT = 'TIMEOUT';
   NOTE_PREFIX = 'DLT.Note: ';
+  REPEAT_PREFIX = NOTE_PREFIX + 'REPEATED '; { DLT.UnderLoad.LOAD_NOTE }
   ERROR_MARK = ': ERROR ';  { the tester names a --run name or category without a test (DLT.EmptyRun) }
   AREAREG_TEST = 'DLT.SelfTest.AreaReg.TDLAreaRegCases.NoAreaRanZeroTestsInTheBatteryReport';
   GUI_UNITS = '\bDLT\.(GuiDriver|GuiStop|OwnStation)\b';
@@ -360,10 +375,13 @@ begin
       end;
 end;
 
-procedure TDLBTesterRun.AddShard(const pName, pFilter: string; pGui: Boolean; const pCategories: TArray<string>);  // dl:ok boolean-flag-parameter@c90b -- REVIEWED 2026-12-24 PARITY27: a fact of the one caller (interactive shard), not a mode of the code
+function TDLBTesterRun.AddShard(const pName, pFilter: string; pGui: Boolean; const pCategories: TArray<string>): TDLBShard;  // dl:ok boolean-flag-parameter@c90b -- REVIEWED 2026-12-24 PARITY27: a fact of the one caller (interactive shard), not a mode of the code
 begin
   var S: TDLBShard:= TDLBShard.Create;
+  Result:= S;
   FShards.Add(S);
+  S.Parts:= 1;
+  S.Expected:= DLB_PLAN_SECONDS;
   S.Name:= pName;
   S.Categories:= pCategories;
   S.Argv:= [pFilter];
@@ -371,6 +389,46 @@ begin
     S.Argv:= S.Argv + ['--own-station'];
   var CapsFile: string:= TPath.Combine(FOpt.Repo, 'tests\dltester\battery\shard-caps.tsv');
   S.CapMin:= TDLBInputs.ShardCapMin(if TFile.Exists(CapsFile) then TFile.ReadAllText(CapsFile) else '', pName, FOpt.TimeoutMin);
+end;
+
+function TDLBTesterRun.ReadPlan: string;
+begin
+  var F: string:= if FOpt.PlanFile <> '' then FOpt.PlanFile else TPath.Combine(FOpt.Repo, 'tests\dltester\battery\shard-plan.tsv');
+  Result:= if TFile.Exists(F) or (FOpt.PlanFile <> '') then TFile.ReadAllText(F) else '';
+end;
+
+{ One category: whole, or as many processes as its row in shard-plan.tsv says. The tester deals its tests to the parts itself (DLT.Parts), so a new test
+  is in one of them without a word here. Lists are written from one process that names all. }
+procedure TDLBTesterRun.AddCategory(const pCategory: string; pGui: Boolean);  // dl:ok boolean-flag-parameter@c90b -- REVIEWED 2026-12-27 TESTS311: a fact of the category (it opens windows), not a mode of the code
+begin
+  var P: TDLBShardPlan:= TDLBPlan.ForCategory(ReadPlan, pCategory);
+  if FOpt.UpdateChecks then P.Parts:= 1;
+  for var I: Integer:= 1 to P.Parts do
+  begin
+    var S: TDLBShard:= AddShard(pCategory, '--include:' + pCategory, pGui, [pCategory]);
+    S.Parts:= P.Parts;
+    S.Alone:= P.Alone;
+    S.Expected:= P.PartSeconds;
+    if P.Parts = 1 then Continue;
+    S.Name:= Format('%s.%dof%d', [pCategory, I, P.Parts]);
+    S.Argv:= S.Argv + [Format('--part:%d/%d%s', [I, P.Parts, if P.ByTest then ':test' else ''])];
+  end;
+end;
+
+{ Long ones first, or the last of them runs alone at the end of the battery; then what must run alone; parity judges all others and is the last. }
+procedure TDLBTesterRun.OrderShards;
+begin
+  var Rank: TFunc<TDLBShard, Integer>:= function(pShard: TDLBShard): Integer
+  begin
+    Result:= if FP4 and (pShard.Name = PARITY_SHARD) then 2 else if RunsAlone(pShard) then 1 else 0;
+  end;
+  FShards.Sort(TComparer<TDLBShard>.Construct(
+    function(const A, B: TDLBShard): Integer
+    begin
+      Result:= CompareValue(Rank(A), Rank(B));
+      if Result = 0 then Result:= CompareValue(B.Expected, A.Expected);
+      if Result = 0 then Result:= CompareText(A.Name, B.Name);
+    end));
 end;
 
 function TDLBTesterRun.PlanSharded: Integer;  // dl:ok separate-query-from-modifier@9e50 -- REVIEWED 2026-12-24 SELFLZ26: a step of the run: it does its work and answers with a count or whether to go on
@@ -387,13 +445,13 @@ begin
   var Wanted: TArray<string>:= if Full then All else FOpt.Categories;
   for var C: string in Wanted do
     if SameText(C, DLB_NO_CATEGORY) then AddShard(DLB_NO_CATEGORY, '--exclude:' + string.Join(',', All), False, [DLB_NO_CATEGORY])
-    else if not MatchText(C, FOpt.ExcludeCategories) and (C <> TIMING_SHARD) and not (FP4 and (C = PARITY_SHARD)) then AddShard(C, '--include:' + C, MatchText(C, Gui), [C]);
+    else if not MatchText(C, FOpt.ExcludeCategories) and (C <> TIMING_SHARD) and not (FP4 and (C = PARITY_SHARD)) then AddCategory(C, MatchText(C, Gui));
   if Full then AddShard(DLB_NO_CATEGORY, '--exclude:' + string.Join(',', All), False, [DLB_NO_CATEGORY]);
-  if MatchText(TIMING_SHARD, Wanted) and not MatchText(TIMING_SHARD, FOpt.ExcludeCategories) then
-    AddShard(TIMING_SHARD, '--include:' + TIMING_SHARD, MatchText(TIMING_SHARD, Gui), [TIMING_SHARD]);
+  if MatchText(TIMING_SHARD, Wanted) and not MatchText(TIMING_SHARD, FOpt.ExcludeCategories) then AddCategory(TIMING_SHARD, MatchText(TIMING_SHARD, Gui));
   { P4 judges what every other shard wrote, so it is the last one }
   if FP4 and MatchText(PARITY_SHARD, All) and not MatchText(PARITY_SHARD, FOpt.ExcludeCategories) then
     AddShard(PARITY_SHARD, '--include:' + PARITY_SHARD, False, [PARITY_SHARD]);
+  if not FOpt.UpdateChecks then OrderShards;
   for var C: string in FOpt.ExcludeCategories do Say(Format('NOT RUN category=%s (--exclude-categories)', [C]));
   Result:= GO_ON;
 end;
@@ -508,10 +566,26 @@ begin
   SetEnv('DLTESTER_P4_RESULTS', Joined);
 end;
 
-{ A listed check without a result becomes a failed case of the shard; a check that is in no list is only named. }
+{ What the category answered, from all its processes. False: one of them still runs, or died, and then what is missing is not known. }
+function TDLBTesterRun.CasesOfCategory(const pShard: TDLBShard; out pCases: TArray<TDLBTestCase>): Boolean;
+begin
+  pCases:= pShard.Cases;
+  if pShard.Parts = 1 then Exit(True);
+  for var S: TDLBShard in FShards do
+  begin
+    if (S = pShard) or (string.Join(',', S.Categories) <> string.Join(',', pShard.Categories)) then Continue;
+    if Length(S.Cases) = 0 then Exit(False);
+    pCases:= pCases + S.Cases;
+  end;
+  Result:= True;
+end;
+
+{ A listed check without a result becomes a failed case of the shard; a check that is in no list is only named. A category in parts is judged when its
+  last part ends. }
 procedure TDLBTesterRun.CompareChecks(pShard: TDLBShard);
 begin
-  if (Length(pShard.Categories) = 0) or not TDirectory.Exists(ChecksDir) then Exit;
+  var Cases: TArray<TDLBTestCase>;
+  if (Length(pShard.Categories) = 0) or not TDirectory.Exists(ChecksDir) or not CasesOfCategory(pShard, Cases) then Exit;
   var Lists: TArray<TArray<string>>:= nil;
   for var C: string in pShard.Categories do
   begin
@@ -519,7 +593,7 @@ begin
     if TFile.Exists(F) then Lists:= Lists + [TDLBChecks.Parse(TFile.ReadAllText(F, TEncoding.UTF8))];
   end;
   var Ran: TArray<string>:= nil;
-  for var C: TDLBTestCase in pShard.Cases do Ran:= Ran + [C.Name];
+  for var C: TDLBTestCase in Cases do Ran:= Ran + [C.Name];
   var D: TDLBCheckDiff:= TDLBChecks.Compare(TDLBChecks.Union(Lists), TDLBChecks.Keys(Ran));
   for var N: string in D.Lost do
   begin
@@ -532,7 +606,7 @@ begin
   end;
   if Length(D.Unlisted) > 0 then
     Say(Format('NOTE: %d check(s) of %s are in no list, so their loss would not be seen (first: %s); add them: DLBattery.exe run --update-checks --categories %s',
-      [Length(D.Unlisted), pShard.Name, D.Unlisted[0], pShard.Name]));
+      [Length(D.Unlisted), string.Join(',', pShard.Categories), D.Unlisted[0], string.Join(',', pShard.Categories)]));
 end;
 
 { Writes the list of a category; says what it adds and removes when there was one. }
@@ -690,7 +764,10 @@ begin
   { a passing test can have a line for the reader, e.g. the version guard's re-pin line }
   if not FSharded then
     for var L: string in Err.Replace(#13, '').Split([#10]) do
-      if L.StartsWith(NOTE_PREFIX) then Say(L);
+      if L.StartsWith(NOTE_PREFIX) and not L.StartsWith(REPEAT_PREFIX) then Say(L);
+  { a time limit that was missed on a full machine and measured again: always shown, so a green run does not hide it }
+  for var L: string in Err.Replace(#13, '').Split([#10]) do
+    if L.StartsWith(REPEAT_PREFIX) then Say(Format('%s  (shard %s)', [L, pShard.Name]));
   Say(Format('DLTESTER %s shard=%s tests=%d pass=%d fail=%d seconds=%s skip=%d', [FOpt.Tester, pShard.Name, pShard.Tests, pShard.Pass, pShard.Fail,
     TDLBReport.N1(pShard.Seconds), pShard.Skip]));
   for var L: string in Err.Replace(#13, '').Split([#10]) do
@@ -703,10 +780,10 @@ begin
   else pShard.State:= if pShard.Pass > 0 then STATE_PASS else STATE_SKIP;
 end;
 
-{ The timing tests measure seconds; parity judges what every other shard wrote. }
+{ The timing tests measure seconds, and so does what the plan calls alone; parity judges what every other shard wrote. }
 function TDLBTesterRun.RunsAlone(const pShard: TDLBShard): Boolean;
 begin
-  Result:= (pShard.Name = TIMING_SHARD) or FP4 and (pShard.Name = PARITY_SHARD);
+  Result:= pShard.Alone or (pShard.Name = TIMING_SHARD) or FP4 and (pShard.Name = PARITY_SHARD);
 end;
 
 procedure TDLBTesterRun.RunShards;
