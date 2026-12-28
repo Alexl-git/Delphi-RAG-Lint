@@ -1117,7 +1117,7 @@ begin
 end;
 
 { The 14 schema-derived DL_FIELDS_INFO values of one column, from what the source says plus what the row holds now
-  (a stored DEFAULTVAL, an enum VAR_TYPE and a FIELD_KIND set to NULL are hand-kept and survive). }
+  (a stored DEFAULTVAL, a VAR_TYPE chosen by hand and a FIELD_KIND set to NULL are hand-kept and survive). }
 function TSeedRun.ComputeValues(const pIn: TColumnIn; const pOld: TArray<Variant>; pEnumVar: Boolean;
   const pEnumType: string): TArray<Variant>;
 var
@@ -1126,15 +1126,30 @@ var
   InPk: Boolean;
 begin
   Result := Copy(pOld);
-  if TryFbFieldAccessor(pIn.FbType, pIn.FbSub, Accessor) then
-    Result[COL_AS_TYPE] := Accessor
-  else
-    FWarnings.Add(Format('%s.%s type=%d sub_type=%d: no entry in the type dictionary, ' +
-      'FIELD_AS_TYPE / VAR_TYPE left as they were', [pIn.Table, pIn.Field, pIn.FbType, pIn.FbSub]));
+  { 2.12: a type chosen by hand is no value of the schema: it stays while the column keeps its type }
+  var HandType: string := if pEnumVar then '' else VarToStr(pOld[COL_VAR_TYPE]);
+  if not FbIsHandVarType(HandType, VarToStrDef(pOld[COL_FIELD_TYPE], '0').ToInteger) or VarIsNull(pOld[COL_FIELD_TYPE]) then
+    HandType := '';
+  var KeepsType: Boolean := (HandType <> '') and (pOld[COL_FIELD_TYPE] = pIn.FbType) and
+    (VarToStrDef(pOld[COL_FIELD_SUBTYPE], '0').ToInteger = pIn.FbSub);
+  { with KeepsType its accessor stays too }
+  if not KeepsType then
+  begin
+    if TryFbFieldAccessor(pIn.FbType, pIn.FbSub, Accessor) then
+      Result[COL_AS_TYPE] := Accessor
+    else
+      FWarnings.Add(Format('%s.%s type=%d sub_type=%d: no entry in the type dictionary, ' +
+        'FIELD_AS_TYPE / VAR_TYPE left as they were', [pIn.Table, pIn.Field, pIn.FbType, pIn.FbSub]));
+  end;
   if pEnumVar then
     Result[COL_VAR_TYPE] := pEnumType
+  else if KeepsType then
+    Result[COL_VAR_TYPE] := HandType
   else if TryFbFieldVarType(pIn.FbType, pIn.FbSub, pIn.FbLen, VarType) then
     Result[COL_VAR_TYPE] := VarType;
+  if (HandType <> '') and not KeepsType then
+    FWarnings.Add(Format('%s.%s: the column has another type now, so VAR_TYPE %s, set by hand, gives way to %s: set it again if it still fits',
+      [pIn.Table, pIn.Field, HandType, VarToStr(Result[COL_VAR_TYPE])]));
   if VarIsNull(Result[COL_DEFAULTVAL]) then
     Result[COL_DEFAULTVAL] := Fit(DefaultValOf(pIn.DefaultSource), pIn.Table, pIn.Field, COL_DEFAULTVAL);
   Result[COL_FIELD_SIZE] := pIn.FbLen;

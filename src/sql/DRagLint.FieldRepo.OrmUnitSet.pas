@@ -25,6 +25,8 @@ const
   ORM_HAND_CODE_CHECK = ': check the use';
   /// <summary>Start of a line of the run's messages about a column whose property is new, gone or of another type; no skipped unit.</summary>
   ORM_COLUMN_PREFIX = 'column ';
+  /// <summary>End of such a line when the units of the table are left as they are.</summary>
+  ORM_COLUMN_NOT_WRITTEN = ' -- not written, see REFUSED';
 
 type
   /// <summary>One region of one unit: its body in the unit and the body the generator writes now.</summary>
@@ -143,7 +145,14 @@ procedure OrmListInitializeGaps(const pFile, pText, pIdent: string; const pRegio
 /// into every region it may write; what is named here stands in a region it kept.</remarks>
 procedure OrmListSelfCopies(const pFile, pText, pIdent: string; pOut: TStrings);
 
-/// <summary>The same for the units in the folders of the run that update-orm does not change: a copy of a unit, a class without a table.</summary>
+/// <summary>Names the units whose NextID reads the row of the sequence command without fetching it, the form generated up to 2.11: it ends in an
+/// access violation.</summary>
+/// <param name="pDirs">The folders with server units, read with their subfolders; '' and a missing one are left out.</param>
+/// <param name="pOut">Receives one ORM_HAND_CODE_PREFIX line for all of them: the first unit and the number of others; nothing when there is
+/// none. Not cleared.</param>
+procedure OrmListUnfetchedNumbers(const pDirs: TArray<string>; pOut: TStrings);
+
+/// <summary>OrmListSelfCopies for the units in the folders of the run that update-orm does not change: a copy of a unit, a class without a table.</summary>
 /// <param name="pDirs">The folders, read with their subfolders; '' and a missing one are left out.</param>
 /// <param name="pDone">The units the run did read.</param>
 /// <param name="pRepoTables">The identifiers of all tables of the repository.</param>
@@ -457,7 +466,7 @@ begin
   Result:= if pChange.OldType = '' then 'new, ' + pChange.NewType
     else if pChange.NewType = '' then pChange.OldType + ', no longer there'
     else pChange.OldType + ' -> ' + pChange.NewType;
-  Result:= Format('%s%s.%s: %s%s', [ORM_COLUMN_PREFIX, pTable, pChange.Name, Result, if pWritten then '' else ' -- not written, see REFUSED']);
+  Result:= Format('%s%s.%s: %s%s', [ORM_COLUMN_PREFIX, pTable, pChange.Name, Result, if pWritten then '' else ORM_COLUMN_NOT_WRITTEN]);
 end;
 
 { TRegionView }
@@ -828,6 +837,43 @@ begin
     pOut.Add(Format('%s%s(%d): %s.%s copies the object onto itself, the other object does not get %s: region %s was left as it is, so '
       + 'settle what is skipped for this table or let --overwrite-edited %6:s write the region', [ORM_HAND_CODE_PREFIX, pFile,
       LineNo, ClassId, Copying.Name, string.Join(', ', Columns), Copying.RegionId]));
+  end;
+end;
+
+procedure OrmListUnfetchedNumbers(const pDirs: TArray<string>; pOut: TStrings);
+const
+  { the command is opened and its first row read, with no Fetch between }
+  PAT_UNFETCHED = '(?is)\bF?CmdNextID\s*\.\s*Open\s*;(?:(?!\bFetch|\bend\s*;).)*?\bF?CmdNextID\s*\.\s*Define\s*\.\s*Rows\s*\[';
+var
+  Seen: TStringList;
+begin
+  var First: string:= '';
+  Seen:= TStringList.Create(TDuplicates.dupIgnore, {Sorted=}True, {CaseSensitive=}False);
+  try
+    for var Dir: string in pDirs do
+      if (Dir <> '') and TDirectory.Exists(Dir) then
+        for var FileName: string in TDirectory.GetFiles(ExpandFileName(Dir), '*.pas', TSearchOption.soAllDirectories) do
+        begin
+          if (Seen.IndexOf(FileName) >= 0) or ContainsText(FileName, SKIP_DIRS[0]) or ContainsText(FileName, SKIP_DIRS[1]) then
+            Continue;
+          var Text: string:= ReadSourceFileText(FileName);
+          if not ContainsText(Text, 'CmdNextID') then
+            Continue;
+          var Code: string:= CodeOnly(Text);
+          var Found: TMatch:= TRegEx.Match(Code, PAT_UNFETCHED);
+          if not Found.Success then
+            Continue;
+          if First = '' then
+            First:= Format('%s(%d)', [FileName, Copy(Code, 1, Found.Index + Found.Length).CountChar(#10) + 1]);
+          Seen.Add(FileName);
+        end;
+    if First = '' then
+      Exit;
+    var Others: string:= if Seen.Count > 1 then Format('; the same in %d other unit(s)', [Seen.Count - 1]) else '';
+    pOut.Add(Format('%s%s: NextID reads the number before the command has fetched it and ends in an access violation%s: return NextSequence(ThreadStorage, ' +
+      '''<sequence>'') of uMicNextNumber there', [ORM_HAND_CODE_PREFIX, First, Others]));
+  finally
+    Seen.Free;
   end;
 end;
 

@@ -373,6 +373,7 @@ type
     FFormChanges: TArray<string>;
     procedure SetSaveForm(pValue: TOrmSaveForm);
     function SaveFormOf(const pSaveBody: string): TOrmSaveForm;
+    function WriteThinUnit(const pText, pTable: string; pOut: TStringList): Boolean;
     procedure ApplyForm(var pText: string);
     { 2.5 ORMENUMTYPED25: EnumSource writer -- forgets what an earlier source said }
     procedure SetEnumSource(const pValue: string);
@@ -1411,6 +1412,14 @@ type
     /// <summary>2.7 ORMBIN27: the stream form of the run (--stream-form, --base-units). [] writes both forms; the command line
     /// sets the binary form when nothing is named (2.10).</summary>
     property Form: TOrmFormOptions read FForm write FForm;
+    /// <summary>2.12: the routines of a data service that stand outside the regions and are not those the generator writes now: the key
+    /// text and the key parameters of a _CLIENT unit, NextID and the sequence of a _SERVER unit.</summary>
+    /// <param name="pFile">Full path of the unit, for the message.</param>
+    /// <param name="pText">The unit as it is after the run.</param>
+    /// <param name="pTable">Its table; it is loaded again.</param>
+    /// <returns>One ORM_HAND_CODE_PREFIX line that names the routines and one line of the new text; '' when there is no such routine.</returns>
+    /// <remarks>Of a unit without the shared base classes only the key parameters of a _CLIENT unit are looked at.</remarks>
+    function OldRoutinesNote(const pFile, pText, pTable: string): string;
     /// <summary>2.7: what the last UpdateRegions removed or rewrote for Form, one line each.</summary>
     property FormChanges: TArray<string> read FFormChanges;
     /// <summary>Parameter binding form of region 9; osfLegacy unless set. 2.12: with osfKept UpdateRegions sets the form of the unit.</summary>
@@ -7247,6 +7256,83 @@ begin
   end;
 end;
 
+{ the _SERVER or _CLIENT unit the generator would write for pText. A _CLIENT unit without the shared base class (before 1.59) gets the
+  new form too; False then: only the routines with the key as parameters are the same in both }
+function TOrmGenerator.WriteThinUnit(const pText, pTable: string; pOut: TStringList): Boolean;
+begin
+  Result:= True;
+  var Code: string:= CodeOnly(pText);
+  if TRegEx.IsMatch(Code, '(?i)\bclass\s*\(\s*' + ORM_SERVER_BASE_CLASS + '\s*<') then
+    GenerateThinServerObject(pTable, pOut)
+  else if TRegEx.IsMatch(Code, '(?i)\bTDataService_\w+_CLIENT\s*=\s*class\b') then
+  begin
+    GenerateThinClientObject(pTable, pOut);
+    Result:= TRegEx.IsMatch(Code, '(?i)\bclass\s*\(\s*' + ORM_CLIENT_BASE_CLASS + '\s*<');
+  end;
+end;
+
+function TOrmGenerator.OldRoutinesNote(const pFile, pText, pTable: string): string;
+const
+  PAT_HEADER = '(?i)^\s*(?:function|procedure|constructor)\s+\w+\.(\w+)';
+  { the lines of a routine that depend on the table: its parameters, the key, the number }
+  PAT_CHECKED = '(?i)^\s*(?:function\s+\w+\.(?:NextID|BuildKeyPayload|Delete)\b|inherited\s+Create\s*\(|Result\s*:=\s*(?:Format\s*\(|BuildKeyPayload|DeleteByKey|NextIdentity))';
+  PAT_KEY_ROUTINE = '(?i)^\s*function\s+\w+\.(?:BuildKeyPayload|Delete)\b';
+  SHOWN = 160;
+
+  { a parameter may be called AID, pID or ID }
+  function Norm(const pLine: string): string;
+  begin
+    Result:= TRegEx.Replace(TRegEx.Replace(pLine, '\b[Ap](?=[A-Z])', ''), '\s+', '').ToLower;
+  end;
+
+var
+  Region: TDlfrRegion;
+  Regions: TArray<TDlfrRegion>;
+begin
+  Result:= '';
+  var Fresh: TStringList:= TStringList.Create;
+  var Existing: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    var Checked: string:= if WriteThinUnit(pText, pTable, Fresh) then PAT_CHECKED else PAT_KEY_ROUTINE;
+    if Fresh.Count = 0 then
+      Exit;
+    for var Line: string in OrmSplitLines(pText) do
+      Existing.TryAdd(Norm(Line), True);
+    var FreshText: string:= Fresh.Text;
+    if ReadOrmRegions(FreshText, KnownRegionIds, Regions) <> '' then
+      Exit;
+    { the regions are written by update-orm itself }
+    for Region in Regions do
+      for var I: Integer:= Region.Body.First to Region.Body.Last - 1 do
+        if not CharInSet(FreshText[I], [#13, #10]) then
+          FreshText[I]:= ' ';
+    var Routine: string:= '';
+    var Names: TArray<string>:= nil;
+    var Example: string:= '';
+    for var Line: string in OrmSplitLines(FreshText) do
+    begin
+      var Header: TMatch:= TRegEx.Match(Line, PAT_HEADER);
+      if Header.Success then
+        Routine:= Header.Groups[1].Value;
+      if not TRegEx.IsMatch(Line, Checked) or Existing.ContainsKey(Norm(Line)) or MatchText(Routine, Names) then
+        Continue;
+      Names:= Names + [Routine];
+      if Example = '' then
+        Example:= Line.Trim;
+    end;
+    if Names = nil then
+      Exit;
+    var At: TMatch:= TRegEx.Match(pText, '(?im)^\s*(?:function|constructor)\s+\w+\.' + Names[0] + '\b');
+    Result:= Format('%s%s(%d): %s: not what the generator writes now, and outside the regions, so update-orm leaves it: repo gen-dataservice ' +
+      '--table %s writes the whole unit again, or take over by hand: %s', [ORM_HAND_CODE_PREFIX, pFile,
+      if At.Success then Copy(pText, 1, At.Index + At.Length).CountChar(#10) + 1 else 1, string.Join(', ', Names),
+      if IsValidIdent(pTable) then pTable else '"' + pTable + '"', Copy(Example, 1, SHOWN)]);
+  finally
+    Existing.Free;
+    Fresh.Free;
+  end;
+end;
+
 procedure TOrmGenerator.SetSaveForm(pValue: TOrmSaveForm);
 begin
   FKeepSaveForm:= pValue = osfKept;
@@ -7777,6 +7863,9 @@ var
       Change.FormChanges:= Gen.FormChanges;
       Change.FormKept:= (ofoKeepOld in pForm) and OrmHoldsOldForm(NewL);
       SetPlan:= SetPlan + [Change];
+      var OldRoutines: string:= Gen.OldRoutinesNote(pFile, NewL, T);
+      if OldRoutines <> '' then
+        pSkipped.Add(OldRoutines);
     except
       on E: EOrmRegionError do
       begin
@@ -7912,6 +8001,7 @@ begin
     HandScan.Run(pSkipped);
     for var Name: string in Gen.TableNames do
       RepoIdents:= RepoIdents + [OrmIdentifier(Name)];
+    OrmListUnfetchedNumbers([pCodeDir, pServerDir], pSkipped);
     OrmListOtherSelfCopies([pCodeDir, pServerDir, pClientDir], AllFiles, RepoIdents, RunIdents, pSkipped);
     { 2.7 ORMBIN27: the shared base units follow the form too; whoever calls Writer / Reader is named }
     if [ofoBinaryServices, ofoKeepOld] * pForm = [ofoBinaryServices] then
