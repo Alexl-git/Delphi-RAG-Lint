@@ -8,7 +8,7 @@ library: yes
 
 Four buttons answer to Alt and a letter. The fifth was added later, and who works without the mouse cannot reach it as fast.
 
-On by default. In 25 sets of real source 41 findings; 28 were read, 26 of them were right and worth a change.
+On by default. In 25 sets of real source 35 findings; 35 were read, 33 of them were right and worth a change.
 
 ## Wrong
 
@@ -22,6 +22,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Add'
+    OnClick = AddButtonClick
   end
   object EditButton: TButton
     Left = 84
@@ -29,6 +30,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Edit'
+    OnClick = EditButtonClick
   end
   object FindButton: TButton
     Left = 160
@@ -36,6 +38,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Find'
+    OnClick = FindButtonClick
   end
   object NextButton: TButton
     Left = 236
@@ -43,6 +46,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Next'
+    OnClick = NextButtonClick
   end
   object PrintButton: TButton
     Left = 8
@@ -50,6 +54,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = 'Print'
+    OnClick = PrintButtonClick
   end
 end
 ```
@@ -66,6 +71,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Add'
+    OnClick = AddButtonClick
   end
   object EditButton: TButton
     Left = 84
@@ -73,6 +79,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Edit'
+    OnClick = EditButtonClick
   end
   object FindButton: TButton
     Left = 160
@@ -80,6 +87,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Find'
+    OnClick = FindButtonClick
   end
   object NextButton: TButton
     Left = 236
@@ -87,6 +95,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Next'
+    OnClick = NextButtonClick
   end
   object PrintButton: TButton
     Left = 8
@@ -94,6 +103,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Print'
+    OnClick = PrintButtonClick
   end
 end
 ```

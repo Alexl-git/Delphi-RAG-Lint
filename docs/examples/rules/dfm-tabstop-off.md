@@ -8,7 +8,7 @@ library: yes
 
 The Tab key passes the button by, and it has no Alt key either. Who cannot use a mouse cannot print.
 
-Off by default: 19 findings in 24 sets of real source are too few to judge the rule (18 read, 9 right and worth a change). The others are fields that the program calculates, left out of the Tab order on purpose.
+Off by default: 19 findings in 24 sets of real source are too few to judge the rule (19 read, 11 right and worth a change). The others are fields that the program fills, left out of the Tab order on purpose.
 
 ## Wrong
 
@@ -23,6 +23,7 @@ object OrderForm: TOrderForm
     Height = 25
     Caption = 'Print'
     TabStop = False
+    OnClick = PrintButtonClick
   end
 end
 ```
@@ -39,6 +40,7 @@ object OrderForm: TOrderForm
     Width = 75
     Height = 25
     Caption = 'Print'
+    OnClick = PrintButtonClick
   end
 end
 ```

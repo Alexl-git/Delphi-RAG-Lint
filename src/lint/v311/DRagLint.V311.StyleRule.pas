@@ -25,7 +25,7 @@ type
     FIndex: TIndexReader; { not owned }
     { unit of a form in lower case, and a DevExpress control on it }
     FControls: TDictionary<string, string>;
-    function MembersOf(const pProgram: string): TArray<string>;
+    class function MembersOf(const pProgram: string): TArray<string>;
     function ControlIn(const pMembers: TArray<string>): string;
   public
     /// <summary>Makes the check.</summary>
@@ -74,8 +74,9 @@ end;
 
 procedure TStyleRule.Visit(const pForm: TVisualForm);
 begin
+  var Vendor:= TRegEx.Create('^T(?:cx|dx)[A-Z]');
   for var Obj in pForm.Objects do
-    if (Obj.Shown <> vsNoControl) and TRegEx.IsMatch(Obj.ClsName, '^T(?:cx|dx)[A-Z]') then
+    if (Obj.Shown <> vsNoControl) and Vendor.IsMatch(Obj.ClsName) then
     begin
       FControls.AddOrSetValue(ChangeFileExt(pForm.Path, '.pas').ToLower, Format('%s (%s) on %s', [Obj.Key, Obj.ClsName, pForm.Root.ObjName]));
       Exit;
@@ -83,7 +84,7 @@ begin
 end;
 
 { The program and the units its file names with a path. }
-function TStyleRule.MembersOf(const pProgram: string): TArray<string>;
+class function TStyleRule.MembersOf(const pProgram: string): TArray<string>;
 begin
   Result:= [pProgram.ToLower];
   if not TFile.Exists(pProgram) then

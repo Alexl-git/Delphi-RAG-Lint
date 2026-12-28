@@ -8,7 +8,7 @@ scope: project
 
 Without another word in the call, Enter answers Yes. Who presses Enter by habit has deleted the order.
 
-On by default. In 25 sets of real source 56 findings; 34 were read, 32 of them were right and worth a change.
+On by default. In 25 sets of real source 56 findings; 56 were read, 53 of them were right and worth a change.
 
 ## Wrong
 

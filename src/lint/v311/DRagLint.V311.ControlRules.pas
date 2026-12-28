@@ -186,6 +186,7 @@ begin
   var Pixels:= pForm.PixelsPerInch;
   if not Pixels.Known then
     Exit;
+  var Usual:= TRegEx.Create('^(?:Segoe UI|Tahoma|MS Sans Serif|MS Shell Dlg|Arial|Verdana|Microsoft Sans Serif|Calibri)', [roIgnoreCase]);
   var Names: TArray<string>:= nil;
   var Line:= 0;
   var Count:= 0;
@@ -195,7 +196,7 @@ begin
       not (Obj.Facts.Role in [vrLabel, vrStaticText, vrDataText, vrEdit, vrButton, vrCheck, vrGroup]) or not Obj.Has('Font.Height') then
       Continue;
     var Font:= EffectiveFont(Obj, Pixels.Value, DefaultFormFont(0));
-    if not Font.Known or (Font.Why <> '') or not TRegEx.IsMatch(Font.Font.Name, '^(?:Segoe UI|Tahoma|MS Sans Serif|MS Shell Dlg|Arial|Verdana|Microsoft Sans Serif|Calibri)', [roIgnoreCase]) then
+    if not Font.Known or (Font.Why <> '') or not Usual.IsMatch(Font.Font.Name) then
       Continue;
     var Points:= Round(Abs(Font.Font.Height) * POINTS_PER_INCH / Pixels.Value);
     if (Points >= LEAST_POINTS) or (Points = 0) or FCode.Sets(pForm, Obj, ['font', 'size', 'height']) then
@@ -226,7 +227,7 @@ begin
   begin
     if not SameText(Obj.Text('TabStop'), 'False') or (Obj.Shown <> vsShown) or not SameText(Obj.Path, pForm.Path) or SameText(Obj.Text('Enabled'), 'False') then
       Continue;
-    if not ((Obj.Facts.Role in [vrEdit, vrCheck]) or IsDialogButton(Obj)) or ContainsText(Obj.ClsName, 'Radio') or MatchText(Obj.ObjName, Reached) or
+    if not ((Obj.Facts.Role in [vrEdit, vrCheck]) or IsDialogButton(Obj)) or ContainsText(Obj.ClsName, 'Radio') or MatchText(Obj.ObjName, Reached) or  // dl:ok boolean-expression-complexity -- REVIEWED 2026-12-27 UIRULES311: flat list of guards, each a reason of its own to pass the control by
       SameText(Obj.Text('ReadOnly'), 'True') or SameText(Obj.Text('Properties.ReadOnly'), 'True') or IsDefaultButton(Obj) or IsCancelButton(Obj) then
       Continue;
     var Caption: string;

@@ -7,6 +7,7 @@ uses
 
 type
   TKeys = class(TForm)
+    OkHelp: TButton;
     OkA: TButton;
     OkB: TButton;
     OkC: TButton;
