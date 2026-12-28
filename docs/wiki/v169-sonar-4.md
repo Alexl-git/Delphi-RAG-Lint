@@ -28,7 +28,7 @@ the two new rules report the flag switched OFF explicitly, which that rule count
 
 The value-shape table of `secret-literal-value` (AWS key id, GitHub / Slack / Stripe / Google token, PEM private
 key header; `EXAMPLE` and a repeated-character dummy are placeholders) applied to configuration files:
-`.ini .json .dproj .env .cfg .config .properties .yaml .yml` (not `package-lock.json` / `*.lock.json`, not over 1 MB).
+`.ini .json .dproj .env .cfg .config .properties .yaml .yml` (not `package-lock.json` / `*.lock.json`, not over 1 MB). A file another program holds costs only its own findings (2.12): the run names it, the others are scanned; an empty file is not read.
 
 * `drag-lint lint settings.ini` -- one file; the CLI hands it to the scanner instead of the Pascal parser
   (before 1.69 this answered `parser-error`).

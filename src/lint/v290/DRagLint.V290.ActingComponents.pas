@@ -24,6 +24,11 @@ type
 /// <returns>False for a component that has to be named by something to do its work.</returns>
 function ActsByItself(const AClass: string; const AValues: TArray<string>; const AMayDescend: TMayDescend): Boolean;
 
+/// <summary>Whether ActsByItself knows the class: then its answer stands and the source of the class need not be read.</summary>
+/// <param name="AMayDescend">Answers for the ancestors of the class.</param>
+/// <returns>True when the class may descend from an entry of the table.</returns>
+function IsKnownActing(const AMayDescend: TMayDescend): Boolean;
+
 implementation
 
 uses
@@ -42,9 +47,11 @@ const
   LIST_SEP  = '|';
   VALUE_SEP = '=';
   NO_VALUES: array[0..2] of string = ('', 'nil', '0');
-  ACTING: array[0..23] of TActing = (
+  ACTING: array[0..34] of TActing = (
     { LiveBindings: every link and expression of a TBindingsList; what it writes to is one of these properties }
     (Base: 'TContainedBindComponent'; Needs: 'Control|ControlComponent|Component|GridControl|ListControl|EditControl|MemoControl|ImageControl|TextControl|CheckControl'),
+    { 2.12: the manager takes over the settings of FDManager for the whole program }
+    (Base: 'TFDCustomManager'),
     { FireDAC: storage formats, monitor clients, the error and wait dialogs all queries share }
     (Base: 'TFDStanStorageBinLink'),
     (Base: 'TFDStanStorageJSONLink'),
@@ -61,6 +68,10 @@ const
     (Base: 'TDSHTTPWebDispatcher'),
     (Base: 'TEMSBaseResource'),
     (Base: 'TDSServerTransport'; Needs: 'Server'),
+    (Base: 'TkbmMWCustomServerTransport'; Needs: 'Server'),
+    { 2.12: chosen by its name in a text, or offered in the print dialog, as soon as it is there }
+    (Base: 'TkbmMWCustomStreamFormat'),
+    (Base: 'TRPRender'),
     (Base: 'TCustomRESTResponseDataSetAdapter'; Needs: 'Response|ResponseJSON'; Off: 'Active=False'),
     { parts of a form that are seen or change what is seen }
     (Base: 'TControl3D'),
@@ -68,6 +79,14 @@ const
     (Base: 'TdxCustomLayoutItem'; Needs: 'Parent'),
     (Base: 'TdxDockingManager'),
     (Base: 'TcxCustomPropertiesStore'; Off: 'Active=False'),
+    { 2.12: they work on the program or its place in the task bar }
+    (Base: 'TIdAntiFreezeBase'; Off: 'Active=False'),
+    (Base: 'TTaskbarBase'),
+    (Base: 'TRzBalloonHints'),
+    (Base: 'TCustomTrayIcon'; Needs: 'Visible=True'),
+    (Base: 'TCustomJumpList'; Off: 'Enabled=False'),
+    (Base: 'TdxTaskbarCustomProgress'; Off: 'Active=False'),
+    (Base: 'TStyleBook'; Needs: 'UseStyleManager=True'),
     { exception log; FIBPlus asks the error handler of the program for every database error }
     (Base: 'TEurekaLogEvents'),
     (Base: 'TFIBErrorHandler'),
@@ -95,6 +114,13 @@ begin
     for var Need: string in A.Needs.Split([LIST_SEP]) do Ready:= Ready or IsSet(Need, AValues);
     if Ready and AMayDescend(A.Base) then Exit(True);
   end;
+  Result:= False;
+end;
+
+function IsKnownActing(const AMayDescend: TMayDescend): Boolean;
+begin
+  for var A: TActing in ACTING do
+    if AMayDescend(A.Base) then Exit(True);
   Result:= False;
 end;
 

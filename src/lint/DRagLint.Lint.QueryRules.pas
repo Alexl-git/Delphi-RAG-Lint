@@ -1071,7 +1071,7 @@ var
 begin
   Result:= False;
   if Length(FExcludeAncestors) = 0 then Exit;
-  Cur:= ANode;
+  Cur:= if ANode.IsError then ANode.Parent else ANode; { parser-error: an error is no part of itself }
   while not Cur.IsNull do
   begin
     for Ex in FExcludeAncestors do

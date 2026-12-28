@@ -35,6 +35,11 @@ const
   RULE_SENT_NOT_HANDLED = 'sent-not-handled';
 
 type
+  /// <summary>The findings of one file.</summary>
+  /// <param name="AFile">The file.</param>
+  /// <returns>nil when it has none.</returns>
+  TFileScan = reference to function(const AFile: string): TArray<TLintFinding>;
+
   /// <summary>The checks of lane SONAR-4, callable without a dispatch context.</summary>
   /// <remarks>
   /// Stateless; class methods only. Thread-safe as long as the stores passed in are.
@@ -65,6 +70,12 @@ type
     /// <param name="AProjectPath">The --project file, or ''.</param>
     /// <returns>Every IsConfigFile file directly in one of those folders, each once, sorted; nil when none.</returns>
     class function ConfigFilesBeside(const ASourcePaths: TArray<string>; const AProjectPath: string): TArray<string>; static;
+    /// <summary>Scans the files one by one; a file that cannot be read costs its own findings only (2.12).</summary>
+    /// <param name="AFiles">The files.</param>
+    /// <param name="AScan">The findings of one file, e.g. ScanConfigFile.</param>
+    /// <returns>All findings, in the order of the files.</returns>
+    /// <exception cref="ESettingsUnreadable">A settings file of the run is unreadable.</exception>
+    class function ScanEach(const AFiles: TArray<string>; const AScan: TFileScan): TArray<TLintFinding>; static;
     /// <summary>True for a configuration file or .sql script: lint-all reads those in the folders of the sources, and no
     /// project file names them.</summary>
     /// <param name="APath">Any path; only the name and extension are looked at.</param>
@@ -169,7 +180,8 @@ begin
   Result:= nil;
   if not TFile.Exists(AFile) then
     Exit;
-  if TFile.GetSize(AFile) > MAX_CONFIG_BYTES then
+  var LSize: Int64:= TFile.GetSize(AFile);
+  if (LSize = 0) or (LSize > MAX_CONFIG_BYTES) then { empty: also the file this run's own output is redirected to }
     Exit;
   var LBytes: TBytes:= TSourceFile.ReadAllBytes(AFile);
   var LEnc: TEncoding:= nil;
@@ -197,6 +209,18 @@ begin
     LFiles.Free;
     LDirs.Free;
   end;
+end;
+
+class function TSonar4Checks.ScanEach(const AFiles: TArray<string>; const AScan: TFileScan): TArray<TLintFinding>;
+begin
+  Result:= nil;
+  for var F: string in AFiles do
+    try
+      Result:= Result + AScan(F);
+    except
+      on ESettingsUnreadable do raise; { ends the run }
+      on ESourceUnreadable do ;  // dl:ok empty-on-handler -- REVIEWED 2026-12-28: the shared reader has named the file and set the exit code
+    end;
 end;
 
 class function TSonar4Checks.IsFileBesideSources(const APath: string): Boolean;
@@ -275,8 +299,7 @@ class function TV169Sonar4Rules.CheckProject(const ACtx: TV151ProjectCtx): TArra
 begin
   Result:= nil;
   if ACtx.Wants(RULE_SECRET_IN_CONFIG) then
-    for var LFile: string in TSonar4Checks.ConfigFilesBeside(ACtx.FilePaths, ACtx.ProjectPath) do
-      Result:= Result + TSonar4Checks.ScanConfigFile(LFile);
+    Result:= TSonar4Checks.ScanEach(TSonar4Checks.ConfigFilesBeside(ACtx.FilePaths, ACtx.ProjectPath), TSonar4Checks.ScanConfigFile);
   if (ACtx.CounterpartStore <> nil) and ACtx.Wants(RULE_SENT_NOT_HANDLED) then
     Result:= Result + TSonar4Checks.SentNotHandled(ACtx.Store, ACtx.CounterpartStore);
 end;

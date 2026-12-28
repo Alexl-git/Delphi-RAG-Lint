@@ -434,6 +434,8 @@ type
       /// the shortest cycle through each reference that no reported cycle holds yet (not every ring of a dense graph).
       /// (2.6 IFACECYCLEQNAME26) Classes are told apart by unit and outer class; an interface name is looked up in
       /// the class's own unit, then in its used units, last one first.
+      /// (2.12) A field of type uApi.IFoo, array of IFoo or TList&lt;IFoo&gt; (any container, HeldInterfacesOf) holds IFoo, unless the class
+      /// implements IFoo itself: a node of a tree holds its parts. A form or another component is not kept alive by a reference.
       /// A field declared [weak] / [unsafe] adds no edge. A same-interface wrapper field still
       /// does (indistinguishable from a real cycle by type alone; mark it with dl:ok). Pure AST across all files; no DB.
       /// Never raises.
@@ -1199,6 +1201,7 @@ uses
   System.Math,
   System.Generics.Defaults,
   DRagLint.Lint.InReach,
+  DRagLint.V312.HeldInterfaces, { 2.12: what a field of a type holds, for interface-reference-cycle }
   DRagLint.Lint.OutArgument,
   DRagLint.Lint.RuleGuard,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
@@ -5860,6 +5863,8 @@ type
     Line     : Integer       ;
     Col      : Integer       ;
     Holds    : TArray<string>; { lowercased interface names held via strong fields }
+    Elements : TArray<string>; { those of Holds that are elements of a list or an array }
+    Parent   : string        ; { the first name of the ancestor list }
     Impls    : TArray<string>; { lowercased interface names in the ancestor list }
     UsesUnits: TArray<string>; { lowercased unit names of the uses clauses above the class, in source order }
   end;
@@ -5918,11 +5923,6 @@ var
   Adj      : TArray<TArray<Integer>>                ; { class -> classes that implement an interface it holds, ascending }
   Path     : string                                 ;
 
-  function IsIntfName(const S: string): Boolean;
-  begin
-    Result:= (Length(S) >= 2) and (S[1] = 'I') and CharInSet(S[2], ['A'..'Z']);
-  end;
-
   function LeadIdent(const S: string): string;
   var
     T: string ;
@@ -5976,11 +5976,10 @@ var
 
     { IFACECYCLE25: [weak]/[unsafe] fields hold no strong reference and add no edge. A same-interface wrapper
       field is NOT skipped: static analysis cannot tell a decorator chain from a real cycle (folder/file nodes). }
-    procedure CollectFields(const N: TTSNode; AHolds: TList<string>);
+    procedure CollectFields(const N: TTSNode; AHolds: TList<string>; var AElements: TArray<string>);
     var
       I  : Integer;
       Tn : TTSNode;
-      Nm : string ;
     begin
       if N.IsNull then Exit;
       if N.NodeType = 'declField' then
@@ -5988,11 +5987,17 @@ var
         Tn:= N.ChildByField('type');
         if not Tn.IsNull then
         begin
-          Nm:= LeadIdent(NodeStr(Tn));
-          if IsIntfName(Nm) and not IsWeakField(N) then AHolds.Add(LowerCase(Nm));
+          { 2.12: also uApi.IFoo, array of IFoo and TList<IFoo> }
+          var Elements: TArray<string>;
+          var Held: TArray<string>:= HeldInterfacesOf(NodeStr(Tn), Elements);
+          if (Length(Held) > 0) and not IsWeakField(N) then
+          begin
+            AHolds.AddRange(Held);
+            AElements:= AElements + Elements;
+          end;
         end;
       end;
-      for I:= 0 to N.NamedChildCount - 1 do CollectFields(N.NamedChild(I), AHolds);
+      for I:= 0 to N.NamedChildCount - 1 do CollectFields(N.NamedChild(I), AHolds, AElements);
     end;
 
     { the node of kind AKind that a type declaration's right side is, or holds directly }
@@ -6040,13 +6045,14 @@ var
         Ch:= ACls.Child(I);
         if Ch.NodeType = 'typeref' then
         begin
-          P:= LeadIdent(NodeStr(Ch));
-          if IsIntfName(P) then Nd.Impls:= Nd.Impls + [LowerCase(P)];
+          P:= QualifiedNameOf(NodeStr(Ch));
+          if Nd.Parent = '' then Nd.Parent:= P;
+          if HasInterfaceName(P) then Nd.Impls:= Nd.Impls + [LowerCase(P)];
         end;
       end;
       Holds:= TList<string>.Create;
       try
-        CollectFields(ACls, Holds);
+        CollectFields(ACls, Holds, Nd.Elements);
         Nd.Holds:= Holds.ToArray;
       finally
         Holds.Free;
@@ -6134,17 +6140,54 @@ var
   end; // ExtractFile
 
   { the interface AName means inside class ANode, as 'unit|name': its own unit, else the last used unit that declares it,
-    else the only declaration there is. The bare name when no indexed unit declares it or the choice is open. }
-  function ResolveIntf(const ANode: TCycNode; const AName: string): string;
+    else the only declaration there is. The bare name when no indexed unit declares it or the choice is open. A qualifier that names a
+    unit decides; one that does not is an outer class. }
+  function ResolveIntf(const ANode: TCycNode; const AWritten: string): string;
   var
     Units: TStringList;
   begin
+    var Dot: Integer:= LastDelimiter('.', AWritten);
+    var AName: string:= Copy(AWritten, Dot + 1, MaxInt);
     if not IntfUnits.TryGetValue(AName, Units) then Exit(AName);
+    if Dot > 0 then
+    begin
+      var Qualifier: string:= Copy(AWritten, 1, Dot - 1);
+      for var U: string in Units do
+        if (U = Qualifier) or U.EndsWith('.' + Qualifier) then Exit(U + '|' + AName);
+      if MatchStr(Qualifier, ANode.UsesUnits) then Exit(AWritten); { a unit without a declaration in the index }
+    end;
     if Units.IndexOf(ANode.UnitKey) >= 0 then Exit(ANode.UnitKey + '|' + AName);
     for var I: Integer:= High(ANode.UsesUnits) downto 0 do
       for var U: string in Units do
         if (U = ANode.UsesUnits[I]) or U.EndsWith('.' + ANode.UsesUnits[I]) then Exit(U + '|' + AName); { second form: a unit scope name left out }
     Result:= if Units.Count = 1 then Units[0] + '|' + AName else AName;
+  end;
+
+  { 2.12: a reference to a form or another component does not keep it alive (its own _AddRef counts nothing) }
+  function IsUncounted(const ANode: TCycNode): Boolean;
+  begin
+    var Parent: string:= ANode.Parent;
+    for var Step: Integer:= 1 to 16 do  // dl:ok magic-literal -- a circle of names ends here
+    begin
+      if IsUncountedParent(Parent) then Exit(True);
+      var Next: string:= '';
+      for var Nd: TCycNode in Nodes do
+        if SameText(Nd.NameLow, Parent) then Next:= Nd.Parent;
+      if Next = '' then Exit(False);
+      Parent:= Next;
+    end;
+    Result:= False;
+  end;
+
+  { 2.12: a class that implements IFoo and keeps a list of IFoo is a node of a tree (a filter made of filters): its elements are the
+    parts below it }
+  function IsTreePart(const ANode: TCycNode; const AHeld: string): Boolean;
+  begin
+    Result:= False;
+    if not MatchStr(AHeld, ANode.Elements) then Exit;
+    var Id: string:= ResolveIntf(ANode, AHeld);
+    for var Own: string in ANode.Impls do
+      if ResolveIntf(ANode, Own) = Id then Exit(True);
   end;
 
   procedure BuildEdges;
@@ -6161,6 +6204,8 @@ var
     Targets:= TList<Integer>.Create;
     try
       for var I: Integer:= 0 to Nodes.Count - 1 do
+      begin
+        if (Length(Nodes[I].Impls) = 0) or IsUncounted(Nodes[I]) then Continue;
         for Nm in Nodes[I].Impls do
         begin
           Id:= ResolveIntf(Nodes[I], Nm);
@@ -6171,12 +6216,13 @@ var
           end;
           Lst.Add(I);
         end;
+      end;
       for var I: Integer:= 0 to Nodes.Count - 1 do
       begin
         Targets.Clear;
         for Nm in Nodes[I].Holds do
           { 2.8: a field of a root interface says nothing about the class behind it }
-          if (not MatchStr(Nm, ['iinterface', 'iunknown', 'idispatch'])) and ImplBy.TryGetValue(ResolveIntf(Nodes[I], Nm), Lst) then
+          if (not MatchStr(Copy(Nm, LastDelimiter('.', Nm) + 1, MaxInt), ['iinterface', 'iunknown', 'idispatch'])) and not IsTreePart(Nodes[I], Nm) and ImplBy.TryGetValue(ResolveIntf(Nodes[I], Nm), Lst) then
             for var B: Integer in Lst do
               { a self-reference is not a cycle; 2.11: nor is one to the same class in another copy of the unit (a version folder) }
               if (B <> I) and not (SameText(Nodes[B].Disp, Nodes[I].Disp) and SameText(Nodes[B].UnitDisp, Nodes[I].UnitDisp))
