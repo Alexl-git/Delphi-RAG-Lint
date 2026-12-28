@@ -18,6 +18,24 @@ Since 2.11 a push button, a tool button, a menu item and a bar button belong to 
 shows a text of its own (`Lines.Strings`), a control that is `ReadOnly`, and a control that the form file hides or
 switches off (that is `dfm-control-never-on`).
 
+A review you wrote before 2.11 stays valid: `// dl:ok unconnected-control@<hash>` (or `// drag-lint:ignore unconnected-control`)
+on the field of a button or a menu item also covers `command-does-nothing`. It is checked like every mark: with a wrong hash it is
+stale, on a button that works it is unused, and a mark that names `command-does-nothing` on the same line goes first. The other way
+round does not hold. A setting or a baseline that names `unconnected-control` does not cover the new rule.
+
+What no rule reports any more, measured on 25 sets of source: of 2141 findings that `unconnected-control` had, 1021 are still its
+own, 730 are findings of `command-does-nothing`, and 390 (316 different ones) are gone:
+
+| Why it is silent now | Different findings |
+|---|---|
+| a bar item that no bar and no menu shows | 88 |
+| a memo or rich edit with a text of its own | 62 |
+| hidden in the form file | 61 |
+| a button or menu item in a form where no command works: a drawing, a sample, a form wired by a framework | 58 |
+| an input control that is grey, a grey menu item without a handler | 34 |
+| `ReadOnly` | 12 |
+| a menu item with `AutoCheck` | 1 |
+
 Reports an input control of a class with a default event -- bar edits (TdxBarCombo, TdxBarEdit), check and radio boxes and groups, edits, memos, combos, list boxes,
 spin edits, track bars, date pickers and their DevExpress `Tcx*` counterparts -- and since 1.68
 list and tree views (TListView, TTreeView, TcxListView, TcxTreeView), string / draw grids,

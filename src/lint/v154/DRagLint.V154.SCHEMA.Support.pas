@@ -115,6 +115,7 @@ function CheckForm(const ACtx: TV151FileCtx; const AFacts: ISchemaFacts): TArray
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils
   , System.IOUtils
   , System.StrUtils
@@ -595,8 +596,8 @@ begin
     'JOIN dfm_properties k ON k.file_id = o.file_id AND k.object_ordinal = o.ordinal AND k.name = ''FieldKind'' AND k.value_text <> ''fkData'' ' +
     'WHERE o.parent_name = :p COLLATE NOCASE');
   try
-    Query.ParamByName('n').AsString:= AField;
-    Query.ParamByName('p').AsString:= AData.Dfm.Name;
+    BindText(Query.ParamByName('n'), AField);
+    BindText(Query.ParamByName('p'), AData.Dfm.Name);
     Query.Open;
     Result:= Query.Fields[0].AsInteger > 0;
   finally
@@ -1220,9 +1221,9 @@ begin
     'LEFT JOIN refs m ON m.id = rr.ref_id WHERE s.kind = ''field'' AND s.name = :n COLLATE NOCASE AND c.name = :c COLLATE NOCASE ' +
     'AND f.path = :p COLLATE NOCASE');
   try
-    Query.ParamByName('n').AsString:= ADataset;
-    Query.ParamByName('c').AsString:= ARoot;
-    Query.ParamByName('p').AsString:= APas;
+    BindText(Query.ParamByName('n'), ADataset);
+    BindText(Query.ParamByName('c'), ARoot);
+    BindText(Query.ParamByName('p'), APas);
     Query.Open;
     Result:= not Query.Eof;
     while Result and (not Query.Eof) do
@@ -1251,7 +1252,7 @@ begin
     { a descendant form with its own SQL }
     Query.SQL.Text:= 'SELECT COUNT(*) FROM dfm_objects o JOIN dfm_properties p ON p.file_id = o.file_id AND p.object_ordinal = o.ordinal ' +
       'WHERE o.name = :n COLLATE NOCASE AND o.obj_kind = ''inherited'' AND p.name IN (''SQL.Strings'', ''CommandText.Strings'', ''CommandText'', ''TableName'')';
-    Query.ParamByName('n').AsString:= ADataset;
+    BindText(Query.ParamByName('n'), ADataset);
     Query.Open;
     Result:= Query.Fields[0].AsInteger = 0;
     Query.Close;

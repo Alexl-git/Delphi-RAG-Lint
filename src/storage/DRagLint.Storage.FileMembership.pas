@@ -472,6 +472,7 @@ function DlOnlyActive: Boolean;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   Winapi.Windows { GetLongPathName: DbMembership's 8.3 fallback (#26); first, so SysUtils wins on shared names }
   , System.SysUtils
   , System.Classes
@@ -632,6 +633,7 @@ begin
   AConn.Params.Values['Synchronous']:= 'Normal';
   ArmBusyTimeout(AConn, ABusyTimeoutMs);
   AConn.FormatOptions.StrsTrim:= False; { O5: fetch 'OGP  ' as stored, never trimmed }
+  AConn.Params.Values['StringFormat']:= 'Unicode';  { a VARCHAR column (field repository) is read as UTF-16, not in the ANSI code page }
   AConn.LoginPrompt:= False;
   AConn.Connected  := True;
   AConn.ExecSQL('PRAGMA query_only = ON'); { reject every write on this handle }
@@ -975,9 +977,9 @@ begin
             TInterlocked.Increment(GMembershipScans);
             var WantLong: string:= LongPathForLookup(NP);
             Q.SQL.Text:= 'SELECT path FROM files WHERE path LIKE :n ESCAPE ''!''';
-            Q.ParamByName('n').AsString:= '%' +
+            BindText(Q.ParamByName('n'), '%' +
               StringReplace(StringReplace(StringReplace(ExtractFileName(NP), '!', '!!', [rfReplaceAll]),
-                '%', '!%', [rfReplaceAll]), '_', '!_', [rfReplaceAll]);
+                '%', '!%', [rfReplaceAll]), '_', '!_', [rfReplaceAll]));
             Q.Open;
             while (not Found) and not Q.Eof do
             begin

@@ -86,6 +86,7 @@ function DoExport(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
@@ -738,17 +739,17 @@ begin
     'SELECT :fid, :rp, :code, :sev, :ln, :cn, :msg, :t WHERE NOT EXISTS (SELECT 1 FROM compiler_findings ' +
     'WHERE raw_path = :rp AND code = :code AND line_no IS :ln AND col_no IS :cn AND message = :msg)';
     Q.Params.ParamByName('fid' ).DataType:= ftLargeint;
-    Q.Params.ParamByName('rp'  ).DataType:= ftString;
-    Q.Params.ParamByName('code').DataType:= ftString;
-    Q.Params.ParamByName('sev' ).DataType:= ftString;
+    Q.Params.ParamByName('rp'  ).DataType:= ftWideString;
+    Q.Params.ParamByName('code').DataType:= ftWideString;
+    Q.Params.ParamByName('sev' ).DataType:= ftWideString;
     Q.Params.ParamByName('ln'  ).DataType:= ftInteger;
     Q.Params.ParamByName('cn'  ).DataType:= ftInteger;
-    Q.Params.ParamByName('msg' ).DataType:= ftString;
+    Q.Params.ParamByName('msg' ).DataType:= ftWideString;
     Q.Params.ParamByName('t'   ).DataType:= ftLargeint;
     FileQ.Connection:= Conn;
     FileQ.Sql.Text:= 'SELECT id FROM files WHERE path = :p OR ' + '  path LIKE :p2 ORDER BY (path = :p) DESC, path COLLATE NOCASE LIMIT 1';
-    FileQ.Params.ParamByName('p' ).DataType:= ftString;
-    FileQ.Params.ParamByName('p2').DataType:= ftString;
+    FileQ.Params.ParamByName('p' ).DataType:= ftWideString;
+    FileQ.Params.ParamByName('p2').DataType:= ftWideString;
 
     ImportedAt:= NowUnixUtc;
     Lines:= TSourceFile.ReadAllLines(LogPath);
@@ -835,8 +836,8 @@ begin
     Sql:= 'SELECT code, severity, raw_path, line_no, col_no, message ' + 'FROM compiler_findings ' + Where + ' ORDER BY raw_path, line_no LIMIT 500';
     Q.Connection:= Conn;
     Q.Sql.Text:= Sql;
-    if AArgs.Name <> '' then Q.ParamByName('code').AsString:= UpperCase(AArgs.Name);
-    if AArgs.Rule <> '' then Q.ParamByName('sev').AsString:= LowerCase(AArgs.Rule);
+    if AArgs.Name <> '' then BindText(Q.ParamByName('code'), UpperCase(AArgs.Name));
+    if AArgs.Rule <> '' then BindText(Q.ParamByName('sev'), LowerCase(AArgs.Rule));
     Q.Open;
     Rows:= 0;
     var LRaw_pathField := Q.FieldByName('raw_path');

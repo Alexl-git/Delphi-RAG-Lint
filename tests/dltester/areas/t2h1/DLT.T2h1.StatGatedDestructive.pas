@@ -1,6 +1,6 @@
 unit DLT.T2h1.StatGatedDestructive;
 
-/// <summary>The stat-gated-destructive rule fires on the four positive shapes (append-else-rewrite, short-circuit delete, filename-append writer, exists-then-delete) and stays silent on the seven negatives (read, guard clause, act-and-read-error, create-not-append, stream overload, block branch, size capture), and is in the rule catalog, enabled by default, severity warning.</summary>
+/// <summary>The stat-gated-destructive rule fires on the three positive shapes (append-else-rewrite, short-circuit delete, filename-append writer) and stays silent on the eight negatives (exists-then-delete, which a failed stat only skips (2.11), read, guard clause, act-and-read-error, create-not-append, stream overload, block branch, size capture), and is in the rule catalog, enabled by default, severity warning.</summary>
 /// <remarks>Twin of tests\autotest\run_stat_gated_destructive.ps1 (15 tests, same expectations). The positives are trivially red, so the negatives carry the guard; N7 pins the retirement of pattern 3. The runs happen once, in the fixture set-up; category t2h1.</remarks>
 
 interface
@@ -114,9 +114,9 @@ begin
         Fired:= Fired + RoutineOf(Src, StrToInt(M.Groups[1].Value)) + ',';
       end;
     end;
-    for var P: string in ['P1_AppendElseRewrite', 'P2_ShortCircuit', 'P4_FilenameAppendWriter', 'P5_ExistsThenDelete'] do
+    for var P: string in ['P1_AppendElseRewrite', 'P2_ShortCircuit', 'P4_FilenameAppendWriter'] do
       FRec.Add(P, Fired.Contains(',' + P + ','), P + ' did not fire; fired in ' + Fired);
-    for var N: string in ['N1_ExistsThenRead', 'N2_GuardClause', 'N3_ActAndReadError', 'N4_CreateNotAppend', 'N5_StreamOverload',
+    for var N: string in ['P5_ExistsThenDelete', 'N1_ExistsThenRead', 'N2_GuardClause', 'N3_ActAndReadError', 'N4_CreateNotAppend', 'N5_StreamOverload',
       'N6_BlockBranch', 'N7_SizeCaptureIsNotDestructive'] do
       FRec.Add(N, not Fired.Contains(',' + N + ','), N + ' fired (false positive); fired in ' + Fired);
     Fx.OutOnly:= True;

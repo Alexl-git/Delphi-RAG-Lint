@@ -407,6 +407,8 @@ function ColumnsNotHeld(pCatalog: TSqlCatalog; pSet: TSqlTableSet; const pTable:
 begin
   Result:= [];
   var Tbl:= pSet.Table(pTable);
+  if Tbl = nil then
+    Exit(pCols);
   for var C in pCols do
     if not Tbl.IsColumn(C) and not SqlColumnState(pCatalog, pSet, pTable, C, TServerSqlHit.None, '').IsColumn then
       Result:= Result + [C];

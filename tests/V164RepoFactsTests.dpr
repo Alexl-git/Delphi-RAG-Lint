@@ -34,6 +34,7 @@ uses
   DRagLint.Storage.SQLite,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.Exceptions,
+  DRagLint.Sql.WideBind in '..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.V164.RepoFacts in '..\src\lint\v164\DRagLint.V164.RepoFacts.pas',
   DRagLint.Analysis.Purity in '..\src\analysis\DRagLint.Analysis.Purity.pas',
   DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',

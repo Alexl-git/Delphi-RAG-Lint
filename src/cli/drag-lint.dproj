@@ -610,6 +610,7 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.DatasetFields.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.OwnedProperty.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.ScanRules.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.SelfCopy.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.SilentEvent.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.SwappedArguments.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.CallFacts.pas"/>
@@ -816,6 +817,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EventGen.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupTier.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupFacts.pas"/>
+        <DCCReference Include="..\sql\DRagLint.Sql.WideBind.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.V163Facts.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupTables.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupSource.pas"/>
@@ -930,6 +932,8 @@
         <DCCReference Include="DRagLint.CLI.HappensBefore.pas"/>
         <DCCReference Include="DRagLint.CLI.MapReport.pas"/>
         <DCCReference Include="DRagLint.CLI.FontReport.pas"/>
+        <DCCReference Include="DRagLint.CLI.ComponentReport.pas"/>
+        <DCCReference Include="DRagLint.CLI.ScaffoldUsed.pas"/>
         <DCCReference Include="DRagLint.CLI.CodeMap.pas"/>
         <DCCReference Include="..\charts\DRagLint.CodeMap.Model.pas"/>
         <DCCReference Include="..\charts\DRagLint.CodeMap.Store.pas"/>
@@ -957,6 +961,11 @@
         <DCCReference Include="DRagLint.CLI.RoutineHistory.pas"/>
         <DCCReference Include="DRagLint.CLI.RepairOrder.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Fonts.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.Components.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ComponentCode.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ComponentFit.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ComponentTable.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ScaffoldUsed.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsHtml.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsInstalled.pas"/>
@@ -1338,6 +1347,9 @@
     <DCCReference Include="..\charts\DRagLint.Charts.Q.ValueFlow.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.FormA.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.Shim.pas"/>
+    <DCCReference Include="..\charts\DRagLint.Charts.Trace.Payload.pas"/>
+    <DCCReference Include="..\charts\DRagLint.Charts.CallCond.pas"/>
+    <DCCReference Include="..\charts\DRagLint.Charts.Trace.Branches.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.Anchor.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.Calc.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.Walk.pas"/>

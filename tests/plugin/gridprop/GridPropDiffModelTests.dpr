@@ -23,6 +23,7 @@ uses
   DRagLint.Core.FormText in '..\..\..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.FieldRepo.DfmWrite in '..\..\..\src\sql\DRagLint.FieldRepo.DfmWrite.pas',
   DRagLint.FieldRepo.GridCopy in '..\..\..\src\sql\DRagLint.FieldRepo.GridCopy.pas',
+  DRagLint.Sql.WideBind in '..\..\..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.FieldRepo.GridModel in '..\..\..\src\sql\DRagLint.FieldRepo.GridModel.pas',
   DRagLint.FieldRepo.GridWrite.Untangle in '..\..\..\src\sql\DRagLint.FieldRepo.GridWrite.Untangle.pas',
   DRagLint.FieldRepo.GridWrite in '..\..\..\src\sql\DRagLint.FieldRepo.GridWrite.pas',

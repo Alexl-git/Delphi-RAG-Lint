@@ -84,6 +84,7 @@ procedure SaveTextSizes(pRepo: TFDConnection; const pPlan: TModuleImportPlan; co
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.StrUtils,
   System.Math,
@@ -264,7 +265,7 @@ end;
 
 function CountOf(pRepo: TFDConnection; const pSql, pArg: string): Integer;
 begin
-  Result := pRepo.ExecSQLScalar(pSql, [pArg]);
+  Result := ScalarWide(pRepo, pSql, [pArg]);
 end;
 
 { the DL_DOMAINS row; False when there is none }
@@ -276,7 +277,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
-    VQuery.Open('SELECT * FROM ' + QuoteRepoIdent(REPO_TABLE_DOMAINS) + ' WHERE "DOMAIN_NAME" = :D', [pName]);
+    OpenWide(VQuery, 'SELECT * FROM ' + QuoteRepoIdent(REPO_TABLE_DOMAINS) + ' WHERE "DOMAIN_NAME" = :D', [pName]);
     Result := not VQuery.Eof;
     if not Result then
       Exit;
@@ -325,7 +326,7 @@ begin
     VQuery.Connection := pRepo;
     for var VTable: TModuleImportTable in pPlan.Tables do
     begin
-      VQuery.Open('SELECT "FIELD_NAME", "DOMAIN_NAME" FROM ' + QuoteRepoIdent(FIELDS_TABLE) +
+      OpenWide(VQuery, 'SELECT "FIELD_NAME", "DOMAIN_NAME" FROM ' + QuoteRepoIdent(FIELDS_TABLE) +
         ' WHERE "TABLE_NAME" = :T AND COALESCE("DOMAIN_NAME", '''') <> ''''', [VTable.Name]);
       while not VQuery.Eof do
       begin
@@ -378,7 +379,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
-    VQuery.Open('SELECT DISTINCT "TABLE_NAME" FROM ' + QuoteRepoIdent(FIELDS_TABLE) + ' WHERE "DOMAIN_NAME" = :D ' +
+    OpenWide(VQuery, 'SELECT DISTINCT "TABLE_NAME" FROM ' + QuoteRepoIdent(FIELDS_TABLE) + ' WHERE "DOMAIN_NAME" = :D ' +
       'ORDER BY 1', [pSize.Name]);
     while not VQuery.Eof do
     begin
@@ -478,7 +479,7 @@ begin
   if pValue <> '' then
     SetRepoMeta(pRepo, pKey, pValue)
   else
-    pRepo.ExecSQL('DELETE FROM ' + QuoteRepoIdent(REPO_META_TABLE) + ' WHERE "META_KEY" = :K', [pKey]);
+    ExecWide(pRepo, 'DELETE FROM ' + QuoteRepoIdent(REPO_META_TABLE) + ' WHERE "META_KEY" = :K', [pKey]);
 end;
 
 procedure SaveTextSizes(pRepo: TFDConnection; const pPlan: TModuleImportPlan; const pMerged: TArray<TImportTextSize>);

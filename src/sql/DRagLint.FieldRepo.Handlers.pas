@@ -438,6 +438,7 @@ function PlanMaxLen(pRepo: TFDConnection; const pFile, pTable: string): TFrhPlan
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.StrUtils,
   System.Math,
   System.Generics.Collections,
@@ -864,7 +865,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
-    VQuery.Open(SQL_BODIES, [pTable]);
+    OpenWide(VQuery, SQL_BODIES, [pTable]);
     while not VQuery.Eof do
     begin
       AddRowBodies(VQuery, Result);
@@ -1637,7 +1638,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
-    VQuery.Open(SQL_FIELDS, [pTable]);
+    OpenWide(VQuery, SQL_FIELDS, [pTable]);
     while not VQuery.Eof do
     begin
       VColumn.Column := VQuery.Fields[0].AsString;

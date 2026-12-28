@@ -648,7 +648,7 @@ begin
   if FCodeOps <> nil then Exit;
   FCodeOps:= TDictionary<string, TArray<TDmCodeOp>>.Create;
   var Rows: TObjectList<TIndexRow>:= FIndex.Query('SELECT f.path AS path, r.start_line AS ln, r.name_text AS op, ' +
-    'r.receiver_text AS recv FROM refs r JOIN files f ON f.id = r.file_id WHERE r.kind = ''call'' AND r.name_text IN (' +
+    'r.receiver_text AS recv FROM refs r JOIN files f ON f.id = r.file_id WHERE ' + TChartsIndex.CallRefSql('r') + ' AND r.name_text IN (' +
     SqlList(CODE_OPS) + ') AND r.receiver_text IS NOT NULL AND r.receiver_text <> '''' ORDER BY f.path, r.start_line');
   try
     for var R: TIndexRow in Rows do

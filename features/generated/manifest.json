@@ -1,7 +1,7 @@
 {
   "product": "2.11.0",
-  "extractor": "2.10.0",
-  "resolver": "2.10.0",
+  "extractor": "2.11.0",
+  "resolver": "2.11.0",
   "schema": 30,
   "groups": [
     {
@@ -5931,7 +5931,7 @@
         {
           "type": "cli",
           "verb": "wiki",
-          "usage": "drag-lint wiki --term \"<phrase>\" | --list | --check [--json] [--db <file.sqlite>] (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\wiki\\Wiki-Blocks-Authoring.md)",
+          "usage": "drag-lint wiki --term \"<phrase>\" | --list | --check [--json] [--db <file.sqlite>] (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\Wiki-Blocks-Authoring.md beside the program)",
           "flags": [
             {
               "name": "--term"
@@ -5951,7 +5951,7 @@
             }
           ],
           "helpOrder": 54,
-          "help": ["  drag-lint wiki --term \"<phrase>\" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\wiki\\Wiki-Blocks-Authoring.md)"]
+          "help": ["  drag-lint wiki --term \"<phrase>\" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\Wiki-Blocks-Authoring.md beside the program)"]
         }
       ],
       "audience": "both",
@@ -10993,7 +10993,7 @@
       "summary": "Reports an event nobody calls, an Assign that leaves out a property, a property that replaces an owned object, swapped arguments and an unknown dataset field",
       "intro": "Read this to see what the five rules report, what keeps each of them silent, and what they found in real code.",
       "help": {
-        "what": "Five lint rules without an automatic fix; all run in lint-all only, because they need every use of a property, a field or a routine. ON: event-never-fired, assign-misses-property. OFF: property-replaces-owned-object, arguments-in-swapped-order, dataset-field-unknown.",
+        "what": "Five lint rules without an automatic fix; all run in lint-all only, because they need every use of a property, a field or a routine. ON: event-never-fired, assign-misses-property. OFF: property-replaces-owned-object, arguments-in-swapped-order, dataset-field-unknown. The older rule self-assignment uses the same data in lint-all and also finds a property and its own field of one object, for example inside with.",
         "when": "The two that are on need no setting. Use arguments-in-swapped-order once after you changed the order of parameters. Use dataset-field-unknown on a program with fields from the Fields Editor.",
         "example": "drag-lint lint-all --db App.sqlite --rule event-never-fired",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. --json prints the findings as JSON."
@@ -11018,7 +11018,7 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
         "build": "2.10.0",
         "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
@@ -24864,7 +24864,7 @@
         {
           "type": "cli",
           "verb": "wiki",
-          "usage": "drag-lint wiki --term \"<phrase>\" | --list | --check [--json] [--db <file.sqlite>] (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\wiki\\Wiki-Blocks-Authoring.md)",
+          "usage": "drag-lint wiki --term \"<phrase>\" | --list | --check [--json] [--db <file.sqlite>] (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\Wiki-Blocks-Authoring.md beside the program)",
           "flags": [
             {
               "name": "--term",
@@ -29944,14 +29944,14 @@
         "what": "`drag-lint convert-scaffold --from <FromType> --to <ToType> --db PATH` writes a valid starting conversion-rules book from the real property trees of both classes: a concrete `#link` where exactly one source property matches by leaf name and type, `???` where it is ambiguous, and DROPPED notes for source properties that have no target.",
         "when": "Use it when you begin a new component conversion and would otherwise type every `#link` by hand. Edit the generated book in ConvRulesEditor, check it with convert-validate and then run convert-apply.",
         "example": "```text\ndrag-lint convert-scaffold --from Vcl.StdCtrls.TEdit --to Vcl.StdCtrls.TMemo --output books\\edit-memo.txt --depth 1 --db C:\\drag-lint-index\\library-Win32-D13.sqlite\n```\n\nprints `Wrote books\\edit-memo.txt`; the file starts `#convert Vcl.StdCtrls.TEdit -> Vcl.StdCtrls.TMemo` and holds concrete links such as `#link Alignment <- Alignment`, and for a property with several candidate paths `#link Align <- ???` followed by a `#note candidates: ...` line to pick from.",
-        "flags": "`--from` and `--to` name the classes; `--db PATH` (repeatable) must index both. `--output <file>` chooses the book (default stdout). `--surface dfm|pas` sets the target bar: `dfm` uses published properties only, `pas` also public ones. `--depth N` (or the `--rules` book's `#depth N`, else 5) expands nested properties. `--rules <file>` seeds from an existing book, and `--progress-interval S` prints progress."
+        "flags": "`--from` and `--to` name the classes; `--db PATH` (repeatable) must index both. `--output <file>` chooses the book (default stdout). `--only-used` with `--project` keeps only the properties your forms and code use. `--surface dfm|pas` sets the target bar: `dfm` uses published properties only, `pas` also public ones. `--depth N` (or the `--rules` book's `#depth N`, else 5) expands nested properties. `--rules <file>` seeds from an existing book, and `--progress-interval S` prints progress."
       },
       "wikiPage": "convert-scaffold",
       "surfaces": [
         {
           "type": "cli",
           "verb": "convert-scaffold",
-          "usage": "drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...] (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --progress-interval S: see PROGRESS below)",
+          "usage": "drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...] (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm does not go below Parent, HostDockSite, Canvas and ActionLink, --all-paths does; --progress-interval S: see PROGRESS below)",
           "flags": [
             {
               "name": "--from",
@@ -29967,6 +29967,19 @@
               "name": "--output",
               "arg": "<file>",
               "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
+            },
+            {
+              "name": "--only-used",
+              "summary": "write rules only for the properties that the form files and the code of the project set or read."
+            },
+            {
+              "name": "--project",
+              "arg": "<x.dproj>",
+              "summary": "the project --only-used reads (.dproj, .dpr or .dpk); default: the project of the first --db."
+            },
+            {
+              "name": "--all-paths",
+              "summary": "for form files, also list what is below Parent, HostDockSite, Canvas and ActionLink, which no form file can set."
             },
             {
               "name": "--surface",
@@ -29994,12 +30007,16 @@
             }
           ],
           "helpOrder": 93,
-          "help": ["  drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...]   (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --progress-interval S: see PROGRESS below)", "    PROGRESS (proptree, convert-scaffold): --progress-interval S (whole seconds; default 0 = OFF) writes one JSON line to STDERR at most every S seconds while the tree is built -- {\"progress\":{\"elapsed_s\":12.3,\"verb\":\"proptree\",\"class\":\"<qname>\",\"depth\":2,\"max_depth\":5,\"classes_done\":41,\"classes_queued\":7,\"nodes\":3114}} -- stdout is unchanged; S not decimal digits (x, -1, +3) or missing exits 2; every stderr line is flushed BEFORE the stdout document, which is written in one piece (a merged pipe reads notes, then the whole document); convert-apply / convert-validate reject --progress-interval as an unknown argument (exit 3) -- convert-apply takes --progress instead (1.33.0: one line per finished unit, see convert-apply); cancel = kill the process (the default write-back is kill-safe: each memoized type is its own SQLite statement)"]
+          "help": ["  drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...]   (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm does not go below Parent, HostDockSite, Canvas and ActionLink, --all-paths does; --progress-interval S: see PROGRESS below)", "    PROGRESS (proptree, convert-scaffold): --progress-interval S (whole seconds; default 0 = OFF) writes one JSON line to STDERR at most every S seconds while the tree is built -- {\"progress\":{\"elapsed_s\":12.3,\"verb\":\"proptree\",\"class\":\"<qname>\",\"depth\":2,\"max_depth\":5,\"classes_done\":41,\"classes_queued\":7,\"nodes\":3114}} -- stdout is unchanged; S not decimal digits (x, -1, +3) or missing exits 2; every stderr line is flushed BEFORE the stdout document, which is written in one piece (a merged pipe reads notes, then the whole document); convert-apply / convert-validate reject --progress-interval as an unknown argument (exit 3) -- convert-apply takes --progress instead (1.33.0: one line per finished unit, see convert-apply); cancel = kill the process (the default write-back is kill-safe: each memoized type is its own SQLite statement)"]
         }
       ],
       "audience": "both",
       "requires": ["index"],
       "questions": [
+        {
+          "ask": "Create a rules book with only the properties my project uses",
+          "command": "drag-lint convert-scaffold --from <FromType> --to <ToType> --only-used --project <App.dproj> --output <book.rules>"
+        },
         {
           "ask": "Create a starter rules book from TOldGrid to TNewGrid",
           "command": "drag-lint convert-scaffold --from <FromType> --to <ToType> --output <book.rules> --db <file.sqlite>"
@@ -30015,10 +30032,10 @@
         "by": "CONVERTER"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "3963e11d95daca2243f41d0d4ef6674f76772d307448179669765cdc7bb85b1d"
+        "build": "2.10.0",
+        "surfaceHash": "cdd6aeb777ef1510aae190e86698e854f16a480e4b15b05005ed76007fa58dcc"
       }
     },
     {
@@ -32053,6 +32070,115 @@
         "by": "ENGINE",
         "build": "2.8.0",
         "surfaceHash": "539a09a350c1d817d0399d15d8cbeee6d55d366abb98f4ac62ddef3918673786"
+      }
+    },
+    {
+      "id": "component-report",
+      "title": "component-report",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.11.0",
+      "summary": "Counts the components on the forms by class, library or unit, with the properties really set, and checks whether another class can take their place",
+      "intro": "Read this before you replace a component library, move an old project to a new Delphi, or remove a package. component-report reads the text and binary form files of a project and lists every component class with its number of components and forms, the properties and events that are set, and the classes created only in code. With --fit it names each used property and event that another class does not have.",
+      "help": {
+        "what": "`drag-lint component-report --project <x.dproj>` lists the component classes on the forms: how many components, in how many forms, which properties the form files set and how often, which events are wired, and what the code sets, reads and creates. `--fit <class>` compares the used properties with another class.",
+        "when": "Use it before you replace a component or a library, to see how much is really used and what the new class cannot take over.",
+        "example": "```text\ndrag-lint component-report --project App.dpr --class TSpeedButton --fit cxButtons.TcxButton\n```\n\nlists the properties and events that the forms and the code of App use on TSpeedButton, and which of them TcxButton does not have. Exit code 1 means that something does not fit.",
+        "flags": "Give `--project` (a .dproj, .dpr or .dpk), `--db <index>` or `--root <folder>`. `--class A,B` limits the classes; `--by-library` and `--by-unit` group them; `--units` lists units of the uses clauses that give no component and no type; `--places` adds every place; `--json` and `--output <file>` are for scripts."
+      },
+      "wikiPage": "component-report",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "component-report",
+          "usage": "drag-lint component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json] [--output <file>]",
+          "flags": [
+            {
+              "name": "--project",
+              "arg": "<x.dproj|x.dpr|x.dpk>",
+              "summary": "the project whose own forms and units are read; a .dpr needs no .dproj."
+            },
+            {
+              "name": "--root",
+              "arg": "<folder>",
+              "summary": "read every form file below a folder instead of a project."
+            },
+            {
+              "name": "--db",
+              "arg": "<file.sqlite>",
+              "summary": "the project index, and after it more indexes; without --project the form files are those the index names."
+            },
+            {
+              "name": "--library-db",
+              "arg": "<file.sqlite|none>",
+              "summary": "the library index for units, libraries and --fit; none = work without one."
+            },
+            {
+              "name": "--class",
+              "arg": "<A,B>",
+              "summary": "only these classes, with all their properties."
+            },
+            {
+              "name": "--by-library",
+              "summary": "group the classes by the library their unit belongs to."
+            },
+            {
+              "name": "--by-unit",
+              "summary": "group the classes by their unit."
+            },
+            {
+              "name": "--units",
+              "summary": "list the units of the uses clauses that give a unit no component and no type."
+            },
+            {
+              "name": "--places",
+              "summary": "add every place: file, line, component and handler."
+            },
+            {
+              "name": "--fit",
+              "arg": "<class>",
+              "summary": "check whether this class has the used properties and events of the classes given with --class."
+            },
+            {
+              "name": "--json",
+              "summary": "print the result as JSON (schema component-report/1) for scripts and agents."
+            },
+            {
+              "name": "--output",
+              "arg": "<file>",
+              "summary": "write to a file instead of stdout."
+            }
+          ],
+          "helpOrder": 142,
+          "help": ["  drag-lint component-report   (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json] [--output <file>]", "                               which components are on the forms: per class the number of components and forms, the properties the form files set and how often,", "                               the events with a handler, what the code sets and reads, and components created only in code (read-only)", "                               Reads text and binary .dfm files; a .dpr needs no .dproj (Delphi 5). In a descendant form a property counts where it is set; blocks that", "                               only change an inherited component are counted apart. The form files need no index; code, unit and library do, and what an index", "                               would have told is listed under `not known`.", "                               --class limits the classes and shows all their properties; --by-library / --by-unit group them; --places adds path:line.", "                               --units lists units of the uses clauses that give a unit no component and no type (a routine, a constant or start-up code may need them).", "                               --fit <class> (with --class) compares each used property and event with that class: not there, not published, an event with other", "                               parameters, or another type. --json has the schema component-report/1.", "                               Exit 0 = written (with --fit: all of it fits); 1 = --fit found something that does not fit; 2 = usage, or an index or class not found; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which components of a library does my application use, and how much of them?",
+          "command": "drag-lint component-report --project <App.dproj> --by-library"
+        },
+        {
+          "ask": "What do I lose when I replace TBitBtn with TcxButton?",
+          "command": "drag-lint component-report --project <App.dproj> --class TBitBtn --fit cxButtons.TcxButton"
+        },
+        {
+          "ask": "Which units in my uses clauses give no component and no type?",
+          "command": "drag-lint component-report --project <App.dproj> --units"
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-27",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-28",
+        "by": "ENGINE",
+        "build": "2.11.0",
+        "surfaceHash": "233c1d52efb16997ba23e149bc01e1d794ae4de0473b01c76694174f843721fd"
       }
     },
     {
@@ -36380,9 +36506,9 @@
       "summary": "Draw where an edited field goes, client to server to column and back: ask round-trip --mode data-flow",
       "intro": "Read this when the full round-trip chart is too large to follow. The same report is drawn with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing.",
       "help": {
-        "what": "`drag-lint ask round-trip --target <Form>.<Control> --mode data-flow` draws the round-trip trace of an edited field (client to server to column and back) with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing. The boxes stand in the lanes client, pipe, server and database; START marks the control, the way there (SAVE) and the way back (LOAD) are drawn in two kinds of line with a legend (2.10). `--mode full` (the default) draws every step; the text answer is the same in both modes.",
+        "what": "`drag-lint ask round-trip --target <Form>.<Control> --mode data-flow` draws the round-trip trace of an edited field (client to server to column and back) with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing. The boxes stand in the lanes client, pipe, server and database; START marks the control, the way there (SAVE) and the way back (LOAD) are drawn in two kinds of line with a legend (2.10). A step that runs only under a condition says `only when ...`, a side branch has a dashed frame, and what the literal keys of the request rule out is left out with one note (2.11). `--mode full` (the default) draws every step; the text answer is the same in both modes.",
         "when": "Use it when the full round-trip chart is too large to follow and you want the data path alone.",
-        "example": "```text\ndrag-lint ask round-trip --target TOrderForm.edQty --mode data-flow --project App.dproj --out-root charts\n```\n\nwrites the data-flow diagram of where an edit of `edQty` goes and where it comes back from, beside the text answer. It reads the CLIENT, SERVER and SQL-script indexes of the application: with no entry for the project in `charts\\report-pairs.json` it stops with `ask-report: round-trip also reads the SERVER index and the SQL-script index ... add one` (exit 2; not run further here, drag-lint has no such pair).",
+        "example": "```text\ndrag-lint ask round-trip --target TOrderForm.edQty --mode data-flow --project App.dproj --out-root charts\n```\n\nwrites the data-flow diagram of where an edit of `edQty` goes and where it comes back from, beside the text answer. A program that talks to the database itself needs only its own index; a client with a server also needs the server index (`--server-db`, or a pair in `report-pairs.json`).",
         "flags": "`--target <Form>.<Control>` the control to trace; `--mode full|data-flow` the picture; `--project`, `--db` and the related index options (`--server-db`, `--sql-db`, `--counterpart-db`) say which indexes to read; `--depth N` and `--cap N` bound the trace; `--out-root <folder>` where charts are written; `--allow-stale` accepts an old index."
       },
       "wikiPage": "round-trip-data-flow",
@@ -38541,7 +38667,7 @@
         {
           "type": "cli",
           "verb": "ide-release",
-          "usage": "drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json] (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- build\\stage-engine.ps1 kills the running holder and retries. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)",
+          "usage": "drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json] (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- drag-lint shutdown --all --wait 30 stops the engines that run. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)",
           "flags": [
             {
               "name": "--seconds",
@@ -38571,7 +38697,7 @@
             }
           ],
           "helpOrder": 52,
-          "help": ["  drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json]   (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- build\\stage-engine.ps1 kills the running holder and retries. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)"]
+          "help": ["  drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json]   (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- drag-lint shutdown --all --wait 30 stops the engines that run. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)"]
         }
       ],
       "audience": "both",

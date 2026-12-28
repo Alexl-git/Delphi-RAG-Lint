@@ -16,10 +16,12 @@ type
     FLater: TStringList;
     FReadOnly: TStringList;
     FKept: TStringList;
+    FMarks: TStringList;
     FOwnsMaybe: Boolean;
     procedure SetTitles(AValue: TStringList);
     procedure SetNotes(AValue: TStringList);
     procedure SetKept(AValue: TStringList);
+    procedure SetMarks(AValue: TStringList);
   public
     constructor Create(AShared: TStringList);
     destructor Destroy; override;
@@ -36,6 +38,8 @@ type
     property OnlyRead: TStringList read FReadOnly;
     { the setter frees the old one }
     property Kept: TStringList read FKept write SetKept;
+    { field-object-overwritten reports the setter }
+    property Marks: TStringList read FMarks write SetMarks;
   end;
 
 procedure UseNames(ABase: TBase; AList: TStringList);
@@ -50,6 +54,7 @@ begin
   FNotes := TStringList.Create;
   FReadOnly := TStringList.Create;
   FKept := TStringList.Create;
+  FMarks := TStringList.Create;
   FShared := AShared;
   FOwnsMaybe := AShared = nil;
   if FOwnsMaybe then
@@ -64,6 +69,7 @@ begin
   FNotes.Free;
   FReadOnly.Free;
   FKept.Free;
+  FMarks.Free;
   FLater.Free;
   if FOwnsMaybe then
     FMaybe.Free;
@@ -85,6 +91,11 @@ procedure TBase.SetKept(AValue: TStringList);
 begin
   FKept.Free;
   FKept := AValue;
+end;
+
+procedure TBase.SetMarks(AValue: TStringList);
+begin
+  FMarks := AValue; // OLDER
 end;
 
 procedure UseNames(ABase: TBase; AList: TStringList);

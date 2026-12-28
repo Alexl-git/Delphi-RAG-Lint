@@ -412,6 +412,7 @@ procedure SaveGridContainers(pConn: TFDConnection; const pFormName, pViewName: s
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.Variants,
   Data.DB,
   DRagLint.FieldRepo.Schema;  // dl:ok uses-global-census@7cd7 -- REVIEWED v160 INT: the grid model takes the repository table / column names from the schema unit, the one place that owns them
@@ -623,9 +624,9 @@ begin
     VQuery.Connection := pConn;
     VQuery.SQL.Text := SELECT_COLUMNS.Replace(' FROM ', (if VPlacement then SELECT_PLACEMENT else '') + ' FROM ', []) +
       (if pViewName = '' then '' else WHERE_VIEW) + ORDER_COLUMNS;
-    VQuery.ParamByName('FORM').AsString := pFormName;
+    BindText(VQuery.ParamByName('FORM'), pFormName);
     if pViewName <> '' then
-      VQuery.ParamByName('VIEW').AsString := pViewName;
+      BindText(VQuery.ParamByName('VIEW'), pViewName);
     VQuery.Open;
     while not VQuery.Eof do
     begin
@@ -684,7 +685,7 @@ begin
       if (VCol.ContainerName <> '') or (VCol.Layout <> '') then
         raise EFrGridModelError.CreateFmt('column %s has a band / layout placement: it needs schema %d; run repo migrate ' +
           '--apply', [VCol.Column.ColumnName, REPO_SCHEMA_VERSION_SLICE2]);
-  pConn.ExecSQL(DELETE_VIEW, [pFormName, pViewName]);
+  ExecWide(pConn, DELETE_VIEW, [pFormName, pViewName]);
   for VCol in pColumns do
     pConn.ExecSQL(INSERT_COLUMN, [pFormName, pViewName, VCol.Column.ColumnName, TextOrNull(VCol.Column.TableName),
       TextOrNull(VCol.Column.FieldName), VCol.Column.ColumnIndex, TextOrNull(VCol.Column.PropertiesClassName),
@@ -706,7 +707,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pConn;
-    VQuery.Open(SELECT_ENTRIES, [pTableName]);
+    OpenWide(VQuery, SELECT_ENTRIES, [pTableName]);
     { SELECT_ENTRIES column order }
     var VTable: TField := VQuery.Fields[0];
     var VName: TField := VQuery.Fields[1];
@@ -739,7 +740,7 @@ begin
   RequireGridSchema(pConn);
   if pEntry.Kind = fukNone then
     raise EFrGridModelError.CreateFmt('unbound entry %s.%s has no kind (graphic or text)', [pEntry.TableName, pEntry.EntryName]);
-  VKind := pConn.ExecSQLScalar(SELECT_KIND, [pEntry.TableName, pEntry.EntryName]);
+  VKind := ScalarWide(pConn, SELECT_KIND, [pEntry.TableName, pEntry.EntryName]);
   if VarIsNull(VKind) or VarIsEmpty(VKind) then
     pConn.ExecSQL(INSERT_ENTRY, [pEntry.TableName, pEntry.EntryName, FrKindToCode(frkGraphical),
       FrUnboundKindName(pEntry.Kind), TextOrNull(pEntry.Caption), pEntry.Width, TextOrNull(pEntry.DisplayTextBody),
@@ -794,8 +795,8 @@ begin
   try
     VQuery.Connection := pConn;
     VQuery.SQL.Text := SELECT_CONTAINERS;
-    VQuery.ParamByName('FORM').AsString := pFormName;
-    VQuery.ParamByName('VIEW').AsString := pViewName;
+    BindText(VQuery.ParamByName('FORM'), pFormName);
+    BindText(VQuery.ParamByName('VIEW'), pViewName);
     VQuery.Open;
     while not VQuery.Eof do
     begin
@@ -844,7 +845,7 @@ var
 begin
   RequireSlice2Schema(pConn);
   CheckViewContainers(pFormName, pViewName, pContainers);
-  pConn.ExecSQL(DELETE_CONTAINERS, [pFormName, pViewName]);
+  ExecWide(pConn, DELETE_CONTAINERS, [pFormName, pViewName]);
   for VItem in pContainers do
     pConn.ExecSQL(INSERT_CONTAINER, [pFormName, pViewName, VItem.Name, CONTAINER_KIND_NAMES[VItem.Kind], VItem.Index,
       TextOrNull(VItem.ParentName), TextOrNull(VItem.Caption), IntOrNull(VItem.Width), TextOrNull(VItem.Properties)],

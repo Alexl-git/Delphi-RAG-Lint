@@ -36,12 +36,34 @@ How to read the data-flow diagram:
   not name.
 
 Nothing is folded or left out: every numbered step is in one box or on one arrow.
-Conditions are only counted (`(2 condition(s))`); their text is in `trace.dlgraph`
-and in the full chart.
+A step that runs only under a condition says so in the box (`only when ...`, since 2.11);
+`(2 condition(s))` counts the conditions of the trace at that step, their text is in
+`trace.dlgraph` and in the full chart.
+
+## What runs only sometimes (2.11)
+
+* **`ONLY when ...`** below a step, in the text answer and in `trace.dlgraph`: the step
+  stands in an `if`, in a `case` arm, or behind an early `Exit`. The nearest condition
+  is quoted; `and 2 more, at Unit.pas:12, ...` gives the places of the others.
+  `ONLY when step 23 runs` means the same condition as step 23.
+* **`ASIDE steps 15 to 18 -- side branch, comes back to ...`**: these steps do other work
+  under a condition, for example an audit entry, and then the way goes on. The
+  data-flow picture draws them in a dashed frame with dotted arrows, beside the way
+  of the value.
+* **`OMITS 9 step(s) that this request cannot reach`**: the server decides by a key of
+  the request (`TABLE=ORDERS|BLOBS=0|WHERE=...`), and the client sends that request as
+  literal text. The steps are left out, and this one line says which key and which
+  condition decide it. When a part of the request comes from a variable that could
+  bring further keys, nothing is left out; the steps are marked.
+
+`meta.json` in the bundle has the same as lists: `Conditional`, `SideBranches`, `LeftOut`.
+
+The trace reads conditions as text. It does not follow a flag that another routine
+sets, and it does not judge whether a condition is ever true.
 
 ## Needs
 
-What `round-trip` needs: the client, server and SQL-script indexes (`--server-db`, `--sql-db` or a pair in `report-pairs.json`) and Graphviz. A `--mode` other than `full` or `data-flow` is refused.
+A program that talks to the database itself needs one index: its own (since 2.11). For a client with a server name the server index too (`--server-db`, or a pair in `report-pairs.json`). The SQL-script index (`--sql-db`) is optional for one program; without it the answer says that the columns were not checked. The pictures need Graphviz. A `--mode` other than `full` or `data-flow` is refused.
 
 ## Related
 

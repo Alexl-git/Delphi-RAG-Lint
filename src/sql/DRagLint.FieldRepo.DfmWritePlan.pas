@@ -339,6 +339,7 @@ function FieldClassForRow(pFieldType, pSubType, pScale: Integer; const pAsType, 
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding,
   System.Classes,
   System.IOUtils,
@@ -2324,7 +2325,7 @@ begin
     VQuery := TFDQuery.Create(nil);
     try
       VQuery.Connection := FRepo;
-      VQuery.Open(SQL_GRID_PLACES, [FForm.FormName, pRow.TableName, pRow.FieldName]);
+      OpenWide(VQuery, SQL_GRID_PLACES, [FForm.FormName, pRow.TableName, pRow.FieldName]);
       VViewName := VQuery.FieldByName('VIEW_NAME');
       VColumnName := VQuery.FieldByName('COLUMN_NAME');
       VColumnIndex := VQuery.FieldByName('COLUMN_INDEX');
@@ -2613,7 +2614,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := FRepo;
-    VQuery.Open(SQL_GRID_EDITORS, [FForm.FormName]);
+    OpenWide(VQuery, SQL_GRID_EDITORS, [FForm.FormName]);
     VViewName := VQuery.FieldByName(COL_VIEW_NAME);
     VColumnName := VQuery.FieldByName(COL_COLUMN_NAME);
     VEditorClass := VQuery.FieldByName(REPO_COL_PROPERTIES_CLASS_NAME);

@@ -232,6 +232,7 @@ type
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.StrUtils,
   System.Variants,
@@ -308,7 +309,7 @@ begin
       'JOIN files f ON f.id = r.file_id WHERE r.name_text = :n COLLATE NOCASE ' +
       'AND (r.kind = ''write'' OR (r.kind = ''member-access'' AND COALESCE(r.access_mode, '''') <> ''read'')) ' +
       'ORDER BY f.path, r.start_line LIMIT 1';
-    Q.ParamByName('n').AsString:= AName;
+    BindText(Q.ParamByName('n'), AName);
     Q.Open;
     if Q.Eof then Exit(Proved('0', 'every access of ' + AName + ' is a read'));
     Result:= Doubt(Format('%s %s at %s:%d', [Q.Fields[0].AsString, Q.Fields[1].AsString, Q.Fields[2].AsString, Q.Fields[3].AsInteger]));
@@ -355,7 +356,7 @@ begin
     Q.SQL.Text:= 'SELECT se.file_id, se.ordinal, se.shape, se.part_kind, se.part_text, se.param_index, se.fmt_arg_index ' +
       'FROM string_exprs se JOIN symbols s ON s.id = se.symbol_id WHERE s.name = :r COLLATE NOCASE ' +
       'ORDER BY se.file_id, se.ordinal, se.part_index';
-    Q.ParamByName('r').AsString:= ARoutine;
+    BindText(Q.ParamByName('r'), ARoutine);
     Q.Open;
     Parts:= nil;
     while not Q.Eof do
@@ -409,7 +410,7 @@ begin
     Q.Connection:= FConn;
     Q.SQL.Text:= 'SELECT w.complete, w.value, f.path, w.line FROM member_string_writes w JOIN files f ON f.id = w.file_id ' +
       'WHERE w.target_text = :t COLLATE NOCASE ORDER BY f.path, w.ordinal';
-    Q.ParamByName('t').AsString:= ATarget;
+    BindText(Q.ParamByName('t'), ATarget);
     Q.Open;
     Vals:= nil;
     while not Q.Eof do
@@ -435,7 +436,7 @@ begin
     Q.Connection:= FConn;
     Q.SQL.Text:= 'SELECT a.arg_count FROM call_arg_counts a JOIN files f ON f.id = a.file_id ' +
       'WHERE f.path LIKE :p AND a.call_line = :l AND a.call_col = :c';
-    Q.ParamByName('p').AsString := '%' + APathSuffix;
+    BindText(Q.ParamByName('p'), '%' + APathSuffix);
     Q.ParamByName('l').AsInteger:= ALine;
     Q.ParamByName('c').AsInteger:= ACol;
     Q.Open;

@@ -120,6 +120,7 @@ procedure ApplyLayoutEventChange(pConn: TFDConnection; const pChange: TFrLayoutE
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.StrUtils,
   Data.DB,
@@ -179,7 +180,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pConn;
-    VQuery.Open(SQL_CODE, [pRow.TableName, pRow.FieldName, pRow.Layout, pRow.Event]);
+    OpenWide(VQuery, SQL_CODE, [pRow.TableName, pRow.FieldName, pRow.Layout, pRow.Event]);
     Result := not VQuery.Eof;
     if Result then
       pCode := VQuery.Fields[0].AsString;
@@ -221,7 +222,7 @@ var
   VRow: TFrLayoutEvent;
 begin
   VRow := pChange.Row;
-  pConn.ExecSQL(SQL_DELETE, [VRow.TableName, VRow.FieldName, VRow.Layout, VRow.Event]);
+  ExecWide(pConn, SQL_DELETE, [VRow.TableName, VRow.FieldName, VRow.Layout, VRow.Event]);
   pConn.ExecSQL(SQL_INSERT, [VRow.TableName, VRow.FieldName, VRow.Layout, VRow.Event, VRow.Code],
     [ftWideString, ftWideString, ftWideString, ftWideString, ftWideMemo]);
 end;
