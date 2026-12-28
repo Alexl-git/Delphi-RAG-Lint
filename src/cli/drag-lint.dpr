@@ -693,6 +693,7 @@ uses
   DRagLint.V311.CaptionRules in '..\lint\v311\DRagLint.V311.CaptionRules.pas',
   DRagLint.V311.LayoutRules in '..\lint\v311\DRagLint.V311.LayoutRules.pas',
   DRagLint.V311.UiRulesB in '..\lint\v311\DRagLint.V311.UiRulesB.pas',
+  DRagLint.V311.WordingRules in '..\lint\v311\DRagLint.V311.WordingRules.pas',
   DRagLint.V300.VisualChecks in '..\lint\v300\DRagLint.V300.VisualChecks.pas',
   DRagLint.Refactor.DfmValueEdit in '..\refactor\DRagLint.Refactor.DfmValueEdit.pas',
   DRagLint.Refactor.FontFacts in '..\refactor\DRagLint.Refactor.FontFacts.pas',

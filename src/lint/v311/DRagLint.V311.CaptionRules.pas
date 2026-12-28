@@ -278,13 +278,13 @@ end;
 function TCaptionRules.StringsOf(const pObj: TVisualObject; const pProp: string): Integer;
 const
   SQL_COUNT = 'SELECT COUNT(*) FROM dfm_properties p JOIN files f ON f.id = p.file_id JOIN dfm_properties c ON c.file_id = p.file_id AND c.parent = p.ordinal ' +
-    'WHERE f.path = :p0 COLLATE NOCASE AND p.start_line = :p1 AND p.name = :p2 COLLATE NOCASE';
+    'WHERE LOWER(f.path) = :p0 AND p.start_line = :p1 AND p.name = :p2 COLLATE NOCASE';
 begin
   Result:= -1;
   var Prop: TVisualProp;
   if not pObj.Find(pProp, Prop) then
     Exit;
-  var Query:= FCode.Index.Open(SQL_COUNT, [Prop.Path, Prop.Line, pProp]);
+  var Query:= FCode.Index.Open(SQL_COUNT, [LowerCase(Prop.Path), Prop.Line, pProp]);
   try
     Result:= Query.Fields[0].AsInteger;
   finally

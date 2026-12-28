@@ -978,6 +978,7 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.CaptionRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.LayoutRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.UiRulesB.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.WordingRules.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualChecks.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.DfmValueEdit.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FontFacts.pas"/>
