@@ -124,6 +124,7 @@ type
     [TestCase('a class with a property', 'cmpPlain')]
     [TestCase('a dataset that opens itself', 'qryOpen')]
     [TestCase('a plain menu', 'mnuPlain')]
+    [TestCase('a class that offers nothing, and its unit does nothing at the start', 'cmpStub')]
     [TestCase('Loaded only raises again at run time', 'cmpRaise')]
     [TestCase('the same with an inner else', 'cmpNested')]
     [TestCase('a menu that calls a method to paint itself', 'mnuDraw')]
@@ -366,7 +367,7 @@ begin
       + Family('TPopupMenu', 'TMenu') + Family('TRPRender', 'TComponent') + ['  TRenderPdf = class(TRPRender)', '  public', '    Level: Integer;', '  end;',
       '  TkbmMWCustomServerTransport = class(TComponent)', '  public', '    Server: TComponent;', '  end;']
       + Loading('TComment') + ['  TPlain = class(TComponent)', '  published', '    property Level: Integer read Tag write Tag;', '  end;']
-      + Family('TDriver', 'TComponent') + ['  TDataSet = class(TComponent)', '  protected', '    procedure Loaded; override;', '  public', '    Active: Boolean;', '  end;']
+      + Family('TStub', 'TComponent') + ['  TDataSet = class(TComponent)', '  protected', '    procedure Loaded; override;', '  public', '    Active: Boolean;', '  end;']
       + Family('TQuery', 'TDataSet')
       + ['implementation', 'procedure TComponent.Loaded;', 'begin', 'end;']
       + Code('TLoads', 'if ' + NOT_DESIGNING + ' then Start;', 'FLevel:= 1;')
@@ -379,11 +380,13 @@ begin
       + Code('TNested', 'try Start; except if csDesigning in ComponentState then if Tag = 0 then FLevel:= 0 else FLevel:= 2 else raise; end;', 'FLevel:= 1;')
       + Code('TDrawMenu', 'Start;', 'FLevel:= Ord(' + NOT_DESIGNING + ');')
       + ['procedure TSystemMenu.Loaded;', 'begin', '  if ' + NOT_DESIGNING + ' then Tag:= 1;', 'end;', 'procedure TDataSet.Loaded;', 'begin', '  if ' + NOT_DESIGNING + ' then Active:= True;', 'end;', 'end.']);
-    Put(Dir, 'uMain.pas', ['unit uMain;', 'interface', 'uses', '  uBase;', 'type', '  TfrmMain = class(TForm)', '  end;', 'implementation', '{$R *.dfm}', 'end.']);
+    Put(Dir, 'uDriver.pas', TArray<string>.Create('unit uDriver;', 'interface', 'uses', '  uBase;', 'type') + Family('TDriver', 'TComponent')
+      + ['implementation', 'var', '  GReady: Boolean;', 'initialization', '  GReady:= True;', 'end.']);
+    Put(Dir, 'uMain.pas', ['unit uMain;', 'interface', 'uses', '  uBase, uDriver;', 'type', '  TfrmMain = class(TForm)', '  end;', 'implementation', '{$R *.dfm}', 'end.']);
     var Form: TArray<string>:= ['object frmMain: TfrmMain'];
     for var Row: string in ['mgrData: TFDManager', 'bokAll: TStyleBook|UseStyleManager = True', 'bokNone: TStyleBook', 'icoShown: TTrayIcon|Visible = True',
       'icoHidden: TTrayIcon', 'frzOn: TIdAntiFreeze', 'frzOff: TIdAntiFreeze|Active = False', 'cmpLoads: TLoads', 'cmpLeaves: TLeaves', 'cmpCalls: TCalls',
-      'cmpChild: TChild', 'cmpDriver: TDriver', 'cmpDesign: TDesign', 'cmpComment: TComment', 'cmpPlain: TPlain', 'qryOpen: TQuery',
+      'cmpChild: TChild', 'cmpDriver: TDriver', 'cmpStub: TStub', 'cmpDesign: TDesign', 'cmpComment: TComment', 'cmpPlain: TPlain', 'qryOpen: TQuery',
       'cmpElse: TBranch', 'cmpRaise: TRaise', 'cmpNested: TNested', 'mnuDraw: TDrawMenu', 'mnuSystem: TSystemMenu', 'mnuPlain: TPopupMenu', 'rndPdf: TRenderPdf', 'cmpServer: TLoads',
       'trpLive: TkbmMWCustomServerTransport|Server = cmpServer', 'trpDead: TkbmMWCustomServerTransport'] do
     begin

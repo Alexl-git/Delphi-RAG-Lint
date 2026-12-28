@@ -26,6 +26,7 @@ type
     class function FindClass(const AStore: ISymbolStore; const AClass: string; const AUses: TArray<string>): Int64;
     function RunsWhenLoaded(const AStore: ISymbolStore; AId: Int64; out ADirect: Boolean): Boolean;
     class function OffersNothing(const AStore: ISymbolStore; AId: Int64): Boolean;
+    function UnitStartsUp(const AStore: ISymbolStore; AId: Int64): Boolean;
   public
     /// <summary>Opens the reader over a project index and the platform library.</summary>
     /// <param name="AStore">The project index (SQLite); not nil.</param>
@@ -38,7 +39,7 @@ type
     /// <param name="AUses">Lower-case unit names the form unit uses; of several classes of one name the one in a used unit counts.</param>
     /// <returns>True when Loaded or AfterConstruction of the class or of an ancestor, or a method of the same class they call, does something
     /// that is left out at design time (csDesigning); True when neither the class nor its ancestors below TComponent offer a method or
-    /// a property, so that nothing could name an object of it for a purpose. False when the source is not known, and for datasets, data
+    /// a property and the unit has an initialization section: the component is there to bring its unit. False when the source is not known, and for datasets, data
     /// sources, connections and dialogs: what these do at loading serves whoever names them. A menu counts when its own loading
     /// method does so.</returns>
     function Acts(const AClass: string; const AUses: TArray<string>): Boolean;
@@ -193,12 +194,30 @@ begin
   end;
 end;
 
+{ The unit of the class does something when the program starts: it has an initialization section. }
+function TLoadedComponents.UnitStartsUp(const AStore: ISymbolStore; AId: Int64): Boolean;
+begin
+  Result:= False;
+  var Section: TRegEx:= TRegEx.Create('^\s*initialization\b', [roIgnoreCase]);
+  var Q: TFDQuery:= OpenQuery(AStore, 'SELECT f.path FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.id = :id');
+  try
+    Q.ParamByName('id').AsLargeInt:= AId;
+    Q.Open;
+    if not Q.Eof then
+      for var Line: string in LinesOf(Q.Fields[0].AsString) do
+        if Section.IsMatch(Line) then Exit(True);
+  finally
+    Q.Free;
+  end;
+end;
+
 function TLoadedComponents.Judge(const AClass: string; const AUses: TArray<string>): Boolean;
 begin
   Result:= False;
   var Runs: Boolean:= False;
   var Direct: Boolean:= False;
   var Empty: Boolean:= True;
+  var StartsUp: Boolean:= False;
   var Name: string:= AClass;
   var Store: ISymbolStore:= nil;
   var Id: Int64:= 0;
@@ -206,7 +225,7 @@ begin
   begin
     if MatchText(Name, SERVES_OTHERS) then Exit(False);
     if SameText(Name, MENU_ROOT) then Exit(Direct); { a menu that calls a method to paint its items paints nothing when nobody shows it }
-    if MatchText(Name, PLAIN_ROOTS) then Exit(Runs or (Empty and (Step > 1)));
+    if MatchText(Name, PLAIN_ROOTS) then Exit(Runs or (Empty and StartsUp));
     if Id = 0 then
     begin
       Store:= FStore;
@@ -222,6 +241,7 @@ begin
     if RunsWhenLoaded(Store, Id, Here) then Runs:= True;
     Direct:= Direct or Here;
     Empty:= Empty and OffersNothing(Store, Id);
+    StartsUp:= StartsUp or (Empty and UnitStartsUp(Store, Id));
     var Q: TFDQuery:= OpenQuery(Store, 'SELECT ancestor_name, ancestor_symbol_id FROM type_ancestors WHERE symbol_id = :id AND ordinal = 0');
     try
       Q.ParamByName('id').AsLargeInt:= Id;
