@@ -285,22 +285,22 @@ end;
 function ElementIsStaticArray(const ASource, AName: string; const AStore: ISymbolStore): Boolean;
 const
   DECLARED = '(?<![\w.])%s\s*(?:,[\w\s,]*)?:\s*(?:(array)\s*(\[[^\]]*\])?\s*of\s+(array\s*\[|[\w.]+)|[\w.]+<\s*([\w.]+)\s*>)';
-  OUTER    = 2; { groups: the index range of the outer array }
-  ELEMENT  = 3; { and its element; the type argument of a generic list or array is the group behind it }
+  G_RANGE  = 2; { group: the index range of the outer array; the last group is its element or the type argument }
   STATIC   = '^\s*(?:packed\s+)?array\s*\[';
 begin
   Result:= False;
+  var StaticType: TRegEx:= TRegEx.Create(STATIC, [roIgnoreCase]);
   var Leaf: string:= Copy(AName, LastDelimiter('.', AName) + 1, MaxInt);
   for var M: TMatch in TRegEx.Matches(ASource, Format(DECLARED, [TRegEx.Escape(Leaf)]), [roIgnoreCase]) do
   begin
-    if (M.Groups.Count > OUTER) and M.Groups[OUTER].Value.Contains(',') then Exit(True);
+    if (M.Groups.Count > G_RANGE) and M.Groups[G_RANGE].Value.Contains(',') then Exit(True);
     var Element: string:= M.Groups[M.Groups.Count - 1].Value;
-    if (M.Groups.Count = ELEMENT + 1) and StartsText('array', Element) then Exit(True);
+    if Element.EndsWith('[') then Exit(True);
     Element:= Copy(Element, LastDelimiter('.', Element) + 1, MaxInt);
     if TRegEx.IsMatch(ASource, '(?<![\w.])' + TRegEx.Escape(Element) + '\s*=\s*(?:packed\s+)?array\s*\[', [roIgnoreCase]) then Exit(True);
     if AStore <> nil then
       for var S: TSymbol in AStore.FindSymbolsByExactName(Element) do
-        if TRegEx.IsMatch(S.Signature, STATIC, [roIgnoreCase]) then Exit(True);
+        if StaticType.IsMatch(S.Signature) then Exit(True);
   end;
 end;
 
@@ -311,7 +311,7 @@ var
   ParamMode: TParamModeLookup;
   Findings: TArray<TLintFinding>;
 
-  procedure CheckFor(const F: TTSNode); // dl:ok too-many-exit-points@5aac -- a chain of shape guards; each Exit is a distinct 'not our pattern' bail-out
+  procedure CheckFor(const F: TTSNode); // dl:ok too-many-exit-points@7661 -- a chain of shape guards; each Exit is a distinct 'not our pattern' bail-out
   var
     Start, Lhs, BodyN, Scope: TTSNode;
     Ctx     : TLoopCtx;

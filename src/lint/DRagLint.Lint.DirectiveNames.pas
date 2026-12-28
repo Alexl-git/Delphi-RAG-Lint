@@ -93,7 +93,7 @@ type
       FOther  : TList<THiddenName>;   { the words of the left-out branches }
       FUnread : TList<TUnreadInclude>;
     function Find(const AName, ABeside: string; out APath: string): Boolean;
-    procedure Note(const AText: string; ALine: Integer; ATo: TList<THiddenName>);
+    class procedure Note(const AText: string; ALine: Integer; ATo: TList<THiddenName>); static;
     function IsLeftOut(ALine: Integer): Boolean;
     procedure Take(const AArgument, ABeside: string; ALine: Integer);
     procedure Walk(const AFile: string; AHostLine: Integer);
@@ -140,7 +140,7 @@ begin
   Result:= False;
 end;
 
-procedure THiddenNameReader.Note(const AText: string; ALine: Integer; ATo: TList<THiddenName>);
+class procedure THiddenNameReader.Note(const AText: string; ALine: Integer; ATo: TList<THiddenName>);
 begin
   var One: THiddenName;
   One.Line:= ALine;
