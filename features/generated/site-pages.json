@@ -48,8 +48,8 @@
     "version": "2.11.0"
   },
   "features/autofix-wave.md": {
-    "hash": "adbfe73961206bc3fa1e42c7d01fcefefdc2c2ade6bf0f97d5300afa59665910",
-    "version": "2.4.0"
+    "hash": "0ed4e01003b549f6634a1eef162c881a5a047b23e7bc385311cb1499ef6113af",
+    "version": "2.11.0"
   },
   "features/bench-context.md": {
     "hash": "f307c5ab72a61af1b8b4320dd5ef527269f5f53f093c9c72d30c7d3173946394",
@@ -844,8 +844,8 @@
     "version": "2.9.0"
   },
   "features/lint-rules-166.md": {
-    "hash": "c3a502ec188c42dc15ac31c2c0d8c0368cabd414c297ac93d2b40d4efd389b93",
-    "version": "2.9.0"
+    "hash": "491da480717fa0d4602c69aaddb02ddec6f8632718c7ac70b94ddb8456c9c083",
+    "version": "2.11.0"
   },
   "features/lint-rules-167.md": {
     "hash": "f1e6504085f54b7b6986f0bb930d55e7c30844f49c413bf42e2cbc95a414155b",

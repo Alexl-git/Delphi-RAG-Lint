@@ -179,7 +179,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | platform | 20 | 4 |
 | policy | 8 | - |
 | project-wide | 86 | 9 |
-| refactoring | 47 | 19 |
+| refactoring | 47 | 20 |
 | resource-lifetime | 31 | 9 |
 | review-markers | 6 | 2 |
 | security | 78 | 2 |
