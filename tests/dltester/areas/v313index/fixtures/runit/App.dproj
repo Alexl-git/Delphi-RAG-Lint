@@ -1,0 +1,10 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>App.dpr</MainSource>
+    <DCC_UnitAlias>OldShelf=uShelfNew;$(DCC_UnitAlias)</DCC_UnitAlias>
+  </PropertyGroup>
+  <ItemGroup>
+    <DelphiCompile Include="$(MainSource)"><MainSource>MainSource</MainSource></DelphiCompile>
+    <DCCReference Include="uUser.pas"/>
+  </ItemGroup>
+</Project>

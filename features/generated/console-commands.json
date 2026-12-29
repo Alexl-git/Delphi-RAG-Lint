@@ -568,8 +568,8 @@
       "title": "query",
       "about": "Finds symbols by name or qualified name, and searches text, captions and SQL in the index",
       "wikiPage": "query",
-      "usage": "query --text \"<phrase>\" [--any-order|--substring] [--source pas|dfm|sql|md] [--kind <k>] [--limit N] [--db ...] [--json] [--place library,project,repository]",
-      "summary": "^ searches STRING LITERALS, DFM/SQL text AND COMMENT PROSE (// { } (* *) ///).\n^ place=<library|project|repository> on every row; repository rows (repo-field / repo-table, --text source repo) come from the field-repository copy in the project index; --place narrows; notes on stderr.\n^ a phrase must sit inside ONE string literal / comment: a message built as 'a ' + 'b' over several literals (or lines) is not one phrase -- search one piece, or --any-order.\nExcept SQL: text built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored JOINED (--kind sql-joined, also under --source sql).\nA param / field named through a constant (ParamByName(FLD_X), FieldByName, FindParam, FindField) answers the constant's VALUE: each const hit is followed by its call sites (--kind name-ref, text FLD_X = value).\n--source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).\n--kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined|name-ref\n(2.5) --kind literal leaves out the text of string constants and resourcestrings: ask --kind const or --kind resourcestring for those, or give no --kind\nnarrows it; --kind literal reproduces the pre-comment behaviour exactly.\nsearches STRING LITERALS ONLY -- string constants, resourcestrings,\nDFM captions, SQL exception messages. NOT source text: identifiers,\nproperty assignments and type names are not in this corpus, so 0\nmatches for those is correct, not a missing index. COMMENTS: doc\ncomments ARE searchable -- `query find --doc-contains \"<phrase>\"`.\nOnly BODY-INLINE comments need grep. (INBOX 2.7; the old line here\nsent people to grep for prose the index already had.)",
+      "usage": "query --text \"<phrase>\" [--any-order|--substring] [--source pas|dfm|sql|md|number] [--kind <k>] [--limit N] [--db ...] [--json] [--place library,project,repository]",
+      "summary": "^ searches STRING LITERALS, DFM/SQL text AND COMMENT PROSE (// { } (* *) ///).\n^ place=<library|project|repository> on every row; repository rows (repo-field / repo-table, --text source repo) come from the field-repository copy in the project index; --place narrows; notes on stderr.\n^ a phrase must sit inside ONE string literal / comment: a message built as 'a ' + 'b' over several literals (or lines) is not one phrase -- search one piece, or --any-order.\nExcept SQL: text built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored JOINED (--kind sql-joined, also under --source sql).\nA param / field named through a constant (ParamByName(FLD_X), FieldByName, FindParam, FindField) answers the constant's VALUE: each const hit is followed by its call sites (--kind name-ref, text FLD_X = value).\n--source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).\n(2.13) a phrase that is a number (8080, $1F90, -1, 2.5) also finds the numbers written as a call argument: source and kind number,\ncompared as written; --source number = those alone. A number in an assignment, a constant or a subscript is not indexed.\n--kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined|name-ref|number\n(2.5) --kind literal leaves out the text of string constants and resourcestrings: ask --kind const or --kind resourcestring for those, or give no --kind\nnarrows it; --kind literal reproduces the pre-comment behaviour exactly.\nsearches STRING LITERALS ONLY -- string constants, resourcestrings,\nDFM captions, SQL exception messages. NOT source text: identifiers,\nproperty assignments and type names are not in this corpus, so 0\nmatches for those is correct, not a missing index. COMMENTS: doc\ncomments ARE searchable -- `query find --doc-contains \"<phrase>\"`.\nOnly BODY-INLINE comments need grep. (INBOX 2.7; the old line here\nsent people to grep for prose the index already had.)",
       "params": [
         {
           "name": "--text",
@@ -590,10 +590,10 @@
         },
         {
           "name": "--source",
-          "arg": "pas|dfm|sql|md",
+          "arg": "pas|dfm|sql|md|number",
           "help": "--source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).",
           "kind": "enum",
-          "values": ["pas", "dfm", "sql", "md"]
+          "values": ["pas", "dfm", "sql", "md", "number"]
         },
         {
           "name": "--kind",
@@ -7116,8 +7116,8 @@
       "title": "find-callees",
       "about": "Lists the resolved outgoing calls of one routine, plus the library-bound ones",
       "wikiPage": "find-callees",
-      "usage": "find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]",
-      "summary": "(resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)\nlibrary-bound callees follow, marked (library; --json rows carry external:true and via edge|oracle.\nWith no library open the text ends N external (library not open) for the calls one could bind.\n1.68: a routine only ASSIGNED or PASSED there (R.OnPage := Handler, R.Attach(Handler), @Proc) is listed marked [address] (--json \"edge\": \"address\"); --calls-only leaves it out (GitHub #24)",
+      "usage": "find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] [--all] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]",
+      "summary": "(resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)\nlibrary-bound callees follow, marked (library; --json rows carry external:true and via edge|oracle.\nWith no library open the text ends N external (library not open) for the calls one could bind.\n1.68: a routine only ASSIGNED or PASSED there (R.OnPage := Handler, R.Attach(Handler), @Proc) is listed marked [address] (--json \"edge\": \"address\"); --calls-only leaves it out (GitHub #24)\n2.13: a for-in over an array, a string or a set is no call and is left out; --all lists its GetEnumerator and MoveNext rows. The enumerator of a class stays.",
       "params": [
         {
           "name": "--qname",
@@ -7138,6 +7138,11 @@
         {
           "name": "--calls-only",
           "help": "follow call edges only; ignore the type and uses edges.",
+          "kind": "switch"
+        },
+        {
+          "name": "--all",
+          "help": "list the GetEnumerator and MoveNext rows of a for-in over an array, a string or a set too.",
           "kind": "switch"
         },
         {

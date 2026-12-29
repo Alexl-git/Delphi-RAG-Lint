@@ -493,17 +493,20 @@ end;
 /// <param name="AOracle">Oracle over the open library stores (an empty list declines everything).</param>
 /// <param name="ALibraryOpen">True when at least one library store is open.</param>
 /// <param name="ASymbolId">The enclosing routine.</param>
+/// <param name="AForInRows">--all: list the GetEnumerator / MoveNext rows of a for-in over an array, a string or a set too.</param>
 /// <param name="AJson">Receives one object per external callee, or nil for text output.</param>
 /// <param name="ATally">Incremented.</param>
 /// <remarks>Binds only through TLibraryOracle (exactly one type, exactly one member); a decline
 /// lists nothing. A site whose type text is known but whose library is not open only counts
 /// toward NotOpen, so the answer says what it could not see instead of staying silent.</remarks>
 procedure EmitExternalCallees(const AStore: ISymbolStore; AOracle: TLibraryOracle; ALibraryOpen: Boolean;
-  ASymbolId: Int64; AJson: TJSONArray; var ATally: TExternalCalleeTally);
+  ASymbolId: Int64; AForInRows: Boolean; AJson: TJSONArray; var ATally: TExternalCalleeTally);
 begin
   for var R: TReference in AStore.GetUnresolvedCallsFromSymbol(ASymbolId) + LibraryCallsWithoutParentheses(AStore, ASymbolId) do  // dl:ok multiple-loop-jumps@bc10 -- REVIEWED 2026-12-25 CTORCALL28: each Continue is one call that cannot be bound; the loop is unchanged, only its source is wider
   begin
     if R.ExternalKind = EXTERNAL_KIND_TYPE then Continue; { a hard cast }
+    if not AForInRows and MatchText(R.ExternalTarget, [INTRINSIC_FORIN_GET_ENUMERATOR, INTRINSIC_FORIN_MOVE_NEXT]) then
+      Continue; { 2.13: a for-in over an array, a string or a set: nobody wrote a call }
     var QName: string:= R.ExternalTarget;
     var Via  : string:= 'edge';
     if QName = '' then
@@ -583,7 +586,7 @@ begin
   var ByName: Boolean:= (AArgs.QName = '') and (AArgs.Name <> '');
   if (AArgs.QName = '') and not ByName then
   begin
-    Writeln('Usage: drag-lint find-callees --qname X | --name <bare> [--json] --db PATH [--db LIBRARY | --library-db LIBRARY]');
+    Writeln('Usage: drag-lint find-callees --qname X | --name <bare> [--all] [--json] --db PATH [--db LIBRARY | --library-db LIBRARY]');
     Exit(2);
   end;
   var ProjectDb: string:= AArgs.DbPath;
@@ -659,7 +662,7 @@ begin
         Inc(Total);
       end; // for E
       SiteLines.Free;
-      EmitExternalCallees(Store, Oracle, Length(LibStores) > 0, T.Id, JOut, Ext);
+      EmitExternalCallees(Store, Oracle, Length(LibStores) > 0, T.Id, AArgs.IndexAll, JOut, Ext);
     end; // for T
     if AArgs.AsJson then Writeln(JsonDocText(JOut))
     else

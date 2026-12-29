@@ -1121,7 +1121,7 @@ end;
 procedure TProjectResolver.ReadDProj(const ADprojPath: string; AList: TList<string>);
 const
   // Tag names whose text content is a semicolon-separated path list.
-  PATH_TAGS: array[0..3] of string = ( 'DCC_UnitSearchPath', 'DCC_UnitAliases', 'DCC_ObjPath', 'DCC_DcuOutput' );
+  PATH_TAGS: array[0..2] of string = ( 'DCC_UnitSearchPath', 'DCC_ObjPath', 'DCC_DcuOutput' );
 var
   Content: string          ;
   Tag    : string          ;
