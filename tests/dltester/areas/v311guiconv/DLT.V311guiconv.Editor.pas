@@ -521,6 +521,8 @@ end;
 
 function TGuiEditor.Menu(const pPath: string): Boolean;
 begin
+  { the planted fault lost_FileSaveAs and the like: this one command never arrives }
+  if TGuiWin.Planted('lost_' + TRegEx.Replace(pPath, '\W', '')) then Exit(False);
   Result:= TGuiWin.InvokeMenu(FMain, pPath);
 end;
 

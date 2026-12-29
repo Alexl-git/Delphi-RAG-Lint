@@ -161,7 +161,7 @@ begin
     Ed.Idle;
     Check('dest.enter.commits', Ed.Status.StartsWith('Destination: Dest.dproj (win64).'), Ed.Status);
 
-    TGuiClip.SetText('uses Local, Forms, NoSuchUnitXyz;');
+    TGuiClip.SetText(if Planted('plainlist') then 'Local, Forms, NoSuchUnitXyz' else if Planted('sourceintext') then 'uses Local, Forms, NoSuchUnitXyz, FileOnlyXyz;' else 'uses Local, Forms, NoSuchUnitXyz;');
     var Line: string:= Paste(Ed, Button[0]);
     Ed.Idle;
     var List: HWND:= 0;

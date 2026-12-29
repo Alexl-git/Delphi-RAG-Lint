@@ -11,11 +11,8 @@ src/tools/convrules-editor/tests/gui/gui-lock.ps1	runs the drivers of this list;
 src/tools/convrules-editor/tests/gui/gui-run.ps1	runs the drivers of this list; goes with the last of them
 src/tools/convrules-editor/tests/gui/vcl-atoms.ps1	part of the drivers of this list; goes with the last of them
 src/tools/convrules-editor/tests/gui/drive-convert-encoding.ps1	all its checks are made by DLT.V311guiconv.ConvertEncoding and pass; not every one of them was seen red yet, goes with 2.12
-src/tools/convrules-editor/tests/gui/drive-glyph-link.ps1	all its checks are made by DLT.V311guiconv.GlyphLink and pass; not every one of them was seen red yet, goes with 2.12
 src/tools/convrules-editor/tests/gui/drive-inherited-offer.ps1	all its checks are made by DLT.V311guiconv.InheritedOffer and pass; not every one of them was seen red yet, goes with 2.12
 src/tools/convrules-editor/tests/gui/drive-qualify-fix.ps1	all its checks are made by DLT.V311guiconv.QualifyFix and pass; not every one of them was seen red yet, goes with 2.12
-src/tools/convrules-editor/tests/gui/drive-rule-chains.ps1	all its checks are made by DLT.V311guiconv.RuleChains and pass; not every one of them was seen red yet, goes with 2.12
 src/tools/convrules-editor/tests/gui/drive-unit-harvest.ps1	all its checks are made by DLT.V311guiconv.UnitHarvest and pass; not every one of them was seen red yet, goes with 2.12
-src/tools/convrules-editor/tests/gui/drive-unit-picker.ps1	all its checks are made by DLT.V311guiconv.UnitPicker and pass; not every one of them was seen red yet, goes with 2.12
 src/tools/convrules-editor/tests/gui/drive-unit-rules-toolbar.ps1	all its checks are made by DLT.V311guiconv.UnitRules and pass; not every one of them was seen red yet, goes with 2.12
 src/tools/convrules-editor/tests/gui/drive-validate-scope.ps1	all its checks are made by DLT.V311guiconv.ValidateScope and pass; not every one of them was seen red yet, goes with 2.12
