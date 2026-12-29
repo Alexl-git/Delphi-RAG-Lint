@@ -45,7 +45,7 @@ procedure TSite.RenInt; begin FL.Ren(1); end;
 procedure TSite.HidTwo; begin FM.Hid(1, 2); end;
 procedure TSite.SibStr; begin FM.Sib('x'); end;
 procedure TSite.SibInt; begin FM.Sib(1); end;
-procedure TSite.TieCall; begin FT.Tie(nil); end;
+procedure TSite.TieCall; begin FT.Tie(NotDeclaredHere); end;
 procedure TSite.IfaceChain; begin FD.Q; end;
 procedure TSite.IfaceSiblings; begin FU.Z; end;
 procedure TSite.Parenless; begin FX:= FM.FnP; end;

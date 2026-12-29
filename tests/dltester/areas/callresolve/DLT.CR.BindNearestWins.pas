@@ -77,9 +77,9 @@ type
     [Test] procedure ControlArityEdge;
     /// <summary>CONTROL: nearest does not fit, arity decides (refs.symbol_id earned).</summary>
     [Test] procedure ControlArityBound;
-    /// <summary>CONTROL: a same-level overload tie stays ambiguous (edge).</summary>
+    /// <summary>CONTROL: a same-level overload tie with an argument of unknown type stays ambiguous (edge).</summary>
     [Test] procedure ControlTieEdge;
-    /// <summary>CONTROL: a same-level overload tie stays ambiguous (no refs.symbol_id).</summary>
+    /// <summary>CONTROL: a same-level overload tie with an argument of unknown type stays ambiguous (no refs.symbol_id).</summary>
     [Test] procedure ControlTieNoBound;
     /// <summary>CONTROL: sibling interfaces stay ambiguous.</summary>
     [Test] procedure ControlSiblingInterfacesAmbiguous;

@@ -117,6 +117,8 @@ type
     [TestCase('NI1 an indexed property: its signature IS the element, an array without a Bar (1.70)', 'NI1,Bar,TArray')]
     [TestCase('NI4 a member after the subscript: TInner, which has no Bar (1.70)', 'NI4,Bar,TInner')]
     [TestCase('NF7 array of const: the element is a TVarRec, which has no such member', 'NF7,Bar,TVarRec')]
+    [TestCase('NF19 a string enumerates its characters', 'NF19,Bar,Char')]
+    [TestCase('NI2 a string subscript is a character', 'NI2,Bar,Char')]
     procedure TextOnly(const pMarker, pName, pText: string);
     /// <summary>The call stays unbound: no edge and no receiver type text (a wrong receiver is worse than none).</summary>
     /// <param name="pMarker">Marker comment of the fixture line.</param>
@@ -137,8 +139,6 @@ type
     [TestCase('NF16 for var I := 0 to n is no for-in', 'NF16,Bar')]
     [TestCase('NF16C a selector is not a bare identifier', 'NF16C,Bar')]
     [TestCase('NF17 an untyped collection local', 'NF17,Bar')]
-    [TestCase('NF19 a string is no array', 'NF19,Bar')]
-    [TestCase('NI2 a string subscript', 'NI2,Bar')]
     [TestCase('NI3 a default property of a generic class', 'NI3,Bar')]
     [TestCase('NI6 the element is itself array of T', 'NI6,Bar')]
     [TestCase('NI7 a dereference after the subscript', 'NI7,Bar')]

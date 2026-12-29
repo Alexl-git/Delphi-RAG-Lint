@@ -61,10 +61,10 @@ type
     [Test] procedure C3ControlExactInt64Var;
     /// <summary>N1 NEGATIVE `XMax(D, 1.5)`: a real constant beside a Double -- Double vs Extended is not modelled.</summary>
     [Test] procedure N1FloatLiteralBesideDoubleStays;
-    /// <summary>N2 NEGATIVE `XRet(B)`: Integer and Cardinal both hold a Byte, neither range holds the other.</summary>
-    [Test] procedure N2ByteToIntegerOrCardinalStays;
-    /// <summary>N3 NEGATIVE `XByte(5)`: Byte and ShortInt both hold 5.</summary>
-    [Test] procedure N3LiteralToByteOrShortIntStays;
+    /// <summary>N2 `XRet(B)`: Integer and Cardinal both hold a Byte; dcc32 and dcc64 take Integer.</summary>
+    [Test] procedure N2ByteTakesIntegerBeforeCardinal;
+    /// <summary>N3 `XByte(5)`: Byte and ShortInt both hold 5; dcc32 and dcc64 take ShortInt.</summary>
+    [Test] procedure N3LiteralTakesShortIntBeforeByte;
     /// <summary>N4 NEGATIVE `XStr(I shl 2)`: shl is not typed.</summary>
     [Test] procedure N4ShiftStaysUntyped;
     /// <summary>N5 NEGATIVE `XStr(I + C)`: Integer + Cardinal is not typed.</summary>
@@ -258,16 +258,16 @@ begin
   Assert.IsTrue(E = AMBIGUOUS, 'XMax=' + E);
 end;
 
-procedure TDLV220ExprTypeNumRankTest.N2ByteToIntegerOrCardinalStays;
+procedure TDLV220ExprTypeNumRankTest.N2ByteTakesIntegerBeforeCardinal;
 begin
   var E: string:= Site(LINE_N2, 'XRet');
-  Assert.IsTrue(E = AMBIGUOUS, 'XRet=' + E);
+  Assert.IsTrue(E = 'certain|(constA:Integer):Integer', 'XRet=' + E);
 end;
 
-procedure TDLV220ExprTypeNumRankTest.N3LiteralToByteOrShortIntStays;
+procedure TDLV220ExprTypeNumRankTest.N3LiteralTakesShortIntBeforeByte;
 begin
   var E: string:= Site(LINE_N3, 'XByte');
-  Assert.IsTrue(E = AMBIGUOUS, 'XByte=' + E);
+  Assert.IsTrue(E = 'certain|(S:ShortInt)', 'XByte=' + E);
 end;
 
 procedure TDLV220ExprTypeNumRankTest.N4ShiftStaysUntyped;

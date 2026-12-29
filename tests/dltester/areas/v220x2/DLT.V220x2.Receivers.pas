@@ -8,8 +8,8 @@ unit DLT.V220x2.Receivers;
 /// one string-typed overload over `array of Char` / `Char`.</summary>
 /// <remarks>Fixture tests\fixtures\v220x2 (uX2Use calls into X2.Lib.Strs and uX2Enc). X2a/X2b/X3a/X3b/X4a/X4b are
 /// RED on resolver 2.0.0. Controls: C1 (`X2.Lib.Strs.X2Cmp` binds before and after), C2 (a Char variable picks
-/// the Char overload before and after). Negatives: N2a (string vs AnsiString stays ambiguous), N2b (a Variant
-/// overload beside the string one stays ambiguous), N3 (a record field named like a namespace segment stays the
+/// the Char overload before and after). Since 2.12 the order of the compiler decides N2a (string before AnsiString)
+/// and N2b (string before Variant). Negatives: N3 (a record field named like a namespace segment stays the
 /// field), N4 (`System.NotAnIntrinsicX2` stays unbound). Category v220x2.</remarks>
 
 interface
@@ -52,10 +52,10 @@ type
     [Test] procedure X2bLiteralPicksStringOverload;
     /// <summary>C2 CONTROL `E.GetBytes(Ch)`: certain, the Char overload.</summary>
     [Test] procedure C2CharVariablePicksCharOverload;
-    /// <summary>N2a NEGATIVE `E.Put('a' + N)` with string and AnsiString overloads stays ambiguous.</summary>
-    [Test] procedure N2aStringVsAnsiStringStaysAmbiguous;
-    /// <summary>N2b NEGATIVE `E.Take('b' + N)` with a Variant overload stays ambiguous.</summary>
-    [Test] procedure N2bVariantOverloadStaysAmbiguous;
+    /// <summary>N2a `E.Put('a' + N)` with string and AnsiString overloads: string, as dcc32 and dcc64 take it.</summary>
+    [Test] procedure N2aStringBeforeAnsiString;
+    /// <summary>N2b `E.Take('b' + N)` with a Variant overload: string, as dcc32 and dcc64 take it.</summary>
+    [Test] procedure N2bStringBeforeVariant;
   end;
 
 implementation
@@ -178,16 +178,16 @@ begin
   Assert.IsTrue(E = 'certain|(const C: Char): Integer', 'edge=' + E);
 end;
 
-procedure TDLV220x2ReceiversTest.N2aStringVsAnsiStringStaysAmbiguous;
+procedure TDLV220x2ReceiversTest.N2aStringBeforeAnsiString;
 begin
   var E: string:= Edge(LINE_PUT, 'Put');
-  Assert.IsTrue(E.StartsWith('ambiguous|'), 'edge=' + E);
+  Assert.IsTrue(E.StartsWith('certain|(const S: string)'), 'edge=' + E);
 end;
 
-procedure TDLV220x2ReceiversTest.N2bVariantOverloadStaysAmbiguous;
+procedure TDLV220x2ReceiversTest.N2bStringBeforeVariant;
 begin
   var E: string:= Edge(LINE_TAKE, 'Take');
-  Assert.IsTrue(E.StartsWith('ambiguous|'), 'edge=' + E);
+  Assert.IsTrue(E.StartsWith('certain|(const S: string)'), 'edge=' + E);
 end;
 
 initialization

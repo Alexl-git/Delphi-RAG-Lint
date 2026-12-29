@@ -59,6 +59,20 @@ type
   end;
 
 
+  /// <summary>2.12: one type of a library, as TLibraryOracle.FindTypeRow found it.</summary>
+  TLibraryTypeRow = record
+    /// <summary>The qualified name.</summary>
+    QName: string;
+    /// <summary>A class, interface, record, enumeration or alias.</summary>
+    Kind: TSymbolKind;
+    /// <summary>What an alias is written as.</summary>
+    Signature: string;
+    /// <summary>A record with an Implicit operator.</summary>
+    Converts: Boolean;
+    /// <summary>The units its declaration sees, its own first.</summary>
+    UnitUses: TArray<string>;
+  end;
+
   /// <summary>Binds a receiver typed BY NAME to a qualified symbol name in one of the extra
   /// (library) stores. Pure reader: owns no store, writes nothing, caches per type.</summary>
   /// <remarks>
@@ -97,6 +111,16 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HelperCands(const ALeaf: string): TArray<TLibCand>;
+    /// <summary>2.12: the candidate behind BindTypeName and FindTypeRow; the parameters are those of BindTypeName.</summary>
+    /// <param name="AName">See BindTypeName.</param>
+    /// <param name="ASiteGeneric">See BindTypeName.</param>
+    /// <param name="AUsesUnits">See BindTypeName.</param>
+    /// <param name="ADeclUses">See BindTypeName.</param>
+    /// <param name="AUnit">See BindTypeName.</param>
+    /// <param name="C">Out: the candidate.</param>
+    /// <returns>False when none is visible or the choice is open.</returns>
+    function PickTypeName(const AName: string; ASiteGeneric: Integer; const AUsesUnits, ADeclUses: TArray<string>;
+      const AUnit: string; out C: TLibCand): Boolean;
     /// <summary>2.3 XRESHELP23: the helpers of the type named ALeaf that are IN SCOPE at a site whose units in scope
     /// are AVisible -- HelperCands narrowed to the ones the compiler can see there.</summary>
     /// <param name="ALeaf">The helped type's name (as HelperCands takes it).</param>
@@ -657,6 +681,25 @@ type
     /// </remarks>
     function BindTypeName(const AName: string; ASiteGeneric: Integer;
       const AUsesUnits, ADeclUses: TArray<string>; const AUnit: string = ''): string;
+    /// <summary>2.12: the row of the type that BindTypeName names.</summary>
+    /// <param name="AName">The name, with or without its unit.</param>
+    /// <param name="ASiteGeneric">1 with type arguments, 0 without.</param>
+    /// <param name="AUsesUnits">As for BindTypeName.</param>
+    /// <param name="ADeclUses">As for BindTypeName.</param>
+    /// <param name="ARow">Out: what the library says about it.</param>
+    /// <returns>False when no library type of this name is visible, or more than one.</returns>
+    function FindTypeRow(const AName: string; ASiteGeneric: Integer; const AUsesUnits, ADeclUses: TArray<string>;
+      out ARow: TLibraryTypeRow): Boolean;
+    /// <summary>2.12: the ancestors of a library class or interface, nearest first, with the interfaces it implements.</summary>
+    /// <param name="AQName">Its qualified name, in any case.</param>
+    /// <param name="ARows">Out: QName and Kind of each.</param>
+    /// <returns>False when the type is not found or one of its ancestors has no row.</returns>
+    function AncestorRows(const AQName: string; out ARows: TArray<TLibraryTypeRow>): Boolean;
+    /// <summary>2.12: a library type declares a member of the name AMember itself, whatever its visibility.</summary>
+    /// <param name="AQName">The qualified name of the type.</param>
+    /// <param name="AMember">The name of the member.</param>
+    /// <returns>False also when the type is not found.</returns>
+    function TypeDeclares(const AQName, AMember: string): Boolean;
     /// <summary>1.51.1 B06: the declared result type text of the ONE library unit-level
     /// FUNCTION a bare name stands for (`HiLibReg` in `HiLibReg.OpenKey`, `var R := HiLibReg`).</summary>
     /// <param name="AName">The function name as written, without arguments.</param>
@@ -1949,7 +1992,66 @@ begin
 function TLibraryOracle.BindTypeName(const AName: string; ASiteGeneric: Integer;
   const AUsesUnits, ADeclUses: TArray<string>; const AUnit: string): string;
 var
-  C      : TLibCand;
+  C: TLibCand;
+begin
+  Result:= if PickTypeName(AName, ASiteGeneric, AUsesUnits, ADeclUses, AUnit, C) then C.QName else '';
+end;
+
+function TLibraryOracle.FindTypeRow(const AName: string; ASiteGeneric: Integer; const AUsesUnits, ADeclUses: TArray<string>;
+  out ARow: TLibraryTypeRow): Boolean;
+var
+  C: TLibCand;
+begin
+  ARow:= Default(TLibraryTypeRow);
+  var Dot: Integer:= AName.LastIndexOf('.');
+  Result:= PickTypeName(Copy(AName, Dot + 2, MaxInt), ASiteGeneric, AUsesUnits, ADeclUses, if Dot > 0 then Copy(AName, 1, Dot) else '', C);
+  if not Result then Exit;
+  ARow.QName    := C.QName;
+  ARow.Kind     := C.Kind;
+  ARow.Signature:= C.Sig;
+  ARow.UnitUses := LibraryUses(C.Store, C.FileId);
+  if C.Kind = skRecord then
+    for var Id: Int64 in C.Ids do
+      for var Kid: TSymbol in Kids(C.Store, Id) do
+        if SameText(Kid.Name, 'Implicit') then ARow.Converts:= True;
+end;
+
+function TLibraryOracle.AncestorRows(const AQName: string; out ARows: TArray<TLibraryTypeRow>): Boolean;
+begin
+  Result:= False;
+  ARows := [];
+  for var C: TLibCand in Cached(FTypes, Copy(AQName, AQName.LastIndexOf('.') + 2, MaxInt), TYPE_KINDS, True) do
+    if SameText(C.QName, AQName) and not C.ClassRef then
+    begin
+      Result:= True;
+      for var Id: Int64 in C.Ids do
+        for var A: TTypeAncestor in Ancestors(C.Store, Id) do
+          if A.Resolved and (A.SymbolId > 0) then
+          begin
+            var S: TSymbol:= FStores[C.Store].GetSymbolById(A.SymbolId);
+            var Row: TLibraryTypeRow:= Default(TLibraryTypeRow);
+            Row.QName:= S.QualifiedName;
+            Row.Kind := S.Kind;
+            ARows:= ARows + [Row];
+          end
+          else if not IsRootAncestorName(A.Name) then Result:= False;
+      Exit;
+    end;
+end;
+
+function TLibraryOracle.TypeDeclares(const AQName, AMember: string): Boolean;
+begin
+  Result:= False;
+  for var C: TLibCand in Cached(FTypes, Copy(AQName, AQName.LastIndexOf('.') + 2, MaxInt), TYPE_KINDS, True) do
+    if SameText(C.QName, AQName) and not C.ClassRef then
+      for var Id: Int64 in C.Ids do
+        for var Kid: TSymbol in Kids(C.Store, Id) do
+          if SameText(Kid.Name, AMember) then Exit(True);
+end;
+
+function TLibraryOracle.PickTypeName(const AName: string; ASiteGeneric: Integer;
+  const AUsesUnits, ADeclUses: TArray<string>; const AUnit: string; out C: TLibCand): Boolean;
+var
   Why    : string  ;
   Visible: TArray<string>;
 
@@ -1962,22 +2064,30 @@ var
       { by the unit of the target, not SeenIn: an alias whose target the file does not see is bound itself, below, from the wide types }
       if K.ClassRef or not (InUses(K.UnitStem, Visible) and ScopeVisible(K.UnitStem, Visible)) then Continue;
       if (UnitLc <> '') and (K.UnitStem <> UnitLc) and not K.UnitStem.EndsWith('.' + UnitLc) then Continue;
-      var Decl: TSymbol:= FStores[K.Store].GetSymbolById(K.Ids[0]);
-      { 1.67 TYU1B: a type of another unit's implementation section is visible to no other unit. }
-      if SameText(Decl.Section, 'implementation') then Continue;
-      var IsGeneric: Boolean:= Trim(Decl.GenericParams) <> '';
-      if (ASiteGeneric < 0) or (IsGeneric = (ASiteGeneric = 1)) then Result:= Result + [K];
+      { 2.12: IEnumerable and IEnumerable<T> stand in one unit and are one candidate here: only the rows of the asked form stay }
+      var Kept: TLibCand:= K;
+      Kept.Ids:= [];
+      for var Id: Int64 in K.Ids do
+      begin
+        var Decl: TSymbol:= FStores[K.Store].GetSymbolById(Id);
+        { 1.67 TYU1B: a type of another unit's implementation section is visible to no other unit. }
+        if SameText(Decl.Section, 'implementation') then Continue;
+        var IsGeneric: Boolean:= Trim(Decl.GenericParams) <> '';
+        if (ASiteGeneric < 0) or (IsGeneric = (ASiteGeneric = 1)) then Kept.Ids:= Kept.Ids + [Id];
+      end;
+      if Kept.Ids <> nil then Result:= Result + [Kept];
     end;
   end;
 
 begin
-  Result:= '';
+  Result:= False;
+  C     := Default(TLibCand);
   if Length(FStores) = 0 then Exit;
   Visible:= AUsesUnits + ['system', 'sysinit'];
   var Cands: TArray<TLibCand>:= Admissible(Cached(FTypes, AName, TYPE_KINDS, True));
   { 1.69 B1018-B-31: no class / record / interface of the name -- an enum, set, subrange or alias type. }
   if Length(Cands) = 0 then Cands:= Admissible(Cached(FWideTypes, AName, WIDE_TYPE_KINDS, False));
-  if Pick(Cands, Visible, C, Why, ADeclUses, AName) then Result:= C.QName;
+  Result:= Pick(Cands, Visible, C, Why, ADeclUses, AName);
 end;
 
 function TLibraryOracle.RoutineResultText(const AName: string; const AUsesUnits: TArray<string>;

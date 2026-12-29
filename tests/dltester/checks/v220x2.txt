@@ -2,8 +2,8 @@
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLV220x2ReceiversTest.C1UnitQualifiedRoutineStillBinds
 TDLV220x2ReceiversTest.C2CharVariablePicksCharOverload
-TDLV220x2ReceiversTest.N2aStringVsAnsiStringStaysAmbiguous
-TDLV220x2ReceiversTest.N2bVariantOverloadStaysAmbiguous
+TDLV220x2ReceiversTest.N2aStringBeforeAnsiString
+TDLV220x2ReceiversTest.N2bStringBeforeVariant
 TDLV220x2ReceiversTest.N3RecordFieldIsNoNamespace
 TDLV220x2ReceiversTest.N4UnknownSystemNameStaysUnbound
 TDLV220x2ReceiversTest.X2aConcatPicksStringOverload
