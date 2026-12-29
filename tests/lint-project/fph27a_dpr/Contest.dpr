@@ -2,9 +2,9 @@ program Contest;
 
 {$APPTYPE CONSOLE}
 
-{ the name only ends like a test program }
+{ silent since 2.11: every console program is, whatever its name }
 
-procedure Run; // HIT
+procedure Run;
 begin
   Writeln('one');
 end;
