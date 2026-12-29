@@ -91,6 +91,7 @@ A batch writes a rewrite only where the old and the new code give the same resul
 | `uppercase-compare` | `UpperCase` / `LowerCase` with one argument | `AnsiUpperCase` folds accented letters, `SameText` only A to Z |
 | `deprecated-rtl-function` | the argument is a PChar | of a PAnsiChar it gives an AnsiString |
 | `explicit-default-property-reference` | the type of `X` in `X.Items[I]` is known, its nearest default array property is `Items`, no helper has another one, and no `with` stands around it (2.12) | a descendant with a default property of its own, or a class helper with one, takes `X[I]` over without a message; behind a pointer, or for a type parameter, `X[I]` does not compile |
+| `empty-argument-list` | the call is a statement, stands before a dot or behind `raise`, or its value goes to a variable, result or parameter whose type is known and takes no routine, in every overload (2.12) | with an overload for a method reference `CreateTask(TWorker.Create, 'x')` does not compile (E2250), `CreateTask(TWorker.Create(), 'x')` does |
 | `negated-condition-with-else` | the condition is a Boolean, ByteBool, WordBool or LongBool (2.12) | of a Variant that holds 5 both `V` and `not V` count as True; a record can have operators of its own |
 
 The types come from the project index and, for RTL and third-party types, from the platform library; without them fewer places are proved.

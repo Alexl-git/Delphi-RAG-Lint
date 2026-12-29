@@ -24,6 +24,7 @@ type
     [TestCase('default property, refused', 'explicit-default-property-reference~refused,0')]
     [TestCase('negated condition, layouts', 'negated-condition-with-else~layout,29')]
     [TestCase('negated condition, refused', 'negated-condition-with-else~refused,0')]
+    [TestCase('empty argument list, where the value goes', 'empty-argument-list~targets,13')]
     procedure FixGivesTheExpectedText(const pCase: string; pCertain: Integer);
     /// <summary>A place where `X[I]` is another property, or no code, is refused with the reason, also with --fix-rule.</summary>
     [Test]
@@ -40,6 +41,9 @@ type
     /// <summary>A pointer type of the same name in a unit that the file does not use never decides what `P^` is.</summary>
     [Test]
     procedure PointerTypeOfAStrangerDecidesNothing;
+    /// <summary>`()` stays in front of a parameter or a target that can take a method reference, and the output names it.</summary>
+    [Test]
+    procedure EmptyListThatStaysSaysWhy;
     /// <summary>`rules --json` lists both as fixable, certain at the proved places.</summary>
     [Test]
     procedure RulesListShowsBothFixable;
@@ -62,6 +66,7 @@ const
   AREA = 'v312stylefix';
   RULE_DEFAULT = 'explicit-default-property-reference';
   RULE_NEGATED = 'negated-condition-with-else';
+  RULE_EMPTY = 'empty-argument-list';
   RUN_TIMEOUT_MS = 60000;
   BUILD_FAILED = 'BUILD FAILED ';
   NO_LIBRARY = 'none';
@@ -267,6 +272,21 @@ begin
   var Log: string;
   Assert.AreEqual(Format(UNIT_TEXT, ['Variant']), FixedFor('Variant', Log), 'the engine said: ' + Log);
   Assert.Contains(FixedFor('Boolean', Log), 'if F^ then Writeln(2) else Writeln(1);', False, 'all agree: ' + Log);
+end;
+
+procedure TStyleFixTest.EmptyListThatStaysSaysWhy;
+begin
+  var Work: string:= NewWork(FixtureText(RULE_EMPTY + '~targets.pas'));
+  try
+    var Log: string:= ApplyFix(Work, RULE_EMPTY);
+    for var Why: string in ['Start can take a method reference (TWork)', 'Take can take a method reference (TWork)',
+      'the type of a parameter of Put is not known (T)', 'P can take a method reference'] do
+      Assert.Contains(Log, RULE_EMPTY + ': possible, not written: ' + Why);
+    { a declaration and a call of another name have no fix at all, so no one is offered }
+    Assert.Contains(Log, 'fix: 13 certain (applied), 7 possible (declined=2, result-may-differ=5)');
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
 end;
 
 procedure TStyleFixTest.RulesListShowsBothFixable;

@@ -21,6 +21,9 @@ Lint.DfmLoad | TDfmClasses.Candidates | 1 | harmless -- asked only when no used 
 Lint.DfmLoad | ValueOf | 1 | harmless -- InSight takes the constants of the own class, the own unit, the used units; all of the name only when none of these has one and every used unit is indexed
 Lint.DfmLoad | Verdict | 1 | limit -- the form reader takes the class that was registered at run time, in any unit; two classes of one name leave the answer open
 Lint.FixProof | TProof.Subscripts | 1 | harmless -- all declarations of the name must agree, else no fix
+V312.CallTarget | UseOfType | 1 | harmless -- every type of the name must take no routine, else no certain fix
+V312.CallTarget | AddFamily | 1 | harmless -- a stranger adds classes, so more overloads must agree
+V312.CallTarget | Overloads | 1 | harmless -- every overload of the name must take no routine, else no certain fix
 V312.StyleProof | PointerNamed | 1 | harmless -- all pointer types of the name must agree, else no fix
 Lint.FixScope | IsRtlName | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
 Lint.FixScope | HelperMayHaveFree | 1 | harmless -- asks for a unit by its name; a project has one unit of a name

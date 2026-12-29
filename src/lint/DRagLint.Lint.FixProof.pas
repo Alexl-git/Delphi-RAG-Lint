@@ -283,6 +283,7 @@ uses
   , DRagLint.Lint.QueryRules
   , DRagLint.Lint.Autofix  // dl:ok circular-uses@8bac -- REVIEWED 2026-12-28 STYLEFIX312: Autofix asks this unit whether a place is proved, from its implementation section
   , DRagLint.Lint.FixScope
+  , DRagLint.V312.CallTarget
   , DRagLint.V312.StyleProof
   ;
 
@@ -318,11 +319,11 @@ const
   INTEGER_RTL: array[0..5] of string = ('length', 'high', 'low', 'ord', 'pos', 'sizeof');
   STRING_RTL: array[0..5] of string = ('trim', 'uppercase', 'lowercase', 'inttostr', 'copy', 'format');
   { the rules whose rewrite keeps the result for some operand types only }
-  PROVED_PER_SITE: array[0..23] of string = ('nil-comparison', 'redundant-assigned-free', 'ifthen-to-if-expression', 'write-only-local',
+  PROVED_PER_SITE: array[0..24] of string = ('nil-comparison', 'redundant-assigned-free', 'ifthen-to-if-expression', 'write-only-local',
     'nonminimal-bool', 'collapsible-if', 'boolean-assign-if', 'boolean-result-returned-directly', 'manual-inrange', 'boolean-comparison-true',
     'empty-conditional', 'identical-then-else', 'overwrite-before-read', 'dead-store-before-out-arg', 'self-assignment', 'use-last-element',
     'identity-op', 'contains-before-remove', 'deprecated-rtl-function', 'uppercase-compare', 'unused-local',
-    'ifthen-both-branches', 'explicit-default-property-reference', 'negated-condition-with-else');
+    'ifthen-both-branches', 'explicit-default-property-reference', 'negated-condition-with-else', 'empty-argument-list');
   IFTHEN_ARGS = 3;
   RTL_ASSIGNED = 'Assigned';
   RTL_FREE_AND_NIL = 'FreeAndNil';
@@ -1406,7 +1407,7 @@ begin
 end;
 
 { The question of one rule; True when its rewrite is proved to give the same result for every input. }
-function Keeps(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@8e13, cyclomatic-complexity@9f4d -- REVIEWED 2026-12-25 CLAIMS27-B: one line per rule
+function Keeps(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@726b, cyclomatic-complexity@2b62 -- REVIEWED 2026-12-25 CLAIMS27-B: one line per rule
 var
   Id: string ;
   N : TTSNode;
@@ -1417,6 +1418,9 @@ begin
   { svOther: the fixer refuses and says why, also on request }
   if Id = 'explicit-default-property-reference' then Exit(DefaultIndexVerdict(AProof, AFinding) <> svNotProved);
   if Id = 'negated-condition-with-else' then Exit(NegationIsBoolean(AProof, AFinding));
+  { procedure Foo(); has no fix }
+  if Id = 'empty-argument-list' then
+    Exit((not NodeOfFinding(AProof, AFinding, 'declArgs').IsNull) or EmptyListMayGo(AProof, SpanNode(AProof, AFinding, 'exprCall')));
   if Id = 'redundant-assigned-free' then Exit(FreeTestsNil(AProof, AFinding));
   if Id = 'ifthen-to-if-expression' then Exit(ArmsKeepValue(AProof, AFinding));
   if Id = 'write-only-local' then Exit(DeadStoresCannotRaise(AProof, AFinding));
