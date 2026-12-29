@@ -18,7 +18,9 @@ type
     procedure WMOther(var M: TA); message 6;
     procedure WMStrange(var M: TA); message 7;
     procedure WMLate(var M: TB);
-      message 9;
+
+      // the message stands behind an empty line
+      message 9; // of its own
   end;
 procedure Go;
 implementation

@@ -320,9 +320,9 @@ const
     'helper-unseen-element=UserU 25 Show Plain.TBox.Show 6',
     'helper-unseen-element-elsewhere=UserU 26 Show Plain.TBox.Show 6',
     'helper-of-record-field=UserU 28 Show Help.TBoxHelper.Show 6',
-    'message-other-parameter=Mess 30 WMSize Mess.TMid.WMSize 13',
-    'message-other-message=Mess 31 WMOther Mess.TBase.WMOther 8',
-    'message-on-next-line=Mess 34 WMLate Mess.TBase.WMLate 10'];
+    'message-other-parameter=Mess 32 WMSize Mess.TMid.WMSize 13',
+    'message-other-message=Mess 33 WMOther Mess.TBase.WMOther 8',
+    'message-on-next-line=Mess 36 WMLate Mess.TBase.WMLate 10'];
 
   { a type parameter beside a private type of its name; a helped type beside another type of its name }
   CT_NAMED: TArray<string> = [

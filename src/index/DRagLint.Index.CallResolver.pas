@@ -10104,7 +10104,7 @@ function TCallResolver.PickHandler(AMatches: TList<TSymbol>; out AConfidence: st
     var Lines: TStringList:= LinesOf(AMethod.FileId);
     if (Lines = nil) or not InRange(AMethod.StartLine, 1, Lines.Count) then Exit;
     var Parts: TArray<string>:= [];
-    for var I: Integer:= AMethod.StartLine - 1 to Min(AMethod.StartLine + MORE_LINES, Lines.Count) - 1 do Parts:= Parts + [Lines[I].Split(['//'])[0]];
+    for var I: Integer:= AMethod.StartLine - 1 to Min(AMethod.StartLine + MORE_LINES, Lines.Count) - 1 do Parts:= Parts + [TRegEx.Replace(Lines[I], '//.*', '')];
     { up to the next declaration }
     var Found: TMatch:= TRegEx.Match(string.Join(' ', Parts), '^\s*(?:class\s+)?procedure\b(?:(?!\b(?:procedure|function|property|end|private|protected|public|published)\b).)*?[;}\s]message\s+([\w.$&][\w.$ +\-()]*);', [roIgnoreCase]);
     if Found.Success then Result:= Trim(Found.Groups[1].Value);
