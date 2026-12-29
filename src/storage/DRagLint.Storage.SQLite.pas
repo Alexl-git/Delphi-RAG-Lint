@@ -13738,16 +13738,16 @@ const
 begin
   Result:= nil;
   if not ColumnExists('files', 'cp_hint') then Exit; { an index of an older engine, opened read only }
-  var Declared: string:= '';
+  var Declared: TArray<string>:= nil;
   if ADeclaredOnly then
     for var Origin: TSourcePageOrigin:= Low(TSourcePageOrigin) to High(TSourcePageOrigin) do
-      if Origin.IsDeclared then Declared:= Declared + (if Declared = '' then '' else ',') + QuotedStr(Origin.Word);
+      if Origin.IsDeclared then Declared:= Declared + [QuotedStr(Origin.Word)];
   var Q: TFDQuery:= TFDQuery.Create(nil);
   var Rows: TList<TFilePage>:= TList<TFilePage>.Create;
   try
     Q.Connection:= FConn;
     Q.FetchOptions.Unidirectional:= True;
-    Q.SQL.Text:= SQL_PAGES + (if ADeclaredOnly then ' AND cp_source IN (' + Declared + ')' else '') + ' ORDER BY path';
+    Q.SQL.Text:= SQL_PAGES + (if ADeclaredOnly then ' AND cp_source IN (' + string.Join(',', Declared) + ')' else '') + ' ORDER BY path';
     Q.Open;
     while not Q.Eof do
     begin
