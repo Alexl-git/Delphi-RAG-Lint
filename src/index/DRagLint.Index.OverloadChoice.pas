@@ -46,6 +46,9 @@ type
     IsGeneric: Boolean;
     /// <summary>A record with conversion operators.</summary>
     Converts: Boolean;
+    /// <summary>The symbol of `TName = type TClass` when the type is that name and not its target; 0 else. It has the members and
+    /// the ancestors of the target, and is not the target: the compiler takes neither for the other (2.13).</summary>
+    Twin: Int64;
     /// <summary>A var or out parameter.</summary>
     ByRef: Boolean;
     /// <summary>A parameter whose type names a type parameter of the routine that the compiler finds from the arguments.</summary>

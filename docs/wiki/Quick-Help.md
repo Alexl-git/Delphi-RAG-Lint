@@ -585,6 +585,7 @@ One line per feature, grouped as on [Features](Features), with the short help an
 ## Documentation and guides
 
 * **For users of Pascal Analyzer** -- One table: each report of Pascal Analyzer and the drag-lint command or rule that answers the same question. Read this when you know the reports of Pascal Analyzer and look for the same answer in drag-lint. The table also says what drag-lint does not offer. [More](for-pascal-analyzer-users)
+* **OrderDesk, the demo program** -- A small Delphi program with faults and the same program repaired, to try the commands on. Read this when you want to try drag-lint without touching your own code. The folder demos\OrderDesk holds an order desk twice: with the faults a program collects over the years, and repaired. A table names every fault with file, line and rule. [More](OrderDesk-Demo)
 * **Quick Start (10 minutes)** -- A ten-minute path from download to the first index, lint, search, chart and AI-agent answer. Read this first. It walks through installing drag-lint, indexing your project, linting, finding symbols and callers, drawing a chart, wiring an AI agent and using the DL Console, with a link to the full page for each step. [More](Quick-Start)
 
 ## Declared, not harvested
@@ -674,6 +675,7 @@ The guard verifies CLI verbs, menu captions, MCP tools, scripts and pages. The s
 * Member migration (#migrate): menu 'Work list tab > Migrate...' inside ConvRulesEditor.exe
 * Missing unit in uses (unit-missing-from-uses): lsp textDocument/codeAction
 * Narrow parameter types (compile-gated): host 'Editor' (the caption is verified, the host is declared)
+* OrderDesk, the demo program: procedure demos/OrderDesk/README.md
 * Progress window and busy guard: menu 'Progress window (appears by itself)' inside ConvRulesEditor.exe
 * Project settings: procedure docs\wiki\project-settings.md
 * Qualify #convert quick fix: menu 'Convert tab > Qualify #convert...' inside ConvRulesEditor.exe

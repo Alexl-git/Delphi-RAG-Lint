@@ -192,6 +192,7 @@ type
     // elsewhere in the run is in Probes too -- a reader takes active over scanned.
     ScannedIncludes: TArray<string>;
     IncludeRegions : TArray<TPPIncludeRegion>; // 1.69 PP-INC: only with TPPOptions.CollectIncludeRegions
+    IfNames        : TArray<TPPIfName>;        // 2.13: the declarations the IFs of the file's own text name; an include's: Sites
   end;
 
 /// <summary>Runs the compiler-directive preprocessor over AUtf8 under the given
@@ -464,6 +465,8 @@ type
     Scanned   : TList<string>;
     // 1.69 PP-INC: branches inside entered includes; nil = not collected.
     IncRegions: TList<TPPIncludeRegion>;
+    // 2.13: the declarations the IFs of THIS level's text name; each include has its own list.
+    IfNames   : TList<TPPIfName>;
     // 1.69 PP-INC: of the include THIS PreprocessInto level walks ('' at depth 0) and its entry
     // ordinal (TPPReport.Probes index); set on the copy ApplyIncludeDefines hands down.
     IncPath   : string;
@@ -1008,6 +1011,12 @@ var
     Result:= True;
   end;
 
+  // A line end: LF, and a CR no LF follows.
+  function IsLineEnd(AAt: Integer): Boolean;
+  begin
+    Result:= (Bytes[AAt] = LF_BYTE) or ((Bytes[AAt] = CR_BYTE) and ((AAt = High(Bytes)) or (Bytes[AAt + 1] <> LF_BYTE)));
+  end;
+
   // Append the input bytes [AStart, AEnd) blanked: a space each, line ends kept
   // (LF, and a CR no LF follows) so every later line keeps its number.
   procedure EmitBlanked(AStart, AEnd: Integer);
@@ -1016,11 +1025,36 @@ var
   begin
     for K:= AStart to AEnd - 1 do
     begin
-      if (Bytes[K] = LF_BYTE) or ((Bytes[K] = CR_BYTE) and ((K = High(Bytes)) or (Bytes[K + 1] <> LF_BYTE))) then
-        AOut[AOutPos]:= Bytes[K]
-      else
-        AOut[AOutPos]:= SPACE_BYTE;
+      AOut[AOutPos]:= if IsLineEnd(K) then Bytes[K] else SPACE_BYTE;
       Inc(AOutPos);
+    end;
+  end;
+
+  // 2.13: adds the declarations an IF names to the level's list, with their places in the file. AFound holds places in
+  // AChunk.Args, the directive's text behind its word, trimmed.
+  procedure NoteIfNames(const AChunk: TPPChunk; const AFound: TArray<TPPFoundName>);
+  begin
+    if (ACtx.IfNames = nil) or (Length(AFound) = 0) then Exit;
+    var First: Integer:= AChunk.SrcStart + (if Bytes[AChunk.SrcStart] = Ord('(') then Length(STAR_DIRECTIVE_OPEN) else Length(DIRECTIVE_OPEN))
+      + Length(AChunk.Dir);
+    while (First < AChunk.SrcEnd) and (Bytes[First] <= SPACE_BYTE) do Inc(First);
+    for var One: TPPFoundName in AFound do
+    begin
+      var Dot: Integer:= LastDelimiter('.', One.Name);
+      var At: Integer:= First + TEncoding.UTF8.GetByteCount(Copy(AChunk.Args, 1, One.At + Dot - 1));
+      var Row: TPPIfName:= Default(TPPIfName);
+      Row.Name    := Copy(One.Name, Dot + 1, MaxInt);
+      Row.UnitName:= Copy(One.Name, 1, Dot - 1);
+      Row.Line    := 1;
+      var LineStart: Integer:= 0;
+      for var K: Integer:= 0 to At - 1 do
+        if IsLineEnd(K) then
+        begin
+          Inc(Row.Line);
+          LineStart:= K + 1;
+        end;
+      Row.Col:= TEncoding.UTF8.GetCharCount(Bytes, LineStart, At - LineStart) + 1;
+      ACtx.IfNames.Add(Row);
     end;
   end;
 
@@ -1034,7 +1068,9 @@ var
     U    : TPPUnresolvedIf;
     K    : Integer;
   begin
-    Result:= EvalPPExprScoped(AChunk.Args, ADefines, ANumeric, ACtx.Lookup, Unres, Assum);
+    var Found: TArray<TPPFoundName>;
+    Result:= EvalPPExprScoped(AChunk.Args, ADefines, ANumeric, ACtx.Lookup, Unres, Assum, Found);
+    NoteIfNames(AChunk, Found);
     if ((Length(Unres) > 0) or (Length(Assum) > 0)) and (ADepth = 0) then
     begin
       U:= Default(TPPUnresolvedIf);
@@ -1137,14 +1173,20 @@ var
     var SubCtx: TPPRunCtx:= ACtx;
     SubCtx.IncPath := Resolved;
     SubCtx.IncEntry:= if ACtx.Probes <> nil then ACtx.Probes.Count - 1 else -1;
-    PreprocessInto(
-      SubBytes, ADefines, ANumeric, ASwitches, AIncludeMode,
-      TPath.GetDirectoryName(Resolved), ANearSearch, ASearchPaths, ADepth + 1, ASites, SubCtx, SubOut, SubPos);
-    if SiteIdx >= 0 then
-    begin
-      Site:= ASites[SiteIdx];
-      Site.Resolved:= SubOut;
-      ASites[SiteIdx]:= Site;
+    SubCtx.IfNames:= if SiteIdx >= 0 then TList<TPPIfName>.Create else nil; // 2.13
+    try
+      PreprocessInto(
+        SubBytes, ADefines, ANumeric, ASwitches, AIncludeMode,
+        TPath.GetDirectoryName(Resolved), ANearSearch, ASearchPaths, ADepth + 1, ASites, SubCtx, SubOut, SubPos);
+      if SiteIdx >= 0 then
+      begin
+        Site:= ASites[SiteIdx];
+        Site.Resolved:= SubOut;
+        Site.IfNames := SubCtx.IfNames.ToArray;
+        ASites[SiteIdx]:= Site;
+      end;
+    finally
+      SubCtx.IfNames.Free;
     end;
   end;
 
@@ -1195,10 +1237,16 @@ begin
     if C.Kind = ckText then
     begin
       // Lane INC2: a passthrough directive may be a compiler switch ({$R-}).
-      if (Length(C.Value) > DIRECTIVE_FRAME_LEN) and C.Value.StartsWith(DIRECTIVE_OPEN) and EffectivelyActive then
-        ApplySwitchText(Copy(C.Value, Length(DIRECTIVE_OPEN) + 1, Length(C.Value) - DIRECTIVE_FRAME_LEN), ASwitches)
-      else if (Length(C.Value) > STAR_DIRECTIVE_FRAME_LEN) and C.Value.StartsWith(STAR_DIRECTIVE_OPEN) and EffectivelyActive then
-        ApplySwitchText(Copy(C.Value, Length(STAR_DIRECTIVE_OPEN) + 1, Length(C.Value) - STAR_DIRECTIVE_FRAME_LEN), ASwitches);
+      var Body: string:= '';
+      if (Length(C.Value) > DIRECTIVE_FRAME_LEN) and C.Value.StartsWith(DIRECTIVE_OPEN) then
+        Body:= Copy(C.Value, Length(DIRECTIVE_OPEN) + 1, Length(C.Value) - DIRECTIVE_FRAME_LEN)
+      else if (Length(C.Value) > STAR_DIRECTIVE_FRAME_LEN) and C.Value.StartsWith(STAR_DIRECTIVE_OPEN) then
+        Body:= Copy(C.Value, Length(STAR_DIRECTIVE_OPEN) + 1, Length(C.Value) - STAR_DIRECTIVE_FRAME_LEN);
+      if (Body <> '') and EffectivelyActive then
+      begin
+        ApplySwitchText(Body, ASwitches);
+        ACtx.Scanner.NoteDirective(Body); // 2.13: SCOPEDENUMS decides what an enumeration declares
+      end;
       // Lane INC3: only ACTIVE text declares anything an IF can see.
       if EffectivelyActive then ACtx.Scanner.Feed(C.Value);
       BlankifyOrEmit(C.SrcStart, C.SrcEnd);
@@ -1354,6 +1402,7 @@ begin
   Ctx.Unresolved:= TList<TPPUnresolvedIf>.Create;
   Ctx.Regions   := TList<TPPRegion>.Create; // 149 EX2
   Ctx.Probes    := TList<TPPIncludeProbe>.Create; // INCR18
+  Ctx.IfNames   := TList<TPPIfName>.Create; // 2.13
   if AOptions.CollectConditionals then // 1.67 COND-EXT
   begin
     Ctx.Conds  := TDictionary<string, Integer>.Create;
@@ -1438,6 +1487,7 @@ begin
     AReport.UsedUnits := Ctx.Scanner.UsedUnits;
     AReport.Regions   := Ctx.Regions.ToArray; // 149 EX2
     AReport.Probes    := Ctx.Probes.ToArray;  // INCR18
+    AReport.IfNames   := Ctx.IfNames.ToArray; // 2.13
     if Ctx.Conds <> nil then AReport.Conditionals:= ConditionalsOf(Ctx.Conds); // 1.67 COND-EXT
     if Ctx.Scanned <> nil then AReport.ScannedIncludes:= Ctx.Scanned.ToArray;   // 1.69 COND-SEL-INACT
     if Ctx.IncRegions <> nil then AReport.IncludeRegions:= Ctx.IncRegions.ToArray; // 1.69 PP-INC
@@ -1452,6 +1502,7 @@ begin
     Ctx.Unresolved.Free;
     Ctx.Regions.Free; // 149 EX2
     Ctx.Probes.Free;  // INCR18
+    Ctx.IfNames.Free; // 2.13
     Ctx.IncSeen.Free; // 1.67 COND-EXT (nil when not collected)
     Ctx.Conds.Free;
     Ctx.Scanner.Free;

@@ -504,8 +504,8 @@
     "version": "2.10.0"
   },
   "features/export-graph-dot.md": {
-    "hash": "648b559449f1fe3c15fcae7d512791cc78468264afb58a6e9615b94a0f42a15d",
-    "version": "2.10.0"
+    "hash": "dbe6a628aafb1d2256b5472259810e179f06c739e469c4a0b243b96125bf17f9",
+    "version": "2.12.0"
   },
   "features/export-to-obsidian.md": {
     "hash": "4a7d9930021d49d4a9a5af0959779f6ccf594ae5078a81e1a6b4d3ffc4970bfe",
@@ -556,8 +556,8 @@
     "version": "2.9.0"
   },
   "features/find-callees.md": {
-    "hash": "2a84b7c996e5515b645f20c0dd6a6e2f7e56b20cce0ca1b4daeefff8f5fbf26e",
-    "version": "2.7.0"
+    "hash": "bfde2fe6ba9deb5f02f0d4ad93d923396a49b64db954a5b17ff5dc8635699fb8",
+    "version": "2.12.0"
   },
   "features/find-dead-code.md": {
     "hash": "a2670d52aaf8b2a30fb7fe0fb1f5350eb80fe49f523f9f53afe4ab0463a02579",
@@ -752,8 +752,8 @@
     "version": "2.3.0"
   },
   "features/index-build-config.md": {
-    "hash": "468d4d6923c5df17db2e89365f6ac457f0114dde4c4dc4769b82b61d2bb17ecd",
-    "version": "2.11.0"
+    "hash": "1709ba15f592e979bdf4384eee7fa9afd6e556c0b8ad060d5d583c551e0035c7",
+    "version": "2.12.0"
   },
   "features/index-db-schema.md": {
     "hash": "4c17c9291b5f6d0128a86d88b843b1a699eb3db1f13516875554de6bd7f4650a",
@@ -832,8 +832,8 @@
     "version": "2.12.0"
   },
   "features/lint-project.md": {
-    "hash": "fdb2ca29e8f40a461ca100ec880e35eeff495c661b2a7cd747949181770ed3eb",
-    "version": "2.11.0"
+    "hash": "1d3452f6ac83bc2dc699d2a09b5e2d844709dcf42b703789e20a012d3f06f62c",
+    "version": "2.12.0"
   },
   "features/lint-repair-time.md": {
     "hash": "2defa5c659cdac2831b67d6d3a794fe05346aad779e7a293f0b747d73019d1a9",
@@ -999,6 +999,10 @@
     "hash": "1d6996c71e29dc31d9cb9bf0d029c5d4aed3ebf2a53df6ad149dfe651604c31b",
     "version": "2.8.0"
   },
+  "features/order-desk-demo.md": {
+    "hash": "eeeb105d165cfcaf933b1dd4736f5109b53aec4a1e5839f1d63bb49a27b6cf27",
+    "version": "2.13.0"
+  },
   "features/outline.md": {
     "hash": "5be346db8fcdb4cf3e6d3cdc7b725605e617dbb9704c5b9e143512d2cd3dbff6",
     "version": "2.6.0"
@@ -1100,8 +1104,8 @@
     "version": "2.7.0"
   },
   "features/query.md": {
-    "hash": "32a7e22e727416150f7275b6a9eae973c89819edf699423cf43f00a3f78b1923",
-    "version": "2.6.0"
+    "hash": "3f35a66ea969aecf6ed21efb08d39cfac5d3e52336b537b0c486694477ecc883",
+    "version": "2.12.0"
   },
   "features/quick-fix-add-unit-for-inline-hint-h2443-at-cursor.md": {
     "hash": "6d83e02c8c4be7e1716aaf3ad6edc829d7c24f57b6bb73e0756d1fd4efe4bf8e",
@@ -1116,8 +1120,8 @@
     "version": "2.11.0"
   },
   "features/quick-start.md": {
-    "hash": "9208f37a31871e052eb7afaa94614e3ce7b284fb26c8cc8ec72d374d9979983d",
-    "version": "2.11.0"
+    "hash": "0f83e4cb65be9cddf0cd7ddc90d99f2f4ca0ca97cdfd8d14f4ea105956543e45",
+    "version": "2.13.0"
   },
   "features/read-never-assigned.md": {
     "hash": "30501ce6539028a67af85e4c59ff47c26acaa53f8319a7f130aa8d0c3d57119e",

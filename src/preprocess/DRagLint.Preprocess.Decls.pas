@@ -187,6 +187,12 @@ type
     { 2.6 DECLAREDIF26: inside the value list of an enumeration; FEnumNext = the next name is a value. }
     FInEnum      : Boolean;
     FEnumNext    : Boolean;
+    { 2.13: the SCOPEDENUMS switch now, and as each open PUSHOPT saved it; FEnumScoped = FInEnum's enumeration keeps its
+      values to itself; FEnumNamed = its values may be kept (T = (a, b), not set of (a, b)). }
+    FScopedEnums : Boolean;
+    FScopedSaved : TArray<Boolean>;
+    FEnumNamed   : Boolean;
+    FEnumScoped  : Boolean;
     FOnEvalConst : TPPConstEvaluator;
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AIsTrueConst"><!-- drag-lint:auto type -->Boolean</param>
@@ -349,6 +355,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Feed(const AText: string);
+    /// <summary>2.13: takes note of a directive of the active text that decides what a later declaration declares:
+    /// SCOPEDENUMS ON / OFF, and PUSHOPT / POPOPT around it.</summary>
+    /// <param name="ABody">The directive without its brackets and dollar sign ('SCOPEDENUMS ON', 'R-,SCOPEDENUMS ON').
+    /// Every other directive is ignored.</param>
+    /// <remarks>Call it in source order with Feed. A value of an enumeration declared while the switch is ON is no name
+    /// of the unit, so Declared(Value) is False, as dcc answers. The values of `set of (a, b)` stay names of the unit
+    /// in either state (dcc64 37.0).</remarks>
+    procedure NoteDirective(const ABody: string);
     /// <summary>Finds a declaration recorded so far (case-insensitive).</summary>
     /// <param name="AName">The bare name.</param>
     /// <param name="ADecl">The declaration when found.</param>
@@ -805,6 +819,8 @@ begin
       var TypeText: Boolean:= (FState = dsTypeBody) or ((FState = dsSkipToSemi) and SameText(FPrevTok, 'of'));
       FInEnum:= TypeText and (AText = '(') and (FSection = secType) and (FBlocks.Count = 0);
       FEnumNext:= FInEnum;
+      FEnumNamed:= FInEnum and (FState = dsTypeBody);
+      FEnumScoped:= False;
     end;
     Inc(FParen);
     FPrevTok:= AText;
@@ -822,7 +838,9 @@ begin
     begin
       if AIsIdent and FEnumNext then
       begin
-        AddDecl(AText, False, False, Default(TPPValue));
+        { dcc reads the switch at the first value: a directive after the bracket counts, one after a value does not. }
+        if FPrevTok = '(' then FEnumScoped:= FEnumNamed and FScopedEnums;
+        if not FEnumScoped then AddDecl(AText, False, False, Default(TPPValue));
       end;
       FEnumNext:= AText = ',';
     end;
@@ -850,6 +868,24 @@ begin
       HandleDecl(AText, L, AIsIdent, AEscaped);
   end;
   FPrevTok:= AText;
+end;
+
+procedure TPPDeclScanner.NoteDirective(const ABody: string);
+begin
+  for var Part: string in ABody.Split([',']) do
+  begin
+    var Words: TArray<string>:= Part.Split([' ', #9, #10, #13], TStringSplitOptions.ExcludeEmpty);
+    if Length(Words) = 0 then Continue;
+    if SameText(Words[0], 'PUSHOPT') then FScopedSaved:= FScopedSaved + [FScopedEnums]
+    else if SameText(Words[0], 'POPOPT') then
+    begin
+      if Length(FScopedSaved) = 0 then Continue;
+      FScopedEnums:= FScopedSaved[High(FScopedSaved)];
+      SetLength(FScopedSaved, High(FScopedSaved));
+    end
+    else if SameText(Words[0], 'SCOPEDENUMS') and (Length(Words) > 1) then
+      FScopedEnums:= if SameText(Words[1], 'ON') then True else FScopedEnums and not SameText(Words[1], 'OFF');
+  end;
 end;
 
 procedure TPPDeclScanner.Feed(const AText: string); // dl:ok cognitive-complexity@be07, cyclomatic-complexity@4bf7 -- REVIEWED 2026-12-23 SELFLZ25: the tokenizer: one arm per lexical class; the routine did not change, only the measure

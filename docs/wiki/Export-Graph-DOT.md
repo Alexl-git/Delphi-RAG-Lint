@@ -14,10 +14,13 @@ drag-lint graph --db <file.sqlite> [--rationale on|none] [--rationale-max <n>] [
 substring match; `--output` writes to a file instead of stdout.
 
 ### Which edges are facts
-The edges of `dot`, `mermaid`, `json` and `html` match names: a unit that mentions a word another unit declares gets an edge.
+The edges of `dot`, `mermaid`, `json`, `html`, `graphml` and `obsidian` match names: a unit that mentions a word another unit declares
+gets an edge, when it can mean that unit. Since 2.13 two units get no edge when the one does not use the other: an equal name there is a
+coincidence. An edge by the name alone is left where the index does not know better: a `uses` entry it could not link to a file, an
+include file, a form. A unit and its form file are one node, without an arrow to itself.
 Since 2.1 `json` and `dot` say what backs each edge. `"provenance":"EXTRACTED","confidence":1.00` = the index holds a resolved
 `uses`, ancestor, certain call or bound handler from the one file to the other. `"provenance":"INFERRED","confidence":0.25`
-(dashed in `dot`) = the name alone. On drag-lint's own index about 3 of 100 edges are EXTRACTED.
+(dashed in `dot`) = the name alone.
 
 `dot` and `--render` draw at most 60 units and 180 arrows (2.10): the ones with the most references, links the index can vouch
 for first. The yellow field at the bottom of the drawing says how many were left out. `--node-limit N` sets another number, 0 draws

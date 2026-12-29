@@ -17,7 +17,7 @@ const
   /// This unit is the right home because it is the one both sides already use:
   /// DRagLint.LSP.Server uses Core.Model, and CLI uses LSP.Server, so a
   /// constant here reaches both with no new dependency and no cycle.</remarks>
-  DRAGLINT_VERSION = '2.12.0';
+  DRAGLINT_VERSION = '2.13.0';
   /// <summary>The one-line product description shown by --help, --version, info
   /// and the IDE about box (owner decision 2026-12-24).</summary>
   DRAGLINT_DESCRIPTION = 'Code intelligence for Delphi: explains, checks, documents and refactors your projects.';
@@ -407,7 +407,10 @@ const
   { 2.10.0 -> 2.11.0 (2026-12-28, INT31: ONE bump for the 2.11 lanes, with DRAGLINT_RESOLVER_VERSION 2.11.0; no schema version change,
     files.deep is an added column): files.deep says whether a unit was read with its bodies, so index --deep reads no unit twice, and
     paths and names outside the ANSI code page of the machine are stored as they are. The resolver group below rides the same re-parse. }
-  DRAGLINT_EXTRACTOR_VERSION = '2.11.0';
+  { 2.11.0 -> 2.13.0 (2026-12-29, INT33: ONE bump for the 2.13 lanes, with DRAGLINT_RESOLVER_VERSION 2.13.0; no schema version change):
+    names in the condition of an IF or ELSEIF directive are references; Declared() of a value of a scoped enumeration is False;
+    for..in over a list of values or a text names no enumerator; found includes are remembered, so a nearer one is noticed. }
+  DRAGLINT_EXTRACTOR_VERSION = '2.13.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -759,7 +762,10 @@ const
     library class, class methods of TObject on a class reference.
     FORIN312: a step through a string helper of a copied library unit keeps the type arguments of its result, so a for-in over
     `GetString(B).Split(..)` knows its element type again. }
-  DRAGLINT_RESOLVER_VERSION = '2.12.0';
+  { 2.12.0 -> 2.13.0 (2026-12-29, INT33, ONE bump for the 2.13 resolver group, riding the 2.13.0 extractor bump): casts to compiler
+    types link to System; a strong alias (TSame = type TBase) is another type in the overload choice; for..in over a string, an array
+    or a set calls no enumerator; republished properties and members of generic ancestors give their type; unit aliases of a project. }
+  DRAGLINT_RESOLVER_VERSION = '2.13.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>

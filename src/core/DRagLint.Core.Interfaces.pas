@@ -2681,7 +2681,9 @@ type
     /// ('pas'|'dfm'|'sql'); '' = all. Returns up to ALimit hits, ranked: a row
     /// whose whole text equals the query first, then string kinds before
     /// 'comment'/'doc' prose, then by path and line (B-27). A query wrapped in
-    /// Pascal quotes ('x') is unquoted first, since stored text has no quotes.</summary>
+    /// Pascal quotes ('x') is unquoted first, since stored text has no quotes.
+    /// 2.13: a query that is a number also returns the numbers written as an argument of a call,
+    /// source and kind 'number', compared as written; ASource 'number' or AKind 'number' = those alone.</summary>
     /// <param name="AQuery"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AMode"><!-- drag-lint:auto type -->string</param>
     /// <param name="ASource"><!-- drag-lint:auto type -->const string</param>

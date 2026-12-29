@@ -726,6 +726,7 @@ Short guides that take a new user from download to first results.
 | Feature | Surfaces | Status |
 |---|---|---|
 | [For users of Pascal Analyzer](for-pascal-analyzer-users) | procedure: `docs/wiki/for-pascal-analyzer-users.md` |  |
+| [OrderDesk, the demo program](OrderDesk-Demo) | procedure: `demos/OrderDesk/README.md` |  |
 | [Quick Start (10 minutes)](Quick-Start) | procedure: `docs/wiki/Quick-Start.md` |  |
 
 ---

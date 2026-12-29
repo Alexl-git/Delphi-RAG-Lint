@@ -211,7 +211,7 @@ begin
   FUses.Add(pRel, Result);
 end;
 
-{ The file a name means: beside the referring unit, beside the program, under src, else the first outside fixture data. }
+{ The file a name means: beside the referring unit, beside the program, under src, else the first outside fixture data and demos. }
 function TUnitGraph.Pick(const pName, pFromDir, pProgramDir: string): string;
 begin
   Result:= '';
@@ -223,7 +223,7 @@ begin
     var Rank: Integer:= RANK_OTHER;
     if DirOf(F) = pFromDir then Rank:= RANK_BESIDE_USER
     else if DirOf(F) = pProgramDir then Rank:= RANK_BESIDE_PROGRAM
-    else if IsFixtureData(F) then Rank:= RANK_FIXTURE
+    else if IsFixtureData(F) or F.StartsWith('demos/', True) then Rank:= RANK_FIXTURE
     else if F.StartsWith('src/', True) then Rank:= RANK_SOURCE;
     if Rank > Best then
     begin

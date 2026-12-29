@@ -233,9 +233,9 @@
     "by": "LSP"
   },
   "verified": {
-    "date": "2026-12-26",
+    "date": "2026-12-29",
     "by": "ENGINE",
-    "build": "2.8.0",
-    "surfaceHash": "c22c26d5213a8d537ed8efb099e5356247cd499be138772656d8cd286d0680d0"
+    "build": "2.12.0",
+    "surfaceHash": "3116b1ba7ec33fe23712067f916b4897568545cd7e3995edfadc21347fb58c34"
   }
 }

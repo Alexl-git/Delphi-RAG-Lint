@@ -1704,9 +1704,19 @@ end; // procedure
   REF_RECEIVER_TOO_LONG (REVFIX-161: one cap -- an iterable that fit alone kept its text on GetEnumerator only).
   Pinned by tests\callresolve\DLTester DLT.CR.ForinEnumeratorRefs. }
 procedure EmitForInEnumeratorRefs(const AForEach: TTSNode; const AState: TWalkState);
+
+  { `[1, 2]`, `'text'`, with or without parentheses. }
+  function IsLiteralIterable(ANode: TTSNode): Boolean;
+  begin
+    while (ANode.NodeType = 'exprParens') and (ANode.NamedChildCount = 1) do ANode:= ANode.NamedChild(0);
+    Result:= (ANode.NodeType = 'exprBrackets') or (ANode.NodeType = 'literalString');
+  end;
+
 begin
   var Iter:= AForEach.ChildByField('iterable');
   if Iter.IsNull or Iter.IsError or Iter.HasError then Exit;
+  { 2.13: over a literal the compiler walks the elements itself; no class has a part in it. }
+  if IsLiteralIterable(Iter) then Exit;
   var Raw: string:= NormaliseReceiverText(NodeText(Iter, AState.Source));
   if Raw = '' then Exit;
   var Enum: string:= CappedReceiverText(Raw + FORIN_ENUMERATOR_SUFFIX);

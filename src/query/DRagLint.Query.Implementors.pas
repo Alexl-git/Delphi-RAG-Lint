@@ -588,10 +588,27 @@ begin
 
 end;
 
+{ 2.13: the library declares an interface of that name in another unit and not this one: its classes implement its own. }
+function LibraryMeansAnother(const pLibrary: ISymbolStore; const pIntf: TSymbol): Boolean;
+begin
+  Result:= False;
+  for var S: TSymbol in pLibrary.FindSymbolsByExactName(pIntf.Name) do
+    if S.Kind = skInterface then
+    begin
+      if SameText(S.QualifiedName, pIntf.QualifiedName) then Exit(False);
+      Result:= True;
+    end;
+end;
+
 procedure AddLibrary(const pStore: ISymbolStore; const pIntf: TSymbol; const pOptions: TImplementorsOptions;
   var pReport: TImplementorsReport);
 begin
   if pOptions.LibraryStore = nil then Exit;
+  if LibraryMeansAnother(pOptions.LibraryStore, pIntf) then
+  begin
+    pReport.LibraryImplementors:= 0;
+    Exit;
+  end;
   { 1.67 COND-READ: a library class in a file the project index holds as a conditional copy is answered by
     the project rows already; its library row is not added again. The count stays the library's. }
   var Shadow: ICopyShadow:= LoadShadow([pStore, pOptions.LibraryStore]);

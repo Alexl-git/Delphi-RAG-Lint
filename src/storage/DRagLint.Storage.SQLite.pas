@@ -606,6 +606,8 @@ type
       { 2.10 R1: what a file NAMES in its uses clause or as an include and this run added, removed or re-read. The units and
         includes that depend on it are in scope whole -- see AddDependentFiles. }
       FScopeUnits            : TDictionary<string, Boolean>; { lower-case unit names that came or went }
+      { 2.13: a unit alias of a project changed what the uses clause of an unchanged file means; its calls are due although no file was written. }
+      FUsesMoved             : Boolean;
       FScopeIncludes         : TDictionary<string, Boolean>; { paths of the includes a rewritten or removed file had }
       /// <summary>True if ASQL returns at least one row. For EXISTS-style probes;
       /// pass a LIMIT 1 query so SQLite stops at the first hit.</summary>
@@ -2288,6 +2290,17 @@ type
       /// projects, lower-cased, each in its project's order.</summary>
       /// <returns>One array per distinct list; empty when no indexed project declares one.</returns>
       function UnitScopeLists: TArray<TArray<string>>;
+      /// <summary>2.13: brings the stored unit aliases of every indexed program and package (project_settings DCC_UnitAlias, 'name=unit')
+      /// in line with its options file on disk.</summary>
+      /// <returns>The names that were an alias before, lower case.</returns>
+      /// <remarks>A program that cannot be read now keeps its rows. Call inside a write transaction.</remarks>
+      function RefreshUnitAliases: TArray<string>;
+      /// <summary>2.13: makes the calls pass resolve everything when an unchanged file has a uses entry that means another unit since this run.</summary>
+      /// <param name="AFiles">Their ids.</param>
+      procedure NoteMovedUses(const AFiles: TArray<Int64>);
+      /// <summary>True when the index has call sites and no call edge at all.</summary>
+      /// <returns>True too when that cannot be read.</returns>
+      function CallEdgesMissing: Boolean;
       function AncestorScope: TAncestorScope;
       { ResolveTypeNameToClass; with a site (SymbolId > 0) only among the types that its unit can see }
       function PickTypeByName(const ATypeName: string; AScopeFileId: Int64; AArity: Integer; ASite: TAncestorSite): TSymbol;
@@ -7663,6 +7676,8 @@ uses
   , FireDAC.Stan.Error          { F2: EFDDBEngineException -- ExecAdditiveDDL's one tolerated failure }
   , DRagLint.Core.ControlChannel { 1.40 heartbeat: BeatStep / BeatProgress from the resolve pass }
   , DRagLint.Preprocess { 1.52.3 INCRPP-LIMITS: PPResolveInclude re-asks a near-search include rule }
+  , DRagLint.Project.LegacyOptions { 2.13: ReadProjectAliases }
+  , DRagLint.Preprocess.Types { 2.13: FOUND_INCLUDE_MARK }
   , DRagLint.Index.LibraryOracle { 1.69 E4W: EXTERNAL_KIND_VALUE -- a library write keeps only a value target }
   ;
 
@@ -13838,6 +13853,23 @@ const
 // the resolver now finds. 1.69 COND-SEL-INACT: also an include of APath's
 // file_includes_inactive rows (reached only through an inactive branch).
 function RecordedIncludesChanged(AConn: TFDConnection; const APath: string): Boolean;
+
+  { 2.13: True when the question of a FOUND_INCLUDE_MARK entry has another answer now. }
+  function FoundElsewhere(const AEntry: string): Boolean;
+  const
+    PART_SEARCH = 0; PART_FOLDER = 1; PART_NAME = 2; PART_ANSWER = 3;
+  begin
+    var Part: TArray<string>:= AEntry.Substring(Length(FOUND_INCLUDE_MARK)).Split([FOUND_INCLUDE_SEP]);
+    if Length(Part) <= PART_ANSWER then Exit(False);
+    var Search: TArray<string>:= nil;
+    if Part[PART_SEARCH] <> '' then
+    begin
+      var Folders: string:= AConn.ExecSQLScalar('SELECT COALESCE((SELECT value FROM schema_meta WHERE key = :k), '''')', [INCLUDE_SEARCH_META_KEY + Part[PART_SEARCH]]);
+      Search:= Folders.Split([';']);
+    end;
+    Result:= not SameText(PPResolveInclude(Part[PART_NAME], Part[PART_FOLDER], True, Search), Part[PART_ANSWER]);
+  end;
+
 var
   Q: TFDQuery;
   ParsedAt: Int64;
@@ -13898,6 +13930,11 @@ begin
       var Star: Integer:= Rule.LastIndexOf('*');
       if (Star > 0) and (PPResolveInclude(Rule.Substring(Star + 1), Rule.Substring(0, Star), True, nil) <> '') then
         Exit(True);
+      Continue;
+    end;
+    if Inc_.StartsWith(FOUND_INCLUDE_MARK) then
+    begin
+      if FoundElsewhere(Inc_) then Exit(True);
       Continue;
     end;
     { INCRPP: where an include the host could not resolve would be found -- once a file
@@ -16648,7 +16685,7 @@ begin
   if FScopeWhole then
     if FScopeWholeWhy <> '' then Exit(FScopeWholeWhy)
     else Exit('the whole-database latch was set (clear/prune/eviction, or the changed-file share)');
-  if FScopeAdopted and not CallEdgesNeedRebuild then Exit(''); { 1.70 LIBSPEED: neither the share rule nor the type-name sets apply }
+  if FScopeAdopted and not CallEdgesMissing then Exit(''); { 1.70 LIBSPEED: neither the share rule nor the type-name sets apply }
   if FScopeFiles.Count = 0 then
     Exit(RESOLVE_REASON_NO_WRITES);
   { The coverage limit is enforced during accumulation (NoteScopeRemoval latches
@@ -16665,7 +16702,7 @@ begin
     DoIndex makes the same check before deciding to skip the pass entirely --
     this is the second half of the same rule, kept here so any future caller
     that reaches ResolveCallTargets by another route is covered too. }
-  if CallEdgesNeedRebuild then
+  if CallEdgesMissing then
     Exit('the call-edge set is missing or incomplete, so there is no delta to update');
   { Type-name equality, both directions. Count equality alone would let one type
     be swapped for another.
@@ -17096,6 +17133,7 @@ begin
   FConn.ExecSQL('DROP TABLE IF EXISTS temp.dl_symid_typed');
   FScopeWhole        := False;
   FScopeAdopted      := False;
+  FUsesMoved         := False;
   FScopeWholeWhy     := '';
   FScopeWholeByShare := False;
   FScopeMaxFiles     := -1;
@@ -19497,9 +19535,19 @@ begin
   end;
 end;
 
+{ A number as Delphi writes one, or a part of it: digits, a sign, a point, an exponent, $ or % before hexadecimal or binary digits, _ between. }
+function IsNumberText(const pText: string): Boolean;
+begin
+  var Digits: string:= pText.TrimLeft(['-', '+']);
+  Result:= (Digits <> '') and CharInSet(Digits[1], ['0'..'9', '$', '%', '.']) and (Digits.IndexOfAny(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
+    'a', 'b', 'c', 'd', 'e', 'f', 'A', 'B', 'C', 'D', 'E', 'F']) >= 0);
+  for var C: Char in Digits do Result:= Result and CharInSet(C, ['0'..'9', 'a'..'f', 'A'..'F', '$', '%', '.', '_', '+', '-']);
+end;
+
 function TSQLiteSymbolStore.SearchText(const AQuery: string; AMode: string; const ASource: string; ALimit: Integer;
   const AKind: string): TArray<TStringLitMatch>;
 const
+  SOURCE_NUMBER = 'number'; // no value of string_literals.source: these rows come from call_literal_args
   TRIGRAM_MIN_CHARS = 3; // the trigram tokenizer indexes 3-character grams: a shorter needle can never match
 var
   Q   : TFDQuery              ;
@@ -19647,6 +19695,40 @@ var
       Names.Free;
     end;
   end;
+
+  { 2.13: the numbers that are arguments of a call (call_literal_args), behind the texts that are the number as a whole
+    and before those that only hold it. Compared as written; a part of a number needs the substring mode. }
+  procedure InsertNumbers(const pNumber: string);
+  var
+    NQ     : TFDQuery;
+    Numbers: TList<TStringLitMatch>;
+    At     : Integer;
+  begin
+    if not TableExists('call_literal_args') then Exit;
+    Numbers:= TList<TStringLitMatch>.Create;
+    NQ:= TFDQuery.Create(nil);
+    try
+      NQ.Connection:= FConn;
+      NQ.SQL.Text:= 'SELECT a.value AS txt, ''' + SOURCE_NUMBER + ''' AS src, a.lit_kind AS kind, s.qualified_name AS owner, a.lit_line AS sl_, ' +
+        'a.lit_col AS sc_, a.lit_line AS el_, a.lit_col + LENGTH(a.value) AS ec_, f.path AS fpath, s.qualified_name AS encl ' +
+        'FROM call_literal_args a JOIN files f ON f.id = a.file_id LEFT JOIN symbols s ON s.id = a.symbol_id WHERE a.lit_kind = :k AND ' +
+        (if SameText(AMode, 'substring') then 'INSTR(LOWER(a.value), LOWER(:v)) > 0' else 'a.value = :v COLLATE NOCASE') +
+        ' ORDER BY f.path, a.lit_line, a.lit_col LIMIT :lim';
+      NQ.ParamByName('k').AsWideString:= CLA_KIND_NUMBER;
+      NQ.ParamByName('v').AsWideString:= pNumber;
+      NQ.ParamByName('lim').AsInteger := ALimit;
+      NQ.Open;
+      ReadRows(NQ, Numbers);
+      At:= 0;
+      while (At < List.Count) and SameText(List[At].Text, pNumber) do Inc(At);
+      List.InsertRange(At, Numbers);
+      if ALimit > 0 then
+        while List.Count > ALimit do List.Delete(List.Count - 1);
+    finally
+      NQ.Free;
+      Numbers.Free;
+    end;
+  end;
 begin
   if not FFts5Available then
     raise ENotSupportedException.Create(
@@ -19760,6 +19842,8 @@ begin
     if AKind = 'name-ref' then
       for var I:= List.Count - 1 downto 0 do
         if List[I].Kind <> 'name-ref' then List.Delete(I);
+    if IsNumberText(Trim(Needle)) and ((AKind = '') or SameText(AKind, CLA_KIND_NUMBER)) and ((ASource = '') or SameText(ASource, SOURCE_NUMBER)) then
+      InsertNumbers(Trim(Needle));
     Result:= List.ToArray;
   finally
     Q.Free;
@@ -21965,6 +22049,11 @@ begin
 end; // function
 
 function TSQLiteSymbolStore.CallEdgesNeedRebuild: Boolean;
+begin
+  Result:= FUsesMoved or CallEdgesMissing;
+end;
+
+function TSQLiteSymbolStore.CallEdgesMissing: Boolean;
 begin
   { Probe order is the cost argument: on a healthy index the first query stops at
     the first row and the second never runs, so the common answer costs one
@@ -26242,6 +26331,78 @@ begin
   end;
 end;
 
+function TSQLiteSymbolStore.RefreshUnitAliases: TArray<string>;
+const
+  SETTING = 'DCC_UnitAlias';
+  SQL_PROGRAMS = 'SELECT f.id, f.path, p.value FROM files f LEFT JOIN project_settings p ON p.file_id = f.id AND p.setting = ''DCC_UnitAlias'' ' +
+    'WHERE f.path LIKE ''%.dpr'' OR f.path LIKE ''%.dpk'' ORDER BY f.id, p.ordinal';
+type
+  TProgram = record
+    Token : TFileTxToken;
+    Path  : string;
+    Stored: string;
+  end;
+var
+  Q       : TFDQuery;
+  Names   : TDictionary<string, Boolean>;
+  Programs: TList<TProgram>;
+  Item    : TProgram;
+begin
+  Result:= nil;
+  if not TableExists('project_settings') then Exit;
+  Programs:= TList<TProgram>.Create;
+  Names:= TDictionary<string, Boolean>.Create;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.Open(SQL_PROGRAMS);
+    while not Q.Eof do
+    begin
+      var Alias: string:= Q.Fields[2].AsString;
+      if Alias <> '' then Names.AddOrSetValue(Alias.Split(['='])[0], True);
+      if (Programs.Count > 0) and (Programs.Last.Token.FileId = Q.Fields[0].AsLargeInt) then
+      begin
+        Item:= Programs.Last;
+        Item.Stored:= Item.Stored + ';' + Alias;
+        Programs[Programs.Count - 1]:= Item;
+      end
+      else
+      begin
+        Item:= Default(TProgram);
+        Item.Token.FileId:= Q.Fields[0].AsLargeInt;
+        Item.Path  := Q.Fields[1].AsString;
+        Item.Stored:= Alias;
+        Programs.Add(Item);
+      end;
+      Q.Next;
+    end;
+    for Item in Programs do
+    begin
+      var OnDisk: TArray<string>;
+      if ReadProjectAliases(Item.Path, OnDisk) and (string.Join(';', OnDisk) <> Item.Stored) then
+        PutProjectSettings(Item.Token, SETTING, OnDisk);  // dl:ok query-in-loop@b042 -- only for a program whose aliases changed on disk
+    end;
+    Result:= Names.Keys.ToArray;
+  finally
+    Q.Free;
+    Names.Free;
+    Programs.Free;
+  end;
+end;
+{ The resolver stamp goes in the same transaction: a run that ends before the calls pass leaves an index the next run resolves again. }
+procedure TSQLiteSymbolStore.NoteMovedUses(const AFiles: TArray<Int64>);
+begin
+  for var FileId: Int64 in AFiles do
+  begin
+    if FScopeWhole then Exit; { this run resolves everything }
+    if FScopeFiles.ContainsKey(FileId) then Continue; { it was written, so it is in the scope }
+    SetMetaValue('resolver_fingerprint', '');
+    FUsesMoved:= True;
+    FScopeWhole:= True;
+    FScopeWholeWhy:= 'a unit alias of a project changed what the uses clause of an unchanged unit means';
+  end;
+end;
+
 { 1.71 USESSUFFIX: the one stem AScopeLists give the bare used name ABare, or ''. Each list is
   walked in order and its first scope S with an indexed S.ABare is that project's answer, as the
   compiler searches. A list that reaches no such unit has no vote (that project cannot compile the
@@ -26282,6 +26443,9 @@ procedure TSQLiteSymbolStore.ResolveUnitUseTargets;
   be named after their last segment ('uses Fmx.Editor.MaskEdit' -> FMX.MaskEdit.pas).
 
   Resolution rules, in order (first hit wins; no hit leaves the row NULL):
+   0. UNIT ALIAS (2.13, TUnitAliasLinks): a name that is an alias in the project (DCC_UnitAlias of the .dproj and those Delphi
+      adds, -A of the .cfg, UnitAliases= of the .dof) is its target, and the target goes through A, B and B2. It counts for
+      the units that project reaches; two projects that mean different units by the name leave the row NULL.
    A. EXACT: the lowercased used-unit name equals a file's lowercased basename
       stem. 'Vcl.Controls' -> Vcl.Controls.pas; 'Abcbtn' -> Abcbtn.pas. This is
       a NAME EQUALITY, not an inference, and it is what criterion 12 asks for.
@@ -26408,7 +26572,11 @@ var
   HeaderHits  : Integer                    ; { 149 HW: names bound by rule C }
   ScopeLists  : TArray<TArray<string>>     ; { rule B2: the projects' unit scope names }
   Copies      : TUnitCopies                ; { rule D: the units with two or more files }
+  Aliases     : TUnitAliasLinks            ; { rule 0 }
+  FileOfUnit  : TFunc<string, Int64>       ; { rules A, B and B2 }
+
 begin
+  Aliases:= nil;
   T0  := TStopwatch.GetTimeStamp;
   Hits:= 0;
   HeaderHits:= 0;
@@ -26495,6 +26663,41 @@ begin
     end;
     QNames.Close;
     ScopeLists:= UnitScopeLists;
+    { Rules A, B and B2 for one lower-cased unit name; 0 = no file. }
+    FileOfUnit:= function(AName: string): Int64
+    begin
+      if StemToFileId.TryGetValue(AName, Result) then Exit; // rule A
+      Result:= 0;
+      var Only: string;
+      if AName.Contains('.') or not SegToStem.TryGetValue(AName, Only) then Exit; // rule B is bare-only
+      var Listed: Boolean;
+      var ByList: string:= StemByUnitScopes(AName, ScopeLists, StemToFileId, Listed); // rule B2
+      if (ByList <> '') or (Only = CStemAmbiguous) then Only:= ByList;
+      if Only = '' then Exit; // the scopes do not decide -- decline
+      { CRITERION 5, STRUCTURALLY. Rule B is an INFERENCE -- the used name
+        does not name this file, Delphi's unit scope names do -- and an
+        inference must never be able to hand a unit one GUI framework's
+        code when it meant the other's. Uniqueness alone does not prevent
+        that: it is a property of what happens to be INDEXED, so an index
+        carrying FMX.Types.pas but not System.Types.pas would make a bare
+        `uses Types` uniquely FireMonkey. Refusing every GUI-namespaced
+        target makes the guarantee a property of the RULE instead.
+        The obvious alternative -- accept a GUI target when the REFERENCING
+        unit's own leading segment confirms it, the shape rule 2b uses --
+        was measured on library-Win64.sqlite and is exactly equivalent
+        here: of the 678 rows rule B would resolve into a GUI namespace,
+        ZERO are written by a unit whose own segment is 'Vcl' or 'FMX'
+        (they are undotted legacy units, plus a handful of 'dunitx' and
+        'spring' ones). Fully-qualified `uses` is universal inside both
+        frameworks, so a confirming case barely exists. This keeps 3871 of
+        rule B's 4549 rows and costs the corpus-dependent 678.
+        Rule A is deliberately NOT guarded: `uses Vcl.Controls` naming
+        Vcl.Controls.pas is a name equality the unit itself stated, not an
+        inference, and rules 1/2a of the ancestor scope rule cross for the
+        same reason. }
+      if not Listed and IsGuiFrameworkPrefix(UnitFrameworkPrefix(Only)) then Exit;
+      if not StemToFileId.TryGetValue(Only, Result) then Result:= 0;
+    end;
 
     { Both keys are used: unit_name_norm hits idx_unit_uses_unit_norm so the
       UPDATE is an index seek rather than a scan of the whole table, and the
@@ -26518,44 +26721,13 @@ begin
         so no other producer's work is being discarded. The transaction is what
         makes the clear safe: a failure rolls back to the previous values rather
         than leaving the column empty. }
+      Aliases:= TUnitAliasLinks.Create(FConn, RefreshUnitAliases); { reads the links as they were }
       FConn.ExecSQL('UPDATE unit_uses SET target_file_id = NULL');  // dl:ok sql-update-delete-without-where@36f0 -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
       for i:= 0 to UsedFulls.Count - 1 do
       begin
-        Stem:= UsedFulls[i];
-        if Stem = '' then Continue;
-        if not StemToFileId.ContainsKey(Stem) then           // rule A missed
-        begin
-          if Stem.Contains('.') then Continue;               // rule B is bare-only
-          if not SegToStem.TryGetValue(Stem, Seen) then Continue;
-          var Listed: Boolean;
-          var ByList: string:= StemByUnitScopes(Stem, ScopeLists, StemToFileId, Listed); // rule B2
-          if (ByList <> '') or (Seen = CStemAmbiguous) then Seen:= ByList;
-          if Seen = '' then Continue;                        // the scopes do not decide -- decline
-          { CRITERION 5, STRUCTURALLY. Rule B is an INFERENCE -- the used name
-            does not name this file, Delphi's unit scope names do -- and an
-            inference must never be able to hand a unit one GUI framework's
-            code when it meant the other's. Uniqueness alone does not prevent
-            that: it is a property of what happens to be INDEXED, so an index
-            carrying FMX.Types.pas but not System.Types.pas would make a bare
-            `uses Types` uniquely FireMonkey. Refusing every GUI-namespaced
-            target makes the guarantee a property of the RULE instead.
-            The obvious alternative -- accept a GUI target when the REFERENCING
-            unit's own leading segment confirms it, the shape rule 2b uses --
-            was measured on library-Win64.sqlite and is exactly equivalent
-            here: of the 678 rows rule B would resolve into a GUI namespace,
-            ZERO are written by a unit whose own segment is 'Vcl' or 'FMX'
-            (they are undotted legacy units, plus a handful of 'dunitx' and
-            'spring' ones). Fully-qualified `uses` is universal inside both
-            frameworks, so a confirming case barely exists. This keeps 3871 of
-            rule B's 4549 rows and costs the corpus-dependent 678.
-            Rule A is deliberately NOT guarded: `uses Vcl.Controls` naming
-            Vcl.Controls.pas is a name equality the unit itself stated, not an
-            inference, and rules 1/2a of the ancestor scope rule cross for the
-            same reason. }
-          if not Listed and IsGuiFrameworkPrefix(UnitFrameworkPrefix(Seen)) then Continue;
-          Stem:= Seen;                                       // rule B hit
-        end;
-        if not StemToFileId.TryGetValue(Stem, Fid) then Continue;
+        if UsedFulls[i] = '' then Continue;
+        Fid:= FileOfUnit(UsedFulls[i]);
+        if Fid = 0 then Continue;
         QUpdate.ParamByName('tid' ).AsLargeInt:= Fid;
         QUpdate.ParamByName('un'  ).AsWideString  := UsedNorms[i];
         QUpdate.ParamByName('full').AsWideString  := UsedFulls[i];
@@ -26585,7 +26757,9 @@ begin
             if QUpdate.RowsAffected > 0 then Inc(HeaderHits);
           end;
       end;
+      Aliases.Bind(FileOfUnit);
       Copies.BindBeside(FConn);
+      NoteMovedUses(Aliases.MovedFiles);
       FConn.Commit;
     except
       FConn.Rollback;
@@ -26597,6 +26771,7 @@ begin
       ResolveLog(Format('unit-uses  %d used-unit name(s) bound to %d recovered header(s) (uses-recover rule C)',
         [HeaderHits, HeaderStems.Count]));
   finally
+    Aliases.Free;
     Copies.Free;
     HeaderStems.Free;
     QUpdate    .Free;
@@ -29271,7 +29446,7 @@ begin
     library unchanged (tested above) and a complete edge set there is nothing to re-derive, so the
     pass is scoped over zero files like any write run -- not the whole database "because this run
     recorded no file writes". Guard run_scoped_calls_all_tables_guard N1-N3. }
-  if (Result = RESOLVE_REASON_NO_WRITES) and not CallEdgesNeedRebuild then Result:= '';
+  if (Result = RESOLVE_REASON_NO_WRITES) and not CallEdgesMissing then Result:= '';
   if Result <> '' then Exit;
   { Type-name SET equality, not the additions/removals widenings: those walk LOCAL
     declarations only, and a local type added or withdrawn can shadow or un-shadow a library

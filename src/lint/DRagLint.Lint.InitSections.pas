@@ -1784,12 +1784,13 @@ begin
           var Category: string:= if ShadowsBareFileRoutine(AStore, R) then '' else HeavyCategoryOfRef(R, HasMemberTwin(ItemRefs, R));
           if Category = '' then
           begin
-            if (ALibraryStore <> nil) and ((R.Kind = REF_CALL) or (R.Kind = REF_MEMBER)) and not Graph.HasEdge(Item.Key.Id, R.Id) then
+            if (ALibraryStore <> nil) and ((R.Kind = REF_CALL) or (R.Kind = REF_MEMBER) or (R.ExternalKind = EXTERNAL_KIND_PARENLESS_CALL)) and not Graph.HasEdge(Item.Key.Id, R.Id) then
             begin
               var Target: string;
               if not Bound.TryGetValue(R.Id, Target) then Target:= '';
-              { v162 INITLIB: a member-access ref (a property, a paren-less call) carries its own binding. }
-              if (Target = '') and (R.Kind = REF_MEMBER) and ((R.ExternalKind = '') or (R.ExternalKind = EXTERNAL_KIND_PARENLESS_CALL)) then Target:= R.ExternalTarget;
+              { v162 INITLIB: a member-access ref (a property, a paren-less call) carries its own binding. 2.13 EFFECTS313: so does
+                a routine without a receiver, X:= LibFunc;, a ref of kind read. }
+              if (Target = '') and (((R.Kind = REF_MEMBER) and (R.ExternalKind = '')) or (R.ExternalKind = EXTERNAL_KIND_PARENLESS_CALL)) then Target:= R.ExternalTarget;
               var At: TReference:= if IsSection then R else Item.Value;
               var TargetCategory: string:= HeavyCategoryOfQName(Target);
               if TargetCategory <> '' then NoteVia(TargetCategory, Target, At);

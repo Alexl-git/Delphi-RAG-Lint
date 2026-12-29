@@ -118,14 +118,16 @@ begin
   Writeln('                               JSON rows carry "match_kind": "exact" | "fuzzy" | "substring" (--name-like) -- reject "fuzzy" unless');
   Writeln('                               you want suggestions; a fuzzy row does NOT carry the name you asked for.');
   Writeln('                               --quiet suppresses the "(loaded defaults from ...)" stderr banner.');
-  Writeln('  drag-lint query              --text "<phrase>" [--any-order|--substring] [--source pas|dfm|sql|md] [--kind <k>] [--limit N] [--db ...] [--json] [--place library,project,repository]');
+  Writeln('  drag-lint query              --text "<phrase>" [--any-order|--substring] [--source pas|dfm|sql|md|number] [--kind <k>] [--limit N] [--db ...] [--json] [--place library,project,repository]');
   Writeln('       ^ searches STRING LITERALS, DFM/SQL text AND COMMENT PROSE (// { } (* *) ///).');
   Writeln('       ^ place=<library|project|repository> on every row; repository rows (repo-field / repo-table, --text source repo) come from the field-repository copy in the project index; --place narrows; notes on stderr.');
   Writeln('       ^ a phrase must sit inside ONE string literal / comment: a message built as ''a '' + ''b'' over several literals (or lines) is not one phrase -- search one piece, or --any-order.');
   Writeln('         Except SQL: text built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored JOINED (--kind sql-joined, also under --source sql).');
   Writeln('         A param / field named through a constant (ParamByName(FLD_X), FieldByName, FindParam, FindField) answers the constant''s VALUE: each const hit is followed by its call sites (--kind name-ref, text FLD_X = value).');
   Writeln('         --source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).');
-  Writeln('         --kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined|name-ref');
+  Writeln('         (2.13) a phrase that is a number (8080, $1F90, -1, 2.5) also finds the numbers written as a call argument: source and kind number,');
+  Writeln('           compared as written; --source number = those alone. A number in an assignment, a constant or a subscript is not indexed.');
+  Writeln('         --kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined|name-ref|number');
   Writeln('           (2.5) --kind literal leaves out the text of string constants and resourcestrings: ask --kind const or --kind resourcestring for those, or give no --kind');
   Writeln('         narrows it; --kind literal reproduces the pre-comment behaviour exactly.');
   Writeln('                               searches STRING LITERALS ONLY -- string constants, resourcestrings,');
@@ -622,10 +624,11 @@ begin
   Writeln('  drag-lint dump-refs <file> --db PATH   (diagnostic: refs + enclosing_symbol_id attribution)');
   Writeln('  drag-lint doc-drift --qname X --db PATH [--json]   (diagnostic: deterministic doc-vs-code drift findings for one symbol)');
   Writeln('  drag-lint dump-call-edges --db PATH     (diagnostic: resolved call edges: ref_id|target_qname|confidence)');
-  Writeln('  drag-lint find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]   (resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)');
+  Writeln('  drag-lint find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] [--all] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]   (resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)');
   Writeln('                               library-bound callees follow, marked (library; --json rows carry external:true and via edge|oracle.');
   Writeln('                               With no library open the text ends N external (library not open) for the calls one could bind.');
   Writeln('                               1.68: a routine only ASSIGNED or PASSED there (R.OnPage := Handler, R.Attach(Handler), @Proc) is listed marked [address] (--json "edge": "address"); --calls-only leaves it out (GitHub #24)');
+  Writeln('                               2.13: a for-in over an array, a string or a set is no call and is left out; --all lists its GetEnumerator and MoveNext rows. The enumerator of a class stays.');
   Writeln('  drag-lint ambiguous-calls [--qname <Foo.Bar>|--in <file>] --db PATH [--json]   (resolver-coverage diagnostic: unresolved/ambiguous call sites)');
   Writeln('  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--run-time] [--uses] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)');
   Writeln('                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)');
@@ -1581,14 +1584,16 @@ begin
     Writeln('                               JSON rows carry "match_kind": "exact" | "fuzzy" | "substring" (--name-like) -- reject "fuzzy" unless');
     Writeln('                               you want suggestions; a fuzzy row does NOT carry the name you asked for.');
     Writeln('                               --quiet suppresses the "(loaded defaults from ...)" stderr banner.');
-    Writeln('  drag-lint query              --text "<phrase>" [--any-order|--substring] [--source pas|dfm|sql|md] [--kind <k>] [--limit N] [--db ...] [--json] [--place library,project,repository]');
+    Writeln('  drag-lint query              --text "<phrase>" [--any-order|--substring] [--source pas|dfm|sql|md|number] [--kind <k>] [--limit N] [--db ...] [--json] [--place library,project,repository]');
     Writeln('       ^ searches STRING LITERALS, DFM/SQL text AND COMMENT PROSE (// { } (* *) ///).');
     Writeln('       ^ place=<library|project|repository> on every row; repository rows (repo-field / repo-table, --text source repo) come from the field-repository copy in the project index; --place narrows; notes on stderr.');
     Writeln('       ^ a phrase must sit inside ONE string literal / comment: a message built as ''a '' + ''b'' over several literals (or lines) is not one phrase -- search one piece, or --any-order.');
     Writeln('         Except SQL: text built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored JOINED (--kind sql-joined, also under --source sql).');
     Writeln('         A param / field named through a constant (ParamByName(FLD_X), FieldByName, FindParam, FindField) answers the constant''s VALUE: each const hit is followed by its call sites (--kind name-ref, text FLD_X = value).');
     Writeln('         --source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).');
-    Writeln('         --kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined|name-ref');
+    Writeln('         (2.13) a phrase that is a number (8080, $1F90, -1, 2.5) also finds the numbers written as a call argument: source and kind number,');
+    Writeln('           compared as written; --source number = those alone. A number in an assignment, a constant or a subscript is not indexed.');
+    Writeln('         --kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined|name-ref|number');
     Writeln('           (2.5) --kind literal leaves out the text of string constants and resourcestrings: ask --kind const or --kind resourcestring for those, or give no --kind');
     Writeln('         narrows it; --kind literal reproduces the pre-comment behaviour exactly.');
     Writeln('                               searches STRING LITERALS ONLY -- string constants, resourcestrings,');
@@ -2519,10 +2524,11 @@ begin
   end;
   if pVerb = 'find-callees' then
   begin
-    Writeln('  drag-lint find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]   (resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)');
+    Writeln('  drag-lint find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] [--all] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]   (resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)');
     Writeln('                               library-bound callees follow, marked (library; --json rows carry external:true and via edge|oracle.');
     Writeln('                               With no library open the text ends N external (library not open) for the calls one could bind.');
     Writeln('                               1.68: a routine only ASSIGNED or PASSED there (R.OnPage := Handler, R.Attach(Handler), @Proc) is listed marked [address] (--json "edge": "address"); --calls-only leaves it out (GitHub #24)');
+    Writeln('                               2.13: a for-in over an array, a string or a set is no call and is left out; --all lists its GetEnumerator and MoveNext rows. The enumerator of a class stays.');
     Exit;
   end;
   if pVerb = 'ambiguous-calls' then
@@ -3676,7 +3682,8 @@ begin
   if pName = 'fb-snapshot' then
     Result := ['--connection', '--db'];
   if pName = 'find-callees' then
-    Result := ['--qname', '--name', '--calls-only', '--db', '--library-db', '--json'];
+    Result := ['--qname', '--name', '--calls-only', '--all', '--db', '--library-db',
+      '--json'];
   if pName = 'find-deadcode' then
     Result := ['--json', '--kind', '--include-private', '--db'];
   if pName = 'find-unit' then
