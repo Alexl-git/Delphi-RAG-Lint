@@ -1545,7 +1545,7 @@ var
     Inc(Result, if IsOperator(AHeading) then TypeRank(NStr(AHeading.ChildByField('type')), NStr(AHeader.ChildByField('type'))) else RANK_RESULT);
   end;
 
-  { True for `procedure P(X: Integer); external 'a.dll';`: heading and implementation in one. }
+  { True for `procedure P(X: Integer); external LIB_NAME;`: heading and implementation in one. }
   function IsExternal(const AHeading: TTSNode): Boolean;
   begin
     Result:= TNameRegEx.IsMatch(BlankedCode(NStr(AHeading)), '[;)\s]external\b[^;]*;?\s*\z', [roIgnoreCase]);

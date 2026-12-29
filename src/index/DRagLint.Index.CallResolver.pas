@@ -4677,7 +4677,8 @@ type
       AExact: Boolean; out AUndecided: Boolean): Int64;
     /// <summary>2.9 W3-3: ActiveHelperAt for a target written as AReceiver. A variable, parameter, field or constant whose
     /// declaration already saw a helper of its exact type keeps that one; one declared where none was active, a property and
-    /// a routine result take the helper of the site.</summary>
+    /// a routine result take the helper of the site. A cast of a variable to its own type is that variable; a cast to another
+    /// type takes the helper of the site.</summary>
     /// <param name="AHelpers">The helper rows of one type.</param>
     /// <param name="ASite">The site.</param>
     /// <param name="AName">The member asked.</param>
@@ -13124,8 +13125,13 @@ begin
   if AUndecided then Result:= 0;
 end;
 
+{ 149-RB1: declared here for ActiveHelperOf and TypeReceiverThroughWith's call-head shape; defined beside TypeOfCallChain. }
+function IsOneParenGroup(const AText: string): Boolean; forward;
+
 function TCallResolver.ActiveHelperOf(const AHelpers: TArray<THelperEdge>; const ASite: TReference; const AName, AReceiver: string;
   out AUndecided: Boolean): Int64;
+type
+  TInnerUse = (iuNone, iuInner, iuSite, iuUnknown);
 
   { A name some type has, decided here or not. }
   function IsTypeName(const AText: string): Boolean;
@@ -13133,9 +13139,32 @@ function TCallResolver.ActiveHelperOf(const AHelpers: TArray<THelperEdge>; const
     Result:= IsValidIdent(AText, True) and (if AText.Contains('.') then ResolveTypeNameToSymbol(AText, ASite.FileId) > 0 else FNameToCands.ContainsKey(LowerCase(AText)));
   end;
 
+  { `(X)` and a cast of X to X's own type keep the helper X has; a cast to another type takes the helper of the site; a cast
+    of an X whose type is not known says neither. iuNone: AReceiver is no such text. }
+  function InnerUse(out AInner: string): TInnerUse;
+  begin
+    AInner:= '';
+    var Open: Integer:= Pos('(', AReceiver);
+    if (Open <= 0) or not IsOneParenGroup(Copy(AReceiver, Open, MaxInt)) then Exit(iuNone);
+    AInner:= Copy(AReceiver, Open + 1, Length(AReceiver) - Open - 1).Trim;
+    var Head: string:= Copy(AReceiver, 1, Open - 1).Trim;
+    if Head = '' then Exit(if TRegEx.IsMatch(AInner, '^[\w.&]*(\(.*\))?$') then iuInner else iuNone);
+    if not IsTypeName(Head) then Exit(iuNone);
+    var InnerText: TRcvTypeText;
+    var InnerType: Int64:= TypeReceiver(ASite, AInner, InnerText);
+    if InnerType > 0 then Exit(if InnerType = TypeReceiver(ASite, AReceiver) then iuInner else iuSite);
+    Result:= if MatchText(InnerText.Text, ['TObject', 'Pointer', 'NativeInt', 'Integer']) then iuSite else iuUnknown;
+  end;
+
 begin
   AUndecided:= False;
   if AHelpers = nil then Exit(0);
+  var Inner: string;
+  case InnerUse(Inner) of
+    iuInner  : Exit(ActiveHelperOf(AHelpers, ASite, AName, Inner, AUndecided));
+    iuSite   : Exit(ActiveHelperAt(AHelpers, ASite, AName, False, AUndecided));
+    iuUnknown: Exit(ActiveHelperAt(AHelpers, ASite, AName, True, AUndecided));
+  end;
   var Decl: TSymbol:= Default(TSymbol);
   var Dot: Integer:= AReceiver.LastIndexOf('.');
   if IsValidIdent(AReceiver) then ValueDeclaredText(ASite, AReceiver, True, Decl)
@@ -13146,8 +13175,8 @@ begin
   end;
   if Decl.Id <= 0 then
   begin
-    { 2.12: only a variable keeps the helper of the place it was declared at; Result, the name of a type, a call, a cast, an
-      element of an array and `P^` take the helper of the site }
+    { 2.12: only a variable keeps the helper of the place it was declared at; Result, the name of a type, a call, an element
+      of an array and `P^` take the helper of the site }
     var AtSite: Boolean:= TRegEx.IsMatch(AReceiver, '^[\w.&]+.*[)\]^]$') or MatchText(AReceiver, ['Result', 'Self']) or IsTypeName(AReceiver);
     Exit(ActiveHelperAt(AHelpers, ASite, AName, not AtSite, AUndecided));
   end;
@@ -13399,8 +13428,6 @@ begin
   end;
 end;
 
-{ 149-RB1: declared here for TypeReceiverThroughWith's call-head shape; defined beside TypeOfCallChain. }
-function IsOneParenGroup(const AText: string): Boolean; forward;
 
 function TCallResolver.TypeReceiverThroughWith(const ACallRef: TReference;
   const AReceiverExpr: string; out AHandled: Boolean): Int64;
