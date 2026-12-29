@@ -1927,7 +1927,7 @@ var
             if (Length(VarName) >= MIN_CAPS_NAME) and CharInSet(VarName[MIN_CAPS_NAME], ['A'..'Z', '0'..'9']) and not StartsStr('FID', VarName) then
               HasFieldPfx:= False;
             { 2.12: the p of pClient: TPoint is a point, the p of pMedia: IMedia a pointer to an object of COM }
-            if HasParamPfx and (not TypeNode.IsNull) and TRegEx.IsMatch(Trim(NodeStr(TypeNode)), '^(\^|P[A-Z]|I[A-Z]|(?i:pointer|TPoint)$)') then HasParamPfx:= False;  // dl:ok regex-created-in-loop@7dda -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+            if HasParamPfx and (not TypeNode.IsNull) and TRegEx.IsMatch(Trim(NodeStr(TypeNode)), '^(\^|P[A-Z]|I[A-Z]|(?i:pointer|TPoint)$)') then HasParamPfx:= False;  // dl:ok regex-created-in-loop@b78f -- REVIEWED 2026-12-28 PREC312: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
             { Prefix first, and the two are mutually exclusive: an F-prefixed
               local is reported ONLY as local-field-prefix, never also as a
               casing violation, so one declaration never draws two findings for

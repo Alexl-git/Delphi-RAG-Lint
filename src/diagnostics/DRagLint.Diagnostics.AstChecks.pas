@@ -2706,11 +2706,12 @@ var
     the reader, and nothing that was meant to run is lost. }
   function OnlyClosesARaise(const pKids: TList<TTSNode>; const pRaiseAt: Integer): Boolean;
   const
-    CLOSING_LINE = '^(exit|inherited|result\s*:=[^;]*)\s*;?$';
+    CLOSING_TEXT = '^(exit|inherited|result\s*:=[^;]*)\s*;?$';
   begin
     if pKids[pRaiseAt].NodeType <> 'raise' then Exit(False);
+    var ClosingLine: TRegEx:= TRegEx.Create(CLOSING_TEXT, [roIgnoreCase]);
     for var I: Integer:= pRaiseAt + 1 to pKids.Count - 1 do
-      if not TRegEx.IsMatch(NodeStr(pKids[I]), CLOSING_LINE, [roIgnoreCase]) then Exit(False);
+      if not ClosingLine.IsMatch(NodeStr(pKids[I])) then Exit(False);
     Result:= True;
   end;
 

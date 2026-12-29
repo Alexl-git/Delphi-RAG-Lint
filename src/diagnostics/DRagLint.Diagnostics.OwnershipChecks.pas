@@ -644,6 +644,7 @@ begin
       Cls:= LowerCase(ClsRaw);
       Assigns.Clear;
       Gather(R, ['assignment'], Assigns);
+      var OfACollection: TRegEx:= TRegEx.Create(COLLECTION_ARG);
       for A in Assigns do
       begin
         FldRaw:= Trim(NodeStr(A.ChildByField('lhs')));
@@ -656,7 +657,7 @@ begin
           { FPFIX25-7: the Application singleton is an owner too -- TTable.Create(Application) hands the object on }
           if MatchStr(Arg, ['self', 'aowner', 'owner', 'powner', 'application']) then Owned:= True;
         { TTileLayer.Create(ImgView.Layers): an item is made in the collection that frees it }
-        if (Length(Args) > 0) and TRegEx.IsMatch(Args[0], COLLECTION_ARG) then Owned:= True;
+        if (Length(Args) > 0) and OfACollection.IsMatch(Args[0]) then Owned:= True;
         { TMeter.Create(FPanel): the panel owns it. FView := TView.Create(nil); FView.Parent := X: a parent frees its controls }
         var OwnerType: string;
         if (Length(Args) > 0) and FFieldType.TryGetValue(Cls + '.' + LowerCase(Args[0]), OwnerType) and MatchText(OwnerType, OWNER_TYPES) then Owned:= True;
