@@ -10,5 +10,6 @@ implementation
 uses
   DLT.V313index.Numbers,  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V313index.ForInRows,  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V313index.UnitAlias;  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

@@ -52,8 +52,17 @@ The defines a program file was parsed with are stored on it (project setting `Le
 `.dproj` facts: editing only the `.cfg` / `.dof` re-parses that `.dpr` on the next incremental index, and a
 `.cfg` change beside no program file re-parses nothing.
 
-## What it needs
-A `.dproj` (via `--project`, or a manifest section whose `include` names one).
+### Unit aliases of a project (2.13)
+`DCC_UnitAlias` in a `.dproj` says that a name in a uses clause means another unit: with `Old=uReal` the entry `uses Old` is uReal. The
+index follows it: uReal is part of the project, the uses entry has its file, and a call through it is resolved. The aliases Delphi adds to
+every project are known as well (`WinTypes` and `WinProcs` are Winapi.Windows, `Generics.Collections` is System.Generics.Collections). A
+program without a `.dproj` has its aliases in the `.cfg` or `.dof`.
+
+As in the compiler an alias goes before a unit of that name, and it counts only for the units its project reaches. When two projects of
+one index mean different units by the name, a unit that both use keeps the entry open, and so does a `.dproj` whose configurations differ.
+A changed alias counts from the next index run; no unit is read again for it.
+
+## What it needsA `.dproj` (via `--project`, or a manifest section whose `include` names one).
 No flag is needed for the default behaviour.
 
 ## Reaching it in the IDE

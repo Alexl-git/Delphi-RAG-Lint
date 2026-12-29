@@ -28,6 +28,10 @@ src/index/DRagLint.Index.CallResolver.pas::*
 
 # The four writers.
 src/storage/DRagLint.Storage.SQLite.pas::ResolveUnitUseTargets
+# 2.13: the unit aliases of the projects decide unit_uses.target_file_id, and a moved one makes the calls pass run whole.
+src/storage/DRagLint.Storage.SQLite.pas::RefreshUnitAliases
+src/storage/DRagLint.Storage.SQLite.pas::NoteMovedUses
+src/storage/DRagLint.Storage.SQLite.pas::CallEdgesMissing
 src/storage/DRagLint.Storage.SQLite.pas::ResolveAncestry
 # 2.8: which types a unit can name; ResolveAncestry asks it for every candidate.
 src/index/DRagLint.Index.AncestorScope.pas::*

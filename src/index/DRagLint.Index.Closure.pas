@@ -1654,7 +1654,7 @@ var
   Bindings    : TDictionary<string, string>; // GH #13: lowercase unit name -> the file the project lists for it
   ScopedFiles : TDictionary<string, string>; // 2.9: lowercase dotted unit name -> its file in OwnPaths (FindScopedFile)
   UnitScopes  : TArray<string>             ; // 2.9: DCC_Namespace of the project
-  Legacy      : TLegacyOptions             ; // 2.12: the .cfg / .dof of a program without a .dproj; empty for a .dproj
+  Legacy      : TLegacyOptions             ; // 2.12: the .cfg / .dof of a program without a .dproj; of a .dproj the unit aliases only
   NotFound    : TArray<TListedUnit>        ; // 2.12: Result.Unresolved
 
   { GH #13: dcc never path-searches a unit the project lists. The first listing of
@@ -1890,6 +1890,7 @@ begin
     begin
       ParseDprojSearchPaths(Content, BaseDir, SearchPaths);
       UnitScopes:= DprojUnitScopes(Content);
+      Legacy.Aliases:= DprojUnitAliases(Content); { 2.13 }
       // Also try to find the sibling .dpr -- or .dpk for a package project
       // The program the project names in <MainSource> wins (B12); the sibling
       // .dpr/.dpk answers when it names nothing or names a file that is not there.
@@ -1943,6 +1944,7 @@ begin
           var SiblingContent: string:= TSourceFile.ReadAllText(SiblingDproj);
           ParseDprojSearchPaths(SiblingContent, BaseDir, SearchPaths);
           UnitScopes:= DprojUnitScopes(SiblingContent);
+          Legacy.Aliases:= DprojUnitAliases(SiblingContent); { 2.13 }
           ParseDprojRefs(SiblingContent, BaseDir, DprojRefFiles);
         except
           { A malformed .dproj must not take the .dpr walk down; it simply contributes no extra search paths and no
@@ -1999,7 +2001,7 @@ begin
         EnqueueFile(ResolvedFile, '<project>');
       end;
       if ResolvedFile = '' then
-        NotFound:= NotFound + [TListedUnit.Create(UN, if UnitFilePaths[Listed] = '' then '' else
+        NotFound:= NotFound + [TListedUnit.Create(UnitNames[Listed], if UnitFilePaths[Listed] = '' then '' else
           ExtractRelativePath(IncludeTrailingPathDelimiter(if ProjSource <> '' then ExtractFileDir(ProjSource) else BaseDir), UnitFilePaths[Listed]))];
     end; // for
 

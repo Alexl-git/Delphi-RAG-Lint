@@ -1263,6 +1263,7 @@ uses
   DLT.V313index.CommonUQ in 'areas\v313index\DLT.V313index.CommonUQ.pas',
   DLT.V313index.Numbers in 'areas\v313index\DLT.V313index.Numbers.pas',
   DLT.V313index.ForInRows in 'areas\v313index\DLT.V313index.ForInRows.pas',
+  DLT.V313index.UnitAlias in 'areas\v313index\DLT.V313index.UnitAlias.pas',
   DLT.Area.V312d5path in 'areas\v312d5path\DLT.Area.V312d5path.pas',
   DLT.V312d5path.Common in 'areas\v312d5path\DLT.V312d5path.Common.pas',
   DLT.V312d5path.MissingUnit in 'areas\v312d5path\DLT.V312d5path.MissingUnit.pas',

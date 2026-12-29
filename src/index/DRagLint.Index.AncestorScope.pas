@@ -10,6 +10,7 @@ interface
 
 uses
   System.Generics.Collections
+  , System.SysUtils
   , FireDAC.Comp.Client
   , DRagLint.Core.Model
   ;
@@ -141,6 +142,46 @@ type
     procedure BindBeside(AConnection: TFDConnection);
   end;
 
+  /// <summary>Which file a uses entry means whose name is a unit alias of a project (DCC_UnitAlias, -A, UnitAliases=).</summary>
+  /// <remarks>An alias counts for the units a program reaches through its uses clauses, so the programs and packages of the index are walked
+  /// with their own aliases. A unit that two of them reach gets a file only when both mean the same one, and a unit no program reaches keeps
+  /// what it has. As with dcc32 an alias goes before a unit of that name. Used by one resolve pass, inside its transaction. Not thread-safe.</remarks>
+  TUnitAliasLinks = class
+  strict private type
+    TEntry = record
+      Row, FileId, Target: Int64;
+      Name: string; { lower case; empty when it is no alias in any project }
+    end;
+    { The programs that have the same aliases: a name means the same in all of them, so they are walked together. }
+    TPrograms = class
+      Files: TArray<Int64>;
+      Aliases: TDictionary<string, TArray<string>>; { alias -> the units meant }
+      constructor Create(const AAliases: string);
+      destructor Destroy; override;
+    end;
+  strict private
+    FConnection: TFDConnection;
+    FPrograms: TObjectDictionary<string, TPrograms>; // the aliases as one text -> the programs
+    FNames: TDictionary<string, Boolean>;  // every alias of every project
+    FBefore: TDictionary<Int64, Int64>;    // uses entry with such a name -> its file before the pass
+    function Entries: TArray<TEntry>;
+    procedure Load;
+  public
+    /// <summary>Reads the stored aliases, and what the entries that name one are linked to now.</summary>
+    /// <param name="AConnection">The index, inside a write transaction; must outlive this object.</param>
+    /// <param name="AFormerNames">Names that were an alias before this run, lower case.</param>
+    constructor Create(AConnection: TFDConnection; const AFormerNames: TArray<string>);
+    destructor Destroy; override;
+    /// <summary>Links the entries.</summary>
+    /// <param name="AFileOf">The file of a unit name in lower case by the rules for a name that is no alias; 0 = none.</param>
+    /// <returns>How many entries were changed.</returns>
+    /// <remarks>Runs after every entry has its file by its written name.</remarks>
+    function Bind(const AFileOf: TFunc<string, Int64>): Integer;
+    /// <summary>The files with an entry that is linked otherwise than when this object was made.</summary>
+    /// <returns>Ids of files, each once.</returns>
+    function MovedFiles: TArray<Int64>;
+  end;
+
 /// <summary>Whether a used unit comes with Delphi, by its name.</summary>
 /// <param name="ALowerName">Lower-case name as the uses clause writes it.</param>
 /// <returns>True for `vcl.forms` and for the short `forms`.</returns>
@@ -149,7 +190,7 @@ function IsEmbarcaderoUnitName(const ALowerName: string): Boolean;
 implementation
 
 uses
-  System.SysUtils
+  Data.DB
   , System.StrUtils
   , System.IOUtils
   , DRagLint.Core.Encoding
@@ -170,6 +211,11 @@ const
   SQL_DECLARES = 'SELECT 1 FROM symbols u WHERE u.file_id = :id AND u.kind = ''unit'' AND EXISTS ' +
     '(SELECT 1 FROM symbols s WHERE s.file_id = :id AND s.kind <> ''unit'') LIMIT 1';
   SQL_BIND_USE = 'UPDATE unit_uses SET target_file_id = :f WHERE rowid = :id';
+  SQL_ALIASES_OF_PROJECTS = 'SELECT p.file_id, p.value FROM project_settings p WHERE p.setting = ''DCC_UnitAlias'' ORDER BY p.file_id, p.ordinal';
+  ALIAS_END = ';';
+  SQL_PROGRAMS = 'SELECT id FROM files WHERE path LIKE ''%.dpr'' OR path LIKE ''%.dpk''';
+  SQL_ALL_USES = 'SELECT id, file_id, COALESCE(target_file_id, 0), LOWER(unit_name) FROM unit_uses ORDER BY file_id';
+  SQL_LINK_ALIAS = 'UPDATE unit_uses SET target_file_id = NULLIF(:f, 0) WHERE id = :id';
   SQL_UNIT_OF = 'SELECT LOWER(s.name), f.path FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.file_id = :id ' +
     'AND s.kind IN (''unit'', ''program'') ORDER BY s.id LIMIT 1';
   SQL_USES = 'SELECT LOWER(unit_name), COALESCE(target_file_id, 0), section FROM unit_uses WHERE file_id = :id';
@@ -336,6 +382,216 @@ begin
   Result.Section:= ASymbol.Section;
   Result.IsNested:= ANested;
   Result.Qualifier:= QualifierOf(AEntry);
+end;
+
+{ ---------- TUnitAliasLinks ---------- }
+
+constructor TUnitAliasLinks.TPrograms.Create(const AAliases: string);
+begin
+  inherited Create;
+  Aliases:= TDictionary<string, TArray<string>>.Create;
+  for var LAlias: string in AAliases.Split([ALIAS_END], TStringSplitOptions.ExcludeEmpty) do
+  begin
+    var LPair: TArray<string>:= LAlias.Split(['=']);
+    if Length(LPair) <> 2 then Continue;
+    var LUnits: TArray<string>;
+    if not Aliases.TryGetValue(LPair[0], LUnits) then LUnits:= nil;
+    Aliases.AddOrSetValue(LPair[0], LUnits + [LPair[1]]);
+  end;
+end;
+
+destructor TUnitAliasLinks.TPrograms.Destroy;
+begin
+  Aliases.Free;
+  inherited Destroy;
+end;
+
+constructor TUnitAliasLinks.Create(AConnection: TFDConnection; const AFormerNames: TArray<string>);
+begin
+  inherited Create;
+  FConnection:= AConnection;
+  FPrograms:= TObjectDictionary<string, TPrograms>.Create([doOwnsValues]);
+  FNames:= TDictionary<string, Boolean>.Create;
+  FBefore:= TDictionary<Int64, Int64>.Create;
+  for var LName: string in AFormerNames do FNames.AddOrSetValue(LName, True);
+  Load;
+  if FNames.Count = 0 then Exit;
+  for var LEntry: TEntry in Entries do
+    if LEntry.Name <> '' then FBefore.Add(LEntry.Row, LEntry.Target);
+end;
+
+destructor TUnitAliasLinks.Destroy;
+begin
+  FBefore.Free;
+  FNames.Free;
+  FPrograms.Free;
+  inherited Destroy;
+end;
+
+procedure TUnitAliasLinks.Load;
+begin
+  var LAliasesOf: TDictionary<Int64, string>:= TDictionary<Int64, string>.Create;
+  var LQuery: TFDQuery:= TFDQuery.Create(nil);
+  try
+    LQuery.Connection:= FConnection;
+    LQuery.Open(SQL_ALIASES_OF_PROJECTS);
+    while not LQuery.Eof do
+    begin
+      var LText: string;
+      if not LAliasesOf.TryGetValue(LQuery.Fields[0].AsLargeInt, LText) then LText:= '';
+      LAliasesOf.AddOrSetValue(LQuery.Fields[0].AsLargeInt, LText + LQuery.Fields[1].AsString + ALIAS_END);
+      LQuery.Next;
+    end;
+    if LAliasesOf.Count = 0 then Exit;
+    LQuery.Close;
+    LQuery.Open(SQL_PROGRAMS);
+    while not LQuery.Eof do
+    begin
+      var LText: string;
+      var LPrograms: TPrograms;
+      if not LAliasesOf.TryGetValue(LQuery.Fields[0].AsLargeInt, LText) then LText:= '';
+      if not FPrograms.TryGetValue(LText, LPrograms) then
+      begin
+        LPrograms:= TPrograms.Create(LText);
+        FPrograms.Add(LText, LPrograms);
+        for var LName: string in LPrograms.Aliases.Keys do FNames.AddOrSetValue(LName, True);
+      end;
+      LPrograms.Files:= LPrograms.Files + [LQuery.Fields[0].AsLargeInt];
+      LQuery.Next;
+    end;
+  finally
+    LQuery.Free;
+    LAliasesOf.Free;
+  end;
+end;
+function TUnitAliasLinks.Entries: TArray<TEntry>;
+begin
+  var LList: TList<TEntry>:= TList<TEntry>.Create;
+  var LQuery: TFDQuery:= TFDQuery.Create(nil);
+  try
+    LQuery.Connection:= FConnection;
+    LQuery.Open(SQL_ALL_USES);
+    var LRow: TField:= LQuery.Fields[0];
+    var LFile: TField:= LQuery.Fields[1];
+    var LTarget: TField:= LQuery.Fields[2];
+    var LName: TField:= LQuery.Fields[3];
+    while not LQuery.Eof do
+    begin
+      var LEntry: TEntry;
+      LEntry.Row:= LRow.AsLargeInt;
+      LEntry.FileId:= LFile.AsLargeInt;
+      LEntry.Target:= LTarget.AsLargeInt;
+      LEntry.Name:= LName.AsString;
+      if not FNames.ContainsKey(LEntry.Name) then LEntry.Name:= '';
+      LList.Add(LEntry);
+      LQuery.Next;
+    end;
+    Result:= LList.ToArray;
+  finally
+    LQuery.Free;
+    LList.Free;
+  end;
+end;
+
+function TUnitAliasLinks.Bind(const AFileOf: TFunc<string, Int64>): Integer;
+const
+  NO_FILE = 0;
+type
+  TSpan = record First, Last: Integer; end;
+var
+  LEntries: TArray<TEntry>;
+  LSpans: TDictionary<Int64, TSpan>;      // file -> its entries
+  LMeant: TDictionary<Int64, Int64>;      // entry with an alias name -> the file all programs so far mean, NO_FILE = none
+  LAliases: TDictionary<string, TArray<string>>;
+  LSpan: TSpan;
+  LUnits: TArray<string>;
+
+  { The file the entry has in the program being walked. }
+  function FileIn(const AEntry: TEntry): Int64;
+  begin
+    if (AEntry.Name = '') or not LAliases.TryGetValue(AEntry.Name, LUnits) then Exit(AEntry.Target);
+    Result:= AFileOf(LUnits[0]);
+    for var LUnit: string in LUnits do
+      if AFileOf(LUnit) <> Result then Exit(NO_FILE); { two configurations mean different units }
+  end;
+
+  procedure Walk(APrograms: TPrograms);
+  begin
+    LAliases:= APrograms.Aliases;
+    var LSeen: THashSet<Int64>:= THashSet<Int64>.Create;
+    var LQueue: TQueue<Int64>:= TQueue<Int64>.Create;
+    try
+      for var LProgram: Int64 in APrograms.Files do
+        if LSeen.Add(LProgram) then LQueue.Enqueue(LProgram);
+      while LQueue.Count > 0 do
+      begin
+        if not LSpans.TryGetValue(LQueue.Dequeue, LSpan) then Continue;
+        for var I: Integer:= LSpan.First to LSpan.Last do
+        begin
+          var LFile: Int64:= FileIn(LEntries[I]);
+          if LEntries[I].Name <> '' then
+          begin
+            var LOther: Int64;
+            if not LMeant.TryGetValue(LEntries[I].Row, LOther) then LOther:= LFile;
+            LMeant.AddOrSetValue(LEntries[I].Row, if LOther = LFile then LFile else NO_FILE);
+          end;
+          if (LFile <> NO_FILE) and LSeen.Add(LFile) then LQueue.Enqueue(LFile);
+        end;
+      end;
+    finally
+      LQueue.Free;
+      LSeen.Free;
+    end;
+  end;
+
+begin
+  Result:= 0;
+  if (FPrograms.Count = 0) or (FBefore.Count = 0) then Exit;
+  LEntries:= Entries;
+  LSpans:= TDictionary<Int64, TSpan>.Create;
+  LMeant:= TDictionary<Int64, Int64>.Create;
+  var LQuery: TFDQuery:= TFDQuery.Create(nil);
+  try
+    for var I: Integer:= 0 to High(LEntries) do
+    begin
+      if not LSpans.TryGetValue(LEntries[I].FileId, LSpan) then LSpan.First:= I;
+      LSpan.Last:= I;
+      LSpans.AddOrSetValue(LEntries[I].FileId, LSpan);
+    end;
+    LQuery.Connection:= FConnection;
+    for var LPrograms: TPrograms in FPrograms.Values do Walk(LPrograms);
+    LQuery.SQL.Text:= SQL_LINK_ALIAS;
+    var LFileParam: TFDParam:= LQuery.ParamByName(P_FILE);
+    var LRowParam: TFDParam:= LQuery.ParamByName(P_ID);
+    var LFile: Int64;
+    for var LEntry: TEntry in LEntries do
+    begin
+      if not LMeant.TryGetValue(LEntry.Row, LFile) or (LFile = LEntry.Target) then Continue;
+      LFileParam.AsLargeInt:= LFile;
+      LRowParam.AsLargeInt:= LEntry.Row;
+      LQuery.ExecSQL;  // dl:ok query-in-loop@262d -- one prepared UPDATE per uses entry that names an alias; a handful in an index
+      Inc(Result);
+    end;
+  finally
+    LQuery.Free;
+    LMeant.Free;
+    LSpans.Free;
+  end;
+end;
+
+function TUnitAliasLinks.MovedFiles: TArray<Int64>;
+begin
+  Result:= nil;
+  if FBefore.Count = 0 then Exit;
+  var LFiles: THashSet<Int64>:= THashSet<Int64>.Create;
+  try
+    var LTarget: Int64;
+    for var LEntry: TEntry in Entries do
+      if FBefore.TryGetValue(LEntry.Row, LTarget) and (LTarget <> LEntry.Target) then LFiles.Add(LEntry.FileId);
+    Result:= LFiles.ToArray;
+  finally
+    LFiles.Free;
+  end;
 end;
 
 { ---------- TAncestorScope ---------- }
