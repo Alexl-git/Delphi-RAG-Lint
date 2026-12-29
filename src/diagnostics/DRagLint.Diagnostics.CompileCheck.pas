@@ -460,8 +460,10 @@ begin
         BytesRead:= 0;
         if not ReadFile(ReadPipe, Buf[0], SizeOf(Buf) - 1, BytesRead, nil) then Break;
         if BytesRead = 0 then Break;
-        Buf[BytesRead]:= #0;
-        SB.Append(string(AnsiString(Buf)));
+        { dcc ends a prefix it cut with a #0; read as a C string, that would lose the message and all after it }
+        var Part: AnsiString;
+        SetString(Part, PAnsiChar(@Buf[0]), BytesRead);
+        SB.Append(string(Part).Replace(#0, ''));
       until False;
       AOutput:= SB.ToString;
     finally

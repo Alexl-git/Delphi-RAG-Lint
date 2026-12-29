@@ -190,7 +190,7 @@ uses
 const
   SCAN_DIR_PREFIX = 'drag-lint-scan-'; { SweepDeadOwnerDirs: prefix, process id, '_', anything }
   { Memory of one scan process: what is planned for it, and what all together may use at most per process. }
-  PLAN_MB         = 1024;
+  PLAN_MB         = 1536;
   LIMIT_MB        = 2048;
   { doc-drift remembers what it reads from the index. A scan process forgets it when that much has been added. }
   DOC_MEMO_MB     = 384;

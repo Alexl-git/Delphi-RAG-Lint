@@ -37,6 +37,12 @@ type
     [Test] procedure FatalInBaselineMoveIsNotApplied;
     /// <summary>check-unit of a unit whose dependency does not compile exits 1 and names the dependency by its long path.</summary>
     [Test] procedure CheckUnitFailedDependencyIsNotClean;
+    /// <summary>dcc ends a cut prefix with a #0: the message after it, and every message after that, is read.</summary>
+    [Test] procedure TextAfterNulIsRead;
+    /// <summary>A dependency that failed before the move too, and a Fatal cut in the trial only: skipped, file untouched.</summary>
+    [Test] procedure CutFatalMoveIsNotApplied;
+    /// <summary>A unit that did not compile before the move is not changed, although no error is new.</summary>
+    [Test] procedure UnitWithAnErrorOfItsOwnIsNotChanged;
   end;
 
 implementation
@@ -45,6 +51,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Math,
+  System.StrUtils,
   System.RegularExpressions,
   Winapi.Windows,
   DRagLint.Core.Model,
@@ -60,11 +67,16 @@ const
   MIN_DEEP_NAME = 12;
   MIN_LONG_TEMP = 100;
   MIN_SHORT_TEMP = 8;
+  MIN_CUT_TEMP = 106; { TEMP + \draglint_usesfix_* in 8.3 + \Orders.pas(6) is past the 128 characters of dcc }
   DRIVE_CUT = 3;
   REL_CUT = 12;
   NORMAL_LINE = 27;
   TAIL_LINES = 12;
   EXIT_FAIL = 3;
+  { AppMain that uses no other unit of the shop: the only messages are those of Orders }
+  LONE_APPMAIN = 'unit AppMain;'#13#10'interface'#13#10'type'#13#10'  TAppMain = class'#13#10'    OrderCount: Integer;'#13#10
+    + '    procedure Note(const pText: string);'#13#10'  end;'#13#10'var AppMainForm: TAppMain;'#13#10'implementation'#13#10
+    + 'procedure TAppMain.Note(const pText: string);'#13#10'begin'#13#10'end;'#13#10'end.'#13#10;
   BROKEN_STOCK = 'unit Stock;'#13#10'interface'#13#10'var Broken: TNoSuchType;'#13#10'implementation'#13#10'end.'#13#10;
 
 /// <summary>A deep project folder below pWork: its full path is about DEEP_DIR_TOTAL characters whatever the length of TEMP.</summary>
@@ -86,16 +98,30 @@ begin
   Result:= string.Join(#13#10, L) + #13#10;
 end;
 
+/// <summary>A folder below pWork whose 8.3 spelling is past MIN_CUT_TEMP characters: its names have eight letters, so
+/// Windows has no shorter spelling of them.</summary>
+function TempWithoutShortName(const pWork: string): string;
+begin
+  var Depth: Integer:= 0;
+  repeat
+    Inc(Depth);
+    Result:= pWork + DupeString('\tuvwxyzt', Depth);
+    TDirectory.CreateDirectory(Result);
+  until Length(ExtractShortPathName(Result)) > MIN_CUT_TEMP;
+end;
+
 /// <summary>Runs uses-fix --apply on a fresh copy of the cyclefix shop with Orders.pas = pText, TEMP and TMP pointing at a
 /// folder of more than 100 characters; returns the engine result and the bytes of Orders.pas before. pStock, when not
-/// empty, replaces Stock.pas after the index run.</summary>
-function UsesFixApplyLongTemp(const pTag, pText: string; out pBefore, pAfter: TBytes; out pTempLen: Integer; const pStock: string = ''): TC4Res;
+/// empty, replaces the unit it names (Stock.pas) after the index run; pNoShortName = a project folder with a short path and a TEMP
+/// that is long in its 8.3 spelling too.</summary>
+function UsesFixApplyLongTemp(const pTag, pText: string; out pBefore, pAfter: TBytes; out pTempLen: Integer; const pStock: string = '';
+  pNoShortName: Boolean = False): TC4Res;
 begin
   var Fx: TT4e10Fx:= TT4e10Fx.Create(pTag);
   var OldTemp: string:= GetEnvironmentVariable('TEMP'); // dl-hyg:ok saved only to be restored in the finally; nothing is written there
   var OldTmp: string:= GetEnvironmentVariable('TMP'); // dl-hyg:ok saved only to be restored in the finally; nothing is written there
   try
-    var Sub: string:= DeepSub(Fx.Work); { a deep project folder: the compiler's own messages about the project units are cut too }
+    var Sub: string:= if pNoShortName then 'S' else DeepSub(Fx.Work); { a deep project folder: the compiler's own messages about the project units are cut too }
     var Dir: string:= Fx.P(Sub);
     Fx.CopyFixture('tests\cyclefix\shop', Sub);
     var UnitPath: string:= TPath.Combine(Dir, 'Orders.pas');
@@ -105,11 +131,13 @@ begin
     var Proj: string:= TPath.Combine(Dir, 'Shop.dproj');
     Fx.Run(['index', '--project', Proj, '--db', Db, '--library-db', 'none']);
     TFile.WriteAllText(UnitPath, pText, TEncoding.ASCII);
-    if pStock <> '' then TFile.WriteAllText(TPath.Combine(Dir, 'Stock.pas'), pStock, TEncoding.ASCII);
+    if pStock <> '' then TFile.WriteAllText(TPath.Combine(Dir, pStock.Split([' ', ';'])[1] + '.pas'), pStock, TEncoding.ASCII);
     pBefore:= TFile.ReadAllBytes(UnitPath);
     var LongTmp: string:= Fx.Work + '\' + StringOfChar('t', Max(MIN_SHORT_TEMP, LONG_TEMP_LEN - Length(Fx.Work) - 1));
+    if pNoShortName then
+      LongTmp:= TempWithoutShortName(Fx.Work);
     TDirectory.CreateDirectory(LongTmp);
-    pTempLen:= Length(LongTmp);
+    pTempLen:= if pNoShortName then Length(ExtractShortPathName(LongTmp)) else Length(LongTmp);
     SetEnvironmentVariable('TEMP', PChar(LongTmp));
     SetEnvironmentVariable('TMP', PChar(LongTmp));
     var Held: IT4eSlot:= TT4eDcc.Slot(False); // dl:ok write-only-local@478f -- REVIEWED 2026-12-15 COMPILE-TRUNC: the reference IS the held gate slot (uses-fix compiles)
@@ -182,6 +210,57 @@ begin
   Assert.IsTrue(Errors > 0, 'a failed compile carries an Error finding even when no message could be parsed');
   Assert.AreEqual(0, R.Findings[0].LineNo, 'file / line unknown are said so, not invented');
   Assert.IsTrue(R.Findings[0].RawPath = '', 'no file is invented');
+end;
+
+procedure TDLT4e10UsesFixLongTempTest.TextAfterNulIsRead;
+begin
+  { what dcc writes when it cuts a prefix: the 128 characters, a #0, then the message }
+  var Fx: TT4e10Fx:= TT4e10Fx.Create('t4e10uflt-z');
+  try
+    var Said: string:= Fx.P('said.txt');
+    TFile.WriteAllText(Said, StringOfChar('x', DCC_CUT - REL_CUT) + '\Orders.pas(' + #0 + 'Fatal: F2063 Could not compile used unit ''Stock.pas'''#13#10
+      + 'Stock.pas(3) Error: E2003 Undeclared identifier: ''TNoSuchType'''#13#10, TEncoding.ASCII);
+    var R: TCompileCheckResult:= TCompileChecker.RunCommand('cmd.exe /c "type "' + Said + '" & exit ' + IntToStr(EXIT_FAIL) + '"');
+    Assert.AreEqual(2, Integer(Length(R.Findings)), 'both messages are read; got: ' + R.StdoutText);
+    Assert.AreEqual('F2063', R.Findings[0].Code);
+    Assert.AreEqual('E2003', R.Findings[1].Code);
+  finally
+    Fx.Free;
+  end;
+end;
+
+procedure TDLT4e10UsesFixLongTempTest.CutFatalMoveIsNotApplied;
+begin
+  if not TT4eDcc.Available then
+  begin
+    Assert.Pass('SKIP: no rsvars');
+    Exit;
+  end;
+  var Before: TBytes;
+  var After: TBytes;
+  var TempLen: Integer;
+  { a short project folder, so the error in Stock is read whole each time; the Fatal in Orders is cut in the trial only }
+  var R: TC4Res:= UsesFixApplyLongTemp('t4e10uflt-g', OrdersText('procedure TakeOrders;', 'end;', '  Stock,'#13#10'  AppMain;'), Before, After, TempLen, BROKEN_STOCK, True);
+  Assert.IsTrue(TempLen > MIN_CUT_TEMP, 'the 8.3 spelling of TEMP is long too');
+  Assert.IsTrue(TRegEx.IsMatch(R.Out, 'skip\s+AppMain\s+\(move did not verify: .*F2063'), 'skipped, the Fatal named; got: ' + TT4e10.Tail(R.Out, TAIL_LINES));
+  Assert.IsTrue(C4SameBytes(Before, After), 'Orders.pas is byte-identical after --apply');
+end;
+
+procedure TDLT4e10UsesFixLongTempTest.UnitWithAnErrorOfItsOwnIsNotChanged;
+begin
+  if not TT4eDcc.Available then
+  begin
+    Assert.Pass('SKIP: no rsvars');
+    Exit;
+  end;
+  var Before: TBytes;
+  var After: TBytes;
+  var TempLen: Integer;
+  { the uses clause on one line: the move adds no line, so the E2003 of the body is the same before and after it }
+  var R: TC4Res:= UsesFixApplyLongTemp('t4e10uflt-o', OrdersText('procedure TakeOrders;', '  NoSuchRoutine; end;').Replace('uses'#13#10'  System.SysUtils;', 'uses System.SysUtils;'),
+    Before, After, TempLen, LONE_APPMAIN);
+  Assert.IsTrue(TRegEx.IsMatch(R.Out, 'skip\s+AppMain\s+\(move did not verify: .*E2003'), 'skipped, the error named; got: ' + TT4e10.Tail(R.Out, TAIL_LINES));
+  Assert.IsTrue(C4SameBytes(Before, After), 'Orders.pas is byte-identical after --apply');
 end;
 
 procedure TDLT4e10UsesFixLongTempTest.ZeroExitStaysClean;
