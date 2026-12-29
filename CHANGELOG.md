@@ -31,6 +31,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **A program without a .dproj (Delphi 1 to 7) is indexed with the options of its .cfg and .dof:** search folders, include folders, defines and unit aliases. Before, a unit found only over the search path was missing and nothing said so. The run names the file it used and each folder that does not exist. Lint, `form-check`, `font-report` and DL Console work on the same files. Page: Old-program-options.
 - A unit that a .dpr or .dpk lists and that has no file is named by `index`, by `reconcile-project` (NOT FOUND, `unitsNotFound` in `--json`) and by the rule `used-unit-not-resolvable`.
 - Graph viewer: the notes for text documents that 2.9.0 announced were not in the viewer of 2.9.0 to 2.11.0; they are now.
+- An index run that waits for the write lock says so in its "still running" lines, and no longer waits for ever beside an engine that stands still.
 
 ### ORM generator
 - Generated server units draw the number of a new row through `uMicNextNumber` (`NextSequence` / `NextIdentity`). `NextID` of units and base units written up to 2.11 ended in an access violation; `update-orm` repairs it.
@@ -56,6 +57,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `lint-all`: a project without lint settings of its own gets the default rules, wherever the command is started. Before, a `drag-lint-lint.json` of the working folder was taken. One line says which settings and which profile were used.
 - `lint <form.dfm>` also reports what the rules of its unit find in the form.
 - `exclude_units` names a program with or without `.dpr`.
+- `field-could-be-local` no longer reports a field that keeps its object alive (interface, method reference, Variant, arrays and records of them).
+- `multiple-statements-per-line` does not count a semicolon in a string or a comment.
+- `sql-table-without-primary-key` and `sql-foreign-key-missing` stay silent when a script could not be read.
 
 ### Repairs
 - `lint F.pas --fix --apply` without project and index compiles the unit before and after and refuses a repair that breaks it. Where that is not possible only repairs that change no code are written. `--no-compile-gate` gives the old way and says "not compiled".
@@ -63,6 +67,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `--fix-rule` with a list or an unknown rule is an error, exit 2.
 - `lint <file> --fix --fix-rule redundant-cast` changes only that file. Before, every file of the index was changed. A file the index does not hold is named.
 - A compiler error in an include file with a long folder keeps its file and line.
+- A repair that needs a unit adds a uses clause when the file has none, writes one clause for several repairs, and says so when there is no place for it (`manual-inrange` and others).
+- `is-always-true` and `nil-comparison` no longer write `Assigned()` around a function, which does not compile.
+- `contains-before-remove` no longer writes its repair as certain when the key is a property.
+- `convert-apply --raise-encoding` asks for the code page of an ANSI file with letters outside ASCII (`"<path>=utf8-bom:1251"`); the Converter names that of the PC and says so in its question.
 
 ### Commands and own rules
 - **Safety:** a rule of your own that a pull adds or changes does not run before you allow it again (`rule-allow`); `rule-allow <file>` allows one rule. A yes given with 2.9 to 2.11 is asked for once more.
@@ -70,6 +78,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `document --unit` takes the name of a unit; an unknown unit ends with exit 2 instead of "0 public decl(s)".
 - RAD Studio: "drag-lint Options..." opens the options page.
 - A data module may need up to 60 seconds for its first answer.
+- DL Console and the chart viewer could hang at the start on a very busy computer (second cause).
 - `--help` names every option a command accepts.
 - `repo gen-orm-tests --save` names the commands that take `--save` again; it said that the option needs a value.
 
