@@ -325,7 +325,8 @@ type
     /// <param name="AFile">The file (Get's key).</param>
     /// <param name="ALine1">First 1-based line.</param>
     /// <param name="ALine2">Last 1-based line.</param>
-    /// <returns>The text of the inactive branches without the directives, trimmed; empty when there is none.</returns>
+    /// <returns>The text of the inactive branches without the directives, trimmed; empty when there is none. The line ends of the range stay,
+    /// so a // comment ends where it ends in the file.</returns>
     /// <remarks>2.7 CLAIMS27-B: a fix that deletes "unused" code asks this first, because another build may use it. Not
     /// thread-safe (the cache is not).</remarks>
     class function InactiveText(const AFile: string; ALine1, ALine2: Integer): string;
@@ -456,14 +457,14 @@ begin
   begin
     if Line >= ALine1 then
     begin
-      Hidden[Used]:= if PF.RawSrc[I] <> PF.Src[I] then PF.RawSrc[I] else Byte(BLANK);
+      Hidden[Used]:= if (PF.RawSrc[I] <> PF.Src[I]) or (PF.RawSrc[I] = LF_BYTE) then PF.RawSrc[I] else Byte(BLANK); { a line end stays: it ends a // comment }
       Inc(Used);
     end;
     if PF.RawSrc[I] = LF_BYTE then Inc(Line);
     if Line > ALine2 then Break;
   end;
   { the directives are hidden from the parse too: they are no code }
-  Result:= Trim(TRegEx.Replace(TEncoding.UTF8.GetString(Hidden, 0, Used), '\{\$[^}]*\}|\(\*\$.*?\*\)', ' '));
+  Result:= Trim(TRegEx.Replace(TEncoding.UTF8.GetString(Hidden, 0, Used), '\{\$[^}]*\}|\(\*\$.*?\*\)', ' ', [roSingleLine]));
 end;
 
 class function TAstParseCache.Get(const AFile: string): TParsedFile;

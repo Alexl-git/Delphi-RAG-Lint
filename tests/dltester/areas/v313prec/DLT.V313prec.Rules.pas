@@ -24,6 +24,7 @@ type
     [TestCase('a folder and its copy are one finding', 'p313_copies,2')]
     [TestCase('leaks past a Count, scoped enums, constructor comments', 'p313_b,3')]
     [TestCase('hidden exports of a used unit, Write of a stream writer, a named .dcr that is not there', 'p313_c,6')]
+    [TestCase('a comment before code this build leaves out hides no use', 'p313_d,1')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
     /// <summary>duplicate-unit-on-search-path: the one finding of a copied folder names the other units.</summary>
     [Test] procedure TheFindingOfACopyNamesTheOtherUnits;

@@ -6,7 +6,7 @@ unit DLT.T4e8.PluginCyclefixSummary;
 /// cycle-fix jobs use the ONE plugin time limit. The runner builds CycleFixHarness.dpr (dcc64 -CC -U plugin dir) and reads
 /// its key=value output; the file counts of the SANITY / C3 / W / E checks come from the JSON fixtures.</summary>
 /// <remarks>FIXDCC: build through TT4e8.BuildRun (gated, scratch). Without rsvars.bat the tests pass with a SKIP text.
-/// 32 checks -> 32 tests. Category t4e8.</remarks>
+/// 32 checks and 3 of 2.13 (R1 to R3) -> 35 tests. Category t4e8.</remarks>
 
 interface
 
@@ -52,7 +52,7 @@ const
   TAIL_LINES = 4;
   C_BUILD = 'CycleFixHarness.dpr builds (Win64)';
   C_DONE = 'harness ran to completion';
-  CHK: array[0..29] of string = (
+  CHK: array[0..32] of string = (
     'SANITY the dry run edits at least one file',
     'S1 applied', 'S2 refused dirty-baseline names the first dcc line', 'S3 dry run mechanical',
     'S4 a Part A recipe has no single edge: no " cut "', 'S5 stderr notes around the document are ignored', 'S6 rolled back',
@@ -64,7 +64,9 @@ const
     'W1 applied: every written[] path', 'W2 ... in the engine order', 'W3 a dry run wrote nothing',
     'E1 the distinct edits[].file of the dry run', 'E2 unreadable -> none',
     'T0 SANITY the two cycle-fix job procedures are found', 'T1 both cycle-fix jobs set Job.TimeoutMs := CYCLE_FIX_TIMEOUT_MS',
-    'T2 ... and no other TimeoutMs assignment there', 'T3 no private cycle-fix timeout constant or literal in StructureForm');
+    'T2 ... and no other TimeoutMs assignment there', 'T3 no private cycle-fix timeout constant or literal in StructureForm',
+    'R1 the Diagnostics root offers the cycle fix without a finding, a finding of another rule does not',
+    'R2 the popup and the click ask NodeOffersCycleFix, the root included', 'R3 a unit outside every circle: the note says so');
 
 function Ids: TArray<string>;
 begin
@@ -159,6 +161,12 @@ begin
     pRec.Add(CHK[27], TRegEx.Matches(Region, 'Job\.TimeoutMs\s*:=\s*CYCLE_FIX_TIMEOUT_MS\s*;', [roIgnoreCase]).Count = 2);
     pRec.Add(CHK[28], TRegEx.Matches(Region, 'TimeoutMs\s*:=', [roIgnoreCase]).Count = 2);
     pRec.Add(CHK[29], not C4Rx(pStruct, 'CCycleFixTimeoutMs') and not C4Rx(Region, '\b\d{4,}\b'));
+    { 2.13: circular-uses is off by default, so no finding may be there to click on }
+    pRec.Add(CHK[30], SameText(Kvv(Kv, 'offers.root'), 'TRUE') and SameText(Kvv(Kv, 'offers.finding'), 'TRUE') and SameText(Kvv(Kv, 'offers.other'), 'FALSE'),
+      'got: ' + Kvv(Kv, 'offers.root') + ' ' + Kvv(Kv, 'offers.finding') + ' ' + Kvv(Kv, 'offers.other'));
+    pRec.Add(CHK[31], pStruct.Contains('OffersFix: Boolean:= NodeOffersCycleFix(Node);') and pStruct.Contains('FItemCycleApply.Enabled:= OffersFix;') and
+      pStruct.Contains('OnRoot: Boolean:= NodeIsDiagnosticsRoot(ANode)') and pStruct.Contains('if not NodeOffersCycleFix(FTree.Selected) then Exit;'));
+    pRec.Add(CHK[32], Kvv(Kv, 'sum.nogroup') = 'this unit is in no circle of units', 'got: ' + Kvv(Kv, 'sum.nogroup'));
   finally
     App.Free;
     Dry.Free;

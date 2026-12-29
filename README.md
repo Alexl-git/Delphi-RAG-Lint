@@ -16,7 +16,7 @@
 > or "I wish it could...".
 
 **Code intelligence for Delphi: explains, checks, documents and refactors your projects.**
-It keeps an index of your code (882 lint rules, 429 on by default, 168 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
+It keeps an index of your code (882 lint rules, 430 on by default, 168 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -813,8 +813,8 @@ timeout, or written but not verified; 2 error -- a write or build failed part-wa
 project not changed, or the rollback failure is named), or bad flags (`--part all` applies
 Part A then Part B in one run). A group the engine cannot cut
 mechanically is refused with a named reason, never guessed at. A class the consumer constructs goes through a New<TX> pointer next to its base class (constructor inversion, since 1.44); a site outside its whitelist refuses `ctor-inversion-surface`. `--ctor-wide` (off by default) widens that whitelist for a hub-shaped group such as data modules a worker owns; it can lift sites without cutting the cycle. The IDE offers it under
-*Uses & Dependencies*, on the Uses & Deps tab's *Circular uses* section, and on a
-`circular-uses` finding in the Structure window (switch the rule on for that); details on the wiki page
+*Uses & Dependencies*, on the Uses & Deps tab's *Circular uses* section, and on the
+Diagnostics row of the Structure window; details on the wiki page
 [Circular Uses Report (cycles + fix plan)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Circular-Uses-Report-cycles-fix-plan).
 
 Longer walkthrough: [wiki -- Circular Dependency Report](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Circular-Dependency-Report).
@@ -1296,7 +1296,7 @@ Win64 build.
 
 #### Lint
 
-**882 rules across 23 categories -- 720 built-in + 157 external `.scm` + 5 sample query rules (off), 429
+**882 rules across 23 categories -- 720 built-in + 157 external `.scm` + 5 sample query rules (off), 430
 enabled by default, 168 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1652,7 +1652,7 @@ CLI-only verbs).
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
 external `.scm`). Today: **882 rules across 23 categories -- 720
-built-in, 157 external `.scm` and 5 sample query rules (off), 429 enabled by default, and 168 with an
+built-in, 157 external `.scm` and 5 sample query rules (off), 430 enabled by default, and 168 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
 | Rule id | Severity | Description |

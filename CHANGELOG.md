@@ -25,7 +25,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
   `case-with-too-few-branches` (4), `event-call-without-assigned` (4), `goto-statement` (5), `unused-public-symbol` (6), `with-multiple-items` (6),
   `duplicate-unit-on-search-path` (7), `circular-uses` (8), `dpr-declares-routine` (8), `compiler-magic-comments` (8), `too-many-parameters` (8),
   `legacy-tlist` (8), `var-param-could-be-out` (9). To get one back: `--enable <id>`, or `"enabled": ["<id>"]` in `drag-lint-lint.json`.
-  `drag-lint explain <id>` prints the figures. `drag-lint cycles` still lists the unit cycles. To keep `pr-report --fail-on` closed for a new circle of units, and *Fix this cycle* in the Structure window, enable `circular-uses`.
+  `drag-lint explain <id>` prints the figures.
+- Nothing else ends with `circular-uses`: `pr-report --previous --fail-on` still stops a new circle of units, *Fix this cycle* stands on the *Diagnostics* row
+  of the Structure window, the report of `lint-all` still says how many circles there are, and `drag-lint cycles` lists them.
+- `dfm-tab-order-not-visual` is on by default: 17 of 20 findings read in ten libraries were right.
+- `write-only-local`, `object-leak`, `overwrite-before-read`: a `//` comment before code that this build leaves out no longer hides the use behind it.
 - `component-palette-icon`: silent when the unit names a resource file that is not there to be read. `writeln-in-gui-app`: `Write` inside `with TStreamWriter.Create(..) do` is the method.
 - `explain unused-public-symbol` says why methods of a class are not reported.
 

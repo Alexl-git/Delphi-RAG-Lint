@@ -36,8 +36,8 @@ const
   /// 2.11 property-references-itself ON again: 21 of 22 right (owner 2026-12-28).
   /// 2.12 dfm-label-overlap ON: 18 of 22 right.
   /// 2.12 with-takes-newer-member and thread-resume-suspend ON, 25 rules OFF; thirteen rules of style OFF (both in RULES_OFF_SINCE_212).
-  /// 2.13 twenty rules below 80 % right OFF (RULES_OFF_SINCE_213).</summary>
-  RULES_EXPECT_ON = 429;
+  /// 2.13 twenty rules below 80 % right OFF (RULES_OFF_SINCE_213); dfm-tab-order-not-visual ON: 17 of 20 right.</summary>
+  RULES_EXPECT_ON = 430;
   /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28). Tests
   /// written before count on them: TDLProcess.WithRulesBefore28 enables them for lint / lint-all.</summary>
   RULES_OFF_SINCE_28: array[0..30] of string = ('assert-call', 'case-magic-numbers', 'classname-string-compare', 'const-casing',

@@ -563,9 +563,10 @@ project compiles.
 * The drag-lint tool window (View > Tool Windows), Uses & Deps tab, section *This project -- Circular uses
   (cycles --fix)*: one row per group, Dry run / Apply buttons. Apply asks first (Yes / No,
   default No), like the Structure tree.
-* drag-lint Structure window, Diagnostics tree, right-click a `circular-uses` finding (the rule has to be switched on):
+* drag-lint Structure window, right-click the *Diagnostics* row at the top, or a `circular-uses` finding below it:
   *Fix this cycle (dry run)...* and *Apply cycle fix...* (a dry run, your confirmation, then
-  `--apply`).
+  `--apply`). The *Diagnostics* row asks the index for the circle of the open unit, so it works while the rule is off; a unit
+  outside every circle gets the note *this unit is in no circle of units*.
 
 Every IDE-started run passes the IDE's active platform as `--platform`. There is no time limit: `--build-timeout <s>` sets one per build (default 0 = none). Instead the run shows its progress: while it waits on a build, a re-index or a child run, the status strip reads e.g. *cycles --fix: baseline build 45 s* (the engine heartbeat), and on the command line stderr says `cycles --fix: <step> -- started`, then every 10 s `cycles --fix: <step> -- <n> s (no time limit; Cancel, or drag-lint shutdown --db "<db>", stops it)`; stdout keeps only the result. Cancel on the status strip asks the engine to stand down: it kills the build, rolls back, exits 1 *cancelled -- rolled back*; only an engine still running after 90 s is killed. `--part all` forwards the request.
 
