@@ -161,7 +161,7 @@ type
 /// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ParseCompilerToken(const pToken: string; out pVersion: Integer; out pError: string): Boolean;  // dl:ok unused-public-symbol@7528 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+function ParseCompilerToken(const pToken: string; out pVersion: Integer; out pError: string): Boolean;
 
 /// <summary>Maps a .dproj &lt;ProjectVersion&gt; to the CompilerVersion of the
 /// IDE that saved it.</summary>

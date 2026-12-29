@@ -24,23 +24,23 @@ const
   /// <summary>The form region that wires lookup fields in code.</summary>
   DL_LOOKUP_WIRE_REGION = 'DL-LOOKUP-WIRE';
   /// <summary>The form region that calls the wire method.</summary>
-  DL_LOOKUP_CALL_REGION = 'DL-LOOKUP-CALL';  // dl:ok unused-global@5e1b -- REVIEWED 2026-12-01 INT 3b: spec 5.4 ORM3 wire / region vocabulary named for the contract; the generators emit these strings inside generated unit text, so no Pascal reference exists
+  DL_LOOKUP_CALL_REGION = 'DL-LOOKUP-CALL';
   /// <summary>The generated wire method of a form.</summary>
   DL_LOOKUP_WIRE_METHOD = 'DLWireLookups';
   /// <summary>ORM3 wire (spec 5.4): the command that carries a lookup load; 'cmdLookupLoad' if S.0's T0 says unknown
   /// payload keys are rejected.</summary>
-  DL_LOOKUP_WIRE_COMMAND = 'cmdTableLoad';  // dl:ok unused-global@d565 -- REVIEWED 2026-12-01 INT 3b: spec 5.4 ORM3 wire / region vocabulary named for the contract; the generators emit these strings inside generated unit text, so no Pascal reference exists
+  DL_LOOKUP_WIRE_COMMAND = 'cmdTableLoad';
   /// <summary>ORM3 wire: the payload key that marks a lookup load (before WHERE=).</summary>
-  DL_LOOKUP_WIRE_SRC = 'SRC=LOOKUP';  // dl:ok unused-global@d876 -- REVIEWED 2026-12-01 INT 3b: spec 5.4 ORM3 wire / region vocabulary named for the contract; the generators emit these strings inside generated unit text, so no Pascal reference exists
+  DL_LOOKUP_WIRE_SRC = 'SRC=LOOKUP';
   /// <summary>ORM3 wire: the payload key of the client's table version.</summary>
-  DL_LOOKUP_WIRE_VER = 'VER=';  // dl:ok unused-global@eee0 -- REVIEWED 2026-12-01 INT 3b: spec 5.4 ORM3 wire / region vocabulary named for the contract; the generators emit these strings inside generated unit text, so no Pascal reference exists
+  DL_LOOKUP_WIRE_VER = 'VER=';
   /// <summary>ORM3 wire: the payload key of the reload-all request (E3).</summary>
-  DL_LOOKUP_WIRE_RELOAD = 'RELOAD=ALL';  // dl:ok unused-global@61dd -- REVIEWED 2026-12-01 INT 3b: spec 5.4 ORM3 wire / region vocabulary named for the contract; the generators emit these strings inside generated unit text, so no Pascal reference exists
+  DL_LOOKUP_WIRE_RELOAD = 'RELOAD=ALL';
   /// <summary>ORM3 wire: the TABLE= value of the reload-all request (the table-load command refuses an empty
   /// table).</summary>
-  DL_LOOKUP_WIRE_ALL_TABLE = '*';  // dl:ok unused-global@37cc -- REVIEWED 2026-12-01 INT 3b: spec 5.4 ORM3 wire / region vocabulary named for the contract; the generators emit these strings inside generated unit text, so no Pascal reference exists
+  DL_LOOKUP_WIRE_ALL_TABLE = '*';
   /// <summary>ORM3 wire: the answer key of the reload-all request, followed by the table count (E3).</summary>
-  DL_LOOKUP_WIRE_RELOADED = 'RELOADED=';  // dl:ok unused-global@656e -- REVIEWED 2026-12-01 INT 3b: spec 5.4 ORM3 wire / region vocabulary named for the contract; the generators emit these strings inside generated unit text, so no Pascal reference exists
+  DL_LOOKUP_WIRE_RELOADED = 'RELOADED=';
   /// <summary>--impl orm3 refuses a client / server dir that contains this folder (E7).</summary>
   DL_LOOKUP_ORM3_FORBIDDEN_DIR = '\COMMON\OBJECTS';
 
