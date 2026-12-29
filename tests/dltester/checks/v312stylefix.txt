@@ -7,11 +7,13 @@ TStyleFixTest.EmptyListThatStaysSaysWhy
 	.default property, places
 	.default property, refused
 	.empty argument list, where the value goes
+	.if expression, types of the branches
 	.is not, names of classes
 	.negated condition, layouts
 	.negated condition, refused
 TStyleFixTest.IfThatStaysSaysWhy
 TStyleFixTest.LibraryTypeCounts
+TStyleFixTest.MisfitOfBranchesSaysWhy
 TStyleFixTest.PointerTypeOfAStrangerDecidesNothing
 TStyleFixTest.RulesListShowsBothFixable
 TStyleFixTest.VariantConditionNeedsFixRule

@@ -285,6 +285,7 @@ uses
   , DRagLint.Lint.FixScope
   , DRagLint.V312.CallTarget
   , DRagLint.V312.StyleProof
+  , DRagLint.V312.TypeFit
   ;
 
 const
@@ -1311,7 +1312,7 @@ end;
 
 { `if C then X:= A else X:= B` as one if-expression: the two arms are first brought to one type, which only a Variant, a record with
   operators or an interface (a hidden variable holds it to the end of the routine) can tell }
-function ArmsKeepValue(var AProof: TProof; const AFinding: TLintFinding): Boolean;
+function ArmsKeepValue(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@af08 -- REVIEWED 2026-12-29 EMPTYARGS312: one guard clause per proof that is missing
 var
   N, A, B: TTSNode;
   Ty     : string ;
@@ -1322,8 +1323,9 @@ begin
   B:= FirstStatement(N.ChildByField('else'));
   if A.IsNull or B.IsNull or (A.NodeType <> 'assignment') or (B.NodeType <> 'assignment') then Exit(False);
   if (A.ChildByField('rhs').NodeType = B.ChildByField('rhs').NodeType)
-    and MatchStr(A.ChildByField('rhs').NodeType, ['literalString', 'kTrue', 'kFalse']) then Exit(True);
+    and MatchStr(A.ChildByField('rhs').NodeType, ['kTrue', 'kFalse']) then Exit(True);
   if not ValueType(AProof, A.ChildByField('lhs'), Ty) then Exit(False);
+  if not BranchesFit(AProof, Ty, A.ChildByField('rhs'), B.ChildByField('rhs')) then Exit(False);
   if BaseOf(AProof, Ty) = 'record' then Exit(AProof.UseOf(Ty) = tuPlain);
   Ty:= BaseOf(AProof, Ty);
   Result:= not (MatchStr(Ty, ['', 'interface', BASE_ROUTINE]) or MatchStr(Ty, VARIANT_TYPES));

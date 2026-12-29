@@ -27,6 +27,7 @@ type
     [TestCase('empty argument list, where the value goes', 'empty-argument-list~targets,13')]
     [TestCase('is not, names of classes', 'is-not-operator~names,4')]
     [TestCase('collapsible if, comment over lines', 'collapsible-if~comment,2')]
+    [TestCase('if expression, types of the branches', 'ifthen-to-if-expression~types,6')]
     procedure FixGivesTheExpectedText(const pCase: string; pCertain: Integer);
     /// <summary>A place where `X[I]` is another property, or no code, is refused with the reason, also with --fix-rule.</summary>
     [Test]
@@ -49,6 +50,9 @@ type
     /// <summary>`not (X is C)` is a finding only where C can be the name of a class, and it says when that is not known.</summary>
     [Test]
     procedure ClassReferenceIsNoFinding;
+    /// <summary>Branches whose types do not fit stay two assignments, and the output says why.</summary>
+    [Test]
+    procedure MisfitOfBranchesSaysWhy;
     /// <summary>`rules --json` lists both as fixable, certain at the proved places.</summary>
     [Test]
     procedure RulesListShowsBothFixable;
@@ -73,6 +77,7 @@ const
   RULE_NEGATED = 'negated-condition-with-else';
   RULE_EMPTY = 'empty-argument-list';
   RULE_IS_NOT = 'is-not-operator';
+  RULE_ARMS = 'ifthen-to-if-expression';
   RUN_TIMEOUT_MS = 60000;
   BUILD_FAILED = 'BUILD FAILED ';
   NO_LIBRARY = 'none';
@@ -304,6 +309,19 @@ begin
     Assert.Contains(Log, 'fix: 4 certain (applied), 1 possible (declined=1)');
     Assert.Contains(Log, RULE_IS_NOT + ' not fixed: Exception is not known to be a class');
     Assert.AreEqual(FixtureText(RULE_IS_NOT + '~names.expected'), TFile.ReadAllText(FixtureIn(TPath.Combine(Work, 'src'))));
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
+end;
+
+procedure TStyleFixTest.MisfitOfBranchesSaysWhy;
+begin
+  var Work: string:= NewWork(FixtureText(RULE_ARMS + '~types.pas'));
+  try
+    var Log: string:= ApplyFix(Work, RULE_ARMS);
+    for var Why: string in ['tcat and pointer', 'variant and number', 'text and variant', 'ivoice and tvoice', 'text and text', 'string and string', 'pnumber and tcat'] do
+      Assert.Contains(Log, RULE_ARMS + ': possible, not written: the branches are not known to fit: ' + Why);
+    Assert.Contains(Log, 'dcc32 can stop with an internal error at the cast Pointer(W) in an if expression');
   finally
     TDLWorkDir.Drop(Work);
   end;

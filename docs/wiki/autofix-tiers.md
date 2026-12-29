@@ -84,7 +84,7 @@ A batch writes a rewrite only where the old and the new code give the same resul
 | `redundant-assigned-free` | a variable of a class that inherits `Free` from TObject; no class helper in the project or the library has a `Free`, no unit has its own `FreeAndNil` or `Assigned`, and every used unit is indexed (2.8) | an own `Free` need not test nil, and the `Free` of a class helper also runs for nil |
 | `nonminimal-bool` | no operand can be a Variant | `NullEqualityRule` can make `=` and `<>` both False |
 | `manual-inrange` | whole-number variables and literals only | InRange rounds a Single to a Double and calls a function bound once |
-| `ifthen-to-if-expression` | the target's type is known and no Variant, interface or record with operators | the two arms are first brought to one type |
+| `ifthen-to-if-expression` | the target's type is known and no Variant, interface or record with operators; the types of both arms are known and fit each other | the two arms are first brought to one type: `TComponent` and `Pointer`, a Variant and an Integer, a class and an interface do not compile (E2010) |
 | `identity-op` | a variable of type Integer or Int64 | `B + 0` of a Byte is an Integer, `V + 0` of a Variant makes a number of a text |
 | `use-last-element`, `contains-before-remove` | the list is a variable or a field | a getter or function runs once instead of twice |
 | `overwrite-before-read`, `dead-store-before-out-arg`, `write-only-local`, `self-assignment`, `identical-then-else` | the deleted expression cannot raise | `Q:= A div B` raises when B is 0, `X.Item` when X is nil |
@@ -170,6 +170,7 @@ The line `fix: N certain, N possible` counts findings: two findings of one rule 
 
 - `is-not-operator` reports `not (X is C)` only where `C` can be the name of a class. `X is not Box.ItemClass` with a class reference does not compile (E2010, E2012), although `X is Box.ItemClass` does. The fix also needs an index that knows the class; without one the finding stays and the output says `not fixed: C is not known to be a class`.
 - `collapsible-if` keeps the `;` in front of a comment that ends on a later line.
+- `ifthen-to-if-expression` is certain only when the types of both arms are known and fit each other, and no arm is a cast of an Int64 such as `TObject(I)`: there dcc32 stops with an internal error (F2084).
 
 ## Reaching it in the IDE
 Fix all in project and Fix all in unit run the same batch: possible and suggestion rows are listed, not written. Fix it on one finding is a request.

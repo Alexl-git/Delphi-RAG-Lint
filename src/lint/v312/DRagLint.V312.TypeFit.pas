@@ -20,11 +20,21 @@ uses
 /// <remarks>Reads AutofixStore and the libraries of SetFixProofLibraries.</remarks>
 function IsNotCompiles(const AFinding: TLintFinding; out AReason: string): Boolean;
 
+/// <summary>Can both values be the branches of one if expression that goes to a target of type ATarget?</summary>
+/// <param name="AProof">The opened unit; its Why gets the reason.</param>
+/// <param name="ATarget">The type of the target, normalised (NormType).</param>
+/// <param name="AThen">The first value.</param>
+/// <param name="AElse">The second value.</param>
+/// <returns>False when the types do not fit, when one is not known, or when a cast can stop dcc32 with an internal error.</returns>
+/// <remarks>Reads AutofixStore and the libraries of SetFixProofLibraries.</remarks>
+function BranchesFit(var AProof: TProof; const ATarget: string; const AThen, AElse: TTSNode): Boolean;
+
 implementation
 
 uses
   System.SysUtils
   , System.StrUtils
+  , DRagLint.V312.StyleProof  // dl:ok circular-uses@0592 -- REVIEWED 2026-12-29 EMPTYARGS312: FixProof asks this unit from its implementation section, as one rule of its list
   ;
 
 const
@@ -92,6 +102,129 @@ begin
   if not Test.IsNull then Test:= Inner(Test.ChildByField('operand')).ChildByField('rhs');
   Result:= not Test.IsNull and NamesAClass(P, Test);
   AReason:= P.Why;
+end;
+
+{ The type of one branch, normalised, or one of the OF_ words; '' when it is not known. }
+function TypeOfBranch(var AProof: TProof; const AExpr: TTSNode): string; forward;
+
+{ BaseOf, which does not know the OF_ words }
+function BaseOfBranch(const AProof: TProof; const AType: string): string;
+begin
+  Result:= if MatchStr(AType, [OF_NUMBER, OF_TEXT, OF_NIL]) then AType else BaseOf(AProof, AType);
+end;
+
+{ the word for the family of AType, or AType }
+function Widened(const AType: string): string;
+begin
+  Result:= AType;
+  if MatchStr(AType, NUMBERS) then Result:= OF_NUMBER
+  else if MatchStr(AType, TEXTS) then Result:= OF_TEXT
+  else if MatchStr(AType, BOOLEANS) then Result:= OF_BOOLEAN;
+end;
+
+{ the family of one operand }
+function FamilyOf(var AProof: TProof; const AExpr: TTSNode): string;
+begin
+  var Ty: string:= TypeOfBranch(AProof, AExpr);
+  Result:= Widened(BaseOfBranch(AProof, Ty));
+end;
+
+function TypeOfOperation(var AProof: TProof; const N: TTSNode): string;
+begin
+  Result:= '';
+  var Op: string:= N.ChildByField('operator').NodeType;
+  if MatchStr(Op, COMPARISONS) then Exit(OF_BOOLEAN);
+  if Op = 'kAs' then Exit(NormType(AProof.Txt(N.ChildByField('rhs'))));
+  if not MatchStr(Op, ARITHMETIC) then Exit;
+  var Left: string:= FamilyOf(AProof, N.ChildByField('lhs'));
+  if Left <> FamilyOf(AProof, N.ChildByField('rhs')) then Exit;
+  if (Left = OF_NUMBER) or ((Left = OF_TEXT) and (Op = 'kAdd')) or ((Left = OF_BOOLEAN) and MatchStr(Op, ['kAnd', 'kOr'])) then Result:= Left;
+end;
+
+function TypeOfBranch(var AProof: TProof; const AExpr: TTSNode): string;  // dl:ok too-many-exit-points@d0d1 -- REVIEWED 2026-12-29 EMPTYARGS312: one guard clause per node kind
+begin
+  var N: TTSNode:= Inner(AExpr);
+  if N.IsNull then Exit('');
+  if N.NodeType = 'literalNumber' then Exit(OF_NUMBER);
+  if N.NodeType = 'literalString' then Exit(OF_TEXT);
+  if N.NodeType = 'kNil' then Exit(OF_NIL);
+  if MatchStr(N.NodeType, ['kTrue', 'kFalse']) then Exit(OF_BOOLEAN);
+  if N.NodeType = 'exprBinary' then Exit(TypeOfOperation(AProof, N));
+  if N.NodeType = 'exprUnary' then
+  begin
+    var Op: string:= N.ChildByField('operator').NodeType;
+    if Op = 'kAt' then Exit(BASE_POINTER);
+    if MatchStr(Op, ['kNot', 'kSub', 'kAdd']) then
+    begin
+      Result:= FamilyOf(AProof, N.ChildByField('operand'));
+      Exit(if MatchStr(Result, [OF_NUMBER, OF_BOOLEAN]) then Result else '');
+    end;
+  end;
+  { the signature of a constant holds its value: `Integer = 5`, or only the value }
+  if TypeOfValue(AProof, N, Result) then
+    Exit(if CharInSet(Result[1], ['0'..'9', '$', '-']) then OF_NUMBER else Result.Split(['='])[0]);
+  Result:= '';
+  var Called: TTSNode:= if N.NodeType = 'exprCall' then N.ChildByField('entity') else N;
+  if Called.IsNull then Exit;
+  { TCat.Create is a TCat; TCat(P) too }
+  if (Called.NodeType = 'exprDot') and SameText(AProof.Txt(Called.ChildByField('rhs')), 'Create') then Called:= Called.ChildByField('lhs')
+  else if N.NodeType <> 'exprCall' then Exit;
+  if (Called.NodeType = 'identifier') and (BaseOf(AProof, NormType(AProof.Txt(Called))) <> '') then Result:= NormType(AProof.Txt(Called));
+end;
+
+{ Do the types of two branches fit, neither of them nil? }
+function TypesFit(const AProof: TProof; const ATarget, ALeft, ARight: string): Boolean;  // dl:ok too-many-exit-points@78c2 -- REVIEWED 2026-12-29 EMPTYARGS312: one guard clause per family of types
+begin
+  var Goal: string:= BaseOfBranch(AProof, ATarget);
+  var A: string:= BaseOfBranch(AProof, ALeft);
+  var B: string:= BaseOfBranch(AProof, ARight);
+  { two literals or constants are strings, which no PChar takes }
+  if MatchStr(A, TEXTS) and MatchStr(B, TEXTS) then
+  begin
+    if MatchStr(Goal, STRINGS) or ((A = Goal) and (B = Goal)) then Exit(True);
+    Exit(MatchStr(Goal, WIDE_CHARS) and MatchStr(A, CHAR_PARTS) and MatchStr(B, CHAR_PARTS));
+  end;
+  if SameText(ALeft, ARight) then Exit(True);
+  if (A = '') or (B = '') then Exit(False);
+  if MatchStr(A, NUMBERS) then Exit(MatchStr(B, NUMBERS));
+  if MatchStr(A, BOOLEANS) then Exit(MatchStr(B, BOOLEANS));
+  if MatchStr(A, [BASE_CLASS, 'tobject']) then Exit(MatchStr(B, [BASE_CLASS, 'tobject']));
+  { an untyped pointer beside a typed one }
+  Result:= (A = BASE_POINTER) and (B = BASE_POINTER) and MatchStr(BASE_POINTER, [ALeft, ARight]);
+end;
+
+{ Is the branch a cast that can stop dcc32 37.0 with an internal error (F2084, optimisation on)? `TObject(I)` of an Int64 does in every
+  if expression, `PAnsiChar(S)` beside nil; dcc64 and a cast deeper in the expression do not. }
+function IsRiskyCast(var AProof: TProof; const AExpr: TTSNode): Boolean;
+var
+  Ty  : string     ;
+  Kind: TSymbolKind;
+begin
+  Result:= False;
+  var N: TTSNode:= Inner(AExpr);
+  if N.NodeType <> 'exprCall' then Exit;
+  var Named: TTSNode:= N.ChildByField('entity');
+  var Args: TTSNode:= N.ChildByField('args');
+  if (Named.NodeType <> 'identifier') or Args.IsNull or (Args.NamedChildCount <> 1) or Declared(AProof, Named, Ty, Kind) then Exit;
+  var Target: string:= BaseOf(AProof, NormType(AProof.Txt(Named)));
+  if (Target = '') or MatchStr(Target, WIDE_NUMBERS) or (Args.NamedChild(0).NodeType = 'literalNumber') then Exit;
+  Ty:= TypeOfBranch(AProof, Args.NamedChild(0));
+  Ty:= BaseOfBranch(AProof, Ty);
+  Result:= MatchStr(Ty, WIDE_NUMBERS) or MatchStr(Ty, ['', OF_NUMBER]) or (MatchStr(Ty, TEXTS) and MatchStr(Target, ['pchar', 'pwidechar', 'pansichar']));
+  if Result then AProof.Fail(Format('dcc32 can stop with an internal error at the cast %s in an if expression', [AProof.Txt(N)]));
+end;
+
+function BranchesFit(var AProof: TProof; const ATarget: string; const AThen, AElse: TTSNode): Boolean;
+begin
+  if IsRiskyCast(AProof, AThen) or IsRiskyCast(AProof, AElse) then Exit(False);
+  var Left: string:= TypeOfBranch(AProof, AThen);
+  var Right: string:= TypeOfBranch(AProof, AElse);
+  if Left = '' then Exit(AProof.Fail(Format('the type of %s is not known', [AProof.Txt(AThen)])));
+  if Right = '' then Exit(AProof.Fail(Format('the type of %s is not known', [AProof.Txt(AElse)])));
+  if Left = OF_NIL then Result:= (Right = OF_NIL) or MatchStr(BaseOfBranch(AProof, Right), NIL_BASES)
+  else if Right = OF_NIL then Result:= MatchStr(BaseOfBranch(AProof, Left), NIL_BASES)
+  else Result:= TypesFit(AProof, ATarget, Left, Right);
+  if not Result then AProof.Fail(Format('the branches are not known to fit: %s and %s', [Left, Right]));
 end;
 
 end.
