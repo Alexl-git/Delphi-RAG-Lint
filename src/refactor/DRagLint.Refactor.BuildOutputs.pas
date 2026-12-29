@@ -322,7 +322,7 @@ begin
   begin
     var Name:= ChangeFileExt(pProject, '') + Tail;
     if FBeside.ContainsKey(Name) then Continue;
-    FBeside.Add(Name, if TFile.Exists(Name) then TFile.ReadAllBytes(Name) else nil);
+    FBeside.Add(Name, if TFile.Exists(Name) then TSourceFile.ReadAllBytes(Name) else nil);
     if TFile.Exists(Name) then FStamps.Add(Name, TFile.GetLastWriteTimeUtc(Name));
   end;
 end;
