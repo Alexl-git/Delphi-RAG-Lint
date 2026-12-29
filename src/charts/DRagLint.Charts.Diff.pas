@@ -17,8 +17,8 @@ type
   /// that wants case-blind matching lowercases its key. PS trap handled: PowerShell's -eq
   /// is case-insensitive and would not have told two keys apart by case; this does.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Adapter.FormsCsv.pas) ?, DRagLint.Charts.Adapter.FormsCsv.FormsCsvItems (DRagLint.Charts.Adapter.FormsCsv.pas), DRagLint.Charts.Adapter.Graph.GraphItems (DRagLint.Charts.Adapter.Graph.pas), DRagLint.Charts.Adapter.Text.ReportItems (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.Q.ArchDelta.GraphItems (DRagLint.Charts.Q.ArchDelta.pas) (+8 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Adapter.FormsCsv, DRagLint.Charts.Adapter.Graph, DRagLint.Charts.Adapter.Text, DRagLint.Charts.Adapters, DRagLint.Charts.Compare, DRagLint.Charts.Diff, DRagLint.Charts.Q.ArchDelta</para>
+  /// <para>Used by: DRagLint.Charts.Adapter.FormsCsv.FormsCsvItems (DRagLint.Charts.Adapter.FormsCsv.pas), DRagLint.Charts.Adapter.Graph.GraphItems (DRagLint.Charts.Adapter.Graph.pas), DRagLint.Charts.Adapter.Text.ReportItems (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.Q.ArchDelta.GraphItems (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.FieldRepo.OrmGen.OrmWithOwnLineEnds.Items (DRagLint.FieldRepo.OrmGen.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Adapter.FormsCsv, DRagLint.Charts.Adapter.Graph, DRagLint.Charts.Adapter.Text, DRagLint.Charts.Adapters, DRagLint.Charts.Compare, DRagLint.Charts.Diff, DRagLint.Charts.Q.ArchDelta, DRagLint.FieldRepo.OrmGen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDiffItem = record
@@ -32,7 +32,7 @@ type
     /// <returns>The item.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Adapter.FormsCsv.FormsCsvItems (DRagLint.Charts.Adapter.FormsCsv.pas), DRagLint.Charts.Adapter.Graph.GraphItems (DRagLint.Charts.Adapter.Graph.pas), DRagLint.Charts.Adapter.Text.ReportItems (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.Q.ArchDelta.GraphItems (DRagLint.Charts.Q.ArchDelta.pas)</para>
+    /// <para>Called from: DRagLint.Charts.Adapter.FormsCsv.FormsCsvItems (DRagLint.Charts.Adapter.FormsCsv.pas), DRagLint.Charts.Adapter.Graph.GraphItems (DRagLint.Charts.Adapter.Graph.pas), DRagLint.Charts.Adapter.Text.ReportItems (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.Q.ArchDelta.GraphItems (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.FieldRepo.OrmGen.OrmWithOwnLineEnds.Items (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <!-- drag-lint:auto END -->
@@ -53,8 +53,8 @@ type
   /// OldIndex and NewIndex are 0-based into the old / new arrays; OldIndex is
   /// DIFF_NO_INDEX for doInsert, NewIndex is DIFF_NO_INDEX for doDelete.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Compare.pas), declaration (DRagLint.Charts.Diff.pas), DRagLint.Charts.Diff.MakeEdit (DRagLint.Charts.Diff.pas), DRagLint.Charts.Diff.MyersDiff (DRagLint.Charts.Diff.pas), DRagLint.Charts.Diff.NextChange (DRagLint.Charts.Diff.pas) (+4 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Compare, DRagLint.Charts.Diff, DRagLint.Charts.Render</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Compare.pas), declaration (DRagLint.Charts.Diff.pas), DRagLint.Charts.Diff.MakeEdit (DRagLint.Charts.Diff.pas), DRagLint.Charts.Diff.MyersDiff (DRagLint.Charts.Diff.pas), DRagLint.Charts.Diff.NextChange (DRagLint.Charts.Diff.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Compare, DRagLint.Charts.Diff, DRagLint.Charts.Render, DRagLint.FieldRepo.OrmGen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDiffEdit = record
@@ -103,7 +103,7 @@ type
 /// insertion (D3). Memory is O((N+M)D) for the trace -- fine for report-sized inputs.
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Compare.DiffSides (DRagLint.Charts.Compare.pas), DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas)</para>
+/// <para>Called from: DRagLint.Charts.Compare.DiffSides (DRagLint.Charts.Compare.pas), DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.FieldRepo.OrmGen.OrmWithOwnLineEnds (DRagLint.FieldRepo.OrmGen.pas)</para>
 /// <para>Calls: Copy, DRagLint.Charts.Diff.MakeEdit, DRagLint.Charts.Diff.StepsDown, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem</para>
 /// <para>Complexity: 19 (cyclomatic, outer body), 88 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Diff.MakeEdit"/>

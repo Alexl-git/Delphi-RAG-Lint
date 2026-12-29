@@ -213,10 +213,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToText (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.V164.EnumCand.TV164EnumCandRules.CheckFile (DRagLint.V164.EnumCand.pas)</para>
-    /// <para>Calls: System.SysUtils.QuotedStr</para>
+    /// <para>Calls: System.SysUtils.QuotedStr, System.SysUtils.TStringHelper.Join/2</para>
     /// <para>Returns: string.Join(', ', LParts)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="System.SysUtils.QuotedStr"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Join"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.IsEnumLike"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.ScanUnit"/>
     /// <!-- drag-lint:auto END -->

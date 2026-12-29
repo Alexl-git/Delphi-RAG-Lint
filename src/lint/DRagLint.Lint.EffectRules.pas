@@ -89,14 +89,14 @@ const
 /// that assigns a plain field); a cache kept in that object and a TRegEx.IsMatch on it stay exempt. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Default, DRagLint.Analysis.Purity.TEffectSummary.Decode, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsWithFacts, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAllSymbolFacts, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.ResolvedCallsOnly, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get (+28 more)</para>
+/// <para>Calls: Default, DRagLint.Analysis.Purity.TEffectSummary.Decode, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.ResolvedCallsOnly, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearAbove, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.EffectRules.AcceptCallSite (+35 more)</para>
 /// <para>Returns: Findings.ToArray</para>
-/// <para>Complexity: 23 (cyclomatic, outer body), 93 lines (full implementation)</para>
+/// <para>Complexity: 36 (cyclomatic, outer body), 122 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.Decode"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers"/>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsWithFacts"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllSymbolFacts"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+/// <seealso cref="DRagLint.Core.Model.ResolvedCallsOnly"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectSideEffectInShortCircuit(const AStore: ISymbolStore;
@@ -123,14 +123,14 @@ function CollectSideEffectInShortCircuit(const AStore: ISymbolStore;
 /// field or a global, or calls an effectful routine, still fires. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Default, DRagLint.Analysis.Purity.TEffectSummary.Decode, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsWithFacts, DRagLint.Core.Interfaces.ISymbolStore.GetAllSymbolFacts, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.EffectRules.CollectNodesOfType, DRagLint.Lint.EffectRules.IsLazyInitGetter, DRagLint.Lint.EffectRules.NodeText (+24 more)</para>
+/// <para>Calls: Default, DRagLint.Analysis.Purity.TEffectSummary.Decode, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearAbove, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.EffectRules.CollectNodesOfType, DRagLint.Lint.EffectRules.EffectIsNear, DRagLint.Lint.EffectRules.IsLazyChainGetter, DRagLint.Lint.EffectRules.IsLazyInitGetter (+29 more)</para>
 /// <para>Returns: Findings.ToArray</para>
-/// <para>Complexity: 15 (cyclomatic, outer body), 76 lines (full implementation)</para>
+/// <para>Complexity: 17 (cyclomatic, outer body), 79 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.Decode"/>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsWithFacts"/>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllSymbolFacts"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
+/// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearAbove"/>
+/// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectPropertyGetterWithEffect(const AStore: ISymbolStore;
@@ -156,13 +156,13 @@ function CollectPropertyGetterWithEffect(const AStore: ISymbolStore;
 /// <c>ui-access-in-thread</c>; this rule reports hops >= 1 only. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAllSymbolFacts, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.EffectRules.CollectUiAccessInThreadTransitive.CallersOf, DRagLint.Lint.EffectRules.CollectUiAccessInThreadTransitive.IsThreadExecute, DRagLint.Lint.EffectRules.CollectUiAccessInThreadTransitive.SymOf, DRagLint.Lint.EffectRules.EdgeMarshalled, DRagLint.Lint.EffectRules.MarshalsItself (+20 more)</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearAbove, DRagLint.Lint.EffectRules.CollectUiAccessInThreadTransitive.CallersOf, DRagLint.Lint.EffectRules.CollectUiAccessInThreadTransitive.IsThreadExecute, DRagLint.Lint.EffectRules.CollectUiAccessInThreadTransitive.SymOf, DRagLint.Lint.EffectRules.EdgeMarshalled, DRagLint.Lint.EffectRules.MarshalsItself (+22 more)</para>
 /// <para>Returns: Findings.ToArray</para>
-/// <para>Complexity: 19 (cyclomatic, outer body), 137 lines (full implementation)</para>
+/// <para>Complexity: 20 (cyclomatic, outer body), 138 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllSymbolFacts"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+/// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearAbove"/>
 /// <seealso cref="DRagLint.Lint.EffectRules.CollectUiAccessInThreadTransitive.CallersOf"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -197,13 +197,13 @@ function CollectUiAccessInThreadTransitive(const AStore: ISymbolStore;
 /// property-getter-with-effect). Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsWithFacts, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.ResolvedCallsOnly, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.EffectRules.AcceptCallSite, DRagLint.Lint.EffectRules.CallNodeOf (+29 more)</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Model.ResolvedCallsOnly, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearAbove, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.EffectRules.AcceptCallSite (+32 more)</para>
 /// <para>Returns: Findings.ToArray</para>
-/// <para>Complexity: 19 (cyclomatic, outer body), 87 lines (full implementation)</para>
+/// <para>Complexity: 21 (cyclomatic, outer body), 92 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers"/>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsWithFacts"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
 /// <seealso cref="DRagLint.Core.Model.ResolvedCallsOnly"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -2974,8 +2974,7 @@ begin
             var Caller: TSymbol:= SymOf(C.EnclosingSymbolId);
             { A thread body is a terminal: never marked visited, so EACH of its
               call sites that reaches U is reported (Emitted dedupes a line). }
-            if not IsThreadExecute(Caller) then Visited.Add(C.EnclosingSymbolId, True)
-            else
+            if IsThreadExecute(Caller) then
             begin
               var FileId: Int64;
               if not FileIdOf.TryGetValue(C.FullPath, FileId) then FileId:= 0;
@@ -2999,7 +2998,9 @@ begin
                 [ShortName(Caller.QualifiedName), ShortName(Caller.QualifiedName), St.Path, SF.UiAffinity]);
               Findings.Add(Fd);
               Continue;
-            end;
+            end
+            else
+              Visited.Add(C.EnclosingSymbolId, True);
             var Step: TStep;
             Step.SymId:= Caller.Id;
             Step.Name := Caller.Name;

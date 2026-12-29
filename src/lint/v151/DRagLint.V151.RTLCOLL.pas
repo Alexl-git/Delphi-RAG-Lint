@@ -32,13 +32,13 @@ type
     /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Host, DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="DRagLint.V151.Api.V151Host"/>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckProject"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -48,14 +48,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.RTLCOLL.AddHits, DRagLint.V151.RTLCOLL.Support.FindDictionaryGetWithoutCheck, DRagLint.V151.RTLCOLL.Support.FindNowForElapsedTime, DRagLint.V151.RTLCOLL.Support.FindNullCompare, DRagLint.V151.RTLCOLL.Support.FindRegistryHklmWrite, DRagLint.V151.RTLCOLL.Support.FindStringListObjectsLeak, DRagLint.V151.RTLCOLL.Support.FindStringListUnsorted, DRagLint.V151.RTLCOLL.Support.MaskSource, DRagLint.V151.RTLCOLL.Support.ReadSourceText</para>
-    /// <para>Returns: nil</para>
+    /// <para>Calls: DRagLint.Core.TextBlocks.HideTextBlocks, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.RTLCOLL.AddHits, DRagLint.V151.RTLCOLL.CheckTicks, DRagLint.V151.RTLCOLL.Support.FindDictionaryGetWithoutCheck, DRagLint.V151.RTLCOLL.Support.FindNowForElapsedTime, DRagLint.V151.RTLCOLL.Support.FindNullCompare, DRagLint.V151.RTLCOLL.Support.FindRegistryHklmWrite, DRagLint.V151.RTLCOLL.Support.FindStringListObjectsLeak, DRagLint.V151.RTLCOLL.Support.FindStringListUnsorted, DRagLint.V151.RTLCOLL.Support.MaskSource, DRagLint.V151.RTLCOLL.Support.ReadSourceText</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.TextBlocks.HideTextBlocks"/>
     /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
     /// <seealso cref="DRagLint.V151.RTLCOLL.AddHits"/>
+    /// <seealso cref="DRagLint.V151.RTLCOLL.CheckTicks"/>
     /// <seealso cref="DRagLint.V151.RTLCOLL.Support.FindDictionaryGetWithoutCheck"/>
-    /// <seealso cref="DRagLint.V151.RTLCOLL.Support.FindNowForElapsedTime"/>
-    /// <seealso cref="DRagLint.V151.RTLCOLL.Support.FindNullCompare"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
@@ -100,14 +99,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: Default, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V151.RTLCOLL.Support.FindFirstRandomCall, DRagLint.V151.RTLCOLL.Support.MaskSource, DRagLint.V151.RTLCOLL.Support.OffsetToLineCol, DRagLint.V151.RTLCOLL.Support.ReadSourceText, DRagLint.V151.RTLCOLL.Support.SeedsRandom, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.GetItem, System.SysUtils.SameText/2</para>
-    /// <para>Touches: file system</para>
+    /// <para>Calls: Default, DRagLint.Core.TextBlocks.HideTextBlocks, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V151.RTLCOLL.Support.FindFirstRandomCall, DRagLint.V151.RTLCOLL.Support.MaskSource, DRagLint.V151.RTLCOLL.Support.OffsetToLineCol, DRagLint.V151.RTLCOLL.Support.ReadSourceText, DRagLint.V151.RTLCOLL.Support.SeedsRandom, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext, System.SysUtils.SameText/2</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.TextBlocks.HideTextBlocks"/>
     /// <seealso cref="DRagLint.V151.Api.TV151ProjectCtx.Wants"/>
     /// <seealso cref="DRagLint.V151.RTLCOLL.Support.FindFirstRandomCall"/>
     /// <seealso cref="DRagLint.V151.RTLCOLL.Support.MaskSource"/>
     /// <seealso cref="DRagLint.V151.RTLCOLL.Support.OffsetToLineCol"/>
-    /// <seealso cref="DRagLint.V151.RTLCOLL.Support.ReadSourceText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;

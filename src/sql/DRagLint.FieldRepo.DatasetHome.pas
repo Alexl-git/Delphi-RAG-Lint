@@ -94,11 +94,12 @@ function DatasetHomeBlock(const pHome: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanHomes (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanDataset (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.DatasetHome.HomeOfRow, DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.DatasetHome.HomeOfRow, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.Sql.WideBind.OpenWide</para>
 /// <para>Returns: False; not VQuery.Eof</para>
 /// <para>Mutates: pHome (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.DatasetHome.HomeOfRow"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <seealso cref="DRagLint.Sql.WideBind.OpenWide"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindDatasetHome(pRepo: TFDConnection; const pName: string; out pHome: TFrDatasetHome): Boolean;

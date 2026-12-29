@@ -40,7 +40,7 @@ const
 /// reaches into its one form, which descends from TdxRibbonForm; since 2.10 they need no platform library.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.V167.DataModule.TV167DataModuleRules.CheckProject (DRagLint.V167.DataModule.pas)</para>
-/// <para>Calls: Default, DfmBindingNote, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadFormVars, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadModules, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.ScanModule, Format, IsFormType, LowerCase, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, Trim, UpperCase, VarVisibleFrom</para>
+/// <para>Calls: BindText, Default, DfmBindingNote, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadFormVars, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadModules, DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.ScanModule, Format, IsFormType, LowerCase, NamedInReach (+9 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <seealso cref="DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadFormVars"/>
 /// <seealso cref="DRagLint.Lint.DataModuleFormGlobal.CollectDataModuleFormGlobal.LoadModules"/>

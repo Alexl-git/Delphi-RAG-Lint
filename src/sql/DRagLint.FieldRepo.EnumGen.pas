@@ -84,7 +84,7 @@ type
   /// <summary>One enum the generator will emit.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumGen.pas) ?, DRagLint.FieldRepo.EnumAlter.BuildColumn (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.FindSpec (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumGen.BuildMembers (DRagLint.FieldRepo.EnumGen.pas) ?, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan (DRagLint.FieldRepo.EnumGen.pas) (+9 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumGen.pas) ?, DRagLint.FieldRepo.EnumAlter.BuildColumn (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.FindSpec (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumGen.BuildMembers (DRagLint.FieldRepo.EnumGen.pas) ?, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan (DRagLint.FieldRepo.EnumGen.pas) (+8 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.EnumAlter, DRagLint.FieldRepo.EnumGen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

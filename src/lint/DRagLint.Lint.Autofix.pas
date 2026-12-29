@@ -58,7 +58,7 @@ type
 /// The single source of truth for `rules --json`.fixable, the
 /// `--fix --json` row's `fixable` and what the fix verbs attempt.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.Explain.GatherFacts (DRagLint.CLI.Explain.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.Explain.GatherFacts (DRagLint.CLI.Explain.pas), DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FixEditedKeys (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.ResolveFixTiers (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoRules (DRagLint.CLI.OtherVerbs.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Lint.Autofix.Fixers, DRagLint.Lint.Autofix.IsLegacyFixRule, DRagLint.Lint.RuleCatalog.IsSidecarFixRule, System.Generics.Collections.TDictionary.ContainsKey</para>
 /// <para>Returns: IsLegacyFixRule(ARuleId) or Fixers.ContainsKey(ARuleId) or IsSidecarFixRule(ARuleId, Risky)</para>
 /// <seealso cref="DRagLint.Lint.Autofix.Fixers"/>
@@ -75,7 +75,7 @@ function IsFixableRule(const ARuleId: string): Boolean;
 /// <returns>True for the ids in NAMING_FIX_RULE_IDS.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FixPossibleCommand (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.UnfixedReason (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: False</para>
 /// <seealso cref="System.SysUtils.SameText"/>
@@ -92,7 +92,7 @@ function IsNamingFixRule(const ARuleId: string): Boolean;
 /// Such fixes are still applied, but callers surface a 'risky' flag so
 /// a human/AI reviews before trusting a batch apply.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: DRagLint.Lint.Autofix.Fixers, DRagLint.Lint.RuleCatalog.IsSidecarFixRule, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.SameText/2</para>
 /// <para>Returns: IsSidecarFixRule(ARuleId, B) and B</para>
 /// <seealso cref="DRagLint.Lint.Autofix.Fixers"/>
@@ -109,7 +109,7 @@ function IsRiskyFixRule(const ARuleId: string): Boolean;
 /// <returns>True for the ids in SINGLE_FIX_ONLY_RULE_IDS (today missing-doc).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: False</para>
 /// <seealso cref="System.SysUtils.SameText"/>
@@ -126,15 +126,15 @@ function IsSingleFixOnlyRule(const ARuleId: string): Boolean;
 /// Store-backed fixes (doc-drift, missing-doc, the naming renames,
 /// raise-bare-exception) are NOT built here -- see the implementation comment.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits, DRagLint.Lint.Autofix.BuildAutofixEdits.AddReplaceEdit, DRagLint.Lint.Autofix.BuildAutofixEdits.LinesFor, DRagLint.Lint.Autofix.DeclTypeOf, DRagLint.Lint.Autofix.EnsureImplUses, DRagLint.Lint.Autofix.Fixers, DRagLint.Lint.Autofix.FixOwnerKey, DRagLint.Lint.Autofix.IsLegacyFixRule (+32 more)</para>
-/// <para>Complexity: 151 (cyclomatic, outer body), 497 lines (full implementation)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits, DRagLint.Lint.Autofix.BuildAutofixEdits.AddReplaceEdit, DRagLint.Lint.Autofix.BuildAutofixEdits.ColumnsHold, DRagLint.Lint.Autofix.BuildAutofixEdits.LinesFor, DRagLint.Lint.Autofix.BuildAutofixEdits.NamesGo, DRagLint.Lint.Autofix.DeclTypeOf, DRagLint.Lint.Autofix.DeleteStatement (+61 more)</para>
+/// <para>Complexity: 161 (cyclomatic, outer body), 573 lines (full implementation)</para>
 /// <para>Mutates: AFixableCount (out)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits"/>
 /// <seealso cref="DRagLint.Lint.Autofix.BuildAutofixEdits.AddReplaceEdit"/>
+/// <seealso cref="DRagLint.Lint.Autofix.BuildAutofixEdits.ColumnsHold"/>
 /// <seealso cref="DRagLint.Lint.Autofix.BuildAutofixEdits.LinesFor"/>
-/// <seealso cref="DRagLint.Lint.Autofix.DeclTypeOf"/>
-/// <seealso cref="DRagLint.Lint.Autofix.EnsureImplUses"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;
@@ -152,13 +152,13 @@ function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCo
 /// of the file. The caller picks those by rule id.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildFixActions (DRagLint.LSP.Completion.pas)</para>
-/// <para>Calls: DRagLint.Lint.Autofix.Fixers, DRagLint.Lint.Autofix.IsLegacyFixRule, DRagLint.Lint.TargetCompiler.ActiveTargetCompiler, DRagLint.Lint.TargetCompiler.IsGatedByTarget, System.Generics.Collections.TDictionary.TryGetValue</para>
+/// <para>Calls: DRagLint.Lint.Autofix.Fixers, DRagLint.Lint.Autofix.FixLosesText, DRagLint.Lint.Autofix.IsLegacyFixRule, DRagLint.Lint.Autofix.OtherBuildNeeds, DRagLint.Lint.TargetCompiler.ActiveTargetCompiler, DRagLint.Lint.TargetCompiler.IsGatedByTarget, DRagLint.V280.CompilerNeeds.TCompilerNeeds.FixIsGated, System.Generics.Collections.TDictionary.TryGetValue</para>
 /// <para>Returns: nil; R.Finding(AFinding, ALines)</para>
 /// <seealso cref="DRagLint.Lint.Autofix.Fixers"/>
+/// <seealso cref="DRagLint.Lint.Autofix.FixLosesText"/>
 /// <seealso cref="DRagLint.Lint.Autofix.IsLegacyFixRule"/>
+/// <seealso cref="DRagLint.Lint.Autofix.OtherBuildNeeds"/>
 /// <seealso cref="DRagLint.Lint.TargetCompiler.ActiveTargetCompiler"/>
-/// <seealso cref="DRagLint.Lint.TargetCompiler.IsGatedByTarget"/>
-/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildBufferFixEdits(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
@@ -181,7 +181,7 @@ function BuildBufferFixEdits(const AFinding: TLintFinding; ALines: TStringList):
 /// insert strictly inside a range. Edits of the SAME finding never conflict here.
 /// Pure; never raises.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: DRagLint.Lint.Autofix.DeferConflictingFixes.KeptFor, DRagLint.Lint.Autofix.EditsConflict, DRagLint.Refactor.TextEdit.EditAtomKey, System.Classes.TStringList.Add, System.Classes.TStringList.Create/3, System.Classes.TStrings.GetEnumerator, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey (+9 more)</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 58 lines (full implementation)</para>
 /// <para>Mutates: ADeferredOwners (out)</para>
@@ -201,7 +201,7 @@ function DeferConflictingFixes(const AEdits: TArray<TTextEdit>; out ADeferredOwn
 /// The `--fix --json` row of a finding is applied/preview when ANY edit
 /// carries its key, wherever that edit sits in the file.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Fix.ProjectWide.FixUsesMovable (DRagLint.Fix.ProjectWide.pas), DRagLint.Fix.Store.FixUnusedUnits (DRagLint.Fix.Store.pas), DRagLint.Lint.Autofix.BuildAutofixEdits (DRagLint.Lint.Autofix.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FixEditedKeys (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FixTierSummaryLine (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.ResolveFixTiers (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.SupersedingRule (DRagLint.CLI.LintRun.pas) (+8 more)</para>
 /// <para>Calls: System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: LowerCase(AFinding.FilePath + '|' + IntToStr(AFinding.StartLine) + '|' + AFinding.RuleId)</para>
 /// <seealso cref="System.SysUtils.IntToStr"/>
@@ -224,7 +224,7 @@ function FixOwnerKey(const AFinding: TLintFinding): string;
 /// registered fixer. Call it from a fixer unit's RegisterFixers, which this
 /// unit's initialization runs; not thread-safe after start-up.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Diagnostics.BoundsNilChecks.initialization (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.Diagnostics.OwnershipChecks.initialization (DRagLint.Diagnostics.OwnershipChecks.pas), DRagLint.Diagnostics.ParityExtChecks.initialization (DRagLint.Diagnostics.ParityExtChecks.pas), DRagLint.Fix.Decl.initialization (DRagLint.Fix.Decl.pas), DRagLint.Fix.DeclParity.initialization (DRagLint.Fix.DeclParity.pas) (+17 more)</para>
+/// <para>Called from: DRagLint.Diagnostics.BoundsNilChecks.initialization (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.Diagnostics.OwnershipChecks.initialization (DRagLint.Diagnostics.OwnershipChecks.pas), DRagLint.Diagnostics.ParityExtChecks.initialization (DRagLint.Diagnostics.ParityExtChecks.pas), DRagLint.Fix.Decl.initialization (DRagLint.Fix.Decl.pas), DRagLint.Fix.DeclParity.initialization (DRagLint.Fix.DeclParity.pas) (+18 more)</para>
 /// <para>Calls: Default, DRagLint.Lint.Autofix.Fixers, System.Generics.Collections.TDictionary.AddOrSetValue</para>
 /// <seealso cref="DRagLint.Lint.Autofix.Fixers"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
@@ -279,7 +279,7 @@ function LastFixRefusal: string;
 /// <returns>False for an unknown id.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.Explain.GatherFacts (DRagLint.CLI.Explain.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.Explain.GatherFacts (DRagLint.CLI.Explain.pas), DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoRules (DRagLint.CLI.OtherVerbs.pas)</para>
 /// <para>Calls: System.StrUtils.MatchText</para>
 /// <para>Returns: MatchText(ARuleId, GManualOnlyFixes)</para>
 /// <seealso cref="System.StrUtils.MatchText"/>
@@ -296,7 +296,7 @@ function IsFixManualOnly(const ARuleId: string): Boolean;
 /// lint --fix --apply or lint-all --fix --apply never runs an opt-in fix. The id list is fixed
 /// here (no registration), so unit initialization order does not matter.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: SameText(ARuleId, 'param-name-prefix')</para>
 /// <seealso cref="System.SysUtils.SameText"/>
@@ -310,7 +310,7 @@ function IsFixOptIn(const ARuleId: string): Boolean;
 /// <remarks>
 /// Process-wide, like the registry; read right after BuildAutofixEdits.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Returns: GTargetSkipped</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -384,7 +384,7 @@ procedure RegisterSidecarFixer(const AFixer: TFindingFixer);
 /// AutofixStore and declines when it is nil. The unit holds the reference only between the
 /// two calls; not thread-safe -- one fix run at a time.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SetAutofixStore(const AStore: ISymbolStore);
@@ -393,7 +393,7 @@ procedure SetAutofixStore(const AStore: ISymbolStore);
 /// <returns>The current fix run's store; nil outside a --db run.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Fix.Expr.OperandSafety (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.TypeSafety (DRagLint.Fix.Expr.pas), DRagLint.Fix.Store.FixClassNameCompare (DRagLint.Fix.Store.pas), DRagLint.Fix.Store.FixEmptyProcedureBody (DRagLint.Fix.Store.pas), DRagLint.Fix.V151.Legacy.FixLocalShadowsField (DRagLint.Fix.V151.Legacy.pas) (+3 more)</para>
+/// <para>Called from: DRagLint.Fix.Expr.OperandSafety (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.TypeSafety (DRagLint.Fix.Expr.pas), DRagLint.Fix.Stmt.SameSpelledUses (DRagLint.Fix.Stmt.pas), DRagLint.Fix.Store.FixClassNameCompare (DRagLint.Fix.Store.pas), DRagLint.Fix.Store.FixEmptyProcedureBody (DRagLint.Fix.Store.pas) (+5 more)</para>
 /// <para>Returns: GFixStore</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -438,15 +438,16 @@ function WrapInTryFinally(const APath: string; ALines: TStrings; AFirstLine, ALa
 /// <remarks>
 /// A comment on the line stays, on a line of its own when nothing else is left.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Fix.DeclParity.FixNeedlessExit (DRagLint.Fix.DeclParity.pas), DRagLint.Fix.Templates.BuildSidecarFixEdits (DRagLint.Fix.Templates.pas)</para>
-/// <para>Calls: Copy, Default, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.SysUtils.CharInSet/2, System.SysUtils.Trim</para>
+/// <para>Called from: DRagLint.Fix.DeclParity.FixNeedlessExit (DRagLint.Fix.DeclParity.pas), DRagLint.Fix.Templates.BuildSidecarFixEdits (DRagLint.Fix.Templates.pas), DRagLint.Lint.Autofix.BuildAutofixEdits (DRagLint.Lint.Autofix.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Lint.Autofix.NoteFixRefused, DRagLint.Lint.Autofix.StatementCanGo, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.SysUtils.CharInSet/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1</para>
 /// <para>Returns: False; True; AEdit.ExpectText &lt;&gt; ''</para>
-/// <para>Complexity: 18 (cyclomatic, outer body), 43 lines (full implementation)</para>
+/// <para>Complexity: 34 (cyclomatic, outer body), 77 lines (full implementation)</para>
 /// <para>Mutates: AEdit (out)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+/// <seealso cref="DRagLint.Lint.Autofix.NoteFixRefused"/>
+/// <seealso cref="DRagLint.Lint.Autofix.StatementCanGo"/>
 /// <seealso cref="System.Classes.TStrings.Get"/>
 /// <seealso cref="System.Classes.TStrings.GetCount"/>
-/// <seealso cref="System.SysUtils.CharInSet"/>
-/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DeleteStatement(const AFinding: TLintFinding; ALines: TStrings; out AEdit: TTextEdit): Boolean;
@@ -466,7 +467,7 @@ function DeleteStatement(const AFinding: TLintFinding; ALines: TStrings; out AEd
 /// DRagLint.CLI.BuildExceptionRewriteEdits.BuildUsesEdit (autofix wave A0). Insert AUnit into the
 /// implementation uses clause, as ONE edit. Returns False when no uses clause can be found.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), DRagLint.Lint.Autofix.EnsureImplUses (DRagLint.Lint.Autofix.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.BuildExceptionRewriteEdits (DRagLint.CLI.LintRun.pas), DRagLint.Lint.Autofix.EnsureImplUses (DRagLint.Lint.Autofix.pas)</para>
 /// <para>Calls: Default, DRagLint.Lint.Autofix.CommaFirstLayout, Pos, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Math.Max/2, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 64 lines (full implementation)</para>
@@ -489,15 +490,16 @@ function BuildImplUsesEdit(const APath, AUnit: string; ALines: TStrings; out AEd
 /// <returns>True when an edit was built.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Diagnostics.BoundsNilChecks.FixIndexPossiblyOutOfRange (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.Diagnostics.OwnershipChecks.FixFieldDestructor (DRagLint.Diagnostics.OwnershipChecks.pas), DRagLint.Fix.Expr.FixFloatEqualityFile (DRagLint.Fix.Expr.pas), DRagLint.Fix.Store.FixClassNameCompare (DRagLint.Fix.Store.pas), DRagLint.Fix.V151.TYP.FixFreeWithoutNil (DRagLint.Fix.V151.TYP.pas) (+2 more)</para>
-/// <para>Calls: Copy, Default, DRagLint.Lint.Autofix.BuildImplUsesEdit, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.StartsWith/2</para>
+/// <para>Called from: DRagLint.Diagnostics.BoundsNilChecks.FixIndexPossiblyOutOfRange (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.Diagnostics.OwnershipChecks.FixFieldDestructor (DRagLint.Diagnostics.OwnershipChecks.pas), DRagLint.Fix.Expr.FixFloatEqualityFile (DRagLint.Fix.Expr.pas), DRagLint.Fix.Store.FixClassNameCompare (DRagLint.Fix.Store.pas), DRagLint.Fix.V151.TYP.FixFreeWithoutNil (DRagLint.Fix.V151.TYP.pas) (+3 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/1, DRagLint.Lint.Autofix.BuildImplUsesEdit, DRagLint.Lint.Autofix.CodeOfLine, DRagLint.Lint.Autofix.EnsureImplUses, DRagLint.V280.CompilerNeeds.TCompilerNeeds.UnitFor, System.Classes.TStrings.GetEnumerator (+7 more)</para>
 /// <para>Returns: False; BuildImplUsesEdit(APath, AUnit, ALines, AEdit)</para>
+/// <para>Recursive</para>
 /// <para>Mutates: AEdit (out)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <seealso cref="DRagLint.Lint.Autofix.BuildImplUsesEdit"/>
-/// <seealso cref="System.Classes.TStrings.Get"/>
-/// <seealso cref="System.Classes.TStrings.GetCount"/>
-/// <seealso cref="System.SysUtils.LowerCase"/>
-/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="DRagLint.Lint.Autofix.CodeOfLine"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EnsureImplUses(const APath: string; ALines: TStrings; const AUnit: string; out AEdit: TTextEdit): Boolean;
@@ -514,16 +516,16 @@ function EnsureImplUses(const APath: string; ALines: TStrings; const AUnit: stri
 /// The same scope walk as the .scm predicate #declared-type?, so a code
 /// fixer and a rule agree on what a local is.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Fix.Expr.FixGetTickCount (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.FixUselessFormat (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.IfExprArmsCompile (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.IfExprArmsCompile.PlainArm (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.IsArrayOperand (DRagLint.Fix.Expr.pas) (+5 more)</para>
-/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.QueryRules.DeclaredTypeAt, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/3, TreeSitter.TTSTree.RootNode, UInt32</para>
+/// <para>Called from: DRagLint.Fix.Expr.FixGetTickCount (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.FixUselessFormat (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.IfExprArmsCompile (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.IfExprArmsCompile.PlainArm (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.IsArrayOperand (DRagLint.Fix.Expr.pas) (+6 more)</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.Match/3, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.QueryRules.DeclaredTypeAt, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/3, TreeSitter.TTSTree.RootNode, UInt32</para>
 /// <para>Returns: ''</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 36 lines (full implementation)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
 /// <seealso cref="DRagLint.Lint.QueryRules.DeclaredTypeAt"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>
-/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
-/// <seealso cref="TreeSitter.TTSTree.RootNode"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DeclTypeOf(const APath: string; ALine: Integer; const AName: string): string;
@@ -552,6 +554,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , TreeSitter                   { TTSNode -- RoutineRows }
   , DRagLint.Lint.QueryRules     { DeclaredTypeAt -- DeclTypeOf }
+  , DRagLint.Lint.DirectiveNames
   , DRagLint.Lint.FixProof       { SelfAssignmentIsPlain }
   , DRagLint.Lint.RuleCatalog    { IsSidecarFixRule -- a sidecar "fix" key makes a rule fixable }
   , DRagLint.Lint.TargetCompiler { RegisterFixer's ANeedsCompiler gate }
@@ -580,7 +583,7 @@ const
 
 { The name a finding speaks of, without its qualifiers: its symbol, else the first quoted name of its message, else the name at
   its place when the message has that word; '' = none. }
-function NameOfFinding(const AFinding: TLintFinding; ALines: TStringList): string;
+function NameOfFinding(const AFinding: TLintFinding; ALines: TStrings): string;
 const
   NAME_AT_PLACE = '^[A-Za-z_][\w.]*';
 begin
@@ -1090,18 +1093,30 @@ end;
 
 { 2.7 CLAIMS27-B: the lint sees one build. Does another build of the routine need what the fix of AFinding deletes?
   A name must not stand in a branch this build leaves out; an Exit / Continue must have no such branch behind it, and an
-  overwritten value no conditional directive at all behind it (the overwrite itself may be conditional). }
+  overwritten value no conditional directive at all behind it (the overwrite itself may be conditional). 2.11: nor may a
+  declaration go that an IF directive or an include file names. }
 function OtherBuildNeeds(const AFinding: TLintFinding; ALines: TStrings; out AReason: string): Boolean;
 const
   NAME_RULES: array[0..2] of string = ('unused-local', 'write-only-local', 'index-loop-to-for-in');
   TAIL_RULES: array[0..3] of string = ('needless-exit', 'redundant-continue-exit', 'overwrite-before-read',
     'dead-store-before-out-arg');
+  DECLARATION_RULES: array[0..5] of string = ('unused-local', 'write-only-local', 'index-loop-to-for-in', 'unused-private-member',
+    'unused-global', 'unused-public-symbol');
 var
   First, Last: Integer;
   M          : TMatch ;
 begin
   AReason:= '';
   Result := False;
+  if MatchText(AFinding.RuleId, DECLARATION_RULES) then
+  begin
+    var Name: string:= NameOfFinding(AFinding, ALines);
+    if (Name <> '') and THiddenNames.OfFile(AFinding.FilePath).Has(Name, 1, MaxInt) then
+    begin
+      AReason:= Format('an IF directive or an include file names %s, and the compiler is silent when a name in a directive is gone', [Name]);
+      Exit(True);
+    end;
+  end;
   if not (MatchText(AFinding.RuleId, NAME_RULES) or MatchText(AFinding.RuleId, TAIL_RULES)) then Exit;
   if (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
   if not RoutineRows(AFinding.FilePath, AFinding.StartLine, First, Last) then Exit;

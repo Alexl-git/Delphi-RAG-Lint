@@ -160,14 +160,14 @@ function ParseConstMark(const pSource: string): TConstUnitMark;
 /// Never writes. Not thread-safe over one connection.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoConstGen.CheckUnitFile (DRagLint.CLI.RepoConstGen.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.ConstMark.AddReason, DRagLint.FieldRepo.ConstMark.CheckForm, DRagLint.FieldRepo.ConstMark.CheckTables, DRagLint.FieldRepo.ConstMark.ConstMarkHash, DRagLint.FieldRepo.ConstMark.ParseConstMark, System.SysUtils.ExtractFileName, System.SysUtils.TEncoding.GetANSI</para>
+/// <para>Calls: Default, DRagLint.Core.Encoding.TSourceFile.ReadAllText/2, DRagLint.FieldRepo.ConstMark.AddReason, DRagLint.FieldRepo.ConstMark.CheckForm, DRagLint.FieldRepo.ConstMark.CheckTables, DRagLint.FieldRepo.ConstMark.ConstMarkHash, DRagLint.FieldRepo.ConstMark.ParseConstMark, System.SysUtils.ExtractFileName, System.SysUtils.TEncoding.GetANSI</para>
 /// <para>Returns: Default(TConstCheck)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <seealso cref="DRagLint.FieldRepo.ConstMark.AddReason"/>
 /// <seealso cref="DRagLint.FieldRepo.ConstMark.CheckForm"/>
 /// <seealso cref="DRagLint.FieldRepo.ConstMark.CheckTables"/>
 /// <seealso cref="DRagLint.FieldRepo.ConstMark.ConstMarkHash"/>
-/// <seealso cref="DRagLint.FieldRepo.ConstMark.ParseConstMark"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CheckConstUnit(pConn: TFDConnection; const pUnitFile: string): TConstCheck;

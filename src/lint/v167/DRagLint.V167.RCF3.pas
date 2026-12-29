@@ -174,14 +174,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical.Report (DRagLint.V167.RCF3.pas)</para>
-    /// <para>Calls: DRagLint.V151.CMP.Support.CmpText</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Replace/4, DRagLint.V151.CMP.Support.CmpText</para>
     /// <para>Returns: TRegEx.Replace(CmpText(ASrc, AUsesUnit), '\s+', '')</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Replace"/>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpText"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.BlankGap"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.EmptySections"/>
-    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.KeywordText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function UsesKey(const ASrc: TBytes; const AUsesUnit: TTSNode): string; static;
@@ -195,6 +195,7 @@ type
     /// <para>Called from: DRagLint.Fix.V167.RCF3.SameGroup (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical (DRagLint.V167.RCF3.pas)</para>
     /// <para>Calls: Copy, Pos, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: if P = 0 then ''</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.BlankGap"/>
@@ -310,6 +311,7 @@ type
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.SysUtils.IntToStr"/>
     /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckDfm"/>
     /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile"/>
     /// <!-- drag-lint:auto END -->
@@ -325,6 +327,7 @@ type
     /// <para>Complexity: 10 (cyclomatic, outer body), 22 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ThresholdFor"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.EmptySections"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical"/>

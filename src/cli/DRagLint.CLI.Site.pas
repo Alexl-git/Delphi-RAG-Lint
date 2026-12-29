@@ -27,13 +27,13 @@ interface
 /// ParamStr.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.CLI.Site.Execute, DRagLint.CLI.Site.ParseSiteArgs, DRagLint.CLI.Site.Usage, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, Writeln</para>
+/// <para>Calls: DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.CLI.Site.Execute, DRagLint.CLI.Site.ParseSiteArgs, DRagLint.CLI.Site.Usage, DRagLint.Core.CliError.WriteUnknownOption, Writeln</para>
 /// <para>Returns: CExitUnknownFlag; Usage(Error); CExitOk; Execute(Args)</para>
 /// <seealso cref="DRagLint.CLI.HelpText.WriteVerbHelp"/>
 /// <seealso cref="DRagLint.CLI.Site.Execute"/>
 /// <seealso cref="DRagLint.CLI.Site.ParseSiteArgs"/>
 /// <seealso cref="DRagLint.CLI.Site.Usage"/>
-/// <seealso cref="DRagLint.Core.CliError.CommandLineWantsJson"/>
+/// <seealso cref="DRagLint.Core.CliError.WriteUnknownOption"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunSiteVerb: Integer;

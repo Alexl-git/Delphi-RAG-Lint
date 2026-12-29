@@ -33,7 +33,7 @@ function ResolveCallPathEndpoint(const AStore: ISymbolStore; const AName: string
 /// Ties are broken by edge order as the store returns it, so the answer is deterministic per DB.
 /// A cycle is walked once (visited set).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CallGraph.DoCallPath (DRagLint.CLI.CallGraph.pas), DRagLint.MCP.Server.ShortestPathText (DRagLint.MCP.Server.pas)</para>
+/// <para>Called from: DRagLint.CLI.CallGraph.DoCallPath (DRagLint.CLI.CallGraph.pas), DRagLint.MCP.Server.ShortestPathText (DRagLint.MCP.Server.pas), DRagLint.Query.Flow.Route.FindFlowRoute (DRagLint.Query.Flow.Route.pas)</para>
 /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks, DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol, DRagLint.Core.Model.CallEdgesOnly, DRagLint.Query.CallPath.FindShortestCallPath.Visit, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue (+7 more)</para>
 /// <para>Returns: nil; PathIds.ToArray</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 82 lines (full implementation)</para>

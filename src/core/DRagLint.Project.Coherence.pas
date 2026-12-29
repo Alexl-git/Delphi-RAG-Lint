@@ -36,8 +36,8 @@ type
   /// All three are False when Indexed is False.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Project.Coherence.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.Project.Coherence.ComputeCoherence (DRagLint.Project.Coherence.pas), DRagLint.Project.Coherence.IsIncoherent (DRagLint.Project.Coherence.pas), DRagLint.Refactor.MultiProjectRename.MissingMembers (DRagLint.Refactor.MultiProjectRename.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Project.Coherence, DRagLint.Refactor.MultiProjectRename</para>
+  /// <para>Used by: declaration (DRagLint.Project.Coherence.pas), DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), DRagLint.Project.Coherence.ComputeCoherence (DRagLint.Project.Coherence.pas), DRagLint.Project.Coherence.IsIncoherent (DRagLint.Project.Coherence.pas), DRagLint.Refactor.MultiProjectRename.MissingMembers (DRagLint.Refactor.MultiProjectRename.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.IndexRun, DRagLint.Project.Coherence, DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TMemberCoherence = record
@@ -63,7 +63,7 @@ type
 /// <returns>One TMemberCoherence per AMembers entry, same order.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.Refactor.MultiProjectRename.MissingMembers (DRagLint.Refactor.MultiProjectRename.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), DRagLint.Refactor.MultiProjectRename.MissingMembers (DRagLint.Refactor.MultiProjectRename.pas)</para>
 /// <para>Calls: DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetFileCompiledAt, DRagLint.Core.Interfaces.ISymbolStore.GetFileMTime</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
@@ -81,9 +81,9 @@ function ComputeCoherence(const AStore: ISymbolStore; const AMembers: TArray<TPr
 /// <returns>(not AC.Indexed) or (not AC.IndexFresh) or (not AC.CompiledFresh).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas)</para>
 /// <para>Returns: (not AC.Indexed) or (not AC.IndexFresh) or (not AC.CompiledFresh)</para>
-/// <para>Pure</para>
+/// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsIncoherent(const AC: TMemberCoherence): Boolean;
@@ -95,8 +95,8 @@ function IsIncoherent(const AC: TMemberCoherence): Boolean;
 /// <remarks>
 /// Pure.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.ConfigAnchor.FindProjectFile (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.DocForgetOptions (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.ProjectFilesOfStore (DRagLint.CLI.pas) (+4 more)</para>
-/// <para>Calls: Pos, System.SysUtils.Trim</para>
+/// <para>Called from: DRagLint.CLI.ConfigAnchor.FindProjectFile (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.RenewHint.ProjectFilesOfStore (DRagLint.CLI.RenewHint.pas), DRagLint.CLI.Support.DocForgetOptions (DRagLint.CLI.Support.pas) (+4 more)</para>
+/// <para>Calls: System.SysUtils.Trim</para>
 /// <para>Returns: Trim(AName)</para>
 /// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
@@ -116,9 +116,8 @@ function SanitizeProjectTag(const AName: string): string;
 /// owner check and the `index --project` refusal, so the two cannot disagree
 /// about what "another project's index" means.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.Refactor.MultiProjectRename.TagMismatch (DRagLint.Refactor.MultiProjectRename.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.Refactor.MultiProjectRename.TagMismatch (DRagLint.Refactor.MultiProjectRename.pas)</para>
 /// <para>Calls: DRagLint.Project.Coherence.SanitizeProjectTag, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Project.Coherence.SanitizeProjectTag"/>
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <seealso cref="System.SysUtils.Trim"/>

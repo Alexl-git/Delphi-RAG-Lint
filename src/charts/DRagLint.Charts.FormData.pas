@@ -27,8 +27,8 @@ type
   /// <remarks>
   /// A list property (SQL.Strings) holds its items joined by one space. Owned by its TFormDfm.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.RoleOf (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.SqlHeadOf (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.TDataModuleModel.BuildCodeAt (DRagLint.Charts.DataModule.pas), DRagLint.Charts.FormData.LoadFormDfm (DRagLint.Charts.FormData.pas) (+9 more)</para>
-  /// <para>Used in units: DRagLint.Charts.DataModule, DRagLint.Charts.FormData, DRagLint.V167.RCG4</para>
+  /// <para>Used by: declaration (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.Chain.StepDesignerTable (DRagLint.Charts.Chain.pas) ?, DRagLint.Charts.DataModule.RoleOf (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.TDataModuleModel.BuildCodeAt (DRagLint.Charts.DataModule.pas), DRagLint.Charts.FormData.LoadFormDfm (DRagLint.Charts.FormData.pas) (+21 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Chain, DRagLint.Charts.DataModule, DRagLint.Charts.FormData, DRagLint.Charts.Trace.Anchor, DRagLint.V167.RCG4</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFormObject = class
@@ -91,7 +91,7 @@ type
     /// <returns>The value; '' when the DFM does not state it.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.DataModule.FillComponents (DRagLint.Charts.DataModule.pas), DRagLint.Charts.FormData.TFormDfm.IsDataset (DRagLint.Charts.FormData.pas), DRagLint.Charts.FormData.TFormDfm.TablesOf (DRagLint.Charts.FormData.pas), DRagLint.Charts.FormData.TFormObject.FirstValue (DRagLint.Charts.FormData.pas), DRagLint.Charts.Q.DataModuleMap.TDataModuleMap.LoadEdges (DRagLint.Charts.Q.DataModuleMap.pas) (+2 more)</para>
+    /// <para>Called from: DRagLint.Charts.DataModule.FillComponents (DRagLint.Charts.DataModule.pas), DRagLint.Charts.FormData.TFormDfm.IsDataset (DRagLint.Charts.FormData.pas), DRagLint.Charts.FormData.TFormDfm.TablesOf (DRagLint.Charts.FormData.pas), DRagLint.Charts.FormData.TFormObject.FirstValue (DRagLint.Charts.FormData.pas), DRagLint.Charts.Q.DataModuleMap.TDataModuleMap.LoadEdges (DRagLint.Charts.Q.DataModuleMap.pas) (+7 more)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: ''</para>
     /// <para>Reads: FProps</para>
@@ -135,8 +135,8 @@ type
   /// <remarks>
   /// Owns its objects. Built by LoadFormDfm; read-only afterwards.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.RoleOf (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.TDataModuleModel.BuildCodeAt (DRagLint.Charts.DataModule.pas), DRagLint.Charts.DataModule.TDataModuleReport.Create (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.FormData.LoadFormDfm (DRagLint.Charts.FormData.pas) (+7 more)</para>
-  /// <para>Used in units: DRagLint.Charts.DataModule, DRagLint.Charts.FormData, DRagLint.Charts.Q.FormDataMap</para>
+  /// <para>Used by: declaration (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.Chain.StepDesignerTable (DRagLint.Charts.Chain.pas), DRagLint.Charts.DataModule.TDataModuleModel.BuildCodeAt (DRagLint.Charts.DataModule.pas), DRagLint.Charts.DataModule.TDataModuleReport.Create (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.FormData.LoadFormDfm (DRagLint.Charts.FormData.pas) (+15 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Chain, DRagLint.Charts.DataModule, DRagLint.Charts.FormData, DRagLint.Charts.Q.FormDataMap, DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Anchor</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFormDfm = class
@@ -203,13 +203,13 @@ type
     /// <returns>nil when the form has none.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Q.DataModuleMap.TDataModuleMap.LoadEdges (DRagLint.Charts.Q.DataModuleMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.ExternalDetail (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.LoadEdges (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.TargetNode (DRagLint.Charts.Q.FormDataMap.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Trim/0</para>
+    /// <para>Called from: DRagLint.Charts.Chain.StepDesignerTable (DRagLint.Charts.Chain.pas), DRagLint.Charts.Q.DataModuleMap.TDataModuleMap.LoadEdges (DRagLint.Charts.Q.DataModuleMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.ExternalDetail (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.LoadEdges (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.TargetNode (DRagLint.Charts.Q.FormDataMap.pas) (+2 more)</para>
+    /// <para>Calls: System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Trim/0</para>
     /// <para>Returns: nil; O</para>
     /// <para>Reads: FObjects</para>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="System.SysUtils.TStringHelper.Trim"/>
     /// <!-- drag-lint:auto END -->
@@ -271,15 +271,15 @@ type
     /// <returns>Upper-case table names, first seen first; empty when none is stated.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.DataModule.FillComponents (DRagLint.Charts.DataModule.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.ExternalDetail (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.LoadNodes (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.TableRelations.TTableRelations.LoadForm (DRagLint.Charts.Q.TableRelations.pas)</para>
-    /// <para>Calls: DRagLint.Charts.FormData.TableKeyOf, DRagLint.Charts.FormData.TFormObject.Value, System.Classes.TStringList.Add, System.Classes.TStringList.Create/3, System.Classes.TStringList.IndexOf, System.Classes.TStrings.ToStringArray</para>
+    /// <para>Called from: DRagLint.Charts.Chain.StepDesignerTable (DRagLint.Charts.Chain.pas), DRagLint.Charts.DataModule.FillComponents (DRagLint.Charts.DataModule.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.ExternalDetail (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.LoadNodes (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.TableRelations.TTableRelations.LoadForm (DRagLint.Charts.Q.TableRelations.pas)</para>
+    /// <para>Calls: DRagLint.Charts.FormData.SqlTablesOf, DRagLint.Charts.FormData.TableKeyOf, DRagLint.Charts.FormData.TFormObject.Value, System.Classes.TStringList.Add, System.Classes.TStringList.Create/3, System.Classes.TStringList.IndexOf, System.Classes.TStrings.ToStringArray</para>
     /// <para>Returns: []; Seen.ToStringArray</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Charts.FormData.SqlTablesOf"/>
     /// <seealso cref="DRagLint.Charts.FormData.TableKeyOf"/>
     /// <seealso cref="DRagLint.Charts.FormData.TFormObject.Value"/>
     /// <seealso cref="System.Classes.TStringList.Add"/>
     /// <seealso cref="System.Classes.TStringList.Create"/>
-    /// <seealso cref="System.Classes.TStringList.IndexOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function TablesOf(pObj: TFormObject): TArray<string>; static;
@@ -299,11 +299,10 @@ type
 /// <returns>files.id of the .dfm, the first by path; -1 when none matches.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.DataModule.TDataModuleModel.Find (DRagLint.Charts.DataModule.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.ExternalDetail (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.Run (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.TableRelations.TTableRelations.Run (DRagLint.Charts.Q.TableRelations.pas)</para>
+/// <para>Called from: DRagLint.Charts.Chain.StepDesignerTable (DRagLint.Charts.Chain.pas), DRagLint.Charts.DataModule.TDataModuleModel.Find (DRagLint.Charts.DataModule.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.ExternalDetail (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.Run (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.TableRelations.TTableRelations.Run (DRagLint.Charts.Q.TableRelations.pas) (+2 more)</para>
 /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.I, System.Generics.Collections.TList.GetItem, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Trim/0, System.SysUtils.UpperCase/1</para>
 /// <para>Returns: NOT_FOUND; Rows[0].I('fid')</para>
 /// <para>SQL: reads DFM_OBJECTS, FILES</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
 /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlText"/>
 /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
@@ -319,8 +318,8 @@ function FindFormFile(pIndex: TChartsIndex; const pTarget: string): Integer;
 /// <returns>A new form the caller frees; nil when the file has no object row.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.DataModule.TDataModuleModel.Build (DRagLint.Charts.DataModule.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.ExternalDetail (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.Run (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.TableRelations.TTableRelations.LoadForm (DRagLint.Charts.Q.TableRelations.pas)</para>
-/// <para>Calls: DRagLint.Charts.FormData.TFormDfm.Create, DRagLint.Charts.FormData.TFormDfm.Objects, DRagLint.Charts.FormData.TFormObject.AddProp, DRagLint.Charts.FormData.TFormObject.Create, DRagLint.Charts.Index.TChartsIndex.Query, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.SysUtils.IntToStr/1</para>
+/// <para>Called from: DRagLint.Charts.Chain.StepDesignerTable (DRagLint.Charts.Chain.pas), DRagLint.Charts.DataModule.TDataModuleModel.Build (DRagLint.Charts.DataModule.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.ExternalDetail (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.Run (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.TableRelations.TTableRelations.LoadForm (DRagLint.Charts.Q.TableRelations.pas) (+2 more)</para>
+/// <para>Calls: DRagLint.Charts.FormData.TFormDfm.Create, DRagLint.Charts.FormData.TFormDfm.Objects, DRagLint.Charts.FormData.TFormObject.AddProp, DRagLint.Charts.FormData.TFormObject.Create, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue (+6 more)</para>
 /// <para>Returns: nil; TFormDfm.Create</para>
 /// <para>SQL: reads DFM_OBJECTS, DFM_PROPERTIES, FILES</para>
 /// <seealso cref="DRagLint.Charts.FormData.TFormDfm.Create"/>
@@ -338,7 +337,7 @@ function LoadFormDfm(pIndex: TChartsIndex; pFileId: Integer): TFormDfm;
 /// <returns>The table key; '' for a blank value.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.FormData.TFormDfm.TablesOf (DRagLint.Charts.FormData.pas), DRagLint.Charts.Q.TableRelations.TTableRelations.Run (DRagLint.Charts.Q.TableRelations.pas)</para>
+/// <para>Called from: DRagLint.Charts.FormData.SqlTablesOf (DRagLint.Charts.FormData.pas), DRagLint.Charts.FormData.TFormDfm.TablesOf (DRagLint.Charts.FormData.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.AddStatement (DRagLint.Charts.Q.LandsWhere.pas), DRagLint.Charts.Q.TableRelations.TTableRelations.Run (DRagLint.Charts.Q.TableRelations.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.DesignerTable (DRagLint.Charts.Trace.Anchor.pas)</para>
 /// <para>Calls: System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.GetLength, System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.Substring/2, System.SysUtils.TStringHelper.Trim/0, System.SysUtils.UpperCase/1</para>
 /// <seealso cref="System.SysUtils.TStringHelper.EndsWith"/>
 /// <seealso cref="System.SysUtils.TStringHelper.GetLength"/>

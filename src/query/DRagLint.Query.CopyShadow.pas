@@ -61,7 +61,7 @@ type
 /// Opens each database read-only once (schema_meta scan_type and project_copies), quietly:
 /// the reader's own open reports any stale or unreadable index.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoFindCallersByReceiverType (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQueryNameLike (DRagLint.CLI.pas), DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas) (+13 more)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQueryNameLike (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQueryRegions (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQueryText (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoResolveUses (DRagLint.CLI.QueryVerbs.pas) (+6 more)</para>
 /// <para>Calls: DRagLint.Query.CopyShadow.ShadowKey, DRagLint.Query.CopyShadow.TCopyShadow.AddStore, DRagLint.Query.CopyShadow.TCopyShadow.Create, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.FileExists</para>
 /// <para>Returns: Shadow</para>
 /// <para>Overload 1 of 2</para>

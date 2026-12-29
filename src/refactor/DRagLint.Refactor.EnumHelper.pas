@@ -40,7 +40,7 @@ type
   /// <summary>The set of helper methods requested for one generation run.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.EnumHelper.pas), DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas), DRagLint.CLI.TryParseEnumMethods (DRagLint.CLI.pas), DRagLint.Refactor.EnumHelper.TEnumHelperRefactoring.Build (DRagLint.Refactor.EnumHelper.pas), DRagLint.Refactor.EnumHelper.TEnumHelperRefactoring.Generate (DRagLint.Refactor.EnumHelper.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.EnumHelper.pas), DRagLint.CLI.OtherVerbs.DoCreateEnumHelper (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.OtherVerbs.TryParseEnumMethods (DRagLint.CLI.OtherVerbs.pas), DRagLint.Refactor.EnumHelper.TEnumHelperRefactoring.Build (DRagLint.Refactor.EnumHelper.pas), DRagLint.Refactor.EnumHelper.TEnumHelperRefactoring.Generate (DRagLint.Refactor.EnumHelper.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TEnumHelperMethods = set of TEnumHelperMethod;
@@ -53,7 +53,7 @@ type
   /// hand if members are added).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.EnumHelper.pas), DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas), DRagLint.Refactor.EnumHelper.TEnumHelperRefactoring.Build (DRagLint.Refactor.EnumHelper.pas), DRagLint.Refactor.EnumHelper.TEnumHelperRefactoring.Generate (DRagLint.Refactor.EnumHelper.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.EnumHelper.pas), DRagLint.CLI.OtherVerbs.DoCreateEnumHelper (DRagLint.CLI.OtherVerbs.pas), DRagLint.Refactor.EnumHelper.TEnumHelperRefactoring.Build (DRagLint.Refactor.EnumHelper.pas), DRagLint.Refactor.EnumHelper.TEnumHelperRefactoring.Generate (DRagLint.Refactor.EnumHelper.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TToStringMode = (tsmRtti, tsmCase);
@@ -178,8 +178,8 @@ type
   /// reason and no edits.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.EnumHelper.pas) ?, DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas) ?, DRagLint.Refactor.EnumHelper.TEnumHelperRefactoring.Build (DRagLint.Refactor.EnumHelper.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Refactor.EnumHelper</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.EnumHelper.pas) ?, DRagLint.CLI.OtherVerbs.DoCreateEnumHelper (DRagLint.CLI.OtherVerbs.pas) ?, DRagLint.Refactor.EnumHelper.TEnumHelperRefactoring.Build (DRagLint.Refactor.EnumHelper.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs, DRagLint.Refactor.EnumHelper</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TEnumHelperResult = record
@@ -207,8 +207,8 @@ type
   /// / PLACE (this task) are all implemented.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.OtherVerbs.DoCreateEnumHelper (DRagLint.CLI.OtherVerbs.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TEnumHelperRefactoring = class
@@ -267,7 +267,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Refactor.EnumHelper.TEnumHelperRefactoring.Build (DRagLint.Refactor.EnumHelper.pas)</para>
     /// <para>Calls: Default, DRagLint.Refactor.EnumHelper.TEnumHelperRefactoring.Generate.EmitFromCase, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.TrimRight/1</para>
-    /// <para>Returns: Default(TEnumHelperGen); Ord(Self); GetEnumName(TypeInfo(' + EnumName + '), Ord(Self)); ''' + M + '''; ''''; ' + EnumName + '(GetEnumValue(TypeInfo(' + EnumName + '), AValue)); ' + FirstMember + '; ' + AResolve.DescArrayName + '[Self]</para>
+    /// <para>Returns: Default(TEnumHelperGen); Ord(Self); GetEnumName(TypeInfo(' + EnumName + '), Ord(Self)); ''' + M + '''; ''''; ' + EnumName + '(GetEnumValue(TypeInfo(' + EnumName + '), AValue))</para>
     /// <para>Complexity: 21 (cyclomatic, outer body), 174 lines (full implementation)</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
@@ -309,17 +309,17 @@ type
     /// bodies, and -- only when needed -- a System.TypInfo uses edit).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.IncludeUsesRefusal, DRagLint.Core.Model.TUnitUse.FromInclude, DRagLint.Refactor.EnumHelper.FindImplementationLine, DRagLint.Refactor.EnumHelper.IndentLines, DRagLint.Refactor.EnumHelper.TEnumHelperRefactoring.Generate, DRagLint.Refactor.EnumHelper.TEnumHelperRefactoring.Resolve (+10 more)</para>
+    /// <para>Called from: DRagLint.CLI.OtherVerbs.DoCreateEnumHelper (DRagLint.CLI.OtherVerbs.pas)</para>
+    /// <para>Calls: Copy, Default, DRagLint.Core.Encoding.TSourceFile.DecodeText, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.IncludeUsesRefusal, DRagLint.Core.Model.TUnitUse.FromInclude, DRagLint.Refactor.EnumHelper.FindImplementationLine, DRagLint.Refactor.EnumHelper.IndentLines (+14 more)</para>
     /// <para>Returns: Default(TEnumHelperResult)</para>
-    /// <para>Complexity: 31 (cyclomatic, outer body), 201 lines (full implementation)</para>
+    /// <para>Complexity: 34 (cyclomatic, outer body), 218 lines (full implementation)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.DecodeText"/>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile"/>
     /// <seealso cref="DRagLint.Core.Model.IncludeUsesRefusal"/>
-    /// <seealso cref="DRagLint.Core.Model.TUnitUse.FromInclude"/>
-    /// <seealso cref="DRagLint.Refactor.EnumHelper.FindImplementationLine"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Build(const AStore: ISymbolStore; const AEnumQName: string;

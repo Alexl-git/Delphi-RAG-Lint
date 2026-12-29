@@ -33,14 +33,14 @@ const
 /// Kept for the process until the repository file changes. Thread-safe. A run narrowed to one rule says on stderr
 /// what it read, or why not; any other run hears it from DRagLint.Lint.SchemaRules.RunSchemaRules.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckDfm (DRagLint.V154.SCHEMA.pas), DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas)</para>
-/// <para>Calls: DRagLint.Lint.SchemaRules.ReportSchemaRun, DRagLint.Lint.SchemaRules.SchemaRepositoryOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, DRagLint.V154.SCHEMA.Support.IsQuiet, DRagLint.V154.SCHEMA.Support.Refresh, System.SysUtils.SameText/2</para>
+/// <para>Called from: DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckDfm (DRagLint.V154.SCHEMA.pas), DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas), DRagLint.V220.TypedRules2.TV220TypedRules2.CheckFile (DRagLint.V220.TypedRules2.pas)</para>
+/// <para>Calls: DRagLint.Lint.SchemaRules.RepoOfCommandLine, DRagLint.Lint.SchemaRules.ReportSchemaRun, DRagLint.Lint.SchemaRules.SchemaRepositoryOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, DRagLint.V154.SCHEMA.Support.IsQuiet, DRagLint.V154.SCHEMA.Support.Refresh, GetTickCount64, System.SysUtils.SameText/2</para>
 /// <para>Returns: GFacts</para>
+/// <seealso cref="DRagLint.Lint.SchemaRules.RepoOfCommandLine"/>
 /// <seealso cref="DRagLint.Lint.SchemaRules.ReportSchemaRun"/>
 /// <seealso cref="DRagLint.Lint.SchemaRules.SchemaRepositoryOf"/>
 /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath"/>
 /// <seealso cref="DRagLint.V154.SCHEMA.Support.IsQuiet"/>
-/// <seealso cref="DRagLint.V154.SCHEMA.Support.Refresh"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FactsOf(const ACtx: TV151FileCtx): ISchemaFacts;
@@ -51,7 +51,8 @@ function FactsOf(const ACtx: TV151FileCtx): ISchemaFacts;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas)</para>
-/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>

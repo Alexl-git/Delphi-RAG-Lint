@@ -232,6 +232,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.McClassifyParamAction (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitSummary (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McKeptStoredSummary (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocMarkers.IsEngineOwnedTagText (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocMarkers.IsManagedDesc (DRagLint.Doc.Regions.pas) (+1 more)</para>
     /// <para>Calls: System.StrUtils.StartsStr, System.SysUtils.TrimLeft</para>
+    /// <para>Effect-free (proven)</para>
     /// <seealso cref="System.StrUtils.StartsStr"/>
     /// <seealso cref="System.SysUtils.TrimLeft"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineOwnedTagText"/>
@@ -290,6 +291,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.McEmitSummary (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McKeptStoredSummary (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocRegions.IsEngineSummaryBody (DRagLint.Doc.Regions.pas)</para>
     /// <para>Calls: System.StrUtils.StartsStr, System.SysUtils.TrimLeft</para>
+    /// <para>Effect-free (proven)</para>
     /// <seealso cref="System.StrUtils.StartsStr"/>
     /// <seealso cref="System.SysUtils.TrimLeft"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineOwnedTagText"/>
@@ -310,6 +312,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.McClassifyParamAction (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitEngineParam (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitExceptions (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitParams (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitSummary (DRagLint.Doc.Regions.pas) (+4 more)</para>
     /// <para>Calls: Copy, System.StrUtils.StartsStr, System.SysUtils.TrimLeft</para>
+    /// <para>Effect-free (proven)</para>
     /// <seealso cref="System.StrUtils.StartsStr"/>
     /// <seealso cref="System.SysUtils.TrimLeft"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineOwnedTagText"/>
@@ -383,7 +386,7 @@ type
   /// Pure class functions. Private, so visible in this unit only, as they were
   /// in TDocRegions.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Doc.Regions.McClassifyStandalone (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McPrepareRemarks (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McResolveEffective (DRagLint.Doc.Regions.pas)</para>
+  /// <para>Used by: DRagLint.Doc.Regions.McClassifyStandalone (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McPrepareRemarks (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McResolveEffective (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocRegions.CountAuthorRemarks (DRagLint.Doc.Regions.pas)</para>
   /// <para>Used in units: DRagLint.Doc.Regions</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -399,13 +402,14 @@ type
     /// then Head + sLineBreak + Tail.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Regions.McPrepareRemarks (DRagLint.Doc.Regions.pas)</para>
-    /// <para>Calls: Copy, Pos, System.StrUtils.PosEx</para>
+    /// <para>Called from: DRagLint.Doc.Regions.McPrepareRemarks (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocRegions.CountAuthorRemarks (DRagLint.Doc.Regions.pas)</para>
+    /// <para>Calls: Copy, Pos, System.StrUtils.PosEx, System.SysUtils.TStringHelper.TrimLeft/1, System.SysUtils.TStringHelper.TrimRight/1</para>
+    /// <para>Effect-free (proven)</para>
     /// <seealso cref="System.StrUtils.PosEx"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.TrimLeft"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.TrimRight"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocBlockScanner.BuildStandaloneFor"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocBlockScanner.SplitResidualLines"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocBlockScanner.StandaloneBodyOf"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocBlockScanner.StripElement"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function StripManagedBlock(const S: string): string;
@@ -426,7 +430,7 @@ type
     /// standalone sibling tag and duplicated on re-emit -- see MergeComment's
     /// own remarks for the full defect this closes.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Regions.TDocBlockScanner.BuildStandaloneFor (DRagLint.Doc.Regions.pas)</para>
+    /// <para>Called from: DRagLint.Doc.Regions.TDocBlockScanner.BuildStandaloneFor (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocRegions.CountAuthorRemarks (DRagLint.Doc.Regions.pas)</para>
     /// <para>Calls: DRagLint.Doc.Regions.ContainerLoosePattern</para>
     /// <seealso cref="DRagLint.Doc.Regions.ContainerLoosePattern"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocBlockScanner.BuildStandaloneFor"/>
@@ -708,7 +712,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.McPrepareFacts (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McResolveEffective (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocRegions.RenderFactsBlock (DRagLint.Doc.Regions.pas)</para>
     /// <para>Calls: DRagLint.Core.Model.CanBeCallTarget, DRagLint.Doc.Regions.EscXml, DRagLint.Doc.Regions.EscXmlAttr, DRagLint.Doc.Regions.TDocFactsRenderer.FormatPhase2FactLines, DRagLint.Doc.Regions.TDocFactsRenderer.FormatUsedInLines, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.AppendFact, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinEsc, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinRefs, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.MoreSuffix, IsCertain (+8 more)</para>
-    /// <para>Complexity: 22 (cyclomatic, outer body), 330 lines (full implementation)</para>
+    /// <para>Complexity: 21 (cyclomatic, outer body), 330 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Core.Model.CanBeCallTarget"/>
     /// <seealso cref="DRagLint.Doc.Regions.EscXml"/>
     /// <seealso cref="DRagLint.Doc.Regions.EscXmlAttr"/>
@@ -885,7 +889,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.TDocRegions.MergeComment (DRagLint.Doc.Regions.pas)</para>
-    /// <para>Calls: Default, DRagLint.Doc.Regions.HasMalformedManagedFence, DRagLint.Doc.Regions.McClassifyStandalone, DRagLint.Doc.Regions.McEmitDeprecated, DRagLint.Doc.Regions.McEmitExampleSeeSince, DRagLint.Doc.Regions.McEmitExceptions, DRagLint.Doc.Regions.McEmitParams, DRagLint.Doc.Regions.McEmitRemarks, DRagLint.Doc.Regions.McEmitResidual, DRagLint.Doc.Regions.McEmitReturns (+10 more)</para>
+    /// <para>Calls: Default, DRagLint.Doc.Regions.HasMalformedManagedFence, DRagLint.Doc.Regions.McClassifyStandalone, DRagLint.Doc.Regions.McEmitDeprecated, DRagLint.Doc.Regions.McEmitExampleSeeSince, DRagLint.Doc.Regions.McEmitExceptions, DRagLint.Doc.Regions.McEmitParams, DRagLint.Doc.Regions.McEmitRemarks, DRagLint.Doc.Regions.McEmitResidual, DRagLint.Doc.Regions.McEmitReturns (+11 more)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Doc.Regions.HasMalformedManagedFence"/>
     /// <seealso cref="DRagLint.Doc.Regions.McClassifyStandalone"/>
@@ -906,8 +910,8 @@ type
   /// class without touching a caller.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.Context.Bundler.TContextBundler.RenderMarkdown (DRagLint.Context.Bundler.pas), [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Regions.IsManagedDesc (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Hover.Renderer.HasAnyParamDescription (DRagLint.Hover.Renderer.pas), [drag-lint]DRagLint.Hover.Renderer.HoverDocLines (DRagLint.Hover.Renderer.pas), [drag-lint]DRagLint.Hover.Renderer.RenderHoverJson/2 (DRagLint.Hover.Renderer.pas), [drag-lint]DRagLint.Hover.Renderer.RenderHoverMarkdown (DRagLint.Hover.Renderer.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildSignatureHelp (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.MakeCompletionItem (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas),
-  /// [drag-lint]DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatDocAsJson (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas), [drag-lint]DRagLint.Query.ProjectNotes.FillBuildFacts (DRagLint.Query.ProjectNotes.pas), [drag-lint]DRagLint.Resolver.TypeAt.TTypeAtResolver.RenderText (DRagLint.Resolver.TypeAt.pas)</para>
+  /// <para>Used by: [drag-lint]DRagLint.Context.Bundler.TContextBundler.RenderMarkdown (DRagLint.Context.Bundler.pas), [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Drift.StaleEngineTags (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Regions.IsManagedDesc (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.Regions.TDocCommentMerger.MergeComment (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Hover.Renderer.HasAnyParamDescription (DRagLint.Hover.Renderer.pas), [drag-lint]DRagLint.Hover.Renderer.HoverDocLines (DRagLint.Hover.Renderer.pas), [drag-lint]DRagLint.Hover.Renderer.RenderHoverJson/2 (DRagLint.Hover.Renderer.pas), [drag-lint]DRagLint.Hover.Renderer.RenderHoverMarkdown (DRagLint.Hover.Renderer.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildSignatureHelp (DRagLint.LSP.Completion.pas),
+  /// [drag-lint]DRagLint.LSP.Completion.TLspCompletion.MakeCompletionItem (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatDocAsJson (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas), [drag-lint]DRagLint.Query.ProjectNotes.FillBuildFacts (DRagLint.Query.ProjectNotes.pas), [drag-lint]DRagLint.Resolver.TypeAt.TTypeAtResolver.RenderText (DRagLint.Resolver.TypeAt.pas)</para>
   /// <para>Used in units: [drag-lint]DRagLint.Context.Bundler, [drag-lint]DRagLint.Doc.Document, [drag-lint]DRagLint.Doc.Drift, [drag-lint]DRagLint.Doc.Regions, [drag-lint]DRagLint.Hover.Renderer, [drag-lint]DRagLint.LSP.Completion, [drag-lint]DRagLint.LSP.Server, [drag-lint]DRagLint.MCP.Server, [drag-lint]DRagLint.Query.HoverModel, [drag-lint]DRagLint.Query.ProjectNotes, [drag-lint]DRagLint.Resolver.TypeAt</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -927,10 +931,10 @@ type
     /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
     /// <para>Calls: DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock</para>
     /// <seealso cref="DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock"/>
+    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.CountAuthorRemarks"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineOwnedTagText"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineSummaryBody"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RenderFactsBlock(const AFacts: TDocFacts; const APrefix: string;
@@ -947,10 +951,10 @@ type
     /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas), DRagLint.Query.ProjectNotes.FillBuildFacts (DRagLint.Query.ProjectNotes.pas)</para>
     /// <para>Calls: DRagLint.Doc.Regions.TDocFactsRenderer.FormatPhase2FactLines</para>
     /// <seealso cref="DRagLint.Doc.Regions.TDocFactsRenderer.FormatPhase2FactLines"/>
+    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.CountAuthorRemarks"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineOwnedTagText"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineSummaryBody"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsManagedDesc"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FormatPhase2FactLines(const AFacts: TDocFacts; AComplexityMin: Integer = 10;
@@ -965,10 +969,10 @@ type
     /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas), DRagLint.Query.ProjectNotes.FillBuildFacts (DRagLint.Query.ProjectNotes.pas)</para>
     /// <para>Calls: DRagLint.Doc.Regions.TDocFactsRenderer.FormatUsedInLines</para>
     /// <seealso cref="DRagLint.Doc.Regions.TDocFactsRenderer.FormatUsedInLines"/>
+    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.CountAuthorRemarks"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineOwnedTagText"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineSummaryBody"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsManagedDesc"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FormatUsedInLines(const AFacts: TDocFacts): TArray<string>;
@@ -984,13 +988,13 @@ type
     /// <seealso cref="TDocCommentMerger.MergeComment"/>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas)</para>
+    /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Drift.StaleEngineTags (DRagLint.Doc.Drift.pas)</para>
     /// <para>Calls: DRagLint.Doc.Regions.TDocCommentMerger.MergeComment</para>
     /// <seealso cref="DRagLint.Doc.Regions.TDocCommentMerger.MergeComment"/>
+    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.CountAuthorRemarks"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineOwnedTagText"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineSummaryBody"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function MergeComment(const AExisting: TParsedDoc;
@@ -1004,11 +1008,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Calls: DRagLint.Doc.Regions.TDocMarkers.IsManagedText</para>
+    /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsManagedText"/>
+    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.CountAuthorRemarks"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineOwnedTagText"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineSummaryBody"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsManagedText(const S: string): Boolean;
@@ -1019,13 +1024,13 @@ type
     /// <seealso cref="TDocMarkers.IsEngineOwnedTagText"/>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
+    /// <para>Called from: DRagLint.Doc.Drift.StaleEngineTags (DRagLint.Doc.Drift.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
     /// <para>Calls: DRagLint.Doc.Regions.TDocMarkers.IsEngineOwnedTagText</para>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineOwnedTagText"/>
+    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.CountAuthorRemarks"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineSummaryBody"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsManagedDesc"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsEngineOwnedTagText(const S: string): Boolean;
@@ -1038,11 +1043,12 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
     /// <para>Calls: DRagLint.Doc.Regions.TDocMarkers.IsEngineSummaryBody</para>
+    /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineSummaryBody"/>
+    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.CountAuthorRemarks"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineOwnedTagText"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsManagedDesc"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsEngineSummaryBody(const S: string): Boolean;
@@ -1054,11 +1060,12 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
     /// <para>Calls: DRagLint.Doc.Regions.TDocMarkers.StripMark</para>
+    /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.StripMark"/>
+    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.CountAuthorRemarks"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineOwnedTagText"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineSummaryBody"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function StripMark(const S: string): string;
@@ -1071,10 +1078,10 @@ type
     /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), DRagLint.Doc.Regions.IsManagedDesc (DRagLint.Doc.Regions.pas)</para>
     /// <para>Calls: DRagLint.Doc.Regions.TDocMarkers.IsManagedDesc</para>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsManagedDesc"/>
+    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.CountAuthorRemarks"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineOwnedTagText"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineSummaryBody"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsManagedDesc(const S: string): Boolean;
@@ -1088,10 +1095,10 @@ type
     /// <para>Called from: DRagLint.Context.Bundler.TContextBundler.RenderMarkdown (DRagLint.Context.Bundler.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), DRagLint.Hover.Renderer.HasAnyParamDescription (DRagLint.Hover.Renderer.pas), DRagLint.Hover.Renderer.HoverDocLines (DRagLint.Hover.Renderer.pas), DRagLint.Hover.Renderer.RenderHoverJson/2 (DRagLint.Hover.Renderer.pas) (+5 more)</para>
     /// <para>Calls: DRagLint.Doc.Regions.TDocMarkers.StripForDisplay</para>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.StripForDisplay"/>
+    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.CountAuthorRemarks"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineOwnedTagText"/>
-    /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.IsEngineSummaryBody"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function StripForDisplay(const S: string): string;
@@ -1202,7 +1209,7 @@ function FactLinePrefix(const ALine: string): string;
 /// DOC_FACT_MAX_COLS stays whole and one more character breaks it; a legacy
 /// line without &lt;para&gt; is never broken.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoSelfTestFactWrap (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoSelfTestFactWrap (DRagLint.CLI.OtherVerbs.pas)</para>
 /// <para>Calls: Copy, DRagLint.Doc.Regions.FactLinePrefix, DRagLint.Doc.Regions.FoldFactLine, DRagLint.Doc.Regions.SelfTestFactWrap.Expect, DRagLint.Doc.Regions.SelfTestFactWrap.Joined, DRagLint.Doc.Regions.SelfTestFactWrap.Rejoined, DRagLint.Doc.Regions.SelfTestFactWrap.WellWrapped, DRagLint.Doc.Regions.WrapFactLine, StringOfChar, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: AFailure = ''</para>
 /// <para>Complexity: 20 (cyclomatic, outer body), 159 lines (full implementation)</para>

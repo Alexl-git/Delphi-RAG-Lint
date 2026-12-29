@@ -50,14 +50,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V154.EXPR.Support.CheckBooleanPrecedence, DRagLint.V154.EXPR.Support.CheckFunctionNameReads, DRagLint.V154.EXPR.Support.CheckLogicalChains</para>
-    /// <para>Returns: CheckLogicalChains(ACtx) + CheckBooleanPrecedence(ACtx) + CheckFunctionNameReads(ACtx)</para>
+    /// <para>Calls: DRagLint.V154.EXPR.Decided.CheckDecidedConditions, DRagLint.V154.EXPR.Support.CheckBooleanPrecedence, DRagLint.V154.EXPR.Support.CheckFunctionNameReads, DRagLint.V154.EXPR.Support.CheckLogicalChains, System.SysUtils.SameText/2</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V154.EXPR.Decided.CheckDecidedConditions"/>
     /// <seealso cref="DRagLint.V154.EXPR.Support.CheckBooleanPrecedence"/>
     /// <seealso cref="DRagLint.V154.EXPR.Support.CheckFunctionNameReads"/>
     /// <seealso cref="DRagLint.V154.EXPR.Support.CheckLogicalChains"/>
-    /// <seealso cref="DRagLint.V154.EXPR.TV154EXPRRules.Catalog"/>
-    /// <seealso cref="DRagLint.V154.EXPR.TV154EXPRRules.CheckDfm"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;

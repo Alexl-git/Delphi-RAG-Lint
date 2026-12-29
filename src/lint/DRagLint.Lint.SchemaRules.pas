@@ -44,8 +44,8 @@ type
   /// <summary>What one run of the schema rules produced.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.SchemaRules.pas) ?, [drag-lint]declaration (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Lint.SchemaRules.ReportSchemaRun (DRagLint.Lint.SchemaRules.pas) ?, [drag-lint]DRagLint.Lint.SchemaRules.RunSchemaRules (DRagLint.Lint.SchemaRules.pas), [drag-lint]DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas), [drag-lint]DRagLint.V164.RepoFacts.SayOnce (DRagLint.V164.RepoFacts.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.SchemaRules, DRagLint.V154.SCHEMA.Support, DRagLint.V164.RepoFacts</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.SchemaRules.pas) ?, [drag-lint]declaration (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.Lint.SchemaRules.ReportSchemaRun (DRagLint.Lint.SchemaRules.pas) ?, [drag-lint]DRagLint.Lint.SchemaRules.RunSchemaRules (DRagLint.Lint.SchemaRules.pas), [drag-lint]DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas), [drag-lint]DRagLint.V164.RepoFacts.SayOnce (DRagLint.V164.RepoFacts.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.Lint.SchemaRules, [drag-lint]DRagLint.V154.SCHEMA.Support, [drag-lint]DRagLint.V164.RepoFacts</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSchemaLintResult = record
@@ -73,7 +73,7 @@ type
 /// no schema facts (SchemaFacts.HasSchema). The repository is opened read-only and closed before
 /// return. Not thread-safe; one call per run.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: Default, DRagLint.FieldRepo.SchemaFacts.HasSchema, DRagLint.Lint.SchemaRules.NoSchemaFactsNote, DRagLint.Lint.SchemaRules.OpenSchemaRepository, DRagLint.Lint.SchemaRules.SchemaFactsBanner, DRagLint.Lint.SchemaRules.TSchemaScan.Create, DRagLint.Lint.SchemaRules.TSchemaScan.Run</para>
 /// <para>Returns: Default(TSchemaLintResult)</para>
 /// <seealso cref="DRagLint.FieldRepo.SchemaFacts.HasSchema"/>
@@ -97,14 +97,14 @@ function RunSchemaRules(const pStore: ISymbolStore; const pRepoFile: string;
 /// DRagLint.V154.SCHEMA.Support.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas), DRagLint.V164.RepoFacts.LintRepoFactsOf (DRagLint.V164.RepoFacts.pas), DRagLint.V210.SchemaRules.TV210SchemaRules.CheckProject (DRagLint.V210.SchemaRules.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Locate.LocateFieldRepository/2, DRagLint.Lint.SchemaRules.ProjectOfCommandLine, DRagLint.Lint.SchemaRules.ProjectOfIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName</para>
-/// <para>Returns: ''; LocateFieldRepository(VProject, '')</para>
+/// <para>Calls: DRagLint.FieldRepo.Locate.LocateFieldRepository/2, DRagLint.Lint.SchemaRules.ProjectOfCommandLine, DRagLint.Lint.SchemaRules.ProjectOfIndex, DRagLint.Lint.SchemaRules.RepoOfCommandLine, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName</para>
+/// <para>Returns: RepoOfCommandLine; LocateFieldRepository(VProject, '')</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.Locate.LocateFieldRepository"/>
 /// <seealso cref="DRagLint.Lint.SchemaRules.ProjectOfCommandLine"/>
 /// <seealso cref="DRagLint.Lint.SchemaRules.ProjectOfIndex"/>
+/// <seealso cref="DRagLint.Lint.SchemaRules.RepoOfCommandLine"/>
 /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath"/>
-/// <seealso cref="System.SysUtils.ChangeFileExt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SchemaRepositoryOf(const pStore: ISymbolStore): string;
@@ -126,7 +126,7 @@ function RepoOfCommandLine: string;
 /// candidates (an index widened over two programs) resolve to nothing rather than to a guess. Reads only the files
 /// and project_settings tables. Thread-safe (own connection).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.IfdefProjectFile (DRagLint.CLI.pas), DRagLint.Lint.SchemaRules.ProjectOfIndex (DRagLint.Lint.SchemaRules.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.IfdefProjectFile (DRagLint.CLI.LintRun.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.ProjectRules.CollectDuplicateUnits (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.SchemaRules.ProjectOfIndex (DRagLint.Lint.SchemaRules.pas), DRagLint.Lint.SpeculativeGenerality.CollectSpeculativeGenerality (DRagLint.Lint.SpeculativeGenerality.pas)</para>
 /// <para>Calls: DRagLint.Storage.FileMembership.ConnectReadOnly, System.Classes.TStrings.SetTextStr, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName</para>
 /// <para>Returns: ''; ExpandFileName(VPick)</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -179,8 +179,8 @@ function NoSchemaFactsNote(const pRepoFile: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.SchemaRules.RunSchemaRules (DRagLint.Lint.SchemaRules.pas), DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.SchemaFacts.SchemaInfo, System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
-/// <para>Returns: Format('schema facts %s (%s) from %s', [VInfo.ReadAtUtc, VInfo.Source, ExtractFileName(pRepoFile)])</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.SchemaFacts.SchemaInfo, System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaFacts.SchemaInfo"/>
 /// <seealso cref="System.SysUtils.ExtractFileName"/>
 /// <seealso cref="System.SysUtils.Format"/>
@@ -216,7 +216,7 @@ function RunLocalNaming(const pStore: ISymbolStore; const pRepoFile: string; pFi
 /// of a Broken repository always show; the ordinary silence notes only with DRAGLINT_DEBUG set.
 /// Not thread-safe; call from the main thread.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V164.RepoFacts.SayOnce (DRagLint.V164.RepoFacts.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V164.RepoFacts.SayOnce (DRagLint.V164.RepoFacts.pas)</para>
 /// <para>Calls: System.SysUtils.GetEnvironmentVariable, Writeln</para>
 /// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
 /// <!-- drag-lint:auto END -->

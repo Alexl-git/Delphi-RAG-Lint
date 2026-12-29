@@ -1,6 +1,6 @@
 unit DLT.T5as5.CsvModuleSmoke;
 
-/// <summary>Twin of src\tools\data-modules\csv\run_csv_module_smoke.ps1 (1.67 PIPEMOD-CSV): the out-of-process smoke of
+/// <summary>Took the place of src\tools\data-modules\csv\run_csv_module_smoke.ps1 (1.67 PIPEMOD-CSV): the out-of-process smoke of
 /// dl-data-csv.exe -- identity (--version, --caps --json, PE32+), protocol dl-data 1 on stdio (hello .. close in order, only
 /// frames on stdout, counts, exit 0), the standalone CLI round trip, and the S6 / S1 refusals.</summary>
 /// <remarks>17 checks -> 17 tests (the runner's normal path; its X0 / X2.0 / X9 checks only appear on a failure and are folded

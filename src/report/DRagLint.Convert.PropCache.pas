@@ -62,8 +62,8 @@ type
   /// member included (R11). They are never expanded and never emitted; they
   /// exist only so ResolvePathEx can answer UNREACHABLE rather than NOT FOUND.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Convert.PropCache.pas) ?, DRagLint.Convert.PropCache.TPropMemberCache.Create (DRagLint.Convert.PropCache.pas) ?, DRagLint.Convert.PropCache.TPropMemberCache.MembersOf (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.MembersOfId (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.MembersOfSym (DRagLint.Convert.PropCache.pas) (+7 more)</para>
-  /// <para>Used in units: DRagLint.Convert.PropCache</para>
+  /// <para>Used by: declaration (DRagLint.Convert.PropCache.pas) ?, DRagLint.Convert.PropCache.TPropMemberCache.Create (DRagLint.Convert.PropCache.pas) ?, DRagLint.Convert.PropCache.TPropMemberCache.MembersOf (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.MembersOfId (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.MembersOfSym (DRagLint.Convert.PropCache.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.Convert.PropCache, DRagLint.V311.AssignGaps, DRagLint.V311.OwnedProperty, DRagLint.V311.ScanRules, DRagLint.V311.SelfCopy, DRagLint.V311.SilentEvent, DRagLint.V311.SwappedArguments</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TClassMembers = record
@@ -101,8 +101,8 @@ type
   /// private', 'protected', 'public' or 'published' -- and the qualified name
   /// of the class that declares it) for poUnreachable only; '' otherwise.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Convert.PropCache.pas) ?, DRagLint.Convert.PropCache.TClassRef.ResolvePathEx (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.ResolvePath (DRagLint.Convert.PropCache.pas) ?, DRagLint.Convert.PropCache.TPropMemberCache.ResolvePathEx (DRagLint.Convert.PropCache.pas), DRagLint.Convert.Rules.ValidateBlocks.AddUnreachable (DRagLint.Convert.Rules.pas) ? (+1 more)</para>
-  /// <para>Used in units: DRagLint.Convert.PropCache, DRagLint.Convert.Rules</para>
+  /// <para>Used by: declaration (DRagLint.Convert.PropCache.pas) ?, DRagLint.Convert.PropCache.TClassRef.ResolvePathEx (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.ResolvePath (DRagLint.Convert.PropCache.pas) ?, DRagLint.Convert.PropCache.TPropMemberCache.ResolvePathEx (DRagLint.Convert.PropCache.pas), DRagLint.Report.ComponentFit.TFitRun.Compare (DRagLint.Report.ComponentFit.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.Convert.PropCache, DRagLint.Convert.Rules, DRagLint.Report.ComponentFit</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPathResolution = record
@@ -122,8 +122,8 @@ type
   /// Reads only; the store's own memoize write-back (TPropMemberResolver) is
   /// unchanged. Not thread-safe.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertValidate (DRagLint.CLI.Convert.pas) ?, DRagLint.Convert.Apply.TConvertTreeCache.CacheFor (DRagLint.Convert.Apply.pas), DRagLint.Convert.PropCache.BuildPropTree (DRagLint.Convert.PropCache.pas) (+5 more)</para>
-  /// <para>Used in units: DRagLint.CLI.Convert, DRagLint.Convert.Apply, DRagLint.Convert.PropCache</para>
+  /// <para>Used by: DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.Convert.Apply.TConvertTreeCache.CacheFor (DRagLint.Convert.Apply.pas), DRagLint.Convert.PropCache.BuildPropTree (DRagLint.Convert.PropCache.pas), DRagLint.Report.ComponentFit.TFitRun.CacheOf (DRagLint.Report.ComponentFit.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Convert, DRagLint.Convert.Apply, DRagLint.Convert.PropCache, DRagLint.Report.ComponentFit</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPropMemberCache = class
@@ -175,15 +175,15 @@ type
     /// written.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.Convert.Apply.TConvertTreeCache.CacheFor (DRagLint.Convert.Apply.pas), DRagLint.Convert.PropCache.BuildPropTree (DRagLint.Convert.PropCache.pas)</para>
-    /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.Create, System.Generics.Collections.TDictionary.Create/0</para>
+    /// <para>Called from: DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.Convert.Apply.TConvertTreeCache.CacheFor (DRagLint.Convert.Apply.pas), DRagLint.Convert.PropCache.BuildPropTree (DRagLint.Convert.PropCache.pas), DRagLint.Report.ComponentFit.TFitRun.CacheOf (DRagLint.Report.ComponentFit.pas)</para>
+    /// <para>Calls: DRagLint.Convert.PropTree.TPropMemberResolver.Create, DRagLint.Core.Interfaces.ISymbolStore.UseStoredFrameworks, System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
-    /// <para>Writes: FResolver, FIdByQName, FById, FSymById, FOnProgress, FProgressMs</para>
+    /// <para>Writes: FResolver, FIdByQName, FById, FSymById, FOnProgress, FProgressMs, FFormPathsOnly</para>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.Create"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.UseStoredFrameworks"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.BuildTree"/>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.DescendsFrom"/>
-    /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStore: ISymbolStore; const AOpts: TPropTreeOptions);
@@ -209,7 +209,7 @@ type
     /// Cached by class id: each class is resolved once per cache, an
     /// unresolved name is remembered too.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas), DRagLint.Convert.PropCache.TClassRef.RootType (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.BuildTree (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.ResolvePathEx (DRagLint.Convert.PropCache.pas)</para>
+    /// <para>Called from: DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas), DRagLint.Convert.PropCache.TClassRef.RootType (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.BuildTree (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.ResolvePathEx (DRagLint.Convert.PropCache.pas), DRagLint.Report.ComponentFit.TFitRun.StoreWith (DRagLint.Report.ComponentFit.pas)</para>
     /// <para>Calls: Default, DRagLint.Convert.PropCache.TPropMemberCache.MembersOfId, DRagLint.Convert.PropCache.TPropMemberCache.MembersOfSym, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveClassByQName, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Trim, System.SysUtils.UpperCase/1</para>
     /// <para>Returns: MembersOfSym(Sym)</para>
     /// <para>Reads: FIdByQName, FResolver</para>
@@ -262,7 +262,7 @@ type
     /// here exactly when a tree of sufficient depth would contain it. There is
     /// no depth limit.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Convert.PropCache.TClassRef.ResolvePath (DRagLint.Convert.PropCache.pas)</para>
+    /// <para>Called from: DRagLint.Convert.PropCache.TClassRef.ResolvePath (DRagLint.Convert.PropCache.pas), DRagLint.Report.ComponentFit.TFitRun.Compare (DRagLint.Report.ComponentFit.pas)</para>
     /// <para>Calls: DRagLint.Convert.PropCache.TPropMemberCache.ResolvePathEx</para>
     /// <para>Returns: Res.Outcome = poFound</para>
     /// <para>Mutates: ANode (out)</para>
@@ -296,7 +296,7 @@ type
     /// path through a referenced component stays "not a path" (R12). Reads the
     /// cache only.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Convert.PropCache.TClassRef.ResolvePathEx (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.ResolvePath (DRagLint.Convert.PropCache.pas)</para>
+    /// <para>Called from: DRagLint.Convert.PropCache.TClassRef.ResolvePathEx (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropCache.TPropMemberCache.ResolvePath (DRagLint.Convert.PropCache.pas), DRagLint.Report.ComponentFit.TFitRun.Compare (DRagLint.Report.ComponentFit.pas)</para>
     /// <para>Calls: Default, DRagLint.Convert.PropCache.IndexOfHidden, DRagLint.Convert.PropCache.IndexOfMember, DRagLint.Convert.PropCache.IsDescendable, DRagLint.Convert.PropCache.PassesSurface, DRagLint.Convert.PropCache.TPropMemberCache.MembersOf, DRagLint.Convert.PropCache.TPropMemberCache.MembersOfId, DRagLint.Convert.PropCache.TPropMemberCache.ResolvePathEx.Offend, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Returns: Default(TPathResolution)</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 71 lines (full implementation)</para>
@@ -332,8 +332,8 @@ type
     /// TPropTreeProgress snapshot at most once per interval (the first after
     /// one full interval), on this thread; the tree itself is unaffected.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.Convert.PropCache.BuildPropTree (DRagLint.Convert.PropCache.pas)</para>
-    /// <para>Calls: Default, DRagLint.Convert.PropCache.TPropMemberCache.BuildTree.Emit, DRagLint.Convert.PropCache.TPropMemberCache.BuildTree.Expand, DRagLint.Convert.PropCache.TPropMemberCache.MembersOf, FOnProgress, IsDescendable, MembersOfId, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.LowerCase/1, Tick</para>
+    /// <para>Called from: DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.LowerDepthToFit (DRagLint.CLI.Convert.pas), DRagLint.Convert.PropCache.BuildPropTree (DRagLint.Convert.PropCache.pas)</para>
+    /// <para>Calls: Default, DRagLint.Convert.PropCache.TPropMemberCache.BuildTree.Emit, DRagLint.Convert.PropCache.TPropMemberCache.BuildTree.Expand, DRagLint.Convert.PropCache.TPropMemberCache.MembersOf, FOnProgress, IsDescendable, MatchText, MembersOfId, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0 (+6 more)</para>
     /// <para>Returns: Default(TPropTree)</para>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.BuildTree.Emit"/>
     /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.BuildTree.Expand"/>
@@ -356,7 +356,7 @@ type
   /// Cache.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertReemit (DRagLint.CLI.Convert.pas) ?, DRagLint.CLI.Convert.DoConvertValidate (DRagLint.CLI.Convert.pas) ?, DRagLint.CLI.Convert.DoConvertValidate.ClassFor (DRagLint.CLI.Convert.pas) ?, DRagLint.Convert.Apply.TConvertTreeCache.ClassFor (DRagLint.Convert.Apply.pas) (+13 more)</para>
-  /// <para>Used in units: DRagLint.CLI.Convert, DRagLint.Convert.Apply, DRagLint.Convert.DfmReemit, DRagLint.Convert.Rules</para>
+  /// <para>Used in units: DRagLint.CLI.Convert, DRagLint.Convert.Apply, DRagLint.Convert.DfmReemit, DRagLint.Convert.Rules, DRagLint.Diagnostics.LeakProof</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TClassRef = record
@@ -531,7 +531,7 @@ type
 /// Borrows AStore; performs no I/O of its own.
 /// Not thread-safe with respect to concurrent mutation of the store.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Convert.DoPropTree (DRagLint.CLI.Convert.pas), DRagLint.Convert.GlyphVacuum.FactsFor (DRagLint.Convert.GlyphVacuum.pas)</para>
+/// <para>Called from: DRagLint.CLI.Convert.DoPropTree (DRagLint.CLI.Convert.pas), DRagLint.Convert.GlyphVacuum.FactsFor (DRagLint.Convert.GlyphVacuum.pas), DRagLint.Report.ScaffoldUsed.TargetNodes (DRagLint.Report.ScaffoldUsed.pas)</para>
 /// <para>Calls: DRagLint.Convert.PropCache.TPropMemberCache.BuildTree, DRagLint.Convert.PropCache.TPropMemberCache.Create</para>
 /// <para>Returns: Cache.BuildTree(AClassQName, AOpts.Depth)</para>
 /// <seealso cref="DRagLint.Convert.PropCache.TPropMemberCache.BuildTree"/>

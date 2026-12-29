@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
-  DLT.V312prec.Defaults;
+  DLT.V312prec.Defaults,
+  DLT.V312prec.HiddenNames;
 
 end.
