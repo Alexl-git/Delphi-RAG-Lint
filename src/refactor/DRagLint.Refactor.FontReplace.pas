@@ -167,6 +167,8 @@ const
 const
   /// <summary>The folder below --backup-dir for files that do not lie below the source of the plan.</summary>
   OUTSIDE_FOLDER = 'outside';
+  LONGEST_PLAIN_PATH = 240; { a longer path needs the prefix of long paths; Windows ends a folder at 247 characters, and a backup number may follow }
+  LONG_PATH = '\\?\';
 
 /// <summary>Works out what a replacement changes.</summary>
 /// <param name="pRequest">What to replace.</param>
@@ -1028,6 +1030,8 @@ begin
   var Inner:= if StartsText(pFolder, pPath) then pPath.Substring(pFolder.Length)
     else TPath.Combine(OUTSIDE_FOLDER, pPath.Replace(':', '').TrimLeft(['\']));
   Result:= TPath.Combine(pBackupDir, Inner);
+  if (Result.Length > LONGEST_PLAIN_PATH) and not Result.StartsWith('\\') then
+    Result:= LONG_PATH + ExpandFileName(Result);
 end;
 
 function ApplyFontPlan(const pPlan: TFontPlan; const pBackupDir: string): TArray<string>;

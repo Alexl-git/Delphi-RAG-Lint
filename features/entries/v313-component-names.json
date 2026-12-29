@@ -36,5 +36,11 @@
       "ask": "Which names in FindComponent calls are on no form?",
       "command": "drag-lint lint-all --db <db> --rule findcomponent-name-not-on-form"
     }
-  ]
+  ],
+  "verified": {
+    "date": "2026-12-29",
+    "by": "ENGINE",
+    "build": "2.12.0",
+    "surfaceHash": "df61e028ab8248f6143851b755df6814d334da677731426e40ab678227c76bbd"
+  }
 }

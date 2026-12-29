@@ -37,7 +37,7 @@ type
     [TestCase('NoDefault', 'Caption 1: ''Old ''top'''' 1; not set: 4' + #13#10, '|')]
     [TestCase('Items', 'Columns[].Width 1: 10 2, 20 1' + #13#10, '|')]
     [TestCase('AllDifferent', 'Left 10: 10 different values' + #13#10, '|')]
-    [TestCase('ManyValues', 'Tag 10: 7 2, 23 1, 24 1, 25 1, 26 1, 27 1, 28 1, 29 1, ... 2 more value(s)' + #13#10, '|')]
+    [TestCase('ManyValues', 'Tag 10: 7 2, 23 1, 24 1, 25 1, 26 1, 27 1, 28 1, 29 1, ... 1 more value(s)' + #13#10, '|')]
     procedure Text(const pLine: string);
     /// <summary>The JSON has the same numbers; the default is left out where it is not known.</summary>
     [Test]

@@ -554,7 +554,8 @@ begin
   Writeln('                               An ambiguous refusal that ends with ''hint: re-index with the platform library'' (also move-member, create-overload): the index was built without the library; run the printed command, then plan again.');
   Writeln('  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json] [--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]  - pull a statement run into a new method');
   Writeln('  drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]  - remove with blocks, proved binding by binding');
-  Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]   (a component that a string of the code names is no candidate, 2.13)');
+  Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]');
+  Writeln('                               2.13: a component that a string of the code names is no candidate.');
   Writeln('  drag-lint compile-check <target.dproj|.pas> [--project <X.dproj>] [--db PATH] [--format json|text]   (no --db: caches only into the project''s unique manifest owner, else reports uncached; no index is required, the compile and report still run; exit 1 iff an Error finding)');
   Writeln('       further options:');
   Writeln('       --qname <path>   the file, when no path is given as the first argument.');
@@ -2384,7 +2385,8 @@ begin
   end;
   if pVerb = 'find-deadcode' then
   begin
-    Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]   (a component that a string of the code names is no candidate, 2.13)');
+    Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]');
+    Writeln('                               2.13: a component that a string of the code names is no candidate.');
     Exit;
   end;
   if pVerb = 'compile-check' then
@@ -3690,8 +3692,8 @@ begin
       '--db', '--json'];
   if pName = 'font-replace' then
     Result := ['--project', '--root', '--from', '--to', '--size-map', '--include-alike',
-      '--select', '--db', '--library-db', '--fail-on-new-visual', '--apply', '--json',
-      '--preview-json', '--html', '--output'];
+      '--select', '--db', '--library-db', '--fail-on-new-visual', '--apply', '--backup-dir',
+      '--json', '--preview-json', '--html', '--output'];
   if pName = 'font-report' then
     Result := ['--project', '--root', '--places', '--json', '--html', '--output',
       '--allowed-fonts'];

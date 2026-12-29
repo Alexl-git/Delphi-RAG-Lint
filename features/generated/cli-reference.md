@@ -506,7 +506,7 @@ drag-lint component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite>
 | `--root` | `<folder>` | read every form file below a folder instead of a project. |  |
 | `--db` | `<file.sqlite>` | the project index, and after it more indexes; without --project the form files are those the index names. |  |
 | `--library-db` | `<file.sqlite\|none>` | the library index for units, libraries and --fit; none = work without one. |  |
-| `--class` | `<A,B>` | only these classes, with all their properties. |  |
+| `--class` | `<A,B>` | only these classes, with all their properties, the values and how many components do not set them. |  |
 | `--by-library` |  | group the classes by the library their unit belongs to. |  |
 | `--by-unit` |  | group the classes by their unit. |  |
 | `--units` |  | list the units of the uses clauses that give a unit no component and no type. |  |
@@ -1318,14 +1318,14 @@ Described in [flow](../../docs/wiki/flow.md).
 Replaces one font by another in all forms and code of a project, with a preview of every place, backups, and all files or none.
 
 ```text
-drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]
+drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" [--from "<font>"]... --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply [--backup-dir <folder>]] [--json | --preview-json | --html] [--output <file>]
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--project` | `<x.dproj\|x.dpr\|x.dpk>` | the project whose own units and forms are changed; a .dpr needs no .dproj. |  |
 | `--root` | `<folder>` | every Delphi file below a folder instead of a project. |  |
-| `--from` | `"<font>"` | the font to replace, spelled as in the sources. |  |
+| `--from` | `"<font>"` | the font to replace, spelled as in the sources; may be given several times: one plan for all of them. |  |
 | `--to` | `"<font>"` | the new font, at most 31 characters. |  |
 | `--size-map` | `"<old=new,...>"` | also change sizes, in points; without it every place keeps its size. |  |
 | `--include-alike` |  | also replace spellings of the old font that differ in case or spaces only. |  |
@@ -1334,6 +1334,7 @@ drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --fro
 | `--library-db` | `<index>` | the library index that tells what the control classes are; default: the one of the settings. |  |
 | `--fail-on-new-visual` |  | write nothing and exit 2 when the new font cuts a text that fits now, or when that cannot be checked. |  |
 | `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--backup-dir` | `<folder>` | with --apply: keep the backups below this folder and not beside the files. |  |
 | `--json` |  | print the plan as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--preview-json` |  | print the changed lines as a refactor-preview/1 document. |  |
 | `--html` |  | write one page with a check box per place. |  |

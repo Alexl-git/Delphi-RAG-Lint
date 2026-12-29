@@ -71,7 +71,7 @@
         }
       ],
       "helpOrder": 67,
-      "help": ["  drag-lint safe-delete --name <QName> [--json] [--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references"]
+      "help": ["  drag-lint safe-delete --name <QName> [--json] [--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references; a component goes with its object of the form file, or is refused: child components, a link, a form that inherits it, a string that names it (2.13)"]
     },
     {
       "type": "ide-menu",
@@ -92,9 +92,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-26",
+    "date": "2026-12-29",
     "by": "ENGINE",
-    "build": "2.8.0",
-    "surfaceHash": "b919da268855458b6c6e879bfc89cbd4414e7279fc20b1f6c68e3065044fb477"
+    "build": "2.12.0",
+    "surfaceHash": "e8073cc8dfbc4a6ca96acb1c4ac6382fb6390ad8fb36b23a08aed56dfcf03635"
   }
 }
