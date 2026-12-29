@@ -281,6 +281,7 @@ uses
   DRagLint.Refactor.LocalScope in '..\..\src\refactor\DRagLint.Refactor.LocalScope.pas',
   DRagLint.Refactor.DocParamName in '..\..\src\refactor\DRagLint.Refactor.DocParamName.pas',
   DRagLint.Refactor.Rename in '..\..\src\refactor\DRagLint.Refactor.Rename.pas',
+  DRagLint.Refactor.TypeNames in '..\..\src\refactor\DRagLint.Refactor.TypeNames.pas',
   DRagLint.Refactor.RenameProof in '..\..\src\refactor\DRagLint.Refactor.RenameProof.pas',
   DRagLint.Core.BackupFile in '..\..\src\core\DRagLint.Core.BackupFile.pas',
   DRagLint.Refactor.TextEdit in '..\..\src\refactor\DRagLint.Refactor.TextEdit.pas',

@@ -322,6 +322,7 @@ uses
   TreeSitter,
   DRagLint.Core.Encoding, { 1.52 COLS: EnsureUtf8Bytes -- FindingLine decodes as the parser does }
   DRagLint.Diagnostics.ParseCache,
+  DRagLint.Lint.Autofix,
   DRagLint.Refactor.Rename,
   DRagLint.Refactor.RenameProof;
 
@@ -1341,6 +1342,23 @@ begin
     end;
   end;
 end;
+{ A rename is written whole or not at all: its edits get one AtomGroup and the finding as Owner. The group is named after the first place and the new
+  name, so that two findings that ask for the same rename (heading and implementation) share it. }
+procedure TieRename(var AEdits: TArray<TTextEdit>; const AOwner: string);
+begin
+  var First: string:= '';
+  for var E: TTextEdit in AEdits do
+  begin
+    var Place: string:= Format('rename:%s|%.9d|%.9d|%s', [LowerCase(E.FilePath), E.Line, E.Col, E.Text]);
+    if (First = '') or (CompareStr(Place, First) < 0) then First:= Place;
+  end;
+  for var I: Integer:= 0 to High(AEdits) do
+  begin
+    AEdits[I].Owner    := AOwner;
+    AEdits[I].AtomGroup:= First;
+  end;
+end;
+
 function BuildTargetEdits(const AStore: ISymbolStore; const ALibraries: TArray<ISymbolStore>; const ATarget: TNamingTarget;
   const ANewName: string; out ASkipped: Integer; out ARefusal: string): TArray<TTextEdit>;
 var
@@ -1559,6 +1577,7 @@ begin
       EmitRenameEdits(Proof.Edits, 0, 0, 0, ATarget.OldName);
     end;
     Result:= Edits.ToArray;
+    TieRename(Result, FixOwnerKey(F));
   finally
     for var SL: TStringList in Cache.Values do SL.Free;
     Cache.Free;
