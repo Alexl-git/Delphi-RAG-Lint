@@ -10,6 +10,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`flow` follows `Application.OnMessage`** and `OnMessage` of a `TApplicationEvents`: posted messages, `ProcessMessages` and `ShowModal` lead to the handler.
 - **A bare `inherited;` in an ordinary method is followed too.** Before, only constructors, destructors and message handlers were.
 
+### Projects
+- **`reconcile-project <folder> --unused-files`** lists the .pas files that no program, library or package of a folder compiles, each with the reason: nobody names it, a copy of a unit that is compiled elsewhere, only commented out, used only by unused files. Files that only an include directive takes in, files of other projects and unclear ones stand apart. Nothing is deleted. See [Files that no project uses](docs/wiki/unused-files.md).
+
 ## v2.13.0 -- unreleased
 
 ### Read this first

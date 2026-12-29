@@ -1207,6 +1207,7 @@
         <DCCReference Include="..\preprocess\DRagLint.Preprocess.pas"/>
         <DCCReference Include="..\preprocess\DRagLint.Preprocess.Tolerance.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.LegacyOptions.pas"/>
+        <DCCReference Include="..\project\DRagLint.Project.UnusedFiles.pas"/>
         <DCCReference Include="..\preprocess\DRagLint.Preprocess.Profile.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Deps.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RCallTree.pas"/>
@@ -1287,6 +1288,7 @@
         <DCCReference Include="DRagLint.CLI.Hover.pas"/>
         <DCCReference Include="DRagLint.CLI.CallGraph.pas"/>
         <DCCReference Include="DRagLint.CLI.Flow.pas"/>
+        <DCCReference Include="DRagLint.CLI.UnusedFiles.pas"/>
         <DCCReference Include="DRagLint.CLI.PathConditions.pas"/>
         <DCCReference Include="DRagLint.CLI.ClosedPipe.pas"/>
         <DCCReference Include="DRagLint.CLI.Wiring.pas"/>

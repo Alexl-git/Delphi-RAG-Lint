@@ -716,6 +716,7 @@ begin
   Writeln('  drag-lint reconcile-project <App.dpr|.dproj> [--apply] [--to project|library] [--only <unit,...>] [--db <db>] [--full] [--json] [--config <path>] [--build-config <Release|Debug|name>] [--no-preprocess]  - sync project member list; flag stale used units. --only restricts MISSING (and therefore --apply) to a reviewed selection, so a dry run with --only previews exactly what --apply would write. --json carries `applied` (the OUTCOME, false when --apply had nothing to write) plus `backups` and `edited` when --apply is passed. MISSING = used units neither listed nor in the library (registry library path or the manifest library section''s include); each is judged by the project''s own roots: project unit (fix --apply) or third-party (fix --apply --to library, which adds its folder to that ' +
     'include in --config or the exe-dir drag-lint.json, .bak first). --json items carry owner, suggestedFix and folder');
   Writeln('                             --db heals the index+findings for every project member (re-scan + recompile) WITHOUT editing the .dpr; --full forces the recompile even when nothing is incoherent');
+  Writeln('  drag-lint reconcile-project <folder|App.dproj> --unused-files [--project <App.dproj>] [--db <index of another project>] [--json]  - the .pas files of the folder that no .dproj, .dpr or .dpk compiles, each with the reason; only included ones, those of other projects and unclear ones apart; read only');
   Writeln('  drag-lint library-drift [--platform <p>] [--config <path>] [--json]               - registry library roots that have source on disk but none in the index (exit 2 if drift; roots the section exclude prunes are listed as excluded, not counted)');
   Writeln('  drag-lint migrate-dbs        [--config <drag-lint.json>] [--apply]   move project indexes into each project''s _D-RAG folder');
   Writeln('                               and rename a legacy platform library library-<Platform>.sqlite to library-<Platform>-D13.sqlite (a rename, no re-parse; the dry run lists it)');
@@ -1423,6 +1424,8 @@ begin
   Writeln('       --force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.');
   Writeln('       --format json   the same as --json.');
   Writeln('       --size-guard-mb <N>   the size in MB from which that warning comes.');
+  Writeln('  drag-lint reconcile-project <folder|App.dproj> --unused-files [--project <App.dproj>] [--db <index of another project>] [--json]');
+  Writeln('       see wiki page: unused-files');
   Writeln('  drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map "<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]" [--select <ids|all|file>] --output <folder>');
   Writeln('       see wiki page: repo-alter-table-bytetag');
   Writeln('  drag-lint repo backup (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>]');
@@ -2719,6 +2722,9 @@ begin
     Writeln('  drag-lint reconcile-project <App.dpr|.dproj> [--apply] [--to project|library] [--only <unit,...>] [--db <db>] [--full] [--json] [--config <path>] [--build-config <Release|Debug|name>] [--no-preprocess]  - sync project member list; flag stale used units. --only restricts MISSING (and therefore --apply) to a reviewed selection, so a dry run with --only previews exactly what --apply would write. --json carries `applied` (the OUTCOME, false when --apply had nothing to write) plus `backups` and `edited` when --apply is passed. MISSING = used units neither listed nor in the library (registry library path or the manifest library section''s include); each is judged by the project''s own roots: project unit (fix --apply) or third-party (fix --apply --to library, which adds its folder to that ' +
     'include in --config or the exe-dir drag-lint.json, .bak first). --json items carry owner, suggestedFix and folder');
     Writeln('                             --db heals the index+findings for every project member (re-scan + recompile) WITHOUT editing the .dpr; --full forces the recompile even when nothing is incoherent');
+    Writeln('  drag-lint reconcile-project <folder|App.dproj> --unused-files [--project <App.dproj>] [--db <index of another project>] [--json]  - the .pas files of the folder that no .dproj, .dpr or .dpk compiles, each with the reason; only included ones, those of other projects and unclear ones apart; read only');
+    Writeln('  drag-lint reconcile-project <folder|App.dproj> --unused-files [--project <App.dproj>] [--db <index of another project>] [--json]');
+    Writeln('       see wiki page: unused-files');
     Exit;
   end;
   if pVerb = 'library-drift' then
@@ -3871,7 +3877,7 @@ begin
       '--near', '--hops', '--hops-uses', '--near-boost', '--names', '--names-file'];
   if pName = 'reconcile-project' then
     Result := ['--apply', '--to', '--only', '--db', '--full', '--json',
-      '--config', '--build-config', '--no-preprocess'];
+      '--config', '--build-config', '--no-preprocess', '--unused-files', '--project'];
   if pName = 'refresh-findings' then
     Result := ['--format', '--project', '--db', '--full', '--json'];
   if pName = 'register-project' then
