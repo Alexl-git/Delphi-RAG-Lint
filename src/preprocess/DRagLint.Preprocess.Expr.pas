@@ -106,6 +106,14 @@ type
   /// </remarks>
   TPPNameLookup = reference to function(const AName: string; out AValue: TPPValue): TPPNameKind;
 
+  /// <summary>2.13: one operand of an IF expression that is a declaration (EvalPPExprScoped).</summary>
+  TPPFoundName = record
+    /// <summary>The name as written, a unit in front included.</summary>
+    Name: string;
+    /// <summary>1-based place of its first character in the expression text.</summary>
+    At  : Integer;
+  end;
+
 /// <summary>Evaluates a Delphi compile-time IF expression to a boolean with no
 /// symbol table (constants other than the numeric map are unresolved).</summary>
 /// <param name="AExpr">The expression text (ASCII; e.g. 'defined(WIN64) and CompilerVersion >= 37').</param>
@@ -180,6 +188,21 @@ function EvalPPExprScoped(const AExpr: string; const ADefines: TDictionary<strin
 function EvalPPExprScoped(const AExpr: string; const ADefines: TDictionary<string,Boolean>;
   const ANumeric: TDictionary<string,Integer>; const ALookup: TPPNameLookup;
   out AUnresolved, AAssumed: TArray<string>): Boolean; overload;
+
+/// <summary>2.13: as above, and it names the operands that are declarations.</summary>
+/// <param name="AExpr">The directive's expression text.</param>
+/// <param name="ADefines">The live defines.</param>
+/// <param name="ANumeric">The numeric defines.</param>
+/// <param name="ALookup">The symbol table; nil finds no declaration.</param>
+/// <param name="AUnresolved">The names that decided the directive and are unknown.</param>
+/// <param name="AAssumed">The DECLARED names taken as True without evidence.</param>
+/// <param name="AFound">Each operand that ALookup answered as a constant, a typed constant or another declaration, in the
+/// order of the text, one entry per place. A define, a numeric built-in, a basic type and an unknown name give none.</param>
+/// <returns>The value of the expression.</returns>
+/// <remarks>An expression that cannot be evaluated gives the names read up to that place.</remarks>
+function EvalPPExprScoped(const AExpr: string; const ADefines: TDictionary<string,Boolean>;
+  const ANumeric: TDictionary<string,Integer>; const ALookup: TPPNameLookup;
+  out AUnresolved, AAssumed: TArray<string>; out AFound: TArray<TPPFoundName>): Boolean; overload;
 
 /// <summary>Lane INC3: computes the value of a constant declaration's
 /// expression (the text after '=' in <c>const X = expr;</c>).</summary>
@@ -305,6 +328,7 @@ type
     FLookup    : TPPNameLookup;
     FUnresolved: TArray<string>;
     FAssumed   : TArray<string>;
+    FFound     : TArray<TPPFoundName>;
     function CurChar: Char;
     function IsWordChar(C: Char): Boolean;
     procedure Skip;
@@ -328,7 +352,8 @@ type
     function ParseUnaryAfter(const AKw: string): TPPValue;
     function ParseFunc(const AFunc: string; out AValue: TPPValue): Boolean;
     function ParseAtom: TPPValue;
-    function ResolveName(const AId: string): TPPValue;
+    function ResolveName(const AId: string; AAt: Integer): TPPValue;
+    procedure NoteFound(const AId: string; AAt: Integer; AKind: TPPNameKind);
   public
     procedure Init(const ASrc: string; ADefines: TDictionary<string,Boolean>;
       ANumeric: TDictionary<string,Integer>; const ALookup: TPPNameLookup);
@@ -336,6 +361,7 @@ type
     function AtEnd: Boolean;
     property Unresolved: TArray<string> read FUnresolved;
     property Assumed: TArray<string> read FAssumed;
+    property Found: TArray<TPPFoundName> read FFound;
   end;
 
 // --- TPPValue constructors + truthiness coercion ---
@@ -421,6 +447,7 @@ begin
   FLookup    := ALookup;
   FUnresolved:= nil;
   FAssumed   := nil;
+  FFound     := nil;
 end;
 
 function TPPExprParser.CurChar: Char;
@@ -567,6 +594,15 @@ begin
   for var S: string in FUnresolved do
     if SameText(S, AName) then Exit;
   FUnresolved:= FUnresolved + [AName];
+end;
+
+procedure TPPExprParser.NoteFound(const AId: string; AAt: Integer; AKind: TPPNameKind);
+begin
+  if AKind not in [pnkConst, pnkTypedConst, pnkDeclared] then Exit;
+  var One: TPPFoundName;
+  One.Name:= AId;
+  One.At  := AAt;
+  FFound:= FFound + [One];
 end;
 
 // Pointer size of the target: 8 when a 64-bit CPU symbol is defined.
@@ -814,7 +850,7 @@ end;
 
 // A bare identifier: True/False, the numeric map, the caller's symbol table,
 // a defined symbol (evalExpr.js's bare-ident membership test), else unresolved.
-function TPPExprParser.ResolveName(const AId: string): TPPValue; // dl:ok too-many-exit-points@d255 -- REVIEWED 2026-12-23 SELFLZ25: one Exit per resolution tier, in precedence order (EXT-E4: typed const tier)
+function TPPExprParser.ResolveName(const AId: string; AAt: Integer): TPPValue; // dl:ok too-many-exit-points@cd51 -- REVIEWED 2026-12-23 SELFLZ25: one Exit per resolution tier, in precedence order (EXT-E4: typed const tier)
 var
   N   : Integer;
   Key : string;
@@ -827,7 +863,10 @@ begin
     Key:= Copy(Key, Length('system.') + 1, MaxInt);
   if FNumeric.TryGetValue(Key, N) then Exit(NumVal(N));
   if Assigned(FLookup) then
-    case FLookup(AId, V) of
+  begin
+    var Kind: TPPNameKind:= FLookup(AId, V);
+    NoteFound(AId, AAt, Kind);
+    case Kind of
       pnkConst: Exit(V);
       pnkDeclared:
         begin
@@ -840,6 +879,7 @@ begin
           Exit(BoolVal(False));
         end;
     end;
+  end;
   if FDefines.ContainsKey(Key) then Exit(BoolVal(True));
   AddUnresolved(AId);
   Result:= BoolVal(False);
@@ -852,6 +892,7 @@ var
   BT : TBasicType;
   N  : Integer;
   Kind: TPPNameKind;
+  At  : Integer;
 begin
   Skip;
   if Consume('(') then
@@ -878,20 +919,24 @@ begin
     // unless the lookup says nobody could have known (pnkNoEvidence): True, noted.
     SkipKW('declared');
     Consume('(');
+    Skip;
+    At:= FPos;
     Id:= ReadIdent;
     Consume(')');
     if Id = '' then Exit(BoolVal(False));
     if FindBasic(Id, BT) or FNumeric.TryGetValue(Id.ToLower, N) then Exit(BoolVal(True));
     if not Assigned(FLookup) then Exit(BoolVal(False));
     Kind:= FLookup(Id, V);
+    NoteFound(Id, At, Kind);
     if (Kind = pnkNoEvidence) and not MatchText(Id, FAssumed) then FAssumed:= FAssumed + [Id];
     Exit(BoolVal(Kind <> pnkUnknown));
   end;
+  At:= FPos; { ParseAtom skipped the blanks }
   Id:= ReadIdent;
   if Id = '' then raise EConvertError.Create('expected an operand');
   Skip;
   if (CurChar = '(') and ParseFunc(Id, V) then Exit(V);
-  Result:= ResolveName(Id);
+  Result:= ResolveName(Id, At);
 end;
 
 function TPPExprParser.Eval: TPPValue;
@@ -912,6 +957,15 @@ function EvalPPExprScoped(const AExpr: string; const ADefines: TDictionary<strin
   const ANumeric: TDictionary<string,Integer>; const ALookup: TPPNameLookup;
   out AUnresolved, AAssumed: TArray<string>): Boolean;
 var
+  Found: TArray<TPPFoundName>;
+begin
+  Result:= EvalPPExprScoped(AExpr, ADefines, ANumeric, ALookup, AUnresolved, AAssumed, Found);
+end;
+
+function EvalPPExprScoped(const AExpr: string; const ADefines: TDictionary<string,Boolean>;
+  const ANumeric: TDictionary<string,Integer>; const ALookup: TPPNameLookup;
+  out AUnresolved, AAssumed: TArray<string>; out AFound: TArray<TPPFoundName>): Boolean;
+var
   Parser: TPPExprParser;
 begin
   AUnresolved:= nil;
@@ -927,6 +981,7 @@ begin
   end;
   AUnresolved:= Parser.Unresolved;
   AAssumed   := Parser.Assumed;
+  AFound     := Parser.Found;
   if Length(AUnresolved) > 0 then Result:= False;
 end;
 
