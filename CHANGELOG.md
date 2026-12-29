@@ -14,7 +14,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **To have them back:** `--profile style` for one run, `"profile": "style"` in `drag-lint-lint.json` for every run and the editor; both bring back the ten of
   2.11, too. For a single rule `--enable <rule>` or the list `"enabled"`. What your project names under `"disabled"` stays off. `--fix` without a rule
   list no longer repairs these thirteen; add `--profile style`, or name the rule with `--fix-rule`.
-  Your `// dl:ok` marks for these rules may stay: a mark of a rule that is off is reported neither as unused nor, since this version, as stale.
+  Your `// dl:ok` marks for these rules may stay: a mark of a rule that is off is reported neither as unused nor, since this version, as stale. A mark of a rule that you switch off yourself with `--disable` is still checked.
 - 877 rules in 23 categories, 448 on by default (2.11.0: 875 rules, 484 on). No rule was removed.
 
 ### Rules
@@ -27,6 +27,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - New rule `with-takes-newer-member`: `with ABounds do Right := Width;` meant the width of the control until Delphi XE2 gave `TRect` a `Width`. The
   places where a member of `TRect`, `TPoint` or `TSize` that came with XE2 takes a name of the class or routine have this id; before, they were among
   the findings of `with-hides-outer-symbol`.
+* `with-hides-outer-symbol`: a `with` over a record such as `TRect` is now reported, too, when a unit that the file does not use declares a class of that name.
 - New rule `thread-resume-suspend`: `TThread.Resume` and `Suspend`, split off from `deprecated-rtl-function` and on by default.
 - `read-never-assigned`: a cast is a target, `Pointer(FParent) := AParent` stores into the field; a name in a conditional branch that this build leaves out is
   no finding.
