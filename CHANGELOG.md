@@ -7,6 +7,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Read this first
 - **The first index run after the update reads every file again.** What the index stores has changed; `index` does it by itself, for a project and for the platform libraries.
+- 883 rules in 23 categories, 449 on by default (2.12.0: 882 rules, 449 on). No rule was removed.
 
 ### Index and links
 - **A name in the condition of an `{$IF}` or `{$ELSEIF}` is a reference now.** `usages`, the rules for unused symbols and `safe-delete` see it. A constant that only a directive uses is no longer called unused.
@@ -26,6 +27,14 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Rules
 - **A library routine called without brackets counts like the same call with brackets** in `side-effect-in-short-circuit`, `query-name-with-effect`, `property-getter-with-effect` and `heavy-initialization`. Library functions known to write nothing no longer cause a finding there.
 - **`lint` and `lint-all` name their settings file** (`lint: settings: <file>`, on stderr) and say when it stands in a folder above the project. Where they look has not changed.
+- **New rule `findcomponent-name-not-on-form`** (off by default): `FindComponent` gets a name, also one from a constant array, that no form has.
+- `datamodule-component-unused` no longer reports a component that is named in a constant or a constant array.
+
+### Forms and components
+- **A component named only in a string is seen.** `usages`, `find-callers`, `impact` and Find Usages in RAD Studio say "named in a string: N". `safe-delete` refuses such a component, and `find-deadcode` leaves it out.
+- **`safe-delete` of a component takes the field and the object in the form file together**, or nothing, with the reason. Before, only the field went, and the form did not load afterwards.
+- **`component-report --class` lists the values of each property** with their counts and "not set: N (default X)", in the text, the page and the JSON.
+- `font-replace` takes `--from` more than once, as one plan with one backup of each file; `--backup-dir` says where the backups go.
 
 ### Editors (VS Code, Zed and others)
 - **Findings follow each save** in editors that keep to the protocol, such as Zed. The language server asked for the message in a form they ignore.
