@@ -21,8 +21,8 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.InvokeShowStructure (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.StructureForm.TDragLintStructureForm.Create, DragLint.Plugin.StructureForm.TDragLintStructureForm.GetActiveFilePath, DragLint.Plugin.StructureForm.TDragLintStructureForm.RefreshForFile</para>
-/// <seealso cref="DragLint.Plugin.StructureForm.TDragLintStructureForm.Create"/>
+/// <para>Calls: DragLint.Plugin.StructureForm.TDragLintStructureForm.CreateStructure, DragLint.Plugin.StructureForm.TDragLintStructureForm.GetActiveFilePath, DragLint.Plugin.StructureForm.TDragLintStructureForm.RefreshForFile</para>
+/// <seealso cref="DragLint.Plugin.StructureForm.TDragLintStructureForm.CreateStructure"/>
 /// <seealso cref="DragLint.Plugin.StructureForm.TDragLintStructureForm.GetActiveFilePath"/>
 /// <seealso cref="DragLint.Plugin.StructureForm.TDragLintStructureForm.RefreshForFile"/>
 /// <!-- drag-lint:auto END -->
@@ -50,10 +50,12 @@ procedure HideDragLintStructure;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.DockForm.TDragLintDockFrame.HandleInitTimer (DragLint.Plugin.DockForm.pas)</para>
-/// <para>Calls: DragLint.Plugin.StructureForm.TDragLintStructureForm.Create, DragLint.Plugin.StructureForm.TDragLintStructureForm.RefreshActive</para>
+/// <para>Calls: DragLint.Plugin.StructureForm.TDragLintStructureForm.CreateStructure, DragLint.Plugin.StructureForm.TDragLintStructureForm.RefreshActive, DragLint.Plugin.WindowFit.EmbedForm, DragLint.Plugin.WindowFit.HostPPI</para>
 /// <para>UI thread only -- touches F, AParent, Result</para>
-/// <seealso cref="DragLint.Plugin.StructureForm.TDragLintStructureForm.Create"/>
+/// <seealso cref="DragLint.Plugin.StructureForm.TDragLintStructureForm.CreateStructure"/>
 /// <seealso cref="DragLint.Plugin.StructureForm.TDragLintStructureForm.RefreshActive"/>
+/// <seealso cref="DragLint.Plugin.WindowFit.EmbedForm"/>
+/// <seealso cref="DragLint.Plugin.WindowFit.HostPPI"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CreateEmbeddedStructure(AOwner: TComponent; AParent: TWinControl): TForm;

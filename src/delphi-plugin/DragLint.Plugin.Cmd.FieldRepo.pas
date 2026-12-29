@@ -68,7 +68,7 @@ function InProcessApplyVerdict(pOutcome: TFaOutcome; const pTitle, pMessage: str
 /// Pure; no side effects. The engine resolves the repository file from
 /// the project's fieldRepository key.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Cmd.FieldRepo.InvokeDataService (DragLint.Plugin.Cmd.FieldRepo.pas), DragLint.Plugin.Cmd.FieldRepo.InvokeOpenEditor (DragLint.Plugin.Cmd.FieldRepo.pas), DragLint.Plugin.Cmd.FieldRepo.InvokeOrmSource (DragLint.Plugin.Cmd.FieldRepo.pas), DragLint.Plugin.Cmd.FieldRepo.InvokeRefreshSchema (DragLint.Plugin.Cmd.FieldRepo.pas)</para>
+/// <para>Called from: [dclDragLintWizard]DragLint.Plugin.Cmd.FieldRepo.ApplySelection (DragLint.Plugin.Cmd.FieldRepo.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.FieldRepo.GenerateIntoForm (DragLint.Plugin.Cmd.FieldRepo.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.FieldRepo.InvokeDataService (DragLint.Plugin.Cmd.FieldRepo.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.FieldRepo.InvokeOpenEditor (DragLint.Plugin.Cmd.FieldRepo.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.FieldRepo.InvokeOrmSource (DragLint.Plugin.Cmd.FieldRepo.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.FieldRepo.InvokeRefreshSchema (DragLint.Plugin.Cmd.FieldRepo.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.FieldRepo.RunFormStep (DragLint.Plugin.Cmd.FieldRepo.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.FieldRepo.ShowFieldsWithLookup (DragLint.Plugin.Cmd.FieldRepo.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.FieldRepo.ShowFieldsWithUsage (DragLint.Plugin.Cmd.FieldRepo.pas)</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -103,7 +103,7 @@ function FieldRepoGenArgs(const pCodeDir, pServerDir, pClientDir, pTables: strin
 /// <remarks>
 /// Pure; no side effects.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Cmd.FieldRepo.RunDryThenApply (DragLint.Plugin.Cmd.FieldRepo.pas)</para>
+/// <para>Called from: DragLint.Plugin.Cmd.FieldRepo.GenerateIntoForm (DragLint.Plugin.Cmd.FieldRepo.pas), DragLint.Plugin.Cmd.FieldRepo.RunDryThenApply (DragLint.Plugin.Cmd.FieldRepo.pas)</para>
 /// <para>Calls: Format</para>
 /// <para>Returns: String.Join(sLineBreak, Kept.ToStringArray)</para>
 /// <!-- drag-lint:auto END -->

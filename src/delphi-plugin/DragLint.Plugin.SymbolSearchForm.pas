@@ -21,8 +21,8 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.InvokeSymbolSearch (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.SymbolSearchForm.TSymbolSearchHandler.Create, DragLint.Plugin.SymbolSearchForm.TSymbolSearchHandler.GetResult</para>
-/// <para>UI thread only -- touches Form</para>
+/// <para>Calls: DragLint.Plugin.Dialogs.BuildSymbolSearchWindow, DragLint.Plugin.SymbolSearchForm.TSymbolSearchHandler.Create, DragLint.Plugin.SymbolSearchForm.TSymbolSearchHandler.GetResult</para>
+/// <seealso cref="DragLint.Plugin.Dialogs.BuildSymbolSearchWindow"/>
 /// <seealso cref="DragLint.Plugin.SymbolSearchForm.TSymbolSearchHandler.Create"/>
 /// <seealso cref="DragLint.Plugin.SymbolSearchForm.TSymbolSearchHandler.GetResult"/>
 /// <!-- drag-lint:auto END -->

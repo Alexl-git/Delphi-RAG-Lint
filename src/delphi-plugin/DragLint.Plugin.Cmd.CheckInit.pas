@@ -31,7 +31,7 @@ type
   /// <summary>One line for the IDE Messages window.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.Cmd.CheckInit.pas), DragLint.Plugin.Cmd.CheckInit.AddUse (DragLint.Plugin.Cmd.CheckInit.pas), DragLint.Plugin.Cmd.CheckInit.FailedMsg (DragLint.Plugin.Cmd.CheckInit.pas), DragLint.Plugin.Cmd.CheckInit.Msg (DragLint.Plugin.Cmd.CheckInit.pas), DragLint.Plugin.Cmd.CheckInit.SiteMsg (DragLint.Plugin.Cmd.CheckInit.pas) (+4 more)</para>
+  /// <para>Used by: [dclDragLintWizard]declaration (DragLint.Plugin.Cmd.CheckInit.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.CheckInit.AddUse (DragLint.Plugin.Cmd.CheckInit.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.CheckInit.AnswerMsgs (DragLint.Plugin.Cmd.CheckInit.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.CheckInit.CheckInitMessages (DragLint.Plugin.Cmd.CheckInit.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.CheckInit.FailedMsg (DragLint.Plugin.Cmd.CheckInit.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.CheckInit.InvokeCheckInit (DragLint.Plugin.Cmd.CheckInit.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.CheckInit.Msg (DragLint.Plugin.Cmd.CheckInit.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.CheckInit.PostMessages (DragLint.Plugin.Cmd.CheckInit.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.CheckInit.SiteMsg (DragLint.Plugin.Cmd.CheckInit.pas)</para>
   /// <para>Used in units: DragLint.Plugin.Cmd.CheckInit</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

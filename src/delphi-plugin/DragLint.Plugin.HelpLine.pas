@@ -43,14 +43,14 @@ type
     FHits      : TArray<TDLHelpHit>;
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DragLint.Plugin.HelpLine.TDLHelpLine.Resize (DragLint.Plugin.HelpLine.pas)</para>
-    /// <para>Calls: Max</para>
+    /// <para>Called from: DragLint.Plugin.HelpLine.TDLHelpLine.FitToFont (DragLint.Plugin.HelpLine.pas), DragLint.Plugin.HelpLine.TDLHelpLine.Resize (DragLint.Plugin.HelpLine.pas)</para>
+    /// <para>Calls: DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight, DragLint.Plugin.WindowFit.FitWidth, Max, ScaleValue</para>
     /// <para>Reads: FAllBtn, FCaptionLbl, FEdit, FList</para>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight"/>
+    /// <seealso cref="DragLint.Plugin.WindowFit.FitWidth"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FocusEdit"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleAllClick"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleEditChange"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Relayout;
@@ -60,11 +60,11 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.HelpLine.TDLHelpLine.ShowList (DragLint.Plugin.HelpLine.pas)</para>
     /// <para>Reads: FList   Writes: FList</para>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FocusEdit"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleAllClick"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleEditChange"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleEditKeyDown"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FitToFont"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure EnsureList;
@@ -72,11 +72,11 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.HelpLine.TDLHelpLine.HandleEditKeyDown (DragLint.Plugin.HelpLine.pas), DragLint.Plugin.HelpLine.TDLHelpLine.HandleListExit (DragLint.Plugin.HelpLine.pas), DragLint.Plugin.HelpLine.TDLHelpLine.HandleListKeyDown (DragLint.Plugin.HelpLine.pas), DragLint.Plugin.HelpLine.TDLHelpLine.OpenHit (DragLint.Plugin.HelpLine.pas), DragLint.Plugin.HelpLine.TDLHelpLine.UpdateHits (DragLint.Plugin.HelpLine.pas)</para>
     /// <para>Reads: FList</para>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FocusEdit"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleAllClick"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleEditChange"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure HideList;
@@ -84,13 +84,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.HelpLine.TDLHelpLine.UpdateHits (DragLint.Plugin.HelpLine.pas)</para>
-    /// <para>Calls: DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList, Min</para>
+    /// <para>Calls: DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList, Min, ScaleValue</para>
     /// <para>Reads: FList, FEdit, FHits</para>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FocusEdit"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleAllClick"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleEditChange"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ShowList(const pRows: TArray<string>);
@@ -103,7 +103,7 @@ type
     /// <seealso cref="DragLint.Plugin.HelpIndex.DLHelpMatch"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HideList"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ShowList"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure UpdateHits;
@@ -115,9 +115,9 @@ type
     /// <para>Reads: FHits</para>
     /// <seealso cref="DragLint.Plugin.Help.DLOpenHelp"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HideList"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FocusEdit"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure OpenHit(const pIndex: Integer);
@@ -127,10 +127,10 @@ type
     /// <para>Calls: DragLint.Plugin.HelpLine.TDLHelpLine.OpenHit</para>
     /// <para>Reads: FList</para>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.OpenHit"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FocusEdit"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleAllClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure OpenSelectedOrFirst;
@@ -140,11 +140,11 @@ type
     /// <para>Called from: DragLint.Plugin.HelpLine.TDLHelpLine.HandleEditKeyDown (DragLint.Plugin.HelpLine.pas)</para>
     /// <para>Calls: EnsureRange</para>
     /// <para>Reads: FList</para>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FocusEdit"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleAllClick"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleEditChange"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure MoveSelection(const pDelta: Integer);
@@ -154,10 +154,10 @@ type
     /// <para>Called from: DragLint.Plugin.HelpLine.TDLHelpLine.Create (DragLint.Plugin.HelpLine.pas)</para>
     /// <para>Calls: DragLint.Plugin.HelpLine.TDLHelpLine.UpdateHits</para>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.UpdateHits"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FocusEdit"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleAllClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure HandleEditChange (Sender: TObject);
@@ -173,8 +173,8 @@ type
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HideList"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.MoveSelection"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.OpenSelectedOrFirst"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure HandleEditKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -185,11 +185,11 @@ type
     /// <para>Called from: DragLint.Plugin.HelpLine.TDLHelpLine.Create (DragLint.Plugin.HelpLine.pas)</para>
     /// <para>Calls: CharInSet</para>
     /// <para>Mutates: Key (var)</para>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FocusEdit"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleAllClick"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleEditChange"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure HandleEditKeyPress(Sender: TObject; var Key: Char);
@@ -200,10 +200,10 @@ type
     /// <para>Calls: DragLint.Plugin.HelpLine.TDLHelpLine.OpenHit</para>
     /// <para>Reads: FList</para>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.OpenHit"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FocusEdit"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleAllClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure HandleListDblClick(Sender: TObject);
@@ -219,8 +219,8 @@ type
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FocusEdit"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HideList"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.OpenHit"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure HandleListKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -230,10 +230,10 @@ type
     /// <para>Called from: DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList (DragLint.Plugin.HelpLine.pas)</para>
     /// <para>Calls: DragLint.Plugin.HelpLine.TDLHelpLine.HideList</para>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HideList"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FocusEdit"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleAllClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure HandleListExit   (Sender: TObject);
@@ -243,10 +243,10 @@ type
     /// <para>Called from: DragLint.Plugin.HelpLine.TDLHelpLine.Create (DragLint.Plugin.HelpLine.pas)</para>
     /// <para>Calls: DragLint.Plugin.Help.DLOpenAllFeatures</para>
     /// <seealso cref="DragLint.Plugin.Help.DLOpenAllFeatures"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FocusEdit"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleEditChange"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure HandleAllClick   (Sender: TObject);
@@ -256,10 +256,10 @@ type
     /// <para>Calls: DragLint.Plugin.HelpLine.TDLHelpLine.Relayout</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Relayout"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FocusEdit"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleAllClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Resize; override;
@@ -276,11 +276,11 @@ type
     /// <para>constructor</para>
     /// <para>Reads: FCaptionLbl, FEdit, FAllBtn   Writes: FCaptionLbl, FEdit, FAllBtn</para>
     /// <para>Directives: override</para>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FocusEdit"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleAllClick"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleEditChange"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleEditKeyDown"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.FitToFont"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(AOwner: TComponent); override;
@@ -290,11 +290,11 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.DockForm.TDragLintDockFrame.FocusHelpLine (DragLint.Plugin.DockForm.pas), DragLint.Plugin.HelpLine.TDLHelpLine.HandleListKeyDown (DragLint.Plugin.HelpLine.pas)</para>
     /// <para>Reads: FEdit</para>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ChangeScale"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.CMFontChanged"/>
+    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.ControlHeight"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.Create"/>
     /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.EnsureList"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleAllClick"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleEditChange"/>
-    /// <seealso cref="DragLint.Plugin.HelpLine.TDLHelpLine.HandleEditKeyDown"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure FocusEdit;

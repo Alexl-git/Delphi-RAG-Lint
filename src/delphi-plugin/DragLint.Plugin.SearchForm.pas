@@ -16,11 +16,13 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.DockForm.TDragLintDockFrame.HandleInitTimer (DragLint.Plugin.DockForm.pas)</para>
-/// <para>Calls: DragLint.Plugin.SearchForm.TSearchHandler.Create, DragLint.Plugin.SearchForm.TSearchHandler.RebuildColumns, DragLint.Plugin.SearchForm.TSearchHandler.Reconfigure</para>
+/// <para>Calls: DragLint.Plugin.SearchForm.FitCombo, DragLint.Plugin.SearchForm.TSearchHandler.Create, DragLint.Plugin.SearchForm.TSearchHandler.RebuildColumns, DragLint.Plugin.SearchForm.TSearchHandler.Reconfigure, DragLint.Plugin.WindowFit.FitHeight, DragLint.Plugin.WindowFit.FitWidth</para>
 /// <para>UI thread only -- touches AParent</para>
+/// <seealso cref="DragLint.Plugin.SearchForm.FitCombo"/>
 /// <seealso cref="DragLint.Plugin.SearchForm.TSearchHandler.Create"/>
 /// <seealso cref="DragLint.Plugin.SearchForm.TSearchHandler.RebuildColumns"/>
 /// <seealso cref="DragLint.Plugin.SearchForm.TSearchHandler.Reconfigure"/>
+/// <seealso cref="DragLint.Plugin.WindowFit.FitHeight"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure CreateEmbeddedSearch(AOwner: TComponent; AParent: TWinControl);

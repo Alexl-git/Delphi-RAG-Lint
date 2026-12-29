@@ -85,7 +85,6 @@ function BuildConvertRequestJson(const pFields: TConvertRequestFields): string;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.ConvertLaunch.RequestsFolder (DragLint.Plugin.ConvertLaunch.pas)</para>
 /// <para>Returns: TPath.Combine(TPath.Combine(pLocalAppData, 'drag-lint'), 'convert-requests')</para>
-/// <para>Touches: file system</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ConvertRequestsFolder(const pLocalAppData: string): string;

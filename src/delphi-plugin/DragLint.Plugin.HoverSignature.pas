@@ -74,7 +74,7 @@ type
 /// console harness -- see the unit header.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.BuildHoverSignature (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: Pos, Trim</para>
+/// <para>Calls: Trim</para>
 /// <para>Returns: SB.ToString</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 48 lines (full implementation)</para>
 /// <!-- drag-lint:auto END -->

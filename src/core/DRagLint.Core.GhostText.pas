@@ -105,14 +105,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.GhostText.TAcceptThread.Execute (DRagLint.Core.GhostText.pas)</para>
-      /// <para>Calls: accept, closesocket, DRagLint.Core.GhostText.TGhostTextServer.ServeOne</para>
+      /// <para>Calls: _FD_SET, accept, closesocket, DRagLint.Core.GhostText.GT, DRagLint.Core.GhostText.TGhostTextServer.ServeOne, FD_ZERO, select, SetHandleInformation, THandle</para>
       /// <para>Reads: FStopping, FListen, FClientCS, FClient   Writes: FClient</para>
       /// <para>Catches: Exception (empty)</para>
+      /// <seealso cref="DRagLint.Core.GhostText.GT"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.ServeOne"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.Create"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.Destroy"/>
-      /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.Start"/>
-      /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.StartWhen"/>
+      /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.FreeInstance"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure AcceptLoop;
@@ -120,7 +120,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.GhostText.TGhostTextServer.AcceptLoop (DRagLint.Core.GhostText.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Core.GhostText.HttpResponse, DRagLint.Core.GhostText.JsonQuote, DRagLint.Core.GhostText.JsonStringMember, DRagLint.Core.GhostText.SendAll, FProvider, LowerCase, Move, Pos, RawByteString (+6 more)</para>
+      /// <para>Calls: Copy, DRagLint.Core.GhostText.HttpResponse, DRagLint.Core.GhostText.JsonQuote, DRagLint.Core.GhostText.JsonStringMember, DRagLint.Core.GhostText.SendAll, FProvider, LowerCase, Move, Pos, recv, SameText, setsockopt, StrToIntDef, Trim, UTF8ToString</para>
       /// <para>Complexity: 16 (cyclomatic, outer body), 108 lines (full implementation)</para>
       /// <para>Reads: FProvider</para>
       /// <para>Catches: Exception (swallowed)</para>
@@ -143,22 +143,22 @@ type
       /// <para>Writes: FPort, FProvider, FListen, FStopping, FClient, FClientCS</para>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.AcceptLoop"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.Destroy"/>
+      /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.FreeInstance"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.ServeOne"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.Start"/>
-      /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.StartWhen"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(APort: Integer; const AProvider: TGhostCompletionFunc);
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: DRagLint.Core.GhostText.TGhostTextServer.Stop, FreeAndNil</para>
-      /// <para>Reads: FClientCS</para>
+      /// <para>Reads: FAbandoned, FClientCS</para>
       /// <para>Directives: override</para>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.Stop"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.AcceptLoop"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.Create"/>
+      /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.FreeInstance"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.ServeOne"/>
-      /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.Start"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       destructor Destroy; override;
@@ -174,14 +174,14 @@ type
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Core.GhostText.TGhostTextServer.StartWhen (DRagLint.Core.GhostText.pas), DragLint.Plugin.About.StartBackgroundSelfInfoFetch (DragLint.Plugin.About.pas) ?, DragLint.Plugin.Editor.RunCompileDiagnoseAsync (DragLint.Plugin.Editor.pas) ?, DragLint.Plugin.Editor.RunFullCompileSweepAsync (DragLint.Plugin.Editor.pas) ?, DragLint.Plugin.Editor.RunGhostCheckAsync (DragLint.Plugin.Editor.pas) ? (+3 more)</para>
-      /// <para>Calls: bind, closesocket, DRagLint.Core.GhostText.TAcceptThread.Create, FillChar, htonl, htons, listen, setsockopt, socket, TSockAddr, Word, WSAStartup</para>
+      /// <para>Called from: DRagLint.Core.GhostText.TGhostTextServer.StartWhen (DRagLint.Core.GhostText.pas)</para>
+      /// <para>Calls: bind, closesocket, DRagLint.Core.GhostText.TAcceptThread.Create, FillChar, htonl, htons, listen, SetHandleInformation, setsockopt, socket, THandle, TSockAddr, Word, WSAStartup</para>
       /// <para>Reads: FListen, FPort   Writes: FListen, FThread</para>
       /// <seealso cref="DRagLint.Core.GhostText.TAcceptThread.Create"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.AcceptLoop"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.Create"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.Destroy"/>
-      /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.ServeOne"/>
+      /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.FreeInstance"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function  Start: Boolean;
@@ -189,13 +189,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.GhostText.TGhostTextServer.Destroy (DRagLint.Core.GhostText.pas), DragLint.Plugin.Editor.UnregisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-      /// <para>Calls: closesocket, DRagLint.Core.GhostText.GT, Format, FreeAndNil, WaitForSingleObject</para>
-      /// <para>Reads: FListen, FStopping, FClientCS, FClient, FThread   Writes: FListen, FClient, FThread</para>
+      /// <para>Calls: closesocket, DRagLint.Core.GhostText.GT, DRagLint.Core.ThreadJoin.JoinOrPin, Format, FreeAndNil</para>
+      /// <para>Reads: FListen, FStopping, FClientCS, FClient, FThread   Writes: FListen, FClient, FThread, FAbandoned</para>
       /// <seealso cref="DRagLint.Core.GhostText.GT"/>
+      /// <seealso cref="DRagLint.Core.ThreadJoin.JoinOrPin"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.AcceptLoop"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.Create"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.Destroy"/>
-      /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.ServeOne"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure Stop;
@@ -220,7 +220,7 @@ type
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.Start"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.AcceptLoop"/>
       /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.Destroy"/>
-      /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.ServeOne"/>
+      /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.FreeInstance"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function StartWhen(AEnabled: Boolean; APort: Integer;

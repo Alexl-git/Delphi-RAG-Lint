@@ -74,7 +74,7 @@ type
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Create"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Destroy"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.EvictLocked"/>
-      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.FileCount"/>
+      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.ExpireAll"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure TouchLocked(const AKey: string);
@@ -88,8 +88,8 @@ type
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Clear"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Create"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Destroy"/>
+      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.ExpireAll"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.FileCount"/>
-      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.FinishFallback"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure EvictLocked;
@@ -120,24 +120,24 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.CodeLensCache.CodeLensCache (DragLint.Plugin.CodeLensCache.pas)</para>
       /// <para>constructor</para>
-      /// <para>Writes: FByFile, FOrder, FMaxFiles, FLock, FInFlight</para>
+      /// <para>Writes: FByFile, FOrder, FMaxFiles, FLock, FInFlight, FStale</para>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Clear"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Destroy"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.EvictLocked"/>
+      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.ExpireAll"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.FileCount"/>
-      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.FinishFallback"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(AMaxFiles: Integer = CODELENS_MAX_FILES);
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Reads: FLock, FByFile, FOrder, FInFlight</para>
+      /// <para>Reads: FLock, FByFile, FOrder, FInFlight, FStale</para>
       /// <para>Directives: override</para>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Clear"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Create"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.EvictLocked"/>
+      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.ExpireAll"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.FileCount"/>
-      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.FinishFallback"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       destructor Destroy; override;
@@ -157,7 +157,7 @@ type
       /// <returns><!-- drag-lint:auto -->string -- Observed: ''.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.EditViewNotifier.TDragLintEditViewNotifier.PaintLine (DragLint.Plugin.EditViewNotifier.pas)</para>
+      /// <para>Called from: DragLint.Plugin.EditViewNotifier.TDragLintEditViewNotifier.PaintLine.PaintNote (DragLint.Plugin.EditViewNotifier.pas)</para>
       /// <para>Calls: DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.TouchLocked, LowerCase</para>
       /// <para>Reads: FLock, FByFile</para>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.TouchLocked"/>
@@ -181,7 +181,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.FinishFallback (DragLint.Plugin.CodeLensCache.pas), DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.PopulateOnce (DragLint.Plugin.CodeLensCache.pas)</para>
       /// <para>Calls: DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.EvictLocked, DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.TouchLocked, LowerCase</para>
-      /// <para>Reads: FLock, FByFile</para>
+      /// <para>Reads: FLock, FByFile, FStale</para>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.EvictLocked"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.TouchLocked"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Clear"/>
@@ -200,7 +200,7 @@ type
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Create"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Destroy"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.EvictLocked"/>
-      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.FinishFallback"/>
+      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.ExpireAll"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FileCount: Integer;
@@ -220,7 +220,7 @@ type
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Create"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Destroy"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.EvictLocked"/>
-      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.FileCount"/>
+      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.ExpireAll"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure InvalidateFile(const AFilePath: string);
@@ -240,16 +240,16 @@ type
       /// thread when the last child finishes, however late. Each child is
       /// bounded by a STALL budget (ProcRun.RunCaptureStdout), not a wall clock.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.EditViewNotifier.TDragLintEditServicesNotifier.EditorViewActivated (DragLint.Plugin.EditViewNotifier.pas)</para>
-      /// <para>Calls: AOnStored, DragLint.Plugin.CodeLensCache.CallerLensLabel, DragLint.Plugin.CodeLensCache.SpawnCallerCounts, DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.FinishFallback, DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.StoreForFile, DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.TouchLocked, DragLint.Plugin.Telemetry.DLT, GCallerCountsHook, LowerCase</para>
-      /// <para>Complexity: 20 (cyclomatic, outer body), 92 lines (full implementation)</para>
+      /// <para>Called from: DragLint.Plugin.EditViewNotifier.PopulateCallerNotes (DragLint.Plugin.EditViewNotifier.pas)</para>
+      /// <para>Calls: AOnStored, DRagLint.Core.ThreadJoin.CreateOwnedAnonymousThread, DRagLint.Core.ThreadJoin.QueueOwned, DragLint.Plugin.CodeLensCache.CallerLensLabel, DragLint.Plugin.CodeLensCache.SpawnCallerCounts, DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.FinishFallback, DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.IsStale, DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.StoreForFile, DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.TouchLocked, DragLint.Plugin.Telemetry.DLT, ExtractFileExt, GCallerCountsHook, LowerCase, MatchText</para>
+      /// <para>Complexity: 24 (cyclomatic, outer body), 96 lines (full implementation)</para>
       /// <para>Reads: FLock, FByFile, FInFlight</para>
       /// <para>Catches: Exception (swallowed)</para>
+      /// <seealso cref="DRagLint.Core.ThreadJoin.CreateOwnedAnonymousThread"/>
+      /// <seealso cref="DRagLint.Core.ThreadJoin.QueueOwned"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.CallerLensLabel"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.SpawnCallerCounts"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.FinishFallback"/>
-      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.StoreForFile"/>
-      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.TouchLocked"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PopulateOnce(const AFilePath, AExePath, ADbPath: string; const AOnStored: TProc = nil);
@@ -265,8 +265,8 @@ type
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Create"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Destroy"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.EvictLocked"/>
+      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.ExpireAll"/>
       /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.FileCount"/>
-      /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.FinishFallback"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure Clear;
@@ -346,8 +346,9 @@ procedure SetCallerCountsHook(const AHook: TCallerCountsHook);
 /// '' when no part applies. With AExc = '' the result is the 1.48 label.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.PopulateOnce (DragLint.Plugin.CodeLensCache.pas)</para>
-/// <para>Calls: Format</para>
+/// <para>Called from: DragLint.Plugin.CodeLensCache.SpawnCallerCounts (DragLint.Plugin.CodeLensCache.pas), DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.PopulateOnce (DragLint.Plugin.CodeLensCache.pas)</para>
+/// <para>Calls: DragLint.Plugin.CodeLensCache.UncalledLabel, Format</para>
+/// <seealso cref="DragLint.Plugin.CodeLensCache.UncalledLabel"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CallerLensLabel(ACount, AImpls: Integer; const AExc: string): string;  // dl:ok unused-public-symbol@2c75 -- public as the test seam: tests\CodeLensExceptionsTests.dpr (outside the plugin project) pins the label
@@ -370,11 +371,12 @@ function CallerLensLabel(ACount, AImpls: Integer; const AExc: string): string;  
 /// handler catches and treats that as no answer.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.LspCallerCounts (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.CodeLensCache.LensLineIndex, DragLint.Plugin.CodeLensCache.ReplyArray, TJSONObject</para>
+/// <para>Calls: DragLint.Plugin.CodeLensCache.LensLineIndex, DragLint.Plugin.CodeLensCache.PackUncalled, DragLint.Plugin.CodeLensCache.ReplyArray, TJSONObject</para>
 /// <para>Returns: False; True</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 44 lines (full implementation)</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 46 lines (full implementation)</para>
 /// <para>Mutates: ALines (out), ACounts (out), AImpls (out), AExcs (out)</para>
 /// <seealso cref="DragLint.Plugin.CodeLensCache.LensLineIndex"/>
+/// <seealso cref="DragLint.Plugin.CodeLensCache.PackUncalled"/>
 /// <seealso cref="DragLint.Plugin.CodeLensCache.ReplyArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -384,7 +386,7 @@ function ParseCallerCountsReply(AReply: TJSONValue; out ALines, ACounts, AImpls:
 /// <returns><!-- drag-lint:auto -->TDragLintCodeLensCache -- Observed: GCodeLensCache.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.EditViewNotifier.TDragLintEditServicesNotifier.EditorViewActivated (DragLint.Plugin.EditViewNotifier.pas), DragLint.Plugin.EditViewNotifier.TDragLintEditViewNotifier.PaintLine (DragLint.Plugin.EditViewNotifier.pas)</para>
+/// <para>Called from: DragLint.Plugin.EditViewNotifier.PopulateCallerNotes (DragLint.Plugin.EditViewNotifier.pas), DragLint.Plugin.EditViewNotifier.RefreshCallerNotes (DragLint.Plugin.EditViewNotifier.pas), DragLint.Plugin.EditViewNotifier.TDragLintEditViewNotifier.PaintLine.PaintNote (DragLint.Plugin.EditViewNotifier.pas)</para>
 /// <para>Calls: DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Create</para>
 /// <seealso cref="DragLint.Plugin.CodeLensCache.TDragLintCodeLensCache.Create"/>
 /// <!-- drag-lint:auto END -->

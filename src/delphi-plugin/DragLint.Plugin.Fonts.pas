@@ -18,7 +18,7 @@ interface
 /// Every step is guarded -- absent service, nil Options, or any exception all
 /// degrade to Result:=False so the caller can fall back to its own default.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.Create (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.Reports.TDragLintReportTextForm.CreateReport (DragLint.Plugin.Reports.pas)</para>
+/// <para>Called from: DragLint.Plugin.Theme.IdeCodeFont (DragLint.Plugin.Theme.pas)</para>
 /// <para>Calls: Supports</para>
 /// <para>Returns: False; (AName &lt;&gt; '') and (ASize &gt; 0)</para>
 /// <para>Catches: Exception (swallowed)</para>

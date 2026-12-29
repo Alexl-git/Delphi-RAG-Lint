@@ -24,7 +24,7 @@ uses
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: Config.MainForm.TMainForm.ResolveConfigPath (Config.MainForm.pas)</para>
 /// <para>Calls: DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation</para>
-/// <para>Returns: TPath.GetFullPath(AExplicitPath); TInstalledLayout.ManifestLocation(AExeDir).Path</para>
+/// <para>Returns: if AExplicitPath &lt;&gt; '' then TPath.GetFullPath(AExplicitPath)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation"/>
 /// <!-- drag-lint:auto END -->
@@ -59,13 +59,15 @@ function ConfigTargetPath(const AExplicitPath, AExeDir: string): string;
 /// read or the parse is turned into the returned text.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: Config.MainForm.TMainForm.LoadManifest (Config.MainForm.pas)</para>
-/// <para>Calls: Config.ManifestSession.SetDefaults, DRagLint.Index.Manifest.TManifestIO.ParseText, ExtractFileDir</para>
+/// <para>Calls: Config.ManifestSession.SetDefaults, DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Index.Manifest.TManifestIO.ParseText, System.SysUtils.ExtractFileDir</para>
 /// <para>Returns: ''; '(no config path)'; AConfigPath + ': ' + E.Message</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Mutates: AOriginalText (out), AManifest (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="Config.ManifestSession.SetDefaults"/>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.ParseText"/>
+/// <seealso cref="System.SysUtils.ExtractFileDir"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadConfigManifest(const AConfigPath: string;
