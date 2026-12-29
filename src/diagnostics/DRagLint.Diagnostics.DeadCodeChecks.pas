@@ -2584,6 +2584,8 @@ var
     conventions are handled -- the separator may sit between the two nodes, or
     the previous statement may already include its own terminator -- because
     which one applies is a grammar detail this rule should not depend on.
+    A semicolon in a string or a comment between the two is none: the arguments of
+    `D.Add(N, if D.TryGetValue(N, O) then O + ';' + Trim(L) else Trim(L))` are no statements.
 
     Two hypotheses were tested and refuted before this one (argument commas
     counted as separators; angle brackets confusing the scan), and a synthetic
@@ -2601,8 +2603,24 @@ var
     GapFrom:= Integer(APrev.EndByte);
     GapTo  := Integer(ACur.StartByte);
     if (GapFrom >= 0) and (GapTo <= Length(Src)) and (GapTo > GapFrom) then
+    begin
+      { the byte that ends the string or the comment the scan is in; #0 = in the code }
+      var Closer: AnsiChar:= #0;
       for K:= GapFrom to GapTo - 1 do
-        if Src[K] = Byte(Ord(';')) then Exit(True);
+      begin
+        var Ch: AnsiChar:= AnsiChar(Src[K]);
+        var Behind: AnsiChar:= if K + 1 < GapTo then AnsiChar(Src[K + 1]) else AnsiChar(#0);
+        if Closer <> #0 then
+        begin
+          if (Ch = Closer) and ((Closer <> '*') or (Behind = ')')) then Closer:= #0;
+        end
+        else if Ch = ';' then Exit(True)
+        else if Ch = #39 then Closer:= #39
+        else if Ch = '{' then Closer:= '}'
+        else if (Ch = '(') and (Behind = '*') then Closer:= '*'
+        else if (Ch = '/') and (Behind = '/') then Closer:= #10;
+      end;
+    end;
 
     { The other convention: the statement node carries its own terminator, so
       the gap holds nothing but whitespace. }
