@@ -12,6 +12,7 @@ uses
   DLT.Ps2602b.DeepTemp,
   DLT.Ps2602b.FbRegenProfile,
   DLT.Ps2602b.PipemodParadox,
-  DLT.Ps2602b.PipemodParadoxMem;
+  DLT.Ps2602b.PipemodParadoxMem,
+  DLT.Ps2602b.ShortRead;
 
 end.

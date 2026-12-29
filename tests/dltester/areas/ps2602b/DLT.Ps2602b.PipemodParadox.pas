@@ -358,7 +358,8 @@ begin
   Check(Same and (Parts >= 1), Format('%d bytes in %d frame(s)', [Length(Got), Parts]));
 end;
 
-{ a table another application holds EXCLUSIVELY: a named E_OPEN with BDE's text, never a retry }
+{ a table another application holds EXCLUSIVELY: a named E_OPEN with BDE's text, never a retry. The holder is a second BDE
+  program, so both connections allow it (DLT.Ps2602b.ShortRead tests the refusal) }
 procedure TPdxScript.Held;
 begin
   var Dir: string:= TPdx.CopyTables(P('hold'));
@@ -383,7 +384,7 @@ const
 begin
   var Own: TPdxRun:= TPdxRun.Create(FModule, FWork, [
     TPdx.Hello,
-    TPdx.Open('{"directory":' + TPdx.Quote(pDir) + '}', 'hold-a', P('hold-job-a')),  // dl:ok path-traversal@75fc -- REVIEWED 2026-12-24 PS26-02B: a JSON message; its paths are the test's own scratch folders
+    TPdx.Open('{"directory":' + TPdx.Quote(pDir) + ',"other-bde":"allow"}', 'hold-a', P('hold-job-a')),  // dl:ok path-traversal@418e -- REVIEWED 2026-12-24 PS26-02B: a JSON message; its paths are the test's own scratch folders
     DESCRIBE,
     CLOSE_MSG]);
   try
@@ -393,7 +394,7 @@ begin
   end;
   var Shared: TPdxRun:= TPdxRun.Create(FModule, FWork, [
     TPdx.Hello,
-    TPdx.Open(Format('{"directory":%s,"netdir":%s}', [TPdx.Quote(pDir), TPdx.Quote(pNet)]), 'hold-b', P('hold-job-b')),
+    TPdx.Open(Format('{"directory":%s,"netdir":%s,"other-bde":"allow"}', [TPdx.Quote(pDir), TPdx.Quote(pNet)]), 'hold-b', P('hold-job-b')),
     DESCRIBE,
     '{"t":"count","table":"KEYLESS"}',
     CLOSE_MSG]);

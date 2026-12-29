@@ -7,7 +7,7 @@ unit PipeMod.Paradox.Driver;
     untouched). Open probes HKLM\SOFTWARE\Borland\Database Engine (the 32-bit view) for DLLPATH and idapi32.dll and
     refuses with E_DRIVER_MISSING naming the key and the path it probed.
   * One private TSession per connection; PrivateDir and NetFileDir live inside job.tmp_dir (S10); conn "netdir"
-    overrides NetFileDir for a directory other applications hold open. Without a job.tmp_dir (the standalone CLI) the
+    overrides NetFileDir for a directory other applications hold open (in this Windows session it needs "other-bde"). Without a job.tmp_dir (the standalone CLI) the
     driver makes its own folder under the system temp folder and deletes it at Close.
   * Tables = *.db in conn "directory" (no recursion), opened ReadOnly, Exclusive = False; no Pack, restructure,
     AddIndex, EmptyTable or BatchMove is linked in. No snapshot: the directory must not be written to during a read.
@@ -20,13 +20,17 @@ unit PipeMod.Paradox.Driver;
     native BDE values (days, milliseconds), never through a TDateTime.
   * Formatted Memo is delivered as raw bytes (wire blob) with warning W_FMTMEMO_RAW; Binary / Graphic / OLE as raw
     bytes as BDE returns them, streamed (blob-stream). Memo is decoded whole (Paradox memos are text of a single code
-    page; the 32-bit bound is one row's memo). }
+    page; the 32-bit bound is one row's memo).
+  * Other BDE programs: refused, before and during a read (PipeMod.Paradox.Guard says why), unless "other-bde" is
+    "allow". Every read ends with a comparison of the rows read and the record count of the table; this driver has no
+    filter and no range, so the two must agree. }
 
 interface
 
 uses
   System.SysUtils,
-  DRagLint.PipeMod.Driver;
+  DRagLint.PipeMod.Driver,
+  PipeMod.Paradox.Guard;
 
 const
   /// <summary>The kind of this module (dl-data-paradox.exe).</summary>
@@ -40,11 +44,37 @@ const
   /// <summary>Warning code: BDE refused the conn password (format); protected tables will be E_OPEN.</summary>
   PDX_W_PASSWORD = 'W_PASSWORD_REFUSED'; // dl:ok hardcoded-credential@67e0 -- a warning CODE, not a secret
 
-/// <summary>The driver factory of the Paradox module.</summary>
+  /// <summary>Error code: the BDE ended the table or a BLOB early; the number of rows or bytes is not the stored one.</summary>
+  PDX_E_SHORT_READ = 'E_SHORT_READ';
+  /// <summary>Warning code: the record count of the table changed while it was read; rows may be missing.</summary>
+  PDX_W_TABLE_CHANGED = 'W_TABLE_CHANGED';
+
+type
+  /// <summary>How the driver is run.</summary>
+  TPdxOptions = record
+    /// <summary>Registry key under HKLM that must name the BDE.</summary>
+    BdeKey: string;
+    /// <summary>'allow' or 'refuse' for other BDE programs; '' = what the connection says, else refuse.</summary>
+    OtherBde: string;
+    /// <summary>Longest wait for another run of this module, in milliseconds.</summary>
+    WaitMs: Cardinal;
+    /// <summary>Called with the name of each table whose read stopped before its end; may be nil.</summary>
+    OnPartial: TProc<string>;
+    /// <summary>The installed BDE, no other BDE programs, a wait of 45 s.</summary>
+    /// <returns>The options.</returns>
+    class function Standard: TPdxOptions; static;
+  end;
+
+/// <summary>The driver factory of the Paradox module, with options.</summary>
+/// <param name="pOptions">How the driver is run.</param>
+/// <returns>The factory (one driver per call).</returns>
+function ParadoxDriverFactory(const pOptions: TPdxOptions): TPipeModDriverFactory; overload;
+
+/// <summary>The driver factory of the Paradox module, with standard options.</summary>
 /// <param name="pBdeKey">Registry key under HKLM that must name the BDE (DLLPATH value); a test passes a key that does
 /// not exist to prove the E_DRIVER_MISSING refusal.</param>
 /// <returns>The factory (one driver per call).</returns>
-function ParadoxDriverFactory(const pBdeKey: string = PDX_BDE_KEY): TPipeModDriverFactory;
+function ParadoxDriverFactory(const pBdeKey: string = PDX_BDE_KEY): TPipeModDriverFactory; overload;
 
 implementation
 
@@ -54,6 +84,7 @@ uses
   System.Classes,
   System.IOUtils,
   System.JSON,
+  System.Math,
   System.Win.Registry,
   System.Generics.Collections,
   System.Generics.Defaults,
@@ -74,6 +105,9 @@ const
   CONN_LANGDRIVER = 'langdriver';
   CONN_CODEPAGE = 'codepage';
   CONN_NETDIR = 'netdir';
+  CONN_OTHER_BDE = 'other-bde';
+  OTHER_BDE_NAMES: array[TPdxOtherBde] of string = ('refuse', 'allow');
+  STANDARD_WAIT_MS = 45_000;
   SESSION_PREFIX = 'DLDataPdx';
   NET_SUBDIR = 'bde-net';
   OWN_TMP_PREFIX = 'dl-data-paradox-';
@@ -118,10 +152,13 @@ type
     FField: TField;
     FSlot: TPdxBlobSlot;
     FStream: TStream;
+    FGuard: TPdxBdeGuard;
+    FTableName: string;
     FSize: Int64;
     FPos: Int64;
   public
-    constructor Create(const pField: TField; const pSlot: TPdxBlobSlot; pSize: Int64);
+    constructor Create(const pField: TField; const pSlot: TPdxBlobSlot; const pGuard: TPdxBdeGuard; const pTable: string;
+      pSize: Int64);
     destructor Destroy; override;
     procedure CloseStream;
     procedure Release;
@@ -132,7 +169,8 @@ type
   TParadoxDriver = class(TInterfacedObject, IPipeModDriver, IPipeModFieldMeta) // dl:ok god-class@3ba3, high-response@3ba3 -- IPipeModDriver alone has 17 methods (the protocol verbs); the rest are the value readers of one BDE cursor
   private
     FContext: IPipeModContext;
-    FBdeKey: string;
+    FOptions: TPdxOptions;
+    FGuard: TPdxBdeGuard;
     FSession: TSession;
     FDirectory: string;
     FTmpDir: string;
@@ -146,6 +184,8 @@ type
     FColumns: TArray<TPdxColumn>;
     FStarted: Boolean;
     FRow: Int64;
+    FCountBefore: Int64;
+    FFinished: Boolean;
     FRowBlobs: TArray<IPipeModBlob>;
     FBlobSlot: TPdxBlobSlot;
     procedure SessionPassword(Sender: TObject; var pContinue: Boolean);
@@ -160,12 +200,15 @@ type
     function ValueOf(pIndex: Integer): TPipeModValue;
     function TextOf(const pColumn: TPdxColumn; const pBytes: TBytes; pCount: Integer): string;
     procedure ApplyOrder(const pTable: TTable; const pOrderBy: TArray<string>);
+    function OtherBdeMode(const pConn: TJSONObject): TPdxOtherBde;
+    procedure NextRow;
+    procedure CheckRowCount;
     procedure ReleaseRowBlobs;
     procedure CloseRead;
     procedure DropOwnTmpDir;
     procedure DropFolder(const pDir: string);
   public
-    constructor Create(const pContext: IPipeModContext; const pBdeKey: string);
+    constructor Create(const pContext: IPipeModContext; const pOptions: TPdxOptions);
     destructor Destroy; override;
     function Kind: string;
     function Caps: TArray<string>;
@@ -222,9 +265,12 @@ end;
 
 { TPdxBlob }
 
-constructor TPdxBlob.Create(const pField: TField; const pSlot: TPdxBlobSlot; pSize: Int64);
+constructor TPdxBlob.Create(const pField: TField; const pSlot: TPdxBlobSlot; const pGuard: TPdxBdeGuard; const pTable: string;
+  pSize: Int64);
 begin
   inherited Create;
+  FGuard := pGuard;
+  FTableName := pTable;
   FField := pField;
   FSlot := pSlot;
   FSize := pSize;
@@ -269,15 +315,28 @@ begin
   end;
   Result := FStream.Read(pBuffer, pCount);
   Inc(FPos, Result);
+  FGuard.Check(FTableName, -1, FPos >= FSize);
+  if (Result <= 0) and (pCount > 0) and (FPos < FSize) then
+    raise EPipeModError.CreateCode(PDX_E_SHORT_READ, Format('paradox: %s.%s: the BDE ended a BLOB of %d bytes after %d',
+      [PmAscii(FTableName), PmAscii(FField.FieldName), FSize, FPos])).At(FTableName, FField.FieldName, -1, -1);
+end;
+
+{ TPdxOptions }
+
+class function TPdxOptions.Standard: TPdxOptions;
+begin
+  Result := Default(TPdxOptions);
+  Result.BdeKey := PDX_BDE_KEY;
+  Result.WaitMs := STANDARD_WAIT_MS;
 end;
 
 { TParadoxDriver }
 
-constructor TParadoxDriver.Create(const pContext: IPipeModContext; const pBdeKey: string);
+constructor TParadoxDriver.Create(const pContext: IPipeModContext; const pOptions: TPdxOptions);
 begin
   inherited Create;
   FContext := pContext;
-  FBdeKey := pBdeKey;
+  FOptions := pOptions;
   FLdCodepages := TDictionary<string, Integer>.Create;
   FBlobSlot := TPdxBlobSlot.Create;
 end;
@@ -309,7 +368,7 @@ var
 begin
   Result := Default(TPipeModDriverInfo);
   Result.Name := 'BDE';
-  if PdxProbeBde(FBdeKey, VDll) = '' then
+  if PdxProbeBde(FOptions.BdeKey, VDll) = '' then
   begin
     VVersion := GetFileVersion(VDll);
     if VVersion <> Cardinal(-1) then
@@ -329,6 +388,17 @@ begin
     raise EPipeModError.CreateCode(E_PROTOCOL, 'paradox: no open connection');
 end;
 
+function TParadoxDriver.OtherBdeMode(const pConn: TJSONObject): TPdxOtherBde;
+begin
+  var VText: string := if FOptions.OtherBde <> '' then FOptions.OtherBde else PmStr(pConn, CONN_OTHER_BDE);
+  if VText = '' then
+    Exit(obRefuse);
+  for Result := Low(TPdxOtherBde) to High(TPdxOtherBde) do
+    if SameText(VText, OTHER_BDE_NAMES[Result]) then
+      Exit;
+  raise EPipeModError.CreateCode(E_OPEN, Format('paradox: other-bde is "allow" or "refuse", not "%s"', [PmAscii(VText)]));
+end;
+
 function TParadoxDriver.Open(const pConn: TJSONObject; pWrite: Boolean; const pJob: TPipeModJob): TPipeModOpenInfo;
 var
   VDll, VMissing, VNetDir, VPassword: string;
@@ -337,7 +407,7 @@ begin
     raise EPipeModError.CreateCode(E_READ_ONLY, 'paradox is a read-only kind (S8): open write-new refused');
   if FSession <> nil then
     raise EPipeModError.CreateCode(E_PROTOCOL, 'paradox: the connection is already open');
-  VMissing := PdxProbeBde(FBdeKey, VDll);
+  VMissing := PdxProbeBde(FOptions.BdeKey, VDll);
   if VMissing <> '' then
     raise EPipeModError.CreateCode(E_DRIVER_MISSING, VMissing);
   FDirectory := PmStr(pConn, CONN_DIRECTORY);
@@ -355,6 +425,14 @@ begin
   if Length(ExcludeTrailingPathDelimiter(VNetDir)) > BDE_DIR_MAX then
     raise EPipeModError.CreateCode(E_OPEN, Format('paradox netdir is longer than %d characters, the BDE cannot use it: %s',
       [BDE_DIR_MAX, PmAscii(VNetDir)]));
+  FreeAndNil(FGuard);
+  FGuard := TPdxBdeGuard.Create(FContext, OtherBdeMode(pConn));
+  try
+    FGuard.Enter(FOptions.WaitMs);
+  except
+    FreeAndNil(FGuard);
+    raise;
+  end;
   FOwnTmpDir := pJob.TmpDir = '';
   FTmpDir := if FOwnTmpDir then TPath.Combine(TPath.GetTempPath, OWN_TMP_PREFIX + TGUID.NewGuid.ToString)
     else pJob.TmpDir;
@@ -383,10 +461,17 @@ begin
     on E: Exception do
     begin
       FreeAndNil(FSession);
+      FreeAndNil(FGuard);
       DropOwnTmpDir;
       Exception.RaiseOuterException(EPipeModError.CreateCode(E_OPEN, 'paradox: the BDE session did not open (see native)')
         .WithNative(E.Message));
     end;
+  end;
+  try
+    FGuard.Watch;
+  except
+    Close;
+    raise;
   end;
   if VPassword <> '' then
     try
@@ -606,6 +691,7 @@ begin
     for var i := 0 to VTable.FieldCount - 1 do
       Result.Columns := Result.Columns + [ColumnOf(VTable.Fields[i], Result.Key, VCodepage, VDriver, VKind)];
     Result.Rows := VTable.RecordCount;
+    FGuard.Check(pTable, -1, True);
   finally
     VTable.Free;
   end;
@@ -637,6 +723,7 @@ begin
   VTable := OpenTable(pTable);
   try
     Result := VTable.RecordCount;
+    FGuard.Check(pTable, -1, True);
   finally
     VTable.Free;
   end;
@@ -720,7 +807,9 @@ begin
     // switching the index of an open table keeps the CURRENT record: start at the first row of the new order
     FTable.First;
     FStarted := False;
+    FFinished := False;
     FRow := -1;
+    FCountBefore := FTable.RecordCount;
   except
     CloseRead;
     raise;
@@ -850,7 +939,7 @@ begin
       begin
         VStream := VField.DataSet.CreateBlobStream(VField, bmRead);
         try
-          VBlob := TPdxBlob.Create(VField, FBlobSlot, VStream.Size);
+          VBlob := TPdxBlob.Create(VField, FBlobSlot, FGuard, FTableName, VStream.Size);
         finally
           VStream.Free;
         end;
@@ -877,18 +966,56 @@ begin
   FRowBlobs := nil;
 end;
 
+procedure TParadoxDriver.NextRow;
+begin
+  if not FStarted then
+  begin
+    FStarted := True;
+    Exit;
+  end;
+  try
+    FTable.Next;
+  except
+    on E: Exception do
+    begin
+      FGuard.Check(FTableName, FRow, True); // names the cause when another program is it
+      Exception.RaiseOuterException(EPipeModError.CreateCode(E_INTERNAL, Format('paradox: %s: the BDE stopped after row %d ' +
+        '(see native)', [PmAscii(FTableName), FRow])).At(FTableName, '', -1, FRow).WithNative(E.Message));
+    end;
+  end;
+end;
+
+{ The BDE said "end of table": is it? A table that others write to may have a new count; then the rows read must lie
+  between the two counts, and the reader is told. }
+procedure TParadoxDriver.CheckRowCount;
+var
+  VAfter, VRead: Int64;
+begin
+  VAfter := FTable.RecordCount;
+  VRead := FRow + 1;
+  if (VRead = FCountBefore) and (VRead = VAfter) then
+    Exit;
+  if (FCountBefore = VAfter) or (VRead < Min(FCountBefore, VAfter)) or (VRead > Max(FCountBefore, VAfter)) then
+    raise EPipeModError.CreateCode(PDX_E_SHORT_READ, Format('paradox: %s: %d row(s) read, but the table has %d (%d at ' +
+      'the start of the read)', [PmAscii(FTableName), VRead, VAfter, FCountBefore])).At(FTableName, '', -1, FRow);
+  FContext.Warning(PDX_W_TABLE_CHANGED, Format('paradox: %s was changed while it was read: %d row(s) at the start, %d at ' +
+    'the end, %d read; rows may be missing', [PmAscii(FTableName), FCountBefore, VAfter, VRead]), FTableName, '');
+end;
+
 function TParadoxDriver.ReadRow(out pRow: TPipeModRow): Boolean;
 begin
   pRow := nil;
   ReleaseRowBlobs;
   if FTable = nil then
     raise EPipeModError.CreateCode(E_PROTOCOL, 'paradox: ReadRow without BeginRead');
-  if FStarted then
-    FTable.Next
-  else
-    FStarted := True;
+  NextRow;
   if FTable.Eof then
+  begin
+    FGuard.Check(FTableName, FRow, True);
+    CheckRowCount;
+    FFinished := True;
     Exit(False);
+  end;
   Inc(FRow);
   SetLength(pRow, Length(FColumns));
   for var i := 0 to High(FColumns) do
@@ -902,6 +1029,7 @@ begin
           [PmAscii(FTableName), PmAscii(FColumns[i].Info.Name), FRow])).At(FTableName, FColumns[i].Info.Name, -1, FRow)
           .WithNative(E.Message));
     end;
+  FGuard.Check(FTableName, FRow, False);
   Result := True;
 end;
 
@@ -909,6 +1037,8 @@ procedure TParadoxDriver.CloseRead;
 begin
   ReleaseRowBlobs;
   FColumns := nil;
+  if (FTable <> nil) and not FFinished and Assigned(FOptions.OnPartial) then
+    FOptions.OnPartial(FTableName);
   FreeAndNil(FTable);
 end;
 
@@ -972,19 +1102,29 @@ procedure TParadoxDriver.Close;
 begin
   CloseRead;
   FreeAndNil(FSession);
+  FreeAndNil(FGuard); // after the session: the next run must find the BDE closed
   DropOwnTmpDir;
+end;
+
+function ParadoxDriverFactory(const pOptions: TPdxOptions): TPipeModDriverFactory;
+var
+  VOptions: TPdxOptions;
+begin
+  VOptions := pOptions;
+  Result :=
+    function(const pContext: IPipeModContext): IPipeModDriver
+    begin
+      Result := TParadoxDriver.Create(pContext, VOptions);
+    end;
 end;
 
 function ParadoxDriverFactory(const pBdeKey: string): TPipeModDriverFactory;
 var
-  VKey: string;
+  VOptions: TPdxOptions;
 begin
-  VKey := pBdeKey;
-  Result :=
-    function(const pContext: IPipeModContext): IPipeModDriver
-    begin
-      Result := TParadoxDriver.Create(pContext, VKey);
-    end;
+  VOptions := TPdxOptions.Standard;
+  VOptions.BdeKey := pBdeKey;
+  Result := ParadoxDriverFactory(VOptions);
 end;
 
 end.
