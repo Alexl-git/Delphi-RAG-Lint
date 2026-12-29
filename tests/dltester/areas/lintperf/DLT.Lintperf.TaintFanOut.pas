@@ -21,7 +21,7 @@ type
   TDLLintperfTaintFanOutTest = class
   strict private
     FWork: string;
-    function LintFan(pCalls: Integer; out pTimedOut: Boolean; out pStdOut, pStdErr: string): Integer;
+    function LintFan(const pName, pUnit: string; out pTimedOut: Boolean; out pStdOut, pStdErr: string): Integer;
   public
     /// <summary>Creates the scratch folder.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -31,6 +31,9 @@ type
     [Test] procedure ShortChainReportsFinding;
     /// <summary>A 24-call chain finishes within the budget and still reports the finding.</summary>
     [Test] procedure LongChainWithinBudget;
+    /// <summary>The same doubling below the walk-depth limit, where an answer is never complete: twenty nested functions,
+    /// each with 28 statements S := Trim(S) + Trim(S), finish within the budget (2.12; DL Console's own index did not).</summary>
+    [Test] procedure DeepChainWithinBudget;
   end;
 
 implementation
@@ -49,6 +52,8 @@ const
   INDEX_TIMEOUT_MS = 120000;
   SHORT_CHAIN = 4;
   LONG_CHAIN = 24;
+  DEEP_LEVELS = 20; { above max_depth = 16 }
+  DEEP_DOUBLES = 28;
   FINDING_RULE = 'taint-sql-injection';
   FAN_UNIT = 'uFan.pas';
 
@@ -77,6 +82,38 @@ begin
     'end.'#13#10;
 end;
 
+{ W1 .. Wn, each the value of the next one, doubled pDoubles times; W1 is the text of a statement. The source stands in W1 too. }
+function DeepUnit(pDepth, pDoubles: Integer): string;
+begin
+  Result:=
+    'unit uFan;'#13#10#13#10 +
+    'interface'#13#10#13#10 +
+    'procedure FanSql;'#13#10#13#10 +
+    'implementation'#13#10#13#10 +
+    'uses'#13#10 +
+    '  System.SysUtils, uDeepConn;'#13#10#13#10 +
+    'function W' + IntToStr(pDepth + 1) + ': string;'#13#10 +
+    'begin'#13#10 +
+    '  Result := ParamStr(2);'#13#10 +
+    'end;'#13#10#13#10;
+  for var Level: Integer:= pDepth downto 1 do
+    Result:= Result +
+      'function W' + IntToStr(Level) + ': string;'#13#10 +
+      'var'#13#10 +
+      '  S: string;'#13#10 +
+      'begin'#13#10 +
+      '  S := W' + IntToStr(Level + 1) + ' + ParamStr(1);'#13#10 +
+      DupeString('  S := Trim(S) + Trim(S);'#13#10, pDoubles) +
+      '  Result := S;'#13#10 +
+      'end;'#13#10#13#10;
+  Result:= Result +
+    'procedure FanSql;'#13#10 +
+    'begin'#13#10 +
+    '  GConn.ExecSQL(W1);'#13#10 +
+    'end;'#13#10#13#10 +
+    'end.'#13#10;
+end;
+
 procedure TDLLintperfTaintFanOutTest.SetupFixture;
 begin
   FWork:= TDLWorkDir.New('lintperf-fan');
@@ -87,15 +124,15 @@ begin
   TDLWorkDir.Drop(FWork);
 end;
 
-function TDLLintperfTaintFanOutTest.LintFan(pCalls: Integer; out pTimedOut: Boolean; out pStdOut, pStdErr: string): Integer;
+function TDLLintperfTaintFanOutTest.LintFan(const pName, pUnit: string; out pTimedOut: Boolean; out pStdOut, pStdErr: string): Integer;
 begin
-  var Dir: string:= TPath.Combine(FWork, 'n' + IntToStr(pCalls));
+  var Dir: string:= TPath.Combine(FWork, pName);
   var Src: string:= TPath.Combine(Dir, 'src');
   var Lib: string:= TPath.Combine(Dir, 'lib');
   TDirectory.CreateDirectory(Src);
   TDirectory.Copy(TDLPaths.Repo('tests\lint-project\taint-lib\lib'), Lib);
   TFile.Copy(TDLPaths.Repo('tests\lint-project\taint-deep\uDeepConn.pas'), TPath.Combine(Src, 'uDeepConn.pas'));
-  TFile.WriteAllText(TPath.Combine(Src, FAN_UNIT), FanUnit(pCalls), TEncoding.ANSI);
+  TFile.WriteAllText(TPath.Combine(Src, FAN_UNIT), pUnit, TEncoding.ANSI);
   var Cfg: string:= TPath.Combine(Dir, 'empty.json');
   TFile.WriteAllText(Cfg, '{}');
   var Db: string:= TPath.Combine(Dir, 'fx.sqlite');
@@ -115,7 +152,7 @@ var
   TimedOut: Boolean;
   StdOut, StdErr: string;
 begin
-  LintFan(SHORT_CHAIN, TimedOut, StdOut, StdErr);
+  LintFan('short', FanUnit(SHORT_CHAIN), TimedOut, StdOut, StdErr);
   Assert.IsFalse(TimedOut, 'the 4-call chain timed out');
   Assert.IsTrue(StdOut.Contains(FINDING_RULE) and StdOut.Contains(FAN_UNIT),
     'no ' + FINDING_RULE + ' in ' + FAN_UNIT + ' -- the guard would be vacuous. stderr: ' + StdErr);
@@ -126,9 +163,20 @@ var
   TimedOut: Boolean;
   StdOut, StdErr: string;
 begin
-  LintFan(LONG_CHAIN, TimedOut, StdOut, StdErr);
+  LintFan('long', FanUnit(LONG_CHAIN), TimedOut, StdOut, StdErr);
   Assert.IsFalse(TimedOut, Format('the %d-call chain did not finish within %d s (exponential re-evaluation)',
     [LONG_CHAIN, FAN_BUDGET_MS div MS_PER_SECOND]));
+  Assert.IsTrue(StdOut.Contains(FINDING_RULE) and StdOut.Contains(FAN_UNIT), 'finding lost. stderr: ' + StdErr);
+end;
+
+procedure TDLLintperfTaintFanOutTest.DeepChainWithinBudget;
+var
+  TimedOut: Boolean;
+  StdOut, StdErr: string;
+begin
+  LintFan('deep', DeepUnit(DEEP_LEVELS, DEEP_DOUBLES), TimedOut, StdOut, StdErr);
+  Assert.IsFalse(TimedOut, Format('%d nested functions of %d doublings did not finish within %d s',
+    [DEEP_LEVELS, DEEP_DOUBLES, FAN_BUDGET_MS div MS_PER_SECOND]));
   Assert.IsTrue(StdOut.Contains(FINDING_RULE) and StdOut.Contains(FAN_UNIT), 'finding lost. stderr: ' + StdErr);
 end;
 
