@@ -250,7 +250,6 @@ uses
   , System.Diagnostics { TStopwatch -- DRAGLINT_PROFILE per-phase lint-all timing }
   , System.SyncObjs { TEvent -- the resolve-stage heartbeat's interruptible wait }
   , System.Math
-  , Data.DB
   , FireDAC.Comp.Client
   , TreeSitter
   , DRagLint.Lint.RefTypeRules { REF_TYPE_RULES, RefTypeRuleDefaultOff: the opt-in defaults of lint-all / lint-project } // dl:unit DRagLint.Lint.RefTypeRules accepted -- REF_TYPE_RULES travels with RefTypeRuleDefaultOff, the function the opt-in loops call
@@ -294,7 +293,6 @@ uses
   , DRagLint.Project.Coherence  // dl:unit DRagLint.Project.Coherence accepted -- project_tag_key belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Project.OwnRoots
   , DRagLint.Project.DefineProfile
-  , Vcl.Graphics // v0.95 Task 1: clBlack/clRed for DoContrastSelfTest
   , DRagLint.Refactor.BuildOutputs
   , DRagLint.Refactor.TextEdit
   , DRagLint.Refactor.NamingFix

@@ -80,7 +80,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
-  System.SysUtils, System.Classes, System.IOUtils, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName,
+  System.SysUtils, System.Classes, System.IOUtils, System.StrUtils,
   System.Generics.Collections;
 
 const

@@ -3,7 +3,7 @@ unit DRagLint.Doc.Facts;  // dl:ok unit-too-large@aab5 -- REVIEWED 2026-11-22 SL
 interface
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, 
+  System.SysUtils, System.Classes,
   System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions,
   DRagLint.Core.Model, DRagLint.Core.Interfaces;
 
@@ -3240,7 +3240,7 @@ end;
 { `raise` inside a handler body. AIdx is just past the word; it is moved past
   the operand when there is one. }
 procedure RecordRaise(const ALine: string; var AIdx: Integer;
-  AAcc: TList<TDocHandlerFact>; var AState: THandlersScanState);
+  AAcc: TList<TDocHandlerFact>; const AState: THandlersScanState);
 var
   N, K: Integer;
 begin
@@ -3271,8 +3271,8 @@ end;
 { An identifier chain inside a handler body, read from AStart. It is a CALL
   when a `(` follows, or when it stands in statement position and a `;` (or
   the line end) follows -- `Abort;`. AIdx is moved past the chain. }
-procedure RecordCall(const ALine: string; AStart: Integer; var AIdx: Integer;
-  AAcc: TList<TDocHandlerFact>; var AState: THandlersScanState);
+procedure RecordCall(const ALine: string; AStart: Integer; out AIdx: Integer;
+  AAcc: TList<TDocHandlerFact>; const AState: THandlersScanState);
 var
   N, K: Integer;
 begin
@@ -4948,7 +4948,6 @@ var
   FR        : TDocFactRef            ;
   Distinct  : TList<TDocFactRef>     ;
   Seen      : TDictionary<string, Boolean>;
-  Key       : string                 ;
   Shown     : Integer                ;
   I         : Integer                ;
   Skipped   : TArray<string>         ; { C14 -- Result.SkippedCallers, see SkipForeignReceiver }
@@ -5015,7 +5014,7 @@ var
   // to this symbol is never re-marked '?'.
   procedure AddDistinct(const AFR: TDocFactRef);
   begin
-    Key:= AFR.Display + '|' + AFR.Location;
+    var Key: string:= AFR.Display + '|' + AFR.Location;
     if Seen.ContainsKey(Key) then Exit;
     Seen.Add(Key, True);
     Distinct.Add(AFR);

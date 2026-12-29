@@ -3329,7 +3329,6 @@ var
     Lines: Integer     ;
     Nest : Integer     ;
     HP   : TTSPoint    ;
-    F    : TLintFinding;
 
     { AMetric is the MEASURED VALUE the message quotes -- the parameter count,
       the local count, the body line span, the nesting depth. It rides on the
@@ -3337,7 +3336,7 @@ var
       was granted for; see TLintFinding.Metric. }
     procedure Emit(const AId, AMsg: string; AMetric: Integer);
     begin
-      F:= Default(TLintFinding);
+      var F: TLintFinding:= Default(TLintFinding);
       F.RuleId  := AId;
       F.Severity:= 'info';
       F.Message := AMsg;

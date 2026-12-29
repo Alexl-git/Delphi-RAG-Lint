@@ -543,7 +543,7 @@ type
     NeedServer: Boolean;
     NeedSql   : Boolean;
     WantOther : Boolean;
-    procedure Stop(pCode: Integer; const pMessage: string);
+    procedure Stop(pCode: Integer; const pMessage: string); noreturn;
     procedure ResolveProject;
     procedure ResolveOthers;
     function ReindexCommand(const pDb: string): string;

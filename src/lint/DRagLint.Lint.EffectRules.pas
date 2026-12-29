@@ -253,7 +253,6 @@ implementation
 uses
   DRagLint.Core.DelphiName,
   DRagLint.Core.Encoding, System.Classes
-  , System.IOUtils
   , System.StrUtils
   , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Defaults

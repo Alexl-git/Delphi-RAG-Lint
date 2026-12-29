@@ -2,7 +2,7 @@ unit PipeMod.Firebird.Driver;
 
 { drag-lint 1.67 lane PIPEMOD-FB (SPEC-PIPEMOD section 8.1): the driver behind dl-data-firebird.exe (Win64). The row
   code is COPIED from DRagLint.FieldRepo.RegenBuildFb (TFbRowSource / TFbRowSink / NewTx / NewQuery / WideType /
-  IsStringType / IsBlobType / OpenFb); in 1.67 the engine keeps its own copy (regen-build without --via-modules) and
+  IsStringType / OpenFb); in 1.67 the engine keeps its own copy (regen-build without --via-modules) and
   the copy there is deleted when the default flips (1.68) -- one release with both is the parity proof (T-FB-PARITY).
 
   Read: ONE read-only SNAPSHOT transaction from open to close; SELECT <exprs> FROM "T" ORDER BY <key> OFFSET n ROWS;
@@ -149,11 +149,6 @@ end;
 function FbLiteral(const pText: string): string;
 begin
   Result := '''' + StringReplace(pText, '''', '''''', [rfReplaceAll]) + '''';
-end;
-
-function IsBlobType(pType: TFieldType): Boolean;
-begin
-  Result := pType in [ftBlob, ftMemo, ftWideMemo, ftGraphic, ftFmtMemo, ftOraBlob, ftOraClob];
 end;
 
 { a driver message names what failed; the table / column words of Firebird's own text pick the code }

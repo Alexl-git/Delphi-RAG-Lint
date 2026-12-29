@@ -622,7 +622,6 @@ uses
   DRagLint.Refactor.MultiProjectRename,
   DRagLint.Core.Notices,
   DRagLint.Lint.RuleGuard,
-  DRagLint.Query.PlaceRows, { PlaceOfDb }
   Winapi.Windows
   , DRagLint.Index.LibraryOracle { 1.69 CTXLIB1: get_context_bundle binds the served libraries by default }
   , DRagLint.Query.CopyShadow { 1.67 COND-READ: find_symbol / find_usages drop a library row of a copied unit }

@@ -1891,7 +1891,8 @@ end;
 procedure TScmReader.ReadPredicate;
 begin
   Inc(FPos);
-  var Op: string:= ReadName + Next;
+  var Op: string:= ReadName;
+  Op:= Op + Next; { a statement of its own: ReadName moves FPos }
   Inc(FPos);
   if (IndexStr(Op, KNOWN_PREDICATES) < 0) and (Op <> PREDICATE_READS_STORAGE) then FFailed:= True;
   var Args: TArray<string>:= [Op];

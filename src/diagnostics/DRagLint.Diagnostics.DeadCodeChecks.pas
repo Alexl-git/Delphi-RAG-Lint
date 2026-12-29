@@ -4383,8 +4383,8 @@ var
   procedure ProcessDefProcs(const ARoot: TTSNode;  // dl:ok deep-nesting@796b -- REVIEWED 2026-11-21 SLZ-S04: 7 deep; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     AClassMap: TDictionary<string, Integer>;
     AClassList: TList<TClassInfo>;
-    AReadMaps, AWriteMaps: TArray<TDictionary<string, Integer>>;
-    AFieldMaps: TArray<TDictionary<string, Boolean>>);
+    const AReadMaps, AWriteMaps: TArray<TDictionary<string, Integer>>;
+    const AFieldMaps: TArray<TDictionary<string, Boolean>>);
   var
     I       : Integer;
     HdrNode : TTSNode;
@@ -4446,8 +4446,8 @@ var
     known class is entered. }
   procedure CreditPropertyFieldWrites(const ANode: TTSNode;
     AClassMap: TDictionary<string, Integer>;
-    AWriteMaps: TArray<TDictionary<string, Integer>>;
-    AFieldMaps: TArray<TDictionary<string, Boolean>>; AClsIdx: Integer);
+    const AWriteMaps: TArray<TDictionary<string, Integer>>;
+    const AFieldMaps: TArray<TDictionary<string, Boolean>>; AClsIdx: Integer);
   var
     I     : Integer;
     Idx   : Integer;
@@ -4491,8 +4491,8 @@ var
     (docs\INBOX-referenced-never-set-cast-write.md; guard DLTester DLT.D2b1.DcFp152b.) }
   procedure CreditCastFieldWrites(const ANode: TTSNode;
     AClassMap: TDictionary<string, Integer>;
-    AWriteMaps: TArray<TDictionary<string, Integer>>;
-    AFieldMaps: TArray<TDictionary<string, Boolean>>);
+    const AWriteMaps: TArray<TDictionary<string, Integer>>;
+    const AFieldMaps: TArray<TDictionary<string, Boolean>>);
   var
     I     : Integer;
     Idx   : Integer;
@@ -4575,8 +4575,8 @@ var
     never credited. Walks the whole tree. }
   procedure CreditResultFieldWrites(const ANode: TTSNode;
     AClassMap: TDictionary<string, Integer>;
-    AWriteMaps: TArray<TDictionary<string, Integer>>;
-    AFieldMaps: TArray<TDictionary<string, Boolean>>);
+    const AWriteMaps: TArray<TDictionary<string, Integer>>;
+    const AFieldMaps: TArray<TDictionary<string, Boolean>>);
   var
     I   : Integer;
     Idx : Integer;

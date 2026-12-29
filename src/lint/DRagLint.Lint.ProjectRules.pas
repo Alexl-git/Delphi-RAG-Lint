@@ -1218,7 +1218,7 @@ end;
   pointing anywhere else makes the finding harder to act on than the grep it
   replaces. Falls back to 1:1. }
 procedure ProjAnchorAtUsesIn(const AUses: TArray<TUnitUse>; const ADeclUnit: string;
-                             var ALine, ACol: Integer);
+                             out ALine, ACol: Integer);
 var
   U   : TUnitUse;
   Stem: string  ;

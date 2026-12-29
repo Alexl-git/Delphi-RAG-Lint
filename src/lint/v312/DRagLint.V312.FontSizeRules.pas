@@ -53,7 +53,6 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
-  System.Math,
   System.Character,
   Winapi.Windows,
   DRagLint.Core.Encoding,

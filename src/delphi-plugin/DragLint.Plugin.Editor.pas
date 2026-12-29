@@ -2018,7 +2018,6 @@ var
   Lines: TArray<string>;
   L    : string        ;
   P1   : Integer       ;
-  i    : Integer       ;
 begin
   Result:= '';
   if Trim(AMarkdown) = '' then Exit;
