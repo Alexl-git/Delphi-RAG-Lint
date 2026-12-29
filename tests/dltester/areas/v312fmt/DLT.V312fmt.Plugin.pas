@@ -11,6 +11,7 @@ uses
 type
   /// <summary>The replacement in the editor buffer.</summary>
   [TestFixture]
+  [Category('v312fmt')]
   TDLTV312MethodEditTest = class
   private
     FWork: string;

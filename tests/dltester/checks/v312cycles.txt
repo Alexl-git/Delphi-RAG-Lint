@@ -1,0 +1,33 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV312cyclesCheckOutputTest.Delphi2010_ProjectFile
+@TDLTV312cyclesCheckOutputTest.OwnBuildStep
+	.AfterBuild
+	.NotPartOfTheBuild
+@TDLTV312cyclesCheckOutputTest.OwnSwitches
+	.Dcu
+	.Exe
+	.NoFolder
+TDLTV312cyclesCheckOutputTest.Package_NeedsOneFromTheOutputFolder
+TDLTV312cyclesCheckOutputTest.Package_OwnFolders
+TDLTV312cyclesCheckOutputTest.Program_WithEventsAndResources
+TDLTV312cyclesCheckOutputTest.Switch_BuildsInTheProject
+@TDLTV312cyclesCheckOutputTest.Unbuildable_NothingWritten
+	.Delphi2007
+	.Delphi5
+	.DprAlone
+TDLTV312cyclesHiddenMemberTest.Private_IsRefused
+TDLTV312cyclesHiddenMemberTest.Protected_IsApplied
+@TDLTV312cyclesHubSurfaceTest.BaseCannotImplement_IsRefused
+	.Interfaced
+	.NoBase
+	.Object
+TDLTV312cyclesHubSurfaceTest.Control_IsApplied
+TDLTV312cyclesHubSurfaceTest.InterfacedPersistent_IsApplied
+@TDLTV312cyclesHubSurfaceTest.NoUsesClause_IsApplied
+	.Comment
+	.Directive
+	.Plain
+TDLTV312cyclesHubSurfaceTest.UsesClauseUnderACondition_IsRefused
+TDLTV312cyclesLeafUnitTest.Package_ListsTheUnit
+TDLTV312cyclesLeafUnitTest.Program_ForwardAndSwitches

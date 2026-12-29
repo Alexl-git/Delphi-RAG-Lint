@@ -1,0 +1,33 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV312FormatConsoleTest.Gui_ApplyAfterAChange
+TDLTV312FormatConsoleTest.Gui_MenuCommandAndRefusal
+TDLTV312FormatConsoleTest.Gui_MethodOfTheList
+TDLTV312FormatConsoleTest.Gui_ToolsMenu_PreviewApplyUndo
+TDLTV312FormatConsoleTest.Gui_UndoOfARepair
+TDLTV312FormatMethodTest.BackupsAndUndo
+@TDLTV312FormatMethodTest.KeepsEncodingAndLineEnds
+	.Ansi
+	.LineFeed
+	.Utf8Mark
+TDLTV312FormatMethodTest.NothingToChange
+TDLTV312FormatMethodTest.Options
+TDLTV312FormatMethodTest.PreviewWritesNothing
+TDLTV312FormatMethodTest.ReadOnlyUnit
+TDLTV312FormatMethodTest.RealName
+TDLTV312FormatMethodTest.Refusals
+TDLTV312FormatMethodTest.UndoOfARepair
+TDLTV312FormatMethodTest.UndoOfSeveralFiles
+TDLTV312FormatMethodTest.UndoRefusesAChangedUnit
+TDLTV312FormatMethodTest.Usage
+TDLTV312FormatMethodTest.WordsStandTogether
+TDLTV312FormatMethodTest.WritesOnlyTheMethod
+TDLTV312FormatRequestTest.Answers
+TDLTV312FormatRequestTest.BodyOfADeclaration
+TDLTV312FormatRequestTest.GoesWithTheMessage
+TDLTV312FormatRequestTest.MethodName
+TDLTV312FormatRequestTest.RepairCommands
+TDLTV312FormatRequestTest.ToolsMenuLine
+TDLTV312MethodEditTest.NoEdit
+TDLTV312MethodEditTest.OtherBuffer
+TDLTV312MethodEditTest.SameAsAWrite

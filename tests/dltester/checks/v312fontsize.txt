@@ -1,0 +1,42 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV312FontMeterTest.DrawnOnce
+TDLTV312FontMeterTest.GarbledName
+TDLTV312FontMeterTest.MissingFontFromTheTable
+@TDLTV312FontMeterTest.ReadablePoints
+	.Calibri
+	.SmallFonts
+	.Unknown
+TDLTV312FontMeterTest.SimilarName
+@TDLTV312FontMeterTest.SmallLetters
+	.Calibri8
+	.Calibri9
+	.Courier8
+	.Sans8
+	.Tahoma7
+	.Tahoma8
+TDLTV312FontMeterTest.StateOfAFont
+@TDLTV312FontMeterTest.TableAndDrawingAgree
+	.Arial
+	.CourierNew
+	.Tahoma
+TDLTV312FontMeterTest.TableAndUnitAgree
+TDLTV312FontMeterTest.UserFontIsInstalled
+TDLTV312FontRulesTest.AgreedList
+TDLTV312FontRulesTest.FontReport
+TDLTV312FontRulesTest.FormCheckWarns
+TDLTV312FontRulesTest.ListIsWrittenOnce
+@TDLTV312FontRulesTest.Messages
+	.Advice
+	.Coarse
+	.Command
+	.Nearest
+	.NoSize
+	.OnePixel
+	.Text
+TDLTV312FontRulesTest.NotMadeForSize
+TDLTV312FontRulesTest.NotOnThisPC
+TDLTV312FontRulesTest.OffAndVisual
+TDLTV312FontRulesTest.SizeNotInFont
+TDLTV312FontRulesTest.TooSmall
+TDLTV312FontRulesTest.TooSmallInCode
