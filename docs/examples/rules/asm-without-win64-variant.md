@@ -1,6 +1,5 @@
 ---
 rule: asm-without-win64-variant
-also: inline-assembly
 ---
 
 # asm-without-win64-variant

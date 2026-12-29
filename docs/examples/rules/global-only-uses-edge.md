@@ -1,7 +1,6 @@
 ---
 rule: global-only-uses-edge
 scope: project
-also: uses-global-census
 ---
 
 # global-only-uses-edge

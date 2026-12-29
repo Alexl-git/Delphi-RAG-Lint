@@ -1,7 +1,6 @@
 ---
 rule: with-takes-newer-member
 scope: project
-also: with-statement
 ---
 
 # with-takes-newer-member

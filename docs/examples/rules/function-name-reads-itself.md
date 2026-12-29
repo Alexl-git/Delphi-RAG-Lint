@@ -1,6 +1,6 @@
 ---
 rule: function-name-reads-itself
-also: pascal-style-result, unconditional-recursion
+also: unconditional-recursion
 ---
 
 # function-name-reads-itself
