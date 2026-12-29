@@ -25,8 +25,8 @@ type
     function CopyOf(const pVersion, pName: string): string;
     function Index(const pDir: string): string;
     function Findings(const pDb: string; const pEnable: string = ''): TStringList;
-    function TableRows(const pHeading: string; pOnlyFixed: Boolean = False): TStringList;
-    procedure Build(const pDir: string);
+    class function TableRows(const pHeading: string; pOnlyFixed: Boolean = False): TStringList;
+    class procedure Build(const pDir: string);
     function Skipped: Boolean;
   public
     /// <summary>Looks for the library and makes the scratch folder.</summary>
@@ -89,7 +89,7 @@ procedure TDLTV313OrderDeskTest.SetupFixture;
 begin
   FLibrary:= GetEnvironmentVariable('DLTESTER_LIBRARY_WIN32');
   if FLibrary = '' then
-    FLibrary:= 'C:\Projects\.drag-lint\library-Win32-D13.sqlite';  // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-29 DEMO313: the library of this PC, read only; the variable above overrides it
+    FLibrary:= 'C:\Projects\.drag-lint\library-Win32-D13.sqlite';  // the library of this PC, read only
   TDLProcess.PlainDefaults:= True;  { the subject is what a user gets who switched nothing on }
   FRoot:= TDLWorkDir.New('v313demo');
 end;
@@ -147,7 +147,7 @@ begin
   end;
 end;
 
-function TDLTV313OrderDeskTest.TableRows(const pHeading: string; pOnlyFixed: Boolean): TStringList;
+class function TDLTV313OrderDeskTest.TableRows(const pHeading: string; pOnlyFixed: Boolean): TStringList;
 begin
   Result:= TStringList.Create;
   var Inside:= False;
@@ -162,7 +162,7 @@ begin
   end;
 end;
 
-procedure TDLTV313OrderDeskTest.Build(const pDir: string);
+class procedure TDLTV313OrderDeskTest.Build(const pDir: string);
 begin
   var Bat:= TPath.Combine(pDir, 'build.bat');
   TDLWorkDir.WriteAsciiCrlf(Bat, '@echo off' + sLineBreak + StudioCall + sLineBreak + 'cd /d "' + pDir + '"' + sLineBreak +
