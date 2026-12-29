@@ -886,6 +886,7 @@ type
     Edited   : TArray<string>;
     Unmatched: TArray<string>;
     Warning  : string        ;
+    Refusal  : string        ; { why the engine refused the change (drag-lint/apply-result/1); '' = it did not }
   end;
 
 { ---- engine plumbing (unit level: both sections use it) ------------------- }
@@ -1009,6 +1010,7 @@ begin
   try
     Doc.TryGetValue<Boolean>('applied', Result.Applied);
     Doc.TryGetValue<string> ('warning', Result.Warning);
+    Doc.TryGetValue<string> ('refused.reason', Result.Refusal);
     Result.Backups  := StringsOf(Doc, 'backups'  );
     Result.Edited   := StringsOf(Doc, 'edited'   );
     Result.Unmatched:= StringsOf(Doc, 'unmatched');
@@ -1034,6 +1036,8 @@ end;
   front of a human. }
 function DescribeOutcome(const AWhat: string; const AOutcome: TApplyOutcome): string;
 begin
+  if AOutcome.Refusal <> '' then
+    Exit(AWhat + ': nothing was written -- ' + AOutcome.Refusal);
   if not AOutcome.Applied then
     Exit(AWhat + ': nothing was written -- the selection needed no change.');
   Result:= AWhat + ': applied.';

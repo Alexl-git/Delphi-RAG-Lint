@@ -124,6 +124,7 @@ var
 implementation
 
 uses
+  DragLint.Plugin.HintText,
   System.JSON
   , System.StrUtils
   , System.Math { InRange }
@@ -1140,7 +1141,7 @@ begin
   Edit:= TEdit.Create(AOwner);
   Edit.Parent  := Pnl;
   Edit.Align   := alClient;
-  Edit.TextHint:= 'symbol name, then Enter';
+  SetReadableHint(Edit, 'symbol name, then Enter');
 
   { reparented usages tree fills the rest }
   Frm:= TDragLintUsagesForm.CreateUsages(AOwner, AParent, HostPPI(AParent));

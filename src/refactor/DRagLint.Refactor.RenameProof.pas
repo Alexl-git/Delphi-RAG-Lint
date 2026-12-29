@@ -363,6 +363,7 @@ uses
   DRagLint.Core.Encoding, // 1.52 EXTGAPS2: Utf8ByteColToCharCol
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Refactor.TextEdit,
+  DRagLint.Refactor.TypeNames,
   DRagLint.Storage.SQLite;
 
 const
@@ -3008,7 +3009,20 @@ var
   ColumnNote: string;
 begin
   Result:= Default(TRenameProof);
-  var Base:= TRenameRefactoring.BuildLocalScan(pFile, pLine, pCol, pNewName, pColumn, WithSites, NewSites, ColumnNote);
+  { which heading belongs to an implementation: only the index knows that two types are one }
+  var Conns: TArray<TFDConnection>:= nil;
+  if pStore is TSQLiteSymbolStore then Conns:= [(pStore as TSQLiteSymbolStore).GetConnection];
+  for var Lib: ISymbolStore in pLibraries do
+    if Lib is TSQLiteSymbolStore then Conns:= Conns + [(Lib as TSQLiteSymbolStore).GetConnection];
+  var Base: TArray<TRenameEdit>;
+  var Path: string:= ExpandFileName(pFile);
+  var Types: TTypeNames:= TTypeNames.Create(Conns);
+  try
+    Base:= TRenameRefactoring.BuildLocalScan(pFile, pLine, pCol, pNewName, pColumn,
+      function(const pType, pOther: string): Boolean begin Result:= Types.Same(pType, Path, pOther, Path); end, WithSites, NewSites, ColumnNote);
+  finally
+    Types.Free;
+  end;
   if ColumnNote <> '' then
   begin
     { found, and refused: the place is known, which local is meant is not }

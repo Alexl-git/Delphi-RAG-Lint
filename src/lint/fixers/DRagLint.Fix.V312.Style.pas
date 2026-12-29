@@ -23,8 +23,8 @@ uses
   , System.Math
   , System.Generics.Collections
   , System.Generics.Defaults
-  , TreeSitter
   , DRagLint.Core.DelphiName
+  , TreeSitter
   , DRagLint.Core.Model
   , DRagLint.Core.Encoding
   , DRagLint.Diagnostics.ParseCache

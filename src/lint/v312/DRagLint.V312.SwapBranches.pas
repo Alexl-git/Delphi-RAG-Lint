@@ -66,6 +66,7 @@ uses
   , System.StrUtils
   , System.Math
   , System.RegularExpressions
+  , DRagLint.Core.NameRegEx
   , DRagLint.Core.Encoding
   , DRagLint.Diagnostics.ParseCache
   ;
@@ -102,7 +103,7 @@ end;
 
 function JoinsWord(C: Char): Boolean;
 begin
-  Result:= (C = '&') or IsNameChar(C);
+  Result:= (C = '&') or DRagLint.Core.Encoding.IsNameChar(C);
 end;
 
 { AText and ANext with a blank between them where they would become one word }

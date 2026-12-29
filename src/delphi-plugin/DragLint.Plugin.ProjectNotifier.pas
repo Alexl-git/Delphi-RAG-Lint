@@ -94,7 +94,7 @@ implementation
 
 uses
   System.Classes
-  , System.IOUtils
+  , DRagLint.Core.Encoding
   , DragLint.Plugin.DbResolver
   , DragLint.Plugin.Settings
   , DragLint.Plugin.FontNotice
@@ -211,7 +211,7 @@ begin
       var Notice: string;
       try
         if not FileExists(FormFile) then Exit;
-        Notice:= MissingFontNotice(FormFile, FormFileText(TFile.ReadAllBytes(FormFile)), InstalledFontLookup());
+        Notice:= MissingFontNotice(FormFile, FormFileText(TSourceFile.ReadAllBytes(FormFile)), InstalledFontLookup());
       except
         on EInOutError do Exit; { the file is locked or gone: a notice is not worth an error }
         on EFOpenError do Exit;

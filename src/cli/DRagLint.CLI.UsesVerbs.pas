@@ -50,6 +50,7 @@ uses
   DRagLint.CLI.CycleNamesakes, // 2.9 W42C
   DRagLint.Core.BackupFile,
   DRagLint.CLI.JsonAnswers { 2.8 JSON28 },
+  DRagLint.CLI.ApplyResult,
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- drag_home_dir belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Core.JsonFile { JsonDocText }
   , DRagLint.CLI.WriteTarget { ResolveWriteTarget: which file a unit argument names }
@@ -192,7 +193,7 @@ begin
   if Already then
   begin
     ReportNotFound(AArgs, Format('"%s" is already in the uses clause.', [ResolvedUnit]));
-    if AArgs.AsJson then Writeln('[]'); { the --json contract: the edits to apply, none here }
+    if AArgs.AsJson then Writeln(if AArgs.Apply then EditsDoneJson('find-unit', AArgs.Name, nil) else '[]'); { the --json contract: the edits to apply, none here }
     Exit(0);
   end;
   if ResolvedUnit  = '' then
@@ -210,7 +211,7 @@ begin
     ReportNotFound(AArgs, 'No edit computed.');
     Exit(1);
   end;
-  if AArgs.AsJson then
+  if AArgs.AsJson and not AArgs.Apply then
   begin
     var Arr: TJSONArray:= TJSONArray.Create;
     try
@@ -240,7 +241,8 @@ begin
     builds AFTER it. `drag-lint shutdown --db` stops the build and rolls the write back (exit 1). }
   var Touched: Integer;
   if not WriteFixerEdits(Edits, 'find-unit', AArgs, AArgs.InFile, {pBaselineMayFail=}True, Touched, Result) then Exit;
-  Writeln(Format('Applied: added "%s" (%d file). place=%s', [ResolvedUnit, Touched, UnitPlace]));
+  Writeln(if AArgs.AsJson then EditsDoneJson('find-unit', ResolvedUnit, Edits)
+    else Format('Applied: added "%s" (%d file). place=%s', [ResolvedUnit, Touched, UnitPlace]));
   Result:= 0;
 end; // function
 

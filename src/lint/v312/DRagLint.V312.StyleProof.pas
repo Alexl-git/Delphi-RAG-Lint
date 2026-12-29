@@ -38,8 +38,8 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
-  , TreeSitter
   , DRagLint.Core.DelphiName
+  , TreeSitter
   , DRagLint.Core.Interfaces
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.FixScope

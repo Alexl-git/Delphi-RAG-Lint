@@ -8,6 +8,7 @@ implementation
 
 uses
   DLT.V312refact.Signature,
+  DLT.V312refact.Pairs,
   DLT.V312refact.LocalScope;   // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
