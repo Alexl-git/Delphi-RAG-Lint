@@ -119,15 +119,18 @@ end;
 { The first line pPattern fits, '' when none does. }
 function FirstLineLike(const pLines: TArray<string>; const pPattern: string): string;
 begin
+  var Wanted:= TRegEx.Create(pPattern, [roIgnoreCase]);
+  var Note:= TRegEx.Create(IS_NOTE, [roIgnoreCase]);
   for var Line: string in pLines do
-    if TRegEx.IsMatch(Line, pPattern, [roIgnoreCase]) and not TRegEx.IsMatch(Line, IS_NOTE, [roIgnoreCase]) then Exit(Line);
+    if Wanted.IsMatch(Line) and not Note.IsMatch(Line) then Exit(Line);
   Result:= '';
 end;
 
 function LastLineOf(const pLines: TArray<string>): string;
 begin
+  var Note:= TRegEx.Create(IS_NOTE, [roIgnoreCase]);
   for var I:= High(pLines) downto 0 do
-    if not TRegEx.IsMatch(pLines[I], IS_NOTE, [roIgnoreCase]) then Exit(pLines[I]);
+    if not Note.IsMatch(pLines[I]) then Exit(pLines[I]);
   Result:= '';
 end;
 

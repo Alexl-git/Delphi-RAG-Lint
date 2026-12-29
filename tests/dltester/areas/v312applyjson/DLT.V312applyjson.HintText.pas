@@ -13,8 +13,6 @@ type
   [TestFixture]
   [Category('v312applyjson')]
   TDLV312HintTextTest = class
-  strict private
-    function BestContrast(pText, pBack: TColor; pReadable: Boolean; const pContent: string): Double;
   public
     /// <summary>4.5 to 1 against the background, and still dimmer than the text.</summary>
     /// <param name="pText">The text colour, BGR.</param>
@@ -64,7 +62,7 @@ const
   EDIT_WIDTH = 300;
 
 { An edit of these colours painted into a bitmap: the highest contrast of a pixel against the background. }
-function TDLV312HintTextTest.BestContrast(pText, pBack: TColor; pReadable: Boolean; const pContent: string): Double;
+function BestContrast(pText, pBack: TColor; pReadable: Boolean; const pContent: string): Double;
 begin
   Result:= 1;
   var Form:= TForm.CreateNew(nil);

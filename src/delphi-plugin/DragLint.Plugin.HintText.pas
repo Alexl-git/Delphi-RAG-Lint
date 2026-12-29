@@ -52,7 +52,7 @@ type
   strict private
     FEdit   : TEdit;
     FOldProc: TWndMethod;
-    procedure EditProc(var Message: TMessage);
+    procedure EditProc(var AMessage: TMessage);
     procedure PaintHint(pDC: HDC);
     function ShowsHint: Boolean;
   public
@@ -62,13 +62,13 @@ type
 function LinearOf(pChannel: Byte): Double;
 begin
   var Part:= pChannel / High(Byte);
-  Result:= if Part <= 0.03928 then Part / 12.92 else Power((Part + 0.055) / 1.055, 2.4);  // dl:ok magic-literal -- the sRGB curve as WCAG 2 prints it
+  Result:= if Part <= 0.03928 then Part / 12.92 else Power((Part + 0.055) / 1.055, 2.4);  // dl:ok magic-literal@b383 -- REVIEWED 2026-12-29 IDELOOK312: the sRGB curve as WCAG 2 prints it
 end;
 
 function LuminanceOf(pColor: TColor): Double;
 begin
   var Rgb: TColorRef:= ColorToRGB(pColor);
-  Result:= 0.2126 * LinearOf(GetRValue(Rgb)) + 0.7152 * LinearOf(GetGValue(Rgb)) + 0.0722 * LinearOf(GetBValue(Rgb));  // dl:ok magic-literal -- the weights of WCAG 2
+  Result:= 0.2126 * LinearOf(GetRValue(Rgb)) + 0.7152 * LinearOf(GetGValue(Rgb)) + 0.0722 * LinearOf(GetBValue(Rgb));  // dl:ok magic-literal@e660 -- REVIEWED 2026-12-29 IDELOOK312: the weights of WCAG 2
 end;
 
 function ColorContrast(pOne, pTwo: TColor): Double;
@@ -132,11 +132,11 @@ begin
   end;
 end;
 
-procedure THintPainter.EditProc(var Message: TMessage);
+procedure THintPainter.EditProc(var AMessage: TMessage);
 begin
-  FOldProc(Message);
-  if (Message.Msg <> WM_PAINT) or not ShowsHint then Exit;
-  if Message.WParam <> 0 then PaintHint(HDC(Message.WParam)) { asked to paint into a bitmap }
+  FOldProc(AMessage);
+  if (AMessage.Msg <> WM_PAINT) or not ShowsHint then Exit;
+  if AMessage.WParam <> 0 then PaintHint(HDC(AMessage.WParam)) { asked to paint into a bitmap }
   else
   begin
     var Canvas:= GetDC(FEdit.Handle);
@@ -153,7 +153,7 @@ begin
   pEdit.TextHint:= pHint;
   for var I:= 0 to pEdit.ComponentCount - 1 do
     if pEdit.Components[I] is THintPainter then Exit;
-  THintPainter.Create(pEdit); // dl:ok unfreed-object -- the edit owns it
+  THintPainter.Create(pEdit); { the edit owns it }
 end;
 
 end.
