@@ -324,6 +324,7 @@ file-read-locks-others	0	any
 filename-compare-case	0	any
 fillchar-args-swapped	0	any
 finalization-after-dependency	0	any
+findcomponent-name-not-on-form	0	any
 firedac-open-execsql-mismatch	0	any
 first-char-address	0	any
 fixed-array-counter-unchecked	0	any

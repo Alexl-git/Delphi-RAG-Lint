@@ -1057,6 +1057,7 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.UiRulesB.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.LoadedFonts.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.FontSizeRules.pas"/>
+        <DCCReference Include="..\lint\v313\DRagLint.V313.ComponentNames.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.WordingRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.ControlUse.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.FormFaults.pas"/>
