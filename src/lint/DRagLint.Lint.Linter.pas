@@ -1013,7 +1013,7 @@ end;
   .dfm files with the correct grammar -- same pattern AstChecks uses for
   tree_sitter_delphi13. }
 function tree_sitter_dfm: PTSLanguage; cdecl;
-external 'tree-sitter-dfm';
+external 'tree-sitter-dfm' delayed;
 
 function NodeText(const ANode: TTSNode; const ASource: TBytes): string;
 var

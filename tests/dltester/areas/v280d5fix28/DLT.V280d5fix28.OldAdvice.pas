@@ -240,7 +240,7 @@ procedure TDLTV280OldAdviceTest.RepairsWriteNothingNewer;
 begin
   var Folder: string:= TPath.Combine(FWork, 'repaired');
   TDirectory.Copy(TPath.Combine(FWork, 'units'), Folder);
-  Engine(['lint', Folder, '--fix', '--apply', '--library-db', 'none', '--config', TPath.Combine(FWork, 'all.json'), '--rules-dir', TDLPaths.Repo('rules')] + FOR_DELPHI_5);
+  Engine(['lint', Folder, '--fix', '--apply', '--no-compile-gate', '--library-db', 'none', '--config', TPath.Combine(FWork, 'all.json'), '--rules-dir', TDLPaths.Repo('rules')] + FOR_DELPHI_5);
   var Changed: Integer:= 0;
   var Bad: string:= '';
   for var FileName: string in TDirectory.GetFiles(Folder, '*.pas', TSearchOption.soAllDirectories) do

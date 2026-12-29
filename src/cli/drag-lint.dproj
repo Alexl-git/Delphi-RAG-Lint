@@ -1234,6 +1234,7 @@
         <DCCReference Include="DRagLint.CLI.CycleNamesakes.pas"/>
         <DCCReference Include="DRagLint.CLI.CycleOwners.pas"/>
         <DCCReference Include="DRagLint.CLI.StartWatch.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.EngineDlls.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.CmdArgs.pas"/>
         <DCCReference Include="DRagLint.CLI.UnitContext.pas"/>
         <DCCReference Include="DRagLint.CLI.OldPrograms.pas"/>
@@ -1285,6 +1286,8 @@
         <DCCReference Include="DRagLint.CLI.IndexRun.pas"/>
         <DCCReference Include="DRagLint.CLI.LintJobs.pas"/>
         <DCCReference Include="DRagLint.CLI.FixWrite.pas"/>
+        <DCCReference Include="DRagLint.CLI.LooseFix.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.CodeTokens.pas"/>
         <DCCReference Include="DRagLint.CLI.WriteFlags.pas"/>
         <DCCReference Include="DRagLint.CLI.LintRun.pas"/>
         <DCCReference Include="DRagLint.CLI.UsesVerbs.pas"/>

@@ -99,16 +99,16 @@ begin
     FWork).StdOut);
   TDLWorkDir.CopyInto(TFX.Fixture(FIX_DIR + 'redundant_not_not.pas'), FWork);
   FApply:= TFix.Rows(TDLEngine.Run(['lint', '--file', Nn, '--fix', '--fix-line', '12', '--fix-rule', RULE_NN, '--json',
-    '--apply'], FWork).StdOut);
+    '--apply', '--no-compile-gate'], FWork).StdOut);
   var Gating: string:= TDLWorkDir.CopyInto(TFX.Fixture(FIX_DIR + 'gating\gating.pas'), FWork);
-  FNoEdit:= TFix.Rows(TDLEngine.Run(['lint', '--file', Gating, '--fix', '--fix-line', '12', '--json', '--apply'],
+  FNoEdit:= TFix.Rows(TDLEngine.Run(['lint', '--file', Gating, '--fix', '--fix-line', '12', '--json', '--apply', '--no-compile-gate'],
     FWork).StdOut);
   var Dtor: string:= TPath.Combine(FWork, 'dtor.pas');
   FDtorBefore:= TFile.ReadAllText(TFX.Fixture(FIX_DIR + 'field-created-not-freed\dtor.pas')).Replace(
     'implementation'#13#10#13#10'uses'#13#10'  System.SysUtils;'#13#10, 'implementation'#13#10);
   TDLWorkDir.WriteAsciiCrlf(Dtor, FDtorBefore);
   FOffLine:= TFix.Rows(TDLEngine.Run(['lint', '--file', Dtor, '--fix', '--fix-rule', 'field-created-not-freed', '--json',
-    '--apply', '--no-backup'], FWork).StdOut);
+    '--apply', '--no-compile-gate', '--no-backup'], FWork).StdOut);
   FDtorAfter:= TFile.ReadAllText(Dtor);
 end;
 
@@ -204,7 +204,7 @@ begin
     TFile.Copy(Names[0], Tgt, True);
     var Before: string:= TFile.ReadAllText(Tgt);
     var Rows: TFixRows:= TFix.Rows(TDLEngine.Run(['lint', '--file', Tgt, '--fix', '--fix-rule', pRule, '--json', '--apply',
-      '--no-backup'], FWork).StdOut);
+      '--no-backup', '--no-compile-gate'], FWork).StdOut); { the copy has another name than its unit: it cannot be compiled }
     var Applied: Integer:= 0;
     for var R: TFixRow in Rows.Items do
       if (R.Rule = pRule) and (R.Applied = ftTrue) then

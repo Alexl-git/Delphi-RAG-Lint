@@ -115,6 +115,7 @@ uses
   , DRagLint.Lint.Autofix
   , System.StrUtils
   , DRagLint.Core.LiveDocs
+  , DRagLint.Core.CodeTokens { SpellingIn }
   , DRagLint.Core.LintBudget
   , DRagLint.Index.IndexFacts  // dl:ok uses-global-census@cfad -- REVIEWED 2026-12-24 IDXFACTS26: IXF_RESULT is the slot letter of the facts format that unit owns; nothing to move
   ;
@@ -1639,7 +1640,7 @@ begin
           begin
             EmitAt(Pair.Value, RULE_NIL_CHECK,
               Format('%s is dereferenced earlier in this block and only then tested against nil -- either the use is too early or the check is redundant',
-                [Pair.Key]), 'warning');
+                [SpellingIn(Txt(Pair.Value), Pair.Key)]), 'warning');
             Break;
           end;
       end;

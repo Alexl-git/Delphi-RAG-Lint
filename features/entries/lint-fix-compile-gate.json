@@ -81,7 +81,7 @@
           "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
         }
       ],
-      "help": ["  drag-lint lint  --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--project <X.dproj> [--compile-gate | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]   (AUTOFIX one file; --apply keeps a .bak beside each file it writes unless --no-backup)"]
+      "help": ["  drag-lint lint  --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--project <X.dproj> [--compile-gate | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]   (AUTOFIX one file; --apply keeps a .bak beside each file it writes, unless a build proved the change or with --no-backup)"]
     }
   ],
   "audience": "both",
@@ -113,9 +113,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-23",
+    "date": "2026-12-28",
     "by": "ENGINE",
-    "build": "2.4.0",
-    "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
+    "build": "2.11.0",
+    "surfaceHash": "2e78e1f62db9591ff4a2af5e761a5515114da3cb7ba861a0230b30339d4bfe4e"
   }
 }

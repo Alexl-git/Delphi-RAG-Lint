@@ -158,7 +158,7 @@ begin
       for var Tok: string in TFile.ReadAllText(XaPath).Trim.Split([' ', #9, #13, #10], TStringSplitOptions.ExcludeEmpty) do
         Extra:= Extra + [Tok];
 
-    var Raw: string:= TDLEngine.Run(TFix.Args(['lint', '--file', Copy, '--fix', '--fix-rule', Id, '--json', '--apply',
+    var Raw: string:= TDLEngine.Run(TFix.Args(['lint', '--file', Copy, '--fix', '--fix-rule', Id, '--json', '--apply', '--no-compile-gate',
       '--no-backup'], Extra), Work).StdOut;
     var Rows: TFixRows:= TFix.Rows(Raw);
     var Applied: Integer:= 0;
@@ -174,7 +174,7 @@ begin
     // fresh-path copy DTEST1b needed while the in-process engine held state from the first fix)
     var Again: string:= Copy;
     var Before: TArray<Byte>:= TFix.Bytes(Again);
-    var Txt: string:= TDLEngine.Run(TFix.Args(['lint', '--file', Again, '--fix', '--fix-rule', Id, '--apply', '--no-backup'], Extra),
+    var Txt: string:= TDLEngine.Run(TFix.Args(['lint', '--file', Again, '--fix', '--fix-rule', Id, '--apply', '--no-compile-gate', '--no-backup'], Extra),
       Work).Both;
     Assert.IsTrue(Txt.Contains('autofix: no fixable findings'), pCase + ': second run is a no-op: ' + Txt.Trim);
     var After: TArray<Byte>:= TFix.Bytes(Again);

@@ -7,6 +7,7 @@ program dl_field_repo;
   dl-field-repo-std.dpr. The console window is released at start unless --selftest runs. }
 
 uses
+  DRagLint.Core.EngineDlls in '..\..\core\DRagLint.Core.EngineDlls.pas', { MSG312: no box of Windows about a damaged DLL }
   DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
   DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas',
   Vcl.Forms,

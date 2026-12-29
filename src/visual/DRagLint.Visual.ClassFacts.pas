@@ -115,12 +115,6 @@ type
     Role: TVisualRole;
   end;
 
-  TStandardClass = record
-    ClsName: string;
-    Above: string; { the ancestors, nearest first }
-    Props: string; { name=default, .. }
-  end;
-
 const
   TABLE_FILE = 'visual-classes.json';
   WINDOWED_ROOT = 'TWinControl';
@@ -168,58 +162,6 @@ const
     (ClsName: 'TcxCustomGroupBox'; Role: vrGroup),
     (ClsName: 'TcxCustomTabControl'; Role: vrPages),
     (ClsName: 'TcxTabSheet'; Role: vrPage));
-  { The VCL classes of nearly every form, for a check without a library index: class, ancestors, published properties with their defaults. Delphi 5 to 13 agree on these. }
-  STANDARD: array[0..24] of TStandardClass = (
-    (ClsName: 'TLabel'; Above: 'TCustomLabel,TGraphicControl,TControl';
-      Props: 'AutoSize=True,WordWrap=False,Caption=,Layout=tlTop,Alignment=taLeftJustify,ShowAccelChar=True'),
-    (ClsName: 'TDBText'; Above: 'TCustomLabel,TGraphicControl,TControl';
-      Props: 'AutoSize=False,WordWrap=False'),
-    (ClsName: 'TStaticText'; Above: 'TCustomStaticText,TWinControl,TControl';
-      Props: 'AutoSize=True,BorderStyle=sbsNone,Caption='),
-    (ClsName: 'TButton'; Above: 'TCustomButton,TButtonControl,TWinControl,TControl';
-      Props: 'Caption='),
-    (ClsName: 'TBitBtn'; Above: 'TCustomBitBtn,TCustomButton,TButtonControl,TWinControl,TControl';
-      Props: 'Caption='),
-    (ClsName: 'TSpeedButton'; Above: 'TCustomSpeedButton,TGraphicControl,TControl';
-      Props: 'Caption='),
-    (ClsName: 'TCheckBox'; Above: 'TCustomCheckBox,TButtonControl,TWinControl,TControl';
-      Props: 'Caption=,Alignment=taRightJustify'),
-    (ClsName: 'TRadioButton'; Above: 'TButtonControl,TWinControl,TControl';
-      Props: 'Caption=,Alignment=taRightJustify'),
-    (ClsName: 'TDBCheckBox'; Above: 'TCustomCheckBox,TButtonControl,TWinControl,TControl';
-      Props: 'Caption=,Alignment=taRightJustify'),
-    (ClsName: 'TGroupBox'; Above: 'TCustomGroupBox,TCustomControl,TWinControl,TControl';
-      Props: 'Caption='),
-    (ClsName: 'TRadioGroup'; Above: 'TCustomRadioGroup,TCustomGroupBox,TCustomControl,TWinControl,TControl';
-      Props: 'Caption='),
-    (ClsName: 'TPanel'; Above: 'TCustomPanel,TCustomControl,TWinControl,TControl';
-      Props: 'AutoSize=False,BevelInner=bvNone,BevelOuter=bvRaised,BevelWidth=1,BorderWidth=0,BorderStyle=bsNone,Caption='),
-    (ClsName: 'TEdit'; Above: 'TCustomEdit,TWinControl,TControl';
-      Props: 'AutoSize=True,BorderStyle=bsSingle'),
-    (ClsName: 'TMaskEdit'; Above: 'TCustomMaskEdit,TCustomEdit,TWinControl,TControl';
-      Props: 'AutoSize=True,BorderStyle=bsSingle'),
-    (ClsName: 'TDBEdit'; Above: 'TCustomMaskEdit,TCustomEdit,TWinControl,TControl';
-      Props: 'AutoSize=True,BorderStyle=bsSingle'),
-    (ClsName: 'TMemo'; Above: 'TCustomMemo,TCustomEdit,TWinControl,TControl';
-      Props: 'BorderStyle=bsSingle'),
-    (ClsName: 'TDBMemo'; Above: 'TCustomMemo,TCustomEdit,TWinControl,TControl';
-      Props: 'BorderStyle=bsSingle'),
-    (ClsName: 'TComboBox'; Above: 'TCustomComboBox,TCustomCombo,TWinControl,TControl';
-      Props: ''),
-    (ClsName: 'TDBComboBox'; Above: 'TCustomComboBox,TCustomCombo,TWinControl,TControl';
-      Props: ''),
-    (ClsName: 'TListBox'; Above: 'TCustomListBox,TWinControl,TControl';
-      Props: 'BorderStyle=bsSingle'),
-    (ClsName: 'TDBGrid'; Above: 'TCustomDBGrid,TWinControl,TControl';
-      Props: 'BorderStyle=bsSingle'),
-    (ClsName: 'TPageControl'; Above: 'TCustomTabControl,TWinControl,TControl';
-      Props: ''),
-    (ClsName: 'TTabSheet'; Above: 'TWinControl,TControl';
-      Props: ''),
-    (ClsName: 'TBevel'; Above: 'TGraphicControl,TControl';
-      Props: ''),
-    (ClsName: 'TShape'; Above: 'TGraphicControl,TControl';
-      Props: ''));
   { The words of the table, in the order of TVisualRole. }
   ROLE_WORDS: array[TVisualRole] of string = ('opaque', 'non-visual', 'form', 'label', 'static-text', 'data-text', 'edit', 'button',
     'check', 'group', 'panel', 'pages', 'page', 'scroll', 'layout', 'repeater', 'bar', 'decoration', 'report', 'windowed', 'graphic');
@@ -465,27 +407,35 @@ begin
   end;
 end;
 
-{ The class without an index: one of STANDARD, or only its name. }
+{ The names from pClass up, as the list of the standard classes has them. }
+function StandardNames(const pClass: string): TArray<string>;
+begin
+  Result:= nil;
+  var Name: string:= pClass;
+  while Name <> '' do
+  begin
+    Result:= Result + [Name];
+    Name:= StandardAncestor(Name);
+  end;
+end;
+
+{ The class without an index: one of the classes of nearly every form, whose properties are known too, or only its name. }
 function ChainAlone(const pClass: string): TDfmClassChain;
 begin
   Result:= Default(TDfmClassChain);
   Result.Names:= [pClass];
-  for var Row in STANDARD do
-    if SameText(Row.ClsName, pClass) then
-    begin
-      Result.Names:= Result.Names + Row.Above.Split([',']);
-      Result.Known:= True;
-      for var Part in Row.Props.Split([','], TStringSplitOptions.ExcludeEmpty) do
-      begin
-        var Prop:= Default(TDfmPublished);
-        Prop.Path:= Part.Substring(0, Part.IndexOf('='));
-        Prop.DefaultText:= Part.Substring(Part.IndexOf('=') + 1);
-        Result.PublishedProps:= Result.PublishedProps + [Prop];
-      end;
-      Exit;
-    end;
+  var Props: string;
+  if not StandardProps(pClass, Props) then Exit;
+  Result.Names:= StandardNames(pClass);
+  Result.Known:= True;
+  for var Part: string in Props.Split([','], TStringSplitOptions.ExcludeEmpty) do
+  begin
+    var Prop: TDfmPublished:= Default(TDfmPublished);
+    Prop.Path:= Part.Substring(0, Part.IndexOf('='));
+    Prop.DefaultText:= Part.Substring(Part.IndexOf('=') + 1);
+    Result.PublishedProps:= Result.PublishedProps + [Prop];
+  end;
 end;
-
 { Follows a chain that ends at a class no index has, when that is a component of Delphi. }
 procedure AddStandardAncestors(var pChain: TDfmClassChain);
 begin
@@ -494,11 +444,7 @@ begin
   var Parent: string:= StandardAncestor(Name);
   if Parent = '' then Exit;
   if pChain.Missing <> '' then pChain.Names:= pChain.Names + [Name.Substring(Name.LastIndexOf('.') + 1)];
-  while Parent <> '' do
-  begin
-    pChain.Names:= pChain.Names + [Parent];
-    Parent:= StandardAncestor(Parent);
-  end;
+  pChain.Names:= pChain.Names + StandardNames(Parent);
   pChain.Known  := True;
   pChain.Missing:= '';
 end;

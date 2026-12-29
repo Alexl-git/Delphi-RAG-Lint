@@ -285,11 +285,12 @@ begin
   Writeln('                               [--stand-in-for <realpath>]  (analyse <path>''s TEXT as though it were <realpath>:');
   Writeln('                               for editor buffers snapshotted to a temp file -- fixes store membership, file id,');
   Writeln('                               unit-name and the reported path)');
+  Writeln('                               2.12: lint <form.dfm> also reports what the rules of its unit find in the form file; repair with lint <unit.pas> --fix.');
   Writeln('  drag-lint lint  --project <file.dproj> [--build-config <name>] [--rule unit-not-in-dpr|unit-not-in-library|help] [--json]');
-  Writeln('  drag-lint lint  --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--diff]   (AUTOFIX one file; --apply keeps a .bak beside each file it writes unless --no-backup)');
+  Writeln('  drag-lint lint  --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--diff]   (AUTOFIX one file; --apply keeps a .bak beside each file it writes, unless a build proved the change or with --no-backup)');
   Writeln('                               DRY RUN WITHOUT --apply: it reports what it would change and writes no source file.');
   Writeln('                               2.4 TIERS: every fix is certain (a batch --apply writes it), possible (a named net -- rtti-mapped, name-in-string, cross-project-referenced, arm-evaluation, ... -- could not prove it; never batch-written) or suggestion (raise-bare-exception, concat-in-loop, mutable-global-variable: advice only); --json rows carry fix_tier / possible_reason / superseded_by / suggestion; --diff prints the certain edits as a unified diff plus the possible rows (reason + the command that carries its own proof) and writes nothing');
-  Writeln('                               --fix-line + --fix-rule together narrow the fix to ONE finding; omit both to');
+  Writeln('                               --fix-line + --fix-rule together narrow the fix to ONE finding (one rule; a list or an unknown id: exit 2, several rules: --rule a,b); omit both to');
   Writeln('                               apply every fixable finding in the file. Only rules whose catalog entry has');
   Writeln('                               "fixable": true are ever applied -- see `drag-lint rules --json`.');
   Writeln('                               --fix-naming: kept for compatibility, a no-op since 1.37.0 -- every fix, the naming renames (across');
@@ -600,7 +601,7 @@ begin
   Writeln('    --format sarif            emit SARIF 2.1.0 (in addition to text|json)');
   Writeln('    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).');
   Writeln('                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.');
-  Writeln('    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)');
+  Writeln('    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then, only when no project is known, the working folder; lint-all says which it took)');
   Writeln('    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)');
   Writeln('    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), style (2.11: the ten rules of style that were on by default until 2.10), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins');
   Writeln('    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project''s ProjectVersion (index --all: each section''s own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)');
@@ -641,6 +642,7 @@ begin
   Writeln('                               banner and exit 0. Until 2026-08-28 every one of those FATALed with exit 3.');
   Writeln('                               Only menu-tree and menu-drift print help of their own; one banner answers every other verb.');
   Writeln('  Exit reason: an unknown verb (2), unknown flag (3) or stale index (3) also says WHY -- stderr line error[<reason>]:, or with --json a stderr object {"error":"<reason>"}.');
+  Writeln('  Exit 10: a DLL of the program (tree-sitter, a grammar, sqlite3) is missing, damaged or of the wrong kind; stderr names the file.');
   Writeln('');
   Writeln('  drag-lint menu-tree --project <X.dproj> --db <file.sqlite> [--root <QName>] [--with-dfm] [--format text|json|paths] [--json] [--output <f>]   (the menu tree a program BUILDS IN CODE, read statically: helpers recognised by body, click wrappers, callbacks, const-array / case captions; a caption it cannot evaluate is a dynamic node + a note; --with-dfm adds the .dfm menus (DevExpress bars / ribbon / backstage / bar popups, VCL TMainMenu / TPopupMenu) as roots with the code-added links grafted in; exit 0 ran, 2 usage/setup, 3 stale index)');
   Writeln('  drag-lint menu-drift --project <X.dproj> --db <file.sqlite> --registry <features dir> [--with-dfm] [--format text|json] [--json] [--output <f>]   (the code-built menu tree (+ the .dfm menus with --with-dfm) vs the registry''s ide-menu PATHS and app-menu (form, path) surfaces -- an app-menu surface implies --with-dfm; --registry defaults to <project>\_D-RAG\menu-registry: MISSING (renamed? hint), MOVED (now at), UNREGISTERED (skeleton surface), NOTE; exit 0 no drift, 1 drift, 2 usage/setup, 3 stale index)');
@@ -1666,11 +1668,12 @@ begin
     Writeln('                               [--stand-in-for <realpath>]  (analyse <path>''s TEXT as though it were <realpath>:');
     Writeln('                               for editor buffers snapshotted to a temp file -- fixes store membership, file id,');
     Writeln('                               unit-name and the reported path)');
+    Writeln('                               2.12: lint <form.dfm> also reports what the rules of its unit find in the form file; repair with lint <unit.pas> --fix.');
     Writeln('  drag-lint lint  --project <file.dproj> [--build-config <name>] [--rule unit-not-in-dpr|unit-not-in-library|help] [--json]');
-    Writeln('  drag-lint lint  --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--diff]   (AUTOFIX one file; --apply keeps a .bak beside each file it writes unless --no-backup)');
+    Writeln('  drag-lint lint  --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--diff]   (AUTOFIX one file; --apply keeps a .bak beside each file it writes, unless a build proved the change or with --no-backup)');
     Writeln('                               DRY RUN WITHOUT --apply: it reports what it would change and writes no source file.');
     Writeln('                               2.4 TIERS: every fix is certain (a batch --apply writes it), possible (a named net -- rtti-mapped, name-in-string, cross-project-referenced, arm-evaluation, ... -- could not prove it; never batch-written) or suggestion (raise-bare-exception, concat-in-loop, mutable-global-variable: advice only); --json rows carry fix_tier / possible_reason / superseded_by / suggestion; --diff prints the certain edits as a unified diff plus the possible rows (reason + the command that carries its own proof) and writes nothing');
-    Writeln('                               --fix-line + --fix-rule together narrow the fix to ONE finding; omit both to');
+    Writeln('                               --fix-line + --fix-rule together narrow the fix to ONE finding (one rule; a list or an unknown id: exit 2, several rules: --rule a,b); omit both to');
     Writeln('                               apply every fixable finding in the file. Only rules whose catalog entry has');
     Writeln('                               "fixable": true are ever applied -- see `drag-lint rules --json`.');
     Writeln('                               --fix-naming: kept for compatibility, a no-op since 1.37.0 -- every fix, the naming renames (across');
@@ -2326,7 +2329,7 @@ begin
     Writeln('    --format sarif            emit SARIF 2.1.0 (in addition to text|json)');
     Writeln('    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).');
     Writeln('                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.');
-    Writeln('    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)');
+    Writeln('    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then, only when no project is known, the working folder; lint-all says which it took)');
     Writeln('    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)');
     Writeln('    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), style (2.11: the ten rules of style that were on by default until 2.10), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins');
     Writeln('    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project''s ProjectVersion (index --all: each section''s own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)');
@@ -2395,6 +2398,7 @@ begin
     Writeln('                               banner and exit 0. Until 2026-08-28 every one of those FATALed with exit 3.');
     Writeln('                               Only menu-tree and menu-drift print help of their own; one banner answers every other verb.');
     Writeln('  Exit reason: an unknown verb (2), unknown flag (3) or stale index (3) also says WHY -- stderr line error[<reason>]:, or with --json a stderr object {"error":"<reason>"}.');
+    Writeln('  Exit 10: a DLL of the program (tree-sitter, a grammar, sqlite3) is missing, damaged or of the wrong kind; stderr names the file.');
     Writeln('');
     Exit;
   end;

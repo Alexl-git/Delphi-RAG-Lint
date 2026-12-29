@@ -92,13 +92,13 @@ begin
   var Stored: string:= TT2e.Eng(['sql', '--db', Db, '--query', 'select path from files where path like ''%ULook.pas''']).Both;
   FO.Rec('DatabaseHoldsShortSpelling', Stored.Contains('~'), Stored);
   var LongNote: string:= NoteFor(TPath.Combine(LongDir, 'ULook.pas'), Db);
-  FO.Rec('LongPathRunsStoreBacked', LongNote.Contains('project rules ran for this file') and not LongNote.Contains('no index covers this file'), LongNote);
+  FO.Rec('LongPathRunsStoreBacked', LongNote.Contains('project rules ran for this file') and not LongNote.Contains('does not hold this file'), LongNote);
   var ShortNote: string:= NoteFor(TPath.Combine(ShortDir, 'ULook.pas'), Db);
   FO.Rec('ShortPathRunsStoreBacked', ShortNote.Contains('project rules ran for this file'), ShortNote);
   var Other: string:= TPath.Combine(LongDir, 'Unindexed.pas');
   TT2e.Put(Other, 'unit Unindexed;' + #10 + #10 + 'interface' + #10 + #10 + 'implementation' + #10 + #10 + 'end.' + #10);
   var O4: string:= NoteFor(Other, Db);
-  FO.Rec('UnindexedFileNotCovered', O4.Contains('no index covers this file'), O4);
+  FO.Rec('UnindexedFileNotCovered', O4.Contains('does not hold this file'), O4);
 end;
 
 procedure TDLT2fFileLookup8dot3Test.TearDownFixture;

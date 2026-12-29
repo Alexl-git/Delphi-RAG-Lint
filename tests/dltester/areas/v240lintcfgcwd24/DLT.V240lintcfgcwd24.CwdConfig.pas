@@ -39,9 +39,15 @@ type
     [Test] procedure IndexedProjectConfigBeatsCwdConfig;
     /// <summary>Control: an explicit --config naming the CWD's config wins over the indexed project's.</summary>
     [Test] procedure ExplicitConfigBeatsIndexedProject;
-    /// <summary>Control: with no project config anywhere, the CWD's config still applies (the documented last
-    /// fallback), and a neutral CWD runs on the defaults.</summary>
-    [Test] procedure NoProjectConfigFallsBackToCwd;
+    /// <summary>A project without a config of its own has the default rules wherever the command is started: the CWD's config is not
+    /// used, and one line of lint-all names it (2.12).</summary>
+    [Test] procedure ProjectWithoutConfigHasDefaults;
+    /// <summary>The line of lint-all names the config it took, and the profile with the one who named it.</summary>
+    [Test] procedure LineNamesConfigAndProfile;
+    /// <summary>A project file without an index is walked up: the config above its folder counts.</summary>
+    [Test] procedure ConfigAboveProjectFileIsFound;
+    /// <summary>Control: an index of a folder belongs to no project, so the CWD's config still applies.</summary>
+    [Test] procedure FolderIndexFallsBackToCwd;
     /// <summary>The LSP's config discovery walks up from the file only: a CWD config is never its answer.</summary>
     [Test] procedure LspDiscoveryNeverAnswersTheCwd;
     /// <summary>ParentDirOrEmpty ends a walk at a drive root and a UNC share root and never answers a bare drive.</summary>
@@ -141,18 +147,52 @@ begin
   Assert.Contains(R.Out, RULE + ':', '--config names a config that leaves ' + RULE + ' on: ' + R.Out);
 end;
 
-procedure TDLV240lintcfgcwd24CwdConfigTest.NoProjectConfigFallsBackToCwd;
+procedure TDLV240lintcfgcwd24CwdConfigTest.ProjectWithoutConfigHasDefaults;
 begin
   TFile.Delete(FFx.P('proj\' + CFG_NAME));
+  FFx.Put('cwd\' + CFG_NAME, CWD_CFG_DISABLES);
   FFx.Cwd:= FFx.P('neutral');
   var Neutral: TC4Res:= LintAll([]);
-  Assert.Contains(Neutral.Out, RULE + ':', 'positive control: no config anywhere, ' + RULE + ' fires: ' + Neutral.Out);
-  FFx.Put('cwd\' + CFG_NAME, CWD_CFG_DISABLES);
+  Assert.Contains(Neutral.Out, RULE + ':', 'positive control: ' + RULE + ' fires: ' + Neutral.Out);
+  Assert.Contains(Neutral.Out, 'lint-all: settings: the default rules', 'the line: ' + Neutral.Out);
   FFx.Cwd:= FFx.P('cwd');
   var R: TC4Res:= LintAll([]);
-  Assert.DoesNotContain(R.Out, RULE + ':', 'no project config: the CWD config (disables ' + RULE + ') applies: ' + R.Out);
+  Assert.Contains(R.Out, RULE + ':', 'the config of the CWD is not the project''s: ' + R.Out);
+  Assert.Contains(R.Out, 'Not used: ' + FFx.P('cwd\' + CFG_NAME), 'the config left aside is named: ' + R.Out);
 end;
 
+procedure TDLV240lintcfgcwd24CwdConfigTest.LineNamesConfigAndProfile;
+begin
+  FFx.Put('proj\' + CFG_NAME, '{ "profiles": { "mine": { "disabled": ["todo-comment"] } } }');
+  FFx.Cwd:= FFx.P('neutral');
+  var R: TC4Res:= LintAll(['--profile', 'mine']);
+  Assert.Contains(R.Out, 'lint-all: settings: ' + FFx.P('proj\' + CFG_NAME) + ', profile mine (--profile)', R.Out);
+end;
+
+procedure TDLV240lintcfgcwd24CwdConfigTest.ConfigAboveProjectFileIsFound;
+begin
+  TFile.Delete(FFx.P('proj\' + CFG_NAME));
+  FFx.Put(CFG_NAME, PROJ_CFG);
+  FFx.Cwd:= FFx.P('neutral');
+  var R: TC4Res:= LintAll(['--project', FFx.P('proj\PCfg.dpr')]);
+  Assert.Contains(R.Out, 'settings: ' + FFx.P(CFG_NAME), R.Out);
+  Assert.DoesNotContain(R.Out, RULE + ':', 'the config above the project disables ' + RULE + ': ' + R.Out);
+end;
+
+procedure TDLV240lintcfgcwd24CwdConfigTest.FolderIndexFallsBackToCwd;
+begin
+  FFx.Put('folder\Lone.pas', 'unit Lone;'#13#10'interface'#13#10'implementation'#13#10'// TODO tidy this'#13#10'end.'#13#10);
+  var Ix: TC4Res:= FFx.Run(['index', FFx.P('folder'), '--db', FFx.P('copy\Folder.sqlite')]);
+  Assert.AreEqual(0, Ix.Code, 'index of the folder: ' + Ix.Out);
+  FFx.Put('cwd\' + CFG_NAME, PROJ_CFG);
+  FFx.Cwd:= FFx.P('cwd');
+  var R: TC4Res:= FFx.Run(['lint-all', '--db', FFx.P('copy\Folder.sqlite'), '--library-db', 'none', '--enable', RULE]);
+  Assert.Contains(R.Out, 'settings: ' + FFx.P('cwd\' + CFG_NAME), R.Out);
+  Assert.DoesNotContain(R.Out, RULE + ':', 'and it is applied: ' + R.Out);
+  FFx.Cwd:= FFx.P('neutral');
+  R:= FFx.Run(['lint-all', '--db', FFx.P('copy\Folder.sqlite'), '--library-db', 'none', '--enable', RULE]);
+  Assert.Contains(R.Out, RULE + ':', 'positive control, a folder without a config: ' + R.Out);
+end;
 procedure TDLV240lintcfgcwd24CwdConfigTest.LspDiscoveryNeverAnswersTheCwd;
 begin
   FFx.Put('cwd\' + CFG_NAME, CWD_CFG_DISABLES);

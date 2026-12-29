@@ -54,6 +54,7 @@ uses
   DRagLint.Core.PascalText in '..\src\core\DRagLint.Core.PascalText.pas',
   DRagLint.Core.StudioEnv in '..\src\core\DRagLint.Core.StudioEnv.pas',
   DRagLint.Core.TextBlocks in '..\src\core\DRagLint.Core.TextBlocks.pas',
+  DRagLint.Core.CodeTokens in '..\src\core\DRagLint.Core.CodeTokens.pas',
   DRagLint.Core.UsesInsert in '..\src\core\DRagLint.Core.UsesInsert.pas',
   DRagLint.Core.Versions in '..\src\core\DRagLint.Core.Versions.pas',
   DRagLint.Project.Coherence in '..\src\core\DRagLint.Project.Coherence.pas',

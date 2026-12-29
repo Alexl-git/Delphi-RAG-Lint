@@ -100,6 +100,8 @@ Only rules marked fixable are applied; 166 of the 876 rules are fixable
 ## What it needs
 
 No index required -- `lint --in` works on a single file.
+Without an index the unit is compiled by itself before and after the repairs; a repair
+that breaks it is not written. See [fixer compile gate](fixer-compile-gate).
 
 ## Example
 

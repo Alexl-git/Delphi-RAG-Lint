@@ -1202,6 +1202,7 @@ uses
   DRagLint.V220.TypeOnlyFacts, { 2.2 LSPS4: DelphiLSP types for with-targets the index cannot type }
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Core.TextBlocks,
+  DRagLint.Core.CodeTokens, { SpellingIn }
   DRagLint.Diagnostics.TextOrigin, { FPFIX26-6: string comparisons that are exact by construction }
   DRagLint.Diagnostics.FreedUse, { 2.7 RULEFIX27: use-after-free }
   DRagLint.Analysis.UnitNames, { 2.7 RULEFIX27: with-hides-outer-symbol }
@@ -1215,7 +1216,7 @@ uses
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
 
 function tree_sitter_delphi13: PTSLanguage; cdecl;
-external 'tree-sitter-delphi13';
+external 'tree-sitter-delphi13' delayed;
 
 const
   { Recorded in the per-file TypeMap when a name is declared with two DIFFERENT
@@ -5798,7 +5799,7 @@ var
       F:= Default(TLintFinding);
       F.RuleId  := 'unprotected-object-free';
       F.Severity:= 'warning';
-      F.Message := Format('Object %s is created and freed without try-finally -- it leaks if code in between raises; wrap creation and use in try..finally', [V]);
+      F.Message := Format('Object %s is created and freed without try-finally -- it leaks if code in between raises; wrap creation and use in try..finally', [SpellingIn(NodeStr(N), V)]);
       F.FilePath:= AFile;
       F.StartLine:= Integer(P.Row   ) + 1;
       F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }

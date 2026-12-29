@@ -277,7 +277,7 @@ function DoFindCallersByReceiverType(const AArgs: TArgs; const APaths: TArray<st
 
 /// <summary>Builds the effective TLintConfig for a command: discovers the config
 /// file (--config; else lint.config of the project settings; else beside --project; else the nearest one above
-/// the file / the --db; else above the project the --db was indexed from; LAST the CWD), applies the named --profile,
+/// the file / the --db; else above the project the --db was indexed from; LAST the CWD, only when no project is known), applies the named --profile,
 /// and composes --disable/--enable from the command line.</summary>
 /// <exception cref="EUnknownProfile">The profile that --profile, the project setting lint.profile or the config's "profile" key names does not exist.</exception>
 function LoadLintConfig(const AArgs: TArgs): TLintConfig;
@@ -1083,8 +1083,12 @@ begin
     if (Path = '') and (AArgs.DbPath <> '') then Path:= ConfigAboveAnchor(AArgs.DbPath);
   end;
 
+  { MSG312: a project given without an index is walked up as well, as an index is; its settings may stand at the root of the repository }
+  if Path = '' then Path:= ConfigAboveAnchor(AArgs.ProjectPath);
   Path:= ConfigPathOr(Path, AArgs.ProjectPath, AArgs.DbPath);
-  if (Path = '') and TFile.Exists('drag-lint-lint.json') then Path:= 'drag-lint-lint.json';
+  { MSG312: the working folder answers only for a run without a known project. Before, a project without settings of its own had another
+    number of findings in every folder the command was started in (1,382 or 3,338 for one index). }
+  if Path = '' then Path:= ConfigOfWorkingFolder(AArgs.ProjectPath, AArgs.DbPath);
   NoteNoLintConfig(Path, AArgs.ProjectPath, AnchorDb);
   Result:= TLintConfig.Load(Path, Profile);
   { 2.10 LEGACY300: the config's own "profile" key, below --profile and the project setting lint.profile }
@@ -1101,6 +1105,7 @@ begin
       profile of the same name wins, as for the compliance profiles }
     if not Result.ApplyHouseProfile(HouseProfilesPath(AArgs), Profile) then
       raise EUnknownProfile.Create(Result.UnknownProfileText(Profile, ProfileSource, HouseProfilesPath(AArgs)));
+  NoteLintSettings(Path, Profile, ProfileSource);
   if AArgs.Disable <> '' then Result.AddDisabled(AArgs.Disable.Split([',', ' ', ';']));
   if AArgs.Enable  <> '' then Result.AddEnabled (AArgs.Enable .Split([',', ' ', ';']));
   { --fix-rule names its rule as --enable does: a rule that is off by default would have no finding to fix. A disabled one stays silent. }
@@ -1887,6 +1892,8 @@ begin
       Spring4D from source (Source at -U position 8, its DCUs at 110). }
     Folders:= if ProjFull <> '' then Resolver.ResolveCompilePaths(ProjFull, PlatDir)
       else Resolver.ResolveLibraryPaths;
+    { without a project the units beside the original are its neighbours; dcc finds those of the copy only }
+    if (ProjFull = '') and (ShadowFull <> '') and (UnitFull <> '') then Folders:= [ExcludeTrailingPathDelimiter(ExtractFilePath(UnitFull))] + Folders;
   finally
     Resolver.Free;
   end;
@@ -1997,7 +2004,8 @@ begin
       Built from the SAME filtered list, so the cloud roots that stalled dcc for
       13 minutes when -I was first attempted cannot return through this door. }
     for P in Keep do
-      IncPath:= if IncPath = '' then P else IncPath + ';' + P;
+      { MSG312: dcc cuts the message of an include file with a long folder too }
+      IncPath:= if IncPath = '' then ShortDirIfLong(P, Shortened) else IncPath + ';' + ShortDirIfLong(P, Shortened);
   finally
     Keep.Free;
   end;

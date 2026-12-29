@@ -128,6 +128,7 @@ contains
   DRagLint.Core.UsesInsert in '..\core\DRagLint.Core.UsesInsert.pas',
   DragLint.Plugin.MissingUses in 'DragLint.Plugin.MissingUses.pas',
   DRagLint.Core.JobObject in '..\core\DRagLint.Core.JobObject.pas',
+  DRagLint.Core.StallJudge in '..\core\DRagLint.Core.StallJudge.pas',
   DRagLint.Core.GhostText in '..\core\DRagLint.Core.GhostText.pas',
   DRagLint.Core.ThreadJoin in '..\core\DRagLint.Core.ThreadJoin.pas',
   DRagLint.Core.EngineHold in '..\core\DRagLint.Core.EngineHold.pas',

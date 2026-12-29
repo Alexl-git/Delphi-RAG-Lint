@@ -2054,7 +2054,7 @@ end;
   dependencies of this exe via the indexer/linter, so this adds no new deploy
   requirement. }
 function tree_sitter_dfm: PTSLanguage; cdecl;
-external 'tree-sitter-dfm';
+external 'tree-sitter-dfm' delayed;
 
 const
   CLI_VERB_COUNT = 62; // informational only, not load-bearing; approximate verb count

@@ -6476,7 +6476,7 @@ uses
   ParseCache gives: DRagLint.Parser.Delphi13 exports the same import from its
   interface, and a second interface export would make any unit using both pick
   whichever came last in its uses clause. }
-function TreeSitterDelphi13: PTSLanguage; cdecl; external 'tree-sitter-delphi13' name 'tree_sitter_delphi13';
+function TreeSitterDelphi13: PTSLanguage; cdecl; external 'tree-sitter-delphi13' name 'tree_sitter_delphi13' delayed;
 
 const
   // The set of type-defining kinds a receiver can be typed to.

@@ -78,7 +78,7 @@ begin
       Fx.OutOnly:= True;
       var R: TC4Res:= Fx.Run(['lint', Tgt, '--enable', 'boolean-assign-if', '--json']);
       FRec.Add(C_CTL, C4Cnt(R.Out, RULE_RX) = 4, 'count ' + C4Cnt(R.Out, RULE_RX).ToString);  // dl:ok magic-literal@3058 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
-      Fx.Run(['lint', '--file', Tgt, '--fix', '--apply', '--no-backup', '--enable', 'boolean-assign-if']);
+      Fx.Run(['lint', '--file', Tgt, '--fix', '--apply', '--no-compile-gate', '--no-backup', '--enable', 'boolean-assign-if']);
       var Got: string:= Lf(TFile.ReadAllText(Tgt));
       var Want: string:= Lf(TFile.ReadAllText(Fx.P('fx\basic.fixed.pas')));
       FRec.Add(C_BYTES, Got = Want, 'fixed bytes differ from basic.fixed.pas');

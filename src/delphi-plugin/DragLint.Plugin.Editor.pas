@@ -745,6 +745,7 @@ uses
   , DragLint.Plugin.HoverSignature { v(property type): pure header-signature composer }
   , DRagLint.Core.GhostText        { v1.7 B3: the completion endpoint KAI calls }
   , DRagLint.Core.EngineHold       { the sentinel that lets a build reclaim the engine }
+  , DRagLint.Core.StallJudge       { MSG312: STARVED_NOTE }
   , DragLint.Plugin.DiagnosticCache
   , DragLint.Plugin.EditViewNotifier
   , DragLint.Plugin.CodeLensCache  { SetCallerCountsHook -- the LSP fast path }
@@ -1166,14 +1167,16 @@ begin
     any time a user waits for. The next call gets a fresh server. }
   if (GLspClient <> nil) and (GLspClient.State in [dlsStarting, dlsConnected]) and GLspClient.IsStuck then
   begin
-    DebugLog(Format('EnsureLspClient: engine silent > %d ms with %d request(s) outstanding -- restarting it',
-      [GLspClient.StuckAfterMs, GLspClient.OutstandingCount]));
+    var Why: string:= if GLspClient.StallText = '' then '' else ' (' + GLspClient.StallText + ')';
+    DebugLog(Format('EnsureLspClient: engine silent > %d ms with %d request(s) outstanding -- restarting it%s',
+      [GLspClient.StuckAfterMs, GLspClient.OutstandingCount, Why]));
     try GLspClient.Stop; except { a stuck server must not raise on teardown } end;
     FreeAndNil(GLspClient);
     GLspRetryAfter:= 0;
-    SetDragLintNote('drag-lint: engine was stuck -- restarted');
+    SetDragLintNote('drag-lint: engine was stuck -- restarted' + Why);
     UpdateLspStatusIndicator;
-  end;
+  end
+  else if (GLspClient <> nil) and GLspClient.IsStarved then SetDragLintNote('drag-lint: ' + STARVED_NOTE);
 
   { ANOTHER PROJECT (1.70 row d). The --db list is fixed when the server starts; a server
     started for the project open before kept answering from that project's index. A project
@@ -1192,6 +1195,8 @@ begin
   begin
     DebugLog('EnsureLspClient: existing client is NOT alive -- disposing; retry in '
       + IntToStr(LSP_RETRY_SECONDS) + 's');
+    { MSG312: a damaged installation is said where the user looks; the log alone left him with a plugin that answers nothing }
+    if GLspClient.EngineFaultText <> '' then SetDragLintNote('drag-lint cannot work: ' + GLspClient.EngineFaultText);
     try GLspClient.Stop; except { a dead server must not raise on teardown } end;
     FreeAndNil(GLspClient);
     GLspRetryAfter:= Now + LSP_RETRY_SECONDS / SecsPerDay;

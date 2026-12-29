@@ -305,6 +305,7 @@ uses
   , DRagLint.Refactor.ExtractMethod
   , DRagLint.CLI.Unwith
   , DRagLint.CLI.FixWrite { 2.10: what a fix pass left in the files }  // dl:unit DRagLint.CLI.FixWrite accepted -- the names of these constants belong to that unit
+  , DRagLint.CLI.LooseFix { MSG312: repairs in a file no project knows }
   , DRagLint.Refactor.CompileGate  // dl:unit DRagLint.Refactor.CompileGate accepted -- gbuildtimeoutms, grsvars, cgatecompileerror belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Diagnostics.OncePerCause { ForReading }
   , DRagLint.Diagnostics.AstChecks
@@ -623,6 +624,20 @@ begin
       end;
       Result:= Console;
     end;
+end;
+
+function FixRuleRefused(const AArgs: TArgs): Boolean;
+begin
+  if AArgs.FixRule = '' then Exit(False);
+  if AArgs.FixRule.Contains(',') then
+  begin
+    Writeln(ErrOutput, Format('ERROR: %0:s: --fix-rule takes one rule, not the list "%1:s". For several rules: %0:s ... --rule %1:s --fix', [AArgs.Command, AArgs.FixRule]));
+    Exit(True);
+  end;
+  for var RI: TRuleInfo in DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog(AArgs.RulesDir, '') do
+    if SameText(RI.Id, AArgs.FixRule) then Exit(False);
+  Writeln(ErrOutput, Format('ERROR: %s: --fix-rule: unknown rule "%s". "drag-lint rules" lists all of them.', [AArgs.Command, AArgs.FixRule]));
+  Result:= True;
 end;
 
 function LintRuleArgAnswered(const AArgs: TArgs; AProjectOnly: Boolean; out AExit: Integer): Boolean;
@@ -2926,6 +2941,31 @@ begin
   end;
 end;
 
+{ MSG312: gives every finding whose edits CheckLooseFiles held back its reason in the tier book. The edits of some fixers carry no
+  owner: they belong to the finding on their line. pEdits = the edits before the check. Answers the number of findings. }
+function MarkHeldFixes(const pBook: IFixTierBook; const pTargeted: TArray<TLintFinding>; const pEdits: TArray<TTextEdit>; const pLoose: TLooseCheck): Integer;
+begin
+  Result:= 0;
+  if pLoose.Held = nil then Exit;
+  var Before: TDictionary<string, Boolean>:= FixEditedKeys(pEdits, pTargeted);
+  var After: TDictionary<string, Boolean>:= FixEditedKeys(pLoose.Edits, pTargeted);
+  try
+    for var F: TLintFinding in pTargeted do
+    begin
+      var Owner: string:= FixOwnerKey(F);
+      if not Before.ContainsKey(Owner) or After.ContainsKey(Owner) then Continue;
+      var Reason: string:= pLoose.ReasonOf(Owner);
+      if Reason = '' then Reason:= pLoose.ReasonOf('');
+      if Reason = '' then Continue;
+      pBook.Mark(FixTierKey(F), FIX_TIER_POSSIBLE, Reason);
+      Inc(Result);
+    end;
+  finally
+    After.Free;
+    Before.Free;
+  end;
+end;
+
 { 2.4 DLAUTOFIX24: the one summary line of the tiers -- `fix: N certain (applied|dry run), M possible
   (<reason>=k, ...), K suggestion` (none and superseded rows are not counted).
   2.10: a certain fix that this pass leaves for the next one is not called applied: `2 certain (1 applied, 1 left for the next --fix run)`,
@@ -3071,6 +3111,37 @@ begin
     if Result and not IsUnderTemp(Ed.FilePath) then Result:= False;
 end;
 
+const
+  NOTE_WITHOUT_INDEX = 'drag-lint: note: checked without an index: rules that need the whole project did not run; --db <index.sqlite> adds them.';
+  NOTE_NOT_IN_INDEX  = 'drag-lint: note: %s does not hold this file: rules that need the whole project did not run for it.';
+
+{ MSG312: the note of a one-file --fix on the rules it cannot repair; their full list has more than a hundred names. }
+function LintAllOnlyNote(const pRules: TArray<string>): string;
+const
+  NAMED = 3;
+var
+  Names: TStringList;
+begin
+  Names:= TStringList.Create(dupIgnore, True, False);
+  try
+    Names.AddStrings(pRules);
+    Result:= Format('drag-lint: note: --fix on one file leaves out the %d rule(s) that only lint-all judges (such as %s) ' +
+      'and review-marker-unused on a dl:ok naming one of them; lint-all --fix repairs those.',
+      [Names.Count, string.Join(', ', Copy(Names.ToStringArray, 0, NAMED))]);
+  finally
+    Names.Free;
+  end;
+end;
+
+{ MSG312: how CheckLooseFiles looks at the files of this run. }
+function LooseOptionsOf(const pArgs: TArgs): TLooseOptions;
+begin
+  Result.Unbuilt := pArgs.NoCompileGate;
+  Result.Platform:= pArgs.CheckPlatform;
+  Result.RsVars  := pArgs.CycleRsVars;
+  Result.Backup  := not pArgs.NoBackup;
+end;
+
 { One taint path as the --json `path` array: hop 0 = source, last = sink. Shared by `path` and
   each entry of `paths` (TAINTDEDUP 1.52). }
 function TaintPathToJson(const pPath: TArray<TLintLocation>): TJSONArray;
@@ -3122,8 +3193,11 @@ begin
     if ContainsText(pFinding.Message, '"' + Id + '"') then Exit(True);
 end;
 
+const
+  CAPTURE_ALL = '*';
+
 var
-  GCaptureRule: string; { FindingsOfRule: the rule whose findings FinalizeAndOutput hands over; '' = no such run }
+  GCaptureRule: string; { FindingsOfRule: the rule (CAPTURE_ALL: every one) whose findings FinalizeAndOutput hands over; '' = no such run }
   GCaptured   : TRuleFindings;
 
 function FindingsOfRule(const AArgs: TArgs; const AFile, ARule: string): TRuleFindings;
@@ -3150,6 +3224,43 @@ begin
   Result:= GCaptured;
   { the rules of a form file run in lint-all only }
   if (Length(Result.Findings) = 0) and MatchText(ExtractFileExt(AFile), ['.dfm', '.fmx']) then Result.Judged:= False;
+end;
+
+{ The unit of a form file, '' when AFile is none or has none. }
+function UnitOfFormFile(const AFile: string): string;
+begin
+  Result:= '';
+  if not MatchText(ExtractFileExt(AFile), ['.dfm', '.fmx']) then Exit;
+  var UnitFile: string:= ChangeFileExt(AFile, '.pas');
+  if TFile.Exists(UnitFile) then Result:= UnitFile;
+end;
+
+{ The rules of a form run with its unit: what they report for the form file itself, without AKnown (found in the form file already). }
+function FormFindingsOfUnit(const AArgs: TArgs; const AForm, AUnit: string; const AKnown: TArray<TLintFinding>): TArray<TLintFinding>;
+begin
+  Result:= nil;
+  var Run: TArgs:= AArgs;
+  Run.Path:= AUnit;
+  Run.InFile:= '';
+  Run.Quiet:= True;
+  Run.VerifyEdits:= False;
+  Run.CompileGate:= False;
+  GCaptured:= Default(TRuleFindings);
+  var Outer: string:= GCaptureRule;
+  GCaptureRule:= CAPTURE_ALL;
+  try
+    if DoLint(Run) <> 0 then Exit;
+  finally
+    GCaptureRule:= Outer;
+  end;
+  for var F: TLintFinding in GCaptured.Findings do
+    if SameText(ExpandFileName(F.FilePath), ExpandFileName(AForm)) then
+    begin
+      var Known: Boolean:= False;
+      for var K: TLintFinding in AKnown do
+        Known:= Known or ((K.StartLine = F.StartLine) and (K.StartCol = F.StartCol) and SameText(K.RuleId, F.RuleId));
+      if not Known then Result:= Result + [F];
+    end;
 end;
 
 function FinalizeAndOutput(const AArgs: TArgs; AFindings: TArray<TLintFinding>; const ADefaultDisabled: TArray<string>; const AEmitText: TProc<TArray<TLintFinding>>;
@@ -3238,7 +3349,7 @@ begin
   begin
     GCaptured.Findings:= nil;
     for F in AFindings do
-      if SameText(F.RuleId, GCaptureRule) then GCaptured.Findings:= GCaptured.Findings + [F];
+      if (GCaptureRule = CAPTURE_ALL) or SameText(F.RuleId, GCaptureRule) then GCaptured.Findings:= GCaptured.Findings + [F];
     GCaptured.Judged:= not MatchText(GCaptureRule, AUnjudgedRules);
     Exit(0);
   end;
@@ -3258,7 +3369,8 @@ begin
   { 2.2 LSPLINT guard 1: which edges this run read -- stderr for text / SARIF (stdout stays the report), a note row in JSON. }
   EdgeCensus:= TakeEdgeCensus(if APrimaryDb <> '' then APrimaryDb else AArgs.DbPath);
   var EdgesInJson: Boolean:= AArgs.AsJson or SameText(AArgs.Format, 'json');
-  if not EdgesInJson then Writeln(ErrOutput, EdgeCensus.Line);
+  var HasIndex: Boolean:= (APrimaryDb <> '') or (AArgs.DbPath <> ''); { MSG312: without one there is nothing to count }
+  if (HasIndex or EdgeCensus.InPlay) and not EdgesInJson then Writeln(ErrOutput, EdgeCensus.Line);
   { 0-: SCOPE THE WALK. A directory walk reaches files no project compiles --
     measured on ORM3 CLIENT as 84 of 284, 30%, including `Blueprint4 - Copy.pas`
     and three `*_DELETE_SOON.pas`. The owner ruled those are not project members
@@ -4048,6 +4160,17 @@ begin
       Writeln(ErrOutput, Format('drag-lint: %d fix(es) declined -- %s; none of their edits were written. ' +
         'Reindex and run --fix again.', [Length(DeclinedOwners), DECLINE_STALE_REASON]));
     end;
+    { MSG312: neither a project nor an index knows the file, so no build proves the repairs; the unit is compiled by itself }
+    var Loose: TLooseCheck:= Default(TLooseCheck);
+    var LooseHeld: Integer:= 0;
+    if AArgs.Apply and (not GateWrite) and (Length(Edits) > 0) and not FixEditsUnderTestSeam(Edits) then
+    begin
+      Loose:= CheckLooseFiles(Edits, LooseOptionsOf(AArgs));
+      LooseHeld:= MarkHeldFixes(TierBook, Targeted, Edits, Loose);
+      Edits:= Loose.Edits;
+      FixCount:= Max(0, FixCount - LooseHeld);
+      for var LooseLine: string in Loose.Lines do Writeln(ErrOutput, 'drag-lint: ' + LooseLine);
+    end;
     { 2.4 DLAUTOFIX24: every row's tier, from what the fixers returned. A deferred fix whose code a precedence
       winner rewrote is superseded (2.1a): it is not reported as deferred -- a second pass would not apply it. }
     var TierEdited: TDictionary<string, Boolean>:= FixEditedKeys(Edits, Targeted);
@@ -4210,7 +4333,7 @@ begin
         EditedKeys.Free;
       end; // try
       Writeln(ErrOutput, FixTierSummaryLine(TierBook, Targeted, DeferredOwners, AArgs.Apply, FixWrite, Edits)); { 2.4 DLAUTOFIX24: stdout stays the array }
-      Exit(if VerifyExit <> 0 then VerifyExit else if GateRefused then 1 else 0);
+      Exit(if VerifyExit <> 0 then VerifyExit else if GateRefused or Loose.Failed then 1 else 0);
     end; // if
     if VerifyExit <> 0 then Exit(VerifyExit);
 
@@ -4266,6 +4389,9 @@ begin
         [StaleSuffix, SkipSuffix, NamingReindexHint(AArgs, NFHintDb)]))
     else if (FixCount = 0) and (DeclineSuffix <> '') then
       Writeln(Format('autofix: nothing written%s -- reindex and run --fix again', [DeclineSuffix]))
+    else if (FixCount = 0) and (LooseHeld > 0) then
+      Writeln(Format('autofix: nothing written -- %d repair(s): %s', [LooseHeld,
+        if Loose.Failed then 'the unit does not compile with them' else 'the unit could not be compiled']))
     else if FixCount = 0 then Writeln('autofix: no fixable findings (of ' + IntToStr(Length(Targeted)) + ' finding(s))'
       + (if HeldCount > 0 then Format('; %d possible fix(es) are written only with --fix-rule <id>', [HeldCount]) else ''))
     else if AArgs.Apply then
@@ -4328,7 +4454,7 @@ begin
     { Other fixes on the line went ahead; the refused rename still has to be
       the last autofix: line the plugin reads. }
     if (FixCount > 0) and (Rename.Refusal <> '') then Writeln('autofix: rename refused -- ' + Rename.Refusal);
-    Exit(0);
+    Exit(if Loose.Failed then 1 else 0);
   end; // if
 
   { 3: output. Compliance labels (rules\compliance.json): JSON gets a `compliance` object per labelled finding;
@@ -5458,7 +5584,8 @@ begin
   Opts.Platform    := AArgs.CheckPlatform;
   Opts.RsVars      := AArgs.CycleRsVars;
   Opts.BuildTimeout:= AArgs.CycleBuildTimeout;
-  Opts.Target      := AArgs.Target;
+  { MSG312: the file that lint is given is the scope. Only --target was read, so --apply changed every file of the index. }
+  Opts.Target      := if AArgs.Target <> '' then AArgs.Target else if AArgs.Path <> '' then AArgs.Path else AArgs.InFile;
   Opts.Line        := AArgs.FixLine;
   Opts.Apply       := AArgs.Apply;
   Opts.NoBackup    := AArgs.NoBackup;
@@ -5731,7 +5858,7 @@ begin
   SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
   SetRuleBudgetExplicitOnly(False);  { 2.5 NONDET25: lint (the IDE's per-file path) keeps the default budget }
   BeginIndexRules;
-  if not ExplicitDbsExist(AArgs, 'lint') then Exit(2);
+  if FixRuleRefused(AArgs) or not ExplicitDbsExist(AArgs, 'lint') then Exit(2);
   if AArgs.ChangedSince <> '' then
   begin
     Writeln(ErrOutput, 'ERROR: lint: --changed-since is a flag of lint-all; lint reports the whole file. Nothing was answered.');
@@ -6969,6 +7096,7 @@ begin
     Written to stderr and only in the human path, so JSON consumers and the
     plugin's diagnostic stream are untouched.
     See docs\INBOX-ide-per-unit-view-omits-79pct-of-lint-all.md. }
+  var NoIndexNote: string:= ''; { MSG312: said after the findings }
   if (not AArgs.AsJson) and (not AArgs.Quiet) then
   begin
     if FlowIsLibrary then
@@ -6988,11 +7116,7 @@ begin
       Writeln(ErrOutput, { 1.44: a project-level run names no file, so "no index covers this file" was a wrong claim about a rule that DID run }
         'drag-lint: note: project-level run (--project, no file): unit-not-in-dpr / unit-not-in-library ' +
         'ran; the per-file store-backed rules need a file argument (and --db).')
-    else
-      Writeln(ErrOutput,
-        'drag-lint: note: no index covers this file, so the store-backed and project ' +
-        'rules did NOT run -- pass --db <index.sqlite> for parity with lint-all. ' +
-        'A 0 above does not mean they are clean.');
+    else NoIndexNote:= if AArgs.DbPath = '' then NOTE_WITHOUT_INDEX else Format(NOTE_NOT_IN_INDEX, [AArgs.DbPath]);
     { Both notes are longer than the RTL's 128-byte text buffer, which flushes
       per line only on a console: with stdout and stderr on one pipe the note
       was cut at byte 128 and its tail printed after the findings (Gitea
@@ -7024,6 +7148,11 @@ begin
         Findings[SiI].Message:= StringReplace(Findings[SiI].Message, EffPath, StandInLogical, [rfReplaceAll]);
     end;
 
+  var FormUnit: string:= if StandInLogical = '' then UnitOfFormFile(EffPath) else '';
+  if (FormUnit <> '') and AArgs.Fix then
+    Writeln(ErrOutput, 'drag-lint: note: the rules of a form run with its unit; to repair their findings: lint ', FormUnit, ' --fix')
+  else if FormUnit <> '' then Findings:= Findings + FormFindingsOfUnit(AArgs, EffPath, FormUnit, Findings);
+
   { See the argument's comment below for why a stand-in run withholds this. }
   var MarkerScanSet: TArray<string>:= ScannedFiles;
   if StandInLogical <> '' then MarkerScanSet:= nil;
@@ -7043,9 +7172,7 @@ begin
   begin
     var LintAllOnly: TArray<string>:= LintUnjudgedMarkerRules(AArgs, FlowStoreSeen and (not FlowIsLibrary));
     if Length(LintAllOnly) > 0 then
-      Writeln(ErrOutput, Format('drag-lint: note: --fix on one file does not fix the %d rule(s) only lint-all judges ' +
-        '(%s), nor review-marker-unused on a dl:ok naming one of them -- run lint-all --fix for those.',
-        [Length(LintAllOnly), string.Join(', ', LintAllOnly)]));
+      Writeln(ErrOutput, LintAllOnlyNote(LintAllOnly));
   end;
 
   Result:= FinalizeAndOutput(
@@ -7070,6 +7197,12 @@ begin
       scan are ordered properly. }
     Store, MarkerScanSet, '', WalkSkipped, LintUnjudgedMarkerRules(AArgs, FlowStoreSeen and (not FlowIsLibrary))
   );
+  if NoIndexNote <> '' then
+  begin
+    Flush(Output); { one pipe for both: the findings first }
+    Writeln(ErrOutput, NoIndexNote);
+    Flush(ErrOutput);
+  end;
   TraceLintChecker('end');
 end; // function
 
@@ -8473,7 +8606,7 @@ begin
   var BudgetScope: IInterface:= RuleBudgetExplicitOnlyScope;  // dl:ok write-only-local@5450 -- REVIEWED 2026-12-23 NONDET25: scope guard, released at the end of the routine to restore the budget mode; never meant to be read
   ResetUndecidedSites;  { 1.71 DOCFIX: the withheld-checks note counts this run only }
   TV151Dispatch.SetProfiling(GetEnvironmentVariable('DRAGLINT_PROFILE') <> '');  { 1.68 LINTPERF3: per-lane rows of the profile }
-  if RefuseCompileGateWithoutFix(AArgs, 'lint-all') then Exit(2);
+  if FixRuleRefused(AArgs) or RefuseCompileGateWithoutFix(AArgs, 'lint-all') then Exit(2);
   BeginIndexRules;
   { wave 148 RO: an unknown --rule id was a silent empty report here (lint and lint-project already refuse it). }
   if AArgs.Rule <> '' then
@@ -8686,6 +8819,7 @@ begin
     scanner, and the banner below must report the count actually scanned. }
   Prof.Phase('enumerate+scope files');
   var Cfg: TLintConfig:= LoadLintConfig(AArgs);
+  EmitStatusLine(AArgs, 'lint-all: ' + LintSettingsLine);
   { Ownership is a SCOPE decision, exactly like exclude_paths, so it belongs
     here -- before the scan, so an out-of-scope file never reaches the scanner
     and the banner counts what was actually scanned. }

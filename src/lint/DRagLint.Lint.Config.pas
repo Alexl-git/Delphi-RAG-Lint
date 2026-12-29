@@ -1672,15 +1672,19 @@ begin
   if Length(Result) = 0 then Result:= ['cx', 'dx'];
 end;
 
+{ The name without the ending of a source file; a dotted unit name keeps its dots. }
+function WithoutSourceExt(const pName: string): string;
+begin
+  Result:= if MatchText(ExtractFileExt(pName), ['.pas', '.dfm', '.dpr', '.dpk', '.lpr']) then ChangeFileExt(pName, '') else pName;
+end;
+
 function TLintConfig.IsRuleExcludedInUnit(const ARuleId, AUnitOrPath: string): Boolean;
 begin
-  var UnitName: string:= ExtractFileName(AUnitOrPath);  // a dotted unit name has no path and keeps its dots
-  var Ext: string:= ExtractFileExt(UnitName);
-  if SameText(Ext, '.pas') or SameText(Ext, '.dfm') then UnitName:= ChangeFileExt(UnitName, '');
+  var UnitName: string:= WithoutSourceExt(ExtractFileName(AUnitOrPath));
   for var R: TRuleOverride in RuleOverrides do
     if SameText(R.RuleId, ARuleId) then
       for var U: string in R.ExcludeUnits do
-        if SameText(U, UnitName) then Exit(True);
+        if SameText(WithoutSourceExt(U), UnitName) then Exit(True); { MSG312: "App" and "App.dpr" both name the program }
   Result:= False;
 end;
 

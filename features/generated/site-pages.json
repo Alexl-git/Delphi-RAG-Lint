@@ -472,8 +472,8 @@
     "version": "2.8.0"
   },
   "features/engine-heartbeat.md": {
-    "hash": "7a58aa4d0d6b03f6f9eba8008e689ba6514f26533011d5a89fba21f92e80e786",
-    "version": "2.8.0"
+    "hash": "46e108c8bf26b21a7f64a047c29c11f7a78b9a195c071f11d68334aacc401ccf",
+    "version": "2.11.0"
   },
   "features/enum-candidates.md": {
     "hash": "93d743091d1e707be5801e284ab60204411fa183bddf7048df92caf25227b7c0",

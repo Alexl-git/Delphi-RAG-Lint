@@ -51,6 +51,7 @@ uses
   DRagLint.Core.OutputEncoding in '..\..\..\src\core\DRagLint.Core.OutputEncoding.pas',
   DRagLint.Core.StudioEnv in '..\..\..\src\core\DRagLint.Core.StudioEnv.pas',
   DRagLint.Core.TextBlocks in '..\..\..\src\core\DRagLint.Core.TextBlocks.pas',
+  DRagLint.Core.CodeTokens in '..\..\..\src\core\DRagLint.Core.CodeTokens.pas',
   DRagLint.Core.Versions in '..\..\..\src\core\DRagLint.Core.Versions.pas',
   DragLint.Plugin.Dialogs in '..\..\..\src\delphi-plugin\DragLint.Plugin.Dialogs.pas',
   DragLint.Plugin.ThemeHook in '..\..\..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas',

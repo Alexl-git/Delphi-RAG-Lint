@@ -169,6 +169,7 @@
         <DCCReference Include="..\core\DRagLint.Core.UsesInsert.pas"/>
         <DCCReference Include="DragLint.Plugin.MissingUses.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.JobObject.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.StallJudge.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.GhostText.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.ThreadJoin.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.EngineHold.pas"/>

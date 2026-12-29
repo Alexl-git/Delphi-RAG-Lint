@@ -23,6 +23,7 @@ program dl_console;
   It is NOT called dl-console.res: msbuild writes a file of that name itself on every build. }
 
 uses
+  DRagLint.Core.EngineDlls in '..\..\core\DRagLint.Core.EngineDlls.pas', { MSG312: no box of Windows about a damaged DLL }
   DRagLint.Core.DirWalk in '..\..\core\DRagLint.Core.DirWalk.pas',
   {$IFDEF DL_EUREKALOG}
   EMemLeaks,
@@ -46,6 +47,7 @@ uses
   DRagLint.Core.ControlChannel in '..\..\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.EngineHold in '..\..\core\DRagLint.Core.EngineHold.pas',
   DRagLint.Core.JobObject in '..\..\core\DRagLint.Core.JobObject.pas',
+  DRagLint.Core.StallJudge in '..\..\core\DRagLint.Core.StallJudge.pas',
   DragLint.Plugin.ProcRun in '..\..\delphi-plugin\DragLint.Plugin.ProcRun.pas',
   DragLint.Plugin.HelpIndex in '..\..\delphi-plugin\DragLint.Plugin.HelpIndex.pas',
   DragLint.Plugin.CommandSearch in '..\..\delphi-plugin\DragLint.Plugin.CommandSearch.pas',

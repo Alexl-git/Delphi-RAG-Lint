@@ -107,8 +107,9 @@ type
 /// written, dry run alike. The file written is the one TManifestIO.Load takes the
 /// sections from; with layout v2 and none yet, the roaming one is created, and a
 /// file beside another copy of the engine is only named in NotRead. A copy that
-/// already lists the project gets no second section. Not thread-safe; call
-/// from one thread.
+/// already lists the project gets no second section. A file that cannot be written is
+/// roFailed: Message names it, Written has the copies written before it. Not
+/// thread-safe; call from one thread.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoRegisterProject (DRagLint.CLI.pas)</para>
 /// <para>Calls: Default, DRagLint.Index.Manifest.ResolveProjectDb, DRagLint.Index.Manifest.TInstalledLayout.AppDataManifestFor, DRagLint.Index.Manifest.TInstalledLayout.Enabled, DRagLint.Index.Manifest.TInstalledLayout.WriteTarget, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Index.ManifestWrite.AppendSectionToText, DRagLint.Index.ManifestWrite.BuildSectionJson, DRagLint.Index.ManifestWrite.FindManifestCopies, System.JSON.TJSONAncestor.Format/1, System.SysUtils.ExtractFileDir, System.SysUtils.GetEnvironmentVariable, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetUTF8</para>
@@ -379,6 +380,14 @@ begin
   end;
 end;
 
+{ Why a manifest could not be written, on one line, and the way out for the old file beside the program (Program Files). }
+function NotWritableText(const APath, AEngineDir, AReason: string): string;
+begin
+  Result:= APath + ' cannot be written: ' + AReason.Replace(sLineBreak, ' ').Trim + '.';
+  if TInstalledLayout.Enabled and SameText(TPath.GetDirectoryName(APath), ExcludeTrailingPathDelimiter(AEngineDir)) then
+    Result:= Result + ' Run "drag-lint manifest migrate --apply" once: it copies this file to your user profile (%APPDATA%\drag-lint), which can be written.';
+end;
+
 { True when the manifest text already holds a section for the project. }
 function ListsProject(const AText, AManifestDir, AProjectFile: string): Boolean;
 begin
@@ -477,7 +486,8 @@ begin
       on E: Exception do
       begin
         Result.Outcome:= roFailed;
-        Result.Message:= 'nothing written: ' + Current + ': ' + E.Message;
+        Result.Message:= if E is EManifestWriteError then 'nothing written: ' + Current + ': ' + E.Message
+          else NotWritableText(Current, AEngineDir, E.Message);
         Result.Written:= [];
         Exit;
       end;
@@ -491,13 +501,25 @@ begin
       Exit;
     end;
 
-    if Created <> '' then CreateFolderOf(Created);
-    for var i: Integer:= 0 to High(NewTexts) do
-    begin
-      { UTF-8; the BOM stays as found, a new manifest gets none (2.9 WRITEPATH29) }
-      var Bytes: TBytes:= TEncoding.UTF8.GetBytes(NewTexts[i]);
-      if HasUtf8Bom(Result.Written[i]) then Bytes:= TEncoding.UTF8.GetPreamble + Bytes;
-      WriteFileAtomic(Result.Written[i], Bytes);
+    var Done: Integer:= 0;
+    try
+      if Created <> '' then CreateFolderOf(Created);
+      while Done < Length(NewTexts) do
+      begin
+        { UTF-8; the BOM stays as found, a new manifest gets none (2.9 WRITEPATH29) }
+        var Bytes: TBytes:= TEncoding.UTF8.GetBytes(NewTexts[Done]);
+        if HasUtf8Bom(Result.Written[Done]) then Bytes:= TEncoding.UTF8.GetPreamble + Bytes;
+        WriteFileAtomic(Result.Written[Done], Bytes);
+        Inc(Done);
+      end;
+    except
+      on E: Exception do
+      begin
+        Result.Outcome:= roFailed;
+        Result.Message:= NotWritableText(Result.Written[Done], AEngineDir, E.Message);
+        Result.Written:= Copy(Result.Written, 0, Done); { what was written before it stays }
+        Exit;
+      end;
     end;
 
     Result.Outcome:= roAdded;

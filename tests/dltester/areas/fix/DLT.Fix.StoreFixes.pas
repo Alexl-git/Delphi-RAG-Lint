@@ -280,7 +280,7 @@ begin
     '    function Kind(X: TObject): Integer;', '  end;', '', 'implementation', '', 'function TBox.Kind(X: TObject): Integer;',
     'begin', '  Result:= 0;', '  if X.ClassName = ''TBox'' then Result:= 1;', 'end;', '', 'end.']);
   var NBefore: string:= TFile.ReadAllText(N.FileName);
-  TDLEngine.Run(['lint', '--file', N.FileName, '--fix', '--fix-rule', 'classname-string-compare', '--apply', NO_BACKUP],
+  TDLEngine.Run(['lint', '--file', N.FileName, '--fix', '--fix-rule', 'classname-string-compare', '--apply', '--no-compile-gate', NO_BACKUP],
     N.Dir);
   Rec('clsnodb.fires', 'classname-string-compare fires', Fires(N, 'classname-string-compare', nil) >= 1);
   Rec('clsnodb.same', 'without --db the file must stay', TFile.ReadAllText(N.FileName) = NBefore);
