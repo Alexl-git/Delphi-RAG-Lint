@@ -219,16 +219,6 @@
 	.U4
 	.V
 @TDLT4e6ConvertApplyUsesReconcileTest.TT4e6ConvertApplyUsesReconcileCheck
-	.A1 ... AmbForm: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)
-	.A1 ... AmbUForm: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)
-	.A1 ... CastEForm: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)
-	.A1 ... CastForm: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)
-	.A1 ... NfForm: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)
-	.A1 AmbForm: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming CastAmb
-	.A1 AmbUForm: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming CastAmb
-	.A1 CastEForm: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming CastE
-	.A1 CastForm: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming CastA
-	.A1 NfForm: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming CastNf
 	.A3 (owner ruling 2026-10-11) the To type TTie is declared in two units and nothing settles it: the unit is REFUSED with both candidates, nothing written
 	.A7-10 ... and the warning says how to fix it: pass the platform library --db (resolve-dbs --platform Win32|Win64)
 	.A7-6 --only Old0 with 5 own left-out TOld instances + X2: TOld2 (6th keeper): KEPT, not skipped
@@ -241,17 +231,6 @@
 	.A8-2 (owner ruling 2026-10-11) ... the fix names the #convert line (1) and its text, and each suggestion is that line qualified
 	.A8-3 implementation{ glued }: the dangling ELibOld is in the IMPLEMENTATION section (line 31)
 	.A8-4 LibTieA used only in the implementation: MOVED to the interface (moved row), no ambiguity, no add
-	.B1 batch W2+W3: each units[] uses[] equals its single run
-	.B2 ... Desc2Form's batch entry equals its single run made after BaseForm was applied
-	.B2 ... and the written Desc2Form.pas / .dfm are byte-identical
-	.B2 batch --apply Base2Form+Desc2Form: both units refreshed their project DB (uses_reindex done), single runs too
-	.B2 positive control: the same batch with --no-reindex gives a DIFFERENT Desc2Form entry (the comparison can fail)
-	.C1 the reconciled units compile (dcc64)
-	.C2 (ruling 1) W2Form does NOT compile, and the error names ELibOld
-	.C2 (ruling 1) W3Form does NOT compile, and the error names TOld
-	.C2 (ruling 1) W5Form does NOT compile, and the error names OldUpper
-	.C3 (cast refusal) CastEForm parses; its only error is the refused site: E2003 Picture at CastEForm.pas(20)
-	.C3 (cast refusal) CastForm parses; its only error is the refused site: E2003 Picture at CastForm.pas(20)
 	.D1 `#use DB` on a unit using Fx.DB: no add (alias-aware presence)
 	.D2 the C13 move is now a uses[] row: moved LibNew to the interface
 	.DESC inherited Old1 (ancestor unconverted) still streams TOld: LibOld KEPT -- no R26 refusal
@@ -266,27 +245,10 @@
 	.F4 #convert TOld -> TNew, LibNew (no unit rules): ONE add row -- LibNew, interface, line 6, rule #convert, source rule -- and uses_added 1
 	.F4 ... with #unuse LibOld (the capture shape): remove LibOld AND add LibNew (interface, #convert, rule), uses_added 1, uses_removed 1
 	.F4 control: LibNew already in the uses -- no add row, uses_added 0
-	.I1 second run on the converted W1 (index refreshed by R2): no uses add/remove/moved/kept row, no refusal
-	.I2 second run on the converted CastEForm: no uses add/remove/moved row, no ambiguity warning
-	.I2 second run on the converted CastForm: no uses add/remove/moved row, no ambiguity warning
-	.I2 second run on the converted D2Form: no uses add/remove/moved row, no ambiguity warning
-	.I2 second run on the converted TieMForm: no uses add/remove/moved row, no ambiguity warning
-	.I2 second run on the converted TieUForm: no uses add/remove/moved row, no ambiguity warning
-	.I2 second run on the converted W6Form: no uses add/remove/moved row, no ambiguity warning
-	.K info --json: capabilities.uses_reconcile is true
-	.L every written .dfm loads (DfmLoadCheck)
 	.N06 LibNew used through {$I CvIForm.Uses.inc}: no add row, uses_added 0 (already used via include)
 	.N06 the dry run leaves CvIForm.pas and its include byte-identical
-	.N1 --no-reconcile-uses: uses_reconcile off, plain remove row, no needed_by, no dangling warning
-	.N1 ... D2 move has no uses[] row (1.26.6)
-	.N1 ... DESC refused by R26 exactly as 1.26.6
-	.N1 ... W4: 1.26.6 REMOVES LibOld although Old2: TOld2 still streams (R26 only counts #convert types) -- the defect W4 pins
 	.O1 --only Old1: the C13 N4 skipped row, byte-identical to 1.26.6
 	.O1 ... and its unit-rule-skipped warning text unchanged
-	.R1 dry run: uses_reindex dry-run naming the project DB it would refresh
-	.R2 --apply W1: exit 0, uses_reindex done on fx.sqlite
-	.R2 ... a DB not passed to the run is untouched
-	.R3 --no-reindex: uses_reindex off
 	.U1 (Q3) a watched unit no --db knows: KEPT with unit-rule-unverified
 	.V the fixture PROJECT index was built
 	.W1 ... apply/1 carries uses_kept / uses_moved / uses_unresolved, always
@@ -303,36 +265,6 @@
 	.W6b alias: entry LibAl, keeper TAl2 declared in Scope.LibAl: KEPT
 	.W7 a KEPT unit inside {$IFNDEF}: no refusal (R12), kept row
 	.W8 a REMOVED unit inside {$IFNDEF}: refused, message unchanged
-	.X CastEForm --apply exits 0
-	.X CastForm --apply exits 0
-	.X CvForm --apply exits 0
-	.X D1 no second DB unit
-	.X D1Form --apply exits 0
-	.X D2Form --apply exits 0
-	.X DescForm --apply exits 0
-	.X F1 TieCForm LibTieA written into the INTERFACE uses
-	.X F2 TieR2Form LibTieB gone, LibTieA in the interface
-	.X F3 Solo2Form LibZSolo2 added, LibANest2 not
-	.X O1Form --apply --only Old1 exits 0
-	.X SecIForm --apply exits 0
-	.X Solo2Form --apply exits 0
-	.X SoloForm --apply exits 0
-	.X SoloForm LibSolo added, LibNest not
-	.X TieCForm --apply exits 0
-	.X TieMForm --apply exits 0
-	.X TieMForm LibTieA moved: in the interface uses, no longer in the implementation
-	.X TieR2Form --apply exits 0
-	.X TieUForm --apply exits 0
-	.X TieUForm LibTieA written into the INTERFACE uses
-	.X W2Form --apply exits 0
-	.X W3Form --apply exits 0
-	.X W5Form --apply exits 0
-	.X W5bForm --apply exits 0
-	.X W6 Scope.LibAl gone, LibNew in
-	.X W6Form --apply exits 0
-	.X W6bForm --apply exits 0
-	.X W7 uses bytes unchanged around the kept conditional entry
-	.X W7Form --apply exits 0
 @TDLT4e6CyclefixB4DccTest.TT4e6CyclefixB4DccCheck
 	.accessor 0 the untouched copy builds
 	.accessor 1 planned (exit 0), no base-class refusal
@@ -662,3 +594,73 @@
 	.5 its stdout is byte-identical to the untouched Win32 build's
 	.pc1 dry run --platform win64 echoes platform=win64
 	.pc2 a Win64 build is NOT machine 0x014C
+@TDLT4e6UsesReconcileBatchTest.TT4e6UsesReconcileBatchCheck
+	.A1 ... AmbForm: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)
+	.A1 ... AmbUForm: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)
+	.A1 ... CastEForm: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)
+	.A1 ... CastForm: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)
+	.A1 ... NfForm: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)
+	.A1 AmbForm: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming CastAmb
+	.A1 AmbUForm: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming CastAmb
+	.A1 CastEForm: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming CastE
+	.A1 CastForm: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming CastA
+	.A1 NfForm: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming CastNf
+	.B1 batch W2+W3: each units[] uses[] equals its single run
+	.B2 ... Desc2Form's batch entry equals its single run made after BaseForm was applied
+	.B2 ... and the written Desc2Form.pas / .dfm are byte-identical
+	.B2 batch --apply Base2Form+Desc2Form: both units refreshed their project DB (uses_reindex done), single runs too
+	.B2 positive control: the same batch with --no-reindex gives a DIFFERENT Desc2Form entry (the comparison can fail)
+	.I1 second run on the converted W1 (index refreshed by R2): no uses add/remove/moved/kept row, no refusal
+	.N1 --no-reconcile-uses: uses_reconcile off, plain remove row, no needed_by, no dangling warning
+	.N1 ... D2 move has no uses[] row (1.26.6)
+	.N1 ... DESC refused by R26 exactly as 1.26.6
+	.N1 ... W4: 1.26.6 REMOVES LibOld although Old2: TOld2 still streams (R26 only counts #convert types) -- the defect W4 pins
+	.R1 dry run: uses_reindex dry-run naming the project DB it would refresh
+	.R2 --apply W1: exit 0, uses_reindex done on fx.sqlite
+	.R2 ... a DB not passed to the run is untouched
+	.R3 --no-reindex: uses_reindex off
+@TDLT4e6UsesReconcileWrittenTest.TT4e6UsesReconcileWrittenCheck
+	.C1 the reconciled units compile (dcc64)
+	.C2 (ruling 1) W2Form does NOT compile, and the error names ELibOld
+	.C2 (ruling 1) W3Form does NOT compile, and the error names TOld
+	.C2 (ruling 1) W5Form does NOT compile, and the error names OldUpper
+	.C3 (cast refusal) CastEForm parses; its only error is the refused site: E2003 Picture at CastEForm.pas(20)
+	.C3 (cast refusal) CastForm parses; its only error is the refused site: E2003 Picture at CastForm.pas(20)
+	.I2 second run on the converted CastEForm: no uses add/remove/moved row, no ambiguity warning
+	.I2 second run on the converted CastForm: no uses add/remove/moved row, no ambiguity warning
+	.I2 second run on the converted D2Form: no uses add/remove/moved row, no ambiguity warning
+	.I2 second run on the converted TieMForm: no uses add/remove/moved row, no ambiguity warning
+	.I2 second run on the converted TieUForm: no uses add/remove/moved row, no ambiguity warning
+	.I2 second run on the converted W6Form: no uses add/remove/moved row, no ambiguity warning
+	.K info --json: capabilities.uses_reconcile is true
+	.L every written .dfm loads (DfmLoadCheck)
+	.X CastEForm --apply exits 0
+	.X CastForm --apply exits 0
+	.X CvForm --apply exits 0
+	.X D1 no second DB unit
+	.X D1Form --apply exits 0
+	.X D2Form --apply exits 0
+	.X DescForm --apply exits 0
+	.X F1 TieCForm LibTieA written into the INTERFACE uses
+	.X F2 TieR2Form LibTieB gone, LibTieA in the interface
+	.X F3 Solo2Form LibZSolo2 added, LibANest2 not
+	.X O1Form --apply --only Old1 exits 0
+	.X SecIForm --apply exits 0
+	.X Solo2Form --apply exits 0
+	.X SoloForm --apply exits 0
+	.X SoloForm LibSolo added, LibNest not
+	.X TieCForm --apply exits 0
+	.X TieMForm --apply exits 0
+	.X TieMForm LibTieA moved: in the interface uses, no longer in the implementation
+	.X TieR2Form --apply exits 0
+	.X TieUForm --apply exits 0
+	.X TieUForm LibTieA written into the INTERFACE uses
+	.X W2Form --apply exits 0
+	.X W3Form --apply exits 0
+	.X W5Form --apply exits 0
+	.X W5bForm --apply exits 0
+	.X W6 Scope.LibAl gone, LibNew in
+	.X W6Form --apply exits 0
+	.X W6bForm --apply exits 0
+	.X W7 uses bytes unchanged around the kept conditional entry
+	.X W7Form --apply exits 0

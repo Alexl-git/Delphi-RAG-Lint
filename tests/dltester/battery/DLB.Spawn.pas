@@ -12,11 +12,21 @@ interface
 uses
   Winapi.Windows,
   System.SysUtils,
-  System.Diagnostics;
+  System.Diagnostics,
+  System.SyncObjs,
+  System.Generics.Collections;
 
 type
+  /// <summary>The run was stopped (DLB.Stop), so nothing more is started.</summary>
+  EDLBStopped = class(Exception);
+
   /// <summary>A started child process and its job.</summary>
   TDLBChild = class
+  strict private
+    class var GLock: TCriticalSection;
+    class var GLive: TList<TDLBChild>;
+    class var GClosed: Boolean;
+    function JobPids: TArray<Cardinal>;
   private
     FJob: THandle;
     FOwnAtoms: Boolean;
@@ -28,6 +38,20 @@ type
     FSw: TStopwatch;
     function GetElapsedMs: Int64;
   public
+    /// <summary>From now on Start raises EDLBStopped. Thread-safe, like the next three.</summary>
+    class procedure Close; static;
+    /// <summary>True after Close.</summary>
+    /// <returns>Whether the run was stopped.</returns>
+    class function Closed: Boolean; static;
+    /// <summary>The processes of all jobs of this driver: its children and what they started.</summary>
+    /// <returns>Process ids, in no order.</returns>
+    class function LivePids: TArray<Cardinal>; static;
+    /// <summary>Ends all jobs. Their owners see children that were killed.</summary>
+    class procedure KillAll; static;
+    /// <summary>The list of the live children.</summary>
+    class constructor Create;
+    /// <summary>Frees it.</summary>
+    class destructor Destroy;
     /// <summary>Kills what is left of the tree (job close) and releases the handles.</summary>
     destructor Destroy; override;
     /// <summary>Starts pExe with pArgs in its own job.</summary>
@@ -37,6 +61,7 @@ type
     /// <param name="pOutPath">stdout file (created / truncated); '' = NUL.</param>
     /// <param name="pErrPath">stderr file (created / truncated); '' = NUL.</param>
     /// <exception cref="EOSError">The job, a file or CreateProcess failed.</exception>
+    /// <exception cref="EDLBStopped">The run was stopped.</exception>
     /// <remarks>Call once per object.</remarks>
     procedure Start(const pExe: string; const pArgs: array of string; const pWorkDir, pOutPath, pErrPath: string);
     /// <summary>True before Start = the child, not what it starts, gets a global atom table of its own (DLT.JobAtoms).</summary>
@@ -87,6 +112,8 @@ uses
 const
   JOB_LIMIT_KILL_ON_CLOSE = $2000;
   JOB_INFO_BASIC_ACCOUNTING = 1;
+  JOB_INFO_PROCESS_IDS = 3;
+  MAX_JOB_PIDS = 1024;
   JOB_INFO_EXTENDED_LIMIT = 9;
   KILL_REAP_MS = 10000;
 
@@ -115,6 +142,11 @@ type
     JobMemoryLimit: NativeUInt;
     PeakProcessMemoryUsed: NativeUInt;
     PeakJobMemoryUsed: NativeUInt;
+  end;
+
+  TJobPids = record
+    Assigned, Listed: DWORD;
+    Ids: array[0..MAX_JOB_PIDS - 1] of NativeUInt;
   end;
 
   TJobBasicAccounting = record
@@ -157,8 +189,83 @@ end;
 
 { TDLBChild }
 
+class constructor TDLBChild.Create;
+begin
+  GLock:= TCriticalSection.Create;
+  GLive:= TList<TDLBChild>.Create;
+end;
+
+class destructor TDLBChild.Destroy;
+begin
+  GLive.Free;
+  GLock.Free;
+end;
+
+class procedure TDLBChild.Close;
+begin
+  GLock.Enter;
+  try
+    GClosed:= True;
+  finally
+    GLock.Leave;
+  end;
+end;
+
+class function TDLBChild.Closed: Boolean;
+begin
+  GLock.Enter;
+  try
+    Result:= GClosed;
+  finally
+    GLock.Leave;
+  end;
+end;
+
+function TDLBChild.JobPids: TArray<Cardinal>;
+var
+  P: TJobPids;
+begin
+  Result:= nil;
+  P.Listed:= 0;
+  { more than fit = ERROR_MORE_DATA, and those that fit are there }
+  if (FJob = 0) or not QueryInformationJobObject(FJob, JOB_INFO_PROCESS_IDS, @P, SizeOf(P), nil) and (GetLastError <> ERROR_MORE_DATA) then Exit;
+  for var I: Integer:= 0 to Integer(P.Listed) - 1 do Result:= Result + [Cardinal(P.Ids[I])];
+end;
+
+class function TDLBChild.LivePids: TArray<Cardinal>;
+begin
+  Result:= nil;
+  GLock.Enter;
+  try
+    for var C: TDLBChild in GLive do Result:= Result + C.JobPids;
+  finally
+    GLock.Leave;
+  end;
+end;
+
+class procedure TDLBChild.KillAll;
+begin
+  GLock.Enter;
+  try
+    for var C: TDLBChild in GLive do
+      if C.FJob <> 0 then
+      begin
+        C.FKilled:= True;
+        TerminateJobObject(C.FJob, Cardinal(-1));
+      end;
+  finally
+    GLock.Leave;
+  end;
+end;
+
 destructor TDLBChild.Destroy;
 begin
+  GLock.Enter;
+  try
+    GLive.Remove(Self); { KillAll must not meet a closed handle }
+  finally
+    GLock.Leave;
+  end;
   if FJob <> 0 then CloseHandle(FJob); { KILL_ON_JOB_CLOSE: whatever the child left running dies here }
   if FProcessHandle <> 0 then CloseHandle(FProcessHandle);
   inherited;
@@ -223,8 +330,15 @@ begin
   if Exe = '' then raise EOSError.CreateFmt('DLB.Spawn: executable not found: %s', [pExe]);
   var CmdLine: string:= QuoteArg(Exe);
   for var A: string in pArgs do CmdLine:= CmdLine + ' ' + QuoteArg(A);
-  FJob:= CreateJobObjectW(nil, nil);
-  if FJob = 0 then RaiseLastOSError;
+  GLock.Enter;
+  try
+    if GClosed then raise EDLBStopped.Create('the run was stopped; not started: ' + CmdLine);
+    FJob:= CreateJobObjectW(nil, nil);
+    if FJob = 0 then RaiseLastOSError;
+    GLive.Add(Self);
+  finally
+    GLock.Leave;
+  end;
   Limit:= Default(TJobExtendedLimit);
   Limit.BasicLimitInformation.LimitFlags:= JOB_LIMIT_KILL_ON_CLOSE;
   if not SetInformationJobObject(FJob, JOB_INFO_EXTENDED_LIMIT, @Limit, SizeOf(Limit)) then RaiseLastOSError;

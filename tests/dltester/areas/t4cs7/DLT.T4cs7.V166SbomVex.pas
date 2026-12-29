@@ -1,7 +1,7 @@
 unit DLT.T4cs7.V166SbomVex;
 
 /// <summary>Twin of run_v166_SBOM_VEX.ps1 (SBOM-VEX, 1.66): `sbom --vex` states not_affected / code_not_reachable from the CALL GRAPH, not only from the absence of a name reference. A reference inside a library routine that nothing in the project reaches does not count; a reference in project code, outside any routine, in an initialization section, in a published or virtual routine does. Fixture tests\fixtures\sbom-vex-reach (never compiled); the positive control P1 makes project code call DeadHelper and Dead2, which flips 01 and 02 to in_triage while the closed cycle 03 stays not_affected.</summary>
-/// <remarks>22 runner checks -> 22 tests, 1:1. Spawned engine; project and library fixtures are indexed into scratch DBs and passed as --db / --library-db (no real DB). The SCHEMA check builds the bundled CycloneDX 1.6 schema exactly as the runner does (spdx enum inlined, jsf signature ref replaced) and validates the document with pwsh Test-Json, the same validator the runner uses; the P1 copy of the project is edited in the scratch folder only. Category t4cs7.</remarks>
+/// <remarks>22 runner checks -> 22 tests, 1:1. Spawned engine; project and library fixtures are indexed into scratch DBs and passed as --db / --library-db (no real DB). The SCHEMA check uses the same CycloneDX 1.6 schema as the runner (spdx enum inlined, jsf signature ref replaced), checked by DLT.JsonSchema; the P1 copy of the project is edited in the scratch folder only. Category t4cs7.</remarks>
 
 interface
 
@@ -35,6 +35,7 @@ uses
   System.IOUtils,
   System.JSON,
   System.Classes,
+  DLT.JsonSchema,
   DLT.Paths,
   DLT.Process,
   DLT.T3s1.Common;
@@ -100,27 +101,6 @@ begin
     Result:= Result and C4Rx(Detail(pDoc, pId), P);
 end;
 
-/// <summary>Builds the runner's bundled CycloneDX schema (spdx enum inlined, jsf signature ref replaced) next to the document and validates the document with pwsh Test-Json.</summary>
-function SchemaValid(pFx: TC4Fx; const pJson: string): Boolean;
-begin
-  var Dir: string:= TDLPaths.Repo('tests\fixtures\sbom\schema');
-  var Spdx: TJSONObject:= TJSONObject.ParseJSONValue(TFile.ReadAllText(TPath.Combine(Dir, 'spdx.schema.json'))) as TJSONObject;
-  var Enum: string;
-  try
-    Enum:= '"type": "string", "enum": ' + Spdx.GetValue<TJSONArray>('enum').ToJSON;
-  finally
-    Spdx.Free;
-  end;
-  var Text: string:= TFile.ReadAllText(TPath.Combine(Dir, 'bom-1.6.schema.json'));
-  Text:= Text.Replace('"$ref": "spdx.schema.json"', Enum).Replace('"$ref": "jsf-0.82.schema.json#/definitions/signature"', '"type": "object"');
-  var Bundle: string:= pFx.P('bom-1.6.bundled.schema.json');
-  TFile.WriteAllText(Bundle, Text, TEncoding.UTF8);
-  var Doc: string:= pFx.P('vex-out.json');
-  TFile.WriteAllText(Doc, pJson, TEncoding.UTF8);
-  var Cmd: string:= 'try { if (Test-Json -Json ([IO.File]::ReadAllText(''' + Doc + ''')) -SchemaFile ''' + Bundle + ''' -ErrorAction Stop) { exit 0 } else { exit 1 } } catch { Write-Output $_; exit 1 }';
-  Result:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-Command', Cmd], pFx.Work).ExitCode = 0;
-end;
-
 procedure TDLT4cs7V166SbomVexTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -144,7 +124,7 @@ begin
       FRec.Add(ID_V2, J <> nil, 'stdout does not parse');
       if J <> nil then
       begin
-        FRec.Add(ID_V3, SchemaValid(Fx, R.StdOut), 'Test-Json rejected the document');
+        FRec.Add(ID_V3, TDLJsonSchema.CycloneDxFault(R.StdOut) = '', TDLJsonSchema.CycloneDxFault(R.StdOut));
         var N: Integer:= (if J.GetValue<TJSONArray>('vulnerabilities', nil) = nil then 0 else J.GetValue<TJSONArray>('vulnerabilities').Count);
         FRec.Add(ID_V4, N = 9, IntToStr(N));  // dl:ok magic-literal@1c32 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
         FRec.Add(ID_V01, Verdict(J, 'CVE-REACH-01', NR, ['DeadHelper']), State(J, 'CVE-REACH-01') + ' ' + Detail(J, 'CVE-REACH-01'));

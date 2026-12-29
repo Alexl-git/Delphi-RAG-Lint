@@ -13,6 +13,8 @@ uses
 const
   /// <summary>The environment variable with the limit.</summary>
   WORKERS_ENV = 'DLTESTER_WORKERS';
+  /// <summary>How many processes one lint-all of the engine may start by itself; the driver gives it the same limit.</summary>
+  LINT_JOBS_ENV = 'DRAGLINT_LINT_JOBS';
   /// <summary>The limit without the variable.</summary>
   WORKERS_BY_HAND = 4;
 

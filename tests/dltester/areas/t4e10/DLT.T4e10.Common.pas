@@ -88,11 +88,6 @@ type
     /// <param name="pText">Text.</param>
     /// <returns>The line.</returns>
     class function OneLine(const pText: string): string;
-    /// <summary>Runs a PowerShell snippet the runner itself runs (Get-CimInstance, Get-NetIPAddress) in a spawned pwsh, passed
-    /// as -EncodedCommand so no quoting can break it.</summary>
-    /// <param name="pScript">The script.</param>
-    /// <returns>Its stdout, trimmed.</returns>
-    class function Pwsh(const pScript: string): string;
     /// <summary>The text of a fixture source the runners embed (here a data file tests\dltester\areas\t4e10\data\NAME.fxsrc, copied verbatim from the runner's here-string).</summary>
     /// <param name="pName">File name without extension, e.g. FxGeneric.pas.</param>
     /// <returns>The text.</returns>
@@ -222,12 +217,10 @@ implementation
 
 uses
   DLT.Compiler,
-  DLT.Temp,
   System.IOUtils,
   System.Classes,
   System.Hash,
   System.Generics.Defaults,
-  System.NetEncoding,
   System.RegularExpressions,
   DLT.GuiStop,
   DLT.Paths,
@@ -387,17 +380,6 @@ end;
 class function TT4e10.OneLine(const pText: string): string;
 begin
   Result:= TRegEx.Replace(pText.Trim, '\r?\n', ' | ');
-end;
-
-class function TT4e10.Pwsh(const pScript: string): string;
-begin
-  var Enc: TBase64Encoding:= TBase64Encoding.Create(0);
-  try
-    Result:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand',
-      Enc.EncodeBytesToString(TEncoding.Unicode.GetBytes(pScript))], TDLTemp.Run.Root).StdOut.Trim;
-  finally
-    Enc.Free;
-  end;
 end;
 
 class function TT4e10.FixSource(const pName: string): string;

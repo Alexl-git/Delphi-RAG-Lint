@@ -41,6 +41,8 @@ uses
   DLB.Prepare,
   DLB.Report,
   DLB.SelfCheck,
+  DLB.Spawn,
+  DLB.Stop,
   DLB.Tiers,
   DLB.Tree,
   DLT.UnitLists;
@@ -143,6 +145,7 @@ begin
     else if A.Name = '--checks-dir' then pOpt.ChecksDir:= A.Value
     else if A.Name = '--plan-file' then pOpt.PlanFile:= A.Value
     else if A.Name = '--plan-only' then pOpt.PlanOnly:= True
+    else if A.Name = '--reds-file' then pOpt.RedsFile:= TPath.GetFullPath(A.Value)
     else if A.Name = '--engine-mode' then
     begin
       pOpt.EngineMode:= A.Value.ToLower;
@@ -275,6 +278,36 @@ begin
   Result:= if Length(Left) = 0 then 0 else 1;
 end;
 
+{ stop: ends the runs of a checkout, or the one of --pid. }
+function Stop(const pArgs: TArray<string>): Integer;
+begin
+  var Repo: string:= '';
+  var Pid: Integer:= 0;
+  var Grace: Integer:= DLB_STOP_GRACE_SEC;
+  var List: Boolean:= False;
+  var A: TArgs:= TArgs.Create(pArgs);
+  while A.Next do
+    if A.Name = '--repo' then Repo:= A.Value  // dl:ok string-if-chain -- REVIEWED 2026-12-28 TESTS312: the shape of every verb in this unit
+    else if A.Name = '--pid' then Pid:= A.IntValue
+    else if A.Name = '--grace-sec' then Grace:= Max(0, A.IntValue)
+    else if A.Name = '--list' then List:= True
+    else A.Unknown;
+  Result:= TDLBStop.StopRuns(if List or (Pid <> 0) then '' else RepoOf(Repo), Cardinal(Pid), Grace, List);
+end;
+
+{ The checkout a run works for; '' when it cannot be known, the verb itself will say so. }
+function RepoForStop(const pArgs: TArray<string>): string;
+begin
+  var Given: string:= '';
+  for var I: Integer:= 0 to High(pArgs) - 1 do
+    if SameText(pArgs[I], '--repo') then Given:= pArgs[I + 1];
+  try
+    Result:= RepoOf(Given);
+  except
+    on EArgumentException do Result:= '';
+  end;
+end;
+
 function Battery(const pArgs: TArray<string>): Integer;
 var
   O: TDLBOptions;
@@ -302,9 +335,12 @@ begin
     '         [--include a,b] [--run <unit.class.test>] [--exe <drag-lint.exe>] [--engine-mode exe|inproc] [--no-build] [--plan-only] [--quiet]',
     '         [--categories a,b] [--exclude-categories a,b] [--own-station a,b|all|none] [--shard-jobs N] [--workers N] [--timeout-min M] [--tester DLTester1]',
     '         [--update-checks]  write tests\dltester\checks\<category>.txt, the names whose loss makes a run red',
+    '         [--reds-file FILE]  the failed tests only, with their full text; without it a red run names the file it wrote below TEMP',
     '         [--checks-dir DIR]  the lists are in DIR   [--plan-file FILE]  which category runs in parts or alone (battery\shard-plan.tsv)',
     '       DLBattery.exe build     build DLTester and stage it as an engine home',
     '         [--tester DLTester1] [--rebuild] [--no-eurekalog] [--eurekalog-dir <dir>]',
+    '       DLBattery.exe stop      end the runs of this checkout with their testers and engines; no process and no temp folder is left',
+    '         [--pid N]  one run, of whatever checkout   [--grace-sec N]  time a tester gets to end its test (20)   [--list]  name all runs, stop none',
     '       DLBattery.exe prepare   make the untracked artifacts the battery needs',
     '         [--exe <drag-lint.exe>] [--force] [--skip-self-index] [--keep-deployed-exe] [--only calls,stub,switch,console,viewhost,glyph]',
     '       DLBattery.exe tiers     write tests\battery-tiers.tsv',
@@ -316,7 +352,7 @@ begin
     '       DLBattery.exe --harvest-labels [--log-dir <dir>]... [--out <dir>]',
     '       DLBattery.exe --match-parity <area> [--labels <dir>] [--out <dir>]',
     '       every verb takes --repo <dir>; the default is the checkout the exe lies in',
-    'exit: 0 green, 1 red, 2 bad arguments / refused / a shard died, 5 a name (test, category, area, runner) matches nothing,',
+    'exit: 0 green, 1 red, 2 bad arguments / refused / a shard died, 4 stopped, 5 a name (test, category, area, runner) matches nothing,',
     '      77 nothing passed: every test or runner was skipped,',
     '      3 (--harvest-labels) no usable seed logs']);
 end;
@@ -336,7 +372,9 @@ begin
     Exit(0);
   end;
   var Rest: TArray<string>:= Copy(pArgs, 1);
+  var Stoppable: Boolean:= not MatchStr(First, ['stop', 'is-current']);
   if First = 'run' then Verb:= RunTests
+  else if First = 'stop' then Verb:= Stop
   else if First = 'build' then Verb:= Build
   else if First = 'prepare' then Verb:= Prepare
   else if First = 'tiers' then Verb:= Tiers
@@ -348,9 +386,11 @@ begin
     Verb:= Battery;
     Rest:= pArgs;
   end;
+  if Stoppable then TDLBStop.Listen(RepoForStop(pArgs), string.Join(' ', pArgs));
   try
     Result:= Verb(Rest);
   except
+    on E: EDLBStopped do Result:= DLB_EXIT_STOPPED;
     on E: EArgumentException do
     begin
       TDLBReport.Say('DLBattery: ' + E.Message);
@@ -358,6 +398,7 @@ begin
       Result:= EXIT_USAGE;
     end;
   end;
+  if Stoppable then Result:= TDLBStop.Finish(Result);
 end;
 
 end.

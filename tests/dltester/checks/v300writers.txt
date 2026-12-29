@@ -2,14 +2,27 @@
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLV300WritersTest.Control_NewWriterIsSeen
 TDLV300WritersTest.Control_OutsideOfEditsIsSeen
+TDLV300WritersTest.Control_PartsAreTheWhole
 TDLV300WritersTest.EveryRowIsTrue
 TDLV300WritersTest.EveryWriterHasARow
-TDLV300WritersTest.MoreFixesKeepTheText
+@TDLV300WritersTest.MoreFixesKeepTheText
+	.1
+	.2
+	.3
+	.4
 TDLV300WritersTest.RandomForms
 @TDLV300WritersTest.RandomUnits
 	.1
 	.2
 	.3
-TDLV300WritersTest.RefactoringsKeepTheRest
+@TDLV300WritersTest.RefactoringsKeepTheRest
+	.1
+	.2
+	.3
+	.4
 TDLV300WritersTest.RemarksKeepTheText
-TDLV300WritersTest.RepositoryWritersKeepTheText
+@TDLV300WritersTest.RepositoryWritersKeepTheText
+	.1
+	.2
+	.3
+	.4

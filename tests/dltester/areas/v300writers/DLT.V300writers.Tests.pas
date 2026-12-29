@@ -28,12 +28,32 @@ type
     [Test] procedure Control_NewWriterIsSeen;
     /// <summary>Control: the comparison with the reported edits sees a changed line outside them, a lost line end and a missing edit.</summary>
     [Test] procedure Control_OutsideOfEditsIsSeen;
-    /// <summary>The writers of the field repository.</summary>
-    [Test] procedure RepositoryWritersKeepTheText;
+    /// <summary>The writers of the field repository. A case stays whole: it has to write in one of its forms.</summary>
+    /// <param name="pPart">Number of the part, so that the battery can deal them.</param>
+    [Test]
+    [TestCase('1', '1')]
+    [TestCase('2', '2')]
+    [TestCase('3', '3')]
+    [TestCase('4', '4')]
+    procedure RepositoryWritersKeepTheText(pPart: Integer);
     /// <summary>The fixes DLT.V290encproof has no fixture for, in one form each.</summary>
-    [Test] procedure MoreFixesKeepTheText;
+    /// <param name="pPart">Number of the part.</param>
+    [Test]
+    [TestCase('1', '1')]
+    [TestCase('2', '2')]
+    [TestCase('3', '3')]
+    [TestCase('4', '4')]
+    procedure MoreFixesKeepTheText(pPart: Integer);
+    /// <summary>Control: the parts together are the whole list, no job is in two of them, and a case stays whole.</summary>
+    [Test] procedure Control_PartsAreTheWhole;
     /// <summary>The refactorings: only the reported edits, still compiles, a second run changes nothing.</summary>
-    [Test] procedure RefactoringsKeepTheRest;
+    /// <param name="pPart">Number of the part.</param>
+    [Test]
+    [TestCase('1', '1')]
+    [TestCase('2', '2')]
+    [TestCase('3', '3')]
+    [TestCase('4', '4')]
+    procedure RefactoringsKeepTheRest(pPart: Integer);
     /// <summary>Random units, words, encodings, line ends and commands.</summary>
     /// <param name="pShard">Number of the shard.</param>
     [Test]
@@ -75,6 +95,7 @@ const
   RANDOM_FROM = 'DLTESTER_WRITERS_FROM';
   RANDOM_COUNT = 'DLTESTER_WRITERS_COUNT';
   SHARDS = 3;
+  PARTS = 4;
   SHARD_SIZE = 24;
   { a second run writes again, by design; the reason stands beside each }
   AGAIN_BY_DESIGN: array[0..2] of string = (
@@ -242,7 +263,38 @@ begin
   end;
 end;
 
-procedure TDLV300WritersTest.RepositoryWritersKeepTheText;
+{ The jobs of one part, dealt by the case: neighbours with the same name stay together. }
+function PartOf(const pJobs: TArray<TWriterJob>; pPart: Integer): TArray<TWriterJob>;
+begin
+  Result:= nil;
+  var Case_: Integer:= -1;
+  for var I: Integer:= 0 to High(pJobs) do
+  begin
+    if (I = 0) or (pJobs[I].Item.Name <> pJobs[I - 1].Item.Name) then Inc(Case_);
+    if Case_ mod PARTS = pPart - 1 then Result:= Result + [pJobs[I]];
+  end;
+end;
+
+procedure TDLV300WritersTest.Control_PartsAreTheWhole;
+const
+  NAMES: array[0..9] of string = ('a', 'a', 'b', 'c', 'c', 'c', 'd', 'e', 'f', 'f');
+begin
+  var Jobs: TArray<TWriterJob>:= nil;
+  for var N: string in NAMES do
+  begin
+    Jobs:= Jobs + [Default(TWriterJob)];
+    Jobs[High(Jobs)].Item.Name:= N;
+  end;
+  var Said: string:= '';
+  for var Part: Integer:= 1 to PARTS do
+  begin
+    for var Job: TWriterJob in PartOf(Jobs, Part) do Said:= Said + Job.Item.Name;  // dl:ok concat-in-loop@29ba -- TESTS312: ten short names
+    Said:= Said + '/';
+  end;
+  Assert.AreEqual('aae/bff/ccc/d/', Said);
+end;
+
+function RepositoryJobs: TArray<TWriterJob>;
 const
   FORMS: array[0..3] of TEncKind = (ekUtf8Cyrillic, ekBomAstral, ekAnsi1252, ekUtf16);
   EOLS: array[0..3] of TEncEol = (elMixed, elCrlf, elLf, elCrlf);
@@ -264,13 +316,19 @@ begin
       { YADF writes CRLF whatever the file had; the units of a recorded run were generated, with CRLF, by the step before }
       if MatchStr(C.Name, ['format', 'repo restore --run']) then Jobs[High(Jobs)].Eol:= elCrlf;
     end;
+  Result:= Jobs;
+end;
+
+procedure TDLV300WritersTest.RepositoryWritersKeepTheText(pPart: Integer);
+begin
+  var Jobs: TArray<TWriterJob>:= PartOf(RepositoryJobs, pPart);
   var Found: TArray<TWriterFinding>:= JudgeJobs(Jobs);
   var Proved: Integer;
   Assert.AreEqual('', FaultsOf(Jobs, Found, Proved));
   Assert.AreEqual('', NeverWritten(Jobs, Found), 'cases that never wrote');
 end;
 
-procedure TDLV300WritersTest.MoreFixesKeepTheText;
+function MoreFixJobs: TArray<TWriterJob>;
 const
   { neighbours in the list get different forms }
   FORMS: array[0..2] of TEncKind = (ekUtf8Cyrillic, ekBomAstral, ekAnsi1252);
@@ -286,18 +344,30 @@ begin
     Job.Place:= epOther;
     Jobs:= Jobs + [Job];
   end;
+  Result:= Jobs;
+end;
+
+procedure TDLV300WritersTest.MoreFixesKeepTheText(pPart: Integer);
+begin
+  var Jobs: TArray<TWriterJob>:= PartOf(MoreFixJobs, pPart);
   var Found: TArray<TWriterFinding>:= JudgeJobs(Jobs);
   var Proved: Integer;
   Assert.AreEqual('', FaultsOf(Jobs, Found, Proved));
   Assert.AreEqual('', NeverWritten(Jobs, Found), 'cases that never wrote');
 end;
 
-procedure TDLV300WritersTest.RefactoringsKeepTheRest;
+function RefactoringJobs: TArray<TWriterJob>;
 begin
   var Jobs: TArray<TWriterJob>:= nil;
   for var C: TEncCase in EncVerbCases(TDLPaths.RepoRoot) do
     { 'rich: rename' and so on are the same commands with other texts; the twin of v290encproof judges those }
     if not C.Name.Contains(': ') then Jobs:= Jobs + [JobOf(C, if Odd(Length(Jobs)) then ekBomCyrillic else ekUtf8Astral, elCrlf, [wpPreview, wpCompile, wpAgain])];
+  Result:= Jobs;
+end;
+
+procedure TDLV300WritersTest.RefactoringsKeepTheRest(pPart: Integer);
+begin
+  var Jobs: TArray<TWriterJob>:= PartOf(RefactoringJobs, pPart);
   var Found: TArray<TWriterFinding>:= JudgeJobs(Jobs);
   var Proved: Integer;
   Assert.AreEqual('', FaultsOf(Jobs, Found, Proved));

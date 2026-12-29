@@ -24,7 +24,7 @@ type
     /// <summary>With DLTESTER_PLANT_CWD_LEAK=1: writes dltester-plant-cwd-leak.txt into the CURRENT directory, the stray the
     /// DLT.Hyg.CwdStray guard must catch.</summary>
     [Test] procedure PlantedCwdLeak;
-    /// <summary>Sleeps DLTESTER_HYG_SLOW_MS ms (0 when unset).</summary>
+    /// <summary>Sleeps DLTESTER_HYG_SLOW_MS ms (0 when unset). With DLTESTER_PLANT_RED=1 it fails: 388 expected, 368 came.</summary>
     [Test] procedure Slow1;
     /// <summary>Sleeps DLTESTER_HYG_SLOW_MS ms (0 when unset).</summary>
     [Test] procedure Slow2;
@@ -66,6 +66,7 @@ end;
 
 procedure THygPlantTests.Slow1;
 begin
+  if GetEnvironmentVariable('DLTESTER_PLANT_RED') = '1' then Assert.AreEqual(388, 368, 'planted');
   SleepIfAsked;
 end;
 
