@@ -75,6 +75,7 @@ type
   TIncInclusion = record
     HostPath: string;
     Bytes   : TBytes;
+    IfNames : TArray<TPPIfName>; { 2.13: the declarations its IFs name under this host }
   end;
 
   /// <summary>1.52 EXTINC: one DISTINCT define context of an include -- its bytes, their SHA-256
@@ -90,6 +91,7 @@ type
     Bytes: TBytes;
     Sha  : string;
     Hosts: TArray<string>;
+    IfNames: TArray<TPPIfName>; { 2.13: part of Sha: hosts of one context name the same declarations }
   end;
 
   /// <summary>1.65 EXT165-STORE: one place where the host's parse bytes carry a same-length patch in
@@ -358,6 +360,7 @@ type
       FPreprocessFellBack: Boolean                         ; { PP-Task-9: one-shot fallback-log latch }
       FIncludeContext : Boolean                            ; { lane INC: parse an .inc from its host's include site }
       FIncSearchPaths : TArray<string>                     ; { lane INC: the build's search path for include resolution }
+      FIncSearchKey   : string                             ; { 2.13: the stored key of FIncSearchPaths; '' = not stored yet, or no paths }
       FIncContexts    : TObjectDictionary<string, TList<TIncInclusion>>; { 1.52 EXTINC: lowercase .inc path -> EVERY inclusion met this run }
       FForceReparse   : Boolean                            ; { INBOX 2.3: bypass the incremental skip for this whole run }
       { PER-FILE RESUME (INBOX-index-runs-are-not-resumable). '' = off.
@@ -474,9 +477,11 @@ type
       /// the near search, so it appearing in a subfolder or parent level counts; and
       /// AUnitFiles carries the units a used unit's constants read, transitively
       /// (IPPUnitDeps).
+      /// 2.13: a found relative include gets one FOUND_INCLUDE_MARK entry (search path,
+      /// folder, name, answer); the store asks again, so a nearer file of that name counts.
       /// 1.67 COND-SEL: a folder / library run (no include context) records its
       /// resolved include paths too (AKeepContexts False: no include context is
-      /// kept, the caller passes no probes and no unit files), so editing an
+      /// kept, the caller passes the found probes only and no unit files), so editing an
       /// include re-parses its host there as well -- before, only a project run
       /// recorded them and a library host kept the active code of the old include.
       /// <!-- drag-lint:auto BEGIN -->
@@ -539,7 +544,7 @@ type
       /// <seealso cref="DRagLint.Preprocess.Types.TPPOptionsDefault"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function HostIncContexts(const AHostPath, AIncKey: string): TArray<TBytes>;
+      function HostIncContexts(const AHostPath, AIncKey: string): TArray<TPPIncludeSite>;
       /// <param name="AExtension"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->IParser -- Observed: nil.</returns>
       /// <remarks>
@@ -1615,6 +1620,14 @@ begin
   end;
 end;
 
+// 2.13: the includes that were found.
+function FoundProbes(const AProbes: TArray<TPPIncludeProbe>): TArray<TPPIncludeProbe>;
+begin
+  Result:= nil;
+  for var Probe: TPPIncludeProbe in AProbes do
+    if Probe.Path <> '' then Result:= Result + [Probe];
+end;
+
 // 1.69 COND-SEL-INACT: the scanned-only includes of a preprocess run (TPPReport.ScannedIncludes)
 // that the run did not also enter (a resolved Probes path): the host's file_includes_inactive rows.
 function InactiveIncludes(const AScanned: TArray<string>; const AProbes: TArray<TPPIncludeProbe>): TArray<string>;
@@ -2360,11 +2373,14 @@ procedure TIndexer.SetIncludeContext(AEnabled: Boolean; const ASearchPaths: TArr
 begin
   FIncludeContext:= AEnabled;
   FIncSearchPaths:= ASearchPaths;
+  FIncSearchKey  := '';
   FIncContexts.Clear;
 end;
 
 procedure TIndexer.RememberIncludeSites(const AHostPath: string; const ASites: TArray<TPPIncludeSite>;
   const AProbes: TArray<TPPIncludeProbe>; const AUnitFiles: TArray<string>; AKeepContexts: Boolean);
+const
+  SEARCH_KEY_LEN = 16;   { hexadecimal digits: enough to tell the few search paths of one database apart }
 var
   Paths: TList<string>;
   Seen : TList<string>;
@@ -2376,6 +2392,19 @@ var
     if Seen.Contains(LowerCase(AEntry)) then Exit;
     Seen.Add(LowerCase(AEntry));
     Paths.Add(AEntry);
+  end;
+
+  { 2.13: the question behind an include that was found; a rooted name has one answer. }
+  procedure AddFound(const AProbe: TPPIncludeProbe);
+  begin
+    if (AProbe.BaseDir = '') or TPath.IsPathRooted(AProbe.Name) or AProbe.Name.Contains(FOUND_INCLUDE_SEP) then Exit;
+    if (FIncSearchKey = '') and (Length(FIncSearchPaths) > 0) then
+    begin
+      var Folders: string:= string.Join(';', FIncSearchPaths);
+      FIncSearchKey:= THashSHA2.GetHashString(Folders).Substring(0, SEARCH_KEY_LEN);
+      FStore.SetMetaValue(INCLUDE_SEARCH_META_KEY + FIncSearchKey, Folders);
+    end;
+    AddEntry(FOUND_INCLUDE_MARK + string.Join(FOUND_INCLUDE_SEP, [FIncSearchKey, TPath.GetFullPath(AProbe.BaseDir), AProbe.Name, AProbe.Path]));
   end;
 
 begin
@@ -2391,6 +2420,7 @@ begin
         var Inc_: TIncInclusion;
         Inc_.HostPath:= AHostPath;
         Inc_.Bytes   := Site.Resolved;
+        Inc_.IfNames := Site.IfNames;
         if not FIncContexts.ContainsKey(Key) then FIncContexts.Add(Key, TList<TIncInclusion>.Create);
         FIncContexts[Key].Add(Inc_);
       end;
@@ -2407,7 +2437,12 @@ begin
       as a plain entry (re-parsed once it is newer than the host's parse). }
     for var Probe: TPPIncludeProbe in AProbes do
     begin
-      if (Probe.Path <> '') or (Probe.Name = '') then Continue;
+      if Probe.Name = '' then Continue;
+      if Probe.Path <> '' then
+      begin
+        AddFound(Probe);
+        Continue;
+      end;
       if TPath.IsPathRooted(Probe.Name) then
         AddEntry(UNRESOLVED_INCLUDE_MARK + TPath.GetFullPath(Probe.Name))
       else
@@ -2429,7 +2464,7 @@ begin
   end;
 end;
 
-function IncCtxSha(const ABytes: TBytes): string; forward;
+function IncCtxSha(const ABytes: TBytes; const AIfNames: TArray<TPPIfName>): string; forward;
 
 function TIndexer.ProfileForFile(const AFilePath: string): TDefineProfile;
 begin
@@ -2438,7 +2473,7 @@ begin
     if IndexText(Sym, Result.Defines) < 0 then Result.Defines:= Result.Defines + [Sym];
 end;
 
-function TIndexer.HostIncContexts(const AHostPath, AIncKey: string): TArray<TBytes>;
+function TIndexer.HostIncContexts(const AHostPath, AIncKey: string): TArray<TPPIncludeSite>;
 var
   PpRep: TPPReport;
 begin
@@ -2452,7 +2487,7 @@ begin
     PreprocessReport(EnsureUtf8Bytes(TFile.ReadAllBytes(AHostPath)), PpOpts, PpRep);
     for var Site: TPPIncludeSite in PpRep.Sites do
       if (Length(Site.Resolved) > 0) and SameText(TPath.GetFullPath(Site.Path), AIncKey) then
-        Result:= Result + [Site.Resolved];
+        Result:= Result + [Site];
   except
     on E: Exception do
     begin
@@ -2469,15 +2504,16 @@ var
   BySha  : TDictionary<string, Integer>;
   Seen   : TDictionary<string, Boolean>;
 
-  procedure AddCtx(const AHost: string; const ABytes: TBytes);
+  procedure AddCtx(const AHost: string; const ABytes: TBytes; const AIfNames: TArray<TPPIfName>);
   var
     Idx: Integer;
     C  : TIncVariantCtx;
   begin
-    var Sha: string:= IncCtxSha(ABytes);
+    var Sha: string:= IncCtxSha(ABytes, AIfNames);
     if not BySha.TryGetValue(Sha, Idx) then
     begin
       C.Bytes:= ABytes;
+      C.IfNames:= AIfNames;
       C.Sha  := Sha;
       C.Hosts:= nil;
       Idx:= L.Add(C);
@@ -2499,7 +2535,7 @@ begin
       for var R: TIncInclusion in ARun do
       begin
         Seen.AddOrSetValue(LowerCase(R.HostPath), True);
-        AddCtx(R.HostPath, R.Bytes);
+        AddCtx(R.HostPath, R.Bytes, R.IfNames);
       end;
     var IncKey: string:= LowerCase(TPath.GetFullPath(AIncPath));
     var Preprocessed: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
@@ -2511,12 +2547,12 @@ begin
         var Idx: Integer;
         if AStoredValid and (Row.CtxSha <> '') and BySha.TryGetValue(Row.CtxSha, Idx) then
         begin
-          AddCtx(Row.HostPath, L[Idx].Bytes); { same context as one already in hand: no preprocess }
+          AddCtx(Row.HostPath, L[Idx].Bytes, L[Idx].IfNames); { same context as one already in hand: no preprocess }
           Continue;
         end;
         if Preprocessed.ContainsKey(Lc) then Continue;
         Preprocessed.Add(Lc, True);
-        for var B: TBytes in HostIncContexts(Row.HostPath, IncKey) do AddCtx(Row.HostPath, B);
+        for var Site: TPPIncludeSite in HostIncContexts(Row.HostPath, IncKey) do AddCtx(Row.HostPath, Site.Resolved, Site.IfNames);
       end;
     finally
       Preprocessed.Free;
@@ -2790,10 +2826,11 @@ begin
 end; // function
 
 { 1.52 EXTINC (owner ruling B9i): SHA-256 of one define context of an include. }
-function IncCtxSha(const ABytes: TBytes): string;
+function IncCtxSha(const ABytes: TBytes; const AIfNames: TArray<TPPIfName>): string;
 begin
   var H: THashSHA2:= THashSHA2.Create;
   H.Update(ABytes);
+  for var One: TPPIfName in AIfNames do H.Update(Format('|%d:%d', [One.Line, One.Col])); { the text at a place is the file's own }
   Result:= H.HashAsString;
 end;
 
@@ -3072,6 +3109,26 @@ begin
   end;
 end;
 
+{ 2.13: the declarations the file's IFs name, as references. The parser cannot write them: every directive is blanked
+  before the parse. Like the parser's own reads they belong to a deep parse. }
+procedure AddIfNameRefs(const AIfNames: TArray<TPPIfName>; var AParse: TParseResult);
+begin
+  if not AParse.Deep then Exit;
+  for var One: TPPIfName in AIfNames do
+  begin
+    var Ref: TReference:= Default(TReference);
+    Ref.Kind        := if One.UnitName = '' then 'read' else 'member-access';
+    Ref.NameText    := One.Name;
+    Ref.ReceiverText:= One.UnitName;
+    if One.UnitName <> '' then Ref.AccessMode:= REF_ACCESS_READ;
+    Ref.StartLine   := One.Line;
+    Ref.StartCol    := One.Col;
+    Ref.EndLine     := One.Line;
+    Ref.EndCol      := One.Col + Length(One.Name);
+    AParse.References:= AParse.References + [Ref];
+  end;
+end;
+
 { 1.69 INC-QNAME: an include whose host unit is known is walked as part of that unit (its
   top-level declarations qualified under AHostUnit, in AHostSection); anything else parses alone. }
 function ParseInHost(const AParser: IParser; const ABytes: TBytes; const AFilePath, AHostUnit,
@@ -3102,7 +3159,10 @@ begin
   SetLength(Parses, Length(AVars));
   Parses[0]:= AParseRes;
   for var K: Integer:= 1 to High(AVars) do
+  begin
     Parses[K]:= ParseInHost(AParser, EnsureUtf8Bytes(AVars[K].Bytes), AFilePath, AHostUnit, AHostSection);
+    AddIfNameRefs(AVars[K].IfNames, Parses[K]);
+  end;
   MergeIncVariantParses(Parses, AParseRes);
 end;
 
@@ -3582,6 +3642,7 @@ var
   RecorderRef: IPPUnitSource       ; { INCRPP: holds Recorder's lifetime }
   PpRegions  : TArray<TPPRegion>   ; { 149 EX2: the file's conditional branches (pp_regions) }
   IncInUses  : TArray<Boolean>     ; { 149 EX2: per Sites entry, True = stands in a uses list }
+  IfNames    : TArray<TPPIfName>   ; { 2.13: the declarations the file's IFs name }
   I          : Integer             ;
 begin
   var TPre: Int64:= ProfNow;
@@ -3610,6 +3671,7 @@ begin
       raw bytes are when the .inc is not UTF-8. No sites: an .inc is never a
       host, and its nested includes were reported by the host's own run. }
     ParseBytes:= EnsureUtf8Bytes(AJob.IncVars[0].Bytes); { the first context; the others below }
+    IfNames   := AJob.IncVars[0].IfNames;
     AOut.Sites  := nil;
   end
   // E-PARITY-GRAPHIFY: Markdown is prose -- an IFDEF directive in it is text, and
@@ -3661,6 +3723,7 @@ begin
       AOut.Sites  := PpRep.Sites;
       AOut.Probes  := PpRep.Probes;
       PpRegions := PpRep.Regions;
+      IfNames   := PpRep.IfNames;
       if PpOpts.CollectConditionals then { 1.67 COND-EXT: host units only (SPEC-COND-INDEX 1.1 / 1.2) }
       begin
         AOut.CondRows := ConditionalRows(PpRep.Conditionals);
@@ -3677,6 +3740,7 @@ begin
         AOut.Sites  := nil;
         AOut.Probes  := nil;
         PpRegions := nil;
+        IfNames   := nil;
         AOut.CondRows  := nil; { 1.67 COND-EXT: a raw-text parse has no active code to fingerprint }
         AOut.ActiveFp  := '';
         AOut.InactIncs := nil;
@@ -3703,6 +3767,7 @@ begin
   AOut.Ticks.Pre:= ProfNow - TPre;
   var TProf: Int64:= ProfNow;
   AOut.Parse:= ParseInHost(AJob.Parser, ParseBytes, AJob.Path, AJob.IncHostUnit, AJob.IncHostSection);
+  AddIfNameRefs(IfNames, AOut.Parse);
   if AJob.FormError <> '' then
     for var D: Integer:= 0 to High(AOut.Parse.Diagnostics) do
       AOut.Parse.Diagnostics[D]:= AOut.Parse.Diagnostics[D] + ' (the file cannot be read: ' + AJob.FormError + ')';
@@ -4357,9 +4422,9 @@ begin
   { 1.67 COND-SEL: a folder / library run records the host's RESOLVED includes as well, so an edited
     include re-parses its host (file_build.active_fp and the header follow it). Unresolved probes are
     not recorded here: re-asking their near search on every incremental library run costs a folder
-    listing per host. }
+    listing per host. 2.13: the found ones are; their search ends at the file. }
   else if AJob.Preprocess and MatchText(ExtractFileExt(AJob.Path), ['.pas', '.dpr', '.dpk']) then
-    RememberIncludeSites(AJob.Path, AFile.Sites, nil, nil, False);
+    RememberIncludeSites(AJob.Path, AFile.Sites, FoundProbes(AFile.Probes), nil, False);
   UiTypes:= nil;
   IdxToId:= TDictionary<Integer, Int64>.Create;
   try

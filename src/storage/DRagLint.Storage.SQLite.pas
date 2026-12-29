@@ -7652,6 +7652,7 @@ uses
   , FireDAC.Stan.Error          { F2: EFDDBEngineException -- ExecAdditiveDDL's one tolerated failure }
   , DRagLint.Core.ControlChannel { 1.40 heartbeat: BeatStep / BeatProgress from the resolve pass }
   , DRagLint.Preprocess { 1.52.3 INCRPP-LIMITS: PPResolveInclude re-asks a near-search include rule }
+  , DRagLint.Preprocess.Types { 2.13: FOUND_INCLUDE_MARK }
   , DRagLint.Index.LibraryOracle { 1.69 E4W: EXTERNAL_KIND_VALUE -- a library write keeps only a value target }
   ;
 
@@ -13770,6 +13771,23 @@ const
 // the resolver now finds. 1.69 COND-SEL-INACT: also an include of APath's
 // file_includes_inactive rows (reached only through an inactive branch).
 function RecordedIncludesChanged(AConn: TFDConnection; const APath: string): Boolean;
+
+  { 2.13: True when the question of a FOUND_INCLUDE_MARK entry has another answer now. }
+  function FoundElsewhere(const AEntry: string): Boolean;
+  const
+    PART_SEARCH = 0; PART_FOLDER = 1; PART_NAME = 2; PART_ANSWER = 3;
+  begin
+    var Part: TArray<string>:= AEntry.Substring(Length(FOUND_INCLUDE_MARK)).Split([FOUND_INCLUDE_SEP]);
+    if Length(Part) <= PART_ANSWER then Exit(False);
+    var Search: TArray<string>:= nil;
+    if Part[PART_SEARCH] <> '' then
+    begin
+      var Folders: string:= AConn.ExecSQLScalar('SELECT COALESCE((SELECT value FROM schema_meta WHERE key = :k), '''')', [INCLUDE_SEARCH_META_KEY + Part[PART_SEARCH]]);
+      Search:= Folders.Split([';']);
+    end;
+    Result:= not SameText(PPResolveInclude(Part[PART_NAME], Part[PART_FOLDER], True, Search), Part[PART_ANSWER]);
+  end;
+
 var
   Q: TFDQuery;
   ParsedAt: Int64;
@@ -13830,6 +13848,11 @@ begin
       var Star: Integer:= Rule.LastIndexOf('*');
       if (Star > 0) and (PPResolveInclude(Rule.Substring(Star + 1), Rule.Substring(0, Star), True, nil) <> '') then
         Exit(True);
+      Continue;
+    end;
+    if Inc_.StartsWith(FOUND_INCLUDE_MARK) then
+    begin
+      if FoundElsewhere(Inc_) then Exit(True);
       Continue;
     end;
     { INCRPP: where an include the host could not resolve would be found -- once a file

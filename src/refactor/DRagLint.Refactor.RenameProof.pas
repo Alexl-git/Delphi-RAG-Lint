@@ -390,6 +390,7 @@ const
   CTypeKinds      = '''class'', ''form'', ''interface'', ''record'', ''type'', ''object''';
   CRoutineKinds: array[0..4] of string = (CKindMethod, 'procedure', 'function', 'constructor', 'destructor');
   CBinaryDfmNote  = 'binary .dfm';
+  CIncludeExt     = '.inc';
 
 type
   TSymRow = record
@@ -521,6 +522,8 @@ type
     procedure ClassifyOldToken(const pTok: TTok; pDecls: TDeclMap);
     procedure CheckBareSite(const pTok: TTok; const pRef: TRefRow);
     procedure ClassifyNewToken(const pTok: TTok; pDecls: TDeclMap);
+    class function HasRefAt(const pTok: TTok; pMap: TRefMap): Boolean; static;
+    procedure RefuseDirective(const pTok: TTok; pIsOld: Boolean);
     procedure ScanFile(pFileId: Int64; const pPath: string);
     procedure ProcessDfmRefs;
     procedure ScanDfmNames(const pPath, pText: string);
@@ -2472,6 +2475,46 @@ begin
     Refuse(CRefuseDfmNameUnbound, pPath, pLine, pAt,
       Format('this form names "%s" where nothing tells which component it means: fix it by hand', [FOld]));
 end;
+{ 2.13: the length of the opening of an IF / ELSEIF directive at pAt in pText, up to its expression; 0 = none stands there. }
+function IfDirectiveHead(const pText: string; pAt: Integer): Integer;
+const
+  CHeadMax = 16;   { more than the longest opening }
+begin
+  var Hit: TMatch:= TNameRegEx.Match(Copy(pText, pAt, CHeadMax), '^(\{|\(\*)\$(IF|ELSEIF)\b', [roIgnoreCase]);
+  Result:= if Hit.Success then Hit.Length else 0;
+end;
+
+{ 2.13: Defined(X) asks for a define: X is no symbol there. }
+function IsDefineArgument(const pText: string; pStart: Integer): Boolean;
+const
+  CDefined = 'defined';
+begin
+  var P: Integer:= pStart - 1;
+  while (P >= 1) and CharInSet(pText[P], [' ', #9, #13, #10]) do Dec(P);
+  if (P < 1) or (pText[P] <> '(') then Exit(False);
+  Dec(P);
+  while (P >= 1) and CharInSet(pText[P], [' ', #9, #13, #10]) do Dec(P);
+  Result:= (P > Length(CDefined)) and SameText(Copy(pText, P - Length(CDefined) + 1, Length(CDefined)), CDefined)
+    and not IsNameChar(pText[P - Length(CDefined)]);
+end;
+
+class function TProver.HasRefAt(const pTok: TTok; pMap: TRefMap): Boolean;
+begin
+  Result:= pMap.ContainsKey(KeyOf(pTok.FileId, pTok.Line, pTok.ByteCol));
+end;
+
+{ 2.13: a name in an IF directive that the index does not answer: the directive stands in a branch this build leaves out, or its
+  include was read without its host. The compiler of this build does not tell either, so all places or none. }
+procedure TProver.RefuseDirective(const pTok: TTok; pIsOld: Boolean);
+begin
+  if pIsOld then
+    Refuse(CRefuseNoRefOccurrence, pTok.Path, pTok.Line, pTok.Col,
+      Format('an {$IF} directive names "%s" here and the index does not say which declaration it means (a branch this build leaves out?)', [FOld]))
+  else
+    Refuse(CRefuseCaptureNoRef, pTok.Path, pTok.Line, pTok.Col,
+      Format('an {$IF} directive asks for the new name "%s" here: the rename could change its answer', [FNew]));
+end;
+
 procedure TProver.ScanFile(pFileId: Int64; const pPath: string);  // dl:ok cyclomatic-complexity@4c42 -- measured 33 (max 30); one dispatch routine over node kinds, a split is a refactor outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
 var
   Text: string;
@@ -2499,6 +2542,9 @@ begin
     var I:= 1;
     var Line:= 1;
     var LineStart:= 1;
+    var DirectiveEnd: Integer:= 0;   { just past the last IF directive met }
+    { An include is read for its IF directives: the check build may not compile the units that hold it again, so it does not tell. }
+    var OnlyDirectives: Boolean:= not IsSourceFile(pPath);
 
     { Moves the line count over [I, pTo). }
     var Advance:= procedure(pFrom, pTo: Integer)
@@ -2518,6 +2564,13 @@ begin
       var Next:= SkipNonIdent(Text, I);
       if Next > I then
       begin
+        { 2.13: the names in the expression of an IF directive are read like code. }
+        var Head: Integer:= IfDirectiveHead(Text, I);
+        if Head > 0 then
+        begin
+          DirectiveEnd:= Next;
+          Next:= I + Head;
+        end;
         Advance(I, Next);
         I:= Next;
       end
@@ -2541,7 +2594,11 @@ begin
           var P:= Start - 1;
           while (P >= 1) and CharInSet(Text[P], [' ', #9, #13, #10]) do Dec(P);
           Tok.Qualified:= (P >= 1) and (Text[P] = '.') and not ((P >= 2) and (Text[P - 1] = '.'));
-          if IsOld then ClassifyOldToken(Tok, OldDecls)
+          var InDirective: Boolean:= Start < DirectiveEnd;
+          if OnlyDirectives and not InDirective then Continue;
+          if InDirective and IsDefineArgument(Text, Start) then Continue;
+          if InDirective and not HasRefAt(Tok, if IsOld then FOldRefs else FNewRefs) then RefuseDirective(Tok, IsOld)
+          else if IsOld then ClassifyOldToken(Tok, OldDecls)
           else ClassifyNewToken(Tok, NewDecls);
         end;
       end
@@ -2904,7 +2961,7 @@ begin
     Q.Open;
     while not Q.Eof do
     begin
-      if IsSourceFile(Q.Fields[1].AsString) then ScanFile(Q.Fields[0].AsLargeInt, Q.Fields[1].AsString);
+      if IsSourceFile(Q.Fields[1].AsString) or SameText(ExtractFileExt(Q.Fields[1].AsString), CIncludeExt) then ScanFile(Q.Fields[0].AsLargeInt, Q.Fields[1].AsString);
       Q.Next;
     end;
   finally

@@ -115,6 +115,20 @@ type
     CollectIncludeRegions: Boolean; // 1.69 PP-INC: fill TPPReport.IncludeRegions (off = no change)
   end;
 
+  /// <summary>2.13: a declaration named in the expression of an IF or ELSEIF that a run evaluated: a constant, or any
+  /// symbol in Declared(..). A name that is only a define is none.</summary>
+  /// <remarks>The parser never sees it, because the run blanks every directive; the indexer writes it as a reference.</remarks>
+  TPPIfName = record
+    /// <summary>The name as written, without the unit.</summary>
+    Name    : string ;
+    /// <summary>The unit written in front of it ('uK' of uK.LEVEL), or ''.</summary>
+    UnitName: string ;
+    /// <summary>1-based line of the name in the file that holds the directive.</summary>
+    Line    : Integer;
+    /// <summary>1-based character column of the name.</summary>
+    Col     : Integer;
+  end;
+
   /// <summary>N-06: one ACTIVE, RESOLVED {$I}/{$INCLUDE} site met by a
   /// 'defines-only' preprocess run. HostLine/HostCol are the 1-based line and
   /// column of the directive's opening brace in the file that contains it (the
@@ -138,6 +152,8 @@ type
     Depth   : Integer;
     Path    : string ;
     Resolved: TBytes ;
+    /// <summary>2.13: the declarations the IFs of this include's own text name, under this host.</summary>
+    IfNames : TArray<TPPIfName>;
   end;
 
   /// <summary>INCR18: one ACTIVE {$I} / {$INCLUDE} directive a 'defines-only'
@@ -161,6 +177,18 @@ type
     BaseDir: string;
     Path   : string;
   end;
+
+const
+  /// <summary>2.13: an entry of a host's recorded include list for an include that was FOUND: the mark, then the key of the search
+  /// path (empty = none), the folder it was asked from, the name as written and the file that answered, with a star between them. The
+  /// host is stale once the same question has another answer (a nearer file of that name). It starts with the mark of an include that
+  /// was not found, so a reader of files that exist passes it by.</summary>
+  FOUND_INCLUDE_MARK = '?+';
+  /// <summary>Between the parts of a FOUND_INCLUDE_MARK entry; no Windows file name holds it.</summary>
+  FOUND_INCLUDE_SEP = '*';
+  /// <summary>schema_meta key prefix of one search path for includes (folders with a semicolon between them); the rest of the key is
+  /// the first part of the entries that were found with it.</summary>
+  INCLUDE_SEARCH_META_KEY = 'include_search:';
 
 /// <summary>Returns a TPPOptions initialized to the JS-oracle defaults:
 /// IncludeMode 'off', empty BaseDir, and NearSearch True (matching
