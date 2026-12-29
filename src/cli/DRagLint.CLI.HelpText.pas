@@ -503,9 +503,6 @@ begin
   Writeln('                               reads Delphi and SQL symbols from EVERY --db; rebuilds orm_links in the LAST --db only (its db-index columns are --db positions)');
   Writeln('  drag-lint rename --kind symbol --name <QName> --to <New> [--json] [--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library). A unit is never renamed (its name is its file name; the verb changes text, it does not move files).');
   Writeln('  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json] [--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix); a parameter also from its place in the heading of a class, record, interface or interface section');
-  Writeln('  drag-lint rename --kind unit (--name <Unit> | --in <Unit.pas>) --to <NewUnit> --project <X.dproj> [--also-project <Y.dproj>]... --db <db> [--plan|--json|--preview-json|--apply] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]');
-  Writeln('                               - rename a whole unit, also to another unit scope: the .pas with its form and include files, uses entries and their paths, .dpr / .dpk / .dproj entries, unit aliases, the unit name before a dot; all places or none,');
-  Writeln('                               one undo record (undo-change). A place that cannot be proved refuses with file and line, exit 2. Projects without an index are only reported unless --also-project names them');
   Writeln('  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)');
   Writeln('      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)');
   Writeln('      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)');
@@ -1426,6 +1423,8 @@ begin
   Writeln('       --force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.');
   Writeln('       --format json   the same as --json.');
   Writeln('       --size-guard-mb <N>   the size in MB from which that warning comes.');
+  Writeln('  drag-lint rename --kind unit (--name <Unit> | --in <Unit.pas>) --to <NewUnit> --project <X.dproj> [--also-project <Y.dproj>]... --db <db> [--plan|--json|--preview-json|--apply] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] - rename a whole unit, all places or none');
+  Writeln('       see wiki page: Rename-Unit');
   Writeln('  drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map "<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]" [--select <ids|all|file>] --output <folder>');
   Writeln('       see wiki page: repo-alter-table-bytetag');
   Writeln('  drag-lint repo backup (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>]');
@@ -2295,15 +2294,14 @@ begin
   begin
     Writeln('  drag-lint rename --kind symbol --name <QName> --to <New> [--json] [--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library). A unit is never renamed (its name is its file name; the verb changes text, it does not move files).');
     Writeln('  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json] [--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix); a parameter also from its place in the heading of a class, record, interface or interface section');
-    Writeln('  drag-lint rename --kind unit (--name <Unit> | --in <Unit.pas>) --to <NewUnit> --project <X.dproj> [--also-project <Y.dproj>]... --db <db> [--plan|--json|--preview-json|--apply] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]');
-    Writeln('                               - rename a whole unit, also to another unit scope: the .pas with its form and include files, uses entries and their paths, .dpr / .dpk / .dproj entries, unit aliases, the unit name before a dot; all places or none,');
-    Writeln('                               one undo record (undo-change). A place that cannot be proved refuses with file and line, exit 2. Projects without an index are only reported unless --also-project names them');
     Writeln('  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)');
     Writeln('      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)');
     Writeln('      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)');
     Writeln('  drag-lint rename ... --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
     Writeln('                               DelphiLSP checks the new texts and their dependants in memory first: a NEW compile error = nothing written, exit 1;');
     Writeln('                               not verifiable (no .delphilsp.json, no answer) = said and written, with --verify-strict not written, exit 2');
+    Writeln('  drag-lint rename --kind unit (--name <Unit> | --in <Unit.pas>) --to <NewUnit> --project <X.dproj> [--also-project <Y.dproj>]... --db <db> [--plan|--json|--preview-json|--apply] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] - rename a whole unit, all places or none');
+    Writeln('       see wiki page: Rename-Unit');
     Exit;
   end;
   if pVerb = 'generate-docs' then
@@ -3886,8 +3884,8 @@ begin
     Result := ['--preview-json', '--kind', '--name', '--to', '--json', '--apply',
       '--plan', '--project', '--library-db', '--no-backup', '--db', '--platform',
       '--rsvars', '--build-timeout', '--build-in-project', '--no-compile', '--qname', '--in',
-      '--line', '--col', '--dry-run', '--verify-edits', '--verify-strict', '--delphi-lsp-config',
-      '--max-dependants', '--timeout-ms', '--delphi-lsp', '--delphi-lsp-bits', '--trace'];
+      '--line', '--col', '--dry-run', '--also-project', '--verify-edits', '--verify-strict',
+      '--delphi-lsp-config', '--max-dependants', '--timeout-ms', '--delphi-lsp', '--delphi-lsp-bits', '--trace'];
   if pName = 'repo' then
     Result := ['--db', '--project', '--repo', '--connection', '--fields', '--json',
       '--output', '--in', '--legacy', '--format', '--replace', '--ddl',

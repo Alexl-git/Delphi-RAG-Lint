@@ -187,13 +187,11 @@ uses
   DRagLint.Core.Encoding,
   DRagLint.Core.JsonFile,
   DRagLint.Core.Model,
-  DRagLint.Index.Closure,
   DRagLint.Index.Manifest,
   DRagLint.Index.ProjectGroup,
   DRagLint.Preprocess,
   DRagLint.Preprocess.Profile,
   DRagLint.Preprocess.Types,
-  DRagLint.Project.DefineProfile,
   DRagLint.Project.LegacyOptions,
   DRagLint.Refactor.LastChange,
   DRagLint.Refactor.MultiProjectRename,
@@ -215,6 +213,8 @@ const
   COMPANION_EXTENSIONS: array[0..5] of string = ('.dfm', '.fmx', '.res', '.rc', '.dcr', EXT_INC);
   KIND_NAMES: array[TUnitPlaceKind] of string = ('heading', 'uses', 'path', 'qualified', 'directive', 'project-file', 'alias', 'comment');
   MASKED_STRING = #1; { TMaskedSource puts it in the place of a literal }
+  LONG_QUOTE = ''''''''; { opens and closes a literal of several lines }
+  DOC_UNIT = 'dl:unit';
   GROUP_PARENT_LEVELS = 2; { a .groupproj is looked for beside the project and in two folders above }
   MS_PER_SECOND = 1000;
   JSON_INDENT = 2;
@@ -227,7 +227,7 @@ type
     Next: Integer; { the first character behind it that is no blank }
     function Text: string;
     function StartsWith(const pName: string): Boolean;
-    function PartCount(const pName: string): Integer;
+    class function PartCount(const pName: string): Integer; static;
   end;
 
   { A span of comment or literal. }
@@ -272,7 +272,7 @@ type
     function Meaning(const pName: string): string;
   end;
 
-  TUnitRenamer = class
+  TUnitRenamer = class // dl:ok high-response@0a9f -- one planner per run: its steps share the texts, projects and refusals of one plan
   strict private
     FRequest: TUnitRenameRequest;
     FPlan: TUnitRenamePlan;
@@ -330,7 +330,7 @@ begin
   Result:= string.Join('.', Names);
 end;
 
-function TChain.PartCount(const pName: string): Integer;
+class function TChain.PartCount(const pName: string): Integer;
 begin
   Result:= Length(pName.Split(['.']));
 end;
@@ -384,8 +384,8 @@ begin
       Span.IsString:= pSource.Masked[I] = MASKED_STRING;
       var Close:= if Span.IsString then '' else if pSource.Text[I] = '{' then '}' else if pSource.Text[I] = '(' then '*)' else #10;
       if Span.IsString then
-        while (I < Len) and ((pSource.Masked[I + 1] = MASKED_STRING) or (CharInSet(pSource.Text[I + 1], [#13, #10]) and (Pos(MASKED_STRING, Copy(pSource.Masked, I + 1, 3)) > 0)
-          and pSource.Text.Substring(Span.First - 1, 3).Equals(''''''''))) do Inc(I)
+        while (I < Len) and ((pSource.Masked[I + 1] = MASKED_STRING) or (CharInSet(pSource.Text[I + 1], [#13, #10]) and (Pos(MASKED_STRING, Copy(pSource.Masked, I + 1, Length(LONG_QUOTE))) > 0)
+          and pSource.Text.Substring(Span.First - 1, Length(LONG_QUOTE)).Equals(LONG_QUOTE))) do Inc(I)
       else
       begin
         var Stop:= PosEx(Close, pSource.Text, I);
@@ -775,10 +775,11 @@ begin
   Take(FPlan.UnitFile);
   var Text:= TextOf(FPlan.UnitFile);
   var Dir:= ExtractFilePath(FPlan.UnitFile);
+  var FileDirective:= TRegEx.Create('^(?:\{|\(\*)\$(?:R|RESOURCE|I|INCLUDE)\s+(.*?)(?:\}|\*\))$', [roIgnoreCase, roSingleLine]);
   for var Span in Text.Spans do
   begin
     if Span.IsString then Continue;
-    var Found:= TRegEx.Match(Copy(Text.Text, Span.First, Span.Last - Span.First + 1), '^(?:\{|\(\*)\$(?:R|RESOURCE|I|INCLUDE)\s+(.*?)(?:\}|\*\))$', [roIgnoreCase, roSingleLine]);
+    var Found:= FileDirective.Match(Copy(Text.Text, Span.First, Span.Last - Span.First + 1));
     if not Found.Success then Continue;
     for var Name in Found.Groups[1].Value.Split([' ', #9, ''''], TStringSplitOptions.ExcludeEmpty) do
     begin
@@ -940,7 +941,7 @@ begin
   var Name:= string.Join('.', Copy(pChain.Names, 0, pParts));
   for var I:= pParts to High(pChain.Names) - 1 do
   begin
-    Name:= Name + '.' + pChain.Names[I];
+    Name:= Name + '.' + pChain.Names[I]; // dl:ok concat-in-loop@1bb4 -- the parts of one unit name, a handful
     for var Project in ProjectsWith(pText.Path) do
       if Project.Units.ContainsKey(LowerCase(Name)) then Exit(True);
     for var Entry in pText.Uses_ do
@@ -1018,7 +1019,7 @@ begin
 end;
 
 { One name in code that begins like the unit. }
-procedure TUnitRenamer.TakeChain(pText: TUnitText; const pChain: TChain; const pOld: string);
+procedure TUnitRenamer.TakeChain(pText: TUnitText; const pChain: TChain; const pOld: string); // dl:ok too-many-exit-points@63f6 -- one Exit per reason that leaves the name alone, in the order of the proof
 begin
   var Parts:= pChain.PartCount(pOld);
   if Length(pChain.Names) = Parts then
@@ -1080,8 +1081,10 @@ begin
         var Store:= StoreOf(Project);
         if Store = nil then Continue;
         for var Symbol in Store.FindSymbolsByNameAnyCase(Head) do
-          IsClash:= IsClash or ((Symbol.Kind <> skUnit) and ((Length(Chain.Names) > 1) or SameText(Store.GetFilePath(Symbol.FileId), pText.Path)) and (Symbol.ParentId > 0)
-            and (Store.GetSymbolById(Symbol.ParentId).Kind = skUnit));
+        begin
+          var IsSeen:= (Length(Chain.Names) > 1) or SameText(Store.GetFilePath(Symbol.FileId), pText.Path);
+          IsClash:= IsClash or (IsSeen and (Symbol.Kind <> skUnit) and (Symbol.ParentId > 0) and (Store.GetSymbolById(Symbol.ParentId).Kind = skUnit));
+        end;
       end;
     if not IsClash then Continue;
     RefuseAt(CRefuseUnitNameClash, pText, Chain.Offsets[0], Format('%s has a meaning here already; beside a unit %s it could mean the unit', [Head, FPlan.NewName]));
@@ -1143,7 +1146,7 @@ begin
   begin
     var Chain:= Default(TChain);
     Chain.Names:= (FPlan.OldName + Found.Groups[2].Value.TrimRight(['.'])).Split(['.']);
-    if Found.Groups[2].Value.StartsWith('.') and SameText(Copy(Body, Found.Index, 7), 'dl:unit') then Continue; { a longer unit name }
+    if Found.Groups[2].Value.StartsWith('.') and SameText(Copy(Body, Found.Index, Length(DOC_UNIT)), DOC_UNIT) then Continue; { a longer unit name }
     if not LongerUnit(pText, Chain, Chain.PartCount(FPlan.OldName)) then
       AddPlace(pText, pSpan.First + Found.Groups[1].Index - 1, Length(FPlan.OldName), FPlan.NewName, upComment);
   end;
@@ -1174,7 +1177,7 @@ begin
   for var Span in pText.Spans do
     if Span.IsString then
       TakeString(pText, Span)
-    else if TRegEx.IsMatch(Copy(pText.Text, Span.First, 3), '^(\{\$|\(\*\$)') then
+    else if ((Copy(pText.Text, Span.First, Length('{$')) = '{$') or (Copy(pText.Text, Span.First, Length('(*$')) = '(*$')) then
       TakeDirective(pText, Span, pUsesIt)
     else
       TakeComment(pText, Span);

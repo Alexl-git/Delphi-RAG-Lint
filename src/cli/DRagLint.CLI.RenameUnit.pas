@@ -61,7 +61,7 @@ begin
   Result:= PlanUnitRename(Request);
 end;
 
-function Write_(const pArgs: TArgs; const pProject: string; const pPlan: TUnitRenamePlan): Integer;
+function WriteUnitRename(const pArgs: TArgs; const pProject: string; const pPlan: TUnitRenamePlan): Integer;
 begin
   var Options:= Default(TRenameGateOptions);
   Options.Project:= pProject;
@@ -89,7 +89,7 @@ begin
   Writeln('The index still has the old name: drag-lint index --project <X.dproj> --db <db> for each project.');
 end;
 
-function DoRenameUnit(const pArgs: TArgs; const pProject: string; const pLibraries: TArray<ISymbolStore>): Integer; // dl:ok too-many-exit-points -- one Exit per answer of a verb, read top to bottom
+function DoRenameUnit(const pArgs: TArgs; const pProject: string; const pLibraries: TArray<ISymbolStore>): Integer; // dl:ok too-many-exit-points@cb9b -- one Exit per answer of a verb, read top to bottom
 begin
   if ((pArgs.Name = '') = (pArgs.InFile = '')) or (pArgs.RenameTo = '') then
   begin
@@ -112,7 +112,7 @@ begin
   var Plan:= PlanOf(pArgs, pProject, pLibraries, not IsPlanOnly);
   if pArgs.PreviewJson then Exit(EmitPreview(UnitRenamePreview(Plan, PreviewApplyCmdOfProcess)));
   var IsRefused:= Plan.Refusals <> nil;
-  if not IsPlanOnly and not IsRefused then Exit(Write_(pArgs, pProject, Plan));
+  if not IsPlanOnly and not IsRefused then Exit(WriteUnitRename(pArgs, pProject, Plan));
   Result:= if IsRefused and not pArgs.Plan then EXIT_REFUSED else 0;
   if pArgs.AsJson then
   begin

@@ -1583,7 +1583,7 @@ begin
   Result:= string.Join('; ', Fails);
 end;
 
-function WriteStaged(const pTouched, pNew: TArray<string>; const pProjectDir: string; pNoBackup: Boolean;
+function WriteStaged(const pTouched, pNew: TArray<string>; const pProjectDir: string; pNoBackup: Boolean; // dl:ok too-many-parameters@a96a -- the three file lists of one write and how to fill them; a record would only rename them
   const pStaged: TFunc<string, TBytes>; const pHeader: TFunc<Integer, Integer, string>;
   out pTx: TApplyTransaction; const pGone: TArray<string>): Boolean;
 var
