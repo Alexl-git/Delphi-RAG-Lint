@@ -17,6 +17,7 @@ dfm-tabstop-off	tests\dltester\areas\v311uirules\DLT.V311uirules.UiGuide.pas
 dfm-target-too-small	tests\dltester\areas\v311uirules\DLT.V311uirules.UiGuide.pas
 count-never-negative	tests\dltester\areas\v311rules\DLT.V311rules.SystemCalls.pas
 file-read-locks-others	tests\dltester\areas\v311rules\DLT.V311rules.SystemCalls.pas
+findcomponent-name-not-on-form	tests\dltester\areas\v313ormui\DLT.V313ormui.ComponentNames.pas
 font-file-shipped	tests\dltester\areas\v280fontlic28\DLT.V280FontLic28.Rules.pas
 font-is-optional-in-windows	tests\dltester\areas\v280fontlic28\DLT.V280FontLic28.Rules.pas
 font-needs-office	tests\dltester\areas\v280fontlic28\DLT.V280FontLic28.Rules.pas

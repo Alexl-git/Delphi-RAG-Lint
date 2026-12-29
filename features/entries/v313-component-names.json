@@ -1,0 +1,46 @@
+{
+  "id": "v313-component-names",
+  "title": "Components named in a string",
+  "group": "search-navigation",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.13.0",
+  "summary": "FindComponent and lists of names use a component by its name: usages shows it, no command calls that component unused, and a rule finds names on no form",
+  "intro": "Read this before you remove components from an old form. The compiler does not check a name in a string, so a component that is missing shows up only when the program runs.",
+  "help": {
+    "what": "A component can be used by its name: FindComponent('PageOne'), or a list of names that a loop goes through. usages, find-callers and impact show these strings as `named in a string`. safe-delete refuses such a component, and find-deadcode leaves it out. The lint rule findcomponent-name-not-on-form finds the names for which the form has no component.",
+    "when": "Use it before you delete a component, and switch the rule on when you clean up old forms. A name that is put together when the program runs is not found.",
+    "example": "drag-lint usages --name NameBevel --db App.sqlite",
+    "flags": "--name takes the component. --json has the places in named_in_strings. find-callers --calls-only leaves them out. The rule is off: --enable findcomponent-name-not-on-form adds it to lint-all, --rule runs it alone."
+  },
+  "wikiPage": "component-names",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "usages",
+      "example": "drag-lint usages --name NameBevel --db <db>"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule findcomponent-name-not-on-form"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Does a string of my code name this component?",
+      "command": "drag-lint usages --name <component> --db <db>"
+    },
+    {
+      "ask": "Which names in FindComponent calls are on no form?",
+      "command": "drag-lint lint-all --db <db> --rule findcomponent-name-not-on-form"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-29",
+    "by": "ENGINE",
+    "build": "2.13.0",
+    "surfaceHash": "df61e028ab8248f6143851b755df6814d334da677731426e40ab678227c76bbd"
+  }
+}

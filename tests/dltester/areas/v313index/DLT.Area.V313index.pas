@@ -7,6 +7,6 @@ interface
 implementation
 
 uses
-  DLT.V313index.Preprocess;   // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V313index.Includes, DLT.V313index.Preprocess;   // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

@@ -62,6 +62,12 @@ type
     [Test] procedure S10_SecondOnKeepsTheMemory;
     /// <summary>--profile addresses the profile of `bds -r name`.</summary>
     [Test] procedure S11_ProfileName;
+    /// <summary>2.13: --on with another command line while drag-lint is on writes that command line and keeps the memory.</summary>
+    [Test] procedure S12_OnWithOtherParametersChangesThem;
+    /// <summary>2.13: --on with another server file alone keeps the command line.</summary>
+    [Test] procedure S13_OnWithAnotherFileKeepsTheParameters;
+    /// <summary>2.13: --on says that RAD Studio writes the .delphilsp.json files only while its own server is selected.</summary>
+    [Test] procedure S14_OnSaysWhoWritesTheSettingsFiles;
   end;
 
 implementation
@@ -282,6 +288,40 @@ begin
   Assert.Contains(R.Both, 'Software\Embarcadero\' + NO_SUCH + '\37.0');
   Assert.Contains(R.Both, 'active for Pascal: no');
   Assert.IsFalse(FReg.KeyExists('Software\Embarcadero\' + NO_SUCH), '--status created nothing');
+end;
+
+procedure TDLV1691DelphiSwitchTest.S12_OnWithOtherParametersChangesThem;
+const
+  OTHER = 'lsp --proxy --merge-hover';
+begin
+  Put(PASCAL_OPTIONS, MANAGER, 'My Other Server');
+  SwitchOn;
+  var R: TDLProcResult:= Switch(['--on', '--params', OTHER]);
+  Assert.AreEqual(EXIT_DONE, R.ExitCode, R.Both);
+  Assert.AreEqual(OTHER, Value(ENTRY, 'Parameters'));
+  Assert.AreEqual(FExe, Value(ENTRY, 'FileName'), 'the file stays');
+  Assert.AreEqual(EXIT_ALREADY, Switch(['--on', '--params', OTHER]).ExitCode, 'control: the same again has nothing to do');
+  SwitchOff;
+  Assert.AreEqual('My Other Server', Value(PASCAL_OPTIONS, MANAGER), 'the first manager is still remembered');
+end;
+
+procedure TDLV1691DelphiSwitchTest.S13_OnWithAnotherFileKeepsTheParameters;
+begin
+  SwitchOn;
+  var Other: string:= FFx.P('server2.exe');
+  TFile.WriteAllText(Other, 'not a real exe', TEncoding.ASCII);
+  var R: TDLProcResult:= Switch(['--on', '--exe', Other]);
+  Assert.AreEqual(EXIT_DONE, R.ExitCode, R.Both);
+  Assert.AreEqual(Other, Value(ENTRY, 'FileName'));
+  Assert.AreEqual(WANTED, Value(ENTRY, 'Parameters'), 'the command line stays');
+end;
+
+procedure TDLV1691DelphiSwitchTest.S14_OnSaysWhoWritesTheSettingsFiles;
+begin
+  var R: TDLProcResult:= SwitchOn;
+  Assert.AreEqual(EXIT_DONE, R.ExitCode, R.Both);
+  Assert.Contains(R.Both, '.delphilsp.json');
+  Assert.Contains(R.Both, 'only while its own server is selected');
 end;
 
 initialization

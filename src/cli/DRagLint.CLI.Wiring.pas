@@ -152,7 +152,7 @@ uses
   System.SyncObjs, Data.DB, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt,
   DRagLint.Project.Resolver, DRagLint.Index.Manifest, DRagLint.Index.Plan, DRagLint.Wiring,
   DRagLint.Query.Callers,
-  DRagLint.Storage.SQLite, DRagLint.Query.DfmRefs; { v167 DATAMOD-1 G1: impact counts the .dfm bindings }
+  DRagLint.Storage.SQLite, DRagLint.Query.NamedInStrings, DRagLint.Query.DfmRefs; { v167 DATAMOD-1 G1: impact counts the .dfm bindings }
 
 // v0.17: drag-lint impact --qname <X> [--depth N] [--db <path>] [--format text|json]
 // Walks transitive callers of the last segment of <X> up to depth N.
@@ -474,6 +474,7 @@ begin
   var DfmScope: TArray<string>:= [];
   for var DS in DispSyms do DfmScope:= DfmScope + [Store.GetFilePath(DS.FileId)];
   var DfmRows: TArray<TDfmBinding>:= DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, TargetName, DfmScope);
+  var Named: TArray<TNamedInString>:= NamedInStringsOf((Store as TSQLiteSymbolStore).GetConnection, TargetName, DfmScope);
   for var DS in DispSyms do
     if DS.Kind in [skProcedure, skFunction, skMethod] then
     begin
@@ -522,6 +523,12 @@ begin
         JRoot.AddPair('dfm_bindings', JDfm);
         JRoot.AddPair('dfm_files', TJSONNumber.Create(Length(DfmBindingFiles(DfmRows))));
       end;
+      if Named <> nil then
+      begin
+        var JNamed: TJSONArray:= TJSONArray.Create;
+        for var Place in Named do JNamed.AddElement(Place.ToJson);
+        JRoot.AddPair(NAMED_IN_STRINGS_KEY, JNamed);
+      end;
       Writeln(JsonDocText(JRoot));
     finally
       JRoot.Free;
@@ -556,7 +563,8 @@ begin
       for var B: TDfmBinding in DfmRows do
         Writeln(Format('    %s:%d  %s.%s = %s', [B.FilePath, B.Line, B.ObjectName, B.PropName, B.ValueText]));
     end;
-    if (Length(Levels) = 0) and (Length(DfmRows) = 0) then
+    for var Row in NamedInStringsText(Named, '  ') do Writeln(Row);
+    if (Length(Levels) = 0) and (Length(DfmRows) = 0) and (Length(Named) = 0) then
     begin
       Writeln('  (no callers)');
       Exit (1 );

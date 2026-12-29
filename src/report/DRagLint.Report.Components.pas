@@ -18,6 +18,9 @@ type
     Line: Integer;
     /// <summary>The method an event is wired to; '' for a property that is no event.</summary>
     Handler: string;
+    /// <summary>The value as the file writes it, on one line and without the end of a long one; a text stands in quotes. `(data)`, `(lines)` and
+    /// `(items)` stand for a picture, a list of texts and a collection.</summary>
+    Value: string;
   end;
 
   /// <summary>One component block of a form file.</summary>
@@ -191,6 +194,24 @@ begin
   end;
 end;
 
+{ TSetProperty.Value }
+function ValueOf(const pRow: TDfmPropertyRow): string;
+const
+  LONGEST = 60;
+  CUT = '...';
+  KINDS: array[0..2] of string = ('binary', 'list', 'collection');
+  WORDS: array[0..2] of string = ('(data)', '(lines)', '(items)');
+begin
+  var Kind:= IndexText(pRow.ValueKind, KINDS);
+  if Kind >= 0 then
+    Exit(WORDS[Kind]);
+  Result:= TRegEx.Replace(pRow.ValueText, '\s+', ' ');
+  if Result.Length > LONGEST then
+    Result:= Result.Substring(0, LONGEST) + CUT;
+  if pRow.ValueKind = 'string' then
+    Result:= '''' + Result + '''';
+end;
+
 function TextLines(const pText: string): TArray<string>;
 begin
   Result:= pText.Replace(#13#10, #10).Replace(#13, #10).Split([#10]);
@@ -306,6 +327,7 @@ begin
         Prop.Path:= RowPaths[I];
         Prop.Line:= pLineOffset + Rows[I].StartLine;
         Prop.Handler:= HandlerOf(Rows[I]);
+        Prop.Value:= ValueOf(Rows[I]);
         Sets[Rows[I].ObjectOrdinal]:= Sets[Rows[I].ObjectOrdinal] + [Prop];
       end;
     for var I:= (if pWithRoot then 1 else 0) to High(Objects) do

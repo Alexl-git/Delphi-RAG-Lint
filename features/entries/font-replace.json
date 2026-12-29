@@ -11,14 +11,14 @@
     "what": "`drag-lint font-replace --project <x.dproj> --from \"Arial\" --to \"Segoe UI\"` shows every place that sets the old font, with file, line, old and new value. With `--apply` it writes them: all files or none, with a backup beside each. A binary form stays binary, and each file keeps its encoding and line ends.",
     "when": "Use it after `font-report` has shown a font you do not want any more.",
     "example": "```text\ndrag-lint font-replace --project App.dpr --from \"Arial\" --to \"Segoe UI\"\ndrag-lint font-replace --project App.dpr --from \"Arial\" --to \"Segoe UI\" --apply\n```\n\nThe first command shows the places and writes nothing; the second one writes them. In the DL Console, pick **Project: Replace a font** on the Charts tab to tick the places. In RAD Studio, choose **drag-lint > Reports > Fonts of the project**, select a font and press **Replace this font...**.",
-    "flags": "`--from` and `--to` name the fonts. Sizes stay; `--size-map \"8=9\"` changes them. `--select <file>` changes only the places you chose. `--include-alike` also takes other spellings. `--apply` writes; with `--fail-on-new-visual` it writes nothing when a text that fits today would be cut. `--db` and `--library-db` name the indexes for that check. `--json`, `--preview-json` or `--html` choose another format."
+    "flags": "`--from` and `--to` name the fonts; several `--from` give one plan. `--backup-dir` keeps the backups in a folder of their own. Sizes stay; `--size-map \"8=9\"` changes them. `--select <file>` changes only the places you chose. `--include-alike` also takes other spellings. `--apply` writes; with `--fail-on-new-visual` it writes nothing when a text that fits today would be cut. `--db` and `--library-db` name the indexes for that check. `--json`, `--preview-json` or `--html` choose another format."
   },
   "wikiPage": "font-replace",
   "surfaces": [
     {
       "type": "cli",
       "verb": "font-replace",
-      "usage": "drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]",
+      "usage": "drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" [--from \"<font>\"]... --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply [--backup-dir <folder>]] [--json | --preview-json | --html] [--output <file>]",
       "flags": [
         {
           "name": "--project",
@@ -33,7 +33,7 @@
         {
           "name": "--from",
           "arg": "\"<font>\"",
-          "summary": "the font to replace, spelled as in the sources."
+          "summary": "the font to replace, spelled as in the sources; may be given several times: one plan for all of them."
         },
         {
           "name": "--to",
@@ -73,6 +73,11 @@
           "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
+          "name": "--backup-dir",
+          "arg": "<folder>",
+          "summary": "with --apply: keep the backups below this folder and not beside the files."
+        },
+        {
           "name": "--json",
           "summary": "print the plan as JSON on stdout instead of the text form, for scripts and agents."
         },
@@ -91,7 +96,7 @@
         }
       ],
       "helpOrder": 142,
-      "help": ["  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]", "                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (needs no index)", "                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal", "                               or the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.", "                               Sizes stay as they are. --size-map \"8=9,10=10\" (points, old=new) also changes the size where the old font and that size are set together.", "                               Listed as \"cannot decide\", never changed: a name made at run time, a font copied from another font, the name in any other text.", "                               A constant that is also used for something else is only changed when its id is chosen.", "                               --include-alike also replaces spellings that differ in case or spaces. --select <file> changes exactly the ids in the file; its line", "                               \"# plan <id>\" comes from the preview, and a file that changed since then stops the run.", "                               Warnings are what Windows on this machine proves: a character set or a character the new font lacks, a caption that no longer fits.", "                               With an index of the project (--db, or the one of --project) and a library index every form that takes the font is tried with it: texts that are", "                               cut then and not now are warnings, inherited forms included. --fail-on-new-visual writes nothing (exit 2) when there are some, or when it cannot check.", "                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.", "                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).", "                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,", "                               read-only or cannot be changed safely (each is named); 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
+      "help": ["  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" [--from \"<font>\"]... --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply [--backup-dir <folder>]] [--json | --preview-json | --html] [--output <file>]", "                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (needs no index)", "                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal", "                               or the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.", "                               Sizes stay as they are. --size-map \"8=9,10=10\" (points, old=new) also changes the size where the old font and that size are set together.", "                               Listed as \"cannot decide\", never changed: a name made at run time, a font copied from another font, the name in any other text.", "                               A constant that is also used for something else is only changed when its id is chosen.", "                               --include-alike also replaces spellings that differ in case or spaces. --select <file> changes exactly the ids in the file; its line", "                               \"# plan <id>\" comes from the preview, and a file that changed since then stops the run.", "                               Warnings are what Windows on this machine proves: a character set or a character the new font lacks, a caption that no longer fits.", "                               With an index of the project (--db, or the one of --project) and a library index every form that takes the font is tried with it: texts that are", "                               cut then and not now are warnings, inherited forms included. --fail-on-new-visual writes nothing (exit 2) when there are some, or when it cannot check.", "                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.", "                               2.13: --from more than once replaces several fonts in one plan, with one backup per file. --backup-dir <folder> keeps the backups there, below the folders of the files.", "                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).", "                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,", "                               read-only or cannot be changed safely (each is named); 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
     }
   ],
   "audience": "both",
@@ -107,9 +112,9 @@
   ],
   "access": "cli-only",
   "verified": {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "by": "ENGINE",
-    "build": "2.11.0",
-    "surfaceHash": "5adc495f272871f4488eceb220032b9ca2fbb96720daa0eb47145356dcdeaa3e"
+    "build": "2.13.0",
+    "surfaceHash": "565710058539204bff9355b74cb1c8e5861dea24badc69be977fe5aa3cecfba6"
   }
 }

@@ -318,6 +318,7 @@
   "filename-compare-case": {"cwe": ["CWE-178"]},
   "fillchar-args-swapped": {"cwe": ["CWE-665"]},
   "finalization-after-dependency": {"cwe": ["CWE-672"]},
+  "findcomponent-name-not-on-form": {},
   "firedac-open-execsql-mismatch": {},
   "first-char-address": {"cwe": ["CWE-129"], "weak": ["CWE-129"]},
   "fixed-array-counter-unchecked": {"cwe": ["CWE-129", "CWE-787", "CWE-193"], "cert": ["ARR30-C"]},

@@ -147,6 +147,9 @@ uses
   DRagLint.LSP.Feature.TypeHierarchy in '..\src\lsp\DRagLint.LSP.Feature.TypeHierarchy.pas',
   DRagLint.LSP.Features in '..\src\lsp\DRagLint.LSP.Features.pas',
   DRagLint.LSP.HierarchyUtil in '..\src\lsp\DRagLint.LSP.HierarchyUtil.pas',
+  DRagLint.LSP.SymbolSearch in '..\src\lsp\DRagLint.LSP.SymbolSearch.pas',
+  DRagLint.LSP.BareNames in '..\src\lsp\DRagLint.LSP.BareNames.pas',
+  DRagLint.LSP.LocalScope in '..\src\lsp\DRagLint.LSP.LocalScope.pas',
   DRagLint.LSP.Proxy.Facts in '..\src\lsp\DRagLint.LSP.Proxy.Facts.pas',
   DRagLint.LSP.Proxy.Merge in '..\src\lsp\DRagLint.LSP.Proxy.Merge.pas',
   DRagLint.LSP.Proxy in '..\src\lsp\DRagLint.LSP.Proxy.pas',
@@ -313,7 +316,8 @@ uses
   DRagLint.V312.StyleProof in '..\src\lint\v312\DRagLint.V312.StyleProof.pas',
   DRagLint.V312.SwapBranches in '..\src\lint\v312\DRagLint.V312.SwapBranches.pas',
   DRagLint.V312.CallTarget in '..\src\lint\v312\DRagLint.V312.CallTarget.pas',
-  DRagLint.V312.TypeFit in '..\src\lint\v312\DRagLint.V312.TypeFit.pas';
+  DRagLint.V312.TypeFit in '..\src\lint\v312\DRagLint.V312.TypeFit.pas',
+  DRagLint.Query.NamedInStrings in '..\src\query\DRagLint.Query.NamedInStrings.pas';
 
 var
   Failed: Integer = 0;

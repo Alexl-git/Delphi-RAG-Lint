@@ -9,13 +9,13 @@ interface
 type
   /// <summary>The flags `font-replace` accepts.</summary>
   TFontReplaceFlag = (fpfProject, fpfRoot, fpfFrom, fpfTo, fpfSizeMap, fpfIncludeAlike, fpfSelect, fpfApply, fpfJson, fpfPreviewJson, fpfHtml,
-    fpfOutput, fpfHelp, fpfOutputEncoding, fpfDb, fpfLibraryDb, fpfFailOnNewVisual);
+    fpfOutput, fpfHelp, fpfOutputEncoding, fpfDb, fpfLibraryDb, fpfFailOnNewVisual, fpfBackupDir);
 
 const
   /// <summary>The spelling of each flag; the docs-sync guard reads this table as the verb's accepted-flag set.</summary>
   FONT_REPLACE_FLAG_NAMES: array[TFontReplaceFlag] of string = ('--project', '--root', '--from', '--to', '--size-map', '--include-alike',
     '--select', '--apply', '--json', '--preview-json', '--html', '--output', '--help', '--output-encoding',
-    '--db', '--library-db', '--fail-on-new-visual');
+    '--db', '--library-db', '--fail-on-new-visual', '--backup-dir');
 
 /// <summary>Runs the `font-replace` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = the plan was printed, or applied; 1 = writing failed and the files have their old content again; 2 = usage error,
@@ -63,9 +63,9 @@ const
   PLAN_MARK = '# plan ';
   NAMES_SHOWN = 8; { of a long list, in text; --json has all }
   MAX_POINTS = 400;
-  USAGE_LINE = 'usage: drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" --to "<font>" [--size-map "8=9,10=10"] ' +
-    '[--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]';
-  VALUE_FLAGS = [fpfProject, fpfRoot, fpfFrom, fpfTo, fpfSizeMap, fpfSelect, fpfOutput, fpfOutputEncoding, fpfDb, fpfLibraryDb];
+  USAGE_LINE = 'usage: drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" [--from "<font>"]... --to "<font>" [--size-map "8=9,10=10"] ' +
+    '[--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply [--backup-dir <folder>]] [--json | --preview-json | --html] [--output <file>]';
+  VALUE_FLAGS = [fpfProject, fpfRoot, fpfFrom, fpfTo, fpfSizeMap, fpfSelect, fpfOutput, fpfOutputEncoding, fpfDb, fpfLibraryDb, fpfBackupDir];
   PROJECT_EXTENSIONS: array[0..2] of string = ('.dproj', '.dpr', '.dpk');
   KIND_NAMES: array[TFontChangeKind] of string = ('form', 'literal', 'constant');
   REFUSE_BLOCKED = 'plan-blocked';
@@ -80,6 +80,7 @@ type
     SelectFile: string;
     SelectPlan: string;
     OutFile: string;
+    BackupDir: string;
     Db: string;
     LibraryDb: string;
     FailOnNewVisual: Boolean;
@@ -115,7 +116,10 @@ begin
   case pFlag of
     fpfProject: pArgs.Project:= ExpandFileName(pValue);
     fpfRoot: pArgs.Root:= ExcludeTrailingPathDelimiter(ExpandFileName(pValue));
-    fpfFrom: pArgs.Request.FromFont:= pValue;
+    fpfFrom:
+      if not MatchStr(pValue, pArgs.Request.FromFonts) then
+        pArgs.Request.FromFonts:= pArgs.Request.FromFonts + [pValue];
+    fpfBackupDir: pArgs.BackupDir:= ExcludeTrailingPathDelimiter(ExpandFileName(pValue));
     fpfTo: pArgs.Request.ToFont:= pValue.Trim;
     fpfSizeMap: pArgs.SizeMap:= pValue;
     fpfSelect: pArgs.SelectFile:= ExpandFileName(pValue);
@@ -200,9 +204,9 @@ begin
     Result:= 'project file not found: ' + pArgs.Project
   else if (pArgs.Root <> '') and not DirectoryExists(pArgs.Root) then
     Result:= 'folder not found: ' + pArgs.Root
-  else if (pArgs.Request.FromFont = '') or (pArgs.Request.ToFont = '') then
+  else if (pArgs.Request.FromFonts = nil) or (pArgs.Request.ToFont = '') then
     Result:= 'give the font to replace with --from and the new one with --to'
-  else if pArgs.Request.FromFont = pArgs.Request.ToFont then
+  else if MatchStr(pArgs.Request.ToFont, pArgs.Request.FromFonts) then
     Result:= '--from and --to are the same font'
   else if Length(pArgs.Request.ToFont) > MAX_FONT_NAME then
     Result:= Format('--to is longer than the %d characters Windows keeps of a font name', [MAX_FONT_NAME])
@@ -210,6 +214,8 @@ begin
     Result:= '--json, --preview-json and --html exclude each other'
   else if pArgs.Apply and (pArgs.AsPreview or pArgs.AsHtml) then
     Result:= '--apply does not go with --preview-json or --html: they show what would be written'
+  else if (pArgs.BackupDir <> '') and FileExists(pArgs.BackupDir) then
+    Result:= '--backup-dir takes a folder, this is a file: ' + pArgs.BackupDir
   else if (pArgs.SelectFile <> '') and not FileExists(pArgs.SelectFile) then
     Result:= 'file not found: ' + pArgs.SelectFile
   else if (pArgs.Db <> '') and not FileExists(pArgs.Db) then
@@ -395,7 +401,7 @@ function PlanText(const pPlan: TFontPlan; const pObstacle: string; const pBackup
 begin
   var Text:= TStringBuilder.Create;
   try
-    Text.AppendFormat('%s: ''%s'' -> ''%s'' in %s', [VERB_NAME, pPlan.Request.FromFont, pPlan.Request.ToFont, pPlan.Request.Source]).AppendLine;
+    Text.AppendFormat('%s: %s -> ''%s'' in %s', [VERB_NAME, pPlan.Request.FromText, pPlan.Request.ToFont, pPlan.Request.Source]).AppendLine;
     Text.Append('size: ').AppendLine(SizeText(pPlan.Request));
     for var Note in pPlan.Notes do
       Text.Append('note: ').AppendLine(Note);
@@ -456,7 +462,8 @@ function PlanJson(const pPlan: TFontPlan; const pObstacle: string; const pBackup
 begin
   var Root:= TJSONObject.Create;
   try
-    Root.AddPair('schema', SCHEMA).AddPair('source', pPlan.Request.Source).AddPair('from', pPlan.Request.FromFont).AddPair('to', pPlan.Request.ToFont);
+    Root.AddPair('schema', SCHEMA).AddPair('source', pPlan.Request.Source).AddPair('from', string.Join(', ', pPlan.Request.FromFonts))
+      .AddPair('from_fonts', TextsJson(pPlan.Request.FromFonts)).AddPair('to', pPlan.Request.ToFont);
     Root.AddPair('to_installed', TJSONBool.Create(pPlan.ToInstalled)).AddPair('size', SizeText(pPlan.Request)).AddPair('plan', pPlan.PlanId);
     Root.AddPair('applied', TJSONBool.Create(pApplied)).AddPair('obstacle', pObstacle);
     Root.AddPair('chosen', TJSONNumber.Create(pPlan.ChosenCount)).AddPair('files', TJSONNumber.Create(Length(pPlan.Outputs)));
@@ -482,7 +489,7 @@ end;
 
 function PreviewText(const pPlan: TFontPlan; const pObstacle: string): string;
 begin
-  var Preview:= TRefactorPreview.Make(VERB_NAME, Format('''%s'' -> ''%s''', [pPlan.Request.FromFont, pPlan.Request.ToFont]), PreviewApplyCmdOfProcess);
+  var Preview:= TRefactorPreview.Make(VERB_NAME, Format('%s -> ''%s''', [pPlan.Request.FromText, pPlan.Request.ToFont]), PreviewApplyCmdOfProcess);
   if pObstacle <> '' then
     Preview.Refuse(REFUSE_BLOCKED, pObstacle)
   else
@@ -505,7 +512,7 @@ begin
     var Applied:= pArgs.Apply and (Obstacle = '');
     if Applied then
     begin
-      Backups:= ApplyFontPlan(Plan);
+      Backups:= ApplyFontPlan(Plan, pArgs.BackupDir);
       Writeln(ErrOutput, NotCompiledLine(Backups));
     end;
     var Text:= if pArgs.AsHtml then FontPlanToHtml(Plan, Obstacle, SizeText(Plan.Request)) else if pArgs.AsPreview then PreviewText(Plan, Obstacle) else if pArgs.AsJson then PlanJson(Plan, Obstacle, Backups, Applied)
