@@ -1,0 +1,26 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV313effectsBracketsTest.V313effectsBracketsCheck
+	.fetch_bare
+	.fetch_brackets
+	.fetch_plain
+	.fill_bare
+	.fill_brackets
+	.fill_object
+	.fill_plain
+	.gap_bare
+	.gap_brackets
+	.global_bare
+	.global_brackets
+	.global_object
+	.init_bare
+	.init_brackets
+	.memo_bare
+	.memo_brackets
+	.memo_object
+	.no_library_pure_bare
+	.no_library_pure_brackets
+	.pure_bare
+	.pure_brackets
+	.skip_bare
+	.skip_brackets

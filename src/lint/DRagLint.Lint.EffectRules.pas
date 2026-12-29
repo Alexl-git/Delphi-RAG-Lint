@@ -784,7 +784,7 @@ type
   TMemoChainJudge = class
   strict private
     FStore  : ISymbolStore;
-    FLibrary: TLibraryAnswers;
+    FLibraryAnswers: TLibraryAnswers;
     FFacts  : TDictionary<Int64, TSymbolFacts>;
     FVerdict: TDictionary<Int64, Boolean>;
     function BodyIsMemo(const ASym: TSymbol): Boolean;
@@ -805,7 +805,7 @@ type
     constructor Create(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>; const ALibrary: ISymbolStore = nil);
     destructor Destroy; override;
     { Owned by the judge. }
-    property LibraryAnswers: TLibraryAnswers read FLibrary;
+    property LibraryAnswers: TLibraryAnswers read FLibraryAnswers;
     function IsMemoChain(ASymbolId: Int64): Boolean;
     { 2.4 FPTAILS24 (the memo-field shape left open by FPFIX24-6), 2.6 EFFRULE26: True when every proven effect of ASym
       is a write to a MEMO field of its own. Summary: no global, heap or parameter write; witness neither a touch nor
@@ -940,6 +940,7 @@ begin
   Result:= (ARef.ExternalKind = EXTERNAL_KIND_PARENLESS_CALL) and SameText(ARef.NameText, 'Create') and (Made <> '')
     and (SameText(ARef.ReceiverTypeText, Made) or StartsText(Made + '<', ARef.ReceiverTypeText));
 end;
+
 constructor TLibraryAnswers.Create(const ALibrary: ISymbolStore);
 begin
   inherited Create;
@@ -975,8 +976,9 @@ begin
     if S.Kind not in CRoutines then Continue;
     var Facts: TSymbolFacts:= FLibrary.GetSymbolFacts(S.Id);
     var Sum: TEffectSummary:= TEffectSummary.Decode(Facts.EffectSummary);
-    Result:= Facts.Present and (((Facts.EffectFree = CEffectFreeProven) and not S.IsVirtual) or
-      ((Sum.Flags = [efUnknown]) and (Length(Sum.Params) = 0) and HasNothingToWriteTo(S)));
+    var Free: Boolean:= (Facts.EffectFree = CEffectFreeProven) and not S.IsVirtual;
+    var NoWriteSeen: Boolean:= (Sum.Flags = [efUnknown]) and (Length(Sum.Params) = 0);
+    Result:= Facts.Present and (Free or (NoWriteSeen and HasNothingToWriteTo(S)));
     if not Result then Break;
   end;
   FKnown.Add(Key, Result);
@@ -1753,7 +1755,7 @@ end;
 constructor TMemoChainJudge.Create(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>; const ALibrary: ISymbolStore);
 begin
   inherited Create;
-  FLibrary:= TLibraryAnswers.Create(ALibrary);
+  FLibraryAnswers:= TLibraryAnswers.Create(ALibrary);
   FStore  := AStore;
   FFacts  := AFacts;
   FVerdict:= TDictionary<Int64, Boolean>.Create;
@@ -1761,7 +1763,7 @@ end;
 
 destructor TMemoChainJudge.Destroy;
 begin
-  FLibrary.Free;
+  FLibraryAnswers.Free;
   FVerdict.Free;
   inherited Destroy;
 end;
@@ -1993,7 +1995,7 @@ begin
   for var R: TReference in CallsWithoutEdge(FStore, ASym.Id) do
   begin
     var Root: string:= TargetRoot(R.ReceiverText);
-    if not ABody.IsState(Root) or MatchText(R.NameText, CCalmMember) or IsRegexMatchCall(R) or FLibrary.ShowsNoWrite(R) then Continue;
+    if not ABody.IsState(Root) or MatchText(R.NameText, CCalmMember) or IsRegexMatchCall(R) or FLibraryAnswers.ShowsNoWrite(R) then Continue;
     { a call on a type name (a constructor, a class function) writes no field of ours }
     if SameText(R.ReceiverTypeText, CStringHelper) or SameText(TargetRoot(R.ReceiverTypeText), Root) then Continue;
     var BSum: TEffectSummary;
@@ -2062,7 +2064,7 @@ begin
     if not IsMemoChain(E.TargetSymbolId) then Exit;
   for var R in CallsWithoutEdge(FStore, ASym.Id) do
   begin
-    if MakesPlainObject(R) or FLibrary.ShowsNoWrite(R) then Continue;
+    if MakesPlainObject(R) or FLibraryAnswers.ShowsNoWrite(R) then Continue;
     var BSum: TEffectSummary;
     if (IsIntrinsicReceiver(R.ReceiverText) and IsPurityAxiom(R.NameText)) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
     if not (IsIntrinsicReceiver(R.ReceiverText) and BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit;

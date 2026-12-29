@@ -68,7 +68,7 @@ begin
   Result:= ',';
   for var Finding: TTwinFind in TT3.Finds(FFx, ['lint-all', '--db', FApp, '--library-db', pLibrary, '--rule', pRule]) do
     if SameText(Finding.Rule, pRule) and SameText(Finding.FileName, pUnit) then
-      Result:= Result + IntToStr(Finding.Line) + ',';  // dl:ok concat-in-loop -- REVIEWED 2026-12-29 EFFECTS313: a dozen findings in a test
+      Result:= Result + IntToStr(Finding.Line) + ',';
 end;
 
 { One check per mark: the line that ends in it is among pHits, or is not. A mark that is not in the fixture is red. }
@@ -103,7 +103,7 @@ begin
     FRec.Add('init_bare', HitLines(RULE_INIT, INIT_BARE_UNIT, FLib) <> ',', INIT_BARE_UNIT);
     FRec.Add('init_brackets', HitLines(RULE_INIT, INIT_BRACKETS_UNIT, FLib) <> ',', INIT_BRACKETS_UNIT);
   finally
-    FFx.Free;
+    FreeAndNil(FFx);
     S5RestoreEnv(SWITCH, Saved);
   end;
 end;
