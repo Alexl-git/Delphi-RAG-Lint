@@ -404,7 +404,7 @@ begin
     ANote:= PREFIX + 'no project settings sent to DelphiLSP for ' + AFile + ': ' + WhyNot + '. ' +
             (if FSentPath = '' then 'It answers without the project''s search path'
              else 'It keeps the settings of ' + FSentPath) +
-            '. RAD Studio writes the file when its Code Insight option "Generate LSP Config" is on.';
+            '. RAD Studio writes the file when its Code Insight option "Generate LSP Config" is on AND its own server is the one selected for Pascal, not this one.';
     Exit;
   end;
   if SameText(Config.Path, FSentPath) and SameDateTime(Config.Stamp, FSentStamp) then Exit;
