@@ -1460,7 +1460,7 @@ end;
 constructor TDfmrUnit.Create(const pFile: string);
 begin
   inherited Create;
-  FRaw := EnsureUtf8Bytes(TSourceFile.ReadAllBytes(pFile));
+  FRaw := EnsureUtf8Bytes(TSourceFile.ReadAllBytes(pFile), pFile);
   Parse(pFile);
 end;
 

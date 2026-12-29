@@ -2215,7 +2215,7 @@ begin
   SetLength(VBytes, Length(pRaw));
   for VI := 1 to Length(pRaw) do
     VBytes[VI - 1] := Byte(Ord(pRaw[VI]) and BYTE_MASK);
-  Result := if pUtf8 then TEncoding.UTF8.GetString(VBytes) else TEncoding.ANSI.GetString(VBytes);
+  Result := if pUtf8 then TEncoding.UTF8.GetString(VBytes) else TSourcePage.ByteText(VBytes);
 end;
 
 { The string a literal stands for; pSource has one character per byte. }
