@@ -60,7 +60,7 @@ type
     procedure Execute; override;
   end;
 
-procedure TCallerOfExecute.Execute;
+procedure TCallerOfExecute.Execute;  // dl:ok exception-escapes-thread@6d8c -- one read of the stack; before the program has begun there is nobody to report to
 begin
   _TThreadExecuteRetAddr:= GetAddrByRetAddr(ReturnAddress);
 end;
@@ -76,8 +76,8 @@ begin
       finally
         T.Free;
       end;
-    except
-      on EThread do ; { no thread to be had: EurekaLog looks for the place itself, as before }
+    except  // dl:ok try-except-swallowed@84b9 -- the reason stands at the handler
+      on EThread do ;  // dl:ok empty-on-handler@9aa2 -- no thread to be had: EurekaLog looks for the place itself, as before
     end;
   finally
     _InDetectThreadFallbackDec;
