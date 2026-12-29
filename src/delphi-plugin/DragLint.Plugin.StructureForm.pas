@@ -124,6 +124,7 @@ var { v0.48: set True by a compile that just pushed findings; the dock watch tim
 implementation
 
 uses
+  DragLint.Plugin.HintText,
   DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
@@ -702,7 +703,7 @@ begin
   FSearch:= TEdit.Create(PanelSearch);
   FSearch.Parent  := PanelSearch;
   FSearch.Align   := alClient;
-  FSearch.TextHint:= 'type to filter (substring, or regex)';
+  SetReadableHint(FSearch, 'type to filter (substring, or regex)');
   FSearch.OnChange:= SearchChanged;
 
   { 1.57 G-54: one line under the tree, the routine the caret is in (SelectDiagnosticForLine drives it) }

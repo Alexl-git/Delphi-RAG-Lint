@@ -85,6 +85,7 @@ procedure PlaceBesideEdit(pEdit: TEdit; pBox: TControl);
 implementation
 
 uses
+  DragLint.Plugin.HintText,
   System.SysUtils
   , System.Math
   , System.UITypes
@@ -324,7 +325,7 @@ begin
     Edit.Parent:= Dlg;
     Edit.SetBounds(Margin, Margin, Inner, Edit.Height);
     Edit.Anchors:= [akLeft, akTop, akRight];
-    Edit.TextHint:= 'Type symbol name...';
+    SetReadableHint(Edit, 'Type symbol name...');
 
     Status:= TLabel.Create(Dlg);
     Status.Parent:= Dlg;

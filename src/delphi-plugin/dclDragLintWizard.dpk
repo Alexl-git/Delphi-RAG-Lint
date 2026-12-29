@@ -109,6 +109,7 @@ contains
   DragLint.Plugin.LogPaths in 'DragLint.Plugin.LogPaths.pas',
   DragLint.Plugin.DbResolver in 'DragLint.Plugin.DbResolver.pas',
   DragLint.Plugin.Theme in 'DragLint.Plugin.Theme.pas',
+  DragLint.Plugin.HintText in 'DragLint.Plugin.HintText.pas',
   DragLint.Plugin.ThemeHook in 'DragLint.Plugin.ThemeHook.pas',
   DragLint.Plugin.WindowFit in 'DragLint.Plugin.WindowFit.pas',
   DragLint.Plugin.EditorPopup in 'DragLint.Plugin.EditorPopup.pas',
