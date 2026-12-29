@@ -194,6 +194,8 @@ const
     '  TLibList<T> = class'#13#10'    function GetMore(I: Integer): T;'#13#10'    property More[I: Integer]: T read GetMore; default;'#13#10'  end;'#13#10 +
     '  TLibItems = TLibList<TObject>;'#13#10'implementation'#13#10'function TLibList<T>.GetMore(I: Integer): T;'#13#10'begin'#13#10'  Result:= Default(T);'#13#10 +
     'end;'#13#10'end.'#13#10;
+  { and an alias of the name for a class that has nothing to do with it }
+  THIRD = 'unit ThirdLib;'#13#10'interface'#13#10'type'#13#10'  TPlain = class'#13#10'    Count: Integer;'#13#10'  end;'#13#10'  TLibList = TPlain;'#13#10'implementation'#13#10'end.'#13#10;
   ALIAS = 'unit AliasLib;'#13#10'interface'#13#10'uses ListLib;'#13#10'type'#13#10'  TLibList = ListLib.TLibList;'#13#10'  TLibFlag = AliasFlag.TLibFlag;'#13#10 +
     'implementation'#13#10'end.'#13#10;
   { the second function stands in the implementation without its parameters and result, as in Winapi.Windows }
@@ -215,6 +217,7 @@ const
       TDirectory.CreateDirectory(Folder);
       TFile.WriteAllText(TPath.Combine(Folder, 'ListLib.pas'), Format(LIB, [AHelper, ACode]), TEncoding.ASCII);
       TFile.WriteAllText(TPath.Combine(Folder, 'OtherLib.pas'), OTHER, TEncoding.ASCII);
+      TFile.WriteAllText(TPath.Combine(Folder, 'ThirdLib.pas'), THIRD, TEncoding.ASCII);
       TFile.WriteAllText(TPath.Combine(Folder, 'AliasLib.pas'), ALIAS, TEncoding.ASCII);
       TFile.WriteAllText(TPath.Combine(Folder, 'AliasFlag.pas'), FLAG, TEncoding.ASCII);
       TDLEngine.Run(['index', Folder, '--db', Db, '--library-db', NO_LIBRARY], Work);

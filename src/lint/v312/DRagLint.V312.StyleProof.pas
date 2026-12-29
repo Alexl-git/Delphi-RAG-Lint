@@ -11,7 +11,7 @@ interface
 
 uses
   DRagLint.Core.Model
-  , DRagLint.Lint.FixProof
+  , DRagLint.Lint.FixProof  // dl:ok circular-uses@ef83 -- REVIEWED 2026-12-28 STYLEFIX312: FixProof asks this unit from its implementation section, as one rule of its list
   ;
 
 type
@@ -59,6 +59,7 @@ type
   TNearest = record
     Verdict: TStyleVerdict;
     ItemType: string;   { of svSame: its type, '' when two candidates differ }
+    Foreign : Boolean;  { the types of the name are known, and none has the wanted owner }
   end;
 
   { the property that is asked for }
@@ -71,12 +72,6 @@ function IsDefaultArray(const ASymbol: TSymbol): Boolean;
 begin
   var Words: TArray<string>:= LowerCase(ASymbol.Directives).Split([' ', ',', ';']);
   Result:= (ASymbol.Kind = skProperty) and MatchStr(WORD_INDEXED, Words) and MatchStr(WORD_DEFAULT, Words);
-end;
-
-{ the type's own name: no unit, no type arguments }
-function LeafOf(const AType: string): string;
-begin
-  Result:= TRegEx.Replace(TRegEx.Replace(AType, '<.*$', ''), '^.*\.', '');
 end;
 
 function StoresOf(const AProof: TProof): TArray<ISymbolStore>;
@@ -190,12 +185,17 @@ begin
       begin
         if SameText(S.Name, LeafOf(NormType(S.Signature))) then Continue;  { it stands for another type of this name, asked itself }
         One:= NearestOf(AProof, NormType(S.Signature), AWanted, ADepth + 1);
+        if One.Foreign then Continue;  { an alias of the name for a type without the property }
       end
       else if S.Kind in OWNER_KINDS then
       begin
         { `TFoo = class;` ahead of the declaration has no members }
         if (S.EndLine <= S.StartLine) and (Length(Hits) > 1) and (St.FindAllChildSymbols(S.Id) = nil) then Continue;
-        if not CanOwn(St, S, AWanted) then Continue;
+        if not CanOwn(St, S, AWanted) then
+        begin
+          Result.Foreign:= not Known;
+          Continue;
+        end;
         { TList and TList<T> are two types }
         if (S.GenericParams <> '') and not AType.Contains('<') then Continue;
         One:= NearestIn(AProof, St, S, AWanted, ADepth);
@@ -215,7 +215,7 @@ begin
 end;
 
 { The type of the value N. False: not known. }
-function TypeOfValue(var AProof: TProof; const AExpr: TTSNode; out AType: string): Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-28 STYLEFIX312: one guard clause per node kind
+function TypeOfValue(var AProof: TProof; const AExpr: TTSNode; out AType: string): Boolean;  // dl:ok too-many-exit-points@6bcf -- REVIEWED 2026-12-28 STYLEFIX312: one guard clause per node kind
 var
   S   : TSymbol    ;
   Kind: TSymbolKind;
@@ -268,7 +268,7 @@ begin
   Result:= (Of_.Verdict = svSame) and (AType <> '');
 end;
 
-function DefaultIndexVerdict(var AProof: TProof; const AFinding: TLintFinding): TStyleVerdict;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-28 STYLEFIX312: each guard ends with its own reason
+function DefaultIndexVerdict(var AProof: TProof; const AFinding: TLintFinding): TStyleVerdict;  // dl:ok too-many-exit-points@d0d4 -- REVIEWED 2026-12-28 STYLEFIX312: each guard ends with its own reason
 var
   Ty: string;
 begin
@@ -328,7 +328,7 @@ begin
 end;
 
 { Has AExpr a type with two values, of which `not` gives the other one? No Variant, and no operator of a record. }
-function HasTwoValues(var AProof: TProof; const AExpr: TTSNode): Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-28 STYLEFIX312: one guard clause per node kind
+function HasTwoValues(var AProof: TProof; const AExpr: TTSNode): Boolean;  // dl:ok too-many-exit-points@1c7f -- REVIEWED 2026-12-28 STYLEFIX312: one guard clause per node kind
 var
   Ty: string;
 begin

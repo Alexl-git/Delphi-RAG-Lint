@@ -111,6 +111,11 @@ function Caught(const AText, APattern: string): string;
 /// <returns>The form every AType of this unit has.</returns>
 function NormType(const AType: string): string;
 
+/// <summary>The own name of a type: without its unit and its type arguments.</summary>
+/// <param name="AType">A type name as NormType gives it.</param>
+/// <returns>The last part of the name.</returns>
+function LeafOf(const AType: string): string;
+
 /// <summary>Stands N behind the `do` of a with statement, whose object may hide the names in it?</summary>
 /// <param name="N">The node.</param>
 /// <returns>True inside of such a body.</returns>
@@ -338,6 +343,13 @@ begin
 end;
 
 { a type's text without blanks and in lower case, `type X` read as X }
+function LeafOf(const AType: string): string;
+begin
+  var Args: Integer:= AType.IndexOf('<');
+  Result:= if Args < 0 then AType else AType.Substring(0, Args);
+  Result:= Result.Substring(Result.LastIndexOf('.') + 1);
+end;
+
 function NormType(const AType: string): string;
 begin
   Result:= LowerCase(TRegEx.Replace(TRegEx.Replace(AType, '^\s*(?:type\s+|:)', '', [roIgnoreCase]), '\s+', ''));  { the index keeps the colon of a property that ends without a specifier }
@@ -1023,7 +1035,7 @@ begin
   for var S: TSymbol in TypesNamed(AProof, TRegEx.Replace(TRegEx.Replace(AType, '<.*$', ''), '^.*\.', '')) do
   begin
     { `BOOL = Winapi.Windows.BOOL`, `TObjectList = TObjectList<TObject>`: what it stands for has the same name and is asked itself }
-    if (S.Kind = skTypeAlias) and SameText(S.Name, TRegEx.Replace(TRegEx.Replace(NormType(S.Signature), '<.*$', ''), '^.*\.', '')) then Continue;
+    if (S.Kind = skTypeAlias) and SameText(S.Name, LeafOf(NormType(S.Signature))) then Continue;
     case S.Kind of
       skClass    : One:= BASE_CLASS;
       skInterface: One:= 'interface';
