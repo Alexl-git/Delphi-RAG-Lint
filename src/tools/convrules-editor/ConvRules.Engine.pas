@@ -1756,7 +1756,7 @@ begin
       ReadTextDetect(LFile, LDet);
       if LDet.Level = tlAscii8 then LPage:= ':' + IntToStr(TEncoding.ANSI.CodePage);
     end;
-    Result:= Result + Format(' --raise-encoding "%s=utf8-bom%s"', [LFile, LPage]);  // dl:ok concat-in-loop@9fef -- REVIEWED 2026-10-26 one fragment per file the user agreed to raise (a handful), not a hot path
+    Result:= Result + Format(' --raise-encoding "%s=utf8-bom%s"', [LFile, LPage]);  // dl:ok concat-in-loop@65da -- REVIEWED 2026-10-26 one fragment per file the user agreed to raise (a handful), not a hot path
   end;
 end;
 
