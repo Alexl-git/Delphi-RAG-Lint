@@ -259,6 +259,8 @@ type
       FCompileState: TQueryCompileState;
       { 2.0 LINTSPEED: per pattern of FQuery, the literals the file text must hold (PatternNeeds); set with the query. }
       FNeeds       : TArray<TPatternNeeds>;
+      { The same read from the .scm text before the compile; nil = the text could not be read. }
+      FTextNeeds   : TArray<TPatternNeeds>;
       { 2.0 LINTSPEED: the .scm text, kept for TQueryBatch, which compiles several rules into one query. }
       FScmText     : string            ;
       property Query: TTSQuery read FQuery; { 2.0 LINTSPEED: the compiled query, for TQueryBatch }
@@ -524,6 +526,10 @@ type
       constructor CreateDeferred(const ALanguage: PTSLanguage; const AQuerySource, AScmPath, AJsonPath: string);
       /// <summary>Where this rule's query is: pending (deferred, not used yet), ready or failed.</summary>
       property CompileState: TQueryCompileState read FCompileState;
+      /// <summary>Is it proven, before the query is compiled, that no pattern of this rule matches in a text?</summary>
+      /// <param name="AText">The text of the file.</param>
+      /// <returns>True when every pattern asks for a word the text does not hold. False for a rule already compiled.</returns>
+      function CannotMatch(const AText: TSourceTextIndex): Boolean;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Reads: FOwnsQuery, FQuery</para>
@@ -712,6 +718,11 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure CompilePending(const ARules: TArray<TQueryRule>);
+      /// <summary>Checks that the text of a rule file gives the same as its compiled query: the words a file must hold.</summary>
+      /// <param name="ALanguage">The grammar of the queries.</param>
+      /// <param name="ARulesDir">The folder of the rule files.</param>
+      /// <returns>The ids of the rules where the two differ, or where the text could not be read. For the tests.</returns>
+      class function RulesReadDifferently(const ALanguage: PTSLanguage; const ARulesDir: string): TArray<string>;
       /// <summary>Number of compiled queries the process-wide cache holds (0 while
       /// <see cref="ShareCompiled"/> has never been on).</summary>
       /// <returns>The cache entry count; one entry per distinct (language, query text).</returns>
@@ -993,6 +1004,7 @@ uses
   , System.StrUtils        { IndexText -- capture-name lookup for sidecar fixes }
   , DRagLint.Lint.RuleCatalog { RegisterSidecarFixRule -- a rule with a "fix" key is fixable }
   , DRagLint.Lint.TargetCompiler { per-entry needs_compiler gate in AttachFix }
+  , DRagLint.V312.ScmPredicates { ReadScmPredicates: what a rule needs from a file, known before its query is compiled }
   , DRagLint.Lint.RetiredRules { NoteRetiredRuleFiles: shipped rule files an older zip left behind }
   , System.Generics.Defaults { TComparer -- sorting that table by cost }
   , System.Math            { Min }
@@ -1568,15 +1580,11 @@ begin
   Result:= Reader.Read(APattern);
 end;
 
-{ What pattern APattern of AQuery needs from the file text: one literal set per positive #match? / #eq? /
-  #any-of? predicate that proves one. A match needs EVERY predicate to pass, and a captured text is a slice
-  of the file, so a file missing one whole set cannot hold a reportable match. }
-function PatternNeeds(const AQuery: TTSQuery; APattern: UInt32): TPatternNeeds;
+{ The literals of which a text that passes one predicate must hold one; nil = the predicate proves none.
+  AArgs = name, then the arguments; '' stands for a capture. }
+function PredicateNeeds(const AArgs: TArray<string>; const AIsCapture: TArray<Boolean>): TPatternNeeds;
 const
   VALUES_FROM = 2; { op, capture, then the value(s) }
-var
-  Args : TArray<string>; { the current predicate: '' stands for a capture }
-  AnyCapValue: Boolean;
 
   procedure Take(const ASet: TArray<string>);
   begin
@@ -1590,43 +1598,61 @@ var
     Result:= Result + [ASet];
   end;
 
-  procedure ClosePredicate;
-  begin
-    if (Length(Args) > VALUES_FROM) and not AnyCapValue and (Args[1] = '') then
-      if Args[0] = 'match?' then
-      begin
-        if Length(Args) = VALUES_FROM + 1 then Take(RegexNeedsOneOf(Args[VALUES_FROM]));
-      end
-      else if (Args[0] = 'any-of?') or ((Args[0] = 'eq?') and (Length(Args) = VALUES_FROM + 1)) then
-      begin
-        var Values: TArray<string>:= Copy(Args, VALUES_FROM);
-        for var I: Integer:= 0 to High(Values) do Values[I]:= LowerCase(Values[I]);
-        Take(Values);
-      end;
-    Args:= nil;
-    AnyCapValue:= False;
-  end;
-
 begin
   Result:= nil;
-  Args:= nil;
-  AnyCapValue:= False;
+  if (Length(AArgs) <= VALUES_FROM) or AIsCapture[0] or not AIsCapture[1] then Exit;
+  for var I: Integer:= VALUES_FROM to High(AIsCapture) do
+    if AIsCapture[I] then Exit;
+  if AArgs[0] = 'match?' then
+  begin
+    if Length(AArgs) = VALUES_FROM + 1 then Take(RegexNeedsOneOf(AArgs[VALUES_FROM]));
+  end
+  else if (AArgs[0] = 'any-of?') or ((AArgs[0] = 'eq?') and (Length(AArgs) = VALUES_FROM + 1)) then
+  begin
+    var Values: TArray<string>:= Copy(AArgs, VALUES_FROM);
+    for var I: Integer:= 0 to High(Values) do Values[I]:= LowerCase(Values[I]);
+    Take(Values);
+  end;
+end;
+
+{ What pattern APattern of AQuery needs from the file text: one literal set per positive #match? / #eq? /
+  #any-of? predicate that proves one. A match needs EVERY predicate to pass, and a captured text is a slice
+  of the file, so a file missing one whole set cannot hold a reportable match. }
+function PatternNeeds(const AQuery: TTSQuery; APattern: UInt32): TPatternNeeds;
+begin
+  Result:= nil;
+  var Args     : TArray<string> := nil; { the current predicate: '' stands for a capture }
+  var IsCapture: TArray<Boolean>:= nil;
   for var Step: TTSQueryPredicateStep in AQuery.PredicatesForPattern(APattern) do
     case Step.&type of
-      TSQueryPredicateStepTypeDone: ClosePredicate;
+      TSQueryPredicateStepTypeDone:
+        begin
+          Result:= Result + PredicateNeeds(Args, IsCapture);
+          Args     := nil;
+          IsCapture:= nil;
+        end;
       TSQueryPredicateStepTypeCapture:
         begin
-          AnyCapValue:= AnyCapValue or (Length(Args) >= VALUES_FROM);
-          Args:= Args + [''];
+          Args     := Args + [''];
+          IsCapture:= IsCapture + [True];
         end;
       TSQueryPredicateStepTypeString:
         begin
-          var Value: string:= AQuery.StringValueForID(Step.value_id);
-          { a literal in the CAPTURE position is no capture: keep the predicate unread }
-          AnyCapValue:= AnyCapValue or (Length(Args) = 1);
-          Args:= Args + [Value];
+          Args     := Args + [AQuery.StringValueForID(Step.value_id)];
+          IsCapture:= IsCapture + [False];
         end;
     end;
+end;
+
+{ PatternNeeds for every pattern of a query, read from its text; nil when the text cannot be read. }
+function TextNeeds(const AScmText: string): TArray<TPatternNeeds>;
+begin
+  var Count: Integer;
+  var Predicates: TArray<TScmPredicate>;
+  Result:= nil;
+  if not ReadScmPredicates(AScmText, Count, Predicates) then Exit;
+  SetLength(Result, Count);
+  for var P: TScmPredicate in Predicates do Result[P.Pattern]:= Result[P.Pattern] + PredicateNeeds(P.Args, P.IsCapture);
 end;
 
 { Whether a file with this text can hold a match of a pattern with these needs. }
@@ -1895,6 +1921,7 @@ begin
   FOwnsQuery:= True;
   FCompileState:= qcsPending;
   InitFromSidecar(AQuerySource, AScmPath, AJsonPath);
+  FTextNeeds:= TextNeeds(AQuerySource);
 end; // constructor
 
 function TQueryRule.AdoptQuery(const AQuery: TTSQuery; const AErrOff: UInt32; const AErrType: TTSQueryError; const AOwnsQuery: Boolean): string;
@@ -4114,6 +4141,14 @@ begin
   if not Any then Result:= nil;
 end;
 
+function TQueryRule.CannotMatch(const AText: TSourceTextIndex): Boolean;
+begin
+  if (FCompileState <> qcsPending) or (Length(FTextNeeds) = 0) then Exit(False);
+  for var Needs: TPatternNeeds in FTextNeeds do
+    if NeedsMet(Needs, AText) then Exit(False);
+  Result:= True;
+end;
+
 procedure TQueryRule.TakeMatch(const AMatch: TTSQueryMatch; APlan, ADecls: TObject; const ASource, AColSource: TBytes;  // dl:ok too-many-exit-points@80a0 -- REVIEWED 2026-12-20 v200 LINTSPEED: the loop body of Run moved out unchanged; each Exit was a Continue, one per exemption; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: re-hashed after the INT24 merge (TakeMatch grew by 5 lines); reason re-read and unchanged
   const AFilePath: string; AFound: TList<TLintFinding>);
 var
@@ -4640,6 +4675,31 @@ begin
     if R.CompileState = qcsReady then Result:= Result + [R]
     else R.Free;
 end; // function
+
+class function TQueryRuleLoader.RulesReadDifferently(const ALanguage: PTSLanguage; const ARulesDir: string): TArray<string>;
+
+  function Text(const ANeeds: TArray<TPatternNeeds>): string;
+  begin
+    Result:= '';
+    for var Pattern: TPatternNeeds in ANeeds do
+    begin
+      Result:= Result + '|';  // dl:ok concat-in-loop@5cfc -- a few words for one rule, in a test
+      for var OneOf: TArray<string> in Pattern do Result:= Result + '(' + string.Join(',', OneOf) + ')';  // dl:ok concat-in-loop@7d48 -- as above
+    end;
+  end;
+
+begin
+  Result:= nil;
+  var All: TArray<TQueryRule>:= LoadDeferred(ALanguage, ARulesDir);
+  try
+    CompilePending(All);
+    for var R: TQueryRule in All do
+      if (R.CompileState = qcsReady) and (Text(R.FTextNeeds) <> Text(R.FNeeds)) then
+        Result:= Result + [R.Id + ' text ' + Text(R.FTextNeeds) + ' query ' + Text(R.FNeeds)];
+  finally
+    for var R: TQueryRule in All do R.Free;
+  end;
+end;
 
 class function TQueryRuleLoader.CompiledCacheCount: Integer;
 begin

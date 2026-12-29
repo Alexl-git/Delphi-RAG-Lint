@@ -1731,9 +1731,18 @@ begin
       // External *.scm rules
       var R: TQueryRule;
       var ToRun: TArray<TQueryRule>:= QueryRulesFor(Source); { v165 LAZYQ: pick first, compile once per batch }
-      TQueryRuleLoader.CompilePending(ToRun);
       TextIndex:= TSourceTextIndex.Create(Source); { 2.0 LINTSPEED: lets a query that cannot match this text be skipped }
-      if (FManyFiles or (Length(Source) >= LARGE_FILE)) and (FBatch = nil) then
+      var MakesBatch: Boolean:= (FManyFiles or (Length(Source) >= LARGE_FILE)) and (FBatch = nil);
+      if not MakesBatch then
+      begin
+        { One small file: compiling the queries takes longer than all the rest of the run, and most cannot match in it. }
+        var Needed: TArray<TQueryRule>:= nil;
+        for R in ToRun do
+          if not R.CannotMatch(TextIndex) then Needed:= Needed + [R];
+        ToRun:= Needed;
+      end;
+      TQueryRuleLoader.CompilePending(ToRun);
+      if MakesBatch then
       begin
         var Batched: TArray<TQueryRule>:= nil;
         for R in FQueryRules do

@@ -625,6 +625,7 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.FileAndRegistry.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.ProcessHandles.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.KeepsAlive.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.ScmPredicates.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.ResultTests.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.SystemCalls.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.OwnFaults.pas"/>

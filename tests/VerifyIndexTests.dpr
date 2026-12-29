@@ -101,6 +101,7 @@ uses
   DRagLint.Lint.MissingUses in '..\src\lint\DRagLint.Lint.MissingUses.pas',
   DRagLint.Lint.ProjectChecks.Parse in '..\src\lint\DRagLint.Lint.ProjectChecks.Parse.pas',
   DRagLint.Lint.QueryRules in '..\src\lint\DRagLint.Lint.QueryRules.pas',
+  DRagLint.V312.ScmPredicates in '..\src\lint\v312\DRagLint.V312.ScmPredicates.pas',
   DRagLint.Lint.QueryShapes in '..\src\lint\DRagLint.Lint.QueryShapes.pas',
   DRagLint.Sql.WideBind in '..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.Lint.RefTypeRules in '..\src\lint\DRagLint.Lint.RefTypeRules.pas',

@@ -312,6 +312,7 @@ uses
   DRagLint.Lint.FixTier in '..\..\src\lint\DRagLint.Lint.FixTier.pas',
   DRagLint.Lint.FixUsesOrder in '..\..\src\lint\DRagLint.Lint.FixUsesOrder.pas',
   DRagLint.Lint.QueryRules in '..\..\src\lint\DRagLint.Lint.QueryRules.pas',
+  DRagLint.V312.ScmPredicates in '..\..\src\lint\v312\DRagLint.V312.ScmPredicates.pas',
   DRagLint.Lint.QueryShapes in '..\..\src\lint\DRagLint.Lint.QueryShapes.pas',
   DRagLint.Lint.RetiredRules in '..\..\src\lint\DRagLint.Lint.RetiredRules.pas',
   DRagLint.Lint.RuleGuard in '..\..\src\lint\DRagLint.Lint.RuleGuard.pas',
