@@ -1007,6 +1007,7 @@ begin
   Low    := AvailMb < STAGE_CRITICAL_FREE_MB;
   Where  := if B.Step = '' then FLabel else B.Step;
   Where  := Where + ' ' + IntToStr(B.N) + if B.Total > 0 then ' of ' + IntToStr(B.Total) else '';
+  Where  := Where + WriteLockWaitText;
   if Low then
   begin
     Writeln(Format('%sstage: %s -- LOW MEMORY: %d MB free of %d MB, at %s', [FIndent, FLabel, AvailMb, TotalMb, Where]));
@@ -1064,7 +1065,7 @@ begin
         Caught by the runner asserting the rendered shape rather than merely that
         a beat occurred. }
       Writeln(Format('%sstage: %s -- still running, %dm%.2ds elapsed%s',
-        [FIndent, FLabel, Trunc(Elapsed) div SecsPerMin, Trunc(Elapsed) mod SecsPerMin, ProgressSuffix]));
+        [FIndent, FLabel, Trunc(Elapsed) div SecsPerMin, Trunc(Elapsed) mod SecsPerMin, ProgressSuffix + WriteLockWaitText]));
       Flush(Output);
       CheckStall;
     except
@@ -1229,7 +1230,7 @@ begin
     both. A changed file already took the stamp away (InstallIndexStandDownGate); a changed library alone did not, and the pass
     itself writes down the new library. Every way to the end of a run stamps again. }
   AStore.SetMetaValue(RESOLVER_FP_KEY, '');
-  TestGate('calls'); { TEST SEAM (v312speed) }
+  TestGate('calls'); { test seam (v312speed, v312tails): a lock taken here is met inside the stage }
   try
     AStore.ResolveCallTargets(ALibs, AClearFirst);
   except

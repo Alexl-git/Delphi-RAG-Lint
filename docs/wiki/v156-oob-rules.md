@@ -49,6 +49,11 @@ Measured on three real projects, the first version reported fields that are stat
 * the field is never read at all (a write-only field: a generated name holder, an interface kept alive) -- `could be a local` says nothing useful there;
 * its first write in the method is conditional (inside `if` / a loop / `case`, or a `begin..end` of one): the field keeps a value across calls;
 * the first write reads the field on the same line (`F := F + [X]`: an accumulator);
-* the file holds a same-name reference the index could not bind (it may be a use elsewhere).
+* the file holds a same-name reference the index could not bind (it may be a use elsewhere);
+* (2.12) the address of the field is taken (`Parser.Origin:= @FText[1]`): it may be used after the routine has ended;
+* (2.12) the field holds an interface, a method reference, a Variant, or an array or record of them: such a field also keeps the
+  object alive, and as a local variable it would let go at the end of the routine. Reported all the same when the last use in the
+  routine is an unconditional `FX:= nil`, because then nothing is kept. An index of the libraries tells an interface type by its
+  declaration; without it a type name of `I` and a capital letter counts as one.
 
 The cost is recall: a field first written inside a loop or `try` block that really is a temporary is no longer reported.

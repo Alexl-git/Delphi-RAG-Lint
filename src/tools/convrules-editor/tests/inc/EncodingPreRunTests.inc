@@ -61,6 +61,11 @@ begin
   Q:= PreRunQuestion('a.pas', Own, CanRaisePlaces(Own, True));
   Check('prerun.question.where', Q.Contains('cyr.rules 3:18') and Q.Contains('cyr.rules 4:14') and Q.Contains('U+0414')
     and Q.Contains('#set Caption') and Q.Contains('a.pas') and Q.Contains('ASCII-7'), Q);
+  Check('prerun.question.no.page', not Q.Contains('code page of this PC'), Q); // plain ASCII: nothing to read in a code page
+  var AnsiOwn: TArray<TEncodingPlace>:= Copy(Own);
+  AnsiOwn[0].UnitLevel:= tlAscii8;
+  Q:= PreRunQuestion('a.pas', AnsiOwn, True);
+  Check('prerun.question.page', Q.Contains(Format('code page of this PC (%d)', [TEncoding.ANSI.CodePage])), Q);
   Check('prerun.question.choices', Q.Contains('Yes = raise') and Q.Contains('No = do not convert') and Q.Contains('Cancel'), Q);
 
   // --- a lone surrogate fits only UTF-16: the engine raises a source to UTF-8 only -> no Yes, and it says so ---

@@ -1302,6 +1302,7 @@ uses
   DRagLint.V311.CallFacts in '..\lint\v311\DRagLint.V311.CallFacts.pas',
   DRagLint.V311.FileAndRegistry in '..\lint\v311\DRagLint.V311.FileAndRegistry.pas',
   DRagLint.V311.ProcessHandles in '..\lint\v311\DRagLint.V311.ProcessHandles.pas',
+  DRagLint.V312.KeepsAlive in '..\lint\v312\DRagLint.V312.KeepsAlive.pas',
   DRagLint.V311.ResultTests in '..\lint\v311\DRagLint.V311.ResultTests.pas',
   DRagLint.V311.SystemCalls in '..\lint\v311\DRagLint.V311.SystemCalls.pas',
   DRagLint.V312.MemberPath in '..\lint\v312\DRagLint.V312.MemberPath.pas',

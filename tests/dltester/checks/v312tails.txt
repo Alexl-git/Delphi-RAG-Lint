@@ -1,0 +1,48 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV312tailsHeldFieldTest.Field
+	.AddressKept
+	.Array
+	.Generic
+	.GivenUp
+	.GivenUpSometimes
+	.Interface
+	.Method
+	.Number
+	.OtherName
+	.OwnMethodType
+	.PlainObject
+	.PlainRecord
+	.Record
+	.Text
+TDLTV312tailsLockWaitTest.StageLine_NamesTheWait
+TDLTV312tailsLockWaitTest.StandingEngine_RunEnds
+@TDLTV312tailsNewUsesTest.NoPlace_NothingIsWritten
+	.ClauseFromInclude
+	.IncludeFile
+	.SameLine
+@TDLTV312tailsNewUsesTest.TheUnitIsNamed
+	.Clause
+	.Comment
+	.InterfaceClause
+	.NoClause
+	.Program
+	.UsesInComment
+TDLTV312tailsNewUsesTest.TwoRepairs_OneClause
+TDLTV312tailsRuleNeedsTest.ShippedRules_TextAndQueryAgree
+TDLTV312tailsRuleNeedsTest.SmallUnit_CompilesTheNeeded
+TDLTV312tailsRuleNeedsTest.Text_IsReadLikeTheQuery
+@TDLTV312tailsRuleNeedsTest.Text_NotBalanced
+	.OpenBracket
+	.OpenString
+	.WrongBracket
+TDLTV312tailsSmallRulesTest.Assigned_NeverAroundAFunction
+TDLTV312tailsSmallRulesTest.LockedScript_CostsOnlyItself
+@TDLTV312tailsSmallRulesTest.MultipleStatements
+	.CommentBetween
+	.CommentInArguments
+	.InlineIf
+	.OldComment
+	.OldCommentBetween
+	.TwoAssignments
+TDLTV312tailsSmallRulesTest.Remove_PropertyKeyIsNotCertain

@@ -1391,7 +1391,7 @@ begin
 end;
 
 { The question of one rule; True when its rewrite is proved to give the same result for every input. }
-function Keeps(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@7112, cyclomatic-complexity@c5f5 -- REVIEWED 2026-12-25 CLAIMS27-B: one line per rule
+function Keeps(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@7fe6, cyclomatic-complexity@8874 -- REVIEWED 2026-12-25 CLAIMS27-B: one line per rule
 var
   Id: string ;
   N : TTSNode;
@@ -1460,8 +1460,12 @@ begin
   begin
     N:= NodeOfFinding(AProof, AFinding, 'if');
     if N.IsNull then Exit(False);
-    N:= N.ChildByField('condition').ChildByField('entity');
-    Exit((not N.IsNull) and AProof.Storage(N.ChildByField('lhs'), Ty));
+    N:= N.ChildByField('condition');
+    if N.ChildByField('entity').IsNull or (N.ChildByField('args').NamedChildCount <> 1) then Exit(False);
+    { the key is read once instead of twice: a property may run code }
+    var Key: TTSNode:= N.ChildByField('args').NamedChild(0);
+    if (Key.NodeType = 'identifier') and not AProof.Storage(Key, Ty, True) then Exit(False);
+    Exit(AProof.Storage(N.ChildByField('entity').ChildByField('lhs'), Ty));
   end;
   if Id = 'deprecated-rtl-function' then
   begin

@@ -56,7 +56,9 @@ nothing and changes nothing. Compare two readings: the seq and N are the progres
 
 The stage's own `still running` line carries the same counter and a rate:
 `stage: calls -- still running, 12m00s elapsed, resolve calls 512000 of 1100203, 710/s`. A stage with no
-counter prints the time only.
+counter prints the time only. While the run waits for the write lock of the index the line says that too (2.12):
+`stage: dispatch -- still running, 2m00s elapsed, waiting 118 s for the write lock (held by pid 4711)`, or
+`(no engine names itself as the holder)` when no other engine answers for this database.
 
 ## Slow or stuck? (1.42)
 
@@ -94,8 +96,10 @@ locked") once no holder's seq has moved for the writer timeout (120 s, or
 `DRAGLINT_BUSY_TIMEOUT_MS`). A holder with no heartbeat (an older engine, a
 verb without a beat pipe, a non-drag-lint writer) therefore keeps the fixed
 120 s. After 5 s of a wait that saw progress, the waiter prints one NOTE to stderr.
-The waiter does not advance its own beat while it waits. Guard:
-DLTester area `ps2604b` (`DLT.Ps2604b.BusyBeat`).
+An engine that stands still may take the question and never answer it: since 2.12 the waiter gives each one a second and goes
+on. Before, one such engine held every waiter for as long as it lived, with no message.
+The waiter does not advance its own beat while it waits. Guards:
+DLTester areas `ps2604b` (`DLT.Ps2604b.BusyBeat`) and `v312tails` (`DLT.V312tails.LockWait`).
 
 ## Verified by
 

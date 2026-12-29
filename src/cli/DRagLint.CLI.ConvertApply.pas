@@ -343,6 +343,9 @@ begin
   end;
 end;
 
+const
+  FIRST_NOT_ASCII = 128;
+
 { 1.34.1 (CONV-ENC E2): the path half of one --raise-encoding "<path>=<level>" entry. }
 function RaiseEntryPath(const AEntry: string): string;
 begin
@@ -350,11 +353,48 @@ begin
   Result:= if Eq > 0 then Copy(AEntry, 1, Eq - 1) else AEntry;
 end;
 
-{ 1.34.1: the level half of one --raise-encoding entry ('' when it has no '='). }
+{ 1.34.1: the level half of one --raise-encoding entry ('' when it has no '='), with the code page behind it. }
 function RaiseEntryLevel(const AEntry: string): string;
 begin
   var Eq: Integer:= LastDelimiter('=', AEntry);
   Result:= if Eq > 0 then Copy(AEntry, Eq + 1, MaxInt) else '';
+end;
+
+{ 2.12: the code page of one --raise-encoding "<path>=<level>:<page>" entry; 0 when it names none, -1 when that is no code page this PC knows. }
+function RaiseEntryPage(const AEntry: string): Integer;
+begin
+  var Level: string:= RaiseEntryLevel(AEntry);
+  var Colon: Integer:= Pos(':', Level);
+  if Colon = 0 then Exit(0);
+  if not TryStrToInt(Copy(Level, Colon + 1, MaxInt), Result) or (Result <= 0) or not IsValidCodePage(Cardinal(Result)) then Result:= -1;
+end;
+
+{ 2.12: why the file of AEntry cannot be read in the code page it names, or in none; '' when it can. An ANSI file does not say its code page: read in
+  that of this PC, a file from another one is stored with wrong letters for good. A page of more bytes a letter would move the columns of the plan. }
+function RaisePageError(const AEntry, APath: string): string;
+const
+  NO_PAGE = 'raise-encoding: %s holds letters outside ASCII and does not say in which code page -- name it: "%0:s=%s:<code page>" (this PC uses %d)';
+  BAD_PAGE = 'raise-encoding: "%s" for %s: the code page must be a number this PC knows, with one byte a letter';
+var
+  Text: string;
+begin
+  Result:= '';
+  var Page: Integer:= RaiseEntryPage(AEntry);
+  if Page > 0 then
+  begin
+    var Enc: TEncoding:= TEncoding.GetEncoding(Page);
+    try
+      if not Enc.IsSingleByte and (Page <> TEncoding.ANSI.CodePage) then Page:= -1;
+    finally
+      Enc.Free;
+    end;
+  end;
+  if Page < 0 then Exit(Format(BAD_PAGE, [RaiseEntryLevel(AEntry), APath]));
+  if (Page > 0) or not TFile.Exists(APath) then Exit;
+  var Bytes: TBytes:= TSourceFile.ReadAllBytes(APath);
+  if IsBinaryDfmFile(Bytes) or (TTextFileFormat.Decode(Bytes, Text).Encoding <> TEncoding.ANSI) then Exit;
+  for var Ch: Char in Text do
+    if Ord(Ch) >= FIRST_NOT_ASCII then Exit(Format(NO_PAGE, [APath, ENC_RAISE_LEVEL, TEncoding.ANSI.CodePage]));
 end;
 
 { 1.34.1: True when two paths name the same file (case-insensitive, expanded). }
@@ -364,19 +404,22 @@ begin
 end;
 
 { 1.34.1 (CONV-ENC E2): the exit-2 message for a bad --raise-encoding entry of this
-  run, or '' when every entry is well formed: the level must be utf8-bom, and the path
-  must be one of AUnits or the sibling .dfm of one. }
+  run, or '' when every entry is well formed: the level must be utf8-bom, the path
+  must be one of AUnits or the sibling .dfm of one, and an ANSI file with letters
+  outside ASCII needs its code page (RaisePageError). }
 function RaiseEncodingError(const AEntries, AUnits: TArray<string>): string;
 begin
   Result:= '';
   for var E: string in AEntries do
   begin
-    if not SameText(RaiseEntryLevel(E), ENC_RAISE_LEVEL) then
+    if not SameText(Copy(RaiseEntryLevel(E), 1, Pos(':', RaiseEntryLevel(E) + ':') - 1), ENC_RAISE_LEVEL) then
       Exit(Format('raise-encoding: "%s" is not a supported level for %s (only %s)', [RaiseEntryLevel(E), RaiseEntryPath(E), ENC_RAISE_LEVEL]));
     var Known: Boolean:= False;
     for var U: string in AUnits do
       if SameFilePath(RaiseEntryPath(E), U) or SameFilePath(RaiseEntryPath(E), TPath.ChangeExtension(U, '.dfm')) then Known:= True;
     if not Known then Exit(Format('raise-encoding: %s is not a file of this run', [RaiseEntryPath(E)]));
+    Result:= RaisePageError(E, RaiseEntryPath(E));
+    if Result <> '' then Exit;
   end;
 end;
 
@@ -386,6 +429,28 @@ begin
   for var E: string in AEntries do
     if SameFilePath(RaiseEntryPath(E), APath) then Exit(True);
   Result:= False;
+end;
+
+{ 2.12: the plan reads an ANSI file in the code page of this PC. When --raise-encoding names another page and an edit carries a letter outside ASCII
+  that the file holds too (a caption of a block written again), nobody can tell whether it came from the file, where it is a wrong letter, or from the
+  rules: the reason to refuse, or ''. }
+function RaisedLetterReason(const AEntries: TArray<string>; const APath: string; const ABytes: TBytes; const AEdits: TArray<TTextEdit>): string;
+var
+  OldText: string;
+begin
+  Result:= '';
+  for var Entry: string in AEntries do
+  begin
+    if not SameFilePath(RaiseEntryPath(Entry), APath) then Continue;
+    var Page: Integer:= RaiseEntryPage(Entry);
+    if (Page = 0) or (Page = TEncoding.ANSI.CodePage) or (TTextFileFormat.Decode(ABytes, OldText).Encoding <> TEncoding.ANSI) then Continue;
+    for var E: TTextEdit in AEdits do
+      if SameText(E.FilePath, APath) then
+        for var Ch: Char in E.Text do
+          if (Ord(Ch) >= FIRST_NOT_ASCII) and OldText.Contains(Ch) then
+            Exit(Format('encoding: a change of %s carries letters of the file outside ASCII, and the file is in code page %d, this PC in %d -- save the file as UTF-8 first, then convert',
+              [APath, Page, TEncoding.ANSI.CodePage]));
+  end;
 end;
 
 { 1.34.1 (CONV-ENC E1'/E3): the encoding guard for one unit's plan, run on the dry run and
@@ -424,7 +489,12 @@ begin
       AReport.Items   := AReport.Items + [It];
       Continue;
     end;
-    if IsRaisedFile(AArgs.RaiseEncoding, Path) then Continue;
+    if IsRaisedFile(AArgs.RaiseEncoding, Path) then
+    begin
+      Result:= RaisedLetterReason(AArgs.RaiseEncoding, Path, Bytes, AEdits);
+      if Result <> '' then Exit;
+      Continue;
+    end;
     var Fmt: TTextFileFormat:= TTextFileFormat.Decode(Bytes, OldText);
     if Fmt.Encoding <> TEncoding.ANSI then Continue;
     var Where: string:= '';
@@ -701,7 +771,7 @@ var
         for var RE: string in AArgs.RaiseEncoding do
           for var F: string in TouchedFiles do
             if SameFilePath(RaiseEntryPath(RE), F) and not IsBinaryDfmFile(TSourceFile.ReadAllBytes(F)) then
-              TFile.WriteAllBytes(F, RaiseBytesToUtf8Bom(TSourceFile.ReadAllBytes(F)));
+              TFile.WriteAllBytes(F, RaiseBytesToUtf8Bom(TSourceFile.ReadAllBytes(F), RaiseEntryPage(RE)));
         // 3. Perform the conversion write. AWriteBackups=False: our backup layer
         // (step 2) already backed up every touched file -- letting the applier
         // ALSO write its own .bak would double-backup.
@@ -1276,7 +1346,7 @@ begin
 
   if (Length(Units) = 0) or (AArgs.RulesFile = '') then
   begin
-    Writeln('Usage: drag-lint convert-apply --unit <F.pas> [--unit <G.pas> ...] --rules <file> --db PATH [--db ...] [--only Name1,Name2,... | --only-type Type1,Type2,...] [--castlib <file>] [--glyph-stitch] [--apply] [--no-backup] [--raise-encoding "<path>=utf8-bom" ...] [--no-warn-unlinked] [--no-reconcile-uses] [--no-reindex] [--progress] [--format json]');
+    Writeln('Usage: drag-lint convert-apply --unit <F.pas> [--unit <G.pas> ...] --rules <file> --db PATH [--db ...] [--only Name1,Name2,... | --only-type Type1,Type2,...] [--castlib <file>] [--glyph-stitch] [--apply] [--no-backup] [--raise-encoding "<path>=utf8-bom[:<code page>]" ...] [--no-warn-unlinked] [--no-reconcile-uses] [--no-reindex] [--progress] [--format json]');
     Exit(2);
   end;
   if (Length(AArgs.OnlyTypes) > 0) and (Length(AArgs.OnlySections) > 0) then

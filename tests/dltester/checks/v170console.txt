@@ -80,3 +80,6 @@ TDLTV170ConsoleWritesTest.Verbs_FormatAndReads
 TDLTV210CelogErrorReportTest.EveryProgramWithEurekaLogStartsWithoutItsThread
 TDLTV210CelogErrorReportTest.NoRaise_WritesNoReport
 TDLTV210CelogErrorReportTest.Raise_WritesReportWithUnitAndLine
+@TDLTV210CelogErrorReportTest.SlowThreadsAtTheStartAreNotEnded
+	.First thread
+	.Second thread

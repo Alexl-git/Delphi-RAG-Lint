@@ -40,7 +40,8 @@ still add a `WHERE` to.
 A row without a key cannot be updated or deleted alone, and can be stored twice. Keys are collected first from all scripts
 together, because the tables are often created in one script and the keys added in another: `lint <script.sql>` reads the `.sql`
 files in the same folder for that, `lint-all` all scripts of the project. `lint-all` also knows the keys in the project's field
-repository.
+repository. While another program holds one of the scripts, this rule and `sql-foreign-key-missing` say nothing (2.12): the key can
+stand in the script that was not read. The run names that script.
 
 Silent: a `UNIQUE` constraint or unique index; a temporary or external table; `CREATE TABLE IF NOT EXISTS`, which SQLite programs
 use and where every row has a number of its own.

@@ -1329,6 +1329,8 @@ begin
 end;
 
 function SnapshotWritingBeats(const ADbPath: string; AConnectTimeoutMs: Integer): TArray<TWritingBeat>;
+const
+  REPLY_MS = 1000; { an engine that stands still takes the request and never answers: without a limit its silence would hold the caller too }
 var
   Mine : string         ;
   OwnLeaf: string         ;
@@ -1361,7 +1363,7 @@ begin
     for Leaf in Leafs do
     begin
       if not ControlRequest(PIPE_PREFIX_FULL + Leaf, CONTROL_MSG_STATUS + #9 + CONTROL_STATUS_ARG_BEAT + #9 +
-        CONTROL_STATUS_ARG_WRITING, AConnectTimeoutMs, Reply, Err) then Continue;
+        CONTROL_STATUS_ARG_WRITING, AConnectTimeoutMs, Reply, Err, REPLY_MS) then Continue;
       if not ReplyWrites(Reply, Key) then Continue;
       W:= Default(TWritingBeat);
       if not ParseBeatReply(Reply, W.Beat) then Continue;

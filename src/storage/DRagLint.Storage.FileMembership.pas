@@ -286,6 +286,12 @@ function ArmBeatAwareWait(AConn: TFDConnection; const ADbPath: string): Pointer;
 /// </remarks>
 procedure DisarmBeatAwareWait(var AWait: Pointer);
 
+/// <summary>Says that this process stands still for the write lock of an index, for a progress line.</summary>
+/// <returns>', waiting 12 s for the write lock (held by pid 4711)', or '' when nothing waits.</returns>
+/// <remarks>Any thread may ask. A holder that names itself on no heartbeat pipe is called 'no engine names itself as the
+/// holder'. The text stays up to WAIT_FRESH_MS after the lock was got, since SQLite does not report that.</remarks>
+function WriteLockWaitText: string;
+
 type
   /// <summary>What an index can say about one source file: it holds it, it
   /// does not, or it could not be asked.</summary>
@@ -675,6 +681,14 @@ const
   BEAT_NOTE_AFTER_MS   = 5000; { a wait this long that saw progress says so, once }
   BUSY_SLEEP_MAX_MS    = 100 ; { the longest sleep between two lock attempts }
   BUSY_SLEEP_STEP_MS   = 5   ; { sleep grows by this per attempt up to the max }
+  WAIT_SHOWN_AFTER_MS  = 1000; { a shorter wait is not worth a word in WriteLockWaitText }
+  WAIT_FRESH_MS        = 3000; { a wait whose last lock attempt is older is over }
+
+var
+  { The last lock attempt of this process, for WriteLockWaitText: plain numbers, written by the waiting thread only. }
+  GWaitSince : UInt64;
+  GWaitTry   : UInt64;
+  GWaitHolder: Cardinal;
 
 type
   TBusyCallback  = function(AUser: Pointer; ACount: Integer): Integer; cdecl;
@@ -730,7 +744,10 @@ begin
       W.LastProbe  := 0;
       W.Seen       := nil;
       W.Noted      := False;
+      GWaitHolder  := 0;
+      GWaitSince   := NowTick;
     end;
+    GWaitTry:= NowTick;
     if NowTick - W.LastProbe >= BEAT_PROBE_EVERY_MS then
     begin
       W.LastProbe:= NowTick;
@@ -744,6 +761,8 @@ begin
           Mover:= B;
         end;
       W.Seen:= Snap;
+      GWaitHolder:= if Length(Snap) > 0 then Snap[0].Pid else 0;
+      GWaitTry:= GetTickCount64;
       if Moved then
       begin
         W.LastAdvance:= NowTick;
@@ -761,6 +780,14 @@ begin
   except
     on E: Exception do Result:= 0; { never unwind into SQLite's C frames: 0 = the statement fails SQLITE_BUSY, which is reported }
   end;
+end;
+
+function WriteLockWaitText: string;
+begin
+  var Tick: UInt64:= GetTickCount64;
+  if (GWaitTry = 0) or (Tick > GWaitTry + WAIT_FRESH_MS) or (Tick < GWaitSince + WAIT_SHOWN_AFTER_MS) then Exit('');
+  var Holder: string:= if GWaitHolder = 0 then 'no engine names itself as the holder' else Format('held by pid %d', [GWaitHolder]);
+  Result:= Format(', waiting %d s for the write lock (%s)', [(Tick - GWaitSince) div MSecsPerSec, Holder]);
 end;
 
 function ArmBeatAwareWait(AConn: TFDConnection; const ADbPath: string): Pointer;

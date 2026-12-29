@@ -453,16 +453,18 @@ function WrapInTryFinally(const APath: string; ALines: TStrings; AFirstLine, ALa
 function DeleteStatement(const AFinding: TLintFinding; ALines: TStrings; out AEdit: TTextEdit): Boolean;
 
 /// <summary>Builds the edit that inserts AUnit into the implementation uses
-/// clause (the interface one when the unit has no implementation uses).</summary>
+/// clause (the interface one when the unit has no implementation uses), or a new
+/// clause below `implementation` or the heading of a program when it has none.</summary>
 /// <param name="APath">The file the edit targets.</param>
 /// <param name="AUnit">The unit name to add.</param>
 /// <param name="ALines">The file's current lines.</param>
 /// <param name="AEdit">Out: the insert edit.</param>
-/// <returns>False when no uses clause exists. Does NOT check whether AUnit is
+/// <returns>False when the file has neither a uses clause nor a place for one (an include file,
+/// a clause that comes from an include file). Does NOT check whether AUnit is
 /// already listed -- EnsureImplUses does.</returns>
 /// <remarks>
-/// Lifted verbatim from DRagLint.CLI's raise-bare-exception rewrite
-/// (BuildUsesEdit), which still calls it.
+/// Also called by the raise-bare-exception rewrite of DRagLint.CLI.LintRun. Several new clauses at one
+/// place are joined when the edits are applied (TTextEditApplier).
 /// <!-- drag-lint:auto -->Lifted VERBATIM from
 /// DRagLint.CLI.BuildExceptionRewriteEdits.BuildUsesEdit (autofix wave A0). Insert AUnit into the
 /// implementation uses clause, as ONE edit. Returns False when no uses clause can be found.
@@ -489,6 +491,7 @@ function BuildImplUsesEdit(const APath, AUnit: string; ALines: TStrings; out AEd
 /// <param name="AEdit">Out: the insert edit.</param>
 /// <returns>True when an edit was built.</returns>
 /// <remarks>
+/// False has two meanings: the unit is there already, or HasPlaceForUses is False.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Diagnostics.BoundsNilChecks.FixIndexPossiblyOutOfRange (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.Diagnostics.OwnershipChecks.FixFieldDestructor (DRagLint.Diagnostics.OwnershipChecks.pas), DRagLint.Fix.Expr.FixFloatEqualityFile (DRagLint.Fix.Expr.pas), DRagLint.Fix.Store.FixClassNameCompare (DRagLint.Fix.Store.pas), DRagLint.Fix.V151.TYP.FixFreeWithoutNil (DRagLint.Fix.V151.TYP.pas) (+3 more)</para>
 /// <para>Calls: Copy, Default, DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/1, DRagLint.Lint.Autofix.BuildImplUsesEdit, DRagLint.Lint.Autofix.CodeOfLine, DRagLint.Lint.Autofix.EnsureImplUses, DRagLint.V280.CompilerNeeds.TCompilerNeeds.UnitFor, System.Classes.TStrings.GetEnumerator (+7 more)</para>
@@ -503,6 +506,14 @@ function BuildImplUsesEdit(const APath, AUnit: string; ALines: TStrings; out AEd
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EnsureImplUses(const APath: string; ALines: TStrings; const AUnit: string; out AEdit: TTextEdit): Boolean;
+
+/// <summary>Does an expression end in the call of a routine: `NextThing`, `Other.Find(1)`? Assigned(..) takes no such expression (E2036).</summary>
+/// <param name="APath">The source file, as the index names it.</param>
+/// <param name="ALine">1-based line of the expression; it stands on one line.</param>
+/// <param name="AColumn">1-based column of its first character.</param>
+/// <param name="AText">The expression.</param>
+/// <returns>False too when there is no index, or it does not know the name: only the index tells a function without brackets from a variable.</returns>
+function EndsInCall(const APath: string; ALine, AColumn: Integer; const AText: string): Boolean;
 
 /// <summary>The declared type of AName as seen from line ALine of APath: a
 /// same-routine local, parameter or inline var, or a unit-level var.</summary>
@@ -559,6 +570,9 @@ uses
   , DRagLint.Lint.RuleCatalog    { IsSidecarFixRule -- a sidecar "fix" key makes a rule fixable }
   , DRagLint.Lint.TargetCompiler { RegisterFixer's ANeedsCompiler gate }
   ;
+
+{ Is there a uses clause in the file, or a place for one? False for an include file, and when the clause comes from an include file. }
+function HasPlaceForUses(ALines: TStrings): Boolean; forward;
 
 { The line span an edit occupies, for DeferConflictingFixes. In-line replaces
   and inserts occupy one line; an insert after line L sits between L and L+1. }
@@ -708,6 +722,7 @@ var
 
 const
   REFUSALS_SHOWN = 20;
+  NO_PLACE_FOR_USES = 'it needs the unit %s, and this file has no place for a uses clause';
 
 function EditsConflict(const A, B: TTextEdit): Boolean;
 const
@@ -1462,7 +1477,7 @@ begin
           begin
             var NcLhs: string:= Trim(Copy(Span, 1, NcOpAt - 1));
             var NcRhs: string:= Trim(Copy(Span, NcOpAt + NcOpLen, MaxInt));
-            if SameText(NcRhs, 'nil') and (NcLhs <> '') then
+            if SameText(NcRhs, 'nil') and (NcLhs <> '') and not EndsInCall(F.FilePath, F.StartLine, F.StartCol, NcLhs) then
             begin
               Repl:= 'Assigned(' + NcLhs + ')';
               if NcNeg then Repl:= 'not ' + Repl;
@@ -1773,6 +1788,11 @@ begin
         end
         else if (F.FixKind <> lfkNone) and Assigned(GSidecarFixer) then
           RegEdits:= GSidecarFixer(F, LinesFor(F.FilePath));
+        if (Length(RegEdits) > 0) and (F.FixKind <> lfkNone) and (F.FixUses <> '') and not HasPlaceForUses(LinesFor(F.FilePath)) then
+        begin
+          NoteFixRefused(F, Format(NO_PLACE_FOR_USES, [F.FixUses]));
+          RegEdits:= nil;
+        end;
         if FixLosesText(RegEdits, LinesFor(F.FilePath), Why) then
         begin
           NoteFixRefused(F, Why);
@@ -2138,74 +2158,6 @@ begin
   end;
   Result:= (ATermAt > AUsesAt) and (APrefix <> '');
 end;
-{ Lifted VERBATIM from DRagLint.CLI.BuildExceptionRewriteEdits.BuildUsesEdit
-  (autofix wave A0). Insert AUnit into the implementation uses clause, as ONE
-  edit. Returns False when no uses clause can be found. }
-function BuildImplUsesEdit(const APath, AUnit: string; ALines: TStrings; out AEdit: TTextEdit): Boolean;
-var
-  M, ImplAt, UsesAt: Integer;
-  TermAt           : Integer;
-  T, Prefix        : string ;
-const
-  USES_KW = 'uses';
-begin
-  Result:= False;
-  AEdit:= Default(TTextEdit);
-  ImplAt:= -1;
-  for M:= 0 to ALines.Count - 1 do
-    if SameText(Trim(ALines[M]), 'implementation') then
-    begin
-      ImplAt:= M;
-      Break;
-    end;
-  { the raises are in the implementation, so that is the clause to extend; a
-    unit with no implementation section falls back to the interface one }
-  UsesAt:= -1;
-  for M:= Max(ImplAt, 0) to ALines.Count - 1 do
-  begin
-    T:= LowerCase(Trim(ALines[M]));
-    if (T = USES_KW) or T.StartsWith(USES_KW + ' ') then
-    begin
-      UsesAt:= M;
-      Break;
-    end;
-  end;
-  if (UsesAt < 0) and (ImplAt >= 0) then
-    for M:= 0 to ALines.Count - 1 do
-    begin
-      T:= LowerCase(Trim(ALines[M]));
-      if (T = USES_KW) or T.StartsWith(USES_KW + ' ') then
-      begin
-        UsesAt:= M;
-        Break;
-      end;
-    end;
-  if UsesAt < 0 then Exit;
-  AEdit.FilePath:= APath;
-  if SameText(Trim(ALines[UsesAt]), 'uses') and CommaFirstLayout(ALines, UsesAt, TermAt, Prefix) then
-  begin
-    { follow the clause's own layout: , Unit on its own line before the lone ; }
-    AEdit.Kind:= tekInsertLines;
-    AEdit.Line:= TermAt;                 { 1-based line TermAt = the line above the terminator }
-    AEdit.Text:= Prefix + AUnit;
-  end
-  else if SameText(Trim(ALines[UsesAt]), 'uses') then
-  begin
-    AEdit.Kind   := tekInsertLines;
-    AEdit.Line   := UsesAt + 1;          { 1-based: insert AFTER the 'uses' line }
-    AEdit.Text   := '  ' + AUnit + ',';
-  end
-  else
-  begin
-    { 'uses A, B;' -- inject immediately after the keyword, which keeps the
-      edit to one line and cannot disturb a continuation line below it }
-    AEdit.Kind:= tekInsertInLine;
-    AEdit.Line:= UsesAt + 1;
-    AEdit.Col := Pos(USES_KW, LowerCase(ALines[UsesAt])) + Length(USES_KW);
-    AEdit.Text:= ' ' + AUnit + ',';
-  end;
-  Result:= True;
-end;
 
 // S with its comments (brace, paren-star, and double slash to the end) blanked out, column for column, carrying an
 // unclosed brace / paren-star comment over to the next line through AInBrace / AInParen;
@@ -2260,6 +2212,146 @@ begin
   end;
 end;
 
+{ ALines with every comment blanked out, line for line. The caller frees it. }
+function CodeLines(ALines: TStrings): TStringList;
+begin
+  Result:= TStringList.Create;
+  var InBrace: Boolean:= False;
+  var InParen: Boolean:= False;
+  for var Line: string in ALines do Result.Add(CodeOfLine(Line, InBrace, InParen));
+end;
+
+{ The 0-based line of the uses clause a name goes into: that of the implementation section, else the first of the file; -1 = none. }
+function UsesClauseAt(ACode: TStrings): Integer;
+begin
+  Result:= -1;
+  var InImplementation: Boolean:= False;
+  for var M: Integer:= 0 to ACode.Count - 1 do
+  begin
+    var T: string:= LowerCase(Trim(ACode[M]));
+    if T = 'implementation' then InImplementation:= True;
+    if (T <> 'uses') and not T.StartsWith('uses ') then Continue;
+    if InImplementation then Exit(M);
+    if Result < 0 then Result:= M;
+  end;
+end;
+
+{ A file without a uses clause for its code: the 0-based line a new one goes below, `implementation` or the heading of a program or a
+  library. -1 = no such line, or code or an include directive comes first behind it: the clause may be in the include file. }
+function NewClauseBelow(ALines, ACode: TStrings): Integer;
+const
+  INCLUDE_TEXT = '\{\$I(NCLUDE)?\s+[^\s+\-]|\(\*\$I(NCLUDE)?\s+[^\s+\-]';
+begin
+  Result:= -1;
+  var IsProgram: Boolean:= False;
+  for var M: Integer:= 0 to ACode.Count - 1 do
+  begin
+    var T: string:= LowerCase(Trim(ACode[M]));
+    if T = '' then Continue;
+    IsProgram:= TRegEx.IsMatch(T, '^(program|library)\s[^;]*;$');
+    if IsProgram then Result:= M;
+    Break;
+  end;
+  if not IsProgram then
+    for var M: Integer:= 0 to ACode.Count - 1 do
+      if SameText(Trim(ACode[M]), 'implementation') then
+      begin
+        Result:= M;
+        Break;
+      end;
+  if Result < 0 then Exit;
+  var IncludeRe: TRegEx:= TRegEx.Create(INCLUDE_TEXT, [roIgnoreCase]);
+  for var M: Integer:= Result + 1 to ALines.Count - 1 do
+  begin
+    if IncludeRe.IsMatch(ALines[M]) then Exit(-1);
+    if Trim(ACode[M]) <> '' then Break;
+  end;
+end;
+
+function HasPlaceForUses(ALines: TStrings): Boolean;
+begin
+  var Code: TStringList:= CodeLines(ALines);
+  try
+    Result:= (UsesClauseAt(Code) >= 0) or (NewClauseBelow(ALines, Code) >= 0);
+  finally
+    Code.Free;
+  end;
+end;
+
+function EndsInCall(const APath: string; ALine, AColumn: Integer; const AText: string): Boolean;
+begin
+  Result:= False;
+  if AutofixStore = nil then Exit;
+  var Last: Integer:= Length(AText.TrimRight);
+  if (Last > 0) and (AText[Last] = ')') then
+  begin
+    var Depth: Integer:= 0;
+    repeat
+      if AText[Last] = ')' then Inc(Depth)
+      else if AText[Last] = '(' then Dec(Depth);
+      Dec(Last);
+    until (Depth = 0) or (Last = 0);
+    Last:= Length(Copy(AText, 1, Last).TrimRight);
+  end;
+  var First: Integer:= Last;
+  while (First > 0) and (CharInSet(AText[First], ['A'..'Z', 'a'..'z', '0'..'9', '_'])) do Dec(First);
+  if First = Last then Exit;
+  var Own: TArray<TSymbol>:= AutofixStore.FindSymbolsByFile(APath);
+  if Length(Own) = 0 then Exit;
+  var Target: Int64:= AutofixStore.FindReferenceAt(Own[0].FileId, ALine, AColumn + First).SymbolId;
+  Result:= (Target > 0) and CanBeCallTarget(AutofixStore.GetSymbolById(Target).Kind);
+end;
+
+{ Inserts AUnit into the uses clause of the implementation section, as ONE edit; see the declaration. }
+function BuildImplUsesEdit(const APath, AUnit: string; ALines: TStrings; out AEdit: TTextEdit): Boolean;
+var
+  UsesAt: Integer;
+  TermAt: Integer;
+  Prefix: string ;
+const
+  USES_KW = 'uses';
+begin
+  AEdit:= Default(TTextEdit);
+  AEdit.FilePath:= APath;
+  var Code: TStringList:= CodeLines(ALines);
+  try
+    UsesAt:= UsesClauseAt(Code);
+    if UsesAt < 0 then
+    begin
+      var Below: Integer:= NewClauseBelow(ALines, Code);
+      if Below < 0 then Exit(False);
+      AEdit.Kind:= tekInsertLines;
+      AEdit.Line:= Below + 1;            { 1-based: insert AFTER the heading }
+      AEdit.Text:= NEW_USES_CLAUSE + AUnit + ';';
+      Exit(True);
+    end;
+  finally
+    Code.Free;
+  end;
+  if SameText(Trim(ALines[UsesAt]), USES_KW) and CommaFirstLayout(ALines, UsesAt, TermAt, Prefix) then
+  begin
+    { follow the clause's own layout: , Unit on its own line before the lone ; }
+    AEdit.Kind:= tekInsertLines;
+    AEdit.Line:= TermAt;                 { 1-based line TermAt = the line above the terminator }
+    AEdit.Text:= Prefix + AUnit;
+  end
+  else if SameText(Trim(ALines[UsesAt]), USES_KW) then
+  begin
+    AEdit.Kind   := tekInsertLines;
+    AEdit.Line   := UsesAt + 1;          { 1-based: insert AFTER the 'uses' line }
+    AEdit.Text   := '  ' + AUnit + ',';
+  end
+  else
+  begin
+    { 'uses A, B;' -- inject immediately after the keyword, which keeps the
+      edit to one line and cannot disturb a continuation line below it }
+    AEdit.Kind:= tekInsertInLine;
+    AEdit.Line:= UsesAt + 1;
+    AEdit.Col := Pos(USES_KW, LowerCase(ALines[UsesAt])) + Length(USES_KW);
+    AEdit.Text:= ' ' + AUnit + ',';
+  end;
+  Result:= True;
+end;
 function EnsureImplUses(const APath: string; ALines: TStrings; const AUnit: string; out AEdit: TTextEdit): Boolean;
 var
   UnitNameRe: string ;
@@ -2281,6 +2373,7 @@ begin
   UnitNameRe:= TRegEx.Escape(AUnit);
   if AUnit.StartsWith('System.', True) then UnitNameRe:= '(?:System\.)?' + TRegEx.Escape(Copy(AUnit, Length('System.') + 1, MaxInt));
   EntryRe:= TRegEx.Create('(^|[\s,])' + UnitNameRe + '\s*([,;]|$|\s+in\s)', [roIgnoreCase]);
+  var UsesRe: TRegEx:= TRegEx.Create('^((interface|implementation)\s+)?uses\b');
   InUses := False;
   InBrace:= False;
   InParen:= False;
@@ -2288,7 +2381,7 @@ begin
   begin
     Code:= CodeOfLine(Line, InBrace, InParen);
     T:= LowerCase(Trim(Code));
-    if (T = 'uses') or T.StartsWith('uses ') then InUses:= True;
+    if UsesRe.IsMatch(T) then InUses:= True;
     if InUses then
     begin
       if EntryRe.IsMatch(Code) then Exit;
