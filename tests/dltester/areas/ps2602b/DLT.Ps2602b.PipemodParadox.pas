@@ -243,7 +243,7 @@ begin
     begin
       var Path: string:= TPath.Combine(Tables, V.GetValue<string>('name'));
       if not TFile.Exists(Path) or not SameText(THashSHA2.GetHashStringFromFile(Path), V.GetValue<string>('sha256')) then
-        Bad:= Bad + V.GetValue<string>('name') + ' ';  // dl:ok concat-in-loop@f76f -- REVIEWED 2026-12-24 PS26-02B: a few short items for a red check's text
+        Bad:= Bad + V.GetValue<string>('name') + ' ';
     end;
     Check((Bad = '') and (Files.Count >= MIN_FIXTURE_FILES), Files.Count.ToString + ' files, wrong: ' + Bad);
     Check(Length(TDirectory.GetFiles(Tables)) = Files.Count, Length(TDirectory.GetFiles(Tables)).ToString + ' files on disk');
@@ -464,7 +464,7 @@ begin
   var Missing: string:= '';
   for var V: string in VALUES do
     if not Text.Contains(V) then
-      Missing:= Missing + V + ' ';  // dl:ok concat-in-loop@9b87 -- REVIEWED 2026-12-24 PS26-02B: a few short items for a red check's text
+      Missing:= Missing + V + ' ';
   Check(Missing = '', 'missing ' + Missing + 'in ' + Text);
 end;
 

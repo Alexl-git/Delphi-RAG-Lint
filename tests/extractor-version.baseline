@@ -1455,7 +1455,9 @@
 # 2026-12-26 INT29 hash-only re-pin, 2.9.0 not released: the call resolver compares child names in place (speed); edges and references of RTL + VCL are the same as before.
 # superseded: 2.9.0|3fa5957bb31eb9159f613f873bd2c5e69ebebc91445982242c27e768dc56e5db
 #   2026-12-27 (same version, no bump): the reader of Covered by moved from Doc.SymbolFacts to Doc.CoveredBy, which is asked at render time only; 19 files indexed with and without the change gave 87 of 87 tables identical apart from times.
-2.11.0|dd68041028f73e88fb7a28ee81d86c8b981d9432609766b4e09852598fa0c96f
+2.11.0|26be42b2856a6065fec0a1e974a16a512c04694ccf1c6cce19c24868328ec64c
+# superseded: 2.11.0|dd68041028f73e88fb7a28ee81d86c8b981d9432609766b4e09852598fa0c96f
+#   2026-12-29 SELF312 (hash only, no bump): unused routines (PlanModeStr, IsStaleName, SymbolFactsCsvSplit), an unused class and unused units taken out, const on one parameter. YADF and the JVCL run units (746 files) indexed with and without the change: every table the same apart from times and paths of the engine.
 # superseded: 2.11.0|3bc2ac17c8305ec762d2202472647f5369fd5f908c54d4f8cfe897b68e44c4ca
 #   2026-12-28 2.12 (INT32), hash only: LINKS312 is the resolver, MSG312 loads two grammar DLLs with the word delayed, D5PATH312 decides which files and defines a program without .dproj has; no parsed row changes
 #   2026-12-29 PREC312 (hash only, no bump): Analysis.Cfg gives every target of WITH A, B DO to the rules; the two callers that write rows (Doc.SymbolFacts, Index.DataFlowFacts) ask for the first target only, as before. 1420 files indexed with 2.11.0 and with this source: all tables identical apart from times. Merged with another lane: compute the hash again.
