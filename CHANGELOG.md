@@ -25,6 +25,48 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The messages of `font-not-from-windows` and its neighbours say that other developers and customers may not have the font.
 - `dfm-font-too-small` is silent when `font-too-small-to-read` is on. The rules for cut texts now also measure the font name `Default`.
 
+### Index and links
+- **Calls of overloaded routines are linked by the types of the arguments.** The order in which the Delphi compiler prefers one parameter type to another was measured for 3,760 combinations; a call is linked for certain only when one overload is at least as good for every argument and better for one. Everything else stays marked as ambiguous.
+- Also linked now: members of types declared inside generic classes, calls behind a call with overloads (`Parallel.For(1, 10).NoWait`), names written with `&`, helper methods of an ancestor of a library class, class methods of `TObject` on a class reference.
+- **A program without a .dproj (Delphi 1 to 7) is indexed with the options of its .cfg and .dof:** search folders, include folders, defines and unit aliases. Before, a unit found only over the search path was missing and nothing said so. The run names the file it used and each folder that does not exist. Lint, `form-check`, `font-report` and DL Console work on the same files. Page: Old-program-options.
+- A unit that a .dpr or .dpk lists and that has no file is named by `index`, by `reconcile-project` (NOT FOUND, `unitsNotFound` in `--json`) and by the rule `used-unit-not-resolvable`.
+- Graph viewer: the notes for text documents that 2.9.0 announced were not in the viewer of 2.9.0 to 2.11.0; they are now.
+
+### ORM generator
+- Generated server units draw the number of a new row through `uMicNextNumber` (`NextSequence` / `NextIdentity`). `NextID` of units and base units written up to 2.11 ended in an access violation; `update-orm` names such a unit.
+- A row with a NUMERIC or DECIMAL column of 10 to 18 digits with 4 decimals can be saved (before: error -338, parameter type changed).
+- `refresh-schema` and `update-orm` list the columns that changed; a `VAR_TYPE` set by hand stays while the column keeps its type.
+- `update-orm` keeps the form of `Save` a unit has.
+
+### Form Check
+- `form-realign` repairs forms that store their outer size, which every form of an old Delphi with `AutoScroll` does.
+- Form Check reads which text the code gives a label or button and which controls are shown in turn: possible places become findings or go away.
+- Tabs in several rows, read-only memos that hide lines, rows of a string grid that are too low.
+- The pages of Form Check show the pictures of buttons and tabs.
+- `dfm-label-overlap` is on by default: at least 18 of its 22 different findings on 26 form sets are right and worth a change.
+
+### Rules
+- `interface-reference-cycle` follows lists, dictionaries, arrays and unit-qualified names; a tree of the same interface and a form or component that does not count its references are no longer named.
+- A locked or empty file beside the project no longer stops the secret rules and the SQL rules; the run names the file and goes on.
+- `dfm-component-unused` no longer names components that work only by being on the form.
+- `parser-error` and `syntax-error` name one place once: `syntax-error` stands, `parser-error` stays where `syntax-error` is silent or off.
+- `lint-all`: a project without lint settings of its own gets the default rules, wherever the command is started. Before, a `drag-lint-lint.json` of the working folder was taken. One line says which settings and which profile were used.
+- `lint <form.dfm>` also reports what the rules of its unit find in the form.
+- `exclude_units` names a program with or without `.dpr`.
+
+### Repairs
+- `lint F.pas --fix --apply` without project and index compiles the unit before and after and refuses a repair that breaks it. Where that is not possible only repairs that change no code are written. `--no-compile-gate` gives the old way and says "not compiled".
+- `convert-apply`, `font-replace`, `form-realign` and `uses-fix` end with a plain line when no project was built: "not compiled: ...; backup: ...".
+- `--fix-rule` with a list or an unknown rule is an error, exit 2.
+- `lint <file> --fix --fix-rule redundant-cast` changes only that file. Before, every file of the index was changed. A file the index does not hold is named.
+- A compiler error in an include file with a long folder keeps its file and line.
+
+### Small repairs
+- A missing, damaged or wrong DLL beside drag-lint.exe (tree-sitter, the grammars, sqlite3) no longer opens a window of Windows. drag-lint says which file it is on stderr and ends with exit code 10; the RAD Studio plugin shows it in the status bar.
+- The plugin does not stop an engine that only waits for the processor. The message tells a hung engine from a starved one.
+- `repo gen-orm --overwrite-edited` says that `update-orm` takes the option.
+- `register-project`: exit 1 when drag-lint.json cannot be written.
+- MCP `find_unit` knows a library index by its section in drag-lint.json, whatever the file is called.
 ## v2.11.0 -- unreleased
 
 ### Read this first
@@ -407,7 +449,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `site --link <name>=<folder>[=<url>]`: a type or unit of another project links to its page in the site of that project. A name that site does not hold gets no link.
 - `site --rtl-help`: units and types of the RTL, VCL and FireDAC link to the online help of Embarcadero. The build opens no connection. `--library-db <db>|none` names the library index that says which unit declares a name.
 - `site` and `explorer --wiki`: a type page lists its **inherited members**, the nearest ancestor first, each with a link.
-- Graph viewer: a README.md, .ini, .json, .pdf or .sql text that names a declaration is drawn as a yellow note with dashed lines to its units; a check box takes the notes out.
+- Graph viewer: a README.md, .ini, .json, .pdf or .sql text that names a declaration is drawn as a yellow note with dashed lines to its units; a check box takes the notes out (not in the released viewer before 2.12).
 - `explorer --wiki` takes `--link`, `--rtl-help` and `--library-db`, as `site` does.
 - **Units at risk because few people know them:** `ask knowledge-map` (IDE: Reports > Units at risk: few people know them) reads the git or hg history: people and shares per unit, units with a single owner, the most used first; `--if-leaves "<person>"` = the units nobody else has changed. `--no-names` prints letters for names, `--since` limits the time, `--html` writes one page to pass on, `--json` the whole map. It is a map of units, never a rating of people: no form of it has a total per person. A `.mailmap` file joins two names of one person, for hg too; renames are followed.
 - `explorer --owners`: colour the project map by the number of people who changed each unit (counts, no names).

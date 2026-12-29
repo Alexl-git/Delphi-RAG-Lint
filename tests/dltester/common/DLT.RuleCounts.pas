@@ -19,7 +19,7 @@ const
   /// 2.11 nineteen rules from UI guidelines.
   /// 2.11 fifteen rules for faults the user meets.
   /// 2.11 eleven more rules from UI guidelines.
-  /// 2.12 four rules for the size of fonts and a font that is not on the PC, all OFF.</summary>
+  /// 2.12 four rules for the size of fonts and a font that is not on the PC, all OFF; typed-text-in-sql-literal, OFF.</summary>
   RULES_EXPECT_TOTAL = 876;
   /// <summary>Rules with fixable = true. 1.68.1: 161; 2.0.0 freeze: 161; 2.1 simplification rules: 166.</summary>
   RULES_EXPECT_FIXABLE = 166;
@@ -32,7 +32,8 @@ const
   /// 2.11 dfm-dialog-position ON.
   /// 2.11 OPTIONS311 ten rules of pure style OFF.
   /// 2.11 OPEN311 input-text-not-checked OFF: 14 of 20 right in a second reading.
-  /// 2.11 property-references-itself ON again: 21 of 22 right (owner 2026-12-28).</summary>
+  /// 2.11 property-references-itself ON again: 21 of 22 right (owner 2026-12-28).
+  /// 2.12 dfm-label-overlap ON: 18 of 22 right.</summary>
   RULES_EXPECT_ON = 484;
   /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28). Tests
   /// written before count on them: TDLProcess.WithRulesBefore28 enables them for lint / lint-all.</summary>

@@ -4,7 +4,7 @@
   "group": "indexing",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "2.11.0",
+  "since": "2.12.0",
   "summary": "Reads search path, include path, defines and unit aliases of a Delphi 1 to 7 program from its .cfg and .dof; names missing folders and units",
   "intro": "Read this when you index a program that has a .dpr or .dpk and no .dproj. The options in its .cfg and .dof decide which units belong to it, and the run says which file it used and what it could not find.",
   "help": {
