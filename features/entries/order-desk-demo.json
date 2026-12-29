@@ -1,0 +1,28 @@
+{
+  "id": "order-desk-demo",
+  "title": "OrderDesk, the demo program",
+  "group": "docs",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.13.0",
+  "summary": "A small Delphi program with faults and the same program repaired, to try the commands on",
+  "intro": "Read this when you want to try drag-lint without touching your own code. The folder demos\\OrderDesk holds an order desk twice: with the faults a program collects over the years, and repaired. A table names every fault with file, line and rule.",
+  "help": {
+    "what": "`demos/OrderDesk/README.md` leads through a demo program that exists twice: `before` has the faults, `after` has the same features without them. `FAULTS.md` beside it lists every fault with file, line and rule. The five commands are index, lint-all, repair, opening a circle of units, and a chart of calls.",
+    "when": "Use it to see what drag-lint reports and repairs before you run it on your own project, or to show it to a colleague.",
+    "example": "The commands of `demos/OrderDesk/README.md`, in a copy of the folder:\n\n```text\ndrag-lint index --project before\\OrderDesk.dproj --db before.sqlite\ndrag-lint lint-all --db before.sqlite\n```\n\nThe first line builds the index of the version with faults, the second lists the findings."
+  },
+  "wikiPage": "OrderDesk-Demo",
+  "surfaces": [
+    {
+      "type": "workflow",
+      "doc": "demos/OrderDesk/README.md"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-29",
+    "by": "ENGINE",
+    "build": "2.13.0"
+  }
+}
