@@ -70,3 +70,5 @@ rstrtmgr.dll	windows	part of Windows (Restart Manager), names the program that h
 libcrypto-3-x64.dll	example	declared in the example code of a lint rule
 plugin.dll	example	named in the example code of a lint rule
 report.exe	example	named in the example code of a lint rule
+yadf2.exe	setup	\third_party\yadf2\bin64\*
+ntdll.dll	windows	part of Windows, says how long a process waits
