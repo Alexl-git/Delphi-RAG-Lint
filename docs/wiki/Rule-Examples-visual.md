@@ -3099,7 +3099,7 @@ The text of a label lies under another control or on another text, so the user c
 
 The label has grown with its text and runs under the edit field. The user reads "Name of" and guesses the rest.
 
-Default: OFF, hint.
+Default: ON, hint.
 
 **Wrong**
 

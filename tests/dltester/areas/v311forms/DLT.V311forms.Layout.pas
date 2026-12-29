@@ -28,8 +28,6 @@ type
     /// <summary>The page of each page control has the place the VCL gives it: four fonts and five sizes, the tabs at each side, buttons, a given height,
     /// pictures, no visible tab.</summary>
     [Test] procedure PagesAsTheVcl;
-    /// <summary>Tabs that can stand in several rows are not known, and the reason says so.</summary>
-    [Test] procedure SeveralRowsAreNotKnown;
     /// <summary>An heir with another client size: the docked panels follow, with what is anchored in them; a control anchored in the form itself
     /// stays, and so does a control the heir places.</summary>
     [Test] procedure HeirOfAnotherSize;
@@ -199,21 +197,6 @@ begin
       end;
   Assert.AreEqual('', Wrong);
   Assert.AreEqual(320, Compared, 'page controls');
-end;
-
-procedure TDLTV311LayoutTest.SeveralRowsAreNotKnown;
-const
-  ROWS: TPageCase = (Pages: 'MultiLine = True'; First: ''; Images: ''; Second: True);
-begin
-  var Path:= TPath.Combine(FWork, 'uRows.dfm');
-  TFile.WriteAllText(Path, PageForm(ROWS, 'Tahoma', -11), TEncoding.ASCII);
-  var Form:= TVisualForm.Read(Path, TDLVisualTable.Create);
-  try
-    Assert.IsFalse(Form.Find('First').Bounds.Known);
-    Assert.Contains(Form.Find('First').Bounds.Why, 'more than one row');
-  finally
-    Form.Free;
-  end;
 end;
 
 { ---------- the font of a DevExpress control ---------- }

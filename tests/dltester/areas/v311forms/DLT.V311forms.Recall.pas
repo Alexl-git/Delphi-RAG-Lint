@@ -91,7 +91,7 @@ const
     '  Font.Style = []' + EOL + '  PixelsPerInch = 96' + EOL + '  TextHeight = 13' + EOL;
   SOURCE = 'unit uOld;' + EOL + 'interface' + EOL + 'uses Controls, Forms, StdCtrls;' + EOL + 'type' + EOL + '  TOldForm = class(TForm)' + EOL + '    TextByCode, TextFits, WideByCode, SizeByCode, Handed: TLabel;' + EOL +
     '    Filled, Hidden: TEdit;' + EOL + '    procedure Arrange;' + EOL + '  end;' + EOL + 'implementation' + EOL + 'procedure TOldForm.Arrange;' + EOL + 'begin' + EOL + '  TextByCode.Caption:= ''Betrag'';' + EOL +
-    '  TextFits.Caption:= ''Betrag'';' + EOL + '  WideByCode.Caption:= ''x'';' + EOL + '  SizeByCode.Height:= 20;' + EOL + '  Translate(Handed);' + EOL + '  Filled.Text:= '''';' + EOL + '  Hidden.Visible:= False;' + EOL +
+    '  TextFits.Caption:= ''Betrag'';' + EOL + '  WideByCode.Caption:= ''x'';' + EOL + '  SizeByCode.Height:= 20;' + EOL + '  (FindComponent(Name) as TLabel).Caption:= Name;' + EOL + '  Translate(Handed);' + EOL + '  Filled.Text:= '''';' + EOL + '  Hidden.Visible:= False;' + EOL +
     'end;' + EOL + 'end.' + EOL;
 begin
   FWork:= TDLWorkDir.New(AREA);
@@ -181,17 +181,17 @@ end;
 
 procedure TDLTV311RecallTest.TextsAreCounted;
 begin
-  { By height: TextByCode, TextFits, WideByCode, Amount, Total, Count, Remark, four data fields and four edits. Not: SizeByCode, seven with a font that is not there, Handed, and the captions '...' of
-    the ten buttons. The rest wholly: Fixed, four labels beside or under something, ten check boxes. }
+  { By height: TextByCode, WideByCode, Amount, Total, Count, Remark, four data fields and four edits. Not: SizeByCode, seven with a font that is not there, Handed, and the captions '...' of
+    the ten buttons. The rest wholly: Fixed, TextFits (the text that code gives it is known), four labels beside or under something, ten check boxes. }
   var Doc:= TJSONObject.ParseJSONValue(FJson);
   try
-    Assert.AreEqual<Integer>(15, Doc.GetValue<Integer>('texts.measured'));
-    Assert.AreEqual<Integer>(15, Doc.GetValue<Integer>('texts.height_only'));
+    Assert.AreEqual<Integer>(16, Doc.GetValue<Integer>('texts.measured'));
+    Assert.AreEqual<Integer>(14, Doc.GetValue<Integer>('texts.height_only'));
     Assert.AreEqual<Integer>(19, Doc.GetValue<Integer>('texts.not_measured'));
   finally
     Doc.Free;
   end;
-  Assert.Contains(FText, 'texts: 15 measured, 15 compared in height only (data, or a text the program sets), 19 not measured (');
+  Assert.Contains(FText, 'texts: 16 measured, 14 compared in height only (data, or a text the program sets), 19 not measured (');
   Assert.Contains(FText, '7: font Font of nobody is not installed on this machine');
 end;
 

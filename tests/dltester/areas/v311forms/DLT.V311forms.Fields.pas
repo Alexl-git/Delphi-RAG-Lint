@@ -138,8 +138,8 @@ begin
     Control('LowField', 'TDBText', '', 100, 9) + Control('GoodField', 'TDBText', '', 100, 13) + Control('AutoField', 'TDBText', 'AutoSize = True', 100, 9) + Control('CodeField', 'TDBText', '', 100, 9) +
     Control('CutPicture', 'TBitBtn', TEXT + ';' + Picture(16, 16), 50, 25) + Control('GoodPicture', 'TBitBtn', TEXT + ';' + Picture(16, 16), 66, 25) +
     Control('TwoPictures', 'TBitBtn', TEXT + ';' + Picture(32, 16) + ';NumGlyphs = 2', 66, 25) + Control('TopPicture', 'TBitBtn', TEXT + ';' + Picture(16, 16) + ';Layout = blGlyphTop', 100, 25) +
-    Control('NoFont', 'TLabel', FIXED + ';' + TEXT + ';Font.Height = -11;Font.Name = ''No Such Font 77'';Font.Style = [];ParentFont = False', 20, 13) +
-    Control('CutSpeed', 'TSpeedButton', TEXT, 40, 22) + Control('GoodSpeed', 'TSpeedButton', TEXT, 46, 22) +
+    Control('NoFont', 'TLabel', FIXED + ';' + TEXT + ';Font.Height = -11;Font.Name = ''No Such Font 77'';Font.Style = [];ParentFont = False', 20, 13, 300, 60) +
+    Control('CutSpeed', 'TSpeedButton', TEXT, 40, 22, 300, 8) + Control('GoodSpeed', 'TSpeedButton', TEXT, 46, 22) +
     Control('LowerButton', 'TButton', '', 75, 25, 400, 8) + Control('UpperButton', 'TButton', '', 75, 25, 473, 8) + Control('FourButton', 'TButton', '', 75, 25, 400, 100) + Control('FiveButton', 'TButton', '', 75, 25, 471, 100) +
     Grid('Grid1', '', Column(TITLE + ';Width = 40;Visible = True') + Column(TITLE + ';Width = 52;Visible = True') +
       Column(TITLE + ';Title.Font.Height = -16;Title.Font.Name = ''Tahoma'';Title.Font.Style = [fsBold];Width = 52;Visible = True') + Column(TITLE + ';Width = 40;Visible = False') + Column(TITLE + ';Visible = True')) +

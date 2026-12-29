@@ -31,6 +31,8 @@ type
     Drawn: TPoint;
     /// <summary>Do both values of Drawn come from the file?</summary>
     DrawnStored: Boolean;
+    /// <summary>The smallest room any Windows leaves, whatever the frame is; also for a window without a frame.</summary>
+    Least: TPoint;
     /// <summary>Does the form scroll, by AutoScroll or a range that is larger than the room? vaNotKnown: the file says nothing, which means yes to an old
     /// Delphi and no to a new one.</summary>
     AutoScroll: TVisualAnswer;
@@ -48,7 +50,19 @@ type
     /// <returns>False when the frame does not matter for it: the parent keeps its size on that axis, the control lay outside in the designer too, or it
     /// is not known whether the control moves along with the side.</returns>
     function RoomAt(const pObj: TVisualObject; pSide: TWindowSide; out pFree: Integer): Boolean;
+    /// <summary>The pixels a parent can be smaller on the user's screen than its file says, because Align gives it the size of the window.</summary>
+    /// <param name="pParent">A control with children, or the form.</param>
+    /// <param name="pSide">The side.</param>
+    /// <returns>0 when it keeps its size, and for a form that stores its inner size.</returns>
+    function RoomToLose(const pParent: TVisualObject; pSide: TWindowSide): Integer;
   end;
+
+/// <summary>The room inside a form that every Windows leaves: what a repair may fill.</summary>
+/// <param name="pForm">The form, after TVisualForm.Calculate.</param>
+/// <returns>From 0, 0. The stored inner size; for a stored outer size what is left with the largest frame. A form that scrolls because a control
+/// lies further out has the room up to that control, and less beside the scroll bar. Not known, with the reason, for a form that takes its size from
+/// its controls, and where TVisualObject.Client is not known for another reason.</returns>
+function RoomForRepair(const pForm: TVisualForm): TVisualRect;
 
 implementation
 
@@ -69,10 +83,37 @@ const
   OLD_MENU_LINE = 19;
   { more than any frame with a menu of two lines: the value is not the room of the window }
   LARGEST_FRAME = 80;
+  { both sides, as an index of a pair }
+  AXES: array[TWindowSide] of string = ('Horz', 'Vert');
   FULL_WIDTH: array[0..3] of string = ('alTop', 'alBottom', 'alClient', 'alRight');
   FULL_HEIGHT: array[0..3] of string = ('alLeft', 'alRight', 'alClient', 'alBottom');
   { the parent gets wider or higher with the control around it }
   FOLLOWS: array[TWindowSide, 0..2] of string = (('alTop', 'alBottom', 'alClient'), ('alLeft', 'alRight', 'alClient'));
+
+type
+  { what Windows 11 takes of a window that can be sized, and for a scroll bar, at one scale; measured with AdjustWindowRectExForDpi and GetSystemMetricsForDpi }
+  TWindowScale = record
+    PixelsPerInch: Integer;
+    Frame: TPoint;
+    MenuLine, Bar: Integer;
+  end;
+
+const
+  SCALES: array[0..4] of TWindowScale = (
+    (PixelsPerInch: 96; Frame: (X: 16; Y: 39); MenuLine: MENU_LINE; Bar: 17),
+    (PixelsPerInch: 120; Frame: (X: 18; Y: 47); MenuLine: 25; Bar: 21),
+    (PixelsPerInch: 144; Frame: (X: 22; Y: 56); MenuLine: 30; Bar: 26),
+    (PixelsPerInch: 168; Frame: (X: 24; Y: 64); MenuLine: 34; Bar: 30),
+    (PixelsPerInch: 192; Frame: (X: 26; Y: 71); MenuLine: 39; Bar: 34));
+
+{ The first scale that is not lower than that of the form; the highest one for a form above all of them. }
+function ScaleOf(const pForm: TVisualForm): TWindowScale;
+begin
+  Result:= SCALES[High(SCALES)];
+  for var Scale in SCALES do
+    if Scale.PixelsPerInch >= pForm.PixelsPerInch.Value then
+      Exit(Scale);
+end;
 
 { The right or bottom edge of the aligned controls directly on the form; 0 = there is none. }
 function AlignedEdge(const pRoot: TVisualObject; pSide: TWindowSide): Integer;
@@ -109,6 +150,18 @@ begin
   Result:= pRoot.Has('Width') and pRoot.Has('Height') and pRoot.Bounds.Known and not pRoot.Has('ClientWidth') and not pRoot.Has('ClientHeight');
 end;
 
+function LeastRoomOf(const pForm: TVisualForm): TPoint;
+begin
+  var Root:= pForm.Root;
+  Result:= Point(Root.Bounds.Rect.Width, Root.Bounds.Rect.Height);
+  if SameText(Root.Text('BorderStyle'), 'bsNone') then
+    Exit;
+  var Scale:= ScaleOf(pForm);
+  Result.Offset(-Scale.Frame.X, -Scale.Frame.Y);
+  if HasMenuLine(pForm) then
+    Result.Offset(0, -Scale.MenuLine);
+end;
+
 class function TWindowSize.OfForm(const pForm: TVisualForm): TWindowSize;
 begin
   Result:= Default(TWindowSize);
@@ -128,6 +181,7 @@ begin
     Now.Offset(0, MENU_LINE);
     Before.Offset(0, OLD_MENU_LINE);
   end;
+  Result.Least:= LeastRoomOf(pForm);
   Result.Inside:= Point(Result.Outer.X - Now.X, Result.Outer.Y - Now.Y);
   Result.Drawn:= Point(Result.Outer.X - Before.X, Result.Outer.Y - Before.Y);
   var Stored: TPoint;
@@ -198,6 +252,77 @@ begin
   var Then_:= Room - (if pSide = wsRight then pObj.Bounds.Rect.Right else pObj.Bounds.Rect.Bottom);
   pFree:= Then_ - Missing;
   Result:= Then_ >= 0;
+end;
+
+function TWindowSize.RoomToLose(const pParent: TVisualObject; pSide: TWindowSide): Integer;
+begin
+  Result:= 0;
+  if not Known then
+    Exit;
+  var Up:= pParent;
+  while Up.Parent <> nil do
+  begin
+    if Up.Scrolls or (Up.Facts.Role <> vrPage) and not MatchText(Up.Align, FOLLOWS[pSide]) then
+      Exit;
+    Up:= Up.Parent;
+  end;
+  Result:= if pSide = wsRight then Max(0, Drawn.X - Least.X) else Max(0, Drawn.Y - Least.Y);
+end;
+
+{ How far to the right or down a form with AutoScroll can be scrolled, counted as the VCL does (TControlScrollBar.CalcAutoRange): what is tied to the
+  other side does not count. In the coordinates of the file, which move with the position of the scroll bar. }
+function ScrollEnd(const pRoot: TVisualObject; pSide: TWindowSide): Integer;
+const
+  NEAR_DOCK: array[TWindowSide] of string = ('alLeft', 'alTop');
+  FAR_DOCK: array[TWindowSide] of string = ('alRight', 'alBottom');
+  NEAR_TIE: array[TWindowSide] of TVisualAnchor = (anLeft, anTop);
+  FAR_TIE: array[TWindowSide] of TVisualAnchor = (anRight, anBottom);
+begin
+  Result:= 0;
+  var Docked:= 0;
+  for var Child in pRoot.Children do
+  begin
+    if (Child.Shown <> vsShown) or not Child.Bounds.Known then
+      Continue;
+    var Box:= Child.Bounds.Rect;
+    if SameText(Child.Align, FAR_DOCK[pSide]) then
+      Inc(Docked, if pSide = wsRight then Box.Width else Box.Height)
+    else if SameText(Child.Align, NEAR_DOCK[pSide]) or
+      SameText(Child.Align, 'alNone') and (Child.Anchors * [NEAR_TIE[pSide], FAR_TIE[pSide]] = [NEAR_TIE[pSide]]) then
+      Result:= Max(Result, if pSide = wsRight then Box.Right else Box.Bottom);
+  end;
+  Inc(Result, Docked);
+end;
+
+function RoomForRepair(const pForm: TVisualForm): TVisualRect;
+begin
+  var Root:= pForm.Root;
+  if (pForm.RootKind <> rkForm) or Root.Incomplete or not StoresOuterSize(Root) then
+    Exit(Root.Client);
+  if Root.Flag('AutoSize') = vaYes then
+    Exit(TVisualRect.NotKnown('the form takes its size from its controls (AutoSize)'));
+  var Room:= LeastRoomOf(pForm);
+  if (Room.X <= 0) or (Room.Y <= 0) then
+    Exit(TVisualRect.NotKnown('the frame of the window takes all of the stored size'));
+  var Ends: array[TWindowSide] of Integer;
+  var HasBar: array[TWindowSide] of Boolean;
+  for var Side:= Low(TWindowSide) to High(TWindowSide) do
+  begin
+    var ScrollBar:= AXES[Side] + 'ScrollBar.';
+    var Size: Integer:= if Side = wsRight then Room.X else Room.Y;
+    var Position:= StrToIntDef(Root.Text(ScrollBar + 'Position'), 0);
+    { without AutoScroll the file stores how far the form can be scrolled }
+    var ScrolledTo:= StrToIntDef(Root.Text(ScrollBar + 'Range'), 0) - Position;
+    if Root.Flag('AutoScroll') = vaYes then
+      ScrolledTo:= Max(ScrolledTo, ScrollEnd(Root, Side));
+    HasBar[Side]:= (ScrolledTo + Position > Size) and (Root.Flag(ScrollBar + 'Visible') <> vaNo);
+    Ends[Side]:= if HasBar[Side] then ScrolledTo else Size - Position;
+  end;
+  if HasBar[wsBottom] and not HasBar[wsRight] then
+    Dec(Ends[wsRight], ScaleOf(pForm).Bar);
+  if HasBar[wsRight] and not HasBar[wsBottom] then
+    Dec(Ends[wsBottom], ScaleOf(pForm).Bar);
+  Result:= TVisualRect.Make(Rect(0, 0, Max(0, Ends[wsRight]), Max(0, Ends[wsBottom])));
 end;
 
 end.

@@ -7402,9 +7402,9 @@
       "summary": "Reports labels whose text lies under another control, controls that overlap by a narrow strip, and controls in the same place, with the cause",
       "intro": "Read this to see what the three rules call an overlap, what they leave out, and what they found in real forms.",
       "help": {
-        "what": "Three lint rules, all off, in the category visual. dfm-label-overlap compares the drawn letters of a label with the controls and texts above it, dfm-control-overlap finds strips of 3 to 12 pixels between two controls, dfm-controls-same-place finds a control that lies inside another or in its place.",
+        "what": "Three lint rules in the category visual; dfm-label-overlap is on, the two others are off. dfm-label-overlap compares the drawn letters of a label with the controls and texts above it, dfm-control-overlap finds strips of 3 to 12 pixels between two controls, dfm-controls-same-place finds a control that lies inside another or in its place.",
         "when": "Use them after a change of the font, after a translation, and when you take over old forms: a control that lies wholly under another one is often forgotten. No form has to be opened.",
-        "example": "drag-lint lint-all --db App.sqlite --enable dfm-label-overlap,dfm-control-overlap,dfm-controls-same-place",
+        "example": "drag-lint lint-all --db App.sqlite --enable dfm-control-overlap,dfm-controls-same-place",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a control is unknown and the rules are silent. --json prints the findings as JSON."
       },
       "wikiPage": "visual-overlap",
@@ -7412,7 +7412,7 @@
         {
           "type": "cli",
           "verb": "lint-all",
-          "example": "drag-lint lint-all --db <db> --enable dfm-label-overlap,dfm-control-overlap,dfm-controls-same-place"
+          "example": "drag-lint lint-all --db <db> --enable dfm-control-overlap,dfm-controls-same-place"
         }
       ],
       "audience": "both",
@@ -7427,10 +7427,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "2ce183542e3e41bf466985a7dcb8ea1049d47a0ad4ff14fe28ca06991724fa12"
+        "build": "2.11.0",
+        "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
     {
@@ -7464,10 +7464,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "2ce183542e3e41bf466985a7dcb8ea1049d47a0ad4ff14fe28ca06991724fa12"
+        "build": "2.11.0",
+        "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
     {
@@ -23426,10 +23426,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "2ce183542e3e41bf466985a7dcb8ea1049d47a0ad4ff14fe28ca06991724fa12"
+        "build": "2.11.0",
+        "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
     {

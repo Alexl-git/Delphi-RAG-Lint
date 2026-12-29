@@ -66,6 +66,7 @@ procedure TTextForm.Fill(const AText: string);
 begin
   { HitWidth.Caption := a comment is no code }
   OkInCode.Caption := AText;
+  (FindComponent(Name) as TLabel).Caption:= Name; { so any label can have any text }
   Self.OkFontInCode.Font.Height := -8;
   with OkWith do
     Caption := AText;

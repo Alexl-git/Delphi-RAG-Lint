@@ -632,7 +632,7 @@
     "version": "2.9.0"
   },
   "features/form-realign.md": {
-    "hash": "285f09426b08256eec265b7410c7951cf8761601a4ddff15a011dc1666fc03cb",
+    "hash": "d60f756a6a797e604beb9fd94491fafe092a9df467b183ae78caac52d8ec8a29",
     "version": "2.11.0"
   },
   "features/format-method.md": {
@@ -1968,7 +1968,7 @@
     "version": "2.11.0"
   },
   "features/v300-visual-cut.md": {
-    "hash": "d56ee82f15c5bccbdef57f352fb7a4273547dff1ac8b6d463145c9fbf1af96d1",
+    "hash": "9430856bb86e12fd5fbc1adbb55fdd2d1acf087022d7ec14ecdb9e842f3a001a",
     "version": "2.11.0"
   },
   "features/v300-visual-ideas.md": {
@@ -1980,7 +1980,7 @@
     "version": "2.11.0"
   },
   "features/v300-visual-overlap.md": {
-    "hash": "857b6bfcfd683dee5ecce7a28e4c58941ef0a407f69e4673fb86d0a20a2e0645",
+    "hash": "8a84cc65b333c26ee6641f2439d15304c7c1533da31ad5edd2da446cb8e998ea",
     "version": "2.11.0"
   },
   "features/v311-class-contract-rules.md": {

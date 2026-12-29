@@ -58,8 +58,9 @@ type
     /// <param name="pObj">Any object with its layout calculated.</param>
     /// <param name="pPixelsPerInch">Of the form.</param>
     /// <param name="pLimit">The smallest number of pixels that counts.</param>
-    /// <returns>Nothing for a control without a picture in its Glyph and for a class other than TBitBtn and TSpeedButton.</returns>
-    class function OfPicture(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss; static;
+    /// <param name="pListPicture">The size, 16x16, when the picture comes from an image list; '' = it is in Glyph.</param>
+    /// <returns>Nothing for a control without a picture and for a class other than TBitBtn and TSpeedButton.</returns>
+    class function OfPicture(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer; const pListPicture: string = ''): TVisualTextLoss; static;
     /// <summary>The titles of a grid, of a list view or of a header that are wider than their columns.</summary>
     /// <param name="pMeter">Measures texts.</param>
     /// <param name="pObj">Any object.</param>
@@ -71,6 +72,20 @@ type
     /// <param name="pObj">Any object.</param>
     /// <returns>nil for an object that is no such column.</returns>
     class function GridOf(const pObj: TVisualObject): TVisualObject; static;
+    /// <summary>Does a text that can only be read stand in a TMemo or TRichEdit that shows a part of it and has no scroll bar?</summary>
+    /// <param name="pMeter">Measures texts.</param>
+    /// <param name="pObj">Any object.</param>
+    /// <param name="pPixelsPerInch">Of the form.</param>
+    /// <returns>Nothing when at least a part of the last line is seen, when the user can edit the text, and for every other class.</returns>
+    /// <remarks>Lines are broken at the whole inner width, so that there are never more of them than on the screen.</remarks>
+    class function OfHiddenLines(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch: Integer): TVisualTextLoss; static;
+    /// <summary>Are the rows of a TStringGrid lower than a line of its font?</summary>
+    /// <param name="pMeter">Measures texts.</param>
+    /// <param name="pObj">Any object.</param>
+    /// <param name="pPixelsPerInch">Of the form.</param>
+    /// <param name="pLimit">The smallest number of pixels that counts.</param>
+    /// <returns>Nothing for another class, for a grid that draws its cells itself and for one with single row heights.</returns>
+    class function OfCells(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss; static;
     /// <summary>Is the title of a column of a TcxGrid wider than the column?</summary>
     /// <param name="pMeter">Measures texts.</param>
     /// <param name="pObj">Any object; see GridOf.</param>
@@ -99,6 +114,14 @@ const
   ONLY_BELOW = ', only of letters that reach below the line (g, j, p); a number loses nothing';
   EDITS: array[0..2] of string = ('TEdit', 'TMaskEdit', 'TDBEdit');
   MEMOS: array[0..1] of string = ('TMemo', 'TDBMemo');
+  RICH_EDITS: array[0..1] of string = ('TRichEdit', 'TDBRichEdit');
+  RICH_TOP = 1; { the first line of a rich edit starts one pixel lower }
+  { the classes that write their cells themselves, and the row height that the form file omits }
+  STRING_GRID = 'TStringGrid';
+  ROW_HEIGHT = 24;
+  CELL_EDGE = 2;
+  { the letters of a cell, without accents }
+  CELL = 'dgj';
   SCROLL_BAR = 17;
   DATA_TEXT = 'TDBText';
   WITH_PICTURE: array[0..1] of string = ('TBitBtn', 'TSpeedButton');
@@ -200,12 +223,14 @@ end;
 class function TVisualFieldText.OfLine(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss;
 begin
   Result:= Default(TVisualTextLoss);
-  var IsMemo:= MatchText(pObj.ClsName, MEMOS);
+  var IsRich:= MatchText(pObj.ClsName, RICH_EDITS);
+  var IsMemo:= IsRich or MatchText(pObj.ClsName, MEMOS);
   var IsEdit:= IsMemo or MatchText(pObj.ClsName, EDITS);
   if not IsEdit and not SameText(pObj.ClsName, DATA_TEXT) then
     Exit;
   var Border:= if IsEdit then BorderOf(pObj) else 0;
-  var Bar:= if IsMemo and MatchText(pObj.Text('ScrollBars'), ['ssHorizontal', 'ssBoth']) then SCROLL_BAR else 0;
+  { a rich edit shows its bar only when it is needed }
+  var Bar:= if IsRich then RICH_TOP else if IsMemo and MatchText(pObj.Text('ScrollBars'), ['ssHorizontal', 'ssBoth']) then SCROLL_BAR else 0;
   { a known default is AutoSize = True for an edit and False for a data field; a memo has none }
   var ByItself: Boolean:= not IsMemo and if pObj.Has('AutoSize') then SameText(pObj.Text('AutoSize'), 'True') else IsEdit;
   if not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
@@ -236,13 +261,13 @@ begin
   Result:= Max(0, Start + pTo - pRoom) + Max(0, -(Start + pFrom));
 end;
 
-function BlockOf(const pObj: TVisualObject; const pPicture: string; out pBlock: TBlock): Boolean;
+function BlockOf(const pObj: TVisualObject; const pPicture: string; pFromList: Boolean; out pBlock: TBlock): Boolean;
 begin
   var Parts:= pPicture.Split(['x']);
   var Width, Height: Integer;
   if (Length(Parts) <> 2) or not TryStrToInt(Parts[0], Width) or not TryStrToInt(Parts[1], Height) or (Width <= 0) or (Height <= 0) then
     Exit(False);
-  var Count:= if pObj.Has('NumGlyphs') then StrToIntDef(pObj.Text('NumGlyphs'), 1) else if (Width mod Height = 0) and (Width div Height <= MOST_PICTURES) then Width div Height else 1;
+  var Count:= if pFromList then 1 else if pObj.Has('NumGlyphs') then StrToIntDef(pObj.Text('NumGlyphs'), 1) else if (Width mod Height = 0) and (Width div Height <= MOST_PICTURES) then Width div Height else 1;
   var Layout:= pObj.Text('Layout');
   pBlock.Across:= not MatchText(Layout, ['blGlyphTop', 'blGlyphBottom']);
   pBlock.First:= not MatchText(Layout, ['blGlyphRight', 'blGlyphBottom']);
@@ -252,11 +277,11 @@ begin
   Result:= (pBlock.Gap >= 0) and (StrToIntDef(pObj.Text('Margin'), -1) = -1) and not SameText(pObj.Text('WordWrap'), 'True');
 end;
 
-class function TVisualFieldText.OfPicture(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss;
+class function TVisualFieldText.OfPicture(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer; const pListPicture: string): TVisualTextLoss;
 begin
   Result:= Default(TVisualTextLoss);
   var Block: TBlock;
-  if not MatchText(pObj.ClsName, WITH_PICTURE) or not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty or not BlockOf(pObj, pObj.Text('Glyph.Data'), Block) then
+  if not MatchText(pObj.ClsName, WITH_PICTURE) or not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty or not BlockOf(pObj, if pListPicture <> '' then pListPicture else pObj.Text('Glyph.Data'), pListPicture <> '', Block) then
     Exit;
   var Font: TVisualFontAnswer;
   if not FontOf(pObj, pPixelsPerInch, Result, Font) then
@@ -282,6 +307,52 @@ begin
   Lost:= if Block.Across then None.Lost(Place.Height, Size.Height, Size.Ink.Top, Size.Ink.Bottom) else Block.Lost(Place.Height, Size.Height, Size.Ink.Top, Size.Ink.Bottom);
   if Lost >= pLimit then
     Result.Text:= Head + Format('%d px high and has room for %d px: %d rows of its pixels are cut', [Size.Height, Max(0, Place.Height - (if Block.Across then 0 else Block.Picture + Block.Gap)), Lost]);
+end;
+
+class function TVisualFieldText.OfHiddenLines(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch: Integer): TVisualTextLoss;
+begin
+  Result:= Default(TVisualTextLoss);
+  var IsRich:= MatchText(pObj.ClsName, RICH_EDITS);
+  var Shown:= pObj.Text('Lines.Strings').TrimRight;
+  if (Shown = '') or not (IsRich or MatchText(pObj.ClsName, MEMOS)) then
+    Exit;
+  if not SameText(pObj.Text('ReadOnly'), 'True') or not MatchText(pObj.Text('ScrollBars'), ['', 'ssNone']) or not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
+    Exit;
+  var Font: TVisualFontAnswer;
+  if not FontOf(pObj, pPixelsPerInch, Result, Font) then
+    Exit;
+  var Border:= BorderOf(pObj);
+  var Style:= TVisualTextStyle.Plain;
+  Style.ShowAccelChar:= False;
+  if not SameText(pObj.Text('WordWrap'), 'False') then
+  begin
+    Style:= TVisualTextStyle.Wrapped(Max(1, pObj.Bounds.Rect.Width - 2 * Border));
+    Style.ShowAccelChar:= False;
+    Style.BreaksWords:= True;
+  end;
+  var Size:= pMeter.Measure(Font.Font, Shown, Style);
+  if not Size.Measured then
+  begin
+    Result.NotJudged:= FontMissing(Font.Font);
+    Exit;
+  end;
+  Result.Looked:= True;
+  Result.Font:= Font.Font;
+  var Room:= Max(0, pObj.Bounds.Rect.Height - 2 * Border - (if IsRich then RICH_TOP else 0));
+  var Hidden:= (Size.Height - Room) div Size.LineHeight;
+  if Hidden > 0 then
+    Result.Text:= Format(': its text has %d lines and there is room for %d; it can only be read and has no scroll bar, so %d %s not seen', [Size.Lines, Size.Lines - Hidden, Hidden, if Hidden = 1 then 'line is' else 'lines are']);
+end;
+
+class function TVisualFieldText.OfCells(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss;
+begin
+  Result:= Default(TVisualTextLoss);
+  if not SameText(pObj.ClsName, STRING_GRID) or pObj.Has('RowHeights') or pObj.Has('OnDrawCell') or SameText(pObj.Text('DefaultDrawing'), 'False') then
+    Exit;
+  var Height:= StrToIntDef(pObj.Text('DefaultRowHeight'), ROW_HEIGHT);
+  Result:= LineLoss(pMeter, pObj, pPixelsPerInch, pLimit, Max(0, Height - CELL_EDGE), False, CELL);
+  if Result.Text <> '' then
+    Result.Text:= Format(', rows of %d px', [Height]) + Result.Text;
 end;
 
 { The font of a title: its own values over those of the grid. }

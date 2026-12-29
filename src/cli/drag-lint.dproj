@@ -997,6 +997,7 @@
         <DCCReference Include="..\report\DRagLint.Report.FormCheckName.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormCheck.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormCheckHtml.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FormImages.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormPicture.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FormRealign.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FormRealignProject.pas"/>
@@ -1036,6 +1037,7 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.ControlRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.UiRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.StyleRule.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.ShownByCode.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.MessageText.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.MessageRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.CaptionRules.pas"/>

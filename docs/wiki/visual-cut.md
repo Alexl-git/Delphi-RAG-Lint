@@ -36,6 +36,12 @@ The cause is the font size when the text fits with the font of the parent, a con
 * Since 2.11 the titles of a TListView (`ViewStyle = vsReport`), of a THeaderControl and of the columns of a TcxGrid are judged. A list title needs 12 pixels beside its text, else it ends in dots.
   A TcxGrid title needs 6; it is not judged when the columns fit themselves to the grid (`ColumnAutoWidth`) or the title may have several lines. Skins were not measured.
 * Since 2.11 a TBitBtn or TSpeedButton with a picture is judged: picture, distance (`Spacing`) and text stand in the button as one block.
+* Since 2.12 the texts that code gives a label are read: `Label1.Caption:= 'Ready'`, constants, `Format`, `IntToStr` and texts put together from them. What is not known in such a text
+  counts as empty, a number as one digit. When the shortest form of one text does not fit, that is a finding with the line of the code. When every text fits, there is nothing to report.
+* Since 2.12 a label whose caption is its own name (`Label24`) is judged like any other when no code of the project names it: the user sees that text.
+* Since 2.12 a memo or a rich edit that can only be read and has no scroll bar is reported when its text has more lines than it shows and code does not change the lines.
+* Since 2.12 a TStringGrid is reported when its rows are lower than a line of its font. Its cells are filled by code, so their width stays unknown.
+* Since 2.12 a TSpeedButton with a picture from an image list of the same form is judged like one with a picture of its own.
 * Since 2.11 a label of fixed size whose text is not known (code sets it, or the caption is a number, a time or a place holder) is judged in height too: a line of its font must fit. A stored number is measured with digits; for other texts the message says when only letters below the line (g, j, p) are cut.
 * The title of a grid column starts 3 pixels behind the edge of the column, 1 without column lines, and ends at the next column. Only columns stored in the form file are judged.
 * A single lost row or column of pixels is not reported. The option `smallest_cut` (default 2) changes that: `"params": {"dfm-text-cut": {"smallest_cut": 4}}` in the configuration.
@@ -50,12 +56,12 @@ The computer that runs drag-lint measures. A font that is not installed there is
 
 What the form file does not tell stays unknown:
 
-* code sets the font or the size, names the control in a `with` statement, or hands it to another routine. When code sets the text, only the width stays unknown;
+* code sets the font or the size, names the control in a `with` statement, or hands it to another routine. When code sets the text and it cannot be read there, only the width stays unknown;
 * the text is only a place holder: the name of the control, a time of day, a binding in braces, no letter at all, words set apart by three or more blanks. Again only the width;
 * the class was not measured. That holds for a descendant of a measured class too, because it can draw in its own way. Measured are TLabel, TStaticText, TButton, TBitBtn,
   TCheckBox, TRadioButton, TGroupBox, TRadioGroup, TcxLabel, TcxButton, TcxCheckBox and TcxGroupBox, since 2.11 also TSpeedButton, TEdit, TMaskEdit, TDBEdit, TDBText and TDBGrid.
-  Rich edits, trees and the grids of other libraries were not measured; a TStringGrid has no titles in the form file;
-* a TcxButton with a picture, another button whose picture comes from an image list or from its `Kind`, turned text, a label that ends its text with three dots;
+  Trees and the grids of other libraries were not measured (TwwDBGrid, TJvDBGrid, TJvStringGrid, the old TdxDBGrid); a TStringGrid has no titles in the form file;
+* a TcxButton with a picture, a TButton or TBitBtn whose picture comes from an image list or from its `Kind`, turned text, a label that ends its text with three dots;
 * the project has a `TcxDefaultEditStyleController` that does not meet the conditions above, and the DevExpress control has no font of its own;
 * the form file cannot be read, for example a template with two forms.
 
@@ -78,6 +84,10 @@ drawn at its size and once more in a larger one, and the pixels were compared.
 Since 2.11 the rule also reads edits, data fields and grid titles. On the same sets that gave 27 more findings, all data texts (`TDBText`) that are lower than a line of their font; the
 15 that were read in the form files are right. No edit out of 4,673 and none of the 56 grid titles is too small in the font it was made with: these checks are of use after a change of
 the font (`--font-change`).
+
+Since 2.12 the text that code gives a label is read as well. Of 178 texts on real forms that were drawn and seen to be cut or covered, 97 were only *possible* before, because code
+touches the label; now it is 32. The others became findings (21 more) or went away: the number that code writes fits the label, or the two controls are never shown together. The last
+two reasons were checked in the source on samples only.
 
 The first runs reported wrong places too, among them descendants that draw in their own way, texts with a binding, and a centred TcxLabel; the list above is what these forms taught.
 The last two sets were read only after that: 7 findings, all 7 right. The drawing used the font that the rule had found, so it proves the measuring, not the choice of the font.
