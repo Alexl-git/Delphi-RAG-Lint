@@ -49,7 +49,9 @@ implementation
 uses
   System.SysUtils
   , System.IOUtils
+  , System.StrUtils
   , FireDAC.Comp.Client
+  , DRagLint.Core.Encoding
   , DRagLint.Lint.SchemaRules
   , DRagLint.V200.SqlRules
   , DRagLint.V200.SqlShape
@@ -179,7 +181,8 @@ begin
   end;
 end;
 
-{ Scripts together: one creates the tables, another adds the keys. Only AReport is reported, '' = all. }
+{ Scripts together: one creates the tables, another adds the keys. Only AReport is reported, '' = all. A script that cannot be
+  read costs only its own findings, and those that a statement in it could answer: a key that is missing in the others. }
 function CheckScripts(const AFiles: TArray<string>; const AReport: string; ARepo: TFDConnection): TArray<TLintFinding>;
 begin
   Result:= nil;
@@ -188,14 +191,26 @@ begin
     var Files: TObjectList<TFileTexts>:= TObjectList<TFileTexts>.Create(True);
     try
       var Starts: TArray<Integer>:= [0];
+      var Names : TArray<string> := nil;
+      var AllRead: Boolean:= True;
       for var Name: string in AFiles do
-      begin
-        Files.Add(TFileTexts.Create(Name, [ReadSqlFileText(Name)], False));
-        Starts:= Starts + [Files.Last.Feed(Tables, Starts[High(Starts)])];
-      end;
+        try
+          Files.Add(TFileTexts.Create(Name, [ReadSqlFileText(Name)], False));
+          Starts:= Starts + [Files.Last.Feed(Tables, Starts[High(Starts)])];
+          Names := Names + [Name];
+          AllRead:= AllRead and not TSourceFile.WasUnreadable(Name); { a run over a project gets an empty text for it }
+        except
+          on ESourceUnreadable do { the shared reader has named the file and set the exit code }
+          begin
+            if SameText(Name, AReport) then raise;
+            AllRead:= False;
+          end;
+        end;
       if (ARepo <> nil) and Tables.HasTables then Tables.AddRepository(ARepo);
-      for var I: Integer:= 0 to High(AFiles) do
-        if (AReport = '') or SameText(AFiles[I], AReport) then Result:= Result + Files[I].Check(Tables, Starts[I]);
+      for var I: Integer:= 0 to High(Names) do
+        if (AReport = '') or SameText(Names[I], AReport) then
+          for var F: TLintFinding in Files[I].Check(Tables, Starts[I]) do
+            if AllRead or not MatchStr(F.RuleId, [RULE_SQL_NO_KEY, RULE_SQL_NO_FK]) then Result:= Result + [F];
     finally
       Files.Free;
     end;
