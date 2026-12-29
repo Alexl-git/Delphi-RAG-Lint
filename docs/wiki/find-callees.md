@@ -6,7 +6,7 @@ by reading its source.
 
 ## Running it from the CLI
 ```
-drag-lint find-callees --qname <Foo.Bar> --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]
+drag-lint find-callees --qname <Foo.Bar> [--all] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]
 ```
 `--qname <Foo.Bar>` is the routine to inspect. `--json` emits
 machine-readable output.
@@ -38,6 +38,10 @@ library can answer.
 A routine the body only ASSIGNS or PASSES (`R.OnPage := HandlePage`, `R.Attach(HandlePage)`, `@Proc`) is
 listed marked `[address]`; in `--json` the row carries `"edge": "address"` before `resolution` (GitHub #24).
 `--calls-only` leaves those rows out.
+
+## Loops with for-in (2.13)
+A `for X in List` over an object calls its `GetEnumerator` and `MoveNext`; those are listed. Over an array, a string or a set the
+compiler makes the loop itself, and nobody wrote a call: those rows are left out. `--all` lists them.
 
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Uses & Dependencies > What This Routine Calls (callees)... with the caret on a routine.

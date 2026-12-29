@@ -19429,9 +19429,19 @@ begin
   end;
 end;
 
+{ A number as Delphi writes one, or a part of it: digits, a sign, a point, an exponent, $ or % before hexadecimal or binary digits, _ between. }
+function IsNumberText(const pText: string): Boolean;
+begin
+  var Digits: string:= pText.TrimLeft(['-', '+']);
+  Result:= (Digits <> '') and CharInSet(Digits[1], ['0'..'9', '$', '%', '.']) and (Digits.IndexOfAny(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
+    'a', 'b', 'c', 'd', 'e', 'f', 'A', 'B', 'C', 'D', 'E', 'F']) >= 0);
+  for var C: Char in Digits do Result:= Result and CharInSet(C, ['0'..'9', 'a'..'f', 'A'..'F', '$', '%', '.', '_', '+', '-']);
+end;
+
 function TSQLiteSymbolStore.SearchText(const AQuery: string; AMode: string; const ASource: string; ALimit: Integer;
   const AKind: string): TArray<TStringLitMatch>;
 const
+  SOURCE_NUMBER = 'number'; // no value of string_literals.source: these rows come from call_literal_args
   TRIGRAM_MIN_CHARS = 3; // the trigram tokenizer indexes 3-character grams: a shorter needle can never match
 var
   Q   : TFDQuery              ;
@@ -19579,6 +19589,40 @@ var
       Names.Free;
     end;
   end;
+
+  { 2.13: the numbers that are arguments of a call (call_literal_args), behind the texts that are the number as a whole
+    and before those that only hold it. Compared as written; a part of a number needs the substring mode. }
+  procedure InsertNumbers(const pNumber: string);
+  var
+    NQ     : TFDQuery;
+    Numbers: TList<TStringLitMatch>;
+    At     : Integer;
+  begin
+    if not TableExists('call_literal_args') then Exit;
+    Numbers:= TList<TStringLitMatch>.Create;
+    NQ:= TFDQuery.Create(nil);
+    try
+      NQ.Connection:= FConn;
+      NQ.SQL.Text:= 'SELECT a.value AS txt, ''' + SOURCE_NUMBER + ''' AS src, a.lit_kind AS kind, s.qualified_name AS owner, a.lit_line AS sl_, ' +
+        'a.lit_col AS sc_, a.lit_line AS el_, a.lit_col + LENGTH(a.value) AS ec_, f.path AS fpath, s.qualified_name AS encl ' +
+        'FROM call_literal_args a JOIN files f ON f.id = a.file_id LEFT JOIN symbols s ON s.id = a.symbol_id WHERE a.lit_kind = :k AND ' +
+        (if SameText(AMode, 'substring') then 'INSTR(LOWER(a.value), LOWER(:v)) > 0' else 'a.value = :v COLLATE NOCASE') +
+        ' ORDER BY f.path, a.lit_line, a.lit_col LIMIT :lim';
+      NQ.ParamByName('k').AsWideString:= CLA_KIND_NUMBER;
+      NQ.ParamByName('v').AsWideString:= pNumber;
+      NQ.ParamByName('lim').AsInteger := ALimit;
+      NQ.Open;
+      ReadRows(NQ, Numbers);
+      At:= 0;
+      while (At < List.Count) and SameText(List[At].Text, pNumber) do Inc(At);
+      List.InsertRange(At, Numbers);
+      if ALimit > 0 then
+        while List.Count > ALimit do List.Delete(List.Count - 1);
+    finally
+      NQ.Free;
+      Numbers.Free;
+    end;
+  end;
 begin
   if not FFts5Available then
     raise ENotSupportedException.Create(
@@ -19692,6 +19736,8 @@ begin
     if AKind = 'name-ref' then
       for var I:= List.Count - 1 downto 0 do
         if List[I].Kind <> 'name-ref' then List.Delete(I);
+    if IsNumberText(Trim(Needle)) and ((AKind = '') or SameText(AKind, CLA_KIND_NUMBER)) and ((ASource = '') or SameText(ASource, SOURCE_NUMBER)) then
+      InsertNumbers(Trim(Needle));
     Result:= List.ToArray;
   finally
     Q.Free;

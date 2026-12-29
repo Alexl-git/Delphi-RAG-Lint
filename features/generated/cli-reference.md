@@ -1232,7 +1232,7 @@ Described in [fb-snapshot](../../docs/wiki/fb-snapshot.md).
 Lists the resolved outgoing calls of one routine, plus the library-bound ones.
 
 ```text
-drag-lint find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json] (resolved outgoing calls of routine X; --name = every routine of that bare name; library-bound callees are marked library)
+drag-lint find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] [--all] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json] (resolved outgoing calls of routine X; --name = every routine of that bare name; library-bound callees are marked library)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1240,6 +1240,7 @@ drag-lint find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] --db PAT
 | `--qname` | `<Foo.Bar>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
 | `--name` | `<bare>` | the bare routine name (the find-callers spelling); every routine of that name is a target |  |
 | `--calls-only` |  | follow call edges only; ignore the type and uses edges. |  |
+| `--all` |  | list the GetEnumerator and MoveNext rows of a for-in over an array, a string or a set too. |  |
 | `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--library-db` | `LIBRARY` | the library index to bind library-bound callees against at read time (a second --db does the same) |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
