@@ -2973,7 +2973,7 @@ begin
       AtLine.AsInteger:= pFrom + Copy(Part, 1, Hit.Index - 1).CountChar(#10);
       for var Target: string in Hit.Groups[1].Value.Split([',']) do
       begin
-        if not IsValidIdent(Trim(Target)) then Exit(False);
+        if not IsDelphiName(Trim(Target)) then Exit(False);
         Named.AsWideString:= Trim(Target);
         Q.Open;  // dl:ok query-in-loop@225d -- one row by key for each target of a `with` in one routine
         Result:= (Q.Fields[0].AsInteger = 1) and (Q.Fields[1].AsInteger = 1);
