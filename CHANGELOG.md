@@ -146,6 +146,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A repair that needs a unit adds a uses clause when the file has none, writes one clause for several repairs, and says so when there is no place for it (`manual-inrange` and others).
 - `is-always-true` and `nil-comparison` no longer write `Assigned()` around a function, which does not compile.
 - `contains-before-remove` no longer writes its repair as certain when the key is a property.
+- `empty-argument-list`: the `()` stays where the parameter or the target can take a method reference, or where that is not known. Without it the code did not compile (E2250).
+- `is-not-operator`: no finding for a class reference (`X is Box.ItemClass`), and no repair where neither an index nor the file knows the class.
+- `ifthen-to-if-expression`: certain only when the types of both branches are known and fit; a cast of an Int64 as a branch stays (internal error F2084 of dcc32).
+- `collapsible-if` keeps the `;` before a comment that ends on a later line; `redundant-parentheses` writes `not Up` for `not(Up)`.
 - `convert-apply --raise-encoding` asks for the code page of an ANSI file with letters outside ASCII (`"<path>=utf8-bom:1251"`); the Converter names that of the PC and says so in its question.
 
 ### Commands and own rules
