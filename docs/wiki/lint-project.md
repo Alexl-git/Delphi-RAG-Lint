@@ -150,6 +150,12 @@ unchanged.
 | 5 | the nearest one above the project the `--db` was indexed from | the `--db` is a copy away from its project |
 | 6 | `drag-lint-lint.json` in the current folder | nothing above was found |
 
+So a project in a sub-folder of a repository takes the file at the root of the repository when it has none of its own. The run names the
+file it used on stderr (`lint-all: settings: <file>`, since 2.13 `lint: settings: <file>` too, `--quiet` leaves it out) and adds that the
+file stands in a folder above the project. A `drag-lint-lint.json` beside the project, even one with `{}`, replaces it for an index in the
+project's own `_D-RAG` folder, for `lint --project` and for `lint` of a file; for an index kept elsewhere the folder of the index comes first
+(row 4).
+
 The walks in 4 and 5 stop at the drive root. Before 2.4 the step from `C:\` went to `C:`, and the
 name `C:drag-lint-lint.json` points into the current folder of drive C:. So a config in the folder
 you ran from was used ahead of steps 4 and 5. For example, `lint-all --db <copy>` run from another

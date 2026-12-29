@@ -58,7 +58,7 @@ type
     [Test] procedure WrongUsageIsRefused;
     /// <summary>TAILS23A: a call of a compiler intrinsic is neither an unresolved call nor a library call in the report's no_link counts (an unresolved call beside it still counts: positive control).</summary>
     [Test] procedure IntrinsicCallsAreNotCounted;
-    /// <summary>graph --format json and dot tell a backed edge from a name match.</summary>
+    /// <summary>graph --format json and dot draw the backed edge and no edge for an equal name in a unit that is not used.</summary>
     [Test] procedure OtherFormatsSayWhatBacksAnEdge;
   end;
 
@@ -412,11 +412,11 @@ begin
   var R: TC4Res:= FFx.Run(['graph', '--db', FFx.Db, '--format', 'json']);
   Assert.AreEqual(0, R.Code, R.Out);
   Assert.Contains(R.Out, '{"from":"GraphUse","to":"GraphBase","weight":4,"provenance":"EXTRACTED","confidence":1.00}');
-  Assert.Contains(R.Out, '{"from":"GraphUse","to":"GraphDecoy","weight":2,"provenance":"INFERRED","confidence":0.25}');
-  Assert.Contains(R.Out, '{"from":"GraphForm","to":"GraphForm","weight":1,"provenance":"EXTRACTED","confidence":1.00}', 'a form event');
+  Assert.IsFalse(R.Out.Contains('"to":"GraphDecoy"'), '2.13: GraphUse does not use GraphDecoy, the equal name means nothing');
+  Assert.IsFalse(R.Out.Contains('"from":"GraphForm","to":"GraphForm"'), '2.13: a form and its unit are one node');
   R:= FFx.Run(['graph', '--db', FFx.Db, '--format', 'dot']);
   Assert.Contains(R.Out, '"GraphUse" -> "GraphBase" [label="x4", weight=4];');
-  Assert.Contains(R.Out, '"GraphUse" -> "GraphDecoy" [label="x2 inferred 0.25", weight=2, style=dashed');
+  Assert.IsFalse(R.Out.Contains('-> "GraphDecoy"'), 'no dashed arrow either');
 end;
 
 initialization

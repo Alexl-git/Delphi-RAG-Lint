@@ -182,6 +182,11 @@ begin
     ' GROUP BY f1.id, f2.id ORDER BY weight DESC, f1.path COLLATE NOCASE, f2.path COLLATE NOCASE';
 end;
 
+function LastPart(const pUnitName: string): string;
+begin
+  Result:= pUnitName.Substring(pUnitName.LastIndexOf('.') + 1);
+end;
+
 { The file pairs the index can vouch for: a resolved uses clause, a resolved ancestor, a certain call or a bound handler.
   Key = from>to. }
 function BackedPairs(pConn: TFDConnection): TDictionary<string, Boolean>;
@@ -205,6 +210,38 @@ begin
   finally
     Query.Free;
   end;
+end;
+
+{ The uses entries without a file, as from file id>last part of the unit name in lower case: only these can stand for a file the index
+  does not link. }
+function OpenUses(pConn: TFDConnection): TDictionary<string, Boolean>;
+begin
+  Result:= TDictionary<string, Boolean>.Create;
+  var Query: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Query.Connection:= pConn;
+    Query.Open('SELECT file_id, LOWER(unit_name) FROM unit_uses WHERE target_file_id IS NULL');
+    while not Query.Eof do
+    begin
+      Result.AddOrSetValue(Query.Fields[0].AsString + '>' + LastPart(Query.Fields[1].AsString), True);
+      Query.Next;
+    end;
+  finally
+    Query.Free;
+  end;
+end;
+
+{ 2.13: whether a pair of UnitEdgeSql is a link of the graph. A name alone is a sign between two units only when one can name the other: a unit
+  that does not use another cannot mean its symbols, so an equal name there is a coincidence. A form file and its unit are one node. }
+function IsUnitLink(const pFromId, pFromPath, pToId, pToPath: string; pBacked, pOpenUses: TDictionary<string, Boolean>): Boolean;
+const
+  PASCAL_UNITS: array of string = ['.pas', '.dpr', '.dpk', '.pp', '.lpr'];
+begin
+  var ToName: string:= LowerCase(ChangeFileExt(ExtractFileName(pToPath), ''));
+  if SameText(ChangeFileExt(ExtractFileName(pFromPath), ''), ToName) then Exit(False);
+  Result:= pBacked.ContainsKey(pFromId + '>' + pToId) or (ToName = 'system') or
+    not (MatchText(ExtractFileExt(pFromPath), PASCAL_UNITS) and MatchText(ExtractFileExt(pToPath), PASCAL_UNITS)) or
+    pOpenUses.ContainsKey(pFromId + '>' + LastPart(ToName));
 end;
 
 { graph --with-docs: the documents read and matched against the index, their summary on stderr; nil after an error line
@@ -405,9 +442,13 @@ begin
   var Vault: TObsidianVault:= TObsidianVault.Create;
   var Error: string;
   var Map: TDictionary<string, Integer>:= UnitCommunityMap(AArgs.DbPath, Error);
+  var Backed: TDictionary<string, Boolean>:= nil;
+  var Open: TDictionary<string, Boolean>:= nil;
   try
     Vault.Communities:= Map;
     ConnectReadOnly(Conn, AArgs.DbPath);
+    Backed:= BackedPairs(Conn);
+    Open:= OpenUses(Conn);
     Q.Connection:= Conn;
     Q.Sql.Text:= UnitEdgeSql(AArgs.Name <> '');
     if AArgs.Name <> '' then BindText(Q.ParamByName('root'), '%' + AArgs.Name + '%');
@@ -418,14 +459,17 @@ begin
     var ToIdField: TField:= Q.FieldByName('to_id');
     while not Q.Eof do
     begin
-      Vault.AddEdge(ChangeFileExt(ExtractFileName(FromPathField.AsString), ''), FromPathField.AsString, FromIdField.AsInteger,
-        ChangeFileExt(ExtractFileName(ToPathField.AsString), ''), ToPathField.AsString, ToIdField.AsInteger);
+      if IsUnitLink(FromIdField.AsString, FromPathField.AsString, ToIdField.AsString, ToPathField.AsString, Backed, Open) then
+        Vault.AddEdge(ChangeFileExt(ExtractFileName(FromPathField.AsString), ''), FromPathField.AsString, FromIdField.AsInteger,
+          ChangeFileExt(ExtractFileName(ToPathField.AsString), ''), ToPathField.AsString, ToIdField.AsInteger);
       Q.Next;
     end;
     Q.Close;
     Writeln('Wrote ', Vault.WriteTo(AArgs.Output, Conn), ' notes to ', AArgs.Output);
     Result:= 0;
   finally
+    Open.Free;
+    Backed.Free;
     Map.Free;
     Vault.Free;
     Q.Free;
@@ -466,6 +510,7 @@ var
   Communities: TDictionary<string, Integer>; { --communities: unit -> community; nil without the flag }
   UnitNames  : TStringList   ; { --communities, json / html: the units of the edges, for the nodes member }
   Backed     : TDictionary<string, Boolean>; { BackedPairs }
+  NotLinked  : TDictionary<string, Boolean>; { OpenUses }
   Units      : TDictionary<string, Boolean>; { the unit names the graph draws (2.2 G15: where a note can hang) }
   Notes      : TRationaleNotes;
   TextNodes  : TArray<TGraphTextNode>;
@@ -494,6 +539,7 @@ begin
   Communities:= nil;
   UnitNames:= nil;
   Backed:= nil;
+  NotLinked:= nil;
   Units:= nil;
   Notes:= nil;
   if AArgs.DbPath = '' then
@@ -553,6 +599,7 @@ begin
     Q   .Connection := Conn;
 
     Backed:= BackedPairs(Conn);
+    NotLinked:= OpenUses(Conn);
     Units:= TDictionary<string, Boolean>.Create;
     Q.Sql.Text:= UnitEdgeSql(RootSubstr <> '');
     if RootSubstr <> '' then BindText(Q.ParamByName('root'), '%' + RootSubstr + '%');
@@ -581,6 +628,11 @@ begin
     begin
       FromPath:= Q.FieldByName('from_path').AsString;  // dl:ok field-by-name-in-loop@0f1b -- REVIEWED 2026-11-22 SLZ-S02: field-by-name-in-loop per-row FieldByName over a small CLI report result set; caching the TFields is a refactor with no measurable gain here
       ToPath  := Q.FieldByName('to_path'  ).AsString;
+      if not IsUnitLink(Q.FieldByName('from_id').AsString, FromPath, Q.FieldByName('to_id').AsString, ToPath, Backed, NotLinked) then
+      begin
+        Q.Next;
+        Continue;
+      end;
       Weight  := Q.FieldByName('weight'   ).AsInteger;
       FromUnit:= UnitName(FromPath);
       ToUnit  := UnitName(ToPath  );
@@ -683,6 +735,7 @@ begin
     else WriteStdoutDocument(WithLineEnd(Source));
   finally
     Units.Free;
+    NotLinked.Free;
     Backed.Free;
     Page.Free;
     Dot.Free;
