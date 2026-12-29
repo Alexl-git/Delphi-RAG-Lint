@@ -153,7 +153,7 @@ var
 begin
   if pRsVars <> '' then
     Exit(if TFile.Exists(pRsVars) then '' else 'there is no compiler, ' + pRsVars + ' is missing');
-  Result:= if TStudioEnv.TryRoot(Root, Why) and TFile.Exists(TPath.Combine(Root, 'bin\rsvars.bat')) then '' else 'there is no compiler';
+  Result:= if TStudioEnv.TryRoot(Root, Why) and TFile.Exists(TStudioEnv.RsvarsBat) then '' else 'there is no compiler';
 end;
 
 constructor TLooseFile.Create(const pEdits: TArray<TTextEdit>);
