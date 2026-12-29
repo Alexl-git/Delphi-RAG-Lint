@@ -1,0 +1,64 @@
+{
+  "id": "old-program-options",
+  "title": "Programs without a .dproj: .cfg and .dof",
+  "group": "indexing",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.11.0",
+  "summary": "Reads search path, include path, defines and unit aliases of a Delphi 1 to 7 program from its .cfg and .dof; names missing folders and units",
+  "intro": "Read this when you index a program that has a .dpr or .dpk and no .dproj. The options in its .cfg and .dof decide which units belong to it, and the run says which file it used and what it could not find.",
+  "help": {
+    "what": "`drag-lint index --project <app.dpr> --db <file.sqlite>` reads the .cfg and .dof beside a program that has no .dproj: search folders, include folders, defines and unit aliases. It says which file it used, which folders do not exist, and which listed units have no file.",
+    "when": "Use it for a program of Delphi 1 to 7. With a .dproj beside the program nothing changes: the .dproj owns the build.",
+    "example": "```text\ndrag-lint index --project jcl\\devtools\\jpp\\jpp.dpr --db jpp.sqlite --library-db none\n  Project options: jpp.dof (jpp.dpr has no .dproj): 3 search folder(s)\n  Compile closure: 42 file(s):\n```\n\nRun on a copy of the JEDI Code Library (cut): before 2.12 the index had 2 files of this program, now it has 42, because the units stand in folders that only jpp.dof names.",
+    "flags": "--project `<app.dpr>` names the program or package; --db `<file.sqlite>` its index; --dry-run shows the options and the files and writes nothing."
+  },
+  "wikiPage": "Old-program-options",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "index",
+      "example": "drag-lint index --project C:\\Old\\App.dpr --db C:\\Old\\_D-RAG\\App.sqlite",
+      "usage": "drag-lint index --project <app.dpr> --db <file.sqlite> [--dry-run]",
+      "flags": [
+        {
+          "name": "--project",
+          "arg": "<app.dpr>",
+          "summary": "the program or package; its .cfg and .dof are read when no .dproj lies beside it."
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "summary": "the index of the program."
+        },
+        {
+          "name": "--dry-run",
+          "summary": "show the options, the files and the missing units; write nothing."
+        }
+      ]
+    }
+  ],
+  "audience": "both",
+  "related": ["index-build-config"],
+  "questions": [
+    {
+      "ask": "How do I index a Delphi 7 program that has no .dproj?",
+      "command": "drag-lint index --project <app.dpr> --db <file.sqlite>"
+    },
+    {
+      "ask": "Which search folders or units of my old program are missing?",
+      "command": "drag-lint index --project <app.dpr> --db <file.sqlite> --dry-run"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-28",
+    "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-28",
+    "by": "ENGINE",
+    "build": "2.11.0",
+    "surfaceHash": "c22c26d5213a8d537ed8efb099e5356247cd499be138772656d8cd286d0680d0"
+  }
+}

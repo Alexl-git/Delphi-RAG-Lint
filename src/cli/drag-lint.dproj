@@ -432,6 +432,7 @@
         <DCCReference Include="..\index\DRagLint.Index.Glob.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.IgnoreFiles.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.Closure.pas"/>
+        <DCCReference Include="..\index\DRagLint.Index.ListedUnits.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.IncludeUses.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.NonUnit.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.UsesRecoverWrite.pas"/>
@@ -1188,6 +1189,7 @@
         <DCCReference Include="DRagLint.CLI.RuleScope.pas"/>
         <DCCReference Include="..\preprocess\DRagLint.Preprocess.pas"/>
         <DCCReference Include="..\preprocess\DRagLint.Preprocess.Tolerance.pas"/>
+        <DCCReference Include="..\project\DRagLint.Project.LegacyOptions.pas"/>
         <DCCReference Include="..\preprocess\DRagLint.Preprocess.Profile.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Deps.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RCallTree.pas"/>

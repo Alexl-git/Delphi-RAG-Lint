@@ -187,7 +187,7 @@ function FindSiblingProgramFile(const ADprojPath: string): string;
 /// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function IsStandardUnitAlias(const AUnitName: string): Boolean;  // dl:ok unused-public-symbol@bc94 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+function IsStandardUnitAlias(const AUnitName: string): Boolean;
 
 /// <summary>True if AUnitName is an RTL/framework unit by namespace (System.*,
 /// Vcl.*, Fmx.*, Winapi.*, Data.*, Datasnap.*, Soap.*, Web.*, FireDAC.*) or a
@@ -207,7 +207,7 @@ function IsStandardUnitAlias(const AUnitName: string): Boolean;  // dl:ok unused
 /// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function IsRtlNamespaceUnit(const AUnitName: string): Boolean;  // dl:ok unused-public-symbol@a5f9 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+function IsRtlNamespaceUnit(const AUnitName: string): Boolean;
 
 /// <summary>Decide whether a used unit resolves to something known. Order:
 /// project member -> platform library -> standard alias -> RTL namespace.

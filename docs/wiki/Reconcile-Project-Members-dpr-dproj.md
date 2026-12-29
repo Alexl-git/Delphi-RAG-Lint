@@ -21,6 +21,9 @@ required package contains is not MISSING, even when its source is on the search 
 `--apply` adds its entries and leaves the rest of the two files byte for byte:
 encoding, BOM, line ends and the last line. A file with LF line ends gets LF.
 
+Since 2.12 a part `NOT FOUND` lists the units that the program names and that have no file (`unitsNotFound` with `unit` and `file` in
+`--json`). Correct the path after `in`, or remove the unit; `--apply` leaves them alone.
+
 ## Project unit or library unit
 A unit counts as **in the library** when it sits under a registry library path
 (the IDE's Library path) or under a folder that the manifest's library section

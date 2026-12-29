@@ -23,6 +23,7 @@ uses
   DRagLint.Core.Versions in '..\..\core\DRagLint.Core.Versions.pas',
   DRagLint.Project.ContextFile in '..\..\core\DRagLint.Project.ContextFile.pas',
   DRagLint.Index.Manifest in '..\..\index\DRagLint.Index.Manifest.pas',
+  DRagLint.Project.LegacyOptions in '..\..\project\DRagLint.Project.LegacyOptions.pas',
   DRagLint.Preprocess.Profile in '..\..\preprocess\DRagLint.Preprocess.Profile.pas',
   DRagLint.Preprocess.Types in '..\..\preprocess\DRagLint.Preprocess.Types.pas',
   DRagLint.Project.DefineProfile in '..\..\project\DRagLint.Project.DefineProfile.pas',

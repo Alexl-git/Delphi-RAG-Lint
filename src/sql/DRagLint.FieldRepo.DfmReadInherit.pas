@@ -274,7 +274,8 @@ uses
   System.StrUtils,
   System.RegularExpressions,
   System.Generics.Collections,
-  DRagLint.FieldRepo.HandlersRegions;
+  DRagLint.FieldRepo.HandlersRegions,
+  DRagLint.Project.LegacyOptions;
 
 const
   KIND_INHERITED = 'inherited';
@@ -690,7 +691,8 @@ begin
 end;
 
 { The existing folders of the DCC_UnitSearchPath entries of the project file in pRoot (every PropertyGroup, so every
-  configuration); an entry with a macro is skipped, a relative one is relative to pRoot. }
+  configuration); an entry with a macro is skipped, a relative one is relative to pRoot. Without a .dproj: those of the
+  .cfg / .dof of the programs in pRoot. }
 function TDfmrModuleFinder.SearchFolders(const pRoot: string): TArray<string>;
 var
   VProj, VEntry, VFolder: string;
@@ -710,7 +712,12 @@ begin
           if TDirectory.Exists(VFolder) and not MatchText(VFolder, Result) then
             Result := Result + [VFolder];
         end;
-  end;
+  end
+  else if TDirectory.Exists(pRoot) then
+    for VProj in TDirectory.GetFiles(pRoot, '*.dpr') do
+      for VFolder in ReadLegacyOptions(VProj).UnitPaths do { 2.12: a program with a .cfg / .dof and no .dproj }
+        if not MatchText(VFolder, Result) then
+          Result := Result + [VFolder];
   FPaths.Add(LowerCase(pRoot), Result);
 end;
 

@@ -361,6 +361,7 @@ uses
   , DRagLint.Lint.Baseline
   , DRagLint.Lint.FormMarker
   , DRagLint.Lint.ReviewMarker { dl:ok reviewed-marker parse/hash/insert }  // dl:unit DRagLint.Lint.ReviewMarker accepted -- review_mark, review_stamp_default_max_age_days belong to the interface of that unit; this unit only reads or sets them there
+  , DRagLint.Project.LegacyOptions
   , DRagLint.Preprocess.Profile
   , DRagLint.Report.CyclePlan
   , DRagLint.Convert.UnitRules
@@ -476,7 +477,7 @@ var
 begin
   if AArgs.NoPreprocess then Exit;
   Fallback:= AFallback;
-  if SameText(ExtractFileExt(AArgs.ProjectPath), '.dproj') and TFile.Exists(AArgs.ProjectPath) then
+  if (SameText(ExtractFileExt(AArgs.ProjectPath), '.dproj') or (ReadLegacyOptions(AArgs.ProjectPath).Files <> nil)) and TFile.Exists(AArgs.ProjectPath) then
     Fallback:= ResolveActiveBuild(AArgs.ProjectPath, AArgs.CheckPlatform, AArgs.BuildConfig, True).Profile;
   TProjectProfileCache.Configure(ADbPaths, AArgs.ProjectPath, AArgs.CheckPlatform, AArgs.BuildConfig, Fallback, True);
   TAstParseCache.SetProfileResolver(
@@ -7207,7 +7208,7 @@ end;
 /// Platform markers; --platform wins), the same build InstallFileProfileResolver
 /// gives the run's DEFINES (C10, owner D5), so a unit used only under an {$IFDEF}
 /// of the active config is in scope and one used only under an inactive config is
-/// not. A .dpr, or no project file, keeps the platform built-ins. Guard:
+/// not. A .dpr has the platform built-ins and the defines of its .cfg / .dof (2.12). Guard:
 /// DLTester DLT.T4e4.LintProjectScopeActiveConfigGuard.</remarks>
 function BuildProjectFileScope(const AArgs: TArgs): TDictionary<string, Boolean>;
 var
@@ -7235,6 +7236,7 @@ begin
     var ScopeProfile: TDefineProfile:= ResolveIndexProfile('', AArgs.CheckPlatform, '');
     if (Dproj <> '') and TFile.Exists(Dproj) then
       ScopeProfile:= ResolveActiveBuild(Dproj, AArgs.CheckPlatform, AArgs.BuildConfig, True).Profile;
+    ScopeProfile.Defines:= ScopeProfile.Defines + LegacyProjectDefines(AArgs.ProjectPath); { nil for a .dproj }
     Resolver.SetPreprocess(not AArgs.NoPreprocess, ScopeProfile);
     { An unreadable/absent project file must surface as "no scope" -- which the
       caller turns into a usage error -- not as an unhandled exception. }

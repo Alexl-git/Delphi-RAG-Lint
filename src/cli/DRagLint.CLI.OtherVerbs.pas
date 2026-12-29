@@ -5494,10 +5494,10 @@ begin
     // PP-Task-10: honour per-config uses-discovery (default ON; --no-preprocess
     // reverts to the all-branch scan). Same profile rule the index verbs use:
     // ProfileFromDproj when the project is a .dproj, else PlatformBuiltins for
-    // the platform (default Win64). A .dpr project carries no per-config defines
-    // of its own, so it resolves to the platform built-ins.
+    // the platform (default Win64). A .dpr project without a .dproj has the defines of
+    // its .cfg / .dof on top of the platform built-ins (2.12).
     var Dproj: string:= '';
-    if SameText(ExtractFileExt(AArgs.ProjectPath), '.dproj') then Dproj:= AArgs.ProjectPath;
+    if SameText(ExtractFileExt(AArgs.ProjectPath), '.dproj') or (LegacyProjectDefines(AArgs.ProjectPath) <> nil) then Dproj:= AArgs.ProjectPath;
     Resolver.SetPreprocess(not AArgs.NoPreprocess,
       ResolveIndexBuild(Dproj, AArgs.CheckPlatform, AArgs.BuildConfig).Profile);
     CR:= ResolveTargetClosure(Resolver, AArgs.ProjectPath, AArgs.ExcludeGlobs, Tail);
@@ -5505,7 +5505,7 @@ begin
     Resolver.Free;
   end;
   for F in CR.Files    do Writeln(F);
-  for W in CR.Warnings do Writeln(W);
+  for W in CR.Warnings + CR.OptionNotes do Writeln(W);
   Result:= 0;
 end; // function
 

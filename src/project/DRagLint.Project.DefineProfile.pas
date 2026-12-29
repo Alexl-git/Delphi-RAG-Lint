@@ -252,7 +252,8 @@ uses
   DRagLint.Preprocess.Profile,
   DRagLint.Index.Manifest,
   DRagLint.Project.OwnRoots,
-  DRagLint.Storage.FileMembership;
+  DRagLint.Storage.FileMembership,
+  DRagLint.Project.LegacyOptions;
 
 const
   DEFAULT_CONFIG   = 'Release';
@@ -570,7 +571,13 @@ begin
   end;
 end;
 
-// The .dproj that owns AFile, or ''. Order: AActiveProject when it is a .dproj and
+// 2.12: True for a file that says how its units are built: a .dproj, or a .dpr / .dpk without one (its .cfg / .dof).
+function OwnsBuild(const AProject: string): Boolean;
+begin
+  Result := TFile.Exists(AProject) and (SameText(ExtractFileExt(AProject), '.dproj') or (ReadLegacyOptions(AProject).Files <> nil));
+end;
+
+// The .dproj that owns AFile, or ''. Order: AActiveProject when OwnsBuild says so and
 // (ADbPaths is empty or one of them contains the file); then, for each DB in ADbPaths
 // that contains AFile, the manifest section's project, else <AnchorDirForDb(db)>\<dbbase>.dproj
 // when that file exists (a DB a manifest section claims but without a project, i.e. a
@@ -588,7 +595,7 @@ begin
   Result := '';
   try
     if AFile = '' then Exit;
-    if SameText(ExtractFileExt(AActiveProject), '.dproj') and TFile.Exists(AActiveProject) then
+    if OwnsBuild(AActiveProject) then
     begin
       AnyHit := Length(ADbPaths) = 0;
       for Db in ADbPaths do
@@ -614,6 +621,7 @@ begin
         begin
           Proj := TPath.Combine(Anchor, ChangeFileExt(ExtractFileName(Db), '.dproj'));
           if TFile.Exists(Proj) then Exit(ExpandFileName(Proj));
+          if OwnsBuild(ChangeFileExt(Proj, '.dpr')) then Exit(ExpandFileName(ChangeFileExt(Proj, '.dpr')));
         end;
       end;
     end;
@@ -750,6 +758,8 @@ begin
       end;
       if Proj = '' then Exit(FallbackBuild);
       Stamp := StampOf(Proj) + '|' + StampOf(ChangeFileExt(Proj, '.delphilsp.json'));
+      if not SameText(ExtractFileExt(Proj), '.dproj') then
+        Stamp := Stamp + '|' + StampOf(ChangeFileExt(Proj, '.cfg')) + '|' + StampOf(ChangeFileExt(Proj, '.dof'));
       if not (GBuilds.TryGetValue(LowerCase(Proj), Entry) and (Entry.Stamp = Stamp)) then
       begin
         Entry.Stamp := Stamp;

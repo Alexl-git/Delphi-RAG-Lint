@@ -41,17 +41,13 @@ visible before the run.
 Library and folder databases have no `.dproj`, carry no `cfg=`/`defs=` limbs and
 keep a byte-identical fingerprint.
 
-### Legacy projects: `.cfg` / `.dof` (2.5)
-A `.dpr` / `.dpk` with NO `.dproj` beside it (a Delphi 7-era project) is
-preprocessed with the defines of its own legacy options, in any walk (folder,
-library or `--project X.dpr`): the `-D` lines of `<base>.cfg` (what dcc32
-reads), else `Conditionals=` under `[Directories]` of `<base>.dof`. A `.dproj`
-beside it wins and the legacy files are ignored. The defines are added to the
-walk's build and apply to that program file only; the units it uses keep the
-walk's build, because a library walk shares them between projects. Example:
+### Programs without a `.dproj`: `.cfg` / `.dof`
+A `.dpr` / `.dpk` with NO `.dproj` beside it (Delphi 1 to 7) has its options in the `.cfg` and the `.dof`. Since 2.12
+`index --project X.dpr` uses their defines for the program and all its units, and their search folders, include folders and
+unit aliases as well: see [Old-program-options](Old-program-options). In a folder or library walk the defines (2.5) apply to
+that program file only; the units keep the walk's build, because such a walk shares them between projects. Example:
 AsyncPro's `apfaxcnv.dpr` guards its body with `{$IFNDEF PRNDRV} !! ... {$ENDIF}`
 and `PRNDRV` lives only in `apfaxcnv.cfg`; it now parses clean.
-
 The defines a program file was parsed with are stored on it (project setting `LegacyDefines`), like the
 `.dproj` facts: editing only the `.cfg` / `.dof` re-parses that `.dpr` on the next incremental index, and a
 `.cfg` change beside no program file re-parses nothing.

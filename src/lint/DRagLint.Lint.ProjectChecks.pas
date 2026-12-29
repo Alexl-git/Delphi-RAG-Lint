@@ -163,6 +163,7 @@ type
 implementation
 
 uses
+  DRagLint.Project.LegacyOptions,
   System.StrUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.FormText, { ReadFormBytes }
@@ -847,7 +848,10 @@ begin
     end;
     { 2.8 PREC28-B: without a platform library nobody can say that a unit is missing: the RTL is unknown as well.
       lint-all names the rule in its 'no platform library' note, lint-project in a line of its own }
-    if LibUnits.Count = 0 then Exit;
+    { 2.12: a file that "in" names and that is not there is missing with or without a library; only those are judged then }
+    var HaveLibrary: Boolean:= LibUnits.Count > 0;
+    var Project: string:= if AProjectFile <> '' then AProjectFile else IndexRecordedProject(AStore.DbPath);
+    var Legacy: TLegacyOptions:= ReadLegacyOptions(Project);
 
     AllFileIds := AStore.GetAllFileIds;
     for FileId in AllFileIds do
@@ -879,17 +883,26 @@ begin
       UsesArr := AStore.GetUnitUsesForFile(FileId);
       for U in UsesArr do
       begin
-        if U.InPath <> '' then Continue; { self-locating uses -- not a resolvability question }
+        var InFile: string:= U.InPath.DeQuotedString;
+        if InFile <> '' then
+        begin
+          if TFile.Exists(TPath.Combine(ExtractFilePath(SrcPath), InFile)) then Continue; { self-locating uses -- not a resolvability question }
+        end
+        else if not HaveLibrary then Continue;
         if System.StrUtils.EndsText('_server', NormUnit(U.UnitName)) then Continue; { sibling SERVER project unit -- legitimately absent from this index (FP-9) }
-        if ResolveUsedUnit(U.UnitName, IsMember, IsLib).Resolvable then Continue;
+        if ResolveUsedUnit(Legacy.AliasTarget(U.UnitName), IsMember, IsLib).Resolvable then Continue;
         { FPFIX26-3: a unit of a package in `requires` reaches the compiler through that package's .dcp. }
         var PackageUnitFile: string;
         if Packages.FindUnit(U.UnitName, PackageUnitFile) then Continue;
         { Last resort before reporting: a DCU-only install (see EnsureDcuStems). }
         EnsureDcuStems;
         if DcuStems.ContainsKey(NormUnit(U.UnitName)) then Continue;
+        var HasDcu: Boolean:= False;
+        for var LegacyDir: string in Legacy.UnitPaths do
+          HasDcu:= HasDcu or TFile.Exists(TPath.Combine(LegacyDir, Legacy.AliasTarget(U.UnitName) + '.dcu'));
+        if HasDcu then Continue;
         { 2.11: a missing unit is one fault, however many files use it: the first gets the finding, which counts the others }
-        var MissingKey: string := NormUnit(U.UnitName);
+        var MissingKey: string := NormUnit(U.UnitName) + (if InFile <> '' then '|in' else ''); { 2.12: the line that names the missing file is where to repair it }
         var FirstAt: Integer;
         if FirstUse.TryGetValue(MissingKey, FirstAt) then
         begin
@@ -906,6 +919,9 @@ begin
           'member, not in the library, not a known alias or RTL unit). Add its ' +
           'folder or library to the index, add the unit to the project, or ' +
           'remove the use.', [U.UnitName]) + U.IncludeSuffix; { N-06 }
+        if InFile <> '' then
+          F.Message := Format('The file of unit ''%s'' is missing: %s. The compiler finds no other unit of that name either. Correct the path ' +
+            'after "in", bring the file back, or remove the unit from the program.', [U.UnitName, InFile]) + U.IncludeSuffix;
         F.FilePath  := SrcPath;
         { N-06: an include row's coordinates are inside the .inc -- anchor at the
           host's include directive instead. }

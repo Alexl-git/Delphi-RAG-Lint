@@ -31,6 +31,18 @@ uses
   ;
 
 type
+  /// <summary>One unit that a program or package lists.</summary>
+  TListedUnit = record
+    /// <summary>The name; for an alias of the .cfg / .dof the unit that is meant.</summary>
+    UnitName: string;
+    /// <summary>The file of "in", relative to the program; '' without "in".</summary>
+    InFile: string;
+    /// <summary>Fills both fields.</summary>
+    /// <param name="pUnitName">The name.</param>
+    /// <param name="pInFile">The file, or ''.</param>
+    constructor Create(const pUnitName, pInFile: string);
+  end;
+
   /// <summary>Holds the result of a compile-closure walk.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -39,6 +51,10 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TClosureResult = record
+    /// <summary>What the .cfg and .dof of a program without a .dproj say, as lines for a reader (2.12); nil for a .dproj.</summary>
+    OptionNotes: TArray<string>;
+    /// <summary>The units the program lists and no file was found for (2.12), Delphi's own among them: DRagLint.Index.ListedUnits judges.</summary>
+    Unresolved: TArray<TListedUnit>;
     /// <summary>Absolute .pas/.inc paths in the project-local closure, deduped.</summary>
     Files: TArray<string>;
     /// <summary>Human-readable warnings, e.g. excluded-but-in-closure messages.</summary>
@@ -122,6 +138,7 @@ type
       FPreprocessEnabled : Boolean;
       FProfile           : TDefineProfile;
       FPreprocessFellBack: Boolean;
+      FListingOnly       : Boolean;
 
       // INCR18 scan cache (see EnableScanCache). FScanCache: lowercased unit
       // path -> a scan that was cacheable; FScanFresh: every scan this instance
@@ -776,6 +793,8 @@ type
 
       /// <summary>INCR18: how many unit scans the cache answered, over every Resolve so far.</summary>
       property ScanHits: Integer read FScanHits;
+      /// <summary>True: Resolve reads the project file and not its units, so Unresolved is complete and Files is not (2.12).</summary>
+      property ListingOnly: Boolean read FListingOnly write FListingOnly;
       /// <summary>INCR18: how many computed scans could not be cached.</summary>
       property ScanUncacheable: Integer read FScanUncacheable;
 
@@ -823,6 +842,7 @@ uses
   , DRagLint.Preprocess       // PP-Task-10: Preprocess(bytes, profile)
   , DRagLint.Preprocess.Decls // INCR18: IPPUnitSource, PPUnitSource (the scan's lookup count)
   , DRagLint.Preprocess.Profile // DprojUnitScopes
+  , DRagLint.Project.LegacyOptions // 2.12: the .cfg / .dof of a program without a .dproj
   , DRagLint.Preprocess.Expr  // INCR18: TPPValue, TPPNameKind (IPPUnitSource's signature)
   , DRagLint.Core.Encoding    // PP-Task-10: EnsureUtf8Bytes
   { StripPasCommentsKeepLayout -- ONE implementation, shared with
@@ -834,6 +854,12 @@ uses
     deliberately rather than overlooked.) }
   , DRagLint.Lint.ProjectChecks.Parse
   ;
+
+constructor TListedUnit.Create(const pUnitName, pInFile: string);
+begin
+  UnitName:= pUnitName;
+  InFile  := pInFile;
+end;
 
 { ---- TClosureResolver ------------------------------------------------------- }
 
@@ -1333,6 +1359,7 @@ begin
   try
     Paths.CaseSensitive:= False;
     Paths.Add(BaseDir);
+    Paths.AddStrings(ReadLegacyOptions(ADproj).IncludePaths); { nothing for a .dproj }
     try
       ParseDprojSearchPaths(TSourceFile.ReadAllText(ADproj), BaseDir, Paths);
     except // dl:ok try-except-swallowed@6cec -- REVIEWED 2026-10-27 never raises by contract: an unreadable .dproj gives just its folder
@@ -1627,6 +1654,8 @@ var
   Bindings    : TDictionary<string, string>; // GH #13: lowercase unit name -> the file the project lists for it
   ScopedFiles : TDictionary<string, string>; // 2.9: lowercase dotted unit name -> its file in OwnPaths (FindScopedFile)
   UnitScopes  : TArray<string>             ; // 2.9: DCC_Namespace of the project
+  Legacy      : TLegacyOptions             ; // 2.12: the .cfg / .dof of a program without a .dproj; empty for a .dproj
+  NotFound    : TArray<TListedUnit>        ; // 2.12: Result.Unresolved
 
   { GH #13: dcc never path-searches a unit the project lists. The first listing of
     a name wins; a different second one is said aloud, because that file now leaves
@@ -1884,6 +1913,9 @@ begin
     end
     else // .dpr  (or .dpk)
     begin
+      Legacy:= ReadLegacyOptions(ProjectAbs);
+      for var LegacyDir: string in Legacy.UnitPaths do
+        if SearchPaths.IndexOf(LegacyDir) < 0 then SearchPaths.Add(LegacyDir);
       { SEARCH PATHS COME FROM THE .dproj, EVEN WHEN RESOLVING A .dpr.
 
         A .dpr carries no search paths -- they live in the .dproj's
@@ -1928,6 +1960,14 @@ begin
 
     if (ProjSource = '') and (Ext <> '.dproj') then ProjSource:= ProjectAbs;
     OwnPaths:= SearchPaths.ToStringArray;
+    if Legacy.IncludeFolders <> nil then
+    begin
+      { from here on the list is for include files, which dcc32 searches in the -I folders }
+      SearchPaths.Clear;
+      SearchPaths.Add(BaseDir);
+      for var LegacyDir: string in Legacy.IncludePaths do
+        if SearchPaths.IndexOf(LegacyDir) < 0 then SearchPaths.Add(LegacyDir);
+    end;
     for var TailDir: string in FLibraryTail do
       if SearchPaths.IndexOf(TailDir) < 0 then SearchPaths.Add(TailDir);
     SearchArr:= SearchPaths.ToStringArray;
@@ -1941,9 +1981,9 @@ begin
     if Ext = '.dproj' then SeedListedRefs;
 
     // .dpr / sibling .dpr for .dproj: seed from parsed uses clause
-    for var LItem in UnitNames do
+    for var Listed: Integer:= 0 to UnitNames.Count - 1 do
     begin
-      var UN:= LItem;
+      var UN:= Legacy.AliasTarget(UnitNames[Listed]);
       ResolvedFile:= BoundFile(UN);
 
       if ResolvedFile = '' then ResolvedFile:= FindUnitFileOnce(UN);
@@ -1958,6 +1998,9 @@ begin
         // EnqueueFile handles dedup + warning
         EnqueueFile(ResolvedFile, '<project>');
       end;
+      if ResolvedFile = '' then
+        NotFound:= NotFound + [TListedUnit.Create(UN, if UnitFilePaths[Listed] = '' then '' else
+          ExtractRelativePath(IncludeTrailingPathDelimiter(if ProjSource <> '' then ExtractFileDir(ProjSource) else BaseDir), UnitFilePaths[Listed]))];
     end; // for
 
     // Lane INC: the program / package file's OWN includes. It is never a BFS
@@ -1972,6 +2015,7 @@ begin
         EnqueueFile(PI_, '<project>');
     end;
 
+    if FListingOnly then Queue.Clear;
     // --- Step 4: BFS ---------------------------------------------------------
     while Queue.Count > 0 do
     begin
@@ -1993,9 +2037,10 @@ begin
       SubIncs:= ScanUnit(Item.FilePath, SubUses);
 
       // (a) Recurse into `uses` references
-      for SubName in SubUses do
+      for var UsedName: string in SubUses do
       begin
-        if SubName = '' then Continue;
+        if UsedName = '' then Continue;
+        SubName:= Legacy.AliasTarget(UsedName);
         ResolvedFile:= BoundFile(SubName);
         if ResolvedFile = '' then ResolvedFile:= FindUnitFileOnce(SubName);
         // Also try relative to the unit's own directory (not always on path)
@@ -2021,6 +2066,8 @@ begin
     Result.Warnings:= Warnings  .ToArray;
     Result.UsedBy  := UsedByList.ToArray;
     Result.SearchPaths:= SearchArr;
+    Result.OptionNotes:= Legacy.Notes;
+    Result.Unresolved := NotFound;
   finally
     ScopedFiles.Free;
     Bindings.Free;

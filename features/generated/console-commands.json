@@ -17032,6 +17032,39 @@
       "title": "index",
       "about": "Builds or updates a drag-lint index from a project, a folder, the manifest or the library paths",
       "wikiPage": "index",
+      "usage": "index --project <app.dpr> --db <file.sqlite> [--dry-run]",
+      "summary": "see wiki page: Old-program-options",
+      "writes": true,
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<app.dpr>",
+          "help": "the Delphi project (.dproj) whose compile closure and index database the command works on.",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--dry-run",
+          "help": "list the files and the build configuration; write nothing.",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
+      "verb": "index",
+      "group": "Indexing",
+      "groupId": "indexing",
+      "entry": "index",
+      "title": "index",
+      "about": "Builds or updates a drag-lint index from a project, a folder, the manifest or the library paths",
+      "wikiPage": "index",
       "usage": "index --project <file.dproj> [--db <file.sqlite>] [--recompile|--rebuild] [--dry-run] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--rule-cache-warm background|wait|off] [--watch [--interval N]] [--target-compiler <ver|auto>]",
       "summary": "see wiki page: Rebuild-Index-for-This-Project",
       "writes": true,
