@@ -2,7 +2,7 @@ unit DRagLint.LSP.BareNames;
 
 { 2.13 LSP313: the names completion offers for a word without a dot, nearest scope first: the routine, its class with the
   ancestors, the own unit, the project, the platform library. A name that cannot be written here at all is left out: a local
-  of another routine, a private or protected member of a class the code does not descend from. }
+  of another routine, a private or protected member that is closed to this place. }
 
 interface
 
@@ -76,6 +76,7 @@ type
     FPrefix : string;
     FSeen   : TDictionary<string, Boolean>;
     FFamily : TDictionary<string, Boolean>;  { lower-case names of the enclosing class and its ancestors }
+    FClass  : string;                        { lower-case name of the enclosing class }
     FFound  : TList<TBareName>;
     FRoutine: Int64;                         { the routine at the caret in the index of the file }
     FOwner  : ISymbolStore;                  { the index of the file; nil when none has it }
@@ -174,14 +175,16 @@ begin
   var Parent: TSymbol:= AStore.GetSymbolById(ASym.ParentId);
   if Parent.Kind in ROUTINE_KINDS then Exit(False); { a constant or a routine inside another routine; the caret's own ones come from the text }
   if not (Parent.Kind in CLASS_KINDS) then Exit;
-  var Hidden: string:= LowerCase(ASym.Modifiers);
+  { without `strict`, private and protected members are open to the whole unit }
+  var Words: string:= LowerCase(ASym.Modifiers);
+  var Open: Boolean:= OwnFile and not Words.Contains('strict');
   if FFamily.ContainsKey(ClassKey(Parent.Name)) then
   begin
     ATier:= ntMember;
-    Exit(OwnFile or not Hidden.Contains('private'));
+    Exit(Open or not Words.Contains('private') or (OwnFile and (ClassKey(Parent.Name) = FClass)));
   end;
   ATier:= if IsLibrary then ntLibraryMember else ntProjectMember;
-  Result:= not Hidden.Contains('private') and not Hidden.Contains('protected');
+  Result:= Open or not (Words.Contains('private') or Words.Contains('protected'));
 end;
 
 procedure TCollector.AddRow(const ASym: TSymbol; const AStore: ISymbolStore);
@@ -256,7 +259,8 @@ begin
     Break;
   end;
   ReadText(ALine, ACol, OfClass);
-  if OfClass <> '' then AddFamily(OfClass);
+  FClass:= ClassKey(OfClass);
+  if FClass <> '' then AddFamily(OfClass);
   ReadStores;
 
   FFound.Sort(TComparer<TBareName>.Construct(

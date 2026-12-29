@@ -202,7 +202,7 @@ every other rule stay with `lint --fix`.
 
 The order is fixed (2.13): repairs first, then `Mark as reviewed: <rule>`, then `drag-lint: disable <rule> ...`. The last two hide a
 finding and repair nothing, so an editor that takes the first action never writes a marker when there is a repair. They are never marked
-as preferred, and a request that asks for other kinds (`context.only`, for example `source.fixAll` at a save) does not get them.
+as preferred, and a request that asks for other kinds (`context.only`, for example `source.fixAll` at a save) does not get these two.
 
 ## Saves in every editor (textDocumentSync)
 
@@ -221,7 +221,7 @@ other name are looked up in the index as before.
 
 For a word without a dot the names come in this order (2.13), by `sortText`: names of the routine, members of the own class and
 its ancestors, names of the unit, names of the project's other units, public members of the project's other classes, then the same two
-groups of the platform library. Locals of other routines and private or protected members of classes the code does not descend from are not
+groups of the platform library. Locals of other routines, and private or protected members that this place cannot reach, are not
 offered. One answer holds at most 200 names; when there are more, `isIncomplete` is true and the editor asks again after the next letter.
 
 ## Symbol search (workspace/symbol)

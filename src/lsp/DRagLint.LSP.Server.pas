@@ -7822,13 +7822,15 @@ begin
   MoveLast(function(AAction: TJSONObject): Boolean begin Result:= AAction.GetValue<string>('command.command', '') = 'drag-lint.disableRule'; end);
 end;
 
-{ Leaves the actions of the kinds the client asks for (context.only). An editor that runs "fix all" at a save applies what it
-  gets; a review marker must not be in that answer. }
-procedure KeepRequestedKinds(const AActions: TJSONArray; const AContext: TJSONObject);
+{ An editor that asks for other kinds than quick fixes (context.only, `source.fixAll` at a save) may apply all it gets: the
+  actions that only hide a finding are not in that answer. The repairs stay. }
+procedure DropHidingActionsNotAskedFor(const AActions: TJSONArray; const AContext: TJSONObject);
 begin
   if (AContext = nil) or (AContext.GetValue('only') is not TJSONArray) or (TJSONArray(AContext.GetValue('only')).Count = 0) then Exit;
+  if CodeActionKindRequested(AContext, 'quickfix') then Exit;
   for var I: Integer:= AActions.Count - 1 downto 0 do
-    if not CodeActionKindRequested(AContext, AActions.Items[I].GetValue<string>('kind', '')) then AActions.Remove(I).Free;
+    if StartsStr(REVIEW_ACTION_TITLE, AActions.Items[I].GetValue<string>('title', ''))
+      or (AActions.Items[I].GetValue<string>('command.command', '') = 'drag-lint.disableRule') then AActions.Remove(I).Free;
 end;
 
 procedure TLSPServer.HandleCodeAction(const AId: TJSONValue; const AParams: TJSONObject);
@@ -7965,7 +7967,7 @@ begin
         FixActs.Free;
       end;
       MoveHidingActionsLast(Actions);
-      KeepRequestedKinds(Actions, Context);
+      DropHidingActionsNotAskedFor(Actions, Context);
       Reply.AddPair('result', Actions);
     finally
       if Context = nil then Diags.Free; { only free if we built it; context owns it }

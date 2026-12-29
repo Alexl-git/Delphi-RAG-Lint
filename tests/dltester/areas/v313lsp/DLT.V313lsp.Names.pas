@@ -45,7 +45,7 @@ type
     [Test] procedure Member_IsNoLocal;
     /// <summary>The control: a class leads to its declaration.</summary>
     [Test] procedure Class_LeadsToItsDeclaration;
-    /// <summary>Local, own class, ancestor, unit, project, library; nothing that cannot be written there.</summary>
+    /// <summary>Local, own class, ancestor, unit, project, library; nothing that cannot be written there (a private member is open to its unit, a strict one is not).</summary>
     [Test] procedure Completion_NearestFirst;
     /// <summary>A cut list says so, a whole one does not.</summary>
     [Test] procedure Completion_CutListSaysSo;
@@ -74,7 +74,7 @@ const
   ORDER =
     'unit uOrder;' + CRLF + 'interface' + CRLF + 'uses uBase, uLib;' + CRLF +
     'type' + CRLF +
-    '  TBox = class' + CRLF + '  public' + CRLF + '    Item: Integer; { declField }' + CRLF + '    FQForeign: Integer;' + CRLF + '  private' + CRLF + '    FQHidden: Integer;' + CRLF + '  end;' + CRLF +
+    '  TBox = class' + CRLF + '  public' + CRLF + '    Item: Integer; { declField }' + CRLF + '    FQForeign: Integer;' + CRLF + '  private' + CRLF + '    FQInUnit: Integer;' + CRLF + '  strict private' + CRLF + '    FQHidden: Integer;' + CRLF + '  end;' + CRLF +
     '  TOrderItem = class(TBaseItem)' + CRLF + '  private' + CRLF + '    FQuantity: Integer;' + CRLF + '  public' + CRLF +
     '    function LineTotal: Integer;' + CRLF + '    procedure Walk(Amount: Integer);' + CRLF + '  end;' + CRLF +
     '  TDiscountRule = class { declRule }' + CRLF + '  end;' + CRLF +
@@ -230,7 +230,7 @@ begin
   var Params: string:= At(ORDER, 'complete', ';');
   var Reply: TJSONValue:= Ask('textDocument/completion', Params, ORDER);
   try
-    Assert.AreEqual('FQZLocal,FQuantity,FQuota,FQUnitLevel,FQProject,FQForeign,FQALibrary,FQAOpen', string.Join(',', Names(Reply)));
+    Assert.AreEqual('FQZLocal,FQuantity,FQuota,FQUnitLevel,FQProject,FQForeign,FQInUnit,FQALibrary,FQAOpen', string.Join(',', Names(Reply)));
   finally
     Reply.Free;
   end;

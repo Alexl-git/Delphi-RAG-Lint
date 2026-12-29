@@ -904,8 +904,8 @@
     "version": "2.9.0"
   },
   "features/lsp.md": {
-    "hash": "6dafbe876203a20ddbe22339e275ccb6c29b2f4d13e1c550f913d4d384c89d2e",
-    "version": "2.11.0"
+    "hash": "abfbf305b1dd79132025af78a6af8670e7e3663fac51e2b3bf7eb4048b7c032e",
+    "version": "2.12.0"
   },
   "features/maintenance.md": {
     "hash": "41c321e982f880b277df4b74930978c4c53cab32ec6b38b1ef65bba20dc852ad",
@@ -1684,8 +1684,8 @@
     "version": "2.11.0"
   },
   "features/v152-vsfix.md": {
-    "hash": "ca3f5f88396c1ba54b15393c91abe3f312afc5a90297cd00757d0a01dda1e256",
-    "version": "2.11.0"
+    "hash": "920937ef0b734da4ca300f36cd50a82202d8666c30fd6b66af1ea898fb7da9a4",
+    "version": "2.12.0"
   },
   "features/v1523-one-file-lint-perf.md": {
     "hash": "c28066721f5e9c04570e1d47e5e0cf937b39505263466fa6fc9f86ee5802bd47",
