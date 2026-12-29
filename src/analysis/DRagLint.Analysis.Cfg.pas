@@ -184,7 +184,7 @@ type
     /// case-else-assumed-exhaustive; set once by TCfgBuilder.Build.</summary>
     CaseElseExhaustive: Boolean;  // dl:ok public-field@547f -- same record-style public state as PruneConstLoops; set once by TCfgBuilder.Build
     /// <summary>True: of `with A, B do` only the first target is an item, the graph of 2.11. Set once by TCfgBuilder.Build.</summary>
-    FirstWithTargetOnly: Boolean;  // dl:ok public-field -- same record-style public state as PruneConstLoops; set once by TCfgBuilder.Build
+    FirstWithTargetOnly: Boolean;  // dl:ok public-field@30f8 -- same record-style public state as PruneConstLoops; set once by TCfgBuilder.Build
     PruneConstLoops: Boolean;  // dl:ok public-field@22e9 -- same record-style public state as Src/Skipped/ForVars; set once by TCfgBuilder.Build
     /// <summary><!-- drag-lint:auto sum -->TCfg</summary>
     /// <remarks>
