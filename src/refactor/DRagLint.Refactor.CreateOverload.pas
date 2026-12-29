@@ -38,18 +38,21 @@ type
   /// as a value, or a body call that could resolve to the new routine itself. corUnprovenConversion: a body argument
   /// the index cannot prove has the parameter's type. corUnparsedSite: a header or call the planner cannot read with
   /// certainty (generic, an implementation header without its parameter list, a one-line routine).
-  /// corOutsideRoots: a header lies outside the request's Roots.
+  /// corOutsideRoots: a header lies outside the request's Roots. corUnreadBranch: the name stands in a branch of a
+  /// conditional that the index did not read, in a unit that can reach the routine.
   /// </remarks>
   TCreateOverloadRefusal = (corNone, corBadRequest, corNoTarget, corAmbiguousTarget, corStaleFile,
     corOverloadCollision, corPublishedMethod, corMessageMethod, corInterfaceMethod, corOverrideFamily, corExternal,
-    corAmbiguousCall, corUnprovenConversion, corUnparsedSite, corOutsideRoots);
+    corAmbiguousCall, corUnprovenConversion, corUnparsedSite, corOutsideRoots, corUnreadBranch);
 
   /// <summary>One create-overload request.</summary>
   /// <remarks>Default(TCreateOverloadRequest) plus Target, NewParams and Args is a complete request.</remarks>
   TCreateOverloadRequest = record
     /// <summary>The existing routine's qualified name (unit.class.method or unit.routine); a suffix /N picks the
-    /// overload with N parameters.</summary>
+    /// overload with N parameters, `(Integer, string)` the one with these types.</summary>
     Target: string;
+    /// <summary>1-based line of the routine's heading or of its body, for an overload; 0 = not given.</summary>
+    Line: Integer;
     /// <summary>The new routine's parameter list as declared, without parentheses, e.g. 'const S: string';
     /// '' = no parameters.</summary>
     NewParams: string;
@@ -63,6 +66,8 @@ type
     /// <summary>The platform library index; nil = only the project index proves conversion calls, and every
     /// unresolved reference of the routine's name refuses.</summary>
     LibraryStore: ISymbolStore;
+    /// <summary>The folders of the project's search path, where a unit outside the index is looked for; empty = no project is known.</summary>
+    SearchPath: TArray<string>;
   end;
 
   /// <summary>One existing call of the overload set the plan checked.</summary>
@@ -94,6 +99,8 @@ type
     CallSites: TArray<TCreateOverloadSite>;
     /// <summary>The edits, sorted by file and line.</summary>
     Edits: TArray<TTextEdit>;
+    /// <summary>One line for each used unit that was found nowhere, so that its calls are unknown.</summary>
+    NotSeen: TArray<string>;
     /// <summary>True when the plan was refused.</summary>
     /// <returns>Refusal &lt;&gt; corNone.</returns>
     function Refused: Boolean;
@@ -128,7 +135,7 @@ uses
   System.SysUtils, System.StrUtils, System.Math, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
-  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.TextScan, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Storage.SQLite;
+  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.TextScan, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Refactor.UnitGap, DRagLint.Storage.SQLite;
 
 const
   CRoutineKinds = '''method'',''function'',''procedure'',''constructor'',''destructor''';
@@ -149,13 +156,6 @@ const
   CWellKnownInterfaces: array[0..2] of string = ('IInterface', 'IUnknown', 'IDispatch');
   CWellKnownMembers: array[0..6] of string = ('QueryInterface', '_AddRef', '_Release', 'GetTypeInfoCount',
     'GetTypeInfo', 'GetIDsOfNames', 'Invoke');
-  { type families: a literal of one family is never assignment-compatible with a type of another }
-  CNumTypes: array[0..19] of string = ('integer', 'cardinal', 'int64', 'uint64', 'byte', 'word', 'shortint',
-    'smallint', 'longint', 'longword', 'nativeint', 'nativeuint', 'single', 'double', 'extended', 'real', 'currency',
-    'comp', 'fixedint', 'fixeduint');
-  CStrTypes: array[0..10] of string = ('string', 'ansistring', 'unicodestring', 'widestring', 'shortstring', 'char',
-    'ansichar', 'widechar', 'pchar', 'pansichar', 'pwidechar');
-  CBoolTypes: array[0..3] of string = ('boolean', 'bytebool', 'wordbool', 'longbool');
 
 type
   /// <summary>One parameter as declared.</summary>
@@ -182,6 +182,7 @@ type
     OverloadAt: Integer;  // offset of the ';' that `overload;` follows: the compiler takes it before `inline` and `static`, not after them
     ResultText: string;   // ': Integer', or '' for a procedure / constructor
     HasOverload: Boolean;
+    IsStatic: Boolean;    // a class method of a record must be static, and so must its overload
     Items: TCoParams;
   end;
 
@@ -223,6 +224,8 @@ type
     FReadFiles: TDictionary<string, string>;
     FEdits: TList<TTextEdit>;
     FClosure: TCsUnitClosure;
+    FNotSeen: TArray<string>;  // dl:ok referenced-never-set@ed07 -- WhyBlocked fills it through its var parameter
+    FWalked: TDictionary<string, Boolean>; { the types WalkHeritage has judged }
     FGroup: string;
     { the target }
     FId: Int64;
@@ -292,7 +295,7 @@ function CreateOverloadRefusalCode(pRefusal: TCreateOverloadRefusal): string;
 const
   CCodes: array[TCreateOverloadRefusal] of string = ('none', 'bad-request', 'no-target', 'ambiguous-target',
     'stale-file', 'overload-collision', 'published-method', 'message-method', 'interface-method', 'override-family',
-    'external', 'ambiguous-call', 'unproven-conversion', 'unparsed-site', 'outside-roots');
+    'external', 'ambiguous-call', 'unproven-conversion', 'unparsed-site', 'outside-roots', 'unread-branch');
 begin
   Result:= CCodes[pRefusal];
 end;
@@ -442,11 +445,7 @@ end;
 
 function TypeFamily(const pType: string): string;
 begin
-  var T:= NormType(pType);
-  if MatchStr(T, CNumTypes) then Result:= CFamNum
-  else if MatchStr(T, CStrTypes) then Result:= CFamStr
-  else if MatchStr(T, CBoolTypes) then Result:= CFamBool
-  else Result:= '';
+  Result:= CsTypeFamily(NormType(pType));
 end;
 
 { The family of a literal: str (a string or character literal), num (a number), bool; '' for anything else. }
@@ -526,6 +525,7 @@ begin
     if S > Len then Break;
     pHeader.LastSemi:= S;
     if Word = 'reintroduce' then pHeader.OverloadAt:= S;
+    if Word = 'static' then pHeader.IsStatic:= True;
     I:= S + 1;
   end;
 end;
@@ -540,6 +540,7 @@ end;
 constructor TOverloadPlanner.Create(const pStore: ISymbolStore; const pReq: TCreateOverloadRequest);
 begin
   inherited Create;
+  FWalked:= TDictionary<string, Boolean>.Create;
   FStore:= pStore;
   FConn:= (pStore as TSQLiteSymbolStore).GetConnection;
   if pReq.LibraryStore is TSQLiteSymbolStore then FLibConn:= (pReq.LibraryStore as TSQLiteSymbolStore).GetConnection;
@@ -552,6 +553,7 @@ end;
 
 destructor TOverloadPlanner.Destroy;
 begin
+  FWalked.Free;
   FClosure.Free;
   FEdits.Free;
   FReadFiles.Free;
@@ -591,47 +593,23 @@ begin
   Result:= -1;
 end;
 
-procedure TOverloadPlanner.FindTarget;  // dl:ok duplicate-code@282c -- REVIEWED 2026-12-21 v210 INTLINT: the same planner shape as the sibling Refactor.ChangeSignature planner (also flagged there); a shared unit across the two planners is its own refactor, out of scope for a lint pass
+procedure TOverloadPlanner.FindTarget;
 begin
-  var QName:= FReq.Target;
-  var Arity:= -1;
-  var Slash:= LastDelimiter('/', QName);
-  if Slash > 0 then
-  begin
-    if not TryStrToInt(Copy(QName, Slash + 1, MaxInt), Arity) then
-      Refuse(corBadRequest, '%s: the part after / must be the parameter count', [FReq.Target]);
-    QName:= Copy(QName, 1, Slash - 1);
-  end;
-  var Q:= Query('SELECT s.id, s.name, f.path, s.start_line, ' +
-    '(SELECT COUNT(*) FROM symbols c WHERE c.parent_id = s.id AND c.kind = ''param''), s.kind, ' +
-    'COALESCE(s.generic_params, '''') FROM symbols s JOIN files f ON f.id = s.file_id ' +
-    'WHERE s.qualified_name = :a COLLATE NOCASE AND s.kind IN (' + CRoutineKinds + ') ORDER BY f.path, s.start_line',
-    [QName]);
-  try
-    var Found:= 0;
-    var Lines: TArray<string>:= nil;
-    while not Q.Eof do
-    begin
-      if (Arity < 0) or (Q.Fields[4].AsInteger = Arity) then
+  var Found: TCsTarget;
+  var Why: string;
+  case FindCsTarget(FConn, FReq.Target, FReq.Line, Found, Why) of
+    ctaBadRequest: Refuse(corBadRequest, '%s', [Why]);
+    ctaNone: Refuse(corNoTarget, '%s', [Why]);
+    ctaSeveral: Refuse(corAmbiguousTarget, '%s', [Why]);
+    ctaFound:
       begin
-        Inc(Found);
-        Lines:= Lines + [Format('%s:%d', [ExtractFileName(Q.Fields[2].AsString), Q.Fields[3].AsInteger])];
-        FId:= Q.Fields[0].AsLargeInt;
-        FName:= Q.Fields[1].AsString;
-        FKind:= Q.Fields[5].AsString;
-        FGeneric:= Q.Fields[6].AsString;
+        FId:= Found.Id;
+        FName:= Found.Name;
+        FKind:= Found.Kind;
+        FGeneric:= Found.Generic;
       end;
-      Q.Next;
-    end;
-    if Found = 0 then Refuse(corNoTarget, '%s: no routine of that name in the index', [FReq.Target]);
-    if Found > 1 then
-      Refuse(corAmbiguousTarget, '%s: %d routines carry that name (%s); add /N, N = the parameter count',
-        [FReq.Target, Found, string.Join(' ', Lines)]);
-  finally
-    Q.Free;
   end;
 end;
-
 { What no overload can be added to: a destructor, a generic, a message or external routine, an interface method, a
   member of a dispatch family of more than one (or one the index cannot see whole). }
 procedure TOverloadPlanner.CheckTarget;
@@ -761,6 +739,11 @@ begin
         [FReq.Target, Name, FName]);
     end;
     for var I:= 0 to High(Ids) do
+    begin
+      { by name: `Assert = class(DUnitX.Assert.Assert)` finds itself again }
+      var Key: string:= Format('%d:%d', [Ord(Conn = FLibConn), Ids[I]]);
+      if FWalked.ContainsKey(Key) then Continue;
+      FWalked.Add(Key, True);
       if Kinds[I] = 'interface' then
       begin
         var M:= OpenCsQuery(Conn, 'SELECT f.path, s.start_line FROM symbols s JOIN files f ON f.id = s.file_id WHERE ' +
@@ -779,6 +762,7 @@ begin
         AddAncestorRoutines(Conn, Ids[I]);
         WalkHeritage(Conn, Heritages[I], pDepth + 1, False);
       end;
+    end;
   end;
 end;
 
@@ -1173,6 +1157,17 @@ end;
 { An unresolved reference of the routine's name may be a call the index could not bind -- unless (library store
   given) its file's uses closure is wholly known and does not reach the target's unit. }
 procedure TOverloadPlanner.CheckUnresolved;
+
+  { Why a use of the name in this file may mean the routine; '' when it cannot. }
+  function WhyIn(pFileId: Int64): string;
+  begin
+    if FReq.LibraryStore = nil then Exit('no library store to prove its uses closure');
+    if FClosure = nil then FClosure:= TCsUnitClosure.Create(FStore, FReq.LibraryStore);
+    var Gaps: TArray<TUnitGap>:= nil;
+    if not FClosure.MayReach(pFileId, [FTarget.FileId], Result, Gaps) then
+      Result:= FClosure.WhyBlocked(Gaps, FName, FReq.SearchPath, True, FNotSeen);
+  end;
+
 begin
   var Q:= Query('SELECT r.file_id, f.path, r.start_line FROM refs r JOIN files f ON f.id = r.file_id ' +
     'WHERE r.symbol_id IS NULL AND r.name_text = :a COLLATE NOCASE AND r.kind IN (''call'', ''read'', ''member-access'') ' +
@@ -1181,21 +1176,21 @@ begin
   try
     while not Q.Eof do
     begin
-      var Why:= 'no library store to prove its uses closure';
-      if FReq.LibraryStore <> nil then
-      begin
-        if FClosure = nil then FClosure:= TCsUnitClosure.Create(FStore, FReq.LibraryStore);
-        if not FClosure.MayReach(Q.Fields[0].AsLargeInt, [FTarget.FileId], Why) then
-        begin
-          Q.Next;
-          Continue;
-        end;
-      end;
-      Refuse(corAmbiguousCall, '%s: an unresolved reference %s at %s:%d may be a call the index could not bind (%s)',
-        [FReq.Target, FName, ExtractFileName(Q.Fields[1].AsString), Q.Fields[2].AsInteger, Why]);
+      var Why:= WhyIn(Q.Fields[0].AsLargeInt);
+      if Why <> '' then
+        Refuse(corAmbiguousCall, '%s: an unresolved reference %s at %s:%d may be a call the index could not bind (%s)',
+          [FReq.Target, FName, ExtractFileName(Q.Fields[1].AsString), Q.Fields[2].AsInteger, Why]);
+      Q.Next;
     end;
   finally
     Q.Free;
+  end;
+  for var Place: TCsPlace in UnreadUses(FConn, FName) do
+  begin
+    var Why:= WhyIn(Place.FileId);
+    if Why <> '' then
+      Refuse(corUnreadBranch, '%s: %s at %s:%d stands in a branch of a conditional that the index did not read; a call there could bind to the new routine (%s)',
+        [FReq.Target, FName, ExtractFileName(Place.Path), Place.Line, Why]);
   end;
 end;
 
@@ -1245,7 +1240,7 @@ begin
   begin
     var NL:= DSrc.LineOf(FDecl.NameStart);
     DText:= DText + CCrLf + Copy(DSrc.Text, DSrc.Starts[NL], FDecl.NameStart - DSrc.Starts[NL]) + FName + NewList +
-      FDecl.ResultText + '; overload;';
+      FDecl.ResultText + '; overload;' + (if FDecl.IsStatic then ' static;' else '');
   end;
   if DText <> LineText(DSrc, DL) then AddLineEdit(DSrc, FDecl.Path, DL, DText);
   var HLine:= LineText(ISrc, HL);
@@ -1307,6 +1302,7 @@ begin
       if Result = 0 then Result:= pA.Line - pB.Line;
     end));
   pPlan.Edits:= FEdits.ToArray;
+  pPlan.NotSeen:= FNotSeen;
 end;
 
 function PlanCreateOverload(const pStore: ISymbolStore; const pRequest: TCreateOverloadRequest): TCreateOverloadPlan;
@@ -1346,6 +1342,7 @@ begin
   begin
     Lines:= Lines + ['existing: ' + pPlan.Existing, 'new: ' + pPlan.NewList, 'body: ' + pPlan.BodyCall,
       Format('call sites: %d', [Length(pPlan.CallSites)])];
+    for var Unseen: string in pPlan.NotSeen do Lines:= Lines + ['not seen: ' + Unseen];
     for var E in pPlan.Edits do
       if E.Kind = tekReplaceInLine then
         Lines:= Lines + [Format('edit %s:%d:%d-%d "%s" -> "%s"', [ExtractFileName(E.FilePath), E.Line, E.Col, E.EndCol,

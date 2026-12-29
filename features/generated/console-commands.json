@@ -5770,6 +5770,12 @@
           "required": true
         },
         {
+          "name": "--line",
+          "arg": "<L>",
+          "help": "a line of the routine: its heading or any line of its body; picks one of several overloads.",
+          "kind": "int"
+        },
+        {
           "name": "--add",
           "arg": "\"<decl>=<default>\"",
           "help": "new parameter, written as declaration=default.",
@@ -16310,6 +16316,12 @@
           "help": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate.",
           "kind": "value",
           "required": true
+        },
+        {
+          "name": "--line",
+          "arg": "<L>",
+          "help": "a line of the routine: its heading or any line of its body; picks one of several overloads.",
+          "kind": "int"
         },
         {
           "name": "--signature",

@@ -26787,10 +26787,10 @@
       "summary": "Adds, removes or reorders one parameter of a routine at its declaration, implementation and every certain call site",
       "intro": "Read this when a routine needs a parameter added, removed or reordered and you want every call site rewritten for you, or the change refused with a named reason. Without --apply it is a plan (exit 0, nothing written); --apply writes every file or none, built through the compile gate unless --no-compile-gate. Exit 0 for a plan or an applied change, 1 when the gate rolled the write back, 2 when the request is incomplete or the plan is refused (stderr: REFUSED (code): reason).",
       "help": {
-        "what": "`drag-lint change-signature --name <QName[/N]> --db <db>` adds, removes or reorders one parameter of a routine at its declaration, its implementation and every call site the resolver is certain about. Without `--apply` it prints the plan; a call it cannot rewrite safely is refused with a named reason. The MCP tool `change_signature` and the menu `drag-lint > Refactor > Change Signature...` use the same planner.",
+        "what": "`drag-lint change-signature --name <QName[/N]> [--line <L>] --db <db>` adds, removes or reorders one parameter of a routine at its declaration, its implementation and every call site the resolver is certain about. Without `--apply` it prints the plan; a call it cannot rewrite safely is refused with a named reason. The MCP tool `change_signature` and the menu `drag-lint > Refactor > Change Signature...` use the same planner.",
         "when": "Use it when a parameter must change on a routine with many callers and you want every call fixed in one pass, or you want to know which callers block the change. It is faster and safer than a text search and replace across units.",
         "example": "```text\ndrag-lint change-signature --name DRagLint.CLI.Coverage.TCoverageMatcher.Create --add \"pFlag: Boolean=False\" --db src\\cli\\_D-RAG\\drag-lint.sqlite --plan\ndrag-lint change-signature --name <Unit.TType.Method> --add \"ASilent: Boolean=False\" --db <db> --apply --project <X.dproj>\n```\n\nThe first line lists the edits per file, or refuses when it cannot prove every caller: on the drag-lint project it ended `REFUSED (ambiguous-caller): ... an unresolved reference Create in DRagLint.Charts.AskVerb may be a call the index could not bind` (exit 2). The second writes the edits, builds the project through the compile gate and rolls back if the build breaks.",
-        "flags": "`--name <QName[/N]>` selects the routine (`/N` picks the Nth overload). Exactly one of `--add \"<decl>=<default>\"` (with `--position N` and `--keep-default`), `--remove <param>` or `--order a,b,c`. `--plan` (the default), `--apply` or `--preview-json` choose what happens. `--project <dproj>` with `--platform`, `--rsvars` and `--build-timeout <s>` configures the compile gate; `--no-compile-gate` skips it and `--no-backup` skips the .BCK files. `--library-db <db>|none` and `--json` complete it."
+        "flags": "`--name <QName[/N]> [--line <L>]` selects the routine (`/N` = the overload with N parameters; two with the same count: their types, `Run(Integer, string)`, or `--line`, a line of the heading or the body). Exactly one of `--add \"<decl>=<default>\"` (with `--position N` and `--keep-default`), `--remove <param>` or `--order a,b,c`. `--plan` (the default), `--apply` or `--preview-json` choose what happens. `--project <dproj>` with `--platform`, `--rsvars` and `--build-timeout <s>` configures the compile gate; `--no-compile-gate` skips it and `--no-backup` skips the .BCK files. `--library-db <db>|none` and `--json` complete it. A used unit outside the index is read from the folders of the project and refuses the plan only when it names the routine; one found nowhere is named in the answer (`not seen`, JSON `notSeen`)."
       },
       "wikiPage": "change-signature",
       "surfaces": [
@@ -26803,6 +26803,11 @@
               "name": "--name",
               "arg": "<QName[/N]>",
               "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
+            },
+            {
+              "name": "--line",
+              "arg": "<L>",
+              "summary": "a line of the routine: its heading or any line of its body; picks one of several overloads."
             },
             {
               "name": "--add",
@@ -26932,10 +26937,10 @@
       ],
       "notes": "The MCP tool change_signature is plan-only (--plan --json). Planner: src\\refactor\\DRagLint.Refactor.ChangeSignature.pas; verb: DoChangeSignature in DRagLint.CLI.pas.",
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "0c34b7d3ec38b1d493c5f86fe854d88bfa842ef255a203197f0eddc43d8221ea"
+        "build": "2.11.0",
+        "surfaceHash": "ab7fd5cd04fc523fc7daca34e66fdef1050b339ff803ca9b5dad8d239052ebc4"
       }
     },
     {
@@ -27017,10 +27022,10 @@
       "summary": "Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate",
       "intro": "Read this when a routine needs a shorter form with the common values filled in, or a form that takes another type, and every existing call must keep its meaning. The plan names each edit; a call that would turn ambiguous or silently move to the new overload refuses the whole change, and --apply builds the project before and after.",
       "help": {
-        "what": "`drag-lint create-overload --name <QName[/N]> --signature \"<parameter list>\"` adds a second routine of the same name whose body calls the original, so you get a shorter form with common values filled in, or a form that takes another type, without breaking any call. `--plan` names each edit, `--apply` writes it behind the compile gate, and a call that would become ambiguous is refused with its name.",
+        "what": "`drag-lint create-overload --name <QName[/N]> [--line <L>] --signature \"<parameter list>\"` adds a second routine of the same name whose body calls the original, so you get a shorter form with common values filled in, or a form that takes another type, without breaking any call. `--plan` names each edit, `--apply` writes it behind the compile gate, and a call that would become ambiguous is refused with its name.",
         "when": "Use it when a routine needs a convenience form or a second type and every existing call must keep its meaning. It is the safe alternative to changing the parameter list.",
         "example": "```text\ndrag-lint create-overload --name <Unit.TType.Method> --signature \"<parameter list>\" --body-args \"<a,b>\" --db <db> --plan\n```\n\nlists the declaration and implementation to add; `--body-args` must supply one argument per parameter of the original routine, otherwise it refuses (`MatchCoverage has 3 parameters; 2 arguments given`), and an argument whose type does not convert (a TStrings where a `TArray<string>` is expected) is refused as `unproven-conversion`. Replace `--plan` with `--apply --project <X.dproj>` to write the code and build; the menu form is `drag-lint > Refactor > Create Overload...`.",
-        "flags": "`--name <QName[/N]>` selects the routine (`/N` the Nth overload). `--signature \"<parameter list>\"` is the new overload's parameters and `--body-args \"<a,b>\"` the arguments passed to the original. Exactly one of `--plan`, `--apply --project <dproj>` or `--preview-json`. `--platform`, `--rsvars` and `--build-timeout <s>` configure the compile gate, `--no-compile-gate` skips it, `--no-backup` skips the backup, `--library-db <db>|none` selects the library and `--json` prints the result."
+        "flags": "`--name <QName[/N]> [--line <L>]` selects the routine (`/N` = the overload with N parameters; two with the same count: their types, `Run(Integer, string)`, or `--line`, a line of the heading or the body). `--signature \"<parameter list>\"` is the new overload's parameters and `--body-args \"<a,b>\"` the arguments passed to the original. Exactly one of `--plan`, `--apply --project <dproj>` or `--preview-json`. `--platform`, `--rsvars` and `--build-timeout <s>` configure the compile gate, `--no-compile-gate` skips it, `--no-backup` skips the backup, `--library-db <db>|none` selects the library and `--json` prints the result."
       },
       "wikiPage": "create-overload",
       "surfaces": [
@@ -27034,6 +27039,11 @@
               "name": "--name",
               "arg": "<QName[/N]>",
               "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
+            },
+            {
+              "name": "--line",
+              "arg": "<L>",
+              "summary": "a line of the routine: its heading or any line of its body; picks one of several overloads."
             },
             {
               "name": "--signature",
@@ -27115,7 +27125,7 @@
         {
           "type": "ide-menu",
           "path": "drag-lint > Refactor > Create Overload...",
-          "steps": ["Put the caret on the routine name in the editor", "Choose drag-lint > Refactor > Create Overload...; the dialog opens with the qualified name filled in (add /N for one of an overload set)", "Type the new parameter list, for example A: Integer, and optionally the arguments the new body passes to the original, for example A,1", "Press Preview: you see the new declaration, its implementation and the overload; added to the original, or the refusal that names why", "Press Apply (enabled only after a preview of the current values; it builds the active project before and after); nothing is saved for you, so save the unit first if the dialog says it has unsaved changes"]
+          "steps": ["Put the caret on the routine name in the editor", "Choose drag-lint > Refactor > Create Overload...; the dialog opens with the qualified name filled in (for one of an overload set add /N, the number of its parameters, or its types: Grow(Integer, string))", "Type the new parameter list, for example A: Integer, and optionally the arguments the new body passes to the original, for example A,1", "Press Preview: you see the new declaration, its implementation and the overload; added to the original, or the refusal that names why", "Press Apply (enabled only after a preview of the current values; it builds the active project before and after); nothing is saved for you, so save the unit first if the dialog says it has unsaved changes"]
         },
         {
           "type": "ide-context",
@@ -27137,10 +27147,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.5.0",
-        "surfaceHash": "5db9341e425dea1f0a8e1b77a5b58d491b7e0cea2bf866fcfe13f637e1e64de6"
+        "build": "2.11.0",
+        "surfaceHash": "afc1f748bbec39e4af53580a41f3003ebfd560f994020d95b157be71a1947073"
       }
     },
     {
@@ -29354,7 +29364,7 @@
         "what": "`drag-lint rename --kind symbol --name <QName> --to <New>` renames a symbol and every reference the index knows about across the indexed project in one step, proving each occurrence. In the IDE it is drag-lint > Refactor > Rename Symbol..., also on the key Ctrl+Alt+R. `--apply` refuses what it cannot prove (exit 2) and passes the compile gate; the LSP rename can build its edits on a scratch mirror first (setting `renameCompileGate`).",
         "when": "Use it instead of a text find-and-replace when a symbol appears in many units, or when the same name belongs to different symbols in different places.",
         "example": "```text\ndrag-lint rename --kind symbol --name DRagLint.CLI.Common.NoDbResolved --to NoDbWasResolved --plan --db src\\cli\\_D-RAG\\drag-lint.sqlite\nFile: ...\\src\\cli\\DRagLint.CLI.Common.pas\n  L2041:C10  NoDbResolved -> NoDbWasResolved\n  L942:C10  NoDbResolved -> NoDbWasResolved\nFile: ...\\src\\cli\\DRagLint.CLI.Graph.pas\n  L677:C6  NoDbResolved -> NoDbWasResolved\n```\n\nprints each edit it would make (42 lines for this routine, six shown). Repeat with `--apply --project App.dproj` to write the edits and build the project before and after.",
-        "flags": "`--kind symbol|param|...` selects what is renamed; `--name <QName>` and `--to <New>` the old and new name; `--plan` or `--preview-json` preview, `--apply` writes (`--project <X.dproj>` for the build gate, `--no-compile` to skip it); `--library-db <lib>` lets a rename read a library; `--no-backup`; `--platform <p>`; `--json`."
+        "flags": "`--kind symbol|param|...` selects what is renamed; `--name <QName>` and `--to <New>` the old and new name; `--plan` or `--preview-json` preview, `--apply` writes (`--project <X.dproj>` for the build gate, `--no-compile` to skip it); `--library-db <lib>` lets a rename read a library; `--no-backup`; `--platform <p>`; `--json`. A unit is never renamed: its name is the name of its file, and the verb changes text only."
       },
       "wikiPage": "Rename-Symbol",
       "surfaces": [
@@ -29489,7 +29499,7 @@
         "date": "2026-12-28",
         "by": "ENGINE",
         "build": "2.11.0",
-        "surfaceHash": "513dde97ccd661a0f1b736182ddafcca1ce25df5b0db6cdce16d5b2799eb5284"
+        "surfaceHash": "735381177e026084f54eb8428342e91d506006835edeee7838f73a17f574d523"
       }
     },
     {

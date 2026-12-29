@@ -8,7 +8,7 @@ rewritten by the index instead of by hand.
 ## Running it from the CLI
 
 ```
-drag-lint change-signature --name <QName[/N]> (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply] [--json] [--no-backup] [--no-compile-gate] [--project <X.dproj>]
+drag-lint change-signature --name <QName[/N]> [--line <L>] (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply] [--json] [--no-backup] [--no-compile-gate] [--project <X.dproj>]
 ```
 
 Exactly one operation per run:
@@ -20,12 +20,14 @@ Exactly one operation per run:
 | `--order a,b,c` | The same parameters in a new order, every name exactly once. Arguments move with their parameter. |
 
 `--name` is the qualified routine name (`Unit.TClass.Method` or `Unit.Routine`);
-for an overload set add `/N`, the parameter count: `Unit.TClass.Ov/2`.
+for an overload set add `/N`, the parameter count: `Unit.TClass.Ov/2`. Overloads with the same number of
+parameters are told apart by their types, `"Unit.TClass.Ov(Integer, string)"`, or by `--line`, the line of the
+heading or any line of the body. The refusal of an ambiguous name lists each overload with its line and types.
 
 Without `--apply` the verb prints the plan and writes nothing (`--plan` says so
 explicitly). `--json` prints one document (`change-signature/1`): `refused`,
 `refusal` (the stable code), `reason`, `before`, `after`, `callSites[]`,
-`edits[]`. `--apply` writes every file or none, and builds the project first:
+`edits[]`, and `notSeen[]` when there is any. `--apply` writes every file or none, and builds the project first:
 `--project <X.dproj>`, else the project that names the unit; a rewrite that does
 not build is rolled back (exit 1). `--no-compile-gate` writes without building.
 
@@ -39,11 +41,12 @@ file and line. It never guesses.
 
 | Code | Meaning |
 |---|---|
-| `no-target`, `ambiguous-target` | No such routine, or an overload set without `/N`. |
+| `no-target`, `ambiguous-target` | No such routine, or an overload set without `/N`, types or `--line`. |
 | `ambiguous-caller` | A call edge to the routine that is not certain, or an unresolved reference that carries its name. On an index built without the platform library the refusal adds `hint: re-index with the platform library: drag-lint index --project <dproj> --library-db <library db>` (also the `hint` field of `--json`); with the library built in, there is no hint. |
 | `method-pointer` | The routine is used other than as a call (`@Routine`, an event assignment, a property accessor). |
 | `dfm-handler` | A `.dfm` binds an event to the routine. |
-| `overload-collision` | The new signature equals a sibling overload's. |
+| `overload-collision` | The new signature equals a sibling overload's, or it takes a number of arguments that a call of a sibling (or a changed call) has, so that the call could go to the other routine and still compile. Siblings are the overloads of the class, of its ancestors and descendants, and for a routine of no class those of the other units. |
+| `unread-branch` | The name stands in a branch of a conditional (`{$IFDEF X}`) that the index did not read, in a unit that can reach the routine: a call there would keep its old arguments. The refusal names the line; change that place by hand, or index the project with the defines of that branch. |
 | `override-family`, `interface-method` | `virtual`, `dynamic`, `override`, `abstract`, `message`, or a method of an interface or of an interface the class implements. |
 | `external` | An `external` routine. |
 | `caller-outside-index` | An edit would land outside the project's own folders. |
@@ -59,8 +62,23 @@ file and line. It never guesses.
 * A block comment inside a kept argument moves with that argument (`Mix(1 (* a *), 2)` reordered is
   `Mix(2, 1 (* a *))`); every other comment in a rewritten list refuses (`comment-in-list`) -- none is dropped.
 * A call whose arguments span several lines is rewritten onto its first line.
-* Any unresolved reference carrying the routine's name refuses the plan, so a
-  common name on a large index can refuse a change that would have been safe.
+* An unresolved reference carrying the routine's name refuses the plan, unless its unit reaches no unit of the
+  routine: a common name on a large index can refuse a change that would have been safe.
+
+## Units outside the index
+
+A used unit that neither index holds could contain a caller or an override. It is searched in the folders of the
+indexed files and on the search path of the project (`--project`, or the project beside the index), and it is read,
+with the units it uses:
+
+* it names the routine: `family-outside-index`, with the unit and the file;
+* it does not: the plan goes on;
+* it is found nowhere: the plan goes on and says so, `not seen: X (File.pas:line)`. Such a unit has no source, or
+  the project does not compile. A call in it would normally no longer compile. When the change could turn an old
+  call into another valid one (a new order, or a parameter in front of others with a default), the plan is refused
+  until `--project` tells where to look.
+
+A routine only its own unit can see (private, or of a class in the implementation section) needs none of this.
 * A routine that answers an interface member through a method resolution clause (`procedure IFoo.Bar = Baz`)
   is refused (`family-mismatch`) from either end; such a family is not rewritten.
 

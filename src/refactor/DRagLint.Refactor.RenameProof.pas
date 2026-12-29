@@ -88,6 +88,8 @@ const
   CRefuseWithNeedsIndex = 'with-needs-index';
   /// <summary>The routine already uses the local's new name.</summary>
   CRefuseCaptureLocal = 'capture-local';
+  /// <summary>An include file read inside the routine names the local or the new name, or is not found; its text is not rewritten.</summary>
+  CRefuseLocalInclude = 'local-include';
   /// <summary>A local rename's --col names one local as a UTF-8 byte column and another as a character column.</summary>
   CRefuseColumnAmbiguous = 'column-ambiguous';
   /// <summary>--apply without --project: nothing could gate the write.</summary>
@@ -211,6 +213,8 @@ function ProveRename(const pStore: ISymbolStore; const pLibraries: TArray<ISymbo
 /// <param name="pCol">1-based column of the declaration identifier.</param>
 /// <param name="pNewName">The new name.</param>
 /// <param name="pColumn">How pCol is counted.</param>
+/// <param name="pLibraries">Platform libraries: they tell whether the target of a with could have a member named pNewName. Without one
+/// a use under a with refuses with CRefuseNoLibrary.</param>
 /// <returns>The proof; Found = False when no local is declared there. With rcEither, when pCol read as bytes and read as characters
 /// names two different locals, Found = True, no edit and one CRefuseColumnAmbiguous refusal.</returns>
 /// <remarks>
@@ -228,7 +232,7 @@ function ProveRename(const pStore: ISymbolStore; const pLibraries: TArray<ISymbo
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProveLocalRename(const pStore: ISymbolStore; const pFile: string; pLine, pCol: Integer;
-  const pNewName: string; pColumn: TRenameColumn): TRenameProof;
+  const pNewName: string; pColumn: TRenameColumn; const pLibraries: TArray<ISymbolStore> = nil): TRenameProof;
 
 /// <summary>One refusal as a line: `file:line:col: refused [kind]: why`.</summary>
 /// <param name="pRefusal">The refusal.</param>
@@ -379,6 +383,7 @@ const
   CDirOverride    = 'override';
   CDirOverload    = 'overload';
   CRootClass      = 'TObject';
+  CLocalOwners    = '''method'', ''procedure'', ''function'', ''constructor'', ''destructor'', ''operator''';
   CNotLocal       = '''' + CKindParam + ''', ''' + CKindLocal + '''';
   CTypeKinds      = '''class'', ''form'', ''interface'', ''record'', ''type'', ''object''';
   CRoutineKinds: array[0..4] of string = (CKindMethod, 'procedure', 'function', 'constructor', 'destructor');
@@ -2944,8 +2949,59 @@ begin
   end;
 end;
 
+{ True when every `with` between two lines names variables whose type is a record of the index: all its members are in the index then, and no library is
+  asked. A `with` of the lines that is not around the place counts too, so the answer may be False without need. }
+function WithTargetsAreRecords(pConn: TFDConnection; pFileId: Int64; const pFile: string; pFrom, pTo: Integer): Boolean;
+begin
+  var Code: TArray<string>:= BlankedCode(ReadSourceFileText(pFile)).Replace(#13#10, #10).Split([#10]);
+  var Part: string:= string.Join(#10, Copy(Code, pFrom - 1, pTo - pFrom + 1));
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= pConn;
+    Q.SQL.Text:= 'SELECT COUNT(*), SUM(t.kind = ''record'' AND COALESCE(t.heritage, '''') = '''') FROM symbols t WHERE t.kind IN (' + CTypeKinds + ') AND t.name IN (' +
+      'SELECT v.signature FROM refs r JOIN symbols v ON v.id = r.symbol_id WHERE r.file_id = :f AND r.start_line = :l AND r.name_text = :n COLLATE NOCASE)';
+    Q.ParamByName('f').AsLargeInt:= pFileId;
+    var AtLine: TFDParam:= Q.ParamByName('l');
+    var Named: TFDParam:= Q.ParamByName('n');
+    AtLine.DataType:= ftInteger;
+    Named.DataType:= ftWideString;
+    Result:= False;
+    for var Hit: TMatch in TNameRegEx.Matches(Part, '\bwith\b\s*(.*?)\s*\bdo\b', [roIgnoreCase, roSingleLine]) do
+    begin
+      if Hit.Groups[1].Value.Contains(#10) then Exit(False);
+      AtLine.AsInteger:= pFrom + Copy(Part, 1, Hit.Index - 1).CountChar(#10);
+      for var Target: string in Hit.Groups[1].Value.Split([',']) do
+      begin
+        if not IsDelphiName(Trim(Target)) then Exit(False);
+        Named.AsWideString:= Trim(Target);
+        Q.Open;  // dl:ok query-in-loop@225d -- one row by key for each target of a `with` in one routine
+        Result:= (Q.Fields[0].AsInteger = 1) and (Q.Fields[1].AsInteger = 1);
+        Q.Close;
+        if not Result then Exit;
+      end;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+{ True when a type of that index has a member of that name. }
+function HasMember(const pStore: ISymbolStore; const pName: string): Boolean;
+begin
+  if pStore is not TSQLiteSymbolStore then Exit(True);
+  var Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= (pStore as TSQLiteSymbolStore).GetConnection;
+    Q.SQL.Text:= 'SELECT 1 FROM symbols s JOIN symbols p ON p.id = s.parent_id WHERE s.name = :n COLLATE NOCASE AND p.kind IN (' + CTypeKinds + ') LIMIT 1';
+    Q.ParamByName('n').AsWideString:= pName;
+    Q.Open;
+    Result:= not Q.Eof;
+  finally
+    Q.Free;
+  end;
+end;
+
 function ProveLocalRename(const pStore: ISymbolStore; const pFile: string; pLine, pCol: Integer;
-  const pNewName: string; pColumn: TRenameColumn): TRenameProof;
+  const pNewName: string; pColumn: TRenameColumn; const pLibraries: TArray<ISymbolStore> = nil): TRenameProof;
 var
   WithSites, NewSites: TArray<TRenameEdit>;
   ColumnNote: string;
@@ -2986,7 +3042,12 @@ begin
       end;
 
     for var Site in NewSites do
-      AddRefusal(CRefuseCaptureLocal, Site, Format('the routine already uses "%s" here; it would bind to the renamed local, and that can compile', [pNewName]));
+      if SameText(Site.FilePath, Base[0].FilePath) then
+        AddRefusal(CRefuseCaptureLocal, Site, Format('the routine already uses "%s" here; it would bind to the renamed local, and that can compile', [pNewName]))
+      else if TFile.Exists(Site.FilePath) then
+        AddRefusal(CRefuseLocalInclude, Site, Format('the routine includes this file, and it names "%s" or "%s"; its text is not rewritten, and it could compile with another symbol', [Site.OldName, pNewName]))
+      else
+        AddRefusal(CRefuseLocalInclude, Site, Format('the routine includes this file, and it was not found: it may name "%s"', [Site.OldName]));
     if Length(WithSites) > 0 then
     begin
       if pStore is not TSQLiteSymbolStore then
@@ -3007,7 +3068,8 @@ begin
           if not Q.Eof then Fid:= Q.Fields[0].AsLargeInt;
           Q.Close;
           { the local's symbol: the row a declaration identifier sits on; a parameter has one for the heading and one for the implementation }
-          Q.SQL.Text:= 'SELECT id FROM symbols WHERE file_id = :f AND name = :n COLLATE NOCASE AND kind IN (' + CNotLocal + ') AND start_line = :l';
+          Q.SQL.Text:= 'SELECT s.id FROM symbols s LEFT JOIN symbols p ON p.id = s.parent_id WHERE s.file_id = :f AND s.name = :n COLLATE NOCASE AND s.start_line = :l AND ' +
+            '(s.kind IN (' + CNotLocal + ') OR s.kind = ''const'' AND p.kind IN (' + CLocalOwners + '))'; { a local constant has the kind of any other }
           Q.ParamByName('f').AsLargeInt:= Fid;
           Q.ParamByName('n').AsWideString:= WithSites[0].OldName;
           var AtLine: TFDParam:= Q.ParamByName('l');
@@ -3029,6 +3091,12 @@ begin
           Q.Open;
           MemberNew:= not Q.Eof;
           Q.Close;
+          { the target may be of a library class: its members are not in this index }
+          var NoLibrary: Boolean:= (pLibraries = nil) and not (IsUnderTemp(pFile) and (GetEnvironmentVariable(CSeamVar) = '1'));
+          LastLine:= 0;
+          for var Site: TRenameEdit in WithSites do LastLine:= Max(LastLine, Site.Line);
+          if NoLibrary then NoLibrary:= not WithTargetsAreRecords(Conn, Fid, pFile, Base[High(Base)].Line, LastLine); { Base is sorted by line, the last one first }
+          for var Lib: ISymbolStore in pLibraries do MemberNew:= MemberNew or HasMember(Lib, pNewName);
           Q.SQL.Text:= 'SELECT symbol_id FROM refs WHERE file_id = :f AND start_line = :l AND start_col = :c';
           Q.ParamByName('f').DataType:= ftLargeint;
           Q.ParamByName('l').DataType:= ftInteger;
@@ -3051,7 +3119,9 @@ begin
             end;
             if ToTarget and not ToOther then
             begin
-              if MemberNew then
+              if NoLibrary and not MemberNew then
+                AddRefusal(CRefuseNoLibrary, Site, Format('this occurrence is inside a `with`; whether a member of its target is named "%s" only a library index can tell, and none is open: pass --library-db', [pNewName]))
+              else if MemberNew then
                 AddRefusal(CRefuseShadowedInWith, Site, Format('this occurrence is inside a `with`, and a member named "%s" exists: its target may answer first', [pNewName]))
               else
               begin

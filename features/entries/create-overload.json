@@ -8,10 +8,10 @@
   "summary": "Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate",
   "intro": "Read this when a routine needs a shorter form with the common values filled in, or a form that takes another type, and every existing call must keep its meaning. The plan names each edit; a call that would turn ambiguous or silently move to the new overload refuses the whole change, and --apply builds the project before and after.",
   "help": {
-    "what": "`drag-lint create-overload --name <QName[/N]> --signature \"<parameter list>\"` adds a second routine of the same name whose body calls the original, so you get a shorter form with common values filled in, or a form that takes another type, without breaking any call. `--plan` names each edit, `--apply` writes it behind the compile gate, and a call that would become ambiguous is refused with its name.",
+    "what": "`drag-lint create-overload --name <QName[/N]> [--line <L>] --signature \"<parameter list>\"` adds a second routine of the same name whose body calls the original, so you get a shorter form with common values filled in, or a form that takes another type, without breaking any call. `--plan` names each edit, `--apply` writes it behind the compile gate, and a call that would become ambiguous is refused with its name.",
     "when": "Use it when a routine needs a convenience form or a second type and every existing call must keep its meaning. It is the safe alternative to changing the parameter list.",
     "example": "```text\ndrag-lint create-overload --name <Unit.TType.Method> --signature \"<parameter list>\" --body-args \"<a,b>\" --db <db> --plan\n```\n\nlists the declaration and implementation to add; `--body-args` must supply one argument per parameter of the original routine, otherwise it refuses (`MatchCoverage has 3 parameters; 2 arguments given`), and an argument whose type does not convert (a TStrings where a `TArray<string>` is expected) is refused as `unproven-conversion`. Replace `--plan` with `--apply --project <X.dproj>` to write the code and build; the menu form is `drag-lint > Refactor > Create Overload...`.",
-    "flags": "`--name <QName[/N]>` selects the routine (`/N` the Nth overload). `--signature \"<parameter list>\"` is the new overload's parameters and `--body-args \"<a,b>\"` the arguments passed to the original. Exactly one of `--plan`, `--apply --project <dproj>` or `--preview-json`. `--platform`, `--rsvars` and `--build-timeout <s>` configure the compile gate, `--no-compile-gate` skips it, `--no-backup` skips the backup, `--library-db <db>|none` selects the library and `--json` prints the result."
+    "flags": "`--name <QName[/N]> [--line <L>]` selects the routine (`/N` = the overload with N parameters; two with the same count: their types, `Run(Integer, string)`, or `--line`, a line of the heading or the body). `--signature \"<parameter list>\"` is the new overload's parameters and `--body-args \"<a,b>\"` the arguments passed to the original. Exactly one of `--plan`, `--apply --project <dproj>` or `--preview-json`. `--platform`, `--rsvars` and `--build-timeout <s>` configure the compile gate, `--no-compile-gate` skips it, `--no-backup` skips the backup, `--library-db <db>|none` selects the library and `--json` prints the result."
   },
   "wikiPage": "create-overload",
   "surfaces": [
@@ -19,12 +19,17 @@
       "type": "cli",
       "verb": "create-overload",
       "example": "drag-lint create-overload --name Calc.TCalc.Grow --signature \"A: Integer\" --body-args \"A,1\" --plan --db <db>",
-      "usage": "drag-lint create-overload --name <QName[/N]> --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]",
+      "usage": "drag-lint create-overload --name <QName[/N]> [--line <L>] --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]",
       "flags": [
         {
           "name": "--name",
           "arg": "<QName[/N]>",
           "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
+        },
+        {
+          "name": "--line",
+          "arg": "<L>",
+          "summary": "a line of the routine: its heading or any line of its body; picks one of several overloads."
         },
         {
           "name": "--signature",
@@ -101,12 +106,12 @@
           "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         }
       ],
-      "help": ["  drag-lint create-overload --name <QName[/N]> --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]   - add an overload of a routine whose body calls the original: plan by default, every refusal a named code (exit 2), --preview-json prints refactor-preview/1, --apply through the compile gate (baseline build, write under backups, build again, rollback on failure)"]
+      "help": ["  drag-lint create-overload --name <QName[/N]> [--line <L>] --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]   - add an overload of a routine whose body calls the original: plan by default, every refusal a named code (exit 2), --preview-json prints refactor-preview/1, --apply through the compile gate (baseline build, write under backups, build again, rollback on failure)"]
     },
     {
       "type": "ide-menu",
       "path": "drag-lint > Refactor > Create Overload...",
-      "steps": ["Put the caret on the routine name in the editor", "Choose drag-lint > Refactor > Create Overload...; the dialog opens with the qualified name filled in (add /N for one of an overload set)", "Type the new parameter list, for example A: Integer, and optionally the arguments the new body passes to the original, for example A,1", "Press Preview: you see the new declaration, its implementation and the overload; added to the original, or the refusal that names why", "Press Apply (enabled only after a preview of the current values; it builds the active project before and after); nothing is saved for you, so save the unit first if the dialog says it has unsaved changes"]
+      "steps": ["Put the caret on the routine name in the editor", "Choose drag-lint > Refactor > Create Overload...; the dialog opens with the qualified name filled in (for one of an overload set add /N, the number of its parameters, or its types: Grow(Integer, string))", "Type the new parameter list, for example A: Integer, and optionally the arguments the new body passes to the original, for example A,1", "Press Preview: you see the new declaration, its implementation and the overload; added to the original, or the refusal that names why", "Press Apply (enabled only after a preview of the current values; it builds the active project before and after); nothing is saved for you, so save the unit first if the dialog says it has unsaved changes"]
     },
     {
       "type": "ide-context",
@@ -128,9 +133,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-24",
+    "date": "2026-12-28",
     "by": "ENGINE",
-    "build": "2.5.0",
-    "surfaceHash": "5db9341e425dea1f0a8e1b77a5b58d491b7e0cea2bf866fcfe13f637e1e64de6"
+    "build": "2.11.0",
+    "surfaceHash": "afc1f748bbec39e4af53580a41f3003ebfd560f994020d95b157be71a1947073"
   }
 }

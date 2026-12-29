@@ -88,8 +88,8 @@
     "version": "2.4.0"
   },
   "features/change-signature.md": {
-    "hash": "c6317287e5a35fb780782da5b98d088693d7935ec9657ca529b67f17d1f01009",
-    "version": "2.4.0"
+    "hash": "04e0f1b60d2ab5ff14964c49ce60c487979606cadd98cd228d569518f9a9378b",
+    "version": "2.11.0"
   },
   "features/chart-engine-dot-lookup.md": {
     "hash": "51d926d0acc2fa6f7e5ff15dfceccc49f4769a534b88c31fcd39f292b7f56bd9",

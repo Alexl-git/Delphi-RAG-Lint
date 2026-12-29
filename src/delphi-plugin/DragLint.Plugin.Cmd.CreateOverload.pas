@@ -51,6 +51,7 @@ begin
     procedure(pQName: string)
     begin
       Spec.Fields:= CreateOverloadFields(pQName);
+      Spec.Notice:= CREATE_OVERLOAD_NOTICE;
       ShowIdeRefactorDialog(Spec);
     end);
 end;
