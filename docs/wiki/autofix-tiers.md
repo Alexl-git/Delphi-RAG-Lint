@@ -169,6 +169,7 @@ The line `fix: N certain, N possible` counts findings: two findings of one rule 
 ## What changed in the rules for 2.12
 
 - `is-not-operator` reports `not (X is C)` only where `C` can be the name of a class. `X is not Box.ItemClass` with a class reference does not compile (E2010, E2012), although `X is Box.ItemClass` does. The fix also needs an index that knows the class; without one the finding stays and the output says `not fixed: C is not known to be a class`.
+- `collapsible-if` keeps the `;` in front of a comment that ends on a later line.
 
 ## Reaching it in the IDE
 Fix all in project and Fix all in unit run the same batch: possible and suggestion rows are listed, not written. Fix it on one finding is a request.

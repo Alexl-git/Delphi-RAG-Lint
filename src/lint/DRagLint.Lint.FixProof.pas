@@ -1526,23 +1526,10 @@ begin
 end;
 
 function ElseFollows(ALines: TStrings; AEndLine, AEndCol: Integer): Boolean;
-var
-  Rest: string ;
-  R   : Integer;
 begin
-  Rest:= Copy(ALines[AEndLine - 1], AEndCol, MaxInt);
-  R   := AEndLine;
-  repeat
-    Rest:= TrimLeft(TRegEx.Replace(Rest, '^\s*(//.*|\{[^}]*\}|\(\*.*?\*\))', ''));  // dl:ok regex-created-in-loop@2eee -- REVIEWED 2026-12-25 CLAIMS27-B: runs per fix, not per line of a project
-    if (Rest = '') and (R < ALines.Count) then
-    begin
-      Rest:= ALines[R];
-      Inc(R);
-    end
-    else if not TRegEx.IsMatch(Rest, '^(//|\{[^}]*\}|\(\*.*?\*\))') then Break;  // dl:ok regex-created-in-loop@8188 -- REVIEWED 2026-12-25 CLAIMS27-B: runs per fix, not per line of a project
-  until (Rest = '') and (R >= ALines.Count);
-  { a comment that ends on a later line: what follows is not known }
-  Result:= TRegEx.IsMatch(Rest, '^(else\b|\{|\(\*)', [roIgnoreCase]);
+  var Rest: string:= Copy(ALines[AEndLine - 1], AEndCol, MaxInt) + #10 + string.Join(#10, ALines.ToStringArray, AEndLine, ALines.Count - AEndLine);
+  { a group that gives nothing back: the word else inside of a comment is none }
+  Result:= TRegEx.IsMatch(Rest, '\A(?>\s+|//[^\n]*|\{[^}]*\}|\(\*.*?\*\))*else\b', [roIgnoreCase, roSingleLine]);
 end;
 
 end.

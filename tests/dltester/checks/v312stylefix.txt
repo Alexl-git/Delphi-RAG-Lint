@@ -3,6 +3,7 @@
 TStyleFixTest.ClassReferenceIsNoFinding
 TStyleFixTest.EmptyListThatStaysSaysWhy
 @TStyleFixTest.FixGivesTheExpectedText
+	.collapsible if, comment over lines
 	.default property, places
 	.default property, refused
 	.empty argument list, where the value goes

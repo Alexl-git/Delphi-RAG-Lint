@@ -26,6 +26,7 @@ type
     [TestCase('negated condition, refused', 'negated-condition-with-else~refused,0')]
     [TestCase('empty argument list, where the value goes', 'empty-argument-list~targets,13')]
     [TestCase('is not, names of classes', 'is-not-operator~names,4')]
+    [TestCase('collapsible if, comment over lines', 'collapsible-if~comment,2')]
     procedure FixGivesTheExpectedText(const pCase: string; pCertain: Integer);
     /// <summary>A place where `X[I]` is another property, or no code, is refused with the reason, also with --fix-rule.</summary>
     [Test]
