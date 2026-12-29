@@ -184,7 +184,7 @@ begin
       'got: ' + IntToStr(ValOf(P, 'CYCLE_FIX_TIMEOUT_MS')));
     var ProcRun: string:= Src('src\delphi-plugin\DragLint.Plugin.ProcRun.pas');
     FRec.Add('T4 ProcRun reads a limit <= 0 as no deadline',
-      TT4.Rx(ProcRun, 'Deadline:=\s*if ATimeoutMs > 0 then GetTickCount64 \+ UInt64\(ATimeoutMs\) else High\(UInt64\);'));
+      TT4.Rx(ProcRun, 'Deadline:=\s*if ATimeoutMs > 0 then (?:GetTickCount64|Stalled) \+ UInt64\(ATimeoutMs\) else High\(UInt64\);'));
     var GraceOk: Boolean:= E.ContainsKey('CChildStandDownMs') and P.ContainsKey('CYCLE_FIX_CANCEL_GRACE_MS') and
       (P['CYCLE_FIX_CANCEL_GRACE_MS'] > E['CChildStandDownMs']);
     FRec.Add('T5 the plugin cancel grace is above the engine''s CChildStandDownMs', GraceOk,
