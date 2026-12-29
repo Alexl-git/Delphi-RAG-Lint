@@ -56,6 +56,7 @@ const
   F_BODY = 'body';
   F_ENTITY = 'entity';
   F_OPERAND = 'operand';
+  N_UNARY = 'exprUnary';
   F_CONDITION = 'condition';
   SELF_PREFIX = 'self.';
   NAME_RESULT = 'result';
@@ -179,6 +180,19 @@ begin
 end;
 
 { The name a statement or call starts with, `exit` for `Exit(X)`; '' for anything else. }
+{ What a dereference applies to. The grammar reads `not P^` and `-P^` as `(not P)^`: the sign stands inside the dereference. ASigned says
+  so. }
+function HatOperand(const AHat: TTSNode; out ASigned: Boolean): TTSNode;
+begin
+  Result:= AHat.ChildByField(F_OPERAND);
+  ASigned:= False;
+  while (not Result.IsNull) and (Result.NodeType = N_UNARY) and MatchStr(TBugShapeUnit.Op(Result), ['kNot', 'kSub', 'kAdd']) do
+  begin
+    ASigned:= True;
+    Result := Result.ChildByField(F_OPERAND);
+  end;
+end;
+
 function CalleeName(AUnit: TBugShapeUnit; const ANode: TTSNode): string;
 begin
   var LNode: TTSNode:= if ANode.NodeType = N_CALL then ANode.ChildByField(F_ENTITY) else ANode;
@@ -460,8 +474,11 @@ begin
   begin
     var LArg: TTSNode:= TBugShapeUnit.Arg(ANode, I);
     { `P^` as a whole argument of a var parameter hands over the address and reads nothing }
-    if not ((LArg.NodeType = 'exprUnary') and (TBugShapeUnit.Op(LArg) = 'kHat')) then Eval(LArg, AState)
-    else if AState.IndexOf(RefName(LArg.ChildByField(F_OPERAND))) < 0 then Eval(LArg.ChildByField(F_OPERAND), AState);
+    var LSigned: Boolean:= False;
+    var LPointer: TTSNode:= Default(TTSNode);
+    if (LArg.NodeType = N_UNARY) and (TBugShapeUnit.Op(LArg) = 'kHat') then LPointer:= HatOperand(LArg, LSigned);
+    if LPointer.IsNull or LSigned then Eval(LArg, AState)
+    else if AState.IndexOf(RefName(LPointer)) < 0 then Eval(LPointer, AState);
   end;  for var I: Integer:= 0 to TBugShapeUnit.ArgCount(ANode) - 1 do AState.Drop(RefName(TBugShapeUnit.Arg(ANode, I)));
   DropReachable(AState);
   if LCallee = NAME_FREE_AND_NIL then
@@ -496,7 +513,8 @@ procedure TNilWalk.EvalUnary(const ANode: TTSNode; var AState: TNilState);
 begin
   var LOp: string:= TBugShapeUnit.Op(ANode);
   if LOp = 'kAt' then Exit;
-  var LOperand: TTSNode:= ANode.ChildByField(F_OPERAND);
+  var LSigned: Boolean;
+  var LOperand: TTSNode:= if LOp = 'kHat' then HatOperand(ANode, LSigned) else ANode.ChildByField(F_OPERAND);
   if (LOp = 'kHat') and (AState.IndexOf(RefName(LOperand)) >= 0) then Report(LOperand, ANode, AState)
   else Eval(LOperand, AState);
 end;
