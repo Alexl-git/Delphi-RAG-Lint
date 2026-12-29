@@ -23,11 +23,18 @@ type
     [TestCase('two units of one name: both export', 'p313_twin,3')]
     [TestCase('a folder and its copy are one finding', 'p313_copies,2')]
     [TestCase('leaks past a Count, scoped enums, constructor comments', 'p313_b,3')]
+    [TestCase('hidden exports of a used unit, Write of a stream writer, a named .dcr that is not there', 'p313_c,5')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
     /// <summary>duplicate-unit-on-search-path: the one finding of a copied folder names the other units.</summary>
     [Test] procedure TheFindingOfACopyNamesTheOtherUnits;
     /// <summary>cycle-edge-in-include: six constants of one include are one finding that names the other five by number.</summary>
     [Test] procedure OneIncludeIsOneFinding;
+    /// <summary>duplicate-unit-on-search-path: two folders are one pair, whichever path the letter case puts first.</summary>
+    [Test] procedure TheOrderOfThePathsMakesNoSecondPair;
+    /// <summary>finalization-after-dependency: four units that reach one variable through one routine are one finding; a Boolean is none.</summary>
+    [Test] procedure OneCauseIsOneFinalizationFinding;
+    /// <summary>duplicate-code: a clone of two units is one finding although the folder has a copy.</summary>
+    [Test] procedure ACopiedFolderRepeatsNoClone;
   end;
 
 implementation
@@ -86,6 +93,34 @@ begin
   Assert.AreEqual(1, CountOf(Json, RULE), Json);
   Assert.Contains(Json, '`ERR_ONE`');
   Assert.Contains(Json, 'The same holds for 5 more declarations of this include');
+end;
+
+procedure TDLTV313PrecTest.TheOrderOfThePathsMakesNoSecondPair;
+const
+  RULE = 'duplicate-unit-on-search-path';
+begin
+  var Json: string:= LintFolder('p313_order', RULE);
+  Assert.AreEqual(1, CountOf(Json, RULE), Json);
+  Assert.Contains(Json, 'The same holds for 2 more units of these folders (Abd, xyz)');
+end;
+
+procedure TDLTV313PrecTest.OneCauseIsOneFinalizationFinding;
+const
+  RULE = 'finalization-after-dependency';
+begin
+  var Json: string:= LintFolder('p313_final', RULE);
+  Assert.AreEqual(1, CountOf(Json, RULE), Json);
+  Assert.Contains(Json, 'uBase.GItems');
+  Assert.Contains(Json, 'The same holds for 3 more units: uPartB, uPartC, uPartD.');
+  Assert.DoesNotContain(Json, 'GEnded');
+end;
+
+procedure TDLTV313PrecTest.ACopiedFolderRepeatsNoClone;
+const
+  RULE = 'duplicate-code';
+begin
+  var Json: string:= LintFolder('p313_pairs', RULE);
+  Assert.AreEqual(1, CountOf(Json, RULE), Json);
 end;
 
 initialization

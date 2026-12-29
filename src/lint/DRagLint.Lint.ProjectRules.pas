@@ -1121,11 +1121,14 @@ function CollectDuplicateUnits(const AStore: ISymbolStore): TArray<TLintFinding>
 const
   SAME_FOLDERS = 3; { this many names in the same folders are one fact: a folder and its copy }
 
-  { the folders of a sorted list of files, as the key of the pair }
+  { The folders of a list of files, as the key of the pair. Sorted by themselves: the letter case of a file name decides which path is
+    the first (Source\Abc.pas is in front of Source\Old\Abc.pas, Source\abd.pas is behind it), and one pair of folders was two findings. }
   function FoldersOf(const APaths: TList<string>): string;
   begin
-    Result:= '';
-    for var P: string in APaths do Result:= Result + LowerCase(ExtractFilePath(P)) + '|';
+    var Folders: TArray<string>:= nil;
+    for var P: string in APaths do Folders:= Folders + [LowerCase(ExtractFilePath(P))];
+    TArray.Sort<string>(Folders);
+    Result:= string.Join('|', Folders);
   end;
 
   { every folder of the list holds a program file: each copy is compiled by its own program }

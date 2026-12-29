@@ -447,6 +447,25 @@ begin
   end;
 end;
 
+{ 2.13: the names the interface of a used unit declares in a branch this build leaves out. PtrInt of AbUtils stands under
+  IF NOT DECLARED(PtrInt), which the index reads as false: the user of AbUtils sees the name all the same. Fields and variables are left
+  out of the pattern, a name that only looks alike must not hide a missing unit. }
+procedure AddHiddenExports(const AFile: string; ANames: TDictionary<string, Boolean>);
+const
+  EXPORTED = '^[ \t]*(?:(?:type|const|resourcestring)[ \t]+)?(\w+)[ \t]*(?:<[^>\n]*>)?[ \t]*=|^[ \t]*(?:function|procedure)[ \t]+(\w+)[ \t]*[(:;]';
+begin
+  if not TFile.Exists(AFile) then Exit;
+  var Last: Integer:= 0;
+  for var L: string in TSourceFile.ReadAllLines(AFile) do
+  begin
+    if SameText(Trim(L), 'implementation') then Break;
+    Inc(Last);
+  end;
+  var Code: string:= TRegEx.Replace(TAstParseCache.InactiveText(AFile, 1, Last), '//[^\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)|''[^''\n]*''', ' ');
+  for var M: TMatch in TRegEx.Matches(Code, EXPORTED, [roIgnoreCase, roMultiLine]) do
+    ANames.AddOrSetValue(LowerCase(M.Groups[if M.Groups[1].Value <> '' then 1 else 2].Value), True);
+end;
+
 function IsRefKindOfInterest(const AKind: string): Boolean;
 begin
   Result:= MatchText(AKind, ['read', 'write', 'call', 'type_use']);
@@ -673,6 +692,7 @@ var
   GuardState: Integer; { 0 not asked, 1 every used unit is indexed, 2 not }
   OwnStore : Integer; { AFileStore's index in Stores: a ref's symbol id is an id of that store }
   BoundOk  : TDictionary<Int64, Boolean>;
+  HiddenExports: TDictionary<string, Boolean>; { nil until a name is about to be reported }
 
   function ParentOf(AStoreIdx: Integer; AId: Int64): TSymbol;
   begin
@@ -891,6 +911,19 @@ var
     WithCache.Add(ARoutine.Id, Result);
   end;
 
+  { A used unit of the project declares AKey in a branch the index left out. Asked for the few names that are about to be reported. }
+  function IsHiddenInUsedUnit(const AKey: string): Boolean;
+  begin
+    if HiddenExports = nil then
+    begin
+      HiddenExports:= TDictionary<string, Boolean>.Create;
+      for var U: string in Used do
+        for var S: TSymbol in AFileStore.FindSymbolsByNameOfKinds(U, [skUnit]) do
+          AddHiddenExports(AFileStore.GetFilePath(S.FileId), HiddenExports);
+    end;
+    Result:= HiddenExports.ContainsKey(AKey);
+  end;
+
   procedure CollectOwnNames;
   begin
     for var S: TSymbol in AFileStore.FindSymbolsByFile(AFileStore.GetFilePath(AFileId)) do
@@ -1018,6 +1051,7 @@ begin
   WithCache:= TDictionary<Int64, Boolean>.Create;
   Orphans  := TDictionary<Int64, Boolean>.Create;
   BoundOk  := TDictionary<Int64, Boolean>.Create;
+  HiddenExports:= nil;
   try
     ThisUnit  := '';
     GuardState:= 0;
@@ -1086,6 +1120,7 @@ begin
     end;
     for var Key: string in Order do
     begin
+      if IsHiddenInUsedUnit(Key) then Continue;
       var Arr: TArray<TOccurrence>:= Occs[Key];
       var Info: TNameInfo:= Infos[Key];
       var Base: TMissingUsesFinding:= BuildFinding(Arr[0].Ref.NameText, Arr, Arr[0], Info);
@@ -1100,6 +1135,7 @@ begin
       end;
     end;
   finally
+    HiddenExports.Free;
     BoundOk.Free;
     WithCache.Free;
     Orphans.Free;

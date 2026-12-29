@@ -83,8 +83,10 @@ procedure EndInitGraphShare;
 /// in reverse, so "finalized earlier" is "initializes later" in the computed order.</summary>
 /// <param name="AStore">The project index; nil yields no findings.</param>
 /// <returns>One 'finalization-after-dependency' warning per (section's unit, earlier unit, variable),
-/// anchored at the call or the reference in the section that starts the path.</returns>
+/// anchored at the call or the reference in the section that starts the path. Three or more units that reach one variable
+/// through one routine are one warning, at the unit first by name, which names the others.</returns>
 /// <remarks>
+/// A Boolean variable is never reported: its value outlives the finalization, and such a flag is there to be asked late.
 /// Not thread-safe. The same walk and the same silences as init-order-hazard: certain call
 /// edges only; a routine that assigns the variable or tests it against nil stays silent, which covers
 /// the FreeAndNil + Assigned idiom. An index holding no .dpr yields nothing.
@@ -334,6 +336,7 @@ uses
   , System.Generics.Collections
   , System.Generics.Defaults
   , DRagLint.Core.DeclText
+  , DRagLint.Diagnostics.OncePerCause { FewNames }
   , DRagLint.Index.LibraryOracle { EXTERNAL_KIND_PARENLESS_CALL }  // dl:unit DRagLint.Index.LibraryOracle accepted -- the values of refs.external_kind belong to the unit that decides them
   , DRagLint.Lint.InReach
   , DRagLint.Lint.ProjectChecks.Parse { StripPasCommentsKeepLayout }
@@ -355,6 +358,7 @@ const
   MESSAGE_FINAL_ORDER = 'The finalization of %s reaches %s.%s through %s, but %s is finalized before %s in %s: '
     + 'its own finalization has already torn the variable down. Break the uses cycle, or test the variable first.';
   CREATE_STATEMENT_LINES = 3;
+  MANY_UNITS = 3; { this many finalizations with one cause are one finding }
   KNOWN_RTL_CLASSES: array[0..16] of string = ('TStringList', 'TList', 'TObjectList', 'TThreadList', 'TInterfaceList', 'TDictionary',
     'TObjectDictionary', 'TQueue', 'TStack', 'TMemoryStream', 'TFileStream', 'TCriticalSection', 'TEvent', 'TComponent',
     'TBitmap', 'TIniFile', 'TMemIniFile');
@@ -1156,6 +1160,12 @@ begin
     [roIgnoreCase]);
 end;
 
+{ The signature of a variable names the type Boolean, with or without a start value. }
+function IsBooleanDecl(const ASignature: string): Boolean;
+begin
+  Result:= TRegEx.IsMatch(ASignature, '^[\s:]*(?:System\.)?(?:Boolean|ByteBool|WordBool|LongBool)\s*(?:=|;|$)', [roIgnoreCase]);
+end;
+
 type
   { The state one section gives its unit's variables, and the walk that finds who reaches it. }
   TOrderWalk = class
@@ -1165,6 +1175,9 @@ type
     FState   : TDictionary<string, TArray<TStateVar>>;  { lower var name -> the units whose section sets it }
     FFindings: TList<TLintFinding>;
     FSeen    : TDictionary<string, Boolean>;
+    FCauses  : TObjectDictionary<string, TList<string>>; { the variable and the routine that reaches it -> the units whose section gets there }
+    FCauseOf : TList<string>;                            { per finding: its key in FCauses }
+    function OnePerCause: TArray<TLintFinding>;
     function SectionOf(const ANode: TUnitNode): Int64;
     procedure LoadStateOfUnit(const AKey: string; const ANode: TUnitNode);
     function MentionKey(const AReference: TReference): string;
@@ -1189,10 +1202,14 @@ begin
   FState   := TDictionary<string, TArray<TStateVar>>.Create;
   FFindings:= TList<TLintFinding>.Create;
   FSeen    := TDictionary<string, Boolean>.Create;
+  FCauses  := TObjectDictionary<string, TList<string>>.Create([doOwnsValues]);
+  FCauseOf := TList<string>.Create;
 end;
 
 destructor TOrderWalk.Destroy;
 begin
+  FCauseOf.Free;
+  FCauses.Free;
   FSeen.Free;
   FFindings.Free;
   FState.Free;
@@ -1219,7 +1236,8 @@ begin
   var Foreign: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   try
     for var Ch in FGraph.Children(ANode.UnitId) do
-      if Ch.Kind = skVarDecl then Vars.AddOrSetValue(LowerCase(Ch.Name), Ch.Name);
+      { 2.13: a finalization leaves a Boolean its value, and such a flag is there to be asked late (MMFFinalized of JclSysUtils) }
+      if (Ch.Kind = skVarDecl) and not ((FKind = skiFinal) and IsBooleanDecl(Ch.Signature)) then Vars.AddOrSetValue(LowerCase(Ch.Name), Ch.Name);
     Queue.Enqueue(SecId);
     Done.Add(SecId, True);
     while Queue.Count > 0 do
@@ -1341,6 +1359,34 @@ begin
   F.Message:= Format(Pattern, [Own, FGraph.Units[AState.DeclKey].Name, AState.VarName, AVia.QualifiedName, Later, Own,
     AProgramName]);
   FFindings.Add(F);
+  var Cause: string:= AState.UnitKey + '|' + AState.DeclKey + '|' + LowerCase(AState.VarName) + '|' + LowerCase(AVia.QualifiedName);
+  var Reached: TList<string>;
+  if not FCauses.TryGetValue(Cause, Reached) then
+  begin
+    Reached:= TList<string>.Create;
+    FCauses.Add(Cause, Reached);
+  end;
+  Reached.Add(Own);
+  FCauseOf.Add(Cause);
+end;
+
+{ 2.13: MANY_UNITS finalizations that reach one variable through one routine are one fault, repaired in that routine: the unit first by
+  name carries the finding, the others are named in it. }
+function TOrderWalk.OnePerCause: TArray<TLintFinding>;
+begin
+  Result:= nil;
+  for var I: Integer:= 0 to FFindings.Count - 1 do
+  begin
+    var F: TLintFinding:= FFindings[I];
+    var Reached: TList<string>:= FCauses[FCauseOf[I]];
+    if Reached.Count >= MANY_UNITS then
+    begin
+      Reached.Sort;
+      if not SameText(FGraph.ByFile[F.FileId], Reached[0]) then Continue;
+      F.Message:= F.Message + Format(' The same holds for %d more units: %s.', [Reached.Count - 1, FewNames(Copy(Reached.ToArray, 1, MaxInt))]);
+    end;
+    Result:= Result + [F];
+  end;
 end;
 
 procedure TOrderWalk.CheckBody(const AKey: string; const ASym: TSymbol; const AAnchor: TReference; AHasAnchor: Boolean;
@@ -1395,7 +1441,7 @@ begin
         Order.Free;
       end;
     end;
-  Result:= FFindings.ToArray;
+  Result:= if FKind = skiFinal then OnePerCause else FFindings.ToArray;
 end;
 
 function RunOrderWalk(const AStore: ISymbolStore; AKind: TSectionKind): TArray<TLintFinding>;

@@ -175,6 +175,7 @@ var
   W         : Integer;
   Findings  : TList<TLintFinding>;
   Seen      : TDictionary<string, Boolean>;
+  ByName    : TDictionary<string, Boolean>; { the reported pairs by unit name, line and length, whatever the folder }
 
   procedure AddToken(const N: TTSNode; const Src: TBytes; AFileI: Integer);  // dl:ok param-name-prefix@43cc -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
@@ -356,6 +357,14 @@ var
 
     { 2.11: two copies of one unit: duplicate-unit-on-search-path says it once for the whole file }
     if (Anchor.FileI <> Other.FileI) and SameText(ExtractFileName(AFiles[Anchor.FileI]), ExtractFileName(AFiles[Other.FileI])) then Exit;
+    { 2.13: a folder and its copy hold the same two units: the pair across the folders is the pair inside one of them once more.
+      The name, the line and the length on both sides must agree, so a second clone of two units stays a finding of its own. }
+    var Sides: TArray<string>:= [LowerCase(ExtractFileName(AFiles[Anchor.FileI])) + '|' + IntToStr(Anchor.Line),
+      LowerCase(ExtractFileName(AFiles[Other.FileI])) + '|' + IntToStr(Other.Line)];
+    if Sides[0] > Sides[1] then Sides:= [Sides[1], Sides[0]];
+    Key:= Sides[0] + '|' + Sides[1] + '|' + IntToStr(Len);
+    if ByName.ContainsKey(Key) then Exit;
+    ByName.Add(Key, True);
     F := Default(TLintFinding);
     F.RuleId    := 'duplicate-code';
     F.Severity  := 'info';
@@ -555,6 +564,7 @@ begin
   Interner := TDictionary<string, Integer>.Create;
   Findings := TList<TLintFinding>.Create;
   Seen     := TDictionary<string, Boolean>.Create;
+  ByName   := TDictionary<string, Boolean>.Create;
   try
     RoutineSeq := 0;
     for Fi := 0 to High(AFiles) do
@@ -573,6 +583,7 @@ begin
       end));
     Result := Findings.ToArray;
   finally
+    ByName.Free;
     Seen.Free;
     Findings.Free;
     Interner.Free;

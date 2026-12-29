@@ -16,6 +16,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `doc-drift`: a constructor comment that opens with "Creates ..." says enough; an exception that a library routine raises through a helper
   (`TFileStream.Create` and `EFCreateError`) counts as raised.
 - `object-leak` finds a leak it missed: a generic container (`TList<T>`) that is never freed, also when only its `Count` is handed to a routine.
+- `unit-missing-from-uses`: a name that a used unit declares under `{$IF NOT DECLARED(..)}` or in another branch this build leaves out is known.
+- `finalization-after-dependency`: three or more units that reach one variable through one routine are one finding that names the others; a Boolean flag is no finding.
+- `duplicate-code`: a folder and its copy no longer repeat a clone of two units.
+- `component-palette-icon`: silent when the unit names a resource file that is not there to be read. `writeln-in-gui-app`: `Write` inside `with TStreamWriter.Create(..) do` is the method.
 - `explain unused-public-symbol` says why methods of a class are not reported.
 
 ## v2.12.0 -- 2026-12-29
