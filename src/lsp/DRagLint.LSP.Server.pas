@@ -3814,7 +3814,7 @@ begin
   if not TLiveDocuments.Readable(APath) then Exit;
   var FromOverlay: Boolean;
   var Source: TBytes:= TLiveDocuments.ReadBytes(APath, FromOverlay);
-  if not FromOverlay then Source:= EnsureUtf8Bytes(Source);
+  if not FromOverlay then Source:= EnsureUtf8Bytes(Source, APath);
   var Tree: TTSTree:= IdentTreeFor(Source, APath);
   if (Tree = nil) or not TLocalScope.DeclarationAt(Tree.RootNode, Source, ALine0, ByteCol0Of(Source, ALine0, ACol0), Decl) then Exit;
   var Range: TJSONObject:= TJSONObject.Create;

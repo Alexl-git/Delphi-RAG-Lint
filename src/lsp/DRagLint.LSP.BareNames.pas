@@ -205,7 +205,7 @@ begin
   AClass:= '';
   var FromEditor: Boolean;
   var Source: TBytes:= TLiveDocuments.ReadBytes(FFile, FromEditor);
-  if not FromEditor then Source:= EnsureUtf8Bytes(Source);
+  if not FromEditor then Source:= EnsureUtf8Bytes(Source, FFile);
   var Tree: TTSTree:= ParseDelphiUtf8(Source, FFile);
   if Tree = nil then Exit;
   try
