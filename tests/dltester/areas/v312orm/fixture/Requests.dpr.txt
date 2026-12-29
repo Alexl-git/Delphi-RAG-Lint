@@ -1,0 +1,79 @@
+program Requests;
+
+{ RequestedNumber of uMicNextNumber: what a server answers to GEN=...
+  Requests.exe <fbclient.dll> <database file> <numbers.sql> }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, uMicStreamTypes, uMicThreadStorage, uMicNextNumber,
+  iUSUAL_SEQ, uUSUAL_SEQ, uUSUAL_SEQ_SERVER;
+
+var
+  Connection: TFDConnection;
+  LogRef: IABZLoggingSys;
+  Storage: IThreadStorage;
+  Failures: Integer;
+
+procedure Expect(pHolds: Boolean; const pWhat: string);
+begin
+  if pHolds then
+    Exit;
+  Inc(Failures);
+  Writeln('FAILED ', pWhat);
+end;
+
+procedure OpenDatabase;
+begin
+  var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+  Link.VendorLib:= ParamStr(1);
+  Connection:= TFDConnection.Create(nil);
+  Connection.LoginPrompt:= False;
+  Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+    'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=Create';
+  Connection.Open;
+  for var Statement: string in TFile.ReadAllText(ParamStr(3)).Split([';']) do
+    if Statement.Trim <> '' then
+      Connection.ExecSQL(Statement);
+  Storage:= TMicThreadStorage.Create(Connection);
+  LogRef:= TLastErrorLog.Create;
+end;
+procedure Refused(const pRequest, pReason: string);
+begin
+  try
+    Expect(False, 'accepted: ' + pRequest + ' = ' + RequestedNumber(Storage, pRequest).ToString);
+  except
+    on E: Exception do
+      Expect(E.Message.Contains(pReason), pRequest + ': ' + E.ClassName + ': ' + E.Message);
+  end;
+end;
+
+const
+  NOT_A_NAME = 'is neither a sequence nor TABLE.COLUMN';
+
+begin
+  try
+    OpenDatabase;
+    Expect(RequestedNumber(Storage, 'SEQ_ANY') = 500, 'a sequence');
+    Expect(RequestedNumber(Storage, 'seq_any') = 501, 'a sequence in small letters');
+    Expect(RequestedNumber(Storage, 'ID_STEPS.ID') = 100, 'an identity column');
+    Expect(RequestedNumber(Storage, 'ID_STEPS.ID') = 110, 'its step');
+    Expect(RequestedNumber(Storage, 'ID_BESIDE.SERIAL') = 1, 'an identity column that is no key');
+    Refused('ID_BESIDE.CODE', 'is no identity column');
+    Refused('USUAL_SEQ.ID', 'is no identity column');
+    Refused('NO_TABLE.ID', 'is no identity column');
+    for var Request: string in ['', '.', 'ID_STEPS.', '.ID', 'ID_STEPS.ID.', 'A.B.C', 'ID_STEPS..ID', 'ID STEPS.ID', 'SEQ_ANY;', '"SEQ_ANY"',
+      'ID_STEPS.ID'#10, 'SEQ_ANY'#10, 'SEQ-ANY', 'ID_STEPS.ID''', 'S'#$00C4'Q.ID'] do
+      Refused(Request, NOT_A_NAME);
+    Expect(RequestedNumber(Storage, 'SEQ_ANY') = 502, 'a refused request draws no number');
+    Expect(not Storage.Transaction.Active, 'no transaction stays open');
+    Storage:= nil;
+  except
+    on E: Exception do
+      Expect(False, E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(if Failures > 0 then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failures > 0);
+end.

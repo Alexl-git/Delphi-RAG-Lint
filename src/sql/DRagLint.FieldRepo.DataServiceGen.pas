@@ -572,6 +572,8 @@ begin
           pOut.Add('  stream form: ' + S);
         if C.FormKept then
           pOut.Add('  stream form: the older one (MStreams) is kept');
+        for S in C.NumberFixes do
+          pOut.Add('  NextID, ' + S);
         for S in C.UsesChanges do
           pOut.Add('  ' + S);
         for S in C.CallerFixes do

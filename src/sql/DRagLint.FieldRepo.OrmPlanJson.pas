@@ -75,7 +75,7 @@ end;
 /// <param name="pWithDiff">True adds "diff": the dry-run diff text (OrmChangeDiff, '' for an unchanged unit).</param>
 /// <returns>A new object (the caller owns it): "file", "kind" (new / changed / unchanged), "regions" (one
 /// {"id", "differing_lines"} per '&lt;id&gt;: &lt;n&gt;' entry of pChange.Regions), "uses" (pChange.UsesChanges), "caller_fixes"
-/// (pChange.CallerFixes, upgrade-orm-headers --fix-callers, 1.66) and,
+/// (pChange.CallerFixes, upgrade-orm-headers --fix-callers, 1.66), "number_fixes" (pChange.NumberFixes, 2.12; only when there is one) and,
 /// with pWithDiff, "diff".</returns>
 function OrmUnitJson(const pChange: TOrmFileChange; pWithDiff: Boolean): TJSONObject;
 var
@@ -117,6 +117,14 @@ begin
     Result.AddPair('stream_form', VForm);
     for VEntry in pChange.FormChanges do
       VForm.Add(VEntry);
+  end;
+  { 2.12: only a unit update-orm repairs has it }
+  if pChange.NumberFixes <> nil then
+  begin
+    var VNumbers: TJSONArray := TJSONArray.Create;
+    Result.AddPair('number_fixes', VNumbers);
+    for VEntry in pChange.NumberFixes do
+      VNumbers.Add(VEntry);
   end;
   if pChange.FormKept then
     Result.AddPair('stream_form_kept', TJSONBool.Create(True));

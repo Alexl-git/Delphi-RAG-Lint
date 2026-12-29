@@ -1,0 +1,157 @@
+unit uUSUAL_SEQ_SERVER;
+
+interface
+
+uses
+  System.Classes,
+  System.SysUtils,
+  FireDAC.Comp.Client,
+  iLoggingServiceP,
+  IuMicObject,
+  iUSUAL_SEQ;
+
+type
+  { a server unit as the generators wrote it up to 2.11 }
+  TDataService_USUAL_SEQ_SERVER = class(TInterfacedObject, IDataService<ImcUSUAL_SEQ>)
+  private
+    FThreadStorage: IThreadStorage;
+    FLog: IABZLoggingSys;
+    FContext: TLogContext;
+    QRYLoad: TFDQuery;
+    QRYSave: TFDCommand;
+    CmdNextID: TFDCommand;
+    fGenName: string;
+    FQueriesPrepared: Boolean;
+    procedure EnsureQueriesPrepared;
+  public
+    constructor Create(const pThreadStorage: IThreadStorage; const ALog: IABZLoggingSys);
+    destructor Destroy; override;
+    function GetThreadStorage: IThreadStorage;
+    procedure SetThreadStorage(const Value: IThreadStorage);
+    function NextID: Int64;
+    function Load(const Obj: ImcUSUAL_SEQ): Boolean;
+    function Save(const Obj: ImcUSUAL_SEQ): Boolean;
+    property ThreadStorage: IThreadStorage read GetThreadStorage write SetThreadStorage;
+  end;
+
+implementation
+
+uses
+  FireDAC.Stan.Error,
+  FireDAC.Stan.Param;
+
+constructor TDataService_USUAL_SEQ_SERVER.Create(const pThreadStorage: IThreadStorage; const ALog: IABZLoggingSys);
+begin
+  inherited Create;
+  FThreadStorage:= pThreadStorage;
+  FLog:= ALog;
+  fGenName:= 'GEN_USUAL_SEQ_ID';
+end;
+
+destructor TDataService_USUAL_SEQ_SERVER.Destroy;
+begin
+  QRYLoad.Free;
+  QRYSave.Free;
+  CmdNextID.Free;
+  inherited;
+end;
+
+procedure TDataService_USUAL_SEQ_SERVER.EnsureQueriesPrepared;
+begin
+  if FQueriesPrepared then Exit;
+  QRYLoad:= TFDQuery.Create(FThreadStorage.DataBase);
+  QRYLoad.Connection:= FThreadStorage.DataBase;
+  {$REGION 'DB-RAD 8A'}
+  QRYLoad.SQL.Add('SELECT ');
+  QRYLoad.SQL.Add('  ID AS ID,  NAME AS NAME');
+  QRYLoad.SQL.Add('FROM USUAL_SEQ');
+  QRYLoad.SQL.Add('  WHERE ( (ID = :ID)  )');
+  QRYLoad.Prepare;
+  {$ENDREGION 'DB-RAD 8A'}
+  QRYSave:= TFDCommand.Create(FThreadStorage.DataBase);
+  QRYSave.Connection:= FThreadStorage.DataBase;
+  {$REGION 'DB-RAD 9A'}
+  QRYSave.CommandText.Add('UPDATE OR INSERT INTO USUAL_SEQ');
+  QRYSave.CommandText.Add('  (ID, NAME)');
+  QRYSave.CommandText.Add('  VALUES (:ID, :NAME)');
+  QRYSave.Prepare;
+  {$ENDREGION 'DB-RAD 9A'}
+  CmdNextID:= TFDCommand.Create(FThreadStorage.DataBase);
+  CmdNextID.Connection:= FThreadStorage.DataBase;
+  if fGenName.Trim <> '' then begin CmdNextID.CommandText.Text:= Format('SELECT NEXT VALUE FOR %s FROM RDB$DATABASE', [fGenName]); CmdNextID.Prepare; end;
+  FQueriesPrepared:= True;
+end;
+
+function TDataService_USUAL_SEQ_SERVER.Load(const Obj: ImcUSUAL_SEQ): Boolean;
+begin
+  EnsureQueriesPrepared;
+  QRYLoad.ParamByName('ID').AsLargeInt:= Obj.ID;
+  QRYLoad.Open;
+  Result:= QRYLoad.RecordCount > 0;
+  QRYLoad.Close;
+end;
+
+function TDataService_USUAL_SEQ_SERVER.Save(const Obj: ImcUSUAL_SEQ): Boolean;
+begin
+  EnsureQueriesPrepared;
+  FThreadStorage.UpdateTransaction.StartTransaction;
+  try
+    if Obj.ID <= 0 then Obj.ID:= NextID;
+    QRYSave.Params[0].AsLargeInt:= Obj.ID;
+    QRYSave.Params[1].AsString:= Obj.NAME;
+    QRYSave.Execute;
+    Result:= QRYSave.RowsAffected = 1;
+    FThreadStorage.UpdateTransaction.Commit;
+  except
+    FThreadStorage.UpdateTransaction.Rollback;
+    raise;
+  end;
+end;
+
+function TDataService_USUAL_SEQ_SERVER.GetThreadStorage: IThreadStorage;
+begin
+  Result:= FThreadStorage;
+end;
+
+function TDataService_USUAL_SEQ_SERVER.NextID: Int64; // 1
+var
+  WasTransactionActive: Boolean;
+begin
+  Result:= 0;
+  EnsureQueriesPrepared;
+  if CmdNextID.CommandText.Text.Trim = '' then Exit;
+  FContext:= TLogContext.ForDB('USUAL_SEQ', CmdNextID.CommandText.Text); // 1
+  // 1. Ensure we have a transaction context
+  WasTransactionActive:= FThreadStorage.Transaction.Active;
+  if not WasTransactionActive then FThreadStorage.Transaction.StartTransaction;
+  try
+    try
+      CmdNextID.Open; // 2. Execute the prepared command
+      Result:= CmdNextID.Define.Rows[0].GetData(0); // 3. Direct engine access for maximum speed
+    finally
+      CmdNextID.Close; // 4. Always close the result set cursor to allow reuse of the command
+    end;
+    if not WasTransactionActive then // 5. If we started the transaction just for this, we should close it.
+      FThreadStorage.Transaction.Commit;
+  except
+    on E: EFDException do
+    begin
+      if not WasTransactionActive and FThreadStorage.Transaction.Active then FThreadStorage.Transaction.Rollback;
+      FLog.LogException(E, 'NextID Error: ' + E.FDObjName + ' : ', FContext);
+      raise;
+    end;
+    on E: Exception do
+    begin
+      if not WasTransactionActive and FThreadStorage.Transaction.Active then FThreadStorage.Transaction.Rollback;
+      FLog.LogException(E, 'NextID Error:', FContext);
+      raise;
+    end;
+  end; // try
+end;
+
+procedure TDataService_USUAL_SEQ_SERVER.SetThreadStorage(const Value: IThreadStorage);
+begin
+  FThreadStorage:= Value;
+end;
+
+end.
