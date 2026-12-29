@@ -21,6 +21,25 @@
       "usage": "drag-lint lsp --db <file.sqlite> (LSP stdio server) [--stdio] [--parent-pid <n>] [--clientProcessId <n>] [--target-compiler <ver|auto>]",
       "flags": [
         {
+          "name": "--build-config",
+          "arg": "<Release|Debug|name>",
+          "summary": "build configuration whose defines and paths are used when a file is parsed; default: the active one of the project."
+        },
+        {
+          "name": "--force32",
+          "summary": "check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit."
+        },
+        {
+          "name": "--library-db",
+          "arg": "<db>",
+          "summary": "the index of the platform library to use instead of the one the settings name; none = no library."
+        },
+        {
+          "name": "--size-guard-mb",
+          "arg": "<N>",
+          "summary": "the size in MB from which that warning comes."
+        },
+        {
           "name": "--db",
           "arg": "<file.sqlite>"
         },

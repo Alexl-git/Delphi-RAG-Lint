@@ -21,6 +21,11 @@
       "usage": "drag-lint helpers-of <T> [--json] --db <db> - list record/class helper edges targeting type T anywhere in the index",
       "flags": [
         {
+          "name": "--name",
+          "arg": "<TypeName>",
+          "summary": "the type, when it is not given as the first argument."
+        },
+        {
           "name": "--json",
           "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },

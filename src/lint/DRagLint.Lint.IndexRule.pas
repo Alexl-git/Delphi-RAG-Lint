@@ -4,8 +4,8 @@ unit DRagLint.Lint.IndexRule;
 /// <remarks>A rule is a file *.dlrule.json (DRagLint.Lint.IndexRuleFile). They are read from the folder _D-RAG\rules of the
 /// project and from the rules folder of the run (--rules-dir, else the one beside the engine). A rule of the project replaces
 /// one of the rules folder with the same id, so a sample is changed by copying it. An id that drag-lint uses itself is refused.
-/// The rules of a project run only when the user has allowed its folder (DRagLint.Lint.IndexRuleTrust); until then they are listed,
-/// they replace nothing, and a run that wants one says that it did not run.</remarks>
+/// A rule of a project runs only when the user has allowed it as it is now (DRagLint.Lint.IndexRuleTrust); until then it is listed,
+/// it replaces nothing, and a run that wants it says that it did not run.</remarks>
 
 interface
 
@@ -34,8 +34,8 @@ type
     /// <summary>The rules of the last UseFolders that may run, broken ones included.</summary>
     /// <returns>Those of the project first.</returns>
     class function All: TArray<TIndexRule>; static;
-    /// <summary>The rules of the project of the last UseFolders that the user has not allowed.</summary>
-    /// <returns>All of them, or none.</returns>
+    /// <summary>The rules of the project of the last UseFolders that the user has not allowed as they are now.</summary>
+    /// <returns>New and changed ones, or all when the user has allowed none.</returns>
     class function NotAllowed: TArray<TIndexRule>; static;
     /// <summary>Why a rule cannot be used although its file is in order.</summary>
     /// <param name="pRule">The rule.</param>
@@ -93,6 +93,7 @@ var
   GLock : TCriticalSection;
   GRules: TArray<TIndexRule>;
   GNotAllowed: TArray<TIndexRule>;
+  GSomeAllowed: Boolean; { the user has allowed other rules of that folder, or other versions of these }
 
 { A broken file without a usable id is known by its file name, which is no rule id. }
 function HasRuleId(const pRule: TIndexRule): Boolean;
@@ -138,44 +139,46 @@ class procedure TIndexRuleSet.UseFolders(const pProjectFolder, pRulesFolder: str
 begin
   var Rules: TArray<TIndexRule>:= nil;
   var Blocked: TArray<TIndexRule>:= nil;
+  var Answer: TIndexRuleAnswer:= TIndexRuleTrust.AnswerFor(pProjectFolder);
   var Rows: TArray<TRuleInfo>:= nil;
   var Known: TDictionary<string, string>:= TDictionary<string, string>.Create; { id -> its folder }
   try
-    var IsAllowed: Boolean:= SameText(pProjectFolder, pRulesFolder) or TIndexRuleTrust.IsAllowed(pProjectFolder);
-    var Folders: TArray<string>:= [pProjectFolder];
-    if not SameText(pProjectFolder, pRulesFolder) then
-      if IsAllowed then Folders:= [pProjectFolder, pRulesFolder]
-      else Folders:= [pRulesFolder, pProjectFolder]; { what may not run replaces no other rule }
-    for var Folder: string in Folders do
-      for var Loaded: TIndexRule in TIndexRuleFile.ReadFolder(Folder) do
+    var Mine: TArray<TIndexRule>:= nil;
+    var IsOneFolder: Boolean:= SameText(pProjectFolder, pRulesFolder);
+    for var Rule: TIndexRule in TIndexRuleFile.ReadFolder(pProjectFolder) do
+      if IsOneFolder or Answer.Covers(Rule) then Mine:= Mine + [Rule] else Blocked:= Blocked + [Rule];
+    var MayRun: TArray<TIndexRule>:= Mine;
+    if not IsOneFolder then MayRun:= MayRun + TIndexRuleFile.ReadFolder(pRulesFolder);
+    var Loaded: TArray<TIndexRule>:= MayRun + Blocked; { what may not run comes last: it replaces no other rule }
+    for var I: Integer:= 0 to High(Loaded) do
+    begin
+      var Rule: TIndexRule:= Loaded[I];
+      var IsBlocked: Boolean:= I >= Length(MayRun);
+      var Folder: string:= ExtractFileDir(Rule.FileName);
+      var FirstFolder: string;
+      var Why: string:= Conflict(Rule, pRulesFolder);
+      if (Why = '') and Known.TryGetValue(Rule.Id, FirstFolder) then
       begin
-        var Rule: TIndexRule:= Loaded;
-        var IsBlocked: Boolean:= not IsAllowed and SameText(Folder, pProjectFolder);
-        if IsBlocked then Blocked:= Blocked + [Rule];
-        var FirstFolder: string;
-        var Why: string:= Conflict(Rule, pRulesFolder);
-        if (Why = '') and Known.TryGetValue(Rule.Id, FirstFolder) then
-        begin
-          if not SameText(FirstFolder, Folder) then Continue; { the rule of the project replaces this one }
-          Why:= Format('the id "%s" is used by another rule of this folder', [Rule.Id]);
-        end;
-        if Why <> '' then
-        begin
-          Rule.Problem:= Why;
-          Rule.Id:= ExtractFileName(Rule.FileName); { must not answer for the other rule }
-        end;
-        if not IsBlocked then Rules:= Rules + [Rule];
-        if not HasRuleId(Rule) then Continue;
-        Known.Add(Rule.Id, Folder);
-        var Row: TRuleInfo:= Default(TRuleInfo);
-        Row.Id:= Rule.Id;
-        Row.Category:= Rule.Category;
-        Row.Title:= if Rule.Title <> '' then Rule.Title else Rule.Problem;
-        Row.DefaultSeverity:= Rule.Severity;
-        Row.Source:= INDEX_RULE_SOURCE;
-        Row.DefaultEnabled:= Rule.Enabled;
-        Rows:= Rows + [Row];
+        if not SameText(FirstFolder, Folder) then Continue; { the rule of the project replaces this one }
+        Why:= Format('the id "%s" is used by another rule of this folder', [Rule.Id]);
       end;
+      if Why <> '' then
+      begin
+        Rule.Problem:= Why;
+        Rule.Id:= ExtractFileName(Rule.FileName); { must not answer for the other rule }
+      end;
+      if not IsBlocked then Rules:= Rules + [Rule];
+      if not HasRuleId(Rule) then Continue;
+      Known.Add(Rule.Id, Folder);
+      var Row: TRuleInfo:= Default(TRuleInfo);
+      Row.Id:= Rule.Id;
+      Row.Category:= Rule.Category;
+      Row.Title:= if Rule.Title <> '' then Rule.Title else Rule.Problem;
+      Row.DefaultSeverity:= Rule.Severity;
+      Row.Source:= INDEX_RULE_SOURCE;
+      Row.DefaultEnabled:= Rule.Enabled;
+      Rows:= Rows + [Row];
+    end;
   finally
     Known.Free;
   end;
@@ -184,6 +187,7 @@ begin
   try
     GRules:= Rules;
     GNotAllowed:= Blocked;
+    GSomeAllowed:= Answer.Digests <> nil;
   finally
     GLock.Leave;
   end;
@@ -258,7 +262,9 @@ begin
   if Length(Ids) = 0 then Exit;
   var Folder: string:= ExtractFileDir(Blocked[0].FileName);
   NoteRuleNotice(NOTICE_INDEX_RULES_NOT_ALLOWED, Ids[0], Blocked[0].FileName,
-    Format('%d rule(s) that came with the project did not run: %s is not allowed on this machine. Read the files, then allow them once: drag-lint rule-allow "%s"',
+    if GSomeAllowed then Format('%d rule(s) of the project did not run, because they are new or changed since you allowed the others: %s. Read the files in %s, then allow them: drag-lint rule-allow "%s"',
+      [Length(Ids), string.Join(', ', Ids), Folder, Folder])
+    else Format('%d rule(s) that came with the project did not run: %s is not allowed on this machine. Read the files, then allow them: drag-lint rule-allow "%s"',
       [Length(Ids), Folder, Folder]), {AHarmless=}False);
 end;
 

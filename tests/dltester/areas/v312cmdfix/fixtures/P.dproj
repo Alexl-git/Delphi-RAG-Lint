@@ -1,0 +1,6 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup><MainSource>P.dpr</MainSource><Base>True</Base><Config Condition="'$(Config)'==''">Debug</Config><Platform Condition="'$(Platform)'==''">Win32</Platform><ProjectVersion>20.1</ProjectVersion><FrameworkType>None</FrameworkType><AppType>Console</AppType></PropertyGroup>
+  <PropertyGroup><DCC_Namespace>System;Winapi</DCC_Namespace><DCC_ExeOutput>.</DCC_ExeOutput></PropertyGroup>
+  <ItemGroup><DelphiCompile Include="P.dpr"><MainSource>MainSource</MainSource></DelphiCompile><DCCReference Include="uAttr.pas"/></ItemGroup>
+  <Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')"/>
+</Project>

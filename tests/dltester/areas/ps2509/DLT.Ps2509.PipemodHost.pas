@@ -72,6 +72,7 @@ const
   FAKE_FAULT_OLD = '{"module_version":"0.9.0-old"}';
   FAKE_FAULT_PROTOCOL = '{"protocol":"future"}';
   FAKE_FAULT_NOISE = '{"stdout_noise":true}';
+  FAKE_FAULT_SLOW = '{"hello_ms":7000}'; { longer than the 5 s of 2.11 }
   HOST_WAIT_MS = 60000;
   POLL_MS = 200;
   SETTLE_MS = 10000;
@@ -81,9 +82,9 @@ const
   BITNESS_64 = 64;
   ALLTYPES_ROWS_BEFORE_DIE = 21;
   NOKEY_COLS = 2;
-  H_ID: array[0..42] of string = (
+  H_ID: array[0..43] of string = (
     'H-HELP.1', 'H-HELP.2', 'H-HELP.3', 'H-HELP.4',
-    'H-MOD.1', 'H-MOD.2', 'H-MOD.3', 'H-MOD.4', 'H-MOD.5', 'H-MOD.6', 'H-MOD.7', 'H-MOD.8', 'H-MOD.9',
+    'H-MOD.1', 'H-MOD.2', 'H-MOD.3', 'H-MOD.4', 'H-MOD.5', 'H-MOD.6', 'H-MOD.7', 'H-MOD.8', 'H-MOD.9', 'H-MOD.10',
     'H-LIST.1', 'H-LIST.2', 'H-LIST.3',
     'H-CRED.1', 'H-CRED.2', 'H-CRED.3',
     'H-DRY.1', 'H-DRY.2', 'H-DRY.3',
@@ -230,6 +231,9 @@ begin
   FKit.SetFaults(FAKE_FAULT_NOISE);
   var R8: TDLProcResult:= FKit.Run(['data', 'probe', '--kind', 'fake']);
   FRec.Add('H-MOD.9', (R8.ExitCode = EXIT_USAGE) and Rx(R8.StdErr, 'E_PROTOCOL'), Detail(R8));  // dl:ok string-equality-comparison@7120 -- REVIEWED 2026-12-23 PS25-09: exact case-significant compare of a protocol / journal / JSON token or an empty check; SameText would accept a wrong-case token
+  FKit.SetFaults(FAKE_FAULT_SLOW);
+  var R9: TDLProcResult:= FKit.Run(['data', 'probe', '--kind', 'fake']);
+  FRec.Add('H-MOD.10', (R9.ExitCode = 0) and Rx(R9.StdOut, 'probe fake OK'), 'a module that starts slowly is waited for: ' + Detail(R9));
   FKit.SetFaults('');
 end;
 

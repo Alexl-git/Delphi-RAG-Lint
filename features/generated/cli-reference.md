@@ -302,6 +302,28 @@ drag-lint check-ast <file> [--profile <name>] [--db PATH] [--library-db <lib.sql
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--apply` |  | write the change (with --fix); without it the command prints what it would do and touches nothing. |  |
+| `--baseline` | `<file.json>` | leave out the findings this file holds; only new ones are reported. |  |
+| `--compile-gate` |  | with --fix: compile the project after the edit and take the edit back when it breaks the build. |  |
+| `--counterpart-db` | `<db>` | the index of the other side (client or server, tests or main code), asked whether a symbol is used there. |  |
+| `--diff` |  | with --fix: print the edits as a unified diff; nothing is written. |  |
+| `--disable` | `<id,id>` | comma list of rule ids switched off for this run. |  |
+| `--fail-on` | `<level>` | exit nonzero only for a finding of at least error, warning, info or hint; none: always 0. |  |
+| `--fix` |  | apply the fixes a rule can compute itself; with --apply they are written. |  |
+| `--fix-line` | `<L>` | line number of the finding to fix (with --fix-rule). |  |
+| `--fix-naming` |  | accepted and ignored since 1.37.0: --fix does the renames. |  |
+| `--fix-rule` | `<id>` | the id of the rule whose finding is fixed (with --fix-line). |  |
+| `--labels` |  | print the label of the rule (the short text) in front of each message. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--no-compile-gate` |  | with --fix: skip that compile check; the result is then unverified. |  |
+| `--no-seealso` |  | managed doc comments without the seealso lines. |  |
+| `--notices-file` | `<path>` | write the run notices as a JSON array of rows with kind notice, even when empty. |  |
+| `--notices-in-findings` |  | put the notice rows back into the --json findings array, as 2.3 did. |  |
+| `--seealso` |  | accepted and does nothing: seealso lines are the default. |  |
+| `--stand-in-for` | `<realpath>` | the real path of the file when the text being linted is a temporary copy. |  |
+| `--taint-profile` | `strict\|desktop` | the taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names. |  |
+| `--write-baseline` | `<file.json>` | record the findings of this run as the baseline and exit 0. |  |
+| `--quiet` |  | no progress lines on stderr. |  |
 | `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--rule` | `<id>` | rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules. |  |
 | `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
@@ -461,6 +483,7 @@ drag-lint compile-check <target.dproj|.pas> [--project <X.dproj>] [--db PATH] [-
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--qname` | `<path>` | the file, when no path is given as the first argument. |  |
 | `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
@@ -559,6 +582,7 @@ drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--no-to-persistent` |  | go on above TPersistent, up to TObject. |  |
 | `--from` | `<FromType>` | the start of the operation: the old name, the source symbol or the start point of a path, as the verb states. |  |
 | `--to` | `<ToType>` | the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states. |  |
 | `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
@@ -583,6 +607,7 @@ drag-lint convert-validate --rules <file> [--from <FromType>] [--to <ToType>] [-
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--no-to-persistent` |  | go on above TPersistent, up to TObject. |  |
 | `--rules` | `<file>` | conversion rules file (JSON catalogue of component mappings); default: the shipped convrules. |  |
 | `--from` | `<FromType>` | the start of the operation: the old name, the source symbol or the start point of a path, as the verb states. |  |
 | `--to` | `<ToType>` | the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states. |  |
@@ -936,6 +961,11 @@ drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--base-dir` | `<repoRoot>` | the repository that --since asks. |  |
+| `--no-seealso` |  | managed doc comments without the seealso lines. |  |
+| `--seealso` |  | accepted and does nothing: seealso lines are the default. |  |
+| `--since` |  | write a since date from git or hg; without a repository none is written. |  |
+| `--strip` |  | remove the generated documentation instead of writing it. |  |
 | `--stubs` |  | also write documentation stubs for symbols that have none. |  |
 | `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
@@ -1005,6 +1035,7 @@ drag-lint exceptions-sync [--profile <name>] [--db <file.sqlite>] [--config <lin
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--format` | `json` | the same as --json. |  |
 | `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--config` | `<lint.json>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
 | `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
@@ -1402,6 +1433,7 @@ drag-lint format <file> [--yadf-path PATH] [--dry-run] [--diff] (rewrites the fi
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--qname` | `<path>` | the file, when no path is given as the first argument. |  |
 | `--yadf-path` | `PATH` | path of the YADF formatter used for the formatting. |  |
 | `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
 | `--diff` |  | print a diff of the changes instead of writing them. |  |
@@ -1606,6 +1638,7 @@ drag-lint helpers-of <T> [--json] --db <db> - list record/class helper edges tar
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--name` | `<TypeName>` | the type, when it is not given as the first argument. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
@@ -1642,6 +1675,7 @@ drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status]
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--format` | `json` | the same as --json. |  |
 | `--seconds` | `N` | how long, in seconds, the setting holds. |  |
 | `--owner` | `NAME` | name the suspension is held for. |  |
 | `--resume` |  | resume the earlier suspension of the IDE plugin's index runs. |  |
@@ -1752,6 +1786,8 @@ drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line end
 | `--exclude` |  |  |  |
 | `--exclude-under` |  |  |  |
 | `--include-only` |  |  |  |
+| `--force32` |  | check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit. |  |
+| `--size-guard-mb` | `<N>` | the size in MB from which that warning comes. |  |
 | `--jobs` | `<n>` | number of parallel jobs. |  |
 | `--no-preprocess` |  | parse the file as written, without evaluating {$IFDEF} / {$IF} branches. |  |
 | `--scan-libraries-win` |  | scan the Win32 and Win64 library and browsing paths of the install. |  |
@@ -1813,6 +1849,7 @@ drag-lint info [--json] [--db <file.sqlite>]... (engine self-info: product/extra
 | --- | --- | --- | --- |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--format` | `json` | the same as --json. |  |
 
 Described in:
 
@@ -2242,6 +2279,28 @@ drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--pr
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--apply` |  | write the change (with --fix); without it the command prints what it would do and touches nothing. |  |
+| `--baseline` | `<file.json>` | leave out the findings this file holds; only new ones are reported. |  |
+| `--compile-gate` |  | with --fix: compile the project after the edit and take the edit back when it breaks the build. |  |
+| `--counterpart-db` | `<db>` | the index of the other side (client or server, tests or main code), asked whether a symbol is used there. |  |
+| `--diff` |  | with --fix: print the edits as a unified diff; nothing is written. |  |
+| `--disable` | `<id,id>` | comma list of rule ids switched off for this run. |  |
+| `--fail-on` | `<level>` | exit nonzero only for a finding of at least error, warning, info or hint; none: always 0. |  |
+| `--fix` |  | apply the fixes a rule can compute itself; with --apply they are written. |  |
+| `--fix-line` | `<L>` | line number of the finding to fix (with --fix-rule). |  |
+| `--fix-naming` |  | accepted and ignored since 1.37.0: --fix does the renames. |  |
+| `--fix-rule` | `<id>` | the id of the rule whose finding is fixed (with --fix-line). |  |
+| `--labels` |  | print the label of the rule (the short text) in front of each message. |  |
+| `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
+| `--no-compile-gate` |  | with --fix: skip that compile check; the result is then unverified. |  |
+| `--no-seealso` |  | managed doc comments without the seealso lines. |  |
+| `--notices-file` | `<path>` | write the run notices as a JSON array of rows with kind notice, even when empty. |  |
+| `--notices-in-findings` |  | put the notice rows back into the --json findings array, as 2.3 did. |  |
+| `--seealso` |  | accepted and does nothing: seealso lines are the default. |  |
+| `--stand-in-for` | `<realpath>` | the real path of the file when the text being linted is a temporary copy. |  |
+| `--taint-profile` | `strict\|desktop` | the taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names. |  |
+| `--write-baseline` | `<file.json>` | record the findings of this run as the baseline and exit 0. |  |
+| `--shared-db` | `<db>` | another project index, repeatable, asked for uses of a shared unit; none asks no other. |  |
 | `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--rule` |  | rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules. |  |
 | `--layers` | `<f.json>` | JSON file describing the architecture layers. |  |
@@ -2289,6 +2348,10 @@ drag-lint lsp --db <file.sqlite> [--no-exception-facts]
 | --- | --- | --- | --- |
 | `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--no-exception-facts` |  | skip the exception facts. |  |
+| `--build-config` | `<Release\|Debug\|name>` | build configuration whose defines and paths are used when a file is parsed; default: the active one of the project. |  |
+| `--force32` |  | check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit. |  |
+| `--library-db` | `<db>` | the index of the platform library to use instead of the one the settings name; none = no library. |  |
+| `--size-guard-mb` | `<N>` | the size in MB from which that warning comes. |  |
 | `--stdio` |  | talk the language server protocol on stdin and stdout. |  |
 | `--clientProcessId` |  | process id of the editor; the server stops when it exits. |  |
 | `--proxy` |  |  |  |
@@ -2642,6 +2705,7 @@ drag-lint project-context --project <x.dproj|x.dpr> [--platform P] [--config C] 
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--format` | `json` | the same as --json. |  |
 | `--project` | `<x.dproj\|x.dpr>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--platform` | `P` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--config` | `C` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
@@ -2683,7 +2747,7 @@ drag-lint proptree --qname <X> [--depth N] [--rules <file>] [--progress-interval
 | `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
 | `--rules` | `<file>` | conversion rules file (JSON catalogue of component mappings); default: the shipped convrules. |  |
 | `--progress-interval` | `S` | seconds between two progress lines. |  |
-| `--no-to-persistent` |  | do not convert to persistent components. |  |
+| `--no-to-persistent` |  | go on above TPersistent, up to TObject. |  |
 | `--refs-as-leaves` |  | draw references to other components as leaves instead of expanding them. |  |
 | `--no-write-back` |  | do not write the result back to the source file. |  |
 | `--min-visibility` |  | lowest visibility included: published or public. |  |
@@ -2774,6 +2838,9 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 | `--candidates` |  | list likely protocols, with the evidence and the line for the manifest, instead of links; not with --qname, --name or --only. |  |
 | `--platform` | `win32\|win64` | the platform of a .groupproj member. |  |
 | `--config` | `<manifest>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
+| `--force32` |  | check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit. |  |
+| `--format` | `json` | the same as --json. |  |
+| `--size-guard-mb` | `<N>` | the size in MB from which that warning comes. |  |
 | `--calls-only` |  | list calls only: leave out sites that only take the routine's address (also .dfm event and component bindings, and [callback] rows under --resolved). |  |
 | `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
 | `--context` | `N` | number of context lines shown around each hit. |  |
@@ -2856,6 +2923,7 @@ drag-lint refresh-findings --project <X.dproj> [--db <db>] [--full] [--json] (re
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--format` | `json` | the same as --json. |  |
 | `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--full` |  | do the complete job instead of the incremental one (slower, ignores cached results). |  |
@@ -3170,6 +3238,7 @@ drag-lint resolve-dbs [--platform win32|win64]   (library-<Platform>-<Compiler>.
 | `--platform` |  | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--config` | `<path>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--format` | `json` | the same as --json. |  |
 | `--repo` | `<file>` | the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes. |  |
 | `--in` | `<file.pas>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
 | `--project` | `<file.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
@@ -3231,7 +3300,7 @@ Described in [routine-history](../../docs/wiki/routine-history.md).
 Turns one read-only SELECT on the index into a lint rule of your own, with id, title and severity.
 
 ```text
-drag-lint rule-allow <project folder>\_D-RAG\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json] (lets the rules of your own that lie in this folder run on this machine: rules that came with a project do not run before that; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)
+drag-lint rule-allow <project folder>\_D-RAG\rules | <folder>\<id>.dlrule.json | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json] (lets the rules of your own that lie in this folder, or the one that is named, run on this machine: rules that came with a project do not run before that, and one that is added or changed later needs a new yes; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -3384,6 +3453,8 @@ drag-lint serve --db <file.sqlite> [--json] (MCP stdio server)
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--force32` |  | check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit. |  |
+| `--size-guard-mb` | `<N>` | the size in MB from which that warning comes. |  |
 | `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
@@ -3418,6 +3489,7 @@ drag-lint shared-unit --in <file.pas> [--add-project <name> ...] [--apply] [--js
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--format` | `json` | the same as --json. |  |
 | `--in` | `<file.pas>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
 | `--add-project` | `<name>` | add this project to the shared unit. |  |
 | `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
@@ -3757,6 +3829,7 @@ drag-lint uses-fix <unit.pas> --project <dproj> --db <file.sqlite> [--platform w
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--library-db` | `<db>` | the index of the platform library to use instead of the one the settings name; none = no library. |  |
 | `--project` | `<dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--platform` |  | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
@@ -3861,6 +3934,7 @@ drag-lint wiki --term "<phrase>" | --list | --check [--json] [--db <file.sqlite>
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--format` | `json` | the same as --json. |  |
 | `--term` |  |  |  |
 | `--list` |  |  |  |
 | `--check` |  |  |  |

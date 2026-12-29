@@ -89,7 +89,6 @@ begin
   FDb:= FFx.P('src\_D-RAG\p.sqlite');
   TDirectory.CreateDirectory(FFx.P('src\_D-RAG'));
   PutRule(RULE_FILE, Format(RULE, ['true']));
-  Assert.AreEqual(0, FFx.Run(['rule-allow', FFx.P('src\_D-RAG\rules')]).Code, 'the user allows the rules of the project');
   var Ran: TC4Res:= FFx.Index(FFx.P('src'), FDb);
   Assert.AreEqual(0, Ran.Code, Ran.Out);
 end;
@@ -103,6 +102,8 @@ end;
 procedure TDLV290IndexRuleLintTest.PutRule(const pName, pJson: string);
 begin
   FFx.Put(pName, pJson);
+  if pName.StartsWith('src\') then
+    Assert.AreEqual(0, FFx.Run(['rule-allow', FFx.P('src\_D-RAG\rules')]).Code, 'the user allows the rules of the project as they are now');
 end;
 
 function TDLV290IndexRuleLintTest.LintAll(const pMore: array of string): TC4Res;

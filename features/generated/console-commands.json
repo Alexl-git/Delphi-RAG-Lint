@@ -2302,7 +2302,7 @@
       "about": "Reads or extends the dl:shared marker on a unit, recording which projects share it",
       "wikiPage": "shared-unit",
       "usage": "shared-unit --in <file.pas> [--add-project <name> ...] [--apply] [--json]",
-      "summary": "(read/extend the dl:shared marker; dry-run without --apply)",
+      "summary": "(read/extend the dl:shared marker; dry-run without --apply)\nfurther options:\n--format json   the same as --json.",
       "params": [
         {
           "name": "--in",
@@ -2401,7 +2401,7 @@
       "about": "Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol",
       "wikiPage": "lint-project",
       "usage": "lint-project",
-      "summary": ": one stderr line per phase before it starts (project-rules, interface-reference-cycle, used-unit-not-resolvable, missing-doc, doc-drift, report), as 'lint-project: <phase>'; a large index runs minutes, so silence is not a hang; --quiet, --json and --format sarif suppress them",
+      "summary": ": one stderr line per phase before it starts (project-rules, interface-reference-cycle, used-unit-not-resolvable, missing-doc, doc-drift, report), as 'lint-project: <phase>'; a large index runs minutes, so silence is not a hang; --quiet, --json and --format sarif suppress them\nfurther options:\n--apply   write the change (with --fix); without it the command prints what it would do and touches nothing.\n--baseline <file.json>   leave out the findings this file holds; only new ones are reported.\n--compile-gate   with --fix: compile the project after the edit and take the edit back when it breaks the build.\n--counterpart-db <db>   the index of the other side (client or server, tests or main code), asked whether a symbol is used there.\n--diff   with --fix: print the edits as a unified diff; nothing is written.\n--disable <id,id>   comma list of rule ids switched off for this run.\n--fail-on <level>   exit nonzero only for a finding of at least error, warning, info or hint; none: always 0.\n--fix   apply the fixes a rule can compute itself; with --apply they are written.\n--fix-line <L>   line number of the finding to fix (with --fix-rule).\n--fix-naming   accepted and ignored since 1.37.0: --fix does the renames.\n--fix-rule <id>   the id of the rule whose finding is fixed (with --fix-line).\n--labels   print the label of the rule (the short text) in front of each message.\n--no-backup   do not keep a .bak copy of a file the command rewrites (use only under version control).\n--no-compile-gate   with --fix: skip that compile check; the result is then unverified.\n--no-seealso   managed doc comments without the seealso lines.\n--notices-file <path>   write the run notices as a JSON array of rows with kind notice, even when empty.\n--notices-in-findings   put the notice rows back into the --json findings array, as 2.3 did.\n--seealso   accepted and does nothing: seealso lines are the default.\n--stand-in-for <realpath>   the real path of the file when the text being linted is a temporary copy.\n--taint-profile strict|desktop   the taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names.\n--write-baseline <file.json>   record the findings of this run as the baseline and exit 0.\n--shared-db <db>   another project index, repeatable, asked for uses of a shared unit; none asks no other.",
       "params": []
     },
     {
@@ -2610,7 +2610,7 @@
       "about": "Declare one exception class per distinct raise Exception.Create message, then rewrite the raise sites",
       "wikiPage": "Features",
       "usage": "exceptions-sync [--profile <name>] [--db <file.sqlite>] [--config <lint.json>] [--apply] [--json]",
-      "summary": "(materialise the project's derived exception classes)\nHarvests every bare `raise Exception.Create('literal')` in the project and declares one class per\nDISTINCT message inside a drag-lint:auto managed block in the exceptions unit. DRY RUN WITHOUT --apply.\nOpt in with an \"exceptions\" block in drag-lint-lint.json -- an empty one is enough; key \"unit\" names\nthe unit (default uExceptionDefinitions, created if absent) and key \"root\" the ancestor (default Exception).\nEach declaration carries its message in a same-line // comment, and THAT COMMENT IS THE KEY: rename a\ngenerated class freely, but edit its comment and the next run adds a second class for the old message.\nIt is a VERB and not a --fix because its input is project-wide and its output is one file; the CALL-SITE\nrewrite is the fix-it half and lives on `lint <file> --fix --fix-rule raise-bare-exception [--apply]`.",
+      "summary": "(materialise the project's derived exception classes)\nHarvests every bare `raise Exception.Create('literal')` in the project and declares one class per\nDISTINCT message inside a drag-lint:auto managed block in the exceptions unit. DRY RUN WITHOUT --apply.\nOpt in with an \"exceptions\" block in drag-lint-lint.json -- an empty one is enough; key \"unit\" names\nthe unit (default uExceptionDefinitions, created if absent) and key \"root\" the ancestor (default Exception).\nEach declaration carries its message in a same-line // comment, and THAT COMMENT IS THE KEY: rename a\ngenerated class freely, but edit its comment and the next run adds a second class for the old message.\nIt is a VERB and not a --fix because its input is project-wide and its output is one file; the CALL-SITE\nrewrite is the fix-it half and lives on `lint <file> --fix --fix-rule raise-bare-exception [--apply]`.\nfurther options:\n--format json   the same as --json.",
       "params": [
         {
           "name": "--profile",
@@ -2652,7 +2652,7 @@
       "about": "Starts the MCP (Model Context Protocol) stdio server, for AI clients such as Claude or Cursor to query a drag-lint index",
       "wikiPage": "serve",
       "usage": "serve --db <file.sqlite> [--json]",
-      "summary": "(MCP stdio server; --db repeatable, every one is opened; none = project + every library section)",
+      "summary": "(MCP stdio server; --db repeatable, every one is opened; none = project + every library section)\nfurther options:\n--force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.\n--size-guard-mb <N>   the size in MB from which that warning comes.",
       "writes": true,
       "params": [
         {
@@ -4045,7 +4045,7 @@
       "about": "Asks a running drag-lint Delphi IDE plugin not to respawn its drag-lint.exe child processes for a while -- and to drop the running one on its next request",
       "wikiPage": "ide-release",
       "usage": "ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json]",
-      "summary": "(writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- drag-lint shutdown --all --wait 30 stops the engines that run. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)",
+      "summary": "(writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- drag-lint shutdown --all --wait 30 stops the engines that run. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)\nfurther options:\n--format json   the same as --json.",
       "writes": true,
       "params": [
         {
@@ -4116,13 +4116,20 @@
       "title": "Rules of your own",
       "about": "Turns one read-only SELECT on the index into a lint rule of your own, with id, title and severity",
       "wikiPage": "own-rules",
-      "usage": "rule-allow <project folder>\\_D-RAG\\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]",
-      "summary": "(lets the rules of your own that lie in this folder run on this machine: rules that came with a project do not run before that; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)",
+      "usage": "rule-allow <project folder>\\_D-RAG\\rules | <folder>\\<id>.dlrule.json | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]",
+      "summary": "(lets the rules of your own that lie in this folder, or the one that is named, run on this machine: rules that came with a project do not run before that, and one that is added or changed later needs a new yes; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)",
       "writes": true,
       "params": [
         {
           "name": "",
           "arg": "<project folder>\\_D-RAG\\rules",
+          "kind": "path-dir",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "",
+          "arg": "<folder>\\<id>.dlrule.json",
           "kind": "path-dir",
           "required": true,
           "alternative": true
@@ -4177,6 +4184,7 @@
           "required": true,
           "alternatives": [
             ["<project folder>\\_D-RAG\\rules"],
+            ["<folder>\\<id>.dlrule.json"],
             ["--project"],
             ["--db"]
           ]
@@ -4430,7 +4438,7 @@
       "about": "Looks up the dl:wiki concept topics a team has written into their own doc comments, and routes a human phrase to the code that implements it",
       "wikiPage": "wiki",
       "usage": "wiki --term \"<phrase>\" | --list | --check [--json] [--db <file.sqlite>]",
-      "summary": "(dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\Wiki-Blocks-Authoring.md beside the program)",
+      "summary": "(dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\Wiki-Blocks-Authoring.md beside the program)\nfurther options:\n--format json   the same as --json.",
       "params": [
         {
           "name": "--term",
@@ -4575,7 +4583,7 @@
       "about": "Prints engine self-info: version, build date, license (MIT), tree-sitter details, and capabilities",
       "wikiPage": "info",
       "usage": "info [--json] [--db <file.sqlite>]...",
-      "summary": "(engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)\neach --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict\n(current | files-changed | resolve-owed | library-resolve-owed | reparse-owed | incomplete | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.\nincomplete (2.6): an index run over it was stopped, crashed or was killed; the text form adds an INCOMPLETE line (start, files done of how many), --json incomplete + incomplete_reason. The same index command, run to its end, clears it. An index built before 2.6 carries no such mark and is never reported.\nfiles-changed (1.66): fingerprints current but indexed files changed on disk since the build (remedy: the incremental index command); --json adds stale_files (count) to every readable entry, as sql/1 does.\ngrammar_dlls (--json: grammar_dlls_stored / grammar_dlls_loaded / grammar_dlls_differ; text: a `grammar: DIFFERS` block): the index was parsed with other tree-sitter DLLs than this engine loads; the verdict is unchanged, the remedy is index --rebuild.\ntext form: one \"index: <path>  verdict: <v>\" line per --db, then \"  remedy: ...\" when one is owed.\nlibrary-resolve-owed: the DB was resolved without its platform library (marker schema_meta library_resolve_state = pending); --json adds library_resolve {state, reason, since_unix, library_state}, the text form a library_resolve line.",
+      "summary": "(engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)\neach --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict\n(current | files-changed | resolve-owed | library-resolve-owed | reparse-owed | incomplete | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.\nincomplete (2.6): an index run over it was stopped, crashed or was killed; the text form adds an INCOMPLETE line (start, files done of how many), --json incomplete + incomplete_reason. The same index command, run to its end, clears it. An index built before 2.6 carries no such mark and is never reported.\nfiles-changed (1.66): fingerprints current but indexed files changed on disk since the build (remedy: the incremental index command); --json adds stale_files (count) to every readable entry, as sql/1 does.\ngrammar_dlls (--json: grammar_dlls_stored / grammar_dlls_loaded / grammar_dlls_differ; text: a `grammar: DIFFERS` block): the index was parsed with other tree-sitter DLLs than this engine loads; the verdict is unchanged, the remedy is index --rebuild.\ntext form: one \"index: <path>  verdict: <v>\" line per --db, then \"  remedy: ...\" when one is owed.\nlibrary-resolve-owed: the DB was resolved without its platform library (marker schema_meta library_resolve_state = pending); --json adds library_resolve {state, reason, since_unix, library_state}, the text form a library_resolve line.\nfurther options:\n--format json   the same as --json.",
       "params": [
         {
           "name": "--json",
@@ -5103,12 +5111,12 @@
       "title": "Document unit",
       "about": "Generates or repairs managed DocInsight comments for every public declaration in the unit open in the active editor (facts-only)",
       "wikiPage": "Document-unit",
-      "usage": "document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]",
+      "usage": "document --unit <file.pas|unit name> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]",
       "summary": "- document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)",
       "params": [
         {
           "name": "--unit",
-          "arg": "<file.pas>",
+          "arg": "<file.pas|unit name>",
           "help": "unit the command is limited to, by name (without .pas) or by file name.",
           "kind": "path-file",
           "required": true
@@ -5254,7 +5262,7 @@
       "about": "Documents every public declaration in every indexed unit, with no project scope",
       "wikiPage": "document-all",
       "usage": "document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]",
-      "summary": "- document every public decl in every indexed unit (no project scope)\nbatch modes (--unit/--project/document-all) default facts-only: an empty tag is never written, <param> never gets a skeleton, and <summary> appears only when harvested from a nearby // comment; add --stubs to keep a fresh comment that has no facts block\nbatch modes also skip TRIVIAL Get*/Set* property accessors (impl body <= docs.accessor_trivial_max_lines, default 2) by default; add --include-accessors to document them too",
+      "summary": "- document every public decl in every indexed unit (no project scope)\nbatch modes (--unit/--project/document-all) default facts-only: an empty tag is never written, <param> never gets a skeleton, and <summary> appears only when harvested from a nearby // comment; add --stubs to keep a fresh comment that has no facts block\nbatch modes also skip TRIVIAL Get*/Set* property accessors (impl body <= docs.accessor_trivial_max_lines, default 2) by default; add --include-accessors to document them too\nfurther options:\n--base-dir <repoRoot>   the repository that --since asks.\n--no-seealso   managed doc comments without the seealso lines.\n--seealso   accepted and does nothing: seealso lines are the default.\n--since   write a since date from git or hg; without a repository none is written.\n--strip   remove the generated documentation instead of writing it.",
       "params": [
         {
           "name": "--profile",
@@ -5550,7 +5558,7 @@
       "about": "Lists record/class helper edges targeting a given type, anywhere in the index",
       "wikiPage": "helpers-of",
       "usage": "helpers-of <T> [--json] --db <db>",
-      "summary": "- list record/class helper edges targeting type T anywhere in the index",
+      "summary": "- list record/class helper edges targeting type T anywhere in the index\nfurther options:\n--name <TypeName>   the type, when it is not given as the first argument.",
       "params": [
         {
           "name": "",
@@ -6199,7 +6207,7 @@
       "about": "Runs a compiler-backed check against a single Delphi project (.dproj) or source file (.pas) and reports the result",
       "wikiPage": "compile-check",
       "usage": "compile-check <target.dproj|.pas> [--project <X.dproj>] [--db PATH] [--format json|text]",
-      "summary": "(no --db: caches only into the project's unique manifest owner, else reports uncached; no index is required, the compile and report still run; exit 1 iff an Error finding)",
+      "summary": "(no --db: caches only into the project's unique manifest owner, else reports uncached; no index is required, the compile and report still run; exit 1 iff an Error finding)\nfurther options:\n--qname <path>   the file, when no path is given as the first argument.",
       "writes": true,
       "params": [
         {
@@ -6288,7 +6296,7 @@
       "about": "Recompiles every unit of a project (a forced full build, refresh-findings --full) and refreshes its stored compiler findings",
       "wikiPage": "Full-Compile-Sweep",
       "usage": "refresh-findings --project <X.dproj> [--db <db>] [--full] [--json]",
-      "summary": "(recompile stale units + refresh compiler_findings; >=2 stale -> full build; no --db = the project's own DB)",
+      "summary": "(recompile stale units + refresh compiler_findings; >=2 stale -> full build; no --db = the project's own DB)\nfurther options:\n--format json   the same as --json.",
       "writes": true,
       "params": [
         {
@@ -6824,7 +6832,7 @@
       "about": "Applies the fix for the single lint finding on a Structure-tree node; an unused unit is removed or moved to implementation by compiling",
       "wikiPage": "Fix-it",
       "usage": "uses-fix <unit.pas> --project <dproj> --db <file.sqlite> [--platform win32|win64] [--apply] [--remove-unused] [--only <unit,...>] [--format json|text]",
-      "summary": "(compiler-verified uses cleanup; --format json lists every candidate with a status -- verified | skipped | deselected -- and --only restricts which are compiled and written, so a reviewed partial apply is expressible; a unit --only names that is in the uses clause but in no project index -- an RTL/VCL/library unit -- is decided by compiling too: removed when it has no initialization section (with --remove-unused), else moved to the implementation section, else skipped)",
+      "summary": "(compiler-verified uses cleanup; --format json lists every candidate with a status -- verified | skipped | deselected -- and --only restricts which are compiled and written, so a reviewed partial apply is expressible; a unit --only names that is in the uses clause but in no project index -- an RTL/VCL/library unit -- is decided by compiling too: removed when it has no initialization section (with --remove-unused), else moved to the implementation section, else skipped)\nfurther options:\n--library-db <db>   the index of the platform library to use instead of the one the settings name; none = no library.",
       "params": [
         {
           "name": "",
@@ -6921,7 +6929,7 @@
       "about": "Runs YADF formatting across a project's files, with indexing involved as part of the same action",
       "wikiPage": "Format-Whole-Project-with-YADF",
       "usage": "format <file> [--yadf-path PATH] [--dry-run] [--diff]",
-      "summary": "(rewrites the file IN PLACE via YADF; --dry-run resolves + version-checks and writes nothing, --diff formats a copy and prints the diff. Pascal source only (.pas, .dpr, .dpk, .inc, .pp, .lpr): any other file, a form file too, is refused with exit 2. Refuses YADF older than 1.0.6.6 (exit 4) and restores the file if formatting changes what the unit declares (exit 5). Exit 0 also when YADF declines the file (its content guard leaves it unchanged; prints \"Declined: <file>\", not a failure))",
+      "summary": "(rewrites the file IN PLACE via YADF; --dry-run resolves + version-checks and writes nothing, --diff formats a copy and prints the diff. Pascal source only (.pas, .dpr, .dpk, .inc, .pp, .lpr): any other file, a form file too, is refused with exit 2. Refuses YADF older than 1.0.6.6 (exit 4) and restores the file if formatting changes what the unit declares (exit 5). Exit 0 also when YADF declines the file (its content guard leaves it unchanged; prints \"Declined: <file>\", not a failure))\nfurther options:\n--qname <path>   the file, when no path is given as the first argument.",
       "writes": true,
       "params": [
         {
@@ -6957,7 +6965,7 @@
       "about": "Runs drag-lint's AST-level checks against a file",
       "wikiPage": "Run-AST-Checks",
       "usage": "check-ast <file> [--profile <name>] [--db PATH] [--library-db <lib.sqlite>|none] [--rule <id>] [--format text|json] [--json] [--output <file>]",
-      "summary": "Runs drag-lint's AST-level checks against a file",
+      "summary": "further options:\n--apply   write the change (with --fix); without it the command prints what it would do and touches nothing.\n--baseline <file.json>   leave out the findings this file holds; only new ones are reported.\n--compile-gate   with --fix: compile the project after the edit and take the edit back when it breaks the build.\n--counterpart-db <db>   the index of the other side (client or server, tests or main code), asked whether a symbol is used there.\n--diff   with --fix: print the edits as a unified diff; nothing is written.\n--disable <id,id>   comma list of rule ids switched off for this run.\n--fail-on <level>   exit nonzero only for a finding of at least error, warning, info or hint; none: always 0.\n--fix   apply the fixes a rule can compute itself; with --apply they are written.\n--fix-line <L>   line number of the finding to fix (with --fix-rule).\n--fix-naming   accepted and ignored since 1.37.0: --fix does the renames.\n--fix-rule <id>   the id of the rule whose finding is fixed (with --fix-line).\n--labels   print the label of the rule (the short text) in front of each message.\n--no-backup   do not keep a .bak copy of a file the command rewrites (use only under version control).\n--no-compile-gate   with --fix: skip that compile check; the result is then unverified.\n--no-seealso   managed doc comments without the seealso lines.\n--notices-file <path>   write the run notices as a JSON array of rows with kind notice, even when empty.\n--notices-in-findings   put the notice rows back into the --json findings array, as 2.3 did.\n--seealso   accepted and does nothing: seealso lines are the default.\n--stand-in-for <realpath>   the real path of the file when the text being linted is a temporary copy.\n--taint-profile strict|desktop   the taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names.\n--write-baseline <file.json>   record the findings of this run as the baseline and exit 0.\n--quiet   no progress lines on stderr.",
       "params": [
         {
           "name": "",
@@ -7489,7 +7497,7 @@
         },
         {
           "name": "--no-to-persistent",
-          "help": "do not convert to persistent components.",
+          "help": "go on above TPersistent, up to TObject.",
           "kind": "switch"
         },
         {
@@ -7540,7 +7548,7 @@
       "about": "Parses and validates a conversion-rules file (a reFind-superset DSL), checking its #link/#default paths against the real property trees",
       "wikiPage": "convert-validate",
       "usage": "convert-validate --rules <file> [--from <FromType>] [--to <ToType>] [--print-parsed] [--glyph-stitch] [--db PATH ...]",
-      "summary": "(--glyph-stitch (OFF by default; also errors on a G[I/N] link whose --from class has no glyph-count reader); parse+validate a reFind-superset conversion-rules DSL; checks #link/#default paths against the real --from/--to members, segment by segment with no depth limit (a published leaf; each hop published, or public and class-typed; private never) -- lazily, per class, no tree is built, so --depth and the book's #depth are ignored here (and by the hidden convert-reemit), though a bad #depth (not 1..10, or a second one) is a line N error, and so is a From-only header ('#convert TFoo -> ' or '#convert TFoo': '#convert TFoo has no To type'; '#useswap X -> ': '#useswap X has no replacement unit'); and a #link glyph expression (<FromPath> G[I/N], stitched G[1/6]G[2/6], per-N alternatives split by commas, G[count]) for syntax, I in 1..N and one alternative per N, naming the column; 'line N: warning:' lines (e.g. a straight NumGlyphs carry beside a G-link) never change the exit code; a path whose members all EXIST but one is inaccessible (private anywhere, protected anywhere, a public leaf) is a warning on stdout, not an error: 'line N: warning: <path>: <Member> is <visibility> in <Class>; never applied unless a descendant class changes its visibility' -- only a segment naming no member is \"not found\" (exit 1); without BOTH --from and --to the book is only PARSED -- no path is checked -- and a 'NOTE:' line on stderr says so; a #warn path or {Prop} placeholder, or a #check-ref ToPath, naming no member is a line N error, and so is a malformed #warn / #check-ref (1.26.5); no JSON mode)",
+      "summary": "(--glyph-stitch (OFF by default; also errors on a G[I/N] link whose --from class has no glyph-count reader); parse+validate a reFind-superset conversion-rules DSL; checks #link/#default paths against the real --from/--to members, segment by segment with no depth limit (a published leaf; each hop published, or public and class-typed; private never) -- lazily, per class, no tree is built, so --depth and the book's #depth are ignored here (and by the hidden convert-reemit), though a bad #depth (not 1..10, or a second one) is a line N error, and so is a From-only header ('#convert TFoo -> ' or '#convert TFoo': '#convert TFoo has no To type'; '#useswap X -> ': '#useswap X has no replacement unit'); and a #link glyph expression (<FromPath> G[I/N], stitched G[1/6]G[2/6], per-N alternatives split by commas, G[count]) for syntax, I in 1..N and one alternative per N, naming the column; 'line N: warning:' lines (e.g. a straight NumGlyphs carry beside a G-link) never change the exit code; a path whose members all EXIST but one is inaccessible (private anywhere, protected anywhere, a public leaf) is a warning on stdout, not an error: 'line N: warning: <path>: <Member> is <visibility> in <Class>; never applied unless a descendant class changes its visibility' -- only a segment naming no member is \"not found\" (exit 1); without BOTH --from and --to the book is only PARSED -- no path is checked -- and a 'NOTE:' line on stderr says so; a #warn path or {Prop} placeholder, or a #check-ref ToPath, naming no member is a line N error, and so is a malformed #warn / #check-ref (1.26.5); no JSON mode)\nfurther options:\n--no-to-persistent   go on above TPersistent, up to TObject.",
       "params": [
         {
           "name": "--rules",
@@ -7589,7 +7597,7 @@
       "about": "Auto-generates a valid conversion-rules file from the real property trees of a from-type and a to-type",
       "wikiPage": "convert-scaffold",
       "usage": "convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...]",
-      "summary": "(auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm lists only what a form file can set: nothing below a property that is not published (Parent, Canvas) or that refers to another component (PopupMenu, Images), and with the default depth one level less while there are more than 20000 paths; #note lines say what is missing, --all-paths lists everything; --progress-interval S: see PROGRESS below)\nPROGRESS (proptree, convert-scaffold): --progress-interval S (whole seconds; default 0 = OFF) writes one JSON line to STDERR at most every S seconds while the tree is built -- {\"progress\":{\"elapsed_s\":12.3,\"verb\":\"proptree\",\"class\":\"<qname>\",\"depth\":2,\"max_depth\":5,\"classes_done\":41,\"classes_queued\":7,\"nodes\":3114}} -- stdout is unchanged; S not decimal digits (x, -1, +3) or missing exits 2; every stderr line is flushed BEFORE the stdout document, which is written in one piece (a merged pipe reads notes, then the whole document); convert-apply / convert-validate reject --progress-interval as an unknown argument (exit 3) -- convert-apply takes --progress instead (1.33.0: one line per finished unit, see convert-apply); cancel = kill the process (the default write-back is kill-safe: each memoized type is its own SQLite statement)",
+      "summary": "(auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm lists only what a form file can set: nothing below a property that is not published (Parent, Canvas) or that refers to another component (PopupMenu, Images), and with the default depth one level less while there are more than 20000 paths; #note lines say what is missing, --all-paths lists everything; --progress-interval S: see PROGRESS below)\nPROGRESS (proptree, convert-scaffold): --progress-interval S (whole seconds; default 0 = OFF) writes one JSON line to STDERR at most every S seconds while the tree is built -- {\"progress\":{\"elapsed_s\":12.3,\"verb\":\"proptree\",\"class\":\"<qname>\",\"depth\":2,\"max_depth\":5,\"classes_done\":41,\"classes_queued\":7,\"nodes\":3114}} -- stdout is unchanged; S not decimal digits (x, -1, +3) or missing exits 2; every stderr line is flushed BEFORE the stdout document, which is written in one piece (a merged pipe reads notes, then the whole document); convert-apply / convert-validate reject --progress-interval as an unknown argument (exit 3) -- convert-apply takes --progress instead (1.33.0: one line per finished unit, see convert-apply); cancel = kill the process (the default write-back is kill-safe: each memoized type is its own SQLite statement)\nfurther options:\n--no-to-persistent   go on above TPersistent, up to TObject.",
       "params": [
         {
           "name": "--from",
@@ -17275,7 +17283,7 @@
       "about": "Builds or updates a drag-lint index from a project, a folder, the manifest or the library paths",
       "wikiPage": "index",
       "usage": "index --project <X.dproj> --db <file.sqlite>",
-      "summary": "(prints a WARN line for a unit within 10% below settings.maxParseFileKB, default 2048 KB)\nsee wiki page: rule-time-budget",
+      "summary": "(prints a WARN line for a unit within 10% below settings.maxParseFileKB, default 2048 KB)\nsee wiki page: rule-time-budget\nfurther options:\n--force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.\n--size-guard-mb <N>   the size in MB from which that warning comes.",
       "writes": true,
       "params": [
         {
@@ -18966,7 +18974,7 @@
       "about": "Starts the LSP stdio server; client setting renameCompileGate (1.66, default off) builds a rename on a scratch mirror through the compile gate first",
       "wikiPage": "lsp",
       "usage": "lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--typefacts-on-save] [--typefacts-budget-ms <n>]",
-      "summary": "see wiki page: lsp-proxy-merge",
+      "summary": "see wiki page: lsp-proxy-merge\nfurther options:\n--build-config <Release|Debug|name>   build configuration whose defines and paths are used when a file is parsed; default: the active one of the project.\n--force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.\n--library-db <db>   the index of the platform library to use instead of the one the settings name; none = no library.\n--size-guard-mb <N>   the size in MB from which that warning comes.",
       "writes": true,
       "params": [
         {
@@ -19447,7 +19455,7 @@
       "about": "Writes or checks the `.dlcontext.json` file beside a project: platform, config and define set, with the .dproj SHA-1 for staleness",
       "wikiPage": "project-context",
       "usage": "project-context --project <x.dproj|x.dpr> [--platform P] [--config C] [--output <file>] [--json] [--check]",
-      "summary": "(writes <base>.dlcontext.json beside the project: platform, config and the complete effective define set, plus the .dproj SHA-1 for staleness; --check writes nothing and exits 1 saying why when the file is missing or stale; a .dpr with no .dproj exits 2 unless --platform and --config are both given)\nsee wiki page: project-context",
+      "summary": "(writes <base>.dlcontext.json beside the project: platform, config and the complete effective define set, plus the .dproj SHA-1 for staleness; --check writes nothing and exits 1 saying why when the file is missing or stale; a .dpr with no .dproj exits 2 unless --platform and --config are both given)\nsee wiki page: project-context\nfurther options:\n--format json   the same as --json.",
       "writes": true,
       "params": [
         {
@@ -19606,7 +19614,7 @@
       "about": "Keeps only text hits in routines within N call-graph hops of a symbol",
       "wikiPage": "query-text-near",
       "usage": "query --text \"<phrase>\" --near <QName> [--hops 1..3] [--hops-uses] [--near-boost] [--db ...] [--json]",
-      "summary": "^ The default RESTRICTS: a hit outside N hops is dropped, not demoted; --near-boost keeps it.\n^ A hop is one resolved call edge, callers and callees; --hops 4 is refused (use impact --depth).\nsee wiki page: query-text-near",
+      "summary": "^ The default RESTRICTS: a hit outside N hops is dropped, not demoted; --near-boost keeps it.\n^ A hop is one resolved call edge, callers and callees; --hops 4 is refused (use impact --depth).\nsee wiki page: query-text-near\nfurther options:\n--force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.\n--format json   the same as --json.\n--size-guard-mb <N>   the size in MB from which that warning comes.",
       "params": [
         {
           "name": "--text",
@@ -19953,7 +19961,7 @@
       "about": "Prints which database(s) drag-lint would actually use for a given project, file, or platform, without running a real query",
       "wikiPage": "Show-Resolved-DBs-debug",
       "usage": "resolve-dbs [--platform win32|win64]",
-      "summary": "(library-<Platform>-<Compiler>.sqlite, e.g. library-Win64-D13.sqlite; a NOTE when only the legacy library-<Platform>.sqlite exists)\nsee wiki page: conditional-index",
+      "summary": "(library-<Platform>-<Compiler>.sqlite, e.g. library-Win64-D13.sqlite; a NOTE when only the legacy library-<Platform>.sqlite exists)\nsee wiki page: conditional-index\nfurther options:\n--format json   the same as --json.",
       "params": [
         {
           "name": "--platform",

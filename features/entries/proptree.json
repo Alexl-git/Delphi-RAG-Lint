@@ -42,7 +42,7 @@
         },
         {
           "name": "--no-to-persistent",
-          "summary": "do not convert to persistent components."
+          "summary": "go on above TPersistent, up to TObject."
         },
         {
           "name": "--refs-as-leaves",

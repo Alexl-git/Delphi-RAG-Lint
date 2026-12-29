@@ -246,6 +246,7 @@ contains
   DragLint.Plugin.LazyInitFields in 'DragLint.Plugin.LazyInitFields.pas',
   DragLint.Plugin.Cmd.LazyInit in 'DragLint.Plugin.Cmd.LazyInit.pas',
   DragLint.Plugin.Cmd.OwnRule in 'DragLint.Plugin.Cmd.OwnRule.pas',
+  DragLint.Plugin.OptionsCall in 'DragLint.Plugin.OptionsCall.pas',
   DragLint.Plugin.ChangeSignatureModel in 'DragLint.Plugin.ChangeSignatureModel.pas',
   DragLint.Plugin.Cmd.ChangeSignature in 'DragLint.Plugin.Cmd.ChangeSignature.pas',
   DragLint.Plugin.CreateOverloadSpec in 'DragLint.Plugin.CreateOverloadSpec.pas',

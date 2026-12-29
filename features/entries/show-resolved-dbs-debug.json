@@ -26,6 +26,11 @@
       "usage": "drag-lint resolve-dbs [--platform win32|win64] [--repo <file>] [--config <path>] [--json] (print the consumer DB list query/lsp/serve would use)",
       "flags": [
         {
+          "name": "--format",
+          "arg": "json",
+          "summary": "the same as --json."
+        },
+        {
           "name": "--platform"
         },
         {

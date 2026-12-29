@@ -970,6 +970,15 @@
           "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...]",
           "flags": [
             {
+              "name": "--force32",
+              "summary": "check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit."
+            },
+            {
+              "name": "--size-guard-mb",
+              "arg": "<N>",
+              "summary": "the size in MB from which that warning comes."
+            },
+            {
               "name": "--db",
               "arg": "<file.sqlite>",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -2396,6 +2405,11 @@
           "verb": "resolve-dbs",
           "usage": "drag-lint resolve-dbs [--platform win32|win64] [--repo <file>] [--config <path>] [--json] (print the consumer DB list query/lsp/serve would use)",
           "flags": [
+            {
+              "name": "--format",
+              "arg": "json",
+              "summary": "the same as --json."
+            },
             {
               "name": "--platform"
             },
@@ -4000,6 +4014,11 @@
           "usage": "drag-lint helpers-of <T> [--json] --db <db> - list record/class helper edges targeting type T anywhere in the index",
           "flags": [
             {
+              "name": "--name",
+              "arg": "<TypeName>",
+              "summary": "the type, when it is not given as the first argument."
+            },
+            {
               "name": "--json",
               "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
             },
@@ -4963,6 +4982,20 @@
           "sub": "find-callers",
           "usage": "drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]",
           "flags": [
+            {
+              "name": "--force32",
+              "summary": "check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit."
+            },
+            {
+              "name": "--format",
+              "arg": "json",
+              "summary": "the same as --json."
+            },
+            {
+              "name": "--size-guard-mb",
+              "arg": "<N>",
+              "summary": "the size in MB from which that warning comes."
+            },
             {
               "name": "--calls-only",
               "summary": "list calls only: leave out sites that only take the routine's address (also .dfm event and component bindings, and [callback] rows under --resolved)."
@@ -5997,6 +6030,11 @@
           "verb": "wiki",
           "usage": "drag-lint wiki --term \"<phrase>\" | --list | --check [--json] [--db <file.sqlite>] (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\Wiki-Blocks-Authoring.md beside the program)",
           "flags": [
+            {
+              "name": "--format",
+              "arg": "json",
+              "summary": "the same as --json."
+            },
             {
               "name": "--term"
             },
@@ -10058,6 +10096,11 @@
           "usage": "drag-lint exceptions-sync [--profile <name>] [--db <file.sqlite>] [--config <lint.json>] [--apply] [--json] (materialise the project's derived exception classes)",
           "flags": [
             {
+              "name": "--format",
+              "arg": "json",
+              "summary": "the same as --json."
+            },
+            {
               "name": "--db",
               "arg": "<file.sqlite>",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -10852,6 +10895,11 @@
           "usage": "drag-lint uses-fix <unit.pas> --project <dproj> --db <file.sqlite> [--platform win32|win64] [--apply] [--remove-unused] [--only <unit,...>] [--format json|text] (compiler-verified uses cleanup; --format json lists every candidate with a status -- verified | skipped | deselected -- and --only restricts which are compiled and written, so a reviewed partial apply is expressible; a unit --only names that is in the uses clause but in no project index -- an RTL/VCL/library unit -- is decided by compiling too: removed when it has no initialization section (with --remove-unused), else moved to the implementation section, else skipped)",
           "flags": [
             {
+              "name": "--library-db",
+              "arg": "<db>",
+              "summary": "the index of the platform library to use instead of the one the settings name; none = no library."
+            },
+            {
               "name": "--project",
               "arg": "<dproj>",
               "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
@@ -11548,6 +11596,11 @@
           "verb": "format",
           "usage": "drag-lint format <file> [--yadf-path PATH] [--dry-run] [--diff] (rewrites the file IN PLACE via YADF; --dry-run resolves + version-checks and writes nothing, --diff formats a copy and prints the diff. Pascal source only (.pas, .dpr, .dpk, .inc, .pp, .lpr): any other file, a form file too, is refused with exit 2. Refuses YADF older than 1.0.6.6 (exit 4) and restores the file if formatting changes what the unit declares (exit 5). Exit 0 also when YADF declines the file (its content guard leaves it unchanged; prints \"Declined: <file>\", not a failure))",
           "flags": [
+            {
+              "name": "--qname",
+              "arg": "<path>",
+              "summary": "the file, when no path is given as the first argument."
+            },
             {
               "name": "--yadf-path",
               "arg": "PATH",
@@ -18207,6 +18260,105 @@
           "usage": "drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--quiet] [--output <f>]",
           "flags": [
             {
+              "name": "--apply",
+              "summary": "write the change (with --fix); without it the command prints what it would do and touches nothing."
+            },
+            {
+              "name": "--baseline",
+              "arg": "<file.json>",
+              "summary": "leave out the findings this file holds; only new ones are reported."
+            },
+            {
+              "name": "--compile-gate",
+              "summary": "with --fix: compile the project after the edit and take the edit back when it breaks the build."
+            },
+            {
+              "name": "--counterpart-db",
+              "arg": "<db>",
+              "summary": "the index of the other side (client or server, tests or main code), asked whether a symbol is used there."
+            },
+            {
+              "name": "--diff",
+              "summary": "with --fix: print the edits as a unified diff; nothing is written."
+            },
+            {
+              "name": "--disable",
+              "arg": "<id,id>",
+              "summary": "comma list of rule ids switched off for this run."
+            },
+            {
+              "name": "--fail-on",
+              "arg": "<level>",
+              "summary": "exit nonzero only for a finding of at least error, warning, info or hint; none: always 0."
+            },
+            {
+              "name": "--fix",
+              "summary": "apply the fixes a rule can compute itself; with --apply they are written."
+            },
+            {
+              "name": "--fix-line",
+              "arg": "<L>",
+              "summary": "line number of the finding to fix (with --fix-rule)."
+            },
+            {
+              "name": "--fix-naming",
+              "summary": "accepted and ignored since 1.37.0: --fix does the renames."
+            },
+            {
+              "name": "--fix-rule",
+              "arg": "<id>",
+              "summary": "the id of the rule whose finding is fixed (with --fix-line)."
+            },
+            {
+              "name": "--labels",
+              "summary": "print the label of the rule (the short text) in front of each message."
+            },
+            {
+              "name": "--no-backup",
+              "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
+            },
+            {
+              "name": "--no-compile-gate",
+              "summary": "with --fix: skip that compile check; the result is then unverified."
+            },
+            {
+              "name": "--no-seealso",
+              "summary": "managed doc comments without the seealso lines."
+            },
+            {
+              "name": "--notices-file",
+              "arg": "<path>",
+              "summary": "write the run notices as a JSON array of rows with kind notice, even when empty."
+            },
+            {
+              "name": "--notices-in-findings",
+              "summary": "put the notice rows back into the --json findings array, as 2.3 did."
+            },
+            {
+              "name": "--seealso",
+              "summary": "accepted and does nothing: seealso lines are the default."
+            },
+            {
+              "name": "--stand-in-for",
+              "arg": "<realpath>",
+              "summary": "the real path of the file when the text being linted is a temporary copy."
+            },
+            {
+              "name": "--taint-profile",
+              "arg": "strict|desktop",
+              "summary": "the taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names."
+            },
+            {
+              "name": "--write-baseline",
+              "arg": "<file.json>",
+              "summary": "record the findings of this run as the baseline and exit 0."
+            },
+            {
+              "name": "--shared-db",
+              "arg": "<db>",
+              "summary": "another project index, repeatable, asked for uses of a shared unit; none asks no other."
+            },
+            {
               "name": "--db",
               "arg": "<file.sqlite>",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -20737,10 +20889,10 @@
       "summary": "Turns one read-only SELECT on the index into a lint rule of your own, with id, title and severity",
       "intro": "Read this when your team has a rule no shipped rule covers: write one SELECT on the index into a file, and lint, lint-all and the editor report its rows as findings.",
       "help": {
-        "what": "A file `<name>.dlrule.json` holds an id, a title, a severity and one `SELECT` that returns `file` and `line`. The files in `_D-RAG\\rules` of the project and in the rules folder are rules of `lint`, `lint-all`, `lint-project`, the MCP tool `lint` and the editor. `drag-lint rule-check` checks one file, runs it and prints its rows and the time. Rules that came with a project run only after `drag-lint rule-allow`. The tab Own rules of the DL Console writes, tries and saves a rule. IDE: drag-lint > Rules > New Rule from a Query....",
+        "what": "A file `<name>.dlrule.json` holds an id, a title, a severity and one `SELECT` that returns `file` and `line`. The files in `_D-RAG\\rules` of the project and in the rules folder are rules of `lint`, `lint-all`, `lint-project`, the MCP tool `lint` and the editor. `drag-lint rule-check` checks one file, runs it and prints its rows and the time. Rules that came with a project run only after `drag-lint rule-allow`; a rule that is added or changed later is asked for again. The tab Own rules of the DL Console writes, tries and saves a rule. IDE: drag-lint > Rules > New Rule from a Query....",
         "when": "Use it for a rule of your team, for example \"no query component on a form\". For a question you ask once, use `drag-lint sql`.",
         "example": "```text\ndrag-lint rule-check _D-RAG\\rules\\own-class-member-count.dlrule.json --db _D-RAG\\App.sqlite\n```",
-        "flags": "`--db <file.sqlite>` or `--project <X.dproj>` names the index; `--rules-dir <dir>` is the rules folder whose ids are taken; `--json` or `--format json` prints one document (schema rule-check/1). `rule-allow`: `--dry-run` names the rules and stores nothing, `--revoke` takes the yes back."
+        "flags": "`--db <file.sqlite>` or `--project <X.dproj>` names the index; `--rules-dir <dir>` is the rules folder whose ids are taken; `--json` or `--format json` prints one document (schema rule-check/1). `rule-allow`: with the path of one `*.dlrule.json` it allows only that rule; `--dry-run` names the rules, says which are not allowed and stores nothing, `--revoke` takes the yes back."
       },
       "wikiPage": "own-rules",
       "surfaces": [
@@ -20779,7 +20931,7 @@
         {
           "type": "cli",
           "verb": "rule-allow",
-          "usage": "drag-lint rule-allow <project folder>\\_D-RAG\\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json] (lets the rules of your own that lie in this folder run on this machine: rules that came with a project do not run before that; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)",
+          "usage": "drag-lint rule-allow <project folder>\\_D-RAG\\rules | <folder>\\<id>.dlrule.json | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json] (lets the rules of your own that lie in this folder, or the one that is named, run on this machine: rules that came with a project do not run before that, and one that is added or changed later needs a new yes; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)",
           "flags": [
             {
               "name": "--db",
@@ -20809,7 +20961,7 @@
             }
           ],
           "helpOrder": 53,
-          "help": ["  drag-lint rule-allow <project folder>\\_D-RAG\\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]   (lets the rules of your own that lie in this folder run on this machine: rules that came with a project do not run before that; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)"]
+          "help": ["  drag-lint rule-allow <project folder>\\_D-RAG\\rules | <folder>\\<id>.dlrule.json | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]   (lets the rules of your own that lie in this folder, or the one that is named, run on this machine: rules that came with a project do not run before that, and one that is added or changed later needs a new yes; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)"]
         },
         {
           "type": "ide-menu",
@@ -20868,6 +21020,104 @@
           "verb": "check-ast",
           "usage": "drag-lint check-ast <file> [--profile <name>] [--db PATH] [--library-db <lib.sqlite>|none] [--rule <id>] [--format text|json] [--json] [--output <file>]",
           "flags": [
+            {
+              "name": "--apply",
+              "summary": "write the change (with --fix); without it the command prints what it would do and touches nothing."
+            },
+            {
+              "name": "--baseline",
+              "arg": "<file.json>",
+              "summary": "leave out the findings this file holds; only new ones are reported."
+            },
+            {
+              "name": "--compile-gate",
+              "summary": "with --fix: compile the project after the edit and take the edit back when it breaks the build."
+            },
+            {
+              "name": "--counterpart-db",
+              "arg": "<db>",
+              "summary": "the index of the other side (client or server, tests or main code), asked whether a symbol is used there."
+            },
+            {
+              "name": "--diff",
+              "summary": "with --fix: print the edits as a unified diff; nothing is written."
+            },
+            {
+              "name": "--disable",
+              "arg": "<id,id>",
+              "summary": "comma list of rule ids switched off for this run."
+            },
+            {
+              "name": "--fail-on",
+              "arg": "<level>",
+              "summary": "exit nonzero only for a finding of at least error, warning, info or hint; none: always 0."
+            },
+            {
+              "name": "--fix",
+              "summary": "apply the fixes a rule can compute itself; with --apply they are written."
+            },
+            {
+              "name": "--fix-line",
+              "arg": "<L>",
+              "summary": "line number of the finding to fix (with --fix-rule)."
+            },
+            {
+              "name": "--fix-naming",
+              "summary": "accepted and ignored since 1.37.0: --fix does the renames."
+            },
+            {
+              "name": "--fix-rule",
+              "arg": "<id>",
+              "summary": "the id of the rule whose finding is fixed (with --fix-line)."
+            },
+            {
+              "name": "--labels",
+              "summary": "print the label of the rule (the short text) in front of each message."
+            },
+            {
+              "name": "--no-backup",
+              "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
+            },
+            {
+              "name": "--no-compile-gate",
+              "summary": "with --fix: skip that compile check; the result is then unverified."
+            },
+            {
+              "name": "--no-seealso",
+              "summary": "managed doc comments without the seealso lines."
+            },
+            {
+              "name": "--notices-file",
+              "arg": "<path>",
+              "summary": "write the run notices as a JSON array of rows with kind notice, even when empty."
+            },
+            {
+              "name": "--notices-in-findings",
+              "summary": "put the notice rows back into the --json findings array, as 2.3 did."
+            },
+            {
+              "name": "--seealso",
+              "summary": "accepted and does nothing: seealso lines are the default."
+            },
+            {
+              "name": "--stand-in-for",
+              "arg": "<realpath>",
+              "summary": "the real path of the file when the text being linted is a temporary copy."
+            },
+            {
+              "name": "--taint-profile",
+              "arg": "strict|desktop",
+              "summary": "the taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names."
+            },
+            {
+              "name": "--write-baseline",
+              "arg": "<file.json>",
+              "summary": "record the findings of this run as the baseline and exit 0."
+            },
+            {
+              "name": "--quiet",
+              "summary": "no progress lines on stderr."
+            },
             {
               "name": "--db",
               "arg": "PATH",
@@ -25814,6 +26064,27 @@
           "usage": "drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH] - document every public decl in every indexed unit (no project scope)",
           "flags": [
             {
+              "name": "--base-dir",
+              "arg": "<repoRoot>",
+              "summary": "the repository that --since asks."
+            },
+            {
+              "name": "--no-seealso",
+              "summary": "managed doc comments without the seealso lines."
+            },
+            {
+              "name": "--seealso",
+              "summary": "accepted and does nothing: seealso lines are the default."
+            },
+            {
+              "name": "--since",
+              "summary": "write a since date from git or hg; without a repository none is written."
+            },
+            {
+              "name": "--strip",
+              "summary": "remove the generated documentation instead of writing it."
+            },
+            {
               "name": "--stubs",
               "summary": "also write documentation stubs for symbols that have none."
             },
@@ -26026,7 +26297,7 @@
             }
           ],
           "helpOrder": 61,
-          "help": ["  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] [--library-db <file>: accepted and IGNORED, warns once]   - generate/repair a managed DocInsight comment", "  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)", "  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--only-stale|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)", "                                 scope: the compile closure restricted to the project's own roots (_D-RAG\\drag-lint-project.json, same declaration lint-all reads).", "                                 Vendored roots are named and skipped; --document-third-party writes to them too.", "     --only-stale (--unit / --project / document-all, 2.2): REFRESH ONLY -- rewrite the lines between an existing <!-- drag-lint:auto BEGIN --> and END marker", "                                 and nothing else: no new block, no block removed, every line outside the markers (hand-written /// text included) byte-identical.", "                                 A decl whose full merge would change more is counted ('N decl(s) withheld by --only-stale'; --json onlyStaleWithheld)."]
+          "help": ["  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] [--library-db <file>: accepted and IGNORED, warns once]   - generate/repair a managed DocInsight comment", "  drag-lint document --unit <file.pas|unit name> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)", "  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--only-stale|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)", "                                 scope: the compile closure restricted to the project's own roots (_D-RAG\\drag-lint-project.json, same declaration lint-all reads).", "                                 Vendored roots are named and skipped; --document-third-party writes to them too.", "     --only-stale (--unit / --project / document-all, 2.2): REFRESH ONLY -- rewrite the lines between an existing <!-- drag-lint:auto BEGIN --> and END marker", "                                 and nothing else: no new block, no block removed, every line outside the markers (hand-written /// text included) byte-identical.", "                                 A decl whose full merge would change more is counted ('N decl(s) withheld by --only-stale'; --json onlyStaleWithheld)."]
         }
       ],
       "audience": "both",
@@ -26101,6 +26372,11 @@
           "verb": "shared-unit",
           "usage": "drag-lint shared-unit --in <file.pas> [--add-project <name> ...] [--apply] [--json] (read/extend the dl:shared marker; dry-run without --apply)",
           "flags": [
+            {
+              "name": "--format",
+              "arg": "json",
+              "summary": "the same as --json."
+            },
             {
               "name": "--in",
               "arg": "<file.pas>",
@@ -30277,6 +30553,10 @@
           "usage": "drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...] (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm lists only what a form file can set: nothing below a property that is not published (Parent, Canvas) or that refers to another component (PopupMenu, Images), and with the default depth one level less while there are more than 20000 paths; #note lines say what is missing, --all-paths lists everything; --progress-interval S: see PROGRESS below)",
           "flags": [
             {
+              "name": "--no-to-persistent",
+              "summary": "go on above TPersistent, up to TObject."
+            },
+            {
               "name": "--from",
               "arg": "<FromType>",
               "summary": "the start of the operation: the old name, the source symbol or the start point of a path, as the verb states."
@@ -30383,6 +30663,10 @@
           "verb": "convert-validate",
           "usage": "drag-lint convert-validate --rules <file> [--from <FromType>] [--to <ToType>] [--print-parsed] [--glyph-stitch] [--db PATH ...] (--glyph-stitch (OFF by default; also errors on a G[I/N] link whose --from class has no glyph-count reader); parse+validate a reFind-superset conversion-rules DSL; checks #link/#default paths against the real --from/--to members, segment by segment with no depth limit (a published leaf; each hop published, or public and class-typed; private never) -- lazily, per class, no tree is built, so --depth and the book's #depth are ignored here (and by the hidden convert-reemit), though a bad #depth (not 1..10, or a second one) is a line N error, and so is a From-only header ('#convert TFoo -> ' or '#convert TFoo': '#convert TFoo has no To type'; '#useswap X -> ': '#useswap X has no replacement unit'); and a #link glyph expression (<FromPath> G[I/N], stitched G[1/6]G[2/6], per-N alternatives split by commas, G[count]) for syntax, I in 1..N and one alternative per N, naming the column; 'line N: warning:' lines (e.g. a straight NumGlyphs carry beside a G-link) never change the exit code; a path whose members all EXIST but one is inaccessible (private anywhere, protected anywhere, a public leaf) is a warning on stdout, not an error: 'line N: warning: <path>: <Member> is <visibility> in <Class>; never applied unless a descendant class changes its visibility' -- only a segment naming no member is \"not found\" (exit 1); without BOTH --from and --to the book is only PARSED -- no path is checked -- and a 'NOTE:' line on stderr says so; a #warn path or {Prop} placeholder, or a #check-ref ToPath, naming no member is a line N error, and so is a malformed #warn / #check-ref (1.26.5); no JSON mode)",
           "flags": [
+            {
+              "name": "--no-to-persistent",
+              "summary": "go on above TPersistent, up to TObject."
+            },
             {
               "name": "--rules",
               "arg": "<file>",
@@ -30918,7 +31202,7 @@
             },
             {
               "name": "--no-to-persistent",
-              "summary": "do not convert to persistent components."
+              "summary": "go on above TPersistent, up to TObject."
             },
             {
               "name": "--refs-as-leaves",
@@ -37293,6 +37577,11 @@
           "usage": "drag-lint compile-check <target.dproj|.pas> [--project <X.dproj>] [--db PATH] [--format json|text] (no --db: caches only into the project's unique manifest owner, else reports uncached; no index is required, the compile and report still run; exit 1 iff an Error finding)",
           "flags": [
             {
+              "name": "--qname",
+              "arg": "<path>",
+              "summary": "the file, when no path is given as the first argument."
+            },
+            {
               "name": "--project",
               "arg": "<X.dproj>",
               "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
@@ -37411,6 +37700,11 @@
           "verb": "refresh-findings",
           "usage": "drag-lint refresh-findings --project <X.dproj> [--db <db>] [--full] [--json] (recompile stale units + refresh compiler_findings; >=2 stale -> full build; no --db = the project's own DB)",
           "flags": [
+            {
+              "name": "--format",
+              "arg": "json",
+              "summary": "the same as --json."
+            },
             {
               "name": "--project",
               "arg": "<X.dproj>",
@@ -39022,6 +39316,11 @@
           "usage": "drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json] (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- drag-lint shutdown --all --wait 30 stops the engines that run. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)",
           "flags": [
             {
+              "name": "--format",
+              "arg": "json",
+              "summary": "the same as --json."
+            },
+            {
               "name": "--seconds",
               "arg": "N",
               "summary": "how long, in seconds, the setting holds."
@@ -39599,6 +39898,25 @@
           "usage": "drag-lint lsp --db <file.sqlite> (LSP stdio server) [--stdio] [--parent-pid <n>] [--clientProcessId <n>] [--target-compiler <ver|auto>]",
           "flags": [
             {
+              "name": "--build-config",
+              "arg": "<Release|Debug|name>",
+              "summary": "build configuration whose defines and paths are used when a file is parsed; default: the active one of the project."
+            },
+            {
+              "name": "--force32",
+              "summary": "check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit."
+            },
+            {
+              "name": "--library-db",
+              "arg": "<db>",
+              "summary": "the index of the platform library to use instead of the one the settings name; none = no library."
+            },
+            {
+              "name": "--size-guard-mb",
+              "arg": "<N>",
+              "summary": "the size in MB from which that warning comes."
+            },
+            {
               "name": "--db",
               "arg": "<file.sqlite>"
             },
@@ -40152,6 +40470,11 @@
           "usage": "drag-lint project-context --project <x.dproj|x.dpr> [--platform P] [--config C] [--output <file>] [--json] [--check] (writes <base>.dlcontext.json beside the project: platform, config and the complete effective define set, plus the .dproj SHA-1 for staleness; --check writes nothing and exits 1 saying why when the file is missing or stale; a .dpr with no .dproj exits 2 unless --platform and --config are both given)",
           "flags": [
             {
+              "name": "--format",
+              "arg": "json",
+              "summary": "the same as --json."
+            },
+            {
               "name": "--project",
               "arg": "<x.dproj|x.dpr>",
               "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
@@ -40338,6 +40661,15 @@
           "verb": "serve",
           "usage": "drag-lint serve --db <file.sqlite> [--json] (MCP stdio server)",
           "flags": [
+            {
+              "name": "--force32",
+              "summary": "check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit."
+            },
+            {
+              "name": "--size-guard-mb",
+              "arg": "<N>",
+              "summary": "the size in MB from which that warning comes."
+            },
             {
               "name": "--db",
               "arg": "<file.sqlite>",
@@ -45447,6 +45779,11 @@
           "verb": "info",
           "usage": "drag-lint info [--json] [--db <file.sqlite>]... (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)",
           "flags": [
+            {
+              "name": "--format",
+              "arg": "json",
+              "summary": "the same as --json."
+            },
             {
               "name": "--json"
             },

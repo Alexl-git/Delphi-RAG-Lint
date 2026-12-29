@@ -74,6 +74,7 @@
 	.H-MOD.7
 	.H-MOD.8
 	.H-MOD.9
+	.H-MOD.10
 	.H-NEW.1
 	.H-NEW.2
 	.H-NEW.3

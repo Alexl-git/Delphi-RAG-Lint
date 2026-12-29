@@ -24,7 +24,7 @@ Save this as `<project folder>\_D-RAG\rules\own-long-parameter-name.dlrule.json`
 }
 ```
 
-Try it, allow the rules of this folder once, then lint:
+Try it, allow the rules of this folder, then lint:
 
 ```text
 drag-lint rule-check own-long-parameter-name.dlrule.json --db <index.sqlite>
@@ -43,28 +43,30 @@ DL Console, tab **Own rules**; in the IDE `drag-lint > Rules > New Rule from a Q
 1. The tree on the left shows the tables of the index and their columns. A double click puts the name into the query.
 2. **Try** asks `rule-check`: the rows appear below, a double click opens the place. A wrong or refused query shows the reason.
 3. **Save as rule** tries once more and writes `_D-RAG\rules\<id>.dlrule.json` when the rule works. It does not overwrite a rule
-   it did not save itself in this window. The first rule of a project is allowed at once, because you wrote it.
+   it did not save itself in this window. The saved rule is allowed at once, because you wrote it; no other rule is.
 
-Rules that came with the project are named above the query, with a button to allow them. To change a rule that is
+Rules of the project that are new or changed are named above the query, with a button to allow them. To change a rule that is
 there already, edit its file.
 
 ## Rules that came with a project run only when you say so
 
-The folder `_D-RAG\rules` can come with a project somebody else wrote. Its rules do not run on your machine until you allow the
-folder once:
+The folder `_D-RAG\rules` can come with a project somebody else wrote. Its rules do not run on your machine until you allow
+them. The yes counts for the files as they are: a rule that a pull adds or changes later (its file, or the `.sql` file it names)
+does not run until you allow it too, and the rules you allowed before go on running.
 
 ```text
-drag-lint rule-allow --db <index.sqlite> --dry-run     (names the rules; stores nothing)
-drag-lint rule-allow --db <index.sqlite>               (allows them)
+drag-lint rule-allow --db <index.sqlite> --dry-run     (names the rules and says which are not allowed; stores nothing)
+drag-lint rule-allow --db <index.sqlite>               (allows all of them as they are now)
+drag-lint rule-allow <folder>\<id>.dlrule.json         (allows only this one)
 drag-lint rule-allow --db <index.sqlite> --revoke      (takes it back)
 ```
 
 `--project <X.dproj>` or the folder itself do as well as `--db`. The answer is kept for your Windows user, in
-`%LOCALAPPDATA%\drag-lint\own-rules-allowed`, and counts for this folder: rules that are added to it later run too, and a copy
-of the project in another folder is asked for again. A build server needs the command once for each folder it checks out to;
-or pass the folder with `--rules-dir`, which counts as a yes for that run. The rules folder beside `drag-lint.exe` is yours and needs no yes.
+`%LOCALAPPDATA%\drag-lint\own-rules-allowed`, and counts for this folder: a copy of the project in another folder is asked for again.
+A yes given with 2.9 to 2.11 did not say for which files it was, so 2.12 asks once more. A build server needs the command
+after each change of the rules, for each folder it checks out to; or pass the folder with `--rules-dir`, which counts as a yes for that run. The rules folder beside `drag-lint.exe` is yours and needs no yes.
 
-Without that yes a run says `index-rules-not-allowed` once and exits 2 where it would have exited 0.
+While a rule waits for that yes a run says `index-rules-not-allowed` once and exits 2 where it would have exited 0.
 
 ## Alert on a new match
 

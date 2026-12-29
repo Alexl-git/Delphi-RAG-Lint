@@ -64,9 +64,9 @@ type
   TDLProjectRules = record
     /// <summary>The folder; '' = the project has none.</summary>
     Folder: string;
-    /// <summary>Whether they may run on this machine.</summary>
+    /// <summary>Whether all of them may run on this machine.</summary>
     IsAllowed: Boolean;
-    /// <summary>Their ids with their titles.</summary>
+    /// <summary>The ids with the titles of those that may not run yet.</summary>
     Names: TArray<string>;
   end;
 
@@ -217,7 +217,8 @@ begin
     Result.Folder := Doc.GetValue<string>('folder', '');
     Result.IsAllowed := Doc.GetValue<Boolean>('allowed', False);
     for var Item: TJSONObject in ObjectsOf(Doc, 'rules') do
-      Result.Names := Result.Names + [Format('%s (%s)', [Item.GetValue<string>('id', ''), Item.GetValue<string>('title', '')])];
+      if not Item.GetValue<Boolean>('allowed', Result.IsAllowed) then
+        Result.Names := Result.Names + [Format('%s (%s)', [Item.GetValue<string>('id', ''), Item.GetValue<string>('title', '')])];
   finally
     Doc.Free;
   end;
