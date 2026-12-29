@@ -82,11 +82,12 @@ type
   THiddenNameReader = class
   strict private
     const
-      TOKENS = '//[^\n]*|''[^''\n]*''|\{\$(\w+)([^}]*)\}|\(\*\$(\w+)(.*?)\*\)|\{[^}]*\}|\(\*.*?\*\)|[A-Za-z_]\w*';
+      TOKENS = '//[^\n]*|''[^''\n]*''|\{\$(\w+)([^}]*)\}|\(\*\$(\w+)(.*?)\*\)|\{[^}]*\}|\(\*.*?\*\)|[A-Za-z_]\w*|;';
       BRACE_WORD = 1;   { groups of TOKENS: the word of a directive in braces, its text in the next group }
       STAR_WORD  = 3;   { the same between bracket and asterisk }
     var
       FHost   : string;
+      FInUses : Boolean;   { between USES and its semicolon, across the include files: an entry is no use of its own unit }
       FKnown  : TArray<string>;   { what the index recorded; '?' in front of a place where nothing was }
       FLeftOut: TArray<TPpRegionRow>;   { the branches of the asking file this build leaves out }
       FSeen   : TList<string>;
@@ -182,7 +183,8 @@ begin
 end;
 
 { AHostLine = 0: AFile is the asking file, whose code the parser sees; only its directives count. In a file it takes in
-  every word of the code counts. The words of the asking file's own left-out branches are kept apart. }
+  every word of the code counts, except the entries of a uses clause.
+  The words of the asking file's own left-out branches are kept apart. }
 procedure THiddenNameReader.Walk(const AFile: string; AHostLine: Integer);
 begin
   var Key: string:= LowerCase(AFile);
@@ -207,7 +209,10 @@ begin
       if MatchText(M.Groups[Group].Value, ['IF', 'ELSEIF']) then Note(M.Groups[Group + 1].Value, Place, FNames)
       else if MatchText(M.Groups[Group].Value, ['I', 'INCLUDE']) then Take(M.Groups[Group + 1].Value, AFile, Place);
     end
-    else if CharInSet(M.Value[1], ['A'..'Z', 'a'..'z', '_']) then
+    else if M.Value = ';' then FInUses:= False
+    else if SameText(M.Value, 'uses') then FInUses:= True
+    else if FInUses and (AHostLine > 0) then Continue
+    else if IsNameChar(M.Value[1]) then
       if AHostLine > 0 then Note(M.Value, Place, FNames)
       else if IsLeftOut(Line) then Note(M.Value, Line, FOther);
   end;

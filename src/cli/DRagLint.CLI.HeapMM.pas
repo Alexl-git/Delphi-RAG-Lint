@@ -34,7 +34,7 @@ function HeapMemoryManagerInstalled: Boolean;
 /// <param name="AEnd">First address behind the pool.</param>
 /// <returns>False below AStart and from AEnd on.</returns>
 /// <remarks>Compares only: a difference of two addresses would wrap below the pool and end the program with runtime error 215.</remarks>
-function AddressWithin(AAddress, AStart, AEnd: NativeUInt): Boolean; inline;
+function AddressWithin(AAddress, AStart, AEnd: NativeUInt): Boolean; inline;  // dl:ok unused-public-symbol@bb2c -- REVIEWED 2026-12-28 INT31: public for its unit test
 
 implementation
 
