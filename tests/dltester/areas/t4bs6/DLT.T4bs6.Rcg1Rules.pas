@@ -162,7 +162,7 @@ initialization
     'rules lists grouped-declaration (structure, hint, enabled=false)',
     'rules lists legacy-object-type (modernize, hint, enabled=false)',
     'rules lists type-alias-not-distinct (structure, hint, enabled=false)',
-    'rules lists dpr-declares-routine (structure, hint, enabled=true)']);
+    'rules lists dpr-declares-routine (structure, hint, enabled=false)']);
   TDUnitX.RegisterTestFixture(TDLT4bs6Rcg1RulesTest);
 
 end.

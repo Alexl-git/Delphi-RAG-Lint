@@ -532,7 +532,7 @@ refusals above name, stay human decisions.
 `lint <file> --db <db> --format json` reports `circular-uses` on every unit of a cycle, at the
 first intra-cycle `uses` entry of that file (implementation section preferred), with
 `"fix_hint": "cycles --fix --project \"<X.dproj>\" --db \"<db>\" --unit <stem>"`; `lint-all`
-keeps one finding per cycle and no hint.
+keeps one finding per cycle and no hint. The rule is off by default since 2.13; `--enable circular-uses`, or `"enabled": ["circular-uses"]` in `drag-lint-lint.json`, switches it on.
 
 ## The extended example: what DL does, what it reports, what you do
 
@@ -563,7 +563,7 @@ project compiles.
 * The drag-lint tool window (View > Tool Windows), Uses & Deps tab, section *This project -- Circular uses
   (cycles --fix)*: one row per group, Dry run / Apply buttons. Apply asks first (Yes / No,
   default No), like the Structure tree.
-* drag-lint Structure window, Diagnostics tree, right-click a `circular-uses` finding:
+* drag-lint Structure window, Diagnostics tree, right-click a `circular-uses` finding (the rule has to be switched on):
   *Fix this cycle (dry run)...* and *Apply cycle fix...* (a dry run, your confirmation, then
   `--apply`).
 

@@ -733,8 +733,8 @@ which is how the playbook got its current form.
 > is a tiny compiling two-unit cycle, with the exact `--edges` / `--causes` /
 > `--plan` output drag-lint produces for it captured verbatim in
 > [REPORT.md](docs/examples/circular-uses-demo/REPORT.md). (`circular-uses` is
-> also a built-in lint rule, **on by default**, so `lint-project` flags cycles
-> automatically.)
+> also a built-in lint rule, off by default since 2.13; `--enable circular-uses`, or
+> its id under `enabled` in `drag-lint-lint.json`, switches it on.)
 
 Then propose and apply the
 cleanup, **verified by the compiler** so it never breaks the build:
@@ -814,7 +814,7 @@ project not changed, or the rollback failure is named), or bad flags (`--part al
 Part A then Part B in one run). A group the engine cannot cut
 mechanically is refused with a named reason, never guessed at. A class the consumer constructs goes through a New<TX> pointer next to its base class (constructor inversion, since 1.44); a site outside its whitelist refuses `ctor-inversion-surface`. `--ctor-wide` (off by default) widens that whitelist for a hub-shaped group such as data modules a worker owns; it can lift sites without cutting the cycle. The IDE offers it under
 *Uses & Dependencies*, on the Uses & Deps tab's *Circular uses* section, and on a
-`circular-uses` finding in the Structure window; details on the wiki page
+`circular-uses` finding in the Structure window (switch the rule on for that); details on the wiki page
 [Circular Uses Report (cycles + fix plan)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Circular-Uses-Report-cycles-fix-plan).
 
 Longer walkthrough: [wiki -- Circular Dependency Report](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Circular-Dependency-Report).

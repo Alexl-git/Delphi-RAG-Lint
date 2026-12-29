@@ -73,6 +73,8 @@ begin
     '<ItemGroup><DCCReference Include="uX.pas"/><DCCReference Include="uY.pas"/></ItemGroup></Project>']);
   TD4.Put(FW, 'P.dpr', ['program P;', 'uses', '  uX in ''uX.pas'',', '  uY in ''uY.pas'';', 'begin', 'end.']);
   TD4.Put(FW, 'uX.pas', ['unit uX;', 'interface', 'procedure Go;', 'implementation', 'uses uY;', 'procedure Go;', 'begin', '  Yes;', 'end;', 'end.']);
+  { circular-uses is OFF by default since 2.13: the gate asks for it }
+  TD4.Put(FW, 'drag-lint-lint.json', ['{ "enabled": ["circular-uses"] }']);
   PutY('');
   Git(['init', '-q', '.']);
   Git(['add', '.']);
