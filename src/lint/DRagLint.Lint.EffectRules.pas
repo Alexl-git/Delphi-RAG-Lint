@@ -42,9 +42,9 @@ const
 /// the left operand does not decide the result.</summary>
 /// <param name="AStore">The project index; must carry the purity columns.</param>
 /// <param name="AOnlyFileId">0 for every file; otherwise only findings in that
+/// file are returned.</param>
 /// <param name="ALibraryStore">The library this run reads, or nil (--library-db none). Set, a Boolean parameter-only
 /// callee that calls a library-bound routine is not the exempt parse chain (2.4 PURITYG24B).</param>
-/// file are returned.</param>
 /// <returns>One info finding per (call line, callee), anchored at the call line;
 /// the message names the callee, its effect summary and its witness.</returns>
 /// <remarks>

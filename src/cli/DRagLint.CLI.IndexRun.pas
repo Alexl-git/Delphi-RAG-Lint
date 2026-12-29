@@ -156,6 +156,7 @@ function DoIndexForDoc(const AArgs, AIndexArgs: TArgs): Integer;
 /// <param name="AStale">Incremental-mode stale file ids; ignored when AFullBuild.</param>
 /// <param name="AJson">True emits the machine JSON summary; False the text summary.</param>
 /// <param name="AEmitSummary">False suppresses all stdout for a caller-owned stream.</param>
+/// <param name="ATargetPlatform">Platform to compile for; '' takes the project's own.</param>
 /// <returns>1 iff an Error-severity finding survived, else 0.</returns>
 function RefreshProjectFindingsCore(const AStore: ISymbolStore;
   const AProjectPath: string; AFullBuild: Boolean; const AStale: TArray<Int64>;

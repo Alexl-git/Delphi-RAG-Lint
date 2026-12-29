@@ -1804,6 +1804,7 @@ type
       /// <param name="AJson">Receives lint's stdout when the run succeeded.</param>
       /// <param name="ARule">When non-empty, passed as `--rule` so the child computes that rule only
       /// (auto uses on save asks for unused-unit-in-uses alone).</param>
+      /// <param name="AMeanwhile">Called once while the child works, for what this process can do itself; nil = nothing.</param>
       /// <returns>True when the child exited 0 or 1 with a JSON array. The budget (LintChildTimeoutMs: 8 s, 16 s for a library-owned file) is a
       /// STALL budget: a child still printing or burning CPU is never killed, however long it takes; False on a spawn failure, a stall
       /// (no output and no CPU for the whole budget; the child is terminated), a child superseded by a newer save of the same file

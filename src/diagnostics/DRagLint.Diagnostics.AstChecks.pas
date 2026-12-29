@@ -823,6 +823,7 @@ type
       /// specifier count not matching the argument count (format-argument-count), a malformed conversion in the literal (format-specifier-invalid: %q, a trailing %, %-; '%.d' is precision 0 and valid), and a literal
       /// argument whose type is incompatible with its specifier family (format-specifier-type-mismatch).</summary>
       /// <param name="AFile">Path to the .pas source file to analyse.</param>
+      /// <param name="AStore">The index that knows the types of names; nil checks the literal and the plain declarations only.</param>
       /// <returns>Findings tagged 'format-argument-count', 'format-specifier-type-mismatch' and/or 'format-specifier-invalid'.</returns>
       /// <remarks>
       /// Severity error. Requires a literalString format + exprBrackets argument array;

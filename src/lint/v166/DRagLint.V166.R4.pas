@@ -78,6 +78,7 @@ type
     /// <summary>C7: labels declared and never the target of a goto.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="AText">Unit source.</param>
+    /// <param name="AWhole">The same source with the conditional branches this build leaves out: a goto there counts too.</param>
     /// <returns>One finding per unused label, at its declaration; nil when none.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
