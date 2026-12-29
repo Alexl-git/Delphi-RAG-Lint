@@ -2449,7 +2449,7 @@ begin
     PpOpts.IncludeMode:= 'defines-only';
     PpOpts.BaseDir    := TPath.GetDirectoryName(AHostPath);
     PpOpts.SearchPaths:= FIncSearchPaths;
-    PreprocessReport(EnsureUtf8Bytes(TFile.ReadAllBytes(AHostPath)), PpOpts, PpRep);
+    PreprocessReport(EnsureUtf8Bytes(TFile.ReadAllBytes(AHostPath), AHostPath), PpOpts, PpRep);
     for var Site: TPPIncludeSite in PpRep.Sites do
       if (Length(Site.Resolved) > 0) and SameText(TPath.GetFullPath(Site.Path), AIncKey) then
         Result:= Result + [Site.Resolved];
@@ -3102,7 +3102,7 @@ begin
   SetLength(Parses, Length(AVars));
   Parses[0]:= AParseRes;
   for var K: Integer:= 1 to High(AVars) do
-    Parses[K]:= ParseInHost(AParser, EnsureUtf8Bytes(AVars[K].Bytes), AFilePath, AHostUnit, AHostSection);
+    Parses[K]:= ParseInHost(AParser, EnsureUtf8Bytes(AVars[K].Bytes, AFilePath), AFilePath, AHostUnit, AHostSection);
   MergeIncVariantParses(Parses, AParseRes);
 end;
 
@@ -3494,7 +3494,7 @@ begin
   // identity + the incremental-skip contract are byte-identical to before the
   // v0.86 encoding fix (changing the sha basis would invalidate every already
   // indexed file's stored sha -> forced mass reindex).
-  Sha:= THashSHA2.GetHashString(TEncoding.ANSI.GetString(Source));
+  Sha:= TSourcePage.Stamp(Source);
   // v0.4: incremental skip. If the file's already in the DB with the same
   // mtime and sha256, nothing to do - the parser would emit the same
   // symbols. Saves a parse + the per-file transaction.
@@ -3595,7 +3595,7 @@ begin
   var IsBinaryDfm: Boolean:= IsBinaryForm(AJob.Source);
   { 1.69 GDK-1: a PDF is binary too; its reader takes the raw bytes. }
   var IsRawDoc: Boolean:= IsBinaryDfm or IsRawBytesDocExt(ExtractFileExt(AJob.Path));
-  var Utf8: TBytes:= if IsRawDoc then AJob.Source else EnsureUtf8Bytes(AJob.Source);
+  var Utf8: TBytes:= if IsRawDoc then AJob.Source else EnsureUtf8Bytes(AJob.Source, AJob.Path);
   // PP-Task-9: when preprocessing is enabled, resolve compiler-directive
   // branches per the active define profile BEFORE parsing. Preprocess blanks
   // inactive-branch and directive bytes to spaces (LF preserved) and returns a
@@ -3609,7 +3609,7 @@ begin
       (offset identity), so every span is an .inc position; transcoded like the
       raw bytes are when the .inc is not UTF-8. No sites: an .inc is never a
       host, and its nested includes were reported by the host's own run. }
-    ParseBytes:= EnsureUtf8Bytes(AJob.IncVars[0].Bytes); { the first context; the others below }
+    ParseBytes:= EnsureUtf8Bytes(AJob.IncVars[0].Bytes, AJob.Path); { the first context; the others below }
     AOut.Sites  := nil;
   end
   // E-PARITY-GRAPHIFY: Markdown is prose -- an IFDEF directive in it is text, and
@@ -4378,7 +4378,7 @@ begin
         if TreeDiag.Contains(': parse error [') then
         begin
           var SrcEnc: TEncoding:= nil; { a UTF-8 / UTF-16 BOM decides, else ANSI (fibplus Locales\*.inc carry a BOM) }
-          var BomLen: Integer:= TEncoding.GetBufferEncoding(AJob.Source, SrcEnc, TEncoding.ANSI);
+          var BomLen: Integer:= TEncoding.GetBufferEncoding(AJob.Source, SrcEnc, TSourcePage.Machine);
           NonUnit:= ClassifyNonUnit(AJob.Path, SrcEnc.GetString(AJob.Source, BomLen, Length(AJob.Source) - BomLen));
           Break;
         end;

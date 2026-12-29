@@ -19,12 +19,14 @@ uses
 
 /// <summary>Returns ABytes as valid UTF-8 for the parse/slice pipeline.</summary>
 /// <param name="ABytes">Raw file bytes exactly as read from disk. Empty is valid.</param>
+/// <param name="APath">The file the bytes come from: TSourcePage decides its code page. Empty for text that is no file of a
+/// project (the output of a program, a settings file): Windows-1252 then stands for what is not UTF-8.</param>
 /// <returns>Bytes guaranteed to be valid UTF-8 (never with a BOM):
 /// <list type="bullet">
 /// <item>UTF-8 BOM (EF BB BF): the BOM is stripped; the remainder is returned unchanged.</item>
 /// <item>UTF-16 LE BOM (FF FE) / BE BOM (FE FF): transcoded to UTF-8.</item>
 /// <item>Already-valid UTF-8 (no BOM): returned unchanged (identity passthrough).</item>
-/// <item>Anything else: treated as ANSI (Windows-1252) and transcoded to UTF-8.</item>
+/// <item>Anything else: read in the code page TSourcePage gives (Windows-1252 when nothing names one) and transcoded to UTF-8.</item>
 /// </list></returns>
 /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
 /// <remarks>
@@ -46,7 +48,7 @@ uses
 /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function EnsureUtf8Bytes(const ABytes: TBytes): TBytes;
+function EnsureUtf8Bytes(const ABytes: TBytes; const APath: string = ''): TBytes;
 
 /// <summary>True when every byte of ABytes belongs to a well-formed UTF-8
 /// sequence (RFC 3629: no overlong forms, no surrogates, max U+10FFFF).</summary>
@@ -192,11 +194,76 @@ function IsSameName(const AName, AOther: string): Boolean;
 /// letter outside ASCII must be one character.</summary>
 /// <param name="ABytes">The bytes of the file.</param>
 /// <param name="AAnsiText">The same bytes read as ANSI; a caller has them for the stamp of the file.</param>
+/// <param name="APath">The file the bytes come from.</param>
 /// <returns>AAnsiText when every byte is ASCII; else the bytes decoded by their BOM, as UTF-8 when valid, or as ANSI.</returns>
 /// <remarks>Thread-safe.</remarks>
-function ParsedText(const ABytes: TBytes; const AAnsiText: string): string;
+function ParsedText(const ABytes: TBytes; const AAnsiText, APath: string): string;
 
 type
+  /// <summary>Who asks for the code page of a source file.</summary>
+  /// <remarks>spfIndex = the index and all that reads as it does; spfEdit = the writers and all that shows what they would write.
+  /// The two differ only in the page of a file that nothing decides: Windows-1252, and the page of this PC.</remarks>
+  TSourcePageFamily = (spfIndex, spfEdit);
+
+  /// <summary>What decided the code page of a file.</summary>
+  /// <remarks>spoAscii: no byte above 127, nothing to decide. spoDefault: nothing names a page.</remarks>
+  TSourcePageOrigin = (spoBom, spoAscii, spoUtf8, spoDefault);
+
+  /// <summary>2.13: the code page of a source file. The only place that decides it; every reader and writer of a source asks here.</summary>
+  /// <remarks>No other unit names TEncoding.ANSI, TEncoding.Default or a page number for a source file; DLTester area v313codepage
+  /// checks that. Thread-safe. The encodings it hands out are shared: never free one.</remarks>
+  TSourcePage = record
+  public
+    /// <summary>The page of the bytes: 0 for pure ASCII, 65001, 1200, 1201 or an ANSI page.</summary>
+    CodePage: Integer;
+    /// <summary>The page in which new text of the file is written: CodePage, or for pure ASCII the page a letter would get.</summary>
+    TextPage: Integer;
+    /// <summary>What decided CodePage.</summary>
+    Origin: TSourcePageOrigin;
+    /// <summary>The bytes of the mark at the start; 0 without one.</summary>
+    BomSize: Integer;
+    /// <summary>The encoding of a page number.</summary>
+    /// <param name="pCodePage">The number, one that Windows knows.</param>
+    /// <returns>A shared encoding; the standard one of the RTL for UTF-8, UTF-16 and the page of this PC. Never freed by the caller.</returns>
+    /// <exception cref="EEncodingError">Windows does not know the page.</exception>
+    class function Shared(pCodePage: Integer): TEncoding; static;
+    /// <summary>Decides the code page of a file.</summary>
+    /// <param name="pPath">The file; empty for text that belongs to no file.</param>
+    /// <param name="pBytes">Its raw bytes; may be empty.</param>
+    /// <param name="pFamily">Who asks.</param>
+    /// <returns>The answer; its Encoding decodes the bytes behind the mark.</returns>
+    class function OfFile(const pPath: string; const pBytes: TBytes; pFamily: TSourcePageFamily): TSourcePage; static;
+    /// <summary>The page of a file whose bytes decide nothing: no mark, no valid UTF-8.</summary>
+    /// <param name="pPath">The file; empty for text that belongs to no file.</param>
+    /// <param name="pFamily">Who asks.</param>
+    /// <returns>A shared encoding; never freed by the caller.</returns>
+    class function Fallback(const pPath: string; pFamily: TSourcePageFamily): TEncoding; static;
+    /// <summary>The encoding of TextPage.</summary>
+    /// <returns>A shared encoding; the standard one of the RTL for UTF-8, UTF-16 and the page of this PC. Never freed by the caller.</returns>
+    function Encoding: TEncoding;
+    /// <summary>The ANSI code page of this PC.</summary>
+    /// <returns>TEncoding.ANSI, or the page a test put in its place (SetMachinePage). Never freed by the caller.</returns>
+    class function Machine: TEncoding; static;
+    /// <summary>For tests: answers as a PC with another ANSI code page would.</summary>
+    /// <param name="pCodePage">The page; 0 = that of this PC again.</param>
+    /// <remarks>Process-wide.</remarks>
+    class procedure SetMachinePage(pCodePage: Integer); static;
+    /// <summary>The bytes as text in the page of this PC, whatever the file is: for a search after ASCII words.</summary>
+    /// <param name="pBytes">The bytes, of a file or of a parsed source.</param>
+    /// <returns>The text. Letters outside ASCII may be wrong: never show it and never write it.</returns>
+    class function ByteText(const pBytes: TBytes): string; overload; static;
+    /// <summary>ByteText of a part of the bytes.</summary>
+    /// <param name="pBytes">The bytes.</param>
+    /// <param name="pStart">The first byte, from 0.</param>
+    /// <param name="pCount">How many bytes.</param>
+    /// <returns>The text of the part.</returns>
+    class function ByteText(const pBytes: TBytes; pStart, pCount: Integer): string; overload; static;
+    /// <summary>The stamp of a file: what the index stores as its hash.</summary>
+    /// <param name="pBytes">The raw bytes of the file.</param>
+    /// <returns>SHA-256 over ByteText. It depends on the page of this PC and is kept so: another stamp would parse every index again.</returns>
+    class function Stamp(const pBytes: TBytes): string; static;
+  end;
+
   /// <summary>2.7 LOCK27: an existing file could not be read (another program holds it, no access), also after the
   /// short retry of TSourceFile. Path names the file; the message says "cannot read" and gives the system's reason.</summary>
   /// <remarks>An EInOutError, so every handler written for TFile's read errors still answers. The command line turns an
@@ -287,12 +354,14 @@ type
     /// else the system code page. The one rule of every reader and writer of source text, so a column counts the same characters in all.</summary>
     /// <param name="pBytes">The raw bytes of the file; may be empty.</param>
     /// <param name="pBomSize">Out: the bytes the BOM takes; 0 without one.</param>
-    /// <returns>A standard encoding of the RTL; never freed by the caller.</returns>
-    class function EncodingOf(const pBytes: TBytes; out pBomSize: Integer): TEncoding; static;
+    /// <param name="pPath">The file the bytes come from; empty for text that belongs to no file.</param>
+    /// <returns>A shared encoding (TSourcePage, spfEdit); never freed by the caller.</returns>
+    class function EncodingOf(const pBytes: TBytes; out pBomSize: Integer; const pPath: string = ''): TEncoding; static;
     /// <summary>The text of a source file's bytes, decoded by EncodingOf, without the BOM.</summary>
     /// <param name="pBytes">The raw bytes of the file; may be empty.</param>
+    /// <param name="pPath">The file the bytes come from; empty for text that belongs to no file.</param>
     /// <returns>The text; '' for no bytes.</returns>
-    class function DecodeText(const pBytes: TBytes): string; static;
+    class function DecodeText(const pBytes: TBytes; const pPath: string = ''): string; static;
     /// <summary>The lines of a file, decoded by DecodeText, with the retry and the report of ReadAllBytes.</summary>
     /// <param name="pLines">Filled with the lines; the caller owns it.</param>
     /// <param name="pPath">An existing file.</param>
@@ -361,10 +430,15 @@ uses
   System.IOUtils,
   System.StrUtils,
   System.Character,
+  System.Hash,
+  System.Generics.Collections,
   DRagLint.Core.FormText;  // dl:ok circular-uses@71fd -- binary form files are turned into text by FormText, which reads its files through this unit; the use stays in the implementation
 
 const
   CP_ANSI_LATIN = 1252; { Windows-1252, the ANSI fallback for bytes that are not valid UTF-8 }
+  CP_UTF16      = 1200;
+  CP_UTF16_BE   = 1201;
+  MAX_ASCII_BYTE = $7F;
 
 { Strict UTF-8 validation: an explicit continuation-byte walk with the RFC 3629
   bounds (max U+10FFFF, no overlong forms, no surrogate code points D800..DFFF).
@@ -436,10 +510,9 @@ begin
   end;
 end;
 
-function EnsureUtf8Bytes(const ABytes: TBytes): TBytes;
+function EnsureUtf8Bytes(const ABytes: TBytes; const APath: string): TBytes;
 var
   N     : Integer   ;
-  Enc   : TEncoding ;
   S     : string    ;
 begin
   N:= Length(ABytes);
@@ -451,16 +524,7 @@ begin
     SetLength(Result, N - 3);
     if N - 3 > 0 then Move(ABytes[3], Result[0], N - 3);
     { A BOM file can still carry a stray ANSI byte (B07): fall back to CP1252 for the remainder. }
-    if not IsValidUtf8(Result) then
-    begin
-      Enc:= TEncoding.GetEncoding(CP_ANSI_LATIN);
-      try
-        S:= Enc.GetString(Result);
-      finally
-        Enc.Free;
-      end;
-      Result:= TEncoding.UTF8.GetBytes(S);
-    end;
+    if not IsValidUtf8(Result) then Result:= TEncoding.UTF8.GetBytes(TSourcePage.Fallback(APath, spfIndex).GetString(Result));
     Exit;
   end;
 
@@ -482,14 +546,8 @@ begin
     (this is the pure-ASCII fast path -- ASCII is valid UTF-8). }
   if IsValidUtf8(ABytes) then Exit(ABytes);
 
-  { Otherwise treat as ANSI (Windows-1252) and transcode to UTF-8. }
-  Enc:= TEncoding.GetEncoding(1252);
-  try
-    S:= Enc.GetString(ABytes);
-  finally
-    Enc.Free;  { GetEncoding returns an encoding the caller must free }
-  end;
-  Result:= TEncoding.UTF8.GetBytes(S);
+  { Otherwise ANSI in the page of the file: transcode to UTF-8. }
+  Result:= TEncoding.UTF8.GetBytes(TSourcePage.OfFile(APath, ABytes, spfIndex).Encoding.GetString(ABytes));
 end;
 
 function Utf8ByteColToCharCol(const ASource: TBytes; AByteOffset, AByteColumn: Cardinal): Integer;
@@ -537,7 +595,7 @@ begin
   var Text: TBytes;
   var Error: string;
   if IsBinaryForm(Result) and MatchText(ExtractFileExt(APath), ['.dfm', '.fmx']) and BinaryFormToText(Result, Text, Error) then Result:= Text;
-  Result:= EnsureUtf8Bytes(Result);
+  Result:= EnsureUtf8Bytes(Result, APath);
 end;
 
 function ReadSourceFileLines(const APath: string): TArray<string>;
@@ -602,18 +660,17 @@ begin
   end;
 end;
 
-function ParsedText(const ABytes: TBytes; const AAnsiText: string): string;
-const
-  MAX_ASCII_BYTE = 127;
+{ True for a byte that is no ASCII letter: only then a code page matters. }
+function HasHighByte(const ABytes: TBytes): Boolean;
 begin
-  var Plain: Boolean:= True;
   for var B: Byte in ABytes do
-    if B > MAX_ASCII_BYTE then
-    begin
-      Plain:= False;
-      Break;
-    end;
-  Result:= if Plain then AAnsiText else TSourceFile.DecodeText(ABytes);
+    if B > MAX_ASCII_BYTE then Exit(True);
+  Result:= False;
+end;
+
+function ParsedText(const ABytes: TBytes; const AAnsiText, APath: string): string;
+begin
+  Result:= if HasHighByte(ABytes) then TSourceFile.DecodeText(ABytes, APath) else AAnsiText;
 end;
 
 function ReadSourceFileText(const APath: string): string;
@@ -622,7 +679,6 @@ begin
 end; // function
 
 const
-  MAX_ASCII_BYTE = $7F;
   RETRY_TRIES    = 5;    { reads of one locked file, a source file }
   SETTINGS_TRIES = 11;   { and of a settings file: without it there is no run }
   RETRY_WAIT_MS  = 100;
@@ -634,6 +690,90 @@ var
   GUnreadable: TArray<string>; // the paths reported since ForgetUnreadable
   GWaits     : Integer;        // waits spent, of RETRY_BUDGET; under GLock like the next one
   GLastWait  : UInt64;         // tick of the last wait
+  GPages     : TObjectDictionary<Integer, TEncoding>; // the encodings TSourcePage made, by page; under GLock
+  GMachine   : Integer;        // the page a test set in place of that of this PC; 0 = none
+
+class function TSourcePage.Shared(pCodePage: Integer): TEncoding;
+begin
+  case pCodePage of
+    CP_UTF8: Exit(TEncoding.UTF8);
+    CP_UTF16: Exit(TEncoding.Unicode);
+    CP_UTF16_BE: Exit(TEncoding.BigEndianUnicode);
+  end;
+  if Cardinal(pCodePage) = TEncoding.ANSI.CodePage then Exit(TEncoding.ANSI);
+  GLock.Enter;
+  try
+    if not GPages.TryGetValue(pCodePage, Result) then
+    begin
+      Result:= TEncoding.GetEncoding(pCodePage);
+      GPages.Add(pCodePage, Result);
+    end;
+  finally
+    GLock.Leave;
+  end;
+end;
+
+class function TSourcePage.Machine: TEncoding;
+begin
+  Result:= if GMachine = 0 then TEncoding.ANSI else Shared(GMachine);
+end;
+
+class procedure TSourcePage.SetMachinePage(pCodePage: Integer);
+begin
+  GMachine:= pCodePage;
+end;
+
+class function TSourcePage.Fallback(const pPath: string; pFamily: TSourcePageFamily): TEncoding;
+begin
+  Result:= if pFamily = spfIndex then Shared(CP_ANSI_LATIN) else Machine;
+end;
+
+class function TSourcePage.OfFile(const pPath: string; const pBytes: TBytes; pFamily: TSourcePageFamily): TSourcePage;
+begin
+  var Marked: TEncoding:= nil; { nil = look for a mark }
+  Result.BomSize:= TEncoding.GetBufferEncoding(pBytes, Marked, TEncoding.ASCII);
+  if Result.BomSize > 0 then
+  begin
+    Result.Origin  := spoBom;
+    Result.CodePage:= Marked.CodePage;
+    Result.TextPage:= Result.CodePage;
+    Exit;
+  end;
+  Result.TextPage:= Fallback(pPath, pFamily).CodePage;
+  Result.CodePage:= Result.TextPage;
+  Result.Origin  := spoDefault;
+  if not HasHighByte(pBytes) then
+  begin
+    Result.Origin  := spoAscii;
+    Result.CodePage:= 0;
+  end
+  else if IsValidUtf8(pBytes) then
+  begin
+    Result.Origin  := spoUtf8;
+    Result.CodePage:= CP_UTF8;
+    Result.TextPage:= CP_UTF8;
+  end;
+end;
+
+function TSourcePage.Encoding: TEncoding;
+begin
+  Result:= Shared(TextPage);
+end;
+
+class function TSourcePage.ByteText(const pBytes: TBytes): string;
+begin
+  Result:= Machine.GetString(pBytes);
+end;
+
+class function TSourcePage.ByteText(const pBytes: TBytes; pStart, pCount: Integer): string;
+begin
+  Result:= Machine.GetString(pBytes, pStart, pCount);
+end;
+
+class function TSourcePage.Stamp(const pBytes: TBytes): string;
+begin
+  Result:= THashSHA2.GetHashString(ByteText(pBytes));
+end;
 
 { One retry wait; False when the budget is spent. }
 function WaitForRetry: Boolean;
@@ -705,7 +845,7 @@ end;
 class function TSourceFile.ReadAllText(const pPath: string): string;
 begin
   var Read: string;
-  Attempt(pPath, procedure begin Read:= DecodeText(TFile.ReadAllBytes(pPath)); end);  // the path is a source file the project index recorded, read only
+  Attempt(pPath, procedure begin Read:= DecodeText(TFile.ReadAllBytes(pPath), pPath); end);  // the path is a source file the project index recorded, read only
   Result:= Read;
 end;
 
@@ -776,25 +916,23 @@ begin
   var Stream: TBytesStream:= TBytesStream.Create; { a stream, so a missing file raises what LoadFromFile raises }
   try
     Attempt(pPath, procedure begin Stream.LoadFromFile(pPath); end);
-    pLines.Text:= DecodeText(Copy(Stream.Bytes, 0, Stream.Size));
+    pLines.Text:= DecodeText(Copy(Stream.Bytes, 0, Stream.Size), pPath);
   finally
     Stream.Free;
   end;
 end;
 
-class function TSourceFile.EncodingOf(const pBytes: TBytes; out pBomSize: Integer): TEncoding;
+class function TSourceFile.EncodingOf(const pBytes: TBytes; out pBomSize: Integer; const pPath: string): TEncoding;
 begin
-  Result:= nil; { nil = look for a BOM, else take the default given }
-  pBomSize:= TEncoding.GetBufferEncoding(pBytes, Result, TEncoding.ANSI);
-  if (pBomSize = 0) and (Result = TEncoding.ANSI) and IsValidUtf8(pBytes) then
-    for var B: Byte in pBytes do
-      if B > MAX_ASCII_BYTE then Exit(TEncoding.UTF8);
+  var Page: TSourcePage:= TSourcePage.OfFile(pPath, pBytes, spfEdit);
+  pBomSize:= Page.BomSize;
+  Result  := Page.Encoding;
 end;
 
-class function TSourceFile.DecodeText(const pBytes: TBytes): string;
+class function TSourceFile.DecodeText(const pBytes: TBytes; const pPath: string): string;
 begin
   var Bom: Integer;
-  var Enc: TEncoding:= EncodingOf(pBytes, Bom);
+  var Enc: TEncoding:= EncodingOf(pBytes, Bom, pPath);
   if Length(pBytes) = Bom then Exit('');
   if (Enc <> TEncoding.UTF8) or IsValidUtf8(pBytes) then Exit(Enc.GetString(pBytes, Bom, Length(pBytes) - Bom));
   { a stray byte behind a UTF-8 mark: TEncoding.UTF8 raises, this one reads it as U+FFFD }
@@ -909,9 +1047,11 @@ begin
 end;
 
 initialization
-  GLock:= TCriticalSection.Create;
+  GLock := TCriticalSection.Create;
+  GPages:= TObjectDictionary<Integer, TEncoding>.Create([doOwnsValues]);
 
 finalization
+  FreeAndNil(GPages);
   FreeAndNil(GLock);
 
 end.
