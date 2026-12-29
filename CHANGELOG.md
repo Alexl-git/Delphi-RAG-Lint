@@ -164,6 +164,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `doc-drift`: about a fifth less processor time on a large project.
 - Hover on a very common name (Create, Free): the source files of all references are no longer read.
 
+### Tests
+
+- Test runner: `battery.bat stop` ends a run with its engines; the first line of a red names test, expected, got and file; a file with the reds only.
+- The window drivers of the rule editor and the SDK self tests are Delphi tests; no test needs PowerShell for its own work.
+
 ### Read this first
 - **Thirteen more rules of pure style are off by default:** `with-statement`, `explicit-default-property-reference`, `uses-global-census`,
   `index-loop-to-for-in`, `negated-condition-with-else`, `consecutive-declaration-section`, `redundant-parentheses`, `pos-for-contains`,
