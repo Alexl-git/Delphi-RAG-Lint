@@ -13,6 +13,29 @@ TDLTV312PassesTest.APassThatFailsIsDoneByTheParent
 TDLTV312PassesTest.EachMovedPassFindsSomething
 TDLTV312PassesTest.MemoryLimitCountsThePasses
 TDLTV312PassesTest.ParentPassesComeFromScanProcesses
+TDLTV312PrefilterTest.NoReportingRuleIsLeftOut
+@TDLTV312PrefilterTest.RuleText
+	.child absent
+	.choice with a wildcard
+	.choice, none present
+	.choice, one present
+	.kind absent
+	.kind in a comment
+	.kind present
+	.literal absent
+	.literal negated
+	.literal present
+	.no pattern
+	.not closed
+	.one or more
+	.optional child
+	.repeated child
+	.second pattern present
+	.unknown capture
+	.unknown field
+	.unknown kind
+	.unknown predicate
+TDLTV312PrefilterTest.SmallUnitNeedsFewRules
 TDLTV312UnchangedTest.AnotherLibrary
 TDLTV312UnchangedTest.ChangedDefine
 TDLTV312UnchangedTest.ChangedFile

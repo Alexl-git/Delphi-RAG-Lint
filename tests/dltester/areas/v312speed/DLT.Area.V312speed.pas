@@ -11,6 +11,7 @@ uses
   DLT.V312speed.Doc,
   DLT.V312speed.Memory,
   DLT.V312speed.Passes,
+  DLT.V312speed.Prefilter,
   DLT.V312speed.Unchanged;
 
 end.

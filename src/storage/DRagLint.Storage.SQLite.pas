@@ -197,6 +197,9 @@ function IsDuplicateColumnError(const pError: Exception): Boolean;
 /// <remarks>
 /// Migrate stamps schema_version only AFTER every such statement, so a
 /// raise here leaves the OLD version in place and the next open retries.
+/// A column that is there is not added again, so opening an index that is up to
+/// date raises nothing inside (2.12): each swallowed exception cost a debug build
+/// with its exception handler about 16 ms, and one opening raised 252 of them.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.TryExec (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.SetIndexerFingerprint (DRagLint.Storage.SQLite.pas)</para>
 /// <para>Calls: DRagLint.Storage.SQLite.IsDuplicateColumnError</para>
@@ -11896,9 +11899,25 @@ begin
        and ContainsText(pError.Message, 'duplicate column name');
 end;
 
+{ True when pSql is ALTER TABLE <table> ADD COLUMN <column> .. and the table has that column, as SQLite compares names. False for
+  every other statement and for a table that is not there. }
+function AddsPresentColumn(const pConn: TFDConnection; const pSql: string): Boolean;
+const
+  WORDS    : array[0..5] of string = ('ALTER', 'TABLE', '', 'ADD', 'COLUMN', ''); { '' = a name }
+  TABLE_AT  = 2;
+  COLUMN_AT = 5;
+begin
+  var Part: TArray<string>:= pSql.Split([' '], TStringSplitOptions.ExcludeEmpty);
+  if Length(Part) < Length(WORDS) then Exit(False);
+  for var I: Integer:= 0 to High(WORDS) do
+    if (WORDS[I] <> '') and not SameText(WORDS[I], Part[I]) then Exit(False);
+  Result:= pConn.ExecSQLScalar('SELECT COUNT(*) FROM pragma_table_info(:t) WHERE name = :c COLLATE NOCASE', [Part[TABLE_AT], Part[COLUMN_AT]]) > 0;
+end;
+
 procedure ExecAdditiveDDL(const pConn: TFDConnection; const pSql: string);
 begin
-  try
+  if AddsPresentColumn(pConn, pSql) then Exit;
+  try { another process may add the column in between }
     pConn.ExecSQL(pSql);
   except on E: Exception do
     if not IsDuplicateColumnError(E) then raise;

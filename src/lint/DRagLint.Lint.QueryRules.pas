@@ -261,6 +261,9 @@ type
       FNeeds       : TArray<TPatternNeeds>;
       { 2.0 LINTSPEED: the .scm text, kept for TQueryBatch, which compiles several rules into one query. }
       FScmText     : string            ;
+      FWarned      : Boolean           ; { its RULE-LOAD-WARN lines are printed }
+      { 2.12: prints the RULE-LOAD-WARN lines of this rule, once. }
+      procedure PrintWarnings;
       property Query: TTSQuery read FQuery; { 2.0 LINTSPEED: the compiled query, for TQueryBatch }
       { Which of this rule's patterns AText allows; nil = none, the rule cannot report here. }
       function PossibleIn(const AText: TSourceTextIndex): TArray<Boolean>;
@@ -712,6 +715,17 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure CompilePending(const ARules: TArray<TQueryRule>);
+      /// <summary>The rules of ARules this file needs compiled: all but the pending ones whose .scm text proves that no
+      /// pattern of theirs can match in the tree below ARoot (2.12).</summary>
+      /// <param name="ARules">Any rules; one that is compiled already, or failed, stays in the answer.</param>
+      /// <param name="ARoot">The root of the parsed file.</param>
+      /// <param name="AText">The text index of the same file.</param>
+      /// <returns>In the order of ARules. A rule that is left out stays pending and reports nothing for this file.</returns>
+      /// <remarks>A pattern cannot match when the tree has no node of a kind it asks for, or the text lacks a literal one of
+      /// its predicates needs. A text that is not understood, that names an unknown kind, field, capture or predicate, is
+      /// always in the answer, so the compiler reports it. A pattern the grammar can never produce is reported with the first
+      /// file that holds all of its kinds. One compile takes about 15 ms, a one-file run did 125 of them.</remarks>
+      class function NeededFor(const ARules: TArray<TQueryRule>; const ARoot: TTSNode; const AText: TSourceTextIndex): TArray<TQueryRule>;
       /// <summary>Number of compiled queries the process-wide cache holds (0 while
       /// <see cref="ShareCompiled"/> has never been on).</summary>
       /// <returns>The cache entry count; one entry per distinct (language, query text).</returns>
@@ -989,6 +1003,7 @@ uses
   , DRagLint.Analysis.UnitNames { reads-storage? }
   , DRagLint.Core.PascalText { SamePascalText -- #eq? / #any-of? compare names as the compiler does, without case }
   , System.Diagnostics       { TStopwatch -- the per-rule .scm timing below }
+  , System.SyncObjs         { TInterlocked }
   , System.Threading        { TParallel.For -- the loader compiles the .scm queries in parallel }
   , System.StrUtils        { IndexText -- capture-name lookup for sidecar fixes }
   , DRagLint.Lint.RuleCatalog { RegisterSidecarFixRule -- a rule with a "fix" key is fixable }
@@ -1568,17 +1583,14 @@ begin
   Result:= Reader.Read(APattern);
 end;
 
-{ What pattern APattern of AQuery needs from the file text: one literal set per positive #match? / #eq? /
-  #any-of? predicate that proves one. A match needs EVERY predicate to pass, and a captured text is a slice
-  of the file, so a file missing one whole set cannot hold a reportable match. }
-function PatternNeeds(const AQuery: TTSQuery; APattern: UInt32): TPatternNeeds;
 const
-  VALUES_FROM = 2; { op, capture, then the value(s) }
-var
-  Args : TArray<string>; { the current predicate: '' stands for a capture }
-  AnyCapValue: Boolean;
+  VALUES_FROM = 2; { a predicate: op, capture, then the value(s) }
 
-  procedure Take(const ASet: TArray<string>);
+{ Adds to ANeeds the literal set one predicate proves, if any. AArgs = op, then its arguments, '' for a capture;
+  AUnread: a capture stands among the values, or a literal in the place of the capture. }
+procedure AddPredicateNeeds(const AArgs: TArray<string>; AUnread: Boolean; var ANeeds: TPatternNeeds);
+
+  procedure Take(const ASet: TArray<string>; var AInto: TPatternNeeds);
   begin
     if Length(ASet) = 0 then Exit;
     for var S: string in ASet do
@@ -1587,22 +1599,35 @@ var
       for var C: Char in S do
         if Ord(C) > ASCII_MAX then Exit;
     end;
-    Result:= Result + [ASet];
+    AInto:= AInto + [ASet];
   end;
+
+begin
+  if (Length(AArgs) <= VALUES_FROM) or AUnread or (AArgs[1] <> '') then Exit;
+  var IsOne: Boolean:= Length(AArgs) = VALUES_FROM + 1;
+  if AArgs[0] = 'match?' then
+  begin
+    if IsOne then Take(RegexNeedsOneOf(AArgs[VALUES_FROM]), ANeeds);
+  end
+  else if (AArgs[0] = 'any-of?') or ((AArgs[0] = 'eq?') and IsOne) then
+  begin
+    var Values: TArray<string>:= Copy(AArgs, VALUES_FROM);
+    for var I: Integer:= 0 to High(Values) do Values[I]:= LowerCase(Values[I]);
+    Take(Values, ANeeds);
+  end;
+end;
+
+{ What pattern APattern of AQuery needs from the file text: one literal set per positive #match? / #eq? /
+  #any-of? predicate that proves one. A match needs EVERY predicate to pass, and a captured text is a slice
+  of the file, so a file missing one whole set cannot hold a reportable match. }
+function PatternNeeds(const AQuery: TTSQuery; APattern: UInt32): TPatternNeeds;
+var
+  Args : TArray<string>; { the current predicate: '' stands for a capture }
+  AnyCapValue: Boolean;
 
   procedure ClosePredicate;
   begin
-    if (Length(Args) > VALUES_FROM) and not AnyCapValue and (Args[1] = '') then
-      if Args[0] = 'match?' then
-      begin
-        if Length(Args) = VALUES_FROM + 1 then Take(RegexNeedsOneOf(Args[VALUES_FROM]));
-      end
-      else if (Args[0] = 'any-of?') or ((Args[0] = 'eq?') and (Length(Args) = VALUES_FROM + 1)) then
-      begin
-        var Values: TArray<string>:= Copy(Args, VALUES_FROM);
-        for var I: Integer:= 0 to High(Values) do Values[I]:= LowerCase(Values[I]);
-        Take(Values);
-      end;
+    AddPredicateNeeds(Args, AnyCapValue, Result);
     Args:= nil;
     AnyCapValue:= False;
   end;
@@ -1764,6 +1789,301 @@ begin
         AtOp:= False;
       end;
   end;
+end;
+
+{ --- 2.12: what a .scm text asks for, read without compiling it --- }
+
+type
+  { All of the sets must be met; one kind of a set is enough. }
+  TKindNeeds = TArray<TArray<TSSymbol>>;
+
+  TScmPattern = record
+    Kinds: TKindNeeds   ;
+    Needs: TPatternNeeds;
+  end;
+
+  { Reads the patterns of a .scm text the way ts_query_new does, for the kinds and literals each cannot do without. Gives up
+    (Read = False) on everything it does not know: the caller then compiles the rule, which also reports the error. }
+  TScmReader = record
+  strict private
+    FLanguage: PTSLanguage   ;
+    FText    : string        ;
+    FPos     : Integer       ;
+    FFailed  : Boolean       ;
+    FCaptures: TArray<string>;
+    FNeeds   : TPatternNeeds ; { of the pattern being read }
+    function Next: Char;
+    procedure SkipBlanks;
+    function ReadName: string;
+    function ReadString: string;
+    procedure ReadField;
+    procedure ReadPredicate;
+    function KindOf(const AName: string; ANamed: Boolean): TKindNeeds;
+    function ReadChildren: TKindNeeds;
+    function ReadAnyOf: TKindNeeds;
+    function ReadInParentheses: TKindNeeds;
+    function ReadNode: TKindNeeds;
+  public
+    function Read(ALanguage: PTSLanguage; const AText: string; out APatterns: TArray<TScmPattern>): Boolean;
+  end;
+
+{ The character at the read position, #0 behind the end. }
+function TScmReader.Next: Char;
+begin
+  Result:= if FPos <= Length(FText) then FText[FPos] else #0;
+end;
+
+procedure TScmReader.SkipBlanks;
+begin
+  while True do
+    case Next of
+      ' ', #9, #10, #13: Inc(FPos);
+      ';': while not CharInSet(Next, [#0, #10]) do Inc(FPos);
+    else Exit;
+    end;
+end;
+
+function TScmReader.ReadName: string;
+begin
+  var Start: Integer:= FPos;
+  while CharInSet(Next, ['A'..'Z', 'a'..'z', '0'..'9', '_', '-', '.']) do Inc(FPos);
+  Result:= Copy(FText, Start, FPos - Start);
+  if Result = '' then FFailed:= True;
+end;
+
+{ At the opening quote; the escapes of tree-sitter's string reader (see KEPT_ESCAPES). }
+function TScmReader.ReadString: string;
+begin
+  Result:= '';
+  var Buffer: TStringBuilder:= TStringBuilder.Create;
+  try
+    Inc(FPos);
+    while not FFailed and (Next <> '"') do
+    begin
+      var Escaped: Boolean:= Next = '\';
+      if Escaped then Inc(FPos);
+      var C: Char:= Next;
+      if Escaped then
+        case C of
+          'n': C:= #10;
+          'r': C:= #13;
+          't': C:= #9;
+          '0': C:= #0;
+        end;
+      if C = #0 then FFailed:= True; { the end of the text, or a character no rule needs }
+      Buffer.Append(C);
+      Inc(FPos);
+    end;
+    Inc(FPos);
+    Result:= Buffer.ToString;
+  finally
+    Buffer.Free;
+  end;
+end;
+
+{ A field name the grammar must know. }
+procedure TScmReader.ReadField;
+begin
+  if FLanguage^.FieldId[ReadName] = 0 then FFailed:= True;
+end;
+
+{ At the '#'. Its literals go to FNeeds. }
+procedure TScmReader.ReadPredicate;
+begin
+  Inc(FPos);
+  var Op: string:= ReadName + Next;
+  Inc(FPos);
+  if (IndexStr(Op, KNOWN_PREDICATES) < 0) and (Op <> PREDICATE_READS_STORAGE) then FFailed:= True;
+  var Args: TArray<string>:= [Op];
+  var Unread: Boolean:= False;
+  SkipBlanks;
+  while not FFailed and (Next <> ')') do
+  begin
+    var Value: string:= '';
+    if Next = '@' then
+    begin
+      Inc(FPos);
+      if IndexStr(ReadName, FCaptures) < 0 then FFailed:= True;
+      Unread:= Unread or (Length(Args) >= VALUES_FROM);
+    end
+    else
+    begin
+      Unread:= Unread or (Length(Args) = 1);
+      Value:= if Next = '"' then ReadString else ReadName;
+    end;
+    Args:= Args + [Value];
+    SkipBlanks;
+  end;
+  Inc(FPos);
+  if not FFailed then AddPredicateNeeds(Args, Unread, FNeeds);
+end;
+
+{ The need for one node kind; none for a kind that stands for others (a supertype) and for ERROR. }
+function TScmReader.KindOf(const AName: string; ANamed: Boolean): TKindNeeds;
+begin
+  Result:= nil;
+  if FFailed or (AName = 'ERROR') then Exit;
+  var Kind: TSSymbol:= FLanguage^.SymbolForName[AName, ANamed];
+  if Kind = 0 then FFailed:= True
+  else if FLanguage^.SymbolType[Kind] in [TSSymbolTypeRegular, TSSymbolTypeAnonymous] then Result:= [[Kind]];
+end;
+
+{ Everything up to the closing parenthesis, which is taken too. }
+function TScmReader.ReadChildren: TKindNeeds;
+begin
+  Result:= nil;
+  while not FFailed do
+  begin
+    SkipBlanks;
+    case Next of
+      ')':
+        begin
+          Inc(FPos);
+          Exit;
+        end;
+      '.': Inc(FPos);
+      '!': { this field is absent }
+        begin
+          Inc(FPos);
+          ReadField;
+        end;
+    else Result:= Result + ReadNode;
+    end;
+  end;
+end;
+
+{ At the '['. One set: a kind each branch cannot do without; none when a branch has no such kind. }
+function TScmReader.ReadAnyOf: TKindNeeds;
+begin
+  Inc(FPos);
+  var OneOf: TArray<TSSymbol>:= nil;
+  var Open: Boolean:= False;
+  SkipBlanks;
+  while not FFailed and (Next <> ']') do
+  begin
+    var Branch: TKindNeeds:= ReadNode;
+    if Branch = nil then Open:= True else OneOf:= OneOf + Branch[0];
+    SkipBlanks;
+  end;
+  Inc(FPos);
+  Result:= if Open or (OneOf = nil) then nil else [OneOf];
+end;
+
+{ Behind the '(' of a node or a group. }
+function TScmReader.ReadInParentheses: TKindNeeds;
+begin
+  Result:= nil;
+  if not CharInSet(Next, ['(', '"', '[']) then
+  begin
+    var Name: string:= ReadName;
+    if (Name = 'MISSING') or (Next = '/') then FFailed:= True;
+    if Name <> '_' then Result:= KindOf(Name, True);
+  end;
+  Result:= Result + ReadChildren;
+end;
+
+{ One node, group, choice or predicate with what follows it: quantifier and captures. }
+function TScmReader.ReadNode: TKindNeeds;
+begin
+  Result:= nil;
+  SkipBlanks;
+  case Next of
+    '[': Result:= ReadAnyOf;
+    '"': Result:= KindOf(ReadString, False);
+    '(':
+      begin
+        Inc(FPos);
+        SkipBlanks;
+        if Next = '#' then
+        begin
+          ReadPredicate;
+          Exit;
+        end;
+        Result:= ReadInParentheses;
+      end;
+  else
+    begin
+      var Start: Integer:= FPos;
+      if ReadName <> '_' then
+      begin
+        FPos:= Start;
+        ReadField;
+        SkipBlanks;
+        if Next <> ':' then FFailed:= True;
+        Inc(FPos);
+        if not FFailed then Result:= ReadNode;
+      end;
+    end;
+  end;
+  while not FFailed do
+  begin
+    SkipBlanks;
+    case Next of
+      '+': Inc(FPos);
+      '*', '?':
+        begin
+          Inc(FPos);
+          Result:= nil; { it may be absent }
+        end;
+      '@':
+        begin
+          Inc(FPos);
+          FCaptures:= FCaptures + [ReadName];
+        end;
+    else Exit;
+    end;
+  end;
+end;
+
+function TScmReader.Read(ALanguage: PTSLanguage; const AText: string; out APatterns: TArray<TScmPattern>): Boolean;
+begin
+  FLanguage:= ALanguage;
+  FText:= AText;
+  FPos:= 1;
+  FFailed:= False;
+  FCaptures:= nil;
+  APatterns:= nil;
+  SkipBlanks;
+  while not FFailed and (FPos <= Length(FText)) do
+  begin
+    var One: TScmPattern;
+    FNeeds:= nil;
+    One.Kinds:= ReadNode;
+    One.Needs:= FNeeds;
+    APatterns:= APatterns + [One];
+    SkipBlanks;
+  end;
+  Result:= not FFailed;
+end;
+
+{ Which node kinds occur in the tree below ARoot, by symbol number. }
+function KindsBelow(const ARoot: TTSNode): TArray<Boolean>;
+begin
+  SetLength(Result, High(TSSymbol) + 1);
+  var Cursor: TTSTreeCursor:= TTSTreeCursor.Create(ARoot);
+  try
+    while True do
+    begin
+      Result[Cursor.CurrentNode.Symbol]:= True;
+      if Cursor.GotoFirstChild then Continue;
+      while not Cursor.GotoNextSibling do
+        if not Cursor.GotoParent then Exit;
+    end;
+  finally
+    Cursor.Free;
+  end;
+end;
+
+{ Whether each set of ANeeds has a kind that is in AKinds. }
+function KindsMet(const ANeeds: TKindNeeds; const AKinds: TArray<Boolean>): Boolean;
+begin
+  for var OneOf: TArray<TSSymbol> in ANeeds do
+  begin
+    var Found: Boolean:= False;
+    for var Kind: TSSymbol in OneOf do Found:= Found or AKinds[Kind];
+    if not Found then Exit(False);
+  end;
+  Result:= True;
 end;
 
 const
@@ -4536,6 +4856,8 @@ begin
 end; // function
 
 class procedure TQueryRuleLoader.CompilePending(const ARules: TArray<TQueryRule>);
+const
+  COMPILE_WORKERS = 8;
 var
   Todo    : TArray<TQueryRule>   ;
   Queries : TArray<TTSQuery>     ;
@@ -4597,7 +4919,19 @@ begin
       so some 26 workers fill the 2 GB address space, thread creation fails, and lint died with EAggregateException or hung. }
     for var Idx: Integer:= 0 to High(Todo) do CompileOne(Idx);
     {$ELSE}
-    TParallel.For(0, High(Todo), CompileOne);
+    { 2.12: a few workers that take the next rule. All of them allocate from one memory manager: 32 at once needed three times
+      the processor time of one for the same queries. }
+    var Taken: Integer:= -1;
+    TParallel.For(1, Min(Length(Todo), COMPILE_WORKERS),
+      procedure(AWorker: Integer)
+      begin
+        while True do
+        begin
+          var Idx: Integer:= TInterlocked.Increment(Taken);
+          if Idx > High(Todo) then Break;
+          CompileOne(Idx);
+        end;
+      end);
     {$ENDIF}
     SumTicks:= 0;
     for var I:= 0 to High(Todo) do
@@ -4611,9 +4945,7 @@ begin
         Err:= LoadErrs[I];
       end;
       if Err <> '' then Writeln(ErrOutput, Format('  RULE-LOAD-FAIL %s: %s', [Todo[I].SourcePath, Err]));
-      { RULEESC25: a swallowed .scm string escape or a regex that cannot compile leaves a rule silently dead; stderr, so --json stays clean. }
-      for var W: TScmWarning in ScmRuleWarnings(Todo[I].FScmText) do
-        Writeln(ErrOutput, Format('  RULE-LOAD-WARN %s:%d: rule "%s": %s', [Todo[I].SourcePath, W.Line, Todo[I].Id, W.Message]));
+      Todo[I].PrintWarnings;
     end;
     if RuleProfileArmed then
       Writeln(ErrOutput, Format('[rule-load] %d rules compiled: wall %.3f s, cpu-sum %.3f s',
@@ -4622,6 +4954,38 @@ begin
     TMonitor.Exit(GCompileLock);
   end; // try
 end; // procedure
+
+{ RULEESC25: a swallowed .scm string escape or a regex that cannot compile leaves a rule silently dead; stderr, so --json stays clean. }
+procedure TQueryRule.PrintWarnings;
+begin
+  if FWarned then Exit;
+  FWarned:= True;
+  for var W: TScmWarning in ScmRuleWarnings(FScmText) do
+    Writeln(ErrOutput, Format('  RULE-LOAD-WARN %s:%d: rule "%s": %s', [SourcePath, W.Line, Id, W.Message]));
+end;
+
+class function TQueryRuleLoader.NeededFor(const ARules: TArray<TQueryRule>; const ARoot: TTSNode; const AText: TSourceTextIndex): TArray<TQueryRule>;
+var
+  Kinds   : TArray<Boolean>    ;
+  Reader  : TScmReader         ;
+  Patterns: TArray<TScmPattern>;
+begin
+  Result:= nil;
+  Kinds:= nil;
+  for var R: TQueryRule in ARules do
+  begin
+    var Needed: Boolean:= (R.CompileState <> qcsPending) or not Reader.Read(R.FLanguage, R.FScmText, Patterns);
+    if not Needed then
+    begin
+      if Kinds = nil then Kinds:= KindsBelow(ARoot);
+      for var P: TScmPattern in Patterns do Needed:= Needed or (KindsMet(P.Kinds, Kinds) and NeedsMet(P.Needs, AText));
+    end;
+    if Needed then Result:= Result + [R]
+    else R.PrintWarnings;
+  end;
+  if RuleProfileArmed then
+    Writeln(ErrOutput, Format('[rule-load] %d of %d rules cannot match in this file and are not compiled', [Length(ARules) - Length(Result), Length(ARules)]));
+end;
 
 class function TQueryRuleLoader.LoadAll(const ALanguage: PTSLanguage; const ARulesDir: string): TArray<TQueryRule>;
 var
