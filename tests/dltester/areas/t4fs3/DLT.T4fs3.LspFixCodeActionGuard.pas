@@ -228,7 +228,7 @@ begin
   try
     GBody:= SrcLf.Replace(#10, #13#10);
     Fx.Put('src\uFx.pas', SrcLf);
-    Fx.Put('drag-lint-lint.json', '{ "enabled": ["deprecated-rtl-function"] }'); { OFF by default since 2.12 }
+    Fx.Put('drag-lint-lint.json', '{ "enabled": ["deprecated-rtl-function", "length-zero-compare"] }'); { OFF by default since 2.12 }
     FRec.Add('fixture indexed', (TT4s1.Idx(Fx, Fx.P('src'), '') = 0) and TFile.Exists(Fx.Db));
     GUri:= TT4fRpc.FileUri(Fx.P('src\uFx.pas'));
     var First: TT4fRpcResult:= Session(Fx, [OpenReq(GBody)], ['--full-rules']);

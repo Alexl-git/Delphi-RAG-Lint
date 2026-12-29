@@ -43,8 +43,7 @@ const
   FX = 'tests\fixtures\v167\autofix\';
   RULES: array[0..5] of string = ('contains-before-remove', 'empty-argument-list', 'explicit-tobject-inheritance',
     'free-then-nil-to-freeandnil', 'pascal-style-result', 'use-last-element');
-  ON_NOW: array[0..3] of string = ('explicit-tobject-inheritance', 'free-then-nil-to-freeandnil', 'pascal-style-result',
-    'use-last-element');
+  ON_NOW: array[0..0] of string = ('use-last-element');  { the other three of 1.67 are OFF since 2.12 }
   FREE_RULE = 'free-then-nil-to-freeandnil';
   G_IDS: array[0..3] of string = (' G refuse.pas fires', ' G gate refuses: exit 1, REFUSED (compile-error)',
     ' G unit byte-identical after the refusal', ' G positive control: --no-compile-gate writes the breaking fix');

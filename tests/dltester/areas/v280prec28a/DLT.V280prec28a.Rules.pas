@@ -322,7 +322,7 @@ const
     'duplicate-global-decl', 'empty-case-branch', 'fixed-array-counter-unchecked', 'form-no-ui-path', 'gettickcount-wraparound',
     'global-only-uses-edge', 'ignored-must-use-result', 'inherited-bare', 'large-magic-number', 'local-var-casing',
     'locale-sensitive-conversion', 'lossy-cast');
-  STAYS_ON = 'length-zero-compare';
+  STAYS_ON = 'format-argument-count';
 begin
   var Doc: TJSONValue:= TJSONObject.ParseJSONValue(TDLEngine.Run(['rules', '--json'], TDLPaths.RepoRoot).StdOut);
   try

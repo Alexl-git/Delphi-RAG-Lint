@@ -1,8 +1,8 @@
 unit DRagLint.V167.RCG4;
 
 { Wave v167 (1.67.0-alpha) lane RC-G4 -- the four index-backed rules of PLAN-RULES-167 P2.4 (research rows
-  #64 #65 #69 #73). explicit-default-property-reference and (since 2.9) dfm-component-unused are ON by default, the
-  other two are OFF. Every check reads the project index (ACtx.Store) and the
+  #64 #65 #69 #73). dfm-component-unused is ON by default since 2.9, the other three are OFF
+  (explicit-default-property-reference since 2.12, profile style). Every check reads the project index (ACtx.Store) and the
   platform library (ACtx.LibStore); without a SQLite Store each one returns nil, and a class whose ancestry the
   index cannot follow keeps the rule that asks about it silent.
 
@@ -1177,7 +1177,7 @@ begin
     'An input control (edit, memo, combo box, list box, check box, radio button, date picker, DevExpress editor) sits ' +
     'directly on a form instead of a panel or group box', False));
   ADecls.Add(V151Rule(RULE_DEFAULT_PROP, CAT_STRUCT, SEV_HINT,
-    'X.Items[I] names a default array property explicitly -- X[I] is the same access', True));
+    'X.Items[I] names a default array property explicitly -- X[I] is the same access', False)); { OFF since 2.12, profile style }
   ADecls.Add(V151Rule(RULE_UNUSED_GUARD, CAT_LIFETIME, SEV_WARNING,
     'A routine that returns a lock / guard interface is called as a statement -- the interface is released at once ' +
     'and the guard protects nothing (CWE-667)', False));

@@ -33,8 +33,8 @@ const
   /// 2.11 OPTIONS311 ten rules of pure style OFF.
   /// 2.11 OPEN311 input-text-not-checked OFF: 14 of 20 right in a second reading.
   /// 2.11 property-references-itself ON again: 21 of 22 right (owner 2026-12-28).
-  /// 2.12 with-takes-newer-member and thread-resume-suspend ON, 25 rules OFF (RULES_OFF_SINCE_212).</summary>
-  RULES_EXPECT_ON = 461;
+  /// 2.12 with-takes-newer-member and thread-resume-suspend ON, 25 rules OFF; thirteen rules of style OFF (both in RULES_OFF_SINCE_212).</summary>
+  RULES_EXPECT_ON = 448;
   /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28). Tests
   /// written before count on them: TDLProcess.WithRulesBefore28 enables them for lint / lint-all.</summary>
   RULES_OFF_SINCE_28: array[0..30] of string = ('assert-call', 'case-magic-numbers', 'classname-string-compare', 'const-casing',
@@ -60,7 +60,10 @@ const
     'unconnected-control', 'unneeded-forward-declaration', 'unreadable-literal',
     'unrelated-class-cast', 'unsafe-shellexecute', 'win64-pointer-cast');
   /// <summary>Rules that 2.12 switched off for the same reason. WithRulesBefore28 enables them too.</summary>
-  RULES_OFF_SINCE_212: array[0..24] of string = ('local-field-prefix', 'boolean-assign-if', 'confusable-identifier', 'deprecated-rtl-function', 'empty-conditional', 'indexof-result-unchecked',
+  RULES_OFF_SINCE_212: array[0..37] of string = ('with-statement', 'explicit-default-property-reference', 'uses-global-census', 'index-loop-to-for-in', 'negated-condition-with-else',
+    'consecutive-declaration-section', 'redundant-parentheses', 'pos-for-contains', 'length-zero-compare', 'free-then-nil-to-freeandnil',
+    'explicit-tobject-inheritance', 'pascal-style-result', 'inline-assembly',
+    'local-field-prefix', 'boolean-assign-if', 'confusable-identifier', 'deprecated-rtl-function', 'empty-conditional', 'indexof-result-unchecked',
     'override-only-inherited', 'processmessages-in-handler', 'ambiguous-unit-reference', 'argument-narrows', 'assignment-narrows', 'component-fixed-pixels',
     'field-could-be-local', 'form-object-without-field', 'global-formatsettings-modified', 'loop-control-flag',
     'trivial-accessor', 'write-only-property',

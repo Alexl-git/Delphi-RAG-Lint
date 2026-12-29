@@ -774,7 +774,7 @@ Redundant parentheses around a single term or nested parens
 
 Brackets around a single value or a second pair around the same term add nothing and make the reader count them.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 

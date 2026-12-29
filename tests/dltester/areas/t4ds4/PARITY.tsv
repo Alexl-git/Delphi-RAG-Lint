@@ -52,7 +52,7 @@ autotest__run_lint_uses_global_census	and it says nothing is drawn from it	TDLT4
 autotest__run_lint_uses_global_census	and that reader still reports its real uProvider census	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
 autotest__run_lint_uses_global_census	a name declared in two units is attributed to neither -> SILENT	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
 autotest__run_lint_uses_global_census	an explicit "disabled" entry reports nothing	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
-autotest__run_lint_uses_global_census	ON BY DEFAULT: an EMPTY config still reports the rule	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
+autotest__run_lint_uses_global_census	OFF BY DEFAULT since 2.12: an EMPTY config does not report the rule	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
 autotest__run_lint_uses_global_census	POSITIVE CONTROL: the off run still produced other findings	TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck	exe	check-for-check
 autotest__run_magic_comment_boundaries	fixture yields 3 must-fire and 4 must-not-fire comments	TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck	exe	check-for-check
 autotest__run_magic_comment_boundaries	line {0} fires -- {1}	TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck	exe	check-for-check

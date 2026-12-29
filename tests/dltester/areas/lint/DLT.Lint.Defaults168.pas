@@ -5,9 +5,8 @@ unit DLT.Lint.Defaults168;
 /// <remarks>New tests (no runner twin). White-box half: TRuleCatalog.BuildCatalog and BUILTIN_RULES_OFF_BY_DEFAULT
 /// (the catalogue and the run must agree). Black-box half, in-process (TDLEngine): `rules --json` and `explain`
 /// print the reason, and a plain `lint` / `lint-all` with an empty config keeps exactly the rules the catalogue
-/// says -- each OFF check has its positive control (`--rule` on the same fixture fires), each ON check compares
-/// the plain run with the `--rule` run. Two unchanged rules are controls: uses-global-census stays ON (R16,
-/// measured precise) and magic-literal stays OFF. Category lint.</remarks>
+/// says -- each OFF check has its positive control (`--rule` on the same fixture fires). Two unchanged rules are controls: unused-local stays ON (uses-global-census was this control
+/// until 2.12 switched it off) and magic-literal stays OFF. Category lint.</remarks>
 
 interface
 
@@ -26,15 +25,13 @@ type
     [Setup] procedure Setup;
     /// <summary>Drops the scratch folder.</summary>
     [TearDown] procedure TearDown;
-    /// <summary>The rules DEFAULTS168 switched ON are default-enabled in the catalogue.</summary>
-    [Test] procedure FlippedOnAreOnInCatalogue;
     /// <summary>The rules DEFAULTS168 switched OFF are default-disabled in the catalogue.</summary>
     [Test] procedure FlippedOffAreOffInCatalogue;
     /// <summary>For every changed rule the catalogue and BUILTIN_RULES_OFF_BY_DEFAULT (what a run keeps) agree.</summary>
     [Test] procedure CatalogueAndRunListAgree;
     /// <summary>Every changed rule carries a DefaultReason naming the release (since 1.68) and its measured counts.</summary>
     [Test] procedure ChangedRulesCarryMeasuredReason;
-    /// <summary>Controls: uses-global-census stays ON, magic-literal stays OFF, neither carries a DEFAULTS168 reason.</summary>
+    /// <summary>Controls: unused-local stays ON, magic-literal stays OFF, neither carries a DEFAULTS168 reason.</summary>
     [Test] procedure UnchangedControlsKeepTheirDefaults;
     /// <summary>The changed thresholds: routine-nesting-depth 2 / 6 and duplicate-code 150 tokens.</summary>
     [Test] procedure ThresholdDefaultsRaised;
@@ -42,8 +39,6 @@ type
     [Test] procedure RulesJsonPrintsReason;
     /// <summary>`explain method-order` prints Default OFF and the measured reason.</summary>
     [Test] procedure ExplainPrintsReason;
-    /// <summary>Plain `lint` (empty config) fires each switched-ON rule on exactly the lines `--rule` fires.</summary>
-    [Test] procedure PlainLintKeepsFlippedOn;
     /// <summary>Plain `lint` (empty config) is silent for each switched-OFF rule; `--rule` fires (positive control).</summary>
     [Test] procedure PlainLintDropsFlippedOff;
     /// <summary>Plain `lint-all` (empty config) is silent for data-clump; `--rule data-clump` fires (positive control).</summary>
@@ -64,14 +59,13 @@ uses
   DLT.WorkDir;
 
 const
-  { Switched ON by DEFAULTS168 }
-  FLIPPED_ON: TArray<string> = ['processmessages-in-handler'];  { sql-select-star too, until 2.9 switched it off: v280prec28b }
+  { Two rules DEFAULTS168 switched ON are OFF again: sql-select-star (2.9, v280prec28b), processmessages-in-handler (2.12, DLT.RuleCounts) }
   { Switched OFF by DEFAULTS168 }
   FLIPPED_OFF: TArray<string> = ['boolean-flag-parameter', 'data-clump', 'default-parameter', 'method-order'];
   { Threshold changes: the reason sits on the rule, its default stays ON }
   RETUNED: TArray<string> = ['routine-nesting-depth', 'duplicate-code'];
   REASON_TAG    = 'since 1.68';
-  CONTROL_ON    = 'uses-global-census';
+  CONTROL_ON    = 'unused-local';
   CONTROL_OFF   = 'magic-literal';
   LINT_DIR      = 'tests\lint\';
   CLUMP_FIXTURE = 'tests\lint-project\q2rules\uClumpPos.pas';
@@ -88,8 +82,6 @@ type
   end;
 
 const
-  ON_FIXTURES: array[0..0] of TFixtureRow = (
-    (Rule: 'processmessages-in-handler'; Fixture: 'processmessages-in-handler.pas'));
   OFF_FIXTURES: array[0..2] of TFixtureRow = (
     (Rule: 'boolean-flag-parameter'; Fixture: 'boolean-flag-parameter.pas'),
     (Rule: 'default-parameter';      Fixture: 'default-parameter.pas'),
@@ -125,7 +117,7 @@ begin
     if SameText(F.Rule, ARule) then Result:= Result + [F.StartLine];
 end;
 
-/// <summary>Lines as one comma list, for messages and comparisons.</summary>
+/// <summary>Lines as one comma list, for messages.</summary>
 function LinesText(const ALines: TArray<Integer>): string;
 begin
   Result:= '';
@@ -150,12 +142,6 @@ begin
   TDLWorkDir.Drop(FWork);
 end;
 
-procedure TDLLintDefaults168Test.FlippedOnAreOnInCatalogue;
-begin
-  for var Id: string in FLIPPED_ON do
-    Assert.IsTrue(RowOf(Id).DefaultEnabled, Id + ' must be ON by default since 1.68 (DEFAULTS168)');
-end;
-
 procedure TDLLintDefaults168Test.FlippedOffAreOffInCatalogue;
 begin
   for var Id: string in FLIPPED_OFF do
@@ -164,14 +150,14 @@ end;
 
 procedure TDLLintDefaults168Test.CatalogueAndRunListAgree;
 begin
-  for var Id: string in FLIPPED_ON + FLIPPED_OFF do
+  for var Id: string in FLIPPED_OFF do
     Assert.AreEqual(not RowOf(Id).DefaultEnabled, MatchText(Id, BUILTIN_RULES_OFF_BY_DEFAULT),
       Id + ': the catalogue default and BUILTIN_RULES_OFF_BY_DEFAULT disagree');
 end;
 
 procedure TDLLintDefaults168Test.ChangedRulesCarryMeasuredReason;
 begin
-  for var Id: string in FLIPPED_ON + FLIPPED_OFF + RETUNED do
+  for var Id: string in FLIPPED_OFF + RETUNED do
   begin
     var Why: string:= RowOf(Id).DefaultReason;
     Assert.IsTrue(Why.Contains(REASON_TAG), Id + ': DefaultReason does not name ' + REASON_TAG + ': "' + Why + '"');
@@ -202,7 +188,7 @@ begin
   try
     Assert.IsTrue(Root is TJSONObject, 'rules --json is an object');
     var Rules: TJSONArray:= TJSONObject(Root).GetValue('rules') as TJSONArray;
-    for var Id: string in FLIPPED_ON + FLIPPED_OFF + RETUNED do
+    for var Id: string in FLIPPED_OFF + RETUNED do
     begin
       var Found: TJSONObject:= nil;
       for var V: TJSONValue in Rules do
@@ -224,19 +210,6 @@ begin
   Assert.AreEqual(0, R.ExitCode, 'explain exit');
   Assert.IsTrue(R.StdOut.Contains('Default:        OFF'), 'explain says OFF: ' + R.StdOut);
   Assert.IsTrue(R.StdOut.Contains(REASON_TAG), 'explain prints the measured reason: ' + R.StdOut);
-end;
-
-procedure TDLLintDefaults168Test.PlainLintKeepsFlippedOn;
-begin
-  var Cfg: string:= EmptyCfg(FWork);
-  for var Row: TFixtureRow in ON_FIXTURES do
-  begin
-    var LUnit: string:= TDLWorkDir.CopyInto(TDLPaths.Repo(LINT_DIR + Row.Fixture), FWork);
-    var Want: TArray<Integer>:= LintCount(LUnit, Cfg, Row.Rule, ['--rule', Row.Rule]);
-    Assert.IsTrue(Length(Want) > 0, Row.Rule + ': --rule fires on ' + Row.Fixture + ' (control)');
-    var Got: TArray<Integer>:= LintCount(LUnit, Cfg, Row.Rule, []);
-    Assert.AreEqual(LinesText(Want), LinesText(Got), Row.Rule + ': plain lint keeps the rule (ON by default)');
-  end;
 end;
 
 procedure TDLLintDefaults168Test.PlainLintDropsFlippedOff;

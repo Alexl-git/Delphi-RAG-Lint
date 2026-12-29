@@ -46,7 +46,7 @@ A var / const / type section, or a visibility section of a class, directly after
 
 The second var says nothing new. A reader stops and looks for the difference between the two lists.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -577,7 +577,7 @@ X.Items\[I] names a default array property explicitly -- X\[I] is the same acces
 
 Items is the default property, so the short form does the same and is the one that everybody writes.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -633,7 +633,7 @@ class(TObject): every class already descends from TObject; write class.
 
 Every class descends from TObject. The word in brackets says nothing, and a reader looks twice whether there is a special ancestor.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -2050,7 +2050,7 @@ end;
 
 In a with block a name can come from the target or from outside, and the reader cannot see which.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

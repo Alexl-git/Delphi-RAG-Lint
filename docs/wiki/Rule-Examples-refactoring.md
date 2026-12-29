@@ -385,7 +385,7 @@ X.Free followed by X := nil is FreeAndNil(X). Note: FreeAndNil sets X to nil BEF
 
 Two statements that belong together can be separated by a later edit. FreeAndNil states the intent in one call and clears the variable even if the destructor raises.
 
-Default: ON, hint. The code uses `System.SysUtils, System.Classes`.
+Default: OFF, hint. The code uses `System.SysUtils, System.Classes`.
 
 **Wrong**
 
@@ -903,7 +903,7 @@ end;
 
 The reader has to negate the condition in the head to know when the else branch runs.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -996,7 +996,7 @@ A function sets its result by assigning to its own name (F := Expr) instead of R
 
 Assigning to the function name is the old form. It looks like a recursive call and cannot be read back.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -1026,7 +1026,7 @@ Comparing Pos(...) with 0 or 1 is a substring test -- use Contains (Pos > 0 / \<
 
 A comparison with zero hides the question. Contains asks it directly.
 
-Default: ON, hint. The code uses `System.SysUtils`.
+Default: OFF, hint. The code uses `System.SysUtils`.
 
 **Wrong**
 

@@ -5,8 +5,19 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.12.0 -- unreleased
 
+### Read this first
+- **Thirteen more rules of pure style are off by default:** `with-statement`, `explicit-default-property-reference`, `uses-global-census`,
+  `index-loop-to-for-in`, `negated-condition-with-else`, `consecutive-declaration-section`, `redundant-parentheses`, `pos-for-contains`,
+  `length-zero-compare`, `free-then-nil-to-freeandnil`, `explicit-tobject-inheritance`, `pascal-style-result`, `inline-assembly`. They made 30 % of all
+  findings of 2.11 on 47 sets of older source (51,104 of 172,925). 422 were read: 420 are true, at most 25 worth a change. `explain <rule>` shows the figures.
+  `nested-with`, `with-hides-outer-symbol` and `with-takes-newer-member` name the places where a `with` does harm and stay on.
+- **To have them back:** `--profile style` for one run, `"profile": "style"` in `drag-lint-lint.json` for every run and the editor; both bring back the ten of
+  2.11, too. For a single rule `--enable <rule>` or the list `"enabled"`. What your project names under `"disabled"` stays off. `--fix` without a rule
+  list no longer repairs these thirteen; add `--profile style`, or name the rule with `--fix-rule`.
+  Your `// dl:ok` marks for these rules may stay: a mark of a rule that is off is reported neither as unused nor, since this version, as stale.
+
 ### Rules
-- **Fewer rules are on by default.** Each rule was read on old programs (Delphi 5 to 7 style) and stays on when at least 16 of 20 findings are true and worth a
+- **More rules are off by default.** Each rule was read on old programs (Delphi 5 to 7 style) and stays on when at least 16 of 20 findings are true and worth a
   change. Off now, with the figures in `drag-lint explain <rule>`: `ambiguous-unit-reference`, `argument-narrows`, `assignment-narrows`, `boolean-assign-if`,
   `confusable-identifier`, `deprecated-rtl-function`, `empty-conditional`, `indexof-result-unchecked`, `local-field-prefix`, `override-only-inherited`, `processmessages-in-handler`,
   `component-fixed-pixels`, `control-fixed-bounds`, `field-could-be-local`, `form-object-without-field`, `global-formatsettings-modified`,

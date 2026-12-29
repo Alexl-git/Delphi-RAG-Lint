@@ -7,6 +7,7 @@ interface
 
 uses
   DUnitX.TestFramework,
+  DLT.Process,
   DLT.T2c4.Common;
 
 type
@@ -75,7 +76,7 @@ begin
     R('di-registered-never-resolved', 'dependency-injection', 'hint', False, 1),
     R('nested-try-depth', 'complexity', 'hint', True, 2),
     R('unused-label', 'dead-code', 'hint', True, 2),
-    R('negated-condition-with-else', 'refactoring', 'hint', True, 3),
+    R('negated-condition-with-else', 'refactoring', 'hint', False, 3),
     R('rsa-key-too-short', 'security', 'warning', True, 5),
     R('fixed-cipher-iv', 'security', 'warning', True, 5),
     R('cookie-without-secure', 'security', 'warning', True, 3)];
@@ -147,7 +148,9 @@ begin
       var Db: string:= Fx.P(C + '.sqlite');
       Fx.Run(['index', Fx.P('src_' + C), '--db', Db]);
       FRec.Add(C + ' indexed', FileExists(Db));
+      TDLProcess.PlainDefaults:= True;  { a run without --enable }
       var Plain: TArray<string>:= TT4cs6.LintKeys(Fx, ['lint-all', '--db', Db, '--config', Cfg]);
+      TDLProcess.PlainDefaults:= False;
       for var X: TR4Rule in Rules do
       begin
         var Want: TArray<string>:= TTwinKit.Wanted(Fx.P('src_' + C), X.Id);

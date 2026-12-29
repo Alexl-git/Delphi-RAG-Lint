@@ -14,7 +14,7 @@
 	.file plain lint-all (ON by default) reports exactly the cookie-without-secure FIRE lines
 	.file plain lint-all (ON by default) reports exactly the di-per-thread-in-task FIRE lines
 	.file plain lint-all (ON by default) reports exactly the fixed-cipher-iv FIRE lines
-	.file plain lint-all (ON by default) reports exactly the negated-condition-with-else FIRE lines
+	.file plain lint-all keeps the OFF rule negated-condition-with-else silent
 	.file plain lint-all (ON by default) reports exactly the nested-try-depth FIRE lines
 	.file plain lint-all (ON by default) reports exactly the rsa-key-too-short FIRE lines
 	.file plain lint-all (ON by default) reports exactly the unused-label FIRE lines
@@ -60,7 +60,7 @@
 	.never plain lint-all (ON by default) reports exactly the cookie-without-secure FIRE lines
 	.never plain lint-all (ON by default) reports exactly the di-per-thread-in-task FIRE lines
 	.never plain lint-all (ON by default) reports exactly the fixed-cipher-iv FIRE lines
-	.never plain lint-all (ON by default) reports exactly the negated-condition-with-else FIRE lines
+	.never plain lint-all keeps the OFF rule negated-condition-with-else silent
 	.never plain lint-all (ON by default) reports exactly the nested-try-depth FIRE lines
 	.never plain lint-all (ON by default) reports exactly the rsa-key-too-short FIRE lines
 	.never plain lint-all (ON by default) reports exactly the unused-label FIRE lines
@@ -77,7 +77,7 @@
 	.neverwild plain lint-all (ON by default) reports exactly the cookie-without-secure FIRE lines
 	.neverwild plain lint-all (ON by default) reports exactly the di-per-thread-in-task FIRE lines
 	.neverwild plain lint-all (ON by default) reports exactly the fixed-cipher-iv FIRE lines
-	.neverwild plain lint-all (ON by default) reports exactly the negated-condition-with-else FIRE lines
+	.neverwild plain lint-all keeps the OFF rule negated-condition-with-else silent
 	.neverwild plain lint-all (ON by default) reports exactly the nested-try-depth FIRE lines
 	.neverwild plain lint-all (ON by default) reports exactly the rsa-key-too-short FIRE lines
 	.neverwild plain lint-all (ON by default) reports exactly the unused-label FIRE lines
@@ -89,7 +89,7 @@
 	.rules lists di-per-thread-in-task (dependency-injection, warning, enabled=True)
 	.rules lists di-registered-never-resolved (dependency-injection, hint, enabled=False)
 	.rules lists fixed-cipher-iv (security, warning, enabled=True)
-	.rules lists negated-condition-with-else (refactoring, hint, enabled=True)
+	.rules lists negated-condition-with-else (refactoring, hint, enabled=False)
 	.rules lists nested-try-depth (complexity, hint, enabled=True)
 	.rules lists rsa-key-too-short (security, warning, enabled=True)
 	.rules lists unused-label (dead-code, hint, enabled=True)
@@ -103,7 +103,7 @@
 	.thread plain lint-all (ON by default) reports exactly the cookie-without-secure FIRE lines
 	.thread plain lint-all (ON by default) reports exactly the di-per-thread-in-task FIRE lines
 	.thread plain lint-all (ON by default) reports exactly the fixed-cipher-iv FIRE lines
-	.thread plain lint-all (ON by default) reports exactly the negated-condition-with-else FIRE lines
+	.thread plain lint-all keeps the OFF rule negated-condition-with-else silent
 	.thread plain lint-all (ON by default) reports exactly the nested-try-depth FIRE lines
 	.thread plain lint-all (ON by default) reports exactly the rsa-key-too-short FIRE lines
 	.thread plain lint-all (ON by default) reports exactly the unused-label FIRE lines

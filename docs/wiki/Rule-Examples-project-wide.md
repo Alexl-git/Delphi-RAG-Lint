@@ -6281,7 +6281,7 @@ How many of a used unit's globals and consts this unit actually draws, against h
 
 The unit takes in a long list of constants for only one of them. The one value belongs where it is used.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

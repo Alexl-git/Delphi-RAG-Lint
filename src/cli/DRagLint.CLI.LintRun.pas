@@ -3420,7 +3420,8 @@ begin
         enabled, or --disable'd / config-disabled) cannot be judged unused -- the rule's
         findings never reached the marker check. Noise audit: 19 of 20 sampled ORM3 / DL
         review-marker-unused findings were such markers (undecidable). }
-      if SameText(F.RuleId, 'review-marker-unused') and not MarkerRuleKeptByRun(F.Message) then Continue;
+      { 2.12: nor is a stale mark of such a rule reported: its finding is not shown, so there is nothing to review again. }
+      if MatchText(F.RuleId, ['review-marker-unused', 'review-marker-stale']) and not MarkerRuleKeptByRun(F.Message) then Continue;
       if SameText(F.RuleId, RULE_MARKER_REMEASURED) then Inc(RemeasuredSeen);
       IsDefDis:= False;
       for DId in ADefaultDisabled do
@@ -8233,17 +8234,14 @@ begin
     client), and the post-hoc config filter downstream would have hidden that
     cost perfectly: the report stays correct, it just quietly costs a second.
 
-    NOTE the second argument flipped to False on 2026-08-30. This list used to
-    be "the off-by-default expensive rules"; both members are now ON by
-    default (owner's ruling -- every rule on unless it would flood), so the
-    gate's job changed from "opt in" to "let a user's explicit disable still
-    skip the expensive scan". Cost and default state are INDEPENDENT axes, and
-    conflating them is what would put an expensive rule back behind an opt-in
-    nobody sets. }
+    The second argument is the DEFAULT of the rule: True = off unless the run,
+    the settings file or a profile switches it on (global-only-uses-edge since
+    2.8, uses-global-census since 2.12), False = on unless switched off. Cost
+    and default state are INDEPENDENT axes. }
   Result:= nil;
   if ACfg.ShouldKeep('global-only-uses-edge', True) then
     Result:= Result + ['global-only-uses-edge'];
-  if ACfg.ShouldKeep('uses-global-census', False) then
+  if ACfg.ShouldKeep('uses-global-census', {ADefaultDisabled=}True) then
     Result:= Result + ['uses-global-census'];
   { R1. WITHOUT THIS LINE THE RULE IS UNREACHABLE, not merely off: the gate in
     TProjectLintRules.Run requires OptedIn, this list is the only thing that
@@ -10094,7 +10092,7 @@ begin
     var OptIn2: TArray<string>:= nil;
     if LoadLintConfig(AArgs).ShouldKeep('global-only-uses-edge', True) then
       OptIn2:= OptIn2 + ['global-only-uses-edge'];
-    if LoadLintConfig(AArgs).ShouldKeep('uses-global-census', False) then
+    if LoadLintConfig(AArgs).ShouldKeep('uses-global-census', {ADefaultDisabled=}True) then
       OptIn2:= OptIn2 + ['uses-global-census'];
     if LoadLintConfig(AArgs).ShouldKeep('dfm-property-not-declared', {ADefaultDisabled=}False) then
       OptIn2:= OptIn2 + ['dfm-property-not-declared'];

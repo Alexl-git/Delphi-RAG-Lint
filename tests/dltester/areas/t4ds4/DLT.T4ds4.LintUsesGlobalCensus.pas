@@ -7,6 +7,7 @@ interface
 
 uses
   DUnitX.TestFramework,
+  DLT.Process,
   DLT.T2c4.Common;
 
 type
@@ -65,7 +66,7 @@ const
     'and that reader still reports its real uProvider census',
     'a name declared in two units is attributed to neither -> SILENT',
     'an explicit "disabled" entry reports nothing',
-    'ON BY DEFAULT: an EMPTY config still reports the rule',
+    'OFF BY DEFAULT since 2.12: an EMPTY config does not report the rule',
     'POSITIVE CONTROL: the off run still produced other findings');
   FIXTURES: array[0..21] of string = (
     'uProvider.pas', 'uReaderPos.pas', 'uReaderType.pas', 'uAckTrail.pas', 'uAckAbove.pas', 'uAckCase.pas', 'uP1.pas', 'uP2.pas', 'uMulti.pas',
@@ -109,7 +110,9 @@ begin
     TT3.Go(Fx, ['index', '--all', '--config', Manifest, '--only', 'SecCensus', '--jobs', '1']);
     var OnOut: string:= TT3.Go(Fx, ['lint-all', '--db', Db, '--config', CfgOn, '--quiet']).Both;
     var OffOut: string:= TT3.Go(Fx, ['lint-all', '--db', Db, '--config', CfgOff, '--quiet']).Both;
+    TDLProcess.PlainDefaults:= True;  { a run without --enable }
     var DefOut: string:= TT3.Go(Fx, ['lint-all', '--db', Db, '--config', CfgDef, '--quiet']).Both;
+    TDLProcess.PlainDefaults:= False;
     var Lines: TArray<string>:= nil;
     for var L: string in OnOut.Split([#10]) do
       if L.Contains('uses-global-census') then
@@ -146,7 +149,7 @@ begin
     FRec.Add(IDS[23], Length(Pick(Lines, 'uStaleZero.pas', False)) = 1, '');
     FRec.Add(IDS[24], Length(Pick(Lines, 'uAmbigReader.pas', False)) = 0, 'the census under-counts rather than guessing');
     FRec.Add(IDS[25], not OffOut.Contains('uses-global-census'), '');
-    FRec.Add(IDS[26], DefOut.Contains('uses-global-census'), 'owner ruling 2026-08-30');
+    FRec.Add(IDS[26], TRegEx.IsMatch(DefOut, ':\d+:\d+') and not DefOut.Contains('uses-global-census'), 'owner ruling 2026-12-28');
     FRec.Add(IDS[27], TRegEx.IsMatch(OffOut, ':\d+:\d+'), 'a silent run would pass the check above for the wrong reason');
   finally
     Fx.Free;

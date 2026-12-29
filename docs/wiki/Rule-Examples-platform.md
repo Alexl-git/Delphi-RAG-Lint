@@ -350,7 +350,7 @@ Inline asm block -- not portable across compilers/platforms; prefer Pascal where
 
 Assembler code runs on one processor only and has to be written again for Win64 and other targets.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

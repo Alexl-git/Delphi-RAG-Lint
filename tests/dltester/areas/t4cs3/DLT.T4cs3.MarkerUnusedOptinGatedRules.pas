@@ -125,7 +125,7 @@ begin
       TFile.WriteAllLines(Pas, Lines, TEncoding.ASCII);
       R:= TT4cs3.Eng(Fx, ['lint', Pas, '--db', Db]).StdOut;
       FRec.Add(ID_PLANTED, TT4cs3.Rx(R, 'uMark\.pas:2:.*review-marker-unused'), R);
-      var All: string:= TT4cs3.Eng(Fx, ['lint-all', '--output', Fx.P('lintall.txt'), '--db', Db]).Both;
+      var All: string:= TT4cs3.Eng(Fx, ['lint-all', '--output', Fx.P('lintall.txt'), '--db', Db, '--enable', 'uses-global-census']).Both;
       var Census: Integer:= 0;
       for var L: string in All.Split([#10]) do
         if L.Contains('review-marker-unused') and L.Contains('uses-global-census') then

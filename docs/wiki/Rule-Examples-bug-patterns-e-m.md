@@ -4377,7 +4377,7 @@ Length(s) compared to 0 -- use s = '' / s \<> ''
 
 Comparing with the empty string says what is meant. A comparison of the length with zero makes the reader translate it back.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

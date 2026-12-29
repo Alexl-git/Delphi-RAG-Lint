@@ -4,7 +4,7 @@ Lists the full lint rule catalog: every rule drag-lint can check, with its
 category, and its default enabled/fixable status. Reach for it to see what a
 lint run can find, or to filter by category.
 
-The catalog currently holds 877 rules -- 461 enabled by default, 166 marked
+The catalog currently holds 877 rules -- 448 enabled by default, 166 marked
 fixable -- across 23 categories. Of the 877, 715 are built-in, 157 are
 external `.scm` rule files and 5 are samples of rules written as a query (off by default).
 
@@ -32,6 +32,14 @@ Ten rules of pure style are off since 2.11: `commented-out-code`, `trailing-whit
 `reserved-word-casing` and `dfm-default-component-name`. All 220 findings that were read are true, but none was worth a
 change in a program that runs, and the ten made 41 % of all findings on older code. `--profile style` switches them on
 again, `--enable <rule>` one of them. See [House-style profiles](house-profiles).
+
+Thirteen more are off since 2.12, for the same reason and with the same way back: `with-statement`,
+`explicit-default-property-reference`, `uses-global-census`, `index-loop-to-for-in`, `negated-condition-with-else`,
+`consecutive-declaration-section`, `redundant-parentheses`, `pos-for-contains`, `length-zero-compare`,
+`free-then-nil-to-freeandnil`, `explicit-tobject-inheritance`, `pascal-style-result` and `inline-assembly`. They made 30 % of
+what was left on older code (51,104 of 172,925 findings in 47 sets of source). 420 of the 422 that were read are true, at most 25
+worth a change. The rules that name the places where a `with` does harm stay on: `nested-with`, `with-hides-outer-symbol` and
+`with-takes-newer-member`.
 
 ## Running it from the CLI
 

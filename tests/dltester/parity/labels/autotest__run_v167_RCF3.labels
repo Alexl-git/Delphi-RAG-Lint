@@ -79,7 +79,7 @@ R legacy-initialization-section-good.pas empty-declaration-section: lines []	sta
 R legacy-initialization-section-good.pas legacy-initialization-section: lines []	static+runtime	1	
 R legacy-initialization-section-good.pas uses-not-alphabetical: lines []	static+runtime	1	
 R legacy-initialization-section-good.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
-consecutive-declaration-section A rules --json fixable=true, default_enabled=true	static+runtime	1	
+consecutive-declaration-section A rules --json fixable=true, default_enabled=false	static+runtime	1	
 consecutive-declaration-section A fix_manual_only=False	static+runtime	1	
 consecutive-declaration-section B before.pas fires 6	static+runtime	1	
 consecutive-declaration-section B before.pas fires 6 without --enable (ON by default since 1.67)	static+runtime	1	

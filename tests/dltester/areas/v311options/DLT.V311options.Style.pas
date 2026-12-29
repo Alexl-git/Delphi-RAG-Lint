@@ -26,8 +26,8 @@ type
     [Test] procedure DefaultsAreSilentProfileReportsAll;
     /// <summary>--enable, --rule and the "enabled" list of the settings file each bring one rule back, and only that one.</summary>
     [Test] procedure OneRuleComesBack;
-    /// <summary>The profile holds exactly these ten rules; each exists, is off by default and says why with its figures.</summary>
-    [Test] procedure ProfileIsTheTenRules;
+    /// <summary>The profile holds these ten rules and the thirteen of 2.12 (area v312prec); each of the ten is off by default and says why with its figures.</summary>
+    [Test] procedure ProfileHoldsTheTenRules;
     /// <summary>A project that switches one of the ten off keeps it off under the profile.</summary>
     [Test] procedure ProjectKeepsItsOwnOff;
     /// <summary>identifier-case-mismatch reports locals and parameters under the profile and under the "enabled" list, as it did when it
@@ -52,6 +52,7 @@ const
   RULE_CASE = 'identifier-case-mismatch';
   RULE_BLANKS = 'trailing-whitespace';
   PROFILE_STYLE = 'style';
+  SINCE_212 = 13;  { DLT.V312prec.Style names them }
   STYLE_RULES: TArray<string> = ['commented-out-code', RULE_BLANKS, 'redundant-begin-end', 'collapsible-if', 'ifthen-to-if-expression',
     'manual-min-max', 'field-name-prefix', RULE_CASE, 'reserved-word-casing', 'dfm-default-component-name'];
 
@@ -100,11 +101,11 @@ begin
   Assert.AreEqual(RULE_BLANKS, Named(Lint([])), '"enabled"');
 end;
 
-procedure TDLTV311OptionsStyleTest.ProfileIsTheTenRules;
+procedure TDLTV311OptionsStyleTest.ProfileHoldsTheTenRules;
 begin
   var Cfg: TLintConfig:= TLintConfig.Load('', '');
   Assert.IsTrue(Cfg.ApplyHouseProfile(TDLPaths.Repo('rules\' + HOUSE_PROFILES_FILE), PROFILE_STYLE));
-  Assert.AreEqual<NativeInt>(Length(STYLE_RULES), Length(Cfg.EnabledIds), string.Join(',', Cfg.EnabledIds));
+  Assert.AreEqual<NativeInt>(Length(STYLE_RULES) + SINCE_212, Length(Cfg.EnabledIds), string.Join(',', Cfg.EnabledIds));
   Assert.AreEqual<NativeInt>(0, Length(Cfg.ExplicitlyDisabledIds));
   var Text: string:= FWork.Run(['rules', '--json']).Out;
   var Root: TJSONValue:= TJSONObject.ParseJSONValue(Text.Substring(Text.IndexOf('{')));
