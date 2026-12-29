@@ -17,14 +17,15 @@ type
   strict private
     FWork: string;
     function Path(const pName: string): string;
-    function Lint(const pHeap, pRules: string; const pMore: TArray<string>): string;
+    function Lint(const pHeap, pRules: string; const pMore: TArray<string>; const pDb: string = 'm.sqlite'): string;
     class function KeptOfPeak(const pStdErr: string): Double;
   public
     /// <summary>Writes the units and indexes them.</summary>
     [SetupFixture] procedure Setup;
     /// <summary>Deletes the work folder.</summary>
     [TearDownFixture] procedure TearDown;
-    /// <summary>After the pass that parsed every unit this process holds less than KEPT_PART of the most it held.</summary>
+    /// <summary>After the pass that parsed every unit of src\lint this process holds less than KEPT_PART of the most it held; with
+    /// DRAGLINT_TS_HEAP=0 it holds more. Generated units are too regular for the second half: their blocks all leave.</summary>
     [Test]
     procedure TreesLeaveWithTheirHeap;
     /// <summary>The same for a scan process of --jobs 2: its line comes before the one of the parent.</summary>
@@ -47,6 +48,7 @@ uses
   Winapi.Windows,
   TreeSitter,
   DLT.Engine,
+  DLT.Paths,
   DLT.Process,
   DLT.WorkDir;
 
@@ -54,9 +56,10 @@ const
   UNITS      = 40;
   ROUTINES   = 500; { many small routines: their trees lie between blocks of others, as in real sources }
   DB         = 'm.sqlite';
+  REAL_DB    = 'lint.sqlite';
   PASS_RULE  = 'repeated-type-switch'; { its pass is project-rules }
   FOUND_RULE = 'unused-local,repeated-type-switch';
-  KEPT_PART  = 0.20; { 0.10 with the heap, 0.30 or more without it }
+  KEPT_PART  = 0.23; { src\lint: 0.16 with the heap, 0.31 without it }
 
 function TDLTV312MemoryTest.Path(const pName: string): string;
 begin
@@ -99,7 +102,7 @@ begin
   SetEnvironmentVariable('DRAGLINT_TEST_KEPT_TREES_MB', '0');
   SetEnvironmentVariable('DRAGLINT_TS_HEAP', PChar(pHeap));
   try
-    var R: TDLRunResult:= TDLEngine.Run(TArray<string>.Create('lint-all', '--db', Path(DB), '--library-db', 'none', '--no-reindex', '--no-stand-down',
+    var R: TDLRunResult:= TDLEngine.Run(TArray<string>.Create('lint-all', '--db', Path(pDb), '--library-db', 'none', '--no-reindex', '--no-stand-down',
       '--no-budget', '--json', '--enable', pRules, '--rule', pRules) + pMore, FWork);
     Assert.IsTrue(R.ExitCode in [0, 1], 'lint-all: ' + R.StdErr);
     Result:= R.StdOut + #10'== stderr'#10 + R.StdErr;
@@ -121,9 +124,11 @@ end;
 
 procedure TDLTV312MemoryTest.TreesLeaveWithTheirHeap;
 begin
-  var Kept: Double:= KeptOfPeak(Lint('1', PASS_RULE, ['--jobs', '1']));
+  var R: TDLRunResult:= TDLEngine.Run(['index', TDLPaths.Repo('src\lint'), '--db', Path(REAL_DB), '--library-db', 'none'], FWork);
+  Assert.AreEqual(0, R.ExitCode, 'index: ' + R.StdErr);
+  var Kept: Double:= KeptOfPeak(Lint('1', PASS_RULE, ['--jobs', '1'], REAL_DB));
   Assert.IsTrue(Kept < KEPT_PART, Format('%.2f of the most is still held', [Kept]));
-  Kept:= KeptOfPeak(Lint('0', PASS_RULE, ['--jobs', '1']));
+  Kept:= KeptOfPeak(Lint('0', PASS_RULE, ['--jobs', '1'], REAL_DB));
   Assert.IsTrue(Kept >= KEPT_PART, Format('control: only %.2f is held without the heap too, so this test shows nothing', [Kept]));
 end;
 
