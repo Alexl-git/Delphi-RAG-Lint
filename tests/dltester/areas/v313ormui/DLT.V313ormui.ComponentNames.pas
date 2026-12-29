@@ -131,6 +131,7 @@ end;
 function NamesAt(const pJson: string): string;
 begin
   var Doc:= TJSONObject.ParseJSONValue(pJson);
+  var Literal:= TRegEx.Create('^''(\w+)''');
   var Names:= TList<string>.Create;
   try
     Assert.IsTrue(Doc is TJSONArray, 'findings parsed: ' + pJson.Substring(0, SHOWN));
@@ -139,7 +140,7 @@ begin
       begin
         var Path:= Item.GetValue<string>('file_path', '');
         var Line:= TFile.ReadAllLines(Path)[Item.GetValue<Integer>('start_line', 0) - 1];
-        var Text:= TRegEx.Match(Line.Substring(Item.GetValue<Integer>('start_col', 0) - 1), '^''(\w+)''');
+        var Text:= Literal.Match(Line.Substring(Item.GetValue<Integer>('start_col', 0) - 1));
         Assert.IsTrue(Text.Success, 'the finding stands at a literal: ' + Line);
         Names.Add(TPath.GetFileNameWithoutExtension(Path) + '.' + Text.Groups[1].Value);
       end;
@@ -161,10 +162,10 @@ procedure TDLTV313ComponentNamesTest.Messages(const pText: string);
 begin
   var Doc:= TJSONObject.ParseJSONValue(FFound);
   try
-    var All:= '';
+    var All: TArray<string>:= nil;
     for var Item in TJSONArray(Doc) do
-      All:= All + Item.GetValue<string>('message', '') + sLineBreak;
-    Assert.Contains(All, pText);
+      All:= All + [Item.GetValue<string>('message', '')];
+    Assert.Contains(string.Join(sLineBreak, All), pText);
   finally
     Doc.Free;
   end;

@@ -1588,7 +1588,10 @@ begin
   for var Decl: TSymbol in FStore.FindSymbolsByExactName(AName) do DeclFiles:= DeclFiles + [FStore.GetFilePath(Decl.FileId)];
   if Length(DeclFiles) > 0 then Rows:= Rows + DfmBindingsOf(Conn, AName, DeclFiles);
   if Length(DeclFiles) > 0 then
-    for var Row in NamedInStringsText(NamedInStringsOf(Conn, AName, DeclFiles), '') do Result:= Result + sLineBreak + Row;
+  begin
+    var Named: string:= string.Join(sLineBreak, NamedInStringsText(NamedInStringsOf(Conn, AName, DeclFiles), ''));
+    if Named <> '' then Result:= sLineBreak + Named;
+  end;
   if Length(Rows) = 0 then Exit;
   Result:= Result + sLineBreak + 'dfm bindings (not calls):';
   for var B: TDfmBinding in Rows do Result:= Result + sLineBreak + '  ' + DfmBindingText(B);  // dl:ok concat-in-loop@9462 -- REVIEWED 2026-12-24 MCPCLI27: a handful of .dfm bindings of one name

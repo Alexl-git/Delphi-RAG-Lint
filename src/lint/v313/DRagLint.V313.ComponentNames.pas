@@ -468,7 +468,7 @@ begin
   AddLiterals(PlaceBehind(Start, Code, Skipped + Offset), Value, Source.RawOf(Constant.StartLine, Constant.EndLine).Substring(Skipped + Offset, Value.Length), Constant.Name, pCall, pForm);
 end;
 
-{ for var Name in Names do FindComponent(Name) }
+{ The loop variable of a loop over a constant array is the argument of the call. }
 procedure TComponentNames.AddLoopValues(const pName: string; const pCall: TCall; pForm: Integer);
 begin
   var Start:= Default(TPlace);
@@ -585,8 +585,8 @@ begin
           var Text:= Given.Groups[2].Value;
           if (Given.Groups[1].Value = '') and (Given.Groups[3].Value <> '+') then
             FGiven.AddOrSetValue(Text.ToLower, True)
-          else if TRegEx.IsMatch(Text, '^[^%]') then
-            FStarts:= FStarts + [TRegEx.Replace(Text, '%.*$', '')];
+          else if (Text <> '') and not Text.StartsWith('%') then
+            FStarts:= FStarts + [Text.Split(['%'])[0]];
         end;
       end;
       Query.Next;
