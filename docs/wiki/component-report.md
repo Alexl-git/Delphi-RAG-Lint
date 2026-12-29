@@ -23,7 +23,7 @@ drag-lint component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite>
 | `--db <file>` | the project index; without `--project`, the form files are those the index names. May be repeated |
 | `--root <folder>` | every form file below a folder |
 | `--library-db <file>` | the index of the libraries; `none` = work without one |
-| `--class A,B` | only these classes, with all their properties |
+| `--class A,B` | only these classes, with all their properties and [their values](#the-values) |
 | `--by-library`, `--by-unit` | group the classes |
 | `--units` | units of the uses clauses that give a unit no component and no type |
 | `--places` | file, line, component and handler of each count |
@@ -63,6 +63,33 @@ TSpeedButton  108 in 12 form(s)   Buttons [Delphi]
 - **created in code**: constructor calls. A class that is on no form and only created in code has a row of its own.
 
 A property of a collection item is shown with the collection: `Columns[].Width`. It counts once per component.
+
+## The values
+
+Since 2.13. With `--class` each property has a line of its own with the values in the form files, the most frequent first:
+
+```
+> drag-lint component-report --project App.dpr --class TPanel
+TPanel  34 in 9 form(s)   Vcl.ExtCtrls [Delphi]
+    set in forms:
+      BevelOuter 23: bvNone 20, bvLowered 3; not set: 11 (default bvRaised)
+      Color 2: clWhite 2; not set: 32 (default clBtnFace, or as the parent, an action or code sets it)
+      Caption 9: 9 different values; not set: 25
+```
+
+The eleven panels without a line are easy to overlook: they have a raised edge, because that is the default.
+
+- **not set** counts components whose form file does not have the property. The change of an inherited component in a descendant form counts as a
+  value, not here.
+- **default** is the `default` clause of the property, read from the source of its class. It needs an index that has the class (the library index for the
+  VCL). It is left out where it is not known, for example for a text or for a frame.
+- **or as the parent, an action or code sets it**: the property has a `stored` clause, so a missing line does not always mean the default.
+  `Color` of a panel with `ParentColor` is an example.
+- `(data)`, `(lines)` and `(items)` stand for a picture, a list of texts and a collection. A long text is cut.
+- For a property of a collection item, such as `Columns[].Width`, the values count per item.
+
+`--json` has the same for every class: `values` (with `value` and `count`), `not_set`, `default` and `default_may_differ`. The page of `--html`
+has a column **Values in the form files**.
 
 ## Without an index
 

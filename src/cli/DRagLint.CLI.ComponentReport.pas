@@ -72,6 +72,7 @@ uses
 , DRagLint.CLI.HelpText
 , DRagLint.CLI.Support
 , DRagLint.Report.ComponentFit // dl:unit DRagLint.Report.ComponentFit accepted -- the names of the results travel with the check that gives them
+, DRagLint.Report.ComponentDefaults
 , DRagLint.Report.ComponentsHtml
 , DRagLint.Report.ComponentTable
 , DRagLint.Report.Deps
@@ -93,6 +94,7 @@ const
   NO_LIBRARY = 'none';
   NOT_KNOWN = 'not known';
   SHORT_LIST = 12;  { properties of a class in the text when no class is asked for }
+  MOST_VALUES = 8;  { values of a property in the text }
   LINE_WIDTH = 150;
 
 type
@@ -325,6 +327,24 @@ begin
     Result.AddElement(PlaceJson(Place));
 end;
 
+procedure AddValues(const pItem: TJSONObject; const pProp: TCensusProp);
+begin
+  if pProp.IsEvent then
+    Exit;
+  var Values:= TJSONArray.Create;
+  pItem.AddPair('values', Values);
+  for var Value in pProp.Values do
+    Values.AddElement(TJSONObject.Create.AddPair('value', Value.Text).AddPair('count', TJSONNumber.Create(Value.Count)));
+  if pProp.NotSet = NOT_COUNTED then
+    Exit;
+  pItem.AddPair('not_set', TJSONNumber.Create(pProp.NotSet));
+  if pProp.DefaultText = '' then
+    Exit;
+  pItem.AddPair('default', pProp.DefaultText);
+  if pProp.DefaultMayDiffer then
+    pItem.AddPair('default_may_differ', TJSONBool.Create(True));
+end;
+
 function ClassJson(const pRow: TCensusClass; pPlaces: Boolean): TJSONObject;
 const
   STATES: array[TComponentState] of string = ('not-known', 'yes', 'no');
@@ -340,6 +360,7 @@ begin
   begin
     var Item:= TJSONObject.Create.AddPair('name', Prop.Path).AddPair('components', TJSONNumber.Create(Prop.Components));
     Item.AddPair('code_sets', TJSONNumber.Create(Prop.CodeSets)).AddPair('code_reads', TJSONNumber.Create(Prop.CodeReads));
+    AddValues(Item, Prop);
     if pPlaces then
       Item.AddPair('places', PlacesJson(Prop.Places));
     (if Prop.IsEvent then Events else Props).AddElement(Item);
@@ -487,11 +508,14 @@ begin
   var Props: TArray<string>:= nil;
   var Events: TArray<string>:= nil;
   var Code: TArray<string>:= nil;
+  var Values: TArray<string>:= nil;
   for var Prop in pRow.Props do
   begin
     var Item:= Format('%s %d', [Prop.Path, Prop.Components]);
     if Prop.IsEvent then
       Events:= Events + [Item]
+    else if pAll and (Prop.Components > 0) then
+      Values:= Values + [Format('      %s: %s', [Item, ValuesText(Prop, MOST_VALUES)])]
     else if Prop.Components > 0 then
       Props:= Props + [Item];
     if Prop.CodeSets + Prop.CodeReads > 0 then
@@ -501,6 +525,8 @@ begin
     Props:= Copy(Props, 0, SHORT_LIST) + [Format('... %d more (--class %s)', [Length(Props) - SHORT_LIST, pRow.Name])];
   if not pAll and (Length(Code) > SHORT_LIST) then
     Code:= Copy(Code, 0, SHORT_LIST) + [Format('... %d more', [Length(Code) - SHORT_LIST])];
+  if Values <> nil then
+    pText.AppendLine('    set in forms:').AppendLine(string.Join(sLineBreak, Values));
   AddList(pText, '    set in forms: ', Props);
   AddList(pText, '    events:       ', Events);
   AddList(pText, '    code set/read: ', Code);
@@ -608,7 +634,10 @@ begin
     for var Row in pRows do
       Inc(Total, Row.Components);
     Text.AppendFormat('%d component(s) of %d class(es)', [Total, Length(pRows)]).AppendLine;
-    Text.AppendLine('(a number behind a property = components whose form file sets it; code set/read = places in code)').AppendLine;
+    Text.AppendLine('(a number behind a property = components whose form file sets it; code set/read = places in code)');
+    if not All then
+      Text.AppendLine('(--class <name> shows the values of the properties)');
+    Text.AppendLine;
     if pArgs.Given * [crfByLibrary, crfByUnit] = [] then
       for var Row in pRows do
         AddClass(Text, Row, All, Places)
@@ -701,6 +730,8 @@ begin
       if Fit.BreakCount > 0 then
         Result:= EXIT_NO_FIT;
     var Rows:= CountComponents(Input.Forms, Input.Code, Args.Classes);
+    if (Args.Given * [crfJson, crfHtml] <> []) or (Args.Classes <> nil) then
+      FindDefaults(Input.Stores, Input.Forms, Rows); { the short text shows no values }
     var Text:= if crfJson in Args.Given then ReportJson(Args, Input, Rows, Fits) else if crfHtml in Args.Given then ReportPage(Args, Input, Rows, Fits)
       else ReportText(Args, Input, Rows, Fits);
     if Args.OutFile = '' then

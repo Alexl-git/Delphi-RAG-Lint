@@ -29,6 +29,7 @@ const engineautoupdate = require('./lib/engineautoupdate');
 const exceptionfacts = require('./lib/exceptionfacts');
 const deferredhover = require('./lib/deferredhover');
 const disablerule = require('./lib/disablerule');
+const fixfinding = require('./lib/fixfinding');
 const projectsettings = require('./lib/projectsettings');
 const explorer = require('./lib/explorer');
 const graphpage = require('./lib/graphpage');
@@ -1014,8 +1015,34 @@ function startHoldWatch(context) {
   context.subscriptions.push({ dispose: () => clearInterval(holdTimer) });
 }
 
-function activate(context) {
-  extContext = context;
+// "Fix with drag-lint": the repair of the finding on the caret's line, or a message that there is none.
+async function fixFinding() {
+  const editor = window.activeTextEditor;
+  if (!editor) return;
+  const doc = editor.document;
+  // the whole line: a caret beside the marked text is still on the finding's line
+  const range = editor.selection.isEmpty ? doc.lineAt(editor.selection.active.line).range : new Range(editor.selection.start, editor.selection.end);
+  const version = doc.version;
+  const actions = await commands.executeCommand('vscode.executeCodeActionProvider', doc.uri, range, 'quickfix');
+  const pick = fixfinding.pickRepair(actions);
+  let action = pick.apply;
+  if (pick.choose) {
+    const chosen = await window.showQuickPick(pick.choose.map((a) => ({ label: a.title, action: a })), { placeHolder: 'drag-lint: several repairs are possible' });
+    if (!chosen) return;
+    action = chosen.action;
+  }
+  if (!action) {
+    window.showInformationMessage(fixfinding.nothingToFix(languages.getDiagnostics(doc.uri).filter((d) => d.range.intersection(range))));
+    return;
+  }
+  if (doc.version !== version) {
+    window.showInformationMessage('drag-lint: the text changed meanwhile. Nothing was changed; run the fix again.');
+    return;
+  }
+  await workspace.applyEdit(action.edit);
+}
+
+function activate(context) {  extContext = context;
   // Its own channel, not the client's: this logs BEFORE the client exists, and
   // "which binary am I actually running" is the first question asked whenever
   // VS Code and the Delphi IDE disagree about an answer.
@@ -1058,11 +1085,10 @@ function activate(context) {
   }));
   context.subscriptions.push(commands.registerCommand('dragLint.updateEngine', updateEngineNow));
   context.subscriptions.push(commands.registerCommand('dragLint.refreshProblems', refreshProblems));
-  // "Fix with drag-lint": both commands ask the LSP server for its own code actions (Fix: <rule>,
-  // kind quickfix, and the whole-file fix, kind source.fixAll.drag-lint) and apply the first one.
+  // "Fix with drag-lint": both commands ask the LSP server for its own code actions. fixFinding applies a repair of
+  // the finding only (lib\fixfinding.js); the whole-file fix has a kind of its own, source.fixAll.drag-lint.
   // Registered before the exe check, like the others: they are no-ops until a server answers.
-  context.subscriptions.push(commands.registerCommand('dragLint.fixFinding', () =>
-    commands.executeCommand('editor.action.codeAction', { kind: 'quickfix', apply: 'first' })));
+  context.subscriptions.push(commands.registerCommand('dragLint.fixFinding', fixFinding));
   context.subscriptions.push(commands.registerCommand('dragLint.fixAllInFile', () =>
     commands.executeCommand('editor.action.codeAction', { kind: 'source.fixAll.drag-lint', apply: 'first' })));
   // Colour commands are registered before the exe check too: they read the

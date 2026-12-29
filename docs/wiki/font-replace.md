@@ -28,7 +28,7 @@ Add `--apply` to write:
 drag-lint font-replace --project App.dpr --from "Arial" --to "Segoe UI" --apply
 ```
 
-All files are written, or none. Each changed file gets a backup beside it, `<file>.before-write-dfm-<time>`. If another program
+All files are written, or none. Each changed file gets a backup beside it, `<file>.before-write-dfm-<time>`, or in the folder that `--backup-dir` names. If another program
 holds a file, or a file is read-only, it is named, nothing is written and the exit code is 2.
 
 Save your files in RAD Studio before you apply: the command sees what is on the disk.
@@ -39,7 +39,7 @@ Save your files in RAD Studio before you apply: the command sees what is on the 
 |---|---|
 | `--project <file>` | the project's own units and forms. A `.dpr` needs no `.dproj`, so Delphi 5 projects work |
 | `--root <folder>` | every Delphi file below a folder |
-| `--from "<font>"` | the font to replace, spelled as in your sources |
+| `--from "<font>"` | the font to replace, spelled as in your sources. May be given several times, see [several fonts](#several-fonts-in-one-run) |
 | `--to "<font>"` | the new font, at most 31 characters (the limit of Windows) |
 | `--size-map "8=9,10=10"` | also change sizes, in points |
 | `--include-alike` | also replace other spellings, such as `ARIAL` for `Arial`. Without it they are only mentioned |
@@ -48,10 +48,26 @@ Save your files in RAD Studio before you apply: the command sees what is on the 
 | `--library-db <index>` | the library index for that check. Without it the one of the settings is used |
 | `--fail-on-new-visual` | write nothing and exit 2 when a text that fits now would be cut or covered, or when that cannot be checked |
 | `--apply` | write |
+| `--backup-dir <folder>` | with `--apply`: keep the backups in this folder and not beside the files |
 | `--json` | the plan as JSON, schema `font-replace/1` |
 | `--preview-json` | the changed lines, schema `refactor-preview/1` |
 | `--html` | the plan as a page with a box per place |
 | `--output <file>` | write the text, JSON or page to a file |
+
+## Several fonts in one run
+
+Since 2.13. Old programs often have many fonts that should become one. Name each with its own `--from`:
+
+```
+drag-lint font-replace --project App.dpr --from "Arial" --from "MS Sans Serif" --from "Tahoma" --to "Segoe UI" --apply --backup-dir C:\Backup\Fonts
+```
+
+There is one plan, one selection and one backup per file, also when a form had all three fonts. `--size-map` and `--include-alike` count for each
+of them.
+
+The folder of `--backup-dir` is made when it is not there. A file keeps its folders below it: `Forms\Main.dfm` of the project becomes
+`C:\Backup\Fonts\Forms\Main.dfm.bak`. A file outside the folder of the project is kept below `outside`, with its whole path. A backup never replaces an
+older one: the next one is `Main.dfm.2.bak`.
 
 ## Sizes
 

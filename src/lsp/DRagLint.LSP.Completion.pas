@@ -13,6 +13,11 @@ uses
   , DRagLint.Lint       .TargetCompiler  { TTargetRuleGate: the target-compiler gate of BuildDiagnostics (1.38) }
   ;
 
+const
+  /// <summary>How the title of the action begins that writes a review marker; the rule id follows. It hides a finding and
+  /// repairs nothing: the server lists it behind the repairs, and the VS Code extension never applies it as a fix.</summary>
+  REVIEW_ACTION_TITLE = 'Mark as reviewed: ';
+
 type
   // v0.20: LSP response builders for completion, signatureHelp, diagnostics.
   /// <summary><!-- drag-lint:auto sum -->v0.20: LSP response builders for completion,
@@ -132,6 +137,16 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function BuildCompletionItems(const AStores: TArray<ISymbolStore>; const AFile: string; ALine, ACol: Integer): TJSONArray ; overload;
+      /// <summary>The completion items for a position, and whether there are more.</summary>
+      /// <param name="AStores">Every index that answers for the file.</param>
+      /// <param name="AFile">Path of the file; the editor's text counts when it was sent.</param>
+      /// <param name="ALine">1-based line.</param>
+      /// <param name="ACol">1-based character column of the caret.</param>
+      /// <param name="AIncomplete">True when names were cut: the reply must say isIncomplete, or the client filters the
+      /// first letter's list for the rest of the word and never sees them.</param>
+      /// <returns>A new array; the caller owns it. After a dot the members of the type; else the names of
+      /// DRagLint.LSP.BareNames, whose sortText begins with the scope.</returns>
+      class function BuildCompletionItems(const AStores: TArray<ISymbolStore>; const AFile: string; ALine, ACol: Integer; out AIncomplete: Boolean): TJSONArray ; overload;
       /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
       /// <param name="AFile"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ALine"><!-- drag-lint:auto type -->Integer</param>
@@ -498,8 +513,8 @@ uses
   , DRagLint.Lint.Supersede    { 2.4 MARKSUP24: DropSupersededTwins, as the CLI }
   , System.Math                { Max: the H2 doc-comment marker span }
   , DRagLint.Core.UsesInsert   { TUsesSection / SectionWord: unit-missing-from-uses data }
-  , DRagLint.Query.CopyShadow  { 1.67 COND-READ: bare-name completion drops a library row of a copied unit }
   , DRagLint.Lint.MissingUses  { unit-missing-from-uses: findings + their uses edits } // dl:unit DRagLint.Lint.MissingUses accepted -- MISSING_USES_RULE is the rule id the checker reports under, so the id travels with TMissingUsesChecker
+  , DRagLint.LSP.BareNames     { names without a dot, nearest scope first }
   , DRagLint.LSP.UsesOnSave    { TUsesOnSave: the source.addMissingImports twin of the quickfix }
   , DRagLint.Lint.Autofix      { BuildBufferFixEdits: the "Fix: <rule>" quickfixes }
   , DRagLint.Lint.FixTier      { RuleFixTier: a possible fix says so in its title }
@@ -783,6 +798,12 @@ begin
 end; // function
 
 class function TLspCompletion.BuildCompletionItems(const AStores: TArray<ISymbolStore>; const AFile: string; ALine, ACol: Integer): TJSONArray;
+begin
+  var Incomplete: Boolean;
+  Result:= BuildCompletionItems(AStores, AFile, ALine, ACol, Incomplete);
+end;
+
+class function TLspCompletion.BuildCompletionItems(const AStores: TArray<ISymbolStore>; const AFile: string; ALine, ACol: Integer; out AIncomplete: Boolean): TJSONArray;
 var
   Lines     : TArray<string> ;
   LineText  : string         ;
@@ -793,15 +814,14 @@ var
   LhsStr    : string         ;
   PrefixStr : string         ;
   Children  : TArray<TSymbol>;
-  Matches   : TArray<TSymbol>;
   Sym       : TSymbol        ;
   ScopeSym  : TSymbol        ;
   ScopeStore: ISymbolStore   ;
-  Emitted   : Integer        ;
   SameUnit  : Boolean        ;
   AllowProt : Boolean        ;
   Vis       : string         ;
 begin
+  AIncomplete:= False;
   Result:= TJSONArray.Create;
   if Length(AStores) = 0 then Exit;
   { v(live-buffer): the caret describes the client's BUFFER. Reading disk here
@@ -920,23 +940,14 @@ begin
       two branches drift apart in the first place. }
     if PrefixStr = '' then Exit;
 
-    { Every store, not just the first: the same cross-database blindness applies
-      to plain identifier completion. The 50-item cap is per store so one large
-      library index cannot crowd out the project's own symbols, which are the
-      ones the user is most likely to want. }
-    Emitted:= 0;
-    var Shadow: ICopyShadow:= LoadShadow(AStores); { 1.67 COND-READ: a copied unit's names come once, from the project copy }
-    for var Item in AStores do
+    { Every index, nearest scope first (2.13 LSP313). A client sorts by sortText, so the scope leads it: with the name alone a
+      platform library filled the head of the list and the field of the own class was behind it. }
+    for var Item: TBareName in BareNamesAt(AStores, AFile, ALine, ACol, PrefixStr, AIncomplete) do
     begin
-      if Item = nil then Continue;
-      Matches:= Item.FindSymbolsByPrefix(PrefixStr, 50);
-      Matches:= KeepSymbols(Shadow, Item.DbPath, Item, Matches);
-      for Sym in Matches do
-      begin
-        Result.AddElement(MakeCompletionItem(Sym, Item));
-        Inc(Emitted);
-        if Emitted >= 200 then Exit;   // hard ceiling: this is on the typing path
-      end;
+      var Offer: TJSONObject:= MakeCompletionItem(Item.Sym, Item.Store);
+      Offer.RemovePair('sortText').Free;
+      Offer.AddPair('sortText', Format('%d_%s', [Ord(Item.Tier), Item.Sym.Name]));
+      Result.AddElement(Offer);
     end;
   end;
 end; // function
@@ -1816,7 +1827,7 @@ begin
       { Build the code action with text edit. LSP WorkspaceEdit.changes is a map from
         document URI to array of TextEdits. We create one action per finding. }
       Action:= TJSONObject.Create;
-      Action.AddPair('title', 'Mark as reviewed: ' + DiagCode);
+      Action.AddPair('title', REVIEW_ACTION_TITLE + DiagCode);
       Action.AddPair('kind', 'quickfix');
 
       { Create the text edit to replace the line. Range spans the entire line from column 0

@@ -114,6 +114,7 @@ Find symbols, callers, callees, text and types in the index.
 | [check-init](check-init) | drag-lint > Analyze > Check Initialization of Identifier at Cursor...; Editor: drag-lint > Check Initialization of Identifier at Cursor...; `mcp check_init`; `check-init` |  |
 | [Class Surface](Class-Surface) | drag-lint > Inspect Symbol > Class Surface...; `surface` |  |
 | [Compiler Hints](Compiler-Hints) | drag-lint > Code Quality > Compiler Hints...; `query hints` |  |
+| [Components named in a string](component-names) | `usages`; `lint-all` |  |
 | [context](context) | `context` |  |
 | [exception-facts](exception-facts) | `exception-facts` |  |
 | [Find Undocumented (public)](Find-Undocumented-public) | drag-lint > Code Quality > Find Undocumented (public)...; `query find` |  |
@@ -160,11 +161,11 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**882 rules. 168 have an auto-fix. 449 are on by default.** 720 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
+**883 rules. 168 have an auto-fix. 449 are on by default.** 721 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 321 | 48 |
+| bug-patterns | 322 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 9 | - |
 | data-flow | 16 | 3 |
@@ -187,7 +188,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | structure | 43 | 18 |
 | ui | 1 | 1 |
 | visual | 64 | - |
-| **Total** | **882** | **168** |
+| **Total** | **883** | **168** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -301,7 +302,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint` |  |
-| [Lint rules](rules) | 882 rules, 168 fixable; `rules` |  |
+| [Lint rules](rules) | 883 rules, 168 fixable; `rules` |  |
 | [lint-all in several processes (--jobs)](lint-all-jobs) | `lint-all` |  |
 | [lint-all says where its time went (--timings)](lint-all-speed) | `lint-all` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |

@@ -51,6 +51,7 @@ uses
 const
   LF = #10;
   NOT_KNOWN = 'not known';
+  MOST_VALUES = 20; { values of a property }
 
   PAGE_STYLE =
     ':root{color-scheme:light dark;--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--muted:#566274;--line:#d5dbe4;--soft:#e9edf3;--accent:#1d5fc2;--onaccent:#fff;--warn:#985000;--bad:#b92c3b}' + LF +
@@ -70,7 +71,7 @@ const
     'summary{cursor:pointer;padding:8px 0;overflow-wrap:anywhere}summary b{font-size:15px}.n{color:var(--muted);margin-left:10px;font-variant-numeric:tabular-nums}' + LF +
     '.tag{font-size:12px;border:1px solid;border-radius:4px;padding:0 6px;margin-left:8px;color:var(--muted)}.bad{color:var(--bad)}.warn{color:var(--warn)}' + LF +
     '.wide{overflow-x:auto;margin:0 0 12px}table{border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-weight:600}th,td{padding:3px 16px 3px 0;vertical-align:top;border-bottom:1px solid var(--soft)}' + LF +
-    'th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}td.links a{display:inline-block;margin-right:12px}';
+    'th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}td.links a{display:inline-block;margin-right:12px}td.values{max-width:620px;overflow-wrap:anywhere}';
 
   PAGE_SCRIPT =
     '(()=>{const $=i=>document.getElementById(i),tabs=[...document.querySelectorAll("#tabs button")],find=$("find"),editor=$("editor");' + LF +
@@ -189,10 +190,11 @@ begin
     if Prop.IsEvent <> pEvents then
       Continue;
     if not Open then
-      FText.AppendFormat('<div class="wide"><table><tr><th>%s</th><th class="num">Components</th><th class="num">Set in code</th><th class="num">Read in code</th>%s</tr>' + LF,
-        [pTitle, if FData.AllPlaces then '<th>Places</th>' else '']);
+      FText.AppendFormat('<div class="wide"><table><tr><th>%s</th><th class="num">Components</th>%s<th class="num">Set in code</th><th class="num">Read in code</th>%s</tr>' + LF,
+        [pTitle, if pEvents then '' else '<th>Values in the form files</th>', if FData.AllPlaces then '<th>Places</th>' else '']);
     Open:= True;
-    FText.AppendFormat('<tr><td>%s</td><td class="num">%d</td><td class="num">%d</td><td class="num">%d</td>', [HtmlEscape(Prop.Path), Prop.Components, Prop.CodeSets, Prop.CodeReads]);
+    FText.AppendFormat('<tr><td>%s</td><td class="num">%d</td>%s<td class="num">%d</td><td class="num">%d</td>', [HtmlEscape(Prop.Path), Prop.Components,
+      if pEvents then '' else '<td class="values">' + HtmlEscape(ValuesText(Prop, MOST_VALUES)) + '</td>', Prop.CodeSets, Prop.CodeReads]);
     if FData.AllPlaces then
     begin
       FText.Append('<td class="links">');

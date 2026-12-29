@@ -1,13 +1,13 @@
 # Using drag-lint from VS Code and Zed (MCP)
 
-drag-lint ships two stdio servers. This page covers the one that works **today with
-no extension to install**:
+drag-lint ships two stdio servers. This page covers the one that needs **no
+extension**:
 
 * `drag-lint serve --db <db>` -- MCP server (JSON-RPC 2.0, protocol 2024-11-05).
   Both VS Code and Zed consume MCP natively, so this is pure configuration.
 * `drag-lint lsp --db <db>` -- LSP server. Neither editor can launch a bare LSP
-  binary from settings alone; each needs a small extension to spawn it. Those
-  extensions do not exist yet -- see "LSP: not yet" at the bottom.
+  binary from settings alone; each needs a small extension to spawn it: see "LSP"
+  at the bottom.
 
 Everything here is Windows-only, matching the engine.
 
@@ -138,19 +138,13 @@ hand -- that is correct behaviour, not a hang.
 | `0 match(es)` for a symbol you can see | Stale index -- reindex that path, then retry |
 | Banner text mixed into output | Pass `--quiet`; the `(loaded defaults from ...)` line is stderr by design |
 
-## LSP: not yet
+## LSP
 
-`drag-lint lsp --db <db>` implements 12 methods -- `initialize`, `shutdown`,
-`textDocument/` `hover`, `definition`, `references`, `completion`,
-`signatureHelp`, `didOpen`, `didChange`, `didSave`, `publishDiagnostics`, and
-`workspace/symbol`. Diagnostics merge lint findings with `dcc` compiler findings.
+`drag-lint lsp --db <db>` is a full language server: findings, hover, definition, references, completion, outline, rename, symbol search and
+more; see [the page of the verb](../wiki/lsp.md). An editor needs a small extension to start it:
 
-It is exercised today by the RAD Studio design-time plugin. What does **not**
-exist is the per-editor launcher each needs:
+* **VS Code** -- the drag-lint extension; see [its page](../wiki/vscode-extension.md).
+* **Zed** -- the Delphi extension in the grammar repository (`tree-sitter-delphi13`) starts it. Findings follow each save from engine 2.13 on: before
+  that the server did not ask for saves, and Zed, which keeps to the protocol, sent none.
 
-* **VS Code** -- a TypeScript extension wrapping `vscode-languageclient` to spawn
-  the process and bind it to Pascal files.
-* **Zed** -- a Rust/WASM Zed extension registering the same binary as a language
-  server.
-
-Neither needs engine work. Until they exist, MCP is the supported path.
+MCP and LSP work side by side.

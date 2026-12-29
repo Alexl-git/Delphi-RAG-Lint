@@ -58,7 +58,8 @@ type
 implementation
 
 uses
-  System.SysUtils;
+  System.SysUtils,
+  DRagLint.Query.NamedInStrings;
 
 class function TDeadCodeFinder.Find(const AStore: ISymbolStore; const AKind: string; AIncludePrivate: Boolean): TArray<TSymbol>;
 var
@@ -72,7 +73,7 @@ begin
     for var Sym: TSymbol in AStore.FindSymbolsWithNoCallers(AKind, AIncludePrivate) do
       if (Sym.Kind <> skUnit) or (Length(AStore.FindUsersOfUnit(LowerCase(Sym.Name))) = 0) then
         Kept.Add(Sym);
-    Result:= Kept.ToArray;
+    Result:= WithoutNamedInStrings(AStore, Kept.ToArray); { 2.13: FindComponent('Name') uses the component }
   finally
     Kept.Free;
   end;
