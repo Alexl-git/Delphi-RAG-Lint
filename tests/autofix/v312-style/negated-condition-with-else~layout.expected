@@ -1,0 +1,226 @@
+unit Fixture;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Say(const AText: string);
+begin
+  Write(AText, ' ');
+end;
+
+function Yes: Boolean;
+begin
+  Say('yes?');
+  Result:= True;
+end;
+procedure Plain(A: Boolean);
+begin
+  if A then
+    Say('p2')
+  else
+    Say('p1');
+end;
+
+procedure OneLine(A: Boolean);
+begin
+  if A then Say('o2') else Say('o1'); // both cases
+end;
+
+procedure Blocks(A: Boolean);
+begin
+  if A then
+  begin
+    Say('b3');
+  end
+  else
+  begin
+    Say('b1');
+    Say('b2');
+  end; // if
+end;
+
+procedure BlockThenLine(A: Boolean);
+begin
+  if A then
+    Say('k3')
+  else begin
+    Say('k1');
+    Say('k2');
+  end;
+end;
+
+procedure LineThenBlock(A: Boolean);
+begin
+  if A then begin
+    Say('l2');
+    Say('l3');
+  end
+  else
+    Say('l1');
+end;
+
+procedure Aligned(A: Boolean);
+begin
+  if A then Say('a3')
+           else Say('a1' +
+                    'a2');
+end;
+
+procedure Comments(A: Boolean);
+begin
+  if A then // something there
+    { two lines
+      of text }
+    Say('c2') // second
+  else // nothing there
+    Say('c1'); // first
+  Say('c3');
+end;
+
+procedure InBlock(A: Boolean);
+begin
+  if A then begin
+    // A
+    Say('i2');
+  end
+  else begin
+    Say('i1'); // not A
+  end
+end;
+
+procedure NoSemicolon(A: Boolean);
+begin
+  if A then
+    Say('n2')
+  else
+    Say('n1')
+end;
+
+procedure Parens(A, B: Boolean);
+begin
+  if A and B then Say('q2') else Say('q1');
+  if A then Say('q4') else Say('q3');
+  if A then Say('q6') else Say('q5');
+  if (A or
+      B) then
+    Say('q8')
+  else
+    Say('q7');
+  if A = B then Say('q0') else Say('q9');
+end;
+
+procedure Double(A: Boolean);
+begin
+  if A then Say('d1') else Say('d2');
+  if A then Say('d3') else Say('d4');
+  if A then Say('d6') else Say('d5');
+end;
+
+procedure Nested(A, B, C: Boolean);
+begin
+  if A then
+  begin
+    if C then Say('e5') else Say('e4');
+    if B then
+      if C then
+        Say('e7')
+      else
+        Say('e6');
+  end
+  else
+  begin
+    Say('e1');
+    if B then
+      Say('e3')
+    else
+      Say('e2');
+  end;
+end;
+
+procedure InsideThen(A, B: Boolean);
+begin
+  if B then
+    if A then
+      Say('f2')
+    else
+      Say('f1')
+  else
+    Say('f3');
+end;
+
+procedure ThenIsIfElse(A, B: Boolean);
+begin
+  if A then
+    Say('g3')
+  else
+    if B then Say('g1') else Say('g2');
+end;
+
+procedure Arms(A: Boolean; N: Integer);
+begin
+  case N of
+    0: if A then Say('h2') else Say('h1');
+    1:
+      if A then
+        Say('h4')
+      else
+        Say('h3');
+  else
+    if A then Say('h6') else Say('h5');
+  end;
+  repeat
+    if A then Say('h8') else Say('h7')
+  until True;
+end;
+
+procedure Loop(A, B: Boolean);
+begin
+  if A then
+    while True do
+      if B then Break else Exit
+  else
+    Say('m1');
+  Say('m2');
+end;
+
+procedure Calls;
+begin
+  if Yes then Say('j2') else Say('j1');
+end;
+
+procedure Run;
+var
+  A, B: Boolean;
+begin
+  for A:= False to True do
+  begin
+    Plain(A);
+    OneLine(A);
+    Blocks(A);
+    BlockThenLine(A);
+    LineThenBlock(A);
+    Aligned(A);
+    Comments(A);
+    InBlock(A);
+    NoSemicolon(A);
+    Double(A);
+    Arms(A, 0);
+    Arms(A, 1);
+    Arms(A, 2);
+    for B:= False to True do
+    begin
+      Parens(A, B);
+      Loop(A, B);
+      Nested(A, B, False);
+      Nested(A, B, True);
+      InsideThen(A, B);
+      ThenIsIfElse(A, B);
+    end;
+  end;
+  Calls;
+end;
+
+end.

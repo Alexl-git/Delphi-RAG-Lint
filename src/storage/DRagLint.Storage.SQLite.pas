@@ -25593,6 +25593,10 @@ end; // function
   OptedIn gate on the caller. }
 function TSQLiteSymbolStore.FindUsesGlobalCensus: TArray<TUsesCensusEdge>;
 const
+  MORE_THAN_DATA =
+    's.section = ''interface'' AND s.name IS NOT NULL AND (s.kind = ''enum_value'' OR p.is_helper = 1' +
+    ' OR (s.kind NOT IN (''const'', ''var'', ''unit'', ''program'', ''param'', ''local_var'')' +
+    ' AND (s.parent_id IS NULL OR p.kind IN (''unit'', ''program''))))';
   SQL =
     'WITH decl AS (' +
     '  SELECT LOWER(s.name) AS n, COUNT(DISTINCT s.file_id) AS nfiles, MIN(s.file_id) AS fid' +
@@ -25612,8 +25616,14 @@ const
     '  WHERE s.kind = ''const'' AND s.section = ''interface'' AND s.name IS NOT NULL' +
     '    AND (s.parent_id IS NULL OR p.kind IN (''unit'', ''program''))' +
     '    AND LOWER(s.name) IN (SELECT n FROM uniq)), ' +
+    { types, routines and enumeration values of the interface, and the methods of a helper: what else a reader can take }
+    'gx AS (' +
+    '  SELECT DISTINCT LOWER(s.name) AS n FROM symbols s' +
+    '  LEFT JOIN symbols p ON p.id = s.parent_id' +
+    '  WHERE ' + MORE_THAN_DATA + ' AND LOWER(s.name) IN (SELECT n FROM uniq)), ' +
     'pr AS (' +
     '  SELECT r.file_id AS a, u.fid AS b, u.n AS n,' +
+    '         CASE WHEN u.n IN (SELECT n FROM gx) THEN 1 ELSE 0 END AS isx,' +
     '         CASE WHEN u.n IN (SELECT n FROM gv) THEN 1 ELSE 0 END AS isv,' +
     '         CASE WHEN u.n IN (SELECT n FROM gc) THEN 1 ELSE 0 END AS isc' +
     '  FROM refs r JOIN uniq u ON u.n = LOWER(r.name_text)' +
@@ -25624,6 +25634,7 @@ const
     '  SELECT a, b,' +
     '         COUNT(DISTINCT CASE WHEN isv = 1 THEN n END) AS nv,' +
     '         COUNT(DISTINCT CASE WHEN isc = 1 THEN n END) AS nc,' +
+    '         MAX(isx) AS nx,' +
     '         GROUP_CONCAT(DISTINCT CASE WHEN isv = 1 THEN n END) AS vn,' +
     '         GROUP_CONCAT(DISTINCT CASE WHEN isc = 1 THEN n END) AS cn' +
     '  FROM pr GROUP BY a, b) ' +
@@ -25664,7 +25675,11 @@ const
     '  GROUP BY stem) ' +
     'SELECT a, b, nv, nc, vn AS "vn::NTEXT", cn AS "cn::NTEXT",' + { NTEXT: more than 32767 characters are legal }
     '       COALESCE(t.tv, 0) AS tv, COALESCE(t.tc, 0) AS tc,' +
-    '       COALESCE(dc.ncomp, 0) AS ndfm, COALESCE(dr.cls, '''') AS dfmcls ' +
+    '       COALESCE(dc.ncomp, 0) AS ndfm, COALESCE(dr.cls, '''') AS dfmcls,' +
+    { a name that two units declare is not in gx: there the reference itself says whose it is }
+    '       CASE WHEN nx = 1 OR EXISTS (SELECT 1 FROM refs r JOIN symbols s ON s.id = r.symbol_id' +
+    '         LEFT JOIN symbols p ON p.id = s.parent_id' +
+    '         WHERE r.file_id = agg.a AND s.file_id = agg.b AND ' + MORE_THAN_DATA + ') THEN 1 ELSE 0 END AS more ' +
     'FROM agg ' +
     'LEFT JOIN tot  t  ON t.fid = agg.b ' +
     'LEFT JOIN files bf ON bf.id = agg.b ' +
@@ -25705,6 +25720,7 @@ begin
       var LTcField := Q.FieldByName('tc'    );
       var LNdfmField := Q.FieldByName('ndfm'  );
       var LDfmclsField := Q.FieldByName('dfmcls');
+      var LMoreField := Q.FieldByName('more');
       while not Q.Eof do
       begin
         E.ReaderFileId:= LAField.AsLargeInt;
@@ -25719,6 +25735,7 @@ begin
         E.DeclConstTotal  := LTcField.AsInteger;
         E.DeclDfmObjects  := LNdfmField.AsInteger;
         E.DeclDfmRootClass:= LDfmclsField.AsString ;
+        E.TakesMore:= LMoreField.AsInteger <> 0;
         List.Add(E);
         Q.Next;
       end;

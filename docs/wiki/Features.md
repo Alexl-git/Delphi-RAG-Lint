@@ -159,13 +159,13 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**880 rules. 166 have an auto-fix. 485 are on by default.** 719 are built-in checks; 156 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
+**882 rules. 168 have an auto-fix. 449 are on by default.** 720 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 320 | 48 |
+| bug-patterns | 321 | 48 |
 | complexity | 19 | 3 |
-| concurrency | 8 | - |
+| concurrency | 9 | - |
 | data-flow | 16 | 3 |
 | dead-code | 29 | 16 |
 | dependency-injection | 13 | - |
@@ -179,14 +179,14 @@ Rules, autofix, suppression markers and project-wide checks.
 | platform | 20 | 4 |
 | policy | 8 | - |
 | project-wide | 86 | 9 |
-| refactoring | 47 | 19 |
+| refactoring | 47 | 20 |
 | resource-lifetime | 31 | 9 |
 | review-markers | 6 | 2 |
 | security | 78 | 2 |
-| structure | 43 | 17 |
+| structure | 43 | 18 |
 | ui | 1 | 1 |
 | visual | 64 | - |
-| **Total** | **880** | **166** |
+| **Total** | **882** | **168** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -300,7 +300,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint` |  |
-| [Lint rules](rules) | 880 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 882 rules, 168 fixable; `rules` |  |
 | [lint-all in several processes (--jobs)](lint-all-jobs) | `lint-all` |  |
 | [lint-all says where its time went (--timings)](lint-all-speed) | `lint-all` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
@@ -688,7 +688,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [info](info) | `info` |  |
 | [Library Drift Check](Library-Drift-Check) | drag-lint > Index & Maintenance > Library Drift Check...; `library-drift` |  |
 | [Lookup caches and what fills them](repo-lookup-caches) | `repo read-dfm`; `repo migrate`; `repo check` |  |
-| [Lookup layer SDK (interface, fake, conformance suite)](lookup-layer-sdk) | `sdk\pascal\lookup\tests\run_lookup_conformance_selftest.ps1` |  |
+| [Lookup layer SDK (interface, fake, conformance suite)](lookup-layer-sdk) | `sdk\pascal\lookup\tests\DLLookupLayerConformanceTests.dpr` |  |
 | [Maintenance](Maintenance) | procedure: `docs\wiki\Maintenance.md` |  |
 | [manifest where / migrate (installed layout v2)](installed-layout-v2) | `manifest where`; `manifest migrate` |  |
 | [Memory tables: record which table fills them](repo-read-origins) | `repo read-origins` |  |

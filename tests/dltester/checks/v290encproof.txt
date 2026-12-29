@@ -13,6 +13,7 @@ TDLV290EncProofLspTest.Rename
 	.change-signature --add
 	.change-signature --add, text default
 	.change-signature --order
+	.check-ast --fix
 	.convert-apply
 	.create-enum-helper
 	.create-overload
@@ -156,6 +157,7 @@ TDLV290EncProofLspTest.Rename
 	.lazy-init
 	.lint-all --fix
 	.lint-all --fix --project
+	.lint-project --fix
 	.move-member
 	.move-member --to-class
 	.move-member into an ASCII unit

@@ -68,7 +68,7 @@ const
   // positive-control: uses-not-alphabetical
   RULE_IDS: array[0..3] of string = ('consecutive-declaration-section', 'empty-declaration-section', 'legacy-initialization-section',
     'uses-not-alphabetical');
-  ON_NOW: array[0..2] of string = ('consecutive-declaration-section', 'empty-declaration-section', 'legacy-initialization-section');
+  ON_NOW: array[0..1] of string = ('empty-declaration-section', 'legacy-initialization-section');
   MANUAL = 'uses-not-alphabetical';
 
 function RC(const pFile: string; const pHits: TArray<string>; pGate: Boolean = False): TRuleCase;  // dl:ok boolean-flag-parameter -- REVIEWED 2026-12-18 USESALPHA: test twin row helper mirrors the runner's Gate key
@@ -172,7 +172,7 @@ begin
     var Name: string:= TPath.GetFileName(C.FileRel) + (if C.Gate then ' (default threshold)' else '');
     for var Id: string in RULE_IDS do
       Result:= Result + ['R ' + Name + ' ' + Id + ': lines [' + WantLines(C, Id) + ']'];
-    Result:= Result + ['R ' + Name + ' plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)'];
+    Result:= Result + ['R ' + Name + ' plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)'];
   end;
   for var F: TFixCase in FixCases do
   begin
@@ -238,7 +238,9 @@ begin
           FRec.Add(AllIds[N], WantLines(C, Id) = Got, 'got [' + Got + ']');
           Inc(N);
         end;
+        TDLProcess.PlainDefaults:= True;
         var Plain: string:= LintJson(G.Work, ['lint', Copy_, '--json']);
+        TDLProcess.PlainDefaults:= False;
         var Bad: string:= '';
         for var Id: string in RULE_IDS do
         begin

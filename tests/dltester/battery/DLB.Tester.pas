@@ -45,6 +45,8 @@ type
     Quiet: Boolean;
     /// <summary>The split plan; '' = tests\dltester\battery\shard-plan.tsv of Repo.</summary>
     PlanFile: string;
+    /// <summary>Where the failed tests are written, and nothing else; '' = a new file below TEMP, only when there are any.</summary>
+    RedsFile: string;
     /// <summary>Folder of the check lists; '' = TDLBChecks.Dir of Repo.</summary>
     ChecksDir: string;
     /// <summary>Write the check lists of the categories that run instead of comparing with them (DLB.Checks).</summary>
@@ -98,6 +100,8 @@ type
     ExitCode: string;  // dl:ok public-field@cf21 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Elapsed seconds.</summary>
     Seconds: Double;  // dl:ok public-field@6efb -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    /// <summary>Why it died; '' when it ended by itself.</summary>
+    Why: string;  // dl:ok public-field@f719 -- REVIEWED 2026-12-28 TESTS312: plain data carrier of the test driver, no invariant to guard
     /// <summary>The test cases.</summary>
     Cases: TArray<TDLBTestCase>;  // dl:ok public-field@5656 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Ends the process when it still runs.</summary>
@@ -124,6 +128,7 @@ type
     FP4Dir: string;
     FTesterExe: string;
     FOnTick: TProc<string>;
+    FReds: TArray<string>;
     procedure SetEnv(const pName, pValue: string);
     function AreasDir: string;
     function ReadPlan: string;
@@ -148,6 +153,9 @@ type
     procedure Reap(pShard: TDLBShard; pKilled: Boolean);
     procedure Dead(pShard: TDLBShard; const pState, pWhy: string);
     procedure CheckAreas;
+    function RedsPath: string;
+    procedure ListReds;
+    procedure StopHere(pRunning: TList<TDLBShard>);
     function Verdict: Integer;
     function CleanUp(pExit: Integer): Integer;
   public
@@ -184,6 +192,8 @@ type
     function Main: Integer;
     /// <summary>The shards in plan order; a failed area check adds one called areareg.</summary>
     property Shards: TObjectList<TDLBShard> read FShards;
+    /// <summary>One line per failed test and dead shard, for the end of the battery.</summary>
+    property Reds: TArray<string> read FReds;
     /// <summary>Called about twice a second with what runs now.</summary>
     property OnTick: TProc<string> read FOnTick write FOnTick;
   end;
@@ -214,9 +224,11 @@ uses
   DLB.Engine,
   DLB.Inputs,
   DLB.Plan,
+  DLB.Reds,
   DLB.Report,
   DLT.JobAtoms,
   DLT.Paths,
+  DLT.Temp,
   DLT.Workers;
 
 const
@@ -528,7 +540,9 @@ begin
   if (FMode = MODE_INPROC) and (FOpt.Exe <> '') then
     Say('NOTE: --engine-mode inproc: --exe is not the engine of TDLEngine.Run, only of the process-route tests');
   SetEnv('DLTESTER_ENGINE_MODE', FMode);
-  SetEnv(WORKERS_ENV, WorkersFor(FOpt, GetEnvironmentVariable(WORKERS_ENV), CPUCount).ToString);
+  var Workers: string:= WorkersFor(FOpt, GetEnvironmentVariable(WORKERS_ENV), CPUCount).ToString;
+  SetEnv(WORKERS_ENV, Workers);
+  if GetEnvironmentVariable(LINT_JOBS_ENV) = '' then SetEnv(LINT_JOBS_ENV, Workers); // the scan processes of one lint-all, 8 without it
   FSharded:= (Length(FOpt.Include) = 0) and (FOpt.Run = '');
   Result:= if FSharded then PlanSharded else PlanNarrowed;
 end;
@@ -728,6 +742,7 @@ end;
 procedure TDLBTesterRun.Dead(pShard: TDLBShard; const pState, pWhy: string);
 begin
   pShard.State:= pState;
+  pShard.Why:= pWhy;
   pShard.Pass:= 0;
   pShard.Skip:= 0;
   pShard.Fail:= 1;
@@ -789,7 +804,8 @@ begin
         end;
     else
       Inc(pShard.Fail);
-      Say(Format('[FAIL] %s  %s: %s', [C.Name, C.Outcome, C.Text]));
+      Say('[FAIL] ' + TDLBReds.Line(C, FOpt.Repo));
+      Say(TDLBReds.Detail(C));
     end;
   { a passing test can have a line for the reader, e.g. the version guard's re-pin line }
   if not FSharded then
@@ -837,6 +853,18 @@ begin
   Start(pShard);
 end;
 
+{ The run was stopped: DLB.Stop has asked the testers and ends them after the grace time. Each job closes here, before the folders are deleted. }
+procedure TDLBTesterRun.StopHere(pRunning: TList<TDLBShard>);
+begin
+  for var S: TDLBShard in pRunning do
+  begin
+    S.Child.Wait(INFINITE);
+    FreeAndNil(S.Child);
+    Say(Format('STOPPED %s shard=%s', [FOpt.Tester, S.Name]));
+  end;
+  raise EDLBStopped.Create('stopped');
+end;
+
 procedure TDLBTesterRun.RunShards;
 var
   Handles: TArray<THandle>;
@@ -863,6 +891,7 @@ begin
         Start(S);
         if Assigned(S.Child) then Running.Add(S);
       end;
+      if TDLBChild.Closed then StopHere(Running);
       if Running.Count = 0 then Continue;
       Handles:= nil;
       for var S: TDLBShard in Running do Handles:= Handles + [S.Child.ProcessHandle];
@@ -918,6 +947,41 @@ begin
   end;
 end;
 
+function TDLBTesterRun.RedsPath: string;
+begin
+  if FOpt.RedsFile <> '' then Exit(FOpt.RedsFile);
+  Result:= TPath.Combine(TDLTemp.DefaultBase, Format('reds-%s-%d.txt', [FormatDateTime('yyyymmdd-hhnnss', Now), GetCurrentProcessId]));
+end;
+
+{ All failed tests once more, together, and in a file of their own. }
+procedure TDLBTesterRun.ListReds;
+begin
+  FReds:= nil;
+  var Full: TArray<string>:= nil;
+  for var S: TDLBShard in FShards do
+  begin
+    if S.Why <> '' then
+    begin
+      FReds:= FReds + [Format('%s shard=%s  %s', [FOpt.Tester, S.Name, S.Why])];
+      Full:= Full + [FReds[High(FReds)], '       log: ' + S.Log];
+    end;
+    for var C: TDLBTestCase in S.Cases do
+      if C.Verdict = tvFail then
+      begin
+        FReds:= FReds + [TDLBReds.Line(C, FOpt.Repo)];
+        Full:= Full + [FReds[High(FReds)], TDLBReds.Detail(C)];
+      end;
+  end;
+  if (FReds = nil) and (FOpt.RedsFile = '') then Exit;
+  var F: string:= RedsPath;
+  TDLTemp.EnsureDir(ExtractFileDir(F));
+  TFile.WriteAllBytes(F, TEncoding.UTF8.GetBytes(string.Join(sLineBreak, Full + ['']))); { a named file is written even when it is empty: an old one would lie }
+  if FReds = nil then Exit;
+  Say(Format('=== RED: %d ===', [Length(FReds)]));
+  for var L: string in FReds do Say('RED ' + L);
+  Say('reds only: ' + F);
+end;
+
 function TDLBTesterRun.Verdict: Integer;
 begin
   Result:= EXIT_GREEN;
@@ -955,6 +1019,7 @@ begin
       'the area manifest is not linked in %s.dpr (rebuild without --no-build; an unregistered area runs 0 tests)', [FShards[0].Name, FOpt.Tester, FOpt.Tester]));
   if Tests = 0 then Result:= Max(Result, EXIT_RED);
   if (Result = EXIT_GREEN) and (Pass = 0) then Result:= DLB_EXIT_SKIP;
+  ListReds;
   Say(if Result = EXIT_GREEN then STATE_PASS else if Result = DLB_EXIT_SKIP then 'SKIP: every test was skipped, nothing was checked' else STATE_FAIL);
 end;
 
@@ -964,14 +1029,10 @@ begin
   var Gone: TArray<string>:= [TPath.Combine(FWork, 'hermetic-engine')];
   if (FOpt.WorkDir = '') and (GetEnvironmentVariable('DL_KEEP_WORKDIR') <> '1') then Gone:= [FWork];
   if FP4Dir <> '' then
-    if pExit = EXIT_GREEN then Gone:= Gone + [FP4Dir]
+    if (pExit = EXIT_GREEN) or TDLBChild.Closed then Gone:= Gone + [FP4Dir]
     else Say('  results and failures.log of this run: ' + FP4Dir);
   for var D: string in Gone do
-    try
-      if TDirectory.Exists(D) then TDirectory.Delete(D, True);
-    except
-      on E: Exception do Say(Format('  (left behind: %s -- %s)', [D, E.Message]));
-    end;
+    if not TDLTemp.DeleteTree(D) then Say(Format('  (left behind: %s -- %s)', [D, TDLTemp.Remnant(D)]));
 end;
 
 function TDLBTesterRun.Execute: Integer;
@@ -1002,7 +1063,15 @@ begin
     Say(Format('NOTE: process-route engine: %s; mode=%s%s', [GetEnvironmentVariable('DLTESTER_ENGINE_EXE'), FMode,
       if FMode = MODE_INPROC then ' (TDLEngine.Run tests the engine code linked into the tester)' else '']));
     PrepareEvidence;
-    RunShards;
+    try
+      RunShards;
+    except
+      on EDLBStopped do
+      begin
+        ListReds;
+        raise;
+      end;
+    end;
     CheckAreas;
     if FSharded and (Length(FOpt.Categories) = 0) then CheckGoneCategories(TDLBDiscover.Categories(AreasDir));
     Result:= Verdict;

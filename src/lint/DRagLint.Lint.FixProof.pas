@@ -1,4 +1,4 @@
-unit DRagLint.Lint.FixProof;
+unit DRagLint.Lint.FixProof;  // dl:ok cycle-participant-unit@7d30 -- REVIEWED 2026-12-28 STYLEFIX312: Autofix, FixProof and the proofs of single rules are one group; every way back is an implementation-section uses
 
 { 2.7 CLAIMS27-B. A fix that deletes a statement or an expression keeps the program's behaviour only when the deleted
   text runs no code. The text alone cannot tell: `RowCount:= RowCount` runs a setter when RowCount is a property,
@@ -110,6 +110,11 @@ function Caught(const AText, APattern: string): string;
 /// <param name="AType">The text.</param>
 /// <returns>The form every AType of this unit has.</returns>
 function NormType(const AType: string): string;
+
+/// <summary>The own name of a type: without its unit and its type arguments.</summary>
+/// <param name="AType">A type name as NormType gives it.</param>
+/// <returns>The last part of the name.</returns>
+function LeafOf(const AType: string): string;
 
 /// <summary>Stands N behind the `do` of a with statement, whose object may hide the names in it?</summary>
 /// <param name="N">The node.</param>
@@ -276,8 +281,9 @@ uses
   , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.QueryRules
-  , DRagLint.Lint.Autofix
+  , DRagLint.Lint.Autofix  // dl:ok circular-uses@8bac -- REVIEWED 2026-12-28 STYLEFIX312: Autofix asks this unit whether a place is proved, from its implementation section
   , DRagLint.Lint.FixScope
+  , DRagLint.V312.StyleProof
   ;
 
 const
@@ -312,11 +318,11 @@ const
   INTEGER_RTL: array[0..5] of string = ('length', 'high', 'low', 'ord', 'pos', 'sizeof');
   STRING_RTL: array[0..5] of string = ('trim', 'uppercase', 'lowercase', 'inttostr', 'copy', 'format');
   { the rules whose rewrite keeps the result for some operand types only }
-  PROVED_PER_SITE: array[0..21] of string = ('nil-comparison', 'redundant-assigned-free', 'ifthen-to-if-expression', 'write-only-local',
+  PROVED_PER_SITE: array[0..23] of string = ('nil-comparison', 'redundant-assigned-free', 'ifthen-to-if-expression', 'write-only-local',
     'nonminimal-bool', 'collapsible-if', 'boolean-assign-if', 'boolean-result-returned-directly', 'manual-inrange', 'boolean-comparison-true',
     'empty-conditional', 'identical-then-else', 'overwrite-before-read', 'dead-store-before-out-arg', 'self-assignment', 'use-last-element',
     'identity-op', 'contains-before-remove', 'deprecated-rtl-function', 'uppercase-compare', 'unused-local',
-    'ifthen-both-branches');
+    'ifthen-both-branches', 'explicit-default-property-reference', 'negated-condition-with-else');
   IFTHEN_ARGS = 3;
   RTL_ASSIGNED = 'Assigned';
   RTL_FREE_AND_NIL = 'FreeAndNil';
@@ -337,9 +343,16 @@ begin
 end;
 
 { a type's text without blanks and in lower case, `type X` read as X }
+function LeafOf(const AType: string): string;
+begin
+  var Args: Integer:= AType.IndexOf('<');
+  Result:= if Args < 0 then AType else AType.Substring(0, Args);
+  Result:= Result.Substring(Result.LastIndexOf('.') + 1);
+end;
+
 function NormType(const AType: string): string;
 begin
-  Result:= LowerCase(TRegEx.Replace(TRegEx.Replace(AType, '^\s*type\s+', '', [roIgnoreCase]), '\s+', ''));
+  Result:= LowerCase(TRegEx.Replace(TRegEx.Replace(AType, '^\s*(?:type\s+|:)', '', [roIgnoreCase]), '\s+', ''));  { the index keeps the colon of a property that ends without a specifier }
 end;
 
 { the element type behind ADims subscripts of the array type AType (normalised), '' when it is no such array }
@@ -1021,6 +1034,8 @@ begin
   if AType.StartsWith('classof') then Exit('classref');
   for var S: TSymbol in TypesNamed(AProof, TRegEx.Replace(TRegEx.Replace(AType, '<.*$', ''), '^.*\.', '')) do
   begin
+    { `BOOL = Winapi.Windows.BOOL`, `TObjectList = TObjectList<TObject>`: what it stands for has the same name and is asked itself }
+    if (S.Kind = skTypeAlias) and SameText(S.Name, LeafOf(NormType(S.Signature))) then Continue;
     case S.Kind of
       skClass    : One:= BASE_CLASS;
       skInterface: One:= 'interface';
@@ -1391,7 +1406,7 @@ begin
 end;
 
 { The question of one rule; True when its rewrite is proved to give the same result for every input. }
-function Keeps(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@7fe6, cyclomatic-complexity@8874 -- REVIEWED 2026-12-25 CLAIMS27-B: one line per rule
+function Keeps(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@8e13, cyclomatic-complexity@9f4d -- REVIEWED 2026-12-25 CLAIMS27-B: one line per rule
 var
   Id: string ;
   N : TTSNode;
@@ -1399,6 +1414,9 @@ var
 begin
   Id:= LowerCase(AFinding.RuleId);
   if Id = 'nil-comparison' then Exit(NilTestIsAssigned(AProof, AFinding));
+  { svOther: the fixer refuses and says why, also on request }
+  if Id = 'explicit-default-property-reference' then Exit(DefaultIndexVerdict(AProof, AFinding) <> svNotProved);
+  if Id = 'negated-condition-with-else' then Exit(NegationIsBoolean(AProof, AFinding));
   if Id = 'redundant-assigned-free' then Exit(FreeTestsNil(AProof, AFinding));
   if Id = 'ifthen-to-if-expression' then Exit(ArmsKeepValue(AProof, AFinding));
   if Id = 'write-only-local' then Exit(DeadStoresCannotRaise(AProof, AFinding));

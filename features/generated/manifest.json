@@ -3561,6 +3561,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--db",
               "arg": "<db>",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -6389,10 +6393,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.37.0-alpha",
-      "summary": "lint --fix repairs findings of the 166 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
+      "summary": "lint --fix repairs findings of the 168 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
       "intro": "Read this when you want drag-lint to repair findings instead of only reporting them. A dry run shows the edits, --apply writes them, and the JSON result says for each finding whether a fix was applied.",
       "help": {
-        "what": "`drag-lint lint --in <file.pas> --fix` (and `drag-lint lint-all --db <db> --fix` for a whole project) repairs the findings of the rules that carry an automatic fix (166 at this release): a dry run prints each edit as a diff, `--apply` writes the files, and `--json` reports for every finding whether a fix was applied. Every write keeps a .bak backup beside the file unless you pass `--no-backup`.",
+        "what": "`drag-lint lint --in <file.pas> --fix` (and `drag-lint lint-all --db <db> --fix` for a whole project) repairs the findings of the rules that carry an automatic fix (168 at this release): a dry run prints each edit as a diff, `--apply` writes the files, and `--json` reports for every finding whether a fix was applied. Every write keeps a .bak backup beside the file unless you pass `--no-backup`.",
         "when": "Use it after lint reports a batch of mechanical findings such as unused units, modernize rewrites or missing inherited calls, when you would rather review a diff than edit each line. Review the dry run first: a fix that changes behaviour is not marked fixable.",
         "example": "```text\ndrag-lint lint --in src\\cli\\DRagLint.CLI.Coverage.pas --fix\ndrag-lint lint --in src\\cli\\DRagLint.CLI.Coverage.pas --fix --apply --no-backup\n```\n\nThe first line prints the proposed edits and writes nothing; on a unit with nothing fixable it ends `autofix: no fixable findings (of 0 finding(s))`. The second writes the edits. For a whole project use `drag-lint lint-all --db <db> --fix` (preview) and add `--apply` to write; `--json` then reports for each finding whether it was applied.",
         "flags": "`--fix` selects repair mode and `--apply` writes (no `--apply` is a dry run). `--fix-line <L>` with `--fix-rule <id>` narrows the repair to one finding. `--no-backup` skips the .bak file. `--rule <id>` runs only that rule (`--rule help` lists the ids) and `--disable id1,id2` leaves rules out. `--json` reports each finding with its fix status; only rules whose catalog entry says `fixable: true` are ever changed."
@@ -6491,10 +6495,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+        "build": "2.11.0",
+        "surfaceHash": "c530cf394f0b75be08fd210699a80e8e1c1abeb476d945b79d79dd80891d1007"
       }
     },
     {
@@ -8596,13 +8600,13 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.67.0-alpha",
-      "summary": "Four declaration-section hints (consecutive / empty sections and legacy initialization ON by default, uses order OFF) with compile-gated lint --fix",
-      "intro": "Four structure / modernize hints (1.67) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only. Three report by default (2.0), uses-not-alphabetical stays OFF. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root), silent when the index shows the order matters, and only in units that already keep at least threshold % (default 80) of their uses sorted.",
+      "summary": "Four declaration-section hints (empty sections and legacy initialization ON by default, consecutive sections and uses order OFF) with compile-gated lint --fix",
+      "intro": "Four structure / modernize hints (1.67) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only. Two report by default; consecutive-declaration-section is OFF since 2.12 (profile style), uses-not-alphabetical stays OFF. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root), silent when the index shows the order matters, and only in units that already keep at least threshold % (default 80) of their uses sorted.",
       "help": {
-        "what": "Four declaration-section hints in `drag-lint lint`, each with a compile-gated `--fix`: `consecutive-declaration-section`, `empty-declaration-section`, `legacy-initialization-section` (the old `begin .. end.` initialization) and `uses-not-alphabetical`. The first three report by default; the uses sort is opt-in and manual-only because it can change initialization order. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root).",
+        "what": "Four declaration-section hints in `drag-lint lint`, each with a compile-gated `--fix`: `consecutive-declaration-section`, `empty-declaration-section`, `legacy-initialization-section` (the old `begin .. end.` initialization) and `uses-not-alphabetical`. The empty section and the old initialization report by default; the consecutive section is off since 2.12 (`--profile style` or `--enable`), and the uses sort is opt-in and manual-only because it can change initialization order. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root).",
         "when": "Use them when you tidy old units: two `var` sections in a row, an empty `private` section, an initialization written as a bare `begin` at the end.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule consecutive-declaration-section\nsrc\\core\\DRagLint.Core.Indexer.pas:<line>:5  [hint] consecutive-declaration-section: A second \"strict private\" section right after another one: merge them (delete this \"strict private\")\ndrag-lint lint Legacy.pas --db _D-RAG\\App.sqlite --fix --fix-rule consecutive-declaration-section --apply --project App.dproj\n```\n\nThe rule is on by default (4 hints on DL's own source). The second line merges the sections and keeps the edit only if the project builds (not run here).",
-        "flags": "--rule picks rules; --enable switches on `uses-not-alphabetical`; --fix --fix-rule names the fixer; --apply writes; --project names the project for the compile gate; --db names the index."
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule consecutive-declaration-section\nsrc\\core\\DRagLint.Core.Indexer.pas:<line>:5  [hint] consecutive-declaration-section: A second \"strict private\" section right after another one: merge them (delete this \"strict private\")\ndrag-lint lint Legacy.pas --db _D-RAG\\App.sqlite --fix --fix-rule consecutive-declaration-section --apply --project App.dproj\n```\n\nThe rule is off by default since 2.12; naming it with --rule runs it (4 hints on DL's own source). The second line merges the sections and keeps the edit only if the project builds (not run here).",
+        "flags": "--rule picks rules; --enable switches on `consecutive-declaration-section` or `uses-not-alphabetical`; --fix --fix-rule names the fixer; --apply writes; --project names the project for the compile gate; --db names the index."
       },
       "wikiPage": "v167-rc-f3",
       "surfaces": [
@@ -8934,10 +8938,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "6cd5985e30055904f63951b8968390d2f7f3cb60d7f6eafd4fe41013c2d598df"
+        "build": "2.11.0",
+        "surfaceHash": "26554177383ba1dcf9686dd6c8ad05e4e9871f999bbb90628cbf055e70d2b60a"
       }
     },
     {
@@ -12245,10 +12249,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.3.0",
-      "summary": "--profile dl-house: the style of the DL code base; style: the ten style rules that were on until 2.10; legacy: old programs without rules of pure style",
+      "summary": "--profile dl-house: the style of the DL code base; style: the 23 style rules that were on before; legacy: old programs without rules of pure style",
       "intro": "Read this when an all-rules lint run floods with style findings that are simply how the code base is written. One --profile switch states the house style instead of a dl:ok marker per line; the same params work from a project config.",
       "help": {
-        "what": "`drag-lint lint-all --profile dl-house` turns off the style rules a code base does not follow and sets rule parameters (missing-begin-end allow-same-line, nil-comparison prefer=equals) in one switch. The same parameters can be set in a project drag-lint-lint.json. Other built-in profiles live in rules\\house-profiles.json: compact-house, and legacy (2.10) for old programs that are kept running, which switches off 34 style rules whose findings can neither be an error nor hide one. style (2.11) switches on the ten rules of pure style that were on by default until 2.10. `\"profile\": \"legacy\"` in drag-lint-lint.json makes a profile the one of every run; the Use box on the Lint rules page of the IDE and of the DL Console writes that key. A profile name that does not exist ends the run with exit 2 and the list of the known names. The page is docs\\wiki\\house-profiles.md.",
+        "what": "`drag-lint lint-all --profile dl-house` turns off the style rules a code base does not follow and sets rule parameters (missing-begin-end allow-same-line, nil-comparison prefer=equals) in one switch. The same parameters can be set in a project drag-lint-lint.json. Other built-in profiles live in rules\\house-profiles.json: compact-house, and legacy (2.10) for old programs that are kept running, which switches off 34 style rules whose findings can neither be an error nor hide one. style (2.11) switches on the twenty-three rules of pure style that were on by default before: ten until 2.10, thirteen until 2.11. `\"profile\": \"legacy\"` in drag-lint-lint.json makes a profile the one of every run; the Use box on the Lint rules page of the IDE and of the DL Console writes that key. A profile name that does not exist ends the run with exit 2 and the list of the known names. The page is docs\\wiki\\house-profiles.md.",
         "when": "Use it when an all-rules lint run floods with style findings that are simply how the code base is written, and you want to state the house style once instead of one dl:ok marker per line.",
         "example": "```text\ndrag-lint lint FxErr.pas --profile dl-house\nFxErr.pas  [info] outputdebugstring: OutputDebugString -- debug output left in code; remove it or ...\nFxErr.pas  [warning] handle-leak: 'H' receives a handle from CreateFile, but this routine never c...\nFxErr.pas  [warning] getlasterror-after-other-call: GetLastError here may report the error of Ou...\n4 finding(s)\n```\n\nRun on a 13-line scratch unit (2.3.0, messages cut): the profile is accepted by lint and lint-all. Which rules the profile turns off or relaxes was not compared with a run without it. Add --profile to a project config to make it the default."
       },
@@ -12263,7 +12267,7 @@
       "aliases": ["allow-same-line", "dl-house", "house-profiles.json", "legacy", "old program", "prefer=equals", "style"],
       "questions": [
         {
-          "ask": "Report the style findings that were on by default until 2.10",
+          "ask": "Report the style findings that were on by default until 2.10 or 2.11",
           "command": "drag-lint lint-all --db <db> --profile style"
         },
         {
@@ -12281,9 +12285,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-27",
-        "by": "OPTIONS311",
-        "build": "2.10.0",
+        "date": "2026-12-28",
+        "by": "ENGINE",
+        "build": "2.11.0",
         "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
       }
     },
@@ -12505,10 +12509,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.67.0-alpha",
-      "summary": "Four rules (two on by default) on the project index: input controls on a form root, default-property names, dropped guard interfaces, unused form components",
+      "summary": "Four rules (one on by default) on the project index: input controls on a form root, default-property names, dropped guard interfaces, unused form components",
       "intro": "dfm-input-control-on-form-root, explicit-default-property-reference, unused-guard-interface and dfm-component-unused need an index (lint --db / lint-all); without one they report nothing.",
       "help": {
-        "what": "Four `drag-lint lint` rules that read the project index (`explicit-default-property-reference` and `dfm-component-unused` are on by default, the other two are opt-in): `dfm-input-control-on-form-root`, `explicit-default-property-reference`, `unused-guard-interface` and `dfm-component-unused`. Without an index (`--db` on lint, or lint-all) they report nothing.",
+        "what": "Four `drag-lint lint` rules that read the project index (`dfm-component-unused` is on by default, the other three are opt-in; `explicit-default-property-reference` was on until 2.11 and is part of `--profile style`): `dfm-input-control-on-form-root`, `explicit-default-property-reference`, `unused-guard-interface` and `dfm-component-unused`. Without an index (`--db` on lint, or lint-all) they report nothing. Since 2.12 `--fix` writes `X[I]` for `X.Items[I]` where the index proves that both are the same property.",
         "when": "Use them for form clean-up and for guard-interface code: an input control placed on the form root, a default property named explicitly, a guard interface variable that is dropped, a component on a form that no code or binding uses.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dfm-component-unused\ndrag-lint lint CustomerForm.pas --db _D-RAG\\App.sqlite --rule dfm-input-control-on-form-root\n```\n\nNaming an off-by-default rule with --rule runs it.",
         "flags": "--db is required for the rules to have anything to see; --rule picks and enables rules; --disable mutes one; --json for tools."
@@ -14910,7 +14914,7 @@
       "summary": "Seventeen rules new in 1.66: eight research rules (OFF), the R4 rule reserve (DI, labels, RSA keys, IVs, cookies) and variant-record-punning (OFF)",
       "intro": "Read this when a 1.66 lint run shows a rule id you have not seen, or to switch on one of the OFF research rules: each rule with its category, severity, default, CWE and what it reports.",
       "help": {
-        "what": "`drag-lint rules --json` lists the rules new in 1.66 (seventeen of them): eight research rules that are OFF (hardcoded-crypto-key, regex-redos-literal, double-checked-locking, stream-position-not-reset, task-captures-modified-local, oncalcfields-sets-datafield, onchange-assigns-own-control and raise-in-except-without-inner, ON since 1.67), the rule reserve (dependency injection, labels, RSA key size, initialisation vectors, cookies) and variant-record-punning (OFF).",
+        "what": "`drag-lint rules --json` lists the rules new in 1.66 (seventeen of them): eight research rules that are OFF (hardcoded-crypto-key, regex-redos-literal, double-checked-locking, stream-position-not-reset, task-captures-modified-local, oncalcfields-sets-datafield, onchange-assigns-own-control and raise-in-except-without-inner, ON since 1.67), the rule reserve (dependency injection, labels, RSA key size, initialisation vectors, cookies) and variant-record-punning (OFF). Since 2.12 `--fix` turns `if not C then A else B` (negated-condition-with-else) into `if C then B else A`, comments included, where C is a Boolean.",
         "when": "Read it when a 1.66 lint run shows a rule id you have not seen, or to switch on one of the OFF research rules.",
         "example": "```text\ndrag-lint lint FxRx.pas --rule regex-redos-literal\nFxRx.pas  [warning] regex-redos-literal: The regular expression (a+)+$ repeats a repeated group (or a group ...\n1 finding(s)\n```\n\nRun on a 9-line scratch unit holding TRegEx.IsMatch(S, '(a+)+$') (message cut). The rule is OFF by default; naming it in --rule opts it in for the run.",
         "flags": "--rule `<id>` runs only that rule (naming an OFF-by-default rule opts it in; --rule help lists the ids) and --disable id1,id2 turns rules off; --rules-dir `<dir>` reads another rules folder; --library-db `<lib.sqlite>` gives the platform library; --profile `<name>` and --target-compiler `<ver|auto>` pick a profile and a Delphi version; --json and --labels shape the output; --no-preprocess skips conditional compilation."
@@ -15809,10 +15813,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "3935a626e945fac117fa3ae654a2c8bdb0da0d48fcc73a2738ebecdc9a0d80a0"
+        "build": "2.11.0",
+        "surfaceHash": "542e45413caced60dcbda4f6e916bb3e25b2bb9d859dfaeb2cee692774f5b4c3"
       }
     },
     {
@@ -21680,9 +21684,9 @@
       "summary": "contains-before-remove, empty-argument-list, explicit-tobject-inheritance, free-then-nil-to-freeandnil, pascal-style-result, use-last-element with gated fixes",
       "intro": "Six refactoring / structure hints (1.67), each with a lint --fix fixer routed through the compile gate; a fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
       "help": {
-        "what": "Six refactoring and structure hints in `drag-lint lint`, each with a `--fix` fixer routed through the compile gate: `contains-before-remove`, `empty-argument-list` (both opt-in), `explicit-tobject-inheritance`, `free-then-nil-to-freeandnil`, `pascal-style-result` and `use-last-element`. A fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
+        "what": "Six refactoring and structure hints in `drag-lint lint`, each with a `--fix` fixer routed through the compile gate: `contains-before-remove`, `empty-argument-list` (both opt-in), `explicit-tobject-inheritance`, `free-then-nil-to-freeandnil`, `pascal-style-result` (off by default since 2.12, on with `--profile style`) and `use-last-element`. A fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
         "when": "Use them for mechanical modernisation: `Free; X := nil` to `FreeAndNil(X)`, `Result :=` instead of assigning the function name, `A[High(A)]` for the last element.",
-        "example": "```text\ndrag-lint lint Sample2.pas --rule free-then-nil-to-freeandnil\nSample2.pas:<line>:3  [hint] free-then-nil-to-freeandnil: X.Free followed by X := nil is FreeAndNil(X). Note: FreeAndNil sets X to nil BEFORE the destructor runs.\ndrag-lint lint --in Sample2.pas --fix --fix-rule free-then-nil-to-freeandnil\nFile: Sample2.pas\n  replace lines 22..23 -> \"  FreeAndNil(X);\"\n[risky] one or more fixes are behaviour-changing -- review before --apply.\nautofix: ... -- pass --apply to write\n```\n\nThe rule is on by default. The fix preview above writes nothing; with `--apply --db _D-RAG\\App.sqlite --project App.dproj` the unit is rewritten and the change is kept only if the project still compiles (that step was not run here).",
+        "example": "```text\ndrag-lint lint Sample2.pas --rule free-then-nil-to-freeandnil\nSample2.pas:<line>:3  [hint] free-then-nil-to-freeandnil: X.Free followed by X := nil is FreeAndNil(X). Note: FreeAndNil sets X to nil BEFORE the destructor runs.\ndrag-lint lint --in Sample2.pas --fix --fix-rule free-then-nil-to-freeandnil\nFile: Sample2.pas\n  replace lines 22..23 -> \"  FreeAndNil(X);\"\n[risky] one or more fixes are behaviour-changing -- review before --apply.\nautofix: ... -- pass --apply to write\n```\n\nThe rule is off by default since 2.12; --rule and --fix-rule run it. The fix preview above writes nothing; with `--apply --db _D-RAG\\App.sqlite --project App.dproj` the unit is rewritten and the change is kept only if the project still compiles (that step was not run here).",
         "flags": "--rule picks rules and --enable switches on an opt-in one; --fix --fix-rule names the fixer; --apply writes; --project names the project the compile gate builds; --db names the index."
       },
       "wikiPage": "v167-rc-f1",
@@ -22139,10 +22143,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "5f836060073b36f63a1f247f9a1b972df80ff5626b2ec5d8e4a0339360bb304e"
+        "build": "2.11.0",
+        "surfaceHash": "a05696a5caf92a933377e2f5a86887e61ec878a8ab3e939be015f5857daa3c9f"
       }
     },
     {
@@ -23000,7 +23004,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n880 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n882 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -26883,6 +26887,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--format",
               "arg": "text|json",
               "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
@@ -27093,6 +27101,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--library-db",
               "arg": "<db>",
               "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
@@ -27198,6 +27210,10 @@
               "name": "--build-timeout",
               "arg": "<s>",
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--qname",
@@ -27338,6 +27354,10 @@
               "name": "--rsvars",
               "arg": "<rsvars.bat>",
               "summary": "path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--platform",
@@ -27499,6 +27519,10 @@
               "name": "--build-timeout",
               "arg": "<s>",
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--no-compile",
@@ -27800,6 +27824,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--json",
               "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
             },
@@ -27931,6 +27959,10 @@
               "name": "--build-timeout",
               "arg": "<s>",
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--json",
@@ -28665,6 +28697,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--library-db",
               "arg": "<L>|none",
               "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
@@ -28800,6 +28836,10 @@
               "name": "--build-timeout",
               "arg": "<s>",
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--no-compile",
@@ -28939,6 +28979,10 @@
               "name": "--build-timeout",
               "arg": "<s>",
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--no-compile",
@@ -29307,6 +29351,10 @@
               "arg": "<s>"
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--no-compile",
               "summary": "do not run the compiler at all; the edit is written unchecked."
             },
@@ -29443,6 +29491,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--no-compile",
               "summary": "do not run the compiler at all; the edit is written unchecked."
             },
@@ -29563,6 +29615,10 @@
               "name": "--build-timeout",
               "arg": "<s>",
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--db",
@@ -29719,7 +29775,7 @@
       "intro": "Read this when you want a with statement gone without a name silently changing meaning. --plan names, for every with in a file or a project, whether it can be removed and exactly why not; --apply rewrites through the compile gate, then re-indexes a copy of the DB and rolls back if any reference binds elsewhere. Since 1.52.2 the with fixes of lint --fix (fix all, the IDE's Fix all in unit) carry the same after proof and are declined when a binding would change; since 1.52.3 that proof re-indexes a scratch copy and never writes your source. Since 1.62 a with in a generated region is refused.",
       "help": {
         "what": "`drag-lint unwith` removes `with` blocks and proves that every name still binds to what it bound before. `--plan` states, for each `with` in a file or project, whether it can go and exactly why not; `--apply` rewrites through the compile gate, re-indexes a scratch copy of the index, and rolls back if any reference binds elsewhere. In the IDE: drag-lint > Refactor > Remove with Statement...",
-        "when": "Use it when you want a `with` gone without a name silently changing meaning, or when `lint` reports with-statement findings and you want to know which are safe to remove.",
+        "when": "Use it when you want a `with` gone without a name silently changing meaning, or when `lint --profile style` reports with-statement findings and you want to know which are safe to remove.",
         "example": "```text\ndrag-lint unwith --db _D-RAG\\App.sqlite --in src\\cli\\DRagLint.CLI.pas --plan\nunwith: 0 with statement(s): 0 candidate(s), 0 refused\nunwith: --plan writes nothing and proves the BEFORE side only; --apply adds the build and the re-index that proves the after side.\ndrag-lint unwith --db _D-RAG\\App.sqlite --in src\\Orders.pas --line 340 --apply --project App.dproj\n```\n\nThe plan lists each with and its verdict (for example `target-call`: the target is a call, evaluated once by `with`, so it is declined); the apply removes one with after the compile check passes. The 0-with result above is the real output for a unit without any with statement; the verdict names and the apply line were not run here.",
         "flags": "--db names the index; --in a file (and --line one with); --plan reports without writing; --apply writes (needs --project for the compile gate); --platform, --rsvars, --build-timeout and --build-config steer the compile; --library-db names the library; --exclude-under skips folders; --no-backup skips the .bak copy; --json prints the plan. --no-compile-gate and --no-compile are refused (exit 2): what --apply writes is always built."
       },
@@ -29776,6 +29832,10 @@
               "name": "--build-timeout",
               "arg": "<s>",
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--library-db",
@@ -29878,10 +29938,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "9dd0b9831cc2305c0d91e69607bf7a652bc3c3328da10c987461665d8cd92177"
+        "build": "2.11.0",
+        "surfaceHash": "a42cd152d64b1e2efa643eeb65daef68593e0cb8f3253f274d470d0b9c562ded"
       }
     },
     {
@@ -32118,6 +32178,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--format",
               "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
             },
@@ -33164,6 +33228,10 @@
             {
               "name": "--build-timeout",
               "arg": "<s>"
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--ctor-wide"
@@ -35682,6 +35750,10 @@
               "arg": "<s>"
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--ctor-wide",
               "summary": "include constructors in the analysis."
             },
@@ -38170,7 +38242,7 @@
             }
           ],
           "helpOrder": 100,
-          "help": ["  drag-lint project-facts --dproj PATH [--platform win32|win64] [--config Release|Debug] [--db PATH] [--json]   (what the BUILD does: defines ON and what sets each, <Import>s, output paths, packages; flags a post-processor define with no build step imported)", "", "  Output/CI (lint, lint-all, check-ast):", "    --format sarif            emit SARIF 2.1.0 (in addition to text|json)", "    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).", "                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.", "    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then, only when no project is known, the working folder; lint-all says which it took)", "    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)", "    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), style (2.11: the ten rules of style that were on by default until 2.10), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins", "    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project's ProjectVersion (index --all: each section's own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)", "    --baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)", "    --write-baseline <file>   record current findings as the baseline and exit 0", "    --changed-since <rev>     lint-all only: keep the findings on lines changed since a git or hg revision (the working copy on disk", "                              against <rev>; a file the revision does not hold counts whole; a renamed file is a new file). The working", "                              copy is the one holding --project's folder, else the current directory. Refused with exit 2 BEFORE the", "                              scan, never guessed: unknown revision, no .git/.hg, both in one folder, an hg revset naming several", "                              changesets, git/hg not on PATH. Text mode prints one note line with the kept and dropped counts."]
+          "help": ["  drag-lint project-facts --dproj PATH [--platform win32|win64] [--config Release|Debug] [--db PATH] [--json]   (what the BUILD does: defines ON and what sets each, <Import>s, output paths, packages; flags a post-processor define with no build step imported)", "", "  Output/CI (lint, lint-all, check-ast):", "    --format sarif            emit SARIF 2.1.0 (in addition to text|json)", "    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).", "                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.", "    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then, only when no project is known, the working folder; lint-all says which it took)", "    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)", "    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), style (the twenty-three rules of style that were on by default before, ten until 2.10 and thirteen until 2.11), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins", "    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project's ProjectVersion (index --all: each section's own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)", "    --baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)", "    --write-baseline <file>   record current findings as the baseline and exit 0", "    --changed-since <rev>     lint-all only: keep the findings on lines changed since a git or hg revision (the working copy on disk", "                              against <rev>; a file the revision does not hold counts whole; a renamed file is a new file). The working", "                              copy is the one holding --project's folder, else the current directory. Refused with exit 2 BEFORE the", "                              scan, never guessed: unknown revision, no .git/.hg, both in one folder, an hg revset naming several", "                              changesets, git/hg not on PATH. Text mode prints one note line with the kept and dropped counts."]
         }
       ],
       "audience": "both",
@@ -38191,9 +38263,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.10.0",
+        "build": "2.11.0",
         "surfaceHash": "5a2453d7609d4f43aa33d05dd123b4c8b6c0ea3c09911c36042f39b03c9fe3e1"
       }
     },
@@ -44600,6 +44672,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--json",
               "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
             }
@@ -45235,6 +45311,10 @@
             {
               "name": "--build-timeout",
               "arg": "<s>"
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--project-dfms",
@@ -46059,15 +46139,15 @@
       "summary": "The tier-3 lookup layer interface for Pascal clients, an in-memory fake for tests, and a conformance suite LC01-LC11 any implementation can run",
       "intro": "Read this when you implement or test the tier-3 lookup layer (fieldrepo.lookup.tier = 3) without the generated --impl orm units: sdk\\pascal\\lookup\\DLLookupLayerIntf.pas is the interface the generated wiring calls, DLLookupLayerFake.pas a TFDMemTable-backed fake, and DLLookupLayerConformance.pas runs LC01-LC11 (7 required, 4 recommended) against any implementation.",
       "help": {
-        "what": "`sdk\\pascal\\lookup\\` holds what a team needs to write its own tier-3 lookup layer: DLLookupLayerIntf.pas (the interface the generated wiring calls), DLLookupLayerFake.pas (a TFDMemTable-backed in-memory fake for tests) and DLLookupLayerConformance.pas, whose RunDLLookupLayerConformance(probe) runs cases LC01 to LC11 against any implementation. `sdk\\pascal\\lookup\\tests\\run_lookup_conformance_selftest.ps1` runs the suite on the fake.",
+        "what": "`sdk\\pascal\\lookup\\` holds what a team needs to write its own tier-3 lookup layer: DLLookupLayerIntf.pas (the interface the generated wiring calls), DLLookupLayerFake.pas (a TFDMemTable-backed in-memory fake for tests) and DLLookupLayerConformance.pas, whose RunDLLookupLayerConformance(probe) runs cases LC01 to LC11 against any implementation. `sdk\\pascal\\lookup\\tests\\DLLookupLayerConformanceTests.dpr` runs the suite on the fake.",
         "when": "Use it when you implement or test the tier-3 lookup layer (fieldrepo.lookup.tier = 3) over REST, DataSnap or RemObjects without the generated --impl orm units.",
-        "example": "```text\npowershell -File sdk\\pascal\\lookup\\tests\\run_lookup_conformance_selftest.ps1\n```\n\nruns LC01-LC11 against the fake and prints one result per case. Call RunDLLookupLayerConformance with your own IDLLookupLayer probe to get the same table for your implementation."
+        "example": "```text\ntests\\battery.bat run --run DLT.T5as5.LookupConformance\n```\n\nruns LC01-LC11 against the fake and prints one result per case. Call RunDLLookupLayerConformance with your own IDLLookupLayer probe to get the same table for your implementation."
       },
       "wikiPage": "lookup-layer-sdk",
       "surfaces": [
         {
           "type": "script",
-          "path": "sdk\\pascal\\lookup\\tests\\run_lookup_conformance_selftest.ps1"
+          "path": "sdk\\pascal\\lookup\\tests\\DLLookupLayerConformanceTests.dpr"
         }
       ],
       "audience": "both",
@@ -46082,10 +46162,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "cc707ee890aba7362f103344b39af6533e6dd2cdfef9985be76ceaf67adae38e"
+        "build": "2.11.0",
+        "surfaceHash": "87fa26399efc19859c9d2821371c782455a15ec85ae2cabc5bbc58a954f82433"
       }
     },
     {
@@ -50770,7 +50850,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Obsolete routine (RTL string helper, TThread.Resume/Suspend) -- use TEncoding / a string() cast / TThread.Start (platform, info, fixable)",
+        "summary": "Obsolete routine (RTL string helper) -- use TEncoding / a string() cast (platform, info, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -54010,7 +54090,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "X.Items[I] names a default array property explicitly -- X[I] is the same access (structure, hint)",
+        "summary": "X.Items[I] names a default array property explicitly -- X[I] is the same access (structure, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -58730,7 +58810,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "`if not X then A else B` where the condition is one plain negation (no and / or / xor) and the else branch is not another if: write the p... (refactoring, hint)",
+        "summary": "`if not X then A else B` where the condition is one plain negation (no and / or / xor) and the else branch is not another if: wr... (refactoring, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -63584,6 +63664,26 @@
         "wikiAnchor": "thread-loop-without-terminated"
       },
       {
+        "id": "rule.thread-resume-suspend",
+        "title": "thread-resume-suspend",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "TThread.Resume / Suspend are deprecated since Delphi 2010: a suspended thread keeps its locks. Start the thread with Start and let it wai... (concurrency, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule thread-resume-suspend"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "thread-resume-suspend"
+      },
+      {
         "id": "rule.thread-start-in-constructor",
         "title": "thread-start-in-constructor",
         "group": "linting",
@@ -65442,6 +65542,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "with-statement"
+      },
+      {
+        "id": "rule.with-takes-newer-member",
+        "title": "with-takes-newer-member",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Inside with a name means a member that TRect, TPoint or TSize has since Delphi XE2 (Width, Height, Size, Location), and an outer scop... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule with-takes-newer-member"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "with-takes-newer-member"
       },
       {
         "id": "rule.world-access-dacl",

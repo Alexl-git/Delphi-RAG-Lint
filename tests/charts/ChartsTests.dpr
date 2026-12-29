@@ -362,7 +362,9 @@ uses
   DRagLint.Lint.DeclBody in '..\..\src\lint\DRagLint.Lint.DeclBody.pas',
   DRagLint.Lint.DirectiveNames in '..\..\src\lint\DRagLint.Lint.DirectiveNames.pas',
   DRagLint.Index.OverloadChoice in '..\..\src\index\DRagLint.Index.OverloadChoice.pas',
-  DRagLint.V312.HeldInterfaces in '..\..\src\lint\v312\DRagLint.V312.HeldInterfaces.pas';
+  DRagLint.V312.HeldInterfaces in '..\..\src\lint\v312\DRagLint.V312.HeldInterfaces.pas',
+  DRagLint.V312.StyleProof in '..\..\src\lint\v312\DRagLint.V312.StyleProof.pas',
+  DRagLint.V312.SwapBranches in '..\..\src\lint\v312\DRagLint.V312.SwapBranches.pas';
 
 const
   EXIT_FAILED = 1;

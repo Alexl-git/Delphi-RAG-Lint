@@ -93,7 +93,8 @@ type
     /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
     /// <param name="pTest">The test.</param>
     procedure OnEndTest(const pThreadId: TThreadID; const pTest: ITestResult); override;
-    /// <summary>Closes the fixture temp scope (kept on failure only with DLTESTER_KEEP_TEMP=1).</summary>
+    /// <summary>Closes the fixture temp scope (kept on failure only with DLTESTER_KEEP_TEMP=1) and sets the system style again when a test left another
+    /// VCL style behind: under a style a form gets no menu from Windows and other borders, so the sizes a later test measures would be wrong.</summary>
     /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
     /// <param name="pResults">The fixture results (failure + error counts).</param>
     procedure OnEndTestFixture(const pThreadId: TThreadID; const pResults: IFixtureResult); override;
@@ -112,6 +113,7 @@ implementation
 
 uses
   DLT.Beeps,
+  Vcl.Themes,
   System.IOUtils,
   System.Generics.Collections,
   DLT.Temp,
@@ -269,6 +271,7 @@ end;
 procedure TDLRunLogger.OnEndTestFixture(const pThreadId: TThreadID; const pResults: IFixtureResult);
 begin
   TDLTemp.Run.LeaveFixture((pResults.FailureCount + pResults.ErrorCount) > 0);
+  if TStyleManager.IsCustomStyleActive then TStyleManager.TrySetStyle(TStyleManager.SystemStyleName, False);
 end;
 
 procedure TDLRunLogger.OnTestingEnds(const pRunResults: IRunResults);

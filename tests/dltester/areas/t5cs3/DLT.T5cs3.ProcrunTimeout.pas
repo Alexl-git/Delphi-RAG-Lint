@@ -217,12 +217,11 @@ var
   Rc  : Integer;
 begin
   Rc:= 0;
+  var Child: string:= TC4Fx.CheckerExe('BusyChild', 'System;Winapi');
   TDLUnderLoad.Measure('C23 a silent child that is busy on the CPU',
     function: string
     begin
-      Rc:= RunCaptureStdout(Format('"%s" -NoProfile -NonInteractive -Command "$e=[DateTime]::Now.AddSeconds(%d); while([DateTime]::Now -lt $e){}; exit %d"',
-                                   [TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32\WindowsPowerShell\v1.0\powershell.exe'), CBusySeconds, CBusyExit]),
-                        Outp, CTimeoutMs);
+      Rc:= RunCaptureStdout(Format('"%s" %d %d', [Child, CBusySeconds, CBusyExit]), Outp, CTimeoutMs);
       Result:= if Rc = CBusyExit then '' else Format('rc=%d output=%s', [Rc, Outp]);
     end);
   Check('7a CPU-busy silent child runs past the stall budget to its own exit code', Rc = CBusyExit, Format('rc=%d output=%s', [Rc, Outp]));

@@ -37,3 +37,4 @@ TDLTV311UiFaultsTest.Defaults
 	.ResizeEmpty
 	.TextTwice
 	.WrongResult
+TDLTV311UiFaultsTest.InputNamesTheOthers

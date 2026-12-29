@@ -18,7 +18,9 @@ type
   TV311GuiConvertEncodingTest = class(TGuiFixture)
   strict private
     FEd: TGuiEditor;
+    FOriginal: string;
     FTab: TConvertTab;
+    procedure AskAgain(const pUnit, pFault: string);
     function Backups: Integer;
     procedure Lower(const pOther, pOpen: string);
     procedure Mixed(const pUnit: string);
@@ -133,11 +135,26 @@ begin
   Check('lower.run.starts', Match(Line, 'Converted \d+ of 2 unit x book pair'), Line);
 
   { once per book }
-  if Planted('askagain') then TFile.WriteAllText(pOther, LOWER_BOOK, TEncoding.Unicode);
+  if Planted('thirdbook') then
+  begin
+    TFile.WriteAllText(P('rules\XLower.rules'), LOWER_BOOK, TEncoding.Unicode);
+    TGuiWin.Click(FTab.Extra('Refresh'));
+    FEd.Idle;
+    FTab.CheckAll;
+  end;
   var Text: string:= Question(Box, ABSENT_SEC * 5);
-  Check('lower.asked.once', not Text.Contains('fits ASCII-7') and not Planted('askagain'), Text);
+  Check('lower.asked.once', not Text.Contains('fits ASCII-7'), Text);
   if Box <> 0 then FEd.Answer('No');
   FEd.Idle;
+end;
+
+{ The planted fault: the unit is plain again, so Convert has to ask. }
+procedure TV311GuiConvertEncodingTest.AskAgain(const pUnit, pFault: string);
+begin
+  if not Planted(pFault) then Exit;
+  TFile.WriteAllText(pUnit, FOriginal, TEncoding.ASCII);
+  TGuiWin.Click(FTab.ConvertButton);
+  FEd.WaitCls(CLS_MESSAGE, STEP_SEC);
 end;
 
 procedure TV311GuiConvertEncodingTest.Rise(const pUnit: string);
@@ -153,7 +170,7 @@ begin
   FEd.Idle;
   Check('raise.prerun.no.stops', Line.Contains('Convert not started: change the rule text'), Line);
   var Notes: string:= JoinedColumn(FTab.Grid, COL_NOTE);
-  Check('raise.prerun.no.notes', (Matches(Notes, PLACE) = 1) and not Planted('raiseatonce'), Notes);
+  Check('raise.prerun.no.notes', (Matches(Notes, PLACE) = 1), Notes);
   Check('raise.prerun.no.untouched', (Whole(pUnit) = Before) and (Backups = Count), Bytes(pUnit, 4));
 
   Question(Box, STEP_SEC);
@@ -173,10 +190,10 @@ begin
   Check('raise.converted', JoinedColumn(FTab.Grid, COL_STATUS).Contains('converted'), JoinedColumn(FTab.Grid, COL_STATUS));
   Check('raise.unit.bom', Bytes(pUnit, 3) = 'EFBBBF', Bytes(pUnit, 4));
   Check('raise.backup', Backups > Count, Format('before=%d after=%d', [Count, Backups]));
-  if Planted('questionafter') then FEd.Menu('File|New');
-  if Planted('questionafter') then TGuiWin.Click(FTab.ConvertButton);
+  AskAgain(pUnit, 'questionafter');
   Check('raise.no.second.question', FEd.WaitCls(CLS_MESSAGE, ABSENT_SEC) = 0, FEd.Forms);
   if Planted('questionafter') then FEd.Answer('Cancel');
+  FEd.Idle;
 end;
 
 procedure TV311GuiConvertEncodingTest.Mixed(const pUnit: string);
@@ -187,6 +204,8 @@ begin
   for var U: string in ['Second', 'Third'] do
     if Planted('alone') then Break
     else FTab.Add(P('prj\' + U + '.pas'));
+  if Planted('raisedbefore') then TFile.WriteAllText(pUnit, FOriginal, TEncoding.UTF8);
+  if Planted('othertoo') then TFile.WriteAllText(P('prj\Second.pas'), Format(CODE, ['Second', '2']), TEncoding.ASCII);
   var Count: Integer:= Length(TDirectory.GetFiles(P('rules'), 'convert-run-*.txt'));
   var Text: string:= Question(Box, STEP_SEC);
   Check('mixed.question.names.only.refused', Text.Contains('FixUnit.pas is ASCII-7') and not Text.Contains('Second.pas') and not Text.Contains('Third.pas') and Text.Contains('Raise.rules 1:9'), Text);
@@ -201,7 +220,7 @@ begin
   Check('mixed.batch.note.two', (Length(Reports) > Count) and Match(Report, '^\t\tnote\t+batch: 2 unit\(s\) -- 2 ok'), Flat(Report));
   Check('mixed.unit.bom', Bytes(pUnit, 3) = 'EFBBBF', Bytes(pUnit, 4));
   Check('mixed.backups', TFile.Exists(P('prj\Second.pas.BCK1')) and TFile.Exists(P('prj\Third.pas.BCK1')) and (Backups > 0));
-  if Planted('questionafter') then TGuiWin.Click(FTab.ConvertButton);
+  AskAgain(pUnit, 'mixedafter');
   Check('mixed.no.second.question', FEd.WaitCls(CLS_MESSAGE, ABSENT_SEC) = 0, FEd.Forms);
 end;
 
@@ -215,7 +234,7 @@ begin
   TFile.Delete(P('prj\FixUnit.dfm'));
   Check('fixture.index', TFile.Exists(Db));
   var Pas: string:= P('prj\FixUnit.pas');
-  var Original: string:= Load(Pas);
+  FOriginal:= Load(Pas);
   var Other: string:= P('rules\YLower.rules');
   var Open: string:= P('rules\ZLower.rules');
   for var Book: string in [Other, Open] do TFile.WriteAllText(Book, LOWER_BOOK, if Planted('ascii') then TEncoding.ASCII else TEncoding.Unicode);
@@ -243,7 +262,7 @@ begin
     FEd.Idle;
     FTab.CheckAll;
     Rise(Pas);
-    TFile.WriteAllText(Pas, Original, TEncoding.ASCII);
+    TFile.WriteAllText(Pas, FOriginal, TEncoding.ASCII);
     Mixed(Pas);
   finally
     FreeAndNil(FEd);

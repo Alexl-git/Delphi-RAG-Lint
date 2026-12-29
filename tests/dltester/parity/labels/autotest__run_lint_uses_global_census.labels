@@ -24,5 +24,5 @@ and it says nothing is drawn from it	static+runtime	1
 and that reader still reports its real uProvider census	static+runtime	1	
 a name declared in two units is attributed to neither -> SILENT	static+runtime	1	
 an explicit "disabled" entry reports nothing	static+runtime	1	
-ON BY DEFAULT: an EMPTY config still reports the rule	static+runtime	1	
+OFF BY DEFAULT since 2.12: an EMPTY config does not report the rule	static+runtime	1	
 POSITIVE CONTROL: the off run still produced other findings	static+runtime	1	

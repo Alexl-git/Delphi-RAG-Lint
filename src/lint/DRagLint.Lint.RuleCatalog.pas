@@ -164,7 +164,9 @@ const
     'deep-nesting', 'dataset-open-without-close', 'begin-end-pair-not-in-finally',
     { 2.11 (owner 2026-12-27): style, true and not worth a change; the built-in profile style switches them on. The other six of the ten are
       .scm rules ("enabled": false) and provider rows (declared OFF) }
-    'commented-out-code', 'field-name-prefix', 'identifier-case-mismatch', 'reserved-word-casing'];
+    'commented-out-code', 'field-name-prefix', 'identifier-case-mismatch', 'reserved-word-casing',
+    { 2.12 (owner 2026-12-28): thirteen more of the same kind; the other nine are .scm rules and provider rows }
+    'length-zero-compare', 'redundant-parentheses', 'uses-global-census', 'index-loop-to-for-in'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
       classes of the IDXRANGE2 gate, IDXRANGE3 the seven of the FPM2 re-measure (21 FP / 36); re-measured
       0 FP / 12 on YADF and ORM3 CLIENT, 0 / 5 on SERVER (DLTester DLT.T4as5.V152Idxrange3) }
@@ -641,9 +643,101 @@ const
     MEASURE-168A (judged samples) and the lane's own default-state run of the seven LOOPZERO-DL flood rules (R12-R18).
     INBOX-151 (1.69 Q151-REST): rows 16 and 19, whose default the owner left to measurement (2026-12-04), with the
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
-  { 2.11 (owner 2026-12-27): the end of the reason of the ten rules of style }
-  STYLE_WAY_BACK = '--profile style switches the ten rules of style on again';
-  DEFAULT_REASONS: array[0..116] of TDefaultReason = (
+  { 2.11 (owner 2026-12-27), 2.12: the end of the reason of the rules of style }
+  STYLE_WAY_BACK = '--profile style switches the rules of style on again';
+  DEFAULT_REASONS: array[0..153] of TDefaultReason = (
+    (Id: 'with-statement';
+     Why: 'OFF since 2.12, a matter of style: ' +
+       '23,610 findings in 47 sets of source; 43 were read, all true, at most 2 worth a change: with-hides-outer-symbol, with-takes-newer-member and nested-with stay ON and name the places where a with does harm. ' + STYLE_WAY_BACK),
+    (Id: 'explicit-default-property-reference';
+     Why: 'OFF since 2.12, a matter of style: ' +
+       '4,838 findings in 47 sets of source; 41 were read, all true, none worth a change: Items.Strings[I] is what the old help shows. ' + STYLE_WAY_BACK),
+    (Id: 'uses-global-census';
+     Why: 'OFF since 2.12, a matter of style: ' +
+       '3,955 findings in 47 sets of source; 41 were read, all true, none worth a change: a count of what a unit takes, for a plan and not for a repair. ' + STYLE_WAY_BACK),
+    (Id: 'index-loop-to-for-in';
+     Why: 'OFF since 2.12, a matter of style: ' +
+       '3,812 findings in 47 sets of source; 41 were read, 40 true, 3 worth a change: the loop is right, and Delphi 5 to 7 have no for-in. ' + STYLE_WAY_BACK),
+    (Id: 'negated-condition-with-else';
+     Why: 'OFF since 2.12, a matter of style: ' +
+       '2,819 findings in 47 sets of source; 36 were read, all true, at most 4 worth a change: both orders of the branches do the same. ' + STYLE_WAY_BACK),
+    (Id: 'consecutive-declaration-section';
+     Why: 'OFF since 2.12, a matter of style: ' +
+       '2,110 findings in 47 sets of source; 40 were read, all true, at most 2 worth a change: two sections declare the same as one. ' + STYLE_WAY_BACK),
+    (Id: 'redundant-parentheses';
+     Why: 'OFF since 2.12, a matter of style: ' +
+       '2,054 findings in 47 sets of source; 40 were read, 39 true, 3 worth a change: the brackets do no harm. ' + STYLE_WAY_BACK),
+    (Id: 'pos-for-contains';
+     Why: 'OFF since 2.12, a matter of style: ' +
+       '1,827 findings in 47 sets of source; 40 were read, all true, 2 worth a change: Pos is right, and Contains does not exist before Delphi XE3. ' + STYLE_WAY_BACK),
+    (Id: 'length-zero-compare';
+     Why: 'OFF since 2.12, a matter of style: ' +
+       '1,621 findings in 47 sets of source; 20 were read, all true, none worth a change: both forms give the same answer. ' + STYLE_WAY_BACK),
+    (Id: 'free-then-nil-to-freeandnil';
+     Why: 'OFF since 2.12, a matter of style: ' +
+       '1,571 findings in 47 sets of source; 20 were read, all true, 5 worth a change: the object is freed and the variable is nil in both forms. ' + STYLE_WAY_BACK),
+    (Id: 'explicit-tobject-inheritance';
+     Why: 'OFF since 2.12, a matter of style: ' +
+       '1,031 findings in 47 sets of source; 20 were read, all true, none worth a change: class(TObject) and class are the same type. ' + STYLE_WAY_BACK),
+    (Id: 'pascal-style-result';
+     Why: 'OFF since 2.12, a matter of style: ' +
+       '989 findings in 47 sets of source; 20 were read, all true, 2 worth a change: the old way to set a result, and a right one. ' + STYLE_WAY_BACK),
+    (Id: 'inline-assembly';
+     Why: 'OFF since 2.12, a matter of style: ' +
+       '867 findings in 47 sets of source; 20 were read, all true, 2 worth a change: asm-without-win64-variant stays ON and names the blocks that a 64-bit build refuses. ' + STYLE_WAY_BACK),
+    (Id: 'ambiguous-unit-reference';
+     Why: 'OFF since 2.12: 381 findings in 49 sets of source; 20 were read, all true, 7 worth a change: often both names are one type under two names, or the later unit is meant'),
+    (Id: 'confusable-identifier';
+     Why: 'OFF since 2.12: 160 findings in 49 sets of source; 30 were read, all true, 9 worth a change: many names come from C headers, ' +
+       'and a constant BLEND_REG beside a routine BlendReg is a naming style'),
+    (Id: 'local-field-prefix';
+     Why: 'OFF since 2.12: 235 findings in nine code bases; 22 were read, all true, 14 worth a change: where the names of a project follow ' +
+       'no F / p rule, the prefix misleads nobody (FName is a file name there)'),
+    (Id: 'override-only-inherited';
+     Why: 'OFF since 2.12: 507 findings in 49 sets of source; 20 were read, all true, 6 worth a change: the empty override costs nothing'),
+    (Id: 'boolean-assign-if';
+     Why: 'OFF since 2.12: 307 findings in 49 sets of source; 20 were read, all true, 3 worth a change: a matter of taste, the code is right as it is'),
+    (Id: 'empty-conditional';
+     Why: 'OFF since 2.12: 192 findings in 49 sets of source; 20 were read, all true, 8 worth a change: many are written on purpose ' +
+       '(if X then ; keeps a value in the debugger, else ; stands before a statement that is commented out)'),
+    (Id: 'indexof-result-unchecked';
+     Why: 'OFF since 2.12: 83 findings in 49 sets of source; 20 were read, 12 right: in the others the list surely holds the item, ' +
+       'because it was found in it or put into it just before'),
+    (Id: 'deprecated-rtl-function';
+     Why: 'OFF since 2.12: 484 findings in 49 sets of source; 20 were read, 17 of them StrPas, which works as before. ' +
+       'The calls of TThread.Resume and Suspend are a rule of their own now, thread-resume-suspend, and that one is ON'),
+    (Id: 'form-object-without-field';
+     Why: 'OFF since 2.12: 442 findings in 49 sets of source; 20 were read, all true, none worth a change: the field was removed because no code needs it'),
+    (Id: 'field-could-be-local';
+     Why: 'OFF since 2.12: 680 findings in 49 sets of source; 20 were read, all true, 14 worth a change: some fields keep an object alive or show their value in the debugger'),
+    (Id: 'global-formatsettings-modified';
+     Why: 'OFF since 2.12: 72 findings in 49 sets of source; 20 were read, all true, 6 worth a change: a program with one thread that sets its own format at the start does no harm'),
+    (Id: 'trivial-accessor';
+     Why: 'OFF since 2.12: 1,655 findings in 49 sets of source; 20 were read, 19 true, 4 worth a change: the method does no harm and is often there for a later check'),
+    (Id: 'loop-control-flag';
+     Why: 'OFF since 2.12: 268 findings in 49 sets of source; 20 were read, 16 true, 6 worth a change: the flag is often one of two conditions, or set in more than one place'),
+    (Id: 'write-only-property';
+     Why: 'OFF since 2.12: 190 findings in 49 sets of source; 20 were read, all true, 4 worth a change: most are written that way on purpose or come from a type library'),
+    (Id: 'control-fixed-bounds';
+     Why: 'OFF since 2.12: 1,401 findings in 49 sets of source; 20 were read, all true, 9 worth a change: most are edges of a few pixels or a place that is laid out again'),
+    (Id: 'mutable-global-variable';
+     Why: 'OFF since 2.12: 4,939 findings in 49 sets of source; 20 were read, all true, 3 worth a change: a program written around global variables is not changed one variable at a time'),
+    (Id: 'virtual-method-in-constructor';
+     Why: 'OFF since 2.12: 697 findings in 49 sets of source; 20 were read, all true, 1 worth a change: the class and its descendants are written for the early call'),
+    (Id: 'redundant-field-init';
+     Why: 'OFF since 2.12: 1,238 findings in 49 sets of source; 20 were read, all true, none worth a change: the line says what the field starts with'),
+    (Id: 'rtti-unavailable';
+     Why: 'OFF since 2.12: 725 findings in 49 sets of source; 20 were read, 7 were wrong (test cases of DUnit, repaired in 2.12) and 1 was worth a change: programs of that kind ask for no type info'),
+    (Id: 'assignment-narrows';
+     Why: 'OFF since 2.12: 1,048 findings in 49 sets of source; 20 were read, all true, 5 worth a change: most values are small by their nature or checked in the line before'),
+    (Id: 'argument-narrows';
+     Why: 'OFF since 2.12: 931 findings in 49 sets of source; 20 were read, 16 true, 5 worth a change'),
+    (Id: 'component-fixed-pixels';
+     Why: 'OFF since 2.12: 801 findings in 49 sets of source; 20 were read, 19 true (the number of points of Polygon is no distance, repaired in 2.12), 12 worth a change'),
+    (Id: 'processmessages-in-loop';
+     Why: 'OFF since 2.12: 621 findings in 49 sets of source; 20 were read, all true, 13 worth a change: the others wait for a process or a button and do nothing else'),
+    (Id: 'redundant-cast';
+     Why: 'OFF since 2.12: 881 findings in 49 sets of source; 20 were read, 18 true, 4 worth a change'),
     (Id: 'ampersand-in-caption';
      Why: 'OFF since 2.11: 31 findings in 25 sets of real source; 28 were read, all true, but only 17 worth a change: the others show the name for a moment'),
     (Id: 'dfm-button-wrong-result';
@@ -877,7 +971,8 @@ const
      Why: 'OFF since 2.4: 562 findings on four code bases, 5 of 61 judged true; ' +
        'the rule fixed-array-counter-unchecked reports the step-counter / count-copy overruns by evidence (OFF too since 2.8)'),
     (Id: 'processmessages-in-handler';
-     Why: 'ON since 1.68: 6 findings in 5 files on a client application, 0 on drag-lint, its server and YADF; 6 of 6 sampled true (ProcessMessages directly in an event handler)'),
+     Why: 'OFF since 2.12: 228 findings in 49 sets of source; 20 were read, 13 worth a change: in a progress or idle event the call is what the author wants, ' +
+       'and the assignment of the method (OnIdle := Application.ProcessMessages) calls nothing'),
     (Id: 'boolean-flag-parameter';
      Why: 'OFF since 1.68: 566 findings in 251 files on drag-lint, 49 / 27 on a client application, 30 / 9 on its server, 14 / 4 on YADF; ' +
        'sample: every hit matches, but 1 of 4 is a routine worth splitting (the rest are mode / endianness switches)'),
@@ -1086,13 +1181,13 @@ begin
     B('missing-inherited-ctor',        'bug-patterns', 'warning', 'Constructor without an inherited call', False);
     B('missing-inherited-dtor',        'bug-patterns', 'warning', 'Destructor without an inherited call');
     B('float-equality-comparison',     'bug-patterns', 'warning', 'Floating-point value compared with =', False);
-    B('length-zero-compare',           'bug-patterns', 'info',    'Length(s) compared to 0 -- use s = '''' / s <> ''''');
+    B('length-zero-compare',           'bug-patterns', 'info',    'Length(s) compared to 0 -- use s = '''' / s <> ''''', False); { OFF since 2.12, profile style }
     B('string-equality-comparison',    'bug-patterns', 'info',    'String compared with = -- consider SameText/SameStr semantics', False); { OFF by default. Since 2.6 it is silent where the letter case is already settled: both sides folded to one case, a value told apart by several codes of one letter case, a command-line switch (DRagLint.Diagnostics.TextOrigin). What is left still cannot tell "meant case-insensitive, wrote =" from "meant case-sensitive, wrote =", so it stays a tool for a deliberate case-sensitivity audit; opt in via "enabled" }
     B('format-argument-count',         'bug-patterns', 'error',   'Format() argument count does not match the specifiers');
     B('format-specifier-type-mismatch','bug-patterns', 'error',   'Format() specifier type does not match the literal argument');
     B('format-specifier-invalid',      'bug-patterns', 'error',   'Format() literal has an invalid specifier (%q, trailing %, %-) -- EConvertError at run time', False);
     B('loop-executes-at-most-once',    'bug-patterns', 'warning', 'Loop body starts with Exit/Break/raise -- runs at most once');
-    B('virtual-method-in-constructor', 'bug-patterns', 'warning', 'Virtual/dynamic method called from a constructor');
+    B('virtual-method-in-constructor', 'bug-patterns', 'warning', 'Virtual/dynamic method called from a constructor', False);
     B('try-except-swallowed',          'bug-patterns', 'warning', 'try..except swallows the exception (no raise/log)');
     B('criticalsection-not-released',  'bug-patterns', 'error',   'Critical section acquired without a matching Leave/Release/TMonitor.Exit in finally');
     B('ui-access-in-thread',           'bug-patterns', 'warning', 'UI access (.Caption :=, .SetFocus, Application.ProcessMessages, ...) in thread code named in the same file: Execute of a class whose ancestry in that file reaches a *thread* name, or a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future or TParallel.For; never needs an index');
@@ -1185,7 +1280,7 @@ begin
     B('unused-parameter',      'dead-code', 'warning', 'Parameter is never used');
     B('identical-then-else',   'dead-code', 'warning', 'then and else branches are identical');
     B('referenced-never-set',  'dead-code', 'warning', 'Private field is read but never assigned');
-    B('redundant-parentheses', 'dead-code', 'hint',    'Redundant parentheses around a single term or nested parens');
+    B('redundant-parentheses', 'dead-code', 'hint',    'Redundant parentheses around a single term or nested parens', False); { OFF since 2.12, profile style }
     { OFF by default -- owner ruling, 2026-08-13: "I often do this and forget to
       clean it, or comment out debug output when I do not need it but might need
       it later." Deliberately-parked code is a normal working habit here, so the
@@ -1195,7 +1290,7 @@ begin
       Opt back in per project with "enabled":["commented-out-code"]. }
     B('commented-out-code',    'dead-code', 'hint',    'Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported', False);
     B('function-result-ignored','dead-code','hint',    'Result of a same-unit function call is discarded', False); { OFF by default -- FP-prone (builders/adders/runners legitimately discard results); opt in via "enabled" }
-    B('redundant-cast',        'dead-code', 'hint',    'Cast of a value to the type it already has (no-op); with a 1.44 index (ref_types) also T(a.b), T(F(x)) and x as T, and the index overrules the per-file type map');
+    B('redundant-cast',        'dead-code', 'hint',    'Cast of a value to the type it already has (no-op); with a 1.44 index (ref_types) also T(a.b), T(F(x)) and x as T, and the index overrules the per-file type map', False);
 
     { --- data-flow --- }
     B('used-before-assignment','data-flow', 'error',   'Variable used before assignment: no path to the use assigns it; with an index (ref_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)', True, [MkParam('case-else-assumed-exhaustive','int','0')]);
@@ -1231,7 +1326,7 @@ begin
       [MkParam('const_case','stringlist','PascalCase,UPPER_CASE')]);
     { 2026-10-13: two unit/class-level consts or vars that differ only by
       underscores (StationType_Operator / StationTypeOperator). }
-    B('confusable-identifier', 'naming', 'warning', 'Two declarations differ only by underscores', True);
+    B('confusable-identifier', 'naming', 'warning', 'Two declarations differ only by underscores', False);
     B('local-var-casing',    'naming', 'info', 'Local variable name casing', False,
       [MkParam('local_case','string','PascalCase')]);
     { Split out of local-var-casing (2026-08-10). Casing is high-noise and this
@@ -1239,7 +1334,7 @@ begin
       as an object field and is not one. Shares field_prefix/param_prefix with
       the field/param rules rather than declaring its own, so "what F means"
       has ONE answer across the whole naming family. }
-    B('local-field-prefix',  'naming', 'info', 'Local variable wears the field/param prefix', True,
+    B('local-field-prefix',  'naming', 'info', 'Local variable wears the field/param prefix', False,
       [MkParam('field_prefix','string','F'),
        MkParam('param_prefix','string','p')]);
     B('unit-name-matches-file','naming','info', 'Unit name must equal the file base name');
@@ -1259,8 +1354,8 @@ begin
     B('boolean-flag-parameter', 'refactoring', 'hint', 'Boolean flag parameter selects behavior -- consider splitting the routine', False); { OFF by default since 1.68 (DEFAULTS168) -- DefaultReasonFor }
     B('message-chain', 'refactoring', 'hint', 'Message chain too long -- consider Hide Delegate', True, [MkParam('threshold','int','4')]); { ON by default -- see FP-sanity note in DeadCodeChecks.pas }
     B('public-writable-field', 'refactoring', 'info', 'SUPERSEDED by public-field -- public class field, expose via a property instead', False); { 1.67 DECIDE (owner 2026-12-07): duplicates public-field (+97 on DL); OFF by default, id kept, runnable with --rule }
-    B('loop-control-flag', 'refactoring', 'hint', 'Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)', True); { OFF by default -- riskiest heuristic of the batch; opt in via "enabled" }
-    B('mutable-global-variable', 'refactoring', 'info', 'Mutable global variable in a unit interface section, or a public class var -- shared mutable state (Fowler Global Data); implementation-section, program-file, threadvar, class-body var and private class var blocks are not reported; a variable only one routine writes (a lazy singleton) is a hint', True); { OFF by default -- see FP-sanity note in AstChecks.pas; opt in via "enabled" }
+    B('loop-control-flag', 'refactoring', 'hint', 'Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)', False); { OFF since 2.12 -- riskiest heuristic of the batch; opt in via "enabled" }
+    B('mutable-global-variable', 'refactoring', 'info', 'Mutable global variable in a unit interface section, or a public class var -- shared mutable state (Fowler Global Data); implementation-section, program-file, threadvar, class-body var and private class var blocks are not reported; a variable only one routine writes (a lazy singleton) is a hint', False); { OFF since 2.12 -- DefaultReasonFor }
     B('repeated-type-switch', 'refactoring', 'info', 'Same case-selector repeated across 3+ methods -- Replace Conditional with Polymorphism (project-wide)', False); { OFF by default -- medium-FP (message-map dispatches, name-based grouping); opt in via "enabled" }
     B('middle-man', 'refactoring', 'info', 'Class mostly delegates to one field -- Remove Middle Man (inline or expose the delegate)', False); { OFF by default -- facades/interposers/OTA-NTA wrappers are legitimate middle-men; opt in via "enabled" }
     B('feature-envy', 'refactoring', 'info', 'Method accesses another class more than its own -- Move Method closer to the data it uses', False, [MkParam('minAccess','int','3')]); { OFF by default -- target-class resolution is name-based (no type inference), so the own/foreign split is heuristic; opt in via "enabled" }
@@ -1336,6 +1431,7 @@ begin
     B('circular-uses',         'project-wide', 'warning', 'Circular unit dependency (a uses-graph cycle among project units)');
     B('cycle-participant-unit', 'project-wide', 'info', 'This unit is one of the units of a circular unit dependency -- the per-unit view of circular-uses, pointing at `cycles --plan`', True); { NR-C1, 2026-09-28. OFF by default until its corpus count is audited; OptedIn-gated in TProjectLintRules.Run. circular-uses anchors ONE finding per cycle at its alphabetically-first unit, so a per-file lint of any other member said nothing -- this is the view an editor needs for the open file. A projection of the same Tarjan pass (CollectCircularUsesDetailed), so the two can never disagree }
     B('global-only-uses-edge', 'project-wide', 'info',    'A global variable is the ONLY link from one unit to another -- relocating it (or injecting it, when it is interface-typed) deletes the uses edge', False); { OFF since 2.8 (8 of 20 right); was ON by default since 2026-08-30 on the owner's ruling: the house standard is every rule ON unless it would flood, and this one does not -- measured 8 / 21 / 0 findings on ORM3 client / server / this repo. Still gated on OptedIn in TProjectLintRules.Run, because it is a full refs scan (0.92 s on a 144 MB index) and post-hoc filtering would hide that cost; the gate now defaults to KEEPING it. }
+    B('with-takes-newer-member', 'bug-patterns', 'warning', 'Inside with a name means a member that TRect, TPoint or TSize has since Delphi XE2 (Width, Height, Size, Location), and an outer scope declares the same name: older code meant that one');
     B('with-hides-outer-symbol', 'bug-patterns', 'warning', 'A bare name inside a with body binds to the with-target while an outer scope declares the same name -- the compiler never warns'); { ON by default on the owner's explicit ruling 2026-08-30 ("Even 1 out of 100 might be really useful. I did spend a lot of time few months ago exactly because of such an error"), which WITHDREW the plan's 300-finding volume gate. The PRECISION gate stayed: the rule is silent whenever the with-target type, the member surface or the outer declaration cannot be proven, and TObject members are excluded on both sides }
     B('enum-read-inside-with', 'bug-patterns', 'warning', 'A bare name inside a with body names an enum value AND a member of the with-target -- the compiler binds the member, the reader takes the enum value'); { ON by default (2026-09-23, INBOX-lint-rules-from-new-facts section 1).
       SINCE RESOLVER 1.8.0 the index models with scope and binds such a read to the member whenever it can type the with-target, so this rule reports only the RESIDUAL: a with-target list the resolver cannot decide (a library class, an ambiguous type name, a type that is in no index before the owner; since 2.9 such a read is left open) but this rule can, through its by-name surfaces over the project AND library indexes. It cannot flood: it needs BOTH a same-named member on a with-target AND the index's own binding of that exact identifier to an enum_value (or an open read with exactly one visible enum value of the name) -- the bare "enum read inside a with-bearing routine" population (178 sites on ORM3 CLIENT) is silent by construction, and so are scoped-enum and library enum values the index never bound. Every finding is a real name collision the compiler resolves silently. Emitted by TAstChecker.CheckWithHiding, sharing its with-target surfaces. }
@@ -1357,7 +1453,7 @@ begin
     B('dfm-invalid-property-value', 'project-wide', 'warning', 'A .dfm gives an enumeration, Boolean or set property a value that the property''s type does not have -- the form fails to load', False);
     B('dfm-class-not-component', 'project-wide', 'warning', 'A .dfm object names a class that is no component or that does not exist -- the form fails to load', False);
     B('duplicate-global-decl', 'project-wide', 'warning', 'The same name is declared at interface unit level in two or more units -- const, var, type, record, class, interface, enum or routine -- so which one compiles depends on uses order; or a project global that ALSO exists in a library unit the declaring file uses (masking an RTL name -- almost always a naming error; no autofix, a refactoring tool knows which one you meant)', False); { OFF since 2.8 (12 of 20 right); NOT OptedIn-gated, unlike its sibling above: symbols-only, no refs join, measured 0.05 s on a 144 MB index, 11 findings on ORM3 and 0 on this repo. Owner's own named mistake class }
-    B('uses-global-census', 'project-wide', 'info', 'How many of a used unit''s globals and consts this unit actually draws, against how many that unit declares -- acknowledge a travels-together pair with // dl:unit <unit> accepted', True); { ON by default since 2026-08-30 on the owner's ruling (see global-only-uses-edge above). A census rather than a defect report, but a small one -- and `// dl:census-ok <unit>` is the acknowledgement path for a pair that legitimately travels together. Still gated on OptedIn in TProjectLintRules.Run for its cost (1.26 s full refs scan); the gate now defaults to KEEPING it. }
+    B('uses-global-census', 'project-wide', 'info', 'How many of a used unit''s globals and consts this unit actually draws, against how many that unit declares -- acknowledge a travels-together pair with // dl:unit <unit> accepted', False); { OFF since 2.12 (owner 2026-12-28), profile style; ON from 2026-08-30 to 2.11. A census rather than a defect report; `// dl:census-ok <unit>` acknowledges a pair that legitimately travels together. Gated on OptedIn in TProjectLintRules.Run for its cost (1.26 s full refs scan). }
     B('enum-helper-separate-units', 'project-wide', 'warning', 'Enum helper (record/class helper) is declared in a different unit than its target enum -- consider co-locating'); { ON by default (explicit user decision, enum-helper-generator milestone 2026-07-07) -- diverges from the recent OFF-by-default convention for advisory rules; whole-DB helper edge (type_helpers, v15) via ISymbolStore.FindHelpersOfTypeSymbol (symbol-identity match, Task 9b), no heritage string-parsing }
     B('enum-ordinal-persisted', 'project-wide', 'warning', 'An enum whose ordinal crosses a stream / pipe / dataset / registry boundary (an ordinal cast TEnum(x) or Ord(v) in a routine that also calls a sink from rules\enum-persist-sinks.txt) has values with implicit ordinals -- inserting or reordering a value silently changes stored data; pin each value (= N)'); { ON by default (owner ruling 2026-10-25, lane X6): 3 findings on ORM3, 0 on DataCopy; fully pinned enums never fire }
     { --- lane B-ENUM (INBOX-lint-rules-from-new-facts-2026-09-23 rules 2 + 3) --- }
@@ -1480,7 +1576,7 @@ begin
     B('disallowed-method', 'policy', 'warning', 'Call to a method the project configuration disallows -- see the configured reason');
     B('disallowed-type', 'policy', 'warning', 'Use of a type the project configuration disallows -- see the configured reason');
     B('disallowed-name', 'policy', 'warning', 'Use of an identifier the project configuration disallows -- see the configured reason');
-    B('index-loop-to-for-in', 'modernize', 'hint', 'Index loop only reads Items[I] -- a for..in loop is shorter and cannot go out of range', True);
+    B('index-loop-to-for-in', 'modernize', 'hint', 'Index loop only reads Items[I] -- a for..in loop is shorter and cannot go out of range', False); { OFF since 2.12, profile style }
     B('duplicate-unit-on-search-path', 'structure', 'warning', 'Two files with the same unit name are on the search path -- the compiler may pick the wrong one');
     { gap-rules wave (G0): the 22 built-in ids of lanes G4-G8 }
     B('field-created-not-freed', 'resource-lifetime', 'warning', 'Field created in a constructor is never freed by any method of the class -- the object leaks when the owner is destroyed');
@@ -1524,12 +1620,12 @@ begin
     B('upcast-then-downcast', 'project-wide', 'warning', 'TLeaf(TBase(x)) or (x as TBase) as TLeaf where x already is a TBase: the inner cast adds nothing and the outer one is unchecked narrowing; needs a 1.44 index (ref_types)');
     B('with-on-temporary', 'project-wide', 'warning', 'with TFoo.Create do where the body never frees the object and no owner takes it: the only name it had is gone, so it leaks; needs a 1.44 index (ref_types)');
     B('interface-holder-of-non-refcounted', 'project-wide', 'warning', 'An interface variable is assigned a TComponent-like object: _AddRef does nothing, so the holder keeps nothing alive and dangles once the owner frees the object; needs a 1.44 index (ref_types)', False);
-    B('argument-narrows', 'project-wide', 'warning', 'A call passes a variable, field or function result of a wider integer type than the by-value parameter (Int64 to Integer): the compiler truncates silently; needs a 1.44 index (ref_types)');
+    B('argument-narrows', 'project-wide', 'warning', 'A call passes a variable, field or function result of a wider integer type than the by-value parameter (Int64 to Integer): the compiler truncates silently; needs a 1.44 index (ref_types)', False);
     B('is-always-true', 'project-wide', 'warning', 'x is T where the static type of x already descends from T: the test only asks whether x is nil; needs a 1.44 index (ref_types)', False); { ON from 1.44 to 2.8 }
     B('is-never-true', 'project-wide', 'warning', 'x is T that no object can answer yes to: two classes where neither descends from the other, or a sealed class against an interface it does not implement; the branch is dead. Proof only: both ancestries followed to the end; needs a 1.44 index (ref_types), and a 1.46 parse for sealed', False);
     B('ui-access-in-thread-typed', 'project-wide', 'warning', 'Thread code (Execute of any TThread descendant, a lambda or routine passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) reads, writes or calls a member of a receiver whose static type descends from TControl, TCustomForm, TFmxObject, or is TApplication/TScreen, directly or over resolved calls, outside Synchronize/Queue; needs a 1.44 index (ref_types) and the library index; a thread class nothing constructs is labelled (class never constructed) and reported as a hint'); { ON since 1.47 (owner ruling a9, lane U1). }
     B('quit-from-thread', 'project-wide', 'warning', 'Thread code (Execute of a TThread descendant, a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) calls PostQuitMessage, Application.Terminate, Halt or ExitProcess outside Synchronize/Queue: the call ends the process or posts WM_QUIT from the wrong thread; a quit reached over a called routine is not followed; a thread class nothing constructs is labelled (class never constructed) and reported as a hint; needs a 1.44 index (ref_types) and the library index', False); { OFF: 1.47 wave 148 lane PQ. }
-    B('rtti-unavailable', 'project-wide', 'warning', 'A declaration loses classic or extended RTTI: an enum whose explicit ordinals are not contiguous from 0 (no type info, E2134) and a published property of such a type; a published property of a record type (TWriter skips it; info when DefineProperties streams it); $RTTI EXPLICIT without vcPublic / vcPublished, $M- / $TYPEINFO OFF over a published class, $WEAKLINKRTTI ON in a unit declaring components; a published section on a class without TPersistent ancestry or $M+. The message starts with the sub-kind', True); { OFF: 152b lane RTTI (INBOX rtti-availability-rule, owner request 2026-11-09 for ORM3 COMMON\OBJECTS). }
+    B('rtti-unavailable', 'project-wide', 'warning', 'A declaration loses classic or extended RTTI: an enum whose explicit ordinals are not contiguous from 0 (no type info, E2134) and a published property of such a type; a published property of a record type (TWriter skips it; info when DefineProperties streams it); $RTTI EXPLICIT without vcPublic / vcPublished, $M- / $TYPEINFO OFF over a published class, $WEAKLINKRTTI ON in a unit declaring components; a published section on a class without TPersistent ancestry or $M+. The message starts with the sub-kind', False); { OFF: 152b lane RTTI (INBOX rtti-availability-rule, owner request 2026-11-09 for ORM3 COMMON\OBJECTS). }
     { v162 Q2RULES (G-58, G-59): the metrics sections "repeated parameter groups" and "single heirs" as project rules; OFF by default (Q162-7) }
     B('data-clump', 'project-wide', 'hint', 'The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. OFF by default since 1.68 (contract-mandated signatures and thin forwarders are not carriers)', False);
     B('speculative-generality', 'project-wide', 'hint', 'An interface with exactly one implementor, or a class with exactly one direct descendant, counted inside this index -- the `metrics` single-heir section as a rule; one finding per base type; a heir outside the index is not seen. OFF by default', False);

@@ -81,6 +81,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4fs6wp');
   TS4.SetEnv('DRAGLINT_CONTEXT_DEFAULTS', Fx.P('no-defaults.json'));
   try
+    Fx.Put('src\drag-lint-lint.json', '{ "enabled": ["with-statement"] }'); { OFF by default since 2.12; in src, where a drag-lint.json lies }
     var FileP: string:= Fx.P('src\uWatch.pas');
     var Other: string:= Fx.P('src\uOpen.pas');
     var Json: string:= Fx.P('src\drag-lint.json');

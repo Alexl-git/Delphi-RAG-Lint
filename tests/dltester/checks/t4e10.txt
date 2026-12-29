@@ -466,7 +466,7 @@ TDLT4e10UsesFixLongTempTest.ZeroExitStaysClean
 	.empty-argument-list E decline.pas: no byte changed, no gate run
 	.empty-argument-list F gate refuses: exit 1, REFUSED (not-compiled)
 	.empty-argument-list F unit byte-identical after the refusal
-	.explicit-tobject-inheritance A rules --json fixable=true, default_enabled=true
+	.explicit-tobject-inheritance A rules --json fixable=true, default_enabled=false
 	.explicit-tobject-inheritance B fires on before.pas
 	.explicit-tobject-inheritance B without --enable: ON by default same findings / OFF silent
 	.explicit-tobject-inheritance C exit 0
@@ -478,7 +478,7 @@ TDLT4e10UsesFixLongTempTest.ZeroExitStaysClean
 	.explicit-tobject-inheritance E decline.pas: no byte changed, no gate run
 	.explicit-tobject-inheritance F gate refuses: exit 1, REFUSED (not-compiled)
 	.explicit-tobject-inheritance F unit byte-identical after the refusal
-	.free-then-nil-to-freeandnil A rules --json fixable=true, default_enabled=true
+	.free-then-nil-to-freeandnil A rules --json fixable=true, default_enabled=false
 	.free-then-nil-to-freeandnil B fires on before.pas
 	.free-then-nil-to-freeandnil B without --enable: ON by default same findings / OFF silent
 	.free-then-nil-to-freeandnil C exit 0
@@ -495,7 +495,7 @@ TDLT4e10UsesFixLongTempTest.ZeroExitStaysClean
 	.free-then-nil-to-freeandnil G positive control: --no-compile-gate writes the breaking fix
 	.free-then-nil-to-freeandnil G refuse.pas fires
 	.free-then-nil-to-freeandnil G unit byte-identical after the refusal
-	.pascal-style-result A rules --json fixable=true, default_enabled=true
+	.pascal-style-result A rules --json fixable=true, default_enabled=false
 	.pascal-style-result B fires on before.pas
 	.pascal-style-result B without --enable: ON by default same findings / OFF silent
 	.pascal-style-result C exit 0
@@ -523,85 +523,85 @@ TDLT4e10UsesFixLongTempTest.ZeroExitStaysClean
 	.R EmptyUnit.pas consecutive-declaration-section: lines []
 	.R EmptyUnit.pas empty-declaration-section: lines [1]
 	.R EmptyUnit.pas legacy-initialization-section: lines []
-	.R EmptyUnit.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R EmptyUnit.pas plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R EmptyUnit.pas uses-not-alphabetical: lines []
 	.R EmptyUnitAggregator.pas consecutive-declaration-section: lines []
 	.R EmptyUnitAggregator.pas empty-declaration-section: lines []
 	.R EmptyUnitAggregator.pas legacy-initialization-section: lines []
-	.R EmptyUnitAggregator.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R EmptyUnitAggregator.pas plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R EmptyUnitAggregator.pas uses-not-alphabetical: lines []
 	.R EmptyUnitInclude.pas consecutive-declaration-section: lines []
 	.R EmptyUnitInclude.pas empty-declaration-section: lines []
 	.R EmptyUnitInclude.pas legacy-initialization-section: lines []
-	.R EmptyUnitInclude.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R EmptyUnitInclude.pas plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R EmptyUnitInclude.pas uses-not-alphabetical: lines []
 	.R EmptyUnitInit.pas consecutive-declaration-section: lines []
 	.R EmptyUnitInit.pas empty-declaration-section: lines []
 	.R EmptyUnitInit.pas legacy-initialization-section: lines []
-	.R EmptyUnitInit.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R EmptyUnitInit.pas plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R EmptyUnitInit.pas uses-not-alphabetical: lines []
 	.R Sections.pas consecutive-declaration-section: lines [11,34,60,68]
 	.R Sections.pas empty-declaration-section: lines []
 	.R Sections.pas legacy-initialization-section: lines []
-	.R Sections.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R Sections.pas plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R Sections.pas uses-not-alphabetical: lines []
 	.R UsesGroups.pas consecutive-declaration-section: lines []
 	.R UsesGroups.pas empty-declaration-section: lines []
 	.R UsesGroups.pas legacy-initialization-section: lines []
-	.R UsesGroups.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R UsesGroups.pas plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R UsesGroups.pas uses-not-alphabetical: lines [20,25]
 	.R UsesOrder.pas consecutive-declaration-section: lines []
 	.R UsesOrder.pas empty-declaration-section: lines []
 	.R UsesOrder.pas legacy-initialization-section: lines []
-	.R UsesOrder.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R UsesOrder.pas plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R UsesOrder.pas uses-not-alphabetical: lines [9,17]
 	.R UsesProgram.dpr consecutive-declaration-section: lines []
 	.R UsesProgram.dpr empty-declaration-section: lines []
 	.R UsesProgram.dpr legacy-initialization-section: lines []
-	.R UsesProgram.dpr plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R UsesProgram.dpr plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R UsesProgram.dpr uses-not-alphabetical: lines []
 	.R UsesSlip.pas (default threshold) consecutive-declaration-section: lines []
 	.R UsesSlip.pas (default threshold) empty-declaration-section: lines []
 	.R UsesSlip.pas (default threshold) legacy-initialization-section: lines []
-	.R UsesSlip.pas (default threshold) plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R UsesSlip.pas (default threshold) plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R UsesSlip.pas (default threshold) uses-not-alphabetical: lines [16]
 	.R UsesSorted.pas consecutive-declaration-section: lines []
 	.R UsesSorted.pas empty-declaration-section: lines []
 	.R UsesSorted.pas legacy-initialization-section: lines []
-	.R UsesSorted.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R UsesSorted.pas plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R UsesSorted.pas uses-not-alphabetical: lines []
 	.R UsesUnsorted.pas (default threshold) consecutive-declaration-section: lines []
 	.R UsesUnsorted.pas (default threshold) empty-declaration-section: lines []
 	.R UsesUnsorted.pas (default threshold) legacy-initialization-section: lines []
-	.R UsesUnsorted.pas (default threshold) plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R UsesUnsorted.pas (default threshold) plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R UsesUnsorted.pas (default threshold) uses-not-alphabetical: lines []
 	.R UsesUnsorted.pas consecutive-declaration-section: lines []
 	.R UsesUnsorted.pas empty-declaration-section: lines []
 	.R UsesUnsorted.pas legacy-initialization-section: lines []
-	.R UsesUnsorted.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R UsesUnsorted.pas plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R UsesUnsorted.pas uses-not-alphabetical: lines [10,10,11]
 	.R empty-declaration-section.pas consecutive-declaration-section: lines []
 	.R empty-declaration-section.pas empty-declaration-section: lines [9,16,28,53,57]
 	.R empty-declaration-section.pas legacy-initialization-section: lines []
-	.R empty-declaration-section.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R empty-declaration-section.pas plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R empty-declaration-section.pas uses-not-alphabetical: lines []
 	.R legacy-initialization-section-empty.pas consecutive-declaration-section: lines []
 	.R legacy-initialization-section-empty.pas empty-declaration-section: lines []
 	.R legacy-initialization-section-empty.pas legacy-initialization-section: lines [7]
-	.R legacy-initialization-section-empty.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R legacy-initialization-section-empty.pas plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R legacy-initialization-section-empty.pas uses-not-alphabetical: lines []
 	.R legacy-initialization-section-good.pas consecutive-declaration-section: lines []
 	.R legacy-initialization-section-good.pas empty-declaration-section: lines []
 	.R legacy-initialization-section-good.pas legacy-initialization-section: lines []
-	.R legacy-initialization-section-good.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R legacy-initialization-section-good.pas plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R legacy-initialization-section-good.pas uses-not-alphabetical: lines []
 	.R legacy-initialization-section.pas consecutive-declaration-section: lines []
 	.R legacy-initialization-section.pas empty-declaration-section: lines []
 	.R legacy-initialization-section.pas legacy-initialization-section: lines [15]
-	.R legacy-initialization-section.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R legacy-initialization-section.pas plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (since 2.12)
 	.R legacy-initialization-section.pas uses-not-alphabetical: lines []
 	.consecutive-declaration-section A fix_manual_only=false
-	.consecutive-declaration-section A rules --json fixable=true, default_enabled=true
+	.consecutive-declaration-section A rules --json fixable=true, default_enabled=false
 	.consecutive-declaration-section B before.pas fires
 	.consecutive-declaration-section B before.pas without --enable (ON: same count / OFF: silent)
 	.consecutive-declaration-section C before.pas exit 0

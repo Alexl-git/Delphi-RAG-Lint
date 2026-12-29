@@ -42,6 +42,7 @@ uses
   System.Generics.Collections,
   Winapi.Windows,
   DLT.Compiler,
+  DLT.Others,
   DLT.Process,
   DLT.T3s1.Common,
   DLT.T3s5.Common,
@@ -166,13 +167,12 @@ begin
   end;
 end;
 
-/// <summary>Pings parked on the host: counts them (and kills them when pKill), through a spawned pwsh as the runner's Get-CimInstance does.</summary>
+/// <summary>Pings parked on the host: counts them (and kills them when pKill).</summary>
 function ParkedPings(const pHost: string; pKill: Boolean): Integer;
 begin
-  var Script: string:= '$p = @(Get-CimInstance Win32_Process -Filter "Name = ''PING.EXE''" | Where-Object { "$($_.CommandLine)" -match [regex]::Escape(''' +
-    pHost + ''') }); ' + (if pKill then 'foreach ($x in $p) { try { [Diagnostics.Process]::GetProcessById([int]$x.ProcessId).Kill() } catch { } }; ' else '') +
-    '$p.Count';
-  Result:= StrToIntDef(TT4e8.Pwsh(Script), 0);
+  var Pings: TArray<Cardinal>:= TDLOthers.Naming('ping.exe', pHost);
+  if pKill then TDLOthers.Stop(Pings);
+  Result:= Length(Pings);
 end;
 
 /// <summary>The runner's Invoke-ParkedShutdown: starts the verb with an rsvars stub that parks the AFTER-build (a .BCK backup exists = the write happened), sends `shutdown --db`, and reports whether it parked, its exit code (-1 = had to be killed) and whether the tree is byte-identical.</summary>

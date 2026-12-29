@@ -7,6 +7,7 @@ interface
 
 uses
   DUnitX.TestFramework,
+  DLT.Process,
   DLT.T2c4.Common;
 
 type
@@ -57,7 +58,7 @@ const
   RuleSevs: array[0..3] of string = ('hint', 'hint', 'warning', 'hint');
   FireObjects = 5;
   DataModuleRule = 'datamodule-component-unused';
-  OnNow: array[0..1] of string = ('explicit-default-property-reference', 'dfm-component-unused'); { the second one since 2.9 }
+  OnNow: array[0..0] of string = ('dfm-component-unused'); { since 2.9; explicit-default-property-reference is OFF since 2.12 }
   FireRx = '//\s*FIRE\b';
 
 function KeyOf(const pPath: string; pLine: Integer): string;
@@ -250,8 +251,10 @@ begin
     Got:= Lint(Pas, Db, ['--enable', Id]);
     FRec.Add('G4.2 fires on L.Items[..], SL.Strings[..], B.Item[..], L.Items [..] only (TCollection.Items, Self, cast, with silent)', Same(SortedKeys(Got, Id), Want),
       'got=' + Spaced(SortedKeys(Got, Id)) + ' want=' + Spaced(Want));
+    TDLProcess.PlainDefaults:= True;
     Got:= Lint(Pas, Db, []);
-    FRec.Add('G4.2 ON by default (1.67 DEFAULTS167): a plain lint without --enable reports exactly the FIRE lines', (Length(Want) > 0) and Same(SortedKeys(Got, Id), Want),
+    TDLProcess.PlainDefaults:= False;
+    FRec.Add('G4.2 OFF by default since 2.12: a plain lint without --enable reports none of the FIRE lines', (Length(Want) > 0) and (Length(SortedKeys(Got, Id)) = 0),
       'got=' + Spaced(SortedKeys(Got, Id)) + ' want=' + Spaced(Want));
     TFile.Copy(Pas, TPath.Combine(NoIdx, 'uDefaultProp.pas'), True);
     Got:= Lint(TPath.Combine(NoIdx, 'uDefaultProp.pas'), '', ['--enable', Id]);
@@ -345,7 +348,7 @@ begin
     'G4.1 fires on the five root input controls, nothing else (panel children, button, label, TcxLabel silent)', 'G4.1 near-miss: an edit on a frame root is silent',
     'G4.1 positive control: rule OFF -> 0', 'G4.1 without an index -> 0', 'G4.1 overlap: every other id silent on the FIRE lines',
     'G4.2 fires on L.Items[..], SL.Strings[..], B.Item[..], L.Items [..] only (TCollection.Items, Self, cast, with silent)',
-    'G4.2 ON by default (1.67 DEFAULTS167): a plain lint without --enable reports exactly the FIRE lines', 'G4.2 without an index -> 0',
+    'G4.2 OFF by default since 2.12: a plain lint without --enable reports none of the FIRE lines', 'G4.2 without an index -> 0',
     'G4.2 overlap: every other id silent on the FIRE lines',
     'G4.3 fires on AcquireLock(..); FLocker.Lock; BeginBatch; only (kept result, IFoo, Integer, constructor silent)', 'G4.3 positive control: rule OFF -> 0',
     'G4.3 without an index -> 0',

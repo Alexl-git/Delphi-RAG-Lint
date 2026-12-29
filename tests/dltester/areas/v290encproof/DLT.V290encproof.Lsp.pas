@@ -127,6 +127,7 @@ begin
   try
     var Path: string:= TPath.Combine(Work, 'uFx.pas');
     TFile.WriteAllBytes(Path, EncBytes(pText, ekBomCyrillic));
+    TFile.WriteAllText(TPath.Combine(Work, 'drag-lint-lint.json'), '{ "enabled": ["deprecated-rtl-function", "length-zero-compare"] }', TEncoding.ASCII); // OFF by default since 2.12
     var Db: string:= TPath.Combine(Work, 'p.sqlite');
     TT4fRpc.RunText(TDLPaths.EngineExe, ['index', Work, '--db', Db, '--library-db', 'none'], '', Work);
     var Uri: string:= TT4fRpc.JStr(TT4fRpc.FileUri(Path));

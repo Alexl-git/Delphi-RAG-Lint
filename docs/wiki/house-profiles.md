@@ -62,14 +62,16 @@ with it (all `missing-begin-end` on a next-line body).
 
 `grouped-declaration` stays on: one name per declaration is that style.
 
-## `style`: the ten rules of style that were on until 2.10 (2.11)
+## `style`: the rules of style that were on before (2.11, 2.12)
 
 ```
 drag-lint lint-all --db <db> --profile style
 ```
 
 `"profile": "style"` in `drag-lint-lint.json` does the same for every run and for the editor. The profile switches on
-ten rules and changes nothing else, so the report is the one of the defaults until 2.10:
+twenty-three rules and changes nothing else: ten that were on by default until 2.10, thirteen that were on until 2.11.
+
+### The ten since 2.11
 
 | Rule | Findings on four older code bases | Read in the source: true | Worth a change |
 |---|---:|---:|---:|
@@ -84,7 +86,30 @@ ten rules and changes nothing else, so the report is the one of the defaults unt
 | `reserved-word-casing` | 932 | 20 of 20 | 0 |
 | `dfm-default-component-name` | 925 | 20 of 20 | 0 |
 
-"Worth a change" was asked for programs that run and are only kept running. For new code the answer can be another one:
+### Thirteen more since 2.12
+
+Read later, on 47 sets of older source. In the report of 2.11 they made 51,104 of 172,925 findings:
+
+| Rule | Findings | Read in the source: true | Worth a change |
+|---|---:|---:|---:|
+| `with-statement` | 23,610 | 43 of 43 | at most 2 |
+| `explicit-default-property-reference` | 4,838 | 41 of 41 | 0 |
+| `uses-global-census` | 3,955 | 41 of 41 | 0 |
+| `index-loop-to-for-in` | 3,812 | 40 of 41 | 3 |
+| `negated-condition-with-else` | 2,819 | 36 of 36 | at most 4 |
+| `consecutive-declaration-section` | 2,110 | 40 of 40 | at most 2 |
+| `redundant-parentheses` | 2,054 | 39 of 40 | 3 |
+| `pos-for-contains` | 1,827 | 40 of 40 | 2 |
+| `length-zero-compare` | 1,621 | 20 of 20 | 0 |
+| `free-then-nil-to-freeandnil` | 1,571 | 20 of 20 | 5 |
+| `explicit-tobject-inheritance` | 1,031 | 20 of 20 | 0 |
+| `pascal-style-result` | 989 | 20 of 20 | 2 |
+| `inline-assembly` | 867 | 20 of 20 | 2 |
+
+A `with` that does harm is still named by default: `nested-with`, `with-hides-outer-symbol` and `with-takes-newer-member` stay on.
+A repair follows its rule: `--fix` without a rule list writes for these rules only with `--profile style` or `--enable`;
+`--fix --fix-rule <rule>` works in any case.
+ that run and are only kept running. For new code the answer can be another one:
 then take the profile, or name single rules under `"enabled"`. What the project switches off stays off under the profile.
 
 ## `legacy`: old programs that are kept running (2.10)
@@ -93,8 +118,8 @@ drag-lint lint-all --project OldProgram.dpr --profile legacy
 ```
 
 A program from the time of Delphi 5 to 7 gets very many findings that are true and that nobody will act on, because
-the change would do nothing but cost a test of the whole program. The profile leaves those out. Ten of the 34 are off by
-default since 2.11 (see `style` above); the profile keeps them off also where a project switches them on. Each default-on rule
+the change would do nothing but cost a test of the whole program. The profile leaves those out. Many of the 34 are off by
+default since 2.11 or 2.12 (see `style` above); the profile keeps them off also where a project switches them on. Each default-on rule
 of the categories naming, structure, refactoring and modernize, and `commented-out-code`, was asked one question:
 **can this finding be an error, or hide one?** No = off. All other rules stay as they are.
 
@@ -152,7 +177,7 @@ On, although they stand in the same categories:
 | `interface-without-guid` | on | `Supports` and `as` cannot ask for the interface. |
 | `line-too-long` | on | The 64-bit compiler refuses some of these lines. |
 | `nested-with` | on | A name can mean a member of the wrong object. |
-| `with-statement` | on | A name can mean a member of the wrong object, also after a later change of the class. |
+| `with-statement` | on | A name can mean a member of the wrong object, also after a later change of the class. Off by default since 2.12; the profile leaves it as it is. |
 | `with-multiple-items` | on | As `nested-with`: the last object that has the name wins. |
 | `superfluous-semicolon` | on | `else ;` ends the branch, and the statement after it always runs. |
 | `unit-missing-from-uses` | on | The unit does not compile. |

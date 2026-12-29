@@ -41,6 +41,7 @@ lint [lint]|<unit.pas>
 migrate-reports [migrate-reports]|<file-or-folder>
 reconcile-project [reconcile-project-members-dpr-dproj]|<App.dpr|.dproj>
 register-project [register-project]|<file.dproj>
+rule-allow [own-rules]|<folder>\<id>.dlrule.json
 rule-allow [own-rules]|<project folder>\_D-RAG\rules
 rule-check [own-rules]|<file.dlrule.json>
 settings get [project-settings]|<key>

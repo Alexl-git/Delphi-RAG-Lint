@@ -71,7 +71,8 @@ make one fire. Without a library index a class on a library base has an incomple
 width), `var` and `out` parameters, constants and expressions other than a single name, chain or call.
 Library callees are not checked.
 
-`with-on-temporary` reports constructors only: a function's result may be owned elsewhere.
+`with-on-temporary` reports constructors only: a function's result may be owned elsewhere. Since 2.12 the first argument counts as the owner
+when it can be the object that frees the new one: `Self`, or an object of a class that is no stream and no string list.
 
 ## `is-never-true`: what can fire in code that compiles
 

@@ -429,6 +429,7 @@ begin
   SetEnvironmentVariable(ENV_DEFAULTS, PChar(W.Fx.P('no-defaults.json')));
   try
     W.Fx.Put('A\A.dproj', Dproj('A.dpr'));
+    W.Fx.Put('drag-lint-lint.json', '{ "enabled": ["with-statement"] }'); { OFF by default since 2.12 }
     W.Fx.Put('B\B.dproj', Dproj('B.dpr'));
     W.Fx.Put('C\C.dproj', Dproj('C.dpr'));
     W.Fx.Put('A\uA.pas', UNIT_A);

@@ -2,7 +2,10 @@
 !deprecated-rtl-function 15
 !deprecated-rtl-function 16
 !deprecated-rtl-function 17
-deprecated-rtl-function 18
-deprecated-rtl-function 19
-deprecated-rtl-function 20
+thread-resume-suspend 18
+thread-resume-suspend 19
+thread-resume-suspend 20
+!deprecated-rtl-function 18
 !deprecated-rtl-function 27
+!thread-resume-suspend 15
+!thread-resume-suspend 27

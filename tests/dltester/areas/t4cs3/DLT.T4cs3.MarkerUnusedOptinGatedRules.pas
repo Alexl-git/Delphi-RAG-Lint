@@ -46,7 +46,7 @@ const
   ID_NONE = 'no review-marker-unused for any OptedIn-gated rule';
   ID_ON_JUDGED_PRE = 'the ON opt-in rule ';
   ID_ON_JUDGED_SUF = ' IS judged per file (its marker reported unused)';
-  ON_RULES: array[0..4] of string = ('discarded-effect-free-result', 'upcast-then-downcast', 'with-on-temporary', 'argument-narrows', 'redundant-cast');
+  ON_RULES: array[0..2] of string = ('discarded-effect-free-result', 'upcast-then-downcast', 'with-on-temporary');
   ID_PLANTED = 'review-marker-unused fires on uMark.pas:2';
   ID_CENSUS = 'lint-all reports the uses-global-census marker unused';
   MIN_GATED_IDS = 8;
@@ -125,7 +125,7 @@ begin
       TFile.WriteAllLines(Pas, Lines, TEncoding.ASCII);
       R:= TT4cs3.Eng(Fx, ['lint', Pas, '--db', Db]).StdOut;
       FRec.Add(ID_PLANTED, TT4cs3.Rx(R, 'uMark\.pas:2:.*review-marker-unused'), R);
-      var All: string:= TT4cs3.Eng(Fx, ['lint-all', '--output', Fx.P('lintall.txt'), '--db', Db]).Both;
+      var All: string:= TT4cs3.Eng(Fx, ['lint-all', '--output', Fx.P('lintall.txt'), '--db', Db, '--enable', 'uses-global-census']).Both;
       var Census: Integer:= 0;
       for var L: string in All.Split([#10]) do
         if L.Contains('review-marker-unused') and L.Contains('uses-global-census') then
@@ -161,8 +161,6 @@ initialization
     ID_ON_JUDGED_PRE + 'discarded-effect-free-result' + ID_ON_JUDGED_SUF,
     ID_ON_JUDGED_PRE + 'upcast-then-downcast' + ID_ON_JUDGED_SUF,
     ID_ON_JUDGED_PRE + 'with-on-temporary' + ID_ON_JUDGED_SUF,
-    ID_ON_JUDGED_PRE + 'argument-narrows' + ID_ON_JUDGED_SUF,
-    ID_ON_JUDGED_PRE + 'redundant-cast' + ID_ON_JUDGED_SUF,
     ID_PLANTED,
     ID_CENSUS]);
   TDUnitX.RegisterTestFixture(TDLT4cs3MarkerUnusedOptinGatedRulesTest);

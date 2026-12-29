@@ -145,8 +145,13 @@ begin
   Check('offer.no.only.desc', FTab.Listed = 'Desc.pas', FTab.Listed);
   Check('note.unconverted', FEd.Status.Contains('Desc.pas: ' + INHERITS), FEd.Status);
 
-  if Planted('askagain') then FTab.Clear;
-  Check('anc.no.prompt', Quietly(if Planted('askagain') then 'Desc' else 'Anc'), FEd.Forms);
+  if Planted('askfirst') then
+  begin
+    FTab.Clear;
+    FTab.Pick(P('prj\Desc.pas'));
+    FEd.WaitCls(CLS_MESSAGE, BOX_SEC);
+  end;
+  Check('anc.no.prompt', Quietly('Anc'), FEd.Forms);
   Check('order.desc.above.anc', FTab.Listed = 'Desc.pas,Anc.pas', FTab.Listed);
   var Line: string;
   Box:= Question(Line);
@@ -154,7 +159,7 @@ begin
   Reply(Box, if Planted('runs') then 'Yes' else 'No');
   if Planted('runs') then FEd.WaitStatus('^Converted ', STEP_SEC);
   Check('order.no.runs.nothing', (FEd.Status = CANCELLED) and not TFile.Exists(P('prj\Desc.pas.BCK1')), FEd.Status);
-  Check('engine.refusal.note.absent', not Planted('note') and not JoinedColumn(FTab.Grid, COL_NOTE).Contains('refuses such a unit'), JoinedColumn(FTab.Grid, COL_NOTE));
+  Check('engine.refusal.note.absent', not JoinedColumn(FTab.Grid, COL_NOTE).Contains('refuses such a unit'), JoinedColumn(FTab.Grid, COL_NOTE));
 
   if not Planted('noclear') then FTab.Clear;
   Check('sources.cleared', FTab.Listed = '', FTab.Listed);
@@ -271,6 +276,7 @@ begin
   Check('fixture.index', TFile.Exists(Db));
   var Book: string:= Put('rules\Fix.rules', BOOK);
   OldEngine(Book, Db);
+  if Planted('oldhere') then TGuiStage.Hide('inherited_instances');
   FEd:= TGuiEditor.Create([Book, '--project-db', Db]);
   try
     if not Check('main.window', FEd.Main <> 0) then Exit;

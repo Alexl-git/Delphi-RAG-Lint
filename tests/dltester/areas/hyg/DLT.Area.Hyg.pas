@@ -18,6 +18,7 @@ uses
   DLT.Hyg.CwdStray,  // dl:ok unused-unit-in-uses@c3d1 -- REVIEWED 2026-12-18 CWDGUARD: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Hyg.HostSweep,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-18 HOSTSWEEP: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Hyg.LineLength,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-26: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Hyg.Style,
   DLT.Hyg.Plant;  // dl:ok unused-unit-in-uses@644b -- REVIEWED 2026-12-03 DTEST-HYG: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

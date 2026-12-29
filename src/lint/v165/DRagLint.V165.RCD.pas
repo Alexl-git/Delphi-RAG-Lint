@@ -323,13 +323,15 @@ begin
   end;
 end;
 
-{ True when the loop body tests the counter against the array's own bounds (if I <= High(A), if Length(A) > I): the indexed access is guarded. }
+{ True when the loop body tests the counter against the array's own bounds (if I <= High(A), if Length(A) > I): the indexed access is guarded.
+  2.12: so does an if that compares the counter with a number or tests it with in: if (X >= 32) and (X <= 254), if Row <> 0. }
 function IsGuarded(const ABody, ACounter, AArray: string): Boolean;
 begin
   var LC: string:= TRegEx.Escape(ACounter);
   var LA: string:= TRegEx.Escape(AArray);
   var LBound: string:= '\b(?:High|Low|Length)\s*\(\s*' + LA + '\b';
-  Result:= TRegEx.IsMatch(ABody, '\bif\b[^;]*(?:\b' + LC + '\b[^;]*' + LBound + '|' + LBound + '[^;]*\b' + LC + '\b)', RX_OPTS);
+  Result:= TRegEx.IsMatch(ABody, '\bif\b[^;]*(?:\b' + LC + '\b[^;]*' + LBound + '|' + LBound + '[^;]*\b' + LC + '\b)', RX_OPTS)
+    or TRegEx.IsMatch(ABody, '\bif\b(?:(?!\bthen\b)[^;])*(?<![\w.\[])' + LC + '\s*(?:<>|[<>]=?|\bin\b)', RX_OPTS);
 end;
 
 { The DFM text as ANSI, a UTF-8 BOM stripped (an IDE-saved text DFM may carry one; left in, it hides the root object line). }

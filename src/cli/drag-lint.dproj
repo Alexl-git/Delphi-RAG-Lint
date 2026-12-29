@@ -698,6 +698,9 @@
         <DCCReference Include="..\lint\v220\DRagLint.V220.TypedFacts.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.Modern.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V210.Modern.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.SwapBranches.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.StyleProof.pas"/>
+        <DCCReference Include="..\lint\fixers\DRagLint.Fix.V312.Style.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RecordFacts.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.BooleanEval.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ExceptionFlow.pas"/>

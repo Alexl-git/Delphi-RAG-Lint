@@ -1,6 +1,5 @@
 ---
 rule: hand-kept-loop-counter
-also: index-loop-to-for-in
 ---
 
 # hand-kept-loop-counter

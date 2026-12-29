@@ -134,6 +134,7 @@ type
     FMissingInputs: TArray<TDLBInputRow>;
     FInputSkips: TArray<string>;
     FSkips: TArray<TDLBTestCase>;
+    FReds: TArray<string>;
     function SetUpEnvironment: Integer;
     procedure Prepare;
     function CheckNames: Integer;
@@ -190,6 +191,7 @@ uses
   DLB.Prepare,
   DLB.Report,
   DLB.Spawn,
+  DLT.Temp,
   DLB.Tiers;  // dl:ok uses-global-census@eddf -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
 
 const
@@ -210,6 +212,7 @@ const
   STYLE_PARALLEL = 'parallel';
   STYLE_QUARANTINE = 'quarantine';
   SUITE_WIDTH = 16;
+  REDS_FILE = 'reds.txt';
   SERIAL_WIDTH = 56;
 
 procedure Say(const pLine: string);
@@ -400,6 +403,7 @@ begin
   O.ShardJobs:= FOpt.ShardJobs;
   O.Workers:= FOpt.Workers;
   O.WorkDir:= TPath.Combine(FLogDir, 'dltester');
+  O.RedsFile:= TPath.Combine(FLogDir, REDS_FILE);
   var Before: Integer:= FTotal - 1;
   R:= TDLBTesterRun.Create(O);
   try
@@ -420,6 +424,7 @@ begin
     if Ran then
     begin
       for var S: TDLBShard in R.Shards do AddShardRow(S);
+      FReds:= R.Reds;
       FDone:= R.Shards.Count;
       FJobs.Remove(pJob); { its shards stand for it }
       Exit;
@@ -511,6 +516,17 @@ begin
         end;
         Running.Add(J);
         Deadline.Add(J, FSw.ElapsedMilliseconds + Int64(J.Budget) * MS_PER_SEC);
+      end;
+      if TDLBChild.Closed then
+      begin
+        for var J: TDLBJob in Running do
+        begin
+          J.Child.Wait(INFINITE);
+          var Pid: Cardinal:= J.Child.Pid;
+          FreeAndNil(J.Child);
+          SweepRunnerTemp(Pid);
+        end;
+        raise EDLBStopped.Create('stopped');
       end;
       if Running.Count = 0 then Continue;
       SetLength(Handles, Running.Count);
@@ -938,6 +954,12 @@ begin
     for var J: TDLBJob in FJobs do
       if (J.State = 'FAIL') or (J.State = '') then Say(Format('    %s  (exit %s)', [J.Rel, J.ExitCode]));
   end;
+  if Length(FReds) > 0 then
+  begin
+    Say('');
+    Say(Format('  RED TESTS: %d, with their full text in %s', [Length(FReds), TPath.Combine(FLogDir, REDS_FILE)]));
+    for var L: string in FReds do Say('    ' + L);
+  end;
   if pCounts.Skip > 0 then
   begin
     Say('');
@@ -1096,7 +1118,25 @@ begin
     'heartbeat : ' + (if FBeatEvery > 0 then Format('every %s min while a runner blocks', [FloatToStr(FOpt.HeartbeatMin,
       TFormatSettings.Invariant)]) else 'DISABLED (--heartbeat-min 0)'),
     'Long silences are NORMAL.']);
-  RunJobs;
+  try
+    RunJobs;
+  except
+    on EDLBStopped do
+    begin
+      { half a run has no result; the failed tests so far stand above. A folder the caller named is his }
+      var Reds: string:= TPath.Combine(FLogDir, REDS_FILE);
+      if FOpt.LogDir <> '' then Say('  logs of the stopped run: ' + FLogDir)
+      else if TFile.Exists(Reds) and (TFile.GetSize(Reds) > 0) then
+      begin
+        var Kept: string:= TPath.Combine(TDLTemp.DefaultBase, Format('reds-%s-%d.txt', [FormatDateTime('yyyymmdd-hhnnss', Now), GetCurrentProcessId]));
+        TFile.Copy(Reds, Kept);
+        Say('  its failed tests: ' + Kept);
+      end;
+      if FOpt.LogDir <> '' then raise;
+      if not TDLTemp.DeleteTree(FLogDir) then Say('  left behind: ' + FLogDir);
+      raise;
+    end;
+  end;
   FSw.Stop;
   Result:= Summarize;
 end;

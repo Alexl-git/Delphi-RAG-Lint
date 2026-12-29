@@ -9,7 +9,7 @@
   "intro": "Read this when you want a with statement gone without a name silently changing meaning. --plan names, for every with in a file or a project, whether it can be removed and exactly why not; --apply rewrites through the compile gate, then re-indexes a copy of the DB and rolls back if any reference binds elsewhere. Since 1.52.2 the with fixes of lint --fix (fix all, the IDE's Fix all in unit) carry the same after proof and are declined when a binding would change; since 1.52.3 that proof re-indexes a scratch copy and never writes your source. Since 1.62 a with in a generated region is refused.",
   "help": {
     "what": "`drag-lint unwith` removes `with` blocks and proves that every name still binds to what it bound before. `--plan` states, for each `with` in a file or project, whether it can go and exactly why not; `--apply` rewrites through the compile gate, re-indexes a scratch copy of the index, and rolls back if any reference binds elsewhere. In the IDE: drag-lint > Refactor > Remove with Statement...",
-    "when": "Use it when you want a `with` gone without a name silently changing meaning, or when `lint` reports with-statement findings and you want to know which are safe to remove.",
+    "when": "Use it when you want a `with` gone without a name silently changing meaning, or when `lint --profile style` reports with-statement findings and you want to know which are safe to remove.",
     "example": "```text\ndrag-lint unwith --db _D-RAG\\App.sqlite --in src\\cli\\DRagLint.CLI.pas --plan\nunwith: 0 with statement(s): 0 candidate(s), 0 refused\nunwith: --plan writes nothing and proves the BEFORE side only; --apply adds the build and the re-index that proves the after side.\ndrag-lint unwith --db _D-RAG\\App.sqlite --in src\\Orders.pas --line 340 --apply --project App.dproj\n```\n\nThe plan lists each with and its verdict (for example `target-call`: the target is a call, evaluated once by `with`, so it is declined); the apply removes one with after the compile check passes. The 0-with result above is the real output for a unit without any with statement; the verdict names and the apply line were not run here.",
     "flags": "--db names the index; --in a file (and --line one with); --plan reports without writing; --apply writes (needs --project for the compile gate); --platform, --rsvars, --build-timeout and --build-config steer the compile; --library-db names the library; --exclude-under skips folders; --no-backup skips the .bak copy; --json prints the plan. --no-compile-gate and --no-compile are refused (exit 2): what --apply writes is always built."
   },
@@ -66,6 +66,10 @@
           "name": "--build-timeout",
           "arg": "<s>",
           "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+        },
+        {
+          "name": "--build-in-project",
+          "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
         },
         {
           "name": "--library-db",
@@ -168,9 +172,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-24",
+    "date": "2026-12-28",
     "by": "ENGINE",
-    "build": "2.4.0",
-    "surfaceHash": "9dd0b9831cc2305c0d91e69607bf7a652bc3c3328da10c987461665d8cd92177"
+    "build": "2.11.0",
+    "surfaceHash": "a42cd152d64b1e2efa643eeb65daef68593e0cb8f3253f274d470d0b9c562ded"
   }
 }

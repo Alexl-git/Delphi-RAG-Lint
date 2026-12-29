@@ -1321,6 +1321,9 @@ type
 /// would show that uAAA is strongly coupled with this unit and must go together
 /// when separated for a test."
 ///
+/// WHAT IS REPORTED (owner 2026-12-28): an edge over which a variable is drawn, always; an edge over which constants are drawn
+/// only when the reader takes no type, routine or enumeration value of that unit.
+///
 /// SEPARATE FROM global-only-uses-edge ON PURPOSE. That rule asks whether an
 /// edge can be DELETED and carries machinery this one must not inherit -- the
 /// DFM demotion, the relocate-or-inject advice, the no-other-links claim. This
@@ -1645,9 +1648,13 @@ begin
       if (E.DeclDfmRootClass <> '') and (not IsDataModuleClass(E.DeclDfmRootClass, E.DeclFileId, 0)) then
         Continue;
 
+      { Owner 2026-12-28: a variable always; constants only when they are all that is taken from the unit. A unit that is needed for its
+        types or routines anyway stays in the uses clause wherever its constants stand: 213 of 262 findings in this repository. }
+      if E.TakesMore and (E.VarCount = 0) then Continue;
+
       var NV, NC: Integer;
       var VNames: string:= Rendered(E.VarNames  , NV);
-      var CNames: string:= Rendered(E.ConstNames, NC);
+      var CNames: string:= Rendered(if E.TakesMore then '' else E.ConstNames, NC);
       var All   : string:= VNames;
       if (All <> '') and (CNames <> '') then All:= All + ', ';
       All:= All + CNames;
@@ -1672,11 +1679,12 @@ begin
       var DfmNote: string:= '';
       if E.DeclDfmObjects > 0 then
         DfmNote:= Format(' plus %d DFM object(s)', [E.DeclDfmObjects]);
-      F.Message  := Format(
-        '%s references %d variable(s) and %d const(s) of the %d and %d that %s ' +
-        'declares%s: %s -- acknowledge a travels-together pair with // %s %s accepted',
-        [ReaderUnit, NV, NC, E.DeclVarTotal, E.DeclConstTotal, DeclUnit, DfmNote,
-         All, CTagUnit, DeclUnit]);
+      if E.TakesMore then
+        F.Message:= Format('%s references %d variable(s) of the %d that %s declares%s: %s', [ReaderUnit, NV, E.DeclVarTotal, DeclUnit, DfmNote, All])
+      else
+        F.Message:= Format('%s references %d variable(s) and %d const(s) of the %d and %d that %s declares%s: %s, and nothing else of it',
+          [ReaderUnit, NV, NC, E.DeclVarTotal, E.DeclConstTotal, DeclUnit, DfmNote, All]);
+      F.Message:= F.Message + Format(' -- acknowledge a travels-together pair with // %s %s accepted', [CTagUnit, DeclUnit]);
       Findings.Add(F);
     end;
     Result:= Findings.ToArray;
@@ -2655,7 +2663,8 @@ var
 
   function NameLooksLikePassword(const AName: string): Boolean;
   begin
-    Result:= ContainsText(AName, 'pass') or ContainsText(AName, 'pwd');
+    { 2.12: neither tePassportNo nor edPassengers }
+    Result:= TRegEx.IsMatch(AName, 'pass(?!port|enger|ed|es|ive|ing)|pwd', [roIgnoreCase]);
   end;
 
   function IsMaskProp(const AProp: string): Boolean;

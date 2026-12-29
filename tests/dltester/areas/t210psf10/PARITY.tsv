@@ -88,7 +88,7 @@ autotest__run_v167_RCF1	empty-argument-list D second --fix: exit 0, no byte chan
 autotest__run_v167_RCF1	empty-argument-list E decline.pas: no byte changed, no gate run	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
 autotest__run_v167_RCF1	empty-argument-list F gate refuses: exit 1, REFUSED (not-compiled)	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
 autotest__run_v167_RCF1	empty-argument-list F unit byte-identical after the refusal	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
-autotest__run_v167_RCF1	explicit-tobject-inheritance A rules --json fixable=true, default_enabled=true	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
+autotest__run_v167_RCF1	explicit-tobject-inheritance A rules --json fixable=true, default_enabled=false	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
 autotest__run_v167_RCF1	explicit-tobject-inheritance B fires on before.pas	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
 autotest__run_v167_RCF1	explicit-tobject-inheritance B fires without --enable, same findings as the opt-in run (ON by default since 1.67)	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
 autotest__run_v167_RCF1	explicit-tobject-inheritance C exit 0	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
@@ -100,7 +100,7 @@ autotest__run_v167_RCF1	explicit-tobject-inheritance D second --fix: exit 0, no 
 autotest__run_v167_RCF1	explicit-tobject-inheritance E decline.pas: no byte changed, no gate run	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
 autotest__run_v167_RCF1	explicit-tobject-inheritance F gate refuses: exit 1, REFUSED (not-compiled)	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
 autotest__run_v167_RCF1	explicit-tobject-inheritance F unit byte-identical after the refusal	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
-autotest__run_v167_RCF1	free-then-nil-to-freeandnil A rules --json fixable=true, default_enabled=true	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
+autotest__run_v167_RCF1	free-then-nil-to-freeandnil A rules --json fixable=true, default_enabled=false	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
 autotest__run_v167_RCF1	free-then-nil-to-freeandnil B fires on before.pas	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
 autotest__run_v167_RCF1	free-then-nil-to-freeandnil B fires without --enable, same findings as the opt-in run (ON by default since 1.67)	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
 autotest__run_v167_RCF1	free-then-nil-to-freeandnil C exit 0	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
@@ -113,7 +113,7 @@ autotest__run_v167_RCF1	free-then-nil-to-freeandnil E decline-property.pas: no b
 autotest__run_v167_RCF1	free-then-nil-to-freeandnil E decline.pas: no byte changed, no gate run	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
 autotest__run_v167_RCF1	free-then-nil-to-freeandnil F gate refuses: exit 1, REFUSED (not-compiled)	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
 autotest__run_v167_RCF1	free-then-nil-to-freeandnil F unit byte-identical after the refusal	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
-autotest__run_v167_RCF1	pascal-style-result A rules --json fixable=true, default_enabled=true	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
+autotest__run_v167_RCF1	pascal-style-result A rules --json fixable=true, default_enabled=false	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
 autotest__run_v167_RCF1	pascal-style-result B fires on before.pas	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
 autotest__run_v167_RCF1	pascal-style-result B fires without --enable, same findings as the opt-in run (ON by default since 1.67)	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check
 autotest__run_v167_RCF1	pascal-style-result C exit 0	TDLT4e10V167Rcf1Test.TT4e10Rcf1Check	exe	check-for-check

@@ -195,8 +195,9 @@ type
     /// <summary>Builds (once per process) a small Delphi checker from tests\tools\checkers\<pName>.dpr with dcc64.</summary>
     /// <param name="pName">Checker name, e.g. DfmLoadCheck.</param>
     /// <param name="pNamespaces">dcc64 -NS value (unit scope names).</param>
+    /// <param name="pCompiler">dcc32 for a program of 32 bits.</param>
     /// <returns>The exe path, or '' when it could not be built.</returns>
-    class function CheckerExe(const pName, pNamespaces: string): string;
+    class function CheckerExe(const pName, pNamespaces: string; const pCompiler: string = 'dcc64'): string;
     /// <summary>Runs a checker exe over files and returns its output lines.</summary>
     /// <param name="pExe">The exe from CheckerExe ('' gives one FAIL line).</param>
     /// <param name="pPaths">The files.</param>
@@ -760,24 +761,25 @@ begin
   Result:= TDLProcess.Run('cmd.exe', ['/c', Bat], pDir).StdOut;
 end;
 
-class function TC4Fx.CheckerExe(const pName, pNamespaces: string): string;
+class function TC4Fx.CheckerExe(const pName, pNamespaces, pCompiler: string): string;
 begin
-  if GCheckers.TryGetValue(pName, Result) then
+  var Key: string:= pCompiler + '-' + pName;
+  if GCheckers.TryGetValue(Key, Result) then
     Exit;
   Result:= '';
   if GCheckDir = '' then
     GCheckDir:= TDLWorkDir.New('t2c4checkers');
-  var Dir: string:= TPath.Combine(GCheckDir, pName);
+  var Dir: string:= TPath.Combine(GCheckDir, Key);
   TDirectory.CreateDirectory(Dir);
   TFile.Copy(TDLPaths.Repo('tests\tools\checkers\' + pName + '.dpr'), TPath.Combine(Dir, pName + '.dpr'), True);
   var Bat: string:= TPath.Combine(Dir, 'build.bat');
-  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /d "' + Dir + '"'#13#10'dcc64 -Q -B -NS' + pNamespaces + ' ' + pName + '.dpr'#13#10 +
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /d "' + Dir + '"'#13#10 + pCompiler + ' -Q -B -NS' + pNamespaces + ' ' + pName + '.dpr'#13#10 +
     'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
   TDLProcess.Run('cmd.exe', ['/c', Bat], Dir);
   var Exe: string:= TPath.Combine(Dir, pName + '.exe');
   if TFile.Exists(Exe) then
     Result:= Exe;
-  GCheckers.Add(pName, Result);
+  GCheckers.Add(Key, Result);
 end;
 
 class function TC4Fx.CheckerRun(const pExe: string; const pPaths: array of string): TArray<string>;

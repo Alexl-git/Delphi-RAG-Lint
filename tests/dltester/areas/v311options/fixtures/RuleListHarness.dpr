@@ -21,7 +21,7 @@ uses
 const
   CONFIG_NAME = 'drag-lint-lint.json';
   { spaces and order as no program writes them: the bytes show whether the file was written }
-  USER_RULES  = '{ "disabled" : ["with-statement"],  "enabled":["trailing-whitespace"] ,"thresholds":{"method-too-long":77}}';
+  USER_RULES  = '{ "disabled" : ["nested-with"],  "enabled":["trailing-whitespace"] ,"thresholds":{"method-too-long":77}}';
   OPEN_MS     = 300; { the best of five: the others wait for a busy machine }
   OPENINGS    = 5;
   LETTER_MS   = 50;  { the middle one of all letters: a single one can wait for a busy machine }
@@ -293,7 +293,7 @@ begin
     var Cfg: TLintConfig:= TLintConfig.Load(TPath.Combine(ProjDir, CONFIG_NAME), '');
     Expect('a parameter is kept over a search and saved', Cfg.ThresholdFor('method-too-long', 0) = 78, ConfigText);
     Expect('no other threshold is written', Length(Cfg.ThresholdPairs) = 1, ConfigText);
-    Expect('the lists are the same', (string.Join(',', Cfg.DisabledIds) = 'with-statement') and (string.Join(',', Cfg.EnabledIds) = 'trailing-whitespace'));
+    Expect('the lists are the same', (string.Join(',', Cfg.DisabledIds) = 'nested-with') and (string.Join(',', Cfg.EnabledIds) = 'trailing-whitespace'));
     Expect('saved: nothing is open', not P.Dirty and (P.FBtnSave.Caption = 'Save'));
   finally
     F.Free;

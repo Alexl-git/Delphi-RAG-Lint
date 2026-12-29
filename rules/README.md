@@ -130,6 +130,8 @@ The runner evaluates these standard tree-sitter predicates:
 | `#not-console-program? @decl` | **drag-lint's own (2.7, 2.11):** false in a program with `{$APPTYPE CONSOLE}`. |
 | `#not-harmless? @node "form" [@other]` | **drag-lint's own (2.8):** false when the place has the named harmless form: `leaves-loop`, `explained-empty`, `restored-below`, `aligned-row`, `proven-length`, `same-test`, `drains`, `empty-by-contract`, `names-itself`, `older-delphi`. What each one asks is written at `IsHarmlessShape` in `DRagLint.Lint.QueryShapes.pas`; an unknown form passes, so the rule reports. Put it last. |
 | `#not-dynamic-array? @expr` | **drag-lint's own (2.7):** false when the value of the captured expression is known to be a dynamic array: a name, a member (`A.B`) or the call of either, whose type is written in scope or recorded in the index as `array of`, `TArray<..>`, `TBytes` or an alias of one. An unknown type passes, so without an index only a name declared in scope counts. Used by `nil-comparison`. |
+| `#not-variant? @expr` | **drag-lint's own (2.12):** false when the value of the captured expression is known to be a `Variant` or `OleVariant`: a name, a member, the call of either, or an element of one. |
+| `#not-boolean? @expr` | **drag-lint's own (2.12):** the same for `Boolean`. |
 | `#not-in-closure? @cap` | **drag-lint's own (2.8):** false when the captured node stands in an anonymous method: its caller chooses the thread and the time. |
 | `#not-own-field? @cap` | **drag-lint's own (2.8):** false when the captured identifier is a field of the class the enclosing routine belongs to. |
 | `#not-enclosing-text? @cap "loop" "re"` / `"header"` | **drag-lint's own (2.8):** false when the text around the capture matches the regex. `"loop"` looks at every loop the node stands in, `"header"` at the header of every routine around it, `"block"` (2.9) at the nearest `begin..end` only. |
@@ -203,7 +205,7 @@ Each has a TDD fixture under `tests/lint/` verified by the DLTester area `lint` 
 | `inline-assembly` | info | `asm ... end` block -- not portable across platforms |
 | `self-assignment` | warning | `X := X` is a no-op self-assignment -- likely a copy-paste error |
 | `with-multiple-items` | warning | `with A, B do` -- multiple objects make name resolution highly ambiguous |
-| `empty-loop-body` | warning | `while/for ... do ;` or `repeat until` with no body -- stray `;` or busy-wait |
+| `empty-loop-body` | warning | `while/for ... do ;` or `repeat until` with no body -- stray `;` or busy-wait; a draining `while PeekMessage(..) do` is silent |
 | `redundant-assigned-free` | info | `if Assigned(X) then X.Free`, `if X <> nil then X.Free` (2.7) -- guard redundant (Free/FreeAndNil handle nil) |
 | `sql-injection-concat` | warning | SQL string literal concatenated with a variable -- injection risk (CWE-89) |
 | `hardcoded-credential` | warning | secret-named variable OR const set to a string literal -- hardcoded credential (CWE-798) |
@@ -249,7 +251,7 @@ Each has a TDD fixture under `tests/lint/` verified by the DLTester area `lint` 
 | Rule id | Severity | Description |
 |---------|----------|-------------|
 | `unsafe-shellexecute` | error | `WinExec`/`ShellExecute`/`CreateProcess` with a non-literal command (CWE-78) |
-| `path-traversal` | warning | concatenated path to `AssignFile`/`FileOpen`/`CreateFile`/`TFile.Open` (CWE-22) |
+| `path-traversal` | warning | concatenated path to `AssignFile`/`FileOpen`/`CreateFile`/`TFile.Open` (CWE-22); a fixed name, a number or `ExtractFileName(..)` behind the folder is silent |
 | `loop-executes-at-most-once` | warning | `for`/`while`/`repeat` whose first body statement is `Exit`/`Break`/`raise`, or whose `begin..end` body always ends with one (2.7; silent with a `Continue` in the body and on `while True`) |
 | `format-argument-count` | error | `Format` specifier count != argument count |
 | `format-specifier-type-mismatch` | error | `Format` argument (literal, or a name of a known type) incompatible with its specifier |
@@ -614,7 +616,7 @@ authoritative catalog; `rules\compliance.json` carries their CWE labels.
 | `file-header` | policy | hint | OFF | built-in | File does not start with the configured header (lint config key header, else drag-lint-header.txt) |
 | `boolean-assign-if` | refactoring | info | ON | `.scm` | if/else only assigns True and False to the same variable; assign the condition directly (V := Cond, or V := not Cond). |
 | `missing-begin-end` | refactoring | hint | OFF | `.scm` | The body of this if/else/for/while/with is a single statement without begin..end; bracket it so a later added statement stays inside the branch. |
-| `prefer-case` | refactoring | hint | ON | `.scm` | An if/else-if chain compares the same name with three or more ordinal constants; a case statement states this directly. |
+| `prefer-case` | refactoring | hint | ON | `.scm` | An if/else-if chain compares the same name (no class, no text) with three or more ordinal constants; a case statement states this directly. |
 | `redundant-begin-end` | refactoring | hint | OFF | `.scm` | begin..end around a single statement; the brackets can be removed. |
 | `string-if-chain` | refactoring | hint | ON | `.scm` | An if/else-if chain compares the same string against four or more literals; a lookup (TDictionary, IndexText + case) reads and extends better. |
 | `trivial-accessor` | refactoring | hint | ON | built-in | Accessor method only reads or writes a field |

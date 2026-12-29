@@ -41,7 +41,7 @@ procedure BoundAddress(N: Integer);
 var
   I: Integer;
 begin
-  for I := 1 to N do // HIT the address of the bound escapes
+  for I := 1 to N do // silent since 2.12: an address shows no change
     TakePtr(@N);
 end;
 

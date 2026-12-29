@@ -59,6 +59,7 @@ uses
   System.SysUtils,
   DLT.Engine,
   DLT.Paths,
+  DLT.RuleCounts,
   DRagLint.Lint.Config,
   DRagLint.Lint.ConfigWriter;
 
@@ -133,7 +134,7 @@ begin
   try
     Assert.IsTrue(Length(LegacyRules) > 30);
     for var Id: string in LegacyRules do
-      Assert.IsTrue(Rules.ContainsKey(Id) or MatchStr(Id, StyleRules), Id + ' is neither on by default nor in the profile style');
+      Assert.IsTrue(Rules.ContainsKey(Id) or MatchStr(Id, StyleRules) or MatchStr(Id, RULES_OFF_SINCE_212), Id + ' is neither on by default nor in the profile style');
   finally
     Rules.Free;
   end;

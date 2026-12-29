@@ -93,6 +93,10 @@
           "arg": "<s>"
         },
         {
+          "name": "--build-in-project",
+          "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+        },
+        {
           "name": "--ctor-wide"
         },
         {

@@ -86,7 +86,7 @@ re-emit by `file_id`) and a unit dropped from the `.dproj` under a scope root (e
 ## Encoding
 
 `.pas`, `.dpr`, `.dfm`, `.bat`, `.ps1`: 7-bit ASCII, CRLF, no BOM. Write/Edit emit LF --
-normalise, or `run_encoding_guard.ps1` fails.
+normalise, or DLTester `DLT.V311nops.Encoding` fails (before a commit: `tests\battery.bat run --run DLT.V311nops.Encoding`).
 
 ## Shared working tree (other teams' uncommitted work lives here)
 

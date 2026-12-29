@@ -32,6 +32,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A unit that a .dpr or .dpk lists and that has no file is named by `index`, by `reconcile-project` (NOT FOUND, `unitsNotFound` in `--json`) and by the rule `used-unit-not-resolvable`.
 - Graph viewer: the notes for text documents that 2.9.0 announced were not in the viewer of 2.9.0 to 2.11.0; they are now.
 - An index run that waits for the write lock says so in its "still running" lines, and no longer waits for ever beside an engine that stands still.
+- **The variable of a loop over a split string has its type again:** `for var S in TEncoding.UTF8.GetString(B).Split([';']) do`, where a call gives the string and the project compiles its own copy of `System.SysUtils`; 2.11.0 left `S` and the members called on it unknown.
 
 ### ORM generator
 - Generated server units draw the number of a new row through `uMicNextNumber` (`NextSequence` / `NextIdentity`). `NextID` of units and base units written up to 2.11 ended in an access violation; `update-orm` repairs it.
@@ -48,6 +49,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Tabs in several rows, read-only memos that hide lines, rows of a string grid that are too low.
 - The pages of Form Check show the pictures of buttons and tabs.
 - `dfm-label-overlap` is on by default: at least 18 of its 22 different findings on 26 form sets are right and worth a change.
+- **`dfm-caption-cut` judges the group boxes and radio groups of Raize** (`TRzGroupBox`, `TRzRadioGroup`, `TRzDBRadioGroup`), with the room that `GroupStyle` leaves. Not judged: `gsCustom`, a check box in the caption, a `CaptionFont` of its own, a style that code sets, a banner or underlined caption that is not at the left. Form Check counts these captions as measured now.
 
 ### Rules
 - `interface-reference-cycle` follows lists, dictionaries, arrays and unit-qualified names; a tree of the same interface and a form or component that does not count its references are no longer named.
@@ -60,8 +62,65 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `field-could-be-local` no longer reports a field that keeps its object alive (interface, method reference, Variant, arrays and records of them).
 - `multiple-statements-per-line` does not count a semicolon in a string or a comment.
 - `sql-table-without-primary-key` and `sql-foreign-key-missing` stay silent when a script could not be read.
+- **More rules are off by default.** Each rule was read on old programs (Delphi 5 to 7 style) and stays on when at least 16 of 20 findings are true and worth a
+  change. Off now, with the figures in `drag-lint explain <rule>`: `ambiguous-unit-reference`, `argument-narrows`, `assignment-narrows`, `boolean-assign-if`,
+  `confusable-identifier`, `deprecated-rtl-function`, `empty-conditional`, `indexof-result-unchecked`, `local-field-prefix`, `override-only-inherited`, `processmessages-in-handler`,
+  `component-fixed-pixels`, `control-fixed-bounds`, `field-could-be-local`, `form-object-without-field`, `global-formatsettings-modified`,
+  `loop-control-flag`, `mutable-global-variable`, `processmessages-in-loop`, `redundant-cast`, `redundant-field-init`, `rtti-unavailable`,
+  `trivial-accessor`, `virtual-method-in-constructor`, `write-only-property`. To have one back: `--enable <rule>` or the list `"enabled"`.
+- New rule `with-takes-newer-member`: `with ABounds do Right := Width;` meant the width of the control until Delphi XE2 gave `TRect` a `Width`. The
+  places where a member of `TRect`, `TPoint` or `TSize` that came with XE2 takes a name of the class or routine have this id; before, they were among
+  the findings of `with-hides-outer-symbol`.
+- `with-hides-outer-symbol`: a `with` over a record such as `TRect` is now reported, too, when a unit that the file does not use declares a class of that name.
+- New rule `thread-resume-suspend`: `TThread.Resume` and `Suspend`, split off from `deprecated-rtl-function` and on by default.
+- `read-never-assigned`: a cast is a target, `Pointer(FParent) := AParent` stores into the field; a name in a conditional branch that this build leaves out is
+  no finding.
+- `boolean-comparison-true` leaves a `Variant` alone: `if V then` raises on Null, `V = True` does not. A property needs the index for its type.
+- `var-param-never-written` leaves `class operator Finalize`, `Initialize` and `Assign` alone; the compiler prescribes their `var`.
+- `money-as-float`: `Amount` alone is money only in a unit that also names a price, an invoice, an account or the like.
+- `referenced-never-set`: an array element set in a nested routine is a write; a record that its own methods start is no finding.
+- `for-bound-modified-in-body` leaves out a body with `asm` and the address `@X` of the loop variable.
+- `infinite-loop-no-exit` leaves out a loop inside a `try`: an exception ends it.
+- `control-char`: a byte from 128 up counts only in a file marked as UTF-8. In an ANSI file it is a letter of the code page.
+- `with-on-temporary`: `with TFoo.Create(AOwner) do` is no finding when the first argument can be the object that frees the new one.
+- `di-duplicate-registration`: two test classes that each fill a container of their own are no pair.
+- `form-mark-without-form-file`: a compiler directive in the `Form` element of the `.dproj` is no form name.
+- `criticalsection-not-released`: a method that only takes the lock is left out when another method of the class only releases it.
+- `hardcoded-credential`: a character code (`#8`) and the name of a DLL entry point are no secrets.
+- `stringlist-objects-leak`: `TItem(List.Objects[I]).Free` frees the objects; an object stored in two lists is left out.
+- `hardcoded-connection-string`: a parameter in an SQL text (`pwd=:pwd`) and a command line switch (`/PASSWORD=`) are left out.
+- `prefer-case`: a chain that compares classes, fields, controls or texts is left out; `case` takes ordinal values only.
+- `inherited-called-twice`: `with inherited Canvas do` reads a property, and `inherited;` beside a call with other arguments is no repetition.
+- `cleartext-credential-storage`: the key `Token` alone and `token_type` are left out; `access_token`, `Password`, `Secret` stay.
+- `dataset-edit-without-post`: `FDataLink.Edit` in a data-aware control is left out, the user posts that record.
+- `dfm-password-edit-unmasked`: `edPassportNo` is no password field.
+- `cleartext-protocol`: `'ftp://'` with nothing behind it asks for the kind of a URL and is no transfer.
+- `path-traversal`: only a part behind the first one can leave the folder; a literal, `IntToStr`, `FormatDateTime` and `ExtractFileName(..)` cannot.
+- `loop-index-exceeds-static-array`: `if (X >= 32) and (X <= 254) then` guards the access.
+- `unconditional-recursion`: `Decode(LStream)` with a local variable goes to the overload for streams.
+- `empty-loop-body`: a `;` on a line of its own behind `while PeekMessage(..) do` is there on purpose.
+- `effect-free-in-loop-invariant`: a local variable by the name of the function is no call of it.
+- `unused-label`: a branch in an ARM or PowerPC assembler block uses the label, and so does a jump in a conditional branch that this build leaves out.
+- `not-comparison-precedence`: silent for a `Boolean`, where `not A = B` and `not (A = B)` have the same value.
+- `dfm-duplicate-binding` compares only editors in the same container; the same column on two pages of a form is no slip.
+- `uses-global-census` reports constants only when nothing else is taken from the unit; global variables always.
+- `input-text-not-checked` gives one finding for a routine and names the other controls in its text.
+- `write-only-local` sees every object of `with A, B do`.
+- `function-result-not-set`: a `case` over all values of an enumeration sets the result; a local variable with the name Result is no function result.
+- `local-field-prefix` leaves names like `FPS` and `FX1` alone, and `pName` for an interface or a `TPoint`.
+- `code-after-exit` leaves `raise` followed by nothing but `Exit`, `inherited` or `Result := ...` alone.
+- `hides-ancestor-virtual`: a constructor with other parameters than the owner, a method that overrides in another build and
+  `function IFoo.Init = InitFoo;` hide nothing.
+- `loop-var-after-loop`: a flag set before `Break` and asked before the counter is read makes the read safe.
+- `field-created-not-freed`: an item created in the collection that owns it (`TTileLayer.Create(View.Layers)`) is freed by the collection.
+- `component-missing-free-notification` leaves the public properties of a form alone.
+- `rtti-unavailable`: a class whose ancestor stands in a unit with `{$M+}` has type info.
+- `component-fixed-pixels`: the number of points of `Polygon` is no distance.
+- A rule that is off in the catalogue no longer reports in a plain run (`epsilon-too-small`, `format-specifier-invalid`,
+  `regex-class-suspicious-range`).
 
 ### Repairs
+- **Two more rules repair themselves (168 now):** `explicit-default-property-reference` writes `X[I]` for `X.Items[I]`, `negated-condition-with-else` writes `if C then B else A` for `if not C then A else B`. Certain where it is proved: 1,626 places in seven open source libraries, every unit compiles to the same code.
 - `lint F.pas --fix --apply` without project and index compiles the unit before and after and refuses a repair that breaks it. Where that is not possible only repairs that change no code are written. `--no-compile-gate` gives the old way and says "not compiled".
 - `convert-apply`, `font-replace`, `form-realign` and `uses-fix` end with a plain line when no project was built: "not compiled: ...; backup: ...".
 - `--fix-rule` with a list or an unknown rule is an error, exit 2.
@@ -105,6 +164,27 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `index`: a run in which nothing changed leaves the calls and dispatch stages out also when a library index is named, and opening an index that is up to date no longer tries to add columns that are there.
 - `doc-drift`: about a fifth less processor time on a large project.
 - Hover on a very common name (Create, Free): the source files of all references are no longer read.
+
+### Tests
+
+- Test runner: `battery.bat stop` ends a run with its engines; the first line of a red names test, expected, got and file; a file with the reds only.
+- The window drivers of the rule editor and the SDK self tests are Delphi tests; no test needs PowerShell for its own work.
+
+### Read this first
+- **Thirteen more rules of pure style are off by default:** `with-statement`, `explicit-default-property-reference`, `uses-global-census`,
+  `index-loop-to-for-in`, `negated-condition-with-else`, `consecutive-declaration-section`, `redundant-parentheses`, `pos-for-contains`,
+  `length-zero-compare`, `free-then-nil-to-freeandnil`, `explicit-tobject-inheritance`, `pascal-style-result`, `inline-assembly`. They made 30 % of all
+  findings of 2.11 on 47 sets of older source (51,104 of 172,925). 422 were read: 420 are true, at most 25 worth a change. `explain <rule>` shows the figures.
+  `nested-with`, `with-hides-outer-symbol` and `with-takes-newer-member` name the places where a `with` does harm and stay on.
+- **To have them back:** `--profile style` for one run, `"profile": "style"` in `drag-lint-lint.json` for every run and the editor; both bring back the ten of
+  2.11, too. For a single rule `--enable <rule>` or the list `"enabled"`. What your project names under `"disabled"` stays off. `--fix` without a rule
+  list no longer repairs these thirteen; add `--profile style`, or name the rule with `--fix-rule`.
+  Your `// dl:ok` marks for these rules may stay: a mark of a rule that is off is reported neither as unused nor, since this version, as stale. A mark of a rule that you switch off yourself with `--disable` is still checked.
+- 877 rules in 23 categories, 448 on by default (2.11.0: 875 rules, 484 on). No rule was removed.
+
+### Paradox and other data modules
+- **A setting that prevents the wrong rows of the BDE:** with `MAXBUFSIZE` larger than the largest BLOB no BDE program read wrong rows any more while another one wrote; a larger `SHAREDMEMSIZE` does not help. Measured values: `docs\wiki\data-modules.md`, "A BDE setting that prevents the wrong rows".
+- **No half CSV file after a failed export:** when a data module could not read a table to its end, or reading ended with an error, the CSV file of that table is deleted; every file in the export folder is a whole table. In 2.11 only the Paradox module did that.
 
 ## v2.11.0 -- 2026-12-29
 

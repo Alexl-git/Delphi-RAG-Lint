@@ -17,7 +17,7 @@ project in the index, so it never fires from `lint <file>`.
 | rule | fires when |
 |---|---|
 | `dictionary-get-without-check` | `Dict[Key]` or `Dict.Items[Key]` is read on a `TDictionary`, `TObjectDictionary`, `TSortedDictionary` or `IDictionary` and the routine has no `ContainsKey` / `TryGetValue` guard. A write target (`Dict[Key] := ...`) and a read after an `Add` in the same routine stay silent. |
-| `stringlist-objects-leak` | `AddObject`, `InsertObject` or `Objects[i] :=` stores a freshly created object into a `TStringList` created in the unit that does not own its objects (no `Create(True)` / `OwnsObjects := True`, and the file never frees the `Objects[]`). |
+| `stringlist-objects-leak` | `AddObject`, `InsertObject` or `Objects[i] :=` stores a freshly created object into a `TStringList` created in the unit that does not own its objects (no `Create(True)` / `OwnsObjects := True`, and the file never frees the `Objects[]`; `TItem(L.Objects[I]).Free` and an object stored in a second list count as freed since 2.12). |
 | `stringlist-unsorted` | `Find`, or a `Duplicates` assignment, on a `TStringList` created in the unit that is never sorted (`Sorted := True`, `Sort`, `CustomSort`). |
 | `null-compare` | A variant is compared with `Null` using `=` or `<>`; the result depends on `NullEqualityRule`. Use `VarIsNull`. |
 | `registry-hklm-write` | A `TRegistry` rooted at `HKEY_LOCAL_MACHINE` is written in the same routine, or a Win32 `Reg*` write call is given `HKEY_LOCAL_MACHINE`. |

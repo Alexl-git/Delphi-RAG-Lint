@@ -1,9 +1,17 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV311PrecTest.ADirectiveInTheFormElementIsNoMark
+TDLTV311PrecTest.ALetterOfAnotherCodePageIsNoControlCharacter
 TDLTV311PrecTest.GenericRecordOfTheLibraryIsStartedByItsMethod
 @TDLTV311PrecTest.MarksAreMet
+	.a cast is a target
+	.a name in a branch this build leaves out
+	.constants count only when nothing else is taken
 	.events that every caller tests
 	.locks, floats, properties, left out code, blocks, deletes
 	.names in IF directives and include files
+	.tokens of a parser, a passport, a data link, a variable by the name of a function
 	.two copies of a unit
+	.two tests with a container each
+	.with targets, results, counts of points, names, type info
 	.writes through an address, flags, objects from a method

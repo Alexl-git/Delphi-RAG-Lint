@@ -70,6 +70,8 @@ begin
 end;
 ```
 
+Since 2.12 a property name inside `with inherited ... do` and two calls with different arguments are left out.
+
 Two statement calls of the same ancestor routine (a bare `inherited` counts as the method's own name) on one path of
 a method. Silent when the calls sit in different arms of an if / case / try..except, when either sits in a loop, a
 nested routine or an anonymous method, when the earlier call is in a conditional branch that leaves the routine

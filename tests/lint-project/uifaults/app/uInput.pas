@@ -8,6 +8,7 @@ uses
 type
   TInputForm = class(TForm)
     CountEdit: TEdit;
+    AmountEdit: TEdit;
     DigitsEdit: TEdit;
     KeysEdit: TEdit;
     TriedEdit: TEdit;
@@ -48,6 +49,7 @@ end;
 procedure TInputForm.DoButtonClick(Sender: TObject);
 begin
   FCount := StrToInt(CountEdit.Text); // hit input-text-not-checked
+  FAmount := StrToFloat(Trim(AmountEdit.Text)); { one finding for the routine }
   FCount := StrToInt(DigitsEdit.Text);
   FCount := StrToInt(KeysEdit.Text);
   FCount := StrToInt(ShownEdit.Text);

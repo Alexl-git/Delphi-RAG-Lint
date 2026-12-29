@@ -18,3 +18,9 @@ TDLPipemodConformance.Resume
 TDLPipemodConformance.SuiteIsNotVacuous
 TDLPipemodConformance.Tmp
 TDLPipemodConformance.Write
+TDLPipemodExportWhole.AnyOtherErrorLeavesNoFile
+@TDLPipemodExportWhole.RefusedTableLeavesNoFile
+	.AtTheEnd
+	.FirstRow
+	.LaterRow
+TDLPipemodExportWhole.WholeTablesStay

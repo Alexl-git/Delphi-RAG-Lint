@@ -29,4 +29,10 @@ object Form1: TForm1
     DataSource = dsA
     DataField = 'City'
   end
+  object pnlOther: TPanel
+    object edNameThere: TDBEdit
+      DataSource = dsA
+      DataField = 'Name'
+    end
+  end
 end

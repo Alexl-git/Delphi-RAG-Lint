@@ -683,7 +683,7 @@ begin
   Writeln('                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.');
   Writeln('    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then, only when no project is known, the working folder; lint-all says which it took)');
   Writeln('    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)');
-  Writeln('    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), style (2.11: the ten rules of style that were on by default until 2.10), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins');
+  Writeln('    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), style (the twenty-three rules of style that were on by default before, ten until 2.10 and thirteen until 2.11), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins');
   Writeln('    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project''s ProjectVersion (index --all: each section''s own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)');
   Writeln('    --baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)');
   Writeln('    --write-baseline <file>   record current findings as the baseline and exit 0');
@@ -2659,7 +2659,7 @@ begin
     Writeln('                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.');
     Writeln('    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then, only when no project is known, the working folder; lint-all says which it took)');
     Writeln('    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)');
-    Writeln('    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), style (2.11: the ten rules of style that were on by default until 2.10), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins');
+    Writeln('    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), style (the twenty-three rules of style that were on by default before, ten until 2.10 and thirteen until 2.11), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins');
     Writeln('    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project''s ProjectVersion (index --all: each section''s own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)');
     Writeln('    --baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)');
     Writeln('    --write-baseline <file>   record current findings as the baseline and exit 0');
@@ -3536,7 +3536,7 @@ begin
     Result := ['--name', '--line', '--add', '--position', '--keep-default', '--remove',
       '--order', '--db', '--plan', '--apply', '--preview-json', '--json',
       '--no-backup', '--no-compile-gate', '--project', '--platform', '--rsvars', '--build-timeout',
-      '--format', '--library-db'];
+      '--build-in-project', '--format', '--library-db'];
   if pName = 'check-ast' then
     Result := ['--apply', '--baseline', '--compile-gate', '--counterpart-db', '--diff', '--disable',
       '--fail-on', '--fix', '--fix-line', '--fix-naming', '--fix-rule', '--labels',
@@ -3585,19 +3585,19 @@ begin
   if pName = 'coverage' then
     Result := ['--db', '--by', '--under', '--changed-since', '--fail-under', '--json'];
   if pName = 'create-enum-helper' then
-    Result := ['--preview-json', '--project', '--platform', '--rsvars', '--build-timeout', '--qname',
-      '--apply', '--json', '--no-backup', '--no-compile-gate', '--methods', '--tostring',
-      '--db'];
+    Result := ['--preview-json', '--project', '--platform', '--rsvars', '--build-timeout', '--build-in-project',
+      '--qname', '--apply', '--json', '--no-backup', '--no-compile-gate', '--methods',
+      '--tostring', '--db'];
   if pName = 'create-overload' then
     Result := ['--name', '--line', '--signature', '--body-args', '--db', '--plan',
       '--apply', '--preview-json', '--project', '--platform', '--rsvars', '--build-timeout',
-      '--library-db', '--no-compile-gate', '--no-backup', '--json', '--format'];
+      '--build-in-project', '--library-db', '--no-compile-gate', '--no-backup', '--json', '--format'];
   if pName = 'cycles' then
     Result := ['--json', '--db', '--edges', '--causes', '--hub', '--hub-surface',
       '--no-hub-surface', '--plan', '--project', '--f2047', '--unit', '--fix',
       '--cycle', '--part', '--apply', '--no-backup', '--no-reindex', '--no-compile',
-      '--shadow-out', '--rsvars', '--build-timeout', '--format', '--output', '--render',
-      '--library-db', '--platform', '--rules-dir', '--build-in-project', '--stall-exit-min', '--ctor-wide'];
+      '--shadow-out', '--rsvars', '--build-timeout', '--build-in-project', '--format', '--output',
+      '--render', '--library-db', '--platform', '--rules-dir', '--stall-exit-min', '--ctor-wide'];
   if pName = 'data' then
     Result := ['--kind', '--conn-file', '--conn-env', '--password-stdin', '--table', '--describe',
       '--output', '--to', '--job-dir', '--batch-rows', '--timeouts', '--apply',
@@ -3605,7 +3605,7 @@ begin
   if pName = 'datamodule' then
     Result := ['--db', '--project', '--json', '--format', '--all', '--name',
       '--plan', '--threshold', '--part', '--preview-json', '--apply', '--plan-hash',
-      '--no-backup', '--rsvars', '--platform'];
+      '--no-backup', '--rsvars', '--build-in-project', '--platform'];
   if pName = 'deps-report' then
     Result := ['--db', '--depth', '--edges', '--all-sources', '--name', '--format',
       '--output'];
@@ -3657,16 +3657,16 @@ begin
   if pName = 'extract-interface' then
     Result := ['--preview-json', '--class', '--members', '--name', '--own-unit', '--reparent-interfaced[=norefcount]',
       '--retype-consumer', '--plan', '--apply', '--project', '--db', '--no-backup',
-      '--platform', '--rsvars', '--build-timeout', '--no-compile', '--library-db', '--format',
-      '--json', '--reparent-interfaced'];
+      '--platform', '--rsvars', '--build-timeout', '--build-in-project', '--no-compile', '--library-db',
+      '--format', '--json', '--reparent-interfaced'];
   if pName = 'extract-method' then
     Result := ['--preview-json', '--in', '--from-line', '--to-line', '--name', '--db',
-      '--project', '--platform', '--rsvars', '--build-timeout', '--json', '--apply',
-      '--no-backup', '--no-compile-gate'];
+      '--project', '--platform', '--rsvars', '--build-timeout', '--build-in-project', '--json',
+      '--apply', '--no-backup', '--no-compile-gate'];
   if pName = 'extract-superclass' then
     Result := ['--class', '--name', '--members', '--plan', '--preview-json', '--apply',
       '--project', '--db', '--base-unit', '--no-backup', '--no-compile-gate', '--platform',
-      '--rsvars', '--build-timeout', '--json', '--format'];
+      '--rsvars', '--build-timeout', '--build-in-project', '--json', '--format'];
   if pName = 'fb-snapshot' then
     Result := ['--connection', '--db'];
   if pName = 'find-callees' then
@@ -3675,7 +3675,8 @@ begin
     Result := ['--json', '--kind', '--include-private', '--db'];
   if pName = 'find-unit' then
     Result := ['--name', '--in', '--json', '--apply', '--no-backup', '--project',
-      '--no-compile-gate', '--rsvars', '--build-timeout', '--db', '--quiet', '--place'];
+      '--no-compile-gate', '--rsvars', '--build-timeout', '--build-in-project', '--db', '--quiet',
+      '--place'];
   if pName = 'flow' then
     Result := ['--from', '--to', '--depth', '--min-confidence', '--only-project', '--deadlocks',
       '--db', '--json'];
@@ -3754,7 +3755,7 @@ begin
   if pName = 'lazy-init' then
     Result := ['--preview-json', '--unit', '--all', '--name', '--defer', '--plan',
       '--apply', '--project', '--db', '--no-backup', '--platform', '--rsvars',
-      '--build-timeout', '--no-compile', '--library-db', '--format', '--json'];
+      '--build-timeout', '--build-in-project', '--no-compile', '--library-db', '--format', '--json'];
   if pName = 'library-drift' then
     Result := ['--platform', '--config', '--json'];
   if pName = 'link-orm' then
@@ -3820,11 +3821,12 @@ begin
   if pName = 'move-member' then
     Result := ['--name', '--to-unit', '--to-class', '--via', '--widen-visibility', '--plan',
       '--apply', '--preview-json', '--project', '--db', '--json', '--format',
-      '--no-backup', '--no-compile-gate', '--platform', '--rsvars', '--build-timeout', '--library-db'];
+      '--no-backup', '--no-compile-gate', '--platform', '--rsvars', '--build-timeout', '--build-in-project',
+      '--library-db'];
   if pName = 'narrow-param' then
     Result := ['--preview-json', '--routine', '--param', '--all', '--plan', '--apply',
       '--project', '--db', '--no-backup', '--platform', '--rsvars', '--build-timeout',
-      '--no-compile', '--library-db', '--show-bound', '--format', '--json'];
+      '--build-in-project', '--no-compile', '--library-db', '--show-bound', '--format', '--json'];
   if pName = 'outline' then
     Result := ['--in', '--db', '--format', '--json', '--kind', '--no-locals',
       '--limit'];
@@ -3870,30 +3872,30 @@ begin
   if pName = 'rename' then
     Result := ['--preview-json', '--kind', '--name', '--to', '--json', '--apply',
       '--plan', '--project', '--library-db', '--no-backup', '--db', '--platform',
-      '--rsvars', '--build-timeout', '--no-compile', '--qname', '--in', '--line',
-      '--col', '--dry-run', '--verify-edits', '--verify-strict', '--delphi-lsp-config', '--max-dependants',
-      '--timeout-ms', '--delphi-lsp', '--delphi-lsp-bits', '--trace'];
+      '--rsvars', '--build-timeout', '--build-in-project', '--no-compile', '--qname', '--in',
+      '--line', '--col', '--dry-run', '--verify-edits', '--verify-strict', '--delphi-lsp-config',
+      '--max-dependants', '--timeout-ms', '--delphi-lsp', '--delphi-lsp-bits', '--trace'];
   if pName = 'repo' then
     Result := ['--db', '--project', '--repo', '--connection', '--fields', '--json',
       '--output', '--in', '--legacy', '--format', '--replace', '--ddl',
       '--apply', '--select', '--kind', '--conn-file', '--conn-env', '--password-stdin',
       '--table', '--table-prefix', '--zone', '--text-size', '--name', '--dfm',
       '--all', '--only', '--query', '--step-size', '--progress-form', '--prepare-queries',
-      '--plan', '--no-backup', '--platform', '--rsvars', '--build-timeout', '--code-dir',
-      '--library-db', '--stream-form', '--base-units', '--begin-end', '--field-events', '--domain-bind',
-      '--save', '--run-dir', '--no-manifest', '--server-dir', '--client-dir', '--save-form',
-      '--timestamp-bind', '--new-key-reply', '--overwrite-edited', '--legacy-exit-codes', '--fix-callers', '--from',
-      '--to', '--stats', '--depth', '--unit', '--datamodule', '--dry-run',
-      '--unit-file', '--tests-dir', '--project-dfms', '--dataset', '--direction', '--form',
-      '--view', '--kinds', '--event-sides', '--include-edited', '--safe-path', '--rename',
-      '--order', '--hook', '--backup-dir', '--backup-name', '--verify', '--to-bytetag',
-      '--map', '--event', '--from-column', '--to-column', '--list', '--keep',
-      '--set', '--derive', '--mode', '--impl', '--tables', '--field',
-      '--server-unit', '--explain', '--fail-on', '--size', '--source', '--seed-dir',
-      '--plan-dir', '--target', '--for-swap', '--backup-manifest', '--discard', '--via-modules',
-      '--phase', '--constraints-late', '--none-record', '--to-server', '--targets', '--server-project',
-      '--before', '--after', '--run', '--names', '--columns', '--property',
-      '--only-status', '--include-agree', '--absent-votes', '--per-field'];
+      '--plan', '--no-backup', '--platform', '--rsvars', '--build-timeout', '--build-in-project',
+      '--code-dir', '--library-db', '--stream-form', '--base-units', '--begin-end', '--field-events',
+      '--domain-bind', '--save', '--run-dir', '--no-manifest', '--server-dir', '--client-dir',
+      '--save-form', '--timestamp-bind', '--new-key-reply', '--overwrite-edited', '--legacy-exit-codes', '--fix-callers',
+      '--from', '--to', '--stats', '--depth', '--unit', '--datamodule',
+      '--dry-run', '--unit-file', '--tests-dir', '--project-dfms', '--dataset', '--direction',
+      '--form', '--view', '--kinds', '--event-sides', '--include-edited', '--safe-path',
+      '--rename', '--order', '--hook', '--backup-dir', '--backup-name', '--verify',
+      '--to-bytetag', '--map', '--event', '--from-column', '--to-column', '--list',
+      '--keep', '--set', '--derive', '--mode', '--impl', '--tables',
+      '--field', '--server-unit', '--explain', '--fail-on', '--size', '--source',
+      '--seed-dir', '--plan-dir', '--target', '--for-swap', '--backup-manifest', '--discard',
+      '--via-modules', '--phase', '--constraints-late', '--none-record', '--to-server', '--targets',
+      '--server-project', '--before', '--after', '--run', '--names', '--columns',
+      '--property', '--only-status', '--include-agree', '--absent-votes', '--per-field'];
   if pName = 'report' then
     Result := ['--db', '--limit', '--format', '--json', '--output', '--render'];
   if pName = 'resolve-dbs' then
@@ -3917,7 +3919,7 @@ begin
       '--format'];
   if pName = 'safe-delete' then
     Result := ['--preview-json', '--name', '--json', '--apply', '--no-backup', '--project',
-      '--no-compile-gate', '--rsvars', '--build-timeout', '--db'];
+      '--no-compile-gate', '--rsvars', '--build-timeout', '--build-in-project', '--db'];
   if pName = 'sbom' then
     Result := ['--project', '--output', '--exe', '--app-version', '--db', '--library-db',
       '--catalogue', '--map', '--bsi', '--creator', '--creator-email', '--vex',
@@ -3968,8 +3970,8 @@ begin
     Result := ['--in', '--json'];
   if pName = 'unwith' then
     Result := ['--preview-json', '--db', '--in', '--line', '--plan', '--apply',
-      '--project', '--platform', '--rsvars', '--build-timeout', '--library-db', '--exclude-under',
-      '--no-backup', '--json', '--build-config', '--no-preprocess', '--format'];
+      '--project', '--platform', '--rsvars', '--build-timeout', '--build-in-project', '--library-db',
+      '--exclude-under', '--no-backup', '--json', '--build-config', '--no-preprocess', '--format'];
   if pName = 'usages' then
     Result := ['--name', '--width', '--db', '--depth', '--format', '--json',
       '--dl-only', '--limit', '--rw', '--in', '--library-db', '--no-create',

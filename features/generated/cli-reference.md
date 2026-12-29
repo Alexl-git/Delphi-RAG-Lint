@@ -288,6 +288,7 @@ drag-lint change-signature --name <QName[/N]> [--line <L>] (--add "<decl>=<defau
 | `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
 | `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--format` | `text\|json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 | `--library-db` | `<db>\|none` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 
@@ -652,6 +653,7 @@ drag-lint create-enum-helper --qname <TEnum> [--apply|--json|--no-backup] [--no-
 | `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
 | `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--qname` | `<TEnum>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
 | `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
@@ -689,6 +691,7 @@ drag-lint create-overload --name <QName[/N]> [--line <L>] --signature "<paramete
 | `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
 | `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--library-db` | `<db>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 | `--no-compile-gate` |  | skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build. |  |
 | `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
@@ -728,13 +731,13 @@ drag-lint cycles --db <file.sqlite> [--json] [--edges] [--causes] [--hub] [--pla
 | `--shadow-out` | `<dir>` | folder the shadow copies of the result are written to. |  |
 | `--rsvars` | `<rsvars.bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
 | `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 | `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 | `--render` | `<folder>` | folder the rendered graph (SVG and the dot source) is written to; needs Graphviz. |  |
 | `--library-db` | `<lib.sqlite>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 | `--platform` |  | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--rules-dir` | `<dir>` | folder holding the rule definition files; default: rules\ next to the exe. |  |
-| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--stall-exit-min` | `<minutes>` | stop the run with exit code 4 when it makes no progress for this many minutes; 0 = never. |  |
 | `--ctor-wide` |  | include constructors in the analysis. |  |
 
@@ -797,6 +800,7 @@ drag-lint datamodule report <module> (--db <project.sqlite> | --project <x.dproj
 | `--plan-hash` | `<H>` | the hash of the plan, to stop when it changed. |  |
 | `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
 | `--rsvars` | `<rsvars.bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--platform` | `win32\|win64` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 
 Described in:
@@ -1138,6 +1142,7 @@ drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --proje
 | `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
 | `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--no-compile` |  | do not run the compiler at all; the edit is written unchecked. |  |
 | `--library-db` | `<db>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 | `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
@@ -1166,6 +1171,7 @@ drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--
 | `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
 | `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
 | `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |
@@ -1200,6 +1206,7 @@ drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c
 | `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
 | `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
@@ -1278,6 +1285,7 @@ drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --d
 | `--no-compile-gate` |  | skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
 | `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--quiet` |  | print nothing but errors. |  |
 | `--place` | `library,project,repository` | where a new unit may live: library, project or repository; default: all three are searched. |  |
@@ -1899,6 +1907,7 @@ drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj
 | `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
 | `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--no-compile` |  | do not run the compiler at all; the edit is written unchecked. |  |
 | `--library-db` | `<db>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 | `--format` | `json` | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
@@ -2582,6 +2591,7 @@ drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class
 | `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
 | `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--library-db` | `<L>\|none` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 
 Described in [Move a routine, constant, type or class member](../../docs/wiki/move-member.md).
@@ -2608,6 +2618,7 @@ drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --
 | `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
 | `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--no-compile` |  | do not run the compiler at all; the edit is written unchecked. |  |
 | `--library-db` | `<db>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 | `--show-bound` |  | show the values the parameter is bound to. |  |
@@ -2973,6 +2984,7 @@ drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|
 | `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
 | `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--no-compile` |  | do not run the compiler at all; the edit is written unchecked. |  |
 | `--qname` | `<Foo.TBar.Baz>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
 | `--in` | `<F>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
@@ -3089,6 +3101,7 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
 | `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--code-dir` | `<folder>` | folder the generated source files are written to (and, for an update, read back from). |  |
 | `--library-db` | `<db>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 | `--stream-form` | `<both\|services\|binary>` | 2.7: the stream form of the generated units. binary (the default since 2.10) writes the binary form only: the row classes have no Writer / Reader, the data services send the object with WriteTo / ReadFrom and take their helper routines from uMicFieldHelpers, and nothing needs MStreams. services keeps Writer / Reader in the row classes. both writes the MStreams methods beside the binary form and the data services use them, the default until 2.9. Without the option and without a setting update-orm leaves every existing unit in the form it has and counts the older ones. With --save --apply the value becomes the repository setting stream_form. |  |
@@ -3396,6 +3409,7 @@ drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> - de
 | `--no-compile-gate` |  | skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
 | `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 
 Described in [safe-delete](../../docs/wiki/safe-delete.md).
@@ -3761,6 +3775,7 @@ drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <
 | `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
 | `--build-timeout` | `<s>` | seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit. |  |
+| `--build-in-project` |  | build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay). |  |
 | `--library-db` | `<L>\|none` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 | `--exclude-under` | `<dir>` | skip everything under this folder. |  |
 | `--no-backup` |  | do not keep a .bak copy of a file the command rewrites (use only under version control). |  |

@@ -122,8 +122,8 @@ uses
 
 class procedure TV156OOA1Rules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
-  ADecls.Add(V151Rule(RULE_AMBIGUOUS_UNIT_REFERENCE, 'bug-patterns', 'warning', 'Name declared by two used units: the last one in the uses list wins'));
-  ADecls.Add(V151Rule(RULE_ASSIGNMENT_NARROWS, 'bug-patterns', 'warning', 'Wider integer assigned to a narrower integer variable'));
+  ADecls.Add(V151Rule(RULE_AMBIGUOUS_UNIT_REFERENCE, 'bug-patterns', 'warning', 'Name declared by two used units: the last one in the uses list wins', False));
+  ADecls.Add(V151Rule(RULE_ASSIGNMENT_NARROWS, 'bug-patterns', 'warning', 'Wider integer assigned to a narrower integer variable', False));
 end;
 
 class function TV156OOA1Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;

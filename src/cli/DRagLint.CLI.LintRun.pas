@@ -3296,8 +3296,8 @@ var
 
   { NOISEFIX-167: True when the rule a review-marker-unused hint is about (its message names
     it as `dl:ok marker for "<id>"`) is kept by this run's config. A hint whose rule cannot be
-    read from the message is kept, as before. }
-  function MarkerRuleKeptByRun(const AMsg: string): Boolean;
+    read from the message is kept, as before. AOffByDefaultOnly: only a rule that is OFF by default counts as not kept. }
+  function MarkerRuleKeptByRun(const AMsg: string; AOffByDefaultOnly: Boolean): Boolean;
   begin
     Result:= True;
     var P1: Integer:= Pos('"', AMsg);
@@ -3306,7 +3306,7 @@ var
     if P2 <= P1 + 1 then Exit;
     var MRule: string:= Copy(AMsg, P1 + 1, P2 - P1 - 1);
     var MDefDis: Boolean:= MatchText(MRule, ADefaultDisabled) and not GRunTargetGate.ForcesOn(MRule);
-    Result:= Cfg.ShouldKeep(MRule, MDefDis);
+    Result:= (AOffByDefaultOnly and not MDefDis) or Cfg.ShouldKeep(MRule, MDefDis);
   end;
 
   { team-export: the run goes into a bundle instead of a report. An accepted finding counts under the same filter as an open one. }
@@ -3557,7 +3557,10 @@ begin
         enabled, or --disable'd / config-disabled) cannot be judged unused -- the rule's
         findings never reached the marker check. Noise audit: 19 of 20 sampled ORM3 / DL
         review-marker-unused findings were such markers (undecidable). }
-      if SameText(F.RuleId, 'review-marker-unused') and not MarkerRuleKeptByRun(F.Message) then Continue;
+      if SameText(F.RuleId, 'review-marker-unused') and not MarkerRuleKeptByRun(F.Message, {AOffByDefaultOnly=}False) then Continue;
+      { 2.12: nor is a stale mark of a rule that is OFF by default reported: its finding is not shown, so there is nothing to
+        review again. A rule switched off by hand (--disable) keeps the verdict on its marks, as before. }
+      if SameText(F.RuleId, 'review-marker-stale') and not MarkerRuleKeptByRun(F.Message, {AOffByDefaultOnly=}True) then Continue;
       if SameText(F.RuleId, RULE_MARKER_REMEASURED) then Inc(RemeasuredSeen);
       IsDefDis:= False;
       for DId in ADefaultDisabled do
@@ -4645,7 +4648,7 @@ const
     id ships OFF and runs on this verb when --rule names it or the config / --enable turns it on (1.61).
     DLTester DLT.T4ds2.LintFileDiscardedEffectFree. }
   DFM_LOAD_RULES: array[0..1] of string = ('dfm-invalid-property-value', 'dfm-class-not-component');  { 2.7: gated, OFF }
-  LINT_FILE_OPTIN_ON: array[0..4] of string = ('discarded-effect-free-result', 'upcast-then-downcast', 'with-on-temporary', 'argument-narrows', 'redundant-cast');
+  LINT_FILE_OPTIN_ON: array[0..2] of string = ('discarded-effect-free-result', 'upcast-then-downcast', 'with-on-temporary'); { argument-narrows and redundant-cast are OFF since 2.12 }
   { The store rules of lane B-EFFECT and 1.42 (DRagLint.Lint.EffectRules). Only side-effect-in-short-circuit ships OFF (1.43, owner Q3); the loops below pass that per id. }
   LANE_BEFFECT_RULES: array[0..3] of string = (
     'side-effect-in-short-circuit', 'property-getter-with-effect', 'ui-access-in-thread-transitive',
@@ -4659,7 +4662,7 @@ const
     local-field-prefix and TDeadCodeChecker emits doc-orphan-block, so
     `lint <file> --rule <either>` answered 0. Pinned against the checkers'
     sources by DLTester DLT.T4ds3.LintRuleNarrowsCheckers, like the lists above. }
-  LINT_GATE_WITH_HIDING: array[0..1] of string = ('with-hides-outer-symbol', 'enum-read-inside-with');
+  LINT_GATE_WITH_HIDING: array[0..2] of string = ('with-hides-outer-symbol', 'enum-read-inside-with', 'with-takes-newer-member');
   LINT_GATE_ROUTINE_METRICS: array[0..3] of string = (
     'too-many-parameters', 'too-many-locals', 'method-too-long', 'deep-nesting');
   LINT_GATE_FORMAT_CALL: array[0..2] of string = ('format-argument-count', 'format-specifier-type-mismatch', 'format-specifier-invalid');
@@ -6556,7 +6559,7 @@ begin
         property-accessor-name (1.67 L5-LINTFIX: a library ancestor's virtual Get/Set<Prop>) and
         hides-ancestor-virtual (1.68 FP168-MISC ORM3S-17: the same library ancestor walk). }
       if (FlowStore <> nil) and  // dl:ok boolean-expression-complexity@1c27 -- REVIEWED 2026-12-10 FP168-MISC-A: one OR per independent checker family that reads the library store (hides-ancestor-virtual joins property-accessor-name); naming each sub-expression would only restate the rule list
-         (LintRuleWants(GateRule, ['with-hides-outer-symbol', 'enum-read-inside-with', 'property-accessor-name', 'hides-ancestor-virtual'])
+         (LintRuleWants(GateRule, LINT_GATE_WITH_HIDING) or LintRuleWants(GateRule, ['property-accessor-name', 'hides-ancestor-virtual'])
           or LintRuleWants(GateRule, LINT_GATE_FLOW) or LintRuleWants(GateRule, LINT_GATE_PROJECT_RULES)
           or LintRuleWants(GateRule, ['type-name-prefix', 'param-name-prefix', MISSING_USES_RULE])
           or LintRuleWants(GateRule, LINT_GATE_TYPE_AWARE) or LintRuleWants(GateRule, LINT_GATE_DEAD_CODE)
@@ -7520,7 +7523,7 @@ const
   { FED: the collector runs without the library, but every subject only the library can classify (a form that
     descends from TdxRibbonForm, a library ancestor's member, a library global) is unknown to it, so its 0 is not
     "none found": datamodule-form-global gave 0 for 75 on a Loader2025 copy (lane DMGLOBAL). }
-  LIBRARY_FED_RULES: array[0..38] of string = (
+  LIBRARY_FED_RULES: array[0..39] of string = (
     'global-only-uses-edge', 'dfm-property-not-declared', 'dfm-invalid-property-value', 'dfm-class-not-component', 'read-never-assigned', 'heavy-initialization',
     'global-set-in-initialization-never-freed', 'datamodule-form-global', 'parameter-type-too-wide',
     'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted',
@@ -7532,7 +7535,7 @@ const
     'unused-unit-in-uses', 'unit-missing-from-uses', 'dataset-open-without-close',
     'explicit-default-property-reference', 'taint-path-traversal',
     { 2.10, measured the same way on five code bases }
-    'object-leak', 'maybe-object-leak', 'with-hides-outer-symbol', 'noreturn-contract', 'hides-ancestor-virtual', 'control-fixed-bounds',
+    'object-leak', 'maybe-object-leak', 'with-hides-outer-symbol', 'with-takes-newer-member', 'noreturn-contract', 'hides-ancestor-virtual', 'control-fixed-bounds',
     'component-missing-free-notification', 'override-only-inherited');
 
 type
@@ -8415,17 +8418,14 @@ begin
     client), and the post-hoc config filter downstream would have hidden that
     cost perfectly: the report stays correct, it just quietly costs a second.
 
-    NOTE the second argument flipped to False on 2026-08-30. This list used to
-    be "the off-by-default expensive rules"; both members are now ON by
-    default (owner's ruling -- every rule on unless it would flood), so the
-    gate's job changed from "opt in" to "let a user's explicit disable still
-    skip the expensive scan". Cost and default state are INDEPENDENT axes, and
-    conflating them is what would put an expensive rule back behind an opt-in
-    nobody sets. }
+    The second argument is the DEFAULT of the rule: True = off unless the run,
+    the settings file or a profile switches it on (global-only-uses-edge since
+    2.8, uses-global-census since 2.12), False = on unless switched off. Cost
+    and default state are INDEPENDENT axes. }
   Result:= nil;
   if ACfg.ShouldKeep('global-only-uses-edge', True) then
     Result:= Result + ['global-only-uses-edge'];
-  if ACfg.ShouldKeep('uses-global-census', False) then
+  if ACfg.ShouldKeep('uses-global-census', {ADefaultDisabled=}True) then
     Result:= Result + ['uses-global-census'];
   { R1. WITHOUT THIS LINE THE RULE IS UNREACHABLE, not merely off: the gate in
     TProjectLintRules.Run requires OptedIn, this list is the only thing that
@@ -10307,7 +10307,7 @@ begin
     var OptIn2: TArray<string>:= nil;
     if LoadLintConfig(AArgs).ShouldKeep('global-only-uses-edge', True) then
       OptIn2:= OptIn2 + ['global-only-uses-edge'];
-    if LoadLintConfig(AArgs).ShouldKeep('uses-global-census', False) then
+    if LoadLintConfig(AArgs).ShouldKeep('uses-global-census', {ADefaultDisabled=}True) then
       OptIn2:= OptIn2 + ['uses-global-census'];
     if LoadLintConfig(AArgs).ShouldKeep('dfm-property-not-declared', {ADefaultDisabled=}False) then
       OptIn2:= OptIn2 + ['dfm-property-not-declared'];

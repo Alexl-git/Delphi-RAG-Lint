@@ -78,7 +78,7 @@ autotest__run_v167_RCF3	R legacy-initialization-section-good.pas empty-declarati
 autotest__run_v167_RCF3	R legacy-initialization-section-good.pas legacy-initialization-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
 autotest__run_v167_RCF3	R legacy-initialization-section-good.pas uses-not-alphabetical: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
 autotest__run_v167_RCF3	R legacy-initialization-section-good.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
-autotest__run_v167_RCF3	consecutive-declaration-section A rules --json fixable=true, default_enabled=true	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	consecutive-declaration-section A rules --json fixable=true, default_enabled=false	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
 autotest__run_v167_RCF3	consecutive-declaration-section A fix_manual_only=False	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
 autotest__run_v167_RCF3	consecutive-declaration-section B before.pas fires 6	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
 autotest__run_v167_RCF3	consecutive-declaration-section B before.pas fires 6 without --enable (ON by default since 1.67)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check

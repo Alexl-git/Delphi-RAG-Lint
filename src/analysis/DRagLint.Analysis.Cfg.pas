@@ -47,6 +47,7 @@ type
   TCfgForVar = record
     VarName  : string;
     FollowIdx: Integer;
+    Loop     : TTSNode;
   end;
 
   /// <summary>A maximal run of simple items with a single entry and single
@@ -182,6 +183,8 @@ type
     /// exhaustive, so the selector-matches-nothing edge to the join is not emitted. Rule parameter
     /// case-else-assumed-exhaustive; set once by TCfgBuilder.Build.</summary>
     CaseElseExhaustive: Boolean;  // dl:ok public-field@547f -- same record-style public state as PruneConstLoops; set once by TCfgBuilder.Build
+    /// <summary>True: of `with A, B do` only the first target is an item, the graph of 2.11. Set once by TCfgBuilder.Build.</summary>
+    FirstWithTargetOnly: Boolean;  // dl:ok public-field@30f8 -- same record-style public state as PruneConstLoops; set once by TCfgBuilder.Build
     PruneConstLoops: Boolean;  // dl:ok public-field@22e9 -- same record-style public state as Src/Skipped/ForVars; set once by TCfgBuilder.Build
     /// <summary><!-- drag-lint:auto sum -->TCfg</summary>
     /// <remarks>
@@ -293,6 +296,8 @@ type
     /// <param name="ACaseElseExhaustive">True: a case without else gets no selector-matches-nothing edge (see TCfg.CaseElseExhaustive). Default False.</param>
     /// <param name="ANoReturnCall">Optional oracle for calls that never return (the stored
     /// noreturn fact of the index, see DRagLint.V156.FACTA.Support.TNoReturnFacts); nil = none.</param>
+    /// <param name="AFirstWithTargetOnly">True: of <c>with A, B do</c> only the first target is in the graph. The two callers that write index rows
+    /// pass True, so their rows stay those of 2.11 until the extractor version is raised. Default False: every target.</param>
     /// <returns><!-- drag-lint:auto -->TCfg -- Observed: TCfg.Create.</returns>
     /// <remarks>
     /// <para>1.56 FA-1 (G-13): with ANoReturnCall given, a call statement the oracle answers
@@ -315,7 +320,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Build(const AProc: TTSNode; const ASrc: TBytes; APruneConstLoops: Boolean = False;
-      const ANoReturnCall: TCfgNoReturnCall = nil; ACaseElseExhaustive: Boolean = False): TCfg;
+      const ANoReturnCall: TCfgNoReturnCall = nil; ACaseElseExhaustive: Boolean = False; AFirstWithTargetOnly: Boolean = False): TCfg;
   end;
 
 /// <summary>Collect every `defProc` node anywhere under ARoot.</summary>
@@ -1298,6 +1303,7 @@ begin
     begin
       Rec.VarName := LowerText(StartN.ChildByField('lhs'), Cfg.Src);
       Rec.FollowIdx := FollowIdx;
+      Rec.Loop      := ANode;
       if Rec.VarName <> '' then Cfg.ForVars.Add(Rec);
     end;
     Exit(FollowIdx);
@@ -1571,11 +1577,18 @@ begin
   { ----- with ----- }
   if K = 'with' then
   begin
-    EntityN := ANode.ChildByField('entity');
-    if not EntityN.IsNull then Cfg.Blocks[ACur].AddItem(EntityN, WithDepth > 0, True);
+    { 2.12: `with A, B do` is one node with a field for each target; ChildByField gives the first one only }
+    var WithBody: TTSNode := ANode.ChildByField('body');
+    for var WithIx: Integer := 0 to ANode.NamedChildCount - 1 do
+    begin
+      EntityN := ANode.NamedChild(WithIx);
+      if (EntityN = WithBody) or EntityN.NodeType.StartsWith('k') or (EntityN.NodeType = 'comment') then Continue;
+      Cfg.Blocks[ACur].AddItem(EntityN, WithDepth > 0, True);
+      if Cfg.FirstWithTargetOnly then Break;
+    end;
     Inc(WithDepth);
     try
-      Result := EmitStmt(ACur, ANode.ChildByField('body'));
+      Result := EmitStmt(ACur, WithBody);
     finally
       Dec(WithDepth);
     end;
@@ -1655,7 +1668,7 @@ end;
 { TCfgBuilder }
 
 class function TCfgBuilder.Build(const AProc: TTSNode; const ASrc: TBytes; APruneConstLoops: Boolean;
-  const ANoReturnCall: TCfgNoReturnCall; ACaseElseExhaustive: Boolean): TCfg;
+  const ANoReturnCall: TCfgNoReturnCall; ACaseElseExhaustive, AFirstWithTargetOnly: Boolean): TCfg;
 var
   St: TBuilderState;
   Body: TTSNode;
@@ -1666,6 +1679,7 @@ begin
   Result.Src := ASrc;
   Result.PruneConstLoops := APruneConstLoops;
   Result.CaseElseExhaustive := ACaseElseExhaustive;
+  Result.FirstWithTargetOnly := AFirstWithTargetOnly;
   if AProc.IsNull then Exit;
   { 1.52 EXTGAPS: a program's MAIN BLOCK (`begin ... end.` of a .dpr) is its own body -- the
     data_flows pass hands the block node itself; every other caller hands a defProc. }

@@ -63,7 +63,7 @@ const
   RX_LINK     = '\{\$R(?:ESOURCE)?\s+[^}]*\.(?:dfm|fmx)\b';
   RX_ROOT     = '^\s*(?:object|inherited)\s+(\w+)\s*:\s*\w+';
   RX_MEMBER   = '<DCCReference\s+Include="([^"]+)"\s*(?:/>|>(.*?)</DCCReference>)';
-  FORM_ELEMENT = '<Form>';
+  RX_FORM_ELEMENT = '<Form>\s*[\w&]'; { a name; the IDE also writes a comment or directive behind the file name there: <Form>$ENDIF</Form> }
   WORD_USES   = 'uses';
   WORD_CONTAINS = 'contains';
   WORD_IN     = 'in';
@@ -198,11 +198,12 @@ end;
 function ReadMembers(const ADproj: string): TDictionary<string, Boolean>;
 begin
   Result:= TDictionary<string, Boolean>.Create;
+  var LForm: TRegEx:= TRegEx.Create(RX_FORM_ELEMENT, [roIgnoreCase]);
   for var LMatch: TMatch in TRegEx.Matches(ReadText(ADproj), RX_MEMBER, [roIgnoreCase, roSingleLine]) do
   begin
     var LFile: string:= TPath.Combine(ExtractFilePath(ADproj), LMatch.Groups[1].Value);
     if TPath.HasValidPathChars(LFile, False) then
-      Result.AddOrSetValue(ExpandFileName(LFile).ToLower, (LMatch.Groups.Count > 2) and ContainsText(LMatch.Groups[2].Value, FORM_ELEMENT));
+      Result.AddOrSetValue(ExpandFileName(LFile).ToLower, (LMatch.Groups.Count > 2) and LForm.IsMatch(LMatch.Groups[2].Value));
   end;
 end;
 

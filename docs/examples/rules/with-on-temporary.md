@@ -1,7 +1,6 @@
 ---
 rule: with-on-temporary
 scope: project
-also: with-statement
 ---
 
 # with-on-temporary

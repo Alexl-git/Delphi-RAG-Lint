@@ -32,11 +32,22 @@ risky fixer (`lint --fix --fix-rule stream-position-not-reset`).
 | `di-per-thread-in-task` | dependency-injection | warning | ON | project | a Resolve of a singleton-per-thread interface inside a TTask.Run / Future / CreateAnonymousThread / TParallel.For closure |
 | `di-registered-never-resolved` | dependency-injection | hint | OFF | project | a registration nothing resolves or injects (silent with a generic Resolve&lt;I&gt;) |
 | `nested-try-depth` | complexity | hint | ON | file | the 4th nested try |
-| `unused-label` | dead-code | hint | ON | file | a label no goto jumps to |
-| `negated-condition-with-else` | style | hint | ON | file | `if not X then A else B` with one plain negation and a non-if else |
+| `unused-label` | dead-code | hint | ON | file | a label no goto jumps to. Since 2.12 a `goto` in a conditional branch that this build leaves out counts, too |
+| `negated-condition-with-else` | style | hint | OFF since 2.12 | file | `if not X then A else B` with one plain negation and a non-if else |
 | `rsa-key-too-short` | security | warning | ON | file | an RSA key size below 2048 (CWE-326) |
 | `fixed-cipher-iv` | security | warning | ON | file | a constant initialisation vector (CWE-329) |
 | `cookie-without-secure` | security | warning | ON | file | a cookie created without Secure / HttpOnly (CWE-614, CWE-1004); a cookie that a client received (`AddServerCookie`) is not one |
+
+`negated-condition-with-else` has an autofix since 2.12: `if not C then A else B` becomes `if C then B else A`. A branch moves with
+its comments, the semicolon stays at the end, `not (A and B)` loses its parentheses, and of `not not C` only the two words go. All
+statements of a file are rewritten in one run, also one inside another. The fix is certain where the condition is a Boolean
+([autofix tiers](autofix-tiers.md)); for a Variant it needs `--fix-rule negated-condition-with-else`. Not fixed, with the reason on stderr:
+
+- `not` covers only the left operand (`not A = B`);
+- a compiler directive in the statement, or an empty branch;
+- a comment whose branch is not clear: on a line of its own before `else`, or behind the `end` before it;
+- the else branch ends in an `if` without `else`: the `else` would belong to that one;
+- a branch that starts with a label.
 
 The two DI rules are also on the [di-container-rules](di-container-rules.md) page. Measured on copies
 of a large application's server and client indexes: the ON rules found 0.

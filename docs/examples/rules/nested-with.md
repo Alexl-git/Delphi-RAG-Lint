@@ -1,6 +1,5 @@
 ---
 rule: nested-with
-also: with-statement
 ---
 
 # nested-with

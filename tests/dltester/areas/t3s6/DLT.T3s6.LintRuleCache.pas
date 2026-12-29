@@ -456,7 +456,7 @@ begin
           var Src: TArray<string>:= RtsSrc.Replace(#10, #13#10).Split([#13#10]);
           Src[RtsLine - 1]:= Src[RtsLine - 1] + '  // dl:ok repeated-type-switch -- fixture';
           Fx.Put('proj\uRts.pas', string.Join(#10, Src));
-          var Probe: TRcRun:= Rc.LintOne('uRts.pas', []);
+          var Probe: TRcRun:= Rc.LintOne('uRts.pas', ['--enable', 'repeated-type-switch']);  { a mark of a rule that is off is not judged (2.12) }
           var Msgs: string:= '';
           for var R: TRcRow in Probe.Rows do
             if R.Rule.StartsWith('review-marker-') then

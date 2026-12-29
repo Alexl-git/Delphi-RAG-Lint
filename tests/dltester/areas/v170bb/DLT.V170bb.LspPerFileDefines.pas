@@ -335,6 +335,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('v170bbpfd');
   TS4.SetEnv('DRAGLINT_CONTEXT_DEFAULTS', Fx.P('no-defaults.json'));
   try
+    Fx.Put('drag-lint-lint.json', '{ "enabled": ["with-statement"] }'); { OFF by default since 2.12 }
     var Proj: string:= Fx.P('proj');
     TDirectory.CreateDirectory(TPath.Combine(Proj, '_D-RAG'));
     TDirectory.CreateDirectory(Fx.P('other'));
