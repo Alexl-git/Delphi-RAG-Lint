@@ -432,6 +432,8 @@ function DoPrReport(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.CLI.CodePages,
+  DRagLint.Core.SourcePages,
   DRagLint.Core.DelphiName,
   DRagLint.CLI.JsonAnswers { 2.8 JSON28 },
   DRagLint.CLI.JsonGuard,
@@ -2408,6 +2410,9 @@ type
       the count `sql --json` reports as stale_files); 0 when none changed or the index carries no build stamp. }
     StaleFiles      : Integer;
     Files           : Integer; { 2.8: files in the index, also those that are gone from disk }
+    Pages           : TPageReport; { 2.13: the code pages of its files }
+    PageLines       : TArray<string>; { 2.13, --code-pages: file by file }
+    PageFiles       : TJSONArray; { the same for --json; owned by whoever takes it, nil otherwise }
     IndexRun        : string; { 2.6: why the index is incomplete (an index run that did not finish); '' = it is not }
   end;
 
@@ -2437,7 +2442,7 @@ type
 /// 0.5 s. GH #25 (1.66) adds the freshness probe every reading verb already runs
 /// for its stderr note: one read of the files table and one stat per file row,
 /// still no COUNT over refs or symbols.</remarks>
-function ComputeInfoIndexVerdict(const ADbPath: string): TInfoIndexVerdict;
+function ComputeInfoIndexVerdict(const ADbPath: string; AWithPages, AAsJson: Boolean): TInfoIndexVerdict;  // dl:ok boolean-flag-parameter -- both name an option of the verb
 begin
   Result:= Default(TInfoIndexVerdict);
   Result.Present:= TFile.Exists(ADbPath);
@@ -2468,6 +2473,9 @@ begin
       var Fresh: TFreshnessReport:= ProbeIndexFreshness(St, 0);
       Result.StaleFiles:= if Fresh.Verdict = fvStale then Fresh.Changed else 0;
       Result.Files     := Fresh.Checked + Fresh.Missing;
+      Result.Pages     := ReadPageReport(St, ADbPath, True);
+      if AWithPages and AAsJson then Result.PageFiles:= PageFilesJson(St)
+      else if AWithPages then Result.PageLines:= PageFileLines(St);
       var Marks: TArray<TIndexRunMark>:= ParseIndexRunMarks(St.GetMetaValue(INDEX_RUN_STATE_META_KEY));
       if (Length(Marks) > 0) and not IndexRunIsLive(ADbPath) then
       begin
@@ -2543,6 +2551,12 @@ begin
     Result.Verdict:= 'files-changed';
     Result.Remedy := Format('%s   (%d indexed file(s) changed since the build; an incremental run re-parses only those)',
       [IndexRemedyFor(St, ADbPath, {AResolveOnly=}False), Result.StaleFiles]);
+  end
+  else if Result.Pages.Owed > 0 then
+  begin
+    Result.Verdict:= 'reparse-owed';
+    Result.Remedy := Format('%s   (%d file(s) are read in another code page now; an incremental run re-parses only those)',
+      [IndexRemedyFor(St, ADbPath, {AResolveOnly=}False), Result.Pages.Owed]);
   end
   else
     Result.Verdict:= 'current';
@@ -2723,7 +2737,7 @@ begin
         JRoot.AddPair('indexes', JIdx);
         for var DbP: string in AArgs.DbPaths do
         begin
-          var V: TInfoIndexVerdict:= ComputeInfoIndexVerdict(DbP);
+          var V: TInfoIndexVerdict:= ComputeInfoIndexVerdict(DbP, AArgs.CodePages, True);
           var JOne: TJSONObject:= TJSONObject.Create;
           JIdx.AddElement(JOne);
           JOne.AddPair('path', DbP);
@@ -2745,6 +2759,8 @@ begin
             JOne.AddPair('stale_files', TJSONNumber.Create(V.StaleFiles)); { GH #25: additive, as sql/1 carries it }
             JOne.AddPair('incomplete', TJSONBool.Create(V.IndexRun <> '')); { 2.6: additive }
             if V.IndexRun <> '' then JOne.AddPair('incomplete_reason', V.IndexRun);
+            JOne.AddPair('code_pages', V.Pages.ToJson); { 2.13: additive }
+            if V.PageFiles <> nil then JOne.AddPair('code_page_files', V.PageFiles);
           end;
           JOne.AddPair('verdict', V.Verdict);
           if V.Remedy <> '' then
@@ -2788,11 +2804,13 @@ begin
       dropped the question it was asked. Same routine, same verdict. }
     for var DbP: string in AArgs.DbPaths do
     begin
-      var V: TInfoIndexVerdict:= ComputeInfoIndexVerdict(DbP);
+      var V: TInfoIndexVerdict:= ComputeInfoIndexVerdict(DbP, AArgs.CodePages, False);
       Writeln('index: ', DbP, '  verdict: ', V.Verdict);
       if V.Remedy <> '' then
         Writeln('  remedy: ', V.Remedy);
       if V.IndexRun <> '' then Writeln('  INCOMPLETE: ', V.IndexRun);
+      if V.Pages.Line <> '' then Writeln('  code-pages= ', V.Pages.Line);
+      for var FileLine: string in V.PageLines do Writeln('    ', FileLine);
       if V.LibraryMarker.State <> '' then
         Writeln('  library_resolve: ', V.LibraryMarker.State, '  ', V.LibraryMarker.Reason);
       if V.GrammarDllsDiffer then

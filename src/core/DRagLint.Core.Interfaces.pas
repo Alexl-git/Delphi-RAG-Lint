@@ -6,6 +6,7 @@ uses
   System.SysUtils
   , System.Generics.Collections
   , DRagLint.Core.Model
+  , DRagLint.Core.SourcePages
   , DRagLint.Preprocess.Types
   ;
 
@@ -459,6 +460,16 @@ type
     /// <param name="AFileId">files.id, inside the file's own transaction.</param>
     /// <param name="ADeep">TParseResult.Deep of the parse whose rows are being written.</param>
     procedure RecordFileDepth(AFileId: Int64; ADeep: Boolean);
+    /// <summary>2.13: keeps in which code page the file was read and what decided it.</summary>
+    /// <param name="APage">Path names the row; no row, no effect.</param>
+    procedure RecordFilePage(const APage: TFilePage);
+    /// <summary>2.13: the code page of every indexed file.</summary>
+    /// <param name="ADeclaredOnly">True: only files whose page somebody declared.</param>
+    /// <returns>Without the rows written before 2.13; nil from an index that has no such column yet.</returns>
+    function GetFilePages(ADeclaredOnly: Boolean): TArray<TFilePage>;
+    /// <summary>2.13: tells TSourcePages what this index knows, so every reader of this process sees its files in their pages.</summary>
+    /// <remarks>Done when an index is opened and at the end of an index run.</remarks>
+    procedure PublishSourcePages;
     /// <summary>2.11: True when the stored rows of the file come from a deep scan.</summary>
     /// <param name="AFileId">files.id of a Pascal source.</param>
     /// <returns>What RecordFileDepth kept; for a row written before 2.11, whether the file has a `read` or

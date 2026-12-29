@@ -53,6 +53,8 @@ type
     Aliases: TArray<TPair<string, string>>;
     /// <summary>-E / OutputDir as written; '' = beside the program.</summary>
     OutputFolder: string;
+    /// <summary>--codepage: of the .cfg; 0 = not there.</summary>
+    CodePage: Integer;
     /// <summary>What a reader has to know: which file was used, what differs, which folders do not exist. The first line names the files.</summary>
     Notes: TArray<string>;
     /// <summary>The unit an alias stands for.</summary>
@@ -94,6 +96,7 @@ const
   DOF_COMPILER   = 'compiler';
   DOF_VERSION    = 'fileversion';
   BORLAND_KEY    = '\Software\Borland\Delphi\';
+  CODEPAGE_SWITCH = '--codepage:';
 
 type
   { What one file says, in its own words. }
@@ -101,6 +104,7 @@ type
     FileName: string;
     Units, Includes, Objects, Resources, Defines, Aliases: TArray<string>; { one entry per item of a list }
     OutputFolder: string;
+    CodePage: Integer;
     Version: string; { [FileVersion] Version= of a .dof: '7.0' }
   end;
 
@@ -150,6 +154,7 @@ begin
     begin
       if (Length(Option) < 3) or not CharInSet(Option[1], ['-', '/']) then Continue; // dl:ok magic-literal@e860 -- REVIEWED 2026-12-28 D5PATH312: a sign, a letter and at least one character of value
       var Value: string:= Option.Substring(2);
+      if Option.StartsWith(CODEPAGE_SWITCH, True) then Result.CodePage:= StrToIntDef(Option.Substring(Length(CODEPAGE_SWITCH)), 0);
       case UpCase(Option[2]) of
         'U': Result.Units:= Result.Units + ItemsOf(Value, [LIST_END]);
         'I': Result.Includes:= Result.Includes + ItemsOf(Value, [LIST_END]);
@@ -361,6 +366,7 @@ begin
     AddFolders(Result.ResourceFolders, Source.Resources, Source.FileName, Base, Root);
     AddAliases(Result, Source.Aliases);
     if Result.OutputFolder = '' then Result.OutputFolder:= Source.OutputFolder;
+    if Result.CodePage = 0 then Result.CodePage:= Source.CodePage;
     { Defines choose code, so two lists are never mixed: with a .cfg the .dof has no say. }
     if not (HasCfg and HasDof and (Source.FileName = DofTexts.FileName)) then AddDefines(Result.Defines, Source.Defines);
   end;

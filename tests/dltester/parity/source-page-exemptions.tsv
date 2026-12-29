@@ -2,7 +2,7 @@
 # Read by DLTester area v313codepage (OneDecider). kind<TAB>path below src\<TAB>number of places<TAB>reason. 7-bit ASCII, CRLF.
 # kind = page (TEncoding.ANSI / Default / GetEncoding, TMBCSEncoding, GetACP, CP_ACP, 1252) | nofile (a decoder called without the file).
 # A source file of a project belongs to TSourcePage in DRagLint.Core.Encoding and never in this list.
-page	core\DRagLint.Core.Encoding.pas	6	the decider itself, and the lenient UTF-8 of a file with a stray byte
+page	core\DRagLint.Core.Encoding.pas	7	the decider itself, the list of pages it accepts, and the lenient UTF-8 of a file with a stray byte
 page	core\DRagLint.Core.OutputEncoding.pas	1	the output of a program, lenient UTF-8
 page	cli\DRagLint.CLI.Bookmarks.pas	2	28591 maps every byte to one character and back: the file is cut and joined byte for byte, no letter is read
 page	sql\DRagLint.FieldRepo.DfmReadCalc.pas	1	28591 as above: one character a byte, the offsets are those of the bytes
@@ -42,3 +42,4 @@ nofile	parser\DRagLint.Parser.DFM.pas	1	every caller hands over UTF-8 already
 nofile	refactor\DRagLint.Format.Method.pas	1	stage S2: the formatter request has the file, the answer reader not yet
 nofile	refactor\DRagLint.Refactor.DfmValueEdit.pas	2	stage S3: strings of a binary form
 nofile	refactor\DRagLint.Refactor.DmSplitApply.pas	1	asks only whether the mark is one of UTF-16
+nofile	core\DRagLint.Core.Indexer.pas	2	the text of an include as its host saw it, UTF-8 already

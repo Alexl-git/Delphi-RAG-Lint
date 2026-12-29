@@ -108,7 +108,7 @@ begin
   try
     Result:= TEncoding.UTF8.GetString(Bytes);
   except
-    on EEncodingError do Result:= TSourcePage.Fallback(APath, spfIndex).GetString(Bytes);
+    on EEncodingError do Result:= TSourcePage.Fallback(spfIndex).GetString(Bytes);
   end;
 end;
 

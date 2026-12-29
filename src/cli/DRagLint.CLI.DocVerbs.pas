@@ -1241,6 +1241,11 @@ begin
   begin
     Raw    := TSourceFile.ReadAllBytes(F);
     var Fmt: TTextFileFormat:= TTextFileFormat.Decode(Raw, Text, F);
+    if Fmt.Foreign <> '' then
+    begin
+      Writeln(ErrOutput, F, ': ', Fmt.Foreign);
+      Continue;
+    end;
     if Fmt.Loses then
     begin { a stray byte: the ANSI view keeps every byte }
       Fmt.Encoding:= TSourcePage.Machine;

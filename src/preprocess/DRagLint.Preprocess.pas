@@ -860,7 +860,6 @@ function IncludeBytesUtf8(const ARaw: TBytes; const APath: string): TBytes;
 const
   BOM_UTF8: array[0..2] of Byte = ($EF, $BB, $BF);
 begin
-  if IsValidUtf8(ARaw) then Exit(ARaw);
   Result:= EnsureUtf8Bytes(ARaw, APath);
   if (Length(ARaw) >= Length(BOM_UTF8)) and (ARaw[0] = BOM_UTF8[0]) and (ARaw[1] = BOM_UTF8[1]) and (ARaw[2] = BOM_UTF8[2]) then
     Result:= TBytes.Create(BOM_UTF8[0], BOM_UTF8[1], BOM_UTF8[2]) + Result;

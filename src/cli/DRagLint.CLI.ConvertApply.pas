@@ -488,6 +488,7 @@ begin
       Continue;
     end;
     var Fmt: TTextFileFormat:= TTextFileFormat.Decode(Bytes, OldText, Path);
+    if Fmt.Foreign <> '' then Exit(Format('encoding: %s: %s', [Path, Fmt.Foreign])); { 2.13 }
     if not Fmt.IsAnsi then Continue;
     var Where: string:= '';
     if IsDfm then

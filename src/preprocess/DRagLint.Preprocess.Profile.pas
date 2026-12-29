@@ -348,6 +348,13 @@ function BuiltinsProfile(const APlatform: string): TDefineProfile;
 /// </remarks>
 function LegacyProjectDefines(const AProgramFile: string): TArray<string>;
 
+/// <summary>DCC_CodePage of a project: the page in which its compiler reads ANSI files.</summary>
+/// <param name="AContent">The text of the .dproj.</param>
+/// <param name="APlatform">The platform, Win32 or Win64.</param>
+/// <param name="AConfig">The configuration; the groups it inherits from count too, the last one that sets the value wins.</param>
+/// <returns>The number; 0 when it is not set or is no number.</returns>
+function DprojCodePage(const AContent, APlatform, AConfig: string): Integer;
+
 implementation
 
 uses
@@ -958,6 +965,12 @@ begin
   Result.Defines        := PlatformBuiltins(APlatform);
   Result.NumericDefines := CompilerNumerics;
   Result.Switches       := CompilerDefaultSwitches;
+end;
+
+function DprojCodePage(const AContent, APlatform, AConfig: string): Integer;
+begin
+  var Steps: TArray<TPropertyStep> := PropertySteps(AContent, PlatformGroupSuffix(APlatform), AConfig, 'DCC_CodePage');
+  Result := if Steps = nil then 0 else StrToIntDef(Trim(Steps[High(Steps)].Value), 0);
 end;
 
 function LegacyProjectDefines(const AProgramFile: string): TArray<string>;

@@ -15,6 +15,7 @@ interface
 uses
   System.SysUtils
   , System.Classes
+  , DRagLint.Core.SourcePages
   ;
 
 /// <summary>Returns ABytes as valid UTF-8 for the parse/slice pipeline.</summary>
@@ -206,11 +207,13 @@ type
   TSourcePageFamily = (spfIndex, spfEdit);
 
   /// <summary>What decided the code page of a file.</summary>
-  /// <remarks>spoAscii: no byte above 127, nothing to decide. spoDefault: nothing names a page.</remarks>
-  TSourcePageOrigin = (spoBom, spoAscii, spoUtf8, spoDefault);
+  TSourcePageOrigin = DRagLint.Core.SourcePages.TSourcePageOrigin;
 
   /// <summary>2.13: the code page of a source file. The only place that decides it; every reader and writer of a source asks here.</summary>
-  /// <remarks>No other unit names TEncoding.ANSI, TEncoding.Default or a page number for a source file; DLTester area v313codepage
+  /// <remarks>The order, the first that answers wins: a byte order mark; no byte above 127; source.codePageFiles; valid UTF-8; the CODEPAGE
+  /// directive of Free Pascal; source.codePage or --codepage; DCC_CodePage of the .dproj; --codepage of the .cfg; Windows-1252. A declared page
+  /// 65001 does not count for bytes that are no UTF-8. The writers (spfEdit) do not use declared pages yet: they refuse such a file (WriteRefusal).
+  /// No other unit names TEncoding.ANSI, TEncoding.Default or a page number for a source file; DLTester area v313codepage
   /// checks that. Thread-safe. The encodings it hands out are shared: never free one.</remarks>
   TSourcePage = record
   public
@@ -233,14 +236,41 @@ type
     /// <param name="pFamily">Who asks.</param>
     /// <returns>The answer; its Encoding decodes the bytes behind the mark.</returns>
     class function OfFile(const pPath: string; const pBytes: TBytes; pFamily: TSourcePageFamily): TSourcePage; static;
-    /// <summary>The page of a file whose bytes decide nothing: no mark, no valid UTF-8.</summary>
-    /// <param name="pPath">The file; empty for text that belongs to no file.</param>
+    /// <summary>The page of a file that nothing decides.</summary>
     /// <param name="pFamily">Who asks.</param>
     /// <returns>A shared encoding; never freed by the caller.</returns>
-    class function Fallback(const pPath: string; pFamily: TSourcePageFamily): TEncoding; static;
+    class function Fallback(pFamily: TSourcePageFamily): TEncoding; static;
     /// <summary>The encoding of TextPage.</summary>
     /// <returns>A shared encoding; the standard one of the RTL for UTF-8, UTF-16 and the page of this PC. Never freed by the caller.</returns>
     function Encoding: TEncoding;
+    /// <summary>Decodes a file without a mark. Never fails: a byte that is none of the page becomes U+FFFD.</summary>
+    /// <param name="pBytes">All bytes of the file.</param>
+    /// <param name="pFirstBad">The offset of the first such byte; -1 = every byte is one of the page.</param>
+    /// <returns>The text.</returns>
+    /// <remarks>In a page of one byte a letter every byte is taken as Windows takes it, so nothing is ever bad there.</remarks>
+    function Text(const pBytes: TBytes; out pFirstBad: Integer): string;
+    /// <summary>The page in which the index reads a file that nothing decides.</summary>
+    /// <returns>1252.</returns>
+    class function PageOfNothing: Integer; static;
+    /// <summary>The page the index had for a file before pages were declared and stored: by the bytes, else Windows-1252.</summary>
+    /// <param name="pBytes">The raw bytes.</param>
+    /// <returns>CodePage as OfFile gives it when nothing is declared.</returns>
+    class function PageBefore213(const pBytes: TBytes): Integer; static;
+    /// <summary>Why a writer must leave a file alone: the declared page is not the one the writers use, or the file has bytes of no page.</summary>
+    /// <param name="pPath">The file.</param>
+    /// <param name="pBytes">Its raw bytes.</param>
+    /// <returns>A sentence in plain ASCII with the page, who declared it and what to do; '' = it may be written.</returns>
+    class function WriteRefusal(const pPath: string; const pBytes: TBytes): string; static;
+    /// <summary>The same for new text in a file that is ASCII so far: its letters would get the page of this PC, not the declared one.</summary>
+    /// <param name="pPath">The file.</param>
+    /// <param name="pText">The whole new text.</param>
+    /// <returns>As WriteRefusal; '' for text that stays ASCII.</returns>
+    class function NewTextRefusal(const pPath, pText: string): string; static;
+    /// <summary>True for a page that a source file may be declared in.</summary>
+    /// <param name="pCodePage">The number.</param>
+    /// <returns>True for the ANSI, OEM, ISO 8859 and KOI8-R pages, the four of East Asia and UTF-8, and for any other of one byte a letter
+    /// that gives every byte back. False for a page with shift states (ISO-2022, UTF-7), for UTF-16 and for one Windows does not know.</returns>
+    class function IsAccepted(pCodePage: Integer): Boolean; static;
     /// <summary>The ANSI code page of this PC.</summary>
     /// <returns>TEncoding.ANSI, or the page a test put in its place (SetMachinePage). Never freed by the caller.</returns>
     class function Machine: TEncoding; static;
@@ -432,6 +462,7 @@ uses
   System.Character,
   System.Hash,
   System.Generics.Collections,
+  Winapi.Windows,
   DRagLint.Core.FormText;  // dl:ok circular-uses@71fd -- binary form files are turned into text by FormText, which reads its files through this unit; the use stays in the implementation
 
 const
@@ -524,7 +555,7 @@ begin
     SetLength(Result, N - 3);
     if N - 3 > 0 then Move(ABytes[3], Result[0], N - 3);
     { A BOM file can still carry a stray ANSI byte (B07): fall back to CP1252 for the remainder. }
-    if not IsValidUtf8(Result) then Result:= TEncoding.UTF8.GetBytes(TSourcePage.Fallback(APath, spfIndex).GetString(Result));
+    if not IsValidUtf8(Result) then Result:= TEncoding.UTF8.GetBytes(TSourcePage.Fallback(spfIndex).GetString(Result));
     Exit;
   end;
 
@@ -542,12 +573,11 @@ begin
     Exit(TEncoding.UTF8.GetBytes(S));
   end;
 
-  { No BOM: if the bytes are already valid UTF-8, pass them through unchanged
-    (this is the pure-ASCII fast path -- ASCII is valid UTF-8). }
-  if IsValidUtf8(ABytes) then Exit(ABytes);
-
-  { Otherwise ANSI in the page of the file: transcode to UTF-8. }
-  Result:= TEncoding.UTF8.GetBytes(TSourcePage.OfFile(APath, ABytes, spfIndex).Encoding.GetString(ABytes));
+  { No BOM: bytes that are UTF-8 pass unchanged (ASCII is UTF-8 too), the others are ANSI in the page of the file. }
+  var Page: TSourcePage:= TSourcePage.OfFile(APath, ABytes, spfIndex);
+  if Page.Origin in [spoAscii, spoUtf8] then Exit(ABytes);
+  var FirstBad: Integer;
+  Result:= TEncoding.UTF8.GetBytes(Page.Text(ABytes, FirstBad));
 end;
 
 function Utf8ByteColToCharCol(const ASource: TBytes; AByteOffset, AByteColumn: Cardinal): Integer;
@@ -723,38 +753,184 @@ begin
   GMachine:= pCodePage;
 end;
 
-class function TSourcePage.Fallback(const pPath: string; pFamily: TSourcePageFamily): TEncoding;
+class function TSourcePage.Fallback(pFamily: TSourcePageFamily): TEncoding;
 begin
   Result:= if pFamily = spfIndex then Shared(CP_ANSI_LATIN) else Machine;
 end;
 
-class function TSourcePage.OfFile(const pPath: string; const pBytes: TBytes; pFamily: TSourcePageFamily): TSourcePage;
+{ The CODEPAGE directive of Free Pascal before the first line that is not ASCII; 0 = none. UTF8 counts as none: these bytes are no UTF-8. }
+function DirectivePage(const pBytes: TBytes): Integer;
+const
+  HEAD_BYTES = 4096; { the directive stands above the unit's first section }
+  WORD_START: array[0..1] of string = ('{$codepage ', '(*$codepage ');
+  WINDOWS_PREFIX = 'cp';
 begin
-  var Marked: TEncoding:= nil; { nil = look for a mark }
-  Result.BomSize:= TEncoding.GetBufferEncoding(pBytes, Marked, TEncoding.ASCII);
-  if Result.BomSize > 0 then
+  Result:= 0;
+  var Size: Integer:= 0;
+  while (Size < Length(pBytes)) and (Size < HEAD_BYTES) and (pBytes[Size] <= MAX_ASCII_BYTE) do Inc(Size);
+  var Head: string:= TEncoding.ASCII.GetString(pBytes, 0, Size).ToLower;
+  for var Start: string in WORD_START do
   begin
-    Result.Origin  := spoBom;
-    Result.CodePage:= Marked.CodePage;
-    Result.TextPage:= Result.CodePage;
+    var At: Integer:= Head.IndexOf(Start);
+    if At < 0 then Continue;
+    var Name: string:= Head.Substring(At + Start.Length).TrimLeft;
+    if Name.StartsWith(WINDOWS_PREFIX) then Name:= Name.Substring(WINDOWS_PREFIX.Length);
+    var Digits: Integer:= 0;
+    while (Digits < Name.Length) and CharInSet(Name.Chars[Digits], ['0'..'9']) do Inc(Digits);
+    Result:= StrToIntDef(Name.Substring(0, Digits), 0);
+    if (Result = CP_UTF8) or not TSourcePage.IsAccepted(Result) then Result:= 0;
     Exit;
-  end;
-  Result.TextPage:= Fallback(pPath, pFamily).CodePage;
-  Result.CodePage:= Result.TextPage;
-  Result.Origin  := spoDefault;
-  if not HasHighByte(pBytes) then
-  begin
-    Result.Origin  := spoAscii;
-    Result.CodePage:= 0;
-  end
-  else if IsValidUtf8(pBytes) then
-  begin
-    Result.Origin  := spoUtf8;
-    Result.CodePage:= CP_UTF8;
-    Result.TextPage:= CP_UTF8;
   end;
 end;
 
+class function TSourcePage.OfFile(const pPath: string; const pBytes: TBytes; pFamily: TSourcePageFamily): TSourcePage;
+
+  function Answer(var pResult: TSourcePage; pPage, pTextPage: Integer; pOrigin: TSourcePageOrigin): TSourcePage;
+  begin
+    pResult.CodePage:= pPage;
+    pResult.TextPage:= pTextPage;
+    pResult.Origin  := pOrigin;
+    Result:= pResult;
+  end;
+
+begin
+  var Marked: TEncoding:= nil; { nil = look for a mark }
+  Result.BomSize:= TEncoding.GetBufferEncoding(pBytes, Marked, TEncoding.ASCII);
+  if Result.BomSize > 0 then Exit(Answer(Result, Marked.CodePage, Marked.CodePage, spoBom));
+  var Undecided: Integer:= Fallback(pFamily).CodePage;
+  if not HasHighByte(pBytes) then Exit(Answer(Result, 0, Undecided, spoAscii));
+  var Declared: TDeclaredPage;
+  Declared.Page  := 0;
+  Declared.Origin:= spoDefault;
+  if pFamily = spfIndex then Declared:= TSourcePages.DeclaredFor(pPath); { the writers follow in S2 of the design; until then WriteRefusal }
+  if (Declared.Origin = spoFileSetting) and (Declared.Page <> CP_UTF8) then Exit(Answer(Result, Declared.Page, Declared.Page, spoFileSetting));
+  if IsValidUtf8(pBytes) then Exit(Answer(Result, CP_UTF8, CP_UTF8, spoUtf8));
+  var Directive: Integer:= if pFamily = spfIndex then DirectivePage(pBytes) else 0;
+  if Directive <> 0 then Exit(Answer(Result, Directive, Directive, spoDirective));
+  if (Declared.Page <> 0) and (Declared.Page <> CP_UTF8) then Exit(Answer(Result, Declared.Page, Declared.Page, Declared.Origin));
+  Result:= Answer(Result, Undecided, Undecided, spoDefault);
+end;
+
+class function TSourcePage.PageOfNothing: Integer;
+begin
+  Result:= CP_ANSI_LATIN;
+end;
+
+class function TSourcePage.PageBefore213(const pBytes: TBytes): Integer;
+begin
+  Result:= OfFile('', pBytes, spfEdit).CodePage;
+  if (Result <> 0) and (Result <> CP_UTF8) and (Result <> CP_UTF16) and (Result <> CP_UTF16_BE) then Result:= CP_ANSI_LATIN;
+end;
+
+{ A page with two bytes for some letters. }
+function HasPairs(pCodePage: Integer): Boolean;
+begin
+  var Info: TCPInfo;
+  Result:= GetCPInfo(pCodePage, Info) and (Info.MaxCharSize > 1) and (pCodePage <> CP_UTF8);
+end;
+
+{ Decodes a part strictly; '' when a byte of it is none of the page. }
+function StrictText(pCodePage: Integer; const pBytes: TBytes; pStart, pCount: Integer): string;
+begin
+  Result:= '';
+  if pCount = 0 then Exit;
+  var Size: Integer:= MultiByteToWideChar(pCodePage, MB_ERR_INVALID_CHARS, @pBytes[pStart], pCount, nil, 0);
+  if Size = 0 then Exit;
+  SetLength(Result, Size);
+  MultiByteToWideChar(pCodePage, MB_ERR_INVALID_CHARS, @pBytes[pStart], pCount, PChar(Result), Size);
+end;
+
+function TSourcePage.Text(const pBytes: TBytes; out pFirstBad: Integer): string;
+const
+  REPLACEMENT = #$FFFD;
+  PAIR = 2;
+begin
+  pFirstBad:= -1;
+  if not HasPairs(TextPage) then Exit(Encoding.GetString(pBytes));
+  Result:= StrictText(TextPage, pBytes, 0, Length(pBytes));
+  if (Result <> '') or (pBytes = nil) then Exit;
+  var Part: TStringBuilder:= TStringBuilder.Create(Length(pBytes));
+  try
+    var I: Integer:= 0;
+    while I < Length(pBytes) do
+    begin
+      var Count: Integer:= if IsDBCSLeadByteEx(TextPage, pBytes[I]) then PAIR else 1;
+      var Letter: string:= if I + Count <= Length(pBytes) then StrictText(TextPage, pBytes, I, Count) else '';
+      if Letter = '' then
+      begin
+        if pFirstBad < 0 then pFirstBad:= I;
+        Letter:= REPLACEMENT;
+        Count := 1; { the byte behind a wrong first one may be a quote or a line end: it is read again }
+      end;
+      Part.Append(Letter);
+      Inc(I, Count);
+    end;
+    Result:= Part.ToString;
+  finally
+    Part.Free;
+  end;
+end;
+
+{ What a refusal says about a page. }
+function DeclaredText(const pPath: string; const pPage: TSourcePage): string;
+begin
+  Result:= Format('%s is in code page %d (%s)', [ExtractFileName(pPath), pPage.TextPage, pPage.Origin.Place]);
+end;
+
+class function TSourcePage.WriteRefusal(const pPath: string; const pBytes: TBytes): string;
+begin
+  Result:= '';
+  if (pPath = '') or not HasHighByte(pBytes) or IsBinaryForm(pBytes) then Exit;
+  var Page: TSourcePage:= OfFile(pPath, pBytes, spfIndex);
+  if not Page.Origin.IsDeclared then Exit;
+  var FirstBad: Integer;
+  Page.Text(pBytes, FirstBad);  // dl:ok function-result-ignored -- only the place of the first bad byte is asked for
+  if FirstBad >= 0 then
+    Exit(Format('%s, and the byte $%.2x at offset %d is none of that page: writing the file would lose it. Nothing is written',
+      [DeclaredText(pPath, Page), pBytes[FirstBad], FirstBad]));
+  var Writer: Integer:= OfFile(pPath, pBytes, spfEdit).TextPage;
+  if Writer <> Page.TextPage then
+    Result:= Format('%s, and this version writes such files only in the code page of Windows, here %d. Nothing is written; change the file in ' +
+      'the editor, or save it as UTF-8 with a byte order mark', [DeclaredText(pPath, Page), Writer]);
+end;
+
+class function TSourcePage.NewTextRefusal(const pPath, pText: string): string;
+begin
+  Result:= '';
+  var IsAscii: Boolean:= True;
+  for var Letter: Char in pText do
+    if Letter > #127 then IsAscii:= False;
+  if IsAscii then Exit;
+  var Declared: TDeclaredPage:= TSourcePages.DeclaredFor(pPath);
+  if (Declared.Page = 0) or (Declared.Page = Integer(Machine.CodePage)) then Exit;
+  Result:= Format('the new text has letters outside ASCII, %s is declared in code page %d (%s), and this version writes such letters only in the ' +
+    'code page of Windows, here %d. Nothing is written', [ExtractFileName(pPath), Declared.Page, Declared.Origin.Place, Machine.CodePage]);
+end;
+
+class function TSourcePage.IsAccepted(pCodePage: Integer): Boolean;
+const
+  KNOWN: array[0..29] of Integer = (437, 850, 866, 874, 932, 936, 949, 950, 1250, 1251, 1252, 1253, 1254, 1255, 1256, 1257, 1258, 20866,  // dl:ok magic-literal -- numbers of Windows code pages
+    28591, 28592, 28593, 28594, 28595, 28596, 28597, 28598, 28599, 28603, 28605, 65001);
+  BYTE_VALUES = 256;
+begin
+  var Info: TCPInfo;
+  if (pCodePage <= 0) or not GetCPInfo(pCodePage, Info) then Exit(False);
+  for var Page: Integer in KNOWN do
+    if Page = pCodePage then Exit(True);
+  if (Info.MaxCharSize <> 1) then Exit(False);
+  var All: TBytes;
+  SetLength(All, BYTE_VALUES);
+  for var I: Integer:= 0 to High(All) do All[I]:= Byte(I);
+  try
+    var Page: TEncoding:= Shared(pCodePage);
+    var Back: TBytes:= Page.GetBytes(Page.GetString(All));
+    Result:= (Length(Back) = BYTE_VALUES) and CompareMem(@All[0], @Back[0], BYTE_VALUES);
+    for var I: Integer:= 0 to MAX_ASCII_BYTE do
+      if Page.GetString(All, I, 1) <> Char(I) then Exit(False); { EBCDIC }
+  except
+    on EEncodingError do Result:= False;
+  end;
+end;
 function TSourcePage.Encoding: TEncoding;
 begin
   Result:= Shared(TextPage);

@@ -13,6 +13,7 @@ uses
   , System.SyncObjs             { 1.71 PARWALK: TEvent }
   , DRagLint.Core    .Model
   , DRagLint.Core    .Interfaces
+  , DRagLint.Core.IndexPages    { 2.13: the code page of each file }
   , DRagLint.Index   .IgnoreFiles
   , DRagLint.Preprocess.Types   { TDefineProfile }
   , TreeSitter                  { 1.56 EXT-S: TTSNode in TRoutineFactsCtx }
@@ -347,6 +348,7 @@ type
         file is reached twice whenever two walked roots overlap. }
       FVisited        : TList<string>                      ;
       FVisitedKeys    : TDictionary<string, Boolean>       ;
+      FPages          : TIndexPages                        ; { 2.13 }
       FReadStamps     : TDictionary<string, TPair<Int64, Int64>>; { lowercased path -> write time and size when this run looked at it; size -1 = not read }
       FDocConfig      : TDocConfig                         ;
       FExcludeRoots   : TList<string>                      ; { v0.42: normalized lowercase, trailing-sep }
@@ -625,6 +627,8 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IsUnderExcludeRoot  (const APath: string): Boolean;
+      { 2.13: made at the first file, when the rule of the run is known. }
+      function IndexPages: TIndexPages;
       { 2.4 IDXFLAGS24: True when SetDepthCheck is on and APath's stored parse has the other depth. }
       function StoredDepthDiffers  (const APath: string): Boolean;
       /// <param name="ADir"><!-- drag-lint:auto type -->const string</param>
@@ -1942,6 +1946,7 @@ begin
   FVisited.Free;
   FVisitedKeys.Free;
   FReadStamps.Free;
+  FreeAndNil(FPages);
   FIntern.Free;
   FParsedPaths.Free;
   FHeld.Free;
@@ -2281,6 +2286,12 @@ end;
 procedure TIndexer.SetForceReparse(AValue: Boolean);
 begin
   FForceReparse:= AValue;
+end;
+
+function TIndexer.IndexPages: TIndexPages;
+begin
+  if FPages = nil then FPages:= TIndexPages.Create(FStore);
+  Result:= FPages;
 end;
 
 procedure TIndexer.SetDepthCheck(AOn, ADeep: Boolean);
@@ -3102,7 +3113,7 @@ begin
   SetLength(Parses, Length(AVars));
   Parses[0]:= AParseRes;
   for var K: Integer:= 1 to High(AVars) do
-    Parses[K]:= ParseInHost(AParser, EnsureUtf8Bytes(AVars[K].Bytes, AFilePath), AFilePath, AHostUnit, AHostSection);
+    Parses[K]:= ParseInHost(AParser, EnsureUtf8Bytes(AVars[K].Bytes), AFilePath, AHostUnit, AHostSection);
   MergeIncVariantParses(Parses, AParseRes);
 end;
 
@@ -3473,6 +3484,7 @@ begin
   var DepthDiffers: Boolean:= StoredDepthDiffers(AFilePath);
   var MaySkip: Boolean:= (not HasIncCtx) and (not DepthDiffers) and ((not FForceReparse) or MayResume);
   if MaySkip
+    and IndexPages.IsSettled(AFilePath) { 2.13 }
     and FStore.FileStampIsCurrent(AFilePath, Mtime, TFile.GetSize(AFilePath))
     and not FStore.IncludeOriginsChanged(AFilePath)
     and not DprojFactsChanged(FStore, AFilePath) then { 2.1 N28: an edit of the .dproj alone }
@@ -3495,6 +3507,7 @@ begin
   // v0.86 encoding fix (changing the sha basis would invalidate every already
   // indexed file's stored sha -> forced mass reindex).
   Sha:= TSourcePage.Stamp(Source);
+  var ReadAsBefore: Boolean:= IndexPages.IsReadAsBefore(AFilePath, Source); { 2.13: always asked, it notes the page to store }
   // v0.4: incremental skip. If the file's already in the DB with the same
   // mtime and sha256, nothing to do - the parser would emit the same
   // symbols. Saves a parse + the per-file transaction.
@@ -3526,12 +3539,14 @@ begin
     up to date as one whose mtime did not. Same guards as above; the stored mtime is
     refreshed so the next run takes the plain path. Cannot change what is extracted. }
   if MaySkip
+    and ReadAsBefore
     and (FStore.FileIsUpToDate(AFilePath, Mtime, Sha) or FStore.FileShaMatches(AFilePath, Sha))
     and not FStore.IncludeOriginsChanged(AFilePath)
     and not DprojFactsChanged(FStore, AFilePath) then { 2.1 N28 }
   begin
     if not FStore.FileIsUpToDate(AFilePath, Mtime, Sha) then FStore.RefreshFileMtime(AFilePath, Mtime);
     FStore.RecordFileSize(AFilePath, Length(Source), StampSettled); { arms the stamp fast path above, once settled }
+    IndexPages.StoreNow(AFilePath);
     Inc(FSkippedUpToDate);
     Exit;
   end;
@@ -3609,7 +3624,7 @@ begin
       (offset identity), so every span is an .inc position; transcoded like the
       raw bytes are when the .inc is not UTF-8. No sites: an .inc is never a
       host, and its nested includes were reported by the host's own run. }
-    ParseBytes:= EnsureUtf8Bytes(AJob.IncVars[0].Bytes, AJob.Path); { the first context; the others below }
+    ParseBytes:= EnsureUtf8Bytes(AJob.IncVars[0].Bytes); { the first context; the others below }
     AOut.Sites  := nil;
   end
   // E-PARITY-GRAPHIFY: Markdown is prose -- an IFDEF directive in it is text, and
@@ -4390,6 +4405,7 @@ begin
         handler that rolls it back. Above the try, a failure left the file's savepoint OPEN and
         shifted every later nesting level of the batch (a file commit then released the batch). }
       FStore.RecordFileSize(AJob.Path, AJob.ReadSize, AJob.StampSettled); { in the file's transaction: the bytes just hashed }
+      IndexPages.StoreNow(AJob.Path);
       if IsDelphiUnitFile(AJob.Path) then FStore.RecordFileDepth(Token.FileId, AFile.Parse.Deep);
       // v0.16: clear stale doc rows for this file before emitting fresh ones
       // (OpenFileTx already cleared refs; symbols are deleted, or under 1.53.0
