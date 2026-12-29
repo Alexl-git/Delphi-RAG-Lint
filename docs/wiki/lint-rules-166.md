@@ -38,6 +38,17 @@ risky fixer (`lint --fix --fix-rule stream-position-not-reset`).
 | `fixed-cipher-iv` | security | warning | ON | file | a constant initialisation vector (CWE-329) |
 | `cookie-without-secure` | security | warning | ON | file | a cookie created without Secure / HttpOnly (CWE-614, CWE-1004); a cookie that a client received (`AddServerCookie`) is not one |
 
+`negated-condition-with-else` has an autofix since 2.12: `if not C then A else B` becomes `if C then B else A`. A branch moves with
+its comments, the semicolon stays at the end, `not (A and B)` loses its parentheses, and of `not not C` only the two words go. All
+statements of a file are rewritten in one run, also one inside another. The fix is certain where the condition is a Boolean
+([autofix tiers](autofix-tiers.md)); for a Variant it needs `--fix-rule negated-condition-with-else`. Not fixed, with the reason on stderr:
+
+- `not` covers only the left operand (`not A = B`);
+- a compiler directive in the statement, or an empty branch;
+- a comment whose branch is not clear: on a line of its own before `else`, or behind the `end` before it;
+- the else branch ends in an `if` without `else`: the `else` would belong to that one;
+- a branch that starts with a label.
+
 The two DI rules are also on the [di-container-rules](di-container-rules.md) page. Measured on copies
 of a large application's server and client indexes: the ON rules found 0.
 

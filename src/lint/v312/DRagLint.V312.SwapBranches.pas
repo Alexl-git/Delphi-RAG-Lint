@@ -219,7 +219,7 @@ begin
   FTargets:= FTargets + [AIf];
 end;
 
-function TBranchSwap.WhyNot(const AIf: TTSNode): string;  // dl:ok too-many-exit-points, cyclomatic-complexity -- REVIEWED 2026-12-28 STYLEFIX312: one guard per shape that stays
+function TBranchSwap.WhyNot(const AIf: TTSNode): string;  // dl:ok too-many-exit-points@6cb1 -- REVIEWED 2026-12-28 STYLEFIX312: one guard per shape that stays
 var
   Nots: Integer;
 begin
@@ -335,7 +335,7 @@ end;
 { the text from AFrom to ATo with the added statements in it rewritten }
 function TBranchSwap.Render(AFrom, ATo: Integer): string;
 begin
-  Result:= '';
+  var Parts: TArray<string>:= nil;
   var At: Integer:= AFrom;
   for var One: TTSNode in FTargets do
   begin
@@ -343,10 +343,10 @@ begin
     if (First < At) or (First >= ATo) then Continue;
     var Stop: Integer;
     var Text: string:= Swapped(One, ATo, Stop);
-    Result:= Result + Part(At, First) + Text;
+    Parts:= Parts + [Part(At, First), Text];
     At:= Stop;
   end;
-  Result:= Result + Part(At, ATo);
+  Result:= string.Join('', Parts) + Part(At, ATo);
 end;
 
 function TBranchSwap.Rows(AFirst, ALast: Integer): TArray<string>;

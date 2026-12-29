@@ -1005,7 +1005,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [exception-text-in-response](rules#exception-text-in-response) -- security, info
 * [exhaustive-enum-case](rules#exhaustive-enum-case) -- bug-patterns, warning
 * [explicit-bitwise-not](rules#explicit-bitwise-not) -- bug-patterns, hint
-* [explicit-default-property-reference](rules#explicit-default-property-reference) -- structure, hint
+* [explicit-default-property-reference](rules#explicit-default-property-reference) -- structure, hint, fixable
 * [explicit-tobject-inheritance](rules#explicit-tobject-inheritance) -- structure, hint, fixable
 * [extract-constant](rules#extract-constant) -- refactoring, hint, fixable
 * [fan-in](rules#fan-in) -- metrics, info
@@ -1237,7 +1237,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [nan-comparison](rules#nan-comparison) -- bug-patterns, warning
 * [nativeint-truncation](rules#nativeint-truncation) -- platform, warning
 * [needless-exit](rules#needless-exit) -- dead-code, hint, fixable
-* [negated-condition-with-else](rules#negated-condition-with-else) -- refactoring, hint
+* [negated-condition-with-else](rules#negated-condition-with-else) -- refactoring, hint, fixable
 * [nested-comment-marker](rules#nested-comment-marker) -- bug-patterns, warning
 * [nested-try-depth](rules#nested-try-depth) -- complexity, hint
 * [nested-try-except](rules#nested-try-except) -- complexity, info

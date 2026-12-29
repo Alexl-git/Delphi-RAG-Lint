@@ -189,21 +189,36 @@ const
   HELPER = '  TLibHelper = class helper for TLibList'#13#10'    function GetMore(I: Integer): Integer;'#13#10 +
     '    property More[I: Integer]: Integer read GetMore; default;'#13#10'  end;';
   HELPER_CODE = 'function TLibHelper.GetMore(I: Integer): Integer;'#13#10'begin'#13#10'  Result:= -I;'#13#10'end;';
+  { two more units of the library: another class of the name, without a default property, and an alias of the same name }
+  OTHER = 'unit OtherLib;'#13#10'interface'#13#10'type'#13#10'  TLibList = class'#13#10'    Count: Integer;'#13#10'  end;'#13#10 +
+    '  TLibList<T> = class'#13#10'    function GetMore(I: Integer): T;'#13#10'    property More[I: Integer]: T read GetMore; default;'#13#10'  end;'#13#10 +
+    '  TLibItems = TLibList<TObject>;'#13#10'implementation'#13#10'function TLibList<T>.GetMore(I: Integer): T;'#13#10'begin'#13#10'  Result:= Default(T);'#13#10 +
+    'end;'#13#10'end.'#13#10;
+  ALIAS = 'unit AliasLib;'#13#10'interface'#13#10'uses ListLib;'#13#10'type'#13#10'  TLibList = ListLib.TLibList;'#13#10'  TLibFlag = AliasFlag.TLibFlag;'#13#10 +
+    'implementation'#13#10'end.'#13#10;
+  { the second function stands in the implementation without its parameters and result, as in Winapi.Windows }
+  FLAG = 'unit AliasFlag;'#13#10'interface'#13#10'type'#13#10'  TLibFlag = LongBool;'#13#10'function LibAsk(A: Integer): TLibFlag;'#13#10 +
+    'function LibApi(A: Integer): TLibFlag; stdcall;'#13#10'implementation'#13#10'function LibApi; external ''api.dll'';'#13#10'function LibAsk(A: Integer): TLibFlag;'#13#10'begin'#13#10'  Result:= A > 0;'#13#10'end;'#13#10'end.'#13#10;
+  ASK_TEXT = 'unit Fixture;'#13#10'interface'#13#10'uses AliasFlag;'#13#10'procedure P;'#13#10'implementation'#13#10'procedure P;'#13#10'begin'#13#10 +
+    '  if not LibAsk(1) then Writeln(1) else Writeln(2);'#13#10'  if not LibApi(1) then Writeln(3) else Writeln(4);'#13#10'end;'#13#10'end.'#13#10;
   UNIT_TEXT = 'unit Fixture;'#13#10'interface'#13#10'uses ListLib;'#13#10'type'#13#10'  TMine = class(TLibList)'#13#10'  end;'#13#10 +
     'function P(A: TLibList; B: TMine): Integer;'#13#10'implementation'#13#10'function P(A: TLibList; B: TMine): Integer;'#13#10'begin'#13#10 +
     '  Result:= A.Items[1] + B.Items[2];'#13#10'end;'#13#10'end.'#13#10;
 
   { the unit after a fix with that library }
-  function FixedWith(const AHelper, ACode: string; out ALog: string): string;
+  function FixedWith(const AHelper, ACode: string; out ALog: string; const ARule: string = RULE_DEFAULT; const AText: string = UNIT_TEXT): string;
   begin
-    var Work: string:= NewWork(UNIT_TEXT);
+    var Work: string:= NewWork(AText);
     try
       var Folder: string:= TPath.Combine(Work, 'lib');
       var Db: string:= TPath.Combine(Work, 'lib.sqlite');
       TDirectory.CreateDirectory(Folder);
       TFile.WriteAllText(TPath.Combine(Folder, 'ListLib.pas'), Format(LIB, [AHelper, ACode]), TEncoding.ASCII);
+      TFile.WriteAllText(TPath.Combine(Folder, 'OtherLib.pas'), OTHER, TEncoding.ASCII);
+      TFile.WriteAllText(TPath.Combine(Folder, 'AliasLib.pas'), ALIAS, TEncoding.ASCII);
+      TFile.WriteAllText(TPath.Combine(Folder, 'AliasFlag.pas'), FLAG, TEncoding.ASCII);
       TDLEngine.Run(['index', Folder, '--db', Db, '--library-db', NO_LIBRARY], Work);
-      ALog:= ApplyFix(Work, RULE_DEFAULT, nil, Db);
+      ALog:= ApplyFix(Work, ARule, nil, Db);
       Result:= TFile.ReadAllText(FixtureIn(TPath.Combine(Work, 'src')));
     finally
       TDLWorkDir.Drop(Work);
@@ -215,6 +230,9 @@ begin
   Assert.Contains(FixedWith('', '', Log), 'Result:= A[1] + B[2];', False, 'the engine said: ' + Log);
   Assert.AreEqual(UNIT_TEXT, FixedWith(HELPER, HELPER_CODE, Log), 'with a helper: ' + Log);
   Assert.Contains(Log, 'a helper of TLibList has a default property of its own');
+  var Asked: string:= FixedWith('', '', Log, RULE_NEGATED, ASK_TEXT);
+  Assert.Contains(Asked, 'if LibAsk(1) then Writeln(2) else Writeln(1);', False, 'a Boolean of the library: ' + Log);
+  Assert.Contains(Asked, 'if LibApi(1) then Writeln(4) else Writeln(3);', False, 'a Boolean of an imported function: ' + Log);
 end;
 
 procedure TStyleFixTest.RulesListShowsBothFixable;

@@ -40,6 +40,7 @@ uses
   , System.RegularExpressions
   , TreeSitter
   , DRagLint.Core.Interfaces
+  , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.FixScope
   , DRagLint.Lint.InReach
   , DRagLint.V312.SwapBranches
@@ -58,6 +59,12 @@ type
   TNearest = record
     Verdict: TStyleVerdict;
     ItemType: string;   { of svSame: its type, '' when two candidates differ }
+  end;
+
+  { the property that is asked for }
+  TWanted = record
+    Name : string;   { '' = any }
+    Owner: string;   { the full name of the class the index bound it to, in lower case; '' when it is not bound }
   end;
 
 function IsDefaultArray(const ASymbol: TSymbol): Boolean;
@@ -88,10 +95,10 @@ begin
         if IsDefaultArray(Child) then Exit(True);
 end;
 
-function NearestOf(var AProof: TProof; const AType, AMember: string; ADepth: Integer = 0): TNearest; forward;
+function NearestOf(var AProof: TProof; const AType: string; const AWanted: TWanted; ADepth: Integer = 0): TNearest; forward;
 
-{ What ASymbol itself declares. False: nothing, ask its ancestors. AMember '' takes any name. }
-function OwnDefault(var AProof: TProof; const AStore: ISymbolStore; const ASymbol: TSymbol; const AMember: string; out ANearest: TNearest): Boolean;
+{ What ASymbol itself declares. False: nothing, ask its ancestors. A wanted name '' takes any name. }
+function OwnDefault(var AProof: TProof; const AStore: ISymbolStore; const ASymbol: TSymbol; const AWanted: TWanted; out ANearest: TNearest): Boolean;
 begin
   ANearest:= Default(TNearest);
   if HelperTakesOver(AProof, ASymbol.Name) then
@@ -104,7 +111,7 @@ begin
   for var Child: TSymbol in AStore.FindAllChildSymbols(ASymbol.Id) do
   begin
     if not IsDefaultArray(Child) then Continue;
-    if (AMember <> '') and not SameText(Child.Name, AMember) then
+    if (AWanted.Name <> '') and not SameText(Child.Name, AWanted.Name) then
     begin
       AProof.Fail(Format('the default property of %s is %s', [ASymbol.Name, Child.Name]));
       ANearest.Verdict:= svOther;
@@ -116,27 +123,57 @@ begin
   end;
 end;
 
-{ The answer for one declaration of the type: its own properties, then those of its ancestors, the nearest first. }
-function NearestIn(var AProof: TProof; const AStore: ISymbolStore; const ASymbol: TSymbol; const AMember: string; ADepth: Integer): TNearest;
+function IsInterfaceName(const AName: string): Boolean;
 begin
-  if OwnDefault(AProof, AStore, ASymbol, AMember, Result) then Exit;
+  Result:= (Length(AName) > 1) and (AName[1] = 'I') and CharInSet(AName[2], ['A'..'Z']);
+end;
+
+{ The answer for one declaration of the type: its own properties, then those of its ancestors, the nearest first. }
+function NearestIn(var AProof: TProof; const AStore: ISymbolStore; const ASymbol: TSymbol; const AWanted: TWanted; ADepth: Integer): TNearest;
+begin
+  if OwnDefault(AProof, AStore, ASymbol, AWanted, Result) then Exit;
   for var A: TTypeAncestor in AStore.GetTransitiveAncestors(ASymbol.Id) do
   begin
     if A.SymbolId = 0 then
     begin
       { an interface a class implements gives it no property }
-      if (ASymbol.Kind = skClass) and TRegEx.IsMatch(A.Name, '^I[A-Z]') then Continue;
-      Exit(NearestOf(AProof, NormType(A.Name), AMember, ADepth + 1));
+      if (ASymbol.Kind = skClass) and IsInterfaceName(A.Name) then Continue;
+      Exit(NearestOf(AProof, NormType(A.Name), AWanted, ADepth + 1));
     end;
     var Up: TSymbol:= AStore.GetSymbolById(A.SymbolId);
-    if (Up.Kind = ASymbol.Kind) and OwnDefault(AProof, AStore, Up, AMember, Result) then Exit;
+    if (Up.Kind = ASymbol.Kind) and OwnDefault(AProof, AStore, Up, AWanted, Result) then Exit;
   end;
   AProof.Fail(Format('no default property of %s is known', [ASymbol.Name]));
   Result.Verdict:= svNotProved;
 end;
 
+{ Can ASymbol be the type, when the property was bound to a class? It is that class, or it descends from it. }
+function CanOwn(const AStore: ISymbolStore; const ASymbol: TSymbol; const AWanted: TWanted): Boolean;
+begin
+  if (AWanted.Owner = '') or SameText(ASymbol.QualifiedName, AWanted.Owner) then Exit(True);
+  Result:= False;
+  for var A: TTypeAncestor in AStore.GetTransitiveAncestors(ASymbol.Id) do
+    if (A.SymbolId = 0) or SameText(AStore.GetSymbolById(A.SymbolId).QualifiedName, AWanted.Owner) then Exit(True);
+end;
+
+{ the property the index binds the name AName to }
+function WantedAt(var AProof: TProof; const AName: TTSNode): TWanted;
+var
+  S: TSymbol;
+begin
+  Result.Name := AProof.Txt(AName);
+  Result.Owner:= '';
+  if AProof.Symbol(AName, S) then Result.Owner:= S.QualifiedName
+  else if AProof.FileId <> 0 then
+  begin
+    var R: TReference:= AProof.Store.FindReferenceAt(AProof.FileId, Integer(AName.StartPoint.Row) + 1, TAstParseCache.CharCol(AProof.Path, AName.StartPoint));
+    if SameText(R.NameText, Result.Name) then Result.Owner:= R.ExternalTarget;
+  end;
+  Result.Owner:= LowerCase(Copy(Result.Owner, 1, Result.Owner.LastIndexOf('.')));
+end;
+
 { The answer for a type name: of every declaration the unit can mean; they must agree. }
-function NearestOf(var AProof: TProof; const AType, AMember: string; ADepth: Integer): TNearest;
+function NearestOf(var AProof: TProof; const AType: string; const AWanted: TWanted; ADepth: Integer): TNearest;
 begin
   Result:= Default(TNearest);
   Result.Verdict:= svNotProved;
@@ -149,12 +186,24 @@ begin
     begin
       var One: TNearest:= Default(TNearest);
       One.Verdict:= svNotProved;
-      if S.Kind = skTypeAlias then One:= NearestOf(AProof, NormType(S.Signature), AMember, ADepth + 1)
+      if S.Kind = skTypeAlias then
+      begin
+        if SameText(S.Name, LeafOf(NormType(S.Signature))) then Continue;  { it stands for another type of this name, asked itself }
+        One:= NearestOf(AProof, NormType(S.Signature), AWanted, ADepth + 1);
+      end
       else if S.Kind in OWNER_KINDS then
       begin
         { `TFoo = class;` ahead of the declaration has no members }
         if (S.EndLine <= S.StartLine) and (Length(Hits) > 1) and (St.FindAllChildSymbols(S.Id) = nil) then Continue;
-        One:= NearestIn(AProof, St, S, AMember, ADepth);
+        if not CanOwn(St, S, AWanted) then Continue;
+        { TList and TList<T> are two types }
+        if (S.GenericParams <> '') and not AType.Contains('<') then Continue;
+        One:= NearestIn(AProof, St, S, AWanted, ADepth);
+      end;
+      if (One.Verdict = svOther) and Known then
+      begin
+        AProof.Why:= Format('two types are named %s', [S.Name]);
+        One.Verdict:= svNotProved;
       end;
       if One.Verdict <> svSame then Exit(One);
       if Known and (One.ItemType <> Result.ItemType) then One.ItemType:= '';
@@ -166,7 +215,7 @@ begin
 end;
 
 { The type of the value N. False: not known. }
-function TypeOfValue(var AProof: TProof; const AExpr: TTSNode; out AType: string): Boolean;
+function TypeOfValue(var AProof: TProof; const AExpr: TTSNode; out AType: string): Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-28 STYLEFIX312: one guard clause per node kind
 var
   S   : TSymbol    ;
   Kind: TSymbolKind;
@@ -214,12 +263,12 @@ begin
     AType:= ElementType(AType, Dims);
     Exit(AType <> '');
   end;
-  var Of_: TNearest:= NearestOf(AProof, AType, '');
+  var Of_: TNearest:= NearestOf(AProof, AType, Default(TWanted));
   AType:= Of_.ItemType;
   Result:= (Of_.Verdict = svSame) and (AType <> '');
 end;
 
-function DefaultIndexVerdict(var AProof: TProof; const AFinding: TLintFinding): TStyleVerdict;
+function DefaultIndexVerdict(var AProof: TProof; const AFinding: TLintFinding): TStyleVerdict;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-28 STYLEFIX312: each guard ends with its own reason
 var
   Ty: string;
 begin
@@ -253,10 +302,10 @@ begin
   end;
   if not MatchStr(Base, ['class', 'interface', 'record']) then
   begin
-    AProof.Fail(Format('the type of %s is not known to be a class, an interface or a record', [AProof.Txt(Receiver)]));
+    AProof.Fail(Format('the type of %s (%s) is not known to be a class, an interface or a record', [AProof.Txt(Receiver), Ty]));
     Exit(svNotProved);
   end;
-  Result:= NearestOf(AProof, Ty, AProof.Txt(Name)).Verdict;
+  Result:= NearestOf(AProof, Ty, WantedAt(AProof, Name)).Verdict;
   if Result = svNotProved then AProof.Fail(Format('the default property of %s is not known', [AProof.Txt(Receiver)]));
 end;
 
@@ -266,18 +315,20 @@ begin
   var Name: TTSNode:= if AExpr.NodeType = 'exprCall' then AExpr.ChildByField('entity') else AExpr;
   if Name.IsNull or (Name.NodeType <> 'identifier') or InWithBody(AExpr) then Exit(False);
   Result:= False;
+  var OfResult: TRegEx:= TRegEx.Create('^(?:\(.*\))?\s*:\s*([^;()]+)');
   for var Lib: ISymbolStore in FixProofLibraries do
     for var S: TSymbol in Lib.FindSymbolsByNameOfKinds(AProof.Txt(Name), [skFunction]) do
     begin
-      var Ty: string:= NormType(TRegEx.Match(S.Signature, '^(?:\(.*\))?\s*:\s*([^;()]+)').Result('$1'));
-      if not MatchStr(BaseOf(AProof, Ty), BOOLEAN_TYPES) then Exit(False);
+      if S.Signature = '' then Continue;  { `function X; external ..` in the implementation: the declaration has a row of its own }
+      var M: TMatch:= OfResult.Match(S.Signature);
+      if not M.Success or not MatchStr(BaseOf(AProof, NormType(M.Groups[1].Value)), BOOLEAN_TYPES) then Exit(False);
       Result:= True;
     end;
   Result:= Result and IsRtlName(AProof.Store, AProof.FileId, FixProofLibraries, AProof.Txt(Name), [skFunction, skProcedure, skMethod, skVarDecl, skConstDecl]);
 end;
 
 { Has AExpr a type with two values, of which `not` gives the other one? No Variant, and no operator of a record. }
-function HasTwoValues(var AProof: TProof; const AExpr: TTSNode): Boolean;
+function HasTwoValues(var AProof: TProof; const AExpr: TTSNode): Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-28 STYLEFIX312: one guard clause per node kind
 var
   Ty: string;
 begin

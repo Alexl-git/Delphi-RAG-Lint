@@ -340,7 +340,7 @@ end;
 { a type's text without blanks and in lower case, `type X` read as X }
 function NormType(const AType: string): string;
 begin
-  Result:= LowerCase(TRegEx.Replace(TRegEx.Replace(AType, '^\s*type\s+', '', [roIgnoreCase]), '\s+', ''));
+  Result:= LowerCase(TRegEx.Replace(TRegEx.Replace(AType, '^\s*(?:type\s+|:)', '', [roIgnoreCase]), '\s+', ''));  { the index keeps the colon of a property that ends without a specifier }
 end;
 
 { the element type behind ADims subscripts of the array type AType (normalised), '' when it is no such array }
@@ -1022,6 +1022,8 @@ begin
   if AType.StartsWith('classof') then Exit('classref');
   for var S: TSymbol in TypesNamed(AProof, TRegEx.Replace(TRegEx.Replace(AType, '<.*$', ''), '^.*\.', '')) do
   begin
+    { `BOOL = Winapi.Windows.BOOL`, `TObjectList = TObjectList<TObject>`: what it stands for has the same name and is asked itself }
+    if (S.Kind = skTypeAlias) and SameText(S.Name, TRegEx.Replace(TRegEx.Replace(NormType(S.Signature), '<.*$', ''), '^.*\.', '')) then Continue;
     case S.Kind of
       skClass    : One:= BASE_CLASS;
       skInterface: One:= 'interface';
