@@ -36,7 +36,7 @@ unchanged.
 By default the IDE command overlays unsaved `.pas` buffers only. Set the
 environment variable `DRAGLINT_GHOST_DFM=1` before starting the IDE and the
 plugin also overlays every open form whose designer reports unsaved changes
-(the form editor's own Modified flag): the in-memory form, streamed to text
+(the form editor's own Modified flag): the in-memory form as text
 `.dfm`, plus its owning `.pas` (only `.pas` entries are recompiled). An open
 form that is not modified adds nothing. If a form cannot be read, that form
 is skipped and the `.pas`-only overlay is used. The plugin debug log shows one

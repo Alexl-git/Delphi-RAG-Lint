@@ -316,7 +316,8 @@ uses
   DRagLint.V312.StyleProof in '..\src\lint\v312\DRagLint.V312.StyleProof.pas',
   DRagLint.V312.SwapBranches in '..\src\lint\v312\DRagLint.V312.SwapBranches.pas',
   DRagLint.V312.CallTarget in '..\src\lint\v312\DRagLint.V312.CallTarget.pas',
-  DRagLint.V312.TypeFit in '..\src\lint\v312\DRagLint.V312.TypeFit.pas';
+  DRagLint.V312.TypeFit in '..\src\lint\v312\DRagLint.V312.TypeFit.pas',
+  DRagLint.Query.NamedInStrings in '..\src\query\DRagLint.Query.NamedInStrings.pas';
 
 var
   Failed: Integer = 0;

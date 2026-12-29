@@ -46,7 +46,8 @@ const
   SHOWN_OUT = 6000;   { characters of the tool output in a failure message }
   ABSENT    = '!';    { before a text that must not be there }
 
-  { uSame.pas, uFar.pas: a routine stands under IF Declared(value) }
+  { uSame.pas, uFar.pas: a routine stands under IF Declared(value); uDot.pas: a constant does. dcc asks for the name in front of a dot
+    only, unless that is a unit. }
   CT_ENUMS: TArray<string> = [
     'enum-before-the-switch=HasBefore',
     'enum-switched-behind-the-bracket=!HasInside',
@@ -59,7 +60,19 @@ const
     'enum-switch-in-include=!HasIncluded',
     'enum-of-other-unit-scoped=!FarScoped',
     'enum-of-other-unit-plain=FarPlain',
-    'enum-of-other-unit-set-of=FarSetOf'];
+    'enum-of-other-unit-set-of=FarSetOf',
+    'library-plain-value=LibPlainBare',
+    'library-scoped-value=!LibScopedBare',
+    'library-scoped-value-behind-unit=!LibScopedUnitBare',
+    'library-scoped-value-behind-type=LibScopedDotted',
+    'library-scoped-value-behind-unit-and-type=LibScopedFull',
+    'library-plain-value-behind-unit-and-type=LibPlainFull',
+    'own-value-behind-type=OwnDotted',
+    'own-type-with-missing-value=OwnNoSuch',
+    'other-value-behind-type=OtherDotted',
+    'other-value-behind-unit-and-type=OtherFull',
+    'other-plain-value-behind-unit-and-type=OtherPlainFull',
+    'other-scoped-value-behind-unit=!OtherUnitBare'];
   { file, line, column, name and declaration of the references that stand in directives }
   CT_NAMES: TArray<string> = [
     'if-constant=uT.pas 10:6 LEVEL uK.LEVEL',
@@ -121,7 +134,7 @@ procedure TDLTV313indexPreprocessTest.CheckEnums(AFx: TC4Fx);
 begin
   AFx.Run(['index', AFx.P('lib'), '--db', AFx.P('lib.sqlite'), '--deep']);
   AFx.Run(['index', '--project', AFx.P('enums\P5.dpr'), '--db', AFx.P('enums.sqlite'), '--library-db', AFx.P('lib.sqlite')]);
-  CheckRows(CT_ENUMS, AFx.Run(['sql', '--db', AFx.P('enums.sqlite'), '--query', 'SELECT ''['' || name || '']'' AS r FROM symbols WHERE kind = ''procedure''']).Out);
+  CheckRows(CT_ENUMS, AFx.Run(['sql', '--db', AFx.P('enums.sqlite'), '--query', 'SELECT ''['' || name || '']'' AS r FROM symbols WHERE kind = ''procedure'' OR kind LIKE ''const%''']).Out);
 end;
 
 procedure TDLTV313indexPreprocessTest.CheckNames(AFx: TC4Fx);

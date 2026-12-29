@@ -780,7 +780,7 @@ begin
   end;
 end;
 
-procedure TPPDeclScanner.Token(const AText: string; AIsIdent, AEscaped: Boolean); // dl:ok cyclomatic-complexity@4274 -- REVIEWED 2026-12-26 SELFLZ29: grown to cyclomatic-complexity 49, the reason stands; token dispatch in precedence order (const value, parens, blocks, sections) (REVIEWED 2026-11-18 INT13: re-measured after 1.52 GA-1 counts if-expressions; shape and reason unchanged)
+procedure TPPDeclScanner.Token(const AText: string; AIsIdent, AEscaped: Boolean); // dl:ok cyclomatic-complexity@2d49 -- REVIEWED 2026-12-29 INDEX313: grown to cyclomatic-complexity 54, the reason stands; token dispatch in precedence order (const value, parens, blocks, sections) (REVIEWED 2026-11-18 INT13: re-measured after 1.52 GA-1 counts if-expressions; shape and reason unchanged)
 var
   L: string;
 begin
@@ -841,6 +841,7 @@ begin
         { dcc reads the switch at the first value: a directive after the bracket counts, one after a value does not. }
         if FPrevTok = '(' then FEnumScoped:= FEnumNamed and FScopedEnums;
         if not FEnumScoped then AddDecl(AText, False, False, Default(TPPValue));
+        if FEnumNamed then AddDecl(FName + '.' + AText, False, False, Default(TPPValue)); { asked for as Unit.TEnum.Value }
       end;
       FEnumNext:= AText = ',';
     end;
