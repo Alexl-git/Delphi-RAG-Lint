@@ -193,7 +193,10 @@ Without it, completion after `Ta` gave 2 items; with it, 1183 (measured 2026-12-
   Studio version wrote it).
 * **A file older than the `.dproj`** is still used, and the line says that it is older: recent project options may be missing.
 
-RAD Studio writes the file when **Generate LSP Config** is on in its Code Insight options. Keep that option on when you use
+RAD Studio writes the file when **Generate LSP Config** is on in its Code Insight options **and its own server is the one
+selected for Pascal**. While the proxy is selected it writes none (seen in RAD Studio 13, 2.13): a project without the file
+gets two entries (`nil`, `not`) as completion, no hover and no definition, and a file from before stays as it was. For a new
+project, or one with new options: `drag-lint-switch --delphi --off`, open the project once in RAD Studio, close it, then `--on`. Keep that option on when you use
 the proxy in the IDE, and check the `NOTE` lines of `--trace <file>` when completion looks too short. A message the proxy
 sent is in the trace as `P>S`. `--no-project-settings` switches all of this off. DelphiLSP's answers are relayed unchanged
 either way.

@@ -430,6 +430,17 @@ begin
   end;
 end;
 
+{ True when --on names a file or a command line (each '' when not given) other than the registered one. }
+function ChangesEntry(const AExePath, AParams: string): Boolean;
+var
+  Exe   : string;
+  Params: string;
+begin
+  ReadText(GRegLspRoot + '\' + ENTRY_NAME, 'FileName', Exe);
+  ReadText(GRegLspRoot + '\' + ENTRY_NAME, 'Parameters', Params);
+  Result:= ((AExePath <> '') and not SameText(AExePath, Exe)) or ((AParams <> '') and (AParams <> Params));
+end;
+
 { ----------------------------------------------------------------- report -- }
 
 procedure Banner;
@@ -913,7 +924,7 @@ begin
             Writeln('BLOCKED: bds.exe is running. Close RAD Studio first.');
             Halt(EXIT_BLOCKED);
           end;
-          if EntryExists and (IsSelected or (ProfileRoot = '')) then
+          if EntryExists and (IsSelected or (ProfileRoot = '')) and not ChangesEntry(ExePath, Params) then
           begin
             Writeln('already on: "' + ENTRY_NAME + '" is registered' + (if IsSelected then ' and selected for Pascal' else ''));
             Halt(EXIT_ALREADY);
@@ -924,6 +935,8 @@ begin
             Writeln('       RAD Studio has not saved its editor options in this profile; start and close it once.');
             Halt(EXIT_FAILED);
           end;
+          { Already on, and another file or command line is asked for (2.13): what is not given stays. }
+          if EntryExists and IsSelected and (Params = '') then ReadText(GRegLspRoot + '\' + ENTRY_NAME, 'Parameters', Params);
           { Registered, not selected (what 1.69.0 and older left): without --exe keep that registration. }
           if (ExePath = '') and EntryExists then
           begin
@@ -958,6 +971,8 @@ begin
           end;
           if ProfileRoot <> '' then SelectManager;
           Writeln('on: "' + ENTRY_NAME + '" -> ' + ExePath + (if IsSelected then ', selected for Pascal; starts with the next RAD Studio' else ''));
+          Writeln('note: RAD Studio writes <Project>.delphilsp.json only while its own server is selected, and lsp --proxy needs that');
+          Writeln('      file. A new project, or one with new options: --off, open the project once in RAD Studio, close it, --on.');
           Halt(EXIT_OK);
         end;
     end;
