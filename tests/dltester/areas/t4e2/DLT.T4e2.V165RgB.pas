@@ -51,6 +51,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  System.SyncObjs,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,
@@ -133,9 +134,17 @@ begin
     if pViaModules then
       Ids:= Ids + [Id];
   var Seq: TT4e2Seq:= TT4e2Seq.Create(pRec, Ids);
+  { both fixtures build and run the same RegenBuildTests.exe, and two shards can hold them at the same time }
+  var OneAtATime: TMutex:= TMutex.Create(nil, False, 'drag-lint-test-RegenBuildTests');
   try
-    Run(Seq, Fx.Work, pViaModules);
+    OneAtATime.Acquire;
+    try
+      Run(Seq, Fx.Work, pViaModules);
+    finally
+      OneAtATime.Release;
+    end;
   finally
+    OneAtATime.Free;
     Seq.Free;
     Fx.Free;
   end;
