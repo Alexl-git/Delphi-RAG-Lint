@@ -202,7 +202,7 @@ end;
 
 procedure TDLV312OrmNewKey.OtherVerbsRefuse;
 begin
-  FRig.Verb(REPO, ['gen-orm', '--code-dir', FRig.Fx.P('.'), OPTION], {pExitCode=}2);
+  FRig.Verb(REPO, ['gen-orm', OPTION, '--code-dir', FRig.Fx.P('.')], {pExitCode=}3);
 end;
 
 initialization

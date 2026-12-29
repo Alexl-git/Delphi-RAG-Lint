@@ -199,8 +199,8 @@ begin
     'end;',
     '', '']) + LOG_HEAD);
   pNewText:= pNewText.Replace(OLD_CHECK, OLD_CHECK.Replace('KeyError(', 'SaveKeyError('));
-  pNewText:= pNewText.Replace(OLD_RESULT, OLD_RESULT.Replace('    if Result then', '    if Result and (KeyError(pObj) <> '''') then' + LINE_END +
-    '      Result:= NewKeyTaken(pObj, Data, What);' + LINE_END + '    if Result then'));
+  pNewText:= pNewText.Replace(OLD_RESULT, OLD_RESULT.Replace('    if Result then', '    if Result and (KeyError(pObj) <> '''') and not NewKeyTaken(pObj, Data, What) then' + LINE_END +
+    '      Exit(False);' + LINE_END + '    if Result then'));
 end;
 
 function OrmNewKeyBase(const pUnit: string; const pDirs: TArray<string>; const pResolver: TOrmUnitResolver): TOrmNewKeyBase;
