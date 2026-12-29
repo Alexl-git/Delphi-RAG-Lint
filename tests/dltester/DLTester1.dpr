@@ -1500,6 +1500,8 @@ uses
   DLT.V312idelook.FontNotice in 'areas\v312idelook\DLT.V312idelook.FontNotice.pas',
   DLT.V312idelook.LooseCard in 'areas\v312idelook\DLT.V312idelook.LooseCard.pas',
   DLT.V312idelook.Scaling in 'areas\v312idelook\DLT.V312idelook.Scaling.pas',
+  DLT.Area.V313changesig in 'areas\v313changesig\DLT.Area.V313changesig.pas',
+  DLT.V313changesig.Arguments in 'areas\v313changesig\DLT.V313changesig.Arguments.pas',
   DLT.Area.V313effects in 'areas\v313effects\DLT.Area.V313effects.pas',
   DLT.V313effects.Brackets in 'areas\v313effects\DLT.V313effects.Brackets.pas',
   DragLint.Plugin.FontNotice in '..\..\src\delphi-plugin\DragLint.Plugin.FontNotice.pas',
