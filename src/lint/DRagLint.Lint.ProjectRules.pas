@@ -4302,6 +4302,7 @@ end; // function
 /// <c>g</c>, <c>h</c> or <c>s</c> -- a PROVEN escaping effect. It asks a
 /// question and also changes something.</summary>
 /// <param name="AStore">The project index; must carry the purity columns.</param>
+/// <param name="ALibraryStore">The library index, asked about the library calls of a memo; nil without one.</param>
 /// <returns>One finding per routine, anchored at its declaration line.</returns>
 /// <remarks>A summary that is only <c>?</c> (a binding gap) or only
 /// <c>p&lt;k&gt;</c> (a written parameter, i.e. a declared out/var contract)
@@ -4325,7 +4326,7 @@ end; // function
 /// cache beside any other write still fires. 2.6 EFFRULE26-2: a routine side-effect-in-short-circuit accepts as a memo
 /// (WritesOnlyOwnMemo: a batch fill behind one probe, a cycle of cached routines) never fires either. Never
 /// raises.</remarks>
-function CollectQueryNameWithEffect(const AStore: ISymbolStore): TArray<TLintFinding>;
+function CollectQueryNameWithEffect(const AStore, ALibraryStore: ISymbolStore): TArray<TLintFinding>;
 const
   CEffectFreeNotProven = 0;
 var
@@ -4444,7 +4445,7 @@ begin
       if Sum.Flags * [efGlobal, efHeap, efSelfFields] = [] then Continue;
       if not WitnessShowsChange(Sum, SF.EffectWitness) then Continue;
       if OnlyMemoOrRead(Sym, Sum, SF.EffectWitness, 0) then Continue;
-      if WritesOnlyOwnMemo(AStore, Facts, Sym) then Continue;
+      if WritesOnlyOwnMemo(AStore, Facts, Sym, ALibraryStore) then Continue;
       var Fd: TLintFinding:= Default(TLintFinding);
       Fd.RuleId    := 'query-name-with-effect';
       Fd.FileId    := Sym.FileId;
@@ -5934,7 +5935,7 @@ begin
     try
       if Guard.Open([INTERNAL_TEST_CRASH_RULE], MatchText(GetEnvironmentVariable(TEST_FAULT_ENV), TEST_CRASH_VALUES)) then InternalTestCrash;
       if DueOpt('discarded-effect-free-result') then Findings.AddRange(CollectDiscardedEffectFreeResult(AStore, AOnlyFileId));
-      if DueOpt('query-name-with-effect') then Findings.AddRange(CollectQueryNameWithEffect(AStore));
+      if DueOpt('query-name-with-effect') then Findings.AddRange(CollectQueryNameWithEffect(AStore, ALibraryStore));
       { assert-with-side-effect (INBOX 2026-09-23 rule 4): same gate, same reason. }
       if DueOpt('assert-with-side-effect') then Findings.AddRange(CollectAssertWithSideEffect(AStore));
       { lane B-EFFECT (DRagLint.Lint.EffectRules): same gate, same reason. }

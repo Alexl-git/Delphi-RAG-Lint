@@ -13,6 +13,8 @@
 	.global_bare
 	.global_brackets
 	.global_object
+	.helper_bare
+	.helper_brackets
 	.init_bare
 	.init_brackets
 	.memo_bare

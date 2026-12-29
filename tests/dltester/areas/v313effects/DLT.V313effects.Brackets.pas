@@ -4,7 +4,7 @@ unit DLT.V313effects.Brackets;
 /// and `R.Step()`, `Ticket` and `Ticket()`. The exemptions of side-effect-in-short-circuit and the walk of
 /// heavy-initialization read the calls of a routine; a call without brackets inside an expression was not among them.</summary>
 /// <remarks>RED on the engine before: fetch_bare, skip_bare, fill_bare, global_bare, init_bare, no_library_pure_bare (silent there),
-/// pure_brackets and gap_brackets (reported there although the library routine is proven free of effects, or is a function without
+/// pure_brackets, gap_brackets and helper_brackets (reported there although the library routine is proven free of effects, or is a function without
 /// parameter and object in which no write is seen). The *_brackets checks are the positive controls.
 /// no_library_*: without a library index nothing is proven free, both forms are reported. Category v313effects.</remarks>
 
@@ -59,7 +59,7 @@ const
   NO_LIBRARY = 'no_library_';
   { marks of the call sites in BrUse.pas }
   FIRES: array[0..7] of string = ('fetch_bare', 'fetch_brackets', 'skip_bare', 'skip_brackets', 'fill_bare', 'fill_brackets', 'global_bare', 'global_brackets');
-  SILENT: array[0..10] of string = ('fetch_plain', 'gap_bare', 'gap_brackets', 'fill_plain', 'fill_object', 'memo_object', 'memo_bare', 'memo_brackets', 'pure_bare',
+  SILENT: array[0..12] of string = ('fetch_plain', 'gap_bare', 'gap_brackets', 'helper_bare', 'helper_brackets', 'fill_plain', 'fill_object', 'memo_object', 'memo_bare', 'memo_brackets', 'pure_bare',
     'pure_brackets', 'global_object');
 
 { ',n,m,': the lines of pUnit that pRule reports. }
@@ -120,7 +120,7 @@ end;
 
 initialization
   TC4Registry.Add('V313effectsBracketsCheck', ['fetch_bare', 'fetch_brackets', 'fetch_plain', 'skip_bare', 'skip_brackets', 'gap_bare',
-    'gap_brackets', 'fill_bare', 'fill_brackets', 'fill_plain',
+    'gap_brackets', 'helper_bare', 'helper_brackets', 'fill_bare', 'fill_brackets', 'fill_plain',
     'fill_object', 'memo_object', 'memo_bare', 'memo_brackets', 'global_bare', 'global_brackets', 'global_object', 'pure_bare',
     'pure_brackets', 'no_library_pure_bare', 'no_library_pure_brackets', 'init_bare', 'init_brackets']);
   TDUnitX.RegisterTestFixture(TDLTV313effectsBracketsTest);

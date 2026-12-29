@@ -26,6 +26,13 @@ function Ticket: Integer;
 function Fixed: Integer;
 function Blank: Integer;
 
+type
+  TNumHelper = record helper for Integer
+    function Shown: Integer; overload;
+    function Shown(Base: Integer): Integer; overload;
+    function Plain: Integer;
+  end;
+
 implementation
 
 var
@@ -77,6 +84,21 @@ end;
 function Blank: Integer;
 begin
   Result := NotDeclaredHere(2);
+end;
+
+function TNumHelper.Shown: Integer;
+begin
+  Result := NotDeclaredHere(Self);
+end;
+
+function TNumHelper.Shown(Base: Integer): Integer;
+begin
+  Result := NotDeclaredHere(Self + Base);
+end;
+
+function TNumHelper.Plain: Integer;
+begin
+  Result := NotDeclaredHere(Self);
 end;
 
 end.

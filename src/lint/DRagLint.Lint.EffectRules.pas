@@ -247,7 +247,7 @@ function PurityRoutines(const AStore: ISymbolStore): TArray<TSymbol>;
 /// <remarks>A batch fill, an exit guard with statements before its Exit, and a cycle of such routines count as a
 /// memo.</remarks>
 function WritesOnlyOwnMemo(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;
-  const ASym: TSymbol): Boolean;
+  const ASym: TSymbol; const ALibraryStore: ISymbolStore = nil): Boolean;
 
 implementation
 
@@ -765,7 +765,8 @@ type
     destructor Destroy; override;
     { True when each overload of the routine ARef is bound to is proven free of effects in the library index, or is a function
       with nothing to write to: no write is seen, the verdict has a gap (`?`), and it has neither a parameter nor an object:
-      Null, TPoint.Zero, ClassType. A method of any other object stays False with a gap: TDataSet.Next, TStack.Pop.
+      Null, TPoint.Zero, ClassType, a method of a record helper (N.ToString). A method of any other object stays False with a
+      gap: TDataSet.Next, TStack.Pop. An overload that needs an argument is left out for a call without brackets.
       For a RULE only: the second case is not a proof, a repair may not ask it. }
     function ShowsNoWrite(const ARef: TReference): Boolean;
   end;
@@ -959,21 +960,37 @@ const
   CRoutines = [skFunction, skProcedure, skMethod, skConstructor, skDestructor];
   CNoFields = 'System.TObject';
 
+  function OnPlainValue(const AOwner: TSymbol): Boolean;
+  begin
+    Result:= AOwner.IsHelper and (AOwner.Kind = skRecord);
+  end;
+
+  function NeedsArgument(const ARoutine: TSymbol): Boolean;
+  begin
+    Result:= Trim(ARoutine.Signature).StartsWith('(') and not ARoutine.Signature.Contains('=');
+  end;
+
   function HasNothingToWriteTo(const ARoutine: TSymbol): Boolean;
   begin
     var Owner: TSymbol:= FLibrary.GetSymbolById(ARoutine.ParentId);
-    Result:= Trim(ARoutine.Signature).StartsWith(':') and not ARoutine.IsVirtual and
-      ((Owner.Kind = skUnit) or ARoutine.IsClassMethod or SameText(Owner.QualifiedName, CNoFields));
+    var NoObject: Boolean:= (Owner.Kind = skUnit) or ARoutine.IsClassMethod or OnPlainValue(Owner) or SameText(Owner.QualifiedName, CNoFields);
+    Result:= NoObject and Trim(ARoutine.Signature).StartsWith(':') and not ARoutine.IsVirtual;
   end;
 
 begin
   if not Assigned(FLibrary) or (ARef.ExternalTarget = '') then Exit(False);
-  var Key: string:= LowerCase(ARef.ExternalTarget);
+  var Bare: Boolean:= ARef.ExternalKind = EXTERNAL_KIND_PARENLESS_CALL;
+  var Key: string:= LowerCase(ARef.ExternalTarget) + (if Bare then '' else '()');
   if FKnown.TryGetValue(Key, Result) then Exit;
   Result:= False;
-  for var S: TSymbol in FLibrary.FindSymbolsByQualifiedName(ARef.ExternalTarget) do
+  var Rows: TArray<TSymbol>:= FLibrary.FindSymbolsByQualifiedName(ARef.ExternalTarget);
+  { P.GetValue<Integer>('line') is stored as a call without brackets too: then each overload needs an argument, and all count. }
+  var OnlyWithout: Boolean:= False;
+  for var Row: TSymbol in Rows do
+    OnlyWithout:= OnlyWithout or (Bare and (Row.Kind in CRoutines) and not NeedsArgument(Row));
+  for var S: TSymbol in Rows do
   begin
-    if S.Kind not in CRoutines then Continue;
+    if (S.Kind not in CRoutines) or (OnlyWithout and NeedsArgument(S)) then Continue;
     var Facts: TSymbolFacts:= FLibrary.GetSymbolFacts(S.Id);
     var Sum: TEffectSummary:= TEffectSummary.Decode(Facts.EffectSummary);
     var Free: Boolean:= (Facts.EffectFree = CEffectFreeProven) and not S.IsVirtual;
@@ -1953,9 +1970,9 @@ begin
     end;
 end;
 function WritesOnlyOwnMemo(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;
-  const ASym: TSymbol): Boolean;
+  const ASym: TSymbol; const ALibraryStore: ISymbolStore): Boolean;
 begin
-  var Judge: TMemoChainJudge:= TMemoChainJudge.Create(AStore, AFacts);
+  var Judge: TMemoChainJudge:= TMemoChainJudge.Create(AStore, AFacts, ALibraryStore);
   try
     Result:= Judge.WritesOnlyMemoField(ASym);
   finally

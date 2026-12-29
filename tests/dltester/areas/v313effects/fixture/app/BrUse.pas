@@ -39,6 +39,8 @@ function SkipBare(R: TReader; out V: Integer): Boolean;
 function SkipBrackets(R: TReader; out V: Integer): Boolean;
 function GapBare(R: TReader; out V: Integer): Boolean;
 function GapBrackets(R: TReader; out V: Integer): Boolean;
+function HelperBare(K: Integer; out V: Integer): Boolean;
+function HelperBrackets(K: Integer; out V: Integer): Boolean;
 function FetchPlain(R: TReader; out V: Integer): Boolean;
 function GlobalBare(AKey: Integer): Boolean;
 function GlobalBrackets(AKey: Integer): Boolean;
@@ -85,6 +87,18 @@ end;
 function GapBrackets(R: TReader; out V: Integer): Boolean;
 begin
   V := Blank();
+  Result := V <> 3;
+end;
+
+function HelperBare(K: Integer; out V: Integer): Boolean;
+begin
+  V := K.Shown;
+  Result := V <> 3;
+end;
+
+function HelperBrackets(K: Integer; out V: Integer): Boolean;
+begin
+  V := K.Plain();
   Result := V <> 3;
 end;
 
@@ -216,6 +230,8 @@ begin
   if Ok and SkipBrackets(R, V) then K := V; // skip_brackets
   if Ok and GapBare(R, V) then K := V; // gap_bare
   if Ok and GapBrackets(R, V) then K := V; // gap_brackets
+  if Ok and HelperBare(K, V) then K := V; // helper_bare
+  if Ok and HelperBrackets(K, V) then K := V; // helper_brackets
   if Ok and FetchPlain(R, V) then K := V; // fetch_plain
   if Ok and (FillBare(K) > 0) then K := 1; // fill_bare
   if Ok and (FillBrackets(K) > 0) then K := 2; // fill_brackets
