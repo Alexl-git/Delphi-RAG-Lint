@@ -39,7 +39,7 @@ uses
   DLB.Engine;
 
 const
-  ID_A = 'A staged exe + dll + castlib + rules + yadf2';
+  ID_A = 'A staged exe + dll + castlib + rules';
   ID_B = 'B CONTROL: an existing deployed exe is left alone';
   ID_C = 'C CONTROL: no build, nothing staged';
   ID_E = 'E worktree: a staged exe that differs from the build is replaced by the build, even when it is NEWER';
