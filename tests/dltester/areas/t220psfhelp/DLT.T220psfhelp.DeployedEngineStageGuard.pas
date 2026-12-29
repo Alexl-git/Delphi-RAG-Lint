@@ -39,7 +39,7 @@ uses
   DLB.Engine;
 
 const
-  ID_A = 'A staged exe + dll + castlib + rules';
+  ID_A = 'A staged exe + dll + castlib + rules + yadf2';
   ID_B = 'B CONTROL: an existing deployed exe is left alone';
   ID_C = 'C CONTROL: no build, nothing staged';
   ID_E = 'E worktree: a staged exe that differs from the build is replaced by the build, even when it is NEWER';
@@ -74,6 +74,7 @@ begin
     Put(TPath.Combine(D, 'sqlite3.dll'), 'dll');
     Put(TPath.Combine(D, 'casts.castlib'), 'cast');
     Put(TPath.Combine(D, 'rules\a.scm'), 'r');
+    Put(TPath.Combine(D, 'yadf2\YADF2.exe'), 'formatter');
   end;
   if pDeployed then Put(TPath.Combine(Result, 'third_party\dll-win64\drag-lint.exe'), 'deployed');
 end;
@@ -90,7 +91,7 @@ begin
     var Ra: Boolean:= TDLBEngine.StageDeployed(A, False);
     Dd:= TPath.Combine(A, 'third_party\dll-win64');
     FRec.Add(ID_A, Ra and (Txt(TPath.Combine(Dd, 'drag-lint.exe')) = 'built') and TFile.Exists(TPath.Combine(Dd, 'sqlite3.dll'))
-      and TFile.Exists(TPath.Combine(Dd, 'casts.castlib')) and TFile.Exists(TPath.Combine(Dd, 'rules\a.scm')));
+      and TFile.Exists(TPath.Combine(Dd, 'casts.castlib')) and TFile.Exists(TPath.Combine(Dd, 'rules\a.scm')) and (Txt(TPath.Combine(Dd, 'yadf2\YADF2.exe')) = 'formatter'));
 
     var B: string:= NewTree(Root, 'b', True, True);
     var Rb: Boolean:= TDLBEngine.StageDeployed(B, False);

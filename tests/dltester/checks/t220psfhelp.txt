@@ -7,7 +7,7 @@
 	.B only Debug build: it is chosen
 	.B registry guard carries the fallback block
 @TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck
-	.A staged exe + dll + castlib + rules
+	.A staged exe + dll + castlib + rules + yadf2
 	.B CONTROL: an existing deployed exe is left alone
 	.C CONTROL: no build, nothing staged
 	.E worktree: a staged exe that differs from the build is replaced by the build, even when it is NEWER
