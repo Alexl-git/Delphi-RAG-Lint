@@ -61,7 +61,7 @@ begin
   end;
 end;
 
-{ a program that saves a row of every table }
+{ a program that saves a row of every table and answers a client that asks for a number }
 procedure TDLV311OrmLint.WriteProgram(const pName, pDir: string);
 begin
   var Units: TArray<string>:= nil;
@@ -72,6 +72,8 @@ begin
     if SameText(Name, 'uMicOrmRegister') then
       Continue;
     Units:= Units + [Format('  %s in ''%s\%s''', [Name, pDir, TPath.GetFileName(FileName)])];
+    if SameText(Name, 'uMicNextNumber') then
+      Calls:= Calls + '  RequestedNumber(Storage, ParamStr(1));'#13#10;
     if Name.EndsWith('_SERVER') then
       Calls:= Calls + Format('  Work<Imc%0:s>(TDataService_%0:s_SERVER.Create(Storage, Log), Tmc%0:s.Create(nil));'#13#10,
         [Name.Substring(1, Name.Length - Length('u_SERVER'))]);
