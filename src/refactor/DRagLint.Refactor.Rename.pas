@@ -1567,7 +1567,8 @@ var
       if N.IsNull or (N.NodeType = 'defProc') and IsOther(N, AWithin) then Exit;
       if N.NodeType = 'declProc' then
       begin
-        if (AClassPath = APath) and (Squeezed(NStr(N.ChildByField('name'))) = AName) then Found:= Found + [N];
+        var FullName: string:= Squeezed(NStr(N.ChildByField('name')));
+        if (AClassPath = APath) and (FullName = AName) or (AClassPath = '') and (FullName = APath + '.' + AName) then Found:= Found + [N];
         Exit;
       end;
       var Path: string:= AClassPath;
@@ -1619,12 +1620,17 @@ var
     Result.Bodies:= BodiesNamed(AWithin, APath, AName);
   end;
 
-  function FamilyOfBody(const AWithin, ARoutine: TTSNode): TFamily;
+  { The same for a header outside of a type: its name holds the class. }
+  function FamilyOfHeader(const AWithin, AHeader: TTSNode): TFamily;
   begin
-    var Header: TTSNode:= ARoutine.ChildByField('header');
-    var FullName: string:= if Header.IsNull then '' else Squeezed(NStr(Header.ChildByField('name')));
+    var FullName: string:= if AHeader.IsNull then '' else Squeezed(NStr(AHeader.ChildByField('name')));
     var Dot: Integer:= LastDelimiter('.', FullName);
     Result:= FamilyOf(AWithin, Copy(FullName, 1, Dot - 1), Copy(FullName, Dot + 1, MaxInt));
+  end;
+
+  function FamilyOfBody(const AWithin, ARoutine: TTSNode): TFamily;
+  begin
+    Result:= FamilyOfHeader(AWithin, ARoutine.ChildByField('header'));
   end;
 
   { The headings of an implementation; more than one only when they are the same heading in the branches of a conditional. AUnsure: those it could
@@ -1677,6 +1683,35 @@ var
     Result:= Default(TTSNode);
   end;
 
+  { How well two headings are the declaration and the `external` implementation of one routine; 0 = they are not. }
+  function ExternalRank(const AFirst, ASecond: TTSNode): Integer;
+  begin
+    if IsExternal(AFirst) = IsExternal(ASecond) then Exit(0);
+    Result:= if IsExternal(AFirst) then RankOf(ASecond, AFirst) else RankOf(AFirst, ASecond);
+  end;
+
+  { The other heading of a routine that is implemented by `external`; none when it has only one. AWhy is filled when it cannot be told. }
+  function ExternalPair(const AFamily: TFamily; const AHeading: TTSNode; out AWhy: string): TArray<TTSNode>;
+  begin
+    Result:= nil;
+    AWhy:= '';
+    var Best: Integer:= 1;
+    for var Head: TTSNode in AFamily.Heads do Best:= Max(Best, ExternalRank(AHeading, Head));
+    for var Head: TTSNode in AFamily.Heads do
+    begin
+      var Taken: Boolean:= ExternalRank(AHeading, Head) < Best;
+      if not IsCertain(Best) then
+      begin
+        for var Other: TTSNode in AFamily.Heads do Taken:= Taken or IsOther(Other, AHeading) and IsCertain(ExternalRank(Head, Other));
+        for var Body: TTSNode in AFamily.Bodies do Taken:= Taken or IsCertain(RankOf(Head, Body.ChildByField('header')));
+      end;
+      if not Taken then Result:= Result + [Head];
+    end;
+    if IsCertain(Best) or (Length(Result) < 2) then Exit;
+    AWhy:= Format('which external implementation of "%s" belongs to the heading of line %d cannot be told; both sides keep the old name', [AFamily.Name, NLine(AHeading)]);
+    Result:= nil;
+  end;
+
   function HasParam(const AHeader: TTSNode; const AName: string): Boolean;
   begin
     Result:= False;
@@ -1700,6 +1735,21 @@ var
     end;
   end;
 
+  { True when the name at a place is the one of a heading or an implementation that the tree holds. }
+  function IsOfFamily(const AFamily: TFamily; ALineNo, AColNo: Integer): Boolean;
+
+    function At(const AHeader: TTSNode): Boolean;
+    begin
+      var NameNode: TTSNode:= AHeader.ChildByField('name');
+      Result:= not NameNode.IsNull and (NLine(NameNode) = ALineNo) and (NCharCol(NameNode) = AColNo);
+    end;
+
+  begin
+    Result:= False;
+    for var Head: TTSNode in AFamily.Heads do Result:= Result or At(Head);
+    for var Body: TTSNode in AFamily.Bodies do Result:= Result or At(Body.ChildByField('header'));
+  end;
+
   { The line of a heading or an implementation of the routine in a text, with the target as a parameter, or an implementation that repeats none;
     0 when there is none. AHere: the text is this file; a place that the tree holds is no news then, and the class around a heading is asked. }
   function TextTwin(const AFamily: TFamily; const AText: string; AHere, AHeadsToo, ABodiesToo: Boolean): Integer;
@@ -1720,6 +1770,8 @@ var
         var Path: string:= Copy(FullName, 1, Dot - 1);
         var Before: string:= Copy(Code, 1, Hit.Groups[1].Index - 1);
         var AtLine: Integer:= Before.CountChar(#10) + 1;
+        var AtCol: Integer:= Length(Before) - Before.LastIndexOf(#10);
+        if AHere and IsOfFamily(AFamily, AtLine, AtCol) then Continue;
         if (Dot = 0) and AHere then Path:= PathAt(PF.Tree.RootNode, AtLine, '');
         if (Path <> AFamily.Path) and (AHere or (Dot > 0)) then Continue;
         var IsBody: Boolean:= (Dot > 0) or Impl.Success and (Hit.Index > Impl.Index) and (Path = '');
@@ -1735,7 +1787,7 @@ var
           Seen:= TDictionary<string, Boolean>.Create;
           NoteSeen(PF.Tree.RootNode, Seen);
         end;
-        if not Seen.ContainsKey(Format('%d:%d', [AtLine, Length(Before) - Before.LastIndexOf(#10)])) then Exit(AtLine);
+        if not Seen.ContainsKey(Format('%d:%d', [AtLine, AtCol])) then Exit(AtLine);
       end;
     finally
       Seen.Free;
@@ -1765,37 +1817,47 @@ var
     end;
   end;
 
+  { The headings of an implementation, or why the tree does not tell which they are. }
+  function WhyUndecided(const AFamily: TFamily; const ARoutine: TTSNode; out AHeads: TArray<TTSNode>): string;
+  begin
+    Result:= '';
+    AHeads:= nil;
+    if ARoutine.IsNull then Exit;
+    var Unsure: TArray<TTSNode>;
+    AHeads:= HeadingsOf(AFamily, ARoutine, Unsure);
+    if Unsure <> nil then
+      Result:= Format('%d headings of "%s" could belong to this implementation, and the types do not tell which; both sides keep the old name', [Length(Unsure), AFamily.Name]);
+    for var Head: TTSNode in AHeads do
+      if Result = '' then BodyOf(AFamily, Head, Result);
+  end;
+
+  { Where the other side of a routine of the unit is when the tree does not hold it: in the other branch of a conditional, in an include file, or
+    nowhere that is read here. '' when there is no other side. }
+  function WhyElsewhere(const AFamily: TFamily; const ARoutine: TTSNode; AHasHeads: Boolean): string;
+  begin
+    Result:= '';
+    var Text: string:= WholeText;
+    var Twin: Integer:= TextTwin(AFamily, Text, True, not ARoutine.IsNull, ARoutine.IsNull or AHasHeads);
+    if Twin > 0 then
+      Exit(Format('line %d holds another heading or a second implementation of this routine in the other branch of a conditional; it would keep the old name', [Twin]));
+    if AHasHeads then Exit;
+    var Other: string:= IncludeTwin(AFamily, Text, ExtractFilePath(AFile), ARoutine.IsNull, 0);
+    if Other <> '' then Result:= Format('the other side of this routine is in the include file %s, or that file was not found; it would keep the old name', [Other])
+    else if ARoutine.IsNull then Result:= ''
+    else if AFamily.Path <> '' then
+      Result:= Format('no heading of "%s.%s" with these parameters is in this file; it would keep the old name', [AFamily.Path, AFamily.Name])
+    else if not TNameRegEx.IsMatch(BlankedCode(Text), '\A\s*(?:unit|program|library|package)\b', [roIgnoreCase]) then
+      Result:= 'this file is a part of a unit, and the heading of the routine may be there; it would keep the old name';
+  end;
+
   { Why the parameter of a routine must keep its name: its heading and its implementation are renamed together or not at all. '' when both are
     known, or when there is only one; AHeads are the headings then. ARoutine is null for a heading without an implementation. }
   function WhyNotPaired(const AFamily: TFamily; const ARoutine: TTSNode; AInUnit: Boolean; out AHeads: TArray<TTSNode>): string;
   begin
-    Result:= '';
-    AHeads:= nil;
-    if not ARoutine.IsNull then
-    begin
-      var Unsure: TArray<TTSNode>;
-      AHeads:= HeadingsOf(AFamily, ARoutine, Unsure);
-      if Unsure <> nil then
-        Exit(Format('%d headings of "%s" could belong to this implementation, and the types do not tell which; both sides keep the old name', [Length(Unsure), AFamily.Name]));
-      for var Head: TTSNode in AHeads do
-      begin
-        BodyOf(AFamily, Head, Result);
-        if Result <> '' then Exit;
-      end;
-    end;
-    if not AInUnit then Exit;
-    var Text: string:= WholeText;
-    var Twin: Integer:= TextTwin(AFamily, Text, True, not ARoutine.IsNull, ARoutine.IsNull or (AHeads <> nil));
-    if Twin > 0 then
-      Exit(Format('line %d holds another heading or a second implementation of this routine in the other branch of a conditional; it would keep the old name', [Twin]));
-    if AHeads <> nil then Exit;
-    var Other: string:= IncludeTwin(AFamily, Text, ExtractFilePath(AFile), ARoutine.IsNull, 0);
-    if Other <> '' then Exit(Format('the other side of this routine is in the include file %s, or that file was not found; it would keep the old name', [Other]));
-    if ARoutine.IsNull then Exit;
-    if AFamily.Path <> '' then Exit(Format('no heading of "%s.%s" with these parameters is in this file; it would keep the old name', [AFamily.Path, AFamily.Name]));
-    if not TNameRegEx.IsMatch(BlankedCode(Text), '\A\s*(?:unit|program|library|package)\b', [roIgnoreCase]) then
-      Result:= 'this file is a part of a unit, and the heading of the routine may be there; it would keep the old name';
+    Result:= WhyUndecided(AFamily, ARoutine, AHeads);
+    if (Result = '') and AInUnit then Result:= WhyElsewhere(AFamily, ARoutine, AHeads <> nil);
   end;
+
   { The outermost routine around a node; in the main block of a program or the initialization of a unit, that block. }
   function RootOf(const N, AId: TTSNode): TTSNode;
   begin
@@ -1930,9 +1992,10 @@ begin
     if not IsParam then Exit;
     if not Heading.IsNull then
     begin
-      var Family: TFamily:= FamilyOf(PF.Tree.RootNode, HeadPath, Squeezed(NStr(Heading.ChildByField('name'))));
+      var Family: TFamily:= if HeadPath = '' then FamilyOfHeader(PF.Tree.RootNode, Heading) else FamilyOf(PF.Tree.RootNode, HeadPath, Squeezed(NStr(Heading.ChildByField('name'))));
       OwnerProc:= BodyOf(Family, Heading, AColumnNote);
       if (AColumnNote = '') and OwnerProc.IsNull then AColumnNote:= WhyNotPaired(Family, OwnerProc, True, Heads);
+      if (AColumnNote = '') and OwnerProc.IsNull then Heads:= ExternalPair(Family, Heading, AColumnNote);
       if AColumnNote <> '' then Exit;
     end;
     if not OwnerProc.IsNull then
@@ -1977,7 +2040,8 @@ begin
       for var Head: TTSNode in Heads do ScanDeclArgs(Head);
       if not Routine.IsNull then AddDocEdits(Routine.ChildByField('header').ChildByField('args'), NLine(Routine));
     end
-    else if not Heading.IsNull then ScanDeclArgs(Heading) { an interface, an abstract or an external routine }
+    else if not Heading.IsNull then { an interface, an abstract or an external routine }
+      for var Head: TTSNode in [Heading] + Heads do ScanDeclArgs(Head)
     else AddEdit(IdNode);
     AWithSites:= WithList.ToArray;
     ANewNameSites:= NewList.ToArray;

@@ -41,6 +41,10 @@ type
     [TestCase('a forward heading in a routine', 'procedure Z;#procedure Z;^ procedure P(~X: Single); forward;^ procedure P(~X: TF);^ begin^  Foo(~X);^ end;^begin^end;', '#')]
     [TestCase('the results differ by name', 'type C = record^ class operator Implicit(const ~X: C): Single;^ class operator Implicit(const X: C): Integer;^end;#class operator C.Implicit(const X: C): Integer;^begin^ Result:= 0;^end;^class operator C.Implicit(const ~X: C): TF;^begin^ Result:= Foo(~X);^end;', '#')]
     [TestCase('an external overload', 'procedure P(X: Integer); overload;^procedure P(~X: Single); overload;#procedure P(X: Integer); external ''a.dll'';^procedure P(~X: TF);^begin^ Foo(~X);^end;', '#')]
+    [TestCase('an external routine', 'function P(out ~X: Single): Single; stdcall;#function P(out ~X: TF): TF; stdcall; external ''a.dll'' name ''B'';', '#')]
+    [TestCase('external overloads', 'procedure P(~X: Single); overload;^procedure P(X: Integer); overload;#procedure P(X: Integer); external ''a.dll'';^procedure P(~X: TF); external ''b.dll'';', '#')]
+    [TestCase('an external class method', 'type C = class^ class procedure P(~X: Single); static;^end;#class procedure C.P(~X: TF); external ''a.dll'';', '#')]
+    [TestCase('an external routine without a heading', 'procedure Z;#procedure P(~X: Single); external ''a.dll'';^procedure Z;^begin^end;', '#')]
     [TestCase('an interface and its class', 'type I = interface^ procedure P(~X: Single);^end;^type C = class(TInterfacedObject, I)^ procedure P(X: Single);^end;#procedure C.P(X: TF);^begin^ Foo(X);^end;', '#')]
     [TestCase('the class of an interface', 'type I = interface^ procedure P(X: Single);^end;^type C = class(TInterfacedObject, I)^ procedure P(~X: Single);^end;#procedure C.P(~X: TF);^begin^ Foo(~X);^end;', '#')]
     [TestCase('an overload of the implementation section', 'procedure P(X: Integer); overload;#procedure P(X: Integer);^begin^end;^procedure P(~X: Single; Y: Integer); overload;^begin^ Foo(~X);^end;', '#')]
@@ -193,12 +197,13 @@ procedure TDLV312PairsTest.FixWritesBothOrNone;
 begin
   var Said: string;
   var Text: string:= Fixed(Format(SOURCE, ['procedure P(const Theta: TF); overload;^procedure P(const Theta, Radius: Single); overload;^procedure R(Hidden: Single);^' +
-    'procedure Q(X: Single);', 'procedure P(const Theta: TF);^begin^end;^procedure P(const Theta, Radius: TF);^begin^end;^{$IFDEF NONE}^procedure R(Hidden: TF);^' +
+    'procedure Q(X: Single);^function G(Handle: Single): Single; stdcall;', 'function G(Handle: Single): Single; stdcall; external ''a.dll'';^procedure P(const Theta: TF);^begin^end;^procedure P(const Theta, Radius: TF);^begin^end;^{$IFDEF NONE}^procedure R(Hidden: TF);^' +
     'begin^end;^{$ENDIF}^{$I bodies.inc}']), 'param-name-prefix', Said);
   Assert.DoesNotContain(Text, ' Radius: Single', Said);
   Assert.DoesNotContain(Text, ' Radius: TF', Said);
   Assert.AreEqual<Integer>(2, Length(Text.Split(['(Hidden: '])) - 1, Text + Said);
   Assert.Contains(Text, 'Q(X: Single)', Said);
+  Assert.AreEqual<Integer>(2, Length(Text.Split(['G(pHandle: Single)'])) - 1, Text + Said);
 end;
 
 procedure TDLV312PairsTest.RenameWaitsForTheRepairOfALine;
