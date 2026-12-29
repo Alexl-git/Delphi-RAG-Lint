@@ -30,6 +30,7 @@ delphi-plugin\DragLint.Plugin.ConvertLaunch.pas	1	a data file shipped with or wr
 delphi-plugin\DragLint.Plugin.Editor.pas	2	a data file shipped with or written by the plugin: neither source nor settings
 delphi-plugin\DragLint.Plugin.Help.pas	1	TDLHelpIndex.LoadFromFile, no file reader of the RTL
 delphi-plugin\DragLint.Plugin.HelpIndex.pas	1	a data file shipped with or written by the plugin: neither source nor settings
+delphi-plugin\DragLint.Plugin.ProjectNotifier.pas	1	a form just saved, read for a notice only: a locked file gives no notice
 delphi-plugin\DragLint.Plugin.RuleExamples.pas	1	a data file shipped with or written by the plugin: neither source nor settings
 explorer\DRagLint.Explorer.Overlay.pas	1	a findings document or the README of the site: neither source nor settings
 explorer\DRagLint.Explorer.Readme.pas	1	a findings document or the README of the site: neither source nor settings

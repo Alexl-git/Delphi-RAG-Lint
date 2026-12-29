@@ -131,7 +131,7 @@ implementation
 
 uses
   System.Character,
-  DRagLint.Core.DelphiName,
+  DRagLint.Core.DelphiName, DRagLint.Core.Encoding,
   System.SysUtils, System.StrUtils, System.Math, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
@@ -531,7 +531,7 @@ begin
           { the index names no target for `TTitle = string`; the source tells it from `type string` }
           if (Result = '') and SameText(Q.Fields[1].AsString, NAME_STRING) and TFile.Exists(Home) then
           begin
-            var Lines:= TFile.ReadAllLines(Home);
+            var Lines:= TSourceFile.ReadAllLines(Home);
             var Line:= Q.Fields[4].AsInteger;
             if InRange(Line, 1, Length(Lines)) and TNameRegEx.IsMatch(Lines[Line - 1], '(?i)=\s*string\s*;') then Result:= NAME_STRING;
           end;
