@@ -1520,8 +1520,8 @@
     "version": "2.11.0"
   },
   "features/uses-cleanup-preview-compiler-verified-this-unit.md": {
-    "hash": "c4b8a251c6dda9dffb29b672e68b21d20cc975eff9d17ade22e3669d45bcb95b",
-    "version": "2.11.0"
+    "hash": "e11d115b8641af5e81517c56e3b725f3cb8f94856760c1255458df5ebe211106",
+    "version": "2.12.0"
   },
   "features/uses-deps-tab.md": {
     "hash": "f3a3fdfb73be323c1e13945e4edc5a55082fd24d6c6f15dfcb55b90af57930bc",
@@ -1932,7 +1932,7 @@
     "version": "2.11.0"
   },
   "features/v290-lint-all-jobs.md": {
-    "hash": "248a03173d7b98663022790a3b80ad8e46396b5f747317cb43298828c2af13dd",
+    "hash": "68571f2214b03d04f4f5bd1e8d6fd80c9da53a714e8ab94156908188dc8ae4aa",
     "version": "2.12.0"
   },
   "features/v290-lint-all-speed.md": {
