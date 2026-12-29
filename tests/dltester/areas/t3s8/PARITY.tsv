@@ -77,7 +77,7 @@ autotest__run_repo_cli_alter	R7 the plan offers the drop	TDLT3s8RepoCliAlterTest
 autotest__run_repo_cli_alter	L8 OpenMode / DropDatabase in --connection -> exit 1, the database is still there	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
 autotest__run_repo_cli_alter	L9 spaced lower-case DropDatabase and a line break in --connection -> exit 1 (shared FbConnString), the database is still there	TDLT3s8RepoCliAlterTest.T1AlterCheck	exe	check-for-check
 autotest__run_scoped_calls_all_tables_guard	<*>: all <*> tables identical (<*> == <*>)	TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck	exe	check-for-check
-autotest__run_scoped_calls_all_tables_guard	N1: no-write run with the library takes the SCOPED pass	TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck	exe	check-for-check
+autotest__run_scoped_calls_all_tables_guard	N1: no-write run with the library does no calls pass	TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck	exe	check-for-check
 autotest__run_scoped_calls_all_tables_guard	T1 CONTROL: the 2-file change takes the SCOPED pass	TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck	exe	check-for-check
 autotest__run_scoped_calls_all_tables_guard	T3 POSITIVE CONTROL: the whole run holds uUser call edges whose receiver type is uEdit.TEditThing	TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck	exe	check-for-check
 autotest__run_scoped_calls_all_tables_guard	T4 POSITIVE CONTROL: the whole run stores the uUser SetIt(Thing.FCount) site as var-arg	TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck	exe	check-for-check

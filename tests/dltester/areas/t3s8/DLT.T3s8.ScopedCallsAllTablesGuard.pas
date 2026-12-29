@@ -1,6 +1,6 @@
 unit DLT.T3s8.ScopedCallsAllTablesGuard;
 
-/// <summary>Twin of run_scoped_calls_all_tables_guard.ps1 (150-RS2 (5) + (6)): the calls pass, when it is SCOPED, writes exactly what the WHOLE pass writes, compared on EVERY table of the index (not on a hand-picked dump). (5) a no-write run with a library attached is SCOPED and leaves every table identical to the DB before the run and to a forced whole pass; (6) a 2-file change (uEdit + uOther, no library) is SCOPED and every table equals a forced whole run, including the ON DELETE SET NULL receiver / accessor columns of the never-edited uUser.</summary>
+/// <summary>Twin of run_scoped_calls_all_tables_guard.ps1 (150-RS2 (5) + (6)): the calls pass, when it is SCOPED, writes exactly what the WHOLE pass writes, compared on EVERY table of the index (not on a hand-picked dump). (5) a no-write run with a library attached leaves the calls pass out (2.12, before: SCOPED) and leaves every table identical to the DB before the run and to a forced whole pass; (6) a 2-file change (uEdit + uOther, no library) is SCOPED and every table equals a forced whole run, including the ON DELETE SET NULL receiver / accessor columns of the never-edited uUser.</summary>
 /// <remarks>7 runner checks -> 7 tests, 1:1 (ids = the runner's Check names; N2 / N3 / T2 name no table count because the count is data): N1, N2, N3, T1, T3, T4, T2. Every engine call is a SPAWNED engine (DLT.T3s1.Common TT3.Go): the scoped / whole choice is made by the DRAGLINT_NO_SCOPED_RESOLVE environment of the spawned process (set for that call only) and the table dumps compare index files written by separate processes. The dump excludes table schema_meta and column files.parsed_at, as the runner does; the scratch path inside any value is replaced by &lt;S&gt;. The library is a scratch library built from the fixture's lib folder. Category t3s8.</remarks>
 
 interface
@@ -44,7 +44,7 @@ uses
   DLT.T3s1.Common;
 
 const
-  ID_N1 = 'N1: no-write run with the library takes the SCOPED pass';
+  ID_N1 = 'N1: no-write run with the library does no calls pass';
   ID_N2 = 'N2: all tables identical (after == before)';
   ID_N3 = 'N3: all tables identical (scoped == whole)';
   ID_T1 = 'T1 CONTROL: the 2-file change takes the SCOPED pass';
@@ -230,7 +230,7 @@ begin
     try
       var ON1: string:= LaneIndex(S, N1, True, False);
       LaneIndex(S, Nw, True, True);
-      FRec.Add(ID_N1, C4Rx(ON1, SCOPED_NOTE), CallsLines(ON1));
+      FRec.Add(ID_N1, not C4Rx(ON1, SCOPED_NOTE) and not C4Rx(ON1, 'starting WHOLE pass'), CallsLines(ON1));
       var DN1: TDictionary<string, string>:= DumpAll(S, N1);
       var DNw: TDictionary<string, string>:= DumpAll(S, Nw);
       try

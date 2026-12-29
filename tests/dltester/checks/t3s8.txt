@@ -372,7 +372,7 @@
 	.R9n no backup was made by dry runs
 TDLT3s8ScopedCallsAllTablesGuardTest.SizeSignIgnoredRealSizeReported
 @TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck
-	.N1: no-write run with the library takes the SCOPED pass
+	.N1: no-write run with the library does no calls pass
 	.N2: all tables identical (after == before)
 	.N3: all tables identical (scoped == whole)
 	.T1 CONTROL: the 2-file change takes the SCOPED pass
