@@ -702,6 +702,13 @@
         <DCCReference Include="..\lint\v312\DRagLint.V312.SwapBranches.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.CallTarget.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.TypeFit.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.GapText.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.IndexChecks.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.CharBuffers.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.ShiftMove.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.EmptyText.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.UnsignedLoop.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.GapRules.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.StyleProof.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V312.Style.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RecordFacts.pas"/>
