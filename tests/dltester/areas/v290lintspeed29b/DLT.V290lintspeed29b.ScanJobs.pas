@@ -64,7 +64,7 @@ const
   ENV_DELAY     = 'DRAGLINT_TEST_LINT_FILE_DELAY_MS';
   ENV_RULE      = 'DRAGLINT_TEST_FAULT';
   LIMIT_MB      = '400';
-  ROOM_FOR_TWO  = '4200';   { 2048 MB stay free, 1024 MB for each process }
+  ROOM_FOR_TWO  = '5200';   { 2048 MB stay free, 1536 MB for each process }
   SLOW_MS       = '3000';
   START_WAIT_MS = 60000;
   END_WAIT_MS   = 15000;

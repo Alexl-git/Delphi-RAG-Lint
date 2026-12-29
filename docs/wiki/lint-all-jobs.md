@@ -28,7 +28,7 @@ without `--jobs`; with it the first row holds all four); see [lint-all-speed](li
   processors stays free. When the free memory is short, or a process cannot be started or ends early, one process does
   the whole run; only the second case prints a note. `DRAGLINT_LINT_JOBS=1` makes one process the rule, another number
   sets that number.
-- Each process counts as 1024 MB, and 2048 MB stay free for the rest of the PC. When the free memory does not hold
+- Each process counts as 1536 MB (1024 MB before 2.12), and 2048 MB stay free for the rest of the PC. When the free memory does not hold
   n processes, fewer start, and a line that begins with `WARNING: lint-all: --jobs` says how many.
 - All of them together may use 2048 MB for each process and not more. `--timings` says how much memory they and the first
   process had at most, how many ran and what the limit was. In the `timings` object of `--notices-file` these are
