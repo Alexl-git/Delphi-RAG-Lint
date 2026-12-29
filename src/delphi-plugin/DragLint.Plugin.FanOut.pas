@@ -69,7 +69,7 @@ procedure StartFanOut;
 /// Must run before the BPL unloads, or the IDE is left holding
 /// interface pointers whose vtable has gone.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Wizard.TDragLintWizard.Destroyed (DragLint.Plugin.Wizard.pas)</para>
+/// <para>Called from: DragLint.Plugin.FanOut.finalization (DragLint.Plugin.FanOut.pas), DragLint.Plugin.Wizard.TDragLintWizard.Destroyed (DragLint.Plugin.Wizard.pas)</para>
 /// <para>Calls: DragLint.Plugin.FanOut.Log, DragLint.Plugin.FanOut.MessageServices, DragLint.Plugin.FanOut.SupersedeChild, FreeAndNil</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DragLint.Plugin.FanOut.Log"/>

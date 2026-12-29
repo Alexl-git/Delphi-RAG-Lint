@@ -23,15 +23,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.FileNotification (DragLint.Plugin.ProjectNotifier.pas)</para>
-      /// <para>Calls: CloseHandle, CreateProcessW, DragLint.Plugin.IndexJob.BuildProjectIndexCmdLine, DragLint.Plugin.Settings.LoadSettings, DRagLint.Workspace.Config.TWorkspaceConfigIO.FindWorkspaceRoot, DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile, ExtractFilePath, FillChar, Format, StrPCopy</para>
-      /// <para>Catches: Exception (empty)</para>
-      /// <para>Touches: file system</para>
+      /// <para>Calls: CloseHandle, CreateProcessW, DragLint.Plugin.IndexJob.BuildProjectIndexCmdLine, DragLint.Plugin.IndexJob.WorkspaceIndexCmdLine, DragLint.Plugin.Settings.LoadSettings, ExtractFileName, FillChar, GUnreadFileHook, PChar, UniqueString</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DragLint.Plugin.IndexJob.BuildProjectIndexCmdLine"/>
+      /// <seealso cref="DragLint.Plugin.IndexJob.WorkspaceIndexCmdLine"/>
       /// <seealso cref="DragLint.Plugin.Settings.LoadSettings"/>
-      /// <seealso cref="DRagLint.Workspace.Config.TWorkspaceConfigIO.FindWorkspaceRoot"/>
-      /// <seealso cref="DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile"/>
       /// <seealso cref="DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.AfterCompile"/>
+      /// <seealso cref="DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.AfterSave"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure SpawnIndexer(const AExePath, AProjFile, ADbPath: string); static;
@@ -40,7 +38,6 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.FileNotification (DragLint.Plugin.ProjectNotifier.pas)</para>
       /// <para>Calls: DragLint.Plugin.ExeResolver.EngineExeOrEmpty</para>
-      /// <para>Effect-free (proven)</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DragLint.Plugin.ExeResolver.EngineExeOrEmpty"/>
       /// <seealso cref="DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.AfterCompile"/>
@@ -63,14 +60,14 @@ type
       /// <param name="Cancel"><!-- drag-lint:auto type -->var Boolean</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: ChangeFileExt, DragLint.Plugin.DbResolver.ManifestDbForFile, DragLint.Plugin.Editor.RunGhostRecoverForProject, DragLint.Plugin.Editor.TriggerProjectCompile, DragLint.Plugin.LiveDiagnostics.NotifyEditDirty, DragLint.Plugin.ProjectNotifier.IsDelphiSourceExt, DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.ResolveExePath, DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.SpawnIndexer, DragLint.Plugin.SaveNotifier.RegisterSaveNotifierForModule, DragLint.Plugin.SaveNotifier.UnregisterSaveNotifierForModule (+8 more)</para>
-      /// <para>Complexity: 15 (cyclomatic, outer body), 83 lines (full implementation)</para>
+      /// <para>Calls: ChangeFileExt, DRagLint.Core.ThreadJoin.QueueOwned, DragLint.Plugin.DbResolver.ManifestDbForFile/2, DragLint.Plugin.Editor.CancelCallerCounts, DragLint.Plugin.Editor.RunGhostRecoverForProject, DragLint.Plugin.Editor.TriggerProjectCompile, DragLint.Plugin.LiveDiagnostics.IsAnalysableFile, DragLint.Plugin.LiveDiagnostics.NotifyEditDirty, DragLint.Plugin.ProjectNotifier.IsDelphiSourceExt, DragLint.Plugin.ProjectNotifier.QueueFontNotice (+12 more)</para>
+      /// <para>Complexity: 18 (cyclomatic, outer body), 86 lines (full implementation)</para>
       /// <para>Catches: Exception (empty)</para>
+      /// <seealso cref="DRagLint.Core.ThreadJoin.QueueOwned"/>
       /// <seealso cref="DragLint.Plugin.DbResolver.ManifestDbForFile"/>
+      /// <seealso cref="DragLint.Plugin.Editor.CancelCallerCounts"/>
       /// <seealso cref="DragLint.Plugin.Editor.RunGhostRecoverForProject"/>
       /// <seealso cref="DragLint.Plugin.Editor.TriggerProjectCompile"/>
-      /// <seealso cref="DragLint.Plugin.LiveDiagnostics.NotifyEditDirty"/>
-      /// <seealso cref="DragLint.Plugin.ProjectNotifier.IsDelphiSourceExt"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure FileNotification(NotifyCode: TOTAFileNotification; const FileName: string; var Cancel: Boolean);

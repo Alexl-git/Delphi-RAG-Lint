@@ -39,6 +39,7 @@ uses
   , System.StrUtils
   , System.RegularExpressions
   , TreeSitter
+  , DRagLint.Core.DelphiName
   , DRagLint.Core.Interfaces
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.FixScope
@@ -329,7 +330,7 @@ begin
   var Name: TTSNode:= if AExpr.NodeType = 'exprCall' then AExpr.ChildByField('entity') else AExpr;
   if Name.IsNull or (Name.NodeType <> 'identifier') or InWithBody(AExpr) then Exit(False);
   Result:= False;
-  var OfResult: TRegEx:= TRegEx.Create('^(?:\(.*\))?\s*:\s*([^;()]+)');
+  var OfResult: TNameRegEx:= TNameRegEx.Create('^(?:\(.*\))?\s*:\s*([^;()]+)');
   for var Lib: ISymbolStore in FixProofLibraries do
     for var S: TSymbol in Lib.FindSymbolsByNameOfKinds(AProof.Txt(Name), [skFunction]) do
     begin

@@ -21,7 +21,7 @@ type
       procedure BeforeSave;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DragLint.Plugin.About.UnregisterDragLintAbout, DragLint.Plugin.DockForm.UnregisterDragLintDock, DragLint.Plugin.EditorLocalMenu.UnregisterDragLintEditorLocalMenu, DragLint.Plugin.EditViewNotifier.UnregisterDragLintEditViewNotifier, DragLint.Plugin.FanOut.ShutdownFanOut, DragLint.Plugin.OpenSourceServer.StopOpenSourceServer, DragLint.Plugin.Options.UnregisterDragLintOptions, DragLint.Plugin.ProjectMenu.UnregisterProjectMenu, DragLint.Plugin.ProjectNotifier.UnregisterProjectNotifier, DragLint.Plugin.SaveNotifier.UnregisterAllSaveNotifiers</para>
+      /// <para>Calls: DragLint.Plugin.About.UnregisterDragLintAbout, DragLint.Plugin.DockForm.UnregisterDragLintDock, DragLint.Plugin.EditorLocalMenu.UnregisterDragLintEditorLocalMenu, DragLint.Plugin.EditViewNotifier.UnregisterDragLintEditViewNotifier, DragLint.Plugin.FanOut.ShutdownFanOut, DragLint.Plugin.OpenSourceServer.StopOpenSourceServer, DragLint.Plugin.Options.UnregisterDragLintOptions, DragLint.Plugin.ProjectMenu.UnregisterProjectMenu, DragLint.Plugin.ProjectNotifier.UnregisterProjectNotifier, DragLint.Plugin.SaveNotifier.UnregisterAllSaveNotifiers, DragLint.Plugin.Telemetry.DLT</para>
       /// <para>Catches: Exception (empty)</para>
       /// <seealso cref="DragLint.Plugin.About.UnregisterDragLintAbout"/>
       /// <seealso cref="DragLint.Plugin.DockForm.UnregisterDragLintDock"/>
@@ -42,12 +42,12 @@ type
       function GetState: TWizardState;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DragLint.Plugin.Editor.PluginBuildTag, ShowMessage</para>
+      /// <para>Calls: DragLint.Plugin.Editor.PluginBuildTag, DragLint.Plugin.ThemeHook.IdeShowMessage</para>
       /// <seealso cref="DragLint.Plugin.Editor.PluginBuildTag"/>
+      /// <seealso cref="DragLint.Plugin.ThemeHook.IdeShowMessage"/>
       /// <seealso cref="DragLint.Plugin.Wizard.TDragLintWizard.AfterSave"/>
       /// <seealso cref="DragLint.Plugin.Wizard.TDragLintWizard.BeforeSave"/>
       /// <seealso cref="DragLint.Plugin.Wizard.TDragLintWizard.Destroyed"/>
-      /// <seealso cref="DragLint.Plugin.Wizard.TDragLintWizard.GetIDString"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure Execute;
@@ -55,13 +55,13 @@ type
 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: DragLint.Plugin.About.RegisterDragLintAbout, DragLint.Plugin.ConvertSelectionEditor.RegisterConvertSelectionEditor, DragLint.Plugin.DbResolver.PublishLibraryDefaults, DragLint.Plugin.DockForm.RegisterDragLintDockable, DragLint.Plugin.Editor.RegisterDragLintMenu, DragLint.Plugin.GraphWindow.RegisterDragLintGraphDockable, DragLint.Plugin.OpenSourceServer.StartOpenSourceServer, DragLint.Plugin.Options.RegisterDragLintOptions, DragLint.Plugin.ProjectMenu.RegisterProjectMenu, DragLint.Plugin.Settings.MigrateGhostTextDefault, RegisterPackageWizard</para>
+/// <para>Calls: DragLint.Plugin.About.RegisterDragLintAbout, DragLint.Plugin.CallViewWindow.RegisterDragLintCallView, DragLint.Plugin.ConvertSelectionEditor.RegisterConvertSelectionEditor, DragLint.Plugin.DbResolver.PublishLibraryDefaults, DragLint.Plugin.DockForm.RegisterDragLintDockable, DragLint.Plugin.Editor.EnsureLspClient, DragLint.Plugin.Editor.RegisterDragLintMenu, DragLint.Plugin.GraphWindow.RegisterDragLintGraphDockable, DragLint.Plugin.OpenSourceServer.StartOpenSourceServer, DragLint.Plugin.Options.RegisterDragLintOptions, DragLint.Plugin.ProjectMenu.RegisterProjectMenu, DragLint.Plugin.Settings.MigrateGhostTextDefault, DragLint.Plugin.Settings.RetireObsoleteSettings, RegisterPackageWizard</para>
 /// <para>Catches: Exception (empty)</para>
 /// <seealso cref="DragLint.Plugin.About.RegisterDragLintAbout"/>
+/// <seealso cref="DragLint.Plugin.CallViewWindow.RegisterDragLintCallView"/>
 /// <seealso cref="DragLint.Plugin.ConvertSelectionEditor.RegisterConvertSelectionEditor"/>
 /// <seealso cref="DragLint.Plugin.DbResolver.PublishLibraryDefaults"/>
 /// <seealso cref="DragLint.Plugin.DockForm.RegisterDragLintDockable"/>
-/// <seealso cref="DragLint.Plugin.Editor.RegisterDragLintMenu"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure Register;

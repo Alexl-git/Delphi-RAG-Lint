@@ -70,7 +70,7 @@ type
   /// <summary>Which engine verb a section drives.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.HandleApply (DragLint.Plugin.UsesDepsFrame.pas)</para>
+  /// <para>Used by: declaration (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create (DragLint.Plugin.UsesDepsFrame.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TUsesVerb = (uvUnitCleanup, uvProjectMembers, uvCircularUses);
@@ -147,13 +147,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create (DragLint.Plugin.UsesDepsFrame.pas)</para>
-      /// <para>Calls: DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls.MakeButton</para>
+      /// <para>Calls: ButtonWidth, DragLint.Plugin.UsesDepsFrame.BarHeight, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls.MakeButton, FitHeight, ScaleValue</para>
       /// <para>Reads: FBar, FList   Writes: FBar, FBtnRefresh, FBtnTickAll, FBtnApply, FList</para>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.BarHeight"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls.MakeButton"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.ApplyArgs"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.CMFontChanged"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Destroy"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.DryRunArgs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure BuildControls;
@@ -168,9 +168,9 @@ type
       /// <para>Reads: FList, FRows</para>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.ApplyArgs"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.CMFontChanged"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Destroy"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.DryRunArgs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function  TickedNames: string;
@@ -191,9 +191,9 @@ type
       /// <para>Reads: FVerb</para>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.ApplyArgs"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.CMFontChanged"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Destroy"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.FillFromDryRun"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function  DryRunArgs (const APas, AProj, ADb: string): string;
@@ -213,10 +213,10 @@ type
       /// <para>Calls: Format</para>
       /// <para>Reads: FVerb</para>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.CMFontChanged"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Destroy"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.DryRunArgs"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.FillFromDryRun"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function  ApplyArgs  (const APas, AProj, ADb, AOnly: string): string;
@@ -228,8 +228,8 @@ type
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Refresh"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.ApplyArgs"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.CMFontChanged"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleRefresh(Sender: TObject);
@@ -244,9 +244,9 @@ type
       /// <para>Reads: FList, FRows</para>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.ApplyArgs"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.CMFontChanged"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Destroy"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.DryRunArgs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleTickAll(Sender: TObject);
@@ -285,9 +285,9 @@ type
       /// <para>Reads: FBtnApply, FBtnRefresh, FBtnTickAll   Writes: FApplying</para>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.ApplyArgs"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.CMFontChanged"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Destroy"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.DryRunArgs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure SetApplying(AValue: Boolean);
@@ -324,9 +324,9 @@ type
       /// <para>Reads: FReport</para>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.ApplyArgs"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.CMFontChanged"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Destroy"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.DryRunArgs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure Report(const AText: string);
@@ -341,9 +341,9 @@ type
       /// <para>Directives: virtual</para>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.ApplyArgs"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.CMFontChanged"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Destroy"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.DryRunArgs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure Render; virtual;
@@ -352,17 +352,16 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls (DragLint.Plugin.UsesDepsFrame.pas)</para>
-      /// <para>Calls: DragLint.Plugin.CliAsync.RunCliAsync, DragLint.Plugin.CliAsync.TCliRunSlot.Cancel, DragLint.Plugin.UsesDepsFrame.EngineCmdLine, DragLint.Plugin.UsesDepsFrame.ReadOutcome, DragLint.Plugin.UsesDepsFrame.ReloadModules, DragLint.Plugin.UsesDepsFrame.ResolveScope, DragLint.Plugin.UsesDepsFrame.SaveAllModules, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.ApplyArgs, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.FinishApply, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Report, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.SetApplying, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.TickedNames</para>
+      /// <para>Calls: DragLint.Plugin.CliAsync.RunCliAsync, DragLint.Plugin.CliAsync.TCliRunSlot.Cancel, DragLint.Plugin.ModuleReload.OpenFileStamps, DragLint.Plugin.ModuleReload.ReloadAfterRun, DragLint.Plugin.UsesDepsFrame.EngineCmdLine, DragLint.Plugin.UsesDepsFrame.ReadOutcome, DragLint.Plugin.UsesDepsFrame.ResolveScope, DragLint.Plugin.UsesDepsFrame.SaveAllModules, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.ApplyArgs, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.FinishApply, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Report, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.SetApplying, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.TickedNames</para>
       /// <para>Overridden by: DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.HandleApply</para>
       /// <para>virtual</para>
-      /// <para>Complexity: 10 (cyclomatic, outer body), 42 lines (full implementation)</para>
-      /// <para>Reads: FApplying, FRun, FVerb</para>
+      /// <para>Reads: FApplying, FRun</para>
       /// <para>Directives: virtual</para>
       /// <seealso cref="DragLint.Plugin.CliAsync.RunCliAsync"/>
       /// <seealso cref="DragLint.Plugin.CliAsync.TCliRunSlot.Cancel"/>
+      /// <seealso cref="DragLint.Plugin.ModuleReload.OpenFileStamps"/>
+      /// <seealso cref="DragLint.Plugin.ModuleReload.ReloadAfterRun"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.EngineCmdLine"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.ReadOutcome"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.ReloadModules"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleApply(Sender: TObject); virtual;
@@ -395,9 +394,9 @@ type
       /// <para>Reads: FAfterRefresh   Writes: FAfterRefresh</para>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.ApplyArgs"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.CMFontChanged"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Destroy"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.DryRunArgs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure FinishRefresh;
@@ -414,17 +413,17 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.Create (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.BuildControls (DragLint.Plugin.UsesDepsFrame.pas)</para>
-      /// <para>Calls: DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls</para>
+      /// <para>Calls: DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.FitTitle, ScaleValue</para>
       /// <para>Overridden by: DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.Create</para>
       /// <para>constructor</para>
-      /// <para>Writes: FRun, FVerb, FReport, FRows</para>
+      /// <para>Writes: FRun, FVerb, FReport, FRows, FTitle</para>
       /// <para>UI thread only -- touches AParent</para>
       /// <para>Directives: reintroduce</para>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.FitTitle"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.ApplyArgs"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.CMFontChanged"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Destroy"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.DryRunArgs"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.FillFromDryRun"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(AOwner: TComponent; AParent: TWinControl; AVerb: TUsesVerb;
@@ -437,9 +436,9 @@ type
       /// <para>Directives: override</para>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.ApplyArgs"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.CMFontChanged"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.DryRunArgs"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.FillFromDryRun"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       destructor Destroy; override;
@@ -450,13 +449,13 @@ type
       /// Returns at once (IDE-MAINTHREAD-CLI): the engine runs off the main
       /// thread and a newer Refresh supersedes it. Refused while an apply runs.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.FinishFix (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.RefreshAll (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.FinishApply (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.HandleRefresh (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.RefreshThen (DragLint.Plugin.UsesDepsFrame.pas) (+3 more)</para>
+      /// <para>Called from: DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.FinishFix (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.RefreshAll (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.FinishApply (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.HandleRefresh (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.RefreshThen (DragLint.Plugin.UsesDepsFrame.pas) (+1 more)</para>
       /// <para>Calls: DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.FinishRefresh, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.StartRefresh</para>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.FinishRefresh"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.StartRefresh"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.ApplyArgs"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.CMFontChanged"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure Refresh;
@@ -471,8 +470,8 @@ type
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Refresh"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.ApplyArgs"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.BuildControls"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.CMFontChanged"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure RefreshThen(const ANext: TProc);
@@ -542,14 +541,14 @@ type
       /// kill never lands in the middle of an --apply the engine could still undo.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.HandleApply (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.HandleDryRun (DragLint.Plugin.UsesDepsFrame.pas)</para>
-      /// <para>Calls: DragLint.Plugin.CliAsync.TCliRunSlot.Cancel, DragLint.Plugin.CycleFix.CycleFixApplyArgs, DragLint.Plugin.CycleFix.CycleFixApplyConfirmText, DragLint.Plugin.CycleFix.CycleFixDryRunArgs, DragLint.Plugin.DbResolver.GetActivePlatformForLibrary, DragLint.Plugin.ExeResolver.EngineExeOrEmpty, DragLint.Plugin.JobQueue.JobQueue, DragLint.Plugin.JobQueue.JobQueueBusy, DragLint.Plugin.JobQueue.TDragLintJob.Create, DragLint.Plugin.JobQueue.TDragLintJobQueue.Enqueue (+11 more)</para>
-      /// <para>Complexity: 13 (cyclomatic, outer body), 65 lines (full implementation)</para>
+      /// <para>Calls: DragLint.Plugin.CliAsync.TCliRunSlot.Cancel, DragLint.Plugin.CycleFix.CycleFixApplyArgs, DragLint.Plugin.CycleFix.CycleFixApplyConfirmText, DragLint.Plugin.CycleFix.CycleFixDryRunArgs, DragLint.Plugin.CycleFix.ParseCycleFixOutcome, DragLint.Plugin.DbResolver.GetActivePlatformForLibrary, DragLint.Plugin.ExeResolver.EngineExeOrEmpty, DragLint.Plugin.JobQueue.JobQueue, DragLint.Plugin.JobQueue.JobQueueBusy, DragLint.Plugin.JobQueue.TDragLintJob.Create (+14 more)</para>
+      /// <para>Complexity: 17 (cyclomatic, outer body), 75 lines (full implementation)</para>
       /// <para>Reads: FRunning, FCycles, FRun</para>
       /// <seealso cref="DragLint.Plugin.CliAsync.TCliRunSlot.Cancel"/>
       /// <seealso cref="DragLint.Plugin.CycleFix.CycleFixApplyArgs"/>
       /// <seealso cref="DragLint.Plugin.CycleFix.CycleFixApplyConfirmText"/>
       /// <seealso cref="DragLint.Plugin.CycleFix.CycleFixDryRunArgs"/>
-      /// <seealso cref="DragLint.Plugin.DbResolver.GetActivePlatformForLibrary"/>
+      /// <seealso cref="DragLint.Plugin.CycleFix.ParseCycleFixOutcome"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure RunFix(AApply: Boolean);
@@ -576,12 +575,12 @@ type
       /// whatever the outcome -- completion, failure or timeout.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.RunFix (DragLint.Plugin.UsesDepsFrame.pas)</para>
-      /// <para>Calls: DragLint.Plugin.CycleFix.CycleFixWroteFiles, DragLint.Plugin.CycleFix.DescribeCycleFixOutcome, DragLint.Plugin.CycleFix.ParseCycleFixOutcome, DragLint.Plugin.UsesDepsFrame.ReloadModules, DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.SetRunning, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Refresh, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Report, Format</para>
-      /// <seealso cref="DragLint.Plugin.CycleFix.CycleFixWroteFiles"/>
+      /// <para>Calls: DragLint.Plugin.CycleFix.DescribeCycleFixOutcome, DragLint.Plugin.CycleFix.ParseCycleFixOutcome, DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.SetRunning, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Refresh, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Report, Format</para>
       /// <seealso cref="DragLint.Plugin.CycleFix.DescribeCycleFixOutcome"/>
       /// <seealso cref="DragLint.Plugin.CycleFix.ParseCycleFixOutcome"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.ReloadModules"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.SetRunning"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Refresh"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Report"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure FinishFix(AApply: Boolean; AExit: Integer; const AOutput: string);
@@ -710,7 +709,7 @@ type
   /// shared status line.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DragLint.Plugin.UsesDepsFrame.CreateEmbeddedUsesDeps (DragLint.Plugin.UsesDepsFrame.pas)</para>
+  /// <para>Used by: DragLint.Plugin.UsesDepsFrame.CreateEmbeddedUsesDeps (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.CreatePanel (DragLint.Plugin.UsesDepsFrame.pas)</para>
   /// <para>Used in units: DragLint.Plugin.UsesDepsFrame</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -723,24 +722,24 @@ type
       FStatus       : TLabel         ;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.Create (DragLint.Plugin.UsesDepsFrame.pas)</para>
-      /// <para>Calls: DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.Create, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create</para>
-      /// <para>Reads: FTopPanel, FLblScope, FBtnRefreshAll, FStatus, FUnitSec, FSplitter, FProjSec, FSplitter2 (+1 more)   Writes: FTopPanel, FLblScope, FBtnRefreshAll, FStatus, FUnitSec, FSplitter, FProjSec, FSplitter2 (+1 more)</para>
+      /// <para>Called from: DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.CreatePanel (DragLint.Plugin.UsesDepsFrame.pas)</para>
+      /// <para>Calls: DragLint.Plugin.UsesDepsFrame.BarHeight, DragLint.Plugin.UsesDepsFrame.ButtonWidth, DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.Create, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create, DragLint.Plugin.WindowFit.LineHeight, Max, ScaleValue</para>
+      /// <para>Reads: FLblScope, FStatus, FUnitSec, FProjSec, FCycleSec   Writes: FLblScope, FStatus, FUnitSec, FProjSec, FCycleSec</para>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.BarHeight"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.ButtonWidth"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.Create"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Create"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.Create"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.HandleRefreshAll"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.RefreshAll"/>
+      /// <seealso cref="DragLint.Plugin.WindowFit.LineHeight"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure BuildControls;
       /// <param name="AText"><!-- drag-lint:auto type -->const string</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.BuildControls (DragLint.Plugin.UsesDepsFrame.pas)</para>
+      /// <para>Called from: DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.BuildControls (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.RefreshAll (DragLint.Plugin.UsesDepsFrame.pas)</para>
       /// <para>Reads: FStatus</para>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.BuildControls"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.Create"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.CreatePanel"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.HandleRefreshAll"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.RefreshAll"/>
       /// <!-- drag-lint:auto END -->
@@ -753,7 +752,7 @@ type
       /// <para>Calls: DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.RefreshAll</para>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.RefreshAll"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.BuildControls"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.Create"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.CreatePanel"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.SetStatus"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
@@ -763,13 +762,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.UsesDepsFrame.CreateEmbeddedUsesDeps (DragLint.Plugin.UsesDepsFrame.pas)</para>
-      /// <para>Calls: CreateNew, DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.BuildControls</para>
+      /// <para>Calls: CreateScaledNew, DragLint.Plugin.ThemeHook.ThemeForm, DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.BuildControls, DragLint.Plugin.WindowFit.SetFormFont</para>
       /// <para>constructor</para>
-      /// <para>Directives: override</para>
+      /// <para>UI thread only -- touches pHost</para>
+      /// <seealso cref="DragLint.Plugin.ThemeHook.ThemeForm"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.BuildControls"/>
+      /// <seealso cref="DragLint.Plugin.WindowFit.SetFormFont"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.HandleRefreshAll"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.RefreshAll"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.SetStatus"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       /// <summary>Builds the panel, themed, without showing it.</summary>
@@ -782,13 +782,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.HandleRefreshAll (DragLint.Plugin.UsesDepsFrame.pas)</para>
-      /// <para>Calls: DragLint.Plugin.UsesDepsFrame.ResolveScope, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Refresh, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.RefreshThen, ExtractFileName, Format</para>
+      /// <para>Calls: DragLint.Plugin.UsesDepsFrame.ResolveScope, DragLint.Plugin.UsesDepsFrame.SaveAllModules, DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.SetStatus, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Refresh, DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.RefreshThen, ExtractFileName, Format</para>
       /// <para>Reads: FLblScope, FCycleSec, FProjSec, FUnitSec</para>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.ResolveScope"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.SaveAllModules"/>
+      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.SetStatus"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.Refresh"/>
       /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsSection.RefreshThen"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.BuildControls"/>
-      /// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure RefreshAll;
@@ -804,9 +804,11 @@ type
 /// throws during dock construction takes the whole panel with it.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.DockForm.TDragLintDockFrame.HandleInitTimer (DragLint.Plugin.DockForm.pas)</para>
-/// <para>Calls: DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.Create</para>
+/// <para>Calls: DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.CreatePanel, DragLint.Plugin.WindowFit.EmbedForm, DragLint.Plugin.WindowFit.HostPPI</para>
 /// <para>UI thread only -- touches Frame, AParent</para>
-/// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.Create"/>
+/// <seealso cref="DragLint.Plugin.UsesDepsFrame.TUsesDepsFrame.CreatePanel"/>
+/// <seealso cref="DragLint.Plugin.WindowFit.EmbedForm"/>
+/// <seealso cref="DragLint.Plugin.WindowFit.HostPPI"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure CreateEmbeddedUsesDeps(AOwner: TComponent; AParent: TWinControl);

@@ -833,7 +833,7 @@ function SkipLeadingComments(const AText: string; var AOpenCloser: string): stri
 implementation
 
 uses
-  System.Character, System.StrUtils, System.Math, System.RegularExpressions,
+  System.Character, System.StrUtils, System.Math,
   DRagLint.Core.Model, DRagLint.Core.DelphiName, DRagLint.Core.Encoding, DRagLint.Core.BackupFile;
 
 const

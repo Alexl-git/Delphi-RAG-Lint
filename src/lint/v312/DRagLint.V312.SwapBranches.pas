@@ -66,6 +66,7 @@ uses
   , System.StrUtils
   , System.Math
   , System.RegularExpressions
+  , DRagLint.Core.Encoding
   , DRagLint.Diagnostics.ParseCache
   ;
 
@@ -99,15 +100,15 @@ begin
     else Break;
 end;
 
-function IsNameChar(C: Char): Boolean;
+function JoinsWord(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_', '&']) or (Ord(C) > High(Byte) div 2);
+  Result:= (C = '&') or IsNameChar(C);
 end;
 
 { AText and ANext with a blank between them where they would become one word }
 function Joined(const AText, ANext: string): string;
 begin
-  Result:= if (AText <> '') and (ANext <> '') and IsNameChar(AText[Length(AText)]) and IsNameChar(ANext[1]) then AText + ' ' + ANext else AText + ANext;
+  Result:= if (AText <> '') and (ANext <> '') and JoinsWord(AText[Length(AText)]) and JoinsWord(ANext[1]) then AText + ' ' + ANext else AText + ANext;
 end;
 
 { the column, 0-based, behind the last character of AText, which starts in column AColumn }
@@ -289,7 +290,7 @@ begin
   AEnd:= EndPos(Cond);
   if not Swap then
   begin
-    if IsNameChar(Result[Length(Result)]) and (AEnd <= Length(FText)) and IsNameChar(FText[AEnd]) then Result:= Result + ' ';
+    if JoinsWord(Result[Length(Result)]) and (AEnd <= Length(FText)) and JoinsWord(FText[AEnd]) then Result:= Result + ' ';
     Exit;
   end;
 

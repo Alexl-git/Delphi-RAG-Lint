@@ -45,15 +45,15 @@ function PluginBuildTag: string;
 /// <returns><!-- drag-lint:auto -->TDragLintLspClient -- Observed: nil; GLspClient.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.BroadcastDidSaveForAffectedFiles (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.DoCompletion (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeDiagnostics (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeGoToDefinition (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeHover (DragLint.Plugin.Editor.pas) (+7 more)</para>
-/// <para>Calls: DRagLint.Core.EngineHold.EngineIsHeld, DragLint.Plugin.DbResolver.ResolveActiveIndexDbs, DragLint.Plugin.Editor.UpdateLspStatusIndicator, DragLint.Plugin.EditViewNotifier.DragLintForgetDiagnosticsAsked, DragLint.Plugin.ExeResolver.EngineExeOrEmpty, DragLint.Plugin.LspClient.DebugLog, DragLint.Plugin.LspClient.GetPluginLogPath, DragLint.Plugin.LspClient.TDragLintLspClient.Create, DragLint.Plugin.LspClient.TDragLintLspClient.InitializeAsync, DragLint.Plugin.LspClient.TDragLintLspClient.IsAlive (+15 more)</para>
-/// <para>Complexity: 19 (cyclomatic, outer body), 213 lines (full implementation)</para>
+/// <para>Called from: DragLint.Plugin.Editor.BroadcastDidSaveForAffectedFiles (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.DoCompletion (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeDiagnostics (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeGoToDefinition (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeHover (DragLint.Plugin.Editor.pas) (+9 more)</para>
+/// <para>Calls: DRagLint.Core.EngineHold.EngineHoldNote, DRagLint.Core.EngineHold.EngineIsHeld, DragLint.Plugin.DbResolver.GetActiveProjectFilePath, DragLint.Plugin.DbResolver.ResolveActiveIndexDbs, DragLint.Plugin.Editor.UpdateLspStatusIndicator, DragLint.Plugin.EditViewNotifier.DragLintForgetDiagnosticsAsked, DragLint.Plugin.ExeResolver.EngineExeOrEmpty, DragLint.Plugin.LspClient.DebugLog, DragLint.Plugin.LspClient.GetPluginLogPath, DragLint.Plugin.LspClient.Requests.TDragLintLspRequests.Create (+22 more)</para>
+/// <para>Complexity: 25 (cyclomatic, outer body), 232 lines (full implementation)</para>
 /// <para>Catches: Exception (empty); Exception (swallowed)</para>
+/// <seealso cref="DRagLint.Core.EngineHold.EngineHoldNote"/>
 /// <seealso cref="DRagLint.Core.EngineHold.EngineIsHeld"/>
+/// <seealso cref="DragLint.Plugin.DbResolver.GetActiveProjectFilePath"/>
 /// <seealso cref="DragLint.Plugin.DbResolver.ResolveActiveIndexDbs"/>
 /// <seealso cref="DragLint.Plugin.Editor.UpdateLspStatusIndicator"/>
-/// <seealso cref="DragLint.Plugin.EditViewNotifier.DragLintForgetDiagnosticsAsked"/>
-/// <seealso cref="DragLint.Plugin.ExeResolver.EngineExeOrEmpty"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EnsureLspClient: TDragLintLspClient;
@@ -66,7 +66,7 @@ function EnsureLspClient: TDragLintLspClient;
 /// was asked to report on -- and, before the 2026-08-17 spawn-storm fix, do it
 /// while the machine was already saturated. Main thread only.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Diagnose.DiagConnections (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Editor.LspCallerCounts (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.CancelInflight (DragLint.Plugin.HoverTracker.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnTick (DragLint.Plugin.HoverTracker.pas)</para>
+/// <para>Called from: DragLint.Plugin.Diagnose.DiagConnections (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Editor.CancelCallerCounts (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.LspCallerCounts (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.ShowServerText (DragLint.Plugin.Editor.pas) (+2 more)</para>
 /// <para>Returns: GLspClient</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -117,7 +117,7 @@ function StripFirstHeaderLine(const AMarkdown: string): string;
 /// different names for the same caret is exactly the confusion the note exists
 /// to remove. Main thread only; never raises.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Cmd.FindUsagesScope.FindUsagesIn (DragLint.Plugin.Cmd.FindUsagesScope.pas), DragLint.Plugin.Editor.AnnounceHoverStart (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.DLAskQName (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeCallPath (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeFindUnit (DragLint.Plugin.Editor.pas) (+8 more)</para>
+/// <para>Called from: DragLint.Plugin.Cmd.ChangeSignature.InvokeChangeSignature (DragLint.Plugin.Cmd.ChangeSignature.pas), DragLint.Plugin.Cmd.CreateOverload.InvokeCreateOverload (DragLint.Plugin.Cmd.CreateOverload.pas), DragLint.Plugin.Cmd.DmSplit.InvokeDmSplit (DragLint.Plugin.Cmd.DmSplit.pas), DragLint.Plugin.Cmd.EnumHelper.PrefillQNameThen (DragLint.Plugin.Cmd.EnumHelper.pas), DragLint.Plugin.Cmd.ExtractSuperclass.InvokeExtractSuperclass (DragLint.Plugin.Cmd.ExtractSuperclass.pas) (+15 more)</para>
 /// <para>Calls: CharInSet, Copy, DragLint.Plugin.Editor.IdentifierAtCursor.IsIdentChar, PAnsiChar, SetString, Supports</para>
 /// <para>Returns: ''; Copy(LineText, Lo, Hi - Lo + 1)</para>
 /// <para>Complexity: 29 (cyclomatic, outer body), 84 lines (full implementation)</para>
@@ -188,14 +188,14 @@ type
 /// back to RequestHoverTextAsync. Main thread only; never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.InvokeHover (DragLint.Plugin.Editor.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnHoverBundleAnswer (DragLint.Plugin.HoverTracker.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnTick (DragLint.Plugin.HoverTracker.pas)</para>
-/// <para>Calls: ADone, Default, DragLint.Plugin.Editor.EnsureLspClient, DragLint.Plugin.Editor.MakeTextDocumentPositionParams, DragLint.Plugin.Editor.ParseHoverBundleReply, DragLint.Plugin.Editor.SyncLiveBufferToLsp, DragLint.Plugin.LspClient.TDragLintLspClient.RequestAsync, DragLint.Plugin.Telemetry.DLT, Format</para>
+/// <para>Calls: ADone, Default, DragLint.Plugin.Editor.EnsureLspClient, DragLint.Plugin.Editor.MakeTextDocumentPositionParams, DragLint.Plugin.Editor.ParseHoverBundleReply, DragLint.Plugin.Editor.SyncLiveBufferToLsp, DragLint.Plugin.LspClient.Requests.TDragLintLspRequests.RequestAsync, DragLint.Plugin.Telemetry.DLT, Format, GetTickCount64</para>
 /// <para>Returns: 0</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DragLint.Plugin.Editor.EnsureLspClient"/>
 /// <seealso cref="DragLint.Plugin.Editor.MakeTextDocumentPositionParams"/>
 /// <seealso cref="DragLint.Plugin.Editor.ParseHoverBundleReply"/>
 /// <seealso cref="DragLint.Plugin.Editor.SyncLiveBufferToLsp"/>
-/// <seealso cref="DragLint.Plugin.LspClient.TDragLintLspClient.RequestAsync"/>
+/// <seealso cref="DragLint.Plugin.LspClient.Requests.TDragLintLspRequests.RequestAsync"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RequestHoverBundleAsync(const AUri: string; ALine, ACol: Integer; const ADone: TDLHoverBundleDone): Integer;
@@ -211,14 +211,14 @@ function RequestHoverBundleAsync(const AUri: string; ALine, ACol: Integer; const
 /// Main thread only; never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.InvokeHoverPlain (DragLint.Plugin.Editor.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnHoverBundleAnswer (DragLint.Plugin.HoverTracker.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnTick (DragLint.Plugin.HoverTracker.pas)</para>
-/// <para>Calls: ADone, DragLint.Plugin.Editor.EnsureLspClient, DragLint.Plugin.Editor.ExtractHoverMarkdown, DragLint.Plugin.Editor.MakeTextDocumentPositionParams, DragLint.Plugin.Editor.SyncLiveBufferToLsp, DragLint.Plugin.LspClient.TDragLintLspClient.RequestAsync</para>
+/// <para>Calls: ADone, DragLint.Plugin.Editor.EnsureLspClient, DragLint.Plugin.Editor.ExtractHoverMarkdown, DragLint.Plugin.Editor.MakeTextDocumentPositionParams, DragLint.Plugin.Editor.SyncLiveBufferToLsp, DragLint.Plugin.LspClient.Requests.TDragLintLspRequests.RequestAsync</para>
 /// <para>Returns: 0</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DragLint.Plugin.Editor.EnsureLspClient"/>
 /// <seealso cref="DragLint.Plugin.Editor.ExtractHoverMarkdown"/>
 /// <seealso cref="DragLint.Plugin.Editor.MakeTextDocumentPositionParams"/>
 /// <seealso cref="DragLint.Plugin.Editor.SyncLiveBufferToLsp"/>
-/// <seealso cref="DragLint.Plugin.LspClient.TDragLintLspClient.RequestAsync"/>
+/// <seealso cref="DragLint.Plugin.LspClient.Requests.TDragLintLspRequests.RequestAsync"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RequestHoverTextAsync(const AUri: string; ALine, ACol: Integer; const ADone: TDLHoverTextDone): Integer;
@@ -257,26 +257,26 @@ function RunAndCaptureStdout(const ACmdLine: string; out AOutput: string; ATimeo
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Wizard.Register (DragLint.Plugin.Wizard.pas)</para>
-/// <para>Calls: BoolToStr, DragLint.Plugin.AutoComplete.StartAutoComplete, DragLint.Plugin.Cmd152.BuildCmd152Menu, DragLint.Plugin.Cmd152.Cmd152Table, DragLint.Plugin.Editor.AddSectionHeader, DragLint.Plugin.Editor.AddSeparator, DragLint.Plugin.Editor.AddWrappedItem, DragLint.Plugin.Editor.DLAddUnitsToImplUses, DragLint.Plugin.Editor.DLLibraryDb, DragLint.Plugin.Editor.DLNavigateToSource (+28 more)</para>
+/// <para>Calls: BoolToStr, DRagLint.Core.ThreadJoin.QueueOwned, DragLint.Plugin.AutoComplete.StartAutoComplete, DragLint.Plugin.Cmd152.BuildCmd152Menu, DragLint.Plugin.Cmd152.Cmd152Table, DragLint.Plugin.Dialogs.IdePickFromList, DragLint.Plugin.Editor.AddIndexedItem, DragLint.Plugin.Editor.AddSectionHeader, DragLint.Plugin.Editor.AddSeparator, DragLint.Plugin.Editor.AddWrappedItem (+35 more)</para>
 /// <para>Catches: Exception (empty)</para>
+/// <seealso cref="DRagLint.Core.ThreadJoin.QueueOwned"/>
 /// <seealso cref="DragLint.Plugin.AutoComplete.StartAutoComplete"/>
 /// <seealso cref="DragLint.Plugin.Cmd152.BuildCmd152Menu"/>
 /// <seealso cref="DragLint.Plugin.Cmd152.Cmd152Table"/>
-/// <seealso cref="DragLint.Plugin.Editor.AddSectionHeader"/>
-/// <seealso cref="DragLint.Plugin.Editor.AddSeparator"/>
+/// <seealso cref="DragLint.Plugin.Dialogs.IdePickFromList"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure RegisterDragLintMenu;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.finalization (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DRagLint.Core.GhostText.TGhostTextServer.Stop, DragLint.Plugin.AboutForm.CloseAboutDialog, DragLint.Plugin.AutoComplete.StopAutoComplete, DragLint.Plugin.ConvertLaunch.ShutdownConvertLaunch, DragLint.Plugin.Editor.TDStep, DragLint.Plugin.EditorLocalMenu.UnregisterDragLintEditorLocalMenu, DragLint.Plugin.EditViewNotifier.UnregisterDragLintEditViewNotifier, DragLint.Plugin.GraphWindow.UnregisterDragLintGraph, DragLint.Plugin.HoverForm.CloseDragLintHover, DragLint.Plugin.HoverTracker.StopHoverTracker (+7 more)</para>
+/// <para>Calls: DRagLint.Core.GhostText.TGhostTextServer.Stop, DragLint.Plugin.AboutForm.CloseAboutDialog, DragLint.Plugin.AutoComplete.StopAutoComplete, DragLint.Plugin.CallViewWindow.UnregisterDragLintCallView, DragLint.Plugin.ChartFrame.UnregisterDragLintChart, DragLint.Plugin.ConvertLaunch.ShutdownConvertLaunch, DragLint.Plugin.Editor.TDStep, DragLint.Plugin.EditorLocalMenu.UnregisterDragLintEditorLocalMenu, DragLint.Plugin.EditViewNotifier.UnregisterDragLintEditViewNotifier, DragLint.Plugin.GraphWindow.UnregisterDragLintGraph (+10 more)</para>
 /// <para>Catches: Exception (empty)</para>
 /// <seealso cref="DRagLint.Core.GhostText.TGhostTextServer.Stop"/>
 /// <seealso cref="DragLint.Plugin.AboutForm.CloseAboutDialog"/>
 /// <seealso cref="DragLint.Plugin.AutoComplete.StopAutoComplete"/>
-/// <seealso cref="DragLint.Plugin.ConvertLaunch.ShutdownConvertLaunch"/>
-/// <seealso cref="DragLint.Plugin.Editor.TDStep"/>
+/// <seealso cref="DragLint.Plugin.CallViewWindow.UnregisterDragLintCallView"/>
+/// <seealso cref="DragLint.Plugin.ChartFrame.UnregisterDragLintChart"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure UnregisterDragLintMenu;
@@ -289,13 +289,13 @@ procedure UnregisterDragLintMenu;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas), DragLint.Plugin.Keyboard.TDragLintKeyboardBinding.HoverKey (DragLint.Plugin.Keyboard.pas)</para>
-/// <para>Calls: DragLint.Plugin.Editor.AnnounceHoverStart, DragLint.Plugin.Editor.EnsureLspClient, DragLint.Plugin.Editor.ExtractHoverHeader, DragLint.Plugin.Editor.GetActiveEditorInfo, DragLint.Plugin.Editor.InvokeHoverPlain, DragLint.Plugin.Editor.RequestHoverBundleAsync, DragLint.Plugin.Editor.StripFirstHeaderLine, DragLint.Plugin.HoverForm.CloseDragLintHover, DragLint.Plugin.HoverForm.ShowDragLintHover/7, DragLint.Plugin.HoverForm.ShowDragLintHover/8, DragLint.Plugin.StatusBar.SetDragLintNote, DragLint.Plugin.Telemetry.DLT, Format, GetCursorPos, ShowMessage</para>
+/// <para>Calls: DragLint.Plugin.Editor.EnsureLspClient, DragLint.Plugin.Editor.ExtractHoverHeader, DragLint.Plugin.Editor.GetActiveEditorInfo, DragLint.Plugin.Editor.InvokeHoverPlain, DragLint.Plugin.Editor.MenuHoverToken, DragLint.Plugin.Editor.RequestHoverBundleAsync, DragLint.Plugin.Editor.StripFirstHeaderLine, DragLint.Plugin.EditorPopup.EditorPopupPoint, DragLint.Plugin.HoverForm.CloseDragLintHover, DragLint.Plugin.HoverForm.ShowDragLintHover/7 (+9 more)</para>
 /// <para>Catches: Exception (swallowed)</para>
-/// <seealso cref="DragLint.Plugin.Editor.AnnounceHoverStart"/>
 /// <seealso cref="DragLint.Plugin.Editor.EnsureLspClient"/>
 /// <seealso cref="DragLint.Plugin.Editor.ExtractHoverHeader"/>
 /// <seealso cref="DragLint.Plugin.Editor.GetActiveEditorInfo"/>
 /// <seealso cref="DragLint.Plugin.Editor.InvokeHoverPlain"/>
+/// <seealso cref="DragLint.Plugin.Editor.MenuHoverToken"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeHover     (Sender: TObject);
@@ -327,7 +327,7 @@ procedure InvokeCompletionAuto;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas), DragLint.Plugin.Keyboard.TDragLintKeyboardBinding.QuickFixUsesKey (DragLint.Plugin.Keyboard.pas)</para>
-/// <para>Calls: DRagLint.Core.UsesInsert.TUsesText.SectionWord, DragLint.Plugin.Editor.DLAddUnitsToImplUses, DragLint.Plugin.Editor.DLCursorUndeclaredUnitThen, DragLint.Plugin.MissingUses.DLAddUnitToUsesSection, DragLint.Plugin.MissingUses.DLCursorMissingUses, ShowMessage</para>
+/// <para>Calls: DRagLint.Core.UsesInsert.TUsesText.SectionWord, DragLint.Plugin.Editor.DLAddUnitsToImplUses, DragLint.Plugin.Editor.DLCursorUndeclaredUnitThen, DragLint.Plugin.MissingUses.DLAddUnitToUsesSection, DragLint.Plugin.MissingUses.DLCursorMissingUses, DragLint.Plugin.ThemeHook.IdeShowMessage</para>
 /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.SectionWord"/>
 /// <seealso cref="DragLint.Plugin.Editor.DLAddUnitsToImplUses"/>
 /// <seealso cref="DragLint.Plugin.Editor.DLCursorUndeclaredUnitThen"/>
@@ -340,10 +340,12 @@ procedure InvokeQuickFixUses (Sender: TObject);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.Editor.DLParseSingleFieldLine, DragLint.Plugin.Editor.ReadActiveBufferText, DragLint.Plugin.Telemetry.DLT, Format, ShowMessage, Supports</para>
+/// <para>Calls: Default, DragLint.Plugin.Editor.DLParseSingleFieldLine, DragLint.Plugin.Editor.ReadActiveBufferText, DragLint.Plugin.FieldToPropertyModel.FieldToPropertyPreviewJson, DragLint.Plugin.FieldToPropertyModel.FieldToPropertyText, DragLint.Plugin.RefactorDialog.ShowSharedRefactorDialog, DragLint.Plugin.Telemetry.DLT, DragLint.Plugin.ThemeHook.IdeShowMessage, Format, pDone, Supports</para>
 /// <seealso cref="DragLint.Plugin.Editor.DLParseSingleFieldLine"/>
 /// <seealso cref="DragLint.Plugin.Editor.ReadActiveBufferText"/>
-/// <seealso cref="DragLint.Plugin.Telemetry.DLT"/>
+/// <seealso cref="DragLint.Plugin.FieldToPropertyModel.FieldToPropertyPreviewJson"/>
+/// <seealso cref="DragLint.Plugin.FieldToPropertyModel.FieldToPropertyText"/>
+/// <seealso cref="DragLint.Plugin.RefactorDialog.ShowSharedRefactorDialog"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeConvertFieldToProperty(Sender: TObject);
@@ -351,13 +353,13 @@ procedure InvokeConvertFieldToProperty(Sender: TObject);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas), DragLint.Plugin.Keyboard.TDragLintKeyboardBinding.SignatureKey (DragLint.Plugin.Keyboard.pas)</para>
-/// <para>Calls: DragLint.Plugin.Editor.CaretStillAt, DragLint.Plugin.Editor.EnsureLspClient, DragLint.Plugin.Editor.GetActiveEditorInfo, DragLint.Plugin.Editor.MakeTextDocumentPositionParams, DragLint.Plugin.LspClient.TDragLintLspClient.RequestAsync, DragLint.Plugin.SignatureForm.ShowDragLintSignature, DragLint.Plugin.StatusBar.SetDragLintNote, GetCursorPos, ShowMessage</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 71 lines (full implementation)</para>
+/// <para>Calls: DragLint.Plugin.Editor.CaretStillAt, DragLint.Plugin.Editor.EnsureLspClient, DragLint.Plugin.Editor.GetActiveEditorInfo, DragLint.Plugin.Editor.MakeTextDocumentPositionParams, DragLint.Plugin.EditorPopup.EditorPopupPoint, DragLint.Plugin.LspClient.Requests.TDragLintLspRequests.RequestAsync, DragLint.Plugin.MessageLoop.RunInMessageLoop, DragLint.Plugin.SignatureForm.ShowDragLintSignature, DragLint.Plugin.StatusBar.SetDragLintNote, DragLint.Plugin.ThemeHook.IdeShowMessage</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 72 lines (full implementation)</para>
 /// <seealso cref="DragLint.Plugin.Editor.CaretStillAt"/>
 /// <seealso cref="DragLint.Plugin.Editor.EnsureLspClient"/>
 /// <seealso cref="DragLint.Plugin.Editor.GetActiveEditorInfo"/>
 /// <seealso cref="DragLint.Plugin.Editor.MakeTextDocumentPositionParams"/>
-/// <seealso cref="DragLint.Plugin.LspClient.TDragLintLspClient.RequestAsync"/>
+/// <seealso cref="DragLint.Plugin.EditorPopup.EditorPopupPoint"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeSignatureHelp(Sender: TObject);
@@ -365,10 +367,11 @@ procedure InvokeSignatureHelp(Sender: TObject);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildButtons (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.Keyboard.TDragLintKeyboardBinding.DiagnosticsKey (DragLint.Plugin.Keyboard.pas)</para>
-/// <para>Calls: DragLint.Plugin.Editor.EnsureLspClient, DragLint.Plugin.Editor.GetActiveEditorInfo, DragLint.Plugin.LspClient.TDragLintLspClient.Notify, ShowMessage</para>
+/// <para>Calls: DragLint.Plugin.Editor.EnsureLspClient, DragLint.Plugin.Editor.GetActiveEditorInfo, DragLint.Plugin.LspClient.Requests.TDragLintLspRequests.Notify, DragLint.Plugin.ThemeHook.IdeShowMessage</para>
 /// <seealso cref="DragLint.Plugin.Editor.EnsureLspClient"/>
 /// <seealso cref="DragLint.Plugin.Editor.GetActiveEditorInfo"/>
-/// <seealso cref="DragLint.Plugin.LspClient.TDragLintLspClient.Notify"/>
+/// <seealso cref="DragLint.Plugin.LspClient.Requests.TDragLintLspRequests.Notify"/>
+/// <seealso cref="DragLint.Plugin.ThemeHook.IdeShowMessage"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeDiagnostics  (Sender: TObject);
@@ -376,13 +379,12 @@ procedure InvokeDiagnostics  (Sender: TObject);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas), DragLint.Plugin.Keyboard.TDragLintKeyboardBinding.RenameKey (DragLint.Plugin.Keyboard.pas)</para>
-/// <para>Calls: DragLint.Plugin.CliAsync.TCliRunSlot.Start, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.Editor.GetActiveEditorInfo, DragLint.Plugin.Editor.IdentifierAtCursor, DragLint.Plugin.Editor.ResolvePrimaryIndexDb, DragLint.Plugin.RefactorForm.DLParseTypeAtResolved, DragLint.Plugin.RefactorForm.ShowRefactorDialog, Format, ShowMessage, Supports</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 55 lines (full implementation)</para>
-/// <seealso cref="DragLint.Plugin.CliAsync.TCliRunSlot.Start"/>
-/// <seealso cref="DragLint.Plugin.Editor.DLExe64"/>
-/// <seealso cref="DragLint.Plugin.Editor.GetActiveEditorInfo"/>
-/// <seealso cref="DragLint.Plugin.Editor.IdentifierAtCursor"/>
-/// <seealso cref="DragLint.Plugin.Editor.ResolvePrimaryIndexDb"/>
+/// <para>Calls: DragLint.Plugin.Editor.RenameAtCaret, DragLint.Plugin.IndexWait.WhenIndexReady, DragLint.Plugin.JobQueue.JobQueue, DragLint.Plugin.JobQueue.TDragLintJobQueue.IndexJobOpen, DragLint.Plugin.StatusBar.SetDragLintNote</para>
+/// <seealso cref="DragLint.Plugin.Editor.RenameAtCaret"/>
+/// <seealso cref="DragLint.Plugin.IndexWait.WhenIndexReady"/>
+/// <seealso cref="DragLint.Plugin.JobQueue.JobQueue"/>
+/// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.IndexJobOpen"/>
+/// <seealso cref="DragLint.Plugin.StatusBar.SetDragLintNote"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeRename       (Sender: TObject);
@@ -402,14 +404,14 @@ procedure InvokeRename       (Sender: TObject);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.InvokeReverseCallTreeChoose (DragLint.Plugin.Editor.pas), DragLint.Plugin.Keyboard.TDragLintKeyboardBinding.ReverseCallTreeKey (DragLint.Plugin.Keyboard.pas)</para>
-/// <para>Calls: DragLint.Plugin.Editor.DLAskQName, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.Editor.ResolvePrimaryIndexDb, DragLint.Plugin.Editor.RunAndCaptureStdout, DragLint.Plugin.Editor.SliceJsonBracket, DragLint.Plugin.Editor.WalkCallers, DragLint.Plugin.Telemetry.DLT, Format, ShowMessage, StringOfChar, Supports</para>
-/// <para>Complexity: 10 (cyclomatic, outer body), 110 lines (full implementation)</para>
+/// <para>Calls: DRagLint.Core.ThreadJoin.CreateOwnedAnonymousThread, DRagLint.Core.ThreadJoin.QueueOwned, DragLint.Plugin.Editor.DLAskQName, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.Editor.ResolvePrimaryIndexDb, DragLint.Plugin.Editor.RunAndCaptureStdout, DragLint.Plugin.Editor.SliceJsonBracket, DragLint.Plugin.Editor.WalkCallers, DragLint.Plugin.Telemetry.DLT, DragLint.Plugin.ThemeHook.IdeShowMessage, Format, StringOfChar, Supports</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 114 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.Core.ThreadJoin.CreateOwnedAnonymousThread"/>
+/// <seealso cref="DRagLint.Core.ThreadJoin.QueueOwned"/>
 /// <seealso cref="DragLint.Plugin.Editor.DLAskQName"/>
 /// <seealso cref="DragLint.Plugin.Editor.DLExe64"/>
 /// <seealso cref="DragLint.Plugin.Editor.ResolvePrimaryIndexDb"/>
-/// <seealso cref="DragLint.Plugin.Editor.RunAndCaptureStdout"/>
-/// <seealso cref="DragLint.Plugin.Editor.SliceJsonBracket"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeReverseCallTreeMessages(Sender: TObject);
@@ -423,10 +425,11 @@ procedure InvokeReverseCallTreeMessages(Sender: TObject);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas), DragLint.Plugin.Keyboard.TDragLintKeyboardBinding.ButterflyKey (DragLint.Plugin.Keyboard.pas)</para>
-/// <para>Calls: DragLint.Plugin.Editor.DLAskQName, DragLint.Plugin.Editor.ResolvePrimaryIndexDb, DragLint.Plugin.Editor.ShowButterflyForQName, ShowMessage</para>
+/// <para>Calls: DragLint.Plugin.Editor.DLAskQName, DragLint.Plugin.Editor.ResolvePrimaryIndexDb, DragLint.Plugin.Editor.ShowButterflyForQName, DragLint.Plugin.ThemeHook.IdeShowMessage</para>
 /// <seealso cref="DragLint.Plugin.Editor.DLAskQName"/>
 /// <seealso cref="DragLint.Plugin.Editor.ResolvePrimaryIndexDb"/>
 /// <seealso cref="DragLint.Plugin.Editor.ShowButterflyForQName"/>
+/// <seealso cref="DragLint.Plugin.ThemeHook.IdeShowMessage"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeButterfly(Sender: TObject);
@@ -501,12 +504,13 @@ procedure TriggerProjectCompile(const AProjFile: string);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildButtons (DragLint.Plugin.AboutForm.pas)</para>
-/// <para>Calls: DragLint.Plugin.CliAsync.RunCliAsync, DragLint.Plugin.Editor.BroadcastDidSaveForAffectedFiles, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.Editor.ResolvePrimaryIndexDb, Format, LowerCase, ShowMessage</para>
+/// <para>Calls: DragLint.Plugin.CliAsync.RunCliAsync, DragLint.Plugin.Editor.BroadcastDidSaveForAffectedFiles, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.Editor.ResolvePrimaryIndexDb, DragLint.Plugin.ThemeHook.IdeShowMessage, Format, LowerCase</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 69 lines (full implementation)</para>
 /// <seealso cref="DragLint.Plugin.CliAsync.RunCliAsync"/>
 /// <seealso cref="DragLint.Plugin.Editor.BroadcastDidSaveForAffectedFiles"/>
 /// <seealso cref="DragLint.Plugin.Editor.DLExe64"/>
 /// <seealso cref="DragLint.Plugin.Editor.ResolvePrimaryIndexDb"/>
+/// <seealso cref="DragLint.Plugin.ThemeHook.IdeShowMessage"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeImportLog(Sender: TObject);
@@ -516,9 +520,12 @@ procedure InvokeImportLog(Sender: TObject);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.CliAsync.RunCliAsync, DragLint.Plugin.Editor.DLExe64, Format, ShowMessage, Supports, Trim</para>
+/// <para>Calls: DRagLint.Core.DirWalk.IsPascalSource, DragLint.Plugin.CliAsync.RunCliAsync, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.ModuleReload.BufferIsModified, DragLint.Plugin.ModuleReload.OpenFileStamps, DragLint.Plugin.ModuleReload.ReloadAfterRun, DragLint.Plugin.ThemeHook.IdeShowMessage, ExtractFileName, Format, Supports, Trim</para>
+/// <seealso cref="DRagLint.Core.DirWalk.IsPascalSource"/>
 /// <seealso cref="DragLint.Plugin.CliAsync.RunCliAsync"/>
 /// <seealso cref="DragLint.Plugin.Editor.DLExe64"/>
+/// <seealso cref="DragLint.Plugin.ModuleReload.BufferIsModified"/>
+/// <seealso cref="DragLint.Plugin.ModuleReload.OpenFileStamps"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeFormatYadf(Sender: TObject);
@@ -529,12 +536,12 @@ procedure InvokeFormatYadf(Sender: TObject);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildButtons (DragLint.Plugin.AboutForm.pas)</para>
-/// <para>Calls: DragLint.Plugin.CliAsync.RunCliAsync, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.Editor.EnsureLspClient, DragLint.Plugin.Editor.ResolvePrimaryIndexDb, DragLint.Plugin.LspClient.TDragLintLspClient.Notify, Format, ShowMessage, StringReplace, Supports, Trim</para>
+/// <para>Calls: DragLint.Plugin.CliAsync.RunCliAsync, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.Editor.EnsureLspClient, DragLint.Plugin.Editor.ResolvePrimaryIndexDb, DragLint.Plugin.LspClient.Requests.TDragLintLspRequests.Notify, DragLint.Plugin.ThemeHook.IdeShowMessage, Format, StringReplace, Supports, Trim</para>
 /// <seealso cref="DragLint.Plugin.CliAsync.RunCliAsync"/>
 /// <seealso cref="DragLint.Plugin.Editor.DLExe64"/>
 /// <seealso cref="DragLint.Plugin.Editor.EnsureLspClient"/>
 /// <seealso cref="DragLint.Plugin.Editor.ResolvePrimaryIndexDb"/>
-/// <seealso cref="DragLint.Plugin.LspClient.TDragLintLspClient.Notify"/>
+/// <seealso cref="DragLint.Plugin.LspClient.Requests.TDragLintLspRequests.Notify"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeRunAstChecks(Sender: TObject);
@@ -544,13 +551,13 @@ procedure InvokeRunAstChecks(Sender: TObject);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas), DragLint.Plugin.Keyboard.TDragLintKeyboardBinding.FindUsagesKey (DragLint.Plugin.Keyboard.pas)</para>
-/// <para>Calls: DragLint.Plugin.DbResolver.ResolveActiveIndexDbs, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.Editor.IdentifierAtCursor, DragLint.Plugin.Settings.LoadSettings, DragLint.Plugin.UsagesForm.ShowFindUsages/3, GetKeyState, InputBox, Trim</para>
+/// <para>Calls: DragLint.Plugin.DbResolver.ResolveActiveIndexDbs, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.Editor.IdentifierAtCursor, DragLint.Plugin.Settings.LoadSettings, DragLint.Plugin.ThemeHook.IdeInputBox, DragLint.Plugin.UsagesForm.ShowFindUsages/3, GetKeyState, Trim</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DragLint.Plugin.DbResolver.ResolveActiveIndexDbs"/>
 /// <seealso cref="DragLint.Plugin.Editor.DLExe64"/>
 /// <seealso cref="DragLint.Plugin.Editor.IdentifierAtCursor"/>
 /// <seealso cref="DragLint.Plugin.Settings.LoadSettings"/>
-/// <seealso cref="DragLint.Plugin.UsagesForm.ShowFindUsages"/>
+/// <seealso cref="DragLint.Plugin.ThemeHook.IdeInputBox"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeFindUsages  (Sender: TObject);
@@ -574,9 +581,10 @@ procedure InvokeFindCommand(Sender: TObject);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildButtons (DragLint.Plugin.AboutForm.pas)</para>
-/// <para>Calls: DragLint.Plugin.Editor.PluginBuildTag, DragLint.Plugin.LspClient.GetPluginLogPath, FileExists, PChar, ShellExecute, ShowMessage</para>
+/// <para>Calls: DragLint.Plugin.Editor.PluginBuildTag, DragLint.Plugin.LspClient.GetPluginLogPath, DragLint.Plugin.ThemeHook.IdeShowMessage, FileExists, PChar, ShellExecute</para>
 /// <seealso cref="DragLint.Plugin.Editor.PluginBuildTag"/>
 /// <seealso cref="DragLint.Plugin.LspClient.GetPluginLogPath"/>
+/// <seealso cref="DragLint.Plugin.ThemeHook.IdeShowMessage"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeOpenLog       (Sender: TObject);
@@ -600,14 +608,14 @@ var
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildButtons (DragLint.Plugin.AboutForm.pas)</para>
-/// <para>Calls: CloseHandle, CreateProcessW, DragLint.Plugin.Editor.DLEngineFound, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.Editor.PluginBuildTag, DragLint.Plugin.Editor.ReadActiveBufferText, DragLint.Plugin.Settings.LoadSettings, ExtractFileExt, ExtractFileName, FillChar, Format, Move, PChar, ShowMessage, Supports</para>
-/// <para>Catches: Exception (dialog: ShowMessage)</para>
+/// <para>Calls: CloseHandle, CreateProcessW, DRagLint.Core.ThreadJoin.QueueOwned, DragLint.Plugin.Editor.DLEngineFound, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.Editor.PluginBuildTag, DragLint.Plugin.Editor.ReadActiveBufferText, DragLint.Plugin.ThemeHook.IdeShowMessage, ExtractFileExt, ExtractFileName (+6 more)</para>
+/// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.ThreadJoin.QueueOwned"/>
 /// <seealso cref="DragLint.Plugin.Editor.DLEngineFound"/>
 /// <seealso cref="DragLint.Plugin.Editor.DLExe64"/>
 /// <seealso cref="DragLint.Plugin.Editor.PluginBuildTag"/>
 /// <seealso cref="DragLint.Plugin.Editor.ReadActiveBufferText"/>
-/// <seealso cref="DragLint.Plugin.Settings.LoadSettings"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeLintBuffer(Sender: TObject);
@@ -621,8 +629,8 @@ procedure InvokeLintBuffer(Sender: TObject);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildButtons (DragLint.Plugin.AboutForm.pas)</para>
-/// <para>Calls: Copy, DragLint.Plugin.CliAsync.RunCliAsync, DragLint.Plugin.DiagnosticCache.Cache, DragLint.Plugin.DiagnosticCache.TDragLintDiagnosticCache.Update, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.Telemetry.DLT, ExtractFileName, FileExists, Format, LastDelimiter (+6 more)</para>
-/// <para>Complexity: 22 (cyclomatic, outer body), 172 lines (full implementation)</para>
+/// <para>Calls: Copy, DragLint.Plugin.CliAsync.RunCliAsync, DragLint.Plugin.DiagnosticCache.Cache, DragLint.Plugin.DiagnosticCache.TDragLintDiagnosticCache.Update, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.Telemetry.DLT, DragLint.Plugin.ThemeHook.IdeShowMessage, ExtractFileName, FileExists, Format (+6 more)</para>
+/// <para>Complexity: 21 (cyclomatic, outer body), 172 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DragLint.Plugin.CliAsync.RunCliAsync"/>
 /// <seealso cref="DragLint.Plugin.DiagnosticCache.Cache"/>
@@ -641,9 +649,14 @@ procedure InvokeCopyDiagnostics(Sender: TObject);
 /// <remarks>
 /// Used by the About dialog to report which project index is active.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Cmd.CheckInit.InvokeCheckInit (DragLint.Plugin.Cmd.CheckInit.pas), DragLint.Plugin.Cmd.ExtractConst.InvokeExtractConst (DragLint.Plugin.Cmd.ExtractConst.pas), DragLint.Plugin.Cmd.FixMarker.InvokeFixMarker (DragLint.Plugin.Cmd.FixMarker.pas), DragLint.Plugin.Editor.DLNeedDb (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeAutoDocumentProject (DragLint.Plugin.Editor.pas) (+34 more)</para>
-/// <para>Calls: DirectoryExists, DragLint.Plugin.DbResolver.GetActiveEditorFilePath, DragLint.Plugin.DbResolver.ManifestDbForFile, DragLint.Plugin.DbResolver.ManifestDbForProject, DragLint.Plugin.DbResolver.ResolveActiveIndexDbs, DragLint.Plugin.Editor.GetActiveProjectDb, DragLint.Plugin.Editor.GetActiveProjectFile, DragLint.Plugin.Settings.LoadSettings, ExtractFilePath, ForceDirectories</para>
+/// <para>Called from: [dclDragLintWizard]DragLint.Plugin.Cmd.CheckInit.InvokeCheckInit (DragLint.Plugin.Cmd.CheckInit.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.ExtractConst.InvokeExtractConst (DragLint.Plugin.Cmd.ExtractConst.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.ExtractInterface.InvokeExtractInterface (DragLint.Plugin.Cmd.ExtractInterface.pas), [dclDragLintWizard]DragLint.Plugin.Cmd.FixMarker.InvokeFixMarker (DragLint.Plugin.Cmd.FixMarker.pas), [dclDragLintWizard]DragLint.Plugin.Editor.DLNeedDb (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.DLShowButterflyAsGraph (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeAllowFinding (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeAutoDocumentProject (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeButterfly (DragLint.Plugin.Editor.pas),
+/// [dclDragLintWizard]DragLint.Plugin.Editor.InvokeCallTreeAsGraph (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeCircularUses (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeCircularUsesAsGraph (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeCircularUsesFix (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeClassSurface (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeCompilerHints (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeDepsReport (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeExportEnums (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeExportGraphAsGraph (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeExportGraphDot (DragLint.Plugin.Editor.pas),
+/// [dclDragLintWizard]DragLint.Plugin.Editor.InvokeExportObsidian (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeFindDeadCode (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeFindUndocumented (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeFormatProjectYadf (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeFullCompileSweep (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeGenerateDocs (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeGenerateFormsCsv (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeGenerateTest (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeImpact (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeImplementorsAsGraph (DragLint.Plugin.Editor.pas),
+/// [dclDragLintWizard]DragLint.Plugin.Editor.InvokeImportLog (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeReverseCallTree (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeReverseCallTreeMessages (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeRunAstChecks (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeSymbolSearch (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeSymbolSlice (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeTopSymbols (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeTypeAtCursor (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeUsesAudit (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeUsesFix (DragLint.Plugin.Editor.pas),
+/// [dclDragLintWizard]DragLint.Plugin.Editor.InvokeUsesReportCsv (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeWiring (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.ReindexAfterRefactor (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.RenameAtCaret (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.ResolveGraphTarget (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.TriggerCompileOnSave (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.RefactorDialogIde.NewIdeRefactorSpec (DragLint.Plugin.RefactorDialogIde.pas), [dclDragLintWizard]DragLint.Plugin.Reports.CaretTargetThen (DragLint.Plugin.Reports.pas), [dclDragLintWizard]DragLint.Plugin.Reports.StartReport (DragLint.Plugin.Reports.pas)</para>
+/// <para>Calls: DirectoryExists, DragLint.Plugin.DbResolver.GetActiveEditorFilePath, DragLint.Plugin.DbResolver.ManifestDbForFile/1, DragLint.Plugin.DbResolver.ManifestDbForProject/3, DragLint.Plugin.DbResolver.ResolveActiveIndexDbs, DragLint.Plugin.Editor.GetActiveProjectDb, DragLint.Plugin.Editor.GetActiveProjectFile, DragLint.Plugin.Settings.LoadSettings, ExtractFilePath, ForceDirectories</para>
 /// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
 /// <seealso cref="DragLint.Plugin.DbResolver.GetActiveEditorFilePath"/>
 /// <seealso cref="DragLint.Plugin.DbResolver.ManifestDbForFile"/>
 /// <seealso cref="DragLint.Plugin.DbResolver.ManifestDbForProject"/>
@@ -672,7 +685,7 @@ procedure ReindexAfterRefactor(const pWhat: string);
 /// repeating the probe. The BPL-relative candidates survive as GetLibraryDbPathEx's fallback, which
 /// is where they belong.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.DLCursorUndeclaredUnitThen (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeSuggestUses (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
+/// <para>Called from: DragLint.Plugin.Cmd.Unwith.InvokeUnwith (DragLint.Plugin.Cmd.Unwith.pas), DragLint.Plugin.Editor.DLCursorUndeclaredUnitThen (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.DLExistingLibraryDb (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.ExplorerDbFor (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeSuggestUses (DragLint.Plugin.Editor.pas) (+2 more)</para>
 /// <para>Calls: DragLint.Plugin.DbResolver.GetPlatformAwareLibraryDbPath, DragLint.Plugin.Settings.LoadSettings</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DragLint.Plugin.DbResolver.GetPlatformAwareLibraryDbPath"/>
@@ -695,13 +708,13 @@ function DLExistingLibraryDb: string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: ChangeFileExt, DragLint.Plugin.DbResolver.ResolveActiveIndexDbs, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.Editor.GetActiveProjectFile, DragLint.Plugin.Editor.ResolvePrimaryIndexDb, DragLint.Plugin.Editor.WarnIfStaleFormsCsv, DragLint.Plugin.JobQueue.JobQueue, DragLint.Plugin.JobQueue.TDragLintJob.Create, DragLint.Plugin.JobQueue.TDragLintJobQueue.Enqueue, DragLint.Plugin.Settings.LoadSettings (+7 more)</para>
+/// <para>Calls: ChangeFileExt, DragLint.Plugin.DbResolver.ResolveActiveIndexDbs, DragLint.Plugin.Editor.DLExe64, DragLint.Plugin.Editor.DLOpenInEditor, DragLint.Plugin.Editor.GetActiveProjectFile, DragLint.Plugin.Editor.ResolvePrimaryIndexDb, DragLint.Plugin.Editor.WarnIfStaleFormsCsv, DragLint.Plugin.JobQueue.JobQueue, DragLint.Plugin.JobQueue.TDragLintJob.Create, DragLint.Plugin.JobQueue.TDragLintJobQueue.Enqueue (+8 more)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DragLint.Plugin.DbResolver.ResolveActiveIndexDbs"/>
 /// <seealso cref="DragLint.Plugin.Editor.DLExe64"/>
+/// <seealso cref="DragLint.Plugin.Editor.DLOpenInEditor"/>
 /// <seealso cref="DragLint.Plugin.Editor.GetActiveProjectFile"/>
 /// <seealso cref="DragLint.Plugin.Editor.ResolvePrimaryIndexDb"/>
-/// <seealso cref="DragLint.Plugin.Editor.WarnIfStaleFormsCsv"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeGenerateFormsCsv(Sender: TObject);
