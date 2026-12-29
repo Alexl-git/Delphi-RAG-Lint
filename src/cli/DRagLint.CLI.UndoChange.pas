@@ -96,7 +96,7 @@ begin
     var At:= IndexStr(ParamStr(I), UNDO_CHANGE_FLAG_NAMES);
     if (At < 0) and not MatchStr(ParamStr(I), ['-h', '/?']) then
     begin
-      WriteCliError(CLI_ERR_UNKNOWN_FLAG, 'Unknown argument: ' + ParamStr(I), CommandLineWantsJson, 'flag', ParamStr(I));
+      WriteUnknownOption(ParamStr(I));
       Exit(EXIT_UNKNOWN_FLAG);
     end;
     if (At < 0) or (TUndoChangeFlag(At) = ufHelp) then
