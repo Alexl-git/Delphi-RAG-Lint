@@ -61,6 +61,8 @@ type
     [Test] procedure APageThatIsNone;
     /// <summary>The writers leave a file of another page alone, say why, and still write the same file when nothing is declared.</summary>
     [Test] procedure WritersLeaveItAlone;
+    /// <summary>A folder index: the settings of the folder count, an include file and a form that the project does not list are read in its page.</summary>
+    [Test] procedure AFolderWithIncludeAndForm;
     /// <summary>The guess about bytes: Russian in 1251, 866 and KOI8-R, Japanese in 932; French, German, Polish and single signs give no guess.</summary>
     /// <param name="pLetters">Unicode numbers of a text, with blanks between them.</param>
     /// <param name="pPage">The page the bytes are in.</param>
@@ -310,6 +312,22 @@ begin
   StoreProject(PAGE_1251);
   Assert.Contains(Index, 'skipped 2 up-to-date');
   Assert.AreEqual(1, Hits);
+end;
+
+procedure TDLTV313DeclaredTest.AFolderWithIncludeAndForm;
+begin
+  var Word: string:= Letters(WORD_LETTERS);
+  TFile.WriteAllBytes(TPath.Combine(FWork, 'Words.inc'), BytesIn('const CWord = ''' + Word + ''';' + EOL, CYRILLIC));
+  StoreText('Plain.pas', 'unit Plain;' + EOL + 'interface' + EOL + '{$I Words.inc}' + EOL + 'implementation' + EOL + 'end.' + EOL);
+  TFile.WriteAllBytes(TPath.Combine(FWork, 'Cyr.dfm'), BytesIn('object Form1: TForm1' + EOL + '  Caption = ''' + Word + '''' + EOL + 'end' + EOL, CYRILLIC));
+  var Args: TArray<string>:= ['index', FWork, '--db', FIndex, '--library-db', 'none'];
+  Engine(Args);
+  Assert.AreEqual(0, Hits, 'control: undeclared');
+  Settings('"codePage":"1251"');
+  Engine(Args);
+  Assert.AreEqual('1251 setting', PageOf('Cyr.pas'));
+  Assert.AreEqual('1251 setting', PageOf('Cyr.dfm'));
+  Assert.AreEqual(3, Hits, 'the unit, the form and the include file');
 end;
 
 procedure TDLTV313DeclaredTest.ABrokenPair;

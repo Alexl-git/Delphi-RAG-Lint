@@ -2177,7 +2177,7 @@ begin
     BeginSectionRunMark(Store, Indexer, AItem, AResolveOnly);
     ApplyIndexerFingerprint(Store, Indexer, AForceReparse, ARebuild, APreprocess, SectionBuild.Platform, SectionCfgLimb, AResolveOnly); // the platform the section PREPROCESSED with (ruling a3)
     var PageRefusal: string;
-    var PagesRun: IInterface:= BeginIndexPages(Store, if (AItem.Mode = smFolderTree) and (Length(AItem.Roots) > 0) then AItem.Roots[0] else '',  // dl:ok write-only-local -- scope guard: the pages hold until this routine returns
+    var PagesRun: IInterface:= BeginIndexPages(Store, if (AItem.Mode = smFolderTree) and (Length(AItem.Roots) > 0) then AItem.Roots[0] else '',  // dl:ok write-only-local@59b1 -- scope guard: the pages hold until this routine returns
       SectionBuild, '', AResolveOnly, PageRefusal);
     if PageRefusal <> '' then
     begin
@@ -4922,7 +4922,7 @@ begin
     even when every byte on disk is identical. }
   ApplyIndexerFingerprint(Store, Indexer, AArgs.ForceReparse, AArgs.Rebuild, not NoPp, PpPlatform, IdxCfgLimb, AArgs.ResolveOnly);
   var PageRefusal: string;
-  var PagesRun: IInterface:= BeginIndexPages(Store, if TDirectory.Exists(AArgs.Path) then AArgs.Path else '', IdxBuild, AArgs.CodePage,  // dl:ok write-only-local -- scope guard: the pages hold until this routine returns
+  var PagesRun: IInterface:= BeginIndexPages(Store, if TDirectory.Exists(AArgs.Path) then AArgs.Path else '', IdxBuild, AArgs.CodePage,  // dl:ok write-only-local@2171 -- scope guard: the pages hold until this routine returns
     AArgs.ResolveOnly or OneFile.Applies, PageRefusal);
   if PageRefusal <> '' then
   begin
@@ -6586,7 +6586,7 @@ begin
           var RecBuild: TActiveBuild:= ResolveIndexBuild(ProfileTgt, AArgs.CheckPlatform, AArgs.BuildConfig);
           Indexer2.SetPreprocess(not AArgs.NoPreprocess, RecBuild.Profile, IndexProfileDigest(RecBuild)); { 1.67 COND-EXT }
           var PageRefusal: string;
-          var PagesRun: IInterface:= BeginIndexPages(Store, '', RecBuild, '', True, PageRefusal);  // dl:ok write-only-local -- scope guard: the pages hold until the heal is over
+          var PagesRun: IInterface:= BeginIndexPages(Store, '', RecBuild, '', True, PageRefusal);  // dl:ok write-only-local@d4ea -- scope guard: the pages hold until the heal is over
 
           Members:= PairDfmSiblings(RR.ClosureFiles);
           Coh:= ComputeCoherence(Store, Members);

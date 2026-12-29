@@ -79,7 +79,7 @@ begin
   begin
     var First: Byte:= pBytes[At];
     var Second: Byte:= pBytes[At + 1];
-    if (First in [$B0..$F7]) and (Second >= $A1) then Inc(pCounts.Pairs);  // dl:ok magic-literal -- the letters of code page 936
+    if (First in [$B0..$F7]) and (Second >= $A1) then Inc(pCounts.Pairs);  // dl:ok magic-literal@c4e0 -- the letters of code page 936
     Inc(At, 2);
   end;
 end;
@@ -91,7 +91,7 @@ begin
   var I: Integer:= 0;
   while I < High(pBytes) do
   begin
-    if (pBytes[I] = $83) and (pBytes[I + 1] in [$40..$96]) or (pBytes[I] = $82) and (pBytes[I + 1] in [$9F..$F1]) then  // dl:ok magic-literal -- the kana of code page 932
+    if (pBytes[I] = $83) and (pBytes[I + 1] in [$40..$96]) or (pBytes[I] = $82) and (pBytes[I + 1] in [$9F..$F1]) then  // dl:ok magic-literal@b8b1 -- the kana of code page 932
     begin
       Inc(Result);
       Inc(I);
@@ -112,7 +112,7 @@ const
 begin
   var Counts: TByteCounts:= Default(TByteCounts);
   var Start: Integer:= -1;
-  for var I: Integer:= 0 to Length(pBytes) do
+  for var I: Integer:= 0 to High(pBytes) + 1 do { one more: the end closes the last word }
   begin
     var InRun: Boolean:= (I < Length(pBytes)) and (pBytes[I] >= FIRST_HIGH);
     if InRun and (Start < 0) then Start:= I;

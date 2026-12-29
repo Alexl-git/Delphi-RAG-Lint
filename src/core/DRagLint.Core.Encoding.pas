@@ -807,8 +807,12 @@ begin
   if IsValidUtf8(pBytes) then Exit(Answer(Result, CP_UTF8, CP_UTF8, spoUtf8));
   var Directive: Integer:= if pFamily = spfIndex then DirectivePage(pBytes) else 0;
   if Directive <> 0 then Exit(Answer(Result, Directive, Directive, spoDirective));
-  if (Declared.Page <> 0) and (Declared.Page <> CP_UTF8) then Exit(Answer(Result, Declared.Page, Declared.Page, Declared.Origin));
-  Result:= Answer(Result, Undecided, Undecided, spoDefault);
+  if (Declared.Page = 0) or (Declared.Page = CP_UTF8) then
+  begin
+    Declared.Page  := Undecided;
+    Declared.Origin:= spoDefault;
+  end;
+  Result:= Answer(Result, Declared.Page, Declared.Page, Declared.Origin);
 end;
 
 class function TSourcePage.PageOfNothing: Integer;
@@ -909,7 +913,7 @@ end;
 
 class function TSourcePage.IsAccepted(pCodePage: Integer): Boolean;
 const
-  KNOWN: array[0..29] of Integer = (437, 850, 866, 874, 932, 936, 949, 950, 1250, 1251, 1252, 1253, 1254, 1255, 1256, 1257, 1258, 20866,  // dl:ok magic-literal -- numbers of Windows code pages
+  KNOWN: array[0..29] of Integer = (437, 850, 866, 874, 932, 936, 949, 950, 1250, 1251, 1252, 1253, 1254, 1255, 1256, 1257, 1258, 20866,
     28591, 28592, 28593, 28594, 28595, 28596, 28597, 28598, 28599, 28603, 28605, 65001);
   BYTE_VALUES = 256;
 begin

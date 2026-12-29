@@ -433,7 +433,6 @@ implementation
 
 uses
   DRagLint.CLI.CodePages,
-  DRagLint.Core.SourcePages,
   DRagLint.Core.DelphiName,
   DRagLint.CLI.JsonAnswers { 2.8 JSON28 },
   DRagLint.CLI.JsonGuard,

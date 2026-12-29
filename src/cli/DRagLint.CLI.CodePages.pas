@@ -168,17 +168,18 @@ end;
 
 function TPageReport.Line: string;
 begin
-  Result:= '';
+  var Parts: TArray<string>:= nil;
   for var Group: TPageGroup in Groups do
   begin
     if (Group.Page = 0) or IsUnicode(Group.Page) then Continue;
-    if Result <> '' then Result:= Result + '; ';
-    Result:= Result + Format('%d (%s): %s', [Group.Page, Group.Origin.Word, FilesText(Group.Files)]);
+    var Doubt: string:= '';
     if (Group.Origin = spoDefault) and (Contradicted > 0) then
-      Result:= Result + ', bytes ' + (if Contradicted < Group.Files then 'of ' + IntToStr(Contradicted) + ' ' else '') +
+      Doubt:= ', bytes ' + (if Contradicted < Group.Files then 'of ' + IntToStr(Contradicted) + ' ' else '') +
         (if Hint = 0 then 'are no Western text' else 'look like ' + IntToStr(Hint));
-    if Group.Lossy > 0 then Result:= Result + Format(', %d with bytes outside the page', [Group.Lossy]);
+    var Outside: string:= if Group.Lossy > 0 then Format(', %d with bytes outside the page', [Group.Lossy]) else '';
+    Parts:= Parts + [Format('%d (%s): %s%s%s', [Group.Page, Group.Origin.Word, FilesText(Group.Files), Doubt, Outside])];
   end;
+  Result:= string.Join('; ', Parts);
 end;
 
 function TPageReport.ToJson: TJSONObject;
@@ -360,7 +361,7 @@ end;
 { True for a file that `info --code-pages` lists. }
 function IsListed(const pFile: TFilePage): Boolean;
 begin
-  Result:= (pFile.Page <> 0) and not (pFile.Origin in [spoBom, spoUtf8]);
+  Result:= (pFile.Page <> 0) and (pFile.Origin <> spoBom) and (pFile.Origin <> spoUtf8);
 end;
 
 function PageFileLines(const pStore: ISymbolStore): TArray<string>;

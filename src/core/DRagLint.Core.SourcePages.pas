@@ -357,40 +357,64 @@ begin
   end;
 end;
 
+threadvar
+  GAsking: Boolean; { this thread is inside the folder hook, which reads files of its own }
+
+{ What the run or an open index says; False = neither knows the file. }
+function AnswerOfIndexes(const pPath: string; out pAnswer: TDeclaredPage): Boolean;
+begin
+  if GRunning then
+  begin
+    pAnswer:= GRun.DeclaredFor(pPath);
+    Exit(True);
+  end;
+  for var Pages: TIndexPages in GIndexes do
+    if Pages.Files.TryGetValue(pPath.ToLower, pAnswer) then Exit(True);
+  for var Pages: TIndexPages in GIndexes do
+    if Below(pPath, Pages.Rule.Root) <> '' then
+    begin
+      pAnswer:= Pages.Rule.DeclaredFor(pPath);
+      Exit(True);
+    end;
+  Result:= False;
+end;
+
+{ The rule of a folder, asked once. }
+function RuleOfFolder(const pFolder: string; const pHook: TFolderRuleFunc): TPageRule;
+begin
+  GAsking:= True;
+  try
+    Result:= pHook(pFolder); { reads files, so outside the lock }
+  finally
+    GAsking:= False;
+  end;
+  GLock.Enter;
+  try
+    GFolders.AddOrSetValue(pFolder.ToLower, Result);
+  finally
+    GLock.Leave;
+  end;
+end;
+
 class function TSourcePages.DeclaredFor(const pPath: string): TDeclaredPage;
 begin
   Result.Page  := 0;
   Result.Origin:= spoDefault;
   if pPath = '' then Exit;
   var Hook: TFolderRuleFunc;
+  var Rule: TPageRule:= Default(TPageRule);
   var Folder: string:= ExtractFileDir(pPath);
   GLock.Enter;
   try
-    if GRunning then Exit(GRun.DeclaredFor(pPath));
-    for var Pages: TIndexPages in GIndexes do
-      if Pages.Files.TryGetValue(pPath.ToLower, Result) then Exit;
-    for var Pages: TIndexPages in GIndexes do
-      if Below(pPath, Pages.Rule.Root) <> '' then Exit(Pages.Rule.DeclaredFor(pPath));
-    Result.Page  := 0;
-    Result.Origin:= spoDefault;
-    var Rule: TPageRule:= Default(TPageRule);
-    if GFolders.TryGetValue(Folder.ToLower, Rule) then Exit(Rule.DeclaredFor(pPath));
+    if AnswerOfIndexes(pPath, Result) then Exit;
     Hook:= GFolderHook;
-    if Assigned(Hook) then GFolders.AddOrSetValue(Folder.ToLower, Rule); { empty while the hook reads: it may ask for its own files }
+    if GAsking or GFolders.TryGetValue(Folder.ToLower, Rule) then Hook:= nil;
   finally
     GLock.Leave;
   end;
-  if not Assigned(Hook) then Exit;
-  var Found: TPageRule:= Hook(Folder); { reads files, so outside the lock }
-  GLock.Enter;
-  try
-    GFolders.AddOrSetValue(Folder.ToLower, Found);
-  finally
-    GLock.Leave;
-  end;
-  Result:= Found.DeclaredFor(pPath);
+  if Assigned(Hook) then Rule:= RuleOfFolder(Folder, Hook);
+  Result:= Rule.DeclaredFor(pPath);
 end;
-
 class procedure TSourcePages.SetFolderHook(const pHook: TFolderRuleFunc);
 begin
   GLock.Enter;
