@@ -37,6 +37,7 @@ uses
   System.RegularExpressions,
   TreeSitter in '..\..\third_party\delphi-tree-sitter\TreeSitter.pas',
   TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
+  DRagLint.Core.PageHint in '..\..\src\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.SourcePages in '..\..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',

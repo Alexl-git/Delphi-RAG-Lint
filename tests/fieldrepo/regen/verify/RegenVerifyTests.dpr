@@ -75,6 +75,7 @@ uses
   DRagLint.PipeMod.RegenAdapter in '..\..\..\..\src\sql\DRagLint.PipeMod.RegenAdapter.pas',
   DRagLint.Sql.FbConnString in '..\..\..\..\src\sql\DRagLint.Sql.FbConnString.pas',
   DRagLint.Core.CmdArgs in '..\..\..\..\src\core\DRagLint.Core.CmdArgs.pas',
+  DRagLint.Core.PageHint in '..\..\..\..\src\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.SourcePages in '..\..\..\..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\..\..\..\src\core\DRagLint.Core.FormText.pas',

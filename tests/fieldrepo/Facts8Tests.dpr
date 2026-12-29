@@ -55,6 +55,7 @@ uses
   DRagLint.FieldRepo.DomainBind in '..\..\src\sql\DRagLint.FieldRepo.DomainBind.pas',
   DRagLint.FieldRepo.SchemaSeed in '..\..\src\sql\DRagLint.FieldRepo.SchemaSeed.pas',
   DRagLint.FieldRepo.FbImport in '..\..\src\sql\DRagLint.FieldRepo.FbImport.pas',
+  DRagLint.Core.PageHint in '..\..\src\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.SourcePages in '..\..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',

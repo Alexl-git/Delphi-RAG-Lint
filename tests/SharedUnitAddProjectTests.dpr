@@ -7,6 +7,7 @@ uses
   Winapi.Windows,
   System.IOUtils,
   DRagLint.Lint.SharedUnit,
+  DRagLint.Core.PageHint in '..\src\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.SourcePages in '..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Lint.ReviewMarker in '..\src\lint\DRagLint.Lint.ReviewMarker.pas',

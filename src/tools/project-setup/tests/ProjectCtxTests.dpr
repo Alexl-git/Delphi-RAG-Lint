@@ -10,6 +10,7 @@ uses
   DRagLint.Core.ContextDefaults in '..\..\..\core\DRagLint.Core.ContextDefaults.pas',
   DRagLint.Core.ControlChannel in '..\..\..\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.DirWalk in '..\..\..\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.PageHint in '..\..\..\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.SourcePages in '..\..\..\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\..\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FileTime in '..\..\..\core\DRagLint.Core.FileTime.pas',

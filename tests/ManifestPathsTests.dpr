@@ -22,6 +22,7 @@ uses
   Winapi.Windows,
   DragLint.Plugin.ManifestPaths,
   DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.PageHint in '..\src\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.SourcePages in '..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.JsonFile in '..\src\core\DRagLint.Core.JsonFile.pas',

@@ -18,6 +18,7 @@ uses
   DRagLint.FieldRepo.OrmNames in '..\..\..\src\sql\DRagLint.FieldRepo.OrmNames.pas',
   DRagLint.FieldRepo.ChangeSet in '..\..\..\src\sql\DRagLint.FieldRepo.ChangeSet.pas',
   DRagLint.FieldRepo.Kinds in '..\..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
+  DRagLint.Core.PageHint in '..\..\..\src\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.SourcePages in '..\..\..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.RuleFiles in '..\..\..\src\core\DRagLint.Core.RuleFiles.pas',

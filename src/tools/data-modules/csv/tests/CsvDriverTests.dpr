@@ -25,6 +25,7 @@ uses
   DRagLint.PipeMod.ModuleMain in '..\..\..\..\pipemod\DRagLint.PipeMod.ModuleMain.pas',
   PipeMod.Csv.Driver in '..\PipeMod.Csv.Driver.pas',
   DRagLint.Core.Model in '..\..\..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.Core.PageHint in '..\..\..\..\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.SourcePages in '..\..\..\..\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\..\..\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\..\..\..\core\DRagLint.Core.FormText.pas';
