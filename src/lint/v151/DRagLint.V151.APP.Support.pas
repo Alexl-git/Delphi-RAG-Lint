@@ -626,8 +626,9 @@ uses
 const
   OPENER_WORDS = ',begin,case,try,asm,record,';
   DIRECTIVE_WORDS = ',overload,inline,stdcall,cdecl,register,safecall,virtual,override,reintroduce,static,deprecated,platform,dynamic,final,';
-  ARCH64_RE = '\b(CPUX64|WIN64|CPU64BITS|CPU64)\b';
-  ARCH32_RE = '\b(CPUX86|CPU386|WIN32|CPU32BITS)\b';
+  { 2.13: a library may name the platform itself: TARGET_x64, PUREX86; NO_X64 says the opposite and is no such name }
+  ARCH64_RE = '\b(CPUX64|WIN64|CPU64BITS|CPU64|(?!NO)\w*[Xx]64)\b';
+  ARCH32_RE = '\b(CPUX86|CPU386|WIN32|CPU32BITS|(?!NO)\w*[Xx]86)\b';
   TARGET_RE = '\bTARGET_X(86|64)\b';
 
 function ReadAppSource(const APath: string): string;
