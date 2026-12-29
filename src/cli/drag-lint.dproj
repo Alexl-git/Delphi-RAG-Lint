@@ -321,6 +321,9 @@
         <DCCReference Include="DRagLint.CLI.GroupQuery.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.CallerWalk.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.HierarchyUtil.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.SymbolSearch.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.BareNames.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.LocalScope.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.ExecuteCommand.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.DocumentSymbol.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.Ping.pas"/>
