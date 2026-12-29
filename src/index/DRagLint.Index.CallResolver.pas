@@ -712,6 +712,7 @@ type
     // holds TYPES for receiver typing, and a bare call resolves against
     // routines, so merging them would make every lookup filter by kind.
     FNameToRoutines: TObjectDictionary<string, TList<TSymbol>>;
+    FDistinct: TDictionary<Int64, Boolean>; { IsDistinctType, once per alias }
     // 2026-09-23 (enum-value-ref-binding): lowercased enum-value name -> every
     // enum_value declaration of that name in the index. The CANDIDATE set of the
     // enum-value pass; R1/R2/R3 narrow it per ref. A third map rather than a
@@ -1460,7 +1461,7 @@ type
     /// <returns>True for a copy candidate the site cannot name.</returns>
     /// <remarks>
     /// Before 1.67 a library type was never a candidate, so such a text stayed typed by text
-    /// only. A copy of System.Generics.Collections adds its static class TArray, a copy of System.Classes
+    /// only. 2.12: a class TArray of the project is not what `TArray&lt;X&gt;` names either. A copy of System.Generics.Collections adds its static class TArray, a copy of System.Classes
     /// the non-generic TList: without this every `TArray&lt;X&gt;` bound to the static class (YADF: 1,186
     /// ref types) and `TList&lt;X&gt;.Create` to System.Classes.TList. Non-copy candidates keep the
     /// existing rules.
@@ -3162,6 +3163,10 @@ type
     /// <param name="ADepth">As in ArgumentFact.</param>
     /// <returns>vkUnknown where the type is not proven.</returns>
     function DesignatorFact(const AText: string; AForRoutine: Boolean; ADepth: Integer): TValueFact;
+    /// <summary>2.12: True for `TName = type TOther`: a type of its own. The index holds only `TOther` for it, so the source is read.</summary>
+    /// <param name="AAlias">Any symbol.</param>
+    /// <returns>False for `TName = TOther`, for every other kind and where the source cannot be read.</returns>
+    function IsDistinctType(const AAlias: TSymbol): Boolean;
     /// <summary>2.12: what an index written behind AText is. `Names[I]` with an array property Names is the property's value;
     /// `Name[I]` with a string is a character of it.</summary>
     /// <param name="AText">The text before the bracket.</param>
@@ -7089,6 +7094,7 @@ begin
   FExtraStores:= AExtraStores;
   FNameToCands:= TObjectDictionary<string, TList<TSymbol>>.Create([doOwnsValues]);
   FNameToRoutines:= TObjectDictionary<string, TList<TSymbol>>.Create([doOwnsValues]);
+  FDistinct:= TDictionary<Int64, Boolean>.Create;
   FNameToEnumValues:= TObjectDictionary<string, TList<TEnumValueDecl>>.Create([doOwnsValues]);
   FNameToUnitValues:= TObjectDictionary<string, TList<TSymbol>>.Create([doOwnsValues]);
   FEnumStats  := Default(TEnumResolveStats);
@@ -7310,6 +7316,7 @@ begin
   FNameToUnitValues.Free;
   FNameToEnumValues.Free;
   FNameToRoutines.Free;
+  FDistinct.Free;
   FNameToCands.Free;
   FCopyFiles.Free;
   FStore:= nil;
@@ -13796,8 +13803,25 @@ begin
         Result.Kind    := vkRecord;
         Result.Converts:= FindChildOfKind(S.Id, 'Implicit', METHOD_KINDS).Id > 0;
       end;
-    skTypeAlias, skClassRef: Result:= AliasFact(S.Signature, Result, S.FileId, S.Id, ADepth);
+    skTypeAlias, skClassRef:
+      begin
+        var Known: TValueFact;
+        { `TDateTime = type Double` of System is what every unit knows by that name }
+        if InSystemUnit(S.Id) and BuiltinFact(Result.Key, Known) then Exit(Known);
+        Result:= AliasFact((if IsDistinctType(S) then KW_DISTINCT else '') + S.Signature, Result, S.FileId, S.Id, ADepth);
+      end;
   end;
+end;
+
+function TCallResolver.IsDistinctType(const AAlias: TSymbol): Boolean;
+begin
+  if AAlias.Kind <> skTypeAlias then Exit(False);
+  if FDistinct.TryGetValue(AAlias.Id, Result) then Exit;
+  Result:= False;
+  var Lines: TStringList:= LinesOf(AAlias.FileId);
+  if (Lines <> nil) and InRange(AAlias.StartLine, 1, Lines.Count) then
+    Result:= TRegEx.IsMatch(Lines[AAlias.StartLine - 1], '(^|[^\w.])' + AAlias.Name + '\s*=\s*type\s+[\w.]+\s*(\(\s*\w+\s*\))?\s*;', [roIgnoreCase]);
+  FDistinct.Add(AAlias.Id, Result);
 end;
 
 function TCallResolver.LibraryTypeFact(const AText: string; AFile: Int64; const AUnread: TValueFact; ADepth: Integer): TValueFact;
@@ -13849,6 +13873,11 @@ begin
   { a type constructor makes a type of its own; a plain name and TArray<X> do not }
   IsOwn:= IsOwn or (Result.Kind in [vkTypedPointer, vkSet, vkStaticArray, vkProcedure, vkMethodPointer, vkReference]) and not IsValidIdent(Text, True)
     or StartsText(KW_ARRAY, Text);
+  if StartsText(KW_DISTINCT, Text) then
+    case Result.Kind of
+      vkClass, vkRoot, vkInterface, vkRootInterface: Exit; { the same members and the same ancestors }
+      vkEnum, vkSet, vkRecord, vkTypedPointer: Result.Kind:= vkUnknown; { how it goes to a parameter of the first type is not measured }
+    end;
   if IsOwn then
   begin
     if Result.Kind <> vkClassRef then Result.TypeId:= ANamed.TypeId;
@@ -14826,12 +14855,29 @@ const
   { 2.12: the type a name that stands for another one names: a generic declaration, a type inside a generic class
     (`TNodes<T>.PNode`), or the target of an alias whose ancestor row found none. 0: AAlias is its own answer. }
   function TargetOf(const AAlias: TSymbol; const ASig: string): Int64;
+
+    function SeenFrom(AFile: Int64): Boolean;
+    begin
+      Result:= DeclInRefUnit(AFile, AAlias.FileId) or CandInScope(AAlias.FileId, AFile) or UsesNamesUnit(AAlias.FileId, AFile);
+    end;
+
   begin
     Result:= GenericAliasDecl(AAlias);
     if Result > 0 then Exit;
     if ASig.Contains('>.') then Exit(ResolveTypeNameToSymbol(ASig, AAlias.FileId));
     if not IsValidIdent(ASig, True) or (AncestorsOf(AAlias.Id) <> nil) and AncestorsOf(AAlias.Id)[0].Resolved then Exit;
     Result:= ResolveTypeNameInScope(ASig, AAlias.FileId, AAlias.ParentId);
+    { only a type the unit of the alias sees, and one that has members: `TSize = type DWORD` is no unit's DWORD }
+    if (Result > 0) and not (SeenFrom(SymbolById(Result).FileId) or InSystemUnit(Result)) then Exit(0);
+    var Last: Int64:= Result;
+    for var Hop: Integer:= 1 to MAX_ALIAS_HOPS do
+    begin
+      var Target: TSymbol:= SymbolById(Last);
+      if Target.Kind <> skTypeAlias then Exit;
+      if not IsValidIdent(Trim(Target.Signature), True) then Exit;
+      Last:= ResolveTypeNameInScope(Trim(Target.Signature), Target.FileId, Target.ParentId);
+      if (Last <= 0) or (Last = Target.Id) then Exit(0);
+    end;
   end;
 
 begin
@@ -19122,7 +19168,9 @@ end;
 
 function TCallResolver.CopyArityMismatch(const ACand: TSymbol; ASiteGeneric: Integer): Boolean;
 begin
-  if (ASiteGeneric < 0) or not FCopyFiles.ContainsKey(ACand.FileId) then Exit(False);
+  { `TArray<X>` is an array everywhere, not a class of the project named TArray }
+  var IsArrayName: Boolean:= (ASiteGeneric = 1) and SameText(ACand.Name, 'TArray');
+  if (ASiteGeneric < 0) or not (IsArrayName or FCopyFiles.ContainsKey(ACand.FileId)) then Exit(False);
   Result:= (Trim(SymbolById(ACand.Id).GenericParams) <> '') <> (ASiteGeneric = 1);
 end;
 
