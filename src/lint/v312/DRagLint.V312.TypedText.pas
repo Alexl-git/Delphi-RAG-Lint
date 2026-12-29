@@ -84,6 +84,7 @@ uses
   System.StrUtils,
   System.IOUtils,
   System.RegularExpressions,
+  DRagLint.Core.NameRegEx,
   DRagLint.V210.Ast;
 
 const

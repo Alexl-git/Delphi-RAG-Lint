@@ -53,6 +53,7 @@ uses
   , System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
+  , DRagLint.Core.NameRegEx
   , Data.DB
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param

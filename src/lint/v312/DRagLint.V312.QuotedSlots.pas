@@ -9,6 +9,7 @@ interface
 uses
   System.Generics.Collections,
   System.RegularExpressions,
+  DRagLint.Core.NameRegEx,
   TreeSitter,
   DRagLint.V151.DFMA.Support;
 

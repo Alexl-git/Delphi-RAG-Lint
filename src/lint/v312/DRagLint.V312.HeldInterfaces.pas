@@ -37,7 +37,8 @@ implementation
 
 uses
   System.SysUtils,
-  System.StrUtils
+  System.StrUtils,
+  DRagLint.Core.Encoding
   ;
 
 const
@@ -84,7 +85,7 @@ function TTypeText.NextWord: string;
 begin
   SkipBlank;
   var First: Integer:= FAt;
-  while (FAt <= Length(FText)) and (CharInSet(FText[FAt], ['A'..'Z', 'a'..'z', '0'..'9', '_', '&']) or (FText[FAt] > #127)) do Inc(FAt);
+  while (FAt <= Length(FText)) and ((FText[FAt] = '&') or IsNameChar(FText[FAt])) do Inc(FAt);
   Result:= Copy(FText, First, FAt - First).Replace('&', '');
 end;
 

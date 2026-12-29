@@ -37,6 +37,7 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.RegularExpressions,
+  DRagLint.Core.NameRegEx,
   TreeSitter,
   DRagLint.V151.DFMA.Support,
   DRagLint.V210.Ast,

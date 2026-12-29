@@ -184,6 +184,7 @@ implementation
 
 uses
   System.RegularExpressions,
+  DRagLint.Core.NameRegEx,
   System.StrUtils,
   DRagLint.FieldRepo.DfmRead,
   DRagLint.Report.FormSource,

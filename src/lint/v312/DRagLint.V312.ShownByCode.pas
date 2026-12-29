@@ -103,7 +103,8 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.Math,
-  System.RegularExpressions;
+  System.RegularExpressions,
+  DRagLint.Core.NameRegEx;
 
 const
   VALUE_LINES = 25;

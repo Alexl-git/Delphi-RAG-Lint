@@ -19,6 +19,7 @@ uses
   System.SysUtils,
   System.Generics.Collections,
   System.RegularExpressions,
+  DRagLint.Core.NameRegEx,
   DRagLint.Core.Encoding,
   DRagLint.Report.FontCode,
   DRagLint.Report.FontFile,

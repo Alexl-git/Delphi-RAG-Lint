@@ -52,7 +52,9 @@ uses
   System.SysUtils,
   System.Math,
   System.StrUtils,
-  System.RegularExpressions;
+  System.RegularExpressions,
+  DRagLint.Core.Encoding,
+  DRagLint.Core.NameRegEx;
 
 const
   MAX_LINES = 12;
@@ -119,7 +121,7 @@ function NameAt(const pLines: TArray<string>; pLine, pCol: Integer): string;
 begin
   Result:= '';
   var Last:= pCol;
-  while CharInSet(CharAt(pLines, pLine, Last), ['A'..'Z', 'a'..'z', '0'..'9', '_']) do
+  while IsNameChar(CharAt(pLines, pLine, Last)) do
     Inc(Last);
   if Last > pCol then
     Result:= Copy(pLines[pLine - 1], pCol, Last - pCol);
