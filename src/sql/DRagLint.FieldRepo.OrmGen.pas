@@ -2035,7 +2035,7 @@ uses
   DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- DOMAIN_NAME exists above the first schema version, which that unit owns
   DRagLint.FieldRepo.OrmNames,
   DRagLint.FieldRepo.OrmBlocks,
-  DRagLint.FieldRepo.OrmNewKey,
+  DRagLint.FieldRepo.OrmNewKey,  // dl:unit DRagLint.FieldRepo.OrmNewKey accepted -- the id of the region belongs to the unit that inserts it; the generator fills it
   DRagLint.FieldRepo.OrmPublicBase,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
@@ -8153,11 +8153,12 @@ var
   begin
     if KeyBase.NewText = '' then
       Exit;
+    var Overrides: TRegEx:= TRegEx.Create(PAT_USES);
     var Used: Boolean:= False;
     var At: Integer:= -1;
     for var I: Integer:= 0 to L.Count - 1 do
     begin
-      Used:= Used or TRegEx.IsMatch(L[I].NewText, PAT_USES);
+      Used:= Used or Overrides.IsMatch(L[I].NewText);
       if SameText(ExpandFileName(L[I].FileName), ExpandFileName(KeyBase.FileName)) then
         At:= I;
     end;

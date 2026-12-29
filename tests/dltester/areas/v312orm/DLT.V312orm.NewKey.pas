@@ -15,7 +15,7 @@ type
   TDLV312OrmNewKey = class
   strict private
     FRig: TOrmRig;
-    procedure Generate(const pMore: TArray<string>);
+    procedure Generate(const pMore: TArray<string>; const pBeginEnd: string = 'off');
     procedure OwnSaveUnit;
     function Update(const pMore: TArray<string>; pExitCode: Integer = 0): string;
     function RunClient(pNew: Boolean): string;
@@ -85,14 +85,14 @@ begin
   FreeAndNil(FRig);
 end;
 
-procedure TDLV312OrmNewKey.Generate(const pMore: TArray<string>);
+procedure TDLV312OrmNewKey.Generate(const pMore: TArray<string>; const pBeginEnd: string);
 begin
   var Dir: string:= FRig.Fx.P(UNITS);
   TDirectory.CreateDirectory(Dir);
   for var FileName: string in TDirectory.GetFiles(TDLPaths.Repo('tests\fieldrepo\ormgen'), '*.pas') do
     TFile.Copy(FileName, TPath.Combine(Dir, TPath.GetFileName(FileName)));
   TFile.Copy(FRig.Fx.P('uPipeClientConnection.pas'), TPath.Combine(Dir, 'uPipeClientConnection.pas'), {overwrite=}True);
-  var Common: TArray<string>:= ['--code-dir', Dir, '--stream-form', 'both', '--no-manifest', '--no-backup', '--apply'];
+  var Common: TArray<string>:= ['--code-dir', Dir, '--stream-form', 'both', '--no-manifest', '--no-backup', '--begin-end', pBeginEnd, '--apply'];
   FRig.Verb(REPO, ['gen-orm'] + Common);
   FRig.Verb(REPO, ['gen-dataservice', '--server-dir', Dir, '--client-dir', Dir] + Common + pMore);
 end;
@@ -124,7 +124,7 @@ end;
 
 procedure TDLV312OrmNewKey.NewUnits(const pBeginEnd: string);
 begin
-  Generate([OPTION, '--begin-end', pBeginEnd]);
+  Generate([OPTION], pBeginEnd);
   Assert.Contains(Client, REGION);
   Assert.Contains(RunClient(True), 'ALL OK');
   Assert.Contains(Update(['--begin-end', pBeginEnd]), '0 new, 0 changed', 'the units are as generated');

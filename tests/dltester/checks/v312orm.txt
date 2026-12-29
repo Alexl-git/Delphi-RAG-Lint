@@ -9,6 +9,19 @@ TDLV312OrmChanged.UpdatedUnitsWork
 TDLV312OrmKeys.ControlHandKeyStays
 TDLV312OrmKeys.EveryKeyTypeIsSent
 TDLV312OrmKeys.OldByteKeyIsRenewed
+@TDLV312OrmNewKey.HandCodeStays
+	.Check
+	.Save
+	.Server
+@TDLV312OrmNewKey.NewUnits
+	.Blocks
+	.Short
+TDLV312OrmNewKey.NoBaseUnit
+TDLV312OrmNewKey.OldClientWorksWithBothServers
+TDLV312OrmNewKey.OtherVerbsRefuse
+TDLV312OrmNewKey.OwnSaveIsUpdated
+TDLV312OrmNewKey.SharedSaveIsUpdated
+TDLV312OrmNewKey.TextKeyStays
 TDLV312OrmNextId.JsonNamesTheRepair
 TDLV312OrmNextId.OldNumberIsRepaired
 @TDLV312OrmNextId.OtherFormIsNamed

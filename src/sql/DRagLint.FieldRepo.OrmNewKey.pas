@@ -8,7 +8,7 @@ unit DRagLint.FieldRepo.OrmNewKey;
 interface
 
 uses
-  DRagLint.FieldRepo.OrmUses;
+  DRagLint.FieldRepo.OrmUses;  // dl:unit DRagLint.FieldRepo.OrmUses accepted -- the resolver type and the mark of a file question belong together
 
 const
   /// <summary>The region of a _CLIENT unit that takes the key of the reply. A unit that has it accepts a key of 0 in region CL-SAVE.</summary>
@@ -214,16 +214,16 @@ begin
   if not Result.Found then
     Exit;
   var Old: string:= AdjustLineBreaks(ReadSourceFileText(Result.FileName), tlbsCRLF);
-  if not TEncoding.ASCII.GetString(TEncoding.ASCII.GetBytes(Old)).Equals(Old) then
-    Result.Problem:= Result.FileName + ' holds a character above 127'
-  else
+  if TEncoding.ASCII.GetString(TEncoding.ASCII.GetBytes(Old)) = Old then
   begin
     Result.Problem:= OrmAddNewKeyBase(Old, Result.NewText);
     if Result.Problem <> '' then
       Result.Problem:= Result.FileName + ': ' + Result.Problem
     else if (Result.NewText <> Old) and not Ours then
       Result.Problem:= Result.FileName + ' has no SaveKeyError and is in no folder of this run';
-  end;
+  end
+  else
+    Result.Problem:= Result.FileName + ' holds a character above 127';
   if (Result.Problem <> '') or (Result.NewText = Old) then
     Result.NewText:= '';
 end;
