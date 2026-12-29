@@ -177,7 +177,7 @@ begin
       AddText('%');
       Continue;
     end;
-    if Match.Groups[1].Success and (Match.Groups[1].Length > 0) then
+    if (Match.Groups.Count > 1) and Match.Groups[1].Success and (Match.Groups[1].Length > 0) then
       Next:= StrToInt(Match.Groups[1].Value);
     { a number is printed as digits }
     if SameText(Match.Groups[2].Value, 's') and (Next <= High(Values)) then
