@@ -6829,6 +6829,7 @@ const
   ARGSCAN_MAX_LINES = 60;
 
 function SplitTypeArgList(const AText: string): TArray<string>; forward;
+function NamesGenericParam(const AParams, ALc: string): Boolean; forward;
 function SplitLastSegment(const AExpr: string; out APrefix, ALast: string): Boolean; forward;
 function ReadMemberSegment(const ASeg: string; out AName: string; out AIsCall: Boolean): Boolean; forward;
 function TypeTextNamesParam(const AText: string; const AParams: TArray<string>): Boolean; forward;
@@ -8169,6 +8170,14 @@ begin
   { 2.3 XRES23K: the in-scope project type is hidden by a library unit used after its unit (Spring.Comparers'
     TComparer<T> before System.Generics.Defaults), or by a qualifier naming another unit. }
   if (InScopeCount > 0) and (Result > 0) and LibraryTypeLaterInUses(Result, ADeclFileId, Qual) then Result:= 0;
+  { 2.12: the bare name of a type inside a class of a unit not used here, or of a private one of another unit, names nothing
+    here: the `T` of a generic is no `T = TOptions` of some class }
+  if (Result > 0) and (Qual = '') then
+  begin
+    var Found: TSymbol:= SymbolById(Result);
+    if (SymbolById(Found.ParentId).Kind in TYPE_KINDS)
+       and ((InScopeCount = 0) or (ContainsText(Found.Modifiers, 'private') and not DeclInRefUnit(Found.FileId, ADeclFileId))) then Result:= 0;
+  end;
   finally
     Kept.Free;
   end;
@@ -8222,6 +8231,8 @@ begin
       while (Hit.Id <= 0) and (Scope.Id > 0) and (Scope.Kind <> skUnit) and (Hops < MAX_SCOPE_HOPS) do
       begin
         Inc(Hops);
+        { 2.12: a type parameter hides every type of its name }
+        if (Scope.GenericParams <> '') and NamesGenericParam(Scope.GenericParams, LowerCase(Leaf)) then Exit(0);
         if Scope.Kind in TYPE_KINDS then Hit:= NestedOnChain(Scope.Id, Leaf)
         else if Scope.Kind in METHOD_KINDS then Hit:= FindChildOfKind(Scope.Id, Leaf, NESTED_KINDS);
         if Scope.ParentId <= 0 then Break;
@@ -12796,7 +12807,13 @@ begin
   Result:= FStore.FindHelpersOfTypeSymbol(ATypeId);
   { `helper for TRect` stays open in the index where a second unit writes `TRect = System.Types.TRect`: both are this type }
   var Helped: TSymbol:= SymbolById(ATypeId);
-  if (Helped.Kind in [skClass, skRecord, skEnum]) and (Helped.GenericParams = '') and OnlyNamesFor(Helped) then Result:= Result + NamedHelperEdges(Helped.Name);
+  if (Helped.Kind in [skClass, skRecord, skEnum]) and (Helped.GenericParams = '') then
+  begin
+    var OnlyNames: Boolean:= OnlyNamesFor(Helped);
+    for var HE: THelperEdge in NamedHelperEdges(Helped.Name) do
+      { with another type of the name in the index the unit of the helper tells which one it means }
+      if OnlyNames or (DerefPointerAlias(ResolveTypeNameToSymbol(Helped.Name, SymbolById(HE.HelperSymbolId).FileId)) = ATypeId) then Result:= Result + [HE];
+  end;
   FTypeHelpers.Add(ATypeId, Result);
 end;
 

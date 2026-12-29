@@ -323,6 +323,13 @@ const
     'message-other-parameter=Mess 27 WMSize Mess.TMid.WMSize 12',
     'message-other-message=Mess 28 WMOther Mess.TBase.WMOther 8'];
 
+  { a type parameter beside a private type of its name; a helped type beside another type of its name }
+  CT_NAMED: TArray<string> = [
+    'open-type-parameter-value=Maybes 57 Add Maybes.TText.Add 13 ?',
+    'open-type-parameter-result=Maybes 58 Add Maybes.TText.Add 13 ?',
+    'helper-of-one-of-two-names=Uses2 10 Make Help.TBoxHelper.Make 7',
+    'helper-of-variable-one-of-two=Uses2 11 Show Help.TBoxHelper.Show 6'];
+
 function IdsOf(const ARows: TArray<string>): TArray<string>;
 begin
   Result:= nil;
@@ -368,6 +375,7 @@ begin
     CheckFolder(Fx, 'again', CT_AGAIN);
     CheckFolder(Fx, 'dates', CT_DATES);
     CheckFolder(Fx, 'helped', CT_HELPED);
+    CheckFolder(Fx, 'named', CT_NAMED);
   finally
     Fx.Free;
   end;
@@ -384,7 +392,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED + CT_CHOICE + CT_VALUES + CT_STEPS + CT_HEIRS + CT_SLOTS + CT_AGAIN + CT_DATES + CT_HELPED));
+  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED + CT_CHOICE + CT_VALUES + CT_STEPS + CT_HEIRS + CT_SLOTS + CT_AGAIN + CT_DATES + CT_HELPED + CT_NAMED));
   TDUnitX.RegisterTestFixture(TDLTV312linksCallsTest);
 
 end.
