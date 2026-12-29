@@ -40,8 +40,8 @@ type
   /// <summary>One proposed change.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.CalcGen.PlanCalcGen (DRagLint.FieldRepo.CalcGen.pas), DRagLint.FieldRepo.ChangeSet.FindChange (DRagLint.FieldRepo.ChangeSet.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddGridChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddRowChange (DRagLint.FieldRepo.DfmReadPlan.pas) (+80 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoEventSync, DRagLint.CLI.RepoGridRead, DRagLint.CLI.RepoImportFields, DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterApply, DRagLint.FieldRepo.CalcGen (+11 more)</para>
+  /// <para>Used by: DRagLint.FieldRepo.CalcGen.PlanCalcGen (DRagLint.FieldRepo.CalcGen.pas), DRagLint.FieldRepo.ChangeSet.FindChange (DRagLint.FieldRepo.ChangeSet.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddGridChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddRowChange (DRagLint.FieldRepo.DfmReadPlan.pas) (+85 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoEventSync, DRagLint.CLI.RepoGridRead, DRagLint.CLI.RepoImportFields, DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterApply, DRagLint.FieldRepo.CalcGen (+12 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrChange = record

@@ -33,8 +33,8 @@ type
   /// <summary>One item in a reconcile report.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ReconcileSuggestedFix (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.WriteReconcileSuggestedFixes (DRagLint.CLI.pas), [drag-lint]DRagLint.Index.Reconcile.EditDpr (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.Index.Reconcile.EditDproj (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.Index.Reconcile.TProjectReconciler.Apply (DRagLint.Index.Reconcile.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Index.Reconcile</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.Support.pas), [drag-lint]declaration (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.CLI.IndexRun.ApplyReconcileToLibrary (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.WriteReconcileSuggestedFixes (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.LintRun.UnitNotInLibraryFindings (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.Support.ReconcileSuggestedFix (DRagLint.CLI.Support.pas), [drag-lint]DRagLint.Index.Reconcile.EditDpr (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.Index.Reconcile.EditDproj (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.Index.Reconcile.TProjectReconciler.Apply (DRagLint.Index.Reconcile.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.IndexRun, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.CLI.Support, [drag-lint]DRagLint.Index.Reconcile</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TReconcileItem = record
@@ -58,8 +58,8 @@ type
   /// <summary>Output of TProjectReconciler.Analyze.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.WriteReconcileSuggestedFixes (DRagLint.CLI.pas), [drag-lint]DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.Index.Reconcile.TProjectReconciler.Apply (DRagLint.Index.Reconcile.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Index.Reconcile</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.CLI.IndexRun.ApplyReconcileToLibrary (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.WriteReconcileSuggestedFixes (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.LintRun.UnitNotInLibraryFindings (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.Index.Reconcile.TProjectReconciler.Apply (DRagLint.Index.Reconcile.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.IndexRun, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.Index.Reconcile</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TReconcileResult = record
@@ -90,8 +90,8 @@ type
   /// a caller offering revert must look at Backups, and a caller reporting
   /// 'N units added' must look at Edited.</para>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.Reconcile.pas) ?, DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.ReconcileNothingWrittenReason (DRagLint.CLI.pas) ?, DRagLint.Index.Reconcile.TProjectReconciler.Apply (DRagLint.Index.Reconcile.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Index.Reconcile</para>
+  /// <para>Used by: declaration (DRagLint.Index.Reconcile.pas) ?, DRagLint.CLI.IndexRun.ApplyReconcileToLibrary (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.ReconcileNothingWrittenReason (DRagLint.CLI.IndexRun.pas) ?, DRagLint.Index.Reconcile.TProjectReconciler.Apply (DRagLint.Index.Reconcile.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.IndexRun, DRagLint.Index.Reconcile</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TReconcileApplyResult = record
@@ -127,8 +127,8 @@ type
   /// Not thread-safe; construct and use from a single thread.
   /// Owns nothing after construction (no resources to free).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.UnitNotInLibraryFindings (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.IndexRun, DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TProjectReconciler = class
@@ -148,14 +148,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember, Pos, System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Trim/0</para>
-      /// <para>Complexity: 16 (cyclomatic, outer body), 105 lines (full implementation)</para>
+      /// <para>Calls: Copy, DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember, Pos, System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Trim/0</para>
+      /// <para>Complexity: 17 (cyclomatic, outer body), 106 lines (full implementation)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember"/>
       /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
       /// <seealso cref="System.SysUtils.LowerCase"/>
       /// <seealso cref="System.SysUtils.SameText"/>
-      /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure CollectDprMembers(const ADprPath: string; AMembers: TDictionary<string, string>);
@@ -168,13 +168,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas)</para>
-      /// <para>Calls: DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember, System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.LowerCase/1</para>
+      /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember, System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.LowerCase/1</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember"/>
       /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
       /// <seealso cref="System.SysUtils.LowerCase"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Analyze"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Apply"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure CollectDprojMembers(const ADprojPath: string; AMembers: TDictionary<string, string>);
@@ -247,7 +247,7 @@ type
       /// <param name="AStaleGlobs"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas)</para>
+      /// <para>Called from: DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.UnitNotInLibraryFindings (DRagLint.CLI.LintRun.pas)</para>
       /// <para>constructor</para>
       /// <para>Writes: FLibraryRoots, FStaleGlobs</para>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Analyze"/>
@@ -267,9 +267,9 @@ type
       /// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->Project file not found: %s; via DRagLint.Index.Closure.TClosureResolver.Resolve: Project file not found: %s</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas)</para>
-      /// <para>Calls: DRagLint.Index.Closure.TClosureResolver.Create, DRagLint.Index.Closure.TClosureResolver.Resolve, DRagLint.Index.Reconcile.DprojMainSource, DRagLint.Index.Reconcile.StaleNameReason, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprojMembers, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, DRagLint.Index.Reconcile.TProjectReconciler.UnderLibraryRoot, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey (+8 more)</para>
-      /// <para>Complexity: 13 (cyclomatic, outer body), 131 lines (full implementation)</para>
+      /// <para>Called from: DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.UnitNotInLibraryFindings (DRagLint.CLI.LintRun.pas)</para>
+      /// <para>Calls: DRagLint.Index.Closure.TClosureResolver.Create, DRagLint.Index.Closure.TClosureResolver.Resolve, DRagLint.Index.Reconcile.DprojMainSource, DRagLint.Index.Reconcile.StaleNameReason, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprojMembers, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, DRagLint.Index.Reconcile.TProjectReconciler.UnderLibraryRoot, DRagLint.Project.RequiredPackages.TRequiredPackages.Create, DRagLint.Project.RequiredPackages.TRequiredPackages.IsMemberFile (+12 more)</para>
+      /// <para>Complexity: 15 (cyclomatic, outer body), 134 lines (full implementation)</para>
       /// <para>Reads: FLibraryRoots, FStaleGlobs</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
@@ -295,16 +295,16 @@ type
       /// editors are idempotent.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas)</para>
-      /// <para>Calls: Default, DRagLint.Index.Reconcile.DprojMainSource, DRagLint.Index.Reconcile.EditDpr, DRagLint.Index.Reconcile.EditDproj, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+      /// <para>Called from: DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas)</para>
+      /// <para>Calls: Default, DRagLint.Core.BackupFile.KeepBackupOf, DRagLint.Index.Reconcile.DprojMainSource, DRagLint.Index.Reconcile.EditDpr, DRagLint.Index.Reconcile.EditDproj, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
       /// <para>Returns: Default(TReconcileApplyResult)</para>
-      /// <para>Complexity: 13 (cyclomatic, outer body), 105 lines (full implementation)</para>
+      /// <para>Complexity: 12 (cyclomatic, outer body), 98 lines (full implementation)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.BackupFile.KeepBackupOf"/>
       /// <seealso cref="DRagLint.Index.Reconcile.DprojMainSource"/>
       /// <seealso cref="DRagLint.Index.Reconcile.EditDpr"/>
       /// <seealso cref="DRagLint.Index.Reconcile.EditDproj"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath"/>
-      /// <seealso cref="System.SysUtils.LowerCase"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Apply(const AProjectFile: string; const AResult: TReconcileResult): TReconcileApplyResult;

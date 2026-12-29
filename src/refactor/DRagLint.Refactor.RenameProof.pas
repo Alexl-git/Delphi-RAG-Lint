@@ -109,8 +109,8 @@ type
   /// <summary>One occurrence, or one fact about the target, that stops the rewrite.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.RenameProof.pas) ?, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.Refuse (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.RenameProof.ProofOf (DRagLint.Refactor.RenameProof.pas) ?, DRagLint.Refactor.RenameProof.TProver.Create (DRagLint.Refactor.RenameProof.pas) ? (+4 more)</para>
-  /// <para>Used in units: DRagLint.Refactor.MultiProjectRename, DRagLint.Refactor.RenameProof</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Refactor.RenameProof.pas) ?, [drag-lint]DRagLint.CLI.OtherVerbs.DoRename (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.Refuse (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.RenameProof.ProofOf (DRagLint.Refactor.RenameProof.pas) ?, [drag-lint]DRagLint.Refactor.RenameProof.ProveLocalRename (DRagLint.Refactor.RenameProof.pas) ?, [drag-lint]DRagLint.Refactor.RenameProof.ProveRename (DRagLint.Refactor.RenameProof.pas) ?, [drag-lint]DRagLint.Refactor.RenameProof.RefusalLine (DRagLint.Refactor.RenameProof.pas) ?, [drag-lint]DRagLint.Refactor.RenameProof.TProver.Create (DRagLint.Refactor.RenameProof.pas) ?, [drag-lint]DRagLint.Refactor.RenameProof.TProver.Refuse (DRagLint.Refactor.RenameProof.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs, DRagLint.Refactor.MultiProjectRename, DRagLint.Refactor.RenameProof</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRenameRefusal = record
@@ -220,15 +220,16 @@ function ProveRename(const pStore: ISymbolStore; const pLibraries: TArray<ISymbo
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.OtherVerbs.DoRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.Fix.V151.Legacy.FixLocalShadowsField (DRagLint.Fix.V151.Legacy.pas), DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas)</para>
-/// <para>Calls: AddRefusal, Default, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan, DRagLint.Refactor.RenameProof.ProofOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TArray.Contains/2, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.SysUtils.ExpandFileName, System.SysUtils.Format/2</para>
+/// <para>Calls: AddRefusal, Default, DRagLint.Refactor.CompileGate.IsUnderTemp, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan, DRagLint.Refactor.RenameProof.HasMember, DRagLint.Refactor.RenameProof.ProofOf, DRagLint.Refactor.RenameProof.WithTargetsAreRecords, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TArray.Contains/2 (+8 more)</para>
 /// <para>Returns: Default(TRenameProof); ProofOf(Edits, Refusals)</para>
-/// <para>Complexity: 19 (cyclomatic, outer body), 134 lines (full implementation)</para>
+/// <para>Complexity: 27 (cyclomatic, outer body), 148 lines (full implementation)</para>
 /// <para>SQL: reads FILES, REFS, SYMBOLS</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Refactor.CompileGate.IsUnderTemp"/>
 /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan"/>
+/// <seealso cref="DRagLint.Refactor.RenameProof.HasMember"/>
 /// <seealso cref="DRagLint.Refactor.RenameProof.ProofOf"/>
-/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
-/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
-/// <seealso cref="System.Generics.Collections.TArray.Contains"/>
+/// <seealso cref="DRagLint.Refactor.RenameProof.WithTargetsAreRecords"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProveLocalRename(const pStore: ISymbolStore; const pFile: string; pLine, pCol: Integer;

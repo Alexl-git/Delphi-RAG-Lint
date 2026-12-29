@@ -113,8 +113,8 @@ type
   /// Every entry point is a class function; the type holds no state.
   /// Not thread-safe with respect to the file it is rewriting.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Format.DoFormat (DRagLint.CLI.Format.pas)</para>
-  /// <para>Used in units: DRagLint.CLI.Format</para>
+  /// <para>Used by: DRagLint.CLI.Format.DoFormat (DRagLint.CLI.Format.pas), DRagLint.CLI.FormatMethod.AnswerText (DRagLint.CLI.FormatMethod.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Format, DRagLint.CLI.FormatMethod</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TYadfFormatter = class
@@ -267,7 +267,7 @@ type
       /// see what a formatter did, and avoids carrying an LCS implementation
       /// for a display-only feature.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Format.Yadf.TYadfFormatter.Format (DRagLint.Format.Yadf.pas)</para>
+      /// <para>Called from: DRagLint.CLI.FormatMethod.AnswerText (DRagLint.CLI.FormatMethod.pas), DRagLint.Format.Yadf.TYadfFormatter.Format (DRagLint.Format.Yadf.pas)</para>
       /// <para>Calls: System.SysUtils.Format/2, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.Split/1</para>
       /// <para>Complexity: 11 (cyclomatic, outer body), 37 lines (full implementation)</para>
       /// <para>Pure</para>

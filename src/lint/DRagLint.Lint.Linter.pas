@@ -158,8 +158,8 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.Linter.TLinter.LintFile (DRagLint.Lint.Linter.pas), DRagLint.Lint.Linter.TLinter.LintFolder (DRagLint.Lint.Linter.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Core.Encoding.TSourceFile.Report, DRagLint.Core.FormText.IsBinaryForm, DRagLint.Core.FormText.ReadFormBytes, DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess, DRagLint.Lint.Linter.CheckDfmCredentials, DRagLint.Lint.Linter.CollectDfmParseErrors, DRagLint.Lint.Linter.EmptyBranchIsCommented (+35 more)</para>
-      /// <para>Complexity: 34 (cyclomatic, outer body), 189 lines (full implementation)</para>
+      /// <para>Calls: Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Core.Encoding.TSourceFile.Report, DRagLint.Core.FormText.IsBinaryForm, DRagLint.Core.FormText.ReadFormBytes, DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess, DRagLint.Lint.Linter.CheckDfmCredentials, DRagLint.Lint.Linter.CollectDfmParseErrors, DRagLint.Lint.Linter.EmptyBranchIsCommented (+36 more)</para>
+      /// <para>Complexity: 38 (cyclomatic, outer body), 191 lines (full implementation)</para>
       /// <para>Reads: FOnlyRuleId, FDisabledRuleIds, FLanguage, FExcUnit, FManyFiles, FBatch, FQueryRules   Writes: FBatch</para>
       /// <para>Catches: ETreeTooDeep (swallowed); Exception (re-raise); Exception (swallowed)</para>
       /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
@@ -237,7 +237,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
       /// <para>Calls: DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName, DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
-      /// <para>Complexity: 17 (cyclomatic, outer body), 84 lines (full implementation)</para>
+      /// <para>Complexity: 16 (cyclomatic, outer body), 84 lines (full implementation)</para>
       /// <para>Reads: FExcUnit, FExcCand, FExcSites</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName"/>
@@ -435,7 +435,7 @@ function LinterParseCount: Int64;
 /// <para>Called from: DRagLint.Lint.ExceptionUnitWriter.ParseExceptionBlock (DRagLint.Lint.ExceptionUnitWriter.pas), DRagLint.Lint.Linter.TLinter.HarvestExceptions (DRagLint.Lint.Linter.pas)</para>
 /// <para>Calls: System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Join/2, System.SysUtils.TStringHelper.Split/2</para>
 /// <para>Returns: string.Join(' ', Keep)</para>
-/// <para>Complexity: 14 (cyclomatic, outer body), 61 lines (full implementation)</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 61 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="System.SysUtils.CharInSet"/>
 /// <seealso cref="System.SysUtils.LowerCase"/>

@@ -70,7 +70,7 @@ type
       /// from this unit's initialization.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.FieldLineage.initialization (DRagLint.Index.FieldLineage.pas)</para>
-      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.RegisterRoutineFactsHook, DRagLint.Index.DataFlowFacts.TDataFlowFacts.RegisterExprHook, DRagLint.Index.DataFlowFacts.TDataFlowFacts.RegisterWriteHook, DRagLint.Index.FieldLineage.TFieldLineage.CollectRoutine</para>
+      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.RegisterRoutineFactsHook, DRagLint.Index.DataFlowFacts.TDataFlowFacts.RegisterExprHook, DRagLint.Index.DataFlowFacts.TDataFlowFacts.RegisterWriteHook</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.RegisterRoutineFactsHook"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.RegisterExprHook"/>

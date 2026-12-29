@@ -89,9 +89,9 @@ uses
 /// "units","unit","ok","refused","exit_code"}}, flushed); stdout is unchanged by it.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: AmbiguousReason, AppendDescendantReport, AppendInheritedReport, BackupFiles, BookChainWarnings, BookScopeKey, BoolToStr, BuildApplyPlan, BuildUnitRulesOnlyPlan, CheckFreshness (+75 more)</para>
+/// <para>Calls: AmbiguousReason, AppendDescendantReport, AppendInheritedReport, BackupFiles, BackupsOf, BookChainWarnings, BookScopeKey, BoolToStr, BuildApplyPlan, BuildUnitRulesOnlyPlan (+78 more)</para>
 /// <para>Returns: FailUnit(Format('sibling .dfm not found: %s (every #convert rule needs .dfm instances to locate)', [DfmPath]), 1); Code; 1; 0; 2; RunUnit(Units[0])</para>
-/// <para>Complexity: 40 (cyclomatic, outer body), 876 lines (full implementation)</para>
+/// <para>Complexity: 40 (cyclomatic, outer body), 877 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>

@@ -57,7 +57,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
     /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V156.OOB1.Support.TOOB1Checks.FieldsCouldBeLocal, System.SysUtils.SameText/2</para>
-    /// <para>Returns: nil; TOOB1Checks.FieldsCouldBeLocal(ACtx.Store, ACtx.FileId, ACtx.Path, RULE_FIELD_COULD_BE_LOCAL)</para>
+    /// <para>Returns: nil; TOOB1Checks.FieldsCouldBeLocal(ACtx.Store, ACtx.LibStore, ACtx.FileId, ACtx.Path, RULE_FIELD_COULD_BE_LOCAL)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
     /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>

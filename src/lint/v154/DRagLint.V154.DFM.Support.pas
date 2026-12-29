@@ -97,8 +97,9 @@ function IsDbAccessClass(const AClass: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.DFM.CheckDefaultNames (DRagLint.V154.DFM.pas)</para>
-/// <para>Calls: Copy, DRagLint.V154.DFM.Support.ClassLeaf, System.SysUtils.SameText/2</para>
+/// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.V154.DFM.Support.ClassLeaf, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; (Length(N) &gt; Length(Base)) and SameText(Copy(N, 1, Length(Base)), Base)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <seealso cref="DRagLint.V154.DFM.Support.ClassLeaf"/>
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
@@ -201,7 +202,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.DFM.CheckHintInactive (DRagLint.V154.DFM.pas)</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3</para>
 /// <para>Returns: TRegEx.IsMatch(ASource, '\bShowHint\s*:=|\bOnShowHint\b|\bOnHint\b', [roIgnoreCase])</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SourceControlsHints(const ASource: string): Boolean;
@@ -213,8 +216,10 @@ function SourceControlsHints(const ASource: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.DFM.CheckActionOnClick (DRagLint.V154.DFM.pas)</para>
-/// <para>Calls: Copy</para>
+/// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.Match/3</para>
 /// <para>Returns: ''; if Stop.Success then Copy(ASource, Start, Stop.Index - 1)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MethodBody(const ASource, AMethod: string): string;

@@ -90,8 +90,8 @@ type
       /// <summary><!-- drag-lint:auto sum -->One symbols row, the columns the pass reads.</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Used by: [drag-lint]declaration (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.BindAssignment (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.CanonicalSlot (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.Create (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.FieldOfProperty (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.ResolveName (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.RoutineHasResult (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotAliases (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotOfComponentEvent (DRagLint.Index.IndirectCalls.pas) ?,
-      /// [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.Sym (DRagLint.Index.IndirectCalls.pas)</para>
+      /// <para>Used by: [drag-lint]declaration (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.BindAssignment (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.CanonicalSlot (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.Create (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.FieldOfProperty (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.ResolveName (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.RoutineHasResult (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotAliases (DRagLint.Index.IndirectCalls.pas) ?,
+      /// [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotOfComponentEventUncached (DRagLint.Index.IndirectCalls.pas) ?, [drag-lint]DRagLint.Index.IndirectCalls.TIndirectCallResolver.Sym (DRagLint.Index.IndirectCalls.pas)</para>
       /// <para>Used in units: DRagLint.Index.IndirectCalls, EDbgHelp, EMSParser</para>
       /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddBind"/>
       /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddEdge"/>
@@ -137,7 +137,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Used by: declaration (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.BindAssignment (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.CollectDfmBinds (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.FlowsOf (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.LoadCandidates (DRagLint.Index.IndirectCalls.pas) ? (+2 more)</para>
-      /// <para>Used in units: DRagLint.Index.IndirectCalls, DRagLint.Report.CyclePlan</para>
+      /// <para>Used in units: DRagLint.Doc.ExampleCheck, DRagLint.Index.IndirectCalls, DRagLint.Report.CyclePlan</para>
       /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddBind"/>
       /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddEdge"/>
       /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddFlowAt"/>
@@ -198,7 +198,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Used by: declaration (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddEdge (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.CallsNamed (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Create (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.EmitBinds (DRagLint.Index.IndirectCalls.pas)</para>
-      /// <para>Used in units: DRagLint.Index.IndirectCalls, DRagLint.Query.HappensBefore</para>
+      /// <para>Used in units: DRagLint.Index.IndirectCalls, DRagLint.Query.HappensBefore, DRagLint.Refactor.ChangeSignature</para>
       /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddBind"/>
       /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddEdge"/>
       /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddFlowAt"/>
@@ -309,14 +309,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddFlowAt (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.CollectBinds (DRagLint.Index.IndirectCalls.pas)</para>
-    /// <para>Calls: DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, System.Classes.TStringList.Create/0, System.Classes.TStrings.SetTextStr, System.Classes.TStrings.ToStringArray, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
+    /// <para>Calls: DRagLint.Core.Encoding.ParsedText, DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.FileTime.SourceSha256, DRagLint.Core.FileTime.SourceStampOf, DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, System.Classes.TStringList.Create/0, System.Classes.TStrings.SetTextStr, System.Classes.TStrings.ToStringArray, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
     /// <para>Catches: EFOpenError (swallowed); EInOutError (swallowed)</para>
     /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Encoding.ParsedText"/>
     /// <seealso cref="DRagLint.Core.FileTime.FileMTimeUnix"/>
+    /// <seealso cref="DRagLint.Core.FileTime.SourceSha256"/>
+    /// <seealso cref="DRagLint.Core.FileTime.SourceStampOf"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-    /// <seealso cref="System.Classes.TStringList.Create"/>
-    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LinesOf(AFileId: Int64): TArray<string>;
@@ -350,13 +350,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.IsProceduralType (DRagLint.Index.IndirectCalls.pas)</para>
-    /// <para>Calls: DRagLint.Index.IndirectCalls.IsProceduralText, DRagLint.Index.IndirectCalls.TIndirectCallResolver.IsProceduralType, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: DRagLint.Index.IndirectCalls.IsProceduralText, DRagLint.Index.IndirectCalls.TIndirectCallResolver.IsProceduralType, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Mutates: AFound (out)</para>
     /// <seealso cref="DRagLint.Index.IndirectCalls.IsProceduralText"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.IsProceduralType"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query"/>
     /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ProceduralInConn(AConn: TFDConnection; const AName: string; ADepth: Integer; out AFound: Boolean): Boolean;
@@ -371,6 +371,7 @@ type
     /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.BindArgument (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.BindAssignment (DRagLint.Index.IndirectCalls.pas)</para>
     /// <para>Calls: DRagLint.Index.IndirectCalls.IsBlank, System.SysUtils.Trim</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 27 lines (full implementation)</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Index.IndirectCalls.IsBlank"/>
     /// <seealso cref="System.SysUtils.Trim"/>
@@ -410,7 +411,7 @@ type
     /// <returns><!-- drag-lint:auto -->Int64 -- Observed: FirstId(Q).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.CanonicalSlot (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotOfComponentEvent (DRagLint.Index.IndirectCalls.pas)</para>
+    /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.CanonicalSlot (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotOfComponentEventUncached (DRagLint.Index.IndirectCalls.pas)</para>
     /// <para>Calls: DRagLint.Index.IndirectCalls.TIndirectCallResolver.FirstId, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query</para>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.FirstId"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query"/>
@@ -460,7 +461,7 @@ type
     /// <returns><!-- drag-lint:auto -->Int64 -- Observed: FirstId(Q).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.ResolveName (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotOfComponentEvent (DRagLint.Index.IndirectCalls.pas)</para>
+    /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.ResolveName (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotOfComponentEventUncached (DRagLint.Index.IndirectCalls.pas)</para>
     /// <para>Calls: DRagLint.Index.IndirectCalls.TIndirectCallResolver.FirstId, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query</para>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.FirstId"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query"/>
@@ -476,13 +477,13 @@ type
     /// <returns><!-- drag-lint:auto -->Int64 -- Observed: 0; Q.Fields[0].AsLargeInt.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.ResolveName (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.RoutineInChain (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotOfComponentEvent (DRagLint.Index.IndirectCalls.pas)</para>
-    /// <para>Calls: DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Sym</para>
+    /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.ResolveName (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.RoutineInChain (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotOfComponentEventUncached (DRagLint.Index.IndirectCalls.pas)</para>
+    /// <para>Calls: DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Sym, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.Sym"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddBind"/>
-    /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddEdge"/>
-    /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddFlowAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AncestorOf(AClassId: Int64): Int64;
@@ -646,7 +647,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotClosure (DRagLint.Index.IndirectCalls.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddFlowAt, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query, DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotAliases, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: Default, DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddFlowAt, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query, DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotAliases, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddFlowAt"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query"/>
@@ -663,19 +664,19 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.EmitBinds (DRagLint.Index.IndirectCalls.pas)</para>
-    /// <para>Calls: DRagLint.Index.IndirectCalls.TIndirectCallResolver.FlowsOf, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem</para>
+    /// <para>Calls: DRagLint.Index.IndirectCalls.TIndirectCallResolver.FlowsOf, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.FlowsOf"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="System.Generics.Collections.TList.Contains"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure SlotClosure(ASlotId: Int64; AInto: TList<Int64>);
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.Run (DRagLint.Index.IndirectCalls.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Index.IndirectCalls.ClassifySite, DRagLint.Index.IndirectCalls.TIndirectCallResolver.BindArgument, DRagLint.Index.IndirectCalls.TIndirectCallResolver.BindAssignment, DRagLint.Index.IndirectCalls.TIndirectCallResolver.LinesOf, DRagLint.Index.IndirectCalls.TIndirectCallResolver.LoadCandidates, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+    /// <para>Calls: Copy, DRagLint.Index.IndirectCalls.ClassifySite, DRagLint.Index.IndirectCalls.TIndirectCallResolver.BindArgument, DRagLint.Index.IndirectCalls.TIndirectCallResolver.BindAssignment, DRagLint.Index.IndirectCalls.TIndirectCallResolver.LinesOf, DRagLint.Index.IndirectCalls.TIndirectCallResolver.LoadCandidates, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.SameText/2</para>
     /// <seealso cref="DRagLint.Index.IndirectCalls.ClassifySite"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.BindArgument"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.BindAssignment"/>
@@ -693,7 +694,7 @@ type
     /// <returns><!-- drag-lint:auto -->Int64 -- Observed: 0; Only.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.CollectDfmBinds (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotOfComponentEvent (DRagLint.Index.IndirectCalls.pas)</para>
+    /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.CollectDfmBinds (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotOfComponentEventUncached (DRagLint.Index.IndirectCalls.pas)</para>
     /// <para>Calls: DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query, System.SysUtils.SameText/2</para>
     /// <para>Mutates: AByName (out)</para>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query"/>
@@ -712,12 +713,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.CollectDfmBinds (DRagLint.Index.IndirectCalls.pas)</para>
-    /// <para>Calls: DRagLint.Index.IndirectCalls.TIndirectCallResolver.AncestorOf, DRagLint.Index.IndirectCalls.TIndirectCallResolver.FirstId, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query</para>
+    /// <para>Calls: DRagLint.Index.IndirectCalls.TIndirectCallResolver.AncestorOf, DRagLint.Index.IndirectCalls.TIndirectCallResolver.FirstId, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.IntToStr/1</para>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AncestorOf"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.FirstId"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query"/>
-    /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddBind"/>
-    /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddEdge"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function RoutineInChain(AClassId: Int64; const AName: string): Int64;
@@ -732,12 +733,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.CollectDfmBinds (DRagLint.Index.IndirectCalls.pas)</para>
-    /// <para>Calls: DRagLint.Index.IndirectCalls.TIndirectCallResolver.AncestorOf, DRagLint.Index.IndirectCalls.TIndirectCallResolver.ClassNamed, DRagLint.Index.IndirectCalls.TIndirectCallResolver.FieldOfProperty, DRagLint.Index.IndirectCalls.TIndirectCallResolver.MemberNamed, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Sym</para>
-    /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AncestorOf"/>
-    /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.ClassNamed"/>
-    /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.FieldOfProperty"/>
-    /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.MemberNamed"/>
-    /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.Sym"/>
+    /// <para>Calls: DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotOfComponentEventUncached, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
+    /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotOfComponentEventUncached"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddBind"/>
+    /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddEdge"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SlotOfComponentEvent(const AClassName, APropName: string): Int64;
@@ -755,8 +756,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.Run (DRagLint.Index.IndirectCalls.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddBind, DRagLint.Index.IndirectCalls.TIndirectCallResolver.ClassNamed, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query, DRagLint.Index.IndirectCalls.TIndirectCallResolver.RoutineInChain, DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotOfComponentEvent, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator</para>
-    /// <para>Touches: file system</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddBind, DRagLint.Index.IndirectCalls.TIndirectCallResolver.ClassNamed, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Query, DRagLint.Index.IndirectCalls.TIndirectCallResolver.RoutineInChain, DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotOfComponentEvent, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddBind"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.ClassNamed"/>
@@ -785,6 +785,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.EmitBinds (DRagLint.Index.IndirectCalls.pas)</para>
     /// <para>Calls: Default, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TList.Add, System.SysUtils.Format/2</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 24 lines (full implementation)</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
@@ -799,12 +800,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.Run (DRagLint.Index.IndirectCalls.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddEdge, DRagLint.Index.IndirectCalls.TIndirectCallResolver.CallsNamed, DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotAliases, DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotClosure, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: Default, DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddEdge, DRagLint.Index.IndirectCalls.TIndirectCallResolver.CallsNamed, DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotAliases, DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotClosure, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddEdge"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.CallsNamed"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotAliases"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotClosure"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.Clear"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure EmitBinds;

@@ -52,7 +52,7 @@ function DfmNavLinesFromBytes(const ARaw: TBytes): TArray<string>;
 /// its class and an empty name. An `end` (or `end&gt;`) closes the innermost open
 /// node. A property outside any node is dropped.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromLines (DRagLint.FormsMap.Dfm.pas), DRagLint.Parser.DFM.TDFMParser.Parse (DRagLint.Parser.DFM.pas)</para>
+/// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromLines (DRagLint.FormsMap.Dfm.pas), DRagLint.Parser.DFM.TDFMParser.Parse (DRagLint.Parser.DFM.pas), DRagLint.Report.Components.TFormFileReader.ReadMissed (DRagLint.Report.Components.pas)</para>
 /// <para>Calls: Copy, Default, DRagLint.Parser.DfmNav.IsDfmNavProp, DRagLint.Parser.DfmNav.ReadNavValue, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Generics.Collections.TStack.Create/0, System.Generics.Collections.TStack.Peek (+6 more)</para>
 /// <para>Complexity: 20 (cyclomatic, outer body), 89 lines (full implementation)</para>
 /// <para>Mutates: ANodes (out), AProps (out)</para>

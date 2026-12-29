@@ -23,8 +23,8 @@ type
   /// <summary>The data type of a column or domain, in RDB$ codes.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.AddColumn.pas) ?, DRagLint.FieldRepo.AddColumn.ColumnTypeCells (DRagLint.FieldRepo.AddColumn.pas) ?, DRagLint.FieldRepo.AddColumn.NewColumnCells (DRagLint.FieldRepo.AddColumn.pas) ?, DRagLint.FieldRepo.DbProviderFb.ReadTypeFields (DRagLint.FieldRepo.DbProviderFb.pas), DRagLint.FieldRepo.RegenSql.TypeFactsOf (DRagLint.FieldRepo.RegenSql.pas) (+39 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.AddColumn, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.DbProvider, DRagLint.FieldRepo.DbProviderFb, DRagLint.FieldRepo.OrmReadBack, DRagLint.FieldRepo.RegenProcFb, DRagLint.FieldRepo.RegenSql</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.AddColumn.pas) ?, DRagLint.FieldRepo.ColumnChanges.FactsOf (DRagLint.FieldRepo.ColumnChanges.pas), DRagLint.FieldRepo.ColumnChanges.TChangeLines.OldType (DRagLint.FieldRepo.ColumnChanges.pas), DRagLint.FieldRepo.DbProviderFb.ReadTypeFields (DRagLint.FieldRepo.DbProviderFb.pas), DRagLint.FieldRepo.RegenSql.TypeFactsOf (DRagLint.FieldRepo.RegenSql.pas) (+48 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.AddColumn, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.ColumnChanges, DRagLint.FieldRepo.DbProvider, DRagLint.FieldRepo.DbProviderFb, DRagLint.FieldRepo.OrmReadBack, DRagLint.FieldRepo.RegenProcFb, DRagLint.FieldRepo.RegenSql</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrTypeFacts = record
@@ -228,8 +228,8 @@ type
   /// <summary>SQL text of one database product. Pure: no connection, no state.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas), declaration (DRagLint.FieldRepo.DbProvider.pas), declaration (DRagLint.FieldRepo.DbProviderFb.pas), DRagLint.FieldRepo.Alter.PlanAlter (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.DbProviderFb.TFrFirebirdProvider.Dialect (DRagLint.FieldRepo.DbProviderFb.pas) (+5 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.DbProvider, DRagLint.FieldRepo.DbProviderFb, DRagLint.FieldRepo.SchemaHook</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas), declaration (DRagLint.FieldRepo.ColumnChanges.pas), declaration (DRagLint.FieldRepo.DbProvider.pas), declaration (DRagLint.FieldRepo.DbProviderFb.pas), DRagLint.FieldRepo.Alter.PlanAlter (DRagLint.FieldRepo.Alter.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.ColumnChanges, DRagLint.FieldRepo.DbProvider, DRagLint.FieldRepo.DbProviderFb, DRagLint.FieldRepo.SchemaHook</para>
   /// <para>Implemented by: TFrFirebirdDialect</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -294,7 +294,7 @@ type
     /// <returns>The text; '' when the type cannot be written.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.AddColumn.TFrNewColumn.TypeText (DRagLint.FieldRepo.AddColumn.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.BuildSafeSteps (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.PlanAdds (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.PlanDirectType (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.PlanDomains (DRagLint.FieldRepo.Alter.pas) (+6 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.AddColumn.TFrNewColumn.TypeText (DRagLint.FieldRepo.AddColumn.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.BuildSafeSteps (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.PlanAdds (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.PlanDirectType (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.PlanDomains (DRagLint.FieldRepo.Alter.pas) (+7 more)</para>
     /// <seealso cref="DRagLint.FieldRepo.DbProvider.IFrDbDialect.AddColumn"/>
     /// <seealso cref="DRagLint.FieldRepo.DbProvider.IFrDbDialect.AlterType"/>
     /// <seealso cref="DRagLint.FieldRepo.DbProvider.IFrDbDialect.Capabilities"/>

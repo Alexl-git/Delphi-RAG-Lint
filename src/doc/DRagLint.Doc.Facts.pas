@@ -778,7 +778,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Drift.StaleEngineTags (DRagLint.Doc.Drift.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas) (+1 more)</para>
     /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindAccessorEchoUses, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNamesOfKind, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindUnresolvedNameCallers, DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol (+83 more)</para>
-    /// <para>Complexity: 97 (cyclomatic, outer body), 1263 lines (full implementation)</para>
+    /// <para>Complexity: 97 (cyclomatic, outer body), 1262 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAccessorEchoUses"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName"/>
@@ -850,7 +850,7 @@ type
     /// `document --apply` rewrite the same file forever.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
-    /// <para>Calls: DRagLint.Doc.Facts.TDocFactsBuilder.RenderCatches.DispositionOf, LastDottedSegment, SameText, System.Generics.Collections.TArray.Sort/1, System.SysUtils.CompareText/2, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Join/2</para>
+    /// <para>Calls: DRagLint.Doc.Facts.TDocFactsBuilder.RenderCatches.DispositionOf, LastDottedSegment, SameText, System.Generics.Collections.TArray.Sort/2, System.SysUtils.CompareText/2, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Join/2</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Doc.Facts.TDocFactsBuilder.RenderCatches.DispositionOf"/>
     /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
@@ -1179,7 +1179,7 @@ function IsExternalCompletionClause(const pSym: TSymbol): Boolean;
   /// by draglint/hoverBundle model facts (the RAD Studio popup renders resolvedCallers).
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas), DRagLint.Query.ProjectNotes.FillBuildFacts (DRagLint.Query.ProjectNotes.pas)</para>
-  /// <para>Calls: DRagLint.Core.Model.CanBeCallTarget, DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries, System.Generics.Collections.TArray.Sort/1, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Join/2</para>
+  /// <para>Calls: DRagLint.Core.Model.CanBeCallTarget, DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries, System.Generics.Collections.TArray.Sort/2, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Join/2</para>
   /// <para>Complexity: 13 (cyclomatic, outer body), 32 lines (full implementation)</para>
   /// <seealso cref="DRagLint.Core.Model.CanBeCallTarget"/>
   /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>

@@ -71,9 +71,9 @@ type
   /// cache is kept -- a cached root would go stale across an install without
   /// any way to notice.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.IndexRun.ApplySectionCompilerVersion (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoSelfTestStudioRoot (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Support.CompileUnitInContext (DRagLint.CLI.Support.pas), [drag-lint]DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath (DRagLint.Diagnostics.CompileCheck.pas), [drag-lint]DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas), [drag-lint]DRagLint.LSP.Proxy.ResolveDelphiLspPath (DRagLint.LSP.Proxy.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.Create (DRagLint.Project.Resolver.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.StudioCommonDir (DRagLint.Project.Resolver.pas), [drag-lint]DRagLint.Refactor.CompileGate.BuildEnvBat (DRagLint.Refactor.CompileGate.pas),
-  /// [drag-lint]DRagLint.Refactor.CompileGate.RunMsBuild (DRagLint.Refactor.CompileGate.pas), [drag-lint]DRagLint.Refactor.GateBaselineCache.ExpandMacros (DRagLint.Refactor.GateBaselineCache.pas), [drag-lint]DRagLint.Refactor.GateBaselineCache.GateInputsFingerprint (DRagLint.Refactor.GateBaselineCache.pas)</para>
-  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.IndexRun, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.CLI.Support, [drag-lint]DRagLint.Diagnostics.CompileCheck, [drag-lint]DRagLint.LSP.Proxy, [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver, [drag-lint]DRagLint.Refactor.CompileGate, [drag-lint]DRagLint.Refactor.GateBaselineCache</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.IndexRun.ApplySectionCompilerVersion (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.LooseFix.CompilerProblem (DRagLint.CLI.LooseFix.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoSelfTestStudioRoot (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Support.CompileUnitInContext (DRagLint.CLI.Support.pas), [drag-lint]DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath (DRagLint.Diagnostics.CompileCheck.pas), [drag-lint]DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas), [drag-lint]DRagLint.LSP.Proxy.ResolveDelphiLspPath (DRagLint.LSP.Proxy.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.Create (DRagLint.Project.Resolver.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.StudioCommonDir (DRagLint.Project.Resolver.pas),
+  /// [drag-lint]DRagLint.Refactor.CompileGate.BuildEnvBat (DRagLint.Refactor.CompileGate.pas), [drag-lint]DRagLint.Refactor.CompileGate.RunMsBuild (DRagLint.Refactor.CompileGate.pas), [drag-lint]DRagLint.Refactor.GateBaselineCache.ExpandMacros (DRagLint.Refactor.GateBaselineCache.pas), [drag-lint]DRagLint.Refactor.GateBaselineCache.GateInputsFingerprint (DRagLint.Refactor.GateBaselineCache.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.IndexRun, [drag-lint]DRagLint.CLI.LooseFix, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.CLI.Support, [drag-lint]DRagLint.Diagnostics.CompileCheck, [drag-lint]DRagLint.LSP.Proxy, [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver, [drag-lint]DRagLint.Refactor.CompileGate, [drag-lint]DRagLint.Refactor.GateBaselineCache</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TStudioEnv = class
@@ -119,7 +119,7 @@ type
     /// degraded-but-working path. Callers that simply cannot proceed should use
     /// <see cref="DRagLint.Core.StudioEnv.TStudioEnv.Root"/> instead.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Core.StudioEnv.TStudioEnv.Root (DRagLint.Core.StudioEnv.pas), DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty (DRagLint.Core.StudioEnv.pas), DRagLint.LSP.Proxy.ResolveDelphiLspPath (DRagLint.LSP.Proxy.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LooseFix.CompilerProblem (DRagLint.CLI.LooseFix.pas), DRagLint.Core.StudioEnv.TStudioEnv.Root (DRagLint.Core.StudioEnv.pas), DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty (DRagLint.Core.StudioEnv.pas), DRagLint.LSP.Proxy.ResolveDelphiLspPath (DRagLint.LSP.Proxy.pas)</para>
     /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.ReadRegistryRoot, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.GetEnvironmentVariable, System.SysUtils.Trim</para>
     /// <para>Returns: True; False</para>
     /// <para>Mutates: ADiagnostic (out), ARoot (out)</para>
@@ -187,7 +187,7 @@ type
     /// Composed, never stored. Its existence is NOT checked here --
     /// callers pass it to cmd.exe, whose own failure names the file.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.Support.CompileUnitInContext (DRagLint.CLI.Support.pas), DRagLint.Core.StudioEnv.TStudioEnv.SelfTest (DRagLint.Core.StudioEnv.pas), DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas), DRagLint.Refactor.CompileGate.BuildEnvBat (DRagLint.Refactor.CompileGate.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LooseFix.CompilerProblem (DRagLint.CLI.LooseFix.pas), DRagLint.CLI.Support.CompileUnitInContext (DRagLint.CLI.Support.pas), DRagLint.Core.StudioEnv.TStudioEnv.SelfTest (DRagLint.Core.StudioEnv.pas), DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas), DRagLint.Refactor.CompileGate.BuildEnvBat (DRagLint.Refactor.CompileGate.pas)</para>
     /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.Root</para>
     /// <para>Returns: TPath.Combine(Root, 'bin\rsvars.bat')</para>
     /// <para>Directives: static</para>

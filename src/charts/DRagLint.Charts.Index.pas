@@ -198,7 +198,7 @@ type
   /// connection (spec P5: no process is started). Not thread-safe; one owning thread.
   /// Lines the PS wrote with Write-Host ' NOTE: ...' are collected in Notes instead.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.CallGraph.DoCallGraph (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.MarkConditions (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.DataModule.Execute (DRagLint.CLI.DataModule.pas), DRagLint.CLI.PathConditions.ConditionsOnPath (DRagLint.CLI.PathConditions.pas), DRagLint.CLI.Tests.LoadIndexedTests (DRagLint.CLI.Tests.pas) (+314 more)</para>
+  /// <para>Used by: DRagLint.CLI.CallGraph.DoCallGraph (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.MarkConditions (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.DataModule.Execute (DRagLint.CLI.DataModule.pas), DRagLint.CLI.PathConditions.ConditionsOnPath (DRagLint.CLI.PathConditions.pas), DRagLint.CLI.Tests.LoadIndexedTests (DRagLint.CLI.Tests.pas) (+315 more)</para>
   /// <para>Used in units: DRagLint.Charts.ArchDiagram, DRagLint.Charts.Ask, DRagLint.Charts.CallCond, DRagLint.Charts.Chain, DRagLint.Charts.Columns, DRagLint.Charts.DataModule, DRagLint.Charts.Exceptions, DRagLint.Charts.FieldEvents, DRagLint.Charts.FormData, DRagLint.Charts.MemberAccess (+69 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -217,7 +217,7 @@ type
     /// <remarks>
     /// Destroy frees the notes only, never pStore.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Report.CodeLists.KnowsCalls (DRagLint.Report.CodeLists.pas), DRagLint.Report.CodeLists.TCodeListReader.Create (DRagLint.Report.CodeLists.pas), DRagLint.V167.DataModule.TV167DataModuleRules.CheckProject (DRagLint.V167.DataModule.pas)</para>
+    /// <para>Called from: DRagLint.Report.CodeLists.KnowsCalls (DRagLint.Report.CodeLists.pas), DRagLint.Report.CodeLists.TCodeListReader.Create (DRagLint.Report.CodeLists.pas), DRagLint.V167.DataModule.TV167DataModuleRules.AddUnused (DRagLint.V167.DataModule.pas), DRagLint.V167.DataModule.TV167DataModuleRules.CheckProject (DRagLint.V167.DataModule.pas)</para>
     /// <para>Calls: System.Classes.TStringList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FNotes, FStore</para>

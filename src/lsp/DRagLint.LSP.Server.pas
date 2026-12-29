@@ -1037,7 +1037,7 @@ type
       /// a didChange it was sent after. Not re-entrant (FYielding).
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HoverStillWanted (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.WaitFullRulesChild (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.YieldWhileCounting (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.CLI.Unreadable.NoteRequestError, DRagLint.LSP.Server.TLSPServer.DispatchMessage, DRagLint.LSP.Server.TLSPServer.InputPending, DRagLint.LSP.Server.TLSPServer.ReadMessage, DRagLint.LSP.Server.TLSPServer.SendError, System.Generics.Collections.TQueue.Enqueue, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.SameText/2, Writeln</para>
+      /// <para>Calls: DRagLint.CLI.Unreadable.NoteRequestError, DRagLint.LSP.Server.TLSPServer.DispatchMessage, DRagLint.LSP.Server.TLSPServer.InputPending, DRagLint.LSP.Server.TLSPServer.ReadMessage, DRagLint.LSP.Server.TLSPServer.SendError, System.Generics.Collections.TQueue.Enqueue, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.TryGetValue/2, System.SysUtils.SameText/2, Writeln</para>
       /// <para>Complexity: 23 (cyclomatic, outer body), 62 lines (full implementation)</para>
       /// <para>Reads: FYielding, FDeferred, FCountId, FCountUri   Writes: FYielding, FInputEnded, FCountStopped</para>
       /// <para>Catches: Exception (swallowed)</para>
@@ -1402,7 +1402,7 @@ type
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ResolveSymbolAt (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4, System.SysUtils.SameText/2</para>
       /// <para>Returns: False; True</para>
-      /// <para>Complexity: 25 (cyclomatic, outer body), 118 lines (full implementation)</para>
+      /// <para>Complexity: 24 (cyclomatic, outer body), 120 lines (full implementation)</para>
       /// <para>Mutates: ASel (out)</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
@@ -1579,8 +1579,8 @@ type
       /// database of its own.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: Copy, Default, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines, DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines, DRagLint.Hover.Renderer.BuildHoverModel, DRagLint.Hover.Renderer.RenderHoverJson/2, DRagLint.Index.Manifest.LoadDocComplexityMin, DRagLint.LSP.Deferred.HoverKey (+41 more)</para>
-      /// <para>Complexity: 43 (cyclomatic, outer body), 336 lines (full implementation)</para>
+      /// <para>Calls: Copy, Default, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines, DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines, DRagLint.Hover.Renderer.BuildHoverModel, DRagLint.Hover.Renderer.RenderHoverJson/2, DRagLint.Index.Manifest.LoadDocComplexityMin, DRagLint.LSP.Deferred.HoverKey (+42 more)</para>
+      /// <para>Complexity: 43 (cyclomatic, outer body), 337 lines (full implementation)</para>
       /// <para>Reads: FStores   Writes: FHoverFastOnly</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Pure</para>
@@ -2389,7 +2389,7 @@ type
       /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleReferences (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLspServerContextAdapter.References (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.LSP.Server.DedupeLocations, DRagLint.LSP.Server.TLSPServer.AddBoundReferences, DRagLint.LSP.Server.TLSPServer.ExtraScopeStores, DRagLint.LSP.Server.TLSPServer.IdentifierAtPosition, DRagLint.LSP.Server.TLSPServer.LocationFromRef/2, DRagLint.LSP.Server.TLSPServer.LocationFromSymbol/2, DRagLint.LSP.Server.TLSPServer.StorePathOf, DRagLint.LSP.Server.TLSPServer.StoresForFile, DRagLint.Query.UsageScope.IsLibraryDbPath, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, Writeln</para>
       /// <para>Returns: Arr</para>
-      /// <para>Complexity: 13 (cyclomatic, outer body), 80 lines (full implementation)</para>
+      /// <para>Complexity: 12 (cyclomatic, outer body), 80 lines (full implementation)</para>
       /// <para>Reads: FStores, FUsagesScope, FUsagesGroup, FEphemStore</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName"/>
@@ -2494,7 +2494,7 @@ type
       /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleWorkspaceSymbol (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsFuzzy, DRagLint.LSP.Server.TLSPServer.LocationFromSymbol/2, DRagLint.Query.CopyShadow.KeepSymbols, DRagLint.Query.CopyShadow.LoadShadow/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
       /// <para>Returns: Arr</para>
-      /// <para>Complexity: 19 (cyclomatic, outer body), 59 lines (full implementation)</para>
+      /// <para>Complexity: 18 (cyclomatic, outer body), 58 lines (full implementation)</para>
       /// <para>Reads: FStores</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>

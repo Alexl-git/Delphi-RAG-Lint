@@ -25,7 +25,7 @@ type
   /// <remarks>
   /// Not thread-safe; lives for one CheckFile call. Must not outlive the stores of its context.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.V151.RTLCOLL.CheckTicks (DRagLint.V151.RTLCOLL.pas), DRagLint.V154.EXPR.Support.CheckBooleanPrecedence (DRagLint.V154.EXPR.Support.pas), DRagLint.V210.ArgumentName.CheckArgumentName (DRagLint.V210.ArgumentName.pas), DRagLint.V210.BooleanEval.CastsTo (DRagLint.V210.BooleanEval.pas), DRagLint.V210.BooleanEval.CheckBooleanEval (DRagLint.V210.BooleanEval.pas) (+386 more)</para>
+  /// <para>Used by: DRagLint.V151.RTLCOLL.CheckTicks (DRagLint.V151.RTLCOLL.pas), DRagLint.V154.EXPR.Support.CheckBooleanPrecedence (DRagLint.V154.EXPR.Support.pas), DRagLint.V210.ArgumentName.CheckArgumentName (DRagLint.V210.ArgumentName.pas), DRagLint.V210.BooleanEval.CastsTo (DRagLint.V210.BooleanEval.pas), DRagLint.V210.BooleanEval.CheckBooleanEval (DRagLint.V210.BooleanEval.pas) (+387 more)</para>
   /// <para>Used in units: DRagLint.V151.RTLCOLL, DRagLint.V154.EXPR.Support, DRagLint.V210.ArgumentName, DRagLint.V210.BooleanEval, DRagLint.V210.BugShapes, DRagLint.V210.CharRange, DRagLint.V210.ComString, DRagLint.V210.CursorRestore, DRagLint.V210.DanglingElse, DRagLint.V210.DataShapes (+55 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

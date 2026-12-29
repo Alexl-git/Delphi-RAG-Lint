@@ -84,7 +84,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas)</para>
-    /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadUserText, DRagLint.MenuDrift.AddEntrySurfaces, DRagLint.MenuDrift.TMenuRegistry.LoadFamilies, System.Generics.Collections.TList.Add, System.JSON.TJSONObject.GetEnumerator, System.JSON.TJSONObject.TEnumerator.GetCurrent, System.JSON.TJSONObject.TEnumerator.MoveNext, System.JSON.TJSONString.Value, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.Exception.CreateFmt, TJSONObject</para>
+    /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadUserText, DRagLint.MenuDrift.AddEntrySurfaces, DRagLint.MenuDrift.TMenuRegistry.LoadFamilies, System.Generics.Collections.TList.Add, System.JSON.TJSONObject.GetEnumerator, System.JSON.TJSONObject.TEnumerator.GetCurrent, System.JSON.TJSONObject.TEnumerator.MoveNext, System.JSON.TJSONString.Value, System.JSON.TJSONValue.GetValue/2, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/2, System.SysUtils.Exception.CreateFmt, TJSONObject</para>
     /// <para>Reads: FExempt</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadUserText"/>
@@ -136,7 +136,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.MenuDrift.TMenuRegistry.LoadFromDir (DRagLint.MenuDrift.pas)</para>
-    /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadUserText, DRagLint.MenuDrift.AddEntrySurfaces, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONObject.GetEnumerator, System.JSON.TJSONObject.TEnumerator.GetCurrent, System.JSON.TJSONObject.TEnumerator.MoveNext, System.JSON.TJSONString.Value, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, TJSONArray, TJSONObject</para>
+    /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadUserText, DRagLint.MenuDrift.AddEntrySurfaces, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONObject.GetEnumerator, System.JSON.TJSONObject.TEnumerator.GetCurrent, System.JSON.TJSONObject.TEnumerator.MoveNext, System.JSON.TJSONString.Value, System.JSON.TJSONValue.GetValue/2, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/2, TJSONArray, TJSONObject</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadUserText"/>
     /// <seealso cref="DRagLint.MenuDrift.AddEntrySurfaces"/>

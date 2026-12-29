@@ -15,8 +15,9 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas), [drag-lint]DRagLint.Convert.UsesReconcile.ReindexText (DRagLint.Convert.UsesReconcile.pas), [drag-lint]DRagLint.FieldRepo.DfmRead.LoadRows (DRagLint.FieldRepo.DfmRead.pas), [drag-lint]DRagLint.FieldRepo.Handlers.DfmRows (DRagLint.FieldRepo.Handlers.pas), [drag-lint]DRagLint.V154.SCHEMA.Support.ReadForm (DRagLint.V154.SCHEMA.Support.pas), [drag-lint]DRagLint.V154.SqlText.ReadDfm (DRagLint.V154.SqlText.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Convert.UsesReconcile, DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.Handlers, DRagLint.V154.SCHEMA.Support, DRagLint.V154.SqlText</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.IndexRun.AddPeerFiles (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.OtherVerbs.OutlineFreshParse (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.Convert.UsesReconcile.ReindexText (DRagLint.Convert.UsesReconcile.pas), [drag-lint]DRagLint.FieldRepo.DfmRead.LoadRows (DRagLint.FieldRepo.DfmRead.pas), [drag-lint]DRagLint.FieldRepo.Handlers.DfmRows (DRagLint.FieldRepo.Handlers.pas), [drag-lint]DRagLint.Query.Flow.Forms.ReadForm (DRagLint.Query.Flow.Forms.pas), [drag-lint]DRagLint.Report.Components.TFormFileReader.ReadBlocks (DRagLint.Report.Components.pas), [drag-lint]DRagLint.Report.FormSource.TFormSource.Read (DRagLint.Report.FormSource.pas),
+  /// [drag-lint]DRagLint.V154.SCHEMA.Support.ReadForm (DRagLint.V154.SCHEMA.Support.pas), [drag-lint]DRagLint.V154.SqlText.ReadDfm (DRagLint.V154.SqlText.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.IndexRun, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.Convert.UsesReconcile, [drag-lint]DRagLint.FieldRepo.DfmRead, [drag-lint]DRagLint.FieldRepo.Handlers, [drag-lint]DRagLint.Query.Flow.Forms, [drag-lint]DRagLint.Report.Components, [drag-lint]DRagLint.Report.FormSource, [drag-lint]DRagLint.V154.SCHEMA.Support, [drag-lint]DRagLint.V154.SqlText</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDFMParser = class(TInterfacedObject, IParser)
@@ -26,7 +27,7 @@ type
       /// <summary><!-- drag-lint:auto sum -->TDFMParser</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas) (+5 more)</para>
+      /// <para>Called from: DRagLint.CLI.IndexRun.AddPeerFiles (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.OtherVerbs.OutlineFreshParse (DRagLint.CLI.OtherVerbs.pas) (+8 more)</para>
       /// <para>Calls: DRagLint.Parser.DFM.tree_sitter_dfm</para>
       /// <para>constructor</para>
       /// <para>Writes: FLanguage</para>
@@ -52,7 +53,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Implements: DRagLint.Core.Interfaces.IParser.FileExtensions</para>
-      /// <para>Pure</para>
+      /// <para>Effect-free (proven)</para>
       /// <seealso cref="DRagLint.Parser.DFM.TDFMParser.Create"/>
       /// <seealso cref="DRagLint.Parser.DFM.TDFMParser.LanguageName"/>
       /// <seealso cref="DRagLint.Parser.DFM.TDFMParser.Parse"/>
@@ -82,17 +83,17 @@ type
       /// <exception cref="ETreeSitterException"><!-- drag-lint:auto exc -->via TreeSitter.TTSParser.SetLanguage: Failed to set parser language to 0x%p</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.FieldRepo.DfmRead.LoadRows (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.Handlers.DfmRows (DRagLint.FieldRepo.Handlers.pas), DRagLint.V154.SCHEMA.Support.ReadForm (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SqlText.ReadDfm (DRagLint.V154.SqlText.pas)</para>
-      /// <para>Calls: Default, DRagLint.Parser.DFM.CollectParseErrors, DRagLint.Parser.DFM.IsBinaryDfmBytes, DRagLint.Parser.DFM.ParseDfmSource, DRagLint.Parser.DFM.TDfmState.Create, DRagLint.Parser.DFM.WalkObject, DRagLint.Parser.DfmNav.DfmNavLinesFromBytes, DRagLint.Parser.DfmNav.ScanDfmNav, System.Generics.Collections.TList.ToArray, System.SysUtils.ChangeFileExt (+7 more)</para>
+      /// <para>Called from: DRagLint.FieldRepo.DfmRead.LoadRows (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.Handlers.DfmRows (DRagLint.FieldRepo.Handlers.pas), DRagLint.Report.Components.TFormFileReader.ReadBlocks (DRagLint.Report.Components.pas), DRagLint.Report.FormSource.TFormSource.Read (DRagLint.Report.FormSource.pas), DRagLint.V154.SCHEMA.Support.ReadForm (DRagLint.V154.SCHEMA.Support.pas) (+1 more)</para>
+      /// <para>Calls: Default, DRagLint.Parser.DFM.CheckObjectNesting, DRagLint.Parser.DFM.CollectParseErrors, DRagLint.Parser.DFM.IsBinaryDfmBytes, DRagLint.Parser.DFM.ParseDfmSource, DRagLint.Parser.DFM.TDfmState.Create, DRagLint.Parser.DFM.WalkObject, DRagLint.Parser.DfmNav.DfmNavLinesFromBytes, DRagLint.Parser.DfmNav.ScanDfmNav, System.Generics.Collections.TList.ToArray (+8 more)</para>
       /// <para>Returns: Default(TParseResult)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IParser.Parse</para>
       /// <para>Reads: FLanguage</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Parser.DFM.CheckObjectNesting"/>
       /// <seealso cref="DRagLint.Parser.DFM.CollectParseErrors"/>
       /// <seealso cref="DRagLint.Parser.DFM.IsBinaryDfmBytes"/>
       /// <seealso cref="DRagLint.Parser.DFM.ParseDfmSource"/>
       /// <seealso cref="DRagLint.Parser.DFM.TDfmState.Create"/>
-      /// <seealso cref="DRagLint.Parser.DFM.WalkObject"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Parse(const ASource: TBytes; const AFilePath: string): TParseResult;
@@ -105,7 +106,7 @@ type
   /// HandlerName='Button1Click'). Produced by ExtractDfmEventBindings.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Parser.DFM.pas) ?, DRagLint.Doc.SymbolFacts.DfmEventMapFor (DRagLint.Doc.SymbolFacts.pas) ?, DRagLint.Parser.DFM.ExtractDfmEventBindings (DRagLint.Parser.DFM.pas) ?, DRagLint.Parser.DFM.TDfmState.Create (DRagLint.Parser.DFM.pas) ?, DRagLint.Parser.DFM.WalkProperty (DRagLint.Parser.DFM.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Parser.DFM.pas) ?, DRagLint.Doc.SymbolFacts.TSymbolFactsScope.LoadDfm (DRagLint.Doc.SymbolFacts.pas) ?, DRagLint.Parser.DFM.ExtractDfmEventBindings (DRagLint.Parser.DFM.pas) ?, DRagLint.Parser.DFM.TDfmState.Create (DRagLint.Parser.DFM.pas) ?, DRagLint.Parser.DFM.WalkProperty (DRagLint.Parser.DFM.pas)</para>
   /// <para>Used in units: DRagLint.Doc.SymbolFacts, DRagLint.Parser.DFM</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -162,7 +163,7 @@ external 'tree-sitter-dfm' delayed;
 /// <exception cref="ETreeSitterException"><!-- drag-lint:auto exc -->via TreeSitter.TTSParser.SetLanguage: Failed to set parser language to 0x%p</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.SymbolFacts.DfmEventMapFor (DRagLint.Doc.SymbolFacts.pas)</para>
+/// <para>Called from: DRagLint.Doc.SymbolFacts.TSymbolFactsScope.LoadDfm (DRagLint.Doc.SymbolFacts.pas)</para>
 /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Parser.DFM.IsBinaryDfmBytes, DRagLint.Parser.DFM.ParseDfmSource, DRagLint.Parser.DFM.TDfmState.Create, DRagLint.Parser.DFM.tree_sitter_dfm, DRagLint.Parser.DFM.WalkObject, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.ToArray, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSParser.Create, TreeSitter.TTSParser.SetLanguage, TreeSitter.TTSTree.RootNode</para>
 /// <para>Pure</para>
 /// <para>Returns: nil; State.EventBindings.ToArray</para>
@@ -201,7 +202,7 @@ function ExtractDfmEventBindings(const ASource: TBytes): TArray<TDfmEventBinding
 /// (WalkObject never descends into a property value) and get no rows. Pure; one
 /// parse per call.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Parser.DFMProps.ExtractDfmPropertyRows (DRagLint.Parser.DFMProps.pas)</para>
+/// <para>Called from: DRagLint.Parser.DFMProps.ExtractDfmPropertyRows (DRagLint.Parser.DFMProps.pas), DRagLint.Query.Flow.Forms.ReadForm (DRagLint.Query.Flow.Forms.pas), DRagLint.Report.Components.TFormFileReader.ReadBlocks (DRagLint.Report.Components.pas), DRagLint.Report.FormSource.TFormSource.Read (DRagLint.Report.FormSource.pas), DRagLint.V200.SqlSource.ReadDfmSqlTexts (DRagLint.V200.SqlSource.pas)</para>
 /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Parser.DFM.IsBinaryDfmBytes, DRagLint.Parser.DFM.ParseDfmSource, DRagLint.Parser.DFM.TDfmState.Create, DRagLint.Parser.DFM.tree_sitter_dfm, DRagLint.Parser.DFM.WalkObject, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSParser.Create, TreeSitter.TTSParser.SetLanguage, TreeSitter.TTSTree.RootNode</para>
 /// <para>Returns: nil; State.DfmProps.ToArray</para>
 /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>

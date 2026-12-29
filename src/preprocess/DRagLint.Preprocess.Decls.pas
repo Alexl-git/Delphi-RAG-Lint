@@ -68,9 +68,9 @@ type
   /// Implementations must be thread-safe: index and lint runs may
   /// preprocess several files at once.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas), declaration (DRagLint.Index.Closure.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TRecordingUnitSource.Create (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TCountingUnitSource.Create (DRagLint.Index.Closure.pas) (+7 more)</para>
-  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Index.Closure, DRagLint.Index.PPUnitSource, DRagLint.Preprocess, DRagLint.Preprocess.Decls</para>
-  /// <para>Implemented by: TCountingUnitSource, TPPUnitSourceResolver, TRecordingUnitSource</para>
+  /// <para>Used by: declaration (DRagLint.CLI.pas), declaration (DRagLint.Core.Indexer.pas), DRagLint.CLI.IndexRun.BuildPlanItem (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.MakeLspLintUnitScope (DRagLint.CLI.pas), DRagLint.CLI.TLintThreadSource.Create (DRagLint.CLI.pas) (+14 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.IndexRun, DRagLint.Core.Indexer, DRagLint.Index.Closure, DRagLint.Index.PPUnitSource, DRagLint.Preprocess, DRagLint.Preprocess.Decls, DRagLint.Project.CondSelect</para>
+  /// <para>Implemented by: TCountingUnitSource, TNoUnitSource, TPPUnitSourceResolver, TRecordingUnitSource</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   IPPUnitSource = interface
@@ -195,13 +195,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.Decls.TPPDeclScanner.FinishConst (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.Token (DRagLint.Preprocess.Decls.pas)</para>
-    /// <para>Calls: Default, System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.LowerCase/1</para>
+    /// <para>Calls: Default, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FInInterface, FDecls</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Create"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Destroy"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.ExportedDecls"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddDecl(const AName: string; AIsTrueConst, AHasValue: Boolean; const AValue: TPPValue);
@@ -237,9 +237,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.Decls.TPPDeclScanner.Feed (DRagLint.Preprocess.Decls.pas)</para>
-    /// <para>Calls: Default, DRagLint.Preprocess.Decls.InList, DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl, DRagLint.Preprocess.Decls.TPPDeclScanner.FinishConst, DRagLint.Preprocess.Decls.TPPDeclScanner.FlushUses, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleBlock, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleSectionKeyword, System.SysUtils.LowerCase/1</para>
-    /// <para>Complexity: 39 (cyclomatic, outer body), 69 lines (full implementation)</para>
-    /// <para>Reads: FState, FParen, FHintSeen, FExpr, FRoutineName, FBlocks, FSection, FUsesAfterIn (+1 more)   Writes: FParen, FPrevTok, FHintSeen, FExpr, FRoutineName, FSection, FUsesAfterIn, FUsesCur</para>
+    /// <para>Calls: Default, DRagLint.Preprocess.Decls.InList, DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl, DRagLint.Preprocess.Decls.TPPDeclScanner.FinishConst, DRagLint.Preprocess.Decls.TPPDeclScanner.FlushUses, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleBlock, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleSectionKeyword, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+    /// <para>Complexity: 49 (cyclomatic, outer body), 84 lines (full implementation)</para>
+    /// <para>Reads: FState, FParen, FHintSeen, FExpr, FRoutineName, FBlocks, FPrevTok, FSection (+4 more)   Writes: FParen, FPrevTok, FHintSeen, FExpr, FRoutineName, FInEnum, FEnumNext, FSection (+2 more)</para>
     /// <seealso cref="DRagLint.Preprocess.Decls.InList"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.FinishConst"/>
@@ -291,7 +291,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.Token (DRagLint.Preprocess.Decls.pas)</para>
-    /// <para>Calls: Default, DRagLint.Preprocess.Decls.InList, DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.LowerCase/1</para>
+    /// <para>Calls: Default, DRagLint.Preprocess.Decls.InList, DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl, DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.LowerCase/1</para>
     /// <para>Complexity: 59 (cyclomatic, outer body), 136 lines (full implementation)</para>
     /// <para>Reads: FState, FSection, FName, FVarNames, FDecls, FGenericDepth, FBlocks, FSkipIdent (+2 more)   Writes: FState, FExpr, FHintSeen, FVarMore, FGenericDepth, FSkipIdent, FRoutineNext, FRoutineName (+1 more)</para>
     /// <para>Recursive</para>
@@ -299,7 +299,7 @@ type
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure HandleDecl(const AText, L: string; AIsIdent, AEscaped: Boolean);
@@ -390,13 +390,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Preprocess.PreprocessWithSites (DRagLint.Preprocess.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TDictionary.GetValues</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.TValueCollection.GetEnumerator, System.Generics.Collections.TDictionary.TValueEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TValueEnumerator.MoveNext</para>
     /// <para>Reads: FDecls, FSawInterface</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TValueCollection.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TValueEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TValueEnumerator.MoveNext"/>
     /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.AddDecl"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Create"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Destroy"/>
-    /// <seealso cref="DRagLint.Preprocess.Decls.TPPDeclScanner.Feed"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ExportedDecls: TArray<TPPDecl>;
@@ -412,7 +412,7 @@ type
 /// Install before the run starts and uninstall after it ends; the
 /// variable itself is not guarded against a concurrent swap.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas), DRagLint.Index.PPUnitSource.InstallPPUnitSource (DRagLint.Index.PPUnitSource.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.BuildPlanItem (DRagLint.CLI.IndexRun.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas), DRagLint.Index.PPUnitSource.InstallPPUnitSource (DRagLint.Index.PPUnitSource.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceScope.Destroy (DRagLint.Index.PPUnitSource.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure PPSetUnitSource(const ASource: IPPUnitSource);
@@ -421,8 +421,9 @@ procedure PPSetUnitSource(const ASource: IPPUnitSource);
 /// <returns>The source set by PPSetUnitSource.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas), DRagLint.Preprocess.PreprocessWithSites (DRagLint.Preprocess.pas)</para>
-/// <para>Returns: GUnitSource</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.BuildPlanItem (DRagLint.CLI.IndexRun.pas), DRagLint.Core.Indexer.TIndexer.ExtractParse (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceScope.Create (DRagLint.Index.PPUnitSource.pas), DRagLint.Preprocess.PreprocessWithSites (DRagLint.Preprocess.pas)</para>
+/// <para>Calls: IPPUnitSource</para>
+/// <para>Returns: if GThreadUnitSource &lt;&gt; nil then IPPUnitSource(GThreadUnitSource)</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

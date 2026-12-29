@@ -55,7 +55,7 @@ type
     /// See the unit header for the flagged and the accepted shapes.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V169.ConstStr.TV169ConstStrRules.CheckFile (DRagLint.V169.ConstStr.pas)</para>
-    /// <para>Calls: DRagLint.V169.ConstStr.TScan.Create, DRagLint.V169.ConstStr.TScan.Findings, DRagLint.V169.ConstStr.TScan.FindOwn, DRagLint.V169.ConstStr.TScan.Walk, System.Generics.Collections.TArray.Sort/1</para>
+    /// <para>Calls: DRagLint.V169.ConstStr.TScan.Create, DRagLint.V169.ConstStr.TScan.Findings, DRagLint.V169.ConstStr.TScan.FindOwn, DRagLint.V169.ConstStr.TScan.Walk, System.Generics.Collections.TArray.Sort/2</para>
     /// <para>Returns: LScan.Findings</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V169.ConstStr.TScan.Create"/>

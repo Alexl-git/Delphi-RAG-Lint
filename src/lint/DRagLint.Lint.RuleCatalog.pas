@@ -198,8 +198,9 @@ type
   /// <summary>A single configurable parameter of a rule (threshold or naming knob).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.RuleCatalog.pas), [drag-lint]declaration (DRagLint.V151.Api.pas), [drag-lint]DRagLint.CLI.DoRules (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoRules.AddParamsJson (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Explain.PrintJson (DRagLint.CLI.Explain.pas), [drag-lint]DRagLint.CLI.Explain.PrintText (DRagLint.CLI.Explain.pas), [drag-lint]DRagLint.Lint.RuleCatalog.MkParam (DRagLint.Lint.RuleCatalog.pas), [drag-lint]DRagLint.Lint.RuleCatalog.TRuleCatalog.BuiltinRegistry.B (DRagLint.Lint.RuleCatalog.pas), [drag-lint]DRagLint.V151.Api.V151Rule (DRagLint.V151.Api.pas), [drag-lint]DRagLint.V156.DFMR.TV156DFMRRules.Catalog (DRagLint.V156.DFMR.pas), [drag-lint]DRagLint.V167.DataModule.IntParam (DRagLint.V167.DataModule.pas) ?, [drag-lint]DRagLint.V167.RCF2.TabWidthParam (DRagLint.V167.RCF2.pas) ?, [drag-lint]DRagLint.V167.RCF3.TV167RCF3Rules.Catalog (DRagLint.V167.RCF3.pas)</para>
-  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.Explain, [drag-lint]DRagLint.Lint.RuleCatalog, DragLint.Plugin.LintOptionsFrame, [drag-lint]DRagLint.V151.Api, [drag-lint]DRagLint.V156.DFMR, [drag-lint]DRagLint.V167.DataModule, [drag-lint]DRagLint.V167.RCF2, [drag-lint]DRagLint.V167.RCF3</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.RuleCatalog.pas), [drag-lint]declaration (DRagLint.V151.Api.pas), [drag-lint]declaration (DRagLint.V300.VisualColours.pas) ?, [drag-lint]DRagLint.CLI.Explain.PrintJson (DRagLint.CLI.Explain.pas), [drag-lint]DRagLint.CLI.Explain.PrintText (DRagLint.CLI.Explain.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoRules (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.CLI.OtherVerbs.DoRules.AddParamsJson (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.Lint.RuleCatalog.MkParam (DRagLint.Lint.RuleCatalog.pas), [drag-lint]DRagLint.Lint.RuleCatalog.TRuleCatalog.BuiltinRegistry.B (DRagLint.Lint.RuleCatalog.pas), [drag-lint]DRagLint.V151.Api.V151Rule (DRagLint.V151.Api.pas), [drag-lint]DRagLint.V156.DFMR.TV156DFMRRules.Catalog (DRagLint.V156.DFMR.pas), [drag-lint]DRagLint.V167.DataModule.IntParam (DRagLint.V167.DataModule.pas) ?, [drag-lint]DRagLint.V167.RCF2.TabWidthParam (DRagLint.V167.RCF2.pas) ?,
+  /// [drag-lint]DRagLint.V167.RCF3.TV167RCF3Rules.Catalog (DRagLint.V167.RCF3.pas), [drag-lint]DRagLint.V300.VisualColours.MeaningParams (DRagLint.V300.VisualColours.pas), [drag-lint]DRagLint.V300.VisualCut.TV300VisualCutRules.Catalog (DRagLint.V300.VisualCut.pas), [drag-lint]DRagLint.V300.VisualOutside.TV300VisualOutsideRules.Catalog (DRagLint.V300.VisualOutside.pas), [drag-lint]DRagLint.V300.VisualOverlap.TV300VisualOverlapRules.Catalog (DRagLint.V300.VisualOverlap.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.Explain, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.Lint.RuleCatalog, DragLint.Plugin.LintOptionsFrame, [drag-lint]DRagLint.V151.Api, [drag-lint]DRagLint.V156.DFMR, [drag-lint]DRagLint.V167.DataModule, [drag-lint]DRagLint.V167.RCF2, [drag-lint]DRagLint.V167.RCF3, [drag-lint]DRagLint.V300.VisualColours, [drag-lint]DRagLint.V300.VisualCut, [drag-lint]DRagLint.V300.VisualOutside, [drag-lint]DRagLint.V300.VisualOverlap</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRuleParam = record
@@ -211,10 +212,11 @@ type
   /// <summary>One catalogued rule.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.Explain.pas) ?, [drag-lint]declaration (DRagLint.Lint.RuleCatalog.pas) ?, [drag-lint]declaration (DRagLint.V151.Dispatch.pas) ?, [drag-lint]DRagLint.CLI.ApplyComplianceProfile (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ApplyRunTargetCompiler (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ComplianceFilter (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoAllow (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoRules (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.Explain.GatherFacts (DRagLint.CLI.Explain.pas) ?, [drag-lint]DRagLint.CLI.Explain.NearestIds (DRagLint.CLI.Explain.pas) ?, [drag-lint]DRagLint.CLI.Explain.ReportUnknown (DRagLint.CLI.Explain.pas) ?, [drag-lint]DRagLint.CLI.Explain.RunExplain (DRagLint.CLI.Explain.pas) ?, [drag-lint]DRagLint.CLI.FinalizeAndOutput.HandOverRun (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LibraryRulesNotRun (DRagLint.CLI.pas) ?,
-  /// [drag-lint]DRagLint.CLI.LintRuleArgAnswered (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ProjectRulesNotRun (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RuleActiveAtRunTarget (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RuleScope.CheckRuleForDisable (DRagLint.CLI.RuleScope.pas) ?, [drag-lint]DRagLint.CLI.SarifMetaLookup (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.SharedChecksWithheld (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Lint.RuleCatalog.RegisterProviderRules (DRagLint.Lint.RuleCatalog.pas) ?, [drag-lint]DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog (DRagLint.Lint.RuleCatalog.pas) ?, [drag-lint]DRagLint.Lint.RuleCatalog.TRuleCatalog.BuiltinRegistry (DRagLint.Lint.RuleCatalog.pas) ?, [drag-lint]DRagLint.Lint.RuleCatalog.TRuleCatalog.BuiltinRegistry.B (DRagLint.Lint.RuleCatalog.pas), [drag-lint]DRagLint.Lint.RuleCatalog.TRuleCatalog.Summarize (DRagLint.Lint.RuleCatalog.pas) ?,
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.Explain.pas) ?, [drag-lint]declaration (DRagLint.CLI.LintRun.pas) ?, [drag-lint]declaration (DRagLint.Lint.RuleCatalog.pas) ?, [drag-lint]declaration (DRagLint.V151.Dispatch.pas) ?, [drag-lint]DRagLint.CLI.DocVerbs.AllowLine (DRagLint.CLI.DocVerbs.pas) ?, [drag-lint]DRagLint.CLI.Explain.GatherFacts (DRagLint.CLI.Explain.pas) ?, [drag-lint]DRagLint.CLI.Explain.NearestIds (DRagLint.CLI.Explain.pas) ?, [drag-lint]DRagLint.CLI.Explain.ReportUnknown (DRagLint.CLI.Explain.pas) ?, [drag-lint]DRagLint.CLI.Explain.RunExplain (DRagLint.CLI.Explain.pas) ?, [drag-lint]DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.ApplyRunTargetCompiler (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.FinalizeAndOutput.HandOverRun (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.FixRuleRefused (DRagLint.CLI.LintRun.pas) ?,
+  /// [drag-lint]DRagLint.CLI.LintRun.LibraryRulesNotRun (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.LintRuleArgAnswered (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.ProgramFileRulesNotRun (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.ProjectRulesNotRun (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.RuleActiveAtRunTarget (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.SarifMetaLookup (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.SharedChecksWithheld (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.OtherVerbs.ComplianceFilter (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.CLI.OtherVerbs.DoRules (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.CLI.RuleScope.CheckRuleForDisable (DRagLint.CLI.RuleScope.pas) ?, [drag-lint]DRagLint.CLI.Support.ApplyComplianceProfile (DRagLint.CLI.Support.pas) ?,
+  /// [drag-lint]DRagLint.Lint.IndexRule.TIndexRuleSet.UseFolders (DRagLint.Lint.IndexRule.pas), [drag-lint]DRagLint.Lint.RuleCatalog.IndexRows (DRagLint.Lint.RuleCatalog.pas) ?, [drag-lint]DRagLint.Lint.RuleCatalog.IsShippedRule (DRagLint.Lint.RuleCatalog.pas) ?, [drag-lint]DRagLint.Lint.RuleCatalog.OwnRowsOff (DRagLint.Lint.RuleCatalog.pas) ?, [drag-lint]DRagLint.Lint.RuleCatalog.RegisterProviderRules (DRagLint.Lint.RuleCatalog.pas) ?, [drag-lint]DRagLint.Lint.RuleCatalog.SetIndexRules (DRagLint.Lint.RuleCatalog.pas) ?, [drag-lint]DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog (DRagLint.Lint.RuleCatalog.pas) ?, [drag-lint]DRagLint.Lint.RuleCatalog.TRuleCatalog.BuiltinRegistry (DRagLint.Lint.RuleCatalog.pas) ?, [drag-lint]DRagLint.Lint.RuleCatalog.TRuleCatalog.BuiltinRegistry.B (DRagLint.Lint.RuleCatalog.pas), [drag-lint]DRagLint.Lint.RuleCatalog.TRuleCatalog.Summarize (DRagLint.Lint.RuleCatalog.pas) ?,
   /// [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildTargetGate (DRagLint.LSP.Completion.pas) ?, [drag-lint]DRagLint.V151.Dispatch.TV151Dispatch.CatalogRows (DRagLint.V151.Dispatch.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.Explain, DRagLint.CLI.RuleScope, DRagLint.Lint.RuleCatalog, DRagLint.LSP.Completion, DRagLint.V151.Dispatch</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.DocVerbs, [drag-lint]DRagLint.CLI.Explain, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.CLI.RuleScope, [drag-lint]DRagLint.CLI.Support, [drag-lint]DRagLint.Lint.IndexRule, [drag-lint]DRagLint.Lint.RuleCatalog, [drag-lint]DRagLint.LSP.Completion, [drag-lint]DRagLint.V151.Dispatch</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRuleInfo = record
@@ -254,8 +256,8 @@ type
   /// <summary>Per-category and total rule counts for the catalog summary.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.RuleCatalog.pas), DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.Lint.RuleCatalog.TRuleCatalog.Summarize (DRagLint.Lint.RuleCatalog.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.RuleCatalog</para>
+  /// <para>Used by: declaration (DRagLint.Lint.RuleCatalog.pas), DRagLint.CLI.OtherVerbs.DoRules (DRagLint.CLI.OtherVerbs.pas), DRagLint.Lint.RuleCatalog.TRuleCatalog.Summarize (DRagLint.Lint.RuleCatalog.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs, DRagLint.Lint.RuleCatalog</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCatalogSummary = record
@@ -266,8 +268,9 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.ApplyComplianceProfile (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ApplyRunTargetCompiler (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoAllow (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoRules (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Explain.RunExplain (DRagLint.CLI.Explain.pas), [drag-lint]DRagLint.CLI.FinalizeAndOutput.HandOverRun (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LibraryRulesNotRun (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LintRuleArgAnswered (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ProjectRulesNotRun (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RuleScope.CheckRuleForDisable (DRagLint.CLI.RuleScope.pas), [drag-lint]DRagLint.CLI.SarifMetaLookup (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.SharedChecksWithheld (DRagLint.CLI.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildTargetGate (DRagLint.LSP.Completion.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.Explain, DRagLint.CLI.RuleScope, DRagLint.LSP.Completion</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.DocVerbs.AllowLine (DRagLint.CLI.DocVerbs.pas), [drag-lint]DRagLint.CLI.Explain.RunExplain (DRagLint.CLI.Explain.pas), [drag-lint]DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.ApplyRunTargetCompiler (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.FinalizeAndOutput.HandOverRun (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.FixRuleRefused (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.LibraryRulesNotRun (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.LintRuleArgAnswered (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.ProgramFileRulesNotRun (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.ProjectRulesNotRun (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.SarifMetaLookup (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.SharedChecksWithheld (DRagLint.CLI.LintRun.pas),
+  /// [drag-lint]DRagLint.CLI.OtherVerbs.DoRules (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.RuleScope.CheckRuleForDisable (DRagLint.CLI.RuleScope.pas), [drag-lint]DRagLint.CLI.Support.ApplyComplianceProfile (DRagLint.CLI.Support.pas), [drag-lint]DRagLint.Lint.RuleCatalog.IsShippedRule (DRagLint.Lint.RuleCatalog.pas), [drag-lint]DRagLint.Lint.RuleCatalog.OwnRowsOff (DRagLint.Lint.RuleCatalog.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildTargetGate (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.Report.FormCheck.TFormCheck.ReadRules (DRagLint.Report.FormCheck.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.DocVerbs, [drag-lint]DRagLint.CLI.Explain, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.CLI.RuleScope, [drag-lint]DRagLint.CLI.Support, [drag-lint]DRagLint.Lint.RuleCatalog, [drag-lint]DRagLint.LSP.Completion, [drag-lint]DRagLint.Report.FormCheck</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRuleCatalog = class
@@ -278,7 +281,7 @@ type
     /// <returns><!-- drag-lint:auto -->TArray&lt;TRuleInfo&gt; -- Observed: L.ToArray.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.LibraryRulesNotRun (DRagLint.CLI.pas), DRagLint.CLI.ProjectRulesNotRun (DRagLint.CLI.pas), DRagLint.CLI.SharedChecksWithheld (DRagLint.CLI.pas), DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog (DRagLint.Lint.RuleCatalog.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.LibraryRulesNotRun (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.ProgramFileRulesNotRun (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.ProjectRulesNotRun (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.SharedChecksWithheld (DRagLint.CLI.LintRun.pas), DRagLint.Lint.RuleCatalog.IsShippedRule (DRagLint.Lint.RuleCatalog.pas) (+2 more)</para>
     /// <para>Calls: Default, DRagLint.Lint.RuleCatalog.MkParam, DRagLint.Lint.RuleCatalog.TRuleCatalog.BuiltinRegistry.B, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.IntToStr/1</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.RuleCatalog.MkParam"/>
@@ -303,17 +306,17 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyComplianceProfile (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.ApplyRunTargetCompiler (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.DoRules (DRagLint.CLI.pas) (+6 more)</para>
-    /// <para>Calls: DRagLint.Lint.Compliance.TComplianceTable.Shared, DRagLint.Lint.Compliance.TComplianceTable.TryGet, DRagLint.Lint.RuleCatalog.BUILTIN_RULES_OFF_BY_DEFAULT, DRagLint.Lint.RuleCatalog.DefaultReasonFor, DRagLint.Lint.RuleCatalog.RegisterSidecarFixRule, DRagLint.Lint.RuleCatalog.SidecarFixIsRisky, DRagLint.Lint.RuleCatalog.TRuleCatalog.BuiltinRegistry, DRagLint.Lint.RuleCatalog.TRuleCatalog.ScmCategory, ParamStr, System.Generics.Collections.TDictionary.Add (+17 more)</para>
-    /// <para>Complexity: 23 (cyclomatic, outer body), 101 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.CLI.DocVerbs.AllowLine (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.Explain.RunExplain (DRagLint.CLI.Explain.pas), DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.ApplyRunTargetCompiler (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FinalizeAndOutput.HandOverRun (DRagLint.CLI.LintRun.pas) (+8 more)</para>
+    /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/2, DRagLint.Lint.Compliance.TComplianceTable.Shared, DRagLint.Lint.Compliance.TComplianceTable.TryGet, DRagLint.Lint.RuleCatalog.BUILTIN_RULES_OFF_BY_DEFAULT, DRagLint.Lint.RuleCatalog.DefaultReasonFor, DRagLint.Lint.RuleCatalog.IndexRows, DRagLint.Lint.RuleCatalog.RegisterSidecarFixRule, DRagLint.Lint.RuleCatalog.SidecarFixIsRisky, DRagLint.Lint.RuleCatalog.SupersedingRuleOf, DRagLint.Lint.RuleCatalog.TRuleCatalog.BuiltinRegistry (+24 more)</para>
+    /// <para>Complexity: 25 (cyclomatic, outer body), 115 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Shared"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.TryGet"/>
     /// <seealso cref="DRagLint.Lint.RuleCatalog.BUILTIN_RULES_OFF_BY_DEFAULT"/>
     /// <seealso cref="DRagLint.Lint.RuleCatalog.DefaultReasonFor"/>
-    /// <seealso cref="DRagLint.Lint.RuleCatalog.RegisterSidecarFixRule"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function BuildCatalog(const ARulesDir: string = '';
@@ -324,9 +327,9 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem; via System.Generics.Collections.TDictionary.SetItem</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.OtherVerbs.DoRules (DRagLint.CLI.OtherVerbs.pas)</para>
     /// <para>Pure</para>
-    /// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TPair.Create</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.Generics.Collections.TPair.Create</para>
     /// <para>Directives: static</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
@@ -361,7 +364,7 @@ type
 /// <returns>True for the seven ids in ROUTINE_METRIC_RULES.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas), DRagLint.Fix.Hygiene.FixPlaceholderHash (DRagLint.Fix.Hygiene.pas), DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions (DRagLint.LSP.Completion.pas) (+5 more)</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.AllowLine (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.DocVerbs.DoAllowStaleMarker (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas), DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas), DRagLint.Fix.Hygiene.FixPlaceholderHash (DRagLint.Fix.Hygiene.pas) (+6 more)</para>
 /// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: False</para>
 /// <para>Pure</para>
@@ -410,7 +413,7 @@ function MetricHash(const AWindowHash: string; AMetric: Integer): string;
 /// anchored on a `///` line is hashed at DocCommentMarkerLine, the declaration
 /// the block documents, because that is where its marker lives. Pure.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CircularUsesForFile.CycleReviewedAt (DRagLint.CLI.pas), DRagLint.Fix.Hygiene.FixPlaceholderHash (DRagLint.Fix.Hygiene.pas), DRagLint.LSP.Completion.VerifiedMarkerHash (DRagLint.LSP.Completion.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.CircularUsesForFile.CycleReviewedAt (DRagLint.CLI.LintRun.pas), DRagLint.Fix.Hygiene.FixPlaceholderHash (DRagLint.Fix.Hygiene.pas), DRagLint.LSP.Completion.VerifiedMarkerHash (DRagLint.LSP.Completion.pas)</para>
 /// <para>Calls: DRagLint.Lint.MarkerHash.ExpectedHash</para>
 /// <para>Returns: DRagLint.Lint.MarkerHash.ExpectedHash(ALines, ARuleId, AStartLine, AMetric)</para>
 /// <seealso cref="DRagLint.Lint.MarkerHash.ExpectedHash"/>
@@ -436,7 +439,7 @@ function MarkerExpectedHash(const ALines: TArray<string>; const ARuleId: string;
 /// ApplyLineMarkers and the LSP (how far the suppression span reaches) and
 /// MarkerExpectedHash (where the hash is taken), so the three agree. Pure.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.RunLineScope (DRagLint.CLI.RuleScope.pas), DRagLint.LSP.Completion.MarkerReviews (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions (DRagLint.LSP.Completion.pas) (+5 more)</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.AllowLine (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.DocVerbs.NoFindingReason (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas), DRagLint.CLI.RuleScope.RunLineScope (DRagLint.CLI.RuleScope.pas), DRagLint.LSP.Completion.MarkerReviews (DRagLint.LSP.Completion.pas) (+6 more)</para>
 /// <para>Calls: DRagLint.Lint.RuleCatalog.DocCommentMarkerLine.IsDocLine, TrimLeft</para>
 /// <para>Returns: ALine; Idx + 1</para>
 /// <seealso cref="DRagLint.Lint.RuleCatalog.DocCommentMarkerLine.IsDocLine"/>
@@ -485,9 +488,10 @@ function IsSidecarFixRule(const AId: string; out ARisky: Boolean): Boolean;
 /// consumer (MatchText, for-in, array +) compiles unchanged and cannot drift from
 /// the catalog. Constant after unit initialization; thread-safe to read.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas), DRagLint.CLI.RuleKeptByRun (DRagLint.CLI.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas) (+1 more)</para>
-/// <para>Returns: BUILTIN_RULES_OFF_BY_DEFAULT_CORE + GProviderOff</para>
-/// <para>Effect-free (proven)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintProject (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.RuleKeptByRun (DRagLint.CLI.LintRun.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas) (+1 more)</para>
+/// <para>Calls: DRagLint.Lint.RuleCatalog.IndexRows, DRagLint.Lint.RuleCatalog.OwnRowsOff</para>
+/// <seealso cref="DRagLint.Lint.RuleCatalog.IndexRows"/>
+/// <seealso cref="DRagLint.Lint.RuleCatalog.OwnRowsOff"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;  // dl:ok method-pascalcase@246e -- REVIEWED 2026-11-13 v151 FRAME: keeps the former const name so every consumer compiles unchanged

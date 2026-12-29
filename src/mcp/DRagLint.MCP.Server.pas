@@ -160,7 +160,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.HandleToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: Copy, Default, DRagLint.CLI.Unreadable.AnswerWithSkippedFiles, DRagLint.Context.Bundler.TContextBundler.Build, DRagLint.Context.Bundler.TContextBundler.RenderJson, DRagLint.Core.Interfaces.ISymbolStore.FindByDocTag, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetClassSurface, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolSlice (+99 more)</para>
-      /// <para>Complexity: 213 (cyclomatic, outer body), 807 lines (full implementation)</para>
+      /// <para>Complexity: 213 (cyclomatic, outer body), 806 lines (full implementation)</para>
       /// <para>Reads: FStore, FDbPaths, FMoreStores, FDlOnlyStores, FCallNote   Writes: FDlOnly, FCallNote, FProbeDb, FDlOnlyStores</para>
       /// <para>Catches: EHbUsage (swallowed); EImplementorsTarget (swallowed); Exception (swallowed)</para>
       /// <para>Touches: file system</para>
@@ -255,7 +255,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.Run (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.CLI.Unreadable.BeginRequestWatch, DRagLint.CLI.Unreadable.EndRequestWatch, DRagLint.MCP.Server.TMCPServer.DispatchToolsCall, DRagLint.MCP.Server.TMCPServer.SendResult, DRagLint.MCP.Server.TMCPServer.TextContent, System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.JSON.TJSONValue.GetValue/1, System.StrUtils.MatchText, System.StrUtils.StartsText, System.SysUtils.Format/2</para>
+      /// <para>Calls: DRagLint.CLI.Unreadable.BeginRequestWatch, DRagLint.CLI.Unreadable.EndRequestWatch, DRagLint.MCP.Server.TMCPServer.DispatchToolsCall, DRagLint.MCP.Server.TMCPServer.SendResult, DRagLint.MCP.Server.TMCPServer.TextContent, System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.JSON.TJSONValue.GetValue/2, System.StrUtils.MatchText, System.StrUtils.StartsText, System.SysUtils.Format/2</para>
       /// <para>Writes: FCallNote, FLastStoreError</para>
       /// <para>Catches: Exception (empty); Exception (swallowed)</para>
       /// <seealso cref="DRagLint.CLI.Unreadable.BeginRequestWatch"/>

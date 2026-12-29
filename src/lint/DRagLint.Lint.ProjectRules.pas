@@ -80,9 +80,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintProject (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.ProjectRuleFindings (DRagLint.CLI.LintRun.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
-    /// <para>Calls: AddExport, AWholeGraph, CanonUnit, CollectFrom, CollectWholeGraphRule, CompareDottedVersions, Copy, Declares, Default, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3 (+144 more)</para>
+    /// <para>Calls: AddExport, AWholeGraph, CanonUnit, CollectFrom, CollectWholeGraphRule, CompareDottedVersions, Copy, Declares, Default, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3 (+145 more)</para>
     /// <para>Returns: TDictionary&lt;string, Boolean&gt;.Create; Flags &lt;&gt; 0; InfoIn(AStore, Found); InfoIn(ALibraryStore, Found); False; nil</para>
-    /// <para>Complexity: 179 (cyclomatic, outer body), 1566 lines (full implementation)</para>
+    /// <para>Complexity: 183 (cyclomatic, outer body), 1587 lines (full implementation)</para>
     /// <para>Pure</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>

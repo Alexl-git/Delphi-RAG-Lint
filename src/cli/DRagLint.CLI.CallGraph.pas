@@ -133,9 +133,9 @@ function DoAmbiguousCalls(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.CallGraph.ResolveEndpointIds, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFound, DRagLint.CLI.PathConditions.ConditionsOnPath, DRagLint.CLI.PathConditions.PathConditionsJson, DRagLint.CLI.PathConditions.TPathCondition.Line, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.JsonFile.JsonDocText, DRagLint.Query.CallPath.FindShortestCallPath, System.Generics.Collections.TList.Add (+12 more)</para>
+/// <para>Calls: DRagLint.CLI.CallGraph.ResolveEndpointIds, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFound, DRagLint.CLI.PathConditions.ConditionsOnPath, DRagLint.CLI.PathConditions.PathConditionsJson, DRagLint.CLI.PathConditions.TPathCondition.Line, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.JsonFile.JsonDocText, DRagLint.Query.CallPath.FindShortestCallPath, System.Generics.Collections.TList.Add (+14 more)</para>
 /// <para>Returns: 2; 1; 0</para>
-/// <para>Complexity: 13 (cyclomatic, outer body), 85 lines (full implementation)</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 84 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.CallGraph.ResolveEndpointIds"/>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
 /// <seealso cref="DRagLint.CLI.Common.ReportNotFound"/>

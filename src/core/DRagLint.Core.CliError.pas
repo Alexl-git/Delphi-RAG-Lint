@@ -57,7 +57,7 @@ function CliErrorLine(const pReason, pMessage: string; pAsJson: Boolean; const p
 /// <param name="pValue">The extra member's value.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Compare.CompareEmit (DRagLint.CLI.Compare.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.CLI.Unreadable.RefusedForUnreadable (DRagLint.CLI.Unreadable.pas), DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas), DRagLint.CLI.Workspace.DoMenuTree (DRagLint.CLI.Workspace.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.Compare.CompareEmit (DRagLint.CLI.Compare.pas), DRagLint.CLI.Repo.RefusedOrmFlag (DRagLint.CLI.Repo.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.CLI.Unreadable.RefusedForUnreadable (DRagLint.CLI.Unreadable.pas), DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas) (+2 more)</para>
 /// <para>Calls: DRagLint.Core.CliError.CliErrorLine, Writeln</para>
 /// <seealso cref="DRagLint.Core.CliError.CliErrorLine"/>
 /// <!-- drag-lint:auto END -->
@@ -94,7 +94,7 @@ procedure WriteUnknownOption(const pFlag: string);
 /// <returns>True if any ParamStr is exactly --json.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Metrics.RunMetricsVerb (DRagLint.CLI.Metrics.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.CLI.Unreadable.BeginReadWatch (DRagLint.CLI.Unreadable.pas), DRagLint.CLI.Unreadable.RefusedForUnreadable (DRagLint.CLI.Unreadable.pas), DRagLint.CLI.UsesRecover.RunUsesRecoverVerb (DRagLint.CLI.UsesRecover.pas) (+2 more)</para>
+/// <para>Called from: DRagLint.CLI.Metrics.RunMetricsVerb (DRagLint.CLI.Metrics.pas), DRagLint.CLI.Repo.RefusedOrmFlag (DRagLint.CLI.Repo.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.CLI.Unreadable.BeginReadWatch (DRagLint.CLI.Unreadable.pas), DRagLint.CLI.Unreadable.RefusedForUnreadable (DRagLint.CLI.Unreadable.pas) (+3 more)</para>
 /// <para>Calls: ParamCount, ParamStr</para>
 /// <para>Returns: False</para>
 /// <!-- drag-lint:auto END -->

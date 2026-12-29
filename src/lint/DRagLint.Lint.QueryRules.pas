@@ -160,7 +160,7 @@ type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.Linter.pas) ?, [drag-lint]declaration (DRagLint.Lint.QueryRules.pas) ?, [drag-lint]declaration (DRagLint.Query.ScmFind.pas) ?, [drag-lint]DRagLint.Lint.Linter.TLinter.CheckFileImpl (DRagLint.Lint.Linter.pas) ?, [drag-lint]DRagLint.Lint.Linter.TLinter.DefaultDisabledRuleIds (DRagLint.Lint.Linter.pas) ?, [drag-lint]DRagLint.Lint.Linter.TLinter.Destroy (DRagLint.Lint.Linter.pas) ?, [drag-lint]DRagLint.Lint.Linter.TLinter.QueryRulesFor (DRagLint.Lint.Linter.pas) ?, [drag-lint]DRagLint.Lint.Linter.TLinter.WantsPascal (DRagLint.Lint.Linter.pas) ?, [drag-lint]DRagLint.Lint.QueryRules.TQueryBatch.Create (DRagLint.Lint.QueryRules.pas) ?, [drag-lint]DRagLint.Lint.QueryRules.TQueryBatch.Holds (DRagLint.Lint.QueryRules.pas) ?, [drag-lint]DRagLint.Lint.QueryRules.TQueryBatch.Run (DRagLint.Lint.QueryRules.pas) ?, [drag-lint]DRagLint.Lint.QueryRules.TQueryRuleLoader.CompilePending (DRagLint.Lint.QueryRules.pas) ?,
-  /// [drag-lint]DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadAll (DRagLint.Lint.QueryRules.pas) ?, [drag-lint]DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadDeferred (DRagLint.Lint.QueryRules.pas), [drag-lint]DRagLint.Query.ScmFind.CompileScm (DRagLint.Query.ScmFind.pas)</para>
+  /// [drag-lint]DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadAll (DRagLint.Lint.QueryRules.pas) ?, [drag-lint]DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadDeferred (DRagLint.Lint.QueryRules.pas), [drag-lint]DRagLint.Lint.QueryRules.TQueryRuleLoader.NeededFor (DRagLint.Lint.QueryRules.pas) ?, [drag-lint]DRagLint.Query.ScmFind.CompileScm (DRagLint.Query.ScmFind.pas)</para>
   /// <para>Used in units: [drag-lint]DRagLint.Lint.Linter, [drag-lint]DRagLint.Lint.QueryRules, [drag-lint]DRagLint.Query.ScmFind</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -332,14 +332,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.QueryRules.TQueryRule.TakeMatch (DRagLint.Lint.QueryRules.pas)</para>
-      /// <para>Calls: System.SysUtils.SameText/2, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+      /// <para>Calls: System.SysUtils.SameText/2, TreeSitter.TTSNodeHelper.IsError, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
       /// <para>Reads: FExcludeAncestors</para>
       /// <para>Pure</para>
       /// <seealso cref="System.SysUtils.SameText"/>
+      /// <seealso cref="TreeSitter.TTSNodeHelper.IsError"/>
       /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
       /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
       /// <seealso cref="TreeSitter.TTSNodeHelper.Parent"/>
-      /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.AdoptQuery"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function InExcludedAncestor(const ANode: TTSNode): Boolean;
@@ -669,6 +669,7 @@ type
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadDeferred"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.ClearCompiledCache"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.CompiledCacheCount"/>
+      /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.NeededFor"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function LoadAll(const ALanguage: PTSLanguage; const ARulesDir: string): TArray<TQueryRule>;
@@ -704,14 +705,14 @@ type
       /// call that compiled something.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.Linter.TLinter.CheckFileImpl (DRagLint.Lint.Linter.pas), DRagLint.Lint.QueryRules.TQueryRule.Run (DRagLint.Lint.QueryRules.pas), DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadAll (DRagLint.Lint.QueryRules.pas)</para>
-      /// <para>Calls: CompileOne, DRagLint.Lint.QueryRules.CachedQuery, DRagLint.Lint.QueryRules.PublishQuery, DRagLint.Lint.QueryRules.RuleProfileArmed, DRagLint.Lint.QueryRules.ScmRuleWarnings, DRagLint.Lint.QueryRules.TQueryRule.AdoptQuery, System.SysUtils.Format/2, System.SysUtils.Format/3, System.SysUtils.TFormatSettings.Invariant, System.Threading.TParallel.&amp;For/3, TreeSitter.Query.TTSQuery.Create, Writeln</para>
-      /// <para>Complexity: 12 (cyclomatic, outer body), 86 lines (full implementation)</para>
+      /// <para>Calls: CompileOne, DRagLint.Lint.QueryRules.CachedQuery, DRagLint.Lint.QueryRules.PublishQuery, DRagLint.Lint.QueryRules.RuleProfileArmed, DRagLint.Lint.QueryRules.TQueryRule.AdoptQuery, DRagLint.Lint.QueryRules.TQueryRule.PrintWarnings, System.Math.Min/2, System.SysUtils.Format/2, System.SysUtils.Format/3, System.SysUtils.TFormatSettings.Invariant, System.Threading.TParallel.&amp;For/3, TreeSitter.Query.TTSQuery.Create, Writeln</para>
+      /// <para>Complexity: 14 (cyclomatic, outer body), 98 lines (full implementation)</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <seealso cref="DRagLint.Lint.QueryRules.CachedQuery"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.PublishQuery"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.RuleProfileArmed"/>
-      /// <seealso cref="DRagLint.Lint.QueryRules.ScmRuleWarnings"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.AdoptQuery"/>
+      /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.PrintWarnings"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure CompilePending(const ARules: TArray<TQueryRule>);
@@ -738,6 +739,7 @@ type
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.CompilePending"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadAll"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadDeferred"/>
+      /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.NeededFor"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CompiledCacheCount: Integer;
@@ -829,7 +831,7 @@ function ScmRuleWarnings(const AScmText: string): TArray<TScmWarning>;
 /// Not thread-safe; lint-all is single-threaded here.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LintRun.PrintQueryRuleTimes (DRagLint.CLI.LintRun.pas)</para>
-/// <para>Calls: System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.CompareText/2</para>
+/// <para>Calls: System.Generics.Collections.TArray.Sort/2, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.CompareText/2</para>
 /// <para>Pure</para>
 /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.GetEnumerator"/>

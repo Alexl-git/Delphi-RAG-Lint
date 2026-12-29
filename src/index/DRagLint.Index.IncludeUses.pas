@@ -82,7 +82,7 @@ function ExtractIncludeUses(const ASites: TArray<TPPIncludeSite>; const AParser:
 /// is the word `uses` or a comma. Offset identity holds: the patch replaces
 /// spaces only, and a site whose blanked span is not all spaces is left alone.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess (DRagLint.Diagnostics.ParseCache.pas)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.ExtractParse (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess (DRagLint.Diagnostics.ParseCache.pas)</para>
 /// <para>Calls: Copy, DRagLint.Index.IncludeUses.ComposeIncludeText, DRagLint.Index.IncludeUses.DirectiveEnd, DRagLint.Index.IncludeUses.FollowsUsesOrComma, DRagLint.Index.IncludeUses.InUsesClause, DRagLint.Index.IncludeUses.LastSignificantChar, DRagLint.Index.IncludeUses.OffsetOf, DRagLint.Index.IncludeUses.PrevSignificantByte, StringOfChar</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 44 lines (full implementation)</para>
 /// <para>Mutates: AParseBytes (var)</para>
@@ -124,7 +124,7 @@ function MarkUsesListIncludes(const ASites: TArray<TPPIncludeSite>; const ARaw: 
 /// placeholder is padded with spaces to the directive's length, so no later
 /// byte moves. An unresolved include has no site and stays blank. Pure.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess (DRagLint.Diagnostics.ParseCache.pas)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.ExtractParse (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess (DRagLint.Diagnostics.ParseCache.pas)</para>
 /// <para>Calls: DRagLint.Index.IncludeUses.ComposeIncludeText, DRagLint.Index.IncludeUses.CountTopLevelCommas, DRagLint.Index.IncludeUses.DirectiveEnd, DRagLint.Index.IncludeUses.LastSignificantChar, DRagLint.Index.IncludeUses.OffsetOf, DRagLint.Index.IncludeUses.PrevSignificantByte, DRagLint.Index.IncludeUses.ScanIncludeText, System.StrUtils.MatchText</para>
 /// <para>Complexity: 25 (cyclomatic, outer body), 51 lines (full implementation)</para>
 /// <para>Mutates: AParseBytes (var)</para>
@@ -148,7 +148,7 @@ function MarkBodyExprIncludes(const ASites: TArray<TPPIncludeSite>; const ARaw: 
 /// An entry is dropped when it starts at a marked site's directive
 /// position and its name starts with DLINC.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.ExtractParse (DRagLint.Core.Indexer.pas)</para>
 /// <para>Calls: DRagLint.Index.IncludeUses.HostCharCol, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.StartsText</para>
 /// <para>Mutates: AUses (var)</para>
 /// <seealso cref="DRagLint.Index.IncludeUses.HostCharCol"/>
@@ -177,7 +177,7 @@ procedure DropIncludePlaceholders(const ASites: TArray<TPPIncludeSite>; const AI
 /// Columns on the include's first line are shifted back by the `uses ` prefix.
 /// Unmarked sites behave as in the 4-arg overload.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Index.IncludeUses.ExtractIncludeUses/4 (DRagLint.Index.IncludeUses.pas)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.ExtractParse (DRagLint.Core.Indexer.pas), DRagLint.Index.IncludeUses.ExtractIncludeUses/4 (DRagLint.Index.IncludeUses.pas)</para>
 /// <para>Calls: DRagLint.Core.Interfaces.IParser.Parse, DRagLint.Index.IncludeUses.ComposeIncludeText, DRagLint.Index.IncludeUses.HasUsesWord, DRagLint.Index.IncludeUses.HostSection, DRagLint.Index.IncludeUses.LastSignificantChar, DRagLint.Index.IncludeUses.LineCount, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: Rows.ToArray</para>
 /// <para>Overload 2 of 2</para>
@@ -201,7 +201,7 @@ function ExtractIncludeUses(const ASites: TArray<TPPIncludeSite>; const AParser:
 /// <returns>One row per site, same order. Section is set for depth 0 only.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.ExtractParse (DRagLint.Core.Indexer.pas)</para>
 /// <para>Calls: Default, DRagLint.Core.Model.UnitUseSectionToStr, DRagLint.Index.IncludeUses.HostSection</para>
 /// <seealso cref="DRagLint.Core.Model.UnitUseSectionToStr"/>
 /// <seealso cref="DRagLint.Index.IncludeUses.HostSection"/>
@@ -230,8 +230,8 @@ function BuildFileIncludeRows(const ASites: TArray<TPPIncludeSite>; const AInUse
 /// reach here: the preprocessor reports no site for the first and blanks the
 /// second. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-/// <para>Calls: DRagLint.Core.Encoding.Utf8ByteColToCharCol, DRagLint.Index.IncludeUses.HostCharCol, DRagLint.Index.IncludeUses.IncludeEffect, DRagLint.Index.IncludeUses.LineColOf, DRagLint.Parser.Delphi13.ScanScopedEnumSwitches, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.Sort/1</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.ExtractParse (DRagLint.Core.Indexer.pas)</para>
+/// <para>Calls: DRagLint.Core.Encoding.Utf8ByteColToCharCol, DRagLint.Index.IncludeUses.HostCharCol, DRagLint.Index.IncludeUses.IncludeEffect, DRagLint.Index.IncludeUses.LineColOf, DRagLint.Parser.Delphi13.ScanScopedEnumSwitches, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.Sort/1, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 58 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Encoding.Utf8ByteColToCharCol"/>
 /// <seealso cref="DRagLint.Index.IncludeUses.HostCharCol"/>

@@ -183,14 +183,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.Run (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause, Int64, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.StrUtils.ContainsText, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1</para>
-    /// <para>Complexity: 16 (cyclomatic, outer body), 98 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause, DRagLint.Storage.FastRows.TFastRows.Create, DRagLint.Storage.FastRows.TFastRows.Int, DRagLint.Storage.FastRows.TFastRows.IsNull, DRagLint.Storage.FastRows.TFastRows.Next, DRagLint.Storage.FastRows.TFastRows.Text, Int64, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue (+6 more)</para>
+    /// <para>Complexity: 16 (cyclomatic, outer body), 92 lines (full implementation)</para>
     /// <para>SQL: reads SYMBOLS, TYPE_ANCESTORS</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
-    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="DRagLint.Storage.FastRows.TFastRows.Create"/>
+    /// <seealso cref="DRagLint.Storage.FastRows.TFastRows.Int"/>
+    /// <seealso cref="DRagLint.Storage.FastRows.TFastRows.IsNull"/>
+    /// <seealso cref="DRagLint.Storage.FastRows.TFastRows.Next"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadTypes;
@@ -261,13 +261,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.Run (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge, DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge, DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 48 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.GetEnumerator"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ResolveOverrides;
@@ -275,7 +275,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.Run (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge, DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget, DRagLint.Index.DispatchResolver.TDispatchResolver.CollectByName, DRagLint.Index.DispatchResolver.TDispatchResolver.DelegatedInterfaces, DRagLint.Index.DispatchResolver.TDispatchResolver.NarrowByParamTypes, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator (+10 more)</para>
+    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge, DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget, DRagLint.Index.DispatchResolver.TDispatchResolver.CollectByName, DRagLint.Index.DispatchResolver.TDispatchResolver.DelegatedInterfaces, DRagLint.Index.DispatchResolver.TDispatchResolver.NarrowByParamTypes, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator (+15 more)</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 76 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget"/>
@@ -332,7 +332,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.Last</para>
+    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.Last, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
@@ -352,12 +352,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Mutates: ATarget (out)</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -373,12 +373,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ArityMatches"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CollectByName(AFromClass: Int64; const AName, ASig: string; AHits: TList<Int64>; AHitSigs: TList<string>);
@@ -387,8 +387,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.Run (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Analysis.Purity.LexCallArguments, DRagLint.Index.DispatchResolver.IsBareName, DRagLint.Index.DispatchResolver.LastSegment, DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName, DRagLint.Index.DispatchResolver.TDispatchResolver.IsClassRefTypeName, DRagLint.Index.DispatchResolver.TDispatchResolver.LibraryClassByName, DRagLint.Index.DispatchResolver.TDispatchResolver.LinesOf, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey (+6 more)</para>
-    /// <para>Complexity: 15 (cyclomatic, outer body), 116 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.Analysis.Purity.LexCallArguments, DRagLint.Index.DispatchResolver.IsBareName, DRagLint.Index.DispatchResolver.LastSegment, DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName, DRagLint.Index.DispatchResolver.TDispatchResolver.IsClassRefTypeName, DRagLint.Index.DispatchResolver.TDispatchResolver.LibraryClassByName, DRagLint.Index.DispatchResolver.TDispatchResolver.LinesOf, DRagLint.Storage.FastRows.TFastRows.Create, DRagLint.Storage.FastRows.TFastRows.Int, DRagLint.Storage.FastRows.TFastRows.Next (+15 more)</para>
+    /// <para>Complexity: 15 (cyclomatic, outer body), 120 lines (full implementation)</para>
     /// <para>SQL: reads CALL_EDGES, REFS, SYMBOLS</para>
     /// <seealso cref="DRagLint.Analysis.Purity.LexCallArguments"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.IsBareName"/>
@@ -405,13 +405,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs.ParamsOf (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.DispatchResolver.IsBareName, DRagLint.Index.DispatchResolver.LastSegment, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.StartsText, System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameOfKinds, DRagLint.Index.DispatchResolver.IsBareName, DRagLint.Index.DispatchResolver.LastSegment, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.StartsText, System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
     /// <para>SQL: reads SYMBOLS</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameOfKinds"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.IsBareName"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.LastSegment"/>
     /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  IsClassRefTypeName(const ATypeText: string; ACache: TDictionary<string, Boolean>): Boolean;
@@ -424,14 +424,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, System.Classes.TStringList.Create/0, System.Classes.TStrings.SetTextStr, System.Classes.TStrings.ToStringArray, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
+    /// <para>Calls: DRagLint.Core.Encoding.ParsedText, DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.FileTime.SourceSha256, DRagLint.Core.FileTime.SourceStampOf, DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, System.Classes.TStringList.Create/0, System.Classes.TStrings.SetTextStr, System.Classes.TStrings.ToStringArray, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
     /// <para>Catches: EFOpenError (swallowed); EInOutError (swallowed)</para>
     /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Encoding.ParsedText"/>
     /// <seealso cref="DRagLint.Core.FileTime.FileMTimeUnix"/>
+    /// <seealso cref="DRagLint.Core.FileTime.SourceSha256"/>
+    /// <seealso cref="DRagLint.Core.FileTime.SourceStampOf"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-    /// <seealso cref="System.Classes.TStringList.Create"/>
-    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  LinesOf(AFileId: Int64): TArray<string>;
@@ -443,15 +443,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 51 lines (full implementation)</para>
+    /// <para>Calls: System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.Generics.Collections.TObjectDictionary.Create/2, System.Generics.Collections.TPair.Create, System.SysUtils.LowerCase/1</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 77 lines (full implementation)</para>
     /// <para>SQL: reads FILES, SYMBOLS</para>
     /// <para>Mutates: AConf (out)</para>
     /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
-    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  ClassByName(const AName: string; ASiteFile: Int64; out AConf: string): Int64;
@@ -470,15 +470,15 @@ type
     /// Read only; no row is written here (ResolveClassRefArgs stores it by name).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: Copy, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.LastIndexOf, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+    /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameOfKinds, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.LastIndexOf, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Returns: ''; S.QualifiedName</para>
     /// <para>SQL: reads UNIT_USES</para>
     /// <para>Mutates: AConf (out)</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameOfKinds"/>
     /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="System.Generics.Collections.TList.LastIndexOf"/>
-    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  LibraryClassByName(const AName: string; ASiteFile: Int64; ASiteLine: Integer; out AConf: string): string;
@@ -560,7 +560,7 @@ type
     /// class name passed to a parameter whose type is a class reference.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveDispatch (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadDelegates, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadTypes, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadUses, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveOverrides, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TList.Clear</para>
+    /// <para>Calls: Default, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadDelegates, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadTypes, DRagLint.Index.DispatchResolver.TDispatchResolver.LoadUses, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveOverrides, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TList.Clear, System.SysUtils.FreeAndNil</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.LoadDelegates"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.LoadTypes"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.LoadUses"/>

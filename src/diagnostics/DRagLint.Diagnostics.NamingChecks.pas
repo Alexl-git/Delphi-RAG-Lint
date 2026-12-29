@@ -89,7 +89,7 @@ type
     /// base name (case-insensitive); program/library roots are skipped.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
-    /// <para>Calls: ChangeFileExt, CharInSet, ClassHeritageText, ClassifyClassOrigin, CollectFieldNames, ConstFamilyPrefix, Copy, Default, Delete, DRagLint.Diagnostics.NamingChecks.ConfusableFindings (+78 more)</para>
+    /// <para>Calls: ChangeFileExt, CharInSet, ClassHeritageText, ClassifyClassOrigin, CollectFieldNames, ConstFamilyPrefix, Copy, Default, Delete, DRagLint.Diagnostics.NamingChecks.ConfusableFindings (+79 more)</para>
     /// <para>Returns: nil; Deduped.ToArray</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Diagnostics.NamingChecks.ConfusableFindings"/>

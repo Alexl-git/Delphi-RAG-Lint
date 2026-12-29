@@ -90,7 +90,7 @@ type
   /// another class) the class of this unit's `function Total: Currency`. The var/out
   /// masks stay name-keyed.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.DataFlowFacts.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Index.DataFlowFacts.TCollector.Create (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.RecvScope (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas) (+2 more)</para>
+  /// <para>Used by: declaration (DRagLint.Index.DataFlowFacts.pas) ?, DRagLint.Core.Indexer.TIndexer.ExtractFacts (DRagLint.Core.Indexer.pas) ?, DRagLint.Index.DataFlowFacts.TCollector.Create (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.RecvScope (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas) (+2 more)</para>
   /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Index.DataFlowFacts</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -166,6 +166,7 @@ type
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.Create (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas)</para>
       /// <para>Calls: Copy, System.SysUtils.LastDelimiter, System.SysUtils.LowerCase/1</para>
       /// <para>Returns: if Cut &gt; 1 then LowerCase(Copy(AQualifiedName, 1, Cut - 1))</para>
+      /// <para>Effect-free (proven)</para>
       /// <para>Directives: static</para>
       /// <seealso cref="System.SysUtils.LastDelimiter"/>
       /// <seealso cref="System.SysUtils.LowerCase"/>
@@ -184,6 +185,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.RecvScope (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas)</para>
       /// <para>Calls: Copy, Pos, System.SysUtils.LastDelimiter, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1</para>
+      /// <para>Effect-free (proven)</para>
       /// <para>Directives: static</para>
       /// <seealso cref="System.SysUtils.LastDelimiter"/>
       /// <seealso cref="System.SysUtils.LowerCase"/>
@@ -493,7 +495,7 @@ type
   /// (the indexer's per-file loop is single-threaded).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Index.DataFlowExc.initialization (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowFacts.initialization (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.FieldLineage.TFieldLineage.RegisterHooks (DRagLint.Index.FieldLineage.pas)</para>
+  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.ExtractFacts.ExtractMainBlock (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.ExtractFacts.ExtractRoutine (DRagLint.Core.Indexer.pas), DRagLint.Index.DataFlowExc.initialization (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowFacts.initialization (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.FieldLineage.TFieldLineage.RegisterHooks (DRagLint.Index.FieldLineage.pas)</para>
   /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Index.DataFlowExc, DRagLint.Index.DataFlowFacts, DRagLint.Index.FieldLineage</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -540,7 +542,7 @@ type
       /// here and KEEPS its argout source -- the linter resolves the callee and
       /// reads its outparam rows, so no taint the walk needs is lost.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.CollectMainBlock (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.ExtractFacts.ExtractRoutine (DRagLint.Core.Indexer.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.CollectMainBlock (DRagLint.Index.DataFlowFacts.pas)</para>
       /// <para>Calls: DRagLint.Index.DataFlowFacts.TCollector.Create, DRagLint.Index.DataFlowFacts.TCollector.Rows, DRagLint.Index.DataFlowFacts.TCollector.Run, System.SysUtils.Format/2, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, Writeln</para>
       /// <para>Returns: nil; C.Rows</para>
       /// <para>Catches: EStandDownTaken (re-raise); Exception (swallowed)</para>
@@ -573,7 +575,7 @@ type
       /// routine and body (TCfgBuilder.Build accepts a `block`); program-level vars are globals
       /// (AGlobals), never locals. Never raises (Collect's own guard).
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.ExtractFacts.ExtractMainBlock (DRagLint.Core.Indexer.pas)</para>
       /// <para>Calls: Default, DRagLint.Index.DataFlowFacts.TDataFlowFacts.Collect, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
       /// <para>Returns: nil; Collect(AProgram, Block, Block, ASrc, nil, AGlobals, ACallees)</para>
       /// <para>Complexity: 11 (cyclomatic, outer body), 26 lines (full implementation)</para>
@@ -596,7 +598,7 @@ type
       /// <returns>A new dictionary the CALLER frees (never nil).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.ExtractFacts.ExtractMainBlock (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.ExtractFacts.ExtractRoutine (DRagLint.Core.Indexer.pas)</para>
       /// <para>Calls: Copy, DRagLint.Index.DataFlowFacts.ResultTypeOf, DRagLint.Index.DataFlowFacts.ScalarClass, DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName, DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared, DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteType, DRagLint.Index.DataFlowFacts.TDataFlowCallees.ScopeOf, DRagLint.Index.DataFlowFacts.VarOutMask, Pos, System.Generics.Collections.TDictionary.AddOrSetValue (+6 more)</para>
       /// <para>Returns: TDataFlowCallees.Create</para>
       /// <para>Complexity: 13 (cyclomatic, outer body), 35 lines (full implementation)</para>

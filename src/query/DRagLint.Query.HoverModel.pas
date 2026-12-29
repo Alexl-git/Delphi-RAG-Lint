@@ -136,14 +136,14 @@ const
 /// adds every other build's notes plus the divergence line.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Hover.DoHover (DRagLint.CLI.Hover.pas), DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Doc.Facts.FormatHoverCalledFromLine, DRagLint.Doc.Facts.TDocFactsBuilder.Build, DRagLint.Doc.FromBase.HoverDoc, DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines (+21 more)</para>
+/// <para>Calls: Default, DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Doc.Facts.FormatHoverCalledFromLine, DRagLint.Doc.Facts.TDocFactsBuilder.Build, DRagLint.Doc.FromBase.HoverDoc (+22 more)</para>
 /// <para>Returns: Default(THoverAssembly)</para>
 /// <para>Complexity: 35 (cyclomatic, outer body), 185 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc"/>
 /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Readable"/>
-/// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function AssembleHover(const AStore: ISymbolStore; const ASym: TSymbol;

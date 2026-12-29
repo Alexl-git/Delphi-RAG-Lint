@@ -2018,9 +2018,9 @@ function ApplyFieldName(AField: TApplyField): string;
 /// two never disagree about which forms are applied.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Convert.DoConvertValidate (DRagLint.CLI.Convert.pas), DRagLint.Convert.Apply.CollectPasUses (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.PlanMigrateSites (DRagLint.Convert.Apply.pas)</para>
-/// <para>Calls: System.SysUtils.IsValidIdent</para>
+/// <para>Calls: DRagLint.Core.DelphiName.HasNameForm</para>
 /// <para>Returns: ''</para>
-/// <seealso cref="System.SysUtils.IsValidIdent"/>
+/// <seealso cref="DRagLint.Core.DelphiName.HasNameForm"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MigrateRuleRefusal(const ARule: TConversionRule): string;

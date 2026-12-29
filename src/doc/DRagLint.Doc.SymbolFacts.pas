@@ -240,7 +240,7 @@ const
 /// Pure string joining, no escaping. v23: promoted to the interface so
 /// TIndexer.ApplyInheritedFieldFacts re-joins with the same rule.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.Merge (DRagLint.Core.Indexer.pas), DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.AnalyzeReadsWrites (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.AnalyzeSqlTables (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.CompleteSymbolFacts (DRagLint.Doc.SymbolFacts.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.Merge (DRagLint.Core.Indexer.pas), DRagLint.Doc.CoveredBy.ComputeCoveredBy (DRagLint.Doc.CoveredBy.pas), DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.AnalyzeReadsWrites (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.AnalyzeSqlTables (DRagLint.Doc.SymbolFacts.pas) (+1 more)</para>
 /// <para>Calls: System.Generics.Collections.TList.GetItem, System.SysUtils.Format/2</para>
 /// <para>Pure</para>
 /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
@@ -258,8 +258,10 @@ function JoinCappedDisplay(AItems: TList<string>; ACap: Integer): string;
 /// <returns><!-- drag-lint:auto -->string -- Observed: string.Join(',', AItems).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoDocFactsSelfTest (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.DoDocFactsSelfTest (DRagLint.CLI.DocVerbs.pas)</para>
 /// <para>Pure</para>
+/// <para>Calls: System.SysUtils.TStringHelper.Join/2</para>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SymbolFactsCsvJoin(const AItems: TArray<string>): string;
@@ -329,15 +331,15 @@ function IsReferenceTypeName(const AStore: ISymbolStore; const ATypeName: string
 /// attach either.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDiBindingsForImpl, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Doc.SymbolFacts.ComputeWiring.AddDatasetLinks, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.IndexOf, System.Classes.TStrings.GetCount, System.Classes.TStrings.ToStringArray, System.SysUtils.Format/2, System.SysUtils.Trim</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDiBindingsForImpl, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Doc.SymbolFacts.ComputeWiring.AddDatasetLinks, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.IndexOf, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Classes.TStrings.Put (+9 more)</para>
 /// <para>Returns: ''; string.Join('; ', Entries.ToStringArray)</para>
-/// <para>Complexity: 12 (cyclomatic, outer body), 71 lines (full implementation)</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 94 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDiBindingsForImpl"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
 /// <seealso cref="DRagLint.Doc.SymbolFacts.ComputeWiring.AddDatasetLinks"/>
 /// <seealso cref="System.Classes.TStringList.Add"/>
-/// <seealso cref="System.Classes.TStringList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ComputeWiring(const AStore: ISymbolStore; const ASym: TSymbol): string;
@@ -351,7 +353,7 @@ type
   /// indexer uses it immediately, inside the same per-file loop. Found = False (and
   /// null nodes) when no defProc starts at ASym.ImplStartLine or the file did not parse.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Doc.SymbolFacts.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Doc.SymbolFacts.TSymbolFactsAnalyzer.Analyze (DRagLint.Doc.SymbolFacts.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Doc.SymbolFacts.pas) ?, DRagLint.Core.Indexer.TIndexer.ExtractFacts.ExtractRoutine (DRagLint.Core.Indexer.pas) ?, DRagLint.Doc.SymbolFacts.TSymbolFactsAnalyzer.Analyze (DRagLint.Doc.SymbolFacts.pas)</para>
   /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Doc.SymbolFacts</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -371,8 +373,8 @@ type
   /// <remarks>
   /// A value type.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.AnalyzeUiAffinity (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.CompleteSymbolFacts (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.WalkUiTouches (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.WalkUiTouches.Add (DRagLint.Doc.SymbolFacts.pas)</para>
-  /// <para>Used in units: DRagLint.Doc.SymbolFacts</para>
+  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas), declaration (DRagLint.Doc.SymbolFacts.pas), DRagLint.Core.Indexer.TIndexer.HoldUiTouches (DRagLint.Core.Indexer.pas), DRagLint.Doc.SymbolFacts.WalkUiTouches (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.WalkUiTouches.Add (DRagLint.Doc.SymbolFacts.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Doc.SymbolFacts</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TUiTouch = record
@@ -390,7 +392,7 @@ type
   /// <remarks>
   /// A value type. Both answers depend on which files are already stored.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Doc.SymbolFacts.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Doc.SymbolFacts.CompleteSymbolFacts (DRagLint.Doc.SymbolFacts.pas) ?, DRagLint.Doc.SymbolFacts.TSymbolFactsAnalyzer.Analyze (DRagLint.Doc.SymbolFacts.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas) ?, declaration (DRagLint.Doc.SymbolFacts.pas) ?, DRagLint.Core.Indexer.TIndexer.ApplyUiAffinity (DRagLint.Core.Indexer.pas), DRagLint.Doc.SymbolFacts.CompleteSymbolFacts (DRagLint.Doc.SymbolFacts.pas) ?, DRagLint.Doc.SymbolFacts.TSymbolFactsAnalyzer.Analyze (DRagLint.Doc.SymbolFacts.pas)</para>
   /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Doc.SymbolFacts</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -464,7 +466,7 @@ type
   /// group Phase 2 will ever add (see the unit banner comment).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.ExtractFacts.ExtractRoutine (DRagLint.Core.Indexer.pas)</para>
   /// <para>Used in units: DRagLint.Core.Indexer</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -544,7 +546,7 @@ type
       /// unit's implementation section) for the full site-collection +
       /// unanimity + object-type-gate ruleset.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.ExtractFacts.ExtractRoutine (DRagLint.Core.Indexer.pas)</para>
       /// <para>Calls: Default, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build, DRagLint.Diagnostics.AstChecks.TAstChecker.CyclomaticOf, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Doc.SymbolFacts.AnalyzeDfmEvent, DRagLint.Doc.SymbolFacts.AnalyzeMustWrites, DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams, DRagLint.Doc.SymbolFacts.AnalyzeReadsWrites, DRagLint.Doc.SymbolFacts.AnalyzeReturnsOwner, DRagLint.Doc.SymbolFacts.AnalyzeSqlTables (+9 more)</para>
       /// <para>Returns: Default(TSymbolFacts)</para>
       /// <para>Pure</para>
@@ -573,7 +575,7 @@ type
 /// <remarks>
 /// Reads the store; call from the store's thread.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.ApplyUiAffinity (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.StoreFile.StoreRoutine (DRagLint.Core.Indexer.pas)</para>
 /// <para>Calls: AtomicIncrement, DRagLint.Doc.SymbolFacts.IsDefiniteValueTypeName, DRagLint.Doc.SymbolFacts.IsUiTypeName, DRagLint.Doc.SymbolFacts.JoinCappedDisplay, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.IndexOf</para>
 /// <seealso cref="DRagLint.Doc.SymbolFacts.IsDefiniteValueTypeName"/>
 /// <seealso cref="DRagLint.Doc.SymbolFacts.IsUiTypeName"/>
@@ -589,7 +591,8 @@ procedure CompleteSymbolFacts(const AStore: ISymbolStore; AFileId: Int64; const 
 /// file belong to that file's TSymbolFactsScope and end with it. Kept for its two callers.</summary>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Batch.ReleaseDocParseCaches (DRagLint.Doc.Batch.pas)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.ExtractFile (DRagLint.Core.Indexer.pas), DRagLint.Doc.Batch.ReleaseDocParseCaches (DRagLint.Doc.Batch.pas)</para>
+/// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ResetSymbolFactsFileCaches;

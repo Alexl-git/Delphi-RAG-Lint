@@ -90,7 +90,7 @@ type
       /// ACol).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleCompletion (DRagLint.LSP.Server.pas)</para>
+      /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Server.TLSPServer.HandleCompletion (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4</para>
       /// <para>Overload 1 of 2</para>
       /// <para>Recursive</para>
@@ -117,17 +117,18 @@ type
       /// <remarks>
       /// Prefer this overload. The single-store one delegates here.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByPrefix, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.LSP.Completion.EnclosingTypeDescendsFrom, DRagLint.LSP.Completion.TLspCompletion.MakeCompletionItem, DRagLint.Query.CopyShadow.KeepSymbols, DRagLint.Query.CopyShadow.LoadShadow/1 (+9 more)</para>
+      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas)</para>
+      /// <para>Calls: Copy, DRagLint.Core.Encoding.IsNameChar, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByPrefix, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.LSP.Completion.EnclosingTypeDescendsFrom, DRagLint.LSP.Completion.TLspCompletion.MakeCompletionItem, DRagLint.Query.CopyShadow.KeepSymbols (+10 more)</para>
       /// <para>Overload 2 of 2</para>
-      /// <para>Complexity: 30 (cyclomatic, outer body), 157 lines (full implementation)</para>
+      /// <para>Complexity: 31 (cyclomatic, outer body), 157 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Pure</para>
       /// <para>Directives: overload</para>
+      /// <seealso cref="DRagLint.Core.Encoding.IsNameChar"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByPrefix"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Readable"/>
-      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function BuildCompletionItems(const AStores: TArray<ISymbolStore>; const AFile: string; ALine, ACol: Integer): TJSONArray ; overload;
@@ -140,14 +141,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleSignatureHelp (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.LSP.Completion.TLspCompletion.EmptySigHelp, DRagLint.LSP.Completion.TLspCompletion.StripParamModifier, DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4, Pos, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0 (+11 more)</para>
-      /// <para>Complexity: 36 (cyclomatic, outer body), 193 lines (full implementation)</para>
+      /// <para>Calls: Copy, DRagLint.Core.Encoding.IsNameChar, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.LSP.Completion.TLspCompletion.EmptySigHelp, DRagLint.LSP.Completion.TLspCompletion.StripParamModifier, DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4, Pos, System.Classes.TStringList.Add (+12 more)</para>
+      /// <para>Complexity: 37 (cyclomatic, outer body), 193 lines (full implementation)</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Core.Encoding.IsNameChar"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Readable"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines"/>
       /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.StripForDisplay"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.EmptySigHelp"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.StripParamModifier"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function BuildSignatureHelp(const AStore: ISymbolStore; const AFile: string; ALine, ACol: Integer)  : TJSONObject;
@@ -193,7 +194,7 @@ type
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindCompilerFindingsForFile, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSyntaxErrors, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware, DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat, DRagLint.Diagnostics.CloneChecks.TCloneChecker.Check, DRagLint.Lint.Config.TLintConfig.ApplySeverity, DRagLint.Lint.HouseStyle.THouseStyleFilter.Active (+48 more)</para>
       /// <para>Returns: TJSONArray.Create</para>
       /// <para>Overload 2 of 2</para>
-      /// <para>Complexity: 38 (cyclomatic, outer body), 341 lines (full implementation)</para>
+      /// <para>Complexity: 42 (cyclomatic, outer body), 349 lines (full implementation)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: overload</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
@@ -336,7 +337,7 @@ type
       /// TextEdit), so the editor keeps the rest of the buffer untouched.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Completion.PathToFileUri, DRagLint.LSP.UsesOnSave.TUsesOnSave.AddMissingImportAction, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetCount, System.JSON.TJSONArray.GetValue, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Clone, System.JSON.TJSONObject.Create/0, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.GetValue/1, System.SysUtils.SameText/2</para>
+      /// <para>Calls: DRagLint.LSP.Completion.PathToFileUri, DRagLint.LSP.UsesOnSave.TUsesOnSave.AddMissingImportAction, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetCount, System.JSON.TJSONArray.GetValue, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Clone, System.JSON.TJSONObject.Create/0, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.GetValue/2, System.SysUtils.SameText/2</para>
       /// <para>Returns: TJSONArray.Create</para>
       /// <para>Complexity: 12 (cyclomatic, outer body), 50 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
@@ -365,7 +366,7 @@ type
       /// list is never offered; "Fix it" in the IDE and `lint --fix` remain for those.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Lint.Autofix.BuildBufferFixEdits, DRagLint.Lint.FixTier.RuleFixTier, DRagLint.LSP.Completion.EditsHoldOn, DRagLint.LSP.Completion.FixableFindingOf, DRagLint.LSP.Completion.PathToFileUri, DRagLint.LSP.Completion.TLspCompletion.BuildFixActions.Pos0, System.Classes.TStringList.AddStrings, System.Classes.TStringList.Create/0, System.JSON.TJSONArray.AddElement (+7 more)</para>
+      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Lint.Autofix.BuildBufferFixEdits, DRagLint.Lint.FixTier.RuleFixTier, DRagLint.LSP.Completion.EditsHoldOn, DRagLint.LSP.Completion.FixableFindingOf, DRagLint.LSP.Completion.PathToFileUri, DRagLint.LSP.Completion.TLspCompletion.BuildFixActions.Pos0, System.Classes.TStringList.Create/0, System.Classes.TStrings.AddStrings/1, System.JSON.TJSONArray.AddElement (+7 more)</para>
       /// <para>Returns: TJSONArray.Create</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines"/>

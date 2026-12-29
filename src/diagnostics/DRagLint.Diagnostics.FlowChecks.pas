@@ -44,8 +44,8 @@ type
   /// <summary>Flow-sensitive checks over a single file's routines.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoCheckAst (DRagLint.CLI.pas) ?, DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.BeginLintMemory (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.EndLintMemory (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoCheckAst (DRagLint.CLI.OtherVerbs.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.CLI.OtherVerbs</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFlowChecker = class
@@ -70,16 +70,16 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoCheckAst (DRagLint.CLI.pas), DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: AKeep, ApplyEntryDefs, ApplyWithRecordEntity, AssignedUnderSameGuard, AssignmentBaseIndex, AssignmentTargetIndex, Cardinal, CharInSet, CheckByValueArgs, CheckOutArgLiveness (+96 more)</para>
-    /// <para>Returns: nil; True; not ParamClearlyNonOwning(DP, PName, CPF.Src); False; CanBeCallTarget(MemSym.Kind); pmUnknown; if Any then Seen; StoreModes(ACalleeName, AIndex); Seen; Findings.ToArray</para>
-    /// <para>Complexity: 71 (cyclomatic, outer body), 1708 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoCheckAst (DRagLint.CLI.OtherVerbs.pas)</para>
+    /// <para>Calls: AddReadsBeforeWrite, AKeep, ApplyArrayHandOver, ApplyCallArgRebinds, ApplyEntryDefs, ApplyWithRecordEntity, AssignedUnderSameGuard, AssignmentBaseIndex, AssignmentDefIndex, AssignmentTargetIndex (+156 more)</para>
+    /// <para>Returns: (One &lt;&gt; Two) and MatchStr(One, ['true', 'false']) and MatchStr(Two, ['true', 'false']); False; nil; True; not ParamClearlyNonOwning(DP, PName, CPF.Src); RecordHelperMethod([AStore, ALibStore], ATypeText, AMemberName)</para>
+    /// <para>Complexity: 71 (cyclomatic, outer body), 1885 lines (full implementation)</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.CfgFindProcs"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindReferenceAt"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FlowOracles"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Check(const AFile: string; const AStore: ISymbolStore = nil;
@@ -93,14 +93,14 @@ type
     /// TStopwatch.Frequency.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.BeginRunMemo"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.EndRunMemo"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.HelperNameReads"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCalls"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCount"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleMisses"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function PhaseSeconds(APhase: Integer): Double; static;
@@ -109,14 +109,14 @@ type
     /// <returns><!-- drag-lint:auto -->string -- Observed: ''; FLOW_PHASE_NAMES[APhase].</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Pure</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.BeginRunMemo"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.EndRunMemo"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.HelperNameReads"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCalls"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCount"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleMisses"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function PhaseName(APhase: Integer): string; static;
@@ -124,14 +124,14 @@ type
     /// <returns><!-- drag-lint:auto -->Integer -- Observed: FLOW_PHASES.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Pure</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.BeginRunMemo"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.EndRunMemo"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.HelperNameReads"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCalls"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCount"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleMisses"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function PhaseCount: Integer; static;
@@ -140,14 +140,14 @@ type
     /// <returns><!-- drag-lint:auto -->Int64 -- Observed: GFlowRoutines.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Pure</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.BeginRunMemo"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.EndRunMemo"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.HelperNameReads"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCalls"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCount"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleMisses"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RoutinesAnalysed: Int64; static;
@@ -159,14 +159,14 @@ type
     /// TStopwatch.Frequency.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.BeginRunMemo"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.EndRunMemo"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.HelperNameReads"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCalls"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCount"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleMisses"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function OracleSeconds(AOracle: Integer): Double; static;
@@ -175,14 +175,14 @@ type
     /// <returns><!-- drag-lint:auto -->Int64 -- Observed: 0; GOracleCalls[AOracle].</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Pure</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.BeginRunMemo"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.EndRunMemo"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.HelperNameReads"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCount"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleMisses"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleName"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleSeconds"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function OracleCalls(AOracle: Integer): Int64; static;
@@ -192,14 +192,14 @@ type
     /// <returns><!-- drag-lint:auto -->Int64 -- Observed: 0; GOracleMiss[AOracle].</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Pure</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.BeginRunMemo"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.EndRunMemo"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.HelperNameReads"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCalls"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCount"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleName"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleSeconds"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function OracleMisses(AOracle: Integer): Int64; static;
@@ -208,14 +208,14 @@ type
     /// <returns><!-- drag-lint:auto -->string -- Observed: ''; ORACLE_NAMES[AOracle].</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Pure</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.BeginRunMemo"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.EndRunMemo"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.HelperNameReads"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCalls"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCount"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleMisses"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleSeconds"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function OracleName(AOracle: Integer): string; static;
@@ -223,14 +223,14 @@ type
     /// <returns><!-- drag-lint:auto -->Integer -- Observed: ORACLE_SLOTS.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Pure</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.BeginRunMemo"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.EndRunMemo"/>
+    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.HelperNameReads"/>
     /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleCalls"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleMisses"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleName"/>
-    /// <seealso cref="DRagLint.Diagnostics.FlowChecks.TFlowChecker.OracleSeconds"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function OracleCount: Integer; static;

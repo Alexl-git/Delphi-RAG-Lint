@@ -834,13 +834,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckVarParams (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.AddUses, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.RoutineSymbol, DRagLint.V154.FLOW.Support.TFlowRun.SignatureFixed, DRagLint.V154.FLOW.Support.TFlowRun.Text, DRagLint.V154.FLOW.Support.TFlowRun.UseOnlyReads, DRagLint.V154.FLOW.Support.WatchedInLoop, DRagLint.V154.ParamModes.TV154ParamList.IndexOf, DRagLint.V154.ParamModes.V154RoutineParams, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.Format/2</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.V154.FLOW.Support.AddUses, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.RoutineSymbol, DRagLint.V154.FLOW.Support.TFlowRun.SignatureFixed, DRagLint.V154.FLOW.Support.TFlowRun.Text, DRagLint.V154.FLOW.Support.TFlowRun.UseOnlyReads, DRagLint.V154.FLOW.Support.WatchedInLoop, DRagLint.V154.ParamModes.TV154ParamList.IndexOf, DRagLint.V154.ParamModes.V154RoutineParams, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.Format/2</para>
     /// <para>Reads: FSrc, FCtx</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.AddUses"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Emit"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.RoutineSymbol"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.SignatureFixed"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Text"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckVarParam(const ARoutine, AName: TTSNode; const AType: string);
@@ -1079,13 +1079,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.OverlayExpected (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.TFlowRun.InSight, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.MatchStr</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.TFlowRun.InSight, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.MatchStr</para>
     /// <para>Reads: FTypes, FCtx</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.HasNode"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.InSight"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="System.StrUtils.MatchStr"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ClassLike(const AType: string): Boolean;

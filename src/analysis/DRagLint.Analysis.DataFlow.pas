@@ -15,7 +15,7 @@ type
   /// <summary>Iteration direction of a data-flow analysis.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Analysis.DataFlow.pas), declaration (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.TDefiniteAssignment.Direction (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.TFreedState.Direction (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.TLiveness.Direction (DRagLint.Analysis.Flow.Lattices.pas) (+11 more)</para>
+  /// <para>Used by: declaration (DRagLint.Analysis.DataFlow.pas), declaration (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.TDefiniteAssignment.Direction (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.TFreedState.Direction (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Flow.Lattices.TLiveness.Direction (DRagLint.Analysis.Flow.Lattices.pas) (+13 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFlowDir = (fdForward, fdBackward);
@@ -26,9 +26,9 @@ type
   /// must be commutative/associative and monotone; `Transfer` monotone. The
   /// solver terminates because the lattice has finite height.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Analysis.DataFlow.pas), declaration (DRagLint.Analysis.Flow.Lattices.pas), declaration (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Analysis.DataFlow.TDataFlowSolver.Solve (DRagLint.Analysis.DataFlow.pas), DRagLint.Diagnostics.FlowChecks.TOutAwareLiveness.Create (DRagLint.Diagnostics.FlowChecks.pas) (+14 more)</para>
-  /// <para>Used in units: DRagLint.Analysis.DataFlow, DRagLint.Analysis.Flow.Lattices, DRagLint.Diagnostics.FlowChecks, DRagLint.Index.DataFlowFacts, DRagLint.V154.FLOW.Support, DRagLint.V165.DivZeroFlow, DRagLint.V171.HeldFlow, DRagLint.V171.RuleRes, DRagLint.V210.NumFacts</para>
-  /// <para>Implemented by: TDefiniteAssignment, TEscape, TFreedState, THeldFlow, TLiveness, TNumConstFlow (+3 more)</para>
+  /// <para>Used by: declaration (DRagLint.Analysis.DataFlow.pas), declaration (DRagLint.Analysis.Flow.Lattices.pas), declaration (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Analysis.DataFlow.TDataFlowSolver.Solve (DRagLint.Analysis.DataFlow.pas), DRagLint.Diagnostics.FlowChecks.TOutAwareLiveness.Create (DRagLint.Diagnostics.FlowChecks.pas) (+19 more)</para>
+  /// <para>Used in units: DRagLint.Analysis.DataFlow, DRagLint.Analysis.Flow.Lattices, DRagLint.Diagnostics.FlowChecks, DRagLint.Index.DataFlowFacts, DRagLint.V154.FLOW.Support, DRagLint.V165.DivZeroFlow, DRagLint.V171.HeldFlow, DRagLint.V171.RuleRes, DRagLint.V210.NumFacts, DRagLint.V300.RecordResult</para>
+  /// <para>Implemented by: TDefiniteAssignment, TEscape, TFieldsSet, TFreedState, THeldFlow, TLiveness (+4 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   IDataFlowAnalysis<TValue> = interface
@@ -49,7 +49,7 @@ type
     /// <returns><!-- drag-lint:auto type -->TValue</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.DataFlow.TDataFlowSolver.Solve (DRagLint.Analysis.DataFlow.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TOutAwareLiveness.Bottom (DRagLint.Diagnostics.FlowChecks.pas)</para>
+    /// <para>Called from: DRagLint.Analysis.DataFlow.TDataFlowSolver.Solve (DRagLint.Analysis.DataFlow.pas), DRagLint.Diagnostics.FlowChecks.OpenOnlyBeforeTransferringTry (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TOutAwareLiveness.Bottom (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.V300.RecordResult.TRecordResultRun.Look (DRagLint.V300.RecordResult.pas)</para>
     /// <seealso cref="DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Boundary"/>
     /// <seealso cref="DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Direction"/>
     /// <seealso cref="DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Equals"/>
@@ -63,7 +63,7 @@ type
     /// <returns><!-- drag-lint:auto type -->TValue</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.DataFlow.TDataFlowSolver.Solve (DRagLint.Analysis.DataFlow.pas), DRagLint.Diagnostics.FlowChecks.TOutAwareLiveness.Boundary (DRagLint.Diagnostics.FlowChecks.pas)</para>
+    /// <para>Called from: DRagLint.Analysis.DataFlow.TDataFlowSolver.Solve (DRagLint.Analysis.DataFlow.pas), DRagLint.Diagnostics.FlowChecks.TOutAwareLiveness.Boundary (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.V300.RecordResult.TRecordResultRun.Look (DRagLint.V300.RecordResult.pas)</para>
     /// <seealso cref="DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Bottom"/>
     /// <seealso cref="DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Direction"/>
     /// <seealso cref="DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Equals"/>
@@ -78,7 +78,7 @@ type
     /// <returns><!-- drag-lint:auto type -->TValue</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.DataFlow.TDataFlowSolver.Solve (DRagLint.Analysis.DataFlow.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TOutAwareLiveness.Join (DRagLint.Diagnostics.FlowChecks.pas)</para>
+    /// <para>Called from: DRagLint.Analysis.DataFlow.TDataFlowSolver.Solve (DRagLint.Analysis.DataFlow.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TOutAwareLiveness.Join (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.V300.RecordResult.TRecordResultRun.Look (DRagLint.V300.RecordResult.pas)</para>
     /// <seealso cref="DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Bottom"/>
     /// <seealso cref="DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Boundary"/>
     /// <seealso cref="DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Direction"/>
@@ -93,7 +93,7 @@ type
     /// <returns><!-- drag-lint:auto type -->TValue</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.DataFlow.TDataFlowSolver.Solve (DRagLint.Analysis.DataFlow.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckResult.Step (DRagLint.V154.FLOW.Support.pas)</para>
+    /// <para>Called from: DRagLint.Analysis.DataFlow.TDataFlowSolver.Solve (DRagLint.Analysis.DataFlow.pas), DRagLint.Diagnostics.FlowChecks.OpenOnlyBeforeTransferringTry (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.OpenOnlyBeforeTransferringTry.Push (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckResult.Step (DRagLint.V154.FLOW.Support.pas), DRagLint.V300.RecordResult.TRecordResultRun.Look (DRagLint.V300.RecordResult.pas)</para>
     /// <seealso cref="DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Bottom"/>
     /// <seealso cref="DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Boundary"/>
     /// <seealso cref="DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Direction"/>
@@ -122,8 +122,8 @@ type
   /// <summary>Worklist fixpoint solver over a CFG.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Analysis.Liveness.LiveAtBoundary (DRagLint.Analysis.Liveness.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine.CheckOutArgLiveness (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Index.DataFlowFacts.TCollector.RunCfg (DRagLint.Index.DataFlowFacts.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckResult.JudgeAll (DRagLint.V154.FLOW.Support.pas) (+4 more)</para>
-  /// <para>Used in units: DRagLint.Analysis.Liveness, DRagLint.Diagnostics.FlowChecks, DRagLint.Index.DataFlowFacts, DRagLint.V154.FLOW.Support, DRagLint.V165.DivZeroFlow, DRagLint.V171.RuleRes, DRagLint.V210.NumFacts</para>
+  /// <para>Used by: DRagLint.Analysis.Liveness.LiveAtBoundary (DRagLint.Analysis.Liveness.pas), DRagLint.Analysis.OutParams.CheckRoutine (DRagLint.Analysis.OutParams.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine.CheckOutArgLiveness (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Index.DataFlowFacts.TCollector.RunCfg (DRagLint.Index.DataFlowFacts.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.Analysis.Liveness, DRagLint.Analysis.OutParams, DRagLint.Diagnostics.FlowChecks, DRagLint.Index.DataFlowFacts, DRagLint.V154.FLOW.Support, DRagLint.V165.DivZeroFlow, DRagLint.V171.RuleRes, DRagLint.V210.NumFacts, DRagLint.V300.RecordResult</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDataFlowSolver<TValue> = class
@@ -138,9 +138,9 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: True.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.Liveness.LiveAtBoundary (DRagLint.Analysis.Liveness.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine.CheckOutArgLiveness (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Index.DataFlowFacts.TCollector.RunCfg (DRagLint.Index.DataFlowFacts.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckResult.JudgeAll (DRagLint.V154.FLOW.Support.pas) (+4 more)</para>
+    /// <para>Called from: DRagLint.Analysis.Liveness.LiveAtBoundary (DRagLint.Analysis.Liveness.pas), DRagLint.Analysis.OutParams.CheckRoutine (DRagLint.Analysis.OutParams.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine.CheckOutArgLiveness (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Index.DataFlowFacts.TCollector.RunCfg (DRagLint.Index.DataFlowFacts.pas) (+6 more)</para>
     /// <para>Calls: DRagLint.Analysis.Cfg.TCfg.BlockCount, DRagLint.Analysis.DataFlow.DataFlowRecordSolve, DRagLint.Analysis.DataFlow.DataFlowSweepOrder, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Bottom, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Boundary, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Direction, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Equals, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Join, DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Transfer, System.Generics.Collections.TList.GetItem</para>
-    /// <para>Complexity: 18 (cyclomatic, outer body), 107 lines (full implementation)</para>
+    /// <para>Complexity: 18 (cyclomatic, outer body), 111 lines (full implementation)</para>
     /// <para>Mutates: AIn (out), AOut (out)</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.BlockCount"/>
     /// <seealso cref="DRagLint.Analysis.DataFlow.DataFlowRecordSolve"/>
@@ -169,8 +169,8 @@ type
   /// PRINTING is gated on DRAGLINT_PROFILE. Same rule as FlowPhaseTicks: the
   /// measured code has to be the shipped code.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Analysis.DataFlow.pas), DRagLint.Analysis.DataFlow.DataFlowStats (DRagLint.Analysis.DataFlow.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.Analysis.DataFlow, DRagLint.CLI</para>
+  /// <para>Used by: declaration (DRagLint.Analysis.DataFlow.pas), DRagLint.Analysis.DataFlow.DataFlowStats (DRagLint.Analysis.DataFlow.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: DRagLint.Analysis.DataFlow, DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDataFlowStats = record
@@ -230,7 +230,7 @@ type
 /// <returns>A copy. The counters keep accumulating after the call.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DataFlowStats: TDataFlowStats;

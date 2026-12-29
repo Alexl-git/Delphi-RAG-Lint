@@ -17,7 +17,7 @@ type
   /// <summary>A set of symbol kinds the oracle accepts at one step.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Cached (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Collect (DRagLint.Index.LibraryOracle.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Index.LibraryOracle.Lookup.pas), declaration (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect (DRagLint.Index.LibraryOracle.Lookup.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOracleKindSet = TSymbolKindFilter;
@@ -33,13 +33,13 @@ type
   strict protected type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Used by: DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel.CountVisible (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel.Decide (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Collect.Add (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.CopyCand (DRagLint.Index.LibraryOracle.pas) (+41 more)</para>
-    /// <para>Used in units: DRagLint.Index.LibraryOracle</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
+    /// <para>Used by: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect.Add (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.CopyCand (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.LastUsedOfSite (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Pick (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.PickType (DRagLint.Index.LibraryOracle.Lookup.pas) (+59 more)</para>
+    /// <para>Used in units: DRagLint.Index.LibraryOracle, DRagLint.Index.LibraryOracle.Lookup</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.CopyCand"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     TLibCand = record
@@ -68,13 +68,13 @@ type
     /// project copy (the overlay store, SetShadow).</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Used by: declaration (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/4 (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.DefaultProperties (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks.AddLink (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Used in units: DRagLint.Index.LibraryOracle</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
+    /// <para>Used by: declaration (DRagLint.Index.LibraryOracle.Lookup.pas), declaration (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.DeclaringMember/4 (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisitLinks (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisitLinks.AddLink (DRagLint.Index.LibraryOracle.Lookup.pas) (+1 more)</para>
+    /// <para>Used in units: DRagLint.Index.LibraryOracle, DRagLint.Index.LibraryOracle.Lookup</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.CopyCand"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     TOracleLink = record
@@ -115,14 +115,14 @@ type
     /// IntToStr(AId).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Admits (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.CopyRows (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Kids (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses (DRagLint.Index.LibraryOracle.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.CopyRows (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Kids (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.LibraryUses (DRagLint.Index.LibraryOracle.Lookup.pas) (+1 more)</para>
     /// <para>Calls: System.SysUtils.IntToStr/1</para>
     /// <para>Directives: static</para>
     /// <seealso cref="System.SysUtils.IntToStr"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Key(AStore: Integer; AId: Int64): string; static;
@@ -132,15 +132,15 @@ type
     /// <returns><!-- drag-lint:auto -->TArray&lt;TLibCand&gt; -- Observed: [].</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Cached (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameAnyCase, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.TLibraryOracle.Admits, DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors, DRagLint.Index.LibraryOracle.TLibraryOracle.Collect.Add, DRagLint.Index.LibraryOracle.TLibraryOracle.CopyRows, DRagLint.Index.LibraryOracle.TLibraryOracle.UnitLevelEnumValue, DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf, LowerCase, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.SameText/2</para>
-    /// <para>Complexity: 17 (cyclomatic, outer body), 70 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached (DRagLint.Index.LibraryOracle.Lookup.pas)</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameOfKinds, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect.Add, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.CopyRows, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.IsScopedValue, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.UnitLevelEnumValue, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.UnitStemOf, LowerCase, MatchStr, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.SameText/2</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 78 lines (full implementation)</para>
     /// <para>Reads: FStores, FOverlay</para>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameAnyCase"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameOfKinds"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Collect.Add"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Collect(const AName: string; AKinds: TOracleKindSet; AFollowAlias: Boolean): TArray<TLibCand>;
@@ -166,14 +166,14 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Collect (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameAnyCase, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.TLibraryOracle.Admits, DRagLint.Index.LibraryOracle.TLibraryOracle.Key, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.SameText/2</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisitLinks (DRagLint.Index.LibraryOracle.Lookup.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameOfKinds, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Key, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.SameText/2</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 12 lines (full implementation)</para>
     /// <para>Reads: FOverlay, FStores, FCopies</para>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameAnyCase"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameOfKinds"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Key"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Key"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -185,14 +185,14 @@ type
     /// <returns><!-- drag-lint:auto -->TLibCand -- Observed: Default(TLibCand).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisitLinks (DRagLint.Index.LibraryOracle.Lookup.pas)</para>
+    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.UnitStemOf</para>
     /// <para>Reads: FOverlay</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.UnitStemOf"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CopyCand(const ARows: TArray<TSymbol>): TLibCand;
@@ -203,14 +203,14 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/4 (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.IsRootAncestorName, DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.Kids, System.SysUtils.SameText/2</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.DeclaringMember/4 (DRagLint.Index.LibraryOracle.Lookup.pas)</para>
+    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.Lookup.IsRootAncestorName, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Kids, System.SysUtils.SameText/2</para>
     /// <para>Reads: FTypes</para>
     /// <para>Mutates: AHit (out), AHitStore (out)</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.IsRootAncestorName"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Cached"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Kids"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.IsRootAncestorName"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Kids"/>
     /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -223,15 +223,15 @@ type
     /// <returns><!-- drag-lint:auto type -->Boolean</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindIntrinsic (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsForInIntrinsicType (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.InQualifier, DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType, DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses, DRagLint.Index.LibraryOracle.TLibraryOracle.NamesVisibleType, DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf, System.SysUtils.Trim, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.ToLower/0</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.IsDynArrayType (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindIntrinsic (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsForInIntrinsicType (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: DRagLint.Index.LibraryOracle.Lookup.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.InQualifier, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.IsDynArrayType, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.LibraryUses, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.NamesVisibleType, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisibleOf, System.SysUtils.Trim, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.ToLower/0</para>
     /// <para>Reads: FAliases</para>
     /// <para>Recursive</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.NormalizeTypeLeaf"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Cached"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.InQualifier"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.NamesVisibleType"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.NormalizeTypeLeaf"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.InQualifier"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.LibraryUses"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.NamesVisibleType"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsDynArrayType(const ATypeText: string; const AUses: TArray<string>; ADepth: Integer): Boolean;
@@ -241,14 +241,14 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsForInIntrinsicType (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf, System.SysUtils.TStringHelper.Contains/1</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.IsDynArrayType (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsForInIntrinsicType (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisibleOf, System.SysUtils.TStringHelper.Contains/1</para>
     /// <para>Reads: FTypes, FStores</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Cached"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisibleOf"/>
     /// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function NamesVisibleType(const AText, ALeaf: string; const AUses: TArray<string>): Boolean;
@@ -257,14 +257,14 @@ type
     /// <returns><!-- drag-lint:auto type -->TArray&lt;TLibCand&gt;</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsForInIntrinsicType (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeOrHelper (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: Copy, Pos, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.LastIndexOf/1</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.IsDynArrayType (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsForInIntrinsicType (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.MemberResultText (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeOrHelper (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: Copy, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.InUnit, Pos, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.LastIndexOf/1</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.InUnit"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="System.SysUtils.Trim"/>
-    /// <seealso cref="System.SysUtils.TStringHelper.EndsWith"/>
     /// <seealso cref="System.SysUtils.TStringHelper.LastIndexOf"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function InQualifier(const AText: string; const ACands: TArray<TLibCand>): TArray<TLibCand>; static;
@@ -276,11 +276,11 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Collect (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Collect.Add (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.CopyCand (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.HelperCands (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.LibraryOracle.TLibraryOracle.Key, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileName, System.SysUtils.LowerCase/1</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect.Add (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.CopyCand (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.LibraryUses (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.HelperCands (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Key, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileName, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FStems, FStores</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Key"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Key"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="System.SysUtils.ChangeFileExt"/>
@@ -293,12 +293,12 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.GenericMemberText (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeOrHelper (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.StepPending (DRagLint.Index.LibraryOracle.pas) (+1 more)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Index.LibraryOracle.TLibraryOracle.Key, DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.IsDynArrayType (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisitLinks (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.FindTypeRow (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.GenericMemberTextCore (DRagLint.Index.LibraryOracle.pas) (+3 more)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Key, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.UnitStemOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FFileUses, FStores</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Key"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Key"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.UnitStemOf"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
@@ -313,13 +313,13 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindTypeName (DRagLint.Index.LibraryOracle.pas) (+10 more)</para>
-    /// <para>Calls: DRagLint.Index.LibraryOracle.TLibraryOracle.Collect, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Collect"/>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.EnumMember (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.ImplicitRootMember (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.IsDynArrayType (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.NamesVisibleType (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.PickType (DRagLint.Index.LibraryOracle.Lookup.pas) (+16 more)</para>
+    /// <para>Calls: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Cached(ACache: TDictionary<string, TArray<TLibCand>>; const AName: string;
@@ -336,17 +336,17 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True; Hits = 1.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindTypeName (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.EnumMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Pick (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.PickType (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.InUses, DRagLint.Index.LibraryOracle.TLibraryOracle.Pick, DRagLint.Index.LibraryOracle.TLibraryOracle.ScopeVisible, DRagLint.Index.LibraryOracle.TLibraryOracle.SpelledAs</para>
-    /// <para>Complexity: 21 (cyclomatic, outer body), 72 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.EnumMember (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Pick (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.PickType (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeName (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Pick, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Seen, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.SpelledAs</para>
+    /// <para>Complexity: 20 (cyclomatic, outer body), 72 lines (full implementation)</para>
     /// <para>Reads: FOwnUses</para>
     /// <para>Recursive</para>
     /// <para>Mutates: AReason (out), ACand (out)</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.InUses"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.ScopeVisible"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.SpelledAs"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Seen"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.SpelledAs"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Pick(const ACands: TArray<TLibCand>; const AUses: TArray<string>; out ACand: TLibCand;
@@ -361,14 +361,14 @@ type
     /// <returns><!-- drag-lint:auto type -->TArray&lt;TLibCand&gt;</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Pick (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Pick (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas)</para>
     /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.CopyCand"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function SpelledAs(const ACands: TArray<TLibCand>; const ASpelling: string): TArray<TLibCand>; static;
@@ -394,16 +394,16 @@ type
     /// ACand, AReason, Decl, Leaf).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBareRead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.GenericMemberText (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IndexDefaultTarget (DRagLint.Index.LibraryOracle.pas) (+4 more)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.GenericArity, DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.Pick, System.SysUtils.TStringHelper.StartsWith/1</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisitLinks (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBareRead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.GenericMemberTextCore (DRagLint.Index.LibraryOracle.pas) (+4 more)</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.Lookup.GenericArity, DRagLint.Index.LibraryOracle.Lookup.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Pick, System.SysUtils.TStringHelper.StartsWith/1</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 34 lines (full implementation)</para>
     /// <para>Reads: FTypes, FDeclUses, FStores   Writes: FDeclUses</para>
     /// <para>Mutates: ACand (out), AReason (out)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.GenericArity"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.NormalizeTypeLeaf"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Cached"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Pick"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.GenericArity"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.NormalizeTypeLeaf"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Pick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function PickType(const ATypeText: string; const AUses: TArray<string>; out ACand: TLibCand;
@@ -415,14 +415,14 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/4 (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.DefaultProperties (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.GenericMemberText (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Index.LibraryOracle.TLibraryOracle.Key, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.DeclaringMember/4 (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.ImplicitRootMember (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BoundRoutineForms (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.DefaultProperties (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.FindTypeRow (DRagLint.Index.LibraryOracle.pas) (+5 more)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Key, DRagLint.Index.LibraryOracle.Lookup.WithPlainNames, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Reads: FKids, FStores</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Key"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Key"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.WithPlainNames"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Kids(AStore: Integer; AId: Int64): TArray<TSymbol>;
@@ -433,14 +433,14 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.CandProvesAbsent (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Collect (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.GenericMemberText (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, DRagLint.Index.LibraryOracle.TLibraryOracle.Key, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.ImplicitRootMember (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisitLinks (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.AncestorRows (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.CandProvesAbsent (DRagLint.Index.LibraryOracle.pas) (+1 more)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Key, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Reads: FAncestors, FStores</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Key"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Key"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Ancestors(AStore: Integer; AId: Int64): TArray<TTypeAncestor>;
@@ -452,14 +452,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.CandProvesAbsent (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IndexDefaultTarget (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.RoutineResultText (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/4</para>
+    /// <para>Calls: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.DeclaringMember/4</para>
     /// <para>Overload 1 of 2</para>
     /// <para>Directives: overload</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.DeclaringMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol): Boolean; overload;
@@ -476,16 +476,17 @@ type
     /// ImplicitRootMember(ACand, AName, AHit, AHitStore).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBareRead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/3 (DRagLint.Index.LibraryOracle.pas) (+2 more)</para>
-    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember, DRagLint.Index.LibraryOracle.TLibraryOracle.Kids, DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks, System.SysUtils.SameText/2</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.DeclaringMember/3 (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBareRead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas) (+5 more)</para>
+    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.ImplicitRootMember, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Kids, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisitLinks, System.StrUtils.ContainsText, System.SysUtils.SameText/2</para>
     /// <para>Overload 2 of 2</para>
+    /// <para>Reads: FSiteUses, FOverlay</para>
     /// <para>Mutates: AHit (out), AHitStore (out)</para>
     /// <para>Directives: overload</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Kids"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.ImplicitRootMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Kids"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisitLinks"/>
+    /// <seealso cref="System.StrUtils.ContainsText"/>
     /// <seealso cref="System.SysUtils.SameText"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol;
@@ -503,11 +504,11 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Collect (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.CopyRows (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.HelperCands (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.LibraryOracle.TLibraryOracle.Key, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.CopyRows (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisitLinks (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.HelperCands (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Key, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FOverlay, FStores, FAdmits, FShadow</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Key"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Key"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
@@ -522,12 +523,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBareRead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IndexDefaultTarget (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.MemberOf (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Reads: FOverlay   Writes: FLastLocalId</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
+    /// <para>Reads: FOverlay   Writes: FLastHit, FLastHitStore, FLastHitIds, FLastLocalId</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.CopyCand"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure NoteLocal(AStore: Integer; const AHit: TSymbol);
@@ -536,14 +537,13 @@ type
     /// <returns><!-- drag-lint:auto type -->TArray&lt;TLibCand&gt;</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel.Decide (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas) (+5 more)</para>
-    /// <para>Calls: DRagLint.Index.LibraryOracle.InUses</para>
-    /// <para>Directives: static</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.InUses"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.IsDynArrayType (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.NamesVisibleType (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.UnitRoutine (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.UnitValue (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember (DRagLint.Index.LibraryOracle.pas) (+6 more)</para>
+    /// <para>Calls: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Seen</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Seen"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function VisibleOf(const ACands: TArray<TLibCand>; const AUses: TArray<string>): TArray<TLibCand>;
@@ -558,14 +558,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.EndsWith/1</para>
-    /// <para>Reads: FRoutines</para>
+    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisibleOf, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.EndsWith/1</para>
+    /// <para>Reads: FRoutines, FLastHit   Writes: FLastHit, FLastHitIds, FLastHitStore</para>
     /// <para>Mutates: AQName (out)</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Cached"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisibleOf"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="System.SysUtils.TStringHelper.EndsWith"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UnitRoutine(const AChain, AMember: string; const AUses: TArray<string>; out AQName: string): Integer;
@@ -594,16 +594,16 @@ type
     /// <returns><!-- drag-lint:auto type -->TArray&lt;TOracleLink&gt;</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/4 (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.DefaultProperties (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: DRagLint.Index.LibraryOracle.IsRootAncestorName, DRagLint.Index.LibraryOracle.TLibraryOracle.Admits, DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors, DRagLint.Index.LibraryOracle.TLibraryOracle.CopyCand, DRagLint.Index.LibraryOracle.TLibraryOracle.CopyRows, DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses, DRagLint.Index.LibraryOracle.TLibraryOracle.PickType, DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks, DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks.AddLink, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.DeclaringMember/4 (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisitLinks (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.DefaultProperties (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: DRagLint.Index.LibraryOracle.Lookup.IsRootAncestorName, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.CopyCand, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.CopyRows, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.LibraryUses, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.PickType, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisitLinks, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisitLinks.AddLink, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>Complexity: 20 (cyclomatic, outer body), 73 lines (full implementation)</para>
     /// <para>Reads: FOverlay, FDeclUses   Writes: FDeclUses</para>
     /// <para>Recursive</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.IsRootAncestorName"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.CopyCand"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.CopyRows"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.IsRootAncestorName"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.CopyCand"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.CopyRows"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function VisitLinks(const ACand: TLibCand; ADepth: Integer): TArray<TOracleLink>;
@@ -619,28 +619,28 @@ type
     /// <param name="AStores">The open extra stores; the oracle does not own them.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.CallGraph.DoFindCallees (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Create (DRagLint.Lint.OpaqueToAnalysis.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+    /// <para>Called from: DRagLint.CLI.CallGraph.DoFindCallees (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.OtherVerbs.DoContext (DRagLint.CLI.OtherVerbs.pas), DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Create (DRagLint.Lint.OpaqueToAnalysis.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
-    /// <para>Writes: FStores, FTypes, FValues, FRoutines, FKids, FAncestors, FStems, FFileUses (+8 more)</para>
+    /// <para>Writes: FStores, FTypes, FValues, FRoutines, FKids, FAncestors, FStems, FFileUses (+9 more)</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStores: TArray<ISymbolStore>);
     /// <summary>Frees the caches; the stores are the caller's.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FWideTypes, FCopies, FAdmits, FShadow, FAliases, FHelperTypes, FHelperMembers, FFileUses (+6 more)</para>
+    /// <para>Reads: FGenMemo, FUnitNames, FWideTypes, FCopies, FAdmits, FShadow, FAliases, FHelperTypes (+8 more)</para>
     /// <para>Directives: override</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Collect"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.CopyCand"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -659,14 +659,14 @@ type
     /// Call once, right after Create and before the first bind; a second call is ignored, and so
     /// is a call on an oracle with no library store (Length(stores) = 0 stays "no-store").
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.CallGraph.DoFindCallees (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Create (DRagLint.Lint.OpaqueToAnalysis.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+    /// <para>Called from: DRagLint.CLI.CallGraph.DoFindCallees (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.OtherVerbs.DoContext (DRagLint.CLI.OtherVerbs.pas), DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Create (DRagLint.Lint.OpaqueToAnalysis.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetProjectCopies, DRagLint.Core.Interfaces.ISymbolStore.HasProjectCopies, System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FOverlay, FStores, FShadow   Writes: FOverlay, FStores</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetProjectCopies"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.HasProjectCopies"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure SetShadow(const AProjectStore: ISymbolStore);
@@ -694,15 +694,15 @@ type
     /// <returns>Whether the compiler can reach AStem from AUses.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindTypeName.Admissible (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Pick (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: Copy, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Reaches (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Seen (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.HelpersInScope (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeName.Admissible (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: Copy, DRagLint.Index.LibraryOracle.Lookup.EndsWithUnit, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.StartsWith/1</para>
     /// <para>Returns: False</para>
     /// <para>Reads: FNamespaces</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.EndsWithUnit"/>
     /// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
-    /// <seealso cref="System.SysUtils.TStringHelper.EndsWith"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Ancestors"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ScopeVisible(const AStem: string; const AUses: TArray<string>): Boolean;
@@ -756,9 +756,10 @@ function NormalizeTypeLeaf(const ATypeText: string): string;  // dl:ok duplicate
 /// its own floor list.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LibraryProvesAbsent (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.SurfaceComplete (DRagLint.Index.CallResolver.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.CandProvesAbsent (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks (DRagLint.Index.LibraryOracle.pas)</para>
+/// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.IsDataField (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.LibraryProvesAbsent (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.LibraryOracle.IsRootAncestorName (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.ImplicitRootMember (DRagLint.Index.LibraryOracle.Lookup.pas), DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.VisitLinks (DRagLint.Index.LibraryOracle.Lookup.pas) (+2 more)</para>
 /// <para>Calls: Copy, System.SysUtils.LastDelimiter, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: (N = 'tobject') or (N = 'iinterface') or (N = 'iunknown')</para>
+/// <para>Effect-free (proven)</para>
 /// <seealso cref="System.SysUtils.LastDelimiter"/>
 /// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->

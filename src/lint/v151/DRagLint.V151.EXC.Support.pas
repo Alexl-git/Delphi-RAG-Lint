@@ -621,12 +621,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckProc (DRagLint.V151.EXC.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.NodeStr, DRagLint.V151.EXC.Support.TExcRun.ScanWrongMethod, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.V151.EXC.Support.TExcRun.NodeStr, DRagLint.V151.EXC.Support.TExcRun.ScanWrongMethod, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.NodeStr"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.ScanWrongMethod"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
-    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.AncestorMember"/>
-    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.BodyStatements"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckWrongMethod(const ADef: TTSNode; const AInfo: TExcMethodInfo);
@@ -654,14 +654,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckProc (DRagLint.V151.EXC.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.BodyStatements, DRagLint.V151.EXC.Support.TExcRun.ContainsIdent, DRagLint.V151.EXC.Support.TExcRun.ContainsNode, DRagLint.V151.EXC.Support.TExcRun.ContainsResultAssign, DRagLint.V151.EXC.Support.TExcRun.EmitAt, System.StrUtils.StartsText, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.UpperCase/1, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.V151.EXC.Support.TExcRun.BodyStatements, DRagLint.V151.EXC.Support.TExcRun.ContainsIdent, DRagLint.V151.EXC.Support.TExcRun.ContainsNode, DRagLint.V151.EXC.Support.TExcRun.ContainsResultAssign, DRagLint.V151.EXC.Support.TExcRun.EmitAt, System.StrUtils.StartsText, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.UpperCase/1, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Complexity: 18 (cyclomatic, outer body), 32 lines (full implementation)</para>
     /// <para>Reads: FSrc</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.BodyStatements"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.ContainsIdent"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.ContainsNode"/>
-    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.ContainsResultAssign"/>
-    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.EmitAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckMessageHandler(const ADef: TTSNode; const AInfo: TExcMethodInfo);

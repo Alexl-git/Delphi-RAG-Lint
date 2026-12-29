@@ -103,14 +103,14 @@ function ReadSourceText(const APath: string): string;
 /// before the read, or handles EKeyNotFoundException / EListError. A write target (Dict[Key] := ...) is not a read.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile (DRagLint.V151.RTLCOLL.pas)</para>
-/// <para>Calls: Copy, DRagLint.V151.RTLCOLL.Support.BaseTypeName, DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.KeyIsRegistered, DRagLint.V151.RTLCOLL.Support.MatchClose, DRagLint.V151.RTLCOLL.Support.NameMatches, DRagLint.V151.RTLCOLL.Support.TScan.Body, DRagLint.V151.RTLCOLL.Support.TScan.Create, DRagLint.V151.RTLCOLL.Support.TScan.Qualifies (+16 more)</para>
+/// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Matches/1, DRagLint.V151.RTLCOLL.Support.BaseTypeName, DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.KeyIsRegistered, DRagLint.V151.RTLCOLL.Support.MatchClose, DRagLint.V151.RTLCOLL.Support.NameMatches (+19 more)</para>
 /// <para>Returns: nil</para>
 /// <para>Complexity: 23 (cyclomatic, outer body), 65 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.BaseTypeName"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Esc"/>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.Hit"/>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.KeyIsRegistered"/>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.MatchClose"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindDictionaryGetWithoutCheck(const AMasked: string): TArray<TRtlCollHit>;
@@ -125,14 +125,14 @@ function FindDictionaryGetWithoutCheck(const AMasked: string): TArray<TRtlCollHi
 /// routine, and for a local that is freed in the routine.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile (DRagLint.V151.RTLCOLL.pas)</para>
-/// <para>Calls: DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.IsFreshCreateExpr, DRagLint.V151.RTLCOLL.Support.IsUnownedList, DRagLint.V151.RTLCOLL.Support.SplitArgs, DRagLint.V151.RTLCOLL.Support.TScan.Body, DRagLint.V151.RTLCOLL.Support.TScan.Create, DRagLint.V151.RTLCOLL.Support.TScan.RangeIndex, System.StrUtils.ContainsText, System.SysUtils.SameText/2</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Matches/1, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.IsFreshCreateExpr, DRagLint.V151.RTLCOLL.Support.IsUnownedList, DRagLint.V151.RTLCOLL.Support.SplitArgs, DRagLint.V151.RTLCOLL.Support.TScan.Body, DRagLint.V151.RTLCOLL.Support.TScan.Create, DRagLint.V151.RTLCOLL.Support.TScan.RangeIndex, System.StrUtils.ContainsText, System.SysUtils.SameText/2</para>
 /// <para>Returns: nil</para>
-/// <para>Complexity: 12 (cyclomatic, outer body), 45 lines (full implementation)</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 47 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Esc"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Hit"/>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.IsFreshCreateExpr"/>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.IsUnownedList"/>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.SplitArgs"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindStringListObjectsLeak(const AMasked: string): TArray<TRtlCollHit>;
@@ -145,14 +145,14 @@ function FindStringListObjectsLeak(const AMasked: string): TArray<TRtlCollHit>;
 /// or wraps it in a with statement.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile (DRagLint.V151.RTLCOLL.pas)</para>
-/// <para>Calls: DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.TScan.Create, DRagLint.V151.RTLCOLL.Support.TScan.CreatedIn, DRagLint.V151.RTLCOLL.Support.TScan.Qualifies, DRagLint.V151.RTLCOLL.Support.TScan.RangeIndex, DRagLint.V151.RTLCOLL.Support.TScan.ScopeText, System.StrUtils.ContainsText, System.StrUtils.StartsText</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Matches/1, DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.TScan.Create, DRagLint.V151.RTLCOLL.Support.TScan.CreatedIn, DRagLint.V151.RTLCOLL.Support.TScan.Qualifies, DRagLint.V151.RTLCOLL.Support.TScan.RangeIndex, DRagLint.V151.RTLCOLL.Support.TScan.ScopeText, System.StrUtils.ContainsText, System.StrUtils.StartsText</para>
 /// <para>Returns: nil</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 28 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Esc"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Hit"/>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.TScan.Create"/>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.TScan.CreatedIn"/>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.TScan.Qualifies"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindStringListUnsorted(const AMasked: string): TArray<TRtlCollHit>;
@@ -163,12 +163,12 @@ function FindStringListUnsorted(const AMasked: string): TArray<TRtlCollHit>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile (DRagLint.V151.RTLCOLL.pas)</para>
-/// <para>Calls: Copy, DRagLint.V151.RTLCOLL.Support.DeclaresNull, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.PointsToVariant, System.StrUtils.ContainsText, System.SysUtils.TrimRight, System.SysUtils.TStringHelper.EndsWith/1</para>
+/// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.Matches/1, DRagLint.V151.RTLCOLL.Support.DeclaresNull, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.PointsToVariant, System.StrUtils.ContainsText, System.SysUtils.TrimRight, System.SysUtils.TStringHelper.EndsWith/1</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.DeclaresNull"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Hit"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.PointsToVariant"/>
-/// <seealso cref="System.StrUtils.ContainsText"/>
-/// <seealso cref="System.SysUtils.TrimRight"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindNullCompare(const AMasked: string): TArray<TRtlCollHit>;
@@ -180,14 +180,14 @@ function FindNullCompare(const AMasked: string): TArray<TRtlCollHit>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile (DRagLint.V151.RTLCOLL.pas)</para>
-/// <para>Calls: Copy, DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.RunsBefore, DRagLint.V151.RTLCOLL.Support.Slice, DRagLint.V151.RTLCOLL.Support.SplitRoutines, System.StrUtils.ContainsText</para>
+/// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/1, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Match/2, DRagLint.Core.DelphiName.TNameRegEx.Matches/1, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.Core.DelphiName.TNameRegEx.Replace/4, DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.RunsBefore, DRagLint.V151.RTLCOLL.Support.Slice, DRagLint.V151.RTLCOLL.Support.SplitRoutines, System.StrUtils.ContainsText</para>
 /// <para>Returns: nil</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 43 lines (full implementation)</para>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.Esc"/>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.Hit"/>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.RunsBefore"/>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.Slice"/>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.SplitRoutines"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Replace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindRegistryHklmWrite(const AMasked: string): TArray<TRtlCollHit>;
@@ -198,8 +198,11 @@ function FindRegistryHklmWrite(const AMasked: string): TArray<TRtlCollHit>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckProject (DRagLint.V151.RTLCOLL.pas)</para>
-/// <para>Calls: Copy, DRagLint.V151.RTLCOLL.Support.InSet, System.StrUtils.ContainsText</para>
+/// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.Match/3, DRagLint.Core.DelphiName.TNameRegEx.Matches/1, DRagLint.V151.RTLCOLL.Support.InSet, System.StrUtils.ContainsText</para>
 /// <para>Returns: -1; M.Index - 1</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.InSet"/>
 /// <seealso cref="System.StrUtils.ContainsText"/>
 /// <!-- drag-lint:auto END -->
@@ -212,6 +215,8 @@ function FindFirstRandomCall(const AMasked: string): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckProject (DRagLint.V151.RTLCOLL.pas)</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SeedsRandom(const AMasked: string): Boolean;
@@ -224,12 +229,12 @@ function SeedsRandom(const AMasked: string): Boolean;
 /// so an age computation against a stored timestamp stays silent.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile (DRagLint.V151.RTLCOLL.pas)</para>
-/// <para>Calls: DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.Slice, DRagLint.V151.RTLCOLL.Support.SplitRoutines, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.StrUtils.ContainsText, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.Matches/1, DRagLint.Core.DelphiName.TNameRegEx.Matches/2, DRagLint.V151.RTLCOLL.Support.Esc, DRagLint.V151.RTLCOLL.Support.Hit, DRagLint.V151.RTLCOLL.Support.Slice, DRagLint.V151.RTLCOLL.Support.SplitRoutines, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0 (+6 more)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Esc"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Hit"/>
 /// <seealso cref="DRagLint.V151.RTLCOLL.Support.Slice"/>
-/// <seealso cref="DRagLint.V151.RTLCOLL.Support.SplitRoutines"/>
-/// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindNowForElapsedTime(const AMasked: string): TArray<TRtlCollHit>;

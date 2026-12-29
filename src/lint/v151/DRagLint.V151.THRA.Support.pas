@@ -620,8 +620,8 @@ procedure ThrCheckQueueNilInPackage(const AScan: TThrScan; const APath: string; 
 /// -----------
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.THRA.TV151THRARules.CheckFile (DRagLint.V151.THRA.pas)</para>
-/// <para>Calls: DRagLint.V151.THRA.Support.ThrCheckFreeAndNilOnFreeOnTerminate.LocalOfFotClass, DRagLint.V151.THRA.Support.ThrFinding, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.Routines, DRagLint.V151.THRA.Support.TThrScan.Tok, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.Format/2</para>
-/// <para>Complexity: 40 (cyclomatic, outer body), 84 lines (full implementation)</para>
+/// <para>Calls: DRagLint.V151.THRA.Support.ThrCheckFreeAndNilOnFreeOnTerminate.LocalOfFotClass, DRagLint.V151.THRA.Support.ThrFinding, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.Routines, DRagLint.V151.THRA.Support.TThrScan.Tok, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.Format/2</para>
+/// <para>Complexity: 39 (cyclomatic, outer body), 84 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.THRA.Support.ThrCheckFreeAndNilOnFreeOnTerminate.LocalOfFotClass"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.ThrFinding"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.L"/>
