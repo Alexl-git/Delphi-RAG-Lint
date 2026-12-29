@@ -2,7 +2,7 @@ program Exporter;
 
 {$APPTYPE CONSOLE}
 
-procedure ExportOne; // HIT
+procedure ExportOne;
 begin
   Writeln('one');
 end;
