@@ -2551,7 +2551,7 @@ begin
   end;
 end;
 
-procedure TProver.ScanFile(pFileId: Int64; const pPath: string);  // dl:ok cyclomatic-complexity@4c42 -- measured 33 (max 30); one dispatch routine over node kinds, a split is a refactor outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+procedure TProver.ScanFile(pFileId: Int64; const pPath: string);  // dl:ok cyclomatic-complexity@2a54 -- REVIEWED 2026-12-29 INDEX313: measured 42 (max 30); one dispatch routine over node kinds, a split is a refactor outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
 var
   Text: string;
 begin
