@@ -6,8 +6,10 @@ for it to remove dead code with a guarantee against breaking a live caller.
 ## Running it from the CLI
 
 ```
-drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db>
+drag-lint safe-delete --name <QName> [--json] [--apply|--no-backup] --db <db>
 ```
+
+`--apply --json` writes and answers with one `drag-lint/apply-result/1` document: `applied`, `edits`, `files`, or `applied: false` with the reason in `refused` and exit code 1 or 2 ([JSON output](JSON-Output.md)). Without `--apply`, `--json` lists the edits. (2.12)
 
 `--name` is the qualified symbol name to delete. `--db` is required (not
 bracketed in the usage line). Without `--apply` the lines that would be deleted

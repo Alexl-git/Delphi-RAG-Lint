@@ -125,6 +125,188 @@ const
     'heir-array-beside-library=Bags 25 Put Bags.TBag.Put 10',
     'heir-library-interface=Bags 26 Put Bags.TBag.Put 11'];
 
+  { a property with an index beside a value that takes one; each target is what the compiler chose (Delphi 13, both platforms).
+    A row with open- in its id: the property is a library's, its index is not read there }
+  CT_SLOTS: TArray<string> = [
+    'slot-property=Slots 164 Put Slots.TOut.Put 57',
+    'slot-property-sum=Slots 165 Put Slots.TOut.Put 57',
+    'slot-default=Slots 166 Put Slots.TOut.Put 57',
+    'slot-own=Slots 167 Put Slots.TOut.Put 57',
+    'slot-self=Slots 168 Put Slots.TOut.Put 57',
+    'slot-self-default=Slots 169 Put Slots.TOut.Put 57',
+    'slot-chain=Slots 170 Put Slots.TOut.Put 57',
+    'slot-behind-function=Slots 171 Put Slots.TOut.Put 57',
+    'slot-default-of-result=Slots 172 Put Slots.TOut.Put 57',
+    'slot-then-character=Slots 174 Put Slots.TOut.Put 58',
+    'slot-default-then-character=Slots 175 Put Slots.TOut.Put 58',
+    'slot-two-indexes=Slots 176 Put Slots.TOut.Put 57',
+    'slot-two-indexes-own=Slots 177 Put Slots.TOut.Put 57',
+    'slot-two-indexes-then-character=Slots 178 Put Slots.TOut.Put 58',
+    'slot-class-property=Slots 179 Put Slots.TOut.Put 57',
+    'slot-class-property-own=Slots 180 Put Slots.TOut.Put 57',
+    'slot-class-property-of-value=Slots 181 Put Slots.TOut.Put 57',
+    'slot-list=Slots 182 Put Slots.TOut.Put 60',
+    'slot-list-own=Slots 183 Put Slots.TOut.Put 60',
+    'slot-list-element=Slots 184 Put Slots.TOut.Put 57',
+    'slot-list-character=Slots 185 Put Slots.TOut.Put 58',
+    'slot-mark=Slots 186 Put Slots.TOut.Put 58',
+    'slot-number=Slots 187 Put Slots.TOut.Put 59',
+    'slot-record=Slots 192 Put Slots.TOut.Put 57',
+    'slot-record-default=Slots 193 Put Slots.TOut.Put 57',
+    'slot-pointer=Slots 194 Put Slots.TOut.Put 57',
+    'slot-element=Slots 196 Put Slots.TOut.Put 57',
+    'slot-element-default=Slots 197 Put Slots.TOut.Put 57',
+    'slot-hard-cast=Slots 199 Put Slots.TOut.Put 57',
+    'character-parameter=Slots 200 Put Slots.TOut.Put 58',
+    'character-field=Slots 201 Put Slots.TOut.Put 58',
+    'character-field-of-value=Slots 202 Put Slots.TOut.Put 58',
+    'character-plain-property=Slots 203 Put Slots.TOut.Put 58',
+    'character-plain-property-of-value=Slots 204 Put Slots.TOut.Put 58',
+    'character-of-result=Slots 205 Put Slots.TOut.Put 58',
+    'character-of-call=Slots 206 Put Slots.TOut.Put 58',
+    'character-of-own-result=Slots 207 Put Slots.TOut.Put 58',
+    'character-record-field=Slots 208 Put Slots.TOut.Put 58',
+    'element-field=Slots 211 Put Slots.TOut.Put 57',
+    'element-field-of-value=Slots 212 Put Slots.TOut.Put 57',
+    'element-character=Slots 213 Put Slots.TOut.Put 58',
+    'element-character-comma=Slots 214 Put Slots.TOut.Put 58',
+    'element-fixed=Slots 215 Put Slots.TOut.Put 57',
+    'element-fixed-character=Slots 216 Put Slots.TOut.Put 58',
+    'grid-cell=Slots 217 Put Slots.TOut.Put 57',
+    'grid-cell-twice=Slots 218 Put Slots.TOut.Put 57',
+    'nest-cell=Slots 220 Put Slots.TOut.Put 57',
+    'nest-cell-twice=Slots 221 Put Slots.TOut.Put 57',
+    'pointer-element=Slots 224 Put Slots.TOut.Put 57',
+    'element-unit=Slots 227 Put Slots.TOut.Put 57',
+    'element-unit-character=Slots 228 Put Slots.TOut.Put 58',
+    'with-slot=Slots 231 Put Slots.TOut.Put 57',
+    'with-two-indexes=Slots 233 Put Slots.TOut.Put 57',
+    'with-list=Slots 234 Put Slots.TOut.Put 60',
+    'with-element=Slots 235 Put Slots.TOut.Put 57',
+    'with-record-slot=Slots 239 Put Slots.TOut.Put 57',
+    'slot-interface=Slots 247 Put Slots.TOut.Put 57',
+    'open-shelf-with=Readers 42 Put Readers.TReader.Put 11 ?'];
+
+  { a method that a nearer class declares again, with the type parameter filled in or under another name of the type; numbers
+    of SizeOf and Length; a helper beside its type; a call by inherited alone; the element of an array of an own type. Targets as the compiler chose; open- where the platforms
+    differ or the choice is not proven }
+  CT_AGAIN: TArray<string> = [
+    'inherited-named-of-constructor=Boxes 132 Create Boxes.TOwned.Create 33',
+    'inherited-named-beside-class-destructor=Boxes 137 Destroy Boxes.TOwned.Destroy 34',
+    'char-both=Boxes 190 Swap Boxes.TText.Swap 49',
+    'open-char-beside-unread=Boxes 191 Swap Boxes.TText.Swap 49 ?',
+    'inherited-beside-class-constructor=Boxes 152 Create Boxes.TOwned.Create 33',
+    'inherited-alone-destroy=Boxes 157 Destroy Boxes.TOwned.Destroy 34',
+    'sum-fixed-array=Sums 113 Put Sums.TOut.Put 11',
+    'sum-fixed-array-element=Sums 114 Put Sums.TOut.Put 8',
+    'sum-of-bytes=Sums 115 Pair Sums.TOut.Pair 14',
+    'sum-of-word=Sums 116 Pair Sums.TOut.Pair 14',
+    'sum-behind-literal=Sums 117 Pair Sums.TOut.Pair 14',
+    'sum-none=Sums 118 Pair Sums.TOut.Pair 12',
+    'open-sum-unsigned=Sums 119 Half Sums.TOut.Half 17 ?',
+    'sum-size-and-cardinal=Sums 120 Least Sums.TOut.Least 19',
+    'sum-cardinal-and-size=Sums 121 Least Sums.TOut.Least 19',
+    'sum-size-and-integer=Sums 122 Least Sums.TOut.Least 20',
+    'sum-size-and-int64=Sums 123 Least Sums.TOut.Least 19',
+    'open-sum-word-and-size=Sums 124 Least Sums.TOut.Least 19 ?',
+    'inherited-alone-of-constructor=Boxes 167 Create Boxes.TMiddle.Create 26',
+    'inherited-alone=Boxes 172 Go Boxes.TMiddle.Go 27',
+    'helper-of-named-twice=Boxes 186 Create Boxes.TBoxHelper.Create 19',
+    'helper-before-own=Boxes 187 Create Boxes.TBoxHelper.Create 17',
+    'helper-before-own-same=Boxes 188 Create Boxes.TBoxHelper.Create 18',
+    'helper-has-none=Boxes 189 Create Boxes.TBox.Create 14',
+    'array-of-inline-variable=Pieces 34 Take Pieces.Take 8',
+    'array-of-variable=Pieces 35 Take Pieces.Take 8',
+    'array-class-by-unit=Pieces 36 Take Pieces.Take 9',
+    'kind-function-named-as-class=Kinds 118 Put Kinds.TOut.Put 22',
+    'kind-function-of-self=Kinds 119 Put Kinds.TOut.Put 22',
+    'kind-field=Kinds 120 Put Kinds.TOut.Put 26',
+    'kind-self=Kinds 121 Put Kinds.TOut.Put 24',
+    'kind-class-type=Kinds 122 Put Kinds.TOut.Put 22 ?',
+    'kind-conditional-constant-list=Kinds 139 All Kinds.TOut.All 28',
+    'kind-constant-list=Kinds 140 All Kinds.TOut.All 28',
+    'kind-marks=Kinds 141 All Kinds.TOut.All 28',
+    'kind-marks-literal-first=Kinds 142 All Kinds.TOut.All 28',
+    'kind-mark-and-text=Kinds 143 All Kinds.TOut.All 27',
+    'kind-mark-and-variable=Kinds 144 All Kinds.TOut.All 27',
+    'kind-conditional-constant=Kinds 145 Put Kinds.TOut.Put 23',
+    'open-kind-conditional-constant=Kinds 146 Put Kinds.TOut.Put 22',
+    'kind-choice-literal-and-mark=Kinds 147 Put Kinds.TOut.Put 23',
+    'kind-choice-literal-and-cast=Kinds 148 Put Kinds.TOut.Put 23',
+    'kind-choice-character-and-literal=Kinds 149 Put Kinds.TOut.Put 23',
+    'kind-choice-literals=Kinds 150 Put Kinds.TOut.Put 23',
+    'kind-choice-literal-and-text=Kinds 151 Put Kinds.TOut.Put 22',
+    'kind-choice-mark-and-text=Kinds 152 Put Kinds.TOut.Put 22',
+    'kind-created-by-reference=Kinds 153 Use Kinds.TOut.Use 29',
+    'kind-loaded-by-reference=Kinds 154 Use Kinds.TOut.Use 29',
+    'kind-created=Kinds 155 Use Kinds.TOut.Use 29',
+    'kind-created-by-reference-object=Kinds 156 Put Kinds.TOut.Put 24',
+    'kind-reference=Kinds 157 Put Kinds.TOut.Put 25',
+    'kind-class-name=Kinds 158 Put Kinds.TOut.Put 25',
+    'kind-constant-named-create=Kinds 159 Put Kinds.TOut.Put 22',
+    'kind-class-constant=Kinds 160 Put Kinds.TOut.Put 22',
+    'face-self-nearer-class=Faces 132 Create Faces.TNear.Create 31',
+    'face-self-nearer-class-two=Faces 133 Create Faces.TNear.Create 32',
+    'self-of-class-method=Faces 138 Item Faces.TOut.Item 50',
+    'self-of-class-method-own=Faces 139 Own Faces.TOut.Own 53',
+    'self-of-class-method-nested=Faces 146 Item Faces.TOut.Item 50',
+    'self-of-method=Faces 155 Item Faces.TOut.Item 49',
+    'self-of-method-own=Faces 156 Own Faces.TOut.Own 52',
+    'face-ancestor-listed-first=Faces 180 Put Faces.TOut.Put 45',
+    'face-ancestor-listed-last=Faces 181 Put Faces.TOut.Put 45',
+    'face-one-listed=Faces 182 Put Faces.TOut.Put 45',
+    'face-ancestor-listed-again=Faces 183 Put Faces.TOut.Put 45',
+    'face-only-ancestor-listed=Faces 184 Put Faces.TOut.Put 44',
+    'face-three=Faces 185 Three Faces.TOut.Three 48',
+    'face-other=Faces 186 Put Faces.TOut.Put 44 ?',
+    'again-inside=Again 113 Drop Again.TPieces.Drop 21',
+    'again-inside-override=Again 114 Code Again.TPieces.Code 22',
+    'again-inside-self=Again 115 Drop Again.TPieces.Drop 21',
+    'again-inside-generic=Again 125 Drop Again.TPairs.Drop 29',
+    'again-generic=Again 185 Drop Again.TPieces.Drop 21',
+    'again-generic-override=Again 186 Code Again.TPieces.Code 22',
+    'again-generic-array=Again 187 Many Again.TPieces.Many 23',
+    'again-generic-beside-object=Again 188 Find Again.TPieces.Find 24',
+    'again-other-name=Again 189 Pick Again.TPieces.Pick 25',
+    'again-other-name-literal=Again 190 Pick Again.TPieces.Pick 25',
+    'again-generic-heir=Again 191 Drop Again.TPairs.Drop 29',
+    'again-override-other-name=Again 192 Size Again.TSecond.Size 40',
+    'again-override-text=Again 193 Size Again.TFirst.Size 34',
+    'again-const=Again 194 Mark Again.TSecond.Mark 41',
+    'again-const-literal=Again 195 Mark Again.TSecond.Mark 41',
+    'again-const-text=Again 196 Mark Again.TFirst.Mark 36',
+    'open-own-type-integer=Again 197 Kind Again.TSecond.Kind 42 ?',
+    'open-own-type=Again 198 Kind Again.TSecond.Kind 42 ?',
+    'number-times-size=Numbers 136 One Numbers.TSum.One 12',
+    'number-size-times=Numbers 137 One Numbers.TSum.One 12',
+    'number-fixed-length=Numbers 138 One Numbers.TSum.One 12',
+    'number-fixed-length-less=Numbers 139 One Numbers.TSum.One 12',
+    'number-length-times-size=Numbers 140 One Numbers.TSum.One 12',
+    'open-number-native=Numbers 141 One Numbers.TSum.One 12 ?',
+    'number-size-and-cardinal=Numbers 142 Two Numbers.TSum.Two 16',
+    'number-length-and-fixed=Numbers 143 Two Numbers.TSum.Two 15',
+    'number-cardinal-and-size=Numbers 144 Two Numbers.TSum.Two 16',
+    'number-size-and-integer=Numbers 145 Two Numbers.TSum.Two 15',
+    'number-native-times=Numbers 146 Room Numbers.TSum.Room 17',
+    'number-native-and-integer=Numbers 147 Room Numbers.TSum.Room 17',
+    'number-length-beside-arrays=Numbers 148 Check Numbers.TSum.Check 20',
+    'open-number-bytes-beside-generic=Numbers 149 Check Numbers.TSum.Check 19 ?',
+    'number-size-unsigned=Numbers 150 Sign Numbers.TSum.Sign 22',
+    'number-times-size-unsigned=Numbers 151 Sign Numbers.TSum.Sign 23',
+    'open-number-narrow-unsigned=Numbers 152 Sign Numbers.TSum.Sign 22 ?',
+    'open-number-below-zero=Numbers 153 Sign Numbers.TSum.Sign 22 ?',
+    'date-routine-named-as-type=Numbers 154 Day Numbers.TSum.Day 26',
+    'date-result=Numbers 155 Day Numbers.TSum.Day 26',
+    'date-variable=Numbers 156 Day Numbers.TSum.Day 26',
+    'cell-own-type=Cells 22 FCells element Cells.TCell',
+    'cell-own-type-of-list=Cells 23 FMore element Cells.TCell',
+    'cell-other-name=Cells 24 FRooms element Cells.TRoom'];
+
+  { the index of a library: System itself declares TDateTime there }
+  CT_DATES: TArray<string> = [
+    'date-of-system-result=Days 33 Put Days.TDays.Put 9',
+    'date-of-system-variable=Days 34 Put Days.TDays.Put 9'];
+
 function IdsOf(const ARows: TArray<string>): TArray<string>;
 begin
   Result:= nil;
@@ -145,7 +327,9 @@ begin
   var Answer: string:= AFx.Run(['sql', '--db', AFx.P(AFolder + '.sqlite'), '--limit', '0', '--query',
     'SELECT ''['' || replace(replace(f.path, ''' + AFx.P(AFolder) + '\'', ''''), ''.pas'', '''') || '' '' || r.start_line || '' '' || r.name_text || '' '' || ' +
     'COALESCE(s.qualified_name, r.external_target, ''-'') || '' '' || COALESCE(s.start_line, 0) || CASE c.confidence WHEN ''ambiguous'' THEN '' ?'' ELSE '''' END || '']'' AS r ' +
-    'FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN call_edges c ON c.ref_id = r.id LEFT JOIN symbols s ON s.id = COALESCE(c.target_symbol_id, r.symbol_id)']).Out;
+    'FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN call_edges c ON c.ref_id = r.id LEFT JOIN symbols s ON s.id = COALESCE(c.target_symbol_id, r.symbol_id) ' +
+    'UNION ALL SELECT ''['' || replace(replace(f.path, ''' + AFx.P(AFolder) + '\'', ''''), ''.pas'', '''') || '' '' || r.start_line || '' '' || r.name_text || '' element '' || t.type_qname || '']'' ' +
+    'FROM ref_subscript_types t JOIN refs r ON r.id = t.ref_id JOIN files f ON f.id = r.file_id']).Out;
   for var Row: string in ARows do
   begin
     var Parts: TArray<string>:= Row.Split(['='], 2);
@@ -163,6 +347,10 @@ begin
     CheckFolder(Fx, 'steps', CT_STEPS);
     Fx.CopyFixture(FIXTURES + 'heirs' + LIBRARY_FOLDER, 'heirs' + LIBRARY_FOLDER);
     CheckFolder(Fx, 'heirs', CT_HEIRS);
+    Fx.CopyFixture(FIXTURES + 'slots' + LIBRARY_FOLDER, 'slots' + LIBRARY_FOLDER);
+    CheckFolder(Fx, 'slots', CT_SLOTS);
+    CheckFolder(Fx, 'again', CT_AGAIN);
+    CheckFolder(Fx, 'dates', CT_DATES);
   finally
     Fx.Free;
   end;
@@ -179,7 +367,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED + CT_CHOICE + CT_VALUES + CT_STEPS + CT_HEIRS));
+  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED + CT_CHOICE + CT_VALUES + CT_STEPS + CT_HEIRS + CT_SLOTS + CT_AGAIN + CT_DATES));
   TDUnitX.RegisterTestFixture(TDLTV312linksCallsTest);
 
 end.

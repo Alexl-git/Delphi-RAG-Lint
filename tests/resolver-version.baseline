@@ -876,7 +876,9 @@
 # 2026-12-26 INT28 hash-only re-pin, 2.8.0 not released: AncestorScope opens the source through TSourceFile (retry, report) instead of TFile; the text read is the same.
 # 2026-12-26 INT29 hash-only re-pin, 2.9.0 not released: child names compared in place (speed), same edges and references.
 # 2.10.0 hash only: the slice of ParamModeAt reaches to the next routine, over a class that got one more method (IsIntrinsicWrite); no resolving code changed.
-2.12.0|bfbefc289adacf4fab4372d1bc9f7506ed070d5619f5ee8a6059c2bf50e7613c
+2.12.0|b4b75f3ad8f93c499a5aed24394c69fa55d1b201bfb99515fc20eae9e405f942
+# superseded: 2.12.0|bfbefc289adacf4fab4372d1bc9f7506ed070d5619f5ee8a6059c2bf50e7613c
+#   2026-12-29 LOSS312 (same step 2.12.0, not released): links lost or wrong since 2.11.0 repaired (own index property, element type, overrides, SizeOf and Length, class references, nearer interface), inherited alone, no class constructor or destructor as target, helper beside its type
 # superseded: 2.11.0|39308d1ae827e43b47fdefeb4f5e843d34fce6a4ec9848bd6b7caa9deb2c9bc6
 #   2026-12-28 2.11.0 -> 2.12.0 (INT32): LINKS312, calls of overloaded routines are linked by the types of their arguments
 #   2026-12-29 2.11.0 -> 2.12.0 (FORIN312): a step through a string helper of a copied library unit keeps the type arguments of its result (`TArray<string>`), so a for-in over it has its element type. Resolve-only.

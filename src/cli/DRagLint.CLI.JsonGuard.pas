@@ -8,7 +8,9 @@ unit DRagLint.CLI.JsonGuard;
     * no document, exit 0 or 1     -> drag-lint/not-found/1 when the verb said on stderr why it has no answer (the
       answer of "nothing found"), else drag-lint/cli-result/1 with the lines in "lines";
     * no document, exit 2 and up   -> a usage error, a refusal, a fatal: the lines go to stderr and stdout stays EMPTY,
-      as in 2.7. A verb that writes its own document with such an exit code keeps it (the rows above).
+      as in 2.7. A verb that writes its own document with such an exit code keeps it (the rows above);
+    * the same under --apply (2.12), exit 1 or 2: the change was refused, and the caller must read that in the answer --
+      drag-lint/apply-result/1 with "applied": false and the reason, from the lines the verb said (DRagLint.CLI.ApplyResult).
   cli-result is a safety net: a verb that answers must write its own document, and the test (area v280json28) fails an
   answering run that got it. }
 
@@ -19,7 +21,11 @@ interface
 /// InstallOutputEncoding and before anything is written; EndJsonGuard must follow in every case.</remarks>
 procedure BeginJsonGuard;
 
-/// <summary>Writes the held stdout -- one JSON document, or nothing for a refused run -- and gives stdout back.</summary>
+/// <summary>What the run said on stderr so far, for a verb whose own document names the reason of a refused change.</summary>
+/// <returns>The lines; none unless the command line has --apply and asks for JSON.</returns>
+function SaidOnStdErr: TArray<string>;
+
+/// <summary>Writes the held stdout -- one JSON document, or nothing for a refused run without --apply -- and gives stdout back.</summary>
 /// <param name="pCode">The command's exit code.</param>
 /// <returns>pCode, or 3 when stdout does not take the answer.</returns>
 /// <remarks>Harmless without BeginJsonGuard. Call after EndReadWatch, which writes into the held stdout.</remarks>
@@ -34,7 +40,8 @@ uses
   System.IOUtils,
   System.JSON,
   Winapi.Windows,
-  DRagLint.Core.CliError;
+  DRagLint.Core.CliError,
+  DRagLint.CLI.ApplyResult;
 
 const
   HELD_BUFFER   = 65536;
@@ -48,6 +55,9 @@ var
   GRealOutput: TTextRec;
   GRealHandle: THandle;
   GStarted   : TDateTime;
+  GApplies   : Boolean;  // --apply: a refused change gets a document
+  GSaid      : TBytes;   // stderr of an --apply run, UTF-8
+  GStdErrOut : Pointer;  // the InOutFunc of ErrOutput; nil = stderr is not listened to
 
 function WantsJson: Boolean;
 begin
@@ -60,6 +70,61 @@ begin
     if MatchText(Arg, ['--json', '--preview-json']) then Result:= True;
     if SameText(Arg, '--format') and MatchText(ParamStr(I + 1), ['json', 'sarif']) then Result:= True;
   end;
+end;
+
+function OnCommandLine(const pSwitch: string): Boolean;
+begin
+  for var I:= 1 to ParamCount do
+    if SameText(ParamStr(I), pSwitch) then Exit(True);
+  Result:= False;
+end;
+
+{ The InOutFunc of ErrOutput in an --apply run: keeps the text, then writes it as before. The text is UTF-8 here
+  (DRagLint.Core.OutputEncoding re-encodes behind this call). Main thread only, as the refusal of a verb is. }
+function ListeningOut(var t: TTextRec): Integer;
+type
+  TTextOut = function(var pText: TTextRec): Integer;
+begin
+  if (t.BufPos > 0) and (GetCurrentThreadId = MainThreadID) then
+  begin
+    var Old:= Length(GSaid);
+    SetLength(GSaid, Old + Integer(t.BufPos));
+    Move(t.BufPtr^, GSaid[Old], t.BufPos);
+  end;
+  Result:= TTextOut(GStdErrOut)(t);
+end;
+
+procedure ListenToStdErr;
+begin
+  GSaid:= nil;
+  Flush(ErrOutput);
+  GStdErrOut:= TTextRec(ErrOutput).InOutFunc;
+  TTextRec(ErrOutput).InOutFunc:= @ListeningOut;
+  TTextRec(ErrOutput).FlushFunc:= @ListeningOut;
+end;
+
+procedure StopListening;
+begin
+  if GStdErrOut = nil then Exit;
+  Flush(ErrOutput);
+  if TTextRec(ErrOutput).InOutFunc = @ListeningOut then
+  begin
+    TTextRec(ErrOutput).InOutFunc:= GStdErrOut;
+    TTextRec(ErrOutput).FlushFunc:= GStdErrOut;
+  end;
+  GStdErrOut:= nil;
+end;
+
+function FilledLines(const pText: string): TArray<string>;
+begin
+  Result:= nil;
+  for var Line: string in pText.Split([#10]) do
+    if Line.Trim <> '' then Result:= Result + [Line.TrimRight];
+end;
+
+function SaidOnStdErr: TArray<string>;
+begin
+  Result:= FilledLines(TEncoding.UTF8.GetString(GSaid));
 end;
 
 procedure BeginJsonGuard;
@@ -78,6 +143,9 @@ begin
   GRealHandle:= GetStdHandle(STD_OUTPUT_HANDLE);
   SetHandleInformation(TTextRec(Output).Handle, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT);
   SetStdHandle(STD_OUTPUT_HANDLE, TTextRec(Output).Handle);
+  { --preview-json writes nothing, whatever else is typed: its refusal is a refactor-preview/1 of the verb }
+  GApplies:= OnCommandLine('--apply') and not OnCommandLine('--preview-json');
+  if GApplies then ListenToStdErr;
 end;
 
 { The index just after the bracket that closes the one at pOpen, or -1. Brackets inside strings do not count. }
@@ -155,8 +223,7 @@ end;
 
 procedure WriteNotes(const pText: string);
 begin
-  for var Line: string in pText.Split([#10]) do
-    if Line.Trim <> '' then Writeln(ErrOutput, Line.TrimRight);
+  for var Line: string in FilledLines(pText) do Writeln(ErrOutput, Line);
 end;
 
 function FallbackDocument(const pText: string; pCode: Integer): string;
@@ -168,15 +235,38 @@ begin
     Doc.AddPair('schema', if NotFound then SCHEMA_NOT_FOUND else SCHEMA_RESULT);
     if NotFound then Doc.AddPair('message', LastCliErrorMessage);
     Doc.AddPair('command', ParamStr(1));
+    if NotFound and GApplies then Doc.AddPair('applied', TJSONBool.Create(False));
     Doc.AddPair('exit_code', TJSONNumber.Create(pCode));
     var Lines: TJSONArray:= TJSONArray.Create;
     Doc.AddPair('lines', Lines);
-    for var Line: string in pText.Split([#10]) do
-      if Line.Trim <> '' then Lines.Add(Line.TrimRight);
+    for var Line: string in FilledLines(pText) do Lines.Add(Line);
     Result:= Doc.ToJSON;
   finally
     Doc.Free;
   end;
+end;
+
+{ An --apply run that ended with exit 1 or 2 and has no document: refused, whatever the verb. "Nothing found" (exit 1 and
+  a message, no error) keeps its own document. }
+function RefusedApply(pCode: Integer): Boolean;
+const
+  EXIT_NOTHING_FOUND = 1;
+  EXIT_REFUSED       = 2;
+begin
+  Result:= GApplies and ((pCode = EXIT_REFUSED) or
+    ((pCode = EXIT_NOTHING_FOUND) and ((LastCliErrorMessage = '') or (LastCliErrorReason <> ''))));
+end;
+
+function RefusalDocument(const pText: string; pCode: Integer): string;
+begin
+  var Lines:= FilledLines(pText) + SaidOnStdErr;
+  var Refusal:= RefusalOfLines(Lines, pCode);
+  if LastCliErrorReason <> '' then { said as one JSON object on stderr }
+  begin
+    Refusal.Code  := LastCliErrorReason;
+    Refusal.Reason:= LastCliErrorMessage;
+  end;
+  Result:= RefusedJson(ParamStr(1), Refusal, Lines, pCode);
 end;
 { True when this run wrote what --output (--out, --report) names: the answer is there, not on stdout. A file an earlier
   run left does not count. }
@@ -201,6 +291,7 @@ function EndJsonGuard(pCode: Integer): Integer;
 begin
   Result:= pCode;
   if GHeldFile = '' then Exit;
+  StopListening;
   SetStdHandle(STD_OUTPUT_HANDLE, GRealHandle);
   CloseFile(Output);
   Move(GRealOutput, TTextRec(Output), SizeOf(TTextRec));
@@ -223,8 +314,13 @@ begin
         Writeln(Text.Substring(Start, Len));
       end;
     end
+    else if RefusedApply(pCode) then
+    begin
+      WriteNotes(Text);
+      Writeln(RefusalDocument(Text, pCode));
+    end
     else if (pCode in [0, 1]) and not AnswerWentToFile then Writeln(FallbackDocument(Text, pCode))
-    else WriteNotes(Text); { a refused run, or the answer is in the --output file: stdout stays empty }
+    else WriteNotes(Text); { a usage error or refusal without --apply, or the answer is in the --output file: stdout stays empty }
     Flush(Output);
   except
     on E: EInOutError do

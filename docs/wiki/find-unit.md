@@ -7,8 +7,10 @@ looked up straight from the index.
 ## Running it from the CLI
 
 ```
-drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db>
+drag-lint find-unit --name <Symbol> --in <file> [--json] [--apply|--no-backup] --db <db>
 ```
+
+`--apply --json` writes and answers with one `drag-lint/apply-result/1` document: `applied`, `edits`, `files`, or `applied: false` with the reason in `refused` and exit code 1 or 2 ([JSON output](JSON-Output.md)). Without `--apply`, `--json` lists the edits. (2.12)
 
 `--name` is the undeclared symbol; `--in` is the file to add the `uses`
 entry to. `--db` is required (not bracketed in the usage line). The usage

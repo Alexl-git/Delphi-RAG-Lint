@@ -66,6 +66,8 @@ uses
   , System.StrUtils
   , System.Math
   , System.RegularExpressions
+  , DRagLint.Core.NameRegEx
+  , DRagLint.Core.Encoding
   , DRagLint.Diagnostics.ParseCache
   ;
 
@@ -101,7 +103,7 @@ end;
 
 function IsNameChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_', '&']) or (Ord(C) > High(Byte) div 2);
+  Result:= (C = '&') or DRagLint.Core.Encoding.IsNameChar(C);
 end;
 
 { AText and ANext with a blank between them where they would become one word }

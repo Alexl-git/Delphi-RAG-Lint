@@ -49,8 +49,10 @@ the project right after it. A Rename Symbol asked for while that run is open wai
 The feature map's Mechanism column marks this row "delegates" -- the menu
 item runs the CLI `rename` verb rather than an in-process edit:
 ```
-drag-lint rename --kind symbol --name <QName> --to <New> [--json|--apply|--no-backup] --db <db>
+drag-lint rename --kind symbol --name <QName> --to <New> [--json] [--apply|--no-backup] --db <db>
 ```
+
+`--apply --json` writes and answers with one `drag-lint/apply-result/1` document: `applied`, `edits`, `files`, or `applied: false` with the reason in `refused` and exit code 1 or 2 ([JSON output](JSON-Output.md)). Without `--apply`, `--json` lists the edits. (2.12)
 Two related forms also exist: `--kind param --in <F> --line <L> --col <C> --to <New> [...]` for a routine-local parameter/var rename, and
 `--qname <Foo.TBar.Baz> --to <NewName> [--db PATH] [--dry-run] [--no-backup]`.
 A parameter can be named at its place in the heading (class, record, interface, interface section) as well as in the

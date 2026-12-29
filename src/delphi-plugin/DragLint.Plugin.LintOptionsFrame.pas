@@ -290,6 +290,7 @@ procedure CreateEmbeddedLintOptions(AOwner: TComponent; AParent: TWinControl; co
 implementation
 
 uses
+  DragLint.Plugin.HintText,
   DRagLint.Core.Encoding
   , System.StrUtils
   , System.JSON
@@ -767,7 +768,7 @@ begin
   FLblHits.Layout:= tlCenter;
   FEdtSearch:= TEdit.Create(Self);
   FEdtSearch.Parent    := FPanelSearch;
-  FEdtSearch.TextHint  := 'Search a rule by name or title, for example: string free';
+  SetReadableHint(FEdtSearch, 'Search a rule by name or title, for example: string free');
   FEdtSearch.Hint      := 'Parts between blanks are found in this order; Down goes to the list, Esc clears';
   FEdtSearch.ShowHint  := True;
   FEdtSearch.OnChange  := SearchChanged;
