@@ -16,6 +16,7 @@ uses
   System.IOUtils,
   System.DateUtils,
   Winapi.Windows,
+  DRagLint.Core.SourcePages in '..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas',
   DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
