@@ -107,6 +107,7 @@ function CollectSideEffectInShortCircuit(const AStore: ISymbolStore;
 /// <param name="AStore">The project index; must carry the purity columns.</param>
 /// <param name="AOnlyFileId">0 for every file; otherwise only findings in that
 /// file are returned.</param>
+/// <param name="ALibraryStore">The library index of the run; nil when there is none: nothing is known of a library routine then.</param>
 /// <returns>One info finding per property, anchored at its declaration; the
 /// message names the getter, its effect summary and its witness.</returns>
 /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
@@ -134,7 +135,7 @@ function CollectSideEffectInShortCircuit(const AStore: ISymbolStore;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectPropertyGetterWithEffect(const AStore: ISymbolStore;
-  AOnlyFileId: Int64): TArray<TLintFinding>;
+  AOnlyFileId: Int64; const ALibraryStore: ISymbolStore = nil): TArray<TLintFinding>;
 
 /// <summary>Finds call sites inside a <c>TThread</c> descendant's
 /// <c>Execute</c> that reach, over at most CMaxHops resolved call edges, a
@@ -246,7 +247,7 @@ function PurityRoutines(const AStore: ISymbolStore): TArray<TSymbol>;
 /// <remarks>A batch fill, an exit guard with statements before its Exit, and a cycle of such routines count as a
 /// memo.</remarks>
 function WritesOnlyOwnMemo(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;
-  const ASym: TSymbol): Boolean;
+  const ASym: TSymbol; const ALibraryStore: ISymbolStore = nil): Boolean;
 
 implementation
 
@@ -262,6 +263,8 @@ uses
   , DRagLint.Analysis.Purity
   , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Lint.InReach
+  , DRagLint.Index.CallSites
+  , DRagLint.Index.LibraryOracle { EXTERNAL_KIND_PARENLESS_CALL }  // dl:unit DRagLint.Index.LibraryOracle accepted -- the values of refs.external_kind belong to the unit that decides them
   ;
 
 const
@@ -751,6 +754,22 @@ type
     function LeavesStateAlone: Boolean;
   end;
 
+  { 2.13 EFFECTS313: what the library index knows of the library routines a project calls, each asked once for a run. }
+  TLibraryAnswers = class
+  strict private
+    FLibrary: ISymbolStore;
+    FKnown  : TDictionary<string, Boolean>;
+  public
+    { ALibrary may be nil: ShowsNoWrite is False for every call then. }
+    constructor Create(const ALibrary: ISymbolStore);
+    destructor Destroy; override;
+    { True when each overload of the routine ARef is bound to is proven free of effects in the library index, or is a function
+      with nothing to write to: no write is seen, the verdict has a gap (`?`), and it has neither a parameter nor an object:
+      Null, TPoint.Zero, ClassType, a method of a record helper (N.ToString). A method of any other object stays False with a
+      gap: TDataSet.Next, TStack.Pop. An overload that needs an argument is left out for a call without brackets.
+      For a RULE only: the second case is not a proof, a repair may not ask it. }
+    function ShowsNoWrite(const ARef: TReference): Boolean;
+  end;
   { 2.3 MEMOEX23: is a routine's every effect a MEMO, directly or through its callees? A routine is a memo chain
     when it is proven effect-free, or when ALL of these hold:
     * its summary has no heap write, no '?' gap and no parameter write (a by-value scalar aside);
@@ -766,6 +785,7 @@ type
   TMemoChainJudge = class
   strict private
     FStore  : ISymbolStore;
+    FLibraryAnswers: TLibraryAnswers;
     FFacts  : TDictionary<Int64, TSymbolFacts>;
     FVerdict: TDictionary<Int64, Boolean>;
     function BodyIsMemo(const ASym: TSymbol): Boolean;
@@ -782,8 +802,11 @@ type
     function CallsPlainFieldWriter(const ASym: TSymbol; const AWitness: string;
       AVisited: TDictionary<Int64, Boolean>): Boolean;
   public
-    constructor Create(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>);
+    { ALibrary: the library index of the run, nil without one. }
+    constructor Create(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>; const ALibrary: ISymbolStore = nil);
     destructor Destroy; override;
+    { Owned by the judge. }
+    property LibraryAnswers: TLibraryAnswers read FLibraryAnswers;
     function IsMemoChain(ASymbolId: Int64): Boolean;
     { 2.4 FPTAILS24 (the memo-field shape left open by FPFIX24-6), 2.6 EFFRULE26: True when every proven effect of ASym
       is a write to a MEMO field of its own. Summary: no global, heap or parameter write; witness neither a touch nor
@@ -900,6 +923,84 @@ begin
   Result:= ContainsStr(AWitness, '(unbound') or ContainsStr(AWitness, '(no facts for callee)') or
     ContainsStr(AWitness, '(unbound member)');
 end;
+{ 2.13 EFFECTS313: the calls of ASymbolId that have no call edge. `X:= Obj.Next` is a call of the library like `X:= Obj.Next()`,
+  but its row is of kind member-access or read, so GetUnresolvedCallsFromSymbol alone does not give it. }
+function CallsWithoutEdge(const AStore: ISymbolStore; ASymbolId: Int64): TArray<TReference>;
+begin
+  Result:= AStore.GetUnresolvedCallsFromSymbol(ASymbolId) + LibraryCallsWithoutParentheses(AStore, ASymbolId);
+end;
+
+{ `T.Create` without arguments, on the class itself: it makes an object nobody else has yet. A constructor called on an
+  object or on a class variable answers False. }
+function MakesPlainObject(const ARef: TReference): Boolean;
+begin
+  var Made: string:= ARef.ReceiverText;
+  var Generic: Integer:= Pos('<', Made);
+  if Generic > 0 then Made:= Copy(Made, 1, Generic - 1);
+  Made:= Copy(Made, LastDelimiter('.', Made) + 1, MaxInt);
+  Result:= (ARef.ExternalKind = EXTERNAL_KIND_PARENLESS_CALL) and SameText(ARef.NameText, 'Create') and (Made <> '')
+    and (SameText(ARef.ReceiverTypeText, Made) or StartsText(Made + '<', ARef.ReceiverTypeText));
+end;
+
+constructor TLibraryAnswers.Create(const ALibrary: ISymbolStore);
+begin
+  inherited Create;
+  FLibrary:= ALibrary;
+  FKnown  := TDictionary<string, Boolean>.Create;
+end;
+
+destructor TLibraryAnswers.Destroy;
+begin
+  FKnown.Free;
+  inherited Destroy;
+end;
+
+function TLibraryAnswers.ShowsNoWrite(const ARef: TReference): Boolean;
+const
+  CRoutines = [skFunction, skProcedure, skMethod, skConstructor, skDestructor];
+  CNoFields = 'System.TObject';
+
+  function OnPlainValue(const AOwner: TSymbol): Boolean;
+  begin
+    Result:= AOwner.IsHelper and (AOwner.Kind = skRecord);
+  end;
+
+  function NeedsArgument(const ARoutine: TSymbol): Boolean;
+  begin
+    Result:= Trim(ARoutine.Signature).StartsWith('(') and not ARoutine.Signature.Contains('=');
+  end;
+
+  function HasNothingToWriteTo(const ARoutine: TSymbol): Boolean;
+  begin
+    var Owner: TSymbol:= FLibrary.GetSymbolById(ARoutine.ParentId);
+    var NoObject: Boolean:= (Owner.Kind = skUnit) or ARoutine.IsClassMethod or OnPlainValue(Owner) or SameText(Owner.QualifiedName, CNoFields);
+    Result:= NoObject and Trim(ARoutine.Signature).StartsWith(':') and not ARoutine.IsVirtual;
+  end;
+
+begin
+  if not Assigned(FLibrary) or (ARef.ExternalTarget = '') then Exit(False);
+  var Bare: Boolean:= ARef.ExternalKind = EXTERNAL_KIND_PARENLESS_CALL;
+  var Key: string:= LowerCase(ARef.ExternalTarget) + (if Bare then '' else '()');
+  if FKnown.TryGetValue(Key, Result) then Exit;
+  Result:= False;
+  var Rows: TArray<TSymbol>:= FLibrary.FindSymbolsByQualifiedName(ARef.ExternalTarget);
+  { P.GetValue<Integer>('line') is stored as a call without brackets too: then each overload needs an argument, and all count. }
+  var OnlyWithout: Boolean:= False;
+  for var Row: TSymbol in Rows do
+    OnlyWithout:= OnlyWithout or (Bare and (Row.Kind in CRoutines) and not NeedsArgument(Row));
+  for var S: TSymbol in Rows do
+  begin
+    if (S.Kind not in CRoutines) or (OnlyWithout and NeedsArgument(S)) then Continue;
+    var Facts: TSymbolFacts:= FLibrary.GetSymbolFacts(S.Id);
+    var Sum: TEffectSummary:= TEffectSummary.Decode(Facts.EffectSummary);
+    var Free: Boolean:= (Facts.EffectFree = CEffectFreeProven) and not S.IsVirtual;
+    var NoWriteSeen: Boolean:= (Sum.Flags = [efUnknown]) and (Length(Sum.Params) = 0);
+    Result:= Facts.Present and (Free or (NoWriteSeen and HasNothingToWriteTo(S)));
+    if not Result then Break;
+  end;
+  FKnown.Add(Key, Result);
+end;
+
 { An unresolved call known to have no effect: a purity axiom, a read-only fact call or an effect-free built-in. }
 function IsProvenFreeCall(const ARef: TReference): Boolean;
 var
@@ -949,14 +1050,16 @@ end;
   exemption too: the conservative direction (the finding stays). 2.7: when every parameter ASym writes (AWritten) is an out
   parameter and its body changes nothing else (LeavesStateAlone), it is a pure fetch: a library call that leaves nothing
   behind does not count. A var parameter may carry state, so there it does. }
-function CallsUnprovenLibraryRoutine(const AStore: ISymbolStore; const ASym: TSymbol; const AWritten: TArray<Integer>): Boolean;
+function CallsUnprovenLibraryRoutine(const AStore: ISymbolStore; const ASym: TSymbol; const AWritten: TArray<Integer>;
+  ALibrary: TLibraryAnswers): Boolean;
 var
   P: TSignatureParam;
 begin
   Result:= False;
   var Unproven: TArray<TReference>:= nil;
-  for var R: TReference in AStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
-    if not (R.ExternalTarget.IsEmpty or IsProvenFreeCall(R) or IsRegexMatchCall(R)) then Unproven:= Unproven + [R];
+  for var R: TReference in CallsWithoutEdge(AStore, ASym.Id) do
+    if not (R.ExternalTarget.IsEmpty or IsProvenFreeCall(R) or IsRegexMatchCall(R) or MakesPlainObject(R) or ALibrary.ShowsNoWrite(R)) then
+      Unproven:= Unproven + [R];
   if Length(Unproven) = 0 then Exit;
   for var PIdx: Integer in AWritten do
     if not (SignatureParam(ASym.Signature, PIdx, P) and SameText(P.Mode, 'out')) then Exit(True);
@@ -990,7 +1093,7 @@ begin
   Idents  := TList<TTSNode>.Create;
   LineCache:= TDictionary<string, TArray<string>>.Create;
   BoolEvalOf:= TDictionary<string, Boolean>.Create;
-  Memo    := TMemoChainJudge.Create(AStore, Facts);
+  Memo    := TMemoChainJudge.Create(AStore, Facts, ALibraryStore);
   try
     for var Fi in AStore.GetAllFileIds do
       FileIdOf.AddOrSetValue(AStore.GetFilePath(Fi), Fi);
@@ -1019,7 +1122,7 @@ begin
       var ParamOnly: Boolean:= BoolRet and (Length(Written) > 0) and (Sum.Flags * [efGlobal, efSelfFields, efHeap] = []);
       { PURITYG24B: with a library in this run, a library-bound callee left unproven keeps the `?` an effect. }
       var SeenUnproven: Boolean:= (efUnknown in Sum.Flags) and Assigned(ALibraryStore) and
-        CallsUnprovenLibraryRoutine(AStore, Sym, Written);
+        CallsUnprovenLibraryRoutine(AStore, Sym, Written, Memo.LibraryAnswers);
       if ParamOnly and not SeenUnproven then
         Deliberate:= True;
       { 2.6 INTFP26: neither exemption covers a value stored in an OBJECT the callee was given: nothing is fetched. }
@@ -1666,9 +1769,10 @@ begin
   end;
 end;
 
-constructor TMemoChainJudge.Create(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>);
+constructor TMemoChainJudge.Create(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>; const ALibrary: ISymbolStore);
 begin
   inherited Create;
+  FLibraryAnswers:= TLibraryAnswers.Create(ALibrary);
   FStore  := AStore;
   FFacts  := AFacts;
   FVerdict:= TDictionary<Int64, Boolean>.Create;
@@ -1676,6 +1780,7 @@ end;
 
 destructor TMemoChainJudge.Destroy;
 begin
+  FLibraryAnswers.Free;
   FVerdict.Free;
   inherited Destroy;
 end;
@@ -1865,9 +1970,9 @@ begin
     end;
 end;
 function WritesOnlyOwnMemo(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;
-  const ASym: TSymbol): Boolean;
+  const ASym: TSymbol; const ALibraryStore: ISymbolStore): Boolean;
 begin
-  var Judge: TMemoChainJudge:= TMemoChainJudge.Create(AStore, AFacts);
+  var Judge: TMemoChainJudge:= TMemoChainJudge.Create(AStore, AFacts, ALibraryStore);
   try
     Result:= Judge.WritesOnlyMemoField(ASym);
   finally
@@ -1904,10 +2009,10 @@ const
   CStringHelper = 'TStringHelper';
 begin
   Result:= False;
-  for var R: TReference in FStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
+  for var R: TReference in CallsWithoutEdge(FStore, ASym.Id) do
   begin
     var Root: string:= TargetRoot(R.ReceiverText);
-    if not ABody.IsState(Root) or MatchText(R.NameText, CCalmMember) or IsRegexMatchCall(R) then Continue;
+    if not ABody.IsState(Root) or MatchText(R.NameText, CCalmMember) or IsRegexMatchCall(R) or FLibraryAnswers.ShowsNoWrite(R) then Continue;
     { a call on a type name (a constructor, a class function) writes no field of ours }
     if SameText(R.ReceiverTypeText, CStringHelper) or SameText(TargetRoot(R.ReceiverTypeText), Root) then Continue;
     var BSum: TEffectSummary;
@@ -1974,8 +2079,9 @@ begin
   Result:= False;
   for var E in FStore.GetCallEdgesFromSymbol(ASym.Id) do
     if not IsMemoChain(E.TargetSymbolId) then Exit;
-  for var R in FStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
+  for var R in CallsWithoutEdge(FStore, ASym.Id) do
   begin
+    if MakesPlainObject(R) or FLibraryAnswers.ShowsNoWrite(R) then Continue;
     var BSum: TEffectSummary;
     if (IsIntrinsicReceiver(R.ReceiverText) and IsPurityAxiom(R.NameText)) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
     if not (IsIntrinsicReceiver(R.ReceiverText) and BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit;
@@ -2012,11 +2118,12 @@ end;
 
 { 2.4 FPFIX24-6 P2: True when every unresolved call of ASym is a purity axiom, a read-only fact call or an
   effect-free built-in (the CallsAreMemo test of TMemoChainJudge). }
-function UnresolvedCallsAreFree(const AStore: ISymbolStore; const ASym: TSymbol): Boolean;
+function UnresolvedCallsAreFree(const AStore: ISymbolStore; const ASym: TSymbol; ALibrary: TLibraryAnswers): Boolean;
 begin
   Result:= True;
-  for var R in AStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
+  for var R in CallsWithoutEdge(AStore, ASym.Id) do
   begin
+    if MakesPlainObject(R) or ALibrary.ShowsNoWrite(R) then Continue;
     var BSum: TEffectSummary;
     if (IsIntrinsicReceiver(R.ReceiverText) and IsPurityAxiom(R.NameText)) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
     if not (IsIntrinsicReceiver(R.ReceiverText) and BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit(False);
@@ -2030,7 +2137,7 @@ end;
   (to CMaxDepth levels), with at least one lazy-init callee. The lazy-init callee's own callees are not followed. A
   getter that assigns a second field or a global, or calls an effectful routine, answers False. }
 function IsLazyChainGetter(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;
-  const ASym: TSymbol; ADepth: Integer): Boolean;
+  const ASym: TSymbol; ADepth: Integer; ALibrary: TLibraryAnswers): Boolean;
 const
   CMaxDepth = 3;
 begin
@@ -2040,7 +2147,7 @@ begin
   if SF.EffectFree = CEffectFreeProven then Exit(True);
   var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
   if (efHeap in Sum.Flags) or (Length(Sum.Params) > 0) or (ASym.ImplStartLine <= 0) then Exit;
-  if not (BodyAssignsOnlyResult(AStore, ASym) and UnresolvedCallsAreFree(AStore, ASym)) then Exit;
+  if not (BodyAssignsOnlyResult(AStore, ASym) and UnresolvedCallsAreFree(AStore, ASym, ALibrary)) then Exit;
   var Lazy: Boolean:= False;
   var AllOk: Boolean:= True;
   for var E in AStore.GetCallEdgesFromSymbol(ASym.Id) do
@@ -2052,7 +2159,7 @@ begin
     begin
       var CPF: TParsedFile:= TAstParseCache.Get(AStore.GetFilePath(CSym.FileId));
       if ((CPF.Tree <> nil) and (CSym.ImplStartLine > 0) and IsMemoRoutine(CPF.Tree.RootNode, CPF.Src, CSym)) or
-         IsLazyChainGetter(AStore, AFacts, CSym, ADepth + 1) then Lazy:= True
+         IsLazyChainGetter(AStore, AFacts, CSym, ADepth + 1, ALibrary) then Lazy:= True
       else AllOk:= False;
     end;
   end;
@@ -2125,16 +2232,18 @@ begin
 end;
 
 function CollectPropertyGetterWithEffect(const AStore: ISymbolStore;
-  AOnlyFileId: Int64): TArray<TLintFinding>;
+  AOnlyFileId: Int64; const ALibraryStore: ISymbolStore): TArray<TLintFinding>;
 var
   Findings: TList<TLintFinding>;
   Facts   : TDictionary<Int64, TSymbolFacts>;
   ByFile  : TObjectDictionary<Int64, TDictionary<string, TSymbol>>;
+  Known   : TLibraryAnswers;
   Props   : TList<TTSNode>;
 begin
   Findings:= TList<TLintFinding>.Create;
   Facts   := TDictionary<Int64, TSymbolFacts>.Create;
   ByFile  := TObjectDictionary<Int64, TDictionary<string, TSymbol>>.Create([doOwnsValues]);
+  Known   := TLibraryAnswers.Create(ALibraryStore);
   Props   := TList<TTSNode>.Create;
   try
     for var F in PurityAllFacts(AStore) do Facts.AddOrSetValue(F.SymbolId, F);
@@ -2175,7 +2284,7 @@ begin
         var Getter: TSymbol;
         if not Pair.Value.TryGetValue(LowerCase(Cls + '.' + GName), Getter) then Continue;
         if IsLazyInitGetter(PF.Tree.RootNode, PF.Src, Getter) then Continue;
-        if IsLazyChainGetter(AStore, Facts, Getter, 0) then Continue; { 2.4 FPFIX24-6 P2 }
+        if IsLazyChainGetter(AStore, Facts, Getter, 0, Known) then Continue; { 2.4 FPFIX24-6 P2 }
         if not EffectIsNear(AStore, Facts, Getter) then Continue;
         var SF: TSymbolFacts:= Facts[Getter.Id];
         var PName: string:= NodeText(P.ChildByField('name'), PF.Src);
@@ -2198,6 +2307,7 @@ begin
     end;
     Result:= Findings.ToArray;
   finally
+    Known.Free;
     Props.Free;
     ByFile.Free;
     Facts.Free;
