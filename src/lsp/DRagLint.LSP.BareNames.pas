@@ -137,6 +137,15 @@ begin
   FFound.Add(Item);
 end;
 
+{ The names of the ancestors one index knows of a class. }
+function AncestorsIn(const AStore: ISymbolStore; const AClass: string): TArray<string>;
+begin
+  Result:= nil;
+  for var Row: TSymbol in AStore.FindSymbolsByNameOfKinds(AClass, CLASS_KINDS) do
+    for var Ancestor: TTypeAncestor in AStore.GetTransitiveAncestors(Row.Id) do
+      Result:= Result + [Ancestor.Name, Ancestor.ResolvedName];
+end;
+
 { The class AName and its ancestors. An index knows an ancestor of another index by name only, so each name is asked everywhere. }
 procedure TCollector.AddFamily(const AName: string);
 begin
@@ -144,17 +153,11 @@ begin
   var Next: Integer:= 0;
   while (Next < Length(Open)) and (Next < ANCESTORS_MAX) do
   begin
-    var Name: string:= Open[Next];
+    var Key: string:= ClassKey(Open[Next]);
     Inc(Next);
-    if (ClassKey(Name) = '') or not FFamily.TryAdd(ClassKey(Name), True) then Continue;
+    if (Key = '') or not FFamily.TryAdd(Key, True) then Continue;
     for var Store: ISymbolStore in FStores do
-      if Store <> nil then
-        for var Row: TSymbol in Store.FindSymbolsByNameOfKinds(ClassKey(Name), CLASS_KINDS) do
-          for var Ancestor: TTypeAncestor in Store.GetTransitiveAncestors(Row.Id) do
-          begin
-            Open:= Open + [Ancestor.Name];
-            if Ancestor.ResolvedName <> '' then Open:= Open + [Ancestor.ResolvedName];
-          end;
+      if Store <> nil then Open:= Open + AncestorsIn(Store, Key);
   end;
 end;
 
@@ -174,7 +177,7 @@ begin
   if ASym.ParentId <= 0 then Exit;
   var Parent: TSymbol:= AStore.GetSymbolById(ASym.ParentId);
   if Parent.Kind in ROUTINE_KINDS then Exit(False); { a constant or a routine inside another routine; the caret's own ones come from the text }
-  if not (Parent.Kind in CLASS_KINDS) then Exit;
+  if Parent.Kind not in CLASS_KINDS then Exit;
   { without `strict`, private and protected members are open to the whole unit }
   var Words: string:= LowerCase(ASym.Modifiers);
   var Open: Boolean:= OwnFile and not Words.Contains('strict');
@@ -191,7 +194,7 @@ procedure TCollector.AddRow(const ASym: TSymbol; const AStore: ISymbolStore);
 var
   Tier: TNameTier;
 begin
-  if StartsText(FPrefix, ASym.Name) and not (ASym.Kind in NOT_OFFERED) and TierOf(ASym, AStore, Tier) then Add(ASym, AStore, Tier);
+  if StartsText(FPrefix, ASym.Name) and (ASym.Kind not in NOT_OFFERED) and TierOf(ASym, AStore, Tier) then Add(ASym, AStore, Tier);
 end;
 
 { The locals of the routine at the caret, from the text the editor shows. }

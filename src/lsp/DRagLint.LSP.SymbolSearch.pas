@@ -35,13 +35,6 @@ const
 /// search inside names would read a whole library. When no name contains the text, similar names answer (a typing mistake).</remarks>
 function SearchSymbols(const AStores: TArray<ISymbolStore>; const AQuery: string): TArray<TFoundSymbol>;
 
-/// <summary>How well a name fits a typed text.</summary>
-/// <param name="AName">The name of a symbol.</param>
-/// <param name="AQuery">The typed text; not empty.</param>
-/// <returns>0 the name itself, 1 it begins with the text, 2 a word in it does (`TDiscountRule` for `rule`), 3 it contains it,
-/// 4 it does not.</returns>
-function NameMatchRank(const AName, AQuery: string): Integer;
-
 implementation
 
 uses
@@ -72,6 +65,7 @@ type
     Order: Integer     ;  { position of the store }
   end;
 
+{ 0 the name itself, 1 it begins with the text, 2 a word in it does (TDiscountRule for ule), 3 it contains it, 4 it does not. }
 function NameMatchRank(const AName, AQuery: string): Integer;
 begin
   if SameText(AName, AQuery) then Exit(RANK_EXACT);
@@ -90,9 +84,10 @@ end;
 
 function KindList: string;
 begin
-  Result:= '';
+  var Words: TArray<string>:= nil;
   for var Kind: TSymbolKind:= Low(TSymbolKind) to High(TSymbolKind) do
-    if not (Kind in NOT_SEARCHED) then Result:= Result + (if Result = '' then '' else ',') + Kind.ToText;
+    if Kind not in NOT_SEARCHED then Words:= Words + [Kind.ToText];
+  Result:= string.Join(',', Words);
 end;
 
 { The rows of one store that contain the text, without repeats; more than the answer shows, the best ones are chosen later. }

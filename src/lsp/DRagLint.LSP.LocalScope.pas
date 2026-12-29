@@ -66,12 +66,15 @@ const
   { a parent under which an identifier is no use of a variable }
   NO_VALUE_PARENTS: array[0..3] of string = ('typeref', 'inherited', 'goto', 'label');
 
+{ True when the place is before the point. }
+function IsBefore(ALine, ACol: Integer; const APoint: TTSPoint): Boolean;
+begin
+  Result:= if ALine = Integer(APoint.row) then ACol < Integer(APoint.column) else ALine < Integer(APoint.row);
+end;
+
 function Holds(const ANode: TTSNode; ALine, ACol: Integer): Boolean;
 begin
-  var First: TTSPoint:= ANode.StartPoint;
-  var Last : TTSPoint:= ANode.EndPoint;
-  Result:= ((ALine > Integer(First.row)) or ((ALine = Integer(First.row)) and (ACol >= Integer(First.column))))
-    and ((ALine < Integer(Last.row)) or ((ALine = Integer(Last.row)) and (ACol < Integer(Last.column))));
+  Result:= not IsBefore(ALine, ACol, ANode.StartPoint) and IsBefore(ALine, ACol, ANode.EndPoint);
 end;
 
 function LeafAt(const ARoot: TTSNode; ALine, ACol: Integer): TTSNode;
@@ -284,6 +287,16 @@ begin
   AOwner:= Climb.Owner;
 end;
 
+{ False for a word that names no variable where it stands: a type, a label, a member after a dot, a field of a record constant. }
+function MayNameLocal(const ALeaf: TTSNode): Boolean;
+begin
+  Result:= False;
+  var Parent: TTSNode:= ALeaf.Parent;
+  if Parent.IsNull or MatchStr(Parent.NodeType, NO_VALUE_PARENTS) then Exit;
+  if MatchStr(Parent.NodeType, ['exprDot', 'genericDot']) then Exit(SameNode(Parent.ChildByField('lhs'), ALeaf));
+  Result:= (Parent.NodeType <> 'recInitializerField') or not SameNode(Parent.ChildByField('name'), ALeaf);
+end;
+
 class function TLocalScope.DeclarationAt(const ARoot: TTSNode; const ASource: TBytes; ALine0, AByteCol0: Integer; out ADecl: TLocalName): Boolean;
 var
   Climb: TClimb;
@@ -293,10 +306,7 @@ begin
   var Leaf: TTSNode:= LeafAt(ARoot, ALine0, AByteCol0);
   if Leaf.IsNull or (Leaf.NodeType <> N_IDENT) then Exit;
   if IsOwnDeclaration(Leaf, ASource, ADecl) then Exit(True);
-  var Parent: TTSNode:= Leaf.Parent;
-  if Parent.IsNull or MatchStr(Parent.NodeType, NO_VALUE_PARENTS) then Exit;
-  if MatchStr(Parent.NodeType, ['exprDot', 'genericDot']) and not SameNode(Parent.ChildByField('lhs'), Leaf) then Exit;
-  if (Parent.NodeType = 'recInitializerField') and SameNode(Parent.ChildByField('name'), Leaf) then Exit;
+  if not MayNameLocal(Leaf) then Exit;
   var Wanted: string:= WithoutNameEscape(TextOf(Leaf, ASource));
   Climb.Run(Leaf, ASource);
   for var Item: TLocalName in Climb.Names do
