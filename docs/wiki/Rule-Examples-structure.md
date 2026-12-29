@@ -461,7 +461,7 @@ Two files with the same unit name are on the search path -- the compiler may pic
 
 Both folders hold a Shapes.pas, and the first folder wins. Another developer has the folders in another order and compiles another program. Keep one copy of the file.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 

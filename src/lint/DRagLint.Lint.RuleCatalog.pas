@@ -1298,7 +1298,7 @@ begin
     B('default-encoding-io',           'platform', 'warning', 'TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), methods of other classes, a type-name receiver and an encoding passed as a call or variable are exempt', False); { OFF by default; opt in via "enabled": ["default-encoding-io"] }
 
     { --- complexity (all parameterized) --- }
-    B('too-many-parameters',  'complexity', 'info', 'Routine has too many parameters', True, [MkParam('threshold','int','7')]);
+    B('too-many-parameters',  'complexity', 'info', 'Routine has too many parameters', False, [MkParam('threshold','int','7')]); { OFF since 2.13 }
     B('too-many-locals',      'complexity', 'info', 'Routine has too many local variables', False, [MkParam('threshold','int','25')]);
     { v(2026-08-10): 120 -> 250. Measured over drag-lint's own 94 files: median
       flagged body is 182 lines, p75 is 300. A threshold BELOW the median of
@@ -1331,7 +1331,7 @@ begin
       stricter historical values simply sets them back. }
     B('cyclomatic-complexity','complexity', 'info', 'Cyclomatic complexity is too high', True, [MkParam('threshold','int',IntToStr(DEFAULT_CYCLOMATIC_THRESHOLD))]);
     B('cognitive-complexity', 'complexity', 'info', 'Cognitive complexity is too high (nesting-weighted)', True, [MkParam('threshold','int',IntToStr(DEFAULT_COGNITIVE_THRESHOLD))]);
-    B('case-with-too-few-branches','complexity', 'hint', 'case has fewer than N branches -- an if is clearer', True, [MkParam('threshold','int','2')]);
+    B('case-with-too-few-branches','complexity', 'hint', 'case has fewer than N branches -- an if is clearer', False, [MkParam('threshold','int','2')]); { OFF since 2.13 }
     B('boolean-expression-complexity','complexity', 'info', 'Boolean expression has more than N and/or/xor operators', True, [MkParam('threshold','int','4')]);
     B('duplicate-code',       'complexity', 'info', 'Duplicated code block detected (Type-2, renamed-identifier tolerant)', True, [MkParam('threshold','int','150')]); { 150 since 1.68 (DEFAULTS168, was 90) = CloneChecks.DUPLICATE_CODE_MIN_TOKENS }
     B('unit-too-large',       'complexity', 'info', 'Unit exceeds N source lines', True, [MkParam('threshold','int','2000')]);
@@ -1490,12 +1490,12 @@ begin
       the two conditions for restoring it to warning. }
     B('unused-unit-in-uses',   'project-wide', 'warning', 'Unit in uses is never referenced'); { SEVERITY IS PER FINDING, and this is the higher of the two: warning when the named unit has no initialization section, info when it has one and removal could therefore fail at runtime after a clean build. The catalogue advertises the ceiling, since it describes a rule, not a finding. Measured: 1,899 of library-Win64's 5,671 units have an initialization section, so neither value is right for every finding }
     B('god-class',             'project-wide', 'info',    'Class has too many members/responsibilities');
-    B('unused-public-symbol',  'project-wide', 'info',    'Public symbol is never referenced');
+    B('unused-public-symbol',  'project-wide', 'info',    'Public symbol is never referenced', False); { OFF since 2.13 }
     B('unused-private-member', 'project-wide', 'warning', 'Private member is never referenced');
     B('layering-violation',    'project-wide', 'warning', 'Unit dependency crosses an architectural layer');
     B('interface-reference-cycle','project-wide','warning','Interface reference cycle (ARC leak)');
-    B('circular-uses',         'project-wide', 'warning', 'Circular unit dependency (a uses-graph cycle among project units)');
-    B('cycle-participant-unit', 'project-wide', 'info', 'This unit is one of the units of a circular unit dependency -- the per-unit view of circular-uses, pointing at `cycles --plan`', True); { NR-C1, 2026-09-28. OFF by default until its corpus count is audited; OptedIn-gated in TProjectLintRules.Run. circular-uses anchors ONE finding per cycle at its alphabetically-first unit, so a per-file lint of any other member said nothing -- this is the view an editor needs for the open file. A projection of the same Tarjan pass (CollectCircularUsesDetailed), so the two can never disagree }
+    B('circular-uses',         'project-wide', 'warning', 'Circular unit dependency (a uses-graph cycle among project units)', False); { OFF since 2.13 }
+    B('cycle-participant-unit', 'project-wide', 'info', 'This unit is one of the units of a circular unit dependency -- the per-unit view of circular-uses, pointing at `cycles --plan`', False); { NR-C1, 2026-09-28. OFF since 2.13; OptedIn-gated in TProjectLintRules.Run. circular-uses anchors ONE finding per cycle at its alphabetically-first unit, so a per-file lint of any other member said nothing -- this is the view an editor needs for the open file. A projection of the same Tarjan pass (CollectCircularUsesDetailed), so the two can never disagree }
     B('global-only-uses-edge', 'project-wide', 'info',    'A global variable is the ONLY link from one unit to another -- relocating it (or injecting it, when it is interface-typed) deletes the uses edge', False); { OFF since 2.8 (8 of 20 right); was ON by default since 2026-08-30 on the owner's ruling: the house standard is every rule ON unless it would flood, and this one does not -- measured 8 / 21 / 0 findings on ORM3 client / server / this repo. Still gated on OptedIn in TProjectLintRules.Run, because it is a full refs scan (0.92 s on a 144 MB index) and post-hoc filtering would hide that cost; the gate now defaults to KEEPING it. }
     B('with-takes-newer-member', 'bug-patterns', 'warning', 'Inside with a name means a member that TRect, TPoint or TSize has since Delphi XE2 (Width, Height, Size, Location), and an outer scope declares the same name: older code meant that one');
     B('with-hides-outer-symbol', 'bug-patterns', 'warning', 'A bare name inside a with body binds to the with-target while an outer scope declares the same name -- the compiler never warns'); { ON by default on the owner's explicit ruling 2026-08-30 ("Even 1 out of 100 might be really useful. I did spend a lot of time few months ago exactly because of such an error"), which WITHDREW the plan's 300-finding volume gate. The PRECISION gate stayed: the rule is silent whenever the with-target type, the member surface or the outer declaration cannot be proven, and TObject members are excluded on both sides }
@@ -1604,11 +1604,11 @@ begin
     B('doc-example-does-not-compile', 'documentation', 'warning', 'An example in a doc comment that is marked checked="true" does not compile against the project', False); { 2.9 DOCEX29 }
 
     { --- metrics (CK class metrics; v0.78) --- }
-    B('too-many-children', 'metrics', 'info', 'Class has too many direct subclasses (NOC)', True, [MkParam('threshold','int','10')]);
+    B('too-many-children', 'metrics', 'info', 'Class has too many direct subclasses (NOC)', False, [MkParam('threshold','int','10')]);
     B('deep-inheritance', 'metrics', 'info', 'Class inheritance is too deep (DIT)', True, [MkParam('threshold','int','6')]);
     B('high-response', 'metrics', 'info', 'Class response set is too large (RFC)', False, [MkParam('threshold','int',IntToStr(DEFAULT_HIGH_RESPONSE))]);
     B('high-coupling', 'metrics', 'info', 'Class is coupled to too many other classes (CBO)', True, [MkParam('threshold','int','20')]);
-    B('low-cohesion', 'metrics', 'info', 'Class methods lack cohesion (LCOM4)', True, [MkParam('threshold','int','26')]);
+    B('low-cohesion', 'metrics', 'info', 'Class methods lack cohesion (LCOM4)', False, [MkParam('threshold','int','26')]);
     { v0.81 coupling metrics -- OFF by default. fan-out aliases high-coupling/CBO
       (so it does not double-fire); fan-in is a whole-project reverse aggregation.
       Both need field-tuned thresholds; opt in via "enabled". }
@@ -1643,7 +1643,7 @@ begin
     B('disallowed-type', 'policy', 'warning', 'Use of a type the project configuration disallows -- see the configured reason');
     B('disallowed-name', 'policy', 'warning', 'Use of an identifier the project configuration disallows -- see the configured reason');
     B('index-loop-to-for-in', 'modernize', 'hint', 'Index loop only reads Items[I] -- a for..in loop is shorter and cannot go out of range', False); { OFF since 2.12, profile style }
-    B('duplicate-unit-on-search-path', 'structure', 'warning', 'Two files with the same unit name are on the search path -- the compiler may pick the wrong one');
+    B('duplicate-unit-on-search-path', 'structure', 'warning', 'Two files with the same unit name are on the search path -- the compiler may pick the wrong one', False); { OFF since 2.13 }
     { gap-rules wave (G0): the 22 built-in ids of lanes G4-G8 }
     B('field-created-not-freed', 'resource-lifetime', 'warning', 'Field created in a constructor is never freed by any method of the class -- the object leaks when the owner is destroyed');
     B('free-of-owned-item', 'resource-lifetime', 'warning', 'Item freed by hand although its OwnsObjects container frees it too -- double free');
