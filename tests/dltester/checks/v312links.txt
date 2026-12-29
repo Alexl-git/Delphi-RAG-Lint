@@ -98,7 +98,23 @@
 	.helper-before-own
 	.helper-before-own-same
 	.helper-has-none
+	.helper-hidden-beside-result
+	.helper-of-field-elsewhere
 	.helper-of-named-twice
+	.helper-of-one-of-two-names
+	.helper-of-record-field
+	.helper-of-variable-elsewhere
+	.helper-of-variable-one-of-two
+	.helper-over-short-alias
+	.helper-unseen-cast
+	.helper-unseen-element
+	.helper-unseen-element-elsewhere
+	.helper-unseen-index-property
+	.helper-unseen-late-uses
+	.helper-unseen-local
+	.helper-unseen-pointer
+	.helper-unseen-property
+	.helper-unseen-type-name
 	.inherited-alone
 	.inherited-alone-destroy
 	.inherited-alone-of-constructor
@@ -131,6 +147,9 @@
 	.kind-marks-literal-first
 	.kind-reference
 	.kind-self
+	.message-on-next-line
+	.message-other-message
+	.message-other-parameter
 	.nest-cell
 	.nest-cell-twice
 	.nested-alias-of-generic-nested
@@ -164,6 +183,8 @@
 	.open-shelf-with
 	.open-sum-unsigned
 	.open-sum-word-and-size
+	.open-type-parameter-result
+	.open-type-parameter-value
 	.pointer-element
 	.self-of-class-method
 	.self-of-class-method-nested
@@ -216,6 +237,72 @@
 	.sum-size-and-cardinal
 	.sum-size-and-int64
 	.sum-size-and-integer
+	.two-later-brackets
+	.two-later-cast
+	.two-later-cast-brackets
+	.two-later-cast-dereferenced
+	.two-later-cast-descendant
+	.two-later-cast-element
+	.two-later-cast-field
+	.two-later-cast-from-object
+	.two-later-cast-local
+	.two-later-cast-local-object
+	.two-later-cast-pointer
+	.two-later-cast-property
+	.two-later-cast-to-descendant
+	.two-later-cast-twice
+	.two-later-cast-unit-type
+	.two-later-dereferenced
+	.two-later-element
+	.two-later-record-cast
+	.two-later-record-cast-field
+	.two-later-record-cast-local
+	.two-later-variable
+	.two-later-with-variable
+	.two-own-brackets
+	.two-own-cast
+	.two-own-cast-brackets
+	.two-own-cast-dereferenced
+	.two-own-cast-descendant
+	.two-own-cast-element
+	.two-own-cast-field
+	.two-own-cast-from-object
+	.two-own-cast-local
+	.two-own-cast-local-object
+	.two-own-cast-pointer
+	.two-own-cast-property
+	.two-own-cast-to-descendant
+	.two-own-cast-twice
+	.two-own-cast-unit-type
+	.two-own-dereferenced
+	.two-own-element
+	.two-own-record-cast
+	.two-own-record-cast-field
+	.two-own-record-cast-local
+	.two-own-variable
+	.two-own-with-variable
+	.two-unseen-brackets
+	.two-unseen-cast
+	.two-unseen-cast-brackets
+	.two-unseen-cast-dereferenced
+	.two-unseen-cast-descendant
+	.two-unseen-cast-element
+	.two-unseen-cast-field
+	.two-unseen-cast-from-object
+	.two-unseen-cast-local
+	.two-unseen-cast-local-object
+	.two-unseen-cast-pointer
+	.two-unseen-cast-property
+	.two-unseen-cast-to-descendant
+	.two-unseen-cast-twice
+	.two-unseen-cast-unit-type
+	.two-unseen-dereferenced
+	.two-unseen-element
+	.two-unseen-record-cast
+	.two-unseen-record-cast-field
+	.two-unseen-record-cast-local
+	.two-unseen-variable
+	.two-unseen-with-variable
 	.value-array-copy
 	.value-array-function
 	.value-array-of-generic

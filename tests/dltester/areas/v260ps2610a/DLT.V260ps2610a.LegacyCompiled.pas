@@ -65,7 +65,7 @@ const
   IDE = '-LUdesignide -U"C:\Program Files (x86)\Embarcadero\Studio\37.0\lib\win64\release"';
   PLUGIN = 'delphi-plugin';
   PLUGIN_CORE = PLUGIN + ';core';
-  PLUGIN_WIDE = PLUGIN_CORE + ';index;workspace;lint;project;charts';
+  PLUGIN_WIDE = PLUGIN_CORE + ';index;workspace;lint;project;charts;report';
   LINT_CORE = 'lint;core;project';
   FAIL_FIXTURE = 'T67_compile_fail';
   ID_PHASE1 = 'run_phase1_e2e';
