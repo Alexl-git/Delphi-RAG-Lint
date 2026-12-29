@@ -1,4 +1,4 @@
-unit DLT.Area.V313index;
+unit DLT.Area.V313indexR;
 
 /// <summary>Area manifest "v313index": what the index stores and links in 2.13.</summary>
 
