@@ -34,7 +34,8 @@ uses
   DRagLint.FieldRepo.DbProvider,
   DRagLint.FieldRepo.DbProviderFb,
   DRagLint.FieldRepo.Alter,
-  DRagLint.FieldRepo.AlterFacts;
+  DRagLint.FieldRepo.AlterFacts,
+  DRagLint.FieldRepo.SchemaFacts;
 
 const
   TARGET_PREFIX = 'DL_FIELDS_INFO ';
@@ -216,7 +217,14 @@ function TChangeLines.RepoTable(const pTable: string): TFrRepoTable;
 begin
   if FTables.TryGetValue(pTable, Result) then
     Exit;
-  Result:= ReadRepoTable(FRepo, pTable);
+  { the first refresh of a new repository: no facts yet, so no table and no column was there before }
+  if HasSchema(FRepo) then
+    Result:= ReadRepoTable(FRepo, pTable)
+  else
+  begin
+    Result:= Default(TFrRepoTable);
+    Result.TableName:= pTable.ToUpper;
+  end;
   FTables.Add(pTable, Result);
 end;
 
