@@ -307,6 +307,22 @@ const
     'date-of-system-result=Days 33 Put Days.TDays.Put 9',
     'date-of-system-variable=Days 34 Put Days.TDays.Put 9'];
 
+  { a helper the unit does not use: only a variable or field declared where it is seen has it; `inherited;` of a message method }
+  CT_HELPED: TArray<string> = [
+    'helper-unseen-local=UserU 12 Show Plain.TBox.Show 6',
+    'helper-of-field-elsewhere=UserU 13 Show Help.TBoxHelper.Show 6',
+    'helper-unseen-property=UserU 14 Show Plain.TBox.Show 6',
+    'helper-unseen-index-property=UserU 17 Show Plain.TBox.Show 6',
+    'helper-of-variable-elsewhere=UserU 19 Show Help.TBoxHelper.Show 6',
+    'helper-unseen-pointer=UserU 22 Show Plain.TBox.Show 6',
+    'helper-unseen-cast=UserU 23 Show Plain.TBox.Show 6',
+    'helper-unseen-type-name=UserU 24 Make Plain.TBox.Make 7',
+    'helper-unseen-element=UserU 25 Show Plain.TBox.Show 6',
+    'helper-unseen-element-elsewhere=UserU 26 Show Plain.TBox.Show 6',
+    'helper-of-record-field=UserU 28 Show Help.TBoxHelper.Show 6',
+    'message-other-parameter=Mess 27 WMSize Mess.TMid.WMSize 12',
+    'message-other-message=Mess 28 WMOther Mess.TBase.WMOther 8'];
+
 function IdsOf(const ARows: TArray<string>): TArray<string>;
 begin
   Result:= nil;
@@ -351,6 +367,7 @@ begin
     CheckFolder(Fx, 'slots', CT_SLOTS);
     CheckFolder(Fx, 'again', CT_AGAIN);
     CheckFolder(Fx, 'dates', CT_DATES);
+    CheckFolder(Fx, 'helped', CT_HELPED);
   finally
     Fx.Free;
   end;
@@ -367,7 +384,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED + CT_CHOICE + CT_VALUES + CT_STEPS + CT_HEIRS + CT_SLOTS + CT_AGAIN + CT_DATES));
+  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED + CT_CHOICE + CT_VALUES + CT_STEPS + CT_HEIRS + CT_SLOTS + CT_AGAIN + CT_DATES + CT_HELPED));
   TDUnitX.RegisterTestFixture(TDLTV312linksCallsTest);
 
 end.

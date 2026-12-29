@@ -3187,6 +3187,12 @@ type
     /// <param name="AName">The method the candidates are of.</param>
     /// <returns>False for `inherited Create`.</returns>
     function IsBareInherited(const AName: string): Boolean;
+    /// <summary>2.12: the method `inherited;` alone calls in a message method: of the nearest ancestor that handles the same message.
+    /// The type of the parameter does not count.</summary>
+    /// <param name="AMatches">The methods of the name, the nearest first.</param>
+    /// <param name="AConfidence">'certain', 'ambiguous' where a message constant is not read, '' without an answer.</param>
+    /// <returns>0 when no method of the name handles the message.</returns>
+    function PickHandler(AMatches: TList<TSymbol>; out AConfidence: string): Int64;
     /// <summary>2.12: the method `inherited;` alone calls: of the nearest ancestor with the parameter list of the routine around the site.</summary>
     /// <param name="AMatches">The methods of the name, the nearest first.</param>
     /// <param name="AConfidence">'certain', 'ambiguous' where only the number of parameters is the same, '' without an answer.</param>
@@ -10058,6 +10064,37 @@ begin
     and SameText(Copy(Lines[FSiteRef.StartLine - 1], FSiteRef.StartCol, Length(INHERITED_WORD)), INHERITED_WORD);
 end;
 
+const
+  KW_MESSAGE = 'message'; // directive of a message method, a word of its modifiers
+
+function TCallResolver.PickHandler(AMatches: TList<TSymbol>; out AConfidence: string): Int64;
+
+  { The constant behind `message`, without a unit name; '' when the line of the declaration does not show it. }
+  function MessageOf(const AMethod: TSymbol): string;
+  begin
+    Result:= '';
+    var Lines: TStringList:= LinesOf(AMethod.FileId);
+    if (Lines = nil) or not InRange(AMethod.StartLine, 1, Lines.Count) then Exit;
+    var Found: TMatch:= TRegEx.Match(Lines[AMethod.StartLine - 1], ';\s*message\s+([^;]+);', [roIgnoreCase]);
+    if Found.Success then Result:= Trim(Found.Groups[1].Value);
+    Result:= Result.Substring(Result.LastIndexOf('.') + 1);
+  end;
+
+begin
+  Result     := 0;
+  AConfidence:= '';
+  var Own: string:= MessageOf(SymbolById(FSiteRef.EnclosingSymbolId));
+  for var S: TSymbol in AMatches do
+  begin
+    var Method: TSymbol:= SymbolById(S.Id);
+    if not ContainsText(Method.Modifiers, KW_MESSAGE) then Continue;
+    var Other: string:= MessageOf(Method);
+    if (Own <> '') and (Other <> '') and not SameText(Own, Other) then Continue;
+    AConfidence:= if (Own <> '') and (Other <> '') then 'certain' else 'ambiguous';
+    Exit(S.Id);
+  end;
+end;
+
 function TCallResolver.PickInherited(AMatches: TList<TSymbol>; out AConfidence: string): Int64;
 
   function CountOf(const AKey: string): Integer;
@@ -10068,6 +10105,7 @@ function TCallResolver.PickInherited(AMatches: TList<TSymbol>; out AConfidence: 
 begin
   Result     := 0;
   AConfidence:= '';
+  if ContainsText(SymbolById(FSiteRef.EnclosingSymbolId).Modifiers, KW_MESSAGE) then Exit(PickHandler(AMatches, AConfidence));
   var Own  : string := ParamTypeKey(SymbolById(FSiteRef.EnclosingSymbolId).Signature);
   var Count: Integer:= 0;
   for var S: TSymbol in AMatches do
@@ -13048,7 +13086,13 @@ begin
     var Owner: Int64:= TypeReceiver(ASite, AReceiver.Substring(0, Dot));
     if Owner > 0 then Decl:= LookupMemberOnType(Owner, AReceiver.Substring(Dot + 1));
   end;
-  if Decl.Id <= 0 then Exit(ActiveHelperAt(AHelpers, ASite, AName, True, AUndecided));
+  if Decl.Id <= 0 then
+  begin
+    { 2.12: only a variable keeps the helper of the place it was declared at; the name of the type, a call, a cast, an element
+      of an array and `P^` take the helper of the site }
+    var AtSite: Boolean:= TRegEx.IsMatch(AReceiver, '^[\w.&]+.*[)\]^]$') or IsValidIdent(AReceiver, True) and (ResolveTypeNameToSymbol(AReceiver, ASite.FileId) > 0);
+    Exit(ActiveHelperAt(AHelpers, ASite, AName, not AtSite, AUndecided));
+  end;
   Decl  := SymbolById(Decl.Id); { a unit variable of the name map carries no position }
   Result:= 0;
   if Decl.Kind in [skLocalVar, skParam, skField, skVarDecl, skConstDecl] then

@@ -98,7 +98,18 @@
 	.helper-before-own
 	.helper-before-own-same
 	.helper-has-none
+	.helper-of-field-elsewhere
 	.helper-of-named-twice
+	.helper-of-record-field
+	.helper-of-variable-elsewhere
+	.helper-unseen-cast
+	.helper-unseen-element
+	.helper-unseen-element-elsewhere
+	.helper-unseen-index-property
+	.helper-unseen-local
+	.helper-unseen-pointer
+	.helper-unseen-property
+	.helper-unseen-type-name
 	.inherited-alone
 	.inherited-alone-destroy
 	.inherited-alone-of-constructor
@@ -131,6 +142,8 @@
 	.kind-marks-literal-first
 	.kind-reference
 	.kind-self
+	.message-other-message
+	.message-other-parameter
 	.nest-cell
 	.nest-cell-twice
 	.nested-alias-of-generic-nested
