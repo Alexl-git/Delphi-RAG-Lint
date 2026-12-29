@@ -314,6 +314,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.Compliance.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.DelphiName.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.NameRegEx.pas"/>
+        <DCCReference Include="..\project\DRagLint.Project.LegacyOptions.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

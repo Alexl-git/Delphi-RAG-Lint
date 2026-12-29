@@ -145,7 +145,8 @@ uses
   DRagLint.Core.RuleFiles in '..\..\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Lint.Compliance in '..\..\lint\DRagLint.Lint.Compliance.pas',
   DRagLint.Core.DelphiName in '..\..\core\DRagLint.Core.DelphiName.pas',
-  DRagLint.Core.NameRegEx in '..\..\core\DRagLint.Core.NameRegEx.pas';
+  DRagLint.Core.NameRegEx in '..\..\core\DRagLint.Core.NameRegEx.pas',
+  DRagLint.Project.LegacyOptions in '..\..\project\DRagLint.Project.LegacyOptions.pas';
 
 {$R 'dl-console-app.res'}
 

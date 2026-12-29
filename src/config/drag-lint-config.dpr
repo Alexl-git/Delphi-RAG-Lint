@@ -24,7 +24,8 @@ uses
   Config.SettingsFrame in 'Config.SettingsFrame.pas' {SettingsFrame: TFrame},
   Config.EngineRunner in 'Config.EngineRunner.pas',
   DRagLint.Core.JsonFile in '..\core\DRagLint.Core.JsonFile.pas',
-  DRagLint.Index.Glob in '..\index\DRagLint.Index.Glob.pas';
+  DRagLint.Index.Glob in '..\index\DRagLint.Index.Glob.pas',
+  DRagLint.Project.LegacyOptions in '..\project\DRagLint.Project.LegacyOptions.pas';
 
 begin
   var Spec: TDLCmdSpec;

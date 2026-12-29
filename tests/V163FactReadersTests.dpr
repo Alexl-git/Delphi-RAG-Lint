@@ -46,7 +46,8 @@ uses
   TreeSitterLib in '..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
   DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.Index.AncestorScope in '..\src\index\DRagLint.Index.AncestorScope.pas',
-  DRagLint.Index.AnonScopes in '..\src\index\DRagLint.Index.AnonScopes.pas';
+  DRagLint.Index.AnonScopes in '..\src\index\DRagLint.Index.AnonScopes.pas',
+  DRagLint.Index.OverloadChoice in '..\src\index\DRagLint.Index.OverloadChoice.pas';
 
 const
   ARG_DB   = 1;

@@ -88,7 +88,8 @@ uses
   DRagLint.V280.CompilerNeeds in '..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas',
   DRagLint.Index.AnonScopes in '..\src\index\DRagLint.Index.AnonScopes.pas',
   DRagLint.Core.DelphiName in '..\src\core\DRagLint.Core.DelphiName.pas',
-  DRagLint.Core.NameRegEx in '..\src\core\DRagLint.Core.NameRegEx.pas';
+  DRagLint.Core.NameRegEx in '..\src\core\DRagLint.Core.NameRegEx.pas',
+  DRagLint.Index.OverloadChoice in '..\src\index\DRagLint.Index.OverloadChoice.pas';
 
 const
   ARG_VERB = 1;

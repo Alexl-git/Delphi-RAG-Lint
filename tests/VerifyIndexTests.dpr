@@ -304,7 +304,9 @@ uses
   DRagLint.Query.HappensBefore.Render in '..\src\query\DRagLint.Query.HappensBefore.Render.pas',
   DRagLint.Query.HappensBefore.Roots in '..\src\query\DRagLint.Query.HappensBefore.Roots.pas',
   DRagLint.Query.HappensBefore.Types in '..\src\query\DRagLint.Query.HappensBefore.Types.pas',
-  DRagLint.Query.HoverModel in '..\src\query\DRagLint.Query.HoverModel.pas';
+  DRagLint.Query.HoverModel in '..\src\query\DRagLint.Query.HoverModel.pas',
+  DRagLint.Index.OverloadChoice in '..\src\index\DRagLint.Index.OverloadChoice.pas',
+  DRagLint.V312.HeldInterfaces in '..\src\lint\v312\DRagLint.V312.HeldInterfaces.pas';
 
 var
   Failed: Integer = 0;
