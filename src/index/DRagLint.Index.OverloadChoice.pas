@@ -48,6 +48,10 @@ type
     Converts: Boolean;
     /// <summary>A var or out parameter.</summary>
     ByRef: Boolean;
+    /// <summary>A parameter whose type names a type parameter of the routine that the compiler finds from the arguments.</summary>
+    IsInferred: Boolean;
+    /// <summary>A whole number whose range the compiler knows closer than it is known here: an unsigned type may hold it.</summary>
+    OpenSign: Boolean;
   end;
 
   /// <summary>How an argument fits a parameter: never, at a level (0 is its own type), or a doubt.</summary>
@@ -63,7 +67,7 @@ type
   end;
 
 const
-  /// <summary>Key of a vkIntLit whose value is not known here (SizeOf): it fits Integer.</summary>
+  /// <summary>Key of a vkIntLit whose value is not known here (SizeOf, the Length of a fixed array): it fits Integer.</summary>
   OPEN_CONSTANT = 'sizeof';
   /// <summary>ADistance of FitOf: the two types are unrelated.</summary>
   UNRELATED_TYPES = -1;
@@ -344,7 +348,7 @@ begin
 end;
 
 { Whole numbers. The own type first, then a single value as an array of its type, then the types that hold it, the smaller the better. }
-function IntegerFit(const AArg, AParam: TValueFact): TArgumentFit; // dl:ok cyclomatic-complexity@2c10, too-many-exit-points@c28a -- one line per rule of the compiler, as measured; a split would tear the order apart
+function IntegerFit(const AArg, AParam: TValueFact): TArgumentFit; // dl:ok cyclomatic-complexity@3612, too-many-exit-points@1964 -- one line per rule of the compiler, as measured; a split would tear the order apart
 const
   LEVEL_HOLDS   = 2;
   LEVEL_FLOAT   = 20;
@@ -355,6 +359,8 @@ const
   UINT64_INDEX  = 7;
   WIDE_EXTENDED = 3;    { the place of Extended for a value of more than 32 bits }
 begin
+  { `array of T` is not found from a number }
+  if AParam.IsInferred and (AParam.Kind = vkOpenArray) then Exit(FIT_NEVER);
   var IsWide: Boolean:= (AArg.High > High(Cardinal)) or (AArg.Low < Low(Integer));
   if AParam.Kind = vkInt then
   begin
@@ -362,7 +368,7 @@ begin
     if AArg.Kind = vkNativeInt then
       Exit(if AParam.IntIndex < INTEGER_INDEX then AtLevel(LEVEL_LOSSY + INT_KINDS - AParam.IntIndex) else Beside(1, LEVEL_LOSSY));
     if (AArg.Kind = vkInt) and (AArg.IntIndex = AParam.IntIndex) then Exit(AtLevel(0));
-    if (AArg.Key = OPEN_CONSTANT) and (AParam.IntIndex < INTEGER_INDEX) then Exit(FIT_DOUBT);
+    if (AArg.Key = OPEN_CONSTANT) and (AParam.IntIndex < INTEGER_INDEX) or AArg.OpenSign and (AParam.Low = 0) then Exit(FIT_DOUBT);
     { UInt64 takes a signed value of 32 bits after Int64 }
     var Holds: Boolean:= (AParam.Low <= AArg.Low) and (AArg.High <= AParam.High) or (AParam.IntIndex = UINT64_INDEX) and not IsWide;
     Exit(AtLevel(if Holds then LEVEL_HOLDS + AParam.IntIndex else LEVEL_LOSSY + INT_KINDS - AParam.IntIndex));
@@ -496,11 +502,14 @@ begin
         if (AArg.Kind = vkDynArray) and (AArg.Key <> '') and (AArg.Key = AParam.Key) then Exit(AtLevel(0));
         Result:= FIT_DOUBT;
       end;
-    vkUnknown, vkString, vkPChar, vkRecord: Result:= FIT_DOUBT; { an array of Char is one to them }
+    vkStaticArray: { a fixed array goes only to its own type }
+      Result:= if (AArg.Kind = vkStaticArray) and (AArg.Key <> '') and (AArg.Key = AParam.Key) and (AArg.TypeId = AParam.TypeId) then AtLevel(0) else FIT_DOUBT;
+    vkUnknown, vkString, vkWideString, vkAnsiString, vkRawString, vkShortString, vkPChar, vkPAnsiChar, vkRecord:
+      Result:= FIT_DOUBT; { an array of Char is one to them }
   else Result:= FIT_NEVER;
   end;
   if AArg.Kind = vkDynArray then
-    if AParam.Kind in [vkString, vkPChar] then Result:= FIT_NEVER;
+    if AParam.Kind in STRING_KINDS + [vkPChar, vkPAnsiChar] then Result:= FIT_NEVER;
 end;
 
 function InstanceFit(const AArg, AParam: TValueFact; ADistance: Integer): TArgumentFit; // dl:ok cyclomatic-complexity@af0c -- one line per rule of the compiler, as measured; a split would tear the order apart

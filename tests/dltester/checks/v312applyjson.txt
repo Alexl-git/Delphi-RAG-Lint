@@ -1,0 +1,39 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV312ApplyJsonTest.ExistingEnumHelperNamesTheReason
+@TDLV312ApplyJsonTest.RefusedChangeSaysSo
+	.allow
+	.change-signature
+	.create-enum-helper
+	.extract-method-no-project
+	.extract-method-range
+	.find-unit-no-project
+	.lazy-init
+	.rename
+	.rename-absent
+	.rename-qname
+	.rename-reserved
+	.safe-delete-no-project
+	.safe-delete-used
+TDLV312ApplyJsonTest.RenameWithoutALibraryIsRefused
+TDLV312ApplyJsonTest.WithoutApplyARefusalLeavesStdoutEmpty
+@TDLV312ApplyJsonTest.WithoutApplyTheEditsAreListed
+	.find-unit
+	.rename
+	.rename-qname
+	.safe-delete
+@TDLV312ApplyJsonTest.WrittenChangeSaysSo
+	.extract-method
+	.find-unit
+	.rename-param
+	.safe-delete
+TDLV312HintTextTest.ADarkFieldShowsAReadableHint
+TDLV312HintTextTest.AFilledFieldShowsNoHint
+TDLV312HintTextTest.ALightFieldShowsAReadableHint
+TDLV312HintTextTest.ASecondCallReplacesTheHint
+@TDLV312HintTextTest.TheHintColourIsReadableAndDim
+	.cream
+	.dark
+	.dark-blue
+	.light
+TDLV312HintTextTest.WithoutContrastTheTextColourIsTaken
