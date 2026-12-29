@@ -1083,6 +1083,14 @@ begin
   Writeln('                               with --commit-time. --branch keeps the trends of branches apart. A second export of a revision replaces the first.');
   Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: a bundle holds the whole result.');
   Writeln('                               Exit 0 = written; 1 = the store or the index failed; 2 = usage, or no revision or commit time; 3 = unknown flag.');
+  Writeln('  drag-lint format-method      --in <U.pas> (--line <n> | --qname <TClass.Method> | --range <a-b>) [--ini <yadf.ini> | --no-ini] [--file-name <U.pas>] [--formatter <YADF2.exe>] [--apply] [--json]');
+  Writeln('                               formats ONE method and leaves every other byte of the unit as it was; a preview unless --apply is given');
+  Writeln('                               The formatter comes with drag-lint (folder yadf2, a program of its own under MPL-2.0); an installed YADF is not needed.');
+  Writeln('                               Settings: the nearest yadf.ini, else the YADF profile of the user, else settings for Delphi 5 code (no inline var, no comment behind an end). --ini names a file, --no-ini takes the last ones.');
+  Writeln('                               It writes only when the method has the same code and the same comments afterwards and a second run changes nothing. When it cannot format a method it says why.');
+  Writeln('                               --file-name: where the unit belongs when --in is a copy. --formatter: another YADF2.exe.');
+  Writeln('                               --json: schema format-method/1. The old unit is kept; take the change back with undo-change.');
+  Writeln('                               Exit 0 = shown, written, or nothing to change; 1 = not formatted, or not written (the text says why); 2 = usage or no formatter; 3 = unknown flag.');
   Writeln('  drag-lint team-site          --store <store folder> --output <html folder>');
   Writeln('                               static HTML pages of every bundle in a store (no server, no index, offline): the project list, and per project and branch');
   Writeln('                               the trend by severity, new and fixed findings since the previous revision, top rules and units, size, coverage, all revisions.');
@@ -1102,6 +1110,11 @@ begin
   Writeln('                               (from import-coverage line data) to the comment and fails the status under <pct>.');
   Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.');
   Writeln('                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.');
+  Writeln('  drag-lint undo-change        --in <U.pas> [--json]');
+  Writeln('                               takes back the last change that format-method --apply or lint / lint-all --fix --apply wrote to this file: every file of that change, or none');
+  Writeln('                               Refused when one of the files was changed since; the message names the copy of the old text. Call it again for the change before. A copy is never overwritten by a later one.');
+  Writeln('                               The copies are kept in %LOCALAPPDATA%\drag-lint\last-change. --json: schema undo-change/1.');
+  Writeln('                               Exit 0 = taken back; 1 = nothing written: no change is known, or a file was changed since; 2 = usage; 3 = unknown flag.');
   Writeln('  drag-lint codemap new        <map> [--text <note>] (--db <file.sqlite> | --project <X.dproj>)   (a map of units, types, routines and fields you choose and keep)');
   Writeln('                               A map is the file <index folder>\maps\<map>.dlmap.json: names, groups and notes, no path and no link. Commit it and share it.');
   Writeln('                               In every codemap verb <map> may also be the full path of a *.dlmap.json file.');
@@ -2924,6 +2937,18 @@ begin
     Writeln('                               Exit 0 = written; 1 = the store or the index failed; 2 = usage, or no revision or commit time; 3 = unknown flag.');
     Exit;
   end;
+  if pVerb = 'format-method' then
+  begin
+    Writeln('  drag-lint format-method      --in <U.pas> (--line <n> | --qname <TClass.Method> | --range <a-b>) [--ini <yadf.ini> | --no-ini] [--file-name <U.pas>] [--formatter <YADF2.exe>] [--apply] [--json]');
+    Writeln('                               formats ONE method and leaves every other byte of the unit as it was; a preview unless --apply is given');
+    Writeln('                               The formatter comes with drag-lint (folder yadf2, a program of its own under MPL-2.0); an installed YADF is not needed.');
+    Writeln('                               Settings: the nearest yadf.ini, else the YADF profile of the user, else settings for Delphi 5 code (no inline var, no comment behind an end). --ini names a file, --no-ini takes the last ones.');
+    Writeln('                               It writes only when the method has the same code and the same comments afterwards and a second run changes nothing. When it cannot format a method it says why.');
+    Writeln('                               --file-name: where the unit belongs when --in is a copy. --formatter: another YADF2.exe.');
+    Writeln('                               --json: schema format-method/1. The old unit is kept; take the change back with undo-change.');
+    Writeln('                               Exit 0 = shown, written, or nothing to change; 1 = not formatted, or not written (the text says why); 2 = usage or no formatter; 3 = unknown flag.');
+    Exit;
+  end;
   if pVerb = 'team-site' then
   begin
     Writeln('  drag-lint team-site          --store <store folder> --output <html folder>');
@@ -2949,6 +2974,15 @@ begin
     Writeln('                               (from import-coverage line data) to the comment and fails the status under <pct>.');
     Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.');
     Writeln('                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'undo-change' then
+  begin
+    Writeln('  drag-lint undo-change        --in <U.pas> [--json]');
+    Writeln('                               takes back the last change that format-method --apply or lint / lint-all --fix --apply wrote to this file: every file of that change, or none');
+    Writeln('                               Refused when one of the files was changed since; the message names the copy of the old text. Call it again for the change before. A copy is never overwritten by a later one.');
+    Writeln('                               The copies are kept in %LOCALAPPDATA%\drag-lint\last-change. --json: schema undo-change/1.');
+    Writeln('                               Exit 0 = taken back; 1 = nothing written: no change is known, or a file was changed since; 2 = usage; 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'codemap' then
@@ -3190,6 +3224,9 @@ begin
       '--apply', '--undo', '--json', '--preview-json', '--html', '--output'];
   if pName = 'format' then
     Result := ['--yadf-path', '--dry-run', '--diff'];
+  if pName = 'format-method' then
+    Result := ['--in', '--line', '--qname', '--range', '--file-name', '--ini',
+      '--no-ini', '--formatter', '--apply', '--json'];
   if pName = 'forms-csv' then
     Result := ['--project', '--db', '--output', '--root', '--unproved'];
   if pName = 'gain' then
@@ -3447,6 +3484,8 @@ begin
     Result := ['--project', '--db', '--sites', '--sites-file', '--max-sites', '--budget-s',
       '--timeout-ms', '--in-flight', '--facts', '--rebuild', '--delphi-lsp-config', '--delphi-lsp',
       '--delphi-lsp-bits', '--trace', '--dry-run', '--json'];
+  if pName = 'undo-change' then
+    Result := ['--in', '--json'];
   if pName = 'unwith' then
     Result := ['--preview-json', '--db', '--in', '--line', '--plan', '--apply',
       '--project', '--platform', '--rsvars', '--build-timeout', '--library-db', '--exclude-under',

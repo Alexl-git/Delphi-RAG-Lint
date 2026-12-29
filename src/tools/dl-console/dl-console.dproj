@@ -148,6 +148,7 @@
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CallViewLsp.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CallViewPanel.pas"/>
         <DCCReference Include="DRagLint.Console.CallView.pas"/>
+        <DCCReference Include="DRagLint.Console.FormatPage.pas"/>
         <DCCReference Include="DRagLint.Console.FileTab.pas"/>
         <DCCReference Include="..\..\report\DRagLint.Report.FormCheckName.pas"/>
         <DCCReference Include="DRagLint.Console.FormCheckData.pas"/>

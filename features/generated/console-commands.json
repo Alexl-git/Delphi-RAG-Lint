@@ -14805,6 +14805,100 @@
       ]
     },
     {
+      "verb": "format-method",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "format-method",
+      "title": "format-method",
+      "about": "Formats one method of a unit and leaves every other byte of the file as it was, with a preview and an undo",
+      "wikiPage": "format-method",
+      "usage": "format-method --in <U.pas> (--line <n> | --qname <TClass.Method> | --range <a-b>) [--ini <yadf.ini> | --no-ini] [--file-name <U.pas>] [--formatter <YADF2.exe>] [--apply] [--json]",
+      "summary": "formats ONE method and leaves every other byte of the unit as it was; a preview unless --apply is given\nThe formatter comes with drag-lint (folder yadf2, a program of its own under MPL-2.0); an installed YADF is not needed.\nSettings: the nearest yadf.ini, else the YADF profile of the user, else settings for Delphi 5 code (no inline var, no comment behind an end). --ini names a file, --no-ini takes the last ones.\nIt writes only when the method has the same code and the same comments afterwards and a second run changes nothing. When it cannot format a method it says why.\n--file-name: where the unit belongs when --in is a copy. --formatter: another YADF2.exe.\n--json: schema format-method/1. The old unit is kept; take the change back with undo-change.\nExit 0 = shown, written, or nothing to change; 1 = not formatted, or not written (the text says why); 2 = usage or no formatter; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--in",
+          "arg": "<U.pas>",
+          "help": "the unit; the file on disk is read, so save it first.",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--line",
+          "arg": "<n>",
+          "help": "a line inside the method.",
+          "kind": "int",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--qname",
+          "arg": "<TClass.Method>",
+          "help": "the method by name, without the unit; a routine without a class by its name alone.",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--range",
+          "arg": "<a-b>",
+          "help": "lines of one method; the whole method is formatted.",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--ini",
+          "arg": "<yadf.ini>",
+          "help": "use these settings.",
+          "kind": "value"
+        },
+        {
+          "name": "--no-ini",
+          "help": "use the settings that come with drag-lint, not a yadf.ini or a YADF profile of yours.",
+          "kind": "switch"
+        },
+        {
+          "name": "--file-name",
+          "arg": "<U.pas>",
+          "help": "--file-name: where the unit belongs when --in is a copy. --formatter: another YADF2.exe.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--formatter",
+          "arg": "<YADF2.exe>",
+          "help": "another copy of the method formatter; the normal one lies in the folder yadf2 beside drag-lint.exe.",
+          "kind": "value"
+        },
+        {
+          "name": "--apply",
+          "help": "write the method; without it the command is a preview and touches nothing.",
+          "kind": "switch",
+          "writes": true
+        },
+        {
+          "name": "--json",
+          "help": "--json: schema format-method/1. The old unit is kept; take the change back with undo-change.",
+          "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--line"],
+            ["--qname"],
+            ["--range"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--ini"],
+            ["--no-ini"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "team-site",
       "group": "Graphs and reports",
       "groupId": "graphs-reports",
@@ -14880,6 +14974,32 @@
         {
           "name": "--dl-only",
           "help": "--dl-only: lint-all reads the DL edges alone (2.2); a --previous bundle made with the other edge mode (dl / dl+lsp) is refused (exit 2), so new and fixed are counted like with like [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all] runs lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a count) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
+      "verb": "undo-change",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "undo-change",
+      "title": "undo-change",
+      "about": "Takes back the last change that format-method or lint --fix wrote to a file",
+      "wikiPage": "undo-change",
+      "usage": "undo-change --in <U.pas> [--json]",
+      "summary": "takes back the last change that format-method --apply or lint / lint-all --fix --apply wrote to this file: every file of that change, or none\nRefused when one of the files was changed since; the message names the copy of the old text. Call it again for the change before. A copy is never overwritten by a later one.\nThe copies are kept in %LOCALAPPDATA%\\drag-lint\\last-change. --json: schema undo-change/1.\nExit 0 = taken back; 1 = nothing written: no change is known, or a file was changed since; 2 = usage; 3 = unknown flag.",
+      "writes": true,
+      "params": [
+        {
+          "name": "--in",
+          "arg": "<U.pas>",
+          "help": "a file of the change to take back.",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--json",
+          "help": "print the answer as JSON: result, message, files and the kept copy.",
           "kind": "switch"
         }
       ]
@@ -21053,6 +21173,14 @@
       "entry": "form-realign",
       "title": "form-realign",
       "about": "Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo"
+    },
+    {
+      "path": "drag-lint > Format This Method (Ctrl+Alt+O)",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "format-method",
+      "title": "format-method",
+      "about": "Formats one method of a unit and leaves every other byte of the file as it was, with a preview and an undo"
     },
     {
       "path": "drag-lint > Format Whole Project with YADF...",

@@ -11,6 +11,9 @@ In the setup. The zip files hold the parts marked * and no others.
     dl-field-repo.exe; not in dl-field-repo-std.exe)
 * EurekaLog (error reports, compiled into              Neos Eureka, compiled form
     dl-console.exe and drag-lint-view.exe)
+* YADF2 method formatter (folder yadf2), a program    MPL-2.0        yadf2\LICENSE-YADF2-MPL-2.0.txt
+    of its own that drag-lint starts; its source is yadf2\YADF2-source.zip
+    in it: delphi-tree-sitter, tree-sitter-delphi13    MIT            yadf2\LICENSE-*.txt
 * Microsoft Visual C++ runtime (vcruntime140.dll)      Visual Studio redistributable code
 * Microsoft WebView2 loader 1.0.2903.40                BSD-style      WebView2-LICENSE.txt
     (WebView2Loader.dll)

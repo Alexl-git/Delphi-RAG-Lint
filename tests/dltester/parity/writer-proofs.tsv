@@ -24,6 +24,8 @@ verb:extract-superclass	case	extract-superclass; extract-superclass --base-unit
 verb:find-unit	case	find-unit
 verb:font-replace	case	font-replace
 verb:form-colours	case	form-colours; form-colours --undo
+verb:format-method	case	format-method; undo-change
+verb:undo-change	case	undo-change
 verb:form-realign	case	form-realign; form-realign --undo
 verb:format	case	format
 verb:index	no-source	writes the index database

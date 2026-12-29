@@ -294,6 +294,8 @@
         <DCCReference Include="DragLint.Plugin.Cmd.NarrowParam.pas"/>
         <DCCReference Include="DragLint.Plugin.ExtractInterfaceModel.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.ExtractInterface.pas"/>
+        <DCCReference Include="DragLint.Plugin.MethodEdit.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.FormatMethod.pas"/>
         <DCCReference Include="DragLint.Plugin.LazyInitFields.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.LazyInit.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.OwnRule.pas"/>

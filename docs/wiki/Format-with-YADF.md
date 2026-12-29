@@ -6,6 +6,8 @@ Reformats one Pascal unit by driving the external **YADF** formatter.
 > can destroy your work, so read the safety section before using it on anything
 > you have not committed.
 
+> **Only one method?** [format-method](format-method) formats a single method, shows it first, and needs no installed YADF.
+
 ## Running it from the CLI
 
 ```

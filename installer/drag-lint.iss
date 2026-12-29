@@ -13,6 +13,7 @@
 ;   {app}\bin\vcruntime140.dll  the Microsoft C runtime the tree-sitter DLLs import, app-local
 ;   {app}\bin\casts.castlib, {app}\bin\convrules\   the cast library and rule books, beside the editor and the engine
 ;   {app}\bin\help\dl\index.json   the IDE help line's offline feature list (DragLint.Plugin.HelpIndex)
+;   {app}\bin\yadf2\           the method formatter of format-method (YADF2, MPL-2.0) with its licences and source
 ;   {app}\bin\modules\         the data modules dl-data-firebird / dl-data-csv / dl-data-excel (Win64); modules\x86\dl-data-paradox
 ;                              (Win32: BDE is 32-bit). The engine finds them there (SPEC-PIPEMOD 5.6); no BDE and no
 ;                              Firebird client ship -- a module names what is missing at run time
@@ -166,6 +167,11 @@ Source: "{#EngineDir}\tree-sitter-delphi13.dll"; DestDir: "{app}\bin"; Component
 Source: "{#EngineDir}\tree-sitter-dfm.dll";      DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
 ; the parser DLLs import VCRUNTIME140.dll, which Windows does not have: app-local, Microsoft signed
 Source: "{#VcRedistDir}\vcruntime140.dll";       DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
+; format-method: the method formatter, a program of its own (MPL-2.0) in a folder of its own: its parser DLLs are not the engine's
+Source: "{#RepoRoot}\third_party\yadf2\bin64\*";          DestDir: "{app}\bin\yadf2"; Components: core; Flags: ignoreversion
+Source: "{#RepoRoot}\third_party\yadf2\LICENSE-*.txt";    DestDir: "{app}\bin\yadf2"; Components: core; Flags: ignoreversion
+Source: "{#RepoRoot}\third_party\yadf2\YADF2-source.zip"; DestDir: "{app}\bin\yadf2"; Components: core; Flags: ignoreversion
+Source: "{#VcRedistDir}\vcruntime140.dll";                DestDir: "{app}\bin\yadf2"; Components: core; Flags: ignoreversion
 Source: "{#HelpIndex}"; DestDir: "{app}\bin\help\dl"; DestName: "index.json"; Components: core; Flags: ignoreversion
 Source: "{#EngineDir}\rules\*";                  DestDir: "{app}\bin\rules"; Components: core; Flags: ignoreversion recursesubdirs createallsubdirs
 ; v167 PIPEMOD: the data modules as staged (Build-Installer.ps1 checks the layout and bitness first). The test-only

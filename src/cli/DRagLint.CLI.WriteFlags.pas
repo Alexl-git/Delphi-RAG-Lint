@@ -14,7 +14,7 @@ uses
 /// <returns>The error line; '' when the run writes no source, the command is not in the table or every flag is obeyed.</returns>
 /// <remarks>Judged are --dry-run, --plan and --diff (beside --apply), --no-backup, --no-compile, --compile-gate, --no-compile-gate,
 /// --rsvars and --build-timeout. A run that writes nothing is never refused. --compile-gate passes on a command that always builds.
-/// The commands that parse their own flags (font-replace, form-realign, form-colours, datamodule, uses-recover) refuse an unknown one themselves.</remarks>
+/// The commands that parse their own flags (font-replace, form-realign, form-colours, format-method, undo-change, datamodule, uses-recover) refuse an unknown one themselves.</remarks>
 function IgnoredWriteFlag(const pArgs: TArgs): string;
 
 implementation

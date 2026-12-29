@@ -35,6 +35,12 @@ function SymbolAtLine(const pText: string; pLine: Integer): string;
 /// <returns>The 1-based line of its body, else of its declaration; 0 when the unit declares none, or several of them.</returns>
 function LineOfName(const pText, pName: string; out pCount: Integer): Integer;
 
+/// <summary>The line of the body, for a line that stands in a declaration.</summary>
+/// <param name="pText">The answer of <c>outline --in U --json</c>.</param>
+/// <param name="pLine">1-based line.</param>
+/// <returns>The first line of the body when the innermost symbol of the line is a method declared there; else pLine.</returns>
+function BodyLineOf(const pText: string; pLine: Integer): Integer;
+
 /// <summary>The query that lists the units a file uses.</summary>
 /// <param name="pFile">The file, as the index holds it (full path; upper and lower case are the same).</param>
 /// <returns>One SELECT for the engine's read-only sql verb: unit_name, section, start_line, path of the used unit.</returns>
@@ -199,6 +205,22 @@ begin
     end;
   if pCount > 1 then
     Result := 0;
+end;
+
+function BodyLineOf(const pText: string; pLine: Integer): Integer;
+var
+  List: TArray<TSymbol>;
+begin
+  Result := pLine;
+  var Best: Integer := MaxInt;
+  if Symbols(pText, List) then
+    for var Symbol: TSymbol in List do
+      if (Symbol.Kind <> KIND_UNIT) and (Symbol.Line > 0) and (pLine >= Symbol.Line) and (pLine <= Symbol.LastLine)
+        and (Symbol.LastLine - Symbol.Line < Best) then
+      begin
+        Best := Symbol.LastLine - Symbol.Line;
+        Result := if Symbol.BodyLine > 0 then Symbol.BodyLine else pLine;
+      end;
 end;
 
 function UsesQuery(const pFile: string): string;

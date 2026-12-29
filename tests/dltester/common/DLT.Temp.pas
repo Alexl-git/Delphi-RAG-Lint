@@ -21,6 +21,8 @@ const
   DLT_STALE_RUN_SEC = 3600;
   /// <summary>The variable that sends the plugin's logs to another folder (DragLint.Plugin.LogPaths reads it).</summary>
   DLT_PLUGIN_LOG_ENV = 'DRAGLINT_PLUGIN_LOG_DIR';
+  /// <summary>The store of undo-change: each repair a test writes lands in it, so it is never the one of the user (2.12).</summary>
+  DLT_LAST_CHANGE_ENV = 'DRAGLINT_LAST_CHANGE_DIR';
   /// <summary>Default delete attempts of DeleteTree (200 ms apart).</summary>
   DLT_DELETE_TRIES = 10;
   /// <summary>The file every run root carries (TDLTempRun.Create writes it); SweepStale deletes only a folder
@@ -219,6 +221,7 @@ var
   GOrigTmp: string;
   GOrigDlTemp: string;
   GOrigPluginLog: string;
+  GOrigLastChange: string;
   GOrigCaptured: Boolean;
 
 function SafePart(const pText: string): string;
@@ -255,6 +258,7 @@ begin
   GOrigTmp:= GetEnvironmentVariable('TMP');
   GOrigDlTemp:= GetEnvironmentVariable('DRAGLINT_TEMP');
   GOrigPluginLog:= GetEnvironmentVariable(DLT_PLUGIN_LOG_ENV);
+  GOrigLastChange:= GetEnvironmentVariable(DLT_LAST_CHANGE_ENV);
   GOrigCaptured:= True;
 end;
 
@@ -671,6 +675,7 @@ begin
     SetEnvironmentVariable('TMP', PChar(Tmp));
     SetEnvironmentVariable('DRAGLINT_TEMP', PChar(Tmp));
     SetEnvironmentVariable(DLT_PLUGIN_LOG_ENV, PChar(TPath.Combine(GRun.Root, 'pluginlogs')));
+    SetEnvironmentVariable(DLT_LAST_CHANGE_ENV, PChar(TPath.Combine(GRun.Root, 'lastchange')));
     Result:= GRun;
   finally
     TMonitor.Exit(GLock);
@@ -694,6 +699,7 @@ begin
       RestoreEnvVar('TMP', GOrigTmp);
       RestoreEnvVar('DRAGLINT_TEMP', GOrigDlTemp);
       RestoreEnvVar(DLT_PLUGIN_LOG_ENV, GOrigPluginLog);
+      RestoreEnvVar(DLT_LAST_CHANGE_ENV, GOrigLastChange);
       Result:= GRun.EndRun;
       if (Length(GRun.Kept) = 0) and TDirectory.Exists(GRun.Root) then
         if ScheduleDeleteAfterExit(GRun.Root) then

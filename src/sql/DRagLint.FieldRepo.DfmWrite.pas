@@ -1602,6 +1602,12 @@ function DfmBlockOfStream(const pBinary: TBytes): TArray<string>;
 /// </remarks>
 function WriteOutputs(const pOutputs: TArray<TDfmwOutput>): TArray<string>;
 
+/// <summary>Writes all files or none and leaves no backup beside them: for a caller that keeps the old bytes itself.</summary>
+/// <param name="pOutputs">New contents.</param>
+/// <param name="pKeptIn">Where the caller keeps the old bytes, for the message of a failure.</param>
+/// <exception cref="EDfmWriteError">As WriteOutputs.</exception>
+procedure ReplaceOutputs(const pOutputs: TArray<TDfmwOutput>; const pKeptIn: TArray<string>);
+
 /// <summary>Index of a declaration.</summary>
 /// <param name="pDecls">Declarations.</param>
 /// <param name="pName">Field name (case-insensitive).</param>
@@ -3548,6 +3554,15 @@ begin
     TFile.WriteAllBytes(Result[High(Result)], VOutput.OldBytes);
   end;
   WriteAll(pOutputs, Result);
+end;
+
+procedure ReplaceOutputs(const pOutputs: TArray<TDfmwOutput>; const pKeptIn: TArray<string>);
+var
+  VOutput: TDfmwOutput;
+begin
+  for VOutput in pOutputs do
+    CheckWritable(VOutput);
+  WriteAll(pOutputs, pKeptIn);
 end;
 
 end.

@@ -9,6 +9,15 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **New rule `typed-text-in-sql-literal`** (security, CWE-89, off by default): the text of an edit, memo, combo box or input box stands between quotes of an SQL text or a dataset filter. A name like O'Brien ends the value there and the statement fails. The message shows the parameter for BDE, ADO or FireDAC with your names in it, and `QuotedStr` for a filter. It needs no index and works with a project of Delphi 5. Where it reports a line, `sql-injection-concat`, `sql-injection-format` and `taint-sql-injection` stay silent.
 - **The taint rules follow the member of an object, not the whole object:** `FData.Connection.ConnectionString := X` no longer marks every other property of `FData` as text from outside.
 
+### Format one method
+- `drag-lint format-method --in Orders.pas --line 120` shows how the method at that line would look; `--apply` writes it. Every other byte of the unit stays as it was. The formatter comes with drag-lint: an installed YADF is not needed, and it works on Delphi 5 code. When a method cannot be formatted it says why.
+- DL Console has a page for it: **Current file > Format method**, with the method before and after, **Apply** and **Undo**. An entry in the Tools menu of Delphi 5 and later opens it at the cursor (`--format-method`).
+- In RAD Studio: **drag-lint > Format This Method (Ctrl+Alt+O)**. It formats the text in the editor, saved or not; Ctrl+Z takes it back.
+- The formatter is a program of its own (YADF2, MPL-2.0) in the folder `yadf2`, with its licence and its source.
+
+### Take a repair back
+- `drag-lint undo-change --in Orders.pas` takes back the last change of `format-method --apply` or `lint --fix --apply`: every file of that change, or none. It refuses when a file was changed since. In DL Console: **Source > Undo the last change**.
+
 ## v2.11.0 -- unreleased
 
 ### Read this first

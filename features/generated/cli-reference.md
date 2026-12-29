@@ -1409,6 +1409,29 @@ Described in:
 * [Format Whole Project with YADF](../../docs/wiki/Format-Whole-Project-with-YADF.md)
 * [Format with YADF](../../docs/wiki/Format-with-YADF.md)
 
+### format-method
+
+Formats one method of a unit and leaves every other byte of the file as it was, with a preview and an undo.
+
+```text
+drag-lint format-method --in <U.pas> (--line <n> | --qname <TClass.Method> | --range <a-b>) [--ini <yadf.ini> | --no-ini] [--file-name <U.pas>] [--formatter <YADF2.exe>] [--apply] [--json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--in` | `<U.pas>` | the unit; the file on disk is read, so save it first. |  |
+| `--line` | `<n>` | a line inside the method. |  |
+| `--qname` | `<TClass.Method>` | the method by name, without the unit; a routine without a class by its name alone. |  |
+| `--range` | `<a>-<b>` | lines of one method; the whole method is formatted. |  |
+| `--file-name` | `<U.pas>` | where the unit belongs when --in is a copy; the yadf.ini is looked for there. |  |
+| `--ini` | `<yadf.ini>` | use these settings. |  |
+| `--no-ini` |  | use the settings that come with drag-lint, not a yadf.ini or a YADF profile of yours. |  |
+| `--formatter` | `<YADF2.exe>` | another copy of the method formatter; the normal one lies in the folder yadf2 beside drag-lint.exe. |  |
+| `--apply` |  | write the method; without it the command is a preview and touches nothing. |  |
+| `--json` |  | print the answer as JSON: result, reason, message, the lines, before and after. |  |
+
+Described in [format-method](../../docs/wiki/format-method.md).
+
 ### forms-csv
 
 A CSV of a project's forms, one row per form, telling a tester how to reach each one from the main form.
@@ -3622,6 +3645,21 @@ drag-lint typeat <file>:<line>:<col> [--db <file.sqlite>] [--format text|json]
 | `--format` |  | output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text. |  |
 
 Described in [Type at Cursor](../../docs/wiki/Type-at-Cursor.md).
+
+### undo-change
+
+Takes back the last change that format-method or lint --fix wrote to a file.
+
+```text
+drag-lint undo-change --in <U.pas> [--json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--in` | `<U.pas>` | a file of the change to take back. |  |
+| `--json` |  | print the answer as JSON: result, message, files and the kept copy. |  |
+
+Described in [undo-change](../../docs/wiki/undo-change.md).
 
 ### unwith
 

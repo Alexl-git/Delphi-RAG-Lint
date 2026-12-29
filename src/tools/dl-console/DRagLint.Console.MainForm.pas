@@ -65,6 +65,16 @@ type
     mniOptions: TMenuItem;
     mniAskBeforeWrites: TMenuItem;
     mniSettings: TMenuItem;
+    mniSource: TMenuItem;
+    mniFormatMethod: TMenuItem;
+    mniUndoChange: TMenuItem;
+    /// <summary>Source > Format this method: shows the method of the Current file tab before and after formatting; writes nothing.</summary>
+    /// <param name="Sender">The menu item.</param>
+    procedure mniFormatMethodClick(Sender: TObject);
+    /// <summary>Source > Undo the last change: takes back what drag-lint wrote last, a formatted method or a repair of lint --fix. The file is that of
+    /// the repair just run on the Commands tab, else the one of the Current file tab.</summary>
+    /// <param name="Sender">The menu item.</param>
+    procedure mniUndoChangeClick(Sender: TObject);
     /// <summary>Options > Settings: shows the Settings tab.</summary>
     /// <param name="Sender">The menu item.</param>
     procedure mniSettingsClick(Sender: TObject);
@@ -385,6 +395,24 @@ begin
   ShowAlwaysRunWrites(not FSettingsTab.AskBeforeWrites);
 end;
 
+procedure TDLConsoleForm.mniFormatMethodClick(Sender: TObject);
+begin
+  pcMain.ActivePage := tsFile;
+  FFileTab.FormatMethod;
+end;
+
+procedure TDLConsoleForm.mniUndoChangeClick(Sender: TObject);
+begin
+  var FileName: string := if pcMain.ActivePage = tsCommands then RepairedFile(FLastCommand) else '';
+  if FileName = '' then
+  begin
+    pcMain.ActivePage := tsFile;
+    FFileTab.UndoFormat;
+  end
+  else if not RunPanel.RunText('drag-lint undo-change --in ' + QuoteArg(FileName)) then
+    lblStatus.Caption := 'not run: a command is still running, or there is no engine';
+end;
+
 procedure TDLConsoleForm.mniSettingsClick(Sender: TObject);
 begin
   pcMain.ActivePage := tsSettings;
@@ -555,7 +583,9 @@ begin
     pcMain.ActivePage := tsFile;
     FFileTab.ShowAt(Request.FileName, Request.Line, Request.Column, Request.Word, Request.Notice);
     if Request.Received <> '' then
-      FFileTab.ShowLines(UnreadableFileLines(Request));
+      FFileTab.ShowLines(UnreadableFileLines(Request))
+    else if Request.Format then
+      FFileTab.FormatMethod;
   end;
   if Request.Show <> '' then
     ShowRequest(Request.Show);
