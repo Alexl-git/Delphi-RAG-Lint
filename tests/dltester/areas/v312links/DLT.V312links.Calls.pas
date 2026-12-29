@@ -307,6 +307,33 @@ const
     'date-of-system-result=Days 33 Put Days.TDays.Put 9',
     'date-of-system-variable=Days 34 Put Days.TDays.Put 9'];
 
+  { a helper the unit does not use: only a variable or field declared where it is seen has it; `inherited;` of a message method }
+  CT_HELPED: TArray<string> = [
+    'helper-unseen-local=UserU 12 Show Plain.TBox.Show 6',
+    'helper-of-field-elsewhere=UserU 13 Show Help.TBoxHelper.Show 6',
+    'helper-unseen-property=UserU 14 Show Plain.TBox.Show 6',
+    'helper-unseen-index-property=UserU 17 Show Plain.TBox.Show 6',
+    'helper-of-variable-elsewhere=UserU 19 Show Help.TBoxHelper.Show 6',
+    'helper-unseen-pointer=UserU 22 Show Plain.TBox.Show 6',
+    'helper-unseen-cast=UserU 23 Show Plain.TBox.Show 6',
+    'helper-unseen-type-name=UserU 24 Make Plain.TBox.Make 7',
+    'helper-unseen-element=UserU 25 Show Plain.TBox.Show 6',
+    'helper-unseen-element-elsewhere=UserU 26 Show Plain.TBox.Show 6',
+    'helper-of-record-field=UserU 28 Show Help.TBoxHelper.Show 6',
+    'message-other-parameter=Mess 32 WMSize Mess.TMid.WMSize 13',
+    'message-other-message=Mess 33 WMOther Mess.TBase.WMOther 8',
+    'message-on-next-line=Mess 36 WMLate Mess.TBase.WMLate 10'];
+
+  { a type parameter beside a private type of its name; a helped type beside another type of its name }
+  CT_NAMED: TArray<string> = [
+    'helper-over-short-alias=Cover 24 Show Cover.TCellHelper.Show 11',
+    'helper-hidden-beside-result=Reader 16 AddAll Lists.TLines.AddAll 7',
+    'helper-unseen-late-uses=Reader 21 Make Plain.TBox.Make 7',
+    'open-type-parameter-value=Maybes 57 Add Maybes.TText.Add 13 ?',
+    'open-type-parameter-result=Maybes 58 Add Maybes.TText.Add 13 ?',
+    'helper-of-one-of-two-names=Uses2 10 Make Help.TBoxHelper.Make 7',
+    'helper-of-variable-one-of-two=Uses2 11 Show Help.TBoxHelper.Show 6'];
+
 function IdsOf(const ARows: TArray<string>): TArray<string>;
 begin
   Result:= nil;
@@ -351,6 +378,8 @@ begin
     CheckFolder(Fx, 'slots', CT_SLOTS);
     CheckFolder(Fx, 'again', CT_AGAIN);
     CheckFolder(Fx, 'dates', CT_DATES);
+    CheckFolder(Fx, 'helped', CT_HELPED);
+    CheckFolder(Fx, 'named', CT_NAMED);
   finally
     Fx.Free;
   end;
@@ -367,7 +396,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED + CT_CHOICE + CT_VALUES + CT_STEPS + CT_HEIRS + CT_SLOTS + CT_AGAIN + CT_DATES));
+  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED + CT_CHOICE + CT_VALUES + CT_STEPS + CT_HEIRS + CT_SLOTS + CT_AGAIN + CT_DATES + CT_HELPED + CT_NAMED));
   TDUnitX.RegisterTestFixture(TDLTV312linksCallsTest);
 
 end.

@@ -876,7 +876,11 @@
 # 2026-12-26 INT28 hash-only re-pin, 2.8.0 not released: AncestorScope opens the source through TSourceFile (retry, report) instead of TFile; the text read is the same.
 # 2026-12-26 INT29 hash-only re-pin, 2.9.0 not released: child names compared in place (speed), same edges and references.
 # 2.10.0 hash only: the slice of ParamModeAt reaches to the next routine, over a class that got one more method (IsIntrinsicWrite); no resolving code changed.
-2.12.0|9429077181992fd1c4b098888bca272a320b3997d0e4412a8a8f857260540d94
+2.12.0|9cf06c624a12f580e99e84139f4b70a20d0fc0542248850bcc7691fc595cfbdd
+# superseded: 2.12.0|9429077181992fd1c4b098888bca272a320b3997d0e4412a8a8f857260540d94
+#   2026-12-29 LOSS312 third part (same step 2.12.0, not released): an unseen helper leaves Result and every type name alone, the message directive on a later line, the helper of an aliased type
+# superseded: 2.12.0|05d452b12405dde1c00063b85e618c59b0fd60e99b19da529c3e2f813386ee99 (LOSS312 second part, before the merge)
+#   2026-12-29 LOSS312 second part (same step 2.12.0, not released): an unseen helper changes nothing for a type name, call, cast or element; inherited alone in a message method; a type parameter is no private type of its name; the unit of a helper tells which type it helps
 # superseded: 2.12.0|b4b75f3ad8f93c499a5aed24394c69fa55d1b201bfb99515fc20eae9e405f942
 #   2026-12-29 SELF312 (hash only, no bump): System.Hash out of the uses of Index.CallResolver, two variables declared in the nested routine that uses them, unused code out of the storage unit; same proof as in extractor-version.baseline.
 # superseded: 2.12.0|bfbefc289adacf4fab4372d1bc9f7506ed070d5619f5ee8a6059c2bf50e7613c

@@ -8,7 +8,7 @@ unit DLT.V169Orm168.GenLint;
 /// package) and the info-level rtti-unavailable note on a record column regions 16 / 17 stream are reviewed IN the generated line by a
 /// generator dl:ok marker the checker verifies (review-marker-stale / -unused enabled); GeneratorMarkersAreNotVacuous strips them
 /// in the control folder and sees both rules fire, as run_fieldrepo_ormgen_run.ps1 does. The engine is SPAWNED (TDLPaths.EngineExe); every scratch file lives in one temp folder that TearDownFixture
-/// deletes. The library DB is only read. OrmGenTests.exe must be built (build\_build_fieldrepo_ormgen_tests_local.bat); the
+/// deletes. The library DB is a copy. OrmGenTests.exe must be built (build\_build_fieldrepo_ormgen_tests_local.bat); the
 /// fixture builds it when it is missing. lint --json is a bare ARRAY with file_path / rule / start_line. Category v169orm168.
 /// v169 ORM-TAIL (rows ORM3S-6, L-ORMGEN6): every owner ruling of INBOX-orm3-server-153 (2026-11-23) the generator owns is
 /// evidenced one by one -- a zero per rule AND a control per rule that fires on LintBad.pas in the same run; ruling 1
@@ -120,7 +120,8 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.WorkDir,
-  DLT.Paths;
+  DLT.Paths,
+  DLT.T3s5b.Common;
 
 const
   ENABLE_RULES = 'multiple-statements-per-line,magic-literal,commented-out-code,with-hides-outer-symbol,with-statement,' +
@@ -139,7 +140,6 @@ const
   { v240 ORMGEN24 (owner Q1): rtti-unavailable is silent under DefineProperties -- no note and no marker on the record columns }
   RTTI_NOTES = 0;
   MS_PER_MIN = 60000;
-  LIBRARY_FALLBACK = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@9f43 -- REVIEWED 2026-12-13 INT-ROLL2: the platform library DB lives at this fixed machine path (resolve-dbs names the same file); read only
   LINT_TIMEOUT_MS = 10 * MS_PER_MIN;
   MSG_LEN = 300;
   FIELD_COUNT = 5;
@@ -178,16 +178,10 @@ begin
     TFile.WriteAllText(pOutFile, Result.StdOut, TEncoding.ASCII);
 end;
 
-{ the library DB resolve-dbs names for Win64 (read only) }
+{ a copy of the platform library: the real one may be renewed while the test runs }
 function LibraryDb: string;
 begin
-  Result:= '';
-  for var Line: string in RunEngine(['resolve-dbs', '--platform', 'Win64']).StdOut.Split([#10]) do
-    if Line.Trim.ToLower.Contains('library-win64') and Line.Trim.ToLower.EndsWith('.sqlite') then
-      Exit(Line.Trim);
-  { a private engine copy with its own drag-lint.json lists no DB: the platform library lives at its fixed path }
-  if TFile.Exists(LIBRARY_FALLBACK) then
-    Result:= LIBRARY_FALLBACK;
+  Result:= if TT3s5bLib.Available then TT3s5bLib.Path else '';
 end;
 
 procedure CopyAll(const pFrom, pMask, pTo: string; const pSkip: string);
