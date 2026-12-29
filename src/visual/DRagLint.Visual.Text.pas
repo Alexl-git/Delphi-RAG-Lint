@@ -148,7 +148,7 @@ type
   public
     function Open(const pFont: TVisualFont): Boolean;
     procedure Close;
-    function DrawsWith(const pName: string): Boolean;
+    function DrawsWith(const pName, pSubstitute: string): Boolean;
     function Fill(var pSize: TVisualTextSize; pBoxWidth: Integer): Boolean;
   end;
 
@@ -236,15 +236,15 @@ begin
     DeleteDC(DC);
 end;
 
-{ Did Windows take the font that was asked for? }
-function TTextDrawing.DrawsWith(const pName: string): Boolean;
+{ Did Windows take the font that was asked for? For a name of the replacement list it tells either name. }
+function TTextDrawing.DrawsWith(const pName, pSubstitute: string): Boolean;
 begin
   var Face: array[0..LF_FACESIZE - 1] of Char;
   Result:= GetTextFace(DC, LF_FACESIZE, Face) > 0;
   if Result then
   begin
     var Drawn: string:= Face;
-    Result:= SameText(Drawn, Copy(pName, 1, LF_FACESIZE - 1), loUserLocale);
+    Result:= SameText(Drawn, Copy(pName, 1, LF_FACESIZE - 1), loUserLocale) or ((pSubstitute <> '') and SameText(Drawn, pSubstitute, loUserLocale));
   end;
 end;
 
@@ -344,7 +344,12 @@ begin
   if not pStyle.AnyFont and (Here.State = fstMissing) then
     Exit;
   var Font:= pFont;
-  Font.Name:= if Here.State = fstAlias then Here.DrawnWith else pFont.Name.TrimLeft(['@']);
+  Font.Name:= pFont.Name.TrimLeft(['@']);
+  { A name of the replacement list of Windows is asked for as it is, as a control does: MS Shell Dlg of 12 pixels is lower than its substitute
+    asked for by name. Only the VCL knows the name Default. }
+  var Substitute: string;
+  if (Here.State = fstAlias) and not FInstalled(Font.Name, Substitute) and (Substitute = '') then
+    Font.Name:= Here.DrawnWith;
   Result.Status:= vtFailed;
   var Drawing: TTextDrawing;
   Drawing.Flags:= DrawFlags(pStyle);
@@ -354,7 +359,7 @@ begin
   try
     if not Drawing.Open(Font) then
       Exit;
-    if not pStyle.AnyFont and not Drawing.DrawsWith(Font.Name) then
+    if not pStyle.AnyFont and not Drawing.DrawsWith(Font.Name, Here.DrawnWith) then
     begin
       Result.Status:= vtFontMissing;
       Exit;
