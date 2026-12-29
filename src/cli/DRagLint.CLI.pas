@@ -1107,6 +1107,11 @@ begin
       Result.UsagesGroup:= ParamStr(i);
     end
     else if (A = '--project') and (i < ParamCount) then begin Inc(i); Result.ProjectPath:= ProjectFileOf(NativePath(ParamStr(i))); Result.ProjectFromConfig:= False; end  // dl:ok multiple-statements-per-line@7e06 -- REVIEWED 2026-10-25: the ParseArgs one-line value-flag arm shape shared by every sibling arm; X-11 adds the config-flag reset to it
+    else if (A = '--also-project') and (i < ParamCount) then
+    begin
+      Inc(i);
+      for var Project in ParamStr(i).Split([';'], TStringSplitOptions.ExcludeEmpty) do Result.AlsoProjects:= Result.AlsoProjects + [ProjectFileOf(NativePath(Project))];
+    end
     else if (A = '--rules-dir') and (i < ParamCount) then
     begin
       Inc(i);

@@ -243,6 +243,9 @@ type
     /// proof like a changed source, recovery.txt names each ("new: path"), and a rollback deletes them and the folders
     /// made for them -- and nothing else. Preview them with Preview.PreviewAddCreate (same bytes). nil = none.</summary>
     NewFiles: TArray<TGateFile>;
+    /// <summary>2.14 (rename of a unit): files that go away, because NewFiles holds their content under a new name. Their bytes are held in memory, they
+    /// are deleted after every other write and before the after build, and a rollback puts them back. nil = none.</summary>
+    Removed: TArray<string>;
     /// <summary>Optional repair pass; nil = none.</summary>
     Repair: TGateRepairFunc;
     /// <summary>The other .dproj files that compile the rewritten units (E-RENAME-MULTIPROJECT): each is built before the
@@ -615,6 +618,7 @@ function DistinctPaths(const pPaths: TArray<string>): TArray<string>;
 /// <param name="pStaged">The bytes a path is to hold; raises when there are none.</param>
 /// <param name="pHeader">The recovery.txt block's header, from the changed and new file counts.</param>
 /// <param name="pTx">Receives what was written and what a rollback needs.</param>
+/// <param name="pGone">Files to delete after the writes; held like the touched ones.</param>
 /// <returns>True when every file was written; False when anything failed, in which case the
 /// project is already rolled back (pTx.Error says why, pTx.RollbackFailure what could not be restored).</returns>
 /// <exception cref="EInOutError"><!-- drag-lint:auto exc -->the new unit's file already exists: %s</exception>
@@ -640,7 +644,7 @@ function DistinctPaths(const pPaths: TArray<string>): TArray<string>;
 /// </remarks>
 function WriteStaged(const pTouched, pNew: TArray<string>; const pProjectDir: string; pNoBackup: Boolean;
   const pStaged: TFunc<string, TBytes>; const pHeader: TFunc<Integer, Integer, string>;
-  out pTx: TApplyTransaction): Boolean;
+  out pTx: TApplyTransaction; const pGone: TArray<string> = nil): Boolean;
 
 /// <summary>The lines a gated verb prints about its two builds (P14).</summary>
 /// <param name="pOutcome">What ApplyGated did.</param>
@@ -1581,7 +1585,7 @@ end;
 
 function WriteStaged(const pTouched, pNew: TArray<string>; const pProjectDir: string; pNoBackup: Boolean;
   const pStaged: TFunc<string, TBytes>; const pHeader: TFunc<Integer, Integer, string>;
-  out pTx: TApplyTransaction): Boolean;
+  out pTx: TApplyTransaction; const pGone: TArray<string>): Boolean;
 var
   Changed: TList<string>;
   Staged : TDictionary<string, TBytes>;
@@ -1615,13 +1619,20 @@ begin
         Changed.Add(P);
         Staged.AddOrSetValue(LowerCase(P), Bytes);
       end;
+      var Gone:= DistinctPaths(pGone);
+      for var P in Gone do
+      begin
+        pTx.Held     := pTx.Held + [P];
+        pTx.Originals:= pTx.Originals + [TSourceFile.ReadAllBytes(P)];
+        pTx.Stamps   := pTx.Stamps + [TFile.GetLastWriteTimeUtc(P)];
+      end;
       var News:= DistinctPaths(pNew);
       for var P in News do
       begin
         if TFile.Exists(P) then raise EInOutError.CreateFmt('the new unit''s file already exists: %s', [P]);
         Staged.AddOrSetValue(LowerCase(P), pStaged(P));
       end;
-      if not pNoBackup then BackUpChanged(Changed.ToArray, News, pProjectDir, pHeader(Changed.Count, Length(News)), pTx);
+      if not pNoBackup then BackUpChanged(Changed.ToArray + Gone, News, pProjectDir, pHeader(Changed.Count, Length(News)), pTx);
       Writes:= 0;
       for var P in News do
       begin
@@ -1630,6 +1641,7 @@ begin
         WriteOne(P);
       end;
       for var P in Changed do WriteOne(P);
+      for var P in Gone do DeleteIfPresent(P);
       Result:= True;
     except
       on E: Exception do
@@ -1909,7 +1921,7 @@ begin
       function(pChanged, pNew: Integer): string
       begin
         Result:= pReq.Header;
-      end, Outcome.Tx) then
+      end, Outcome.Tx, pReq.Removed) then
     begin
       Outcome.Refusal:= CGateWriteFailed;
       Outcome.RolledBack:= Outcome.Tx.RollbackFailure = '';

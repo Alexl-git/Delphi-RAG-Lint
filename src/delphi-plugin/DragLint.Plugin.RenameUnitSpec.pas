@@ -1,0 +1,73 @@
+unit DragLint.Plugin.RenameUnitSpec;
+
+{ Pure part of the Rename Unit command (2.14): the dialog fields, their command line and the path the unit gets. No ToolsAPI and no VCL, so DLTester
+  links it; the command unit DragLint.Plugin.Cmd.RenameUnit holds the IDE glue. }
+
+interface
+
+uses
+  DragLint.Plugin.RefactorDialogModel;
+
+const
+  /// <summary>The engine verb of Rename Unit; --kind unit is a fixed argument.</summary>
+  RENAME_UNIT_VERB = 'rename';
+  /// <summary>The command as the user knows it.</summary>
+  RENAME_UNIT_WHAT = 'Rename Unit';
+
+/// <summary>The fields of the Rename Unit dialog: the new name, and which other projects of the open group change too.</summary>
+/// <param name="pUnitFile">The unit in the editor; its name is the start value.</param>
+/// <param name="pOtherProjects">The other .dproj files of the open project group; none = no second field.</param>
+/// <returns>The field list for TRefactorDialogSpec.Fields.</returns>
+/// <remarks>No project is checked at first: the preview names each one that compiles the unit too and would keep the old name.</remarks>
+function RenameUnitFields(const pUnitFile: string; const pOtherProjects: TArray<string>): TArray<TRefactorField>;
+
+/// <summary>The command line of the values.</summary>
+/// <param name="pValues">The current values, one per field.</param>
+/// <param name="pArgs">--to and one --also-project per checked project.</param>
+/// <returns>'' or why Preview cannot run.</returns>
+function RenameUnitArgs(const pValues: TArray<string>; out pArgs: TArray<string>): string;
+
+/// <summary>The path of the unit after the rename.</summary>
+/// <param name="pUnitFile">Its present path.</param>
+/// <param name="pNewName">The new name.</param>
+/// <returns>The path in the same folder.</returns>
+function RenamedUnitFile(const pUnitFile, pNewName: string): string;
+
+implementation
+
+uses
+  System.SysUtils;
+
+const
+  FIELD_NAME = 0;
+  FIELD_PROJECTS = 1;
+
+function RenameUnitFields(const pUnitFile: string; const pOtherProjects: TArray<string>): TArray<TRefactorField>;
+begin
+  Result:= [TRefactorField.Edit('New name', '--to', ChangeFileExt(ExtractFileName(pUnitFile), ''), True)];
+  if pOtherProjects = nil then Exit;
+  var Others:= Default(TRefactorField);
+  Others.Caption:= 'Change also in';
+  Others.Flag:= '--also-project';
+  Others.Kind:= rfkChecklist;
+  Others.Items:= pOtherProjects;
+  Result:= Result + [Others];
+end;
+
+function RenameUnitArgs(const pValues: TArray<string>; out pArgs: TArray<string>): string;
+begin
+  pArgs:= nil;
+  if (pValues = nil) or (pValues[FIELD_NAME].Trim = '') then Exit('Enter the new name of the unit.');
+  pArgs:= ['--to', pValues[FIELD_NAME].Trim];
+  Result:= '';
+  if Length(pValues) <= FIELD_PROJECTS then Exit;
+  for var Project in pValues[FIELD_PROJECTS].Split([#13, #10], TStringSplitOptions.ExcludeEmpty) do
+    pArgs:= pArgs + ['--also-project', Project];
+end;
+
+function RenamedUnitFile(const pUnitFile, pNewName: string): string;
+begin
+  Result:= ExtractFilePath(pUnitFile) + pNewName.Trim + ExtractFileExt(pUnitFile);
+end;
+
+end.

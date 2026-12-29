@@ -557,6 +557,7 @@ uses
   , DRagLint.CLI.CallGraph { call-graph verbs: find-callees / call-path / call-graph / reverse-calltree / butterfly (v1511 SPLIT) }
   , DRagLint.CLI.Support  // dl:unit DRagLint.CLI.Support accepted -- indexer_fp_key belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.CLI.IndexRun
+  , DRagLint.CLI.RenameUnit
   , DRagLint.CLI.LintRun;  // dl:unit DRagLint.CLI.LintRun accepted -- glintrunsink, gruntargetgate belong to the interface of that unit; this unit only reads or sets them there
 function HintLibraryDb(const AArgs: TArgs): string            ; forward;
 
@@ -3829,9 +3830,11 @@ begin
       var KReach:= RenameReach(AArgs, Proof, QN, AArgs.Apply and not AArgs.Plan);
       Exit(FinishRename(AArgs, KReach.Proof, QN, AArgs.Apply, KReach));
     end // if
+    else if SameText(AArgs.Kind, 'unit') then
+      Exit(DoRenameUnit(AArgs, RenameGateProject(AArgs), RenameLibraries(AArgs, AArgs.Apply and not AArgs.Plan)))
     else
     begin
-      Writeln('ERROR: --kind must be symbol or param');
+      Writeln('ERROR: --kind must be symbol, param or unit');
       Exit(2);
     end;
   end; // if
