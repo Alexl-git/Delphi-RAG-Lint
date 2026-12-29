@@ -66,6 +66,7 @@ procedure StopHoverTracker;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.Classes
   , System.JSON  { v152 ASYNC: the draglint/deferHover params }
@@ -232,7 +233,7 @@ begin
     try
       Result:= TEncoding.UTF8.GetString(Bytes);
     except
-      on E: EEncodingError do Result:= TEncoding.ANSI.GetString(Bytes); { not valid UTF-8 after all }
+      on E: EEncodingError do Result:= TSourcePage.ByteText(Bytes); { not valid UTF-8 after all }
     end;
   except
     on E: Exception do DLT('hover', 'buffer not readable: ' + E.Message);

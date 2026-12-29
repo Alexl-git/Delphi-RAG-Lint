@@ -42,7 +42,7 @@ const
 function IsBinary(const pBytes: TBytes): Boolean;
 begin
   Result:= (Length(pBytes) > BINARY_START.Length) and
-    ((pBytes[0] = RESOURCE_BYTE) or (TEncoding.ANSI.GetString(pBytes, 0, BINARY_START.Length) = BINARY_START));
+    ((pBytes[0] = RESOURCE_BYTE) or (TSourcePage.ByteText(pBytes, 0, BINARY_START.Length) = BINARY_START));
 end;
 
 { '' when Delphi can turn the text into the form it puts into the program. }

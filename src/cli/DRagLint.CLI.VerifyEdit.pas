@@ -707,7 +707,7 @@ begin
   begin
     var Edited: TEditText;
     Edited.FileName:= F.Path;
-    TTextFileFormat.Decode(F.Bytes, Edited.Text);
+    TTextFileFormat.Decode(F.Bytes, Edited.Text, F.Path);
     if MatchText(ExtractFileExt(F.Path), ['.pas', '.dpr', '.dpk']) then
     begin
       Texts:= Texts + [Edited];

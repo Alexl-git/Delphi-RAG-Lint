@@ -811,7 +811,7 @@ begin
   { A damaged binary form file starts with the filer signature TPF0 (or a resource header). }
   if (Length(Raw) >= Length(BINARY_DFM_SIG)) and CompareMem(@Raw[0], @BINARY_DFM_SIG[0], Length(BINARY_DFM_SIG)) then Exit;
   if (Length(Raw) > 0) and (Raw[0] = RES_HEADER_FIRST_BYTE) then Exit;
-  Lines:= DfmNavLinesFromBytes(Raw);
+  Lines:= DfmNavLinesFromBytes(Raw, APath);
   Nodes:= TList<TDfmNode>.Create;
   Props:= TObjectList<TList<TDfmProp>>.Create(True);
   Stack:= TStack<Integer>.Create;
@@ -1224,7 +1224,7 @@ begin
   try
     if GPasSummary.TryGetValue(Key, Result) then Exit;
     try
-      Src:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(APath));
+      Src:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(APath), APath);
     except  // dl:ok bare-except@e880 -- REVIEWED 2026-11-14 v151 DFM-A: unreadable or unparseable file means the rule stays silent: no finding beats a false finding
       Src:= nil;
     end;

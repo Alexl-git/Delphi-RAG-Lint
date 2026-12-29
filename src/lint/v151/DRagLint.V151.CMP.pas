@@ -799,7 +799,7 @@ begin
   if not StartsStr(KEY_NAME, ADefault) then Exit(False);
   var Default_: string:= Copy(ADefault, Length(KEY_NAME) + 1);
   var Value   : string:= Copy(AValue, Length(KEY_NAME) + 1);
-  if FText = '' then FText:= TEncoding.ANSI.GetString(FSrc);
+  if FText = '' then FText:= TSourcePage.ByteText(FSrc);
   Result:= (Resolved(Default_) = Resolved(Value))
     or TRegEx.IsMatch(FText, '\bfunction\s+(\w+\.)?' + Value + '\b', [roIgnoreCase])
     or TRegEx.IsMatch(Txt(ACtor.ChildByField('header')), '\b' + Value + '\b\s*[,:]', [roIgnoreCase]);

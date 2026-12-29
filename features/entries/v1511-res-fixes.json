@@ -83,7 +83,7 @@
       "type": "cli",
       "verb": "index",
       "example": "drag-lint index --project <X.dproj> --db <file.sqlite> --library-db <lib.sqlite>",
-      "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]",
+      "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]",
       "flags": [
         {
           "name": "--db",

@@ -55,6 +55,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Classes,
   System.Math,
   System.NetEncoding,
@@ -249,7 +250,7 @@ begin
   var Lines: TArray<string>;
   if not FFiles.TryGetValue(pProp.Path, Lines) then
   begin
-    Lines:= TEncoding.ANSI.GetString(TFormSource.Read(pProp.Path).Bytes).Split([#10]);
+    Lines:= TSourcePage.ByteText(TFormSource.Read(pProp.Path).Bytes).Split([#10]);
     FFiles.Add(pProp.Path, Lines);
   end;
   var Digits:= TStringBuilder.Create;

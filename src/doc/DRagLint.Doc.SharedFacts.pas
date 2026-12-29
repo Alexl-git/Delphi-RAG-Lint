@@ -2321,11 +2321,11 @@ begin
     Path:= AStore.GetFilePath(AFileId);
     try
       Bytes:= TSourceFile.ReadAllBytes(Path);
-      Src:= TEncoding.ANSI.GetString(Bytes);
+      Src:= TSourcePage.ByteText(Bytes);
       if AStore.FileShaMatches(Path, THashSHA2.GetHashString(Src)) then
       begin
         { the hash is of the ANSI text; the lines and names are those of the text as it is encoded (UTF-16, UTF-8) }
-        Lines:= ParsedText(Bytes, Src).Split([#13#10, #10, #13]);
+        Lines:= ParsedText(Bytes, Src, Path).Split([#13#10, #10, #13]);
         Sb:= TStringBuilder.Create;
         try
           for Row in Result.Ranges do

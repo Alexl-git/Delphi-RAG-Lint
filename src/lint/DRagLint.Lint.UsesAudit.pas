@@ -431,7 +431,7 @@ end;
 function TUsesAuditor.EditedSinceIndexed(AFileId: Int64; const ASourcePath: string): Boolean;
 begin
   Result:= not FStore.FileShaMatches(FStore.GetFilePath(AFileId),
-    SourceSha256(ASourcePath, SourceStampOf(ASourcePath), TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(ASourcePath))));
+    SourceSha256(ASourcePath, SourceStampOf(ASourcePath), TSourcePage.ByteText(TSourceFile.ReadAllBytes(ASourcePath))));
 end;
 
 function TUsesAuditor.Audit(AFileId: Int64; const AFallbackPath: string): TArray<TUsesAuditRow>;

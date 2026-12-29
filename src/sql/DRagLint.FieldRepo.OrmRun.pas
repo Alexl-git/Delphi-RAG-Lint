@@ -392,9 +392,9 @@ begin
     VItem.HasBefore := VEntry.Existed and TFile.Exists(VEntry.Snapshot);
     VItem.HasAfter := TFile.Exists(VEntry.FileName);
     if VItem.HasBefore then
-      VItem.Before := TFile.ReadAllText(VEntry.Snapshot, TEncoding.ANSI);
+      VItem.Before := TFile.ReadAllText(VEntry.Snapshot, TSourcePage.Machine);
     if VItem.HasAfter then
-      VItem.After := TSourceFile.ReadAllText(VEntry.FileName, TEncoding.ANSI);
+      VItem.After := TSourceFile.ReadAllText(VEntry.FileName, TSourcePage.Machine);
     Result := Result + [VItem];
   end;
 end;

@@ -26,6 +26,7 @@ function IsOutArgument(const ANode: TTSNode; const ASrc: TBytes; const AStore, A
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Analysis.Flow.Lattices
   , DRagLint.Diagnostics.FlowChecks
   ;
@@ -35,7 +36,7 @@ function CalleeName(const AEntity: TTSNode; const ASrc: TBytes): string;
 begin
   var LName: TTSNode:= if AEntity.NodeType = 'exprDot' then AEntity.ChildByField('rhs') else AEntity;
   if LName.IsNull or (LName.NodeType <> 'identifier') then Exit('');
-  Result:= TEncoding.ANSI.GetString(ASrc, LName.StartByte, LName.EndByte - LName.StartByte);
+  Result:= TSourcePage.ByteText(ASrc, LName.StartByte, LName.EndByte - LName.StartByte);
 end;
 
 function IsOutArgument(const ANode: TTSNode; const ASrc: TBytes; const AStore, ALibStore: ISymbolStore; AFileId: Int64): Boolean;

@@ -116,11 +116,14 @@
         <DCCReference Include="..\core\DRagLint.Core.DeclText.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.ForwardStub.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Interfaces.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.SourcePages.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Encoding.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.DelphiName.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.NameRegEx.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.RuleFiles.pas"/>
         <DCCReference Include="..\core\DRagLint.Wiring.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.IndexPages.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.PageHint.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Indexer.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.JsonFile.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.LintBudget.pas"/>
@@ -273,6 +276,7 @@
         <DCCReference Include="..\project\DRagLint.Project.RequiredPackages.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.TargetStudio.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.OwnRoots.pas"/>
+        <DCCReference Include="..\project\DRagLint.Project.SourcePages.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.Settings.pas"/>
         <DCCReference Include="..\forms\DRagLint.FormsMap.pas"/>
         <DCCReference Include="..\forms\DRagLint.FormsMap.Spelling.pas"/>
@@ -1261,6 +1265,7 @@
         <DCCReference Include="DRagLint.CLI.HelpText.pas"/>
         <DCCReference Include="DRagLint.CLI.LibraryMarker.pas"/>
         <DCCReference Include="DRagLint.CLI.VerbHint.pas"/>
+        <DCCReference Include="DRagLint.CLI.CodePages.pas"/>
         <DCCReference Include="DRagLint.CLI.RenewHint.pas"/>
         <DCCReference Include="DRagLint.CLI.Common.pas"/>
         <DCCReference Include="DRagLint.CLI.ConsumerDbs.pas"/>

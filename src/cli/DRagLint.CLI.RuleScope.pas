@@ -468,7 +468,7 @@ begin
   Msg:= if not TFile.Exists(pReq.FileName) then 'File not found: ' + pReq.FileName
         else if pReq.Disable then FormFileRefusal(pReq.FileName, pReq.RuleId) else '';
   if Msg <> '' then Exit(Outcome(EXIT_USAGE, '', Msg));
-  var Fmt: TTextFileFormat:= TTextFileFormat.Decode(TSourceFile.ReadAllBytes(pReq.FileName), Raw);
+  var Fmt: TTextFileFormat:= TTextFileFormat.Decode(TSourceFile.ReadAllBytes(pReq.FileName), Raw, pReq.FileName);
   var Lines: TArray<string>:= Raw.Replace(#13#10, #10).Split([#10]);
   if pReq.Line > Length(Lines) then
     Exit(Outcome(EXIT_USAGE, pReq.FileName, Format('Line %d is past the end of %s', [pReq.Line, pReq.FileName])));

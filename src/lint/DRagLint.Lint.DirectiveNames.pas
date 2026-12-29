@@ -190,7 +190,7 @@ begin
   var Key: string:= LowerCase(AFile);
   if FSeen.Contains(Key) then Exit;
   FSeen.Add(Key);
-  var Text: string:= TSourceFile.ReadAllText(AFile, TEncoding.ANSI);
+  var Text: string:= TSourceFile.ReadAllText(AFile, TSourcePage.Machine);
   if (AHostLine = 0) and not Text.Contains('$') then Exit;
   var Line: Integer:= 1;
   var At  : Integer:= 1;

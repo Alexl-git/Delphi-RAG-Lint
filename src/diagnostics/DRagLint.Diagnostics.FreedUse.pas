@@ -34,6 +34,7 @@ function CheckFreedUses(const AFile: string; const AStore, ALibStore: ISymbolSto
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
@@ -434,7 +435,7 @@ begin
   Result:= nil;
   Parsed:= TAstParseCache.Get(AFile);
   if not Assigned(Parsed.Tree) then Exit;
-  var Text: string:= TEncoding.ANSI.GetString(Parsed.Src);
+  var Text: string:= TSourcePage.ByteText(Parsed.Src);
   if not (ContainsText(Text, 'Free') or ContainsText(Text, 'Destroy') or ContainsText(Text, 'DisposeOf')) then Exit;
   Mode := MakeParamModeLookup(AStore, ALibStore, if Assigned(AStore) then AStore.FindFileIdByPath(AFile) else 0, Parsed.Src);
   Names:= TUnitNames.Create(Parsed.Tree.RootNode, Parsed.Src);

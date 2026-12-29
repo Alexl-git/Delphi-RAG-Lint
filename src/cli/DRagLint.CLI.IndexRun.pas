@@ -171,6 +171,7 @@ implementation
 
 uses
   DRagLint.CLI.RenewHint
+  , DRagLint.CLI.CodePages
   , DRagLint.Core.BackupFile
   , DRagLint.CLI.StartWatch { 2.9: a wait before the database is open is named and has an end }
   , DRagLint.Core.JsonFile { JsonDocText }
@@ -2175,6 +2176,14 @@ begin
       a silently stale parse survives longest. }
     BeginSectionRunMark(Store, Indexer, AItem, AResolveOnly);
     ApplyIndexerFingerprint(Store, Indexer, AForceReparse, ARebuild, APreprocess, SectionBuild.Platform, SectionCfgLimb, AResolveOnly); // the platform the section PREPROCESSED with (ruling a3)
+    var PageRefusal: string;
+    var PagesRun: IInterface:= BeginIndexPages(Store, if (AItem.Mode = smFolderTree) and (Length(AItem.Roots) > 0) then AItem.Roots[0] else '',  // dl:ok write-only-local@59b1 -- scope guard: the pages hold until this routine returns
+      SectionBuild, '', AResolveOnly, PageRefusal);
+    if PageRefusal <> '' then
+    begin
+      Writeln(ErrOutput, Format('ERROR: section %s: %s', [AItem.Name, PageRefusal]));
+      Exit(False);
+    end;
 
     { RESOLVER STALENESS -- and this path needs it MORE than the single-root one,
       not less. `index --all --only <Section>` is what tools\reindex-all.ps1
@@ -2715,6 +2724,7 @@ begin
       [AItem.Name, PlatSuffix, AItem.DbPath, Store.CountFiles, Store.CountSymbols,
        Store.CountReferences, Length(Indexer.VisitedFiles), Indexer.ParsedFiles,
        Indexer.SkippedUpToDate, SectionCommitted, Elapsed, RateStr, Indexer.ParseErrorFiles, Indexer.SkippedNonUnitFiles]));
+    WriteIndexPages(Store, AItem.DbPath, '    ');
     WriteMissingUnits(MissingUnits);
     { F1: a section with a file that failed to store is a FAILED section -- the
       failed file keeps its old rows. Read the count before the warm below
@@ -3171,6 +3181,11 @@ var
     reads. DLTester DLT.T4fs2.IndexRebuildRecompile group 7 pins both halves. }
 
 begin
+  if AArgs.CodePage <> '' then
+  begin
+    Writeln(ErrOutput, 'ERROR: --codepage names the page of one project; index --all takes it from the setting source.codePage of each.');
+    Exit(2);
+  end;
   var FolderNames: IInterface:= PPKeepFolderNames;  // dl:ok write-only-local@e2e9 -- REVIEWED 2026-12-27 R8: scope guard -- the names are kept until this routine returns
   StartWatchEnd; { every section watches its own start }
   EngineDir:= ExtractFilePath(ParamStr(0));
@@ -4182,6 +4197,7 @@ begin
       ') than this engine loads (', Loaded, '); an incremental run does not re-parse for that -- ',
       'run index --rebuild to re-parse with these.');
   AStore.SetMetaValue(INDEXER_FP_KEY, NewFp);
+  CommitIndexPages(AStore);
   { The freshness stamp rides the fingerprint's guarantee rather than getting a
     site of its own: BOTH are written only after a walk that ran to completion,
     so an interrupted run leaves both untouched and the next run still knows it
@@ -4411,6 +4427,7 @@ begin
       JRoot.AddPair('files', TJSONNumber.Create(AStore.CountFiles));
       JRoot.AddPair('symbols', TJSONNumber.Create(AStore.CountSymbols));
       JRoot.AddPair('refs', TJSONNumber.Create(AStore.CountReferences));
+      JRoot.AddPair('code_pages', ReadPageReport(AStore, '', False).ToJson); { 2.13: additive }
     end;
     JLib:= TJSONObject.Create;
     JRoot.AddPair('library_path', JLib);
@@ -4904,6 +4921,14 @@ begin
   { INBOX 2.3: an engine/platform/preprocess change invalidates the stored parse
     even when every byte on disk is identical. }
   ApplyIndexerFingerprint(Store, Indexer, AArgs.ForceReparse, AArgs.Rebuild, not NoPp, PpPlatform, IdxCfgLimb, AArgs.ResolveOnly);
+  var PageRefusal: string;
+  var PagesRun: IInterface:= BeginIndexPages(Store, if TDirectory.Exists(AArgs.Path) then AArgs.Path else '', IdxBuild, AArgs.CodePage,  // dl:ok write-only-local@2171 -- scope guard: the pages hold until this routine returns
+    AArgs.ResolveOnly or OneFile.Applies, PageRefusal);
+  if PageRefusal <> '' then
+  begin
+    Writeln(ErrOutput, 'ERROR: index: ', PageRefusal);
+    Exit(2);
+  end;
 
   { RESOLVER STALENESS -- the sibling question, asked separately because its
     remedy is minutes rather than the ~5 hours a reparse costs.
@@ -5846,6 +5871,7 @@ begin
     if Indexer.SkippedUpToDate - SkippedBeforeTick > 0 then Writeln(Format(
         'Done. Files: %d, Symbols: %d, Refs: %d, skipped %d up-to-date%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, Indexer.SkippedUpToDate - SkippedBeforeTick, FailedNote, Elapsed, ParseErrNote]))
     else Writeln(Format('Done. Files: %d, Symbols: %d, Refs: %d%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, FailedNote, Elapsed, ParseErrNote]));  // dl:ok locale-sensitive-conversion@f9e5 -- REVIEWED 2026-11-16 v1511 D02: the Done line's %.2f elapsed is pre-existing (its sibling above is identical); this change only appended ParseErrNote
+    WriteIndexPages(Store, ResolvedDb, '');
     WriteMissingUnits(MissingUnits);
     if (AArgs.ProjectPath <> '') or AArgs.AsJson then WriteIndexStudioSummary(IdxStudio, AArgs.AsJson, Store); { 2.8 JSON28: --json has a document for a folder too }
     AnyFileFailed:= AnyFileFailed or (TickFailed > 0);
@@ -6559,6 +6585,8 @@ begin
           if ProfileTgt = '' then ProfileTgt:= ProjectFile;
           var RecBuild: TActiveBuild:= ResolveIndexBuild(ProfileTgt, AArgs.CheckPlatform, AArgs.BuildConfig);
           Indexer2.SetPreprocess(not AArgs.NoPreprocess, RecBuild.Profile, IndexProfileDigest(RecBuild)); { 1.67 COND-EXT }
+          var PageRefusal: string;
+          var PagesRun: IInterface:= BeginIndexPages(Store, '', RecBuild, '', True, PageRefusal);  // dl:ok write-only-local@d4ea -- scope guard: the pages hold until the heal is over
 
           Members:= PairDfmSiblings(RR.ClosureFiles);
           Coh:= ComputeCoherence(Store, Members);

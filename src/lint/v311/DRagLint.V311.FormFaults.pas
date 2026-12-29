@@ -80,6 +80,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Types,
   System.SysUtils,
   System.StrUtils,
@@ -135,7 +136,7 @@ begin
   if not SameText(pPath, FTextPath) then
   begin
     FTextPath:= pPath;
-    FTextLines:= if TFile.Exists(pPath) then TEncoding.ANSI.GetString(ReadFormBytes(pPath)).Split([#10]) else nil;
+    FTextLines:= if TFile.Exists(pPath) then TSourcePage.ByteText(ReadFormBytes(pPath)).Split([#10]) else nil;
   end;
   Result:= if InRange(pLine, 1, Length(FTextLines)) then FTextLines[pLine - 1] else '';
 end;

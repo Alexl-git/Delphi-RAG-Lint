@@ -133,6 +133,7 @@ uses
   , DRagLint.Charts.Q.KnowledgeMap in '..\..\src\charts\DRagLint.Charts.Q.KnowledgeMap.pas'
   , DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas'
   , DRagLint.Core.NameRegEx in '..\..\src\core\DRagLint.Core.NameRegEx.pas'
+  , DRagLint.Core.SourcePages in '..\..\src\core\DRagLint.Core.SourcePages.pas'
   , DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas'
   , DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas'
   , DRagLint.Charts.Q.ContainerMap in '..\..\src\charts\DRagLint.Charts.Q.ContainerMap.pas'
@@ -367,7 +368,9 @@ uses
   DRagLint.V312.StyleProof in '..\..\src\lint\v312\DRagLint.V312.StyleProof.pas',
   DRagLint.V312.SwapBranches in '..\..\src\lint\v312\DRagLint.V312.SwapBranches.pas',
   DRagLint.V312.CallTarget in '..\..\src\lint\v312\DRagLint.V312.CallTarget.pas',
-  DRagLint.V312.TypeFit in '..\..\src\lint\v312\DRagLint.V312.TypeFit.pas';
+  DRagLint.V312.TypeFit in '..\..\src\lint\v312\DRagLint.V312.TypeFit.pas',
+  DRagLint.Refactor.ChangeSignature.Family in '..\..\src\refactor\DRagLint.Refactor.ChangeSignature.Family.pas',
+  DRagLint.Refactor.UnitGap in '..\..\src\refactor\DRagLint.Refactor.UnitGap.pas';
 
 const
   EXIT_FAILED = 1;

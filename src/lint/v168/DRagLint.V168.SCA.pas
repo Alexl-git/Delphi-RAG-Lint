@@ -277,11 +277,11 @@ begin
     if HasUtf8Bom(ABytes) or HasUtf16Bom(ABytes) then
     begin
       LList.Add(NewFinding(RULE_NON_ASCII, APath, SEV_HINT, 'The file starts with a byte order mark: it is not 7-bit ASCII', 1, 1));
-      LBody:= EnsureUtf8Bytes(ABytes);
+      LBody:= EnsureUtf8Bytes(ABytes, APath);
       if HasUtf8Bom(LBody) then LBody:= Copy(LBody, Length(BOM_UTF8), MaxInt);
     end;
     { the text as UTF-16, as the column of every finding counts }
-    var LText: string:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(LBody));
+    var LText: string:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(LBody, APath));
     var LLine: Integer:= 1;
     var LCol: Integer:= 1;
     var LReported: Integer:= -1;

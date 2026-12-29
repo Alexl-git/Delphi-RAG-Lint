@@ -385,7 +385,7 @@ begin
   Result:= '';
   if (APath = '') or not TFile.Exists(APath) then Exit;
   try
-    Result:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath));
+    Result:= TSourcePage.ByteText(TSourceFile.ReadAllBytes(APath));
   except  // dl:ok bare-except@86a2 -- REVIEWED 2026-11-24 v154 DFM: an unreadable source keeps the code-dependent rules silent; no finding beats a false finding
     Result:= '';
   end;

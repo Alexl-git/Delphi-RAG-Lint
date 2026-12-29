@@ -25,6 +25,7 @@ function MissingFontNotice(const pFormFile, pFormText: string; const pLookup: TF
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Classes,
   System.StrUtils,
   DragLint.Plugin.GhostDfm;
@@ -39,8 +40,8 @@ const
 function FormFileText(const pBytes: TBytes): string;
 begin
   if pBytes = nil then Exit('');
-  var Head: string:= TEncoding.ANSI.GetString(pBytes, 0, if Length(pBytes) < Length(BINARY_SIGNATURE) then Length(pBytes) else Length(BINARY_SIGNATURE));
-  Result:= if (pBytes[0] = BINARY_HEAD) or (Head = BINARY_SIGNATURE) then BinaryDfmToText(pBytes) else TEncoding.ANSI.GetString(pBytes);
+  var Head: string:= TSourcePage.ByteText(pBytes, 0, if Length(pBytes) < Length(BINARY_SIGNATURE) then Length(pBytes) else Length(BINARY_SIGNATURE));
+  Result:= if (pBytes[0] = BINARY_HEAD) or (Head = BINARY_SIGNATURE) then BinaryDfmToText(pBytes) else TSourcePage.ByteText(pBytes);
 end;
 
 { The value of a string property as the form file writes it: 'Arial', 'It''s', #1055#1088. }

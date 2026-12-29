@@ -49,6 +49,7 @@ function IsCSourceInclude(const pPath: string): Boolean;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Classes,
   System.RegularExpressions,
   System.StrUtils,
@@ -270,7 +271,7 @@ begin
   except  // the walk opens the file again and says what is wrong
     on EStreamError do Exit;
   end;
-  Result:= IsCSource(TEncoding.ANSI.GetString(Head));
+  Result:= IsCSource(TSourcePage.ByteText(Head));
 end;
 
 end.

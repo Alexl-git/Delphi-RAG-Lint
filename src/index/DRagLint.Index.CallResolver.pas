@@ -8470,12 +8470,12 @@ begin
       Stamp:= SourceStampOf(Path);
       Bytes:= TFile.ReadAllBytes(Path);
       // ANSI: source files are strict 7-bit ASCII / CP125x, matching Doc.Facts.
-      Txt  := TEncoding.ANSI.GetString(Bytes);
+      Txt  := TSourcePage.ByteText(Bytes);
       if not FStore.FileIsUpToDate(Path,
                FileMTimeUnix(Path),
                SourceSha256(Path, Stamp, Txt)) then
         FStaleFiles.AddOrSetValue(AFileId, True);
-      Result.Text:= ParsedText(Bytes, Txt); { the stamp is over the ANSI text, the columns of the index count characters }
+      Result.Text:= ParsedText(Bytes, Txt, Path); { the stamp is over the ANSI text, the columns of the index count characters }
     except  // dl:ok try-except-swallowed@576a, bare-except@576a -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
       // A missing / locked / unreadable source file is not fatal to the whole-DB
       // pass: leave the line list empty so this ref's receiver stays unresolved
@@ -12330,7 +12330,8 @@ begin
     List:= TList<TWithStatement>.Create;
     try
       try
-        Src   := NormalizeLoneCR(EnsureUtf8Bytes(TFile.ReadAllBytes(FStore.GetFilePath(AFileId))));
+        var SrcPath: string:= FStore.GetFilePath(AFileId);
+  Src   := NormalizeLoneCR(EnsureUtf8Bytes(TFile.ReadAllBytes(SrcPath), SrcPath));
         Parser:= TTSParser.Create;
         try
           Parser.Language:= TreeSitterDelphi13;

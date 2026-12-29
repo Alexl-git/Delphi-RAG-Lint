@@ -1156,7 +1156,7 @@ begin
   Result:= Default(TSchemaForm);
   Bytes := ReadFormBytes(ADfm);
   if (Length(Bytes) = 0) or (Bytes[0] = BINARY_DFM_BYTE) or (Bytes[0] = Ord('T')) then Exit;
-  Bytes := EnsureUtf8Bytes(Bytes);
+  Bytes := EnsureUtf8Bytes(Bytes, ADfm);
   Parser:= TDFMParser.Create;
   try
     Parsed:= Parser.Parse(Bytes, ADfm);
