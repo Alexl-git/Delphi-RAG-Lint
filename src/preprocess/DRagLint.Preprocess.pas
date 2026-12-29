@@ -1196,10 +1196,16 @@ begin
     if C.Kind = ckText then
     begin
       // Lane INC2: a passthrough directive may be a compiler switch ({$R-}).
-      if (Length(C.Value) > DIRECTIVE_FRAME_LEN) and C.Value.StartsWith(DIRECTIVE_OPEN) and EffectivelyActive then
-        ApplySwitchText(Copy(C.Value, Length(DIRECTIVE_OPEN) + 1, Length(C.Value) - DIRECTIVE_FRAME_LEN), ASwitches)
-      else if (Length(C.Value) > STAR_DIRECTIVE_FRAME_LEN) and C.Value.StartsWith(STAR_DIRECTIVE_OPEN) and EffectivelyActive then
-        ApplySwitchText(Copy(C.Value, Length(STAR_DIRECTIVE_OPEN) + 1, Length(C.Value) - STAR_DIRECTIVE_FRAME_LEN), ASwitches);
+      var Body: string:= '';
+      if (Length(C.Value) > DIRECTIVE_FRAME_LEN) and C.Value.StartsWith(DIRECTIVE_OPEN) then
+        Body:= Copy(C.Value, Length(DIRECTIVE_OPEN) + 1, Length(C.Value) - DIRECTIVE_FRAME_LEN)
+      else if (Length(C.Value) > STAR_DIRECTIVE_FRAME_LEN) and C.Value.StartsWith(STAR_DIRECTIVE_OPEN) then
+        Body:= Copy(C.Value, Length(STAR_DIRECTIVE_OPEN) + 1, Length(C.Value) - STAR_DIRECTIVE_FRAME_LEN);
+      if (Body <> '') and EffectivelyActive then
+      begin
+        ApplySwitchText(Body, ASwitches);
+        ACtx.Scanner.NoteDirective(Body); // 2.13: SCOPEDENUMS decides what an enumeration declares
+      end;
       // Lane INC3: only ACTIVE text declares anything an IF can see.
       if EffectivelyActive then ACtx.Scanner.Feed(C.Value);
       BlankifyOrEmit(C.SrcStart, C.SrcEnd);
