@@ -137,6 +137,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4fs4pp');
   TS4.SetEnv('DRAGLINT_CONTEXT_DEFAULTS', Fx.P('no-defaults.json'));
   try
+    Fx.Put('drag-lint-lint.json', '{ "enabled": ["with-statement"] }'); { OFF by default since 2.12 }
     var Alt: string:= NewFixture(Fx, 'alt', GOOD, GOOD);
     var Dead: string:= NewFixture(Fx, 'dead', GOOD, GARBAGE);
     var Live: string:= NewFixture(Fx, 'live', GARBAGE, GOOD);

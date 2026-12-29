@@ -12,6 +12,7 @@
 ; the source declares in an enclosing scope (local, parameter, inline var, unit var): Node.Symbol = DefProc. 2.8 PREC28-B:
 ; a field of the class (Pages.ActivePage = tshGeneral) and TypeInfo(T) are no constants either, nor is the result of a routine (Index = PosOf(X)). A field elsewhere or a
 ; global of another unit is not seen and still reports.
+; 2.12: a class (X.ClassType = TButton), an object by the name of its type (Field: TField) and a member named ..String / ..Text / ..Caption are no ordinals.
 ((ifElse
    condition: (exprBinary lhs: (_) @v1 rhs: (_) @r1) @c1
    else: (ifElse
@@ -26,6 +27,9 @@
   (#not-declared-type? @r1 "^(string|ansistring|widestring|unicodestring|shortstring|rawbytestring|utf8string|string\\[\\d+\\]|tcaption|tfilename|single|double|extended|real|real48|currency|comp|tdatetime|tdate|ttime|variant|olevariant|pointer|tobject|tpersistent|tcomponent|tcontrol|twincontrol|tcustomcontrol|tgraphiccontrol)$")
   (#not-match? @r1 "^(?!T[A-Z])[A-Za-z_]\\w*\\.")
   (#not-match? @r1 "^(?i)TypeInfo\\b")
+  (#not-match? @r1 "^T[A-Z][a-z]\\w*$")
+  (#not-match? @v1 "(?i)(^|\\.)\\w*(ClassType|ClassParent|String|Text|Caption)$")
+  (#not-declared-type? @v1 "^t\\w*(field|control|component|form|frame|button|menuitem|action|tabsheet|treenode|column|edit|class)$")
   (#not-match? @r1 "^(?!(?i:Ord|Chr|Low|High|Succ|Pred|Abs|Round|Trunc|SizeOf|Integer|Cardinal|Byte|Word|Char|AnsiChar|WideChar)\\b|T[A-Z]\\w*\\()[A-Za-z_][\\w.]*\\s*\\(")
   (#not-own-field? @r1)
   (#not-declared-var? @r1) (#not-declared-var? @r2) (#not-declared-var? @r3))
@@ -43,6 +47,9 @@
   (#not-declared-type? @r1 "^(string|ansistring|widestring|unicodestring|shortstring|rawbytestring|utf8string|string\\[\\d+\\]|tcaption|tfilename|single|double|extended|real|real48|currency|comp|tdatetime|tdate|ttime|variant|olevariant|pointer|tobject|tpersistent|tcomponent|tcontrol|twincontrol|tcustomcontrol|tgraphiccontrol)$")
   (#not-match? @r1 "^(?!T[A-Z])[A-Za-z_]\\w*\\.")
   (#not-match? @r1 "^(?i)TypeInfo\\b")
+  (#not-match? @r1 "^T[A-Z][a-z]\\w*$")
+  (#not-match? @v1 "(?i)(^|\\.)\\w*(ClassType|ClassParent|String|Text|Caption)$")
+  (#not-declared-type? @v1 "^t\\w*(field|control|component|form|frame|button|menuitem|action|tabsheet|treenode|column|edit|class)$")
   (#not-match? @r1 "^(?!(?i:Ord|Chr|Low|High|Succ|Pred|Abs|Round|Trunc|SizeOf|Integer|Cardinal|Byte|Word|Char|AnsiChar|WideChar)\\b|T[A-Z]\\w*\\()[A-Za-z_][\\w.]*\\s*\\(")
   (#not-own-field? @r1)
   (#not-declared-var? @r1) (#not-declared-var? @r2) (#not-declared-var? @r3))

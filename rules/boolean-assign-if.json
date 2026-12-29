@@ -2,6 +2,7 @@
   "id": "boolean-assign-if",
   "category": "refactoring",
   "severity": "info",
+  "enabled": false,
   "message": "if/else only assigns True and False to the same variable; assign the condition directly (V := Cond, or V := not Cond).",
   "warn_capture": "warn",
   "fix": [

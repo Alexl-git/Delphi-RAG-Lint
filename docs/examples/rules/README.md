@@ -332,6 +332,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`waitfor-synchronize-deadlock`](waitfor-synchronize-deadlock.md) - A wait for a thread that calls Synchronize where nothing serves it: WaitForSingleObject on the main thread, or WaitFor in a worker that holds a lock the main thread waits for; lint-all only
 * [`warnings-off-not-restored`](warnings-off-not-restored.md) - Warnings switched off and never switched back on in the file
 * [`with-hides-outer-symbol`](with-hides-outer-symbol.md) - A bare name inside a with body binds to the with-target while an outer scope declares the same name -- the compiler never warns
+* [`with-takes-newer-member`](with-takes-newer-member.md) - Inside with a name means a member that TRect, TPoint or TSize has since Delphi XE2 (Width, Height, Size, Location), and an outer scope declares the same name: older code meant that one
 * [`write-to-read-only-open`](write-to-read-only-open.md) - Write to a file or a registry key that was opened for reading only
 * [`wrong-size-memory-op`](wrong-size-memory-op.md) - Byte count does not match the buffer: SizeOf of the pointer instead of its pointee, Length of a string without the character size, or FillChar over a managed variable (CWE-805).
 * [`xor-used-as-power`](xor-used-as-power.md) - `2 xor 8` or `10 xor 3` where a power was meant
@@ -366,6 +367,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`shared-database-component-in-thread`](shared-database-component-in-thread.md) - Code that runs on a worker thread uses a connection or dataset (TCustomConnection, TDataSet descendant) of a data module or form reached through a unit-level variable, with no lock: a connection and its datasets serve one thread at a time (CWE-362). Reading Params or ConnectionDefName to open an own connection is not reported. A thread that is the only user of the module is safe, which the code cannot show. Needs --db
 * [`task-synchronize-deadlock`](task-synchronize-deadlock.md) - A form or frame method waits (TParallel.For, Wait, Value, TTask.WaitForAll / WaitForAny without a time limit) for a task whose code calls TThread.Synchronize: the main thread cannot run the call it waits for (CWE-833). Silent when the project sets a pool Interactive. Needs --db
 * [`thread-execute-called-directly`](thread-execute-called-directly.md) - Execute of a TThread descendant is called like a plain method (T.Execute): the body runs on the calling thread and no thread starts (CWE-572) -- call Start. Not reported: inherited Execute and a call through Self. Needs --db
+* [`thread-resume-suspend`](thread-resume-suspend.md) - TThread.Resume / Suspend are deprecated since Delphi 2010: a suspended thread keeps its locks. Start the thread with Start and let it wait on a TEvent.
 * [`threadvar-set-in-initialization`](threadvar-set-in-initialization.md) - A threadvar is assigned only in the initialization section and read by a routine of the unit: initialization runs on the main thread, so every other thread reads the default (CWE-665). Needs --db
 * [`waitfor-result-ignored`](waitfor-result-ignored.md) - The TWaitResult of WaitFor(\<timeout>) is discarded: a timeout or an abandoned wait goes unnoticed (CWE-252). Test the result (= wrSignaled).
 
@@ -554,7 +556,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`component-hardcoded-color`](component-hardcoded-color.md) - Paint routine uses a hard-coded colour -- ignores system colours and VCL styles
 * [`control-fixed-bounds`](control-fixed-bounds.md) - Control bounds set to a fixed pixel value in code -- does not follow screen scaling
 * [`default-encoding-io`](default-encoding-io.md) - TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), methods of other classes, a type-name receiver and an encoding passed as a call or variable are exempt
-* [`deprecated-rtl-function`](deprecated-rtl-function.md) - Obsolete routine (RTL string helper, TThread.Resume/Suspend) -- use TEncoding / a string() cast / TThread.Start.
+* [`deprecated-rtl-function`](deprecated-rtl-function.md) - Obsolete routine (RTL string helper) -- use TEncoding / a string() cast.
 * [`font-is-optional-in-windows`](font-is-optional-in-windows.md) - A form or code names a font of an optional Windows feature (Meiryo, David, Arial Nova): a PC has it only for some languages
 * [`font-needs-office`](font-needs-office.md) - A form or code names a font that comes with Office or is one of its cloud fonts (Aptos, Garamond, Century Gothic): on a PC without Office another font is shown
 * [`font-needs-windows-11`](font-needs-windows-11.md) - A form or code names a font that is new in Windows 11 (Segoe UI Variable, Segoe Fluent Icons, Cascadia Code): on Windows 10 another font is shown and the layout changes

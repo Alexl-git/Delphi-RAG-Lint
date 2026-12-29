@@ -34,7 +34,7 @@ Drawing call in a paint / resize routine uses a fixed pixel value -- too small a
 
 Twenty pixels are readable on a normal screen and tiny on a 4K one. ScaleValue turns the number of the design into the number for this screen.
 
-Default: ON, hint. The code uses `Vcl.Controls`.
+Default: OFF, hint. The code uses `Vcl.Controls`.
 
 **Wrong**
 
@@ -120,7 +120,7 @@ Control bounds set to a fixed pixel value in code -- does not follow screen scal
 
 The numbers fit the screen of the developer. At 150 percent the button is too small for its text. ScaleValue calculates the size for the real screen.
 
-Default: ON, hint. The code uses `Vcl.StdCtrls`.
+Default: OFF, hint. The code uses `Vcl.StdCtrls`.
 
 **Wrong**
 
@@ -180,33 +180,29 @@ SaveToFile has no second parameter and always writes the code page of Windows. `
 
 ## deprecated-rtl-function
 
-Obsolete routine (RTL string helper, TThread.Resume/Suspend) -- use TEncoding / a string() cast / TThread.Start.
+Obsolete routine (RTL string helper) -- use TEncoding / a string() cast.
 
-Resume was made for debuggers and can start a thread twice or not at all. The compiler warns, and one day the method is gone.
+StrPas is from the time when a string could not hold a PChar. The RTL keeps it for old code; a plain assignment does the same.
 
-Default: ON, info. The code uses `System.Classes`.
+Default: OFF, info. The code uses `System.SysUtils`.
 
 **Wrong**
 
 ```pascal
-procedure StartWorker(AWorker: TThread);
+function NameOf(AText: PChar): string;
 begin
-  AWorker.Resume;
+  Result := StrPas(AText);
 end;
 ```
 
 **Right**
 
 ```pascal
-procedure StartWorker(AWorker: TThread);
+function NameOf(AText: PChar): string;
 begin
-  AWorker.Start;
+  Result := AText;
 end;
 ```
-
-**Delphi 5**
-
-Start came with Delphi 2010. In older versions Resume is correct for a thread that was created suspended.
 
 ## font-is-optional-in-windows
 
@@ -354,7 +350,7 @@ Inline asm block -- not portable across compilers/platforms; prefer Pascal where
 
 Assembler code runs on one processor only and has to be written again for Win64 and other targets.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

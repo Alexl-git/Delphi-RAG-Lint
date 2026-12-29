@@ -16,6 +16,13 @@ object InputForm: TInputForm
     Height = 21
     TabOrder = 0
   end
+  object AmountEdit: TEdit
+    Left = 300
+    Top = 10
+    Width = 75
+    Height = 21
+    TabOrder = 40
+  end
   object DigitsEdit: TEdit
     Left = 10
     Top = 40

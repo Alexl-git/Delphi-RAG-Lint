@@ -737,12 +737,15 @@ begin
     Tree.Free;
   end;
 end;
+
+{ A copy lands in the container of its original, so only two editors of one container are compared: the same column on two
+  pages or in two groups is a choice of the designer (2.12). }
 procedure CheckDupBinding(const AModel: TDfmModel; const ACfg: TLintConfig; const AFile: string;
   const ACodeBound: TDictionary<string, Boolean>; AOut: TFindingList);
 var
-  First: TDictionary<string, TDfmObj>;
-  O, F : TDfmObj;
-  Key  : string;
+  First    : TDictionary<string, TDfmObj>;
+  O, F, Box: TDfmObj;
+  Key      : string;
 begin
   First:= TDictionary<string, TDfmObj>.Create;
   try
@@ -753,7 +756,8 @@ begin
       if BindField(O) = '' then Continue;
       if ACodeBound.ContainsKey(LowerCase(O.ObjName)) then Continue;
       if IsTrue(O.Val('ReadOnly')) or IsTrue(O.Val('Properties.ReadOnly')) or not VisibleChain(O) then Continue;
-      Key:= LowerCase(BindSource(O)) + '|' + LowerCase(BindField(O));
+      Box:= O.Parent;
+      Key:= LowerCase(BindSource(O)) + '|' + LowerCase(BindField(O)) + '|' + (if Box = nil then '' else IntToStr(Box.Line));
       if First.TryGetValue(Key, F) then
         AOut.Add(NewFinding(ACfg, RULE_DUPBIND, AFile, 'warning',
           O.ObjName + ' is bound to ' + BindSource(O) + '.' + BindField(O) + ', which ' + F.ObjName +

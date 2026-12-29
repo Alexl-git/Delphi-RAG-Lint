@@ -615,6 +615,9 @@ begin
 end;
 
 procedure TOwnershipScan.CheckFieldCreated;
+const
+  COLLECTION_ARG = '(?i)\.\w*(?:layers|columns|items|panels|sections|bands|buttons|nodes|collection)$';
+  OWNER_TYPES: array[0..8] of string = ('TPanel', 'TForm', 'TFrame', 'TScrollBox', 'TGroupBox', 'TTabSheet', 'TPageControl', 'TWinControl', 'TComponent');
 var
   R, A    : TTSNode;
   Assigns : TList<TTSNode>;
@@ -626,6 +629,7 @@ var
   Arg     : string;
   Owned   : Boolean;
 begin
+  var OfACollection: TRegEx:= TRegEx.Create(COLLECTION_ARG);
   Assigns:= TList<TTSNode>.Create;
   try
     for R in FRoutines do
@@ -652,6 +656,12 @@ begin
         for Arg in Args do
           { FPFIX25-7: the Application singleton is an owner too -- TTable.Create(Application) hands the object on }
           if MatchStr(Arg, ['self', 'aowner', 'owner', 'powner', 'application']) then Owned:= True;
+        { TTileLayer.Create(ImgView.Layers): an item is made in the collection that frees it }
+        if (Length(Args) > 0) and OfACollection.IsMatch(Args[0]) then Owned:= True;
+        { TMeter.Create(FPanel): the panel owns it. FView := TView.Create(nil); FView.Parent := X: a parent frees its controls }
+        var OwnerType: string;
+        if (Length(Args) > 0) and FFieldType.TryGetValue(Cls + '.' + LowerCase(Args[0]), OwnerType) and MatchText(OwnerType, OWNER_TYPES) then Owned:= True;
+        if TRegEx.IsMatch(NodeStr(R), '\b' + TRegEx.Escape(FldRaw) + '\s*\.\s*Parent\s*:=', [roIgnoreCase]) then Owned:= True;
         if Owned then Continue;
         if (Length(Args) > 0) and IsOwnedControlCreate(Canon(NodeStr(A.ChildByField('rhs')))) then Continue;
         if (Length(FldType) > 1) and (FldType[1] = 'I') and CharInSet(FldType[2], ['A'..'Z']) then Continue;

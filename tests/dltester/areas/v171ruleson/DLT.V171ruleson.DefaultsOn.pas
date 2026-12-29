@@ -26,15 +26,15 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Deletes the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>A plain lint reports consecutive-declaration-section once.</summary>
-    [Test] procedure ConsecutiveFiresWithoutEnable;
+    /// <summary>A plain lint does not report consecutive-declaration-section since 2.12; with --profile style it does, once.</summary>
+    [Test] procedure ConsecutiveFiresWithTheProfile;
     /// <summary>A plain lint reports empty-declaration-section once.</summary>
     [Test] procedure EmptyFiresWithoutEnable;
     /// <summary>A plain lint reports legacy-initialization-section once.</summary>
     [Test] procedure LegacyInitFiresWithoutEnable;
     /// <summary>uses-not-alphabetical is silent without --enable and fires once with it (positive control).</summary>
     [Test] procedure UsesNotAlphabeticalStaysOff;
-    /// <summary>The catalogue rows say default_enabled=true and default_severity=hint for the three rules, false for the OFF one.</summary>
+    /// <summary>The catalogue rows say default_enabled=true and default_severity=hint for two rules, false for the two OFF ones.</summary>
     [Test] procedure CatalogueRowsMatch;
   end;
 
@@ -46,6 +46,7 @@ uses
   System.JSON,
   DLT.Paths,
   DLT.WorkDir,
+  DLT.Process,
   DLT.Engine;
 
 const
@@ -110,9 +111,15 @@ begin
   end;
 end;
 
-procedure TDLV171DefaultsOnTest.ConsecutiveFiresWithoutEnable;
+procedure TDLV171DefaultsOnTest.ConsecutiveFiresWithTheProfile;
 begin
-  Assert.AreEqual(1, Count('DefOn.pas', [], RULE_CONS), 'second var section');
+  TDLProcess.PlainDefaults:= True;
+  try
+    Assert.AreEqual(0, Count('DefOn.pas', [], RULE_CONS), 'OFF: silent without --enable');
+    Assert.AreEqual(1, Count('DefOn.pas', ['--profile', 'style'], RULE_CONS), 'second var section');
+  finally
+    TDLProcess.PlainDefaults:= False;
+  end;
 end;
 
 procedure TDLV171DefaultsOnTest.EmptyFiresWithoutEnable;
@@ -135,14 +142,17 @@ procedure TDLV171DefaultsOnTest.CatalogueRowsMatch;
 begin
   var LOn: Boolean;
   var LSev: string;
-  for var LId: string in [RULE_CONS, RULE_EMPTY, RULE_LEGACY] do
+  for var LId: string in [RULE_EMPTY, RULE_LEGACY] do
   begin
     Assert.IsTrue(CatalogueRow(LId, LOn, LSev), LId + ' missing from the catalogue');
     Assert.IsTrue(LOn, LId + ' default_enabled');
     Assert.AreEqual('hint', LSev, LId + ' default_severity');
   end;
-  Assert.IsTrue(CatalogueRow(RULE_USES, LOn, LSev), RULE_USES + ' missing from the catalogue');
-  Assert.IsFalse(LOn, RULE_USES + ' default_enabled');
+  for var LId: string in [RULE_CONS, RULE_USES] do
+  begin
+    Assert.IsTrue(CatalogueRow(LId, LOn, LSev), LId + ' missing from the catalogue');
+    Assert.IsFalse(LOn, LId + ' default_enabled');
+  end;
 end;
 
 initialization

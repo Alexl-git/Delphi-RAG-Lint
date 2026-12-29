@@ -1,7 +1,6 @@
 ---
 rule: override-reads-field-set-later
 scope: project
-also: virtual-method-in-constructor
 ---
 
 # override-reads-field-set-later

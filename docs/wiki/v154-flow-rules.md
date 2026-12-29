@@ -95,7 +95,8 @@ another routine of it names the field.
 
 A typed `var` parameter that is read and never written, passed on, or changed through a method of a record.
 
-Silent in the same signature cases as `constant-return`, and for a routine with `asm`.
+Silent in the same signature cases as `constant-return`, and for a routine with `asm`. Since 2.12 also for a `class operator`: the compiler
+prescribes the `var` of `Finalize`, `Initialize` and `Assign`.
 
 ## value-param-assigned (OFF)
 

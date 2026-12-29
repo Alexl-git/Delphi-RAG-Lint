@@ -2,7 +2,7 @@
 rule: shared-database-component-in-thread
 units: System.Classes, System.SysUtils, FireDAC.Comp.Client
 scope: project
-also: mutable-global-variable, read-never-assigned
+also: read-never-assigned
 ---
 
 # shared-database-component-in-thread

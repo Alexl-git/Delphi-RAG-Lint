@@ -1737,7 +1737,7 @@ documented subset that never reaches them.
 | `enum-read-inside-with` | warning | A bare name inside a `with` body names both an enum value and a with-target member -- the compiler binds the member, the index records the enum value. Since resolver 1.8.0-alpha the index binds the member wherever it can type the with-target, so this reports only targets the resolver could not type (a library class, an ambiguous type name) |
 | `stat-gated-destructive` | warning | Destructive act gated on a file-existence check (a failed stat answers False) |
 
-`global-only-uses-edge` (OFF by default since 2.8) and `uses-global-census` (ON by default)
+`global-only-uses-edge` (OFF by default since 2.8) and `uses-global-census` (OFF by default since 2.12)
 each cost a full `refs` scan (0.92 s and 1.26 s on a 144 MB index). A rule that
 is off is not run at all, so switching one off saves its time.
 

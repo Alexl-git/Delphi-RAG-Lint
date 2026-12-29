@@ -4151,7 +4151,7 @@ begin
 end;
 
 { 1.68 FP168-FLOW: True when the statement N, run to its end, has settled AName through a fully
-  covering enum case: N is such a case, or a bare begin..end / statement list holding one as its own
+  covering enum case: N is such a case, a with around one (2.12), or a bare begin..end / statement list holding one as its own
   member before any statement that may jump. }
 function EnumCaseSettlesStmt(const N, ARoutine: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
 var
@@ -4159,6 +4159,7 @@ var
 begin
   Result := False;
   if N.NodeType = 'case' then Exit(EnumCaseSettles(N, ARoutine, AName, ASrc));
+  if N.NodeType = 'with' then Exit(not N.ChildByField('body').IsNull and EnumCaseSettlesStmt(N.ChildByField('body'), ARoutine, AName, ASrc));
   if (N.NodeType <> 'block') and (N.NodeType <> 'statements') then Exit;
   for I := 0 to N.NamedChildCount - 1 do
   begin
@@ -8178,6 +8179,17 @@ var
   end;
 
   { True when ANode names AName other than inside an anonymous method that declares a parameter or variable of that name. }
+  { Found := True; Break; in the loop, and Found is asked before the counter is read: the counter stands where Break left it. }
+  function FoundFlagAsked(const pLoop, pRead: TTSNode; const pSrc: TBytes): Boolean;
+  begin
+    var LoopText: string:= TEncoding.ANSI.GetString(pSrc, Integer(pLoop.StartByte), Integer(pLoop.EndByte - pLoop.StartByte));
+    if pRead.EndByte <= pLoop.EndByte then Exit(False);
+    var After: string:= TEncoding.ANSI.GetString(pSrc, Integer(pLoop.EndByte), Integer(pRead.EndByte - pLoop.EndByte));
+    for var M: TMatch in TRegEx.Matches(LoopText, '\b(\w+)\s*:=\s*True\s*;\s*(?:\{[^}]*\}\s*|//[^\n]*\n\s*)*Break\b', [roIgnoreCase]) do
+      if TRegEx.IsMatch(After, '\bif\b[^;]*\b' + M.Groups[1].Value + '\b', [roIgnoreCase]) then Exit(True);
+    Result:= False;
+  end;
+
   function MentionsOutsideOwner(const ANode: TTSNode; const ASrc: TBytes; const AName: string): Boolean;
 
     function DeclaresIt(const N: TTSNode): Boolean;
@@ -8870,7 +8882,9 @@ var
         begin
           V := Vars.Get(Idx);
           { `with Result do` fills the fields of a record result: ApplyWithRecordEntity, at its place in the flow }
-          if (not ExitVal.Must[Idx]) and (not IsManagedType(V.TypeText, AStore, AFileId)) then
+          { 2.12: a local variable a procedure names Result is no result, and a case that names every value of its enum has no way past it }
+          if (V.Kind = vkResult) and (not ExitVal.Must[Idx]) and (not IsManagedType(V.TypeText, AStore, AFileId))
+             and not (ExitVal.May[Idx] and EnumCaseSettlesStmt(AProc.ChildByField('body'), AProc, V.Name, PF.Src)) then
           begin
             ROW := Integer(AProc.ChildByField('header').StartPoint.Row) + 1;
             COL := Integer(AProc.ChildByField('header').StartPoint.Column) + 1;
@@ -9266,7 +9280,8 @@ var
                     CollectReadsAndCallDefs(It.Node.ChildByField('rhs'), PF.Src, Vars, Reads, CallDefs, nil, ParamMode)
                   else
                     CollectReadsAndCallDefs(It.Node, PF.Src, Vars, Reads, CallDefs, nil, ParamMode);
-                  if (Reads.IndexOf(Idx) >= 0) and MentionsOutsideOwner(It.Node, PF.Src, Cfg.ForVars[I].VarName) then { a genuine value read of the stale counter }
+                  if (Reads.IndexOf(Idx) >= 0) and MentionsOutsideOwner(It.Node, PF.Src, Cfg.ForVars[I].VarName)
+                    and not FoundFlagAsked(Cfg.ForVars[I].Loop, It.Node, PF.Src) then { a genuine value read of the stale counter }
                   begin
                     ROW := Integer(It.Node.StartPoint.Row) + 1;
                     COL := Integer(It.Node.StartPoint.Column) + 1;

@@ -698,6 +698,7 @@ end;
 
 const
   EXTERNAL_NAME  = 'externalsym'; { mark of a declaration ConfusableFindings must not ask to rename }
+  MIN_CAPS_NAME  = 3; { from this length on a local can start with two capitals behind the F }
   MIN_CAPS_WORD  = 4; { an all-capitals local of this length is a word, not a prefixed abbreviation }
 
 { confusable-identifier (owner ask 2026-10-13): two declarations whose names
@@ -1922,7 +1923,11 @@ var
             { 2.8: a word or field name in capitals (FIELDNAME, FTRID) starts with an F, it wears no prefix; and the p of
               pBuff: Pointer / pItem: PItem says pointer, not parameter. }
             if (Length(VarName) >= MIN_CAPS_WORD) and (VarName = UpperCase(VarName)) then HasFieldPfx:= False;
-            if HasParamPfx and (not TypeNode.IsNull) and TRegEx.IsMatch(Trim(NodeStr(TypeNode)), '^(\^|P[A-Z]|(?i:pointer)$)') then HasParamPfx:= False;  // dl:ok regex-created-in-loop@7dda -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+            { 2.12: FPS, FDC, FX1 and FPUInfo are abbreviations that start with an F: a capital or a digit follows the first capital. FID stays. }
+            if (Length(VarName) >= MIN_CAPS_NAME) and CharInSet(VarName[MIN_CAPS_NAME], ['A'..'Z', '0'..'9']) and not StartsStr('FID', VarName) then
+              HasFieldPfx:= False;
+            { 2.12: the p of pClient: TPoint is a point, the p of pMedia: IMedia a pointer to an object of COM }
+            if HasParamPfx and (not TypeNode.IsNull) and TRegEx.IsMatch(Trim(NodeStr(TypeNode)), '^(\^|P[A-Z]|I[A-Z]|(?i:pointer|TPoint)$)') then HasParamPfx:= False;  // dl:ok regex-created-in-loop@b78f -- REVIEWED 2026-12-28 PREC312: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
             { Prefix first, and the two are mutually exclusive: an F-prefixed
               local is reported ONLY as local-field-prefix, never also as a
               casing violation, so one declaration never draws two findings for

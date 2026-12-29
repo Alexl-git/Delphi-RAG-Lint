@@ -8596,13 +8596,13 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.67.0-alpha",
-      "summary": "Four declaration-section hints (consecutive / empty sections and legacy initialization ON by default, uses order OFF) with compile-gated lint --fix",
-      "intro": "Four structure / modernize hints (1.67) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only. Three report by default (2.0), uses-not-alphabetical stays OFF. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root), silent when the index shows the order matters, and only in units that already keep at least threshold % (default 80) of their uses sorted.",
+      "summary": "Four declaration-section hints (empty sections and legacy initialization ON by default, consecutive sections and uses order OFF) with compile-gated lint --fix",
+      "intro": "Four structure / modernize hints (1.67) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only. Two report by default; consecutive-declaration-section is OFF since 2.12 (profile style), uses-not-alphabetical stays OFF. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root), silent when the index shows the order matters, and only in units that already keep at least threshold % (default 80) of their uses sorted.",
       "help": {
-        "what": "Four declaration-section hints in `drag-lint lint`, each with a compile-gated `--fix`: `consecutive-declaration-section`, `empty-declaration-section`, `legacy-initialization-section` (the old `begin .. end.` initialization) and `uses-not-alphabetical`. The first three report by default; the uses sort is opt-in and manual-only because it can change initialization order. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root).",
+        "what": "Four declaration-section hints in `drag-lint lint`, each with a compile-gated `--fix`: `consecutive-declaration-section`, `empty-declaration-section`, `legacy-initialization-section` (the old `begin .. end.` initialization) and `uses-not-alphabetical`. The empty section and the old initialization report by default; the consecutive section is off since 2.12 (`--profile style` or `--enable`), and the uses sort is opt-in and manual-only because it can change initialization order. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root).",
         "when": "Use them when you tidy old units: two `var` sections in a row, an empty `private` section, an initialization written as a bare `begin` at the end.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule consecutive-declaration-section\nsrc\\core\\DRagLint.Core.Indexer.pas:<line>:5  [hint] consecutive-declaration-section: A second \"strict private\" section right after another one: merge them (delete this \"strict private\")\ndrag-lint lint Legacy.pas --db _D-RAG\\App.sqlite --fix --fix-rule consecutive-declaration-section --apply --project App.dproj\n```\n\nThe rule is on by default (4 hints on DL's own source). The second line merges the sections and keeps the edit only if the project builds (not run here).",
-        "flags": "--rule picks rules; --enable switches on `uses-not-alphabetical`; --fix --fix-rule names the fixer; --apply writes; --project names the project for the compile gate; --db names the index."
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule consecutive-declaration-section\nsrc\\core\\DRagLint.Core.Indexer.pas:<line>:5  [hint] consecutive-declaration-section: A second \"strict private\" section right after another one: merge them (delete this \"strict private\")\ndrag-lint lint Legacy.pas --db _D-RAG\\App.sqlite --fix --fix-rule consecutive-declaration-section --apply --project App.dproj\n```\n\nThe rule is off by default since 2.12; naming it with --rule runs it (4 hints on DL's own source). The second line merges the sections and keeps the edit only if the project builds (not run here).",
+        "flags": "--rule picks rules; --enable switches on `consecutive-declaration-section` or `uses-not-alphabetical`; --fix --fix-rule names the fixer; --apply writes; --project names the project for the compile gate; --db names the index."
       },
       "wikiPage": "v167-rc-f3",
       "surfaces": [
@@ -8934,10 +8934,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "6cd5985e30055904f63951b8968390d2f7f3cb60d7f6eafd4fe41013c2d598df"
+        "build": "2.11.0",
+        "surfaceHash": "26554177383ba1dcf9686dd6c8ad05e4e9871f999bbb90628cbf055e70d2b60a"
       }
     },
     {
@@ -12245,10 +12245,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.3.0",
-      "summary": "--profile dl-house: the style of the DL code base; style: the ten style rules that were on until 2.10; legacy: old programs without rules of pure style",
+      "summary": "--profile dl-house: the style of the DL code base; style: the 23 style rules that were on before; legacy: old programs without rules of pure style",
       "intro": "Read this when an all-rules lint run floods with style findings that are simply how the code base is written. One --profile switch states the house style instead of a dl:ok marker per line; the same params work from a project config.",
       "help": {
-        "what": "`drag-lint lint-all --profile dl-house` turns off the style rules a code base does not follow and sets rule parameters (missing-begin-end allow-same-line, nil-comparison prefer=equals) in one switch. The same parameters can be set in a project drag-lint-lint.json. Other built-in profiles live in rules\\house-profiles.json: compact-house, and legacy (2.10) for old programs that are kept running, which switches off 34 style rules whose findings can neither be an error nor hide one. style (2.11) switches on the ten rules of pure style that were on by default until 2.10. `\"profile\": \"legacy\"` in drag-lint-lint.json makes a profile the one of every run; the Use box on the Lint rules page of the IDE and of the DL Console writes that key. A profile name that does not exist ends the run with exit 2 and the list of the known names. The page is docs\\wiki\\house-profiles.md.",
+        "what": "`drag-lint lint-all --profile dl-house` turns off the style rules a code base does not follow and sets rule parameters (missing-begin-end allow-same-line, nil-comparison prefer=equals) in one switch. The same parameters can be set in a project drag-lint-lint.json. Other built-in profiles live in rules\\house-profiles.json: compact-house, and legacy (2.10) for old programs that are kept running, which switches off 34 style rules whose findings can neither be an error nor hide one. style (2.11) switches on the twenty-three rules of pure style that were on by default before: ten until 2.10, thirteen until 2.11. `\"profile\": \"legacy\"` in drag-lint-lint.json makes a profile the one of every run; the Use box on the Lint rules page of the IDE and of the DL Console writes that key. A profile name that does not exist ends the run with exit 2 and the list of the known names. The page is docs\\wiki\\house-profiles.md.",
         "when": "Use it when an all-rules lint run floods with style findings that are simply how the code base is written, and you want to state the house style once instead of one dl:ok marker per line.",
         "example": "```text\ndrag-lint lint FxErr.pas --profile dl-house\nFxErr.pas  [info] outputdebugstring: OutputDebugString -- debug output left in code; remove it or ...\nFxErr.pas  [warning] handle-leak: 'H' receives a handle from CreateFile, but this routine never c...\nFxErr.pas  [warning] getlasterror-after-other-call: GetLastError here may report the error of Ou...\n4 finding(s)\n```\n\nRun on a 13-line scratch unit (2.3.0, messages cut): the profile is accepted by lint and lint-all. Which rules the profile turns off or relaxes was not compared with a run without it. Add --profile to a project config to make it the default."
       },
@@ -12263,7 +12263,7 @@
       "aliases": ["allow-same-line", "dl-house", "house-profiles.json", "legacy", "old program", "prefer=equals", "style"],
       "questions": [
         {
-          "ask": "Report the style findings that were on by default until 2.10",
+          "ask": "Report the style findings that were on by default until 2.10 or 2.11",
           "command": "drag-lint lint-all --db <db> --profile style"
         },
         {
@@ -12281,9 +12281,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-27",
-        "by": "OPTIONS311",
-        "build": "2.10.0",
+        "date": "2026-12-28",
+        "by": "ENGINE",
+        "build": "2.11.0",
         "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
       }
     },
@@ -12505,7 +12505,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.67.0-alpha",
-      "summary": "Four rules (two on by default) on the project index: input controls on a form root, default-property names, dropped guard interfaces, unused form components",
+      "summary": "Four rules (one on by default) on the project index: input controls on a form root, default-property names, dropped guard interfaces, unused form components",
       "intro": "dfm-input-control-on-form-root, explicit-default-property-reference, unused-guard-interface and dfm-component-unused need an index (lint --db / lint-all); without one they report nothing.",
       "help": {
         "what": "Four `drag-lint lint` rules that read the project index (`explicit-default-property-reference` and `dfm-component-unused` are on by default, the other two are opt-in): `dfm-input-control-on-form-root`, `explicit-default-property-reference`, `unused-guard-interface` and `dfm-component-unused`. Without an index (`--db` on lint, or lint-all) they report nothing. Since 2.12 `--fix` writes `X[I]` for `X.Items[I]` where the index proves that both are the same property.",
@@ -21680,9 +21680,9 @@
       "summary": "contains-before-remove, empty-argument-list, explicit-tobject-inheritance, free-then-nil-to-freeandnil, pascal-style-result, use-last-element with gated fixes",
       "intro": "Six refactoring / structure hints (1.67), each with a lint --fix fixer routed through the compile gate; a fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
       "help": {
-        "what": "Six refactoring and structure hints in `drag-lint lint`, each with a `--fix` fixer routed through the compile gate: `contains-before-remove`, `empty-argument-list` (both opt-in), `explicit-tobject-inheritance`, `free-then-nil-to-freeandnil`, `pascal-style-result` and `use-last-element`. A fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
+        "what": "Six refactoring and structure hints in `drag-lint lint`, each with a `--fix` fixer routed through the compile gate: `contains-before-remove`, `empty-argument-list` (both opt-in), `explicit-tobject-inheritance`, `free-then-nil-to-freeandnil`, `pascal-style-result` (off by default since 2.12, on with `--profile style`) and `use-last-element`. A fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
         "when": "Use them for mechanical modernisation: `Free; X := nil` to `FreeAndNil(X)`, `Result :=` instead of assigning the function name, `A[High(A)]` for the last element.",
-        "example": "```text\ndrag-lint lint Sample2.pas --rule free-then-nil-to-freeandnil\nSample2.pas:<line>:3  [hint] free-then-nil-to-freeandnil: X.Free followed by X := nil is FreeAndNil(X). Note: FreeAndNil sets X to nil BEFORE the destructor runs.\ndrag-lint lint --in Sample2.pas --fix --fix-rule free-then-nil-to-freeandnil\nFile: Sample2.pas\n  replace lines 22..23 -> \"  FreeAndNil(X);\"\n[risky] one or more fixes are behaviour-changing -- review before --apply.\nautofix: ... -- pass --apply to write\n```\n\nThe rule is on by default. The fix preview above writes nothing; with `--apply --db _D-RAG\\App.sqlite --project App.dproj` the unit is rewritten and the change is kept only if the project still compiles (that step was not run here).",
+        "example": "```text\ndrag-lint lint Sample2.pas --rule free-then-nil-to-freeandnil\nSample2.pas:<line>:3  [hint] free-then-nil-to-freeandnil: X.Free followed by X := nil is FreeAndNil(X). Note: FreeAndNil sets X to nil BEFORE the destructor runs.\ndrag-lint lint --in Sample2.pas --fix --fix-rule free-then-nil-to-freeandnil\nFile: Sample2.pas\n  replace lines 22..23 -> \"  FreeAndNil(X);\"\n[risky] one or more fixes are behaviour-changing -- review before --apply.\nautofix: ... -- pass --apply to write\n```\n\nThe rule is off by default since 2.12; --rule and --fix-rule run it. The fix preview above writes nothing; with `--apply --db _D-RAG\\App.sqlite --project App.dproj` the unit is rewritten and the change is kept only if the project still compiles (that step was not run here).",
         "flags": "--rule picks rules and --enable switches on an opt-in one; --fix --fix-rule names the fixer; --apply writes; --project names the project the compile gate builds; --db names the index."
       },
       "wikiPage": "v167-rc-f1",
@@ -22139,10 +22139,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "5f836060073b36f63a1f247f9a1b972df80ff5626b2ec5d8e4a0339360bb304e"
+        "build": "2.11.0",
+        "surfaceHash": "a05696a5caf92a933377e2f5a86887e61ec878a8ab3e939be015f5857daa3c9f"
       }
     },
     {
@@ -29719,7 +29719,7 @@
       "intro": "Read this when you want a with statement gone without a name silently changing meaning. --plan names, for every with in a file or a project, whether it can be removed and exactly why not; --apply rewrites through the compile gate, then re-indexes a copy of the DB and rolls back if any reference binds elsewhere. Since 1.52.2 the with fixes of lint --fix (fix all, the IDE's Fix all in unit) carry the same after proof and are declined when a binding would change; since 1.52.3 that proof re-indexes a scratch copy and never writes your source. Since 1.62 a with in a generated region is refused.",
       "help": {
         "what": "`drag-lint unwith` removes `with` blocks and proves that every name still binds to what it bound before. `--plan` states, for each `with` in a file or project, whether it can go and exactly why not; `--apply` rewrites through the compile gate, re-indexes a scratch copy of the index, and rolls back if any reference binds elsewhere. In the IDE: drag-lint > Refactor > Remove with Statement...",
-        "when": "Use it when you want a `with` gone without a name silently changing meaning, or when `lint` reports with-statement findings and you want to know which are safe to remove.",
+        "when": "Use it when you want a `with` gone without a name silently changing meaning, or when `lint --profile style` reports with-statement findings and you want to know which are safe to remove.",
         "example": "```text\ndrag-lint unwith --db _D-RAG\\App.sqlite --in src\\cli\\DRagLint.CLI.pas --plan\nunwith: 0 with statement(s): 0 candidate(s), 0 refused\nunwith: --plan writes nothing and proves the BEFORE side only; --apply adds the build and the re-index that proves the after side.\ndrag-lint unwith --db _D-RAG\\App.sqlite --in src\\Orders.pas --line 340 --apply --project App.dproj\n```\n\nThe plan lists each with and its verdict (for example `target-call`: the target is a call, evaluated once by `with`, so it is declined); the apply removes one with after the compile check passes. The 0-with result above is the real output for a unit without any with statement; the verdict names and the apply line were not run here.",
         "flags": "--db names the index; --in a file (and --line one with); --plan reports without writing; --apply writes (needs --project for the compile gate); --platform, --rsvars, --build-timeout and --build-config steer the compile; --library-db names the library; --exclude-under skips folders; --no-backup skips the .bak copy; --json prints the plan. --no-compile-gate and --no-compile are refused (exit 2): what --apply writes is always built."
       },
@@ -29878,10 +29878,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "9dd0b9831cc2305c0d91e69607bf7a652bc3c3328da10c987461665d8cd92177"
+        "build": "2.11.0",
+        "surfaceHash": "a42cd152d64b1e2efa643eeb65daef68593e0cb8f3253f274d470d0b9c562ded"
       }
     },
     {
@@ -38191,9 +38191,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.10.0",
+        "build": "2.11.0",
         "surfaceHash": "5a2453d7609d4f43aa33d05dd123b4c8b6c0ea3c09911c36042f39b03c9fe3e1"
       }
     },
@@ -50770,7 +50770,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Obsolete routine (RTL string helper, TThread.Resume/Suspend) -- use TEncoding / a string() cast / TThread.Start (platform, info, fixable)",
+        "summary": "Obsolete routine (RTL string helper) -- use TEncoding / a string() cast (platform, info, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -63584,6 +63584,26 @@
         "wikiAnchor": "thread-loop-without-terminated"
       },
       {
+        "id": "rule.thread-resume-suspend",
+        "title": "thread-resume-suspend",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "TThread.Resume / Suspend are deprecated since Delphi 2010: a suspended thread keeps its locks. Start the thread with Start and let it wai... (concurrency, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule thread-resume-suspend"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "thread-resume-suspend"
+      },
+      {
         "id": "rule.thread-start-in-constructor",
         "title": "thread-start-in-constructor",
         "group": "linting",
@@ -65442,6 +65462,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "with-statement"
+      },
+      {
+        "id": "rule.with-takes-newer-member",
+        "title": "with-takes-newer-member",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Inside with a name means a member that TRect, TPoint or TSize has since Delphi XE2 (Width, Height, Size, Location), and an outer scop... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule with-takes-newer-member"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "with-takes-newer-member"
       },
       {
         "id": "rule.world-access-dacl",

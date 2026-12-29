@@ -101,6 +101,7 @@ begin
   try
     Fx.Put('owned\uUnowned.pas', SRC);
     Fx.Put('loose\uUnowned.pas', SRC);
+    Fx.Put('drag-lint-lint.json', '{ "enabled": ["with-statement"] }'); { OFF by default since 2.12 }
     var Db: string:= Fx.P('owned.sqlite');
     TS2.Index(Fx, Fx.P('owned'), Db);
     FRec.Add(ID_SETUP, TFile.Exists(Db));

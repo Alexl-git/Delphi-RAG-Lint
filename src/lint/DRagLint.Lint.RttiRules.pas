@@ -86,6 +86,8 @@ uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.StrUtils
+  , System.RegularExpressions
+  , DRagLint.Core.NameRegEx
   , System.IOUtils
   , System.Generics.Collections
   , DRagLint.Core.TextBlocks
@@ -207,6 +209,7 @@ type
     FMPlus        : Boolean;
     FMMinusLine   : Integer;
     FWeakLinkLine : Integer;
+    function UnitSetsMPlus(const AFileId: Int64): Boolean;
     function Tok(AIndex: Integer): TRttiTok;
     function IsIdent(AIndex: Integer; const AWord: string): Boolean;
     function IsSym(AIndex: Integer; const ASym: string): Boolean;
@@ -1030,8 +1033,29 @@ begin
   Result:= False;
 end;
 
+{ 2.12: the unit of an ancestor turns type info on somewhere (TestFramework of DUnit: TAbstractTest under $M+, so every test case has it).
+  Where in the unit is not asked: the rule says nothing then. }
+function TRttiScan.UnitSetsMPlus(const AFileId: Int64): Boolean;
+var
+  Known: TTri;
+begin
+  if (AFileId <= 0) or (AFileId = FFileId) then Exit(False);
+  var Key: string:= 'mplus|' + IntToStr(AFileId);
+  if FTypeCache.TryGetValue(Key, Known) then Exit(Known = triYes);
+  Result:= False;
+  var Path: string:= FStore.GetFilePath(AFileId);
+  if TFile.Exists(Path) then
+    try
+      Result:= TRegEx.IsMatch(TSourceFile.ReadAllText(Path), '\{\$(M\+|TYPEINFO\s+ON)', [roIgnoreCase]);
+    except
+      on E: EInOutError do Result:= False;
+      on E: EEncodingError do Result:= False;
+    end;
+  FTypeCache.Add(Key, if Result then triYes else triNo);
+end;
+
 { Walks the ancestor chain from AAncestor: triYes when it reaches a name in ATargets (or, with
-  AUseMPlus, a class of this file declared under $M+), triNo when it ends at TObject or a known
+  AUseMPlus, a class of this file declared under $M+, or one of a unit that turns it on), triNo when it ends at TObject or a known
   RTTI-less root, triUnknown when a link is in neither index. }
 function TRttiScan.Reaches(const AAncestor: string; ATargets: TDictionary<string, Boolean>; AUseMPlus: Boolean): TTri;
 begin
@@ -1051,6 +1075,7 @@ begin
       Continue;
     end;
     if not StoreHeritage(Cur, From, Next) then Exit(triUnknown);
+    if AUseMPlus and UnitSetsMPlus(From) then Exit(triYes);
     Cur:= Next;
   end;
   Result:= triUnknown;

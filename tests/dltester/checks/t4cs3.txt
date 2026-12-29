@@ -304,9 +304,7 @@
 	.lint-all reports the uses-global-census marker unused
 	.no review-marker-unused for any OptedIn-gated rule
 	.review-marker-unused fires on uMark.pas:2
-	.the ON opt-in rule argument-narrows IS judged per file (its marker reported unused)
 	.the ON opt-in rule discarded-effect-free-result IS judged per file (its marker reported unused)
-	.the ON opt-in rule redundant-cast IS judged per file (its marker reported unused)
 	.the ON opt-in rule upcast-then-downcast IS judged per file (its marker reported unused)
 	.the ON opt-in rule with-on-temporary IS judged per file (its marker reported unused)
 @TDLT4cs3MarkerUnusedProjectScopeTest.T1MarkerUnusedProjectScopeCheck

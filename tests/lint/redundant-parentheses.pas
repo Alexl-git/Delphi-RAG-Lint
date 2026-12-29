@@ -11,5 +11,6 @@ begin
   X := ((X + 1));
   X := (X + 1);
   X := X + 1;
+  X := {$IFDEF OTHER_BUILD}Byte{$ENDIF}(X);
 end;
 end.

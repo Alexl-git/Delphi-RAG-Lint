@@ -203,7 +203,9 @@ begin
     A:= A + ['--db', pC.Db];
   if pEnable then
     A:= A + ['--enable', pRule, '--rule', pRule];
+  TDLProcess.PlainDefaults:= not pEnable;  { without --enable: what a user gets who switched nothing on }
   var R: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, A, FFx.Work);
+  TDLProcess.PlainDefaults:= False;
   Result:= C4Cnt(R.StdOut, '"rule"\s*:\s*"' + TRegEx.Escape(pRule) + '"');
 end;
 

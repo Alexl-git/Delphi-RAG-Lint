@@ -19,7 +19,8 @@ const
   /// 2.11 nineteen rules from UI guidelines.
   /// 2.11 fifteen rules for faults the user meets.
   /// 2.11 eleven more rules from UI guidelines.
-  /// 2.12 four rules for the size of fonts and a font that is not on the PC, all OFF; typed-text-in-sql-literal, OFF.</summary>
+  /// 2.12 four rules for the size of fonts and a font that is not on the PC, all OFF; typed-text-in-sql-literal, OFF.
+  /// 2.12 with-takes-newer-member, thread-resume-suspend.</summary>
   RULES_EXPECT_TOTAL = 880;
   /// <summary>Rules with fixable = true. 1.68.1: 161; 2.0.0 freeze: 161; 2.1 simplification rules: 166.</summary>
   RULES_EXPECT_FIXABLE = 166;
@@ -33,7 +34,8 @@ const
   /// 2.11 OPTIONS311 ten rules of pure style OFF.
   /// 2.11 OPEN311 input-text-not-checked OFF: 14 of 20 right in a second reading.
   /// 2.11 property-references-itself ON again: 21 of 22 right (owner 2026-12-28).
-  /// 2.12 dfm-label-overlap ON: 18 of 22 right.</summary>
+  /// 2.12 dfm-label-overlap ON: 18 of 22 right.
+  /// 2.12 with-takes-newer-member and thread-resume-suspend ON, 25 rules OFF; thirteen rules of style OFF (both in RULES_OFF_SINCE_212).</summary>
   RULES_EXPECT_ON = 485;
   /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28). Tests
   /// written before count on them: TDLProcess.WithRulesBefore28 enables them for lint / lint-all.</summary>
@@ -59,6 +61,15 @@ const
     'suboptimal-math', 'taint-sql-injection', 'too-many-locals', 'type-name-prefix',
     'unconnected-control', 'unneeded-forward-declaration', 'unreadable-literal',
     'unrelated-class-cast', 'unsafe-shellexecute', 'win64-pointer-cast');
+  /// <summary>Rules that 2.12 switched off for the same reason. WithRulesBefore28 enables them too.</summary>
+  RULES_OFF_SINCE_212: array[0..37] of string = ('with-statement', 'explicit-default-property-reference', 'uses-global-census', 'index-loop-to-for-in', 'negated-condition-with-else',
+    'consecutive-declaration-section', 'redundant-parentheses', 'pos-for-contains', 'length-zero-compare', 'free-then-nil-to-freeandnil',
+    'explicit-tobject-inheritance', 'pascal-style-result', 'inline-assembly',
+    'local-field-prefix', 'boolean-assign-if', 'confusable-identifier', 'deprecated-rtl-function', 'empty-conditional', 'indexof-result-unchecked',
+    'override-only-inherited', 'processmessages-in-handler', 'ambiguous-unit-reference', 'argument-narrows', 'assignment-narrows', 'component-fixed-pixels',
+    'field-could-be-local', 'form-object-without-field', 'global-formatsettings-modified', 'loop-control-flag',
+    'trivial-accessor', 'write-only-property',
+    'control-fixed-bounds', 'mutable-global-variable', 'processmessages-in-loop', 'redundant-cast', 'redundant-field-init', 'rtti-unavailable', 'virtual-method-in-constructor');
   /// <summary>Rules whose uncertain findings got an id of their own in 2.9: UNSURE_PREFIX + the id.</summary>
   RULES_SPLIT_IN_29: array[0..1] of string = ('used-before-assignment', 'object-leak');
   /// <summary>What the id of the uncertain findings starts with.</summary>

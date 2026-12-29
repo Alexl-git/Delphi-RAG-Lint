@@ -1,6 +1,7 @@
 {
   "id": "with-statement",
   "severity": "info",
+  "enabled": false,
   "message": "'with' statement makes symbol scope ambiguous",
   "warn_capture": "warn"
 }

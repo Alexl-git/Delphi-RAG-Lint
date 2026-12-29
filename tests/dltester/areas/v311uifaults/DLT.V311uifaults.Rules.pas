@@ -71,6 +71,9 @@ type
     [TestCase('DeadControl', 'unconnected-control')]
     [TestCase('LocaleLeavesInput', 'locale-sensitive-conversion')]
     procedure CodeFindings(const pRule: string);
+    /// <summary>input-text-not-checked reports the first conversion of a routine and names the other controls in its text.</summary>
+    [Test]
+    procedure InputNamesTheOthers;
     /// <summary>Without a setting only the rules that are ON report, and each has a row in rules --json.</summary>
     [Test]
     procedure Defaults;
@@ -117,18 +120,19 @@ type
     [Test]
     procedure OnePlaceOneFinding;
     /// <summary>input-text-not-checked and unchecked-conversion on one conversion: with both on only the first reports it, also when a second
-    /// conversion stands on the line; with the first one off the older rule reports everything. A mark with the older name holds in both
+    /// conversion stands on the line; the first one has one finding for a routine, so the older rule keeps the further conversions; with the
+    /// first one off the older rule reports everything. A mark with the older name holds in both
     /// settings.</summary>
     /// <param name="pConfig">The settings.</param>
     /// <param name="pMarked">Is the first conversion marked with the older name?</param>
     /// <param name="pExpected">Findings of the new rule, of the older one, stale marks, unused marks.</param>
     [Test]
-    [TestCase('BothOn', '{"enabled": ["unchecked-conversion", "input-text-not-checked"]}|False|2 2 0 0', '|')]
+    [TestCase('BothOn', '{"enabled": ["unchecked-conversion", "input-text-not-checked"]}|False|1 3 0 0', '|')]
     [TestCase('NewOff', '{"enabled": ["unchecked-conversion"], "disabled": ["input-text-not-checked"]}|False|0 4 0 0', '|')]
-    [TestCase('NewOnly', '{"enabled": ["input-text-not-checked"]}|False|2 0 0 0', '|')]
+    [TestCase('NewOnly', '{"enabled": ["input-text-not-checked"]}|False|1 0 0 0', '|')]
     [TestCase('OnlyOldOn', '{"enabled": ["unchecked-conversion"]}|False|0 4 0 0', '|')]
     [TestCase('Default', '{}|False|0 0 0 0', '|')]
-    [TestCase('BothOnMarked', '{"enabled": ["unchecked-conversion", "input-text-not-checked"]}|True|1 2 0 0', '|')]
+    [TestCase('BothOnMarked', '{"enabled": ["unchecked-conversion", "input-text-not-checked"]}|True|0 3 0 0', '|')]
     [TestCase('NewOffMarked', '{"enabled": ["unchecked-conversion"], "disabled": ["input-text-not-checked"]}|True|0 3 0 0', '|')]
     procedure ConversionOnce(const pConfig: string; const pMarked: Boolean; const pExpected: string);
   end;
@@ -286,6 +290,11 @@ begin
   Assert.AreEqual(Expected, Lines(FWithLibrary, pRule), 'with a library');
   Assert.AreEqual(Expected, Lines(FWithout, pRule), 'without a library');
   Assert.AreEqual(Expected, Lines(FOld, pRule), 'as a Delphi 5 project');
+end;
+
+procedure TDLTV311UiFaultsTest.InputNamesTheOthers;
+begin
+  Assert.Contains(FWithLibrary, 'The same for AmountEdit in this routine');
 end;
 
 procedure TDLTV311UiFaultsTest.Defaults;

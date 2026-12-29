@@ -1,6 +1,7 @@
 {
   "id": "inline-assembly",
   "severity": "info",
+  "enabled": false,
   "message": "Inline asm block -- not portable across compilers/platforms; prefer Pascal where possible.",
   "warn_capture": "warn"
 }

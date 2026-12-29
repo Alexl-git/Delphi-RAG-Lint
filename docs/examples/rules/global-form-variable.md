@@ -1,7 +1,6 @@
 ---
 rule: global-form-variable
 units: Vcl.Forms
-also: mutable-global-variable
 ---
 
 # global-form-variable

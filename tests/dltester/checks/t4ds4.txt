@@ -35,7 +35,7 @@
 	.DATAMODULE provider -> still reported
 	.FORM provider -> SILENT
 	.NOT IN USES: reported at the comment line
-	.ON BY DEFAULT: an EMPTY config still reports the rule
+	.OFF BY DEFAULT since 2.12: an EMPTY config does not report the rule
 	.ON THE LINE ABOVE the entry -> suppressed
 	.POSITIVE CONTROL: the off run still produced other findings
 	.POSITIVE CONTROL: the old dl:census-ok spelling still suppresses

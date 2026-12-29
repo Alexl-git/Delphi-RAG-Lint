@@ -1,6 +1,5 @@
 ---
 rule: with-multiple-items
-also: with-statement
 ---
 
 # with-multiple-items

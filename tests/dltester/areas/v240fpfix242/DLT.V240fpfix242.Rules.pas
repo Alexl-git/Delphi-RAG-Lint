@@ -46,7 +46,7 @@ const
   HIT_MARK    = '// HIT';
   SHOWN_CHARS = 200;
   NIL_HITS    = 4;
-  FOR_HITS    = 2;
+  FOR_HITS    = 1;
 
 /// <summary>Sorted, comma-joined start lines of pRule findings in unit pUnit of a lint-all --json answer (a bare array).</summary>
 function RuleLines(const pJson, pRule, pUnit: string): string;

@@ -339,6 +339,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4fs3-dlok');
   try
+    Fx.Put('drag-lint-lint.json', '{ "enabled": ["with-statement"] }'); { OFF by default since 2.12 }
     var Ctx: TCtx;
     Ctx.Fx:= Fx;
     Ctx.Exe:= TT3.Exe;

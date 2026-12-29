@@ -1762,7 +1762,7 @@ begin
   if AProc.IsNull then Exit;
   Body:= AProc.ChildByField('body');
   if Body.IsNull or (not HasMustWriteCandidate(Body, ASrc)) then Exit;
-  Cfg:= TCfgBuilder.Build(AProc, ASrc, True);
+  Cfg:= TCfgBuilder.Build(AProc, ASrc, {APruneConstLoops=}True, nil, {ACaseElseExhaustive=}False, {AFirstWithTargetOnly=}True);
   try
     Solver:= TMustWriteSolver.Create(Cfg, ASrc, AVars, AFields);
     try

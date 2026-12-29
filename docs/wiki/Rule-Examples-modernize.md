@@ -207,7 +207,7 @@ Index loop only reads Items\[I] -- a for..in loop is shorter and cannot go out o
 
 The index is only used to fetch the item. A for..in loop names the item itself and has no bounds that can be wrong.
 
-Default: ON, hint. The code uses `System.Classes`.
+Default: OFF, hint. The code uses `System.Classes`.
 
 **Wrong**
 

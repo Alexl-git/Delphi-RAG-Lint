@@ -926,6 +926,9 @@ begin
     TRegEx.IsMatch(Sc, '(?<![\w.])(?:Self\s*\.\s*)?' + N + '\s*:=\s*\w*(?:TStringList|THashedStringList)\s*\.\s*Create\s*\(\s*True\b', [roIgnoreCase]) or
     TRegEx.IsMatch(Sc, '(?:Free|FreeAndNil|Destroy|Dispose|Release|Clear\w*|Free\w*)\s*\(\s*[^;]*\b' + N + '\s*\.\s*Objects\s*\[', [roIgnoreCase]) or
     TRegEx.IsMatch(Sc, '\b' + N + '\s*\.\s*Objects\s*\[[^\]]*\]\s*(?:as\s+\w+\s*\))?\s*\.\s*(Free|Destroy)\b', [roIgnoreCase]) or
+    { 2.12: TItem(FItems.Objects[I]).Free, and Objects[I].Free in a with block }
+    TRegEx.IsMatch(Sc, '\b\w+\s*\(\s*(?:Self\s*\.\s*)?' + N + '\s*\.\s*Objects\s*\[[^\]]*\]\s*\)\s*\.\s*(?:Free|Destroy)\b', [roIgnoreCase]) or
+    TRegEx.IsMatch(Sc, '\bwith\s+(?:Self\s*\.\s*)?' + N + '\s+do\b[^;]*(?:;[^;]*){0,3}(?<![\w.])Objects\s*\[[^\]]*\]\s*\)?\s*\.\s*(?:Free|Destroy)\b', [roIgnoreCase]) or
     TRegEx.IsMatch(Sc, '\b(?:Free|Clear|Destroy|Dispose|Release|Cleanup|Empty)\w*\s*\(\s*(?:Self\s*\.\s*)?' + N + '\b', [roIgnoreCase]);
 end;
 
@@ -961,7 +964,9 @@ begin
         var Body: string:= Scan.Body(Idx);
         var V: string:= Esc(Obj);
         Fresh:= TRegEx.IsMatch(Body, '(?<![\w.])' + V + '\s*:=\s*[Tt]\w*(?:\.\w+)*\.Create\b', [roIgnoreCase]) and
-          not TRegEx.IsMatch(Body, '(?:\b' + V + '\s*\.\s*(Free|Destroy)\b|\b(?:FreeAndNil|Free\w*)\s*\(\s*' + V + '\b)', [roIgnoreCase]);
+          not TRegEx.IsMatch(Body, '(?:\b' + V + '\s*\.\s*(Free|Destroy)\b|\b(?:FreeAndNil|Free\w*)\s*\(\s*' + V + '\b)', [roIgnoreCase])
+          { 2.12: stored in a second list, too, which can be the one that frees }
+          and (TRegEx.Matches(Body, '\.\s*(?:AddObject|InsertObject|Add)\s*\([^;]*\b' + V + '\s*\)', [roIgnoreCase]).Count = 1);
       end;
       if Fresh then
         Result:= Result + [Hit(RULE_SL_LEAK, M.Index - 1, Length(Nm) + 1 + Length(M.Groups[2].Value),

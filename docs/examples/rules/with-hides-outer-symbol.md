@@ -1,7 +1,6 @@
 ---
 rule: with-hides-outer-symbol
 scope: project
-also: with-statement
 ---
 
 # with-hides-outer-symbol

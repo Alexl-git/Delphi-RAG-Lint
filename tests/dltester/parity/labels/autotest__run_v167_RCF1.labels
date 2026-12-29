@@ -23,7 +23,7 @@ empty-argument-list D second --fix: exit 0, no byte changed	runtime	1
 empty-argument-list E decline.pas: no byte changed, no gate run	runtime	1	
 empty-argument-list F gate refuses: exit 1, REFUSED (not-compiled)	runtime	1	
 empty-argument-list F unit byte-identical after the refusal	runtime	1	
-explicit-tobject-inheritance A rules --json fixable=true, default_enabled=true	runtime	1	
+explicit-tobject-inheritance A rules --json fixable=true, default_enabled=false	runtime	1	
 explicit-tobject-inheritance B fires on before.pas	runtime	1	
 explicit-tobject-inheritance B fires without --enable, same findings as the opt-in run (ON by default since 1.67)	runtime	1	
 explicit-tobject-inheritance C exit 0	runtime	1	
@@ -35,7 +35,7 @@ explicit-tobject-inheritance D second --fix: exit 0, no byte changed	runtime	1
 explicit-tobject-inheritance E decline.pas: no byte changed, no gate run	runtime	1	
 explicit-tobject-inheritance F gate refuses: exit 1, REFUSED (not-compiled)	runtime	1	
 explicit-tobject-inheritance F unit byte-identical after the refusal	runtime	1	
-free-then-nil-to-freeandnil A rules --json fixable=true, default_enabled=true	runtime	1	
+free-then-nil-to-freeandnil A rules --json fixable=true, default_enabled=false	runtime	1	
 free-then-nil-to-freeandnil B fires on before.pas	runtime	1	
 free-then-nil-to-freeandnil B fires without --enable, same findings as the opt-in run (ON by default since 1.67)	runtime	1	
 free-then-nil-to-freeandnil C exit 0	runtime	1	
@@ -48,7 +48,7 @@ free-then-nil-to-freeandnil E decline-property.pas: no byte changed, no gate run
 free-then-nil-to-freeandnil E decline.pas: no byte changed, no gate run	runtime	1	
 free-then-nil-to-freeandnil F gate refuses: exit 1, REFUSED (not-compiled)	runtime	1	
 free-then-nil-to-freeandnil F unit byte-identical after the refusal	runtime	1	
-pascal-style-result A rules --json fixable=true, default_enabled=true	runtime	1	
+pascal-style-result A rules --json fixable=true, default_enabled=false	runtime	1	
 pascal-style-result B fires on before.pas	runtime	1	
 pascal-style-result B fires without --enable, same findings as the opt-in run (ON by default since 1.67)	runtime	1	
 pascal-style-result C exit 0	runtime	1	

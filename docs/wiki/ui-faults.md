@@ -17,7 +17,7 @@ A wrong and a right example of each rule: `drag-lint explain <id>`.
 | `dfm-resize-leaves-empty` | hint | ON | 65 | 40 | 38 |
 | `dfm-control-never-on` | hint | ON | 51 | 51 | 45 |
 | `date-order-fixed-on-screen` | hint | ON | 25 | 25 | 23 |
-| `input-text-not-checked` | hint | OFF | 136 | 44, a second reader 20 | 38, second reader 14 |
+| `input-text-not-checked` | hint | OFF | 136, with one finding for a routine (2.12) fewer | 44, a second reader 20, again 18 in 2.12 | 38, second reader 14, 11 in 2.12 |
 | `dfm-form-not-scaled` | hint | OFF | 136 | 24 | 14 |
 | `ampersand-in-caption` | hint | OFF | 31 | 28 | 17 |
 | `dfm-command-text-twice` | hint | OFF | 22, of these 21 in one code base | 1 | 1 |

@@ -417,6 +417,36 @@ end;
 
 TThread has no Start there: create the thread suspended and call `Resume`.
 
+## thread-resume-suspend
+
+TThread.Resume / Suspend are deprecated since Delphi 2010: a suspended thread keeps its locks. Start the thread with Start and let it wait on a TEvent.
+
+Resume was made for debuggers and can start a thread twice or not at all. The compiler warns, and one day the method is gone.
+
+Default: ON, info. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure StartWorker(AWorker: TThread);
+begin
+  AWorker.Resume;
+end;
+```
+
+**Right**
+
+```pascal
+procedure StartWorker(AWorker: TThread);
+begin
+  AWorker.Start;
+end;
+```
+
+**Delphi 5**
+
+Start came with Delphi 2010. In older versions Resume is correct for a thread that was created suspended.
+
 ## threadvar-set-in-initialization
 
 A threadvar is assigned only in the initialization section and read by a routine of the unit: initialization runs on the main thread, so every other thread reads the default (CWE-665). Needs --db

@@ -139,7 +139,7 @@ end;
 procedure TDLLintStyleDefaults25Test.UnchangedControl;
 begin
   Assert.IsFalse(RowOf('boolean-flag-parameter').DefaultReason.Contains(REASON_TAG), 'boolean-flag-parameter is not part of ' + REASON_TAG);
-  Assert.IsTrue(RowOf('uses-global-census').DefaultEnabled, 'uses-global-census stays ON');
+  Assert.IsTrue(RowOf('unused-local').DefaultEnabled, 'unused-local stays ON');
 end;
 
 initialization

@@ -1108,6 +1108,7 @@ begin
   begin
     if (not C.IsStmt) or C.HasArgs or (C.Recv = '') then Continue;
     if not ((C.Meth = 'edit') or (C.Meth = 'append') or (C.Meth = 'insert')) then Continue;
+    if C.Recv.EndsWith('datalink') then Continue; { 2.12: a data-aware control opens the record, the user posts it }
     Wrote:= False;
     for A in AFacts.Assigns do
       if (A.Pos > C.Pos) and IsFieldWrite(A, C.Recv) then Wrote:= True;

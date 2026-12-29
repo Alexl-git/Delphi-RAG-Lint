@@ -163,9 +163,9 @@ Rules, autofix, suppression markers and project-wide checks.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 320 | 48 |
+| bug-patterns | 321 | 48 |
 | complexity | 19 | 3 |
-| concurrency | 8 | - |
+| concurrency | 9 | - |
 | data-flow | 16 | 3 |
 | dead-code | 29 | 16 |
 | dependency-injection | 13 | - |

@@ -87,7 +87,7 @@ A call passes a variable, field or function result of a wider integer type than 
 
 The parameter is an Integer, the value an Int64. The compiler cuts off the upper half without a word: a file of 5 GB arrives as 1 GB.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -4534,7 +4534,7 @@ A declaration loses classic or extended RTTI: an enum whose explicit ordinals ar
 
 An enumeration with its own numbers that leave gaps has no type information. A published property of that type cannot be streamed or shown in the Object Inspector.
 
-Default: ON, warning. The code uses `System.Classes`.
+Default: OFF, warning. The code uses `System.Classes`.
 
 **Wrong**
 
@@ -6281,7 +6281,7 @@ How many of a used unit's globals and consts this unit actually draws, against h
 
 The unit takes in a long list of constants for only one of them. The one value belongs where it is used.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

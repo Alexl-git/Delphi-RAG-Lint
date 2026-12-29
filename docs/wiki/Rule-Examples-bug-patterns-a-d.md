@@ -186,7 +186,7 @@ Name declared by two used units: the last one in the uses list wins
 
 Both units declare Convert, and the last one in the uses list wins. Somebody sorts the list, everything still compiles, and the results are different. Names that say what they do cannot be mixed up; where you cannot rename, write MetricUnits.Convert.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -536,7 +536,7 @@ Wider integer assigned to a narrower integer variable
 
 An Integer ends at 2 GB. A larger size is cut off without an error and may even become negative.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 

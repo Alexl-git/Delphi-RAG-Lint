@@ -4,10 +4,4 @@
  (#any-of? @fn "OemToAnsi" "AnsiToOem" "StrPas"))
 ; 2.8: GetWindowLong / SetWindowLong / GetClassLong / SetClassLong are no longer named: Winapi.Windows declares them with NativeInt
 ; and binds them to the *Ptr functions on Win64, so they truncate nothing in Delphi.
-; TThread.Resume / Suspend are deprecated since Delphi 2010 (use Start / a TEvent). The receiver must be named like a thread:
-; a bare Resume/Suspend member on an arbitrary object (TTimer-like, queues) is not this API.
-((exprDot
-   lhs: (identifier) @obj
-   rhs: (identifier) @warn)
- (#any-of? @warn "Resume" "Suspend")
- (#match? @obj "(?i)(thread|worker)"))
+; TThread.Resume / Suspend: thread-resume-suspend, a rule of its own since 2.12.

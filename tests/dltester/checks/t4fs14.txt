@@ -336,7 +336,7 @@
 	.G4.1 overlap: every other id silent on the FIRE lines
 	.G4.1 positive control: rule OFF -> 0
 	.G4.1 without an index -> 0
-	.G4.2 ON by default (1.67 DEFAULTS167): a plain lint without --enable reports exactly the FIRE lines
+	.G4.2 OFF by default since 2.12: a plain lint without --enable reports none of the FIRE lines
 	.G4.2 fires on L.Items[..], SL.Strings[..], B.Item[..], L.Items [..] only (TCollection.Items, Self, cast, with silent)
 	.G4.2 overlap: every other id silent on the FIRE lines
 	.G4.2 without an index -> 0

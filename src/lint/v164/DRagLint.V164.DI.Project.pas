@@ -178,6 +178,7 @@ implementation
 uses
   DRagLint.Lint.InReach,
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Diagnostics.TestUnits,
   System.IOUtils
   , System.StrUtils
   , System.Math
@@ -1093,7 +1094,24 @@ begin
 end;
 
 function TDiProject.CheckDuplicates: TArray<TLintFinding>;
+
+  { 2.12: a test makes a container of its own (Setup, or the test routine), so what another routine registers is not in it }
+  function OfSeparateContainers(const A, B: TDiBind; ATests: TDictionary<string, Boolean>): Boolean;
+
+    function InTest(const APath: string): Boolean;
+    begin
+      if ATests.TryGetValue(APath, Result) then Exit;
+      SourceSpan(APath, 1, 1); { reads the file into FLines }
+      Result := IsTestSource(string.Join(#10, FLines[APath]));
+      ATests.Add(APath, Result);
+    end;
+
+  begin
+    Result := (A.Owner <> B.Owner) and (InTest(A.Path) or InTest(B.Path));
+  end;
+
 var
+  Tests : TDictionary<string, Boolean>; { source path -> a unit of tests }
   Groups: TObjectDictionary<string, TList<TDiBind>>;
   Pairs : TDictionary<string, TDiPairHit>;
   Keys  : TList<string>;
@@ -1108,6 +1126,7 @@ begin
   Groups := TObjectDictionary<string, TList<TDiBind>>.Create([doOwnsValues]);
   Pairs := TDictionary<string, TDiPairHit>.Create;
   Keys := TList<string>.Create;
+  Tests := TDictionary<string, Boolean>.Create;
   try
     for B in FBinds do
     begin
@@ -1122,6 +1141,7 @@ begin
         begin
           A2 := List[I];
           B2 := List[J];
+          if OfSeparateContainers(A2, B2, Tests) then Continue;
           OA := if A2.Owner <> 0 then A2.Owner else -A2.FileId;
           OB := if B2.Owner <> 0 then B2.Owner else -B2.FileId;
           PairKey := if OA <= OB then OA.ToString + ':' + OB.ToString else OB.ToString + ':' + OA.ToString;
@@ -1159,6 +1179,7 @@ begin
         Hit.Anchor.Intf)];
     end;
   finally
+    Tests.Free;
     Keys.Free;
     Pairs.Free;
     Groups.Free;

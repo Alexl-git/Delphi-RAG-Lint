@@ -176,7 +176,7 @@ begin
   Assert.IsFalse(Text.Contains('Below'), Text);
 end;
 
-{ One finding or more for each of ELEVEN_KINDS; the dl:ok markers of goto-statement and with-statement match nothing, that of writeln-in-gui-app does. }
+{ One finding or more for each of ELEVEN_KINDS; the dl:ok markers of goto-statement and empty-except match nothing, that of writeln-in-gui-app does. }
 procedure TDLTV311SpeedTest.PutElevenKinds;
 begin
   Put('src\UA.pas', 'unit UA;~interface~uses UB;~var~  Total: Integer;~implementation~end.~');
@@ -187,7 +187,7 @@ begin
     '    FOne, FTwo: Integer;~    procedure Lost;~  public~    procedure A;~    procedure B;~    function Change: Boolean;~  end;~implementation~{$R *.dfm}~' +
     'procedure TForm1.Lost;~begin~end;~procedure TForm1.A;~label~  Out1;~var~  L: TStringList;~  Total, Never: Integer;~begin~  FOne := 1;~' +
     '  Total := FOne; Writeln(Total);~  L := TStringList.Create;~  L.Add(''select * from ORDERS'');~  goto Out1;~  Out1:~' +
-    '  Writeln(''x'');  // dl:ok goto-statement -- no longer here~  Writeln(''y'');  // dl:ok with-statement -- no longer here~end;~' +
+    '  Writeln(''x'');  // dl:ok goto-statement -- no longer here~  Writeln(''y'');  // dl:ok empty-except -- no longer here~end;~' +
     'procedure TForm1.B;~begin~  FTwo := 2;~  try~    Writeln(FTwo);  // dl:ok writeln-in-gui-app -- still here~  except~  end;~  with Button1 do Caption := ''a'';~' +
     '  if (FTwo > 1) and Change then  // dl:ok side-effect-in-short-circuit -- the rule is off~    FTwo := 3;~end;~' +
     'function TForm1.Change: Boolean;~begin~  FOne := FOne + 1;~  Result := FOne > 2;~end;~end.~');

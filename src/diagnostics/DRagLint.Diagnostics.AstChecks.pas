@@ -14,6 +14,10 @@ uses
   , DRagLint.Refactor.TextEdit
   ;
 
+const
+  /// <summary>Rule id: inside `with` a name means a member the record has since Delphi XE2, and code from before meant the outer name.</summary>
+  WITH_NEWER_MEMBER_RULE = 'with-takes-newer-member';
+
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -2702,6 +2706,19 @@ var
     end;
   end; // function
 
+  { raise with nothing after it but Exit, inherited and Result := ..: the lines are there for the compiler or
+    the reader, and nothing that was meant to run is lost. }
+  function OnlyClosesARaise(const pKids: TList<TTSNode>; const pRaiseAt: Integer): Boolean;
+  const
+    CLOSING_TEXT = '^(exit|inherited|result\s*:=[^;]*)\s*;?$';
+  begin
+    if pKids[pRaiseAt].NodeType <> 'raise' then Exit(False);
+    var ClosingLine: TRegEx:= TRegEx.Create(CLOSING_TEXT, [roIgnoreCase]);
+    for var I: Integer:= pRaiseAt + 1 to pKids.Count - 1 do
+      if not ClosingLine.IsMatch(NodeStr(pKids[I])) then Exit(False);
+    Result:= True;
+  end;
+
   { In a block/statements node, flag the first real statement that directly
     follows a terminator. Keyword children (kBegin/kEnd/kUntil...) are skipped. }
   procedure CheckList(const Parent: TTSNode);  // dl:ok param-name-prefix@086d -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -2725,6 +2742,7 @@ var
       for I:= 0 to Kids.Count - 2 do
         if IsTerminator(Kids[I]) and (Kids[I + 1].NodeType <> 'label') then
         begin
+          if OnlyClosesARaise(Kids, I) then Break;
           C:= Kids[I + 1];
           P:= C.StartPoint;
           F:= Default(TLintFinding);
@@ -7245,6 +7263,14 @@ var
       end;
     end;
 
+    function SeesRecord(const AName: string): Boolean;
+    begin
+      Result:= False;
+      var Named: TArray<TSymbol>:= if Assigned(AStore) then InReach(AStore, AFileId, AStore.FindSymbolsByExactName(AName)) else nil;
+      if Assigned(ALibStore) then Named:= Named + ALibStore.FindSymbolsByExactName(AName);
+      for var Sy: TSymbol in Named do Result:= Result or (Sy.Kind = skRecord);
+    end;
+
   begin
     Result:= nil;
     Key:= LowerCase(Trim(AClassName));
@@ -7257,7 +7283,8 @@ var
       the class in the library, with another ancestor, added members that the class does not have. }
     Harvest(AStore, Trim(AClassName), 0, {AInReach=}True);
     if not Found then Harvest(ALibStore, Trim(AClassName), 0);
-    if not Found then Harvest(AStore, Trim(AClassName), 0);
+    { 2.12: a class of a unit that this file does not use comes last, after a record the file can mean (TRect) }
+    if not Found and not SeesRecord(Trim(AClassName)) then Harvest(AStore, Trim(AClassName), 0);
     if not Found then
     begin
       L.Free;
@@ -7647,6 +7674,17 @@ var
         and not TRegEx.IsMatch(Before, '\b' + TRegEx.Escape(Trim(NodeStr(AName))) + '\s*:=', [roIgnoreCase]);
     end;
 
+    { 2.12: the member came with Delphi XE2, the record is older. Code from before meant the outer name (Width of the form), and the new
+      compiler takes the record without a word. }
+    function CameWithXE2(const ARecord, AName: string): Boolean;
+    const
+      OLD_RECORDS: array[0..3] of string = ('TRect', 'TPoint', 'TSmallPoint', 'TSize');
+      OLD_MEMBERS: array[0..3] of string = ('Left Top Right Bottom TopLeft BottomRight', 'X Y', 'X Y', 'cx cy');
+    begin
+      var Known: Integer:= IndexText(ARecord.Substring(ARecord.LastIndexOf('.') + 1), OLD_RECORDS);
+      Result:= (Known >= 0) and not MatchText(AName, OLD_MEMBERS[Known].Split([' ']));
+    end;
+
     procedure Consider(const N: TTSNode);  // dl:ok too-many-exit-points@1909 -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 8, more branches of the same kind, the reason stands; REVIEWED 2026-11-21 SLZ-S04: 6 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     var
       Nm : string ;
@@ -7710,7 +7748,8 @@ var
         1.60 reported once per identifier, which on ORM3's generated Assign
         gave fX and X as two findings on one line). The key is the with node
         that owns the winning layer, so a nested with is a different finding. }
-      var K: string:= 'with@' + IntToStr(Layers[Win].WithByte);
+      var Newer: Boolean:= CameWithXE2(Layers[Win].TypeName, Nm);
+      var K: string:= (if Newer then 'newer@' else 'with@') + IntToStr(Layers[Win].WithByte);
       if Reported.ContainsKey(K) then
       begin
         NoteMoreHidden(K, Nm);
@@ -7733,6 +7772,13 @@ var
       F.Message  := Format(
         '''%s'' binds to %s.%s via ''with %s do''; it hides %s. Qualify it explicitly.',
         [Nm, Layers[Win].TypeName, Nm, Layers[Win].EntityText, Hid]);
+      if Newer then
+      begin
+        F.RuleId := WITH_NEWER_MEMBER_RULE;
+        F.Message:= Format(
+          '''%s'' is %s.%s here, a member %s has since Delphi XE2; in code from before it was %s. Write the owner of the name you mean.',
+          [Nm, Layers[Win].TypeName, Nm, Layers[Win].TypeName, Hid]);
+      end;
       Findings.Add(F);
     end;
 
@@ -9438,6 +9484,18 @@ var
       and TRegEx.IsMatch(NodeStr(Lhs), '^''\s*(SELECT|WITH|INSERT|UPDATE|DELETE|MERGE|EXECUTE|EXEC)(\s|''$)', [roIgnoreCase]);
   end;
 
+  { 2.12: only a part behind the first one can leave the folder: a literal, a number, a date and the result of ExtractFileName
+    cannot, and the first part is the folder itself (ExtractFilePath(ParamStr(0)) + 'result.txt'). }
+  function CanLeaveFolder(const AConcat: TTSNode; AIsFirst: Boolean): Boolean;
+  const
+    HARMLESS = '^(?:(?:ExtractFileName|ExtractFileExt|IntToStr|IntToHex|FormatDateTime|TPath\.(?:GetFileName|GetExtension)\w*)\s*\(.*\)|PathDelim|TPath\.DirectorySeparatorChar)$';
+  begin
+    if AConcat.IsNull then Exit(False);
+    if AConcat.NodeType = 'exprBinary' then
+      Exit(CanLeaveFolder(AConcat.ChildByField('lhs'), AIsFirst) or CanLeaveFolder(AConcat.ChildByField('rhs'), False));
+    Result:= not AIsFirst and not AConcat.NodeType.StartsWith('literal') and not TRegEx.IsMatch(NodeStr(AConcat), HARMLESS, [roIgnoreCase, roSingleLine]);
+  end;
+
   procedure Visit(const N: TTSNode);
   var
     I, Idx     : Integer ;
@@ -9455,7 +9513,7 @@ var
         if A.NodeType = 'exprBinary' then
         begin
           Op:= A.ChildByField('operator');
-          if (not Op.IsNull) and (Op.NodeType = 'kAdd') and not IsSqlText(A) then
+          if (not Op.IsNull) and (Op.NodeType = 'kAdd') and not IsSqlText(A) and CanLeaveFolder(A, True) then
           begin
             P:= A.StartPoint;
             F:= Default(TLintFinding);
@@ -12849,13 +12907,15 @@ var
           { 2.8: Lock / BeginRead / TryEnter, or the constructor of a guard class, only acquires; its partner method releases }
           { the verb is a word of the name: neither the noun of ReleaseLocks nor the end of UpdateBlock }
           { 2.9: only the bare verb is taken at its word; LockState or a constructor must have that partner in this file }
+          { 2.12: _AddRef and _Release, Pause and Resume: no release here at all, and a method of the class that only releases }
+          var NoRelease: Boolean:= not TRegEx.IsMatch(NodeStr(Body), '\.\s*(leave|release|exit)\b', [roIgnoreCase]);
           var OnlyAcquires: Boolean:= TRegEx.IsMatch(NodeStr(N.ChildByField('header')),
                '^(?:\s*(?i:constructor)\b|[^(:;]*\b(?:\w*(?:Lock|Enter|Acquire|Begin(?:Read|Write|Update)?)(?![a-z])\w*|(?i:lock|enter|acquire|beginread|beginwrite))\s*[(:;])')
-             and not TRegEx.IsMatch(NodeStr(Body), '\.\s*(leave|release|exit)\b', [roIgnoreCase]);
+             and NoRelease;
           if OnlyAcquires and TRegEx.IsMatch(NodeStr(N.ChildByField('header').ChildByField('name')),
                '(?:^|\.)\s*(?:Try)?(?:Lock|Enter|Acquire|Begin(?:Read|Write|Update))\s*$', [roIgnoreCase]) then Acquired.Clear;
           for Pair in Acquired do
-            if not ReleasedInFinally.ContainsKey(Pair.Key) and not (OnlyAcquires and PartnerReleases(N, Pair.Key)) then
+            if not ReleasedInFinally.ContainsKey(Pair.Key) and not (NoRelease and PartnerReleases(N, Pair.Key)) then
             begin
               { The TMonitor keys are namespaced so Enter(A)/Enter(B) stay
                 distinct; the namespace is an implementation detail, so the

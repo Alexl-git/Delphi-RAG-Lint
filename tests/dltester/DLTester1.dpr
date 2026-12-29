@@ -1667,6 +1667,8 @@ uses
   DLT.Area.V312rulefix in 'areas\v312rulefix\DLT.Area.V312rulefix.pas',
   DLT.V312rulefix.Rules in 'areas\v312rulefix\DLT.V312rulefix.Rules.pas',
   DLT.V312prec.HiddenNames in 'areas\v312prec\DLT.V312prec.HiddenNames.pas',
+  DLT.V312prec.IndexRows in 'areas\v312prec\DLT.V312prec.IndexRows.pas',
+  DLT.V312prec.Style in 'areas\v312prec\DLT.V312prec.Style.pas',
   DLT.Area.V290w37 in 'areas\v290w37\DLT.Area.V290w37.pas',
   DLT.V290w37.Rules in 'areas\v290w37\DLT.V290w37.Rules.pas',
   DLT.Area.V290other29 in 'areas\v290other29\DLT.Area.V290other29.pas',

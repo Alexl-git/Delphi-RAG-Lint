@@ -105,6 +105,7 @@ begin
   SetEnvironmentVariable(ENV_DEFAULTS, PChar(Fx.P('no-defaults.json')));
   try
     Fx.Put('src\uClear.pas', SOURCE);
+    Fx.Put('drag-lint-lint.json', '{ "enabled": ["with-statement"] }'); { OFF by default since 2.12 }
     var Uri: string:= 'file:///' + Fx.P('src\uClear.pas').Replace('\', '/').Replace(' ', '%20');
     var Text: string:= Fx.Text('src\uClear.pas');
     var Close: string:= TT4fRpc.Frame(TT4fRpc.Msg(0, 'textDocument/didClose', '{"textDocument":{"uri":' + TT4fRpc.JStr(Uri) + '}}'));

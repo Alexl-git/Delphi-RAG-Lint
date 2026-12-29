@@ -9,11 +9,12 @@
     (exprCall entity: (_) @fn) @call)) @warn
  (#match? @fn "(^|\\.)(IndexOf|IndexOfName|IndexOfObject|Pos|PosEx|LastIndexOf|FindIndex)$")
   (#not-harmless? @call "same-test"))
-; Delete / Exchange taking the index call as an argument.
+; Delete / Exchange taking the index call as an argument. 2.12: not System.Delete, which takes a text; a count of 0 deletes nothing.
 ((exprCall
-  entity: (exprDot rhs: (identifier) @m)
+  entity: (exprDot lhs: (_) @list rhs: (identifier) @m)
   args: (exprArgs
     (exprCall entity: (_) @fn) @call)) @warn
  (#any-of? @m "Delete" "Exchange")
+ (#not-match? @list "(?i)^System$")
  (#match? @fn "(^|\\.)(IndexOf|IndexOfName|IndexOfObject|Pos|PosEx|LastIndexOf|FindIndex)$")
   (#not-harmless? @call "same-test"))

@@ -1,0 +1,7 @@
+{
+  "id": "thread-resume-suspend",
+  "category": "concurrency",
+  "severity": "info",
+  "message": "TThread.Resume / Suspend are deprecated since Delphi 2010: a suspended thread keeps its locks. Start the thread with Start and let it wait on a TEvent.",
+  "warn_capture": "warn"
+}

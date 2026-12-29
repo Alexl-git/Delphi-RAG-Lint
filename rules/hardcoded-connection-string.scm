@@ -29,7 +29,9 @@
 ; rejected as "end of literal", so the form was missed. The value may now open with '' followed by a value
 ; character; a lone '' + end of literal ('Password=''' + X: the value is spliced) and a placeholder still do not fire.
 ((literalString) @warn
-  (#match? @warn "(?i)(password|pwd|user id|uid|data source|initial catalog|server)=\\s*(?![a-z]+ [a-z]+)([^\\s'%<]|''[^\\s'%<])")
+; TIGHTENED 2.12: 'pwd=:pwd' is a parameter of an SQL statement, '/PASSWORD=<word>' the help text of a command line switch, and
+; 'kbmMWServer=kbmMWCustomService' another word that ends in one of the keywords.
+  (#match? @warn "(?i)(?<![a-z/-])(password|pwd|user id|uid|data source|initial catalog|server)=\\s*(?![a-z]+ [a-z]+)([^\\s'%<:]|''[^\\s'%<:])")
   (#not-match? @warn "(?i)(password|pwd|uid|user id|data source|initial catalog|server)=\\s*\\.\\.\\.")
   (#not-in-scope-text? @warn "unit" "(?i)(TestFramework|DUnitX|TTestCase)"))
 ; TIGHTENED 2026-12-23 (2.5 FPFIX25-5) -- TWO MORE NON-CONNECTION-STRINGS. (1) PROSE: a keyword whose "value" is two plain

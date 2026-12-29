@@ -712,8 +712,8 @@
     "version": "2.11.0"
   },
   "features/house-style-profiles.md": {
-    "hash": "686d4c627cc5c6a288d3f62a55238081abd5d78adaf3679e3f6acd71d086ff77",
-    "version": "2.10.0"
+    "hash": "73de88dd3c969da9e33778c4af1711a05e764eefc1a72cd2db9db349eb3b9b85",
+    "version": "2.11.0"
   },
   "features/hover-at-cursor.md": {
     "hash": "aafade542082e1dd02233f7f82490141be6746cdf56049547435a27b2e5cf0b4",
@@ -840,8 +840,8 @@
     "version": "2.9.0"
   },
   "features/lint-rules-165.md": {
-    "hash": "68751626fda897029f283fcacd83016901ad892a7e9da7ee939564d0c3a28062",
-    "version": "2.9.0"
+    "hash": "7db0167d097ad5580f7e7bbbe64ca0b9f1485c74a0e408fa47a84ef8d11c617f",
+    "version": "2.11.0"
   },
   "features/lint-rules-166.md": {
     "hash": "491da480717fa0d4602c69aaddb02ddec6f8632718c7ac70b94ddb8456c9c083",
@@ -1120,8 +1120,8 @@
     "version": "2.11.0"
   },
   "features/read-never-assigned.md": {
-    "hash": "2bd93fe3406b40757271aae14fb7c1e15aa731cd6825835ae45754a8630f0c70",
-    "version": "2.8.0"
+    "hash": "30501ce6539028a67af85e4c59ff47c26acaa53f8319a7f130aa8d0c3d57119e",
+    "version": "2.11.0"
   },
   "features/rebuild-index-for-this-project.md": {
     "hash": "48520e0d7c45788bc84ce4121635def4515560fce01f992a574deca6960e241a",
@@ -1144,8 +1144,8 @@
     "version": "2.12.0"
   },
   "features/ref-type-rules.md": {
-    "hash": "527391377ed048811b3b7debedec332251b6e05b6d4bc7ee30ecd02f21416f71",
-    "version": "2.9.0"
+    "hash": "2ef6cdd5d203b94b599742e4f3f6078c5aa6014231e0a99c7c9952104a798750",
+    "version": "2.11.0"
   },
   "features/refactoring-overview.md": {
     "hash": "da33939accfc3669135509fa2f503c044402fcc348dfac1f8cbdc9cd4dde337a",

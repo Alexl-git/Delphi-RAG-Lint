@@ -1491,6 +1491,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [thread-configured-after-start](rules#thread-configured-after-start) -- bug-patterns, warning
 * [thread-execute-called-directly](rules#thread-execute-called-directly) -- concurrency, warning
 * [thread-loop-without-terminated](rules#thread-loop-without-terminated) -- bug-patterns, warning
+* [thread-resume-suspend](rules#thread-resume-suspend) -- concurrency, info
 * [thread-start-in-constructor](rules#thread-start-in-constructor) -- bug-patterns, warning
 * [thread-unsafe-increment](rules#thread-unsafe-increment) -- bug-patterns, warning
 * [thread-use-after-free-on-terminate](rules#thread-use-after-free-on-terminate) -- bug-patterns, warning
@@ -1584,6 +1585,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [with-multiple-items](rules#with-multiple-items) -- structure, warning
 * [with-on-temporary](rules#with-on-temporary) -- project-wide, warning
 * [with-statement](rules#with-statement) -- structure, info, fixable
+* [with-takes-newer-member](rules#with-takes-newer-member) -- bug-patterns, warning
 * [world-access-dacl](rules#world-access-dacl) -- security, warning
 * [writable-executable-memory](rules#writable-executable-memory) -- security, warning
 * [write-only-local](rules#write-only-local) -- data-flow, info, fixable
