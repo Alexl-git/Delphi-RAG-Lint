@@ -44,6 +44,8 @@ type
 
 implementation
 
+// positive-control: with-takes-newer-member
+
 uses
   System.SysUtils,
   System.IOUtils,

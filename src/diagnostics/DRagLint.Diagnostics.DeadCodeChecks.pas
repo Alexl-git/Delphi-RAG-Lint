@@ -4755,10 +4755,13 @@ var
     NO_CONTAINER = '^\s*\[\s*(?:Weak|Unsafe|Volatile)(?:\s*,\s*(?:Weak|Unsafe|Volatile))*\s*\]';
 
     { 2.12: FLock.EnterWriteLock, FCount[I].Increment and no test for nil anywhere: a record that its own methods start. An
-      object nobody creates would have failed at the first such call; one the code tests for nil is a finding as before. }
-    function StartedByItsMethod(const AName: string): Boolean;
+      object nobody creates would have failed at the first such call; one the code tests for nil is a finding as before. A
+      record of this unit is judged before, by the calls that can write it: Result := FGate.Count only reads. }
+    function StartedByItsMethod(const AName, ADecl: string): Boolean;
     begin
       var Source: string:= TEncoding.ANSI.GetString(PF.RawSrc);
+      var OwnType: TMatch:= TRegEx.Match(ADecl, ':\s*(\w+)\s*;');
+      if OwnType.Success and TRegEx.IsMatch(Source, '^\s*' + OwnType.Groups[1].Value + '\s*=\s*(?:packed\s+)?record\b', [roIgnoreCase, roMultiLine]) then Exit(False);
       var Field : string:= '(?<![\w.])' + TRegEx.Escape(AName) + '\b';
       Result:= TRegEx.IsMatch(Source, '^(?:(?!//).)*?' + Field + '(?:\s*\[[^\]\r\n]*\])?\s*\.\s*(?!(?:Free|Destroy|DisposeOf)\b)\w', [roIgnoreCase, roMultiLine])
         and not TRegEx.IsMatch(Source, 'Assigned\s*\(\s*' + Field + '|' + Field + '\s*(?:=|<>)\s*nil\b', [roIgnoreCase]);
@@ -4796,7 +4799,7 @@ var
     for var LWrite: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(PF.RawSrc),
       '^(?:(?!//).)*?(?<![\w.])(' + TRegEx.Escape(AField.NameLower) + ')(?:\s*\[[^\]\r\n]*\])*\s*:=', [roIgnoreCase, roMultiLine]) do
       if not WritesOwnField(LWrite.Groups[1].Index - 1) then Exit(True);
-    Result:= StartedByItsMethod(AField.NameLower);
+    Result:= StartedByItsMethod(AField.NameLower, NodeStr(LDecl));
   end;
 
   { Main referenced-never-set check. }

@@ -439,3 +439,4 @@ assign-misses-property	tests\dltester\areas\v311scan\DLT.V311scan.Rules.pas
 dataset-field-unknown	tests\dltester\areas\v311scan\DLT.V311scan.Rules.pas
 event-never-fired	tests\dltester\areas\v311scan\DLT.V311scan.Rules.pas
 property-replaces-owned-object	tests\dltester\areas\v311scan\DLT.V311scan.Rules.pas
+with-takes-newer-member	tests\dltester\areas\v311prec\DLT.V311prec.Rules.pas
