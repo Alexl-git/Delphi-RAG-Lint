@@ -30,6 +30,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.Core.SourcePages,
   System.Hash,
   System.SysUtils;
 

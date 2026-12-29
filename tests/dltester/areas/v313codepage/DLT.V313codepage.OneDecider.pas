@@ -7,6 +7,7 @@ unit DLT.V313codepage.OneDecider;
 interface
 
 uses
+  System.SysUtils,
   DUnitX.TestFramework;
 
 type
@@ -32,7 +33,6 @@ uses
   System.Classes,
   System.IOUtils,
   System.RegularExpressions,
-  System.SysUtils,
   System.Types,
   System.Generics.Collections;
 
@@ -45,12 +45,23 @@ const
 
 { The code of a unit: comments and strings are blanks. }
 function CodeOf(const pText: string): string;
+const
+  NO_CODE = '(?s)\{.*?\}|\(\*.*?\*\)|//[^\r\n]*|''[^''\r\n]*''';
 begin
-  Result:= TRegEx.Replace(pText, '(?s)\{.*?\}|\(\*.*?\*\)|//[^\r\n]*|''[^''\r\n]*''',
-    function(const pMatch: TMatch): string
+  var Code: TStringBuilder:= TStringBuilder.Create(Length(pText));
+  try
+    var Next: Integer:= 1;
+    for var Found: TMatch in TRegEx.Matches(pText, NO_CODE) do
     begin
-      Result:= if pMatch.Value.StartsWith('''') then '''''' else ' ';
-    end);
+      Code.Append(pText, Next - 1, Found.Index - Next);
+      Code.Append(if Found.Value.StartsWith('''') then '''''' else ' ');
+      Next:= Found.Index + Found.Length;
+    end;
+    Code.Append(pText, Next - 1, Length(pText) - Next + 1);
+    Result:= Code.ToString;
+  finally
+    Code.Free;
+  end;
 end;
 
 function PagesNamed(const pText: string): Integer;
@@ -99,7 +110,7 @@ begin
   begin
     if Line.StartsWith('#') or (Line.Trim = '') then Continue;
     var Cells: TArray<string>:= Line.Split([#9]);
-    Assert.AreEqual(COLUMNS, Length(Cells), Line);
+    Assert.AreEqual<Integer>(COLUMNS, Length(Cells), Line);
     Assert.IsTrue(Cells[3].Trim <> '', 'no reason: ' + Line);
     if Cells[0] = pKind then Result.Add(Cells[1].ToLower, Cells[2].ToInteger);
   end;

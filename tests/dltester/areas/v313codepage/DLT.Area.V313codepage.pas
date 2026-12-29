@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
+  DLT.V313codepage.Declared,
   DLT.V313codepage.OneDecider,
   DLT.V313codepage.SourcePage;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
