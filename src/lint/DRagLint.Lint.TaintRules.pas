@@ -643,6 +643,7 @@ const
     recursion passes through one of the two, so this bounds the native stack
     whatever max_depth is configured to }
   TAINT_EVAL_DEPTH_CAP = 256;
+  SITE_REPEATS = 64; { incomplete answers of one value site in one round before the last of them is used again (EvalRows) }
   SEV_ERROR      = 'error';
   SEV_WARNING    = 'warning';
   SEV_INFO       = 'info';
@@ -851,6 +852,7 @@ type
     FStack       : TDictionary<string, Boolean>;
     FSites       : TDictionary<string, Boolean>;
     FSiteMemo    : TDictionary<string, TSummary>;  { 1.68 LINTPERF2: complete value-site answers of this round }
+    FSitePartial : TDictionary<string, TPair<Integer, TSummary>>; { 2.12: how often a site gave an incomplete answer in this round, and the last one }
     { 2.1 N26: refs of a file by site ((line shl 32) or col), per file key (file id * 2 + store), read once }
     FRefFiles    : TObjectDictionary<Int64, TDictionary<Int64, TArray<TReference>>>;
     { 2.1 N26: a routine's 'arg' rows by call site, per routine key (id * 2 + store), RowsOf order }
@@ -1656,6 +1658,7 @@ begin
   FStack       := TDictionary<string, Boolean>.Create;
   FSites       := TDictionary<string, Boolean>.Create;
   FSiteMemo    := TDictionary<string, TSummary>.Create;
+  FSitePartial := TDictionary<string, TPair<Integer, TSummary>>.Create;
   FRefFiles    := FCache.RefFiles;
   FArgSites    := TObjectDictionary<Int64, TDictionary<TArgSite, TArray<TDataFlowRow>>>.Create([doOwnsValues]);
   FEdges       := FCache.Edges;
@@ -1724,6 +1727,7 @@ begin
   FStack.Free;
   FSites.Free;
   FSiteMemo.Free;
+  FSitePartial.Free;
   FArgSites.Free;
   FFolderTests.Free;
   FMemberWrites.Free;
@@ -4096,6 +4100,17 @@ begin
           Merge(Result, Sub, True);
           Continue;
         end;
+        { 2.12: an incomplete answer (a cycle, or max_depth) depends on the way that led here, so it is not kept at once. A site
+          that gave SITE_REPEATS of them in one round answers with the last one: below max_depth every S := F(S) + F(S) doubled
+          the work again, and the walk over DL Console's own index did not end. The answer stays marked as incomplete. }
+        var Partial: TPair<Integer, TSummary>;
+        if not FSitePartial.TryGetValue(MemoKey, Partial) then Partial:= Default(TPair<Integer, TSummary>);
+        if Partial.Key >= SITE_REPEATS then
+        begin
+          Inc(FCycleReads);
+          Merge(Result, Partial.Value, True);
+          Continue;
+        end;
         var Cycles0: Integer:= FCycleReads;
         var Caps0  : Integer:= FStats.DepthCaps;
         FSites.Add(SiteKey, True);
@@ -4105,7 +4120,13 @@ begin
           FSites.Remove(SiteKey);
         end;
         Merge(Result, Sub, True);
-        if (FCycleReads = Cycles0) and (FStats.DepthCaps = Caps0) then FSiteMemo.AddOrSetValue(MemoKey, Sub);
+        if (FCycleReads = Cycles0) and (FStats.DepthCaps = Caps0) then FSiteMemo.AddOrSetValue(MemoKey, Sub)
+        else
+        begin
+          Partial.Key  := Partial.Key + 1;
+          Partial.Value:= Sub;
+          FSitePartial.AddOrSetValue(MemoKey, Partial);
+        end;
       end
       { TAINT-CS 1.69: with params -- X's own earlier write hands X's parameters back (WriterSummary) }
       else if Row.SrcKind = DF_SRC_FIELD then Merge(Result, FieldSummary(AStore, X, Row^), True)
@@ -5012,6 +5033,7 @@ begin
   FChanged:= False;
   Inc(FRound);
   FSiteMemo.Clear;  { site answers hold for one round only (EvalRows) }
+  FSitePartial.Clear;
   Result:= Top(STORE_PROJECT, X, EvalRows(STORE_PROJECT, X, ARows));
   { re-query while a partial (cycle-reached) key keeps growing }
   Rounds:= 1;
@@ -5020,6 +5042,7 @@ begin
     FChanged:= False;
     Inc(FRound);
     FSiteMemo.Clear;
+    FSitePartial.Clear;
     Merge(Result, Top(STORE_PROJECT, X, EvalRows(STORE_PROJECT, X, ARows)), False);
     Inc(Rounds);
   end;

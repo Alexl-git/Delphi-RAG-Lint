@@ -73,6 +73,7 @@ type
     function AddFieldControl(pParent: TWinControl; const pField: TRefactorField; pTop: Integer): Integer;
     function NewButton(pParent: TWinControl; const pCaption: string): TButton;
     class procedure SetChecked(pList: TCheckListBox; const pValue: string); static;
+    class procedure FitColumns(pGrid: TStringGrid); static;
     class procedure SetGridRows(pGrid: TStringGrid; const pValue: string; pSpareRows: Integer); static;
     function RowButton(pAction: TRowAction; const pCaption: string; pParent: TWinControl; pTop: Integer): TButton;
     procedure RowButtonClick(Sender: TObject);
@@ -100,6 +101,8 @@ type
   protected
     /// <summary>Starts the first preview of a dialog with PreviewOnShow.</summary>
     procedure DoShow; override;
+    /// <summary>Gives the columns of the grids the new width.</summary>
+    procedure Resize; override;
   public
     /// <summary>Builds the dialog for one refactoring.</summary>
     /// <param name="AOwner">The owner (nil for a dialog the caller frees).</param>
@@ -193,6 +196,8 @@ const
   LIST_HEIGHT = 84;
   GRID_HEIGHT = 124;
   GRID_SPARE_ROWS = 2;
+  GRID_ROW_AIR = 7; { the lines of the cells and a little room above and below the text }
+  DIGITS_AND_TAILS = '0gy';
   ROW_BUTTON_GAP = 4;
   ROW_BUTTON_CAPTIONS: array[TRowAction] of string = ('Add', 'Remove', 'Up', 'Down', 'Reset');
   FILE_LIST_WIDTH = 300;
@@ -503,6 +508,7 @@ begin
         G.ColCount:= Max(1, Length(pField.Columns));
         G.RowCount:= 1 + GRID_SPARE_ROWS;
         G.FixedRows:= 1;
+        G.DefaultRowHeight:= Canvas.TextHeight(DIGITS_AND_TAILS) + ScaleValue(GRID_ROW_AIR);
         G.Options:= G.Options + [goEditing, goColSizing];
         for var C: Integer:= 0 to High(pField.Columns) do G.Cells[C, 0]:= pField.Columns[C];
         SetGridRows(G, pField.Value, if pField.RowButtons then 0 else GRID_SPARE_ROWS);
@@ -534,6 +540,7 @@ begin
   Ctl.Width:= pParent.ClientWidth - Ctl.Left - ScaleValue(MARGIN)
     - (if (pField.Kind = rfkGrid) and pField.RowButtons then ScaleValue(BUTTON_WIDTH + MARGIN) else 0);
   Ctl.Height:= H;
+  if Ctl is TStringGrid then FitColumns(TStringGrid(Ctl));
   Ctl.Anchors:= [akLeft, akTop, akRight];
   Result:= pTop + H + ScaleValue(ROW_GAP);
 end;
@@ -548,6 +555,19 @@ begin
     for var S: string in Wanted do
       if SameText(Trim(S), pList.Items[J]) then pList.Checked[J]:= True;
   end;
+end;
+
+{ Equal shares of the width: a column of the default width cut its title and the parameter in it. }
+class procedure TRefactorDialog.FitColumns(pGrid: TStringGrid);
+begin
+  pGrid.DefaultColWidth:= Max(1, pGrid.ClientWidth div pGrid.ColCount - pGrid.GridLineWidth);
+end;
+
+procedure TRefactorDialog.Resize;
+begin
+  inherited;
+  for var Ctl in FFieldControls do
+    if Ctl is TStringGrid then FitColumns(TStringGrid(Ctl));
 end;
 
 { Fills the grid's data rows from pValue (rows by line, cells by #9), keeping GRID_SPARE_ROWS empty rows to type in. }

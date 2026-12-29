@@ -96,8 +96,12 @@ procedure UnregisterProjectNotifier;
 implementation
 
 uses
-  DragLint.Plugin.DbResolver
+  System.Classes
+  , System.IOUtils
+  , DragLint.Plugin.DbResolver
   , DragLint.Plugin.Settings
+  , DragLint.Plugin.FontNotice
+  , DRagLint.Report.FontsInstalled
   , Winapi.Windows
   , DragLint.Plugin.SaveNotifier
   , DragLint.Plugin.LiveDiagnostics
@@ -197,6 +201,35 @@ begin
     end;
 end;
 
+{ 2.12: one line in the message view when the form of an opened unit names a font this PC lacks. A worker thread reads the form and the font
+  list, so that the form opens as fast as before. }
+procedure QueueFontNotice(const pFileName: string);
+const
+  FORM_EXT = '.dfm';
+begin
+  var FormFile: string:= ChangeFileExt(pFileName, FORM_EXT);
+  CreateOwnedAnonymousThread(
+    procedure
+    begin
+      var Notice: string;
+      try
+        if not FileExists(FormFile) then Exit;
+        Notice:= MissingFontNotice(FormFile, FormFileText(TFile.ReadAllBytes(FormFile)), InstalledFontLookup());
+      except
+        on EInOutError do Exit; { the file is locked or gone: a notice is not worth an error }
+        on EFOpenError do Exit;
+      end;
+      if Notice = '' then Exit;
+      QueueOwned(
+        procedure
+        var
+          Messages: IOTAMessageServices;
+        begin
+          if Supports(BorlandIDEServices, IOTAMessageServices, Messages) then Messages.AddTitleMessage(Notice);
+        end);
+    end).Start;
+end;
+
 procedure TDragLintProjectNotifier.FileNotification( NotifyCode: TOTAFileNotification; const FileName: string; var Cancel: Boolean);
 var
   ProjDir : string            ;
@@ -240,6 +273,7 @@ begin
       first edit/save. The runner debounces + lints the active buffer. }
     if IsAnalysableFile(FileName) then  { PERF3.1: .pas AND not a library unit }
     try NotifyEditDirty; except end;
+    if SameText(ExtractFileExt(FileName), '.pas') then QueueFontNotice(FileName);
   end;
 
   { --- Only auto-index when a .dproj is opened --- }
