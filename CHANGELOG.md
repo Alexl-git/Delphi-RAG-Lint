@@ -18,6 +18,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Take a repair back
 - `drag-lint undo-change --in Orders.pas` takes back the last change of `format-method --apply` or `lint --fix --apply`: every file of that change, or none. It refuses when a file was changed since. In DL Console: **Source > Undo the last change**.
 
+### Fonts
+- **Four rules for the size of fonts**, all off, category `visual`: `font-too-small-to-read` measures the letters and compares them with Tahoma 8 (Calibri 8 is reported, Calibri 9 is not), `font-size-not-in-font` names sizes a bitmap font such as MS Sans Serif does not have, `font-not-made-for-size` heading fonts in small sizes, `font-not-on-this-pc` fonts that are missing here and what Windows draws instead.
+- **`form-check` says at the top** when a font of the form, or of the change you try, is not on this PC (`missing_fonts` in the JSON).
+- **`font-report` shows the letters:** height of the letters at 100 to 200 %, each font and size drawn with Tahoma 8 below it, and the fonts your colleagues need. `--allowed-fonts <file>` writes these as the setting `allowed_fonts`, a list your team can agree on.
+- The messages of `font-not-from-windows` and its neighbours say that other developers and customers may not have the font.
+- `dfm-font-too-small` is silent when `font-too-small-to-read` is on. The rules for cut texts now also measure the font name `Default`.
+
 ## v2.11.0 -- unreleased
 
 ### Read this first

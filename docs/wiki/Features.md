@@ -249,6 +249,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Fix tiers: certain, possible, suggestion](autofix-tiers) | `lint-all`; `lint-all`; `lint`; `rules` |  |
 | [Fixed-array counter unchecked lint rule (fixed-array-counter-unchecked)](fixed-array-counter-unchecked) | `lint` |  |
 | [Fonts of Windows 11 and Office, and font files in the setup (OFF)](font-rules) | `lint-all`; `lint` |  |
+| [Fonts too small to read or not on this PC (four rules)](font-sizes) | `lint-all` |  |
 | [Forgotten events, incomplete Assign, replaced objects: five rules](class-contract-rules) | `lint-all` |  |
 | [Form and unit consistency rules](form-unit-consistency-rules) | `lint`; `lint-all` |  |
 | [Form Check](form-check) | drag-lint > Form Check > This form; drag-lint > Form Check > All forms of the project; `form-check` |  |

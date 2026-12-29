@@ -984,6 +984,10 @@
         <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsHtml.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsInstalled.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontSizeTable.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontMeter.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontPicture.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontSizesUsed.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontList.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontOrigin.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontFile.pas"/>
@@ -1012,6 +1016,7 @@
         <DCCReference Include="..\visual\DRagLint.Visual.Model.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Text.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.TextPlace.pas"/>
+        <DCCReference Include="..\visual\DRagLint.Visual.MissingFonts.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.StandardClasses.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.FieldText.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.WindowSize.pas"/>
@@ -1035,6 +1040,8 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.CaptionRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.LayoutRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.UiRulesB.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.LoadedFonts.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.FontSizeRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.WordingRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.ControlUse.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.FormFaults.pas"/>

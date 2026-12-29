@@ -146,7 +146,7 @@ type
   public
     function Open(const pFont: TVisualFont): Boolean;
     procedure Close;
-    function DrawsWith(const pName, pSubstitute: string): Boolean;
+    function DrawsWith(const pName: string): Boolean;
     function Fill(var pSize: TVisualTextSize; pBoxWidth: Integer): Boolean;
   end;
 
@@ -234,15 +234,15 @@ begin
     DeleteDC(DC);
 end;
 
-{ Did Windows take the font that was asked for? For a name of the replacement list it tells either name. }
-function TTextDrawing.DrawsWith(const pName, pSubstitute: string): Boolean;
+{ Did Windows take the font that was asked for? }
+function TTextDrawing.DrawsWith(const pName: string): Boolean;
 begin
   var Face: array[0..LF_FACESIZE - 1] of Char;
   Result:= GetTextFace(DC, LF_FACESIZE, Face) > 0;
   if Result then
   begin
     var Drawn: string:= Face;
-    Result:= SameText(Drawn, Copy(pName, 1, LF_FACESIZE - 1), loUserLocale) or ((pSubstitute <> '') and SameText(Drawn, pSubstitute, loUserLocale));
+    Result:= SameText(Drawn, Copy(pName, 1, LF_FACESIZE - 1), loUserLocale);
   end;
 end;
 
@@ -337,9 +337,11 @@ function TVisualTextMeter.Measure(const pFont: TVisualFont; const pText: string;
 begin
   Result:= Default(TVisualTextSize);
   Result.Status:= vtFontMissing;
-  var Substitute, Unused: string;
-  if not pStyle.AnyFont and not FInstalled(pFont.Name, Substitute) and ((Substitute = '') or not FInstalled(Substitute, Unused)) then
+  var Here:= LookAtFont(FInstalled, pFont.Name);
+  if not pStyle.AnyFont and (Here.State = fstMissing) then
     Exit;
+  var Font:= pFont;
+  Font.Name:= if Here.State = fstAlias then Here.DrawnWith else pFont.Name.TrimLeft(['@']);
   Result.Status:= vtFailed;
   var Drawing: TTextDrawing;
   Drawing.Flags:= DrawFlags(pStyle);
@@ -347,9 +349,9 @@ begin
   if (pText = '') or (pStyle.ShowAccelChar and (pText = '&')) then
     Drawing.Text:= pText + ' ';  // as TCustomLabel.DoDrawText does
   try
-    if not Drawing.Open(pFont) then
+    if not Drawing.Open(Font) then
       Exit;
-    if not pStyle.AnyFont and not Drawing.DrawsWith(pFont.Name, Substitute) then
+    if not pStyle.AnyFont and not Drawing.DrawsWith(Font.Name) then
     begin
       Result.Status:= vtFontMissing;
       Exit;
@@ -359,7 +361,7 @@ begin
     begin
       Result:= Size;
       Result.Status:= vtMeasured;
-      Result.Substitute:= Substitute;
+      Result.Substitute:= Here.DrawnWith;
     end;
   finally
     Drawing.Close;

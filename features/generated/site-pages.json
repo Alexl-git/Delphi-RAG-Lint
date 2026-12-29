@@ -612,7 +612,7 @@
     "version": "2.11.0"
   },
   "features/font-report.md": {
-    "hash": "1899d7e0e9afdab34e08764e4405622f28f4f7d70545e057e6d4d41d94de9aaa",
+    "hash": "c2f70403fdc4335a1b0bc65fbfdb830ccac431a1cef165dafc74653b7c4e0c41",
     "version": "2.11.0"
   },
   "features/for-pascal-analyzer-users.md": {
@@ -620,7 +620,7 @@
     "version": "2.8.0"
   },
   "features/form-check.md": {
-    "hash": "2e1eee68e37d070d4d406196abcd499b023f1a04226b437634f7feecd1445b61",
+    "hash": "3d10ba41a8d03c0628e2ee32713b5973d32cfaf150224cf4dec6f7a001658d5c",
     "version": "2.11.0"
   },
   "features/form-colours.md": {
@@ -1432,7 +1432,7 @@
     "version": "2.7.0"
   },
   "features/target-compiler.md": {
-    "hash": "f7a472ab8bd30aca44a22d98a1e1f7c08b7b230cce379accec775607634d1bc0",
+    "hash": "d7f55e2f13fabcd17ff977a71cda2bd650a88767602ed26b89a29560ced7008d",
     "version": "2.11.0"
   },
   "features/team-export.md": {
@@ -1997,6 +1997,10 @@
   },
   "features/v311-ui-wording-layout.md": {
     "hash": "cede81fab2c7992030f429611f07dc391c67210e095acfa07ff9c2064c989363",
+    "version": "2.11.0"
+  },
+  "features/v312-font-sizes.md": {
+    "hash": "08c12ce2a88c81855d2466a7df663ecb4fa852063575658a5ab827787e213e64",
     "version": "2.11.0"
   },
   "features/verify-before-write.md": {

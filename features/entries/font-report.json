@@ -5,13 +5,13 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "2.7.0",
-  "summary": "Lists the fonts a project sets in its forms and code, with the units, places, sizes and styles, as text, JSON or a page you can click through",
-  "intro": "Read this when you want fewer fonts in an application, one style for all forms, or the list of fonts your customers need. font-report reads text and binary .dfm files and the code, needs no index and works for a project that has only a .dpr. It marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only, and says where each font comes from: Windows, Office or neither.",
+  "summary": "Lists the fonts a project sets in its forms and code, with units, places, sizes and the height of their letters, as text, JSON or a page you can click through",
+  "intro": "Read this when you want fewer fonts in an application, one style for all forms, or the list of fonts your customers need. font-report reads text and binary .dfm files and the code, needs no index and works for a project that has only a .dpr. It marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only, and says where each font comes from: Windows, Office or neither. Since 2.12 it also shows each font and size as Windows draws it, beside Tahoma 8, and lists the fonts your colleagues need.",
   "help": {
     "what": "`drag-lint font-report --project <x.dproj>` lists every font the forms and the code of a project set: the number of units and places, the sizes and styles, and for each unit its fonts. A font that the source does not tell (computed, copied from another font, or left to the ancestor form) is listed too.",
     "when": "Use it before you reduce the number of fonts, unify the look of the forms, or tell a customer which fonts the application needs.",
     "example": "```text\ndrag-lint font-report --project App.dpr --html --output fonts.html\n```\n\nwrites one page. Select a font to see its units, and a unit to see its places; a place opens the source in the IDE. In RAD Studio, **drag-lint > Reports > Fonts of the project** shows the same page.",
-    "flags": "Give `--project` (a .dproj, .dpr or .dpk) or `--root <folder>`. `--places` adds every place to the text; `--json` or `--html` choose another format; `--output <file>` writes to a file."
+    "flags": "Give `--project` (a .dproj, .dpr or .dpk) or `--root <folder>`. `--places` adds every place to the text; `--json` or `--html` choose another format; `--output <file>` writes to a file. `--allowed-fonts <file>` writes the fonts that do not come with Windows as a list your team can agree on."
   },
   "wikiPage": "font-report",
   "surfaces": [
@@ -23,7 +23,7 @@
     {
       "type": "cli",
       "verb": "font-report",
-      "usage": "drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]",
+      "usage": "drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>] [--allowed-fonts <file>]",
       "flags": [
         {
           "name": "--project",
@@ -51,10 +51,15 @@
           "name": "--output",
           "arg": "<file>",
           "summary": "write to a file instead of stdout."
+        },
+        {
+          "name": "--allowed-fonts",
+          "arg": "<file>",
+          "summary": "also write the fonts that do not come with every Windows as the setting allowed_fonts; a file that is there is not changed."
         }
       ],
       "helpOrder": 142,
-      "help": ["  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]", "                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)", "                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code", "                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or", "                               without a name, never left out.", "                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.", "                               Each font with its origin: Windows 10 and 11, new in 11, optional feature, Office, or in no Microsoft list.", "                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.", "                               --project reads the project's own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.", "                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:", "                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.", "                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.", "                               Exit 0 = written; 1 = the output cannot be written; 2 = usage; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
+      "help": ["  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>] [--allowed-fonts <file>]", "                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)", "                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code", "                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or", "                               without a name, never left out.", "                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.", "                               Each font with its origin: Windows 10 and 11, new in 11, optional feature, Office, or in no Microsoft list.", "                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.", "                               letters: for each font and size the height of the small letters at 96, 120, 144 and 192 dpi, the size that reaches Tahoma 8, and", "                               the fonts your colleagues need (they do not come with every Windows). --html draws each font and size with Tahoma 8 below it.", "                               --allowed-fonts <file> writes these fonts once as the setting allowed_fonts of drag-lint-lint.json; a file that is there is not changed.", "                               --project reads the project's own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.", "                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:", "                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.", "                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.", "                               Exit 0 = written; 1 = the output cannot be written; 2 = usage; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
     }
   ],
   "audience": "both",
@@ -72,6 +77,14 @@
       "command": "drag-lint font-report --project <App.dproj>   (column: comes from)"
     },
     {
+      "ask": "Is a font of my forms too small to read?",
+      "command": "drag-lint font-report --project <App.dproj> --html --output fonts.html   (view: Sizes)"
+    },
+    {
+      "ask": "Which fonts must my colleagues install?",
+      "command": "drag-lint font-report --project <App.dproj>   (section: fonts your colleagues need)"
+    },
+    {
       "ask": "Which fonts must be installed at the customer?",
       "command": "drag-lint sbom --project <App.dproj> --fonts --output <App.cdx.json>   (each font is an external component: needed, not delivered)"
     }
@@ -80,6 +93,6 @@
     "date": "2026-12-28",
     "by": "ENGINE",
     "build": "2.11.0",
-    "surfaceHash": "8b428ceceeea447989d8dd4e3f0e16bad0976d712a5bb8567780123d9b659689"
+    "surfaceHash": "8326c10d7932cf5c5ef90840f820321010409cf466ba6790e53d42943fbe8758"
   }
 }

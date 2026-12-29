@@ -44,7 +44,7 @@ Sources: [Menus](https://learn.microsoft.com/en-us/windows/win32/uxguide/cmd-men
 | `dfm-submenu-ellipsis` | OFF | a menu item that opens a submenu ends in dots |
 | `dfm-radio-none-selected` | OFF | a radio group opens with nothing chosen, and no code chooses |
 | `dfm-target-too-small` | OFF | a button is smaller than 16 x 16 pixels at 96 dpi; a narrow and long one is left out |
-| `dfm-font-too-small` | OFF | a text is smaller than 8 points; one finding per form |
+| `dfm-font-too-small` | OFF | a text is smaller than 8 points; one finding per form. Silent when [`font-too-small-to-read`](font-sizes) is on, which measures the letters |
 
 ## Message boxes
 

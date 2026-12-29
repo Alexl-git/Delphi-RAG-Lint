@@ -4088,6 +4088,214 @@ object ReportForm: TReportForm
 end
 ```
 
+## font-not-made-for-size
+
+A font made for headings at the size of a text, one made for small texts in a large size, or a light font so small that its strokes turn grey; lint-all only
+
+Segoe UI Variable has three fonts: Small, Text and Display. Display is drawn for headings: in 10 points its fine strokes turn grey.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  PixelsPerInch = 96
+  object NameLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 90
+    Height = 16
+    Caption = 'Customer'
+    Font.Height = -13
+    Font.Name = 'Segoe UI Variable Display'
+    ParentFont = False
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  PixelsPerInch = 96
+  object NameLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 90
+    Height = 16
+    Caption = 'Customer'
+    Font.Height = -13
+    Font.Name = 'Segoe UI Variable Text'
+    ParentFont = False
+  end
+end
+```
+
+## font-not-on-this-pc
+
+A form names a font that is not on this PC, so Windows draws another one and the developer does not see the real form: one finding per font; the result depends on the PC, so leave it off on a build server; lint-all only
+
+A colleague chose the font of the company. It is not on this PC, so Windows shows Arial, and the form that is changed and saved here stores widths of Arial.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  PixelsPerInch = 96
+  object NameLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 90
+    Height = 16
+    Caption = 'Customer'
+    Font.Height = -11
+    Font.Name = 'Example Company Sans'
+    ParentFont = False
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  PixelsPerInch = 96
+  object NameLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 90
+    Height = 16
+    Caption = 'Customer'
+    Font.Height = -11
+    Font.Name = 'Tahoma'
+    ParentFont = False
+  end
+end
+```
+
+## font-size-not-in-font
+
+A form uses a bitmap font (MS Sans Serif, Small Fonts, Courier) in a size the font does not have: Windows takes another size or enlarges the letters; lint-all only
+
+MS Sans Serif holds pictures of its letters in 8, 10, 12, 14, 18 and 24 points. For 16 points Windows enlarges smaller ones, and the title of the form has steps like a staircase.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  PixelsPerInch = 96
+  object NameLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 90
+    Height = 16
+    Caption = 'Customer'
+    Font.Height = -21
+    Font.Name = 'MS Sans Serif'
+    ParentFont = False
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  PixelsPerInch = 96
+  object NameLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 90
+    Height = 16
+    Caption = 'Customer'
+    Font.Height = -21
+    Font.Name = 'Tahoma'
+    ParentFont = False
+  end
+end
+```
+
+## font-too-small-to-read
+
+The small letters of a font are lower than those of Tahoma 8 in the size a form or code gives it (Calibri 8, Courier New 8, Tahoma 7): one finding per form, font and size, with the size that reaches them; lint-all only
+
+Calibri looks right in 8 points in the designer of a large screen. On a usual one its small letters are 5 pixels high, as those of Tahoma in 7 points, and the user bends forward.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  PixelsPerInch = 96
+  object NameLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 90
+    Height = 16
+    Caption = 'Customer'
+    Font.Height = -11
+    Font.Name = 'Calibri'
+    ParentFont = False
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  PixelsPerInch = 96
+  object NameLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 90
+    Height = 16
+    Caption = 'Customer'
+    Font.Height = -12
+    Font.Name = 'Calibri'
+    ParentFont = False
+  end
+end
+```
+
 ## label-accelerator-without-focuscontrol
 
 A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing

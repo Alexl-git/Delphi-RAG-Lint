@@ -18,7 +18,8 @@ const
   /// 2.11 five rules on properties, events, copy routines, arguments and dataset fields.
   /// 2.11 nineteen rules from UI guidelines.
   /// 2.11 fifteen rules for faults the user meets.
-  /// 2.11 eleven more rules from UI guidelines.</summary>
+  /// 2.11 eleven more rules from UI guidelines.
+  /// 2.12 four rules for the size of fonts and a font that is not on the PC, all OFF.</summary>
   RULES_EXPECT_TOTAL = 876;
   /// <summary>Rules with fixable = true. 1.68.1: 161; 2.0.0 freeze: 161; 2.1 simplification rules: 166.</summary>
   RULES_EXPECT_FIXABLE = 166;

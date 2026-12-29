@@ -22,6 +22,10 @@ uses
 , System.StrUtils
 , System.RegularExpressions, DRagLint.Core.NameRegEx
 , DRagLint.Charts.Text
+
+, DRagLint.Report.FontMeter // dl:unit DRagLint.Report.FontMeter accepted -- Tahoma 8, the size the page draws beside each font
+, DRagLint.Report.FontPicture
+, DRagLint.Report.FontSizesUsed
 , DRagLint.Site.Html
   ;
 
@@ -48,7 +52,8 @@ const
     'summary{cursor:pointer;padding:8px 0;overflow-wrap:anywhere}summary b{font-size:15px}.n{color:var(--muted);margin-left:10px;font-variant-numeric:tabular-nums}' + LF +
     '.sample{margin-left:14px;font-size:17px}.tag{font-size:12px;border:1px solid;border-radius:4px;padding:0 6px;margin-left:8px;color:var(--muted)}.tag.bad{color:var(--bad)}.tag.warn{color:var(--warn)}' + LF +
     '.wide{overflow-x:auto;margin:0 0 10px}table{border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-weight:600}th,td{padding:3px 16px 3px 0;vertical-align:top;border-bottom:1px solid var(--soft)}' + LF +
-    'td.num{text-align:right;font-variant-numeric:tabular-nums}.swap{padding:4px 12px;margin:0 0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}';
+    'td.num{text-align:right;font-variant-numeric:tabular-nums}.swap{padding:4px 12px;margin:0 0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}' + LF +
+    'img.line{display:block;background:#fff;border:1px solid var(--line)}code{font:12px Consolas,monospace;overflow-wrap:anywhere}td.warn{color:var(--warn)}';
 
   PAGE_SCRIPT =
     '(()=>{const $=i=>document.getElementById(i),tabs=[...document.querySelectorAll("#tabs button")],find=$("find"),editor=$("editor");' + LF +
@@ -79,6 +84,8 @@ type
     procedure AddHeader;
     procedure AddFonts;
     procedure AddUnits;
+    procedure AddLetters;
+    procedure AddColleagues;
     procedure AddNotKnown;
     procedure AddNotes;
   public
@@ -166,8 +173,8 @@ begin
     Counted(Font.Units, 'unit', 'units'), Counted(Length(Font.PlaceNos), 'place', 'places')]);
   FText.AppendFormat('<span class="tag">%s</span>', [HtmlEscape(Font.Origin)]);
   if not Font.Installed then
-    FText.AppendFormat('<span class="tag bad">%s</span>', [if Font.Substitute = '' then 'not installed on this machine' else
-      'not installed; Windows shows ' + HtmlEscape(Font.Substitute)])
+    FText.AppendFormat('<span class="tag bad">%s</span>', [if Font.Substitute <> '' then 'not installed; Windows shows ' + HtmlEscape(Font.Substitute)
+      else 'not installed on this machine' + (if Font.DrawnWith = '' then '' else '; Windows draws ' + HtmlEscape(Font.DrawnWith))])
   else if TRegEx.IsMatch(Font.Name, PLAIN_NAME) then
     FText.AppendFormat('<span class="sample" style="font-family:''%s''">AaBbCc 0123</span>', [Font.Name]);
   if Length(Font.Alike) > 0 then
@@ -202,7 +209,7 @@ begin
     [HtmlEscape(ExtractFileName(ExcludeTrailingPathDelimiter(FReport.Source))), Counted(Length(FReport.Fonts), 'font', 'fonts'),
     Counted(FReport.CountOf(fpkNamed), 'place', 'places'), Counted(Length(FReport.Units), 'unit', 'units'), Counted(Unknown, 'place', 'places')]);
   FText.Append('<div id="tools"><div id="tabs" role="group" aria-label="Views"><button type="button" data-v="fonts">Fonts</button>' +
-    '<button type="button" data-v="units">Units</button><button type="button" data-v="unknown">Not known</button></div>' + LF +
+    '<button type="button" data-v="units">Units</button><button type="button" data-v="letters">Sizes</button><button type="button" data-v="colleagues">Colleagues</button><button type="button" data-v="unknown">Not known</button></div>' + LF +
     '<input id="find" type="search" aria-label="Filter by font or unit" placeholder="Filter by font or unit">' + LF +
     '<label class="muted">Open source in <select id="editor"><option value="ide">RAD Studio</option><option value="vscode">VS Code</option></select></label></div></header>' + LF);
 end;
@@ -232,6 +239,65 @@ begin
     end;
     FText.AppendFormat('<tr data-k="%s"><td title="%s">%s</td><td>', [HtmlEscape(AnsiLowerCase(Row.UnitName + Names)), HtmlEscape(Row.BasePath), HtmlEscape(Row.UnitName)])
       .Append(Links).Append('</td></tr>' + LF);
+  end;
+  FText.Append('</table></div></section>' + LF);
+end;
+
+{ Each font and size as Windows draws it, beside Tahoma 8. }
+procedure TFontPage.AddLetters;
+begin
+  var Meter:= TFontMeter.Create;
+  try
+    var Compared:= if Meter.Measure(FONT_COMPARED, FONT_COMPARED_POINTS).Numbers = fnDrawn then FontPicture(FONT_COMPARED,
+      PixelsOfPoints(FONT_COMPARED_POINTS, FONT_STANDARD_PIXELS)) else '';
+    FText.Append('<section id="letters"><h2>Sizes</h2><p class="muted">Each font and size as Windows draws it on a screen without scaling, with Tahoma 8 below it. ' +
+      'The numbers are the height of the small letters in pixels on a screen of 100, 125, 150 and 200 %, then the height of the capitals and the width of a stroke at 100 %.</p>' + LF);
+    FText.Append('<div class="wide"><table><tr><th>Font and size</th><th>Places</th><th>Small letters</th><th>Capitals</th><th>Stroke</th><th>Line</th><th></th></tr>' + LF);
+    for var Use in FontSizesUsed(FReport, Meter) do
+    begin
+      FText.AppendFormat('<tr data-k="%s"><td>%s %d', [HtmlEscape(AnsiLowerCase(Use.Font)), HtmlEscape(Use.Font), Use.Points]);
+      if (Use.Letters.Numbers = fnDrawn) or Use.Traits.Bitmap then
+        FText.AppendFormat('<img class="line" alt="%s %d" src="%s">', [HtmlEscape(Use.Font), Use.Points, FontPicture(Use.Font, PixelsOfPoints(Use.Points, FONT_STANDARD_PIXELS))]);
+      if ((Use.Letters.Numbers = fnDrawn) or Use.Traits.Bitmap) and (Compared <> '') then
+        FText.Append('<img class="line" alt="Tahoma 8" src="').Append(Compared).Append('">');
+      FText.AppendFormat('</td><td class="num">%d</td>', [Use.Places]);
+      if Use.Letters.Numbers = fnNone then
+        FText.Append('<td>-</td><td>-</td><td>-</td><td>-</td>')
+      else
+        FText.AppendFormat('<td class="num">%d / %d / %d / %d</td><td class="num">%d</td><td class="num">%s</td><td class="num">%s</td>', [Use.SmallLetters[0],
+          Use.SmallLetters[1], Use.SmallLetters[2], Use.SmallLetters[3], Use.Letters.Capital, if Use.Stroke = 0 then '-' else FormatFloat('0.0', Use.Stroke, TFormatSettings.Invariant),
+          if Use.Letters.Line = 0 then '-' else Use.Letters.Line.ToString]);
+      FText.AppendFormat('<td class="warn">%s', [HtmlEscape(Use.Remark)]);
+      if (Use.Letters.Numbers = fnTable) and not Use.Traits.Bitmap then
+        FText.Append('<br>numbers from the table of drag-lint: the font is not on this PC');
+      if Use.Better > 0 then
+        FText.AppendFormat('<br>what then no longer fits: <code>drag-lint form-check --project "%s" --font-change "%s:%d=%1:s:%3:d" --html forms.html</code>',
+          [HtmlEscape(ExtractFileName(FReport.Source)), HtmlEscape(Use.Font), Use.Points, Use.Better]);
+      FText.Append('</td></tr>' + LF);
+    end;
+    FText.Append('</table></div></section>' + LF);
+  finally
+    Meter.Free;
+  end;
+end;
+
+procedure TFontPage.AddColleagues;
+begin
+  FText.Append('<section id="colleagues"><h2>Fonts your colleagues need</h2><p class="muted">These fonts do not come with every Windows. A developer who does not have one sees and ' +
+    'saves the forms with another font, and so does a customer. Agree on the list, install the fonts on each PC, and name them in <code>allowed_fonts</code>. ' +
+    'How a font may be passed on is in its licence.</p>' + LF);
+  FText.Append('<div class="wide"><table><tr><th>Font</th><th>Comes from</th><th>On this PC</th><th>Units (places)</th></tr>' + LF);
+  for var Font in FReport.Fonts do
+  begin
+    if ComesWithWindows(Font) then
+      Continue;
+    var Where: TArray<string>:= nil;
+    for var Row in FReport.Units do
+      for var Use in Row.Fonts do
+        if Use.Name = Font.Name then
+          Where:= Where + [Format('%s (%d)', [HtmlEscape(Row.UnitName), Use.Places])];
+    FText.AppendFormat('<tr data-k="%s"><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' + LF, [HtmlEscape(AnsiLowerCase(Font.Name)), HtmlEscape(Font.Name), HtmlEscape(Font.Origin),
+      if Font.Installed then 'yes' else 'no' + (if Font.DrawnWith = '' then '' else ', Windows draws ' + HtmlEscape(Font.DrawnWith)), string.Join(', ', Where)]);
   end;
   FText.Append('</table></div></section>' + LF);
 end;
@@ -269,13 +335,15 @@ end;
 function TFontPage.Build: string;
 begin
   FText.Append('<!DOCTYPE html>' + LF + '<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + LF);
-  FText.Append('<meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''; script-src ''unsafe-inline''">' + LF);
+  FText.Append('<meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''; img-src data:; script-src ''unsafe-inline''">' + LF);
   FText.Append('<title>').Append(HtmlEscape(ExtractFileName(ExcludeTrailingPathDelimiter(FReport.Source)))).Append(' - fonts</title>' + LF + '<style>' + LF + PAGE_STYLE + LF + '</style>' + LF);
   FText.Append('<script>document.documentElement.className="js"</script></head>' + LF + '<body>' + LF);
   AddHeader;
   FText.Append('<main>' + LF);
   AddFonts;
   AddUnits;
+  AddLetters;
+  AddColleagues;
   AddNotKnown;
   AddNotes;
   FText.Append('</main>' + LF + '<script>' + LF + PAGE_SCRIPT + LF + '</script>' + LF + '</body></html>' + LF);

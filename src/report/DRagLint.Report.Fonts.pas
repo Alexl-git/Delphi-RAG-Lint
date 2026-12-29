@@ -13,7 +13,8 @@ unit DRagLint.Report.Fonts;
 interface
 
 uses
-  DRagLint.Report.FontCode; // a place in code carries the spans that unit found
+  DRagLint.Report.FontCode, // a place in code carries the spans that unit found
+  DRagLint.Report.FontsInstalled;
 
 type
   /// <summary>What a place says about its font.</summary>
@@ -100,6 +101,8 @@ type
     Installed: Boolean;
     /// <summary>The font Windows shows instead of a name it only knows as a substitute; else ''.</summary>
     Substitute: string;
+    /// <summary>The font Windows draws on this machine for one that is neither installed nor replaced by name; else ''.</summary>
+    DrawnWith: string;
     /// <summary>The other spellings of the name: they differ in case or spaces only.</summary>
     Alike: TArray<string>;
     /// <summary>Number of units with a place.</summary>
@@ -128,11 +131,8 @@ type
     Fonts: TArray<TFontUse>;
   end;
 
-  /// <summary>Answers whether this machine has a font.</summary>
-  /// <param name="pName">The font name.</param>
-  /// <param name="pSubstitute">Receives the font Windows takes instead; '' when there is none.</param>
-  /// <returns>True when the font is installed.</returns>
-  TFontLookup = reference to function(const pName: string; out pSubstitute: string): Boolean;
+  /// <summary>Answers whether this machine has a font: the type of DRagLint.Report.FontsInstalled, for those who only read the report.</summary>
+  TFontLookup = DRagLint.Report.FontsInstalled.TFontLookup;
 
   /// <summary>The fonts of a project.</summary>
   TFontReport = record
@@ -611,7 +611,12 @@ begin
       FindFont(Pair.Key, Known);
       Row.OriginKey:= FONT_ORIGIN_NAMES[Known.Origin];
       Row.PlaceNos:= Pair.Value.ToArray;
-      Row.Installed:= not Assigned(pLookup) or pLookup(Pair.Key, Row.Substitute);
+      var Here:= LookAtFont(pLookup, Pair.Key);
+      Row.Installed:= Here.State = fstInstalled;
+      if Here.State = fstAlias then
+        Row.Substitute:= Here.DrawnWith
+      else
+        Row.DrawnWith:= Here.DrawnWith;
       for var Other in ByKey[FontKey(Pair.Key)] do
         if Other <> Pair.Key then
           Row.Alike:= Row.Alike + [Other];

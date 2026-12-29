@@ -22,6 +22,7 @@ Alt+letter that does not go where the form suggests. They read the form files; n
 | `paint-colour-half-pair` | hint | OFF | an owner-draw handler sets one of two colours ([colours for light and dark](visual-colours)) |
 | `paint-colour-not-styled` | hint | OFF | painting with `clWindow` in a program with a VCL style ([colours for light and dark](visual-colours)) |
 | `dfm-mixed-fonts` | hint | OFF | several fonts or sizes on one form ([letters, colours and fonts](visual-ideas)) |
+| `font-too-small-to-read`, `font-size-not-in-font`, `font-not-made-for-size`, `font-not-on-this-pc` | hint | OFF | letters lower than those of Tahoma 8, sizes a font does not have, fonts that are missing here ([fonts too small to read](font-sizes)) |
 | `dfm-dialog-position` | hint | ON | a dialog opens where it stood in the designer ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
 | `dfm-window-too-big` | hint | OFF | a window of fixed size does not fit on a small screen ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
 | `dfm-tabs-single` | hint | OFF | a page control with one tab ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
