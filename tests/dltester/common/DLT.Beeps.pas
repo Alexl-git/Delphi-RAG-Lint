@@ -23,6 +23,11 @@ type
     /// <summary>Runs a routine while the desktop of the calling thread is watched: every program that opens a window there is silenced.</summary>
     /// <param name="pBody">The routine.</param>
     class procedure Watched(const pBody: TProc); static;
+    /// <summary>Whether a program is seen for the first time; from then on it is known.</summary>
+    /// <param name="pProgram">The process id.</param>
+    /// <param name="pStarted">When it was started: Windows gives the id of an ended program to a later one.</param>
+    /// <returns>False for a program that was asked about before.</returns>
+    class function IsNew(pProgram: Cardinal; pStarted: Int64): Boolean; static;
     /// <summary>The kind of beep that has no sound in the sound scheme of the user.</summary>
     /// <param name="pKind">MB_ICONQUESTION and the like.</param>
     /// <returns>False when each kind has a sound: then nothing may beep.</returns>
@@ -121,6 +126,8 @@ const
   THREAD_QUERY_LIMITED = $800;
   READY_MS = 10_000;
   SETTLE_MS = 50;
+  TRIES = 5; // the program may still be loading
+  AGAIN_MS = 20;
   PROCESS_RIGHTS = PROCESS_VM_OPERATION or PROCESS_VM_READ or PROCESS_VM_WRITE or PROCESS_QUERY_INFORMATION or PROCESS_DUP_HANDLE;
 
 var
@@ -129,7 +136,7 @@ var
   GSemaphore: THandle;
   GHeard: Integer;
   GMain: TWatcher;
-  GSeen: TDictionary<DWORD, Boolean>;
+  GSeen: TDictionary<DWORD, Int64>; // process id -> when it was started
   GLock: TCriticalSection;
 
 function SetWinEventHook(pMin, pMax: DWORD; pModule: HMODULE; pProc: Pointer; pProcess, pThread, pFlags: DWORD): THandle; stdcall; external user32;
@@ -302,7 +309,7 @@ end;
 
 procedure OnEvent(pHook: THandle; pEvent: DWORD; pWnd: HWND; pObject, pChild: Longint; pThread, pTime: DWORD); stdcall;
 var
-  Known: Boolean;
+  Ended, InKernel, InUser, Started: TFileTime;
   Pid: DWORD;
 begin
   Pid:= 0;
@@ -322,18 +329,18 @@ begin
     Exit;
   end;
   if (Pid = 0) or (Pid = GetCurrentProcessId) then Exit;
-  GLock.Enter;
-  try
-    Known:= GSeen.ContainsKey(Pid);
-    if not Known then GSeen.Add(Pid, True);
-  finally
-    GLock.Leave;
-  end;
-  if Known or not IsOurs(Pid) then Exit;
   var Process: THandle:= OpenProcess(PROCESS_RIGHTS, False, Pid);
   if Process = 0 then Exit;
-  Silence(Process);
-  CloseHandle(Process);
+  try
+    if not GetProcessTimes(Process, Started, Ended, InKernel, InUser) or not TDLBeeps.IsNew(Pid, Int64(Started)) or not IsOurs(Pid) then Exit;
+    for var I: Integer:= 1 to TRIES do
+    begin
+      if Silence(Process) then Break;
+      Winapi.Windows.Sleep(AGAIN_MS);
+    end;
+  finally
+    CloseHandle(Process);
+  end;
 end;
 
 constructor TWatcher.Create(pDesktop: HDESK);
@@ -355,6 +362,7 @@ var
   Msg: TMsg;
 begin
   SetThreadDesktop(FDesktop);
+  Priority:= tpTimeCritical; // it works for a moment per program, and must be done before that program rings, also on a full machine
   var Sounds: THandle:= SetWinEventHook(EVENT_SYSTEM_SOUND, EVENT_SYSTEM_SOUND, 0, @OnEvent, 0, 0, WINEVENT_OUTOFCONTEXT);
   var Windows_: THandle:= SetWinEventHook(EVENT_OBJECT_CREATE, EVENT_OBJECT_CREATE, 0, @OnEvent, 0, 0, WINEVENT_OUTOFCONTEXT);
   PeekMessage(Msg, 0, 0, 0, PM_NOREMOVE); // from here on Finish can post
@@ -369,6 +377,19 @@ begin
   Winapi.Windows.Sleep(SETTLE_MS); // the last announcements are on their way
   PostThreadMessage(ThreadID, WM_QUIT, 0, 0);
   WaitFor;
+end;
+
+class function TDLBeeps.IsNew(pProgram: Cardinal; pStarted: Int64): Boolean;
+var
+  Known: Int64;
+begin
+  GLock.Enter;
+  try
+    Result:= not GSeen.TryGetValue(pProgram, Known) or (Known <> pStarted);
+    if Result then GSeen.AddOrSetValue(pProgram, pStarted);
+  finally
+    GLock.Leave;
+  end;
 end;
 
 class procedure TDLBeeps.Start;
@@ -426,7 +447,7 @@ end;
 
 initialization
   GLock:= TCriticalSection.Create;
-  GSeen:= TDictionary<DWORD, Boolean>.Create;
+  GSeen:= TDictionary<DWORD, Int64>.Create;
 
 finalization
   if GMain <> nil then GMain.Finish;

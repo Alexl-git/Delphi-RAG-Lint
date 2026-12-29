@@ -72,13 +72,21 @@ const
   EXPECTED_PASS = 60;
   ERR_RX = '\[dcc\w*\] Error|: error |Fatal: ';
 begin
-  var Exe: string:= TDLPaths.Repo('tests\fieldrepo\regen\build\RegenBuildTests.exe');
-  var Module: string:= TDLPaths.Repo('src\tools\data-modules\firebird\Win64\Debug\dl-data-firebird.exe');
-  if not TT4e2.Build(pSeq, 'build\_build_fieldrepo_regenbuild_tests_local.bat', [], ERR_RX, Exe) then
+  // Each fixture builds into its own work folder: the two run in different processes, and in one shared folder the
+  // second dcc -B met the exe of the first one while it ran. The runner reads ..\verify\source.sql beside its exe.
+  var OutDir: string:= TPath.Combine(pWork, 'build');
+  var ModuleDir: string:= TPath.Combine(pWork, 'module');
+  var SqlDir: string:= TPath.Combine(pWork, 'verify');
+  for var Dir: string in [OutDir, ModuleDir, SqlDir] do
+    TDirectory.CreateDirectory(Dir);
+  TFile.Copy(TDLPaths.Repo('tests\fieldrepo\regen\verify\source.sql'), TPath.Combine(SqlDir, 'source.sql'), True);
+  var Exe: string:= TPath.Combine(OutDir, 'RegenBuildTests.exe');
+  var Module: string:= TPath.Combine(ModuleDir, 'dl-data-firebird.exe');
+  if not TT4e2.Build(pSeq, 'build\_build_fieldrepo_regenbuild_tests_local.bat', [OutDir], ERR_RX, '') then
     Exit;
   if pViaModules then
   begin
-    if not TT4e2.Build(pSeq, 'src\tools\data-modules\firebird\build_firebird.bat', [], ERR_RX, Module) then
+    if not TT4e2.Build(pSeq, 'src\tools\data-modules\firebird\build_firebird.bat', [ModuleDir], ERR_RX, '') then
       Exit;
     if not TT4e2.ExeThere(pSeq, Module) then
       Exit;

@@ -38,6 +38,9 @@ type
     /// <summary>A program started on a private desktop is silenced when its window comes; its beeps are counted.</summary>
     [Test]
     procedure ABeepOfAStartedProgramIsSwallowed;
+    /// <summary>A program that got the process id of an ended one is not taken for that one: it is silenced too.</summary>
+    [Test]
+    procedure AUsedAgainProcessIdIsANewProgram;
   end;
 
 implementation
@@ -134,6 +137,16 @@ begin
   Assert.IsTrue(Read > 0, 'no source was read');
   Assert.AreEqual('', Found, 'sources that name ' + REFUSED);
 end;
+
+procedure TV311BeepsTest.AUsedAgainProcessIdIsANewProgram;
+const
+  NO_PROCESS = 3; // each process id is a multiple of four
+begin
+  Assert.IsTrue(TDLBeeps.IsNew(NO_PROCESS, 1), 'the first program');
+  Assert.IsFalse(TDLBeeps.IsNew(NO_PROCESS, 1), 'the same program');
+  Assert.IsTrue(TDLBeeps.IsNew(NO_PROCESS, 2), 'a later program with the same id');
+end;
+
 initialization
   TDUnitX.RegisterTestFixture(TV311BeepsTest);
 
