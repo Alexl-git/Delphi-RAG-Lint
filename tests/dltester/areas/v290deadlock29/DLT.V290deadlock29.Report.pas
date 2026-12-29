@@ -113,7 +113,7 @@ begin
   end;
 end;
 
-{ The number of findings of both rules in the answer of lint-all, stdout and stderr together; -1 = no array. }
+{ The number of findings of both rules in the answer of lint-all, stdout alone; -1 = no array. }
 function FindingCount(const pOut: string): Integer;
 begin
   Result:= -1;
@@ -197,7 +197,9 @@ begin
   for var Id: string in ABSENT do pRec.Add('light_absent_' + Id, (All <> '') and not All.Contains('G' + Id) and not All.Contains('btn' + Id), All);
   var R: TC4Res:= pFx.Run(['flow', '--deadlocks', '--db', Db]);
   pRec.Add('light_note', (R.Code = 0) and R.Out.Contains('not complete: for 4 of 4 file(s)'), R.Out);
+  pFx.OutOnly:= True; { the warning about the platform library names a setting with [..] }
   R:= pFx.Run(['lint-all', '--db', Db, '--json', '--quiet', '--enable', string.Join(',', RULES)]);
+  pFx.OutOnly:= False;
   pRec.Add('light_rule_silent', FindingCount(R.Out) = 0, Format('rules %d'#10'%s', [FindingCount(R.Out), R.Out]));
   pRec.Add('deep_no_note', not pFx.Run(['flow', '--deadlocks', '--db', pFx.P('own.sqlite')]).Out.Contains('not complete'), '');
 
@@ -251,7 +253,9 @@ begin  FRec:= TC4Rec.Create;
       Db:= Fx.P(Name + '.sqlite');
       All:= Entries(Fx.Run(['flow', '--deadlocks', '--json', '--db', Db]).Out);
       var Found: Integer:= CountOfKind(All, 'main-thread-lock') + CountOfKind(All, 'main-thread-wait') + CountOfKind(All, 'worker-wait');
+      Fx.OutOnly:= True; { the warning about the platform library names a setting with [..] }
       R:= Fx.Run(['lint-all', '--db', Db, '--json', '--quiet', '--enable', string.Join(',', RULES)]);
+      Fx.OutOnly:= False;
       FRec.Add('agrees_' + Name, (Found > 0) and (FindingCount(R.Out) = Found), Format('report %d, rules %d'#10'%s', [Found, FindingCount(R.Out), All]));
     end;
     FRec.Add('one_creation_is_possible', EntryWith(All, PART_POSSIBLE, ['main-thread-lock about(', '| main ["TfrmMain.btnFieldClick', 'may run more than once']) <> '', All);
