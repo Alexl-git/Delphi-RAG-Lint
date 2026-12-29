@@ -87,6 +87,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
+  , DRagLint.Core.NameRegEx
   , System.IOUtils
   , System.Generics.Collections
   , DRagLint.Core.TextBlocks

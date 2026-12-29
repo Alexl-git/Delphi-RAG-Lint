@@ -10,6 +10,7 @@ implementation
 uses
   DLT.V312prec.Defaults,
   DLT.V312prec.HiddenNames,
+  DLT.V312prec.IndexRows,
   DLT.V312prec.Style;
 
 end.
