@@ -195,6 +195,11 @@ TDLT2c3EncodingTest.E2e_RaiseDryRun
 TDLT2c3EncodingTest.E2f_RaiseForeignFile
 TDLT2c3EncodingTest.E2g_RaiseBadLevel
 TDLT2c3EncodingTest.E2h_RaiseNoLevel
+TDLT2c3EncodingTest.E2i_NoPageRefused
+TDLT2c3EncodingTest.E2j_PageNamed
+TDLT2c3EncodingTest.E2k_BadPage
+TDLT2c3EncodingTest.E2l_AsciiNeedsNone
+TDLT2c3EncodingTest.E2m_CarriedLetters
 TDLT2c3EncodingTest.E3a_DfmCodes
 TDLT2c3EncodingTest.E3b_DfmFits
 TDLT2c3EncodingTest.E3c_BinaryDfm

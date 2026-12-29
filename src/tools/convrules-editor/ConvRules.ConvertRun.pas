@@ -524,6 +524,8 @@ const
   CAPABILITY_ENCODING_GUARD = 'convert_encoding_guard';
   /// <summary>The raise question ({0} unit, count, file, encoding, line break, chars, line break, file).</summary>
   ASK_RAISE_FMT = '%s: %d character(s) the rules would write do not fit %s (%s):%s%s%sYes = raise %s to UTF-8 with BOM and convert this unit now. No = skip this unit. Cancel = skip all remaining.';
+  /// <summary>One more line of that question for a file the engine calls ansi.</summary>
+  ASK_RAISE_PAGE_FMT = '%sYes reads the letters of the file in the code page of this PC (%d): choose No when it comes from another code page.';
 
 /// <summary>PURE: True when the unit was refused for an encoding reason.</summary>
 /// <param name="ARow">A parsed apply/1 row.</param>
@@ -535,7 +537,7 @@ function HasEncodingRefusal(const ARow: TApplyRow): Boolean;
 /// <returns>'U+0413 line 57, U+0414 line 60', plus ', +N more' when CharsTotal exceeds the chars listed.</returns>
 function EncodingRefusalText(const ARef: TEncodingRefusal): string;
 
-/// <summary>PURE: the Yes / No / Cancel question offered for an encoding refusal (ASK_RAISE_FMT).</summary>
+/// <summary>PURE: the Yes / No / Cancel question offered for an encoding refusal (ASK_RAISE_FMT; ASK_RAISE_PAGE_FMT for an ANSI file).</summary>
 /// <param name="AUnitPas">The refused unit.</param>
 /// <param name="ARef">Its refusal.</param>
 /// <returns>The question text.</returns>
@@ -1460,6 +1462,7 @@ function EncodingRaiseQuestion(const AUnitPas: string; const ARef: TEncodingRefu
 begin
   Result:= Format(ASK_RAISE_FMT, [ExtractFileName(AUnitPas), ARef.CharsTotal, ExtractFileName(ARef.FileName), ARef.FileEncoding, sLineBreak,
     EncodingRefusalText(ARef), sLineBreak, ExtractFileName(ARef.FileName)]);
+  if ARef.FileEncoding = 'ansi' then Result:= Result + Format(ASK_RAISE_PAGE_FMT, [sLineBreak, TEncoding.ANSI.CodePage]);
 end;
 
 function LowerCandidates(const ABooks, AAsked: TArray<string>): TArray<TLowerCandidate>;

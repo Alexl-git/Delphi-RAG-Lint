@@ -97,7 +97,15 @@ points, at most 8, first line each). The dry run reports the same refusal.
 of the call or its `.dfm`, the only level is `utf8-bom`, anything else is exit
 `2`) stores that file as UTF-8 with a BOM in the same write transaction as the
 edits, also when every value would have fitted; the `.BCK<n>` backup applies as
-usual. In a text `.dfm` a string-literal value its encoding cannot hold is
+usual. Since 2.12 an ANSI file with letters outside ASCII needs its code page:
+`--raise-encoding "<path>=utf8-bom:1251"`. Without it the run ends with exit
+`2` before anything is written, because the file does not say its code page, and
+read in the page of this PC a file from another one would be stored with wrong
+letters for good. A file in plain ASCII or UTF-8 needs none. The page must have
+one byte a letter, or be the one of this PC. When the page is not that of this
+PC and an edit carries letters of the file (a caption in a block written again),
+the unit is refused: save that file as UTF-8 first.
+In a text `.dfm` a string-literal value its encoding cannot hold is
 written as Delphi `#codes` (`'Gr'#246'sse'`) and never refuses; a character it
 cannot hold OUTSIDE a string literal (an identifier: a class name, an enum or
 other bare-word value), where DFM syntax has no `#code`, refuses the unit as a

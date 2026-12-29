@@ -1361,9 +1361,10 @@ type
 /// when it reports progress_lines: an older engine rejects either flag.</remarks>
 function DepthArgs(ADepth: Integer; AProgress: Boolean): string;
 
-/// <summary>PURE: the --raise-encoding arguments of a convert-apply call (engine contract E2).</summary>
+/// <summary>The --raise-encoding arguments of a convert-apply call (engine contract E2). Reads each file that exists.</summary>
 /// <param name="AFiles">Full paths of the files (a unit's .pas / .dfm) to write as UTF-8 with BOM.</param>
-/// <returns>' --raise-encoding "&lt;path&gt;=utf8-bom"' per file, in order; '' for [].</returns>
+/// <returns>' --raise-encoding "&lt;path&gt;=utf8-bom"' per file, in order; '' for []. An ANSI file with letters outside ASCII gets
+/// '=utf8-bom:&lt;code page of this PC&gt;', which the question before showed: since 2.12 the engine asks for it.</returns>
 /// <remarks>The ONLY place the flag is spelled: utf8-bom is the only level the engine accepts
 /// in this slice. One flag per file; the engine exits 2 on a path that is not a file of the run.</remarks>
 function RaiseEncodingArgs(const AFiles: TArray<string>): string;
@@ -1743,10 +1744,20 @@ begin
 end;
 
 function RaiseEncodingArgs(const AFiles: TArray<string>): string;
+var
+  LDet: TDetectedText;
 begin
   Result:= '';
   for var LFile in AFiles do
-    Result:= Result + Format(' --raise-encoding "%s=utf8-bom"', [LFile]);  // dl:ok concat-in-loop@9fef -- REVIEWED 2026-10-26 one fragment per file the user agreed to raise (a handful), not a hot path
+  begin
+    var LPage: string:= '';
+    if TFile.Exists(LFile) then
+    begin
+      ReadTextDetect(LFile, LDet);
+      if LDet.Level = tlAscii8 then LPage:= ':' + IntToStr(TEncoding.ANSI.CodePage);
+    end;
+    Result:= Result + Format(' --raise-encoding "%s=utf8-bom%s"', [LFile, LPage]);  // dl:ok concat-in-loop@9fef -- REVIEWED 2026-10-26 one fragment per file the user agreed to raise (a handful), not a hot path
+  end;
 end;
 
 function ApplyArgs(const AUnitPas, ARulesFile, ADbArgs, AOnlyArgs, ARaiseArgs, ACastLibArgs: string): string;

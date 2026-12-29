@@ -765,6 +765,7 @@ function IsBinaryDfmFile(const ABytes: TBytes): Boolean;
 
 /// <summary>The bytes of a text file re-stored as UTF-8 with a BOM.</summary>
 /// <param name="ABytes">The file's raw bytes, decoded as TTextFileFormat.Decode does.</param>
+/// <param name="ACodePage">The code page of an ANSI file; 0 = that of this PC. Not asked for a file in UTF-8 or UTF-16.</param>
 /// <returns>BOM + the decoded text as UTF-8; the line breaks are kept as read.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -777,7 +778,7 @@ function IsBinaryDfmFile(const ABytes: TBytes): Boolean;
 /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RaiseBytesToUtf8Bom(const ABytes: TBytes): TBytes;
+function RaiseBytesToUtf8Bom(const ABytes: TBytes; ACodePage: Integer = 0): TBytes;
 
 /// <summary>TEST SEAM for an atomic multi-file write: raises before the AWriteNo-th write of one
 /// write transaction when DRAGLINT_TEST_FAIL_WRITE_AT names that number; inert otherwise.</summary>
@@ -1077,11 +1078,19 @@ begin
            ((Length(ABytes) >= Length(Signature)) and (TEncoding.ANSI.GetString(ABytes, 0, Length(Signature)) = Signature));
 end;
 
-function RaiseBytesToUtf8Bom(const ABytes: TBytes): TBytes;
+function RaiseBytesToUtf8Bom(const ABytes: TBytes; ACodePage: Integer = 0): TBytes;
 var
   Text: string;
 begin
-  TTextFileFormat.Decode(ABytes, Text);
+  if (TTextFileFormat.Decode(ABytes, Text).Encoding = TEncoding.ANSI) and (ACodePage > 0) then
+  begin
+    var Page: TEncoding:= TEncoding.GetEncoding(ACodePage);
+    try
+      Text:= Page.GetString(ABytes);
+    finally
+      Page.Free;
+    end;
+  end;
   Result:= TEncoding.UTF8.GetPreamble + TEncoding.UTF8.GetBytes(Text);
 end;
 

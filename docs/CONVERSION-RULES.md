@@ -806,7 +806,9 @@ not merged):
 * apply/1 refusal keys: `refusal_kind: "encoding_refused"` and
   `encoding_refused {file, file_encoding (ansi|utf8|utf8-bom|utf16-bom),
   raise_to "utf8-bom", chars_total, chars[{code, text, line}]}`.
-* `--raise-encoding "<path>=utf8-bom"` re-runs the unit with that file raised.
+* `--raise-encoding "<path>=utf8-bom"` re-runs the unit with that file raised;
+  an ANSI file with letters outside ASCII needs `=utf8-bom:<code page>` (2.12).
+  The Convert tab names the code page of the PC, which its question shows.
 * Characters outside ASCII in a text `.dfm` are written as `#`-codes.
 * Capability `convert_encoding_guard` (in `info --json`): without it the Convert
   tab does not offer the raise question.
