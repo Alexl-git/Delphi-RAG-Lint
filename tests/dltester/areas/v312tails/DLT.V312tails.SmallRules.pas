@@ -37,6 +37,9 @@ type
     /// <summary>Assigned takes no function (E2036): is-always-true writes the comparison with nil there, nil-comparison leaves the line. A field and
     /// a property get Assigned, which is the control.</summary>
     [Test] procedure Assigned_NeverAroundAFunction;
+    /// <summary>contains-before-remove reads the key once instead of twice: written as certain for a variable, a parameter, a field and a literal,
+    /// not for a property, whose getter may do something.</summary>
+    [Test] procedure Remove_PropertyKeyIsNotCertain;
   end;
 
 implementation
@@ -119,6 +122,24 @@ begin
   Assert.Contains(Text, '  if Other.Next <> nil then Exit;');
   Assert.Contains(Text, '  if Other.Find(1) = nil then Exit;');
   Assert.Contains(Text, '  if Assigned(Other.Thing) then Exit;', 'control: the property of another object');
+end;
+procedure TDLTV312tailsSmallRulesTest.Remove_PropertyKeyIsNotCertain;
+const
+  RULE = 'contains-before-remove';
+begin
+  var Path:= TPath.Combine(FWork, 'uKey.pas');
+  var Db:= TPath.Combine(FWork, 'key.sqlite');
+  TFile.WriteAllText(Path, string.Join(#13#10, ['unit uKey;', 'interface', 'uses', '  System.Generics.Collections;', 'type', '  TBox = class',
+    '  private', '    FN: Integer;', '    function GetNumber: Integer;', '    procedure Go(D: TDictionary<Integer, Integer>; X: Integer);',
+    '    property Number: Integer read GetNumber;', '  end;', 'implementation', 'function TBox.GetNumber: Integer;', 'begin', '  Inc(FN);',
+    '  Result:= FN;', 'end;', 'procedure TBox.Go(D: TDictionary<Integer, Integer>; X: Integer);', 'var', '  L: Integer;', 'begin', '  L:= X;',
+    '  if D.ContainsKey(Number) then D.Remove(Number);', '  if D.ContainsKey(X) then D.Remove(X);', '  if D.ContainsKey(L) then D.Remove(L);',
+    '  if D.ContainsKey(FN) then D.Remove(FN);', '  if D.ContainsKey(7) then D.Remove(7);', 'end;', 'end.', '']), TEncoding.ASCII);
+  TDLEngine.Run(['index', FWork, '--db', Db, '--library-db', 'none'], FWork);
+  TDLEngine.Run(['lint', Path, '--db', Db, '--rule', RULE, '--enable', RULE, '--fix', '--apply', '--no-compile-gate', '--library-db', 'none'], FWork);
+  var Text:= TFile.ReadAllText(Path);
+  Assert.Contains(Text, '  if D.ContainsKey(Number) then D.Remove(Number);');
+  for var Key in ['X', 'L', 'FN', '7'] do Assert.Contains(Text, #10'  D.Remove(' + Key + ');', 'control');
 end;
 initialization
   TDUnitX.RegisterTestFixture(TDLTV312tailsSmallRulesTest);

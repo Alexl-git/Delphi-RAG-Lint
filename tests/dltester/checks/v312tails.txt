@@ -45,3 +45,4 @@ TDLTV312tailsSmallRulesTest.LockedScript_CostsOnlyItself
 	.OldComment
 	.OldCommentBetween
 	.TwoAssignments
+TDLTV312tailsSmallRulesTest.Remove_PropertyKeyIsNotCertain

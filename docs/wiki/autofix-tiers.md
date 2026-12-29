@@ -59,6 +59,9 @@ When two certain fixes rewrite the same code, one run writes one of them and the
 Since 2.12 no fix writes `Assigned(..)` around the call of a function, which does not compile (E2036): `is-always-true` writes `(Next <> nil)`
 there, and `nil-comparison` leaves the line as it is.
 
+`contains-before-remove` reads the key once instead of twice. Since 2.12 it is certain only for a key that is a literal, a variable, a parameter, a
+field or a constant. For a property, whose getter may do something, it is a possible fix.
+
 ## A fix that needs a unit (2.12)
 `InRange` wants `System.Math`, so the fix also adds the unit to the uses clause of the implementation section, or of the interface section when
 it is needed there. A unit, program or library without any uses clause gets one: below `implementation`, or below the heading of the program.

@@ -1460,8 +1460,12 @@ begin
   begin
     N:= NodeOfFinding(AProof, AFinding, 'if');
     if N.IsNull then Exit(False);
-    N:= N.ChildByField('condition').ChildByField('entity');
-    Exit((not N.IsNull) and AProof.Storage(N.ChildByField('lhs'), Ty));
+    N:= N.ChildByField('condition');
+    if N.ChildByField('entity').IsNull or (N.ChildByField('args').NamedChildCount <> 1) then Exit(False);
+    { the key is read once instead of twice: a property may run code }
+    var Key: TTSNode:= N.ChildByField('args').NamedChild(0);
+    if (Key.NodeType = 'identifier') and not AProof.Storage(Key, Ty, True) then Exit(False);
+    Exit(AProof.Storage(N.ChildByField('entity').ChildByField('lhs'), Ty));
   end;
   if Id = 'deprecated-rtl-function' then
   begin
