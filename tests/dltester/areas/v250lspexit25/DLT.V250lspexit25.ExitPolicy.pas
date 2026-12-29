@@ -49,7 +49,8 @@ const
   OneSecond = 1 / 86400;
   CrashCode = Cardinal($C0000005);
   ProcessDefaultHardErrorMode = 12;
-  ChildHardMode = 0; { ProcessDefaultHardErrorMode reads 1 (hard errors shown) for a child with error mode 0 and 0 for SEM_FAILCRITICALERRORS, i.e. inverted }
+  { 2.12: every child also gets SEM_NOOPENFILEERRORBOX (DRagLint.Core.JobObject); no SEM_NOGPFAULTERRORBOX, so a crash is still reported }
+  ChildHardMode = SEM_NOOPENFILEERRORBOX; { ProcessDefaultHardErrorMode reads 1 (hard errors shown) for a child with error mode 0 and 0 for SEM_FAILCRITICALERRORS, i.e. inverted }
   PROCESS_QUERY_LIMITED_INFORMATION = $1000;
 
 function QueryFullProcessImageName(pProcess: THandle; pFlags: DWORD; pName: PChar; var pSize: DWORD): BOOL; stdcall;
