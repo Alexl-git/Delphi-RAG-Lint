@@ -102,7 +102,7 @@ type
   TCheck = class
   strict private
     FCtx: TV151ProjectCtx;
-    FHold: IVisualRunHold;  // dl:ok field-could-be-local@bdae -- REVIEWED 2026-12-27 INT30: the interface reference keeps the shared run alive as long as the check uses it
+    FHold: IVisualRunHold;
     FRun: TVisualRun; { of FHold }
     FFindings: TList<TLintFinding>;
     FChanges: TVisualChanges;

@@ -8,7 +8,9 @@ unit DRagLint.V156.OOB1.Support;
   outside any routine body (property accessor, initialization), a second routine, a second file,
   a first reference that reads (a cache), a qualified access of the same name elsewhere in the
   file (another class of the unit may reach the private field), an attribute on the field, an
-  anonymous method in the routine, a published or non-private field.
+  anonymous method in the routine, a published or non-private field, a type that counts references
+  (an interface: the field keeps its object alive after the routine) unless the routine ends by
+  setting the field to nil.
 
   repeated-string-literal (G-25): the same string literal of 9 or more characters typed at 5 or
   more sites of the project (kind `literal` of source `pas`; units whose file name holds `test`
@@ -35,6 +37,7 @@ type
   public
     /// <summary>Private fields of one file that live inside a single routine.</summary>
     /// <param name="AStore">Project index; nil returns nil.</param>
+    /// <param name="ALibStore">Platform library index, for the type of a field; nil = none.</param>
     /// <param name="AFileId">files.id of APath in AStore; 0 returns nil.</param>
     /// <param name="APath">The file path stamped on each finding.</param>
     /// <param name="ARuleId">Rule id to stamp on each finding.</param>
@@ -56,7 +59,7 @@ type
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.HasAttributes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    class function FieldsCouldBeLocal(const AStore: ISymbolStore; AFileId: Int64;
+    class function FieldsCouldBeLocal(const AStore, ALibStore: ISymbolStore; AFileId: Int64;
       const APath, ARuleId: string): TArray<TLintFinding>; static;
     /// <summary>String literals typed at 5 or more sites of the project.</summary>
     /// <param name="AStore">Project index; nil returns nil.</param>
@@ -95,6 +98,7 @@ uses
   , System.StrUtils
   , System.Math
   , DRagLint.Diagnostics.TestUnits
+  , DRagLint.V312.KeepsAlive
   ;
 
 const
@@ -190,7 +194,60 @@ begin
   end;
 end;
 
-class function TOOB1Checks.FieldsCouldBeLocal(const AStore: ISymbolStore; AFileId: Int64;
+{ The routine gives the field up itself: its last reference is an unconditional `Field:= nil`. }
+function EndsGivenUp(const ALines: TArray<string>; AFromLine: Integer; const ARefs: TList<TReference>): Boolean;
+begin
+  var Last: TReference:= ARefs[0];
+  for var R: TReference in ARefs do
+    if (R.StartLine > Last.StartLine) or ((R.StartLine = Last.StartLine) and (R.StartCol > Last.StartCol)) then Last:= R;
+  Result:= (Last.Kind = 'write') and InRange(Last.StartLine, 1, Length(ALines))
+    and TRegEx.IsMatch(Copy(ALines[Last.StartLine - 1], Last.StartCol, MaxInt), '^\w+\s*:=\s*nil\b', [roIgnoreCase])
+    and WriteIsUnconditional(ALines, AFromLine, Last.StartLine, Last.StartCol);
+end;
+
+{ The address of the field, or of a part of it, is taken: what gets it may use it after the routine has ended. }
+function AddressTaken(const ALines: TArray<string>; const ARefs: TList<TReference>): Boolean;
+begin
+  for var R: TReference in ARefs do
+    if InRange(R.StartLine, 1, Length(ALines)) and Copy(ALines[R.StartLine - 1], 1, R.StartCol - 1).TrimRight.EndsWith('@') then
+      Exit(True);
+  Result:= False;
+end;
+
+type
+  { Where the references of one field stand }
+  TFieldUse = record
+    { the routine that holds them all; 0 = more than one, or outside a routine }
+    Routine: Int64;
+    FirstLine, FirstCol: Integer;
+    FirstKind: string;
+    ReadCount: Integer;
+  end;
+
+function UseOf(const ARefs: TList<TReference>): TFieldUse;
+begin
+  Result:= Default(TFieldUse);
+  Result.FirstLine:= MaxInt;
+  Result.FirstCol := MaxInt;
+  for var R: TReference in ARefs do
+  begin
+    if (R.EnclosingSymbolId = 0) or ((Result.Routine <> 0) and (R.EnclosingSymbolId <> Result.Routine)) then
+    begin
+      Result.Routine:= 0;
+      Exit;
+    end;
+    Result.Routine:= R.EnclosingSymbolId;
+    if R.Kind <> 'write' then Inc(Result.ReadCount);
+    if (R.StartLine < Result.FirstLine) or ((R.StartLine = Result.FirstLine) and (R.StartCol < Result.FirstCol)) then
+    begin
+      Result.FirstLine:= R.StartLine;
+      Result.FirstCol := R.StartCol;
+      Result.FirstKind:= R.Kind;
+    end;
+  end;
+end;
+
+class function TOOB1Checks.FieldsCouldBeLocal(const AStore, ALibStore: ISymbolStore; AFileId: Int64;
   const APath, ARuleId: string): TArray<TLintFinding>;
 begin
   Result:= nil;
@@ -227,36 +284,13 @@ begin
       var Cls: TSymbol;
       if not ById.TryGetValue(Fld.ParentId, Cls) or (Cls.Kind <> skClass) then Continue;
       if Attr.ContainsKey(Fld.Id) or Elsewhere.ContainsKey(LowerCase(Fld.Name)) then Continue;
-      var Routine: Int64:= 0;
-      var FirstLine: Integer:= MaxInt;
-      var FirstCol: Integer:= MaxInt;
-      var FirstKind: string:= '';
-      var Count: Integer:= 0;
-      var ReadCount: Integer:= 0;
-      var Ok: Boolean:= True;
       var FieldRefs: TList<TReference>;
       if not RefsOf.TryGetValue(Fld.Id, FieldRefs) then Continue;
-      for var R: TReference in FieldRefs do
-      begin
-        Inc(Count);
-        if R.Kind <> 'write' then Inc(ReadCount);
-        if (R.EnclosingSymbolId = 0) or ((Routine <> 0) and (R.EnclosingSymbolId <> Routine)) then
-        begin
-          Ok:= False;
-          Break;
-        end;
-        Routine:= R.EnclosingSymbolId;
-        if (R.StartLine < FirstLine) or ((R.StartLine = FirstLine) and (R.StartCol < FirstCol)) then
-        begin
-          FirstLine:= R.StartLine;
-          FirstCol:= R.StartCol;
-          FirstKind:= R.Kind;
-        end;
-      end;
+      var Use: TFieldUse:= UseOf(FieldRefs);
       { a field that is never read is a write-only field, not a local-in-waiting (v156 FP-1) }
-      if not Ok or (Count = 0) or (ReadCount = 0) or (FirstKind <> 'write') then Continue;
+      if (Use.Routine = 0) or (Use.ReadCount = 0) or (Use.FirstKind <> 'write') then Continue;
       var Rtn: TSymbol;
-      if not ById.TryGetValue(Routine, Rtn) then Continue;
+      if not ById.TryGetValue(Use.Routine, Rtn) then Continue;
       var ToLine: Integer:= Rtn.ImplEndLine;
       if ToLine < Rtn.ImplStartLine then ToLine:= Rtn.EndLine;
       if not LinesTried then
@@ -274,8 +308,10 @@ begin
       { X := X + 1 reads before it writes; a conditional first write may leave state from an earlier call (v156 FP-1) }
       var ReadsOnFirstLine: Boolean:= False;
       for var R: TReference in FieldRefs do
-        if (R.Kind <> 'write') and (R.StartLine = FirstLine) then ReadsOnFirstLine:= True;
-      if ReadsOnFirstLine or not WriteIsUnconditional(Lines, Rtn.ImplStartLine, FirstLine, FirstCol) then Continue;
+        if (R.Kind <> 'write') and (R.StartLine = Use.FirstLine) then ReadsOnFirstLine:= True;
+      if ReadsOnFirstLine or not WriteIsUnconditional(Lines, Rtn.ImplStartLine, Use.FirstLine, Use.FirstCol) then Continue;
+      if AddressTaken(Lines, FieldRefs) then Continue;
+      if KeepsAlive(AStore, ALibStore, AFileId, Fld.Signature) and not EndsGivenUp(Lines, Rtn.ImplStartLine, FieldRefs) then Continue;
       var F: TLintFinding:= Default(TLintFinding);
       F.RuleId    := ARuleId;
       F.Severity  := 'hint';

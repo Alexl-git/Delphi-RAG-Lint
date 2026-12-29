@@ -137,7 +137,7 @@ begin
   Result:= nil;
   if not ACtx.Wants(RULE_FIELD_COULD_BE_LOCAL) then Exit;
   if not (SameText(ACtx.NarrowRule, RULE_FIELD_COULD_BE_LOCAL) or ACtx.Cfg.IsEnabled(RULE_FIELD_COULD_BE_LOCAL)) then Exit;
-  Result:= TOOB1Checks.FieldsCouldBeLocal(ACtx.Store, ACtx.FileId, ACtx.Path, RULE_FIELD_COULD_BE_LOCAL);
+  Result:= TOOB1Checks.FieldsCouldBeLocal(ACtx.Store, ACtx.LibStore, ACtx.FileId, ACtx.Path, RULE_FIELD_COULD_BE_LOCAL);
 end;
 
 class function TV156OOB1Rules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@4420 -- REVIEWED LINTFIX-B 2026-11-27: fixed TV151 frame hook signature; this lane has no rule on that hook
