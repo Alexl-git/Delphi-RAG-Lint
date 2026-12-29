@@ -124,6 +124,9 @@ type
     /// <summary>The word of the `default` clause, from the nearest class that has one: True, alTop, 0; '' when no class of
     /// the chain has the clause or its source is gone.</summary>
     DefaultText: string;
+    /// <summary>The declaration has a `stored` clause, so a missing line can also mean that the value comes from the parent, an action or code. Only
+    /// for a property with a DefaultText, and only when NewDfmClassChains was asked for it.</summary>
+    StoredElsewhere: Boolean;
   end;
 
   /// <summary>One class a name of a form file can mean, with its ancestors.</summary>
@@ -161,8 +164,9 @@ type
 /// <param name="ALibStore">The platform library index; nil leaves the library classes unknown.</param>
 /// <param name="ASubObjects">Published object properties whose own published properties are listed too, each after the one
 /// it is part of: Properties, Properties.Alignment.</param>
+/// <param name="AAskStored">True fills TDfmPublished.StoredElsewhere.</param>
 /// <returns>The reader.</returns>
-function NewDfmClassChains(const AStore, ALibStore: ISymbolStore; const ASubObjects: TArray<string>): IDfmClassChains;
+function NewDfmClassChains(const AStore, ALibStore: ISymbolStore; const ASubObjects: TArray<string>; AAskStored: Boolean = False): IDfmClassChains;
 
 implementation
 
@@ -267,6 +271,8 @@ type
     function Candidates(const AName: string; const AUnits: TArray<string>): TArray<TClassNode>;
     { The word of the nearest `default` clause of a property; '' when there is none. }
     function DefaultOf(ANode: TClassNode; const AName: string): string;
+    { The nearest `stored` clause of a property names a function or field, or is False. }
+    function IsStoredByCode(ANode: TClassNode; const AName: string): Boolean;
     class function ChainKnown(ANode: TClassNode): Boolean; static;
     class function Declares(ANode: TClassNode; const AName: string): Boolean; static;
     class function Streams(ANode: TClassNode; const AName: string): Boolean; static;
@@ -755,6 +761,23 @@ begin
     ANode:= ANode.Parent;
   end;
   Result:= '';
+end;
+
+function TDfmClasses.IsStoredByCode(ANode: TClassNode; const AName: string): Boolean;
+const
+  CLAUSE = '(?i)\bproperty\s+%s\b[^;]*?\bstored\s+(\w+)';
+begin
+  while ANode <> nil do
+  begin
+    for var P: TSymbol in ANode.Props do
+      if SameText(P.Name, AName) then
+      begin
+        var M: TMatch:= TRegEx.Match(string.Join(' ', SourceOf(ANode.Store, P)), Format(CLAUSE, [AName]));
+        if M.Success then Exit(not SameText(M.Groups[1].Value, 'True'));
+      end;
+    ANode:= ANode.Parent;
+  end;
+  Result:= False;
 end;
 
 class function TDfmClasses.ChainKnown(ANode: TClassNode): Boolean;
@@ -1296,19 +1319,21 @@ type
     FStore  : ISymbolStore;
     FClasses: TDfmClasses;
     FSubs   : TArray<string>;
+    FAskStored: Boolean;
     FChains : TDictionary<TClassNode, TDfmClassChain>;
     FUnits  : TDictionary<string, TArray<string>>;
     procedure AddPublished(ANode: TClassNode; const APrefix: string; AInto: TList<TDfmPublished>);
     function ChainOf(ANode: TClassNode): TDfmClassChain;
   public
-    constructor Create(const AStore, ALibStore: ISymbolStore; const ASubObjects: TArray<string>);
+    constructor Create(const AStore, ALibStore: ISymbolStore; const ASubObjects: TArray<string>; AAskStored: Boolean);
     destructor Destroy; override;
     function ChainsOf(const AClass, AFormPath: string): TArray<TDfmClassChain>;
   end;
 
-constructor TDfmClassChains.Create(const AStore, ALibStore: ISymbolStore; const ASubObjects: TArray<string>);
+constructor TDfmClassChains.Create(const AStore, ALibStore: ISymbolStore; const ASubObjects: TArray<string>; AAskStored: Boolean);
 begin
   inherited Create;
+  FAskStored:= AAskStored;
   FStore  := AStore;
   FSubs   := ASubObjects;
   FClasses:= TDfmClasses.Create(AStore, ALibStore);
@@ -1345,6 +1370,7 @@ begin
         var Row: TDfmPublished;
         Row.Path:= APrefix + P.Name;
         Row.DefaultText:= FClasses.DefaultOf(ANode, P.Name);
+        Row.StoredElsewhere:= FAskStored and (Row.DefaultText <> '') and FClasses.IsStoredByCode(ANode, P.Name);
         AInto.Add(Row);
         if not MatchText(Row.Path, FSubs) then Continue;
         var Sub: TTypeInfoRow:= FClasses.TypeOfProperty(Owner, P.Name);
@@ -1398,9 +1424,9 @@ begin
   for var Node: TClassNode in FClasses.Candidates(Trim(AClass), Visible) do Result:= Result + [ChainOf(Node)];
 end;
 
-function NewDfmClassChains(const AStore, ALibStore: ISymbolStore; const ASubObjects: TArray<string>): IDfmClassChains;
+function NewDfmClassChains(const AStore, ALibStore: ISymbolStore; const ASubObjects: TArray<string>; AAskStored: Boolean): IDfmClassChains;
 begin
-  Result:= TDfmClassChains.Create(AStore, ALibStore, ASubObjects);
+  Result:= TDfmClassChains.Create(AStore, ALibStore, ASubObjects, AAskStored);
 end;
 
 end.

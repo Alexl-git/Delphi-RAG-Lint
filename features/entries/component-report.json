@@ -11,7 +11,7 @@
     "what": "`drag-lint component-report --project <x.dproj>` lists the component classes on the forms: how many components, in how many forms, which properties the form files set and how often, which events are wired, and what the code sets, reads and creates. `--fit <class>` compares the used properties with another class.",
     "when": "Use it before you replace a component or a library, to see how much is really used and what the new class cannot take over.",
     "example": "```text\ndrag-lint component-report --project App.dpr --class TSpeedButton --fit cxButtons.TcxButton\n```\n\nlists the properties and events that the forms and the code of App use on TSpeedButton, and which of them TcxButton does not have. Exit code 1 means that something does not fit.",
-    "flags": "Give `--project` (a .dproj, .dpr or .dpk), `--db <index>` or `--root <folder>`. `--class A,B` limits the classes; `--by-library` and `--by-unit` group them; `--units` lists units of the uses clauses that give no component and no type; `--places` adds every place; `--html --output <file>` writes one page with links to the source; `--json` is for scripts."
+    "flags": "Give `--project` (a .dproj, .dpr or .dpk), `--db <index>` or `--root <folder>`. `--class A,B` limits the classes and shows the values of their properties; `--by-library` and `--by-unit` group them; `--units` lists units of the uses clauses that give no component and no type; `--places` adds every place; `--html --output <file>` writes one page with links to the source; `--json` is for scripts."
   },
   "wikiPage": "component-report",
   "surfaces": [
@@ -48,7 +48,7 @@
         {
           "name": "--class",
           "arg": "<A,B>",
-          "summary": "only these classes, with all their properties."
+          "summary": "only these classes, with all their properties, the values and how many components do not set them."
         },
         {
           "name": "--by-library",
