@@ -1524,6 +1524,11 @@ begin
     begin
       Result:= Default(TKeptAnswer);
       for var D in TDocFactsBuilder.MineRaisesDetailed(ALib, ACand) do Result.Names:= Result.Names + [D.ExcClass];
+      { 2.13: TFileStream.Create raises through a helper of its own: RaiseError(EFCreateError) }
+      var Lines: TArray<string>:= FileLinesCached(ALib.GetFilePath(if ACand.ImplFileId > 0 then ACand.ImplFileId else ACand.FileId));
+      for var L: Integer:= ACand.ImplStartLine to Min(ACand.ImplEndLine, Length(Lines)) do
+        for var M: TMatch in TRegEx.Matches(Lines[L - 1], '\b\w*(?:Raise|Error)\w*\s*\(\s*(E[A-Z]\w+)\s*[,)]') do
+          Result.Names:= Result.Names + [M.Groups[1].Value];
     end).Names;
 end;
 
@@ -2295,7 +2300,9 @@ begin
       // FIXABLE: the engine's own facts block carries the marker, so a
       // regenerating `--fix` satisfies this mechanically -- unlike the
       // <returns> demand it replaces, which nothing could satisfy.
-      if IsCtor and (not ContainsText(ADoc.RawBlock, 'constructor')) then
+      // 2.13: a summary that opens with "Creates ..." has said it as well.
+      if IsCtor and (not ContainsText(ADoc.RawBlock, 'constructor'))
+        and not TRegEx.IsMatch(ADoc.RawBlock, '<summary>[\s/]*(?:Creates?|Constructs?|Initiali[sz]es?|Builds?|Instantiates?)\b', [roIgnoreCase]) then
         Findings.Add(MakeFinding(ddConstructorNotMarked,
           'constructor documentation does not identify it as a constructor', True, DocLine));
 

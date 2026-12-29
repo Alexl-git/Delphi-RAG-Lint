@@ -9500,6 +9500,8 @@ begin
         Owns := AStore.FlowOracles.Owns;
         var Sight: string;
         Syms := CalleesInReach(AStore, AFileId, ACalleeName, Sight);
+        { 2.13: Writeln(List.Count) hands on a number: these routines of the RTL take numbers and text, never an object }
+        if (Length(Syms) = 0) and MatchText(ACalleeName, ['Write', 'Writeln', 'IntToStr', 'SetLength', 'Inc', 'Dec']) then Exit(False);
         Key := ACalleeName + '#' + IntToStr(AArgIdx) + Sight;
         if OracleHit(Owns, Key, Cached, Verifying) then Exit(Cached);
         if not Verifying then Miss := True;

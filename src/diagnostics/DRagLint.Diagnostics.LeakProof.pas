@@ -464,7 +464,9 @@ begin
   var Own: TSymbol := ClassInReach(FStore, Bare, FFileId);
   if (Own.Id > 0) and not IsMeant(FStore, Own) then Own.Id := 0;
   if (Own.Id > 0) and (Own.Kind = skClass) then Result := [ChainFrom(FStore, Own)]
-  else if (Own.Id <= 0) and Assigned(FLibStore) then
+  else if (Own.Id <= 0) and Assigned(FLibStore) and ((Arity = 0) or (TKnownClasses.Find(FStore, FFileId, Bare, Arity) = '')) then
+    { 2.13: a generic container of the RTL is taken from the table below: its source hands Self to the enumerators and helpers
+      it makes, and the reading of the library then left TList<T> undecided although TStringList was proved }
     for var Sym: TSymbol in FLibStore.FindSymbolsByExactName(Bare) do
       if (Sym.Kind in [skClass, skRecord, skInterface]) and not Sym.IsHelper and IsReadable(Sym) and IsMeant(FLibStore, Sym) then
       begin
