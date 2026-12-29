@@ -48,7 +48,7 @@ function RunBookmarksStrip(const pIn, pOut, pName: string; pApply, pJson: Boolea
 /// The sidecar is never deleted.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Bookmarks.EditFromJson, DRagLint.CLI.Bookmarks.Fail, DRagLint.CLI.Bookmarks.ReadRaw, DRagLint.CLI.Bookmarks.Sha256Of, DRagLint.CLI.Bookmarks.WriteRaw, DRagLint.Core.Encoding.TSourceFile.ReadUserText, DRagLint.Lint.Bookmarks.TBookmarks.Restore, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0 (+11 more)</para>
+/// <para>Calls: DRagLint.CLI.Bookmarks.EditFromJson, DRagLint.CLI.Bookmarks.Fail, DRagLint.CLI.Bookmarks.ReadRaw, DRagLint.CLI.Bookmarks.Sha256Of, DRagLint.CLI.Bookmarks.WriteRaw, DRagLint.Core.Encoding.TSourceFile.ReadUserText, DRagLint.Lint.Bookmarks.TBookmarks.Restore, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0 (+12 more)</para>
 /// <para>Returns: EXIT_USAGE; EXIT_NOT_FOUND; if NUnplaced &gt; 0 then EXIT_UNPLACED</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 106 lines (full implementation)</para>
 /// <para>Touches: file system</para>

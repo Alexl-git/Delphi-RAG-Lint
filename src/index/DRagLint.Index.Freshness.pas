@@ -82,8 +82,9 @@ type
   /// <summary>What one freshness sweep found.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.Common.pas) ?, [drag-lint]declaration (DRagLint.Index.Freshness.pas) ?, [drag-lint]DRagLint.Charts.AskVerb.ProbeDb (DRagLint.Charts.AskVerb.pas) ?, [drag-lint]DRagLint.Charts.AskVerb.TAskRun.CheckFreshness (DRagLint.Charts.AskVerb.pas) ?, [drag-lint]DRagLint.Charts.Producer.Delphi.Freshness (DRagLint.Charts.Producer.Delphi.pas) ?, [drag-lint]DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.Common.EndCliRunState (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas) ?, [drag-lint]DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Index.Freshness.FreshnessNote (DRagLint.Index.Freshness.pas) ?, [drag-lint]DRagLint.Index.Freshness.ProbeIndexFreshness (DRagLint.Index.Freshness.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.NoteFor (DRagLint.MCP.Server.pas) ?</para>
-  /// <para>Used in units: DRagLint.Charts.AskVerb, DRagLint.Charts.Producer.Delphi, DRagLint.CLI, DRagLint.CLI.Common, DRagLint.Index.Freshness, DRagLint.MCP.Server</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.Common.pas) ?, [drag-lint]declaration (DRagLint.CLI.RenewHint.pas) ?, [drag-lint]declaration (DRagLint.Index.Freshness.pas) ?, [drag-lint]DRagLint.Charts.AskVerb.ProbeDb (DRagLint.Charts.AskVerb.pas) ?, [drag-lint]DRagLint.Charts.AskVerb.TAskRun.CheckFreshness (DRagLint.Charts.AskVerb.pas) ?, [drag-lint]DRagLint.Charts.Producer.Delphi.Freshness (DRagLint.Charts.Producer.Delphi.pas) ?, [drag-lint]DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.Common.EndCliRunState (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas) ?, [drag-lint]DRagLint.CLI.OtherVerbs.ComputeInfoIndexVerdict (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.CLI.RenewHint.StaleIndexNote (DRagLint.CLI.RenewHint.pas) ?, [drag-lint]DRagLint.CLI.StaleReindex.ProbeProjectIndex (DRagLint.CLI.StaleReindex.pas) ?,
+  /// [drag-lint]DRagLint.Index.Freshness.FreshnessNote (DRagLint.Index.Freshness.pas) ?, [drag-lint]DRagLint.Index.Freshness.ProbeIndexFreshness (DRagLint.Index.Freshness.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.NoteFor (DRagLint.MCP.Server.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.Charts.AskVerb, [drag-lint]DRagLint.Charts.Producer.Delphi, [drag-lint]DRagLint.CLI.Common, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.CLI.RenewHint, [drag-lint]DRagLint.CLI.StaleReindex, [drag-lint]DRagLint.Index.Freshness, [drag-lint]DRagLint.MCP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFreshnessReport = record
@@ -118,7 +119,7 @@ type
 /// counts as Missing, on the principle that a freshness check must not be able
 /// to break the command it is advising.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.AskVerb.ProbeDb (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Compare.IndexFactFor (DRagLint.Charts.Compare.pas), DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas) (+5 more)</para>
+/// <para>Called from: DRagLint.Charts.AskVerb.ProbeDb (DRagLint.Charts.AskVerb.pas), DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.CLI.OtherVerbs.ComputeInfoIndexVerdict (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.StaleReindex.ProbeProjectIndex (DRagLint.CLI.StaleReindex.pas) (+8 more)</para>
 /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Index.Freshness.SweepStampStates</para>
 /// <para>Returns: Default(TFreshnessReport)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps"/>
@@ -147,10 +148,9 @@ function ProbeIndexFreshness(const AStore: ISymbolStore;
 /// nobody reads. The verdict is still fvUnknown in the record for any caller
 /// that wants to render it; only this convenience line stays quiet.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.MCP.Server.TMCPServer.NoteFor (DRagLint.MCP.Server.pas)</para>
+/// <para>Called from: DRagLint.CLI.RenewHint.StaleIndexNote (DRagLint.CLI.RenewHint.pas)</para>
 /// <para>Calls: System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
 /// <para>Returns: ''</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="System.SysUtils.Format"/>
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
@@ -172,7 +172,7 @@ function FreshnessNote(const AReport: TFreshnessReport; const ADbPath: string): 
 /// fresh checks GetMetaValue(INDEXED_AT_KEY) itself, as RefreshOwner does.</para>
 /// <para>One query plus one stat per row. Store errors propagate.</para>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CountStaleFilesWithoutCallEdges (DRagLint.CLI.pas), DRagLint.CLI.StaleFactSources (DRagLint.CLI.pas), DRagLint.Doc.Batch.DocFilesDisagreeingWithSource (DRagLint.Doc.Batch.pas), DRagLint.Lint.DocRules.StaleCalleeReads (DRagLint.Lint.DocRules.pas), DRagLint.Refactor.MultiProjectRename.StaleEvidence (DRagLint.Refactor.MultiProjectRename.pas)</para>
+/// <para>Called from: DRagLint.CLI.CodeList.ReadAnswer (DRagLint.CLI.CodeList.pas), DRagLint.CLI.DocCoverage.Measure (DRagLint.CLI.DocCoverage.pas), DRagLint.CLI.DocVerbs.StaleFactSources (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.LintRun.CountStaleFilesWithoutCallEdges (DRagLint.CLI.LintRun.pas), DRagLint.Doc.Batch.DocFilesDisagreeingWithSource (DRagLint.Doc.Batch.pas) (+5 more)</para>
 /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps, DRagLint.Index.Freshness.SweepStampStates</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps"/>
 /// <seealso cref="DRagLint.Index.Freshness.SweepStampStates"/>

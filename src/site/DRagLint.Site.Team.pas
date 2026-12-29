@@ -69,7 +69,7 @@ implementation
 uses
   DRagLint.Core.DirWalk,
   System.Classes, System.IOUtils, System.StrUtils, System.Math, System.Generics.Collections, System.Generics.Defaults,
-  DRagLint.Report.TeamBundle, DRagLint.Site.Html;  // dl:ok uses-global-census@d684 -- REVIEWED 2026-12-20 the extension belongs to the bundle format
+  DRagLint.Report.TeamBundle, DRagLint.Site.Html;
 
 const
   LF = #10;

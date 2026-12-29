@@ -86,7 +86,7 @@ type
 /// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.Create</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Explorer.Page.AddGuide (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.AddHeader (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.AddPlainList (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.ExplorerPageHtml (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.SummaryText (DRagLint.Explorer.Page.pas) (+114 more)</para>
+/// <para>Called from: DRagLint.Explorer.Page.AddGuide (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.AddHeader (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.AddPlainList (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.ExplorerPageHtml (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.SummaryText (DRagLint.Explorer.Page.pas) (+118 more)</para>
 /// <para>Calls: System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 33 lines (full implementation)</para>

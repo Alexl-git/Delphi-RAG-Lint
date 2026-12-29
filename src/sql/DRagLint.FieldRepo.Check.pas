@@ -148,7 +148,7 @@ uses
   Data.DB,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.DatasetHome,
-  DRagLint.FieldRepo.CacheOrigin,  // dl:ok uses-global-census@2b21 -- REVIEWED 2026-12-20 LOOKUPCACHE: two pattern names of the unit that owns them
+  DRagLint.FieldRepo.CacheOrigin,
   DRagLint.FieldRepo.GridViewEvents,
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.FieldRepo.Kinds, // dl:unit DRagLint.FieldRepo.Kinds accepted -- fr_event_columns is the event column list the kinds unit owns; Check reads nothing else of it

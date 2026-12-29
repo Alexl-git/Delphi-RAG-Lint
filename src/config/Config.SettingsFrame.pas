@@ -117,13 +117,13 @@ type
     /// Not thread-safe; call from the main (UI) thread only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.MainForm.TMainForm.PopulateFrame (Config.MainForm.pas)</para>
-    /// <para>Calls: Config.SettingsFrame.TSettingsFrame.ProjectsIndexingStr, DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Project.Resolver.TProjectResolver.EnumRegistryPlatforms, IntToStr</para>
+    /// <para>Calls: Config.SettingsFrame.TSettingsFrame.ProjectsIndexingStr, DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Project.Resolver.TProjectResolver.EnumRegistryPlatforms, System.Classes.TStrings.Add, System.Classes.TStrings.Clear, System.Classes.TStrings.GetCount, System.Classes.TStrings.IndexOf, System.SysUtils.IntToStr/1</para>
     /// <para>Reads: cbProjectsIndexing, cbDefaultPlatform, edSizeGuardMB, edMaxJobs, edMaxParseFileKB, edEnginePath   Writes: FManifest, FLoading</para>
     /// <seealso cref="Config.SettingsFrame.TSettingsFrame.ProjectsIndexingStr"/>
     /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.Create"/>
     /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.EnumRegistryPlatforms"/>
-    /// <seealso cref="Config.SettingsFrame.TSettingsFrame.btnBrowseEngineClick"/>
-    /// <seealso cref="Config.SettingsFrame.TSettingsFrame.cbProjectsIndexingChange"/>
+    /// <seealso cref="System.Classes.TStrings.Add"/>
+    /// <seealso cref="System.Classes.TStrings.Clear"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure BindManifest(AManifest: PIndexManifest);
@@ -133,13 +133,13 @@ type
     /// Not thread-safe; call from the main (UI) thread only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.MainForm.TMainForm.btnSaveClick (Config.MainForm.pas), Config.MainForm.TMainForm.FormShow (Config.MainForm.pas), Config.SettingsFrame.TSettingsFrame.cbProjectsIndexingChange (Config.SettingsFrame.pas)</para>
-    /// <para>Calls: Config.SettingsFrame.TSettingsFrame.StrToProjectsIndexing, StrToIntDef, Trim</para>
+    /// <para>Calls: Config.SettingsFrame.TSettingsFrame.StrToProjectsIndexing, System.SysUtils.StrToIntDef, System.SysUtils.Trim</para>
     /// <para>Reads: FManifest, cbProjectsIndexing, cbDefaultPlatform, edSizeGuardMB, edMaxJobs, edMaxParseFileKB, edEnginePath</para>
     /// <seealso cref="Config.SettingsFrame.TSettingsFrame.StrToProjectsIndexing"/>
+    /// <seealso cref="System.SysUtils.StrToIntDef"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="Config.SettingsFrame.TSettingsFrame.BindManifest"/>
     /// <seealso cref="Config.SettingsFrame.TSettingsFrame.btnBrowseEngineClick"/>
-    /// <seealso cref="Config.SettingsFrame.TSettingsFrame.cbProjectsIndexingChange"/>
-    /// <seealso cref="Config.SettingsFrame.TSettingsFrame.ProjectsIndexingStr"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure FlushToManifest;

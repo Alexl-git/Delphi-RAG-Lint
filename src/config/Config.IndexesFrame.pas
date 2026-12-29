@@ -143,28 +143,28 @@ type
     /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.LoadSectionToControls, Default</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.LoadSectionToControls, Default, System.Classes.TStrings.Add</para>
     /// <para>Reads: FManifest, lbSections</para>
     /// <para>Handles: btnAddSection.OnClick</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.LoadSectionToControls"/>
+    /// <seealso cref="System.Classes.TStrings.Add"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddFolderClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure btnAddSectionClick(Sender: TObject);
     /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.LoadSectionToControls, Config.IndexesFrame.TIndexesFrame.SelectedSectionIndex, Config.IndexesFrame.TIndexesFrame.SetEditorEnabled</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.LoadSectionToControls, Config.IndexesFrame.TIndexesFrame.SelectedSectionIndex, Config.IndexesFrame.TIndexesFrame.SetEditorEnabled, System.Classes.TStrings.Delete</para>
     /// <para>Reads: FManifest, lbSections</para>
     /// <para>Handles: btnDelSection.OnClick</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.LoadSectionToControls"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.SelectedSectionIndex"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.SetEditorEnabled"/>
+    /// <seealso cref="System.Classes.TStrings.Delete"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure btnDelSectionClick(Sender: TObject);
@@ -236,42 +236,42 @@ type
     /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.SaveControlsToSection, Config.IndexesFrame.TIndexesFrame.SelectedSectionIndex, SelectDirectory</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.SaveControlsToSection, Config.IndexesFrame.TIndexesFrame.SelectedSectionIndex, SelectDirectory, System.Classes.TStrings.Add</para>
     /// <para>Reads: lbInclude</para>
     /// <para>Handles: btnAddFolder.OnClick</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.SaveControlsToSection"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.SelectedSectionIndex"/>
+    /// <seealso cref="System.Classes.TStrings.Add"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure btnAddFolderClick(Sender: TObject);
     /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.SaveControlsToSection, Config.IndexesFrame.TIndexesFrame.SelectedSectionIndex</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.SaveControlsToSection, Config.IndexesFrame.TIndexesFrame.SelectedSectionIndex, System.Classes.TStrings.Add</para>
     /// <para>Reads: FOpenDialog, lbInclude   Writes: FOpenDialog</para>
     /// <para>Handles: btnAddDproj.OnClick</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.SaveControlsToSection"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.SelectedSectionIndex"/>
+    /// <seealso cref="System.Classes.TStrings.Add"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddFolderClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure btnAddDprojClick(Sender: TObject);
     /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.SaveControlsToSection, Config.IndexesFrame.TIndexesFrame.SelectedSectionIndex</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.SaveControlsToSection, Config.IndexesFrame.TIndexesFrame.SelectedSectionIndex, System.Classes.TStrings.Delete</para>
     /// <para>Reads: lbInclude</para>
     /// <para>Handles: btnRemoveInclude.OnClick</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.SaveControlsToSection"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.SelectedSectionIndex"/>
+    /// <seealso cref="System.Classes.TStrings.Delete"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure btnRemoveIncludeClick(Sender: TObject);
@@ -358,14 +358,14 @@ type
     /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.RunEngine</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.RunEngine, System.Classes.TStrings.Add, System.Classes.TStrings.Get</para>
     /// <para>Reads: pcBottom, tsBuildLog, lbSections, mLog, FConfigPath</para>
     /// <para>Handles: btnBuildSelected.OnClick</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.RunEngine"/>
+    /// <seealso cref="System.Classes.TStrings.Add"/>
+    /// <seealso cref="System.Classes.TStrings.Get"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddFolderClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure btnBuildSelectedClick(Sender: TObject);
@@ -417,15 +417,15 @@ type
     /// <param name="DefaultDraw"><!-- drag-lint:auto type -->var Boolean</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.CovKindColor, Config.IndexesFrame.TIndexesFrame.NodeCovIdx</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.CovKindColor, Config.IndexesFrame.TIndexesFrame.NodeCovIdx, System.Generics.Collections.TList.GetItem</para>
     /// <para>Reads: FCoverageItems</para>
     /// <para>Handles: tvCoverage.OnCustomDrawItem</para>
     /// <para>Mutates: DefaultDraw (var)</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.CovKindColor"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.NodeCovIdx"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure tvCoverageCustomDrawItem(Sender: TCustomTreeView;
@@ -435,15 +435,15 @@ type
     /// <param name="AllowExpansion"><!-- drag-lint:auto type -->var Boolean</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.NodeCovIdx, Config.IndexesFrame.TIndexesFrame.PopulateCoverageChildren</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.NodeCovIdx, Config.IndexesFrame.TIndexesFrame.PopulateCoverageChildren, System.Generics.Collections.TList.GetItem</para>
     /// <para>Reads: FCoverageItems, tvCoverage</para>
     /// <para>Handles: tvCoverage.OnExpanding</para>
     /// <para>Mutates: AllowExpansion (var)</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.NodeCovIdx"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.PopulateCoverageChildren"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure tvCoverageExpanding(Sender: TObject; Node: TTreeNode;
@@ -480,12 +480,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.SaveControlsToSection (Config.IndexesFrame.pas)</para>
-    /// <para>Calls: Trim</para>
+    /// <para>Calls: System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
+    /// <seealso cref="System.SysUtils.Trim"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddFolderClick"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddSectionClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SplitSemicolon(const S: string): TArray<string>;
@@ -512,7 +512,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.CovAssignToSectionClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.CovNewDbFromFolderClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.pmCoveragePopup (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.tvCoverageCustomDrawItem (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.tvCoverageExpanding (Config.IndexesFrame.pas)</para>
     /// <para>Calls: Integer</para>
-    /// <para>Returns: -1; Integer(ANode.Data) - 1</para>
+    /// <para>Returns: if ANode = nil then -1</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
@@ -531,14 +531,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.RefreshCoverage (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.tvCoverageExpanding (Config.IndexesFrame.pas)</para>
-    /// <para>Calls: DRagLint.Index.Coverage.ComputeCoverage, DRagLint.Index.Coverage.CoverageKindStr, DRagLint.Project.Resolver.TProjectResolver.Create, Pointer</para>
+    /// <para>Calls: DRagLint.Index.Coverage.ComputeCoverage, DRagLint.Index.Coverage.CoverageKindStr, DRagLint.Project.Resolver.TProjectResolver.Create, Pointer, System.Generics.Collections.TList.Add</para>
     /// <para>Reads: FManifest, tvCoverage, FCoverageItems</para>
-    /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Index.Coverage.ComputeCoverage"/>
     /// <seealso cref="DRagLint.Index.Coverage.CoverageKindStr"/>
     /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure PopulateCoverageChildren(AParent: TTreeNode;
@@ -550,13 +549,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.btnCovRefreshClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.CovAssignToSectionClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.CovNewDbFromFolderClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.pcBottomChange (Config.IndexesFrame.pas)</para>
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.PopulateCoverageChildren, Trim</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.PopulateCoverageChildren, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.SysUtils.Trim</para>
     /// <para>Reads: FManifest, edCovRoot, tvCoverage, FCoverageItems   Writes: FCoverageItems</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.PopulateCoverageChildren"/>
+    /// <seealso cref="System.Generics.Collections.TList.Clear"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddFolderClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure RefreshCoverage;
@@ -566,12 +565,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.tvCoverageCustomDrawItem (Config.IndexesFrame.pas)</para>
+    /// <para>Calls: DRagLint.UI.Theme.TDLTheme.Semantic</para>
     /// <para>Returns: TDLTheme.Semantic(dscOk); TDLTheme.Semantic(dscWarn); TDLTheme.Semantic(dscMuted); TDLTheme.Semantic(dscInfo); TDLTheme.Semantic(dscError)</para>
+    /// <seealso cref="DRagLint.UI.Theme.TDLTheme.Semantic"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddFolderClick"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddSectionClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CovKindColor(AKind: TCoverageKind): TColor;
@@ -582,14 +582,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.pmCoveragePopup (Config.IndexesFrame.pas)</para>
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.NodeCovIdx, Config.IndexesFrame.TIndexesFrame.RefreshCoverage, Config.IndexesFrame.TIndexesFrame.RefreshSectionList, SameText, TMenuItem</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.NodeCovIdx, Config.IndexesFrame.TIndexesFrame.RefreshCoverage, Config.IndexesFrame.TIndexesFrame.RefreshSectionList, System.Generics.Collections.TList.GetItem, System.SysUtils.SameText/2, TMenuItem</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 39 lines (full implementation)</para>
     /// <para>Reads: tvCoverage, FManifest, FCoverageItems</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.NodeCovIdx"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.RefreshCoverage"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.RefreshSectionList"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CovAssignToSectionClick(Sender: TObject);
@@ -601,14 +601,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.pmCoveragePopup (Config.IndexesFrame.pas)</para>
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.NodeCovIdx, Config.IndexesFrame.TIndexesFrame.RefreshCoverage, Config.IndexesFrame.TIndexesFrame.RefreshSectionList, Default, InputQuery, StringReplace, Trim</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.NodeCovIdx, Config.IndexesFrame.TIndexesFrame.RefreshCoverage, Config.IndexesFrame.TIndexesFrame.RefreshSectionList, Default, InputQuery, System.Generics.Collections.TList.GetItem, System.SysUtils.StringReplace, System.SysUtils.Trim</para>
     /// <para>Reads: tvCoverage, FManifest, FCoverageItems</para>
-    /// <para>Touches: file system</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.NodeCovIdx"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.RefreshCoverage"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.RefreshSectionList"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
+    /// <seealso cref="System.SysUtils.StringReplace"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CovNewDbFromFolderClick(Sender: TObject);
@@ -618,7 +617,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.btnAddDprojClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.btnAddFolderClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.btnDelSectionClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.FlushToManifest (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.RefreshPlanPreview (Config.IndexesFrame.pas) (+10 more)</para>
-    /// <para>Returns: -1; lbSections.ItemIndex</para>
+    /// <para>Returns: if (FManifest = nil) or (lbSections.ItemIndex &lt; 0) then -1</para>
     /// <para>Reads: FManifest, lbSections</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
@@ -634,13 +633,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.btnAddSectionClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.btnDelSectionClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.lbSectionsClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.RefreshSectionList (Config.IndexesFrame.pas)</para>
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.JoinSemicolon, Config.IndexesFrame.TIndexesFrame.SetEditorEnabled</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.JoinSemicolon, Config.IndexesFrame.TIndexesFrame.SetEditorEnabled, System.Classes.TStrings.Add</para>
     /// <para>Reads: FManifest, edName, edDb, rgSource, edPlatforms, lbInclude, edExclude, edIncludeOnly (+3 more)   Writes: FLoading</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.JoinSemicolon"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.SetEditorEnabled"/>
+    /// <seealso cref="System.Classes.TStrings.Add"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadSectionToControls(AIdx: Integer);
@@ -650,13 +649,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.btnAddDprojClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.btnAddFolderClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.btnRemoveIncludeClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.FlushToManifest (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.RefreshPlanPreview (Config.IndexesFrame.pas) (+9 more)</para>
-    /// <para>Calls: SplitSemicolon</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.SplitSemicolon, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Classes.TStrings.Put</para>
     /// <para>Reads: FLoading, FManifest, edName, edDb, rgSource, edPlatforms, edExclude, edIncludeOnly (+5 more)</para>
+    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.SplitSemicolon"/>
+    /// <seealso cref="System.Classes.TStrings.Get"/>
+    /// <seealso cref="System.Classes.TStrings.GetCount"/>
+    /// <seealso cref="System.Classes.TStrings.Put"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddFolderClick"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddSectionClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure SaveControlsToSection(AIdx: Integer);
@@ -665,13 +664,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.BindManifest (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.CovAssignToSectionClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.CovNewDbFromFolderClick (Config.IndexesFrame.pas)</para>
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.LoadSectionToControls</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.LoadSectionToControls, System.Classes.TStrings.Add, System.Classes.TStrings.BeginUpdate, System.Classes.TStrings.EndUpdate</para>
     /// <para>Reads: lbSections, FManifest</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.LoadSectionToControls"/>
+    /// <seealso cref="System.Classes.TStrings.Add"/>
+    /// <seealso cref="System.Classes.TStrings.BeginUpdate"/>
+    /// <seealso cref="System.Classes.TStrings.EndUpdate"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddFolderClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure RefreshSectionList;
@@ -697,7 +696,7 @@ type
     /// Not thread-safe; call from the main (UI) thread only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.btnRefreshPlanClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.pcBottomChange (Config.IndexesFrame.pas)</para>
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.PlanModeDisplayStr, Config.IndexesFrame.TIndexesFrame.SaveControlsToSection, Config.IndexesFrame.TIndexesFrame.SelectedSectionIndex, DRagLint.Index.Plan.ResolvePlan, DRagLint.Project.Resolver.TProjectResolver.Create, IntToStr</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.PlanModeDisplayStr, Config.IndexesFrame.TIndexesFrame.SaveControlsToSection, Config.IndexesFrame.TIndexesFrame.SelectedSectionIndex, DRagLint.Index.Plan.ResolvePlan, DRagLint.Project.Resolver.TProjectResolver.Create, System.Classes.TStrings.Add, System.SysUtils.IntToStr/1</para>
     /// <para>Reads: lvPlan, FManifest</para>
     /// <para>Catches: Exception (empty)</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.PlanModeDisplayStr"/>
@@ -744,13 +743,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.RunEngine (Config.IndexesFrame.pas)</para>
-    /// <para>Calls: SendMessage</para>
+    /// <para>Calls: SendMessage, System.Classes.TStrings.Add</para>
     /// <para>Reads: mLog</para>
+    /// <seealso cref="System.Classes.TStrings.Add"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddFolderClick"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddSectionClick"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnBuildAllClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AppendLogLine(const ALine: string);
@@ -761,13 +760,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.btnBuildAllClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.btnBuildSelectedClick (Config.IndexesFrame.pas), Config.IndexesFrame.TIndexesFrame.btnDriftClick (Config.IndexesFrame.pas)</para>
-    /// <para>Calls: Config.EngineRunner.TEngineRunner.ResolveEngineExe, Config.EngineRunner.TEngineRunner.Run, Config.IndexesFrame.TIndexesFrame.AppendLogLine, Config.IndexesFrame.TIndexesFrame.SetBuildButtonsEnabled, FOnSaveNeeded, IntToStr</para>
+    /// <para>Calls: Config.EngineRunner.TEngineRunner.ResolveEngineExe, Config.EngineRunner.TEngineRunner.Run, Config.IndexesFrame.TIndexesFrame.AppendLogLine, Config.IndexesFrame.TIndexesFrame.SetBuildButtonsEnabled, FOnSaveNeeded, System.Classes.TStrings.Add, System.SysUtils.IntToStr/1</para>
     /// <para>Reads: FRunning, FOnSaveNeeded, FManifest, mLog   Writes: FRunning</para>
     /// <seealso cref="Config.EngineRunner.TEngineRunner.ResolveEngineExe"/>
     /// <seealso cref="Config.EngineRunner.TEngineRunner.Run"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.SetBuildButtonsEnabled"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
+    /// <seealso cref="System.Classes.TStrings.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure RunEngine(const AArgs: string);
@@ -793,14 +792,15 @@ type
     /// Not thread-safe; call from the main (UI) thread only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.MainForm.TMainForm.PopulateFrame (Config.MainForm.pas)</para>
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.RefreshSectionList, ExcludeTrailingPathDelimiter</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.RefreshSectionList, System.SysUtils.ExcludeTrailingPathDelimiter</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 28 lines (full implementation)</para>
     /// <para>Reads: edCovRoot   Writes: FManifest</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.RefreshSectionList"/>
+    /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddFolderClick"/>
-    /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddSectionClick"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure BindManifest(AManifest: PIndexManifest);

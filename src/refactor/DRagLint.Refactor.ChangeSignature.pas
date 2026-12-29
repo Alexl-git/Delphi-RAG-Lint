@@ -1269,7 +1269,7 @@ procedure TSigPlanner.CheckUnresolved;
     if FClosure = nil then Exit('no library store to prove its uses closure');
     var Units: TArray<Int64>:= nil;
     for var M in FFamily.Members do Units:= Units + [M.FileId];
-    var Gaps: TArray<TUnitGap>:= nil;
+    var Gaps: TArray<TUnitGap>;
     if not FClosure.MayReach(pFileId, Units, Result, Gaps) then
       Result:= if OnlyOwnUnits then '' else FClosure.WhyBlocked(Gaps, FName, FReq.SearchPath, FMustFind, FNotSeen);
   end;

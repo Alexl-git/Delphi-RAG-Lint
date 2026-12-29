@@ -368,7 +368,7 @@ function AutofixApplied(const ASummary: string): Boolean;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.StructureForm.CycleFixNote (DragLint.Plugin.StructureForm.pas)</para>
 /// <para>Calls: DragLint.Plugin.DiagList.AppliedText, DragLint.Plugin.DiagList.DryRunText, DragLint.Plugin.DiagList.FirstRefusal, DragLint.Plugin.DiagList.GroupRolledBackText, DragLint.Plugin.DiagList.LastCycle, DragLint.Plugin.DiagList.ParseCycleFix, DragLint.Plugin.DiagList.RefusalText, DragLint.Plugin.DiagList.RolledBackText, SameText, StartsText</para>
-/// <para>Returns: RolledBackText(Err); 'failed: ' + Err; RefusalText(Root, Ref); 'cycle fix: no circular group to fix'; GroupRolledBackText(Cyc); AppliedText(Cyc); DryRunText(Root, Cyc)</para>
+/// <para>Returns: RolledBackText(Err); 'failed: ' + Err; RefusalText(Root, Ref); 'cycle fix: no circular group to fix'; GroupRolledBackText(Cyc); AppliedText(Cyc)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 25 lines (full implementation)</para>
 /// <seealso cref="DragLint.Plugin.DiagList.AppliedText"/>
 /// <seealso cref="DragLint.Plugin.DiagList.DryRunText"/>
@@ -437,7 +437,6 @@ function CycleFixWrittenFiles(const AJson: string): TArray<string>;
 /// The IDE refuses --apply while any of them has unsaved edits: the apply rewrites them on
 /// disk and reloads the buffers, which would drop those edits.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.StructureForm.EnqueueCycleFixJob (DragLint.Plugin.StructureForm.pas)</para>
 /// <para>Calls: DragLint.Plugin.DiagList.EditedFilesOf, DragLint.Plugin.DiagList.LastCycle, DragLint.Plugin.DiagList.ParseCycleFix</para>
 /// <para>Returns: EditedFilesOf(LastCycle(Root))</para>
 /// <seealso cref="DragLint.Plugin.DiagList.EditedFilesOf"/>

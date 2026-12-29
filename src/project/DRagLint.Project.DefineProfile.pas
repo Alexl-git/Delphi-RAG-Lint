@@ -187,7 +187,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.LintRun.InstallLintIncludeContexts (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoPpProfile (DRagLint.CLI.OtherVerbs.pas), DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas), DRagLint.Project.DefineProfile.TProjectProfileCache.ProfileForFile (DRagLint.Project.DefineProfile.pas)</para>
-    /// <para>Calls: DRagLint.Project.DefineProfile.DprojForFileWith, DRagLint.Project.DefineProfile.FallbackBuild, DRagLint.Project.DefineProfile.ResolveActiveBuild, DRagLint.Project.DefineProfile.StampOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName, System.SysUtils.LowerCase/1</para>
+    /// <para>Calls: DRagLint.Project.DefineProfile.DprojForFileWith, DRagLint.Project.DefineProfile.FallbackBuild, DRagLint.Project.DefineProfile.ResolveActiveBuild, DRagLint.Project.DefineProfile.StampOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileExt, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Returns: Entry.Build; FallbackBuild</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.Project.DefineProfile.DprojForFileWith"/>

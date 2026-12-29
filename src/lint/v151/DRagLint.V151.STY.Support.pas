@@ -49,14 +49,14 @@ function StyMaskSource(const ASrc: string): string;
 /// Overloads are paired by occurrence (k-th body of a name with the k-th declaration of that name). A type with fewer than two declared methods is skipped. Nested types (A.B.M) are skipped.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.STY.TV151STYRules.CheckFile (DRagLint.V151.STY.pas)</para>
-/// <para>Calls: Copy, DRagLint.V151.STY.Support.CollectDecls, DRagLint.V151.STY.Support.ImplementationStart, DRagLint.V151.STY.Support.LineOf, DRagLint.V151.STY.Support.NthDecl, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add (+6 more)</para>
+/// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.Match/3, DRagLint.V151.STY.Support.CollectDecls, DRagLint.V151.STY.Support.ImplementationStart, DRagLint.V151.STY.Support.LineOf, DRagLint.V151.STY.Support.NthDecl, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue (+7 more)</para>
 /// <para>Returns: nil; Res.ToArray</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 81 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
 /// <seealso cref="DRagLint.V151.STY.Support.CollectDecls"/>
 /// <seealso cref="DRagLint.V151.STY.Support.ImplementationStart"/>
 /// <seealso cref="DRagLint.V151.STY.Support.LineOf"/>
 /// <seealso cref="DRagLint.V151.STY.Support.NthDecl"/>
-/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function StyFindMethodOrder(const AMasked: string): TArray<TStyOrderHit>;
@@ -67,12 +67,13 @@ function StyFindMethodOrder(const AMasked: string): TArray<TStyOrderHit>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.STY.TV151STYRules.CheckFile (DRagLint.V151.STY.pas)</para>
-/// <para>Calls: Copy, DRagLint.V151.STY.Support.LineOf, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
+/// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Match/3, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.V151.STY.Support.LineOf, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: nil; Res.ToArray</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
 /// <seealso cref="DRagLint.V151.STY.Support.LineOf"/>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>
-/// <seealso cref="System.Generics.Collections.TList.Create"/>
-/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function StyFindHandlerProcessMessages(const AMasked: string): TArray<Integer>;

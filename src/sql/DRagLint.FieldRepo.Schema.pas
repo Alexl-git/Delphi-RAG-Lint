@@ -180,12 +180,12 @@ const
   /// <summary>DL_ENUM_TYPES.BYTE_ENCODING values: stored value = ordinal; negative codes by two's complement (-1 = 255);
   /// stored value + BYTE_OFFSET = ordinal.</summary>
   REPO_ENC_DIRECT = 'direct';  // dl:ok unused-global@1a1d -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
-  REPO_ENC_TWOS_COMPLEMENT = 'twos-complement';  // dl:ok unused-global@b295 -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
-  REPO_ENC_OFFSET = 'offset';  // dl:ok unused-global@852e -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
+  REPO_ENC_TWOS_COMPLEMENT = 'twos-complement';
+  REPO_ENC_OFFSET = 'offset';
   /// <summary>DL_ENUM_TYPES.OUT_OF_RANGE values: raise, fall back to FALLBACK_MEMBER (legacy only), report and keep.</summary>
-  REPO_RANGE_RAISE = 'raise';  // dl:ok unused-global@f9cc -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
-  REPO_RANGE_FALLBACK = 'fallback';  // dl:ok unused-global@631f -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
-  REPO_RANGE_REPORT = 'report';  // dl:ok unused-global@f63b -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
+  REPO_RANGE_RAISE = 'raise';
+  REPO_RANGE_FALLBACK = 'fallback';
+  REPO_RANGE_REPORT = 'report';
   /// <summary>Schema 9 (1.67, TT-1, spec SPEC-TT-R1-dfm-fields Q1 A): DL_DATASET_HOMES. A reader compares
   /// RepoSchemaVersion with it before it names that table; a 8 file migrates by CREATE TABLE only.</summary>
   REPO_SCHEMA_VERSION_HOMES = 9;
@@ -698,7 +698,7 @@ uses
   FireDAC.Phys.SQLite,
   FireDAC.DApt,
   DRagLint.Core.DirWalk,
-  DRagLint.FieldRepo.Kinds;  // dl:ok uses-global-census@379a -- REVIEWED 2026-11-24 INT-W2: FR_EVENT_COLUMNS is the one list of event columns
+  DRagLint.FieldRepo.Kinds;
 
 const
   MAX_BYTE = 255;

@@ -13,7 +13,7 @@ unit DRagLint.Index.CommentFacts;
 interface
 
 uses
-  DRagLint.Core.Model;  // dl:ok uses-global-census@1abd -- DOC_ALLOW_GAP is the DocInsight scanner's own constant; parity with Parser.DocComments needs the same value (151 INT)
+  DRagLint.Core.Model;
 
 /// <summary>True when ExtractCommentFacts produces rows for a file with this
 /// path: a Pascal source (.pas, .dpr, .dpk, .inc, .pp, .lpr).</summary>
@@ -64,7 +64,7 @@ function IsCommentFactsFile(const AFilePath: string): Boolean;
 /// Line breaks: CRLF, a lone LF and a lone CR each end a line (the
 /// TDocCommentScanner rule). Col is 1-based in UTF-8 bytes. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.ExtractParse (DRagLint.Core.Indexer.pas)</para>
 /// <para>Calls: Copy, Default, DocRegionInGapWindow, DRagLint.Index.CommentFacts.ExtractCommentFacts.DeclBelow, DRagLint.Index.CommentFacts.ExtractCommentFacts.NoteDecl, DRagLint.Index.CommentFacts.IsCommentFactsFile, DRagLint.Index.CommentFacts.LexComments, DRagLint.Index.CommentFacts.LineOf, DRagLint.Index.CommentFacts.LineStarts, DRagLint.Index.CommentFacts.Utf8Len (+8 more)</para>
 /// <para>Complexity: 23 (cyclomatic, outer body), 121 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Index.CommentFacts.ExtractCommentFacts.DeclBelow"/>

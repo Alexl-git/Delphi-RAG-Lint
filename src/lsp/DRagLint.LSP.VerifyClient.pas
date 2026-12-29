@@ -127,7 +127,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame (DRagLint.LSP.VerifyClient.pas)</para>
-    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.Send, FOnServerRequest, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.TryGetValue/1</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.Send, FOnServerRequest, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.TryGetValue/2</para>
     /// <para>Reads: FOnServerRequest   Writes: FLastError</para>
     /// <para>Catches: ELspClientError (swallowed)</para>
     /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Send"/>
@@ -150,7 +150,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.VerifyClient.TLspVerifyClient.AwaitAny (DRagLint.LSP.VerifyClient.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Pump (DRagLint.LSP.VerifyClient.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Request (DRagLint.LSP.VerifyClient.pas)</para>
-    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.ReplyToServer, FOnNotification, System.JSON.TJSONAncestor.Clone, System.JSON.TJSONAncestor.Create, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONNumber.GetAsInt, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, TJSONNumber, TJSONObject, TJSONValue</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.ReplyToServer, FOnNotification, System.JSON.TJSONAncestor.Clone, System.JSON.TJSONAncestor.Create, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONNumber.GetAsInt, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/2, TJSONNumber, TJSONObject, TJSONValue</para>
     /// <para>Complexity: 14 (cyclomatic, outer body), 40 lines (full implementation)</para>
     /// <para>Reads: FOnNotification   Writes: FLastResponseId</para>
     /// <para>Mutates: pResult (out), pError (out)</para>

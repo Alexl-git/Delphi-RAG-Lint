@@ -69,12 +69,11 @@ uses
 /// carries a DB, which may not exist yet: a writer legitimately targets a section whose DB has
 /// never been built.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.DbResolver.ActiveProjectWriteDb (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.DbResolver.ManifestDbForFile (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.Editor.InvokeReindexProject (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.ResolvePrimaryIndexDb (DragLint.Plugin.Editor.pas), DragLint.Plugin.LiveDiagnostics.TLiveRunner.OnTick (DragLint.Plugin.LiveDiagnostics.pas)</para>
-/// <para>Calls: DRagLint.Index.Manifest.ResolveProjectDb, DragLint.Plugin.DbResolver.TryLoadManifest, DragLint.Plugin.Telemetry.DLT, ExtractFileName, Format</para>
-/// <para>Mutates: ADb (out), AClaimants (out)</para>
-/// <seealso cref="DRagLint.Index.Manifest.ResolveProjectDb"/>
-/// <seealso cref="DragLint.Plugin.DbResolver.TryLoadManifest"/>
-/// <seealso cref="DragLint.Plugin.Telemetry.DLT"/>
+/// <para>Called from: [dclDragLintWizard]DragLint.Plugin.CodeMapsIde.ActiveIndex (DragLint.Plugin.CodeMapsIde.pas), [dclDragLintWizard]DragLint.Plugin.Editor.ExplorerDbFor (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.RebuildActiveProjectIndex (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.ResolvePrimaryIndexDb (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.FontReportIde.IndexOfProject (DragLint.Plugin.FontReportIde.pas), [dclDragLintWizard]DragLint.Plugin.FormCheckIde.RefreshOf (DragLint.Plugin.FormCheckIde.pas), [dclDragLintWizard]DragLint.Plugin.LiveDiagnostics.TLiveRunner.OnTick (DragLint.Plugin.LiveDiagnostics.pas), [dclDragLintWizard]DragLint.Plugin.Reports.ChooseCoveringIndex (DragLint.Plugin.Reports.pas), [dclDragLintWizard]DragLint.Plugin.Reports.OfferIndexForFile (DragLint.Plugin.Reports.pas)</para>
+/// <para>Calls: DragLint.Plugin.DbResolver.ManifestDbForProject/4</para>
+/// <para>Overload 1 of 2</para>
+/// <para>Directives: overload</para>
+/// <seealso cref="DragLint.Plugin.DbResolver.ManifestDbForProject"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ManifestDbForProject(const AProjectFile: string; out ADb: string;
@@ -111,7 +110,7 @@ function ManifestDbForProject(const AProjectFile: string; out ADb: string;
 /// else drag-lint.json in the BPL folder (the only answer before phase 3).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Diagnose.DiagConfiguration (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Editor.InvokeReindexProject (DragLint.Plugin.Editor.pas)</para>
+/// <para>Called from: DragLint.Plugin.Diagnose.DiagConfiguration (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Editor.RebuildActiveProjectIndex (DragLint.Plugin.Editor.pas)</para>
 /// <para>Calls: DragLint.Plugin.ManifestPaths.PluginManifestIn, ExtractFilePath, GetModuleName</para>
 /// <para>Returns: PluginManifestIn(ExtractFilePath(GetModuleName(HInstance))).Path</para>
 /// <seealso cref="DragLint.Plugin.ManifestPaths.PluginManifestIn"/>
@@ -136,11 +135,11 @@ function ManifestPathBesideEngine: string;
 /// AFilePath).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.InvokeLintAll (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.ResolvePrimaryIndexDb (DragLint.Plugin.Editor.pas), DragLint.Plugin.LiveDiagnostics.TLintDiagnosticProvider.GetDiagnostics (DragLint.Plugin.LiveDiagnostics.pas), DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.FileNotification (DragLint.Plugin.ProjectNotifier.pas), DragLint.Plugin.SaveNotifier.TDragLintSaveNotifier.AfterSave (DragLint.Plugin.SaveNotifier.pas)</para>
-/// <para>Calls: DRagLint.Index.Manifest.ResolveFolderDb, DragLint.Plugin.DbResolver.ManifestDbForProject, DragLint.Plugin.DbResolver.TryLoadManifest, ExtractFileExt, SameText</para>
-/// <seealso cref="DRagLint.Index.Manifest.ResolveFolderDb"/>
-/// <seealso cref="DragLint.Plugin.DbResolver.ManifestDbForProject"/>
-/// <seealso cref="DragLint.Plugin.DbResolver.TryLoadManifest"/>
+/// <para>Called from: [dclDragLintWizard]DragLint.Plugin.Editor.InvokeLintAll (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.Editor.ResolvePrimaryIndexDb (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.LiveDiagnostics.TLintDiagnosticProvider.GetDiagnostics (DragLint.Plugin.LiveDiagnostics.pas), [dclDragLintWizard]DragLint.Plugin.SaveNotifier.TDragLintSaveNotifier.AfterSave (DragLint.Plugin.SaveNotifier.pas)</para>
+/// <para>Calls: DragLint.Plugin.DbResolver.ManifestDbForFile/2</para>
+/// <para>Overload 1 of 2</para>
+/// <para>Directives: overload</para>
+/// <seealso cref="DragLint.Plugin.DbResolver.ManifestDbForFile"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ManifestDbForFile(const AFilePath: string): string; overload;
@@ -163,8 +162,8 @@ function ManifestDbForFile(const AFilePath: string; out AUnread: string): string
 /// <returns><!-- drag-lint:auto -->string -- Observed: ''; Files[0].</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.DbResolver.ResolveActiveIndexDbs (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.DbResolver.ResolverDiagnostic (DragLint.Plugin.DbResolver.pas)</para>
-/// <para>Calls: ExcludeTrailingPathDelimiter, ExtractFileDir, ExtractFilePath, SameText</para>
+/// <para>Called from: DragLint.Plugin.DbResolver.ResolveActiveIndexDbs (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.DbResolver.ResolverDiagnostic (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.Editor.TellPlatformToLsp (DragLint.Plugin.Editor.pas)</para>
+/// <para>Calls: ExcludeTrailingPathDelimiter, ExtractFileDir, ExtractFilePath, IncludeTrailingPathDelimiter, SameText</para>
 /// <para>Touches: file system</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -196,7 +195,7 @@ function GetActiveEditorFilePath: string;
 /// <returns><!-- drag-lint:auto -->string -- Observed: ''; ActiveProj.FileName.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.ConvertLaunch.HandOff (DragLint.Plugin.ConvertLaunch.pas), DragLint.Plugin.ConvertLaunch.InvokeOpenConversionEditor (DragLint.Plugin.ConvertLaunch.pas), DragLint.Plugin.DbResolver.ActiveProjectWriteDb (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.DbResolver.ResolveActiveIndexDbs (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.DbResolver.ResolverDiagnostic (DragLint.Plugin.DbResolver.pas) (+5 more)</para>
+/// <para>Called from: DragLint.Plugin.Cmd.ChangeSignature.InvokeChangeSignature (DragLint.Plugin.Cmd.ChangeSignature.pas), DragLint.Plugin.Cmd.CreateOverload.InvokeCreateOverload (DragLint.Plugin.Cmd.CreateOverload.pas), DragLint.Plugin.Cmd.DmSplit.InvokeDmSplit (DragLint.Plugin.Cmd.DmSplit.pas), DragLint.Plugin.Cmd.ExtractInterface.ShowPlanDialog (DragLint.Plugin.Cmd.ExtractInterface.pas), DragLint.Plugin.Cmd.FixMarker.InvokeFixMarker (DragLint.Plugin.Cmd.FixMarker.pas) (+20 more)</para>
 /// <para>Calls: Supports</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <!-- drag-lint:auto END -->
@@ -214,10 +213,10 @@ function GetActiveProjectFilePath: string;
 /// is IndexJob.ReindexTargetDb, which tests\IndexJobTests.dpr covers. Main
 /// thread only (OTAPI).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.SaveNotifier.QueueReindexJob (DragLint.Plugin.SaveNotifier.pas), DragLint.Plugin.StructureForm.TDragLintStructureForm.FixItClick (DragLint.Plugin.StructureForm.pas), DragLint.Plugin.StructureForm.TDragLintStructureForm.NodeIsFixableFinding (DragLint.Plugin.StructureForm.pas), DragLint.Plugin.StructureForm.TDragLintStructureForm.RunCycleFix (DragLint.Plugin.StructureForm.pas)</para>
-/// <para>Calls: DragLint.Plugin.DbResolver.GetActiveProjectFilePath, DragLint.Plugin.DbResolver.ManifestDbForProject, DragLint.Plugin.IndexJob.ReindexTargetDb</para>
+/// <para>Called from: DragLint.Plugin.Diagnose.DiagIndexes (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.SaveNotifier.QueueReindexJob (DragLint.Plugin.SaveNotifier.pas), DragLint.Plugin.StructureForm.TDragLintStructureForm.FixItClick (DragLint.Plugin.StructureForm.pas), DragLint.Plugin.StructureForm.TDragLintStructureForm.NodeIsFixableFinding (DragLint.Plugin.StructureForm.pas), DragLint.Plugin.StructureForm.TDragLintStructureForm.RunCycleFix (DragLint.Plugin.StructureForm.pas)</para>
+/// <para>Calls: DragLint.Plugin.DbResolver.GetActiveProjectFilePath, DragLint.Plugin.DbResolver.ManifestDbForProject/4, DragLint.Plugin.IndexJob.ReindexTargetDb</para>
 /// <para>Returns: ReindexTargetDb(AProjectFile, Match, OwnerDb, AWhy)</para>
-/// <para>Mutates: AProjectFile (out)</para>
+/// <para>Mutates: AProjectFile (out), AWhy (out)</para>
 /// <seealso cref="DragLint.Plugin.DbResolver.GetActiveProjectFilePath"/>
 /// <seealso cref="DragLint.Plugin.DbResolver.ManifestDbForProject"/>
 /// <seealso cref="DragLint.Plugin.IndexJob.ReindexTargetDb"/>
@@ -236,7 +235,7 @@ function ActiveProjectWriteDb(out AProjectFile, AWhy: string): string;
 /// ResolveDbPath(ASettings.DbPathTemplate, ProjDir, ProjName).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.ConvertLaunch.HandOff (DragLint.Plugin.ConvertLaunch.pas), DragLint.Plugin.ConvertLaunch.InvokeOpenConversionEditor (DragLint.Plugin.ConvertLaunch.pas)</para>
+/// <para>Called from: DragLint.Plugin.ConvertLaunch.HandOff (DragLint.Plugin.ConvertLaunch.pas), DragLint.Plugin.ConvertLaunch.InvokeOpenConversionEditor (DragLint.Plugin.ConvertLaunch.pas), DragLint.Plugin.Editor.ExplorerDbFor (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.GetActiveProjectDb (DragLint.Plugin.Editor.pas)</para>
 /// <para>Calls: ChangeFileExt, DragLint.Plugin.Settings.ResolveDbPath, ExtractFileName, ExtractFilePath</para>
 /// <seealso cref="DragLint.Plugin.Settings.ResolveDbPath"/>
 /// <!-- drag-lint:auto END -->
@@ -253,14 +252,15 @@ function PrimaryDbForProject(const AProjPath: string; const ASettings: TDragLint
 /// currently-active editor file, in priority order. Empty paths and non-existent files are
 /// filtered. Duplicates removed.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Cmd.FindUsagesScope.FindUsagesIn (DragLint.Plugin.Cmd.FindUsagesScope.pas), DragLint.Plugin.Diagnose.DiagConnections (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Diagnose.DiagIndexes (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Diagnose.RefreshEngineInfo (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Editor.EnsureLspClient (DragLint.Plugin.Editor.pas) (+11 more)</para>
-/// <para>Calls: DRagLint.Plugin.DbProbe.PickProjectDb, DragLint.Plugin.DbResolver.AddUnique, DragLint.Plugin.DbResolver.FindAncestorDb, DragLint.Plugin.DbResolver.FindOwningProject, DragLint.Plugin.DbResolver.GetActiveEditorFilePath, DragLint.Plugin.DbResolver.GetActiveProjectFilePath, DragLint.Plugin.DbResolver.GetPlatformAwareLibraryDbPath, DragLint.Plugin.DbResolver.ManifestReadDbs, DragLint.Plugin.ReferenceDb.PluginIniPath, DragLint.Plugin.ReferenceDb.ReferenceDbFor, DragLint.Plugin.Telemetry.DLT, ExtractFileName, ExtractFilePath, Format</para>
-/// <para>Complexity: 19 (cyclomatic, outer body), 138 lines (full implementation)</para>
+/// <para>Called from: DragLint.Plugin.Cmd.FindUsagesScope.FindUsagesIn (DragLint.Plugin.Cmd.FindUsagesScope.pas), DragLint.Plugin.Diagnose.DiagConnections (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Diagnose.DiagIndexes (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Diagnose.RefreshEngineInfo (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Editor.EnsureLspClient (DragLint.Plugin.Editor.pas) (+12 more)</para>
+/// <para>Calls: DRagLint.Plugin.DbProbe.PickProjectDb, DragLint.Plugin.DbResolver.AddUnique, DragLint.Plugin.DbResolver.FindAncestorDb, DragLint.Plugin.DbResolver.FindOwningProject, DragLint.Plugin.DbResolver.GetActiveEditorFilePath, DragLint.Plugin.DbResolver.GetActiveProjectFilePath, DragLint.Plugin.DbResolver.GetPlatformAwareLibraryDbPath, DragLint.Plugin.DbResolver.ManifestReadDbs, DragLint.Plugin.ReferenceDb.PluginIniPath, DragLint.Plugin.ReferenceDb.ReferenceDbFor, DragLint.Plugin.Telemetry.DLT, ExtractFileName, ExtractFilePath, Format, GetEnvironmentVariable</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 140 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Plugin.DbProbe.PickProjectDb"/>
 /// <seealso cref="DragLint.Plugin.DbResolver.AddUnique"/>
 /// <seealso cref="DragLint.Plugin.DbResolver.FindAncestorDb"/>
 /// <seealso cref="DragLint.Plugin.DbResolver.FindOwningProject"/>
+/// <seealso cref="DragLint.Plugin.DbResolver.GetActiveEditorFilePath"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveActiveIndexDbs(const ASettings: TDragLintSettings): TArray<string>;
@@ -296,7 +296,7 @@ function ResolverDiagnostic(const ASettings: TDragLintSettings): string;
 /// every third-party and RTL unit the project legitimately uses.
 /// Not thread-safe; call from the main thread only.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.DbResolver.ResolveActiveIndexDbs (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.Editor.DLLibraryDb (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeLintAll (DragLint.Plugin.Editor.pas)</para>
+/// <para>Called from: DragLint.Plugin.DbResolver.ResolveActiveIndexDbs (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.Editor.DLLibraryDb (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.ExplorerDbFor (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeLintAll (DragLint.Plugin.Editor.pas)</para>
 /// <para>Calls: DragLint.Plugin.DbResolver.GetPlatformAwareLibraryDbPathEx</para>
 /// <para>Returns: GetPlatformAwareLibraryDbPathEx(ASettings, Ignored)</para>
 /// <seealso cref="DragLint.Plugin.DbResolver.GetPlatformAwareLibraryDbPathEx"/>
@@ -336,7 +336,7 @@ function GetPlatformAwareLibraryDbPathEx(const ASettings: TDragLintSettings;
 /// <remarks>
 /// Not thread-safe; call from the main thread only.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.DbResolver.GetLibraryDbPath (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.DbResolver.GetPlatformAwareLibraryDbPathEx (DragLint.Plugin.DbResolver.pas)</para>
+/// <para>Called from: DragLint.Plugin.DbResolver.GetPlatformAwareLibraryDbPathEx (DragLint.Plugin.DbResolver.pas)</para>
 /// <para>Calls: ExtractFileName, ExtractFilePath, GetModuleName, SameText</para>
 /// <para>Returns: C; Dir + 'drag-lint-library.sqlite'</para>
 /// <para>Mutates: AReason (out)</para>
@@ -353,7 +353,7 @@ function GetLibraryDbPathEx(out AReason: string): string;
 /// than copied a third time -- Editor.pas already carries its own
 /// GetActiveProjectPlatform. Not thread-safe; call from the main thread only.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.ConvertLaunch.HandOff (DragLint.Plugin.ConvertLaunch.pas), DragLint.Plugin.ConvertLaunch.InvokeOpenConversionEditor (DragLint.Plugin.ConvertLaunch.pas), DragLint.Plugin.DbResolver.ManifestLibraryDbFor (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.Diagnose.DiagIndexes (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Editor.InvokeCircularUsesFix (DragLint.Plugin.Editor.pas) (+6 more)</para>
+/// <para>Called from: DragLint.Plugin.ConvertLaunch.HandOff (DragLint.Plugin.ConvertLaunch.pas), DragLint.Plugin.ConvertLaunch.InvokeOpenConversionEditor (DragLint.Plugin.ConvertLaunch.pas), DragLint.Plugin.DbResolver.ManifestLibraryDbFor (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.Diagnose.DiagIndexes (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Diagnose.DiagIndexes.AddState (DragLint.Plugin.Diagnose.pas) (+8 more)</para>
 /// <para>Calls: Supports</para>
 /// <para>Returns: ''; P</para>
 /// <para>Catches: Exception (empty)</para>

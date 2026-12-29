@@ -10,7 +10,7 @@ unit DRagLint.Explorer.Wiki;
 interface
 
 uses
-  System.Generics.Collections, DRagLint.Site.Model, DRagLint.Site.Chart, DRagLint.Site.Wiki, DRagLint.Explorer.Types;  // dl:ok uses-global-census@0447 -- names of files, versions and limits that their own unit owns; nothing to move
+  System.Generics.Collections, DRagLint.Site.Model, DRagLint.Site.Chart, DRagLint.Site.Wiki, DRagLint.Explorer.Types;
 
 type
   /// <summary>The pages and links Project Explorer adds to the site.</summary>

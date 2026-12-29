@@ -20,7 +20,7 @@ uses
 /// naming the overload count and their lines. Pinned by DLTester DLT.T4as5.V166Gh27.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.ConsumerDbs.ManifestNoteDbs, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Hover.PickHoverOverload, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Doc.Facts.DocFactsBuildProfile (+15 more)</para>
+/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.ConsumerDbs.ManifestNoteDbs, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Hover.PickHoverOverload, DRagLint.Core.DelphiName.TNameRegEx.Match/3, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName (+16 more)</para>
 /// <para>Returns: 2; 1; 0</para>
 /// <para>Complexity: 37 (cyclomatic, outer body), 161 lines (full implementation)</para>
 /// <para>Touches: file system</para>

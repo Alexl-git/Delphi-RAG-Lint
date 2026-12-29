@@ -48,7 +48,7 @@ type
   /// merely informational.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Diagnose.DiagIndexes (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Diagnose.DiagProcess (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Diagnose.Line (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Diagnose.SevOf (DragLint.Plugin.Diagnose.pas) (+2 more)</para>
+  /// <para>Used by: declaration (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Diagnose.DiagProcess (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Diagnose.Line (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Diagnose.LineOf (DragLint.Plugin.Diagnose.pas), DragLint.Plugin.Diagnose.SevOf (DragLint.Plugin.Diagnose.pas) (+3 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDiagSeverity = (dsOk, dsInfo, dsWarn, dsBad);
@@ -163,12 +163,13 @@ procedure RefreshEngineInfo(ASlot: TCliRunSlot; const ADone: TProc);
 /// the engine row says so. Main thread only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.RenderContent (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.Diagnose.BuildDiagnoseReport (DragLint.Plugin.Diagnose.pas)</para>
-/// <para>Calls: DragLint.Plugin.Diagnose.Add, DragLint.Plugin.Diagnose.EngineInfoJson, DragLint.Plugin.Diagnose.Line, DragLint.Plugin.ExeResolver.EngineExeOrEmpty, ExtractFilePath, FileAge, FileExists, FormatDateTime, GetModuleName</para>
+/// <para>Calls: DragLint.Plugin.Diagnose.Add, DragLint.Plugin.Diagnose.EngineInfoJson, DragLint.Plugin.Diagnose.Line, DragLint.Plugin.Diagnose.LineOf, DragLint.Plugin.DiagnoseText.GraphViewerRow, DragLint.Plugin.ExeResolver.EngineExeOrEmpty, DragLint.Plugin.GraphWindow.GraphViewerExe, FileAge, FormatDateTime, GetModuleName</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DragLint.Plugin.Diagnose.Add"/>
 /// <seealso cref="DragLint.Plugin.Diagnose.EngineInfoJson"/>
 /// <seealso cref="DragLint.Plugin.Diagnose.Line"/>
-/// <seealso cref="DragLint.Plugin.ExeResolver.EngineExeOrEmpty"/>
+/// <seealso cref="DragLint.Plugin.Diagnose.LineOf"/>
+/// <seealso cref="DragLint.Plugin.DiagnoseText.GraphViewerRow"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DiagVersions: TDiagLines;
@@ -203,7 +204,7 @@ function DiagRelatedTools: TDiagLines;
 /// CurrentLspClient. Main thread only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.RenderContent (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.Diagnose.BuildDiagnoseReport (DragLint.Plugin.Diagnose.pas)</para>
-/// <para>Calls: DragLint.Plugin.DbResolver.ResolveActiveIndexDbs, DragLint.Plugin.Diagnose.Add, DragLint.Plugin.Diagnose.Line, DragLint.Plugin.Editor.CurrentLspClient, DragLint.Plugin.ExeResolver.ResolveEngine, DragLint.Plugin.LspClient.DebugLog, DragLint.Plugin.LspClient.TDragLintLspClient.IsAlive, DragLint.Plugin.Settings.LoadSettings, FileExists, Format, FormatDateTime</para>
+/// <para>Calls: DragLint.Plugin.DbResolver.ResolveActiveIndexDbs, DragLint.Plugin.Diagnose.Add, DragLint.Plugin.Diagnose.Line, DragLint.Plugin.Editor.CurrentLspClient, DragLint.Plugin.ExeResolver.ResolveEngine, DragLint.Plugin.LspClient.DebugLog, DragLint.Plugin.LspClient.Transport.TDragLintLspTransport.IsAlive, DragLint.Plugin.Settings.LoadSettings, FileExists, Format, FormatDateTime</para>
 /// <para>Returns: nil</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 68 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -224,7 +225,7 @@ function DiagConnections: TDiagLines;
 /// count are real operating limits, not trivia. Main thread only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.RenderContent (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.Diagnose.BuildDiagnoseReport (DragLint.Plugin.Diagnose.pas)</para>
-/// <para>Calls: DragLint.Plugin.Diagnose.Add, DragLint.Plugin.Diagnose.FormatBytes, DragLint.Plugin.Diagnose.GetProcessHandleCount, DragLint.Plugin.Diagnose.GetProcessMemoryInfo, DragLint.Plugin.Diagnose.Line, FillChar, Format, GlobalMemoryStatusEx, Int64, IntToStr</para>
+/// <para>Calls: DragLint.Plugin.Diagnose.Add, DragLint.Plugin.Diagnose.FormatBytes, DragLint.Plugin.Diagnose.GetProcessHandleCount, DragLint.Plugin.Diagnose.GetProcessMemoryInfo, DragLint.Plugin.Diagnose.Line, FillChar, Format, GetCurrentProcess, GlobalMemoryStatusEx, Int64, IntToStr</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DragLint.Plugin.Diagnose.Add"/>
 /// <seealso cref="DragLint.Plugin.Diagnose.FormatBytes"/>
@@ -243,15 +244,15 @@ function DiagProcess: TDiagLines;
 /// Main thread only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.RenderContent (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.Diagnose.BuildDiagnoseReport (DragLint.Plugin.Diagnose.pas)</para>
-/// <para>Calls: DragLint.Plugin.DbResolver.GetActivePlatformForLibrary, DragLint.Plugin.DbResolver.GetActiveProjectFilePath, DragLint.Plugin.DbResolver.GetPlatformAwareLibraryDbPathEx, DragLint.Plugin.DbResolver.ResolveActiveIndexDbs, DragLint.Plugin.Diagnose.Add, DragLint.Plugin.Diagnose.DescribeIndexFile, DragLint.Plugin.Diagnose.IndexRowDbs, DragLint.Plugin.Diagnose.IndexVerdicts, DragLint.Plugin.Diagnose.Line, DragLint.Plugin.Diagnose.VerdictLine, DragLint.Plugin.LspClient.DebugLog, DragLint.Plugin.Settings.LoadSettings, LowerCase, Pos, SameText</para>
+/// <para>Calls: Default, DragLint.Plugin.DbResolver.ActiveProjectWriteDb, DragLint.Plugin.DbResolver.GetActivePlatformForLibrary, DragLint.Plugin.DbResolver.GetActiveProjectFilePath, DragLint.Plugin.DbResolver.GetPlatformAwareLibraryDbPathEx, DragLint.Plugin.DbResolver.ResolveActiveIndexDbs, DragLint.Plugin.Diagnose.Add, DragLint.Plugin.Diagnose.DescribeIndexFile, DragLint.Plugin.Diagnose.DiagIndexes.AddState, DragLint.Plugin.Diagnose.IndexRowDbs (+7 more)</para>
 /// <para>Returns: nil</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DragLint.Plugin.DbResolver.ActiveProjectWriteDb"/>
 /// <seealso cref="DragLint.Plugin.DbResolver.GetActivePlatformForLibrary"/>
 /// <seealso cref="DragLint.Plugin.DbResolver.GetActiveProjectFilePath"/>
 /// <seealso cref="DragLint.Plugin.DbResolver.GetPlatformAwareLibraryDbPathEx"/>
 /// <seealso cref="DragLint.Plugin.DbResolver.ResolveActiveIndexDbs"/>
-/// <seealso cref="DragLint.Plugin.Diagnose.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DiagIndexes: TDiagLines;
@@ -265,7 +266,7 @@ function DiagIndexes: TDiagLines;
 /// and both changed which index answered. Main thread only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.RenderContent (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.Diagnose.BuildDiagnoseReport (DragLint.Plugin.Diagnose.pas)</para>
-/// <para>Calls: DragLint.Plugin.DbResolver.ManifestPathBesideEngine, DragLint.Plugin.Diagnose.Add, DragLint.Plugin.Diagnose.BoolLabel, DragLint.Plugin.Diagnose.Line, DragLint.Plugin.Diagnose.SevOf, DragLint.Plugin.Settings.LoadSettings, ExtractFilePath, FileExists, Format, Pos</para>
+/// <para>Calls: DragLint.Plugin.DbResolver.ManifestPathBesideEngine, DragLint.Plugin.Diagnose.Add, DragLint.Plugin.Diagnose.BoolLabel, DragLint.Plugin.Diagnose.Line, DragLint.Plugin.Diagnose.SevOf, DragLint.Plugin.Settings.LoadSettings, ExtractFilePath, FileExists, Format</para>
 /// <para>Returns: nil</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 88 lines (full implementation)</para>
 /// <para>Touches: file system</para>
@@ -286,7 +287,7 @@ function DiagConfiguration: TDiagLines;
 /// RefreshEngineInfo's ADone. Main thread only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.DoCopyReport (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.DoDiagnose (DragLint.Plugin.AboutForm.pas)</para>
-/// <para>Calls: DragLint.Plugin.Diagnose.AppendGroup, DragLint.Plugin.Diagnose.DiagConfiguration, DragLint.Plugin.Diagnose.DiagConnections, DragLint.Plugin.Diagnose.DiagIndexes, DragLint.Plugin.Diagnose.DiagProcess, DragLint.Plugin.Diagnose.DiagVersions, DragLint.Plugin.Diagnose.TailOfPluginLog, DragLint.Plugin.LspClient.GetPluginLogPath, Format, FormatDateTime, StringOfChar</para>
+/// <para>Calls: DragLint.Plugin.Diagnose.AppendGroup, DragLint.Plugin.Diagnose.DiagConfiguration, DragLint.Plugin.Diagnose.DiagConnections, DragLint.Plugin.Diagnose.DiagIndexes, DragLint.Plugin.Diagnose.DiagProcess, DragLint.Plugin.Diagnose.DiagVersions, DragLint.Plugin.Diagnose.TailOfPluginLog, DragLint.Plugin.LspClient.GetPluginLogPath, Format, FormatDateTime, Now, StringOfChar</para>
 /// <para>Returns: Sb.ToString</para>
 /// <seealso cref="DragLint.Plugin.Diagnose.AppendGroup"/>
 /// <seealso cref="DragLint.Plugin.Diagnose.DiagConfiguration"/>

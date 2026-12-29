@@ -643,12 +643,11 @@ function ExceptionFactKindsSql: string;
 /// character are identifiers; inside `asm` only `end` counts; a `case` inside a `record` opens nothing.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.ExceptionPaths.TExceptionPathsChart.ReadCallers (DRagLint.Charts.Q.ExceptionPaths.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Exceptions.TTryScan.Token, Int64, System.Math.Max/2, System.Math.Min/2, System.SysUtils.Format/2, System.SysUtils.TStringHelper.ToLowerInvariant</para>
+/// <para>Calls: Default, DRagLint.Charts.Exceptions.TTryScan.Token, Int64, System.Math.Max/2, System.Math.Min/2, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.Charts.Exceptions.TTryScan.Token"/>
 /// <seealso cref="System.Math.Max"/>
 /// <seealso cref="System.Math.Min"/>
 /// <seealso cref="System.SysUtils.Format"/>
-/// <seealso cref="System.SysUtils.TStringHelper.ToLowerInvariant"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TryBlocks(const pLines: TArray<string>; pFrom, pTo: Integer): TTryBlocks;

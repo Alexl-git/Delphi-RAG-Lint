@@ -22,7 +22,7 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.DockForm.pas) ?, declaration (DragLint.Plugin.StatusBar.pas) ?, DragLint.Plugin.DockForm.TDragLintDockFrame.Create (DragLint.Plugin.DockForm.pas), DragLint.Plugin.StatusBar.SetDragLintNote (DragLint.Plugin.StatusBar.pas) ?</para>
+  /// <para>Used by: declaration (DragLint.Plugin.StatusBar.pas) ?, DragLint.Plugin.DockForm.TDragLintDockFrame.Create (DragLint.Plugin.DockForm.pas), DragLint.Plugin.StatusBar.SetDragLintNote (DragLint.Plugin.StatusBar.pas) ?</para>
   /// <para>Used in units: DragLint.Plugin.DockForm, DragLint.Plugin.StatusBar</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -50,14 +50,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.StatusBar.TDragLintStatusBar.HandleTimer (DragLint.Plugin.StatusBar.pas)</para>
-    /// <para>Calls: DRagLint.Core.EngineHold.EngineIsHeld, DragLint.Plugin.StatusBar.SetDragLintNote, Format</para>
+    /// <para>Calls: DRagLint.Core.EngineHold.EngineHoldNote, DRagLint.Core.EngineHold.EngineIsHeld, DRagLint.Core.EngineHold.IsEngineHoldNote, DragLint.Plugin.StatusBar.SetDragLintNote</para>
     /// <para>Reads: FHoldTick, FHoldText   Writes: FHoldTick, FHoldText</para>
     /// <para>Catches: Exception (empty)</para>
+    /// <seealso cref="DRagLint.Core.EngineHold.EngineHoldNote"/>
     /// <seealso cref="DRagLint.Core.EngineHold.EngineIsHeld"/>
+    /// <seealso cref="DRagLint.Core.EngineHold.IsEngineHoldNote"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.SetDragLintNote"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyState"/>
-    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyTaskLines"/>
-    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure PollEngineHold;
@@ -90,13 +90,14 @@ type
     procedure HandleCancel(Sender: TObject);
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DragLint.Plugin.StatusBar.TDragLintStatusBar.Resize (DragLint.Plugin.StatusBar.pas)</para>
-    /// <para>Reads: FCancel, FLinesLbl, FBar, FDepthLbl, FStateLbl</para>
+    /// <para>Called from: DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyState (DragLint.Plugin.StatusBar.pas), DragLint.Plugin.StatusBar.TDragLintStatusBar.ChangeScale (DragLint.Plugin.StatusBar.pas), DragLint.Plugin.StatusBar.TDragLintStatusBar.Resize (DragLint.Plugin.StatusBar.pas)</para>
+    /// <para>Calls: Ceil, DragLint.Plugin.HoverNote.DLStripLayout, DragLint.Plugin.StatusBar.TDragLintStatusBar.Relayout.Place, DragLint.Plugin.StatusBar.TDragLintStatusBar.Relayout.To96, DragLint.Plugin.StatusBar.TDragLintStatusBar.TextPx, Min, ScaleValue</para>
+    /// <para>Reads: FCancel, FLinesLbl, FStateLbl, FProgLbl, FDepthLbl, FBar</para>
+    /// <seealso cref="DragLint.Plugin.HoverNote.DLStripLayout"/>
+    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.Relayout.Place"/>
+    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.Relayout.To96"/>
+    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.TextPx"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyState"/>
-    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyTaskLines"/>
-    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.Create"/>
-    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.Destroy"/>
-    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.HandleCancel"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Relayout;
@@ -107,14 +108,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.StatusBar.SetDragLintNote (DragLint.Plugin.StatusBar.pas), DragLint.Plugin.StatusBar.TDragLintStatusBar.HandleTimer (DragLint.Plugin.StatusBar.pas)</para>
-    /// <para>Calls: DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyTaskLines, IntToStr</para>
-    /// <para>Complexity: 12 (cyclomatic, outer body), 59 lines (full implementation)</para>
-    /// <para>Reads: FStateLbl, FBeat, FBar, FDepthLbl, FCancel</para>
+    /// <para>Calls: DragLint.Plugin.HoverNote.DLStripTexts, DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyTaskLines, DragLint.Plugin.StatusBar.TDragLintStatusBar.Relayout, IntToStr</para>
+    /// <para>Reads: FBeat, FStateLbl, FProgLbl, FBar, FDepthLbl, FCancel</para>
+    /// <seealso cref="DragLint.Plugin.HoverNote.DLStripTexts"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyTaskLines"/>
+    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.Relayout"/>
+    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ChangeScale"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.Create"/>
-    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.Destroy"/>
-    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.HandleCancel"/>
-    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.HandleTimer"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ApplyState(const AState: TQueueState);
@@ -122,13 +122,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyState (DragLint.Plugin.StatusBar.pas)</para>
-    /// <para>Calls: DragLint.Plugin.QueueText.DLQueueLines</para>
+    /// <para>Calls: DragLint.Plugin.QueueText.DLQueueLines, ScaleValue</para>
     /// <para>Reads: FLinesLbl</para>
     /// <seealso cref="DragLint.Plugin.QueueText.DLQueueLines"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyState"/>
+    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ChangeScale"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.Create"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.Destroy"/>
-    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.HandleCancel"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ApplyTaskLines(const AState: TQueueState);
@@ -140,9 +140,9 @@ type
     /// <para>Called from: DragLint.Plugin.StatusBar.TDragLintStatusBar.HandleTimer (DragLint.Plugin.StatusBar.pas)</para>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyState"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyTaskLines"/>
+    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ChangeScale"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.Create"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.Destroy"/>
-    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.HandleCancel"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function  StatesEqual(const A, B: TQueueState): Boolean;
@@ -167,13 +167,13 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.DockForm.TDragLintDockFrame.Create (DragLint.Plugin.DockForm.pas)</para>
     /// <para>constructor</para>
-    /// <para>Reads: FStateLbl, FDepthLbl, FBar, FCancel, FLinesLbl, FTimer   Writes: FHasLast, FStateLbl, FDepthLbl, FBar, FCancel, FLinesLbl, FTimer</para>
+    /// <para>Reads: FStateLbl, FProgLbl, FDepthLbl, FBar, FCancel, FLinesLbl   Writes: FHasLast, FStateLbl, FProgLbl, FDepthLbl, FBar, FCancel, FLinesLbl</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyState"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyTaskLines"/>
+    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ChangeScale"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.Destroy"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.HandleCancel"/>
-    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.HandleTimer"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(AOwner: TComponent); override;
@@ -182,9 +182,9 @@ type
     /// <para>Directives: override</para>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyState"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyTaskLines"/>
+    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.ChangeScale"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.Create"/>
     /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.HandleCancel"/>
-    /// <seealso cref="DragLint.Plugin.StatusBar.TDragLintStatusBar.HandleTimer"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor  Destroy; override;
@@ -215,7 +215,7 @@ const
 /// <para>STATED PLAINLY: the strip is docked in the drag-lint dock window, so
 /// the note is visible when that window is. Main thread only; guarded.</para>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.AnnounceHoverStart (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.DoCompletion (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.EnsureLspClient (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeGoToDefinition (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeHover (DragLint.Plugin.Editor.pas) (+21 more)</para>
+/// <para>Called from: DragLint.Plugin.Editor.DoCompletion (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.EnsureLspClient (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeGoToDefinition (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeHover (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeHoverPlain (DragLint.Plugin.Editor.pas) (+22 more)</para>
 /// <para>Calls: DragLint.Plugin.JobQueue.JobQueue, DragLint.Plugin.JobQueue.TDragLintJobQueue.GetState, DragLint.Plugin.StatusBar.TDragLintStatusBar.ApplyState</para>
 /// <para>Catches: Exception (empty)</para>
 /// <seealso cref="DragLint.Plugin.JobQueue.JobQueue"/>

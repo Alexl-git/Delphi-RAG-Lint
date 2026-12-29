@@ -242,7 +242,9 @@ function ComplianceProfileSelects(const AName: string; const ALabels: TComplianc
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.Compliance.TComplianceTable.Load (DRagLint.Lint.Compliance.pas)</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3</para>
 /// <para>Returns: TRegEx.IsMatch(AId, RE_CWE)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsCweId(const AId: string): Boolean;  // dl:ok unused-public-symbol@0176 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -251,7 +253,9 @@ function IsCweId(const AId: string): Boolean;  // dl:ok unused-public-symbol@017
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.Compliance.TComplianceTable.Load (DRagLint.Lint.Compliance.pas)</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3</para>
 /// <para>Returns: TRegEx.IsMatch(AId, RE_CERT)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsCertId(const AId: string): Boolean;  // dl:ok unused-public-symbol@eb67 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -260,7 +264,9 @@ function IsCertId(const AId: string): Boolean;  // dl:ok unused-public-symbol@eb
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.Compliance.TComplianceTable.Load (DRagLint.Lint.Compliance.pas)</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3</para>
 /// <para>Returns: TRegEx.IsMatch(AId, RE_MISRA)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsMisraId(const AId: string): Boolean;  // dl:ok unused-public-symbol@11bd -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)

@@ -44,7 +44,7 @@ type
     /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.FlushToManifest, Config.MainForm.TMainForm.LoadManifest, Config.MainForm.TMainForm.ResolveConfigPath, Config.ManifestSession.TrySaveConfigManifest, Config.SettingsFrame.TSettingsFrame.FlushToManifest, ShowMessage</para>
+    /// <para>Calls: Config.IndexesFrame.TIndexesFrame.FlushToManifest, Config.MainForm.TMainForm.LoadManifest, Config.MainForm.TMainForm.ResolveConfigPath, Config.ManifestSession.TrySaveConfigManifest, Config.SettingsFrame.TSettingsFrame.FlushToManifest, DRagLint.UI.Theme.TDLTheme.ApplyToForm, ShowMessage</para>
     /// <para>Reads: FIndexFrame, tsIndexes, FSettingsFrame, FManifest, FLoadError, FOriginalText, FConfigPath, tsSettings   Writes: FIndexFrame, FSettingsFrame, FConfigPath</para>
     /// <para>Handles: MainForm.OnShow</para>
     /// <para>UI thread only -- touches FIndexFrame, FSettingsFrame</para>
@@ -116,9 +116,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.MainForm.TMainForm.FormShow (Config.MainForm.pas)</para>
-    /// <para>Calls: Config.ManifestSession.ConfigTargetPath, ParamStr</para>
+    /// <para>Calls: Config.ManifestSession.ConfigTargetPath, ParamCount, ParamStr</para>
     /// <para>Returns: ConfigTargetPath(Explicit, TPath.GetDirectoryName(ParamStr(0)))</para>
-    /// <para>Touches: file system</para>
     /// <seealso cref="Config.ManifestSession.ConfigTargetPath"/>
     /// <seealso cref="Config.MainForm.TMainForm.btnOpenClick"/>
     /// <seealso cref="Config.MainForm.TMainForm.btnReloadClick"/>

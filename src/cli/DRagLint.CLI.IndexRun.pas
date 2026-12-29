@@ -156,6 +156,7 @@ function DoIndexForDoc(const AArgs, AIndexArgs: TArgs): Integer;
 /// <param name="AStale">Incremental-mode stale file ids; ignored when AFullBuild.</param>
 /// <param name="AJson">True emits the machine JSON summary; False the text summary.</param>
 /// <param name="AEmitSummary">False suppresses all stdout for a caller-owned stream.</param>
+/// <param name="ATargetPlatform">Platform to compile for; '' takes the project's own.</param>
 /// <returns>1 iff an Error-severity finding survived, else 0.</returns>
 function RefreshProjectFindingsCore(const AStore: ISymbolStore;
   const AProjectPath: string; AFullBuild: Boolean; const AStale: TArray<Int64>;
@@ -2040,7 +2041,7 @@ begin
   pLines:= nil;
 end;
 
-function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@18d5, cyclomatic-complexity@7ca5, method-too-long@f5c5, too-many-parameters@5cab, boolean-flag-parameter@3261 -- D5PATH312: a few lines more for the missing units, the reason stands SELFLZ29: grown to method-too-long 656, the reason stands W33 (re-read after its edit, the reason stands) LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail SELFLZ26: the value of the index option --preprocess, handed through by the one caller INT27: larger by the 2.7 index lanes, same reason
+function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@18d5, cyclomatic-complexity@7ca5, method-too-long@f5c5, too-many-parameters@5cab, boolean-flag-parameter@3261, deep-nesting@9c8a, too-many-locals@f4ea -- D5PATH312: a few lines more for the missing units, the reason stands SELFLZ29: grown to method-too-long 656, the reason stands W33 (re-read after its edit, the reason stands) LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail SELFLZ26: the value of the index option --preprocess, handed through by the one caller INT27: larger by the 2.7 index lanes, same reason
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
   ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
@@ -2341,7 +2342,7 @@ begin
         try
           var SecTail: TArray<string>:= Resolver.ClosureSearchTail(SectionBuild.Platform);
           Cl:= TClosureResolver.Create(Resolver.ClosureLibraryRoots);
-          try
+          try  // dl:ok nested-try-depth@68c8 -- each level frees one object of this one step (store, run, resolver, closure); a routine per level would pass all locals along
             // PP-Task-10: per-config uses-discovery -- honour the SAME profile
             // the indexer uses for this section (default ON; --no-preprocess -> False).
             Cl.SetPreprocess(APreprocess, SectionProfile);

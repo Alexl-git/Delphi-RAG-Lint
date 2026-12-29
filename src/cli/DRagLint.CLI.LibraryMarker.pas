@@ -70,7 +70,7 @@ function LibraryMarkerToJson(const AMarker: TLibraryMarker): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Common.AddLibraryPendingNotes (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.CLI.IndexRun.PlanLibraryResolve (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.OtherVerbs.ComputeInfoIndexVerdict (DRagLint.CLI.OtherVerbs.pas)</para>
-/// <para>Calls: Default, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, TJSONObject</para>
+/// <para>Calls: Default, System.JSON.TJSONValue.GetValue/2, System.JSON.TJSONValue.ParseJSONValue/3, TJSONObject</para>
 /// <para>Returns: Default(TLibraryMarker)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="System.JSON.TJSONValue.GetValue"/>

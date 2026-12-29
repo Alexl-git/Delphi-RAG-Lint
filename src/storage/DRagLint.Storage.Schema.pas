@@ -410,7 +410,7 @@ const
   /// <summary>Index of the string_fts_tri CREATE VIRTUAL TABLE inside
   /// SCHEMA_DDL (B2). Migrate skips it when the sqlite3.dll has no trigram
   /// tokenizer (SQLite older than 3.34).</summary>
-  SCHEMA_DDL_FTS5_TRI_TABLE = SCHEMA_DDL_FTS5_FIRST + 1;
+  SCHEMA_DDL_FTS5_TRI_TABLE = SCHEMA_DDL_FTS5_FIRST + 1;  // dl:ok unused-global@0713 -- names the second table of the pair, so the order of the list is written down
 
   /// <summary>The three string_literals sync triggers WITHOUT the string_fts_tri
   /// statements (B2), created instead of SCHEMA_DDL[FIRST+2..FIRST+4] when the
@@ -1035,7 +1035,7 @@ const
 /// The read gate. IsSchemaCurrent (AFound >= SCHEMA_VERSION) stays the
 /// "no migration pending" test for writers. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CheckInit.DbUsable (DRagLint.CLI.CheckInit.pas), DRagLint.CLI.Common.AnyDbSchemaCurrent (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.OpenReadOnlyStore (DRagLint.CLI.Common.pas), DRagLint.CLI.HappensBefore.DbUsable (DRagLint.CLI.HappensBefore.pas), DRagLint.CLI.LibraryReady.ProbeLibraryReadiness (DRagLint.CLI.LibraryReady.pas) (+13 more)</para>
+/// <para>Called from: DRagLint.CLI.CheckInit.DbUsable (DRagLint.CLI.CheckInit.pas), DRagLint.CLI.Common.AnyDbSchemaCurrent (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.OpenReadOnlyStore (DRagLint.CLI.Common.pas), DRagLint.CLI.HappensBefore.DbUsable (DRagLint.CLI.HappensBefore.pas), DRagLint.CLI.IndexRun.OpenLibraryStores (DRagLint.CLI.IndexRun.pas) (+15 more)</para>
 /// <para>Returns: AFound &gt;= SCHEMA_READ_MIN</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -1049,7 +1049,7 @@ function IsSchemaReadable(AFound: Integer): Boolean;
 /// built it: an index run was stopped before it wrote its tables, or the file is something else.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Common.OpenReadOnlyStore (DRagLint.CLI.Common.pas), DRagLint.CLI.OpenLibraryStores (DRagLint.CLI.pas), DRagLint.CLI.Sbom.TSbomRun.LoadIndex (DRagLint.CLI.Sbom.pas), DRagLint.CLI.UsesRecover.LoadSourceNames (DRagLint.CLI.UsesRecover.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable (DRagLint.Storage.SQLite.pas) (+2 more)</para>
+/// <para>Called from: DRagLint.CLI.Common.OpenReadOnlyStore (DRagLint.CLI.Common.pas), DRagLint.CLI.IndexRun.OpenLibraryStores (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.Sbom.TSbomRun.LoadIndex (DRagLint.CLI.Sbom.pas), DRagLint.CLI.UsesRecover.LoadSourceNames (DRagLint.CLI.UsesRecover.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable (DRagLint.Storage.SQLite.pas) (+2 more)</para>
 /// <para>Calls: System.SysUtils.Format/2</para>
 /// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->

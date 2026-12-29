@@ -123,13 +123,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V164.NOUI.Support.TNoUiPath.Run (DRagLint.V164.NOUI.Support.pas)</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3</para>
     /// <para>Returns: ((AFormName &lt;&gt; '') and TRegEx.IsMatch(ADprText, '\b' + AFormName + '\s*\.\s*Show', [roIgnoreCase]))</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.IsProgramDpr"/>
     /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MarkRegistryUses"/>
     /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MessageFor"/>
     /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv"/>
-    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.Run"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ShownFromDpr(const ADprText, AFormName, AFormClass: string): Boolean; static;

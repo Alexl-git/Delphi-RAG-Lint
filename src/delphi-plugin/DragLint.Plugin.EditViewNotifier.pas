@@ -17,14 +17,16 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: Supports</para>
+/// <para>Calls: DragLint.Plugin.EditViewNotifier.GuardWindowBar, Supports</para>
+/// <seealso cref="DragLint.Plugin.EditViewNotifier.GuardWindowBar"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure RegisterDragLintEditViewNotifier;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.UnregisterDragLintMenu (DragLint.Plugin.Editor.pas), DragLint.Plugin.Wizard.TDragLintWizard.Destroyed (DragLint.Plugin.Wizard.pas)</para>
-/// <para>Calls: DragLint.Plugin.EditViewNotifier.UnregisterAllViewNotifiers, Supports</para>
+/// <para>Calls: DragLint.Plugin.EditorBarGuard.UnguardEditorBars, DragLint.Plugin.EditViewNotifier.UnregisterAllViewNotifiers, Supports</para>
+/// <seealso cref="DragLint.Plugin.EditorBarGuard.UnguardEditorBars"/>
 /// <seealso cref="DragLint.Plugin.EditViewNotifier.UnregisterAllViewNotifiers"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -32,10 +34,12 @@ procedure UnregisterDragLintEditViewNotifier;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Keyboard.TDragLintKeyboardBinding.InlineInfoKey (DragLint.Plugin.Keyboard.pas)</para>
-/// <para>Calls: DragLint.Plugin.DiagnosticCache.Cache, DragLint.Plugin.DiagnosticCache.TDragLintDiagnosticCache.GetForLine, FreeAndNil, GetCursorPos, OffsetRect, Supports</para>
-/// <para>Complexity: 14 (cyclomatic, outer body), 76 lines (full implementation)</para>
+/// <para>Calls: DragLint.Plugin.DiagnosticCache.Cache, DragLint.Plugin.DiagnosticCache.TDragLintDiagnosticCache.GetForLine, DragLint.Plugin.EditorPopup.EditorPopupPoint, DragLint.Plugin.WindowFit.TIdeHintWindow.ShowHint, FreeAndNil, Supports</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 72 lines (full implementation)</para>
 /// <seealso cref="DragLint.Plugin.DiagnosticCache.Cache"/>
 /// <seealso cref="DragLint.Plugin.DiagnosticCache.TDragLintDiagnosticCache.GetForLine"/>
+/// <seealso cref="DragLint.Plugin.EditorPopup.EditorPopupPoint"/>
+/// <seealso cref="DragLint.Plugin.WindowFit.TIdeHintWindow.ShowHint"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeInlineInfo;
@@ -48,7 +52,7 @@ procedure InvokeInlineInfo;
 /// handle + RDW_ALLCHILDREN.</summary>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.DockForm.TDragLintDockFrame.HandleWatchTimer (DragLint.Plugin.DockForm.pas), DragLint.Plugin.Editor.HandleNotification (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.LspCallerCounts (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.RepaintActiveView (DragLint.Plugin.Editor.pas), DragLint.Plugin.EditViewNotifier.TDragLintEditServicesNotifier.EditorViewActivated (DragLint.Plugin.EditViewNotifier.pas) (+1 more)</para>
+/// <para>Called from: DragLint.Plugin.DockForm.TDragLintDockFrame.HandleWatchTimer (DragLint.Plugin.DockForm.pas), DragLint.Plugin.Editor.HandleNotification (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.LspCallerCounts (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.RepaintActiveView (DragLint.Plugin.Editor.pas), DragLint.Plugin.EditViewNotifier.PopulateCallerNotes (DragLint.Plugin.EditViewNotifier.pas) (+1 more)</para>
 /// <para>Calls: DragLint.Plugin.Telemetry.DLT, Format, IsWindow, RedrawWindow, Supports</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 37 lines (full implementation)</para>
 /// <para>Catches: Exception (empty)</para>

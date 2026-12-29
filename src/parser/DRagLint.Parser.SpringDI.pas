@@ -99,14 +99,15 @@ const
 /// `Cache.Register(K, V)` is dioNone.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Parser.Delphi13.TryEmitSpringDI (DRagLint.Parser.Delphi13.pas)</para>
-/// <para>Calls: Default, DRagLint.Parser.SpringDI.FindLink, DRagLint.Parser.SpringDI.FirstDiRegistrationVerb, DRagLint.Parser.SpringDI.HasDiEvidence, DRagLint.Parser.SpringDI.HasLink</para>
+/// <para>Calls: Default, DRagLint.Parser.SpringDI.FindLink, DRagLint.Parser.SpringDI.FirstDiRegistrationVerb, DRagLint.Parser.SpringDI.HasDiEvidence, DRagLint.Parser.SpringDI.HasLink, DRagLint.Parser.SpringDI.SplitServiceAndImpl</para>
 /// <para>Returns: dioNone; dioRegister; dioResolve; dioUnresolved</para>
-/// <para>Complexity: 14 (cyclomatic, outer body), 52 lines (full implementation)</para>
+/// <para>Complexity: 16 (cyclomatic, outer body), 57 lines (full implementation)</para>
 /// <para>Mutates: ABinding (out), AResolveInterface (out), AUnresolvedMethod (out)</para>
 /// <seealso cref="DRagLint.Parser.SpringDI.FindLink"/>
 /// <seealso cref="DRagLint.Parser.SpringDI.FirstDiRegistrationVerb"/>
 /// <seealso cref="DRagLint.Parser.SpringDI.HasDiEvidence"/>
 /// <seealso cref="DRagLint.Parser.SpringDI.HasLink"/>
+/// <seealso cref="DRagLint.Parser.SpringDI.SplitServiceAndImpl"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ClassifyDiChain(const AChain: TArray<TDiChainLink>;

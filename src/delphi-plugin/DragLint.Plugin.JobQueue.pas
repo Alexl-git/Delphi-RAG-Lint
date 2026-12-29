@@ -82,8 +82,8 @@ type
   /// <summary>One queued heavy job. Owned by the queue once enqueued.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DragLint.Plugin.Editor.DLRunMaintenanceJob (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.EnqueueRefreshFindings (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeAutoDocumentProject (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeFormatProjectYadf (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeGenerateFormsCsv (DragLint.Plugin.Editor.pas) (+22 more)</para>
-  /// <para>Used in units: DragLint.Plugin.Editor, DragLint.Plugin.IndexJob, DragLint.Plugin.JobQueue, DragLint.Plugin.Reports, DragLint.Plugin.SaveNotifier, DragLint.Plugin.StructureForm, DragLint.Plugin.UsesDepsFrame</para>
+  /// <para>Used by: DragLint.Plugin.Editor.DLRunMaintenanceJob (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.EnqueueRefreshFindings (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeAutoDocumentProject (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeFormatProjectYadf (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeGenerateFormsCsv (DragLint.Plugin.Editor.pas) (+27 more)</para>
+  /// <para>Used in units: DragLint.Plugin.Editor, DragLint.Plugin.IndexJob, DragLint.Plugin.JobQueue, DragLint.Plugin.LibraryRebuild, DragLint.Plugin.Reports, DragLint.Plugin.SaveNotifier, DragLint.Plugin.StructureForm, DragLint.Plugin.UsesDepsFrame</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDragLintJob = class
@@ -110,7 +110,7 @@ type
     /// <summary><!-- drag-lint:auto sum -->---- TDragLintJob ----</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DragLint.Plugin.Editor.DLRunMaintenanceJob (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.EnqueueRefreshFindings (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeAutoDocumentProject (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeFormatProjectYadf (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeGenerateFormsCsv (DragLint.Plugin.Editor.pas) (+10 more)</para>
+    /// <para>Called from: DragLint.Plugin.Editor.DLRunMaintenanceJob (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.EnqueueRefreshFindings (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeAutoDocumentProject (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeFormatProjectYadf (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeGenerateFormsCsv (DragLint.Plugin.Editor.pas) (+11 more)</para>
     /// <para>constructor</para>
     /// <para>Writes: Kind, TimeoutMs, Streaming</para>
     /// <!-- drag-lint:auto END -->
@@ -164,15 +164,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.JobQueue.TQueueWorker.Execute (DragLint.Plugin.JobQueue.pas)</para>
-    /// <para>Calls: DragLint.Plugin.JobQueue.AdjustBusy, DragLint.Plugin.JobQueue.TDragLintJobQueue.FirstRunnableLocked, DragLint.Plugin.JobQueue.TDragLintJobQueue.RunOne, DragLint.Plugin.JobQueue.TDragLintJobQueue.SyncPendingLocked, DragLint.Plugin.JobQueue.TDragLintJobQueue.WaitWhileEngineHeld</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 79 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.Core.ThreadJoin.QueueOwned, DragLint.Plugin.JobQueue.AdjustBusy, DragLint.Plugin.JobQueue.TDragLintJobQueue.FirstRunnableLocked, DragLint.Plugin.JobQueue.TDragLintJobQueue.RunOne, DragLint.Plugin.JobQueue.TDragLintJobQueue.SyncPendingLocked, DragLint.Plugin.JobQueue.TDragLintJobQueue.WaitWhileEngineHeld</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 83 lines (full implementation)</para>
     /// <para>Reads: FShutdown, FWake, FLock, FPending, FState</para>
     /// <para>Catches: Exception (empty)</para>
+    /// <seealso cref="DRagLint.Core.ThreadJoin.QueueOwned"/>
     /// <seealso cref="DragLint.Plugin.JobQueue.AdjustBusy"/>
     /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.FirstRunnableLocked"/>
     /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.RunOne"/>
     /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.SyncPendingLocked"/>
-    /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.WaitWhileEngineHeld"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure WorkerLoop;
@@ -201,15 +201,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.JobQueue.TDragLintJobQueue.WorkerLoop (DragLint.Plugin.JobQueue.pas)</para>
-    /// <para>Calls: CharInSet, Copy, DoneCb, DragLint.Plugin.JobQueue.AdjustBusy, DragLint.Plugin.JobQueue.LogJobLine, DragLint.Plugin.JobQueue.ReindexResultText, DragLint.Plugin.JobQueue.TDragLintJobQueue.SetLastResult, DragLint.Plugin.JobQueue.TDragLintJobQueue.SetPercent/1, DragLint.Plugin.JobQueue.TDragLintJobQueue.SetPercent/2, DragLint.Plugin.ProcRun.RunCaptureStdout (+8 more)</para>
-    /// <para>Complexity: 31 (cyclomatic, outer body), 160 lines (full implementation)</para>
+    /// <para>Calls: CharInSet, Copy, DoneCb, DragLint.Plugin.JobQueue.AdjustBusy, DragLint.Plugin.JobQueue.IsIndexBusy, DragLint.Plugin.JobQueue.LogJobLine, DragLint.Plugin.JobQueue.QueueAfterJob, DragLint.Plugin.JobQueue.ReindexResultText, DragLint.Plugin.JobQueue.TDragLintJobQueue.SetLastResult, DragLint.Plugin.JobQueue.TDragLintJobQueue.SetPercent/1 (+10 more)</para>
+    /// <para>Complexity: 35 (cyclomatic, outer body), 172 lines (full implementation)</para>
     /// <para>Reads: FCancel, FLock, FRunCancel, FShutdown, FState</para>
     /// <para>Catches: Exception (empty); Exception (swallowed)</para>
     /// <seealso cref="DragLint.Plugin.JobQueue.AdjustBusy"/>
+    /// <seealso cref="DragLint.Plugin.JobQueue.IsIndexBusy"/>
     /// <seealso cref="DragLint.Plugin.JobQueue.LogJobLine"/>
+    /// <seealso cref="DragLint.Plugin.JobQueue.QueueAfterJob"/>
     /// <seealso cref="DragLint.Plugin.JobQueue.ReindexResultText"/>
-    /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.SetLastResult"/>
-    /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.SetPercent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure RunOne(AJob: TDragLintJob);
@@ -280,7 +280,7 @@ type
     /// <para>Called from: DragLint.Plugin.JobQueue.JobQueue (DragLint.Plugin.JobQueue.pas)</para>
     /// <para>Calls: DragLint.Plugin.JobQueue.TDragLintJobQueue.SyncPendingLocked, DragLint.Plugin.JobQueue.TQueueWorker.Create</para>
     /// <para>constructor</para>
-    /// <para>Reads: FState   Writes: FLock, FPending, FWake, FCancel, FRunCancel, FShutdown, FDeferredLogged, FHeldDbs (+1 more)</para>
+    /// <para>Reads: FState   Writes: FLock, FPending, FWake, FCancel, FRunCancel, FHeldDbs, FWorker</para>
     /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.SyncPendingLocked"/>
     /// <seealso cref="DragLint.Plugin.JobQueue.TQueueWorker.Create"/>
     /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.CancelRunning"/>
@@ -294,14 +294,14 @@ type
     /// worker. Pending jobs are dropped without their OnDone.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Format, OutputDebugString, PChar, WaitForSingleObject</para>
+    /// <para>Calls: DRagLint.Core.ThreadJoin.JoinOrPin</para>
     /// <para>Reads: FCancel, FRunCancel, FWake, FWorker, FPending, FHeldDbs, FLock   Writes: FShutdown</para>
     /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.Core.ThreadJoin.JoinOrPin"/>
     /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.CancelRunning"/>
     /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.ClearPending"/>
     /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.Create"/>
     /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.Enqueue"/>
-    /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.FirstRunnableLocked"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -310,7 +310,7 @@ type
     /// <param name="AJob"><!-- drag-lint:auto type -->TDragLintJob</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DragLint.Plugin.Editor.DLRunMaintenanceJob (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.EnqueueRefreshFindings (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeAutoDocumentProject (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeFormatProjectYadf (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeGenerateFormsCsv (DragLint.Plugin.Editor.pas) (+11 more)</para>
+    /// <para>Called from: DragLint.Plugin.Editor.DLRunMaintenanceJob (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.EnqueueRefreshFindings (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeAutoDocumentProject (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeFormatProjectYadf (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeGenerateFormsCsv (DragLint.Plugin.Editor.pas) (+14 more)</para>
     /// <para>Calls: DragLint.Plugin.JobQueue.AdjustBusy, DragLint.Plugin.JobQueue.TDragLintJobQueue.SyncPendingLocked, SameText</para>
     /// <para>Reads: FLock, FPending, FWake</para>
     /// <seealso cref="DragLint.Plugin.JobQueue.AdjustBusy"/>
@@ -360,7 +360,7 @@ type
     /// <returns><!-- drag-lint:auto -->TQueueState -- Observed: FState.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DragLint.Plugin.StatusBar.SetDragLintNote (DragLint.Plugin.StatusBar.pas), DragLint.Plugin.StatusBar.TDragLintStatusBar.HandleTimer (DragLint.Plugin.StatusBar.pas)</para>
+    /// <para>Called from: DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnTick (DragLint.Plugin.HoverTracker.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.ShowEmptyAnswer (DragLint.Plugin.HoverTracker.pas), DragLint.Plugin.StatusBar.SetDragLintNote (DragLint.Plugin.StatusBar.pas), DragLint.Plugin.StatusBar.TDragLintStatusBar.HandleTimer (DragLint.Plugin.StatusBar.pas)</para>
     /// <para>Reads: FLock, FState</para>
     /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.CancelRunning"/>
     /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.ClearPending"/>
@@ -425,6 +425,7 @@ type
 /// <para>Called from: DragLint.Plugin.JobQueue.TDragLintJobQueue.FirstRunnableLocked (DragLint.Plugin.JobQueue.pas)</para>
 /// <para>Calls: Copy, Pos</para>
 /// <para>Returns: ''; Copy(ACmdLine, P, Q - P)</para>
+/// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function JobDbArg(const ACmdLine: string): string;  // dl:ok unused-public-symbol@a0df -- public as the test seam: tests\JobQueueDbHoldTests.dpr (outside the plugin project) pins the parse
@@ -493,8 +494,9 @@ function JobQueueBusy: Boolean;
 /// which both AcquireIndexLock refusals (sharing violation, delete pending) carry.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.JobQueue.TDragLintJobQueue.RunOne (DragLint.Plugin.JobQueue.pas)</para>
-/// <para>Calls: ContainsText, Format</para>
-/// <para>Returns: 'reindex: index busy (another run), the next save retries'; Format('reindex: failed (exit %d)', [AExitCode])</para>
+/// <para>Calls: DragLint.Plugin.JobQueue.IsIndexBusy, Format</para>
+/// <para>Returns: Format('reindex: failed (exit %d)', [AExitCode])</para>
+/// <seealso cref="DragLint.Plugin.JobQueue.IsIndexBusy"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReindexResultText(AExitCode: Integer; const AOutput: string): string;  // dl:ok unused-public-symbol@a063 -- public on purpose: tests\IndexJobTests.dpr (outside the plugin project) pins its wording
@@ -505,7 +507,7 @@ function ReindexResultText(AExitCode: Integer; const AOutput: string): string;  
 /// <returns><!-- drag-lint:auto -->TDragLintJobQueue -- Observed: GQueue.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.ConvertLaunch.ReleaseChildDb (DragLint.Plugin.ConvertLaunch.pas), DragLint.Plugin.ConvertLaunch.StartChild (DragLint.Plugin.ConvertLaunch.pas), DragLint.Plugin.Editor.DLRunMaintenanceJob (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.EnqueueRefreshFindings (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeAutoDocumentProject (DragLint.Plugin.Editor.pas) (+18 more)</para>
+/// <para>Called from: DragLint.Plugin.ConvertLaunch.ReleaseChildDb (DragLint.Plugin.ConvertLaunch.pas), DragLint.Plugin.ConvertLaunch.StartChild (DragLint.Plugin.ConvertLaunch.pas), DragLint.Plugin.Editor.DLRunMaintenanceJob (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.EnqueueRefreshFindings (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeAutoDocumentProject (DragLint.Plugin.Editor.pas) (+24 more)</para>
 /// <para>Calls: DragLint.Plugin.JobQueue.TDragLintJobQueue.Create</para>
 /// <seealso cref="DragLint.Plugin.JobQueue.TDragLintJobQueue.Create"/>
 /// <!-- drag-lint:auto END -->

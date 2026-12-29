@@ -856,7 +856,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.ColumnOfInWith (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.Create (DRagLint.V154.SqlText.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.DfmReadSql.CleanTableName, DRagLint.V154.SqlText.ReadSqlText, DRagLint.V154.SqlText.TSqlDataset.Has, DRagLint.V154.SqlText.TSqlTextScan.Blocked, DRagLint.V154.SqlText.TSqlTextScan.OneText, System.Generics.Collections.TArray.Sort/1, System.Math.CompareValue/3</para>
+    /// <para>Calls: DRagLint.FieldRepo.DfmReadSql.CleanTableName, DRagLint.V154.SqlText.ReadSqlText, DRagLint.V154.SqlText.TSqlDataset.Has, DRagLint.V154.SqlText.TSqlTextScan.Blocked, DRagLint.V154.SqlText.TSqlTextScan.OneText, System.Generics.Collections.TArray.Sort/2, System.Math.CompareValue/2</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 30 lines (full implementation)</para>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadSql.CleanTableName"/>
     /// <seealso cref="DRagLint.V154.SqlText.ReadSqlText"/>

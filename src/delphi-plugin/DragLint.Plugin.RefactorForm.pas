@@ -31,10 +31,11 @@ uses
 /// <remarks>
 /// Main thread only. Preview / Apply run the CLI off the main thread.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.InvokeRename (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.RefactorForm.TRefactorHandler.Create</para>
-/// <para>UI thread only -- touches Form</para>
-/// <seealso cref="DragLint.Plugin.RefactorForm.TRefactorHandler.Create"/>
+/// <para>Called from: DragLint.Plugin.Editor.RenameDialog (DragLint.Plugin.Editor.pas)</para>
+/// <para>Calls: DragLint.Plugin.RefactorDialog.DefaultRefactorRunner, DragLint.Plugin.RefactorDialog.ShowSharedRefactorDialog, DragLint.Plugin.RefactorForm.BuildRenameSpec</para>
+/// <seealso cref="DragLint.Plugin.RefactorDialog.DefaultRefactorRunner"/>
+/// <seealso cref="DragLint.Plugin.RefactorDialog.ShowSharedRefactorDialog"/>
+/// <seealso cref="DragLint.Plugin.RefactorForm.BuildRenameSpec"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ShowRefactorDialog(const ASuggestedQName: string; const AProjectDb: string; const AExePath: string; const ASuggestedNewName: string = ''; const AFromFile: string = '';
@@ -54,7 +55,6 @@ procedure ShowRefactorDialog(const ASuggestedQName: string; const AProjectDb: st
 /// <remarks>
 /// Pure.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.RefactorForm.TRefactorHandler.RenameCmdLine (DragLint.Plugin.RefactorForm.pas)</para>
 /// <para>Calls: Format</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -118,10 +118,11 @@ function DLRenamePrefill(const AOutput, ABare: string; out ANotice: string): str
 /// Call from the main IDE thread only (creates/shows a TForm).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Keyboard.InvokeExtractMethod (DragLint.Plugin.Keyboard.pas)</para>
-/// <para>Calls: DragLint.Plugin.RefactorForm.TExtractMethodHandler.Create, ExtractFileName, Format</para>
-/// <para>Returns: Handler.Applied</para>
-/// <para>UI thread only -- touches Form</para>
-/// <seealso cref="DragLint.Plugin.RefactorForm.TExtractMethodHandler.Create"/>
+/// <para>Calls: DragLint.Plugin.RefactorDialog.DefaultRefactorRunner, DragLint.Plugin.RefactorDialog.ShowSharedRefactorDialog, DragLint.Plugin.RefactorForm.BuildExtractMethodSpec</para>
+/// <para>Returns: Applied</para>
+/// <seealso cref="DragLint.Plugin.RefactorDialog.DefaultRefactorRunner"/>
+/// <seealso cref="DragLint.Plugin.RefactorDialog.ShowSharedRefactorDialog"/>
+/// <seealso cref="DragLint.Plugin.RefactorForm.BuildExtractMethodSpec"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ShowExtractMethodDialog(const AFilePath: string; AFromLine, AToLine: Integer; const AExePath: string): Boolean;

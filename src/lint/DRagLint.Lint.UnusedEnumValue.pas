@@ -84,9 +84,9 @@ function CollectUnusedEnumValue(const AStore: ISymbolStore): TArray<TLintFinding
 /// both match a typed symbol to an enum type by this name. Pure string function.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted (DRagLint.Lint.EnumOrdinalPersisted.pas), DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.BindSetTypes (DRagLint.Lint.UnusedEnumValue.pas), DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.EnumOfSignature (DRagLint.Lint.UnusedEnumValue.pas), DRagLint.Lint.UnusedEnumValue.SetElementName (DRagLint.Lint.UnusedEnumValue.pas)</para>
-/// <para>Calls: Copy, Pos, System.SysUtils.CharInSet/2, System.SysUtils.LastDelimiter, System.SysUtils.TrimLeft</para>
+/// <para>Calls: Copy, DRagLint.Core.Encoding.IsNameChar, Pos, System.SysUtils.LastDelimiter, System.SysUtils.TrimLeft</para>
 /// <para>Effect-free (proven)</para>
-/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="DRagLint.Core.Encoding.IsNameChar"/>
 /// <seealso cref="System.SysUtils.LastDelimiter"/>
 /// <seealso cref="System.SysUtils.TrimLeft"/>
 /// <!-- drag-lint:auto END -->

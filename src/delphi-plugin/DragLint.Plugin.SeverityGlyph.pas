@@ -119,7 +119,7 @@ procedure PaintSeverityGlyph(ACanvas: TCanvas; const ARect: TRect;
 /// Returns nil if the list cannot be built, so callers must handle nil and
 /// simply show no icon -- which is what they did before this existed.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: DragLint.Plugin.SeverityGlyph.PaintSeverityGlyph, DragLint.Plugin.SeverityGlyph.SeverityGlyphColor, DragLint.Plugin.Telemetry.DLT, Format, FreeAndNil, Max, Min, Rect</para>
+/// <para>Calls: DragLint.Plugin.SeverityGlyph.PaintSeverityGlyph, DragLint.Plugin.SeverityGlyph.SeverityGlyphColor, DragLint.Plugin.Telemetry.DLT, EnsureRange, Format, FreeAndNil, Rect</para>
 /// <para>Returns: nil; GImages</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DragLint.Plugin.SeverityGlyph.PaintSeverityGlyph"/>
@@ -193,8 +193,8 @@ type
 /// two lists whose shared prefix disagreed would mislabel rows in a way that
 /// looks like bad artwork rather than a bad index.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.StructureForm.TDragLintStructureForm.BuildTree (DragLint.Plugin.StructureForm.pas)</para>
-/// <para>Calls: DragLint.Plugin.SeverityGlyph.KindGlyphColor, DragLint.Plugin.SeverityGlyph.PaintKindGlyph, DragLint.Plugin.SeverityGlyph.PaintSeverityGlyph, DragLint.Plugin.SeverityGlyph.SeverityGlyphColor, DragLint.Plugin.Telemetry.DLT, FreeAndNil, Max, Min, Rect</para>
+/// <para>Called from: DragLint.Plugin.StructureForm.TDragLintStructureForm.BuildTree (DragLint.Plugin.StructureForm.pas), DragLint.Plugin.StructureForm.TDragLintStructureForm.ScaleControlsForDpi (DragLint.Plugin.StructureForm.pas)</para>
+/// <para>Calls: DragLint.Plugin.SeverityGlyph.KindGlyphColor, DragLint.Plugin.SeverityGlyph.PaintKindGlyph, DragLint.Plugin.SeverityGlyph.PaintSeverityGlyph, DragLint.Plugin.SeverityGlyph.SeverityGlyphColor, DragLint.Plugin.Telemetry.DLT, EnsureRange, Rect</para>
 /// <para>Returns: nil; List</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DragLint.Plugin.SeverityGlyph.KindGlyphColor"/>

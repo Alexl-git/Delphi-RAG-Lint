@@ -297,7 +297,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoPaths.RunStats (DRagLint.CLI.RepoPaths.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.TValueCollection.ToArray</para>
+    /// <para>Calls: System.Generics.Collections.TArray.Sort/2, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.TValueCollection.ToArray</para>
     /// <para>Returns: FTables.Values.ToArray</para>
     /// <para>Reads: FTables</para>
     /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
@@ -314,7 +314,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.TableRelations.TTableRelations.LoadRepository (DRagLint.Charts.Q.TableRelations.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LoadCrossTable (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.TValueCollection.GetEnumerator, System.Generics.Collections.TDictionary.TValueEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TValueEnumerator.MoveNext, System.Generics.Collections.TList.ToArray, System.SysUtils.CompareText/2</para>
+    /// <para>Calls: System.Generics.Collections.TArray.Sort/2, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.TValueCollection.GetEnumerator, System.Generics.Collections.TDictionary.TValueEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TValueEnumerator.MoveNext, System.Generics.Collections.TList.ToArray, System.SysUtils.CompareText/2</para>
     /// <para>Reads: FEdges</para>
     /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>

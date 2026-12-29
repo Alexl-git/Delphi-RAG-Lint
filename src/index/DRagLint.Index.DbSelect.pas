@@ -27,8 +27,8 @@ type
   /// no --db flags are given.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), [drag-lint]DRagLint.CLI.DoCycles.OpenPlanLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestDbSelect (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoUnwith (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveReadDbsForFileWith (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas), [drag-lint]DRagLint.Query.UsageScope.UsageScopeDbs (DRagLint.Query.UsageScope.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.ConsumerDbs, DRagLint.Query.UsageScope</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), [drag-lint]DRagLint.CLI.LintRun.DoUnwith (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoResolveDbsList (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoSelfTestDbSelect (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.ResolveReadDbsForFileWith (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.QueryVerbs.UsagesDbForFile (DRagLint.CLI.QueryVerbs.pas), [drag-lint]DRagLint.CLI.UsesVerbs.DoCycles.OpenPlanLibrary (DRagLint.CLI.UsesVerbs.pas), [drag-lint]DRagLint.Query.UsageScope.UsageScopeDbs (DRagLint.Query.UsageScope.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.ConsumerDbs, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.CLI.QueryVerbs, [drag-lint]DRagLint.CLI.UsesVerbs, [drag-lint]DRagLint.Query.UsageScope</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDbSelect = class
@@ -56,7 +56,7 @@ type
       /// list reads them all, and first-wins on a duplicate qualified name keeps
       /// the earlier section's symbol.</para>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.DoCycles.OpenPlanLibrary (DRagLint.CLI.pas), DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestDbSelect (DRagLint.CLI.pas) (+4 more)</para>
+      /// <para>Called from: DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.LintRun.DoUnwith (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoResolveDbsList (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.OtherVerbs.DoSelfTestDbSelect (DRagLint.CLI.OtherVerbs.pas) (+4 more)</para>
       /// <para>Calls: DRagLint.Index.DbSelect.TDbSelect.Resolve.Append, DRagLint.Index.Plan.ResolvePlan, System.SysUtils.SameText/2</para>
       /// <para>Returns: OutList</para>
       /// <para>Directives: static</para>

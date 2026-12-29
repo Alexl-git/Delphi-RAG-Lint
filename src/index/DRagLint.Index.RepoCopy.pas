@@ -52,7 +52,7 @@ uses
   DRagLint.Core.Interfaces,
   DRagLint.Storage.SQLite,
   DRagLint.FieldRepo.Locate,
-  DRagLint.FieldRepo.Schema,  // dl:ok uses-global-census@9edb -- the named constants are the whole contract this unit draws; the unit pair travels together
+  DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.DfmRead,
   DRagLint.FieldRepo.DfmReadPlan;

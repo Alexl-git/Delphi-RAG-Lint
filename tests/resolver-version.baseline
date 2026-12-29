@@ -876,7 +876,9 @@
 # 2026-12-26 INT28 hash-only re-pin, 2.8.0 not released: AncestorScope opens the source through TSourceFile (retry, report) instead of TFile; the text read is the same.
 # 2026-12-26 INT29 hash-only re-pin, 2.9.0 not released: child names compared in place (speed), same edges and references.
 # 2.10.0 hash only: the slice of ParamModeAt reaches to the next routine, over a class that got one more method (IsIntrinsicWrite); no resolving code changed.
-2.12.0|b4b75f3ad8f93c499a5aed24394c69fa55d1b201bfb99515fc20eae9e405f942
+2.12.0|9429077181992fd1c4b098888bca272a320b3997d0e4412a8a8f857260540d94
+# superseded: 2.12.0|b4b75f3ad8f93c499a5aed24394c69fa55d1b201bfb99515fc20eae9e405f942
+#   2026-12-29 SELF312 (hash only, no bump): System.Hash out of the uses of Index.CallResolver, two variables declared in the nested routine that uses them, unused code out of the storage unit; same proof as in extractor-version.baseline.
 # superseded: 2.12.0|bfbefc289adacf4fab4372d1bc9f7506ed070d5619f5ee8a6059c2bf50e7613c
 #   2026-12-29 LOSS312 (same step 2.12.0, not released): links lost or wrong since 2.11.0 repaired (own index property, element type, overrides, SizeOf and Length, class references, nearer interface), inherited alone, no class constructor or destructor as target, helper beside its type
 # superseded: 2.11.0|39308d1ae827e43b47fdefeb4f5e843d34fce6a4ec9848bd6b7caa9deb2c9bc6

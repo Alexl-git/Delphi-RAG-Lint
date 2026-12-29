@@ -16,7 +16,7 @@ const
 /// <remarks>
 /// The ONE definition; DRagLint.Project.ContextFile.DragLintLocalDataDir forwards here.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoBackup.ManifestFile (DRagLint.CLI.RepoBackup.pas), DRagLint.Core.ContextDefaults.ContextDefaultsFile (DRagLint.Core.ContextDefaults.pas), DRagLint.Lint.IndexRuleTrust.AnswerFile (DRagLint.Lint.IndexRuleTrust.pas), DRagLint.Project.ContextFile.DragLintLocalDataDir (DRagLint.Project.ContextFile.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoBackup.ManifestFile (DRagLint.CLI.RepoBackup.pas), DRagLint.Core.ContextDefaults.ContextDefaultsFile (DRagLint.Core.ContextDefaults.pas), DRagLint.Lint.IndexRuleTrust.AnswerFile (DRagLint.Lint.IndexRuleTrust.pas), DRagLint.Project.ContextFile.DragLintLocalDataDir (DRagLint.Project.ContextFile.pas), DRagLint.Refactor.LastChange.StoreFolder (DRagLint.Refactor.LastChange.pas)</para>
 /// <para>Calls: System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.GetEnvironmentVariable</para>
 /// <para>Returns: ExcludeTrailingPathDelimiter(Base) + PathDelim + 'drag-lint'</para>
 /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
@@ -54,7 +54,7 @@ function ContextDefaultsFile: string;  // dl:ok duplicate-global-decl@b555 -- v1
 /// Not thread-safe across processes beyond the atomic rename; last writer wins.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.DbResolver.PublishLibraryDefaults (DragLint.Plugin.DbResolver.pas)</para>
-/// <para>Calls: DRagLint.Core.ContextDefaults.ChildObject, DRagLint.Core.ContextDefaults.LoadOrNewRoot, DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Core.JsonFile.LockForUpdate, DRagLint.Core.JsonFile.WriteJsonFileAtomic, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.RemovePair, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.ExtractFileDir, System.SysUtils.SameText/2</para>
+/// <para>Calls: DRagLint.Core.ContextDefaults.ChildObject, DRagLint.Core.ContextDefaults.LoadOrNewRoot, DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Core.JsonFile.LockForUpdate, DRagLint.Core.JsonFile.WriteJsonFileAtomic, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.RemovePair, System.JSON.TJSONValue.TryGetValue/2, System.SysUtils.ExtractFileDir, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <seealso cref="DRagLint.Core.ContextDefaults.ChildObject"/>
 /// <seealso cref="DRagLint.Core.ContextDefaults.LoadOrNewRoot"/>

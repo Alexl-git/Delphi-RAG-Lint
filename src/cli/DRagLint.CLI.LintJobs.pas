@@ -182,7 +182,7 @@ uses
   DRagLint.Doc.Drift,
   DRagLint.Lint.DocRules,
   DRagLint.Lint.RuleGuard,
-  DRagLint.Lint.ScanPool,  // dl:ok uses-global-census@04ab -- REVIEWED 2026-12-26 LINTSPEED29-B: the parts and the environment variable of the pool; each has one place, the unit that runs it
+  DRagLint.Lint.ScanPool,
   DRagLint.Lint.SchemaRules,
   DRagLint.Lint.SharedScope,
   DRagLint.V220.TypedFacts;

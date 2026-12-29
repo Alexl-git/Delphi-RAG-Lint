@@ -11,7 +11,7 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Workspace.Config.pas) ?, DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas), DRagLint.CLI.Workspace.WorkspaceEntryDb (DRagLint.CLI.Workspace.pas) ?, DRagLint.CLI.Workspace.WorkspaceEntryFileCount (DRagLint.CLI.Workspace.pas) ?, DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile (DRagLint.Workspace.Config.pas) (+2 more)</para>
+  /// <para>Used by: [dclDragLintWizard]declaration (DRagLint.Workspace.Config.pas) ?, DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas), [dclDragLintWizard]DRagLint.Workspace.Config.EntryOf (DRagLint.Workspace.Config.pas) ?, [dclDragLintWizard]DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile (DRagLint.Workspace.Config.pas), [dclDragLintWizard]DRagLint.Workspace.Config.TWorkspaceConfigIO.SaveToFile (DRagLint.Workspace.Config.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI.Workspace, DRagLint.Workspace.Config</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -22,8 +22,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [dclDragLintWizard,drag-lint]declaration (DRagLint.Workspace.Config.pas), [drag-lint]DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas) ?, [dclDragLintWizard]DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.SpawnIndexer (DragLint.Plugin.ProjectNotifier.pas), [dclDragLintWizard,drag-lint]DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile (DRagLint.Workspace.Config.pas), [dclDragLintWizard,drag-lint]DRagLint.Workspace.Config.TWorkspaceConfigIO.SaveToFile (DRagLint.Workspace.Config.pas)</para>
-  /// <para>Used in units: [drag-lint]DRagLint.CLI.Workspace, [dclDragLintWizard]DragLint.Plugin.ProjectNotifier, [dclDragLintWizard,drag-lint]DRagLint.Workspace.Config</para>
+  /// <para>Used by: [dclDragLintWizard,drag-lint]declaration (DRagLint.Workspace.Config.pas), [drag-lint]DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile (DRagLint.Workspace.Config.pas), [dclDragLintWizard,drag-lint]DRagLint.Workspace.Config.TWorkspaceConfigIO.SaveToFile (DRagLint.Workspace.Config.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.Workspace, [dclDragLintWizard,drag-lint]DRagLint.Workspace.Config</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TWorkspaceConfig = record
@@ -35,8 +35,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas), [dclDragLintWizard]DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.SpawnIndexer (DragLint.Plugin.ProjectNotifier.pas)</para>
-  /// <para>Used in units: [drag-lint]DRagLint.CLI.Workspace, [dclDragLintWizard]DragLint.Plugin.ProjectNotifier</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas), [dclDragLintWizard]DragLint.Plugin.IndexJob.WorkspaceIndexCmdLine (DragLint.Plugin.IndexJob.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.Workspace, [dclDragLintWizard]DragLint.Plugin.IndexJob</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TWorkspaceConfigIO = class
@@ -83,7 +83,7 @@ type
       /// <returns><!-- drag-lint:auto -->string -- Observed: ''; Dir.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: [drag-lint]DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas), [dclDragLintWizard]DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.SpawnIndexer (DragLint.Plugin.ProjectNotifier.pas)</para>
+      /// <para>Called from: [drag-lint]DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas), [dclDragLintWizard]DragLint.Plugin.IndexJob.WorkspaceIndexCmdLine (DragLint.Plugin.IndexJob.pas)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile"/>

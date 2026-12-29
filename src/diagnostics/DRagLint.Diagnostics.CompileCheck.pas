@@ -117,14 +117,14 @@ type
       /// '' and 0, and Message says what is unknown and quotes the cut text.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas), DRagLint.Diagnostics.CompileCheck.TCompileChecker.RunCommand (DRagLint.Diagnostics.CompileCheck.pas), DRagLint.Refactor.CompileGate.DccMessages (DRagLint.Refactor.CompileGate.pas)</para>
-      /// <para>Calls: Default, DRagLint.Diagnostics.CompileCheck.TCompileChecker.NormalizeSeverity, DRagLint.Diagnostics.CompileCheck.TCompileChecker.SeverityFromCode, System.SysUtils.Format/2, System.SysUtils.StrToIntDef, System.SysUtils.Trim, System.SysUtils.TrimRight, System.SysUtils.TStringHelper.EndsWith/1</para>
+      /// <para>Calls: Default, DRagLint.Core.DelphiName.TNameRegEx.Match/3, DRagLint.Diagnostics.CompileCheck.TCompileChecker.NormalizeSeverity, DRagLint.Diagnostics.CompileCheck.TCompileChecker.SeverityFromCode, System.SysUtils.Format/2, System.SysUtils.StrToIntDef, System.SysUtils.Trim, System.SysUtils.TrimRight, System.SysUtils.TStringHelper.EndsWith/1</para>
       /// <para>Returns: False; True</para>
       /// <para>Mutates: AFinding (out)</para>
+      /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.NormalizeSeverity"/>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.SeverityFromCode"/>
       /// <seealso cref="System.SysUtils.Format"/>
       /// <seealso cref="System.SysUtils.StrToIntDef"/>
-      /// <seealso cref="System.SysUtils.Trim"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ParseLine(const ALine: string; out AFinding: TCompilerFinding): Boolean;
@@ -169,14 +169,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas)</para>
-      /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty, DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath.ShortPathOf, DWORD, GetShortPathName, PWideChar, SetString, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetEnumerator, System.Classes.TStrings.SetDelimitedText, System.Classes.TStrings.SetStrictDelimiter (+9 more)</para>
+      /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Replace/4, DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty, DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath.ShortPathOf, DWORD, GetShortPathName, PWideChar, SetString, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetEnumerator, System.Classes.TStrings.SetDelimitedText (+10 more)</para>
       /// <para>Complexity: 14 (cyclomatic, outer body), 111 lines (full implementation)</para>
       /// <para>Touches: file system, registry</para>
+      /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Replace"/>
       /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty"/>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath.ShortPathOf"/>
       /// <seealso cref="System.Classes.TStringList.Create"/>
       /// <seealso cref="System.Classes.TStrings.GetEnumerator"/>
-      /// <seealso cref="System.Classes.TStrings.SetDelimitedText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ResolveIdeLibraryPath(const APlatform: string): string;
@@ -191,7 +191,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas), DRagLint.Diagnostics.CompileCheck.TCompileChecker.RunCommand (DRagLint.Diagnostics.CompileCheck.pas)</para>
-      /// <para>Calls: AnsiString, CloseHandle, CreatePipe, CreateProcessW, FillChar, GetExitCodeProcess, GetLastError, GetStdHandle, Integer, PWideChar (+9 more)</para>
+      /// <para>Calls: CloseHandle, CreatePipe, CreateProcessW, FillChar, GetExitCodeProcess, GetLastError, GetStdHandle, Integer, PAnsiChar, PWideChar (+11 more)</para>
       /// <para>Mutates: AOutput (out)</para>
       /// <seealso cref="System.SysUtils.Exception.Create"/>
       /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>

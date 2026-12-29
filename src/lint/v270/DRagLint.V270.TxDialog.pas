@@ -336,7 +336,7 @@ begin
     var LStart: TTxStart;
     LStart.Line:= ACall.Line;
     LStart.Text:= Format('%s at line %d', [ACall.Shown, ACall.Line]);
-    AState:= TTxState.Make(True, Integer(FStarts.Add(LStart)));
+    AState:= TTxState.Make(True, Integer(FStarts.Add(LStart)));  // dl:ok nativeint-truncation@c0b6 -- the count or index of a list in memory, far below 2^31
     Exit;
   end;
   if IsEnd(ACall) then

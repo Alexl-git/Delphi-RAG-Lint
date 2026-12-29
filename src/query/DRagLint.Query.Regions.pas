@@ -135,7 +135,7 @@ function RegionFileMatches(const APath, AFilter: string): Boolean;
 /// its last index can misplace symbols; callers warn on a newer file.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.QueryVerbs.DoQueryRegions (DRagLint.CLI.QueryVerbs.pas)</para>
-/// <para>Calls: DRagLint.Core.Model.TSymbolKindHelper.ToText, System.Generics.Collections.TArray.Sort/1, System.Math.InRange/3, System.SysUtils.CompareText/2</para>
+/// <para>Calls: DRagLint.Core.Model.TSymbolKindHelper.ToText, System.Generics.Collections.TArray.Sort/2, System.Math.InRange/3, System.SysUtils.CompareText/2</para>
 /// <seealso cref="DRagLint.Core.Model.TSymbolKindHelper.ToText"/>
 /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
 /// <seealso cref="System.Math.InRange"/>

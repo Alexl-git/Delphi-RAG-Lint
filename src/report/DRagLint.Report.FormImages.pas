@@ -58,7 +58,6 @@ uses
   System.Classes,
   System.Math,
   System.NetEncoding,
-  System.StrUtils,
   System.ZLib,
   Winapi.ActiveX,
   Winapi.CommCtrl,

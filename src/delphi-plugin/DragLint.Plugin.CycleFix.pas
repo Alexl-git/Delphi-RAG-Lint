@@ -218,7 +218,7 @@ function CycleFixApplyConfirmText(const ARow: TCycleRow): string;
 /// <remarks>
 /// Never raises.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.FinishFix (DragLint.Plugin.UsesDepsFrame.pas)</para>
+/// <para>Called from: DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.FinishFix (DragLint.Plugin.UsesDepsFrame.pas), DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.RunFix (DragLint.Plugin.UsesDepsFrame.pas)</para>
 /// <para>Calls: Default, DragLint.Plugin.CycleFix.AddRefusals, DragLint.Plugin.CycleFix.ParseFrom, DragLint.Plugin.CycleFix.ReadCycles, DragLint.Plugin.CycleFix.StrArr, DragLint.Plugin.CycleFix.StripProjectSuffix, TJSONObject</para>
 /// <para>Returns: Default(TCycleFixOutcome)</para>
 /// <seealso cref="DragLint.Plugin.CycleFix.AddRefusals"/>
@@ -249,7 +249,6 @@ function DescribeCycleFixOutcome(const AOutcome: TCycleFixOutcome): string;
 /// <returns>True when Written is non-empty and nothing was rolled back.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.UsesDepsFrame.TCircularUsesSection.FinishFix (DragLint.Plugin.UsesDepsFrame.pas)</para>
 /// <para>Returns: (Length(AOutcome.Written) &gt; 0) and not AOutcome.RolledBack</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->

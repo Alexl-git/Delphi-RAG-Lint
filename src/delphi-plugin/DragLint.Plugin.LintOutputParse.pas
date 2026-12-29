@@ -123,7 +123,7 @@ function SelectPaneRows(const AReportLines: TArray<string>; ACap: Integer;
 /// least alarming of the four -- an unknown tag should not paint an error.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.LiveDiagnostics.TLintDiagnosticProvider.GetDiagnostics (DragLint.Plugin.LiveDiagnostics.pas)</para>
-/// <para>Calls: LowerCase, Pos</para>
+/// <para>Calls: LowerCase</para>
 /// <para>Returns: 1; 2; 4; 3</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

@@ -287,7 +287,7 @@ function GroupOfUnit(const pSccs: TList<TArray<string>>; const pStem: string): I
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.UsesVerbs.DoCycles (DRagLint.CLI.UsesVerbs.pas)</para>
-/// <para>Calls: DRagLint.Report.CycleHubSurface.HubSurfaceFixJson, System.Generics.Collections.TList.GetItem, System.JSON.TJSONValue.GetValue/1, System.SysUtils.FreeAndNil</para>
+/// <para>Calls: DRagLint.Report.CycleHubSurface.HubSurfaceFixJson, System.Generics.Collections.TList.GetItem, System.JSON.TJSONValue.GetValue/2, System.SysUtils.FreeAndNil</para>
 /// <seealso cref="DRagLint.Report.CycleHubSurface.HubSurfaceFixJson"/>
 /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
 /// <seealso cref="System.JSON.TJSONValue.GetValue"/>

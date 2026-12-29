@@ -120,7 +120,7 @@ function ResolveReportPairsFile(const pScriptPath: string = ''): string;  // dl:
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Producer.Delphi.PairedIndexes (DRagLint.Charts.Producer.Delphi.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Pairs.EReportPairStop.CreateCode, DRagLint.Charts.Pairs.ResolveReportPairsFile, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, TJSONObject</para>
+/// <para>Calls: Default, DRagLint.Charts.Pairs.EReportPairStop.CreateCode, DRagLint.Charts.Pairs.ResolveReportPairsFile, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONValue.GetValue/2, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/2, TJSONObject</para>
 /// <para>Returns: Default(TReportPairs)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Pairs.EReportPairStop.CreateCode"/>
@@ -196,7 +196,7 @@ function JsonStrings(const pValue: TJSONValue): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.TAskRun.ResolveProject (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Producer.Delphi.ProjectIndex (DRagLint.Charts.Producer.Delphi.pas)</para>
-/// <para>Calls: DRagLint.Charts.Pairs.AskEngine, System.JSON.TJSONValue.GetValue/1, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, TJSONObject</para>
+/// <para>Calls: DRagLint.Charts.Pairs.AskEngine, System.JSON.TJSONValue.GetValue/2, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, TJSONObject</para>
 /// <para>Returns: False; pDb &lt;&gt; ''</para>
 /// <para>Mutates: pDb (out), pWhy (out)</para>
 /// <para>Touches: file system</para>

@@ -38,19 +38,19 @@ type
   strict private type
     TRoutine = class
     public
-      Node   : TTSNode;  // dl:ok public-field@4d6f -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
-      Names  : TDictionary<string, Boolean>;   { declared here; True for a parameter }  // dl:ok public-field@53b8 -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
-      Writes : TList<TTSNode>;                 { assignments, nested routines included }  // dl:ok public-field@8e76 -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
-      Args   : TDictionary<string, Boolean>;   { names handed whole to a call that could write them }  // dl:ok public-field@58d5 -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
-      Loops  : TDictionary<string, TTSNode>;   { for-in variable -> what it runs over }  // dl:ok public-field@fc8c -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
-      Exits  : TList<TTSNode>;                 { the values of Exit(..) }  // dl:ok public-field@57fc -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
+      Node   : TTSNode;
+      Names  : TDictionary<string, Boolean>;   { declared here; True for a parameter }
+      Writes : TList<TTSNode>;                 { assignments, nested routines included }
+      Args   : TDictionary<string, Boolean>;   { names handed whole to a call that could write them }
+      Loops  : TDictionary<string, TTSNode>;   { for-in variable -> what it runs over }
+      Exits  : TList<TTSNode>;                 { the values of Exit(..) }
       constructor Create(const ANode: TTSNode);
       destructor Destroy; override;
     end;
     TCodes = class
     public
-      Texts: TDictionary<string, Boolean>;  // dl:ok public-field@0b4c -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
-      Cases: TLetterCases;                     { what all the texts have in common }  // dl:ok public-field@aa2e -- REVIEWED 2026-12-24 FPMERGE26: record-like strict private node class of this unit; a property would add no invariant
+      Texts: TDictionary<string, Boolean>;
+      Cases: TLetterCases;                     { what all the texts have in common }
       constructor Create;
       destructor Destroy; override;
     end;

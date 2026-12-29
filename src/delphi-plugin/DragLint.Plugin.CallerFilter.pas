@@ -99,8 +99,8 @@ const
 /// rather than every same-named row.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.FetchHoverCallers (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.ParseHoverBundleReply (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.CallerFilter.AppendUnique, DragLint.Plugin.CallerFilter.Capped, DragLint.Plugin.CallerFilter.SameCallSite, Pos, SameText, Trim</para>
-/// <para>Complexity: 16 (cyclomatic, outer body), 68 lines (full implementation)</para>
+/// <para>Calls: DragLint.Plugin.CallerFilter.AppendUnique, DragLint.Plugin.CallerFilter.Capped, DragLint.Plugin.CallerFilter.SameCallSite, SameText, Trim</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 67 lines (full implementation)</para>
 /// <para>Mutates: ASource (out)</para>
 /// <seealso cref="DragLint.Plugin.CallerFilter.AppendUnique"/>
 /// <seealso cref="DragLint.Plugin.CallerFilter.Capped"/>

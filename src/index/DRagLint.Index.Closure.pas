@@ -46,8 +46,8 @@ type
   /// <summary>Holds the result of a compile-closure walk.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Index.Closure.pas) ?, [drag-lint]declaration (DRagLint.Project.TargetStudio.pas) ?, [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.Resolve (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas) ?, [drag-lint]DRagLint.Project.TargetStudio.ResolveTargetClosure (DRagLint.Project.TargetStudio.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Batch, DRagLint.Index.Closure, DRagLint.Index.Reconcile, DRagLint.Project.TargetStudio</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Index.Closure.pas) ?, [drag-lint]declaration (DRagLint.Index.ListedUnits.pas) ?, [drag-lint]declaration (DRagLint.Project.TargetStudio.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.BuildProjectFileScope (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoSelfTestClosure (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.Resolve (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.Index.ListedUnits.MissingListedUnits (DRagLint.Index.ListedUnits.pas) ?, [drag-lint]DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas) ?, [drag-lint]DRagLint.Project.TargetStudio.ResolveTargetClosure (DRagLint.Project.TargetStudio.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.IndexRun, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.Doc.Batch, [drag-lint]DRagLint.Index.Closure, [drag-lint]DRagLint.Index.ListedUnits, [drag-lint]DRagLint.Index.Reconcile, [drag-lint]DRagLint.Project.TargetStudio</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TClosureResult = record
@@ -77,8 +77,8 @@ type
   /// answered). Size is the byte size and MTime the last-write FILETIME (100 ns
   /// ticks, UTC) of Path at scan time; both 0 for an unresolved directive.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.Closure.pas) ?, DRagLint.CLI.ClosureCacheRowsOf (DRagLint.CLI.pas) ?, DRagLint.Index.Closure.TClosureResolver.DepStillValid (DRagLint.Index.Closure.pas) ?, DRagLint.Index.Closure.TClosureResolver.ScanStillValid (DRagLint.Index.Closure.pas) ?, DRagLint.Index.Closure.TClosureResolver.StampDeps (DRagLint.Index.Closure.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Index.Closure</para>
+  /// <para>Used by: declaration (DRagLint.Index.Closure.pas) ?, DRagLint.CLI.IndexRun.ClosureCacheRowsOf (DRagLint.CLI.IndexRun.pas) ?, DRagLint.Index.Closure.TClosureResolver.DepStillValid (DRagLint.Index.Closure.pas) ?, DRagLint.Index.Closure.TClosureResolver.ScanStillValid (DRagLint.Index.Closure.pas) ?, DRagLint.Index.Closure.TClosureResolver.StampDeps (DRagLint.Index.Closure.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.IndexRun, DRagLint.Index.Closure</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TClosureDep = record
@@ -103,8 +103,8 @@ type
   /// fell back, a file was modified while the walk ran): such a scan is never
   /// reused and a caller drops the row it stored for Path.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.CLI.ClosureCacheRowsOf (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ClosureScansOf (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.Create (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.FreshScans (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas), [drag-lint]DRagLint.Index.Closure.TClosureResolver.ScanStillValid (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.SeedScanCache (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.StampDeps (DRagLint.Index.Closure.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Index.Closure</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.ClosureCacheRowsOf (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.ClosureScansOf (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.Create (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.FreshScans (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas), [drag-lint]DRagLint.Index.Closure.TClosureResolver.ScanStillValid (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.SeedScanCache (DRagLint.Index.Closure.pas) ?, [drag-lint]DRagLint.Index.Closure.TClosureResolver.StampDeps (DRagLint.Index.Closure.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.IndexRun, [drag-lint]DRagLint.Index.Closure</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TClosureScan = record
@@ -120,8 +120,9 @@ type
   /// <summary>Resolves the compile closure of a Delphi .dpr or .dproj project.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Project.TargetStudio.pas) ?, [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.InstallLintIncludeContexts (DRagLint.CLI.pas), [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas), [drag-lint]DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas), [drag-lint]DRagLint.Project.TargetStudio.ResolveTargetClosure (DRagLint.Project.TargetStudio.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.ClosureUnits (DRagLint.Refactor.MultiProjectRename.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Batch, DRagLint.Index.Reconcile, DRagLint.Lint.SharedScope, DRagLint.Project.TargetStudio, DRagLint.Refactor.MultiProjectRename</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Project.TargetStudio.pas) ?, [drag-lint]DRagLint.CLI.FontReport.ProjectFiles (DRagLint.CLI.FontReport.pas), [drag-lint]DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.ProjectSectionFiles (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.LintRun.BuildProjectFileScope (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.InstallLintIncludeContexts (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoSelfTestClosure (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.PlannerSearchPath (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas), [drag-lint]DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas),
+  /// [drag-lint]DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas), [drag-lint]DRagLint.Project.TargetStudio.ResolveTargetClosure (DRagLint.Project.TargetStudio.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.ClosureUnits (DRagLint.Refactor.MultiProjectRename.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.FontReport, [drag-lint]DRagLint.CLI.IndexRun, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.Doc.Batch, [drag-lint]DRagLint.Index.Reconcile, [drag-lint]DRagLint.Lint.SharedScope, [drag-lint]DRagLint.Project.TargetStudio, [drag-lint]DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TClosureResolver = class
@@ -208,7 +209,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.PrepareScanCache (DRagLint.Index.Closure.pas)</para>
-      /// <para>Calls: Copy, System.Generics.Collections.TArray.Sort/1, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+      /// <para>Calls: Copy, System.Generics.Collections.TArray.Sort/1, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Join/2</para>
       /// <para>Reads: FProfile, FScanVersionKey, FPreprocessEnabled, FLibraryRoots</para>
       /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
       /// <seealso cref="System.SysUtils.IntToStr"/>
@@ -391,7 +392,6 @@ type
       /// <para>Reads: FPreprocessEnabled, FProfile</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Mutates: AScanText (out), ASites (out), AProbes (out)</para>
-      /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.LogFallbackOnce"/>
       /// <seealso cref="DRagLint.Preprocess.PreprocessReport"/>
@@ -614,7 +614,7 @@ type
       /// <param name="ALibraryRoots"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas), DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas) (+2 more)</para>
+      /// <para>Called from: DRagLint.CLI.FontReport.ProjectFiles (DRagLint.CLI.FontReport.pas), DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.ProjectSectionFiles (DRagLint.CLI.IndexRun.pas) (+5 more)</para>
       /// <para>Calls: Default, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
       /// <para>constructor</para>
       /// <para>Writes: FLibraryRoots, FPreprocessEnabled, FProfile, FPreprocessFellBack, FScanCache, FScanFresh, FStampMemo, FIncludeMemo</para>
@@ -647,16 +647,16 @@ type
       /// <remarks>
       /// Never raises. lint-all uses it to rebuild an include's host context.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.InstallLintIncludeContexts (DRagLint.CLI.pas), DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas)</para>
-      /// <para>Calls: DRagLint.Index.Closure.TClosureResolver.ParseDprojSearchPaths, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.SetCaseSensitive, System.Classes.TStrings.ToStringArray</para>
+      /// <para>Called from: DRagLint.CLI.LintRun.InstallLintIncludeContexts (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.PlannerSearchPath (DRagLint.CLI.OtherVerbs.pas), DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas)</para>
+      /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Index.Closure.TClosureResolver.ParseDprojSearchPaths, DRagLint.Project.LegacyOptions.ReadLegacyOptions, DRagLint.Project.LegacyOptions.TLegacyOptions.IncludePaths, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.SetCaseSensitive, System.Classes.TStrings.AddStrings/1, System.Classes.TStrings.ToStringArray</para>
       /// <para>Returns: Paths.ToStringArray</para>
       /// <para>Catches: Exception (empty)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ParseDprojSearchPaths"/>
+      /// <seealso cref="DRagLint.Project.LegacyOptions.ReadLegacyOptions"/>
+      /// <seealso cref="DRagLint.Project.LegacyOptions.TLegacyOptions.IncludePaths"/>
       /// <seealso cref="System.Classes.TStringList.Add"/>
-      /// <seealso cref="System.Classes.TStringList.Create"/>
-      /// <seealso cref="System.Classes.TStringList.SetCaseSensitive"/>
-      /// <seealso cref="System.Classes.TStrings.ToStringArray"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ProjectSearchPaths(const ADproj: string): TArray<string>;
@@ -671,7 +671,7 @@ type
       /// and/or .dproj-derived DCC_Define). Used only when AEnabled.</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas), DRagLint.Refactor.MultiProjectRename.ClosureUnits (DRagLint.Refactor.MultiProjectRename.pas)</para>
+      /// <para>Called from: DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.ProjectSectionFiles (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.BuildProjectFileScope (DRagLint.CLI.LintRun.pas) (+2 more)</para>
       /// <para>Writes: FPreprocessEnabled, FProfile, FPreprocessFellBack</para>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
@@ -719,7 +719,7 @@ type
       /// wrapped to count what the scan asks it, so call this only from a
       /// single-threaded walk with no other preprocess run in flight.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas)</para>
+      /// <para>Called from: DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas)</para>
       /// <para>Calls: GetSystemTimeAsFileTime, Int64</para>
       /// <para>Writes: FScanCacheOn, FScanVersionKey, FIgnoreIncludeStamps, FScanStartTicks</para>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
@@ -738,7 +738,7 @@ type
       /// every one of its Deps still answer as recorded.</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas)</para>
+      /// <para>Called from: DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas)</para>
       /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.SysUtils.LowerCase/1</para>
       /// <para>Reads: FScanCache   Writes: FScanFingerprint</para>
       /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
@@ -756,7 +756,7 @@ type
       /// False must not be stored (drop any stored row of its Path).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas)</para>
+      /// <para>Called from: DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas)</para>
       /// <para>Calls: System.Generics.Collections.TList.ToArray</para>
       /// <para>Returns: FScanFresh.ToArray</para>
       /// <para>Reads: FScanFresh</para>
@@ -778,7 +778,7 @@ type
       /// scan cache on.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas)</para>
+      /// <para>Called from: DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas)</para>
       /// <para>Returns: FScanFingerprint</para>
       /// <para>Reads: FScanFingerprint</para>
       /// <para>Effect-free (proven)</para>
@@ -817,17 +817,17 @@ type
       /// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->Project file not found: %s</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas), DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas), DRagLint.Project.TargetStudio.ResolveTargetClosure (DRagLint.Project.TargetStudio.pas), DRagLint.Refactor.MultiProjectRename.ClosureUnits (DRagLint.Refactor.MultiProjectRename.pas)</para>
-      /// <para>Calls: BindUnit, Default, DRagLint.Index.Closure.TClosureResolver.IsLibraryFile, DRagLint.Index.Closure.TClosureResolver.MaybePreprocess, DRagLint.Index.Closure.TClosureResolver.ParseDprojRefs, DRagLint.Index.Closure.TClosureResolver.ParseDprojSearchPaths, DRagLint.Index.Closure.TClosureResolver.ParseDprUses, DRagLint.Index.Closure.TClosureResolver.PrepareScanCache, DRagLint.Index.Closure.TClosureResolver.Resolve.BindListedUnits, DRagLint.Index.Closure.TClosureResolver.Resolve.BoundFile (+33 more)</para>
-      /// <para>Complexity: 29 (cyclomatic, outer body), 413 lines (full implementation)</para>
-      /// <para>Reads: FLibraryTail</para>
-      /// <para>Catches: Exception (empty)</para>
+      /// <para>Called from: DRagLint.CLI.FontReport.ProjectFiles (DRagLint.CLI.FontReport.pas), DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.BuildProjectFileScope (DRagLint.CLI.LintRun.pas), DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas), DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas) (+2 more)</para>
+      /// <para>Calls: BindUnit, Default, DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Core.Encoding.TSourceFile.TextOrSkip, DRagLint.Index.Closure.TClosureResolver.IsLibraryFile, DRagLint.Index.Closure.TClosureResolver.MaybePreprocess, DRagLint.Index.Closure.TClosureResolver.ParseDprojRefs, DRagLint.Index.Closure.TClosureResolver.ParseDprojSearchPaths, DRagLint.Index.Closure.TClosureResolver.ParseDprUses, DRagLint.Index.Closure.TClosureResolver.PrepareScanCache (+46 more)</para>
+      /// <para>Complexity: 41 (cyclomatic, outer body), 470 lines (full implementation)</para>
+      /// <para>Reads: FLibraryTail, FListingOnly</para>
+      /// <para>Catches: ESourceUnreadable (re-raise); Exception (empty)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.TextOrSkip"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.IsLibraryFile"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.MaybePreprocess"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ParseDprojRefs"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ParseDprojSearchPaths"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ParseDprUses"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Resolve(const AProjectFile: string; const AExclude: TArray<string>): TClosureResult;

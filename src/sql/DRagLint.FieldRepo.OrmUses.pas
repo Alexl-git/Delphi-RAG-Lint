@@ -34,7 +34,7 @@ type
   /// declares it (the generator's table decides then).</returns>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DataServiceGen.pas), declaration (DRagLint.FieldRepo.FieldEvents.pas), DRagLint.CLI.Repo.IndexUnitResolver (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas) (+21 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DataServiceGen.pas), declaration (DRagLint.FieldRepo.FieldEvents.pas), DRagLint.CLI.Repo.IndexUnitResolver (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas) (+24 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOrmUnitResolver = reference to function(const pSymbol: string): string;
@@ -44,7 +44,7 @@ type
   /// Case-insensitive keys. Built by OrmDefaultUnitMap; the generator adds the per-table
   /// names (Imc&lt;T&gt; -> i&lt;T&gt;, Tmc&lt;T&gt; -> u&lt;T&gt;, enumeration types). The caller owns it.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.TOrmGenerator.UnitMap (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.TOrmGenerator.WithNeededUnits (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmUses.OrmDefaultUnitMap (DRagLint.FieldRepo.OrmUses.pas) (+9 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.RepairNumbers (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.TOrmGenerator.UnitMap (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmUses.OrmDefaultUnitMap (DRagLint.FieldRepo.OrmUses.pas) (+10 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.OrmGen, DRagLint.FieldRepo.OrmUses</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -53,7 +53,7 @@ type
     /// <summary>Constructor: creates an empty, case-insensitive table.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.OrmUses.OrmDefaultUnitMap (DRagLint.FieldRepo.OrmUses.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.RepairNumbers (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmUses.OrmDefaultUnitMap (DRagLint.FieldRepo.OrmUses.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.Create/1</para>
     /// <para>Overrides: System.Generics.Collections.TDictionary.Create</para>
     /// <para>constructor</para>
@@ -104,7 +104,7 @@ function OrmDefaultUnitMap: TOrmUnitMap;
 /// <remarks>
 /// 1.66 ORMT2-A made it public: update-orm finds the interface uses clause of a unit with it.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.OrmBlocks.TBlockWriter.Create (DRagLint.FieldRepo.OrmBlocks.pas), DRagLint.FieldRepo.OrmGen.KnowBaseUnit (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.LostBinding (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.WithNeededUnits (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.WithNeededUnits.ListedIn (DRagLint.FieldRepo.OrmGen.pas) (+19 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.OrmBlocks.TBlockWriter.Create (DRagLint.FieldRepo.OrmBlocks.pas), DRagLint.FieldRepo.OrmGen.KnowBaseUnit (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.InsertNewKey (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.LostBinding (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.WithNeededUnits (DRagLint.FieldRepo.OrmGen.pas) (+28 more)</para>
 /// <para>Calls: CharInSet, DRagLint.FieldRepo.OrmUses.CodeOnly.Blank, DRagLint.FieldRepo.OrmUses.CodeOnly.BlankTo, PosEx, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 54 lines (full implementation)</para>
@@ -202,7 +202,7 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// reported as 'uses ?-X (kept: why)' when a comment on its line may belong to another unit, or when it (or its
 /// comma) is part of a conditional block; conditional blocks stay byte-identical.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.WithNeededUnits (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.RepairNumbers (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.WithNeededUnits (DRagLint.FieldRepo.OrmGen.pas)</para>
 /// <para>Calls: ClauseHasNonCode, Copy, DRagLint.FieldRepo.OrmUses.CodeOnly, DRagLint.FieldRepo.OrmUses.ConditionalUnits, DRagLint.FieldRepo.OrmUses.FindUses, DRagLint.FieldRepo.OrmUses.MovedNames, DRagLint.FieldRepo.OrmUses.OrmRefreshUses.Refresh, DRagLint.FieldRepo.OrmUses.OrmRefreshUses.Write, DRagLint.FieldRepo.OrmUses.ScanSection, DRagLint.FieldRepo.OrmUses.UnitName (+15 more)</para>
 /// <para>Returns: pText</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 174 lines (full implementation)</para>

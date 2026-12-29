@@ -51,7 +51,7 @@ const
 /// <returns>A quoted command line with NO --rebuild.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.IndexJob.BuildProjectIndexJob (DragLint.Plugin.IndexJob.pas), DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.SpawnIndexer (DragLint.Plugin.ProjectNotifier.pas)</para>
+/// <para>Called from: DragLint.Plugin.Editor.InvokeFormatProjectYadf (DragLint.Plugin.Editor.pas), DragLint.Plugin.FormCheckIde.RefreshOf (DragLint.Plugin.FormCheckIde.pas), DragLint.Plugin.IndexJob.AutoDocumentBatch (DragLint.Plugin.IndexJob.pas), DragLint.Plugin.IndexJob.BuildProjectIndexJob (DragLint.Plugin.IndexJob.pas), DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.SpawnIndexer (DragLint.Plugin.ProjectNotifier.pas)</para>
 /// <para>Calls: Format</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -91,7 +91,7 @@ function ProjectIndexCoalesceKey(const ADbPath: string): string;
 /// is normally under two seconds, and a marquee that flickers on every save is
 /// worse than none.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Reports.OfferReindex (DragLint.Plugin.Reports.pas), DragLint.Plugin.SaveNotifier.QueueReindexJob (DragLint.Plugin.SaveNotifier.pas)</para>
+/// <para>Called from: DragLint.Plugin.Editor.OfferExplorerIndex (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.ReindexAfterRefactor (DragLint.Plugin.Editor.pas), DragLint.Plugin.Reports.OfferReindex (DragLint.Plugin.Reports.pas), DragLint.Plugin.SaveNotifier.QueueReindexJob (DragLint.Plugin.SaveNotifier.pas)</para>
 /// <para>Calls: ChangeFileExt, DragLint.Plugin.IndexJob.BuildProjectIndexCmdLine, DragLint.Plugin.IndexJob.ProjectIndexCoalesceKey, DragLint.Plugin.JobQueue.TDragLintJob.Create, ExtractFileName, Format</para>
 /// <para>Returns: TDragLintJob.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
@@ -161,7 +161,7 @@ function BuildFileIndexJob(const AExePath, AFilePath, ADbPath: string): TDragLin
 /// one project's closure into another project's index (2026-10-16). A missing
 /// or ambiguous owner is a refusal, never permission to guess.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.DbResolver.ActiveProjectWriteDb (DragLint.Plugin.DbResolver.pas)</para>
+/// <para>Called from: DragLint.Plugin.DbResolver.ActiveProjectWriteDb (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.FormCheckIde.RefreshOf (DragLint.Plugin.FormCheckIde.pas)</para>
 /// <para>Returns: ''; AOwnerDb</para>
 /// <para>Mutates: AWhy (out)</para>
 /// <!-- drag-lint:auto END -->

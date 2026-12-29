@@ -58,7 +58,7 @@ implementation
 
 uses
   System.SysUtils,
-  DRagLint.FieldRepo.OrmUnitSet;  // dl:ok uses-global-census@0f06 -- REVIEWED 2026-12-24 SELFLZ26: the hand-code line prefix belongs to the unit that writes those lines; the pair travels together
+  DRagLint.FieldRepo.OrmUnitSet;
 
 const
   KIND_WORD: array [TOrmChangeKind] of string = ('new', 'changed', 'unchanged');

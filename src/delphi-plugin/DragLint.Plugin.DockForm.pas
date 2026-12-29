@@ -44,7 +44,7 @@ procedure UnregisterDragLintDock; { idempotent teardown }
 /// Project Manager "Project Rules..." action so a right-click lands on rules.</summary>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.OptionsFrames.TDLLinterOptionsFrame.BtnEditRulesClick (DragLint.Plugin.OptionsFrames.pas), DragLint.Plugin.ProjectMenu.TDLProjectRulesMenu.Execute (DragLint.Plugin.ProjectMenu.pas)</para>
+/// <para>Called from: DragLint.Plugin.HostContextOta.TDLOtaHostContext.ShowRuleCatalog (DragLint.Plugin.HostContextOta.pas), DragLint.Plugin.ProjectMenu.TDLProjectRulesMenu.Execute (DragLint.Plugin.ProjectMenu.pas)</para>
 /// <para>Calls: DragLint.Plugin.DockForm.ShowDragLintDock, DragLint.Plugin.DockForm.TDragLintDockFrame.SelectLintOptionsTab</para>
 /// <seealso cref="DragLint.Plugin.DockForm.ShowDragLintDock"/>
 /// <seealso cref="DragLint.Plugin.DockForm.TDragLintDockFrame.SelectLintOptionsTab"/>

@@ -10,7 +10,7 @@ interface
 
 uses
   DRagLint.Core.Model,
-  DRagLint.Lint.Config;  // dl:ok uses-global-census@7de6 -- REVIEWED 2026-12-21 HOUSEPROF23: the unit reads the rule-id and param-name consts of the config unit by design (one place names them)
+  DRagLint.Lint.Config;
 
 type
   /// <summary>Drops the findings a house-style parameter accepts. One per lint run.</summary>

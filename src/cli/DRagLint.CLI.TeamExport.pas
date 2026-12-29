@@ -10,7 +10,7 @@ unit DRagLint.CLI.TeamExport;
 interface
 
 uses
-  DRagLint.Core.Model, DRagLint.Lint.Config, DRagLint.Report.TeamBundle;  // dl:ok uses-global-census@c6f6 -- re-stamped 2026-12-20 INT21
+  DRagLint.Core.Model, DRagLint.Lint.Config, DRagLint.Report.TeamBundle;
 
 type
   /// <summary>The flags only team-export has.</summary>

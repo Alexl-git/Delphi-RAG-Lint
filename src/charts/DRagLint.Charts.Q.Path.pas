@@ -726,7 +726,7 @@ begin
       Sb.AppendLine('');
       var Clicks:= 0;
       AppendNodes(Sb, Graph, Ids, Loc, L, NodeOf, Clicks);
-      var Hidden:= Integer(Graph.Total - Graph.Shown.Count);
+      var Hidden:= Integer(Graph.Total - Graph.Shown.Count);  // dl:ok nativeint-truncation@7b14 -- the count or index of a list in memory, far below 2^31
       Sb.AppendLine(Format('  legend [label=<%s>];', [LegendTable(Graph.Total, L, SiteRows.Count, Hidden)]));
       Sb.AppendLine('');
       var SiteCount:= 0;

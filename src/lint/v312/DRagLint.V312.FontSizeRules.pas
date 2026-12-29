@@ -53,7 +53,6 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
-  System.Math,
   System.Character,
   Winapi.Windows,
   DRagLint.Core.Encoding,
@@ -142,7 +141,7 @@ type
   TCheck = class  // dl:ok high-response@62d0 -- 2026-12-28 FONTSIZE312: four rules share one pass over the form; two classes would read it twice
   strict private
     FCtx: TV151ProjectCtx;
-    FHold: IVisualRunHold;  // dl:ok field-could-be-local@bdae -- keeps the shared run alive as long as the check uses it
+    FHold: IVisualRunHold;
     FRun: TVisualRun; { of FHold }
     FMeter: TFontMeter;
     FHere: TFontLookup;

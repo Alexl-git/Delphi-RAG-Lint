@@ -112,7 +112,7 @@ function FibTableNames(const pText: string): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoFib.RunRepoFibVerb (DRagLint.CLI.RepoFib.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.FibReaders.AddHit, DRagLint.FieldRepo.FibReaders.ClassifyFibHit, DRagLint.FieldRepo.FibReaders.RoutineOf, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.UpperCase/1</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.FibReaders.AddHit, DRagLint.FieldRepo.FibReaders.ClassifyFibHit, DRagLint.FieldRepo.FibReaders.RoutineOf, System.Generics.Collections.TArray.Sort/2, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.UpperCase/1</para>
 /// <seealso cref="DRagLint.FieldRepo.FibReaders.AddHit"/>
 /// <seealso cref="DRagLint.FieldRepo.FibReaders.ClassifyFibHit"/>
 /// <seealso cref="DRagLint.FieldRepo.FibReaders.RoutineOf"/>

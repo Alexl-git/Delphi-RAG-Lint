@@ -448,16 +448,16 @@ type
     /// DLTester DLT.T4as3.ReviewMarkerReasonUnreviewed. Pure.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas)</para>
-    /// <para>Calls: DRagLint.Lint.ReviewMarker.TryParseIsoDateAt, Pos, System.SysUtils.CharInSet/2</para>
+    /// <para>Calls: DRagLint.Core.Encoding.IsNameChar, DRagLint.Lint.ReviewMarker.TryParseIsoDateAt, Pos, System.SysUtils.CharInSet/2</para>
     /// <para>Returns: rssFuture; rssExpired; rssCurrent</para>
-    /// <para>Complexity: 22 (cyclomatic, outer body), 33 lines (full implementation)</para>
+    /// <para>Complexity: 23 (cyclomatic, outer body), 32 lines (full implementation)</para>
     /// <para>Mutates: AStampDate (out)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.Encoding.IsNameChar"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TryParseIsoDateAt"/>
     /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers"/>
-    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.FormatMarker"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ReviewStamp(const AReason: string; AToday: TDate; AMaxAgeDays: Integer;

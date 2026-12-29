@@ -53,8 +53,8 @@ type
   /// <summary>One data column as the repository holds it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.DomainOf (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.FinalNames (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.IsRepoName (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.AlterFacts.ReadColumn (DRagLint.FieldRepo.AlterFacts.pas) (+12 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterFacts, DRagLint.FieldRepo.OrmReadBack</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.DomainOf (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.FinalNames (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.IsRepoName (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.AlterFacts.ReadColumn (DRagLint.FieldRepo.AlterFacts.pas) (+13 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterFacts, DRagLint.FieldRepo.ColumnChanges, DRagLint.FieldRepo.OrmReadBack</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrRepoColumn = record
@@ -71,8 +71,8 @@ type
   /// <summary>The repository's facts of one table.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas) ?, DRagLint.CLI.RepoAlter.ReadRepository (DRagLint.CLI.RepoAlter.pas) ?, DRagLint.FieldRepo.Alter.PlanAlter (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.AlterFacts.ReadRepoTable (DRagLint.FieldRepo.AlterFacts.pas) (+2 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterFacts, DRagLint.FieldRepo.OrmReadBack</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas) ?, DRagLint.CLI.RepoAlter.ReadRepository (DRagLint.CLI.RepoAlter.pas) ?, DRagLint.FieldRepo.AlterFacts.ReadRepoTable (DRagLint.FieldRepo.AlterFacts.pas), DRagLint.FieldRepo.ColumnChanges.TChangeLines.RepoTable (DRagLint.FieldRepo.ColumnChanges.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterFacts, DRagLint.FieldRepo.ColumnChanges, DRagLint.FieldRepo.OrmReadBack</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrRepoTable = record

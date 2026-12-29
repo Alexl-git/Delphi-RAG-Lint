@@ -285,7 +285,7 @@ function DotLayout(const pDotExe, pDotText, pOutDir, pBase: string; out pMessage
 /// Node and attribute lines are never rewritten, so the compare adapter reads the result like any chart's DOT.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Dot.DotLayout (DRagLint.Charts.Dot.pas)</para>
-/// <para>Calls: DRagLint.Charts.Dot.WithMinlen, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.TStringHelper.Join/2, System.SysUtils.TStringHelper.Split/1</para>
+/// <para>Calls: DRagLint.Charts.Dot.WithMinlen, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent (+6 more)</para>
 /// <para>Returns: pDot; string.Join(#10, Lines)</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 93 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Dot.WithMinlen"/>

@@ -36,7 +36,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
-    /// <para>Calls: CheckFor, Default, DRagLint.Diagnostics.ModernizeChecks.TModernizeChecker.Check.Walk, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Format, Integer, MakeParamModeLookup, NodeText, ParseBound, ReadsAfter, ScanBody, Squash, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Calls: CheckFor, Default, DRagLint.Diagnostics.ModernizeChecks.TModernizeChecker.Check.Walk, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, ElementIsStaticArray, Format, Integer, MakeParamModeLookup, NodeText, ParseBound, ReadsAfter, ScanBody, SpellingIn, Squash, TreeSitter.TTSTree.RootNode</para>
     /// <para>Returns: nil; Findings</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ModernizeChecks.TModernizeChecker.Check.Walk"/>

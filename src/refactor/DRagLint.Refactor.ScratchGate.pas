@@ -64,7 +64,7 @@ function ApplyThroughScratch(pConn: TFDConnection; const pReq: TGateRequest): TG
 /// <para>Called from: DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas)</para>
 /// <para>Calls: Copy, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.ScratchGate.FoldersOf, DRagLint.Refactor.ScratchGate.IntoMirror, DRagLint.Refactor.ScratchGate.MirrorProject, DRagLint.Refactor.ScratchGate.OutOfMirror, System.SysUtils.IncludeTrailingPathDelimiter, Writeln</para>
 /// <para>Returns: Default(TGateOutcome); ApplyGated(MReq)</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 57 lines (full implementation)</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 52 lines (full implementation)</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); EInOutError (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated"/>
@@ -80,7 +80,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
-  System.SysUtils, System.Classes, System.IOUtils, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName,
+  System.SysUtils, System.Classes, System.IOUtils, System.StrUtils,
   System.Generics.Collections;
 
 const

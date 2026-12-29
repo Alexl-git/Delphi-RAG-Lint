@@ -609,7 +609,7 @@ begin
         Inc(Result.DuplicatedLines);
         LFiles.AddOrSetValue(LKey shr CLONE_FILE_SHIFT, True);
       end;
-    Result.DuplicatedFiles:= Integer(LFiles.Count); // at most Length(AFiles)
+    Result.DuplicatedFiles:= Integer(LFiles.Count); // at most Length(AFiles)  // dl:ok nativeint-truncation@e3d3 -- the count or index of a list in memory, far below 2^31
   finally
     LFiles.Free;
     LLines.Free;

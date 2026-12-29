@@ -293,7 +293,7 @@ function ObjectKey(const pObject: TRgObject): string;
 /// are not in the list are ignored.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenProc.ProceduralStatements (DRagLint.FieldRepo.RegenProc.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenProc.Topological, System.Generics.Collections.TArray.Sort/1</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.Topological, System.Generics.Collections.TArray.Sort/2</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.Topological"/>
 /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
 /// <!-- drag-lint:auto END -->
@@ -368,7 +368,7 @@ function ScriptText(const pStatements: TArray<string>): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenProc.CompareExtracts (DRagLint.FieldRepo.RegenProc.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenProc.AddFact, DRagLint.FieldRepo.RegenProc.AddObjectFacts, System.Generics.Collections.TArray.Sort/1</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.AddFact, DRagLint.FieldRepo.RegenProc.AddObjectFacts, System.Generics.Collections.TArray.Sort/2</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.AddFact"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.AddObjectFacts"/>
@@ -386,7 +386,7 @@ function ExtractFacts(const pExtract: TRgExtract): TArray<TRgFact>;
 /// A key missing as a whole gives one MISS / EXTRA line, not one per field.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenProcFb.RebuildAndCompare (DRagLint.FieldRepo.RegenProcFb.pas), DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan (DRagLint.FieldRepo.RegenVerify.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenProc.AddDifference, DRagLint.FieldRepo.RegenProc.ExtractFacts, DRagLint.FieldRepo.RegenProc.FactMap, DRagLint.FieldRepo.RegenProc.KeySet, DRagLint.FieldRepo.RegenProc.Shorten, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TKeyCollection.GetEnumerator, System.Generics.Collections.TDictionary.TKeyEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TKeyEnumerator.MoveNext, System.Generics.Collections.TDictionary.TryGetValue</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.AddDifference, DRagLint.FieldRepo.RegenProc.ExtractFacts, DRagLint.FieldRepo.RegenProc.FactMap, DRagLint.FieldRepo.RegenProc.KeySet, DRagLint.FieldRepo.RegenProc.Shorten, System.Generics.Collections.TArray.Sort/2, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TKeyCollection.GetEnumerator, System.Generics.Collections.TDictionary.TKeyEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TKeyEnumerator.MoveNext, System.Generics.Collections.TDictionary.TryGetValue</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.AddDifference"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.ExtractFacts"/>
@@ -427,7 +427,7 @@ function DifferenceText(const pDifference: TRgDifference): string;
 /// (NONE included), so the declaration rebuilds the same RDB$FUNCTION_ARGUMENTS rows on Firebird 4.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenProcFb.ReadRoutines (DRagLint.FieldRepo.RegenProcFb.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenProc.QuoteText, DRagLint.FieldRepo.RegenProc.UdfTypeText, System.Generics.Collections.TArray.Sort/1, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.TStringHelper.Join/2</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenProc.QuoteText, DRagLint.FieldRepo.RegenProc.UdfTypeText, System.Generics.Collections.TArray.Sort/2, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 61 lines (full implementation)</para>
 /// <para>Mutates: pStatement (out), pReason (out)</para>
@@ -456,7 +456,7 @@ function UdfDeclaration(const pName, pModule, pEntry: string; pReturnArg: Intege
 /// Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenProcFb.ReadGrants (DRagLint.FieldRepo.RegenProcFb.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenProc.KnownLetter, System.Generics.Collections.TArray.BinarySearch/6, System.SysUtils.Format/2</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.KnownLetter, System.Generics.Collections.TArray.BinarySearch/4, System.SysUtils.Format/2</para>
 /// <para>Returns: ''; Format('grant on %s to %s: the grantee (object type %d) no longer exists', [pObject, pUser, pUserType]); Format('grant on %s to %s: the object (object type %d) no longer exists', [pObject, pUser, pObjectType])</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenProc.KnownLetter"/>
 /// <seealso cref="System.Generics.Collections.TArray.BinarySearch"/>

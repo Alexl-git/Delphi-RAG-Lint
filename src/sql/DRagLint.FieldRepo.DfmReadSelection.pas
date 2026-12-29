@@ -14,8 +14,8 @@ type
   /// <summary>Raised by ExpandSelection for a field the table does not have (rule S5).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RepoDfmWrite.ExitCodeOf (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.FieldRepo.DfmReadSelection.ExpandSelection (DRagLint.FieldRepo.DfmReadSelection.pas)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoDfmWrite, DRagLint.FieldRepo.DfmReadSelection</para>
+  /// <para>Used by: [dclDragLintWizard]DRagLint.FieldRepo.DfmReadSelection.ExpandSelection (DRagLint.FieldRepo.DfmReadSelection.pas), [dclDragLintWizard]DragLint.Plugin.FieldSelectModel.TFieldSelection.Expand (DragLint.Plugin.FieldSelectModel.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfmWrite, [dclDragLintWizard]DRagLint.FieldRepo.DfmReadSelection, [dclDragLintWizard]DragLint.Plugin.FieldSelectModel</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EFrSelectionError = class(Exception);
@@ -23,8 +23,9 @@ type
   /// <summary>One field of the table as the selection rules see it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas), declaration (DRagLint.FieldRepo.DfmReadSelection.pas), DRagLint.CLI.RepoDfm.TableFieldsJson (DRagLint.CLI.RepoDfm.pas), DRagLint.FieldRepo.DfmReadPlan.TableFieldsOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadSelection.IndexOfField (DRagLint.FieldRepo.DfmReadSelection.pas) (+3 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoDfm, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmReadSelection, DRagLint.FieldRepo.DfmWritePlan</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas), [dclDragLintWizard]declaration (DRagLint.FieldRepo.DfmReadSelection.pas), [dclDragLintWizard]declaration (DragLint.Plugin.FieldSelectModel.pas), DRagLint.CLI.RepoDfm.TableFieldsJson (DRagLint.CLI.RepoDfm.pas), DRagLint.FieldRepo.DfmReadPlan.TableFieldsOf (DRagLint.FieldRepo.DfmReadPlan.pas), [dclDragLintWizard]DRagLint.FieldRepo.DfmReadSelection.DependenciesOf (DRagLint.FieldRepo.DfmReadSelection.pas), [dclDragLintWizard]DRagLint.FieldRepo.DfmReadSelection.ExpandSelection (DRagLint.FieldRepo.DfmReadSelection.pas), [dclDragLintWizard]DRagLint.FieldRepo.DfmReadSelection.IndexOfField (DRagLint.FieldRepo.DfmReadSelection.pas), [dclDragLintWizard]DragLint.Plugin.FieldSelectModel.TableFieldOf (DragLint.Plugin.FieldSelectModel.pas), [dclDragLintWizard]DragLint.Plugin.FieldSelectModel.TFieldSelection.AddRepositoryRow (DragLint.Plugin.FieldSelectModel.pas),
+  /// [dclDragLintWizard]DragLint.Plugin.FieldSelectModel.TFieldSelection.Create (DragLint.Plugin.FieldSelectModel.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfm, DRagLint.FieldRepo.DfmReadPlan, [dclDragLintWizard]DRagLint.FieldRepo.DfmReadSelection, DRagLint.FieldRepo.DfmWritePlan, [dclDragLintWizard]DragLint.Plugin.FieldSelectModel</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrSelectionField = record

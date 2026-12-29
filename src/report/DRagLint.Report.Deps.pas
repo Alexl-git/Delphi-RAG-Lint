@@ -211,7 +211,7 @@ function DepsGroupStr(AGroup: TDepsGroup): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.CLI.UsesReport.DoDepsReport (DRagLint.CLI.UsesReport.pas)</para>
-/// <para>Calls: Copy, DRagLint.Report.Deps.GroupOrd, DRagLint.Report.Deps.IsLibraryPath, DRagLint.Report.Deps.LoadFilesAndEdges, DRagLint.Report.Deps.WalkBfs, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys (+11 more)</para>
+/// <para>Calls: Copy, DRagLint.Report.Deps.GroupOrd, DRagLint.Report.Deps.IsLibraryPath, DRagLint.Report.Deps.LoadFilesAndEdges, DRagLint.Report.Deps.WalkBfs, System.Generics.Collections.TArray.Sort/2, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys (+11 more)</para>
 /// <para>Complexity: 23 (cyclomatic, outer body), 183 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Report.Deps.GroupOrd"/>
 /// <seealso cref="DRagLint.Report.Deps.IsLibraryPath"/>

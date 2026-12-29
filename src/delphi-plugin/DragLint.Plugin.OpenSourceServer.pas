@@ -38,7 +38,8 @@ procedure StartOpenSourceServer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.OpenSourceServer.finalization (DragLint.Plugin.OpenSourceServer.pas), DragLint.Plugin.Wizard.TDragLintWizard.Destroyed (DragLint.Plugin.Wizard.pas)</para>
-/// <para>Calls: CloseHandle, CreateFile, FreeAndNil, WaitForSingleObject, WaitNamedPipe</para>
+/// <para>Calls: CloseHandle, CreateFile, DRagLint.Core.ThreadJoin.JoinOrPin, FreeAndNil, WaitForSingleObject, WaitNamedPipe</para>
+/// <seealso cref="DRagLint.Core.ThreadJoin.JoinOrPin"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure StopOpenSourceServer; { idempotent }

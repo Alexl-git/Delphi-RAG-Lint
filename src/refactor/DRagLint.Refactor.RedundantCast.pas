@@ -110,7 +110,7 @@ type
   /// Masked has the length of Text, so an offset means the same in both. Comments become spaces, string
   /// literals #1; line breaks stay. Line numbers are 1-based, as in the index.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Refactor.ChangeSignature.ParamsOfSignature (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.ChangeSignature.TSigPlanner.BuildNew (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.ChangeSignature.TSigPlanner.Source (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.CreateOverload.ParamsOfText (DRagLint.Refactor.CreateOverload.pas), DRagLint.Refactor.CreateOverload.ResultOfSignature (DRagLint.Refactor.CreateOverload.pas) (+62 more)</para>
+  /// <para>Used by: DRagLint.Refactor.ChangeSignature.ParamsOfSignature (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.ChangeSignature.TSigPlanner.BuildNew (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.ChangeSignature.TSigPlanner.Source (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.CreateOverload.ParamsOfText (DRagLint.Refactor.CreateOverload.pas), DRagLint.Refactor.CreateOverload.ResultOfSignature (DRagLint.Refactor.CreateOverload.pas) (+63 more)</para>
   /// <para>Used in units: DRagLint.Refactor.ChangeSignature, DRagLint.Refactor.CreateOverload, DRagLint.Refactor.DmSplitApply, DRagLint.Refactor.ExtractInterface, DRagLint.Refactor.ExtractInterface.Units, DRagLint.Refactor.ExtractSuperclass, DRagLint.Refactor.LazyInit, DRagLint.Refactor.NarrowParam, DRagLint.Refactor.RedundantCast, DRagLint.Refactor.TextScan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -186,7 +186,7 @@ type
     /// <returns>The 1-based offset; 0 when there is no such line.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Refactor.ChangeSignature.TSigPlanner.PlanSite (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.ChangeSignature.TSigPlanner.ReadHeader (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.CreateOverload.TOverloadPlanner.CheckSite (DRagLint.Refactor.CreateOverload.pas), DRagLint.Refactor.CreateOverload.TOverloadPlanner.ReadHeader (DRagLint.Refactor.CreateOverload.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.Build (DRagLint.Refactor.ExtractInterface.pas) (+23 more)</para>
+    /// <para>Called from: DRagLint.Refactor.ChangeSignature.TSigPlanner.ArgCountAt (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.ChangeSignature.TSigPlanner.PlanSite (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.ChangeSignature.TSigPlanner.ReadHeader (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.CreateOverload.TOverloadPlanner.CheckSite (DRagLint.Refactor.CreateOverload.pas), DRagLint.Refactor.CreateOverload.TOverloadPlanner.ReadHeader (DRagLint.Refactor.CreateOverload.pas) (+24 more)</para>
     /// <para>Returns: Starts[pLine] + pCol - 1</para>
     /// <para>Reads: Starts</para>
     /// <para>Effect-free (proven)</para>
@@ -292,16 +292,16 @@ function PlanRedundantCasts(const pStore: ISymbolStore; const pLibraries: TArray
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LintRun.DoRedundantCastFix (DRagLint.CLI.LintRun.pas)</para>
-/// <para>Calls: Cardinal, Default, DRagLint.Core.JsonFile.JsonDocText, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.RedundantCast.BuildGateFiles, DRagLint.Refactor.RedundantCast.PlanRedundantCasts, DRagLint.Refactor.RedundantCast.PrintPlanText, DRagLint.Refactor.RedundantCast.RunRedundantCastFix.SayError, DRagLint.Refactor.RedundantCast.SiteToJson (+13 more)</para>
+/// <para>Calls: Cardinal, Default, DRagLint.Core.JsonFile.JsonDocText, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.RedundantCast.BuildGateFiles, DRagLint.Refactor.RedundantCast.IndexHolds, DRagLint.Refactor.RedundantCast.PlanRedundantCasts, DRagLint.Refactor.RedundantCast.PrintPlanText, DRagLint.Refactor.RedundantCast.RunRedundantCastFix.SayError (+14 more)</para>
 /// <para>Returns: CExitOk; CExitError; CExitRefused; if Gate.RollbackFailed then CExitError</para>
-/// <para>Complexity: 18 (cyclomatic, outer body), 121 lines (full implementation)</para>
+/// <para>Complexity: 20 (cyclomatic, outer body), 128 lines (full implementation)</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); EInOutError (swallowed); ENoRefTypes (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.JsonFile.JsonDocText"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.FreshScratchName"/>
 /// <seealso cref="DRagLint.Refactor.RedundantCast.BuildGateFiles"/>
-/// <seealso cref="DRagLint.Refactor.RedundantCast.PlanRedundantCasts"/>
+/// <seealso cref="DRagLint.Refactor.RedundantCast.IndexHolds"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRedundantCastFix(const pStore: ISymbolStore; const pLibraries: TArray<ISymbolStore>;

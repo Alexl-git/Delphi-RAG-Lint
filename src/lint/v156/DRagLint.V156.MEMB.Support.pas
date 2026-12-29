@@ -228,7 +228,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FreshClass(const AArg: TTSNode): string;
-    /// <summary><!-- drag-lint:auto sum -->TButton.Create(Self): the owner frees it. Also
+    /// <summary>TButton.Create(Self): the owner frees it. Also
     /// True when the class may be a component and the index cannot tell.</summary>
     /// <param name="AArg"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="AClass"><!-- drag-lint:auto type -->const string</param>

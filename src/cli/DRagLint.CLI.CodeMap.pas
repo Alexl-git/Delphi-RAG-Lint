@@ -41,7 +41,7 @@ uses
   DRagLint.CodeMap.Model,
   DRagLint.CodeMap.Steps,
   DRagLint.CodeMap.Store,
-  DRagLint.CodeMap.Index,  // dl:ok uses-global-census@038a -- constant word tables of the enumerations, read only
+  DRagLint.CodeMap.Index,
   DRagLint.CodeMap.Render;
 
 const

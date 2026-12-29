@@ -76,7 +76,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildContent (DragLint.Plugin.AboutForm.pas)</para>
-      /// <para>Calls: DragLint.Plugin.AboutForm.TDragLintAboutForm.ClearContent, DragLint.Plugin.AboutForm.TDragLintAboutForm.RenderContent.RenderGroup, DragLint.Plugin.Diagnose.DiagConfiguration, DragLint.Plugin.Diagnose.DiagConnections, DragLint.Plugin.Diagnose.DiagIndexes, DragLint.Plugin.Diagnose.DiagProcess, DragLint.Plugin.Diagnose.DiagRelatedTools, DragLint.Plugin.Diagnose.DiagVersions, DragLint.Plugin.Diagnose.HasProblem, DragLint.Plugin.Theme.ThemedStatusColor, ThemedColor</para>
+      /// <para>Calls: DragLint.Plugin.AboutForm.TDragLintAboutForm.ClearContent, DragLint.Plugin.AboutForm.TDragLintAboutForm.RenderContent.RenderGroup, DragLint.Plugin.Diagnose.DiagConfiguration, DragLint.Plugin.Diagnose.DiagConnections, DragLint.Plugin.Diagnose.DiagIndexes, DragLint.Plugin.Diagnose.DiagProcess, DragLint.Plugin.Diagnose.DiagRelatedTools, DragLint.Plugin.Diagnose.DiagVersions, DragLint.Plugin.Diagnose.HasProblem, DragLint.Plugin.Theme.ThemedStatusColor, ScaleValue, ThemedColor</para>
       /// <para>Reads: FScroll, FNextTop, FStatusBar   Writes: FNextTop</para>
       /// <para>UI thread only -- touches Screen</para>
       /// <seealso cref="DragLint.Plugin.AboutForm.TDragLintAboutForm.ClearContent"/>
@@ -90,7 +90,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.Destroy (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.RenderContent (DragLint.Plugin.AboutForm.pas)</para>
-      /// <para>Calls: TObject</para>
+      /// <para>Calls: ScaleValue</para>
       /// <para>Reads: FScroll, FRowObjs   Writes: FNextTop</para>
       /// <seealso cref="DragLint.Plugin.AboutForm.TDragLintAboutForm.AddButton"/>
       /// <seealso cref="DragLint.Plugin.AboutForm.TDragLintAboutForm.AddProcButton"/>
@@ -131,7 +131,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildButtons (DragLint.Plugin.AboutForm.pas)</para>
-      /// <para>Calls: DragLint.Plugin.Diagnose.BuildDiagnoseReport, DragLint.Plugin.Diagnose.RefreshEngineInfo, DragLint.Plugin.Theme.ThemedColor</para>
+      /// <para>Calls: Clipboard, DragLint.Plugin.Diagnose.BuildDiagnoseReport, DragLint.Plugin.Diagnose.RefreshEngineInfo, DragLint.Plugin.Theme.ThemedColor</para>
       /// <para>Reads: FStatusBar, FInfoRun</para>
       /// <seealso cref="DragLint.Plugin.Diagnose.BuildDiagnoseReport"/>
       /// <seealso cref="DragLint.Plugin.Diagnose.RefreshEngineInfo"/>
@@ -208,6 +208,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.AddProcButton (DragLint.Plugin.AboutForm.pas), DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildButtons (DragLint.Plugin.AboutForm.pas)</para>
+      /// <para>Calls: ScaleValue</para>
       /// <para>Reads: FButtons</para>
       /// <para>Mutates: ALeft (var), ATop (var)</para>
       /// <seealso cref="DragLint.Plugin.AboutForm.TDragLintAboutForm.AddProcButton"/>
@@ -240,7 +241,8 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.AboutForm.TDragLintAboutForm.Create (DragLint.Plugin.AboutForm.pas)</para>
-      /// <para>Calls: DragLint.Plugin.AboutForm.TDragLintAboutForm.AddButton, DragLint.Plugin.AboutForm.TDragLintAboutForm.AddProcButton</para>
+      /// <para>Calls: DragLint.Plugin.AboutForm.TDragLintAboutForm.AddButton, DragLint.Plugin.AboutForm.TDragLintAboutForm.AddProcButton, ScaleValue</para>
+      /// <para>Reads: FButtons</para>
       /// <seealso cref="DragLint.Plugin.AboutForm.TDragLintAboutForm.AddButton"/>
       /// <seealso cref="DragLint.Plugin.AboutForm.TDragLintAboutForm.AddProcButton"/>
       /// <seealso cref="DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildContent"/>
@@ -255,9 +257,10 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.AboutForm.ShowAboutDialog (DragLint.Plugin.AboutForm.pas)</para>
-      /// <para>Calls: CreateNew, DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildButtons, DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildContent, DragLint.Plugin.Theme.ApplyIdeTheme, DragLint.Plugin.Theme.ThemedColor</para>
+      /// <para>Calls: CreateScaledNew, DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildButtons, DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildContent, DragLint.Plugin.Theme.ApplyIdeTheme, DragLint.Plugin.Theme.ThemedColor, Min, ScaleValue</para>
       /// <para>constructor</para>
       /// <para>Reads: FButtons, FStatusBar, FScroll   Writes: FWrappers, FRowObjs, FButtons, FStatusBar, FScroll, FInfoRun</para>
+      /// <para>UI thread only -- touches Screen</para>
       /// <para>Directives: override</para>
       /// <seealso cref="DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildButtons"/>
       /// <seealso cref="DragLint.Plugin.AboutForm.TDragLintAboutForm.BuildContent"/>
@@ -269,7 +272,7 @@ type
       constructor Create(AOwner: TComponent); override;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DragLint.Plugin.AboutForm.TDragLintAboutForm.ClearContent, FreeAndNil, TObject</para>
+      /// <para>Calls: DragLint.Plugin.AboutForm.TDragLintAboutForm.ClearContent, FreeAndNil</para>
       /// <para>Reads: FInfoRun, FRowObjs, FWrappers</para>
       /// <para>Directives: override</para>
       /// <seealso cref="DragLint.Plugin.AboutForm.TDragLintAboutForm.ClearContent"/>

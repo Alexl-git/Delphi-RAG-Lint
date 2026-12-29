@@ -46,7 +46,7 @@ const
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.FetchHoverCallers (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.FetchHoverCallers.AlreadyHave (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.ParseHoverBundleReply (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.RequestHoverBundleAsync (DragLint.Plugin.Editor.pas) (+13 more)</para>
+  /// <para>Used by: declaration (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.FetchHoverCallers (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.FetchHoverCallers.AlreadyHave (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.ParseHoverBundleReply (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.RequestHoverBundleAsync (DragLint.Plugin.Editor.pas) (+17 more)</para>
   /// <para>Used in units: DragLint.Plugin.Editor, DragLint.Plugin.HoverForm, DragLint.Plugin.HoverTracker</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -79,7 +79,7 @@ type
   /// (Task 8); the form never re-parses a flat string.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DragLint.Plugin.Editor.FetchHoverModel (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.ParseHoverBundleReply (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.ParseHoverModelJson (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.RequestHoverBundleAsync (DragLint.Plugin.Editor.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnHoverTextAnswer (DragLint.Plugin.HoverTracker.pas) (+14 more)</para>
+  /// <para>Used by: DragLint.Plugin.Editor.FetchHoverModel (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.ParseHoverBundleReply (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.ParseHoverModelJson (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.RequestHoverBundleAsync (DragLint.Plugin.Editor.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnHoverTextAnswer (DragLint.Plugin.HoverTracker.pas) (+16 more)</para>
   /// <para>Used in units: DragLint.Plugin.Editor, DragLint.Plugin.HoverForm, DragLint.Plugin.HoverTracker</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -127,7 +127,7 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.HoverForm.pas) ?, DragLint.Plugin.HoverForm.ApplyIdeTheme (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.ShowDragLintHover/7 (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.ShowDragLintHover/8 (DragLint.Plugin.HoverForm.pas)</para>
+  /// <para>Used by: declaration (DragLint.Plugin.HoverForm.pas) ?, DragLint.Plugin.HoverForm.ApplyIdeTheme (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.FreeDragLintHovers (DragLint.Plugin.HoverForm.pas) ?, DragLint.Plugin.HoverForm.ShowDragLintHover/7 (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.ShowDragLintHover/8 (DragLint.Plugin.HoverForm.pas)</para>
   /// <para>Used in units: DragLint.Plugin.HoverForm</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -188,14 +188,14 @@ type
       /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.Create (DragLint.Plugin.HoverForm.pas)</para>
-      /// <para>Calls: GOnNavigateToQname</para>
+      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover (DragLint.Plugin.HoverForm.pas)</para>
+      /// <para>Calls: DRagLint.Core.ThreadJoin.ForceQueueOwned, DragLint.Plugin.MessageLoop.RunInMessageLoop, GOnNavigateToQname</para>
       /// <para>Reads: FStructured, FModelQName, FModelDefLine</para>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
+      /// <seealso cref="DRagLint.Core.ThreadJoin.ForceQueueOwned"/>
+      /// <seealso cref="DragLint.Plugin.MessageLoop.RunInMessageLoop"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleTitleClick(Sender: TObject);
@@ -204,13 +204,13 @@ type
       /// <param name="Shift"><!-- drag-lint:auto type -->TShiftState</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.Create (DragLint.Plugin.HoverForm.pas)</para>
+      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover (DragLint.Plugin.HoverForm.pas)</para>
       /// <para>Mutates: Key (var)</para>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -218,29 +218,29 @@ type
       /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.Create (DragLint.Plugin.HoverForm.pas)</para>
-      /// <para>Calls: GetCursorPos, InflateRect, PtInRect, Rect, SetWindowPos</para>
-      /// <para>Complexity: 13 (cyclomatic, outer body), 62 lines (full implementation)</para>
-      /// <para>Reads: FSizing, FAnchorDismiss, FShowTickMs, FDwellAnchor   Writes: FAnchorDismiss</para>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
+      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover (DragLint.Plugin.HoverForm.pas)</para>
+      /// <para>Calls: DragLint.Plugin.HoverForm.TDragLintHoverForm.HelpInsightBounds, DragLint.Plugin.HoverForm.TDragLintHoverForm.MakeRoomForHelpInsight, GetCursorPos, GetTickCount64, HandleAllocated, InflateRect, PtInRect, Rect, ScaleValue, SetWindowPos</para>
+      /// <para>Complexity: 17 (cyclomatic, outer body), 68 lines (full implementation)</para>
+      /// <para>Reads: FSizing, FAnchorDismiss, FShowTickMs, FDwellAnchor, FOpenedAway   Writes: FAnchorDismiss, FOpenedAway</para>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.HelpInsightBounds"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.MakeRoomForHelpInsight"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleWatchTick     (Sender: TObject);
       /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.Create (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.HandleCallerKey (DragLint.Plugin.HoverForm.pas)</para>
+      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.HandleCallerKey (DragLint.Plugin.HoverForm.pas)</para>
       /// <para>Calls: DragLint.Plugin.HoverForm.OpenSourceAt, StrToIntDef</para>
       /// <para>Reads: FCallers, FCallerPaths</para>
       /// <seealso cref="DragLint.Plugin.HoverForm.OpenSourceAt"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleCallerDblClick(Sender: TObject);
@@ -249,29 +249,29 @@ type
       /// <param name="Shift"><!-- drag-lint:auto type -->TShiftState</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.Create (DragLint.Plugin.HoverForm.pas)</para>
+      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover (DragLint.Plugin.HoverForm.pas)</para>
       /// <para>Calls: DragLint.Plugin.HoverForm.TDragLintHoverForm.HandleCallerDblClick</para>
       /// <para>Mutates: Key (var)</para>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.HandleCallerDblClick"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleCallerKey(Sender: TObject; var Key: Word; Shift: TShiftState);
       /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.Create (DragLint.Plugin.HoverForm.pas)</para>
-      /// <para>Calls: CharInSet, Copy, DragLint.Plugin.HoverForm.OpenSourceAt, DragLint.Plugin.HoverForm.StripWikiIndicatorPrefix, DragLint.Plugin.HoverForm.TDragLintHoverForm.ReturnLineForBodyLine, DragLint.Plugin.HoverForm.UnitNameFromQname, GOnAddUnit, GOnNavigateToQname, LowerCase, Pos, StrToIntDef, Trim</para>
-      /// <para>Complexity: 21 (cyclomatic, outer body), 118 lines (full implementation)</para>
+      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover (DragLint.Plugin.HoverForm.pas)</para>
+      /// <para>Calls: CharInSet, Copy, DRagLint.Core.ThreadJoin.ForceQueueOwned, DragLint.Plugin.HoverForm.OpenSourceAt, DragLint.Plugin.HoverForm.StripWikiIndicatorPrefix, DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt, DragLint.Plugin.HoverForm.TDragLintHoverForm.ReturnLineForBodyLine, DragLint.Plugin.HoverForm.UnitNameFromQname, DragLint.Plugin.MessageLoop.RunInMessageLoop, GOnAddUnit, GOnNavigateToQname, LowerCase, Pos, StrToIntDef, Trim</para>
+      /// <para>Complexity: 21 (cyclomatic, outer body), 122 lines (full implementation)</para>
       /// <para>Reads: FBody, FStructured, FModelQName</para>
+      /// <seealso cref="DRagLint.Core.ThreadJoin.ForceQueueOwned"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.OpenSourceAt"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.StripWikiIndicatorPrefix"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.ReturnLineForBodyLine"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.UnitNameFromQname"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleMemoClick(Sender: TObject);
@@ -291,14 +291,14 @@ type
       /// <param name="Y"><!-- drag-lint:auto type -->Integer</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.Create (DragLint.Plugin.HoverForm.pas)</para>
-      /// <para>Calls: DragLint.Plugin.HoverForm.TDragLintHoverForm.LineIsClickable, LPARAM, SendMessage</para>
+      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover (DragLint.Plugin.HoverForm.pas)</para>
+      /// <para>Calls: DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt, DragLint.Plugin.HoverForm.TDragLintHoverForm.LineIsClickable, LPARAM, SendMessage</para>
       /// <para>Reads: FBody, FStructured, FModelQName</para>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.LineIsClickable"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleMemoMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
@@ -315,9 +315,9 @@ type
       /// <para>Reads: FStructured</para>
       /// <seealso cref="DragLint.Plugin.HoverForm.StripWikiIndicatorPrefix"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.ReturnLineForBodyLine"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function LineIsClickable(const ALineText: string): Boolean;
@@ -330,11 +330,11 @@ type
       /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.HandleMemoClick (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.LineIsClickable (DragLint.Plugin.HoverForm.pas)</para>
       /// <para>Calls: Copy, Pos, Trim</para>
       /// <para>Reads: FReturnExprs, FReturnLines</para>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ReturnLineForBodyLine(const ALineText: string): Integer;
@@ -346,14 +346,14 @@ type
       /// <param name="ABold"><!-- drag-lint:auto type -->Boolean</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.RenderModel (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.RenderModel.SectionBreak (DragLint.Plugin.HoverForm.pas) ?</para>
+      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.RenderModel (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.RenderModel.SectionBreak (DragLint.Plugin.HoverForm.pas)</para>
       /// <para>Calls: DRagLint.Hover.Contrast.EnsureReadable</para>
       /// <para>Reads: FEmitTarget, FBody</para>
       /// <seealso cref="DRagLint.Hover.Contrast.EnsureReadable"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure Emit(const AText: string; AColor: TColor; ABold: Boolean);
@@ -362,14 +362,14 @@ type
       /// ARole).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.RenderModel (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.RenderModel.SectionBreak (DragLint.Plugin.HoverForm.pas) ?</para>
+      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.RenderModel (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.RenderModel.SectionBreak (DragLint.Plugin.HoverForm.pas)</para>
       /// <para>Calls: DragLint.Plugin.SyntaxColors.SyntaxColorFor</para>
       /// <para>Reads: FSynOpts</para>
       /// <seealso cref="DragLint.Plugin.SyntaxColors.SyntaxColorFor"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function  GetSyntaxColor(ARole: TDLSynRole): TColor;
@@ -380,12 +380,12 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.RenderModel (DragLint.Plugin.HoverForm.pas)</para>
       /// <para>Calls: CharInSet, DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit, DragLint.Plugin.HoverForm.TDragLintHoverForm.GetSyntaxColor, IntToStr, MatchText</para>
-      /// <para>Complexity: 15 (cyclomatic, outer body), 69 lines (full implementation)</para>
+      /// <para>Complexity: 15 (cyclomatic, outer body), 79 lines (full implementation)</para>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.GetSyntaxColor"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure EmitSignatureHeader(const ASignature, AUnitFile: string; ADefLine: Integer);
@@ -393,16 +393,16 @@ type
       /// <param name="ACallerCount"><!-- drag-lint:auto type -->Integer</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt/7 (DragLint.Plugin.HoverForm.pas)</para>
-      /// <para>Calls: DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit, DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader, DragLint.Plugin.HoverForm.TDragLintHoverForm.GetSyntaxColor, DragLint.Plugin.HoverForm.TDragLintHoverForm.RenderModel.SectionBreak, IntToStr, Max, Supports</para>
-      /// <para>Complexity: 20 (cyclomatic, outer body), 176 lines (full implementation)</para>
+      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.LayoutAt/7 (DragLint.Plugin.HoverForm.pas)</para>
+      /// <para>Calls: DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit, DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader, DragLint.Plugin.HoverForm.TDragLintHoverForm.GetSyntaxColor, DragLint.Plugin.HoverForm.TDragLintHoverForm.IndentBrokenLines, DragLint.Plugin.HoverForm.TDragLintHoverForm.RenderModel.SectionBreak, IntToStr, Max, Supports</para>
+      /// <para>Complexity: 20 (cyclomatic, outer body), 187 lines (full implementation)</para>
       /// <para>Reads: FTitle, FTitleSep, FBody   Writes: FStructured, FModelQName, FModelDefLine, FReturnExprs, FReturnLines, FSynOpts, FEmitTarget</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.GetSyntaxColor"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.IndentBrokenLines"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.RenderModel.SectionBreak"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure RenderModel(const AModel: TDragLintHoverModel; ACallerCount: Integer);
@@ -417,17 +417,13 @@ type
       /// <param name="H"><!-- drag-lint:auto type -->Integer</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt/7 (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt/8 (DragLint.Plugin.HoverForm.pas)</para>
-      /// <para>Calls: GetSystemMetrics, Point, SetForegroundWindow, SetWindowPos</para>
-      /// <para>Complexity: 12 (cyclomatic, outer body), 83 lines (full implementation)</para>
-      /// <para>Reads: FAnchor, FWatchTimer   Writes: FShowTickMs</para>
-      /// <para>Catches: Exception (empty)</para>
-      /// <para>UI thread only -- touches Screen</para>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
+      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.LayoutAt/7 (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.LayoutAt/8 (DragLint.Plugin.HoverForm.pas)</para>
+      /// <para>Calls: DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize, DragLint.Plugin.WindowFit.PopupBounds, DragLint.Plugin.WindowFit.WorkAreaAt, Point</para>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.WindowFit.PopupBounds"/>
+      /// <seealso cref="DragLint.Plugin.WindowFit.WorkAreaAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PlaceAt(X, Y, W, H: Integer);
@@ -460,14 +456,15 @@ type
       /// when it did not need to). Bold is measured explicitly because the
       /// signature header -- usually the widest line -- is drawn bold.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt/7 (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt/8 (DragLint.Plugin.HoverForm.pas)</para>
-      /// <para>Returns: 0; Wd</para>
+      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.LayoutAt/7 (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.LayoutAt/8 (DragLint.Plugin.HoverForm.pas)</para>
+      /// <para>Calls: DragLint.Plugin.WindowFit.WidestText</para>
+      /// <para>Returns: WidestText(FBody.Font, ALines, if ABold then [fsBold] else [])</para>
       /// <para>Reads: FBody</para>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.WindowFit.WidestText"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function MeasureTextWidth(const ALines: array of string; ABold: Boolean): Integer;
@@ -506,13 +503,13 @@ type
       /// <param name="Msg"><!-- drag-lint:auto type -->var TWMNCHitTest</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: Point, ScreenToClient</para>
+      /// <para>Calls: Point, ScaleValue, ScreenToClient</para>
       /// <para>Directives: message</para>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure WMNCHitTest    (var Msg: TWMNCHitTest); message WM_NCHITTEST;
@@ -521,24 +518,25 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Writes: FSizing</para>
       /// <para>Directives: message</para>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure WMEnterSizeMove(var Msg: TMessage    ); message WM_ENTERSIZEMOVE;
       /// <param name="Msg"><!-- drag-lint:auto type -->var TMessage</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Reads: FAnchor   Writes: FSizing, FAnchorDismiss, FShowTickMs</para>
+      /// <para>Calls: DragLint.Plugin.HoverForm.TDragLintHoverForm.FitTitle, GetTickCount64</para>
+      /// <para>Reads: FStructured, FAnchor   Writes: FSizing, FAnchorDismiss, FShowTickMs</para>
       /// <para>Directives: message</para>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.FitTitle"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure WMExitSizeMove (var Msg: TMessage    ); message WM_EXITSIZEMOVE;
@@ -549,11 +547,11 @@ type
       /// <para>Reads: FWatchTimer, FCallerPaths</para>
       /// <para>Mutates: Action (var)</para>
       /// <para>Directives: override</para>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.GetSyntaxColor"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure DoClose(var Action: TCloseAction); override;
@@ -568,11 +566,11 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Directives: override</para>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.GetSyntaxColor"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure CreateParams(var Params: TCreateParams); override;
@@ -583,15 +581,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.HoverForm.ShowDragLintHover/7 (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.ShowDragLintHover/8 (DragLint.Plugin.HoverForm.pas)</para>
-      /// <para>Calls: CreateNew, DragLint.Plugin.Fonts.GetIdeEditorFont, DragLint.Plugin.HoverForm.ApplyIdeTheme, DragLint.Plugin.HoverForm.ThemedColor</para>
+      /// <para>Calls: CreateScaledNew, DragLint.Plugin.HoverForm.AddColumn, DragLint.Plugin.HoverForm.ApplyIdeTheme, DragLint.Plugin.HoverForm.ThemedColor, DragLint.Plugin.Theme.OnIdeThemeChanged, DragLint.Plugin.WindowFit.SetCodeFont, ScaleValue</para>
       /// <para>constructor</para>
       /// <para>Reads: FTitle, FTitleSep, FCallers, FBody, FWatchTimer   Writes: FTitle, FTitleSep, FCallers, FBody, FCallerPaths, FWatchTimer, FEmitTarget</para>
-      /// <para>Directives: override</para>
-      /// <seealso cref="DragLint.Plugin.Fonts.GetIdeEditorFont"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.AddColumn"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.ApplyIdeTheme"/>
       /// <seealso cref="DragLint.Plugin.HoverForm.ThemedColor"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
+      /// <seealso cref="DragLint.Plugin.Theme.OnIdeThemeChanged"/>
+      /// <seealso cref="DragLint.Plugin.WindowFit.SetCodeFont"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor CreateHover(AOwner: TComponent; pPPI: Integer = 0);
@@ -606,16 +603,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.HoverForm.ShowDragLintHover/8 (DragLint.Plugin.HoverForm.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Hover.Contrast.EnsureReadable, DragLint.Plugin.HoverForm.CleanHoverMarkdown, DragLint.Plugin.HoverForm.DisplayedCallerCount, DragLint.Plugin.HoverForm.TDragLintHoverForm.MaxPopupWidthAt, DragLint.Plugin.HoverForm.TDragLintHoverForm.MeasureTextWidth, DragLint.Plugin.HoverForm.TDragLintHoverForm.PlaceAndShow, ExtractFileName, GetSystemMetrics, IfThen, IntToStr, Point, Pos, Trim</para>
+      /// <para>Calls: DragLint.Plugin.HoverForm.TDragLintHoverForm.LayoutAt/8, DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowPlaced</para>
       /// <para>Overload 1 of 2</para>
-      /// <para>Complexity: 19 (cyclomatic, outer body), 147 lines (full implementation)</para>
-      /// <para>Reads: FTitle, FTitleSep, FBody, FCallers, FCallerPaths   Writes: FStructured, FAnchorDismiss, FDwellAnchor</para>
       /// <para>Directives: overload</para>
-      /// <seealso cref="DRagLint.Hover.Contrast.EnsureReadable"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.CleanHoverMarkdown"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.DisplayedCallerCount"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.MaxPopupWidthAt"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.MeasureTextWidth"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.LayoutAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowPlaced"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ShowAt(X, Y: Integer; const AHeader, ASummary: string; const ACallers: TArray<TDragLintCallerInfo>; AAnchorDismiss: Boolean; AAnchorX, AAnchorY: Integer); overload;
@@ -634,16 +629,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.HoverForm.ShowDragLintHover/7 (DragLint.Plugin.HoverForm.pas)</para>
-      /// <para>Calls: DragLint.Plugin.HoverForm.DisplayedCallerCount, DragLint.Plugin.HoverForm.TDragLintHoverForm.MaxPopupWidthAt, DragLint.Plugin.HoverForm.TDragLintHoverForm.MeasureTextWidth, DragLint.Plugin.HoverForm.TDragLintHoverForm.PlaceAndShow, DragLint.Plugin.HoverForm.TDragLintHoverForm.RenderModel, ExtractFileName, GetSystemMetrics, IfThen, IntToStr, Point, Trim</para>
+      /// <para>Calls: DragLint.Plugin.HoverForm.TDragLintHoverForm.LayoutAt/7, DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowPlaced</para>
       /// <para>Overload 2 of 2</para>
-      /// <para>Complexity: 23 (cyclomatic, outer body), 203 lines (full implementation)</para>
-      /// <para>Reads: FCallerPaths, FCallers, FBody, FTitle, FTitleSep   Writes: FAnchorDismiss, FDwellAnchor</para>
       /// <para>Directives: overload</para>
-      /// <seealso cref="DragLint.Plugin.HoverForm.DisplayedCallerCount"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.MaxPopupWidthAt"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.MeasureTextWidth"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.PlaceAndShow"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.RenderModel"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.LayoutAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowPlaced"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BarSize"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.BodyLineAt"/>
+      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ShowAt(X, Y: Integer; const AModel: TDragLintHoverModel; const ACallers: TArray<TDragLintCallerInfo>; AAnchorDismiss: Boolean; AAnchorX, AAnchorY: Integer); overload;
@@ -686,13 +679,14 @@ procedure FreeDragLintHovers;
 /// <param name="AAnchorY"><!-- drag-lint:auto type -->Integer = -1</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.InvokeHover (DragLint.Plugin.Editor.pas) ?, DragLint.Plugin.Editor.InvokeHoverPlain (DragLint.Plugin.Editor.pas) ?, DragLint.Plugin.HoverForm.ShowDragLintHover/3 (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnTick (DragLint.Plugin.HoverTracker.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.ShowHoverPopup (DragLint.Plugin.HoverTracker.pas)</para>
-/// <para>Calls: DragLint.Plugin.HoverForm.TDragLintHoverForm.Create, DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt/8</para>
+/// <para>Called from: DragLint.Plugin.Editor.InvokeHover (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeHoverPlain (DragLint.Plugin.Editor.pas), DragLint.Plugin.HoverForm.ShowDragLintHover/3 (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.ShowGutterDiagnostics (DragLint.Plugin.HoverTracker.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.ShowHoverPopup (DragLint.Plugin.HoverTracker.pas)</para>
+/// <para>Calls: DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover, DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt/8, DragLint.Plugin.WindowFit.PPIAt, Point</para>
 /// <para>Overload 1 of 3</para>
 /// <para>UI thread only -- touches Form, Application</para>
 /// <para>Directives: overload</para>
-/// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
+/// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
 /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt"/>
+/// <seealso cref="DragLint.Plugin.WindowFit.PPIAt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ShowDragLintHover(
@@ -723,12 +717,13 @@ procedure ShowDragLintHover(const AContent: string; AScreenX, AScreenY: Integer)
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.InvokeHover (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeHoverPlain (DragLint.Plugin.Editor.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.ShowHoverPopup (DragLint.Plugin.HoverTracker.pas)</para>
-/// <para>Calls: DragLint.Plugin.HoverForm.TDragLintHoverForm.Create, DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt/7</para>
+/// <para>Calls: DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover, DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt/7, DragLint.Plugin.WindowFit.PPIAt, Point</para>
 /// <para>Overload 3 of 3</para>
 /// <para>UI thread only -- touches Form, Application</para>
 /// <para>Directives: overload</para>
-/// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
+/// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateHover"/>
 /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt"/>
+/// <seealso cref="DragLint.Plugin.WindowFit.PPIAt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ShowDragLintHover(
@@ -736,7 +731,7 @@ procedure ShowDragLintHover(
   AScreenY: Integer; AAnchorDismiss: Boolean = False; AAnchorX: Integer = HOVER_NO_ANCHOR; AAnchorY: Integer = HOVER_NO_ANCHOR); overload;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.InvokeHover (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeHoverPlain (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.UnregisterDragLintMenu (DragLint.Plugin.Editor.pas), DragLint.Plugin.EditViewNotifier.TDragLintEditServicesNotifier.EditorViewModified (DragLint.Plugin.EditViewNotifier.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnTick (DragLint.Plugin.HoverTracker.pas) (+1 more)</para>
+/// <para>Called from: DragLint.Plugin.Editor.InvokeHover (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeHoverPlain (DragLint.Plugin.Editor.pas), DragLint.Plugin.EditViewNotifier.TDragLintEditServicesNotifier.EditorViewModified (DragLint.Plugin.EditViewNotifier.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnTick (DragLint.Plugin.HoverTracker.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.ShowGutterDiagnostics (DragLint.Plugin.HoverTracker.pas) (+1 more)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure CloseDragLintHover;
@@ -752,7 +747,8 @@ function IsDragLintHoverVisible  : Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnTick (DragLint.Plugin.HoverTracker.pas)</para>
-/// <para>Calls: GetCursorPos, InflateRect, PtInRect</para>
+/// <para>Calls: DragLint.Plugin.HoverForm.TDragLintHoverForm.IsPointerNear</para>
+/// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.IsPointerNear"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsMouseOverDragLintHover: Boolean;
@@ -760,9 +756,10 @@ function IsMouseOverDragLintHover: Boolean;
 /// <param name="ALine"><!-- drag-lint:auto type -->Integer</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.HandleCallerDblClick (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.HandleMemoClick (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.SearchForm.TSearchHandler.ListActivate (DragLint.Plugin.SearchForm.pas), DragLint.Plugin.SymbolSearchForm.TSymbolSearchHandler.Accept (DragLint.Plugin.SymbolSearchForm.pas)</para>
-/// <para>Calls: ExtractFileDrive, Supports</para>
-/// <para>Complexity: 12 (cyclomatic, outer body), 51 lines (full implementation)</para>
+/// <para>Called from: DragLint.Plugin.CallViewWindow.TDragLintCallViewFrame.Create (DragLint.Plugin.CallViewWindow.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.HandleCallerDblClick (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.HandleMemoClick (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.SearchForm.TSearchHandler.ListActivate (DragLint.Plugin.SearchForm.pas), DragLint.Plugin.SymbolSearchForm.TSymbolSearchHandler.Accept (DragLint.Plugin.SymbolSearchForm.pas)</para>
+/// <para>Calls: DragLint.Plugin.HoverForm.OpenNow, DragLint.Plugin.MessageLoop.RunInMessageLoop</para>
+/// <seealso cref="DragLint.Plugin.HoverForm.OpenNow"/>
+/// <seealso cref="DragLint.Plugin.MessageLoop.RunInMessageLoop"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure OpenSourceAt(const AFile: string; ALine: Integer);

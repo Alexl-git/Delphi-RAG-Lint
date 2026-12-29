@@ -14,9 +14,9 @@ interface
 
 uses
   System.SysUtils, System.Classes, Winapi.Windows,
-  DRagLint.Core.ControlChannel,  // dl:ok uses-global-census@dbdf -- CONTROL_MSG_SHUTDOWN is the stand-down contract the gate's control channel answers; it travels with the channel class
+  DRagLint.Core.ControlChannel,
   DRagLint.Refactor.BuildOutputs,  // dl:unit DRagLint.Refactor.BuildOutputs accepted -- the switch --build-in-project and its value belong to the unit that decides where a check build writes
-  DRagLint.Core.Model;  // dl:ok uses-global-census@1abd -- version and ref-kind constants of the model; a small unit of its own would add nothing (146 int); TCompilerFinding moved it to the interface (v151 GATE)
+  DRagLint.Core.Model;
 
 const
   /// <summary>The compile gate builds at most twice: the after-build and one retry after the repairs.</summary>
@@ -63,8 +63,8 @@ type
   /// <summary>The outcome of one msbuild run of a whole project (RunMsBuild).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.CycleFix.pas) ?, DRagLint.CLI.CycleFix.BaselineCompile (DRagLint.CLI.CycleFix.pas) ?, DRagLint.Refactor.CompileGate.ApplyGated (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.CompileGate.RunMsBuild (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.GateBaselineCache.TryLoadGateBaseline (DRagLint.Refactor.GateBaselineCache.pas) (+3 more)</para>
-  /// <para>Used in units: DRagLint.CLI.CycleFix, DRagLint.Refactor.CompileGate, DRagLint.Refactor.GateBaselineCache</para>
+  /// <para>Used by: declaration (DRagLint.CLI.CycleFix.pas) ?, DRagLint.CLI.CycleFix.BaselineCompile (DRagLint.CLI.CycleFix.pas) ?, DRagLint.Refactor.CompileGate.ApplyGated (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.CompileGate.RunMsBuild (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.GateBaselineCache.TryLoadGateBaseline (DRagLint.Refactor.GateBaselineCache.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.CLI.CycleFix, DRagLint.Refactor.CompileGate, DRagLint.Refactor.GateBaselineCache, DRagLint.Refactor.ScratchGate</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TBuildOutcome = record
@@ -145,7 +145,7 @@ type
   /// <para>Used by: declaration (DRagLint.Refactor.CompileGate.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TGateProof = (gpNone, gpProved, gpNotCompiled);  // dl:ok unused-enum-value@4832 -- REVIEWED 2026-12-04 INT-166: GATE-A -- gpNone is the zero value Default(TGateOutcome) carries when no rewritten file can carry a proof or build 2 never ran (remarks above); no code needs to name it
+  TGateProof = (gpNone, gpProved, gpNotCompiled);
 
   /// <summary>What WriteAll wrote and everything RollBack needs to undo it.</summary>
   /// <remarks>
@@ -342,15 +342,16 @@ var
 /// started`, then every 10 s `&lt;GGateVerb&gt;: &lt;pWhat&gt; -- &lt;n&gt; s ...` on stderr, and the heartbeat step
 /// `&lt;pWhat&gt; &lt;n&gt; s` (the IDE status strip).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CycleFix.BaselineCompile (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.ApplyGated (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.CompileGate.CompileAfterWith (DRagLint.Refactor.CompileGate.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.DirWalk.TryCreateFolder, DRagLint.Core.StudioEnv.TStudioEnv.PreferCompiler64, DRagLint.Refactor.CompileGate.BuildEnvBat, DRagLint.Refactor.CompileGate.BuildTimeoutMs, DRagLint.Refactor.CompileGate.CiteScratch, DRagLint.Refactor.CompileGate.CompilerAvailable, DRagLint.Refactor.CompileGate.DccErrorLines, DRagLint.Refactor.CompileGate.DccMessages, DRagLint.Refactor.CompileGate.MsBuildPlatform (+14 more)</para>
+/// <para>Called from: DRagLint.CLI.CycleFix.BaselineCompile (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.ApplyGated (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.CompileGate.CompileAfterWith (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.ScratchGate.BuildMirror (DRagLint.Refactor.ScratchGate.pas)</para>
+/// <para>Calls: Default, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.Core.DirWalk.TryCreateFolder, DRagLint.Core.StudioEnv.TStudioEnv.PreferCompiler64, DRagLint.Refactor.BuildOutputs.NoProjectFile, DRagLint.Refactor.BuildOutputs.TCheckFolders.Create, DRagLint.Refactor.CompileGate.BuildEnvBat, DRagLint.Refactor.CompileGate.BuildTimeoutMs, DRagLint.Refactor.CompileGate.CiteScratch, DRagLint.Refactor.CompileGate.CompilerAvailable (+19 more)</para>
 /// <para>Returns: Default(TBuildOutcome)</para>
+/// <para>Complexity: 17 (cyclomatic, outer body), 77 lines (full implementation)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
 /// <seealso cref="DRagLint.Core.DirWalk.TryCreateFolder"/>
 /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.PreferCompiler64"/>
-/// <seealso cref="DRagLint.Refactor.CompileGate.BuildEnvBat"/>
-/// <seealso cref="DRagLint.Refactor.CompileGate.BuildTimeoutMs"/>
-/// <seealso cref="DRagLint.Refactor.CompileGate.CiteScratch"/>
+/// <seealso cref="DRagLint.Refactor.BuildOutputs.NoProjectFile"/>
+/// <seealso cref="DRagLint.Refactor.BuildOutputs.TCheckFolders.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunMsBuild(const pProject, pPlatform, pLogPath: string; const pWhat: string = 'build'; pFolders: TCheckFolders = nil): TBuildOutcome;
@@ -374,7 +375,7 @@ function CompilerAvailable: Boolean;
 /// <returns>The path of rsvars.bat, or ''.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CycleFix.PassBaselineGate (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.ApplyGated (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.CompileGate.CompilerAvailable (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.CompileGate.RunMsBuild (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.GateBaselineCache.GateInputsFingerprint (DRagLint.Refactor.GateBaselineCache.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.CycleFix.PassBaselineGate (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.ApplyGated (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.CompileGate.CompilerAvailable (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.CompileGate.OutputsOf (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.CompileGate.RunMsBuild (DRagLint.Refactor.CompileGate.pas) (+2 more)</para>
 /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty, DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat</para>
 /// <para>Returns: if TStudioEnv.RootOrEmpty = '' then ''</para>
 /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty"/>
@@ -395,7 +396,7 @@ function BuildEnvBat: string;
 /// <exception cref="ECompileGateCancelled">A stand-down request was taken.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CycleFix.AllIteration (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.NextGroup (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.RerunAfterReindex (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.VerifyAfterCore (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.RunMsBuild (DRagLint.Refactor.CompileGate.pas) (+3 more)</para>
+/// <para>Called from: DRagLint.CLI.CycleFix.AllIteration (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.NextGroup (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.RerunAfterReindex (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.VerifyAfterCore (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.OutputsOf (DRagLint.Refactor.CompileGate.pas) (+3 more)</para>
 /// <para>Calls: AssignProcessToJobObject, Cardinal, CloseHandle, CreateFile, CreateJobObject, CreateProcess, DRagLint.Core.ControlChannel.TControlChannel.RequestEvent, DRagLint.Core.DirWalk.TryCreateFolder, DRagLint.Refactor.CompileGate.ReportWaitProgress, DRagLint.Refactor.CompileGate.StandDownChild (+19 more)</para>
 /// <para>Returns: -1; Integer(Code)</para>
 /// <para>Complexity: 23 (cyclomatic, outer body), 87 lines (full implementation)</para>
@@ -430,7 +431,7 @@ function EngineExePath: string;
 /// so an 8.3 %TEMP% (C:\Users\SOMEON~1\...) matches a long-spelled path and the other way round.
 /// Every caller still needs its own seam variable; this only widens WHERE a seam may act.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CycleFix.BreakSeam (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.ChildExe (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.PrepareChildOutput (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.ProbeSpec (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.LintRun.FixEditsUnderTestSeam (DRagLint.CLI.LintRun.pas) (+6 more)</para>
+/// <para>Called from: DRagLint.CLI.CycleFix.BreakSeam (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.ChildExe (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.PrepareChildOutput (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.ProbeSpec (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.LintRun.FixEditsUnderTestSeam (DRagLint.CLI.LintRun.pas) (+7 more)</para>
 /// <para>Calls: DRagLint.Refactor.CompileGate.IsUnderTemp.Under, DRagLint.Refactor.CompileGate.LongSpelling, IncludeTrailingPathDelimiter, System.StrUtils.StartsText, System.SysUtils.GetEnvironmentVariable</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.IsUnderTemp.Under"/>
@@ -447,7 +448,7 @@ function IsUnderTemp(const pPath: string): Boolean;
 /// <returns>The limit in milliseconds.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CycleFix.AnnounceSeams (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.RunMsBuild (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.ScratchGate.BuildMirror (DRagLint.Refactor.ScratchGate.pas)</para>
+/// <para>Called from: DRagLint.CLI.CycleFix.AnnounceSeams (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.OutputsOf (DRagLint.Refactor.CompileGate.pas), DRagLint.Refactor.CompileGate.RunMsBuild (DRagLint.Refactor.CompileGate.pas)</para>
 /// <para>Calls: DRagLint.Refactor.CompileGate.IsUnderTemp, System.SysUtils.GetEnvironmentVariable, System.SysUtils.StrToIntDef</para>
 /// <para>Returns: GBuildTimeoutMs; Seam</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.IsUnderTemp"/>
@@ -728,16 +729,16 @@ function DiscardBackups(const pTx: TApplyTransaction): string;
 /// prove the rollback on a rewrite that is itself sound.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoParamArray.RunGate (DRagLint.CLI.RepoParamArray.pas), DRagLint.CLI.Support.RunEditsGate (DRagLint.CLI.Support.pas), DRagLint.Refactor.DmSplitApply.DmSplitApplyGated (DRagLint.Refactor.DmSplitApply.pas), DRagLint.Refactor.NarrowParam.RunNarrowParam (DRagLint.Refactor.NarrowParam.pas), DRagLint.Refactor.RedundantCast.RunRedundantCastFix (DRagLint.Refactor.RedundantCast.pas) (+4 more)</para>
-/// <para>Calls: Copy, Default, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Refactor.CompileGate.ApplyGated.ProofRefused, DRagLint.Refactor.CompileGate.ApplyGated.RollBackAs, DRagLint.Refactor.CompileGate.BuildEnvBat, DRagLint.Refactor.CompileGate.CompileAfterWith, DRagLint.Refactor.CompileGate.CompilerAvailable, DRagLint.Refactor.CompileGate.IsProvable, DRagLint.Refactor.CompileGate.IsUnderTemp (+30 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Refactor.BuildOutputs.TCheckFolders.Create, DRagLint.Refactor.CompileGate.ApplyGated.CacheKey, DRagLint.Refactor.CompileGate.ApplyGated.IsOwnOutput, DRagLint.Refactor.CompileGate.ApplyGated.ProofRefused, DRagLint.Refactor.CompileGate.ApplyGated.RollBackAs, DRagLint.Refactor.CompileGate.BuildEnvBat, DRagLint.Refactor.CompileGate.CompileAfterWith (+34 more)</para>
 /// <para>Returns: Outcome</para>
-/// <para>Complexity: 38 (cyclomatic, outer body), 229 lines (full implementation)</para>
+/// <para>Complexity: 40 (cyclomatic, outer body), 252 lines (full implementation)</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
+/// <seealso cref="DRagLint.Refactor.BuildOutputs.TCheckFolders.Create"/>
+/// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated.CacheKey"/>
+/// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated.IsOwnOutput"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated.ProofRefused"/>
-/// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated.RollBackAs"/>
-/// <seealso cref="DRagLint.Refactor.CompileGate.BuildEnvBat"/>
-/// <seealso cref="DRagLint.Refactor.CompileGate.CompileAfterWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyGated(const pReq: TGateRequest): TGateOutcome;
@@ -754,8 +755,9 @@ function ApplyGated(const pReq: TGateRequest): TGateOutcome;
 /// builds kills the build and rolls back: ApplyGated returns Refusal = CGateCancelled.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LintRun.DoRedundantCastFix (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoUnwith (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoCreateEnumHelper (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.OtherVerbs.DoCreateOverload (DRagLint.CLI.OtherVerbs.pas) (+8 more)</para>
-/// <para>Calls: DRagLint.Core.ControlChannel.ControlChannelEnabledFor, DRagLint.Core.ControlChannel.TControlChannel.Create, DRagLint.Core.ControlChannel.TControlChannel.Start, System.SysUtils.ExpandFileName, Writeln</para>
+/// <para>Calls: DRagLint.Core.ControlChannel.BatchChannel, DRagLint.Core.ControlChannel.ControlChannelEnabledFor, DRagLint.Core.ControlChannel.TControlChannel.Create, DRagLint.Core.ControlChannel.TControlChannel.Start, System.SysUtils.ExpandFileName, Writeln</para>
 /// <para>Returns: False; True</para>
+/// <seealso cref="DRagLint.Core.ControlChannel.BatchChannel"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.ControlChannelEnabledFor"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.Create"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.Start"/>
@@ -769,7 +771,8 @@ function OpenGateStandDown(const pVerb, pDb: string): Boolean;
 /// Safe when no channel is open. Call after the run's files are rolled back or kept.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LintRun.DoRedundantCastFix (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoUnwith (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoCreateEnumHelper (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.OtherVerbs.DoCreateOverload (DRagLint.CLI.OtherVerbs.pas) (+8 more)</para>
-/// <para>Calls: DRagLint.Core.ControlChannel.TControlChannel.StandDownComplete</para>
+/// <para>Calls: DRagLint.Core.ControlChannel.BatchChannel, DRagLint.Core.ControlChannel.TControlChannel.StandDownComplete</para>
+/// <seealso cref="DRagLint.Core.ControlChannel.BatchChannel"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.StandDownComplete"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -1727,7 +1730,7 @@ begin
     if not (SameText(F.Code, CProofCode) and ContainsText(F.Message, CProofPrefix)) then Result:= Result + [F];
 end;
 
-function ApplyGated(const pReq: TGateRequest): TGateOutcome;  // dl:ok too-many-exit-points@310b -- one guard per named refusal, in the documented order (1.66: + not-compiled): the exits are the contract; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+function ApplyGated(const pReq: TGateRequest): TGateOutcome;  // dl:ok too-many-exit-points@1761, cyclomatic-complexity@c8af -- one guard per named refusal, in the documented order (1.66: + not-compiled): the exits are the contract DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 const
   CTestBreakVar  = 'DRAGLINT_GATE_TEST_BREAK';
   CTestBreakLine = #13#10'this line does not compile (DRAGLINT_GATE_TEST_BREAK)'#13#10;

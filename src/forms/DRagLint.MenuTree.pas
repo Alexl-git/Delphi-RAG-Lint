@@ -3304,7 +3304,7 @@ begin
   P:= pState.Item.Parent;
   Sep:= TMenuNode.Create(mnkSeparator, '-', pState.Site);
   Sep.LinkIndex:= pState.Item.LinkIndex;
-  P.InsertChild(Integer(P.Children.IndexOf(pState.Item)), Sep);
+  P.InsertChild(Integer(P.Children.IndexOf(pState.Item)), Sep);  // dl:ok nativeint-truncation@700b -- the count or index of a list in memory, far below 2^31
 end;
 
 function TWalkCore.TopWith(const pFrame: TWalkFrame): TMValue;

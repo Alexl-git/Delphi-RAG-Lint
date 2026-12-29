@@ -80,6 +80,7 @@ type
     /// <param name="pPlace">See FindCut.</param>
     /// <param name="pCut">See FindCut.</param>
     /// <param name="pNotJudged">See FindCut.</param>
+    /// <param name="pGiven">True judges the caption as the form holds it, also when the code sets another one.</param>
     /// <returns>True when the user sees a part of the text only.</returns>
     class function IsCut(const pRun: TVisualRun; const pForm: TVisualForm; const pObj: TVisualObject; out pPlace: TVisualTextPlace;
       out pCut: TVisualCut; out pNotJudged: string; pGiven: Boolean = False): Boolean; static;

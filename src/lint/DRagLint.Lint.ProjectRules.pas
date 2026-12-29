@@ -80,9 +80,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintProject (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.ProjectRuleFindings (DRagLint.CLI.LintRun.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
-    /// <para>Calls: AddExport, AWholeGraph, CanonUnit, CollectFrom, CollectWholeGraphRule, CompareDottedVersions, Copy, Declares, Default, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3 (+144 more)</para>
+    /// <para>Calls: AddExport, AWholeGraph, CanonUnit, CollectFrom, CollectWholeGraphRule, CompareDottedVersions, Copy, Declares, Default, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3 (+145 more)</para>
     /// <para>Returns: TDictionary&lt;string, Boolean&gt;.Create; Flags &lt;&gt; 0; InfoIn(AStore, Found); InfoIn(ALibraryStore, Found); False; nil</para>
-    /// <para>Complexity: 179 (cyclomatic, outer body), 1566 lines (full implementation)</para>
+    /// <para>Complexity: 183 (cyclomatic, outer body), 1587 lines (full implementation)</para>
     /// <para>Pure</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
@@ -255,7 +255,7 @@ uses
   DRagLint.Index.Glob,
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Core.Encoding, DRagLint.Core.FileTime,
-  DRagLint.Lint.DfmLoad, { the three rules that ask whether TReader gets through a .dfm }  // dl:ok uses-global-census@2114 -- DFMVALUE27: the dispatcher names the rule id consts that travel with their collectors in DfmLoad
+  DRagLint.Lint.DfmLoad, { the three rules that ask whether TReader gets through a .dfm }
   DRagLint.Core.Versions, { CompareDottedVersions -- the resolver-version gate of InitSectionInfo (145 lane lf) }
   DRagLint.Report.CycleEdge, { BareUsesBinding / ProjectUnitScopes -- circular-uses binds a bare
                                uses name exactly as the cycles graph does (A3-b) }
@@ -267,10 +267,10 @@ uses
   DRagLint.Lint.DataModuleFormGlobal, { CollectDataModuleFormGlobal -- 1.42 lane ruleset } // dl:unit DRagLint.Lint.DataModuleFormGlobal accepted -- DATAMODULE_FORM_GLOBAL_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectDataModuleFormGlobal, the collector this unit calls
   DRagLint.Lint.ParamTooWide, { CollectParamTooWide -- 1.46 lane t4 } // dl:unit DRagLint.Lint.ParamTooWide accepted -- PARAM_TOO_WIDE_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectParamTooWide, the collector this unit calls
   DRagLint.Lint.InitSections, { the F2 section rules -- 1.44 lane rulesf2 } // dl:unit DRagLint.Lint.InitSections accepted -- the *_RULE ids are what the dispatch (WantRule / OptedIn) names; they travel with the collectors this unit calls
-  DRagLint.Lint.FormatSettingsWrites, { CollectFormatSettingsNonAssignWrites -- v163 FP-TAIL163, X6-1 arm of global-formatsettings-modified }  // dl:ok uses-global-census@82b5 -- the dispatcher names the rule id const of the FP-TAIL163 rule unit it calls
-  DRagLint.V270.FieldNeverRead, { field-written-never-read -- 2.7 NEWRULE27-A }  // dl:ok uses-global-census@2763 -- the dispatcher names the rule id const of the rule unit it calls
-  DRagLint.V270.ResetMisses, { reset-misses-field -- 2.7 NEWRULE27-A }  // dl:ok uses-global-census@df15 -- the dispatcher names the rule id const of the rule unit it calls
-  DRagLint.V270.OverrideDefault, { override-changes-default-param -- 2.7 NEWRULE27-A }  // dl:ok uses-global-census@12d2 -- the dispatcher names the rule id const of the rule unit it calls
+  DRagLint.Lint.FormatSettingsWrites, { CollectFormatSettingsNonAssignWrites -- v163 FP-TAIL163, X6-1 arm of global-formatsettings-modified }
+  DRagLint.V270.FieldNeverRead, { field-written-never-read -- 2.7 NEWRULE27-A }
+  DRagLint.V270.ResetMisses, { reset-misses-field -- 2.7 NEWRULE27-A }
+  DRagLint.V270.OverrideDefault, { override-changes-default-param -- 2.7 NEWRULE27-A }
   DRagLint.Lint.DeclBody, { record / class / enum bodies and NormSig / ReferencedNames for duplicate-global-decl -- 1.69 EXT-FP }
   DRagLint.Lint.ReadNeverAssigned, { CollectReadNeverAssigned -- owner request #5b } // dl:unit DRagLint.Lint.ReadNeverAssigned accepted -- READ_NEVER_ASSIGNED_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectReadNeverAssigned, the collector this unit calls
   DRagLint.Lint.EffectRules, { the three B-EFFECT purity / ui_affinity readers }
@@ -1218,7 +1218,7 @@ end;
   pointing anywhere else makes the finding harder to act on than the grep it
   replaces. Falls back to 1:1. }
 procedure ProjAnchorAtUsesIn(const AUses: TArray<TUnitUse>; const ADeclUnit: string;
-                             var ALine, ACol: Integer);
+                             out ALine, ACol: Integer);
 var
   U   : TUnitUse;
   Stem: string  ;
@@ -1369,7 +1369,7 @@ type
 /// 144 MB index), so it is gated on OptedIn as well as WantRule.
 /// Never raises. See ISymbolStore.FindUsesGlobalCensus.
 /// </remarks>
-function CollectUsesGlobalCensus(const AStore: ISymbolStore): TArray<TLintFinding>;  // dl:ok cyclomatic-complexity@f949 -- REVIEWED 2026-11-21 SLZ-S05: measured 35 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+function CollectUsesGlobalCensus(const AStore: ISymbolStore): TArray<TLintFinding>;  // dl:ok cyclomatic-complexity@cf2d -- SLZ-S05: measured 35 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
 const
   CTag      = 'dl:census-ok';
   { The owner's spelling, 2026-08-31: `// dl:unit <unit> accepted`, which reads
@@ -5018,7 +5018,7 @@ begin
   P^:= 1; { the deliberate fault of the test seam }
 end;
 
-class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@e319, too-many-locals@9947, method-too-long@d10a, cyclomatic-complexity@a99b, cognitive-complexity@86bb, routine-nesting-depth@8163, deep-nesting@deb7 -- SELFLZ29: grown to too-many-locals 118, method-too-long 797, deep-nesting 9, cyclomatic-complexity 177, cognitive-complexity 398, the reason stands; the gates of the rule guard, one per rule call (782 lines, 59 locals) TESTREFS23 re-stamp: 10 params (ACounterpartStore), 736 lines TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); Run is the project-rule dispatcher, its size is the dispatch table (20 nested helpers)
+class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@e319, too-many-locals@f93e, method-too-long@6c49, cyclomatic-complexity@29ee, cognitive-complexity@0b1e, routine-nesting-depth@8163, deep-nesting@deb7 -- SELFLZ29: grown to too-many-locals 118, method-too-long 797, deep-nesting 9, cyclomatic-complexity 177, cognitive-complexity 398, the reason stands; the gates of the rule guard, one per rule call (782 lines, 59 locals) TESTREFS23 re-stamp: 10 params (ACounterpartStore), 736 lines TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); Run is the project-rule dispatcher, its size is the dispatch table (20 nested helpers)
   const ASiblingStore: TSiblingStoreResolver; const ALibraryStore: ISymbolStore;
   const AOptInRules: TArray<string>; const AOnlyFileId: Int64;
   const AWholeGraph: TFunc<string, TArray<TLintFinding>>; const ASiblingNames: TSiblingProjectLister;

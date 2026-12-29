@@ -49,7 +49,7 @@ type
   /// Specific rather than a bare Exception so a caller can tell a
   /// malformed config apart from an I/O failure and report it usefully.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Index.ManifestWrite.AppendSectionToText (DRagLint.Index.ManifestWrite.pas), DRagLint.Index.ManifestWrite.RebasedManifestText (DRagLint.Index.ManifestWrite.pas)</para>
+  /// <para>Used by: DRagLint.Index.ManifestWrite.AppendSectionToText (DRagLint.Index.ManifestWrite.pas), DRagLint.Index.ManifestWrite.MigrateExeManifest (DRagLint.Index.ManifestWrite.pas), DRagLint.Index.ManifestWrite.RebasedManifestText (DRagLint.Index.ManifestWrite.pas), DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas) ?</para>
   /// <para>Used in units: DRagLint.Index.ManifestWrite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -57,7 +57,7 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.ManifestWrite.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Index.ManifestWrite.pas), DRagLint.Index.ManifestWrite.RegisterExitCode (DRagLint.Index.ManifestWrite.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRegisterOutcome = (
@@ -72,8 +72,8 @@ type
   /// <remarks>
   /// <!-- drag-lint:auto -->Message is its LoadError -- nothing written
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.ManifestWrite.pas) ?, DRagLint.CLI.DoRegisterProject (DRagLint.CLI.pas) ?, DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Index.ManifestWrite</para>
+  /// <para>Used by: declaration (DRagLint.Index.ManifestWrite.pas) ?, DRagLint.CLI.OtherVerbs.DoRegisterProject (DRagLint.CLI.OtherVerbs.pas) ?, DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs, DRagLint.Index.ManifestWrite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRegisterResult = record
@@ -111,17 +111,17 @@ type
 /// roFailed: Message names it, Written has the copies written before it. Not
 /// thread-safe; call from one thread.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoRegisterProject (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Index.Manifest.ResolveProjectDb, DRagLint.Index.Manifest.TInstalledLayout.AppDataManifestFor, DRagLint.Index.Manifest.TInstalledLayout.Enabled, DRagLint.Index.Manifest.TInstalledLayout.WriteTarget, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Index.ManifestWrite.AppendSectionToText, DRagLint.Index.ManifestWrite.BuildSectionJson, DRagLint.Index.ManifestWrite.FindManifestCopies, System.JSON.TJSONAncestor.Format/1, System.SysUtils.ExtractFileDir, System.SysUtils.GetEnvironmentVariable, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetUTF8</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoRegisterProject (DRagLint.CLI.OtherVerbs.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.DirWalk.CreateFolderOf, DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Core.JsonFile.SettledFileExists, DRagLint.Core.JsonFile.WriteFileAtomic, DRagLint.Index.Manifest.ResolveProjectDb, DRagLint.Index.Manifest.TInstalledLayout.WriteTarget, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Index.ManifestWrite.AppendSectionToText (+12 more)</para>
 /// <para>Returns: Default(TRegisterResult)</para>
-/// <para>Complexity: 19 (cyclomatic, outer body), 116 lines (full implementation)</para>
+/// <para>Complexity: 21 (cyclomatic, outer body), 130 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.DirWalk.CreateFolderOf"/>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
+/// <seealso cref="DRagLint.Core.JsonFile.SettledFileExists"/>
+/// <seealso cref="DRagLint.Core.JsonFile.WriteFileAtomic"/>
 /// <seealso cref="DRagLint.Index.Manifest.ResolveProjectDb"/>
-/// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.AppDataManifestFor"/>
-/// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.Enabled"/>
-/// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.WriteTarget"/>
-/// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Load"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RegisterProjectSection(const AEngineDir, AProjectFile, AName: string;
@@ -136,7 +136,7 @@ type
   /// <summary>What `manifest migrate` did or would do.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.ManifestWrite.pas), DRagLint.CLI.DoManifestMigrate (DRagLint.CLI.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Index.ManifestWrite.pas), DRagLint.CLI.OtherVerbs.DoManifestMigrate (DRagLint.CLI.OtherVerbs.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TMigrateOutcome = (
@@ -181,16 +181,16 @@ type
 /// roaming one. The BPL-side sibling copy is not touched (plugin, phase 3). Not
 /// thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoManifestMigrate (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Index.Manifest.TInstalledLayout.AppDataManifestFor, DRagLint.Index.Manifest.TInstalledLayout.Enabled, DRagLint.Index.ManifestWrite.RebasedManifestText, System.SysUtils.ExtractFileDir, System.SysUtils.FormatDateTime/2, System.SysUtils.GetEnvironmentVariable, System.SysUtils.IntToStr/1, System.SysUtils.TEncoding.GetUTF8</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoManifestMigrate (DRagLint.CLI.OtherVerbs.pas)</para>
+/// <para>Calls: Default, DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Core.JsonFile.LockForUpdate, DRagLint.Core.JsonFile.WriteFileAtomic, DRagLint.Index.Manifest.TInstalledLayout.AppDataManifestFor, DRagLint.Index.Manifest.TInstalledLayout.Enabled, DRagLint.Index.ManifestWrite.RebasedManifestText, System.SysUtils.Exception.Create/1, System.SysUtils.ExtractFileDir (+6 more)</para>
 /// <para>Returns: Default(TMigrateResult)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.DirWalk.CreateFolderIfMissing"/>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
+/// <seealso cref="DRagLint.Core.JsonFile.LockForUpdate"/>
+/// <seealso cref="DRagLint.Core.JsonFile.WriteFileAtomic"/>
 /// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.AppDataManifestFor"/>
-/// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.Enabled"/>
-/// <seealso cref="DRagLint.Index.ManifestWrite.RebasedManifestText"/>
-/// <seealso cref="System.SysUtils.ExtractFileDir"/>
-/// <seealso cref="System.SysUtils.FormatDateTime"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MigrateExeManifest(const AEngineDir: string; AApply: Boolean;

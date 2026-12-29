@@ -72,7 +72,7 @@ uses
   , DRagLint.V270.MemberHides // dl:unit DRagLint.V270.MemberHides accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V280.StartValue // dl:unit DRagLint.V280.StartValue accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V280.DroppedRtl // dl:unit DRagLint.V280.DroppedRtl accepted -- rule ids are declared beside their checks; this unit registers those rules
-  , DRagLint.V210.LoopJumps  // dl:ok uses-global-census@2a7d -- REVIEWED 2026-12-20 INT21: the rule id constant is how each bug-shape unit registers, as for its siblings
+  , DRagLint.V210.LoopJumps
   ;
 
 const

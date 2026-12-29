@@ -242,15 +242,14 @@ type
     /// Reads only; writes nothing.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Document.TDocumenter.ExistingDocFor (DRagLint.Doc.Document.pas), DRagLint.Lint.DocRules.TDocLintRules.DocDriftPart (DRagLint.Lint.DocRules.pas), DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Document.FindDocRegionAbove, DRagLint.Doc.Document.LoadExistingDocFile, DRagLint.Doc.Document.RegionGluedToCode, DRagLint.Doc.Document.SharesDeclLine, DRagLint.Parser.DocComments.TDocCommentParser.Dispatch, TDocCommentKind</para>
+    /// <para>Calls: Default, DRagLint.Core.FileTime.KeptSourceStampOf, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Document.FindDocRegionAbove, DRagLint.Doc.Document.LoadExistingDocFile, DRagLint.Doc.Document.RegionGluedToCode, DRagLint.Doc.Document.SharesDeclLine, DRagLint.Parser.DocComments.TDocCommentParser.Dispatch, TDocCommentKind</para>
     /// <para>Returns: Default(TParsedDoc); TDocCommentParser.Dispatch(Region)</para>
     /// <para>Mutates: AFound (out), AHasDoc (out)</para>
-    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.FileTime.KeptSourceStampOf"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Doc.Document.FindDocRegionAbove"/>
     /// <seealso cref="DRagLint.Doc.Document.LoadExistingDocFile"/>
     /// <seealso cref="DRagLint.Doc.Document.RegionGluedToCode"/>
-    /// <seealso cref="DRagLint.Doc.Document.SharesDeclLine"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ExistingDocForSymbol(const AStore: ISymbolStore; const ASym: TSymbol;

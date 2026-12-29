@@ -135,7 +135,7 @@ uses
   System.Math,
   Vcl.Dialogs,
   DRagLint.Core.Encoding, { TSourceFile }
-  DRagLint.Console.FileFacts,  // dl:ok uses-global-census@aae0 -- REVIEWED 2026-12-25 CONSOLE27: routines of FileFacts are used; the census counts globals only
+  DRagLint.Console.FileFacts,
   DRagLint.Console.Model,
   DRagLint.Console.OpenAt;
 

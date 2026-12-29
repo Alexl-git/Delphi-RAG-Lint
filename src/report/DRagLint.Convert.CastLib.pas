@@ -159,7 +159,7 @@ type
 /// <seealso cref="DRagLint.Convert.CastLib.ParseCastLibText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function LoadCastLibText(const AText: string): TArray<TCastDef>;
+function LoadCastLibText(const AText: string): TArray<TCastDef>;  // dl:ok unused-public-symbol@be11 -- used by the conversion rules editor, a program of its own
 
 /// <summary>Read + parse a .castlib file. Returns [] when APath is empty or missing
 /// (class casts simply unavailable -- never raises).</summary>
@@ -173,7 +173,7 @@ function LoadCastLibText(const AText: string): TArray<TCastDef>;
 /// <seealso cref="DRagLint.Convert.CastLib.ParseCastLib"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function LoadCastLib(const APath: string): TArray<TCastDef>;
+function LoadCastLib(const APath: string): TArray<TCastDef>;  // dl:ok unused-public-symbol@cab0 -- used by the conversion rules editor, a program of its own
 
 /// <summary>Read + parse a .castlib file into both block kinds. Returns an empty
 /// record when APath is empty or missing -- never raises.</summary>
@@ -204,7 +204,7 @@ function ParseCastLib(const APath: string): TCastLib;
 /// <seealso cref="DRagLint.Convert.CastLib.Has"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ClassCastFor(const ADefs: TArray<TCastDef>; const AFrom, ATo: string): string;
+function ClassCastFor(const ADefs: TArray<TCastDef>; const AFrom, ATo: string): string;  // dl:ok unused-public-symbol@c54b -- used by the conversion rules editor, a program of its own
 
 /// <summary>Find the CLASS cast named AName (case-insensitive).</summary>
 /// <param name="ALib">The parsed cast library.</param>

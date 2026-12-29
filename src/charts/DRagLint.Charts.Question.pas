@@ -448,7 +448,7 @@ function FindChartQuestion(const pId: string; out pEmitter: TChartEmitter): Bool
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Producer.Delphi.TDelphiProducer.Describe (DRagLint.Charts.Producer.Delphi.pas), DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas)</para>
-/// <para>Calls: System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TKeyCollection.ToArray</para>
+/// <para>Calls: System.Generics.Collections.TArray.Sort/2, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TKeyCollection.ToArray</para>
 /// <para>Returns: nil; GRegistry.Keys.ToArray</para>
 /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.GetKeys"/>

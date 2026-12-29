@@ -64,8 +64,8 @@ type
   /// <summary>One live hold and who wrote it, as EngineHoldEntries reports it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Core.EngineHold.pas), DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas), DRagLint.CLI.Shutdown.HoldsJson (DRagLint.CLI.Shutdown.pas), DRagLint.Core.EngineHold.EngineHoldEntries (DRagLint.Core.EngineHold.pas)</para>
-  /// <para>Used in units: DRagLint.CLI.Shutdown, DRagLint.Core.EngineHold</para>
+  /// <para>Used by: [dl-console]declaration (DRagLint.Core.EngineHold.pas), DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas), DRagLint.CLI.Shutdown.HoldsJson (DRagLint.CLI.Shutdown.pas), [dl-console]DRagLint.Console.Engine.HoldNotice (DRagLint.Console.Engine.pas), [dl-console]DRagLint.Core.EngineHold.EngineHoldEntries (DRagLint.Core.EngineHold.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Shutdown, [dl-console]DRagLint.Console.Engine, [dl-console]DRagLint.Core.EngineHold</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TEngineHoldEntry = record

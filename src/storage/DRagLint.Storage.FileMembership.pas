@@ -144,7 +144,7 @@ procedure ArmBusyTimeout(AConn: TFDConnection; ABusyTimeoutMs: Integer = DEFAULT
 /// switched on or that open fails. Pinned by the DLTester twin DLT.T170i.LibShare.
 /// Thread-safe: touches only AConn (and, once per process, the URI switch).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CountStaleFilesWithoutCallEdges (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestSchema (DRagLint.CLI.pas), DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoQueryHints (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoTop (DRagLint.CLI.Export.pas) (+20 more)</para>
+/// <para>Called from: DRagLint.CLI.EdgeMode.OpenReader (DRagLint.CLI.EdgeMode.pas), DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoQueryHints (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoTop (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.FetchEnumRows (DRagLint.CLI.Export.pas) (+27 more)</para>
 /// <para>Calls: DRagLint.Storage.FileMembership.ConnectReader, DRagLint.Storage.FileMembership.EnsureUriFilenames, DRagLint.Storage.FileMembership.ImmutableUri, DRagLint.Storage.FileMembership.IsImmutableIndexFile</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.Storage.FileMembership.ConnectReader"/>
@@ -234,11 +234,12 @@ function IsImmutableIndexFile(const APath: string): Boolean;
 /// spaces. Pinned by DLTester DLT.T2h1.StoreTrailingSpace (A1-A4).
 /// Thread-safe: touches only AConn.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Export.DoImportLog (DRagLint.CLI.Export.pas), DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Connect (DRagLint.Storage.SQLite.pas)</para>
-/// <para>Calls: DRagLint.Storage.FileMembership.ArmBusyTimeout, DRagLint.Storage.FileMembership.EnsureUriFilenames, DRagLint.Storage.FileMembership.WriterBusyTimeoutMs, System.Classes.TStrings.SetValue</para>
+/// <para>Called from: DRagLint.CLI.Export.DoImportLog (DRagLint.CLI.Export.pas), DRagLint.CLI.LspStats.OpenIndex (DRagLint.CLI.LspStats.pas), DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Connect (DRagLint.Storage.SQLite.pas)</para>
+/// <para>Calls: DRagLint.Storage.FileMembership.ArmBusyTimeout, DRagLint.Storage.FileMembership.EnsureUriFilenames, DRagLint.Storage.FileMembership.WriterBusyTimeoutMs, DRagLint.Storage.IndexAge.AttachIndexAgeGuard, System.Classes.TStrings.SetValue</para>
 /// <seealso cref="DRagLint.Storage.FileMembership.ArmBusyTimeout"/>
 /// <seealso cref="DRagLint.Storage.FileMembership.EnsureUriFilenames"/>
 /// <seealso cref="DRagLint.Storage.FileMembership.WriterBusyTimeoutMs"/>
+/// <seealso cref="DRagLint.Storage.IndexAge.AttachIndexAgeGuard"/>
 /// <seealso cref="System.Classes.TStrings.SetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -300,7 +301,7 @@ type
   /// read" for "not an owner" -- the multi-project rename, spec criterion 8c --
   /// can tell the two apart. DbContainsFile folds dmUnknown into False.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Storage.FileMembership.pas), DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Storage.FileMembership.DbMembership (DRagLint.Storage.FileMembership.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Storage.FileMembership.pas), DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Storage.FileMembership.DbMembership (DRagLint.Storage.FileMembership.pas), DRagLint.Storage.FileMembership.MembershipCore (DRagLint.Storage.FileMembership.pas), DRagLint.Storage.FileMembership.TDbMembershipProbe.Membership (DRagLint.Storage.FileMembership.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDbMembership = (
@@ -332,18 +333,9 @@ type
 /// remarks). Thread-safe: no shared state; each call owns its connection.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Storage.FileMembership.DbContainsFile (DRagLint.Storage.FileMembership.pas)</para>
-/// <para>Calls: DRagLint.Storage.FileMembership.ConnectReadOnly, DRagLint.Storage.FileMembership.LongPathForLookup, DRagLint.Storage.FileMembership.NormalizeForLookup, DRagLint.Storage.FileMembership.RebuildInProgress, System.Classes.TStrings.SetTextStr, System.SysUtils.ExtractFileName, System.SysUtils.SameText/2, System.SysUtils.StringReplace</para>
-/// <para>Returns: dmUnknown; if Found then dmMember</para>
-/// <para>Complexity: 15 (cyclomatic, outer body), 115 lines (full implementation)</para>
-/// <para>Catches: Exception (swallowed)</para>
-/// <para>SQL: reads FILES</para>
-/// <para>Mutates: AReason (out)</para>
-/// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.Storage.FileMembership.ConnectReadOnly"/>
-/// <seealso cref="DRagLint.Storage.FileMembership.LongPathForLookup"/>
-/// <seealso cref="DRagLint.Storage.FileMembership.NormalizeForLookup"/>
-/// <seealso cref="DRagLint.Storage.FileMembership.RebuildInProgress"/>
-/// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+/// <para>Calls: DRagLint.Storage.FileMembership.MembershipCore</para>
+/// <para>Returns: MembershipCore(nil, ADbPath, AFilePath, AReason)</para>
+/// <seealso cref="DRagLint.Storage.FileMembership.MembershipCore"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DbMembership(const ADbPath, AFilePath: string; out AReason: string): TDbMembership;
@@ -380,7 +372,7 @@ function DbMembership(const ADbPath, AFilePath: string; out AReason: string): TD
 /// run_project_db_resolve.ps1 (6d).
 /// Thread-safe: no shared state; each call owns its connection.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoQueryTypeUsage (DRagLint.CLI.pas), DRagLint.CLI.DoQueryUnitUsage (DRagLint.CLI.pas), DRagLint.CLI.QueryOracleForFile (DRagLint.CLI.pas) (+4 more)</para>
+/// <para>Called from: DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.FormCheck.FindIndex (DRagLint.CLI.FormCheck.pas), DRagLint.CLI.LintRun.LintDirDbContains (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.QueryOracleForFile (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.ResolveReadDbsForFileWith (DRagLint.CLI.OtherVerbs.pas) (+5 more)</para>
 /// <para>Calls: DRagLint.Storage.FileMembership.DbMembership</para>
 /// <para>Returns: DbMembership(ADbPath, AFilePath, Reason) = dmMember</para>
 /// <seealso cref="DRagLint.Storage.FileMembership.DbMembership"/>

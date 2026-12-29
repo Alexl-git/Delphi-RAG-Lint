@@ -52,8 +52,8 @@ type
   /// A record rather than TArgs so the engine is testable without the CLI, and
   /// so this unit does not depend on DRagLint.CLI.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.Analysis.LintTree.CompileDependents (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.Analysis.LintTree.CompileFindingAnchor (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.Analysis.LintTree.Render (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.Analysis.LintTree.RunLintTree (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.Analysis.LintTree.ValidateAndResolve (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.CLI.DoLintTree (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.Analysis.LintTree, DRagLint.CLI</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.Analysis.LintTree.CompileDependents (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.Analysis.LintTree.CompileFindingAnchor (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.Analysis.LintTree.Render (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.Analysis.LintTree.RunLintTree (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.Analysis.LintTree.ValidateAndResolve (DRagLint.Analysis.LintTree.pas) ?, [drag-lint]DRagLint.CLI.OtherVerbs.DoLintTree (DRagLint.CLI.OtherVerbs.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.Analysis.LintTree, [drag-lint]DRagLint.CLI.OtherVerbs</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TLintTreeOptions = record
@@ -143,8 +143,8 @@ type
 /// <remarks>
 /// Exit code is deliberately NOT a finding count -- see the unit header.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLintTree (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Analysis.LintTree.BuildFindings, DRagLint.Analysis.LintTree.CollectUnchecked, DRagLint.Analysis.LintTree.CompileDependents, DRagLint.Analysis.LintTree.ComputeDelta, DRagLint.Analysis.LintTree.ReadBaselineFile, DRagLint.Analysis.LintTree.ReadSourceLines, DRagLint.Analysis.LintTree.Render, DRagLint.Analysis.LintTree.ValidateAndResolve (+15 more)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoLintTree (DRagLint.CLI.OtherVerbs.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.Analysis.LintTree.BuildFindings, DRagLint.Analysis.LintTree.CollectUnchecked, DRagLint.Analysis.LintTree.CompileDependents, DRagLint.Analysis.LintTree.ComputeDelta, DRagLint.Analysis.LintTree.ReadBaselineFile, DRagLint.Analysis.LintTree.ReadSourceLines, DRagLint.Analysis.LintTree.Render, DRagLint.Analysis.LintTree.ValidateAndResolve (+16 more)</para>
 /// <para>Returns: 2; 0</para>
 /// <para>Complexity: 19 (cyclomatic, outer body), 199 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>

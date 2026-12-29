@@ -47,7 +47,7 @@ type
       FTextAuth: TRegEx;
       function MaskWords(const AText: string): string;
     public
-      /// <summary>Compiles the expressions.</summary>
+      /// <summary>Constructor: compiles the expressions.</summary>
       constructor Create;
       /// <summary>True when a key, section or path part names a secret.</summary>
       /// <param name="AKey">The name; case, separators and trailing digits do not matter.</param>

@@ -166,7 +166,7 @@ function RenderExceptionBlock(const AEntries: TArray<TExcEntry>; const ARoot: st
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas)</para>
 /// <para>Calls: AIsTakenElsewhere, DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName, DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.IndexOf, System.Classes.TStringList.SetCaseSensitive, System.Classes.TStringList.SetSorted, System.SysUtils.Trim</para>
-/// <para>Complexity: 12 (cyclomatic, outer body), 90 lines (full implementation)</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 90 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName"/>
 /// <seealso cref="DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName"/>
