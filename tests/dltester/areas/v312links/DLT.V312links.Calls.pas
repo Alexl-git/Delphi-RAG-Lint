@@ -320,11 +320,15 @@ const
     'helper-unseen-element=UserU 25 Show Plain.TBox.Show 6',
     'helper-unseen-element-elsewhere=UserU 26 Show Plain.TBox.Show 6',
     'helper-of-record-field=UserU 28 Show Help.TBoxHelper.Show 6',
-    'message-other-parameter=Mess 27 WMSize Mess.TMid.WMSize 12',
-    'message-other-message=Mess 28 WMOther Mess.TBase.WMOther 8'];
+    'message-other-parameter=Mess 30 WMSize Mess.TMid.WMSize 13',
+    'message-other-message=Mess 31 WMOther Mess.TBase.WMOther 8',
+    'message-on-next-line=Mess 34 WMLate Mess.TBase.WMLate 10'];
 
   { a type parameter beside a private type of its name; a helped type beside another type of its name }
   CT_NAMED: TArray<string> = [
+    'helper-over-short-alias=Cover 24 Show Cover.TCellHelper.Show 11',
+    'helper-hidden-beside-result=Reader 16 AddAll Lists.TLines.AddAll 7',
+    'helper-unseen-late-uses=Reader 21 Make Plain.TBox.Make 7',
     'open-type-parameter-value=Maybes 57 Add Maybes.TText.Add 13 ?',
     'open-type-parameter-result=Maybes 58 Add Maybes.TText.Add 13 ?',
     'helper-of-one-of-two-names=Uses2 10 Make Help.TBoxHelper.Make 7',

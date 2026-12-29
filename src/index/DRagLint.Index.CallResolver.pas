@@ -4648,6 +4648,14 @@ type
     /// <param name="AType">The type.</param>
     /// <returns>False when another type has the name.</returns>
     function OnlyNamesFor(const AType: TSymbol): Boolean;
+    /// <summary>2.12: True when AAlias is another name of AType: `TRect = System.Types.TRect`.</summary>
+    /// <param name="AAlias">Any type.</param>
+    /// <param name="AType">The type.</param>
+    function IsNameOf(const AAlias, AType: TSymbol): Boolean;
+    /// <summary>2.12: True when the name of AType, written in the unit AFileId, names AType and not another type of its name.</summary>
+    /// <param name="AType">The type.</param>
+    /// <param name="AFileId">A file of the unit.</param>
+    function MeansType(const AType: TSymbol; AFileId: Int64): Boolean;
     /// <summary>2.9 RESOLVE29: the project's helper rows of a LIBRARY type, by the last part of its name.</summary>
     /// <param name="ATypeText">The type name, unit prefix allowed.</param>
     /// <returns>The rows whose target is no project type.</returns>
@@ -10082,11 +10090,16 @@ function TCallResolver.PickHandler(AMatches: TList<TSymbol>; out AConfidence: st
 
   { The constant behind `message`, without a unit name; '' when the line of the declaration does not show it. }
   function MessageOf(const AMethod: TSymbol): string;
+  const
+    MORE_LINES = 5; // a heading with one parameter and its directives
   begin
     Result:= '';
     var Lines: TStringList:= LinesOf(AMethod.FileId);
     if (Lines = nil) or not InRange(AMethod.StartLine, 1, Lines.Count) then Exit;
-    var Found: TMatch:= TRegEx.Match(Lines[AMethod.StartLine - 1], ';\s*message\s+([^;]+);', [roIgnoreCase]);
+    var Parts: TArray<string>:= [];
+    for var I: Integer:= AMethod.StartLine - 1 to Min(AMethod.StartLine + MORE_LINES, Lines.Count) - 1 do Parts:= Parts + [Lines[I].Split(['//'])[0]];
+    { up to the next declaration }
+    var Found: TMatch:= TRegEx.Match(string.Join(' ', Parts), '^\s*(?:class\s+)?procedure\b(?:(?!\b(?:procedure|function|property|end|private|protected|public|published)\b).)*?[;}\s]message\s+([\w.$&][\w.$ +\-()]*);', [roIgnoreCase]);
     if Found.Success then Result:= Trim(Found.Groups[1].Value);
     Result:= Result.Substring(Result.LastIndexOf('.') + 1);
   end;
@@ -12812,9 +12825,27 @@ begin
     var OnlyNames: Boolean:= OnlyNamesFor(Helped);
     for var HE: THelperEdge in NamedHelperEdges(Helped.Name) do
       { with another type of the name in the index the unit of the helper tells which one it means }
-      if OnlyNames or (DerefPointerAlias(ResolveTypeNameToSymbol(Helped.Name, SymbolById(HE.HelperSymbolId).FileId)) = ATypeId) then Result:= Result + [HE];
+      if OnlyNames or MeansType(Helped, SymbolById(HE.HelperSymbolId).FileId) then Result:= Result + [HE];
   end;
   FTypeHelpers.Add(ATypeId, Result);
+end;
+
+function TCallResolver.IsNameOf(const AAlias, AType: TSymbol): Boolean;
+begin
+  var Text: string:= Trim(SymbolById(AAlias.Id).Signature);
+  Result:= (AAlias.Kind = skTypeAlias) and Text.EndsWith('.' + AType.Name, True) and ('.' + AType.QualifiedName).EndsWith('.' + Text, True);
+end;
+
+function TCallResolver.MeansType(const AType: TSymbol; AFileId: Int64): Boolean;
+var
+  Cands: TList<TSymbol>;
+begin
+  var Meant: TSymbol:= Default(TSymbol);
+  if FNameToCands.TryGetValue(LowerCase(AType.Name), Cands) then
+    for var C: TSymbol in Cands do { a type of the unit itself hides those of the units it uses }
+      if DeclInRefUnit(C.FileId, AFileId) and (SymbolById(SymbolById(C.Id).ParentId).Kind not in TYPE_KINDS + METHOD_KINDS) then Meant:= C;
+  if Meant.Id <= 0 then Meant:= SymbolById(ResolveTypeNameToSymbol(AType.Name, AFileId));
+  Result:= (Meant.Id > 0) and ((Meant.Id = AType.Id) or IsNameOf(Meant, AType) or (DerefPointerAlias(Meant.Id) = AType.Id));
 end;
 
 function TCallResolver.OnlyNamesFor(const AType: TSymbol): Boolean;
@@ -12823,12 +12854,7 @@ var
 begin
   Result:= FNameToCands.TryGetValue(LowerCase(AType.Name), Cands);
   if Result then
-    for var C: TSymbol in Cands do
-    begin
-      var Text: string:= Trim(SymbolById(C.Id).Signature);
-      Result:= Result and ((C.Id = AType.Id) or (C.Kind = skTypeAlias) and Text.EndsWith('.' + AType.Name, True)
-        and ('.' + AType.QualifiedName).EndsWith('.' + Text, True));
-    end;
+    for var C: TSymbol in Cands do Result:= Result and ((C.Id = AType.Id) or IsNameOf(C, AType));
 end;
 
 function TCallResolver.NamedHelperEdges(const ATypeText: string): TArray<THelperEdge>;
@@ -13092,6 +13118,13 @@ end;
 
 function TCallResolver.ActiveHelperOf(const AHelpers: TArray<THelperEdge>; const ASite: TReference; const AName, AReceiver: string;
   out AUndecided: Boolean): Int64;
+
+  { A name some type has, decided here or not. }
+  function IsTypeName(const AText: string): Boolean;
+  begin
+    Result:= IsValidIdent(AText, True) and (if AText.Contains('.') then ResolveTypeNameToSymbol(AText, ASite.FileId) > 0 else FNameToCands.ContainsKey(LowerCase(AText)));
+  end;
+
 begin
   AUndecided:= False;
   if AHelpers = nil then Exit(0);
@@ -13105,9 +13138,9 @@ begin
   end;
   if Decl.Id <= 0 then
   begin
-    { 2.12: only a variable keeps the helper of the place it was declared at; the name of the type, a call, a cast, an element
-      of an array and `P^` take the helper of the site }
-    var AtSite: Boolean:= TRegEx.IsMatch(AReceiver, '^[\w.&]+.*[)\]^]$') or IsValidIdent(AReceiver, True) and (ResolveTypeNameToSymbol(AReceiver, ASite.FileId) > 0);
+    { 2.12: only a variable keeps the helper of the place it was declared at; Result, the name of a type, a call, a cast, an
+      element of an array and `P^` take the helper of the site }
+    var AtSite: Boolean:= TRegEx.IsMatch(AReceiver, '^[\w.&]+.*[)\]^]$') or MatchText(AReceiver, ['Result', 'Self']) or IsTypeName(AReceiver);
     Exit(ActiveHelperAt(AHelpers, ASite, AName, not AtSite, AUndecided));
   end;
   Decl  := SymbolById(Decl.Id); { a unit variable of the name map carries no position }
