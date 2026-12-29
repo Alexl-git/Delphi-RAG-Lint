@@ -89,3 +89,24 @@ Opening a file stream with `fmOpenRead` written at the call is a read (`?`), not
 The source of truth is `TEffectSummary.Encode` / `Decode` in
 `src/analysis/DRagLint.Analysis.Purity.pas`; if this page and that code ever
 disagree, the code wins and this page is the bug.
+
+## Who uses the effect of a routine
+
+Some rules and one refactoring depend on what a call changes. They all get the same answer: yes, no or not known.
+
+* **A method of an object that the routine holds** counts as a change when that method changes its object.
+* **A virtual method or a method of an interface** counts as a change only when every implementation in the index
+  changes something. If only some do, or none is in the index, the answer is not known. It is never "no": another
+  program can add an implementation.
+* **A value that is filled in on first use** is no change for a rule: the second read answers as the first did. For
+  a refactoring it is one.
+
+| Where | What it does with the answer |
+|---|---|
+| `repeated-else-if-condition`, `duplicate-logical-operand`, `contradictory-condition` | Say nothing when the condition changes something, because the second read can answer differently. When it is not known, the message says so. |
+| `manual-min-max`, `manual-inrange` | Say nothing when a value they would read once instead of twice changes something. |
+| `side-effect-in-short-circuit`, `assert-with-side-effect` | Report a virtual or interface method when every implementation in the index changes something. |
+| `query-name-with-effect` | Reports a change made through an object the routine holds, also behind a virtual method. |
+| [change-signature](change-signature) | Drops or moves an argument only when it is proved that nothing is lost. |
+
+What is not seen: a class operator of a record, and a condition whose value another condition between the two changes.

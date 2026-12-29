@@ -510,6 +510,7 @@ uses
   , DRagLint.Lint.RuleGuard    { 2.7: a rule that raises costs only its own findings }
   , DRagLint.Lint.FormMarker
   , DRagLint.Lint.MarkerHash   { MarkerVerdict: legacy + versioned metric markers (v1511 Y4) }
+  , DRagLint.Lint.EffectFilter
   , DRagLint.Lint.Supersede    { 2.4 MARKSUP24: DropSupersededTwins, as the CLI }
   , System.Math                { Max: the H2 doc-comment marker span }
   , DRagLint.Core.UsesInsert   { TUsesSection / SectionWord: unit-missing-from-uses data }
@@ -1422,7 +1423,7 @@ begin
       end;
       { 2.4 MARKSUP24: a superseded rule's twin row goes before the markers, as in the CLI }
       Findings:= nil;
-      for F in DropSupersededTwins(Uniq + SyntaxRows, nil) do
+      for F in JudgeRepeatedReads(DropSupersededTwins(Uniq + SyntaxRows, nil), AStore, nil) do
         if not SameText(F.RuleId, 'syntax-error') then Findings:= Findings + [F];
     finally
       Seen.Free;

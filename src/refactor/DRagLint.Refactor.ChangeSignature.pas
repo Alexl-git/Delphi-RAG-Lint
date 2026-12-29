@@ -154,7 +154,7 @@ function RenderChangeSignaturePlan(const pPlan: TChangeSignaturePlan): string;
 implementation
 
 uses
-  DRagLint.Core.DelphiName,
+  DRagLint.Core.DelphiName, DRagLint.Query.Effects,
   System.SysUtils, System.Classes, System.StrUtils, System.Math, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
@@ -223,6 +223,7 @@ type
   strict private
     FStore: ISymbolStore;
     FConn: TFDConnection;
+    FEffects: TEffects;
     FReq: TChangeSignatureRequest;
     FSources: TObjectDictionary<string, TMaskedSource>;
     FCallKeys: TObjectDictionary<Int64, TList<Int64>>;
@@ -249,6 +250,9 @@ type
     function CallKeys(pFileId: Int64): TList<Int64>;
     function IsBoundCallAt(pFileId: Int64; pLine, pCol: Integer): Boolean;
     function ArgHasCall(pSrc: TMaskedSource; pFileId: Int64; const pArg: TArgSpan): Boolean;
+    function ArgEffect(pSrc: TMaskedSource; pFileId: Int64; const pArg: TArgSpan): TRoutineEffect;
+    function AnswerMoves(pSrc: TMaskedSource; pFileId: Int64; const pActs, pReads: TArgSpan): string;
+    procedure CheckMoved(pSrc: TMaskedSource; pFileId: Int64; const pWhere: string; const pArgs: TArray<TArgSpan>; const pOrder: TArray<Integer>);
     procedure FindTarget;
     procedure GatherFamily;
     function OnlyOwnUnits: Boolean;
@@ -495,6 +499,7 @@ begin
   FReq:= pReq;
   FGroup:= 'change-signature:' + pReq.Target;
   FSources:= TObjectDictionary<string, TMaskedSource>.Create([doOwnsValues]);
+  FEffects:= TEffects.Create(pStore, pReq.LibraryStore, nil);
   FCallKeys:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   FWalked:= TDictionary<Int64, Boolean>.Create;
   FBoundCallKeys:= TObjectDictionary<Int64, TDictionary<Int64, Boolean>>.Create([doOwnsValues]);
@@ -510,6 +515,7 @@ begin
   FBoundCallKeys.Free;
   FWalked.Free;
   FCallKeys.Free;
+  FEffects.Free;
   FSources.Free;
   inherited Destroy;
 end;
@@ -600,6 +606,43 @@ begin
   for var K in CallKeys(pFileId) do
     if InRange(K, Lo, Hi) then Exit(True);
   Result:= False;
+end;
+
+{ 2.14: what evaluating the argument changes; a getter and a call without brackets are no refs of the kind call. }
+function TSigPlanner.ArgEffect(pSrc: TMaskedSource; pFileId: Int64; const pArg: TArgSpan): TRoutineEffect;
+begin
+  var First:= pSrc.LineOf(pArg.First);
+  var Last:= pSrc.LineOf(pArg.Last);
+  Result:= FEffects.OfRange(pFileId, First, pArg.First - pSrc.Starts[First] + 1, Last, pArg.Last - pSrc.Starts[Last] + 2);
+end;
+
+{ '' when pReads gives the same value before and after pActs ran, else why that is not sure. }
+function TSigPlanner.AnswerMoves(pSrc: TMaskedSource; pFileId: Int64; const pActs, pReads: TArgSpan): string;
+begin
+  var Effect:= ArgEffect(pSrc, pFileId, pActs);
+  if Effect.Changes = eaNo then Exit('');
+  var First:= pSrc.LineOf(pReads.First);
+  var Last:= pSrc.LineOf(pReads.Last);
+  { a nested routine can write a local of the caller; what is not known may be one }
+  var LocalsAreSafe:= (Effect.Changes = eaYes) and (Effect.Gap = '') and (epOuterLocal not in Effect.Places);
+  if FEffects.ReadsOnlyFixed(pFileId, First, pReads.First - pSrc.Starts[First] + 1, Last, pReads.Last - pSrc.Starts[Last] + 2,
+    ArgText(pSrc, pActs), LocalsAreSafe) then Exit('');
+  Result:= if Effect.Changes = eaYes then Format('%s changes something (%s)', [Effect.Name, Effect.Witness])
+    else Format('what %s changes is not known (%s)', [Effect.Name, Effect.Gap]);
+end;
+
+{ Refuses when two arguments change places and one of them may change what the other reads. pOrder: the kept arguments in the new order. }
+procedure TSigPlanner.CheckMoved(pSrc: TMaskedSource; pFileId: Int64; const pWhere: string; const pArgs: TArray<TArgSpan>; const pOrder: TArray<Integer>);
+begin
+  for var I:= 0 to High(pOrder) do
+    for var J:= I + 1 to High(pOrder) do
+    begin
+      if pOrder[I] < pOrder[J] then Continue;
+      var Why:= AnswerMoves(pSrc, pFileId, pArgs[pOrder[I]], pArgs[pOrder[J]]);
+      if Why = '' then Why:= AnswerMoves(pSrc, pFileId, pArgs[pOrder[J]], pArgs[pOrder[I]]);
+      if Why <> '' then
+        Refuse(csrArgumentHasCall, '%s: at %s two arguments would swap evaluation order, and %s', [FReq.Target, pWhere, Why]);
+    end;
 end;
 
 procedure TSigPlanner.FindTarget;
@@ -1439,6 +1482,7 @@ begin
   var Changed:= False;
   var Omitted:= False;
   var LastCall:= -1;
+  var Order: TArray<Integer>:= nil;
   var Used: TArray<Boolean>;
   SetLength(Used, K);
   for var From in FMap do
@@ -1456,6 +1500,7 @@ begin
     else
     begin
       Used[From]:= True;
+      Order:= Order + [From];
       if ArgHasCall(Src, pSite.FileId, Args[From]) then
       begin
         if From < LastCall then
@@ -1471,8 +1516,14 @@ begin
     begin
       if ArgHasCall(Src, pSite.FileId, Args[I]) then
         Refuse(csrArgumentHasCall, '%s: the argument dropped at %s holds a call', [FReq.Target, Where]);
+      var Effect:= ArgEffect(Src, pSite.FileId, Args[I]);
+      if Effect.Changes = eaYes then
+        Refuse(csrArgumentHasCall, '%s: the argument dropped at %s changes something: %s (%s)', [FReq.Target, Where, Effect.Name, Effect.Witness]);
+      if Effect.Changes = eaNotKnown then
+        Refuse(csrArgumentHasCall, '%s: it is not known whether the argument dropped at %s changes something: %s (%s)', [FReq.Target, Where, Effect.Name, Effect.Gap]);
       Changed:= True;
     end;
+  CheckMoved(Src, pSite.FileId, Where, Args, Order);
   if not Changed then Exit;
   if HasParens then CheckSiteComments(Src, Where, NameEnd, J, Close, Args, Used);
   var Text:= Copy(Src.Text, NameStart, NameEnd - NameStart);

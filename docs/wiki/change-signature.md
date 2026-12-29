@@ -51,7 +51,8 @@ file and line. It never guesses.
 | `external` | An `external` routine. |
 | `caller-outside-index` | An edit would land outside the project's own folders. |
 | `param-read` | `--remove` of a parameter the body reads. |
-| `argument-has-call`, `omitted-argument`, `unparsed-site` | An argument holding a call would be dropped or reordered, a call omits a defaulted argument the new order needs, or a site cannot be read with certainty (generic call, bare `inherited`, attribute on a parameter, nested sites). |
+| `argument-has-call` | An argument holding a call would be dropped, or two of them would change places. The same holds for an argument that changes something when it is read: a call without brackets (`Src.NextNo`) or a property whose getter does more than answer. The refusal names the call and what it changes. When that is not known (a virtual method, a routine in no index), it says so and changes nothing; with the library index in the run (`--library-db`) more is known. |
+| `omitted-argument`, `unparsed-site` | A call omits a defaulted argument the new order needs, or a site cannot be read with certainty (generic call, bare `inherited`, attribute on a parameter, nested sites). |
 | `stale-file` | A file the plan edits changed since it was indexed: reindex and run again. |
 | `bad-request` | Unknown parameter, not a permutation, a parameter without a default after defaulted ones, or an added parameter whose name a member already uses: a parameter, a local or any name its body reads, `Result` of a function, `Self` of a method. |
 | `family-mismatch` | The routine and an interface member are one family under two names (a method resolution clause `procedure IFoo.Bar = Baz`), a delegated (`implements`) answer, or members with other parameter counts. |

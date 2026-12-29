@@ -273,6 +273,7 @@ uses
   DRagLint.V270.OverrideDefault, { override-changes-default-param -- 2.7 NEWRULE27-A }
   DRagLint.Lint.DeclBody, { record / class / enum bodies and NormSig / ReferencedNames for duplicate-global-decl -- 1.69 EXT-FP }
   DRagLint.Lint.ReadNeverAssigned, { CollectReadNeverAssigned -- owner request #5b } // dl:unit DRagLint.Lint.ReadNeverAssigned accepted -- READ_NEVER_ASSIGNED_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectReadNeverAssigned, the collector this unit calls
+  DRagLint.Query.Effects,
   DRagLint.Lint.EffectRules, { the three B-EFFECT purity / ui_affinity readers }
   DRagLint.Diagnostics.AstChecks, { RoutineAtWritesOnlyMemo -- query-name-with-effect memo exemption (2.3 CQSMEMO23) }
   DRagLint.Lint.AncestorNotInProject, { ancestor-not-in-project (1.42 enum) }
@@ -4433,6 +4434,11 @@ begin
   Facts   := TDictionary<Int64, TSymbolFacts>.Create;
   RefRecv  := TDictionary<Int64, string>.Create;
   RecvFiles:= TDictionary<Int64, Boolean>.Create;
+  var Effects: TEffects:= TEffects.Create(AStore, ALibraryStore,
+    function(const ARoutine: TSymbol): Boolean
+    begin
+      Result:= WritesOnlyOwnMemo(AStore, Facts, ARoutine, ALibraryStore);
+    end);
   try
     for var F in PurityAllFacts(AStore) do Facts.AddOrSetValue(F.SymbolId, F);
     for var Sym in PurityRoutines(AStore) do
@@ -4441,11 +4447,15 @@ begin
       if (not QueryNamed(Sym.Name)) or (not ReturnsValue(Trim(Sym.Signature))) then Continue;
       var SF: TSymbolFacts;
       if not Facts.TryGetValue(Sym.Id, SF) or (SF.EffectFree <> CEffectFreeNotProven) then Continue;
+      { 2.14: the stored fact has a gap where the routine calls a method of an object it holds that changes that object }
+      var Found: TSymbolFacts;
+      if not Effects.FactsForBody(Sym, SF, Found) then Continue;
+      var IsThroughObject: Boolean:= Found.EffectWitness <> SF.EffectWitness;
+      SF:= Found;
       var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
       if Sum.Flags * [efGlobal, efHeap, efSelfFields] = [] then Continue;
       if not WitnessShowsChange(Sum, SF.EffectWitness) then Continue;
-      if OnlyMemoOrRead(Sym, Sum, SF.EffectWitness, 0) then Continue;
-      if WritesOnlyOwnMemo(AStore, Facts, Sym, ALibraryStore) then Continue;
+      if not IsThroughObject and (OnlyMemoOrRead(Sym, Sum, SF.EffectWitness, 0) or WritesOnlyOwnMemo(AStore, Facts, Sym, ALibraryStore)) then Continue;
       var Fd: TLintFinding:= Default(TLintFinding);
       Fd.RuleId    := 'query-name-with-effect';
       Fd.FileId    := Sym.FileId;
@@ -4462,6 +4472,7 @@ begin
     end;
     Result:= Findings.ToArray;
   finally
+    Effects.Free;
     RecvFiles.Free;
     RefRecv.Free;
     Facts.Free;
@@ -4491,9 +4502,8 @@ end; // function
 /// <c>Assert</c> gets no findings at all, because its bare call may bind there
 /// and is not compiled out. Never raises; an unreadable file yields no finding
 /// for its call sites.</remarks>
-function CollectAssertWithSideEffect(const AStore: ISymbolStore): TArray<TLintFinding>;
+function CollectAssertWithSideEffect(const AStore, ALibraryStore: ISymbolStore): TArray<TLintFinding>;
 const
-  CEffectFreeNotProven = 0;
   CConfidenceCertain   = 'certain';
   CAssertName          = 'Assert';
   CSystemName          = 'System';
@@ -4650,6 +4660,11 @@ begin
   LineCache:= TDictionary<string, TArray<string>>.Create;
   FileIdOf := TDictionary<string, Int64>.Create(TIStringComparer.Ordinal);
   Seen     := TDictionary<string, Boolean>.Create;
+  var Effects: TEffects:= TEffects.Create(AStore, ALibraryStore,
+    function(const ARoutine: TSymbol): Boolean
+    begin
+      Result:= WritesOnlyOwnMemo(AStore, Facts, ARoutine, ALibraryStore);
+    end);
   try
     for var Fi in AStore.GetAllFileIds do
       FileIdOf.AddOrSetValue(AStore.GetFilePath(Fi), Fi);
@@ -4660,10 +4675,13 @@ begin
     var OwnAsserts: TArray<TSymbol>:= nil;
     for var R in Routines do
       if SameText(R.Name, CAssertName) then OwnAsserts:= OwnAsserts + [R];
-    for var Sym in Routines do
+    for var Sym in Routines + Effects.CalledWithoutBody do
     begin
+      { 2.14: with what it changes through an object it holds, and in each known implementation of a virtual or interface method }
+      var Stored: TSymbolFacts;
+      if not Facts.TryGetValue(Sym.Id, Stored) then Stored:= Default(TSymbolFacts);
       var SF: TSymbolFacts;
-      if not Facts.TryGetValue(Sym.Id, SF) or (SF.EffectFree <> CEffectFreeNotProven) then Continue;
+      if not Effects.FactsForCall(Sym, Stored, SF) then Continue;
       var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
       { A PROVEN effect: '?' alone is a gap in the proof, not an effect. }
       if (Sum.Flags * [efGlobal, efHeap, efSelfFields] = []) and (Length(Sum.Params) = 0) then Continue;
@@ -4700,6 +4718,7 @@ begin
     end;
     Result:= Findings.ToArray;
   finally
+    Effects.Free;
     Seen.Free;
     FileIdOf.Free;
     LineCache.Free;
@@ -5937,7 +5956,7 @@ begin
       if DueOpt('discarded-effect-free-result') then Findings.AddRange(CollectDiscardedEffectFreeResult(AStore, AOnlyFileId));
       if DueOpt('query-name-with-effect') then Findings.AddRange(CollectQueryNameWithEffect(AStore, ALibraryStore));
       { assert-with-side-effect (INBOX 2026-09-23 rule 4): same gate, same reason. }
-      if DueOpt('assert-with-side-effect') then Findings.AddRange(CollectAssertWithSideEffect(AStore));
+      if DueOpt('assert-with-side-effect') then Findings.AddRange(CollectAssertWithSideEffect(AStore, ALibraryStore));
       { lane B-EFFECT (DRagLint.Lint.EffectRules): same gate, same reason. }
       if DueOpt('side-effect-in-short-circuit') then Findings.AddRange(CollectSideEffectInShortCircuit(AStore, AOnlyFileId, ALibraryStore));
       if DueOpt('property-getter-with-effect') then Findings.AddRange(CollectPropertyGetterWithEffect(AStore, AOnlyFileId, ALibraryStore));

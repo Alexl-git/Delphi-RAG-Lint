@@ -1498,6 +1498,8 @@ uses
   DLT.V312idelook.Scaling in 'areas\v312idelook\DLT.V312idelook.Scaling.pas',
   DLT.Area.V313effects in 'areas\v313effects\DLT.Area.V313effects.pas',
   DLT.V313effects.Brackets in 'areas\v313effects\DLT.V313effects.Brackets.pas',
+  DLT.Area.V314effects in 'areas\v314effects\DLT.Area.V314effects.pas',
+  DLT.V314effects.Answers in 'areas\v314effects\DLT.V314effects.Answers.pas',
   DragLint.Plugin.FontNotice in '..\..\src\delphi-plugin\DragLint.Plugin.FontNotice.pas',
   DLT.Area.V312cmdfix in 'areas\v312cmdfix\DLT.Area.V312cmdfix.pas',
   DLT.V312cmdfix.Commands in 'areas\v312cmdfix\DLT.V312cmdfix.Commands.pas',
