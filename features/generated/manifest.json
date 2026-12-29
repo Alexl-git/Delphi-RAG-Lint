@@ -3517,7 +3517,7 @@
         {
           "type": "cli",
           "verb": "find-unit",
-          "usage": "drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> - add the declaring unit to uses",
+          "usage": "drag-lint find-unit --name <Symbol> --in <file> [--json] [--apply|--no-backup] --db <db> - add the declaring unit to uses",
           "flags": [
             {
               "name": "--name",
@@ -3580,7 +3580,7 @@
             }
           ],
           "helpOrder": 66,
-          "help": ["  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]  - add the declaring unit to uses"]
+          "help": ["  drag-lint find-unit --name <Symbol> --in <file> [--json] [--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]  - add the declaring unit to uses"]
         },
         {
           "type": "ide-menu",
@@ -27688,7 +27688,7 @@
           "type": "cli",
           "verb": "extract-method",
           "example": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> --apply",
-          "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]] - pull a statement run into a new method",
+          "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json] [--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]] - pull a statement run into a new method",
           "flags": [
             {
               "name": "--apply"
@@ -27772,7 +27772,7 @@
         {
           "type": "cli",
           "verb": "extract-method",
-          "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]] - pull a statement run into a new method",
+          "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json] [--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]] - pull a statement run into a new method",
           "flags": [
             {
               "name": "--preview-json",
@@ -27845,7 +27845,7 @@
             }
           ],
           "helpOrder": 68,
-          "help": ["  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]  - pull a statement run into a new method"]
+          "help": ["  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json] [--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]  - pull a statement run into a new method"]
         },
         {
           "type": "ide-menu",
@@ -29424,7 +29424,7 @@
         {
           "type": "cli",
           "verb": "rename",
-          "usage": "drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--no-backup] [--project <X.dproj>] [--library-db <lib>] --db <db> - cross-unit rename, proved per occurrence; --apply passes the compile gate",
+          "usage": "drag-lint rename --kind symbol --name <QName> --to <New> [--json] [--plan|--apply|--no-backup] [--project <X.dproj>] [--library-db <lib>] --db <db> - cross-unit rename, proved per occurrence; --apply passes the compile gate",
           "flags": [
             {
               "name": "--preview-json",
@@ -29524,7 +29524,7 @@
             }
           ],
           "helpOrder": 59,
-          "help": ["  drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library). A unit is never renamed (its name is its file name; the verb changes text, it does not move files).", "  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix); a parameter also from its place in the heading of a class, record, interface or interface section", "  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)", "      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)", "      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)"]
+          "help": ["  drag-lint rename --kind symbol --name <QName> --to <New> [--json] [--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library). A unit is never renamed (its name is its file name; the verb changes text, it does not move files).", "  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json] [--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix); a parameter also from its place in the heading of a class, record, interface or interface section", "  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)", "      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)", "      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)"]
         }
       ],
       "audience": "both",
@@ -29574,7 +29574,7 @@
         {
           "type": "cli",
           "verb": "safe-delete",
-          "usage": "drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> - delete a symbol iff it has zero references",
+          "usage": "drag-lint safe-delete --name <QName> [--json] [--apply|--no-backup] --db <db> - delete a symbol iff it has zero references",
           "flags": [
             {
               "name": "--preview-json",
@@ -29627,7 +29627,7 @@
             }
           ],
           "helpOrder": 67,
-          "help": ["  drag-lint safe-delete --name <QName> [--json|--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references"]
+          "help": ["  drag-lint safe-delete --name <QName> [--json] [--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references"]
         },
         {
           "type": "ide-menu",
@@ -40419,10 +40419,10 @@
       "status": "shipped",
       "since": "2.6.0",
       "summary": "Under --json stdout is exactly one JSON document: success and nothing found; a usage error leaves it empty",
-      "intro": "Read this if a script or an agent reads drag-lint output: under --json (also --preview-json and --format json|sarif) stdout of an answering run is one JSON document, notes go to stderr, a usage error leaves stdout empty, and a verb without an answer of its own writes a not-found or cli-result document.",
+      "intro": "Read this if a script or an agent reads drag-lint output: under --json (also --preview-json and --format json|sarif) stdout of an answering run is one JSON document, notes go to stderr, a usage error leaves stdout empty, a change refused under --apply says so in an apply-result document, and a verb without an answer of its own writes a not-found or cli-result document.",
       "help": {
-        "what": "Every verb that accepts `--json` writes exactly one JSON document to stdout, on success and when nothing is found; a usage error leaves stdout empty.",
-        "when": "Use it when a program reads the answer. Read the exit code for success or failure; stdout is never empty under --json.",
+        "what": "Every verb that accepts `--json` writes exactly one JSON document to stdout, on success and when nothing is found; a usage error leaves stdout empty. With `--apply` a refused change answers `\"applied\": false` with the reason (2.12).",
+        "when": "Use it when a program reads the answer. Read the exit code for success or failure; with --apply read `applied` and `refused` too.",
         "example": "```text\ndrag-lint cycles --db app.sqlite --json\n{\"schema\":\"drag-lint/cycles/1\",\"mode\":\"list\",\"count\":0,\"cycles\":[]}\n```",
         "flags": "--json; --format json|sarif and --preview-json count too. lsp and serve are not affected."
       },

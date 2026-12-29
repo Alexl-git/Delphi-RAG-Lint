@@ -1180,6 +1180,7 @@ uses
   DRagLint.CLI.StaleReindex in 'DRagLint.CLI.StaleReindex.pas',
   DRagLint.CLI.RuleWatch in 'DRagLint.CLI.RuleWatch.pas',
   DRagLint.CLI.Unreadable in 'DRagLint.CLI.Unreadable.pas',
+  DRagLint.CLI.ApplyResult in 'DRagLint.CLI.ApplyResult.pas',
   DRagLint.CLI.JsonGuard in 'DRagLint.CLI.JsonGuard.pas',
   DRagLint.CLI.DbArg in 'DRagLint.CLI.DbArg.pas',
   DRagLint.CLI.JsonAnswers in 'DRagLint.CLI.JsonAnswers.pas',

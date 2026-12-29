@@ -438,7 +438,9 @@ Add `--json` to any query for machine-readable output.
 success and when nothing is found. Notes and progress go to stderr. A usage error or a refusal leaves stdout empty, the
 message on stderr and the exit code. With `--output <file>` the answer is in the file and stdout stays empty. A verb that has no answer of its own writes one of two documents: `drag-lint/not-found/1` (nothing found, with the `message`),
 `drag-lint/cli-result/1`
-(a text answer, its lines in `lines`). New document names: `drag-lint/cycles/1` (`cycles --json`; `--format json` keeps
+(a text answer, its lines in `lines`). A change refused under `--apply` (2.12, exit 1 or 2) is the exception to the empty
+stdout: `drag-lint/apply-result/1` with `"applied": false` and `refused` (`code`, `reason`); `rename`, `safe-delete`,
+`extract-method` and `find-unit` answer a written change with the same schema and `"applied": true`. New document names: `drag-lint/cycles/1` (`cycles --json`; `--format json` keeps
 the bare array), `drag-lint/cycles-plan/1`, `drag-lint/find-deadcode/1`, `drag-lint/pp-profile/1`,
 `drag-lint/uses-report/1`, `drag-lint/index/1`, `drag-lint/resolve-dbs/1` (`resolve-dbs --project` that names no index).
 `find-callees --json` rows also carry `file` and `line` of the call. `lsp` and `serve` are not affected.
