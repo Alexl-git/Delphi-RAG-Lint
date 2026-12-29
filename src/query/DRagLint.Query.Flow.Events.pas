@@ -823,7 +823,7 @@ begin
   begin
     var LName: string:= LKey.Substring(0, LKey.IndexOf(DOT));
     var LIds: TArray<Int64>:= nil;
-    for var LBinding: TBinding in FBindings[LKey] do  // dl:ok dictionary-get-without-check -- REVIEWED 2026-12-29 FLOW314: the keys come from this dictionary
+    for var LBinding: TBinding in FBindings[LKey] do
     begin
       var LIsApplication: Boolean:= not LBinding.IsForm and SameText(LName, WORD_APPLICATION);
       if not LIsApplication and not (FScope.FindMember(if LBinding.IsForm then LBinding.RootClass else LBinding.TargetClass, LName, LMember) and

@@ -65,9 +65,11 @@ type
     function AddPaintBelow(AClassId: Int64; const AName: string; const ABase: TFlowLink; const ATarget: TFlowTarget): Boolean;
     procedure AddHandlersOfClass(AClassId: Int64; const AName: string; const ABase: TFlowLink; const ATarget: TFlowTarget);
     procedure AddDrawn(ARoutine: TPathRoutine; const APainted: TPainted; const AName: string; const ABase: TFlowLink; const ATarget: TFlowTarget);
+    procedure AddOpenPaint(ARoutine: TPathRoutine; const APainted: TPainted; const AName: string; const ABase: TFlowLink;
+      ALinks: TList<TFlowLink>);
     procedure AddPaint(ARoutine: TPathRoutine; const APainted: TPainted; const AName: string; const ABase: TFlowLink; ALinks: TList<TFlowLink>;
       const ATarget: TFlowTarget);
-    procedure AddLoop(ARoutine: TPathRoutine; const ACall: TPathCall; const ABase: TFlowLink; ALinks: TList<TFlowLink>);
+    procedure AddLoop(const ACall: TPathCall; const ABase: TFlowLink; ALinks: TList<TFlowLink>);
   public
     /// <summary>Creates the finder.</summary>
     /// <param name="AScope">Types and names; must outlive this object.</param>
@@ -145,7 +147,6 @@ const
   NOTE_BELOW = 'candidate: only when the control is of this class';
   NOTE_HANDLER = 'candidate: the handler of %s, which is of this class';
   NOTE_CONTROL = 'the control is only known at run time: %s';
-  NOTE_MORE = 'and %d more';
   NOTE_FETCH = 'for each message it takes, when assigned at that time';
   NOTE_MODAL = 'for each message while it is open, when assigned at that time';
   NOTE_POSTED = 'sees the posted message first, when assigned at that time';
@@ -407,12 +408,18 @@ begin
     AddDrawn(ARoutine, APainted, AName, LLink, ATarget);
     LIsOpen:= (LClass = 0) and (MatchText(APainted.Kind.Name, ANY_CONTROL) or SameText(APainted.Kind.Name, PAINT_BOX) and not LIsComponent);
   end;
-  if not LIsOpen or (ALinks.Count > LCount) then Exit;
+  if LIsOpen and (ALinks.Count = LCount) then AddOpenPaint(ARoutine, APainted, AName, LLink, ALinks);
+end;
+
+{ The link for a control whose class is only known at run time. }
+procedure TFlowWindowing.AddOpenPaint(ARoutine: TPathRoutine; const APainted: TPainted; const AName: string; const ABase: TFlowLink;
+  ALinks: TList<TFlowLink>);
+begin
   { the line about a receiver of unknown class says it already }
-  if (LCount > 0) and (ALinks[LCount - 1].Confidence = fcUnknown) and (ALinks[LCount - 1].Line = ABase.Line) and
-    (ALinks[LCount - 1].Col = ABase.Col) then Exit;
+  if (ALinks.Count > 0) and (ALinks.Last.Confidence = fcUnknown) and (ALinks.Last.Line = ABase.Line) and (ALinks.Last.Col = ABase.Col) then Exit;
   { a dataset, a printer or a list of unknown class has Refresh and Update too: only the paint words say it is a control }
   if not APainted.Kind.Known and MatchText(AName, SHARED_NAMES) then Exit;
+  var LLink: TFlowLink:= ABase;
   LLink.Confidence:= fcUnknown;
   LLink.Via:= AName;
   LLink.Note:= Format(NOTE_CONTROL, [FScope.Text(ARoutine, APainted.Node)]);
@@ -420,7 +427,7 @@ begin
 end;
 
 { The calls after which Application.OnMessage sees a message. }
-procedure TFlowWindowing.AddLoop(ARoutine: TPathRoutine; const ACall: TPathCall; const ABase: TFlowLink; ALinks: TList<TFlowLink>);
+procedure TFlowWindowing.AddLoop(const ACall: TPathCall; const ABase: TFlowLink; ALinks: TList<TFlowLink>);
 begin
   var LLink: TFlowLink:= ABase;
   LLink.Kind:= fkEvent;
@@ -456,7 +463,7 @@ begin
   if ACall.IsProperty or FLifeCycle.IsOwnMethod(ACall.TargetId) then Exit;
   if not MatchText(ACall.Name, PAINT_CALLS) then
   begin
-    AddLoop(ARoutine, ACall, ABase, ALinks);
+    AddLoop(ACall, ABase, ALinks);
     Exit;
   end;
   if not PaintedAt(ARoutine, ACall, ANode.Node, LPainted) then Exit;
