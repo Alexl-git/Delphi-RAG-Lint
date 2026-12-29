@@ -1334,6 +1334,9 @@ begin
     override severities, matching the CLI. Empty path -> no-op default (keep all). }
   { 2.4 HOUSEPROFB24: the project setting lint.profile (a config or a built-in house-style profile) applies on the IDE path as --profile does in the CLI }
   Cfg:= EditorConfig(AFile);
+  var SyntaxRows: TArray<TLintFinding>:= nil; { published further down; read here so that a parser-error on the same line goes (2.12) }
+  if SameText(ExtractFileExt(AFile), '.pas') or SameText(ExtractFileExt(AFile), '.inc') then
+    SyntaxRows:= TRuleGuard.Call(['syntax-error'], AFile, function: TArray<TLintFinding> begin Result:= TAstChecker.CheckSyntaxErrors(AFile); end);
 
   // --- Lint findings ---
   if Assigned(ALinter) then
@@ -1405,7 +1408,9 @@ begin
         Uniq:= Uniq + [F];
       end;
       { 2.4 MARKSUP24: a superseded rule's twin row goes before the markers, as in the CLI }
-      Findings:= DropSupersededTwins(Uniq, nil);
+      Findings:= nil;
+      for F in DropSupersededTwins(Uniq + SyntaxRows, nil) do
+        if not SameText(F.RuleId, 'syntax-error') then Findings:= Findings + [F];
     finally
       Seen.Free;
     end;
@@ -1465,27 +1470,26 @@ begin
   //     "warnings only". (Supersedes the v0.42 suppression note: the CLI path
   //     already ships these and the report is a MISSING error, not false ones; if
   //     a grammar false-positive recurs, fix tree-sitter-delphi13 rather than
-  //     hide real errors.) Gated to source files. ---
-  if SameText(ExtractFileExt(AFile), '.pas') or SameText(ExtractFileExt(AFile), '.inc') then
-    for F in TRuleGuard.Call(['syntax-error'], AFile, function: TArray<TLintFinding> begin Result:= TAstChecker.CheckSyntaxErrors(AFile); end) do
-    begin
-      DiagObj := TJSONObject.Create;
-      StartObj:= TJSONObject.Create;
-      StartObj.AddPair('line'     , TJSONNumber.Create(F.StartLine - 1));
-      StartObj.AddPair('character', TJSONNumber.Create(F.StartCol  - 1));
-      EndObj:= TJSONObject.Create;
-      EndObj.AddPair('line'     , TJSONNumber.Create(F.EndLine - 1));
-      EndObj.AddPair('character', TJSONNumber.Create(F.EndCol  - 1));
-      RangeObj:= TJSONObject.Create;
-      RangeObj.AddPair('start', StartObj);
-      RangeObj.AddPair('end'  , EndObj  );
-      DiagObj .AddPair('range', RangeObj);
-      DiagObj.AddPair('severity', TJSONNumber.Create(MapLintSeverityToLspSeverity(F.Severity)));
-      DiagObj.AddPair('source', 'drag-lint');
-      DiagObj.AddPair('code'   , F.RuleId );
-      DiagObj.AddPair('message', F.Message);
-      Result.AddElement(DiagObj);
-    end; // for
+  //     hide real errors.) ---
+  for F in SyntaxRows do
+  begin
+    DiagObj := TJSONObject.Create;
+    StartObj:= TJSONObject.Create;
+    StartObj.AddPair('line'     , TJSONNumber.Create(F.StartLine - 1));
+    StartObj.AddPair('character', TJSONNumber.Create(F.StartCol  - 1));
+    EndObj:= TJSONObject.Create;
+    EndObj.AddPair('line'     , TJSONNumber.Create(F.EndLine - 1));
+    EndObj.AddPair('character', TJSONNumber.Create(F.EndCol  - 1));
+    RangeObj:= TJSONObject.Create;
+    RangeObj.AddPair('start', StartObj);
+    RangeObj.AddPair('end'  , EndObj  );
+    DiagObj .AddPair('range', RangeObj);
+    DiagObj.AddPair('severity', TJSONNumber.Create(MapLintSeverityToLspSeverity(F.Severity)));
+    DiagObj.AddPair('source', 'drag-lint');
+    DiagObj.AddPair('code'   , F.RuleId );
+    DiagObj.AddPair('message', F.Message);
+    Result.AddElement(DiagObj);
+  end; // for
 
   // --- v0.77: duplicate-code (clone) findings, for PARITY with the CLI `lint`
   //     path. BuildDiagnostics runs the TLinter set + syntax errors + compiler

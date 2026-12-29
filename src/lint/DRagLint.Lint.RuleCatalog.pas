@@ -508,7 +508,8 @@ function DefaultReasonFor(const AId: string): string;
 
 /// <summary>The rule whose finding stays when it and ARuleId report the same line: the superseding rule, or the rule that names the same
 /// fault for a part of the places (a dialog saved outside the screen belongs to dfm-dialog-position, a conversion of the text of an edit to
-/// input-text-not-checked, 2.11; an SQL text with a value typed into a control to typed-text-in-sql-literal, 2.12).</summary>
+/// input-text-not-checked, 2.11; an SQL text with a value typed into a control to typed-text-in-sql-literal, what the parser could not
+/// read in Pascal code to syntax-error, 2.12).</summary>
 /// <param name="ARuleId">A rule id; compared case-insensitively.</param>
 /// <param name="ASameColumn">True when the two findings must also start in the same column: one line can hold several places.</param>
 /// <returns>'' when ARuleId gives way to no rule.</returns>
@@ -944,6 +945,7 @@ begin
   if ASameColumn then Exit('input-text-not-checked');
   { 2.12: a value typed into a control says more than "a variable", and its message shows the parameter }
   if MatchText(ARuleId, ['sql-injection-concat', 'sql-injection-format', 'taint-sql-injection']) then Exit('typed-text-in-sql-literal');
+  if SameText(ARuleId, 'parser-error') then Exit('syntax-error');
   Result:= if SameText(ARuleId, 'dfm-form-off-screen') then 'dfm-dialog-position' else SupersedingRuleOf(ARuleId);
 end;
 
