@@ -14201,7 +14201,12 @@ begin
     or StartsText(KW_ARRAY, Text);
   if StartsText(KW_DISTINCT, Text) then
     case Result.Kind of
-      vkClass, vkRoot, vkInterface, vkRootInterface: Exit; { the same members and the same ancestors }
+      vkClass, vkInterface:
+        begin { the same members and the same ancestors, but not the same type }
+          Result.Twin:= ANamed.TypeId;
+          Exit;
+        end;
+      vkRoot, vkRootInterface: Exit;
       vkEnum, vkSet, vkRecord, vkTypedPointer: Result.Kind:= vkUnknown; { how it goes to a parameter of the first type is not measured }
     end;
   if IsOwn then
@@ -14487,7 +14492,7 @@ begin
   begin
     var Owner: TValueFact:= TypeFact(Prefix, FSiteRef.FileId, FSiteRef.EnclosingSymbolId);
     if (Owner.Kind = vkEnum) and not IsCall then Exit(Owner);
-    if (Owner.Kind in [vkClass, vkRecord]) and Constructs(Owner) then Exit(Owner);
+    if (Owner.Kind in [vkClass, vkRecord]) and Constructs(Owner) then Exit(Instance(Owner));
     if not IsCall and (Owner.TypeId > 0) then
     begin
       var IsConst: Boolean;
@@ -14640,6 +14645,19 @@ var
       end
     else Result:= False;
   end;
+  { `TSame.Create` with TSame = type TBase is a TBase }
+  function Instance(const AOwner: TValueFact): TValueFact;
+  begin
+    Result     := AOwner;
+    Result.Twin:= 0;
+  end;
+
+  { `Item.Pane` with Item: T of a generic ancestor }
+  function OwnerByFact(const ABefore: TValueFact): Int64;
+  begin
+    Result:= if ABefore.Kind in [vkClass, vkInterface] then ABefore.TypeId else 0;
+  end;
+
 
   { An element of a text or of an array of a built-in type, or the value of an array property. }
   function OfElement: Boolean;
@@ -14923,7 +14941,7 @@ const
   end;
 
 begin
-  if not ((AArg.Kind in FAMILIES) and (AParam.Kind in FAMILIES)) then Exit(UNRELATED_TYPES);
+  if not ((AArg.Kind in FAMILIES) and (AParam.Kind in FAMILIES)) or IsOtherTwin then Exit(UNRELATED_TYPES);
   var IsRootParam: Boolean:= (AParam.TypeId = 0) and MatchStr(AParam.Key, ['tobject', 'tclass']);
   if (AArg.Kind = vkClassRef) and IsRootParam then Exit(if MatchStr(AArg.Key, ['tobject', 'tclass']) then 0 else MAX_LEXICAL_DEPTH);
   if (AArg.TypeId > 0) and (AArg.TypeId = AParam.TypeId) then
@@ -14948,7 +14966,7 @@ begin
     if (AParam.TypeId = 0) and SameText(A.Name.Substring(A.Name.LastIndexOf('.') + 1), Asked) then IsFound:= False;
     if A.Resolved and (A.SymbolId > 0) then
     begin
-      if (AParam.TypeId > 0) and (A.SymbolId = AParam.TypeId) then Exit(Steps);
+      if IsParameter(A, AFile) then Exit(Steps);
       if (AParam.Kind = vkRootInterface) and (SymbolById(A.SymbolId).Kind = skInterface) then Exit(Steps);
       AFile:= SymbolById(A.SymbolId).FileId;
     end
@@ -15120,6 +15138,21 @@ begin
     end;
     { marked, so that the argument of one parameter is not read as the next parameter }
     Text:= TRegEx.Replace(Text, '(?<![\w.#])' + AParams[I] + '(?![\w.#])', '#' + I.ToString + '#', [roIgnoreCase]);
+  { True when the ancestor is the parameter: `class(TSame)` with `TSame = type TBase` is none of TBase, and the other way round. }
+  function IsParameter(const AAncestor: TTypeAncestor; AFile: Int64): Boolean;
+  begin
+    if (AParam.TypeId <= 0) or (AAncestor.SymbolId <> AParam.TypeId) then Exit(False);
+    var Twin: Int64:= if AAncestor.ResolvedName = '' then 0 else ResolveTypeNameInScope(AAncestor.Name, AFile, 0);
+    if not IsDistinctType(SymbolById(Twin)) then Twin:= 0;
+    Result:= Twin = AParam.Twin;
+  end;
+
+  { `TSame = type TBase`: neither goes to a parameter of the other }
+  function IsOtherTwin: Boolean;
+  begin
+    Result:= (AArg.Twin <> AParam.Twin) and (AArg.TypeId = AParam.TypeId) and ((AArg.TypeId > 0) or (AArg.Key = AParam.Key));
+  end;
+
   end;
   if not IsWhole then
     for var I: Integer:= 0 to High(AParams) do Text:= Text.Replace('#' + I.ToString + '#', AAt.Args[I]);
@@ -15165,7 +15198,7 @@ procedure TCallResolver.DropRedeclared(AFit: TList<TSymbol>);
   function SameParameter(const A, B: TValueFact): Boolean;
   begin
     var IsNamed    : Boolean:= (A.Key <> '') or (A.Kind = vkUntyped);
-    var SameType   : Boolean:= (A.Kind = B.Kind) and (A.TypeId = B.TypeId) and (A.Key = B.Key) and (A.ByRef = B.ByRef);
+    var SameType   : Boolean:= (A.Kind = B.Kind) and (A.TypeId = B.TypeId) and (A.Twin = B.Twin) and (A.Key = B.Key) and (A.ByRef = B.ByRef);
     var SameElement: Boolean:= (A.ElementKind = B.ElementKind) and (A.ElementKey = B.ElementKey);
     var SameRoutine: Boolean:= (A.Params = B.Params) and (A.IsFunction = B.IsFunction);
     Result:= IsNamed and SameType and SameElement and SameRoutine;
@@ -23167,6 +23200,18 @@ begin
   var UnitLc: string:= LowerCase(ChangeFileExt(ExtractFileName(FStore.GetFilePath(UnitFileOfDecl(ADeclFileId))), ''));
   for var U: string in FileOwnUses(ASiteFileId) do
     if (U = UnitLc) or UnitLc.EndsWith('.' + U) then Exit(True);
+{ 2.13: the types no unit declares, System neither, as the manual writes them. `string` is a word of the language. }
+function CompilerTypeOf(const AName: string): string;
+const
+  COMPILER_TYPES: array[0..36] of string = ('AnsiChar', 'AnsiString', 'Boolean', 'Byte', 'ByteBool', 'Cardinal', 'Char', 'Comp',
+    'Currency', 'Double', 'Extended', 'Int64', 'Integer', 'LongBool', 'LongInt', 'LongWord', 'NativeInt', 'NativeUInt', 'OleVariant',
+    'PAnsiChar', 'PChar', 'Pointer', 'PWideChar', 'Real', 'Real48', 'ShortInt', 'ShortString', 'Single', 'SmallInt', 'string',
+    'UInt64', 'UnicodeString', 'Variant', 'WideChar', 'WideString', 'Word', 'WordBool');
+begin
+  var At: Integer:= IndexText(AName, COMPILER_TYPES);
+  Result:= if At < 0 then '' else SYSTEM_UNIT + '.' + COMPILER_TYPES[At];
+end;
+
 end;
 
 function TCallResolver.DeclReaches(ASiteFileId: Int64; const ADecl: TSymbol): Boolean;
@@ -23200,18 +23245,6 @@ begin
     or EnclosingClassChainDeclares(ASite.EnclosingSymbolId, AName, ClassId);
 end;
 
-{ 2.13: the types no unit declares, System neither, as the manual writes them. `string` is a word of the language. }
-function CompilerTypeOf(const AName: string): string;
-const
-  COMPILER_TYPES: array[0..36] of string = ('AnsiChar', 'AnsiString', 'Boolean', 'Byte', 'ByteBool', 'Cardinal', 'Char', 'Comp',
-    'Currency', 'Double', 'Extended', 'Int64', 'Integer', 'LongBool', 'LongInt', 'LongWord', 'NativeInt', 'NativeUInt', 'OleVariant',
-    'PAnsiChar', 'PChar', 'Pointer', 'PWideChar', 'Real', 'Real48', 'ShortInt', 'ShortString', 'Single', 'SmallInt', 'string',
-    'UInt64', 'UnicodeString', 'Variant', 'WideChar', 'WideString', 'Word', 'WordBool');
-begin
-  var At: Integer:= IndexText(AName, COMPILER_TYPES);
-  Result:= if At < 0 then '' else SYSTEM_UNIT + '.' + COMPILER_TYPES[At];
-end;
-
 function TCallResolver.LibraryAncestorMember(const ARef: TReference; out AKind: TSymbolKind;
   out ASignatures: TArray<string>): string;
 begin
@@ -23222,6 +23255,30 @@ begin
   var Scope: string:= LibraryScopeType(ARef.EnclosingSymbolId);
   if Scope = '' then Exit;
   var Key: string:= IntToStr(ARef.FileId) + '|' + LowerCase(Scope + '|' + ARef.NameText);
+begin
+  Result:= False;
+  var Lc: string:= LowerCase(AName);
+  for var Slot: TUsesSlot in UsesSlotsOf(RefUnitFile(ASite.FileId)) do
+  begin
+    Result:= if Slot.Target > 0 then UnitDeclares(Slot.Target, Lc, True)
+             else not IsEmbarcaderoUnitName(Slot.Name) and UnresolvedMayDeclare(Slot.Name, Lc) and LibraryUnitMayDeclare(Slot.Name);
+    if Result then Exit;
+  end;
+end;
+
+function TCallResolver.CompilerTypeAt(const ASite: TReference): string;
+var
+  ClassId: Int64;
+begin
+  Result:= CompilerTypeOf(ASite.NameText);
+  if (Result = '') or SameText(ASite.NameText, 'string') then Exit;
+  if UsedUnitMayDeclare(ASite, ASite.NameText) then Exit('');
+  EnclosingClassChainDeclares(ASite.EnclosingSymbolId, '', ClassId);
+  if (ClassId > 0) and (SymbolById(ClassId).Kind in TYPE_KINDS) and (FirstUnresolvedAncestorName(ClassId) <> '')
+     and not LibraryProvesAbsent(ClassId, ASite.NameText) then Result:= '';
+end;
+
+function TCallResolver.BindBareIntrinsic(const ACallRef: TReference; ATypeId: Int64; var AEdge: TCallEdge): Boolean;
   var Known: TLibraryMember;
   if not FLibMembers.TryGetValue(Key, Known) then
   begin
@@ -23255,30 +23312,6 @@ var
   Kind   : TSymbolKind   ;
   Sigs   : TArray<string>;
   ClassId: Int64         ;
-begin
-  Result:= False;
-  var Lc: string:= LowerCase(AName);
-  for var Slot: TUsesSlot in UsesSlotsOf(RefUnitFile(ASite.FileId)) do
-  begin
-    Result:= if Slot.Target > 0 then UnitDeclares(Slot.Target, Lc, True)
-             else not IsEmbarcaderoUnitName(Slot.Name) and UnresolvedMayDeclare(Slot.Name, Lc) and LibraryUnitMayDeclare(Slot.Name);
-    if Result then Exit;
-  end;
-end;
-
-function TCallResolver.CompilerTypeAt(const ASite: TReference): string;
-var
-  ClassId: Int64;
-begin
-  Result:= CompilerTypeOf(ASite.NameText);
-  if (Result = '') or SameText(ASite.NameText, 'string') then Exit;
-  if UsedUnitMayDeclare(ASite, ASite.NameText) then Exit('');
-  EnclosingClassChainDeclares(ASite.EnclosingSymbolId, '', ClassId);
-  if (ClassId > 0) and (SymbolById(ClassId).Kind in TYPE_KINDS) and (FirstUnresolvedAncestorName(ClassId) <> '')
-     and not LibraryProvesAbsent(ClassId, ASite.NameText) then Result:= '';
-end;
-
-function TCallResolver.BindBareIntrinsic(const ACallRef: TReference; ATypeId: Int64; var AEdge: TCallEdge): Boolean;
 begin
   Result:= (Length(FExtraStores) > 0) and FNameToRoutines.ContainsKey(LowerCase(ACallRef.NameText))
     and (LibraryAncestorMember(ACallRef, Kind, Sigs) <> '') and (Kind in METHOD_KINDS)
@@ -23852,6 +23885,8 @@ begin
     if Helper.Id <= 0 then Continue;
     if (Helper.FileId <> ACallRef.FileId)
        and not (SameText(Helper.Section, 'interface') and CandInScope(ACallRef.FileId, Helper.FileId)) then Continue;
+  if (Result = '') and ACompilerTypes then
+    Result:= if Rcv = '' then CompilerTypeAt(ARef) else if SameText(Rcv, SYSTEM_UNIT) then CompilerTypeOf(ARef.NameText) else '';
     if Active > 0 then Exit; // a second helper in scope: which one is active rests on uses order
     Active:= Helper.Id;
   end;
@@ -23859,5 +23894,3 @@ begin
 end;
 
 end.
-  if (Result = '') and ACompilerTypes then
-    Result:= if Rcv = '' then CompilerTypeAt(ARef) else if SameText(Rcv, SYSTEM_UNIT) then CompilerTypeOf(ARef.NameText) else '';
