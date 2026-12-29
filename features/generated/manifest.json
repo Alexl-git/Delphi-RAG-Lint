@@ -35261,7 +35261,7 @@
       "help": {
         "what": "`drag-lint routine-history --db <file.sqlite>` lists the routines of a project by their last change: the day, the person, the number of commits their lines come from, the number of people, and the lines that are not committed. The history is kept beside the index, so a second run reads only the files that changed.",
         "when": "Use it to find whom to ask about a routine, to see what was touched lately, or before the hover card, the API site and the repair order are to show and use the history.",
-        "example": "```text\ndrag-lint routine-history --db src\\cli\\_D-RAG\\drag-lint.sqlite --name Core.FileTime. --top 1 --no-names\nDRagLint.Core.FileTime.SourceSha256  2026-12-21 by A1; 1 change by 1 person in its lines\n    src\\core\\DRagLint.Core.FileTime.pas:481\n```\n\nshows the newest change among the routines of one unit, with a letter instead of the name. Run on the DL source; the heading lines are left out.",
+        "example": "```text\ndrag-lint routine-history --db src\\cli\\_D-RAG\\drag-lint.sqlite --name Core.FileTime. --top 1 --no-names\nDRagLint.Core.FileTime.SourceSha256  2026-12-21 by A1; 1 change by 1 person in its lines\n    src\\core\\DRagLint.Core.FileTime.pas:545\n```\n\nshows the newest change among the routines of one unit, with a letter instead of the name. Run on the DL source; the heading lines are left out.",
         "flags": "`--in <path prefix>` and `--name <part>` narrow the list; `--top <n>` sets its length (default 50, 0 = all); `--max-files <n>` sets how many files one run reads; `--no-names` prints letters instead of names, for an answer you pass on; `--json` prints the same data for scripts."
       },
       "wikiPage": "routine-history",

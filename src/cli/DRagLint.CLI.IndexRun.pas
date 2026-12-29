@@ -1225,6 +1225,11 @@ begin
   { Test seam (DLTester DLT.T4cs2.IndexKillResolveGuard): holds every run here, so a real kill lands before the pass commits. }
   var StartDelayMs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_CALLS_START_DELAY_MS'), 0);
   if StartDelayMs > 0 then TThread.Sleep(StartDelayMs);
+  { 2.12: a run that ends between this pass and the end of the dispatch stage leaves no resolver stamp, so the next one repeats
+    both. A changed file already took the stamp away (InstallIndexStandDownGate); a changed library alone did not, and the pass
+    itself writes down the new library. Every way to the end of a run stamps again. }
+  AStore.SetMetaValue(RESOLVER_FP_KEY, '');
+  TestGate('calls'); { TEST SEAM (v312speed) }
   try
     AStore.ResolveCallTargets(ALibs, AClearFirst);
   except
@@ -5614,14 +5619,13 @@ begin
       redundant pass costs time; a skipped one serves stale ancestry and call
       edges, which is silent and much worse.
 
-      EXTRA STORES FORCE THE PASS. ResolveCallTargets consults the library
+      A CHANGED LIBRARY FORCES THE PASS. ResolveCallTargets consults the library
       databases, and those are outside everything counted here -- a library
       reindexed since this project was last resolved changes the answer with no
-      local file having changed. Tested on the REQUESTED list rather than on
-      OpenLibraryStores' result because that function opens connections and
-      prints a line per database: asking it would undo the saving it is being
-      consulted about, and a --library-db that fails to open still means the
-      caller asked for a cross-database resolve.
+      local file having changed. So a named library is opened first and asked
+      whether it is the one, in the state, the stored edges were bound against
+      (TSQLiteSymbolStore.BoundAgainst); a --library-db that fails to open is
+      not, and the pass runs.
 
       ONLY THE CALL-TARGET PASS IS GUARDED, and the asymmetry is deliberate.
       These passes are not merely an incremental update -- they RECOMPUTE, which
@@ -5677,15 +5681,20 @@ begin
       (Length(AArgs.LibraryDbs) = 0) and ManifestSectionLibraryResolve(TargetManifest, ResolvedDb), AArgs.CheckPlatform, ResolvedDb,
       AArgs.ProjectPath, AArgs.TargetCompiler);
     { 2.11: `--library-db none` names no library, so there is nothing outside this index that could have changed }
-    var LibraryAsks: Boolean:= NamesLibrary(AArgs.LibraryDbs) or LibRun.Decision.RunPass;
-    var RanCalls: Boolean:= CorpusMoved or LibraryAsks or Store.CallEdgesNeedRebuild or ResolverStale or AArgs.ResolveOnly;
+    var RanCalls: Boolean:= CorpusMoved or LibRun.Decision.RunPass or Store.CallEdgesNeedRebuild or ResolverStale or AArgs.ResolveOnly;
     var RunLibs: TArray<ISymbolStore>:= nil;
+    { 2.12: a named library asks for the pass only when it is not the one, in the state, the edges were bound against.
+      A library that does not open is no such library: the pass runs. }
+    if NamesLibrary(AArgs.LibraryDbs) then
+    begin
+      RunLibs := OpenLibraryStores(AArgs);
+      RanCalls:= RanCalls or not (Store as TSQLiteSymbolStore).BoundAgainst(RunLibs);
+    end;
     if RanCalls then
     begin
       { item 4: --library-db wins; else the section's "libraryResolve" opt-in (LibRun.Wanted: no --library-db,
         the key on, the library is not this DB), opened only when READY; else no extra store. }
       var IdxResolveGate: TLibraryGate;
-      RunLibs:= OpenLibraryStores(AArgs);
       if Length(RunLibs) = 0 then
         RunLibs:= ManifestLibraryStores(LibRun.Wanted, AArgs.CheckPlatform, IdxDproj, ResolvedDb, Store, IdxResolveGate);
       { v1511 F3: a DB resolved against a library before (external_stores meta) re-resolved
@@ -5696,8 +5705,11 @@ begin
       { 1.70 LIBSPEED: adopted copies keep their bindings; the pass is scoped to the project's own files }
       if CondRun.Seed.Adopted and (Length(RunLibs) > 0) then ClearEdgesInPass:= False;
       Stage('', 'calls', procedure begin ResolveCallsClearingFirst(Store, ClearEdgesInPass, RunLibs); end); { v14 (D5) + v21 cross-DB }
+      TestGate('dispatch'); { TEST SEAM (v312speed): a run that is ended between the two stages }
       Stage('', 'dispatch', procedure begin Store.ResolveDispatch(RunLibs); end); { 2026-10-26: libraries only recognise a library `class of` param type }
     end
+    else if Length(RunLibs) > 0 then
+      Writeln('stage: calls -- skipped, no file changed and the library is the one the call edges were bound against.')
     else
       Writeln('stage: calls -- skipped, no file changed, so every call edge already holds.');
     FinishLibraryResolve(Store, LibRun, RanCalls, Length(RunLibs) > 0, '', ResolvedDb);

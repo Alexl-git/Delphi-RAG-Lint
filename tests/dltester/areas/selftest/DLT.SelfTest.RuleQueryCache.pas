@@ -50,7 +50,7 @@ const
   RULE_A = '(identifier) @warn';
   RULE_B = '((identifier) @warn (#eq? @warn "DltNeverMatches"))';
   RULE_A_CHANGED = '((identifier) @warn (#eq? @warn "DltChanged"))';
-  MIN_REAL_RULES = 50;
+  MIN_REAL_RULES = 10; { 2.12: a lint of one file compiles only the rules that can match in it (23 of the fixture; it was every rule) }
   LINT_EXIT_FINDINGS = 1;
 
 procedure FreeRules(const pRules: TArray<TQueryRule>);

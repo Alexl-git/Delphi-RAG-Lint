@@ -241,7 +241,7 @@ implementation
 
 uses
   System.StrUtils,
-  DRagLint.Core.FileTime, { SourceStampOf }
+  DRagLint.Core.FileTime, { KeptSourceStampOf }
   DRagLint.Core.Encoding, System.Diagnostics, { TStopwatch -- FactsBuildTicks, see TDocDrift }
   System.IOUtils,
   System.Math, { Min -- ParamTagLine }
@@ -497,7 +497,7 @@ function FileLinesCached(const AFilePath: string): TArray<string>;
 begin
   Result:= nil;
   if AFilePath = '' then Exit;
-  var Stamp: TSourceStamp:= SourceStampOf(AFilePath);
+  var Stamp: TSourceStamp:= KeptSourceStampOf(AFilePath);
   if not Stamp.Valid then Exit;
   try
     if (GLines = nil) or (GLinesPath <> AFilePath) or (GLinesSize <> Stamp.Size) or (GLinesStamp <> Stamp.Written) then
@@ -919,6 +919,7 @@ begin
   GRaiseMemo:= TRaiseMemo.Create;
   BeginUseDirectionsRun; { 2.1 N27: one 'Used in:' classifier per store for the run }
   TSharedUnit.BeginRunMemo; { 2.1 N27: the dl:shared marker test reads each unit once }
+  BeginStampMemo; { 2.12: each source file is asked for its date once, not once per question about it }
   BeginFactsRunMemo; { 2.2 PERF22A: `raise EFoo.Create(..)` read every routine named Create per raise }
 end;
 
@@ -928,6 +929,7 @@ begin
   EndUseDirectionsRun;
   TSharedUnit.EndRunMemo;
   EndFactsRunMemo;
+  EndStampMemo;
 end;
 
 { ACompute's answer to AKey, from the run memo when there is one. }

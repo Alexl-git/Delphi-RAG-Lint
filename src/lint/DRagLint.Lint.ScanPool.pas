@@ -17,7 +17,7 @@ uses
 
 const
   /// <summary>More project-wide passes than this cannot be handed out.</summary>
-  MAX_SCAN_PHASES = 4;
+  MAX_SCAN_PHASES = 16;
   /// <summary>WaitForMultipleObjects waits for 64 at most; more processes than this bring nothing.</summary>
   MAX_SCAN_PROCESSES = 32;
 

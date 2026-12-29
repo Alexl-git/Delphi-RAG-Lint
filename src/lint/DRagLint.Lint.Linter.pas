@@ -1731,13 +1731,14 @@ begin
       // External *.scm rules
       var R: TQueryRule;
       var ToRun: TArray<TQueryRule>:= QueryRulesFor(Source); { v165 LAZYQ: pick first, compile once per batch }
-      TQueryRuleLoader.CompilePending(ToRun);
       TextIndex:= TSourceTextIndex.Create(Source); { 2.0 LINTSPEED: lets a query that cannot match this text be skipped }
+      { 2.12: one file compiles only what can match in it; the rest stays pending. With many files nearly every rule is needed soon. }
+      TQueryRuleLoader.CompilePending(if FManyFiles then ToRun else TQueryRuleLoader.NeededFor(ToRun, Tree.RootNode, TextIndex));
       if (FManyFiles or (Length(Source) >= LARGE_FILE)) and (FBatch = nil) then
       begin
         var Batched: TArray<TQueryRule>:= nil;
         for R in FQueryRules do
-          if Wants(R.Id) then Batched:= Batched + [R];
+          if Wants(R.Id) and (FManyFiles or (R.CompileState <> qcsPending)) then Batched:= Batched + [R];
         TQueryRuleLoader.CompilePending(Batched);
         FBatch:= TQueryBatch.Create(FLanguage, Batched);
       end;
@@ -1756,6 +1757,7 @@ begin
         try
           TRuleGuard.TestFault([R.Id]);
           QFindings:= if (FromBatch <> nil) and FBatch.Holds(R) then FromBatch[RunNo]
+              else if R.CompileState = qcsPending then nil { it cannot match here, see NeededFor }
               else R.Run(Tree.RootNode, Source, AFilePath, nil, ColSource, TextIndex);
         except
           on E: Exception do NoteRuleSkipped([R.Id], AFilePath, E);

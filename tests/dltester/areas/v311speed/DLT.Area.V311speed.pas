@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
-  DLT.V311speed.Answers;
+  DLT.V311speed.Answers,
+  DLT.V311speed.Reopen;
 
 end.
