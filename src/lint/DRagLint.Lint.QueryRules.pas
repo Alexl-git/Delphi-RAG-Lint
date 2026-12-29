@@ -1846,7 +1846,7 @@ end;
 function TScmReader.ReadName: string;
 begin
   var Start: Integer:= FPos;
-  while CharInSet(Next, ['A'..'Z', 'a'..'z', '0'..'9', '_', '-', '.']) do Inc(FPos);
+  while IsNameChar(Next) or CharInSet(Next, ['-', '.']) do Inc(FPos);
   Result:= Copy(FText, Start, FPos - Start);
   if Result = '' then FFailed:= True;
 end;
