@@ -629,6 +629,7 @@ var
   Arg     : string;
   Owned   : Boolean;
 begin
+  var OfACollection: TRegEx:= TRegEx.Create(COLLECTION_ARG);
   Assigns:= TList<TTSNode>.Create;
   try
     for R in FRoutines do
@@ -644,7 +645,6 @@ begin
       Cls:= LowerCase(ClsRaw);
       Assigns.Clear;
       Gather(R, ['assignment'], Assigns);
-      var OfACollection: TRegEx:= TRegEx.Create(COLLECTION_ARG);
       for A in Assigns do
       begin
         FldRaw:= Trim(NodeStr(A.ChildByField('lhs')));
