@@ -1798,6 +1798,8 @@ uses
   DLT.V312fontsize.Meter in 'areas\v312fontsize\DLT.V312fontsize.Meter.pas',
   DLT.V312fontsize.Rules in 'areas\v312fontsize\DLT.V312fontsize.Rules.pas',
   DLT.Area.V312fontsize in 'areas\v312fontsize\DLT.Area.V312fontsize.pas',
+  DLT.V313ormui.ComponentNames in 'areas\v313ormui\DLT.V313ormui.ComponentNames.pas',
+  DLT.Area.V313ormui in 'areas\v313ormui\DLT.Area.V313ormui.pas',
   DRagLint.Console.FormatPage in '..\..\src\tools\dl-console\DRagLint.Console.FormatPage.pas',
   DragLint.Plugin.MethodEdit in '..\..\src\delphi-plugin\DragLint.Plugin.MethodEdit.pas',
   DLT.Area.V312applyjson in 'areas\v312applyjson\DLT.Area.V312applyjson.pas',

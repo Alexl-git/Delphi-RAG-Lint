@@ -2758,6 +2758,7 @@ uses
   DRagLint.CLI.RenewHint,  // BuildArgsOfDb: a re-index repeats the options the index was built with
   DRagLint.CLI.Unreadable, // 2.7 LOCK27: a file another program holds becomes a message to the client
   DRagLint.CLI.Wiring,  // ResolvedImpactLevels: draglint/usages walks the resolved callers the usages verb walks (GitHub #14 follow-up)
+  DRagLint.Query.NamedInStrings,
   DRagLint.Query.DfmRefs,  // v167 DATAMOD-1 G1: draglint/usages lists the .dfm bindings the usages verb lists
   DRagLint.LSP.Features,  // linked for its feature units' initialization (RegisterLspFeature); no identifier is referenced
   DRagLint.LSP.UsesOnSave  { KINDS_ON_SAVE: the codeActionKinds initialize advertises } // dl:unit DRagLint.LSP.UsesOnSave accepted -- KINDS_ON_SAVE and UNUSED_UNIT_RULE are the protocol kinds and rule id TUsesOnSave builds for, so they travel with it
@@ -6961,6 +6962,7 @@ begin
     JRaises:= TJSONArray.Create;
     JHandles:= TJSONArray.Create;
     JDfm   := TJSONArray.Create;
+    var JNamed: TJSONArray:= TJSONArray.Create; { 2.13: strings that name the component }
     JImpact:= TJSONArray.Create;
 
     { 1.52 FUSCOPE: bind, settle the scope answered, and widen the store list. }
@@ -7042,6 +7044,8 @@ begin
           for S in Decls do DfmScope:= DfmScope + [St.GetFilePath(S.FileId)];
         for var B: TDfmBinding in DfmBindingsOf((St as TSQLiteSymbolStore).GetConnection, Nm, DfmScope) do  // dl:ok query-in-loop@8bb0 -- REVIEWED 2026-12-05 DATAMOD-1: one call per store of the scope (a handful), each a DIFFERENT database; the refs lookups beside it run per store the same way
           JDfm.AddElement(DfmBindingJson(B));
+        for var Place in NamedInStringsOf((St as TSQLiteSymbolStore).GetConnection, Nm, DfmScope) do
+          JNamed.AddElement(Place.ToJson);
       end;
       { N3WIDE (1.52): 'wide' too, as the CLI verb -- testing 'very-wide' alone made the
         IDE's Wide answer identical to Narrow (DLTester DLT.T4fs6.V152N3wide). }
@@ -7079,6 +7083,7 @@ begin
     Res.AddPair('raises'      , JRaises);
     Res.AddPair('handles'     , JHandles);
     Res.AddPair('dfm_bindings', JDfm   ); { v167 DATAMOD-1 G1 }
+    Res.AddPair(NAMED_IN_STRINGS_KEY, JNamed);
     Res.AddPair('impact'      , JImpact);
     Res.AddPair('databases'   , JDbs   );
     Reply.AddPair('result', Res);

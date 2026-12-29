@@ -150,6 +150,7 @@ begin
   Writeln('                               A component bound from .dfm files (DataSet = dmMain.qryX) adds "dfm bindings: N in M .dfm file(s)" and one row');
   Writeln('                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from');
   Writeln('                               .dfm files -> exit 0 (1.67).');
+  Writeln('                               2.13: strings that name the component (FindComponent(''Page1''), an array of names) follow as "named in a string: N" (JSON kind named-in-string); --calls-only leaves them out.');
   Writeln('                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;');
   Writeln('                               --json prints []), 2 = usage error or a missing/stale --db. See "Exit codes" below.');
   Writeln('                               --json: every row ends with "resolution": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry "path" = the full path of the caller file ("file" stays the bare name), before "resolution"');
@@ -187,6 +188,7 @@ begin
   Writeln('                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access). 2.0: a write to a member reached through this one (Edit1.Font.Size := 9 for Edit1 and Font) is a writer tagged [write-through] (JSON access: write-through) and stays a reader.');
   Writeln('                               dfm_bindings (1.67): the .dfm properties whose value names the component -- bare in its own .dfm (DataSet = qryCust), <module>.<name> from any other .dfm (DataSet = dmMain.qryCust), and for a module instance name every <module>.<component> value; scope symbol (a qualified name or a position) keeps only the declared component''s .dfm. Text: "dfm bindings: N".');
   Writeln('                               --rw (1.67): each declaration block adds "dfm bindings (N):" (JSON dfm_bindings[], totals.dfm_bindings).');
+  Writeln('                               2.13: a component whose name stands in a string of the code (FindComponent(''Page1''), an array of names) adds "named in a string: N" with the places (JSON named_in_strings[]).');
   Writeln('                               With no --db, --in <file> finds the unit''s project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2.');
   Writeln('  drag-lint syntax-count       (--db <file.sqlite> | --in <path>...) [--feature <a,b>|all] [--per-file] [--hits] [--json]');
   Writeln('                               counts syntax features in the tree-sitter parse of each unit -- shapes, not text, so strings');
@@ -438,6 +440,7 @@ begin
   Writeln('                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen');
   Writeln('                               A component bound from .dfm files adds "dfm bindings: N in M .dfm file(s)" and one line per binding (JSON dfm_bindings,');
   Writeln('                               dfm_files); bound only from .dfm files -> exit 0 "(no code callers)" (1.67).');
+  Writeln('                               2.13: the strings that name the component follow as "named in a string: N" (JSON named_in_strings).');
   Writeln('  drag-lint impact             --qname <Foo.Bar> --group <name|x.groupproj|all> [--platform win32|win64] [--config <manifest>] [--depth N] [--format text|json]');
   Writeln('                               2.8: one list of levels for the whole group (--all-projects prints one block for each section); a routine that two indexes hold counts once, on its nearest level; the walk also goes through interfaces and form events');
   Writeln('                               --format json with --group: {group, complete, notice, targets[], indexes[], levels[{depth, callers, units, rows[{name, file, line, indexes[]}]}]}; exit 0 something is reached, 1 nothing, 2 no such group or --db given');
@@ -544,14 +547,14 @@ begin
   Writeln('       further options:');
   Writeln('       --name <TypeName>   the type, when it is not given as the first argument.');
   Writeln('  drag-lint find-unit --name <Symbol> --in <file> [--json] [--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]  - add the declaring unit to uses');
-  Writeln('  drag-lint safe-delete --name <QName> [--json] [--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references');
+  Writeln('  drag-lint safe-delete --name <QName> [--json] [--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references; a component that a string of the code names is refused (2.13)');
   Writeln('  drag-lint change-signature --name <QName[/N]> [--line <L>] (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also ' +
     'declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site, a comment the rewrite would lose (comment-in-list), a use in a branch of a conditional that the index did not read (unread-branch).     Limits: a block comment inside a kept argument moves with it, any other comment inside a rewritten parameter or argument list refuses instead of being dropped; a multi-line call is joined onto its first line; an unresolved reference carrying the routine''s name refuses the plan when it could mean the routine. Overloads: /N is the parameter ' +
     'count; two with the same count are told apart by their types, "Unit.TClass.Run(Integer, string)", or by --line, a line of the heading or the body.  A used unit outside the index is searched in the folders of --project and read: it refuses the plan only when it names the routine; one that is found nowhere is printed as "not seen" (JSON notSeen).');
   Writeln('                               An ambiguous refusal that ends with ''hint: re-index with the platform library'' (also move-member, create-overload): the index was built without the library; run the printed command, then plan again.');
   Writeln('  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json] [--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]  - pull a statement run into a new method');
   Writeln('  drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]  - remove with blocks, proved binding by binding');
-  Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]');
+  Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]   (a component that a string of the code names is no candidate, 2.13)');
   Writeln('  drag-lint compile-check <target.dproj|.pas> [--project <X.dproj>] [--db PATH] [--format json|text]   (no --db: caches only into the project''s unique manifest owner, else reports uncached; no index is required, the compile and report still run; exit 1 iff an Error finding)');
   Writeln('       further options:');
   Writeln('       --qname <path>   the file, when no path is given as the first argument.');
@@ -1610,6 +1613,7 @@ begin
     Writeln('                               A component bound from .dfm files (DataSet = dmMain.qryX) adds "dfm bindings: N in M .dfm file(s)" and one row');
     Writeln('                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from');
     Writeln('                               .dfm files -> exit 0 (1.67).');
+    Writeln('                               2.13: strings that name the component (FindComponent(''Page1''), an array of names) follow as "named in a string: N" (JSON kind named-in-string); --calls-only leaves them out.');
     Writeln('                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;');
     Writeln('                               --json prints []), 2 = usage error or a missing/stale --db. See "Exit codes" below.');
     Writeln('                               --json: every row ends with "resolution": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry "path" = the full path of the caller file ("file" stays the bare name), before "resolution"');
@@ -1689,6 +1693,7 @@ begin
     Writeln('                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access). 2.0: a write to a member reached through this one (Edit1.Font.Size := 9 for Edit1 and Font) is a writer tagged [write-through] (JSON access: write-through) and stays a reader.');
     Writeln('                               dfm_bindings (1.67): the .dfm properties whose value names the component -- bare in its own .dfm (DataSet = qryCust), <module>.<name> from any other .dfm (DataSet = dmMain.qryCust), and for a module instance name every <module>.<component> value; scope symbol (a qualified name or a position) keeps only the declared component''s .dfm. Text: "dfm bindings: N".');
     Writeln('                               --rw (1.67): each declaration block adds "dfm bindings (N):" (JSON dfm_bindings[], totals.dfm_bindings).');
+    Writeln('                               2.13: a component whose name stands in a string of the code (FindComponent(''Page1''), an array of names) adds "named in a string: N" with the places (JSON named_in_strings[]).');
     Writeln('                               With no --db, --in <file> finds the unit''s project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2.');
     Writeln('  drag-lint usages --name <X> [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json]');
     Writeln('       see wiki page: Find-Usages-context');
@@ -2118,6 +2123,7 @@ begin
     Writeln('                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen');
     Writeln('                               A component bound from .dfm files adds "dfm bindings: N in M .dfm file(s)" and one line per binding (JSON dfm_bindings,');
     Writeln('                               dfm_files); bound only from .dfm files -> exit 0 "(no code callers)" (1.67).');
+    Writeln('                               2.13: the strings that name the component follow as "named in a string: N" (JSON named_in_strings).');
     Writeln('  drag-lint impact             --qname <Foo.Bar> --group <name|x.groupproj|all> [--platform win32|win64] [--config <manifest>] [--depth N] [--format text|json]');
     Writeln('                               2.8: one list of levels for the whole group (--all-projects prints one block for each section); a routine that two indexes hold counts once, on its nearest level; the walk also goes through interfaces and form events');
     Writeln('                               --format json with --group: {group, complete, notice, targets[], indexes[], levels[{depth, callers, units, rows[{name, file, line, indexes[]}]}]}; exit 0 something is reached, 1 nothing, 2 no such group or --db given');
@@ -2354,7 +2360,7 @@ begin
   end;
   if pVerb = 'safe-delete' then
   begin
-    Writeln('  drag-lint safe-delete --name <QName> [--json] [--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references');
+    Writeln('  drag-lint safe-delete --name <QName> [--json] [--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references; a component that a string of the code names is refused (2.13)');
     Exit;
   end;
   if pVerb = 'change-signature' then
@@ -2377,7 +2383,7 @@ begin
   end;
   if pVerb = 'find-deadcode' then
   begin
-    Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]');
+    Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]   (a component that a string of the code names is no candidate, 2.13)');
     Exit;
   end;
   if pVerb = 'compile-check' then

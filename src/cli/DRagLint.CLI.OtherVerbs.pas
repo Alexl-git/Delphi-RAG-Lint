@@ -510,6 +510,7 @@ uses
   , DRagLint.Context.Bundler
   , DRagLint.Refactor.Rename
   , DRagLint.Refactor.RenameProof
+  , DRagLint.Query.NamedInStrings
   , DRagLint.Refactor.TextEdit
   , DRagLint.Refactor.MultiProjectRename { a naming fix on a unit several project DBs own (lint --fix) }
   , DRagLint.Refactor.DocStub
@@ -3123,6 +3124,7 @@ begin
   if not RoOk then Exit(2);
   Edits:= nil;
   Reason:= NamesakeRefusal(Store, AArgs.Name, Store.FindSymbolsByQualifiedName(AArgs.Name)); { 2.9 WRITEPATH29 }
+  if Reason = '' then Reason:= NamedInStringRefusal(Store, AArgs.Name); { 2.13: FindComponent('Name') needs the component }
   if Reason = '' then Edits:= TSafeDeleteRefactoring.Build(Store, AArgs.Name, Reason);
   { 2.1 F01: --preview-json -- the plan WriteFixerEdits would write, or the refusal }
   if AArgs.PreviewJson then

@@ -18,6 +18,9 @@ TFoo.Bar` silently returns 0 rows; `--name Bar` returns the call sites.
 Several `--db` give ONE answer: `--json` is a single array holding every
 database's rows, and the text form ends with one `N caller(s)` total.
 
+Strings that name a form component (`FindComponent('PageOne')`) are listed after the code rows (2.13): see
+[components named in a string](component-names).
+
 ## Address sites
 
 A routine can be named without being called: `P := Handler`, `Q := @Handler`, `R.Attach(Handler)`. Such a site takes the

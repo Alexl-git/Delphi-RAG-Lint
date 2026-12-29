@@ -21,6 +21,9 @@ folders) is refused with both paths, exit code 2, and nothing is written.
 A routine of a unit that links an object file (`{$L name.obj}`, `{$LINK name.obj}`) is refused too (2.11): the object
 file may call it by its name, and the index does not see that.
 
+A form component whose name stands in a string of the code (`FindComponent('PageOne')`, an array of names) is refused too (2.13), with
+the places. See [components named in a string](component-names).
+
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Refactor > Safe Delete Symbol... with the caret on the symbol to delete.
 The dialog opens with the qualified name of the symbol at the caret. Preview shows the lines that would be deleted, or the refusal

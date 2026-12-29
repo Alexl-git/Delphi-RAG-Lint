@@ -2279,6 +2279,7 @@ Described in:
 * [Rules from the UI guidelines for Windows (nineteen rules)](../../docs/wiki/ui-guideline-rules.md)
 * [Captions, shortcuts, dialogs and messages by the UI guidelines (eleven rules)](../../docs/wiki/ui-wording-layout.md)
 * [Fonts too small to read or not on this PC (four rules)](../../docs/wiki/font-sizes.md)
+* [Components named in a string](../../docs/wiki/component-names.md)
 
 ### lint-project
 
@@ -3820,6 +3821,7 @@ Described in:
 * [References for declaration positions](../../docs/wiki/index-declaration-refs.md)
 * [Per-host bindings for refs in a shared include](../../docs/wiki/inc-indexing.md)
 * [Library bindings for bare reads, paren-less calls and function-result receivers](../../docs/wiki/library-first-resolve.md)
+* [Components named in a string](../../docs/wiki/component-names.md)
 
 ### uses-audit
 

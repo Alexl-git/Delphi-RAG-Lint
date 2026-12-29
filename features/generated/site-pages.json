@@ -560,8 +560,8 @@
     "version": "2.7.0"
   },
   "features/find-dead-code.md": {
-    "hash": "a2670d52aaf8b2a30fb7fe0fb1f5350eb80fe49f523f9f53afe4ab0463a02579",
-    "version": "2.10.0"
+    "hash": "255cba74a7e26371a0f2504508202ae6e42efbcfb7e40cadd72031720abced7c",
+    "version": "2.12.0"
   },
   "features/find-undocumented-public.md": {
     "hash": "bb70c9ea19386e3967570bffabcf1b9201cf88b89ac9c38f77d3d558962daec6",
@@ -1064,8 +1064,8 @@
     "version": "2.6.0"
   },
   "features/query-find-callers.md": {
-    "hash": "139ec2bbc7a4fffaf37a1fa706fc714fbd0462361b598f5d98acfa207096ee8f",
-    "version": "2.11.0"
+    "hash": "e46282d40200e061450f6ef7b860c059825ef24a1994106d4f3572bb36c62372",
+    "version": "2.12.0"
   },
   "features/query-kind-all.md": {
     "hash": "af58a21bf2459eec0ff2af262457e2db705bde2f84928da93f74802b8f35e557",
@@ -1308,7 +1308,7 @@
     "version": "2.12.0"
   },
   "features/safe-delete.md": {
-    "hash": "196e7e8761cd2263fc9a5e984e028f31ec3d96f2d5ee9653663d38234fbf32ce",
+    "hash": "df8e55cbe67da8595b5d57af45e8009242cefef1c60e78bfead2c3c3b1eb5769",
     "version": "2.12.0"
   },
   "features/sbom.md": {
@@ -1512,8 +1512,8 @@
     "version": "2.12.0"
   },
   "features/usages.md": {
-    "hash": "2ea19ad313622e87ed5cdc945e2b7109ff1d1f9844f0f7403cafb24760f4ec33",
-    "version": "2.7.0"
+    "hash": "ef2df27cdb512a87bd3719625028c6133ec657c4f2196dd251f91da8d842c636",
+    "version": "2.12.0"
   },
   "features/uses-audit-interface-impl-moves-unused-this-unit.md": {
     "hash": "08c29de707da27d5a22bcdbaa7c8a025e52a055c83dcd4c2f26dc88bb2ab9647",
@@ -2007,6 +2007,10 @@
     "hash": "a75c1da0f9ed14a1deb9b8b2744d1bca775789c5d400167e7b4d11b1f9e0efea",
     "version": "2.12.0"
   },
+  "features/v313-component-names.md": {
+    "hash": "c26db470270b9ad9345989f87a3df8a9f5ec9f116b89fa3c1ffd6b3266aebff5",
+    "version": "2.12.0"
+  },
   "features/verify-before-write.md": {
     "hash": "fd6a36a80958da078f11ff6a9a4389bc619a90c5357e6982097208a73f00ddde",
     "version": "2.11.0"
@@ -2032,8 +2036,8 @@
     "version": "2.10.0"
   },
   "features/wiki.md": {
-    "hash": "706603bdab06276d342bf266de323ed8eda9503de9a3c716465b1e788d2f7c6e",
-    "version": "2.11.0"
+    "hash": "20a060c4a2102f0e48b3c4df7df90d3330dce597454fecd21c0db880daf96e13",
+    "version": "2.12.0"
   },
   "features/wikigen-gen-wiki.md": {
     "hash": "3cad290fd9700434bb9ebe3393ba7bf2a4d0e35d8b9fc9135251d9695ca04d52",

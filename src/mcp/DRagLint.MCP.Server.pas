@@ -625,6 +625,7 @@ uses
   Winapi.Windows
   , DRagLint.Index.LibraryOracle { 1.69 CTXLIB1: get_context_bundle binds the served libraries by default }
   , DRagLint.Query.CopyShadow { 1.67 COND-READ: find_symbol / find_usages drop a library row of a copied unit }
+  , DRagLint.Query.NamedInStrings
   , DRagLint.Query.DfmRefs { 2.7 MCPCLI27: find_callers lists the .dfm bindings }
   , FireDAC.Comp.Client
   , DRagLint.Query.ProjectNotes { 1.67 COND-DOC: get_symbol_doc lists every build's notes + the divergence line }
@@ -1586,8 +1587,10 @@ begin
   var DeclFiles: TArray<string>:= nil;
   for var Decl: TSymbol in FStore.FindSymbolsByExactName(AName) do DeclFiles:= DeclFiles + [FStore.GetFilePath(Decl.FileId)];
   if Length(DeclFiles) > 0 then Rows:= Rows + DfmBindingsOf(Conn, AName, DeclFiles);
+  if Length(DeclFiles) > 0 then
+    for var Row in NamedInStringsText(NamedInStringsOf(Conn, AName, DeclFiles), '') do Result:= Result + sLineBreak + Row;
   if Length(Rows) = 0 then Exit;
-  Result:= sLineBreak + 'dfm bindings (not calls):';
+  Result:= Result + sLineBreak + 'dfm bindings (not calls):';
   for var B: TDfmBinding in Rows do Result:= Result + sLineBreak + '  ' + DfmBindingText(B);  // dl:ok concat-in-loop@9462 -- REVIEWED 2026-12-24 MCPCLI27: a handful of .dfm bindings of one name
 end;
 
