@@ -59,7 +59,7 @@ Measured on 22 public code bases, the first and the third rule on eight more bec
 | `index-check-admits-count` | 15 in 9 code bases | all | 15 |
 | `buffer-length-in-bytes` | 102 in 8 code bases | 22 in 7 | 22 |
 | `move-one-element-too-many` | 19 in 4 code bases | all | 19 |
-| `character-of-empty-string` | 130 in 15 code bases | 32 in 15 | 18 |
+| `character-of-empty-string` | 132 in 15 code bases | 34 in 15 | 19 |
 | `unsigned-loop-wraps-at-zero` | 24 in 8 code bases | 23 in 7 | 9 |
 
 A rule is on by default from 80 % right findings. Two of the three have fewer than 20 places in all this code; every one of them was read.

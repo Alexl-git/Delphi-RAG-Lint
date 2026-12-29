@@ -69,7 +69,7 @@ begin
   if TRegEx.IsMatch(AUnit.Low(AArg), '\b(?:div|shr)\b|/') then Exit;
   var LTop: TTSNode:= V210Unwrap(AArg);
   { the SizeOf inside another call is the business of that call }
-  if (LTop.NodeType = V210_CALL) and (AUnit.Low(LTop.ChildByField(V210_F_ENTITY)) <> F_SIZEOF) then Exit;
+  if (LTop.NodeType = V210_CALL) and not MatchStr(AUnit.Low(LTop.ChildByField(V210_F_ENTITY)), [F_SIZEOF, 'pred']) then Exit;
   for var LCall: TTSNode in NodesOf(AArg, V210_CALL) do
     if (AUnit.Low(LCall.ChildByField(V210_F_ENTITY)) = F_SIZEOF) and (Length(V210Args(LCall)) = 1) and
       (AUnit.Low(V210Unwrap(V210Args(LCall)[0])) = AName) then Exit(True);

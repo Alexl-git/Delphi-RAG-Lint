@@ -56,6 +56,14 @@ begin
   Writeln(Buf);
 end;
 
+procedure WithPred(H: HWND);
+var
+  Buf: array[0..255] of Char;
+begin
+  GetWindowText(H, PChar(@Buf), Pred(SizeOf(Buf))); // HIT
+  Writeln(Buf);
+end;
+
 { the number of characters }
 function RightLength: string;
 var
