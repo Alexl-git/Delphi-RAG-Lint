@@ -37,6 +37,8 @@ for ($n = 0; $n -lt $lines.Count; $n++) {
 # alone missed PrintHelp's lines and misreported --force32 / --size-guard-mb as undocumented (W6-Q, 2026-10-23).
 if ($HelpFromExe) { $help = (& $Exe --help 2>&1 | Out-String) } else {
   $help = [IO.File]::ReadAllText((Resolve-Path $HelpText).Path)
+  # 2.11: VerbOptions, the last function, lists what each verb accepts for the message about an unknown option; --help never prints it.
+  $vo = $help.LastIndexOf('function VerbOptions('); if ($vo -ge 0) { $help = $help.Substring(0, $vo) }
   $ph = -1
   for ($n = 0; $n -lt $lines.Count; $n++) {
     if ($ph -lt 0) { if ($lines[$n] -match '^procedure PrintHelp\s*;') { $ph = $n } }
