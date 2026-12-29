@@ -55,15 +55,15 @@ begin
     begin
       Inc(Place);
       while (Place <= pWritten.Length) and CharInSet(pWritten[Place], ['0'..'9']) do Inc(Place);
-      Result:= Result + Char(StrToIntDef(Copy(pWritten, Start + 1, Place - Start - 1), Ord('?')));
+      Result:= Result + Char(StrToIntDef(Copy(pWritten, Start + 1, Place - Start - 1), Ord('?')));  // dl:ok concat-in-loop@d096 -- REVIEWED 2026-12-29 IDELOOK312: the few letters of one font name
     end
     else if pWritten[Place] = QUOTE then
     begin
       Place:= PosEx(QUOTE, pWritten, Start + 1);
       if Place = 0 then Exit;
-      Result:= Result + Copy(pWritten, Start + 1, Place - Start - 1);
+      Result:= Result + Copy(pWritten, Start + 1, Place - Start - 1);  // dl:ok concat-in-loop@f5ff -- REVIEWED 2026-12-29 IDELOOK312: the few letters of one font name
       Inc(Place);
-      if (Place <= pWritten.Length) and (pWritten[Place] = QUOTE) then Result:= Result + QUOTE; { a doubled quote: the next round reads what follows }
+      if (Place <= pWritten.Length) and (pWritten[Place] = QUOTE) then Result:= Result + QUOTE; { a doubled quote: the next round reads what follows }  // dl:ok concat-in-loop@70df -- REVIEWED 2026-12-29 IDELOOK312: the few letters of one font name
     end
     else Exit;
   end;
@@ -84,7 +84,7 @@ begin
       if IsGarbledFontName(Name) then Continue;
       var Here:= LookAtFont(pLookup, Name);
       if Here.State <> fstMissing then Continue;
-      Result:= Result + (if Result = '' then '' else ', ') + Name + (if Here.DrawnWith = '' then '' else ' (drawn with ' + Here.DrawnWith + ')');
+      Result:= Result + (if Result = '' then '' else ', ') + Name + (if Here.DrawnWith = '' then '' else ' (drawn with ' + Here.DrawnWith + ')');  // dl:ok concat-in-loop@a275 -- REVIEWED 2026-12-29 IDELOOK312: at most a few font names
     end;
   finally
     Seen.Free;
