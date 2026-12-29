@@ -35,6 +35,11 @@ type
 /// <returns>The answer. The one place that decides it: font-report, Form Check and the lint rule use it.</returns>
 function LookAtFont(const pLookup: TFontLookup; const pName: string): TFontOnThisPC;
 
+/// <summary>Is a font name a Chinese or Japanese one whose bytes were read as Latin letters?</summary>
+/// <param name="pName">The name.</param>
+/// <returns>True when at least every third character is one that such a reading leaves behind; nobody can tell the font from it.</returns>
+function IsGarbledFontName(const pName: string): Boolean;
+
 /// <summary>Finds an installed font whose name goes on where another name stops, or differs only in case and spaces.</summary>
 /// <param name="pName">The name of a font that is not here, such as Segoe UI Variable.</param>
 /// <returns>The shortest such name (Segoe UI Variable Text), '' when there is none.</returns>
@@ -48,6 +53,7 @@ implementation
 
 uses
   System.SysUtils
+, System.Math
 , System.Classes
 , System.Win.Registry
 , System.Generics.Collections
@@ -58,6 +64,10 @@ const
   { the name the VCL replaces with its own font before it asks Windows (Vcl.Graphics) }
   VCL_DEFAULT = 'Default';
   VCL_DEFAULT_FONT = 'Tahoma';
+  { Latin letters with a sign, and the signs of the Windows code page: what is left of double-byte letters read one by one }
+  ODD_FIRST = $80;
+  ODD_LAST = $2122;
+  ODD_SHARE = 3;
   SUBSTITUTES_KEY = 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\FontSubstitutes';
 
 type
@@ -129,6 +139,15 @@ begin
     DeleteObject(Font);
     DeleteDC(DC);
   end;
+end;
+
+function IsGarbledFontName(const pName: string): Boolean;
+begin
+  var Odd:= 0;
+  for var Letter in pName do
+    if InRange(Ord(Letter), ODD_FIRST, ODD_LAST) then
+      Inc(Odd);
+  Result:= (Odd > 0) and (Odd * ODD_SHARE >= pName.Length);
 end;
 
 function LookAtFont(const pLookup: TFontLookup; const pName: string): TFontOnThisPC;

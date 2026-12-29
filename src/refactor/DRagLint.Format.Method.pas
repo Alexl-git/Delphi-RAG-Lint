@@ -339,7 +339,7 @@ begin
   Result.FileName:= pRequest.FileName;
   var Exe:= if pRequest.Formatter <> '' then pRequest.Formatter else BundledMethodFormatter;
   if not TFile.Exists(Exe) then
-    raise EFormatMethod.CreateFmt('the formatter for methods is not there: %s. It comes with drag-lint; install drag-lint again or copy the folder %s beside drag-lint.exe.', [Exe, FORMATTER_FOLDER]);
+    raise EFormatMethod.CreateFmt('The formatter for methods is not there: %s. It comes with drag-lint; install drag-lint again or copy the folder %s beside drag-lint.exe.', [Exe, FORMATTER_FOLDER]);
   Result.OldBytes:= TSourceFile.ReadAllBytes(pRequest.FileName);
   var ExitCode:= RunFormatter(Exe, ArgumentsOf(pRequest, TPath.Combine(ExtractFilePath(Exe), DEFAULTS_FILE)), Answer, Errors);
   if ExitCode = EXIT_NO_GRAMMAR then

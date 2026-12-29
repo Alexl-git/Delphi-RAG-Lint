@@ -173,6 +173,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Test runner: `battery.bat stop` ends a run with its engines; the first line of a red names test, expected, got and file; a file with the reds only.
 - The window drivers of the rule editor and the SDK self tests are Delphi tests; no test needs PowerShell for its own work.
 
+### RAD Studio
+
+- Opening a form that names a font this PC does not have writes one line in the message view, with the font Windows draws instead.
+- The definition link of a hover card works in an open file that is in no index.
+- The AI page of the options has no empty gaps at 150 and 200 % scaling; the parameter grid of Change Signature shows whole titles and parameters and follows the window.
+
 ### Read this first
 - **Thirteen more rules of pure style are off by default:** `with-statement`, `explicit-default-property-reference`, `uses-global-census`,
   `index-loop-to-for-in`, `negated-condition-with-else`, `consecutive-declaration-section`, `redundant-parentheses`, `pos-for-contains`,
