@@ -52,6 +52,8 @@ type
     FTabs: TChartTabs;
     FLaunchedBundle: string;  { the bundle on the host's command line }
     FShownPage: string;  { the page the host loaded last; back / forward may land on a chart no tab holds any more }
+    FPageReady: Boolean;  { the page that is waited for has said ready and the viewer has not said loaded yet }
+    FHeld: TArray<TChartEvent>;  { its clicks until then: ShownPage is still the page before it }
     FUnshown: TStringList;  { the page of every bundle given since the last launch, until the host docks }
     FOnFindHost: TFunc<string>;
     FOnBrowse: TChartTextProc;
@@ -148,6 +150,8 @@ uses
 const
   LAUNCH_DELAY_MS = 50;
   PAGE_WAIT_MS = 20000;  { more than the time the viewer has to dock; a chart needs 1 to 3 s, also on a busy machine }
+  { the events whose handler asks for ShownPage or belongs to the page they come from }
+  CLICKS_IN_A_PAGE = [cekOpen, cekRecentre, cekCodeMap, cekReplaceFonts, cekChooseFont, cekRealignForms];
   OFFER_GAP = 6;
   OFFER_BUTTON_W = 130;
   OFFER_BUTTON_H = 26;
@@ -225,6 +229,8 @@ end;
 
 procedure TChartView.StopWaiting;
 begin
+  FPageReady:= False;
+  FHeld:= nil;
   FWait.Enabled:= False;
   if not FOffer.Visible then Exit;
   FOffer.Visible:= False;
@@ -423,6 +429,11 @@ procedure TChartView.HandleChartEvent(Sender: TObject; const pEvent: TChartEvent
 var
   B: string;
 begin
+  if FPageReady and (pEvent.Kind in CLICKS_IN_A_PAGE) then
+  begin
+    FHeld:= FHeld + [pEvent];
+    Exit;
+  end;
   case pEvent.Kind of
     cekNone, cekAttached: ;  { nothing to show }
     cekOpen:
@@ -448,17 +459,23 @@ begin
         if B <> '' then NavigateTo(B) else PostTabs;
       end;
     cekReady:
-      PostTabs;  { the page's listener is up: draw the strip }
+      begin
+        FPageReady:= FWait.Enabled or FOffer.Visible;  { back / forward is not waited for }
+        PostTabs;  { the page's listener is up: draw the strip }
+      end;
     cekLoaded:
       begin
+        var Held: TArray<TChartEvent>:= FHeld;
         StopWaiting;
         FUnshown.Clear;
         Log('loaded ' + pEvent.Text);
         if FTabs.ActivateByUrl(pEvent.Text) then PostTabs;  { back / forward may land on another tab's chart }
         SetShownPage(FileUrlToPath(pEvent.Text));
+        for var Click: TChartEvent in Held do HandleChartEvent(Sender, Click);
       end;
     cekNavFail:
       begin
+        StopWaiting;
         FUnshown.Clear;  { the viewer lives, but this page does not load: say so, a later end of the viewer must not open it }
         Log(Format('navigation failed (status %d): %s', [pEvent.Status, pEvent.Text]));
         Offer(Format('The chart page did not load (status %d).', [pEvent.Status]));

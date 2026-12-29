@@ -3371,6 +3371,7 @@ begin
   EdgeCensus:= TakeEdgeCensus(if APrimaryDb <> '' then APrimaryDb else AArgs.DbPath);
   var EdgesInJson: Boolean:= AArgs.AsJson or SameText(AArgs.Format, 'json');
   var HasIndex: Boolean:= (APrimaryDb <> '') or (AArgs.DbPath <> ''); { MSG312: without one there is nothing to count }
+  if SameText(AArgs.Command, 'lint') and HasLintSettingsFile and not EdgesInJson and not AArgs.Quiet then Writeln(ErrOutput, 'lint: ' + LintSettingsLine); { 2.13 }
   if (HasIndex or EdgeCensus.InPlay) and not EdgesInJson then Writeln(ErrOutput, EdgeCensus.Line);
   { 0-: SCOPE THE WALK. A directory walk reaches files no project compiles --
     measured on ORM3 CLIENT as 84 of 284, 30%, including `Blueprint4 - Copy.pas`

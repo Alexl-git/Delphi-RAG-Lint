@@ -74,11 +74,25 @@ type
 /// <remarks>Reads up to four small files and asks for each folder once. Never raises.</remarks>
 function ReadLegacyOptions(const pProgramFile: string): TLegacyOptions;
 
+/// <summary>The unit aliases of a .dproj: every DCC_UnitAlias of the file, then those Delphi's own build files add for Windows.</summary>
+/// <param name="pContent">The text of the .dproj.</param>
+/// <returns>Name in lower case and the unit meant, in the order of the file. A name of the file replaces the one Delphi adds. A name
+/// that two configurations give different units occurs once per unit: which one counts is not known here.</returns>
+/// <remarks>Conditions are not evaluated. An entry with a $(NAME) is left out.</remarks>
+function DprojUnitAliases(const pContent: string): TArray<TPair<string, string>>;
+
+/// <summary>The unit aliases of the project of a program or package file, as the index stores them.</summary>
+/// <param name="pProgramFile">A .dpr or .dpk.</param>
+/// <param name="pAliases">'name=unit' in lower case: from the .dproj beside it, else from the .cfg and .dof; nil without one.</param>
+/// <returns>False when the program or its .dproj cannot be read now: nothing is known then, and pAliases is nil.</returns>
+function ReadProjectAliases(const pProgramFile: string; out pAliases: TArray<string>): Boolean;
+
 implementation
 
 uses
   System.Classes,
   System.IOUtils,
+  System.RegularExpressions,
   System.StrUtils,
   System.SysUtils,
   System.Win.Registry,
@@ -94,6 +108,9 @@ const
   DOF_COMPILER   = 'compiler';
   DOF_VERSION    = 'fileversion';
   BORLAND_KEY    = '\Software\Borland\Delphi\';
+  { CodeGear.Common.Targets of Delphi 13: property UnitAliases, appended to the DCC_UnitAlias of every project }
+  DELPHI_ALIASES = 'Generics.Collections=System.Generics.Collections;Generics.Defaults=System.Generics.Defaults;' +
+    'WinTypes=Winapi.Windows;WinProcs=Winapi.Windows;DbiTypes=BDE;DbiProcs=BDE;DbiErrs=BDE';
 
 type
   { What one file says, in its own words. }
@@ -365,6 +382,57 @@ begin
     if not (HasCfg and HasDof and (Source.FileName = DofTexts.FileName)) then AddDefines(Result.Defines, Source.Defines);
   end;
   WriteNotes(Result, if HasCfg then DofTexts else Default(TOptionTexts));
+end;
+
+function DprojUnitAliases(const pContent: string): TArray<TPair<string, string>>;
+var
+  Found: TArray<TPair<string, string>>;
+
+  function Has(const pName, pTarget: string): Boolean;
+  begin
+    Result:= False;
+    for var Alias: TPair<string, string> in Found do
+      Result:= Result or ((Alias.Key = pName) and ((pTarget = '') or SameText(Alias.Value, pTarget)));
+  end;
+
+  procedure Take(const pList: string; pIsDelphis: Boolean);
+  begin
+    for var Item: string in ItemsOf(pList, [LIST_END]) do
+    begin
+      var Sign: Integer:= Item.IndexOf('=');
+      if (Sign <= 0) or Item.Contains(MACRO_OPEN) then Continue;
+      var Name: string:= LowerCase(Trim(Item.Substring(0, Sign)));
+      var Target: string:= Trim(Item.Substring(Sign + 1));
+      if (Target <> '') and not Has(Name, if pIsDelphis then '' else Target) then
+        Found:= Found + [TPair<string, string>.Create(Name, Target)];
+    end;
+  end;
+
+begin
+  Found:= nil;
+  if pContent.Contains('DCC_UnitAlias') then // a library has thousands of projects without one
+    for var Setting: TMatch in TRegEx.Matches(pContent, '<DCC_UnitAlias\b[^>]*>([^<]*)</DCC_UnitAlias>', [roIgnoreCase]) do
+      Take(Setting.Groups[1].Value, False);
+  Take(DELPHI_ALIASES, True);
+  Result:= Found;
+end;
+
+function ReadProjectAliases(const pProgramFile: string; out pAliases: TArray<string>): Boolean;
+begin
+  pAliases:= nil;
+  if not TFile.Exists(pProgramFile) then Exit(False);
+  var Pairs: TArray<TPair<string, string>>:= nil;
+  var Dproj: string:= ChangeFileExt(pProgramFile, '.dproj');
+  if TFile.Exists(Dproj) then
+    try
+      Pairs:= DprojUnitAliases(TSourceFile.ReadAllText(Dproj));
+    except
+      on Exception do Exit(False); // dl:ok catch-all-not-handled -- REVIEWED 2026-12-29 INDEX313UQ: a .dproj another program holds; the caller keeps what it knows
+    end
+  else
+    Pairs:= ReadLegacyOptions(pProgramFile).Aliases;
+  for var Alias: TPair<string, string> in Pairs do pAliases:= pAliases + [Alias.Key + '=' + LowerCase(Alias.Value)];
+  Result:= True;
 end;
 
 { TLegacyOptions }

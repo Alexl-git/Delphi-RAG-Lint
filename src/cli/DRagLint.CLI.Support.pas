@@ -1105,7 +1105,7 @@ begin
       profile of the same name wins, as for the compliance profiles }
     if not Result.ApplyHouseProfile(HouseProfilesPath(AArgs), Profile) then
       raise EUnknownProfile.Create(Result.UnknownProfileText(Profile, ProfileSource, HouseProfilesPath(AArgs)));
-  NoteLintSettings(Path, Profile, ProfileSource);
+  NoteLintSettings(Path, Profile, ProfileSource, AArgs.ProjectPath, AArgs.DbPath);
   if AArgs.Disable <> '' then Result.AddDisabled(AArgs.Disable.Split([',', ' ', ';']));
   if AArgs.Enable  <> '' then Result.AddEnabled (AArgs.Enable .Split([',', ' ', ';']));
   { --fix-rule names its rule as --enable does: a rule that is off by default would have no finding to fix. A disabled one stays silent. }

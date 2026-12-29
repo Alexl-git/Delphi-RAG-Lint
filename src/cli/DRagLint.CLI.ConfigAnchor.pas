@@ -138,10 +138,16 @@ function ConfigOfWorkingFolder(const pProject, pDbPath: string): string;
 /// <param name="pPath">The settings file, or ''.</param>
 /// <param name="pProfile">The profile, or ''.</param>
 /// <param name="pProfileSource">Where the profile was named, for the user.</param>
-procedure NoteLintSettings(const pPath, pProfile, pProfileSource: string);
+/// <param name="pProject">--project value, or ''.</param>
+/// <param name="pDbPath">The index of the run, or ''; it names the project when pProject is ''.</param>
+procedure NoteLintSettings(const pPath, pProfile, pProfileSource, pProject, pDbPath: string);
+
+/// <summary>True when the last LoadLintConfig took a settings file.</summary>
+/// <returns>False for the default rules.</returns>
+function HasLintSettingsFile: Boolean;
 
 /// <summary>Which lint settings the last LoadLintConfig took: the file or the default rules, the profile and who named it, and a settings
-/// file of the working folder that was left aside.</summary>
+/// file of the working folder that was left aside. 2.13: a file that stands in a folder above the project says so.</summary>
 /// <returns>One line, such as 'settings: C:\App\drag-lint-lint.json, profile strict (--profile)'.</returns>
 function LintSettingsLine: string;
 
@@ -169,6 +175,7 @@ var
   GNoted      : Boolean;
   { What LintSettingsLine tells. }
   GSettings   : string;
+  GHasFile    : Boolean;
   GLeftAside  : string;
 
 { The one indexed project source named pTag; '' when there is none, or when the candidates sit in
@@ -272,9 +279,27 @@ begin
   Result:= '';
 end;
 
-procedure NoteLintSettings(const pPath, pProfile, pProfileSource: string);
+{ A settings file of a folder above the project is one that other projects share. }
+function AboveProject(const pPath, pProject, pDbPath: string): Boolean;
 begin
+  var ProjectFile: string:= if pProject <> '' then TPath.GetFullPath(pProject) else IndexedProjectFile(pDbPath);
+  if (pPath = '') or (ProjectFile = '') then Exit(False);
+  var Folder: string:= ExtractFilePath(TPath.GetFullPath(pPath));
+  if SameText(ExtractFileName(ExcludeTrailingPathDelimiter(Folder)), '_D-RAG') then Folder:= ExtractFilePath(ExcludeTrailingPathDelimiter(Folder));
+  var ProjectFolder: string:= ExtractFilePath(ProjectFile);
+  Result:= not SameText(Folder, ProjectFolder) and StartsText(Folder, ProjectFolder);
+end;
+
+function HasLintSettingsFile: Boolean;
+begin
+  Result:= GHasFile;
+end;
+
+procedure NoteLintSettings(const pPath, pProfile, pProfileSource, pProject, pDbPath: string);
+begin
+  GHasFile:= pPath <> '';
   GSettings:= 'settings: ' + (if pPath = '' then 'the default rules, the project has no ' + LINT_CONFIG_FILE else TPath.GetFullPath(pPath));
+  if AboveProject(pPath, pProject, pDbPath) then GSettings:= GSettings + ' (of a folder above the project)';
   if pProfile <> '' then GSettings:= GSettings + Format(', profile %s (%s)', [pProfile, pProfileSource]);
 end;
 
