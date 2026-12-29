@@ -121,6 +121,8 @@ const
   COMPILER_DELPHI_13 = 37;
   DEFAULT_PPI = 96;
   CHECK_BOX = 13;
+  { a frame of 1 pixel and 4 beside the text }
+  BANNER_EDGE = 5;
   CHECK_GAP = 3;
   BUTTON_WRAP = 2;  // measured on 270 captions: with a theme a TButton breaks its lines 2 pixels before its margins; 4 without
   STATIC_TEXT_BORDERS = 4;  // TCustomStaticText.AdjustBounds: 4 * SM_CXBORDER
@@ -281,6 +283,12 @@ begin
   Result:= pObj.Facts.TextPadding;
   if (pObj.Facts.Role = vrCheck) and SameText(pObj.Text('Alignment'), 'taLeftJustify') then
     Result:= TRect.Create(Max(0, Result.Left - CHECK_BOX - CHECK_GAP), Result.Top, CHECK_BOX, Result.Bottom);
+  { the group boxes of Raize; the styles gsStandard and gsFlat keep the padding of the class }
+  if pObj.Facts.Role = vrGroup then
+    case IndexText(pObj.Text('GroupStyle'), ['gsTopLine', 'gsUnderline', 'gsBanner']) of
+      0, 1: Result.Left:= 0;
+      2: Result:= TRect.Create(BANNER_EDGE, Result.Top, BANNER_EDGE, Result.Bottom);
+    end;
 end;
 
 { The size an AutoSize control takes; the right edge stays when the text is set to the right. }

@@ -324,7 +324,7 @@
     "version": "2.9.0"
   },
   "features/data-modules.md": {
-    "hash": "9e8fbc62936b4706de1613397ce452897dcbda52708d55a707a4939911ea527d",
+    "hash": "1b562dbd507993ebebe68f1f234026dd37aad9a00e7d3b06f0af1c3c89aa80cc",
     "version": "2.11.0"
   },
   "features/data-shape-rules.md": {
@@ -1952,7 +1952,7 @@
     "version": "2.10.0"
   },
   "features/v300-visual-cut.md": {
-    "hash": "d56ee82f15c5bccbdef57f352fb7a4273547dff1ac8b6d463145c9fbf1af96d1",
+    "hash": "0aac4e8569236ab91d164f3ca2c5acf9c39432f99e3eaf296d53f7c649f689e4",
     "version": "2.11.0"
   },
   "features/v300-visual-ideas.md": {

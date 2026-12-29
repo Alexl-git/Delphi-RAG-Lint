@@ -165,20 +165,21 @@ const
   DEFAULT_PIXELS = '96';
   SELF_NAME = 'Self';
   { the classes whose text was compared with the drawn control; TDBCheckBox and TDBRadioGroup leave the drawing to the same ancestor as TCheckBox and TRadioGroup }
-  MEASURED: array[0..14] of string = ('TLabel', 'TStaticText', 'TButton', 'TBitBtn', 'TSpeedButton', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TRadioGroup',
+  MEASURED: array[0..17] of string = ('TLabel', 'TStaticText', 'TButton', 'TBitBtn', 'TSpeedButton', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TRadioGroup',
+    'TRzGroupBox', 'TRzRadioGroup', 'TRzDBRadioGroup',
     'TDBCheckBox', 'TDBRadioGroup', 'TcxLabel', 'TcxButton', 'TcxCheckBox', 'TcxGroupBox');
   { what decides the text, its font and its room }
-  DECIDING: array[0..12] of string = ('Caption', 'Width', 'Height', 'Align', 'AutoSize', 'WordWrap', 'Alignment', 'Layout', 'ParentFont',
-    'Font.', 'Style.', 'Properties.', 'ShowAccelChar');
+  DECIDING: array[0..15] of string = ('Caption', 'Width', 'Height', 'Align', 'AutoSize', 'WordWrap', 'Alignment', 'Layout', 'ParentFont',
+    'Font.', 'Style.', 'Properties.', 'ShowAccelChar', 'GroupStyle', 'ShowCheckBox', 'CaptionFont.');
   SQL_WRITES = 'SELECT f.path, COALESCE(r.receiver_text, ''''), LOWER(r.name_text) FROM refs r JOIN files f ON f.id = r.file_id ' +
     'WHERE COALESCE(r.receiver_text, '''') <> '''' AND ' +
     '(((r.kind = ''write'' OR r.access_mode = ''write'') AND LOWER(r.name_text) IN (''caption'', ''text'', ''width'', ''height'', ''boundsrect'', ' +
     '''align'', ''autosize'', ''wordwrap'', ''font'', ''style'', ''parentfont'', ''name'', ''size'', ''action'', ''properties'', ''stylecontroller'', ' +
-    '''visible'', ''left'', ''top'', ''parent'', ''anchors'')) ' +
+    '''visible'', ''left'', ''top'', ''parent'', ''anchors'', ''groupstyle'', ''showcheckbox'')) ' +
     'OR LOWER(r.name_text) IN (''setbounds'', ''settextbuf'', ''assign'', ''show'', ''hide'', ''bringtofront'', ''sendtoback''))';
   { what a write of a property or a call of a method changes; every other name of SQL_WRITES is about the font }
   TEXT_NAMES: array[0..3] of string = ('caption', 'text', 'action', 'settextbuf');
-  SIZE_NAMES: array[0..6] of string = ('width', 'height', 'boundsrect', 'align', 'autosize', 'wordwrap', 'setbounds');
+  SIZE_NAMES: array[0..8] of string = ('width', 'height', 'boundsrect', 'align', 'autosize', 'wordwrap', 'setbounds', 'groupstyle', 'showcheckbox');
   PLACE_NAMES: array[0..5] of string = ('left', 'top', 'parent', 'anchors', 'bringtofront', 'sendtoback');
   SHOWN_NAMES: array[0..2] of string = ('visible', 'show', 'hide');
   FONT_PART = 'font';

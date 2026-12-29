@@ -9,6 +9,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **A setting that prevents the wrong rows of the BDE:** with `MAXBUFSIZE` larger than the largest BLOB no BDE program read wrong rows any more while another one wrote; a larger `SHAREDMEMSIZE` does not help. Measured values: `docs\wiki\data-modules.md`, "A BDE setting that prevents the wrong rows".
 - **No half CSV file after a failed export:** when a data module could not read a table to its end, or reading ended with an error, the CSV file of that table is deleted; every file in the export folder is a whole table. In 2.11 only the Paradox module did that.
 
+### Form Check
+- **`dfm-caption-cut` judges the group boxes and radio groups of Raize** (`TRzGroupBox`, `TRzRadioGroup`, `TRzDBRadioGroup`), with the room that `GroupStyle` leaves. Not judged: `gsCustom`, a check box in the caption, a `CaptionFont` of its own, a style that code sets, a banner or underlined caption that is not at the left. Form Check counts these captions as measured now.
+
 ## v2.11.0 -- 2026-12-29
 
 ### Read this first
