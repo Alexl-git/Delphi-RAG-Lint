@@ -78,6 +78,8 @@ const
   MANIFEST = 'drag-lint.json';
   NO_PROJECTS = '{"indexes":{"sections":[]}}';
   CASTLIB = 'casts.castlib';
+  { folders beside the engine that belong to it: the rules, and the method formatter with parser DLLs of its own (2.12) }
+  ENGINE_FOLDERS: array[0..1] of string = ('rules', 'yadf2');
   STAMP = '.sources';
   RULE_TEXTS: array[0..4] of string = ('builtin-symbols.txt', 'compiler-needs.tsv', 'enum-persist-sinks.txt', 'form-object-without-field.exempt.txt', 'rule-examples.jsonl');
   LOAD_AS_IMAGE_RESOURCE = $20; // LOAD_LIBRARY_AS_IMAGE_RESOURCE of libloaderapi.h; not in Winapi.Windows
@@ -98,6 +100,12 @@ begin
   TDirectory.CreateDirectory(pDst);
   for var F: string in TDirectory.GetFiles(pSrc) do TFile.Copy(F, TPath.Combine(pDst, ExtractFileName(F)), True);
   for var D: string in TDirectory.GetDirectories(pSrc) do CopyTree(D, TPath.Combine(pDst, ExtractFileName(D)));
+end;
+
+procedure CopyFolders(const pSrc, pDst: string);
+begin
+  for var Name: string in ENGINE_FOLDERS do
+    if TDirectory.Exists(TPath.Combine(pSrc, Name)) then CopyTree(TPath.Combine(pSrc, Name), TPath.Combine(pDst, Name));
 end;
 
 class procedure TDLBEngine.NoErrorPopup;
@@ -167,8 +175,7 @@ begin
   for var F: string in TDirectory.GetFiles(ExtractFileDir(Built)) do
     if MatchText(ExtractFileExt(F), ['.exe', '.dll', '.sources']) or SameText(ExtractFileName(F), CASTLIB) then
       TFile.Copy(F, TPath.Combine(DstDir, ExtractFileName(F)), True);
-  var Rules: string:= TPath.Combine(ExtractFileDir(Built), 'rules');
-  if TDirectory.Exists(Rules) then CopyTree(Rules, TPath.Combine(DstDir, 'rules'));
+  CopyFolders(ExtractFileDir(Built), DstDir);
   Result:= True;
 end;
 
@@ -183,7 +190,7 @@ begin
   for var F: string in TDirectory.GetFiles(Dir) do
     if MatchText(ExtractFileExt(F), ['.exe', '.dll', '.castlib']) and not ContainsText(ExtractFileName(F), '.bak') then
       TFile.Copy(F, TPath.Combine(Own, ExtractFileName(F)), True);
-  if TDirectory.Exists(TPath.Combine(Dir, 'rules')) then CopyTree(TPath.Combine(Dir, 'rules'), TPath.Combine(Own, 'rules'));
+  CopyFolders(Dir, Own);
   if not SameText(ExtractFileName(Src), DLB_ENGINE_NAME) then TFile.Copy(Src, Result, True);
   if not TFile.Exists(Result) then raise EDLBEngine.CreateFmt('no engine copy at %s (made from %s)', [Result, Src]);
 end;

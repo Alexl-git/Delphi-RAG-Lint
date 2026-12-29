@@ -21,7 +21,8 @@ type
     class function Available: Boolean;
     /// <summary>The scratch copy: made on the first call of the process (free disk checked first), deleted at process end.</summary>
     /// <returns>Absolute path of the copy.</returns>
-    /// <exception cref="EInOutError">Not enough free disk for the copy.</exception>
+    /// <exception cref="EInOutError">Not enough free disk for the copy, or the library was being renewed for more than 30 minutes.</exception>
+    /// <remarks>A library that is being renewed is waited for: the copy is one that nobody wrote into while it was made.</remarks>
     class function Path: string;
     /// <summary>Size in bytes of the source when the copy was made (run_cyclefix_r2 s0).</summary>
     /// <returns>The size; -1 before the copy.</returns>
@@ -180,6 +181,9 @@ type
 implementation
 
 uses
+  Winapi.Windows,
+  System.Classes,
+  System.Diagnostics,
   System.IOUtils,
   System.RegularExpressions,
   DLT.Process,
@@ -192,6 +196,9 @@ const
   LibSource = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@9fce -- REVIEWED 2026-12-06 DTEST3: the runners -LibraryDb default; only copied into the run root (owner ruling 2026-12-05), never given to an engine
   /// <summary>Free disk the copy must leave behind (4 GiB).</summary>
   LibFreeMargin = Int64(4) shl 30;
+  /// <summary>How long a copy waits for a library that is being renewed.</summary>
+  LibWaitMs = 30 * 60 * 1000;
+  LibLookMs = 2000;
   /// <summary>Drive number base of DiskFree (A = 1).</summary>
   DriveBase = 1;
 
@@ -220,8 +227,42 @@ begin
   try
     Result:= SR.Size;
   finally
-    FindClose(SR);
+    System.SysUtils.FindClose(SR);
   end;
+end;
+
+{ size and time of a database and of its write-ahead log: the same before and after a copy when nobody wrote in between }
+function StampOf(const pDb: string): string;
+begin
+  Result:= '';
+  for var Name: string in [pDb, pDb + '-wal'] do
+  begin
+    var SR: TSearchRec;
+    if FindFirst(Name, faAnyFile, SR) <> 0 then
+      Continue;
+    Result:= Result + Format('%s %d %d.%d;', [Name, SR.Size, SR.FindData.ftLastWriteTime.dwHighDateTime, SR.FindData.ftLastWriteTime.dwLowDateTime]);
+    System.SysUtils.FindClose(SR);
+  end;
+end;
+
+{ Copies until a copy is whole: a library that is being renewed is locked, or changes while it is read. }
+procedure CopyWhole(const pSource, pDest: string);
+begin
+  var Clock: TStopwatch:= TStopwatch.StartNew;
+  repeat
+    var Before: string:= StampOf(pSource);
+    var Why: string:= 'it changed while it was copied';
+    if CopyFile(PChar(pSource), PChar(pDest), False) then
+    begin
+      if StampOf(pSource) = Before then
+        Exit;
+    end
+    else
+      Why:= SysErrorMessage(GetLastError);
+    if Clock.ElapsedMilliseconds > LibWaitMs then
+      raise EInOutError.CreateFmt('t3s5b: no whole copy of %s: %s', [pSource, Why]);
+    TThread.Sleep(LibLookMs);
+  until False;
 end;
 
 class function TT3s5bLib.Path: string;
@@ -234,8 +275,8 @@ begin
   if Free < Size + LibFreeMargin then
     raise EInOutError.CreateFmt('t3s5b: not enough free disk for the library copy in %s: need %d + %d bytes, free %d', [Dir, Size, LibFreeMargin, Free]);
   var Dest: string:= TPath.Combine(Dir, 'library-Win64.sqlite');
-  TFile.Copy(LibSource, Dest, False);
-  GLibSize:= Size;
+  CopyWhole(LibSource, Dest);
+  GLibSize:= SizeOf(LibSource);
   GLibCopy:= Dest;
   Result:= Dest;
 end;
@@ -404,7 +445,7 @@ initialization
 
 finalization
   // DLT.Temp EndRun normally removed the run root (and the copy) already; this delete is for a run that skipped it
-  if (GLibCopy <> '') and TFile.Exists(GLibCopy) and not DeleteFile(GLibCopy) then
+  if (GLibCopy <> '') and TFile.Exists(GLibCopy) and not System.SysUtils.DeleteFile(GLibCopy) then
     Writeln(ErrOutput, 't3s5b: library scratch copy NOT deleted: ' + GLibCopy);
 
 end.

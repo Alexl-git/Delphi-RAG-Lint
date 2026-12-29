@@ -301,9 +301,12 @@ begin
   TDLTemp.EnsureDir(Dir);
   TDLTemp.EnsureDir(Own);
   for var F: string in ['drag-lint.exe', 'WebView2Loader.dll', 'drag-lint.json'] do TFile.WriteAllText(TPath.Combine(Dir, F), 'fake', TEncoding.ASCII);
+  TDLTemp.EnsureDir(TPath.Combine(Dir, 'yadf2'));
+  TFile.WriteAllText(TPath.Combine(Dir, 'yadf2\YADF2.exe'), 'fake', TEncoding.ASCII);
   var OwnExe: string:= TDLBEngine.Hermetic(TPath.Combine(Dir, 'drag-lint.exe'), Own);
   Assert.IsTrue(OwnExe.StartsWith(Own + '\', True) and TFile.Exists(OwnExe), 'the copy lies under the run''s own folder; ' + OwnExe);
   Assert.IsTrue(TFile.Exists(TPath.Combine(ExtractFileDir(OwnExe), 'WebView2Loader.dll')), 'with its companion DLL');
+  Assert.IsTrue(TFile.Exists(TPath.Combine(ExtractFileDir(OwnExe), 'yadf2\YADF2.exe')), 'with the method formatter, which format-method starts from its own folder');
   Assert.IsFalse(TFile.Exists(TPath.Combine(ExtractFileDir(OwnExe), 'drag-lint.json')), 'without the manifest, which names real databases');
 end;
 

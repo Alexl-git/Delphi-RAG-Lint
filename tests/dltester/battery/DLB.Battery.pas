@@ -196,6 +196,7 @@ uses
 
 const
   SLICE_MS = 500;
+  STOP_DELETE_TRIES = 150; { half a minute: on a full machine a file can stay open for seconds after its process }
   GO_ON = -1;
   EXIT_GREEN = 0;
   EXIT_RED = 1;
@@ -521,7 +522,7 @@ begin
       begin
         for var J: TDLBJob in Running do
         begin
-          J.Child.Wait(INFINITE);
+          J.Child.WaitTree; { a process that is still ending has its log open }
           var Pid: Cardinal:= J.Child.Pid;
           FreeAndNil(J.Child);
           SweepRunnerTemp(Pid);
@@ -533,6 +534,7 @@ begin
       for var I: Integer:= 0 to Running.Count - 1 do Handles[I]:= Running[I].Child.ProcessHandle;
       WaitForMultipleObjects(Length(Handles), @Handles[0], False, SLICE_MS);
       FLoad.Sample;
+      if TDLBChild.Closed then Continue; { a child that ended now was ended by the stop: it is no red test, and the run has no result }
       for var J: TDLBJob in Running.ToArray do
       begin
         var Ended: Boolean:= J.Child.Wait(0);
@@ -1133,7 +1135,7 @@ begin
         Say('  its failed tests: ' + Kept);
       end;
       if FOpt.LogDir <> '' then raise;
-      if not TDLTemp.DeleteTree(FLogDir) then Say('  left behind: ' + FLogDir);
+      if not TDLTemp.DeleteTree(FLogDir, STOP_DELETE_TRIES) then Say('  left behind: ' + FLogDir);
       raise;
     end;
   end;
