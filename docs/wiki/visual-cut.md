@@ -62,7 +62,6 @@ What the form file does not tell stays unknown:
   TCheckBox, TRadioButton, TGroupBox, TRadioGroup, TcxLabel, TcxButton, TcxCheckBox and TcxGroupBox, since 2.11 also TSpeedButton, TEdit, TMaskEdit, TDBEdit, TDBText and TDBGrid,
   since 2.12 the group boxes and radio groups of Raize (TRzGroupBox, TRzRadioGroup, TRzDBRadioGroup). Their caption gets the room that `GroupStyle` leaves; `gsCustom`, a check box in the caption
   (`ShowCheckBox`), a `CaptionFont` of its own and a banner or underlined caption that is not at the left are not judged.
-  Rich edits, trees and the grids of other libraries were not measured; a TStringGrid has no titles in the form file;
   Trees and the grids of other libraries were not measured (TwwDBGrid, TJvDBGrid, TJvStringGrid, the old TdxDBGrid); a TStringGrid has no titles in the form file;
 * a TcxButton with a picture, a TButton or TBitBtn whose picture comes from an image list or from its `Kind`, turned text, a label that ends its text with three dots;
 * the project has a `TcxDefaultEditStyleController` that does not meet the conditions above, and the DevExpress control has no font of its own;
