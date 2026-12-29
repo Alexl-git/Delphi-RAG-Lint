@@ -324,8 +324,8 @@
     "version": "2.9.0"
   },
   "features/data-modules.md": {
-    "hash": "b04964871eb70a780f74318db05fadb7fdd7f0d536d574e31924de10ed1d9b03",
-    "version": "2.11.0"
+    "hash": "27dd4dd6d45ae3a97ba83f0db433d56ccd978fd6024a8b9e8c2dee1d6b40783e",
+    "version": "2.12.0"
   },
   "features/data-shape-rules.md": {
     "hash": "c23cd50a011413420bdc69fed8b2dc83a8a26e4e83463c8d378747bc006a3245",
@@ -544,7 +544,7 @@
     "version": "2.4.0"
   },
   "features/field-repository.md": {
-    "hash": "f625a80f578e90f2c03fe0d5e165edf8c5376d97fd05b42314590b515ccce11d",
+    "hash": "dd5df5971af255a6ee2a239c70317382fde0a90a92f7d393b77623681e108b3a",
     "version": "2.12.0"
   },
   "features/fieldrepo-describe.md": {
