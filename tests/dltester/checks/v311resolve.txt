@@ -5,6 +5,7 @@
 	.alias-of-copied-type
 	.alias-of-own-name
 	.ancestor-method
+	.array-value-is-no-class
 	.cast
 	.class-name-read
 	.class-reference-member
@@ -35,6 +36,9 @@
 	.depth-shallow-again
 	.depth-shallow-run
 	.depth-stored
+	.element-of-integer-array
+	.element-of-split-of-call
+	.element-of-split-of-text
 	.enum-alias
 	.enum-ancestor-instance
 	.enum-element-without-member
@@ -68,6 +72,7 @@
 	.intrinsic-in-library-class
 	.intrinsic-in-library-class-2
 	.member-of-copied-type
+	.member-of-element-of-split
 	.member-of-two-scopes
 	.one-parameter
 	.own-plain-type-hides-no-generic
@@ -132,3 +137,4 @@
 	.with-lets-own-method-through
 	.with-lets-parameter-through
 	.with-parameter-hides-the-value
+	.words-copied-units
