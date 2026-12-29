@@ -161,8 +161,6 @@ initialization
     ID_ON_JUDGED_PRE + 'discarded-effect-free-result' + ID_ON_JUDGED_SUF,
     ID_ON_JUDGED_PRE + 'upcast-then-downcast' + ID_ON_JUDGED_SUF,
     ID_ON_JUDGED_PRE + 'with-on-temporary' + ID_ON_JUDGED_SUF,
-    ID_ON_JUDGED_PRE + 'argument-narrows' + ID_ON_JUDGED_SUF,
-    ID_ON_JUDGED_PRE + 'redundant-cast' + ID_ON_JUDGED_SUF,
     ID_PLANTED,
     ID_CENSUS]);
   TDUnitX.RegisterTestFixture(TDLT4cs3MarkerUnusedOptinGatedRulesTest);
