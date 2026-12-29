@@ -164,3 +164,5 @@ comparison-plus-one
 exception-create-format
 hand-written-rtl-loop
 manual-min-max
+explicit-default-property-reference
+negated-condition-with-else

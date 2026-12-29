@@ -406,7 +406,7 @@ begin
   C.Check(ID_J2, (Length(JP2) = 1) and Has(JP2[0].Sources, DRAG), 'count=' + IntToStr(Length(JP2)));
   // (k) a publish DURING the warm-up is not an over-budget event
   var PubK: string:= PublishBody(Uri, 'stub-during-warmup-6666');
-  var K1: TDLProxyRun:= C.Run(DefA, [], TDLProxyWire.Cat([DocNote(METHOD_OPEN, Uri), TDLProxyWire.Frame(PubK)]));
+  var K1: TDLProxyRun:= C.Run(DefA, ['DRAGLINT_MERGE_TEST_LINT_DELAY_MS=3000'], TDLProxyWire.Cat([DocNote(METHOD_OPEN, Uri), TDLProxyWire.Frame(PubK)]));
   var KP: TArray<TPub>:= WithTag(K1.Out, 'stub-during-warmup-6666');
   C.Check(ID_K1, (Length(KP) >= 1) and not Has(KP[0].Sources, DRAG), Format('count=%d sources=%s', [Length(KP), Srcs(KP, 0)]));
   C.Check(ID_K2, not TRegEx.IsMatch(K1.ErrText, 'over its \d+ ms budget', [roIgnoreCase]), 'err=' + K1.ErrText);
