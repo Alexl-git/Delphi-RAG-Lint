@@ -200,7 +200,7 @@ begin
   Planned('superclass-control', Superclass('Full'), 'pulled: Full');
 
   var Said: string:= Extract('Sum := ANumber');
-  FRec.Add('extract-in-routine-with-include', Said.Contains('takes in an include file') and not Said.Contains('insert after'), Copy(Said, 1, SHOWN_OUT));
+  FRec.Add('extract-in-routine-with-include', Said.Contains('include file count.inc of the routine uses "Sum"') and not Said.Contains('insert after'), Copy(Said, 1, SHOWN_OUT));
   Planned('extract-control', Extract('Free := ANumber'), 'insert after');
 
   var Retype: TArray<string>:= ['extract-interface', '--plan', '--class', 'TThing', '--library-db', FFx.P('lib.sqlite'), '--retype-consumer'];

@@ -185,6 +185,11 @@ function LeftOutIncludes(const pConn: TFDConnection): TArray<TCsPlace>;
 /// <remarks>Reads the file. A left-out branch without code does not count.</remarks>
 function UnreadPartOf(const pStore: ISymbolStore; pFileId: Int64; pFirst, pLast: Integer): string;
 
+/// <summary>The include directives of a text, those in comments and string literals left out.</summary>
+/// <param name="pText">Source text.</param>
+/// <returns>One pair per directive, in the order of the text: its line, counted from 1, and the file name as written, without quotes.</returns>
+function IncludesIn(const pText: string): TArray<TPair<Integer, string>>;
+
 /// <summary>The first include directive in a text.</summary>
 /// <param name="pText">Source text.</param>
 /// <returns>Its line in the text, counted from 1; 0 when there is none.</returns>
@@ -311,12 +316,23 @@ begin
   end;
 end;
 
-function FirstIncludeIn(const pText: string): Integer;
+function IncludesIn(const pText: string): TArray<TPair<Integer, string>>;
 begin
+  Result:= nil;
   { a text or a comment in front of the directive is stepped over, so that one inside it is none }
   for var Hit: TMatch in TNameRegEx.Matches(pText, '//[^\n]*|''[^''\n]*''|\{\$(?:I|INCLUDE)\s+[^\s+-][^}]*\}|\(\*\$(?:I|INCLUDE)\s+[^\s+-].*?\*\)|\{[^}]*\}|\(\*.*?\*\)', [roIgnoreCase, roSingleLine]) do
-    if TNameRegEx.IsMatch(Hit.Value, '^(?:\{|\(\*)\$(?:I|INCLUDE)\s', [roIgnoreCase]) then Exit(Copy(pText, 1, Hit.Index).CountChar(#10) + 1);
+  begin
+    var Name: TMatch:= TNameRegEx.Match(Hit.Value, '^(?:\{|\(\*)\$(?:I|INCLUDE)\s+(''[^'']*''|[^\s}*]+)', [roIgnoreCase]);
+    if Name.Success then
+      Result:= Result + [TPair<Integer, string>.Create(Copy(pText, 1, Hit.Index).CountChar(#10) + 1, Name.Groups[1].Value.Trim(['''']))];
+  end;
+end;
+
+function FirstIncludeIn(const pText: string): Integer;
+begin
   Result:= 0;
+  var Taken: TArray<TPair<Integer, string>>:= IncludesIn(pText);
+  if Taken <> nil then Result:= Taken[0].Key;
 end;
 
 function UnreadPartOf(const pStore: ISymbolStore; pFileId: Int64; pFirst, pLast: Integer): string;

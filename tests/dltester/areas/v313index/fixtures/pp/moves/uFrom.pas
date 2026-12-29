@@ -57,7 +57,7 @@ begin
   Sum := ANumber;
   Sum := Sum + 1;
   Writeln('cut');
-  {$I part.inc}
+  {$I count.inc}
 end;
 procedure Loose(ANumber: Integer);
 var
@@ -66,6 +66,7 @@ begin
   Free := ANumber;
   Free := Free + 1;
   Writeln(Free);
+  {$I part.inc}
 end;
 procedure TBox.Whole;
 begin
