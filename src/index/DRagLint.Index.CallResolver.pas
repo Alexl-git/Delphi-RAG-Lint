@@ -7103,13 +7103,15 @@ begin
 end;
 
 { The symbols of AKids that bear AName, any case, in their order; nil for none. Compared in place: an enumerator copies every child
-  with all its strings to compare one name (1.70 LIBSPEED, and the parenless calls of 2.9 before their release). }
+  with all its strings to compare one name (1.70 LIBSPEED, and the parenless calls of 2.9 before their release).
+  2.12: without a class constructor or class destructor: no code names one. }
 function NamedOf(AKids: TList<TSymbol>; const AName: string): TArray<TSymbol>;
 begin
   Result:= nil;
   if AKids = nil then Exit;
   for var I: Integer:= 0 to AKids.Count - 1 do
-    if (Length(AKids.List[I].Name) = Length(AName)) and SameText(AKids.List[I].Name, AName) then Result:= Result + [AKids.List[I]];
+    if (Length(AKids.List[I].Name) = Length(AName)) and SameText(AKids.List[I].Name, AName)
+       and not ((AKids.List[I].Kind in [skConstructor, skDestructor]) and AKids.List[I].IsClassMethod) then Result:= Result + [AKids.List[I]];
 end;
 
 { TCallResolver }
@@ -8939,6 +8941,19 @@ begin
     else spOther;
 end;
 
+{ 2.12: an argument of unknown type stands where the candidates want different types: the other arguments must not
+  decide alone (`S.Replace(#9, StringOfChar(' ', N))` is no call of the Char overload). }
+function UnknownDecides(AFit: TList<TSymbol>; const AShapes: TArray<TArgShape>; AArgCount: Integer): Boolean;
+begin
+  Result:= False;
+  var First: TArray<string>:= ParamTypeKey(AFit[0].Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
+  for var C: Integer:= 1 to AFit.Count - 1 do
+  begin
+    var Params: TArray<string>:= ParamTypeKey(AFit[C].Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
+    for var I: Integer:= 0 to Min(AArgCount, Min(Length(First), Length(Params))) - 1 do
+      Result:= Result or (AShapes[I] = asUnknown) and not SameText(First[I], Params[I]);
+  end;
+end;
 procedure PreferStringOverloads(AFit: TList<TSymbol>; const AShapes: TArray<TArgShape>; AArgCount: Integer);
 var
   Keep     : TList<TSymbol>;
@@ -8947,7 +8962,7 @@ var
   AllString: Boolean;
   Doubt    : Boolean;
 begin
-  if (AFit.Count < 2) or (Length(AShapes) < AArgCount) then Exit;
+  if (AFit.Count < 2) or (Length(AShapes) < AArgCount) or UnknownDecides(AFit, AShapes, AArgCount) then Exit;
   Doubt:= False;
   Keep := TList<TSymbol>.Create;
   try
@@ -8991,7 +9006,7 @@ var
   Params: TArray<string>;
   Lo, Hi: Integer;
 begin
-  if (AFit.Count < 2) or (Length(AShapes) < AArgCount) then Exit;
+  if (AFit.Count < 2) or (Length(AShapes) < AArgCount) or UnknownDecides(AFit, AShapes, AArgCount) then Exit;
   Keep:= TList<TSymbol>.Create;
   try
     for var S: TSymbol in AFit do
@@ -10080,11 +10095,7 @@ var
 begin
   Result     := 0;
   AConfidence:= '';
-  if AMatches = nil then Exit; // not found -> 0 / '?'
-  { 2.12: no call goes to a class constructor or class destructor }
-  for var I: Integer:= AMatches.Count - 1 downto 0 do
-    if (AMatches[I].Kind in [skConstructor, skDestructor]) and SymbolById(AMatches[I].Id).IsClassMethod then AMatches.Delete(I);
-  if AMatches.Count = 0 then Exit;
+  if (AMatches = nil) or (AMatches.Count = 0) then Exit; // not found -> 0 / '?'
   if IsBareInherited(AMatches[0].Name) then Exit(PickInherited(AMatches, AConfidence));
   if AMatches.Count = 1 then
   begin

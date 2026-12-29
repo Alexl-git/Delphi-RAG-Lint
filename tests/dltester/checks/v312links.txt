@@ -25,6 +25,7 @@
 	.cell-other-name
 	.cell-own-type
 	.cell-own-type-of-list
+	.char-both
 	.character-field
 	.character-field-of-value
 	.character-of-call
@@ -102,6 +103,8 @@
 	.inherited-alone-destroy
 	.inherited-alone-of-constructor
 	.inherited-beside-class-constructor
+	.inherited-named-beside-class-destructor
+	.inherited-named-of-constructor
 	.kind-choice-character-and-literal
 	.kind-choice-literal-and-cast
 	.kind-choice-literal-and-mark
@@ -150,6 +153,7 @@
 	.number-size-unsigned
 	.number-times-size
 	.number-times-size-unsigned
+	.open-char-beside-unread
 	.open-kind-conditional-constant
 	.open-number-below-zero
 	.open-number-bytes-beside-generic

@@ -33,10 +33,21 @@ type
     constructor Create(AOwner: TOwned); virtual; // @owned
     destructor Destroy; override; // @owned-destroy
   end;
-  TPart = class(TOwned)
+  TStyled = class(TOwned)
+    class destructor Destroy;
+  end;
+  TPart = class(TStyled)
     constructor Create(AOwner: TOwned); override;
     destructor Destroy; override;
     procedure Lonely;
+  end;
+  TOther = class(TStyled)
+    constructor Create(AOwner: TOwned); override;
+    destructor Destroy; override;
+  end;
+  TText = record
+    class procedure Swap(AOld, ANew: Char); overload; static; // @swap-char
+    class procedure Swap(const AOld, ANew: string); overload; static; // @swap-text
   end;
   TLeaf = class(TEmpty)
     constructor Create(ACount: Integer); override;
@@ -112,6 +123,30 @@ begin
   inherited;
 end;
 
+class destructor TStyled.Destroy;
+begin
+end;
+
+constructor TOther.Create(AOwner: TOwned);
+begin
+  inherited Create(AOwner); // inherited-named-of-constructor
+end;
+
+destructor TOther.Destroy;
+begin
+  inherited Destroy; // inherited-named-beside-class-destructor
+end;
+
+class procedure TText.Swap(AOld, ANew: Char);
+begin
+  Writeln('swap-char');
+end;
+
+class procedure TText.Swap(const AOld, ANew: string);
+begin
+  Writeln('swap-text');
+end;
+
 constructor TPart.Create(AOwner: TOwned);
 begin
   inherited; // inherited-beside-class-constructor
@@ -143,6 +178,7 @@ var
   Box: TBox;
   Spot: TSpot;
 begin
+  TOther.Create(nil).Free;
   TPart.Create(nil).Free;
   Leaf:= TLeaf.Create(1);
   Leaf.Go(1);
@@ -151,6 +187,8 @@ begin
   Box:= TBox.Create(1, 2, 3, 4); // helper-before-own
   Box:= TBox.Create(Spot); // helper-before-own-same
   Box:= TBox.Create(Box); // helper-has-none
+  TText.Swap(#9, 'a'); // char-both
+  TText.Swap(#9, StringOfChar(' ', 4)); // open-char-beside-unread
 end;
 
 end.
