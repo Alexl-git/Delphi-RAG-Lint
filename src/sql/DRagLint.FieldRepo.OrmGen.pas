@@ -1588,6 +1588,8 @@ type
     CallerFixes: TArray<string>;
     /// <summary>update-orm --stream-form (2.7): one line per thing removed or rewritten for the binary form.</summary>
     FormChanges: TArray<string>;
+    /// <summary>update-orm (2.12): one line per NextID that read its number without fetching it and now draws it.</summary>
+    NumberFixes: TArray<string>;
     /// <summary>update-orm (2.10): the unit holds the older stream form and keeps it, because nothing names a form.</summary>
     FormKept: Boolean;
   end;
@@ -3537,7 +3539,7 @@ begin
   InterfaceObject.Add('end.'          );
 end;
 
-procedure TOrmGenerator.GenerateNewServerObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@27ac -- REVIEWED 2026-12-07 (re-hashed L2E: 369 lines after L2C T-12 body reorder; was 2026-11-17) v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output
+procedure TOrmGenerator.GenerateNewServerObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@505d -- REVIEWED 2026-12-07 (370 lines since 2026-12-28, 2.12 NextID; re-hashed L2E: 369 lines after L2C T-12 body reorder; was 2026-11-17) v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output
 var
   SectionCode : TStringList;
   TableId   : string;
@@ -3871,8 +3873,7 @@ begin
     PasObject.Add('	 FThreadStorage.Transaction.StartTransaction;                                                                  '   );
     PasObject.Add('  try                                                                                                            '  );
     PasObject.Add('	 try                                                                                                           '   );
-    PasObject.Add('		CmdNextID.Open; // 2. Execute the prepared command                                                           '    );
-    PasObject.Add('		Result:= CmdNextID.Define.Rows[0].GetData(0); // 3. Direct engine access for maximum speed                   '    );
+    PasObject.Add('		Result:= ' + ORM_DRAW_NUMBER + ' ' + ORM_DRAW_COMMENT);
     PasObject.Add('	 finally                                                                                                       '   );
     PasObject.Add('		CmdNextID.Close; // 4. Always close the result set cursor to allow reuse of the command                      '    );
     PasObject.Add('	 end;                                                                                                          '   );
@@ -4598,6 +4599,24 @@ begin
   end;
 end;
 
+const
+  KEY_TEXT = 'string';
+
+{ 2.12: the type a key column has as a parameter of BuildKeyPayload and Delete; KEY_TEXT = the value goes there as a text (KeyArgument).
+  One place, so the format of the key text always fits the parameter }
+function KeyParamType(pField: TOrmField): string;
+begin
+  if MatchText(pField.FIELD_AS_TYPE, ['AsInteger', 'AsSmallInt']) then
+    Exit('Integer');
+  if SameText(pField.FIELD_AS_TYPE, 'AsLargeInt') then
+    Exit('Int64');
+  Result:= if pField.ISENUM or SameText(pField.VAR_TYPE, 'Byte') then 'Byte' else KEY_TEXT;
+end;
+
+function KeyFormat(const pParamType: string): string;
+begin
+  Result:= if pParamType = KEY_TEXT then '%s' else '%d';
+end;
 
 procedure TOrmGenerator.GenerateCLSectionKEY(SectionCode: TStringList; const TableName0: string);
 var
@@ -4622,22 +4641,8 @@ begin
       FmtParts:= FmtParts + '|';  // dl:ok concat-in-loop@15c6 -- REVIEWED 2026-11-17 v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
       ArgParts:= ArgParts + ', ';  // dl:ok concat-in-loop@78b6 -- REVIEWED 2026-11-17 v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
     end;
-    if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') then
-    begin
-      FmtSpec:= '%d';
-      ArgExpr:= 'A' + FieldN;
-    end
-    else if CurField.ISENUM or SameText(CurField.FIELD_AS_TYPE, 'aslargeint') or SameText(CurField.VAR_TYPE, 'Byte') then
-    begin
-      { 2.11: a BuildKeyPayload that takes a Byte formats a number, as ClientKeyStrings does }
-      FmtSpec:= '%d';
-      ArgExpr:= 'A' + FieldN;
-    end
-    else
-    begin
-      FmtSpec:= '%s';
-      ArgExpr:= 'A' + FieldN;
-    end;
+    FmtSpec:= KeyFormat(KeyParamType(CurField));
+    ArgExpr:= 'A' + FieldN;
     FmtParts:= FmtParts + FieldN + '=' + FmtSpec;
     ArgParts:= ArgParts + ArgExpr;  // dl:ok concat-in-loop@9a23 -- REVIEWED 2026-11-17 v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
   end; // for
@@ -5424,26 +5429,8 @@ begin
   begin
     CurField:= LocateField (FKeyFields[I]);
     FieldN  := FieldIdent(FKeyFields[I]);
-    if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') then
-    begin
-      ParamType:= 'Integer';
-      FmtSpec  := '%d';
-    end
-    else if CurField.FIELD_AS_TYPE.ToLower = 'aslargeint' then
-    begin
-      ParamType:= 'Int64';
-      FmtSpec  := '%d';
-    end
-    else if CurField.ISENUM or SameText(CurField.VAR_TYPE, 'Byte') then
-    begin
-      ParamType:= 'Byte';
-      FmtSpec  := '%d';
-    end
-    else
-    begin
-      ParamType:= 'string';
-      FmtSpec  := '%s';
-    end;
+    ParamType:= KeyParamType(CurField);
+    FmtSpec  := KeyFormat(ParamType);
     if I > 0 then
     begin
       pSig  := pSig   + '; ';  // dl:ok concat-in-loop@904e -- REVIEWED 2026-11-29 (re-hashed after v159 ORMGEN2; was 2026-11-17) v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
@@ -7420,6 +7407,15 @@ var
           pTableName + '.' + Field.FIELD_NAME;
   end;
 
+  { the generated region CL-KEY with '%s' for every key that is a Byte }
+  function OldKeyText(const pBody: string): string;
+  begin
+    Result:= pBody;
+    for var Key: string in FKeyFields do
+      if KeyParamType(LocateField(Key)) = 'Byte' then
+        Result:= Result.Replace(FieldIdent(Key) + '=%d', FieldIdent(Key) + '=%s');
+  end;
+
   { 1.66 ORMT2-E (ORM redo T3, owner rule 1.55): an unhashed region whose body holds lines no generator form writes is
     hand code in a legacy region -- kept and listed like a hand-edited one; legacy-form differences are no hand code }
   function KeepsForeign(const pId, pOld, pShort: string): Boolean;
@@ -7438,6 +7434,9 @@ var
       2.9: up to 2.8 regions 4 .. 7 compared with nil and left the type of a local variable out }
     for var Older: string in [pShort, OrmTextOf210(pShort), OrmWithBlocks(pShort)] do
       Generated:= Generated + [Older, Older.Replace('&', '').Replace('"', ''), OldNilForm(Older)];
+    { 2.12: up to 2.10 the key text of a Byte or an enumeration was '%s', which fails for a number }
+    if pId = 'CL-KEY' then
+      Generated:= Generated + [OldKeyText(pShort)];
     if pId = '3' then  // dl:ok used-as-enum@b519 -- REVIEWED 2026-12-24 SELFLZ26: region ids as they are written in the generated units
       Generated:= Generated + [OldDateDefaultLines(FFieldList)];
     { the current save form writes .Value for every column of region 9, so there an old accessor line is no proof of generator output }
@@ -7954,6 +7953,62 @@ var
     end;
   end;
 
+  { 2.12: NextID of a server unit written up to 2.11 reads a row the command has not fetched. It stands outside the regions, so every unit
+    in the folders gets the repair, also one whose regions stay as they are; with --table only the units of these tables }
+  procedure RepairNumbers;
+  begin
+    var Other: TArray<string>:= nil;
+    var Hand: TArray<string>:= nil;
+    var Map: TOrmUnitMap:= TOrmUnitMap.Create;
+    try
+      Map.Add(SEQUENCE_ROUTINE, ORM_NEXT_NUMBER_UNIT);
+      for var FileName: string in OrmUnfetchedNumberUnits([pCodeDir, pServerDir]) do
+      begin
+        var UnitName: string:= TPath.GetFileNameWithoutExtension(FileName);
+        if (pTables <> nil) and not MatchText(UnitName.Replace('_SERVER', '', [rfIgnoreCase]).Substring(Length(ORM_PAS_PREFIX)), RunIdents) then
+        begin
+          Other:= Other + [FileName];
+          Continue;
+        end;
+        var At: Integer:= L.Count - 1;
+        while (At >= 0) and not SameText(ExpandFileName(L[At].FileName), FileName) do
+          Dec(At);
+        var Change: TOrmFileChange;
+        if At >= 0 then
+          Change:= L[At]
+        else
+        begin
+          var Before: string:= ReadUnitText(FileName);
+          Change:= ChangeOf(FileName, Before, Before, {pExists=}True);
+        end;
+        var NewText: string;
+        if not IsValidIdent(UnitName) or not IsAsciiText(Change.OldText) or
+          not OrmTryRepairNumber(OrmTextToPlan(Change.NewText), NewText, Change.NumberFixes) then
+        begin
+          Hand:= Hand + [FileName];
+          Continue;
+        end;
+        var UsesChanges: TArray<string>;
+        NewText:= OrmRefreshUses(NewText, function(const pSymbol: string): string
+          begin
+            Result:= '';
+          end, Map, UsesChanges, [ORM_NEXT_NUMBER_UNIT], nil);
+        Change.UsesChanges:= Change.UsesChanges + UsesChanges;
+        Change.NewText:= OrmWithOwnLineEnds(Change.OldText, NewText);
+        Change.Kind:= ockChanged;
+        if At >= 0 then
+          L[At]:= Change
+        else
+          L.Add(Change);
+      end;
+    finally
+      Map.Free;
+    end;
+    OrmNameUnfetchedNumbers(Other, 'run update-orm without --table', pSkipped);
+    OrmNameUnfetchedNumbers(Hand, 'update-orm does not change this form, so return NextSequence(ThreadStorage, ''<sequence>'') of uMicNextNumber there',
+      pSkipped);
+  end;
+
   { 2.7 ORMBIN27: uMicClientDataService and uMicServerDataService have no region; only the stream code and MStreams change }
   procedure SharedBase(const pUnit, pDir: string);
   var
@@ -8034,7 +8089,7 @@ begin
     HandScan.Run(pSkipped);
     for var Name: string in Gen.TableNames do
       RepoIdents:= RepoIdents + [OrmIdentifier(Name)];
-    OrmListUnfetchedNumbers([pCodeDir, pServerDir], pSkipped);
+    RepairNumbers;
     OrmListOtherSelfCopies([pCodeDir, pServerDir, pClientDir], AllFiles, RepoIdents, RunIdents, pSkipped);
     { 2.7 ORMBIN27: the shared base units follow the form too; whoever calls Writer / Reader is named }
     if [ofoBinaryServices, ofoKeepOld] * pForm = [ofoBinaryServices] then

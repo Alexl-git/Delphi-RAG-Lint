@@ -396,8 +396,23 @@ the output says `not checked:` and names it (`unchecked_base_units` in `--json`)
   the row is saved, for the rows of a detail table. The routines are in `uMicNextNumber`, written once beside the units. Up to 2.11 a server
   unit from `--base-units on` ended in an access violation here, and an identity column was refused or stored as 0.
   A drawn number is not given back when the save fails.
+- **`update-orm` repairs the old `NextID` (2.12).** Up to 2.11 the generated `NextID` of a server unit opened `CmdNextID` and read
+  `Define.Rows[0]` without a `Fetch`: an access violation at every call. It stands outside the regions, so this is a step of its own: in every
+  unit below `--code-dir` and `--server-dir` (with `--table` in the units of these tables) the two statements become
+  `Result:= NextSequence(FThreadStorage, fGenName);`, and `uMicNextNumber` goes into the `uses` clause. Everything else stays: transaction,
+  log, your own comments. A dry run shows `NextID, line <n>: ...` and the difference, `--apply` writes, `repo restore` undoes it, `--json` has
+  `number_fixes` per unit. Another form of these statements is not touched but listed as `hand code`, and so is a copy whose file name is no unit
+  name or a unit with a character above 127.
 - **A client that asks for a number (2.12)** sends `GEN=<sequence>`, for an identity column `GEN=<table>.<column>`. Your server answers it:
-  let its handler call `NextID` of the service of that table, or `NextIdentity` of `uMicNextNumber`.
+  let its handler call `RequestedNumber` of `uMicNextNumber` with the text behind `GEN=`. Without a dot it is a sequence. With exactly one dot it is
+  a table and its identity column, spelled as in the database; a column that is no identity column raises `EDatabaseError`, and so does any
+  character but letters, digits, `_` and `$`. **Known limit:** a table whose name has a blank or another character is refused here; its number
+  comes from `NextID` of its service.
+- **The client asks before it saves:** `Obj.ID := Obj.NextID`, then `Save`. `Save` is `UPDATE OR INSERT`, so a repeat after a lost reply
+  writes the same row and makes no second one.
+- **The key text of a number (2.11, 2.12).** Up to 2.10 the client unit of a table whose key is a `Byte` or an enumeration had
+  `Format('...|ID=%s', [AID])` in region `CL-KEY`: an `EConvertError` at run time. New units are right since 2.11; `update-orm` renews such a
+  region since 2.12 (before, it took the line for hand code and kept it).
 - **An identity column `GENERATED ALWAYS`** is saved with `OVERRIDING SYSTEM VALUE`, so the number the object has is stored. Until 2.10
   Firebird refused every save of such a table. **Known limit:** a number you assign yourself does not move the
   sequence of the column on, so Firebird can hand out the same number later; move it with `ALTER TABLE ... ALTER ... RESTART WITH`.

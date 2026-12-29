@@ -27,6 +27,10 @@ const
   ORM_COLUMN_PREFIX = 'column ';
   /// <summary>End of such a line when the units of the table are left as they are.</summary>
   ORM_COLUMN_NOT_WRITTEN = ' -- not written, see REFUSED';
+  /// <summary>How NextID of a server unit with the fields FThreadStorage and fGenName draws its number.</summary>
+  ORM_DRAW_NUMBER = 'NextSequence(FThreadStorage, fGenName);';
+  /// <summary>The comment behind it.</summary>
+  ORM_DRAW_COMMENT = '// 2. Draw the number in this transaction';
 
 type
   /// <summary>One region of one unit: its body in the unit and the body the generator writes now.</summary>
@@ -145,12 +149,25 @@ procedure OrmListInitializeGaps(const pFile, pText, pIdent: string; const pRegio
 /// into every region it may write; what is named here stands in a region it kept.</remarks>
 procedure OrmListSelfCopies(const pFile, pText, pIdent: string; pOut: TStrings);
 
-/// <summary>Names the units whose NextID reads the row of the sequence command without fetching it, the form generated up to 2.11: it ends in an
+/// <summary>The units whose NextID reads the row of the sequence command without fetching it, the form generated up to 2.11: it ends in an
 /// access violation.</summary>
 /// <param name="pDirs">The folders with server units, read with their subfolders; '' and a missing one are left out.</param>
-/// <param name="pOut">Receives one ORM_HAND_CODE_PREFIX line for all of them: the first unit and the number of others; nothing when there is
-/// none. Not cleared.</param>
-procedure OrmListUnfetchedNumbers(const pDirs: TArray<string>; pOut: TStrings);
+/// <returns>Full paths, each once, in the order of the names.</returns>
+function OrmUnfetchedNumberUnits(const pDirs: TArray<string>): TArray<string>;
+
+/// <summary>Lets such a NextID draw its number with NextSequence of uMicNextNumber.</summary>
+/// <param name="pText">The unit.</param>
+/// <param name="pNewText">The unit with the two statements replaced by one; everything else, a comment between them too, as in pText. The uses
+/// clause is not changed.</param>
+/// <param name="pFixes">One 'line ...' text per repaired place.</param>
+/// <returns>False, with pNewText = pText, when the unit has another form of the statements or lacks FThreadStorage or fGenName.</returns>
+function OrmTryRepairNumber(const pText: string; out pNewText: string; out pFixes: TArray<string>): Boolean;
+
+/// <summary>Names units OrmTryRepairNumber did not repair.</summary>
+/// <param name="pFiles">The units; nil = no line.</param>
+/// <param name="pAdvice">What to do, the end of the line.</param>
+/// <param name="pOut">Receives one ORM_HAND_CODE_PREFIX line for all of them: the first unit and the number of others. Not cleared.</param>
+procedure OrmNameUnfetchedNumbers(const pFiles: TArray<string>; const pAdvice: string; pOut: TStrings);
 
 /// <summary>OrmListSelfCopies for the units in the folders of the run that update-orm does not change: a copy of a unit, a class without a table.</summary>
 /// <param name="pDirs">The folders, read with their subfolders; '' and a missing one are left out.</param>
@@ -841,42 +858,75 @@ begin
   end;
 end;
 
-procedure OrmListUnfetchedNumbers(const pDirs: TArray<string>; pOut: TStrings);
 const
   { the command is opened and its first row read, with no Fetch between }
   PAT_UNFETCHED = '(?is)\bF?CmdNextID\s*\.\s*Open\s*;(?:(?!\bFetch|\bend\s*;).)*?\bF?CmdNextID\s*\.\s*Define\s*\.\s*Rows\s*\[';
+
+function OrmUnfetchedNumberUnits(const pDirs: TArray<string>): TArray<string>;
 var
-  Seen: TStringList;
+  Found: TStringList;
 begin
-  var First: string:= '';
   var Unfetched: TRegEx:= TRegEx.Create(PAT_UNFETCHED);
-  Seen:= TStringList.Create(TDuplicates.dupIgnore, {Sorted=}True, {CaseSensitive=}False);
+  Found:= TStringList.Create(TDuplicates.dupIgnore, {Sorted=}True, {CaseSensitive=}False);
   try
     for var Dir: string in pDirs do
       if (Dir <> '') and TDirectory.Exists(Dir) then
         for var FileName: string in TDirectory.GetFiles(ExpandFileName(Dir), '*.pas', TSearchOption.soAllDirectories) do
         begin
-          if (Seen.IndexOf(FileName) >= 0) or ContainsText(FileName, SKIP_DIRS[0]) or ContainsText(FileName, SKIP_DIRS[1]) then
+          if (Found.IndexOf(FileName) >= 0) or ContainsText(FileName, SKIP_DIRS[0]) or ContainsText(FileName, SKIP_DIRS[1]) then
             Continue;
           var Text: string:= ReadSourceFileText(FileName);
-          if not ContainsText(Text, 'CmdNextID') then
-            Continue;
-          var Code: string:= CodeOnly(Text);
-          var Found: TMatch:= Unfetched.Match(Code);
-          if not Found.Success then
-            Continue;
-          if First = '' then
-            First:= Format('%s(%d)', [FileName, Copy(Code, 1, Found.Index + Found.Length).CountChar(#10) + 1]);
-          Seen.Add(FileName);
+          if ContainsText(Text, 'CmdNextID') and Unfetched.IsMatch(CodeOnly(Text)) then
+            Found.Add(FileName);
         end;
-    if First = '' then
-      Exit;
-    var Others: string:= if Seen.Count > 1 then Format('; the same in %d other unit(s)', [Seen.Count - 1]) else '';
-    pOut.Add(Format('%s%s: NextID reads the number before the command has fetched it and ends in an access violation%s: return NextSequence(ThreadStorage, ' +
-      '''<sequence>'') of uMicNextNumber there', [ORM_HAND_CODE_PREFIX, First, Others]));
+    Result:= Found.ToStringArray;
   finally
-    Seen.Free;
+    Found.Free;
   end;
+end;
+
+function OrmTryRepairNumber(const pText: string; out pNewText: string; out pFixes: TArray<string>): Boolean;
+const
+  { groups: 1 the command, 2 what stands between the two statements, 3 the variable }
+  PAT_STATEMENTS = '(?i)\b(F?CmdNextID)\s*\.\s*Open\s*;(\s*)\b(\w+)\s*:=\s*\1\s*\.\s*Define\s*\.\s*Rows\s*\[\s*0\s*\]\s*\.\s*GetData\s*\(\s*0\s*\)\s*;';
+  PAT_FIELDS: array [0 .. 1] of string = ('(?i)\bFThreadStorage\s*:\s*IThreadStorage\b', '(?i)\bfGenName\s*:\s*string\b');
+  { the comments the generator wrote behind the two statements }
+  PAT_COMMENT_OPEN = '//\s*2\. Execute the prepared command[ \t]*';
+  PAT_COMMENT_READ = '\A([ \t]*)//\s*3\. Direct engine access for maximum speed';
+begin
+  Result:= False;
+  pNewText:= pText;
+  pFixes:= nil;
+  var Code: string:= CodeOnly(pText);
+  for var Field: string in PAT_FIELDS do
+    if not TRegEx.IsMatch(Code, Field) then
+      Exit;
+  var Places: TMatchCollection:= TRegEx.Matches(Code, PAT_STATEMENTS);
+  { from the last one on, so the positions before it stay right }
+  for var I: Integer:= Places.Count - 1 downto 0 do
+  begin
+    var Place: TMatch:= Places[I];
+    var Head: string:= Copy(pText, 1, Place.Index - 1);
+    var Between: string:= TRegEx.Replace(Copy(pText, Place.Groups[2].Index, Place.Groups[2].Length), PAT_COMMENT_OPEN, '').Trim;
+    if Between <> '' then
+      Between:= Between + sLineBreak + StringOfChar(' ', Head.Length - Head.LastIndexOf(#10) - 1);
+    pNewText:= Head + Between + Place.Groups[3].Value + ':= ' + ORM_DRAW_NUMBER +
+      TRegEx.Replace(Copy(pNewText, Place.Index + Place.Length, MaxInt), PAT_COMMENT_READ, '$1' + ORM_DRAW_COMMENT);
+    pFixes:= [Format('line %d: the number is drawn with NextSequence; the row of %s was read before it was fetched',
+      [Head.CountChar(#10) + 1, Place.Groups[1].Value])] + pFixes;
+  end;
+  Result:= pFixes <> nil;
+end;
+
+procedure OrmNameUnfetchedNumbers(const pFiles: TArray<string>; const pAdvice: string; pOut: TStrings);
+begin
+  if pFiles = nil then
+    Exit;
+  var Code: string:= CodeOnly(ReadSourceFileText(pFiles[0]));
+  var Place: TMatch:= TRegEx.Match(Code, PAT_UNFETCHED);
+  var Others: string:= if Length(pFiles) > 1 then Format('; the same in %d other unit(s)', [Length(pFiles) - 1]) else '';
+  pOut.Add(Format('%s%s(%d): NextID reads the number before the command has fetched it and ends in an access violation%s: %s', [ORM_HAND_CODE_PREFIX,
+    pFiles[0], Copy(Code, 1, Place.Index + Place.Length).CountChar(#10) + 1, Others, pAdvice]));
 end;
 
 procedure OrmListOtherSelfCopies(const pDirs, pDone, pRepoTables, pRunTables: TArray<string>; pOut: TStrings);
