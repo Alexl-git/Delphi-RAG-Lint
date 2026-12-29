@@ -76,7 +76,7 @@ begin
       finally
         T.Free;
       end;
-    except
+    except  // dl:ok try-except-swallowed@84b9 -- the reason stands at the handler
       on EThread do ;  // dl:ok empty-on-handler@9aa2 -- no thread to be had: EurekaLog looks for the place itself, as before
     end;
   finally
