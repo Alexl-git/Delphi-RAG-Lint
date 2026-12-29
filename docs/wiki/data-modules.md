@@ -75,14 +75,27 @@ build stages them with `build\build_pipemod_all.bat [<engine dir> ...]` (the end
   `E_DRIVER_MISSING` naming `HKLM\SOFTWARE\Borland\Database Engine` (32-bit view) and the `idapi32.dll` path probed.
   It never installs or configures BDE and never writes `idapi.cfg`. Tables open ReadOnly / non-exclusive; BDE
   private and net files live in the job's temp folder. A directory a LIVE application has open: pass that
-  application's NetFileDir as `"netdir"` -- otherwise BDE refuses with "Directory is controlled by other .NET file"
+  application's NetFileDir as `"netdir"` together with `"other-bde": "allow"` when it runs in the same Windows session -- otherwise BDE refuses with "Directory is controlled by other .NET file"
   (`E_OPEN`); with `"netdir"` BDE registers the export as one more user in THAT net file (`PDOXUSRS.NET` is written,
   the tables are not). A table the application holds exclusively is `E_OPEN` "File is locked"; the other tables still
   read. No snapshot: nothing may write the directory during an export. Alpha / Memo are decoded from the table's
   language-driver code page (override with `"codepage"` / `"langdriver"`); an empty memo reads as NULL; Formatted
   Memo / Binary / Graphic / OLE travel as raw bytes (warnings `W_FMTMEMO_RAW`, `W_MONEY_SCALE`,
   `W_PASSWORD_REFUSED`). Connection `{"directory", "password" (<= 15 chars, optional), "langdriver", "codepage",
-  "netdir"}`; caps read, order-by, count-exact, blob-stream. Standalone:
+  "netdir", "other-bde"}`; caps read, order-by, count-exact, blob-stream.
+  **Not beside other BDE programs (2.11).** All BDE programs of a Windows session share one memory. While one of them
+  writes a BLOB of several MB, another one can read wrong rows, or lose rows, mostly without an error. This is a fault
+  of the BDE; two ordinary BDE programs do it to each other without this module. So the module looks before it reads
+  and during the whole read:
+  another BDE program runs, or starts during the read: `E_OTHER_BDE` with its name and process number, exit code 2, and
+  the CSV file of that table is deleted. Runs of this module wait for each other (at most 45 s under a host, one hour on
+  the command line). `"other-bde": "allow"` in the connection, or `--other-bde allow` on the command line, reads all the
+  same: with the warning `W_OTHER_BDE` (exit code 1 = exported, with a warning), and with no check of the values. Use it only when you know that
+  the other program writes no large BLOB. What the module does not see: a program that opens and closes the BDE within about 2 ms can stay unseen; BDE programs of other Windows sessions (a second
+  user, a service) are not looked for; whether they can disturb a read was not tested. When Windows does not tell the
+  name of the other program, for example because it runs as administrator, the message says so and the read is refused
+  all the same. After each read the number of rows is compared with the record count of the table: a difference is
+  `E_SHORT_READ`; when the count changed during the read, the warning `W_TABLE_CHANGED` gives both. Standalone:
   `dl-data-paradox.exe --version | --help | --caps [--json]`, `list --conn-file <f>`,
   `describe --conn-file <f> --table T`, `export --conn-file <f> [--table T ...] --out <new dir> [--batch-rows N]`.
 
