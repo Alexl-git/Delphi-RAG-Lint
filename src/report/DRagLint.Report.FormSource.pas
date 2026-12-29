@@ -223,7 +223,7 @@ begin
     if (pSource.Rows[I].Depth = 0) and SameText(pSource.Rows[I].Name, GLYPH) then
     begin
       if Lines = nil then
-        Lines:= TEncoding.ANSI.GetString(pSource.Bytes).Split([#10]);
+        Lines:= TSourcePage.ByteText(pSource.Bytes).Split([#10]);
       { the digits begin in the line below the name }
       pSource.Rows[I].ValueText:= BitmapSize(Lines, pSource.Rows[I].StartLine);
     end;

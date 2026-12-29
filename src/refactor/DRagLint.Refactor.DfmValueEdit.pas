@@ -182,7 +182,7 @@ begin
   while (At(Pos) = LAST_BLANK) or (At(Pos) = Ord(#9)) do
     Inc(Pos);
   var Name:= Copy(FBytes, Pos, Length(pProp));
-  if (Length(Name) < Length(pProp)) or not SameText(TEncoding.ANSI.GetString(Name), pProp) then
+  if (Length(Name) < Length(pProp)) or not SameText(TSourcePage.ByteText(Name), pProp) then
     Exit;
   Inc(Pos, Length(pProp));
   while At(Pos) = LAST_BLANK do
@@ -430,7 +430,7 @@ begin
     vaString, vaIdent, vaLString, vaUTF8String:
       begin
         var Count:= if Kind in [vaString, vaIdent] then Integer(FBytes[Take(1)]) else ReadLength;
-        Result:= if Kind = vaUTF8String then TEncoding.UTF8.GetString(FBytes, FPos, Count) else TEncoding.ANSI.GetString(FBytes, FPos, Count);
+        Result:= if Kind = vaUTF8String then TEncoding.UTF8.GetString(FBytes, FPos, Count) else TSourcePage.ByteText(FBytes, FPos, Count);
       end;
     vaWString:
       begin
@@ -494,7 +494,7 @@ end;
 
 function StreamStart(const pBytes: TBytes): Integer;
 begin
-  Result:= TEncoding.ANSI.GetString(pBytes, 0, Min(Length(pBytes), SIGNATURE_SCAN)).IndexOf(SIGNATURE);
+  Result:= TSourcePage.ByteText(pBytes, 0, Min(Length(pBytes), SIGNATURE_SCAN)).IndexOf(SIGNATURE);
 end;
 
 function StreamText(const pBytes: TBytes; pStart: Integer): TBytes;

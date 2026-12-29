@@ -197,7 +197,7 @@ begin
     Exit(True);
   if not TFile.Exists(pPath) then
     Exit(False);
-  Result:= IsGeneratedUnitHeader(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(pPath)).Split([#10]));
+  Result:= IsGeneratedUnitHeader(TSourcePage.ByteText(TSourceFile.ReadAllBytes(pPath)).Split([#10]));
 end;
 
 function PeopleOf(const pCommits: TArray<TAuthorCommit>; pRecentFrom: Int64): TArray<TKnowledgePerson>;

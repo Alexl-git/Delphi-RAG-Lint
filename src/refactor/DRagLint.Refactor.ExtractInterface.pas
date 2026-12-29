@@ -1104,7 +1104,7 @@ begin
   if NewDpr <> Dpr.Text then FPlan.Files:= FPlan.Files + [DprFile];
   if not SameText(ExtractFileExt(Proj), '.dproj') then Exit;
   var DprojEnc: TEncoding;
-  var Dproj:= DecodeSource(TSourceFile.ReadAllBytes(Proj), DprojEnc);
+  var Dproj:= DecodeSource(TSourceFile.ReadAllBytes(Proj), DprojEnc, Proj);
   var NewDproj: string;
   if not AddDprojReference(Dproj, ExtractRelativePath(ExtractFilePath(Proj), FPlan.OwnUnitPath), EolOf(Dproj), NewDproj) then
   begin

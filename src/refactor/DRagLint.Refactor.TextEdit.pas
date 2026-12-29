@@ -139,6 +139,7 @@ type
     /// <summary>Decodes a file's bytes and records how they were stored.</summary>
     /// <param name="ABytes">The file's raw bytes (may be empty).</param>
     /// <param name="AText">Out: the text, without the BOM.</param>
+    /// <param name="APath">The file the bytes come from; empty for text that belongs to no file.</param>
     /// <returns>The format to hand to Encode when the text is written back.</returns>
     /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <remarks>
@@ -154,7 +155,10 @@ type
     /// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    class function Decode(const ABytes: TBytes; out AText: string): TTextFileFormat; static;
+    class function Decode(const ABytes: TBytes; out AText: string; const APath: string = ''): TTextFileFormat; static;
+    /// <summary>Whether the file is stored in an ANSI page, or in ASCII, and not in UTF-8 or UTF-16.</summary>
+    /// <returns>True for every page that does not hold all characters.</returns>
+    function IsAnsi: Boolean;
     /// <summary>Reads a file and decodes it as Decode does -- the one reader
     /// every tool that edits a file in place uses, so a column it computes
     /// counts the same characters the writer will write.</summary>
@@ -767,6 +771,7 @@ function IsBinaryDfmFile(const ABytes: TBytes): Boolean;
 /// <summary>The bytes of a text file re-stored as UTF-8 with a BOM.</summary>
 /// <param name="ABytes">The file's raw bytes, decoded as TTextFileFormat.Decode does.</param>
 /// <param name="ACodePage">The code page of an ANSI file; 0 = that of this PC. Not asked for a file in UTF-8 or UTF-16.</param>
+/// <param name="APath">The file the bytes come from.</param>
 /// <returns>BOM + the decoded text as UTF-8; the line breaks are kept as read.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -780,7 +785,7 @@ function IsBinaryDfmFile(const ABytes: TBytes): Boolean;
 /// <seealso cref="System.SysUtils.TEncoding.GetPreamble"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RaiseBytesToUtf8Bom(const ABytes: TBytes; ACodePage: Integer = 0): TBytes;
+function RaiseBytesToUtf8Bom(const ABytes: TBytes; ACodePage: Integer = 0; const APath: string = ''): TBytes;
 
 /// <summary>TEST SEAM for an atomic multi-file write: raises before the AWriteNo-th write of one
 /// write transaction when DRAGLINT_TEST_FAIL_WRITE_AT names that number; inert otherwise.</summary>
@@ -864,7 +869,7 @@ end;
 
 function TextFileEncodingName(const AFmt: TTextFileFormat): string;
 begin
-  if AFmt.Encoding = TEncoding.ANSI then Result:= 'ansi'
+  if AFmt.IsAnsi then Result:= 'ansi'
   else if AFmt.Encoding = TEncoding.UTF8 then Result:= if Length(AFmt.Preamble) > 0 then 'utf8-bom' else 'utf8'
   else Result:= 'utf16-bom';
 end;
@@ -883,7 +888,7 @@ var
   Seen   : TList<Integer>;
 begin
   Result:= nil;
-  if AFmt.Encoding <> TEncoding.ANSI then Exit;
+  if not AFmt.IsAnsi then Exit;
   Seen:= TList<Integer>.Create;
   try
     for var V: string in AValues do
@@ -1077,33 +1082,31 @@ const
   Signature          = 'TPF0';
 begin
   Result:= ((Length(ABytes) > 0) and (ABytes[0] = ResHeaderFirstByte)) or
-           ((Length(ABytes) >= Length(Signature)) and (TEncoding.ANSI.GetString(ABytes, 0, Length(Signature)) = Signature));
+           ((Length(ABytes) >= Length(Signature)) and (TSourcePage.ByteText(ABytes, 0, Length(Signature)) = Signature));
 end;
 
-function RaiseBytesToUtf8Bom(const ABytes: TBytes; ACodePage: Integer = 0): TBytes;
+function RaiseBytesToUtf8Bom(const ABytes: TBytes; ACodePage: Integer = 0; const APath: string = ''): TBytes;
 var
   Text: string;
 begin
-  if (TTextFileFormat.Decode(ABytes, Text).Encoding = TEncoding.ANSI) and (ACodePage > 0) then
-  begin
-    var Page: TEncoding:= TEncoding.GetEncoding(ACodePage);
-    try
-      Text:= Page.GetString(ABytes);
-    finally
-      Page.Free;
-    end;
-  end;
+  if TTextFileFormat.Decode(ABytes, Text, APath).IsAnsi and (ACodePage > 0) then
+    Text:= TSourcePage.Shared(ACodePage).GetString(ABytes);
   Result:= TEncoding.UTF8.GetPreamble + TEncoding.UTF8.GetBytes(Text);
 end;
 
 
-class function TTextFileFormat.Decode(const ABytes: TBytes; out AText: string): TTextFileFormat;
+function TTextFileFormat.IsAnsi: Boolean;
+begin
+  Result:= (Encoding <> TEncoding.UTF8) and (Encoding <> TEncoding.Unicode) and (Encoding <> TEncoding.BigEndianUnicode);
+end;
+
+class function TTextFileFormat.Decode(const ABytes: TBytes; out AText: string; const APath: string): TTextFileFormat;
 var
   Skip: Integer;
 begin
-  Result.Encoding:= TSourceFile.EncodingOf(ABytes, Skip);
+  Result.Encoding:= TSourceFile.EncodingOf(ABytes, Skip, APath);
   Result.Preamble:= Copy(ABytes, 0, Skip);
-  AText:= TSourceFile.DecodeText(ABytes);
+  AText:= TSourceFile.DecodeText(ABytes, APath);
   Result.Loses:= False;
   for var Ch: Char in AText do
     if Ord(Ch) > MAX_ASCII then
@@ -1121,7 +1124,7 @@ var
 begin
   Bytes:= nil;
   if TFile.Exists(APath) then Bytes:= TSourceFile.ReadAllBytes(APath);
-  Result:= Decode(Bytes, AText);
+  Result:= Decode(Bytes, AText, APath);
 end;
 
 class function TTextFileFormat.LineBreakOf(const AText: string): string;
@@ -2046,7 +2049,7 @@ begin
         R.OldBytes:= TSourceFile.ReadAllBytes(Pair.Key);
         { F8: decode by the file's BOM (none = ANSI, as before); the writer
           encodes back in the same encoding, BOM included. }
-        R.Fmt    := TTextFileFormat.Decode(R.OldBytes, R.OldText);
+        R.Fmt    := TTextFileFormat.Decode(R.OldBytes, R.OldText, R.Path);
         if R.Fmt.Loses then
         begin
           R.Refused:= LOSES_BYTES;
@@ -2273,7 +2276,7 @@ begin
       var KeywordLine: Integer:= 0;
       if TFile.Exists(AInFile) then
       begin
-        var Raw: string:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(AInFile));
+        var Raw: string:= TSourcePage.ByteText(TSourceFile.ReadAllBytes(AInFile));
         var SL: TStringList:= TStringList.Create;
         try
           SL.Text:= Raw;

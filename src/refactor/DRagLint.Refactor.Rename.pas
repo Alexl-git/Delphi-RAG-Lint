@@ -625,7 +625,7 @@ const
   ResHeaderByte = $FF;
 begin
   Result:= (Length(ABytes) > 0)
-    and ((ABytes[0] = ResHeaderByte) or TEncoding.ANSI.GetString(ABytes).StartsWith('TPF0'));
+    and ((ABytes[0] = ResHeaderByte) or TSourcePage.ByteText(ABytes).StartsWith('TPF0'));
 end;
 
 { Moves a place on the '[' of an attribute to the token behind the last attribute; any other place stays. }
@@ -2194,7 +2194,7 @@ begin
         var IncBytes: TBytes;
         if not TryReadSourceBytes(Stamp.Path, IncBytes) then { 2.7 LOCK27: unread is not unused }
           Exit(Format('the include file %s cannot be read, so a use of "%s" in it cannot be ruled out.', [Stamp.Path, ShortName]));
-        if IdentOccursIn(TEncoding.UTF8.GetString(EnsureUtf8Bytes(IncBytes)), ShortName) then Hits.Add(Stamp.Path);
+        if IdentOccursIn(TEncoding.UTF8.GetString(EnsureUtf8Bytes(IncBytes, Stamp.Path)), ShortName) then Hits.Add(Stamp.Path);
       end;
     // N-06: a uses entry inside an include is a unit_uses row of its HOST with
     // origin_path set -- authoritative even for an .inc the index keeps no files
@@ -2240,7 +2240,7 @@ begin
   if not FileExists(DfmPath) then Exit;
   Bytes:= TSourceFile.ReadAllBytes(DfmPath);
   if not IsBinaryDfm(Bytes) then Exit;
-  if FindIdentFrom(TEncoding.ANSI.GetString(Bytes), ShortName, 1) = 0 then Exit;
+  if FindIdentFrom(TSourcePage.ByteText(Bytes), ShortName, 1) = 0 then Exit;
   Result:= BinaryDfmText(DfmPath, ShortName);
 end;
 
@@ -2379,13 +2379,13 @@ begin
         Bytes:= TSourceFile.ReadAllBytes(DfmPath);
         if IsBinaryDfm(Bytes) then
         begin
-          if FindIdentFrom(TEncoding.ANSI.GetString(Bytes), ShortName, 1) > 0 then
+          if FindIdentFrom(TSourcePage.ByteText(Bytes), ShortName, 1) > 0 then
             Notes.Add(Format('%s is a binary .dfm that contains "%s" -- not rewritten (rename edits ' +
               'text .dfm files only); convert it to text and re-index, or fix it by hand', [DfmPath, ShortName]));
         end
         else if AStore.FindFileIdByPath(DfmPath) <= 0 then { -1 = not in the index }
         begin
-          TTextFileFormat.Decode(Bytes, Text);
+          TTextFileFormat.Decode(Bytes, Text, DfmPath);
           if IdentOccursIn(Text, ShortName) then
             Notes.Add(Format('%s is not in the index and contains "%s" -- its event bindings were ' +
               'not rewritten; re-index and run the rename again', [DfmPath, ShortName]));
