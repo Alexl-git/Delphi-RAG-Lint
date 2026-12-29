@@ -21,7 +21,10 @@ type
     FWork: string;
     FExit: Integer;
     FText: string;
+    FPlatform: string;
   public
+    /// <summary>What --platform says; '' leaves the option out.</summary>
+    property Platform: string write FPlatform;
     /// <summary>Writes the project.</summary>
     constructor Create;
     /// <summary>Removes the folder.</summary>
@@ -106,6 +109,7 @@ begin
   inherited Create;
   FWork:= TDLWorkDir.New(AREA);
   TDirectory.CreateDirectory(P('src'));
+  FPlatform:= 'win64';
   Put('App.dpr', 'program App;^^{$APPTYPE CONSOLE}^^uses^  Shop.Orders in ''src\Shop.Orders.pas'' {OrderData: TDataModule},^  Buyer in ''Buyer.pas'';^^{$R *.res}^^begin^' +
     '  Writeln(Shop.Orders.Total(2) + Buyer.Buy);^end.^');
   Put('App.dproj', Format(PROJECT, ['App.dpr', 'Console', ORDERS_REFERENCE + '    <DCCReference Include="Buyer.pas"/>^']));
@@ -154,8 +158,8 @@ end;
 function TRenUnitLab.Rename(const pTo: string; const pMore: TArray<string>): string;
 begin
   if not TFile.Exists(P('app.sqlite')) then Index;
-  var Args: TArray<string>:= ['rename', '--kind', 'unit', '--name', OLD_UNIT, '--to', pTo, '--project', P('App.dproj'), '--db', P('app.sqlite'), '--library-db', 'none',
-    '--platform', 'win64'];
+  var Args: TArray<string>:= ['rename', '--kind', 'unit', '--name', OLD_UNIT, '--to', pTo, '--project', P('App.dproj'), '--db', P('app.sqlite'), '--library-db', 'none'];
+  if FPlatform <> '' then Args:= Args + ['--platform', FPlatform];
   var Ran:= TDLEngine.Run(Args + pMore, FWork);
   FExit:= Ran.ExitCode;
   FText:= Ran.Both;

@@ -82,7 +82,7 @@ type
   TUnitRenameRequest = record
     /// <summary>The folder of the engine (manifest lookup).</summary>
     ExeDir: string;
-    /// <summary>The platform; '' = the default of the manifest.</summary>
+    /// <summary>The platform; '' = the platform of each project, as the check build takes it.</summary>
     Platform: string;
     /// <summary>The index of the primary project; '' = none.</summary>
     PrimaryDb: string;
@@ -187,12 +187,14 @@ uses
   DRagLint.Core.Encoding,
   DRagLint.Core.JsonFile,
   DRagLint.Core.Model,
+  DRagLint.Core.NameRegEx,
   DRagLint.Index.Manifest,
   DRagLint.Index.ProjectGroup,
   DRagLint.Preprocess,
   DRagLint.Preprocess.Profile,
   DRagLint.Preprocess.Types,
   DRagLint.Project.LegacyOptions,
+  DRagLint.Refactor.GateBaselineCache,
   DRagLint.Refactor.LastChange,
   DRagLint.Refactor.MultiProjectRename,
   DRagLint.Refactor.RedundantCast,
@@ -597,7 +599,7 @@ begin
     Result.Dproj:= ExpandFileName(pDproj);
     Result.DbPath:= pDb;
     Result.Units:= TDictionary<string, string>.Create;
-    var Closure:= ClosureOfProject(Result.Dproj, FRequest.Platform, Result.Profile);
+    var Closure:= ClosureOfProject(Result.Dproj, GatePlatform(Result.Dproj, FRequest.Platform), Result.Profile); { the branches that the check build compiles }
     Result.SearchPaths:= Closure.SearchPaths;
     var Content:= TSourceFile.ReadAllText(Result.Dproj);
     Result.Scopes:= DprojUnitScopes(Content);

@@ -86,6 +86,12 @@ type
     [TestCase('named', 'True')]
     [TestCase('not named', 'False')]
     procedure SecondProject(pNamed: Boolean);
+    /// <summary>Without --platform the plan reads the branches of the platform that the check build takes: the project's own.</summary>
+    /// <param name="pSymbol">The symbol of the branch.</param>
+    /// <param name="pRefusals">The expected refusals.</param>
+    [TestCase('the platform of the project', 'WIN32,')]
+    [TestCase('the other one', 'WIN64,inactive-branch Buyer.pas:17')]
+    procedure PlatformOfTheProject(const pSymbol, pRefusals: string);
     /// <summary>The path of another unit whose name begins like this one is no text that stays behind.</summary>
     [Test] procedure PathOfAnotherUnit_IsNoNote;
     /// <summary>The dialog of the plugin: its command line, the new path, and how it shows a file that moves and the notes.</summary>
@@ -309,6 +315,19 @@ begin
     Assert.AreEqual(pNamed, FLab.Places(Plan).Contains('Tool.dproj:'), 'its project file');
     Assert.AreEqual<Integer>(if pNamed then 0 else 1, Plan.GetValue<TJSONArray>('other_projects').Count, Plan.ToString);
     Assert.AreEqual(not pNamed, Plan.GetValue<TJSONArray>('notes').ToString.Contains('NOT changed: '), Plan.ToString);
+  finally
+    Plan.Free;
+  end;
+end;
+
+procedure TDLV314RenameUnitPlanTest.PlatformOfTheProject(const pSymbol, pRefusals: string);
+begin
+  FLab.Change('App.dproj', '''''">Win64<', '''''">Win32<');
+  FLab.Change('Buyer.pas', '  Data:= nil;', '{$IFDEF ' + pSymbol + '}^  Orders.Total(3);^{$ENDIF}^  Data:= nil;');
+  FLab.Platform:= '';
+  var Plan:= FLab.Plan(NEW_UNIT);
+  try
+    Assert.AreEqual(pRefusals, FLab.Refusals(Plan).Trim);
   finally
     Plan.Free;
   end;
