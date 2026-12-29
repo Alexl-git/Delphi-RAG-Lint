@@ -58,3 +58,5 @@ unused-public-symbol	tests/autofix/store-fixes/unused-public-symbol/*.pas	index
 uses-movable-to-implementation	tests/lint-project/uses-movable-to-implementation/*.pas	index
 field-name-prefix	tests/lint/field-name-prefix-visibility.pas	library
 type-name-prefix	tests/lint/type-name-prefix.pas	library
+explicit-default-property-reference	tests/autofix/v312-style/explicit-default-property-reference~places.pas	index
+negated-condition-with-else	tests/autofix/v312-style/negated-condition-with-else~layout.pas	file
