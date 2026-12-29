@@ -2470,7 +2470,7 @@
       "group": "indexing",
       "owner": "ENGINE",
       "status": "shipped",
-      "since": "2.12.0",
+      "since": "2.13.0",
       "summary": "Old source files without a byte order mark are read in the code page the project declares: 1251, 866, 932 and others",
       "intro": "Read this when a project from an older Delphi has Russian, Greek or Japanese texts and drag-lint does not find or show them: how to name the code page once, what is taken from the .dproj or .cfg, and what writers do with such files.",
       "help": {
