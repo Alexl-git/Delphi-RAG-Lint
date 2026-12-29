@@ -547,7 +547,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function VisibleOf(const ACands: TArray<TLibCand>; const AUses: TArray<string>): TArray<TLibCand>;
-    /// <summary><!-- drag-lint:auto sum -->How many qualified routines named AMember live
+    /// <summary>How many qualified routines named AMember live
     /// in a unit the file uses whose name is AChain, written whole (`System.SysUtils`) or
     /// as the suffix InUses accepts (`SysUtils`).</summary>
     /// <param name="AChain"><!-- drag-lint:auto type -->const string</param>

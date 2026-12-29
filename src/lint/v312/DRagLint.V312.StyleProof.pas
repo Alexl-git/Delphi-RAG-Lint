@@ -11,7 +11,7 @@ interface
 
 uses
   DRagLint.Core.Model
-  , DRagLint.Lint.FixProof  // dl:ok circular-uses@ef83 -- REVIEWED 2026-12-28 STYLEFIX312: FixProof asks this unit from its implementation section, as one rule of its list
+  , DRagLint.Lint.FixProof
   ;
 
 type

@@ -665,7 +665,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckMessageHandler(const ADef: TTSNode; const AInfo: TExcMethodInfo);
-    /// <summary><!-- drag-lint:auto sum -->inherited-without-ancestor: bare inherited in
+    /// <summary>inherited-without-ancestor: bare inherited in
     /// a plain new method no ancestor declares.</summary>
     /// <param name="ADef"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="AInfo"><!-- drag-lint:auto type -->const TExcMethodInfo</param>

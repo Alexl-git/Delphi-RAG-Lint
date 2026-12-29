@@ -195,7 +195,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ManagedText(const AType: string; ADepth: Integer): Boolean;
-    /// <summary><!-- drag-lint:auto sum -->A declared type name: this unit first, then
+    /// <summary>A declared type name: this unit first, then
     /// the index, then the library; every row of the name must agree.</summary>
     /// <param name="AType"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ADepth"><!-- drag-lint:auto type -->Integer</param>
@@ -480,7 +480,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BodyNeverReturns(const ARoutine: TTSNode): Boolean;
-    /// <summary><!-- drag-lint:auto sum -->Every routine row of the index with the name
+    /// <summary>Every routine row of the index with the name
     /// carries the noreturn directive.</summary>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False;
@@ -739,7 +739,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SignatureFixed(const ASymbol: TSymbol): Boolean;
-    /// <summary><!-- drag-lint:auto sum -->A method a form file, an interface or a class
+    /// <summary>A method a form file, an interface or a class
     /// with interfaces may dictate.</summary>
     /// <param name="ASymbol"><!-- drag-lint:auto type -->const TSymbol</param>
     /// <returns><!-- drag-lint:auto type -->Boolean</returns>

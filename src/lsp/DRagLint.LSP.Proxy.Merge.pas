@@ -796,7 +796,7 @@ type
     procedure NoteTextEvent(const APath: string);
     { One window/showMessage warning per file the last job could not read. }
     procedure SendUnreadFiles;
-    /// <summary><!-- drag-lint:auto sum -->Merge worker only (no lock: the linter is
+    /// <summary>Merge worker only (no lock: the linter is
     /// touched on no other thread). The first call runs Options.PrepareLint -- the CLI's
     /// lint preprocessing setup, the same routine plain `lsp` runs at startup (C14) --
     /// and then creates the linter, so the first publish is already linted from the
@@ -966,7 +966,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure PickupContext(const AFrame: TBytes; ALen: Integer);
-    /// <summary><!-- drag-lint:auto sum -->C&gt;S: queues one overlay update; the latest
+    /// <summary>C&gt;S: queues one overlay update; the latest
     /// per file wins. Applied by each lane in its order, because TLiveDocuments is
     /// not thread-safe.</summary>
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>

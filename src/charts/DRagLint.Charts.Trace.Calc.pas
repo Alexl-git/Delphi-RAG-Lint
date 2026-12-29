@@ -465,7 +465,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ReadHandler(const pW: TEventWiring): TCalcHandler;
-    /// <summary><!-- drag-lint:auto sum -->Every TField variable of the class bound by
+    /// <summary>Every TField variable of the class bound by
     /// exactly one (dataset field, column literal) pair. Port of Get-CalcBinding
     /// (Trace.Walk.ps1:2400).</summary>
     /// <param name="pDs"><!-- drag-lint:auto type -->const TTraceDataSet</param>

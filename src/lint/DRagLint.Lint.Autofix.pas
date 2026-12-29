@@ -2293,7 +2293,7 @@ begin
     Last:= Length(Copy(AText, 1, Last).TrimRight);
   end;
   var First: Integer:= Last;
-  while (First > 0) and (CharInSet(AText[First], ['A'..'Z', 'a'..'z', '0'..'9', '_'])) do Dec(First);
+  while (First > 0) and IsNameChar(AText[First]) do Dec(First);
   if First = Last then Exit;
   var Own: TArray<TSymbol>:= AutofixStore.FindSymbolsByFile(APath);
   if Length(Own) = 0 then Exit;

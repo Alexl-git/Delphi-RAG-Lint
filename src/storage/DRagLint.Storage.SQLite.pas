@@ -1637,7 +1637,7 @@ type
       /// the connection (FConn.BeforeDisconnect): SQLite refuses to close a handle that still owns a statement.</summary>
       /// <param name="Sender">The connection; unused.</param>
       procedure DropRawStatements(Sender: TObject);
-      /// <summary><!-- drag-lint:auto sum -->End of the symbol phase of a reuse write:
+      /// <summary>End of the symbol phase of a reuse write:
       /// decide removed / changed, collect the reach of the removed and changed ids while
       /// their foreign rows still point at them, then delete the unclaimed rows (their
       /// foreign rows get the FK actions of 1.52). Runs at the first non-symbol write of

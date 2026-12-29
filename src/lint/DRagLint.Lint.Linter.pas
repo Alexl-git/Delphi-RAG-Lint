@@ -171,7 +171,7 @@ type
       /// </remarks>
       function CheckFileImpl(const AFilePath: string): TArray<TLintFinding>;
     public
-      /// <summary><!-- drag-lint:auto sum -->TLinter</summary>
+      /// <summary>Constructor of the linter.</summary>
       /// <param name="ARulesDir"><!-- drag-lint:auto type -->const string = ''</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->

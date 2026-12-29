@@ -685,7 +685,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CollectBinds;
-    /// <summary><!-- drag-lint:auto sum -->The class symbol named AName: the one declared
+    /// <summary>The class symbol named AName: the one declared
     /// in APreferPath when there is one, else the only one of the index (AByName); 0 when
     /// there is none or several.</summary>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>

@@ -271,7 +271,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure ApplyOneEdit(ALines: TStringList; const AEdit: TTextEdit; var AApplied, ASkippedEdits: Integer);
-    /// <summary><!-- drag-lint:auto sum -->1.27.0 (C9): ONE file's edits applied to its
+    /// <summary>1.27.0 (C9): ONE file's edits applied to its
     /// text -- the shared core of Apply and ApplyToText, so the in-memory preview
     /// convert-apply re-indexes is, by construction, the text Apply writes. AApplied is
     /// the number of edits that changed the lines (0 = Apply leaves the file alone).
@@ -834,7 +834,7 @@ implementation
 
 uses
   System.Character, System.StrUtils, System.Math, System.RegularExpressions,
-  DRagLint.Core.Model, DRagLint.Core.Encoding, DRagLint.Core.BackupFile;
+  DRagLint.Core.Model, DRagLint.Core.DelphiName, DRagLint.Core.Encoding, DRagLint.Core.BackupFile;
 
 const
   MAX_ASCII = 127;
@@ -1458,7 +1458,7 @@ procedure JoinUsesEdits(AEdits: TList<TTextEdit>);
 const
   ENTRY_TEXT = '^\s*(,\s*[\w.]+|[\w.]+\s*,)\s*$';
 begin
-  var LineEntry: TRegEx:= TRegEx.Create(ENTRY_TEXT);
+  var LineEntry: TNameRegEx:= TNameRegEx.Create(ENTRY_TEXT);
   for var N: Integer:= AEdits.Count - 1 downto 1 do
   begin
     var Late: TTextEdit:= AEdits[N];

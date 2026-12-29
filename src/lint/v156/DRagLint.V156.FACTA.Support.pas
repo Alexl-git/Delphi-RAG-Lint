@@ -160,7 +160,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DeclOnlyNoReturn(AId: Int64; ACallLine: Integer; out ANoReturn: Boolean): Boolean;
-    /// <summary><!-- drag-lint:auto sum -->Every symbol of the name, in both indexes, is
+    /// <summary>Every symbol of the name, in both indexes, is
     /// a routine that carries the fact: a variable, a field or a routine that returns
     /// under the same name makes the answer False.</summary>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>

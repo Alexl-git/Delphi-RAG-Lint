@@ -226,14 +226,14 @@ type
   /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Proxy.Merge, DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TLSPServer = class;  // dl:ok high-coupling@a24f -- the one object that answers every request of the protocol, so it knows the class behind each answer
+  TLSPServer = class;
 
   /// <summary>One step to run on a server.</summary>
   TLspServerStep = reference to procedure(AServer: TLSPServer);
   /// <summary>Receives a step that brings a second server over the same databases up to date.</summary>
   TLspServerStepSink = reference to procedure(const AStep: TLspServerStep);
 
-  TLSPServer = class
+  TLSPServer = class  // dl:ok high-coupling@41f2 -- the one object that answers every request of the protocol, so it knows the class behind each answer
     strict private
       FStore       : ISymbolStore        ; { v0.40.3: FStores[0]; kept for legacy single-store callers }
       FStores      : TArray<ISymbolStore>; { v0.40.3: every --db opened, queried + merged across all }

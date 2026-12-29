@@ -1730,7 +1730,7 @@ begin
     if not (SameText(F.Code, CProofCode) and ContainsText(F.Message, CProofPrefix)) then Result:= Result + [F];
 end;
 
-function ApplyGated(const pReq: TGateRequest): TGateOutcome;  // dl:ok too-many-exit-points@1761 -- one guard per named refusal, in the documented order (1.66: + not-compiled): the exits are the contract DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+function ApplyGated(const pReq: TGateRequest): TGateOutcome;  // dl:ok too-many-exit-points@1761, cyclomatic-complexity@c8af -- one guard per named refusal, in the documented order (1.66: + not-compiled): the exits are the contract DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 const
   CTestBreakVar  = 'DRAGLINT_GATE_TEST_BREAK';
   CTestBreakLine = #13#10'this line does not compile (DRAGLINT_GATE_TEST_BREAK)'#13#10;
