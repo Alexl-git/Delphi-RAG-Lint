@@ -261,7 +261,7 @@ begin
   Counter.PushHandle:= SMALL_PUSH;
   Counter.Semaphore:= Cardinal(Handle);
   Counter.LoadRelease:= SMALL_LOAD;
-  Counter.Release:= Cardinal(Release); // dl:ok nativeint-truncation -- REVIEWED 2026-12-28 TESTS312: an address in a 32-bit process
+  Counter.Release:= Cardinal(Release); // dl:ok nativeint-truncation@2753 -- REVIEWED 2026-12-28 TESTS312: an address in a 32-bit process
   Move(SMALL_LEAVE, Counter.Leave, SizeOf(SMALL_LEAVE));
   var Code: Pointer:= VirtualAllocEx(pProcess, nil, SizeOf(Counter), MEM_COMMIT or MEM_RESERVE, PAGE_READWRITE);
   if (Code = nil) or not WriteProcessMemory(pProcess, Code, @Counter, SizeOf(Counter), Done) then Exit;

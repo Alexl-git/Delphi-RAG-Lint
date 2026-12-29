@@ -71,7 +71,7 @@ begin
   if Result.StartsWith('[') and Result.EndsWith(']') then Result:= Result.Substring(1, Result.Length - Length('[]')).Trim;
 end;
 
-class function TDLBReds.Split(const pOutcome, pText: string): TDLBRedText;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-28 TESTS312: one guard for each form of the DUnitX texts
+class function TDLBReds.Split(const pOutcome, pText: string): TDLBRedText;  // dl:ok too-many-exit-points@d57b -- REVIEWED 2026-12-28 TESTS312: one guard for each form of the DUnitX texts
 begin
   Result:= Default(TDLBRedText);
   Result.Got:= pText;

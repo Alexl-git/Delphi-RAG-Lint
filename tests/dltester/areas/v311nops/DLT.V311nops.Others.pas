@@ -58,9 +58,10 @@ end;
 
 procedure TV311OthersTest.AddressesAreThoseOfTheNetwork;
 begin
+  var Address: TRegEx:= TRegEx.Create('^(?!127\.|0\.0\.0\.0)\d{1,3}(\.\d{1,3}){3}$');
   for var A: string in TDLOthers.LanAddresses do
-    Assert.IsTrue(TRegEx.IsMatch(A, '^(?!127\.|0\.0\.0\.0)\d{1,3}(\.\d{1,3}){3}$'), A);
-  Assert.Pass(string.Join(', ', TDLOthers.LanAddresses));
+    Assert.IsTrue(Address.IsMatch(A), A);
+  Assert.IsFalse(string.Join(',', TDLOthers.LanAddresses).Contains('127.0.0.1')); // a PC without a network has none
 end;
 
 initialization

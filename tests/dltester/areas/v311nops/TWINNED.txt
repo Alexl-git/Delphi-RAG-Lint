@@ -1,2 +1,2 @@
 run_encoding_guard.ps1 -> DLT.V311nops.Encoding   (21 checks, 1:1, same names; before a commit: tests\battery.bat run --run DLT.V311nops.Encoding) DELETED 2.11 GUITEST311 (the script passed on the same tree before it went: 13143 files, exit 0)
-run_tsblank_selfcheck.ps1 -> DLT.V311nops.TsBlank   (its one verdict of 9 properties is 13 checks: exit code, 9 properties, three controls) DELETED 2.12 TESTS312 (stood in tools\grammar)
+run_tsblank_selfcheck.ps1 -> DLT.V311nops.TsBlank   (its one verdict of 9 properties is 13 checks: exit code, 9 properties, three controls) NOT RUN YET: tsblank.exe needs the Windows SDK, the script stays until then (tests\PS-TEST-EXCEPTIONS.txt)

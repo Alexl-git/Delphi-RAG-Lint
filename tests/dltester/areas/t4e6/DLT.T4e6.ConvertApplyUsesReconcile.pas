@@ -551,7 +551,7 @@ begin
   Result:= FFx.Text(pName);
 end;
 
-procedure TDLT4e6UsesReconcileBase.Form(const pName, pIntfUses: string; const pFields: array of string;  // dl:ok too-many-parameters@4fbf -- REVIEWED 2026-12-06 DTEST4E t4e6: the twin copies the runner one for one -- the runner's Form(Name, IntfUses, Fields, ImplUses, Decls, Body, Objs, Base) signature, kept so each fixture line reads like the .ps1
+procedure TDLT4e6UsesReconcileBase.Form(const pName, pIntfUses: string; const pFields: array of string;  // dl:ok too-many-parameters@b051 -- REVIEWED 2026-12-06 DTEST4E t4e6: the twin copies the runner one for one -- the runner's Form(Name, IntfUses, Fields, ImplUses, Decls, Body, Objs, Base) signature, kept so each fixture line reads like the .ps1
   const pImplUses: string; const pDecls: array of string; const pBody: string; const pObjs: array of string; const pBase: string);
 begin
   var F: string:= 'unit ' + pName + ';'#10#10'interface'#10#10'uses'#10'  ' + pIntfUses + ';'#10#10'type'#10'  T' + pName +
@@ -1017,7 +1017,7 @@ begin
     'cast CastNf'#10'  accepts TSrcPic'#10'  yields  TDstGlyph'#10'  pas     ''{dst}.Assign(NoSuchPic({src}));'''#10'end');
 end;
 
-procedure TDLT4e6UsesReconcileBase.DryRunChecks;  // dl:ok cyclomatic-complexity@47ad, cognitive-complexity@663d -- REVIEWED 2026-12-06 DTEST4E t4e6: the twin copies the runner one for one -- one straight-line Check per runner Check; the count is the copied and-chains, no branching
+procedure TDLT4e6UsesReconcileBase.DryRunChecks;  // dl:ok cyclomatic-complexity@5761, cognitive-complexity@ebd1 -- REVIEWED 2026-12-06 DTEST4E t4e6: the twin copies the runner one for one -- one straight-line Check per runner Check; the count is the copied and-chains, no branching
 begin
   FFx.IndexProject(FFx.P('P.dpr'), FDb);
   Check('V ', TFile.Exists(FDb));
@@ -1200,7 +1200,7 @@ begin
     not HasKind(R, DANGLING), R.Out);
 end;
 
-procedure TDLT4e6UsesReconcileBase.CastAndReindexChecks;  // dl:ok cyclomatic-complexity@164a -- REVIEWED 2026-12-06 DTEST4E t4e6: the twin copies the runner one for one -- the runner's X / L / C / I2 / K sequence; the count is the copied and-chains
+procedure TDLT4e6UsesReconcileBase.CastAndReindexChecks;  // dl:ok cyclomatic-complexity@be45 -- REVIEWED 2026-12-06 DTEST4E t4e6: the twin copies the runner one for one -- the runner's X / L / C / I2 / K sequence; the count is the copied and-chains
 begin
   // 1.27.0: a cast link writes NO .pas access site; A1 pins the per-site refusal and the ABSENCE of reconcile adds.
   var R: TC4Res;

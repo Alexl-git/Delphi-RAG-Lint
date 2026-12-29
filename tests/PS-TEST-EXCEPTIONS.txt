@@ -13,3 +13,4 @@ src/tools/convrules-editor/tests/gui/drive-qualify-fix.ps1	all its checks are ma
 src/tools/convrules-editor/tests/gui/drive-unit-harvest.ps1	all its checks are made by DLT.V311guiconv.UnitHarvest and pass; not every one of them was seen red yet, goes with 2.12
 src/tools/convrules-editor/tests/gui/drive-unit-rules-toolbar.ps1	all its checks are made by DLT.V311guiconv.UnitRules and pass; not every one of them was seen red yet, goes with 2.12
 src/tools/convrules-editor/tests/gui/drive-validate-scope.ps1	all its checks are made by DLT.V311guiconv.ValidateScope and pass; not every one of them was seen red yet, goes with 2.12
+tools/grammar/run_tsblank_selfcheck.ps1	DLT.V311nops.TsBlank makes its checks, but no PC here has the Windows SDK to build tsblank.exe, so it has not run yet; goes after its first run

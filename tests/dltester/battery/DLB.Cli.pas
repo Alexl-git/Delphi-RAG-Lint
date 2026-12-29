@@ -287,7 +287,7 @@ begin
   var List: Boolean:= False;
   var A: TArgs:= TArgs.Create(pArgs);
   while A.Next do
-    if A.Name = '--repo' then Repo:= A.Value
+    if A.Name = '--repo' then Repo:= A.Value  // dl:ok string-if-chain -- REVIEWED 2026-12-28 TESTS312: the shape of every verb in this unit
     else if A.Name = '--pid' then Pid:= A.IntValue
     else if A.Name = '--grace-sec' then Grace:= Max(0, A.IntValue)
     else if A.Name = '--list' then List:= True

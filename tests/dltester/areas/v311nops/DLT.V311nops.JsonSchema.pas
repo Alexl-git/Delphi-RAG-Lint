@@ -44,33 +44,22 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.JsonSchema,
-  DLT.Paths;
+  DLT.JsonSchema;
 
 const
   GOOD = '{"bomFormat": "CycloneDX", "specVersion": "1.6", "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79", "version": 1, ' +
     '"metadata": {"timestamp": "2026-12-28T10:00:00Z"}, "components": [{"type": "library", "name": "RTL", "version": "37.0", ' +
     '"hashes": [{"alg": "MD5", "content": "da39a3ee5e6b4b0d3255bfef95601890"}], "licenses": [{"license": {"id": "MIT"}}]}]}';
 
-function FaultOf(const pJson: string): string;
-begin
-  var Schema: TDLJsonSchema:= TDLJsonSchema.Create(TDLJsonSchema.CycloneDx(TDLPaths.Repo('tests\fixtures\sbom\schema')));
-  try
-    Result:= Schema.Check(pJson);
-  finally
-    Schema.Free;
-  end;
-end;
-
 procedure TV311JsonSchemaTest.AGoodDocumentPasses;
 begin
-  Assert.AreEqual('', FaultOf(GOOD));
+  Assert.AreEqual('', TDLJsonSchema.CycloneDxFault(GOOD));
 end;
 
 procedure TV311JsonSchemaTest.AFaultIsFound(const pOld, pNew, pExpected: string);
 begin
   Assert.Contains(GOOD, pOld, 'the case changes nothing');
-  Assert.Contains(FaultOf(GOOD.Replace(pOld, pNew)), pExpected);
+  Assert.Contains(TDLJsonSchema.CycloneDxFault(GOOD.Replace(pOld, pNew)), pExpected);
 end;
 
 procedure TV311JsonSchemaTest.AnUnknownWordIsNotPassedOver;

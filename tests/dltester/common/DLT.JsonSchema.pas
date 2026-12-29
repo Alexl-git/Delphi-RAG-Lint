@@ -40,6 +40,10 @@ type
     /// <param name="pDir">Folder with bom-1.6.schema.json and spdx.schema.json.</param>
     /// <returns>The JSON text.</returns>
     class function CycloneDx(const pDir: string): string; static;
+    /// <summary>Checks a document against the CycloneDX 1.6 schema of this repository.</summary>
+    /// <param name="pJson">Its text.</param>
+    /// <returns>'' when it is valid, else the first fault with its place.</returns>
+    class function CycloneDxFault(const pJson: string): string; static;
   end;
 
 implementation
@@ -49,7 +53,8 @@ uses
   System.Generics.Collections,
   System.IOUtils,
   System.RegularExpressions,
-  System.StrUtils;
+  System.StrUtils,
+  DLT.Paths;
 
 const
   WORDS: array[0..34] of string = ('$schema', '$id', '$comment', 'title', 'description', 'default', 'examples', 'definitions', 'meta:enum', 'deprecated', 'readOnly', '$ref',
@@ -63,7 +68,7 @@ begin
 end;
 
 { Equal as JSON: the order of the members of an object means nothing. }
-function Same(pA, pB: TJSONValue): Boolean;
+function Same(pA, pB: TJSONValue): Boolean;  // dl:ok too-many-exit-points@b5d4 -- TESTS312: one exit for each kind of value
 begin
   if (pA is TJSONObject) and (pB is TJSONObject) then
   begin
@@ -93,7 +98,7 @@ begin
   case IndexStr(pType, ['object', 'array', 'string', 'boolean', 'null', 'number', 'integer']) of
     0: Result:= pValue is TJSONObject;
     1: Result:= pValue is TJSONArray;
-    2: Result:= (pValue is TJSONString) and not (pValue is TJSONNumber);
+    2: Result:= (pValue is TJSONString) and (pValue is not TJSONNumber);
     3: Result:= pValue is TJSONBool;
     4: Result:= pValue is TJSONNull;
     5: Result:= pValue is TJSONNumber;
@@ -106,7 +111,7 @@ end;
 function TypeFault(pType, pValue: TJSONValue; const pAt: string): string;
 begin
   if pType = nil then Exit('');
-  if not (pType is TJSONArray) then Exit(if IsOfType(pValue, pType.Value) then '' else Format('%s: not of the type %s', [pAt, pType.Value]));
+  if pType is not TJSONArray then Exit(if IsOfType(pValue, pType.Value) then '' else Format('%s: not of the type %s', [pAt, pType.Value]));
   for var T: TJSONValue in TJSONArray(pType) do
     if IsOfType(pValue, T.Value) then Exit('');
   Result:= Format('%s: of none of the types %s', [pAt, pType.ToJSON]);
@@ -162,7 +167,7 @@ constructor TDLJsonSchema.Create(const pText: string);
 begin
   inherited Create;
   var Root: TJSONValue:= TJSONObject.ParseJSONValue(pText);
-  if not (Root is TJSONObject) then
+  if Root is not TJSONObject then
   begin
     Root.Free;
     raise EDLJsonSchema.Create('the schema is no JSON object');
@@ -261,7 +266,7 @@ end;
 function TDLJsonSchema.Fault(pSchema, pValue: TJSONValue; const pAt: string): string;
 begin
   if pSchema is TJSONBool then Exit(if TJSONBool(pSchema).AsBoolean then '' else pAt + ': nothing is allowed here');
-  if not (pSchema is TJSONObject) then raise EDLJsonSchema.CreateFmt('%s: a schema is an object or a truth value', [pAt]);
+  if pSchema is not TJSONObject then raise EDLJsonSchema.CreateFmt('%s: a schema is an object or a truth value', [pAt]);
   var S: TJSONObject:= TJSONObject(pSchema);
   for var P: TJSONPair in S do
     if not MatchStr(P.JsonString.Value, WORDS) then raise EDLJsonSchema.CreateFmt('unknown word "%s" in the schema', [P.JsonString.Value]);
@@ -306,6 +311,16 @@ begin
       .Replace(SIGNATURE, '"type": "object"');
   finally
     Spdx.Free;
+  end;
+end;
+
+class function TDLJsonSchema.CycloneDxFault(const pJson: string): string;
+begin
+  var Schema: TDLJsonSchema:= TDLJsonSchema.Create(CycloneDx(TDLPaths.Repo('tests\fixtures\sbom\schema')));
+  try
+    Result:= Schema.Check(pJson);
+  finally
+    Schema.Free;
   end;
 end;
 

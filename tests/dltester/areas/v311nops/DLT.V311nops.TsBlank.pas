@@ -1,8 +1,8 @@
 unit DLT.V311nops.TsBlank;
 
 /// <summary>The comment blanker of the grammar tools (tools\grammar\tsblank.c) replaces comments by spaces and nothing else.</summary>
-/// <remarks>Took the place of tools\grammar\run_tsblank_selfcheck.ps1: the same properties on the same sample, and the same control, the file with its
-/// comments, which must fail. The program is built here with the C compiler; without Visual Studio or the sources of tree-sitter the tests pass with SKIP.</remarks>
+/// <remarks>Takes the place of tools\grammar\run_tsblank_selfcheck.ps1 once it ran on a PC with the Windows SDK: the same properties on the same sample, and the same control, the file with its
+/// comments, which must fail. The program is built here with the C compiler; without Visual Studio, the Windows SDK or the sources of tree-sitter the tests pass with SKIP.</remarks>
 
 interface
 

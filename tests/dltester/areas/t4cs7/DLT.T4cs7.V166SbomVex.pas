@@ -101,17 +101,6 @@ begin
     Result:= Result and C4Rx(Detail(pDoc, pId), P);
 end;
 
-/// <summary>What is wrong with a document by the CycloneDX schema; '' = nothing.</summary>
-function SchemaFault(const pJson: string): string;
-begin
-  var Schema: TDLJsonSchema:= TDLJsonSchema.Create(TDLJsonSchema.CycloneDx(TDLPaths.Repo('tests\fixtures\sbom\schema')));
-  try
-    Result:= Schema.Check(pJson);
-  finally
-    Schema.Free;
-  end;
-end;
-
 procedure TDLT4cs7V166SbomVexTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -135,7 +124,7 @@ begin
       FRec.Add(ID_V2, J <> nil, 'stdout does not parse');
       if J <> nil then
       begin
-        FRec.Add(ID_V3, SchemaFault(R.StdOut) = '', SchemaFault(R.StdOut));
+        FRec.Add(ID_V3, TDLJsonSchema.CycloneDxFault(R.StdOut) = '', TDLJsonSchema.CycloneDxFault(R.StdOut));
         var N: Integer:= (if J.GetValue<TJSONArray>('vulnerabilities', nil) = nil then 0 else J.GetValue<TJSONArray>('vulnerabilities').Count);
         FRec.Add(ID_V4, N = 9, IntToStr(N));  // dl:ok magic-literal@1c32 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
         FRec.Add(ID_V01, Verdict(J, 'CVE-REACH-01', NR, ['DeadHelper']), State(J, 'CVE-REACH-01') + ' ' + Detail(J, 'CVE-REACH-01'));

@@ -288,7 +288,7 @@ begin
   var Said: string:= '';
   for var Part: Integer:= 1 to PARTS do
   begin
-    for var Job: TWriterJob in PartOf(Jobs, Part) do Said:= Said + Job.Item.Name;
+    for var Job: TWriterJob in PartOf(Jobs, Part) do Said:= Said + Job.Item.Name;  // dl:ok concat-in-loop@29ba -- TESTS312: ten short names
     Said:= Said + '/';
   end;
   Assert.AreEqual('aae/bff/ccc/d/', Said);

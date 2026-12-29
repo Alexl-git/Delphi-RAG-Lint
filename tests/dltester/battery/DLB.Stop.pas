@@ -167,7 +167,7 @@ begin
     Note;
     Ask;
   until (WaitForSingleObject(FDone, SLICE_MS) = WAIT_OBJECT_0) or (GetTickCount64 >= Until_);
-  while WaitForSingleObject(FDone, 0) <> WAIT_OBJECT_0 do
+  while WaitForSingleObject(FDone, 0) <> WAIT_OBJECT_0 do  // dl:ok thread-loop-without-terminated@ad3d -- TESTS312: FDone is the end of this thread
   begin
     Note;
     TDLBChild.KillAll; { again and again: a child that was being started a moment ago is in its job only now }

@@ -94,7 +94,7 @@ end;
 { Adds the unit with slow engine calls. }
 function TV311GuiConvertWholeTest.AddSlowly(const pUnit: string): HWND;
 begin
-  if not Planted('fast') then TGuiStage.Slow('any', CALL_MS);
+  TGuiStage.Slow('any', CALL_MS);
   FTab.Pick(pUnit);
   Result:= Holding(FEd);
 end;
@@ -132,17 +132,26 @@ begin
   Check('n1.lost.click.reported', Match(Line, 'Convert was NOT started: it was clicked while the editor was busy \(.+\)\. Click Convert again\.$'), Line);
   Check('n1.lost.click.no.run', not TConvertTab.InProgress(Line) and not Line.Contains('Convert refused') and not TFile.Exists(pUnit + '.BCK1'), Line);
 end;
+
 procedure TV311GuiConvertWholeTest.PostedCommands(const pUnit: string);
 begin
   FTab.Clear;
-  TGuiWin.Click(FTab.AddButton);
+  if not Planted('noadd') then TGuiWin.Click(FTab.AddButton);
   var Dialog: HWND:= FEd.WaitCls(CLS_DIALOG, STEP_SEC);
   Check('add.dialog', Dialog <> 0, FEd.Forms);
   { the same command again while its dialog is up }
   PostMessage(GetParent(FTab.AddButton), WM_COMMAND, 0, LPARAM(FTab.AddButton));
   TGuiWin.Pause(ABSENT_SEC * 500);
   Check('add.reentrant.not.nested', OpenDialogs(FEd) = 1, Format('dialogs: %d', [OpenDialogs(FEd)]));
-  if not Planted('fast') then TGuiStage.Slow('any', CALL_MS);
+  { away with it: the editor reports that refusal too, and its report must not stand for the next one }
+  if Dialog <> 0 then
+  begin
+    TGuiWin.Click(TGuiWin.Button(Dialog, 'Cancel'));
+    FEd.WaitGone(Dialog, STEP_SEC);
+    FEd.Idle;
+    TGuiWin.Click(FTab.AddButton);
+  end;
+  TGuiStage.Slow('any', CALL_MS);
   FEd.OpenFrom(pUnit);
   var Window: HWND:= Holding(FEd);
   if not Check('n7.posted.under.progress', (Window <> 0) and not IsWindowEnabled(FEd.Main), Format('window=%x editor off=%s %s', [Window, BoolToStr(not IsWindowEnabled(FEd.Main), True), FEd.Forms])) then
@@ -167,6 +176,7 @@ begin
     FTab.Run;
     FTab.Clear;
     TGuiWin.Click(FTab.AddButton);
+    FEd.WaitCls(CLS_DIALOG, STEP_SEC);
   end;
   var Opened: string:= '';
   FEd.Wait(STEP_SEC,
@@ -181,16 +191,22 @@ begin
   var Line: string:= FEd.WaitStatus('NOT run', ABSENT_SEC);
   Check('n7.convert.not.run', not Line.Contains('Convert refused') and not Line.StartsWith('Converted') and not TFile.Exists(pUnit + '.BCK1'), Line);
   Check('n7.delete.not.run', FTab.Listed = 'FixUnit.pas', FTab.Listed);
-  Check('n7.refusal.reported', Match(Line, 'Add was NOT run: it was clicked while the editor was busy \(.+\)\. Click it again\.$'), Line);
+  Check('n7.refusal.reported', Match(Line, 'Add was NOT run: it was clicked while the editor was busy \((?!a file or folder dialog).+\)\. Click it again\.$'), Line);
   { and the same button works now }
   if not Planted('nodelete') then FTab.DeleteFirst;
   Check('n7.idle.delete.runs', FTab.Listed = '', FTab.Listed);
   FTab.Clear;
 end;
 
+{ The path the file dialog gets; the planted fault is another way to write it, which the list does not show. }
+function Named(const pUnit: string): string;
+begin
+  Result:= if TGuiWin.Planted('otherpath') then pUnit.Replace('\prj\', '\prj\..\prj\') else pUnit;
+end;
+
 procedure TV311GuiConvertWholeTest.Refused(const pUnit: string);
 begin
-  var Why: string:= FTab.Add(pUnit);
+  var Why: string:= FTab.Add(Named(pUnit));
   Check('loose.added', Why = '', Why);
   if Planted('nodelete') then FTab.Add(P('prj\FixUnit.pas'));
   var Line: string:= FTab.Run;
@@ -204,7 +220,7 @@ end;
 
 procedure TV311GuiConvertWholeTest.Convert(const pUnit: string);
 begin
-  var Why: string:= FTab.Add(pUnit);
+  var Why: string:= FTab.Add(Named(pUnit));
   Check('fixunit.added', Why = '', Why);
   if Planted('notext') then FTab.Clear;
   TGuiStage.Slow('convert-apply', CALL_MS);
@@ -260,6 +276,7 @@ begin
   Check('fixture.index', TFile.Exists(Db));
   var Loose: string:= Put('prj\Loose.pas', LOOSE);
   var Pas: string:= P('prj\FixUnit.pas');
+  if Planted('twobooks') then Put('rules\Other.rules', BOOK);
   TGuiEditor.SharesAtoms:= True; // env.vcl.atoms looks for the names of the editor
   FEd:= TGuiEditor.Create([Put('rules\Fix.rules', BOOK), '--project-db', Db]);
   TGuiEditor.SharesAtoms:= False;
@@ -279,7 +296,7 @@ begin
     FTab.CheckAll;
     LostClick(Pas);
     PostedCommands(Pas);
-    Refused(Loose);
+    Refused(if Planted('indexed') then Pas else Loose);
     Convert(Pas);
     Reindex(P('prj\Fix.dproj'), Db);
   finally

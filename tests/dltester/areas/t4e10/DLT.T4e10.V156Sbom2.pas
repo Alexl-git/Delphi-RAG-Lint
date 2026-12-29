@@ -123,8 +123,6 @@ type
     function Run(const pArgs: array of string): TDLProcResult;
     function SbomRun(const pMore: array of string): TDLProcResult;
     function Doc(const pR: TDLProcResult): TJSONValue;
-    { What is wrong with the document by the CycloneDX schema; '' = nothing. }
-    function SchemaFault(const pR: TDLProcResult): string;
   end;
 
 constructor TSb.Create;
@@ -157,16 +155,6 @@ begin
   Result:= TJSONObject.ParseJSONValue(pR.StdOut);
   if Result <> nil then
     FDocs.Add(Result);
-end;
-
-function TSb.SchemaFault(const pR: TDLProcResult): string;
-begin
-  var Schema: TDLJsonSchema:= TDLJsonSchema.Create(TDLJsonSchema.CycloneDx(TDLPaths.Repo('tests\fixtures\sbom\schema')));
-  try
-    Result:= Schema.Check(pR.StdOut);
-  finally
-    Schema.Free;
-  end;
 end;
 
 function JS(pO: TJSONValue; const pPath: string): string;
@@ -281,7 +269,7 @@ begin
   pRec.Add(C_M_JSON, J <> nil);
   if J <> nil then
   begin
-    pRec.Add(C_M_SCHEMA, pSb.SchemaFault(R) = '', pSb.SchemaFault(R));
+    pRec.Add(C_M_SCHEMA, TDLJsonSchema.CycloneDxFault(R.StdOut) = '', TDLJsonSchema.CycloneDxFault(R.StdOut));
     pRec.Add(C_M_SIX, Cnt(J, 'components') = EXPECT_COMPONENTS, Cnt(J, 'components').ToString);
     var Meta: TJSONValue:= J.FindValue('metadata');
     pRec.Add(C_M_META, Has(PV(Meta, 'sbom:map'), 'SbomApp.map') and C4Rx(Joined(PV(Meta, 'sbom:scope')), 'linker MAP'));
@@ -377,7 +365,7 @@ begin
   pRec.Add(C_B_JSON, Jb <> nil);
   if Jb = nil then
     Exit;
-  pRec.Add(C_B_SCHEMA, pSb.SchemaFault(R) = '', pSb.SchemaFault(R));
+  pRec.Add(C_B_SCHEMA, TDLJsonSchema.CycloneDxFault(R.StdOut) = '', TDLJsonSchema.CycloneDxFault(R.StdOut));
   var Meta: TJSONValue:= Jb.FindValue('metadata');
   pRec.Add(C_B_PROF, C4Rx(Joined(PV(Meta, 'sbom:profile')), 'BSI TR-03183-2'));
   pRec.Add(C_B_CREATOR, (Cnt(Meta, 'authors') = 1) and (JS(Meta, 'authors[0].name') = 'Test Maker') and
@@ -408,7 +396,7 @@ begin
   pRec.Add(C_B1_EXIT, (R.ExitCode = 0) and (Jc <> nil), Detail(R));
   if Jc <> nil then
   begin
-    pRec.Add(C_B1_SCHEMA, pSb.SchemaFault(R) = '', pSb.SchemaFault(R));
+    pRec.Add(C_B1_SCHEMA, TDLJsonSchema.CycloneDxFault(R.StdOut) = '', TDLJsonSchema.CycloneDxFault(R.StdOut));
     var App1: TJSONValue:= Jc.FindValue('metadata.component');
     pRec.Add(C_B1_HASH, Absent(App1, 'hashes') and HasRx(PV(App1, 'bsi:unfilled'), '^hash: .*--exe') and
       HasRx(PV(App1, 'bsi:unfilled'), '^filename: '));
