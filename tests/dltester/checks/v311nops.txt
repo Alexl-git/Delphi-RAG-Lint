@@ -35,6 +35,37 @@ TV311EncodingControlTest.UnknownFileIsAWarning
 	.no file has a lone LF
 	.no stray C0 control byte (anything under 32 that is not TAB/CR/LF)
 	.top-level directories holding scannable files enumerated
+@TV311JsonSchemaTest.AFaultIsFound
+	.date
+	.day that is none
+	.hash through a pointer
+	.licence of the second file
+	.list of values
+	.minimum
+	.missing
+	.no JSON
+	.not allowed
+	.pattern
+	.twice the same
+	.type
+TV311JsonSchemaTest.AGoodDocumentPasses
+TV311JsonSchemaTest.AnUnknownWordIsNotPassedOver
 TV311NoNewScriptsTest.ANewScriptIsFound
 TV311NoNewScriptsTest.EveryExceptionIsNeeded
 TV311NoNewScriptsTest.NoScriptIsATest
+TV311OthersTest.AProgramIsFoundAndEnded
+TV311OthersTest.AddressesAreThoseOfTheNetwork
+@TV311TsBlankTest.V311TsBlankCheck
+	.Keep1 to Keep8 kept
+	.changed bytes are spaces
+	.comment in a type argument is spaces
+	.control: each property can fail
+	.control: the file with its comments fails
+	.directive inside a comment is gone
+	.directives unchanged
+	.line breaks in place
+	.no COMMENT_TEXT left
+	.same length
+	.something was blanked
+	.string literals kept
+	.tsblank exit 0

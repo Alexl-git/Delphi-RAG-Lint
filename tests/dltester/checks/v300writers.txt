@@ -16,6 +16,10 @@ TDLV300WritersTest.RandomForms
 	.2
 	.3
 @TDLV300WritersTest.RefactoringsKeepTheRest
+	.1
+	.2
+	.3
+	.4
 TDLV300WritersTest.RemarksKeepTheText
 @TDLV300WritersTest.RepositoryWritersKeepTheText
 	.1

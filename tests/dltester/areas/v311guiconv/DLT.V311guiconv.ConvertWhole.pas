@@ -142,6 +142,11 @@ begin
   { the same command again while its dialog is up }
   PostMessage(GetParent(FTab.AddButton), WM_COMMAND, 0, LPARAM(FTab.AddButton));
   TGuiWin.Pause(ABSENT_SEC * 500);
+  if Planted('closed') then
+  begin
+    TGuiWin.Click(TGuiWin.Button(Dialog, 'Cancel'));
+    FEd.WaitGone(Dialog, STEP_SEC);
+  end;
   Check('add.reentrant.not.nested', OpenDialogs(FEd) = 1, Format('dialogs: %d', [OpenDialogs(FEd)]));
   { away with it: the editor reports that refusal too, and its report must not stand for the next one }
   if Dialog <> 0 then
@@ -153,6 +158,7 @@ begin
   end;
   TGuiStage.Slow('any', CALL_MS);
   FEd.OpenFrom(pUnit);
+  if Planted('toolate') then FEd.Idle(SLOW_SEC);
   var Window: HWND:= Holding(FEd);
   if not Check('n7.posted.under.progress', (Window <> 0) and not IsWindowEnabled(FEd.Main), Format('window=%x editor off=%s %s', [Window, BoolToStr(not IsWindowEnabled(FEd.Main), True), FEd.Forms])) then
   begin
