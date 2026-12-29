@@ -54588,6 +54588,26 @@
         "wikiAnchor": "finalization-after-dependency"
       },
       {
+        "id": "rule.findcomponent-name-not-on-form",
+        "title": "findcomponent-name-not-on-form",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "FindComponent gets the name of a component that is not on the form: it returns nil when the program runs; lint-all only (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule findcomponent-name-not-on-form"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "findcomponent-name-not-on-form"
+      },
+      {
         "id": "rule.firedac-open-execsql-mismatch",
         "title": "firedac-open-execsql-mismatch",
         "group": "linting",

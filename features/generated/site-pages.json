@@ -88,8 +88,8 @@
     "version": "2.4.0"
   },
   "features/change-signature.md": {
-    "hash": "456470df2ed8ef93b857c300a22686903548f833517dae9532d7c68c59b8b1da",
-    "version": "2.12.0"
+    "hash": "c426f676179dc3230af9c0da993c8d74de13728a0c3b80c8282d5d8cff0a1845",
+    "version": "2.13.0"
   },
   "features/chart-engine-dot-lookup.md": {
     "hash": "51d926d0acc2fa6f7e5ff15dfceccc49f4769a534b88c31fcd39f292b7f56bd9",
@@ -308,8 +308,8 @@
     "version": "2.3.0"
   },
   "features/create-overload.md": {
-    "hash": "74c9f3d09a5934ffd0095c1b85e8830f090c89c4af3a49ebfce660aaf450a793",
-    "version": "2.12.0"
+    "hash": "553f33a3a2243d52eabd4b49b3c616ec1eb81f2f7735d5254e145d2456b8c49c",
+    "version": "2.13.0"
   },
   "features/cycle-edge-in-include.md": {
     "hash": "51ee684fc3c74443fd637b269034a0603760ac0251f1415cb61f8a75886b76f2",
@@ -512,16 +512,16 @@
     "version": "2.10.0"
   },
   "features/extract-interface.md": {
-    "hash": "1cb1563ee6418764feefc23be735311b071b518b9983287f0d839bac69d2d4b8",
-    "version": "2.12.0"
+    "hash": "8fc3ca5d0ca1a69df210f18310ecadec3a4c5cd11ea098c3a0b3379eed7ea9c3",
+    "version": "2.13.0"
   },
   "features/extract-method.md": {
-    "hash": "a5afc6e26125945ff6df9642c74e86571c62dcf680249afa25708f744166a144",
-    "version": "2.12.0"
+    "hash": "40ffee6966521ece9c6f854c06fbdf60a20d08694371fbeda21873af0705ce5d",
+    "version": "2.13.0"
   },
   "features/extract-superclass.md": {
-    "hash": "dd858e65773448e18416e15dcd26712a62370129944bca43775cf60abcca0087",
-    "version": "2.12.0"
+    "hash": "02019e2cd8635e3be716c90800d569ab0c22a6b6d218501cb691422356730bad",
+    "version": "2.13.0"
   },
   "features/fb-snapshot.md": {
     "hash": "bcad2076a170b31b3723c2e33897aa521099ab45adf1bcbb8c5a9ec4f9d6f54e",
@@ -972,8 +972,8 @@
     "version": "2.9.0"
   },
   "features/move-member.md": {
-    "hash": "c14a8884503fa055428e2ebb650c30693d8c8aed12996b17d9642271a50b077c",
-    "version": "2.12.0"
+    "hash": "27edadc49784478d65b3875f3f58ec5c709336189feb7b2ede3c28cde80445b3",
+    "version": "2.13.0"
   },
   "features/multi-project-rename.md": {
     "hash": "12be4c11e60206e3dd10362f705044e2b5ceac87723979921dbe323ffe3e91ee",
