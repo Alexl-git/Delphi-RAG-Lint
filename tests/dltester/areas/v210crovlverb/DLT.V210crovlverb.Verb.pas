@@ -341,7 +341,7 @@ begin
     var Held: IT4eSlot:= TT4eDcc.Slot(False); // dl:ok write-only-local@478f -- REVIEWED 2026-12-21 F15: the reference IS the held build slot; dropping it releases the slot
     var Ap: TC4Res:= Fx.Run(['create-overload', '--name', 'AppMain.TAppMain.Note', '--signature', 'const pText: string; pTimes: Integer',
       '--body-args', 'pText', '--apply', '--project', 'Shop.dproj', '--platform', 'win64', '--db', '_D-RAG\Shop.sqlite',
-      '--library-db', 'none']);
+      '--library-db', 'none', '--build-in-project']);
     Held:= nil;
     Assert.AreEqual(0, Ap.Code, 'apply through the compile gate: ' + Ap.Out);
     var Text: string:= TFile.ReadAllText(TPath.Combine(Dir, 'AppMain.pas'));
