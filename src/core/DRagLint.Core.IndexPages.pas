@@ -97,7 +97,16 @@ begin
       Row.Lossy:= FirstBad >= 0;
     end;
   end
-  else Row.Origin:= spoBinary;
+  else
+  begin
+    Row.Origin:= spoBinary;
+    var Declared: TDeclaredPage:= TSourcePages.DeclaredFor(pPath);
+    if IsBinaryForm(pBytes) and (Length(FormInItsPage(pBytes, pPath)) <> Length(pBytes)) then { UTF-16 is longer }
+    begin
+      Row.Page  := Declared.Page;
+      Row.Origin:= Declared.Origin;
+    end;
+  end;
   var Key: string:= pPath.ToLower;
   FNow.AddOrSetValue(Key, Row);
   var Old: TFilePage;

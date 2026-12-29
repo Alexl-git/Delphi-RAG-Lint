@@ -1,8 +1,8 @@
 # Source files in another code page
 
 Old Delphi projects have source files without a byte order mark that are no UTF-8. Such a file does not say in which code page it was written.
-Since 2.13 you can tell drag-lint: a Russian, Greek or Japanese project is then found, shown and linted with its own letters. Without a
-declaration everything is read as before, in Windows-1252.
+Since 2.13 you can tell drag-lint: a Russian, Greek or Japanese project is then found, shown and linted with its own letters, and since 2.14 its
+files are changed in their own page. Without a declaration everything is read as before, in Windows-1252.
 
 ## What decides
 
@@ -60,12 +60,44 @@ lists each of these files with its page and what decided it. When the project de
 
 A file with bytes that do not exist in its page (a broken two-byte pair) is indexed; the line and `info` say so, and nothing writes that file.
 
+## Old form files
+
+Delphi 2007 and older wrote the letters of a form as single bytes: `Caption = #207#235#224#242`, or the same bytes inside a binary form.
+Delphi 2009 and newer write the numbers of Unicode letters. The file does not say which of the two it is, so since 2.14 drag-lint asks the project:
+
+* the project is of Delphi 2007 or older (`ProjectVersion` of the `.dproj` below 12, a `.dproj` with the options of the old compiler, or only a
+  `.cfg` / `.dof`), and it has a declared code page: numbers from 128 to 255 are bytes of that page. The form above has the caption that the
+  author typed, a search for it finds it, and the reports show it;
+* any other project: a number is a Unicode letter, as Delphi 2009 and newer read it.
+
+Letters in a binary form are always bytes of the page, whatever the version of the project. Bytes that are no letter of the page stay numbers.
+
 ## Writing
 
-In 2.13 the commands that change source files write a file without a mark in the ANSI page of Windows only. A file that is declared in another
-page is left alone, and the command says why: nothing is lost, and nothing is written. On a PC whose Windows has the page of the project (a Russian
-Windows and 1251) everything is written as before. Until writing in every page is there: change such a file in the editor, or save it as UTF-8
-with a byte order mark.
+Since 2.14 every command that changes a source file writes it in the page the file was read in: repairs of rules, rename, the other refactorings,
+documentation comments, fonts and colours of forms, the text of a form in the field repository. Nothing outside the changed place is touched, not
+one byte; the end of each line and a byte order mark stay as they are.
 
-The windows of the IDE plugin, the console and the language server show texts of the index with the right letters; what they read from a file
-themselves still follows the page of Windows.
+* A new letter that the page does not have is not replaced by a question mark. The command refuses, names the file, the line and the letter, and
+  writes nothing.
+* A form keeps the way it writes letters: bytes stay bytes, numbers stay numbers, and in an old project the numbers are those of the page. In a
+  form of Delphi 2009 or newer a letter that the page lacks becomes its Unicode number.
+* A file with letters whose page nobody declared can be changed as long as the change adds only ASCII. A change with other letters is refused, with
+  the setting to make.
+* A file with bytes that do not exist in its page is never written.
+
+`undo-change` and `--undo` bring back the same bytes.
+
+## In the editors
+
+RAD Studio, VS Code and every other editor give drag-lint the text, not the bytes, so an unsaved file needs no page. For the files on disk the
+plugin, the language server, the DL Console and the MCP server take the page from the index of the project: index it once after you declared the
+page. The language server notices an index that was made anew with another page.
+
+RAD Studio itself opens a source file without a mark in the page of Windows. That is a matter of the IDE: when it shows wrong letters, save the
+file as UTF-8 with a mark, or use a Windows with the page of the project.
+
+## Limits
+
+* The rules editor for conversions asks you for the page of a file it converts; it does not read the declaration.
+* In a form of Delphi 2009 or newer the field repository writes some letters of the pages 1253 and 1257 as they stand, not as numbers.

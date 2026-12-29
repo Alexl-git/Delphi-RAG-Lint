@@ -293,6 +293,20 @@ type
     /// <param name="pCount">How many bytes.</param>
     /// <returns>The text of the part.</returns>
     class function ByteText(const pBytes: TBytes; pStart, pCount: Integer): string; overload; static;
+    /// <summary>The text of an editor of RAD Studio, which hands it out as UTF-8 whatever the file is.</summary>
+    /// <param name="pBytes">What the reader of the editor gave.</param>
+    /// <returns>The text; bytes that are no UTF-8 (Delphi 7 and older) are read in the page of this PC.</returns>
+    class function EditorText(const pBytes: TBytes): string; static;
+    /// <summary>Is the text of an editor the one that is on disk?</summary>
+    /// <param name="pText">EditorText of the editor.</param>
+    /// <param name="pDisk">The bytes of the file.</param>
+    /// <param name="pPath">The file.</param>
+    /// <returns>True when nothing is unsaved: the IDE read the file in the page of this PC, or by its mark, or in the page of the project.</returns>
+    class function IsSaved(const pText: string; const pDisk: TBytes; const pPath: string): Boolean; static;
+    /// <summary>The bytes of an unsaved text for a program that is to read it in place of the file.</summary>
+    /// <param name="pText">The text.</param>
+    /// <returns>ASCII, or UTF-8 with a mark: no declared page changes how it is read.</returns>
+    class function ForAnotherProgram(const pText: string): TBytes; static;
     /// <summary>The stamp of a file: what the index stores as its hash.</summary>
     /// <param name="pBytes">The raw bytes of the file.</param>
     /// <returns>SHA-256 over ByteText. It depends on the page of this PC and is kept so: another stamp would parse every index again.</returns>
@@ -569,6 +583,12 @@ begin
   end;
 end;
 
+{ Is it a form whose letters can stand there as numbers of bytes? }
+function IsOldForm(const APath: string): Boolean;
+begin
+  Result:= (APath <> '') and MatchText(ExtractFileExt(APath), ['.dfm', '.fmx']) and TSourcePages.DeclaredFor(APath).OldForms;
+end;
+
 function EnsureUtf8Bytes(const ABytes: TBytes; const APath: string): TBytes;
 var
   N     : Integer   ;
@@ -604,8 +624,9 @@ begin
   { No BOM: bytes that are UTF-8 pass unchanged (ASCII is UTF-8 too), the others are ANSI in the page of the file. }
   var Page: TSourcePage:= TSourcePage.OfFile(APath, ABytes, spfIndex);
   if Page.Origin in [spoAscii, spoUtf8] then Exit(ABytes);
+  var Source: TBytes:= if IsOldForm(APath) then CodesToCharacters(ABytes, Page.Encoding) else ABytes;
   var FirstBad: Integer;
-  Result:= TEncoding.UTF8.GetBytes(Page.Text(ABytes, FirstBad));
+  Result:= TEncoding.UTF8.GetBytes(Page.Text(Source, FirstBad));
 end;
 
 function Utf8ByteColToCharCol(const ASource: TBytes; AByteOffset, AByteColumn: Cardinal): Integer;
@@ -652,7 +673,7 @@ begin
   TryReadSourceBytes(APath, Result);
   var Text: TBytes;
   var Error: string;
-  if IsBinaryForm(Result) and MatchText(ExtractFileExt(APath), ['.dfm', '.fmx']) and BinaryFormToText(Result, Text, Error) then Result:= Text;
+  if IsBinaryForm(Result) and MatchText(ExtractFileExt(APath), ['.dfm', '.fmx']) and BinaryFormToText(Result, Text, Error, APath) then Result:= Text;
   Result:= EnsureUtf8Bytes(Result, APath);
 end;
 
@@ -827,7 +848,13 @@ begin
   if Result.BomSize > 0 then Exit(Answer(Result, Marked.CodePage, Marked.CodePage, spoBom));
   var Undecided: Integer:= Fallback(pFamily).CodePage;
   var Declared: TDeclaredPage:= TSourcePages.DeclaredFor(pPath);
-  if not HasHighByte(pBytes) then Exit(Answer(Result, 0, if Declared.Page = 0 then Undecided else Declared.Page, spoAscii));
+  if not HasHighByte(pBytes) then
+  begin
+    { a form of Delphi 2007 or older has its letters as numbers of bytes: they are read in the page like the bytes themselves }
+    if (Declared.Page <> 0) and (Declared.Page <> CP_UTF8) and IsOldForm(pPath) and HasByteCodes(pBytes) then
+      Exit(Answer(Result, Declared.Page, Declared.Page, Declared.Origin));
+    Exit(Answer(Result, 0, if Declared.Page = 0 then Undecided else Declared.Page, spoAscii));
+  end;
   if (Declared.Origin = spoFileSetting) and (Declared.Page <> CP_UTF8) then Exit(Answer(Result, Declared.Page, Declared.Page, spoFileSetting));
   if IsValidUtf8(pBytes) then Exit(Answer(Result, CP_UTF8, CP_UTF8, spoUtf8));
   var Directive: Integer:= DirectivePage(pBytes);
@@ -838,6 +865,22 @@ begin
     Declared.Origin:= spoDefault;
   end;
   Result:= Answer(Result, Declared.Page, Declared.Page, Declared.Origin);
+end;
+
+class function TSourcePage.EditorText(const pBytes: TBytes): string;
+begin
+  Result:= if IsValidUtf8(pBytes) then TEncoding.UTF8.GetString(pBytes) else ByteText(pBytes);
+end;
+
+class function TSourcePage.IsSaved(const pText: string; const pDisk: TBytes; const pPath: string): Boolean;
+begin
+  Result:= (pText = TSourceFile.DecodeText(pDisk, pPath)) or (pText = ByteText(pDisk));
+end;
+
+class function TSourcePage.ForAnotherProgram(const pText: string): TBytes;
+begin
+  Result:= TEncoding.UTF8.GetBytes(pText);
+  if HasHighByte(Result) then Result:= TEncoding.UTF8.GetPreamble + Result;
 end;
 
 class function TSourcePage.PageOfNothing: Integer;

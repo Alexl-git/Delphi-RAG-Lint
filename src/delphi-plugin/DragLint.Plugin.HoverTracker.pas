@@ -230,11 +230,7 @@ begin
     until N < CHUNK;
     SetLength(Bytes, Len);
     { the IDE hands the buffer out as UTF-8 whatever the file's encoding }
-    try
-      Result:= TEncoding.UTF8.GetString(Bytes);
-    except
-      on E: EEncodingError do Result:= TSourcePage.ByteText(Bytes); { not valid UTF-8 after all }
-    end;
+    Result:= TSourcePage.EditorText(Bytes);
   except
     on E: Exception do DLT('hover', 'buffer not readable: ' + E.Message);
   end;

@@ -93,6 +93,7 @@ uses
   DRagLint.CLI.RenewHint,
   DRagLint.CLI.Support,
   DRagLint.Core.Encoding,
+  DRagLint.Core.FormText,
   DRagLint.Core.Model,
   DRagLint.Core.PageHint,
   DRagLint.Project.Settings,
@@ -255,6 +256,21 @@ begin
   Result:= ResolveIndexBuild(pProjectFile, Typed.Platform, Typed.Config);
 end;
 
+{ Old form files whose letters stand as numbers, or inside a binary form: only their content says that they have a page. The rule of the next run
+  is the one of the process. }
+function CountOwedForms(const pPages: TArray<TFilePage>): Integer;
+begin
+  Result:= 0;
+  for var F: TFilePage in pPages do
+  begin
+    var Bytes: TBytes;
+    if not (F.Origin in [spoAscii, spoBinary]) or not F.Path.ToLower.EndsWith('.dfm') then Continue;
+    if not TFile.Exists(F.Path) or not TryReadSourceBytes(F.Path, Bytes) then Continue;
+    if (if IsBinaryForm(Bytes) then Length(FormInItsPage(Bytes, F.Path)) <> Length(Bytes) else TSourcePage.OfFile(F.Path, Bytes, spfIndex).CodePage <> 0) then
+      Inc(Result);
+  end;
+end;
+
 { How many files the next run reads in another page. }
 function CountOwed(const pStore: ISymbolStore; const pPages: TArray<TFilePage>; const pReport: TPageReport): Integer;
 begin
@@ -280,9 +296,11 @@ begin
       if (F.Origin = spoUtf8) and (Declared.Page = UTF8_PAGE) then Page:= UTF8_PAGE;
       if Page <> F.Page then Inc(Result);
     end;
-    if (pReport.NotStored = 0) or not Rule.IsDeclared then Exit;
+    if not Rule.IsDeclared or ((pReport.NotStored = 0) and not Rule.OldForms) then Exit;
     TSourcePages.BeginRun(Rule);
     try
+      if Rule.OldForms then Result:= Result + CountOwedForms(pPages);
+      if pReport.NotStored = 0 then Exit;
       for var Stamp: TFileStamp in pStore.GetAllFileStamps do
       begin
         var Bytes: TBytes;

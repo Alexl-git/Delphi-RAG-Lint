@@ -62,7 +62,7 @@ begin
   Result.FileName:= pPath;
   try
     Result.OldBytes:= TSourceFile.ReadAllBytes(pPath);
-    Result.NewBytes:= EditDfmValues(Result.OldBytes, pEdits);
+    Result.NewBytes:= EditDfmValues(Result.OldBytes, pEdits, pPath);
   except
     on E: Exception do
       Exception.RaiseOuterException(EFormProof.CreateFmt('%s: %s', [pPath, E.Message]));

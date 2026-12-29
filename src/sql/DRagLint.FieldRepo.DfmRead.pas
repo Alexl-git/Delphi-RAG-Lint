@@ -314,6 +314,7 @@ uses
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,
   DRagLint.Core.Encoding,
+  DRagLint.Core.FormText,
   DRagLint.Parser.DFM,
   DRagLint.Parser.DFMProps;
 
@@ -478,7 +479,7 @@ begin
   VPos := Pos(SIGNATURE, TEncoding.ASCII.GetString(VRaw, 0, Min(Length(VRaw), SIGNATURE_SCAN)));
   if VPos = 0 then
     raise EDfmReadError.CreateFmt('neither a text nor a binary DFM: %s', [pFile]);
-  VIn := TBytesStream.Create(VRaw);
+  VIn := TBytesStream.Create(FormInItsPage(VRaw, pFile));
   VOut := TBytesStream.Create;
   try
     VIn.Position := VPos - 1;
@@ -488,7 +489,7 @@ begin
       on E: EStreamError do
         Exception.RaiseOuterException(EDfmReadError.CreateFmt('unreadable binary DFM %s: %s', [pFile, E.Message]));
     end;
-    Result := EnsureUtf8Bytes(Copy(VOut.Bytes, 0, VOut.Size), pFile);
+    Result := EnsureUtf8Bytes(CodesToCharacters(Copy(VOut.Bytes, 0, VOut.Size), nil), pFile); { the numbers are characters already }
   finally
     VOut.Free;
     VIn.Free;

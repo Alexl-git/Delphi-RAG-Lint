@@ -70,7 +70,7 @@ becomes another one on a computer with another code page. One finding for each f
 A comment is silent. A file that is UTF-8 without a mark belongs to `source-utf8-without-bom`.
 
 A project that sets the code page in its options (`--codepage`, "Code page" on the Compiling page) reads all its files the same way on every
-computer; leave the rule off there.
+computer; since 2.14 the rule is silent there when the index has read those options.
 
 ## comment-in-form-file
 

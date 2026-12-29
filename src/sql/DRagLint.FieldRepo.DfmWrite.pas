@@ -170,6 +170,11 @@ type
     /// </remarks>
     function SortedEdits: TArray<TDfmwEdit>;
   strict protected
+    /// <summary>The new text in the notation of the file; here unchanged.</summary>
+    /// <param name="pText">The text of an edit, in ASCII.</param>
+    /// <returns>The text to write.</returns>
+    /// <exception cref="EDfmWriteRefusal">code-page: the file cannot hold a letter of it.</exception>
+    function InNotation(const pText: string): string; virtual;
     /// <param name="pMessage"><!-- drag-lint:auto type -->const string</param>
     /// <exception cref="EDfmWriteError"><!-- drag-lint:auto exc -->:</exception>
     /// <remarks>
@@ -411,10 +416,16 @@ type
   strict private
     FObjects: TArray<TDfmwObject>;
     FUtf8: Boolean;
+    FPage: TEncoding;       { the declared page of the file; nil = none }
+    FHasByteCodes: Boolean; { a form of Delphi 2007 or older: #128 to #255 are bytes of FPage }
     FPos: Integer;
     FBinaryHeader: TBytes;
     FBinaryBytes: TBytes;
     FIsBinary: Boolean;
+    /// <summary>The string a literal of this form stands for.</summary>
+    /// <param name="pSource">The literal, one character a byte.</param>
+    /// <returns>The text.</returns>
+    function TextOfLiteral(const pSource: string): string;
     /// <summary>Index of the last object inside an object.</summary>
     /// <param name="pObject">Index in FObjects.</param>
     /// <returns>The last index whose block lies inside pObject's; pObject itself when it has none.</returns>
@@ -429,6 +440,13 @@ type
     /// <param name="pMessage">Text for the user.</param>
     /// <exception cref="EDfmWriteRefusal">Always.</exception>
     procedure Refuse(const pCode, pMessage: string); noreturn;
+  strict protected
+    /// <summary>In a form of Delphi 2007 or older a letter becomes the bytes of the page.</summary>
+    /// <param name="pText">The text of an edit, in ASCII.</param>
+    /// <returns>The text to write.</returns>
+    /// <exception cref="EDfmWriteRefusal">code-page: the page does not have a letter of it.</exception>
+    function InNotation(const pText: string): string; override;
+  strict private
     /// <exception cref="EDfmWriteError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail: :</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -630,6 +648,7 @@ type
     /// <summary>Parses a text DFM.</summary>
     /// <param name="pBytes">The file's bytes.</param>
     /// <param name="pFileName">Name used in messages.</param>
+    /// <param name="pPath">The full path, which decides the code page; '' = pFileName is it.</param>
     /// <exception cref="EDfmWriteError">A binary DFM, a text the RTL cannot convert to binary, or one this reader does
     /// not understand.</exception>
     /// <remarks>
@@ -647,7 +666,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    constructor Create(const pBytes: TBytes; const pFileName: string);
+    constructor Create(const pBytes: TBytes; const pFileName: string; const pPath: string = '');
     /// <summary>Finds a component.</summary>
     /// <param name="pName">Component name (case-insensitive).</param>
     /// <param name="pParentName">Name of the enclosing object, '' = any.</param>
@@ -814,13 +833,14 @@ type
     /// <summary>Opens a text or a binary DFM for editing.</summary>
     /// <param name="pBytes">The file's bytes: a text DFM, a bare `TPF0` stream or one behind a resource header.</param>
     /// <param name="pFileName">Name used in messages.</param>
+    /// <param name="pPath">The full path, which decides the code page; '' = pFileName is it.</param>
     /// <exception cref="EDfmWriteRefusal">binary-header: the resource header does not state the size of the stream
     /// after it; binary-roundtrip: the RTL text of the stream does not convert back to the same bytes, so a write could
     /// change bytes nobody edited.</exception>
     /// <exception cref="EDfmWriteError">As Create for a text DFM; a binary stream the RTL cannot read.</exception>
     /// <remarks>2.2 D06. A binary DFM is edited as the text ObjectBinaryToText gives (7-bit ASCII, a UTF-8 BOM when a
     /// name is not ASCII); FileBytes writes it back binary behind the same header.</remarks>
-    constructor CreateAny(const pBytes: TBytes; const pFileName: string);
+    constructor CreateAny(const pBytes: TBytes; const pFileName: string; const pPath: string = '');
     /// <summary>Records: take an object block out (as RemoveObject) and give its bytes.</summary>
     /// <param name="pObject">Index in Objects.</param>
     /// <returns>The block, for InsertObjectText into this or another document.</returns>
@@ -1626,6 +1646,8 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.Core.FormText,
+  DRagLint.Core.SourcePages,
   Winapi.Windows,
   System.Classes,
   System.IOUtils,
@@ -1820,8 +1842,13 @@ begin
       Fail('the new text is not ASCII: ' + Trim(pText));
   VEdit.Pos := pPos;
   VEdit.Len := pLen;
-  VEdit.Text := pText;
+  VEdit.Text := if pByteText then pText else InNotation(pText);
   FEdits := FEdits + [VEdit];
+end;
+
+function TDfmwBuffer.InNotation(const pText: string): string;
+begin
+  Result := pText;
 end;
 
 { By position; an insertion before a replacement at the same place, insertions in the order they were recorded. }
@@ -1989,12 +2016,32 @@ end;
 
 { TDfmDocument }
 
-constructor TDfmDocument.Create(const pBytes: TBytes; const pFileName: string);
+{ A number above 255 has no meaning for the ANSI strings of an old form: it is written as the bytes of the page. }
+function TDfmDocument.InNotation(const pText: string): string;
+begin
+  if not FHasByteCodes then
+    Exit(pText);
+  var VMissing: Integer;
+  Result := CharactersToCodes(pText, FPage, VMissing);
+  if VMissing <> 0 then
+    Refuse('code-page', Format('the form is in code page %d, which does not have the character U+%.4x, and Delphi 2007 and older can hold no other letters',
+      [FPage.CodePage, VMissing]));
+end;
+
+constructor TDfmDocument.Create(const pBytes: TBytes; const pFileName: string; const pPath: string);
 begin
   if IsBinaryDfm(pBytes) then
     raise EDfmWriteError.Create(pFileName + ': a binary DFM is not written (make it text first: convert -i -t <file>)');
   inherited Create(pBytes, pFileName);
   FUtf8 := BomLength > 0; // as TParser: without a BOM the text is ANSI
+  var VPath: string := if pPath = '' then pFileName else pPath;
+  var VDeclared: TDeclaredPage := TSourcePages.DeclaredFor(VPath);
+  var VPage: TSourcePage := TSourcePage.OfFile(VPath, pBytes, spfEdit);
+  if (VDeclared.Page <> 0) and (VPage.Origin.IsDeclared or (VPage.Origin = spoAscii)) and (VPage.TextPage <> Integer(TEncoding.UTF8.CodePage)) then
+  begin
+    FPage := VPage.Encoding;
+    FHasByteCodes := VDeclared.OldForms;
+  end;
   try
     DfmTextToBinary(pBytes);
   except
@@ -2207,7 +2254,7 @@ begin
 end;
 
 { Text of a quoted run; pRaw has one character per byte. }
-function DecodeRun(const pRaw: string; pUtf8: Boolean): string;
+function DecodeRun(const pRaw: string; pUtf8: Boolean; pPage: TEncoding): string;
 var
   VI: Integer;
   VBytes: TBytes;
@@ -2215,11 +2262,11 @@ begin
   SetLength(VBytes, Length(pRaw));
   for VI := 1 to Length(pRaw) do
     VBytes[VI - 1] := Byte(Ord(pRaw[VI]) and BYTE_MASK);
-  Result := if pUtf8 then TEncoding.UTF8.GetString(VBytes) else TSourcePage.ByteText(VBytes);
+  Result := if pUtf8 then TEncoding.UTF8.GetString(VBytes) else if pPage <> nil then pPage.GetString(VBytes) else TSourcePage.ByteText(VBytes);
 end;
 
-{ The string a literal stands for; pSource has one character per byte. }
-function DecodeLiteral(const pSource: string; pUtf8: Boolean): string;
+{ The string a literal stands for; pSource has one character per byte. pPage = the declared page, nil without one. }
+function DecodeLiteral(const pSource: string; pUtf8: Boolean; pPage: TEncoding = nil): string;
 var
   VI, VStart: Integer;
   VText: TStringBuilder;
@@ -2240,7 +2287,7 @@ begin
       else if pSource[VStart] = '''' then
       begin
         VI := Pos('''', pSource, VI);
-        VText.Append(DecodeRun(Copy(pSource, VStart + 1, VI - VStart - 1), pUtf8));
+        VText.Append(DecodeRun(Copy(pSource, VStart + 1, VI - VStart - 1), pUtf8, pPage));
         Inc(VI);
         if (VI <= Length(pSource)) and (pSource[VI] = '''') then
           VText.Append(''''); // a doubled quote: the next run starts with it
@@ -2264,6 +2311,19 @@ begin
     Result := DecodeLiteral(Result, False);
 end;
 
+{ The string a literal of this form stands for. }
+function TDfmDocument.TextOfLiteral(const pSource: string): string;
+begin
+  var VSource: string := pSource;
+  if FHasByteCodes then
+  begin
+    VSource := '';
+    for var VByte: Byte in CodesToCharacters(OneBytePerChar(pSource), FPage) do
+      VSource := VSource + Char(VByte);
+  end;
+  Result := DecodeLiteral(VSource, FUtf8, FPage);
+end;
+
 function TDfmDocument.TryProp(pObject: Integer; const pName: string; out pText: string): Boolean;
 var
   VIdx: Integer;
@@ -2275,7 +2335,7 @@ begin
     Exit;
   pText := Slice(FObjects[pObject].Props[VIdx].ValueStart, FObjects[pObject].Props[VIdx].ValueEnd);
   if IsStringLiteral(pText) then
-    pText := DecodeLiteral(pText, FUtf8);
+    pText := TextOfLiteral(pText);
 end;
 
 function StreamRank(const pName: string; const pOrder: TArray<string>): Integer;
@@ -2597,7 +2657,7 @@ begin
   raise EDfmWriteRefusal.Create(FileName, pCode, pMessage);
 end;
 
-constructor TDfmDocument.CreateAny(const pBytes: TBytes; const pFileName: string);
+constructor TDfmDocument.CreateAny(const pBytes: TBytes; const pFileName: string; const pPath: string);
 var
   VAt: Integer;
   VIn, VOut: TBytesStream;
@@ -2605,7 +2665,7 @@ var
 begin
   if not IsBinaryDfm(pBytes) then
   begin
-    Create(pBytes, pFileName);
+    Create(pBytes, pFileName, pPath);
     Exit;
   end;
   VAt := BinaryStreamStart(pBytes, pFileName);
@@ -2626,7 +2686,8 @@ begin
   end;
   if not BytesEqual(DfmTextToBinary(VText), Copy(pBytes, VAt, Length(pBytes) - VAt)) then
     raise EDfmWriteRefusal.Create(pFileName, 'binary-roundtrip', 'the RTL text of the stream does not convert back to the same bytes');
-  Create(VText, pFileName);
+  Create(VText, pFileName, pPath);
+  FHasByteCodes := False; // the RTL wrote the numbers: they are those of characters
   FIsBinary := True;
   FBinaryHeader := Copy(pBytes, 0, VAt);
   FBinaryBytes := pBytes;
@@ -2790,7 +2851,7 @@ begin
     begin
       VStart := FPos;
       SkipQuoted;
-      VString.Text := DecodeLiteral(Slice(VStart, FPos), FUtf8);
+      VString.Text := TextOfLiteral(Slice(VStart, FPos));
       pList.Add(VString);
     end
     else if VWord <> '' then

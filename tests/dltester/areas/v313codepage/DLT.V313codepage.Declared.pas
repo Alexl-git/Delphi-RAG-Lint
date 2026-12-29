@@ -77,8 +77,9 @@ type
     [Test] procedure ABrokenPair;
     /// <summary>A page that is none: an error, nothing is indexed.</summary>
     [Test] procedure APageThatIsNone;
-    /// <summary>The writers leave a file of another page alone, say why, and still write the same file when nothing is declared.</summary>
-    [Test] procedure WritersLeaveItAlone;
+    /// <summary>Until 2.13 the writers left a file of another page alone. Since 2.14 they write it in its page, and still write the same file when
+    /// nothing is declared; a letter of this PC that the page does not have is refused.</summary>
+    [Test] procedure WritersWriteItInItsPage;
     /// <summary>A folder index: the settings of the folder count, an include file and a form that the project does not list are read in its page.</summary>
     [Test] procedure AFolderWithIncludeAndForm;
     /// <summary>The guess about bytes: Russian in 1251, 866 and KOI8-R, Japanese in 932; French, German, Polish and single signs give no guess.</summary>
@@ -400,7 +401,7 @@ begin
   Assert.Contains(Index([], 2), 'source.codePage');
 end;
 
-procedure TDLTV313DeclaredTest.WritersLeaveItAlone;
+procedure TDLTV313DeclaredTest.WritersWriteItInItsPage;
 begin
   var Path: string:= TPath.Combine(FWork, 'Cyr.pas');
   var Before: string:= BytesOf('Cyr.pas');
@@ -420,21 +421,7 @@ begin
   try
     TSourcePages.BeginRun(Rule);
     try
-      Assert.Contains(TSourcePage.WriteRefusal(Path, TFile.ReadAllBytes(Path)), 'code page 1251');
-      Assert.WillRaise(procedure begin TTextEditApplier.Apply([Edit], False); end, ETextNotWritten, 'the fixers');
-      Assert.WillRaise(
-        procedure
-        begin
-          var Page: TEncoding;
-          var Text: string:= DecodeSource(TFile.ReadAllBytes(Path), Page, Path);
-          EncodeSource(Text, Page, Path);
-        end, ETextNotWritten, 'the cycle fixes');
-      Assert.WillRaise(
-        procedure
-        begin
-          var Text: string;
-          TTextFileFormat.ReadFile(Path, Text).Encode(Text, Path);
-        end, ETextNotWritten, 'the documenter');
+      Assert.AreEqual('', TSourcePage.WriteRefusal(Path, TFile.ReadAllBytes(Path)));
       Assert.WillRaise(
         procedure
         begin
@@ -443,11 +430,8 @@ begin
           TTextFileFormat.ReadFile(Plain, Text).Encode(Text + '// ' + #$00E9, Plain);
         end, ETextNotWritten, 'a letter of this PC in a file of the project');
       Assert.AreEqual(Before, BytesOf('Cyr.pas'));
-      { the PC has the page of the project: written, and the word keeps its bytes }
-      TSourcePage.SetMachinePage(CYRILLIC);
-      Assert.AreEqual(1, TTextEditApplier.Apply([Edit], False), 'a Russian PC');
-      Assert.AreEqual(Before.Replace('procedure PCyr;'#13#10'impl', 'PROCEDURE PCyr;'#13#10'impl'), BytesOf('Cyr.pas'));
-      TSourcePage.SetMachinePage(WESTERN);
+      Assert.AreEqual(1, TTextEditApplier.Apply([Edit], False));
+      Assert.AreEqual(Before.Replace('procedure PCyr;'#13#10'impl', 'PROCEDURE PCyr;'#13#10'impl'), BytesOf('Cyr.pas'), 'the word keeps its bytes');
     finally
       TSourcePages.EndRun;
     end;

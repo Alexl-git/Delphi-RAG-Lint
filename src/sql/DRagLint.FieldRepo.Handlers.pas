@@ -452,6 +452,7 @@ uses
   TreeSitter,
   DRagLint.Core.Model,
   DRagLint.Core.Encoding,
+  DRagLint.Core.FormText,
   DRagLint.Parser.DFM,
   DRagLint.Parser.DFMProps,
   DRagLint.LSP.SyntaxTree,
@@ -1668,12 +1669,12 @@ begin
   VRaw := TSourceFile.ReadAllBytes(pFile);
   if pBinary then
   begin
-    VIn := TBytesStream.Create(VRaw);
+    VIn := TBytesStream.Create(FormInItsPage(VRaw, pFile));
     VOut := TBytesStream.Create;
     try
       VIn.Position := Max(0, Pos(DFM_SIGNATURE, TEncoding.ASCII.GetString(VRaw)) - 1);
       ObjectBinaryToText(VIn, VOut);
-      VRaw := Copy(VOut.Bytes, 0, VOut.Size);
+      VRaw := CodesToCharacters(Copy(VOut.Bytes, 0, VOut.Size), nil);
     finally
       VOut.Free;
       VIn.Free;

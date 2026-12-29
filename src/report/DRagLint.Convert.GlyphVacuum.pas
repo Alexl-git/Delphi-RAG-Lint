@@ -117,6 +117,7 @@ uses
   System.SysUtils,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.FormText,
   System.IOUtils,
   System.Hash,
   System.StrUtils,
@@ -518,7 +519,7 @@ const
 // Calling ObjectResourceToText directly on a TPF0-positioned stream makes
 // ReadResHeader treat 'TPF0' as a resource header and raise EInvalidImage
 // ('Invalid stream format'); confirmed against the hand-built fixture.
-function BinaryDfmToText(const ABytes: TBytes; out AText: string): Boolean;
+function BinaryDfmToText(const ABytes: TBytes; const APath: string; out AText: string): Boolean;
 var
   Sig  : Integer;
   I    : Integer;
@@ -536,7 +537,7 @@ begin
       Break;
     end;
   if Sig < 0 then Exit;
-  InS := TBytesStream.Create(ABytes);
+  InS := TBytesStream.Create(FormInItsPage(ABytes, APath));
   OutS:= TStringStream.Create('', TEncoding.UTF8);
   try
     InS.Position:= Sig;
@@ -571,7 +572,7 @@ begin
     Bytes:= TSourceFile.ReadAllBytes(APath);
     // FilerSignature (TPF0) means the file is a compiled binary .dfm --
     // convert it in memory; otherwise it is already a text .dfm (decoded per TTextFileFormat).
-    if not BinaryDfmToText(Bytes, Text) then
+    if not BinaryDfmToText(Bytes, APath, Text) then
       TTextFileFormat.Decode(Bytes, Text, APath); { project .dfm rule: BOM / valid UTF-8 / else ANSI -- not the machine code page (1026c E1) }
     Surface:= if SameText(TPath.GetExtension(APath), '.fmx') then 'fmx' else 'dfm';
     PasUnit:= TPath.ChangeExtension(TPath.GetFileName(APath), '.pas');

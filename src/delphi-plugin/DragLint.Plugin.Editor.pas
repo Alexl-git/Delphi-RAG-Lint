@@ -1462,7 +1462,6 @@ var
   ChangeOb: TJSONObject       ;
   FilePath: string            ;
   BufText : string            ;
-  BufBytes : TBytes           ;
   DiskBytes: TBytes           ;
 begin
   Result:= False;
@@ -1491,10 +1490,8 @@ begin
 
     { Nothing typed since the last save -> disk is already correct, so say
       nothing and let the server keep reading the file. }
-    BufBytes:= TSourcePage.Machine.GetBytes(BufText);
     try DiskBytes:= TSourceFile.ReadAllBytes(FilePath); except SetLength(DiskBytes, 0); end;  // dl:ok bare-except@6953, nested-try-except@6953 -- REVIEWED 2026-12-25 LOCK27: without the bytes on disk the buffer counts as changed
-    if (Length(BufBytes) = Length(DiskBytes)) and
-       ((Length(BufBytes) = 0) or CompareMem(@BufBytes[0], @DiskBytes[0], Length(BufBytes))) then Exit;
+    if TSourcePage.IsSaved(BufText, DiskBytes, FilePath) then Exit;
 
     Client:= EnsureLspClient;
     if Client = nil then Exit;
@@ -3330,7 +3327,6 @@ var
   Src      : IOTASourceEditor       ;
   Path     : string                 ;
   BufText  : string                 ;
-  BufBytes : TBytes                 ;
   DiskBytes: TBytes                 ;
   Members  : TDictionary<string, Boolean>;
   Dirty    : TList<string>          ;
@@ -3359,10 +3355,8 @@ begin
         if not Members.ContainsKey(LowerCase(Path)) then Continue;
         BufText:= ReadSourceEditorText(Src);
         if BufText = '' then Continue;          // unreadable buffer -- assume clean
-        BufBytes:= TSourcePage.Machine.GetBytes(BufText);
         try DiskBytes:= TSourceFile.ReadAllBytes(Path); except SetLength(DiskBytes, 0); end;  // dl:ok bare-except@d2ce -- REVIEWED 2026-12-25 LOCK27: without the bytes on disk the buffer counts as changed
-        if (Length(BufBytes) = Length(DiskBytes)) and
-           ((Length(BufBytes) = 0) or CompareMem(@BufBytes[0], @DiskBytes[0], Length(BufBytes))) then Continue;
+        if TSourcePage.IsSaved(BufText, DiskBytes, Path) then Continue;
         Members[LowerCase(Path)]:= True;
       end;
     end;
@@ -4090,25 +4084,23 @@ var
   Pos   : Integer                   ;
   Got   : Integer                   ;
   Chunk : array[0..8191] of AnsiChar;
-  SB    : TStringBuilder            ;
 begin
   Result:= '';
   if ASrc = nil then Exit;
   Reader:= ASrc.CreateReader;
   if Reader = nil then Exit;
-  SB:= TStringBuilder.Create;
+  var Buffer: TBytesStream:= TBytesStream.Create; { decoded as a whole: a letter can stand on the edge of two parts }
   try
     Pos:= 0;
     repeat
-      Got:= Reader.GetText(Pos, @Chunk[0], SizeOf(Chunk) - 1);
+      Got:= Reader.GetText(Pos, @Chunk[0], SizeOf(Chunk));
       if Got <= 0 then Break;
-      Chunk[Got]:= #0;
-      SB.Append(string(AnsiString(Chunk)));
+      Buffer.WriteBuffer(Chunk[0], Got);
       Inc(Pos, Got);
     until False;
-    Result:= SB.ToString;
+    Result:= TSourcePage.EditorText(Copy(Buffer.Bytes, 0, Buffer.Size));
   finally
-    SB.Free;
+    Buffer.Free;
   end;
 end; // function
 
@@ -4134,7 +4126,6 @@ var
   Path     : string               ;
   PasPath  : string               ;
   BufText  : string               ;
-  BufBytes : TBytes               ;
   DiskBytes: TBytes               ;
   Overlays : TGhostOverlayManifest;
   WithDfm  : Boolean              ;
@@ -4164,11 +4155,10 @@ begin
         PasPath:= Path;
         BufText:= ReadSourceEditorText(Src);
         if BufText = '' then Continue;
-        BufBytes:= TSourcePage.Machine.GetBytes(BufText);
         { skip if this .pas buffer equals disk (e.g. only the form/.dfm changed) }
         try DiskBytes:= TSourceFile.ReadAllBytes(Path); except SetLength(DiskBytes, 0); end;  // dl:ok bare-except@d2ce -- REVIEWED 2026-12-25 LOCK27: without the bytes on disk the buffer counts as changed
-        if (Length(BufBytes) = Length(DiskBytes)) and ((Length(BufBytes) = 0) or CompareMem(@BufBytes[0], @DiskBytes[0], Length(BufBytes))) then Continue;
-        Overlays.AddPas(Path, BufBytes);
+        if TSourcePage.IsSaved(BufText, DiskBytes, Path) then Continue;
+        Overlays.AddPas(Path, TSourcePage.ForAnotherProgram(BufText));
       end; // for
       if WithDfm and (FormEd <> nil) and (PasPath <> '') then
         Overlays.AddForm(TOtaGhostFormSource.Create(FormEd, PasPath));
@@ -5023,7 +5013,7 @@ begin
     Inc(Pos, N);
   until False;
 
-  if Length(Buf) > 0 then Result:= TSourcePage.ByteText(Buf);
+  if Length(Buf) > 0 then Result:= TSourcePage.EditorText(Buf);
 end; // function
 
 procedure InvokeLintBuffer(Sender: TObject);

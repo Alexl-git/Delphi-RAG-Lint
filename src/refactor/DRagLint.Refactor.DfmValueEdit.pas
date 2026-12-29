@@ -36,12 +36,15 @@ type
 /// <summary>The bytes of a .dfm with some values changed.</summary>
 /// <param name="pBytes">The content of the file, text or binary.</param>
 /// <param name="pEdits">The values, in any order, each property once.</param>
+/// <param name="pPath">The file the bytes come from: it decides the code page. '' = Windows-1252 for a text form, the page of this PC for a
+/// binary one.</param>
 /// <returns>The new content in the same form. Bytes outside the changed values are the same, apart from the size in the
 /// resource header of a binary form.</returns>
-/// <exception cref="EDfmValueEdit">A value is not where the edit says, the stream is damaged, or Delphi could not read the
-/// result.</exception>
-/// <remarks>Pure: reads and writes no file.</remarks>
-function EditDfmValues(const pBytes: TBytes; const pEdits: TArray<TDfmValueEdit>): TBytes;
+/// <exception cref="EDfmValueEdit">A value is not where the edit says, the stream is damaged, Delphi could not read the result, or the
+/// declared page of the file does not have a letter of the new value.</exception>
+/// <remarks>Letters outside ASCII are written as the old value has them: as bytes of the page, or as numbers. In a form of Delphi 2007 or older
+/// with a declared page the numbers are those of bytes. Reads and writes no file.</remarks>
+function EditDfmValues(const pBytes: TBytes; const pEdits: TArray<TDfmValueEdit>; const pPath: string = ''): TBytes;
 
 implementation
 
@@ -51,6 +54,8 @@ uses
 , System.Generics.Collections
 , System.Generics.Defaults
 , DRagLint.Core.Encoding
+, DRagLint.Core.FormText
+, DRagLint.Core.SourcePages
 , DRagLint.FieldRepo.DfmWrite // dl:unit DRagLint.FieldRepo.DfmWrite accepted -- the two RTL conversions with one error text, shared with the repository writer
 , DRagLint.Report.FontCode
 , DRagLint.Report.FormSource
@@ -60,12 +65,10 @@ const
   RESOURCE_BYTE = $FF;
   SIGNATURE = 'TPF0';
   SIGNATURE_SCAN = 1024; { a resource header is shorter }
-  PREFIX_MARK = $F0;
-  FLAG_CHILD_POS = $02;
   QUOTE = Ord('''');
   LAST_BLANK = Ord(' ');
+  LAST_ASCII = 127;
   LINE_FEED = 10;
-  EXTENDED_SIZE = 10;
   WIDE_CHAR_SIZE = 2;
 
 type
@@ -112,13 +115,19 @@ type
   private
     FBytes: TBytes;
     FLines: TArray<Integer>; { the offset of each line }
+    FPage: TEncoding; { of the bytes above 127 }
+    FIsDeclared: Boolean; { somebody named FPage, and it is an ANSI page }
+    FHasByteCodes: Boolean; { the numbers #128 to #255 are bytes of FPage }
     function At(pPos: Integer): Integer;
     procedure SkipBlanks(var pPos: Integer);
     function SkipSegment(var pPos: Integer): Boolean;
     function ValueStart(pLine: Integer; const pProp: string): Integer;
     function ValueFinish(pStart: Integer; const pEdit: TDfmValueEdit): Integer;
+    function Literal(const pEdit: TDfmValueEdit; const pOld: TBytes): TBytes;
   public
     constructor Create(const pBytes: TBytes);
+    { takes the page from the file }
+    procedure SetPath(const pPath: string);
     { how many lines before and with pLine set a property of this name; pLine = 0 counts the whole form }
     function Ordinal(pLine: Integer; const pProp: string): Integer;
     function Apply(const pEdits: TArray<TDfmValueEdit>): TBytes;
@@ -137,6 +146,15 @@ begin
   finally
     Lines.Free;
   end;
+end;
+
+procedure TDfmText.SetPath(const pPath: string);
+begin
+  var Page: TSourcePage:= TSourcePage.OfFile(pPath, FBytes, spfIndex);
+  var Declared: TDeclaredPage:= TSourcePages.DeclaredFor(pPath);
+  FPage:= Page.Encoding;
+  FIsDeclared:= Page.Origin.IsDeclared or (Page.Origin = spoAscii) and (Declared.Page <> 0) and (Page.TextPage <> TEncoding.UTF8.CodePage);
+  FHasByteCodes:= FIsDeclared and Declared.OldForms;
 end;
 
 function TDfmText.At(pPos: Integer): Integer;
@@ -225,6 +243,51 @@ begin
       Inc(Result);
 end;
 
+{ The bytes of a string literal in one line: quoted, as the bytes they are. }
+function RawLiteral(const pBytes: TBytes): TBytes;
+begin
+  Result:= [Byte(QUOTE)];
+  for var B in pBytes do
+  begin
+    if B = QUOTE then
+      Result:= Result + [Byte(QUOTE)]; { a quote stands twice }
+    Result:= Result + [B];
+  end;
+  Result:= Result + [Byte(QUOTE)];
+end;
+
+{ The new value in the way the old one is written: pOld are its bytes. }
+function TDfmText.Literal(const pEdit: TDfmValueEdit; const pOld: TBytes): TBytes;
+const
+  LONG_VALUE = 255; { a longer one goes over several lines, as Delphi writes it }
+begin
+  var Value:= pEdit.NewValue;
+  var IsRaw:= False;
+  for var B in pOld do
+    IsRaw:= IsRaw or (B > LAST_ASCII);
+  if not FIsDeclared or (TEncoding.ASCII.GetString(Ascii(Value)) = Value) or not (IsRaw or FHasByteCodes) then
+    Exit(Ascii(DfmStringLiteral(Value).Trim));
+  var Why:= TUnfitText.Reason(Value, FPage);
+  if Why <> '' then
+  begin
+    { since Delphi 2009 a number can name any character }
+    if not FHasByteCodes then
+      Exit(Ascii(DfmStringLiteral(Value).Trim));
+    RefuseValue(pEdit, 'the form is in code page ' + IntToStr(FPage.CodePage) + ' and Delphi 2007 and older can hold no other letters: ' + Why);
+  end;
+  var Bytes:= FPage.GetBytes(Value);
+  var IsPlain:= Length(Bytes) <= LONG_VALUE;
+  for var B in Bytes do
+    IsPlain:= IsPlain and (B >= LAST_BLANK);
+  if IsRaw and IsPlain then
+    Exit(RawLiteral(Bytes));
+  { one character a byte: its number is the number of the byte }
+  var Numbers:= '';
+  for var B in Bytes do
+    Numbers:= Numbers + Char(B);
+  Result:= Ascii(DfmStringLiteral(Numbers).Trim);
+end;
+
 function TDfmText.Apply(const pEdits: TArray<TDfmValueEdit>): TBytes;
 begin
   var Patches: TArray<TPatch>:= nil;
@@ -236,12 +299,14 @@ begin
       RefuseValue(Edit, 'the property is not on that line');
     SkipBlanks(Patch.Start);
     Patch.Finish:= ValueFinish(Patch.Start, Edit);
-    var Slice:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(Copy(FBytes, Patch.Start, Patch.Finish - Patch.Start)));
+    var OldBytes:= Copy(FBytes, Patch.Start, Patch.Finish - Patch.Start);
+    var Slice:= if FIsDeclared then FPage.GetString(if FHasByteCodes then CodesToCharacters(OldBytes, FPage) else OldBytes)
+      else TEncoding.UTF8.GetString(EnsureUtf8Bytes(OldBytes));
     var Old:= Slice;
     var IsPlain: Boolean:= Edit.IsNumber or Edit.IsWord;
     if not IsPlain and not DecodeStringLiteral(Slice.Replace(#13, ' ').Replace(#10, ' '), Old) or (Old <> Edit.OldValue) then
       RefuseValue(Edit, 'the value is not ' + QuotedStr(Edit.OldValue));
-    Patch.Bytes:= Ascii(if IsPlain then Edit.NewValue else DfmStringLiteral(Edit.NewValue).Trim);
+    Patch.Bytes:= if IsPlain then Ascii(Edit.NewValue) else Literal(Edit, OldBytes);
     Patches:= Patches + [Patch];
   end;
   Result:= Patched(FBytes, Patches);
@@ -250,164 +315,33 @@ end;
 { ---------- binary ---------- }
 
 type
-  TStreamProp = record
-    Name: string;
-    Start, Finish: Integer; { the value with its type byte }
-  end;
-
-  TDfmStream = class
+  TDfmStream = class(TFormStream)
   private
-    FBytes: TBytes;
-    FPos: Integer;
-    FProps: TList<TStreamProp>;
-    procedure Skip(pCount: Integer);
-    function Take(pCount: Integer): Integer;
-    function Peek: Integer;
-    function ReadLength: Integer;
-    function ReadShort: string;
-    procedure SkipValue;
-    procedure SkipCollection;
-    procedure ReadProps;
-    procedure ReadObject;
-    function Decoded(const pProp: TStreamProp): string;
+    FPage: TEncoding; { the declared one of the ANSI strings; nil = none is, they are in the page of this PC }
+    function Decoded(const pProp: TFormPart): string;
+    function IsAnsi(const pProp: TFormPart): Boolean;
   public
-    constructor Create(const pBytes: TBytes; pStart: Integer);
-    destructor Destroy; override;
-    function Find(const pProp: string; pOrdinal: Integer; out pFound: TStreamProp): Integer;
+    constructor Create(const pBytes: TBytes; pStart: Integer; pPage: TEncoding);
+    function Find(const pProp: string; pOrdinal: Integer; out pFound: TFormPart): Integer;
     function Apply(const pText: TDfmText; const pEdits: TArray<TDfmValueEdit>): TArray<TPatch>;
   end;
 
-constructor TDfmStream.Create(const pBytes: TBytes; pStart: Integer);
+constructor TDfmStream.Create(const pBytes: TBytes; pStart: Integer; pPage: TEncoding);
 begin
-  inherited Create;
-  FProps:= TList<TStreamProp>.Create;
-  FBytes:= pBytes;
-  FPos:= pStart + Length(SIGNATURE);
-  ReadObject;
-end;
-
-destructor TDfmStream.Destroy;
-begin
-  FProps.Free;
-  inherited;
-end;
-
-procedure TDfmStream.Skip(pCount: Integer);
-begin
-  if (pCount < 0) or (pCount > Length(FBytes) - FPos) then
-    raise EDfmValueEdit.Create('the binary form is damaged: a value goes past its end');
-  Inc(FPos, pCount);
-end;
-
-{ The position of the next pCount bytes; moves behind them. }
-function TDfmStream.Take(pCount: Integer): Integer;
-begin
-  Result:= FPos;
-  Skip(pCount);
-end;
-
-function TDfmStream.Peek: Integer;
-begin
-  Result:= FBytes[Take(1)];
-  Dec(FPos);
-end;
-
-function TDfmStream.ReadLength: Integer;
-begin
-  Move(FBytes[Take(SizeOf(Integer))], Result, SizeOf(Integer));
-end;
-
-function TDfmStream.ReadShort: string;
-begin
-  var Count: Integer:= FBytes[Take(1)];
-  Result:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(Copy(FBytes, Take(Count), Count)));
-end;
-
-{ Items until an end mark: [an integer: the index] a list of properties. }
-procedure TDfmStream.SkipCollection;
-begin
-  while Peek <> Ord(vaNull) do
-  begin
-    if TValueType(Peek) in [vaInt8, vaInt16, vaInt32] then
-      SkipValue;
-    Skip(1); { vaList }
-    ReadProps;
+  FPage:= pPage;
+  try
+    inherited Create(pBytes, pStart);
+  except
+    on E: EFormDamaged do
+      raise EDfmValueEdit.Create(E.Message);
   end;
-  Skip(1);
-end;
-
-procedure TDfmStream.SkipValue;
-begin
-  var Kind:= TValueType(FBytes[Take(1)]);
-  var Count:= 0;
-  case Kind of
-    vaNull, vaFalse, vaTrue, vaNil: Count:= 0;
-    vaInt8: Count:= SizeOf(Int8);
-    vaInt16: Count:= SizeOf(Int16);
-    vaInt32, vaSingle: Count:= SizeOf(Int32);
-    vaExtended: Count:= EXTENDED_SIZE;
-    vaCurrency, vaDate, vaInt64, vaDouble: Count:= SizeOf(Int64);
-    vaString, vaIdent: Count:= FBytes[Take(1)];
-    vaBinary, vaLString, vaUTF8String: Count:= ReadLength;
-    vaWString:
-      begin
-        Count:= ReadLength;
-        if Count > Length(FBytes) then
-          Count:= -1;
-        Count:= Count * WIDE_CHAR_SIZE;
-      end;
-    vaSet:
-      begin
-        var Item:= ReadShort;
-        while Item <> '' do
-          Item:= ReadShort;
-      end;
-    vaList:
-      begin
-        while Peek <> Ord(vaNull) do
-          SkipValue;
-        Count:= 1;
-      end;
-    vaCollection: SkipCollection;
-  else
-    raise EDfmValueEdit.CreateFmt('the binary form has a value of the unknown kind %d', [Ord(Kind)]);
-  end;
-  Skip(Count);
-end;
-
-{ The order is that of the text form: a collection property stands before the properties of its items. }
-procedure TDfmStream.ReadProps;
-begin
-  var Prop: TStreamProp;
-  Prop.Name:= ReadShort;
-  while Prop.Name <> '' do
-  begin
-    Prop.Start:= FPos;
-    var Index:= FProps.Add(Prop);
-    SkipValue;
-    Prop.Finish:= FPos;
-    FProps[Index]:= Prop;
-    Prop.Name:= ReadShort;
-  end;
-end;
-
-procedure TDfmStream.ReadObject;
-begin
-  if ((Peek and PREFIX_MARK) = PREFIX_MARK) and ((FBytes[Take(1)] and FLAG_CHILD_POS) <> 0) then
-    SkipValue;
-  ReadShort; { class }
-  ReadShort; { name }
-  ReadProps;
-  while Peek <> Ord(vaNull) do
-    ReadObject;
-  Skip(1);
 end;
 
 { The pOrdinal-th property of a name; the result is the number of properties with that name. }
-function TDfmStream.Find(const pProp: string; pOrdinal: Integer; out pFound: TStreamProp): Integer;
+function TDfmStream.Find(const pProp: string; pOrdinal: Integer; out pFound: TFormPart): Integer;
 begin
   Result:= 0;
-  pFound:= Default(TStreamProp);
+  pFound:= Default(TFormPart);
   for var Prop in FProps do
     if SameText(Prop.Name, pProp) then
     begin
@@ -418,7 +352,7 @@ begin
 end;
 
 { A string, a name or an integer value as text; '' for every other kind. }
-function TDfmStream.Decoded(const pProp: TStreamProp): string;
+function TDfmStream.Decoded(const pProp: TFormPart): string;
 begin
   Result:= '';
   FPos:= pProp.Start;
@@ -430,7 +364,7 @@ begin
     vaString, vaIdent, vaLString, vaUTF8String:
       begin
         var Count:= if Kind in [vaString, vaIdent] then Integer(FBytes[Take(1)]) else ReadLength;
-        Result:= if Kind = vaUTF8String then TEncoding.UTF8.GetString(FBytes, FPos, Count) else TSourcePage.ByteText(FBytes, FPos, Count);
+        Result:= if Kind = vaUTF8String then TEncoding.UTF8.GetString(FBytes, FPos, Count) else (if FPage = nil then TSourcePage.Machine else FPage).GetString(FBytes, FPos, Count);
       end;
     vaWString:
       begin
@@ -452,6 +386,18 @@ begin
   Result:= Result + TEncoding.Unicode.GetBytes(pValue);
 end;
 
+{ A string that had letters of the page in the old value: written as Delphi 2007 and older write it. }
+function StreamAnsi(const pValue: string; pPage: TEncoding): TBytes;
+begin
+  var Bytes:= pPage.GetBytes(pValue);
+  var Count: Integer:= Length(Bytes);
+  if Count <= High(Byte) then
+    Exit(TBytes.Create(Ord(vaString), Count) + Bytes);
+  Result:= TBytes.Create(Ord(vaLString), 0, 0, 0, 0);
+  Move(Count, Result[1], SizeOf(Count));
+  Result:= Result + Bytes;
+end;
+
 { A name such as clWindow. }
 function StreamWord(const pValue: string): TBytes;
 begin
@@ -469,12 +415,20 @@ begin
   Move(Small, Result[1], SizeOf(Small));
 end;
 
+{ Is the value an ANSI string with a letter outside ASCII? }
+function TDfmStream.IsAnsi(const pProp: TFormPart): Boolean;
+begin
+  Result:= False;
+  for var Part in FAnsi do
+    Result:= Result or (Part.Start = pProp.Start);
+end;
+
 function TDfmStream.Apply(const pText: TDfmText; const pEdits: TArray<TDfmValueEdit>): TArray<TPatch>;
 begin
   Result:= nil;
   for var Edit in pEdits do
   begin
-    var Prop: TStreamProp;
+    var Prop: TFormPart;
     if Find(Edit.Prop, pText.Ordinal(Edit.Line, Edit.Prop), Prop) <> pText.Ordinal(0, Edit.Prop) then
       RefuseValue(Edit, 'the binary form and its text form do not have the same properties');
     if Prop.Finish = 0 then
@@ -485,7 +439,8 @@ begin
     Patch.Start:= Prop.Start;
     Patch.Finish:= Prop.Finish;
     Patch.Bytes:= if Edit.IsNumber then StreamNumber(Edit.NewValue)
-      else if Edit.IsWord then StreamWord(Edit.NewValue) else StreamString(Edit.NewValue);
+      else if Edit.IsWord then StreamWord(Edit.NewValue)
+      else if (FPage <> nil) and IsAnsi(Prop) and (TUnfitText.Reason(Edit.NewValue, FPage) = '') then StreamAnsi(Edit.NewValue, FPage) else StreamString(Edit.NewValue);
     Result:= Result + [Patch];
   end;
 end;
@@ -497,9 +452,9 @@ begin
   Result:= TSourcePage.ByteText(pBytes, 0, Min(Length(pBytes), SIGNATURE_SCAN)).IndexOf(SIGNATURE);
 end;
 
-function StreamText(const pBytes: TBytes; pStart: Integer): TBytes;
+function StreamText(const pBytes: TBytes; pStart: Integer; const pPath: string): TBytes;
 begin
-  var Source:= TBytesStream.Create(pBytes);
+  var Source:= TBytesStream.Create(FormInItsPage(pBytes, pPath));
   var Target:= TBytesStream.Create;
   try
     Source.Position:= pStart;
@@ -521,10 +476,12 @@ begin
   Result:= (Length(pA) = Length(pB)) and ((pA = nil) or CompareMem(@pA[0], @pB[0], Length(pA)));
 end;
 
-function EditBinary(const pBytes: TBytes; const pEdits: TArray<TDfmValueEdit>; pStart: Integer): TBytes;
+function EditBinary(const pBytes: TBytes; const pEdits: TArray<TDfmValueEdit>; pStart: Integer; const pPath: string): TBytes;
 begin
-  var Text:= TDfmText.Create(StreamText(pBytes, pStart));
-  var Stream:= TDfmStream.Create(pBytes, pStart);
+  var Text:= TDfmText.Create(StreamText(pBytes, pStart, pPath));
+  var Declared:= TSourcePages.DeclaredFor(pPath).Page;
+  var Stream:= TDfmStream.Create(pBytes, pStart,
+    if (Declared = 0) or (Declared = Integer(TEncoding.UTF8.CodePage)) then nil else TSourcePage.Shared(Declared));
   try
     Result:= Patched(pBytes, Stream.Apply(Text, pEdits));
   finally
@@ -538,13 +495,18 @@ begin
     Inc(Size, Length(Result) - Length(pBytes));
     Move(Size, Result[pStart - SizeOf(Size)], SizeOf(Size));
   end;
-  if not SameBytes(StreamText(Result, pStart), Text.Apply(pEdits)) then
+  if not SameBytes(StreamText(Result, pStart, pPath), Text.Apply(pEdits)) then
     raise EDfmValueEdit.Create('Delphi reads the changed binary form in another way than planned');
 end;
 
-function EditText(const pBytes: TBytes; const pEdits: TArray<TDfmValueEdit>): TBytes;
+function EditText(const pBytes: TBytes; const pEdits: TArray<TDfmValueEdit>; const pPath: string): TBytes;
 begin
-  Result:= TDfmText.Create(pBytes).Apply(pEdits);
+  var Why:= TSourcePage.WriteRefusal(pPath, pBytes);
+  if Why <> '' then
+    raise EDfmValueEdit.Create(Why);
+  var Text:= TDfmText.Create(pBytes);
+  Text.SetPath(pPath);
+  Result:= Text.Apply(pEdits);
   try
     DfmTextToBinary(Result);
   except
@@ -553,14 +515,14 @@ begin
   end;
 end;
 
-function EditDfmValues(const pBytes: TBytes; const pEdits: TArray<TDfmValueEdit>): TBytes;
+function EditDfmValues(const pBytes: TBytes; const pEdits: TArray<TDfmValueEdit>; const pPath: string): TBytes;
 begin
   if pEdits = nil then
     Exit(Copy(pBytes));
   if IsUtf16Form(pBytes) then
     raise EDfmValueEdit.Create('the form is UTF-16; Delphi loads a form in ANSI or UTF-8 only: save it as one of these first');
   var Start:= if (Length(pBytes) > 0) and (pBytes[0] in [RESOURCE_BYTE, Ord(SIGNATURE[1])]) then StreamStart(pBytes) else -1;
-  Result:= if Start >= 0 then EditBinary(pBytes, pEdits, Start) else EditText(pBytes, pEdits);
+  Result:= if Start >= 0 then EditBinary(pBytes, pEdits, Start, pPath) else EditText(pBytes, pEdits, pPath);
 end;
 
 end.

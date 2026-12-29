@@ -82,19 +82,36 @@ begin
   end;
 end;
 
+{ A .dproj of Delphi 2007: ProjectVersion came with Delphi 2009, as 12.0. A file without both marks says nothing. }
+function IsOldProject(const pContent: string): Boolean;
+const
+  OPEN_VERSION = '<ProjectVersion>';
+  FIRST_UNICODE = 12;
+  MARK_2007 = '<DCC_DCCCompiler>';
+begin
+  var At: Integer:= pContent.IndexOf(OPEN_VERSION);
+  if At < 0 then Exit(pContent.Contains(MARK_2007));
+  var Version: string:= pContent.Substring(At + OPEN_VERSION.Length);
+  Result:= StrToIntDef(Version.Substring(0, Version.IndexOfAny(['.', '<'])).Trim, FIRST_UNICODE) < FIRST_UNICODE;
+end;
+
 { The page the project file itself names; 0 = none. }
 procedure ReadProjectFile(const pProjectFile, pPlatform, pConfig: string; var pRule: TPageRule);
 begin
   var Dproj: string:= ChangeFileExt(pProjectFile, EXT_PROJECT);
   if TFile.Exists(Dproj) then
   begin
-    pRule.Page  := DprojCodePage(TSourceFile.TextOrSkip(Dproj), pPlatform, pConfig);
-    pRule.Origin:= spoProject;
+    var Content: string:= TSourceFile.TextOrSkip(Dproj);
+    pRule.Page    := DprojCodePage(Content, pPlatform, pConfig);
+    pRule.Origin  := spoProject;
+    pRule.OldForms:= IsOldProject(Content);
   end
   else
   begin
-    pRule.Page  := ReadLegacyOptions(pProjectFile).CodePage;
-    pRule.Origin:= spoCfg;
+    var Options: TLegacyOptions:= ReadLegacyOptions(pProjectFile);
+    pRule.Page    := Options.CodePage;
+    pRule.Origin  := spoCfg;
+    pRule.OldForms:= Options.Files <> nil; { a .cfg or .dof and no .dproj: Delphi 2006 or older }
   end;
   if not TSourcePage.IsAccepted(pRule.Page) then pRule.Page:= 0;
 end;

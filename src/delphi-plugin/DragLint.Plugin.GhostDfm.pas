@@ -258,7 +258,7 @@ const
   ROOT_WORDS: array[0..2] of string = ('object ', 'inherited ', 'inline ');
 begin
   for var Word in ROOT_WORDS do
-    if (Length(pBin) >= Length(Word)) and SameText(TEncoding.ANSI.GetString(pBin, 0, Length(Word)), Word) then Exit(True);
+    if (Length(pBin) >= Length(Word)) and SameText(TSourcePage.ByteText(pBin, 0, Length(Word)), Word) then Exit(True);
   Result:= False;
 end;
 
@@ -267,7 +267,7 @@ var
   Bin, Txt: TMemoryStream;
   B: TBytes;
 begin
-  if IsFormText(pBin) then Exit(TEncoding.ANSI.GetString(pBin));
+  if IsFormText(pBin) then Exit(TSourcePage.ByteText(pBin));
   Result:= '';
   var Start: Integer:= FindSignature(pBin);
   if Start < 0 then Exit;

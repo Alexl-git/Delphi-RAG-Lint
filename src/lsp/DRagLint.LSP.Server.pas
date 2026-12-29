@@ -2739,6 +2739,7 @@ uses
   DRagLint.Storage.SQLite,
   DRagLint.Core.LintBudget, { C13: LintChildTimeoutMs -- the --full-rules child budget, shared with the IDE plugin }
   DRagLint.Core.Encoding,
+  DRagLint.Core.SourcePages,
   DRagLint.Core.Versions, // dl:unit DRagLint.Core.Versions accepted -- INDEXER_FINGERPRINT_META_KEY: the stamp each --db is reported with at startup; LIBRARY_RESOLVE_STATE_META_KEY: the lf-marker key
   DRagLint.Core.DelphiName,
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
@@ -5386,6 +5387,8 @@ begin
     if not Assigned(RunStore) then Continue;
     var RunNote: string:= IndexRunNote(RunDb, RunStore.GetMetaValue(INDEX_RUN_STATE_META_KEY));
     if RunNote <> '' then Add('interrupted-index', 'drag-lint: ' + RunNote, RunNote);
+    { an index run of another program can have brought another code page for the files of the project }
+    if RunStore.GetMetaValue(SOURCE_PAGES_META_KEY) <> TSourcePages.RuleTextOf(RunDb) then RunStore.PublishSourcePages;
   end;
   { Library-first resolve (lf-lsp) + owner ruling 2026-10-28: a project DB
     marked "needs re-resolve" is re-indexed in the background; meanwhile the

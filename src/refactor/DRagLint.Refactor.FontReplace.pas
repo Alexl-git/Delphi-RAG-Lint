@@ -825,7 +825,7 @@ begin
     Edits:= Edits + [Edit];
     AddFormEdit(I, pPath, Edit);
   end;
-  Result:= EditDfmValues(pBytes, Edits);
+  Result:= EditDfmValues(pBytes, Edits, pPath);
 end;
 
 function TPlanner.ChangedCode(const pPath: string; const pBytes: TBytes): TBytes;
