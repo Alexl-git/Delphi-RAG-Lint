@@ -125,6 +125,7 @@ begin
     var Db: string:= Fx.P('dead.sqlite');
     var R: TC4Res:= Fx.Run(['index', '--project', Fx.P('src\DeadDemo.dpr'), '--db', Db, '--library-db', 'none']);
     FRec.Add('dead_index', R.Code = 0, 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
+    Fx.OutOnly:= True; { the warning about the platform library names a setting with [..] }
     R:= Fx.Run(['lint-all', '--db', Db, '--json', '--quiet', '--rule', RULE]);
     var Found: string:= Findings(R.Out, Parsed);
     for var Id: string in FIRES do
