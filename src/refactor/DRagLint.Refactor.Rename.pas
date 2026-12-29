@@ -1156,7 +1156,7 @@ begin
   if TPath.GetExtension(Result) = '' then Result:= Result + '.pas';
 end;
 
-class function TRenameRefactoring.BuildLocalScan(const AFile: string; ALine, ACol: Integer; const ANewName: string; AColumn: TRenameColumn; // dl:ok too-many-parameters@18aa, routine-nesting-depth@31eb -- one walk: five inputs and the three separately reported outcomes; two callers; REVIEWED 2026-12-20 v200 SELFLINT: routine-nesting-depth (13 nested routines): the helpers share the one walk state of the local scan; moving them out would turn that state into fields or long parameter lists
+class function TRenameRefactoring.BuildLocalScan(const AFile: string; ALine, ACol: Integer; const ANewName: string; AColumn: TRenameColumn; // dl:ok too-many-parameters@326a, routine-nesting-depth@31eb -- one walk: five inputs and the three separately reported outcomes; two callers v200 SELFLINT: routine-nesting-depth (13 nested routines): the helpers share the one walk state of the local scan; moving them out would turn that state into fields or long parameter lists
   const ASameType: TSameTypeCheck; out AWithSites, ANewNameSites: TArray<TRenameEdit>; out AColumnNote: string): TArray<TRenameEdit>;
 var
   PF       : TParsedFile        ;
