@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 875. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 879. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
