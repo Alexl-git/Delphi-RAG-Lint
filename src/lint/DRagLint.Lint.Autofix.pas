@@ -1136,7 +1136,7 @@ begin
   if not RoutineRows(AFinding.FilePath, AFinding.StartLine, First, Last) then Exit;
   if MatchText(AFinding.RuleId, INCLUDE_RULES) then
     for var L: Integer:= First to Min(Last, ALines.Count) do
-      if TRegEx.IsMatch(ALines[L - 1], '(\{|\(\*)\$(i|include)\s+[^\s+-]', [roIgnoreCase]) then  // dl:ok regex-created-in-loop -- runs per fix, not per line of a project
+      if TRegEx.IsMatch(ALines[L - 1], '(\{|\(\*)\$(i|include)\s+[^\s+-]', [roIgnoreCase]) then  // dl:ok regex-created-in-loop@f030 -- runs per fix, not per line of a project
       begin
         AReason:= Format('the routine takes in an include file at line %d, and the lint does not see what its code does', [L]);
         Exit(True);
