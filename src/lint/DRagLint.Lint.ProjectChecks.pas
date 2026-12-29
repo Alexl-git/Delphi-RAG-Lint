@@ -886,7 +886,9 @@ begin
         var InFile: string:= U.InPath.DeQuotedString;
         if InFile <> '' then
         begin
-          if TFile.Exists(TPath.Combine(ExtractFilePath(SrcPath), InFile)) then Continue; { self-locating uses -- not a resolvability question }
+          { a name with a character no file can have would raise in Combine: that file is missing as well }
+          if TPath.HasValidPathChars(InFile, False) and TFile.Exists(TPath.Combine(ExtractFilePath(SrcPath), InFile)) then
+            Continue; { self-locating uses -- not a resolvability question }
         end
         else if not HaveLibrary then Continue;
         if System.StrUtils.EndsText('_server', NormUnit(U.UnitName)) then Continue; { sibling SERVER project unit -- legitimately absent from this index (FP-9) }
