@@ -1822,6 +1822,8 @@ uses
   DLT.V312fmt.Console in 'areas\v312fmt\DLT.V312fmt.Console.pas',
   DLT.V312fmt.Verb in 'areas\v312fmt\DLT.V312fmt.Verb.pas',
   DLT.Area.V312fmt in 'areas\v312fmt\DLT.Area.V312fmt.pas',
+  DLT.Area.V313demo in 'areas\v313demo\DLT.Area.V313demo.pas',
+  DLT.V313demo.OrderDesk in 'areas\v313demo\DLT.V313demo.OrderDesk.pas',
   DLT.V300style.Colours in 'areas\v300style\DLT.V300style.Colours.pas',
   DLT.Area.V300style in 'areas\v300style\DLT.Area.V300style.pas',
   DLT.V300formv9.Simulate in 'areas\v300formv9\DLT.V300formv9.Simulate.pas',
