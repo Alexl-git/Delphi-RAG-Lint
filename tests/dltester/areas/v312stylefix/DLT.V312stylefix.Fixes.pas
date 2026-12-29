@@ -139,9 +139,9 @@ begin
     Assert.DoesNotContain(Before, BUILD_FAILED, 'the unit itself');
     var Log: string:= ApplyFix(Work, RULE_DEFAULT, ['--fix-rule', RULE_DEFAULT]);
     for var Why: string in ['the default property of TOther is Others', 'a helper of THelped has a default property of its own',
-      'LAt is a pointer: `LAt[...]` does not compile', 'a comment stands in the access', 'the access goes over a line break',
-      'no object stands before the property'] do
+      'LAt is a pointer: `LAt[...]` does not compile', 'a comment stands in the access', 'the access goes over a line break'] do
       Assert.Contains(Log, RULE_DEFAULT + ' not fixed: ' + Why);
+    Assert.DoesNotContain(Log, 'no object stands before the property', '`inherited Items[I]` has no short form and is no finding');
     { inside a with only the proof is missing: it is written on request, and here it is right }
     Assert.AreEqual(Text.Replace('Write(Inner.Items[4]', 'Write(Inner[4]'), TFile.ReadAllText(FixtureIn(Source)));
     Assert.AreEqual(Before, OutputOf(Source), 'the program after the fix');
@@ -155,11 +155,12 @@ begin
   var Work: string:= NewWork(FixtureText(RULE_NEGATED + '~refused.pas'));
   try
     var Log: string:= ApplyFix(Work, RULE_NEGATED);
-    for var Why: string in ['the `not` belongs to the left operand only', 'the `not` stands before a pointer access', 'a compiler directive stands in the statement',
+    for var Why: string in ['the `not` stands before a pointer access', 'a compiler directive stands in the statement',
       'the else would belong to the if at the end of the moved branch', 'the then branch is empty', 'the else branch is empty',
       'a comment before the else may belong to either branch', 'the comment behind the last end speaks of the branch',
       'a comment stands between the `not` and its operand'] do
       Assert.Contains(Log, RULE_NEGATED + ' not fixed: ' + Why);
+    Assert.DoesNotContain(Log, 'belongs to the left operand only', '`not A = B` is no plain negation and no finding');
     Assert.Contains(Log, RULE_NEGATED + ': possible, not written: the type of V is not known to be a Boolean');
     Assert.Contains(Log, RULE_NEGATED + ': possible, not written: the type of F is not known to be a Boolean');
   finally

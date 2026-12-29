@@ -131,7 +131,7 @@ implementation
 
 uses
   System.Character,
-  DRagLint.Core.DelphiName, DRagLint.Core.NameRegEx,
+  DRagLint.Core.DelphiName,
   System.SysUtils, System.StrUtils, System.Math, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
@@ -573,9 +573,9 @@ end;
 
 function TTypeNames.ListKey(const pItems: TCoParams; const pPath: string): string;
 begin
-  Result:= '';
-  for var P in pItems do
-    Result:= Result + ParamKey(P, pPath) + ';';
+  var Keys: TArray<string>:= nil;
+  for var P in pItems do Keys:= Keys + [ParamKey(P, pPath)];
+  Result:= string.Join(';', Keys);
 end;
 
 { Does a call with pCount arguments fit the list (no more than its parameters, no fewer than its required ones)? }
