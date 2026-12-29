@@ -32,6 +32,8 @@ verb:index	no-source	writes the index database
 verb:init	no-source	writes settings, the manifest and an index
 verb:lazy-init	case	lazy-init
 verb:lint	case	fix:length-zero-compare/basic
+verb:check-ast	case	check-ast --fix
+verb:lint-project	case	lint-project --fix
 verb:lint-all	case	lint-all --fix; lint-all --fix --project
 verb:manifest migrate	no-source	moves the manifest file
 verb:mcp-config	no-source	writes the settings of editors
