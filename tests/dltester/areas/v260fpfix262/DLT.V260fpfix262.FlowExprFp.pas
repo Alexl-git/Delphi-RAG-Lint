@@ -512,6 +512,7 @@ begin
     var Db: string:= Fx.P('flow.sqlite');
     var R: TC4Res:= Fx.Run(['index', Fx.P('src'), '--db', Db, '--deep']);
     FRec.Add('index', R.Code = 0, 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
+    Fx.OutOnly:= True;
     var Lint: TC4Res:= Fx.Run(['lint-all', '--db', Db, '--library-db', 'none', '--json', '--rule', CRules]);
     { id, rule, file (U unit / V form unit / T test double), marker, fires (1) or silent (0), what }
     var Cases: TArray<TArray<string>>:= [
