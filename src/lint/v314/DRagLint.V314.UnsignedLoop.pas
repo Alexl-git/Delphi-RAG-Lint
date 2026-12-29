@@ -80,11 +80,12 @@ procedure ScanUnsignedLoops(const AUnit: TV210Unit; const AOut: TList<TLintFindi
 begin
   var LText: TGapText:= TGapText.Create(AUnit);
   try
+    var LCountsDown: TRegEx:= TRegEx.Create('\bdownto\b');
     for var LLoop: TTSNode in NodesOf(AUnit.Root, GAP_FOR) do
     begin
       var LStart: TTSNode:= LLoop.ChildByField('start');
       if LStart.IsNull or (LStart.NodeType <> V210_ASSIGN) or not MatchStr(AUnit.Text(LStart.ChildByField(V210_F_RHS)), STARTS) then Continue;
-      if TRegEx.IsMatch(LText.Slice(LStart.EndByte, LLoop.ChildByField('end').StartByte), '\bdownto\b') then Continue;
+      if LCountsDown.IsMatch(LText.Slice(LStart.EndByte, LLoop.ChildByField('end').StartByte)) then Continue;
       var LCounter: TTSNode:= AssignedTo(LStart);
       var LShape: TIntShape:= TNumUnit.IntShapeOf(LText.TypeOf(LCounter));
       if (LShape.Bits = 0) or LShape.Signed or ((LShape.Bits > 0) and (LShape.Bits < WORD_BITS)) then Continue;

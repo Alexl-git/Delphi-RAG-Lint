@@ -73,6 +73,7 @@ type
     function ReadCheck(const ANode: TTSNode; out ACheck: TCheck): Boolean;
     function Region(const ACheck: TCheck; out AFrom, AEnd: Cardinal): Boolean;
     function IsAccess(const ACheck: TCheck; const ANode: TTSNode): Boolean;
+    function IsChanged(const ACheck: TCheck; const AAccess: TTSNode): Boolean;
     function IsTestedAgain(const ACheck: TCheck; const AAccess: TTSNode): Boolean;
     procedure Judge(const ACheck: TCheck);
   public
@@ -192,6 +193,16 @@ begin
   end;
 end;
 
+{ True when the index or the list gets another value between the check and the access. }
+function TIndexScan.IsChanged(const ACheck: TCheck; const AAccess: TTSNode): Boolean;
+begin
+  var LBetween: string:= FText.Slice(ACheck.Node.EndByte, AAccess.StartByte);
+  Result:= GapNamed(LBetween, '', ACheck.Index, '\s*:=') or GapNamed(LBetween, '\b(?:inc|dec)\s*\(\s*', ACheck.Index, '');
+  if Result or (ACheck.Container = '') then Exit;
+  Result:= GapNamed(LBetween, '', ACheck.Container, '\s*(?::=|\.\s*(?:add|insert|append))') or
+    GapNamed(LBetween, '\bsetlength\s*\(\s*', ACheck.Container, '');
+end;
+
 procedure TIndexScan.Judge(const ACheck: TCheck);
 begin
   var LFrom, LEnd: Cardinal;
@@ -201,11 +212,7 @@ begin
   for var LAccess: TTSNode in NodesOf(LRoutine, GAP_SUBSCRIPT) do
   begin
     if (LAccess.StartByte < LFrom) or (LAccess.EndByte > LEnd) or not IsAccess(ACheck, LAccess) then Continue;
-    var LBetween: string:= FText.Slice(ACheck.Node.EndByte, LAccess.StartByte);
-    if GapNamed(LBetween, '', ACheck.Index, '\s*:=') or GapNamed(LBetween, '\b(?:inc|dec)\s*\(\s*', ACheck.Index, '') then Exit;
-    if (ACheck.Container <> '') and (GapNamed(LBetween, '', ACheck.Container, '\s*(?::=|\.\s*(?:add|insert|append))') or
-      GapNamed(LBetween, '\bsetlength\s*\(\s*', ACheck.Container, '')) then Exit;
-    if IsTestedAgain(ACheck, LAccess) then Exit;
+    if IsChanged(ACheck, LAccess) or IsTestedAgain(ACheck, LAccess) then Exit;
     var LIndex: string:= FUnit.Text(ACheck.IndexNode);
     var LCount: string:= FUnit.Text(ACheck.Bound);
     FOut.Add(FUnit.Finding(RULE_INDEX_CHECK, V210_WARNING, Format(MSG, [LIndex, LCount, FUnit.Text(LAccess), Integer(LAccess.StartPoint.Row) + 1,

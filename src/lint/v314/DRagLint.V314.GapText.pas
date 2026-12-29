@@ -26,7 +26,7 @@ type
   /// <remarks>Does not own the unit; must not outlive it. Not thread-safe.</remarks>
   TGapText = class
   strict private
-    FUnit: TV210Unit;
+    FSource: TV210Unit;
     FNum : TNumUnit;
     FText: string;
     function DeclaredHere(const AName: string): string;
@@ -54,7 +54,7 @@ type
     /// <returns>False when any part is not constant.</returns>
     function IsConstant(const ANode: TTSNode): Boolean;
     /// <summary>The unit being linted.</summary>
-    property Source: TV210Unit read FUnit;
+    property Source: TV210Unit read FSource;
   end;
 
 /// <summary>True when a name stands in a text as a whole word and a pattern follows it.</summary>
@@ -104,7 +104,7 @@ end;
 constructor TGapText.Create(const AUnit: TV210Unit);
 begin
   inherited Create;
-  FUnit:= AUnit;
+  FSource:= AUnit;
   var LParsed: TParsedFile:= TAstParseCache.Get(AUnit.Ctx.Path);
   FNum:= TNumUnit.Create(AUnit.Ctx.Path, LParsed.Src, AUnit.Root, AUnit.Ctx.Store);
   FText:= WithoutComments(TNumUnit.TextOf(LParsed.Src));
@@ -136,9 +136,10 @@ begin
   Result:= '';
   var LEnd: TMatch:= TRegEx.Match(FText, '(?m)^\s*implementation\b');
   var LInterface: string:= if LEnd.Success then Copy(FText, 1, LEnd.Index) else FText;
+  var LBlanks: TRegEx:= TRegEx.Create('\s+');
   for var LPlace: TMatch in TRegEx.Matches(LInterface, '(?<![\w.])' + TRegEx.Escape(AName) + '\s*(?:,[\w\s,]*)?:\s*([^;:=()]+);') do
   begin
-    var LType: string:= TRegEx.Replace(LPlace.Groups[1].Value, '\s+', '');
+    var LType: string:= LBlanks.Replace(LPlace.Groups[1].Value, '');
     if (Result <> '') and (Result <> LType) then Exit('');
     Result:= LType;
   end;
@@ -147,7 +148,7 @@ end;
 function TGapText.TypeOf(const ANode: TTSNode): string;
 begin
   Result:= TRegEx.Replace(LowerCase(FNum.TypeOf(ANode)), '\s+', '');
-  if (Result = '') and (not ANode.IsNull) and (ANode.NodeType = V210_IDENT) then Result:= DeclaredHere(FUnit.Low(ANode));
+  if (Result = '') and (not ANode.IsNull) and (ANode.NodeType = V210_IDENT) then Result:= DeclaredHere(FSource.Low(ANode));
   if not TRegEx.IsMatch(Result, '^[a-z_]\w*$') then Exit;
   var LDeclared: TMatch:= TRegEx.Match(FText, '\b' + Result + '\s*=\s*((?:packed\s+)?array\b[^;]*);');
   if LDeclared.Success then Result:= TRegEx.Replace(LDeclared.Groups[1].Value, '\s+', '');

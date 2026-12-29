@@ -87,11 +87,12 @@ function WrongBuffer(const AText: TGapText; const ACall: TTSNode): TTSNode;
 begin
   Result:= Default(TTSNode);
   var LArgs: TArray<TTSNode>:= V210Args(ACall);
+  var LIsBuffer: TRegEx:= TRegEx.Create('^(?:packed)?array\[[^\]]*\]of(?:wide)?char$');
   for var LArg: TTSNode in LArgs do
   begin
     var LBuffer: TTSNode:= BufferOf(AText.Source, LArg);
     if LBuffer.IsNull or not MatchStr(LBuffer.NodeType, [V210_IDENT, V210_DOT]) then Continue;
-    if not TRegEx.IsMatch(AText.TypeOf(LBuffer), '^(?:packed)?array\[[^\]]*\]of(?:wide)?char$') then Continue;
+    if not LIsBuffer.IsMatch(AText.TypeOf(LBuffer)) then Continue;
     for var LSize: TTSNode in LArgs do
       if not V210Same(LSize, LArg) and IsByteSize(AText.Source, LSize, AText.Source.Low(LBuffer)) then Exit(LBuffer);
   end;
