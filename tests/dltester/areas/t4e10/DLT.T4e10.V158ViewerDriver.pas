@@ -39,6 +39,7 @@ uses
   System.Generics.Collections,
   DLB.Checks,
   DLB.TestXml,
+  DLT.Others,
   DLT.OwnStation,
   DLT.Process,
   DLT.Paths,
@@ -334,17 +335,25 @@ begin
     (TT4e10.JsonNum(Fs0, 'sw') > TT4e10.JsonNum(Fs0, 'cw') + 1) and (not TT4e10.JsonBool(Fp[0], 'scrollX')), (if Fs0 <> nil then TT4e10.OneLine(Fs0.ToString) else 'no state'));
 end;
 
+{ Ends the driver of this folder and the WebView2 programs that keep their data in it. }
+procedure StopHelpers(const pWork: string);
+begin
+  TDLOthers.Stop(TDLOthers.Find('WebViewDriver.exe',
+    function(pPid: Cardinal): Boolean
+    begin
+      Result:= TDLOthers.Path(pPid).StartsWith(pWork, True);
+    end));
+  TDLOthers.Stop(TDLOthers.Naming('msedgewebview2.exe', pWork));
+end;
+
 procedure Cleanup(const pWork: string);
 begin
-  var S: string:= '$w = ''' + pWork + '''; Get-Process WebViewDriver -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$w*" } | ' +
-    'Stop-Process -Force; Get-CimInstance Win32_Process -Filter "Name=''msedgewebview2.exe''" -ErrorAction SilentlyContinue | ' +
-    'Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($w, [StringComparison]::OrdinalIgnoreCase) -ge 0 } | ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop } catch { } }; "done"';
   for var Try_: Integer:= 1 to CLEAN_TRIES do
   begin
     if not TDirectory.Exists(pWork) then
       Break;
     if Try_ mod CLEAN_KILL_EVERY = 1 then
-      TT4e10.Pwsh(S);  // again, not once: on a busy machine WebView2 starts a helper after the first sweep, and it holds its udf folder open
+      StopHelpers(pWork);  // again, not once: on a busy machine WebView2 starts a helper after the first sweep, and it holds its udf folder open
     try
       TDirectory.Delete(pWork, True);
     except  // dl:ok try-except-swallowed@4c7f -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it

@@ -61,6 +61,10 @@
           "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
         },
         {
+          "name": "--build-in-project",
+          "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+        },
+        {
           "name": "--db",
           "arg": "<db>",
           "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."

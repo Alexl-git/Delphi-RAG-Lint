@@ -67,8 +67,7 @@ uses
   DRagLint.Report.FontMeter,
   DRagLint.Report.Fonts,
   DRagLint.Report.FontsInstalled,
-  DRagLint.Report.FontSizeTable,
-  DRagLint.Visual.MissingFonts;
+  DRagLint.Report.FontSizeTable;
 
 const
   NOWHERE = 'No Such Font 312';

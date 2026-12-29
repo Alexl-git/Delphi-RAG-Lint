@@ -14,6 +14,8 @@ uses
   DLT.Dlbattery.Harvest,
   DLT.Dlbattery.MachineData,
   DLT.Dlbattery.Rules,
+  DLT.Dlbattery.Stop,
+  DLT.Dlbattery.Reds,
   DLT.Dlbattery.Build,
   DLT.Dlbattery.Parts,
   DLT.Dlbattery.Prepare,

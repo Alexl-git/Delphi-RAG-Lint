@@ -100,11 +100,6 @@ type
     /// <param name="pText">Text.</param>
     /// <returns>The line.</returns>
     class function OneLine(const pText: string): string;
-    /// <summary>Runs a PowerShell snippet the runner itself runs (Get-CimInstance, Get-NetIPAddress) in a spawned pwsh, passed
-    /// as -EncodedCommand so no quoting can break it.</summary>
-    /// <param name="pScript">The script.</param>
-    /// <returns>Its stdout, trimmed.</returns>
-    class function Pwsh(const pScript: string): string;
     /// <summary>Reads a file another process still holds open for writing (a running child's stdout log).</summary>
     /// <param name="pPath">File.</param>
     /// <returns>The text ('' when missing).</returns>
@@ -169,12 +164,10 @@ implementation
 
 uses
   DLT.Compiler,
-  DLT.Temp,
   System.IOUtils,
   System.Classes,
   System.Hash,
   System.Generics.Defaults,
-  System.NetEncoding,
   System.RegularExpressions,
   DLT.Paths,
   DLT.T170ag.Follow,
@@ -348,17 +341,6 @@ end;
 class function TT4e8.OneLine(const pText: string): string;
 begin
   Result:= TRegEx.Replace(pText.Trim, '\r?\n', ' | ');
-end;
-
-class function TT4e8.Pwsh(const pScript: string): string;
-begin
-  var Enc: TBase64Encoding:= TBase64Encoding.Create(0);
-  try
-    Result:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand',
-      Enc.EncodeBytesToString(TEncoding.Unicode.GetBytes(pScript))], TDLTemp.Run.Root).StdOut.Trim;
-  finally
-    Enc.Free;
-  end;
 end;
 
 class function TT4e8.ReadShared(const pPath: string): string;  // dl:ok duplicate-code@a027 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to

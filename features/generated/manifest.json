@@ -3561,6 +3561,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--db",
               "arg": "<db>",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -12508,7 +12512,7 @@
       "summary": "Four rules (one on by default) on the project index: input controls on a form root, default-property names, dropped guard interfaces, unused form components",
       "intro": "dfm-input-control-on-form-root, explicit-default-property-reference, unused-guard-interface and dfm-component-unused need an index (lint --db / lint-all); without one they report nothing.",
       "help": {
-        "what": "Four `drag-lint lint` rules that read the project index (`explicit-default-property-reference` and `dfm-component-unused` are on by default, the other two are opt-in): `dfm-input-control-on-form-root`, `explicit-default-property-reference`, `unused-guard-interface` and `dfm-component-unused`. Without an index (`--db` on lint, or lint-all) they report nothing. Since 2.12 `--fix` writes `X[I]` for `X.Items[I]` where the index proves that both are the same property.",
+        "what": "Four `drag-lint lint` rules that read the project index (`dfm-component-unused` is on by default, the other three are opt-in; `explicit-default-property-reference` was on until 2.11 and is part of `--profile style`): `dfm-input-control-on-form-root`, `explicit-default-property-reference`, `unused-guard-interface` and `dfm-component-unused`. Without an index (`--db` on lint, or lint-all) they report nothing. Since 2.12 `--fix` writes `X[I]` for `X.Items[I]` where the index proves that both are the same property.",
         "when": "Use them for form clean-up and for guard-interface code: an input control placed on the form root, a default property named explicitly, a guard interface variable that is dropped, a component on a form that no code or binding uses.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dfm-component-unused\ndrag-lint lint CustomerForm.pas --db _D-RAG\\App.sqlite --rule dfm-input-control-on-form-root\n```\n\nNaming an off-by-default rule with --rule runs it.",
         "flags": "--db is required for the rules to have anything to see; --rule picks and enables rules; --disable mutes one; --json for tools."
@@ -23000,7 +23004,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n880 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n882 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -26883,6 +26887,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--format",
               "arg": "text|json",
               "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
@@ -27093,6 +27101,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--library-db",
               "arg": "<db>",
               "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
@@ -27198,6 +27210,10 @@
               "name": "--build-timeout",
               "arg": "<s>",
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--qname",
@@ -27338,6 +27354,10 @@
               "name": "--rsvars",
               "arg": "<rsvars.bat>",
               "summary": "path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--platform",
@@ -27499,6 +27519,10 @@
               "name": "--build-timeout",
               "arg": "<s>",
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--no-compile",
@@ -27800,6 +27824,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--json",
               "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
             },
@@ -27931,6 +27959,10 @@
               "name": "--build-timeout",
               "arg": "<s>",
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--json",
@@ -28665,6 +28697,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--library-db",
               "arg": "<L>|none",
               "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
@@ -28800,6 +28836,10 @@
               "name": "--build-timeout",
               "arg": "<s>",
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--no-compile",
@@ -28939,6 +28979,10 @@
               "name": "--build-timeout",
               "arg": "<s>",
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--no-compile",
@@ -29307,6 +29351,10 @@
               "arg": "<s>"
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--no-compile",
               "summary": "do not run the compiler at all; the edit is written unchecked."
             },
@@ -29443,6 +29491,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--no-compile",
               "summary": "do not run the compiler at all; the edit is written unchecked."
             },
@@ -29563,6 +29615,10 @@
               "name": "--build-timeout",
               "arg": "<s>",
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--db",
@@ -29776,6 +29832,10 @@
               "name": "--build-timeout",
               "arg": "<s>",
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--library-db",
@@ -30053,9 +30113,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-29",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.11.0",
         "surfaceHash": "e56326c25702efc3f98e2fcc1bf94115774f75b3021ce385d7891bc8ba2d14a6"
       }
     },
@@ -32118,6 +32178,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--format",
               "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
             },
@@ -33164,6 +33228,10 @@
             {
               "name": "--build-timeout",
               "arg": "<s>"
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--ctor-wide"
@@ -35682,6 +35750,10 @@
               "arg": "<s>"
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--ctor-wide",
               "summary": "include constructors in the analysis."
             },
@@ -38170,7 +38242,7 @@
             }
           ],
           "helpOrder": 100,
-          "help": ["  drag-lint project-facts --dproj PATH [--platform win32|win64] [--config Release|Debug] [--db PATH] [--json]   (what the BUILD does: defines ON and what sets each, <Import>s, output paths, packages; flags a post-processor define with no build step imported)", "", "  Output/CI (lint, lint-all, check-ast):", "    --format sarif            emit SARIF 2.1.0 (in addition to text|json)", "    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).", "                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.", "    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then, only when no project is known, the working folder; lint-all says which it took)", "    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)", "    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), style (2.11: the ten rules of style that were on by default until 2.10), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins", "    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project's ProjectVersion (index --all: each section's own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)", "    --baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)", "    --write-baseline <file>   record current findings as the baseline and exit 0", "    --changed-since <rev>     lint-all only: keep the findings on lines changed since a git or hg revision (the working copy on disk", "                              against <rev>; a file the revision does not hold counts whole; a renamed file is a new file). The working", "                              copy is the one holding --project's folder, else the current directory. Refused with exit 2 BEFORE the", "                              scan, never guessed: unknown revision, no .git/.hg, both in one folder, an hg revset naming several", "                              changesets, git/hg not on PATH. Text mode prints one note line with the kept and dropped counts."]
+          "help": ["  drag-lint project-facts --dproj PATH [--platform win32|win64] [--config Release|Debug] [--db PATH] [--json]   (what the BUILD does: defines ON and what sets each, <Import>s, output paths, packages; flags a post-processor define with no build step imported)", "", "  Output/CI (lint, lint-all, check-ast):", "    --format sarif            emit SARIF 2.1.0 (in addition to text|json)", "    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).", "                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.", "    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then, only when no project is known, the working folder; lint-all says which it took)", "    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)", "    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), style (the twenty-three rules of style that were on by default before, ten until 2.10 and thirteen until 2.11), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins", "    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project's ProjectVersion (index --all: each section's own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)", "    --baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)", "    --write-baseline <file>   record current findings as the baseline and exit 0", "    --changed-since <rev>     lint-all only: keep the findings on lines changed since a git or hg revision (the working copy on disk", "                              against <rev>; a file the revision does not hold counts whole; a renamed file is a new file). The working", "                              copy is the one holding --project's folder, else the current directory. Refused with exit 2 BEFORE the", "                              scan, never guessed: unknown revision, no .git/.hg, both in one folder, an hg revset naming several", "                              changesets, git/hg not on PATH. Text mode prints one note line with the kept and dropped counts."]
         }
       ],
       "audience": "both",
@@ -44600,6 +44672,10 @@
               "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
             },
             {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+            },
+            {
               "name": "--json",
               "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
             }
@@ -45235,6 +45311,10 @@
             {
               "name": "--build-timeout",
               "arg": "<s>"
+            },
+            {
+              "name": "--build-in-project",
+              "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
             },
             {
               "name": "--project-dfms",
@@ -46059,15 +46139,15 @@
       "summary": "The tier-3 lookup layer interface for Pascal clients, an in-memory fake for tests, and a conformance suite LC01-LC11 any implementation can run",
       "intro": "Read this when you implement or test the tier-3 lookup layer (fieldrepo.lookup.tier = 3) without the generated --impl orm units: sdk\\pascal\\lookup\\DLLookupLayerIntf.pas is the interface the generated wiring calls, DLLookupLayerFake.pas a TFDMemTable-backed fake, and DLLookupLayerConformance.pas runs LC01-LC11 (7 required, 4 recommended) against any implementation.",
       "help": {
-        "what": "`sdk\\pascal\\lookup\\` holds what a team needs to write its own tier-3 lookup layer: DLLookupLayerIntf.pas (the interface the generated wiring calls), DLLookupLayerFake.pas (a TFDMemTable-backed in-memory fake for tests) and DLLookupLayerConformance.pas, whose RunDLLookupLayerConformance(probe) runs cases LC01 to LC11 against any implementation. `sdk\\pascal\\lookup\\tests\\run_lookup_conformance_selftest.ps1` runs the suite on the fake.",
+        "what": "`sdk\\pascal\\lookup\\` holds what a team needs to write its own tier-3 lookup layer: DLLookupLayerIntf.pas (the interface the generated wiring calls), DLLookupLayerFake.pas (a TFDMemTable-backed in-memory fake for tests) and DLLookupLayerConformance.pas, whose RunDLLookupLayerConformance(probe) runs cases LC01 to LC11 against any implementation. `sdk\\pascal\\lookup\\tests\\DLLookupLayerConformanceTests.dpr` runs the suite on the fake.",
         "when": "Use it when you implement or test the tier-3 lookup layer (fieldrepo.lookup.tier = 3) over REST, DataSnap or RemObjects without the generated --impl orm units.",
-        "example": "```text\npowershell -File sdk\\pascal\\lookup\\tests\\run_lookup_conformance_selftest.ps1\n```\n\nruns LC01-LC11 against the fake and prints one result per case. Call RunDLLookupLayerConformance with your own IDLLookupLayer probe to get the same table for your implementation."
+        "example": "```text\ntests\\battery.bat run --run DLT.T5as5.LookupConformance\n```\n\nruns LC01-LC11 against the fake and prints one result per case. Call RunDLLookupLayerConformance with your own IDLLookupLayer probe to get the same table for your implementation."
       },
       "wikiPage": "lookup-layer-sdk",
       "surfaces": [
         {
           "type": "script",
-          "path": "sdk\\pascal\\lookup\\tests\\run_lookup_conformance_selftest.ps1"
+          "path": "sdk\\pascal\\lookup\\tests\\DLLookupLayerConformanceTests.dpr"
         }
       ],
       "audience": "both",
@@ -46082,10 +46162,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "cc707ee890aba7362f103344b39af6533e6dd2cdfef9985be76ceaf67adae38e"
+        "build": "2.11.0",
+        "surfaceHash": "87fa26399efc19859c9d2821371c782455a15ec85ae2cabc5bbc58a954f82433"
       }
     },
     {

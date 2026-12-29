@@ -125,6 +125,8 @@ const
   OTHER_DRAWING: array[0..18] of string = ('Glyph', 'OptionsImage', 'ImageIndex', 'ImageName', 'Images', 'Kind', 'Properties.Angle', 'Angle',
     'Properties.Glyph', 'Properties.MultiLine', 'Properties.LabelEffect', 'Properties.LabelStyle', 'Properties.Orientation', 'PanelStyle',
     'CheckBox', 'CommandLinkHint', 'Margin', 'EllipsisPosition', 'Properties.ShowEndEllipsis');
+  { Raize group boxes: a check box in the caption, a font for the caption alone }
+  OTHER_CAPTION: array[0..1] of string = ('ShowCheckBox', 'CaptionFont');
   { TButton.Style = bsSplitButton, TcxGroupBox.Alignment = alTopCenter }
   STYLE_PLAIN = 'bsPushButton';
   GROUP_PLAIN = 'alTopLeft';
@@ -295,6 +297,15 @@ end;
 
 { ---------- filters ---------- }
 
+{ TRzGroupBox.Alignment counts only where the caption has the whole width: in the other styles its box is as wide as the text. }
+function IsOtherGroup(const pObj: TVisualObject; const pProp: TVisualProp): Boolean;
+begin
+  if SameText(pProp.Name, 'Alignment') then
+    Exit(if StartsText('ta', pProp.Text) then not SameText(pProp.Text, 'taLeftJustify') and MatchText(pObj.Text('GroupStyle'), ['gsBanner', 'gsUnderline'])
+      else not SameText(pProp.Text, GROUP_PLAIN));
+  Result:= SameText(pProp.Name, 'GroupStyle') and SameText(pProp.Text, 'gsCustom') or MatchText(pProp.Name.Split(['.'])[0], OTHER_CAPTION);
+end;
+
 { The value that makes the control draw its text in a way that was not measured; '' = none. }
 function DrawnOtherwise(const pObj: TVisualObject): string;
 begin
@@ -308,7 +319,7 @@ begin
         Exit(Prop.Name);
     if (pObj.Facts.Role = vrButton) and SameText(Prop.Name, 'Style') and not SameText(Prop.Text, STYLE_PLAIN) then
       Exit(Prop.Name);
-    if (pObj.Facts.Role = vrGroup) and SameText(Prop.Name, 'Alignment') and not SameText(Prop.Text, GROUP_PLAIN) then
+    if (pObj.Facts.Role = vrGroup) and IsOtherGroup(pObj, Prop) then
       Exit(Prop.Name);
   end;
 end;

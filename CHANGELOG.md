@@ -32,6 +32,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A unit that a .dpr or .dpk lists and that has no file is named by `index`, by `reconcile-project` (NOT FOUND, `unitsNotFound` in `--json`) and by the rule `used-unit-not-resolvable`.
 - Graph viewer: the notes for text documents that 2.9.0 announced were not in the viewer of 2.9.0 to 2.11.0; they are now.
 - An index run that waits for the write lock says so in its "still running" lines, and no longer waits for ever beside an engine that stands still.
+- **The variable of a loop over a split string has its type again:** `for var S in TEncoding.UTF8.GetString(B).Split([';']) do`, where a call gives the string and the project compiles its own copy of `System.SysUtils`; 2.11.0 left `S` and the members called on it unknown.
 
 ### ORM generator
 - Generated server units draw the number of a new row through `uMicNextNumber` (`NextSequence` / `NextIdentity`). `NextID` of units and base units written up to 2.11 ended in an access violation; `update-orm` repairs it.
@@ -48,12 +49,15 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Tabs in several rows, read-only memos that hide lines, rows of a string grid that are too low.
 - The pages of Form Check show the pictures of buttons and tabs.
 - `dfm-label-overlap` is on by default: at least 18 of its 22 different findings on 26 form sets are right and worth a change.
+- **`dfm-caption-cut` judges the group boxes and radio groups of Raize** (`TRzGroupBox`, `TRzRadioGroup`, `TRzDBRadioGroup`), with the room that `GroupStyle` leaves. Not judged: `gsCustom`, a check box in the caption, a `CaptionFont` of its own, a style that code sets, a banner or underlined caption that is not at the left. Form Check counts these captions as measured now.
 
 ### Rules
 - `interface-reference-cycle` follows lists, dictionaries, arrays and unit-qualified names; a tree of the same interface and a form or component that does not count its references are no longer named.
 - A locked or empty file beside the project no longer stops the secret rules and the SQL rules; the run names the file and goes on.
 - `dfm-component-unused` no longer names components that work only by being on the form.
 - `parser-error` and `syntax-error` name one place once: `syntax-error` stands, `parser-error` stays where `syntax-error` is silent or off.
+- The editor (language server) follows the settings for `syntax-error`: a switched-off rule, a severity and a `dl:ok` mark count there as in `lint`.
+- `nil-then-used` finds a nil pointer behind `not` or a minus (`if not P^ then`). `explicit-default-property-reference` is silent for `inherited Items[I]`, which has no short form, and `negated-condition-with-else` for `not A = B`, where the `not` covers only `A`.
 - `lint-all`: a project without lint settings of its own gets the default rules, wherever the command is started. Before, a `drag-lint-lint.json` of the working folder was taken. One line says which settings and which profile were used.
 - `lint <form.dfm>` also reports what the rules of its unit find in the form.
 - `exclude_units` names a program with or without `.dpr`.
@@ -118,6 +122,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
   `regex-class-suspicious-range`).
 
 ### Repairs
+- **Two more rules repair themselves (168 now):** `explicit-default-property-reference` writes `X[I]` for `X.Items[I]`, `negated-condition-with-else` writes `if C then B else A` for `if not C then A else B`. Certain where it is proved: 1,626 places in seven open source libraries, every unit compiles to the same code.
 - `lint F.pas --fix --apply` without project and index compiles the unit before and after and refuses a repair that breaks it. Where that is not possible only repairs that change no code are written. `--no-compile-gate` gives the old way and says "not compiled".
 - `convert-apply`, `font-replace`, `form-realign` and `uses-fix` end with a plain line when no project was built: "not compiled: ...; backup: ...".
 - `--fix-rule` with a list or an unknown rule is an error, exit 2.
@@ -153,6 +158,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `rename`: a local variable leaves a parameter of the same name in an anonymous method, and other symbols of that name, alone. A unit is never renamed; the help says so.
 - `change-signature`: a used unit outside the index is searched in the folders of the project and read, where the plan was refused before; one that is found nowhere is printed as "not seen".
 - `change-signature` and `create-overload` take an overload by its types (`Unit.TClass.Run(Integer, string)`) or by `--line`.
+- `create-overload` sees through type aliases: with `TStDate = Integer`, a list that differs only by these two names is refused before the compiler refuses it (E2004). `type Integer` stays a type of its own.
 
 ### Speed and memory
 - `lint <file>`: only the rules whose syntax can occur in the file are prepared; about 7 seconds of processor time become 0.3 to 2.3. The findings are the same. A rule file of your own that is written wrongly is still reported at once; only a pattern that the grammar can never produce is reported with the first file that holds all of its parts.
@@ -161,6 +167,17 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `index`: a run in which nothing changed leaves the calls and dispatch stages out also when a library index is named, and opening an index that is up to date no longer tries to add columns that are there.
 - `doc-drift`: about a fifth less processor time on a large project.
 - Hover on a very common name (Create, Free): the source files of all references are no longer read.
+
+### Tests
+
+- Test runner: `battery.bat stop` ends a run with its engines; the first line of a red names test, expected, got and file; a file with the reds only.
+- The window drivers of the rule editor and the SDK self tests are Delphi tests; no test needs PowerShell for its own work.
+
+### RAD Studio
+
+- Opening a form that names a font this PC does not have writes one line in the message view, with the font Windows draws instead.
+- The definition link of a hover card works in an open file that is in no index.
+- The AI page of the options has no empty gaps at 150 and 200 % scaling; the parameter grid of Change Signature shows whole titles and parameters and follows the window.
 
 ### Read this first
 - **Thirteen more rules of pure style are off by default:** `with-statement`, `explicit-default-property-reference`, `uses-global-census`,
@@ -173,6 +190,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
   list no longer repairs these thirteen; add `--profile style`, or name the rule with `--fix-rule`.
   Your `// dl:ok` marks for these rules may stay: a mark of a rule that is off is reported neither as unused nor, since this version, as stale. A mark of a rule that you switch off yourself with `--disable` is still checked.
 - 877 rules in 23 categories, 448 on by default (2.11.0: 875 rules, 484 on). No rule was removed.
+
+### Paradox and other data modules
+- **A setting that prevents the wrong rows of the BDE:** with `MAXBUFSIZE` larger than the largest BLOB no BDE program read wrong rows any more while another one wrote; a larger `SHAREDMEMSIZE` does not help. Measured values: `docs\wiki\data-modules.md`, "A BDE setting that prevents the wrong rows".
+- **No half CSV file after a failed export:** when a data module could not read a table to its end, or reading ended with an error, the CSV file of that table is deleted; every file in the export folder is a whole table. In 2.11 only the Paradox module did that.
 
 ## v2.11.0 -- 2026-12-29
 

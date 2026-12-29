@@ -68,6 +68,10 @@
           "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
         },
         {
+          "name": "--build-in-project",
+          "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+        },
+        {
           "name": "--library-db",
           "arg": "<L>|none",
           "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."

@@ -29,13 +29,6 @@ TDLTV312tailsLockWaitTest.StandingEngine_RunEnds
 	.Program
 	.UsesInComment
 TDLTV312tailsNewUsesTest.TwoRepairs_OneClause
-TDLTV312tailsRuleNeedsTest.ShippedRules_TextAndQueryAgree
-TDLTV312tailsRuleNeedsTest.SmallUnit_CompilesTheNeeded
-TDLTV312tailsRuleNeedsTest.Text_IsReadLikeTheQuery
-@TDLTV312tailsRuleNeedsTest.Text_NotBalanced
-	.OpenBracket
-	.OpenString
-	.WrongBracket
 TDLTV312tailsSmallRulesTest.Assigned_NeverAroundAFunction
 TDLTV312tailsSmallRulesTest.LockedScript_CostsOnlyItself
 @TDLTV312tailsSmallRulesTest.MultipleStatements

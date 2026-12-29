@@ -21,13 +21,16 @@
 	.index exit 0
 	.markers read (3 FIRE, 1 NOHINT)
 TDLT4e10UsesFixLongTempTest.CheckUnitFailedDependencyIsNotClean
+TDLT4e10UsesFixLongTempTest.CutFatalMoveIsNotApplied
 TDLT4e10UsesFixLongTempTest.CutKeepsWhatIsWhole
 TDLT4e10UsesFixLongTempTest.FatalInBaselineMoveIsNotApplied
 TDLT4e10UsesFixLongTempTest.LongTempFailingMoveLeavesFileUnchanged
 TDLT4e10UsesFixLongTempTest.LongTempGoodMoveIsApplied
 TDLT4e10UsesFixLongTempTest.NonZeroExitIsNeverClean
 TDLT4e10UsesFixLongTempTest.NormalPrefixUnchanged
+TDLT4e10UsesFixLongTempTest.TextAfterNulIsRead
 TDLT4e10UsesFixLongTempTest.TruncatedPrefixParses
+TDLT4e10UsesFixLongTempTest.UnitWithAnErrorOfItsOwnIsNotChanged
 TDLT4e10UsesFixLongTempTest.ZeroExitStaysClean
 @TDLT4e10V1523RenameGateSiblingTest.TT4e10RenameGateCheck
 	.g1 B breaks after, A alone passes: [compile-error] naming B, exit 1

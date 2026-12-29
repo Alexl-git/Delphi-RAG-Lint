@@ -47,10 +47,10 @@ const
   OWED_MS = 5_000;
 
 { Seconds from a File > Save to a status line. }
-function TimedSave(pEd: TGuiEditor; const pPattern: string; out pInvoked: Boolean; out pLine: string): Double;
+function TimedSave(pEd: TGuiEditor; const pPattern, pFault: string; out pInvoked: Boolean; out pLine: string): Double;
 begin
   var Start: UInt64:= GetTickCount64;
-  pInvoked:= not TGuiWin.Planted('latersaves') and pEd.Menu('File|Save');
+  pInvoked:= not TGuiWin.Planted(pFault) and pEd.Menu('File|Save');
   pEd.Wait(STEP_SEC,
     function: Boolean
     begin
@@ -110,7 +110,7 @@ begin
     Check('automatch.enabled.with.rule', TGuiWin.MenuEnabled(Ed.Main, 'Mapping|Auto-Match'));
 
     CancelledSave(Ed, Book);
-    var Owed: Double:= TimedSave(Ed, 'Validate: OK, \d+ warning|failed|error', Invoked, Line);
+    var Owed: Double:= TimedSave(Ed, 'Validate: OK, \d+ warning|failed|error', 'latersaves', Invoked, Line);
     Check('save2.invoke', Invoked);
     Check('save2.status.saved', Match(Line, '^Saved Fix\.rules'), Line);
     Check('save2.revalidates.cancelled.block', Match(Line, 'Validate: OK, [1-9]\d* warning\(s\) -- see marked rules'), Format('%s [%.1f s]', [Line, Owed]));
@@ -121,7 +121,7 @@ begin
       Ed.Idle;
       TGuiStage.Slow('convert-validate', CANCELLED_MS);
     end;
-    var Again: Double:= TimedSave(Ed, 'Validate: OK$', Invoked, Line);
+    var Again: Double:= TimedSave(Ed, 'Validate: OK$', 'lostresave', Invoked, Line);
     Check('resave.invoke', Invoked);
     Check('resave.unchanged.ok', Match(Line, 'Validate: OK$'), Format('%s [%.1f s]', [Line, Again]));
     Check('resave.unchanged.fast', Again < Owed, Format('owed %.1f s, unchanged %.1f s', [Owed, Again]));

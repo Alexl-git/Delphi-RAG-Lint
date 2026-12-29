@@ -9,6 +9,8 @@ setlocal
 set EXE=%~dp0dltester\battery\Win64\Debug\DLBattery.exe
 set BUILD=%~dp0dltester\battery\build_dlbattery.bat
 if not exist "%EXE%" goto build
+rem a running exe cannot be built again, and stop is asked while it runs
+if /I "%~1"=="stop" goto run
 for %%A in (%*) do if /I "%%~A"=="--no-build" goto run
 "%EXE%" is-current >nul 2>&1
 if not errorlevel 1 goto run

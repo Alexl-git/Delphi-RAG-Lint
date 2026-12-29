@@ -8,7 +8,7 @@ and prove it behaves like the one drag-lint generates code against. Plain Delphi
 | `DLLookupLayerIntf.pas` | The interface unit `repo gen-lookup-layer` writes (`IDLLookupLayer`, `DLLookupLayer`, `SetDLLookupLayer`, `EDLLookupLayer`). Byte for byte the generator's text; the self-test fails if they drift. |
 | `DLLookupLayerFake.pas` | `TDLLookupLayerFake`: an in-memory implementation (FireDAC `TFDMemTable`). A source store stands in for the server: `DefineTable`, `AddRow`, `SourceTable`; `LookupTable` serves a read-only copy, `Refresh` copies again into the same instance. Use it in your form tests, or read it as the contract in code. |
 | `DLLookupLayerConformance.pas` | `RunDLLookupLayerConformance(probe)`: runs cases LC01-LC11 against any `IDLLookupLayer` and returns one record per case. No test framework needed. |
-| `tests\DLLookupLayerConformanceTests.dpr` + `run_lookup_conformance_selftest.ps1` | The SDK's own self-test: registration checks, the suite against the fake (strict), and one broken layer per case that must make that case fail. |
+| `tests\DLLookupLayerConformanceTests.dpr` | The SDK's own self-test: registration checks, the suite against the fake (strict), and one broken layer per case that must make that case fail. |
 
 ## Running the suite against your implementation
 
@@ -58,9 +58,9 @@ sees the new rows without being re-wired, because `Refresh` reloads INTO the ins
 ## Self-test
 
 ```
-pwsh sdk\pascal\lookup\tests\run_lookup_conformance_selftest.ps1 -Work <scratch> [-Platforms Win64]
+tests\battery.bat run --run DLT.T5as5.LookupConformance
 ```
 
-PASS = the interface unit equals the generator's golden, and each build prints `0 failed`.
+PASS = the interface unit equals the generator's golden, and the Win32 and the Win64 build both end with `0 failed`.
 
 Related: [repo gen-lookup-layer](repo-gen-lookup-layer.md), [repo lookup-source](repo-lookup-source.md).

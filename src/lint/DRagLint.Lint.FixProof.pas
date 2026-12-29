@@ -1406,7 +1406,7 @@ begin
 end;
 
 { The question of one rule; True when its rewrite is proved to give the same result for every input. }
-function Keeps(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@7fe6, cyclomatic-complexity@8874 -- REVIEWED 2026-12-25 CLAIMS27-B: one line per rule
+function Keeps(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@8e13, cyclomatic-complexity@9f4d -- REVIEWED 2026-12-25 CLAIMS27-B: one line per rule
 var
   Id: string ;
   N : TTSNode;

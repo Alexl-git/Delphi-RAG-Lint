@@ -46,7 +46,6 @@ const
   DprText = 'program App;'#10#10'uses'#10'  uA in ''uA.pas'';'#10#10'begin'#10'  FooMarker;'#10'end.'#10;
   NoteRx = 'building it now';
   LockWaitLimitMs = 60000;
-  HolderWaitMs = 30000;
   EnvDelay = 'DRAGLINT_TEST_RESOLVE_DELAY_MS';
   EnvTimeout = 'DRAGLINT_TEST_REINDEX_TIMEOUT_MS';
   KillFirstMs = 20000;
@@ -130,14 +129,10 @@ begin
     FRec.Add('E: explicit --db -- the _D-RAG index was not built', not TFile.Exists(Db(PE)));
     var PF: string:= NewProj(W, 'pf');
     TDirectory.CreateDirectory(PF + '\_D-RAG');
-    var Holder: TT4fPipe:= TT4fPipe.Create(FileSearch('pwsh.exe', GetEnvironmentVariable('PATH')),['-NoProfile', '-Command', '$fs = [IO.File]::Open(''' + PF + '\_D-RAG\App.sqlite.creating' +
-      ''', [IO.FileMode]::Create, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None); [Console]::Out.WriteLine(''LOCKED''); [Console]::Out.Flush(); [void][Console]::In.ReadLine()'],
-      W.Cwd);
+    var Holder: TFileStream:= TFileStream.Create(PF + '\_D-RAG\App.sqlite.creating', fmCreate or fmShareExclusive); // another creator: the engine is another process and cannot open it
     try
-      var Said: string;
-      Holder.ReadLine(HolderWaitMs, Said);
       var RF: TDLProcResult:= Q(W, W.Deployed, ['query', '--name', 'FooMarker', '--project', PF + '\App.dpr']);
-      FRec.Add('F: another creator holds the lock -- nothing built', (Said = 'LOCKED') and not TFile.Exists(Db(PF)), 'holder=' + Said + ' stderr=' + RF.StdErr.Trim);
+      FRec.Add('F: another creator holds the lock -- nothing built', not TFile.Exists(Db(PF)), 'stderr=' + RF.StdErr.Trim);
       FRec.Add('F: ... and the run did not hang', RF.ElapsedMs < LockWaitLimitMs, 'took ' + IntToStr(RF.ElapsedMs div 1000) + ' s');  // dl:ok magic-literal@5398 -- REVIEWED 2026-12-06 DTEST4F: expected fixture literal, line number or LSP request id copied from the runner check
     finally
       Holder.Free;

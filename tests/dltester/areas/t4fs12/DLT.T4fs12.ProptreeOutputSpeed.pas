@@ -1,7 +1,7 @@
 unit DLT.T4fs12.ProptreeOutputSpeed;
 
 /// <summary>Twin of run_proptree_output_speed.ps1 (DTEST4F slice 12, 1.68/1.69, under the parity gate): proptree / convert-scaffold write their stdout document fast, byte-identical, and AFTER every stderr byte (engine 1.20.6, task T2i). Arm m the merged stream (cmd 2&gt;&amp;1) of a stale-index fixture equals stderr bytes ++ stdout bytes for proptree json / text and convert-scaffold, arm p `--progress-interval` as the last argument exits 2 naming the flag, arm h the help says "whole seconds", arm e the other JSON verbs the rules editor runs merged (convert-apply dry run and --apply, convert-reemit, info, query, outline, sql), arm k stdout on a console; with an old engine arms a / r / c and the e old-vs-new bytes, with the platform library arms b (depth-5 speed through the editor's pipe drain), l (merged stream on the real library), c and r.</summary>
-/// <remarks>Twin of run_proptree_output_speed.ps1, check for check (fixture + m 7 + p 2 + h 2 + e 21 + k 1 = 34 labels always; a 2, r 1, c 1, e x7 old-vs-new, b 2, l 3 under the conditions below). The runner's switches are environment variables: DLT_PT_OLDEXE (-OldExe), DLT_PT_OLDD5JSON (-OldD5Json); -LibDb is the one scratch copy of the platform library per process (TT3s5bLib.Path, never the real DB), arms b / l / c / r and the library form of k SKIP when it is absent, arms a / r / the e old-vs-new check when no old engine is named, exactly as the runner. The runner's C# T2iEditorDrain (CreatePipe + CreateProcessW, 4 KB reads while PeekNamedPipe reports bytes, else a 40 ms wait) is ported natively as Drain below; the runner's own PowerShell shim of arm a is read from the runner source and run through pwsh. Bytes come from TT4Raw (stdout and stderr separately) and from `cmd` redirection files (merged). No real DB is read or written. Category t4fs12.</remarks>
+/// <remarks>Twin of run_proptree_output_speed.ps1, check for check (fixture + m 7 + p 2 + h 2 + e 21 + k 1 = 34 labels always; r 1, c 1, e x7 old-vs-new, b 2, l 3 under the conditions below). The runner's switches are environment variables: DLT_PT_OLDEXE (-OldExe), DLT_PT_OLDD5JSON (-OldD5Json); -LibDb is the one scratch copy of the platform library per process (TT3s5bLib.Path, never the real DB), arms b / l / c / r and the library form of k SKIP when it is absent, arms r / the e old-vs-new check when no old engine is named, exactly as the runner. The runner's C# T2iEditorDrain (CreatePipe + CreateProcessW, 4 KB reads while PeekNamedPipe reports bytes, else a 40 ms wait) is ported natively as Drain below. Arm a (the calls of the other proptree runners on both engines) went with those runners. Bytes come from TT4Raw (stdout and stderr separately) and from `cmd` redirection files (merged). No real DB is read or written. Category t4fs12.</remarks>
 
 interface
 
@@ -53,8 +53,6 @@ const
   IdHelp1 = '--help: "--progress-interval S (whole seconds"';
   IdHelp2 = '--help: no "decimal seconds"';
   IdK = 'k: proptree --json to a console exits 0';
-  IdA1 = 'a: compared cases > 0';
-  IdA2 = 'a: SHA256(stdout) and exit code equal, old vs new';
   IdR = 'r: SHA256 equal, old vs new';
   IdBj = 'b: json depth 5 best of 2';
   IdBt = 'b: text depth 5 best of 2';
@@ -65,7 +63,6 @@ const
   LimitS = 60;
   LongMs = 900_000;
   ConsoleMs = 300_000;
-  RunnerMs = 1_800_000;
   PollMs = 40;
   KillWaitMs = 2000;
   QTQuery = 'Bde.DBTables.TQuery';
@@ -395,8 +392,6 @@ begin
       Result:= Result + [IdEd(I, 3)];  // dl:ok magic-literal@5639 -- REVIEWED 2026-12-09 DTEST4F: the expected count, offset or literal of the runner own check, transcribed 1:1 for parity
   end;
   Result:= Result + [IdK + (if TT3s5bLib.Available then ' (TQuery depth 3, ~180 KB)' else ' (fixture)')];
-  if OldExe <> '' then
-    Result:= Result + [IdA1, IdA2];
   if (OldExe <> '') and TT3s5bLib.Available then
     Result:= Result + [IdR];
   if TT3s5bLib.Available then
@@ -426,7 +421,6 @@ type
     procedure RunProgressAndHelp;
     procedure RunOtherVerbs;
     procedure RunConsole(const pLib: string);
-    procedure RunShim;
     procedure RunRealIdentity(const pLib: string);
     procedure RunLibrarySpeed(const pLib: string);
   public
@@ -647,64 +641,6 @@ begin
   FRec.Add(IdK + (if pLib <> '' then ' (TQuery depth 3, ~180 KB)' else ' (fixture)'), Fin and (Code = 0), 'exit=' + (if Fin then IntToStr(Code) else 'TIMEOUT'));
 end;
 
-/// <summary>Arm a: every proptree / convert-scaffold call of the existing runners, on BOTH engines through the runner's own shim, SHA256 of stdout and the exit codes compared (needs an old engine).</summary>
-procedure TOutSpeedScript.RunShim;
-begin
-  var Old: string:= OldExe;
-  var RunnerSrc: string:= TFile.ReadAllText(TDLPaths.Repo('tests\autotest\run_proptree_output_speed.ps1'), TEncoding.ASCII);
-  var Mark: Integer:= RunnerSrc.IndexOf('Write-Ascii $shimPs @''');
-  var Body: Integer:= RunnerSrc.IndexOf(#10, Mark) + 1;
-  var Stop: Integer:= RunnerSrc.IndexOf(#10'''@', Body);
-  var ShimPs: string:= FFx.P('shim.ps1');
-  var ShimCmd: string:= FFx.P('shim.cmd');
-  var ShimLog: string:= FFx.P('shim.tsv');
-  TFile.WriteAllText(ShimPs, RunnerSrc.Substring(Body, Stop - Body + 1).Replace(#13#10, #10).Replace(#10, #13#10), TEncoding.ASCII);
-  TFile.WriteAllText(ShimCmd, '@pwsh -NoProfile -File "' + ShimPs + '" %*'#13#10, TEncoding.ASCII);
-  SetEnvironmentVariable('DLT2I_NEW', PChar(FExe));
-  SetEnvironmentVariable('DLT2I_OLD', PChar(Old));
-  SetEnvironmentVariable('DLT2I_LOG', PChar(ShimLog));
-  try
-    var Runners: TArray<string>:= nil;
-    for var F: string in TDirectory.GetFiles(TDLPaths.Repo('tests\autotest'), 'run_proptree*.ps1') + TDirectory.GetFiles(TDLPaths.Repo('tests\autotest'), 'run_convert_scaffold*.ps1') do
-      if not SameText(TPath.GetFileName(F), 'run_proptree_output_speed.ps1') then
-        Runners:= Runners + [F];
-    TArray.Sort<string>(Runners, TComparer<string>.Construct(
-      function(const pL, pR: string): Integer
-      begin
-        Result:= CompareText(TPath.GetFileName(pL), TPath.GetFileName(pR));
-      end));
-    for var Rn: string in Runners do
-      TDLProcess.Run('pwsh', ['-NoProfile', '-File', Rn, '-Exe', ShimCmd, '-WorkDir', FFx.P('w-' + TPath.GetFileNameWithoutExtension(Rn))], '', RunnerMs);
-  finally
-    SetEnvironmentVariable('DLT2I_NEW', nil);
-    SetEnvironmentVariable('DLT2I_OLD', nil);
-    SetEnvironmentVariable('DLT2I_LOG', nil);
-  end;
-  var Total: Integer:= 0;
-  var Good: Integer:= 0;
-  var Pt: Integer:= 0;
-  var Sc: Integer:= 0;
-  var FirstBad: string:= '';
-  if TFile.Exists(ShimLog) then
-    for var L: string in TFile.ReadAllLines(ShimLog) do
-    begin
-      var P: TArray<string>:= L.Split([#9]);
-      if Length(P) < 4 then  // dl:ok magic-literal@dd2c -- REVIEWED 2026-12-09 DTEST4F: the expected count, offset or literal of the runner own check, transcribed 1:1 for parity
-        Continue;
-      Inc(Total);
-      if (P[2] = 'True') and (P[3] = 'True') then
-        Inc(Good)
-      else if FirstBad = '' then
-        FirstBad:= L;
-      if P[0] = 'proptree' then
-        Inc(Pt);
-      if P[0] = 'convert-scaffold' then
-        Inc(Sc);
-    end;
-  FRec.Add(IdA1, Total > 0, Format('log=%s (proptree %d, convert-scaffold %d)', [ShimLog, Pt, Sc]));
-  FRec.Add(IdA2, Total = Good, Format('%d of %d; first: %s', [Good, Total, FirstBad]));
-end;
-
 /// <summary>Arm r: byte-identity on the real library, TQuery / TFDQuery at depth 3 and 4, json and text, plus --min-visibility at depth 3 (needs an old engine and the library).</summary>
 procedure TOutSpeedScript.RunRealIdentity(const pLib: string);
 begin
@@ -778,8 +714,6 @@ begin
   RunOtherVerbs;
   var Lib: string:= (if TT3s5bLib.Available then TT3s5bLib.Path else '');
   RunConsole(Lib);
-  if OldExe <> '' then
-    RunShim;
   if (OldExe <> '') and (Lib <> '') then
     RunRealIdentity(Lib);
   if Lib <> '' then

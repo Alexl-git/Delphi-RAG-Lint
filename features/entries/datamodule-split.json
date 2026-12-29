@@ -75,6 +75,10 @@
           "summary": "path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found."
         },
         {
+          "name": "--build-in-project",
+          "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+        },
+        {
           "name": "--platform",
           "arg": "win32|win64",
           "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."

@@ -45,6 +45,8 @@ type
     [Test] procedure WorkersKeepTheLimit;
     /// <summary>The limit of a shard: the option, else the environment, else the processors divided by the shards; one shard at a time gets few.</summary>
     [Test] procedure WorkersOfAShard;
+    /// <summary>A lint-all of the engine divides its files among processes by itself: under the driver never more than the shard may start.</summary>
+    [Test] procedure LintAllKeepsTheLimit;
     /// <summary>A log that a dying child still has open is read. Control: the plain read of the RTL fails on it.</summary>
     [Test] procedure HeldLogIsRead;
   end;
@@ -363,6 +365,13 @@ begin
   finally
     SetEnvironmentVariable(WORKERS_ENV, if Before = '' then nil else PChar(Before));
   end;
+end;
+
+procedure TDLTDlbatteryPartsTest.LintAllKeepsTheLimit;
+begin
+  var Limit: Integer:= StrToIntDef(GetEnvironmentVariable(WORKERS_ENV), 0);
+  if Limit = 0 then Assert.Pass('SKIP: started without DLBattery.exe');
+  Assert.AreNotEqual('', GetEnvironmentVariable(LINT_JOBS_ENV), 'no limit for lint-all: it takes up to 8');
 end;
 
 procedure TDLTDlbatteryPartsTest.WorkersOfAShard;

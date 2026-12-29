@@ -5,7 +5,7 @@ unit DLT.T4e8.RefactChannelEiLi;
 /// run with exit 1. A fake rsvars.bat (--rsvars) calls the real one and, once a .BCK backup exists in the project folder, parks
 /// in a ping on a random loopback address; the cancel lands in the after-build by construction.</summary>
 /// <remarks>The whole run of each verb holds one TT4eDcc slot. The engine runs as a background child (TT4e8Bg) in the scratch
-/// folder; parked pings are found and killed through a spawned pwsh (Get-CimInstance), as the runner does. Without rsvars.bat
+/// folder; parked pings are found by their command line and killed. Without rsvars.bat
 /// the tests pass with a SKIP text. The runner's 10 checks (EI0-EI3, EI-C, LI0-LI3, LI-C) -> 10 tests. Category t4e8.</remarks>
 
 interface
@@ -43,6 +43,7 @@ uses
   System.Generics.Collections,
   Winapi.Windows,
   DLT.Compiler,
+  DLT.Others,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
@@ -103,10 +104,9 @@ end;
 /// <summary>Pings parked on the host: counts them (and kills them when pKill).</summary>
 function Parked(const pHost: string; pKill: Boolean): Integer;
 begin
-  var Script: string:= '$p = @(Get-CimInstance Win32_Process -Filter "Name = ''PING.EXE''" | Where-Object { "$($_.CommandLine)" -match [regex]::Escape(''' +
-    pHost + ''') }); ' + (if pKill then 'foreach ($x in $p) { try { [Diagnostics.Process]::GetProcessById([int]$x.ProcessId).Kill() } catch { } }; ' else '') +
-    '$p.Count';
-  Result:= StrToIntDef(TT4e8.Pwsh(Script), 0);
+  var Pings: TArray<Cardinal>:= TDLOthers.Naming('ping.exe', pHost);
+  if pKill then TDLOthers.Stop(Pings);
+  Result:= Length(Pings);
 end;
 
 function WaitFlag(const pFlag: string; pBg: TT4e8Bg; pMs: Cardinal): Boolean;

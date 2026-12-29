@@ -29,34 +29,15 @@ type
 /// <returns>The places in the order of the file. A Chinese or Japanese name saved in another code page is left out: it does not tell the font.</returns>
 function MissingFontsOf(const pForm: TVisualForm; const pLookup: TFontLookup): TArray<TMissingFont>;
 
-/// <summary>Is a font name a Chinese or Japanese one whose bytes were read as Latin letters?</summary>
-/// <param name="pName">The name.</param>
-/// <returns>True when at least every third character is one that such a reading leaves behind; nobody can tell the font from it.</returns>
-function IsGarbledFontName(const pName: string): Boolean;
-
 implementation
 
 uses
   System.SysUtils,
-  System.StrUtils,
-  System.Math;
+  System.StrUtils;
 
 const
   FONT_NAME_ENDS: array[0..1] of string = ('Font.Name', 'FontName');
   NAME_WORD = 'Name';
-  { Latin letters with a sign, and the signs of the Windows code page: what is left of double-byte letters read one by one }
-  ODD_FIRST = $80;
-  ODD_LAST = $2122;
-  ODD_SHARE = 3;
-
-function IsGarbledFontName(const pName: string): Boolean;
-begin
-  var Odd:= 0;
-  for var Letter in pName do
-    if InRange(Ord(Letter), ODD_FIRST, ODD_LAST) then
-      Inc(Odd);
-  Result:= (Odd > 0) and (Odd * ODD_SHARE >= pName.Length);
-end;
 
 function MissingFontsOf(const pForm: TVisualForm; const pLookup: TFontLookup): TArray<TMissingFont>;
 begin

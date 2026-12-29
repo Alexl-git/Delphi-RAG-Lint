@@ -258,13 +258,13 @@ callresolve__run_overload_exact_var_type	<*> binds <*>, certain, ref bound	TDLCr
 callresolve__run_overload_exact_var_type	<*> binds <*>, certain, ref bound	TDLCrOverloadExactVarTypeTest.ReadString	exe	check-for-check
 callresolve__run_overload_exact_var_type	<*> binds <*>, certain, ref bound	TDLCrOverloadExactVarTypeTest.ReadInt64	exe	check-for-check
 callresolve__run_overload_exact_var_type	<*> stays ambiguous (<*>)	TDLCrOverloadExactVarTypeTest.ShortStringStaysAmbiguous	exe	check-for-check
-callresolve__run_overload_exact_var_type	<*> stays ambiguous (<*>)	TDLCrOverloadExactVarTypeTest.AliasStaysAmbiguous	exe	check-for-check
-callresolve__run_overload_exact_var_type	<*> stays ambiguous (<*>)	TDLCrOverloadExactVarTypeTest.ExpressionStaysAmbiguous	exe	check-for-check
+callresolve__run_overload_exact_var_type	<*> stays ambiguous (<*>)	TDLCrOverloadExactVarTypeTest.AliasBindsItsBaseType	exe	check-for-check
+callresolve__run_overload_exact_var_type	<*> stays ambiguous (<*>)	TDLCrOverloadExactVarTypeTest.IntegerSumBindsInteger	exe	check-for-check
 callresolve__run_rbb_class_arg_overload	the probe returned edges (instrument check)	TDLCrRbbClassArgOverloadTest.ProbeReturnedEdges	exe	check-for-check
 callresolve__run_rbb_class_arg_overload	<*> binds <*>, CERTAIN, ref bound	TDLCrRbbClassArgOverloadTest.ClassParamBindsTClassOverload	exe	check-for-check
 callresolve__run_rbb_class_arg_overload	<*> binds <*>, CERTAIN, ref bound	TDLCrRbbClassArgOverloadTest.InstanceParamBindsTObjectOverload	exe	check-for-check
 callresolve__run_rbb_class_arg_overload	<*> stays ambiguous (<*>)	TDLCrRbbClassArgOverloadTest.ExpressionStaysAmbiguous	exe	check-for-check
-callresolve__run_rbb_class_arg_overload	<*> stays ambiguous (<*>)	TDLCrRbbClassArgOverloadTest.DerivedStaysAmbiguous	exe	check-for-check
+callresolve__run_rbb_class_arg_overload	<*> stays ambiguous (<*>)	TDLCrRbbClassArgOverloadTest.DerivedBindsTObjectOverload	exe	check-for-check
 callresolve__run_rbb_class_arg_overload	<*> stays ambiguous (<*>)	TDLCrRbbClassArgOverloadTest.ComponentStaysAmbiguous	exe	check-for-check
 callresolve__run_rbb_class_arg_overload	<*> binds <*>, CERTAIN, ref bound	TDLCrRbbClassArgOverloadTest.ExactWinsOverBaseOverload	exe	check-for-check
 callresolve__run_chain_continued_bind	index exits 0	TDLCrChainContinuedBindTest.IndexExitsZero	exe	check-for-check

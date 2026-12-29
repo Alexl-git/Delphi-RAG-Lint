@@ -14,9 +14,9 @@ scratch folder.
 | `tsblank run dll symbol list.txt out.tsv` | parses every file twice with ONE DLL: as is, and with every comment blanked to same-length spaces (line breaks kept, `{$..}` / `(*$..*)` directives never blanked); compares ERROR / MISSING counts and the comment-free trees | one row per file: `path oErr bErr oMiss bMiss oBytes bBytes oHas bHas treeSame class firstErr` (class = clean / comment / ifdef / gap / mixed / worse); stdout `files= oFail= bFail= newlyClean= improved= same= worse= treeDiffClean=` |
 | `tsblank blank in.pas out.pas` / `tsblank comments in.pas` | writes the blanked copy (byte length identical) / prints the comment side table `start end row col kind text` | file / stdout TSV |
 
-`run_tsblank_selfcheck.ps1 -Tsblank <exe> [-PositiveControl]` checks the blanker's properties on
+`tests\battery.bat run --run DLT.V311nops.TsBlank` checks the blanker's properties on
 `fixtures\blank\sample.pas` (same length, line breaks and directives in place, strings untouched,
-every comment gone); `-PositiveControl` feeds the unblanked file and must FAIL. Wave 150 lane W1
+every comment gone); its last check feeds the unblanked file, which must fail. Wave 150 lane W1
 measured mode (a) comment blanking with it (lanes\150\W1\REPORT.md).
 
 `symbol` is the language entry point: `tree_sitter_delphi13` (root grammar) or

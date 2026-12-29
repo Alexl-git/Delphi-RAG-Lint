@@ -257,3 +257,5 @@ fix:unit-missing-from-uses	case	fix:unit-missing-from-uses
 fix:doc-engine-refresh	case	fix:doc-engine-refresh
 mcp:rename_symbol	case	mcp rename_symbol
 mcp:reindex	no-source	writes the index
+fix:explicit-default-property-reference	case	fix:explicit-default-property-reference
+fix:negated-condition-with-else	case	fix:negated-condition-with-else

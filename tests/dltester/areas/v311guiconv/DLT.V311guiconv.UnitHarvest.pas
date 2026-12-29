@@ -161,6 +161,12 @@ begin
     Ed.Idle;
     Check('dest.enter.commits', Ed.Status.StartsWith('Destination: Dest.dproj (win64).'), Ed.Status);
 
+    if Planted('unuse') then
+    begin
+      Ed.Menu('Uses Units|Remove unit');
+      Ed.PickTyped('Remove unit (#unuse)', 'NoSuchUnitXyz');
+      Ed.Idle;
+    end;
     TGuiClip.SetText(if Planted('plainlist') then 'Local, Forms, NoSuchUnitXyz' else if Planted('sourceintext') then 'uses Local, Forms, NoSuchUnitXyz, FileOnlyXyz;' else 'uses Local, Forms, NoSuchUnitXyz;');
     var Line: string:= Paste(Ed, Button[0]);
     Ed.Idle;
