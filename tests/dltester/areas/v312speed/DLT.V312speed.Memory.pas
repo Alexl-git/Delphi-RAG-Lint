@@ -96,7 +96,7 @@ begin
 end;
 
 { stdout, then stderr, with a line of its own between them. }
-function TDLTV312MemoryTest.Lint(const pHeap, pRules: string; const pMore: TArray<string>): string;
+function TDLTV312MemoryTest.Lint(const pHeap, pRules: string; const pMore: TArray<string>; const pDb: string): string;
 begin
   SetEnvironmentVariable('DRAGLINT_PROFILE', '1');
   SetEnvironmentVariable('DRAGLINT_TEST_KEPT_TREES_MB', '0');
