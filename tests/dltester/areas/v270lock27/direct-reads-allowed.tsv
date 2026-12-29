@@ -48,7 +48,7 @@ pipemod\DRagLint.PipeMod.ModuleMain.pas	1	backup, plan, manifest or snapshot dat
 refactor\DRagLint.Refactor.CompileGate.pas	4	a log, recovery file or scratch copy of drag-lint
 refactor\DRagLint.Refactor.GateBaselineCache.pas	2	drag-lint's own cache: unreadable means computed again
 refactor\DRagLint.Refactor.ScratchGate.pas	2	a log, recovery file or scratch copy of drag-lint
-refactor\DRagLint.Refactor.UndoJournal.pas	1	the journal of the last run of a form command, for --undo
+refactor\DRagLint.Refactor.UndoJournal.pas	2	the journal drag-lint wrote itself for --undo and undo-change, read whole or for one backup
 report\DRagLint.Convert.Backup.pas	1	the recovery log of convert-apply; a failure ends the run before a write
 report\DRagLint.Report.FindingsSource.pas	1	a file this run produced or a findings document: neither source nor settings
 report\DRagLint.Report.RoutineHistoryStore.pas	1	drag-lint's own history file beside the index: unreadable means read from the repository again
