@@ -4351,7 +4351,7 @@ var
           if not ClassIsFormLike(ClassN) then
           begin
             ClassName:= LowerCase(Trim(NodeStr(NameN)));
-            if ClassName <> '' then  // dl:ok classname-string-compare@9f61 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+            if ClassName <> '' then
             begin
               Fields:= TList<TFieldInfo>.Create;
               try

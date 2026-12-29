@@ -520,7 +520,7 @@ begin
   AddLines(pLines, [Format('procedure %s.FirstDiffNamesEachColumn;', [pTest]), 'var', Format('  A, B: %s;', [pClass]), '',
     '  { B differs from A in column pColumn only: FirstDiff names it; B is filled again for the next column }',
     '  procedure Expect(const pColumn: string);', '  begin', Format('    Assert.AreEqual(pColumn, %s.FirstDiff(A, B));', [Fix]),
-    Format('    %s.Fill(B);', [Fix]), '  end;', '', 'begin', Format('  A:= %s.Create(nil);', [pClass]),  // dl:ok multiple-statements-per-line@a4a3 -- v167 ORM167: false positive -- the statements are generated source text inside string literals, one AddLines argument each
+    Format('    %s.Fill(B);', [Fix]), '  end;', '', 'begin', Format('  A:= %s.Create(nil);', [pClass]),
     Format('  B:= %s.Create(nil);', [pClass]), '  try', Format('    %s.Fill(A);', [Fix]), Format('    %s.Fill(B);', [Fix]),
     Format('    Assert.AreEqual('''', %s.FirstDiff(A, B), ''two filled objects differ'');', [Fix])]);
   for I:= 0 to High(pFields) do

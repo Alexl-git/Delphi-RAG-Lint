@@ -48,7 +48,7 @@ uses
   System.SysUtils
   , System.Math
   , System.JSON
-  , DRagLint.Graph.Community  // dl:ok uses-global-census@bba2 -- REVIEWED 2026-12-21 G05: COMMUNITY_LEVEL_UNIT, the level name the community unit owns; nothing to move
+  , DRagLint.Graph.Community
   , DRagLint.CLI.Communities
   , DRagLint.Report.HealthStore
   ;

@@ -1310,7 +1310,7 @@ procedure TOverloadPlanner.CheckUnresolved;
   begin
     if FReq.LibraryStore = nil then Exit('no library store to prove its uses closure');
     if FClosure = nil then FClosure:= TCsUnitClosure.Create(FStore, FReq.LibraryStore);
-    var Gaps: TArray<TUnitGap>:= nil;
+    var Gaps: TArray<TUnitGap>;
     if not FClosure.MayReach(pFileId, [FTarget.FileId], Result, Gaps) then
       Result:= FClosure.WhyBlocked(Gaps, FName, FReq.SearchPath, True, FNotSeen);
   end;

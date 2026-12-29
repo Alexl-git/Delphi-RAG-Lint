@@ -529,7 +529,7 @@ begin
           ABytesRead:= Remaining;
         end, TTSInputEncoding.TSInputEncodingUTF8);
     except
-      on E: ETreeTooDeep do TSourceFile.Report(AFile, E.Message); { 2.10: named once, then as an unreadable file: no tree }  // dl:ok function-result-ignored -- the file has no tree whether or not a hook took the report
+      on E: ETreeTooDeep do TSourceFile.Report(AFile, E.Message); { 2.10: named once, then as an unreadable file: no tree }  // the file has no tree whether or not a hook took the report
     end;
     finally
       Parser.Free; { the tree outlives the parser }

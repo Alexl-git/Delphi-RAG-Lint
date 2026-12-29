@@ -689,14 +689,14 @@ begin
     end;
     if Rep.Verdict = fvUnknown then  // dl:ok maybe-used-before-assignment@10b9 -- REVIEWED SLZ-S11 2026-11-22: Rep is assigned in the try; the except arm calls Stop(), which never returns, so the read is always after assignment (rule FP, SLZ\RULE-FP.tsv)
       pErr(ASK_VERB_ERR_PREFIX + 'note -- the engine reports no freshness for ' + Db + '; answering unchecked')
-    else if Rep.Verdict = fvStale then  // dl:ok maybe-used-before-assignment@2a26 -- REVIEWED SLZ-S11 2026-11-22: Rep is assigned in the try; the except arm calls Stop(), which never returns, so the read is always after assignment (rule FP, SLZ\RULE-FP.tsv)
+    else if Rep.Verdict = fvStale then
     begin
       var Cmd:= ReindexCommand(Db);
-      Lines:= Lines + [Format('  %s: %d file(s) changed since it was indexed', [Db, Rep.Changed]),  // dl:ok maybe-used-before-assignment@f1fa -- REVIEWED SLZ-S11 2026-11-22: Rep is assigned in the try; the except arm calls Stop(), which never returns, so the read is always after assignment (rule FP, SLZ\RULE-FP.tsv)
+      Lines:= Lines + [Format('  %s: %d file(s) changed since it was indexed', [Db, Rep.Changed]),
         if Cmd <> '' then '    ' + Cmd
         else '    no reindex command can be derived for it (not a <project>\_D-RAG\<name>.sqlite the manifest resolves; ' +
           'a copy of an index is taken anew, not reindexed)'];
-      Allowed:= Allowed + [Format('%s: %d file(s)', [Db, Rep.Changed])];  // dl:ok maybe-used-before-assignment@3a48 -- REVIEWED SLZ-S11 2026-11-22: Rep is assigned in the try; the except arm calls Stop(), which never returns, so the read is always after assignment (rule FP, SLZ\RULE-FP.tsv)
+      Allowed:= Allowed + [Format('%s: %d file(s)', [Db, Rep.Changed])];
     end;
   end;
   if Length(Lines) = 0 then Exit;

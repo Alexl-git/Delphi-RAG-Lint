@@ -115,7 +115,7 @@ implementation
 
 uses
   DRagLint.Diagnostics.ParseCache
-  , DRagLint.V163.SMELL.Support  // dl:ok uses-global-census@a36e -- thresholds and node-kind names of the three G-60 rules travel with their support unit
+  , DRagLint.V163.SMELL.Support
   ;
 
 const

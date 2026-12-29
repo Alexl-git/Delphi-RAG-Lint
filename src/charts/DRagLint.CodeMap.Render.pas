@@ -6,7 +6,7 @@ unit DRagLint.CodeMap.Render;
 interface
 
 uses
-  DRagLint.CodeMap.Index;  // dl:ok uses-global-census@fdf5 -- constant word tables of the enumerations, read only
+  DRagLint.CodeMap.Index;
 
 /// <summary>The map as lines to read.</summary>
 /// <param name="pPicture">The map with its links.</param>

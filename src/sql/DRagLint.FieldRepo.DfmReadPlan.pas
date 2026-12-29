@@ -38,7 +38,7 @@ interface
 
 uses
   FireDAC.Comp.Client,
-  DRagLint.FieldRepo.Kinds,  // dl:ok uses-global-census@5f7a -- REVIEWED 2026-11-24 INT-W2: FR_EVENT_COLUMNS is the one list of event columns
+  DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.ChangeSet,
   DRagLint.FieldRepo.DfmReadSelection,
   DRagLint.FieldRepo.DfmReadSql,
@@ -698,7 +698,7 @@ uses
   Data.DB,
   FireDAC.Stan.Param,
   FireDAC.DApt,
-  DRagLint.FieldRepo.Schema,  // dl:ok uses-global-census@9edb -- REVIEWED 2026-11-23 TT-DFMREAD: the unit is used for its record types and functions; one table-name constant is what it needs
+  DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.SchemaFacts,
   DRagLint.FieldRepo.DfmReadCalc,
   DRagLint.FieldRepo.DfmReadLinks,

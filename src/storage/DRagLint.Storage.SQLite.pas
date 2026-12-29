@@ -350,7 +350,7 @@ type
       FHasFileFramework      : Integer      ; { 1.69 EXT169-STORE2 FWREC-2: -1 unprobed, 0 absent, 1 present -- see HasFileFramework }
       FHasDfmPasSymbol       : Integer      ;
       FHasClassRefQName      : Integer      ; { 1.69 CLASSREF-LIB: -1 unprobed, 0 absent, 1 present -- see HasClassRefQName } { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
-      FQExtFacts             : array[0..78] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@fdde -- REVIEWED 2026-12-25 FACTSPEED: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 2.1 resize (plain inserts, probe, statements without FK columns)
+      FQExtFacts             : array[0..78] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }
       FHasIndexFacts         : Integer      ; { 2.6: -1 unprobed, 0 absent, 1 present -- see HasIndexFacts }
       FQPutIndexFacts        : TFDQuery     ; { 2.6: symbol_facts.index_facts UPDATE, prepared on first use }
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
@@ -362,7 +362,7 @@ type
       FPassSymSingles        : TDictionary<Int64, Integer>; { 1.71 LOOKUPSPEED: file id -> rows of it read singly since the memo last started }
       FPassHelpers           : TDictionary<Int64, TArray<THelperEdge>>; { 1.65 X13: FindHelpersOfTypeSymbol answers during the pass }
       FQSymFileBlock         : TFDQuery     ; { 1.65 X13: every symbols row of the file that holds :id, prepared on first use }
-      FQFileFacts            : array[0..13] of TFDQuery; { 149 EX2: 3 deletes + 3 inserts (150 PP: + pp_directives delete / insert; 151 ST: + dfm_properties, comment_facts; 1.52 BK-EXTRA: + attributes), prepared on first use (FF_* in PutFileFacts) }  // dl:ok referenced-never-set@592a -- FP: the array ELEMENTS are assigned in PutFileFacts.Prepared (FQFileFacts[AIdx]:= Result)
+      FQFileFacts            : array[0..13] of TFDQuery; { 149 EX2: 3 deletes + 3 inserts (150 PP: + pp_directives delete / insert; 151 ST: + dfm_properties, comment_facts; 1.52 BK-EXTRA: + attributes), prepared on first use (FF_* in PutFileFacts) }
       FQDeleteFileSymbols    : TFDQuery     ;
       FQDeleteFileRefs       : TFDQuery     ;
       FQUpsertDiBinding          : TFDQuery     ;

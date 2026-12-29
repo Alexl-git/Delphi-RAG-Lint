@@ -884,7 +884,7 @@ begin
   if ACtx.Scanned <> nil then ACtx.Scanned.Add(Resolved); // 1.69 COND-SEL-INACT
   try
     Text:= TEncoding.UTF8.GetString(IncludeBytesUtf8(TSourceFile.ReadAllBytes(Resolved)));
-  except  // dl:ok try-except-swallowed@bbcb -- an unreadable or undecodable include contributes no symbol, exactly as an unresolved one; raising here would turn the host's whole preprocess into the raw-text fallback
+  except  // an unreadable or undecodable include contributes no symbol, exactly as an unresolved one; raising here would turn the host's whole preprocess into the raw-text fallback
     on E: EStreamError do Exit;
     on E: EEncodingError do Exit;
   end;

@@ -21,7 +21,7 @@ unit DRagLint.Index.FieldLineage;
 interface
 
 uses
-  DRagLint.Core.Model,  // dl:ok uses-global-census@744f -- the named constants are the whole contract this unit draws; the unit pair travels together
+  DRagLint.Core.Model,
   DRagLint.Core.Indexer;
 
 type

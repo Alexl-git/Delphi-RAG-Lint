@@ -618,7 +618,7 @@ uses
   DRagLint.CLI.RenewHint,
   DRagLint.CLI.PathConditions, { the conditional list of shortest_path }
   DRagLint.Core.JsonFile, { JsonDocText }
-  DRagLint.Refactor.RenameProof, // dl:ok uses-global-census@7543 -- its consts and routines are the public surface
+  DRagLint.Refactor.RenameProof,
   DRagLint.Refactor.MultiProjectRename,
   DRagLint.Core.Notices,
   DRagLint.Lint.RuleGuard,
@@ -650,7 +650,7 @@ uses
   , DRagLint.CLI.Unreadable { 2.7 LOCK27: a file another program holds is named in the answer }
   , DRagLint.Core.Encoding { ESourceUnreadable }
   , DRagLint.MCP.CliTools { 2.1 MCPTOOLS: the tools that are a command-line verb (find_unit, search_text, outline ...) }
-  , DRagLint.MCP.GraphTools { 2.1 G05: god_nodes, get_community, graph_stats }  // dl:ok uses-global-census@3e8b -- REVIEWED 2026-12-21 G05: GRAPH_TOOL_MAX_ROWS, the row cap the tool unit owns and the tool descriptions state
+  , DRagLint.MCP.GraphTools { 2.1 G05: god_nodes, get_community, graph_stats }
   , DRagLint.Doc.FromBase { get_symbol_doc: the text of the base }
   , DRagLint.Query.HandlerNotes { get_symbol_doc (1.69 FPORM-B): the note of an undocumented form handler }
   ;

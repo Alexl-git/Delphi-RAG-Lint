@@ -255,7 +255,7 @@ uses
   DRagLint.Index.Glob,
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Core.Encoding, DRagLint.Core.FileTime,
-  DRagLint.Lint.DfmLoad, { the three rules that ask whether TReader gets through a .dfm }  // dl:ok uses-global-census@2114 -- DFMVALUE27: the dispatcher names the rule id consts that travel with their collectors in DfmLoad
+  DRagLint.Lint.DfmLoad, { the three rules that ask whether TReader gets through a .dfm }
   DRagLint.Core.Versions, { CompareDottedVersions -- the resolver-version gate of InitSectionInfo (145 lane lf) }
   DRagLint.Report.CycleEdge, { BareUsesBinding / ProjectUnitScopes -- circular-uses binds a bare
                                uses name exactly as the cycles graph does (A3-b) }
@@ -267,10 +267,10 @@ uses
   DRagLint.Lint.DataModuleFormGlobal, { CollectDataModuleFormGlobal -- 1.42 lane ruleset } // dl:unit DRagLint.Lint.DataModuleFormGlobal accepted -- DATAMODULE_FORM_GLOBAL_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectDataModuleFormGlobal, the collector this unit calls
   DRagLint.Lint.ParamTooWide, { CollectParamTooWide -- 1.46 lane t4 } // dl:unit DRagLint.Lint.ParamTooWide accepted -- PARAM_TOO_WIDE_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectParamTooWide, the collector this unit calls
   DRagLint.Lint.InitSections, { the F2 section rules -- 1.44 lane rulesf2 } // dl:unit DRagLint.Lint.InitSections accepted -- the *_RULE ids are what the dispatch (WantRule / OptedIn) names; they travel with the collectors this unit calls
-  DRagLint.Lint.FormatSettingsWrites, { CollectFormatSettingsNonAssignWrites -- v163 FP-TAIL163, X6-1 arm of global-formatsettings-modified }  // dl:ok uses-global-census@82b5 -- the dispatcher names the rule id const of the FP-TAIL163 rule unit it calls
-  DRagLint.V270.FieldNeverRead, { field-written-never-read -- 2.7 NEWRULE27-A }  // dl:ok uses-global-census@2763 -- the dispatcher names the rule id const of the rule unit it calls
-  DRagLint.V270.ResetMisses, { reset-misses-field -- 2.7 NEWRULE27-A }  // dl:ok uses-global-census@df15 -- the dispatcher names the rule id const of the rule unit it calls
-  DRagLint.V270.OverrideDefault, { override-changes-default-param -- 2.7 NEWRULE27-A }  // dl:ok uses-global-census@12d2 -- the dispatcher names the rule id const of the rule unit it calls
+  DRagLint.Lint.FormatSettingsWrites, { CollectFormatSettingsNonAssignWrites -- v163 FP-TAIL163, X6-1 arm of global-formatsettings-modified }
+  DRagLint.V270.FieldNeverRead, { field-written-never-read -- 2.7 NEWRULE27-A }
+  DRagLint.V270.ResetMisses, { reset-misses-field -- 2.7 NEWRULE27-A }
+  DRagLint.V270.OverrideDefault, { override-changes-default-param -- 2.7 NEWRULE27-A }
   DRagLint.Lint.DeclBody, { record / class / enum bodies and NormSig / ReferencedNames for duplicate-global-decl -- 1.69 EXT-FP }
   DRagLint.Lint.ReadNeverAssigned, { CollectReadNeverAssigned -- owner request #5b } // dl:unit DRagLint.Lint.ReadNeverAssigned accepted -- READ_NEVER_ASSIGNED_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectReadNeverAssigned, the collector this unit calls
   DRagLint.Lint.EffectRules, { the three B-EFFECT purity / ui_affinity readers }

@@ -14,7 +14,7 @@ uses
   Vcl.Controls,
   Vcl.ExtCtrls,
   Vcl.StdCtrls,
-  DRagLint.Console.RuleDraft;  // dl:ok uses-global-census@ec79 -- REVIEWED 2026-12-25 QRULE29-B: the ending of a rule file belongs to the unit that writes its text
+  DRagLint.Console.RuleDraft;
 
 type
   /// <summary>Asks the engine; the handler gets the exit code and the output on the main thread.</summary>

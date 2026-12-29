@@ -247,7 +247,7 @@ type
   end;
 
   /// <summary>Collects the index facts of one routine.</summary>
-  TIndexFacts = class  // dl:ok instability@1ae5 -- REVIEWED 2026-12-24 SELFLZ26: a leaf over the syntax tree: it depends on the tree types and nothing else uses its insides
+  TIndexFacts = class
   public
     /// <summary>The index-facts text of a routine.</summary>
     /// <param name="AProc">Its defProc node.</param>
@@ -1034,7 +1034,7 @@ end;
 
 type
   { Proves the slots of ONE routine: what a parameter or a call must give is written down as a term. }
-  TFactProver = class(TLeastProver)  // dl:ok instability@b17a -- REVIEWED 2026-12-24 SELFLZ26: a leaf over the syntax tree: it depends on the tree types and nothing else uses its insides
+  TFactProver = class(TLeastProver)
   strict private
     FRoot  : TTSNode;
     FModes : TIndexFactModes;
@@ -1170,7 +1170,7 @@ end;
 
 type
   { The size, noreturn, top and idx entries of one routine: one walk over its body's own statement list. }
-  TSizeReader = class  // dl:ok instability@57bf -- REVIEWED 2026-12-24 IDXFACTS26: one reader per entry kind over one body; the count is TTSNode reads; REVIEWED 2026-12-24 SELFLZ26: a leaf over the syntax tree: it depends on the tree types and nothing else uses its insides
+  TSizeReader = class
   strict private
     FSrc  : TBytes;
     FBody : TTSNode;

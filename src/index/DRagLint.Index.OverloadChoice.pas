@@ -17,6 +17,7 @@ type
     vkTypedPointer, vkRoot, vkClass, vkRootInterface, vkInterface, vkClassRef, vkEnum, vkSet, vkRecord, vkDynArray, vkStaticArray,
     vkOpenArray, vkOpenConst, vkProcedure, vkMethodPointer, vkReference, vkTypeParam,
     vkStringLit, vkCharLit, vkIntLit, vkFloatLit, vkNil, vkAddress, vkTypeInfo, vkEmptyList, vkList, vkRoutine, vkMethod, vkAnonymous);
+  /// <summary>Some of these kinds, for a test of one argument against a group of types.</summary>
   TValueKinds = set of TValueKind;
 
   /// <summary>One argument or one parameter type, as far as it is known.</summary>

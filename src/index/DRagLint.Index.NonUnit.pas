@@ -267,7 +267,7 @@ begin
     finally
       Source.Free;
     end;
-  except  // dl:ok try-except-swallowed@0df8 -- the walk opens the file again and says what is wrong
+  except  // the walk opens the file again and says what is wrong
     on EStreamError do Exit;
   end;
   Result:= IsCSource(TEncoding.ANSI.GetString(Head));

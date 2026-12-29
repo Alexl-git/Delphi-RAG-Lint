@@ -97,7 +97,7 @@ uses
   DRagLint.FieldRepo.DbProvider,
   DRagLint.FieldRepo.DbProviderFb,
   DRagLint.FieldRepo.DomainBind,
-  DRagLint.FieldRepo.OrmGen,  // dl:ok uses-global-census@2e49 -- REVIEWED 2026-12-25 FEV29-D: the generator decides how its units are named
+  DRagLint.FieldRepo.OrmGen,
   DRagLint.FieldRepo.OrmNames;
 
 const

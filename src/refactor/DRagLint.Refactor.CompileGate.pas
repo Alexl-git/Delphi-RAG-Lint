@@ -14,9 +14,9 @@ interface
 
 uses
   System.SysUtils, System.Classes, Winapi.Windows,
-  DRagLint.Core.ControlChannel,  // dl:ok uses-global-census@dbdf -- CONTROL_MSG_SHUTDOWN is the stand-down contract the gate's control channel answers; it travels with the channel class
+  DRagLint.Core.ControlChannel,
   DRagLint.Refactor.BuildOutputs,  // dl:unit DRagLint.Refactor.BuildOutputs accepted -- the switch --build-in-project and its value belong to the unit that decides where a check build writes
-  DRagLint.Core.Model;  // dl:ok uses-global-census@1abd -- version and ref-kind constants of the model; a small unit of its own would add nothing (146 int); TCompilerFinding moved it to the interface (v151 GATE)
+  DRagLint.Core.Model;
 
 const
   /// <summary>The compile gate builds at most twice: the after-build and one retry after the repairs.</summary>
@@ -145,7 +145,7 @@ type
   /// <para>Used by: declaration (DRagLint.Refactor.CompileGate.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TGateProof = (gpNone, gpProved, gpNotCompiled);  // dl:ok unused-enum-value@4832 -- REVIEWED 2026-12-04 INT-166: GATE-A -- gpNone is the zero value Default(TGateOutcome) carries when no rewritten file can carry a proof or build 2 never ran (remarks above); no code needs to name it
+  TGateProof = (gpNone, gpProved, gpNotCompiled);
 
   /// <summary>What WriteAll wrote and everything RollBack needs to undo it.</summary>
   /// <remarks>

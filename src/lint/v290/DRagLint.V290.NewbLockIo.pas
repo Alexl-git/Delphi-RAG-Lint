@@ -130,7 +130,7 @@ begin
     var LCall: TPathCall:= ARoutine.Calls[LNode.Call];
     if not FIo.MayTouch(LCall) then Continue;
     var LHeld: TArray<THeldLock>:= nil;
-    FLocks.HeldAt(ARoutine, LNode, LHeld);  // dl:ok function-result-ignored -- nothing was held before
+    FLocks.HeldAt(ARoutine, LNode, LHeld);  // nothing was held before
     for var LLock: THeldLock in LHeld do
       if LLock.Place.DeclId = ADeclId then
       begin
@@ -247,7 +247,7 @@ begin
     var LCall: TPathCall:= ARoutine.Calls[LNode.Call];
     if not FIo.IsIo(ARoutine, LNode) and not FIo.MayReach(LCall.TargetId) then Continue;
     var LHeld: TArray<THeldLock>:= nil;
-    FLocks.HeldAt(ARoutine, LNode, LHeld);  // dl:ok function-result-ignored -- nothing was held before
+    FLocks.HeldAt(ARoutine, LNode, LHeld);  // nothing was held before
     if LHeld = nil then Continue;
     for var LPath: TIoPath in FIo.WaysFrom(ARoutine, LNode, IO_DEPTH) do
       for var LLock: THeldLock in LHeld do Report(LPath, LLock);

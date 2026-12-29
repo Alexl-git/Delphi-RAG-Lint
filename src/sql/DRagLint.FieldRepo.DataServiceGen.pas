@@ -210,7 +210,7 @@ uses
   DRagLint.FieldRepo.OrmPlanJson,
   DRagLint.FieldRepo.OrmRun,
   DRagLint.FieldRepo.OrmTestGen,
-  DRagLint.FieldRepo.OrmUnitSet,  // dl:ok uses-global-census@0232 -- REVIEWED 2026-12-24 SELFLZ26: the hand-code line prefix belongs to the unit that writes those lines; the pair travels together
+  DRagLint.FieldRepo.OrmUnitSet,
   DRagLint.FieldRepo.Schema;
 
 const

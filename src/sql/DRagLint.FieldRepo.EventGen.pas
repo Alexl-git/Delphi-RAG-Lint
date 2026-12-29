@@ -385,7 +385,7 @@ uses
   FireDAC.Stan.Param,
   DRagLint.FieldRepo.DfmReadCalc,
   DRagLint.FieldRepo.GridEventRegion,
-  DRagLint.FieldRepo.GridViewEventRead,  // dl:ok uses-global-census@6962 -- REVIEWED 2026-12-16 TT-DFM-EVENTS: the separator belongs to the unit that writes the name list
+  DRagLint.FieldRepo.GridViewEventRead,
   DRagLint.FieldRepo.GridWrite,
   DRagLint.FieldRepo.Schema;
 

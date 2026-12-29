@@ -698,7 +698,7 @@ uses
   FireDAC.Phys.SQLite,
   FireDAC.DApt,
   DRagLint.Core.DirWalk,
-  DRagLint.FieldRepo.Kinds;  // dl:ok uses-global-census@379a -- REVIEWED 2026-11-24 INT-W2: FR_EVENT_COLUMNS is the one list of event columns
+  DRagLint.FieldRepo.Kinds;
 
 const
   MAX_BYTE = 255;

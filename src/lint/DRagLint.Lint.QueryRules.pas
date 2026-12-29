@@ -995,7 +995,7 @@ implementation
 
 uses
   DRagLint.Core.NameRegEx,
-  DRagLint.Lint.InReach,  // dl:ok uses-global-census@6f15 -- 2026-12-26 W51: IN_LIBRARY is a constant, read only
+  DRagLint.Lint.InReach,
   FireDAC.Comp.Client    { TFDQuery -- the store oracle reads ref_types }
   , DRagLint.Core.Encoding { 1.52 EXTGAPS2: Utf8ByteColToCharCol -- the oracle is keyed by index CHARACTER columns }
   , DRagLint.Storage.SQLite { TSQLiteSymbolStore -- the connection behind ISymbolStore }

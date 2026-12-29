@@ -15,7 +15,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, DRagLint.Site.GuideLinks, DRagLint.Site.Model,
-  DRagLint.Site.GuideText, DRagLint.Site.Wiki;  // dl:ok uses-global-census@eb06 -- the page folder and the anchor prefix belong to their units
+  DRagLint.Site.GuideText, DRagLint.Site.Wiki;
 
 const
   /// <summary>The page folder of the guides, relative to the site root.</summary>

@@ -955,7 +955,7 @@ begin
   end;
 end;
 
-function CheckForeignFormAccess(const ACtx: TV151FileCtx; const AUnit: TPasUnit): TArray<TLintFinding>;  // dl:ok too-many-exit-points@a517 -- REVIEWED 2026-11-14 v151 DFM-A: one guard clause per rule precondition; splitting scatters them
+function CheckForeignFormAccess(const ACtx: TV151FileCtx; const AUnit: TPasUnit): TArray<TLintFinding>;
 type
   { every control of one form that the unit reaches; the finding stands at the first }
   TReach = record

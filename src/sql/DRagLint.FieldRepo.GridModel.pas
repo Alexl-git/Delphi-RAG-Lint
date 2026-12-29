@@ -420,7 +420,7 @@ uses
   DRagLint.Sql.WideBind,
   System.Variants,
   Data.DB,
-  DRagLint.FieldRepo.Schema;  // dl:ok uses-global-census@7cd7 -- REVIEWED v160 INT: the grid model takes the repository table / column names from the schema unit, the one place that owns them
+  DRagLint.FieldRepo.Schema;
 
 const
   VIEW_CLASS_NAMES: array[TFrGridViewClass] of string = ('TcxGridDBTableView', 'TDBGrid', 'TcxGridDBBandedTableView',

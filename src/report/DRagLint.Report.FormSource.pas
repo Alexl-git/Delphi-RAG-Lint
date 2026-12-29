@@ -279,7 +279,7 @@ begin
     if Assigned(pAsked) and not pAsked(Gap.Path) then
       Continue;
     Result:= Result + [Gap];
-    TSourceFile.Report(Gap.Path, Gap.Reason);  // dl:ok function-result-ignored -- without a run of the command line there is nobody to tell
+    TSourceFile.Report(Gap.Path, Gap.Reason);  // without a run of the command line there is nobody to tell
   end;
 end;
 

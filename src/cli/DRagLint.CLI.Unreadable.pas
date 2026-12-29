@@ -84,9 +84,9 @@ uses
   System.IOUtils,
   System.SyncObjs,
   System.Generics.Collections,
-  DRagLint.Core.CliError,  // dl:ok uses-global-census@e5fd -- REVIEWED 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
+  DRagLint.Core.CliError,
   DRagLint.Core.Encoding,  // dl:ok uses-global-census@b0d0 -- REVIEWED 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
-  DRagLint.Core.Notices,  // dl:ok uses-global-census@639c -- REVIEWED 2026-12-25, 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
+  DRagLint.Core.Notices,
   DRagLint.Lint.RuleGuard;
 
 const

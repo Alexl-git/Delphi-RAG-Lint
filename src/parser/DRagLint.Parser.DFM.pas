@@ -638,7 +638,7 @@ begin
   if (APasPath = '') or (ARootClass = '') or not FileExists(APasPath) then Exit;
   try
     Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(APasPath)));
-  except  // dl:ok try-except-swallowed@7e54 -- REVIEWED 2026-12-04 EXT168-PARSE: an unreadable sibling unit (locked / vanished between FileExists and the read) means no layer-2 bindings for this .dfm -- absence over a wrong fact; raising would drop the whole .dfm from the index
+  except  // an unreadable sibling unit (locked / vanished between FileExists and the read) means no layer-2 bindings for this .dfm -- absence over a wrong fact; raising would drop the whole .dfm from the index
     on EInOutError do Exit;
     on EFileStreamError do Exit;
   end;

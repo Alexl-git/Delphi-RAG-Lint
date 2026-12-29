@@ -2025,7 +2025,7 @@ end;
 
 { Expansion of freeonterminate-then-wait: FreeAndNil / DisposeOf ----------- }
 
-procedure ThrCheckFreeAndNilOnFreeOnTerminate(const AScan: TThrScan; const APath, AHostRuleId: string; const AOut: TList<TLintFinding>);  // dl:ok cyclomatic-complexity@a8df, cognitive-complexity@880f -- v151 THR-A: single-pass token scanner; the branches are the grammar of the construct
+procedure ThrCheckFreeAndNilOnFreeOnTerminate(const AScan: TThrScan; const APath, AHostRuleId: string; const AOut: TList<TLintFinding>);  // dl:ok cyclomatic-complexity@a8df -- v151 THR-A: single-pass token scanner; the branches are the grammar of the construct
 var
   K, M, Q, LastTok, VarTok: Integer;
   R: TThrRoutine;

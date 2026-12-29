@@ -229,7 +229,7 @@ begin
     try
       TFile.Delete(F);
       Inc(Result);
-    except  // dl:ok try-except-swallowed@16b2 -- a request in use stays for the next prune; pruning must never stop a hand-off
+    except  // a request in use stays for the next prune; pruning must never stop a hand-off
       on EInOutError do Continue; { in use or read-only: the next prune tries again }
     end;
 end;

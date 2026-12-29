@@ -20,7 +20,7 @@ uses
   , DRagLint.Index.Manifest
   , DRagLint.Lint.Config
   , DRagLint.Refactor.NamingFix
-  , DRagLint.Refactor.RenameProof // dl:ok uses-global-census@61f3 -- the owner refusals belong in the one catalogue of refusal kinds, read by name
+  , DRagLint.Refactor.RenameProof
   , DRagLint.Refactor.TextEdit
   ;
 

@@ -704,7 +704,7 @@ type
     guard with statements before its Exit, and a batch fill (`if not FSeen.ContainsKey(K) then begin FSeen.Add(K, ..);
     FOther.AddOrSetValue(..) end`). Syntax only, strict: no assignment to a non-local, no nested routine, closure or
     with, every insert on the key-absent side of a probe for the same key, and an answer that reads what was filled. }
-  TCacheFillBody = class  // dl:ok instability@b889 -- REVIEWED 2026-12-23 EFFRULE26: one body test, its small helpers called only from OnlyFills; REVIEWED 2026-12-23 EFFRULE26: unit-private helper with one caller, it depends on the AST types
+  TCacheFillBody = class
   strict private
     FSrc    : TBytes;
     FProc   : TTSNode;

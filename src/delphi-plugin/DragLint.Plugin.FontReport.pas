@@ -185,7 +185,7 @@ uses
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.ReportProgress,
   DragLint.Plugin.ThemeHook,
-  DragLint.Plugin.WindowFit;  // dl:ok uses-global-census@7b6b -- REVIEWED 2026-12-25 FONTIDE29: FitWidth and the constant that belongs to it
+  DragLint.Plugin.WindowFit;
 
 const
   VERB_REPORT = 'font-report';

@@ -116,7 +116,7 @@ implementation
 
 uses
   DRagLint.V154.EXPR.Decided
-  , DRagLint.V154.EXPR.Support  // dl:ok uses-global-census@3e9a -- REVIEWED 2026-12-25 INT27: the Support unit of the lane holds the rule ids; the pair travels together
+  , DRagLint.V154.EXPR.Support
   ;
 
 class procedure TV154EXPRRules.Catalog(const ADecls: TList<TV151RuleDecl>);

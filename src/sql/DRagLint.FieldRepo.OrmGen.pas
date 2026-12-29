@@ -416,10 +416,10 @@ type
     function NamesOverTime(pField: TOrmField): TArray<string>;
     { 2.6 ORMBIND26: what a rewrite from pOld to pNew would drop of a domain binding or timestamp routine nobody declares
       any more, as the text of a REFUSED line; '' = nothing }
-    function LostBinding(const pOld, pNew, pTimeStampBind: string): string;  // dl:ok feature-envy@2057 -- REVIEWED 2026-12-24 SELFLZ26: a check of the generator over one field; it needs the run options that live here
+    function LostBinding(const pOld, pNew, pTimeStampBind: string): string;
     { 2.6 INTORM26: how a run keeps the binding routine region 9 of pOld calls while nothing declares it, for the line of a
       region that is kept (RefusedRegionLine); '' = region 9 calls none, or it is declared, or none says the revert is meant }
-    function UndeclaredSaveBinding(const pOld, pTimeStampBind: string): string;  // dl:ok feature-envy@98d8 -- REVIEWED 2026-12-24 SELFLZ26: a check of the generator over one field; it needs the run options that live here
+    function UndeclaredSaveBinding(const pOld, pTimeStampBind: string): string;
     { the generator's symbol -> unit table plus the loaded table's own names }
     /// <summary><!-- drag-lint:auto sum -->the generator's symbol -&gt; unit table plus
     /// the loaded table's own names</summary>
@@ -7538,7 +7538,7 @@ var
     { 2.12: up to 2.10 the key text of a Byte or an enumeration was '%s', which fails for a number }
     if pId = 'CL-KEY' then
       Generated:= Generated + [OldKeyText(pShort)];
-    if pId = '3' then  // dl:ok used-as-enum@b519 -- REVIEWED 2026-12-24 SELFLZ26: region ids as they are written in the generated units
+    if pId = '3' then
       Generated:= Generated + [OldDateDefaultLines(FFieldList)];
     { the current save form writes .Value for every column of region 9, so there an old accessor line is no proof of generator output }
     Foreign.Lines:= OrmLegacyForeignLines(pId, pOld, Generated, OrmIdentifier(pTableName), Columns, (FSaveForm = osfLegacy) or (pId <> '9'));

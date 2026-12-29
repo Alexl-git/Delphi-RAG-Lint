@@ -87,8 +87,8 @@ uses
   , DRagLint.Lint.RefTypeRules
   , DRagLint.V151.CMP.Support
   , DRagLint.V169.RcH2
-  , DRagLint.V171.HeldFlow  // dl:ok uses-global-census@9ab7 -- REVIEWED 2026-12-20 v171 RULERES: shared constants of the rule units, no state
-  , DRagLint.V171.LocalTime  // dl:ok uses-global-census@4ece -- REVIEWED 2026-12-20 v171 RULERES: shared constants of the rule units, no state
+  , DRagLint.V171.HeldFlow
+  , DRagLint.V171.LocalTime
   ;
 
 const

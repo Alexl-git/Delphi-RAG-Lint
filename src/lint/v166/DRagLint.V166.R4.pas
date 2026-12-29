@@ -733,7 +733,7 @@ begin
   end;
 end;
 
-{ 2.12: True when a comparison or another binary operator is what the condition of AIf comes to: 
+{ 2.12: True when a comparison or another binary operator is what the condition of AIf comes to:
 ot A = B compares (not A) with B, the
   not covers the left operand only. }
 function NotIsOnTheLeftOnly(const AIf: TTSNode): Boolean;

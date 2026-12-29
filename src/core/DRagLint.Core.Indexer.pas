@@ -16,7 +16,7 @@ uses
   , DRagLint.Index   .IgnoreFiles
   , DRagLint.Preprocess.Types   { TDefineProfile }
   , TreeSitter                  { 1.56 EXT-S: TTSNode in TRoutineFactsCtx }
-  , DRagLint.Doc.SymbolFacts    { v(ADP2 T2): TSymbolFactsAnalyzer, the index-time symbol_facts pass; v23: FIELD_RW_CAP + JoinCappedDisplay travel with it so the facts-inherited post-pass re-joins by the SAME cap rule the parse-time string used; 1.71: TSymbolFactsPending in TFileExtract, TUiTouch in THeldUiFacts }  // dl:ok uses-global-census@fc76 -- REVIEWED 2026-12-20 INT21: FIELD_RW_CAP is the cap the facts-inherited pass must share with the analyser
+  , DRagLint.Doc.SymbolFacts    { v(ADP2 T2): TSymbolFactsAnalyzer, the index-time symbol_facts pass; v23: FIELD_RW_CAP + JoinCappedDisplay travel with it so the facts-inherited post-pass re-joins by the SAME cap rule the parse-time string used; 1.71: TSymbolFactsPending in TFileExtract, TUiTouch in THeldUiFacts }
   ;
 
 type
@@ -1411,7 +1411,7 @@ begin
   if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
   try
     Text:= TFile.ReadAllText(ADprojPath);
-  except  // dl:ok try-except-swallowed@4ff4 -- REVIEWED 2026-12-12 EXT169-STORE2: same contract as ReadDprojUnitScopes: an unreadable .dproj is no framework row, never an index failure
+  except  // same contract as ReadDprojUnitScopes: an unreadable .dproj is no framework row, never an index failure
     on EInOutError do Exit;
     on EFOpenError do Exit;
     on EEncodingError do Exit;
@@ -1432,7 +1432,7 @@ begin
   if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
   try
     Text:= TFile.ReadAllText(ADprojPath);
-  except  // dl:ok try-except-swallowed@4ff4 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
+  except  // an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
     on EInOutError do Exit; { includes EFileNotFoundException: deleted between Exists and the read }
     on EFOpenError do Exit;
     on EEncodingError do Exit;
@@ -1455,7 +1455,7 @@ begin
   if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
   try
     Text:= TFile.ReadAllText(ADprojPath);
-  except  // dl:ok try-except-swallowed@4ff4 -- REVIEWED 2026-12-20 N28: same contract as ReadDprojUnitScopes: an unreadable .dproj is no member list, never an index failure
+  except  // same contract as ReadDprojUnitScopes: an unreadable .dproj is no member list, never an index failure
     on EInOutError do Exit;
     on EFOpenError do Exit;
     on EEncodingError do Exit;
@@ -1556,7 +1556,7 @@ begin
     Enc:= nil;
     Bom:= TEncoding.GetBufferEncoding(ASource, Enc);
     Text:= Enc.GetString(ASource, Bom, Length(ASource) - Bom);
-  except  // dl:ok try-except-swallowed@517c -- undecodable text: no rows, which every reader takes as "not recorded" and answers by scanning the file itself (the lint's TryReadSource fails the same way)
+  except  // undecodable text: no rows, which every reader takes as "not recorded" and answers by scanning the file itself (the lint's TryReadSource fails the same way)
     on E: EEncodingError do Exit;
   end;
   Chunks:= LexDirectives(Text);

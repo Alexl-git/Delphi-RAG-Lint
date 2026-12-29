@@ -116,7 +116,7 @@ type
 implementation
 
 uses
-  DRagLint.V151.APP.Support  // dl:ok uses-global-census@e1ee -- REVIEWED 2026-11-14 v151 INT: a frame lane unit reads only the rule-id consts of its own Support unit; the census is the intended shape
+  DRagLint.V151.APP.Support
   ;
 
 class procedure TV151APPRules.Catalog(const ADecls: TList<TV151RuleDecl>);

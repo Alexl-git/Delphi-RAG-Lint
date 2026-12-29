@@ -65,7 +65,7 @@ type
   /// <summary>Was the text measured?</summary>
   /// <remarks>vtNotMeasured is the first value: a record nobody filled says so. vtFontMissing: the font is not installed, so Windows
   /// would draw with another one and every number would be wrong. vtFailed: Windows refused a drawing call.</remarks>
-  TVisualTextStatus = (vtNotMeasured, vtMeasured, vtFontMissing, vtFailed);  // dl:ok unused-enum-value@9c3e -- the value of a record nobody filled; a test reads it
+  TVisualTextStatus = (vtNotMeasured, vtMeasured, vtFontMissing, vtFailed);
 
   /// <summary>The measured text. The numbers mean something only with Status = vtMeasured; otherwise they are 0.</summary>
   TVisualTextSize = record

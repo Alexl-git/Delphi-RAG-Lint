@@ -16,7 +16,7 @@ unit DRagLint.Index.CallResolver;
 interface
 
 uses
-  DRagLint.Index.OverloadChoice, // dl:ok uses-global-census -- the four limits are part of the contract of the choice; TValueFact comes from it too
+  DRagLint.Index.OverloadChoice,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -21976,7 +21976,7 @@ begin
   var Text: string;
   try
     Text:= TFile.ReadAllText(ADproj);
-  except  // dl:ok try-except-swallowed@7e54 -- 150-RS1: an unreadable .dproj means no scope names are known (the documented [] answer); the resolve pass must not abort on a side file
+  except  // 150-RS1: an unreadable .dproj means no scope names are known (the documented [] answer); the resolve pass must not abort on a side file
     on EInOutError do Exit;
     on EFileStreamError do Exit;
   end;

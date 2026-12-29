@@ -1223,7 +1223,7 @@ begin
     end
     else
       FStaleFiles.AddOrSetValue(AFileId, True);
-  except // dl:ok try-except-swallowed@c7b1 -- not swallowed: the file is RECORDED stale and every site in it is counted (Stale)
+  except // not swallowed: the file is RECORDED stale and every site in it is counted (Stale)
     on E: EInOutError do FStaleFiles.AddOrSetValue(AFileId, True);
     on E: EFOpenError do FStaleFiles.AddOrSetValue(AFileId, True);
   end;

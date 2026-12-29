@@ -38,7 +38,7 @@ uses
   Data.DB,
   FireDAC.Stan.Param,
   DRagLint.FieldRepo.DbProvider,
-  DRagLint.FieldRepo.Schema,  // dl:ok uses-global-census@9edb -- REVIEWED 2026-12-25 FEV29-D: the schema unit names the precision column and the version that has it
+  DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.SchemaFacts;
 
 const

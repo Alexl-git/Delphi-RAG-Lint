@@ -776,7 +776,7 @@ uses
   , DragLint.Plugin.ModuleReload
   , DragLint.Plugin.RefactorDialogModel
   , DragLint.Plugin.RefactorDialog
-  , DragLint.Plugin.FieldToPropertyModel  // dl:ok uses-global-census@ae11 -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
+  , DragLint.Plugin.FieldToPropertyModel
   , DragLint.Plugin.CliAsync
   , DragLint.Plugin.SymbolRow
   , DragLint.Plugin.DiagList { NotReindexedNotice, REINDEX_LIMIT_ARG } // dl:unit DragLint.Plugin.DiagList accepted -- the notice and the limit belong to the list
@@ -1479,7 +1479,7 @@ begin
     { Nothing typed since the last save -> disk is already correct, so say
       nothing and let the server keep reading the file. }
     BufBytes:= TEncoding.ANSI.GetBytes(BufText);
-    try DiskBytes:= TSourceFile.ReadAllBytes(FilePath); except SetLength(DiskBytes, 0); end;  // dl:ok bare-except@6953, try-except-swallowed@6953, nested-try-except@6953 -- REVIEWED 2026-12-25 LOCK27: without the bytes on disk the buffer counts as changed
+    try DiskBytes:= TSourceFile.ReadAllBytes(FilePath); except SetLength(DiskBytes, 0); end;  // dl:ok bare-except@6953, nested-try-except@6953 -- REVIEWED 2026-12-25 LOCK27: without the bytes on disk the buffer counts as changed
     if (Length(BufBytes) = Length(DiskBytes)) and
        ((Length(BufBytes) = 0) or CompareMem(@BufBytes[0], @DiskBytes[0], Length(BufBytes))) then Exit;
 
@@ -3347,7 +3347,7 @@ begin
         BufText:= ReadSourceEditorText(Src);
         if BufText = '' then Continue;          // unreadable buffer -- assume clean
         BufBytes:= TEncoding.ANSI.GetBytes(BufText);
-        try DiskBytes:= TSourceFile.ReadAllBytes(Path); except SetLength(DiskBytes, 0); end;  // dl:ok bare-except@d2ce, try-except-swallowed@d2ce -- REVIEWED 2026-12-25 LOCK27: without the bytes on disk the buffer counts as changed
+        try DiskBytes:= TSourceFile.ReadAllBytes(Path); except SetLength(DiskBytes, 0); end;  // dl:ok bare-except@d2ce -- REVIEWED 2026-12-25 LOCK27: without the bytes on disk the buffer counts as changed
         if (Length(BufBytes) = Length(DiskBytes)) and
            ((Length(BufBytes) = 0) or CompareMem(@BufBytes[0], @DiskBytes[0], Length(BufBytes))) then Continue;
         Members[LowerCase(Path)]:= True;
@@ -3733,7 +3733,7 @@ begin
       + CmdLine); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 600000); DebugLog(Format('CompileDiagnose(async): exit=%d outLen=%d', [ExitCode,
               Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, NErr, NWarn, NHint, {APushOverlay=}False); DebugLog(Format('CompileDiagnose(async): parsed=%s E=%d W=%d H=%d', [BoolToStr(Parsed,  // dl:ok multiple-statements-per-line@3053 -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
                 True), NErr, NWarn, NHint])); except on E: Exception do DebugLog('CompileDiagnose(async): EXC '
-      + E.Message); end; RunInMessageLoopFromThread(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then IdeShowMessage(Format( 'drag-lint Compile & Diagnose complete.'#13#10  // dl:ok empty-except@436c, try-except-swallowed@436c, multiple-statements-per-line@436c -- REVIEWED 2026-12-23 IDETHEME25: only ShowMessage became IdeShowMessage; legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
+      + E.Message); end; RunInMessageLoopFromThread(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then IdeShowMessage(Format( 'drag-lint Compile & Diagnose complete.'#13#10  // dl:ok empty-except@436c, multiple-statements-per-line@436c -- REVIEWED 2026-12-23 IDETHEME25: only ShowMessage became IdeShowMessage; legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
       + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'See the drag-lint Diagnostics pane.', [NErr, NWarn,
                   NHint])) else IdeShowMessage('drag-lint Compile & Diagnose: no parseable compiler '
       + 'output (build-configuration or msbuild error).'); end; end); AtomicExchange(GProjectBuildBusy, 0); end
@@ -4153,7 +4153,7 @@ begin
         if BufText = '' then Continue;
         BufBytes:= TEncoding.ANSI.GetBytes(BufText);
         { skip if this .pas buffer equals disk (e.g. only the form/.dfm changed) }
-        try DiskBytes:= TSourceFile.ReadAllBytes(Path); except SetLength(DiskBytes, 0); end;  // dl:ok bare-except@d2ce, try-except-swallowed@d2ce -- REVIEWED 2026-12-25 LOCK27: without the bytes on disk the buffer counts as changed
+        try DiskBytes:= TSourceFile.ReadAllBytes(Path); except SetLength(DiskBytes, 0); end;  // dl:ok bare-except@d2ce -- REVIEWED 2026-12-25 LOCK27: without the bytes on disk the buffer counts as changed
         if (Length(BufBytes) = Length(DiskBytes)) and ((Length(BufBytes) = 0) or CompareMem(@BufBytes[0], @DiskBytes[0], Length(BufBytes))) then Continue;
         Overlays.AddPas(Path, BufBytes);
       end; // for
@@ -4216,7 +4216,7 @@ begin
             no overlay) so startup / tab-switch triggers still show diagnostics. } CmdLine:= Format('"%s" compile-check "%s" --format json', [ExePath,
             ProjFile]); DebugLog(Format('Compile(state): %d overlay(s) START %s', [NOverlays,
               CmdLine])); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 600000); DebugLog(Format('Compile(state): exit=%d outLen=%d', [ExitCode, Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, NErr, NWarn, NHint, {APushOverlay=}True); except on E: Exception do DebugLog('Compile(state): EXC '  // dl:ok large-magic-number@ee5a, multiple-statements-per-line@ee5a, magic-literal@ee5a -- legacy dense one-liner (600000 ms capture timeout); only touched by the local-var-casing rename; legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
-      + E.Message); end; for var T in Temps do try TFile.Delete(T); except end; RunInMessageLoopFromThread(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then begin if NOverlays > 0 then IdeShowMessage(Format('drag-lint compile (%d unsaved unit(s)):'#13#10  // dl:ok empty-except@b30f, try-except-swallowed@b30f, multiple-statements-per-line@b30f, inline-declaration-explicit-type@b30f -- REVIEWED 2026-12-23 IDETHEME25: only ShowMessage became IdeShowMessage; legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
+      + E.Message); end; for var T in Temps do try TFile.Delete(T); except end; RunInMessageLoopFromThread(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then begin if NOverlays > 0 then IdeShowMessage(Format('drag-lint compile (%d unsaved unit(s)):'#13#10  // dl:ok empty-except@b30f, multiple-statements-per-line@b30f, inline-declaration-explicit-type@b30f -- REVIEWED 2026-12-23 IDETHEME25: only ShowMessage became IdeShowMessage; legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
       + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'Your files on disk were not changed.', [NOverlays, NErr, NWarn,
                     NHint])) else IdeShowMessage(Format('drag-lint compile (saved project):'#13#10 + '%d error(s), %d warning(s), %d hint(s).', [NErr, NWarn,
                     NHint])); end else IdeShowMessage('drag-lint compile: no parseable compiler output.'); end; end); AtomicExchange(GProjectBuildBusy, 0); end
@@ -8972,7 +8972,7 @@ begin
     its 150 ms watch timer can fire after the BPL's HoverForm DCU has
     been unloaded -- observed as an IDE crash on Uninstall. }
         TDStep('-> FreeDragLintHovers');
-        try FreeDragLintHovers; except end;  // dl:ok empty-except@ac1b, try-except-swallowed@ac1b -- teardown: the next step must run whatever this one raises
+        try FreeDragLintHovers; except end;  // dl:ok empty-except@ac1b -- teardown: the next step must run whatever this one raises
         TDStep('-> StopAutoComplete');
         CancelIndexWait;
         try StopAutoComplete; except end;
@@ -8985,7 +8985,7 @@ begin
         TDStep('-> UnregisterDragLintCallView');
         UnregisterDragLintCallView;
         TDStep('-> UnregisterDragLintChart');
-        try UnregisterDragLintChart; except end;  // dl:ok empty-except@88df, try-except-swallowed@88df -- teardown mirrors UnregisterDragLintGraph: a failing dockable unregistration must not stop the plugin shutdown
+        try UnregisterDragLintChart; except end;  // dl:ok empty-except@88df -- teardown mirrors UnregisterDragLintGraph: a failing dockable unregistration must not stop the plugin shutdown
         TDStep('-> StopHoverTracker (NO try/except)');
         StopHoverTracker;
         TDStep('-> UnregisterDragLintEditViewNotifier (NO try/except)');

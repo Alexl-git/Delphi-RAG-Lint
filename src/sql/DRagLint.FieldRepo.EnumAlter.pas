@@ -328,7 +328,7 @@ uses
   System.Classes
   , System.JSON
   , System.RegularExpressions
-  , DRagLint.FieldRepo.EnumGen  // dl:ok uses-global-census@4b98 -- REVIEWED 2026-12-03 INT-165: reads EnumGen's kind constants on purpose: the default map must agree with enum-gen
+  , DRagLint.FieldRepo.EnumGen
   ;
 
 const

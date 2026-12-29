@@ -40,7 +40,7 @@ uses
   System.SysUtils,
   System.Generics.Collections,
   FireDAC.Comp.Client,
-  DRagLint.Core.Model,  // dl:ok uses-global-census@744f -- the named constants are the whole contract this unit draws; the unit pair travels together
+  DRagLint.Core.Model,
   DRagLint.Core.Interfaces;
 
 type
@@ -1267,7 +1267,7 @@ begin
     end
     else
       FStaleFiles.AddOrSetValue(AFileId, True);
-  except // dl:ok try-except-swallowed@c7b1 -- not swallowed: the file is RECORDED stale and every site in it is counted (Stale)
+  except // not swallowed: the file is RECORDED stale and every site in it is counted (Stale)
     on E: EInOutError do FStaleFiles.AddOrSetValue(AFileId, True);
     on E: EFOpenError do FStaleFiles.AddOrSetValue(AFileId, True);
   end;
