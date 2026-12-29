@@ -44,6 +44,7 @@ uses
   Winapi.Windows,
   DLT.Compiler,
   DLT.BdeGate,
+  DLT.Ps2602b.Common,
   DLT.Process,
   DLT.Paths,
   DLT.WorkDir;
@@ -172,7 +173,7 @@ end;
 procedure TDLPs2509PipemodConformanceTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  FWork:= TDLWorkDir.New('ps2509conf');
+  FWork:= NewShortWork('ps2509conf'); { the BDE makes no net file in a deep folder }
   FSuite:= TDLPaths.Repo(SUITE_REL);
   var Ok: Boolean:= True;
   if (GetEnvironmentVariable('DL_PS2509_REBUILD') = '1') or not TFile.Exists(FSuite) then
