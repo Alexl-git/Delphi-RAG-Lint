@@ -175,6 +175,21 @@ type
 /// <remarks>Reads each indexed Pascal file. A file such an include takes in itself is listed too.</remarks>
 function LeftOutIncludes(const pConn: TFDConnection): TArray<TCsPlace>;
 
+/// <summary>The first place in a range of lines that the index did not read: code of a branch left out of this build, or an include
+/// directive, whose text has its rows elsewhere.</summary>
+/// <param name="pStore">The project index.</param>
+/// <param name="pFileId">files.id of the source.</param>
+/// <param name="pFirst">1-based first line of the range.</param>
+/// <param name="pLast">1-based last line of the range; a range that ends before it starts holds nothing.</param>
+/// <returns>'' when the index read all of it, else the file, the line and what stands there.</returns>
+/// <remarks>Reads the file. A left-out branch without code does not count.</remarks>
+function UnreadPartOf(const pStore: ISymbolStore; pFileId: Int64; pFirst, pLast: Integer): string;
+
+/// <summary>The first include directive in a text.</summary>
+/// <param name="pText">Source text.</param>
+/// <returns>Its line in the text, counted from 1; 0 when there is none.</returns>
+function FirstIncludeIn(const pText: string): Integer;
+
 /// <summary>The places of a name that the index does not hold: they stand in the branch of a conditional that was not taken when it was
 /// made, or in an include file, where the text of a statement or an expression has no rows.</summary>
 /// <param name="pConn">The connection of the project index.</param>
@@ -228,7 +243,7 @@ uses
   System.SysUtils, System.StrUtils, System.Generics.Defaults,
   DRagLint.Storage.SQLite, DRagLint.Sql.WideBind, DRagLint.Query.Implementors,
   System.Math, System.RegularExpressions, System.IOUtils, DRagLint.Core.DelphiName, DRagLint.Core.Encoding,
-  DRagLint.Preprocess;
+  DRagLint.Core.Model, DRagLint.Preprocess;
 
 const
   { type families: a literal of one family is never assignment-compatible with a type of another }
@@ -294,6 +309,32 @@ begin
         if MatchText(Mark.Groups[1].Value, ['ENDIF', 'IFEND']) then Dec(Depth) else Inc(Depth);
       end;
   end;
+end;
+
+function FirstIncludeIn(const pText: string): Integer;
+begin
+  { a text or a comment in front of the directive is stepped over, so that one inside it is none }
+  for var Hit: TMatch in TNameRegEx.Matches(pText, '//[^\n]*|''[^''\n]*''|\{\$(?:I|INCLUDE)\s+[^\s+-][^}]*\}|\(\*\$(?:I|INCLUDE)\s+[^\s+-].*?\*\)|\{[^}]*\}|\(\*.*?\*\)', [roIgnoreCase, roSingleLine]) do
+    if TNameRegEx.IsMatch(Hit.Value, '^(?:\{|\(\*)\$(?:I|INCLUDE)\s', [roIgnoreCase]) then Exit(Copy(pText, 1, Hit.Index).CountChar(#10) + 1);
+  Result:= 0;
+end;
+
+function UnreadPartOf(const pStore: ISymbolStore; pFileId: Int64; pFirst, pLast: Integer): string;
+begin
+  Result:= '';
+  if (pFirst < 1) or (pLast < pFirst) then Exit;
+  var Path: string:= pStore.GetFilePath(pFileId);
+  if not TFile.Exists(Path) then Exit;
+  var Text: string:= ReadSourceFileText(Path).Replace(#13#10, #10);
+  var Lines: TArray<string>:= Text.Split([#10]);
+  var Taken: Integer:= FirstIncludeIn(string.Join(#10, Copy(Lines, pFirst - 1, pLast - pFirst + 1)));
+  if Taken > 0 then Exit(Format('%s:%d takes in an include file there', [ExtractFileName(Path), pFirst + Taken - 1]));
+  var Code: TArray<string>:= BlankedCode(Text).Split([#10]);
+  for var Region: TPpRegionRow in pStore.GetPpRegions(pFileId) do
+    if not Region.Active then
+      for var L: Integer:= Max(pFirst, Region.StartLine) to Min(Min(pLast, Region.EndLine), Length(Code)) do
+        if Trim(Code[L - 1]) <> '' then
+          Exit(Format('%s:%d stands in a branch left out of this build', [ExtractFileName(Path), L]));
 end;
 
 { The Pascal files of the index, include files among them. }

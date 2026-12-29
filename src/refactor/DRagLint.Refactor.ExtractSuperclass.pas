@@ -139,7 +139,7 @@ uses
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
   DRagLint.Sql.WideBind,
-  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ExtractInterface.Units, DRagLint.Storage.SQLite, DRagLint.Core.Model;
+  DRagLint.Refactor.ChangeSignature.Family, DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ExtractInterface.Units, DRagLint.Storage.SQLite, DRagLint.Core.Model;
 
 const
   CCrLf            = #13#10;
@@ -221,6 +221,7 @@ type
     procedure LoadMembers;
     procedure LoadAncestors;
     procedure CheckMemberShape;
+    procedure CheckUnreadPrivates;
     procedure CheckFormStreaming;
     procedure CheckOwnScope;
     procedure CheckInterfaces;
@@ -531,8 +532,22 @@ begin
       if M.ImplLine = 0 then Refuse(xsrUnparsedShape, '%s has no implementation in the index', [M.Name]);
       if (M.ImplFileId <> 0) and (M.ImplFileId <> FFileId) then
         Refuse(xsrUnparsedShape, '%s is implemented in another file', [M.Name]);
+      { 2.13: what a moved body names is read from the references }
+      var Unread: string:= UnreadPartOf(FStore, FFileId, M.ImplLine, M.ImplEnd);
+      if Unread <> '' then
+        Refuse(xsrUnparsedShape, '%s cannot move: %s, and the index does not know what it names', [M.Name, Unread]);
     end;
   end;
+end;
+
+{ 2.13: a private member that a staying one uses only in a branch or an include file left out of this build. }
+procedure TXsPlanner.CheckUnreadPrivates;
+begin
+  for var M: TXsMember in FMembers do
+    if M.Pulled and M.IsPrivate and ((FReq.BaseUnit <> '') or ContainsText(M.Visibility, 'strict')) then
+      for var Place: TCsPlace in UnreadUses(FConn, M.Name) do
+        if Place.FileId = FFileId then
+          Refuse(xsrPrivateUsedByStaying, '%s: %s:%d %s', [M.Name, ExtractFileName(Place.Path), Place.Line, Place.Why]);
 end;
 
 procedure TXsPlanner.CheckFormStreaming;
@@ -1506,6 +1521,7 @@ begin
   CheckInterfaces;
   CheckUses(True);
   CheckUses(False);
+  CheckUnreadPrivates;
   if Other then
   begin
     CheckSourceUnitNames;

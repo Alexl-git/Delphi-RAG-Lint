@@ -6,17 +6,35 @@
 	.delete-used-in-include
 	.delete-used-in-left-out-branch-of-include
 	.delete-used-in-left-out-include
+	.extract-control
+	.extract-in-routine-with-include
+	.move-body-with-include
+	.move-body-with-left-out-branch
+	.move-control-enum
+	.move-control-routine
+	.move-used-in-left-out-branch
+	.move-value-used-in-left-out-branch
+	.pull-up-body-with-left-out-branch
+	.pull-up-control
+	.pull-up-control-private
+	.pull-up-private-used-in-left-out-branch
 	.rename-used-in-include
 	.rename-used-in-left-out-include
 	.repair-control-dead-store
 	.repair-control-name
 	.repair-dead-store-with-include
 	.repair-name-used-in-left-out-include
+	.retype-control
+	.retype-with-include
 	.signature-control-writes-the-include
 	.signature-include-is-proved
 	.signature-used-in-include
 	.signature-used-in-left-out-branch-of-include
 	.signature-used-in-left-out-include
+	.superclass-body-with-include
+	.superclass-body-with-left-out-branch
+	.superclass-control
+	.superclass-private-used-in-left-out-branch
 @TDLTV313indexPreprocessTest.V313indexPreprocessCheck
 	.bare-include-control-after
 	.bare-include-control-with-type

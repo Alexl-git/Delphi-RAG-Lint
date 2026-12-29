@@ -26,6 +26,7 @@ type
     procedure CheckSignature;
     procedure CheckRename;
     procedure CheckRepairs;
+    procedure CheckMoves;
   public
     /// <summary>Indexes the project and records all checks once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -55,7 +56,12 @@ const
     'signature-used-in-include', 'signature-used-in-left-out-branch-of-include', 'signature-used-in-left-out-include',
     'signature-control-writes-the-include', 'signature-include-is-proved',
     'rename-used-in-include', 'rename-used-in-left-out-include',
-    'repair-dead-store-with-include', 'repair-control-dead-store', 'repair-name-used-in-left-out-include', 'repair-control-name'];
+    'repair-dead-store-with-include', 'repair-control-dead-store', 'repair-name-used-in-left-out-include', 'repair-control-name',
+    'move-used-in-left-out-branch', 'move-value-used-in-left-out-branch', 'move-body-with-left-out-branch', 'move-body-with-include',
+    'move-control-routine', 'move-control-enum',
+    'pull-up-body-with-left-out-branch', 'pull-up-private-used-in-left-out-branch', 'pull-up-control', 'pull-up-control-private',
+    'superclass-body-with-left-out-branch', 'superclass-body-with-include', 'superclass-private-used-in-left-out-branch', 'superclass-control',
+    'extract-in-routine-with-include', 'extract-control', 'retype-with-include', 'retype-control'];
 
 procedure TDLTV313indexIncludesTest.Index;
 begin
@@ -133,18 +139,88 @@ begin
   FRec.Add('repair-control-name', FFx.Text(UNIT_MAIN).Contains('FPrice'), Copy(Said, 1, SHOWN_OUT));
 end;
 
+{ Plans only: a refusal names the place, a control has its edits. }
+procedure TDLTV313indexIncludesTest.CheckMoves;
+
+  function Plan(const AArgs: TArray<string>): string;
+  begin
+    Result:= FFx.Run(AArgs + ['--db', FFx.P('moves.sqlite')]).Out;
+  end;
+
+  procedure Refused(const AId, ASaid, APlace: string);
+  begin
+    FRec.Add(AId, ASaid.Contains('refused') and ASaid.Contains(APlace), 'wanted ' + APlace + ' in ' + Copy(ASaid, 1, SHOWN_OUT));
+  end;
+
+  procedure Planned(const AId, ASaid, AEdit: string);
+  begin
+    FRec.Add(AId, ASaid.Contains(AEdit) and not ASaid.Contains('refused'), 'wanted ' + AEdit + ' in ' + Copy(ASaid, 1, SHOWN_OUT));
+  end;
+
+  { A name with a dot is a member of a class and goes to the ancestor, any other to the other unit. }
+  function Move(const AName: string): string;
+  begin
+    var Target: TArray<string>:= ['--to-unit', 'uTo'];
+    if AName.Contains('.') then Target:= ['--to-class', 'uTo.TBase'];
+    Result:= Plan(['move-member', '--plan', '--name', 'uFrom.' + AName] + Target);
+  end;
+
+  function Superclass(const AName: string): string;
+  begin
+    Result:= Plan(['extract-superclass', '--plan', '--class', 'uFrom.TWide', '--name', 'TWideBase', '--members', AName]);
+  end;
+
+  { The two lines from the first one that holds AText. }
+  function Extract(const AText: string): string;
+  const
+    LINES_TAKEN = 2;
+  begin
+    var Text: string:= FFx.Text('moves\uFrom.pas');
+    var First: Integer:= Text.Substring(0, Text.IndexOf(AText)).CountChar(#10) + 1;
+    Result:= Plan(['extract-method', '--in', FFx.P('moves\uFrom.pas'), '--from-line', First.ToString, '--to-line', (First + LINES_TAKEN - 1).ToString, '--name', 'Part']);
+  end;
+
+begin
+  FFx.Run(['index', '--project', FFx.P('moves\M.dproj'), '--db', FFx.P('moves.sqlite'), '--library-db', FFx.P('lib.sqlite')]);
+  Refused('move-used-in-left-out-branch', Move('Called'), 'uUser.pas:10');
+  Refused('move-value-used-in-left-out-branch', Move('TKind'), 'eOne at uUser.pas:11');
+  Refused('move-body-with-left-out-branch', Move('Branched'), 'NEVERSET');
+  Refused('move-body-with-include', Move('Included'), 'include file');
+  Planned('move-control-routine', Move('Clean'), 'uUser.pas implementation +uTo');
+  Planned('move-control-enum', Move('TPlain'), 'delete uFrom.pas');
+
+  Refused('pull-up-body-with-left-out-branch', Move('TBox.Split'), 'left out of this build');
+  Refused('pull-up-private-used-in-left-out-branch', Move('TBox.Secret'), 'Secret at uFrom.pas:');
+  Planned('pull-up-control', Move('TBox.Whole'), 'pull-up');
+  Planned('pull-up-control-private', Move('TBox.Open'), 'pull-up');
+
+  Refused('superclass-body-with-left-out-branch', Superclass('Half'), 'left out of this build');
+  Refused('superclass-body-with-include', Superclass('Taken'), 'include file');
+  Refused('superclass-private-used-in-left-out-branch', Superclass('Own'), 'Own: uFrom.pas:');
+  Planned('superclass-control', Superclass('Full'), 'pulled: Full');
+
+  var Said: string:= Extract('Sum := ANumber');
+  FRec.Add('extract-in-routine-with-include', Said.Contains('takes in an include file') and not Said.Contains('insert after'), Copy(Said, 1, SHOWN_OUT));
+  Planned('extract-control', Extract('Free := ANumber'), 'insert after');
+
+  var Retype: TArray<string>:= ['extract-interface', '--plan', '--class', 'TThing', '--library-db', FFx.P('lib.sqlite'), '--retype-consumer'];
+  Refused('retype-with-include', Plan(Retype + ['Mixed.AThing']), 'include file');
+  Planned('retype-control', Plan(Retype + ['Plain.AThing']), 'TThing -> IThing');
+end;
+
 procedure TDLTV313indexIncludesTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   FFx := TC4Fx.Create('v313indexinc');
   try
-    for var Folder: string in ['lib', 'takes'] do FFx.CopyFixture(FIXTURE + Folder, Folder);
+    for var Folder: string in ['lib', 'takes', 'moves'] do FFx.CopyFixture(FIXTURE + Folder, Folder);
     FFx.Run(['index', FFx.P('lib'), '--db', FFx.P('lib.sqlite'), '--deep']);
     Index;
     CheckDelete;
     CheckSignature;
     CheckRename;
     CheckRepairs;
+    CheckMoves;
   finally
     FreeAndNil(FFx);
   end;

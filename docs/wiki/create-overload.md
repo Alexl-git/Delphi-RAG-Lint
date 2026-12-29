@@ -56,7 +56,7 @@ Each refusal has a named code, and the same shape without the blocker gets a pla
 | `external` | an `external` routine |
 | `unproven-conversion` | a `--body-args` value the index cannot prove has the original parameter's type |
 | `unparsed-site` | a header or call the planner cannot read with certainty (generic, a one-line routine) |
-| `unread-branch` | the name stands in a branch of a conditional that the index did not read, in a unit that can reach the routine: a call there could go to the new overload |
+| `unread-branch` | the name stands in a branch of a conditional that the index did not read, or in an include file, in a unit that can reach the routine: a call there could go to the new overload |
 | `outside-roots` | the routine is in a unit outside the project's folder |
 | `bad-request`, `no-target`, `ambiguous-target` | wrong argument count, unreadable list, no such routine, or an overload set without `/N`, types or `--line` |
 | `stale-file` | a file changed since it was indexed: reindex and run again |

@@ -301,6 +301,7 @@ uses
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Refactor.Rename,
   DRagLint.Refactor.UnitDirectives,
+  DRagLint.Refactor.ChangeSignature.Family,
   System.RegularExpressions,
   System.Classes,
   System.StrUtils,
@@ -1912,6 +1913,9 @@ begin
     Exit('the routine has type parameters of its own, and a new routine would not know them');
   var FirstByte: Integer:= ByteOfLineStart(ASrc, ASel.StartLine);
   var LastByte: Integer:= ByteOfLineEnd(ASrc, ASel.EndLine);
+  { 2.13: the branches of a conditional are all read, the text of an include file is not }
+  if FirstIncludeIn(TEncoding.UTF8.GetString(ASrc, ASel.Proc.StartByte, Integer(ASel.Proc.EndByte) - Integer(ASel.Proc.StartByte))) > 0 then
+    Exit('the routine takes in an include file, and what that text does with its variables is not known');
   if CutsConditional(TEncoding.UTF8.GetString(ASrc, FirstByte, LastByte - FirstByte)) then
     Exit('the selection has one part of a conditional ({$IFDEF} .. {$ENDIF}) and not the other');
   if OpenConditionals(TEncoding.UTF8.GetString(ASrc, ASel.Proc.StartByte, FirstByte - Integer(ASel.Proc.StartByte))) > 0 then
