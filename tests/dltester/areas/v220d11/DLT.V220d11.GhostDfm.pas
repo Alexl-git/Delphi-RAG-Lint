@@ -43,6 +43,8 @@ type
     [Test] procedure StageWritesTempsAndManifest;
     /// <summary>A binary form stream converts to text, also behind a resource header; garbage gives ''.</summary>
     [Test] procedure BinaryStreamConvertsToText;
+    /// <summary>A form resource that is text already, as RAD Studio 13 gives a form kept as text, comes back as it is.</summary>
+    [Test] procedure TextStreamIsTakenAsItIs;
     /// <summary>The switch is off unless DRAGLINT_GHOST_DFM=1.</summary>
     [Test] procedure SwitchIsOffByDefault;
   end;
@@ -308,6 +310,15 @@ begin
   Assert.AreEqual('', BinaryDfmToText(Ansi('not a form at all')), 'no signature');
   Assert.AreEqual('', BinaryDfmToText(Ansi('TPF0garbage')), 'broken stream');
   Assert.AreEqual('', BinaryDfmToText(nil), 'empty');
+end;
+
+procedure TDLV220d11GhostDfmTest.TextStreamIsTakenAsItIs;
+const
+  INHERITED_TEXT = 'inherited Form2: TForm2'#13#10'end'#13#10;
+begin
+  Assert.AreEqual(DFM_TEXT, BinaryDfmToText(Ansi(DFM_TEXT)), 'object');
+  Assert.AreEqual(INHERITED_TEXT, BinaryDfmToText(Ansi(INHERITED_TEXT)), 'inherited');
+  Assert.AreEqual('', BinaryDfmToText(Ansi('objection: no form')), 'control: another word at the start');
 end;
 
 procedure TDLV220d11GhostDfmTest.SwitchIsOffByDefault;

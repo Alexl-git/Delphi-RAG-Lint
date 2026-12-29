@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 881. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 882. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -121,6 +121,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`file-read-locks-others`](file-read-locks-others.md) - A file is opened with fmOpenRead and no share mode: no other program can open it meanwhile, and the line fails when another program has it open
 * [`filename-compare-case`](filename-compare-case.md) - A file or path name is compared with = or \<>, which is case-sensitive although Windows file names are not (and the path form may differ by delimiter or relative parts). Compare with SameText (SameFileName where the unit is available) instead.
 * [`fillchar-args-swapped`](fillchar-args-swapped.md) - FillChar / FillMemory arguments swapped: the byte count stands in the place of the fill value, so only as many bytes as the value says are filled, none for 0 (CWE-665). Write FillChar(Buf, SizeOf(Buf), 0).
+* [`findcomponent-name-not-on-form`](findcomponent-name-not-on-form.md) - FindComponent gets the name of a component that is not on the form: it returns nil when the program runs; lint-all only
 * [`first-char-address`](first-char-address.md) - @S\[1] on a string fails for an empty string (range check error under {$R+}, garbage without). Use PChar(S) or Pointer(S) and guard the empty case.
 * [`fixed-array-counter-unchecked`](fixed-array-counter-unchecked.md) - Step counter or copy of a count indexes a fixed-size array with no capacity check on any path -- the append overruns once the input outgrows the array
 * [`float-equality-comparison`](float-equality-comparison.md) - Floating-point value compared with =

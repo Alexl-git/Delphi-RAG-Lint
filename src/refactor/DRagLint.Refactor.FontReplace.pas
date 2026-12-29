@@ -27,11 +27,11 @@ type
   TFontRequest = record
     /// <summary>The project file or folder, for messages and ids.</summary>
     Source: string;
-    /// <summary>The font to replace, as written in the sources.</summary>
-    FromFont: string;
+    /// <summary>The fonts to replace, as written in the sources; at least one.</summary>
+    FromFonts: TArray<string>;
     /// <summary>The new font.</summary>
     ToFont: string;
-    /// <summary>Also replace spellings of FromFont that differ in case or spaces only.</summary>
+    /// <summary>Also replace spellings of FromFonts that differ in case or spaces only.</summary>
     IncludeAlike: Boolean;
     /// <summary>Sizes to change with the name; empty = every place keeps its size.</summary>
     Sizes: TArray<TFontSizeChange>;
@@ -39,6 +39,9 @@ type
     HasIds: Boolean;
     /// <summary>Ids of an earlier plan.</summary>
     Ids: TArray<string>;
+    /// <summary>The fonts to replace for a message.</summary>
+    /// <returns>`'Segoe UI', 'Tahoma'`.</returns>
+    function FromText: string;
   end;
 
   /// <summary>Where the name is written.</summary>
@@ -161,6 +164,12 @@ const
   /// margins of the control.</summary>
   CLIPPED_LEAD = 'text may be cut: ';
 
+const
+  /// <summary>The folder below --backup-dir for files that do not lie below the source of the plan.</summary>
+  OUTSIDE_FOLDER = 'outside';
+  LONGEST_PLAIN_PATH = 240; { a longer path needs the prefix of long paths; Windows ends a folder at 247 characters, and a backup number may follow }
+  LONG_PATH = '\\?\';
+
 /// <summary>Works out what a replacement changes.</summary>
 /// <param name="pRequest">What to replace.</param>
 /// <param name="pFiles">Full paths of the .dfm and code files.</param>
@@ -170,10 +179,12 @@ function PlanFontReplace(const pRequest: TFontRequest; const pFiles: TArray<stri
 
 /// <summary>Writes every file of a plan, or none.</summary>
 /// <param name="pPlan">A plan without an obstacle.</param>
-/// <returns>The backup of each file, in the order of Outputs.</returns>
+/// <param name="pBackupDir">The folder of the backups, made when it is not there; '' = beside each file. A file below the source of the plan keeps its
+/// folders there, any other one lies below OUTSIDE_FOLDER with its whole path.</param>
+/// <returns>The backup of each file, in the order of Outputs. A backup never replaces an older one.</returns>
 /// <exception cref="EDfmWriteError">A file changed since the plan was made, or cannot be written; the files already written
 /// have their old content again.</exception>
-function ApplyFontPlan(const pPlan: TFontPlan): TArray<string>;
+function ApplyFontPlan(const pPlan: TFontPlan; const pBackupDir: string): TArray<string>;
 
 implementation
 
@@ -186,6 +197,8 @@ uses
 , System.StrUtils
 , System.Generics.Collections
 , Winapi.Windows
+, DRagLint.Core.BackupFile
+, DRagLint.Core.DirWalk
 , DRagLint.Core.Encoding
 , DRagLint.Refactor.DfmValueEdit
 , DRagLint.Refactor.FontFacts
@@ -229,6 +242,8 @@ type
     FSpanOf: TList<TFontSpan>;                 { change -> its text in code }
     FIds: TDictionary<string, Integer>;
     FStyleUsers: TDictionary<string, string>;  { name of a style object -> where it is used }
+    { the font to replace that pFont is another spelling of; '' = of none }
+    function AlikeTo(const pFont: string): string;
     function IsWanted(const pFont: string): Boolean;
     function ShortPath(const pPath: string): string;
     function PlaceText(const pPlace: TFontPlace): string;
@@ -341,9 +356,22 @@ begin
   inherited;
 end;
 
+function TFontRequest.FromText: string;
+begin
+  Result:= '''' + string.Join(''', ''', FromFonts) + '''';
+end;
+
+function TPlanner.AlikeTo(const pFont: string): string;
+begin
+  for var Font in FRequest.FromFonts do
+    if FontKey(Font) = FontKey(pFont) then
+      Exit(Font);
+  Result:= '';
+end;
+
 function TPlanner.IsWanted(const pFont: string): Boolean;
 begin
-  Result:= (pFont = FRequest.FromFont) or FRequest.IncludeAlike and (FontKey(pFont) = FontKey(FRequest.FromFont)) and (pFont <> FRequest.ToFont);
+  Result:= MatchStr(pFont, FRequest.FromFonts) or FRequest.IncludeAlike and (AlikeTo(pFont) <> '') and (pFont <> FRequest.ToFont);
 end;
 
 function TPlanner.ShortPath(const pPath: string): string;
@@ -678,17 +706,18 @@ const
   WHY_TEXT = 'the font name stands here as text; whether it names a font is not known';
 begin
   for var CodeUnit in FUnits do
-    for var Found in CodeUnit.LiteralsOf(FRequest.FromFont) do
-    begin
-      var Known:= False;
-      for var Span in FSpanOf do
-        Known:= Known or SameText(Span.Path, Found.Path) and InRange(Found.Start, Span.Start, Span.Start + Span.Count - 1);
-      if not Known then
-        AddOpen(Found.Path, Found.Line, PascalLiteral(FRequest.FromFont), WHY_TEXT);
-    end;
+    for var Font in FRequest.FromFonts do
+      for var Found in CodeUnit.LiteralsOf(Font) do
+      begin
+        var Known:= False;
+        for var Span in FSpanOf do
+          Known:= Known or SameText(Span.Path, Found.Path) and InRange(Found.Start, Span.Start, Span.Start + Span.Count - 1);
+        if not Known then
+          AddOpen(Found.Path, Found.Line, PascalLiteral(Font), WHY_TEXT);
+      end;
   for var Form in FTree.Forms do
     for var Row in Form.Rows do
-      if (Row.ValueKind = 'string') and (Row.ValueText = FRequest.FromFont) and not EndsText('FontName', Row.Name) and not EndsText('Font.Name', Row.Name) then
+      if (Row.ValueKind = 'string') and MatchStr(Row.ValueText, FRequest.FromFonts) and not EndsText('FontName', Row.Name) and not EndsText('Font.Name', Row.Name) then
         AddOpen(Form.Path, Row.StartLine, Row.Name, WHY_TEXT);
 end;
 
@@ -704,12 +733,18 @@ begin
   AddTextElsewhere;
 end;
 
+{ The folder all files of the plan are looked for in, with a backslash. }
+function FolderOf(const pSource: string): string;
+begin
+  Result:= IncludeTrailingPathDelimiter(if TDirectory.Exists(pSource) then pSource else ExtractFilePath(pSource));
+end;
+
 procedure TPlanner.AddNotes;
 begin
   for var Font in FReport.Fonts do
-    if not IsWanted(Font.Name) and (Font.Name <> FRequest.ToFont) and (FontKey(Font.Name) = FontKey(FRequest.FromFont)) then
+    if not IsWanted(Font.Name) and (Font.Name <> FRequest.ToFont) and (AlikeTo(Font.Name) <> '') then
       FPlan.Notes:= FPlan.Notes + [Format('''%s'' (%d place(s)) differs from ''%s'' in case or spaces only and stays: --include-alike changes it too',
-        [Font.Name, Length(Font.PlaceNos), FRequest.FromFont])];
+        [Font.Name, Length(Font.PlaceNos), AlikeTo(Font.Name)])];
   if FReport.CountOf(fpkNoName) > 0 then
     FPlan.Notes:= FPlan.Notes + [Format('%d place(s) in forms change only size, style or colour; their font name comes from the ancestor form or the default of the class (font-report --places lists them)',
       [FReport.CountOf(fpkNoName)])];
@@ -725,7 +760,7 @@ begin
     end;
   end;
   var Outside:= '';
-  var Folder:= IncludeTrailingPathDelimiter(if TDirectory.Exists(FRequest.Source) then FRequest.Source else ExtractFilePath(FRequest.Source));
+  var Folder:= FolderOf(FRequest.Source);
   var Named:= TDictionary<string, Boolean>.Create;
   try
     for var Change in FPlan.Changes do
@@ -835,7 +870,9 @@ end;
 procedure TPlanner.BuildOutputs;
 begin
   var Hash:= THashSHA2.Create;
-  Hash.Update(string.Join('|', [FRequest.FromFont, FRequest.ToFont, BoolToStr(FRequest.IncludeAlike, True)]));
+  var Fonts:= Copy(FRequest.FromFonts);
+  TArray.Sort<string>(Fonts); { the order on the command line makes no other plan }
+  Hash.Update(string.Join('|', Fonts + [FRequest.ToFont, BoolToStr(FRequest.IncludeAlike, True)]));
   for var Size in FRequest.Sizes do
     Hash.Update(Format('|%d=%d', [Size.OldSize, Size.NewSize]));
   var Done:= TDictionary<string, Boolean>.Create; { file -> has a chosen place }
@@ -910,7 +947,10 @@ begin
     begin
       var Text: string;
       var Name: string:= TextFileEncodingName(TTextFileFormat.ReadFile(Path, Text));
-      if (Name <> UTF16_NAME) or not ContainsText(Text, FRequest.FromFont) then
+      var Names:= False;
+      for var Font in FRequest.FromFonts do
+        Names:= Names or ContainsText(Text, Font);
+      if (Name <> UTF16_NAME) or not Names then
         Continue;
       var Problem: TFontFileProblem;
       Problem.FilePath:= Path;
@@ -984,11 +1024,30 @@ begin
   end;
 end;
 
-function ApplyFontPlan(const pPlan: TFontPlan): TArray<string>;
+{ Where the old bytes of pPath go: Forms\Main.dfm below pBackupDir; C:\Shared\Base.pas becomes outside\C\Shared\Base.pas. }
+function BackupPlace(const pBackupDir, pFolder, pPath: string): string;
+begin
+  var Inner:= if StartsText(pFolder, pPath) then pPath.Substring(pFolder.Length)
+    else TPath.Combine(OUTSIDE_FOLDER, pPath.Replace(':', '').TrimLeft(['\']));
+  Result:= TPath.Combine(pBackupDir, Inner);
+  if (Result.Length > LONGEST_PLAIN_PATH) and not Result.StartsWith('\\') then
+    Result:= LONG_PATH + ExpandFileName(Result);
+end;
+
+function ApplyFontPlan(const pPlan: TFontPlan; const pBackupDir: string): TArray<string>;
 begin
   if pPlan.Obstacle <> '' then
     raise EDfmWriteError.Create(pPlan.Obstacle);
-  Result:= WriteOutputs(pPlan.Outputs);
+  if pBackupDir = '' then
+    Exit(WriteOutputs(pPlan.Outputs));
+  Result:= nil;
+  for var Output in pPlan.Outputs do
+  begin
+    var Place:= BackupPlace(pBackupDir, FolderOf(pPlan.Request.Source), Output.FileName);
+    CreateFolderIfMissing(ExtractFilePath(Place));
+    Result:= Result + [KeepBackup(Place, Output.OldBytes)];
+  end;
+  ReplaceOutputs(pPlan.Outputs, Result);
 end;
 
 end.

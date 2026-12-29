@@ -51,6 +51,9 @@ type
     /// <summary>A gated run, then a library file on the project's search path edited, then a second run: the second run
     /// builds its own baseline (a stale baseline is not reused). Control: an unchanged library is a hit.</summary>
     [Test] procedure LibraryChangeBetweenRunsIsAMiss;
+    /// <summary>No platform given (2.13): a project whose own platform is Win32 is built, and its baseline kept, for Win32; one
+    /// that says Win64 for Win64. A platform that is given wins.</summary>
+    [Test] procedure NoPlatformGivenTakesTheProjectsOwn;
   end;
 
 implementation
@@ -320,6 +323,26 @@ begin
     Assert.IsTrue(O2.BaselineCached, 'control: an unchanged library is a hit');
     Assert.IsFalse(O3.BaselineCached, 'a library file changed between the runs: its own baseline');
     Assert.AreEqual<Int64>(2, BaselineLogs([L1, L2, L3]), 'baseline builds: run 1 and run 3');
+  finally
+    Held:= nil;
+  end;
+end;
+
+procedure TDLV220fixergateGateTest.NoPlatformGivenTakesTheProjectsOwn;
+const
+  MARKER = '<Platform Condition="''$(Platform)''==''''">';
+begin
+  var Dir:= CopyFixture('platform');
+  var Proj:= TPath.Combine(Dir, 'Gn.dproj');
+  Assert.AreEqual<string>(GateCacheFile(Proj, 'win64'), GateCacheFile(Proj, ''), 'control: a project that says Win64');
+  TFile.WriteAllText(Proj, TFile.ReadAllText(Proj, TEncoding.ANSI).Replace(MARKER + 'Win64', MARKER + 'Win32'), TEncoding.ANSI);
+  Assert.AreEqual<string>(GateCacheFile(Proj, 'win32'), GateCacheFile(Proj, ''), 'the baseline of a project that says Win32');
+  Assert.AreEqual<string>(GateInputsFingerprint(Proj, 'win32'), GateInputsFingerprint(Proj, ''), 'its inputs');
+  if not TT4eDcc.Available then Exit;
+  var Held: IT4eSlot:= TT4eDcc.Slot(False);  // dl:ok write-only-local@478f -- the reference IS the held compiler slot
+  try
+    Assert.Contains(RunMsBuild(Proj, '', FFx.P('platform_own.log')).Log, 'Delphi for Win32', 'the build');
+    Assert.Contains(RunMsBuild(Proj, 'win64', FFx.P('platform_given.log')).Log, 'Delphi for Win64', 'a platform that is given');
   finally
     Held:= nil;
   end;

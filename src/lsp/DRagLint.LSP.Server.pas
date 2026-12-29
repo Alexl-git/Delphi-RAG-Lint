@@ -2362,7 +2362,8 @@ type
       /// <param name="ACol0">0-based column.</param>
       /// <returns>A NEW Location[] array, possibly empty; the caller owns it.</returns>
       /// <remarks>
-      /// Every same-named declaration across StoresForFile(APath); when
+      /// A parameter, variable or constant of the routine around the position leads to its own declaration alone (LocalDefinition).
+      /// Otherwise every same-named declaration across StoresForFile(APath); when
       /// the file's ephemeral index leads and declares the name, only those.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeDefinition (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleDefinition (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLspServerContextAdapter.Definition (DRagLint.LSP.Server.pas)</para>
@@ -2378,6 +2379,12 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ComputeDefinition(const APath: string; ALine0, ACol0: Integer): TJSONArray;
+      /// <summary>Where the parameter, variable or constant of the routine around a position is declared, read from the text the editor shows.</summary>
+      /// <param name="APath">Local path of the document.</param>
+      /// <param name="ALine0">0-based line.</param>
+      /// <param name="ACol0">0-based character column.</param>
+      /// <returns>A new Location (the caller owns it) of the declared name alone; nil when the name is not certainly a local one.</returns>
+      function LocalDefinition(const APath: string; ALine0, ACol0: Integer): TJSONObject;
       /// <summary>The body `textDocument/references` answers for a position.</summary>
       /// <param name="APath">Local path of the document.</param>
       /// <param name="ALine0">0-based line.</param>
@@ -2487,8 +2494,8 @@ type
       /// <param name="AQuery">The client's query; '' answers an empty array.</param>
       /// <returns>A NEW SymbolInformation[] array, possibly empty; the caller owns it.</returns>
       /// <remarks>
-      /// Per store, exact-name matches, else up to 50 fuzzy ones; every
-      /// store contributes. HandleWorkspaceSymbol and the merge proxy (A5) both
+      /// The names that contain the query, best match first, at most SEARCH_MAX_PROJECT and SEARCH_MAX_LIBRARY
+      /// (DRagLint.LSP.SymbolSearch.SearchSymbols). HandleWorkspaceSymbol and the merge proxy (A5) both
       /// answer from it, so they cannot disagree.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleWorkspaceSymbol (DRagLint.LSP.Server.pas)</para>
@@ -2722,6 +2729,8 @@ uses
   DRagLint.Doc.Regions, { v(ADP2 T9): TDocRegions.FormatPhase2FactLines -- the shared formatter }
   DRagLint.Core.LiveDocs, { v(live-buffer): unsaved editor text, consulted before disk }
   DRagLint.LSP.SyntaxTree, { C15: ParseDelphiUtf8 -- the preprocessed parse }
+  DRagLint.LSP.LocalScope, { 2.13: F12 on a local name }
+  DRagLint.LSP.SymbolSearch, { 2.13: workspace/symbol }
   DRagLint.LSP.Completion,
   DRagLint.Hover.Returns,
   DRagLint.Hover.Renderer,
@@ -2758,6 +2767,7 @@ uses
   DRagLint.CLI.RenewHint,  // BuildArgsOfDb: a re-index repeats the options the index was built with
   DRagLint.CLI.Unreadable, // 2.7 LOCK27: a file another program holds becomes a message to the client
   DRagLint.CLI.Wiring,  // ResolvedImpactLevels: draglint/usages walks the resolved callers the usages verb walks (GitHub #14 follow-up)
+  DRagLint.Query.NamedInStrings,
   DRagLint.Query.DfmRefs,  // v167 DATAMOD-1 G1: draglint/usages lists the .dfm bindings the usages verb lists
   DRagLint.LSP.Features,  // linked for its feature units' initialization (RegisterLspFeature); no identifier is referenced
   DRagLint.LSP.UsesOnSave  { KINDS_ON_SAVE: the codeActionKinds initialize advertises } // dl:unit DRagLint.LSP.UsesOnSave accepted -- KINDS_ON_SAVE and UNUSED_UNIT_RULE are the protocol kinds and rule id TUsesOnSave builds for, so they travel with it
@@ -3465,7 +3475,16 @@ begin
       position lookup silently stays on disk. Full rather than Incremental (2)
       because a Delphi source unit is small enough that resending it costs less
       than the range arithmetic costs in correctness risk. }
-    Caps.AddPair('textDocumentSync'       , TJSONNumber.Create(1) );
+    { 2.13 LSP313: the long form. The bare number names the change kind only; an editor that keeps to the protocol (Zed) then
+      sends no didSave, so the findings stayed those of the file as opened. No text with the save: the file on disk is the
+      buffer at that moment, and HandleDidOpenOrSave reads it there. }
+    var SaveOptions: TJSONObject:= TJSONObject.Create;
+    SaveOptions.AddPair('includeText', TJSONBool.Create(False));
+    var Sync: TJSONObject:= TJSONObject.Create;
+    Sync.AddPair('openClose', TJSONBool.Create(True));
+    Sync.AddPair('change'   , TJSONNumber.Create(1));
+    Sync.AddPair('save'     , SaveOptions);
+    Caps.AddPair('textDocumentSync'       , Sync);
     { Auto uses on save: the kinds are listed so editor.codeActionsOnSave can name them. }
     var CaKinds: TJSONArray:= TJSONArray.Create;
     CaKinds.Add('quickfix');
@@ -3723,57 +3742,40 @@ begin
 end; // procedure
 
 function TLSPServer.ComputeWorkspaceSymbols(const AQuery: string): TJSONArray;
-const
-  { At most this many fuzzy matches per store when no exact name matches. }
-  FUZZY_MAX_PER_STORE = 50;
 var
   Arr    : TJSONArray     ;
-  Symbols: TArray<TSymbol>;
   Sym    : TSymbol        ;
   SymObj : TJSONObject    ;
-  StCur  : ISymbolStore   ;
   Kind   : Integer        ;
 begin
   Arr:= TJSONArray.Create;
   try
-    if (Length(FStores) = 0) or (AQuery = '') then Exit(Arr);
-    { v0.40.3: iterate every store, merge results. For each store, prefer
-      exact-name matches; fall back to fuzzy when exact returns nothing.
-      Per-store fallback is intentional -- if project DB has an exact hit
-      we don't want library DB's fuzzy noise diluting the result. }
-    var WsShadow: ICopyShadow:= LoadShadow(FStores); { 1.67 COND-READ: a library row of a copied unit is answered by the project copy }
-    for var Item in FStores do
+    for var Found: TFoundSymbol in SearchSymbols(FStores, AQuery) do
     begin
-      StCur:= Item;
-      Symbols:= StCur.FindSymbolsByExactName(AQuery);
-      if Length(Symbols) = 0 then Symbols:= StCur.FindSymbolsFuzzy(AQuery, FUZZY_MAX_PER_STORE);
-      Symbols:= KeepSymbols(WsShadow, StCur.DbPath, StCur, Symbols);
-      for Sym in Symbols do
-      begin
-        case Sym.Kind of
-          skClass     : Kind:= 5;
-          skInterface : Kind:= 11;
-          skRecord    : Kind:= 23;
-          skEnum      : Kind:= 10;
-          skEnumValue : Kind:= 22;
-          skMethod, skConstructor, skDestructor: Kind:= 6 ;
-          skProcedure, skFunction              : Kind:= 12;
-          skProperty  : Kind:= 7;
-          skField     : Kind:= 8;
-          skVarDecl   : Kind:= 13;
-          skConstDecl : Kind:= 14;
-          skUnit, skPackage, skProgram         : Kind:= 2 ;
-          skForm      : Kind:= 5;
-          skComponent : Kind:= 8;
-          else Kind:= 1;
-        end; // case
-        SymObj:= TJSONObject.Create;
-        Arr.AddElement(SymObj);
-        SymObj.AddPair('name', Sym.Name);
-        SymObj.AddPair('kind', TJSONNumber.Create(Kind));
-        SymObj.AddPair('containerName', Sym.QualifiedName);
-        SymObj.AddPair('location', LocationFromSymbol(Sym, StCur));
-      end; // for
+      Sym:= Found.Sym;
+      case Sym.Kind of
+        skClass     : Kind:= 5;
+        skInterface : Kind:= 11;
+        skRecord    : Kind:= 23;
+        skEnum      : Kind:= 10;
+        skEnumValue : Kind:= 22;
+        skMethod, skConstructor, skDestructor: Kind:= 6 ;
+        skProcedure, skFunction              : Kind:= 12;
+        skProperty  : Kind:= 7;
+        skField     : Kind:= 8;
+        skVarDecl   : Kind:= 13;
+        skConstDecl : Kind:= 14;
+        skUnit, skPackage, skProgram         : Kind:= 2 ;
+        skForm      : Kind:= 5;
+        skComponent : Kind:= 8;
+        else Kind:= 1;
+      end; // case
+      SymObj:= TJSONObject.Create;
+      Arr.AddElement(SymObj);
+      SymObj.AddPair('name', Sym.Name);
+      SymObj.AddPair('kind', TJSONNumber.Create(Kind));
+      SymObj.AddPair('containerName', Sym.QualifiedName);
+      SymObj.AddPair('location', LocationFromSymbol(Sym, Found.Store));
     end; // for
   except
     Arr.Free;
@@ -3796,6 +3798,33 @@ begin
     SendResult(AId, ComputeDefinition(Path, Line, Col));
 end; // procedure
 
+function TLSPServer.LocalDefinition(const APath: string; ALine0, ACol0: Integer): TJSONObject;
+var
+  Decl: TLocalName;
+
+  function Position(const APoint: TTSPoint; AByte: Cardinal; const ASource: TBytes): TJSONObject;
+  begin
+    Result:= TJSONObject.Create;
+    Result.AddPair('line'     , TJSONNumber.Create(Integer(APoint.row)));
+    Result.AddPair('character', TJSONNumber.Create(Utf8ByteColToCharCol(ASource, AByte, APoint.column)));
+  end;
+
+begin
+  Result:= nil;
+  if not TLiveDocuments.Readable(APath) then Exit;
+  var FromOverlay: Boolean;
+  var Source: TBytes:= TLiveDocuments.ReadBytes(APath, FromOverlay);
+  if not FromOverlay then Source:= EnsureUtf8Bytes(Source);
+  var Tree: TTSTree:= IdentTreeFor(Source, APath);
+  if (Tree = nil) or not TLocalScope.DeclarationAt(Tree.RootNode, Source, ALine0, ByteCol0Of(Source, ALine0, ACol0), Decl) then Exit;
+  var Range: TJSONObject:= TJSONObject.Create;
+  Range.AddPair('start', Position(Decl.Node.StartPoint, Decl.Node.StartByte, Source));
+  Range.AddPair('end'  , Position(Decl.Node.EndPoint  , Decl.Node.EndByte  , Source));
+  Result:= TJSONObject.Create;
+  Result.AddPair('uri'  , FileToUri(APath));
+  Result.AddPair('range', Range);
+end;
+
 function TLSPServer.ComputeDefinition(const APath: string; ALine0, ACol0: Integer): TJSONArray;
 var
   Arr    : TJSONArray     ;
@@ -3809,7 +3838,10 @@ begin
     Path:= APath;
     if Length(FStores) = 0 then Exit(Arr);
     Ident:= IdentifierAtPosition(Path, ALine0, ACol0);
-    if Ident <> '' then
+    var Local: TJSONObject:= if Ident <> '' then LocalDefinition(Path, ALine0, ACol0) else nil;
+    if Local <> nil then
+      Arr.AddElement(Local)
+    else if Ident <> '' then
     begin
       { v0.40.3: iterate every store, accumulate definitions.
 
@@ -6961,6 +6993,7 @@ begin
     JRaises:= TJSONArray.Create;
     JHandles:= TJSONArray.Create;
     JDfm   := TJSONArray.Create;
+    var JNamed: TJSONArray:= TJSONArray.Create; { 2.13: strings that name the component }
     JImpact:= TJSONArray.Create;
 
     { 1.52 FUSCOPE: bind, settle the scope answered, and widen the store list. }
@@ -7042,6 +7075,8 @@ begin
           for S in Decls do DfmScope:= DfmScope + [St.GetFilePath(S.FileId)];
         for var B: TDfmBinding in DfmBindingsOf((St as TSQLiteSymbolStore).GetConnection, Nm, DfmScope) do  // dl:ok query-in-loop@8bb0 -- REVIEWED 2026-12-05 DATAMOD-1: one call per store of the scope (a handful), each a DIFFERENT database; the refs lookups beside it run per store the same way
           JDfm.AddElement(DfmBindingJson(B));
+        for var Place in NamedInStringsOf((St as TSQLiteSymbolStore).GetConnection, Nm, DfmScope) do
+          JNamed.AddElement(Place.ToJson);
       end;
       { N3WIDE (1.52): 'wide' too, as the CLI verb -- testing 'very-wide' alone made the
         IDE's Wide answer identical to Narrow (DLTester DLT.T4fs6.V152N3wide). }
@@ -7079,6 +7114,7 @@ begin
     Res.AddPair('raises'      , JRaises);
     Res.AddPair('handles'     , JHandles);
     Res.AddPair('dfm_bindings', JDfm   ); { v167 DATAMOD-1 G1 }
+    Res.AddPair(NAMED_IN_STRINGS_KEY, JNamed);
     Res.AddPair('impact'      , JImpact);
     Res.AddPair('databases'   , JDbs   );
     Reply.AddPair('result', Res);
@@ -7566,9 +7602,10 @@ begin
       is declared in that file and nowhere else, so a member list built from the
       configured stores alone came back EMPTY -- measured 0 items after
       'LThing.' on the guard fixture. }
-    Items:= TLspCompletion.BuildCompletionItems(StoresForFile(Path), Path, Line, Col);
+    var Incomplete: Boolean;
+    Items:= TLspCompletion.BuildCompletionItems(StoresForFile(Path), Path, Line, Col, Incomplete);
     WrapObj:= TJSONObject.Create;
-    WrapObj.AddPair('isIncomplete', TJSONBool.Create(False));
+    WrapObj.AddPair('isIncomplete', TJSONBool.Create(Incomplete));
     WrapObj.AddPair('items' , Items  );
     Reply  .AddPair('result', WrapObj);
     SendMessage(Reply);
@@ -7772,17 +7809,33 @@ begin
   end;
 end;
 
-{ v152 BK-VSHOVER (B43): the 'disable <rule> in this unit / project' actions go LAST. VS Code's
-  'Fix finding' (dragLint.fixFinding) applies the FIRST quickfix, and switching a rule off must
-  never be what a one-key fix does. Stable: the other actions keep their order. }
-procedure MoveDisableRuleActionsLast(const AActions: TJSONArray);
+{ An editor shows the actions in this order and a one-key fix applies the first one. So the repairs lead, then the actions
+  that only hide a finding: 'Mark as reviewed' and, last, 'disable <rule> in this unit / project'
+  (v152 BK-VSHOVER B43, 2.13 LSP313). Stable: the actions of one group keep their order. }
+procedure MoveHidingActionsLast(const AActions: TJSONArray);
+
+  procedure MoveLast(const AHides: TFunc<TJSONObject, Boolean>);
+  begin
+    var Moved: TArray<TJSONValue>:= [];
+    for var I: Integer:= AActions.Count - 1 downto 0 do
+      if (AActions.Items[I] is TJSONObject) and AHides(TJSONObject(AActions.Items[I])) then Moved:= [AActions.Remove(I)] + Moved;
+    for var V: TJSONValue in Moved do AActions.AddElement(V);
+  end;
+
 begin
-  var Moved: TArray<TJSONValue>:= [];
+  MoveLast(function(AAction: TJSONObject): Boolean begin Result:= StartsStr(REVIEW_ACTION_TITLE, AAction.GetValue<string>('title', '')); end);
+  MoveLast(function(AAction: TJSONObject): Boolean begin Result:= AAction.GetValue<string>('command.command', '') = 'drag-lint.disableRule'; end);
+end;
+
+{ An editor that asks for other kinds than quick fixes (context.only, `source.fixAll` at a save) may apply all it gets: the
+  actions that only hide a finding are not in that answer. The repairs stay. }
+procedure DropHidingActionsNotAskedFor(const AActions: TJSONArray; const AContext: TJSONObject);
+begin
+  if (AContext = nil) or (AContext.GetValue('only') is not TJSONArray) or (TJSONArray(AContext.GetValue('only')).Count = 0) then Exit;
+  if CodeActionKindRequested(AContext, 'quickfix') then Exit;
   for var I: Integer:= AActions.Count - 1 downto 0 do
-    if (AActions.Items[I] is TJSONObject) and
-       (TJSONObject(AActions.Items[I]).GetValue<string>('command.command', '') = 'drag-lint.disableRule') then
-      Moved:= [AActions.Remove(I)] + Moved;
-  for var V: TJSONValue in Moved do AActions.AddElement(V);
+    if StartsStr(REVIEW_ACTION_TITLE, AActions.Items[I].GetValue<string>('title', ''))
+      or (AActions.Items[I].GetValue<string>('command.command', '') = 'drag-lint.disableRule') then AActions.Remove(I).Free;
 end;
 
 procedure TLSPServer.HandleCodeAction(const AId: TJSONValue; const AParams: TJSONObject);
@@ -7918,7 +7971,8 @@ begin
       finally
         FixActs.Free;
       end;
-      MoveDisableRuleActionsLast(Actions);
+      MoveHidingActionsLast(Actions);
+      DropHidingActionsNotAskedFor(Actions, Context);
       Reply.AddPair('result', Actions);
     finally
       if Context = nil then Diags.Free; { only free if we built it; context owns it }

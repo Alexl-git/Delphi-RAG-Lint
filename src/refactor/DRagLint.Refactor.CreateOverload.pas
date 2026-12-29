@@ -1179,8 +1179,8 @@ begin
   begin
     var Why:= WhyIn(Place.FileId);
     if Why <> '' then
-      Refuse(corUnreadBranch, '%s: %s at %s:%d stands in a branch of a conditional that the index did not read; a call there could bind to the new routine (%s)',
-        [FReq.Target, FName, ExtractFileName(Place.Path), Place.Line, Why]);
+      Refuse(corUnreadBranch, '%s: %s at %s:%d %s; a call there could bind to the new routine (%s)',
+        [FReq.Target, FName, ExtractFileName(Place.Path), Place.Line, Place.Why, Why]);
   end;
 end;
 

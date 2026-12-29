@@ -119,5 +119,11 @@
       "command": "drag-lint undo-change --in <NewUnit.pas>"
     }
   ],
-  "notes": "2.14 RENUNIT314; guard area v314renunit"
+  "notes": "2.14 RENUNIT314; guard area v314renunit",
+  "verified": {
+    "date": "2026-12-29",
+    "by": "ENGINE",
+    "build": "2.13.0",
+    "surfaceHash": "9800fed0fc960292be2cdb01ae7022ede48c3e14c9a70e47b54109c1614bc950"
+  }
 }

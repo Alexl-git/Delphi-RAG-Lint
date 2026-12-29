@@ -36,6 +36,14 @@ const
 /// (2.4 GENPACWD24).</remarks>
 function RootOf(const pProject: string): string;
 
+/// <summary>The platform a check build of pProject is made for.</summary>
+/// <param name="pProject">The .dproj (a .dpr is read through the .dproj beside it).</param>
+/// <param name="pPlatform">The platform asked for (any case); '' = none.</param>
+/// <returns>pPlatform, else the platform the project itself says, else win64; in lower case.</returns>
+/// <remarks>2.13: '' was win64 always, so a project for Win32 alone was built for a platform it has no libraries for and every
+/// gated rewrite of it was refused (dirty-baseline).</remarks>
+function GatePlatform(const pProject, pPlatform: string): string;
+
 /// <summary>A fingerprint of the source tree the build of pProject reads.</summary>
 /// <param name="pProject">The .dproj (or .dpr); its folder, or the repository root above it, is hashed.</param>
 /// <returns>40 hex digits: SHA-1 over the sorted (relative path, content hash) pairs of the source-like files (.pas .inc
@@ -45,14 +53,14 @@ function GateTreeFingerprint(const pProject: string): string;
 
 /// <summary>The key a baseline cache entry is stored under: the source tree PLUS the build inputs outside it.</summary>
 /// <param name="pProject">The .dproj being built.</param>
-/// <param name="pPlatform">win32 / win64 (any case); '' = win64.</param>
+/// <param name="pPlatform">win32 / win64 (any case); '' = GatePlatform.</param>
 /// <returns>40 hex digits: SHA-1 over GateTreeFingerprint and GateInputsFingerprint.</returns>
 function GateBaselineKey(const pProject, pPlatform: string): string;
 
 /// <summary>A fingerprint of what the build reads from OUTSIDE the source tree.</summary>
 /// <param name="pProject">The .dproj being built; its DCC_UnitSearchPath / DCC_IncludePath / DCC_ResourcePath / DCC_ObjPath
 /// folders are listed.</param>
-/// <param name="pPlatform">win32 / win64 (any case); '' = win64.</param>
+/// <param name="pPlatform">win32 / win64 (any case); '' = GatePlatform.</param>
 /// <returns>40 hex digits: SHA-1 over (a) a listing (name, size, mtime; not content, not recursive) of the unit, object and
 /// resource files of every search-path folder outside the repository root, from the project and from the library path
 /// (EnvOptions.proj DelphiLibraryPath, the registry Search Path of the platform), and (b) the compiler configuration:
@@ -63,7 +71,7 @@ function GateInputsFingerprint(const pProject, pPlatform: string): string;
 
 /// <summary>The entry file for a project and platform.</summary>
 /// <param name="pProject">The .dproj being built.</param>
-/// <param name="pPlatform">win32 / win64 (any case); '' = win64.</param>
+/// <param name="pPlatform">win32 / win64 (any case); '' = GatePlatform.</param>
 /// <returns>The file path; '' when the cache is switched off (CGateCacheOffVar = 1).</returns>
 function GateCacheFile(const pProject, pPlatform: string): string;
 
@@ -86,7 +94,7 @@ uses
   DRagLint.Core.Encoding,
   Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName, System.Win.Registry,
-  DRagLint.Core.StudioEnv, DRagLint.Core.Model, DRagLint.Core.DirWalk;
+  DRagLint.Core.StudioEnv, DRagLint.Core.Model, DRagLint.Core.DirWalk, DRagLint.Project.DefineProfile;
 
 const
   CCacheFolder   = 'drag-lint-gate-cache';
@@ -223,6 +231,15 @@ begin
   end;
 end;
 
+function GatePlatform(const pProject, pPlatform: string): string;
+var
+  Config: string;
+begin
+  Result:= pPlatform;
+  if Result = '' then ReadDprojActiveSelection(ChangeFileExt(ExpandFileName(pProject), '.dproj'), Result, Config);
+  Result:= if Result = '' then CDefaultPlatform else LowerCase(Result);
+end;
+
 function GateInputsFingerprint(const pProject, pPlatform: string): string;
 begin
   var Project:= ExpandFileName(pProject);
@@ -231,7 +248,7 @@ begin
   var Dirs:= TStringList.Create;
   var Sha:= THashSHA1.Create;
   try
-    var Platform:= if pPlatform = '' then CDefaultPlatform else LowerCase(pPlatform);
+    var Platform:= GatePlatform(pProject, pPlatform);
     var Proj:= if SameText(ExtractFileExt(Project), '.dproj') and TFile.Exists(Project) then TSourceFile.ReadAllText(Project) else '';
     for var Tag: string in CProjectPathTags do
       for var V: string in TagValues(Proj, Tag) do AddFolders(V, Platform, ProjectDir, Root, Dirs);
@@ -267,7 +284,7 @@ begin
   if GetEnvironmentVariable(CGateCacheOffVar) = '1' then Exit('');
   var Dir:= GetEnvironmentVariable(CGateCacheDirVar);
   if Dir = '' then Dir:= TPath.Combine(TPath.GetTempPath, CCacheFolder);
-  var Platform:= if pPlatform = '' then CDefaultPlatform else LowerCase(pPlatform);
+  var Platform:= GatePlatform(pProject, pPlatform);
   Result:= TPath.Combine(Dir, THashSHA1.GetHashString(LowerCase(ExpandFileName(pProject)) + '|' + Platform) + '.json');
 end;
 

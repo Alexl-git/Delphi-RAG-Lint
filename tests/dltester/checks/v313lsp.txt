@@ -1,0 +1,24 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV313lspActionsTest.FixAll_HasNoMarker
+TDLTV313lspActionsTest.NoRepair_MarkerIsNotPreferred
+TDLTV313lspActionsTest.Repair_BeforeMarker
+TDLTV313lspActionsTest.Save_PublishesTheNewState
+TDLTV313lspActionsTest.Sync_AsksForSaves
+TDLTV313lspNamesTest.Class_LeadsToItsDeclaration
+TDLTV313lspNamesTest.Completion_CutListSaysSo
+TDLTV313lspNamesTest.Completion_NearestFirst
+TDLTV313lspNamesTest.Local_InUnsavedText
+@TDLTV313lspNamesTest.Local_LeadsToItsDeclaration
+	.Anonymous method
+	.Counting loop
+	.Exception variable
+	.First loop
+	.On the declaration
+	.Parameter
+	.Second loop of the same name
+	.Var section
+	.Variable of a block
+TDLTV313lspNamesTest.Member_IsNoLocal
+TDLTV313lspNamesTest.Search_FindsPartsOfNames
+TDLTV313lspNamesTest.Search_Limits

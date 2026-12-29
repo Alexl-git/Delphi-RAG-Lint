@@ -159,7 +159,7 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.DelphiName, { SameLibraryUnit }
-  DRagLint.Refactor.UnitDirectives,
+  DRagLint.Refactor.UnitDirectives, DRagLint.Refactor.ChangeSignature.Family,
   System.SysUtils, System.Classes, System.StrUtils, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults, System.Math,
   FireDAC.Comp.Client,
@@ -269,6 +269,8 @@ type
     procedure CollectDependencies;
     procedure CollectUsers;
     procedure CheckUnresolvedAndDfm;
+    procedure CheckUnreadUses;
+    procedure CheckUnreadParts;
     function MovedPart(pLo, pHi: Integer; pNonRoutine: Boolean): TMovedPart;
     procedure AddLineEdit(pKind: TTextEditKind; pFileId: Int64; pLine, pEndLine: Integer; const pText, pExpect: string;
       pExpectLine: Integer);
@@ -682,6 +684,35 @@ begin
   end;
 end;
 
+{ 2.13: a use in a branch or an include file left out of this build: its unit would need the new unit too, and no build of this
+  configuration tells. The values of an enumeration count as its own name. }
+procedure TMovePlanner.CheckUnreadUses;
+begin
+  var Names: TArray<string>:= [FName];
+  var Q:= Query('SELECT name FROM symbols WHERE parent_id = :a AND kind = ''enum_value''', [FId]);
+  try
+    while not Q.Eof do
+    begin
+      Names:= Names + [Q.Fields[0].AsString];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+  for var Name: string in Names do
+    for var Place: TCsPlace in UnreadUses(FConn, Name) do
+      if (Place.FileId <> FTargetId) and not ((Place.FileId = FFileId) and InMovedText(Place.Line)) then
+        Refuse(mmrAmbiguousReference, '%s: %s at %s:%d %s', [FReq.Symbol, Name, ExtractFileName(Place.Path), Place.Line, Place.Why]);
+end;
+
+{ 2.13: what the moved text needs is read from the references; text without rows could need more. }
+procedure TMovePlanner.CheckUnreadParts;
+begin
+  var Unread: string:= UnreadPartOf(FStore, FFileId, FStart, FEnd);
+  if (Unread = '') and (FImplStart > 0) then Unread:= UnreadPartOf(FStore, FFileId, FImplStart, FImplEnd);
+  if Unread <> '' then Refuse(mmrUnparsedSite, '%s cannot move: %s, and the index does not know what it needs', [FReq.Symbol, Unread]);
+end;
+
 procedure TMovePlanner.CheckUnresolvedAndDfm;
 begin
   { An unresolved ref is harmless when a call ref with a call edge starts at the same position: a unit-qualified call (
@@ -990,7 +1021,9 @@ begin
   CollectDependencies;
   CollectUsers;
   CheckUnresolvedAndDfm;
+  CheckUnreadUses;
   PlanMove;
+  CheckUnreadParts;   { behind PlanMove, which names the directive when the meaning of the text changes }
   PlanUses(pPlan);
   CheckCycles;
   CheckRootsAndFresh;

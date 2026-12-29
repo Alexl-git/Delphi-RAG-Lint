@@ -282,7 +282,7 @@ begin
   Assert.Contains(Page, '>Panel1.Button2:16</a>');
   Assert.Contains(Page, 'uMain.dfm&amp;line=16"');
   Assert.Contains(Page, 'binary form, lines of its text');
-  Assert.Contains(Page, '<tr><td>GroupIndex</td><td class="num">4</td><td class="num">0</td><td class="num">0</td></tr>');
+  Assert.Contains(Page, '<tr><td>GroupIndex</td><td class="num">4</td><td class="values">1 2, 2 1, 4 1</td><td class="num">0</td><td class="num">0</td></tr>');
   Assert.IsFalse(Page.Contains('src=') or Page.Contains('http:') or Page.Contains('https:'), 'nothing is fetched');
   for var Sign in Page do
     if Ord(Sign) > ASCII_LAST then

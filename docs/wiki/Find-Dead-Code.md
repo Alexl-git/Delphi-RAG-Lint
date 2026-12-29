@@ -11,6 +11,8 @@ drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db P
 `--kind` filters by symbol kind (for example `method` or `function`);
 `--include-private` also considers private members.
 
+A form component whose name stands in a string of the code is no candidate (2.13): see [components named in a string](component-names).
+
 ## Reaching it in the IDE
 drag-lint > Code Quality > Find Dead Code...
 
