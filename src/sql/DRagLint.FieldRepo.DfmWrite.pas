@@ -3547,7 +3547,12 @@ var
 begin
   Result := nil;
   for VOutput in pOutputs do
+  begin
     CheckWritable(VOutput);
+    var VForeign: string := TSourcePage.WriteRefusal(VOutput.FileName, VOutput.OldBytes); { 2.13 }
+    if VForeign <> '' then
+      raise EDfmWriteRefusal.Create(VOutput.FileName, 'encoding-mismatch', VForeign);
+  end;
   for VOutput in pOutputs do
   begin
     Result := Result + [BackupName(VOutput.FileName)];

@@ -136,6 +136,7 @@ type
     Preamble : TBytes;     { the BOM read from the file; empty when it had none }
     LineBreak: string;     { #13#10 or #10 }
     Loses    : Boolean;    { the text does not give the bytes back (a stray ANSI byte in a UTF-8 file): Encode refuses }
+    Foreign  : string;     { 2.13: why the file is not written: its declared code page is not the one used here; Encode refuses }
     /// <summary>Decodes a file's bytes and records how they were stored.</summary>
     /// <param name="ABytes">The file's raw bytes (may be empty).</param>
     /// <param name="AText">Out: the text, without the BOM.</param>
@@ -1107,6 +1108,7 @@ begin
   Result.Encoding:= TSourceFile.EncodingOf(ABytes, Skip, APath);
   Result.Preamble:= Copy(ABytes, 0, Skip);
   AText:= TSourceFile.DecodeText(ABytes, APath);
+  Result.Foreign:= TSourcePage.WriteRefusal(APath, ABytes);
   Result.Loses:= False;
   for var Ch: Char in AText do
     if Ord(Ch) > MAX_ASCII then
@@ -1134,7 +1136,10 @@ end;
 
 function TTextFileFormat.Encode(const AText: string; const APath: string): TBytes;
 begin
-  var Why: string:= if Loses then LOSES_BYTES else TUnfitText.Reason(AText, Encoding);
+  var Why: string:= Foreign;
+  if (Why = '') and Loses then Why:= LOSES_BYTES;
+  if (Why = '') and IsAnsi then Why:= TSourcePage.NewTextRefusal(APath, AText);
+  if Why = '' then Why:= TUnfitText.Reason(AText, Encoding);
   if Why <> '' then raise ETextNotWritten.Create((if APath <> '' then APath + ': ' else '') + Why);
   Result:= Preamble + Encoding.GetBytes(AText);
 end;
@@ -2050,9 +2055,9 @@ begin
         { F8: decode by the file's BOM (none = ANSI, as before); the writer
           encodes back in the same encoding, BOM included. }
         R.Fmt    := TTextFileFormat.Decode(R.OldBytes, R.OldText, R.Path);
-        if R.Fmt.Loses then
+        if R.Fmt.Loses or (R.Fmt.Foreign <> '') then
         begin
-          R.Refused:= LOSES_BYTES;
+          R.Refused:= if R.Fmt.Foreign <> '' then R.Fmt.Foreign else LOSES_BYTES;
           Inc(ASkippedEdits, Pair.Value.Count);
         end
         else
@@ -2065,7 +2070,8 @@ begin
           end
           else if R.Applied > 0 then
           begin
-            R.Refused:= TUnfitText.Reason(R.NewText, R.Fmt.Encoding); { a '?' would be written in its place }
+            R.Refused:= if R.Fmt.IsAnsi then TSourcePage.NewTextRefusal(R.Path, R.NewText) else ''; { 2.13 }
+            if R.Refused = '' then R.Refused:= TUnfitText.Reason(R.NewText, R.Fmt.Encoding); { a '?' would be written in its place }
             if R.Refused <> '' then Inc(ASkippedEdits, R.Applied);
           end;
         end;

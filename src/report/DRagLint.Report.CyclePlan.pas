@@ -1588,6 +1588,10 @@ function EncodeSource(const pText: string; pEncoding: TEncoding; const pPath: st
 const
   CUnreadable = #$FFFD; // what stands for bytes that are not valid in the encoding: the file's own are lost
 begin
+  { 2.13: a file whose declared code page is not the one used here is left alone }
+  var Foreign: string:= if TFile.Exists(pPath) then TSourcePage.WriteRefusal(pPath, TSourceFile.ReadAllBytes(pPath)) else '';
+  if (Foreign = '') and (pEncoding.CodePage = TSourcePage.Machine.CodePage) then Foreign:= TSourcePage.NewTextRefusal(pPath, pText);
+  if Foreign <> '' then raise ETextNotWritten.Create(pPath + ': ' + Foreign);
   var Why: string:= if pText.Contains(CUnreadable) then 'the file holds a character that is not valid in its encoding and would be lost'
     else TUnfitText.Reason(pText, pEncoding);
   if Why <> '' then raise ETextNotWritten.Create(pPath + ': not written: ' + Why);
