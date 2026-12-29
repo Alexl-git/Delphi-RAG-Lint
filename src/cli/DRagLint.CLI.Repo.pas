@@ -663,6 +663,7 @@ begin
     if MatchText(ParamStr(I), OTHER_VERB_FLAGS) then Exit(ParamStr(I));
     if MatchText(pSub, ['adopt-regions', 'upgrade-orm-headers']) and MatchText(ParamStr(I), ['--domain-bind', '--stream-form', '--base-units', '--begin-end']) then Exit(ParamStr(I));
     if not MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--field-events') then Exit(ParamStr(I));
+    if not MatchText(pSub, ['update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--new-key-reply') then Exit(ParamStr(I));
     if not SameText(pSub, 'update-orm') and SameText(ParamStr(I), '--legacy-exit-codes') then Exit(ParamStr(I));
     if SameText(pSub, 'gen-orm') and MatchText(ParamStr(I), [OVERWRITE_FLAG, '--include-edited', '--fix-callers', '--tests-dir']) then
       Exit(ParamStr(I));
@@ -744,6 +745,8 @@ begin
   Opt.StreamForm:= string.Join(',', CommandLineValues('--stream-form'));
   Opt.BaseUnits:= string.Join(',', CommandLineValues('--base-units'));
   Opt.BeginEnd:= string.Join(',', CommandLineValues('--begin-end'));
+  { 2.12: opt-in per run; client and server have to agree about the reply }
+  Opt.NewKeyReply:= CommandLineFlag('--new-key-reply');
   { 2.9 FEV29-B: stored field events in the generated units }
   if (CommandLineValues('--field-events') <> nil) and (not ParseFieldEvents(string.Join(',', CommandLineValues('--field-events')), Opt.FieldEvents) or (Opt.FieldEvents = feLeave)) then
   begin

@@ -9,6 +9,7 @@ implementation
 uses
   DLT.V312orm.Numbers,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V312orm.Changed,
-  DLT.V312orm.NextId;
+  DLT.V312orm.NextId,
+  DLT.V312orm.NewKey;
 
 end.

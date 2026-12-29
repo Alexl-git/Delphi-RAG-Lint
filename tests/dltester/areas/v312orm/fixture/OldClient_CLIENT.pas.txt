@@ -1,0 +1,252 @@
+unit uUSUAL_SEQ_CLIENT;
+
+// USUAL_SEQ CLIENT-side data service.
+//
+// Implements IDataService<ImcUSUAL_SEQ> through a named pipe.
+// Replaces FireDAC with pipe transport + TABZMemoryStream serialization.
+//
+// Pipe payload format:
+//   Load   cmdLoad  (100): TABLE=USUAL_SEQ|KEY1=v|...
+//   Save   cmdSave  (101): TABLE=USUAL_SEQ| + serialized object bytes
+//   Delete cmdDelete(102): TABLE=USUAL_SEQ|KEY1=v|...
+//   NextID cmdNextID: GEN=GEN_USUAL_SEQ_ID - server returns 8-byte Int64
+//
+// TPipeClientConnection is SHARED - this service does not own it.
+
+interface
+
+uses
+  System.SysUtils
+  , System.Classes
+  , Winapi.Windows
+  , iUSUAL_SEQ
+  , IuMicObject
+  , uPipeClientConnection
+  , iLoggingServiceP
+  , MStreams
+  , Pipes.Protocol
+  ;
+
+type
+  TDataService_USUAL_SEQ_CLIENT = class(TInterfacedObject, IDataService, IDataService<ImcUSUAL_SEQ>)
+    private
+      FConnection   : TPipeClientConnection; // shared reference - not owned
+      FLogger       : IABZLoggingSys       ;
+      FThreadStorage: IThreadStorage       ;
+
+      procedure Log(AType: TMessageType; const AMsg: string);
+      procedure HandleErrorResponse(const ARspHdr : TPipeMessageHeader; const ARspPayload: TBytes; const AContext : string);
+      function BuildKeyPayload(const AID: Int64): TBytes;
+    public
+      constructor Create(AConnection: TPipeClientConnection; ALogger : IABZLoggingSys = nil);
+      destructor Destroy; override;
+
+      // ---- IDataService<ImcUSUAL_SEQ> ----
+      function GetThreadStorage: IThreadStorage;
+      procedure SetThreadStorage(const Value: IThreadStorage);
+      property ThreadStorage: IThreadStorage read GetThreadStorage write SetThreadStorage;
+
+      function Load(const Obj: ImcUSUAL_SEQ): Boolean; overload;
+      function Save(const Obj: ImcUSUAL_SEQ): Boolean; overload;
+      function NextID: Int64                                  ;
+      function Delete(const AID: Int64): Boolean              ;
+  end;
+
+implementation
+
+const
+  TABLE_PREFIX = 'TABLE=USUAL_SEQ';
+
+  { TDataService_USUAL_SEQ_CLIENT }
+
+constructor TDataService_USUAL_SEQ_CLIENT.Create(AConnection: TPipeClientConnection; ALogger: IABZLoggingSys);
+begin
+  inherited Create;
+  FConnection:= AConnection;
+  FLogger    := ALogger;
+  FThreadStorage:= nil;
+end;
+
+destructor TDataService_USUAL_SEQ_CLIENT.Destroy;
+begin
+  // FConnection is NOT freed here - it is owned by the caller
+  inherited;
+end;
+
+// -----------------------------------------------------------------------
+// Helpers
+// -----------------------------------------------------------------------
+
+procedure TDataService_USUAL_SEQ_CLIENT.Log(AType: TMessageType; const AMsg: string);
+begin
+  if Assigned(FLogger) then FLogger.LogMessage(AType, AMsg, 1);
+end;
+
+procedure TDataService_USUAL_SEQ_CLIENT.HandleErrorResponse( const ARspHdr : TPipeMessageHeader; const ARspPayload: TBytes; const AContext : string);
+var
+  ErrMsg: string;
+begin
+  ErrMsg:= '';
+  if Length(ARspPayload) > 0 then ErrMsg:= TEncoding.UTF8.GetString(ARspPayload);
+  Log(mtError, Format('%s: server returned %s - %s', [AContext, CommandIDToStr(TCommandID(ARspHdr.CommandID)), ErrMsg]));
+end;
+
+function TDataService_USUAL_SEQ_CLIENT.BuildKeyPayload(const AID: Int64): TBytes;
+begin
+  {$REGION 'DB-RAD CL-KEY'}
+  Result:= TEncoding.UTF8.GetBytes( Format('TABLE=USUAL_SEQ|ID=%d', [AID]));
+  {$ENDREGION 'DB-RAD CL-KEY'}
+end;
+
+// -----------------------------------------------------------------------
+// IDataService<...> - ThreadStorage (satisfies interface; unused here)
+// -----------------------------------------------------------------------
+
+function TDataService_USUAL_SEQ_CLIENT.GetThreadStorage: IThreadStorage;
+begin
+  Result:= FThreadStorage;
+end;
+
+procedure TDataService_USUAL_SEQ_CLIENT.SetThreadStorage(const Value: IThreadStorage);
+begin
+  FThreadStorage:= Value;
+end;
+
+// -----------------------------------------------------------------------
+// Load
+// -----------------------------------------------------------------------
+
+function TDataService_USUAL_SEQ_CLIENT.Load(const Obj: ImcUSUAL_SEQ): Boolean;
+var
+  Payload   : TBytes            ;
+  RspHdr    : TPipeMessageHeader;
+  RspPayload: TBytes            ;
+  GLE       : DWORD             ;
+  MS        : TABZMemoryStream  ;
+begin
+  Result:= False;
+
+  {$REGION 'DB-RAD CL-LOAD'}
+  if Obj.ID <= 0 then begin Log(mtError, 'USUAL_SEQ.Load: ID must be > 0'); Exit; end;
+  {$ENDREGION 'DB-RAD CL-LOAD'}
+
+  if not FConnection.Connected then begin Log(mtError, 'USUAL_SEQ.Load: pipe not connected'); Exit; end;
+
+  Payload:= BuildKeyPayload(Obj.ID);
+  GLE:= FConnection.ExecuteCommand(cmdLoad, Payload, RspHdr, RspPayload);
+  if GLE <> ERROR_SUCCESS then begin Log(mtError, Format('USUAL_SEQ.Load: pipe error %d - %s', [GLE, SysErrorMessage(GLE)])); Exit; end;
+
+  if TCommandID(RspHdr.CommandID) = rspNotFound then begin Log(mtInfo, Format('USUAL_SEQ.Load: not found - ID=%d', [Obj.ID])); Exit; end;
+
+  if TCommandID(RspHdr.CommandID) <> rspData then begin HandleErrorResponse(RspHdr, RspPayload, 'USUAL_SEQ.Load'); Exit; end;
+
+  MS:= TABZMemoryStream.Create;
+  try
+    if Length(RspPayload) > 0 then MS.WriteBuffer(RspPayload[0], Length(RspPayload));
+    MS.Position:= 0;
+    Result:= Obj.Reader(MS);
+  finally
+    MS.Free;
+  end;
+
+  if Result then begin Obj.Modified:= False; Log(mtInfo, Format('USUAL_SEQ.Load OK - ID=%d', [Obj.ID])); end
+  else Log(mtError, 'USUAL_SEQ.Load: Reader returned False');
+end; // function
+
+// -----------------------------------------------------------------------
+// Save
+// -----------------------------------------------------------------------
+
+function TDataService_USUAL_SEQ_CLIENT.Save(const Obj: ImcUSUAL_SEQ): Boolean;
+var
+  MS        : TABZMemoryStream  ;
+  Prefix    : TBytes            ;
+  Payload   : TBytes            ;
+  RspHdr    : TPipeMessageHeader;
+  RspPayload: TBytes            ;
+  GLE       : DWORD             ;
+  ObjSize   : Integer           ;
+begin
+  Result:= False;
+
+  {$REGION 'DB-RAD CL-SAVE'}
+  if Obj.ID <= 0 then begin Log(mtError, 'USUAL_SEQ.Save: ID must be > 0'); Exit; end;
+  {$ENDREGION 'DB-RAD CL-SAVE'}
+
+  if not FConnection.Connected then begin Log(mtError, 'USUAL_SEQ.Save: pipe not connected'); Exit; end;
+
+  MS:= TABZMemoryStream.Create;
+  try
+    if not Obj.Writer(MS) then begin Log(mtError, 'USUAL_SEQ.Save: Writer returned False'); Exit; end;
+    ObjSize:= Integer(MS.Size);
+    Prefix:= TEncoding.UTF8.GetBytes(TABLE_PREFIX + '|');
+    SetLength(Payload, Length(Prefix) + ObjSize);
+    Move(Prefix[0], Payload[0], Length(Prefix));
+    MS.Position:= 0;
+    MS.ReadBuffer(Payload[Length(Prefix)], ObjSize);
+  finally
+    MS.Free;
+  end;
+
+  GLE:= FConnection.ExecuteCommand(cmdSave, Payload, RspHdr, RspPayload);
+  if GLE <> ERROR_SUCCESS then begin Log(mtError, Format('USUAL_SEQ.Save: pipe error %d - %s', [GLE, SysErrorMessage(GLE)])); Exit; end;
+
+  if TCommandID(RspHdr.CommandID) <> rspOK then begin HandleErrorResponse(RspHdr, RspPayload, 'USUAL_SEQ.Save'); Exit; end;
+
+  Obj.Modified:= False;
+  Result:= True;
+  Log(mtInfo, Format('USUAL_SEQ.Save OK - ID=%d', [Obj.ID]));
+end; // function
+
+// -----------------------------------------------------------------------
+// NextID
+// -----------------------------------------------------------------------
+
+function TDataService_USUAL_SEQ_CLIENT.NextID: Int64;
+begin
+  {$REGION 'DB-RAD CL-NEXTID'}
+  var Payload, RspPayload: TBytes;
+  var RspHdr: TPipeMessageHeader;
+  var GLE   : DWORD;
+  Result:= 0;
+  if not FConnection.Connected then begin Log(mtError, 'USUAL_SEQ.NextID: pipe not connected'); Exit; end;
+  Payload:= TEncoding.UTF8.GetBytes('GEN=GEN_USUAL_SEQ_ID');
+  GLE:= FConnection.ExecuteCommand(cmdNextID, Payload, RspHdr, RspPayload);
+  if GLE <> ERROR_SUCCESS then begin Log(mtError, Format('USUAL_SEQ.NextID: pipe error %d - %s', [GLE, SysErrorMessage(GLE)])); Exit; end;
+  if (TCommandID(RspHdr.CommandID) = rspData) and (Length(RspPayload) = 8) then Move(RspPayload[0], Result, SizeOf(Result))
+  else Log(mtError, 'USUAL_SEQ.NextID: unexpected server response');
+  {$ENDREGION 'DB-RAD CL-NEXTID'}
+end; // function
+
+// -----------------------------------------------------------------------
+// Delete  (convenience - not part of IDataService<ImcUSUAL_SEQ> interface)
+// -----------------------------------------------------------------------
+
+function TDataService_USUAL_SEQ_CLIENT.Delete(const AID: Int64): Boolean;
+var
+  Payload   : TBytes            ;
+  RspHdr    : TPipeMessageHeader;
+  RspPayload: TBytes            ;
+  GLE       : DWORD             ;
+begin
+  Result:= False;
+
+  {$REGION 'DB-RAD CL-DEL'}
+  if AID <= 0 then begin Log(mtError, 'USUAL_SEQ.Delete: ID must be > 0'); Exit; end;
+  {$ENDREGION 'DB-RAD CL-DEL'}
+
+  if not FConnection.Connected then begin Log(mtError, 'USUAL_SEQ.Delete: pipe not connected'); Exit; end;
+
+  Payload:= BuildKeyPayload(AID);
+  GLE:= FConnection.ExecuteCommand(cmdDelete, Payload, RspHdr, RspPayload);
+  if GLE <> ERROR_SUCCESS then begin Log(mtError, Format('USUAL_SEQ.Delete: pipe error %d - %s', [GLE, SysErrorMessage(GLE)])); Exit; end;
+
+  if TCommandID(RspHdr.CommandID) = rspNotFound then begin Log(mtInfo, Format('USUAL_SEQ.Delete: not found - ID=%d', [AID])); Exit; end;
+
+  if TCommandID(RspHdr.CommandID) <> rspOK then begin HandleErrorResponse(RspHdr, RspPayload, 'USUAL_SEQ.Delete'); Exit; end;
+
+  Result:= True;
+  Log(mtInfo, Format('USUAL_SEQ.Delete OK - ID=%d', [AID]));
+end; // function
+
+end.

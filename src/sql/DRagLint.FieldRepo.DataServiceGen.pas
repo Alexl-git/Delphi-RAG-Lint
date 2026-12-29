@@ -115,6 +115,9 @@ type
     /// <summary>2.11: on puts one statement behind then, else and do between begin and end (--begin-end on|off); the same verbs.
     /// '' = the repository setting begin_end, else off. SaveSetting saves it.</summary>
     BeginEnd: string;
+    /// <summary>2.12: True (--new-key-reply; update-orm, gen-dataservice): Save of the _CLIENT units takes the key 0 of a new row and gets the
+    /// key from the reply. Not a setting: an updated unit keeps the form by itself.</summary>
+    NewKeyReply: Boolean;
     /// <summary>2.9: stored field events in the generated units (--field-events on|off); gen-orm, update-orm, gen-dataservice.
     /// feLeave = not given: no event code is added, and what a unit has stays.</summary>
     FieldEvents: TFieldEventMode;
@@ -201,6 +204,7 @@ uses
   System.JSON,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-unit names (ORM_SERVER/CLIENT_BASE_UNIT) are one source the ORM generator and this unit share
   DRagLint.FieldRepo.OrmNames,
+  DRagLint.FieldRepo.OrmNewKey,
   DRagLint.FieldRepo.OrmPublicBase,
   DRagLint.FieldRepo.OrmAdopt,
   DRagLint.FieldRepo.OrmPlanJson,
@@ -367,6 +371,10 @@ begin
   { 2.5 ORMENUMTYPED25: region 8 checks the byte of an explicit-ordinal enumeration (MSCTYPES.PAS beside / above the code folder) }
   Gen.EnumSource:= OrmEnumSourceFile(pSearchDirs + [pServerDir]);
   Gen.Form:= pForm;
+  var KeyBase: TOrmNewKeyBase:= Default(TOrmNewKeyBase);
+  if ofoNewKey in pForm then
+    KeyBase:= OrmNewKeyBase(ORM_CLIENT_BASE_UNIT, [pClientDir] + pSearchDirs, pResolver);
+  Gen.NewKeyRefusal:= KeyBase.Problem;
   { 2.7 ORMBIN27: the public base has no pipe client and no Spring4D registration }
   var PublicBase: Boolean:= ofoPublicBase in pForm;
   PasText:= TStringList.Create;
@@ -394,6 +402,14 @@ begin
         Continue;
       PasText.Clear;
       Gen.GenerateNewClientObject(T, PasText);
+      if ofoNewKey in pForm then
+      begin
+        var Count: Integer;
+        PasText.Text:= Gen.UpdateRegions(PasText.Text, T, {pIsInterface=}False, Count);
+        if pSkipped <> nil then
+          for var Note: string in Gen.StreamNotes do
+            pSkipped.Add(TblName + ': ' + Note);
+      end;
       L.Add(OrmPlanFile(TPath.Combine(pClientDir, ORM_PAS_PREFIX + TblName + '_CLIENT' + ORM_FILE_EXT), PasText));
       DIText2Client.Add(Format('  // %s: TDataService_%s_CLIENT.Create(APipe, ALogger)', [TblName, TblName]));
     end;
@@ -423,6 +439,12 @@ begin
         [Target] + pSearchDirs, pResolver);
       if Where <> '' then
       begin
+        if not Server and (KeyBase.NewText <> '') then
+        begin
+          PasText.Text:= KeyBase.NewText;
+          L.Add(OrmPlanFile(KeyBase.FileName, PasText));
+          Continue;
+        end;
         if pSkipped <> nil then
           pSkipped.Add(Format('%s: base unit already present (%s), not planned', [BaseUnit + ORM_FILE_EXT, Where]));
         { 2.10: the new row classes have no Writer / Reader; a base that calls them fails when the first object is sent }
@@ -434,6 +456,14 @@ begin
       end;
       PasText.Clear;
       Gen.GenerateBaseUnit(Server, PasText);
+      if (ofoNewKey in pForm) and not Server then
+      begin
+        var BaseText: string;
+        var Problem: string:= OrmAddNewKeyBase(PasText.Text, BaseText);
+        if Problem <> '' then
+          raise EOrmGenError.CreateFmt('%s: %s', [ORM_CLIENT_BASE_UNIT, Problem]);
+        PasText.Text:= BaseText;
+      end;
       L.Add(OrmPlanFile(TPath.Combine(Target, BaseUnit + ORM_FILE_EXT), PasText));
     end;
     if ofoBinaryServices in pForm then
@@ -699,6 +729,8 @@ begin
     raise EOrmFormError.CreateFmt('--begin-end takes %s or %s, not %s', [ORM_BASE_UNITS_ON, ORM_BASE_UNITS_OFF, pOptions.BeginEnd]);
   if SameText(pOptions.BeginEnd, ORM_BASE_UNITS_ON) then
     Include(pOptions.Form, ofoBeginEnd);
+  if pOptions.NewKeyReply then
+    Include(pOptions.Form, ofoNewKey);
   { the units of a new project: there is no older form of region 9 to keep, and the current one stores a time stamp without a value
     as NULL, where the legacy one ends in an error. 2.11: a form the command line names stays (WarnOfLegacySave) }
   if (ofoPublicBase in pOptions.Form) and not pOptions.SaveFormNamed then
