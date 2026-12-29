@@ -3,6 +3,36 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.13.0 -- unreleased
+
+### Read this first
+- **The first index run after the update reads every file again.** What the index stores has changed; `index` does it by itself, for a project and for the platform libraries.
+
+### Index and links
+- **A name in the condition of an `{$IF}` or `{$ELSEIF}` is a reference now.** `usages`, the rules for unused symbols and `safe-delete` see it. A constant that only a directive uses is no longer called unused.
+- **`rename` changes the name in these directives too**, also in include files. When one of them stands in a branch that this build leaves out, the rename stops and says where.
+- **Unit aliases of a project are followed:** `DCC_UnitAlias` of the .dproj (and those Delphi adds), `-A` of the .cfg, `UnitAliases=` of the .dof. With `Old=uReal`, `uses Old` leads to the file of uReal, and calls through it are linked; an alias of a library unit such as `WinTypes` works as well. When two projects of one index disagree, the shared unit stays open.
+- A cast to a type of the compiler, `Integer(X)` or `Pointer(X)`, and other uses of such a name in code link to the name in `System`.
+- **Overloads, closer to the compiler:** `TSame = type TBase` is another type than `TBase`; the type of a republished property and of a member of a generic ancestor is known; a condition inside the arguments is read as it was compiled. A real constant without a type beside other types is no longer called certain, because the 32-bit and the 64-bit compiler choose differently.
+- **`for..in` over a string, an array, a set, a list of values or a text calls no `GetEnumerator`**, `MoveNext` or `Current`, as in the compiler, even when a helper has a method of that name. `find-callees` leaves these calls out; `--all` lists them.
+- `Declared(Value)` is false for a value of an enumeration declared under `{$SCOPEDENUMS ON}`, as in the compiler.
+- An include file that appears nearer than the one used before is noticed by the next index run.
+
+### Search and answers
+- **Text search finds numbers:** `query --text 8080` shows `BindTCP(8080)`; `--source number` shows only such rows. The numbers are those of call arguments, as written.
+- **`implementors` and `change-signature`:** classes of a library that implement the library's own interface of the same name no longer count for the interface of your project.
+- **`graph` draws no arrow between units that do not use each other:** an equal name there is a coincidence. A form and its unit have no arrow to themselves. This holds for every format.
+
+### Rules
+- **A library routine called without brackets counts like the same call with brackets** in `side-effect-in-short-circuit`, `query-name-with-effect`, `property-getter-with-effect` and `heavy-initialization`. Library functions known to write nothing no longer cause a finding there.
+- **`lint` and `lint-all` name their settings file** (`lint: settings: <file>`, on stderr) and say when it stands in a folder above the project. Where they look has not changed.
+
+### RAD Studio
+- Chart viewer: a click in a page that is not yet reported as loaded waits for it. Before, it opened the .dfm as text or did nothing.
+
+### Demo
+- **Demo program `demos\OrderDesk`:** the same small order desk with faults and repaired, with a table of the faults and five commands to try.
+
 ## v2.12.0 -- 2026-12-29
 
 ### Read this first
