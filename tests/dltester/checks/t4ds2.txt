@@ -260,7 +260,7 @@
 	.uIdxLib: System.Character via S[First].IsWhiteSpace is NOT flagged
 @TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck
 	.CONTROL without sqlite3.dll: index fails
-	.CONTROL without sqlite3.dll: info reports FTS5=False
+	.CONTROL without sqlite3.dll: info names the missing file
 	.with sqlite3.dll: index exits 0
 	.with sqlite3.dll: info reports FTS5=True
 	.with sqlite3.dll: query finds the indexed symbol
