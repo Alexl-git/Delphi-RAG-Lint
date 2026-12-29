@@ -307,6 +307,103 @@ const
     'date-of-system-result=Days 33 Put Days.TDays.Put 9',
     'date-of-system-variable=Days 34 Put Days.TDays.Put 9'];
 
+  { a helper the unit does not use: only a variable or field declared where it is seen has it; `inherited;` of a message method }
+  CT_HELPED: TArray<string> = [
+    'helper-unseen-local=UserU 12 Show Plain.TBox.Show 6',
+    'helper-of-field-elsewhere=UserU 13 Show Help.TBoxHelper.Show 6',
+    'helper-unseen-property=UserU 14 Show Plain.TBox.Show 6',
+    'helper-unseen-index-property=UserU 17 Show Plain.TBox.Show 6',
+    'helper-of-variable-elsewhere=UserU 19 Show Help.TBoxHelper.Show 6',
+    'helper-unseen-pointer=UserU 22 Show Plain.TBox.Show 6',
+    'helper-unseen-cast=UserU 23 Show Plain.TBox.Show 6',
+    'helper-unseen-type-name=UserU 24 Make Plain.TBox.Make 7',
+    'helper-unseen-element=UserU 25 Show Plain.TBox.Show 6',
+    'helper-unseen-element-elsewhere=UserU 26 Show Plain.TBox.Show 6',
+    'helper-of-record-field=UserU 28 Show Help.TBoxHelper.Show 6',
+    'message-other-parameter=Mess 32 WMSize Mess.TMid.WMSize 13',
+    'message-other-message=Mess 33 WMOther Mess.TBase.WMOther 8',
+    'message-on-next-line=Mess 36 WMLate Mess.TBase.WMLate 10'];
+
+  { a type parameter beside a private type of its name; a helped type beside another type of its name }
+  CT_NAMED: TArray<string> = [
+    'helper-over-short-alias=Cover 24 Show Cover.TCellHelper.Show 11',
+    'helper-hidden-beside-result=Reader 16 AddAll Lists.TLines.AddAll 7',
+    'helper-unseen-late-uses=Reader 21 Make Plain.TBox.Make 7',
+    'open-type-parameter-value=Maybes 57 Add Maybes.TText.Add 13 ?',
+    'open-type-parameter-result=Maybes 58 Add Maybes.TText.Add 13 ?',
+    'helper-of-one-of-two-names=Uses2 10 Make Help.TBoxHelper.Make 7',
+    'helper-of-variable-one-of-two=Uses2 11 Show Help.TBoxHelper.Show 6'];
+
+  { two helpers of one type: a cast of a variable to its own type keeps the helper of the place the variable was declared at, a cast
+    to another type, of a property, a call or an element takes the one of the site; each target is what both compilers chose }
+  CT_CASTS: TArray<string> = [
+    'two-own-variable=UOwn 20 Who LibH.TLibHA.Who 6',
+    'two-own-brackets=UOwn 22 Who LibH.TLibHA.Who 6',
+    'two-own-cast=UOwn 23 Who LibH.TLibHA.Who 6',
+    'two-own-cast-brackets=UOwn 24 Who LibH.TLibHA.Who 6',
+    'two-own-cast-twice=UOwn 25 Who LibH.TLibHA.Who 6',
+    'two-own-cast-unit-type=UOwn 27 Who LibH.TLibHA.Who 6',
+    'two-own-cast-local=UOwn 28 Who UOwn.TOwnA.Who 6',
+    'two-own-cast-from-object=UOwn 29 Who UOwn.TOwnA.Who 6',
+    'two-own-cast-local-object=UOwn 30 Who UOwn.TOwnA.Who 6',
+    'two-own-cast-descendant=UOwn 31 Who UOwn.TOwnA.Who 6',
+    'two-own-cast-to-descendant=UOwn 32 Who UOwn.TOwnA.Who 6',
+    'two-own-cast-pointer=UOwn 33 Who UOwn.TOwnA.Who 6',
+    'two-own-cast-field=UOwn 34 Who LibH.TLibHA.Who 6',
+    'two-own-cast-property=UOwn 35 Who UOwn.TOwnA.Who 6',
+    'two-own-cast-dereferenced=UOwn 38 Who UOwn.TOwnA.Who 6',
+    'two-own-dereferenced=UOwn 39 Who UOwn.TOwnA.Who 6',
+    'two-own-element=UOwn 40 Who UOwn.TOwnA.Who 6',
+    'two-own-cast-element=UOwn 41 Who UOwn.TOwnA.Who 6',
+    'two-own-record-cast=UOwn 45 Who LibH.TLibHR.Who 9',
+    'two-own-record-cast-local=UOwn 46 Who UOwn.TOwnR.Who 9',
+    'two-own-record-cast-field=UOwn 47 Who LibH.TLibHR.Who 9',
+    'two-own-with-variable=UOwn 49 Who LibH.TLibHA.Who 6',
+    'two-later-variable=ULater 11 Who LibH.TLibHA.Who 6',
+    'two-later-brackets=ULater 13 Who LibH.TLibHA.Who 6',
+    'two-later-cast=ULater 14 Who LibH.TLibHA.Who 6',
+    'two-later-cast-brackets=ULater 15 Who LibH.TLibHA.Who 6',
+    'two-later-cast-twice=ULater 16 Who LibH.TLibHA.Who 6',
+    'two-later-cast-unit-type=ULater 18 Who LibH.TLibHA.Who 6',
+    'two-later-cast-local=ULater 19 Who MainH.TMainHA.Who 6',
+    'two-later-cast-from-object=ULater 20 Who MainH.TMainHA.Who 6',
+    'two-later-cast-local-object=ULater 21 Who MainH.TMainHA.Who 6',
+    'two-later-cast-descendant=ULater 22 Who MainH.TMainHA.Who 6',
+    'two-later-cast-to-descendant=ULater 23 Who MainH.TMainHA.Who 6',
+    'two-later-cast-pointer=ULater 24 Who MainH.TMainHA.Who 6',
+    'two-later-cast-field=ULater 25 Who LibH.TLibHA.Who 6',
+    'two-later-cast-property=ULater 26 Who MainH.TMainHA.Who 6',
+    'two-later-cast-dereferenced=ULater 29 Who MainH.TMainHA.Who 6',
+    'two-later-dereferenced=ULater 30 Who MainH.TMainHA.Who 6',
+    'two-later-element=ULater 31 Who MainH.TMainHA.Who 6',
+    'two-later-cast-element=ULater 32 Who MainH.TMainHA.Who 6',
+    'two-later-record-cast=ULater 36 Who LibH.TLibHR.Who 9',
+    'two-later-record-cast-local=ULater 37 Who MainH.TMainHR.Who 9',
+    'two-later-record-cast-field=ULater 38 Who LibH.TLibHR.Who 9',
+    'two-later-with-variable=ULater 40 Who LibH.TLibHA.Who 6',
+    'two-unseen-variable=UUnseen 11 Who LibH.TLibHA.Who 6',
+    'two-unseen-brackets=UUnseen 13 Who LibH.TLibHA.Who 6',
+    'two-unseen-cast=UUnseen 14 Who LibH.TLibHA.Who 6',
+    'two-unseen-cast-brackets=UUnseen 15 Who LibH.TLibHA.Who 6',
+    'two-unseen-cast-twice=UUnseen 16 Who LibH.TLibHA.Who 6',
+    'two-unseen-cast-unit-type=UUnseen 18 Who LibH.TLibHA.Who 6',
+    'two-unseen-cast-local=UUnseen 19 Who BaseU.TA.Who 6',
+    'two-unseen-cast-from-object=UUnseen 20 Who BaseU.TA.Who 6',
+    'two-unseen-cast-local-object=UUnseen 21 Who BaseU.TA.Who 6',
+    'two-unseen-cast-descendant=UUnseen 22 Who BaseU.TA.Who 6',
+    'two-unseen-cast-to-descendant=UUnseen 23 Who BaseU.TA.Who 6',
+    'two-unseen-cast-pointer=UUnseen 24 Who BaseU.TA.Who 6',
+    'two-unseen-cast-field=UUnseen 25 Who LibH.TLibHA.Who 6',
+    'two-unseen-cast-property=UUnseen 26 Who BaseU.TA.Who 6',
+    'two-unseen-cast-dereferenced=UUnseen 29 Who BaseU.TA.Who 6',
+    'two-unseen-dereferenced=UUnseen 30 Who BaseU.TA.Who 6',
+    'two-unseen-element=UUnseen 31 Who BaseU.TA.Who 6',
+    'two-unseen-cast-element=UUnseen 32 Who BaseU.TA.Who 6',
+    'two-unseen-record-cast=UUnseen 36 Who LibH.TLibHR.Who 9',
+    'two-unseen-record-cast-local=UUnseen 37 Who BaseU.TR.Who 11',
+    'two-unseen-record-cast-field=UUnseen 38 Who LibH.TLibHR.Who 9',
+    'two-unseen-with-variable=UUnseen 40 Who LibH.TLibHA.Who 6'];
+
 function IdsOf(const ARows: TArray<string>): TArray<string>;
 begin
   Result:= nil;
@@ -351,6 +448,9 @@ begin
     CheckFolder(Fx, 'slots', CT_SLOTS);
     CheckFolder(Fx, 'again', CT_AGAIN);
     CheckFolder(Fx, 'dates', CT_DATES);
+    CheckFolder(Fx, 'helped', CT_HELPED);
+    CheckFolder(Fx, 'named', CT_NAMED);
+    CheckFolder(Fx, 'casts', CT_CASTS);
   finally
     Fx.Free;
   end;
@@ -367,7 +467,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED + CT_CHOICE + CT_VALUES + CT_STEPS + CT_HEIRS + CT_SLOTS + CT_AGAIN + CT_DATES));
+  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED + CT_CHOICE + CT_VALUES + CT_STEPS + CT_HEIRS + CT_SLOTS + CT_AGAIN + CT_DATES + CT_HELPED + CT_NAMED + CT_CASTS));
   TDUnitX.RegisterTestFixture(TDLTV312linksCallsTest);
 
 end.

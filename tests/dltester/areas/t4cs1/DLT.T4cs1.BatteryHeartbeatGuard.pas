@@ -81,8 +81,15 @@ begin
     var Beats10: Double:= TDLBOptions.Defaults.HeartbeatMin;
     FRec.Add(ID_DECL, SameValue(Beats10, DEFAULT_BEAT_MIN), FloatToStr(Beats10));  // dl:ok locale-sensitive-conversion@c0f2 -- REVIEWED 2026-12-24 PSINFRA26: the value is only shown in a failure detail
     var Arena: string:= TT4cs1.Arena(Fx, SLOW, 'arena');
-    var Beat: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'beat', ['--include', SLOW, '--timeout-sec', '3', '--heartbeat-min', '0.01']);
-    var None: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'none', ['--include', SLOW, '--timeout-sec', '3', '--heartbeat-min', '0']);
+    var Beat, None: TDLProcResult;
+    // The battery is judged by what it does within three seconds, and it does nothing but wait: at the idle priority of the run above
+    // it, on a full machine, it does not get the processor once in that time.
+    TDLProcess.AtNormalPriority(
+      procedure
+      begin
+        Beat:= TT4cs1.Battery(Fx, Arena, 'beat', ['--include', SLOW, '--timeout-sec', '3', '--heartbeat-min', '0.01']);
+        None:= TT4cs1.Battery(Fx, Arena, 'none', ['--include', SLOW, '--timeout-sec', '3', '--heartbeat-min', '0']);
+      end);
     var BT: string:= Beat.StdOut;
     var NT: string:= None.StdOut;
     FRec.Add(ID_SELECTED, (Beat.ExitCode <> EXIT_NO_RUNNER) and TT4cs1.Rx(BT, TRegEx.Escape(SLOW)), 'exit=' + IntToStr(Beat.ExitCode));
