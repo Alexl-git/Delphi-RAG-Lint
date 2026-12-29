@@ -83,7 +83,7 @@ function FontPlanToHtml(const pPlan: TFontPlan; const pObstacle, pSizeText: stri
 begin
   var Text:= TStringBuilder.Create;
   try
-    var Names:= Format('%s &#8594; %s', [HtmlEscape(pPlan.Request.FromFont), HtmlEscape(pPlan.Request.ToFont)]);
+    var Names:= Format('%s &#8594; %s', [HtmlEscape(string.Join(', ', pPlan.Request.FromFonts)), HtmlEscape(pPlan.Request.ToFont)]);
     Text.Append('<!DOCTYPE html>' + LF + '<html lang="en"><head><meta charset="utf-8"><title>').Append(Names).Append('</title><style>' + LF).Append(PAGE_STYLE);
     Text.AppendFormat('</style></head>' + LF + '<body data-plan="%s"><header><h1>%s</h1><p class="muted">%s: %d places, %d of them ticked. Nothing is written yet.</p>' + LF,
       [HtmlEscape(pPlan.PlanId), Names, HtmlEscape(pPlan.Request.Source), Length(pPlan.Changes), pPlan.ChosenCount]);

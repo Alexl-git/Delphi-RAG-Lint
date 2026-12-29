@@ -321,6 +321,9 @@
         <DCCReference Include="DRagLint.CLI.GroupQuery.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.CallerWalk.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.HierarchyUtil.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.SymbolSearch.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.BareNames.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.LocalScope.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.ExecuteCommand.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.DocumentSymbol.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.Ping.pas"/>
@@ -1000,6 +1003,7 @@
         <DCCReference Include="..\report\DRagLint.Report.ComponentFit.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ComponentsHtml.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ComponentTable.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ComponentDefaults.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ScaffoldUsed.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsHtml.pas"/>
@@ -1064,6 +1068,8 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.UiRulesB.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.LoadedFonts.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.FontSizeRules.pas"/>
+        <DCCReference Include="..\lint\v313\DRagLint.V313.ComponentNames.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.NamedInStrings.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.WordingRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.ControlUse.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.FormFaults.pas"/>
@@ -1077,6 +1083,7 @@
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualChecks.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.DfmValueEdit.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FontFacts.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.DeleteComponent.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FontReplace.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FontReplaceHtml.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FontVisual.pas"/>

@@ -1,0 +1,55 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV313ComponentNamesTest.Messages
+	.Element
+	.Frame
+	.Literal
+TDLTV313ComponentNamesTest.NamesThatNoFormHas
+TDLTV313ComponentNamesTest.OffByDefault
+TDLTV313ComponentValuesTest.Json
+TDLTV313ComponentValuesTest.Page
+TDLTV313ComponentValuesTest.ShortList
+@TDLTV313ComponentValuesTest.Text
+	.AllDifferent
+	.Default
+	.Items
+	.ManyValues
+	.NoDefault
+	.Stored
+TDLTV313ComponentValuesTest.WithoutIndex
+TDLTV313DeleteComponentTest.BinaryIsRefused
+TDLTV313DeleteComponentTest.BothGoAndTheFormLoads
+TDLTV313DeleteComponentTest.DryRunNamesBothFiles
+TDLTV313DeleteComponentTest.FieldWithoutObject
+TDLTV313DeleteComponentTest.OwnComponentOfTheDerivedForm
+@TDLTV313DeleteComponentTest.Refused
+	.Children
+	.Code
+	.Inherited
+	.Link
+	.LinkElsewhere
+	.ObjectName
+	.SharedLine
+TDLTV313FontReplaceTest.AlikeOfEachFont
+TDLTV313FontReplaceTest.BackupFolder
+TDLTV313FontReplaceTest.OneBackupPerFile
+TDLTV313FontReplaceTest.OnePlan
+TDLTV313FontReplaceTest.OrderDoesNotMatter
+@TDLTV313FontReplaceTest.Refused
+	.BackupDirIsFile
+	.SameFont
+TDLTV313FontReplaceTest.SecondRunKeepsTheFirstBackup
+@TDLTV313NamedInStringsTest.DeadCode
+	.Component
+	.Field
+TDLTV313NamedInStringsTest.Json
+TDLTV313NamedInStringsTest.SafeDelete
+@TDLTV313NamedInStringsTest.Shows
+	.Callers
+	.Impact
+	.ReadersWriters
+	.Resolved
+	.Usages
+@TDLTV313NamedInStringsTest.UnusedComponentRules
+	.DataModule
+	.Form

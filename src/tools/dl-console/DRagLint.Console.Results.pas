@@ -63,8 +63,9 @@ const
   KEY_COMMUNITIES = 'communities';
   KEY_DECLARATIONS = 'declarations';
   { the lists of a usages answer and the word a row shows for each }
-  USAGE_LISTS: array[0..9, 0..1] of string = ((KEY_DECLARATIONS, 'declaration'), ('reads', 'read'), ('writes', 'write'), ('calls', 'call'),
-    ('types', 'type'), ('attributes', 'attribute'), ('events', 'event'), ('raises', 'raise'), ('handles', 'handle'), ('dfm_bindings', 'form'));
+  USAGE_LISTS: array[0..10, 0..1] of string = ((KEY_DECLARATIONS, 'declaration'), ('reads', 'read'), ('writes', 'write'), ('calls', 'call'),
+    ('types', 'type'), ('attributes', 'attribute'), ('events', 'event'), ('raises', 'raise'), ('handles', 'handle'), ('dfm_bindings', 'form'),
+    ('named_in_strings', 'string'));
   VERB_GRAPH = 'graph';
   SWITCH_INTERACTIVE = '--interactive';
   VERB_FONTS = 'font-report';

@@ -318,6 +318,7 @@
   "filename-compare-case": {"type": "reliability"},
   "fillchar-args-swapped": {"type": "reliability"},
   "finalization-after-dependency": {"type": "reliability"},
+  "findcomponent-name-not-on-form": {"type": "reliability"},
   "firedac-open-execsql-mismatch": {"type": "reliability"},
   "first-char-address": {"type": "reliability"},
   "fixed-array-counter-unchecked": {"type": "reliability"},

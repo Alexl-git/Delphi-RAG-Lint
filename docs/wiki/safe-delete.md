@@ -21,6 +21,21 @@ folders) is refused with both paths, exit code 2, and nothing is written.
 A routine of a unit that links an object file (`{$L name.obj}`, `{$LINK name.obj}`) is refused too (2.11): the object
 file may call it by its name, and the index does not see that.
 
+A component of a form goes together with its object of the form file (2.13): the field of the unit and the `object` block of the
+`.dfm` are one change, all or nothing, each file with its backup. A form that kept the object without the field would not load.
+Name the field of the form class (`Unit1.TForm1.Button1`). It is refused, exit code 2 and nothing written, when:
+
+- code uses the component, or it holds child components (delete or move these first);
+- a property of a form file links to it (`DataSource = Source1`), in its own form or in another one;
+- a form that inherits from this one, or a form that has it as a frame, changes it or links to it;
+- the declaration or the object shares its line with other text (`A, B: TLabel;`);
+- the form file is binary (save it as text first).
+
+Forms that the index does not hold are not known. An event routine that only this component had stays in the unit.
+
+A form component whose name stands in a string of the code (`FindComponent('PageOne')`, an array of names) is refused too (2.13), with
+the places. See [components named in a string](component-names).
+
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Refactor > Safe Delete Symbol... with the caret on the symbol to delete.
 The dialog opens with the qualified name of the symbol at the caret. Preview shows the lines that would be deleted, or the refusal
