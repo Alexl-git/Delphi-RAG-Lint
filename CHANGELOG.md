@@ -48,7 +48,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Graph viewer: the notes for text documents that 2.9.0 announced were not in the viewer of 2.9.0 to 2.11.0; they are now.
 - An index run that waits for the write lock says so in its "still running" lines, and no longer waits for ever beside an engine that stands still.
 - **The variable of a loop over a split string has its type again:** `for var S in TEncoding.UTF8.GetString(B).Split([';']) do`, where a call gives the string and the project compiles its own copy of `System.SysUtils`; 2.11.0 left `S` and the members called on it unknown.
-- **Known limits, left for 2.13:** `Supports(Item.Control, ...)` with a property as first argument can link to the overload for `IInterface` instead of `TObject`; some calls with a `Single` or an array constructor as argument lead to another overload; a call with `{$IFDEF}` inside its argument list can miss its link.
+- **Known limits, left for 2.13:** `Supports(Item.Control, ...)` with a property as first argument can link to the overload for `IInterface` instead of `TObject`; some calls with a `Single` or an array constructor as argument lead to another overload; a call with `{$IFDEF}` inside its argument list can miss its link; `TValue.From` can miss its link in a unit that has a helper for `TValue` (seen in Spring4D).
 
 ### ORM generator
 - Generated server units draw the number of a new row through `uMicNextNumber` (`NextSequence` / `NextIdentity`). `NextID` of units and base units written up to 2.11 ended in an access violation; `update-orm` repairs it.

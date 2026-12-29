@@ -2,7 +2,7 @@ unit DLT.T2c2.ConfusableIdentifier;
 
 /// <summary>`confusable-identifier`: two unit/class-level declarations whose names differ only by
 /// underscores are warned (the later one, naming the first); locals of ONE routine are compared with
-/// each other but not with the unit level or another routine; the rule is a default-on naming warning.</summary>
+/// each other but not with the unit level or another routine; the rule is a naming warning, off by default since 2.12.</summary>
 /// <remarks>Twin of tests\autotest\run_confusable_identifier.ps1 (8 checks -> 8 tests, same expectations
 /// and fixture lines). Category t2c2.</remarks>
 
@@ -42,7 +42,7 @@ type
     [Test] procedure DifferentRoutinesNotCompared;
     /// <summary>C3 CONTROL a local is not compared with a unit-level var.</summary>
     [Test] procedure LocalNotComparedWithUnitLevel;
-    /// <summary>K1 the rule is in the catalog: naming, warning, on by default.</summary>
+    /// <summary>K1 the rule is in the catalog: naming, warning, off by default since 2.12.</summary>
     [Test] procedure CatalogEntry;
   end;
 
@@ -194,7 +194,7 @@ begin
   Assert.IsNotNull(Entry, 'the rule is in the catalog');
   Assert.AreEqual('naming', Entry.GetValue<string>('category'), 'category');
   Assert.AreEqual('warning', Entry.GetValue<string>('default_severity'), 'default_severity');
-  Assert.IsTrue(Entry.GetValue<Boolean>('default_enabled'), 'default_enabled');
+  Assert.IsFalse(Entry.GetValue<Boolean>('default_enabled'), 'default_enabled: off since 2.12');
 end;
 
 initialization
