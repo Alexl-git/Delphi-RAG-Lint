@@ -72,10 +72,12 @@ uses
   , System.Math
   , System.TypInfo
   , System.Generics.Collections
+  , DRagLint.Diagnostics.OncePerCause { FewNames }
   ;
 
 const
   MAX_USERS_SHOWN = 3;
+  MANY_DECLS = 5; { this many declarations of one include that the cycle needs are one finding }
   KIND_PREFIX_LEN = 2; { the sk of an skRecord enum name }
 
 type
@@ -344,10 +346,14 @@ var
   Users : TList<string>;
   Shown : string;
   Kind  : string;
+  First : Integer; { 2.13: the first finding of this include }
+  Names : TArray<string>;
 begin
   Sites:= SitesOf(AHost.FileId);
   for I:= 0 to High(Sites) do
   begin
+    First:= FFindings.Count;
+    Names:= nil;
     if Sites[I].InUses then Continue;
     IncFid:= FStore.FindFileIdByPath(Sites[I].IncPath);
     if IncFid <= 0 then Continue;
@@ -371,10 +377,18 @@ begin
             'Move the declaration into `%s.pas` (or a unit of its own), then run `drag-lint cycles --plan`.',
             [S.Name, Kind, ExtractFileName(IncPath), S.StartLine, AHost.Name, Shown, GroupText(AGroup),
              AlsoIncludedBy(AMembers, AHost.FileId, IncPath), AHost.Name]));
+        Names:= Names + [S.Name];
       finally
         Users.Free;
       end;
     end;
+    if Length(Names) < MANY_DECLS then Continue;
+    { one include, one fact: AsyncPro has 566 error numbers in one include, and each was a finding on the same line }
+    FFindings.DeleteRange(First + 1, FFindings.Count - First - 1);
+    var Whole: TLintFinding:= FFindings[First];
+    Whole.Message:= Whole.Message + Format(' The same holds for %d more declarations of this include: %s.',
+      [Length(Names) - 1, FewNames(Copy(Names, 1, MaxInt))]);
+    FFindings[First]:= Whole;
   end;
 end;
 
