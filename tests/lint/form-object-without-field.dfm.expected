@@ -1,1 +1,4 @@
-none
+# lint of the form file reports what the rules of its unit find in it (2.12); the same lines as form-object-without-field.expected
+form-object-without-field 16
+form-object-without-field 30
+form-object-without-field 35

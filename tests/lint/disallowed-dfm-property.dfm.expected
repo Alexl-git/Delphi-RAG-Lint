@@ -1,2 +1,5 @@
-# direct lint of a .dfm does not run the v151 form-file checks (they run from the sibling .pas); see disallowed-dfm-property.expected
-none
+# lint of the form file reports what the rules of its unit find in it (2.12); the same lines as disallowed-dfm-property.expected
+disallowed-dfm-property 3
+disallowed-dfm-property 7
+!disallowed-dfm-property 10
+!disallowed-dfm-property 4
