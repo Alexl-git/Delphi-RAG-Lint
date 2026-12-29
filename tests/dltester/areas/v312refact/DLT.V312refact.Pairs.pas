@@ -17,6 +17,7 @@ type
   TDLV312PairsTest = class
   strict private
     FWork: string;
+    function Fixed(const pSource, pRules: string; out pText: string): string;
     function Edits(const pFile, pPlace: string; pIndex: Boolean; out pText: string): string;
     procedure Check(const pSource: string; pIndex, pRefused: Boolean);
   public
@@ -43,6 +44,8 @@ type
     [TestCase('an interface and its class', 'type I = interface^ procedure P(~X: Single);^end;^type C = class(TInterfacedObject, I)^ procedure P(X: Single);^end;#procedure C.P(X: TF);^begin^ Foo(X);^end;', '#')]
     [TestCase('the class of an interface', 'type I = interface^ procedure P(X: Single);^end;^type C = class(TInterfacedObject, I)^ procedure P(~X: Single);^end;#procedure C.P(~X: TF);^begin^ Foo(~X);^end;', '#')]
     [TestCase('an overload of the implementation section', 'procedure P(X: Integer); overload;#procedure P(X: Integer);^begin^end;^procedure P(~X: Single; Y: Integer); overload;^begin^ Foo(~X);^end;', '#')]
+    [TestCase('the body is in a branch', 'procedure P(~X: Single);#{$IFDEF NONE}^procedure P(~X: TF);^begin^ Foo(~X);^end;^{$ENDIF}', '#')]
+    [TestCase('the heading is in a branch', '{$IFDEF NONE}^procedure P(~X: Single);^{$ENDIF}#procedure P(~X: TF);^begin^ Foo(~X);^end;', '#')]
     [TestCase('a local of a body whose heading is not found', 'type C = class^ procedure P(A: Integer);^end;#procedure C.P(B: Integer);^var ~X: Integer;^begin^ Foo(~X);^end;', '#')]
     procedure Together(const pHeads, pBodies: string);
     /// <summary>Only the types tell two overloads apart: the index knows them; without it neither side is renamed.</summary>
@@ -55,17 +58,21 @@ type
     /// <param name="pHeads">The headings.</param>
     /// <param name="pBodies">The implementations.</param>
     [Test]
-    [TestCase('the body is in the other branch', 'procedure P(~X: Single);#{$IFDEF NONE}^procedure P(X: TF);^begin^ Foo(X);^end;^{$ENDIF}', '#')]
-    [TestCase('the heading is in the other branch', '{$IFDEF NONE}^procedure P(X: Single);^{$ENDIF}#procedure P(~X: TF);^begin^ Foo(~X);^end;', '#')]
     [TestCase('the body is in an include file', 'procedure Q(~X: Single);#{$I bodies.inc}', '#')]
     [TestCase('the heading is in an include file', '{$I heads.inc}#procedure H(~X: TF);^begin^ Foo(~X);^end;', '#')]
     [TestCase('the class is in no file of the unit', 'procedure Z;#procedure C.P(~X: TF);^begin^ Foo(~X);^end;^procedure Z;^begin^end;', '#')]
     procedure Neither(const pHeads, pBodies: string);
     /// <summary>A body that stands in an include file is not renamed from there: its heading is in the unit.</summary>
     [Test] procedure FromTheIncludeFile;
-    /// <summary>`lint-all --fix` writes both sides or none, for the overload the regression was found with and for one that is not decided.</summary>
+    /// <summary>`lint-all --fix` writes both sides or none: the overload the regression was found with, a body in a branch that is not compiled,
+    /// and one in an include file.</summary>
     [Test] procedure FixWritesBothOrNone;
-  end;
+    /// <summary>A rename and another repair on one line: the rename is left whole for the next run, which writes it.</summary>
+    [Test] procedure RenameWaitsForTheRepairOfALine;
+    /// <summary>Two parameters on the same lines are both renamed in one run.</summary>
+    [Test] procedure TwoRenamesOnOneLine;
+    /// <summary>Two rules that want another name for one variable: one of the two names is at every place.</summary>
+    [Test] procedure TwoNamesForOneVariable;  end;
 
 implementation
 
@@ -169,22 +176,65 @@ begin
   Assert.Contains(Text, 'refused');
 end;
 
-procedure TDLV312PairsTest.FixWritesBothOrNone;
-const
-  RULE = 'param-name-prefix';
+{ The unit after one `lint-all --fix` with these rules; pText is what the run said. }
+function TDLV312PairsTest.Fixed(const pSource, pRules: string; out pText: string): string;
 begin
   var FileName: string:= TPath.Combine(FWork, UNIT_NAME);
   var Db: string:= TPath.Combine(FWork, 'p.sqlite');
-  TFile.WriteAllText(FileName, Format(SOURCE, ['procedure P(const Theta: TF); overload;^procedure P(const Theta, Radius: Single); overload;^procedure Q(Hidden: Single);',
-    'procedure P(const Theta: TF);^begin^end;^procedure P(const Theta, Radius: TF);^begin^end;^{$IFDEF NONE}^procedure Q(Hidden: TF);^begin^end;^{$ENDIF}']).Replace('^', LINE_BREAK), TEncoding.ASCII);
+  if pSource <> '' then TFile.WriteAllText(FileName, pSource.Replace('^', LINE_BREAK), TEncoding.ASCII);
   TDLEngine.Run(['index', FileName, '--db', Db, '--library-db', 'none'], FWork);
-  var Ran: TDLRunResult:= TDLEngine.Run(['lint-all', '--db', Db, '--rule', RULE, '--fix', '--apply', '--no-compile-gate', '--no-backup'], FWork);
-  var Text: string:= TFile.ReadAllText(FileName);
-  Assert.DoesNotContain(Text, ' Radius: Single', Ran.Both);
-  Assert.DoesNotContain(Text, ' Radius: TF', Ran.Both);
-  Assert.AreEqual(2, Length(Text.Split(['(Hidden: '])) - 1, Text + Ran.Both);
+  var Ran: TDLRunResult:= TDLEngine.Run(['lint-all', '--db', Db, '--library-db', 'none', '--jobs', '1', '--enable', pRules, '--rule', pRules, '--fix', '--apply',
+    '--no-compile-gate', '--no-backup'], FWork);
+  pText:= Ran.Both;
+  Result:= TFile.ReadAllText(FileName);
 end;
 
+procedure TDLV312PairsTest.FixWritesBothOrNone;
+begin
+  var Said: string;
+  var Text: string:= Fixed(Format(SOURCE, ['procedure P(const Theta: TF); overload;^procedure P(const Theta, Radius: Single); overload;^procedure R(Hidden: Single);^' +
+    'procedure Q(X: Single);', 'procedure P(const Theta: TF);^begin^end;^procedure P(const Theta, Radius: TF);^begin^end;^{$IFDEF NONE}^procedure R(Hidden: TF);^' +
+    'begin^end;^{$ENDIF}^{$I bodies.inc}']), 'param-name-prefix', Said);
+  Assert.DoesNotContain(Text, ' Radius: Single', Said);
+  Assert.DoesNotContain(Text, ' Radius: TF', Said);
+  Assert.AreEqual<Integer>(2, Length(Text.Split(['(Hidden: '])) - 1, Text + Said);
+  Assert.Contains(Text, 'Q(X: Single)', Said);
+end;
+
+procedure TDLV312PairsTest.RenameWaitsForTheRepairOfALine;
+const
+  RULES = 'param-name-prefix,manual-min-max';
+begin
+  var Said: string;
+  var Text: string:= Fixed('unit uPairs;^interface^uses^  System.Math;^function Pick(availNodes: Integer): Integer;^implementation^' +
+    'function Pick(availNodes: Integer): Integer;^var^  numChild: Integer;^begin^  numChild := Random(5) + 1;^  if numChild > availNodes then^' +
+    '    numChild := availNodes;^  Result := numChild;^end;^end.^', RULES, Said);
+  Assert.Contains(Text, 'Min(', Text + Said);
+  Assert.DoesNotContain(Text, 'pAvailNodes', Text + Said);
+  Assert.Contains(Said, 'deferred', 'the run says that the rename waits');
+  Text:= Fixed('', RULES, Said);
+  Assert.Contains(Text, 'pAvailNodes', Text + Said);
+  Assert.DoesNotContain(Text.Replace('pAvailNodes', ''), 'availNodes', True, Text + Said);
+end;
+
+procedure TDLV312PairsTest.TwoRenamesOnOneLine;
+begin
+  var Said: string;
+  var Text: string:= Fixed(Format(SOURCE, ['function P(First, Second: Single): Single;', 'function P(First, Second: TF): TF;^begin^ Result:= First + Second * First;^end;']),
+    'param-name-prefix', Said);
+  Assert.Contains(Text, 'P(pFirst, pSecond: Single)', Said);
+  Assert.Contains(Text, 'P(pFirst, pSecond: TF)', Said);
+  Assert.Contains(Text, 'pFirst + pSecond * pFirst;', Said);
+end;
+
+procedure TDLV312PairsTest.TwoNamesForOneVariable;
+begin
+  var Said: string;
+  var Text: string:= Fixed(Format(SOURCE, ['function P(someValue: Single): Single;', 'function P(someValue: TF): TF;^begin^ Result:= someValue + SOMEVALUE;^end;']),
+    'param-name-prefix,local-var-casing,identifier-case-mismatch', Said);
+  var Prefixed: Integer:= Length(Text.Split(['pSomeValue'])) - 1;
+  Assert.IsTrue((Prefixed = 0) or (Prefixed = 4), Text + Said);
+end;
 initialization
   TDUnitX.RegisterTestFixture(TDLV312PairsTest);
 

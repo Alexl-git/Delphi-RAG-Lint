@@ -1129,6 +1129,7 @@ const
   RANK_NAMES    = 1;
   RANK_SAME     = 2;
   RANK_ALIKE    = 3;
+  RANK_RESULT   = 2;
   RANK_OPERATOR = 4;
   RANK_LISTS    = 8;
 
@@ -1287,13 +1288,20 @@ var
     if AIsTarget and AInAsm and IsAsmWord(ANewName) then NewList.Add(Edit); { the assembler would read the register }
   end;
 
+  { The file as it is on disk. With the defines of a project (every lint run) Src has blanks for directives, include lines and the branches that
+    are not compiled; the offsets are the same. }
+  function WholeText: string;
+  begin
+    Result:= TEncoding.UTF8.GetString(if Length(PF.RawSrc) = Length(Src) then PF.RawSrc else Src);
+  end;
+
   { 2.11 REFACT311: the tree holds one branch of a conditional; the compiler may take another one. A name there that the tree does not
     have is found in the text, comments and strings left out. 2.12 REFACT312: the text of an `asm` block is read in the same way. }
   procedure WalkConditionalText(AMap: TLocalNameMap; AScope: Integer);
   const
     CDirective = '(?:\{|\(\*)\$(IF|IFDEF|IFNDEF|IFOPT|ENDIF|IFEND)\b';
   begin
-    var Text: TArray<string>:= TEncoding.UTF8.GetString(Src).Replace(#13#10, #10).Split([#10]);
+    var Text: TArray<string>:= WholeText.Replace(#13#10, #10).Split([#10]);
     var Code: TArray<string>:= BlankedCode(string.Join(#10, Text)).Split([#10]);
     var LineFrom: TArray<Integer>:= LineStarts;
     var Seen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
@@ -1512,19 +1520,18 @@ var
 
   { How well an implementation answers a heading of the same name; 0 = it does not. The compiler asks for the same names and modifiers in both, so
     these come first: 3 = the types are written alike, 2 = they are the same types, 1 = the names alone, or the implementation repeats none.
-    Behind that the word `operator`, then the type of the result. }
-  function RankOf(const AHeading, ABody: TTSNode): Integer;
+    Behind that the word `operator`, then the type of the result: only operators can differ by nothing else. }
+  function RankOf(const AHeading, AHeader: TTSNode): Integer;
 
-    function IsOperator(const AHeader: TTSNode): Boolean;
+    function IsOperator(const AOf: TTSNode): Boolean;
     begin
-      var NameNode: TTSNode:= AHeader.ChildByField('name');
-      Result:= not NameNode.IsNull and TNameRegEx.IsMatch(TEncoding.UTF8.GetString(Src, AHeader.StartByte, NameNode.StartByte - AHeader.StartByte), '\boperator\b', [roIgnoreCase]);
+      var NameNode: TTSNode:= AOf.ChildByField('name');
+      Result:= not NameNode.IsNull and TNameRegEx.IsMatch(TEncoding.UTF8.GetString(Src, AOf.StartByte, NameNode.StartByte - AOf.StartByte), '\boperator\b', [roIgnoreCase]);
     end;
 
   begin
-    var Header: TTSNode:= ABody.ChildByField('header');
     var Declared: TArray<TArgItem>:= ItemsOf(AHeading);
-    var Own: TArray<TArgItem>:= ItemsOf(Header);
+    var Own: TArray<TArgItem>:= ItemsOf(AHeader);
     var Lists: Integer:= RANK_ALIKE;
     if (Own = nil) and (Declared <> nil) then Lists:= RANK_NAMES
     else if Length(Own) <> Length(Declared) then Exit(0);
@@ -1534,8 +1541,14 @@ var
       Lists:= Min(Lists, RANK_NAMES + TypeRank(Declared[I].TypeText, Own[I].TypeText));
     end;
     Result:= Lists * RANK_LISTS;
-    if IsOperator(AHeading) = IsOperator(Header) then Inc(Result, RANK_OPERATOR);
-    Inc(Result, TypeRank(NStr(AHeading.ChildByField('type')), NStr(Header.ChildByField('type'))));
+    if IsOperator(AHeading) = IsOperator(AHeader) then Inc(Result, RANK_OPERATOR);
+    Inc(Result, if IsOperator(AHeading) then TypeRank(NStr(AHeading.ChildByField('type')), NStr(AHeader.ChildByField('type'))) else RANK_RESULT);
+  end;
+
+  { True for `procedure P(X: Integer); external 'a.dll';`: heading and implementation in one. }
+  function IsExternal(const AHeading: TTSNode): Boolean;
+  begin
+    Result:= TNameRegEx.IsMatch(BlankedCode(NStr(AHeading)), '[;)\s]external\b[^;]*;?\s*\z', [roIgnoreCase]);
   end;
 
   { True for a rank that no other pair of a compiling unit can have. }
@@ -1621,15 +1634,17 @@ var
     Result:= nil;
     AUnsure:= nil;
     var Best: Integer:= 1;
-    for var Head: TTSNode in AFamily.Heads do Best:= Max(Best, RankOf(Head, ABody));
+    var Own: TTSNode:= ABody.ChildByField('header');
+    for var Head: TTSNode in AFamily.Heads do Best:= Max(Best, RankOf(Head, Own));
     for var Head: TTSNode in AFamily.Heads do
-      if RankOf(Head, ABody) = Best then Result:= Result + [Head];
+      if RankOf(Head, Own) = Best then Result:= Result + [Head];
     if IsCertain(Best) then Exit;
     var Free: TArray<TTSNode>:= nil;
     for var Head: TTSNode in Result do
     begin
       var Taken: Boolean:= False;
-      for var Other: TTSNode in AFamily.Bodies do Taken:= Taken or IsOther(Other, ABody) and IsCertain(RankOf(Head, Other));
+      for var Other: TTSNode in AFamily.Bodies do Taken:= Taken or IsOther(Other, ABody) and IsCertain(RankOf(Head, Other.ChildByField('header')));
+      for var Other: TTSNode in AFamily.Heads do Taken:= Taken or IsCertain(RankOf(Head, Other)) and IsExternal(Other);
       if not Taken then Free:= Free + [Head];
     end;
     Result:= Free;
@@ -1769,7 +1784,7 @@ var
       end;
     end;
     if not AInUnit then Exit;
-    var Text: string:= TEncoding.UTF8.GetString(Src);
+    var Text: string:= WholeText;
     var Twin: Integer:= TextTwin(AFamily, Text, True, not ARoutine.IsNull, ARoutine.IsNull or (AHeads <> nil));
     if Twin > 0 then
       Exit(Format('line %d holds another heading or a second implementation of this routine in the other branch of a conditional; it would keep the old name', [Twin]));
@@ -1957,7 +1972,7 @@ begin
       WalkScopes(Map, Scope);
       WalkConditionalText(Map, Scope);
       var Around: TByteSpan:= Map.SpanOf(Scope);
-      WalkIncludes(TEncoding.UTF8.GetString(Src), ExtractFilePath(AFile), TEncoding.UTF8.GetCharCount(Src, 0, Around.AFrom) + 1,
+      WalkIncludes(WholeText, ExtractFilePath(AFile), TEncoding.UTF8.GetCharCount(Src, 0, Around.AFrom) + 1,
         TEncoding.UTF8.GetCharCount(Src, 0, Around.ATo) + 1, 0);
       for var Head: TTSNode in Heads do ScanDeclArgs(Head);
       if not Routine.IsNull then AddDocEdits(Routine.ChildByField('header').ChildByField('args'), NLine(Routine));
