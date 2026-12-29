@@ -240,7 +240,7 @@ begin
       var Res: TJSONValue:= R.ResultOf(1);
       if Res is TJSONObject then
       begin
-        var V: TJSONValue:= TJSONObject(Res).FindValue('capabilities.textDocumentSync');
+        var V: TJSONValue:= TJSONObject(Res).FindValue('capabilities.textDocumentSync.change');
         if V <> nil then
           Sync:= V.Value;
       end;

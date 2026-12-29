@@ -199,6 +199,38 @@ comes from the same fixer as `lint --fix` and reads the live buffer, unsaved tex
 A diagnostic older than the buffer gets no `Fix:` action: every edit must replace text the
 buffer really holds. A risky fix, a fix that needs a newer compiler than the target and
 every other rule stay with `lint --fix`.
+
+The order is fixed (2.13): repairs first, then `Mark as reviewed: <rule>`, then `drag-lint: disable <rule> ...`. The last two hide a
+finding and repair nothing, so an editor that takes the first action never writes a marker when there is a repair. They are never marked
+as preferred, and a request that asks for other kinds (`context.only`, for example `source.fixAll` at a save) does not get them.
+
+## Saves in every editor (textDocumentSync)
+
+`initialize` answers `textDocumentSync` in the long form: `{openClose: true, change: 1, save: {includeText: false}}` (2.13). An editor
+that keeps to the protocol, such as Zed, sends `didSave` only when it is asked to; with the short form (a bare number) the findings there
+stayed as they were at the opening of the file. The text of the save is not asked for: the server reads the saved file.
+
+## Definition of a local name
+
+On a parameter, a local variable, an inline `var` / `const`, a loop variable or an exception variable (`on E: ...`),
+`textDocument/definition` answers one place: its own declaration, in the nearest block that has one (2.13). It is read from the text in the
+editor, so it is right before a save and without an index. A member after a dot, a name inside a `with` that may mean a member, and every
+other name are looked up in the index as before.
+
+## Completion: what comes first
+
+For a word without a dot the names come in this order (2.13), by `sortText`: names of the routine, members of the own class and
+its ancestors, names of the unit, names of the project's other units, public members of the project's other classes, then the same two
+groups of the platform library. Locals of other routines and private or protected members of classes the code does not descend from are not
+offered. One answer holds at most 200 names; when there are more, `isIncomplete` is true and the editor asks again after the next letter.
+
+## Symbol search (workspace/symbol)
+
+The search finds a part of a name (2.13): `rule` finds `TDiscountRule`. Order: the name itself, names that begin with the text,
+names with a word that begins with it, names that contain it; in each group the project before the library, then the shorter name.
+A text of one or two letters finds only names that begin with it. One answer holds at most 100 symbols of the project and 50 of the library;
+parameters and locals are left out. When nothing contains the text, similar names are shown.
+
 ## Reaching it in the IDE
 
 CLI+internal: the plugin starts this process itself, from
