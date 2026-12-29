@@ -387,7 +387,7 @@ begin
         function(pLab: TNrLab; pQ, pTo: string): TDLProcResult
         begin
           Result:= TT4eDcc.GatedRun(TDLPaths.EngineExe, ['rename', '--kind', 'symbol', '--name', pQ, '--to', pTo, '--db',
-            pLab.Db, '--library-db', S.Lib, '--project', pLab.Dproj, '--build-timeout', '600', '--apply', '--no-backup'],
+            pLab.Db, '--library-db', S.Lib, '--project', pLab.Dproj, '--build-timeout', '600', '--build-in-project', '--apply', '--no-backup'],
             S.Fx.Work);
         end;
       var Base: TNrLab:= S.NewLab;

@@ -295,6 +295,7 @@ uses
   , DRagLint.Project.OwnRoots
   , DRagLint.Project.DefineProfile
   , Vcl.Graphics // v0.95 Task 1: clBlack/clRed for DoContrastSelfTest
+  , DRagLint.Refactor.BuildOutputs
   , DRagLint.Refactor.TextEdit
   , DRagLint.Refactor.NamingFix
   , DRagLint.FieldRepo.DfmWrite { TDfmwOutput }
@@ -4123,6 +4124,8 @@ begin
             if ResolveFixerGate('lint --fix', '', AArgs.DbPath, Ed.FilePath, False, UnitProject, UnitMsg) = fgvRefused then
             begin
               Writeln(ErrOutput, UnitMsg);
+              var Missing:= NoProjectFile(AArgs.ProjectPath);
+              if Missing <> '' then Writeln(ErrOutput, 'drag-lint: note: ', Missing);
               Exit(2);
             end;
             if not GateWrite then

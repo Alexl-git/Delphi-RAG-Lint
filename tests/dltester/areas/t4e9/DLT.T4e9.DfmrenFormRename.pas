@@ -139,7 +139,7 @@ begin
     try
       var Lib: string:= Fx.P('lib.sqlite');
       TDLProcess.Run(TDLPaths.EngineExe, ['index', TDLPaths.Repo(FIXTURE + '\vclstub'), '--db', Lib, '--library-db', 'none'], Fx.Work);
-      var Gate: TArray<string>:= ['--project', '', '--rsvars', T4E_RSVARS, '--build-timeout', BUILD_TIMEOUT_S.ToString, '--apply',
+      var Gate: TArray<string>:= ['--project', '', '--rsvars', T4E_RSVARS, '--build-timeout', BUILD_TIMEOUT_S.ToString, '--build-in-project', '--apply',
         '--no-backup'];
 
       var A: TDrCase:= NewCase(Fx, 'a');

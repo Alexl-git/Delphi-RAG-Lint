@@ -112,7 +112,7 @@
     "version": "2.3.0"
   },
   "features/circular-uses-report-cycles-fix-plan.md": {
-    "hash": "8d057f0671500de61c616bc881bac5cb06341ae46029d5d22defd17be8dacbd8",
+    "hash": "67f0a9f9ed8288412dbe5461eb8fa8a49a77839be2856fc0aac91556c0062038",
     "version": "2.11.0"
   },
   "features/class-surface.md": {
@@ -308,7 +308,7 @@
     "version": "2.3.0"
   },
   "features/create-overload.md": {
-    "hash": "f58772373de3f2d3d4194202dcac29f1e4dc7f0ab8c5419fcbe65587ece6737b",
+    "hash": "99562ee2db2dddf7c4b49a7bde6a0b979baa956987cfd4fd0b0593df01ce8535",
     "version": "2.11.0"
   },
   "features/cycle-edge-in-include.md": {
@@ -316,7 +316,7 @@
     "version": "2.9.0"
   },
   "features/cycles-fix.md": {
-    "hash": "5ed2ee16ae7a84038eb2cc22aa9f52e0913156217e2af671fb54b7f29253a960",
+    "hash": "a91985ee783fc9a0ac718b8ddda172ca82a719ec5897370aa42f6f93961a6e43",
     "version": "2.11.0"
   },
   "features/data-clump.md": {
@@ -340,8 +340,8 @@
     "version": "2.10.0"
   },
   "features/datamodule-split.md": {
-    "hash": "5ecb89859c986c933d8dd7335051869e5fd594818f34b288b669fe8c7fa83005",
-    "version": "2.9.0"
+    "hash": "fba4b0c17999b75a303f9c5b0a64809ec80c0e8866fb7c606b9d5cd6719c8457",
+    "version": "2.11.0"
   },
   "features/deps-report.md": {
     "hash": "4264eaa84e3e6b8b498ab6d37d6e74c5fb844432c6caad9108e9cf1985dfed06",
@@ -512,16 +512,16 @@
     "version": "2.10.0"
   },
   "features/extract-interface.md": {
-    "hash": "7dbc20cd9766ba2b63722d338a75879a1f6238bbffb44842e114b0703c545c85",
-    "version": "2.4.0"
+    "hash": "2d01772f9b12cfd9d6dc69becf91d11773984b5ff4878c21c4db9ec642192198",
+    "version": "2.11.0"
   },
   "features/extract-method.md": {
     "hash": "8a1c087ff01777f5da5faa51d047d6e7e50474db23b2019053765094e121a765",
     "version": "2.11.0"
   },
   "features/extract-superclass.md": {
-    "hash": "c2cf959cdd69d84aea11d55edc43296a0c2f35c45132b7c11aafdcaf44d0955c",
-    "version": "2.4.0"
+    "hash": "3cae48fb4331a4777cb85b681b00e1ad58c3a86a18acaf4d184100c60618a2d2",
+    "version": "2.11.0"
   },
   "features/fb-snapshot.md": {
     "hash": "bcad2076a170b31b3723c2e33897aa521099ab45adf1bcbb8c5a9ec4f9d6f54e",
@@ -796,8 +796,8 @@
     "version": "2.9.0"
   },
   "features/json-stdout.md": {
-    "hash": "d37f054a58c4b36d8fe318047439b25d060cab6f6b320494d447dbc20fc011ae",
-    "version": "2.7.0"
+    "hash": "f16bb3aa34cb9ab54ef51e9d6f4f5a6e00ab5ce9161ca28e0063301c50fbf1fb",
+    "version": "2.11.0"
   },
   "features/lazy-init.md": {
     "hash": "d36f6cda9c51178ef9467f12bb53688d7f20eeb422eb7d833c62d31f8e8eb8ff",
@@ -1340,7 +1340,7 @@
     "version": "2.8.0"
   },
   "features/show-as-graph.md": {
-    "hash": "0347c53dcdff89ccd4d69d6007d0d48b576b4bae4e9da9ecfbe6436675f1e677",
+    "hash": "0ac4507a5ce19d0735602e40e27289f5cd04d20d16e39642254d94189de41c08",
     "version": "2.11.0"
   },
   "features/show-completion.md": {
@@ -1608,7 +1608,7 @@
     "version": "2.11.0"
   },
   "features/v1511-cyc-fixes.md": {
-    "hash": "af584072774f3c94564b8b4465ea66a4ba6026080f652360b7a1d27964f62bc9",
+    "hash": "6b6f6559d02f155a07bc88619882ca0672f9a0beffa93bde137cf29df2f9b3d8",
     "version": "2.11.0"
   },
   "features/v1511-ext-fixes.md": {

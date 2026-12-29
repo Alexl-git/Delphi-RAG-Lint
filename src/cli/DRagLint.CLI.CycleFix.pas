@@ -306,6 +306,7 @@ uses
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.FileTime,
+  DRagLint.Refactor.BuildOutputs,  // dl:unit DRagLint.Refactor.BuildOutputs accepted -- the switch --build-in-project and its value belong to the unit that decides where a check build writes
   System.Classes, System.IOUtils, System.JSON, System.DateUtils, System.Hash,
   System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName, System.Diagnostics, System.Math, Winapi.Windows,
   DRagLint.CLI.CycleNamesakes,  // 2.9 W42C: a unit name that fits several indexed files is refused
@@ -1041,7 +1042,7 @@ var
     var M:= TNameRegEx.Match(pErr.Message, '''([^'']+)''');
     if not M.Success then Exit;
     var Leaf:= LeafOf(pView, M.Groups[1].Value);
-    if Leaf = '' then Exit;
+    if (Leaf = '') or SameText(Leaf, ChangeFileExt(ExtractFileName(pPath), '')) then Exit; { a unit never goes into its own uses (F2092) }
     A.FilePath:= pPath;
     A.Section := SectionNameOf(pFile.Lines, pErr.Line - 1);
     A.Leaf    := Leaf;
@@ -1916,7 +1917,9 @@ begin
   Result:= pGate.Baseline.Ok;
   if not (Result or pGate.Baseline.TimedOut) then pGate.F2047Unit:= F2047OnlyUnit(pGate.Baseline.Errors);
   if pGate.F2047Unit <> '' then Exit(True); // A4: each group decides (BaselineGroupRefusals)
-  if pGate.Baseline.TimedOut then
+  if pGate.Baseline.OwnOutput <> '' then
+    ReportGateRefusal(pOpts, pGate, MakeRefusal(CGateOwnOutput, pOpts.Project, pGate.Baseline.OwnOutput, 0))
+  else if pGate.Baseline.TimedOut then
     ReportGateRefusal(pOpts, pGate, MakeRefusal(CKindBuildTimeout, pOpts.Project,
       'the baseline build ' + pGate.Baseline.Errors[0], 0))
   else if not Result then
@@ -2179,6 +2182,7 @@ begin
   if pOpts.NoBackup then Result:= Result + ' --no-backup';
   if pOpts.BuildTimeout <> '' then Result:= Result + ' --build-timeout ' + Quoted(pOpts.BuildTimeout);
   if CycleCtorWide then Result:= Result + ' --ctor-wide';
+  if GBuildInProject then Result:= Result + ' ' + CBuildInProjectFlag;
 end;
 
 // pFile holds the child's stdout and stderr (merged); a stderr note can sit in front of the JSON on the same

@@ -19,7 +19,7 @@
       "type": "cli",
       "verb": "extract-method",
       "example": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> --apply",
-      "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method",
+      "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]] - pull a statement run into a new method",
       "flags": [
         {
           "name": "--apply"
@@ -37,7 +37,7 @@
       "type": "cli",
       "verb": "create-enum-helper",
       "example": "drag-lint create-enum-helper --qname <TEnum> --db <db> --apply",
-      "usage": "drag-lint create-enum-helper --qname <TEnum> --db <db> --apply [--project <X.dproj> | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-backup]",
+      "usage": "drag-lint create-enum-helper --qname <TEnum> --db <db> --apply [--project <X.dproj> | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-backup]",
       "flags": [
         {
           "name": "--apply"
@@ -80,6 +80,6 @@
     "date": "2026-12-28",
     "by": "ENGINE",
     "build": "2.11.0",
-    "surfaceHash": "6244343b7a22335a8ebd277ec834129c478da304d00b1a8678864d124a09cb42"
+    "surfaceHash": "c43ff1f4bd35fce0993a47a8f140c0cb915e20c68b6a557c8bb0826cb86ee5c3"
   }
 }

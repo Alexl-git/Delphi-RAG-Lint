@@ -239,7 +239,7 @@ begin
     if L.StartsWith('main', True) then
       Inc(MainN);
   Chk(pRec, (IndexOfLine(Out1, 'LiHeavy init 1') >= 0) and (IndexOfLine(Out1, 'LiHeavy final') >= 0) and (MainN = 1), Joined1.Replace(#10, ' | '));  // dl:ok duplicate-code@ac80 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
-  var Ap: TC4Res:= R.RunJson(Base + ['--unit', 'LiHeavy', '--apply'], True);
+  var Ap: TC4Res:= R.RunJson(Base + ['--unit', 'LiHeavy', '--build-in-project', '--apply'], True);
   Chk(pRec, (Ap.Code = 0) and TT4e8Refact.IsTrue(Ap.J, 'applied'), 'exit ' + Ap.Code.ToString + '; ' + TT4e8Refact.Str(Ap.J, 'gate.refusal') + ' ' +
     TT4e8Refact.Str(Ap.J, 'gate.detail'));
   var T: string:= TFile.ReadAllText(Heavy, TEncoding.ASCII);
@@ -267,7 +267,7 @@ begin
   R.Reindex(B);
   var Fp: TC4Res:= R.RunJson(Base + ['--unit', 'LiHeavy', '--plan']);
   Chk(pRec, TT4e8Refact.Str(Sec(Fp.J), 'refusal.kind') = 'name-taken', TT4e8Refact.Str(Sec(Fp.J), 'refusal.kind'));
-  var Ap2: TC4Res:= R.RunJson(Base + ['--unit', 'LiLight', '--apply'], True);
+  var Ap2: TC4Res:= R.RunJson(Base + ['--unit', 'LiLight', '--build-in-project', '--apply'], True);
   Chk(pRec, (Ap2.Code = 0) and TT4e8Refact.IsTrue(Ap2.J, 'applied'), TT4e8Refact.Str(Ap2.J, 'gate.refusal') + ' ' + TT4e8Refact.Str(Ap2.J, 'gate.detail'));
   Chk(pRec, string.Join(#10, ProgLines(Prog, [], X)) = Joined1, 'program output after the second apply');  // dl:ok duplicate-code@1981 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   // ---- the second gate
@@ -324,7 +324,7 @@ begin
   TArray.Sort<string>(Names);
   Chk(pRec, string.Join(',', Names) = 'DeferAdd,DeferCount', string.Join(',', Names) + ' ' + TT4e8Refact.Str(Sec(Pd.J), 'refusal.kind'));
   Chk(pRec, TFile.ReadAllText(Src, TEncoding.ASCII) = DOrig, 'the plan changed the unit');
-  var Ap: TC4Res:= R.RunJson(Base + ['--unit', 'LdHeavy', '--apply', '--defer'], True);
+  var Ap: TC4Res:= R.RunJson(Base + ['--unit', 'LdHeavy', '--build-in-project', '--apply', '--defer'], True);
   Chk(pRec, (Ap.Code = 0) and TT4e8Refact.IsTrue(Ap.J, 'applied'), 'exit ' + Ap.Code.ToString + '; ' + TT4e8Refact.Str(Ap.J, 'gate.refusal') + ' ' +
     TT4e8Refact.Str(Ap.J, 'gate.detail') + ' ' + TT4e8Refact.Str(Sec(Ap.J), 'refusal.kind'));
   var Dt: string:= TFile.ReadAllText(Src, TEncoding.ASCII);

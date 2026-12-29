@@ -112,6 +112,7 @@ uses
   , DRagLint.Index.Plan
   , DRagLint.Preprocess.Profile
   , DRagLint.Report.Overview
+  , DRagLint.Refactor.BuildOutputs  // dl:unit DRagLint.Refactor.BuildOutputs accepted -- the switch --build-in-project and its value belong to the unit that decides where a check build writes
   , DRagLint.Report.CyclePlan
   , DRagLint.Charts.AskVerb { RunAskVerbFromCommandLine: the `ask` verb }
   , DRagLint.Ai.Verbs { RunDescribeVerbFromCommandLine / RunAiCredentialVerbFromCommandLine: the `describe` and `ai-credential` verbs }
@@ -1746,6 +1747,7 @@ begin
       Result.CycleRsVars:= ParamStr(i);
     end
     else if A = '--ctor-wide' then SetCycleCtorWide(True) // cycles --plan / --fix: the wider constructor-inversion whitelist; process-wide, default off
+    else if A = '--build-in-project' then GBuildInProject:= True // every command with a check build; process-wide, default off
     else if (A = '--reindex-limit') and (i < ParamCount) then
     begin
       Inc(i);
