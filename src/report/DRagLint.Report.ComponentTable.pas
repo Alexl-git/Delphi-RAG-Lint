@@ -23,6 +23,14 @@ type
     Handler: string;
   end;
 
+  /// <summary>One value of a property and how often it stands in the form files.</summary>
+  TCensusValue = record
+    /// <summary>The value, as TSetProperty.Value.</summary>
+    Text: string;
+    /// <summary>Number of components with it; for a property of collection items the number of items.</summary>
+    Count: Integer;
+  end;
+
   /// <summary>One property of a class.</summary>
   TCensusProp = record
     /// <summary>The property path, as TSetProperty.Path.</summary>
@@ -31,6 +39,15 @@ type
     IsEvent: Boolean;
     /// <summary>Number of component blocks that set it.</summary>
     Components: Integer;
+    /// <summary>The values in the form files, the most frequent first; empty for an event.</summary>
+    Values: TArray<TCensusValue>;
+    /// <summary>Number of components of the class whose form file does not set it; NOT_COUNTED for an event and for a property of collection items.
+    /// A block of a descendant form that only changes an inherited component does not count.</summary>
+    NotSet: Integer;
+    /// <summary>What the property is when the form file does not set it, from the `default` clause; '' = not known.</summary>
+    DefaultText: string;
+    /// <summary>The value of a component without a line can also come from its parent, an action or code (a `stored` clause).</summary>
+    DefaultMayDiffer: Boolean;
     /// <summary>Number of assignments in code.</summary>
     CodeSets: Integer;
     /// <summary>Number of reads in code.</summary>
@@ -59,12 +76,22 @@ type
     Places: TArray<TCensusPlace>;
   end;
 
+const
+  /// <summary>TCensusProp.NotSet when the number has no meaning.</summary>
+  NOT_COUNTED = -1;
+
 /// <summary>Counts the components per class.</summary>
 /// <param name="pForms">The components of the form files.</param>
 /// <param name="pCode">The code side; may be empty.</param>
 /// <param name="pClasses">Only these classes, without case, unit names ignored; empty = all.</param>
 /// <returns>The classes, most components first, then by name. Every class asked for has a row, also one that is not used.</returns>
 function CountComponents(const pForms: TComponentForms; const pCode: TComponentCode; const pClasses: TArray<string>): TArray<TCensusClass>;
+
+/// <summary>The values of a property on one line: `bvNone 20, bvLowered 3; not set: 11 (default bvRaised)`.</summary>
+/// <param name="pProp">The property.</param>
+/// <param name="pMost">The number of values shown; the others are counted.</param>
+/// <returns>The line; '' for an event.</returns>
+function ValuesText(const pProp: TCensusProp; pMost: Integer): string;
 
 implementation
 
@@ -82,12 +109,16 @@ type
     LastForm: Integer;
     Props: TDictionary<string, TCensusProp>;
     PropPlaces: TObjectDictionary<string, TList<TCensusPlace>>;
+    PropValues: TObjectDictionary<string, TDictionary<string, Integer>>;
+    SetHere: TDictionary<string, Integer>; { components that a form declares and that set the property }
     Places: TList<TCensusPlace>;
     constructor Create(const pName: string);
     destructor Destroy; override;
     procedure AddComponent(const pComponent: TFormComponent; const pFilePath: string);
     procedure AddUse(const pUse: TComponentCodeUse);
     function PropFor(const pPath: string; const pPlace: TCensusPlace): TCensusProp;
+    procedure AddValue(const pKey, pValue: string);
+    function ValuesOf(const pKey: string): TArray<TCensusValue>;
     function Finished: TCensusClass;
   end;
 
@@ -98,12 +129,16 @@ begin
   LastForm:= -1;
   Props:= TDictionary<string, TCensusProp>.Create;
   PropPlaces:= TObjectDictionary<string, TList<TCensusPlace>>.Create([doOwnsValues]);
+  PropValues:= TObjectDictionary<string, TDictionary<string, Integer>>.Create([doOwnsValues]);
+  SetHere:= TDictionary<string, Integer>.Create;
   Places:= TList<TCensusPlace>.Create;
 end;
 
 destructor TClassCount.Destroy;
 begin
   Places.Free;
+  SetHere.Free;
+  PropValues.Free;
   PropPlaces.Free;
   Props.Free;
   inherited;
@@ -119,6 +154,42 @@ begin
     PropPlaces.Add(Key, TList<TCensusPlace>.Create);
   end;
   PropPlaces[Key].Add(pPlace);
+end;
+
+procedure TClassCount.AddValue(const pKey, pValue: string);
+begin
+  var Values: TDictionary<string, Integer>;
+  if not PropValues.TryGetValue(pKey, Values) then
+  begin
+    Values:= TDictionary<string, Integer>.Create;
+    PropValues.Add(pKey, Values);
+  end;
+  var Count: Integer;
+  if not Values.TryGetValue(pValue, Count) then
+    Count:= 0;
+  Values.AddOrSetValue(pValue, Count + 1);
+end;
+
+function TClassCount.ValuesOf(const pKey: string): TArray<TCensusValue>;
+begin
+  Result:= nil;
+  var Values: TDictionary<string, Integer>;
+  if not PropValues.TryGetValue(pKey, Values) then
+    Exit;
+  for var Pair in Values do
+  begin
+    var Item: TCensusValue;
+    Item.Text:= Pair.Key;
+    Item.Count:= Pair.Value;
+    Result:= Result + [Item];
+  end;
+  TArray.Sort<TCensusValue>(Result, TComparer<TCensusValue>.Construct(
+    function(const pLeft, pRight: TCensusValue): Integer
+    begin
+      Result:= pRight.Count - pLeft.Count;
+      if Result = 0 then
+        Result:= CompareStr(pLeft.Text, pRight.Text);
+    end));
 end;
 
 procedure TClassCount.AddComponent(const pComponent: TFormComponent; const pFilePath: string);
@@ -142,14 +213,23 @@ begin
   try
     for var Prop in pComponent.Props do
     begin
-      if not Seen.TryAdd(LowerCase(Prop.Path), True) then
+      var Key:= LowerCase(Prop.Path);
+      AddValue(Key, Prop.Value);
+      if not Seen.TryAdd(Key, True) then
         Continue; { the same property of the next collection item }
+      if not pComponent.IsOverride then
+      begin
+        var Declared: Integer;
+        if not SetHere.TryGetValue(Key, Declared) then
+          Declared:= 0;
+        SetHere.AddOrSetValue(Key, Declared + 1);
+      end;
       Place.Line:= Prop.Line;
       Place.Handler:= Prop.Handler;
       var Count:= PropFor(Prop.Path, Place);
       Inc(Count.Components);
       Count.IsEvent:= Count.IsEvent or (Prop.Handler <> '');
-      Props.AddOrSetValue(LowerCase(Prop.Path), Count);
+      Props.AddOrSetValue(Key, Count);
     end;
   finally
     Seen.Free;
@@ -178,6 +258,16 @@ begin
   begin
     var Prop:= Pair.Value;
     Prop.Places:= PropPlaces[Pair.Key].ToArray;
+    Prop.NotSet:= NOT_COUNTED;
+    if not Prop.IsEvent then
+    begin
+      Prop.Values:= ValuesOf(Pair.Key);
+      var Declared: Integer;
+      if not SetHere.TryGetValue(Pair.Key, Declared) then
+        Declared:= 0;
+      if PropertyOfItem(Prop.Path) = Prop.Path then
+        Prop.NotSet:= Row.Components - Declared;
+    end;
     Result.Props:= Result.Props + [Prop];
   end;
   TArray.Sort<TCensusProp>(Result.Props, TComparer<TCensusProp>.Construct(
@@ -252,6 +342,28 @@ begin
       if Result = 0 then
         Result:= CompareText(pLeft.Name, pRight.Name);
     end));
+end;
+
+function ValuesText(const pProp: TCensusProp; pMost: Integer): string;
+begin
+  var Parts: TArray<string>:= nil;
+  if (Length(pProp.Values) > pMost) and (pProp.Values[0].Count = 1) then
+    Parts:= [Format('%d different values', [Length(pProp.Values)])]
+  else
+    for var I:= 0 to High(pProp.Values) do
+      if I < pMost then
+        Parts:= Parts + [Format('%s %d', [pProp.Values[I].Text, pProp.Values[I].Count])]
+      else
+      begin
+        Parts:= Parts + [Format('... %d more value(s)', [Length(pProp.Values) - pMost])];
+        Break;
+      end;
+  Result:= string.Join(', ', Parts);
+  if pProp.NotSet <= 0 then
+    Exit;
+  Result:= Result + (if Result = '' then '' else '; ') + Format('not set: %d', [pProp.NotSet]);
+  if pProp.DefaultText <> '' then
+    Result:= Result + Format(' (default %s%s)', [pProp.DefaultText, if pProp.DefaultMayDiffer then ', or as the parent, an action or code sets it' else '']);
 end;
 
 end.

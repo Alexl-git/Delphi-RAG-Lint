@@ -767,7 +767,7 @@ begin
     Rows.Free;
   end;
   Rows:= FIndex.Query('SELECT UPPER(t.text) AS n, COUNT(*) AS c FROM string_literals t WHERE t.source = ''pas'' ' +
-    'AND t.kind = ''literal'' AND UPPER(t.text) IN (' + InList + ') GROUP BY UPPER(t.text)');
+    'AND t.kind NOT IN (''comment'', ''doc'') AND UPPER(t.text) IN (' + InList + ') GROUP BY UPPER(t.text)');
   try
     for var R: TIndexRow in Rows do FStringCounts.AddOrSetValue(R.S('n'), R.I('c'));
   finally

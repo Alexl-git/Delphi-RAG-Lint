@@ -11,7 +11,7 @@
     "what": "`drag-lint component-report --project <x.dproj>` lists the component classes on the forms: how many components, in how many forms, which properties the form files set and how often, which events are wired, and what the code sets, reads and creates. `--fit <class>` compares the used properties with another class.",
     "when": "Use it before you replace a component or a library, to see how much is really used and what the new class cannot take over.",
     "example": "```text\ndrag-lint component-report --project App.dpr --class TSpeedButton --fit cxButtons.TcxButton\n```\n\nlists the properties and events that the forms and the code of App use on TSpeedButton, and which of them TcxButton does not have. Exit code 1 means that something does not fit.",
-    "flags": "Give `--project` (a .dproj, .dpr or .dpk), `--db <index>` or `--root <folder>`. `--class A,B` limits the classes; `--by-library` and `--by-unit` group them; `--units` lists units of the uses clauses that give no component and no type; `--places` adds every place; `--html --output <file>` writes one page with links to the source; `--json` is for scripts."
+    "flags": "Give `--project` (a .dproj, .dpr or .dpk), `--db <index>` or `--root <folder>`. `--class A,B` limits the classes and shows the values of their properties; `--by-library` and `--by-unit` group them; `--units` lists units of the uses clauses that give no component and no type; `--places` adds every place; `--html --output <file>` writes one page with links to the source; `--json` is for scripts."
   },
   "wikiPage": "component-report",
   "surfaces": [
@@ -48,7 +48,7 @@
         {
           "name": "--class",
           "arg": "<A,B>",
-          "summary": "only these classes, with all their properties."
+          "summary": "only these classes, with all their properties, the values and how many components do not set them."
         },
         {
           "name": "--by-library",
@@ -86,7 +86,7 @@
         }
       ],
       "helpOrder": 142,
-      "help": ["  drag-lint component-report   (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json | --html] [--output <file>]", "                               which components are on the forms: per class the number of components and forms, the properties the form files set and how often,", "                               the events with a handler, what the code sets and reads, and components created only in code (read-only)", "                               Reads text and binary .dfm files; a .dpr needs no .dproj (Delphi 5). In a descendant form a property counts where it is set; blocks that", "                               only change an inherited component are counted apart. The form files need no index; code, unit and library do, and what an index", "                               would have told is listed under `not known`.", "                               --class limits the classes and shows all their properties; --by-library / --by-unit group them; --places adds path:line.", "                               --units lists units of the uses clauses that give a unit no component and no type (a routine, a constant or start-up code may need them).", "                               --fit <class> (with --class) compares each used property and event with that class: not there, not published, an event with other", "                               parameters, or another type. --json has the schema component-report/1; --html is one page, a click on a component opens its form file.", "                               Exit 0 = written (with --fit: all of it fits); 1 = --fit found something that does not fit; 2 = usage, or an index or class not found; 3 = unknown flag."]
+      "help": ["  drag-lint component-report   (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json | --html] [--output <file>]", "                               which components are on the forms: per class the number of components and forms, the properties the form files set and how often,", "                               the events with a handler, what the code sets and reads, and components created only in code (read-only)", "                               Reads text and binary .dfm files; a .dpr needs no .dproj (Delphi 5). In a descendant form a property counts where it is set; blocks that", "                               only change an inherited component are counted apart. The form files need no index; code, unit and library do, and what an index", "                               would have told is listed under `not known`.", "                               --class limits the classes and shows all their properties with their values: BevelOuter 23: bvNone 20, bvLowered 3; not set: 11 (default bvRaised) (2.13); --by-library / --by-unit group them; --places adds path:line.", "                               --units lists units of the uses clauses that give a unit no component and no type (a routine, a constant or start-up code may need them).", "                               --fit <class> (with --class) compares each used property and event with that class: not there, not published, an event with other", "                               parameters, or another type. --json has the schema component-report/1; --html is one page, a click on a component opens its form file.", "                               Exit 0 = written (with --fit: all of it fits); 1 = --fit found something that does not fit; 2 = usage, or an index or class not found; 3 = unknown flag."]
     }
   ],
   "audience": "both",
@@ -110,9 +110,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "by": "ENGINE",
-    "build": "2.11.0",
-    "surfaceHash": "e795ce6101eabb3e97b59839e821ec51e25a67fdfc8a345637cc3312ee50a522"
+    "build": "2.12.0",
+    "surfaceHash": "ea8657a66ace4516cc46440fd2b8dbc50391bf3f1c3fb86aa58d9d0331710421"
   }
 }

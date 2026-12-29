@@ -2978,6 +2978,52 @@
       }
     },
     {
+      "id": "v313-component-names",
+      "title": "Components named in a string",
+      "group": "search-navigation",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.13.0",
+      "summary": "FindComponent and lists of names use a component by its name: usages shows it, no command calls that component unused, and a rule finds names on no form",
+      "intro": "Read this before you remove components from an old form. The compiler does not check a name in a string, so a component that is missing shows up only when the program runs.",
+      "help": {
+        "what": "A component can be used by its name: FindComponent('PageOne'), or a list of names that a loop goes through. usages, find-callers and impact show these strings as `named in a string`. safe-delete refuses such a component, and find-deadcode leaves it out. The lint rule findcomponent-name-not-on-form finds the names for which the form has no component.",
+        "when": "Use it before you delete a component, and switch the rule on when you clean up old forms. A name that is put together when the program runs is not found.",
+        "example": "drag-lint usages --name NameBevel --db App.sqlite",
+        "flags": "--name takes the component. --json has the places in named_in_strings. find-callers --calls-only leaves them out. The rule is off: --enable findcomponent-name-not-on-form adds it to lint-all, --rule runs it alone."
+      },
+      "wikiPage": "component-names",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "usages",
+          "example": "drag-lint usages --name NameBevel --db <db>"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule findcomponent-name-not-on-form"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Does a string of my code name this component?",
+          "command": "drag-lint usages --name <component> --db <db>"
+        },
+        {
+          "ask": "Which names in FindComponent calls are on no form?",
+          "command": "drag-lint lint-all --db <db> --rule findcomponent-name-not-on-form"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-29",
+        "by": "ENGINE",
+        "build": "2.12.0",
+        "surfaceHash": "df61e028ab8248f6143851b755df6814d334da677731426e40ab678227c76bbd"
+      }
+    },
+    {
       "id": "context",
       "title": "context",
       "group": "search-navigation",
@@ -5079,7 +5125,7 @@
             }
           ],
           "helpOrder": 3,
-          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]", "                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone", "                               2.6: a site that takes the routine's address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json \"edge\": \"address\"); the total names their number", "                               2.7: a .dfm event binding (OnClick = Button1Click) is a binding, not a call: marked [event-binding] and counted apart; with --resolved it is listed under \"dfm bindings:\" (--json \"mode\": \"event-binding\", \"confidence\": \"dfm\")", "                               2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--calls-only] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list; no --db / --in / --project: only the index(es) holding a file under the current folder (2.4);", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               A component bound from .dfm files (DataSet = dmMain.qryX) adds \"dfm bindings: N in M .dfm file(s)\" and one row", "                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from", "                               .dfm files -> exit 0 (1.67).", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query find-callers --group <name|x.groupproj|all> (--name <n> | --qname <Q> | --in <file> --line N --col N) [--platform win32|win64] [--config <manifest>] [--calls-only] [--json]", "                               2.8: one answer over the indexes of several projects and the platform library. name = a group of the manifest: \"indexes\": {\"groups\": {\"app\": [\"Client\", \"Server\"]}}; all = every project section", "                               a caller row names every index that holds it; a symbol or caller that several indexes hold counts once; a library routine (RTL, VCL, third party) is answered with its declaration and the callers of every project", "                               --in/--line/--col: the symbol at that place, a call or a declaration; an index that is missing, stale, older than the engine or built without the library is said with its repair, and the answer is marked INCOMPLETE", "                               --json: {group, platform, complete, notice, indexes[], targets[{name, signature, file, line, declaredIn[], callers{total, rows[]}}]}; exit 0 found, 1 not found, 2 no such group or --db given", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
+          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]", "                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone", "                               2.6: a site that takes the routine's address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json \"edge\": \"address\"); the total names their number", "                               2.7: a .dfm event binding (OnClick = Button1Click) is a binding, not a call: marked [event-binding] and counted apart; with --resolved it is listed under \"dfm bindings:\" (--json \"mode\": \"event-binding\", \"confidence\": \"dfm\")", "                               2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--calls-only] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list; no --db / --in / --project: only the index(es) holding a file under the current folder (2.4);", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               A component bound from .dfm files (DataSet = dmMain.qryX) adds \"dfm bindings: N in M .dfm file(s)\" and one row", "                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from", "                               .dfm files -> exit 0 (1.67).", "                               2.13: strings that name the component (FindComponent('Page1'), an array of names) follow as \"named in a string: N\" (JSON kind named-in-string); --calls-only leaves them out.", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query find-callers --group <name|x.groupproj|all> (--name <n> | --qname <Q> | --in <file> --line N --col N) [--platform win32|win64] [--config <manifest>] [--calls-only] [--json]", "                               2.8: one answer over the indexes of several projects and the platform library. name = a group of the manifest: \"indexes\": {\"groups\": {\"app\": [\"Client\", \"Server\"]}}; all = every project section", "                               a caller row names every index that holds it; a symbol or caller that several indexes hold counts once; a library routine (RTL, VCL, third party) is answered with its declaration and the callers of every project", "                               --in/--line/--col: the symbol at that place, a call or a declaration; an index that is missing, stale, older than the engine or built without the library is said with its repair, and the answer is marked INCOMPLETE", "                               --json: {group, platform, complete, notice, indexes[], targets[{name, signature, file, line, declaredIn[], callers{total, rows[]}}]}; exit 0 found, 1 not found, 2 no such group or --db given", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
         },
         {
           "type": "ide-menu",
@@ -5902,7 +5948,7 @@
             }
           ],
           "helpOrder": 5,
-          "help": ["  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]", "                               grouped usage report; backs the IDE Symbol Search dialog's Usages view.", "                               --width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.", "                               --scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).", "                               --limit N keeps the first N rows of each JSON group (declarations included) and adds", "                               \"limit\" and \"totals\" (the full counts); without it nothing is capped.", "                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access). 2.0: a write to a member reached through this one (Edit1.Font.Size := 9 for Edit1 and Font) is a writer tagged [write-through] (JSON access: write-through) and stays a reader.", "                               dfm_bindings (1.67): the .dfm properties whose value names the component -- bare in its own .dfm (DataSet = qryCust), <module>.<name> from any other .dfm (DataSet = dmMain.qryCust), and for a module instance name every <module>.<component> value; scope symbol (a qualified name or a position) keeps only the declared component's .dfm. Text: \"dfm bindings: N\".", "                               --rw (1.67): each declaration block adds \"dfm bindings (N):\" (JSON dfm_bindings[], totals.dfm_bindings).", "                               With no --db, --in <file> finds the unit's project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2."]
+          "help": ["  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]", "                               grouped usage report; backs the IDE Symbol Search dialog's Usages view.", "                               --width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.", "                               --scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).", "                               --limit N keeps the first N rows of each JSON group (declarations included) and adds", "                               \"limit\" and \"totals\" (the full counts); without it nothing is capped.", "                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access). 2.0: a write to a member reached through this one (Edit1.Font.Size := 9 for Edit1 and Font) is a writer tagged [write-through] (JSON access: write-through) and stays a reader.", "                               dfm_bindings (1.67): the .dfm properties whose value names the component -- bare in its own .dfm (DataSet = qryCust), <module>.<name> from any other .dfm (DataSet = dmMain.qryCust), and for a module instance name every <module>.<component> value; scope symbol (a qualified name or a position) keeps only the declared component's .dfm. Text: \"dfm bindings: N\".", "                               --rw (1.67): each declaration block adds \"dfm bindings (N):\" (JSON dfm_bindings[], totals.dfm_bindings).", "                               2.13: a component whose name stands in a string of the code (FindComponent('Page1'), an array of names) adds \"named in a string: N\" with the places (JSON named_in_strings[]).", "                               With no --db, --in <file> finds the unit's project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2."]
         },
         {
           "type": "ide-menu",
@@ -23008,7 +23054,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n882 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n883 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -28063,14 +28109,14 @@
         "what": "`drag-lint font-replace --project <x.dproj> --from \"Arial\" --to \"Segoe UI\"` shows every place that sets the old font, with file, line, old and new value. With `--apply` it writes them: all files or none, with a backup beside each. A binary form stays binary, and each file keeps its encoding and line ends.",
         "when": "Use it after `font-report` has shown a font you do not want any more.",
         "example": "```text\ndrag-lint font-replace --project App.dpr --from \"Arial\" --to \"Segoe UI\"\ndrag-lint font-replace --project App.dpr --from \"Arial\" --to \"Segoe UI\" --apply\n```\n\nThe first command shows the places and writes nothing; the second one writes them. In the DL Console, pick **Project: Replace a font** on the Charts tab to tick the places. In RAD Studio, choose **drag-lint > Reports > Fonts of the project**, select a font and press **Replace this font...**.",
-        "flags": "`--from` and `--to` name the fonts. Sizes stay; `--size-map \"8=9\"` changes them. `--select <file>` changes only the places you chose. `--include-alike` also takes other spellings. `--apply` writes; with `--fail-on-new-visual` it writes nothing when a text that fits today would be cut. `--db` and `--library-db` name the indexes for that check. `--json`, `--preview-json` or `--html` choose another format."
+        "flags": "`--from` and `--to` name the fonts; several `--from` give one plan. `--backup-dir` keeps the backups in a folder of their own. Sizes stay; `--size-map \"8=9\"` changes them. `--select <file>` changes only the places you chose. `--include-alike` also takes other spellings. `--apply` writes; with `--fail-on-new-visual` it writes nothing when a text that fits today would be cut. `--db` and `--library-db` name the indexes for that check. `--json`, `--preview-json` or `--html` choose another format."
       },
       "wikiPage": "font-replace",
       "surfaces": [
         {
           "type": "cli",
           "verb": "font-replace",
-          "usage": "drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]",
+          "usage": "drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" [--from \"<font>\"]... --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply [--backup-dir <folder>]] [--json | --preview-json | --html] [--output <file>]",
           "flags": [
             {
               "name": "--project",
@@ -28085,7 +28131,7 @@
             {
               "name": "--from",
               "arg": "\"<font>\"",
-              "summary": "the font to replace, spelled as in the sources."
+              "summary": "the font to replace, spelled as in the sources; may be given several times: one plan for all of them."
             },
             {
               "name": "--to",
@@ -28125,6 +28171,11 @@
               "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
             },
             {
+              "name": "--backup-dir",
+              "arg": "<folder>",
+              "summary": "with --apply: keep the backups below this folder and not beside the files."
+            },
+            {
               "name": "--json",
               "summary": "print the plan as JSON on stdout instead of the text form, for scripts and agents."
             },
@@ -28143,7 +28194,7 @@
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]", "                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (needs no index)", "                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal", "                               or the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.", "                               Sizes stay as they are. --size-map \"8=9,10=10\" (points, old=new) also changes the size where the old font and that size are set together.", "                               Listed as \"cannot decide\", never changed: a name made at run time, a font copied from another font, the name in any other text.", "                               A constant that is also used for something else is only changed when its id is chosen.", "                               --include-alike also replaces spellings that differ in case or spaces. --select <file> changes exactly the ids in the file; its line", "                               \"# plan <id>\" comes from the preview, and a file that changed since then stops the run.", "                               Warnings are what Windows on this machine proves: a character set or a character the new font lacks, a caption that no longer fits.", "                               With an index of the project (--db, or the one of --project) and a library index every form that takes the font is tried with it: texts that are", "                               cut then and not now are warnings, inherited forms included. --fail-on-new-visual writes nothing (exit 2) when there are some, or when it cannot check.", "                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.", "                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).", "                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,", "                               read-only or cannot be changed safely (each is named); 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
+          "help": ["  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" [--from \"<font>\"]... --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply [--backup-dir <folder>]] [--json | --preview-json | --html] [--output <file>]", "                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (needs no index)", "                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal", "                               or the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.", "                               Sizes stay as they are. --size-map \"8=9,10=10\" (points, old=new) also changes the size where the old font and that size are set together.", "                               Listed as \"cannot decide\", never changed: a name made at run time, a font copied from another font, the name in any other text.", "                               A constant that is also used for something else is only changed when its id is chosen.", "                               --include-alike also replaces spellings that differ in case or spaces. --select <file> changes exactly the ids in the file; its line", "                               \"# plan <id>\" comes from the preview, and a file that changed since then stops the run.", "                               Warnings are what Windows on this machine proves: a character set or a character the new font lacks, a caption that no longer fits.", "                               With an index of the project (--db, or the one of --project) and a library index every form that takes the font is tried with it: texts that are", "                               cut then and not now are warnings, inherited forms included. --fail-on-new-visual writes nothing (exit 2) when there are some, or when it cannot check.", "                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.", "                               2.13: --from more than once replaces several fonts in one plan, with one backup per file. --backup-dir <folder> keeps the backups there, below the folders of the files.", "                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).", "                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,", "                               read-only or cannot be changed safely (each is named); 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
         }
       ],
       "audience": "both",
@@ -28159,10 +28210,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-28",
+        "date": "2026-12-29",
         "by": "ENGINE",
-        "build": "2.11.0",
-        "surfaceHash": "5adc495f272871f4488eceb220032b9ca2fbb96720daa0eb47145356dcdeaa3e"
+        "build": "2.12.0",
+        "surfaceHash": "565710058539204bff9355b74cb1c8e5861dea24badc69be977fe5aa3cecfba6"
       }
     },
     {
@@ -29569,7 +29620,7 @@
       "intro": "Read this when you want to remove dead code without breaking a live caller: safe-delete deletes a symbol only if the index shows zero references to it. Since 1.62 --apply is built with `--project <X.dproj>` and rolled back on a failed build (--no-compile-gate writes unbuilt). Without --apply it is a dry run that writes nothing (--json too). Exit 0 for a preview or a completed delete, 1 when no edit is computed, 2 when the symbol is still referenced (REFUSED), the arguments are incomplete or the --db is missing.",
       "help": {
         "what": "`drag-lint safe-delete --name <QName>` deletes a symbol if and only if the index shows zero references to it. Without `--apply` it is a dry run that writes nothing (`--json` too). With `--apply --project <X.dproj>` it builds the project and rolls the edit back when the build fails. In the IDE: drag-lint > Refactor > Safe Delete Symbol....",
-        "when": "Use it when you want to remove dead code without breaking a live caller; if something still uses the symbol, the verb refuses and lists the users.",
+        "when": "Use it when you want to remove dead code without breaking a live caller; if something still uses the symbol, the verb refuses. Since 2.13 a component of a form goes together with its object of the form file; it is refused when it holds child components, when a property links to it, when another form inherits it, when a string names it, or when the form file is binary.",
         "example": "```text\ndrag-lint safe-delete --name DRagLint.CLI.Common.NoDbResolved --db src\\cli\\_D-RAG\\drag-lint.sqlite\nREFUSED: \"DRagLint.CLI.Common.NoDbResolved\" has 29 reference(s) -- refusing to delete\n```\n\nprints the edit, or the references that block the delete (exit 2, as here). Repeat with `--apply --project App.dproj` to write it through the compile gate. Exit 0 is a preview or a completed delete, 1 when no edit is computed, 2 when the delete is refused.",
         "flags": "`--name <QName>` the symbol; `--apply` writes; `--project <X.dproj>` builds before and after; `--no-compile-gate` writes without building; `--no-backup`; `--preview-json` or `--json`; `--rsvars <bat>` and `--build-timeout <s>` tune the build; `--db` names the index."
       },
@@ -29631,7 +29682,7 @@
             }
           ],
           "helpOrder": 67,
-          "help": ["  drag-lint safe-delete --name <QName> [--json] [--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references"]
+          "help": ["  drag-lint safe-delete --name <QName> [--json] [--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references; a component goes with its object of the form file, or is refused: child components, a link, a form that inherits it, a string that names it (2.13)"]
         },
         {
           "type": "ide-menu",
@@ -29652,10 +29703,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-29",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "b919da268855458b6c6e879bfc89cbd4414e7279fc20b1f6c68e3065044fb477"
+        "build": "2.12.0",
+        "surfaceHash": "e8073cc8dfbc4a6ca96acb1c4ac6382fb6390ad8fb36b23a08aed56dfcf03635"
       }
     },
     {
@@ -32770,7 +32821,7 @@
         "what": "`drag-lint component-report --project <x.dproj>` lists the component classes on the forms: how many components, in how many forms, which properties the form files set and how often, which events are wired, and what the code sets, reads and creates. `--fit <class>` compares the used properties with another class.",
         "when": "Use it before you replace a component or a library, to see how much is really used and what the new class cannot take over.",
         "example": "```text\ndrag-lint component-report --project App.dpr --class TSpeedButton --fit cxButtons.TcxButton\n```\n\nlists the properties and events that the forms and the code of App use on TSpeedButton, and which of them TcxButton does not have. Exit code 1 means that something does not fit.",
-        "flags": "Give `--project` (a .dproj, .dpr or .dpk), `--db <index>` or `--root <folder>`. `--class A,B` limits the classes; `--by-library` and `--by-unit` group them; `--units` lists units of the uses clauses that give no component and no type; `--places` adds every place; `--html --output <file>` writes one page with links to the source; `--json` is for scripts."
+        "flags": "Give `--project` (a .dproj, .dpr or .dpk), `--db <index>` or `--root <folder>`. `--class A,B` limits the classes and shows the values of their properties; `--by-library` and `--by-unit` group them; `--units` lists units of the uses clauses that give no component and no type; `--places` adds every place; `--html --output <file>` writes one page with links to the source; `--json` is for scripts."
       },
       "wikiPage": "component-report",
       "surfaces": [
@@ -32807,7 +32858,7 @@
             {
               "name": "--class",
               "arg": "<A,B>",
-              "summary": "only these classes, with all their properties."
+              "summary": "only these classes, with all their properties, the values and how many components do not set them."
             },
             {
               "name": "--by-library",
@@ -32845,7 +32896,7 @@
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint component-report   (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json | --html] [--output <file>]", "                               which components are on the forms: per class the number of components and forms, the properties the form files set and how often,", "                               the events with a handler, what the code sets and reads, and components created only in code (read-only)", "                               Reads text and binary .dfm files; a .dpr needs no .dproj (Delphi 5). In a descendant form a property counts where it is set; blocks that", "                               only change an inherited component are counted apart. The form files need no index; code, unit and library do, and what an index", "                               would have told is listed under `not known`.", "                               --class limits the classes and shows all their properties; --by-library / --by-unit group them; --places adds path:line.", "                               --units lists units of the uses clauses that give a unit no component and no type (a routine, a constant or start-up code may need them).", "                               --fit <class> (with --class) compares each used property and event with that class: not there, not published, an event with other", "                               parameters, or another type. --json has the schema component-report/1; --html is one page, a click on a component opens its form file.", "                               Exit 0 = written (with --fit: all of it fits); 1 = --fit found something that does not fit; 2 = usage, or an index or class not found; 3 = unknown flag."]
+          "help": ["  drag-lint component-report   (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json | --html] [--output <file>]", "                               which components are on the forms: per class the number of components and forms, the properties the form files set and how often,", "                               the events with a handler, what the code sets and reads, and components created only in code (read-only)", "                               Reads text and binary .dfm files; a .dpr needs no .dproj (Delphi 5). In a descendant form a property counts where it is set; blocks that", "                               only change an inherited component are counted apart. The form files need no index; code, unit and library do, and what an index", "                               would have told is listed under `not known`.", "                               --class limits the classes and shows all their properties with their values: BevelOuter 23: bvNone 20, bvLowered 3; not set: 11 (default bvRaised) (2.13); --by-library / --by-unit group them; --places adds path:line.", "                               --units lists units of the uses clauses that give a unit no component and no type (a routine, a constant or start-up code may need them).", "                               --fit <class> (with --class) compares each used property and event with that class: not there, not published, an event with other", "                               parameters, or another type. --json has the schema component-report/1; --html is one page, a click on a component opens its form file.", "                               Exit 0 = written (with --fit: all of it fits); 1 = --fit found something that does not fit; 2 = usage, or an index or class not found; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -32869,10 +32920,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-28",
+        "date": "2026-12-29",
         "by": "ENGINE",
-        "build": "2.11.0",
-        "surfaceHash": "e795ce6101eabb3e97b59839e821ec51e25a67fdfc8a345637cc3312ee50a522"
+        "build": "2.12.0",
+        "surfaceHash": "ea8657a66ace4516cc46440fd2b8dbc50391bf3f1c3fb86aa58d9d0331710421"
       }
     },
     {
@@ -33911,7 +33962,7 @@
             }
           ],
           "helpOrder": 70,
-          "help": ["  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]"]
+          "help": ["  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]", "                               2.13: a component that a string of the code names is no candidate."]
         }
       ],
       "audience": "both",
@@ -34274,7 +34325,7 @@
             }
           ],
           "helpOrder": 40,
-          "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]", "                               lsp edges (2.2, experimental): the callers of a depth reached ONLY through edges bound from DelphiLSP type facts are counted, [lsp: N] (JSON lsp_callers); --dl-only ignores those edges", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen", "                               A component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,", "                               dfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67).", "  drag-lint impact             --qname <Foo.Bar> --group <name|x.groupproj|all> [--platform win32|win64] [--config <manifest>] [--depth N] [--format text|json]", "                               2.8: one list of levels for the whole group (--all-projects prints one block for each section); a routine that two indexes hold counts once, on its nearest level; the walk also goes through interfaces and form events", "                               --format json with --group: {group, complete, notice, targets[], indexes[], levels[{depth, callers, units, rows[{name, file, line, indexes[]}]}]}; exit 0 something is reached, 1 nothing, 2 no such group or --db given"]
+          "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]", "                               lsp edges (2.2, experimental): the callers of a depth reached ONLY through edges bound from DelphiLSP type facts are counted, [lsp: N] (JSON lsp_callers); --dl-only ignores those edges", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen", "                               A component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,", "                               dfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67).", "                               2.13: the strings that name the component follow as \"named in a string: N\" (JSON named_in_strings).", "  drag-lint impact             --qname <Foo.Bar> --group <name|x.groupproj|all> [--platform win32|win64] [--config <manifest>] [--depth N] [--format text|json]", "                               2.8: one list of levels for the whole group (--all-projects prints one block for each section); a routine that two indexes hold counts once, on its nearest level; the walk also goes through interfaces and form events", "                               --format json with --group: {group, complete, notice, targets[], indexes[], levels[{depth, callers, units, rows[{name, file, line, indexes[]}]}]}; exit 0 something is reached, 1 nothing, 2 no such group or --db given"]
         }
       ],
       "audience": "both",
@@ -54535,6 +54586,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "finalization-after-dependency"
+      },
+      {
+        "id": "rule.findcomponent-name-not-on-form",
+        "title": "findcomponent-name-not-on-form",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "FindComponent gets the name of a component that is not on the form: it returns nil when the program runs; lint-all only (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule findcomponent-name-not-on-form"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "findcomponent-name-not-on-form"
       },
       {
         "id": "rule.firedac-open-execsql-mismatch",

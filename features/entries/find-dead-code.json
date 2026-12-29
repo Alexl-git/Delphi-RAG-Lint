@@ -44,7 +44,7 @@
         }
       ],
       "helpOrder": 70,
-      "help": ["  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]"]
+      "help": ["  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]", "                               2.13: a component that a string of the code names is no candidate."]
     }
   ],
   "audience": "both",
