@@ -50,6 +50,11 @@ begin
   if not A or B then Say('i9') else Say('j1');
 end;
 
+procedure BehindPointer(P: PBoolean);
+begin
+  if not P^ then Say('p1') else Say('p2');
+end;
+
 procedure Directives(A: Boolean);
 begin
   if not A then
@@ -129,6 +134,7 @@ begin
   begin
     HalfNegated(5, A, False);
     HalfNegated(-6, A, True);
+    BehindPointer(@A);
     Directives(A);
     EmptyBranch(A);
     CommentBeforeElse(A);

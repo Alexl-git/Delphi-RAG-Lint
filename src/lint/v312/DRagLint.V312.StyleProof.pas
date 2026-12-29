@@ -214,6 +214,21 @@ begin
   end;
 end;
 
+{ The pointer type of that name, `^` and its target; '' when two declarations differ or there is none. The name can come from a
+  declaration in another unit, so the uses clause of the file cannot choose between them. }
+function PointerNamed(const AProof: TProof; const AType: string): string;
+begin
+  Result:= '';
+  for var St: ISymbolStore in StoresOf(AProof) do
+    for var Alias: TSymbol in St.FindSymbolsByNameOfKinds(LeafOf(AType), [skTypeAlias]) do
+    begin
+      var Target: string:= NormType(Alias.Signature);
+      if SameText(LeafOf(Target), LeafOf(AType)) then Continue;  { it stands for another type of this name, asked itself }
+      if (Result <> '') and not SameText(Result, Target) then Exit('');
+      Result:= Target;
+    end;
+end;
+
 { The type of the value N. False: not known. }
 function TypeOfValue(var AProof: TProof; const AExpr: TTSNode; out AType: string): Boolean;  // dl:ok too-many-exit-points@6bcf -- REVIEWED 2026-12-28 STYLEFIX312: one guard clause per node kind
 var
@@ -237,8 +252,7 @@ begin
   if (N.NodeType = 'exprUnary') and (N.ChildByField('operator').NodeType = 'kHat') then
   begin
     if not TypeOfValue(AProof, N.ChildByField('operand'), AType) then Exit(False);
-    if not AType.StartsWith('^') and (AProof.Store <> nil) then
-      for var Alias: TSymbol in AProof.Store.FindSymbolsByNameOfKinds(LeafOf(AType), [skTypeAlias]) do AType:= NormType(Alias.Signature);
+    if not AType.StartsWith('^') then AType:= PointerNamed(AProof, AType);
     Result:= AType.StartsWith('^');
     AType:= Copy(AType, 2, MaxInt);
     Exit;

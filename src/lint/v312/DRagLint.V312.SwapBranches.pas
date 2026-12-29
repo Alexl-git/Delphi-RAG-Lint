@@ -219,12 +219,14 @@ begin
   FTargets:= FTargets + [AIf];
 end;
 
-function TBranchSwap.WhyNot(const AIf: TTSNode): string;  // dl:ok too-many-exit-points@6cb1 -- REVIEWED 2026-12-28 STYLEFIX312: one guard per shape that stays
+function TBranchSwap.WhyNot(const AIf: TTSNode): string;  // dl:ok too-many-exit-points@9822 -- REVIEWED 2026-12-28 STYLEFIX312: one guard per shape that stays
 var
   Nots: Integer;
 begin
   var Cond: TTSNode:= AIf.ChildByField('condition');
   var Bare: TTSNode:= BehindNots(Cond, Nots);
+  { the tree has `not P^` as `(not P)^`: the operand has no node of its own }
+  if (Nots = 0) and (Cond.NodeType <> 'exprBinary') then Exit('the `not` stands before a pointer access: write `not (P^)` first');
   if Nots = 0 then Exit('the `not` belongs to the left operand only, not to the whole condition');
   if TRegEx.IsMatch(Part(FirstPos(AIf), EndPos(AIf)), RX_DIRECTIVE) then Exit('a compiler directive stands in the statement');
   if TRegEx.IsMatch(Part(FirstPos(Cond), FirstPos(Bare)) + Part(EndPos(Bare), EndPos(Cond)), '//|\{|\(\*') then

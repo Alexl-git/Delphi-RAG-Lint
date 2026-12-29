@@ -37,6 +37,9 @@ type
     /// <summary>The default property of a type of the library is proved from its index; a helper of the library takes it over.</summary>
     [Test]
     procedure LibraryTypeCounts;
+    /// <summary>A pointer type of the same name in a unit that the file does not use never decides what `P^` is.</summary>
+    [Test]
+    procedure PointerTypeOfAStrangerDecidesNothing;
     /// <summary>`rules --json` lists both as fixable, certain at the proved places.</summary>
     [Test]
     procedure RulesListShowsBothFixable;
@@ -152,7 +155,7 @@ begin
   var Work: string:= NewWork(FixtureText(RULE_NEGATED + '~refused.pas'));
   try
     var Log: string:= ApplyFix(Work, RULE_NEGATED);
-    for var Why: string in ['the `not` belongs to the left operand only', 'a compiler directive stands in the statement',
+    for var Why: string in ['the `not` belongs to the left operand only', 'the `not` stands before a pointer access', 'a compiler directive stands in the statement',
       'the else would belong to the if at the end of the moved branch', 'the then branch is empty', 'the else branch is empty',
       'a comment before the else may belong to either branch', 'the comment behind the last end speaks of the branch',
       'a comment stands between the `not` and its operand'] do
@@ -236,6 +239,33 @@ begin
   var Asked: string:= FixedWith('', '', Log, RULE_NEGATED, ASK_TEXT);
   Assert.Contains(Asked, 'if LibAsk(1) then Writeln(2) else Writeln(1);', False, 'a Boolean of the library: ' + Log);
   Assert.Contains(Asked, 'if LibApi(1) then Writeln(4) else Writeln(3);', False, 'a Boolean of an imported function: ' + Log);
+end;
+
+procedure TStyleFixTest.PointerTypeOfAStrangerDecidesNothing;
+const
+  UNIT_TEXT = 'unit Fixture;'#13#10'interface'#13#10'type'#13#10'  PFlag = ^%s;'#13#10'procedure P(F: PFlag);'#13#10'implementation'#13#10 +
+    'procedure P(F: PFlag);'#13#10'begin'#13#10'  if not (F^) then Writeln(1) else Writeln(2);'#13#10'end;'#13#10'end.'#13#10;
+  STRANGER = 'unit %s;'#13#10'interface'#13#10'type'#13#10'  PFlag = ^Boolean;'#13#10'implementation'#13#10'end.'#13#10;
+
+  { the unit after a fix beside two strangers, one in front of it in the index and one behind it }
+  function FixedFor(const ATarget: string; out ALog: string): string;
+  begin
+    var Work: string:= NewWork(Format(UNIT_TEXT, [ATarget]));
+    var Source: string:= TPath.Combine(Work, 'src');
+    try
+      for var Name: string in ['AStranger', 'ZStranger'] do
+        TFile.WriteAllText(TPath.Combine(Source, Name + '.pas'), Format(STRANGER, [Name]), TEncoding.ASCII);
+      ALog:= ApplyFix(Work, RULE_NEGATED);
+      Result:= TFile.ReadAllText(FixtureIn(Source));
+    finally
+      TDLWorkDir.Drop(Work);
+    end;
+  end;
+
+begin
+  var Log: string;
+  Assert.AreEqual(Format(UNIT_TEXT, ['Variant']), FixedFor('Variant', Log), 'the engine said: ' + Log);
+  Assert.Contains(FixedFor('Boolean', Log), 'if F^ then Writeln(2) else Writeln(1);', False, 'all agree: ' + Log);
 end;
 
 procedure TStyleFixTest.RulesListShowsBothFixable;
