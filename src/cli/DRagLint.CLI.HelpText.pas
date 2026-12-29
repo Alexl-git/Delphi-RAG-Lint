@@ -547,7 +547,7 @@ begin
   Writeln('       further options:');
   Writeln('       --name <TypeName>   the type, when it is not given as the first argument.');
   Writeln('  drag-lint find-unit --name <Symbol> --in <file> [--json] [--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]  - add the declaring unit to uses');
-  Writeln('  drag-lint safe-delete --name <QName> [--json] [--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references; a component that a string of the code names is refused (2.13)');
+  Writeln('  drag-lint safe-delete --name <QName> [--json] [--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references; a component goes with its object of the form file, or is refused: child components, a link, a form that inherits it, a string that names it (2.13)');
   Writeln('  drag-lint change-signature --name <QName[/N]> [--line <L>] (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also ' +
     'declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site, a comment the rewrite would lose (comment-in-list), a use in a branch of a conditional that the index did not read (unread-branch).     Limits: a block comment inside a kept argument moves with it, any other comment inside a rewritten parameter or argument list refuses instead of being dropped; a multi-line call is joined onto its first line; an unresolved reference carrying the routine''s name refuses the plan when it could mean the routine. Overloads: /N is the parameter ' +
     'count; two with the same count are told apart by their types, "Unit.TClass.Run(Integer, string)", or by --line, a line of the heading or the body.  A used unit outside the index is searched in the folders of --project and read: it refuses the plan only when it names the routine; one that is found nowhere is printed as "not seen" (JSON notSeen).');
@@ -1058,7 +1058,7 @@ begin
   Writeln('                               Reads text and binary .dfm files; a .dpr needs no .dproj (Delphi 5). In a descendant form a property counts where it is set; blocks that');
   Writeln('                               only change an inherited component are counted apart. The form files need no index; code, unit and library do, and what an index');
   Writeln('                               would have told is listed under `not known`.');
-  Writeln('                               --class limits the classes and shows all their properties; --by-library / --by-unit group them; --places adds path:line.');
+  Writeln('                               --class limits the classes and shows all their properties with their values: BevelOuter 23: bvNone 20, bvLowered 3; not set: 11 (default bvRaised) (2.13); --by-library / --by-unit group them; --places adds path:line.');
   Writeln('                               --units lists units of the uses clauses that give a unit no component and no type (a routine, a constant or start-up code may need them).');
   Writeln('                               --fit <class> (with --class) compares each used property and event with that class: not there, not published, an event with other');
   Writeln('                               parameters, or another type. --json has the schema component-report/1; --html is one page, a click on a component opens its form file.');
@@ -1083,7 +1083,7 @@ begin
   Writeln('                               grouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =');
   Writeln('                               applied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.');
   Writeln('                               Exit 2 also = usage (no mode, --part without a mode or a number, --threshold not 0..1, no --project, no --db / --project, no index); 3 = unknown flag.');
-  Writeln('  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]');
+  Writeln('  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" [--from "<font>"]... --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply [--backup-dir <folder>]] [--json | --preview-json | --html] [--output <file>]');
   Writeln('                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (needs no index)');
   Writeln('                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal');
   Writeln('                               or the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.');
@@ -1096,6 +1096,7 @@ begin
   Writeln('                               With an index of the project (--db, or the one of --project) and a library index every form that takes the font is tried with it: texts that are');
   Writeln('                               cut then and not now are warnings, inherited forms included. --fail-on-new-visual writes nothing (exit 2) when there are some, or when it cannot check.');
   Writeln('                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.');
+  Writeln('                               2.13: --from more than once replaces several fonts in one plan, with one backup per file. --backup-dir <folder> keeps the backups there, below the folders of the files.');
   Writeln('                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).');
   Writeln('                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,');
   Writeln('                               read-only or cannot be changed safely (each is named); 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
@@ -2360,7 +2361,7 @@ begin
   end;
   if pVerb = 'safe-delete' then
   begin
-    Writeln('  drag-lint safe-delete --name <QName> [--json] [--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references; a component that a string of the code names is refused (2.13)');
+    Writeln('  drag-lint safe-delete --name <QName> [--json] [--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references; a component goes with its object of the form file, or is refused: child components, a link, a form that inherits it, a string that names it (2.13)');
     Exit;
   end;
   if pVerb = 'change-signature' then
@@ -3171,7 +3172,7 @@ begin
     Writeln('                               Reads text and binary .dfm files; a .dpr needs no .dproj (Delphi 5). In a descendant form a property counts where it is set; blocks that');
     Writeln('                               only change an inherited component are counted apart. The form files need no index; code, unit and library do, and what an index');
     Writeln('                               would have told is listed under `not known`.');
-    Writeln('                               --class limits the classes and shows all their properties; --by-library / --by-unit group them; --places adds path:line.');
+    Writeln('                               --class limits the classes and shows all their properties with their values: BevelOuter 23: bvNone 20, bvLowered 3; not set: 11 (default bvRaised) (2.13); --by-library / --by-unit group them; --places adds path:line.');
     Writeln('                               --units lists units of the uses clauses that give a unit no component and no type (a routine, a constant or start-up code may need them).');
     Writeln('                               --fit <class> (with --class) compares each used property and event with that class: not there, not published, an event with other');
     Writeln('                               parameters, or another type. --json has the schema component-report/1; --html is one page, a click on a component opens its form file.');
@@ -3180,7 +3181,7 @@ begin
   end;
   if pVerb = 'font-replace' then
   begin
-    Writeln('  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]');
+    Writeln('  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" [--from "<font>"]... --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply [--backup-dir <folder>]] [--json | --preview-json | --html] [--output <file>]');
     Writeln('                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (needs no index)');
     Writeln('                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal');
     Writeln('                               or the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.');
@@ -3193,6 +3194,7 @@ begin
     Writeln('                               With an index of the project (--db, or the one of --project) and a library index every form that takes the font is tried with it: texts that are');
     Writeln('                               cut then and not now are warnings, inherited forms included. --fail-on-new-visual writes nothing (exit 2) when there are some, or when it cannot check.');
     Writeln('                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.');
+    Writeln('                               2.13: --from more than once replaces several fonts in one plan, with one backup per file. --backup-dir <folder> keeps the backups there, below the folders of the files.');
     Writeln('                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).');
     Writeln('                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,');
     Writeln('                               read-only or cannot be changed safely (each is named); 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');

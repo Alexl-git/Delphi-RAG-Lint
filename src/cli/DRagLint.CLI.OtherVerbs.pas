@@ -511,6 +511,7 @@ uses
   , DRagLint.Refactor.Rename
   , DRagLint.Refactor.RenameProof
   , DRagLint.Query.NamedInStrings
+  , DRagLint.Refactor.DeleteComponent
   , DRagLint.Refactor.TextEdit
   , DRagLint.Refactor.MultiProjectRename { a naming fix on a unit several project DBs own (lint --fix) }
   , DRagLint.Refactor.DocStub
@@ -3126,6 +3127,7 @@ begin
   Reason:= NamesakeRefusal(Store, AArgs.Name, Store.FindSymbolsByQualifiedName(AArgs.Name)); { 2.9 WRITEPATH29 }
   if Reason = '' then Reason:= NamedInStringRefusal(Store, AArgs.Name); { 2.13: FindComponent('Name') needs the component }
   if Reason = '' then Edits:= TSafeDeleteRefactoring.Build(Store, AArgs.Name, Reason);
+  if Reason = '' then Reason:= AddFormObject(Store, AArgs.Name, Edits); { 2.13: the object of the form file goes with its field, or nothing goes }
   { 2.1 F01: --preview-json -- the plan WriteFixerEdits would write, or the refusal }
   if AArgs.PreviewJson then
     Exit(if Reason <> '' then EmitRefusedPreview('safe-delete', AArgs.Name, 'safe-delete-refused', Reason)
