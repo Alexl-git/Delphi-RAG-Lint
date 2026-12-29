@@ -3539,7 +3539,7 @@ begin
   InterfaceObject.Add('end.'          );
 end;
 
-procedure TOrmGenerator.GenerateNewServerObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@27ac -- REVIEWED 2026-12-07 (re-hashed L2E: 369 lines after L2C T-12 body reorder; was 2026-11-17) v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output
+procedure TOrmGenerator.GenerateNewServerObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@505d -- REVIEWED 2026-12-07 (370 lines since 2026-12-28, 2.12 NextID; re-hashed L2E: 369 lines after L2C T-12 body reorder; was 2026-11-17) v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output
 var
   SectionCode : TStringList;
   TableId   : string;
