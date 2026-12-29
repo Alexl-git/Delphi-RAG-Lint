@@ -361,6 +361,7 @@ uses
   FireDAC.Stan.Param,
   TreeSitter,
   DRagLint.Core.Encoding, // 1.52 EXTGAPS2: Utf8ByteColToCharCol
+  DRagLint.Refactor.ChangeSignature.Family, // 2.13: LeftOutIncludes
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Refactor.TextEdit,
   DRagLint.Refactor.TypeNames,
@@ -524,6 +525,8 @@ type
     procedure ClassifyNewToken(const pTok: TTok; pDecls: TDeclMap);
     class function HasRefAt(const pTok: TTok; pMap: TRefMap): Boolean; static;
     procedure RefuseDirective(const pTok: TTok; pIsOld: Boolean);
+    procedure RefuseIncluded(const pTok: TTok);
+    procedure CheckLeftOutIncludes;
     procedure ScanFile(pFileId: Int64; const pPath: string);
     procedure ProcessDfmRefs;
     procedure ScanDfmNames(const pPath, pText: string);
@@ -2515,7 +2518,40 @@ begin
       Format('an {$IF} directive asks for the new name "%s" here: the rename could change its answer', [FNew]));
 end;
 
-procedure TProver.ScanFile(pFileId: Int64; const pPath: string);  // dl:ok cyclomatic-complexity@4c42 -- measured 33 (max 30); one dispatch routine over node kinds, a split is a refactor outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+{ 2.13: code in an include file is not rewritten: its text is part of each unit that takes it in, and most of it has no rows. A
+  place that the index binds to another symbol does not matter. }
+procedure TProver.RefuseIncluded(const pTok: TTok);
+begin
+  var Rows: TList<TRefRow>;
+  if FOldRefs.TryGetValue(KeyOf(pTok.FileId, pTok.Line, pTok.ByteCol), Rows) then
+  begin
+    var Others: Boolean:= True;
+    for var R in Rows do Others:= Others and (R.SymbolId > 0) and not FGroup.ContainsKey(R.SymbolId);
+    if Others then Exit;
+  end;
+  Refuse(CRefuseNoRefOccurrence, pTok.Path, pTok.Line, pTok.Col,
+    Format('the include file uses "%s" here; code in an include file is not renamed', [FOld]));
+end;
+
+{ 2.13: the include files that only left-out branches take in are in no row of the index. }
+procedure TProver.CheckLeftOutIncludes;
+begin
+  if FScoped then Exit; { CheckScopeIncludes }
+  var Word: TNameRegEx:= TNameRegEx.Create('(?<!\w)' + TNameRegEx.Escape(FOld) + '(?!\w)', [roIgnoreCase]);
+  for var Taken: TCsPlace in LeftOutIncludes(FConn) do
+  begin
+    var Lines: TArray<string>:= BlankedCode(ReadSourceFileText(Taken.Path).Replace(#13#10, #10)).Split([#10]);
+    for var L: Integer:= 0 to High(Lines) do
+    begin
+      var Hit: TMatch:= Word.Match(Lines[L]);
+      if Hit.Success then
+        Refuse(CRefuseNoRefOccurrence, Taken.Path, L + 1, Hit.Index,
+          Format('an include file that only a branch left out of this build takes in uses "%s" here', [FOld]));
+    end;
+  end;
+end;
+
+procedure TProver.ScanFile(pFileId: Int64; const pPath: string);  // dl:ok cyclomatic-complexity@2a54 -- REVIEWED 2026-12-29 INDEX313: measured 42 (max 30); one dispatch routine over node kinds, a split is a refactor outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
 var
   Text: string;
 begin
@@ -2543,7 +2579,7 @@ begin
     var Line:= 1;
     var LineStart:= 1;
     var DirectiveEnd: Integer:= 0;   { just past the last IF directive met }
-    { An include is read for its IF directives: the check build may not compile the units that hold it again, so it does not tell. }
+    { In an include file only an IF directive is rewritten, code is refused. }
     var OnlyDirectives: Boolean:= not IsSourceFile(pPath);
 
     { Moves the line count over [I, pTo). }
@@ -2595,7 +2631,11 @@ begin
           while (P >= 1) and CharInSet(Text[P], [' ', #9, #13, #10]) do Dec(P);
           Tok.Qualified:= (P >= 1) and (Text[P] = '.') and not ((P >= 2) and (Text[P - 1] = '.'));
           var InDirective: Boolean:= Start < DirectiveEnd;
-          if OnlyDirectives and not InDirective then Continue;
+          if OnlyDirectives and not InDirective then
+          begin
+            if IsOld then RefuseIncluded(Tok);
+            Continue;
+          end;
           if InDirective and IsDefineArgument(Text, Start) then Continue;
           if InDirective and not HasRefAt(Tok, if IsOld then FOldRefs else FNewRefs) then RefuseDirective(Tok, IsOld)
           else if IsOld then ClassifyOldToken(Tok, OldDecls)
@@ -2954,6 +2994,7 @@ begin
   FNewRefs:= LoadRefs(FNew);
   CheckNewNameDeclarations;
   CheckForInSites;
+  CheckLeftOutIncludes;
   var Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;

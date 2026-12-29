@@ -121,7 +121,7 @@ uses
   System.Generics.Collections, Winapi.Windows,
   FireDAC.Comp.Client,
   DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate, DRagLint.Refactor.VerbShape, DRagLint.Refactor.Preview,
-  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ExtractInterface.Units, DRagLint.Storage.SQLite;
+  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Refactor.ExtractInterface.Units, DRagLint.Storage.SQLite;
 
 const
   CExitOk      = 0;
@@ -2064,6 +2064,12 @@ begin
     if ImplHead = 0 then
     begin
       Refuse('header-shape', 'the implementation''s header has no end');
+      Exit;
+    end;
+    var Taken: Integer:= FirstIncludeIn(Copy(Src.Text, ImplFrom, ImplTo - ImplFrom));
+    if Taken > 0 then
+    begin
+      Refuse('use-not-interface', Format('line %d takes in an include file: its uses of %s are not proved', [RImplStart + Taken - 1, FPlan.Param]));
       Exit;
     end;
     var Bad:= ForeignUse(Src, ImplHead + 1, ImplTo, FPlan.Param, InterfaceMembers(IfaceId));

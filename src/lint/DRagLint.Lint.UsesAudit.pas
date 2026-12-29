@@ -426,12 +426,10 @@ begin
 end;
 
 { 2.11 CENSUS311: the references carry the lines of the indexed text and the line of implementation is read from the file; after an
-  edit the two do not fit, and an entry the interface needs was called movable. An equal text under a new time is no edit. }
+  edit the two do not fit, and an entry the interface needs was called movable. An equal text under a new time is no edit.
+  2.13: an equal time is no proof of an equal text, the index keeps full seconds and an edit can fall into the second of the index run. }
 function TUsesAuditor.EditedSinceIndexed(AFileId: Int64; const ASourcePath: string): Boolean;
-var
-  Written: Int64;
 begin
-  if TryGetFileMTimeUnix(ASourcePath, Written) and (Written = FStore.GetFileMTime(AFileId)) then Exit(False);
   Result:= not FStore.FileShaMatches(FStore.GetFilePath(AFileId),
     SourceSha256(ASourcePath, SourceStampOf(ASourcePath), TSourcePage.ByteText(TSourceFile.ReadAllBytes(ASourcePath))));
 end;

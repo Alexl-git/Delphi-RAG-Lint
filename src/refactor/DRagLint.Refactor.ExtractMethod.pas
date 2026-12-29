@@ -301,6 +301,7 @@ uses
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Refactor.Rename,
   DRagLint.Refactor.UnitDirectives,
+  DRagLint.Refactor.ChangeSignature.Family,
   System.RegularExpressions,
   System.Classes,
   System.StrUtils,
@@ -1967,6 +1968,43 @@ begin
   end;
 end;
 
+{ 2.13: the include files that the routine takes in. The tree has only the directive, so the text of each is read here: one that names
+  a variable of the selection could set it before, or need it after, the lines that move. A variable that goes in and comes back is safe. }
+function IncludeFault(const ASel: TExtractSelection; AVars: TRoutineVarTable; const ACV: TExtractVars; const ASrc: TBytes; const AFolder: string): string;
+const
+  UNKNOWN = 'the routine takes in the include file %s, and what that text does with its variables is not known';
+begin
+  Result:= '';
+  var FirstByte: Integer:= ByteOfLineStart(ASrc, ASel.StartLine);
+  var LastByte: Integer:= ByteOfLineEnd(ASrc, ASel.EndLine);
+  var ProcByte: Integer:= Integer(ASel.Proc.StartByte);
+  var ProcLine: Integer:= TEncoding.UTF8.GetString(ASrc, 0, ProcByte).CountChar(#10) + 1;
+  var BodyLine: Integer:= TEncoding.UTF8.GetString(ASrc, 0, Integer(RoutineBodyList(ASel.Proc).StartByte)).CountChar(#10) + 1;
+  var Used: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    CollectNames(ASel.Proc, ASrc, FirstByte, LastByte, Used);
+    for var Taken: TPair<Integer, string> in IncludesIn(TEncoding.UTF8.GetString(ASrc, ProcByte, Integer(ASel.Proc.EndByte) - ProcByte)) do
+    begin
+      var Line: Integer:= ProcLine + Taken.Key - 1;
+      if InRange(Line, ASel.StartLine, ASel.EndLine) then Exit(Format('the selection takes in the include file %s', [Taken.Value]));
+      var Path: string:= AFolder + Taken.Value;
+      if (Line < BodyLine) or Taken.Value.Contains('*') or not TFile.Exists(Path) then Exit(Format(UNKNOWN, [Taken.Value]));
+      var Text: string:= ReadSourceFileText(Path);
+      if (FirstIncludeIn(Text) > 0) or TNameRegEx.IsMatch(BlankedCode(Text), '\b(?:var|const)\b', [roIgnoreCase]) then
+        Exit(Format(UNKNOWN, [Taken.Value]));
+      for var Word: TMatch in TNameRegEx.Matches(BlankedCode(Text), '\w+', []) do
+      begin
+        var Name: string:= LowerCase(Word.Value);
+        var Idx: Integer:= AVars.IndexOf(Name);
+        if (Idx >= 0) and Used.ContainsKey(Name) and not (ACV.OutputIsInput and (Idx = ACV.OutputIdx)) then
+          Exit(Format('the include file %s of the routine uses "%s", which the selection uses too', [Taken.Value, AVars.Get(Idx).Display]));
+      end;
+    end;
+  finally
+    Used.Free;
+  end;
+end;
+
 { A type in the heading of the new method that the interface section does not see; '' when there is none. }
 function HeadingFault(const AStore: ISymbolStore; const ADeclClass: TTSNode; AVars: TRoutineVarTable; const ACV: TExtractVars; const ASrc: TBytes): string;
 begin
@@ -2090,6 +2128,7 @@ begin
     var FirstByte: Integer:= ByteOfLineStart(Src, Sel.StartLine);
     var LastByte: Integer:= ByteOfLineEnd(Src, Sel.EndLine);
     ARefuse:= RoutineScopeFault(Sel, DeclClass, Vars, CV, Src);
+    if ARefuse = '' then ARefuse:= IncludeFault(Sel, Vars, CV, Src, ExtractFilePath(AFile));
     if (ARefuse = '') and Sel.IsMethod then ARefuse:= HeadingFault(AStore, DeclClass, Vars, CV, Src);
     if ARefuse <> '' then Exit;
     var ClassWord: string:= '';

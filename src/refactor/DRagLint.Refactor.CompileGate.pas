@@ -223,7 +223,7 @@ type
   TGateRequest = record
     /// <summary>The .dproj to build; its folder holds the backups' recovery.txt.</summary>
     Project: string;
-    /// <summary>win32 / win64 (any case); '' = Win64.</summary>
+    /// <summary>win32 / win64 (any case); '' = the project's own (GatePlatform).</summary>
     Platform: string;
     /// <summary>The verb's name in the progress lines, e.g. 'lint --fix'.</summary>
     Verb: string;
@@ -321,7 +321,7 @@ var
 /// Invoke-Build: a generated `.bat` calls rsvars.bat, changes to the project folder and runs
 /// `msbuild /t:Build /p:Config=Debug /p:Platform=&lt;p&gt; /v:minimal`, output to pLogPath.</summary>
 /// <param name="pProject">The .dproj to build.</param>
-/// <param name="pPlatform">win32 / win64 (any case); '' = Win64.</param>
+/// <param name="pPlatform">win32 / win64 (any case); '' = the project's own (GatePlatform).</param>
 /// <param name="pLogPath">The build log; the `.bat` is written next to it (same name, .bat).
 /// Its folder is created; neither file is in the project.</param>
 /// <param name="pWhat">The step the progress names, e.g. 'baseline build'.</param>
@@ -1160,7 +1160,8 @@ begin
   System.SysUtils.DeleteFile(Log); // a stale log of an earlier run must not be read as this one's; absent = fine
   { DCC_Hints=true (GATE-A): a project that hides hints still shows them here, so the build proof's hints reach the
     log, and build 1 and build 2 report the same kind of messages }
-  var Switches:= Format('/t:Build /p:Config=Debug /p:Platform=%s /p:DCC_Hints=true /v:minimal "%s"', [MsBuildPlatform(pPlatform), Project]);
+  var BuildPlatform:= MsBuildPlatform(GatePlatform(Project, pPlatform));
+  var Switches:= Format('/t:Build /p:Config=Debug /p:Platform=%s /p:DCC_Hints=true /v:minimal "%s"', [BuildPlatform, Project]);
   TStudioEnv.PreferCompiler64(BuildEnvBat);
   var Watch:= TStopwatch.StartNew;
   var Limit:= BuildTimeoutMs(Project);
@@ -1171,7 +1172,7 @@ begin
   end
   else
   begin
-    var Outputs:= OutputsOf(Project, MsBuildPlatform(pPlatform), ExtractFilePath(Log));
+    var Outputs:= OutputsOf(Project, BuildPlatform, ExtractFilePath(Log));
     if Length(Outputs.Fixed) > 0 then
     begin
       Result.OwnOutput:= Format('the build of %s writes to a place of its own that a check cannot move: %s; %s builds as the project says and overwrites it',
@@ -1698,7 +1699,7 @@ end;
 { A file dcc compiles as source, in a single-byte or UTF-8 encoding: a directive at its top is read by dcc. }
 function IsProvable(const pPath: string; const pBytes: TBytes): Boolean;
 begin
-  if not MatchText(ExtractFileExt(pPath), ['.pas', '.dpr', '.dpk']) then Exit(False);
+  if not MatchText(ExtractFileExt(pPath), ['.pas', '.dpr', '.dpk', '.inc']) then Exit(False);
   Result:= not ((Length(pBytes) >= Length(CUtf16LeBom))
             and (CompareMem(@pBytes[0], @CUtf16LeBom[0], Length(CUtf16LeBom)) or CompareMem(@pBytes[0], @CUtf16BeBom[0], Length(CUtf16BeBom))));
 end;
@@ -1788,7 +1789,8 @@ var
     if Outcome.Proof = gpNotCompiled then
     begin
       RollBackAs(CGateNotCompiled, Format('%s builds after the rewrite, but its build did not compile %s, so it proves nothing for ' +
-        'the rewrite (a unit outside the project, or a same-named unit found first on its search path)',
+        'the rewrite (a unit outside the project, or a same-named unit found first on its search path; for an include file: only a ' +
+        'branch left out takes it in, or it stands behind {$HINTS OFF})',
         [ExtractFileName(pReq.Project), string.Join(', ', Outcome.Unproved)]));
       Exit(True);
     end;

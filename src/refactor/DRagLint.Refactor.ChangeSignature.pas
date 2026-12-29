@@ -1294,8 +1294,8 @@ begin
   begin
     var Why:= WhyIn(Place.FileId);
     if Why <> '' then
-      Refuse(csrUnreadBranch, '%s: %s at %s:%d stands in a branch of a conditional that the index did not read; a call there would not be changed (%s)',
-        [FReq.Target, FName, ExtractFileName(Place.Path), Place.Line, Why]);
+      Refuse(csrUnreadBranch, '%s: %s at %s:%d %s; a call there would not be changed (%s)',
+        [FReq.Target, FName, ExtractFileName(Place.Path), Place.Line, Place.Why, Why]);
   end;
 end;
 

@@ -393,6 +393,7 @@ const
   // bounds a pathological (or cyclic) chain.
   MAX_EVAL_DEPTH = 16;
   SYSTEM_UNIT = 'System';
+  SCOPED_ENUM_WORD = 'scopedenums';   { symbols.directives of an enumeration declared under SCOPEDENUMS ON }
   { 2.3 DECLFIX23, 2.6 DECLAREDIF26: names the compiler declares in System that System.pas never spells
     out, so neither its source nor the library DB holds them: IF not Declared(PAnsiChar). Measured with
     dcc32 / dcc64 37.0 (IF Declared per name) against the symbols of the library index. Every compiler
@@ -588,12 +589,14 @@ end;
 
 // 2.6 DECLAREDIF26: a value of an enumeration declared at unit level is named Unit.TEnum.Value in the
 // index and visible as Value: True when pSym is one of the unit pUnit (scoped or unscoped name).
-function IsEnumValueOfUnit(const pSym: TSymbol; const pUnit: string): Boolean;
+// 2.13: a value of a scoped enumeration needs its type in front.
+function IsEnumValueOfUnit(const pStore: ISymbolStore; const pSym: TSymbol; const pUnit: string): Boolean;
 begin
   Result:= False;
   if (pSym.Kind <> skEnumValue) or SameText(pSym.Section, 'implementation') then Exit;
   var UnitName: string:= OwnerName(OwnerName(pSym.QualifiedName));
-  Result:= SameText(UnitName, pUnit) or ((not pUnit.Contains('.')) and EndsText('.' + pUnit, UnitName));
+  Result:= (SameText(UnitName, pUnit) or ((not pUnit.Contains('.')) and EndsText('.' + pUnit, UnitName)))
+    and not ContainsText(pStore.GetSymbolById(pSym.ParentId).Directives, SCOPED_ENUM_WORD);
 end;
 
 // FindSymbolsByNameAnyCase that answers nothing when the DB is busy or locked.
@@ -640,7 +643,7 @@ begin
     if Found then Break;
     for var X: TSymbol in SafeByName(S, AName) do
     begin
-      if IsEnumValueOfUnit(X, AUnit) then
+      if IsEnumValueOfUnit(S, X, AUnit) then
       begin
         Result.Kind:= pnkDeclared;
         Exit;

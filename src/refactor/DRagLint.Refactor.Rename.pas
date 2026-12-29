@@ -2194,19 +2194,25 @@ begin
         var IncBytes: TBytes;
         if not TryReadSourceBytes(Stamp.Path, IncBytes) then { 2.7 LOCK27: unread is not unused }
           Exit(Format('the include file %s cannot be read, so a use of "%s" in it cannot be ruled out.', [Stamp.Path, ShortName]));
-        if IdentOccursIn(TEncoding.UTF8.GetString(EnsureUtf8Bytes(IncBytes, Stamp.Path)), ShortName) then Hits.Add(Stamp.Path);
+        var Lines: TArray<string>:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(IncBytes, Stamp.Path)).Split([#10]);
+        for var L: Integer:= 0 to High(Lines) do
+          if IdentOccursIn(Lines[L], ShortName) then
+          begin
+            Hits.Add(Format('%s:%d', [Stamp.Path, L + 1]));
+            Break;
+          end;
       end;
     // N-06: a uses entry inside an include is a unit_uses row of its HOST with
     // origin_path set -- authoritative even for an .inc the index keeps no files
     // row for (one found by the near-search the closure resolver does not do).
     // Renaming the unit would leave that entry stale.
     for var U in AStore.FindUsersOfUnit(LowerCase(ShortName)) do
-      if U.FromInclude and (Hits.IndexOf(U.OriginPath) < 0) then
+      if U.FromInclude and not string.Join('|', Hits.ToStringArray).ToLower.Contains(LowerCase(U.OriginPath)) then
         Hits.Add(U.OriginPath);
     if Hits.Count = 0 then Exit;
     Hits.Sort;
-    Result:= Format('"%s" is used in include file(s) %s -- the index records no ' +
-      'references inside {$I} included text yet, so those uses ' +
+    Result:= Format('"%s" is used in include file(s) %s -- the index does not ' +
+      'bind every name in {$I} included text, so those uses ' +
       'would be left stale. Rename them by hand together with the declaration.',
       [ShortName, string.Join(', ', Hits.ToStringArray)]);
   finally

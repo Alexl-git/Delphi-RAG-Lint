@@ -65,6 +65,7 @@ Exit code 2, nothing written, with the reason:
 | has an `inherited` call, or a bare `raise` | it means something else, or nothing, in another routine |
 | calls a constructor of the object itself | only a constructor may do that so |
 | has an `{$IFDEF}` without its `{$ENDIF}`, or the reverse | one half of the condition would stay behind |
+| uses a variable that an include file of the routine (`{$I x.inc}`) names too, or takes in the include file itself | that text would see the variable without the change that moved away; a variable that goes in and comes back is safe |
 | stands inside an `{$IFDEF}` | the new routine would stand outside it |
 | needs a value of a type that only the implementation section knows | the heading of a method stands in the interface section |
 | gives back more than one value | only one result is written |

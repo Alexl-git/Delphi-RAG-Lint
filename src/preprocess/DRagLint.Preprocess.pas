@@ -1427,12 +1427,30 @@ begin
         P:= LastDelimiter('.', AName);
         if P > 0 then
         begin
+          var Before: string:= Copy(AName, 1, P - 1);
+          var Dot: Integer:= LastDelimiter('.', Before);
+          { 2.13: Name.Member with a declared name that is no unit: dcc asks for the name only, Declared(TEnum.NoSuchValue) holds too }
+          if (Dot = 0) and Ctx.Scanner.TryGet(Before, D) then Exit(pnkDeclared);
           if Src = nil then Exit(LibraryMissKind(Src, Numeric));
-          Result:= Src.LookupInUnit(Copy(AName, 1, P - 1), Copy(AName, P + 1, MaxInt), AValue);
-          if Result in [pnkUnknown, pnkNoEvidence] then
+          Result:= Src.LookupInUnit(Before, Copy(AName, P + 1, MaxInt), AValue);
+          if Result not in [pnkUnknown, pnkNoEvidence] then Exit;
+          var Miss: TPPNameKind:= LibraryMissKind(if Result = pnkNoEvidence then IPPUnitSource(nil) else Src, Numeric);
+          if Result = pnkUnknown then Exit(Miss); { Before is a unit, and it answered }
+          if Dot = 0 then
           begin
-            Result:= LibraryMissKind(if Result = pnkNoEvidence then IPPUnitSource(nil) else Src, Numeric);
+            for var UnitName: string in Ctx.Scanner.UsedUnits + ['System'] do
+              if Src.LookupInUnit(UnitName, Before, AValue) not in [pnkUnknown, pnkNoEvidence] then
+              begin
+                AValue:= Default(TPPValue);
+                Exit(pnkDeclared);
+              end;
+            Exit(Miss);
           end;
+          { Unit.TEnum.Value: here the member counts. One that nobody listed (a class member) is not known. }
+          Result:= Src.LookupInUnit(Copy(Before, 1, Dot - 1), Copy(AName, Dot + 1, MaxInt), AValue);
+          if Result in [pnkUnknown, pnkNoEvidence] then
+            Result:= if Src.LookupInUnit(Copy(Before, 1, Dot - 1), Copy(Before, Dot + 1, MaxInt), AValue) in [pnkUnknown, pnkNoEvidence] then Miss
+              else pnkNoEvidence;
           Exit;
         end;
         if Ctx.Scanner.TryGet(AName, D) then

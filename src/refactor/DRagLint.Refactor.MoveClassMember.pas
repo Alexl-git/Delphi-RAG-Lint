@@ -71,7 +71,7 @@ uses
   System.SysUtils, System.Classes, System.StrUtils, System.IOUtils, System.Math, System.RegularExpressions, DRagLint.Core.DelphiName,
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
-  DRagLint.Refactor.TextEdit, DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite, DRagLint.Sql.WideBind;
+  DRagLint.Refactor.TextEdit, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite, DRagLint.Sql.WideBind;
 
 const
   CModePullUp   = 'pull-up';
@@ -210,6 +210,7 @@ type
     procedure PlanPullUp;
     procedure PlanDelegate;
     procedure CheckRootsAndFresh;
+    procedure CheckUnread;
   public
     constructor Create(const pStore: ISymbolStore; const pReq: TMoveClassMemberRequest);
     destructor Destroy; override;
@@ -1243,6 +1244,19 @@ begin
   AddEdit(FPath, tekReplaceLines, HeaderEnd + 1, FMember.ImplEnd, Text, LineOf(HeaderEnd + 1), 0);
 end;
 
+{ 2.13: what the moved text names is read from the references; text without rows could name what the target does not see. A use of a
+  private member must be read too when the member leaves the place that may see it. }
+procedure TCmPlanner.CheckUnread;
+begin
+  var Unread: string:= UnreadPartOf(FStore, FMember.FileId, FMember.StartLine, FMember.EndLine);
+  if (Unread = '') and IsRoutine then Unread:= UnreadPartOf(FStore, FMember.FileId, FMember.ImplStart, FMember.ImplEnd);
+  if Unread <> '' then Refuse(mmrUnparsedSite, '%s cannot move: %s, and the index does not know what it names', [FReq.Symbol, Unread]);
+  if (FMode = CModeDelegate) or not FNewVis.Contains('private') or not (FCrossUnit or FNewVis.Contains('strict')) then Exit;
+  for var Place: TCsPlace in UnreadUses(FConn, FMember.Name) do
+    if Place.FileId = FMember.FileId then
+      Refuse(mmrVisibility, '%s: %s at %s:%d %s', [FReq.Symbol, FMember.Name, ExtractFileName(Place.Path), Place.Line, Place.Why]);
+end;
+
 procedure TCmPlanner.CheckRootsAndFresh;
 begin
   var Paths: TArray<string>:= [FPath];
@@ -1280,6 +1294,7 @@ begin
   CheckClash;
   CheckSelfUse;
   CheckOrder;
+  CheckUnread;
   CollectNeeds;
   if FMode = CModePullUp then PlanPullUp else PlanDelegate;
   pPlan.Visibility:= FWidened;

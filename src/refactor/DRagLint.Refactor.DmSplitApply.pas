@@ -669,6 +669,16 @@ begin
   var RxEntry: TNameRegEx:= TNameRegEx.Create('(?<![\w.])' + FOrigUnit + '\b(\s+in\s+' + MASK_STRING + '+)?', [roIgnoreCase]);
   for var Path: string in FPaths do
   begin
+    { 2.13: the text of an include file belongs to each unit that takes it in; it is not rewritten }
+    if SameText(ExtractFileExt(Path), '.inc') and TFile.Exists(Path) then
+    begin
+      var Code: string:= BlankedCode(ReadText(Path));
+      var Hit: TMatch:= RxNamesOrig.Match(Code);
+      if Hit.Success then
+        Refuse(DMSPLIT_REFUSE_DYNAMIC_REFERENCE, Path, Copy(Code, 1, Hit.Index).CountChar(#10) + 1, 'an include file names ' + Hit.Value +
+          ': the split does not rewrite it');
+      Continue;
+    end;
     if not MatchText(ExtractFileExt(Path), ['.pas', '.dpr']) or SameText(Path, FUnitPath) or not TFile.Exists(Path) then Continue;
     if NamesModuleInUtf16(Path) then
     begin
