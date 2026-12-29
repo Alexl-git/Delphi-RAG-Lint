@@ -82,12 +82,12 @@ const
   RSVARS = STUDIO_RSVARS;
   BUILD_TIMEOUT_MS = 600000;
   NOTE_MAX = 600;
-  SRC_DIRS: array[0..43] of string = (
+  SRC_DIRS: array[0..44] of string = (
     'ai', 'analysis', 'charts', 'cli', 'config', 'context', 'core', 'diagnostics', 'doc', 'forms', 'index',
     'lint', 'lsp', 'mcp', 'output', 'parser', 'pipemod', 'preprocess', 'project', 'query', 'refactor',
     'report', 'resolver', 'site', 'sql', 'storage', 'workspace', 'lint\fixers', 'lint\v151', 'lint\v152',
     'lint\v154', 'lint\v156', 'lint\v163', 'lint\v164', 'lint\v165', 'lint\v166', 'lint\v167', 'lint\v168',
-    'lint\v169', 'lint\v171', 'lint\v200', 'lint\v210', 'lint\v220', 'lint\v280');
+    'lint\v169', 'lint\v171', 'lint\v200', 'lint\v210', 'lint\v220', 'lint\v280', 'lint\v312');
   COMPANIONS: array[0..3] of string = ('sqlite3.dll', 'tree-sitter.dll', 'tree-sitter-delphi13.dll', 'tree-sitter-dfm.dll');
 
 constructor TDLHbDriver.Create(const pWork, pFolder, pName: string);
