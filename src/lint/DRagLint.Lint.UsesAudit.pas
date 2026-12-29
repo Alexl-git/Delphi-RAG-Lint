@@ -433,7 +433,7 @@ var
 begin
   if TryGetFileMTimeUnix(ASourcePath, Written) and (Written = FStore.GetFileMTime(AFileId)) then Exit(False);
   Result:= not FStore.FileShaMatches(FStore.GetFilePath(AFileId),
-    SourceSha256(ASourcePath, SourceStampOf(ASourcePath), TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(ASourcePath))));
+    SourceSha256(ASourcePath, SourceStampOf(ASourcePath), TSourcePage.ByteText(TSourceFile.ReadAllBytes(ASourcePath))));
 end;
 
 function TUsesAuditor.Audit(AFileId: Int64; const AFallbackPath: string): TArray<TUsesAuditRow>;

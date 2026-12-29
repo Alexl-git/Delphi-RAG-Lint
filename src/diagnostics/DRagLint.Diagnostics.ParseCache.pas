@@ -414,7 +414,7 @@ const
   DIRECTIVE_RE = '\{\$(IF|IFDEF|IFNDEF|IFOPT|ENDIF|IFEND)\b';
 begin
   Result:= 0;
-  for var M: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(ARaw, AFrom, ATo - AFrom), DIRECTIVE_RE, [roIgnoreCase]) do
+  for var M: TMatch in TRegEx.Matches(TSourcePage.ByteText(ARaw, AFrom, ATo - AFrom), DIRECTIVE_RE, [roIgnoreCase]) do
     if MatchText(M.Groups[1].Value, ['ENDIF', 'IFEND']) then Dec(Result)
     else Inc(Result);
 end;
@@ -489,7 +489,7 @@ begin
       GMap.Add(Key, PF);
       Exit(PF);
     end;
-    PF.RawSrc:= EnsureUtf8Bytes(LBytes);
+    PF.RawSrc:= EnsureUtf8Bytes(LBytes, AFile);
     PF.Src   := PF.RawSrc;
     PF.LineStarts:= LineStartsIfNonAscii(PF.RawSrc);
     { THE LINT WALK NOW PREPROCESSES, and before this it never did -- not "with
@@ -573,7 +573,7 @@ begin
   var Ctx: TBytes;
   if (FIncCtx <> nil) and (AFile <> '') and FIncCtx.TryGetValue(LowerCase(TPath.GetFullPath(AFile)), Ctx) then
   begin
-    Ctx:= NormalizeLoneCR(EnsureUtf8Bytes(Ctx));
+    Ctx:= NormalizeLoneCR(EnsureUtf8Bytes(Ctx, AFile));
     if Length(Ctx) = Length(Result) then Exit(Ctx);
   end;
   try
@@ -645,7 +645,7 @@ begin
     PpOpts.IncludeMode:= 'defines-only';
     PpOpts.BaseDir    := TPath.GetDirectoryName(AHostFile);
     PpOpts.SearchPaths:= ASearchPaths;
-    Preprocess(NormalizeLoneCR(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AHostFile))), PpOpts, Result);
+    Preprocess(NormalizeLoneCR(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AHostFile), AHostFile)), PpOpts, Result);
   except
     on E: Exception do Result:= nil;
   end;
@@ -662,7 +662,7 @@ begin
     PpOpts.Profile    := ProfileFor(AFile);
     PpOpts.IncludeMode:= 'defines-only';
     PpOpts.BaseDir    := TPath.GetDirectoryName(AFile);
-    PreprocessReport(NormalizeLoneCR(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFile))), PpOpts, Report);
+    PreprocessReport(NormalizeLoneCR(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFile), AFile)), PpOpts, Report);
     Result:= Report.Unresolved;
   except // fail-open by contract: an unreadable file reports no directive
     on E: Exception do Result:= nil;

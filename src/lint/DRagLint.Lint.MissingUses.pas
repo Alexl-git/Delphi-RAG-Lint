@@ -443,7 +443,7 @@ begin
     if ExtractFileExt(Path) = '' then Path:= Path + '.pas';
     if not TPath.IsPathRooted(Path) then Path:= TPath.Combine(ExtractFilePath(AFile), Path);
     if not TFile.Exists(Path) then Exit(False);
-    Note(TSourceFile.ReadAllText(Path, TEncoding.ANSI));
+    Note(TSourceFile.ReadAllText(Path, TSourcePage.Machine));
   end;
 end;
 

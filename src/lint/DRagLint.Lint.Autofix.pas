@@ -2421,7 +2421,7 @@ begin
   { the name's own column on that line when it is there, else the line start }
   B:= LineAt;
   while (B < Length(PF.Src)) and (PF.Src[B] <> LF) do Inc(B);
-  Txt:= TEncoding.ANSI.GetString(PF.Src, LineAt, B - LineAt);
+  Txt:= TSourcePage.ByteText(PF.Src, LineAt, B - LineAt);
   Col:= TRegEx.Match(Txt, '\b' + TRegEx.Escape(AName) + '\b', [roIgnoreCase]).Index;
   if Col < 1 then Col:= 1;
   if not DeclaredTypeAt(PF.Tree.RootNode, PF.Src, UInt32(LineAt + Col - 1), AName, Result) then Result:= '';

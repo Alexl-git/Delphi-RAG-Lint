@@ -187,7 +187,7 @@ begin
   Result:= '';
   if not TFile.Exists(APath) then Exit;
   try
-    Result:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(APath)));
+    Result:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(APath), APath));
   except
     on E: EStreamError do Result:= '';     { a file another program holds open proves nothing }
     on E: EInOutError do Result:= '';

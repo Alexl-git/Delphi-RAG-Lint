@@ -74,6 +74,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Collections
@@ -154,7 +155,7 @@ begin
   FFileId  := AFileId;
   FFindings:= TList<TLintFinding>.Create;
   FParentOf:= TDictionary<string, string>.Create;
-  for M in TRegEx.Matches(TEncoding.ANSI.GetString(ASrc), HERITAGE_PATTERN, [roIgnoreCase]) do
+  for M in TRegEx.Matches(TSourcePage.ByteText(ASrc), HERITAGE_PATTERN, [roIgnoreCase]) do
     FParentOf.AddOrSetValue(LowerCase(M.Groups[1].Value), LowerCase(M.Groups[2].Value));
 end;
 

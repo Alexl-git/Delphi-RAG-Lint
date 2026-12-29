@@ -159,7 +159,7 @@ end;
 /// identifier intact and never raises on a stray byte.
 function UnitText(const U: TPasUnit): string;
 begin
-  Result:= TEncoding.ANSI.GetString(if Length(U.RawSrc) > 0 then U.RawSrc else U.Src);
+  Result:= TSourcePage.ByteText(if Length(U.RawSrc) > 0 then U.RawSrc else U.Src);
 end;
 
 /// One flag per name: True when the project index references that name anywhere. All

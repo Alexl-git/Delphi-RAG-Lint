@@ -499,7 +499,7 @@ begin
   var Path: string := AClass.Store.GetFilePath(AClass.Sym.FileId);
   if FTexts.TryGetValue(Path, Result) then Exit;
   Result := '';
-  if (Path <> '') and FileExists(Path) then Result := CodeOnly(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(Path)));
+  if (Path <> '') and FileExists(Path) then Result := CodeOnly(TSourcePage.ByteText(TSourceFile.ReadAllBytes(Path)));
   FTexts.Add(Path, Result);
 end;
 

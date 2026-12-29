@@ -1767,7 +1767,7 @@ var
   function IsRoutineValue(const AName: string): Boolean;
   begin
     if CodeOnly = '' then
-      CodeOnly:= TRegEx.Replace(TEncoding.ANSI.GetString(PF.RawSrc), '//[^\r\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)|''[^''\r\n]*''', ' ');
+      CodeOnly:= TRegEx.Replace(TSourcePage.ByteText(PF.RawSrc), '//[^\r\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)|''[^''\r\n]*''', ' ');
     { 'X := TFoo.Create;' and 'N := List.Count;' call a routine of another class: with an object before the name, an
       assignment counts for an event only }
     Result:= not SameText(AName, 'Create') and TRegEx.IsMatch(CodeOnly,
@@ -1828,7 +1828,7 @@ var
   { 2.9 GUARDS28: a property of the unit reads or writes through the routine AName }
   function IsAccessor(const AName: string): Boolean;
   begin
-    Result:= TRegEx.IsMatch(TEncoding.ANSI.GetString(PF.Src), '\b(read|write)\s+' + TRegEx.Escape(AName) + '\b', [roIgnoreCase]);
+    Result:= TRegEx.IsMatch(TSourcePage.ByteText(PF.Src), '\b(read|write)\s+' + TRegEx.Escape(AName) + '\b', [roIgnoreCase]);
   end;
 
   procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@100f, cyclomatic-complexity@f69c, cognitive-complexity@2e2c -- REVIEWED 2026-12-27 INT29: now cyclomatic-complexity 49, cognitive-complexity 83, more branches of the same kind, the reason stands; REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: one pass over the parameters of one routine; each branch is one documented exemption (contract method, handler, empty body, var / out); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
@@ -4777,7 +4777,7 @@ var
       record of this unit is judged before, by the calls that can write it: Result := FGate.Count only reads. }
     function StartedByItsMethod(const AName, ADecl: string): Boolean;
     begin
-      var Source: string:= TEncoding.ANSI.GetString(PF.RawSrc);
+      var Source: string:= TSourcePage.ByteText(PF.RawSrc);
       var OwnType: TMatch:= TRegEx.Match(ADecl, ':\s*(\w+)\s*;');
       if OwnType.Success and TRegEx.IsMatch(Source, '^\s*' + OwnType.Groups[1].Value + '\s*=\s*(?:packed\s+)?record\b', [roIgnoreCase, roMultiLine]) then Exit(False);
       var Field : string:= '(?<![\w.])' + TRegEx.Escape(AName) + '\b';
@@ -4814,7 +4814,7 @@ var
       LAttr:= NodeStr(LDecl.PrevNamedSibling);
     if (LAttr <> '') and not TRegEx.IsMatch(LAttr, NO_CONTAINER, [roIgnoreCase]) then Exit(True);
     Result:= False;
-    for var LWrite: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(PF.RawSrc),
+    for var LWrite: TMatch in TRegEx.Matches(TSourcePage.ByteText(PF.RawSrc),
       '^(?:(?!//).)*?(?<![\w.])(' + TRegEx.Escape(AField.NameLower) + ')(?:\s*\[[^\]\r\n]*\])*\s*:=', [roIgnoreCase, roMultiLine]) do
       if not WritesOwnField(LWrite.Groups[1].Index - 1) then Exit(True);
     Result:= StartedByItsMethod(AField.NameLower, NodeStr(LDecl));

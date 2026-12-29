@@ -132,7 +132,7 @@ begin
   except  // reported by TSourceFile; an unreadable file is not a TLB import, False keeps the rule running
     on EInOutError do Exit;   { locked / unreadable: not evidence of a TLB import }
   end;
-  var Head: string:= LowerCase(TEncoding.ANSI.GetString(Buf, 0, Min(Length(Buf), CTlbHeaderBytes)));
+  var Head: string:= LowerCase(TSourcePage.ByteText(Buf, 0, Min(Length(Buf), CTlbHeaderBytes)));
   Result:= Head.Contains('type library') and Head.Contains('generated');
 end;
 
@@ -339,7 +339,7 @@ var
     Text: string;
   begin
     try
-      Text:= TSourceFile.ReadAllText(APath, TEncoding.ANSI);
+      Text:= TSourceFile.ReadAllText(APath, TSourcePage.Machine);
     except   // dl:ok try-except-swallowed@d905 -- REVIEWED 2026-11-24 INT-W2: an unreadable file must keep every suspect silent, never abort the run
       on Exception do
       begin

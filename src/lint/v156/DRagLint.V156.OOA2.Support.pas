@@ -94,16 +94,13 @@ end;
   decoding raised EEncodingError on ORM3 SOFTWID.PAS and the whole OOA2 CheckFile
   was skipped. Fall back to the ANSI code page.
   v162 FP-ORM3C: the fallback names its code page -- Windows-1252, the Delphi
-  default for Western sources -- instead of TEncoding.ANSI, which is the code
+  default for Western sources -- instead of the ANSI page, which is the code
   page of the machine running the lint, so the same file read differently on a
   machine with another system locale.
   Guard: tests\autotest\run_v161_fp_orm3b_ansi.ps1. }
 function ReadSource(const APath: string): string;
-const
-  CLegacySourceCodePage = 1252;
 var
-  Bytes : TBytes;
-  Legacy: TEncoding;
+  Bytes: TBytes;
 begin
   Result:= '';
   if (APath = '') or not TFile.Exists(APath) then Exit;
@@ -111,15 +108,7 @@ begin
   try
     Result:= TEncoding.UTF8.GetString(Bytes);
   except
-    on EEncodingError do
-    begin
-      Legacy:= TEncoding.GetEncoding(CLegacySourceCodePage);
-      try
-        Result:= Legacy.GetString(Bytes);
-      finally
-        Legacy.Free;
-      end;
-    end;
+    on EEncodingError do Result:= TSourcePage.Fallback(APath, spfIndex).GetString(Bytes);
   end;
 end;
 

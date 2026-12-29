@@ -124,6 +124,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Lint.RuleCatalog
   , DRagLint.V151.DFMB.Support
   , DRagLint.V156.DFMR.Support
@@ -172,7 +173,7 @@ begin
   if not WantsGod then Exit;
   var Model: TDfmModel;
   try
-    Model:= TDfmModel.Parse(TEncoding.ANSI.GetString(ReadFormBytes(ACtx.DfmPath)));
+    Model:= TDfmModel.Parse(TSourcePage.ByteText(ReadFormBytes(ACtx.DfmPath)));
   except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-11-27 v156 DFM-R: an unreadable form file keeps the rule silent: no finding beats a false finding
     Exit;
   end;
