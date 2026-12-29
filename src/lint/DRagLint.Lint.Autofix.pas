@@ -507,6 +507,14 @@ function BuildImplUsesEdit(const APath, AUnit: string; ALines: TStrings; out AEd
 /// </remarks>
 function EnsureImplUses(const APath: string; ALines: TStrings; const AUnit: string; out AEdit: TTextEdit): Boolean;
 
+/// <summary>Does an expression end in the call of a routine: `NextThing`, `Other.Find(1)`? Assigned(..) takes no such expression (E2036).</summary>
+/// <param name="APath">The source file, as the index names it.</param>
+/// <param name="ALine">1-based line of the expression; it stands on one line.</param>
+/// <param name="AColumn">1-based column of its first character.</param>
+/// <param name="AText">The expression.</param>
+/// <returns>False too when there is no index, or it does not know the name: only the index tells a function without brackets from a variable.</returns>
+function EndsInCall(const APath: string; ALine, AColumn: Integer; const AText: string): Boolean;
+
 /// <summary>The declared type of AName as seen from line ALine of APath: a
 /// same-routine local, parameter or inline var, or a unit-level var.</summary>
 /// <param name="APath">The source file (parsed through TAstParseCache).</param>
@@ -1469,7 +1477,7 @@ begin
           begin
             var NcLhs: string:= Trim(Copy(Span, 1, NcOpAt - 1));
             var NcRhs: string:= Trim(Copy(Span, NcOpAt + NcOpLen, MaxInt));
-            if SameText(NcRhs, 'nil') and (NcLhs <> '') then
+            if SameText(NcRhs, 'nil') and (NcLhs <> '') and not EndsInCall(F.FilePath, F.StartLine, F.StartCol, NcLhs) then
             begin
               Repl:= 'Assigned(' + NcLhs + ')';
               if NcNeg then Repl:= 'not ' + Repl;
@@ -2268,6 +2276,30 @@ begin
   finally
     Code.Free;
   end;
+end;
+
+function EndsInCall(const APath: string; ALine, AColumn: Integer; const AText: string): Boolean;
+begin
+  Result:= False;
+  if AutofixStore = nil then Exit;
+  var Last: Integer:= Length(AText.TrimRight);
+  if (Last > 0) and (AText[Last] = ')') then
+  begin
+    var Depth: Integer:= 0;
+    repeat
+      if AText[Last] = ')' then Inc(Depth)
+      else if AText[Last] = '(' then Dec(Depth);
+      Dec(Last);
+    until (Depth = 0) or (Last = 0);
+    Last:= Length(Copy(AText, 1, Last).TrimRight);
+  end;
+  var First: Integer:= Last;
+  while (First > 0) and (CharInSet(AText[First], ['A'..'Z', 'a'..'z', '0'..'9', '_'])) do Dec(First);
+  if First = Last then Exit;
+  var Own: TArray<TSymbol>:= AutofixStore.FindSymbolsByFile(APath);
+  if Length(Own) = 0 then Exit;
+  var Target: Int64:= AutofixStore.FindReferenceAt(Own[0].FileId, ALine, AColumn + First).SymbolId;
+  Result:= (Target > 0) and CanBeCallTarget(AutofixStore.GetSymbolById(Target).Kind);
 end;
 
 { Inserts AUnit into the uses clause of the implementation section, as ONE edit; see the declaration. }

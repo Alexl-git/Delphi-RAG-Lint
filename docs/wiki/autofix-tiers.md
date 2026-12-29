@@ -56,6 +56,9 @@ When two certain fixes rewrite the same code, one run writes one of them and the
 `--diff` names, for each possible rename, the command that carries its own proof, for example
 `drag-lint rename --kind symbol --name uA.TBox.Tag --to FTag --plan --db <db>`.
 
+Since 2.12 no fix writes `Assigned(..)` around the call of a function, which does not compile (E2036): `is-always-true` writes `(Next <> nil)`
+there, and `nil-comparison` leaves the line as it is.
+
 ## A fix that needs a unit (2.12)
 `InRange` wants `System.Math`, so the fix also adds the unit to the uses clause of the implementation section, or of the interface section when
 it is needed there. A unit, program or library without any uses clause gets one: below `implementation`, or below the heading of the program.
