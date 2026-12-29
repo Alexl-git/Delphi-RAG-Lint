@@ -87,6 +87,10 @@ type
     /// <returns>True when the project index knows the name and every symbol of that name is an enum value or a constant.</returns>
     /// <remarks>The library index is not asked: a VCL colour is a constant too, but not one that names a project number.</remarks>
     function IsProjectConstant(const AName: string): Boolean;
+    /// <summary>Whether a bare name can only be a value: the project or the library index knows it, and neither knows a type of it.</summary>
+    /// <param name="AName">The name; matched exactly first, then without regard to case.</param>
+    /// <returns>False with no index, for a name that no index knows, and as soon as one type has the name.</returns>
+    function NamesOnlyValues(const AName: string): Boolean;
     /// <summary>Whether a type name is a dynamic array: TArray, TBytes, or a name that stands for one.</summary>
     /// <param name="ALeaf">The type's leaf name, generic arguments allowed (TArray&lt;string&gt;); case-insensitive.</param>
     /// <returns>True only when every type of that name in the project and the library index is an alias that ends in a dynamic
@@ -1756,7 +1760,7 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..46] of string = (
+  KNOWN_PREDICATES: array[0..47] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
@@ -1764,7 +1768,8 @@ const
     'not-enclosing-class-descends?', 'not-declared-var?', 'declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
     'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?', 'not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
     'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-console-program?',
-    'not-dynamic-array?', 'not-in-closure?', 'not-own-field?', 'not-harmless?', 'not-enclosing-text?', 'runtime-length?', 'not-variant?', 'not-boolean?');
+    'not-dynamic-array?', 'not-in-closure?', 'not-own-field?', 'not-harmless?', 'not-enclosing-text?', 'runtime-length?', 'not-variant?', 'not-boolean?',
+    'may-name-type?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -3019,6 +3024,7 @@ type
       function IsMetaclass(const ALeaf: string): Boolean;
       function IsRecord(const ALeaf: string): Boolean;
       function IsProjectConstant(const AName: string): Boolean;
+      function NamesOnlyValues(const AName: string): Boolean;
       function IsDynamicArray(const ALeaf: string): Boolean;
   end;
 
@@ -3147,6 +3153,19 @@ begin
     Result:= S.Kind in [skEnumValue, skConstDecl];
     if not Result then Exit;
   end;
+end;
+
+function TStoreTypeOracle.NamesOnlyValues(const AName: string): Boolean;
+begin
+  Result:= False;
+  OpenLib;
+  for var Store: ISymbolStore in [FStore, FLib] do
+    if Assigned(Store) then
+      for var S: TSymbol in Store.FindSymbolsByExactName(AName) do
+      begin
+        if S.Kind in [skClass, skInterface, skRecord, skEnum, skTypeAlias, skClassRef, skForm] then Exit(False);
+        Result:= True;
+      end;
 end;
 
 { Opens the library index when it was handed over as an opener. }
@@ -3688,14 +3707,15 @@ end;
   index oracle is not asked (it knows types, not whether a name is a constant). Malformed arguments
   pass, like every predicate here. }
 { 2.8 PREC28-B: True when AUse stands in a method of a class of this file that declares AName as a field. Below a with block
-  the name may be a member of the with object, so the answer is no. }
-function IsOwnField(const AUse: TTSNode; const ASource: TBytes; const AName: string): Boolean;
+  the name may be a member of the with object, so the answer is no.
+  AMembers: a property or a method of the class counts too. }
+function IsOwnField(const AUse: TTSNode; const ASource: TBytes; const AName: string; AMembers: Boolean = False): Boolean;
 
   function DeclaredIn(const ANode: TTSNode; const AClass: string): Boolean;
   begin
     Result:= False;
     if ANode.NodeType = 'defProc' then Exit;
-    if ANode.NodeType = 'declField' then
+    if (ANode.NodeType = 'declField') or (AMembers and MatchStr(ANode.NodeType, ['declProp', 'declProc'])) then
     begin
       for var Part: TTSNode in NamedChildrenOf(ANode) do
         if (Part.NodeType = 'identifier') and SameText(NodeText(Part, ASource), AName) then
@@ -3756,6 +3776,52 @@ begin
     Cur:= Cur.Parent;
   end;
   if AInterface and IsOwnField(Node, ASource, Name) then Result:= False;
+end;
+
+{ Does the qualifier AText stand for a unit the file uses, for the file's own unit, or for a type the file declares? A used unit counts by
+  its last names too: `Classes` for System.Classes. }
+function QualifiesType(const AFrom: TTSNode; const ASource: TBytes; const AText: string): Boolean;
+
+  function Holds(const ANode: TTSNode): Boolean;
+  begin
+    if ANode.NodeType = 'defProc' then Exit(False);
+    if ANode.NodeType = 'moduleName' then
+    begin
+      var Name: string:= NodeText(ANode, ASource);
+      Exit(SameText(Name, AText) or EndsText('.' + AText, Name));
+    end;
+    if (ANode.NodeType = 'declType') and SameText(NodeText(ANode.ChildByField('name'), ASource), AText) then Exit(True);
+    for var Kid: TTSNode in NamedChildrenOf(ANode) do
+      if Holds(Kid) then Exit(True);
+    Result:= False;
+  end;
+
+begin
+  var Root: TTSNode:= AFrom;
+  while not Root.Parent.IsNull do
+    Root:= Root.Parent;
+  Result:= Holds(Root);
+end;
+
+{ (#may-name-type? @cap) -- 2.12 EMPTYARGS312. Passes when the expression at @cap can be the name of a type: a plain or generic name that
+  is no variable, parameter, field, property or method of the file and that the oracle does not know as a class reference; a dotted
+  name only behind a used unit or a type of the file. Written for is-not-operator: `X is not C` takes no class reference. Malformed
+  arguments pass, like every predicate here. }
+function EvalMayNameType(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>; ACache: TDeclScopeCache): Boolean;  // dl:ok too-many-exit-points@89d0 -- REVIEWED 2026-12-29 EMPTYARGS312: one guard clause per kind of name
+const
+  OP_CAPTURE = 2; // the operator + one capture
+  CAP_ARG    = 1;
+var
+  Ty: string;
+begin
+  if (Length(AArgs) <> OP_CAPTURE) or not AArgs[CAP_ARG].IsCapture then Exit(True);
+  var Node: TTSNode:= ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex);
+  if Node.IsNull or (Node.NodeType = 'typerefTpl') then Exit(True);
+  if Node.NodeType = 'typerefDot' then Exit(QualifiesType(Node, ASource, NodeText(Node.ChildByField('lhs'), ASource)));
+  if (Node.NodeType <> 'identifier') or not EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache, True) then Exit(False);
+  if IsOwnField(Node, ASource, NodeText(Node, ASource), True) then Exit(False);
+  if OracleTypeOf(Node, ASource, ACache, Ty) and ACache.Oracle.IsMetaclass(Ty) then Exit(False);
+  Result:= not Assigned(ACache.Oracle) or not ACache.Oracle.NamesOnlyValues(NodeText(Node, ASource));
 end;
 
 { Appends to AValues the value text of every `declConst` named AName at or below ANode, '' for a const whose
@@ -4209,7 +4275,7 @@ begin
 end;
 
 // Evaluate one predicate. Returns True if it passes.
-function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@e6bc, cyclomatic-complexity@6819, cognitive-complexity@da59 -- INT29: now too-many-exit-points 39, cyclomatic-complexity 75, cognitive-complexity 102, more branches of the same kind, the reason stands; +1 dispatch line (declared-var?), measured 34 / 69 / 96 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@2d38, cyclomatic-complexity@1aac, cognitive-complexity@5c2c -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 39, cyclomatic-complexity 75, cognitive-complexity 102, more branches of the same kind, the reason stands; REVIEWED 2026-12-25: +1 dispatch line (declared-var?), measured 34 / 69 / 96; REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   ACache: TDeclScopeCache): Boolean;
 const
   { #in? / #not-in? argument positions: (#in? @cap "nodeType" ["nameRegex"]) }
@@ -4326,6 +4392,8 @@ begin
   if Op = PREDICATE_READS_STORAGE then Exit(EvalReadsStorage(AMatch, ASource, AArgs));
   if Op = 'not-declared-var?' then
     Exit(EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache));
+  if Op = 'may-name-type?' then
+    Exit(EvalMayNameType(AMatch, ASource, AArgs, ACache));
   if Op = 'not-dynamic-array?' then
     Exit(EvalNotDynamicArray(AMatch, ASource, AArgs, ACache));
   if Op = 'not-variant?' then

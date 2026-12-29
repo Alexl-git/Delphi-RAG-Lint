@@ -24,6 +24,11 @@ type
     [TestCase('default property, refused', 'explicit-default-property-reference~refused,0')]
     [TestCase('negated condition, layouts', 'negated-condition-with-else~layout,29')]
     [TestCase('negated condition, refused', 'negated-condition-with-else~refused,0')]
+    [TestCase('empty argument list, where the value goes', 'empty-argument-list~targets,13')]
+    [TestCase('is not, names of classes', 'is-not-operator~names,4')]
+    [TestCase('collapsible if, comment over lines', 'collapsible-if~comment,2')]
+    [TestCase('if expression, types of the branches', 'ifthen-to-if-expression~types,6')]
+    [TestCase('parentheses between words', 'redundant-parentheses~words,15')]
     procedure FixGivesTheExpectedText(const pCase: string; pCertain: Integer);
     /// <summary>A place where `X[I]` is another property, or no code, is refused with the reason, also with --fix-rule.</summary>
     [Test]
@@ -40,6 +45,15 @@ type
     /// <summary>A pointer type of the same name in a unit that the file does not use never decides what `P^` is.</summary>
     [Test]
     procedure PointerTypeOfAStrangerDecidesNothing;
+    /// <summary>`()` stays in front of a parameter or a target that can take a method reference, and the output names it.</summary>
+    [Test]
+    procedure EmptyListThatStaysSaysWhy;
+    /// <summary>`not (X is C)` is a finding only where C can be the name of a class, and it says when that is not known.</summary>
+    [Test]
+    procedure ClassReferenceIsNoFinding;
+    /// <summary>Branches whose types do not fit stay two assignments, and the output says why.</summary>
+    [Test]
+    procedure MisfitOfBranchesSaysWhy;
     /// <summary>`rules --json` lists both as fixable, certain at the proved places.</summary>
     [Test]
     procedure RulesListShowsBothFixable;
@@ -62,6 +76,9 @@ const
   AREA = 'v312stylefix';
   RULE_DEFAULT = 'explicit-default-property-reference';
   RULE_NEGATED = 'negated-condition-with-else';
+  RULE_EMPTY = 'empty-argument-list';
+  RULE_IS_NOT = 'is-not-operator';
+  RULE_ARMS = 'ifthen-to-if-expression';
   RUN_TIMEOUT_MS = 60000;
   BUILD_FAILED = 'BUILD FAILED ';
   NO_LIBRARY = 'none';
@@ -267,6 +284,48 @@ begin
   var Log: string;
   Assert.AreEqual(Format(UNIT_TEXT, ['Variant']), FixedFor('Variant', Log), 'the engine said: ' + Log);
   Assert.Contains(FixedFor('Boolean', Log), 'if F^ then Writeln(2) else Writeln(1);', False, 'all agree: ' + Log);
+end;
+
+procedure TStyleFixTest.EmptyListThatStaysSaysWhy;
+begin
+  var Work: string:= NewWork(FixtureText(RULE_EMPTY + '~targets.pas'));
+  try
+    var Log: string:= ApplyFix(Work, RULE_EMPTY);
+    for var Why: string in ['Start can take a method reference (TWork)', 'Take can take a method reference (TWork)',
+      'the type of a parameter of Put is not known (T)', 'P can take a method reference'] do
+      Assert.Contains(Log, RULE_EMPTY + ': possible, not written: ' + Why);
+    { a declaration and a call of another name have no fix at all, so no one is offered }
+    Assert.Contains(Log, 'fix: 13 certain (applied), 7 possible (declined=2, result-may-differ=5)');
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
+end;
+
+procedure TStyleFixTest.ClassReferenceIsNoFinding;
+begin
+  var Work: string:= NewWork(FixtureText(RULE_IS_NOT + '~names.pas'));
+  try
+    { four are fixed, the fifth is a class that no index knows: no fix, also on request }
+    var Log: string:= ApplyFix(Work, RULE_IS_NOT, ['--fix-rule', RULE_IS_NOT]);
+    Assert.Contains(Log, 'fix: 4 certain (applied), 1 possible (declined=1)');
+    Assert.Contains(Log, RULE_IS_NOT + ' not fixed: Exception is not known to be a class');
+    Assert.AreEqual(FixtureText(RULE_IS_NOT + '~names.expected'), TFile.ReadAllText(FixtureIn(TPath.Combine(Work, 'src'))));
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
+end;
+
+procedure TStyleFixTest.MisfitOfBranchesSaysWhy;
+begin
+  var Work: string:= NewWork(FixtureText(RULE_ARMS + '~types.pas'));
+  try
+    var Log: string:= ApplyFix(Work, RULE_ARMS);
+    for var Why: string in ['tcat and pointer', 'variant and number', 'text and variant', 'ivoice and tvoice', 'text and text', 'string and string', 'pnumber and tcat'] do
+      Assert.Contains(Log, RULE_ARMS + ': possible, not written: the branches are not known to fit: ' + Why);
+    Assert.Contains(Log, 'dcc32 can stop with an internal error at the cast Pointer(W) in an if expression');
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
 end;
 
 procedure TStyleFixTest.RulesListShowsBothFixable;

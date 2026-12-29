@@ -283,7 +283,9 @@ uses
   , DRagLint.Lint.QueryRules
   , DRagLint.Lint.Autofix
   , DRagLint.Lint.FixScope
+  , DRagLint.V312.CallTarget
   , DRagLint.V312.StyleProof
+  , DRagLint.V312.TypeFit
   ;
 
 const
@@ -318,11 +320,11 @@ const
   INTEGER_RTL: array[0..5] of string = ('length', 'high', 'low', 'ord', 'pos', 'sizeof');
   STRING_RTL: array[0..5] of string = ('trim', 'uppercase', 'lowercase', 'inttostr', 'copy', 'format');
   { the rules whose rewrite keeps the result for some operand types only }
-  PROVED_PER_SITE: array[0..23] of string = ('nil-comparison', 'redundant-assigned-free', 'ifthen-to-if-expression', 'write-only-local',
+  PROVED_PER_SITE: array[0..24] of string = ('nil-comparison', 'redundant-assigned-free', 'ifthen-to-if-expression', 'write-only-local',
     'nonminimal-bool', 'collapsible-if', 'boolean-assign-if', 'boolean-result-returned-directly', 'manual-inrange', 'boolean-comparison-true',
     'empty-conditional', 'identical-then-else', 'overwrite-before-read', 'dead-store-before-out-arg', 'self-assignment', 'use-last-element',
     'identity-op', 'contains-before-remove', 'deprecated-rtl-function', 'uppercase-compare', 'unused-local',
-    'ifthen-both-branches', 'explicit-default-property-reference', 'negated-condition-with-else');
+    'ifthen-both-branches', 'explicit-default-property-reference', 'negated-condition-with-else', 'empty-argument-list');
   IFTHEN_ARGS = 3;
   RTL_ASSIGNED = 'Assigned';
   RTL_FREE_AND_NIL = 'FreeAndNil';
@@ -1310,7 +1312,7 @@ end;
 
 { `if C then X:= A else X:= B` as one if-expression: the two arms are first brought to one type, which only a Variant, a record with
   operators or an interface (a hidden variable holds it to the end of the routine) can tell }
-function ArmsKeepValue(var AProof: TProof; const AFinding: TLintFinding): Boolean;
+function ArmsKeepValue(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@af08 -- REVIEWED 2026-12-29 EMPTYARGS312: one guard clause per proof that is missing
 var
   N, A, B: TTSNode;
   Ty     : string ;
@@ -1321,8 +1323,9 @@ begin
   B:= FirstStatement(N.ChildByField('else'));
   if A.IsNull or B.IsNull or (A.NodeType <> 'assignment') or (B.NodeType <> 'assignment') then Exit(False);
   if (A.ChildByField('rhs').NodeType = B.ChildByField('rhs').NodeType)
-    and MatchStr(A.ChildByField('rhs').NodeType, ['literalString', 'kTrue', 'kFalse']) then Exit(True);
+    and MatchStr(A.ChildByField('rhs').NodeType, ['kTrue', 'kFalse']) then Exit(True);
   if not ValueType(AProof, A.ChildByField('lhs'), Ty) then Exit(False);
+  if not BranchesFit(AProof, Ty, A.ChildByField('rhs'), B.ChildByField('rhs')) then Exit(False);
   if BaseOf(AProof, Ty) = 'record' then Exit(AProof.UseOf(Ty) = tuPlain);
   Ty:= BaseOf(AProof, Ty);
   Result:= not (MatchStr(Ty, ['', 'interface', BASE_ROUTINE]) or MatchStr(Ty, VARIANT_TYPES));
@@ -1406,7 +1409,7 @@ begin
 end;
 
 { The question of one rule; True when its rewrite is proved to give the same result for every input. }
-function Keeps(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@8e13, cyclomatic-complexity@9f4d -- REVIEWED 2026-12-25 CLAIMS27-B: one line per rule
+function Keeps(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@726b, cyclomatic-complexity@2b62 -- REVIEWED 2026-12-25 CLAIMS27-B: one line per rule
 var
   Id: string ;
   N : TTSNode;
@@ -1417,6 +1420,9 @@ begin
   { svOther: the fixer refuses and says why, also on request }
   if Id = 'explicit-default-property-reference' then Exit(DefaultIndexVerdict(AProof, AFinding) <> svNotProved);
   if Id = 'negated-condition-with-else' then Exit(NegationIsBoolean(AProof, AFinding));
+  { procedure Foo(); has no fix }
+  if Id = 'empty-argument-list' then
+    Exit((not NodeOfFinding(AProof, AFinding, 'declArgs').IsNull) or EmptyListMayGo(AProof, SpanNode(AProof, AFinding, 'exprCall')));
   if Id = 'redundant-assigned-free' then Exit(FreeTestsNil(AProof, AFinding));
   if Id = 'ifthen-to-if-expression' then Exit(ArmsKeepValue(AProof, AFinding));
   if Id = 'write-only-local' then Exit(DeadStoresCannotRaise(AProof, AFinding));
@@ -1522,23 +1528,10 @@ begin
 end;
 
 function ElseFollows(ALines: TStrings; AEndLine, AEndCol: Integer): Boolean;
-var
-  Rest: string ;
-  R   : Integer;
 begin
-  Rest:= Copy(ALines[AEndLine - 1], AEndCol, MaxInt);
-  R   := AEndLine;
-  repeat
-    Rest:= TrimLeft(TRegEx.Replace(Rest, '^\s*(//.*|\{[^}]*\}|\(\*.*?\*\))', ''));  // dl:ok regex-created-in-loop@2eee -- REVIEWED 2026-12-25 CLAIMS27-B: runs per fix, not per line of a project
-    if (Rest = '') and (R < ALines.Count) then
-    begin
-      Rest:= ALines[R];
-      Inc(R);
-    end
-    else if not TRegEx.IsMatch(Rest, '^(//|\{[^}]*\}|\(\*.*?\*\))') then Break;  // dl:ok regex-created-in-loop@8188 -- REVIEWED 2026-12-25 CLAIMS27-B: runs per fix, not per line of a project
-  until (Rest = '') and (R >= ALines.Count);
-  { a comment that ends on a later line: what follows is not known }
-  Result:= TRegEx.IsMatch(Rest, '^(else\b|\{|\(\*)', [roIgnoreCase]);
+  var Rest: string:= Copy(ALines[AEndLine - 1], AEndCol, MaxInt) + #10 + string.Join(#10, ALines.ToStringArray, AEndLine, ALines.Count - AEndLine);
+  { a group that gives nothing back: the word else inside of a comment is none }
+  Result:= TRegEx.IsMatch(Rest, '\A(?>\s+|//[^\n]*|\{[^}]*\}|\(\*.*?\*\))*else\b', [roIgnoreCase, roSingleLine]);
 end;
 
 end.

@@ -1,12 +1,20 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TStyleFixTest.ClassReferenceIsNoFinding
+TStyleFixTest.EmptyListThatStaysSaysWhy
 @TStyleFixTest.FixGivesTheExpectedText
+	.collapsible if, comment over lines
 	.default property, places
 	.default property, refused
+	.empty argument list, where the value goes
+	.if expression, types of the branches
+	.is not, names of classes
 	.negated condition, layouts
 	.negated condition, refused
+	.parentheses between words
 TStyleFixTest.IfThatStaysSaysWhy
 TStyleFixTest.LibraryTypeCounts
+TStyleFixTest.MisfitOfBranchesSaysWhy
 TStyleFixTest.PointerTypeOfAStrangerDecidesNothing
 TStyleFixTest.RulesListShowsBothFixable
 TStyleFixTest.VariantConditionNeedsFixRule
