@@ -880,6 +880,7 @@ type
     FDprUses  : TArray<string>;
     FDprLoaded: Boolean;
     FUnitAliases: TDictionary<string, string>; { 2.13: AliasTarget; nil until asked }
+    FOwnEnumerator: Integer; { 2.13: HasOwnEnumerator: 0 not asked, 1 yes, 2 no }
     { D01: the project's helper rows per lower-cased library type name (type_helpers by name). }
     FLibTypeHelpers: TDictionary<string, TArray<THelperEdge>>;
     { 2.9 RESOLVE29: the helper rows per project type id, asked at every level of a member lookup. }
@@ -2797,6 +2798,9 @@ type
     /// <returns>The unit in lower case; AUnit itself when it is no alias, or when the programs of the index do not all have the
     /// alias with the one target.</returns>
     function AliasTarget(const AUnit: string): string;
+    /// <summary>2.13: whether the index declares a GetEnumerator of its own, of a class or of a helper.</summary>
+    /// <returns>False where no `for .. in` can lead to a routine of the project.</returns>
+    function HasOwnEnumerator: Boolean;
     /// <summary>2.13: the uses entries of a file, each with the unit it means (AliasTarget).</summary>
     /// <param name="AFileId">The file.</param>
     /// <returns>As ISymbolStore.GetUnitUsesForFile, in the same order.</returns>
@@ -22153,6 +22157,17 @@ begin
   FSiteArgCount:= if ArgsKnown then ArgCount else -1;
   FSiteInstance:= Default(TOwnInstance);
   FSiteInstanceState:= 0;
+  { 2.13: `for C in Text` never calls the GetEnumerator of a helper, for a string, an array and a set alike; without a
+    GetEnumerator in the project step 5a says the same later. }
+  if HasOwnEnumerator then
+  begin
+    Result.ExternalTarget:= ForInIntrinsicTarget(ACallRef, Rcv, Default(TRcvTypeText));
+    if Result.ExternalTarget <> '' then
+    begin
+      Result.ExternalKind:= EXTERNAL_KIND_INTRINSIC;
+      Exit;
+    end;
+  end;
 
   // 1c. NESTED-CALL RESOLUTION: a BARE call is resolved by Delphi's lexical
   // scope chain BEFORE any receiver typing, because the innermost declaration
@@ -22928,6 +22943,15 @@ var
 begin
   if FUnitAliases = nil then Load;
   if not FUnitAliases.TryGetValue(LowerCase(AUnit), Result) then Result:= AUnit;
+end;
+
+function TCallResolver.HasOwnEnumerator: Boolean;
+const
+  YES = 1;
+  NO  = 2;
+begin
+  if FOwnEnumerator = 0 then FOwnEnumerator:= if Length(FStore.FindSymbolsByNameAnyCase(FORIN_GET_ENUMERATOR)) > 0 then YES else NO;
+  Result:= FOwnEnumerator = YES;
 end;
 
 function TCallResolver.UsesOf(AFileId: Int64): TArray<TUnitUse>;

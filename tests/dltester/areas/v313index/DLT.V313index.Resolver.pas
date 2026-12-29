@@ -125,6 +125,30 @@ const
     'copy-plain-class=uUse 11 member-access Go uBox.TPlain.Go 18 -',
     'copy-control-library=Ad.dpr 6 call Give uCont.TCont.Give 0 -'];
 
+  { `uses OldShelf` with the unit alias OldShelf=uShelfNew of the project, a unit of the library }
+  CT_ALIAS: TArray<string> = [
+    'alias-method=uUser 14 call Put uShelfNew.TShelf.Put 0 -',
+    'alias-type-with-unit=uUser 15 call Put uShelfNew.TShelf.Put 0 -',
+    'alias-routine=uUser 16 call MakeShelf uShelfNew.MakeShelf 0 -',
+    'alias-routine-with-unit=uUser 17 call MakeShelf uShelfNew.MakeShelf 0 -',
+    'alias-unit-name=uUser 17 read OldShelf OldShelf 0 namespace',
+    'alias-cast=uUser 18 call TShelf uShelfNew.TShelf 0 type'];
+
+  { two programs with another unit behind the alias: nothing is known }
+  CT_ALIAS_TWO: TArray<string> = [
+    'alias-two-routine=uUser 16 call MakeShelf - 0 -',
+    'alias-two-routine-with-unit=uUser 17 call MakeShelf - 0 -',
+    'alias-two-cast=uUser 18 call TShelf - 0 -'];
+
+  { for..in over a string, an array and a set never calls the GetEnumerator of a helper }
+  CT_HELPER: TArray<string> = [
+    'helper-string=StrHelp 63 call GetEnumerator System.@intrinsic.ForIn.GetEnumerator 0 intrinsic',
+    'helper-string-move=StrHelp 63 call MoveNext System.@intrinsic.ForIn.MoveNext 0 intrinsic',
+    'helper-array=StrHelp 65 call GetEnumerator System.@intrinsic.ForIn.GetEnumerator 0 intrinsic',
+    'helper-set=StrHelp 67 call GetEnumerator System.@intrinsic.ForIn.GetEnumerator 0 intrinsic',
+    'helper-control-class=StrHelp 69 call GetEnumerator StrHelp.TShelf.GetEnumerator 28 -',
+    'helper-control-written=StrHelp 71 call GetEnumerator StrHelp.TTextHelper.GetEnumerator 16 -'];
+
   OFF_MARK = 'off-'; { the same row with the switch set: it must be missing }
 
 function WithoutSwitch(const ARows: TArray<string>): TArray<string>;
@@ -182,6 +206,11 @@ begin
     CheckFolder(Fx, 'rrest', CT_REST);
     Fx.CopyFixture(FIXTURES + 'rcopy' + LIBRARY_FOLDER, 'rcopy' + LIBRARY_FOLDER);
     CheckFolder(Fx, 'rcopy', CT_COPY);
+    Fx.CopyFixture(FIXTURES + 'runit' + LIBRARY_FOLDER, 'runit' + LIBRARY_FOLDER);
+    CheckFolder(Fx, 'runit', CT_ALIAS);
+    Fx.CopyFixture(FIXTURES + 'runittwo' + LIBRARY_FOLDER, 'runittwo' + LIBRARY_FOLDER);
+    CheckFolder(Fx, 'runittwo', CT_ALIAS_TWO);
+    CheckFolder(Fx, 'rhelp', CT_HELPER);
   finally
     Fx.Free;
   end;
@@ -198,7 +227,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V313indexResolverCheck', IdsOf(CT_CASTS + CT_LOOPS + CT_LOOPS_ALWAYS + WithoutSwitch(CT_LOOPS) + CT_TWINS + CT_REST + CT_COPY));
+  TC4Registry.Add('V313indexResolverCheck', IdsOf(CT_CASTS + CT_LOOPS + CT_LOOPS_ALWAYS + WithoutSwitch(CT_LOOPS) + CT_TWINS + CT_REST + CT_COPY + CT_ALIAS + CT_ALIAS_TWO + CT_HELPER));
   TDUnitX.RegisterTestFixture(TDLTV313indexResolverTest);
 
 end.
