@@ -104,6 +104,8 @@ begin
 end;
 
 procedure TDLT5bs1IncludeFalsePositivesTest.SetupFixture;
+const
+  ONE_PLACE = 1; { 2.12: parser-error and syntax-error name one place once, syntax-error stands }
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t5bs1incfp');
@@ -111,9 +113,9 @@ begin
     var F0: TScen:= Scenario(Fx, 'frag', ['--enable', 'parser-error,syntax-error']);
     FRec.Add(IDS[0], ParseErrs(F0.Finds, '') = 0, IntToStr(ParseErrs(F0.Finds, '')));
     var F1: TScen:= Scenario(Fx, 'fragcode', []);
-    FRec.Add(IDS[1], ParseErrs(F1.Finds, 'FragBroken.inc') = 2, IntToStr(ParseErrs(F1.Finds, 'FragBroken.inc')));
+    FRec.Add(IDS[1], ParseErrs(F1.Finds, 'FragBroken.inc') = ONE_PLACE, IntToStr(ParseErrs(F1.Finds, 'FragBroken.inc')));
     var F2: TScen:= Scenario(Fx, 'fragboth', []);
-    FRec.Add(IDS[2], ParseErrs(F2.Finds, 'FragBothUses.inc') = 2, IntToStr(ParseErrs(F2.Finds, 'FragBothUses.inc')));
+    FRec.Add(IDS[2], ParseErrs(F2.Finds, 'FragBothUses.inc') = ONE_PLACE, IntToStr(ParseErrs(F2.Finds, 'FragBothUses.inc')));
     var Prog: string:= '';
     var ProgN: Integer:= 0;
     for var L: string in F0.Lines do
@@ -128,8 +130,8 @@ begin
     FRec.Add(IDS[6], IndexDiag(F1, 'FragBroken.inc') = 1, IntToStr(IndexDiag(F1, 'FragBroken.inc')));
     FRec.Add(IDS[7], IndexDiag(F2, 'FragBothUses.inc') = 1, IntToStr(IndexDiag(F2, 'FragBothUses.inc')));
     FRec.Add(IDS[8], FileLintErrors(Fx, F0, 'frag', 'FragUses.inc') = 0);
-    FRec.Add(IDS[9], FileLintErrors(Fx, F1, 'fragcode', 'FragBroken.inc') = 2);
-    FRec.Add(IDS[10], FileLintErrors(Fx, F2, 'fragboth', 'FragBothUses.inc') = 2);
+    FRec.Add(IDS[9], FileLintErrors(Fx, F1, 'fragcode', 'FragBroken.inc') = ONE_PLACE);
+    FRec.Add(IDS[10], FileLintErrors(Fx, F2, 'fragboth', 'FragBothUses.inc') = ONE_PLACE);
     var Ord1: TScen:= Scenario(Fx, 'fragorder', []);
     var OrdC: TScen:= Scenario(Fx, 'fragordcode', []);
     var Fob: TScen:= Scenario(Fx, 'fragordboth', ['--enable', 'parser-error,syntax-error']);
@@ -147,7 +149,7 @@ begin
     FRec.Add(IDS[14], (OpN = 1) and Op.Contains(', 0 errors'), Op);
     FRec.Add(IDS[15], IndexDiag(OrdC, 'OrdBroken.inc') = 1, IntToStr(IndexDiag(OrdC, 'OrdBroken.inc')));
     FRec.Add(IDS[16], IndexDiag(Fob, 'BOrdBoth.inc') = 1, IntToStr(IndexDiag(Fob, 'BOrdBoth.inc')));
-    FRec.Add(IDS[17], ParseErrs(Fob.Finds, 'BOrdBoth.inc') = 2, IntToStr(ParseErrs(Fob.Finds, 'BOrdBoth.inc')));
+    FRec.Add(IDS[17], ParseErrs(Fob.Finds, 'BOrdBoth.inc') = ONE_PLACE, IntToStr(ParseErrs(Fob.Finds, 'BOrdBoth.inc')));
     var Un: TScen:= Scenario(Fx, 'unusedinc', ['--rule', 'unused-unit-in-uses']);
     var UnB: Integer:= 0;
     var UnC: Integer:= 0;
