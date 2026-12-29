@@ -44,7 +44,7 @@
     "TRzBorder": {"role": "decoration"},
     "TRzCustomButton": {"role": "button"},
     "TRzCustomGlyphButton": {"role": "check", "why": "check boxes and radio buttons under TRzCustomButton"},
-    "TRzCustomGroupBox": {"role": "group", "why": "descends from TCustomPanel"},
+    "TRzCustomGroupBox": {"role": "group", "textPadding": [8, 0, 0, 0], "why": "descends from TCustomPanel; measured; GroupStyle can change it"},
     "TRzCustomStatusPane": {"role": "bar"},
     "TRzCustomTabControl": {"role": "pages"},
     "TRzDBLabel": {"role": "data-text"},

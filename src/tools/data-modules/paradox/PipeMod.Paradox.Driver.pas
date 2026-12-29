@@ -58,8 +58,6 @@ type
     OtherBde: string;
     /// <summary>Longest wait for another run of this module, in milliseconds.</summary>
     WaitMs: Cardinal;
-    /// <summary>Called with the name of each table whose read stopped before its end; may be nil.</summary>
-    OnPartial: TProc<string>;
     /// <summary>The installed BDE, no other BDE programs, a wait of 45 s.</summary>
     /// <returns>The options.</returns>
     class function Standard: TPdxOptions; static;
@@ -185,7 +183,6 @@ type
     FStarted: Boolean;
     FRow: Int64;
     FCountBefore: Int64;
-    FFinished: Boolean;
     FRowBlobs: TArray<IPipeModBlob>;
     FBlobSlot: TPdxBlobSlot;
     procedure SessionPassword(Sender: TObject; var pContinue: Boolean);
@@ -807,7 +804,6 @@ begin
     // switching the index of an open table keeps the CURRENT record: start at the first row of the new order
     FTable.First;
     FStarted := False;
-    FFinished := False;
     FRow := -1;
     FCountBefore := FTable.RecordCount;
   except
@@ -1013,7 +1009,6 @@ begin
   begin
     FGuard.Check(FTableName, FRow, True);
     CheckRowCount;
-    FFinished := True;
     Exit(False);
   end;
   Inc(FRow);
@@ -1037,8 +1032,6 @@ procedure TParadoxDriver.CloseRead;
 begin
   ReleaseRowBlobs;
   FColumns := nil;
-  if (FTable <> nil) and not FFinished and Assigned(FOptions.OnPartial) then
-    FOptions.OnPartial(FTableName);
   FreeAndNil(FTable);
 end;
 

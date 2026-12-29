@@ -48,6 +48,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Tabs in several rows, read-only memos that hide lines, rows of a string grid that are too low.
 - The pages of Form Check show the pictures of buttons and tabs.
 - `dfm-label-overlap` is on by default: at least 18 of its 22 different findings on 26 form sets are right and worth a change.
+- **`dfm-caption-cut` judges the group boxes and radio groups of Raize** (`TRzGroupBox`, `TRzRadioGroup`, `TRzDBRadioGroup`), with the room that `GroupStyle` leaves. Not judged: `gsCustom`, a check box in the caption, a `CaptionFont` of its own, a style that code sets, a banner or underlined caption that is not at the left. Form Check counts these captions as measured now.
 
 ### Rules
 - `interface-reference-cycle` follows lists, dictionaries, arrays and unit-qualified names; a tree of the same interface and a form or component that does not count its references are no longer named.
@@ -174,6 +175,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
   list no longer repairs these thirteen; add `--profile style`, or name the rule with `--fix-rule`.
   Your `// dl:ok` marks for these rules may stay: a mark of a rule that is off is reported neither as unused nor, since this version, as stale. A mark of a rule that you switch off yourself with `--disable` is still checked.
 - 877 rules in 23 categories, 448 on by default (2.11.0: 875 rules, 484 on). No rule was removed.
+
+### Paradox and other data modules
+- **A setting that prevents the wrong rows of the BDE:** with `MAXBUFSIZE` larger than the largest BLOB no BDE program read wrong rows any more while another one wrote; a larger `SHAREDMEMSIZE` does not help. Measured values: `docs\wiki\data-modules.md`, "A BDE setting that prevents the wrong rows".
+- **No half CSV file after a failed export:** when a data module could not read a table to its end, or reading ended with an error, the CSV file of that table is deleted; every file in the export folder is a whole table. In 2.11 only the Paradox module did that.
 
 ## v2.11.0 -- 2026-12-29
 

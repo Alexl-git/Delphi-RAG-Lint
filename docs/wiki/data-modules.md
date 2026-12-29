@@ -99,6 +99,26 @@ build stages them with `build\build_pipemod_all.bat [<engine dir> ...]` (the end
   `dl-data-paradox.exe --version | --help | --caps [--json]`, `list --conn-file <f>`,
   `describe --conn-file <f> --table T`, `export --conn-file <f> [--table T ...] --out <new dir> [--batch-rows N]`.
 
+### A BDE setting that prevents the wrong rows
+
+The shared memory is as large as the BDE setting `MAXBUFSIZE` (in KB; 1024 on the PC of the test). In every test the fault came when a BLOB was as large
+as `MAXBUFSIZE` or larger, and never when `MAXBUFSIZE` was larger than the largest BLOB. Measured with two ordinary BDE programs on Windows 11, one reading 2,000,000 rows, one
+writing BLOBs all the time; every value was compared:
+
+| BLOB | Wrong rows with `MAXBUFSIZE` | All rows right with `MAXBUFSIZE` |
+|---|---|---|
+| 1 MB | 1024 | 2048 |
+| 2 MB | 1024, 2048 | 4096 |
+| 5 MB | 1024, 2048, 4096, 5120 | 6144, 8192, 16384 |
+| 10 MB | 8192 | 16384 |
+| 30 MB | 16384 | 32768, 65535 |
+
+* Set it in the BDE Administrator: *Configuration > System > INIT > MAXBUFSIZE*, larger than your largest BLOB. Then end **all** BDE programs of the session and start them again: the
+  first one makes the memory, and the others take its size whatever their own setting says.
+* Do not take 65535 to be safe: with it a second program sometimes could not start the BDE (error $2501; 13 of 58 starts). With 32768 this did not happen in 63 starts.
+* `SHAREDMEMSIZE` (8192, 16384, 32768), another `SHAREDMEMLOCATION` and `LOCAL SHARE = FALSE` did not help.
+* This is a result of tests, not a promise of the BDE. The Paradox module refuses beside other BDE programs with every setting.
+
 ### The connection (no credential on the command line)
 
 `--conn-file` names a UTF-8 JSON object; `--conn-env` names an environment variable holding one; the

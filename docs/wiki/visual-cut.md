@@ -59,7 +59,10 @@ What the form file does not tell stays unknown:
 * code sets the font or the size, names the control in a `with` statement, or hands it to another routine. When code sets the text and it cannot be read there, only the width stays unknown;
 * the text is only a place holder: the name of the control, a time of day, a binding in braces, no letter at all, words set apart by three or more blanks. Again only the width;
 * the class was not measured. That holds for a descendant of a measured class too, because it can draw in its own way. Measured are TLabel, TStaticText, TButton, TBitBtn,
-  TCheckBox, TRadioButton, TGroupBox, TRadioGroup, TcxLabel, TcxButton, TcxCheckBox and TcxGroupBox, since 2.11 also TSpeedButton, TEdit, TMaskEdit, TDBEdit, TDBText and TDBGrid.
+  TCheckBox, TRadioButton, TGroupBox, TRadioGroup, TcxLabel, TcxButton, TcxCheckBox and TcxGroupBox, since 2.11 also TSpeedButton, TEdit, TMaskEdit, TDBEdit, TDBText and TDBGrid,
+  since 2.12 the group boxes and radio groups of Raize (TRzGroupBox, TRzRadioGroup, TRzDBRadioGroup). Their caption gets the room that `GroupStyle` leaves; `gsCustom`, a check box in the caption
+  (`ShowCheckBox`), a `CaptionFont` of its own and a banner or underlined caption that is not at the left are not judged.
+  Rich edits, trees and the grids of other libraries were not measured; a TStringGrid has no titles in the form file;
   Trees and the grids of other libraries were not measured (TwwDBGrid, TJvDBGrid, TJvStringGrid, the old TdxDBGrid); a TStringGrid has no titles in the form file;
 * a TcxButton with a picture, a TButton or TBitBtn whose picture comes from an image list or from its `Kind`, turned text, a label that ends its text with three dots;
 * the project has a `TcxDefaultEditStyleController` that does not meet the conditions above, and the DevExpress control has no font of its own;

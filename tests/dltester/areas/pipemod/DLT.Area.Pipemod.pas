@@ -10,6 +10,7 @@ interface
 implementation
 
 uses
+  DLT.Pipemod.ExportWhole,
   DLT.Pipemod.Conformance;  // dl:ok unused-unit-in-uses@02db -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

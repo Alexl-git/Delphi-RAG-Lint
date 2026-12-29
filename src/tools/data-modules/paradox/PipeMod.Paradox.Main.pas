@@ -1,30 +1,23 @@
 unit PipeMod.Paradox.Main;
 
 { What dl-data-paradox.exe adds to the module skeleton (DRagLint.PipeMod.ModuleMain, shared with the engine): the switch
-  --other-bde, its help lines, and the removal of a CSV file whose table was not read to its end. }
+  --other-bde and its help lines. }
 
 interface
 
 /// <summary>Runs the Paradox module with the command line of the process.</summary>
 /// <returns>The exit code: 0 done, 1 done with warnings, 2 refused or failed.</returns>
-/// <remarks>After "export" the CSV file of every table that was not read to its end is deleted, so that a file in the
-/// folder is always a whole table.</remarks>
 function RunParadoxModule: Integer;
 
 implementation
 
 uses
   System.SysUtils,
-  System.IOUtils,
-  System.Classes,
-  DRagLint.PipeMod.Protocol,
   DRagLint.PipeMod.ModuleMain,
   PipeMod.Paradox.Driver;
 
 const
   ARG_OTHER_BDE = '--other-bde';
-  ARG_OUT = '--out';
-  VERB_EXPORT = 'export';
   VERB_HELP = '--help';
   PROTOCOL_WAIT_MS = 45_000; // the host gives "open" 60 s
   CLI_WAIT_MS = 3_600_000;
@@ -47,58 +40,17 @@ begin
   Result := '';
 end;
 
-{ The file name ModuleMain gives a table. }
-function CsvName(const pTable: string): string;
-begin
-  Result := pTable;
-  for var i := 1 to Length(Result) do
-    if CharInSet(Result[i], ['\', '/', ':', '*', '?', '"', '<', '>', '|']) or (Result[i] < ' ') then
-      Result[i] := '_';
-  Result := Result + '.csv';
-end;
-
-procedure RemovePartialFiles(const pTables: TStrings);
-begin
-  for var VTable in pTables do
-  begin
-    var VFile: string := TPath.Combine(TPath.GetFullPath(ArgAfter(ARG_OUT)), CsvName(VTable));
-    if not TFile.Exists(VFile) then
-      Continue;
-    try
-      TFile.Delete(VFile);
-      Writeln(ErrOutput, Format('removed %s: the table was not read to its end', [PmAscii(TPath.GetFileName(VFile))]));
-    except
-      on E: Exception do
-        Writeln(ErrOutput, Format('%s holds only a part of the table and could not be removed: %s', [PmAscii(VFile),
-          PmAscii(E.Message)]));
-    end;
-  end;
-end;
-
 function RunParadoxModule: Integer;
 var
   VOptions: TPdxOptions;
-  VPartial: TStringList;
 begin
-  VPartial := TStringList.Create;
-  try
-    VOptions := TPdxOptions.Standard;
-    VOptions.OtherBde := ArgAfter(ARG_OTHER_BDE);
-    VOptions.WaitMs := if ParamCount = 0 then PROTOCOL_WAIT_MS else CLI_WAIT_MS;
-    VOptions.OnPartial :=
-      procedure(pTable: string)
-      begin
-        VPartial.Add(pTable);
-      end;
-    Result := RunModule(ParadoxDriverFactory(VOptions));
-    if SameText(ParamStr(1), VERB_EXPORT) then
-      RemovePartialFiles(VPartial)
-    else if SameText(ParamStr(1), VERB_HELP) then
-      for var VLine in HELP do
-        Writeln(VLine);
-  finally
-    VPartial.Free;
-  end;
+  VOptions := TPdxOptions.Standard;
+  VOptions.OtherBde := ArgAfter(ARG_OTHER_BDE);
+  VOptions.WaitMs := if ParamCount = 0 then PROTOCOL_WAIT_MS else CLI_WAIT_MS;
+  Result := RunModule(ParadoxDriverFactory(VOptions));
+  if SameText(ParamStr(1), VERB_HELP) then
+    for var VLine in HELP do
+      Writeln(VLine);
 end;
 
 end.
