@@ -841,6 +841,7 @@ begin
         { dcc reads the switch at the first value: a directive after the bracket counts, one after a value does not. }
         if FPrevTok = '(' then FEnumScoped:= FEnumNamed and FScopedEnums;
         if not FEnumScoped then AddDecl(AText, False, False, Default(TPPValue));
+        if FEnumNamed then AddDecl(FName + '.' + AText, False, False, Default(TPPValue)); { asked for as Unit.TEnum.Value }
       end;
       FEnumNext:= AText = ',';
     end;
