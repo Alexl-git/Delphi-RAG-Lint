@@ -28,6 +28,7 @@ type
     [TestCase('is not, names of classes', 'is-not-operator~names,4')]
     [TestCase('collapsible if, comment over lines', 'collapsible-if~comment,2')]
     [TestCase('if expression, types of the branches', 'ifthen-to-if-expression~types,6')]
+    [TestCase('parentheses between words', 'redundant-parentheses~words,15')]
     procedure FixGivesTheExpectedText(const pCase: string; pCertain: Integer);
     /// <summary>A place where `X[I]` is another property, or no code, is refused with the reason, also with --fix-rule.</summary>
     [Test]

@@ -169,6 +169,7 @@ The line `fix: N certain, N possible` counts findings: two findings of one rule 
 ## What changed in the rules for 2.12
 
 - `is-not-operator` reports `not (X is C)` only where `C` can be the name of a class. `X is not Box.ItemClass` with a class reference does not compile (E2010, E2012), although `X is Box.ItemClass` does. The fix also needs an index that knows the class; without one the finding stays and the output says `not fixed: C is not known to be a class`.
+- `redundant-parentheses` puts a blank where two words would join: `not(Up)` becomes `not Up`.
 - `collapsible-if` keeps the `;` in front of a comment that ends on a later line.
 - `ifthen-to-if-expression` is certain only when the types of both arms are known and fit each other, and no arm is a cast of an Int64 such as `TObject(I)`: there dcc32 stops with an internal error (F2084).
 

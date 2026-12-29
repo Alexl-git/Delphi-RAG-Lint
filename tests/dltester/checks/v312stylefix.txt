@@ -11,6 +11,7 @@ TStyleFixTest.EmptyListThatStaysSaysWhy
 	.is not, names of classes
 	.negated condition, layouts
 	.negated condition, refused
+	.parentheses between words
 TStyleFixTest.IfThatStaysSaysWhy
 TStyleFixTest.LibraryTypeCounts
 TStyleFixTest.MisfitOfBranchesSaysWhy
