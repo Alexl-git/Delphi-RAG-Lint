@@ -1,7 +1,7 @@
 unit DLT.T4ds4.ScratchDirsArePerRun;
 
-/// <summary>Twin of run_scratch_dirs_are_per_run.ps1: static guard: no run_*.ps1 under tests or sdk names a FIXED scratch path directly under a temp root (C:\TEMP, $env:TEMP, $env:TMP) unless the line carries a per-run component ($PID, a GUID, Get-Random, a to-the-second stamp); comments, block comments, verbatim here-string bodies and a path nested inside another string are text, not paths; a planted runner (12 fixed shapes, 15 safe shapes, one fixed path after a here-string) proves the scan.</summary>
-/// <remarks>4 runner checks -> 4 tests, 1:1 (ids = the runner Check names). Pure file-system scan of the folders tests and sdk of this worktree with the runner own regexes and comment / here-string / nested-quote state machine, in Delphi; the planted control file lives in the scratch folder. No engine call. Category t4ds4. Category t4ds4.</remarks>
+/// <summary>Twin of run_scratch_dirs_are_per_run.ps1: static guard: no run_*.ps1 under tests, sdk or tools names a FIXED scratch path directly under a temp root (C:\TEMP, $env:TEMP, $env:TMP) unless the line carries a per-run component ($PID, a GUID, Get-Random, a to-the-second stamp); comments, block comments, verbatim here-string bodies and a path nested inside another string are text, not paths; a planted runner (12 fixed shapes, 15 safe shapes, one fixed path after a here-string) proves the scan.</summary>
+/// <remarks>4 runner checks -> 4 tests, 1:1 (ids = the runner Check names). Pure file-system scan of the folders tests, sdk and tools of this worktree with the runner own regexes and comment / here-string / nested-quote state machine, in Delphi; the planted control file lives in the scratch folder. No engine call. Category t4ds4. Category t4ds4.</remarks>
 
 interface
 
@@ -207,10 +207,10 @@ begin
     end;
     FRec.Add(IDS[0], not Missing, 'flagged lines: ' + Lines);
     FRec.Add(IDS[1], Length(Flagged) = Length(Expected), 'flagged ' + IntToStr(Length(Flagged)) + ', expected ' + IntToStr(Length(Expected)));
-    { 2.11 removed the last runner under tests; the test scripts of the SDK are the ones left. }
+    { 2.11 removed the last runner under tests, 2.12 those of the SDK; the ones left are under tools. }
     var Runners: Integer:= 0;
     var Found: TArray<string>:= nil;
-    for var Dir: string in ['tests', 'sdk'] do
+    for var Dir: string in ['tests', 'sdk', 'tools'] do
     begin
       Runners:= Runners + Length(TDirectory.GetFiles(TDLPaths.Repo(Dir), 'run_*.ps1', TSearchOption.soAllDirectories));
       Found:= Found + FindFixedScratch(TDLPaths.Repo(Dir));
