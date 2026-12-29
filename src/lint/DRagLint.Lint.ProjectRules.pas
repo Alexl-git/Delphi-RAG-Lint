@@ -5939,7 +5939,7 @@ begin
       if DueOpt('assert-with-side-effect') then Findings.AddRange(CollectAssertWithSideEffect(AStore));
       { lane B-EFFECT (DRagLint.Lint.EffectRules): same gate, same reason. }
       if DueOpt('side-effect-in-short-circuit') then Findings.AddRange(CollectSideEffectInShortCircuit(AStore, AOnlyFileId, ALibraryStore));
-      if DueOpt('property-getter-with-effect') then Findings.AddRange(CollectPropertyGetterWithEffect(AStore, AOnlyFileId));
+      if DueOpt('property-getter-with-effect') then Findings.AddRange(CollectPropertyGetterWithEffect(AStore, AOnlyFileId, ALibraryStore));
       if DueOpt('ui-access-in-thread-transitive') then Findings.AddRange(CollectUiAccessInThreadTransitive(AStore, AOnlyFileId));
       { 1.42: same gate, same reason. }
       if DueOpt('effect-free-in-loop-invariant') then Findings.AddRange(CollectEffectFreeInLoopInvariant(AStore, AOnlyFileId));
