@@ -29,9 +29,9 @@
 	.fixture folder indexed
 @TDLT4cs6Defaults152Test.T4cs6Defaults_Check
 	.TLabel removed from list: Label1 fires
+	.default OFF since 2.12: form-object-without-field
 	.default ON: dataset-edit-without-post
 	.default ON: foreign-form-control-access
-	.default ON: form-object-without-field
 	.list has TLabel: Label1 silent
 	.list has TLabel: dxBarButton2 (not listed) still fires (positive control)
 	.project exempt_classes tlabel (case-insensitive): Label1 silent
