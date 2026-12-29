@@ -76,7 +76,9 @@ function TDLTV312tailsNewUsesTest.Repaired(const pName, pText, pRules: string): 
 begin
   var Path:= TPath.Combine(FWork, pName);
   TFile.WriteAllText(Path, pText.Replace('|', #13#10), TEncoding.ASCII);
-  TDLEngine.Run(['lint', Path, '--rule', pRules, '--fix', '--apply', '--library-db', 'none'], FWork);
+  var Args: TArray<string>:= ['lint', Path, '--rule', pRules, '--fix', '--apply', '--library-db', 'none'];
+  if ExtractFileExt(pName) <> '.pas' then Args:= Args + ['--no-compile-gate']; { only a unit can be compiled by itself }
+  TDLEngine.Run(Args, FWork);
   Result:= TFile.ReadAllText(Path).Replace(#13#10, '|');
 end;
 
