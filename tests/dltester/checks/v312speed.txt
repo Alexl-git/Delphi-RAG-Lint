@@ -5,6 +5,10 @@ TDLTV312DocTest.FirstRowOfAnEmptyTableIsFound
 TDLTV312DocTest.StampIsAskedOncePerRun
 TDLTV312DocTest.SymbolFactsAsStored
 TDLTV312DocTest.WithoutAMemoTheStampIsNew
+@TDLTV312HoverRowsTest.SameRows
+	.class named late
+	.class named nowhere
+	.no class
 TDLTV312MemoryTest.FindingsEqualWithOwnHeap
 TDLTV312MemoryTest.OwnHeapIsRefusedAfterTheFirstBlock
 TDLTV312MemoryTest.ScanProcessGivesTreesBackAfterAPass
@@ -14,6 +18,7 @@ TDLTV312PassesTest.EachMovedPassFindsSomething
 TDLTV312PassesTest.MemoryLimitCountsThePasses
 TDLTV312PassesTest.ParentPassesComeFromScanProcesses
 TDLTV312PrefilterTest.NoReportingRuleIsLeftOut
+TDLTV312PrefilterTest.OneLinterFileAfterFile
 @TDLTV312PrefilterTest.RuleText
 	.child absent
 	.choice with a wildcard

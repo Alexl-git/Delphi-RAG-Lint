@@ -282,8 +282,11 @@ end;
 
 { An index of the project, and the control that a run after it leaves the two stages out. }
 procedure TDLTV312UnchangedTest.Baseline;
+const
+  NEXT_SECOND_MS = 1100;
 begin
   IndexProject(PROJECT_DB, LIB_DB);
+  Sleep(NEXT_SECOND_MS); { a file written in the second it was read in is read once more by the next run: that must be over here, not later }
   Assert.Contains(IndexProject(PROJECT_DB, LIB_DB), SKIPPED, 'control: a run without a change');
 end;
 
