@@ -35,6 +35,14 @@ type
     /// DRagLint.Core.EurekaLogStarted directly behind it; without them EurekaLog 7.17 can hang the start for ever. Controls: a planted program without
     /// them is found, and the scan sees the engine, the console, the viewer and this tester.</summary>
     [Test] procedure EveryProgramWithEurekaLogStartsWithoutItsThread;
+    /// <summary>On a full machine a thread can need seconds for its first step. A thread of the program that is held for three seconds at the start
+    /// is still there afterwards, and the program then runs to its end. EurekaLog 7.17 ended such threads by force; one that held the lock for loading
+    /// DLLs took it along, and the program hung for ever. Program: this tester with --status, its own start units are the ones of the other
+    /// programs. Control: the thread was really held.</summary>
+    [Test]
+    [TestCase('First thread', '1')]
+    [TestCase('Second thread', '2')]
+    procedure SlowThreadsAtTheStartAreNotEnded(pNo: Integer);
   end;
 
 implementation
@@ -110,6 +118,111 @@ begin
     end;
   for var Name: string in ['drag-lint.dpr', 'dl-console.dpr', 'drag-lint-view.dpr', 'DLTester1.dpr'] do
     Assert.IsTrue(MatchText(Name, Seen), 'control: the scan has not seen ' + Name + '; ' + string.Join(' ', Seen));
+end;
+
+type
+  { What became of the thread that was held }
+  THeldThread = record
+    Held, EndedWhileHeld, ProgramEnded: Boolean;
+    ExitCode: DWORD;
+  end;
+
+{ Starts pExe under a debugger and holds the pNo-th thread that begins in the program's own code. }
+function HoldThreadAtStart(const pExe, pArgs: string; pNo: Integer): THeldThread;
+const
+  HOLD_MS = 3000;
+  LIMIT_MS = 60000;
+  EVENT_MS = 50;
+  THREAD_NAME = $406D1388; { the exception that only names a thread }
+begin
+  Result := Default(THeldThread);
+  var Si: TStartupInfo := Default(TStartupInfo);
+  var Pi: TProcessInformation;
+  Si.cb := SizeOf(Si);
+  var Cmd: string := '"' + pExe + '" ' + pArgs;
+  UniqueString(Cmd);
+  Win32Check(CreateProcess(nil, PChar(Cmd), nil, nil, False, DEBUG_ONLY_THIS_PROCESS or CREATE_NO_WINDOW, nil, nil, Si, Pi));
+  try
+    var Base: NativeUInt := 0;
+    var Size: NativeUInt := 0;
+    var Seen: Integer := 0;
+    var HeldId: DWORD := 0;
+    var HeldThread: THandle := 0;
+    var HeldAt: UInt64 := 0;
+    var Start: UInt64 := GetTickCount64;
+    while not Result.ProgramEnded and (GetTickCount64 - Start < LIMIT_MS) do
+    begin
+      if (HeldThread <> 0) and (GetTickCount64 - HeldAt >= HOLD_MS) then
+      begin
+        ResumeThread(HeldThread);
+        HeldThread := 0;
+      end;
+      var E: TDebugEvent;
+      if not WaitForDebugEvent(E, EVENT_MS) then
+        Continue;
+      var Answer: DWORD := DBG_CONTINUE;
+      case E.dwDebugEventCode of
+        CREATE_PROCESS_DEBUG_EVENT:
+          begin
+            Base := NativeUInt(E.CreateProcessInfo.lpBaseOfImage);
+            var Dos: TImageDosHeader;
+            var Nt: TImageNtHeaders;
+            var Got: NativeUInt;
+            Win32Check(ReadProcessMemory(Pi.hProcess, Pointer(Base), @Dos, SizeOf(Dos), Got));
+            Win32Check(ReadProcessMemory(Pi.hProcess, Pointer(Base + NativeUInt(Dos._lfanew)), @Nt, SizeOf(Nt), Got));
+            Size := Nt.OptionalHeader.SizeOfImage;
+            CloseHandle(E.CreateProcessInfo.hFile);
+          end;
+        CREATE_THREAD_DEBUG_EVENT:
+          begin
+            var Entry: NativeUInt := NativeUInt(E.CreateThread.lpStartAddress);
+            if (Entry >= Base) and (Entry < Base + Size) then
+            begin
+              Inc(Seen);
+              if Seen = pNo then
+              begin
+                HeldThread := E.CreateThread.hThread;
+                HeldId := E.dwThreadId;
+                HeldAt := GetTickCount64;
+                Result.Held := SuspendThread(HeldThread) <> DWORD(-1);
+              end;
+            end;
+          end;
+        EXIT_THREAD_DEBUG_EVENT:
+          if (E.dwThreadId = HeldId) and (HeldThread <> 0) then
+          begin
+            { the end of the program ends it too, with the exit code of the program }
+            Result.EndedWhileHeld := E.ExitThread.dwExitCode = 0;
+            HeldThread := 0;
+          end;
+        LOAD_DLL_DEBUG_EVENT:
+          CloseHandle(E.LoadDll.hFile);
+        EXCEPTION_DEBUG_EVENT:
+          if (E.Exception.ExceptionRecord.ExceptionCode <> STATUS_BREAKPOINT) and (E.Exception.ExceptionRecord.ExceptionCode <> THREAD_NAME) then
+            Answer := DBG_EXCEPTION_NOT_HANDLED;
+        EXIT_PROCESS_DEBUG_EVENT:
+          begin
+            Result.ProgramEnded := True;
+            Result.ExitCode := E.ExitProcess.dwExitCode;
+          end;
+      end;
+      ContinueDebugEvent(E.dwProcessId, E.dwThreadId, Answer);
+    end;
+    if not Result.ProgramEnded then
+      TerminateProcess(Pi.hProcess, 1);
+  finally
+    CloseHandle(Pi.hThread);
+    CloseHandle(Pi.hProcess);
+  end;
+end;
+
+procedure TDLTV210CelogErrorReportTest.SlowThreadsAtTheStartAreNotEnded(pNo: Integer);
+begin
+  var Got: THeldThread := HoldThreadAtStart(ParamStr(0), '--status --pid 1', pNo); { no such tester: exit code 1 }
+  Assert.IsTrue(Got.Held, 'control: the program started no such thread');
+  Assert.IsFalse(Got.EndedWhileHeld, 'the thread was ended by force while it was held');
+  Assert.IsTrue(Got.ProgramEnded, 'the program did not come to its end');
+  Assert.AreEqual(1, Integer(Got.ExitCode), 'control: only with this exit code the two ends of a thread can be told apart');
 end;
 
 function NewLogDir(const pTest: string): string;
