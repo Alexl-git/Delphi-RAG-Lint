@@ -99,7 +99,7 @@ autotest__run_v1511_CLI_f3_resolve_only_no_library_warns	case: the run without a
 autotest__run_v1511_CLI_f3_resolve_only_no_library_warns	case: stderr warns "no library store attached ... pass --library-db"	TDLT4bs4CliF3ResolveOnlyNoLibraryWarnsTest.T1CliF3ResolveOnlyNoLibraryWarnsCheck	exe	check-for-check
 autotest__run_v1511_CLI_r10_fix_hint	lint --fix: stderr names lint-all --fix	TDLT4bs4CliR10FixHintTest.T1CliR10FixHintCheck	exe	check-for-check
 autotest__run_v1511_CLI_r10_fix_hint	lint --fix: stderr names review-marker-unused	TDLT4bs4CliR10FixHintTest.T1CliR10FixHintCheck	exe	check-for-check
-autotest__run_v1511_CLI_r10_fix_hint	lint --fix: stderr names a lint-all-only rule (duplicate-code)	TDLT4bs4CliR10FixHintTest.T1CliR10FixHintCheck	exe	check-for-check
+autotest__run_v1511_CLI_r10_fix_hint	lint --fix: stderr names a lint-all-only rule	TDLT4bs4CliR10FixHintTest.T1CliR10FixHintCheck	exe	check-for-check
 autotest__run_v1511_CLI_r10_fix_hint	control: lint without --fix has no lint-all --fix note	TDLT4bs4CliR10FixHintTest.T1CliR10FixHintCheck	exe	check-for-check
 autotest__run_v1511_CLI_r10_fix_hint	lint --fix --json: stdout is still JSON	TDLT4bs4CliR10FixHintTest.T1CliR10FixHintCheck	exe	check-for-check
 autotest__run_v1511_CLI_r9_rules_filter	control: rules --json lists more than 100 rules	TDLT4bs4CliR9RulesFilterTest.T1CliR9RulesFilterCheck	exe	check-for-check

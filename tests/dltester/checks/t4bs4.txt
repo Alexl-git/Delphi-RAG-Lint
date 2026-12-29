@@ -99,7 +99,7 @@
 @TDLT4bs4CliR10FixHintTest.T1CliR10FixHintCheck
 	.control: lint without --fix has no lint-all --fix note
 	.lint --fix --json: stdout is still JSON
-	.lint --fix: stderr names a lint-all-only rule (duplicate-code)
+	.lint --fix: stderr names a lint-all-only rule
 	.lint --fix: stderr names lint-all --fix
 	.lint --fix: stderr names review-marker-unused
 @TDLT4bs4CliR9RulesFilterTest.T1CliR9RulesFilterCheck
