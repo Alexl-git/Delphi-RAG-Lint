@@ -3,6 +3,11 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.12.0 -- unreleased
+
+### Paradox and other data modules
+- **A setting that prevents the wrong rows of the BDE:** with `MAXBUFSIZE` larger than the largest BLOB no BDE program read wrong rows any more while another one wrote; a larger `SHAREDMEMSIZE` does not help. Measured values: `docs\wiki\data-modules.md`, "A BDE setting that prevents the wrong rows".
+
 ## v2.11.0 -- 2026-12-29
 
 ### Read this first
