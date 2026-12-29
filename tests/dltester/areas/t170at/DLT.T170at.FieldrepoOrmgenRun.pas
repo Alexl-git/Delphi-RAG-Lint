@@ -384,7 +384,7 @@ begin
     TT4e2.Rx(O2t, 'skipped uMicClientDataService\.PAS: base unit already present'), O2t);
   CopyAll(FStubs, '*.*', Li, 'LintBad.pas');
   for var F: string in TDirectory.GetFiles(TPath.Combine(FFx, 'new'), 'uMic*.PAS') do
-    if TT4e2.Rx(TPath.GetFileName(F), '(?i)^uMic(\w+DataService|StreamFields|ColumnValues)\.PAS$') then
+    if TT4e2.Rx(TPath.GetFileName(F), '(?i)^uMic(\w+DataService|StreamFields|ColumnValues|NextNumber)\.PAS$') then
       TFile.Copy(F, TPath.Combine(Li, TPath.GetFileName(F)), True);
   CopyAll(Ix, '*.pas', Li, '');
   var Ri: TOrmLint:= Lint(Li);

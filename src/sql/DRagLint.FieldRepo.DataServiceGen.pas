@@ -439,6 +439,7 @@ begin
     if ofoBinaryServices in pForm then
       PlanFieldHelperUnit([pServerDir] + pSearchDirs, pResolver, L);
     PlanColumnValuesUnit([pServerDir] + pSearchDirs, pResolver, L);
+    PlanNextNumberUnit([pServerDir] + pSearchDirs, pResolver, L);
     Result:= L.ToArray;
   finally
     DIText2Client.Free;
@@ -535,6 +536,9 @@ var
   S, Tail, WarnTail: string;
   Warned   : Integer;
   HandLines: Integer;
+  ToCheck  : Integer;
+  Columns  : Integer;
+  Changed  : Integer;
   Run: TOrmRunInfo;
 begin
   var Unchecked: string:= UncheckedBase(pOptions);
@@ -576,6 +580,9 @@ begin
   end;
   Warned:= 0;
   HandLines:= 0;
+  ToCheck:= 0;
+  Columns:= 0;
+  Changed:= 0;
   for S in pSkipped do
   begin
     { v169 ORM168: a WARNING line (gen-orm, hand-written type outside the regions) is not a skipped unit }
@@ -584,9 +591,18 @@ begin
       Inc(Warned);
       pOut.Add('warning ' + S);
     end
+    else if S.StartsWith(ORM_COLUMN_PREFIX) then
+    begin
+      Inc(Columns);
+      Inc(Changed, Ord(not S.EndsWith(ORM_COLUMN_NOT_WRITTEN)));
+      pOut.Add(S);
+    end
     else if S.StartsWith(ORM_HAND_CODE_PREFIX) then
     begin
-      Inc(HandLines);
+      if S.EndsWith(ORM_HAND_CODE_CHECK) then
+        Inc(ToCheck)
+      else
+        Inc(HandLines);
       pOut.Add(S);
     end
     else
@@ -606,8 +622,13 @@ begin
   WarnTail:= if Warned > 0 then Format(', %d warned', [Warned]) else '';
   if HandLines > 0 then
     WarnTail:= WarnTail + Format(', %d line(s) of hand code to change', [HandLines]);
+  if ToCheck > 0 then
+    WarnTail:= WarnTail + Format(', %d line(s) of hand code to check', [ToCheck]);
+  if Changed > 0 then
+    pOut.Add(Format('%d column(s) are new, gone or of another type: the client and the server must be built from the same units, a row the ' +
+      'other version sends is read wrong', [Changed]));
   pOut.Add(Format('repo %s: %d new, %d changed, %d unchanged, %d skipped%s; %s',
-    [pOptions.Sub, Counts[ockNew], Counts[ockChanged], Counts[ockUnchanged], pSkipped.Count - Warned - HandLines, WarnTail, Tail]));
+    [pOptions.Sub, Counts[ockNew], Counts[ockChanged], Counts[ockUnchanged], pSkipped.Count - Warned - HandLines - ToCheck - Columns, WarnTail, Tail]));
   AddOrmRunLine(Run, pOut);
 end;
 

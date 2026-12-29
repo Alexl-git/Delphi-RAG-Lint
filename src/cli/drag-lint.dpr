@@ -821,6 +821,7 @@ uses
   DRagLint.FieldRepo.Check in '..\sql\DRagLint.FieldRepo.Check.pas',
   DRagLint.FieldRepo.Migrate in '..\sql\DRagLint.FieldRepo.Migrate.pas',
   DRagLint.FieldRepo.ChangeSet in '..\sql\DRagLint.FieldRepo.ChangeSet.pas',
+  DRagLint.FieldRepo.ColumnChanges in '..\sql\DRagLint.FieldRepo.ColumnChanges.pas',
   DRagLint.FieldRepo.SchemaFacts in '..\sql\DRagLint.FieldRepo.SchemaFacts.pas',
   DRagLint.FieldRepo.Locate in '..\sql\DRagLint.FieldRepo.Locate.pas',
   DRagLint.FieldRepo.FbSchemaRead in '..\sql\DRagLint.FieldRepo.FbSchemaRead.pas',

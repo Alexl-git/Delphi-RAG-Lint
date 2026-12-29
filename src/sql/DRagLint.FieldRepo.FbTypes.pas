@@ -80,6 +80,13 @@ function TryFbFieldAccessor(pType, pSubType: Integer; out pAccessor: string): Bo
 /// </remarks>
 function TryFbFieldVarType(pType, pSubType, pLength: Integer; out pVarType: string): Boolean;
 
+/// <summary>Whether a VAR_TYPE was chosen by hand: no version of drag-lint writes it for a column of that type.</summary>
+/// <param name="pVarType">VAR_TYPE of the repository row; '' is not chosen.</param>
+/// <param name="pType">RDB$FIELD_TYPE of the column.</param>
+/// <returns>True for a type of the project (TColour, TABZMemoryStream) and for a Boolean in a number or text column; False for a type
+/// the dictionary knows otherwise, because an older version may have written it (double for a NUMERIC).</returns>
+function FbIsHandVarType(const pVarType: string; pType: Integer): Boolean;
+
 /// <summary>Whether a TFDParam setter gives the prepared parameter of a column another data type, which FireDAC refuses when the
 /// statement is executed (-338 "Param type changed").</summary>
 /// <param name="pType">RDB$FIELD_TYPE; 0 when the repository does not know it.</param>
@@ -225,6 +232,20 @@ begin
   pVarType := Item.VarType;
   if Result and (pType = FB_TYPE_CHAR) and (pSubType = 1) and (pLength = 1) then
     pVarType := 'Byte';
+end;
+
+function FbIsHandVarType(const pVarType: string; pType: Integer): Boolean;
+const
+  BOOLEAN_NAME = 'Boolean';
+begin
+  if pVarType = '' then
+    Exit(False);
+  if SameText(pVarType, BOOLEAN_NAME) then
+    Exit(pType <> FB_TYPE_BOOLEAN);
+  Result := not SameText(pVarType, 'Byte');
+  for var Item: TFbTypeEntry in FbTypeEntries do
+    if SameText(Item.VarType, pVarType) then
+      Exit(False);
 end;
 
 function FbAccessorRetypes(pType: Integer; const pAccessor: string): Boolean;

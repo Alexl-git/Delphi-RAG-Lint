@@ -1,0 +1,19 @@
+unit uHand;
+
+interface
+
+uses
+  uPARTS;
+
+procedure CopyNumbers(pRow: TmcPARTS);
+
+implementation
+
+procedure CopyNumbers(pRow: TmcPARTS);
+begin
+  var Count: Integer:= pRow.N_UP;
+  pRow.GONE_X:= Count;
+  pRow.SAME:= 'x';
+end;
+
+end.
