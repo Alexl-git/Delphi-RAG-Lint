@@ -756,7 +756,9 @@ const
   { 2.11.0 -> 2.12.0 (2026-12-28, INT32, ONE bump for the 2.12 resolver group; the extractor stays 2.11.0, no parsed row changes):
     LINKS312: a call of an overloaded routine is linked by the types of its arguments, in the measured order of the compiler; members
     of types declared in generic classes, calls behind a call with overloads, names written with &, helper methods of an ancestor of a
-    library class, class methods of TObject on a class reference. }
+    library class, class methods of TObject on a class reference.
+    FORIN312: a step through a string helper of a copied library unit keeps the type arguments of its result, so a for-in over
+    `GetString(B).Split(..)` knows its element type again. }
   DRAGLINT_RESOLVER_VERSION = '2.12.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and

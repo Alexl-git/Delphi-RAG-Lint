@@ -32,6 +32,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A unit that a .dpr or .dpk lists and that has no file is named by `index`, by `reconcile-project` (NOT FOUND, `unitsNotFound` in `--json`) and by the rule `used-unit-not-resolvable`.
 - Graph viewer: the notes for text documents that 2.9.0 announced were not in the viewer of 2.9.0 to 2.11.0; they are now.
 - An index run that waits for the write lock says so in its "still running" lines, and no longer waits for ever beside an engine that stands still.
+- **The variable of a loop over a split string has its type again:** `for var S in TEncoding.UTF8.GetString(B).Split([';']) do`, where a call gives the string and the project compiles its own copy of `System.SysUtils`; 2.11.0 left `S` and the members called on it unknown.
 
 ### ORM generator
 - Generated server units draw the number of a new row through `uMicNextNumber` (`NextSequence` / `NextIdentity`). `NextID` of units and base units written up to 2.11 ended in an access violation; `update-orm` repairs it.
