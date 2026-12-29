@@ -56,6 +56,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A locked or empty file beside the project no longer stops the secret rules and the SQL rules; the run names the file and goes on.
 - `dfm-component-unused` no longer names components that work only by being on the form.
 - `parser-error` and `syntax-error` name one place once: `syntax-error` stands, `parser-error` stays where `syntax-error` is silent or off.
+- The editor (language server) follows the settings for `syntax-error`: a switched-off rule, a severity and a `dl:ok` mark count there as in `lint`.
+- `nil-then-used` finds a nil pointer behind `not` or a minus (`if not P^ then`). `explicit-default-property-reference` is silent for `inherited Items[I]`, which has no short form, and `negated-condition-with-else` for `not A = B`, where the `not` covers only `A`.
 - `lint-all`: a project without lint settings of its own gets the default rules, wherever the command is started. Before, a `drag-lint-lint.json` of the working folder was taken. One line says which settings and which profile were used.
 - `lint <form.dfm>` also reports what the rules of its unit find in the form.
 - `exclude_units` names a program with or without `.dpr`.
@@ -156,6 +158,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `rename`: a local variable leaves a parameter of the same name in an anonymous method, and other symbols of that name, alone. A unit is never renamed; the help says so.
 - `change-signature`: a used unit outside the index is searched in the folders of the project and read, where the plan was refused before; one that is found nowhere is printed as "not seen".
 - `change-signature` and `create-overload` take an overload by its types (`Unit.TClass.Run(Integer, string)`) or by `--line`.
+- `create-overload` sees through type aliases: with `TStDate = Integer`, a list that differs only by these two names is refused before the compiler refuses it (E2004). `type Integer` stays a type of its own.
 
 ### Speed and memory
 - `lint <file>`: only the rules whose syntax can occur in the file are prepared; about 7 seconds of processor time become 0.3 to 2.3. The findings are the same. A rule file of your own that is written wrongly is still reported at once; only a pattern that the grammar can never produce is reported with the first file that holds all of its parts.

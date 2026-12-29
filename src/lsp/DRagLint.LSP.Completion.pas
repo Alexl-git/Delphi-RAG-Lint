@@ -1336,7 +1336,8 @@ begin
   Cfg:= EditorConfig(AFile);
   var SyntaxRows: TArray<TLintFinding>:= nil; { published further down; read here so that a parser-error on the same line goes (2.12) }
   if SameText(ExtractFileExt(AFile), '.pas') or SameText(ExtractFileExt(AFile), '.inc') then
-    SyntaxRows:= TRuleGuard.Call(['syntax-error'], AFile, function: TArray<TLintFinding> begin Result:= TAstChecker.CheckSyntaxErrors(AFile); end);
+    if KeepRule('syntax-error') then { 2.12: the settings count here too }
+      SyntaxRows:= TRuleGuard.Call(['syntax-error'], AFile, function: TArray<TLintFinding> begin Result:= TAstChecker.CheckSyntaxErrors(AFile); end);
 
   // --- Lint findings ---
   if Assigned(ALinter) then
@@ -1473,6 +1474,9 @@ begin
   //     hide real errors.) ---
   for F in SyntaxRows do
   begin
+    if Length(MarkLines) = 0 then MarkLines:= TLiveDocuments.ReadLines(AFile);
+    if MarkerReviews(F, AFile, MarkLines) then Continue; { 2.12: a mark and the severity of the settings, as for every other rule }
+    Sev:= Cfg.ApplySeverity(F.RuleId, F.Severity);
     DiagObj := TJSONObject.Create;
     StartObj:= TJSONObject.Create;
     StartObj.AddPair('line'     , TJSONNumber.Create(F.StartLine - 1));
@@ -1484,7 +1488,7 @@ begin
     RangeObj.AddPair('start', StartObj);
     RangeObj.AddPair('end'  , EndObj  );
     DiagObj .AddPair('range', RangeObj);
-    DiagObj.AddPair('severity', TJSONNumber.Create(MapLintSeverityToLspSeverity(F.Severity)));
+    DiagObj.AddPair('severity', TJSONNumber.Create(MapLintSeverityToLspSeverity(Sev)));
     DiagObj.AddPair('source', 'drag-lint');
     DiagObj.AddPair('code'   , F.RuleId );
     DiagObj.AddPair('message', F.Message);
