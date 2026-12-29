@@ -495,6 +495,10 @@ type
     Idx      : Integer;
     /// <summary>A VARIABLE (a local, parameter, field, element or Result) -- what a var / out parameter needs.</summary>
     IsVar    : Boolean;
+    /// <summary>2.12: a constant whose value is not read here (SizeOf, the Length of a fixed array): it fits Integer.</summary>
+    IsOpen   : Boolean;
+    /// <summary>2.12: the compiler knows a range that is not known here: an unsigned type may hold it or not.</summary>
+    OpenSign : Boolean;
   end;
 
   /// <summary>A type of this index with its type arguments, and where those are written.</summary>
@@ -3167,6 +3171,10 @@ type
     /// <param name="AAlias">Any symbol.</param>
     /// <returns>False for `TName = TOther`, for every other kind and where the source cannot be read.</returns>
     function IsDistinctType(const AAlias: TSymbol): Boolean;
+    /// <summary>2.12: True when a routine of the site has the name of an intrinsic or of a built-in type: `Real(X)` is its call then.</summary>
+    /// <param name="AName">The name before the bracket.</param>
+    /// <returns>False for the routines of System itself.</returns>
+    function RoutineHides(const AName: string): Boolean;
     /// <summary>2.12: takes out of AFit what a nearer class declares again with the same parameters: `TItems = class(TBag&lt;TItem&gt;)`
     /// with Remove(TItem) beside TBag&lt;T&gt;.Remove(T).</summary>
     /// <param name="AFit">The candidates that take the number of arguments.</param>
@@ -3180,8 +3188,8 @@ type
     /// <param name="AHead">The name of the intrinsic.</param>
     /// <param name="AInner">Its argument.</param>
     /// <param name="ADepth">Nesting of the text.</param>
-    /// <returns>Integer for a string, NativeInt for a dynamic or an open array. No type for a fixed array and for SizeOf: those are
-    /// constants, and the value of a constant decides which types are near to it.</returns>
+    /// <returns>Integer for a string, NativeInt for a dynamic or an open array, a constant of unknown value for SizeOf and the Length of
+    /// a fixed array; no type for its High.</returns>
     function NumOfSize(const AHead, AInner: string; ADepth: Integer): TNumArgType;
     /// <summary>2.12: ArgumentFact for a constant or an enumeration value.</summary>
     /// <param name="AName">A bare name that no variable, parameter or member of the site has.</param>
@@ -9222,6 +9230,15 @@ begin
   Result.LitMag:= AMagnitude;
 end;
 
+{ 2.12: a constant whose value is not read; its Lo and Hi are those of Integer. }
+function NumOpenConstant(AOpenSign: Boolean): TNumArgType;
+begin
+  Result         := NumOfIntIndex(NUM_INTEGER);
+  Result.Idx     := -1;
+  Result.IsOpen  := True;
+  Result.OpenSign:= AOpenSign;
+end;
+
 { 2.2 EXPRTYPE: does the integer argument AArg (a literal or a typed value) fit the range ALo..AHi? }
 function NumIntFits(const AArg: TNumArgType; ALo: Int64; AHi: UInt64): Boolean;
 begin
@@ -9259,6 +9276,44 @@ begin
     else if AnyFloat then NumFloat(0)
     else if AnyBig then NumOfIntIndex(NUM_INT64)
     else NumOfIntIndex(NUM_INTEGER);
+end;
+
+{ 2.12: NumCombine with constants of unknown value and with NativeInt. `SizeOf(R) * 2` is a constant again; beside a value such a
+  constant is a small number; a NativeInt with constants or with values that fit Integer stays one. }
+function NumCombineOpen(const AOps: TArray<TNumArgType>; const ASigns: TArray<string>): TNumArgType;
+const
+  MAX_FACTOR = 64; { a constant times more than this may leave Integer }
+begin
+  var AnyOpen  : Boolean:= False;
+  var AllConst : Boolean:= True;
+  var AnyNative: Boolean:= False;
+  var AllSmall : Boolean:= True; { nothing wider than Integer beside a NativeInt }
+  var AnyWide  : Boolean:= False; { an operand of the type Integer or wider }
+  var OpenSign : Boolean:= MatchStr('-', ASigns);
+  for var Op: TNumArgType in AOps do
+  begin
+    AnyOpen  := AnyOpen or Op.IsOpen;
+    AllConst := AllConst and (Op.Kind = nkInt) and (Op.IsOpen or Op.Lit and (Op.LitMag <= UInt64(High(Integer) div 2)));
+    AnyNative:= AnyNative or (Op.Idx = NUM_NATIVE);
+    AllSmall := AllSmall and (Op.Kind = nkInt) and ((Op.Idx = NUM_NATIVE) or NumIntFits(Op, Low(Integer), High(Integer)));
+    AnyWide  := AnyWide or (Op.Idx >= NUM_INTEGER) and not Op.OpenSign;
+    OpenSign := OpenSign or Op.IsOpen and Op.OpenSign or Op.LitNeg;
+  end;
+  if MatchStr('/', ASigns) then Exit(NumCombine(AOps));
+  if AnyNative then Exit(if AllSmall then NumOfIntIndex(NUM_NATIVE) else NumNone);
+  if AnyOpen and AllConst then
+  begin
+    var Opens: Integer:= 0;
+    var Fits : Boolean:= True;
+    for var Op: TNumArgType in AOps do
+      if Op.IsOpen then Inc(Opens) else Fits:= Fits and (Op.LitMag > 0) and (Op.LitMag <= MAX_FACTOR);
+    Exit(if not MatchStr('*', ASigns) or (Opens = 1) and Fits then NumOpenConstant(OpenSign) else NumNone);
+  end;
+  var Known: TArray<TNumArgType>:= AOps;
+  for var I: Integer:= 0 to High(Known) do
+    if Known[I].IsOpen then Known[I]:= NumLiteral(1);
+  Result         := NumCombine(Known);
+  Result.OpenSign:= (Result.Idx = NUM_INTEGER) and not AnyWide;
 end;
 
 { 2.2 EXPRTYPE: AText is `Head( ... )` with the bracket opened after Head closing at the last character; AHead is
@@ -9430,6 +9485,7 @@ begin
   Result:= AOperand;
   if (AOperand.Kind = nkInt) and AOperand.Lit then
     Result.LitNeg:= if ANegate then (not AOperand.LitNeg) and (AOperand.LitMag > 0) else AOperand.LitNeg
+  else if AOperand.IsOpen then Result.OpenSign:= AOperand.OpenSign or ANegate
   else if AOperand.Kind = nkInt then Result:= NumCombine([AOperand, NumOfIntIndex(NUM_INTEGER)])
   else if AOperand.Kind = nkFloat then Result:= NumFloat(0)
   else Result:= NumNone;
@@ -9447,10 +9503,11 @@ end;
 function TCallResolver.NumOfSize(const AHead, AInner: string; ADepth: Integer): TNumArgType;
 begin
   Result:= NumNone;
-  if SameText(AHead, 'SizeOf') then Exit;
+  if SameText(AHead, 'SizeOf') then Exit(NumOpenConstant(False));
   var Kind: TValueKind:= ArgumentFact(AInner, False, ADepth + 1).Kind;
   if Kind in [vkString, vkAnsiString, vkRawString, vkWideString] then Result:= NumOfIntIndex(NUM_INTEGER)
-  else if Kind in [vkDynArray, vkOpenArray] then Result:= NumOfIntIndex(NUM_NATIVE);
+  else if Kind in [vkDynArray, vkOpenArray] then Result:= NumOfIntIndex(NUM_NATIVE)
+  else if (Kind = vkStaticArray) and SameText(AHead, 'Length') then Result:= NumOpenConstant(False); { High may be an enumeration value }
 end;
 
 function TCallResolver.NumOperandType(const S: string; ADepth: Integer): TNumArgType;
@@ -9480,7 +9537,7 @@ begin
     if not Declined then Result:= NumOfTypeKey(StringReplace(Key, ' ', '', [rfReplaceAll]));
     Result.IsVar:= Result.Kind <> nkNone;
   end
-  else if SplitCallText(S, Head, Inner) and MatchText(Head, ['Length', 'High', 'SizeOf']) then Result:= NumOfSize(Head, Inner, ADepth)
+  else if SplitCallText(S, Head, Inner) and MatchText(Head, ['Length', 'High', 'SizeOf']) and not RoutineHides(Head) then Result:= NumOfSize(Head, Inner, ADepth)
   else
   begin
     Key:= '';
@@ -9491,7 +9548,7 @@ begin
       { a variable, a field or an element -- `F(X)` is a call or a cast and is never one }
       Result.IsVar:= (Result.Kind <> nkNone) and not S.EndsWith(')');
     end
-    else if SplitCallText(S, Head, Inner) and not Head.Contains('.') then Result:= NumOfCallHead(Head);
+    else if SplitCallText(S, Head, Inner) and not Head.Contains('.') and not RoutineHides(Head) then Result:= NumOfCallHead(Head);
   end;
 end;
 
@@ -9514,7 +9571,7 @@ begin
     P       := Cuts[K] + Length(Ops[K]);
   end;
   Operands:= Operands + [NumArgType(Copy(S, P, MaxInt), ADepth + 1)];
-  Result:= NumCombine(Operands);
+  Result:= NumCombineOpen(Operands, Ops);
   if (Result.Kind = nkInt) and MatchStr('/', Ops) then Result:= NumFloat(0); { `/` is a real division }
 end;
 
@@ -9678,6 +9735,45 @@ var
     if Never then Result:= Prefix + NUM_NEVER_KEY;
   end;
 
+  function CandidateIndex(ACand, AArg: Integer): Integer;
+  begin
+    Result:= NumIntIndex(ParamTypeOfKey(Params[ACand][AArg]));
+  end;
+
+  { Another argument is a value that only a wide candidate holds: the narrow ones are behind it, whatever the constant is. }
+  function BesideWideValue(AArg: Integer): Boolean;
+  begin
+    Result:= False;
+    for var I: Integer:= 0 to AArgCount - 1 do
+    begin
+      if I = AArg then Continue;
+      var Other: TNumArgType:= NumArgType(FSiteArgTexts[I], 0);
+      if (Other.Kind <> nkInt) or Other.Lit or Other.IsOpen or Other.OpenSign or (Other.Idx < NUM_INTEGER) then Continue;
+      for var C: Integer:= 0 to High(Params) do
+        if InRange(CandidateIndex(C, I), 0, NUM_NATIVE - 1) then
+        begin
+          var Wide: TNumArgType:= NumOfIntIndex(CandidateIndex(C, I));
+          Result:= Result or NumIntFits(Other, Wide.Lo, Wide.Hi);
+        end;
+    end;
+  end;
+
+  { The value of an open argument, which is not known here, decides about a candidate that may not hold it. }
+  function ValueDecides(AArg: Integer): Boolean;
+  begin
+    var Narrow  : Boolean:= False;
+    var Unsigned: Boolean:= False;
+    var IsExact : Boolean:= False;
+    for var C: Integer:= 0 to High(Params) do
+    begin
+      Narrow  := Narrow or InRange(CandidateIndex(C, AArg), 0, NUM_INTEGER - 1);
+      Unsigned:= Unsigned or (CandidateIndex(C, AArg) in [NUM_INTEGER + 1, NUM_INT64 + 1, NUM_NATIVE + 1]);
+      IsExact := IsExact or (CandidateIndex(C, AArg) = NUM_INTEGER);
+    end;
+    if not Args[AArg].IsOpen then Exit(Unsigned and not IsExact); { `B + B` is an Integer first of all }
+    Result:= Unsigned and Args[AArg].OpenSign and not IsExact or Narrow and not BesideWideValue(AArg);
+  end;
+
   // Params / Diff / Args: the candidates' parameter groups, the positions where they differ, the arguments there
   // typed. False when a signature does not align with its arity, nothing differs, or a differing argument is
   // untyped.
@@ -9699,6 +9795,8 @@ var
       for var C:= 1 to AFit.Count - 1 do
         Diff[I]:= Diff[I] or (Params[C][I] <> Params[0][I]);
       if Diff[I] then Args[I]:= NumArgType(FSiteArgTexts[I], 0);
+      if (Args[I].IsOpen or Args[I].OpenSign) and ValueDecides(I) then Exit(False);
+      if Args[I].IsOpen then Args[I]:= NumLiteral(1);
       if Diff[I] and (Args[I].Kind = nkNone) then Exit;
       Result:= Result or Diff[I];
     end;
@@ -13762,6 +13860,7 @@ const
 function TypeFactKey(const AText: string): string;
 begin
   Result:= LowerCase(AText.Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, ''));
+  if Result.StartsWith('array') and TRegEx.IsMatch(Result, '^array(of|\[)') then Exit; { the points of `array[0..3]` are none of a unit name }
   var Lt : Integer:= Result.IndexOf('<');
   var Dot: Integer:= (if Lt < 0 then Result else Copy(Result, 1, Lt)).LastIndexOf('.');
   if Dot >= 0 then Result:= Copy(Result, Dot + 2, MaxInt);
@@ -14174,7 +14273,23 @@ begin
     Result:= FactInInstance(Declared, Params, At, Written, False);
 end;
 
-function TCallResolver.IndexUseOf(const AText: string): TIndexUse; // dl:ok too-many-exit-points@0000 -- one per place a name can be declared in, nearest first
+function TCallResolver.RoutineHides(const AName: string): Boolean;
+var
+  Conf    : string;
+  ClassId : Int64;
+  Routines: TList<TSymbol>;
+begin
+  Result:= False;
+  if FNameToRoutines.TryGetValue(LowerCase(AName), Routines) then
+    for var R: TSymbol in Routines do
+      if not InSystemUnit(R.Id) and (DeclInRefUnit(R.FileId, FSiteRef.FileId)
+         or CandInScope(FSiteRef.FileId, R.FileId) and not SameText(SymbolById(R.Id).Section, 'implementation')) then Exit(True);
+  if LookupInLexicalScopes(FSiteRef.EnclosingSymbolId, AName, Conf) > 0 then Exit(True);
+  EnclosingClassChainDeclares(FSiteRef.EnclosingSymbolId, '', ClassId);
+  if ClassId > 0 then Result:= NearestClassMember(ClassId, AName, FSiteRef.EnclosingSymbolId).Kind in METHOD_KINDS;
+end;
+
+function TCallResolver.IndexUseOf(const AText: string): TIndexUse; // dl:ok too-many-exit-points@66ba -- one per place a name can be declared in, nearest first
 var
   Prefix, Last, Name: string;
   IsCall, IsFixed   : Boolean;
@@ -14326,7 +14441,7 @@ begin
     Result:= RoutineFact(AText);
     if Result.Kind <> vkUnknown then Exit;
   end;
-  if SplitCallText(AText, Head, Inner) and not Head.Contains('.') and OfBuiltinCall then Exit;
+  if SplitCallText(AText, Head, Inner) and not Head.Contains('.') and not RoutineHides(Head) and OfBuiltinCall then Exit;
   if AText.EndsWith(']') and OfElement then Exit;
   { the member says its type itself: the ladder below drops the argument of TArray<X> }
   Result:= MemberFact(AText, AForRoutine, ADepth);
@@ -14426,8 +14541,14 @@ var
     var Num: TNumArgType:= NumArgType(AExpr, 0);
     if Num.Kind = nkInt then
     begin
-      if Num.Lit then Result:= IntegerLiteralFact(Num.LitMag, Num.LitNeg)
+      if Num.IsOpen then
+      begin
+        Result    := IntegerLiteralFact(1, False);
+        Result.Key:= OPEN_CONSTANT;
+      end
+      else if Num.Lit then Result:= IntegerLiteralFact(Num.LitMag, Num.LitNeg)
       else if InRange(Num.Idx, 0, High(INT_KEYS)) then BuiltinFact(INT_KEYS[Num.Idx], Result);
+      Result.OpenSign:= Num.OpenSign;
     end
     else if Num.Kind = nkFloat then
       if Num.FloatRank > 0 then BuiltinFact(FLOAT_KEYS[Num.FloatRank], Result)
@@ -14439,7 +14560,7 @@ begin
   var S: string:= Trim(AText);
   if (S = '') or (ADepth > FACT_MAX_DEPTH) then Exit;
   var Head, Inner: string;
-  if SplitCallText(S, Head, Inner) and SameText(Head, 'SizeOf') then
+  if SplitCallText(S, Head, Inner) and SameText(Head, 'SizeOf') and not RoutineHides(Head) then
   begin
     Result    := IntegerLiteralFact(1, False);
     Result.Key:= OPEN_CONSTANT;
@@ -14692,6 +14813,7 @@ begin
         Result.Kind    := vkTypeParam;
         Result.Converts:= ACand.GenericParams.Contains(':');
       end;
+      Result.IsInferred:= True;
       Exit;
     end;
     At.ArgFile := FSiteRef.FileId;
@@ -14896,6 +15018,9 @@ begin
       for var C: Integer:= 0 to High(Params) do
         ForRoutine:= ForRoutine or (Params[C][I].Kind in [vkProcedure, vkMethodPointer, vkReference]);
       Args:= Args + [ArgumentFact(FSiteArgTexts[I], ForRoutine)];
+      { `B + B` is an Integer first of all: its sign counts only where no candidate has that type }
+      if Args[I].Key <> OPEN_CONSTANT then
+        for var C: Integer:= 0 to High(Params) do Args[I].OpenSign:= Args[I].OpenSign and (Params[C][I].Key <> 'integer');
     end;
   finally
     FSiteShapesState:= 1;
