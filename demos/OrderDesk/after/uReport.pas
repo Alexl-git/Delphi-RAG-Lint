@@ -33,25 +33,45 @@ begin
   Result := ANet + ANet * AVatPercent / Whole;
 end;
 
+function IsOverdue(AOrder: TOrder): Boolean;
+const
+  DaysToPay = 30;
+begin
+  Result := not AOrder.Paid and (Date - AOrder.OrderDate > DaysToPay);
+end;
+
 function OrderLine(AOrder: TOrder; ACustomer: TCustomer): string;
 const
   State: array[Boolean] of string = ('open', 'paid');
 begin
   Result := Format('  Order %d of %s  %10s  %s', [AOrder.Id, FormatDateTime(DateLayout, AOrder.OrderDate),
     MoneyText(AOrder.DiscountedTotal(ACustomer.Grade)), State[AOrder.Paid]]);
+  if IsOverdue(AOrder) then
+    Result := Result + '  overdue';
 end;
 
 function CustomerSection(AStore: TDataStore; ACustomer: TCustomer; ALines: TStrings): Currency;
+var
+  OpenNumbers: TStringList;
 begin
   Result := 0;
+  OpenNumbers := TStringList.Create;
+  try
   ALines.Add('');
   ALines.Add(ACustomer.DisplayName + '  (credit limit: ' + ACustomer.CreditText + ')');
-  for var Order in AStore.Orders do
-    if Order.CustomerId = ACustomer.Id then
-    begin
-      ALines.Add(OrderLine(Order, ACustomer));
-      Result := Result + Order.DiscountedTotal(ACustomer.Grade);
-    end;
+    for var Order in AStore.Orders do
+      if Order.CustomerId = ACustomer.Id then
+      begin
+        ALines.Add(OrderLine(Order, ACustomer));
+        Result := Result + Order.DiscountedTotal(ACustomer.Grade);
+        if not Order.Paid then
+          OpenNumbers.Add(IntToStr(Order.Id));
+      end;
+    if OpenNumbers.Count > 0 then
+      ALines.Add('  open orders: ' + OpenNumbers.CommaText);
+  finally
+    OpenNumbers.Free;
+  end;
 end;
 
 procedure BuildSalesReport(AStore: TDataStore; ASettings: TSettings; ALines: TStrings);
