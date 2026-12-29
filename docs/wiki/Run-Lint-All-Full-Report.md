@@ -55,7 +55,7 @@ The first of these that exists:
 
 ```
 lint-all: settings: C:\App\drag-lint-lint.json, profile strict (the setting lint.profile)
-lint-all: settings: the default rules, no drag-lint-lint.json was found. Not used: C:\Work\drag-lint-lint.json of the working folder, it is not the project's (--config uses it)
+lint-all: settings: the default rules, the project has no drag-lint-lint.json. Not used: C:\Work\drag-lint-lint.json of the working folder, it is not the project's (--config uses it)
 ```
 
 When nothing is found for a project index whose project file is not on this machine, one note on stderr

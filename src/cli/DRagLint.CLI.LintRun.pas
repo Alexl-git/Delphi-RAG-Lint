@@ -8850,7 +8850,7 @@ begin
     scanner, and the banner below must report the count actually scanned. }
   Prof.Phase('enumerate+scope files');
   var Cfg: TLintConfig:= LoadLintConfig(AArgs);
-  EmitStatusLine(AArgs, 'lint-all: ' + LintSettingsLine);
+  if not AArgs.Quiet then EmitStatusLine(AArgs, 'lint-all: ' + LintSettingsLine);
   { Ownership is a SCOPE decision, exactly like exclude_paths, so it belongs
     here -- before the scan, so an out-of-scope file never reaches the scanner
     and the banner counts what was actually scanned. }

@@ -274,7 +274,7 @@ end;
 
 procedure NoteLintSettings(const pPath, pProfile, pProfileSource: string);
 begin
-  GSettings:= 'settings: ' + (if pPath = '' then 'the default rules, no ' + LINT_CONFIG_FILE + ' was found' else TPath.GetFullPath(pPath));
+  GSettings:= 'settings: ' + (if pPath = '' then 'the default rules, the project has no ' + LINT_CONFIG_FILE else TPath.GetFullPath(pPath));
   if pProfile <> '' then GSettings:= GSettings + Format(', profile %s (%s)', [pProfile, pProfileSource]);
 end;
 
