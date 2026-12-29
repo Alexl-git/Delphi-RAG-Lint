@@ -1550,6 +1550,8 @@ begin
     Writeln('       see wiki page: index-build-config');
     Writeln('  drag-lint index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]');
     Writeln('       see wiki page: index-workers');
+    Writeln('  drag-lint index --project <app.dpr> --db <file.sqlite> [--dry-run]');
+    Writeln('       see wiki page: Old-program-options');
     Writeln('  drag-lint index --project <file.dproj> [--db <file.sqlite>] [--recompile|--rebuild] [--dry-run] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--rule-cache-warm background|wait|off] [--watch [--interval N]] [--target-compiler <ver|auto>]');
     Writeln('       see wiki page: Rebuild-Index-for-This-Project');
     Writeln('  drag-lint index --project <file.dproj> [--db <file.sqlite>] [--recompile|--rebuild] [--dry-run] [--watch [--interval N]]');
@@ -1821,13 +1823,13 @@ begin
     Writeln('                               every owning project) included, is ON by default; only "autofix_off": [...] in drag-lint-lint.json withholds one;');
     Writeln('                               with it the run still prints "rename-local: <N>" (stderr) for the single-project renames.');
     Writeln('                               This is what the IDE Structure form''s right-click Fix it / Fix all in unit run.');
-    Writeln('  drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--fix-line <L> --fix-rule <id>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]');
+    Writeln('  drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--fix-line <L> --fix-rule <id>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]');
     Writeln('       see wiki page: lint-fix-compile-gate');
-    Writeln('  drag-lint lint --fix --fix-rule redundant-cast --db <db> [--project <X.dproj> --apply] [--in <f.pas>] [--fix-line <L>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--format json]');
+    Writeln('  drag-lint lint --fix --fix-rule redundant-cast --db <db> [--project <X.dproj> --apply] [--in <f.pas>] [--fix-line <L>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] [--library-db <db>] [--format json]');
     Writeln('       see wiki page: redundant-cast-fix');
     Writeln('  drag-lint lint <file.sql> [--rule <id>] (runs the SQL text rules on a script; on a .pas file they read its strings and the form beside it)');
     Writeln('       see wiki page: sql-text-rules');
-    Writeln('  drag-lint lint --fix --fix-rule with-statement --db <db> [--in <f.pas> [--fix-line <L>]] [--apply --project <X.dproj>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-backup] [--json]');
+    Writeln('  drag-lint lint --fix --fix-rule with-statement --db <db> [--in <f.pas> [--fix-line <L>]] [--apply --project <X.dproj>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <db>|none] [--no-backup] [--json]');
     Writeln('       see wiki page: unwith');
     Writeln('  drag-lint lint <file> --rule debug-display-placeholder --db <db> (default OFF in 1.52; a [DebuggerDisplay(''..{Name}..'')] placeholder naming no member of the type, read from the attributes index fact; category bug-patterns, warning)');
     Writeln('       see wiki page: v152-attrrules');
@@ -2333,7 +2335,7 @@ begin
     Writeln('     idempotent: a helper for the enum already indexed anywhere -> action=exists, no edit');
     Writeln('  drag-lint create-enum-helper --qname <TEnum> [--apply|--json|--no-backup] [--methods <csv>] [--tostring rtti|case] [--db PATH] - generate a Byte-family record helper for an enum');
     Writeln('       see wiki page: Create-helper-class');
-    Writeln('  drag-lint create-enum-helper --qname <TEnum> --db <db> --apply [--project <X.dproj> | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-backup]');
+    Writeln('  drag-lint create-enum-helper --qname <TEnum> --db <db> --apply [--project <X.dproj> | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-backup]');
     Writeln('       see wiki page: fixer-compile-gate');
     Exit;
   end;
@@ -3411,7 +3413,7 @@ begin
   end;
   if pVerb = 'create-overload' then
   begin
-    Writeln('  drag-lint create-overload --name <QName[/N]> --signature "<parameter list>" [--body-args "<a,b>"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]');
+    Writeln('  drag-lint create-overload --name <QName[/N]> --signature "<parameter list>" [--body-args "<a,b>"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]');
     Writeln('       ^ With the platform library (--library-db) the walk over ancestors and implemented interfaces goes on in the library for a type the project index does not hold: a library ancestor routine of the same parameter list refuses (overload-collision), a library interface that declares the routine refuses (interface-method). Without a library an implemented interface the project index does not hold refuses, and an ancestor class it does not hold is not checked');
     Writeln('       see wiki page: create-overload');
     Exit;
@@ -3424,13 +3426,13 @@ begin
   end;
   if pVerb = 'extract-interface' then
   begin
-    Writeln('  drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]');
+    Writeln('  drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] [--library-db <db>] [--json|--format json]');
     Writeln('       see wiki page: extract-interface');
     Exit;
   end;
   if pVerb = 'extract-superclass' then
   begin
-    Writeln('  drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]');
+    Writeln('  drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--json|--format json]');
     Writeln('       ^ Limits: --base-unit refuses a generic, nested or helper class (generic-class, nested-class, unparsed-shape), a class in a program or in the implementation section, a pulled member that names anything declared in the class''s unit (names-source-unit), a pulled private or protected member used in that unit outside the class (visibility-narrows) and a file of that name the index does not know (base-unit-exists); --base-unit naming an EXISTING unit of the index takes TBase in its interface, the bodies in its implementation and the uses the pulled code needs and it lacks (a unit only the pulled bodies need stays in, or goes to, its implementation uses; a unit the pulled declarations need and it lists in its implementation uses only is refused with unparsed-shape), and refuses with ' +
     'base-unit-cycle when that unit already uses the class unit through interface uses or would gain a uses entry that uses it');
     Writeln('       ^ Limits: a record helper is not a class and is not found (no-target); the MCP tool extract_superclass takes base_unit and plans only (it never writes)');
@@ -3447,7 +3449,7 @@ begin
   end;
   if pVerb = 'lazy-init' then
   begin
-    Writeln('  drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]');
+    Writeln('  drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] [--library-db <db>] [--json|--format json]');
     Writeln('       see wiki page: lazy-init');
     Exit;
   end;
@@ -3459,13 +3461,13 @@ begin
   end;
   if pVerb = 'move-member' then
   begin
-    Writeln('  drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class of the same or another unit (pull-up to an ancestor, or to the class of a field with a delegate left behind; across units the target unit gains the uses entries it needs, cycle checked, and --widen-visibility makes a member another unit could not see public); refuses with a named code');
+    Writeln('  drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class of the same or another unit (pull-up to an ancestor, or to the class of a field with a delegate left behind; across units the target unit gains the uses entries it needs, cycle checked, and --widen-visibility makes a member another unit could not see public); refuses with a named code');
     Writeln('       see wiki page: move-member');
     Exit;
   end;
   if pVerb = 'narrow-param' then
   begin
-    Writeln('  drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]');
+    Writeln('  drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]');
     Writeln('       see wiki page: narrow-param');
     Exit;
   end;
@@ -3692,7 +3694,7 @@ begin
     Result := ['--project', '--db', '--library-db', '--form', '--max-client-width', '--max-client-height',
       '--apply', '--undo', '--json', '--preview-json', '--html', '--output'];
   if pName = 'format' then
-    Result := ['--yadf-path', '--dry-run', '--diff'];
+    Result := ['--qname', '--yadf-path', '--dry-run', '--diff'];
   if pName = 'format-method' then
     Result := ['--in', '--line', '--qname', '--range', '--file-name', '--ini',
       '--no-ini', '--formatter', '--apply', '--json'];

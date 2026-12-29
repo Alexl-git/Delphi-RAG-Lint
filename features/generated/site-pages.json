@@ -544,8 +544,8 @@
     "version": "2.4.0"
   },
   "features/field-repository.md": {
-    "hash": "bcc660e3444e9d429a289dc4059117abfe6479e9b499762185dbe328be426127",
-    "version": "2.11.0"
+    "hash": "f625a80f578e90f2c03fe0d5e165edf8c5376d97fd05b42314590b515ccce11d",
+    "version": "2.12.0"
   },
   "features/fieldrepo-describe.md": {
     "hash": "d339098a09859822ae537876833540836f2ce82f3a031043ff9833de1d996539",
@@ -596,7 +596,7 @@
     "version": "2.8.0"
   },
   "features/fix-it.md": {
-    "hash": "7659b220e699d89587dad56cabda77537d748ddad9f74653546db876acde89a9",
+    "hash": "4e6871f8192765cc6565990f33f060587b652057d508950f31e45be173ae6da5",
     "version": "2.12.0"
   },
   "features/flow-out-arg-rules.md": {
@@ -800,8 +800,8 @@
     "version": "2.11.0"
   },
   "features/lazy-init.md": {
-    "hash": "d36f6cda9c51178ef9467f12bb53688d7f20eeb422eb7d833c62d31f8e8eb8ff",
-    "version": "2.11.0"
+    "hash": "44525a26500dca9d8b4137650a6fb563cd217d9312295f473073c28cdcaef7ec",
+    "version": "2.12.0"
   },
   "features/library-drift-check.md": {
     "hash": "be3664f25cf97db01eabeeb77c532ba80a7bb8ad412165050ff792dba82547e9",
@@ -828,8 +828,8 @@
     "version": "2.8.0"
   },
   "features/lint-fix-compile-gate.md": {
-    "hash": "b9d4816ac5a3437f064a37979bbb4f94aa5f2b80fe8de2f35e7dade8b06b7aa1",
-    "version": "2.11.0"
+    "hash": "5a81af366e3ea762a73a1392ef8a5fb0c602f9be10f565f2e895f5df1ab5991c",
+    "version": "2.12.0"
   },
   "features/lint-project.md": {
     "hash": "fdb2ca29e8f40a461ca100ec880e35eeff495c661b2a7cd747949181770ed3eb",
@@ -972,16 +972,16 @@
     "version": "2.9.0"
   },
   "features/move-member.md": {
-    "hash": "864642ece408cc7614937ef0e376a6b4cd2b7f38a88b170490f2478b7adefec4",
-    "version": "2.11.0"
+    "hash": "d075bcb4fb4f24737c37abecbb42b5d851f5e060c5d23f12de1e10d5641c13cd",
+    "version": "2.12.0"
   },
   "features/multi-project-rename.md": {
     "hash": "12be4c11e60206e3dd10362f705044e2b5ceac87723979921dbe323ffe3e91ee",
     "version": "2.8.0"
   },
   "features/narrow-param.md": {
-    "hash": "7b82660fec82710071047ba72d1053ba69fc15294eae7d2219eb686c6874e1b1",
-    "version": "2.11.0"
+    "hash": "9c9391ca4176c20596f1e8c8a1455ecc6ac9e0a6c2d2728d6f90427a0d666924",
+    "version": "2.12.0"
   },
   "features/no-user-defaults.md": {
     "hash": "bff45606b810165079534a9a2cae3990661ac9028f42a1dfa215b4b369f6c655",
@@ -1140,8 +1140,8 @@
     "version": "2.3.0"
   },
   "features/redundant-cast-fix.md": {
-    "hash": "798f66771f46ea21f6c13ae3a77ed066b6b9c7fa76a49dbc792ee48247251520",
-    "version": "2.11.0"
+    "hash": "8ebb2d224cbc0343d6b53229178d3c52a7532f1c267f19cbf41a21aeab41b6b0",
+    "version": "2.12.0"
   },
   "features/ref-type-rules.md": {
     "hash": "527391377ed048811b3b7debedec332251b6e05b6d4bc7ee30ecd02f21416f71",
@@ -1352,8 +1352,8 @@
     "version": "2.10.0"
   },
   "features/show-resolved-dbs-debug.md": {
-    "hash": "4975e5c2dacf66338c926a312bc26bcd97d10e1f4c3c1c396d961fff1d7a260e",
-    "version": "2.11.0"
+    "hash": "30fff3b52058e67fa084ccc4e39fced454e2c5d37e19d90fc74b28204bc5a3a8",
+    "version": "2.12.0"
   },
   "features/show-signature-help.md": {
     "hash": "3f5ac93ea8cc9b9b5ab20f31344c28146a29e5ce8a1bbdf2f7fd949bdd6100dc",
@@ -1508,8 +1508,8 @@
     "version": "2.11.0"
   },
   "features/unwith.md": {
-    "hash": "61f6ff8b752bd0dca66cab1189971c42031811baae9537c8184220148d7c326a",
-    "version": "2.11.0"
+    "hash": "4c6dc36029b90decfbc936db58a9c0862602c60563494cc7148f9076b953cf5e",
+    "version": "2.12.0"
   },
   "features/usages.md": {
     "hash": "2ea19ad313622e87ed5cdc945e2b7109ff1d1f9844f0f7403cafb24760f4ec33",
@@ -1660,7 +1660,7 @@
     "version": "2.11.0"
   },
   "features/v152-fixer-compile-gate.md": {
-    "hash": "651079d6f50567b985001c9c3c78186abb5f2505de9dc43dc38e1d1871ed62d1",
+    "hash": "5ab06e91f6dcb345008f9e5557f422cee88d626df2d6b0b09e74e28cf347f82a",
     "version": "2.12.0"
   },
   "features/v152-index-possibly-out-of-range.md": {
@@ -1856,8 +1856,8 @@
     "version": "2.11.0"
   },
   "features/v240-run-notices.md": {
-    "hash": "74e51fdd3eb10202054ee7b6b998d5b94d9b3f86447b24d4bfb039561ba7f078",
-    "version": "2.11.0"
+    "hash": "80f7e7e4865e0e1d1afe48d10844683f95dfa9d011f13591fa3da0485b51810f",
+    "version": "2.12.0"
   },
   "features/v240-stale-index-reindex.md": {
     "hash": "17003f351cbd39d244f87eb1cc761a14a317f374d24f46b7f19942bd542f6ada",
