@@ -65,7 +65,8 @@ const
   ID_PLATSEC = 'PLATFORM: a section that does not target the platform is not opened';
   ID_KIND = 'KIND: a project section named like a library is not opened';
   ID_SELF = 'SELF: the project DB is never its own library';
-  EXPECT_EXTERNAL = 7;  { 2.8: `S.Defs` in `S.Defs.Add('n')` calls a function of the library without parentheses }
+  EXPECT_EXTERNAL = 8;  { 2.8: `S.Defs` in `S.Defs.Add('n')` calls a function of the library without parentheses;
+                          2.11: Exit is the routine of the compiler, the library index shows that xt_lib declares none }
   COUNT_SQL = 'select r.name_text from refs r join symbols s on s.id = r.enclosing_symbol_id where s.qualified_name = ''xt_app.Go'' '
     + 'and (r.kind = ''call'' or r.external_kind = ''parenless-call'') and r.external_target is not null and r.external_target <> ''''';
 

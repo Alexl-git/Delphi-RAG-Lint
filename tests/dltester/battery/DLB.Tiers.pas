@@ -50,7 +50,8 @@ type
     /// <summary>What is wrong with the rows, given the runners the battery finds.</summary>
     /// <param name="pRunners">Repo-relative paths.</param>
     /// <param name="pRows">The rows.</param>
-    /// <returns>One line per problem: unlisted, listed twice, bad tier, no reason, stale row, empty tier.</returns>
+    /// <returns>One line per problem: unlisted, listed twice, bad tier, no reason, stale row, empty tier.
+    /// The weekly tier may be empty when the tester is the only runner: then there is nothing to split.</returns>
     class function Problems(const pRunners: TArray<string>; const pRows: TArray<TDLBTierRow>): TArray<string>; static;
     /// <summary>Classifies one runner by its text and its measured time.</summary>
     /// <param name="pRel">Repo-relative path.</param>
@@ -180,7 +181,7 @@ begin
   end;
   for var X: string in pRunners do
     if not MatchText(X, Seen) then Result:= Result + ['unlisted runner (no tier): ' + X];
-  if Weekly = 0 then Result:= Result + ['weekly tier is empty'];
+  if (Weekly = 0) and (Length(pRunners) > 1) then Result:= Result + ['weekly tier is empty'];
   if Release = 0 then Result:= Result + ['release tier is empty'];
 end;
 
