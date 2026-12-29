@@ -792,6 +792,7 @@
   "type-alias-not-distinct": {},
   "type-name-prefix": {},
   "type-name-suffix": {},
+  "typed-text-in-sql-literal": {"cwe": ["CWE-89"]},
   "ui-access-in-thread": {"cwe": ["CWE-567"]},
   "ui-access-in-thread-transitive": {"cwe": ["CWE-567"]},
   "ui-access-in-thread-typed": {"cwe": ["CWE-567"]},

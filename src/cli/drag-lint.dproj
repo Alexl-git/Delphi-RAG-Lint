@@ -626,6 +626,10 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.ProcessHandles.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.ResultTests.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.SystemCalls.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.MemberPath.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.QuotedSlots.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.TypedText.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.TypedSql.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.OwnFaults.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.QueuedWindow.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.RecordResult.pas"/>

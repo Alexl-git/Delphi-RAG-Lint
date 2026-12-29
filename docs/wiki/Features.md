@@ -158,7 +158,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**875 rules. 166 have an auto-fix. 484 are on by default.** 714 are built-in checks; 156 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
+**876 rules. 166 have an auto-fix. 484 are on by default.** 715 are built-in checks; 156 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -181,11 +181,11 @@ Rules, autofix, suppression markers and project-wide checks.
 | refactoring | 47 | 19 |
 | resource-lifetime | 31 | 9 |
 | review-markers | 6 | 2 |
-| security | 77 | 2 |
+| security | 78 | 2 |
 | structure | 43 | 17 |
 | ui | 1 | 1 |
 | visual | 60 | - |
-| **Total** | **875** | **166** |
+| **Total** | **876** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -278,6 +278,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rule schema-precision-loss and lint --repo](schema-precision-loss) | `lint-all`; `lint` |  |
 | [Lint rule: form no menu or click reaches (form-no-ui-path)](form-no-ui-path) | `lint-all`; `lint-all` |  |
 | [Lint rule: SQL built with Format (sql-injection-format)](sonar-security-rules) | `lint` |  |
+| [Lint rule: typed text between quotes of an SQL text (typed-text-in-sql-literal)](typed-text-in-sql) | `lint` |  |
 | [Lint rule: weak TLS version (weak-tls-version)](sonar-security-rules) | `lint` |  |
 | [Lint rules added in 2.3: regex range, epsilon, Format, credential, cursor](lint-rules-230) | `lint` |  |
 | [Lint rules for error codes, call order and lost objects](lint-rules-210) | `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint` |  |
@@ -297,7 +298,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint` |  |
-| [Lint rules](rules) | 875 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 876 rules, 166 fixable; `rules` |  |
 | [lint-all in several processes (--jobs)](lint-all-jobs) | `lint-all` |  |
 | [lint-all says where its time went (--timings)](lint-all-speed) | `lint-all` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |

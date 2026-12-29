@@ -1,0 +1,41 @@
+{
+  "id": "typed-text-in-sql",
+  "title": "Lint rule: typed text between quotes of an SQL text (typed-text-in-sql-literal)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.12.0",
+  "summary": "Finds typed text between quotes of an SQL or filter text, where a name like O'Brien breaks the statement, and shows the parameter to use",
+  "intro": "Read this to see which places the rule reports, how to write the parameter for your components, and how the rule stands beside the older SQL rules.",
+  "help": {
+    "what": "A security rule, off by default. It reports the text of an edit, a memo, a combo box or an input box that the program puts between quotes of an SQL text or a dataset filter. A name with an apostrophe ends the value there, and the statement fails. The message shows the parameter for the component: ParamByName for BDE and FireDAC, Parameters.ParamByName for ADO, QuotedStr for a filter. It needs no index and works with a project of Delphi 5.",
+    "when": "Use it on a program that searches or saves what a user types, above all on an old one that builds its SQL from strings.",
+    "example": "drag-lint lint CustomerForm.pas --rule typed-text-in-sql-literal",
+    "flags": "--rule runs only the rules named; --enable adds the rule to those that are on; --json for tools; `lint-all --db <db>` checks a whole project."
+  },
+  "wikiPage": "typed-text-in-sql",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Where does a name with an apostrophe break a search?",
+      "command": "drag-lint lint-all --db <db> --rule typed-text-in-sql-literal"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-28",
+    "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-28",
+    "by": "ENGINE",
+    "build": "2.11.0",
+    "surfaceHash": "c530cf394f0b75be08fd210699a80e8e1c1abeb476d945b79d79dd80891d1007"
+  }
+}

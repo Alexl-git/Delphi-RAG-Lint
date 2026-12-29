@@ -805,6 +805,7 @@ try-except-swallowed	0	any
 type-alias-not-distinct	0	any
 type-name-prefix	0	any
 type-name-suffix	17	silent
+typed-text-in-sql-literal	0	any
 ui-access-in-thread	18	text	Synchronize/Queue	Synchronize
 ui-access-in-thread-transitive	18	text	Synchronize or Queue	Synchronize
 ui-access-in-thread-typed	18	text	Synchronize or Queue	Synchronize

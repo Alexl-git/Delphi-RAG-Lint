@@ -508,7 +508,7 @@ function DefaultReasonFor(const AId: string): string;
 
 /// <summary>The rule whose finding stays when it and ARuleId report the same line: the superseding rule, or the rule that names the same
 /// fault for a part of the places (a dialog saved outside the screen belongs to dfm-dialog-position, a conversion of the text of an edit to
-/// input-text-not-checked, 2.11).</summary>
+/// input-text-not-checked, 2.11; an SQL text with a value typed into a control to typed-text-in-sql-literal, 2.12).</summary>
 /// <param name="ARuleId">A rule id; compared case-insensitively.</param>
 /// <param name="ASameColumn">True when the two findings must also start in the same column: one line can hold several places.</param>
 /// <returns>'' when ARuleId gives way to no rule.</returns>
@@ -642,7 +642,7 @@ const
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
   { 2.11 (owner 2026-12-27): the end of the reason of the ten rules of style }
   STYLE_WAY_BACK = '--profile style switches the ten rules of style on again';
-  DEFAULT_REASONS: array[0..115] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..116] of TDefaultReason = (
     (Id: 'ampersand-in-caption';
      Why: 'OFF since 2.11: 31 findings in 25 sets of real source; 28 were read, all true, but only 17 worth a change: the others show the name for a moment'),
     (Id: 'dfm-button-wrong-result';
@@ -696,7 +696,10 @@ const
     (Id: 'too-many-locals';
      Why: 'OFF since 2.9: 32 read in the source, 24 right; of the others 1 true but not worth a change'),
     (Id: 'taint-sql-injection';
-     Why: 'OFF since 2.9: 20 read in the source, 3 right; among the others are table names that come from the database catalogue; enable it for a program that takes text from outside'),
+     Why: 'OFF since 2.9: 20 read in the source, 3 right; among the others are table names that come from the database catalogue; enable it for a program that takes text from outside. ' +
+       'For the text of an edit control between quotes of an SQL or filter text there is typed-text-in-sql-literal'),
+    (Id: 'typed-text-in-sql-literal';
+     Why: 'OFF: 62 findings in 28 code bases, all read and right, but from 8 routines of two programs only, and 20 independent cases are asked for; enable it for every program that puts typed text into SQL or a filter'),
     (Id: 'suboptimal-math';
      Why: 'OFF since 2.9: 28 read in the source, 7 right; of the others 21 true but not worth a change'),
     (Id: 'stream-read-result-ignored';
@@ -939,6 +942,8 @@ function PreferredRuleOf(const ARuleId: string; out ASameColumn: Boolean): strin
 begin
   ASameColumn:= SameText(ARuleId, 'unchecked-conversion');
   if ASameColumn then Exit('input-text-not-checked');
+  { 2.12: a value typed into a control says more than "a variable", and its message shows the parameter }
+  if MatchText(ARuleId, ['sql-injection-concat', 'sql-injection-format', 'taint-sql-injection']) then Exit('typed-text-in-sql-literal');
   Result:= if SameText(ARuleId, 'dfm-form-off-screen') then 'dfm-dialog-position' else SupersedingRuleOf(ARuleId);
 end;
 

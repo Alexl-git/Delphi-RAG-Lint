@@ -792,6 +792,7 @@
   "type-alias-not-distinct": {"type": "maintainability"},
   "type-name-prefix": {"type": "maintainability"},
   "type-name-suffix": {"type": "maintainability"},
+  "typed-text-in-sql-literal": {"type": "security", "owasp": ["A03:2021"]},
   "ui-access-in-thread": {"type": "reliability"},
   "ui-access-in-thread-transitive": {"type": "reliability"},
   "ui-access-in-thread-typed": {"type": "reliability"},
