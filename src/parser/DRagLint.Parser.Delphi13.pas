@@ -5951,13 +5951,7 @@ begin
   for i:= 0 to ANode.NamedChildCount - 1 do Walk(ANode.NamedChild(i), AState, AParentSymbolIdx, AParentQualifiedName);
 end; // procedure
 
-type
-  TParseReadCtx = class
-    Bytes : TBytes;
-    Buffer: TBytes;
-  end;
-
-  { TDelphi13Parser }
+{ TDelphi13Parser }
 
 constructor TDelphi13Parser.Create;
 begin

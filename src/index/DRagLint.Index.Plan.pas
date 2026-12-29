@@ -206,16 +206,6 @@ end;
 {  Internal helpers                                                        }
 { ---------------------------------------------------------------------- }
 
-function PlanModeStr(const AMode: TPlanSectionMode): string;
-begin
-  case AMode of
-    smFolderTree: Result:= 'folderTree';
-    smClosure   : Result:= 'closure';
-    smLibrary   : Result:= 'library';
-    else Result:= 'folderTree';
-  end;
-end;
-
 function CompilerLabelOfBds(const ABdsKey: string): string;
 const
   FIRST_LABELLED_BDS = 14;

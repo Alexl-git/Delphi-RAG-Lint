@@ -1699,7 +1699,7 @@ begin
   RootVal:= ParseManifestRoot(AJson);
   if RootVal = nil then Exit;
   try
-    if not (RootVal is TJSONObject) then
+    if RootVal is not TJSONObject then
       raise EManifestError.Create('(root): expected object, got ' + JsonTypeName(RootVal));
     Root:= TJSONObject(RootVal);
 
@@ -2779,7 +2779,7 @@ begin
   else
   begin
     Parsed := TJSONObject.ParseJSONValue(ACurrentText, False, True);
-    if not (Parsed is TJSONObject) then
+    if Parsed is not TJSONObject then
     begin
       Parsed.Free;
       raise EManifestError.Create('(root): not a JSON object');
@@ -3048,7 +3048,11 @@ begin
   ActIdx:= -1;
   if AActiveProjectDb <> '' then
     for I:= 0 to High(Holders) do
-      if SameText(Holders[I], AActiveProjectDb) then begin ActIdx:= I; Break; end;
+      if SameText(Holders[I], AActiveProjectDb) then
+      begin
+        ActIdx:= I;
+        Break;
+      end;
 
   if ActIdx > 0 then
   begin

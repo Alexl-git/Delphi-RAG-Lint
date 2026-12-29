@@ -7604,7 +7604,6 @@ uses
   DRagLint.Sql.WideBind,
   FireDAC.Comp.DataSet, { 1.70 FIXR1: TFDDataSet, the AfterExecute signature of AttachQueryReuse }
   FireDAC.Stan.Intf,    { 1.70 FIXR1: IFDMoniAdapter, how AttachQueryReuse reads FireDAC's ExecuteCount }
-  System.Variants,
   DRagLint.Core.FileTime,
   DRagLint.Core.Encoding,
   System.Generics.Defaults

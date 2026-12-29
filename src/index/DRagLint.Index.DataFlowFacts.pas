@@ -1020,7 +1020,7 @@ type
     function ReadSlot(const ASt: TTaintVal; ASlot: Integer): TExprVal;
     function SlotMayHoldParam(const ASt: TTaintVal; ASlot: Integer): Boolean;
     function Eval(var ASt: TTaintVal; const N: TTSNode): TExprVal;
-    function EvalIdent(var ASt: TTaintVal; const N: TTSNode): TExprVal;
+    function EvalIdent(const ASt: TTaintVal; const N: TTSNode): TExprVal;
     function EvalDot(var ASt: TTaintVal; const N: TTSNode): TExprVal;
     function EvalCall(var ASt: TTaintVal; const N: TTSNode): TExprVal;
     function ArgMayBeWritten(const ACallee: string; AIndex: Integer): Boolean;
@@ -2019,7 +2019,7 @@ begin
     if ((E and 1) = 0) and ((E shr 1) < FToks.Count) and (FToks[E shr 1].Kind = DF_SRC_PARAM) then Exit(True);
 end;
 
-function TCollector.EvalIdent(var ASt: TTaintVal; const N: TTSNode): TExprVal;
+function TCollector.EvalIdent(const ASt: TTaintVal; const N: TTSNode): TExprVal;
 var
   Slot: Integer;
   Nm  : string;

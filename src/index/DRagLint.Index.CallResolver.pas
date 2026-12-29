@@ -20,8 +20,7 @@ uses
   System.SysUtils,
   System.Classes,
   System.IOUtils,
-  System.Hash,      { THashSHA2 -- the staleness probe in LinesOf }
-  System.DateUtils, { DateTimeToUnix -- same }
+  System.DateUtils, { DateTimeToUnix -- the staleness probe in LinesOf }
   System.Generics.Collections,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,
@@ -4920,6 +4919,7 @@ type
     /// alias in this index whose declaration is one.</summary>
     /// <param name="ATypeText">A stored declaration's type text.</param>
     /// <param name="AFileId">The file whose scope the type name is resolved in.</param>
+    /// <param name="AScopeId">The routine or class whose own types come first; 0 = the unit only.</param>
     /// <returns>True for a procedural type; False for any other or unknown type.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -7855,7 +7855,7 @@ var
   { E-RENAME-RESIDUE: Delphi's own tie-break among two or more in-scope types of a name, or 0. A candidate counts
     only as a TOP-LEVEL type (its qualified name is its unit's name, a dot, its name): a nested one is visible by
     its bare name only inside its class, and where the text sits is not known here. }
-  function PickShadowingType(ACands: TList<TSymbol>; AFile: Int64; const AQual: string): Int64; // dl:ok too-many-exit-points@ba7c, cyclomatic-complexity@9ab2 -- REVIEWED 2026-11-07 (lane 147-B5): each Exit is one of the three Delphi tie-break rules deciding, or one of its declines (nested candidate, duplicate qualifier match, implementation-section own type, unit missing from or split across the uses sections); a flag-and-fall-through rewrite would hide which rule answered.; REVIEWED 2026-12-20 v200 SELFLINT: cyclomatic-complexity (31): one branch per Delphi tie-break rule and decline, as the exit review says; REVIEWED 2026-12-23 SELFLZ25: re-measured, the reason above still holds
+  function PickShadowingType(ACands: TList<TSymbol>; AFile: Int64; const AQual: string): Int64; // dl:ok too-many-exit-points@8058, cyclomatic-complexity@a496 -- (lane 147-B5): each Exit is one of the three Delphi tie-break rules deciding, or one of its declines (nested candidate, duplicate qualifier match, implementation-section own type, unit missing from or split across the uses sections); a flag-and-fall-through rewrite would hide which rule answered. v200 SELFLINT: cyclomatic-complexity (31): one branch per Delphi tie-break rule and decline, as the exit review says SELFLZ25: re-measured, the reason above still holds
   var
     Picked  : TList<TSymbol>;
     BestLine, BestCol: Integer;
@@ -11040,14 +11040,14 @@ var
   Start : Integer;
   InStr : Boolean;
   Group : string ;
-  Colon : Integer;
-  Count : Integer;
   Remain: Integer;
 
   { One parameter group: consume its names from Remain; when the wanted index
     falls inside it, answer the group's type. }
   function TakeGroup(const AGroup: string): Boolean;
   var
+    Colon   : Integer;
+    Count   : Integer;
     TypeText: string ;
     Eq      : Integer;
   begin
@@ -19662,7 +19662,7 @@ begin
   Result:= Text;
 end;
 
-function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@a4e7, cyclomatic-complexity@a595, cognitive-complexity@daf5, routine-nesting-depth@0571 -- REVIEWED 2026-12-21 v230 INT23C: re-hashed after merging XRES23A-K (each lane reviewed its own arm; the merge adds no branch); REVIEWED 2026-12-21 v230 XRES23E: + the Integer literal form (`var N := 22`), folded into the string form's Exit, no new Exit; REVIEWED 2026-12-21 v220 X5: + the one-line string form (Copy of a string, a sum led by a string), one more Exit and the nested StringExprText; one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit); REVIEWED 2026-12-17 INT-170: one Exit per initializer form (for-in, as, index, call, library member, chain), each a decision with its own result; EXT170-B added the chain form
+function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@a4e7, cyclomatic-complexity@4f0a, cognitive-complexity@f75a, routine-nesting-depth@0571 -- v230 INT23C: re-hashed after merging XRES23A-K (each lane reviewed its own arm; the merge adds no branch) v230 XRES23E: + the Integer literal form (`var N := 22`), folded into the string form's Exit, no new Exit v220 X5: + the one-line string form (Copy of a string, a sum led by a string), one more Exit and the nested StringExprText; one Exit per initializer form (for-in, as, index, call), each a decision with its own result L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit) INT-170: one Exit per initializer form (for-in, as, index, call, library member, chain), each a decision with its own result; EXT170-B added the chain form
 var
   Lines: TStringList;
   IsFor: Boolean    ;
@@ -22082,7 +22082,7 @@ end;
       procedural value) or the project declares a routine / class member of
       the name, BindBare -- the enclosing class's library ancestor,
       then a library routine of a used unit. }
-function TCallResolver.BindExternally(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;  // dl:ok too-many-exit-points@2542, cyclomatic-complexity@9075, cognitive-complexity@7195 -- REVIEWED 2026-12-27 2.10 R1 (re-read after its edit, the reason stands); REVIEWED 2026-12-21 v230 INT23C: re-hashed after merging XRES23A-K (each lane reviewed its own arm; the merge adds no branch); REVIEWED 2026-12-21 v230 XRES23E: (42) + the two-helper decline after BindHead (ProjectHelperHides holds the logic); REVIEWED 2026-12-02 (v163 INT2, after FOLD-RES F5 mark strip; first 2026-10-28 item 4, lane R4R): one exit per receiver shape -- bare, project type, by-name type, untyped head -- plus the declines that keep a library name from overriding the project's own declaration; each is a distinct outcome the comment above lists in order; complexity 35 is the same shape ladder (FOLD-RES F5 added the subscript-mark strip).
+function TCallResolver.BindExternally(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;  // dl:ok too-many-exit-points@2542, cyclomatic-complexity@6eee, cognitive-complexity@66ae -- 2.10 R1 (re-read after its edit, the reason stands) v230 INT23C: re-hashed after merging XRES23A-K (each lane reviewed its own arm; the merge adds no branch) v230 XRES23E: (42) + the two-helper decline after BindHead (ProjectHelperHides holds the logic) (v163 INT2, after FOLD-RES F5 mark strip; first 2026-10-28 item 4, lane R4R): one exit per receiver shape -- bare, project type, by-name type, untyped head -- plus the declines that keep a library name from overriding the project's own declaration; each is a distinct outcome the comment above lists in order; complexity 35 is the same shape ladder (FOLD-RES F5 added the subscript-mark strip).
   var AText: TRcvTypeText): string;
 var
   Reason  : string;

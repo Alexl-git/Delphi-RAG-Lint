@@ -310,25 +310,6 @@ type
       function Apply(const AProjectFile: string; const AResult: TReconcileResult): TReconcileApplyResult;
   end;
 
-/// <summary>True when the file's base name (including extension) matches a
-/// built-in stale heuristic or any pattern in AExtraGlobs.
-/// Built-in glob patterns (case-insensitive): *_OLD*, * - Copy*, *-Copy*,
-/// *_BACKUP*, *-BACKUP*, * BACKUP*, *-bad*. Additionally detects a date-stamp suffix: underscore
-/// followed by 8 digits (e.g. _20230828) via TRegEx (replaces the old
-/// non-functional *_20######* glob -- TGlob treats # as a literal).
-/// Matching uses TGlob.Matches + TRegEx on the base name only.</summary>
-/// <param name="AFileName">Base file name (e.g. 'uFoo_OLD_20230828.pas').</param>
-/// <param name="AExtraGlobs">Additional glob patterns (e.g. manifest excludes).</param>
-/// <returns>True if the name looks stale.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: DRagLint.Index.Reconcile.StaleNameReason</para>
-/// <para>Returns: StaleNameReason(AFileName, AExtraGlobs) &lt;&gt; ''</para>
-/// <seealso cref="DRagLint.Index.Reconcile.StaleNameReason"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function IsStaleName(const AFileName: string; const AExtraGlobs: TArray<string>): Boolean;
-
 implementation
 
 uses
@@ -342,7 +323,7 @@ uses
 const
   // Built-in stale base-name glob patterns (case-insensitive via TGlob.Matches).
   // Note: date-stamp detection (_YYYYMMDD) is handled separately by TRegEx
-  // in IsStaleName; the dead *_20######* glob has been removed.
+  // in StaleNameReason; the dead *_20######* glob has been removed.
   // BACKUP only counts when set off by _ - or a space (uCache_BACKUP): a bare *BACKUP*
   // also matched live units such as DRagLint.Convert.Backup.
   STALE_GLOBS: array[0..6] of string = ( '*_OLD*', '* - Copy*', '*-Copy*', '*_BACKUP*', '*-BACKUP*', '* BACKUP*', '*-bad*' );
@@ -351,7 +332,7 @@ const
 
 { Why a file's base name looks stale, or '' when it does not: the first match of a built-in glob
   ('built-in pattern "*_OLD*"'), the date stamp ('date stamp _YYYYMMDD') or a pattern of AExtraGlobs, the
-  manifest's indexes.exclude ('indexes.exclude glob "*BACKUP*"'). IsStaleName is this <> ''.
+  manifest's indexes.exclude ('indexes.exclude glob "*BACKUP*"').
   1.66 TAILS166: ACCEPT-REL-165 showed 7 live drag-lint units as STALE with no reason; the manifest glob
   "*BACKUP*" matched them. Naming the source lets the user tell a backup copy from a too-wide glob. }
 function StaleNameReason(const AFileName: string; const AExtraGlobs: TArray<string>): string;
@@ -369,11 +350,6 @@ begin
   for P in AExtraGlobs do
     if TGlob.Matches(BaseName, P) then Exit(Format('indexes.exclude glob "%s"', [P]));
   Result:= '';
-end;
-
-function IsStaleName(const AFileName: string; const AExtraGlobs: TArray<string>): Boolean;
-begin
-  Result:= StaleNameReason(AFileName, AExtraGlobs) <> '';
 end;
 
 { The main source of a .dproj, picked the way TClosureResolver.Resolve picks it (B12): the file <MainSource> names

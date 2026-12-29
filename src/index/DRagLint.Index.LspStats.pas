@@ -164,7 +164,6 @@ uses
   , DRagLint.Core.Model // dl:unit DRagLint.Core.Model accepted -- EXTERNAL_KIND_INTRINSIC / EXTERNAL_KIND_NAMESPACE, the kinds the resolver stores
   , System.RegularExpressions
   , System.Generics.Collections
-  , System.Generics.Defaults
   , FireDAC.Stan.Param
   , DRagLint.LSP.TypeFacts
   , DRagLint.LSP.TypeFactsStore

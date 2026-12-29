@@ -1712,7 +1712,7 @@ begin
   Result:= Count(Result, AReason);
 end;
 
-function TLibraryOracle.BindHead(const AChain, AMember: string; AKind: TExternalKind;  // dl:ok too-many-exit-points@1983 -- REVIEWED 2026-12-21 R22E (was 2026-12-12 EXT169-RES-B: item 4, lane R4R; 1.69 149-RB2 b) the exits are Delphi's name-lookup ORDER for an untyped head -- inherited member, unit routine / unit value, library type, simple-type helper (2.2 X11), library enum value, library global, unit-qualified type -- each answering and leaving, plus the declines that must stop the walk
+function TLibraryOracle.BindHead(const AChain, AMember: string; AKind: TExternalKind;  // dl:ok too-many-exit-points@75fe -- R22E (was 2026-12-12 EXT169-RES-B: item 4, lane R4R; 1.69 149-RB2 b) the exits are Delphi's name-lookup ORDER for an untyped head -- inherited member, unit routine / unit value, library type, simple-type helper (2.2 X11), library enum value, library global, unit-qualified type -- each answering and leaving, plus the declines that must stop the walk
   const AUsesUnits: TArray<string>; const AScopeType: string; out AReason: string;
   out ATypeText: string): string;
 var

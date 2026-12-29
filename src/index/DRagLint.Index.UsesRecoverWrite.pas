@@ -91,7 +91,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
-  System.SysUtils, System.IOUtils, System.Hash, System.RegularExpressions,
+  System.SysUtils, System.Hash, System.RegularExpressions,
   DRagLint.Core.Model, DRagLint.Core.FileTime;
 
 const
