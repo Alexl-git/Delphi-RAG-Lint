@@ -472,8 +472,8 @@
     "version": "2.8.0"
   },
   "features/engine-heartbeat.md": {
-    "hash": "46e108c8bf26b21a7f64a047c29c11f7a78b9a195c071f11d68334aacc401ccf",
-    "version": "2.11.0"
+    "hash": "9967a28c37ae26bc4f6f50bec756eeb7401eeea82d0e7be65ad7a02937a93383",
+    "version": "2.12.0"
   },
   "features/enum-candidates.md": {
     "hash": "93d743091d1e707be5801e284ab60204411fa183bddf7048df92caf25227b7c0",
@@ -1740,8 +1740,8 @@
     "version": "2.11.0"
   },
   "features/v156-oob-rules.md": {
-    "hash": "5a664d9caa58c01ca44332dfc4326f76f1b1e81728fd11a9ad6dc3fd1427df3e",
-    "version": "2.11.0"
+    "hash": "806528ccf6c45d82b15c572c39a6e2deab8f676cbb8919bf971b723e2ae0d78e",
+    "version": "2.12.0"
   },
   "features/v167-datamod2-rules.md": {
     "hash": "1d28d336ec91a50048071fcecf978954caa62b1430c1062d75a5601615ecdcfc",
