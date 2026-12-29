@@ -11911,7 +11911,7 @@ begin
   if Length(Part) < Length(WORDS) then Exit(False);
   for var I: Integer:= 0 to High(WORDS) do
     if (WORDS[I] <> '') and not SameText(WORDS[I], Part[I]) then Exit(False);
-  Result:= pConn.ExecSQLScalar('SELECT COUNT(*) FROM pragma_table_info(:t) WHERE name = :c COLLATE NOCASE', [Part[TABLE_AT], Part[COLUMN_AT]]) > 0;
+  Result:= ScalarWide(pConn, 'SELECT COUNT(*) FROM pragma_table_info(:t) WHERE name = :c COLLATE NOCASE', [Part[TABLE_AT], Part[COLUMN_AT]]) > 0;
 end;
 
 procedure ExecAdditiveDDL(const pConn: TFDConnection; const pSql: string);
