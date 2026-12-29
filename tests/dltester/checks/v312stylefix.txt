@@ -7,6 +7,7 @@
 	.negated condition, refused
 TStyleFixTest.IfThatStaysSaysWhy
 TStyleFixTest.LibraryTypeCounts
+TStyleFixTest.PointerTypeOfAStrangerDecidesNothing
 TStyleFixTest.RulesListShowsBothFixable
 TStyleFixTest.VariantConditionNeedsFixRule
 TStyleFixTest.WrongShortFormIsRefusedOnRequestToo
