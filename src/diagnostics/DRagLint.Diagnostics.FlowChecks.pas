@@ -8312,7 +8312,7 @@ var
     end;
   end;
 
-  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@9641, method-too-long@c987, deep-nesting@c041, cyclomatic-complexity@c066, cognitive-complexity@1516 -- INT29: now method-too-long 993, cyclomatic-complexity 282, cognitive-complexity 930, more branches of the same kind, the reason stands W51, W33 (re-read after its edit, the reason stands); first 2026-11-21, re-read 2026-12-15 to 2026-12-24: one dispatch over statement kinds; restructuring it risks the checker behaviour and gains less
+  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@9641, method-too-long@c52e, deep-nesting@c041, cyclomatic-complexity@2cb9, cognitive-complexity@8fd9 -- INT29: now method-too-long 993, cyclomatic-complexity 282, cognitive-complexity 930, more branches of the same kind, the reason stands W51, W33 (re-read after its edit, the reason stands); first 2026-11-21, re-read 2026-12-15 to 2026-12-24: one dispatch over statement kinds; restructuring it risks the checker behaviour and gains less
   var
     Cfg: TCfg; Vars: TRoutineVarTable; Ana: IDataFlowAnalysis<TDefAsgnVal>;
     AIn, AOut: TArray<TDefAsgnVal>; ExitVal: TDefAsgnVal;

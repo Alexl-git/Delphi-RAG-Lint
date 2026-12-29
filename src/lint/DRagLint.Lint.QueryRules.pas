@@ -4207,7 +4207,7 @@ begin
 end;
 
 // Evaluate one predicate. Returns True if it passes.
-function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@a4ef, cyclomatic-complexity@e385, cognitive-complexity@8ed5 -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 39, cyclomatic-complexity 75, cognitive-complexity 102, more branches of the same kind, the reason stands; REVIEWED 2026-12-25: +1 dispatch line (declared-var?), measured 34 / 69 / 96; REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@e6bc, cyclomatic-complexity@6819, cognitive-complexity@da59 -- INT29: now too-many-exit-points 39, cyclomatic-complexity 75, cognitive-complexity 102, more branches of the same kind, the reason stands; +1 dispatch line (declared-var?), measured 34 / 69 / 96 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   ACache: TDeclScopeCache): Boolean;
 const
   { #in? / #not-in? argument positions: (#in? @cap "nodeType" ["nameRegex"]) }

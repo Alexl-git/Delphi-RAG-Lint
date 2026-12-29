@@ -1600,6 +1600,7 @@ end; // function
 type
   /// <summary>Owner handle for the SARIF rule-metadata map, so the lookup closure keeps it alive and frees it with the closure.</summary>
   ISarifMetaMap = interface
+    ['{2D656EBC-CB51-44DE-8F01-C11E6B43E8B8}']
     /// <summary>The rule id to metadata map; owned by the handle.</summary>
     function Map: TDictionary<string, TSarifRuleMeta>;
   end;

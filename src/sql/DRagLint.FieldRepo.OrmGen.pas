@@ -6770,7 +6770,7 @@ var
   TableId: string;
 begin
   TableId:= OrmIdentifier(FLoadedTable);
-  if pRegionId = '2' then
+  if pRegionId = '2' then  // dl:ok string-if-chain@6f9a -- the order and form of the original dispatch are kept so both can be compared line by line; one call per region, no loop
   begin
     if pIsInterface then
       GenerateSection2I(pCode)

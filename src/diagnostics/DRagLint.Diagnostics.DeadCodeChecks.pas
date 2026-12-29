@@ -3158,7 +3158,7 @@ var
 
   { PASS 2: Walk looking for defProc (unused-parameter) and ifElse
     (identical-then-else). }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@c1e4, deep-nesting@e3c6, cyclomatic-complexity@92d8, cognitive-complexity@ee88 -- R4: now method-too-long 661, cyclomatic-complexity 269, cognitive-complexity 457, more branches of the same kind, the reason stands v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@c1e4, deep-nesting@e3c6, cyclomatic-complexity@90b8, cognitive-complexity@0fc8 -- R4: now method-too-long 661, cyclomatic-complexity 269, cognitive-complexity 457, more branches of the same kind, the reason stands v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
   var
     I       : Integer;
     ThenNode: TTSNode;

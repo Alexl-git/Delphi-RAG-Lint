@@ -1081,7 +1081,7 @@ begin
 end;
 
 { A page fills its page control but for the tabs. }
-function TVisualCalculator.PageBounds(const pPage: TVisualObject; out pOrigin: TVisualOrigin; out pWhy: string): TVisualRect;  // dl:ok too-many-exit-points@4d99 -- REVIEWED 2026-12-28 FORMS311: one guard for each reason why it is not known
+function TVisualCalculator.PageBounds(const pPage: TVisualObject; out pOrigin: TVisualOrigin; out pWhy: string): TVisualRect;  // dl:ok too-many-exit-points@0cf1 -- FORMS311: one guard for each reason why it is not known
 const
   CX_SIDES: array[0..3] of string = ('ClientRectLeft', 'ClientRectTop', 'ClientRectRight', 'ClientRectBottom');
   AROUND = 4;     { the edge at the sides without tabs }

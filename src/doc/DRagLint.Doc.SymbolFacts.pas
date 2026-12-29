@@ -264,23 +264,6 @@ function JoinCappedDisplay(AItems: TList<string>; ACap: Integer): string;
 /// </remarks>
 function SymbolFactsCsvJoin(const AItems: TArray<string>): string;
 
-/// <summary>Splits a symbol_facts CSV TEXT column back into its entries.
-/// Inverse of SymbolFactsCsvJoin. '' (or a blank/whitespace-only string)
-/// yields an empty array (never a 1-element array holding '').</summary>
-/// <param name="ACsv">A raw symbol_facts TEXT column value, e.g. as returned
-/// by ISymbolStore.GetSymbolFacts.</param>
-/// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: SplitString(ACsv,
-/// ',').</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: System.StrUtils.SplitString, System.SysUtils.Trim</para>
-/// <para>Pure</para>
-/// <seealso cref="System.StrUtils.SplitString"/>
-/// <seealso cref="System.SysUtils.Trim"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function SymbolFactsCsvSplit(const ACsv: string): TArray<string>;
-
 /// <summary>True when ATypeName names a reference type (class or interface),
 /// the object-type gate of the 'borrowed' / 'self' returns-owner verdicts.</summary>
 /// <param name="AStore">Open symbol store; not owned. Must not be nil.</param>
@@ -806,12 +789,6 @@ function SymbolFactsCsvJoin(const AItems: TArray<string>): string;
 begin
   if Length(AItems) = 0 then Exit('');
   Result:= string.Join(',', AItems);
-end;
-
-function SymbolFactsCsvSplit(const ACsv: string): TArray<string>;
-begin
-  if Trim(ACsv) = '' then Exit(nil);
-  Result:= SplitString(ACsv, ',');
 end;
 
 // ADP2 T4: FIELD_RW_CAP (the Reads:/Writes: display cap) is declared in the

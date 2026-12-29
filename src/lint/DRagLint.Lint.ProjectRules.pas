@@ -1369,7 +1369,7 @@ type
 /// 144 MB index), so it is gated on OptedIn as well as WantRule.
 /// Never raises. See ISymbolStore.FindUsesGlobalCensus.
 /// </remarks>
-function CollectUsesGlobalCensus(const AStore: ISymbolStore): TArray<TLintFinding>;  // dl:ok cyclomatic-complexity@f949 -- REVIEWED 2026-11-21 SLZ-S05: measured 35 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+function CollectUsesGlobalCensus(const AStore: ISymbolStore): TArray<TLintFinding>;  // dl:ok cyclomatic-complexity@cf2d -- SLZ-S05: measured 35 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
 const
   CTag      = 'dl:census-ok';
   { The owner's spelling, 2026-08-31: `// dl:unit <unit> accepted`, which reads
@@ -5018,7 +5018,7 @@ begin
   P^:= 1; { the deliberate fault of the test seam }
 end;
 
-class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@e319, too-many-locals@9947, method-too-long@d10a, cyclomatic-complexity@a99b, cognitive-complexity@86bb, routine-nesting-depth@8163, deep-nesting@deb7 -- SELFLZ29: grown to too-many-locals 118, method-too-long 797, deep-nesting 9, cyclomatic-complexity 177, cognitive-complexity 398, the reason stands; the gates of the rule guard, one per rule call (782 lines, 59 locals) TESTREFS23 re-stamp: 10 params (ACounterpartStore), 736 lines TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); Run is the project-rule dispatcher, its size is the dispatch table (20 nested helpers)
+class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@e319, too-many-locals@f93e, method-too-long@6c49, cyclomatic-complexity@29ee, cognitive-complexity@0b1e, routine-nesting-depth@8163, deep-nesting@deb7 -- SELFLZ29: grown to too-many-locals 118, method-too-long 797, deep-nesting 9, cyclomatic-complexity 177, cognitive-complexity 398, the reason stands; the gates of the rule guard, one per rule call (782 lines, 59 locals) TESTREFS23 re-stamp: 10 params (ACounterpartStore), 736 lines TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); Run is the project-rule dispatcher, its size is the dispatch table (20 nested helpers)
   const ASiblingStore: TSiblingStoreResolver; const ALibraryStore: ISymbolStore;
   const AOptInRules: TArray<string>; const AOnlyFileId: Int64;
   const AWholeGraph: TFunc<string, TArray<TLintFinding>>; const ASiblingNames: TSiblingProjectLister;

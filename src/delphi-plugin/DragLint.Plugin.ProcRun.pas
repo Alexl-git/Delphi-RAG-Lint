@@ -842,7 +842,7 @@ begin
   end;
 end;
 
-function RunCore(const ACmdLine: string; out AOutput: string; ATimeoutMs: Integer;  // dl:ok too-many-parameters@59d4, cyclomatic-complexity@6c0c, too-many-locals@1215, cognitive-complexity@a31c -- REVIEWED 2026-12-23 PLUGINFIX24: the stderr pipe of a JSON run (AErrOut) added one parameter, its handles and the second Drain to the SAME read loop -- both pipes must be polled in one loop or a full one blocks the child; REVIEWED 2026-11-29 NITS-3: the one private body behind four public runners; each parameter is one of their distinct contracts (lane X-BT added the stand-down grace), and a record would carry the same nine fields; the branches are the read loop's stop reasons, kept in one place on purpose
+function RunCore(const ACmdLine: string; out AOutput: string; ATimeoutMs: Integer;  // dl:ok too-many-parameters@59d4, cyclomatic-complexity@55a7, too-many-locals@6667, cognitive-complexity@09b7 -- PLUGINFIX24: the stderr pipe of a JSON run (AErrOut) added one parameter, its handles and the second Drain to the SAME read loop -- both pipes must be polled in one loop or a full one blocks the child NITS-3: the one private body behind four public runners; each parameter is one of their distinct contracts (lane X-BT added the stand-down grace), and a record would carry the same nine fields; the branches are the read loop's stop reasons, kept in one place on purpose
   ACreationFlags: DWORD; AHandleOut: PHandle; APidOut: PDWORD; ACancel: THandle;
   const AOnChunk: TChunkProc; AStandDownGraceMs: Integer = 0; AErrOut: PString = nil): Integer;
 var

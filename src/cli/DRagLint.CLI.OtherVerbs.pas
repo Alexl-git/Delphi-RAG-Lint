@@ -3703,7 +3703,7 @@ begin
   Result:= RenameTextRefusal('ERROR: cannot rename -- ' + AReason);
 end;
 
-function DoRename(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@cd23, cyclomatic-complexity@0e3d, cognitive-complexity@da9d -- the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch; REVIEWED 2026-11-24 INT-W2: the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+function DoRename(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@cd23, cyclomatic-complexity@0f37, cognitive-complexity@b357 -- the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch INT-W2: the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 var
   Store: ISymbolStore;
   Proof: TRenameProof;
