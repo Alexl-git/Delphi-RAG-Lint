@@ -154,7 +154,7 @@ begin
   end;
   Assert.AreEqual<Integer>(0, Length(BesideTheSources), string.Join(sLineBreak, BesideTheSources));
   Assert.AreEqual(OldForm, TFile.ReadAllText(Path('kept\today\forms\uMain.dfm.bak')));
-  Assert.AreEqual(OldCode, TFile.ReadAllText('\\?\' + Path('kept\today\outside\' + Path(SHARED).Replace(':', '') + '.bak')));
+  Assert.AreEqual(OldCode, TFile.ReadAllText('\\?\' + Path('kept\today\outside\' + Path(SHARED).Replace(':', '') + '.bak')));  // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-29 ORMUI313: the prefix of long paths, no path of one PC
   Assert.Contains(TFile.ReadAllText(Path(SHARED)), 'AFont.Name:= ''Arial'';');
 end;
 

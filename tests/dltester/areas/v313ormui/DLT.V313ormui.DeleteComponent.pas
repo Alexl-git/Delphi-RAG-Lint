@@ -76,7 +76,7 @@ type
   strict private
     FPartner: TComponent;
   published
-    property Partner: TComponent read FPartner write FPartner;
+    property Partner: TComponent read FPartner write FPartner;  // dl:ok component-missing-free-notification -- REVIEWED 2026-12-29 ORMUI313: a stand-in that only reads a form file; owner and partner go together
   end;
 
   { the form as the unit declares it after the deletion: no field has the class TLoner }
