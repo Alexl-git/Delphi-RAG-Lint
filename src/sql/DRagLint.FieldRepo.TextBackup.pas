@@ -80,7 +80,7 @@ function EscapeRepoValue(const pValue: string; pInHeader: Boolean): string;
 /// <seealso cref="DRagLint.FieldRepo.TextBackup.TryUnescape"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function UnescapeRepoValue(const pText: string): string;
+function UnescapeRepoValue(const pText: string): string;  // dl:ok unused-public-symbol@1e48 -- used by the stand-alone test program of this unit, which no index of the engine holds
 
 /// <summary>Renders the repository as backup text lines (no line terminators).</summary>
 /// <param name="pConnection">Open repository connection; read only.</param>

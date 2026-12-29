@@ -566,7 +566,7 @@ uses
   , TreeSitter                   { TTSNode -- RoutineRows }
   , DRagLint.Lint.QueryRules     { DeclaredTypeAt -- DeclTypeOf }
   , DRagLint.Lint.DirectiveNames
-  , DRagLint.Lint.FixProof       { SelfAssignmentIsPlain }
+  , DRagLint.Lint.FixProof       { SelfAssignmentIsPlain }  // dl:ok circular-uses@ef83 -- a repair asks its proof and a proof asks the repair for its edits; both uses are in the implementation
   , DRagLint.Lint.RuleCatalog    { IsSidecarFixRule -- a sidecar "fix" key makes a rule fixable }
   , DRagLint.Lint.TargetCompiler { RegisterFixer's ANeedsCompiler gate }
   ;

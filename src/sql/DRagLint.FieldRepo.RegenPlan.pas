@@ -300,7 +300,7 @@ function PlanHashOf(const pFiles: TArray<TRgPlanFile>): string;
 /// <para>Mutates: pFile (out)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function FindPlanFile(const pPlan: TRgPlan; const pName: string; out pFile: TRgPlanFile): Boolean;
+function FindPlanFile(const pPlan: TRgPlan; const pName: string; out pFile: TRgPlanFile): Boolean;  // dl:ok unused-public-symbol@5eaa -- used by the stand-alone test program of this unit, which no index of the engine holds
 
 /// <summary>Writes the plan files into a directory (created when missing); files of an older plan are replaced.</summary>
 /// <param name="pPlan">The plan.</param>

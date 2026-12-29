@@ -261,7 +261,7 @@ function PADiscoverNamed(const pDfm, pWantQuery, pWantTable: string; out pQueryN
 /// <seealso cref="System.StrUtils.ContainsStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function PABlockHasMarkers(const pBlock: string): Boolean;
+function PABlockHasMarkers(const pBlock: string): Boolean;  // dl:ok unused-public-symbol@f48a -- used by the stand-alone test program of this unit, which no index of the engine holds
 
 /// <summary>Builds the Array-DML loop for one query/table pair (port of the assistant's
 /// block generator).</summary>
@@ -371,7 +371,7 @@ function PAProjectEligible(const pModuleName: string): Boolean;
 /// <seealso cref="DRagLint.FieldRepo.ParamArray.PAProjectEligible"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function PARunProject(const pUnits: array of TPAUnitInput; const pOpts: TPAOptions;
+function PARunProject(const pUnits: array of TPAUnitInput; const pOpts: TPAOptions;  // dl:ok unused-public-symbol@84c0 -- used by the stand-alone test program of this unit, which no index of the engine holds
   const pGate: TPAGate): TPAUnitResults;
 
 implementation

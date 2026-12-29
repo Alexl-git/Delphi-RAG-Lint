@@ -317,7 +317,7 @@ begin
   if FNodeIndex.TryGetValue(pId, Result) then Exit;
   N:= Default(TDotNode);
   N.Id:= pId;
-  Result:= Integer(FNodes.Add(N)); // an in-memory list index, far below 2^31
+  Result:= Integer(FNodes.Add(N)); // an in-memory list index, far below 2^31  // dl:ok nativeint-truncation@1d68 -- the count or index of a list in memory, far below 2^31
   FNodeIndex.Add(pId, Result);
 end;
 
@@ -358,7 +358,7 @@ begin
   E:= Default(TDotEdge);
   E.FromId:= pFrom;
   E.ToId:= pTo;
-  Result:= Integer(FEdges.Add(E)); // an in-memory list index, far below 2^31
+  Result:= Integer(FEdges.Add(E)); // an in-memory list index, far below 2^31  // dl:ok nativeint-truncation@a517 -- the count or index of a list in memory, far below 2^31
   FEdgeIndex.Add(Key, Result);
 end;
 
@@ -451,13 +451,13 @@ function TDotGraph.UnitColour(const pUnit: string): string;
 var
   Ix: Integer;
 begin
-  Ix:= Integer(FUnits.IndexOf(pUnit)); // an in-memory list index, far below 2^31
+  Ix:= Integer(FUnits.IndexOf(pUnit)); // an in-memory list index, far below 2^31  // dl:ok nativeint-truncation@f72e -- the count or index of a list in memory, far below 2^31
   Result:= if Ix < 0 then NEUTRAL_FILL else UNIT_PALETTE[Ix mod Length(UNIT_PALETTE)];
 end;
 
 function TDotGraph.EdgeCount: Integer;
 begin
-  Result:= Integer(FEdges.Count); // an in-memory list, far below 2^31
+  Result:= Integer(FEdges.Count); // an in-memory list, far below 2^31  // dl:ok nativeint-truncation@336a -- the count or index of a list in memory, far below 2^31
 end;
 
 function TDotGraph.Render: string;

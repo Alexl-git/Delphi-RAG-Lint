@@ -201,7 +201,7 @@ begin
         Inc(Result.Excluded.LibraryFiles);
     end;
     OwnPaths.Sort;
-    Result.OwnFiles:= Integer(Own.Count); // at most the files of one index
+    Result.OwnFiles:= Integer(Own.Count); // at most the files of one index  // dl:ok nativeint-truncation@fee9 -- the count or index of a list in memory, far below 2^31
     Result.Root:= CommonFolder(OwnPaths);
 
     Q.Open(NODES_SQL);

@@ -361,7 +361,7 @@ uses
   System.IOUtils,
   System.StrUtils,
   System.Character,
-  DRagLint.Core.FormText;
+  DRagLint.Core.FormText;  // dl:ok circular-uses@71fd -- binary form files are turned into text by FormText, which reads its files through this unit; the use stays in the implementation
 
 const
   CP_ANSI_LATIN = 1252; { Windows-1252, the ANSI fallback for bytes that are not valid UTF-8 }

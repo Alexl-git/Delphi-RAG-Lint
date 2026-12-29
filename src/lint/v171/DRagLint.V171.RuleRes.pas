@@ -777,7 +777,7 @@ begin
     for var LAssign: TTSNode in ARoutine.Assigns do
       if (LSites.Count < HELD_MAX_SITES) and (FieldKeyOf(ARoutine, LAssign.ChildByField(F_LHS)) = AKey) and
         IsOwnedNew(LAssign.ChildByField(F_RHS)) then
-        LSites.Add(LAssign.StartByte, Integer(LSites.Count));
+        LSites.Add(LAssign.StartByte, Integer(LSites.Count));  // dl:ok nativeint-truncation@8ae7 -- the count or index of a list in memory, far below 2^31
     if LSites.Count = 0 then Exit;
     var LState: UInt64:= ExitState(ARoutine, THeldFlow.Create(FSrc, SubjectIn(AKey, ARoutine, LSites), HELD_ENTRY));
     Result:= (LState <> 0) and (LState and HELD_SITES = LState);
@@ -1077,7 +1077,7 @@ begin
     for var LAssign: TTSNode in ARoutine.Assigns do
       if LProbe.StoresFresh(LAssign) and (HeldText(FSrc, LAssign.ChildByField(F_RHS)) <> NAME_NIL) and (LStores.Count < HELD_MAX_SITES) then
       begin
-        LSubject.Sites.Add(LAssign.StartByte, Integer(LStores.Count));
+        LSubject.Sites.Add(LAssign.StartByte, Integer(LStores.Count));  // dl:ok nativeint-truncation@085f -- the count or index of a list in memory, far below 2^31
         LStores.Add(LAssign);
       end;
     var LStates: TArray<UInt64>:= StatesBefore(ARoutine, LProbe, LStores, FSrc);

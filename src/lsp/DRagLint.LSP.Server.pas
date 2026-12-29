@@ -226,7 +226,7 @@ type
   /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Proxy.Merge, DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TLSPServer = class;
+  TLSPServer = class;  // dl:ok high-coupling@a24f -- the one object that answers every request of the protocol, so it knows the class behind each answer
 
   /// <summary>One step to run on a server.</summary>
   TLspServerStep = reference to procedure(AServer: TLSPServer);

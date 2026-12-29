@@ -364,7 +364,7 @@ function PmDaysOf(const pValue: TDateTime): Int32;
 /// <summary>100 microsecond units since midnight of a TDateTime's time part (millisecond precision).</summary>
 /// <param name="pValue">The time.</param>
 /// <returns>The wire time.</returns>
-function PmTimeUnitsOf(const pValue: TDateTime): Cardinal;
+function PmTimeUnitsOf(const pValue: TDateTime): Cardinal;  // dl:ok unused-public-symbol@79e1 -- used by the stand-alone test program of this unit, which no index of the engine holds
 
 /// <summary>The TDateTime of a wire date + time.</summary>
 /// <param name="pDays">Days since 0001-01-01.</param>
@@ -382,7 +382,7 @@ function PmBlobOfBytes(const pData: TBytes): IPipeModBlob;
 /// <param name="pOwns">True: the blob frees the stream.</param>
 /// <param name="pSize">Bytes left (-1 = Size - Position).</param>
 /// <returns>The blob.</returns>
-function PmBlobOfStream(const pStream: TStream; pOwns: Boolean; pSize: Int64 = -1): IPipeModBlob;
+function PmBlobOfStream(const pStream: TStream; pOwns: Boolean; pSize: Int64 = -1): IPipeModBlob;  // dl:ok unused-public-symbol@28cb -- used by the stand-alone test program of this unit, which no index of the engine holds
 
 /// <summary>Reads a whole blob into bytes.</summary>
 /// <param name="pBlob">The blob.</param>

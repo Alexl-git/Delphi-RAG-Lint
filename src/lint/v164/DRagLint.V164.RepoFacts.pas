@@ -593,7 +593,7 @@ function LintRepoFactsOf(const pStore: ISymbolStore): ILintRepoFacts;
 /// <seealso cref="DRagLint.V164.RepoFacts.LoadKeyed"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function LoadLintRepoFacts(const pRepoFile: string; out pNote: string): ILintRepoFacts;
+function LoadLintRepoFacts(const pRepoFile: string; out pNote: string): ILintRepoFacts;  // dl:ok unused-public-symbol@958e -- used by the stand-alone test program of this unit, which no index of the engine holds
 
 /// <summary>Every form (.dfm) of the index with the repository keys of its components.</summary>
 /// <param name="pStore">The project index (SQLite); otherwise the result is empty.</param>
@@ -622,7 +622,7 @@ function RepoFormsOf(const pStore: ISymbolStore; const pFacts: ILintRepoFacts): 
 /// <seealso cref="DRagLint.V164.RepoFacts.FormsWhere"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RepoFormOf(const pStore: ISymbolStore; pDfmFileId: Int64; const pFacts: ILintRepoFacts): IRepoForm;
+function RepoFormOf(const pStore: ISymbolStore; pDfmFileId: Int64; const pFacts: ILintRepoFacts): IRepoForm;  // dl:ok unused-public-symbol@26e3 -- used by the stand-alone test program of this unit, which no index of the engine holds
 
 implementation
 

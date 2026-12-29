@@ -442,7 +442,7 @@ var
           Continue;
         end;
         var LRead: TTSNode;
-        if WholeRead(LSib, LName, Integer(LUses.Count), LRead) then
+        if WholeRead(LSib, LName, Integer(LUses.Count), LRead) then  // dl:ok nativeint-truncation@9928 -- the count or index of a list in memory, far below 2^31
           LOut.Add(CmpFinding(AFile, RULE_SETLENGTH_READ, SEV_WARNING,
             Format('%s is read here right after SetLength(%s, %s) gave it uninitialised characters (CWE-908): the RTL does ' +
               'not clear the characters SetLength adds to a string, so the value is whatever was on the heap; fill it first ' +

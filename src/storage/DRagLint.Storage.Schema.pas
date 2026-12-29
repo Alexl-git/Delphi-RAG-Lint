@@ -410,7 +410,7 @@ const
   /// <summary>Index of the string_fts_tri CREATE VIRTUAL TABLE inside
   /// SCHEMA_DDL (B2). Migrate skips it when the sqlite3.dll has no trigram
   /// tokenizer (SQLite older than 3.34).</summary>
-  SCHEMA_DDL_FTS5_TRI_TABLE = SCHEMA_DDL_FTS5_FIRST + 1;
+  SCHEMA_DDL_FTS5_TRI_TABLE = SCHEMA_DDL_FTS5_FIRST + 1;  // dl:ok unused-global@0713 -- names the second table of the pair, so the order of the list is written down
 
   /// <summary>The three string_literals sync triggers WITHOUT the string_fts_tri
   /// statements (B2), created instead of SCHEMA_DDL[FIRST+2..FIRST+4] when the
