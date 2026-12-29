@@ -178,16 +178,31 @@ begin
   var List: HWND:= pEd.UnitList('#useswap');
   if not Check('unitlist.found', List <> 0) then Exit;
   TGuiWin.SelectRow(List, if Planted('norow') then -1 else IndexText('Vcl.CheckLst', TGuiWin.Column(List, COL_OLD)));
-  Check('row.swap.invoke', pEd.Menu('Uses Units|Swap...'));
+  var Command: string:= if Planted('norowmenu') then 'Uses Units|No such item' else 'Uses Units|Swap...';
+  Check('row.swap.invoke', pEd.Menu(Command));
   Check('row.swap.no.old.picker', pEd.WaitCaption(OLD_CAPTION, ABSENT_SEC) = 0, pEd.Forms);
   if Planted('norow') then pEd.PickTyped(OLD_CAPTION, 'NewUnitB');
   var Why: string:= Replace(pEd, if Planted('norow') then 'NewUnitB' else 'Vcl.CheckLst', 'NewUnitX');
   Check('row.swap.first', Why = '', Why);
   List:= pEd.UnitList('#useswap');
   TGuiWin.SelectRow(List, IndexText(if Planted('norow') then 'Vcl.CheckLst' else 'OldUnitA', TGuiWin.Column(List, COL_OLD)));
-  Check('row.swap2.invoke', pEd.Menu('Uses Units|Swap...'));
+  Check('row.swap2.invoke', pEd.Menu(Command));
   Why:= Replace(pEd, 'OldUnitA', 'NewUnitD');
   Check('row.swap.second.is.second.row', Why = '', Why);
+  if Planted('oldagain') then
+  begin
+    TGuiWin.SelectRow(pEd.UnitList('#useswap'), -1);
+    pEd.Menu(Command);
+    pEd.PickTyped(OLD_CAPTION, 'NewUnitB');
+    Replace(pEd, 'NewUnitB', 'NewUnitZ');
+  end;
+  if Planted('rowgone') then
+  begin
+    List:= pEd.UnitList('#useswap');
+    TGuiWin.SelectRow(List, IndexText('OldUnitA', TGuiWin.Column(List, COL_OLD)));
+    pEd.Menu('Uses Units|Delete unit rule');
+    pEd.Idle;
+  end;
   var Raw: string:= pEd.Raw;
   Check('row.swap.first.rule', Match(Raw, '^#useswap Vcl\.CheckLst -> NewUnitX\s*$'), Swaps(Raw));
   Check('row.swap.second.merged', Match(Raw, '^#useswap OldUnitA -> NewUnitB, NewUnitC, NewUnitD\s*$'), Swaps(Raw));
@@ -199,7 +214,7 @@ procedure TV311GuiUnitRulesTest.Popups(pEd: TGuiEditor);
 begin
   var List: HWND:= pEd.UnitList('#useswap');
   TGuiWin.SelectRow(List, -1);
-  TGuiWin.ContextMenu(List, IndexText('Vcl.CheckLst', TGuiWin.Column(List, COL_OLD)));
+  if not Planted('nopopup') then TGuiWin.ContextMenu(List, IndexText(if Planted('otherpopup') then 'OldUnitA' else 'Vcl.CheckLst', TGuiWin.Column(List, COL_OLD)));
   var Menu: HWND:= pEd.WaitCls(CLS_POPUP, STEP_SEC);
   if Check('popup.shown', Menu <> 0, pEd.Forms) then
   begin
@@ -215,7 +230,7 @@ begin
 
   { a #use row has no old unit }
   List:= pEd.UnitList('#useswap');
-  TGuiWin.ContextMenu(List, if Planted('oldrow') then IndexText('OldUnitA', TGuiWin.Column(List, COL_OLD)) else IndexText('cxEdit', TGuiWin.Column(List, COL_NEW)));
+  if not Planted('nopopup') then TGuiWin.ContextMenu(List, if Planted('oldrow') then IndexText('OldUnitA', TGuiWin.Column(List, COL_OLD)) else IndexText('cxEdit', TGuiWin.Column(List, COL_NEW)));
   Menu:= pEd.WaitCls(CLS_POPUP, STEP_SEC);
   if Check('popup.use.row.shown', Menu <> 0, pEd.Forms) then
     Check('popup.use.row.no.swap', TGuiWin.PopupItems(Menu)[0].StartsWith('[off] Swap'), string.Join(' | ', TGuiWin.PopupItems(Menu)));
@@ -226,10 +241,11 @@ begin
   TGuiWin.SelectRow(List, -1);
   TGuiWin.ContextMenu(List, if Planted('oldrow') then IndexText('OldUnitA', TGuiWin.Column(List, COL_OLD)) else -1);
   Menu:= pEd.WaitCls(CLS_POPUP, STEP_SEC);
-  if Planted('dialog') then
+  if Planted('opendialog') then
   begin
     Escape(pEd, Menu);
     pEd.Menu('File|Open...');
+    pEd.Answer('No', STEP_SEC); // the book is not saved
     pEd.WaitCls(CLS_DIALOG, STEP_SEC);
   end;
   Check('popup.empty.no.error', pEd.WaitCls(CLS_DIALOG, 1) = 0, pEd.Forms);

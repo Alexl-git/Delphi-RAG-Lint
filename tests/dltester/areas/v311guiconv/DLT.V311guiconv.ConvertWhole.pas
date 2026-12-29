@@ -44,6 +44,7 @@ uses
   System.IOUtils,
   System.SysUtils,
   DLT.T2c4.Common,
+  DLT.V311guiconv.LostClick,
   DLT.V311guiconv.Stage,
   DLT.V311guiconv.Win;
 
@@ -62,7 +63,6 @@ const
   BOOK = '#convert Vcl.StdCtrls.TLabel -> Vcl.StdCtrls.TStaticText, Vcl.StdCtrls'#13#10'#link Caption <- Caption'#13#10'#link Left <- Left'#13#10'#link Top <- Top'#13#10;
   LOOSE = 'unit Loose;'#13#10#13#10'interface'#13#10#13#10'implementation'#13#10#13#10'end.'#13#10;
   CALL_MS = 8_000; // each engine call lasts long enough for the window of the engine and a click under it
-  NO_CLICK = 'the click would ring at the person who sits at this machine, and the editor asks where the mouse is, which a window station of its own does not know';
   LOCKED: array[0..4] of string = ('File|Save', 'File|Save As...', 'File|Curate...', 'File|Open...', 'Conversion|Reindex project');
 
 { Which of the menu items can be used, as digits. }
@@ -99,13 +99,38 @@ begin
   Result:= Holding(FEd);
 end;
 
+{ A click on Convert while the window of the engine holds the editor. The notice is written when the whole operation has ended and lives only when the
+  click fell into its last engine call, so the click comes again in every one. }
 procedure TV311GuiConvertWholeTest.LostClick(const pUnit: string);
+const
+  QUIET_MS = 3_000;
 begin
-  { The click over a switched-off window is not sent: the kernel rings for each one, and the person at the machine hears it. }
-  for var Name: string in ['n1.click.under.progress', 'n1.lost.click.reported', 'n1.lost.click.no.run'] do NotHere(Name, NO_CLICK);
-  AddSlowly(pUnit);
+  var Click: TLostClick;
+  var Aimed: Boolean:= Click.Aim(FEd.Main, FTab.ConvertButton);
+  var Window: HWND:= AddSlowly(pUnit);
+  var Off: Boolean:= not IsWindowEnabled(FEd.Main);
+  var Lands: Boolean:= Click.Lands;
+  var Presses: Integer:= 0;
+  var Last: UInt64:= GetTickCount64;
+  FEd.Wait(SLOW_SEC,
+    function: Boolean
+    begin
+      if FEd.WaitCls(CLS_WAIT, 0) <> 0 then
+      begin
+        Last:= GetTickCount64;
+        if not Planted('noclick') and Click.Press then Inc(Presses);
+      end
+      else if FEd.Engines > 0 then Last:= GetTickCount64;
+      Result:= GetTickCount64 - Last > QUIET_MS;
+    end);
   TGuiStage.Slow('none', 0);
   FEd.Idle;
+  Check('n1.click.under.progress', Aimed and (Window <> 0) and Off and Lands and (Presses > 0),
+    Format('detour=%s window=%x editor off=%s lands=%s presses=%d', [BoolToStr(Aimed, True), Window, BoolToStr(Off, True), BoolToStr(Lands, True), Presses]));
+  if Planted('clickruns') then FTab.Run;
+  var Line: string:= FEd.WaitStatus('NOT started', ABSENT_SEC);
+  Check('n1.lost.click.reported', Match(Line, 'Convert was NOT started: it was clicked while the editor was busy \(.+\)\. Click Convert again\.$'), Line);
+  Check('n1.lost.click.no.run', not TConvertTab.InProgress(Line) and not Line.Contains('Convert refused') and not TFile.Exists(pUnit + '.BCK1'), Line);
 end;
 procedure TV311GuiConvertWholeTest.PostedCommands(const pUnit: string);
 begin
@@ -199,7 +224,8 @@ begin
   Check('convert.pas.changed', Load(pUnit).Contains('TStaticText'), Flat(Load(pUnit)));
   Check('convert.bck1', TFile.Exists(P('prj\FixUnit.dfm.BCK1')) and Load(pUnit + '.BCK1').Contains('TLabel'));
   { a form file of the binary kind converts without a word and fails when the form is loaded }
-  Check('convert.dfm.still.text', Load(P('prj\FixUnit.dfm')).StartsWith('object ') and not Planted('notext'));
+  if Planted('binaryform') then TFile.WriteAllText(P('prj\FixUnit.dfm'), 'TPF0');
+  Check('convert.dfm.still.text', Load(P('prj\FixUnit.dfm')).StartsWith('object '));
   var Reports: TArray<string>:= TDirectory.GetFiles(P('rules'), 'convert-run-*.txt');
   Check('convert.report', Length(Reports) = 1, string.Join(' ', Reports));
   var Text: string:= if Reports = nil then '' else Load(Reports[0]);
