@@ -45,6 +45,9 @@ procedure HalfNegated(N: Integer; A, B: Boolean);
 begin
   if not N = 5 then Say('i1') else Say('i2');
   if not A = B then Say('i3') else Say('i4');
+  if not A <> B then Say('i5') else Say('i6');
+  if not A and B then Say('i7') else Say('i8');
+  if not A or B then Say('i9') else Say('j1');
 end;
 
 procedure Directives(A: Boolean);
