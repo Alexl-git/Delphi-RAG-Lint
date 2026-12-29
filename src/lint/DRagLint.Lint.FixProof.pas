@@ -278,6 +278,7 @@ uses
   , DRagLint.Lint.QueryRules
   , DRagLint.Lint.Autofix
   , DRagLint.Lint.FixScope
+  , DRagLint.V312.StyleProof
   ;
 
 const
@@ -312,11 +313,11 @@ const
   INTEGER_RTL: array[0..5] of string = ('length', 'high', 'low', 'ord', 'pos', 'sizeof');
   STRING_RTL: array[0..5] of string = ('trim', 'uppercase', 'lowercase', 'inttostr', 'copy', 'format');
   { the rules whose rewrite keeps the result for some operand types only }
-  PROVED_PER_SITE: array[0..21] of string = ('nil-comparison', 'redundant-assigned-free', 'ifthen-to-if-expression', 'write-only-local',
+  PROVED_PER_SITE: array[0..23] of string = ('nil-comparison', 'redundant-assigned-free', 'ifthen-to-if-expression', 'write-only-local',
     'nonminimal-bool', 'collapsible-if', 'boolean-assign-if', 'boolean-result-returned-directly', 'manual-inrange', 'boolean-comparison-true',
     'empty-conditional', 'identical-then-else', 'overwrite-before-read', 'dead-store-before-out-arg', 'self-assignment', 'use-last-element',
     'identity-op', 'contains-before-remove', 'deprecated-rtl-function', 'uppercase-compare', 'unused-local',
-    'ifthen-both-branches');
+    'ifthen-both-branches', 'explicit-default-property-reference', 'negated-condition-with-else');
   IFTHEN_ARGS = 3;
   RTL_ASSIGNED = 'Assigned';
   RTL_FREE_AND_NIL = 'FreeAndNil';
@@ -1399,6 +1400,9 @@ var
 begin
   Id:= LowerCase(AFinding.RuleId);
   if Id = 'nil-comparison' then Exit(NilTestIsAssigned(AProof, AFinding));
+  { svOther: the fixer refuses and says why, also on request }
+  if Id = 'explicit-default-property-reference' then Exit(DefaultIndexVerdict(AProof, AFinding) <> svNotProved);
+  if Id = 'negated-condition-with-else' then Exit(NegationIsBoolean(AProof, AFinding));
   if Id = 'redundant-assigned-free' then Exit(FreeTestsNil(AProof, AFinding));
   if Id = 'ifthen-to-if-expression' then Exit(ArmsKeepValue(AProof, AFinding));
   if Id = 'write-only-local' then Exit(DeadStoresCannotRaise(AProof, AFinding));

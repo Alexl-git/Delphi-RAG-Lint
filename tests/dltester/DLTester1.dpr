@@ -1287,6 +1287,8 @@ uses
   DLT.V270claims27b.FixCoverage in 'areas\v270claims27b\DLT.V270claims27b.FixCoverage.pas',
   DLT.V270claims27b.LineDelete in 'areas\v270claims27b\DLT.V270claims27b.LineDelete.pas',
   DLT.V270claims27b.UsesReportStem in 'areas\v270claims27b\DLT.V270claims27b.UsesReportStem.pas',
+  DLT.Area.V312stylefix in 'areas\v312stylefix\DLT.Area.V312stylefix.pas',
+  DLT.V312stylefix.Fixes in 'areas\v312stylefix\DLT.V312stylefix.Fixes.pas',
   DLT.Area.V280fixproof28 in 'areas\v280fixproof28\DLT.Area.V280fixproof28.pas',
   DLT.V280fixproof28.Places in 'areas\v280fixproof28\DLT.V280fixproof28.Places.pas',
   DLT.Area.V260ifacecycleqname26 in 'areas\v260ifacecycleqname26\DLT.Area.V260ifacecycleqname26.pas',
