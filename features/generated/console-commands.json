@@ -8417,49 +8417,6 @@
       ]
     },
     {
-      "verb": "reconcile-project",
-      "group": "Refactoring and code generation",
-      "groupId": "refactoring",
-      "entry": "reconcile-project-members-dpr-dproj",
-      "title": "Reconcile Project Members (.dpr/.dproj)",
-      "about": "Lists every unit a project uses that is neither a project member nor in the library, judges each one (project unit or third-party) and fixes it either way",
-      "wikiPage": "Reconcile-Project-Members-dpr-dproj",
-      "usage": "reconcile-project <folder|App.dproj> --unused-files [--project <App.dproj>] [--db <index of another project>] [--json]",
-      "summary": "- the .pas files of the folder that no .dproj, .dpr or .dpk compiles, each with the reason; only included ones, those of other projects and unclear ones apart; read only",
-      "params": [
-        {
-          "name": "",
-          "arg": "<folder|App.dproj>",
-          "kind": "path-file",
-          "required": true
-        },
-        {
-          "name": "--unused-files",
-          "help": "list the .pas files of the folder that no project compiles, with the reason; read only.",
-          "kind": "switch",
-          "required": true
-        },
-        {
-          "name": "--project",
-          "arg": "<App.dproj>",
-          "help": "the project you ask for: files that only other projects compile are listed apart.",
-          "kind": "path-file"
-        },
-        {
-          "name": "--db",
-          "arg": "<index of another project>",
-          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
-          "kind": "db",
-          "writes": true
-        },
-        {
-          "name": "--json",
-          "help": "print the result as JSON on stdout instead of the text form, for scripts and agents.",
-          "kind": "switch"
-        }
-      ]
-    },
-    {
       "verb": "library-drift",
       "group": "Maintenance and diagnostics",
       "groupId": "maintenance",
@@ -19761,7 +19718,7 @@
       "about": "Lists every unit a project uses that is neither a project member nor in the library, judges each one (project unit or third-party) and fixes it either way",
       "wikiPage": "Reconcile-Project-Members-dpr-dproj",
       "usage": "reconcile-project <folder|App.dproj> --unused-files [--project <App.dproj>] [--db <index of another project>] [--json]",
-      "summary": "see wiki page: unused-files",
+      "summary": "- the .pas files of the folder that no .dproj, .dpr or .dpk compiles, each with the reason; only included ones, those of other projects and unclear ones apart; read only\nsee wiki page: unused-files",
       "params": [
         {
           "name": "",

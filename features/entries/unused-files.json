@@ -18,7 +18,7 @@
     {
       "type": "cli",
       "verb": "reconcile-project",
-      "usage": "drag-lint reconcile-project <folder|App.dproj> --unused-files [--project <App.dproj>] [--db <index of another project>] [--json]",
+      "usage": "drag-lint reconcile-project <folder|App.dproj> --unused-files [--project <App.dproj>] [--db <index of another project>] [--json]  - the .pas files of the folder that no .dproj, .dpr or .dpk compiles, each with the reason; only included ones, those of other projects and unclear ones apart; read only",
       "flags": [
         {
           "name": "--unused-files",
@@ -57,6 +57,6 @@
     "date": "2026-12-29",
     "by": "ENGINE",
     "build": "2.13.0",
-    "surfaceHash": "fcb676a4bc95d9188672623724e4b665ac083ebe54caf27b648a3e99a41c4188"
+    "surfaceHash": "76cf5ed59dcc20514487df0f3224e26a1d584251c4dcdbba21fafdc589c6ef3c"
   }
 }
