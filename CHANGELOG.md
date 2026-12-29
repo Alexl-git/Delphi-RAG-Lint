@@ -33,6 +33,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Refactorings
 - **Include files and branches that this build leaves out are read as well.** When a name is used there, `rename`, `safe-delete`, `change-signature`, `create-overload`, `extract-method`, `move-member`, `extract-superclass`, `extract-interface --retype-consumer` and the repairs of `lint --fix` change every place, or refuse and name the file and the line. Before, such a use could be left behind.
+- **The check build takes the project's own platform** when you name none (`rename`, `lint --fix`, `unwith`, `cycles --fix` and all others that build before and after a change). Before, it was always Win64, and a project for Win32 alone was refused, also in the dialogs of RAD Studio.
 
 ### Forms and components
 - **A component named only in a string is seen.** `usages`, `find-callers`, `impact` and Find Usages in RAD Studio say "named in a string: N". `safe-delete` refuses such a component, and `find-deadcode` leaves it out.
@@ -46,9 +47,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Go to definition (F12) on a local name leads to its own declaration, also for an inline variable. Before, it could list thousands of places.
 - Completion shows the names of the own scope, class, unit and project before those of the library.
 - The symbol search of the editor finds parts of names.
+- `drag-lint-switch --delphi --on` changes the program or the command line of a server that is on already, and says who writes `<Project>.delphilsp.json`.
 
 ### RAD Studio
 - Chart viewer: a click in a page that is not yet reported as loaded waits for it. Before, it opened the .dfm as text or did nothing.
+- The live compile with unsaved changes of a form (`DRAGLINT_GHOST_DFM=1`) works in RAD Studio 13.
 
 ### Demo
 - **Demo program `demos\OrderDesk`:** the same small order desk with faults and repaired, with a table of the faults and five commands to try.
