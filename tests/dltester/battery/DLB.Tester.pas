@@ -897,6 +897,7 @@ begin
       for var S: TDLBShard in Running do Handles:= Handles + [S.Child.ProcessHandle];
       WaitForMultipleObjects(Length(Handles), @Handles[0], False, SLICE_MS);
       FLoad.Sample;
+      if TDLBChild.Closed then Continue; { StopHere: what ended now was ended by the stop }
       for var S: TDLBShard in Running.ToArray do
       begin
         var Ended: Boolean:= S.Child.Wait(0);

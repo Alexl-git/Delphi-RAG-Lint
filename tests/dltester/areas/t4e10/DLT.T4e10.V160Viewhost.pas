@@ -653,10 +653,11 @@ begin
       FRec.Add(Id, True, Why);
     Exit;
   end;
+  { the viewer has seconds to start and to end, and its browser needs the processor for both }
   TDLGuiApp.OnPrivateDesktop(
     procedure
     begin
-      RunChecks;
+      TDLProcess.AtNormalPriority(procedure begin RunChecks; end);
     end);
 end;
 

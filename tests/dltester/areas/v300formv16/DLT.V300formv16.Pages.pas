@@ -198,7 +198,7 @@ begin
     begin
       try
         Page:= TDLPageClick.Create(Browser);
-      except // the browser is not listening yet, the wait asks again
+      except  // dl:ok try-except-swallowed@ef6a -- the browser is not listening yet, the wait asks again; the last refusal is in the message below
         on E: Exception do Why:= E.ClassName + ': ' + E.Message;
       end;
       Result:= Page <> nil;

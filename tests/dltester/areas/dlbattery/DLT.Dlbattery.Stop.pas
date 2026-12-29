@@ -57,6 +57,7 @@ const
   LIMIT_MS = 300_000;
   LONG_MS = 600_000;
   SHORT_MS = 3_000;
+  COUNT_MS = 20_000;
   SLICE_MS = 100;
   LEAST_PROCESSES = 3;
   GRACE_SEC = '120';
@@ -139,6 +140,9 @@ procedure TDLTDlbatteryStopTest.CheckGone;
 begin
   Assert.IsTrue(FRun.Wait(LIMIT_MS), 'the run has ended; ' + Output);
   Assert.AreEqual(DLB_EXIT_STOPPED, FRun.ExitCode, Output);
+  { Windows counts a process for a moment after its end }
+  var Until_: UInt64:= GetTickCount64 + COUNT_MS;
+  while (FRun.ActiveProcesses > 0) and (GetTickCount64 < Until_) do Sleep(SLICE_MS);
   Assert.AreEqual(0, FRun.ActiveProcesses, 'processes in its job; ' + Output);
   for var H: THandle in FHandles do Assert.AreEqual(Cardinal(WAIT_OBJECT_0), WaitForSingleObject(H, 0), 'a process of the run lives; ' + Output);
   for var D: string in ['tmp', 'base'] do
