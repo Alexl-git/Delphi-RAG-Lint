@@ -21,6 +21,7 @@ callresolve__run_nested_outer_local_bind	R6 Ping binds uUse.TOther.Ping rows=1 t
 callresolve__run_nested_outer_local_bind	V the fixture index was built	TDLCrNestedOuterLocalBindTest.IndexBuilt	exe	check-for-check
 callresolve__run_overload_argshape	<*> binds <*>, CERTAIN	TDLCrOverloadArgshapeTest.CertainTo	exe	check-for-check
 callresolve__run_overload_argshape	<*> stays ambiguous (<*>)	TDLCrOverloadArgshapeTest.StaysAmbiguous	exe	check-for-check
+callresolve__run_overload_argshape	<*> stays ambiguous (<*>)	TDLCrOverloadArgshapeTest.CertainTo	exe	check-for-check
 callresolve__run_overload_argshape	DriveInt still targets a numeric overload	TDLCrOverloadArgshapeTest.DriveIntTargetsNumericOverload	exe	check-for-check
 callresolve__run_overload_argshape	no Put/Tag/Log call site lost its edge	TDLCrOverloadArgshapeTest.NoCallSiteLostItsEdge	exe	check-for-check
 callresolve__run_parenless_call_bind	check 1 fixture control: statement-position NextId; is a bound call ref	TDLCrParenlessCallBindTest.Check1StatementCallIsBound	exe	check-for-check
