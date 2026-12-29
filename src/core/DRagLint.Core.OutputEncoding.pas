@@ -206,11 +206,11 @@ function OutputEncodingOnCommandLine(out pEncoding: TOutputEncoding; out pValue:
 /// and characters were lost so far in this run, a "lossy_output":N member is added
 /// as its first member.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree.EmitRendering (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Export.DoExportEnums (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas), DRagLint.CLI.Graph.WriteGraphify (DRagLint.CLI.Graph.pas) (+18 more)</para>
+/// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree.EmitRendering (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Export.DoExportEnums (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas), DRagLint.CLI.Graph.WriteGraphify (DRagLint.CLI.Graph.pas) (+16 more)</para>
 /// <para>Calls: DRagLint.Core.OutputEncoding.WriteOutputFile/2, pEmit</para>
 /// <para>Overload 1 of 2</para>
-/// <para>Recursive</para>
 /// <para>Directives: overload</para>
+/// <seealso cref="DRagLint.Core.OutputEncoding.WriteOutputFile"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure WriteOutputFile(const pPath, pText: string); overload;
@@ -223,7 +223,7 @@ procedure WriteOutputFile(const pPath, pText: string); overload;
 /// When the source or a write fails, the partial file is deleted and the exception is re-raised: a
 /// truncated file is never left behind to pass as a complete answer.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas), DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas)</para>
+/// <para>Called from: DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas), DRagLint.CLI.LintRun.EmitFindingsPieces (DRagLint.CLI.LintRun.pas), DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas), DRagLint.Core.OutputEncoding.WriteOutputFile/2 (DRagLint.Core.OutputEncoding.pas)</para>
 /// <para>Calls: Copy, DRagLint.Core.DirWalk.CreateFolderOf, DRagLint.Core.OutputEncoding.EmitInBlocks, DRagLint.Core.OutputEncoding.EncodeForOutput, DRagLint.Core.OutputEncoding.LossyMember, System.Classes.TStream.WriteBuffer/2, System.SysUtils.DeleteFile</para>
 /// <para>Overload 2 of 2</para>
 /// <para>Catches: Exception (re-raise)</para>

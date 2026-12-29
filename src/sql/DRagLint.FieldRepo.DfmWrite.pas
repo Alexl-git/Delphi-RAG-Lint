@@ -1443,8 +1443,8 @@ type
   /// <summary>The new content of one file.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RepoCalcGen.WriteUnit (DRagLint.CLI.RepoCalcGen.pas), DRagLint.CLI.RepoEventGen.PrintResult (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoEventGen.RunOptions (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoGridCopy.PrintResult (DRagLint.CLI.RepoGridCopy.pas), DRagLint.CLI.RepoGridCopy.RunOptions (DRagLint.CLI.RepoGridCopy.pas) (+37 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoCalcGen, DRagLint.CLI.RepoEventGen, DRagLint.CLI.RepoGridCopy, DRagLint.CLI.RepoGridWrite, DRagLint.FieldRepo.DfmWrite, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.EventSync, DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridWrite, DRagLint.Refactor.ColourRepairApply, DRagLint.Refactor.FontReplace, DRagLint.Refactor.FormProof, DRagLint.Refactor.FormRealignApply, DRagLint.Refactor.UndoJournal</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.FilesOfEdits (DRagLint.CLI.LintRun.pas) ?, DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas) ?, DRagLint.CLI.LintRun.KeepForUndo (DRagLint.CLI.LintRun.pas) ?, DRagLint.CLI.RepoCalcGen.WriteUnit (DRagLint.CLI.RepoCalcGen.pas) ?, DRagLint.Refactor.LastChange.FilesBefore (DRagLint.Refactor.LastChange.pas) (+47 more)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.CLI.RepoCalcGen, DRagLint.CLI.RepoEventGen, DRagLint.CLI.RepoGridCopy, DRagLint.CLI.RepoGridWrite, DRagLint.FieldRepo.DfmWrite, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.EventSync, DRagLint.FieldRepo.GridCopy (+8 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmwOutput = record

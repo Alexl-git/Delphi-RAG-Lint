@@ -42,7 +42,7 @@ unit DRagLint.Refactor.DmSplitApply;
 interface
 
 uses
-  DRagLint.Refactor.DmSplit, DRagLint.Refactor.CompileGate, DRagLint.Refactor.Preview;  // dl:ok uses-global-census@6b52 -- REVIEWED 2026-12-21 DmSplit's records and refusal codes are the contract this unit consumes; its other globals are not needed here
+  DRagLint.Refactor.DmSplit, DRagLint.Refactor.CompileGate, DRagLint.Refactor.Preview;
 
 const
   /// <summary>Refusal: the index knows no data module of that name.</summary>

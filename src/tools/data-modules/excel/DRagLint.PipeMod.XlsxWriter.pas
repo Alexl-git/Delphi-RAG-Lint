@@ -198,8 +198,6 @@ const
   DIGITS_SINGLE_EXACT = 9;
   XESC_LEN = 7;
   HEX_DIGITS = 4;
-  SURROGATE_FIRST = $D800;
-  SURROGATE_LAST = $DFFF;
 
 { ---- TXlsxZipWriter ---- }
 

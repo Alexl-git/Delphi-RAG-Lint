@@ -450,8 +450,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine (DRagLint.V151.DS.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.DS.Support.InSet, DRagLint.V151.DS.Support.RecvRoot, DRagLint.V151.DS.Support.TDsAnalysis.Emit, DRagLint.V151.DS.Support.TDsAnalysis.IsFieldWrite, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TKeyCollection.GetEnumerator, System.Generics.Collections.TDictionary.TKeyEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TKeyEnumerator.MoveNext, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.Format/2, System.SysUtils.TStringHelper.StartsWith/1</para>
-    /// <para>Complexity: 25 (cyclomatic, outer body), 38 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.V151.DS.Support.InSet, DRagLint.V151.DS.Support.RecvRoot, DRagLint.V151.DS.Support.TDsAnalysis.Emit, DRagLint.V151.DS.Support.TDsAnalysis.IsFieldWrite, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TKeyCollection.GetEnumerator, System.Generics.Collections.TDictionary.TKeyEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TKeyEnumerator.MoveNext, System.Generics.Collections.TDictionary.TryGetValue (+6 more)</para>
+    /// <para>Complexity: 26 (cyclomatic, outer body), 39 lines (full implementation)</para>
     /// <para>Reads: FDecl, FPosted, FPostedAny</para>
     /// <seealso cref="DRagLint.V151.DS.Support.InSet"/>
     /// <seealso cref="DRagLint.V151.DS.Support.RecvRoot"/>

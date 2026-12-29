@@ -113,13 +113,13 @@ function StripPasCommentsKeepLayout(const ASrc: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.VerifyEdit.DirectUsers (DRagLint.CLI.VerifyEdit.pas), DRagLint.Lint.ProjectChecks.Parse.ExtractUsesNames (DRagLint.Lint.ProjectChecks.Parse.pas)</para>
-/// <para>Calls: DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.SameText/2</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.Match/1, DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.SameText/2</para>
 /// <para>Mutates: AUsesStartLine (out)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
 /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout"/>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <seealso cref="System.Generics.Collections.TList.Create"/>
-/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
-/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseUsesFromContent(const AContent: string; out AUsesStartLine: Integer): TArray<string>;
@@ -147,13 +147,13 @@ function ExtractUsesNames(const AProgramPath: string; out AUsesStartLine: Intege
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoParamArray.CollectUnits (DRagLint.CLI.RepoParamArray.pas), DRagLint.CLI.VerifyEdit.ProjectUnits (DRagLint.CLI.VerifyEdit.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.UnitsListedBy (DRagLint.Lint.SharedScope.pas)</para>
-/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.Match/1, DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
 /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <seealso cref="System.Generics.Collections.TList.Create"/>
-/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
-/// <seealso cref="System.SysUtils.ExtractFileExt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadDCCReferences(const ADprojPath: string): TArray<string>;
@@ -180,9 +180,9 @@ function FindSiblingProgramFile(const ADprojPath: string): string;
 /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.ProjectChecks.Parse.ResolveUsedUnit (DRagLint.Lint.ProjectChecks.Parse.pas)</para>
+/// <para>Called from: DRagLint.Index.ListedUnits.MissingListedUnits (DRagLint.Index.ListedUnits.pas), DRagLint.Lint.ProjectChecks.Parse.ResolveUsedUnit (DRagLint.Lint.ProjectChecks.Parse.pas)</para>
 /// <para>Calls: System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
-/// <para>Pure</para>
+/// <para>Effect-free (proven)</para>
 /// <seealso cref="System.SysUtils.LowerCase"/>
 /// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
@@ -198,7 +198,7 @@ function IsStandardUnitAlias(const AUnitName: string): Boolean;
 /// IsUnscopedRtlUnit(LowName).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.ProjectChecks.Parse.ResolveUsedUnit (DRagLint.Lint.ProjectChecks.Parse.pas)</para>
+/// <para>Called from: DRagLint.Index.ListedUnits.MissingListedUnits (DRagLint.Index.ListedUnits.pas), DRagLint.Lint.ProjectChecks.Parse.ResolveUsedUnit (DRagLint.Lint.ProjectChecks.Parse.pas)</para>
 /// <para>Calls: DRagLint.Lint.ProjectChecks.Parse.IsUnscopedRtlUnit, System.StrUtils.StartsText, System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.IsUnscopedRtlUnit"/>

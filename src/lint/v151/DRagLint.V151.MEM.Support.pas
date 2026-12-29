@@ -543,13 +543,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckCall (DRagLint.V151.MEM.Support.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V151.MEM.Support.OutermostBlock, DRagLint.V151.MEM.Support.TMemRun.CallArgs, DRagLint.V151.MEM.Support.TMemRun.CallName, DRagLint.V151.MEM.Support.TMemRun.CallsOwnRoutine, DRagLint.V151.MEM.Support.TMemRun.DeclTypeOf, DRagLint.V151.MEM.Support.TMemRun.EmitAt, DRagLint.V151.MEM.Support.TMemRun.EnclosingRoutine, DRagLint.V151.MEM.Support.TMemRun.HandsOverPlainElements, DRagLint.V151.MEM.Support.TMemRun.IsFirstTouch (+15 more)</para>
+    /// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.V151.MEM.Support.OutermostBlock, DRagLint.V151.MEM.Support.TMemRun.CallArgs, DRagLint.V151.MEM.Support.TMemRun.CallName, DRagLint.V151.MEM.Support.TMemRun.CallsOwnRoutine, DRagLint.V151.MEM.Support.TMemRun.DeclTypeOf, DRagLint.V151.MEM.Support.TMemRun.EmitAt, DRagLint.V151.MEM.Support.TMemRun.EnclosingRoutine, DRagLint.V151.MEM.Support.TMemRun.HandsOverPlainElements (+16 more)</para>
     /// <para>Complexity: 39 (cyclomatic, outer body), 76 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.OutermostBlock"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallsOwnRoutine"/>
-    /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.DeclTypeOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckManagedRaw(const N: TTSNode; const AName: string);

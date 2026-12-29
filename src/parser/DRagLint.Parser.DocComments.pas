@@ -12,7 +12,7 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.ScanDocRegions (DRagLint.Doc.Document.pas)</para>
+  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.ExtractParse (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.ScanDocRegions (DRagLint.Doc.Document.pas)</para>
   /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Doc.Document</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -28,9 +28,9 @@ type
       /// TList&lt;TDocCommentRegion&gt;.Create.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.ScanDocRegions (DRagLint.Doc.Document.pas)</para>
+      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.ExtractParse (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.ScanDocRegions (DRagLint.Doc.Document.pas)</para>
       /// <para>Calls: DRagLint.Parser.DocComments.TDocCommentScanner.Scan.Emit, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.MergeAdjacentSameKind, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.Peek, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.StartLineComment, System.Generics.Collections.TList.Create/0, System.SysUtils.CharInSet/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Clear, System.SysUtils.TStringBuilder.Create/0</para>
-      /// <para>Complexity: 35 (cyclomatic, outer body), 262 lines (full implementation)</para>
+      /// <para>Complexity: 35 (cyclomatic, outer body), 278 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentScanner.Scan.Emit"/>
@@ -45,8 +45,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Document.TDocumenter.ExistingDocForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Regions.McResolveEffective (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.NormalizeContainerBody (DRagLint.Doc.Regions.pas) (+3 more)</para>
-  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Doc.Document, DRagLint.Doc.Regions, DRagLint.Doc.Wiki</para>
+  /// <para>Used by: [drag-lint]DRagLint.Core.Indexer.TIndexer.ExtractFacts.LinkDoc (DRagLint.Core.Indexer.pas), [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Document.TDocumenter.ExistingDocForSymbol (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Drift.StaleEngineTags (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Regions.McResolveEffective (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.Regions.NormalizeContainerBody (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.Regions.TDocBlockScanner.BuildStandaloneFor (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.Regions.TDocBlockScanner.StandaloneBodyOf (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.Wiki.TWikiParser.Walk (DRagLint.Doc.Wiki.pas)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Doc.Document, DRagLint.Doc.Drift, DRagLint.Doc.Regions, DRagLint.Doc.Wiki</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDocCommentParser = class
@@ -55,8 +55,8 @@ type
       /// <returns><!-- drag-lint:auto type -->TParsedDoc</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Doc.Regions.McResolveEffective (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocBlockScanner.BuildStandaloneFor (DRagLint.Doc.Regions.pas), DRagLint.Parser.DocComments.TDocCommentParser.Dispatch (DRagLint.Parser.DocComments.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Parser.DocComments.EnsureParserRegexes, DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned, DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace, FillChar, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.StartsText, System.SysUtils.Trim</para>
+      /// <para>Called from: DRagLint.Doc.Drift.StaleEngineTags (DRagLint.Doc.Drift.pas), DRagLint.Doc.Regions.McResolveEffective (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocBlockScanner.BuildStandaloneFor (DRagLint.Doc.Regions.pas), DRagLint.Parser.DocComments.TDocCommentParser.Dispatch (DRagLint.Parser.DocComments.pas)</para>
+      /// <para>Calls: Copy, Default, DRagLint.Parser.DocComments.EnsureParserRegexes, DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned, DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.StartsText, System.SysUtils.Trim</para>
       /// <para>Complexity: 22 (cyclomatic, outer body), 180 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
@@ -73,8 +73,8 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Parser.DocComments.TDocCommentParser.Dispatch (DRagLint.Parser.DocComments.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace, DRagLint.Parser.DocComments.TDocCommentParser.ParsePasDoc.FlushTag, FillChar, LowerCase, Pos, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Trim, System.SysUtils.TrimLeft, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1</para>
-      /// <para>Complexity: 17 (cyclomatic, outer body), 176 lines (full implementation)</para>
+      /// <para>Calls: Copy, Default, DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace, DRagLint.Parser.DocComments.TDocCommentParser.ParsePasDoc.FlushTag, LowerCase, Pos, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Trim, System.SysUtils.TrimLeft, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1</para>
+      /// <para>Complexity: 16 (cyclomatic, outer body), 176 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace"/>
@@ -90,7 +90,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Parser.DocComments.TDocCommentParser.Dispatch (DRagLint.Parser.DocComments.pas), DRagLint.Parser.DocComments.TDocCommentParser.ParseLoose (DRagLint.Parser.DocComments.pas)</para>
-      /// <para>Calls: DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace, DRagLint.Parser.DocComments.TDocCommentParser.StripXmlDocPrefix, FillChar, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.GetLength, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Split/1</para>
+      /// <para>Calls: Default, DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace, DRagLint.Parser.DocComments.TDocCommentParser.StripXmlDocPrefix, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.GetLength, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Split/1</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace"/>
@@ -106,7 +106,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Parser.DocComments.TDocCommentParser.Dispatch (DRagLint.Parser.DocComments.pas)</para>
-      /// <para>Calls: DRagLint.Parser.DocComments.TDocCommentParser.ParseOneline, DRagLint.Parser.DocComments.TDocCommentParser.StripXmlDocPrefix, FillChar, System.StrUtils.StartsText, System.SysUtils.TrimLeft, System.SysUtils.TStringHelper.Split/1</para>
+      /// <para>Calls: Default, DRagLint.Parser.DocComments.TDocCommentParser.ParseOneline, DRagLint.Parser.DocComments.TDocCommentParser.StripXmlDocPrefix, System.StrUtils.StartsText, System.SysUtils.TrimLeft, System.SysUtils.TStringHelper.Split/1</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.ParseOneline"/>
@@ -187,9 +187,9 @@ type
       /// ParsePasDoc(ARegion.RawText); ParseLoose (ARegion.RawText).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Document.TDocumenter.ExistingDocForSymbol (DRagLint.Doc.Document.pas)</para>
-      /// <para>Calls: DRagLint.Parser.DocComments.EnsureParserRegexes, DRagLint.Parser.DocComments.HasAnyRecognizedTag, DRagLint.Parser.DocComments.TDocCommentParser.ParseLoose, DRagLint.Parser.DocComments.TDocCommentParser.ParseOneline, DRagLint.Parser.DocComments.TDocCommentParser.ParsePasDoc, DRagLint.Parser.DocComments.TDocCommentParser.ParseXmlDoc, FillChar</para>
-      /// <para>Complexity: 16 (cyclomatic, outer body), 97 lines (full implementation)</para>
+      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.ExtractFacts.LinkDoc (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Document.TDocumenter.ExistingDocForSymbol (DRagLint.Doc.Document.pas)</para>
+      /// <para>Calls: Default, DRagLint.Parser.DocComments.EnsureParserRegexes, DRagLint.Parser.DocComments.HasAnyRecognizedTag, DRagLint.Parser.DocComments.TDocCommentParser.ParseLoose, DRagLint.Parser.DocComments.TDocCommentParser.ParseOneline, DRagLint.Parser.DocComments.TDocCommentParser.ParsePasDoc, DRagLint.Parser.DocComments.TDocCommentParser.ParseXmlDoc</para>
+      /// <para>Complexity: 16 (cyclomatic, outer body), 102 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Parser.DocComments.EnsureParserRegexes"/>

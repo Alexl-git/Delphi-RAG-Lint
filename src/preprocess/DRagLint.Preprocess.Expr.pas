@@ -62,8 +62,8 @@ type
   /// string. Kind says which field is meaningful.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.LookupInUnit (DRagLint.Index.PPUnitSource.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.FinishConst (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.Token (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Expr.BoolVal (DRagLint.Preprocess.Expr.pas) (+31 more)</para>
-  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Index.Closure, DRagLint.Index.PPUnitSource, DRagLint.Preprocess, DRagLint.Preprocess.Decls, DRagLint.Preprocess.Expr</para>
+  /// <para>Used by: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.LookupInUnit (DRagLint.Index.PPUnitSource.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.FinishConst (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.Token (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Expr.BoolVal (DRagLint.Preprocess.Expr.pas) (+33 more)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Index.Closure, DRagLint.Index.PPUnitSource, DRagLint.Preprocess, DRagLint.Preprocess.Decls, DRagLint.Preprocess.Expr, DRagLint.Project.CondSelect</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPPValue = record
@@ -88,7 +88,7 @@ type
   /// (a feature test names what the current compiler usually has) and reports the
   /// assumption; as a bare name in an expression it is simply unresolved.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas), declaration (DRagLint.Index.Closure.pas), declaration (DRagLint.Index.PPUnitSource.pas), DRagLint.Core.Indexer.TRecordingUnitSource.LookupInUnit (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TCountingUnitSource.LookupInUnit (DRagLint.Index.Closure.pas) (+7 more)</para>
+  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas), declaration (DRagLint.Index.Closure.pas), declaration (DRagLint.Index.PPUnitSource.pas), DRagLint.Core.Indexer.TRecordingUnitSource.LookupInUnit (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TCountingUnitSource.LookupInUnit (DRagLint.Index.Closure.pas) (+9 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPPNameKind = (pnkUnknown, pnkDeclared, pnkConst, pnkTypedConst, pnkNoEvidence);
@@ -119,7 +119,7 @@ type
 /// <remarks>
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoDumpPpEval (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoDumpPpEval (DRagLint.CLI.OtherVerbs.pas)</para>
 /// <para>Calls: DRagLint.Preprocess.Expr.EvalPPExprScoped/5</para>
 /// <para>Returns: EvalPPExprScoped(AExpr, ADefines, ANumeric, nil, Unresolved)</para>
 /// <seealso cref="DRagLint.Preprocess.Expr.EvalPPExprScoped"/>

@@ -47,8 +47,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.OOB1.TV156OOB1Rules.CheckFile (DRagLint.V156.OOB1.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Encoding.TSourceFile.ReadAllLines/1, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.V156.OOB1.Support.IsPrivateField, DRagLint.V156.OOB1.Support.RoutineHasAnonymous, DRagLint.V156.OOB1.Support.WriteIsUnconditional, System.Generics.Collections.TDictionary.Add (+12 more)</para>
-    /// <para>Complexity: 33 (cyclomatic, outer body), 106 lines (full implementation)</para>
+    /// <para>Calls: Default, DRagLint.Core.Encoding.TSourceFile.ReadAllLines/1, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.V156.OOB1.Support.AddressTaken, DRagLint.V156.OOB1.Support.EndsGivenUp, DRagLint.V156.OOB1.Support.IsPrivateField, DRagLint.V156.OOB1.Support.RoutineHasAnonymous (+16 more)</para>
+    /// <para>Complexity: 28 (cyclomatic, outer body), 85 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>

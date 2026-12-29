@@ -32,7 +32,7 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.StructureCache.pas) ?, DragLint.Plugin.StructureCache.ParseOutlineJson (DragLint.Plugin.StructureCache.pas), DragLint.Plugin.StructureCache.TDragLintStructureCache.Create (DragLint.Plugin.StructureCache.pas) ?, DragLint.Plugin.StructureCache.TDragLintStructureCache.RefreshSymbolsAsync (DragLint.Plugin.StructureCache.pas) ?, DragLint.Plugin.StructureCache.TDragLintStructureCache.TryGetSymbols (DragLint.Plugin.StructureCache.pas) ? (+6 more)</para>
+  /// <para>Used by: declaration (DragLint.Plugin.StructureCache.pas) ?, DragLint.Plugin.StructureCache.ParseOutlineJson (DragLint.Plugin.StructureCache.pas), DragLint.Plugin.StructureCache.TDragLintStructureCache.Create (DragLint.Plugin.StructureCache.pas) ?, DragLint.Plugin.StructureCache.TDragLintStructureCache.TryGetSymbols (DragLint.Plugin.StructureCache.pas) ?, DragLint.Plugin.StructureCache.TOutlineFetch.Execute (DragLint.Plugin.StructureCache.pas) ? (+7 more)</para>
   /// <para>Used in units: DragLint.Plugin.StructureCache, DragLint.Plugin.StructureForm</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -73,7 +73,7 @@ type
       /// <param name="ASymbols"><!-- drag-lint:auto type -->const TArray&lt;TSymbolInfo&gt;</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.StructureCache.TDragLintStructureCache.RefreshSymbolsAsync (DragLint.Plugin.StructureCache.pas)</para>
+      /// <para>Called from: DragLint.Plugin.StructureCache.TOutlineFetch.Deliver (DragLint.Plugin.StructureCache.pas)</para>
       /// <para>Calls: Done, DragLint.Plugin.Telemetry.DLT</para>
       /// <para>Reads: FLock, FByFile, FInFlight</para>
       /// <para>Catches: Exception (swallowed)</para>
@@ -170,15 +170,14 @@ type
       /// main thread (the in-flight table is not locked).
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.StructureForm.TDragLintStructureForm.RefreshForFile (DragLint.Plugin.StructureForm.pas)</para>
-      /// <para>Calls: DragLint.Plugin.StructureCache.OutlineCmdLine, DragLint.Plugin.StructureCache.ParseOutlineJson, DragLint.Plugin.StructureCache.RunAndCaptureSurface, DragLint.Plugin.StructureCache.TDragLintStructureCache.Deliver, DragLint.Plugin.Telemetry.DLT, LowerCase</para>
+      /// <para>Calls: DragLint.Plugin.StructureCache.OutlineCmdLine, LowerCase</para>
       /// <para>Returns: not FInFlight.ContainsKey(Key)</para>
       /// <para>Reads: FInFlight</para>
-      /// <para>Catches: Exception (swallowed)</para>
       /// <seealso cref="DragLint.Plugin.StructureCache.OutlineCmdLine"/>
-      /// <seealso cref="DragLint.Plugin.StructureCache.ParseOutlineJson"/>
-      /// <seealso cref="DragLint.Plugin.StructureCache.RunAndCaptureSurface"/>
+      /// <seealso cref="DragLint.Plugin.StructureCache.TDragLintStructureCache.Clear"/>
+      /// <seealso cref="DragLint.Plugin.StructureCache.TDragLintStructureCache.Create"/>
       /// <seealso cref="DragLint.Plugin.StructureCache.TDragLintStructureCache.Deliver"/>
-      /// <seealso cref="DragLint.Plugin.Telemetry.DLT"/>
+      /// <seealso cref="DragLint.Plugin.StructureCache.TDragLintStructureCache.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function RefreshSymbolsAsync(const AFilePath, AExePath, ADbPath: string; const ADone: TStructureSymbolsDone): Boolean;

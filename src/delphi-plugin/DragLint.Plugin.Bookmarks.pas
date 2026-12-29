@@ -33,9 +33,10 @@ procedure InvokeBookmarksList(Sender: TObject);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.Bookmarks.Jump, DragLint.Plugin.Bookmarks.ListThen, InputQuery, Trim</para>
+/// <para>Calls: DragLint.Plugin.Bookmarks.Jump, DragLint.Plugin.Bookmarks.ListThen, DragLint.Plugin.ThemeHook.IdeInputQuery, Trim</para>
 /// <seealso cref="DragLint.Plugin.Bookmarks.Jump"/>
 /// <seealso cref="DragLint.Plugin.Bookmarks.ListThen"/>
+/// <seealso cref="DragLint.Plugin.ThemeHook.IdeInputQuery"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeBookmarksGoto(Sender: TObject);
@@ -46,14 +47,14 @@ procedure InvokeBookmarksGoto(Sender: TObject);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.Bookmarks.CurrentPas, DragLint.Plugin.Bookmarks.Engine, DragLint.Plugin.Bookmarks.RefusedForUnsaved, DragLint.Plugin.Bookmarks.ReloadFromDisk, DragLint.Plugin.Bookmarks.SidecarFolder, DragLint.Plugin.BookmarksCore.BookmarkSidecarPath, DragLint.Plugin.BookmarksCore.BookmarksStripCmdLine, DragLint.Plugin.BookmarksCore.ParseBookmarkVerbCounts, DragLint.Plugin.CliAsync.RunCliAsync, DragLint.Plugin.Telemetry.DLT (+7 more)</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 43 lines (full implementation)</para>
+/// <para>Calls: DragLint.Plugin.Bookmarks.CurrentPas, DragLint.Plugin.Bookmarks.Engine, DragLint.Plugin.Bookmarks.RefusedForUnsaved, DragLint.Plugin.Bookmarks.SidecarFolder, DragLint.Plugin.BookmarksCore.BookmarkSidecarPath, DragLint.Plugin.BookmarksCore.BookmarksStripCmdLine, DragLint.Plugin.BookmarksCore.ParseBookmarkVerbCounts, DragLint.Plugin.CliAsync.RunCliAsync, DragLint.Plugin.ModuleReload.OpenFileStamps, DragLint.Plugin.ModuleReload.ReloadAfterRun (+9 more)</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 44 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DragLint.Plugin.Bookmarks.CurrentPas"/>
 /// <seealso cref="DragLint.Plugin.Bookmarks.Engine"/>
 /// <seealso cref="DragLint.Plugin.Bookmarks.RefusedForUnsaved"/>
-/// <seealso cref="DragLint.Plugin.Bookmarks.ReloadFromDisk"/>
 /// <seealso cref="DragLint.Plugin.Bookmarks.SidecarFolder"/>
+/// <seealso cref="DragLint.Plugin.BookmarksCore.BookmarkSidecarPath"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeBookmarksStrip(Sender: TObject);
@@ -64,13 +65,13 @@ procedure InvokeBookmarksStrip(Sender: TObject);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.Bookmarks.Engine, DragLint.Plugin.Bookmarks.RefusedForUnsaved, DragLint.Plugin.Bookmarks.ReloadFromDisk, DragLint.Plugin.Bookmarks.SidecarFolder, DragLint.Plugin.BookmarksCore.BookmarksRestoreCmdLine, DragLint.Plugin.BookmarksCore.ParseBookmarkVerbCounts, DragLint.Plugin.CliAsync.RunCliAsync, DragLint.Plugin.Telemetry.DLT, Format, IntToStr, MessageDlg, ShowMessage, Trim</para>
-/// <para>Complexity: 12 (cyclomatic, outer body), 58 lines (full implementation)</para>
+/// <para>Calls: DragLint.Plugin.Bookmarks.Engine, DragLint.Plugin.Bookmarks.RefusedForUnsaved, DragLint.Plugin.Bookmarks.SidecarFolder, DragLint.Plugin.BookmarksCore.BookmarksRestoreCmdLine, DragLint.Plugin.BookmarksCore.ParseBookmarkVerbCounts, DragLint.Plugin.CliAsync.RunCliAsync, DragLint.Plugin.ModuleReload.OpenFileStamps, DragLint.Plugin.ModuleReload.ReloadAfterRun, DragLint.Plugin.Telemetry.DLT, DragLint.Plugin.ThemeHook.IdeMessageDlg/4, DragLint.Plugin.ThemeHook.IdeShowMessage, Format, IntToStr, Trim</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 59 lines (full implementation)</para>
 /// <seealso cref="DragLint.Plugin.Bookmarks.Engine"/>
 /// <seealso cref="DragLint.Plugin.Bookmarks.RefusedForUnsaved"/>
-/// <seealso cref="DragLint.Plugin.Bookmarks.ReloadFromDisk"/>
 /// <seealso cref="DragLint.Plugin.Bookmarks.SidecarFolder"/>
 /// <seealso cref="DragLint.Plugin.BookmarksCore.BookmarksRestoreCmdLine"/>
+/// <seealso cref="DragLint.Plugin.BookmarksCore.ParseBookmarkVerbCounts"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeBookmarksRestore(Sender: TObject);

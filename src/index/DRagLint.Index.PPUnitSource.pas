@@ -69,8 +69,8 @@ type
   /// <remarks>
   /// Thread-safe. Opens its DBs read-only, lazily, on first need.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.PPUnitSource.pas) ?, DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas) ?, DRagLint.CLI.DoIndex (DRagLint.CLI.pas) ?, DRagLint.Index.PPUnitSource.InstallPPUnitSource (DRagLint.Index.PPUnitSource.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Index.PPUnitSource</para>
+  /// <para>Used by: declaration (DRagLint.Index.PPUnitSource.pas) ?, DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas) ?, DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas) ?, DRagLint.CLI.MakeLspLintUnitScope (DRagLint.CLI.pas), DRagLint.Index.PPUnitSource.InstallPPUnitSource (DRagLint.Index.PPUnitSource.pas)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.IndexRun, DRagLint.Index.PPUnitSource</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPPUnitSourceResolver = class(TInterfacedObject, IPPUnitSource, IPPUnitFiles, IPPUnitDeps)
@@ -78,7 +78,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Used by: declaration (DRagLint.Index.PPUnitSource.pas) ?, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AskLibrary (DRagLint.Index.PPUnitSource.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Create (DRagLint.Index.PPUnitSource.pas) ?, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.LookupInUnit (DRagLint.Index.PPUnitSource.pas) ?</para>
-    /// <para>Used in units: DRagLint.Index.PPUnitSource</para>
+    /// <para>Used in units: DRagLint.CLI.CodeList, DRagLint.CLI.DocCoverage, DRagLint.Index.PPUnitSource, DRagLint.V270.DocCref, DRagLint.V311.FormFaults</para>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AddUnitFiles"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AskLibrary"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Create"/>
@@ -133,15 +133,16 @@ type
     /// <returns><!-- drag-lint:auto -->string -- Observed: ''; S.GetFilePath(Sym.FileId).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.LookupInUnit (DRagLint.Index.PPUnitSource.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFileClosure (DRagLint.Index.PPUnitSource.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFilePath (DRagLint.Index.PPUnitSource.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.OpenStores, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
-    /// <para>Reads: FUnitFiles, FProjStores</para>
+    /// <para>Called from: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.HasLibraryEvidence (DRagLint.Index.PPUnitSource.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.LookupInUnit (DRagLint.Index.PPUnitSource.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFileClosure (DRagLint.Index.PPUnitSource.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFilePath (DRagLint.Index.PPUnitSource.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.OpenStores, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1</para>
+    /// <para>Complexity: 13 (cyclomatic, outer body), 36 lines (full implementation)</para>
+    /// <para>Reads: FUnitFiles, FProjStores, FLibStores</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.OpenStores"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.GetEnumerator"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UnitFile(const AUnit: string): string;
@@ -153,16 +154,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.LookupInUnit (DRagLint.Index.PPUnitSource.pas)</para>
-    /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Preprocess.PreprocessReport, DRagLint.Preprocess.Types.TPPOptionsDefault, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.Remove, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Delete, System.SysUtils.LowerCase/1</para>
+    /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Preprocess.PreprocessReport, DRagLint.Preprocess.Types.TPPOptionsDefault, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.Remove, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Delete, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FScanned, FInProgress, FScanStack, FProfile, FSearchPaths</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Catches: Exception (swallowed)</para>
-    /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
     /// <seealso cref="DRagLint.Preprocess.PreprocessReport"/>
     /// <seealso cref="DRagLint.Preprocess.Types.TPPOptionsDefault"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Scan(const AKey, APath: string): TDictionary<string, TPPDecl>;
@@ -172,15 +172,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.LookupInUnit (DRagLint.Index.PPUnitSource.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Index.PPUnitSource.SafeByName, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.EvalInUnit, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.OpenStores, Pos, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.ToLower/0</para>
-    /// <para>Complexity: 13 (cyclomatic, outer body), 56 lines (full implementation)</para>
+    /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Index.PPUnitSource.IsEnumValueOfUnit, DRagLint.Index.PPUnitSource.SafeByName, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.EvalInUnit, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.OpenStores, Pos, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.ToLower/0</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 64 lines (full implementation)</para>
     /// <para>Reads: FLibStores, FDepth   Writes: FDepth</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>
+    /// <seealso cref="DRagLint.Index.PPUnitSource.IsEnumValueOfUnit"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.SafeByName"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.EvalInUnit"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.OpenStores"/>
-    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AskLibrary(const AUnit, AName: string): TAnswer;
@@ -226,7 +226,7 @@ type
     /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.PPUnitSource.InstallPPUnitSource (DRagLint.Index.PPUnitSource.pas)</para>
+    /// <para>Called from: DRagLint.CLI.MakeLspLintUnitScope (DRagLint.CLI.pas), DRagLint.Index.PPUnitSource.InstallPPUnitSource (DRagLint.Index.PPUnitSource.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.LowerCase/1</para>
     /// <para>constructor</para>
     /// <para>Reads: FDefines, FNumeric   Writes: FLock, FProfile, FSearchPaths, FProjectDbs, FLibraryDbs, FDefines, FNumeric, FUnitFiles (+5 more)</para>
@@ -241,7 +241,7 @@ type
     /// <summary>Frees the caches and closes the DBs.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FAnswers, FScanDeps, FScanStack, FInProgress, FScanned, FUnitFiles, FNumeric, FDefines (+1 more)   Writes: FProjStores, FLibStores</para>
+    /// <para>Reads: FAnswers, FLibUnits, FScanDeps, FScanStack, FInProgress, FScanned, FUnitFiles, FNumeric (+2 more)   Writes: FProjStores, FLibStores</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AddUnitFiles"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AskLibrary"/>
@@ -257,10 +257,9 @@ type
     /// <param name="ASearchPaths">Include search paths for the scans (replaces the earlier ones).</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.SysUtils.ExtractFileExt, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Reads: FLock, FUnitFiles, FAnswers, FScanned   Writes: FSearchPaths, FUnknownAnswers</para>
-    /// <para>Touches: file system</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
     /// <seealso cref="System.SysUtils.ExtractFileExt"/>
@@ -278,17 +277,17 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.EvalInUnit (DRagLint.Index.PPUnitSource.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AskLibrary, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFile, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Last, System.SysUtils.LowerCase/1</para>
-    /// <para>Returns: pnkUnknown; pnkTypedConst; pnkDeclared; pnkConst; A.Kind</para>
+    /// <para>Calls: Default, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AskLibrary, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.IsCompilerIntrinsic, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.LibraryHoldsUnit, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFile, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue (+6 more)</para>
+    /// <para>Returns: pnkUnknown; pnkDeclared; pnkTypedConst; pnkConst; A.Kind</para>
     /// <para>Implements: DRagLint.Preprocess.Decls.IPPUnitSource.LookupInUnit</para>
-    /// <para>Complexity: 15 (cyclomatic, outer body), 51 lines (full implementation)</para>
-    /// <para>Reads: FLock, FScanStack, FScanDeps, FInProgress, FAnswers   Writes: FUnknownAnswers</para>
+    /// <para>Complexity: 22 (cyclomatic, outer body), 77 lines (full implementation)</para>
+    /// <para>Reads: FLock, FScanStack, FScanDeps, FInProgress, FLibStores, FAnswers   Writes: FUnknownAnswers</para>
     /// <para>Mutates: AValue (out)</para>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AskLibrary"/>
+    /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.IsCompilerIntrinsic"/>
+    /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.LibraryHoldsUnit"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFile"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LookupInUnit(const AUnit, AName: string; out AValue: TPPValue): TPPNameKind;
@@ -296,15 +295,15 @@ type
     /// <returns>True when a library DB opened; opens them on first need.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.OpenStores</para>
-    /// <para>Returns: Length(FLibStores) &gt; 0</para>
+    /// <para>Calls: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.OpenStores, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFile</para>
+    /// <para>Returns: (Length(FLibStores) &gt; 0) or (UnitFile(SYSTEM_UNIT) &lt;&gt; '')</para>
     /// <para>Implements: DRagLint.Preprocess.Decls.IPPUnitSource.HasLibraryEvidence</para>
     /// <para>Reads: FLock, FLibStores</para>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.OpenStores"/>
+    /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFile"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AddUnitFiles"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AskLibrary"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Create"/>
-    /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HasLibraryEvidence: Boolean;
@@ -334,7 +333,7 @@ type
     /// <remarks>
     /// Thread-safe (the lookup lock). Only units scanned this run carry deps.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFile, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.SysUtils.LowerCase/1</para>
+    /// <para>Calls: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFile, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.LowerCase/1</para>
     /// <para>Implements: DRagLint.Index.PPUnitSource.IPPUnitDeps.UnitFileClosure</para>
     /// <para>Reads: FLock, FScanDeps</para>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFile"/>
@@ -359,7 +358,7 @@ type
 /// <returns>The installed resolver; the installation owns it (do not free).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.ConfigureLspLint (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.ConfigureLspLint (DRagLint.CLI.pas), DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Create, DRagLint.Preprocess.Decls.PPSetUnitSource</para>
 /// <para>Returns: TPPUnitSourceResolver.Create(AProfile, nil, AProjectDbs, ALibraryDbs)</para>
 /// <para>Owns returned: new (caller owns)</para>

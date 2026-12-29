@@ -441,7 +441,7 @@ uses
   , DRagLint.Core.JsonFile { JsonDocText }
   , DRagLint.CLI.WriteTarget // dl:unit DRagLint.CLI.WriteTarget accepted -- the refusal code belongs to the unit that decides which file a unit argument or a qualified name writes; this unit only prints it
   , Winapi.Windows
-  , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }  // dl:ok uses-global-census@6d1f -- PREVIEW_REFUSE_STALE_FILE is a named refusal code of the contract; the consts are the contract
+  , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }
   , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
   , DRagLint.Query.Regions { 1.56 IDX-U: outline region rows }
   , DRagLint.Charts.TestShow { v210 N21: context's coverage / test-result line }
@@ -509,7 +509,7 @@ uses
   , DRagLint.Project.DefineProfile
   , DRagLint.Context.Bundler
   , DRagLint.Refactor.Rename
-  , DRagLint.Refactor.RenameProof // dl:ok uses-global-census@61f3 -- lane 144 item 3: its consts and routines are the public surface; every rename occurrence proved, then the compile gate
+  , DRagLint.Refactor.RenameProof
   , DRagLint.Refactor.TextEdit
   , DRagLint.Refactor.MultiProjectRename { a naming fix on a unit several project DBs own (lint --fix) }
   , DRagLint.Refactor.DocStub
@@ -3559,7 +3559,7 @@ end;
 
 { Lane 144 item 3: the tail every rename path shares. --plan reports and exits 0; a dry run lists the proved edits and
   notes the rest; --apply refuses whatever is not proved, exit 2, and writes only through the compile gate. }
-function FinishRename(const AArgs: TArgs; const pProof: TRenameProof; const pQName: string; pApply: Boolean; const pReach: TRenameReach): Integer; // dl:ok too-many-exit-points@ebfd, cyclomatic-complexity@e423 -- REVIEWED 2026-12-21 v210 INTLINT: guard-clause style dispatch; each Exit is a distinct early refusal or finished branch, merging them would nest the routine deeper
+function FinishRename(const AArgs: TArgs; const pProof: TRenameProof; const pQName: string; pApply: Boolean; const pReach: TRenameReach): Integer; // dl:ok too-many-exit-points@e482, cyclomatic-complexity@16cb -- v210 INTLINT: guard-clause style dispatch; each Exit is a distinct early refusal or finished branch, merging them would nest the routine deeper
 const
   CRefused = 'ERROR: cannot rename -- ';
 begin
@@ -3732,7 +3732,7 @@ begin
   Result:= RenameTextRefusal('ERROR: cannot rename -- ' + AReason);
 end;
 
-function DoRename(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@cd23, cyclomatic-complexity@0e3d, cognitive-complexity@da9d -- the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch; REVIEWED 2026-11-24 INT-W2: the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+function DoRename(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@cd23, cyclomatic-complexity@0f37, cognitive-complexity@b357 -- the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch INT-W2: the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 var
   Store: ISymbolStore;
   Proof: TRenameProof;

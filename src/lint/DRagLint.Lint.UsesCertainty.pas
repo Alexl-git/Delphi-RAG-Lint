@@ -666,7 +666,7 @@ begin
   FExcluded.AddOrSetValue(Host + '>' + C.UnitCanon, True);
 end;
 
-procedure TUsesCertainty.ClassifyUnused(AFindings: TList<TLintFinding>);  // dl:ok cognitive-complexity@f23b, cyclomatic-complexity@87f6 -- REVIEWED 2026-12-23 INTFP24: UNUSEDUNIT24 certainty table, one branch per evidence kind, pinned by v240unusedunit24 21 checks; split = 2.5 refactor row; REVIEWED 2026-12-23 INTFP24: UNUSEDUNIT24 certainty table, one branch per evidence kind; split = 2.5 refactor row
+procedure TUsesCertainty.ClassifyUnused(AFindings: TList<TLintFinding>);  // dl:ok cognitive-complexity@d474, cyclomatic-complexity@e4a4 -- INTFP24: UNUSEDUNIT24 certainty table, one branch per evidence kind, pinned by v240unusedunit24 21 checks; split = 2.5 refactor row INTFP24: UNUSEDUNIT24 certainty table, one branch per evidence kind; split = 2.5 refactor row
 const
   HEAD = 'Unit ''%s'' is listed in the uses clause but no symbols from it are referenced -- ';
 var
@@ -761,7 +761,7 @@ begin
   Result:= (Length(Hits) > 0) and (Hits[0].Kind in MEMBER_KINDS);
 end;
 
-function TUsesCertainty.ClassifyMovable(const AFinding: TLintFinding;  // dl:ok cyclomatic-complexity@e1c6 -- INTFP24: movable-unit certainty table, one branch per evidence kind; split = 2.5 refactor row
+function TUsesCertainty.ClassifyMovable(const AFinding: TLintFinding;  // dl:ok cyclomatic-complexity@590d -- INTFP24: movable-unit certainty table, one branch per evidence kind; split = 2.5 refactor row
   const AExports: TDictionary<string, Boolean>): TLintFinding;
 begin
   Result:= AFinding;

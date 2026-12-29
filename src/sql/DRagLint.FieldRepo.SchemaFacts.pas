@@ -34,7 +34,7 @@ type
 /// Read-only; the test is DL_META schema_read_at_utc, so a repository whose schema read legitimately
 /// found zero tables still reports True.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoHandlers.PlanLengths (DRagLint.CLI.RepoHandlers.pas), DRagLint.CLI.RepoPaths.RunRepoPathsVerb (DRagLint.CLI.RepoPaths.pas), DRagLint.FieldRepo.AlterFacts.ReadRepoTable (DRagLint.FieldRepo.AlterFacts.pas), DRagLint.FieldRepo.SchemaFactsEx.LoadSchemaFacts (DRagLint.FieldRepo.SchemaFactsEx.pas), DRagLint.Lint.SchemaRules.RunLocalNaming (DRagLint.Lint.SchemaRules.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.RepoHandlers.PlanLengths (DRagLint.CLI.RepoHandlers.pas), DRagLint.CLI.RepoPaths.RunRepoPathsVerb (DRagLint.CLI.RepoPaths.pas), DRagLint.FieldRepo.AlterFacts.ReadRepoTable (DRagLint.FieldRepo.AlterFacts.pas), DRagLint.FieldRepo.ColumnChanges.TChangeLines.RepoTable (DRagLint.FieldRepo.ColumnChanges.pas), DRagLint.FieldRepo.SchemaFactsEx.LoadSchemaFacts (DRagLint.FieldRepo.SchemaFactsEx.pas) (+2 more)</para>
 /// <para>Calls: DRagLint.FieldRepo.Schema.GetRepoMeta, DRagLint.FieldRepo.SchemaFacts.IsV2</para>
 /// <para>Returns: IsV2(pRepo) and (GetRepoMeta(pRepo, META_READ_AT) &lt;&gt; '')</para>
 /// <seealso cref="DRagLint.FieldRepo.Schema.GetRepoMeta"/>

@@ -160,7 +160,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.HandleToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: Copy, Default, DRagLint.CLI.Unreadable.AnswerWithSkippedFiles, DRagLint.Context.Bundler.TContextBundler.Build, DRagLint.Context.Bundler.TContextBundler.RenderJson, DRagLint.Core.Interfaces.ISymbolStore.FindByDocTag, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetClassSurface, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolSlice (+99 more)</para>
-      /// <para>Complexity: 213 (cyclomatic, outer body), 807 lines (full implementation)</para>
+      /// <para>Complexity: 213 (cyclomatic, outer body), 806 lines (full implementation)</para>
       /// <para>Reads: FStore, FDbPaths, FMoreStores, FDlOnlyStores, FCallNote   Writes: FDlOnly, FCallNote, FProbeDb, FDlOnlyStores</para>
       /// <para>Catches: EHbUsage (swallowed); EImplementorsTarget (swallowed); Exception (swallowed)</para>
       /// <para>Touches: file system</para>
@@ -255,7 +255,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.Run (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.CLI.Unreadable.BeginRequestWatch, DRagLint.CLI.Unreadable.EndRequestWatch, DRagLint.MCP.Server.TMCPServer.DispatchToolsCall, DRagLint.MCP.Server.TMCPServer.SendResult, DRagLint.MCP.Server.TMCPServer.TextContent, System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.JSON.TJSONValue.GetValue/1, System.StrUtils.MatchText, System.StrUtils.StartsText, System.SysUtils.Format/2</para>
+      /// <para>Calls: DRagLint.CLI.Unreadable.BeginRequestWatch, DRagLint.CLI.Unreadable.EndRequestWatch, DRagLint.MCP.Server.TMCPServer.DispatchToolsCall, DRagLint.MCP.Server.TMCPServer.SendResult, DRagLint.MCP.Server.TMCPServer.TextContent, System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.JSON.TJSONValue.GetValue/2, System.StrUtils.MatchText, System.StrUtils.StartsText, System.SysUtils.Format/2</para>
       /// <para>Writes: FCallNote, FLastStoreError</para>
       /// <para>Catches: Exception (empty); Exception (swallowed)</para>
       /// <seealso cref="DRagLint.CLI.Unreadable.BeginRequestWatch"/>
@@ -618,11 +618,10 @@ uses
   DRagLint.CLI.RenewHint,
   DRagLint.CLI.PathConditions, { the conditional list of shortest_path }
   DRagLint.Core.JsonFile, { JsonDocText }
-  DRagLint.Refactor.RenameProof, // dl:ok uses-global-census@7543 -- its consts and routines are the public surface
+  DRagLint.Refactor.RenameProof,
   DRagLint.Refactor.MultiProjectRename,
   DRagLint.Core.Notices,
   DRagLint.Lint.RuleGuard,
-  DRagLint.Query.PlaceRows, { PlaceOfDb }
   Winapi.Windows
   , DRagLint.Index.LibraryOracle { 1.69 CTXLIB1: get_context_bundle binds the served libraries by default }
   , DRagLint.Query.CopyShadow { 1.67 COND-READ: find_symbol / find_usages drop a library row of a copied unit }
@@ -651,7 +650,7 @@ uses
   , DRagLint.CLI.Unreadable { 2.7 LOCK27: a file another program holds is named in the answer }
   , DRagLint.Core.Encoding { ESourceUnreadable }
   , DRagLint.MCP.CliTools { 2.1 MCPTOOLS: the tools that are a command-line verb (find_unit, search_text, outline ...) }
-  , DRagLint.MCP.GraphTools { 2.1 G05: god_nodes, get_community, graph_stats }  // dl:ok uses-global-census@3e8b -- REVIEWED 2026-12-21 G05: GRAPH_TOOL_MAX_ROWS, the row cap the tool unit owns and the tool descriptions state
+  , DRagLint.MCP.GraphTools { 2.1 G05: god_nodes, get_community, graph_stats }
   , DRagLint.Doc.FromBase { get_symbol_doc: the text of the base }
   , DRagLint.Query.HandlerNotes { get_symbol_doc (1.69 FPORM-B): the note of an undocumented form handler }
   ;

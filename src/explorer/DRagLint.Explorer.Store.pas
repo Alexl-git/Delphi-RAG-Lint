@@ -605,7 +605,7 @@ begin
     for var Entry in Own do
       if not FFiles.ContainsKey(Entry.FileId) then
       begin
-        var U:= Integer(FFiles.Count);
+        var U:= Integer(FFiles.Count);  // dl:ok nativeint-truncation@1bcb -- the count or index of a list in memory, far below 2^31
         pModel.Units[U]:= Entry.Item;
         pModel.Units[U].RelPath:= RelativePath(Entry.Item.Path, pModel.Root);
         FFiles.Add(Entry.FileId, U);

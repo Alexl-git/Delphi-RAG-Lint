@@ -62,7 +62,7 @@ type
 implementation
 
 uses
-  Winapi.ActiveX, Winapi.EdgeUtils, System.SysUtils, System.JSON, Vcl.Controls, DRagLint.ViewHost.Bridge, DRagLint.ViewHost.Trace, DRagLint.UI.Theme;  // dl:ok uses-global-census@a840 -- REVIEWED 2026-12-25 CONSOLE27: Trace and the name of the test variable are used; the census counts globals only
+  Winapi.ActiveX, Winapi.EdgeUtils, System.SysUtils, System.JSON, Vcl.Controls, DRagLint.ViewHost.Bridge, DRagLint.ViewHost.Trace, DRagLint.UI.Theme;
 
 const
   LEFTOVER_PASSES = 3;

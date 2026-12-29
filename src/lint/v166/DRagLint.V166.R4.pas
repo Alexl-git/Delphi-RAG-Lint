@@ -78,6 +78,7 @@ type
     /// <summary>C7: labels declared and never the target of a goto.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="AText">Unit source.</param>
+    /// <param name="AWhole">The same source with the conditional branches this build leaves out: a goto there counts too.</param>
     /// <returns>One finding per unused label, at its declaration; nil when none.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -177,7 +178,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
-    /// <para>Calls: CmpFinding, CmpText, DRagLint.V166.R4.TR4Checks.NegatedWithElse.Walk, IfCondition, IfHeaderIsVariant, IsElseIfLink, IsSingleNegation, StartsText, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, ThenIsInherited, Trim</para>
+    /// <para>Calls: CmpFinding, CmpText, DRagLint.V166.R4.TR4Checks.NegatedWithElse.Walk, IfCondition, IfHeaderIsVariant, IsElseIfLink, IsSingleNegation, NotIsOnTheLeftOnly, StartsText, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, ThenIsInherited, Trim</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.NegatedWithElse.Walk"/>
@@ -732,7 +733,7 @@ begin
   end;
 end;
 
-{ 2.12: True when a comparison or another binary operator is what the condition of AIf comes to: 
+{ 2.12: True when a comparison or another binary operator is what the condition of AIf comes to:
 ot A = B compares (not A) with B, the
   not covers the left operand only. }
 function NotIsOnTheLeftOnly(const AIf: TTSNode): Boolean;

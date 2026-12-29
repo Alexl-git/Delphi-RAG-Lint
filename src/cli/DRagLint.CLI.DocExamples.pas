@@ -37,7 +37,7 @@ uses
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
   DRagLint.Core.JsonFile,
-  DRagLint.Doc.ExampleCheck,  // dl:ok uses-global-census@ec5b -- the id of the rule belongs to the check
+  DRagLint.Doc.ExampleCheck,
   DRagLint.Project.DefineProfile,
   DRagLint.Refactor.CompileGate,
   DRagLint.CLI.Support;

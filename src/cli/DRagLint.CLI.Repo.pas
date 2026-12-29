@@ -82,21 +82,21 @@ uses
   DRagLint.CLI.RepoModel,
   DRagLint.CLI.RepoPaths,
   DRagLint.CLI.RepoConstGen,
-  DRagLint.CLI.RepoFibConsumer, // v163 RG-FIB: gen-fib-consumer  // dl:ok uses-global-census@5471 -- the sub-verb name const lives with its verb unit RepoFibConsumer (as every repo sub-verb)
+  DRagLint.CLI.RepoFibConsumer, // v163 RG-FIB: gen-fib-consumer
   DRagLint.CLI.RepoSchema,
   DRagLint.CLI.RepoImportFields, { 2.4 FIELDIMP24: import-fields }
   DRagLint.CLI.RepoDfm,
-  DRagLint.CLI.RepoDfmWrite,  // dl:ok uses-global-census@1292 -- REVIEWED 2026-11-24 INT-W2: the sub-verb list of the unit that runs them
-  DRagLint.CLI.RepoHandlers,  // dl:ok uses-global-census@edaf -- REVIEWED 2026-11-24 INT-W2: the sub-verb list of the unit that runs them
-  DRagLint.CLI.RepoFib,  // dl:ok uses-global-census@00d5 -- REVIEWED 2026-11-24 INT-W2: the sub-verb list of the unit that runs them
+  DRagLint.CLI.RepoDfmWrite,
+  DRagLint.CLI.RepoHandlers,
+  DRagLint.CLI.RepoFib,
   DRagLint.CLI.RepoAlter,
   DRagLint.CLI.RepoBackup,
   DRagLint.CLI.RepoWiki, // dl:unit DRagLint.CLI.RepoWiki accepted -- repo_wiki_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   DRagLint.CLI.RepoGridCopy, // dl:unit DRagLint.CLI.RepoGridCopy accepted -- repo_gridcopy_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
-  DRagLint.CLI.RepoGridRead, { v160 FRAME: read-grid (lane FR-READ) }  // dl:ok uses-global-census@95a0 -- REVIEWED v160 INT: the repo dispatcher needs only the verb entry point of this unit
-  DRagLint.CLI.RepoGridWrite, { v160 FRAME: write-grid (lane FR-WRITE) }  // dl:ok uses-global-census@f4dd -- REVIEWED v160 INT: the repo dispatcher needs only the verb entry point of this unit
-  DRagLint.CLI.RepoCalcGen, { v161 FRAME2: gen-calc (lane FR2-CALC) }  // dl:ok uses-global-census@6447 -- REVIEWED 2026-11-30 v161 INT: the repo dispatcher needs only the verb entry point and sub-verb list of this unit
-  DRagLint.CLI.RepoEventGen, { v161 FRAME2: gen-events (lane FR2-EVENTS) }  // dl:ok uses-global-census@ded1 -- REVIEWED 2026-11-30 v161 INT: the repo dispatcher needs only the verb entry point and sub-verb list of this unit
+  DRagLint.CLI.RepoGridRead, { v160 FRAME: read-grid (lane FR-READ) }
+  DRagLint.CLI.RepoGridWrite, { v160 FRAME: write-grid (lane FR-WRITE) }
+  DRagLint.CLI.RepoCalcGen, { v161 FRAME2: gen-calc (lane FR2-CALC) }
+  DRagLint.CLI.RepoEventGen, { v161 FRAME2: gen-events (lane FR2-EVENTS) }
   DRagLint.CLI.RepoOrigins, { 2.2 LSPSORIG: read-origins } // dl:unit DRagLint.CLI.RepoOrigins accepted -- the sub-verb list is the dispatch table of the repo verb RepoOrigins implements
   DRagLint.CLI.RepoLookup, { v162 LOOKUP-RES: lookup-source } // dl:unit DRagLint.CLI.RepoLookup accepted -- the sub-verb list is the dispatch table of the repo verb RepoLookup implements
   DRagLint.CLI.RepoLookupLayer, { v162 LOOKUP-LAYER: gen-lookup-layer } // dl:unit DRagLint.CLI.RepoLookupLayer accepted -- the sub-verb list is the dispatch table of the repo verb RepoLookupLayer implements

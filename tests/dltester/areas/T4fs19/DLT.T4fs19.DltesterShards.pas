@@ -194,6 +194,12 @@ begin
       Result:= Result + [L];
 end;
 
+/// <summary>The red tests of an output, for the message of a check that failed.</summary>
+function Reds(const pLines: TArray<string>): string;
+begin
+  Result:= string.Join(' | ', Matching(pLines, '^\[(FAIL|ERROR)\]'));
+end;
+
 /// <summary>The [PASS] lines of an output, sorted ordinally and joined.</summary>
 function PassSet(const pLines: TArray<string>; out pCount: Integer): string;
 begin
@@ -304,8 +310,8 @@ begin
       var ShAll: TArray<string>:= Matching(ShardRun.Lines, '^DLTESTER \S+ shard=all tests=\d+ pass=\d+ fail=\d+ seconds=');
       var HN: Integer:= (if Length(ShAll) = 1 then TestsOf(ShAll[0]) else -1);
       FRec.Add('(c) positive control: the single-process run selected tests (N > 0)', SN > 0, 'line: ' + string.Join(' | ', SLine));
-      FRec.Add('(c) the single-process run exits 0', SingleRun.Code = 0, 'exit=' + IntToStr(SingleRun.Code));
-      FRec.Add('(c) the sharded run exits 0', ShardRun.Code = 0, 'exit=' + IntToStr(ShardRun.Code));
+      FRec.Add('(c) the single-process run exits 0', SingleRun.Code = 0, 'exit=' + IntToStr(SingleRun.Code) + ' ' + Reds(SingleRun.Lines));
+      FRec.Add('(c) the sharded run exits 0', ShardRun.Code = 0, 'exit=' + IntToStr(ShardRun.Code) + ' ' + Reds(ShardRun.Lines));
       FRec.Add('(c) the sharded run printed one DLTESTER line per shard (2) and one shard=all total', (Length(ShLines) = 2) and (Length(ShAll) = 1),
         'shard lines=' + IntToStr(Length(ShLines)) + ' total lines=' + IntToStr(Length(ShAll)));
       FRec.Add('(c) both report the same total test count', (SN > 0) and (HN = SN), 'single=' + IntToStr(SN) + ' sharded=' + IntToStr(HN));

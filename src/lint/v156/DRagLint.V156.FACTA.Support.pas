@@ -18,7 +18,7 @@ uses
   System.SysUtils
   , System.Generics.Collections
   , TreeSitter
-  , DRagLint.Core.Model  // dl:ok uses-global-census@64a5 -- the named constants are the whole contract this unit draws; the unit pair travels together
+  , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   , DRagLint.V151.Api
   , DRagLint.Analysis.Cfg
@@ -160,7 +160,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DeclOnlyNoReturn(AId: Int64; ACallLine: Integer; out ANoReturn: Boolean): Boolean;
-    /// <summary><!-- drag-lint:auto sum -->Every symbol of the name, in both indexes, is
+    /// <summary>Every symbol of the name, in both indexes, is
     /// a routine that carries the fact: a variable, a field or a routine that returns
     /// under the same name makes the answer False.</summary>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>

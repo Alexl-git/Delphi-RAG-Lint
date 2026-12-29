@@ -405,11 +405,10 @@ function LiteralSourceText(const pText: string; pCol, pEcol: Integer; const pRaw
 /// Port of Test-OtherTableBranch. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadOmits (DRagLint.Charts.Trace.Walk.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.Shim.Grp, System.SysUtils.SameStr/2, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.ToUpperInvariant</para>
+/// <para>Calls: DRagLint.Charts.Trace.Shim.Grp, System.SysUtils.SameStr/2, System.SysUtils.TStringHelper.ToUpperInvariant</para>
 /// <para>Returns: False; True</para>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.Grp"/>
 /// <seealso cref="System.SysUtils.SameStr"/>
-/// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
 /// <seealso cref="System.SysUtils.TStringHelper.ToUpperInvariant"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

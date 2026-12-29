@@ -231,7 +231,7 @@ uses
   , DRagLint.Lint.SpeculativeGenerality { DropHeirsInCompanions }
   , DRagLint.Lint.Supersede { 2.4 MARKSUP24: DropSupersededTwins before the marker pass }
   , DRagLint.Core.TextBlocks { HideTextBlockLines -- the marker walk of ApplyLineMarkers }
-  , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }  // dl:ok uses-global-census@6d1f -- PREVIEW_REFUSE_STALE_FILE is a named refusal code of the contract; the consts are the contract
+  , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }
   , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
   , DRagLint.Lint.MarkerHash { MarkerVerdict / ExpectedHash -- ApplyLineMarkers: versioned routine-metric markers (v1511 Y4) }  // dl:unit DRagLint.Lint.MarkerHash accepted -- rule_marker_remeasured belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Lint.HouseStyle { THouseStyleFilter -- FinalizeAndOutput: house-style params (2.3 HOUSEPROF23) }
@@ -250,7 +250,6 @@ uses
   , System.Diagnostics { TStopwatch -- DRAGLINT_PROFILE per-phase lint-all timing }
   , System.SyncObjs { TEvent -- the resolve-stage heartbeat's interruptible wait }
   , System.Math
-  , Data.DB
   , FireDAC.Comp.Client
   , TreeSitter
   , DRagLint.Lint.RefTypeRules { REF_TYPE_RULES, RefTypeRuleDefaultOff: the opt-in defaults of lint-all / lint-project } // dl:unit DRagLint.Lint.RefTypeRules accepted -- REF_TYPE_RULES travels with RefTypeRuleDefaultOff, the function the opt-in loops call
@@ -277,7 +276,7 @@ uses
   , DRagLint.Lint.ProjectRules
   , DRagLint.Lint.RunPlan { 2.9: the keep answer of a run narrowed by --rule }
   , DRagLint.Lint.PhaseTimer { 2.9: --timings }
-  , DRagLint.CLI.LintJobs { 2.9: --jobs }  // dl:ok uses-global-census@0837 -- REVIEWED 2026-12-26 LINTSPEED29-B: the names of the passes belong to the unit that hands them out; nothing to move
+  , DRagLint.CLI.LintJobs { 2.9: --jobs }
   , DRagLint.Lint.ScanShard
   , DRagLint.Lint.RuleGuard { 2.7: a rule that raises costs only its own findings }
   , DRagLint.Lint.LayersFile { layering-violation: which file, and why it cannot be used }
@@ -294,7 +293,6 @@ uses
   , DRagLint.Project.Coherence  // dl:unit DRagLint.Project.Coherence accepted -- project_tag_key belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Project.OwnRoots
   , DRagLint.Project.DefineProfile
-  , Vcl.Graphics // v0.95 Task 1: clBlack/clRed for DoContrastSelfTest
   , DRagLint.Refactor.BuildOutputs
   , DRagLint.Refactor.TextEdit
   , DRagLint.Refactor.NamingFix
@@ -1602,6 +1600,7 @@ end; // function
 type
   /// <summary>Owner handle for the SARIF rule-metadata map, so the lookup closure keeps it alive and frees it with the closure.</summary>
   ISarifMetaMap = interface
+    ['{2D656EBC-CB51-44DE-8F01-C11E6B43E8B8}']
     /// <summary>The rule id to metadata map; owned by the handle.</summary>
     function Map: TDictionary<string, TSarifRuleMeta>;
   end;
@@ -9201,7 +9200,7 @@ begin
     end;
     while Feed.Next(FileIdx) do
     begin
-      if LintDelayMs > 0 then Sleep(LintDelayMs); { test seam, see DLTester DLT.T4fs6.ControlChannelGuard }  // dl:ok sleep-in-vcl@6a76 -- REVIEWED 2026-12-20 SELFLINT2: test seam (env DRAGLINT_TEST_*_DELAY_MS, DLTester ControlChannelGuard); console process, no VCL thread
+      if LintDelayMs > 0 then Sleep(LintDelayMs); { test seam, see DLTester DLT.T4fs6.ControlChannelGuard }
       if BatchStandDownTaken then
       begin
         LintStoodAt:= FileIdx;
@@ -9288,7 +9287,7 @@ begin
         if GateDue(Guard, Nr, FlowKeep, ['path-traversal']) then
           ScanAdd(18, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckPathTraversal            (PasPath));
         if GateDue(Guard, Nr, FlowKeep, ['hardcoded-absolute-path']) then
-          ScanAdd(19, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckHardcodedPath            (PasPath, Store)); { hardcoded-absolute-path: sink-anchored, replaces the retired .scm }  // dl:ok large-magic-number@3cff -- REVIEWED 2026-12-03 INT-165: ScanAdd slot number: the fixed order of the per-file checks (LAZYQ list append), same as every sibling line
+          ScanAdd(19, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckHardcodedPath            (PasPath, Store)); { hardcoded-absolute-path: sink-anchored, replaces the retired .scm }  // dl:ok magic-literal@3cff -- the slot number of the fixed order of the checks, as in every line beside it
         if GateDue(Guard, Nr, FlowKeep, ['loop-executes-at-most-once']) then
           ScanAdd(20, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckLoopAtMostOnce           (PasPath));
         if GateDue(Guard, Nr, FlowKeep, LINT_GATE_FORMAT_CALL) then
@@ -9309,7 +9308,7 @@ begin
         if GateDue(Guard, Nr, FlowKeep, ['cognitive-complexity']) then
           ScanAdd(27, RoutineMetricFindings(PasPath, 'cognitive-complexity', Cfg));  // dl:ok large-magic-number@283d -- REVIEWED 2026-10-18 profiler scan-slot id of the ScanAdd table, not a quantity
         if GateDue(Guard, Nr, FlowKeep, ['virtual-method-in-constructor']) then
-          ScanAdd(28, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckVirtualInConstructor(PasPath, Store, ScanFid)); { v12 (M1): cross-unit }  // dl:ok large-magic-number@7458 -- REVIEWED 2026-12-20 v200 LINTSPEED: ScanAdd slot number of the SCAN_NAMES table, like every sibling line
+          ScanAdd(28, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckVirtualInConstructor(PasPath, Store, ScanFid)); { v12 (M1): cross-unit }  // dl:ok magic-literal@7458 -- the slot number of the fixed order of the checks, as in every line beside it
         if GateDue(Guard, Nr, FlowKeep, LINT_GATE_FLOW) then
           ScanAdd(29, DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check(PasPath, Store, ScanFid, LibStore, FlowKeep, Cfg.ThresholdFor('case-else-assumed-exhaustive', 0) <> 0)); { M2: flow checks, store-exact managed types, ownership via library store }  // dl:ok large-magic-number@e1f0 -- REVIEWED 2026-11-08 profiler scan-slot id of the ScanAdd table, not a quantity; REVIEWED 2026-12-20 v200 LINTSPEED: re-stamped, the line only takes the file id from ScanFid now; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
         { with-hides-outer-symbol: the SAME library store, and it is not

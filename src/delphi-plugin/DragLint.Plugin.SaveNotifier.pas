@@ -85,15 +85,15 @@ type
       /// <summary><!-- drag-lint:auto sum -->IOTANotifier</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DragLint.Plugin.DbResolver.ManifestDbForFile, DragLint.Plugin.ExeResolver.EngineExeOrEmpty, DragLint.Plugin.IndexJob.ChooseSaveReindex, DragLint.Plugin.SaveNotifier.IsDelphiSourceExt, DragLint.Plugin.SaveNotifier.QueueFileReindexJob, DragLint.Plugin.SaveNotifier.ShouldDebounceReindex, DragLint.Plugin.SaveNotifier.TDragLintSaveNotifier.EnqueueProjectReindex, DragLint.Plugin.Settings.LoadSettings, DragLint.Plugin.Telemetry.DLT, ExtractFileExt (+6 more)</para>
-      /// <para>Complexity: 15 (cyclomatic, outer body), 75 lines (full implementation)</para>
+      /// <para>Calls: DRagLint.Core.ThreadJoin.QueueOwned, DragLint.Plugin.DbResolver.ManifestDbForFile/1, DragLint.Plugin.ExeResolver.EngineExeOrEmpty, DragLint.Plugin.IndexJob.ChooseSaveReindex, DragLint.Plugin.SaveNotifier.IsDelphiSourceExt, DragLint.Plugin.SaveNotifier.QueueFileReindexJob, DragLint.Plugin.SaveNotifier.ShouldDebounceReindex, DragLint.Plugin.SaveNotifier.TDragLintSaveNotifier.EnqueueProjectReindex, DragLint.Plugin.Settings.LoadSettings, DragLint.Plugin.Telemetry.DLT (+7 more)</para>
+      /// <para>Complexity: 15 (cyclomatic, outer body), 74 lines (full implementation)</para>
       /// <para>Reads: FModule</para>
-      /// <para>Catches: Exception (empty)</para>
+      /// <para>Catches: Exception (empty); Exception (swallowed)</para>
+      /// <seealso cref="DRagLint.Core.ThreadJoin.QueueOwned"/>
       /// <seealso cref="DragLint.Plugin.DbResolver.ManifestDbForFile"/>
       /// <seealso cref="DragLint.Plugin.ExeResolver.EngineExeOrEmpty"/>
       /// <seealso cref="DragLint.Plugin.IndexJob.ChooseSaveReindex"/>
       /// <seealso cref="DragLint.Plugin.SaveNotifier.IsDelphiSourceExt"/>
-      /// <seealso cref="DragLint.Plugin.SaveNotifier.QueueFileReindexJob"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure AfterSave;
@@ -172,7 +172,7 @@ procedure UnregisterSaveNotifierForModule(const AModule: IOTAModule);
 /// closure, which GLastProjectDb did on 2026-10-16.
 /// Coalesces with a pending save-triggered reindex of the same DB.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.StructureForm.EnqueueCycleFixApply (DragLint.Plugin.StructureForm.pas), DragLint.Plugin.StructureForm.EnqueueFixJob (DragLint.Plugin.StructureForm.pas), DragLint.Plugin.StructureForm.EnqueueVerbJob (DragLint.Plugin.StructureForm.pas), DragLint.Plugin.StructureForm.TDragLintStructureForm.RescanUnitClick (DragLint.Plugin.StructureForm.pas)</para>
+/// <para>Called from: DragLint.Plugin.Editor.ReindexAfterRefactor (DragLint.Plugin.Editor.pas), DragLint.Plugin.StructureForm.EnqueueCycleFixApply (DragLint.Plugin.StructureForm.pas), DragLint.Plugin.StructureForm.EnqueueFixJob (DragLint.Plugin.StructureForm.pas), DragLint.Plugin.StructureForm.EnqueueVerbJob (DragLint.Plugin.StructureForm.pas), DragLint.Plugin.StructureForm.TDragLintStructureForm.RescanUnitClick (DragLint.Plugin.StructureForm.pas)</para>
 /// <para>Calls: DragLint.Plugin.ExeResolver.EngineExeOrEmpty, DragLint.Plugin.LiveDiagnostics.RequestRelint, DragLint.Plugin.SaveNotifier.QueueReindexJob</para>
 /// <para>Returns: QueueReindexJob(EngineExeOrEmpty, ATitle)</para>
 /// <seealso cref="DragLint.Plugin.ExeResolver.EngineExeOrEmpty"/>

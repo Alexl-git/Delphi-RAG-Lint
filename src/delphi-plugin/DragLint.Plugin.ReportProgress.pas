@@ -125,8 +125,8 @@ type
     /// <remarks>
     /// Never waits: returns before the child is spawned.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DragLint.Plugin.About.StartBackgroundSelfInfoFetch (DragLint.Plugin.About.pas) ?, DragLint.Plugin.Editor.RunCompileDiagnoseAsync (DragLint.Plugin.Editor.pas) ?, DragLint.Plugin.Editor.RunFullCompileSweepAsync (DragLint.Plugin.Editor.pas) ?, DragLint.Plugin.Editor.RunGhostCheckAsync (DragLint.Plugin.Editor.pas) ?, DragLint.Plugin.ReportProgress.TDragLintReportProgressForm.CreateRun (DragLint.Plugin.ReportProgress.pas) (+3 more)</para>
-    /// <para>Calls: DragLint.Plugin.CliAsync.TCliRunSlot.Start, FOnProgress</para>
+    /// <para>Called from: DragLint.Plugin.ReportProgress.TDragLintReportProgressForm.CreateRun (DragLint.Plugin.ReportProgress.pas)</para>
+    /// <para>Calls: DragLint.Plugin.CliAsync.TCliRunSlot.Start, FOnProgress, GetTickCount64</para>
     /// <para>Reads: FOnDone, FCmdLine, FStallMs, FSlot, FOnProgress   Writes: FCancelled, FStartTick</para>
     /// <seealso cref="DragLint.Plugin.CliAsync.TCliRunSlot.Start"/>
     /// <seealso cref="DragLint.Plugin.ReportProgress.TReportProgressRun.Cancel"/>
@@ -173,10 +173,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.ReportProgress.TReportProgressRun.Tick (DragLint.Plugin.ReportProgress.pas)</para>
-    /// <para>Calls: Integer</para>
+    /// <para>Calls: GetTickCount64, Integer</para>
     /// <para>Returns: if FStartTick = 0 then 0</para>
     /// <para>Reads: FStartTick</para>
-    /// <para>Effect-free (proven)</para>
     /// <seealso cref="DragLint.Plugin.ReportProgress.TReportProgressRun.Cancel"/>
     /// <seealso cref="DragLint.Plugin.ReportProgress.TReportProgressRun.Create"/>
     /// <seealso cref="DragLint.Plugin.ReportProgress.TReportProgressRun.Destroy"/>
@@ -200,8 +199,8 @@ type
   /// calls pOnDone once and releases the window. The window never shows a partial
   /// answer.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.ReportProgress.pas) ?, DragLint.Plugin.Editor.RunGraphStage (DragLint.Plugin.Editor.pas), DragLint.Plugin.ReportProgress.initialization (DragLint.Plugin.ReportProgress.pas) ?, DragLint.Plugin.Reports.StartReport (DragLint.Plugin.Reports.pas)</para>
-  /// <para>Used in units: DragLint.Plugin.Editor, DragLint.Plugin.ReportProgress, DragLint.Plugin.Reports</para>
+  /// <para>Used by: DragLint.Plugin.Editor.RunGraphStage (DragLint.Plugin.Editor.pas), DragLint.Plugin.FontReport.TFontPages.Draw (DragLint.Plugin.FontReport.pas), DragLint.Plugin.FormCheck.RunBehindWindow (DragLint.Plugin.FormCheck.pas), DragLint.Plugin.ReportProgress.TDragLintReportProgressForm.CreateRun (DragLint.Plugin.ReportProgress.pas), DragLint.Plugin.Reports.StartReport (DragLint.Plugin.Reports.pas) (+2 more)</para>
+  /// <para>Used in units: DragLint.Plugin.Editor, DragLint.Plugin.FontReport, DragLint.Plugin.FormCheck, DragLint.Plugin.ReportProgress, DragLint.Plugin.Reports</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDragLintReportProgressForm = class(TForm)
@@ -309,15 +308,15 @@ type
     /// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DragLint.Plugin.Editor.RunGraphStage (DragLint.Plugin.Editor.pas), DragLint.Plugin.Reports.StartReport (DragLint.Plugin.Reports.pas)</para>
-    /// <para>Calls: CreateNew, DragLint.Plugin.ReportProgress.TReportProgressRun.Create, DragLint.Plugin.ReportProgress.TReportProgressRun.Start</para>
+    /// <para>Called from: DragLint.Plugin.Editor.RunGraphStage (DragLint.Plugin.Editor.pas), DragLint.Plugin.FontReport.TFontPages.Draw (DragLint.Plugin.FontReport.pas), DragLint.Plugin.FormCheck.RunBehindWindow (DragLint.Plugin.FormCheck.pas), DragLint.Plugin.Reports.StartReport (DragLint.Plugin.Reports.pas)</para>
+    /// <para>Calls: CreateScaledNew, DragLint.Plugin.ReportProgress.TReportProgressRun.Create, DragLint.Plugin.ReportProgress.TReportProgressRun.Start, DragLint.Plugin.ThemeHook.ThemeForm, DragLint.Plugin.ThemeHook.ThemeUiFont, ScaleValue</para>
     /// <para>constructor</para>
     /// <para>Reads: FStateLbl, FBar, FTimer, FRun   Writes: FTitle, FOnDone, FOnCancelled, FStateLbl, FBar, FTimer, FRun</para>
     /// <seealso cref="DragLint.Plugin.ReportProgress.TReportProgressRun.Create"/>
     /// <seealso cref="DragLint.Plugin.ReportProgress.TReportProgressRun.Start"/>
+    /// <seealso cref="DragLint.Plugin.ThemeHook.ThemeForm"/>
+    /// <seealso cref="DragLint.Plugin.ThemeHook.ThemeUiFont"/>
     /// <seealso cref="DragLint.Plugin.ReportProgress.TDragLintReportProgressForm.CancelRun"/>
-    /// <seealso cref="DragLint.Plugin.ReportProgress.TDragLintReportProgressForm.Destroy"/>
-    /// <seealso cref="DragLint.Plugin.ReportProgress.TDragLintReportProgressForm.DoClose"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor CreateRun(AOwner: TComponent; const pTitle, pCmdLine: string; pStallMs: Integer;

@@ -967,7 +967,6 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
-  System.IOUtils,  { TFile -- still used elsewhere in this unit }
   System.StrUtils; { PosEx, MatchStr }
 
 type

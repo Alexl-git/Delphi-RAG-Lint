@@ -155,7 +155,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoSelfTestUnusedLocals (DRagLint.CLI.OtherVerbs.pas)</para>
-      /// <para>Calls: CheckProc, CountIdents, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnusedLocals.VisitProcs, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Format, InOtherBranch, Integer, LowerCase, NodeStr, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSTree.RootNode</para>
+      /// <para>Calls: CheckProc, CountIdents, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnusedLocals.VisitProcs, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Format, InOtherBranch, Integer, LowerCase, NodeStr, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSTree.RootNode, UsedOutOfSight</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnusedLocals.VisitProcs"/>
       /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
@@ -227,7 +227,7 @@ type
       /// mark code after the if/case as dead. Pure tree-sitter AST; no DB. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
-      /// <para>Calls: CheckList, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Integer, IsTerminator, LowerCase, NodeStr, SrcText, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSTree.RootNode</para>
+      /// <para>Calls: CheckList, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Integer, IsTerminator, LowerCase, NodeStr, OnlyClosesARaise, SrcText, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSTree.RootNode</para>
       /// <para>Returns: nil; Findings.ToArray</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit.Visit"/>
@@ -338,7 +338,7 @@ type
       /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoCheckAst (DRagLint.CLI.OtherVerbs.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas)</para>
       /// <para>Calls: AddCapped, AKeep, AssignsX, AtomicIncrement, BothCaseNormalised, BothCaseSensitiveStrings, BranchLeaves, CalculatesName, CastsNoAddress, CategoryInReach (+109 more)</para>
       /// <para>Pure</para>
-      /// <para>Complexity: 15 (cyclomatic, outer body), 1752 lines (full implementation)</para>
+      /// <para>Complexity: 15 (cyclomatic, outer body), 1754 lines (full implementation)</para>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.CollectDeclTypes"/>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.CheckExpr"/>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.CollectEnums"/>
@@ -419,7 +419,7 @@ type
       /// block. Requiring same-routine construction filters destructor field-frees. Pure AST; no DB. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
-      /// <para>Calls: CollectHanded, CollectLocals, Default, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnprotectedFree.SrcSpan, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnprotectedFree.VisitProcs, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Format, FreedInFinally, Integer (+17 more)</para>
+      /// <para>Calls: CollectHanded, CollectLocals, Default, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnprotectedFree.SrcSpan, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnprotectedFree.VisitProcs, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Format, FreedInFinally, Integer (+18 more)</para>
       /// <para>Returns: nil; Findings.ToArray</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
@@ -448,7 +448,7 @@ type
       /// Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintProject (DRagLint.CLI.LintRun.pas)</para>
-      /// <para>Calls: AddClass, AddIntf, ChangeFileExt, CharInSet, CollectFields, Copy, CycShortestPath, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles.BuildEdges, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles.ExtractFile (+29 more)</para>
+      /// <para>Calls: AddClass, AddIntf, ChangeFileExt, CollectFields, ContainsText, Copy, CycShortestPath, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles.BuildEdges, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles.ExtractFile (+34 more)</para>
       /// <para>Returns: nil; Findings.ToArray</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckInterfaceCycles.BuildEdges"/>
@@ -568,7 +568,7 @@ type
       /// and a stale ref that no longer sits on that name is ignored.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoCheckAst (DRagLint.CLI.OtherVerbs.pas)</para>
-      /// <para>Calls: AddMembersFrom, BareTypeName, CheckProc, ClassInReach, CollectDecls, Consider, ConsiderEnumRead, ContainsText, CopiesFreshValue, Default (+43 more)</para>
+      /// <para>Calls: AddMembersFrom, BareTypeName, CameWithXE2, CheckProc, ClassInReach, CollectDecls, Consider, ConsiderEnumRead, ContainsText, CopiesFreshValue (+47 more)</para>
       /// <para>Returns: nil; L; False; True; Findings.ToArray</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Analysis.UnitNames.TUnitNames.Create"/>
@@ -748,7 +748,7 @@ type
       /// dataset Open, not a path, and is not reported. Pure AST; no DB. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
-      /// <para>Calls: Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckPathTraversal.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Integer, IsSqlText, NodeStr, PathArgIndex, SameText, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSTree.RootNode</para>
+      /// <para>Calls: CanLeaveFolder, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckPathTraversal.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Integer, IsSqlText, NodeStr, PathArgIndex, SameText, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSTree.RootNode</para>
       /// <para>Returns: nil; Findings.ToArray</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckPathTraversal.Visit"/>
@@ -823,6 +823,7 @@ type
       /// specifier count not matching the argument count (format-argument-count), a malformed conversion in the literal (format-specifier-invalid: %q, a trailing %, %-; '%.d' is precision 0 and valid), and a literal
       /// argument whose type is incompatible with its specifier family (format-specifier-type-mismatch).</summary>
       /// <param name="AFile">Path to the .pas source file to analyse.</param>
+      /// <param name="AStore">The index that knows the types of names; nil checks the literal and the plain declarations only.</param>
       /// <returns>Findings tagged 'format-argument-count', 'format-specifier-type-mismatch' and/or 'format-specifier-invalid'.</returns>
       /// <remarks>
       /// Severity error. Requires a literalString format + exprBrackets argument array;
@@ -1200,9 +1201,8 @@ uses
   System.Types, { TPoint }
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.RuleFiles, { RuleDataFile }
-  TreeSitterLib,
   DRagLint.Lint.QueryRules, { DeclaredTypeAt }  // dl:ok circular-uses@74fa -- REVIEWED 2026-12-25: existing unit cycle through TypedRules2, broken by implementation-only coupling
-  DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }  // dl:ok circular-uses@de84 -- REVIEWED 2026-12-21: existing unit cycle through ParseCache, broken by interface-only coupling; tracked by the cycles verb, not new in this slice
+  DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }
   DRagLint.V220.TypeOnlyFacts, { 2.2 LSPS4: DelphiLSP types for with-targets the index cannot type }
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Core.TextBlocks,
@@ -1218,9 +1218,6 @@ uses
   DRagLint.Lint.OutArgument,
   DRagLint.Lint.RuleGuard,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
-
-function tree_sitter_delphi13: PTSLanguage; cdecl;
-external 'tree-sitter-delphi13' delayed;
 
 const
   { Recorded in the per-file TypeMap when a name is declared with two DIFFERENT
@@ -3329,7 +3326,6 @@ var
     Lines: Integer     ;
     Nest : Integer     ;
     HP   : TTSPoint    ;
-    F    : TLintFinding;
 
     { AMetric is the MEASURED VALUE the message quotes -- the parameter count,
       the local count, the body line span, the nesting depth. It rides on the
@@ -3337,7 +3333,7 @@ var
       was granted for; see TLintFinding.Metric. }
     procedure Emit(const AId, AMsg: string; AMetric: Integer);
     begin
-      F:= Default(TLintFinding);
+      var F: TLintFinding:= Default(TLintFinding);
       F.RuleId  := AId;
       F.Severity:= 'info';
       F.Message := AMsg;

@@ -137,7 +137,7 @@ type
   /// file's last line when never closed). Active: the branch's text was kept.
   /// A stray ELSE / ELSEIF / ENDIF with no open block records nothing.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Preprocess.pas) ?, DRagLint.Core.Indexer.BuildPpDirectiveRows (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.IsInnerBranch (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Preprocess.PreprocessInto.OpenBranch (DRagLint.Preprocess.pas) (+3 more)</para>
+  /// <para>Used by: declaration (DRagLint.Preprocess.pas) ?, DRagLint.Core.Indexer.BuildPpDirectiveRows (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.IsInnerBranch (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.ExtractParse (DRagLint.Core.Indexer.pas) ?, DRagLint.Preprocess.PreprocessInto.OpenBranch (DRagLint.Preprocess.pas) (+3 more)</para>
   /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Preprocess</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -173,7 +173,7 @@ type
   /// <summary>Lane INC3: everything a preprocess run learned besides its bytes.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Preprocess.Preprocess/2 (DRagLint.Preprocess.pas), DRagLint.Preprocess.Preprocess/3 (DRagLint.Preprocess.pas), DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas) (+6 more)</para>
+  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.ExtractParse (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas) ?, DRagLint.Preprocess.Preprocess/2 (DRagLint.Preprocess.pas), DRagLint.Preprocess.Preprocess/3 (DRagLint.Preprocess.pas), DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas) (+6 more)</para>
   /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Diagnostics.ParseCache, DRagLint.Index.Closure, DRagLint.Index.PPUnitSource, DRagLint.Preprocess, DRagLint.Project.CondSelect</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -240,7 +240,7 @@ function Preprocess(const AUtf8: TBytes; const AProfile: TDefineProfile): TBytes
 /// directive is always blanked, never spliced.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoPreprocessFile (DRagLint.CLI.pas), DRagLint.Preprocess.Preprocess/2 (DRagLint.Preprocess.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoPreprocessFile (DRagLint.CLI.OtherVerbs.pas), DRagLint.Preprocess.Preprocess/2 (DRagLint.Preprocess.pas), DRagLint.V290.UsesReach.TUsesReach.ActiveNames (DRagLint.V290.UsesReach.pas)</para>
 /// <para>Calls: Default, DRagLint.Preprocess.PreprocessWithSites</para>
 /// <para>Returns: PreprocessWithSites(AUtf8, AOptions, nil, Report)</para>
 /// <para>Overload 2 of 3</para>
@@ -264,7 +264,7 @@ function Preprocess(const AUtf8: TBytes; const AOptions: TPPOptions): TBytes; ov
 /// Each site's Resolved bytes are the child output the recursion
 /// already produced -- no second preprocess.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoPreprocessFile (DRagLint.CLI.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.HostIncludeSites (DRagLint.Diagnostics.ParseCache.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoPreprocessFile (DRagLint.CLI.OtherVerbs.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.HostIncludeSites (DRagLint.Diagnostics.ParseCache.pas)</para>
 /// <para>Calls: Default, DRagLint.Preprocess.PreprocessWithSites, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: PreprocessWithSites(AUtf8, AOptions, Sites, Report)</para>
 /// <para>Overload 3 of 3</para>
@@ -296,7 +296,7 @@ function Preprocess(const AUtf8: TBytes; const AOptions: TPPOptions;
 /// result, result without the symbol table, unresolved names, expression) --
 /// a measurement aid.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.UnresolvedIfs (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Index.Closure.TClosureResolver.TryPreprocessWithSites (DRagLint.Index.Closure.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan (DRagLint.Index.PPUnitSource.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.ExtractParse (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.UnresolvedIfs (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Index.Closure.TClosureResolver.TryPreprocessWithSites (DRagLint.Index.Closure.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan (DRagLint.Index.PPUnitSource.pas) (+1 more)</para>
 /// <para>Calls: Default, DRagLint.Preprocess.PPActiveCodeFingerprint, DRagLint.Preprocess.PreprocessWithSites, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: PreprocessWithSites(AUtf8, AOptions, Sites, AReport)</para>
 /// <para>Mutates: AReport (out)</para>
@@ -350,7 +350,7 @@ procedure PPTraceAppend(const ALine: string);
 /// order, then (ANearSearch) the nearest-first widened search. Directory
 /// listings of the widened search are cached for the process lifetime.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Index.Closure.TClosureResolver.ResolveIncludeOnce (DRagLint.Index.Closure.pas), DRagLint.Storage.SQLite.RecordedIncludesChanged (DRagLint.Storage.SQLite.pas)</para>
+/// <para>Called from: DRagLint.Index.Closure.TClosureResolver.ResolveIncludeOnce (DRagLint.Index.Closure.pas), DRagLint.Lint.DirectiveNames.THiddenNameReader.Find (DRagLint.Lint.DirectiveNames.pas), DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.WalkIncludes (DRagLint.Refactor.Rename.pas), DRagLint.Storage.SQLite.RecordedIncludesChanged (DRagLint.Storage.SQLite.pas)</para>
 /// <para>Calls: DRagLint.Preprocess.ResolveInclude</para>
 /// <para>Returns: ResolveInclude(AName, ABaseDir, ANearSearch, ASearchPaths)</para>
 /// <seealso cref="DRagLint.Preprocess.ResolveInclude"/>
@@ -884,7 +884,7 @@ begin
   if ACtx.Scanned <> nil then ACtx.Scanned.Add(Resolved); // 1.69 COND-SEL-INACT
   try
     Text:= TEncoding.UTF8.GetString(IncludeBytesUtf8(TSourceFile.ReadAllBytes(Resolved)));
-  except  // dl:ok try-except-swallowed@bbcb -- an unreadable or undecodable include contributes no symbol, exactly as an unresolved one; raising here would turn the host's whole preprocess into the raw-text fallback
+  except  // an unreadable or undecodable include contributes no symbol, exactly as an unresolved one; raising here would turn the host's whole preprocess into the raw-text fallback
     on E: EStreamError do Exit;
     on E: EEncodingError do Exit;
   end;

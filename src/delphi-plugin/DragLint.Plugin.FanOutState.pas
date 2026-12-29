@@ -543,7 +543,7 @@ function BuildFanOutCmdLine(const ATarget: TEngineTarget;
 /// <para>Called from: DragLint.Plugin.FanOut.FanOutWorker (DragLint.Plugin.FanOut.pas)</para>
 /// <para>Calls: Copy, Default, Format, TJSONObject, Trim</para>
 /// <para>Returns: False; True</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 95 lines (full implementation)</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 94 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Mutates: AResult (out)</para>
 /// <!-- drag-lint:auto END -->

@@ -31,8 +31,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDumpParseUses (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintTree (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas), [drag-lint]DRagLint.Convert.UsesReconcile.ReindexText (DRagLint.Convert.UsesReconcile.pas), [drag-lint]DRagLint.Core.Indexer.ParseInHost (DRagLint.Core.Indexer.pas) ?, [drag-lint]DRagLint.Format.Yadf.TYadfFormatter.SymbolFingerprint (DRagLint.Format.Yadf.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore (DRagLint.LSP.Server.pas)</para>
-  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Convert.UsesReconcile, [drag-lint]DRagLint.Core.Indexer, [drag-lint]DRagLint.Format.Yadf, [drag-lint]DRagLint.LSP.Server</para>
+  /// <para>Used by: [drag-lint]DRagLint.Charts.FieldEvents.CallsOfEventCode (DRagLint.Charts.FieldEvents.pas), [drag-lint]DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoDumpParseUses (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoLintTree (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.OutlineFreshParse (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.Convert.UsesReconcile.ReindexText (DRagLint.Convert.UsesReconcile.pas), [drag-lint]DRagLint.Core.Indexer.ParseInHost (DRagLint.Core.Indexer.pas) ?, [drag-lint]DRagLint.Format.Yadf.TYadfFormatter.SymbolFingerprint (DRagLint.Format.Yadf.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore (DRagLint.LSP.Server.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.Charts.FieldEvents, [drag-lint]DRagLint.CLI.IndexRun, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.Convert.UsesReconcile, [drag-lint]DRagLint.Core.Indexer, [drag-lint]DRagLint.Format.Yadf, [drag-lint]DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDelphi13Parser = class(TInterfacedObject, IParser)
@@ -45,7 +45,7 @@ type
       /// <summary><!-- drag-lint:auto sum -->TDelphi13Parser</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoDumpParseUses (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoLintTree (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas) (+5 more)</para>
+      /// <para>Called from: DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.OtherVerbs.DoDumpParseUses (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.OtherVerbs.DoLintTree (DRagLint.CLI.OtherVerbs.pas) (+5 more)</para>
       /// <para>Calls: DRagLint.Parser.Delphi13.tree_sitter_delphi13</para>
       /// <para>constructor</para>
       /// <para>Writes: FLanguage</para>
@@ -117,7 +117,7 @@ type
       /// that unit's name.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.ParseInHost (DRagLint.Core.Indexer.pas), DRagLint.Parser.Delphi13.TDelphi13Parser.Parse (DRagLint.Parser.Delphi13.pas)</para>
-      /// <para>Calls: Default, DRagLint.Doc.SymbolFacts.HarvestJoinedSqlTexts, DRagLint.Doc.SymbolFacts.HarvestNameRefArgs, DRagLint.Parser.Delphi13.CollectParseErrors, DRagLint.Parser.Delphi13.EmitNoReturnExtras, DRagLint.Parser.Delphi13.FilterConstCandidates, DRagLint.Parser.Delphi13.HarvestAttributes, DRagLint.Parser.Delphi13.HarvestStringLiterals, DRagLint.Parser.Delphi13.TV163Collector.Create, DRagLint.Parser.Delphi13.TV163Collector.Run (+13 more)</para>
+      /// <para>Calls: Default, DRagLint.Doc.SymbolFacts.HarvestJoinedSqlTexts, DRagLint.Doc.SymbolFacts.HarvestNameRefArgs, DRagLint.Parser.Delphi13.CollectParseErrors, DRagLint.Parser.Delphi13.EmitNoReturnExtras, DRagLint.Parser.Delphi13.FilterConstCandidates, DRagLint.Parser.Delphi13.HarvestAttributes, DRagLint.Parser.Delphi13.HarvestStringLiterals, DRagLint.Parser.Delphi13.TSourceTree.Create, DRagLint.Parser.Delphi13.TV163Collector.Create (+15 more)</para>
       /// <para>Reads: FLanguage, EmitUsageRefs</para>
       /// <seealso cref="DRagLint.Doc.SymbolFacts.HarvestJoinedSqlTexts"/>
       /// <seealso cref="DRagLint.Doc.SymbolFacts.HarvestNameRefArgs"/>
@@ -132,7 +132,7 @@ type
 /// <returns><!-- drag-lint:auto type -->PTSLanguage</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoInfo (DRagLint.CLI.pas), DRagLint.Lint.Linter.TLinter.Create (DRagLint.Lint.Linter.pas), DRagLint.LSP.SyntaxTree.ParseDelphiUtf8 (DRagLint.LSP.SyntaxTree.pas), DRagLint.Parser.Delphi13.TDelphi13Parser.Create (DRagLint.Parser.Delphi13.pas), DRagLint.V151.DFMA.Support.LoadPasSummary (DRagLint.V151.DFMA.Support.pas)</para>
+/// <para>Called from: [drag-lint]DRagLint.CLI.OtherVerbs.DoInfo (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.Lint.Linter.TLinter.Create (DRagLint.Lint.Linter.pas), [drag-lint]DRagLint.LSP.SyntaxTree.ParseDelphiUtf8 (DRagLint.LSP.SyntaxTree.pas), [drag-lint]DRagLint.Parser.Delphi13.TDelphi13Parser.Create (DRagLint.Parser.Delphi13.pas), [drag-lint]DRagLint.Query.ScmFind.CompileScm (DRagLint.Query.ScmFind.pas), [drag-lint]DRagLint.V151.DFMA.Support.LoadPasSummary (DRagLint.V151.DFMA.Support.pas)</para>
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -5951,13 +5951,7 @@ begin
   for i:= 0 to ANode.NamedChildCount - 1 do Walk(ANode.NamedChild(i), AState, AParentSymbolIdx, AParentQualifiedName);
 end; // procedure
 
-type
-  TParseReadCtx = class
-    Bytes : TBytes;
-    Buffer: TBytes;
-  end;
-
-  { TDelphi13Parser }
+{ TDelphi13Parser }
 
 constructor TDelphi13Parser.Create;
 begin

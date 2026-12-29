@@ -54,9 +54,9 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   DRagLint.Core.Model, // dl:ok uses-global-census@744f -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: constants only (protocol names, defaults, version), no global variable
-  DRagLint.PipeMod.Protocol, // dl:ok uses-global-census@de31 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: constants only (protocol names, defaults, version), no global variable
+  DRagLint.PipeMod.Protocol,
   DRagLint.PipeMod.Wire,
-  DRagLint.PipeMod.CsvText, // dl:ok uses-global-census@cca5 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: constants only (protocol names, defaults, version), no global variable
+  DRagLint.PipeMod.CsvText,
   DRagLint.PipeMod.ModuleMain; // dl:ok uses-global-census@ace6 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: constants only (protocol names, defaults, version), no global variable
 
 const

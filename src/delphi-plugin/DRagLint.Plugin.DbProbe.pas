@@ -21,10 +21,9 @@ uses
 /// <returns>Chosen existing non-empty DB path, or '' when no candidate qualifies.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.DbResolver.ResolveActiveIndexDbs (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.DbResolver.ResolverDiagnostic (DragLint.Plugin.DbResolver.pas)</para>
+/// <para>Called from: DragLint.Plugin.CodeMapsIde.ActiveIndex (DragLint.Plugin.CodeMapsIde.pas), DragLint.Plugin.DbResolver.ResolveActiveIndexDbs (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.DbResolver.ResolverDiagnostic (DragLint.Plugin.DbResolver.pas), DragLint.Plugin.FontReportIde.IndexOfProject (DragLint.Plugin.FontReportIde.pas)</para>
 /// <para>Calls: ChangeFileExt, DRagLint.Plugin.DbProbe.ExistsNonEmpty, DragLint.Plugin.Settings.ResolveDbPath, ExtractFileName, ExtractFilePath</para>
 /// <para>Returns: ''</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Plugin.DbProbe.ExistsNonEmpty"/>
 /// <seealso cref="DragLint.Plugin.Settings.ResolveDbPath"/>
 /// <!-- drag-lint:auto END -->

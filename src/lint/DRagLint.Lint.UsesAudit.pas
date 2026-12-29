@@ -112,7 +112,7 @@ type
     /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: Us.ToArray.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsCredited (DRagLint.Lint.UsesAudit.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsOfRef (DRagLint.Lint.UsesAudit.pas)</para>
+    /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.Audit (DRagLint.Lint.UsesAudit.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsCredited (DRagLint.Lint.UsesAudit.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsOfRef (DRagLint.Lint.UsesAudit.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.UsesAudit.TUsesAuditor.IsExportOfItsUnit, DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Reads: FNameCache, FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
@@ -238,8 +238,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.UsesVerbs.DoUsesAudit (DRagLint.CLI.UsesVerbs.pas), DRagLint.Lint.ProjectRules.CollectUsesMovableToImplementation (DRagLint.Lint.ProjectRules.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Encoding.CanReadSource, DRagLint.Core.Encoding.TSourceFile.LoadLines, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.TUnitUse.FromInclude, DRagLint.Core.Model.TUnitUse.HostCol, DRagLint.Core.Model.TUnitUse.HostLine, DRagLint.Core.Model.TUnitUse.IncludeSuffix (+13 more)</para>
-    /// <para>Complexity: 17 (cyclomatic, outer body), 77 lines (full implementation)</para>
+    /// <para>Calls: Default, DRagLint.Core.Encoding.CanReadSource, DRagLint.Core.Encoding.TSourceFile.LoadLines, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.TUnitUse.FromInclude, DRagLint.Core.Model.TUnitUse.HostCol, DRagLint.Core.Model.TUnitUse.HostLine, DRagLint.Core.Model.TUnitUse.IncludeSuffix (+15 more)</para>
+    /// <para>Complexity: 18 (cyclomatic, outer body), 82 lines (full implementation)</para>
     /// <para>Reads: FStore, FIndexedUnits</para>
     /// <seealso cref="DRagLint.Core.Encoding.CanReadSource"/>
     /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.LoadLines"/>

@@ -103,7 +103,7 @@ uses
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
   DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
-  DRagLint.Report.GraphPage, DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher, DRagLint.Graph.Obsidian, DRagLint.CLI.Communities, DRagLint.CLI.GraphInteractive, DRagLint.Graph.Rationale, DRagLint.Index.Manifest;  // dl:ok uses-global-census@edd9 -- REVIEWED 2026-12-21 v210 INT21h: uses DRagLint.Graph.Rationale for its routines and RATIONALE_MAX_DEFAULT; the census hint names only the one constant
+  DRagLint.Report.GraphPage, DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher, DRagLint.Graph.Obsidian, DRagLint.CLI.Communities, DRagLint.CLI.GraphInteractive, DRagLint.Graph.Rationale, DRagLint.Index.Manifest;
 
 // --- graph ------------------------------------------------------------------
 

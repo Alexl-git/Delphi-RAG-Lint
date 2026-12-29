@@ -16,12 +16,11 @@ unit DRagLint.Index.CallResolver;
 interface
 
 uses
-  DRagLint.Index.OverloadChoice, // dl:ok uses-global-census -- the four limits are part of the contract of the choice; TValueFact comes from it too
+  DRagLint.Index.OverloadChoice,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
-  System.Hash,      { THashSHA2 -- the staleness probe in LinesOf }
-  System.DateUtils, { DateTimeToUnix -- same }
+  System.DateUtils, { DateTimeToUnix -- the staleness probe in LinesOf }
   System.Generics.Collections,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,
@@ -50,7 +49,7 @@ type
   /// filter by "any method-shaped kind" / "any type-defining kind" in one test.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LexicalParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LexicalScopeDeclaresValue (DRagLint.Index.CallResolver.pas) (+12 more)</para>
+  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LexicalParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LexicalScopeDeclaresValue (DRagLint.Index.CallResolver.pas) (+13 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSymbolKindSet = set of TSymbolKind;
@@ -123,7 +122,7 @@ type
   /// untyped, 1 while being typed (a cycle guard) and 2 once TypeId is final;
   /// TypeId 0 means the target could not be typed.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.CollectWithStatements (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.ReadWithEntity (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.WithEntityType (DRagLint.Index.CallResolver.pas) ?</para>
+  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.CollectWithStatements (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.ReadWithEntity (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.WithEntityType (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.WithReceiverType (DRagLint.Index.CallResolver.pas) ? (+1 more)</para>
   /// <para>Used in units: DRagLint.Index.CallResolver</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -160,7 +159,7 @@ type
   /// and its entities in source order (`with A, B do` is A then B).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.CollectWithStatements (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.WithEntityType (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.WithStatementsOf (DRagLint.Index.CallResolver.pas) (+2 more)</para>
+  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.CollectWithStatements (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.WithEntityType (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.WithStatementsOf (DRagLint.Index.CallResolver.pas) (+3 more)</para>
   /// <para>Used in units: DRagLint.Index.CallResolver</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -184,7 +183,7 @@ type
   /// wvUndecided: a target at or inside the winning one could not be typed, or
   /// its surface is incomplete, so the name may be its member; bind nothing.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LayerVerdict (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.WithScopeAt (DRagLint.Index.CallResolver.pas) (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LayerVerdict (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.WithScopeAt/6 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.WithScopeAt/7 (DRagLint.Index.CallResolver.pas) (+2 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TWithVerdict = (wvNone, wvMember, wvUndecided);
@@ -197,7 +196,7 @@ type
   /// member the index does not hold, a member invisible from the ref's unit, or
   /// a value and a routine on one level).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LevelMemberKind (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfBareName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.WithMemberKind (DRagLint.Index.CallResolver.pas) (+12 more)</para>
+  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.WithEntityType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.WithHeadUndecided (DRagLint.Index.CallResolver.pas) (+21 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TWithMemberKind = (wmNone, wmValue, wmRoutine, wmOther, wmUnknown);
@@ -215,7 +214,7 @@ type
   /// rungs would have made, so its declines are as important to see as its
   /// bindings. Files counts the sources parsed for their with statements.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitCallType (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.InlineInitHeadIsValue (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.VariableArgShape (DRagLint.Index.CallResolver.pas) ? (+6 more)</para>
+  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DesignatorFact (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.MemberFact (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.VariableArgShape (DRagLint.Index.CallResolver.pas) ? (+13 more)</para>
   /// <para>Used in units: DRagLint.Index.CallResolver</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -456,7 +455,7 @@ type
   /// candidate out. The *Var shapes are identifiers typed through
   /// TypeReceiver.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.ArgFitsParam (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.ArgShapeOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.SiteArgShapes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.VariableArgShape (DRagLint.Index.CallResolver.pas) (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.ArgFitsParam (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.ArgShapeOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.SiteArgShapes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.VariableArgShape (DRagLint.Index.CallResolver.pas) (+4 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TArgShape = (asUnknown, asIntLit, asFloatLit, asStrLit, asCharLit, asBoolLit,
@@ -520,7 +519,7 @@ type
   /// receiver is a plain identifier chain: the chain itself, for the library
   /// oracle to read as a type, a global or a unit-qualified type.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Index.CallResolver.TCallResolver.ResolveDeclaredMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfInheritedReceiver (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas) (+15 more)</para>
+  /// <para>Used by: DRagLint.Index.CallResolver.TCallResolver.ChainLibraryText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryTypeHelpedBy (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveDeclaredMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfGenericChain (DRagLint.Index.CallResolver.pas) (+36 more)</para>
   /// <para>Used in units: DRagLint.Index.CallResolver</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -557,7 +556,7 @@ type
   /// qualified name. Via names where the type came from: decl, result, member,
   /// cast, ctor, inline; literal is reserved (no rung types a literal yet).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.RefElementType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefSubscriptType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TargetStaticType (DRagLint.Index.CallResolver.pas) (+2 more)</para>
+  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.RefElementType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefSubscriptType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TargetStaticType (DRagLint.Index.CallResolver.pas) (+3 more)</para>
   /// <para>Used in units: DRagLint.Index.CallResolver, DRagLint.Storage.SQLite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -615,7 +614,7 @@ type
   /// Not thread-safe; single owning thread only. Holds the ISymbolStore
   /// for the resolver's lifetime -- the store must outlive the resolver.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Storage.SQLite.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveEnumValueRefs (DRagLint.Storage.SQLite.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveMemberReadRefs (DRagLint.Storage.SQLite.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveParenlessCallRefs (DRagLint.Storage.SQLite.pas) ? (+10 more)</para>
+  /// <para>Used by: declaration (DRagLint.Storage.SQLite.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveEnumValueRefs (DRagLint.Storage.SQLite.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveMemberReadRefs (DRagLint.Storage.SQLite.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveParenlessCallRefs (DRagLint.Storage.SQLite.pas) ? (+11 more)</para>
   /// <para>Used in units: DRagLint.Storage.SQLite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -644,8 +643,8 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     TRefIdFn   = function(const ARef: TReference; out AReason: string): Int64 of object;
@@ -659,8 +658,8 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     TRefEdgeFn = function(const ARef: TReference; out AReason: string): TCallEdge of object;
@@ -672,8 +671,8 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     TRefHostKey = record
@@ -696,8 +695,8 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     TWriteScope = record
@@ -902,14 +901,14 @@ type
     /// Only reached at rung 5 with TargetSymbolId = 0, so a local answer still wins and a
     /// name the project now declares is never answered from the old library binding.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Index.CallResolver.TCallResolver.HasLibraryStore, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.TryGetValue</para>
-    /// <para>Reads: FKeptFileId, FKeptRefs, FStore   Writes: FKeptFileId</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BareCallInNearScopes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.TryGetValue</para>
+    /// <para>Reads: FKeepStored, FKeptFileId, FKeptRefs, FStore   Writes: FKeptFileId</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.HasLibraryStore"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure KeepStoredExternal(const ACallRef: TReference; var AEdge: TCallEdge);
@@ -929,11 +928,11 @@ type
     /// property's accessor come out exactly as for a receiver typed in the project. Anything
     /// else keeps the name. A no-op when the project has no project_copies row.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.IsAddressTakenProcedure, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType, DRagLint.Index.CallResolver.TCallResolver.MemberAccessMode, DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.SysUtils.SameText/2</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.JoinLibraryOverloads (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.IsMemberProcValue, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType, DRagLint.Index.CallResolver.TCallResolver.MemberAccessMode, DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.SysUtils.SameText/2</para>
     /// <para>Complexity: 19 (cyclomatic, outer body), 48 lines (full implementation)</para>
     /// <para>Reads: FOracle   Writes: FAddressEdges</para>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.IsAddressTakenProcedure"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.IsMemberProcValue"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.MemberAccessMode"/>
@@ -957,10 +956,10 @@ type
     /// a GENERIC type of that name (Spring4D's `Pointer&lt;T&gt;`) is no candidate at any step; with
     /// nothing else the use answers 0 / 'not-found', like the built-in.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveAttribute (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveEnumCast (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveExceptionType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveTypeRead (DRagLint.Index.CallResolver.pas) (+1 more)</para>
-    /// <para>Calls: ChildrenOf, Copy, Default, DRagLint.Index.CallResolver.IsSystemBuiltinTypeName, DRagLint.Index.CallResolver.NamesGenericParam, DRagLint.Index.CallResolver.TCallResolver.AcrossHosts, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.CopyArityMismatch (+25 more)</para>
-    /// <para>Returns: 0; UnitQualifiedType(Rcv); FindChildOfKind(Cur.Id, ARef.NameText, TYPE_LIKE, False).Id; FindChildOfKind(Anc.SymbolId, ARef.NameText, TYPE_LIKE, False).Id; S.Id; UsesOrderPick(Ids, ARef.FileId, ARef.StartLine)</para>
-    /// <para>Complexity: 53 (cyclomatic, outer body), 198 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveAttribute (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveEnumCast (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveExceptionType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas) (+3 more)</para>
+    /// <para>Calls: ChildrenOf, Copy, Default, DRagLint.Index.CallResolver.IsSystemBuiltinTypeName, DRagLint.Index.CallResolver.NamesGenericParam, DRagLint.Index.CallResolver.TCallResolver.AcrossHosts, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.CopyArityMismatch (+32 more)</para>
+    /// <para>Returns: 0; UnitQualifiedType(Rcv); ChildType(Cur.Id); ChildType(Anc.SymbolId); S.Id; SystemUnitType</para>
+    /// <para>Complexity: 56 (cyclomatic, outer body), 271 lines (full implementation)</para>
     /// <para>Reads: FNameToCands, FIncHost, FCopyFiles</para>
     /// <para>Mutates: AReason (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.IsSystemBuiltinTypeName"/>
@@ -991,14 +990,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.UnitFileOfDecl, System.StrUtils.EndsText, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileName, System.SysUtils.SameText/2</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 30 lines (full implementation)</para>
-    /// <para>Reads: FStore</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.UnitFileOfDecl, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.EndsText, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileName, System.SysUtils.SameText/2</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 35 lines (full implementation)</para>
+    /// <para>Reads: FDeclFileUses, FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.UnitFileOfDecl"/>
-    /// <seealso cref="System.StrUtils.EndsText"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UsesOrderPick(const ACandIds: TArray<Int64>; AFile: Int64; ALine: Integer): Int64;
@@ -1013,7 +1012,7 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse.DeclaredInScope (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RoutineDeclaresName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ValueDeclaredText (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ConstantFact (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse.DeclaredInScope (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RoutineDeclaresName (DRagLint.Index.CallResolver.pas) (+1 more)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.CodeTokens, DRagLint.Index.CallResolver.TCallResolver.LinesOf, DRagLint.Index.CallResolver.TCallResolver.LocalDeclNamesOf.IsDeclMark, DRagLint.Index.CallResolver.TCallResolver.LocalDeclNamesOf.IsName, DRagLint.Index.CallResolver.TCallResolver.SymbolById, IsIdentStart, Pos, System.Classes.TStrings.GetCount, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Math.Min/2</para>
     /// <para>Complexity: 23 (cyclomatic, outer body), 71 lines (full implementation)</para>
     /// <para>Reads: FLocalDecls</para>
@@ -1042,7 +1041,7 @@ type
     /// Text-based, conservative: a block shape it does not model reads
     /// as closed, which only declines.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.OuterLocalInScopeAt (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.OuterLocalInScopeAt (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.LocalConst (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers/5</para>
     /// <para>Returns: LocalScopeCovers(ADecl, AFileId, ALine, ACol, Pending)</para>
     /// <para>Overload 1 of 2</para>
@@ -1051,7 +1050,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LocalScopeCovers(const ADecl: TSymbol; AFileId: Int64; ALine, ACol: Integer): Boolean; overload;
@@ -1069,17 +1068,17 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers/4 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget/7 (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Index.CallResolver.CodeTokens, DRagLint.Index.CallResolver.InlineDeclOpen, DRagLint.Index.CallResolver.InlineScopeOpen, DRagLint.Index.CallResolver.InlineVarAt, DRagLint.Index.CallResolver.PosAtOrBefore, DRagLint.Index.CallResolver.TCallResolver.LinesOf, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.SysUtils.CharInSet/2, System.SysUtils.SameText/2</para>
+    /// <para>Calls: Copy, DRagLint.Core.Model.IsInlineConst, DRagLint.Index.CallResolver.CodeTokens, DRagLint.Index.CallResolver.InlineDeclOpen, DRagLint.Index.CallResolver.InlineScopeOpen, DRagLint.Index.CallResolver.InlineVarAt, DRagLint.Index.CallResolver.PosAtOrBefore, DRagLint.Index.CallResolver.TCallResolver.EndedWithAnonMethod, DRagLint.Index.CallResolver.TCallResolver.LinesOf, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.SysUtils.CharInSet/2, System.SysUtils.SameText/2</para>
     /// <para>Returns: (ADecl.StartLine &lt; ALine) or ((ADecl.StartLine = ALine) and (ADecl.StartCol &lt;= ACol)); not APending and InlineScopeOpen(Toks, IsFor); PosAtOrBefore(ALine, ACol, ADecl.EndLine, ADecl.EndCol)</para>
     /// <para>Overload 2 of 2</para>
-    /// <para>Complexity: 15 (cyclomatic, outer body), 28 lines (full implementation)</para>
+    /// <para>Complexity: 17 (cyclomatic, outer body), 30 lines (full implementation)</para>
     /// <para>Mutates: APending (out)</para>
     /// <para>Directives: overload</para>
+    /// <seealso cref="DRagLint.Core.Model.IsInlineConst"/>
     /// <seealso cref="DRagLint.Index.CallResolver.CodeTokens"/>
     /// <seealso cref="DRagLint.Index.CallResolver.InlineDeclOpen"/>
     /// <seealso cref="DRagLint.Index.CallResolver.InlineScopeOpen"/>
     /// <seealso cref="DRagLint.Index.CallResolver.InlineVarAt"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.PosAtOrBefore"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LocalScopeCovers(const ADecl: TSymbol; AFileId: Int64; ALine, ACol: Integer;
@@ -1100,15 +1099,15 @@ type
     /// ADeclared with a zero-Id result is 'ambiguous': the caller
     /// declines, and the name still shadows fields, unit values and types.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicTarget (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitCallType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitHeadIsValue (DRagLint.Index.CallResolver.pas) (+5 more)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.InsertNearestFirst, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers/4, DRagLint.Index.CallResolver.TCallResolver.OuterLocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicTarget (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitCallType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitHeadIsValue (DRagLint.Index.CallResolver.pas) (+7 more)</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.InsertNearestFirst, DRagLint.Index.CallResolver.NamedOf, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.EndedWithAnonMethod, DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers/4, DRagLint.Index.CallResolver.TCallResolver.OuterLocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd</para>
     /// <para>Returns: Default(TSymbol); OuterLocalInScopeAt(ARef, AName)</para>
     /// <para>Mutates: ADeclared (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.InsertNearestFirst"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.NamedOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EndedWithAnonMethod"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.OuterLocalInScopeAt"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProfBegin"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LocalInScopeAt(const ARef: TReference; const AName: string; out ADeclared: Boolean): TSymbol;
@@ -1124,13 +1123,13 @@ type
     /// tests\callresolve\run_nested_outer_local_bind.ps1.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.InsertNearestFirst, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers/4, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.InsertNearestFirst, DRagLint.Index.CallResolver.NamedOf, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.EndedWithAnonMethod, DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers/4, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
     /// <para>Returns: Default(TSymbol)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.InsertNearestFirst"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.NamedOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EndedWithAnonMethod"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function OuterLocalInScopeAt(const ARef: TReference; const AName: string): TSymbol;
@@ -1151,7 +1150,7 @@ type
     /// tests\callresolve\run_inline_var_ctor_bind.ps1 and run_forin_element_bind.ps1. Memoised per
     /// declaration.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TargetStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName/3 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeHead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TargetStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeHead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas) (+1 more)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: ADecl.Signature; DecideInlineInitType(ADecl)</para>
     /// <para>Reads: FInlineInitTypes   Writes: FInlineInitTypes</para>
@@ -1171,15 +1170,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LocalTypeText (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Index.CallResolver.InlineVarAt, DRagLint.Index.CallResolver.IsIdentChain, DRagLint.Index.CallResolver.ParseAsInit, DRagLint.Index.CallResolver.ParseForInIdent, DRagLint.Index.CallResolver.ParseIndexInit, DRagLint.Index.CallResolver.ParseInlineInit, DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText, DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ParenlessElementText (+28 more)</para>
-    /// <para>Returns: ''; ValueElementTypeText(Site, Collection, True); ParenlessElementText(Site, Collection); CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId); DefType; if TypeTextSameAt(CastType, ADecl.FileId, ADecl.ParentId, ADecl.FileId, ADecl.ParentId) then CastType else ''; ValueElementTypeText(Site, Subscripted, False); ValText; LibraryFunctionResultText(Site, Lone); InlineInitMemberType(TypeId, Init.TypeText, Init.Member, ADecl.FileId); Init.TypeText; InlineInitCallType(Site, Init.Head, Init.Call); Text; LibraryFunctionResultText(Site, Init.Head)</para>
-    /// <para>Complexity: 46 (cyclomatic, outer body), 134 lines (full implementation)</para>
+    /// <para>Calls: ChainDeclaredText, ChainEnumeratedText, ChainLibraryText, CompactCodeText, Copy, Default, DerefPointerAlias, DRagLint.Index.CallResolver.InlineVarAt, DRagLint.Index.CallResolver.IsIdentChain, DRagLint.Index.CallResolver.IsIntegerLiteralValue (+54 more)</para>
+    /// <para>Returns: ''; ValueElementTypeText(Site, Collection, True); ParenlessElementText(Site, Collection); if Text &lt;&gt; '' then CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId); SelectorChainText; CollectionElementOfText(Built, ADecl.FileId, ADecl.ParentId, ADecl.FileId, ADecl.ParentId)</para>
+    /// <para>Complexity: 65 (cyclomatic, outer body), 388 lines (full implementation)</para>
     /// <para>Reads: FNameToRoutines</para>
     /// <seealso cref="DRagLint.Index.CallResolver.InlineVarAt"/>
     /// <seealso cref="DRagLint.Index.CallResolver.IsIdentChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.IsIntegerLiteralValue"/>
     /// <seealso cref="DRagLint.Index.CallResolver.ParseAsInit"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.ParseForInIdent"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.ParseIndexInit"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.ParseForInConstructed"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DecideInlineInitType(const ADecl: TSymbol): string;
@@ -1243,8 +1242,8 @@ type
     /// <remarks>
     /// Over-answers on purpose: True only declines the inference.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith, System.Generics.Collections.TDictionary.ContainsKey, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ChainLibraryText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.StringExprText (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith/3, System.Generics.Collections.TDictionary.ContainsKey, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Returns: Handled</para>
     /// <para>Reads: FNameToRoutines, FNameToUnitValues, FWith</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
@@ -1266,7 +1265,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.SameText/2</para>
     /// <para>Returns: ''; ATypeText; Ret</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 36 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureReturnType"/>
@@ -1288,7 +1287,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.DerefPointerAlias, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.TypeReceiver/3, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.TrimLeft/0</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.DerefPointerAlias, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.TypeReceiver/3, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith/3, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.TrimLeft/0</para>
     /// <para>Returns: ''; Txt.Text</para>
     /// <para>Reads: FWith</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DerefPointerAlias"/>
@@ -1306,14 +1305,14 @@ type
     /// <returns>True when a routine or type on the way out declares it.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.OwnIndexedElementText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.NamesGenericHere (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeTextSameAt (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.NamesGenericParam, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
-    /// <para>Returns: False</para>
-    /// <seealso cref="DRagLint.Index.CallResolver.NamesGenericParam"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ChainEnumeratedText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainLibraryText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.OwnEnumeratedText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.OwnIndexedElementText (DRagLint.Index.CallResolver.pas) (+4 more)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.GenericOwnerOf</para>
+    /// <para>Returns: GenericOwnerOf(AScopeId, ALc) &gt; 0</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.GenericOwnerOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ScopeNamesGeneric(AScopeId: Int64; const ALc: string): Boolean;
@@ -1329,14 +1328,13 @@ type
     /// ambiguous. A name outside this index passes on its text alone.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ProjectResultTypes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitMemberResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ValueElementTypeText (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.IsPlainTypeRef, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.ScopeNamesGeneric, System.Generics.Collections.TDictionary.ContainsKey, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.LastDelimiter/1, System.SysUtils.TStringHelper.Split/2, System.SysUtils.TStringHelper.Substring/1</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.LiteralElementText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ProjectResultTypes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.SameAtVar (DRagLint.Index.CallResolver.pas) (+6 more)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.IsPlainTypeRef, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeName, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.ScopeNamesGeneric, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.LastDelimiter/1, System.SysUtils.TStringHelper.Split/2, System.SysUtils.TStringHelper.Substring/1</para>
     /// <para>Returns: IsPlainTypeRef(AText)</para>
-    /// <para>Reads: FNameToCands</para>
     /// <seealso cref="DRagLint.Index.CallResolver.IsPlainTypeRef"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeName"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ScopeNamesGeneric"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -1353,7 +1351,7 @@ type
     /// ancestor on the enclosing class that could declare it, or an enclosing outer class.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ParenlessElementText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitMemberResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeHead (DRagLint.Index.CallResolver.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.LiteralElementText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ParenlessElementText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.StringExprText (DRagLint.Index.CallResolver.pas) (+10 more)</para>
     /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.LocalDeclNamesOf, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.LocalTypeText, DRagLint.Index.CallResolver.TCallResolver.NearestClassMember, DRagLint.Index.CallResolver.TCallResolver.SymbolById (+10 more)</para>
     /// <para>Returns: ''; if (ADecl.Kind = skField) or (AIterating and (ADecl.Kind = skProperty)) then Trim(ADecl.Signature) else ''; Trim(ADecl.Signature)</para>
     /// <para>Complexity: 23 (cyclomatic, outer body), 46 lines (full implementation)</para>
@@ -1379,8 +1377,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText, DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText, DRagLint.Index.CallResolver.TCallResolver.OwnIndexedElementText, DRagLint.Index.CallResolver.TCallResolver.TypeTextSameAt, DRagLint.Index.CallResolver.TCallResolver.ValueDeclaredText</para>
-    /// <para>Returns: ValueDeclaredText(ASite, AName, AIterating, Decl); CollectionElementOfText(Declared, Decl.FileId, Decl.ParentId, ASite.FileId, ASite.EnclosingSymbolId); Element</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 24 lines (full implementation)</para>
+    /// <para>Returns: ValueDeclaredText(ASite, AName, AIterating, Decl); if TypeTextSameAt(Element, ElemFile, ElemScope, ASite.FileId, ASite.EnclosingSymbolId) then Element else ''; CollectionElementOfText(Declared, Decl.FileId, Decl.ParentId, ASite.FileId, ASite.EnclosingSymbolId)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.OwnIndexedElementText"/>
@@ -1400,15 +1397,15 @@ type
     /// System.Classes with its non-generic TList) IS the library's declaration: before this, a copy made
     /// every `List[i].Member` through TList / TDictionary decline (YADF: 241 refs bound -> unbound).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText.DictionaryValue (DRagLint.Index.CallResolver.pas) (+2 more)</para>
-    /// <para>Calls: System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainLibraryText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.BuiltinValueType (DRagLint.Index.CallResolver.pas) (+9 more)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Returns: False</para>
     /// <para>Reads: FNameToCands, FCopyFiles</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ProjectDeclaresTypeName(const ALc: string): Boolean;
@@ -1446,7 +1443,7 @@ type
     /// call ambiguous (M2022: 14 refs bound -> unbound). A routine only a copy declares stays: that is
     /// the binding the copy adds. A no-op without project copies.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupUnitLevelRoutine (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddUsedUnitOverloads (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupUnitLevelRoutine (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetItem</para>
     /// <para>Reads: FCopyFiles</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
@@ -1492,13 +1489,13 @@ type
     /// a chain by name, whatever overload was meant (TStringBuilder.Append(..).Append).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.ChainStep (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain, DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.SysUtils.LowerCase/1</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain, DRagLint.Index.LibraryOracle.Lookup.NormalizeTypeLeaf, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: 0; Matches[0].Id</para>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureReturnType"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.NormalizeTypeLeaf"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.NormalizeTypeLeaf"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SharedResultOverload(ATypeId: Int64; const AName: string): Int64;
@@ -1626,15 +1623,15 @@ type
     /// for a default property.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.OwnIndexedElementText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.DefaultElement (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Index.CallResolver.HeritageArgsUp, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TypeTextNamesParam, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext (+9 more)</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.GenericParamNames, DRagLint.Index.CallResolver.HeritageArgsUp, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TypeTextNamesParam, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Join/2</para>
     /// <para>Returns: ''; Args[I]; PropType; Element</para>
-    /// <para>Complexity: 22 (cyclomatic, outer body), 80 lines (full implementation)</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 70 lines (full implementation)</para>
     /// <para>Mutates: AFile (out), AScope (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.GenericParamNames"/>
     /// <seealso cref="DRagLint.Index.CallResolver.HeritageArgsUp"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function OwnTypeIndexedElement(const AOwner: TSymbol; const AArgs: TArray<string>; AArgFile, AArgScope: Int64;
@@ -1693,16 +1690,16 @@ type
     /// else ''. Any other generic class declines: nothing here substitutes its parameter.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ParenlessElementText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ProjectResultTypes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ValueElementTypeText (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Index.CallResolver.ArrayElementTypeText, DRagLint.Index.CallResolver.IsPlainTypeRef, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.LibraryListElementText, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeName, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.ScopeNamesGeneric, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.TypeTextSameAt, DRagLint.Index.LibraryOracle.TLibraryOracle.GenericMemberText, Pos, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ChainEnumeratedText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.GenericTailElement (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ParenlessElementText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ProjectResultTypes (DRagLint.Index.CallResolver.pas) (+4 more)</para>
+    /// <para>Calls: Copy, DRagLint.Index.CallResolver.ArrayElementTypeText, DRagLint.Index.CallResolver.IsPlainTypeRef, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.LibraryListElementText, DRagLint.Index.CallResolver.TCallResolver.OwnEnumeratedText, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeName, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.ScopeNamesGeneric, DRagLint.Index.CallResolver.TCallResolver.SymbolById (+7 more)</para>
     /// <para>Returns: ''; Element</para>
-    /// <para>Complexity: 16 (cyclomatic, outer body), 35 lines (full implementation)</para>
+    /// <para>Complexity: 21 (cyclomatic, outer body), 55 lines (full implementation)</para>
     /// <para>Reads: FExtraStores, FOracle</para>
     /// <seealso cref="DRagLint.Index.CallResolver.ArrayElementTypeText"/>
     /// <seealso cref="DRagLint.Index.CallResolver.IsPlainTypeRef"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LibraryListElementText"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeName"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.OwnEnumeratedText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CollectionElementOfText(const AText: string; ADeclFile, ADeclScope, ASiteFile, ASiteScope: Int64): string;
@@ -1715,7 +1712,7 @@ type
     /// or property; '' for an overload set, an override pair or anything else.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.InitBareResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitMemberResultText (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ChainMemberText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitBareResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitMemberResultText (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain, DRagLint.Index.CallResolver.TCallResolver.NearestClassMember, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.SysUtils.Trim</para>
     /// <para>Returns: ''; SignatureReturnType(Matches[0].Signature); Trim(Member.Signature)</para>
     /// <para>Mutates: AFile (out), AScope (out)</para>
@@ -1742,7 +1739,7 @@ type
     /// result type at `&lt;`, and it falls back to a chain's last segment as a type name.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.InitBareResultText, DRagLint.Index.CallResolver.TCallResolver.InitMemberResultText, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.InitBareResultText, DRagLint.Index.CallResolver.TCallResolver.InitMemberResultText, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith/3, System.SysUtils.SameText/2</para>
     /// <para>Returns: ''; InitBareResultText(ASite, AHead, AFile, AScope); InitMemberResultText(ASite, AHead, AMember, AFile, AScope)</para>
     /// <para>Reads: FWith</para>
     /// <para>Mutates: AFile (out), AScope (out)</para>
@@ -1784,7 +1781,7 @@ type
     /// answers, and nothing nearer or of another kind carries the name.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ParenlessElementText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitResultText (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ParenlessElementText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeFunctionHead (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: Default, DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.MemberResultText, DRagLint.Index.CallResolver.TCallResolver.NearestClassMember, DRagLint.Index.CallResolver.TCallResolver.RoutineDeclaresName, DRagLint.Index.CallResolver.TCallResolver.SymbolById (+7 more)</para>
     /// <para>Returns: ''; SignatureReturnType(Hit.Signature)</para>
     /// <para>Complexity: 14 (cyclomatic, outer body), 36 lines (full implementation)</para>
@@ -1805,7 +1802,7 @@ type
     /// <returns>The library ancestor name, or '' when the site is not inside a class.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LibraryAncestorMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryAncestorValueText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.FirstUnresolvedAncestorName, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
     /// <para>Returns: ''; FirstUnresolvedAncestorName(ClassId); IMPLICIT_ROOT_CLASS</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
@@ -1825,15 +1822,14 @@ type
     /// <returns>True when the project declares AName visibly from ASite.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.RoutineDeclaresName, System.Generics.Collections.TDictionary.ContainsKey, System.SysUtils.LowerCase/1</para>
-    /// <para>Returns: FNameToCands.ContainsKey(Lc) or FNameToUnitValues.ContainsKey(Lc) or FNameToRoutines.ContainsKey(Lc); RoutineDeclaresName(ASite, AName)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LibraryAncestorValueText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryNamesCastType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresInReach (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas) (+1 more)</para>
+    /// <para>Calls: DeclReaches, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresBare.AnyReaches, DRagLint.Index.CallResolver.TCallResolver.RoutineDeclaresName, DRagLint.Index.CallResolver.TCallResolver.UnitReaches, SymbolById, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FNameToCands, FNameToUnitValues, FNameToRoutines, FNameToEnumValues</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresBare.AnyReaches"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.RoutineDeclaresName"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
-    /// <seealso cref="System.SysUtils.LowerCase"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.UnitReaches"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ProjectDeclaresBare(const ASite: TReference; const AName: string): Boolean;
@@ -1890,12 +1886,12 @@ type
     /// through the copy overlay. Storage's LIBTYPE universe leaves out the same two kinds.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite.AnyCounts, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite.Counts, DRagLint.Index.CallResolver.TCallResolver.RoutineDeclaresName, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.LowerCase/1</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 28 lines (full implementation)</para>
+    /// <para>Calls: Counts, DeclInRefUnit, DeclReaches, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite.AnyCounts, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite.FileCounts, DRagLint.Index.CallResolver.TCallResolver.RoutineDeclaresName, SymbolById, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.LowerCase/1, Trim, UnitReaches</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 36 lines (full implementation)</para>
     /// <para>Reads: FNameToCands, FNameToUnitValues, FNameToRoutines, FNameToEnumValues</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite.AnyCounts"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite.Counts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite.FileCounts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.RoutineDeclaresName"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
@@ -1911,8 +1907,8 @@ type
     /// exactly one function (TLibraryOracle.RoutineResultText), or the result type is generic.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeCallHead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.FileOwnUses, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.LibraryScopeType, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresBare, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith, DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.TLibraryOracle.RoutineResultText, System.SysUtils.IsValidIdent, System.SysUtils.TStringHelper.Contains/1</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ReceiverChainText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfGenericChain.LibraryOwner (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeCallHead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas) (+1 more)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.FileOwnUses, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.LibraryScopeType, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresBare, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith/3, DRagLint.Index.LibraryOracle.Lookup.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.TLibraryOracle.RoutineResultText, System.SysUtils.IsValidIdent, System.SysUtils.TStringHelper.Contains/1</para>
     /// <para>Returns: ''; NormalizeTypeLeaf(Text)</para>
     /// <para>Reads: FExtraStores, FWith, FOracle</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileOwnUses"/>
@@ -1950,14 +1946,14 @@ type
     /// <returns>True for a local, parameter, local const or type, or nested routine of the name.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.InitBareResultText (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind, DRagLint.Index.CallResolver.TCallResolver.LocalDeclNamesOf, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.SymbolById, LowerCase</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.InitBareResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresBare (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresInReach (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore.GenericCastNamesType.OnlyHiddenProjectTypes (DRagLint.Index.CallResolver.pas) (+1 more)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind, DRagLint.Index.CallResolver.TCallResolver.LocalDeclNamesOf, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Contains/1</para>
     /// <para>Returns: LocalDeclNamesOf(Scope.Id, ASite.FileId).Contains('|' + LowerCase(AName) + '|')</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LocalDeclNamesOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function RoutineDeclaresName(const ASite: TReference; const AName: string): Boolean;
@@ -2005,7 +2001,7 @@ type
     /// `System.Integer` equals `Integer`; a qualified OTHER type still
     /// declines.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeHead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DesignatorFact (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.NumOperandType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ReadInstance (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeHead (DRagLint.Index.CallResolver.pas) (+1 more)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.InsideAnonymousMethod, DRagLint.Index.CallResolver.TCallResolver.StripUnitQualifiers, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
     /// <para>Returns: SignatureReturnType(SymbolById(ARef.EnclosingSymbolId).Signature); ''</para>
     /// <para>Mutates: ADeclined (out)</para>
@@ -2029,13 +2025,14 @@ type
     /// types never compare equal.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResultTypeAt (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Index.CallResolver.TCallResolver.UnitNameToFileId, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Split/1</para>
+    /// <para>Calls: Copy, DRagLint.Index.CallResolver.IsIdentPart, DRagLint.Index.CallResolver.IsIdentStart, DRagLint.Index.CallResolver.TCallResolver.UnitNameToFileId, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Join/4, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Returns: Out.ToString</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 43 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.IsIdentPart"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.IsIdentStart"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.UnitNameToFileId"/>
     /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
-    /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
-    /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function StripUnitQualifiers(const ATypeText: string): string;
@@ -2064,14 +2061,14 @@ type
     /// <returns>Default(TSymbol) when the file has no symbols.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse.DeclaredInScope (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.FileTypesOf, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
-    /// <para>Returns: Default(TSymbol); S; Root</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse.DeclaredInScope (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfRecordFieldPath.InlineRecordOwner (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.FileTypesOf, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Math.InRange/3</para>
+    /// <para>Returns: Default(TSymbol); Types[BestAt]</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileTypesOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
+    /// <seealso cref="System.Math.InRange"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ScopeSymbolAt(const ARef: TReference): TSymbol;
@@ -2080,8 +2077,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetEnumValueSymbols, DRagLint.Core.Interfaces.ISymbolStore.GetTypeCandidates, DRagLint.Core.Interfaces.ISymbolStore.GetUnitLevelRoutines, DRagLint.Core.Interfaces.ISymbolStore.GetUnitLevelValueDecls, DRagLint.Core.Interfaces.ISymbolStore.GetUnitScopeEdges, DRagLint.Index.CallResolver.TCallResolver.BuildIncludeScope, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.SysUtils.LowerCase/1</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 53 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetEnumValueSymbols, DRagLint.Core.Interfaces.ISymbolStore.GetTypeCandidates, DRagLint.Core.Interfaces.ISymbolStore.GetUnitLevelRoutines, DRagLint.Core.Interfaces.ISymbolStore.GetUnitLevelValueDecls, DRagLint.Core.Interfaces.ISymbolStore.GetUnitScopeEdges, DRagLint.Index.CallResolver.TCallResolver.BuildIncludeScope, DRagLint.Index.CallResolver.TCallResolver.OrderCandidates, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.SysUtils.LowerCase/1</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 54 lines (full implementation)</para>
     /// <para>Reads: FStore, FNameToCands, FNameToRoutines, FNameToEnumValues, FNameToUnitValues, FFileScope</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetEnumValueSymbols"/>
@@ -2104,7 +2101,7 @@ type
     /// No effect on an index without file_includes rows.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BuildMaps (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetIncludeHosts, DRagLint.Core.Interfaces.ISymbolStore.GetIncludeTopLevelSymbols, DRagLint.Index.CallResolver.TCallResolver.BuildIncludeScope.AddCand, DRagLint.Index.CallResolver.TCallResolver.BuildIncludeScope.AddEdge, DRagLint.Index.CallResolver.TCallResolver.BuildIncludeScope.HasHost, DRagLint.Index.CallResolver.TCallResolver.LoadIncVariantHosts, LowerCase, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey (+13 more)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetIncludeHosts, DRagLint.Core.Interfaces.ISymbolStore.GetIncludeTopLevelSymbols, DRagLint.Index.CallResolver.TCallResolver.BuildIncludeScope.AddCand, DRagLint.Index.CallResolver.TCallResolver.BuildIncludeScope.AddEdge, DRagLint.Index.CallResolver.TCallResolver.BuildIncludeScope.HasHost, DRagLint.Index.CallResolver.TCallResolver.LoadIncVariantHosts, LowerCase, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey (+16 more)</para>
     /// <para>Complexity: 17 (cyclomatic, outer body), 76 lines (full implementation)</para>
     /// <para>Reads: FStore, FIncHost, FIncHosts, FFileScope, FSymHost, FRows, FNameToRoutines, FNameToUnitValues</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetIncludeHosts"/>
@@ -2122,7 +2119,7 @@ type
     /// <returns>The host's files.id for an include file, AFileId otherwise.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupUnitQualifiedRoutine (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupUnitQualifiedValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.UsesOrderPick (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupUnitQualifiedRoutine (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupUnitQualifiedValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.NearestUnitValue.Weigh (DRagLint.Index.CallResolver.pas) (+8 more)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: AFileId; H.HostFileId</para>
     /// <para>Reads: FIncHost</para>
@@ -2130,7 +2127,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UnitFileOfDecl(AFileId: Int64): Int64;
@@ -2144,7 +2141,7 @@ type
     /// v151 INC (OQ18), its host unit's (RefUnitFile maps the ref side) -- for a multi-host
     /// include only during the per-host pass (FCurHost).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollapseIdenticalEnumCopies.Rank (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitBareResultText (DRagLint.Index.CallResolver.pas) (+10 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AddCrossUnitParenlessOverloads (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AddUsedUnitOverloads (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas) (+31 more)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.RefUnitFile, DRagLint.Index.CallResolver.TCallResolver.UnitFileOfDecl</para>
     /// <para>Returns: (ADeclFileId = ARefFileId) or (UnitFileOfDecl(ADeclFileId) = RefUnitFile(ARefFileId))</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.RefUnitFile"/>
@@ -2163,7 +2160,7 @@ type
     /// before); ARefFileId for every other file.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.CandInScope (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindBareIntrinsic (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CandInScope (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryTypeLaterInUses (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryUnitHidesName (DRagLint.Index.CallResolver.pas) (+4 more)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetItem</para>
     /// <para>Returns: ARefFileId; FCurHost.HostFileId; L[0].HostFileId</para>
     /// <para>Reads: FIncHosts, FCurHost</para>
@@ -2235,7 +2232,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BuildIncludeScope (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetIncVariantRefHosts, DRagLint.Core.Interfaces.ISymbolStore.GetIncVariantSymbolHosts, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetIncVariantRefHosts, DRagLint.Core.Interfaces.ISymbolStore.GetIncVariantSymbolHosts, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Reads: FRefHosts, FSymHost, FStore, FIncHosts</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetIncVariantRefHosts"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetIncVariantSymbolHosts"/>
@@ -2259,15 +2256,15 @@ type
     /// counters of the binder count the ref once per host.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveWriteRef (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: AFn, Default, DRagLint.Index.CallResolver.TCallResolver.HostsOfRef, DRagLint.Index.CallResolver.TCallResolver.NoteHostBinding, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: AFn, Default, DRagLint.Index.CallResolver.TCallResolver.HostsOfRef, DRagLint.Index.CallResolver.TCallResolver.NoteHostBinding, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Returns: 0; Id</para>
     /// <para>Writes: FCurHost</para>
     /// <para>Mutates: AReason (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.HostsOfRef"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.NoteHostBinding"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AcrossHosts(const ARef: TReference; AFn: TRefIdFn; out AReason: string): Int64;
@@ -2301,15 +2298,15 @@ type
     /// edge is certain (an ambiguous edge is no binding).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveParenlessRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveWriteEdge (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: AFn, Default, DRagLint.Index.CallResolver.TCallResolver.HostsOfRef, DRagLint.Index.CallResolver.TCallResolver.NoteHostBinding, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+    /// <para>Calls: AFn, Default, DRagLint.Index.CallResolver.TCallResolver.HostsOfRef, DRagLint.Index.CallResolver.TCallResolver.NoteHostBinding, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.SameText/2</para>
     /// <para>Returns: Default(TCallEdge); E</para>
     /// <para>Writes: FCurHost</para>
     /// <para>Mutates: AReason (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.HostsOfRef"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.NoteHostBinding"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AcrossHostsEdge(const ARef: TReference; AFn: TRefEdgeFn; out AReason: string): TCallEdge;
@@ -2323,9 +2320,9 @@ type
     /// <para>Returns: AcrossHostsEdge(ACallRef, ResolveOneWithReason, Why)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveTypeHelper"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AcrossHostsCall(const ACallRef: TReference): TCallEdge;
@@ -2343,7 +2340,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveOneWithReason(const ARef: TReference; out AReason: string): TCallEdge;
@@ -2353,7 +2350,7 @@ type
     /// <returns>True for a unit-level declaration.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DeclReaches (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.OwnImplTypeAt (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TopLevelTypeInScope (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.UnitDeclares (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Returns: if ASym.ParentId &gt; 0 then SymbolById(ASym.ParentId).ParentId &lt;= 0</para>
     /// <para>Reads: FIncHost</para>
@@ -2373,7 +2370,7 @@ type
     /// L.IndexOf(ACandFile) &gt;= 0.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollapseIdenticalEnumCopies.Rank (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitBareResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupLibraryTypeHelper (DRagLint.Index.CallResolver.pas) (+12 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ActiveTypeHelper (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AddCrossUnitParenlessOverloads (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AddUsedUnitOverloads (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines (DRagLint.Index.CallResolver.pas) (+22 more)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.RefUnitFile, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.IndexOf</para>
     /// <para>Reads: FFileScope</para>
     /// <para>Pure</para>
@@ -2413,16 +2410,17 @@ type
     /// 1.70 K2: a built-in no visible unit redeclares answers System's own declaration or 0, never the one type
     /// of that name in a unit ADeclFileId does not use.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ProjectResultTypes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId (DRagLint.Index.CallResolver.pas) (+25 more)</para>
-    /// <para>Calls: ChangeFileExt, ChildrenOf, Copy, Default, DRagLint.Index.CallResolver.IsSystemBuiltinTypeName, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.CopyArityMismatch, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol.FullDeclOverForward (+16 more)</para>
-    /// <para>Complexity: 24 (cyclomatic, outer body), 188 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainEnumeratedText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainLibraryText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas) (+34 more)</para>
+    /// <para>Calls: ChangeFileExt, ChildrenOf, Copy, Default, DRagLint.Index.CallResolver.IsSystemBuiltinTypeName, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.CopyArityMismatch, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.LibraryTypeLaterInUses, DRagLint.Index.CallResolver.TCallResolver.NestedOnChain (+27 more)</para>
+    /// <para>Complexity: 44 (cyclomatic, outer body), 279 lines (full implementation)</para>
     /// <para>Reads: FNameToCands</para>
     /// <para>Pure</para>
+    /// <para>Recursive</para>
     /// <seealso cref="DRagLint.Index.CallResolver.IsSystemBuiltinTypeName"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.CandInScope"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.CopyArityMismatch"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProfBegin"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProfEnd"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LibraryTypeLaterInUses"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean = False): Int64;
@@ -2527,15 +2525,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.LocalTypeText, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.LocalTypeText, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameInScope, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.LibraryOracle.Lookup.NormalizeTypeLeaf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: Default(TRefStaticType)</para>
-    /// <para>Complexity: 12 (cyclomatic, outer body), 44 lines (full implementation)</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 45 lines (full implementation)</para>
     /// <para>Reads: FTargetStaticTypes</para>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureReturnType"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LocalTypeText"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameInScope"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.NormalizeTypeLeaf"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.NormalizeTypeLeaf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TargetStaticType(const ATarget: TSymbol): TRefStaticType;
@@ -2554,16 +2552,16 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveDeclaredMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveIndexAccess (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Index.CallResolver.TCallResolver.BindExternally.ScopeType, DRagLint.Index.CallResolver.TCallResolver.ChainDeclaresName, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.FileOwnUses, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.FirstUnresolvedAncestorName, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.ProfBegin (+18 more)</para>
-    /// <para>Returns: ''; FOracle.BindBare(ACallRef.NameText, FileUsesUnits(ACallRef.FileId), ScopeType, Reason, FileOwnUses(ACallRef.FileId)); FOracle.Bind(Anc, AText.Pending, ACallRef.NameText, Kind, FileUsesUnits(ACallRef.FileId), Reason); FOracle.Bind(AText.Text + AText.Args, AText.Pending, ACallRef.NameText, Kind, FileUsesUnits(ACallRef.FileId), Reason); FOracle.BindIntrinsic(AReceiver, ACallRef.NameText, FileUsesUnits(ACallRef.FileId))</para>
-    /// <para>Complexity: 41 (cyclomatic, outer body), 124 lines (full implementation)</para>
-    /// <para>Reads: FNameToRoutines, FOracle, FCopyFiles, FDeclFileUses, FStore, FNameToUnitValues</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedSlotType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.JoinLibraryOverloads (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveDeclaredMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveIndexAccess (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Index.CallResolver.IsPlainTypeRef, DRagLint.Index.CallResolver.TCallResolver.BindExternally.BindScopedHead, DRagLint.Index.CallResolver.TCallResolver.BindExternally.InHelperScope, DRagLint.Index.CallResolver.TCallResolver.BindExternally.ScopeType, DRagLint.Index.CallResolver.TCallResolver.ChainDeclaresName, DRagLint.Index.CallResolver.TCallResolver.ClassBehindReference, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.FileOwnUses (+27 more)</para>
+    /// <para>Returns: ''; FOracle.BindBare(ACallRef.NameText, FileUsesUnits(ACallRef.FileId), ScopeType, Reason, FileOwnUses(ACallRef.FileId)); BindScopedHead; InHelperScope(FOracle.Bind(Anc, AText.Pending, ACallRef.NameText, Kind, FileUsesUnits(ACallRef.FileId), Reason)); FOracle.BindIntrinsic(AReceiver, ACallRef.NameText, FileUsesUnits(ACallRef.FileId))</para>
+    /// <para>Complexity: 55 (cyclomatic, outer body), 191 lines (full implementation)</para>
+    /// <para>Reads: FNameToRoutines, FOracle, FCopyFiles, FNameToUnitValues, FDeclFileUses, FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.IsPlainTypeRef"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.BindExternally.BindScopedHead"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.BindExternally.InHelperScope"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.BindExternally.ScopeType"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChainDeclaresName"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileOwnUses"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BindExternally(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;
@@ -2587,17 +2585,16 @@ type
     /// are skipped. Target names compare case-insensitively. A member the helper lacks is
     /// left to the library (0 here): a class helper hides only what it declares.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindHelpersOfType, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.IsValidIdent, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ChainLibraryText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryMemberResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.WithLayerLibraryMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.WithLibraryStep (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.ActiveTypeHelper, DRagLint.Index.CallResolver.TCallResolver.LibraryLineOf, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType, DRagLint.Index.LibraryOracle.TLibraryOracle.TypeDeclares, System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.Substring/1</para>
     /// <para>Returns: 0; LookupMethodOnType(Active, ACallRef.NameText, AArgCount, AArgsKnown, AConfidence)</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 27 lines (full implementation)</para>
-    /// <para>Reads: FLibTypeHelpers, FStore</para>
+    /// <para>Reads: FOracle</para>
     /// <para>Mutates: AConfidence (out)</para>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindHelpersOfType"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.CandInScope"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveTypeHelper"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LibraryLineOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.TypeDeclares"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.LastIndexOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LookupLibraryTypeHelper(const ACallRef: TReference; const ATypeText: string;
@@ -2728,14 +2725,17 @@ type
     /// <returns>The ancestor name as written, behind the project's aliases of it; '' when every ancestor resolved.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally.ScopeType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CopyInheritedMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryScopeType (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AncestorsOf</para>
-    /// <para>Returns: ''</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindBareIntrinsic (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally.ScopeType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CopyInheritedMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FirstUnresolvedAncestorName (DRagLint.Index.CallResolver.pas) (+3 more)</para>
+    /// <para>Calls: Copy, DRagLint.Index.CallResolver.IsSystemBuiltinTypeName, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.FirstUnresolvedAncestorName, DRagLint.Index.CallResolver.TCallResolver.FirstUnresolvedAncestorName.BehindAlias, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameInScope, DRagLint.Index.CallResolver.TCallResolver.SymbolById, LibraryHasType, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.MatchText, System.SysUtils.LastDelimiter, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
+    /// <para>Returns: ''; BehindAlias(A.Name, Below); FirstUnresolvedAncestorName(Target)</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 59 lines (full implementation)</para>
+    /// <para>Reads: FRows</para>
+    /// <para>Recursive</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.IsSystemBuiltinTypeName"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FirstUnresolvedAncestorName.BehindAlias"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameInScope"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FirstUnresolvedAncestorName(ATypeId: Int64): string;
@@ -2747,7 +2747,7 @@ type
     /// <returns>True when some type on the project chain declares it.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindBareIntrinsic (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind</para>
     /// <para>Returns: FindChildOfKind(ATypeId, AName, AnyMember).Id &gt; 0</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
@@ -2781,15 +2781,15 @@ type
     /// <returns>The names; empty when the file uses nothing.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CopyInheritedMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveDeclaredMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveIndexAccess (DRagLint.Index.CallResolver.pas) (+3 more)</para>
-    /// <para>Calls: Copy, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits</para>
-    /// <para>Returns: Copy(AllUses, Length(FDprUses), MaxInt)</para>
-    /// <para>Reads: FDprUses</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedSlotType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindCompilerName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CopyInheritedMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.JoinLibraryOverloads (DRagLint.Index.CallResolver.pas) (+13 more)</para>
+    /// <para>Calls: Copy, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, System.Generics.Collections.TDictionary.ContainsKey</para>
+    /// <para>Returns: Copy(AllUses, Skip, MaxInt)</para>
+    /// <para>Reads: FCopyFiles, FDprUses</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FileOwnUses(AFileId: Int64): TArray<string>;
@@ -2802,9 +2802,9 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CopyInheritedMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FileOwnUses (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicText (DRagLint.Index.CallResolver.pas) (+8 more)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, DRagLint.Index.CallResolver.TCallResolver.ProjectNamespaces, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ExtractFileExt, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
-    /// <para>Reads: FFileUses, FDprLoaded, FStore, FDprUses, FOracle   Writes: FDprLoaded, FDprUses</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedSlotType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally.BindScopedHead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainLibraryText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas) (+30 more)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, DRagLint.Index.CallResolver.TCallResolver.ProjectNamespaces, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFileName, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+    /// <para>Reads: FFileUses, FDprLoaded, FStore, FDprUses, FOracle, FCopyFiles   Writes: FDprLoaded, FDprUses</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile"/>
@@ -2820,15 +2820,15 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain.AddFrom (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DefaultIndexedProperty.OwnDefault (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.IsOneLineForward (DRagLint.Index.CallResolver.pas) (+16 more)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain.AddFrom (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectMethodsAt.AddLevel (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DefaultIndexedProperty.OwnDefault (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind (DRagLint.Index.CallResolver.pas) (+29 more)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Index.LibraryOracle.Lookup.WithPlainNames, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0</para>
     /// <para>Reads: FChildCache, FStore</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.WithPlainNames"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
-    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ChildrenOf(AParentId: Int64): TList<TSymbol>;
@@ -2838,16 +2838,16 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BareReadSite (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FileIsStaleProbe (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicTarget (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InsideAnonymousMethod (DRagLint.Index.CallResolver.pas) (+10 more)</para>
-    /// <para>Calls: DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, System.Classes.TStringList.Clear, System.Classes.TStringList.Create/0, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BareReadSite (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ConstantFact.OfConst (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.EndedWithAnonMethod (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FileIsStaleProbe (DRagLint.Index.CallResolver.pas) (+16 more)</para>
+    /// <para>Calls: DRagLint.Core.Encoding.ParsedText, DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.FileTime.SourceSha256, DRagLint.Core.FileTime.SourceStampOf, DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, System.Classes.TStringList.Clear, System.Classes.TStringList.Create/0 (+6 more)</para>
     /// <para>Reads: FLineCache, FStore, FStaleFiles</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Encoding.ParsedText"/>
     /// <seealso cref="DRagLint.Core.FileTime.FileMTimeUnix"/>
+    /// <seealso cref="DRagLint.Core.FileTime.SourceSha256"/>
+    /// <seealso cref="DRagLint.Core.FileTime.SourceStampOf"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProfBegin"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProfEnd"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LinesOf(AFileId: Int64): TStringList;
@@ -2863,7 +2863,7 @@ type
     /// FStaleFiles.ContainsKey(AFileId).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BareReadSite (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FileIsStaleProbe (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefSubscriptType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor (DRagLint.Index.CallResolver.pas) (+3 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BareReadSite (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FileIsStaleProbe (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.MarkLibraryMemberCall (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefSubscriptType (DRagLint.Index.CallResolver.pas) (+4 more)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Reads: FStaleFiles</para>
     /// <para>Pure</para>
@@ -2871,7 +2871,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FileIsStale(AFileId: Int64): Boolean;
@@ -2896,15 +2896,15 @@ type
     /// <returns><!-- drag-lint:auto -->TSymbol -- Observed: Default(TSymbol); S.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ChainDeclaresName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.IncludeMethodOwner (DRagLint.Index.CallResolver.pas) (+11 more)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.IsOneLineForward, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ChainDeclaresName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ConstantFact (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.IncludeMethodOwner (DRagLint.Index.CallResolver.pas) (+15 more)</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.IsOneLineForward, DRagLint.Index.CallResolver.TCallResolver.RedeclaredType, System.Generics.Collections.TList.GetList, System.SysUtils.SameText/2</para>
     /// <para>Pure</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 21 lines (full implementation)</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 24 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.IsOneLineForward"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
-    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.RedeclaredType"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetList"/>
+    /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FindChildOfKind(AParentId: Int64; const AName: string; const AKinds: TSymbolKindSet;
@@ -2923,7 +2923,7 @@ type
     /// Shape only: a one-line `TFoo = class end;` also answers True; callers use it
     /// only together with a LATER same-name sibling, which only a forward can have.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupTypeName.UnitQualifiedType (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupTypeName.ChildType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupTypeName.UnitQualifiedType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TopLevelTypeInScope (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, System.SysUtils.Trim</para>
     /// <para>Returns: (Kids = nil) or (Kids.Count = 0)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
@@ -2958,7 +2958,7 @@ type
     /// callers run this BEFORE the implemented-interface fallback. Pinned by
     /// tests\callresolve\DLTester DLT.CR.BindNearestWins.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupMethodAtSite (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest.FitsSite, DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest.Shadowed, InRange, ParamListKey, ParamShapeKey, SameText, SignatureArityRange, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.DeleteRange, System.Generics.Collections.TList.GetItem, System.StrUtils.ContainsText</para>
     /// <para>Returns: False; True</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 68 lines (full implementation)</para>
@@ -2991,15 +2991,16 @@ type
     /// method-chain and unit-level rungs so the two cannot drift apart on how a
     /// tie is broken.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupUnitLevelRoutine (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupUnitQualifiedRoutine (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveParenlessRead (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.SignatureArityRange, DRagLint.Index.CallResolver.TCallResolver.NarrowByArgShapes, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem</para>
-    /// <para>Complexity: 12 (cyclomatic, outer body), 56 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddUsedUnitOverloads (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupMethodAtSite (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupUnitLevelRoutine (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupUnitQualifiedRoutine (DRagLint.Index.CallResolver.pas) (+2 more)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.FitsTypeArgs, DRagLint.Index.CallResolver.SignatureArityRange, DRagLint.Index.CallResolver.TCallResolver.NarrowByArgShapes, DRagLint.Index.CallResolver.TCallResolver.SiteTypeArgCount, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
+    /// <para>Complexity: 22 (cyclomatic, outer body), 65 lines (full implementation)</para>
+    /// <para>Writes: FTieWithHelper</para>
     /// <para>Mutates: AConfidence (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.FitsTypeArgs"/>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureArityRange"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.NarrowByArgShapes"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
-    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SiteTypeArgCount"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function PickFromMatches(AMatches: TList<TSymbol>; AArgCount: Integer;
@@ -3014,14 +3015,14 @@ type
     /// survives and at least one is dropped. A candidate whose parameter groups
     /// do not agree with its arity range is never dropped.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.PickFromMatches (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.ArgFitsParam, DRagLint.Index.CallResolver.ParamTypeKey, DRagLint.Index.CallResolver.SignatureArityRange, DRagLint.Index.CallResolver.TCallResolver.NarrowByExactArgTypes, DRagLint.Index.CallResolver.TCallResolver.SiteArgShapes, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.TStringHelper.Split/2</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 41 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.JoinLibraryOverloads (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.PickFromMatches (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.ArgFitsParam, DRagLint.Index.CallResolver.ParamTypeKey, DRagLint.Index.CallResolver.PreferCharOverloads, DRagLint.Index.CallResolver.PreferStringOverloads, DRagLint.Index.CallResolver.SignatureArityRange, DRagLint.Index.CallResolver.TCallResolver.IsNameAtSite, DRagLint.Index.CallResolver.TCallResolver.NarrowByExactArgTypes, DRagLint.Index.CallResolver.TCallResolver.NarrowByNumericRanking, DRagLint.Index.CallResolver.TCallResolver.NarrowByTypeFacts, DRagLint.Index.CallResolver.TCallResolver.RefusesNil (+10 more)</para>
+    /// <para>Complexity: 15 (cyclomatic, outer body), 47 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.ArgFitsParam"/>
     /// <seealso cref="DRagLint.Index.CallResolver.ParamTypeKey"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.PreferCharOverloads"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.PreferStringOverloads"/>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureArityRange"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.NarrowByExactArgTypes"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SiteArgShapes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure NarrowByArgShapes(AFit: TList<TSymbol>; AArgCount: Integer);
@@ -3054,14 +3055,14 @@ type
     /// arity decides nothing. Call after SiteArgShapes has read the site.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.NarrowByArgShapes (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.ParamTypeKey, DRagLint.Index.CallResolver.ParamTypeOfKey, DRagLint.Index.CallResolver.SignatureArityRange, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TypeKeyLeaf, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.SysUtils.TStringHelper.Split/2</para>
-    /// <para>Complexity: 27 (cyclomatic, outer body), 67 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.OpenArrayTakesDynArray, DRagLint.Index.CallResolver.ParamTypeKey, DRagLint.Index.CallResolver.ParamTypeOfKey, DRagLint.Index.CallResolver.SignatureArityRange, DRagLint.Index.CallResolver.TCallResolver.ReExportedType, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameInScope, DRagLint.Index.CallResolver.TypeKeyLeaf, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.SysUtils.TStringHelper.Split/2</para>
+    /// <para>Complexity: 30 (cyclomatic, outer body), 70 lines (full implementation)</para>
     /// <para>Reads: FSiteShapesState, FSiteArgTypes, FSiteArgTypeIds</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.OpenArrayTakesDynArray"/>
     /// <seealso cref="DRagLint.Index.CallResolver.ParamTypeKey"/>
     /// <seealso cref="DRagLint.Index.CallResolver.ParamTypeOfKey"/>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureArityRange"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TypeKeyLeaf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ReExportedType"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure NarrowByExactArgTypes(AFit: TList<TSymbol>; AArgCount: Integer);
@@ -3291,17 +3292,17 @@ type
     /// the lexed count differs from AArgCount.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.NarrowByArgShapes (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Analysis.Purity.LexCallArguments, DRagLint.Index.CallResolver.ArgShapeOfText, DRagLint.Index.CallResolver.IsDesignatorArg, DRagLint.Index.CallResolver.TCallResolver.VariableArgShape, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Math.Min/2, System.SysUtils.SameText/2</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.JoinLibraryOverloads.AddIfFits (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.NarrowByArgShapes (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: Copy, DRagLint.Analysis.Purity.LexCallArguments, DRagLint.Analysis.Purity.SkipTypeArgs, DRagLint.Index.CallResolver.ArgShapeOfText, DRagLint.Index.CallResolver.IsDesignatorArg, DRagLint.Index.CallResolver.IsStringConcatArg, DRagLint.Index.CallResolver.TCallResolver.IsOwnCharConst, DRagLint.Index.CallResolver.TCallResolver.VariableArgShape, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Math.Min/2, System.SysUtils.SameText/2</para>
     /// <para>Returns: (FSiteShapesState = 1) and (Length(FSiteShapes) = AArgCount)</para>
-    /// <para>Complexity: 18 (cyclomatic, outer body), 37 lines (full implementation)</para>
-    /// <para>Reads: FSiteLines, FSiteArgCount, FSiteShapesState, FSiteRef, FSiteShapes, FSiteArgTypes, FSiteArgTypeIds   Writes: FSiteShapesState, FSiteShapes, FSiteArgTypes, FSiteArgTypeIds</para>
+    /// <para>Complexity: 22 (cyclomatic, outer body), 47 lines (full implementation)</para>
+    /// <para>Reads: FSiteLines, FSiteArgCount, FSiteShapesState, FSiteRef, FSiteShapes, FSiteArgTypes, FSiteArgTypeIds   Writes: FSiteShapesState, FSiteArgTexts, FSiteShapes, FSiteArgTypes, FSiteArgTypeIds</para>
     /// <para>Mutates: AShapes (out)</para>
     /// <seealso cref="DRagLint.Analysis.Purity.LexCallArguments"/>
+    /// <seealso cref="DRagLint.Analysis.Purity.SkipTypeArgs"/>
     /// <seealso cref="DRagLint.Index.CallResolver.ArgShapeOfText"/>
     /// <seealso cref="DRagLint.Index.CallResolver.IsDesignatorArg"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.VariableArgShape"/>
-    /// <seealso cref="System.Classes.TStrings.Get"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.IsStringConcatArg"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SiteArgShapes(AArgCount: Integer; out AShapes: TArray<TArgShape>): Boolean;
@@ -3322,10 +3323,10 @@ type
     /// Restores the with-scope counters TypeReceiver bumps, so the
     /// run's statistics are not inflated by these probes.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.SiteArgShapes (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.ParamFamily, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.StringReplace</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.NumOperandType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.SiteArgShapes (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: Copy, DRagLint.Index.CallResolver.ParamFamily, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.StringReplace, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.StartsWith/1</para>
     /// <para>Returns: asUnknown; asIntVar; asFloatVar; asStrVar; asCharVar; asBoolVar</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 31 lines (full implementation)</para>
+    /// <para>Complexity: 15 (cyclomatic, outer body), 38 lines (full implementation)</para>
     /// <para>Reads: FWith, FSiteRef</para>
     /// <para>Mutates: ATypeKey (out), ATypeId (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.ParamFamily"/>
@@ -3375,15 +3376,15 @@ type
     /// interface method and never an implementor. Pinned by
     /// tests\callresolve\DLTester DLT.CR.InterfaceDispatchBind.</para>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BareCallInNearScopes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainSegmentValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupLibraryTypeHelper (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas) (+5 more)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.IsImplementedInterface, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType.AddHelperMethods, DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest, DRagLint.Index.CallResolver.TCallResolver.PickFromMatches, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
-    /// <para>Complexity: 22 (cyclomatic, outer body), 114 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BareCallInNearScopes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainSegmentValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupLibraryTypeHelper (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas) (+7 more)</para>
+    /// <para>Calls: Declares, DRagLint.Index.CallResolver.NamedOf, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.ImplicitRootOf, DRagLint.Index.CallResolver.TCallResolver.IsImplementedInterface, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType.AddHelperMethods, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType.DeclaredOnChain, DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest, DRagLint.Index.CallResolver.TCallResolver.PickFromMatches, HelperEdgesOf, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0</para>
+    /// <para>Complexity: 23 (cyclomatic, outer body), 138 lines (full implementation)</para>
     /// <para>Mutates: AConfidence (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.NamedOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ImplicitRootOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.IsImplementedInterface"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType.AddHelperMethods"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LookupMethodOnType(ATypeSymbolId: Int64; const AMethodName: string;
@@ -3402,11 +3403,11 @@ type
     /// declaration -- the nearest declaration is the one the source names. No
     /// arity to pick by, so no ambiguity: the first hit is the answer.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainSegmentValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup (DRagLint.Index.CallResolver.pas) (+9 more)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainEnumeratedText (DRagLint.Index.CallResolver.pas) (+14 more)</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.SeenChildOfKind</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SeenChildOfKind"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
@@ -3457,10 +3458,10 @@ type
     /// scope. Pure over the resolver's cached rows.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.InitBareResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.MemberResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveDeclaredMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfRecordFieldPath (DRagLint.Index.CallResolver.pas) (+1 more)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
-    /// <para>Returns: Default(TSymbol); FindChildOfKind(Cur, AName, AnyMember)</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.SeenChildOfKind, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
+    /// <para>Returns: Default(TSymbol); SeenChildOfKind(Cur, AName, AnyMember, AViewer)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SeenChildOfKind"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
@@ -3500,7 +3501,7 @@ type
     /// function / constructor / destructor, or the text around the ref is anything else.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.IsMemberProcValue (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: Copy, DRagLint.Index.CallResolver.TCallResolver.LinesOf, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.StrUtils.EndsText, System.StrUtils.StartsText, System.SysUtils.TrimLeft, System.SysUtils.TrimRight, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.StartsWith/1</para>
     /// <para>Returns: False; (After = '') or After.StartsWith(';') or StartsText('end', After) or StartsText('else', After)</para>
     /// <para>Complexity: 20 (cyclomatic, outer body), 36 lines (full implementation)</para>
@@ -3562,7 +3563,7 @@ type
     /// call_edges row targets a routine, never a variable.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.IsProceduralTypeText, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.LocalTypeText, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.IsProceduralTypeText, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.LocalTypeText, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Returns: False; True</para>
     /// <para>Complexity: 16 (cyclomatic, outer body), 42 lines (full implementation)</para>
     /// <para>Reads: FNameToUnitValues</para>
@@ -3595,15 +3596,15 @@ type
     /// the walk never starts for a class / record member or a unit-level value (their parent is
     /// not a routine).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.ChainStep (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName/3 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Index.CallResolver.IsIdentPart, DRagLint.Index.CallResolver.IsIdentStart, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.StrUtils.StartsStr, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TrimLeft</para>
-    /// <para>Returns: ResolveTypeNameToSymbol(ATypeText, AFileId)</para>
-    /// <para>Complexity: 19 (cyclomatic, outer body), 39 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.ChainStep (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfRecordFieldPath.InlineRecordOwner (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeMember (DRagLint.Index.CallResolver.pas) (+1 more)</para>
+    /// <para>Calls: Copy, DRagLint.Index.CallResolver.IsIdentPart, DRagLint.Index.CallResolver.IsIdentStart, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind, DRagLint.Index.CallResolver.TCallResolver.OwnImplTypeAt, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameInScope, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TList.GetEnumerator (+6 more)</para>
+    /// <para>Returns: if ADecl.Id &gt; 0 then ResolveTypeNameInScope(ATypeText, AFileId, ADecl.ParentId); OwnImplTypeAt(Name, AFileId, ADecl.StartLine)</para>
+    /// <para>Complexity: 23 (cyclomatic, outer body), 42 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.IsIdentPart"/>
     /// <seealso cref="DRagLint.Index.CallResolver.IsIdentStart"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.OwnImplTypeAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DeclaredTypeId(const ATypeText: string; const ADecl: TSymbol; AFileId: Int64): Int64;
@@ -3627,15 +3628,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.SignatureArityRange, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.NamedOf, DRagLint.Index.CallResolver.SignatureArityRange, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf</para>
     /// <para>Returns: Default(TSymbol); S</para>
-    /// <para>Complexity: 14 (cyclomatic, outer body), 46 lines (full implementation)</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 46 lines (full implementation)</para>
     /// <para>Mutates: AFound (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.NamedOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureArityRange"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
-    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function PickAccessor(AParentId: Int64; const AName: string; AArity: Integer;
@@ -3695,16 +3696,16 @@ type
     /// belong to the receiver-typed and unit-level lookups, which this must
     /// neither duplicate nor pre-empt.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BareCallInNearScopes (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.SysUtils.SameText/2</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BareCallInNearScopes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RoutineFact (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.NamedOf, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem</para>
     /// <para>Returns: 0; Matches[0].Id</para>
-    /// <para>Complexity: 14 (cyclomatic, outer body), 55 lines (full implementation)</para>
+    /// <para>Complexity: 13 (cyclomatic, outer body), 55 lines (full implementation)</para>
     /// <para>Mutates: AConfidence (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.NamedOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Clear"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LookupInLexicalScopes(AEnclosingSymbolId: Int64; const AName: string;
@@ -3737,15 +3738,16 @@ type
     /// WRONG edges when the yield was first estimated without one.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.DropCopiesBesideOwn, DRagLint.Index.CallResolver.TCallResolver.PickFromMatches, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.SignatureArityRange, DRagLint.Index.CallResolver.TCallResolver.AddUsedUnitOverloads, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.DropCopiesBesideOwn, DRagLint.Index.CallResolver.TCallResolver.NarrowByUsesOrder, DRagLint.Index.CallResolver.TCallResolver.PickFromMatches, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1 (+9 more)</para>
     /// <para>Returns: 0; PickFromMatches(Matches, AArgCount, AArgsKnown, AConfidence)</para>
+    /// <para>Complexity: 15 (cyclomatic, outer body), 62 lines (full implementation)</para>
     /// <para>Reads: FNameToRoutines</para>
     /// <para>Mutates: AConfidence (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.SignatureArityRange"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddUsedUnitOverloads"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.CandInScope"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DropCopiesBesideOwn"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.PickFromMatches"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     /// <param name="ACallLine">Start line of the call: an implementation-uses unit is visible below its clause.</param>
@@ -3831,7 +3833,7 @@ type
     /// DerefPointerAlias(TypeReceiverCore(ACallRef, AReceiverExpr, Ignored)).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.MemberFact (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RoutineFact (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.DerefPointerAlias, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore</para>
     /// <para>Pure</para>
     /// <para>Overload 1 of 2</para>
@@ -3852,16 +3854,16 @@ type
     /// <returns>The receiver type id, or 0.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.GenericCallStep.ArgTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitCallType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefElementType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefSubscriptType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveIndexAccess (DRagLint.Index.CallResolver.pas) (+3 more)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.DerefPointerAlias, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore</para>
-    /// <para>Returns: DerefPointerAlias(TypeReceiverCore(ACallRef, AReceiverExpr, AText))</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedSlotType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainValueType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ReceiverChainText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FillInstanceMemberType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.GenericCallStep.ArgTypeText (DRagLint.Index.CallResolver.pas) (+10 more)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.DerefPointerAlias, DRagLint.Index.CallResolver.TCallResolver.TypeOfReceiverTail, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore</para>
+    /// <para>Returns: DerefPointerAlias(TypeReceiverCore(ACallRef, AReceiverExpr, AText)); TypeOfReceiverTail(ACallRef, AReceiverExpr, AText)</para>
     /// <para>Overload 2 of 2</para>
     /// <para>Directives: overload</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DerefPointerAlias"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfReceiverTail"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeReceiver(const ACallRef: TReference; const AReceiverExpr: string;
@@ -3875,17 +3877,18 @@ type
     /// <returns>The receiver type id, or 0 when no rung can type it.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiver/2 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiver/3 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.VariableArgShape (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Index.CallResolver.CastHeadReadsAsType, DRagLint.Index.CallResolver.ConstTypeText, DRagLint.Index.CallResolver.IsIdentChain, DRagLint.Index.CallResolver.IsIdentPart, DRagLint.Index.CallResolver.IsIdentStart, DRagLint.Index.CallResolver.SignatureArityRange, DRagLint.Index.CallResolver.SplitGenericTypeReceiver, DRagLint.Index.CallResolver.TCallResolver.ChainSegmentValue (+31 more)</para>
-    /// <para>Returns: 0; TypeOfOrdinaryName(ACallRef, AReceiverExpr, MainText); TypeOfInheritedReceiver(ACallRef, AReceiverExpr, AText); TypeReceiverThroughWith(ACallRef, AReceiverExpr, WithHandled); Encl.ParentId; ClassId; ResolveTypeNameToSymbol(CastType, ACallRef.FileId); TypeOfFunctionResult(ACallRef, CastType, AText.Text); TypeOfCallChain(ACallRef, AReceiverExpr, ChainHandled, AText); TypeOfSelectorChain(ACallRef, AReceiverExpr, AText); StepType; ResolveTypeNameToSymbol(GenBase + GenArgs, ACallRef.FileId); GenType; ChainType; if StopIx &gt; 1 then 0; KeepArgs(DeclaredTypeId(LocalType, Member, ACallRef.FileId), LocalType, Member); KeepArgs(ResolveTypeNameToSymbol(ConstType, ACallRef.FileId), ConstType, Member); KeepArgs(DeclaredTypeId(Member.Signature, Member, ACallRef.FileId), Member.Signature, Member); KeepArgs(TypeOfOrdinaryName(ACallRef, AReceiverExpr, OrdText), OrdText, Default(TSymbol)); TypeOfFunctionResult(ACallRef, AReceiverExpr, FnText)</para>
-    /// <para>Complexity: 92 (cyclomatic, outer body), 434 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DesignatorFact (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ReadInstance (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiver/2 (DRagLint.Index.CallResolver.pas) (+3 more)</para>
+    /// <para>Calls: CandInScope, Copy, DeclInRefUnit, Default, DRagLint.Index.CallResolver.CastHeadReadsAsType, DRagLint.Index.CallResolver.ConstTypeText, DRagLint.Index.CallResolver.GenericParamNames, DRagLint.Index.CallResolver.IsIdentChain, DRagLint.Index.CallResolver.IsIdentPart, DRagLint.Index.CallResolver.IsIdentStart (+57 more)</para>
+    /// <para>Returns: ResolveTypeNameToSymbol(ABase + AArgs, ASite.FileId) &gt; 0; 0; TypeOfOrdinaryName(ACallRef, AReceiverExpr, MainText); TypeOfInheritedReceiver(ACallRef, AReceiverExpr, AText); TypeReceiverThroughWith(ACallRef, AReceiverExpr, WithHandled, AText); Encl.ParentId</para>
+    /// <para>Complexity: 119 (cyclomatic, outer body), 560 lines (full implementation)</para>
     /// <para>Reads: FExtraStores</para>
+    /// <para>Recursive</para>
     /// <para>Mutates: AText (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.CastHeadReadsAsType"/>
     /// <seealso cref="DRagLint.Index.CallResolver.ConstTypeText"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.GenericParamNames"/>
     /// <seealso cref="DRagLint.Index.CallResolver.IsIdentChain"/>
     /// <seealso cref="DRagLint.Index.CallResolver.IsIdentPart"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.IsIdentStart"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeReceiverCore(const ACallRef: TReference; const AReceiverExpr: string;
@@ -3927,14 +3930,15 @@ type
     /// <returns>The pointee type id, or ATypeId when it is not a resolvable `^T` alias.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.GenericCallStep (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitMemberResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitCallType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.ChainStep (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.CurrentTypeId (DRagLint.Index.CallResolver.pas) (+3 more)</para>
-    /// <para>Calls: Copy, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.SysUtils.Trim, System.SysUtils.TStringHelper.StartsWith/1</para>
-    /// <para>Returns: ATypeId; Pointee</para>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol"/>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ChainValueType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.ReceiverChainText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.GenericCallStep (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitMemberResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitCallType (DRagLint.Index.CallResolver.pas) (+7 more)</para>
+    /// <para>Calls: AncestorsOf, Copy, DRagLint.Index.CallResolver.TCallResolver.DerefPointerAlias.TargetOf, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameInScope, DRagLint.Index.CallResolver.TCallResolver.SymbolById, GenericAliasDecl, IsValidIdent, ResolveTypeNameToSymbol, System.SysUtils.Trim, System.SysUtils.TStringHelper.StartsWith/1</para>
+    /// <para>Returns: ATypeId; Next</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 32 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DerefPointerAlias.TargetOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameInScope"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
     /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DerefPointerAlias(ATypeId: Int64): Int64;
@@ -3969,17 +3973,17 @@ type
     /// element is the type that alias means even where the site sees another of
     /// that name.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveIndexAccess (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: AncestorsOf, ArrayElementTypeText, CastHeadReadsAsType, ChainSegmentValue, ChildrenOf, Copy, Default, DefaultElement, DerefPointerAlias, DRagLint.Index.CallResolver.SplitSelectorSegment (+39 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ChainDeclaredText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainValueType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FillInstanceMemberType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveIndexAccess (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain (DRagLint.Index.CallResolver.pas) (+3 more)</para>
+    /// <para>Calls: AncestorsOf, ArrayElementTypeText, CastHeadReadsAsType, ChainSegmentValue, ChildrenOf, ConstTypeText, Copy, DeclaredTypeId, Default, DefaultElement (+66 more)</para>
     /// <para>Returns: if Ok then CurrentTypeId</para>
-    /// <para>Complexity: 23 (cyclomatic, outer body), 372 lines (full implementation)</para>
+    /// <para>Complexity: 34 (cyclomatic, outer body), 636 lines (full implementation)</para>
     /// <para>Writes: FIndexDefaultProp</para>
     /// <para>Mutates: AText (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.SplitGenericCast"/>
     /// <seealso cref="DRagLint.Index.CallResolver.SplitSelectorSegment"/>
     /// <seealso cref="DRagLint.Index.CallResolver.SplitTopLevelDots"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProfBegin"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProfEnd"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeOfSelectorChain(const ACallRef: TReference; const AReceiverExpr: string;
@@ -4003,15 +4007,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, DeclaredTypeId, Default, DerefPointerAlias, DRagLint.Index.CallResolver.SplitChainSegments, DRagLint.Index.CallResolver.TCallResolver.GenericCallStep, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.ChainStep, DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.Join, DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.PendName (+14 more)</para>
-    /// <para>Returns: 0; ChainStep(OwnerType, Segs[High(Segs)], AText.Text); GenType</para>
-    /// <para>Complexity: 16 (cyclomatic, outer body), 138 lines (full implementation)</para>
+    /// <para>Calls: ChainMemberText, Copy, DeclaredResultTypeId, DeclaredTypeId, Default, DerefPointerAlias, DRagLint.Index.CallResolver.SelectorMarks, DRagLint.Index.CallResolver.SplitChainSegments, DRagLint.Index.CallResolver.TCallResolver.GenericCallStep, DRagLint.Index.CallResolver.TCallResolver.SymbolById (+18 more)</para>
+    /// <para>Returns: 0; TypeOfSelectorChain(ACallRef, Segs[High(Segs)], AText, OwnerType); ChainStep(OwnerType, Segs[High(Segs)], AText.Text); GenType</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 153 lines (full implementation)</para>
     /// <para>Mutates: AText (out), AHandled (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.SelectorMarks"/>
     /// <seealso cref="DRagLint.Index.CallResolver.SplitChainSegments"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.GenericCallStep"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.ChainStep"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.Join"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeOfCallChain(const ACallRef: TReference; const AReceiverExpr: string; out AHandled: Boolean;
@@ -4029,15 +4033,15 @@ type
     /// or whether the scope is unambiguous: any same-named declaration on the
     /// chain is a reason to decline, so the first hit ends the walk.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.UnshadowedUnitFile (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.NameNearerThanUnit (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.NamedOf, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.EndedWithAnonMethod, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
     /// <para>Returns: False</para>
-    /// <para>Complexity: 12 (cyclomatic, outer body), 42 lines (full implementation)</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 43 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.NamedOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EndedWithAnonMethod"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
-    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LexicalScopeDeclaresValue(const ASite: TReference; const AName: string): Boolean;
@@ -4062,16 +4066,16 @@ type
     /// <returns>True on the first hit; False when AClassId is 0.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally.ScopeType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas) (+18 more)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
-    /// <para>Returns: False</para>
-    /// <para>Complexity: 15 (cyclomatic, outer body), 46 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally.ScopeType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas) (+27 more)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.ChainHasHelper, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.MemberLevelOf, DRagLint.Index.CallResolver.TCallResolver.SeenChildOfKind, DRagLint.Index.CallResolver.TCallResolver.SiteInRoutine, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
+    /// <para>Returns: False; (MemberLevelOf(AClassId, AName, SiteInRoutine(AEnclosingSymbolId), Owner, Hidden, True) &lt;&gt; wmNone)</para>
+    /// <para>Complexity: 17 (cyclomatic, outer body), 52 lines (full implementation)</para>
     /// <para>Mutates: AClassId (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChainHasHelper"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.MemberLevelOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SeenChildOfKind"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function EnclosingClassChainDeclares(AEnclosingSymbolId: Int64; const AName: string;
@@ -4091,7 +4095,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UnitNameToFileId(const AReceiver: string): Int64;
@@ -4120,7 +4124,7 @@ type
     /// `Unit.value` path alike -- contributes to it; see the body.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.QualifiedValueTarget (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: CandInScope, DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.CollapseIdenticalEnumCopies.Rank, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Sort/0, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.LowerCase/1</para>
+    /// <para>Calls: CandInScope, DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.CollapseIdenticalEnumCopies.Rank, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TDictionary.TValueCollection.GetEnumerator, System.Generics.Collections.TDictionary.TValueEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TValueEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Sort/0, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.LowerCase/1</para>
     /// <para>Complexity: 17 (cyclomatic, outer body), 107 lines (full implementation)</para>
     /// <para>Reads: FEnumStats</para>
     /// <para>Owns returned: borrowed</para>
@@ -4128,7 +4132,7 @@ type
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TValueCollection.GetEnumerator"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CollapseIdenticalEnumCopies(const AVisible: TArray<TEnumValueDecl>;
@@ -4148,14 +4152,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.NamedOf, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.EndedWithAnonMethod, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.SysUtils.SameText/2</para>
     /// <para>Returns: AValue.Id &gt; 0</para>
-    /// <para>Complexity: 14 (cyclomatic, outer body), 40 lines (full implementation)</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 43 lines (full implementation)</para>
     /// <para>Mutates: AValue (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.NamedOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EndedWithAnonMethod"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -4168,8 +4172,8 @@ type
     /// <param name="AMatches">Appended to; never cleared.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.GenericCallStep (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitMemberType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.MemberResultText (DRagLint.Index.CallResolver.pas) (+2 more)</para>
-    /// <para>Calls: ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain.AddFrom, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.IsImplementedInterface, DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest, SameText</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainMemberText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.GenericCallStep (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitMemberType (DRagLint.Index.CallResolver.pas) (+5 more)</para>
+    /// <para>Calls: ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain.AddFrom, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.IsImplementedInterface, DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest, NamedOf</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain.AddFrom"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.IsImplementedInterface"/>
@@ -4206,14 +4210,14 @@ type
     /// <returns>True when such a declaration is visible.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: CandInScope, DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.UnitScopeDeclaresValue.Visible, SameText, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresInReach (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: CandInScope, DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.UnitScopeDeclaresValue.Visible, SameText, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 23 lines (full implementation)</para>
     /// <para>Reads: FNameToUnitValues, FNameToCands, FNameToEnumValues</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.UnitScopeDeclaresValue.Visible"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -4228,15 +4232,15 @@ type
     /// RB-4's gate in UnshadowedUnitFile: a value spelled like a unit
     /// is what the compiler reads for `Name.X`, ahead of the unit.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.UnshadowedUnitFile (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.NameNearerThanUnit (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.SameText/2</para>
     /// <para>Returns: False</para>
     /// <para>Reads: FNameToUnitValues</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.CandInScope"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UnitLevelValueVisible(ARefFileId: Int64; const ALc: string): Boolean;
@@ -4248,14 +4252,14 @@ type
     /// <param name="AMatches">Appended to; never cleared.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.DropCopiesBesideOwn, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresInReach (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.DropCopiesBesideOwn, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.SameText/2</para>
     /// <para>Reads: FNameToRoutines</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.CandInScope"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DropCopiesBesideOwn"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddVisibleUnitRoutines(ARefFileId: Int64; const ALc: string; AMatches: TList<TSymbol>);
@@ -4269,15 +4273,15 @@ type
     /// 'shadowed' or 'not-found'.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveParenlessRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfFunctionResult/3 (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines, DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.LexicalParenlessLookup, DRagLint.Index.CallResolver.TCallResolver.UnitScopeDeclaresValue, System.SysUtils.LowerCase/1</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveParenlessRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfFunctionResult/4 (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines, DRagLint.Index.CallResolver.TCallResolver.AreOfInterfaces, DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup, DRagLint.Index.CallResolver.TCallResolver.CollectMethodsAt, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.LexicalParenlessLookup, DRagLint.Index.CallResolver.TCallResolver.MemberLevelOf, DRagLint.Index.CallResolver.TCallResolver.NarrowByUsesOrder, DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest, DRagLint.Index.CallResolver.TCallResolver.UnitScopeDeclaresValue, System.Generics.Collections.TList.Clear, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: ''; 'shadowed'; 'not-found'</para>
-    /// <para>Complexity: 13 (cyclomatic, outer body), 30 lines (full implementation)</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 48 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AreOfInterfaces"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.CollectMethodsAt"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LexicalParenlessLookup"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.UnitScopeDeclaresValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FindParenlessCandidates(const ARef: TReference; const AReceiver: string;
@@ -4288,7 +4292,7 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally.ScopeType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainSegmentValue (DRagLint.Index.CallResolver.pas) (+71 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ActiveTypeHelper (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AddCrossUnitParenlessOverloads.IsOverload (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AddUsedUnitOverloads.IsOverload (DRagLint.Index.CallResolver.pas) (+150 more)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.CallResolver.TCallResolver.IncludeMethodOwner, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetItem, System.SysUtils.TStringHelper.Contains/1</para>
     /// <para>Returns: FStore.GetSymbolById(AId)</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 22 lines (full implementation)</para>
@@ -4307,7 +4311,7 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainDeclaresName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DefaultIndexedProperty (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares (DRagLint.Index.CallResolver.pas) (+17 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainDeclaresName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainHasHelper (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClimbTo (DRagLint.Index.CallResolver.pas) (+33 more)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: FStore.GetTransitiveAncestors(ATypeId)</para>
     /// <para>Reads: FRows, FStore</para>
@@ -4334,7 +4338,7 @@ type
     /// bare name in it is UNDECIDED -- a missing with table must never read as
     /// "no with here", which would bind names a target may own.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.WithScopeAt (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.WithMayOwn (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.WithScopeAt/7 (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.CallResolver.CollectWithStatements, DRagLint.Index.CallResolver.LineHasWithKeyword, DRagLint.Index.CallResolver.TCallResolver.LinesOf, DRagLint.Index.CallResolver.TreeSitterDelphi13, DRagLint.Preprocess.Types.NormalizeLoneCR, Integer, Move (+13 more)</para>
     /// <para>Reads: FWith, FStore</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -4358,14 +4362,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LayerVerdict (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.TypeOfBareName, DRagLint.Index.CallResolver.TCallResolver.TypeOfMember</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.LibraryAncestorValueText, DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.TypeOfMember, DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName, DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain, DRagLint.Index.CallResolver.TCallResolver.WithAliasTarget, DRagLint.Index.CallResolver.TCallResolver.WithChainStep (+7 more)</para>
     /// <para>Returns: T</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 23 lines (full implementation)</para>
+    /// <para>Complexity: 34 (cyclomatic, outer body), 95 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LibraryAncestorValueText"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfBareName"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfMember"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function WithEntityType(const ARef: TReference; const AStmts: TArray<TWithStatement>;
@@ -4377,11 +4381,11 @@ type
     /// <returns>The member's type symbol id, or 0.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfBareName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfInheritedReceiver (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.WithEntityType (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.IsParenlessCallable, DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
-    /// <para>Returns: 0; ResolveTypeNameToSymbol(SignatureReturnType(R.Signature), R.FileId)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfInheritedReceiver (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith/4 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.WithChainStep (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.WithEntityType (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.IsParenlessCallable, DRagLint.Index.CallResolver.TCallResolver.DeclaredResultTypeId, DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
+    /// <para>Returns: 0; DeclaredResultTypeId(R)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.IsParenlessCallable"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.SignatureReturnType"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DeclaredResultTypeId"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType"/>
@@ -4397,10 +4401,9 @@ type
     /// <returns>A type symbol id, or 0.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName/2 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeHead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeHead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.WithEntityType (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.ConstTypeText, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.LocalTypeText, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TypedUnitValue (+7 more)</para>
     /// <para>Returns: ResolveTypeNameToSymbol(AName, ARef.FileId); DeclaredTypeId(ATypeText, M, M.FileId); 0</para>
-    /// <para>Overload 2 of 2</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 44 lines (full implementation)</para>
     /// <para>Reads: FNameToUnitValues</para>
     /// <para>Mutates: ATypeText (out)</para>
@@ -4432,7 +4435,7 @@ type
     /// tests\callresolve\DLTester DLT.CR.InterfaceDispatchBind (IF6-IF8,
     /// CLS3-CLS4).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.TypeOfFunctionResult/3</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.TypeOfFunctionResult/4</para>
     /// <para>Returns: TypeOfFunctionResult(ARef, AName, Ignored)</para>
     /// <para>Overload 1 of 2</para>
     /// <para>Directives: overload</para>
@@ -4440,7 +4443,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeOfFunctionResult(const ARef: TReference; const AName: string): Int64; overload;
@@ -4458,18 +4461,18 @@ type
     /// <returns>As for the overload without ARetText.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfFunctionResult/2 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeCallHead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfFunctionResult/2 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeFunctionHead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.IsParenlessCallable, DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.AddCrossUnitParenlessOverloads, DRagLint.Index.CallResolver.TCallResolver.DeclaredResultTypeId, DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates, DRagLint.Index.LibraryOracle.Lookup.NormalizeTypeLeaf, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.SameText/2</para>
     /// <para>Returns: 0; TypeId</para>
     /// <para>Overload 2 of 2</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 41 lines (full implementation)</para>
+    /// <para>Complexity: 17 (cyclomatic, outer body), 56 lines (full implementation)</para>
     /// <para>Mutates: ARetText (out)</para>
     /// <para>Directives: overload</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.IsParenlessCallable"/>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureReturnType"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddCrossUnitParenlessOverloads"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DeclaredResultTypeId"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.NormalizeTypeLeaf"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeOfFunctionResult(const ARef: TReference; const AName: string; out ARetText: string;
@@ -4528,14 +4531,14 @@ type
     /// <returns>True for an implemented interface of a class or record.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectMethodsAt (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
     /// <para>Returns: (AAncestor.SymbolId &gt; 0) and (SymbolById(AAncestor.SymbolId).Kind = skInterface)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsImplementedInterface(AOwnerId: Int64; const AAncestor: TTypeAncestor): Boolean;
@@ -4708,11 +4711,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LayerVerdict (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.LibraryOracle.IsRootAncestorName, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.LibraryOracle.Lookup.IsRootAncestorName, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: True; False</para>
     /// <para>Reads: FWith</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.IsRootAncestorName"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.IsRootAncestorName"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
@@ -4731,12 +4734,12 @@ type
     /// anything, and a wrong fall-through is the `with` hiding bug itself. Pinned by
     /// DLTester DLT.T3s11.WithSelfProp.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LayerVerdict (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.LibraryOracle.IsRootAncestorName, DRagLint.Index.LibraryOracle.TLibraryOracle.MemberProvablyAbsent</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindBareIntrinsic (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.IsNoDataField (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LayerVerdict.IsAbsent (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.LibraryOracle.Lookup.IsRootAncestorName, DRagLint.Index.LibraryOracle.TLibraryOracle.MemberProvablyAbsent</para>
     /// <para>Returns: True; FOracle.MemberProvablyAbsent(A.Name, AName, FStore)</para>
     /// <para>Reads: FStore, FOracle</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.IsRootAncestorName"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.Lookup.IsRootAncestorName"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.MemberProvablyAbsent"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
@@ -4756,16 +4759,16 @@ type
     /// <exception cref="EInOutError"><!-- drag-lint:auto exc -->via DRagLint.Index.CallResolver.TCallResolver.WithStatementsOf: with scope: the parse produced no tree</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BareCallInNearScopes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead (DRagLint.Index.CallResolver.pas) (+7 more)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.PosAtOrBefore, DRagLint.Index.CallResolver.TCallResolver.FileIsStale, DRagLint.Index.CallResolver.TCallResolver.LayerVerdict, DRagLint.Index.CallResolver.TCallResolver.WithStatementsOf</para>
-    /// <para>Returns: wvNone; LayerVerdict(ARef, Stmts, I, J, AName, ALayerType, AKind)</para>
-    /// <para>Complexity: 16 (cyclomatic, outer body), 38 lines (full implementation)</para>
-    /// <para>Mutates: ALayerType (out), AKind (out)</para>
-    /// <seealso cref="DRagLint.Index.CallResolver.PosAtOrBefore"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileIsStale"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LayerVerdict"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.WithStatementsOf"/>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BareCallInNearScopes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindLibraryTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.NameNearerThanUnit (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead (DRagLint.Index.CallResolver.pas) (+9 more)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.WithScopeAt/7</para>
+    /// <para>Returns: WithScopeAt(ARef, ALine, ACol, AName, ALayerType, AKind, Ignored)</para>
+    /// <para>Overload 1 of 2</para>
+    /// <para>Directives: overload</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.WithScopeAt"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function WithScopeAt(const ARef: TReference; ALine, ACol: Integer; const AName: string;
@@ -4857,15 +4860,16 @@ type
     /// <returns>See TWithVerdict.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.WithScopeAt (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.LibraryProvesAbsent, DRagLint.Index.CallResolver.TCallResolver.SurfaceComplete, DRagLint.Index.CallResolver.TCallResolver.WithEntityType, DRagLint.Index.CallResolver.TCallResolver.WithMemberKind</para>
-    /// <para>Returns: wvUndecided; wvMember; if SurfaceComplete(LT) or LibraryProvesAbsent(LT, AName) then wvNone</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.WithScopeAt/7 (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt, DRagLint.Index.CallResolver.TCallResolver.HelperMemberKind, DRagLint.Index.CallResolver.TCallResolver.LayerVerdict.IsAbsent, DRagLint.Index.CallResolver.TCallResolver.MemberLevelOf, DRagLint.Index.CallResolver.TCallResolver.NamedHelperEdges, DRagLint.Index.CallResolver.TCallResolver.SurfaceComplete, DRagLint.Index.CallResolver.TCallResolver.WithEntityType, LibraryProvesAbsent, SiteUsesInOrder</para>
+    /// <para>Returns: wvUndecided; wvMember; wvNone; if SurfaceComplete(LT) or IsAbsent(LT, '') then wvNone</para>
+    /// <para>Complexity: 15 (cyclomatic, outer body), 65 lines (full implementation)</para>
     /// <para>Mutates: ALayerType (out), AKind (out)</para>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LibraryProvesAbsent"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SurfaceComplete"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.WithEntityType"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.WithMemberKind"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.HelperMemberKind"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LayerVerdict.IsAbsent"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.MemberLevelOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.NamedHelperEdges"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LayerVerdict(const ARef: TReference; const AStmts: TArray<TWithStatement>;
@@ -4880,16 +4884,16 @@ type
     /// <returns>The receiver type, or 0.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.InitResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitCallType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitHeadIsValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas) (+1 more)</para>
-    /// <para>Calls: Copy, DRagLint.Index.CallResolver.IsIdentChain, DRagLint.Index.CallResolver.IsOneParenGroup, DRagLint.Index.CallResolver.TCallResolver.TypeOfMember, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt, Pos, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1</para>
-    /// <para>Complexity: 17 (cyclomatic, outer body), 44 lines (full implementation)</para>
-    /// <para>Reads: FWith</para>
-    /// <para>Mutates: AHandled (out)</para>
-    /// <seealso cref="DRagLint.Index.CallResolver.IsIdentChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.IsOneParenGroup"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfMember"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.WithScopeAt"/>
-    /// <seealso cref="System.SysUtils.SameText"/>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType.SelectorChainText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitCallType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitHeadIsValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText (DRagLint.Index.CallResolver.pas) (+3 more)</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith/4</para>
+    /// <para>Returns: TypeReceiverThroughWith(ACallRef, AReceiverExpr, AHandled, Ignored)</para>
+    /// <para>Overload 1 of 2</para>
+    /// <para>Directives: overload</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeReceiverThroughWith(const ACallRef: TReference; const AReceiverExpr: string;
@@ -4920,14 +4924,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.LookupInLexicalScopes, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.KeepStoredExternal, DRagLint.Index.CallResolver.TCallResolver.LookupInLexicalScopes, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType, DRagLint.Index.CallResolver.TCallResolver.WithLayerLibraryMember, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt/6</para>
     /// <para>Returns: True; False; Target &gt; 0</para>
-    /// <para>Reads: FWith</para>
+    /// <para>Reads: FWith, FOracle</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.KeepStoredExternal"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupInLexicalScopes"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.WithLayerLibraryMember"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.WithScopeAt"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BareCallInNearScopes(const ACallRef: TReference; AArgCount: Integer;
@@ -4951,14 +4955,14 @@ type
     /// Not thread-safe: the pass's one resolver, one thread.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.SameText/2</para>
     /// <para>Returns: 0</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 30 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LocalCastTypeAt(const ACallRef: TReference): Int64;
@@ -4975,14 +4979,15 @@ type
     /// alias in this index whose declaration is one.</summary>
     /// <param name="ATypeText">A stored declaration's type text.</param>
     /// <param name="AFileId">The file whose scope the type name is resolved in.</param>
+    /// <param name="AScopeId">The routine or class whose own types come first; 0 = the unit only.</param>
     /// <returns>True for a procedural type; False for any other or unknown type.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ParenlessIsProcValue (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.IsProceduralText, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.SysUtils.Trim</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.IsProceduralText, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameInScope, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.SysUtils.Trim</para>
     /// <para>Returns: IsProceduralText(ATypeText); (S.Kind = skTypeAlias) and IsProceduralText(S.Signature)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.IsProceduralText"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameInScope"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
     /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
@@ -5000,9 +5005,9 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ParenlessIsProcValue (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedSlotType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ParenlessIsProcValue (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: Copy, DRagLint.Index.CallResolver.ExtractReceiverExpr, DRagLint.Index.CallResolver.IsIdentPart, DRagLint.Index.CallResolver.IsIdentStart, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.LexicalParenlessLookup, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.LookupUnitQualifiedValue (+12 more)</para>
-    /// <para>Returns: ''; LookupMemberOnType(ClassId, Leaf).Signature; SymbolById(VarId).Signature; ResultTypeAt(ARef, AnonDeclined); S.Signature</para>
+    /// <para>Returns: ''; LookupMemberOnType(ClassId, Leaf).Signature; SymbolById(VarId).Signature; ResultTypeAt(ARef, AnonDeclined); S.Signature; LookupMemberOnType(ClassId, Leaf, ARef.EnclosingSymbolId).Signature</para>
     /// <para>Complexity: 19 (cyclomatic, outer body), 62 lines (full implementation)</para>
     /// <para>Reads: FNameToUnitValues</para>
     /// <seealso cref="DRagLint.Index.CallResolver.ExtractReceiverExpr"/>
@@ -5033,9 +5038,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ParenlessIsProcValue (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Index.CallResolver.ExtractReceiverExpr, DRagLint.Index.CallResolver.IsIdentPart, DRagLint.Index.CallResolver.IsIdentStart, DRagLint.Index.CallResolver.ParamTypeAt, DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain, DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.IsProceduralTypeText, DRagLint.Index.CallResolver.TCallResolver.LexicalParenlessLookup (+8 more)</para>
+    /// <para>Calls: Copy, DRagLint.Index.CallResolver.ExtractReceiverExpr, DRagLint.Index.CallResolver.IsIdentPart, DRagLint.Index.CallResolver.IsIdentStart, DRagLint.Index.CallResolver.ParamTypeAt, DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain, DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.IsProceduralTypeText, DRagLint.Index.CallResolver.TCallResolver.LexicalParenlessLookup (+9 more)</para>
     /// <para>Returns: False; True</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 46 lines (full implementation)</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 50 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.ExtractReceiverExpr"/>
     /// <seealso cref="DRagLint.Index.CallResolver.IsIdentPart"/>
     /// <seealso cref="DRagLint.Index.CallResolver.IsIdentStart"/>
@@ -5074,7 +5079,7 @@ type
     /// <returns>True when the read is (or may be) a procedure value.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveParenlessRead (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.IsMemberProcValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.MarkLibraryMemberCall (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveParenlessRead (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: Copy, DRagLint.Index.CallResolver.EndsStatement, DRagLint.Index.CallResolver.FindArgumentListOpen, DRagLint.Index.CallResolver.StripLineComment, DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText, DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural, DRagLint.Index.CallResolver.TCallResolver.IsProceduralTypeText, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.StrUtils.EndsStr (+6 more)</para>
     /// <para>Returns: True; (LhsType &lt;&gt; '') and not SameText(LhsType, AResultType); WholeArg and FindArgumentListOpen(Before, OpenCol, ArgIndex)</para>
     /// <para>Complexity: 20 (cyclomatic, outer body), 65 lines (full implementation)</para>
@@ -5119,8 +5124,8 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure TallyParenless(const AReason: string);
@@ -5149,7 +5154,7 @@ type
     /// An overload set is narrowed by arity exactly as the bare-call rung does.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.PickFromMatches, DRagLint.Index.CallResolver.TCallResolver.UnitFileOfDecl, DRagLint.Index.CallResolver.TCallResolver.UnshadowedUnitFile, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.PickFromMatches, DRagLint.Index.CallResolver.TCallResolver.UnitFileOfDecl, DRagLint.Index.CallResolver.TCallResolver.UnshadowedUnitFile, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Returns: 0; PickFromMatches(Matches, AArgCount, AArgsKnown, AConfidence)</para>
     /// <para>Reads: FNameToRoutines</para>
     /// <para>Mutates: AConfidence (out)</para>
@@ -5157,7 +5162,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.UnitFileOfDecl"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.UnshadowedUnitFile"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LookupUnitQualifiedRoutine(const ACallRef: TReference; const AReceiver: string;
@@ -5182,15 +5187,15 @@ type
     /// receiver that typed is a value and never reaches a unit rung. Unit
     /// lookups are cached in FUnitFileOf for the pass.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupUnitQualifiedRoutine (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupUnitQualifiedValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.QualifiedValueTarget (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.LexicalScopeDeclaresValue, DRagLint.Index.CallResolver.TCallResolver.UnitLevelValueVisible, DRagLint.Index.CallResolver.TCallResolver.UnitNameToFileId, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt, Pos, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Contains/1</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupUnitQualifiedRoutine (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupUnitQualifiedValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.QualifiedValueTarget (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.UnitQualifiedFunctionText (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.NameNearerThanUnit, DRagLint.Index.CallResolver.TCallResolver.UnitNameToFileId, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: 0; UnitNameToFileId(AReceiver)</para>
     /// <para>Reads: FUnitFileOf</para>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LexicalScopeDeclaresValue"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.UnitLevelValueVisible"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.NameNearerThanUnit"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.UnitNameToFileId"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.WithScopeAt"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UnshadowedUnitFile(const ARef: TReference; const AReceiver: string): Int64;
@@ -5215,15 +5220,15 @@ type
     /// vars parented directly by a unit, so class constants and record fields
     /// are never candidates.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.QualifiedValueTarget (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.UnitFileOfDecl, DRagLint.Index.CallResolver.TCallResolver.UnshadowedUnitFile, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.QualifiedValueTarget (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeUnitQualifiedHead (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.UnitFileOfDecl, DRagLint.Index.CallResolver.TCallResolver.UnshadowedUnitFile, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Returns: 0; Found</para>
     /// <para>Reads: FNameToUnitValues</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.UnitFileOfDecl"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.UnshadowedUnitFile"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LookupUnitQualifiedValue(const ARef: TReference; const AReceiver: string;
@@ -5249,7 +5254,7 @@ type
     /// own gate declines are not counted.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.CollapseIdenticalEnumCopies, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind, DRagLint.Index.CallResolver.TCallResolver.LookupUnitQualifiedValue, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.UnitNameToFileId, DRagLint.Index.CallResolver.TCallResolver.UnshadowedUnitFile, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.CollapseIdenticalEnumCopies, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind, DRagLint.Index.CallResolver.TCallResolver.LookupUnitQualifiedValue, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.UnitNameToFileId, DRagLint.Index.CallResolver.TCallResolver.UnshadowedUnitFile, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Returns: 0; FindChildOfKind(AReceiverTypeId, ACallRef.NameText, [skEnumValue], False).Id; InUnit[0].Id; FindChildOfKind(AReceiverTypeId, ACallRef.NameText, [skConstDecl], True).Id; LookupUnitQualifiedValue(ACallRef, AReceiver, AReceiverTypeId)</para>
     /// <para>Complexity: 18 (cyclomatic, outer body), 55 lines (full implementation)</para>
     /// <para>Reads: FNameToEnumValues, FEnumStats   Writes: FEnumUnitGateDeclined, FUnitValueBound</para>
@@ -5274,7 +5279,7 @@ type
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveWriteRef (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, DRagLint.Index.CallResolver.TCallResolver.SymbolById, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: Default(TWriteScope)</para>
-    /// <para>Complexity: 14 (cyclomatic, outer body), 34 lines (full implementation)</para>
+    /// <para>Complexity: 15 (cyclomatic, outer body), 35 lines (full implementation)</para>
     /// <para>Reads: FCurHost, FWriteScopes, FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
@@ -5313,7 +5318,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ScopeWriteTarget(const AScope: TWriteScope; const AName: string;
@@ -5332,17 +5337,17 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget/6 (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.InsertNearestFirst, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind, DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers/5, Pos, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.InsertNearestFirst, DRagLint.Index.CallResolver.NamedOf, DRagLint.Index.CallResolver.TCallResolver.ChainHasHelper, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.EndedWithAnonMethod, DRagLint.Index.CallResolver.TCallResolver.HelperValueAt, DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers/5, DRagLint.Index.CallResolver.TCallResolver.SeenChildOfKind, DRagLint.Index.CallResolver.TCallResolver.SiteInRoutine, Pos, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: 0</para>
     /// <para>Overload 2 of 2</para>
-    /// <para>Complexity: 14 (cyclomatic, outer body), 72 lines (full implementation)</para>
+    /// <para>Complexity: 20 (cyclomatic, outer body), 83 lines (full implementation)</para>
     /// <para>Mutates: AReason (out), APendingLevels (out)</para>
     /// <para>Directives: overload</para>
     /// <seealso cref="DRagLint.Index.CallResolver.InsertNearestFirst"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.NamedOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChainHasHelper"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EndedWithAnonMethod"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ScopeWriteTarget(const AScope: TWriteScope; const AName: string;
@@ -5367,15 +5372,16 @@ type
     /// 'ambiguous'; only non-values is 'routine'.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveWriteRef (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: CandInScope, DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget.OnRung, DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget.OthersOnRung, SameText, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
-    /// <para>Returns: 0; Found</para>
+    /// <para>Calls: CandInScope, DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.NearestUnitValue, DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget.EnumsOnRung, DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget.OnRung, DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget.OthersOnRung, SameText, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.LowerCase/1</para>
+    /// <para>Returns: 0; Found; NearestUnitValue(ARef)</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 72 lines (full implementation)</para>
     /// <para>Reads: FNameToUnitValues</para>
     /// <para>Mutates: AReason (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.NearestUnitValue"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget.EnumsOnRung"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget.OnRung"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget.OthersOnRung"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UnitScopeWriteTarget(const ARef: TReference; out AReason: string): Int64;
@@ -5388,8 +5394,8 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure TallyWrite(const AReason: string);
@@ -5433,27 +5439,27 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetProjectCopies, DRagLint.Core.Interfaces.ISymbolStore.HasProjectCopies, DRagLint.Index.CallResolver.TCallResolver.BuildMaps, DRagLint.Index.LibraryOracle.TLibraryOracle.Create, DRagLint.Index.LibraryOracle.TLibraryOracle.SetShadow, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.GetEnvironmentVariable</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Core.Interfaces.ISymbolStore.GetProjectCopies, DRagLint.Core.Interfaces.ISymbolStore.HasProjectCopies, DRagLint.Index.CallResolver.TCallResolver.BuildMaps, DRagLint.Index.CallResolver.TCallResolver.HasLibraryStore, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.Create, DRagLint.Index.LibraryOracle.Lookup.TLibraryOracleLookup.SetShadow, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.GetEnvironmentVariable</para>
     /// <para>constructor</para>
-    /// <para>Reads: FWith, FRows, FOracle, FCopyFiles   Writes: FProfileOn, FForInIntrinsicOff, FStore, FExtraStores, FNameToCands, FNameToRoutines, FNameToEnumValues, FNameToUnitValues (+29 more)</para>
+    /// <para>Reads: FWith, FRows, FOracle, FCopyFiles   Writes: FProfileOn, FForInIntrinsicOff, FStore, FExtraStores, FNameToCands, FNameToRoutines, FNameToEnumValues, FNameToUnitValues (+40 more)</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetProjectCopies"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.HasProjectCopies"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.BuildMaps"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Create"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.SetShadow"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.HasLibraryStore"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStore: ISymbolStore;
       const AExtraStores: TArray<ISymbolStore> = nil);
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FKeptRefs, FLibTypeHelpers, FFileUses, FDeclFileUses, FOracle, FRows, FWith, FLineCache (+19 more)   Writes: FStore</para>
+    /// <para>Reads: FAnonByFile, FKeptRefs, FLibraryLines, FLibTypeHelpers, FTypeHelpers, FHelpedChain, FFileUses, FDeclFileUses (+27 more)   Writes: FStore</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -5469,9 +5475,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOneWithReason (DRagLint.Index.CallResolver.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Model.IsForInImplicitSite/4, DRagLint.Index.CallResolver.CountCallArgs, DRagLint.Index.CallResolver.DotQualifiedName, DRagLint.Index.CallResolver.ExtractReceiverExpr, DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall, DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer, DRagLint.Index.CallResolver.TCallResolver.BareCallInNearScopes, DRagLint.Index.CallResolver.TCallResolver.BindExternally, DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (+27 more)</para>
-    /// <para>Complexity: 74 (cyclomatic, outer body), 381 lines (full implementation)</para>
-    /// <para>Reads: FReceiverStats, FUnitValueBound, FOracle   Writes: FSiteLines, FSiteShapesState, FSiteRef, FSiteArgCount, FAddressEdges</para>
+    /// <para>Calls: Default, DRagLint.Core.Model.IsForInImplicitSite/4, DRagLint.Index.CallResolver.CountCallArgs, DRagLint.Index.CallResolver.DotQualifiedName, DRagLint.Index.CallResolver.ExtractReceiverExpr, DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall, DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer, DRagLint.Index.CallResolver.TCallResolver.BareCallInNearScopes, DRagLint.Index.CallResolver.TCallResolver.BindBareIntrinsic, DRagLint.Index.CallResolver.TCallResolver.BindCompilerName (+45 more)</para>
+    /// <para>Complexity: 120 (cyclomatic, outer body), 459 lines (full implementation)</para>
+    /// <para>Reads: FReceiverStats, FUnitValueBound, FNameToUnitValues, FNameToCands, FOracle   Writes: FSiteLines, FSiteShapesState, FSiteRef, FSiteArgCount, FSiteInstance, FSiteInstanceState, FAddressEdges</para>
     /// <para>Pure</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.Core.Model.IsForInImplicitSite"/>
@@ -5489,15 +5495,15 @@ type
     /// (TSQLiteSymbolStore.ResolveLibraryReadRefs) is expected to leave its stored rows alone.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.KeepStoredExternal (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveLibraryReadRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveLibraryTypeUseRefs (DRagLint.Storage.SQLite.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindLibraryTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveLibraryReadRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveLibraryTypeUseRefs (DRagLint.Storage.SQLite.pas)</para>
     /// <para>Returns: Length(FExtraStores) &gt; 0</para>
     /// <para>Reads: FExtraStores</para>
     /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HasLibraryStore: Boolean;
@@ -5513,15 +5519,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Index.CallResolver.IsIdentChain, DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.TypeOfMember, DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, System.SysUtils.Trim</para>
-    /// <para>Returns: 0; Anc[0].SymbolId; TypeOfMember(Parent, Rest); ResolveTypeNameToSymbol(SignatureReturnType(SymbolById(Target).Signature), SymbolById(Target).FileId)</para>
+    /// <para>Calls: Copy, Default, DRagLint.Index.CallResolver.IsIdentChain, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.DeclaredResultTypeId, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.TypeOfMember, DRagLint.Index.LibraryOracle.Lookup.NormalizeTypeLeaf, System.SysUtils.Trim, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.IndexOf/1</para>
+    /// <para>Returns: 0; Anc[0].SymbolId; TypeOfMember(Parent, Rest); DeclaredResultTypeId(SymbolById(Target))</para>
     /// <para>Complexity: 21 (cyclomatic, outer body), 38 lines (full implementation)</para>
     /// <para>Mutates: AText (var)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.IsIdentChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.SignatureReturnType"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DeclaredResultTypeId"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeOfInheritedReceiver(const ACallRef: TReference; const AReceiverExpr: string;
@@ -5537,13 +5543,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveDeclaredMember (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Index.CallResolver.TCallResolver.NearestClassMember, DRagLint.Index.CallResolver.TCallResolver.TypeOfRecordFieldPath.Marks, DRagLint.Index.CallResolver.TCallResolver.TypeOfRecordFieldPath.Step, ResolveTypeNameToSymbol, SymbolById, System.SysUtils.TStringHelper.Split/1, TakeInlineArray, Trim</para>
-    /// <para>Returns: 0; Step(Name, Mk, Leaf); Step(M.Signature, Mk, Leaf)</para>
+    /// <para>Calls: Before, ChildrenOf, Copy, DeclaredTypeId, Default, DRagLint.Index.CallResolver.IsInlineRecordText, DRagLint.Index.CallResolver.TCallResolver.NearestClassMember, DRagLint.Index.CallResolver.TCallResolver.TypeOfRecordFieldPath.InlineRecordOwner, DRagLint.Index.CallResolver.TCallResolver.TypeOfRecordFieldPath.Marks, DRagLint.Index.CallResolver.TCallResolver.TypeOfRecordFieldPath.Step (+16 more)</para>
+    /// <para>Returns: 0; InlineRecordOwner; Step(Name, Mk, Leaf); Step(M.Signature, Mk, Leaf)</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 157 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.IsInlineRecordText"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.NearestClassMember"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfRecordFieldPath.InlineRecordOwner"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfRecordFieldPath.Marks"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfRecordFieldPath.Step"/>
-    /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeOfRecordFieldPath(const ARef: TReference; var AText: TRcvTypeText): Int64;
@@ -5622,9 +5629,9 @@ type
     /// call is the caller asking about a ref that was never a candidate.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveEnumValueRefs (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: CandInScope, DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.AcrossHosts, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.CollapseIdenticalEnumCopies, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.LexicalScopeDeclaresValue, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead.AnyVisibleIn, DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead.RoutineOnChain (+9 more)</para>
-    /// <para>Returns: 0; E.Id</para>
-    /// <para>Complexity: 28 (cyclomatic, outer body), 188 lines (full implementation)</para>
+    /// <para>Calls: CandInScope, DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.AcrossHosts, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.CollapseIdenticalEnumCopies, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.LexicalScopeDeclaresValue, DRagLint.Index.CallResolver.TCallResolver.LibraryMemberHides, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.NearestUnitValue (+12 more)</para>
+    /// <para>Returns: 0; NearestUnitValue(ARef); E.Id</para>
+    /// <para>Complexity: 35 (cyclomatic, outer body), 211 lines (full implementation)</para>
     /// <para>Reads: FNameToEnumValues, FEnumStats, FNameToUnitValues, FNameToRoutines, FNameToCands</para>
     /// <para>Mutates: AReason (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
@@ -5714,16 +5721,16 @@ type
     /// Counted into ParenlessStats, one outcome per call.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveParenlessRead (DRagLint.Index.CallResolver.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveParenlessCallRefs (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.IsParenlessCallable, DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge, DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ParenlessIsProcValue, DRagLint.Index.CallResolver.TCallResolver.PickFromMatches (+8 more)</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.EndsValueAt, DRagLint.Index.CallResolver.IsParenlessCallable, DRagLint.Index.CallResolver.ParenlessIsReceiver, DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge, DRagLint.Index.CallResolver.TCallResolver.AddCrossUnitParenlessOverloads, DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates (+15 more)</para>
     /// <para>Returns: Default(TCallEdge)</para>
-    /// <para>Complexity: 28 (cyclomatic, outer body), 107 lines (full implementation)</para>
-    /// <para>Writes: FAddressEdges</para>
+    /// <para>Complexity: 45 (cyclomatic, outer body), 132 lines (full implementation)</para>
+    /// <para>Reads: FTieWithHelper   Writes: FAddressEdges</para>
     /// <para>Mutates: AReason (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.EndsValueAt"/>
     /// <seealso cref="DRagLint.Index.CallResolver.IsParenlessCallable"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.ParenlessIsReceiver"/>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureReturnType"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.BareReadSite"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveParenlessRead(const ARef: TReference; out AReason: string): TCallEdge;
@@ -5773,16 +5780,16 @@ type
     /// Counted into MemberReadStats, one outcome per call.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead (DRagLint.Index.CallResolver.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveMemberReadRefs (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.CopyInheritedMember, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.LexicalParenlessLookup, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.NearestClassMember, DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt, System.Generics.Collections.TList.Create/0</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.CopyInheritedMember, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.HelperValueAt, DRagLint.Index.CallResolver.TCallResolver.LexicalParenlessLookup, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.NearestClassMember, DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt/6, System.Generics.Collections.TList.Create/0</para>
     /// <para>Returns: Default(TCallEdge)</para>
-    /// <para>Complexity: 30 (cyclomatic, outer body), 86 lines (full implementation)</para>
+    /// <para>Complexity: 31 (cyclomatic, outer body), 87 lines (full implementation)</para>
     /// <para>Reads: FMemberReadStats</para>
     /// <para>Mutates: AReason (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.BareReadSite"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.CopyInheritedMember"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LexicalParenlessLookup"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.HelperValueAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveBareMemberRead(const ARef: TReference; out AReason: string): TCallEdge;
@@ -5802,13 +5809,13 @@ type
     /// wrote refs.symbol_id. Order is not defined.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext</para>
     /// <para>Reads: FHostBindings</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.GetEnumerator"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HostBindings: TArray<TRefHostBinding>;
@@ -5847,16 +5854,16 @@ type
     /// Counted into WriteStats, one outcome per call.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveWriteEdge (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveWriteRef (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.ExtractReceiverExpr, DRagLint.Index.CallResolver.TCallResolver.AcrossHosts, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.FileIsStale, DRagLint.Index.CallResolver.TCallResolver.LinesOf, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget/6, DRagLint.Index.CallResolver.TCallResolver.TallyWrite, DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget (+6 more)</para>
-    /// <para>Returns: 0; LookupMemberOnType(ClassId, ARef.NameText).Id; LookupMemberOnType(WType, ARef.NameText).Id; ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason); UnitScopeWriteTarget(ARef.FileId, LowerCase(ARef.NameText), AReason)</para>
-    /// <para>Complexity: 20 (cyclomatic, outer body), 70 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.ExtractReceiverExpr, DRagLint.Index.CallResolver.TCallResolver.AcrossHosts, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.FileIsStale, DRagLint.Index.CallResolver.TCallResolver.HelperValueAt, DRagLint.Index.CallResolver.TCallResolver.LibraryMemberHides, DRagLint.Index.CallResolver.TCallResolver.LinesOf, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget/6 (+7 more)</para>
+    /// <para>Returns: 0; HelperValueAt(ClassId, ARef.NameText, ARef).Id; LookupMemberOnType(ClassId, ARef.NameText, ARef.EnclosingSymbolId).Id; LookupMemberOnType(WType, ARef.NameText).Id; ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason); UnitScopeWriteTarget(ARef, AReason)</para>
+    /// <para>Complexity: 22 (cyclomatic, outer body), 78 lines (full implementation)</para>
     /// <para>Writes: FWriteReceiver</para>
     /// <para>Mutates: AReason (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.ExtractReceiverExpr"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileIsStale"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LinesOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.HelperValueAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveWriteRef(const ARef: TReference; out AReason: string): Int64;
@@ -5916,7 +5923,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ValueUseEdge(const ARef: TReference; ATargetId: Int64; const AMode: string): TCallEdge;
@@ -5953,16 +5960,16 @@ type
     /// refs.symbol_id and nothing else. Counted into ValueReadStats.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveValueReadRefs (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AcrossHosts, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.LocalDeclNamesOf, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget/7, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt, DRagLint.Index.CallResolver.TCallResolver.WriteScopeOf, System.Generics.Collections.TArray.Contains/2, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1</para>
-    /// <para>Returns: 0; ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason, Pending); UnitScopeWriteTarget(ARef.FileId, Lc, AReason)</para>
-    /// <para>Complexity: 28 (cyclomatic, outer body), 70 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AcrossHosts, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.LibraryMemberHides, DRagLint.Index.CallResolver.TCallResolver.LocalDeclNamesOf, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget/7, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt/6, DRagLint.Index.CallResolver.TCallResolver.WriteScopeOf, System.Generics.Collections.TArray.Contains/2, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1</para>
+    /// <para>Returns: 0; ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason, Pending); UnitScopeWriteTarget(ARef, AReason)</para>
+    /// <para>Complexity: 30 (cyclomatic, outer body), 71 lines (full implementation)</para>
     /// <para>Reads: FValueReadStats</para>
     /// <para>Mutates: AReason (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.BareReadSite"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LibraryMemberHides"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LocalDeclNamesOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.MultiHostRef"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveBareValueRead(const ARef: TReference; out AReason: string): Int64;
@@ -5984,10 +5991,10 @@ type
     /// library target has no call_edges row: the name on the ref is the target. Reads the
     /// site's source line.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveLibraryTypeUseRefs (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Index.CallResolver.IsIdentChain, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.FileOwnUses, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite, DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse.DeclaredInScope, DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse.SiteGeneric (+10 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindLibraryTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead (DRagLint.Index.CallResolver.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveLibraryTypeUseRefs (DRagLint.Storage.SQLite.pas)</para>
+    /// <para>Calls: Copy, Default, DRagLint.Index.CallResolver.IsIdentChain, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.FileOwnUses, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite, DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse.DeclaredInScope, DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse.SiteGeneric (+11 more)</para>
     /// <para>Returns: ''; FOracle.BindTypeName(ARef.NameText, SiteGeneric, FileUsesUnits(ARef.FileId), SiteUsesInOrder(ARef), Rcv)</para>
-    /// <para>Complexity: 12 (cyclomatic, outer body), 57 lines (full implementation)</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 61 lines (full implementation)</para>
     /// <para>Reads: FExtraStores, FOracle</para>
     /// <para>Mutates: AExternalKind (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.IsIdentChain"/>
@@ -6041,10 +6048,10 @@ type
     /// declines.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveLibraryReadRefs (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.IsParenlessCallable, DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.FileOwnUses, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.LibraryScopeType, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ParenlessIsProcValue, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresBare, DRagLint.Index.CallResolver.TCallResolver.SiteUsesInOrder, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt, DRagLint.Index.LibraryOracle.TLibraryOracle.BindBareRead, System.SysUtils.IsValidIdent, System.SysUtils.SameText/2</para>
-    /// <para>Returns: ''</para>
-    /// <para>Complexity: 25 (cyclomatic, outer body), 85 lines (full implementation)</para>
-    /// <para>Reads: FExtraStores, FOracle, FLibReadStats</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.IsParenlessCallable, DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.FileOwnUses, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.LibraryAncestorMember, DRagLint.Index.CallResolver.TCallResolver.LibraryScopeType, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.NamesUsedUnit (+11 more)</para>
+    /// <para>Returns: ''; WithLayerLibraryMember(ARef, IsValue); LibraryAncestorMember(ARef, Kind, Sigs); ResolveLibraryTypeUse(ARef, AExternalKind); 'System.' + SYSTEM_CONSTANTS[IndexText(ARef.NameText, SYSTEM_CONSTANTS)]; ARef.NameText</para>
+    /// <para>Complexity: 45 (cyclomatic, outer body), 133 lines (full implementation)</para>
+    /// <para>Reads: FExtraStores, FLibReadStats, FOracle</para>
     /// <para>Mutates: AExternalKind (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.IsParenlessCallable"/>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureReturnType"/>
@@ -6185,7 +6192,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveTypeUse(const ARef: TReference; out AReason: string): Int64;
@@ -6206,7 +6213,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveExceptionType(const ARef: TReference; out AReason: string): Int64;
@@ -6231,12 +6238,11 @@ type
     /// into TypeUseStats.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveAttributeRefs (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName, DRagLint.Index.CallResolver.TCallResolver.ResolveAttribute.AttributeClassOf, IsValidIdent, ResolveTypeNameToSymbol, SymbolById, Trim</para>
     /// <para>Returns: 0; if Suffixed &gt; 0 then Suffixed</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 27 lines (full implementation)</para>
     /// <para>Mutates: AReason (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupTypeName"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveAttribute.AttributeClassOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
@@ -6294,7 +6300,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveTypeRead(const ARef: TReference; out AReason: string): Int64;
@@ -6319,8 +6325,8 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function OracleStats: TOracleStats;
@@ -6339,8 +6345,8 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ProfBegin(ASlot: TCallProfSlot): Int64;
@@ -6356,8 +6362,8 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ProfEnd(ASlot: TCallProfSlot; AMark: Int64);
@@ -6376,7 +6382,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ActiveHelperAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ProfileLines: TArray<string>;
@@ -6397,10 +6403,10 @@ type
   /// ARefCol - 1 - StopL)).</returns>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BareReadSite (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveWriteRef (DRagLint.Index.CallResolver.pas)</para>
+  /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedSlotType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BareReadSite (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas) (+1 more)</para>
   /// <para>Calls: Copy, DRagLint.Index.CallResolver.IsIdentPart, System.SysUtils.Trim</para>
   /// <para>Complexity: 42 (cyclomatic, outer body), 114 lines (full implementation)</para>
-  /// <para>Pure</para>
+  /// <para>Effect-free (proven)</para>
   /// <seealso cref="DRagLint.Index.CallResolver.IsIdentPart"/>
   /// <seealso cref="System.SysUtils.Trim"/>
   /// <!-- drag-lint:auto END -->
@@ -6415,7 +6421,7 @@ type
   /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
+  /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.UnwrapParenHead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
   /// <para>Calls: Copy, DRagLint.Index.CallResolver.IsIdentPart, DRagLint.Index.CallResolver.IsIdentStart, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
   /// <para>Complexity: 32 (cyclomatic, outer body), 69 lines (full implementation)</para>
   /// <para>Mutates: ATypeName (out)</para>
@@ -6444,10 +6450,11 @@ type
   /// contribute separators. Pure over ALines.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
-  /// <para>Calls: DRagLint.Index.CallResolver.CountCallArgs.Next, DRagLint.Index.CallResolver.IsIdentPart, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount</para>
+  /// <para>Calls: DRagLint.Analysis.Purity.SkipTypeArgs, DRagLint.Index.CallResolver.CountCallArgs.Next, DRagLint.Index.CallResolver.IsIdentPart, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount</para>
   /// <para>Returns: 0; if SawArg then Commas + 1</para>
-  /// <para>Complexity: 57 (cyclomatic, outer body), 152 lines (full implementation)</para>
+  /// <para>Complexity: 60 (cyclomatic, outer body), 165 lines (full implementation)</para>
   /// <para>Mutates: AKnown (out)</para>
+  /// <seealso cref="DRagLint.Analysis.Purity.SkipTypeArgs"/>
   /// <seealso cref="DRagLint.Index.CallResolver.CountCallArgs.Next"/>
   /// <seealso cref="DRagLint.Index.CallResolver.IsIdentPart"/>
   /// <seealso cref="System.Classes.TStrings.Get"/>
@@ -6467,7 +6474,7 @@ type
   /// which case the caller must not filter on it.</returns>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Called from: DRagLint.Doc.Facts.OverloadArityTag (DRagLint.Doc.Facts.pas), DRagLint.Index.CallResolver.IsParenlessCallable (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.PropertyIndexArity (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.NarrowByArgShapes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.NarrowByExactArgTypes (DRagLint.Index.CallResolver.pas) (+5 more)</para>
+  /// <para>Called from: DRagLint.Doc.Facts.OverloadArityTag (DRagLint.Doc.Facts.pas), DRagLint.Index.CallResolver.IsParenlessCallable (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.KeepArity (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.PreferCharOverloads (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.PreferStringOverloads (DRagLint.Index.CallResolver.pas) (+13 more)</para>
   /// <para>Calls: Copy, Pos, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetEnumerator, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.StrUtils.SplitString, System.StrUtils.StartsText, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1</para>
   /// <para>Returns: False; True</para>
   /// <para>Complexity: 25 (cyclomatic, outer body), 103 lines (full implementation)</para>
@@ -6498,14 +6505,14 @@ type
   /// SignatureArityRange. Shared by DispatchResolver (implements ties, rb5-gen)
   /// and the call-side overload narrowing (rb5-ovl).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Called from: DRagLint.Index.CallResolver.ParamShapeKey (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.NarrowByArgShapes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.NarrowByExactArgTypes (DRagLint.Index.CallResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.NarrowByParamTypes (DRagLint.Index.DispatchResolver.pas)</para>
-  /// <para>Calls: Copy, Pos, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.StrUtils.MatchStr, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.StringReplace, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
+  /// <para>Called from: DRagLint.Index.CallResolver.FitsTypeArgs (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.ParamShapeKey (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.PreferCharOverloads (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.PreferStringOverloads (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.ProceduralFact (DRagLint.Index.CallResolver.pas) (+8 more)</para>
+  /// <para>Calls: Copy, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.StrUtils.MatchStr, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.StringReplace, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
   /// <para>Complexity: 20 (cyclomatic, outer body), 64 lines (full implementation)</para>
-  /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-  /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
   /// <seealso cref="System.Generics.Collections.TList.Add"/>
   /// <seealso cref="System.Generics.Collections.TList.Create"/>
   /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+  /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+  /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   function ParamTypeKey(const ASignature: string): string;
@@ -7915,7 +7922,7 @@ var
   { E-RENAME-RESIDUE: Delphi's own tie-break among two or more in-scope types of a name, or 0. A candidate counts
     only as a TOP-LEVEL type (its qualified name is its unit's name, a dot, its name): a nested one is visible by
     its bare name only inside its class, and where the text sits is not known here. }
-  function PickShadowingType(ACands: TList<TSymbol>; AFile: Int64; const AQual: string): Int64; // dl:ok too-many-exit-points@ba7c, cyclomatic-complexity@9ab2 -- REVIEWED 2026-11-07 (lane 147-B5): each Exit is one of the three Delphi tie-break rules deciding, or one of its declines (nested candidate, duplicate qualifier match, implementation-section own type, unit missing from or split across the uses sections); a flag-and-fall-through rewrite would hide which rule answered.; REVIEWED 2026-12-20 v200 SELFLINT: cyclomatic-complexity (31): one branch per Delphi tie-break rule and decline, as the exit review says; REVIEWED 2026-12-23 SELFLZ25: re-measured, the reason above still holds
+  function PickShadowingType(ACands: TList<TSymbol>; AFile: Int64; const AQual: string): Int64; // dl:ok too-many-exit-points@8058, cyclomatic-complexity@a496 -- (lane 147-B5): each Exit is one of the three Delphi tie-break rules deciding, or one of its declines (nested candidate, duplicate qualifier match, implementation-section own type, unit missing from or split across the uses sections); a flag-and-fall-through rewrite would hide which rule answered. v200 SELFLINT: cyclomatic-complexity (31): one branch per Delphi tie-break rule and decline, as the exit review says SELFLZ25: re-measured, the reason above still holds
   var
     Picked  : TList<TSymbol>;
     BestLine, BestCol: Integer;
@@ -11309,14 +11316,14 @@ var
   Start : Integer;
   InStr : Boolean;
   Group : string ;
-  Colon : Integer;
-  Count : Integer;
   Remain: Integer;
 
   { One parameter group: consume its names from Remain; when the wanted index
     falls inside it, answer the group's type. }
   function TakeGroup(const AGroup: string): Boolean;
   var
+    Colon   : Integer;
+    Count   : Integer;
     TypeText: string ;
     Eq      : Integer;
   begin
@@ -20286,7 +20293,7 @@ begin
   Result:= Text;
 end;
 
-function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@a4e7, cyclomatic-complexity@a595, cognitive-complexity@daf5, routine-nesting-depth@0571 -- REVIEWED 2026-12-21 v230 INT23C: re-hashed after merging XRES23A-K (each lane reviewed its own arm; the merge adds no branch); REVIEWED 2026-12-21 v230 XRES23E: + the Integer literal form (`var N := 22`), folded into the string form's Exit, no new Exit; REVIEWED 2026-12-21 v220 X5: + the one-line string form (Copy of a string, a sum led by a string), one more Exit and the nested StringExprText; one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit); REVIEWED 2026-12-17 INT-170: one Exit per initializer form (for-in, as, index, call, library member, chain), each a decision with its own result; EXT170-B added the chain form
+function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@a4e7, cyclomatic-complexity@4f0a, cognitive-complexity@f75a, routine-nesting-depth@0571 -- v230 INT23C: re-hashed after merging XRES23A-K (each lane reviewed its own arm; the merge adds no branch) v230 XRES23E: + the Integer literal form (`var N := 22`), folded into the string form's Exit, no new Exit v220 X5: + the one-line string form (Copy of a string, a sum led by a string), one more Exit and the nested StringExprText; one Exit per initializer form (for-in, as, index, call), each a decision with its own result L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit) INT-170: one Exit per initializer form (for-in, as, index, call, library member, chain), each a decision with its own result; EXT170-B added the chain form
 var
   Lines: TStringList;
   IsFor: Boolean    ;
@@ -22593,7 +22600,7 @@ begin
   var Text: string;
   try
     Text:= TFile.ReadAllText(ADproj);
-  except  // dl:ok try-except-swallowed@7e54 -- 150-RS1: an unreadable .dproj means no scope names are known (the documented [] answer); the resolve pass must not abort on a side file
+  except  // 150-RS1: an unreadable .dproj means no scope names are known (the documented [] answer); the resolve pass must not abort on a side file
     on EInOutError do Exit;
     on EFileStreamError do Exit;
   end;
@@ -22706,7 +22713,7 @@ end;
       procedural value) or the project declares a routine / class member of
       the name, BindBare -- the enclosing class's library ancestor,
       then a library routine of a used unit. }
-function TCallResolver.BindExternally(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;  // dl:ok too-many-exit-points@2542, cyclomatic-complexity@9075, cognitive-complexity@7195 -- REVIEWED 2026-12-27 2.10 R1 (re-read after its edit, the reason stands); REVIEWED 2026-12-21 v230 INT23C: re-hashed after merging XRES23A-K (each lane reviewed its own arm; the merge adds no branch); REVIEWED 2026-12-21 v230 XRES23E: (42) + the two-helper decline after BindHead (ProjectHelperHides holds the logic); REVIEWED 2026-12-02 (v163 INT2, after FOLD-RES F5 mark strip; first 2026-10-28 item 4, lane R4R): one exit per receiver shape -- bare, project type, by-name type, untyped head -- plus the declines that keep a library name from overriding the project's own declaration; each is a distinct outcome the comment above lists in order; complexity 35 is the same shape ladder (FOLD-RES F5 added the subscript-mark strip).
+function TCallResolver.BindExternally(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;  // dl:ok too-many-exit-points@2542, cyclomatic-complexity@6eee, cognitive-complexity@66ae -- 2.10 R1 (re-read after its edit, the reason stands) v230 INT23C: re-hashed after merging XRES23A-K (each lane reviewed its own arm; the merge adds no branch) v230 XRES23E: (42) + the two-helper decline after BindHead (ProjectHelperHides holds the logic) (v163 INT2, after FOLD-RES F5 mark strip; first 2026-10-28 item 4, lane R4R): one exit per receiver shape -- bare, project type, by-name type, untyped head -- plus the declines that keep a library name from overriding the project's own declaration; each is a distinct outcome the comment above lists in order; complexity 35 is the same shape ladder (FOLD-RES F5 added the subscript-mark strip).
   var AText: TRcvTypeText): string;
 var
   Reason  : string;

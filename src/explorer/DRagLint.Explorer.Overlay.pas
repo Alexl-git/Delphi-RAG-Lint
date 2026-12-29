@@ -37,7 +37,7 @@ procedure AddCoverage(var pModel: TExplorerModel; const pDbPath: string);
 /// reports on its own run are no findings.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Explorer.BuildExplorerModel (DRagLint.CLI.Explorer.pas)</para>
-/// <para>Calls: DRagLint.Core.Notices.IsNoticeRule, DRagLint.Explorer.Overlay.PathKey, DRagLint.Explorer.Overlay.ReadFindings, DRagLint.Explorer.Overlay.UnitsBy, System.Generics.Collections.TDictionary.TryGetValue, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.Exception.Create/1, System.SysUtils.ExtractFileName</para>
+/// <para>Calls: DRagLint.Core.Notices.IsNoticeRule, DRagLint.Explorer.Overlay.PathKey, DRagLint.Explorer.Overlay.ReadFindings, DRagLint.Explorer.Overlay.UnitsBy, System.Generics.Collections.TDictionary.TryGetValue, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONValue.TryGetValue/2, System.SysUtils.Exception.Create/1, System.SysUtils.ExtractFileName</para>
 /// <seealso cref="DRagLint.Core.Notices.IsNoticeRule"/>
 /// <seealso cref="DRagLint.Explorer.Overlay.PathKey"/>
 /// <seealso cref="DRagLint.Explorer.Overlay.ReadFindings"/>

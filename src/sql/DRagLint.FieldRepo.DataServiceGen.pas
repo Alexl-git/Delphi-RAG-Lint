@@ -45,9 +45,9 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: DRagLint.Core.Encoding.ReadSourceFileText, DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.DataServiceGen.MarkDIUnit, DRagLint.FieldRepo.DomainBind.LoadDomainBinds, DRagLint.FieldRepo.DomainBind.MergeDomainBinds (+25 more)</para>
+/// <para>Calls: Default, DRagLint.Core.Encoding.ReadSourceFileText, DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.DataServiceGen.MarkDIUnit, DRagLint.FieldRepo.DomainBind.LoadDomainBinds (+35 more)</para>
 /// <para>Returns: L.ToArray</para>
-/// <para>Complexity: 19 (cyclomatic, outer body), 101 lines (full implementation)</para>
+/// <para>Complexity: 27 (cyclomatic, outer body), 128 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Encoding.ReadSourceFileText"/>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.AddServerRegistration"/>
@@ -210,7 +210,7 @@ uses
   DRagLint.FieldRepo.OrmPlanJson,
   DRagLint.FieldRepo.OrmRun,
   DRagLint.FieldRepo.OrmTestGen,
-  DRagLint.FieldRepo.OrmUnitSet,  // dl:ok uses-global-census@0232 -- REVIEWED 2026-12-24 SELFLZ26: the hand-code line prefix belongs to the unit that writes those lines; the pair travels together
+  DRagLint.FieldRepo.OrmUnitSet,
   DRagLint.FieldRepo.Schema;
 
 const

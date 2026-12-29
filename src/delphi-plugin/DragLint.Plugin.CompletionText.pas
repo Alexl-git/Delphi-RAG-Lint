@@ -31,7 +31,7 @@ uses
 /// own completion list never asks that.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.CompletionForm.KindWord (DragLint.Plugin.CompletionForm.pas)</para>
-/// <para>Returns: 'method'; 'function'; 'constructor'; 'field'; 'variable'; 'class'; 'interface'; 'unit'; 'property'; 'enum'; 'const'; 'record'; ''</para>
+/// <para>Returns: 'method'; 'function'; 'constructor'; 'field'; 'variable'; 'class'</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 18 lines (full implementation)</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -71,7 +71,7 @@ procedure SplitCompletionSignature(const ASignature: string; out AParams, ARetur
 /// ': ' rendered that as `const Derived: = MaxItems * 2`. The colon belongs to
 /// a type, so it is dropped exactly when there is no type to introduce.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ShowAt (DragLint.Plugin.CompletionForm.pas)</para>
+/// <para>Called from: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FillList (DragLint.Plugin.CompletionForm.pas), DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ListBoxDrawItem (DragLint.Plugin.CompletionForm.pas)</para>
 /// <para>Returns: ' '; ': '</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->

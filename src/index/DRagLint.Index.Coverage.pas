@@ -42,8 +42,8 @@ type
   /// <summary>Coverage classification result for one immediate child folder.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.Coverage.pas), DRagLint.CLI.DoSelfTestCoverage (DRagLint.CLI.pas), DRagLint.Index.Coverage.ComputeCoverage (DRagLint.Index.Coverage.pas)</para>
-  /// <para>Used in units: Config.IndexesFrame, DRagLint.CLI, DRagLint.Index.Coverage</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Index.Coverage.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoSelfTestCoverage (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.Index.Coverage.ComputeCoverage (DRagLint.Index.Coverage.pas)</para>
+  /// <para>Used in units: Config.IndexesFrame, [drag-lint]DRagLint.CLI.CoverageVerb, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.Index.Coverage</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCoverageItem = record
@@ -76,10 +76,10 @@ type
 /// 5. ckUnassigned - none of the above.
 /// Not thread-safe; call from the owning thread only.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoSelfTestCoverage (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoSelfTestCoverage (DRagLint.CLI.OtherVerbs.pas)</para>
 /// <para>Calls: Default, DRagLint.Index.Coverage.IsBuiltinPrune, DRagLint.Index.Coverage.IsUnderRoot, DRagLint.Index.Coverage.NormPath, DRagLint.Index.Glob.TGlob.Matches, DRagLint.Index.Plan.ResolvePlan, DRagLint.Project.Resolver.TProjectResolver.ResolveLibraryPaths, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.IndexOf (+7 more)</para>
 /// <para>Returns: nil; Results.ToArray</para>
-/// <para>Complexity: 21 (cyclomatic, outer body), 185 lines (full implementation)</para>
+/// <para>Complexity: 20 (cyclomatic, outer body), 185 lines (full implementation)</para>
 /// <para>Catches: Exception (empty)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Index.Coverage.IsBuiltinPrune"/>
@@ -96,9 +96,9 @@ function ComputeCoverage(const AManifest: TIndexManifest; const ARoot: string; A
 /// <returns>'indexed', 'overlap', 'excluded', 'library', or 'unassigned'.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoSelfTestCoverage (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoSelfTestCoverage (DRagLint.CLI.OtherVerbs.pas)</para>
 /// <para>Returns: 'indexed'; 'overlap'; 'excluded'; 'library'; 'unassigned'</para>
-/// <para>Pure</para>
+/// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CoverageKindStr(K: TCoverageKind): string;

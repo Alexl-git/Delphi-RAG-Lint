@@ -55,7 +55,7 @@ function TxtIsBinaryDfm(const ABytes: TBytes): Boolean;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.TXT.TV151TXTRules.CheckRawBytes (DRagLint.V151.TXT.pas)</para>
 /// <para>Calls: DRagLint.V151.TXT.Support.DecodeAt, DRagLint.V151.TXT.Support.IsBidi, DRagLint.V151.TXT.Support.IsBinaryForm, DRagLint.V151.TXT.Support.IsControl, DRagLint.V151.TXT.Support.IsHalfOfLetter, DRagLint.V151.TXT.Support.IsInvisible, DRagLint.V151.TXT.Support.MakeFinding, System.Generics.Collections.TList.Add, System.SysUtils.Format/2</para>
-/// <para>Complexity: 21 (cyclomatic, outer body), 60 lines (full implementation)</para>
+/// <para>Complexity: 23 (cyclomatic, outer body), 62 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.TXT.Support.DecodeAt"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.IsBidi"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.IsBinaryForm"/>

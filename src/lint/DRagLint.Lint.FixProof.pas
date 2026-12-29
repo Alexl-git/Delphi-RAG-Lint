@@ -281,7 +281,7 @@ uses
   , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.QueryRules
-  , DRagLint.Lint.Autofix  // dl:ok circular-uses@8bac -- REVIEWED 2026-12-28 STYLEFIX312: Autofix asks this unit whether a place is proved, from its implementation section
+  , DRagLint.Lint.Autofix
   , DRagLint.Lint.FixScope
   , DRagLint.V312.CallTarget
   , DRagLint.V312.StyleProof

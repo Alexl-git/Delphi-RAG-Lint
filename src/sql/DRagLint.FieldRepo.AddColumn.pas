@@ -81,7 +81,7 @@ uses
   FireDAC.Stan.Param,
   DRagLint.FieldRepo.DbProviderFb,
   DRagLint.FieldRepo.FbTypes,
-  DRagLint.FieldRepo.Schema;  // dl:ok uses-global-census@7cd7 -- REVIEWED 2026-12-25 FEV29-D: the names of the DL_FIELDS_INFO columns belong to the schema unit
+  DRagLint.FieldRepo.Schema;
 
 const
   { RDB$FIELDS.RDB$FIELD_TYPE and the sub types used here }

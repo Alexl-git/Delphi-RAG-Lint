@@ -83,7 +83,7 @@ uses
   System.Math,
   System.StrUtils,
   System.RegularExpressions,
-  DRagLint.Analysis.Purity;  // dl:ok uses-global-census@d28b -- REVIEWED 2026-12-27 INT29: one constant, the longest argument list both units read; a copy could drift apart
+  DRagLint.Analysis.Purity;
 
 const
   TEXT_TYPES: array[0..9] of string = ('string', 'unicodestring', 'ansistring', 'widestring', 'rawbytestring', 'utf8string',

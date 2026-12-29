@@ -489,8 +489,8 @@ function WithoutUnreachableRules(const ARules: TConversionRuleSet;
 /// type; the re-emit reads each from the source block.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock.ReportBookChecks (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.Rules.ValidateBlocks (DRagLint.Convert.Rules.pas)</para>
-/// <para>Calls: Copy, Pos, System.SysUtils.IsValidIdent</para>
-/// <seealso cref="System.SysUtils.IsValidIdent"/>
+/// <para>Calls: Copy, DRagLint.Core.DelphiName.HasNameForm, Pos</para>
+/// <seealso cref="DRagLint.Core.DelphiName.HasNameForm"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function WarnPlaceholders(const AText: string): TArray<string>;

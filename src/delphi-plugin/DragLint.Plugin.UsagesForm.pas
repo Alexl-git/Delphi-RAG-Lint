@@ -22,11 +22,11 @@ uses
 /// <param name="ADbPath"><!-- drag-lint:auto type -->const string</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.InvokeFindUsages (DragLint.Plugin.Editor.pas), DragLint.Plugin.StructureForm.TDragLintStructureForm.FindUsagesClick (DragLint.Plugin.StructureForm.pas)</para>
-/// <para>Calls: DragLint.Plugin.UsagesForm.TDragLintUsagesForm.Create, DragLint.Plugin.UsagesForm.TDragLintUsagesForm.LoadUsages/3, DragLint.Plugin.UsagesForm.TDragLintUsagesForm.SetPositionFromCaret</para>
+/// <para>Called from: DragLint.Plugin.Editor.InvokeFindUsages (DragLint.Plugin.Editor.pas), DragLint.Plugin.StructureForm.TDragLintStructureForm.FindUsagesClick (DragLint.Plugin.StructureForm.pas) ?</para>
+/// <para>Calls: DragLint.Plugin.UsagesForm.TDragLintUsagesForm.CreateUsages, DragLint.Plugin.UsagesForm.TDragLintUsagesForm.LoadUsages/3, DragLint.Plugin.UsagesForm.TDragLintUsagesForm.SetPositionFromCaret</para>
 /// <para>Overload 1 of 2</para>
 /// <para>Directives: overload</para>
-/// <seealso cref="DragLint.Plugin.UsagesForm.TDragLintUsagesForm.Create"/>
+/// <seealso cref="DragLint.Plugin.UsagesForm.TDragLintUsagesForm.CreateUsages"/>
 /// <seealso cref="DragLint.Plugin.UsagesForm.TDragLintUsagesForm.LoadUsages"/>
 /// <seealso cref="DragLint.Plugin.UsagesForm.TDragLintUsagesForm.SetPositionFromCaret"/>
 /// <!-- drag-lint:auto END -->
@@ -41,11 +41,11 @@ procedure ShowFindUsages(const ASymbolName, AExePath, ADbPath: string); overload
 /// <param name="ADbPaths"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.StructureForm.TDragLintStructureForm.FindUsagesClick (DragLint.Plugin.StructureForm.pas)</para>
-/// <para>Calls: DragLint.Plugin.UsagesForm.TDragLintUsagesForm.Create, DragLint.Plugin.UsagesForm.TDragLintUsagesForm.LoadUsages/3, DragLint.Plugin.UsagesForm.TDragLintUsagesForm.SetPositionFromCaret</para>
+/// <para>Called from: DragLint.Plugin.Editor.InvokeFindUsages (DragLint.Plugin.Editor.pas), DragLint.Plugin.StructureForm.TDragLintStructureForm.FindUsagesClick (DragLint.Plugin.StructureForm.pas)</para>
+/// <para>Calls: DragLint.Plugin.UsagesForm.TDragLintUsagesForm.CreateUsages, DragLint.Plugin.UsagesForm.TDragLintUsagesForm.LoadUsages/3, DragLint.Plugin.UsagesForm.TDragLintUsagesForm.SetPositionFromCaret</para>
 /// <para>Overload 2 of 2</para>
 /// <para>Directives: overload</para>
-/// <seealso cref="DragLint.Plugin.UsagesForm.TDragLintUsagesForm.Create"/>
+/// <seealso cref="DragLint.Plugin.UsagesForm.TDragLintUsagesForm.CreateUsages"/>
 /// <seealso cref="DragLint.Plugin.UsagesForm.TDragLintUsagesForm.LoadUsages"/>
 /// <seealso cref="DragLint.Plugin.UsagesForm.TDragLintUsagesForm.SetPositionFromCaret"/>
 /// <!-- drag-lint:auto END -->
@@ -59,10 +59,10 @@ procedure ShowFindUsages(const ASymbolName, AExePath: string; const ADbPaths: TA
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Cmd.FindUsagesScope.FindUsagesIn (DragLint.Plugin.Cmd.FindUsagesScope.pas)</para>
-/// <para>Calls: DragLint.Plugin.UsagesForm.ScopeIndexOf, DragLint.Plugin.UsagesForm.ScopeWordAt, DragLint.Plugin.UsagesForm.TDragLintUsagesForm.Create, DragLint.Plugin.UsagesForm.TDragLintUsagesForm.LoadUsages/3, DragLint.Plugin.UsagesForm.TDragLintUsagesForm.SetPositionFromCaret</para>
+/// <para>Calls: DragLint.Plugin.UsagesForm.ScopeIndexOf, DragLint.Plugin.UsagesForm.ScopeWordAt, DragLint.Plugin.UsagesForm.TDragLintUsagesForm.CreateUsages, DragLint.Plugin.UsagesForm.TDragLintUsagesForm.LoadUsages/3, DragLint.Plugin.UsagesForm.TDragLintUsagesForm.SetPositionFromCaret</para>
 /// <seealso cref="DragLint.Plugin.UsagesForm.ScopeIndexOf"/>
 /// <seealso cref="DragLint.Plugin.UsagesForm.ScopeWordAt"/>
-/// <seealso cref="DragLint.Plugin.UsagesForm.TDragLintUsagesForm.Create"/>
+/// <seealso cref="DragLint.Plugin.UsagesForm.TDragLintUsagesForm.CreateUsages"/>
 /// <seealso cref="DragLint.Plugin.UsagesForm.TDragLintUsagesForm.LoadUsages"/>
 /// <seealso cref="DragLint.Plugin.UsagesForm.TDragLintUsagesForm.SetPositionFromCaret"/>
 /// <!-- drag-lint:auto END -->
@@ -100,9 +100,13 @@ procedure HideFindUsages;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.DockForm.TDragLintDockFrame.HandleInitTimer (DragLint.Plugin.DockForm.pas)</para>
-/// <para>Calls: DragLint.Plugin.UsagesForm.TDragLintUsagesForm.Create</para>
+/// <para>Calls: DragLint.Plugin.UsagesForm.TDragLintUsagesForm.CreateUsages, DragLint.Plugin.WindowFit.EmbedForm, DragLint.Plugin.WindowFit.FitHeight, DragLint.Plugin.WindowFit.FitWidth, DragLint.Plugin.WindowFit.HostPPI</para>
 /// <para>UI thread only -- touches AParent, Frm</para>
-/// <seealso cref="DragLint.Plugin.UsagesForm.TDragLintUsagesForm.Create"/>
+/// <seealso cref="DragLint.Plugin.UsagesForm.TDragLintUsagesForm.CreateUsages"/>
+/// <seealso cref="DragLint.Plugin.WindowFit.EmbedForm"/>
+/// <seealso cref="DragLint.Plugin.WindowFit.FitHeight"/>
+/// <seealso cref="DragLint.Plugin.WindowFit.FitWidth"/>
+/// <seealso cref="DragLint.Plugin.WindowFit.HostPPI"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure CreateEmbeddedUsages(AOwner: TComponent; AParent: TWinControl);

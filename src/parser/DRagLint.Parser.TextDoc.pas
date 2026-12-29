@@ -92,7 +92,7 @@ type
 /// directory walk never admits one: only a project index does, for the files beside its
 /// project file.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DropExcludedDocs (DRagLint.CLI.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.WalkAndIndex (DRagLint.Core.Indexer.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.DropExcludedDocs (DRagLint.CLI.IndexRun.pas), DRagLint.Core.Indexer.TIndexer.ExtractParse (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.WalkAndIndex (DRagLint.Core.Indexer.pas)</para>
 /// <para>Calls: System.StrUtils.MatchText</para>
 /// <para>Returns: MatchText(AExt, ['.md', '.ini', '.json', '.pdf'])</para>
 /// <seealso cref="System.StrUtils.MatchText"/>

@@ -90,12 +90,13 @@ type
 /// Pure; allocates nothing the caller owns. Not thread-affine.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.SurfaceFingerprint.SurfaceFingerprint (DRagLint.Analysis.SurfaceFingerprint.pas)</para>
-/// <para>Calls: DRagLint.Analysis.SurfaceFingerprint.CollectBodyLines, DRagLint.Analysis.SurfaceFingerprint.CollectSymbolLines, DRagLint.Analysis.SurfaceFingerprint.InterfaceUsesLine</para>
+/// <para>Calls: DRagLint.Analysis.SurfaceFingerprint.CollectBodyLines, DRagLint.Analysis.SurfaceFingerprint.CollectSymbolLines, DRagLint.Analysis.SurfaceFingerprint.InterfaceUsesLine, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: string.Join(sLineBreak, Lines)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Analysis.SurfaceFingerprint.CollectBodyLines"/>
 /// <seealso cref="DRagLint.Analysis.SurfaceFingerprint.CollectSymbolLines"/>
 /// <seealso cref="DRagLint.Analysis.SurfaceFingerprint.InterfaceUsesLine"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SurfaceCanonical(const pSymbols: TArray<TSymbol>;

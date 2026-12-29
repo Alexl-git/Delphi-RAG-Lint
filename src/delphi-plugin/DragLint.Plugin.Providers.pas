@@ -107,14 +107,14 @@ type { ---- Completion ---- }
   end;
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.LiveDiagnostics.pas), DragLint.Plugin.LiveDiagnostics.PublishToCache (DragLint.Plugin.LiveDiagnostics.pas), DragLint.Plugin.LiveDiagnostics.TLintDiagnosticProvider.GetDiagnostics (DragLint.Plugin.LiveDiagnostics.pas), DragLint.Plugin.LiveDiagnostics.TLiveRunner.OnTick (DragLint.Plugin.LiveDiagnostics.pas), DragLint.Plugin.LiveDiagnostics.TSemanticDiagnosticProvider.GetDiagnostics (DragLint.Plugin.LiveDiagnostics.pas) (+2 more)</para>
+  /// <para>Used by: [dclDragLintWizard]declaration (DragLint.Plugin.LiveDiagnostics.pas), [dclDragLintWizard]declaration (DragLint.Plugin.Providers.pas), [dclDragLintWizard]DragLint.Plugin.LiveDiagnostics.PublishToCache (DragLint.Plugin.LiveDiagnostics.pas), [dclDragLintWizard]DragLint.Plugin.LiveDiagnostics.TLintDiagnosticProvider.GetDiagnostics (DragLint.Plugin.LiveDiagnostics.pas), [dclDragLintWizard]DragLint.Plugin.LiveDiagnostics.TLiveRunner.OnTick (DragLint.Plugin.LiveDiagnostics.pas), [dclDragLintWizard]DragLint.Plugin.LiveDiagnostics.TSemanticDiagnosticProvider.GetDiagnostics (DragLint.Plugin.LiveDiagnostics.pas), [dclDragLintWizard]DragLint.Plugin.Providers.AggregateDiagnostics (DragLint.Plugin.Providers.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDragLintDiagItems = TArray<TDragLintDiagItem>;
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.LiveDiagnostics.pas) ?, declaration (DragLint.Plugin.Providers.pas) ?, DragLint.Plugin.LiveDiagnostics.TLintDiagnosticProvider.GetDiagnostics (DragLint.Plugin.LiveDiagnostics.pas) ?, DragLint.Plugin.LiveDiagnostics.TLiveRunner.OnTick (DragLint.Plugin.LiveDiagnostics.pas), DragLint.Plugin.LiveDiagnostics.TSemanticDiagnosticProvider.GetDiagnostics (DragLint.Plugin.LiveDiagnostics.pas) ? (+1 more)</para>
+  /// <para>Used by: [dclDragLintWizard]declaration (DragLint.Plugin.LiveDiagnostics.pas) ?, [dclDragLintWizard]declaration (DragLint.Plugin.Providers.pas) ?, [dclDragLintWizard]DragLint.Plugin.LiveDiagnostics.TLintDiagnosticProvider.GetDiagnostics (DragLint.Plugin.LiveDiagnostics.pas) ?, [dclDragLintWizard]DragLint.Plugin.LiveDiagnostics.TLiveRunner.OnTick (DragLint.Plugin.LiveDiagnostics.pas), [dclDragLintWizard]DragLint.Plugin.LiveDiagnostics.TSemanticDiagnosticProvider.GetDiagnostics (DragLint.Plugin.LiveDiagnostics.pas) ?, [dclDragLintWizard]DragLint.Plugin.Providers.AggregateDiagnostics (DragLint.Plugin.Providers.pas) ?</para>
   /// <para>Used in units: DragLint.Plugin.LiveDiagnostics, DragLint.Plugin.Providers</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -129,7 +129,7 @@ type { ---- Completion ---- }
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.LiveDiagnostics.pas), declaration (DragLint.Plugin.Providers.pas), DragLint.Plugin.Providers.EnsureLists (DragLint.Plugin.Providers.pas), DragLint.Plugin.Providers.RegisterDiagnosticProvider (DragLint.Plugin.Providers.pas), DragLint.Plugin.Providers.UnregisterDiagnosticProvider (DragLint.Plugin.Providers.pas) (+1 more)</para>
+  /// <para>Used by: [dclDragLintWizard]declaration (DragLint.Plugin.LiveDiagnostics.pas), [dclDragLintWizard]declaration (DragLint.Plugin.Providers.pas), [dclDragLintWizard]DragLint.Plugin.Providers.AggregateDiagnostics (DragLint.Plugin.Providers.pas), [dclDragLintWizard]DragLint.Plugin.Providers.EnsureLists (DragLint.Plugin.Providers.pas), [dclDragLintWizard]DragLint.Plugin.Providers.RegisterDiagnosticProvider (DragLint.Plugin.Providers.pas), [dclDragLintWizard]DragLint.Plugin.Providers.UnregisterDiagnosticProvider (DragLint.Plugin.Providers.pas)</para>
   /// <para>Used in units: DragLint.Plugin.LiveDiagnostics, DragLint.Plugin.Providers</para>
   /// <para>Implemented by: TLintDiagnosticProvider, TSemanticDiagnosticProvider</para>
   /// <!-- drag-lint:auto END -->

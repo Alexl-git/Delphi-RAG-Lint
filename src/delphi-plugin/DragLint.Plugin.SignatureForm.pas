@@ -21,7 +21,7 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DragLint.Plugin.SignatureForm.ShowDragLintSignature (DragLint.Plugin.SignatureForm.pas)</para>
+  /// <para>Used by: DragLint.Plugin.SignatureForm.ShowDragLintSignature (DragLint.Plugin.SignatureForm.pas), DragLint.Plugin.SignatureForm.TDragLintSignatureForm.CreateHint (DragLint.Plugin.SignatureForm.pas)</para>
   /// <para>Used in units: DragLint.Plugin.SignatureForm</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -34,26 +34,26 @@ type
       /// <param name="Shift"><!-- drag-lint:auto type -->TShiftState</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.SignatureForm.TDragLintSignatureForm.Create (DragLint.Plugin.SignatureForm.pas)</para>
+      /// <para>Called from: DragLint.Plugin.SignatureForm.TDragLintSignatureForm.CreateHint (DragLint.Plugin.SignatureForm.pas)</para>
       /// <para>Mutates: Key (var)</para>
-      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.CreateHint"/>
       /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.Deactivate"/>
       /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.DoClose"/>
       /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.HandleTimerTick"/>
-      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.ShowSignature"/>
+      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.SetSignature"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
       /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.SignatureForm.TDragLintSignatureForm.Create (DragLint.Plugin.SignatureForm.pas)</para>
+      /// <para>Called from: DragLint.Plugin.SignatureForm.TDragLintSignatureForm.CreateHint (DragLint.Plugin.SignatureForm.pas)</para>
       /// <para>Reads: FCloseTimer</para>
-      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.CreateHint"/>
       /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.Deactivate"/>
       /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.DoClose"/>
       /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.FormKeyDown"/>
-      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.ShowSignature"/>
+      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.SetSignature"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleTimerTick(Sender: TObject);
@@ -63,22 +63,22 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Mutates: Action (var)</para>
       /// <para>Directives: override</para>
-      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.CreateHint"/>
       /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.Deactivate"/>
       /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.FormKeyDown"/>
       /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.HandleTimerTick"/>
-      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.ShowSignature"/>
+      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.SetSignature"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure DoClose(var Action: TCloseAction); override;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Directives: override</para>
-      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.CreateHint"/>
       /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.DoClose"/>
       /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.FormKeyDown"/>
       /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.HandleTimerTick"/>
-      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.ShowSignature"/>
+      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.SetSignature"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure Deactivate; override;
@@ -116,10 +116,11 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.InvokeSignatureHelp (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.SignatureForm.TDragLintSignatureForm.Create, DragLint.Plugin.SignatureForm.TDragLintSignatureForm.ShowSignature</para>
+/// <para>Calls: DragLint.Plugin.SignatureForm.TDragLintSignatureForm.CreateHint, DragLint.Plugin.SignatureForm.TDragLintSignatureForm.ShowSignature, DragLint.Plugin.WindowFit.PPIAt, Point</para>
 /// <para>UI thread only -- touches Form, Application</para>
-/// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.Create"/>
+/// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.CreateHint"/>
 /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.ShowSignature"/>
+/// <seealso cref="DragLint.Plugin.WindowFit.PPIAt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ShowDragLintSignature(const ASigLabel: string; AActiveParam: Integer; AScreenX, AScreenY: Integer);

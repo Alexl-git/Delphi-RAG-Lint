@@ -55,8 +55,8 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.IndexRun.AddPeerFiles (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.OtherVerbs.OutlineFreshParse (DRagLint.CLI.OtherVerbs.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.IndexRun, DRagLint.CLI.OtherVerbs</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFirebirdSqlParser = class(TInterfacedObject, IParser)
@@ -87,15 +87,15 @@ type
       /// <returns><!-- drag-lint:auto -->TParseResult -- Observed: Default(TParseResult).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: Default, DRagLint.Parser.Sql.ComputeLineCol, DRagLint.Parser.Sql.FindMatchingParen, DRagLint.Parser.Sql.ParseColumnList, DRagLint.Parser.Sql.ReadSqlExceptionMessage, DRagLint.Parser.Sql.StoredIdent, DRagLint.Parser.Sql.StripCommentsAndStrings, DRagLint.Parser.Sql.TSqlState.AddRef, DRagLint.Parser.Sql.TSqlState.AddSymbol, DRagLint.Parser.Sql.TSqlState.Create, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.ToArray, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
+      /// <para>Calls: Default, DRagLint.Parser.Sql.ComputeLineCol, DRagLint.Parser.Sql.DomainText, DRagLint.Parser.Sql.FindMatchingParen, DRagLint.Parser.Sql.ParseAlterChecks, DRagLint.Parser.Sql.ParseColumnList, DRagLint.Parser.Sql.ReadSqlExceptionMessage, DRagLint.Parser.Sql.StoredIdent, DRagLint.Parser.Sql.StripCommentsAndStrings, DRagLint.Parser.Sql.TSqlState.AddRef (+6 more)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IParser.Parse</para>
-      /// <para>Complexity: 14 (cyclomatic, outer body), 153 lines (full implementation)</para>
+      /// <para>Complexity: 14 (cyclomatic, outer body), 157 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Parser.Sql.ComputeLineCol"/>
+      /// <seealso cref="DRagLint.Parser.Sql.DomainText"/>
       /// <seealso cref="DRagLint.Parser.Sql.FindMatchingParen"/>
+      /// <seealso cref="DRagLint.Parser.Sql.ParseAlterChecks"/>
       /// <seealso cref="DRagLint.Parser.Sql.ParseColumnList"/>
-      /// <seealso cref="DRagLint.Parser.Sql.ReadSqlExceptionMessage"/>
-      /// <seealso cref="DRagLint.Parser.Sql.StoredIdent"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Parse(const ASource: TBytes; const AFilePath: string): TParseResult;

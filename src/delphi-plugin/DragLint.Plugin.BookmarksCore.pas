@@ -136,7 +136,6 @@ function ParseBookmarkVerbCounts(const AOutput: string; out ACounts: TBookmarkVe
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Bookmarks.InvokeBookmarksStrip (DragLint.Plugin.Bookmarks.pas)</para>
 /// <para>Calls: ChangeFileExt, DragLint.Plugin.BookmarksCore.BookmarkSidecarFolder, ExtractFileName, FormatDateTime</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DragLint.Plugin.BookmarksCore.BookmarkSidecarFolder"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -149,7 +148,6 @@ function BookmarkSidecarPath(const ALocalAppData, APas: string; ANow: TDateTime)
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Bookmarks.SidecarFolder (DragLint.Plugin.Bookmarks.pas), DragLint.Plugin.BookmarksCore.BookmarkSidecarPath (DragLint.Plugin.BookmarksCore.pas)</para>
 /// <para>Returns: TPath.Combine(ALocalAppData, SIDECAR_SUBDIR)</para>
-/// <para>Touches: file system</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BookmarkSidecarFolder(const ALocalAppData: string): string;

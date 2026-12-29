@@ -278,7 +278,7 @@ function SchemaFactsText(const pModel: TFbSchemaModel): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenPlan.BuildRegenPlan (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.CheckPlanDir (DRagLint.FieldRepo.RegenPlan.pas)</para>
-/// <para>Calls: Copy, DRagLint.Core.OutputEncoding.ScriptBytes, System.Generics.Collections.TArray.Sort/1, System.SysUtils.CompareStr/2, System.SysUtils.LowerCase/1</para>
+/// <para>Calls: Copy, DRagLint.Core.OutputEncoding.ScriptBytes, System.Generics.Collections.TArray.Sort/2, System.SysUtils.CompareStr/2, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: LowerCase(VHash.HashAsString)</para>
 /// <seealso cref="DRagLint.Core.OutputEncoding.ScriptBytes"/>
 /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
@@ -300,7 +300,7 @@ function PlanHashOf(const pFiles: TArray<TRgPlanFile>): string;
 /// <para>Mutates: pFile (out)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function FindPlanFile(const pPlan: TRgPlan; const pName: string; out pFile: TRgPlanFile): Boolean;
+function FindPlanFile(const pPlan: TRgPlan; const pName: string; out pFile: TRgPlanFile): Boolean;  // dl:ok unused-public-symbol@5eaa -- used by the stand-alone test program of this unit, which no index of the engine holds
 
 /// <summary>Writes the plan files into a directory (created when missing); files of an older plan are replaced.</summary>
 /// <param name="pPlan">The plan.</param>

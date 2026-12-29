@@ -42,9 +42,9 @@ const
 /// the left operand does not decide the result.</summary>
 /// <param name="AStore">The project index; must carry the purity columns.</param>
 /// <param name="AOnlyFileId">0 for every file; otherwise only findings in that
+/// file are returned.</param>
 /// <param name="ALibraryStore">The library this run reads, or nil (--library-db none). Set, a Boolean parameter-only
 /// callee that calls a library-bound routine is not the exempt parse chain (2.4 PURITYG24B).</param>
-/// file are returned.</param>
 /// <returns>One info finding per (call line, callee), anchored at the call line;
 /// the message names the callee, its effect summary and its witness.</returns>
 /// <remarks>
@@ -158,7 +158,7 @@ function CollectPropertyGetterWithEffect(const AStore: ISymbolStore;
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
 /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearAbove, DRagLint.Lint.EffectRules.CollectUiAccessInThreadTransitive.CallersOf, DRagLint.Lint.EffectRules.CollectUiAccessInThreadTransitive.IsThreadExecute, DRagLint.Lint.EffectRules.CollectUiAccessInThreadTransitive.SymOf, DRagLint.Lint.EffectRules.EdgeMarshalled, DRagLint.Lint.EffectRules.MarshalsItself (+22 more)</para>
 /// <para>Returns: Findings.ToArray</para>
-/// <para>Complexity: 20 (cyclomatic, outer body), 138 lines (full implementation)</para>
+/// <para>Complexity: 20 (cyclomatic, outer body), 139 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
@@ -197,9 +197,9 @@ function CollectUiAccessInThreadTransitive(const AStore: ISymbolStore;
 /// property-getter-with-effect). Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Model.ResolvedCallsOnly, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearAbove, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.EffectRules.AcceptCallSite (+32 more)</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Model.ResolvedCallsOnly, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearAbove, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.EffectRules.AcceptCallSite (+33 more)</para>
 /// <para>Returns: Findings.ToArray</para>
-/// <para>Complexity: 21 (cyclomatic, outer body), 92 lines (full implementation)</para>
+/// <para>Complexity: 23 (cyclomatic, outer body), 94 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
@@ -253,7 +253,6 @@ implementation
 uses
   DRagLint.Core.DelphiName,
   DRagLint.Core.Encoding, System.Classes
-  , System.IOUtils
   , System.StrUtils
   , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Defaults
@@ -705,7 +704,7 @@ type
     guard with statements before its Exit, and a batch fill (`if not FSeen.ContainsKey(K) then begin FSeen.Add(K, ..);
     FOther.AddOrSetValue(..) end`). Syntax only, strict: no assignment to a non-local, no nested routine, closure or
     with, every insert on the key-absent side of a probe for the same key, and an answer that reads what was filled. }
-  TCacheFillBody = class  // dl:ok instability@b889 -- REVIEWED 2026-12-23 EFFRULE26: one body test, its small helpers called only from OnlyFills; REVIEWED 2026-12-23 EFFRULE26: unit-private helper with one caller, it depends on the AST types
+  TCacheFillBody = class
   strict private
     FSrc    : TBytes;
     FProc   : TTSNode;

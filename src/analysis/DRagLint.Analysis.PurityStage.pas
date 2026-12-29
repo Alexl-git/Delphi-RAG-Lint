@@ -55,8 +55,8 @@ type
   /// needs, writes, and frees.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Analysis.PurityStage.TPurityRun.CallRef (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.InputsStamp (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.Report (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.RunPurityStage (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.Analysis.PurityStage, DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.Analysis.PurityStage.TPurityRun.CalleeSignatures (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.CallRef (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.CallsIntrinsic (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.DefaultPropOf (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.InputsStamp (DRagLint.Analysis.PurityStage.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.Analysis.PurityStage, DRagLint.CLI.IndexRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPurityStage = class
@@ -89,9 +89,9 @@ type
     /// effects store); the stamp is written after every run. A file outside the
     /// scope is not stamped against the disk.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.CLI.RunPurityStage (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.IndexRun.RunPurityStage (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
     /// <para>Calls: DRagLint.Analysis.PurityStage.TPurityRun.Create, DRagLint.Analysis.PurityStage.TPurityRun.Execute</para>
-    /// <para>Returns: R.Execute</para>
+    /// <para>Returns: R.Stats</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Analysis.PurityStage.TPurityRun.Create"/>
     /// <seealso cref="DRagLint.Analysis.PurityStage.TPurityRun.Execute"/>

@@ -49,7 +49,7 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DragLint.Plugin.CompletionForm.ShowDragLintCompletion (DragLint.Plugin.CompletionForm.pas)</para>
+  /// <para>Used by: DragLint.Plugin.CompletionForm.ShowDragLintCompletion (DragLint.Plugin.CompletionForm.pas), DragLint.Plugin.CompletionForm.TDragLintCompletionForm.CreateList (DragLint.Plugin.CompletionForm.pas)</para>
   /// <para>Used in units: DragLint.Plugin.CompletionForm</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -65,28 +65,28 @@ type
       /// <param name="Shift"><!-- drag-lint:auto type -->TShiftState</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Create (DragLint.Plugin.CompletionForm.pas)</para>
+      /// <para>Called from: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.CreateList (DragLint.Plugin.CompletionForm.pas)</para>
       /// <para>Calls: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.DoInsertSelected</para>
       /// <para>Reads: FListBox</para>
       /// <para>Mutates: Key (var)</para>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.DoInsertSelected"/>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.CreateList"/>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Deactivate"/>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ListBoxDblClick"/>
+      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FillList"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
       /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Create (DragLint.Plugin.CompletionForm.pas)</para>
+      /// <para>Called from: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.CreateList (DragLint.Plugin.CompletionForm.pas)</para>
       /// <para>Calls: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.DoInsertSelected</para>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.DoInsertSelected"/>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.CreateList"/>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Deactivate"/>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FormKeyDown"/>
+      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FillList"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ListBoxDblClick(Sender: TObject);
@@ -96,15 +96,15 @@ type
       /// <param name="AState"><!-- drag-lint:auto type -->TOwnerDrawState</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Create (DragLint.Plugin.CompletionForm.pas)</para>
-      /// <para>Calls: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ListBoxDrawItem.Run, DragLint.Plugin.Theme.ThemedColor, EnsureReadable, SyntaxColorFor</para>
+      /// <para>Called from: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.CreateList (DragLint.Plugin.CompletionForm.pas)</para>
+      /// <para>Calls: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ListBoxDrawItem.Run, DragLint.Plugin.CompletionText.CompletionTypeSeparator, DragLint.Plugin.Theme.ThemedColor, EnsureReadable, ScaleValue, SyntaxColorFor</para>
       /// <para>Reads: FRows</para>
       /// <para>UI thread only -- touches AControl</para>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ListBoxDrawItem.Run"/>
+      /// <seealso cref="DragLint.Plugin.CompletionText.CompletionTypeSeparator"/>
       /// <seealso cref="DragLint.Plugin.Theme.ThemedColor"/>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.CreateList"/>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Deactivate"/>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.DoClose"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ListBoxDrawItem(AControl: TWinControl; AIndex: Integer;
@@ -114,11 +114,11 @@ type
       /// <para>Called from: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FormKeyDown (DragLint.Plugin.CompletionForm.pas), DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ListBoxDblClick (DragLint.Plugin.CompletionForm.pas)</para>
       /// <para>Calls: FOnInsert</para>
       /// <para>Reads: FListBox, FInsertTexts, FOnInsert</para>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.CreateList"/>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Deactivate"/>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.DoClose"/>
+      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FillList"/>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FormKeyDown"/>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ListBoxDblClick"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure DoInsertSelected;
@@ -128,22 +128,22 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Mutates: Action (var)</para>
       /// <para>Directives: override</para>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.CreateList"/>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Deactivate"/>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.DoInsertSelected"/>
+      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FillList"/>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FormKeyDown"/>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ListBoxDblClick"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure DoClose(var Action: TCloseAction); override;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Directives: override</para>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Create"/>
+      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.CreateList"/>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.DoClose"/>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.DoInsertSelected"/>
+      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FillList"/>
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FormKeyDown"/>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ListBoxDblClick"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure Deactivate; override;
@@ -154,15 +154,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.CompletionForm.ShowDragLintCompletion (DragLint.Plugin.CompletionForm.pas)</para>
-      /// <para>Calls: CreateNew, DragLint.Plugin.Theme.ThemedColor</para>
+      /// <para>Calls: CreateScaledNew, DragLint.Plugin.Theme.OnIdeThemeChanged, DragLint.Plugin.Theme.ThemedColor, DragLint.Plugin.ThemeHook.ThemeForm, DragLint.Plugin.WindowFit.LineHeight, DragLint.Plugin.WindowFit.SetCodeFont, ScaleValue</para>
       /// <para>constructor</para>
       /// <para>Reads: FListBox   Writes: FListBox</para>
-      /// <para>Directives: override</para>
+      /// <seealso cref="DragLint.Plugin.Theme.OnIdeThemeChanged"/>
       /// <seealso cref="DragLint.Plugin.Theme.ThemedColor"/>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Deactivate"/>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.DoInsertSelected"/>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FormKeyDown"/>
+      /// <seealso cref="DragLint.Plugin.ThemeHook.ThemeForm"/>
+      /// <seealso cref="DragLint.Plugin.WindowFit.LineHeight"/>
+      /// <seealso cref="DragLint.Plugin.WindowFit.SetCodeFont"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor CreateList(AOwner: TComponent; pPPI: Integer = 0);
@@ -173,14 +172,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.CompletionForm.ShowDragLintCompletion (DragLint.Plugin.CompletionForm.pas)</para>
-      /// <para>Calls: Copy, DragLint.Plugin.CompletionForm.KindWord, DragLint.Plugin.CompletionForm.SplitSignature, DragLint.Plugin.CompletionText.CompletionTypeSeparator, DragLint.Plugin.SyntaxColors.AcquireEditorColors, Pos, SameText, SystemParametersInfo, Trim</para>
-      /// <para>Complexity: 22 (cyclomatic, outer body), 131 lines (full implementation)</para>
-      /// <para>Reads: FListBox, FInsertTexts, FRows   Writes: FOnInsert, FSynOpts, FInsertTexts, FRows</para>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.KindWord"/>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.SplitSignature"/>
-      /// <seealso cref="DragLint.Plugin.CompletionText.CompletionTypeSeparator"/>
-      /// <seealso cref="DragLint.Plugin.SyntaxColors.AcquireEditorColors"/>
-      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Create"/>
+      /// <para>Calls: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FillList, DragLint.Plugin.WindowFit.PopupBounds, DragLint.Plugin.WindowFit.WorkAreaAt, Point</para>
+      /// <para>Writes: FOnInsert</para>
+      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FillList"/>
+      /// <seealso cref="DragLint.Plugin.WindowFit.PopupBounds"/>
+      /// <seealso cref="DragLint.Plugin.WindowFit.WorkAreaAt"/>
+      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.CreateList"/>
+      /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Deactivate"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ShowAt(X, Y: Integer; AItems: TJSONArray; const AOnInsert: TCompletionInsertCallback);
@@ -198,10 +196,11 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.DoCompletion (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Create, DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ShowAt</para>
+/// <para>Calls: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.CreateList, DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ShowAt, DragLint.Plugin.WindowFit.PPIAt, Point</para>
 /// <para>UI thread only -- touches Form, Application</para>
-/// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.Create"/>
+/// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.CreateList"/>
 /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ShowAt"/>
+/// <seealso cref="DragLint.Plugin.WindowFit.PPIAt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ShowDragLintCompletion(AItems: TJSONArray; AScreenX, AScreenY: Integer; const AOnInsert: TCompletionInsertCallback);

@@ -195,7 +195,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ManagedText(const AType: string; ADepth: Integer): Boolean;
-    /// <summary><!-- drag-lint:auto sum -->A declared type name: this unit first, then
+    /// <summary>A declared type name: this unit first, then
     /// the index, then the library; every row of the name must agree.</summary>
     /// <param name="AType"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ADepth"><!-- drag-lint:auto type -->Integer</param>
@@ -480,7 +480,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BodyNeverReturns(const ARoutine: TTSNode): Boolean;
-    /// <summary><!-- drag-lint:auto sum -->Every routine row of the index with the name
+    /// <summary>Every routine row of the index with the name
     /// carries the noreturn directive.</summary>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False;
@@ -739,7 +739,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SignatureFixed(const ASymbol: TSymbol): Boolean;
-    /// <summary><!-- drag-lint:auto sum -->A method a form file, an interface or a class
+    /// <summary>A method a form file, an interface or a class
     /// with interfaces may dictate.</summary>
     /// <param name="ASymbol"><!-- drag-lint:auto type -->const TSymbol</param>
     /// <returns><!-- drag-lint:auto type -->Boolean</returns>
@@ -834,13 +834,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckVarParams (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.AddUses, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.RoutineSymbol, DRagLint.V154.FLOW.Support.TFlowRun.SignatureFixed, DRagLint.V154.FLOW.Support.TFlowRun.Text, DRagLint.V154.FLOW.Support.TFlowRun.UseOnlyReads, DRagLint.V154.FLOW.Support.WatchedInLoop, DRagLint.V154.ParamModes.TV154ParamList.IndexOf, DRagLint.V154.ParamModes.V154RoutineParams, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.Format/2</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.V154.FLOW.Support.AddUses, DRagLint.V154.FLOW.Support.TFlowRun.Emit, DRagLint.V154.FLOW.Support.TFlowRun.RoutineSymbol, DRagLint.V154.FLOW.Support.TFlowRun.SignatureFixed, DRagLint.V154.FLOW.Support.TFlowRun.Text, DRagLint.V154.FLOW.Support.TFlowRun.UseOnlyReads, DRagLint.V154.FLOW.Support.WatchedInLoop, DRagLint.V154.ParamModes.TV154ParamList.IndexOf, DRagLint.V154.ParamModes.V154RoutineParams, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.Format/2</para>
     /// <para>Reads: FSrc, FCtx</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.AddUses"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Emit"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.RoutineSymbol"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.SignatureFixed"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.Text"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckVarParam(const ARoutine, AName: TTSNode; const AType: string);
@@ -1079,13 +1079,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.OverlayExpected (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.TFlowRun.InSight, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.MatchStr</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.V154.FLOW.Support.HasNode, DRagLint.V154.FLOW.Support.TFlowRun.InSight, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.MatchStr</para>
     /// <para>Reads: FTypes, FCtx</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.HasNode"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.InSight"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="System.StrUtils.MatchStr"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ClassLike(const AType: string): Boolean;

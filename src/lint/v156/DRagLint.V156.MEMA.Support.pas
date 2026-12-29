@@ -229,7 +229,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function DeclKind(const ADecl: TTSNode): TMemaTypeKind; static;
-    /// <summary><!-- drag-lint:auto sum -->The kind every type row of that name agrees
+    /// <summary>The kind every type row of that name agrees
     /// on; mtkUnknown when there is none or they disagree.</summary>
     /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
     /// <param name="AFileId">The file that must see the type; 0 = every type.</param>

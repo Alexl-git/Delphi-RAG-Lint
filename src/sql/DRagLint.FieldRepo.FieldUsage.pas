@@ -39,7 +39,7 @@ type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.FieldRepo.FieldUsage.pas), DRagLint.FieldRepo.FieldUsage.AddUses (DRagLint.FieldRepo.FieldUsage.pas), DRagLint.FieldRepo.FieldUsage.FieldUseKinds (DRagLint.FieldRepo.FieldUsage.pas), DRagLint.FieldRepo.FieldUsage.FindFieldUses (DRagLint.FieldRepo.FieldUsage.pas)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.FieldUsage, DRagLint.V154.SCHEMA.Support</para>
+  /// <para>Used in units: DRagLint.FieldRepo.FieldUsage, DRagLint.V154.SCHEMA.Support, DRagLint.V156.OOB1.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFieldUse = record

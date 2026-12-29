@@ -14,7 +14,7 @@ uses
   , Vcl.Controls
   , Vcl.ExtCtrls
   , Vcl.StdCtrls
-  , DragLint.Plugin.ChartHost  // dl:ok uses-global-census@edf6 -- REVIEWED 2026-12-25 CONSOLE27: types and routines of ChartHost are used; the census counts globals only
+  , DragLint.Plugin.ChartHost
   ;
 
 type

@@ -71,7 +71,7 @@ const
 /// SyntaxColorFor; resolving per token is what this signature exists to
 /// prevent.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ShowAt (DragLint.Plugin.CompletionForm.pas)</para>
+/// <para>Called from: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FillList (DragLint.Plugin.CompletionForm.pas)</para>
 /// <para>Calls: Supports</para>
 /// <para>Returns: nil; Svcs.Options</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -94,7 +94,7 @@ function AcquireEditorColors: INTACodeEditorOptions;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.CompletionForm.TDragLintCompletionForm.ListBoxDrawItem.Run (DragLint.Plugin.CompletionForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.GetSyntaxColor (DragLint.Plugin.HoverForm.pas)</para>
 /// <para>Returns: Fallback; C</para>
-/// <para>Complexity: 15 (cyclomatic, outer body), 31 lines (full implementation)</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 62 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

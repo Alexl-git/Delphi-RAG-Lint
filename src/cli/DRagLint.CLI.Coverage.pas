@@ -161,7 +161,7 @@ function CoverageSidecarPath(const pDbPath: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas), DRagLint.Charts.TestShow.RoutineCoverageText (DRagLint.Charts.TestShow.pas), DRagLint.CLI.CoverageVerb.Gather (DRagLint.CLI.CoverageVerb.pas), DRagLint.CLI.PrReport.MeasureNewCoverage (DRagLint.CLI.PrReport.pas), DRagLint.CLI.TeamExport.BundleCoverage (DRagLint.CLI.TeamExport.pas) (+2 more)</para>
-/// <para>Calls: Default, DRagLint.CLI.Coverage.CoverageSidecarPath, DRagLint.CLI.Coverage.ReadSidecarLines, DRagLint.Core.Encoding.TSourceFile.ReadAllText/2, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.FileExists, System.SysUtils.TEncoding.GetUTF8</para>
+/// <para>Calls: Default, DRagLint.CLI.Coverage.CoverageSidecarPath, DRagLint.CLI.Coverage.ReadSidecarLines, DRagLint.Core.Encoding.TSourceFile.ReadAllText/2, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.GetValue/2, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.FileExists, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pData (out)</para>
 /// <seealso cref="DRagLint.CLI.Coverage.CoverageSidecarPath"/>

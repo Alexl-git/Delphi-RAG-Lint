@@ -83,7 +83,7 @@ function PlaceUsageError: string;
 /// <returns>spLibrary for one of pLibraries and for a library-*.sqlite file name, else spProject.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQuery.NotePlace (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQueryText (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.UsesVerbs.DoFindUnit (DRagLint.CLI.UsesVerbs.pas), DRagLint.MCP.CliTools.DbSwitches (DRagLint.MCP.CliTools.pas) (+3 more)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQuery.NotePlace (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoQueryText (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.UsesVerbs.DoFindUnit (DRagLint.CLI.UsesVerbs.pas), DRagLint.MCP.CliTools.IsServedLibrary (DRagLint.MCP.CliTools.pas) (+2 more)</para>
 /// <para>Calls: System.StrUtils.StartsText, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileName, System.SysUtils.SameText/2</para>
 /// <para>Returns: if StartsText(LIBRARY_DB_PREFIX, ExtractFileName(pDb)) then spLibrary; spLibrary</para>
 /// <seealso cref="System.StrUtils.StartsText"/>

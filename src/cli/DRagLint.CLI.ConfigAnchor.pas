@@ -72,7 +72,7 @@ function ConfigOfIndex(const pDbPath: string): string;
 /// <remarks>
 /// Opens the index once per pDbPath (the answer is cached). Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ConfigAnchor.ConfigPathOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.ConfigAnchor.SettingsAnchorOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.LoadSiblingNameToDb (DRagLint.CLI.LintRun.pas), DRagLint.CLI.Support.LintAnchorDir (DRagLint.CLI.Support.pas)</para>
+/// <para>Called from: DRagLint.CLI.ConfigAnchor.ConfigOfWorkingFolder (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.ConfigAnchor.ConfigPathOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.ConfigAnchor.SettingsAnchorOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.LoadSiblingNameToDb (DRagLint.CLI.LintRun.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.CLI.ConfigAnchor.LoadIndexFacts</para>
 /// <para>Returns: GProjectFile</para>
 /// <seealso cref="DRagLint.CLI.ConfigAnchor.LoadIndexFacts"/>

@@ -57,7 +57,7 @@ function KnownPlatforms: TArray<string>;
 /// 5, which has no such constant but defines VER130).</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ApplyPreprocessCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.ApplySectionCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.ApplyPreprocessCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.IndexRun.ApplySectionCompilerVersion (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.KeepStoredCompiler (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.OtherVerbs.DoPpProfile (DRagLint.CLI.OtherVerbs.pas) (+1 more)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SetTargetCompilerVersion(AVersion: Integer);
@@ -66,7 +66,7 @@ procedure SetTargetCompilerVersion(AVersion: Integer);
 /// <returns>A CompilerVersion; 37 until SetTargetCompilerVersion is called.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.IndexerFingerprint (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.IndexerFingerprint (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.KeepStoredCompiler (DRagLint.CLI.IndexRun.pas)</para>
 /// <para>Returns: GTargetCompilerVersion</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -80,7 +80,7 @@ function TargetCompilerVersion: Integer;
 /// <returns>The CompilerVersion, or 0 when the folder name is not a BDS number.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ApplySectionCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.Project.TargetStudio.BdsKeyOfCompilerVersion (DRagLint.Project.TargetStudio.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.ApplySectionCompilerVersion (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.Project.TargetStudio.BdsKeyOfCompilerVersion (DRagLint.Project.TargetStudio.pas)</para>
 /// <para>Calls: Copy, Pos, System.Math.InRange/3, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExtractFileName, System.SysUtils.Trim, System.SysUtils.TryStrToInt</para>
 /// <para>Returns: 0; Bds + BDS_COMPILER_OFFSET; Bds</para>
 /// <seealso cref="System.Math.InRange"/>
@@ -142,15 +142,15 @@ function PlatformBuiltins(const APlatform: string): TArray<string>;
 /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.CLI.ResolveIndexProfile (DRagLint.CLI.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas)</para>
-/// <para>Calls: DRagLint.Preprocess.Profile.CompilerDefaultSwitches, DRagLint.Preprocess.Profile.CompilerNumerics, DRagLint.Preprocess.Profile.DprojEffectiveDefines, DRagLint.Preprocess.Profile.DprojEffectiveSwitches, DRagLint.Preprocess.Profile.PlatformBuiltins, DRagLint.Preprocess.Profile.PlatformGroupSuffix, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Generics.Collections.TPair.Create, System.SysUtils.LowerCase/1, System.SysUtils.TryStrToInt</para>
+/// <para>Called from: DRagLint.CLI.LintRun.ResolveIndexProfile (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoPpProfile (DRagLint.CLI.OtherVerbs.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas), DRagLint.V290.UsesReach.TUsesReach.LoadProfiles (DRagLint.V290.UsesReach.pas)</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Preprocess.Profile.CompilerDefaultSwitches, DRagLint.Preprocess.Profile.CompilerNumerics, DRagLint.Preprocess.Profile.DprojEffectiveDefines, DRagLint.Preprocess.Profile.DprojEffectiveSwitches, DRagLint.Preprocess.Profile.LegacyProjectDefines, DRagLint.Preprocess.Profile.PlatformBuiltins, DRagLint.Preprocess.Profile.PlatformGroupSuffix, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey (+8 more)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <seealso cref="DRagLint.Preprocess.Profile.CompilerDefaultSwitches"/>
 /// <seealso cref="DRagLint.Preprocess.Profile.CompilerNumerics"/>
 /// <seealso cref="DRagLint.Preprocess.Profile.DprojEffectiveDefines"/>
 /// <seealso cref="DRagLint.Preprocess.Profile.DprojEffectiveSwitches"/>
-/// <seealso cref="DRagLint.Preprocess.Profile.PlatformBuiltins"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProfileFromDproj(const ADprojPath, APlatform, AConfig: string): TDefineProfile;
@@ -200,13 +200,13 @@ type
 /// Pure: reads only AContent. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.PlatformDivergent.CollectDivergences (DRagLint.Lint.PlatformDivergent.pas), DRagLint.Preprocess.Profile.ProfileFromDproj (DRagLint.Preprocess.Profile.pas), DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas)</para>
-/// <para>Calls: DRagLint.Preprocess.Profile.DprojGroupChain, DRagLint.Preprocess.Profile.SplitDefineToken, DRagLint.Preprocess.Profile.TryDccDefineInGroup, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0 (+9 more)</para>
+/// <para>Calls: DRagLint.Preprocess.Profile.PropertySteps, DRagLint.Preprocess.Profile.SplitDefineToken, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem (+8 more)</para>
 /// <para>Returns: Order.ToArray</para>
-/// <seealso cref="DRagLint.Preprocess.Profile.DprojGroupChain"/>
+/// <seealso cref="DRagLint.Preprocess.Profile.PropertySteps"/>
 /// <seealso cref="DRagLint.Preprocess.Profile.SplitDefineToken"/>
-/// <seealso cref="DRagLint.Preprocess.Profile.TryDccDefineInGroup"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DprojEffectiveDefines(const AContent, APlatform, AConfig: string): TArray<TDprojDefine>;
@@ -218,7 +218,7 @@ function DprojEffectiveDefines(const AContent, APlatform, AConfig: string): TArr
 /// <returns>Config names as spelled; empty when none is declared.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.PlatformDivergent.TPlatformDivergentCheck.CheckFiles (DRagLint.Lint.PlatformDivergent.pas)</para>
+/// <para>Called from: DRagLint.Lint.PlatformDivergent.TPlatformDivergentCheck.CheckFiles (DRagLint.Lint.PlatformDivergent.pas), DRagLint.V290.UsesReach.TUsesReach.LoadProfiles (DRagLint.V290.UsesReach.pas)</para>
 /// <para>Calls: DRagLint.Preprocess.Profile.ReadConfigSelectors, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
 /// <para>Returns: Names.ToArray</para>
 /// <seealso cref="DRagLint.Preprocess.Profile.ReadConfigSelectors"/>
@@ -242,7 +242,7 @@ function DprojConfigNames(const AContent: string): TArray<string>;
 /// <remarks>
 /// Pure: reads only AContent. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Preprocess.Profile.DprojEffectiveDefines (DRagLint.Preprocess.Profile.pas), DRagLint.Preprocess.Profile.DprojEffectiveSwitches (DRagLint.Preprocess.Profile.pas), DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas), DRagLint.V151.APP.Support.DprojConsoleTarget (DRagLint.V151.APP.Support.pas)</para>
+/// <para>Called from: DRagLint.Preprocess.Profile.PropertySteps (DRagLint.Preprocess.Profile.pas), DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas), DRagLint.V151.APP.Support.DprojConsoleTarget (DRagLint.V151.APP.Support.pas)</para>
 /// <para>Calls: DRagLint.Preprocess.Profile.ConfigChain</para>
 /// <seealso cref="DRagLint.Preprocess.Profile.ConfigChain"/>
 /// <!-- drag-lint:auto END -->
@@ -264,7 +264,7 @@ function DprojUnitScopes(const AContent: string): TArray<string>;
 /// <returns>Platform names as spelled ('Win32', 'Win64', ...).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.PlatformDivergent.ComparedPlatforms (DRagLint.Lint.PlatformDivergent.pas)</para>
+/// <para>Called from: DRagLint.Lint.PlatformDivergent.ComparedPlatforms (DRagLint.Lint.PlatformDivergent.pas), DRagLint.V290.UsesReach.TUsesReach.LoadProfiles (DRagLint.V290.UsesReach.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DprojEnabledPlatforms(const AContent: string): TArray<string>;
@@ -322,7 +322,7 @@ function CompilerDefaultSwitches: TArray<TPair<string, Boolean>>;
 /// <remarks>
 /// Pure.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.CLI.ResolveIndexProfile (DRagLint.CLI.pas), DRagLint.Project.CondSelect.RunCondSelectStage (DRagLint.Project.CondSelect.pas), DRagLint.Project.CondSelect.SelectCopies (DRagLint.Project.CondSelect.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.ResolveIndexProfile (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoPpProfile (DRagLint.CLI.OtherVerbs.pas), DRagLint.Project.CondSelect.RunCondSelectStage (DRagLint.Project.CondSelect.pas), DRagLint.Project.CondSelect.SelectCopies (DRagLint.Project.CondSelect.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Preprocess.Profile.CompilerDefaultSwitches, DRagLint.Preprocess.Profile.CompilerNumerics, DRagLint.Preprocess.Profile.PlatformBuiltins</para>
 /// <seealso cref="DRagLint.Preprocess.Profile.CompilerDefaultSwitches"/>
 /// <seealso cref="DRagLint.Preprocess.Profile.CompilerNumerics"/>

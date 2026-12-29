@@ -107,9 +107,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.RCE.Support.TRceDfm.LoadBeside (DRagLint.V166.RCE.Support.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TObjectList.Create/1</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Create, System.Generics.Collections.TObjectList.Create/1</para>
     /// <para>constructor</para>
     /// <para>Writes: Objs, FHandlerRx</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
     /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
     /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Destroy"/>
     /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Handler"/>
@@ -134,15 +135,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.RCE2.TRce2Checks.EarlyCalcReads (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.Run (DRagLint.V166.RCE2.pas)</para>
-    /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllLines/1, DRagLint.V166.RCE.Support.TRceDfm.Create, DRagLint.V166.RCE.Support.TRceDfmObj.Create, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Last, System.SysUtils.ChangeFileExt, System.SysUtils.FileExists, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Match/1, DRagLint.Core.Encoding.TSourceFile.ReadAllLines/1, DRagLint.V166.RCE.Support.TRceDfm.Create, DRagLint.V166.RCE.Support.TRceDfmObj.Create, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Delete (+7 more)</para>
     /// <para>Returns: nil; LDfm</para>
     /// <para>Complexity: 26 (cyclomatic, outer body), 79 lines (full implementation)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
     /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllLines"/>
     /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Create"/>
-    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfmObj.Create"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
-    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function LoadBeside(const AUnitPath: string): TRceDfm; static;
@@ -153,14 +154,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.RCE2.TRce2Run.CheckCalc (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.CheckChange (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.EarlyCalcReads (DRagLint.V166.RCE2.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetItem</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/1, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetItem</para>
     /// <para>Returns: ''; LValue</para>
     /// <para>Reads: Objs, FHandlerRx</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Create"/>
     /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Destroy"/>
-    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.LoadBeside"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Handler(AIndex: Integer; const AEvent: string): string;
@@ -256,9 +257,11 @@ function RceArgs(const AMasked: string; AOpen, AClose: Integer): TArray<TRceSpan
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V166.RCE1.TRce1Run.CheckCrypto (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE1.TRce1Run.CheckRaise (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE1.TRce1Run.CheckRegex (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE2.TRce2Run.LoopSpans (DRagLint.V166.RCE2.pas)</para>
-/// <para>Calls: Copy, DRagLint.V166.RCE.Support.IsOpener, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+/// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.Match/2, DRagLint.Core.DelphiName.TNameRegEx.Match/3, DRagLint.V166.RCE.Support.IsOpener, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
 /// <para>Returns: Length(AMasked); M.Index - 1</para>
 /// <para>Complexity: 23 (cyclomatic, outer body), 43 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
 /// <seealso cref="DRagLint.V166.RCE.Support.IsOpener"/>
 /// <seealso cref="System.SysUtils.LowerCase"/>
 /// <seealso cref="System.SysUtils.SameText"/>
@@ -273,13 +276,13 @@ function RceStmtEnd(const AMasked: string; AStart: Integer): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V166.RCE2.TRce2Run.CheckStream (DRagLint.V166.RCE2.pas)</para>
-/// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.Last, System.Generics.Collections.TList.SetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Match/3, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.Last, System.Generics.Collections.TList.SetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 39 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <seealso cref="System.Generics.Collections.TList.Create"/>
 /// <seealso cref="System.Generics.Collections.TList.Delete"/>
 /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
-/// <seealso cref="System.Generics.Collections.TList.Last"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RcePath(const AMasked: string; AOffset: Integer): string;
@@ -291,7 +294,10 @@ function RcePath(const AMasked: string; AOffset: Integer): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V166.RCE1.TRce1Run.TypeOf (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE2.TRce2Run.CheckCapture (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.CheckDcl (DRagLint.V166.RCE2.pas)</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.Match/3</para>
 /// <para>Returns: ''; M.Groups[1].Value</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RceDeclType(const ADecl, AName: string): string;

@@ -70,6 +70,9 @@ type
     /// <param name="pMs">Milliseconds; 0 = poll.</param>
     /// <returns>True when the child has ended (ExitCode is then valid).</returns>
     function Wait(pMs: Cardinal): Boolean;
+    /// <summary>Waits until the child and all it started have ended.</summary>
+    /// <remarks>No time limit: for a tree that was killed.</remarks>
+    procedure WaitTree;
     /// <summary>Terminates the whole tree (child + descendants) through the job.</summary>
     /// <remarks>Killed becomes True; ExitCode becomes -1 once the child is reaped.</remarks>
     procedure KillTree;
@@ -116,6 +119,7 @@ const
   MAX_JOB_PIDS = 1024;
   JOB_INFO_EXTENDED_LIMIT = 9;
   KILL_REAP_MS = 10000;
+  TREE_SLICE_MS = 50;
 
 type
   TIoCounters = record
@@ -388,6 +392,12 @@ begin
   if FKilled then FExitCode:= -1
   else if GetExitCodeProcess(FProcessHandle, Code) then FExitCode:= Integer(Code);
   Result:= True;
+end;
+
+procedure TDLBChild.WaitTree;
+begin
+  Wait(INFINITE);
+  while ActiveProcesses > 0 do Sleep(TREE_SLICE_MS);
 end;
 
 procedure TDLBChild.KillTree;

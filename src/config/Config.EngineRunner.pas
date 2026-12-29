@@ -57,8 +57,9 @@ type
         /// <remarks>
         /// <!-- drag-lint:auto BEGIN -->
         /// <para>Called from: Config.EngineRunner.TEngineRunner.TRunnerThread.Execute (Config.EngineRunner.pas)</para>
-        /// <para>Calls: CB</para>
+        /// <para>Calls: CB, System.Classes.TThread.Queue/2</para>
         /// <para>Reads: FOnLine</para>
+        /// <seealso cref="System.Classes.TThread.Queue"/>
         /// <seealso cref="Config.EngineRunner.TEngineRunner.TRunnerThread.Create"/>
         /// <seealso cref="Config.EngineRunner.TEngineRunner.TRunnerThread.Execute"/>
         /// <seealso cref="Config.EngineRunner.TEngineRunner.TRunnerThread.QueueDone"/>
@@ -70,8 +71,9 @@ type
         /// <remarks>
         /// <!-- drag-lint:auto BEGIN -->
         /// <para>Called from: Config.EngineRunner.TEngineRunner.TRunnerThread.Execute (Config.EngineRunner.pas)</para>
-        /// <para>Calls: CB</para>
+        /// <para>Calls: CB, System.Classes.TThread.Queue/2</para>
         /// <para>Reads: FOnDone</para>
+        /// <seealso cref="System.Classes.TThread.Queue"/>
         /// <seealso cref="Config.EngineRunner.TEngineRunner.TRunnerThread.Create"/>
         /// <seealso cref="Config.EngineRunner.TEngineRunner.TRunnerThread.Execute"/>
         /// <seealso cref="Config.EngineRunner.TEngineRunner.TRunnerThread.QueueLine"/>
@@ -82,6 +84,7 @@ type
         /// <remarks>
         /// <!-- drag-lint:auto BEGIN -->
         /// <para>Calls: CloseHandle, Config.EngineRunner.TEngineRunner.TRunnerThread.QueueDone, Config.EngineRunner.TEngineRunner.TRunnerThread.QueueLine, Copy, CreatePipe, CreateProcess, DWORD, FillChar, GetExitCodeProcess, GetStdHandle (+8 more)</para>
+        /// <para>Overrides: System.Classes.TThread.Execute</para>
         /// <para>Complexity: 17 (cyclomatic, outer body), 106 lines (full implementation)</para>
         /// <para>Reads: FExe, FArgs</para>
         /// <para>Directives: override</para>
@@ -100,8 +103,11 @@ type
         /// <remarks>
         /// <!-- drag-lint:auto BEGIN -->
         /// <para>Called from: Config.EngineRunner.TEngineRunner.Run (Config.EngineRunner.pas)</para>
+        /// <para>Calls: System.Classes.TThread.Create/1</para>
+        /// <para>Overrides: System.Classes.TThread.Create</para>
         /// <para>constructor</para>
         /// <para>Writes: FExe, FArgs, FOnLine, FOnDone</para>
+        /// <seealso cref="System.Classes.TThread.Create"/>
         /// <seealso cref="Config.EngineRunner.TEngineRunner.TRunnerThread.Execute"/>
         /// <seealso cref="Config.EngineRunner.TEngineRunner.TRunnerThread.QueueDone"/>
         /// <seealso cref="Config.EngineRunner.TEngineRunner.TRunnerThread.QueueLine"/>
@@ -121,10 +127,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.RunEngine (Config.IndexesFrame.pas)</para>
-    /// <para>Calls: GetModuleName</para>
+    /// <para>Calls: System.SysUtils.GetModuleName</para>
     /// <para>Returns: ''; AEnginePath; Candidate</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.GetModuleName"/>
     /// <seealso cref="Config.EngineRunner.TEngineRunner.Run"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -140,9 +147,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.RunEngine (Config.IndexesFrame.pas)</para>
-    /// <para>Calls: Config.EngineRunner.TEngineRunner.TRunnerThread.Create</para>
+    /// <para>Calls: Config.EngineRunner.TEngineRunner.TRunnerThread.Create, System.Classes.TThread.SetFreeOnTerminate, System.Classes.TThread.Start</para>
     /// <para>Directives: static</para>
     /// <seealso cref="Config.EngineRunner.TEngineRunner.TRunnerThread.Create"/>
+    /// <seealso cref="System.Classes.TThread.SetFreeOnTerminate"/>
+    /// <seealso cref="System.Classes.TThread.Start"/>
     /// <seealso cref="Config.EngineRunner.TEngineRunner.ResolveEngineExe"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>

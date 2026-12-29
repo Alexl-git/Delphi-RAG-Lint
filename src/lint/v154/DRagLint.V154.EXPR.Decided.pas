@@ -98,7 +98,7 @@ type
     function MayBeCall(const APath: string; ALocals: TNameTypes): Boolean;
   end;
 
-  TDecidedWalk = class(TStructWalk<TFacts>)  // dl:ok instability@11df -- REVIEWED 2026-12-24 RULEFIX27: a private walk of this unit; its base does the tree reading
+  TDecidedWalk = class(TStructWalk<TFacts>)
   strict private
     FPath   : string;
     FReader : TReader;

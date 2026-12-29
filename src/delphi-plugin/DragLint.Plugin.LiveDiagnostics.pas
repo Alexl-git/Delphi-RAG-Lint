@@ -25,7 +25,8 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.LiveDiagnostics.LiveLog, DragLint.Plugin.LiveDiagnostics.RequestRelint, DragLint.Plugin.LiveDiagnostics.TLiveRunner.Create, DragLint.Plugin.Providers.RegisterDiagnosticProvider</para>
+/// <para>Calls: DragLint.Plugin.EditViewNotifier.RefreshCallerNotes, DragLint.Plugin.LiveDiagnostics.LiveLog, DragLint.Plugin.LiveDiagnostics.RequestRelint, DragLint.Plugin.LiveDiagnostics.TLiveRunner.Create, DragLint.Plugin.Providers.RegisterDiagnosticProvider</para>
+/// <seealso cref="DragLint.Plugin.EditViewNotifier.RefreshCallerNotes"/>
 /// <seealso cref="DragLint.Plugin.LiveDiagnostics.LiveLog"/>
 /// <seealso cref="DragLint.Plugin.LiveDiagnostics.RequestRelint"/>
 /// <seealso cref="DragLint.Plugin.LiveDiagnostics.TLiveRunner.Create"/>
@@ -48,7 +49,7 @@ procedure StopLiveDiagnostics;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.EditViewNotifier.TDragLintEditServicesNotifier.EditorViewModified (DragLint.Plugin.EditViewNotifier.pas), DragLint.Plugin.EditViewNotifier.TDragLintEditViewNotifier.Modified (DragLint.Plugin.EditViewNotifier.pas), DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.FileNotification (DragLint.Plugin.ProjectNotifier.pas)</para>
-/// <para>Calls: DragLint.Plugin.LiveDiagnostics.LiveLog, DragLint.Plugin.LiveDiagnostics.SupersedeRunningLint</para>
+/// <para>Calls: DragLint.Plugin.LiveDiagnostics.LiveLog, DragLint.Plugin.LiveDiagnostics.SupersedeRunningLint, GetTickCount64</para>
 /// <seealso cref="DragLint.Plugin.LiveDiagnostics.LiveLog"/>
 /// <seealso cref="DragLint.Plugin.LiveDiagnostics.SupersedeRunningLint"/>
 /// <!-- drag-lint:auto END -->
@@ -77,8 +78,8 @@ function IsAnalysableFile(const APath: string): Boolean;
 /// autofix. Does not arm the idle compile -- nothing was edited. A no-op when
 /// the runner is not started or live diagnostics are switched off.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.LiveDiagnostics.StartLiveDiagnostics (DragLint.Plugin.LiveDiagnostics.pas), DragLint.Plugin.SaveNotifier.EnqueueReindexThenRelint (DragLint.Plugin.SaveNotifier.pas)</para>
-/// <para>Calls: DragLint.Plugin.LiveDiagnostics.LiveLog, DragLint.Plugin.LiveDiagnostics.SupersedeRunningLint</para>
+/// <para>Called from: DragLint.Plugin.DockForm.TDragLintDockFrame.HandleInitTimer (DragLint.Plugin.DockForm.pas), DragLint.Plugin.LiveDiagnostics.StartLiveDiagnostics (DragLint.Plugin.LiveDiagnostics.pas), DragLint.Plugin.SaveNotifier.EnqueueReindexThenRelint (DragLint.Plugin.SaveNotifier.pas)</para>
+/// <para>Calls: DragLint.Plugin.LiveDiagnostics.LiveLog, DragLint.Plugin.LiveDiagnostics.SupersedeRunningLint, GetTickCount64</para>
 /// <seealso cref="DragLint.Plugin.LiveDiagnostics.LiveLog"/>
 /// <seealso cref="DragLint.Plugin.LiveDiagnostics.SupersedeRunningLint"/>
 /// <!-- drag-lint:auto END -->
@@ -94,7 +95,8 @@ procedure RequestRelint;
 /// is deliberately not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.FanOut.FanOutWorker (DragLint.Plugin.FanOut.pas)</para>
-/// <para>Calls: Copy, DragLint.Plugin.LiveDiagnostics.LiveLog, DragLint.Plugin.SurfaceSplit.TFanOutGate.NoteFingerprint</para>
+/// <para>Calls: Copy, DRagLint.Core.ThreadJoin.QueueOwned, DragLint.Plugin.LiveDiagnostics.LiveLog, DragLint.Plugin.SurfaceSplit.TFanOutGate.NoteFingerprint</para>
+/// <seealso cref="DRagLint.Core.ThreadJoin.QueueOwned"/>
 /// <seealso cref="DragLint.Plugin.LiveDiagnostics.LiveLog"/>
 /// <seealso cref="DragLint.Plugin.SurfaceSplit.TFanOutGate.NoteFingerprint"/>
 /// <!-- drag-lint:auto END -->
@@ -109,7 +111,7 @@ procedure NotifyFanOutFingerprint(const AFingerprint: string);
 /// tier 3 must re-read the CURRENT buffer rather than compile the snapshot tier
 /// 2 staged minutes earlier.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.FanOut.RunTreeCompile (DragLint.Plugin.FanOut.pas)</para>
+/// <para>Called from: DragLint.Plugin.FanOut.RunTreeCompile (DragLint.Plugin.FanOut.pas), DragLint.Plugin.StructureForm.TDragLintStructureForm.BuildTree (DragLint.Plugin.StructureForm.pas)</para>
 /// <para>Calls: DragLint.Plugin.LiveDiagnostics.ActiveBufferText</para>
 /// <para>Returns: ActiveBufferText(AFilePath)</para>
 /// <seealso cref="DragLint.Plugin.LiveDiagnostics.ActiveBufferText"/>

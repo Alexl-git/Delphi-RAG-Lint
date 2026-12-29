@@ -56,14 +56,14 @@ function CheckLogicalChains(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 /// member of another object, an address-of or inside a nested routine / anonymous method is left alone.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.EXPR.TV154EXPRRules.CheckFile (DRagLint.V154.EXPR.pas)</para>
-/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.EXPR.Support.CollectNodes, DRagLint.V154.EXPR.Support.IsFunctionHeader, DRagLint.V154.EXPR.Support.NodeFinding, DRagLint.V154.EXPR.Support.RoutineName, DRagLint.V154.EXPR.Support.WalkBody, Integer, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear (+14 more)</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.EXPR.Support.CollectNodes, DRagLint.V154.EXPR.Support.IsFunctionHeader, DRagLint.V154.EXPR.Support.NodeFinding, DRagLint.V154.EXPR.Support.RoutineName, DRagLint.V154.EXPR.Support.WalkBody, Integer (+16 more)</para>
 /// <para>Returns: nil; Found.ToArray</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 44 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
 /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
 /// <seealso cref="DRagLint.V154.EXPR.Support.CollectNodes"/>
-/// <seealso cref="DRagLint.V154.EXPR.Support.IsFunctionHeader"/>
-/// <seealso cref="DRagLint.V154.EXPR.Support.NodeFinding"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CheckFunctionNameReads(const ACtx: TV151FileCtx): TArray<TLintFinding>;

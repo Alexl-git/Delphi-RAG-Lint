@@ -902,16 +902,18 @@ begin
     if not TRegEx.IsMatch(Code, Field) then
       Exit;
   var Places: TMatchCollection:= TRegEx.Matches(Code, PAT_STATEMENTS);
+  var CommentOpen: TRegEx:= TRegEx.Create(PAT_COMMENT_OPEN);
+  var CommentRead: TRegEx:= TRegEx.Create(PAT_COMMENT_READ);
   { from the last one on, so the positions before it stay right }
   for var I: Integer:= Places.Count - 1 downto 0 do
   begin
     var Place: TMatch:= Places[I];
     var Head: string:= Copy(pText, 1, Place.Index - 1);
-    var Between: string:= TRegEx.Replace(Copy(pText, Place.Groups[2].Index, Place.Groups[2].Length), PAT_COMMENT_OPEN, '').Trim;
+    var Between: string:= CommentOpen.Replace(Copy(pText, Place.Groups[2].Index, Place.Groups[2].Length), '').Trim;
     if Between <> '' then
       Between:= Between + sLineBreak + StringOfChar(' ', Head.Length - Head.LastIndexOf(#10) - 1);
     pNewText:= Head + Between + Place.Groups[3].Value + ':= ' + ORM_DRAW_NUMBER +
-      TRegEx.Replace(Copy(pNewText, Place.Index + Place.Length, MaxInt), PAT_COMMENT_READ, '$1' + ORM_DRAW_COMMENT);
+      CommentRead.Replace(Copy(pNewText, Place.Index + Place.Length, MaxInt), '$1' + ORM_DRAW_COMMENT);
     pFixes:= [Format('line %d: the number is drawn with NextSequence; the row of %s was read before it was fetched',
       [Head.CountChar(#10) + 1, Place.Groups[1].Value])] + pFixes;
   end;

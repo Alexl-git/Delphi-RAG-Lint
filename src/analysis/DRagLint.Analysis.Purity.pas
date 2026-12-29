@@ -23,7 +23,7 @@ type
   /// something this build cannot classify.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Analysis.Purity.pas) ?, DRagLint.Analysis.Purity.TEffectSummary.AddFlag (DRagLint.Analysis.Purity.pas) ?, DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Analysis.Purity.pas) ?, DRagLint.Analysis.Purity.TEffectSummary.AddFlag (DRagLint.Analysis.Purity.pas) ?, DRagLint.Analysis.PurityStage.TPurityRun.AddOperatorUses (DRagLint.Analysis.PurityStage.pas) ?, DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibOperatorsOf (DRagLint.Analysis.PurityStage.pas) ?</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TEffectFlag  = (efGlobal, efHeap, efSelfFields, efOuterFrame, efUnknown);
@@ -49,7 +49,7 @@ type
   /// (effect-free). Arity is NOT checked here -- the stage enforces
   /// <c>k &lt; ParamCount</c> before calling <c>AddParam</c>.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Analysis.Purity.BuiltinSummary (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.Purity.TEffectSummary.Decode (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.ComputeSourceRanks (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.ScanFiles (DRagLint.Analysis.PurityStage.pas) (+26 more)</para>
+  /// <para>Used by: DRagLint.Analysis.Purity.BuiltinSummary (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.Purity.TEffectSummary.Decode (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.ComputeSourceRanks (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibOperatorsOf (DRagLint.Analysis.PurityStage.pas) (+51 more)</para>
   /// <para>Used in units: DRagLint.Analysis.Purity, DRagLint.Analysis.PurityStage, DRagLint.Lint.EffectRules, DRagLint.Lint.ProjectRules, DRagLint.V210.EvalOrder, DRagLint.V210.LastError</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -63,7 +63,7 @@ type
     /// <returns><c>(Flags = []) and (Length(Params) = 0)</c>.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.ComputeSourceRanks (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.WriteVerdicts (DRagLint.Analysis.PurityStage.pas)</para>
+    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.ComputeSourceRanks (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.WriteVerdicts (DRagLint.Analysis.PurityStage.pas), DRagLint.Lint.EffectRules.IsProvenFreeCall (DRagLint.Lint.EffectRules.pas), DRagLint.Lint.EffectRules.TMemoChainJudge.CallsAreMemo (DRagLint.Lint.EffectRules.pas), DRagLint.Lint.EffectRules.TMemoChainJudge.StateCallsAreFills (DRagLint.Lint.EffectRules.pas) (+1 more)</para>
     /// <para>Returns: (Flags = []) and (Length(Params) = 0)</para>
     /// <para>Reads: Flags, Params</para>
     /// <para>Effect-free (proven)</para>
@@ -80,6 +80,7 @@ type
     /// <returns>True when <c>AOrdinal</c> is in <c>Params</c>.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V210.EvalOrder.TOrderScan.OfCall (DRagLint.V210.EvalOrder.pas)</para>
     /// <para>Returns: False</para>
     /// <para>Reads: Params</para>
     /// <para>Effect-free (proven)</para>
@@ -97,7 +98,7 @@ type
     /// <returns>E.g. <c>'g,p0,p3,?'</c>; <c>''</c> for an effect-free summary.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.CanonicalWitnesses (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.WriteVerdicts (DRagLint.Analysis.PurityStage.pas)</para>
+    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.CanonicalWitnesses (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.ImplicitStamp (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.WriteVerdicts (DRagLint.Analysis.PurityStage.pas)</para>
     /// <para>Calls: DRagLint.Analysis.Purity.TEffectSummary.Encode.Add, System.SysUtils.IntToStr/1</para>
     /// <para>Returns: ''</para>
     /// <para>Reads: Flags, Params</para>
@@ -115,9 +116,10 @@ type
     /// a summary this build cannot read is not clean.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.Purity.BuiltinSummary (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.StoredSummary (DRagLint.Analysis.PurityStage.pas), DRagLint.Lint.EffectRules.CollectPropertyGetterWithEffect (DRagLint.Lint.EffectRules.pas), DRagLint.Lint.EffectRules.CollectSideEffectInShortCircuit (DRagLint.Lint.EffectRules.pas) (+4 more)</para>
+    /// <para>Called from: DRagLint.Analysis.Purity.BuiltinSummary (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.StoredSummary (DRagLint.Analysis.PurityStage.pas), DRagLint.Lint.EffectRules.CollectPropertyGetterWithEffect (DRagLint.Lint.EffectRules.pas), DRagLint.Lint.EffectRules.CollectSideEffectInShortCircuit (DRagLint.Lint.EffectRules.pas) (+9 more)</para>
     /// <para>Calls: Copy, Default, DRagLint.Analysis.Purity.TEffectSummary.AddFlag, DRagLint.Analysis.Purity.TEffectSummary.AddParam, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TryStrToInt, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Returns: Default(TEffectSummary)</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 22 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.AddFlag"/>
     /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.AddParam"/>
@@ -135,9 +137,9 @@ type
     /// left untouched otherwise.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.Purity.TEffectSummary.Decode (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.Purity.TranslateCallee (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.AddInheritedUse (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.ApplyFacts (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.ApplyUse (DRagLint.Analysis.PurityStage.pas) (+8 more)</para>
+    /// <para>Called from: DRagLint.Analysis.Purity.TEffectSummary.Decode (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.Purity.TranslateCallee (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.AddInheritedUse (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.AddOperatorUses (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.AddPointerWrites (DRagLint.Analysis.PurityStage.pas) (+15 more)</para>
     /// <para>Calls: Include</para>
-    /// <para>Reads: Flags, Witness   Writes: Witness</para>
+    /// <para>Reads: Flags, Witness, WitnessIsGap   Writes: Witness, WitnessIsGap</para>
     /// <para>Mutates: AChanged (var)</para>
     /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.AddParam"/>
     /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.Decode"/>
@@ -156,9 +158,9 @@ type
     /// left untouched otherwise.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.Purity.TEffectSummary.Decode (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.Purity.TranslateCallee (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.ApplyFacts (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.MemberWrite (DRagLint.Analysis.PurityStage.pas)</para>
+    /// <para>Called from: DRagLint.Analysis.Purity.TEffectSummary.Decode (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.Purity.TranslateCallee (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.AddPointerWrites (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.ApplyFacts (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas) (+2 more)</para>
     /// <para>Calls: Insert</para>
-    /// <para>Reads: Params, Witness   Writes: Witness</para>
+    /// <para>Reads: Params, Witness, WitnessIsGap   Writes: Witness, WitnessIsGap</para>
     /// <para>Mutates: AChanged (var)</para>
     /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.AddFlag"/>
     /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.Decode"/>
@@ -187,7 +189,7 @@ type
   /// written ('' for a literal or an address-of); <c>Text</c> is the whole
   /// argument, trimmed.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Analysis.Purity.ClassifyArgument (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.AddInheritedUse (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.CallRef (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibraryCall (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.ReceiverOf (DRagLint.Analysis.PurityStage.pas) (+6 more)</para>
+  /// <para>Used by: DRagLint.Analysis.Purity.ClassifyArgument (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.AddInheritedUse (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.CallRef (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibraryCall (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.ReceiverOf (DRagLint.Analysis.PurityStage.pas) (+10 more)</para>
   /// <para>Used in units: DRagLint.Analysis.Purity, DRagLint.Analysis.PurityStage</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -220,14 +222,14 @@ type
   /// <summary>A set of identifier names; keys are LOWERCASED by the caller.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Analysis.Purity.pas) ?, declaration (DRagLint.Analysis.PurityStage.pas) ?, DRagLint.Analysis.Purity.ClassifyArgument (DRagLint.Analysis.Purity.pas) ?, DRagLint.Analysis.PurityStage.TPurityRun.Create (DRagLint.Analysis.PurityStage.pas) ?, DRagLint.Analysis.PurityStage.TPurityRun.NewSet (DRagLint.Analysis.PurityStage.pas) (+4 more)</para>
+  /// <para>Used by: declaration (DRagLint.Analysis.Purity.pas) ?, declaration (DRagLint.Analysis.PurityStage.pas) ?, DRagLint.Analysis.Purity.ClassifyArgument (DRagLint.Analysis.Purity.pas) ?, DRagLint.Analysis.PurityStage.TPurityRun.Create (DRagLint.Analysis.PurityStage.pas) ?, DRagLint.Analysis.PurityStage.TPurityRun.NewSet (DRagLint.Analysis.PurityStage.pas) (+6 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TNameSet   = TDictionary<string, Boolean>;
   /// <summary>Lowercased parameter name -> 0-based ordinal.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Analysis.Purity.pas) ?, declaration (DRagLint.Analysis.PurityStage.pas) ?, DRagLint.Analysis.Purity.ClassifyArgument (DRagLint.Analysis.Purity.pas) ?, DRagLint.Analysis.PurityStage.TPurityRun.Create (DRagLint.Analysis.PurityStage.pas) ?, DRagLint.Analysis.PurityStage.TPurityRun.NewMap (DRagLint.Analysis.PurityStage.pas) (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.Analysis.Purity.pas) ?, declaration (DRagLint.Analysis.PurityStage.pas) ?, DRagLint.Analysis.Purity.ClassifyArgument (DRagLint.Analysis.Purity.pas) ?, DRagLint.Analysis.PurityStage.TPurityRun.Create (DRagLint.Analysis.PurityStage.pas) ?, DRagLint.Analysis.PurityStage.TPurityRun.NewMap (DRagLint.Analysis.PurityStage.pas) (+3 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TParamMap  = TDictionary<string, Integer>;
@@ -245,7 +247,7 @@ const
 /// whatever it is. There is no growth hook.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.CallRef (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.CollectEscapes (DRagLint.Analysis.PurityStage.pas)</para>
+/// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.CallRef (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.CollectEscapes (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.DefaultPropOf (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.IsCastName (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.MayBeUnknownCall (DRagLint.Analysis.PurityStage.pas) (+5 more)</para>
 /// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: False</para>
 /// <seealso cref="System.SysUtils.SameText"/>
@@ -289,7 +291,7 @@ function IsReadOnlyFactCall(const AName, AReceiver: string): Boolean;
 /// <returns>True when <c>AName</c> is in the table.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.CallRef (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.CollectEscapes (DRagLint.Analysis.PurityStage.pas)</para>
+/// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.CallRef (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.CollectEscapes (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.SeedVarArguments (DRagLint.Analysis.PurityStage.pas), DRagLint.Lint.EffectRules.IsProvenFreeCall (DRagLint.Lint.EffectRules.pas), DRagLint.Lint.EffectRules.TCacheFillBody.BuiltinWritesState (DRagLint.Lint.EffectRules.pas) (+4 more)</para>
 /// <para>Calls: Default, DRagLint.Analysis.Purity.TEffectSummary.Decode, System.SysUtils.SameText/2</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: ASummary (out)</para>
@@ -526,10 +528,10 @@ function SkipTypeArgs(const ALine: string; AFrom: Integer; out AText: string): I
 /// <c>CountCallArgs</c> in DRagLint.Index.CallResolver (which additionally
 /// skips comments and newlines before the parenthesis).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.LexUse (DRagLint.Analysis.PurityStage.pas), DRagLint.Index.CallResolver.TCallResolver.SiteArgShapes (DRagLint.Index.CallResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
-/// <para>Calls: DRagLint.Analysis.Purity.CloseOfStringLiteral, DRagLint.Analysis.Purity.LexCallArguments.AdvanceLine, DRagLint.Analysis.Purity.LexCallArguments.CloseParen, DRagLint.Analysis.Purity.LexCallArguments.Flush, DRagLint.Analysis.Purity.OpensComment, DRagLint.Analysis.Purity.SkipOpenComment, DRagLint.Analysis.Purity.StartsLineComment, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.CharInSet/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Append/3, System.SysUtils.TStringBuilder.Create/0, Trim</para>
+/// <para>Called from: DRagLint.Analysis.PurityStage.IsPlainWordCall (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.OpensForReading (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.CallsIntrinsic (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.IsOwnBuilderUse (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LexUse (DRagLint.Analysis.PurityStage.pas) (+4 more)</para>
+/// <para>Calls: DRagLint.Analysis.Purity.CloseOfStringLiteral, DRagLint.Analysis.Purity.LexCallArguments.AdvanceLine, DRagLint.Analysis.Purity.LexCallArguments.CloseParen, DRagLint.Analysis.Purity.LexCallArguments.Flush, DRagLint.Analysis.Purity.OpensComment, DRagLint.Analysis.Purity.SkipOpenComment, DRagLint.Analysis.Purity.SkipTypeArgs, DRagLint.Analysis.Purity.StartsLineComment, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.CharInSet/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Append/3, System.SysUtils.TStringBuilder.Create/0, Trim</para>
 /// <para>Returns: False; True</para>
-/// <para>Complexity: 27 (cyclomatic, outer body), 127 lines (full implementation)</para>
+/// <para>Complexity: 29 (cyclomatic, outer body), 135 lines (full implementation)</para>
 /// <para>Mutates: AArgs (out)</para>
 /// <seealso cref="DRagLint.Analysis.Purity.CloseOfStringLiteral"/>
 /// <seealso cref="DRagLint.Analysis.Purity.LexCallArguments.AdvanceLine"/>
@@ -571,7 +573,7 @@ function ScanRoutineBody(const ALines: TArray<string>; AImplStart, AImplEnd: Int
 /// <returns>The stripped line. Column positions are NOT preserved.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.Purity.ScanRoutineBody (DRagLint.Analysis.Purity.pas), DRagLint.Refactor.DocStub.CutLineComments (DRagLint.Refactor.DocStub.pas), DRagLint.Refactor.DocStub.SignatureWithoutComments (DRagLint.Refactor.DocStub.pas)</para>
+/// <para>Called from: DRagLint.Analysis.Purity.BodyEndsInRaise (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.Purity.LazyTokens (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.Purity.ScanRoutineBody (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.FileTouchIsReadOnly (DRagLint.Analysis.PurityStage.pas), DRagLint.Refactor.DocStub.CutLineComments (DRagLint.Refactor.DocStub.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Analysis.Purity.MaskLine</para>
 /// <para>Returns: MaskLine(ALine, AInBrace, AInParen, False)</para>
 /// <seealso cref="DRagLint.Analysis.Purity.MaskLine"/>
@@ -600,7 +602,7 @@ function MaskLineKeepingColumns(const ALine: string; var AInBrace, AInParen: Boo
 /// known column, where the compact form of <see cref="StripCommentsAndStrings"/>
 /// would have shifted the columns.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.EnclosingCall (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.IsImplicitProcCall (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.PrecededByInherited (DRagLint.Analysis.PurityStage.pas)</para>
+/// <para>Called from: DRagLint.Analysis.BuilderText.AppendChainRoot (DRagLint.Analysis.BuilderText.pas), DRagLint.Analysis.Purity.IsInstanceVarSection (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.Purity.IsRaiseStatementSite (DRagLint.Analysis.Purity.pas), DRagLint.Analysis.PurityStage.TPurityRun.AccessorOf (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.CollectMemoStatics (DRagLint.Analysis.PurityStage.pas) (+5 more)</para>
 /// <para>Calls: DRagLint.Analysis.Purity.MaskLine</para>
 /// <para>Returns: MaskLine(ALine, InBrace, InParen, True)</para>
 /// <seealso cref="DRagLint.Analysis.Purity.MaskLine"/>
@@ -625,7 +627,7 @@ function MaskLinePreservingColumns(const ALine: string): string;
 /// non-escaping; anything else is <c>acUnknown</c>.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.Classify (DRagLint.Analysis.PurityStage.pas)</para>
+/// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.ClassifyName (DRagLint.Analysis.PurityStage.pas)</para>
 /// <para>Calls: Copy, Default, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: Default(TArgInfo)</para>
 /// <para>Complexity: 21 (cyclomatic, outer body), 43 lines (full implementation)</para>
@@ -685,7 +687,7 @@ function ReadEscapesOnLine(const ALine: string; AStartCol, ANameLen: Integer;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.ApplyUse (DRagLint.Analysis.PurityStage.pas)</para>
 /// <para>Calls: DRagLint.Analysis.Purity.TEffectSummary.AddFlag, DRagLint.Analysis.Purity.TEffectSummary.AddParam, DRagLint.Analysis.Purity.TranslateCallee.Calls, DRagLint.Analysis.Purity.TranslateCallee.Through, System.SysUtils.IntToStr/1</para>
-/// <para>Complexity: 13 (cyclomatic, outer body), 52 lines (full implementation)</para>
+/// <para>Complexity: 17 (cyclomatic, outer body), 59 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.AddFlag"/>
 /// <seealso cref="DRagLint.Analysis.Purity.TEffectSummary.AddParam"/>
 /// <seealso cref="DRagLint.Analysis.Purity.TranslateCallee.Calls"/>
@@ -729,7 +731,7 @@ function ParseMutatedParamNames(const AMutatesParams: string; out ACapped: Boole
 /// judged, so its writes stay reported.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.ApplyFacts (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.Classify (DRagLint.Analysis.PurityStage.pas)</para>
+/// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.ApplyFacts (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.ClassifyName (DRagLint.Analysis.PurityStage.pas)</para>
 /// <para>Calls: Copy, DRagLint.Analysis.Purity.SignatureGroups, Pos, System.StrUtils.MatchText, System.StrUtils.StartsText, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: False; MatchText(TypeName, SCALAR_TYPES)</para>
 /// <seealso cref="DRagLint.Analysis.Purity.SignatureGroups"/>

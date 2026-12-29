@@ -89,7 +89,7 @@ type
     /// base name (case-insensitive); program/library roots are skipped.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
-    /// <para>Calls: ChangeFileExt, CharInSet, ClassHeritageText, ClassifyClassOrigin, CollectFieldNames, ConstFamilyPrefix, Copy, Default, Delete, DRagLint.Diagnostics.NamingChecks.ConfusableFindings (+78 more)</para>
+    /// <para>Calls: ChangeFileExt, CharInSet, ClassHeritageText, ClassifyClassOrigin, CollectFieldNames, ConstFamilyPrefix, Copy, Default, Delete, DRagLint.Diagnostics.NamingChecks.ConfusableFindings (+79 more)</para>
     /// <para>Returns: nil; Deduped.ToArray</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Diagnostics.NamingChecks.ConfusableFindings"/>
@@ -1378,7 +1378,7 @@ var
   end;
 
   { Walk the entire AST once; emit findings for each rule whose prefix is set. }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@1e08, deep-nesting@e3cc, too-many-exit-points@7d6d, cyclomatic-complexity@11fe, cognitive-complexity@1bbe -- REVIEWED 2026-12-26: 556 lines, cyclomatic 162, cognitive 370; design-level finding, not a local equivalent edit: one visitor over the node kinds, restructuring risks the behaviour of the checker
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@982b, deep-nesting@e3cc, too-many-exit-points@7d6d, cyclomatic-complexity@1fe7, cognitive-complexity@9017 -- 556 lines, cyclomatic 162, cognitive 370; design-level finding, not a local equivalent edit: one visitor over the node kinds, restructuring risks the behaviour of the checker
   var
     I        : Integer;
     NameNode : TTSNode;

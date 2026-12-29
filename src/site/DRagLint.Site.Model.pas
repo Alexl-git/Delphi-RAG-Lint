@@ -851,7 +851,7 @@ destructor TSiteLoader.Destroy;
 begin
   { pages not kept were never handed to the model's owning list; a constructor that raised has made no page }
   if Assigned(FKept) then
-    for var R in FUnits.ToArray + FTypes.ToArray do
+    for var R in FUnits.ToArray + FTypes.ToArray do  // dl:ok destructor-not-nil-safe@6035 -- FKept is created after FUnits and FTypes, so Assigned(FKept) means both lists exist
       if not FKept.ContainsKey(R.Page) then
         R.Page.Free;
   FKept.Free;

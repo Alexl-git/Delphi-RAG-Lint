@@ -202,9 +202,9 @@ type
     /// the checker itself has no shared mutable state.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
-    /// <para>Calls: AfterDot, AKeep, ArgsHaveNoEncoding, Asks, AtomicIncrement, BareInReach, BranchText, Byte, CallOnlyReads, CallReceiverField (+193 more)</para>
+    /// <para>Calls: AfterDot, AKeep, AnsiChar, ArgsHaveNoEncoding, Asks, AtomicIncrement, BareInReach, BranchText, CallOnlyReads, CallReceiverField (+195 more)</para>
     /// <para>Returns: False; StartsText(KW_ELSE, Tail) and ((Length(Tail) = Length(KW_ELSE)) or not IsIdentContCh(Tail[Length(KW_ELSE) + 1])); (AClass = '') or Walk(PF.Tree.RootNode); (OpKind &lt;&gt; 'kXor') and Flat(N); ((Reader.Descends(Cls, 'TStrings') = tdYes) or (Reader.Descends(Cls, 'TStringList') = tdYes)); Cur.IsNull and (not Routine.IsNull) and UsesIn(Routine, False)</para>
-    /// <para>Complexity: 45 (cyclomatic, outer body), 4498 lines (full implementation)</para>
+    /// <para>Complexity: 45 (cyclomatic, outer body), 4540 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="DRagLint.Core.TextBlocks.HideTextBlocks"/>
     /// <seealso cref="DRagLint.Diagnostics.DeadCodeChecks.AddLongLineFindings"/>
@@ -3158,7 +3158,7 @@ var
 
   { PASS 2: Walk looking for defProc (unused-parameter) and ifElse
     (identical-then-else). }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@c1e4, deep-nesting@e3c6, cyclomatic-complexity@92d8, cognitive-complexity@ee88 -- R4: now method-too-long 661, cyclomatic-complexity 269, cognitive-complexity 457, more branches of the same kind, the reason stands v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@c1e4, deep-nesting@e3c6, cyclomatic-complexity@90b8, cognitive-complexity@0fc8 -- R4: now method-too-long 661, cyclomatic-complexity 269, cognitive-complexity 457, more branches of the same kind, the reason stands v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
   var
     I       : Integer;
     ThenNode: TTSNode;
@@ -4351,7 +4351,7 @@ var
           if not ClassIsFormLike(ClassN) then
           begin
             ClassName:= LowerCase(Trim(NodeStr(NameN)));
-            if ClassName <> '' then  // dl:ok classname-string-compare@9f61 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+            if ClassName <> '' then
             begin
               Fields:= TList<TFieldInfo>.Create;
               try
@@ -4383,8 +4383,8 @@ var
   procedure ProcessDefProcs(const ARoot: TTSNode;  // dl:ok deep-nesting@796b -- REVIEWED 2026-11-21 SLZ-S04: 7 deep; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     AClassMap: TDictionary<string, Integer>;
     AClassList: TList<TClassInfo>;
-    AReadMaps, AWriteMaps: TArray<TDictionary<string, Integer>>;
-    AFieldMaps: TArray<TDictionary<string, Boolean>>);
+    const AReadMaps, AWriteMaps: TArray<TDictionary<string, Integer>>;
+    const AFieldMaps: TArray<TDictionary<string, Boolean>>);
   var
     I       : Integer;
     HdrNode : TTSNode;
@@ -4446,8 +4446,8 @@ var
     known class is entered. }
   procedure CreditPropertyFieldWrites(const ANode: TTSNode;
     AClassMap: TDictionary<string, Integer>;
-    AWriteMaps: TArray<TDictionary<string, Integer>>;
-    AFieldMaps: TArray<TDictionary<string, Boolean>>; AClsIdx: Integer);
+    const AWriteMaps: TArray<TDictionary<string, Integer>>;
+    const AFieldMaps: TArray<TDictionary<string, Boolean>>; AClsIdx: Integer);
   var
     I     : Integer;
     Idx   : Integer;
@@ -4491,8 +4491,8 @@ var
     (docs\INBOX-referenced-never-set-cast-write.md; guard DLTester DLT.D2b1.DcFp152b.) }
   procedure CreditCastFieldWrites(const ANode: TTSNode;
     AClassMap: TDictionary<string, Integer>;
-    AWriteMaps: TArray<TDictionary<string, Integer>>;
-    AFieldMaps: TArray<TDictionary<string, Boolean>>);
+    const AWriteMaps: TArray<TDictionary<string, Integer>>;
+    const AFieldMaps: TArray<TDictionary<string, Boolean>>);
   var
     I     : Integer;
     Idx   : Integer;
@@ -4575,8 +4575,8 @@ var
     never credited. Walks the whole tree. }
   procedure CreditResultFieldWrites(const ANode: TTSNode;
     AClassMap: TDictionary<string, Integer>;
-    AWriteMaps: TArray<TDictionary<string, Integer>>;
-    AFieldMaps: TArray<TDictionary<string, Boolean>>);
+    const AWriteMaps: TArray<TDictionary<string, Integer>>;
+    const AFieldMaps: TArray<TDictionary<string, Boolean>>);
   var
     I   : Integer;
     Idx : Integer;

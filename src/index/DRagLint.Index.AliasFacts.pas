@@ -646,7 +646,7 @@ begin
   S.TypeText:= ATypeText;
   S.Line:= ALine;
   S.Col:= ACol;
-  Result:= Integer(FSlots.Add(S)); // below ALIAS_SLOT_CAP, checked above
+  Result:= Integer(FSlots.Add(S)); // below ALIAS_SLOT_CAP, checked above  // dl:ok nativeint-truncation@d607 -- the count or index of a list in memory, far below 2^31
   FParent.Add(Result);
   FKeys.Add(AKey, Result);
 end;

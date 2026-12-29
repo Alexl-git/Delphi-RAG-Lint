@@ -347,12 +347,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.Support.TAppChecks.AsmWithoutWin64Variant (DRagLint.V151.APP.Support.pas)</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BuildBlocks"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BuildTokens"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.ChoosesArchInside"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.ColOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function BranchArch(const ABlock: TAppCondBlock; APos: Integer): TAppArch; static;
@@ -361,13 +362,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.Support.TAppChecks.AsmWithoutWin64Variant (DRagLint.V151.APP.Support.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Reads: FDirs</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
     /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
     /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BranchArch"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HasX64Directive: Boolean;
@@ -418,14 +419,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V151.APP.Support.IsIdentChar, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppSrc.BodyOf, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.StrUtils.StartsText, System.SysUtils.LastDelimiter, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1</para>
+    /// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/1, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Match/1, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.V151.APP.Support.IsIdentChar, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppSrc.BodyOf (+8 more)</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 77 lines (full implementation)</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="DRagLint.V151.APP.Support.IsIdentChar"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.MakeFinding"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
-    /// <seealso cref="System.Generics.Collections.TList.Add"/>
-    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure TlsVerificationDisabled(const ASrc: TAppSrc; const APath: string; AOut: TList<TLintFinding>); static;
@@ -443,14 +444,14 @@ type
     /// the path; without an index it stays silent (fail-closed).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
-    /// <para>Calls: AProgramHasConsole, Copy, DRagLint.V151.APP.Support.ProgramSrcHasConsole, DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService.Report, DRagLint.V151.APP.Support.TAppSrc.BodyOf, MakeFinding, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.LowerCase/1</para>
+    /// <para>Calls: AProgramHasConsole, Copy, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.V151.APP.Support.ProgramSrcHasConsole, DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService.Report, DRagLint.V151.APP.Support.TAppSrc.BodyOf, MakeFinding, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains (+6 more)</para>
     /// <para>Complexity: 22 (cyclomatic, outer body), 77 lines (full implementation)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
     /// <seealso cref="DRagLint.V151.APP.Support.ProgramSrcHasConsole"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService.Report"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
-    /// <seealso cref="System.Generics.Collections.TList.Contains"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure UiCallInConsoleOrService(const ASrc: TAppSrc; const APath: string;
@@ -463,14 +464,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppChecks.DunitxTestWithoutAssert.IsAssertWord, DRagLint.V151.APP.Support.TAppSrc.BodyOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.GetItem (+12 more)</para>
+    /// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppChecks.DunitxTestWithoutAssert.IsAssertWord, DRagLint.V151.APP.Support.TAppSrc.BodyOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0 (+14 more)</para>
     /// <para>Complexity: 16 (cyclomatic, outer body), 85 lines (full implementation)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
     /// <seealso cref="DRagLint.V151.APP.Support.MakeFinding"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.DunitxTestWithoutAssert.IsAssertWord"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure DunitxTestWithoutAssert(const ASrc: TAppSrc; const APath: string; AOut: TList<TLintFinding>); static;
@@ -481,13 +482,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V151.APP.Support.MakeFinding, System.Generics.Collections.TList.Add, System.SysUtils.LastDelimiter</para>
+    /// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Match/3, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.V151.APP.Support.MakeFinding, System.Generics.Collections.TList.Add, System.SysUtils.LastDelimiter</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
     /// <seealso cref="DRagLint.V151.APP.Support.MakeFinding"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
-    /// <seealso cref="System.SysUtils.LastDelimiter"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.AsmWithoutWin64Variant"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.DunitxTestWithoutAssert"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure ContractUnitDeclaresClass(const ASrc: TAppSrc; const APath: string; AOut: TList<TLintFinding>); static;
@@ -498,13 +499,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
-    /// <para>Calls: ContainsStr, ContainsText, Copy, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppChecks.WeakCipher.DeclaredHere, DRagLint.V151.APP.Support.TAppChecks.WeakCipher.IsImport, EndsText, InBody, PosEx, StartsText, System.Generics.Collections.TList.Add</para>
+    /// <para>Calls: ContainsStr, ContainsText, Copy, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppChecks.WeakCipher.DeclaredHere, DRagLint.V151.APP.Support.TAppChecks.WeakCipher.IsImport, EndsText, InBody, PosEx, StartsText, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
     /// <seealso cref="DRagLint.V151.APP.Support.MakeFinding"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.WeakCipher.DeclaredHere"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.WeakCipher.IsImport"/>
-    /// <seealso cref="System.Generics.Collections.TList.Add"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.AsmWithoutWin64Variant"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure WeakCipher(const ASrc: TAppSrc; const APath: string; AOut: TList<TLintFinding>); static;
@@ -535,14 +536,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
-    /// <para>Calls: AProgramHasConsole, Copy, DRagLint.V151.APP.Support.IsLeftOut, DRagLint.V151.APP.Support.IsOwnRoutineAt, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppSrc.BodyOf, DRagLint.V151.APP.Support.TAppSrc.Enclosing, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.Math.Max/2, System.Math.Min/2, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
+    /// <para>Calls: AProgramHasConsole, Copy, DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/1, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.V151.APP.Support.IsLeftOut, DRagLint.V151.APP.Support.IsOwnRoutineAt, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppSrc.BodyOf (+9 more)</para>
     /// <para>Complexity: 27 (cyclomatic, outer body), 54 lines (full implementation)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
     /// <seealso cref="DRagLint.V151.APP.Support.IsLeftOut"/>
     /// <seealso cref="DRagLint.V151.APP.Support.IsOwnRoutineAt"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.MakeFinding"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Enclosing"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure WritelnInGuiApp(const ASrc: TAppSrc; const APath: string; const AProgramHasConsole: TProgramConsoleProbe;
@@ -575,13 +576,13 @@ function ReadAppSource(const APath: string): string;
 /// has a console), and AllocConsole / AttachConsole in the program source always counts.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LintRun.ProgramConsoleProbe (DRagLint.CLI.LintRun.pas)</para>
-/// <para>Calls: DRagLint.V151.APP.Support.ProgramSrcHasConsole, DRagLint.V151.APP.Support.ReadAppSource, DRagLint.V151.APP.Support.TAppSrc.Create, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFilePath, System.SysUtils.SameText/2</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Match/3, DRagLint.V151.APP.Support.ProgramSrcHasConsole, DRagLint.V151.APP.Support.ReadAppSource, DRagLint.V151.APP.Support.TAppSrc.Create, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFilePath, System.SysUtils.SameText/2</para>
 /// <para>Returns: ProgramSrcHasConsole(Src, Dproj, APlatform, AConfig)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
 /// <seealso cref="DRagLint.V151.APP.Support.ProgramSrcHasConsole"/>
 /// <seealso cref="DRagLint.V151.APP.Support.ReadAppSource"/>
 /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Create"/>
 /// <seealso cref="System.SysUtils.ChangeFileExt"/>
-/// <seealso cref="System.SysUtils.ExtractFileExt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProjectHasConsole(const AProjectFile, APlatform, AConfig: string): Boolean;
@@ -598,13 +599,13 @@ function ProjectHasConsole(const AProjectFile, APlatform, AConfig: string): Bool
 /// directives, never comments or strings.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.APP.Support.ProjectHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService (DRagLint.V151.APP.Support.pas), DRagLint.V152.APP2.Support.TApp2CrossUnit.Run (DRagLint.V152.APP2.Support.pas)</para>
-/// <para>Calls: DRagLint.V151.APP.Support.DprojConsoleTarget, DRagLint.V151.APP.Support.TAppSrc.Enclosing, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/1, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.V151.APP.Support.DprojConsoleTarget, DRagLint.V151.APP.Support.TAppSrc.Enclosing, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
 /// <para>Returns: DprojConsoleTarget(ADproj, APlatform, AConfig); True; False</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <seealso cref="DRagLint.V151.APP.Support.DprojConsoleTarget"/>
 /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Enclosing"/>
 /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
-/// <seealso cref="System.Generics.Collections.TList.GetItem"/>
-/// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProgramSrcHasConsole(const ASrc: TAppSrc; const ADproj, APlatform, AConfig: string): Boolean;

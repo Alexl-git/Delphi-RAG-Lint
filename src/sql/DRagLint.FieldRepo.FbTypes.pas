@@ -20,7 +20,7 @@ type
   /// <remarks>
   /// Key = RDB$FIELD_TYPE, or RDB$FIELD_TYPE + FB_SUBTYPE_ADD for sub_type 1.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.FbTypes.pas) ?, DRagLint.FieldRepo.FbTypes.Entry (DRagLint.FieldRepo.FbTypes.pas) ?, DRagLint.FieldRepo.FbTypes.FbTypeEntries (DRagLint.FieldRepo.FbTypes.pas) ?, DRagLint.FieldRepo.FbTypes.FindEntry (DRagLint.FieldRepo.FbTypes.pas), DRagLint.FieldRepo.FbTypes.TryFbFieldAccessor (DRagLint.FieldRepo.FbTypes.pas) ? (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FbTypes.pas) ?, DRagLint.FieldRepo.FbTypes.Entry (DRagLint.FieldRepo.FbTypes.pas) ?, DRagLint.FieldRepo.FbTypes.FbTypeEntries (DRagLint.FieldRepo.FbTypes.pas) ?, DRagLint.FieldRepo.FbTypes.FindEntry (DRagLint.FieldRepo.FbTypes.pas), DRagLint.FieldRepo.FbTypes.TryFbFieldAccessor (DRagLint.FieldRepo.FbTypes.pas) ? (+2 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.FbTypes</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -35,7 +35,7 @@ type
 /// sub_type-1 keys of 14, 37 and 261.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.FbTypes.FindEntry (DRagLint.FieldRepo.FbTypes.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.FbTypes.FbIsHandVarType (DRagLint.FieldRepo.FbTypes.pas), DRagLint.FieldRepo.FbTypes.FindEntry (DRagLint.FieldRepo.FbTypes.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.FbTypes.Entry</para>
 /// <para>Effect-free (proven)</para>
 /// <seealso cref="DRagLint.FieldRepo.FbTypes.Entry"/>

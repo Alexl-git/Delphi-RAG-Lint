@@ -44,7 +44,7 @@ type
   /// compared with the pointer when the answer arrives. Hwnd = 0 means "no
   /// anchor": the gate then refuses everything.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.HoverGate.pas), declaration (DragLint.Plugin.HoverTracker.pas), DragLint.Plugin.HoverGate.DLHoverAnchorFor (DragLint.Plugin.HoverGate.pas), DragLint.Plugin.HoverGate.DLHoverGate (DragLint.Plugin.HoverGate.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnTick (DragLint.Plugin.HoverTracker.pas)</para>
+  /// <para>Used by: declaration (DragLint.Plugin.HoverGate.pas), declaration (DragLint.Plugin.HoverTracker.pas), DragLint.Plugin.HoverGate.DLHoverAnchorFor (DragLint.Plugin.HoverGate.pas), DragLint.Plugin.HoverGate.DLHoverGate (DragLint.Plugin.HoverGate.pas), DragLint.Plugin.HoverTracker.AnchorOf (DragLint.Plugin.HoverTracker.pas)</para>
   /// <para>Used in units: DragLint.Plugin.HoverGate, DragLint.Plugin.HoverTracker</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -109,7 +109,6 @@ function DLHoverGate(const AAnchor: TDLHoverAnchor; ANowHwnd: HWND; const AClien
 /// <remarks>
 /// Pure; never raises.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnTick (DragLint.Plugin.HoverTracker.pas)</para>
 /// <para>Calls: DragLint.Plugin.HoverGate.IsIdentChar</para>
 /// <para>Returns: True</para>
 /// <para>Mutates: AStart0 (out), AEnd0 (out)</para>
@@ -133,7 +132,7 @@ function DLIdentSpanAt(const ALine: string; ACol0: Integer; out AStart0, AEnd0: 
 /// Row0 is -1 (unknown: the gate skips its cell rule); a caller that
 /// mapped the token to a buffer row sets Row0 on the result.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnTick (DragLint.Plugin.HoverTracker.pas)</para>
+/// <para>Called from: DragLint.Plugin.HoverTracker.AnchorOf (DragLint.Plugin.HoverTracker.pas)</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

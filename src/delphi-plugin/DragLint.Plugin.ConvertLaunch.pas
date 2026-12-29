@@ -56,7 +56,7 @@ procedure InvokeConvertAllOfTypeOnForm(Sender: TObject);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: ChangeFileExt, DragLint.Plugin.ConvertLaunch.CurrentModule, DragLint.Plugin.ConvertLaunch.FindEditor, DragLint.Plugin.ConvertLaunch.RefusedForLivingChild, DragLint.Plugin.ConvertLaunch.StartChild, DragLint.Plugin.ConvertRequest.ConvertLaunchCommand, DragLint.Plugin.DbResolver.GetActivePlatformForLibrary, DragLint.Plugin.DbResolver.GetActiveProjectFilePath, DragLint.Plugin.DbResolver.PrimaryDbForProject, DragLint.Plugin.Settings.LoadSettings, ShowMessage, SysErrorMessage</para>
+/// <para>Calls: ChangeFileExt, DragLint.Plugin.ConvertLaunch.CurrentModule, DragLint.Plugin.ConvertLaunch.FindEditor, DragLint.Plugin.ConvertLaunch.RefusedForLivingChild, DragLint.Plugin.ConvertLaunch.StartChild, DragLint.Plugin.ConvertRequest.ConvertLaunchCommand, DragLint.Plugin.DbResolver.GetActivePlatformForLibrary, DragLint.Plugin.DbResolver.GetActiveProjectFilePath, DragLint.Plugin.DbResolver.PrimaryDbForProject, DragLint.Plugin.Settings.LoadSettings, DragLint.Plugin.ThemeHook.IdeShowMessage, GetLastError, SysErrorMessage</para>
 /// <seealso cref="DragLint.Plugin.ConvertLaunch.CurrentModule"/>
 /// <seealso cref="DragLint.Plugin.ConvertLaunch.FindEditor"/>
 /// <seealso cref="DragLint.Plugin.ConvertLaunch.RefusedForLivingChild"/>

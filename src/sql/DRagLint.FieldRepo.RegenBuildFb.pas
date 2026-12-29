@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils,
-  DRagLint.FieldRepo.RegenBuild,  // dl:ok uses-global-census@618f -- REVIEWED 2026-12-03 INT-165: shares the regen-build journal/batch constants on purpose (one journal format)
+  DRagLint.FieldRepo.RegenBuild,
   DRagLint.FieldRepo.RegenVerifyFb,
   DRagLint.PipeMod.RegenAdapter;
 
@@ -157,7 +157,7 @@ uses
   DRagLint.PipeMod.Driver,
   DRagLint.FieldRepo.FbSchemaRead,
   DRagLint.FieldRepo.RegenProc,
-  DRagLint.FieldRepo.RegenPlan,  // dl:ok uses-global-census@677d -- REVIEWED 2026-12-03 INT-165: shares the regen-plan file-name constants on purpose (one plan directory layout)
+  DRagLint.FieldRepo.RegenPlan,
   DRagLint.FieldRepo.RegenVerify,
   DRagLint.Core.DirWalk;
 

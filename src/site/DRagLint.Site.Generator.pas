@@ -23,7 +23,7 @@ unit DRagLint.Site.Generator;
 interface
 
 uses
-  System.SysUtils, DRagLint.Site.OtherSets, DRagLint.Site.Wiki;  // dl:ok uses-global-census@db87 -- names of files, versions and limits that their own unit owns; nothing to move
+  System.SysUtils, DRagLint.Site.OtherSets, DRagLint.Site.Wiki;
 
 const
   /// <summary>The marker file a generated site folder holds.</summary>

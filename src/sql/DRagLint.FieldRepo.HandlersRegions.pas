@@ -163,7 +163,7 @@ type
   /// <summary>One {$REGION} ... {$ENDREGION} pair.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.Handlers.ApplyHandlerJob (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.HasVolatileRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ResultProblem (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.HandlersRegions.FindOrmRegion (DRagLint.FieldRepo.HandlersRegions.pas) (+46 more)</para>
+  /// <para>Used by: DRagLint.FieldRepo.Handlers.ApplyHandlerJob (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.HasVolatileRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ResultProblem (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.HandlersRegions.FindOrmRegion (DRagLint.FieldRepo.HandlersRegions.pas) (+47 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.DfmReadCalc, DRagLint.FieldRepo.EventRegions, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.HandlersRegions, DRagLint.FieldRepo.OrmGen, DRagLint.FieldRepo.OrmUnitSet</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -429,7 +429,7 @@ function FindOrmRegion(const pText, pOrmId: string; out pRegion: TDlfrRegion): B
 /// keeps it byte for byte, and it never refuses the unit by itself (1.55, owner ruling 2026-11-26; 1.53.1-1.54 refused it,
 /// TableTools emptied it).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.OrmGen.TrustedRegions (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmUnitSet.DeclaredFields (DRagLint.FieldRepo.OrmUnitSet.pas), DRagLint.FieldRepo.OrmUnitSet.TOrmHandCodeScan.HandText (DRagLint.FieldRepo.OrmUnitSet.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.OldRoutinesNote (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TrustedRegions (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmUnitSet.DeclaredFields (DRagLint.FieldRepo.OrmUnitSet.pas), DRagLint.FieldRepo.OrmUnitSet.TOrmHandCodeScan.HandText (DRagLint.FieldRepo.OrmUnitSet.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.HandlersRegions.HoldsWholeConditionals, DRagLint.FieldRepo.HandlersRegions.InnerProblem, DRagLint.FieldRepo.HandlersRegions.OrmNameHash, DRagLint.FieldRepo.HandlersRegions.OrmPairProblem, DRagLint.FieldRepo.HandlersRegions.OrmRegionId, DRagLint.FieldRepo.HandlersRegions.ReadRegions, DRagLint.FieldRepo.HandlersRegions.ScanPascal, DRagLint.FieldRepo.HandlersRegions.TPasDirective.RegionName, System.StrUtils.MatchText</para>
 /// <para>Returns: OrmPairProblem(pText, VRegion, pKnown); InnerProblem(VRegion, VAll); 'the region holds a part of a conditional: ' + VRegion.Start.RegionName</para>
 /// <para>Mutates: pRegions (out)</para>
@@ -545,7 +545,7 @@ function FirstNonAscii(const pBytes: TBytes): Integer;
 /// <returns>False for one character above 127.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.Handlers.ApplyHandlerJob (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ApplyMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.CodeProblem (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.HandlersRegions.SaveAsciiUnit (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.OrmAdopt.AdoptRegionsText (DRagLint.FieldRepo.OrmAdopt.pas) (+5 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.Handlers.ApplyHandlerJob (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ApplyMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.CodeProblem (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.HandlersRegions.SaveAsciiUnit (DRagLint.FieldRepo.HandlersRegions.pas), DRagLint.FieldRepo.OrmAdopt.AdoptRegionsText (DRagLint.FieldRepo.OrmAdopt.pas) (+6 more)</para>
 /// <para>Returns: True; False</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->

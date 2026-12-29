@@ -136,7 +136,7 @@ uses
   , DRagLint.Core.Encoding
   , DRagLint.Parser.DFM
   , DRagLint.V154.SqlText
-  , DRagLint.V200.SqlShape  // dl:ok uses-global-census@337c -- RULESQL: the units of the SQL text rules travel together; the constant is their shared mark
+  , DRagLint.V200.SqlShape
   , DRagLint.Core.FormText  { 2.7: a binary form as its text }
   ;
 

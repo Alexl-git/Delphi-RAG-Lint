@@ -131,11 +131,6 @@ type
     Meta: TPipeModColumnMeta;
   end;
 
-  TFakeColumnDef = record
-    Name: string;
-    Wire: TPipeModWireType;
-  end;
-
   { one generated 5 MiB blob, delivered in pieces }
   TFakeBigBlob = class(TInterfacedObject, IPipeModBlob)
   private

@@ -165,7 +165,7 @@ function CallerSiteIsOfTable(const pSite: TOrmCallerSite; const pIdent: string):
 /// already reads Assign( is done and neither rewritten nor stale, so a second run changes nothing.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanCallerFixes (DRagLint.FieldRepo.OrmGen.pas)</para>
-/// <para>Calls: Copy, Delete, DRagLint.FieldRepo.OrmHeaders.CallAt, DRagLint.FieldRepo.OrmHeaders.LineStarts, System.Classes.TStringList.Create/0, System.Classes.TStringList.Insert, System.Classes.TStrings.Add, System.Classes.TStrings.AddStrings/1, System.Generics.Collections.TArray.Sort/1, System.Math.InRange/3, System.SysUtils.Format/2, System.SysUtils.IntToStr/1</para>
+/// <para>Calls: Copy, Delete, DRagLint.FieldRepo.OrmHeaders.CallAt, DRagLint.FieldRepo.OrmHeaders.LineStarts, System.Classes.TStringList.Create/0, System.Classes.TStringList.Insert, System.Classes.TStrings.Add, System.Classes.TStrings.AddStrings/1, System.Generics.Collections.TArray.Sort/2, System.Math.InRange/3, System.SysUtils.Format/2, System.SysUtils.IntToStr/1</para>
 /// <para>Returns: pText</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 43 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.CallAt"/>

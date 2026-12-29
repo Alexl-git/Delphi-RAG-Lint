@@ -26,8 +26,8 @@ type
   /// definite-assignment can treat a bare RECORD entity as a definition rather
   /// than a read (B-14) -- see ApplyWithRecordEntity.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Analysis.Cfg.pas), declaration (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Cfg.TCfgBlock.AddItem (DRagLint.Analysis.Cfg.pas), DRagLint.Analysis.Cfg.TCfgBlock.Create (DRagLint.Analysis.Cfg.pas), DRagLint.Analysis.Flow.Lattices.ApplyWithRecordEntity (DRagLint.Analysis.Flow.Lattices.pas) (+26 more)</para>
-  /// <para>Used in units: DRagLint.Analysis.Cfg, DRagLint.Analysis.Flow.Lattices, DRagLint.Analysis.Liveness, DRagLint.Diagnostics.FlowChecks, DRagLint.Doc.SymbolFacts, DRagLint.Index.DataFlowFacts, DRagLint.V154.FLOW.Support, DRagLint.V165.DivZeroFlow, DRagLint.V166.VariantPunning, DRagLint.V171.HeldFlow, DRagLint.V171.RuleRes, DRagLint.V210.NumFacts</para>
+  /// <para>Used by: declaration (DRagLint.Analysis.Cfg.pas), declaration (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Analysis.Cfg.TCfgBlock.AddItem (DRagLint.Analysis.Cfg.pas), DRagLint.Analysis.Cfg.TCfgBlock.Create (DRagLint.Analysis.Cfg.pas), DRagLint.Analysis.Flow.Lattices.ApplyWithRecordEntity (DRagLint.Analysis.Flow.Lattices.pas) (+38 more)</para>
+  /// <para>Used in units: DRagLint.Analysis.Cfg, DRagLint.Analysis.Flow.Lattices, DRagLint.Analysis.Liveness, DRagLint.Analysis.OutParams, DRagLint.Diagnostics.FlowChecks, DRagLint.Diagnostics.LeakProof, DRagLint.Diagnostics.UnassignedProof, DRagLint.Doc.SymbolFacts, DRagLint.Index.DataFlowFacts, DRagLint.V154.FLOW.Support (+6 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCfgItem = record
@@ -57,8 +57,8 @@ type
   /// have empty `Items`. `EntryDefs` names vars defined unconditionally on
   /// entry to this block (used for the `foreach` iterator).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Analysis.Cfg.pas) ?, declaration (DRagLint.Analysis.DataFlow.pas) ?, DRagLint.Analysis.Cfg.TCfg.Create (DRagLint.Analysis.Cfg.pas) ?, DRagLint.Analysis.Cfg.TCfg.NewBlock (DRagLint.Analysis.Cfg.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckResult.Step (DRagLint.V154.FLOW.Support.pas) (+31 more)</para>
-  /// <para>Used in units: DRagLint.Analysis.Cfg, DRagLint.Analysis.DataFlow, DRagLint.Analysis.Flow.Lattices, DRagLint.Analysis.Liveness, DRagLint.Diagnostics.FlowChecks, DRagLint.Index.DataFlowFacts, DRagLint.Refactor.ExtractMethod, DRagLint.V154.FLOW.Support, DRagLint.V156.FACTA.Support, DRagLint.V165.DivZeroFlow, DRagLint.V171.HeldFlow, DRagLint.V171.RuleRes, DRagLint.V210.NumFacts</para>
+  /// <para>Used by: declaration (DRagLint.Analysis.Cfg.pas) ?, declaration (DRagLint.Analysis.DataFlow.pas) ?, DRagLint.Analysis.Cfg.TCfg.Create (DRagLint.Analysis.Cfg.pas) ?, DRagLint.Analysis.Cfg.TCfg.NewBlock (DRagLint.Analysis.Cfg.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckResult.Step (DRagLint.V154.FLOW.Support.pas) (+40 more)</para>
+  /// <para>Used in units: DRagLint.Analysis.Cfg, DRagLint.Analysis.DataFlow, DRagLint.Analysis.Flow.Lattices, DRagLint.Analysis.Liveness, DRagLint.Analysis.OutParams, DRagLint.Diagnostics.FlowChecks, DRagLint.Diagnostics.LeakProof, DRagLint.Diagnostics.UnassignedProof, DRagLint.Index.DataFlowFacts, DRagLint.Refactor.ExtractMethod (+7 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCfgBlock = class
@@ -163,8 +163,8 @@ type
   /// the routine contains `goto`/labels/`asm` and analyses must bail (return no
   /// findings) -- the graph would otherwise need unsound edges.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Analysis.Cfg.pas) ?, declaration (DRagLint.Analysis.DataFlow.pas) ?, DRagLint.Analysis.Cfg.TBuilderState.Create (DRagLint.Analysis.Cfg.pas) ?, DRagLint.Analysis.Cfg.TCfgBuilder.Build (DRagLint.Analysis.Cfg.pas), DRagLint.Analysis.DataFlow.DataFlowSweepOrder (DRagLint.Analysis.DataFlow.pas) ? (+41 more)</para>
-  /// <para>Used in units: DRagLint.Analysis.Cfg, DRagLint.Analysis.DataFlow, DRagLint.Analysis.Liveness, DRagLint.Charts.Q.ControlFlow, DRagLint.Diagnostics.FlowChecks, DRagLint.Doc.SymbolFacts, DRagLint.Index.DataFlowFacts, DRagLint.Query.HappensBefore.Intra, DRagLint.Refactor.ExtractMethod, DRagLint.V154.FLOW.Support, DRagLint.V156.FACTA.Support, DRagLint.V165.DivZeroFlow, DRagLint.V166.VariantPunning, DRagLint.V171.RuleRes, DRagLint.V210.NumFacts</para>
+  /// <para>Used by: declaration (DRagLint.Analysis.Cfg.pas) ?, declaration (DRagLint.Analysis.DataFlow.pas) ?, DRagLint.Analysis.Cfg.TBuilderState.Create (DRagLint.Analysis.Cfg.pas) ?, DRagLint.Analysis.Cfg.TCfgBuilder.Build (DRagLint.Analysis.Cfg.pas), DRagLint.Analysis.DataFlow.DataFlowSweepOrder (DRagLint.Analysis.DataFlow.pas) ? (+52 more)</para>
+  /// <para>Used in units: DRagLint.Analysis.Cfg, DRagLint.Analysis.DataFlow, DRagLint.Analysis.Liveness, DRagLint.Analysis.OutParams, DRagLint.Charts.Q.ControlFlow, DRagLint.Diagnostics.FlowChecks, DRagLint.Diagnostics.LeakProof, DRagLint.Diagnostics.UnassignedProof, DRagLint.Doc.SymbolFacts, DRagLint.Index.DataFlowFacts (+9 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCfg = class
@@ -234,7 +234,7 @@ type
     /// <returns><!-- drag-lint:auto -->Integer -- Observed: Blocks.Count.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.DataFlow.DataFlowSweepOrder (DRagLint.Analysis.DataFlow.pas), DRagLint.Analysis.DataFlow.TDataFlowSolver.Solve (DRagLint.Analysis.DataFlow.pas), DRagLint.Analysis.Liveness.LiveAtBoundary (DRagLint.Analysis.Liveness.pas), DRagLint.Charts.Q.ControlFlow.DrawOrder (DRagLint.Charts.Q.ControlFlow.pas), DRagLint.Charts.Q.ControlFlow.Emit (DRagLint.Charts.Q.ControlFlow.pas) (+9 more)</para>
+    /// <para>Called from: DRagLint.Analysis.DataFlow.DataFlowSweepOrder (DRagLint.Analysis.DataFlow.pas), DRagLint.Analysis.DataFlow.TDataFlowSolver.Solve (DRagLint.Analysis.DataFlow.pas), DRagLint.Analysis.Liveness.LiveAtBoundary (DRagLint.Analysis.Liveness.pas), DRagLint.Charts.Q.ControlFlow.DrawOrder (DRagLint.Charts.Q.ControlFlow.pas), DRagLint.Charts.Q.ControlFlow.Emit (DRagLint.Charts.Q.ControlFlow.pas) (+17 more)</para>
     /// <para>Reads: Blocks</para>
     /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.ComputePreds"/>
@@ -280,8 +280,8 @@ type
   /// <summary>Builds a <see cref="TCfg"/> from a `defProc` node.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Q.ControlFlow.Emit (DRagLint.Charts.Q.ControlFlow.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Doc.SymbolFacts.AnalyzeMustWrites (DRagLint.Doc.SymbolFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.Run (DRagLint.Index.DataFlowFacts.pas), DRagLint.Query.HappensBefore.Intra.SolveShared (DRagLint.Query.HappensBefore.Intra.pas) (+9 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Q.ControlFlow, DRagLint.Diagnostics.FlowChecks, DRagLint.Doc.SymbolFacts, DRagLint.Index.DataFlowFacts, DRagLint.Query.HappensBefore.Intra, DRagLint.Refactor.ExtractMethod, DRagLint.V154.FLOW.Support, DRagLint.V156.FACTA.Support, DRagLint.V165.DivZeroFlow, DRagLint.V166.VariantPunning, DRagLint.V171.RuleRes, DRagLint.V210.NumFacts</para>
+  /// <para>Used by: DRagLint.Analysis.OutParams.CheckRoutine (DRagLint.Analysis.OutParams.pas), DRagLint.Charts.Q.ControlFlow.Emit (DRagLint.Charts.Q.ControlFlow.pas), DRagLint.Diagnostics.FlowChecks.CalleeAlwaysDisposes (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Doc.SymbolFacts.AnalyzeMustWrites (DRagLint.Doc.SymbolFacts.pas) (+12 more)</para>
+  /// <para>Used in units: DRagLint.Analysis.OutParams, DRagLint.Charts.Q.ControlFlow, DRagLint.Diagnostics.FlowChecks, DRagLint.Doc.SymbolFacts, DRagLint.Index.DataFlowFacts, DRagLint.Query.HappensBefore.Intra, DRagLint.Refactor.ExtractMethod, DRagLint.V154.FLOW.Support, DRagLint.V156.FACTA.Support, DRagLint.V165.DivZeroFlow, DRagLint.V166.VariantPunning, DRagLint.V171.RuleRes, DRagLint.V210.NumFacts, DRagLint.V300.RecordResult</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCfgBuilder = class
@@ -308,7 +308,7 @@ type
     /// the RTL Halt / Abort the builder already knows. Without an oracle the graph is the
     /// historic one, bit for bit -- the index-time callers must stay on that.</para>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Q.ControlFlow.Emit (DRagLint.Charts.Q.ControlFlow.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Doc.SymbolFacts.AnalyzeMustWrites (DRagLint.Doc.SymbolFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.Run (DRagLint.Index.DataFlowFacts.pas), DRagLint.Query.HappensBefore.Intra.SolveShared (DRagLint.Query.HappensBefore.Intra.pas) (+9 more)</para>
+    /// <para>Called from: DRagLint.Analysis.OutParams.CheckRoutine (DRagLint.Analysis.OutParams.pas), DRagLint.Charts.Q.ControlFlow.Emit (DRagLint.Charts.Q.ControlFlow.pas), DRagLint.Diagnostics.FlowChecks.CalleeAlwaysDisposes (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Doc.SymbolFacts.AnalyzeMustWrites (DRagLint.Doc.SymbolFacts.pas) (+12 more)</para>
     /// <para>Calls: DRagLint.Analysis.Cfg.RoutineHasGotoOrAsm, DRagLint.Analysis.Cfg.TBuilderState.Create, DRagLint.Analysis.Cfg.TBuilderState.EmitStmt, DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.Analysis.Cfg.TCfg.Create, DRagLint.Analysis.Cfg.TCfg.NewBlock, DRagLint.Analysis.Cfg.TCfgBlock.AddSucc, System.Generics.Collections.TList.GetItem, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Pure</para>
@@ -356,7 +356,7 @@ function CfgFindProcs(const ARoot: TTSNode): TArray<TTSNode>;
 /// <para>The name test is case-INSENSITIVE: Delphi identifiers are, and `Exit`
 /// is written both ways in the same file.</para>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.Flow.Lattices.TDefiniteAssignment.TransferDirect (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Doc.SymbolFacts.TMustWriteSolver.TargetOf (DRagLint.Doc.SymbolFacts.pas)</para>
+/// <para>Called from: DRagLint.Analysis.Flow.Lattices.TDefiniteAssignment.TransferDirect (DRagLint.Analysis.Flow.Lattices.pas), DRagLint.Diagnostics.FlowChecks.UnsetOnlyWhenFalse.AfterItem (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Doc.SymbolFacts.TMustWriteSolver.TargetOf (DRagLint.Doc.SymbolFacts.pas), DRagLint.V300.RecordResult.TFieldsSet.Transfer (DRagLint.V300.RecordResult.pas)</para>
 /// <para>Calls: DRagLint.Analysis.Cfg.LowerText, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Analysis.Cfg.LowerText"/>
@@ -387,7 +387,7 @@ function IsValuedExit(const ANode: TTSNode; const ASrc: TBytes): Boolean;
 /// <c>Continue</c> means the code after the try is unreachable on the exception
 /// path.</para>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.Cfg.TBuilderState.EmitStmt (DRagLint.Analysis.Cfg.pas), DRagLint.Diagnostics.FlowChecks.OverwrittenInsideFollowingTry.HasTopLevelTransfer (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.V156.FACTA.Support.TNoReturnRun.KeepsCompilerQuiet (DRagLint.V156.FACTA.Support.pas), DRagLint.V171.RuleRes.ExitBefore (DRagLint.V171.RuleRes.pas)</para>
+/// <para>Called from: DRagLint.Analysis.Cfg.TBuilderState.EmitStmt (DRagLint.Analysis.Cfg.pas), DRagLint.Analysis.StructWalk.TStructWalk.ExecKind (DRagLint.Analysis.StructWalk.pas), DRagLint.Analysis.StructWalk.TStructWalk.HasJump (DRagLint.Analysis.StructWalk.pas), DRagLint.Diagnostics.FlowChecks.OverwrittenInsideFollowingTry.HasTopLevelTransfer (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.V156.FACTA.Support.TNoReturnRun.KeepsCompilerQuiet (DRagLint.V156.FACTA.Support.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Analysis.Cfg.LowerText, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
 /// <para>Returns: ''; LowerText(C, ASrc)</para>
 /// <para>Pure</para>
@@ -1065,7 +1065,7 @@ begin
   end;
 end;
 
-function TBuilderState.EmitStmt(ACur: Integer; const ANode: TTSNode): Integer;  // dl:ok too-many-locals@4d27, method-too-long@951f, deep-nesting@ab51, too-many-exit-points@563f, cyclomatic-complexity@c7a7, cognitive-complexity@3887 -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-locals 36, the reason stands; too-many-locals: measured 26 locals (max 25), method-too-long: measured 571 lines (max 250), deep-nesting: measured 6 deep (max 5), too-many-exit-points: measured 19 Exits (max 5), cyclomatic-complexity: measured 121 (max 30), cognitive-complexity: measured 236 (max 65); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22; re-measured 2026-11-27 (v156 FA-2: the except-else arm, +8 lines, same review)
+function TBuilderState.EmitStmt(ACur: Integer; const ANode: TTSNode): Integer;  // dl:ok too-many-locals@9138, method-too-long@a685, deep-nesting@ab51, too-many-exit-points@563f, cyclomatic-complexity@d358, cognitive-complexity@be18 -- SELFLZ29: grown to too-many-locals 36, the reason stands; too-many-locals: measured 26 locals (max 25), method-too-long: measured 571 lines (max 250), deep-nesting: measured 6 deep (max 5), too-many-exit-points: measured 19 Exits (max 5), cyclomatic-complexity: measured 121 (max 30), cognitive-complexity: measured 236 (max 65); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22; re-measured 2026-11-27 (v156 FA-2: the except-else arm, +8 lines, same review)
 var
   K, EntTxt: string;
   Cond, ThenN, ElseN, StartN, EntityN, IterN, LhsN: TTSNode;
