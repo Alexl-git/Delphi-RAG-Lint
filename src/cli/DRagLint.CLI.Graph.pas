@@ -231,17 +231,57 @@ begin
   end;
 end;
 
-{ 2.13: whether a pair of UnitEdgeSql is a link of the graph. A name alone is a sign between two units only when one can name the other: a unit
-  that does not use another cannot mean its symbols, so an equal name there is a coincidence. A form file and its unit are one node. }
-function IsUnitLink(const pFromId, pFromPath, pToId, pToPath: string; pBacked, pOpenUses: TDictionary<string, Boolean>): Boolean;
+{ File id -> id of the unit it speaks for: a unit for itself, a form file for the .pas beside it. Other files, and a form without its unit,
+  are not in it. }
+function UnitIds(pConn: TFDConnection): TDictionary<string, string>;
 const
   PASCAL_UNITS: array of string = ['.pas', '.dpr', '.dpk', '.pp', '.lpr'];
+  FORM_FILES: array of string = ['.dfm', '.fmx', '.xfm', '.lfm'];
+begin
+  Result:= TDictionary<string, string>.Create;
+  var UnitOfStem: TDictionary<string, string>:= TDictionary<string, string>.Create;
+  var Query: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Query.Connection:= pConn;
+    Query.Open('SELECT id, path FROM files');
+    while not Query.Eof do
+    begin
+      var FilePath: string:= Query.Fields[1].AsString;
+      if MatchText(ExtractFileExt(FilePath), PASCAL_UNITS) then
+      begin
+        Result.Add(Query.Fields[0].AsString, Query.Fields[0].AsString);
+        if SameText(ExtractFileExt(FilePath), '.pas') then UnitOfStem.AddOrSetValue(LowerCase(ChangeFileExt(FilePath, '')), Query.Fields[0].AsString);
+      end;
+      Query.Next;
+    end;
+    Query.First;
+    while not Query.Eof do
+    begin
+      var FormPath: string:= Query.Fields[1].AsString;
+      var UnitId: string;
+      if MatchText(ExtractFileExt(FormPath), FORM_FILES) and UnitOfStem.TryGetValue(LowerCase(ChangeFileExt(FormPath, '')), UnitId) then
+        Result.Add(Query.Fields[0].AsString, UnitId);
+      Query.Next;
+    end;
+  finally
+    Query.Free;
+    UnitOfStem.Free;
+  end;
+end;
+
+{ 2.13: whether a pair of UnitEdgeSql is a link of the graph. A name alone is a sign between two units only when one can name the other: a unit
+  that does not use another cannot mean its symbols, so an equal name there is a coincidence. A form file and its unit are one node, and a form
+  file reaches what its unit uses: two forms with a handler FormCloseQuery each have nothing to do with each other. }
+function IsUnitLink(const pFromId, pFromPath, pToId, pToPath: string; pBacked, pOpenUses: TDictionary<string, Boolean>;
+  pUnitIds: TDictionary<string, string>): Boolean;
 begin
   var ToName: string:= LowerCase(ChangeFileExt(ExtractFileName(pToPath), ''));
   if SameText(ChangeFileExt(ExtractFileName(pFromPath), ''), ToName) then Exit(False);
-  Result:= pBacked.ContainsKey(pFromId + '>' + pToId) or (ToName = 'system') or
-    not (MatchText(ExtractFileExt(pFromPath), PASCAL_UNITS) and MatchText(ExtractFileExt(pToPath), PASCAL_UNITS)) or
-    pOpenUses.ContainsKey(pFromId + '>' + LastPart(ToName));
+  if pBacked.ContainsKey(pFromId + '>' + pToId) or (ToName = 'system') then Exit(True);
+  var FromUnit: string;
+  var ToUnit: string;
+  if not (pUnitIds.TryGetValue(pFromId, FromUnit) and pUnitIds.TryGetValue(pToId, ToUnit)) then Exit(True);
+  Result:= pBacked.ContainsKey(FromUnit + '>' + ToUnit) or pOpenUses.ContainsKey(FromUnit + '>' + LastPart(ToName));
 end;
 
 { graph --with-docs: the documents read and matched against the index, their summary on stderr; nil after an error line
@@ -444,11 +484,13 @@ begin
   var Map: TDictionary<string, Integer>:= UnitCommunityMap(AArgs.DbPath, Error);
   var Backed: TDictionary<string, Boolean>:= nil;
   var Open: TDictionary<string, Boolean>:= nil;
+  var Owners: TDictionary<string, string>:= nil;
   try
     Vault.Communities:= Map;
     ConnectReadOnly(Conn, AArgs.DbPath);
     Backed:= BackedPairs(Conn);
     Open:= OpenUses(Conn);
+    Owners:= UnitIds(Conn);
     Q.Connection:= Conn;
     Q.Sql.Text:= UnitEdgeSql(AArgs.Name <> '');
     if AArgs.Name <> '' then BindText(Q.ParamByName('root'), '%' + AArgs.Name + '%');
@@ -459,7 +501,7 @@ begin
     var ToIdField: TField:= Q.FieldByName('to_id');
     while not Q.Eof do
     begin
-      if IsUnitLink(FromIdField.AsString, FromPathField.AsString, ToIdField.AsString, ToPathField.AsString, Backed, Open) then
+      if IsUnitLink(FromIdField.AsString, FromPathField.AsString, ToIdField.AsString, ToPathField.AsString, Backed, Open, Owners) then
         Vault.AddEdge(ChangeFileExt(ExtractFileName(FromPathField.AsString), ''), FromPathField.AsString, FromIdField.AsInteger,
           ChangeFileExt(ExtractFileName(ToPathField.AsString), ''), ToPathField.AsString, ToIdField.AsInteger);
       Q.Next;
@@ -468,6 +510,7 @@ begin
     Writeln('Wrote ', Vault.WriteTo(AArgs.Output, Conn), ' notes to ', AArgs.Output);
     Result:= 0;
   finally
+    Owners.Free;
     Open.Free;
     Backed.Free;
     Map.Free;
@@ -511,6 +554,7 @@ var
   UnitNames  : TStringList   ; { --communities, json / html: the units of the edges, for the nodes member }
   Backed     : TDictionary<string, Boolean>; { BackedPairs }
   NotLinked  : TDictionary<string, Boolean>; { OpenUses }
+  Owners     : TDictionary<string, string>; { UnitIds }
   Units      : TDictionary<string, Boolean>; { the unit names the graph draws (2.2 G15: where a note can hang) }
   Notes      : TRationaleNotes;
   TextNodes  : TArray<TGraphTextNode>;
@@ -540,6 +584,7 @@ begin
   UnitNames:= nil;
   Backed:= nil;
   NotLinked:= nil;
+  Owners:= nil;
   Units:= nil;
   Notes:= nil;
   if AArgs.DbPath = '' then
@@ -600,6 +645,7 @@ begin
 
     Backed:= BackedPairs(Conn);
     NotLinked:= OpenUses(Conn);
+    Owners:= UnitIds(Conn);
     Units:= TDictionary<string, Boolean>.Create;
     Q.Sql.Text:= UnitEdgeSql(RootSubstr <> '');
     if RootSubstr <> '' then BindText(Q.ParamByName('root'), '%' + RootSubstr + '%');
@@ -628,7 +674,7 @@ begin
     begin
       FromPath:= Q.FieldByName('from_path').AsString;  // dl:ok field-by-name-in-loop@0f1b -- REVIEWED 2026-11-22 SLZ-S02: field-by-name-in-loop per-row FieldByName over a small CLI report result set; caching the TFields is a refactor with no measurable gain here
       ToPath  := Q.FieldByName('to_path'  ).AsString;
-      if not IsUnitLink(Q.FieldByName('from_id').AsString, FromPath, Q.FieldByName('to_id').AsString, ToPath, Backed, NotLinked) then
+      if not IsUnitLink(Q.FieldByName('from_id').AsString, FromPath, Q.FieldByName('to_id').AsString, ToPath, Backed, NotLinked, Owners) then
       begin
         Q.Next;
         Continue;
@@ -735,6 +781,7 @@ begin
     else WriteStdoutDocument(WithLineEnd(Source));
   finally
     Units.Free;
+    Owners.Free;
     NotLinked.Free;
     Backed.Free;
     Page.Free;

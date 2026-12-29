@@ -23,6 +23,9 @@ type
     [Test] procedure UnusedUnit_NoArrow;
     /// <summary>A form and its unit are one node without an arrow to itself.</summary>
     [Test] procedure Form_NoSelfArrow;
+    /// <summary>Two forms with a handler of the same name and no uses between their units: no arrow (demo OrderDesk).
+    /// Control: the unit of a form has an open uses entry, so the handler name in the form file keeps its arrow.</summary>
+    [Test] procedure SameHandlerName_NoArrow;
     /// <summary>Control: a uses entry without a file may be the unit of that last name, so the arrow by name stays.</summary>
     [Test] procedure OpenUsesEntry_KeepsTheArrow;
     /// <summary>The drawing follows the same rule.</summary>
@@ -81,6 +84,9 @@ begin
   Write('src\uForm.pas', 'unit uForm;|interface|uses Vcl.Forms;|type|  TMain = class(TForm)|    procedure MainShow(Sender: TObject);|  end;|var Main: TMain;|' +
     'implementation|{$R *.dfm}|procedure TMain.MainShow(Sender: TObject); begin end;|end.');
   Write('src\uForm.dfm', 'object Main: TMain|  OnShow = MainShow|end');
+  Write('src\uTwin.pas', 'unit uTwin;|interface|uses Vcl.Forms, Far;|type|  TTwin = class(TForm)|    procedure MainShow(Sender: TObject);|  end;|var Twin: TTwin;|' +
+    'implementation|{$R *.dfm}|procedure TTwin.MainShow(Sender: TObject); begin end;|end.');
+  Write('src\uTwin.dfm', 'object Twin: TTwin|  OnShow = MainShow|  OnHide = FarAway|end');
   Index;
 end;
 
@@ -113,6 +119,14 @@ procedure TGraphLinksTest.Form_NoSelfArrow;
 begin
   var Said: string:= Links('json');
   Assert.IsFalse(Said.Contains('uForm>uForm'), Said);
+end;
+
+procedure TGraphLinksTest.SameHandlerName_NoArrow;
+begin
+  var Said: string:= Links('json');
+  Assert.IsFalse(Said.Contains('uForm>uTwin'), Said);
+  Assert.IsFalse(Said.Contains('uTwin>uForm'), Said);
+  Assert.Contains(Said, 'uTwin>A.Far:INFERRED');
 end;
 
 procedure TGraphLinksTest.OpenUsesEntry_KeepsTheArrow;

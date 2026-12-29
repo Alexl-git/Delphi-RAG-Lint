@@ -21,7 +21,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Search and answers
 - **Text search finds numbers:** `query --text 8080` shows `BindTCP(8080)`; `--source number` shows only such rows. The numbers are those of call arguments, as written.
 - **`implementors` and `change-signature`:** classes of a library that implement the library's own interface of the same name no longer count for the interface of your project.
-- **`graph` draws no arrow between units that do not use each other:** an equal name there is a coincidence. A form and its unit have no arrow to themselves. This holds for every format.
+- **`graph` draws no arrow between units that do not use each other:** an equal name there is a coincidence. A form and its unit have no arrow to themselves, and two forms with a handler of the same name have none to each other. This holds for every format.
 
 ### Rules
 - **A library routine called without brackets counts like the same call with brackets** in `side-effect-in-short-circuit`, `query-name-with-effect`, `property-getter-with-effect` and `heavy-initialization`. Library functions known to write nothing no longer cause a finding there.
