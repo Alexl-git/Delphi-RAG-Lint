@@ -1104,12 +1104,16 @@ end;
 { 2.7 CLAIMS27-B: the lint sees one build. Does another build of the routine need what the fix of AFinding deletes?
   A name must not stand in a branch this build leaves out; an Exit / Continue must have no such branch behind it, and an
   overwritten value no conditional directive at all behind it (the overwrite itself may be conditional). 2.11: nor may a
-  declaration go that an IF directive or an include file names. }
+  declaration go that an IF directive or an include file names. 2.13: nor is a claim about a variable proved in a routine that
+  takes in an include file. }
 function OtherBuildNeeds(const AFinding: TLintFinding; ALines: TStrings; out AReason: string): Boolean;
 const
   NAME_RULES: array[0..2] of string = ('unused-local', 'write-only-local', 'index-loop-to-for-in');
   TAIL_RULES: array[0..3] of string = ('needless-exit', 'redundant-continue-exit', 'overwrite-before-read',
     'dead-store-before-out-arg');
+  { the lint reads a routine without the text of its include files }
+  INCLUDE_RULES: array[0..5] of string = ('unused-local', 'write-only-local', 'index-loop-to-for-in', 'overwrite-before-read',
+    'dead-store-before-out-arg', 'missing-const-param');
   DECLARATION_RULES: array[0..5] of string = ('unused-local', 'write-only-local', 'index-loop-to-for-in', 'unused-private-member',
     'unused-global', 'unused-public-symbol');
 var
@@ -1127,9 +1131,16 @@ begin
       Exit(True);
     end;
   end;
-  if not (MatchText(AFinding.RuleId, NAME_RULES) or MatchText(AFinding.RuleId, TAIL_RULES)) then Exit;
+  if not (MatchText(AFinding.RuleId, NAME_RULES) or MatchText(AFinding.RuleId, TAIL_RULES) or MatchText(AFinding.RuleId, INCLUDE_RULES)) then Exit;
   if (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
   if not RoutineRows(AFinding.FilePath, AFinding.StartLine, First, Last) then Exit;
+  if MatchText(AFinding.RuleId, INCLUDE_RULES) then
+    for var L: Integer:= First to Min(Last, ALines.Count) do
+      if TRegEx.IsMatch(ALines[L - 1], '(\{|\(\*)\$(i|include)\s+[^\s+-]', [roIgnoreCase]) then  // dl:ok regex-created-in-loop -- runs per fix, not per line of a project
+      begin
+        AReason:= Format('the routine takes in an include file at line %d, and the lint does not see what its code does', [L]);
+        Exit(True);
+      end;
   if MatchText(AFinding.RuleId, NAME_RULES) then
   begin
     M:= TRegEx.Match(Copy(ALines[AFinding.StartLine - 1], AFinding.StartCol, MaxInt), '^(?:for\s+(?:var\s+)?)?([A-Za-z_]\w*)', [roIgnoreCase]);

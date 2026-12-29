@@ -519,7 +519,8 @@ uses
   , DRagLint.Refactor.TestStub
   , DRagLint.Refactor.ExtractMethod
   , DRagLint.Refactor.ChangeSignature { 2.1 R05: change-signature }
-  , DRagLint.CLI.ChangeSignature
+  , DRagLint.Refactor.ChangeSignature.Family { 2.13: UnreadUses }
+, DRagLint.CLI.ChangeSignature
   , DRagLint.CLI.AmbigHint
   , DRagLint.CLI.MoveMember { 2.1 F21: move-member }
   , DRagLint.CLI.CreateOverload { 2.1 F15: create-overload }
@@ -3124,6 +3125,14 @@ begin
   Edits:= nil;
   Reason:= NamesakeRefusal(Store, AArgs.Name, Store.FindSymbolsByQualifiedName(AArgs.Name)); { 2.9 WRITEPATH29 }
   if Reason = '' then Edits:= TSafeDeleteRefactoring.Build(Store, AArgs.Name, Reason);
+  { 2.13: a use the index has no row for: in an include file, in a left-out branch, in the expression of an IF directive }
+  if Reason = '' then
+    for var Place: TCsPlace in UnreadUses((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name.Substring(AArgs.Name.LastIndexOf('.') + 1), True) do
+    begin
+      Edits:= nil;
+      Reason:= Format('"%s" at %s:%d %s -- refusing to delete', [AArgs.Name, Place.Path, Place.Line, Place.Why]);
+      Break;
+    end;
   { 2.1 F01: --preview-json -- the plan WriteFixerEdits would write, or the refusal }
   if AArgs.PreviewJson then
     Exit(if Reason <> '' then EmitRefusedPreview('safe-delete', AArgs.Name, 'safe-delete-refused', Reason)

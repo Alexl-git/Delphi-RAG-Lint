@@ -98,7 +98,10 @@ type
     FReader: TUnitGapReader;
     FOwnUnits: TDictionary<string, Boolean>;
     FFolders: TDictionary<string, Boolean>;
+    FHosts: TObjectDictionary<Int64, TList<Int64>>;   { include file -> the units that take it in }
     procedure Load;
+    procedure LoadHosts;
+    function HostsOf(pFileId: Int64): TArray<Int64>;
   public
     /// <summary>Reads the uses rows of pStore.</summary>
     /// <param name="pStore">The project index (a SQLite store).</param>
@@ -111,7 +114,8 @@ type
     /// <returns>False when no library store was given.</returns>
     function IsLibraryUnit(const pName: string): Boolean;
     /// <summary>Can code in file pFrom see a declaration of one of the files pTargets?</summary>
-    /// <param name="pFrom">files.id of the referencing file.</param>
+    /// <param name="pFrom">files.id of the referencing file. An include file sees what the units that take it in see; when the index knows
+    /// no such unit the answer is True.</param>
     /// <param name="pTargets">files.id of the declaring files.</param>
     /// <param name="pWhy">When True: why the reaching path ends there, or that there is no library store.</param>
     /// <param name="pGaps">When False: the unresolved units of the closure that are no library units; the caller judges them.</param>
@@ -143,6 +147,8 @@ type
     Path: string;
     /// <summary>1-based line.</summary>
     Line: Integer;
+    /// <summary>Why the index does not hold it: words that follow the file and the line in a message.</summary>
+    Why: string;
   end;
 
   /// <summary>The routine a request names.</summary>
@@ -162,12 +168,22 @@ type
   /// <summary>The answer of FindCsTarget.</summary>
   TCsTargetAnswer = (ctaFound, ctaBadRequest, ctaNone, ctaSeveral);
 
-/// <summary>The places of a name that the index does not hold: they stand in the branch of a conditional that was not taken when it was made.</summary>
+/// <summary>The include files that only left-out branches take in: the index has no row for them.</summary>
+/// <param name="pConn">The connection of the project index.</param>
+/// <returns>One entry for each file: its path, the files.id of the source that takes it in and the line of the directive there. A file that
+/// is not found is not listed.</returns>
+/// <remarks>Reads each indexed Pascal file. A file such an include takes in itself is listed too.</remarks>
+function LeftOutIncludes(const pConn: TFDConnection): TArray<TCsPlace>;
+
+/// <summary>The places of a name that the index does not hold: they stand in the branch of a conditional that was not taken when it was
+/// made, or in an include file, where the text of a statement or an expression has no rows.</summary>
 /// <param name="pConn">The connection of the project index.</param>
 /// <param name="pName">The bare name.</param>
-/// <returns>One entry for each place, in the order of the files. Text outside conditionals is never named.</returns>
-/// <remarks>Reads each indexed Pascal file that holds the name. A line on which the index has a declaration of the name counts as known.</remarks>
-function UnreadUses(const pConn: TFDConnection; const pName: string): TArray<TCsPlace>;
+/// <param name="pDirectives">True: a name in the expression of an IF directive counts too.</param>
+/// <returns>One entry for each line, in the order of the files. Text of a unit outside conditionals is never named.</returns>
+/// <remarks>Reads each indexed Pascal file, and the include files of the branches left out. A line on which the index has a declaration of
+/// the name counts as known.</remarks>
+function UnreadUses(const pConn: TFDConnection; const pName: string; pDirectives: Boolean = False): TArray<TCsPlace>;
 
 /// <summary>The family of a simple type: a value of one family is never assignment-compatible with a type of another.</summary>
 /// <param name="pType">The type as written; a unit name in front does not count.</param>
@@ -211,7 +227,8 @@ implementation
 uses
   System.SysUtils, System.StrUtils, System.Generics.Defaults,
   DRagLint.Storage.SQLite, DRagLint.Sql.WideBind, DRagLint.Query.Implementors,
-  System.Math, System.RegularExpressions, System.IOUtils, DRagLint.Core.DelphiName, DRagLint.Core.Encoding;
+  System.Math, System.RegularExpressions, System.IOUtils, DRagLint.Core.DelphiName, DRagLint.Core.Encoding,
+  DRagLint.Preprocess;
 
 const
   { type families: a literal of one family is never assignment-compatible with a type of another }
@@ -221,6 +238,7 @@ const
   CStrTypes: array[0..10] of string = ('string', 'ansistring', 'unicodestring', 'widestring', 'shortstring', 'char',
     'ansichar', 'widechar', 'pchar', 'pansichar', 'pwidechar');
   CBoolTypes: array[0..3] of string = ('boolean', 'bytebool', 'wordbool', 'longbool');
+  CIncludeExt = '.inc';
   CMaxFamily = 256;  // a family wider than this is refused: no reviewer reads such a plan
   CLibScopes: array[0..17] of string = ('System', 'System.Win', 'Winapi', 'Vcl', 'Vcl.Imaging', 'Vcl.Samples',
     'Vcl.Shell', 'Vcl.Touch', 'Data', 'Data.Win', 'Datasnap', 'Web', 'Soap', 'Xml', 'Bde', 'FireDAC', 'FMX', 'REST');
@@ -259,53 +277,137 @@ begin
   end;
 end;
 
-function UnreadUses(const pConn: TFDConnection; const pName: string): TArray<TCsPlace>;
+{ For each line: does it stand in a conditional, or is it a directive of one? }
+function LinesInConditionals(const pLines: TArray<string>): TArray<Boolean>;
 const
   CDirective = '(?:\{|\(\*)\$(IF|IFDEF|IFNDEF|IFOPT|ENDIF|IFEND)\b';
 begin
+  SetLength(Result, Length(pLines));
+  var Depth: Integer:= 0;
+  for var L: Integer:= 0 to High(pLines) do
+  begin
+    Result[L]:= Depth > 0;
+    if pLines[L].Contains('$') then
+      for var Mark: TMatch in TNameRegEx.Matches(pLines[L], CDirective, [roIgnoreCase]) do
+      begin
+        Result[L]:= True;
+        if MatchText(Mark.Groups[1].Value, ['ENDIF', 'IFEND']) then Dec(Depth) else Inc(Depth);
+      end;
+  end;
+end;
+
+{ The Pascal files of the index, include files among them. }
+function IndexedSources(const pConn: TFDConnection): TArray<TCsPlace>;
+begin
   Result:= nil;
-  var Word: TNameRegEx:= TNameRegEx.Create('(?<!\w)' + TNameRegEx.Escape(pName) + '(?!\w)', [roIgnoreCase]);
-  var Known: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   var Files:= OpenCsQuery(pConn, 'SELECT id, path FROM files ORDER BY path', []);
   try
     while not Files.Eof do
     begin
-      var Place: TCsPlace;
+      var Place: TCsPlace:= Default(TCsPlace);
       Place.FileId:= Files.Fields[0].AsLargeInt;
       Place.Path:= Files.Fields[1].AsString;
+      if MatchText(ExtractFileExt(Place.Path), ['.pas', '.dpr', '.dpk', CIncludeExt]) and TFile.Exists(Place.Path) then Result:= Result + [Place];
       Files.Next;
-      if not MatchText(ExtractFileExt(Place.Path), ['.pas', '.dpr', '.dpk', '.inc']) or not TFile.Exists(Place.Path) then Continue;
-      var Text: string:= ReadSourceFileText(Place.Path).Replace(#13#10, #10);
-      if not ContainsText(Text, pName) then Continue;
-      var Lines: TArray<string>:= Text.Split([#10]);
-      var Code: TArray<string>:= BlankedCode(Text).Split([#10]);
-      LoadKnownPlaces(pConn, Place.FileId, pName, Known);
-      var Depth: Integer:= 0;
-      for var L: Integer:= 0 to High(Lines) do
-      begin
-        var Inside: Boolean:= Depth > 0;
-        if Lines[L].Contains('$') then
-          for var Mark: TMatch in TNameRegEx.Matches(Lines[L], CDirective, [roIgnoreCase]) do
-          begin
-            Inside:= True;
-            if MatchText(Mark.Groups[1].Value, ['ENDIF', 'IFEND']) then Dec(Depth) else Inc(Depth);
-          end;
-        Place.Line:= L + 1;
-        if not Inside or Known.ContainsKey(IntToStr(Place.Line)) then Continue;
-        for var Hit: TMatch in Word.Matches(Code[L]) do
-          if not Known.ContainsKey(Format('%d:%d', [Place.Line, Hit.Index])) then
-          begin
-            Result:= Result + [Place];
-            Break;
-          end;
-      end;
     end;
   finally
     Files.Free;
+  end;
+end;
+
+function LeftOutIncludes(const pConn: TFDConnection): TArray<TCsPlace>;
+const
+  CTakesIn = '(?:\{|\(\*)\$(?:I|INCLUDE)\s+(''[^'']+''|[^\s''*}]+)';
+begin
+  Result:= nil;
+  var Known: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    var Todo: TArray<TCsPlace>:= IndexedSources(pConn);
+    for var One: TCsPlace in Todo do Known.AddOrSetValue(LowerCase(One.Path), True);
+    var Indexed: Integer:= Length(Todo);
+    var At: Integer:= 0;
+    while At < Length(Todo) do
+    begin
+      var Source: TCsPlace:= Todo[At];
+      Inc(At);
+      var Text: string:= ReadSourceFileText(Source.Path);
+      if not (ContainsText(Text, '$I ') or ContainsText(Text, '$INCLUDE')) then Continue;
+      var Lines: TArray<string>:= Text.Replace(#13#10, #10).Split([#10]);
+      var Inside: TArray<Boolean>:= LinesInConditionals(Lines);
+      for var L: Integer:= 0 to High(Lines) do
+        if Inside[L] or (At > Indexed) then
+          for var Hit: TMatch in TNameRegEx.Matches(Lines[L], CTakesIn, [roIgnoreCase]) do
+          begin
+            var Name: string:= Hit.Groups[1].Value.Replace('''', '').Replace('/', '\');
+            if ExtractFileExt(Name) = '' then Name:= Name + '.pas';
+            var Taken: TCsPlace:= Source;
+            if At <= Indexed then Taken.Line:= L + 1;
+            Taken.Path:= PPResolveInclude(Name, ExtractFilePath(Source.Path), True, nil);
+            if (Taken.Path = '') or Known.ContainsKey(LowerCase(Taken.Path)) then Continue;
+            Known.Add(LowerCase(Taken.Path), True);
+            Todo:= Todo + [Taken];
+            Result:= Result + [Taken];
+          end;
+    end;
+  finally
     Known.Free;
   end;
 end;
 
+function UnreadUses(const pConn: TFDConnection; const pName: string; pDirectives: Boolean): TArray<TCsPlace>;
+const
+  CAsks = '(?:\{|\(\*)\$(?:IF|ELSEIF)\b';
+  CInBranch  = 'stands in a branch of a conditional that the index did not read';
+  CInInclude = 'stands in an include file, and the index does not say what it means there';
+  CInLeftOut = 'stands in an include file that only a branch left out of this build takes in';
+var
+  Word: TNameRegEx;
+  Known: TDictionary<string, Boolean>;
+  Places: TArray<TCsPlace>;
+
+  { pAll: every line counts, not only the ones in a conditional. }
+  procedure Read(const pFile: TCsPlace; pAll: Boolean; const pWhy: string);
+  begin
+    var Text: string:= ReadSourceFileText(pFile.Path).Replace(#13#10, #10);
+    if not ContainsText(Text, pName) then Exit;
+    var Lines: TArray<string>:= Text.Split([#10]);
+    var Code: TArray<string>:= BlankedCode(Text).Split([#10]);
+    var Inside: TArray<Boolean>:= LinesInConditionals(Lines);
+    for var L: Integer:= 0 to High(Lines) do
+    begin
+      if not (pAll or Inside[L]) or Known.ContainsKey(IntToStr(L + 1)) then Continue;
+      var Line: string:= Code[L];
+      if pDirectives and TNameRegEx.IsMatch(Lines[L], CAsks, [roIgnoreCase]) then Line:= Lines[L];
+      for var Hit: TMatch in Word.Matches(Line) do
+        if not Known.ContainsKey(Format('%d:%d', [L + 1, Hit.Index])) then
+        begin
+          var Place: TCsPlace:= pFile;
+          Place.Line:= L + 1;
+          Place.Why := pWhy;
+          Places:= Places + [Place];
+          Break;
+        end;
+    end;
+  end;
+
+begin
+  Places:= nil;
+  Word:= TNameRegEx.Create('(?<!\w)' + TNameRegEx.Escape(pName) + '(?!\w)', [roIgnoreCase]);
+  Known:= TDictionary<string, Boolean>.Create;
+  try
+    for var Source: TCsPlace in IndexedSources(pConn) do
+    begin
+      LoadKnownPlaces(pConn, Source.FileId, pName, Known);
+      var IsInclude: Boolean:= SameText(ExtractFileExt(Source.Path), CIncludeExt);
+      Read(Source, IsInclude, if IsInclude then CInInclude else CInBranch);
+    end;
+    Known.Clear;
+    for var Source: TCsPlace in LeftOutIncludes(pConn) do Read(Source, True, CInLeftOut);
+  finally
+    Known.Free;
+  end;
+  Result:= Places;
+end;
 function CsTypeFamily(const pType: string): string;
 begin
   var T: string:= LowerCase(pType.Replace(' ', ''));
@@ -700,12 +802,15 @@ begin
   FOwnUnits:= TDictionary<string, Boolean>.Create;
   FFolders:= TDictionary<string, Boolean>.Create;
   FLibUnits:= TDictionary<string, Boolean>.Create;
+  FHosts:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   Load;
+  LoadHosts;
 end;
 
 destructor TCsUnitClosure.Destroy;
 begin
   FReader.Free;
+  FHosts.Free;
   FLibUnits.Free;
   FFolders.Free;
   FOwnUnits.Free;
@@ -797,6 +902,43 @@ begin
   end;
 end;
 
+{ An include file has no uses clause of its own: the units that take it in have. }
+procedure TCsUnitClosure.LoadHosts;
+begin
+  var Ids: TDictionary<string, Int64>:= TDictionary<string, Int64>.Create;
+  var Q:= OpenCsQuery(FConn, 'SELECT id, path FROM files', []);
+  try
+    while not Q.Eof do
+    begin
+      Ids.AddOrSetValue(LowerCase(Q.Fields[1].AsString), Q.Fields[0].AsLargeInt);
+      if SameText(ExtractFileExt(Q.Fields[1].AsString), CIncludeExt) then FHosts.Add(Q.Fields[0].AsLargeInt, TList<Int64>.Create);
+      Q.Next;
+    end;
+    FreeAndNil(Q);
+    Q:= OpenCsQuery(FConn, 'SELECT key, value FROM schema_meta WHERE key LIKE :a', [FILE_INCLUDES_META_KEY + '%']);
+    while not Q.Eof do
+    begin
+      var Host, Taken: Int64;
+      var Hosts: TList<Int64>;
+      if Ids.TryGetValue(Copy(Q.Fields[0].AsString, Length(FILE_INCLUDES_META_KEY) + 1, MaxInt), Host) then
+        for var Path: string in Q.Fields[1].AsString.Split(['|']) do
+          if Ids.TryGetValue(LowerCase(Path), Taken) and (Taken <> Host) and FHosts.TryGetValue(Taken, Hosts) then Hosts.Add(Host);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+    Ids.Free;
+  end;
+end;
+
+{ The file itself for a unit; for an include file the units that take it in, nil when none is known. }
+function TCsUnitClosure.HostsOf(pFileId: Int64): TArray<Int64>;
+begin
+  var Hosts: TList<Int64>;
+  if FHosts.TryGetValue(pFileId, Hosts) then Exit(Hosts.ToArray);
+  Result:= [pFileId];
+end;
+
 function TCsUnitClosure.MayReach(pFrom: Int64; const pTargets: TArray<Int64>; out pWhy: string; out pGaps: TArray<TUnitGap>): Boolean;
 begin
   pWhy:= '';
@@ -806,17 +948,29 @@ begin
     pWhy:= 'no library store to prove its uses closure';
     Exit(True);
   end;
+  var From: TArray<Int64>:= HostsOf(pFrom);
+  if From = nil then
+  begin
+    pWhy:= 'the index knows no unit that takes this include file in';
+    Exit(True);
+  end;
+  var Targets: TArray<Int64>:= nil;
+  for var T: Int64 in pTargets do
+  begin
+    Targets:= Targets + [T];
+    Targets:= Targets + HostsOf(T);
+  end;
   var Seen:= TDictionary<Int64, Boolean>.Create;
   var Todo:= TList<Int64>.Create;
   try
-    Seen.Add(pFrom, True);
-    Todo.Add(pFrom);
+    for var One: Int64 in From do
+      if Seen.TryAdd(One, True) then Todo.Add(One);
     var I:= 0;
     while I < Todo.Count do
     begin
       var Cur:= Todo[I];
       Inc(I);
-      for var T in pTargets do
+      for var T in Targets do
         if T = Cur then
         begin
           pWhy:= 'its uses closure reaches the routine''s unit';
