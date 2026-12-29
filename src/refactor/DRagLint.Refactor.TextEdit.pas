@@ -14,6 +14,11 @@ uses
   System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.Interfaces;
 
+const
+  /// <summary>Text of a tekInsertLines edit that writes a new uses clause: this, the unit, a semicolon.</summary>
+  /// <remarks>Several such edits below one line become one clause when they are applied, and a unit is named once.</remarks>
+  NEW_USES_CLAUSE = #13#10'uses'#13#10'  ';
+
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -825,7 +830,7 @@ function SkipLeadingComments(const AText: string; var AOpenCloser: string): stri
 implementation
 
 uses
-  System.Character, System.StrUtils, System.Math,
+  System.Character, System.StrUtils, System.Math, System.RegularExpressions,
   DRagLint.Core.Model, DRagLint.Core.Encoding, DRagLint.Core.BackupFile;
 
 const
@@ -1436,6 +1441,38 @@ begin
   end;
 end;
 
+{ Repairs of different rules ask for a unit each for itself. Two new uses clauses below one line become one (a section takes only one
+  clause), and the same entry at the same place is written once (E2004). }
+procedure JoinUsesEdits(AEdits: TList<TTextEdit>);
+const
+  ENTRY_TEXT = '^\s*(,\s*[\w.]+|[\w.]+\s*,)\s*$';
+begin
+  var LineEntry: TRegEx:= TRegEx.Create(ENTRY_TEXT);
+  for var N: Integer:= AEdits.Count - 1 downto 1 do
+  begin
+    var Late: TTextEdit:= AEdits[N];
+    if Late.Kind not in [tekInsertLines, tekInsertInLine] then Continue;
+    var IsClause: Boolean:= Late.Text.StartsWith(NEW_USES_CLAUSE);
+    if not IsClause and not LineEntry.IsMatch(Late.Text) then Continue;
+    for var K: Integer:= 0 to N - 1 do
+    begin
+      var Early: TTextEdit:= AEdits[K];
+      if (Early.Kind <> Late.Kind) or (Early.Line <> Late.Line) or (Early.Col <> Late.Col) then Continue;
+      if IsClause and Early.Text.StartsWith(NEW_USES_CLAUSE) then
+      begin
+        var Names: TArray<string>:= Early.Text.Substring(Length(NEW_USES_CLAUSE)).TrimRight([';']).Split([', ']);
+        for var Name: string in Late.Text.Substring(Length(NEW_USES_CLAUSE)).TrimRight([';']).Split([', ']) do
+          if IndexText(Name, Names) < 0 then Names:= Names + [Name];
+        Early.Text:= NEW_USES_CLAUSE + string.Join(', ', Names) + ';';
+        AEdits[K]:= Early;
+      end
+      else if not SameText(Early.Text, Late.Text) then Continue;
+      AEdits.Delete(N);
+      Break;
+    end;
+  end;
+end;
+
 { Does the file still hold the text the edit was planned on? }
 function SeenHolds(const E: TTextEdit; ALines: TStrings): Boolean;
 begin
@@ -1891,6 +1928,7 @@ begin
         Kept.Clear;
       end;
 
+      JoinUsesEdits(Kept);
       for E in Kept do ApplyOneEdit(Lines, E, AppliedInFile, ASkippedEdits);
       if AppliedInFile > 0 then
       begin

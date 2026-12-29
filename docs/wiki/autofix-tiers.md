@@ -56,6 +56,12 @@ When two certain fixes rewrite the same code, one run writes one of them and the
 `--diff` names, for each possible rename, the command that carries its own proof, for example
 `drag-lint rename --kind symbol --name uA.TBox.Tag --to FTag --plan --db <db>`.
 
+## A fix that needs a unit (2.12)
+`InRange` wants `System.Math`, so the fix also adds the unit to the uses clause of the implementation section, or of the interface section when
+it is needed there. A unit, program or library without any uses clause gets one: below `implementation`, or below the heading of the program.
+Several fixes of one run share it. When there is no place for a clause (an include file, a clause that comes from an `{$I}` file, or
+`implementation uses X;` on one line) nothing is written, and stderr says `it needs the unit System.Math, and this file has no place for a uses clause`.
+
 ## The other doors
 - RAD Studio: *Fix all in unit* and *Fix all in project* are a batch, *Fix it* is one finding on request; its summary says when the fix was `possible`.
 - Editors over LSP: every *fix all* action takes `certain` rules only; the title of a single possible fix ends with `(possible fix: the result can change for some input)`. `source.addMissingImports` runs on save only if you switch that kind on in the editor.
