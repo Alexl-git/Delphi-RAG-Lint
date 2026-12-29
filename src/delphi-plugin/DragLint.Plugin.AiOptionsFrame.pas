@@ -163,8 +163,19 @@ end;
 
 { How many lines a text needs depends on the font of the dialog, which comes after BuildControls. }
 procedure TDLAiOptionsFrame.StackTexts;
+
+  { The Options window gives the page its larger font first and scales it afterwards: the height of a text, found for
+    the narrow page, was then scaled once more and left a gap. Switching AutoSize takes the height of the text again. }
+  procedure Refit(pText: TLabel);
+  begin
+    pText.AutoSize:= False;
+    pText.AutoSize:= True;
+  end;
+
 begin
   if FBtnDry = nil then Exit;
+  Refit(FTxtKey);
+  Refit(FTxtPrivacy);
   FTxtPrivacy.Top:= FTxtKey.Top + FTxtKey.Height + ScaleValue(MARGIN);
   FBtnDry.Top:= FTxtPrivacy.Top + FTxtPrivacy.Height + ScaleValue(MARGIN);
 end;
