@@ -22,7 +22,7 @@ keep the version of the engine that first produced the shape.
 - `apply-stripdb-1270.json`, `apply-exit6-castlib-1280.json` -- need ORM3 CLIENT `dmToolStats.pas` and
   `convrules\BDE-to-FireDAC.rules`.
 - `apply-batch-1315.json`, `apply-skip-1315.json`, `apply-desc-1315.json`, `apply-gap-1315.json` -- the
-  FixUnit/DescUnit fixture of `tests\gui\drive-convert-tab.ps1` family.
+  FixUnit/DescUnit fixture of `DLT.V311guiconv.ConvertWhole` family.
 - `apply-missing-fields-sample.json` -- hand-written malformed shapes.
 - `apply-encoding-refused-contract.json`, `batch-encoding-refused-contract.json` -- hand-written to the ENGINE
   contract of `docs\superpowers\plans\2026-10-25-converter-text-encoding.md` (E1', `encoding_refused`); recapture

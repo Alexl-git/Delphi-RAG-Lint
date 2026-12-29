@@ -45370,15 +45370,15 @@
       "summary": "The tier-3 lookup layer interface for Pascal clients, an in-memory fake for tests, and a conformance suite LC01-LC11 any implementation can run",
       "intro": "Read this when you implement or test the tier-3 lookup layer (fieldrepo.lookup.tier = 3) without the generated --impl orm units: sdk\\pascal\\lookup\\DLLookupLayerIntf.pas is the interface the generated wiring calls, DLLookupLayerFake.pas a TFDMemTable-backed fake, and DLLookupLayerConformance.pas runs LC01-LC11 (7 required, 4 recommended) against any implementation.",
       "help": {
-        "what": "`sdk\\pascal\\lookup\\` holds what a team needs to write its own tier-3 lookup layer: DLLookupLayerIntf.pas (the interface the generated wiring calls), DLLookupLayerFake.pas (a TFDMemTable-backed in-memory fake for tests) and DLLookupLayerConformance.pas, whose RunDLLookupLayerConformance(probe) runs cases LC01 to LC11 against any implementation. `sdk\\pascal\\lookup\\tests\\run_lookup_conformance_selftest.ps1` runs the suite on the fake.",
+        "what": "`sdk\\pascal\\lookup\\` holds what a team needs to write its own tier-3 lookup layer: DLLookupLayerIntf.pas (the interface the generated wiring calls), DLLookupLayerFake.pas (a TFDMemTable-backed in-memory fake for tests) and DLLookupLayerConformance.pas, whose RunDLLookupLayerConformance(probe) runs cases LC01 to LC11 against any implementation. `sdk\\pascal\\lookup\\tests\\DLLookupLayerConformanceTests.dpr` runs the suite on the fake.",
         "when": "Use it when you implement or test the tier-3 lookup layer (fieldrepo.lookup.tier = 3) over REST, DataSnap or RemObjects without the generated --impl orm units.",
-        "example": "```text\npowershell -File sdk\\pascal\\lookup\\tests\\run_lookup_conformance_selftest.ps1\n```\n\nruns LC01-LC11 against the fake and prints one result per case. Call RunDLLookupLayerConformance with your own IDLLookupLayer probe to get the same table for your implementation."
+        "example": "```text\ntests\\battery.bat run --run DLT.T5as5.LookupConformance\n```\n\nruns LC01-LC11 against the fake and prints one result per case. Call RunDLLookupLayerConformance with your own IDLLookupLayer probe to get the same table for your implementation."
       },
       "wikiPage": "lookup-layer-sdk",
       "surfaces": [
         {
           "type": "script",
-          "path": "sdk\\pascal\\lookup\\tests\\run_lookup_conformance_selftest.ps1"
+          "path": "sdk\\pascal\\lookup\\tests\\DLLookupLayerConformanceTests.dpr"
         }
       ],
       "audience": "both",
@@ -45393,10 +45393,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "cc707ee890aba7362f103344b39af6533e6dd2cdfef9985be76ceaf67adae38e"
+        "build": "2.11.0",
+        "surfaceHash": "87fa26399efc19859c9d2821371c782455a15ec85ae2cabc5bbc58a954f82433"
       }
     },
     {

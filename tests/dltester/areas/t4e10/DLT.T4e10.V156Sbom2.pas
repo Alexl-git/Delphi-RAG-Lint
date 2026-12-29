@@ -1,7 +1,7 @@
 unit DLT.T4e10.V156Sbom2;
 
 /// <summary>Twin of run_v156_SBOM2.ps1: lane SBOM-2 (G-49 slice 2), `drag-lint sbom --map` (detailed linker MAP: linked yes / partial / no per component and unit) and `--bsi` (BSI TR-03183-2 fields; what cannot be filled is named in drag-lint:bsi:unfilled, never invented), with positive controls M1/M2/B1/B2, refusals M4/B4, the purl-case check of the catalogue and CycloneDX 1.6 schema validation.</summary>
-/// <remarks>The runner never compiles anything; the twin neither. Schema validation (Test-Json -SchemaFile) is done by a spawned pwsh exactly like the runner, on the schema bundle the runner builds (spdx ref inlined, jsf signature ref replaced). 47 checks -> 47 tests. Category t4e10.</remarks>
+/// <remarks>The runner never compiles anything; the twin neither. The schema the runner builds (spdx ref inlined, jsf signature ref replaced) is checked by DLT.JsonSchema. 47 checks -> 47 tests. Category t4e10.</remarks>
 
 interface
 
@@ -38,6 +38,7 @@ uses
   System.Hash,
   System.Generics.Collections,
   System.Generics.Defaults,
+  DLT.JsonSchema,
   DLT.Process,
   DLT.Paths,
   DLT.T4e10.Common;
@@ -116,13 +117,14 @@ type
   strict private
     FDocs: TObjectList<TJSONValue>;
   public
-    Work, ProjDb, LibDb, Dproj, Deliv, Map, Pe, Bundle: string;
+    Work, ProjDb, LibDb, Dproj, Deliv, Map, Pe: string;
     constructor Create;
     destructor Destroy; override;
     function Run(const pArgs: array of string): TDLProcResult;
     function SbomRun(const pMore: array of string): TDLProcResult;
     function Doc(const pR: TDLProcResult): TJSONValue;
-    function Schema(const pR: TDLProcResult; const pTag: string): Boolean;
+    { What is wrong with the document by the CycloneDX schema; '' = nothing. }
+    function SchemaFault(const pR: TDLProcResult): string;
   end;
 
 constructor TSb.Create;
@@ -157,13 +159,14 @@ begin
     FDocs.Add(Result);
 end;
 
-function TSb.Schema(const pR: TDLProcResult; const pTag: string): Boolean;
+function TSb.SchemaFault(const pR: TDLProcResult): string;
 begin
-  var F: string:= TPath.Combine(Work, 'schema-' + pTag + '.json');
-  TFile.WriteAllText(F, pR.StdOut, TUTF8Encoding.Create(False));
-  var S: string:= '$ok = $false; try { $ok = Test-Json -Json ([IO.File]::ReadAllText(''' + F + ''')) -SchemaFile ''' + Bundle +
-    ''' -ErrorAction Stop } catch { }; "RESULT=$ok"';
-  Result:= TT4e10.Pwsh(S).Contains('RESULT=True');
+  var Schema: TDLJsonSchema:= TDLJsonSchema.Create(TDLJsonSchema.CycloneDx(TDLPaths.Repo('tests\fixtures\sbom\schema')));
+  try
+    Result:= Schema.Check(pR.StdOut);
+  finally
+    Schema.Free;
+  end;
 end;
 
 function JS(pO: TJSONValue; const pPath: string): string;
@@ -270,16 +273,6 @@ begin
   Result:= 'exit ' + pR.ExitCode.ToString + ' ' + TT4e10.OneLine(pR.StdErr);
 end;
 
-function MakeBundle(const pSchemaDir, pOut: string): Boolean;
-begin
-  var S: string:= '$spdx = [IO.File]::ReadAllText(''' + TPath.Combine(pSchemaDir, 'spdx.schema.json') + ''') | ConvertFrom-Json | ForEach-Object { $_ }; ' +
-    '$enum = ''"type": "string", "enum": '' + (ConvertTo-Json @($spdx.enum) -Compress); ' +
-    '$text = [IO.File]::ReadAllText(''' + TPath.Combine(pSchemaDir, 'bom-1.6.schema.json') + '''); ' +
-    '$text = $text.Replace(''"$ref": "spdx.schema.json"'', $enum).Replace(''"$ref": "jsf-0.82.schema.json#/definitions/signature"'', ''"type": "object"''); ' +
-    '[IO.File]::WriteAllText(''' + pOut + ''', $text); "RESULT=" + (Get-Command Test-Json -ErrorAction SilentlyContinue).Name';
-  Result:= TT4e10.Pwsh(S).Contains('RESULT=Test-Json');
-end;
-
 procedure SetupMapChecks(pRec: TC4Rec; pSb: TSb; const pLines: TArray<string>);
 begin
   var R: TDLProcResult:= pSb.SbomRun(['--map', pSb.Map]);
@@ -288,7 +281,7 @@ begin
   pRec.Add(C_M_JSON, J <> nil);
   if J <> nil then
   begin
-    pRec.Add(C_M_SCHEMA, pSb.Schema(R, 'm'));
+    pRec.Add(C_M_SCHEMA, pSb.SchemaFault(R) = '', pSb.SchemaFault(R));
     pRec.Add(C_M_SIX, Cnt(J, 'components') = EXPECT_COMPONENTS, Cnt(J, 'components').ToString);
     var Meta: TJSONValue:= J.FindValue('metadata');
     pRec.Add(C_M_META, Has(PV(Meta, 'sbom:map'), 'SbomApp.map') and C4Rx(Joined(PV(Meta, 'sbom:scope')), 'linker MAP'));
@@ -384,7 +377,7 @@ begin
   pRec.Add(C_B_JSON, Jb <> nil);
   if Jb = nil then
     Exit;
-  pRec.Add(C_B_SCHEMA, pSb.Schema(R, 'b'));
+  pRec.Add(C_B_SCHEMA, pSb.SchemaFault(R) = '', pSb.SchemaFault(R));
   var Meta: TJSONValue:= Jb.FindValue('metadata');
   pRec.Add(C_B_PROF, C4Rx(Joined(PV(Meta, 'sbom:profile')), 'BSI TR-03183-2'));
   pRec.Add(C_B_CREATOR, (Cnt(Meta, 'authors') = 1) and (JS(Meta, 'authors[0].name') = 'Test Maker') and
@@ -415,7 +408,7 @@ begin
   pRec.Add(C_B1_EXIT, (R.ExitCode = 0) and (Jc <> nil), Detail(R));
   if Jc <> nil then
   begin
-    pRec.Add(C_B1_SCHEMA, pSb.Schema(R, 'b1'));
+    pRec.Add(C_B1_SCHEMA, pSb.SchemaFault(R) = '', pSb.SchemaFault(R));
     var App1: TJSONValue:= Jc.FindValue('metadata.component');
     pRec.Add(C_B1_HASH, Absent(App1, 'hashes') and HasRx(PV(App1, 'bsi:unfilled'), '^hash: .*--exe') and
       HasRx(PV(App1, 'bsi:unfilled'), '^filename: '));
@@ -486,11 +479,8 @@ begin
       Sb.Deliv:= TPath.Combine(Fix, 'delivered\SbomApp.exe.txt');
       Sb.Map:= TPath.Combine(Fix, 'map\SbomApp.map');
       Sb.Pe:= Fx.P('SbomApp.exe');
-      Sb.Bundle:= Fx.P('bom-1.6.bundled.schema.json');
       TFile.WriteAllBytes(Sb.Pe, TBytes.Create(MZ_HEADER[0], MZ_HEADER[1], MZ_HEADER[2], MZ_HEADER[3], MZ_HEADER[4], MZ_HEADER[5],
         MZ_HEADER[6], MZ_HEADER[7]));
-      if not MakeBundle(TPath.Combine(Fix, 'schema'), Sb.Bundle) then
-        raise ET4e10.Create('pwsh 7 Test-Json is not available (schema bundle not built)');
       var R: TDLProcResult:= Sb.Run(['index', TPath.Combine(Fix, 'proj'), '--db', Sb.ProjDb]);
       FRec.Add(C_SETUP_P, R.ExitCode = 0, 'exit ' + R.ExitCode.ToString);
       R:= Sb.Run(['index', TPath.Combine(Fix, 'libs'), '--db', Sb.LibDb]);

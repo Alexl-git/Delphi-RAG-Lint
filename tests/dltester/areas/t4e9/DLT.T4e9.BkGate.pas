@@ -42,6 +42,7 @@ uses
   System.Generics.Defaults,
   System.DateUtils,
   DLT.Compiler,
+  DLT.Others,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
@@ -141,8 +142,7 @@ end;
 
 procedure StopParked(const pHost: string);
 begin
-  TT4e9.Pwsh('Get-CimInstance Win32_Process -Filter "Name = ''PING.EXE''" | Where-Object { "$($_.CommandLine)" -match ''' +
-    StringReplace(pHost, '.', '\.', [rfReplaceAll]) + ''' } | ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force } catch { } }');
+  TDLOthers.Stop(TDLOthers.Naming('ping.exe', pHost));
 end;
 
 procedure TDLT4e9BkGateTest.SetupFixture;
