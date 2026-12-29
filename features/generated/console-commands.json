@@ -82,8 +82,8 @@
       "title": "index",
       "about": "Builds or updates a drag-lint index from a project, a folder, the manifest or the library paths",
       "wikiPage": "index",
-      "usage": "index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]",
-      "summary": "--library-db (v21, repeatable): consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library.\nA hit is recorded by qualified NAME on refs.external_target -- never as a call_edges row,\nbecause target_symbol_id is a NOT NULL FK into this db. A LOCAL answer always wins (the\ncross-DB rung runs last), so adding a library can never change an edge that already existed.\nAnswers only when exactly ONE type and ONE member match; absence beats a guess.\nA value receiver typed by NAME binds too (S.Read with S: TStream -> System.Classes.TStream.Read; refs.receiver_type_text\nrecords the type). Without the flag, a manifest section opts in with \"libraryResolve\": true (default false):\nindex --all / index --project then open the platform library for the resolve pass only.\nWALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...\n[--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]\n--exclude, --exclude-under and --include-only are repeatable and prune the walk;\na folder walk keeps the rows already indexed under an --exclude-under root (pruned, not evicted);\nan explicit --deep / --shallow re-parses a unit stored at the other depth ('Depth: re-parsed N file(s)').\nunder --project, neither drops a compile-closure unit; --exclude and the manifest exclude drop .md/.sql/.ini/.json/.pdf beside the project.\nindex --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section's db) as its --db.\n--max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the\nDone line (', N skipped over the size limit (K KB)') and kept in schema_meta oversize_skipped, so outline /\nquery --name / find-callers say the file was skipped for size. --no-use-ignore opts OUT of the\n.gitignore / .hgignore pattern files, which are honoured by default. A folder\nholding a .scanignore MARKER file (contents never read) is always pruned with\nits subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY\n.sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read\nfrom by default. --deep records usage refs too, --shallow leaves them out: a folder or project walk is deep by default, --scan-libraries-win and library sections are shallow.",
+      "usage": "index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]",
+      "summary": "--codepage <number|system>: the code page of the ANSI files (no BOM, no UTF-8) of this run, 1251 for\nCyrillic; system = the page of this PC. Without it: the setting source.codePage, DCC_CodePage of the\n.dproj, --codepage: in the .cfg, else 1252. A run parses again only the files whose page changed.\n--library-db (v21, repeatable): consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library.\nA hit is recorded by qualified NAME on refs.external_target -- never as a call_edges row,\nbecause target_symbol_id is a NOT NULL FK into this db. A LOCAL answer always wins (the\ncross-DB rung runs last), so adding a library can never change an edge that already existed.\nAnswers only when exactly ONE type and ONE member match; absence beats a guess.\nA value receiver typed by NAME binds too (S.Read with S: TStream -> System.Classes.TStream.Read; refs.receiver_type_text\nrecords the type). Without the flag, a manifest section opts in with \"libraryResolve\": true (default false):\nindex --all / index --project then open the platform library for the resolve pass only.\nWALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...\n[--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]\n--exclude, --exclude-under and --include-only are repeatable and prune the walk;\na folder walk keeps the rows already indexed under an --exclude-under root (pruned, not evicted);\nan explicit --deep / --shallow re-parses a unit stored at the other depth ('Depth: re-parsed N file(s)').\nunder --project, neither drops a compile-closure unit; --exclude and the manifest exclude drop .md/.sql/.ini/.json/.pdf beside the project.\nindex --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section's db) as its --db.\n--max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the\nDone line (', N skipped over the size limit (K KB)') and kept in schema_meta oversize_skipped, so outline /\nquery --name / find-callers say the file was skipped for size. --no-use-ignore opts OUT of the\n.gitignore / .hgignore pattern files, which are honoured by default. A folder\nholding a .scanignore MARKER file (contents never read) is always pruned with\nits subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY\n.sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read\nfrom by default. --deep records usage refs too, --shallow leaves them out: a folder or project walk is deep by default, --scan-libraries-win and library sections are shallow.",
       "writes": true,
       "params": [
         {
@@ -138,6 +138,12 @@
           "arg": "<ver|auto>",
           "help": "Delphi version the sources are parsed for (for example 37.0) or auto to read it from the project; decides {$IFDEF VER..} branches.",
           "kind": "value"
+        },
+        {
+          "name": "--codepage",
+          "arg": "<number|system>",
+          "help": "--codepage <number|system>: the code page of the ANSI files (no BOM, no UTF-8) of this run, 1251 for Cyrillic; system = the page of this PC. Without it: the setting source.codePage, DCC_CodePage of the .dproj, --codepage: in the .cfg, else 1252. A run parses again only the files whose page changed.",
+          "kind": "value"
         }
       ]
     },
@@ -149,7 +155,7 @@
       "title": "index",
       "about": "Builds or updates a drag-lint index from a project, a folder, the manifest or the library paths",
       "wikiPage": "index",
-      "usage": "index --project <file.dproj> [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]",
+      "usage": "index --project <file.dproj> [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]",
       "summary": "[--rule-cache-warm background|wait|off]   after a project index (also each project\nsection of index --all) the `lint <file>` rule cache is warmed: wait (the default)\nin this run; background = in a DETACHED process, so the run returns at once (the\nwarm recomputes the whole-project rules -- minutes on a large project); off = not at\nall. DRAGLINT_RULE_CACHE_WARM=<mode> sets the default. A background warm keeps the\nindex OPEN until it ends, so a script that deletes the index right after should keep\nwait; a newer background warm of the same index stops the older one.\nThe Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).\nA project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`\n| `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.",
       "writes": true,
       "params": [
@@ -224,6 +230,12 @@
           "name": "--target-compiler",
           "arg": "<ver|auto>",
           "help": "Delphi version the sources are parsed for (for example 37.0) or auto to read it from the project; decides {$IFDEF VER..} branches.",
+          "kind": "value"
+        },
+        {
+          "name": "--codepage",
+          "arg": "<number|system>",
+          "help": "the code page of source files without a byte order mark that are no UTF-8, for this run; default: what the project declares, else 1252.",
           "kind": "value"
         }
       ],
@@ -4582,8 +4594,8 @@
       "title": "info",
       "about": "Prints engine self-info: version, build date, license (MIT), tree-sitter details, and capabilities",
       "wikiPage": "info",
-      "usage": "info [--json] [--db <file.sqlite>]...",
-      "summary": "(engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)\neach --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict\n(current | files-changed | resolve-owed | library-resolve-owed | reparse-owed | incomplete | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.\nincomplete (2.6): an index run over it was stopped, crashed or was killed; the text form adds an INCOMPLETE line (start, files done of how many), --json incomplete + incomplete_reason. The same index command, run to its end, clears it. An index built before 2.6 carries no such mark and is never reported.\nfiles-changed (1.66): fingerprints current but indexed files changed on disk since the build (remedy: the incremental index command); --json adds stale_files (count) to every readable entry, as sql/1 does.\ngrammar_dlls (--json: grammar_dlls_stored / grammar_dlls_loaded / grammar_dlls_differ; text: a `grammar: DIFFERS` block): the index was parsed with other tree-sitter DLLs than this engine loads; the verdict is unchanged, the remedy is index --rebuild.\ntext form: one \"index: <path>  verdict: <v>\" line per --db, then \"  remedy: ...\" when one is owed.\nlibrary-resolve-owed: the DB was resolved without its platform library (marker schema_meta library_resolve_state = pending); --json adds library_resolve {state, reason, since_unix, library_state}, the text form a library_resolve line.\nfurther options:\n--format json   the same as --json.",
+      "usage": "info [--json] [--db <file.sqlite>]... [--code-pages]",
+      "summary": "(engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line; code-pages= counts the files of an index that are neither ASCII nor UTF-8, --code-pages lists them with their page and what decided it)\neach --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict\n(current | files-changed | resolve-owed | library-resolve-owed | reparse-owed | incomplete | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.\nincomplete (2.6): an index run over it was stopped, crashed or was killed; the text form adds an INCOMPLETE line (start, files done of how many), --json incomplete + incomplete_reason. The same index command, run to its end, clears it. An index built before 2.6 carries no such mark and is never reported.\nfiles-changed (1.66): fingerprints current but indexed files changed on disk since the build (remedy: the incremental index command); --json adds stale_files (count) to every readable entry, as sql/1 does.\ngrammar_dlls (--json: grammar_dlls_stored / grammar_dlls_loaded / grammar_dlls_differ; text: a `grammar: DIFFERS` block): the index was parsed with other tree-sitter DLLs than this engine loads; the verdict is unchanged, the remedy is index --rebuild.\ntext form: one \"index: <path>  verdict: <v>\" line per --db, then \"  remedy: ...\" when one is owed.\nlibrary-resolve-owed: the DB was resolved without its platform library (marker schema_meta library_resolve_state = pending); --json adds library_resolve {state, reason, since_unix, library_state}, the text form a library_resolve line.\nfurther options:\n--format json   the same as --json.",
       "params": [
         {
           "name": "--json",
@@ -4596,6 +4608,11 @@
           "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
           "kind": "db",
           "repeatable": true
+        },
+        {
+          "name": "--code-pages",
+          "help": "list the files that are neither ASCII nor UTF-8 with their code page and what decided it.",
+          "kind": "switch"
         }
       ]
     },

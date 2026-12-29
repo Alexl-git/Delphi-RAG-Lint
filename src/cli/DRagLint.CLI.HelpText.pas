@@ -1466,7 +1466,7 @@ begin
   Result := True;
   if pVerb = 'index' then
   begin
-    Writeln('  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]');
+    Writeln('  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]');
     Writeln('                               --codepage <number|system>: the code page of the ANSI files (no BOM, no UTF-8) of this run, 1251 for');
     Writeln('                               Cyrillic; system = the page of this PC. Without it: the setting source.codePage, DCC_CodePage of the');
     Writeln('                               .dproj, --codepage: in the .cfg, else 1252. A run parses again only the files whose page changed.');
@@ -1493,7 +1493,7 @@ begin
     Writeln('                               its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY');
     Writeln('                               .sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read');
     Writeln('                               from by default. --deep records usage refs too, --shallow leaves them out: a folder or project walk is deep by default, --scan-libraries-win and library sections are shallow.');
-    Writeln('  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]');
+    Writeln('  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]');
     Writeln('                               [--rule-cache-warm background|wait|off]   after a project index (also each project');
     Writeln('                               section of index --all) the `lint <file>` rule cache is warmed: wait (the default)');
     Writeln('                               in this run; background = in a DETACHED process, so the run returns at once (the');
@@ -3747,15 +3747,15 @@ begin
     Result := ['--in', '--db', '--json'];
   if pName = 'index' then
     Result := ['--db', '--watch', '--interval', '--library-db', '--wait-library', '--require-library',
-      '--stall-exit-min', '--target-compiler', '--codepage', '--max-file-kb', '--no-use-ignore', '--no-sql-ms', '--deep',
+      '--stall-exit-min', '--target-compiler', '--max-file-kb', '--no-use-ignore', '--no-sql-ms', '--deep',
       '--shallow', '--exclude', '--exclude-under', '--include-only', '--force32', '--size-guard-mb',
-      '--jobs', '--no-preprocess', '--scan-libraries-win', '--scan-libraries-all', '--json', '--resolve-only',
-      '--project', '--build-config', '--dir', '--all', '--only', '--config',
-      '--platform', '--recompile', '--rebuild', '--force-reparse', '--dry-run', '--rule-cache-warm',
-      '--workers', '--use-ignore', '--prune', '--no-prune', '--fresh', '--fresh-into',
-      '--sequential', '--no-keep', '--progress-sec'];
+      '--codepage', '--jobs', '--no-preprocess', '--scan-libraries-win', '--scan-libraries-all', '--json',
+      '--resolve-only', '--project', '--build-config', '--dir', '--all', '--only',
+      '--config', '--platform', '--recompile', '--rebuild', '--force-reparse', '--dry-run',
+      '--rule-cache-warm', '--workers', '--use-ignore', '--prune', '--no-prune', '--fresh',
+      '--fresh-into', '--sequential', '--no-keep', '--progress-sec'];
   if pName = 'info' then
-    Result := ['--json', '--db', '--format', '--code-pages'];
+    Result := ['--json', '--db', '--code-pages', '--format'];
   if pName = 'init' then
     Result := ['--project', '--dry-run', '--home-dir', '--appdata-dir'];
   if pName = 'lazy-init' then
