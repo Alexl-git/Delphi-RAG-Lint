@@ -61,6 +61,15 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `lint <file> --fix --fix-rule redundant-cast` changes only that file. Before, every file of the index was changed. A file the index does not hold is named.
 - A compiler error in an include file with a long folder keeps its file and line.
 
+### Commands and own rules
+- **Safety:** a rule of your own that a pull adds or changes does not run before you allow it again (`rule-allow`); `rule-allow <file>` allows one rule. A yes given with 2.9 to 2.11 is asked for once more.
+- `rename` accepts a field, method or property whose attribute stands on a line above it.
+- `document --unit` takes the name of a unit; an unknown unit ends with exit 2 instead of "0 public decl(s)".
+- RAD Studio: "drag-lint Options..." opens the options page.
+- A data module may need up to 60 seconds for its first answer.
+- `--help` names every option a command accepts.
+- `repo gen-orm-tests --save` names the commands that take `--save` again; it said that the option needs a value.
+
 ### Circular units and check builds
 - **Check builds** (`lint --fix`, refactorings, `cycles --fix`) write exe, bpl, dcp and dcu into temporary folders and hold build events back. A project whose output cannot be moved is refused (`own-output`); `--build-in-project` builds as before.
 - `cycles --fix --hub-surface`: a hub without a uses clause in its interface gets one; a hub class that cannot take the interface is refused with the reason; the program, package and project file list the new unit.
