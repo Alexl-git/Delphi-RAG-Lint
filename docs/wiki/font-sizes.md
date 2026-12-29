@@ -82,6 +82,9 @@ names in another language, `@` names for vertical text and fonts installed for o
 (`AddFontResource`, `$R`) is reported with that remark: in the designer it is missing all the same. A name with an installed neighbour gets a hint: *Segoe UI Variable* does not exist
 for a Delphi form, *Segoe UI Variable Text* does.
 
+**In RAD Studio** you need no rule for this: when you open a form that names a font this PC does not have, drag-lint writes one line in the message view, for example
+`drag-lint: uMain.dfm names fonts that are not on this PC: Nowhere Sans (drawn with Arial). Form Check shows the places.` The file is read in the background, so opening takes no longer.
+
 drag-lint never copies a font and gives no advice to do it: the licence of the font decides.
 
 ## In the report
@@ -109,4 +112,4 @@ file a size below the limit; the check of code is proved by tests only.
 * FireMonkey forms, reports, and text drawn with `Canvas.Font`.
 * A size that code works out, or takes from a constant.
 * Weight and colour: a pale grey text can be hard to read at any size; see `dfm-text-low-contrast` in [letters, colours and fonts](visual-ideas).
-* RAD Studio shows no message of its own when you open a form with a missing font. Form Check in the IDE says it.
+* The line RAD Studio writes when you open a form (above) looks at the form file only: a font that comes from an ancestor form or from code is found by Form Check.

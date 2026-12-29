@@ -160,6 +160,12 @@ procedure DLStripTexts(const AJob: TDLStripJob; const ANote, AIdle: string; out 
 /// label, before the progress text loses a pixel.</returns>
 function DLStripLayout(AWidth, ANoteTextW, AProgressTextW: Integer; AHasDepth: Boolean): TDLStripLayout;
 
+/// <summary>Finds the open file that declares a symbol the index does not know: a card over a unit outside the index names a place in that unit.</summary>
+/// <param name="pQname">The qualified name, its unit first (uLoose.TLoose.Step; the unit may have dots).</param>
+/// <param name="pOpenFiles">The files open in the editor.</param>
+/// <returns>The file whose unit name the qualified name begins with, the longest one; '' when none is open.</returns>
+function OpenFileOfQname(const pQname: string; const pOpenFiles: TArray<string>): string;
+
 implementation
 
 uses
@@ -597,6 +603,21 @@ begin
   Result.BarLeft   := Result.CancelLeft - STRIP_GAP - BarW;
   Result.DepthWidth:= DepthW;
   Result.DepthLeft := (if BarW > 0 then Result.BarLeft else Result.CancelLeft) - STRIP_GAP - DepthW;
+end;
+
+function OpenFileOfQname(const pQname: string; const pOpenFiles: TArray<string>): string;
+begin
+  Result:= '';
+  var Longest:= 0;
+  for var FileName in pOpenFiles do
+  begin
+    var UnitDot: string:= ChangeFileExt(ExtractFileName(FileName), '') + '.';
+    if (UnitDot.Length > Longest) and pQname.StartsWith(UnitDot, True) then
+    begin
+      Longest:= UnitDot.Length;
+      Result:= FileName;
+    end;
+  end;
 end;
 
 end.

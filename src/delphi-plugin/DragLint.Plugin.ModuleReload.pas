@@ -18,6 +18,12 @@ uses
 /// <remarks>MAIN THREAD ONLY.</remarks>
 function BufferIsModified(const pPath: string): Boolean;
 
+/// <summary>The source files of the open modules.</summary>
+/// <param name="pOnlyModified">True = those with unsaved changes only.</param>
+/// <returns>Their full names.</returns>
+/// <remarks>MAIN THREAD ONLY.</remarks>
+function OpenSourceFiles(pOnlyModified: Boolean): TArray<string>;
+
 /// <summary>Stamps the source files of every open module, and pAlso.</summary>
 /// <param name="pAlso">Further files the run may change (a dry run's list, the active project file).</param>
 /// <returns>The stamps ReloadAfterRun compares with.</returns>

@@ -8936,7 +8936,9 @@ begin
           DLResolveQnameFileThen(AQName, [ResolvePrimaryIndexDb, DLLibraryDb], 0,
             procedure(AFile: string)
             begin
-              if AFile <> '' then DLNavigateToSource(AFile, ALine)
+              { a unit outside the index: the card was made from the open file itself, so that file is the place }
+              var Place: string:= if AFile <> '' then AFile else OpenFileOfQname(AQName, OpenSourceFiles(False));
+              if Place <> '' then DLNavigateToSource(Place, ALine)
               else IdeShowMessage('drag-lint: could not locate ' + AQName + ' in the project or library index; open it manually.');
             end);
         end;
