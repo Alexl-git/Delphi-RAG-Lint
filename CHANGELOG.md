@@ -15,6 +15,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
   2.11, too. For a single rule `--enable <rule>` or the list `"enabled"`. What your project names under `"disabled"` stays off. `--fix` without a rule
   list no longer repairs these thirteen; add `--profile style`, or name the rule with `--fix-rule`.
   Your `// dl:ok` marks for these rules may stay: a mark of a rule that is off is reported neither as unused nor, since this version, as stale.
+- 877 rules in 23 categories, 448 on by default (2.11.0: 875 rules, 484 on). No rule was removed.
 
 ### Rules
 - **More rules are off by default.** Each rule was read on old programs (Delphi 5 to 7 style) and stays on when at least 16 of 20 findings are true and worth a
