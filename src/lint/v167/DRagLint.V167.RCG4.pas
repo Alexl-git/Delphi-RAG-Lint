@@ -515,8 +515,9 @@ begin
       var Recv: string:= Trim(Q.Fields[1].AsString);
       var Line: Integer:= Q.Fields[2].AsInteger;
       var Off: Integer:= OffsetOf(Line, Q.Fields[3].AsInteger);
-      { item 3: no receiver (bare Items[I], a with subject), Self, or a cast / call receiver -> silent }
-      var Named: Boolean:= (Recv <> '') and not SameText(Recv, SELF_NAME) and not Recv.EndsWith(')');
+      { item 3: no receiver (bare Items[I], a with subject), Self, or a cast / call receiver -> silent;
+        2.12: inherited Items[I] too, because inherited needs the name }
+      var Named: Boolean:= (Recv <> '') and not MatchText(Recv, [SELF_NAME, 'inherited']) and not Recv.EndsWith(')');
       var Indexed: Boolean:= Named and NameAt(Off, Member) and BracketAfter(Off + Length(Member));
       if Indexed and IsDefaultTarget(Q.Fields[4], Q.Fields[5]) then
       begin
