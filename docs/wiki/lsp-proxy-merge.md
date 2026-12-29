@@ -160,7 +160,8 @@ Two registry places decide this, both under `HKCU\Software\Embarcadero\BDS\37.0`
 
 * `drag-lint-switch --delphi --on` writes both and remembers the value it replaced. Until 1.69.0 it wrote only the first, so RAD Studio
   kept its own server while the switch said `on`; the same command without a server path completes such a
-  registration.
+  registration. While it is on, the same command with another `--exe` or `--params` changes the registration (since 2.13; before,
+  it answered `already on` and kept the old command line); the one you do not give stays.
 * `drag-lint-switch --delphi --off` puts the remembered value back exactly (also an empty or an absent one) and removes the registration. A
   server you chose in the IDE later is left alone. Nothing remembered: the stock value. It
   first writes a `.reg` backup; importing that file switches it on again.

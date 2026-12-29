@@ -457,7 +457,8 @@ begin
   Writeln('  --profile <name>  with --delphi: the RAD Studio registry profile (bds -r <name>; default BDS)');
   Writeln('  --exe <path>      with --delphi --on: the server executable to register (not needed when one is)');
   Writeln('  --params <args>   with --delphi --on: the command line the IDE launches it with');
-  Writeln('                    (e.g. "lsp --proxy"); default empty');
+  Writeln('                    (e.g. "lsp --proxy"); default empty; while it is on, --on with another --exe or --params');
+  Writeln('                    changes the registration');
   Writeln('  --backup-dir <d>  where --off writes its .reg backup (default: %TEMP%)');
   Writeln('  --workspace <d>   with --vscode: the workspace folder (default: current directory)');
   Writeln('  --template <f>    with --vscode --on: JSON file holding the entry, when no backup exists');

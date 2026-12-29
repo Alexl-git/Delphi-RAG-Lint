@@ -51,6 +51,9 @@ each check replaced them, ran your build events, and could count up the build nu
 | pre-build, pre-link and post-build events | do not run; one line on stderr names them |
 | build number (`auto increment`) | not counted up |
 
+**Platform.** `--platform`, else the platform the project itself says (`<Platform>` in its `.dproj`), else Win64. Before 2.13 it was
+Win64 whenever none was given, so a project for Win32 alone was refused with `dirty-baseline`, also from the dialogs in RAD Studio.
+
 A package that needs another package of yours still finds its `.dcp` in your folders. When one run builds several projects, the later ones use what
 the earlier ones have just built.
 

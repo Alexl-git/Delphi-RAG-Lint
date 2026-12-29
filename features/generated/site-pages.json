@@ -664,8 +664,8 @@
     "version": "2.10.0"
   },
   "features/ghost-check.md": {
-    "hash": "67910a76aca9081427b9a31a6456385404cf08ea9f47ee779b288c18093f5981",
-    "version": "2.4.0"
+    "hash": "3e984d39e4f188fa90e940ed017af61cf5ea229c94bcca12fc0be1282786246f",
+    "version": "2.12.0"
   },
   "features/ghost-recover.md": {
     "hash": "b2f779e690b508d044fd5f48b2087ec0b7c52fbfb36637f6d7149be6be6118e4",
@@ -828,7 +828,7 @@
     "version": "2.8.0"
   },
   "features/lint-fix-compile-gate.md": {
-    "hash": "5a81af366e3ea762a73a1392ef8a5fb0c602f9be10f565f2e895f5df1ab5991c",
+    "hash": "f75f9cc72fa51673dc3a948a62448aaaec8f96d70827d323cdc7d9ee2f96e378",
     "version": "2.12.0"
   },
   "features/lint-project.md": {
@@ -884,24 +884,24 @@
     "version": "2.4.0"
   },
   "features/lsp-full-rules.md": {
-    "hash": "f8c477204c9eafedd2a802fdcc29ec6f7590dc893784bbca1eca9ce7e0b047d8",
-    "version": "2.9.0"
+    "hash": "05634e0dd0eeaff88a3343b56fda96a858c9189f580810856a82278bc639b011",
+    "version": "2.12.0"
   },
   "features/lsp-protocol-extensions.md": {
-    "hash": "481c2acad9781cf39ec0fd6e07cee3ea7dbc6977d7b3851d97a0867e5299b7be",
-    "version": "2.9.0"
+    "hash": "97f38e30658c17d8c903844d1fae3e8acf7f31898ffcf2d6863e7ef76ac936c0",
+    "version": "2.12.0"
   },
   "features/lsp-proxy-merge.md": {
-    "hash": "3721690c44cea2e2362b25b323f3ef7995a9fd16e9d88be0923ffa509e09bd48",
-    "version": "2.9.0"
+    "hash": "4f866a4dd276a4eadb1fbb296bcd91f6cf6412d80a8fee1da55f771def51514c",
+    "version": "2.12.0"
   },
   "features/lsp-switch-delphi.md": {
-    "hash": "749b9268e3cbc2c40143314c94b4e626b01eda030901c9c04a688e7315d76fc8",
-    "version": "2.9.0"
+    "hash": "f41ba6c62179e4b448890784d22d1fc56b29de677cf793dd68129d6ede4dd4ba",
+    "version": "2.12.0"
   },
   "features/lsp-switch-vscode.md": {
-    "hash": "f424ff092d6f0f3983cd031192989da6726c37be97d2590b7d6b9a205880f7ed",
-    "version": "2.9.0"
+    "hash": "95c17ec5f831e654ba5e47f3efc94c1927f55212235287252c3c30fe7b32677d",
+    "version": "2.12.0"
   },
   "features/lsp.md": {
     "hash": "6dafbe876203a20ddbe22339e275ccb6c29b2f4d13e1c550f913d4d384c89d2e",
