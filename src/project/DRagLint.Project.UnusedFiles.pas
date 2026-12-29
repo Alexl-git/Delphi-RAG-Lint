@@ -162,7 +162,7 @@ type
     Project: TProject;
   end;
 
-  TScan = class  // dl:ok god-class, high-response -- REVIEWED 2026-12-29 FLOW314: one pass over one folder; the fields are its lists and the methods its steps (read, walk, judge), a split would give the lists two owners
+  TScan = class  // dl:ok god-class@b3a9, high-response@b3a9 -- REVIEWED 2026-12-29 FLOW314: one pass over one folder; the fields are its lists and the methods its steps (read, walk, judge), a split would give the lists two owners
   strict private
     FRoot: string;
     FLibrary: TArray<string>;
