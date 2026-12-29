@@ -201,7 +201,8 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TWithMemberKind = (wmNone, wmValue, wmRoutine, wmOther, wmUnknown);
-
+  { 2.12: what `[` behind a name is: an index into the value of the name, or the index of an array property }
+  TIndexUse = (iuUnknown, iuValue, iuProperty);
   /// <summary>2.9 W3-3: how the lookup of a routine at a site ended. slNone: no visible routine of the name; slFound: one
   /// is named; slOpen: which helper is active is not known and one of them has the name, or a routine of the type and one of
   /// its helper fit equally well: what the compiler takes is not known, so nothing may be bound.</summary>
@@ -3161,6 +3162,11 @@ type
     /// <param name="ADepth">As in ArgumentFact.</param>
     /// <returns>vkUnknown where the type is not proven.</returns>
     function DesignatorFact(const AText: string; AForRoutine: Boolean; ADepth: Integer): TValueFact;
+    /// <summary>2.12: what an index written behind AText is. `Names[I]` with an array property Names is the property's value;
+    /// `Name[I]` with a string is a character of it.</summary>
+    /// <param name="AText">The text before the bracket.</param>
+    /// <returns>iuUnknown where the declaration of the last name is not found, or is a property published again.</returns>
+    function IndexUseOf(const AText: string): TIndexUse;
     /// <summary>2.12: the number that Length, High or SizeOf is to overload choice.</summary>
     /// <param name="AHead">The name of the intrinsic.</param>
     /// <param name="AInner">Its argument.</param>
@@ -14134,6 +14140,65 @@ begin
     Result:= FactInInstance(Declared, Params, At, Written, False);
 end;
 
+function TCallResolver.IndexUseOf(const AText: string): TIndexUse; // dl:ok too-many-exit-points@0000 -- one per place a name can be declared in, nearest first
+var
+  Prefix, Last, Name: string;
+  IsCall, IsFixed   : Boolean;
+  Decl              : TSymbol;
+  Txt               : TRcvTypeText;
+  LayerType         : Int64;
+  LayerKind         : TWithMemberKind;
+
+  function OfMember(const AMember: TSymbol): TIndexUse;
+  begin
+    if AMember.Id <= 0 then Exit(iuUnknown);
+    if AMember.Kind <> skProperty then Exit(iuValue);
+    if StartsText(PROPERTY_INDEXED_DIRECTIVE, AMember.Directives) then Exit(iuProperty);
+    Result:= if Trim(AMember.Signature) = '' then iuUnknown else iuValue; { `property Names;` says nothing of its index }
+  end;
+
+  function OnType(AOwner: Int64): TIndexUse;
+  begin
+    Result:= OfMember(LookupMemberOnType(AOwner, Name, FSiteRef.EnclosingSymbolId));
+    if Result = iuUnknown then Result:= OfMember(NearestClassMember(AOwner, Name, FSiteRef.EnclosingSymbolId));
+  end;
+
+  function OnLibraryType: TIndexUse;
+  begin
+    var Indexed, Substituted: Boolean;
+    if (Txt.Text = '') or (Txt.Pending <> '') then Exit(iuUnknown);
+    var UsedUnits: TArray<string>:= FileUsesUnits(if Txt.DeclFile > 0 then Txt.DeclFile else FSiteRef.FileId);
+    if FOracle.GenericMemberTextCore(Txt.Text + Txt.Args, Name, UsedUnits, False, nil, nil, True, Indexed, Substituted) = '' then Exit(iuUnknown);
+    Result:= if Indexed then iuProperty else iuValue;
+  end;
+
+begin
+  if AText.EndsWith(']') or AText.EndsWith(')') or AText.EndsWith('^') or SameText(AText, 'Result') then Exit(iuValue);
+  var Saved: TWithScopeStats:= FWith.Stats;
+  try
+    if IsValidIdent(AText) then
+    begin
+      Name:= AText;
+      case WithScopeAt(FSiteRef, FSiteRef.StartLine, FSiteRef.StartCol, Name, LayerType, LayerKind) of
+        wvMember   : Exit(if LayerType > 0 then OnType(LayerType) else iuUnknown);
+        wvUndecided: Exit(iuUnknown);
+      end;
+      ValueDeclaredText(FSiteRef, Name, True, Decl);
+      if Decl.Id > 0 then Exit(OfMember(Decl));
+      ConstantFact(Name, IsFixed);
+      Exit(if IsFixed or (RoutineFact(Name).Kind <> vkUnknown) then iuValue else iuUnknown);
+    end;
+    if not SplitLastSegment(AText, Prefix, Last) or not ReadMemberSegment(Last, Name, IsCall) then Exit(iuUnknown);
+    var Owner: Int64:= TypeReceiver(FSiteRef, Prefix, Txt);
+    if Owner > 0 then Exit(OnType(Owner));
+    var Probe: TReference:= FSiteRef;
+    Probe.NameText:= Name;
+    Result:= if LookupUnitQualifiedValue(Probe, Prefix, 0) > 0 then iuValue else OnLibraryType;
+  finally
+    FWith.Stats:= Saved;
+  end;
+end;
+
 function TCallResolver.DesignatorFact(const AText: string; AForRoutine: Boolean; ADepth: Integer): TValueFact; // dl:ok too-many-exit-points@0caf, cyclomatic-complexity@55d1 -- one per kind of designator, nearest declaration first
 var
   Txt     : TRcvTypeText;
@@ -14170,26 +14235,35 @@ var
     else Result:= False;
   end;
 
-  { An element of a text or of an array of a built-in type. }
+  { An element of a text or of an array of a built-in type, or the value of an array property. }
   function OfElement: Boolean;
   begin
     Result:= False;
     var Mark: string;
     var Open: Integer:= AText.LastIndexOf('[') + 1;
     if (Open <= 1) or (TopLevelMark(Copy(AText, Open + 1, Length(AText) - Open - 1), [']', '['], Mark) > 0) then Exit;
-    var Whole: TValueFact:= ArgumentFact(Copy(AText, 1, Open - 1), False, ADepth + 1);
-    Result:= True;
-    case Whole.Kind of
-      vkString, vkWideString: DesignatorFact:= TypeFact('Char', 0, 0);
-      vkAnsiString: DesignatorFact:= TypeFact('AnsiChar', 0, 0);
-      vkDynArray, vkOpenArray, vkStaticArray:
-        begin
-          Result:= BuiltinFact(Whole.ElementKey, Cast);
-          if Result then DesignatorFact:= Cast;
+    var Base: string:= Trim(Copy(AText, 1, Open - 1));
+    var Use : TIndexUse:= IndexUseOf(Base);
+    if Use = iuUnknown then Exit;
+    var Whole  : TValueFact     := ArgumentFact(Base, False, ADepth + 1);
+    var Indexes: TArray<string> := ListParts(Copy(AText, Open + 1, Length(AText) - Open - 1));
+    if (Indexes = nil) or (Whole.Kind = vkUnknown) then Exit;
+    if Use = iuValue then { `A[1, 2]` is `A[1][2]` }
+      for var Step: Integer:= 0 to High(Indexes) do
+        case Whole.Kind of
+          vkString, vkWideString: Whole:= TypeFact('Char', 0, 0);
+          vkAnsiString: Whole:= TypeFact('AnsiChar', 0, 0);
+          vkDynArray, vkOpenArray, vkStaticArray:
+            begin
+              if not BuiltinFact(Whole.ElementKey, Cast) then Exit;
+              Whole:= Cast;
+            end;
+        else Exit;
         end;
-    else Result:= False;
-    end;
+    DesignatorFact:= Whole;
+    Result        := True;
   end;
+
 begin
   Result:= Default(TValueFact);
   if SameText(AText, 'Self') then
