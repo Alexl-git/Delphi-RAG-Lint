@@ -456,7 +456,7 @@ begin
   begin
     if Line >= ALine1 then
     begin
-      Hidden[Used]:= if (PF.RawSrc[I] <> PF.Src[I]) or (PF.RawSrc[I] = LF_BYTE) then PF.RawSrc[I] else Byte(BLANK); { a line end stays: it ends a // comment }
+      Hidden[Used]:= if PF.RawSrc[I] <> PF.Src[I] then PF.RawSrc[I] else Byte(BLANK);
       Inc(Used);
     end;
     if PF.RawSrc[I] = LF_BYTE then Inc(Line);

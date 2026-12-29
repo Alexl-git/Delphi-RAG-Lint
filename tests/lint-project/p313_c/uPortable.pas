@@ -17,7 +17,7 @@ type
 {$ENDIF}
 
 {$IFDEF NEVER_DEFINED_HERE}
-type // for the old compiler
+type { no build of this program has them: a unit that asks for one needs uElsewhere }
   TFirstOld  = Integer;
   TSecondOld = Integer;
 {$ENDIF}

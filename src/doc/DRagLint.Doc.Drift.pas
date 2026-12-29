@@ -1526,8 +1526,9 @@ begin
       for var D in TDocFactsBuilder.MineRaisesDetailed(ALib, ACand) do Result.Names:= Result.Names + [D.ExcClass];
       { 2.13: TFileStream.Create raises through a helper of its own: RaiseError(EFCreateError) }
       var Lines: TArray<string>:= FileLinesCached(ALib.GetFilePath(if ACand.ImplFileId > 0 then ACand.ImplFileId else ACand.FileId));
+      var Helper: TRegEx:= TRegEx.Create('\b\w*(?:Raise|Error)\w*\s*\(\s*(E[A-Z]\w+)\s*[,)]');
       for var L: Integer:= ACand.ImplStartLine to Min(ACand.ImplEndLine, Length(Lines)) do
-        for var M: TMatch in TRegEx.Matches(Lines[L - 1], '\b\w*(?:Raise|Error)\w*\s*\(\s*(E[A-Z]\w+)\s*[,)]') do
+        for var M: TMatch in Helper.Matches(Lines[L - 1]) do
           Result.Names:= Result.Names + [M.Groups[1].Value];
     end).Names;
 end;

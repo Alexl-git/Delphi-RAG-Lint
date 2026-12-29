@@ -447,28 +447,30 @@ begin
   end;
 end;
 
-{ 2.13: the names the interface of a used unit declares in a branch this build leaves out. PtrInt of AbUtils stands under
-  IF NOT DECLARED(PtrInt), which the index reads as false: the user of AbUtils sees the name all the same. Fields and variables are left
-  out of the pattern, a name that only looks alike must not hide a missing unit. }
+{ 2.13: the names the interface of a used unit declares under $IF DECLARED. PtrInt of AbUtils stands under IF NOT DECLARED(PtrInt), which
+  the index reads as false because another unit has the name: the user of AbUtils sees it all the same. A branch under any other condition
+  is really left out, so the name is missing (TCriticalSection of IdGlobal, for .NET only). Fields and variables are left out of the
+  pattern: a name that only looks alike must not hide a missing unit. }
 procedure AddHiddenExports(const AFile: string; ANames: TDictionary<string, Boolean>);
 const
   EXPORTED = '^[ \t]*(?:(?:type|const|resourcestring)[ \t]+)?(\w+)[ \t]*(?:<[^>\n]*>)?[ \t]*=|^[ \t]*(?:function|procedure)[ \t]+(\w+)[ \t]*[(:;]';
 begin
   if not TFile.Exists(AFile) then Exit;
-  var Last: Integer:= 0;
-  var Asked: string:= ''; { the branches under $IF DECLARED: the parse here has no table of names and may take them, the index has one }
+  var Asks: TRegEx:= TRegEx.Create('\{\$(?:ELSE)?IF\b[^}]*\bDECLARED\s*\(', [roIgnoreCase]);
+  var Opens: TRegEx:= TRegEx.Create('\{\$IF(?:DEF|NDEF|OPT)?\b', [roIgnoreCase]);
+  var Closes: TRegEx:= TRegEx.Create('\{\$(?:ENDIF|IFEND)\b', [roIgnoreCase]);
+  var Asked: TArray<string>:= nil;
   var Depth: Integer:= 0;
   for var L: string in TSourceFile.ReadAllLines(AFile) do
   begin
     if SameText(Trim(L), 'implementation') then Break;
-    Inc(Last);
-    if (Depth > 0) or TRegEx.IsMatch(L, '\{\$(?:ELSE)?IF\b[^}]*\bDECLARED\s*\(', [roIgnoreCase]) then
+    if (Depth > 0) or Asks.IsMatch(L) then
     begin
-      Inc(Depth, TRegEx.Matches(L, '\{\$IF(?:DEF|NDEF|OPT)?\b', [roIgnoreCase]).Count - TRegEx.Matches(L, '\{\$(?:ENDIF|IFEND)\b', [roIgnoreCase]).Count);
-      Asked:= Asked + #10 + L;
+      Inc(Depth, Opens.Matches(L).Count - Closes.Matches(L).Count);
+      Asked:= Asked + [L];
     end;
   end;
-  var Code: string:= TRegEx.Replace(TAstParseCache.InactiveText(AFile, 1, Last) + Asked, '//[^\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)|''[^''\n]*''', ' ');
+  var Code: string:= TRegEx.Replace(string.Join(#10, Asked), '//[^\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)|''[^''\n]*''', ' ');
   for var M: TMatch in TRegEx.Matches(Code, EXPORTED, [roIgnoreCase, roMultiLine]) do
     ANames.AddOrSetValue(LowerCase(M.Groups[if M.Groups[1].Value <> '' then 1 else 2].Value), True);
 end;
@@ -918,7 +920,7 @@ var
     WithCache.Add(ARoutine.Id, Result);
   end;
 
-  { A used unit of the project declares AKey in a branch the index left out. Asked for the few names that are about to be reported. }
+  { A used unit of the project declares AKey under $IF DECLARED. Asked for the few names that are about to be reported. }
   function IsHiddenInUsedUnit(const AKey: string): Boolean;
   begin
     if HiddenExports = nil then

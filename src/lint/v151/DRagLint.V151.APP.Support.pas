@@ -1656,8 +1656,9 @@ begin
       if TRegEx.IsMatch(B.Cond, 'CONSOLE|DEBUG|TESTINSIGHT') then Skip:= True;
     if Skip then Continue;
     for R in ASrc.Routines do
-      if (R.BodyPos <= M.Index + 1) and (M.Index + 1 < R.BodyEnd) and (TRegEx.IsMatch(ASrc.BodyOf(R), '\bIsConsole\b', [roIgnoreCase])
-        or IsInWithOfWriter(ASrc.Masked, R.BodyPos, M.Index)) then Skip:= True;
+      if (R.BodyPos <= M.Index + 1) and (M.Index + 1 < R.BodyEnd) and TRegEx.IsMatch(ASrc.BodyOf(R), '\bIsConsole\b', [roIgnoreCase]) then Skip:= True;
+    for R in ASrc.Routines do
+      if (R.BodyPos <= M.Index + 1) and (M.Index + 1 < R.BodyEnd) and IsInWithOfWriter(ASrc.Masked, R.BodyPos, M.Index) then Skip:= True;
     if Skip or IsLeftOut(ASrc, APath, M.Groups[1].Index + 1) then Continue;
     if Assigned(AProgramHasConsole) and AProgramHasConsole() then Exit;
     AOut.Add(MakeFinding(ASrc, APath, RULE_WRITELN_GUI, 'warning',

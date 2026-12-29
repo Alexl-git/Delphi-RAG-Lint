@@ -38,7 +38,7 @@ end;
 
 function OldSize: Integer;
 var
-  Offset: TSecondOld; // OK unit-missing-from-uses
+  Offset: TSecondOld; // HIT unit-missing-from-uses
 begin
   Offset:= 4;
   Result:= Offset;
