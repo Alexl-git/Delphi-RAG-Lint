@@ -4489,7 +4489,7 @@ const
     id ships OFF and runs on this verb when --rule names it or the config / --enable turns it on (1.61).
     DLTester DLT.T4ds2.LintFileDiscardedEffectFree. }
   DFM_LOAD_RULES: array[0..1] of string = ('dfm-invalid-property-value', 'dfm-class-not-component');  { 2.7: gated, OFF }
-  LINT_FILE_OPTIN_ON: array[0..4] of string = ('discarded-effect-free-result', 'upcast-then-downcast', 'with-on-temporary', 'argument-narrows', 'redundant-cast');
+  LINT_FILE_OPTIN_ON: array[0..2] of string = ('discarded-effect-free-result', 'upcast-then-downcast', 'with-on-temporary'); { argument-narrows and redundant-cast are OFF since 2.12 }
   { The store rules of lane B-EFFECT and 1.42 (DRagLint.Lint.EffectRules). Only side-effect-in-short-circuit ships OFF (1.43, owner Q3); the loops below pass that per id. }
   LANE_BEFFECT_RULES: array[0..3] of string = (
     'side-effect-in-short-circuit', 'property-getter-with-effect', 'ui-access-in-thread-transitive',

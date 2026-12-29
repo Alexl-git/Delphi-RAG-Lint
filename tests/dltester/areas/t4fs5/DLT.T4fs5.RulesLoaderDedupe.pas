@@ -115,7 +115,8 @@ begin
     TDirectory.CreateDirectory(TPath.Combine(E, 'rules\extra'));
     TFile.WriteAllText(TPath.Combine(E, 'rules\extra\zz-new-with.scm'), TFile.ReadAllText(TPath.Combine(Shipped, 'with-statement.scm')));
     TFile.WriteAllText(TPath.Combine(E, 'rules\extra\zz-new-with.json'),
-      TRegEx.Replace(TFile.ReadAllText(TPath.Combine(Shipped, 'with-statement.json')), '"id"\s*:\s*"with-statement"', '"id": "zz-new-with"'));
+      TRegEx.Replace(TFile.ReadAllText(TPath.Combine(Shipped, 'with-statement.json')), '"id"\s*:\s*"with-statement"', '"id": "zz-new-with"').Replace(
+        '"enabled": false', '"enabled": true'));  { with-statement is OFF since 2.12 }
     R:= RunLint(Fx, E, Fix);
     FRec.Add('C: the new rule fires', R.Count('zz-new-with') = 1, 'rules: ' + string.Join(',', R.Rules));
     FRec.Add('C: the original still fires', R.Count('with-statement') = 1);
