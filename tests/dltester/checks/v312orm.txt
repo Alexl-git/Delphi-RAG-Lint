@@ -6,6 +6,18 @@ TDLV312OrmChanged.RefreshNamesTheColumns
 TDLV312OrmChanged.SaveFormStays
 TDLV312OrmChanged.UpdateNamesProperties
 TDLV312OrmChanged.UpdatedUnitsWork
+TDLV312OrmKeys.ControlHandKeyStays
+TDLV312OrmKeys.EveryKeyTypeIsSent
+TDLV312OrmKeys.OldByteKeyIsRenewed
+TDLV312OrmNextId.JsonNamesTheRepair
+TDLV312OrmNextId.OldNumberIsRepaired
+@TDLV312OrmNextId.OtherFormIsNamed
+	.No name field
+	.Other row
+	.Statement between
+TDLV312OrmNextId.OtherTablesAreNamed
+TDLV312OrmNextId.RequestsAreChecked
+TDLV312OrmNextId.UnitWithoutTableIsRepaired
 TDLV312OrmNumbers.ClientAsksForTheRightNumber
 TDLV312OrmNumbers.ControlNewUnitIsNotNamed
 TDLV312OrmNumbers.IntegerColumnTakesTheNumber
