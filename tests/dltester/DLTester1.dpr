@@ -1531,6 +1531,7 @@ uses
   DLT.Ps2602b.FbRegenProfile in 'areas\ps2602b\DLT.Ps2602b.FbRegenProfile.pas',
   DLT.Ps2602b.PipemodParadox in 'areas\ps2602b\DLT.Ps2602b.PipemodParadox.pas',
   DLT.Ps2602b.PipemodParadoxMem in 'areas\ps2602b\DLT.Ps2602b.PipemodParadoxMem.pas',
+  DLT.Ps2602b.ShortRead in 'areas\ps2602b\DLT.Ps2602b.ShortRead.pas',
   DLT.Area.Ps2606a in 'areas\ps2606a\DLT.Area.Ps2606a.pas',
   DLT.Ps2606a.ExtractorGuardControls in 'areas\ps2606a\DLT.Ps2606a.ExtractorGuardControls.pas',
   DLT.Ps2606a.FeatureGenEnsure in 'areas\ps2606a\DLT.Ps2606a.FeatureGenEnsure.pas',
