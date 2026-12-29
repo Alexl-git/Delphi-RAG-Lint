@@ -1174,6 +1174,7 @@ begin
     end;
 end;
 
+{ A file in the export folder is a whole table: when anything fails, also the close of the read, the file is deleted. }
 function ExportTable(const pDriver: IPipeModDriver; const pTable, pOutDir: string; pBatchRows: Integer;
   const pOut: TPipeModLineProc): TJSONObject;
 var
@@ -1187,7 +1188,7 @@ var
   VBatch: TPipeModBatchWriter;
   VChain: TPipeModChain;
   VRows, VBatches: Int64;
-  VFile: string;
+  VFile, VPath: string;
 
   procedure Flush;
   begin
@@ -1202,62 +1203,71 @@ begin
   VRequest.BatchRows := pBatchRows;
   if PmHasCap(pDriver.Caps, PM_CAP_ORDER_BY) then
     VRequest.OrderBy := VInfo.Key;
+  Result := nil;
+  VPath := '';
   pDriver.BeginRead(VRequest, VColumns);
   VCsv := nil;
   VBatch := nil;
   VChain := nil;
   try
-    for var VColumn in VColumns do
-      if VColumn.Wire = pwUnsupported then
-        raise EPipeModError.CreateCode(E_TYPE_UNSUPPORTED, Format('%s.%s: type %s has no wire type',
-          [PmAscii(pTable), PmAscii(VColumn.Name), PmAscii(VColumn.Native)])).At(pTable, VColumn.Name, -1, -1);
-    VFile := SafeFileName(pTable);
-    VCsv := TPipeModCsvWriter.Create(TFileStream.Create(TPath.Combine(pOutDir, VFile), fmCreate or fmShareDenyWrite),
-      True);
-    VNames := nil;
-    for var VColumn in VColumns do
-      VNames := VNames + [VColumn.Name];
-    VCsv.WriteHeader(VNames);
-    VChain := TPipeModChain.Create(pTable);
-    VBatch := TPipeModBatchWriter.Create(VColumns);
-    VRows := 0;
-    VBatches := 0;
-    SetLength(VFields, Length(VColumns));
-    while pDriver.ReadRow(VRow) do
-    begin
-      HoldBlobs(VRow);
-      if not VBatch.AddRow(VRow) then
+    try
+      for var VColumn in VColumns do
+        if VColumn.Wire = pwUnsupported then
+          raise EPipeModError.CreateCode(E_TYPE_UNSUPPORTED, Format('%s.%s: type %s has no wire type',
+            [PmAscii(pTable), PmAscii(VColumn.Name), PmAscii(VColumn.Native)])).At(pTable, VColumn.Name, -1, -1);
+      VFile := SafeFileName(pTable);
+      VPath := TPath.Combine(pOutDir, VFile);
+      VCsv := TPipeModCsvWriter.Create(TFileStream.Create(VPath, fmCreate or fmShareDenyWrite), True);
+      VNames := nil;
+      for var VColumn in VColumns do
+        VNames := VNames + [VColumn.Name];
+      VCsv.WriteHeader(VNames);
+      VChain := TPipeModChain.Create(pTable);
+      VBatch := TPipeModBatchWriter.Create(VColumns);
+      VRows := 0;
+      VBatches := 0;
+      SetLength(VFields, Length(VColumns));
+      while pDriver.ReadRow(VRow) do
       begin
-        Flush;
-        VBatch.AddRow(VRow);
+        HoldBlobs(VRow);
+        if not VBatch.AddRow(VRow) then
+        begin
+          Flush;
+          VBatch.AddRow(VRow);
+        end;
+        for var i := 0 to High(VColumns) do
+          VFields[i] := PmCsvFieldOf(VColumns[i], VRow[i]);
+        VCsv.WriteRecord(VFields);
+        Inc(VRows);
+        if (Integer(VBatch.RowCount) >= pBatchRows) or (VBatch.Size >= PM_DEFAULT_MAX_BATCH_BYTES) or
+          VBatch.LastRowHadBlobRef then
+          Flush;
       end;
-      for var i := 0 to High(VColumns) do
-        VFields[i] := PmCsvFieldOf(VColumns[i], VRow[i]);
-      VCsv.WriteRecord(VFields);
-      Inc(VRows);
-      if (Integer(VBatch.RowCount) >= pBatchRows) or (VBatch.Size >= PM_DEFAULT_MAX_BATCH_BYTES) or
-        VBatch.LastRowHadBlobRef then
+      if VBatch.RowCount > 0 then
         Flush;
+      Result := TJSONObject.Create;
+      Result.AddPair('name', pTable);
+      Result.AddPair('file', VFile);
+      Result.AddPair('columns', PmColumnsToJson(VColumns));
+      Result.AddPair('key', PmStrArrayJson(VInfo.Key));
+      Result.AddPair('rows', TJSONNumber.Create(VRows));
+      Result.AddPair('batches', TJSONNumber.Create(VBatches));
+      Result.AddPair('chain', VChain.Hex);
+      Result.AddPair('batch_rows', TJSONNumber.Create(pBatchRows));
+      Result.AddPair('max_batch_bytes', TJSONNumber.Create(PM_DEFAULT_MAX_BATCH_BYTES));
+      Result.AddPair('inline_blob', TJSONNumber.Create(PM_DEFAULT_INLINE_BLOB));
+      pOut(Format('exported %s: %d row(s) -> %s', [pTable, VRows, VFile]));
+    finally
+      VChain.Free;
+      VBatch.Free;
+      VCsv.Free;
+      pDriver.EndRead;
     end;
-    if VBatch.RowCount > 0 then
-      Flush;
-    Result := TJSONObject.Create;
-    Result.AddPair('name', pTable);
-    Result.AddPair('file', VFile);
-    Result.AddPair('columns', PmColumnsToJson(VColumns));
-    Result.AddPair('key', PmStrArrayJson(VInfo.Key));
-    Result.AddPair('rows', TJSONNumber.Create(VRows));
-    Result.AddPair('batches', TJSONNumber.Create(VBatches));
-    Result.AddPair('chain', VChain.Hex);
-    Result.AddPair('batch_rows', TJSONNumber.Create(pBatchRows));
-    Result.AddPair('max_batch_bytes', TJSONNumber.Create(PM_DEFAULT_MAX_BATCH_BYTES));
-    Result.AddPair('inline_blob', TJSONNumber.Create(PM_DEFAULT_INLINE_BLOB));
-    pOut(Format('exported %s: %d row(s) -> %s', [pTable, VRows, VFile]));
-  finally
-    VChain.Free;
-    VBatch.Free;
-    VCsv.Free;
-    pDriver.EndRead;
+  except
+    Result.Free;
+    if VPath <> '' then
+      System.SysUtils.DeleteFile(VPath);
+    raise;
   end;
 end;
 

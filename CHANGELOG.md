@@ -7,6 +7,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Paradox and other data modules
 - **A setting that prevents the wrong rows of the BDE:** with `MAXBUFSIZE` larger than the largest BLOB no BDE program read wrong rows any more while another one wrote; a larger `SHAREDMEMSIZE` does not help. Measured values: `docs\wiki\data-modules.md`, "A BDE setting that prevents the wrong rows".
+- **No half CSV file after a failed export:** when a data module could not read a table to its end, or reading ended with an error, the CSV file of that table is deleted; every file in the export folder is a whole table. In 2.11 only the Paradox module did that.
 
 ## v2.11.0 -- 2026-12-29
 
