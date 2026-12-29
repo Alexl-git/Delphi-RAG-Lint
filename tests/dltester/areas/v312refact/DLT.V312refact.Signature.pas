@@ -298,7 +298,7 @@ procedure TDLV312SignatureTest.UncertainCall_CountsForEachOverload(const pName: 
 begin
   Put('Finds.pas', 'unit Finds;^interface^uses Known;^type^  TFinder = class^    procedure Find(A: Pointer; N: Integer); overload;^    procedure Find(const A: string; N: Integer); overload;^  end;^' +
     'implementation^procedure TFinder.Find(A: Pointer; N: Integer);^begin^end;^procedure TFinder.Find(const A: string; N: Integer);^begin^end;^procedure Use(F: TFinder);^begin^' +
-    '  F.Find(''text'', 1);^end;^end.^');
+    '  F.Find(Foreign, 1);^end;^end.^'); { Foreign is of a unit without source: with a literal the index knows the overload since 2.12 }
   var Ran: TDLRunResult:= TDLEngine.Run(['index', TPath.Combine(FWork, 'Finds.pas'), '--db', FDb, '--library-db', 'none'], FWork);
   Assert.AreEqual(0, Ran.ExitCode, Ran.Both);
   var ExitCode: Integer;
