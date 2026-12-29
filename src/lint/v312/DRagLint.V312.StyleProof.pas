@@ -1,4 +1,4 @@
-unit DRagLint.V312.StyleProof;
+unit DRagLint.V312.StyleProof;  // dl:ok cycle-participant-unit@4398 -- REVIEWED 2026-12-28 STYLEFIX312: Autofix, FixProof and the proofs of single rules are one group; every way back is an implementation-section uses
 
 { STYLEFIX312: what the fixes of explicit-default-property-reference and negated-condition-with-else rest on.
   `X.Items[I]` is `X[I]` only when the nearest default array property of the type of X is Items. Measured with dcc32 and

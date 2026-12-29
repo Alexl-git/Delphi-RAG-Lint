@@ -1,4 +1,4 @@
-unit DRagLint.Lint.FixProof;
+unit DRagLint.Lint.FixProof;  // dl:ok cycle-participant-unit@7d30 -- REVIEWED 2026-12-28 STYLEFIX312: Autofix, FixProof and the proofs of single rules are one group; every way back is an implementation-section uses
 
 { 2.7 CLAIMS27-B. A fix that deletes a statement or an expression keeps the program's behaviour only when the deleted
   text runs no code. The text alone cannot tell: `RowCount:= RowCount` runs a setter when RowCount is a property,
@@ -1406,7 +1406,7 @@ begin
 end;
 
 { The question of one rule; True when its rewrite is proved to give the same result for every input. }
-function Keeps(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@7112, cyclomatic-complexity@c5f5 -- REVIEWED 2026-12-25 CLAIMS27-B: one line per rule
+function Keeps(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@7fe0, cyclomatic-complexity@f62c -- REVIEWED 2026-12-28 STYLEFIX312: one line per rule
 var
   Id: string ;
   N : TTSNode;
