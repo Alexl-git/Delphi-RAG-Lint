@@ -162,8 +162,8 @@ type
   TVisualProp = record
     /// <summary>The property as written, dotted for sub-properties: Font.Name.</summary>
     Name: string;
-    /// <summary>The value. A string is decoded, without quotes; a list of whole numbers has them with a blank between, Lines.Strings has one
-    /// text in each line; any other list, a collection is ''; the bitmap of a button is its size, 16x16, any other picture ''; everything else is as in the file.</summary>
+    /// <summary>The value. A string is decoded, without quotes; a list of whole numbers has them with a blank between, Lines.Strings and
+    /// TitleCaptions.Strings have one text in each line; any other list, a collection is ''; the bitmap of a button is its size, 16x16, any other picture ''; everything else is as in the file.</summary>
     Text: string;
     /// <summary>The items of the property Columns or Sections.</summary>
     Columns: TArray<TVisualColumn>;
@@ -570,7 +570,7 @@ begin
   Result.Columns:= if MatchText(pRows[pAt].Name, ['Columns', 'Sections']) and SameText(pRows[pAt].ValueKind, 'collection') then ColumnsOf(pRows, pAt) else nil;
   Result.Name:= pRows[pAt].Name;
   Result.Kind:= pRows[pAt].ValueKind;
-  Result.Text:= if not SameText(Result.Kind, 'list') then pRows[pAt].ValueText else if SameText(Result.Name, 'Lines.Strings') then TextsOf(pRows, pAt) else NumbersOf(pRows, pAt);
+  Result.Text:= if not SameText(Result.Kind, 'list') then pRows[pAt].ValueText else if MatchText(Result.Name, ['Lines.Strings', 'TitleCaptions.Strings']) then TextsOf(pRows, pAt) else NumbersOf(pRows, pAt);
   Result.Path:= pPath;
   Result.Line:= pRows[pAt].StartLine;
 end;
@@ -875,6 +875,7 @@ type
     class function ActivePageOf(const pPages: TVisualObject): TVisualObject; static;
     function RootGrows: TVisualAnswer;
     class function Grows(const pObj: TVisualObject; const pAxis: TAxis; const pParent: TVisualAnswer; const pSize: TVisualValue): TVisualAnswer; static;
+    function EditHeight(const pObj: TVisualObject): TVisualValue;
     procedure SetSize(const pObj: TVisualObject);
     procedure SetRootSize(const pObj: TVisualObject);
     procedure SetPlace(const pObj: TVisualObject);
@@ -944,6 +945,27 @@ begin
   pObj.Scrolls:= (pObj.Flag(PROP_AUTO_SCROLL) = vaYes) or (FKind = rkForm) and not ClientStored and pObj.Has(PROP_WIDTH);
 end;
 
+{ A one-line edit of DevExpress takes the height of its font and a frame, and its form file has no Height then. Measured for each look and 14 skins, in five fonts: the
+  smallest frame of all is used, so that what is too close here is too close everywhere. A look with a larger frame makes the edit up to EDIT_SPREAD pixels higher. }
+function TVisualCalculator.EditHeight(const pObj: TVisualObject): TVisualValue;
+const
+  EDITS: array[0..30] of string = ('TcxTextEdit', 'TcxDBTextEdit', 'TcxMaskEdit', 'TcxDBMaskEdit', 'TcxComboBox', 'TcxDBComboBox', 'TcxSpinEdit', 'TcxDBSpinEdit', 'TcxDateEdit',
+    'TcxDBDateEdit', 'TcxCalcEdit', 'TcxDBCalcEdit', 'TcxCurrencyEdit', 'TcxDBCurrencyEdit', 'TcxMRUEdit', 'TcxDBMRUEdit', 'TcxTimeEdit', 'TcxDBTimeEdit', 'TcxButtonEdit',
+    'TcxDBButtonEdit', 'TcxPopupEdit', 'TcxDBPopupEdit', 'TcxHyperLinkEdit', 'TcxDBHyperLinkEdit', 'TcxLookupComboBox', 'TcxDBLookupComboBox', 'TcxExtLookupComboBox',
+    'TcxDBExtLookupComboBox', 'TcxCheckComboBox', 'TcxDBCheckComboBox', 'TcxColorComboBox');
+  FRAME = 8;
+begin
+  Result:= StoredNumber(pObj, PROP_HEIGHT);
+  if Result.Known or pObj.Incomplete or pObj.Has(PROP_HEIGHT) or not FForm.PixelsPerInch.Known or not MatchText(pObj.ClsName, EDITS) or SameText(pObj.Text('AutoSize'), 'False') then Exit;
+  { these change the frame or the height of the line }
+  for var Prop: TVisualProp in pObj.Props do
+    if MatchText(Prop.Name, ['Style.BorderStyle', 'Properties.Images', 'Properties.AutoHeight']) then Exit;
+  var Why: string;
+  var Line: Integer:= LineHeightOf(pObj, FForm.PixelsPerInch.Value, Why);
+  if Line > 0 then
+    Result:= TVisualValue.Make(Line + FRAME, voAssumed, 'the form file stores no Height: ' + pObj.ClsName + ' takes the height of its font and a frame, whose size depends on the look');
+end;
+
 procedure TVisualCalculator.SetSize(const pObj: TVisualObject);
 begin
   if pObj.Parent = nil then
@@ -975,7 +997,7 @@ begin
   pObj.Left:= StoredNumber(pObj, PROP_LEFT);
   pObj.Top:= StoredNumber(pObj, PROP_TOP);
   pObj.Width:= StoredNumber(pObj, PROP_WIDTH);
-  pObj.Height:= StoredNumber(pObj, PROP_HEIGHT);
+  pObj.Height:= EditHeight(pObj);
   var Why: string;
   pObj.Bounds:= if FirstUnknown([pObj.Left, pObj.Top, pObj.Width, pObj.Height], Why) then TVisualRect.NotKnown(Why)
     else TVisualRect.Make(TRect.Create(Point(pObj.Left.Value, pObj.Top.Value), pObj.Width.Value, pObj.Height.Value));

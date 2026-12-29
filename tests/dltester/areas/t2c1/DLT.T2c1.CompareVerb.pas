@@ -88,7 +88,7 @@ uses
 const
   TARGET = 'Unit1.TFoo.FName';
   DOT_ENV = 'DRAGLINT_DOT';
-  WITHHELD = 'chart image withheld: the SVG contains content that is not allowed (';
+  WITHHELD = 'chart shown without links: the SVG contains content that no drag-lint chart has (';
   CSP_META = '<meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''; img-src data:; form-action ''none''; base-uri ''none''">';
   ASK_ENV = 'DRAGLINT_ASK_REPORT';
   EXIT_USAGE = 2;
@@ -428,7 +428,7 @@ begin
   var Safe: string:= TPath.Combine(FWork, 'safe.html');
   var Rf: TDLRunResult:= Cmp(['compare', '--old', TPath.Combine(FWork, 'gb'), '--new', TPath.Combine(FWork, 'ga'), '--format', 'html', '--output', Safe]);
   var H2: string:= ReadOrEmpty(Safe);
-  Rec('safe', (Rf.ExitCode = 1) and H2.Contains('<svg') and H2.Contains('dl-added') and not H2.Contains('withheld'),
+  Rec('safe', (Rf.ExitCode = 1) and H2.Contains('<svg') and H2.Contains('dl-added') and not H2.Contains('shown without links'),
     Format('exit=%d err=%s', [Rf.ExitCode, Rf.StdErr]));
 end;
 

@@ -78,7 +78,7 @@ const
   KEEP_TEXT = 'KEEP-NODE';
   RE_HANDLER_ATTR = '\son\w+\s*=';
   PAYLOAD_REACH = 80;
-  WITHHELD = 'chart image withheld: the SVG contains content that is not allowed (';
+  WITHHELD = 'chart shown without links: the SVG contains content that no drag-lint chart has (';
   UNSAFE_SVG_HEAD = '<svg width="10pt" height="10pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' + CRLF +
     '<g id="graph0" class="graph"><text>' + 'KEEP-NODE' + '</text>' + CRLF;
   UNSAFE_SVG_TAIL = CRLF + '</g>' + CRLF + '</svg>' + CRLF;
@@ -439,7 +439,8 @@ begin
     Assert.AreEqual(0, Pos('alert(', L), 'no payload survives: ' + Copy(H, Pos('alert(', L) - PAYLOAD_REACH, 2 * PAYLOAD_REACH));
     var Handler:= TRegEx.Match(H, RE_HANDLER_ATTR, [roIgnoreCase]);
     Assert.IsFalse(Handler.Success, 'no on* handler attribute: ' + Handler.Value);
-    Assert.AreEqual(0, Pos('<img', L), 'nothing after </svg>');
+    Assert.AreEqual<Integer>(TRegEx.Matches(L, 'class="dl-picture"').Count, TRegEx.Matches(L, '<img').Count, 'the image of the chart, nothing after </svg>');
+    Assert.IsTrue(Pos('<img class="dl-picture"', L) > 0, 'the drawing is shown as an image');
   end;
 end;
 
@@ -475,13 +476,13 @@ begin
   var R:= GraphResult('who-writes-b.dot', 'who-writes-a.dot', 'who-writes-a.svg', True);
   var H:= RenderCompareHtml(R);
   Assert.IsTrue(Pos('<svg', H) > 0, 'the chart is inlined');
-  Assert.AreEqual(0, Pos('withheld', H), 'a graphviz SVG is not withheld');
+  Assert.AreEqual(0, Pos('shown without links', H), 'a graphviz SVG is not withheld');
   Assert.IsTrue(Pos(CLASS_ADDED, H) > 0, 'the added node is marked');
   Assert.IsTrue(Pos(EDGE_ADDED, H) > 0, 'the added edge is marked');
-  Assert.AreEqual(0, Pos('withheld', RenderCompareText(R)), 'no warning in the text output');
+  Assert.AreEqual(0, Pos('shown without links', RenderCompareText(R)), 'no warning in the text output');
   var G:= RenderReportHtml('A chart', TFile.ReadAllText(GraphFixture('who-writes-a.dot')), cfGraph, GraphFixture('who-writes-a.svg'));
   Assert.IsTrue(Pos('<svg', G) > 0, 'the show page inlines the chart');
-  Assert.AreEqual(0, Pos('withheld', G), 'the show page does not withhold it');
+  Assert.AreEqual(0, Pos('shown without links', G), 'the show page does not withhold it');
 end;
 
 initialization

@@ -8,7 +8,8 @@ unit DRagLint.Charts.Text;
 interface
 
 uses
-  System.SysUtils;
+  System.SysUtils,
+  System.RegularExpressions;
 
 const
   /// <summary>What UnitNameOf and PathZone return for a blank path (the PS literal).</summary>
@@ -198,9 +199,29 @@ function PathZone(const pPath: string; pRootLen: Integer): string;
 /// </remarks>
 function FileNameOf(const pPath: string): string;
 
+/// <summary>TRegEx.Replace with a closure; the RTL takes only a method.</summary>
+/// <param name="pText">The text.</param>
+/// <param name="pPattern">What is replaced.</param>
+/// <param name="pOptions">Options of the pattern.</param>
+/// <param name="pFn">The new text for one match.</param>
+/// <returns>The text with every match replaced once.</returns>
+function ReplaceMatches(const pText, pPattern: string; pOptions: TRegExOptions; const pFn: TFunc<TMatch, string>): string;
+
+/// <summary>The character of a numeric reference.</summary>
+/// <param name="pRef">Its body: '#x3A' or '#58'.</param>
+/// <returns>The code point; -1 for zero, a value out of range or half of a pair.</returns>
+function RefCodePoint(const pRef: string): Integer;
+
+/// <summary>The text behind the XML entities, such as those Graphviz writes in an SVG title.</summary>
+/// <param name="pText">Text of an XML file.</param>
+/// <returns>The text; an entity that names no character stays as it is written.</returns>
+function DecodeXml(const pText: string): string;
+
 implementation
 
 uses
+  System.Character,
+  System.Math,
   System.StrUtils;
 
 const
@@ -208,6 +229,13 @@ const
   ZONE_SEP = '/';
   ALT_SEP = '/';
   HEX_DIGITS = 2;
+  MAX_CODE_POINT = $10FFFF;
+  SURROGATE_FIRST = $D800;
+  SURROGATE_LAST = $DFFF;
+  HEX_BASE = '$';
+  ENT_KIND_AT = 2;
+  ENT_HEX_FROM = 3;
+  RE_ENTITY = '&(#[xX][0-9A-Fa-f]+|#[0-9]+|amp|lt|gt|quot|apos);';
 
 function NormalSeparators(const pPath: string): string;
 begin
@@ -243,6 +271,56 @@ begin
         Inc(Result.HiddenSites, pSites(All[K]));
     end;
   end;
+end;
+
+{ The code point of a numeric reference body ('#x3A' or '#58'); -1 when it is not a character:
+  zero, out of range, or a lone surrogate (ConvertFromUtf32 raises on one). }
+function RefCodePoint(const pRef: string): Integer;
+begin
+  Result:= if CharInSet(pRef[ENT_KIND_AT], ['x', 'X']) then StrToIntDef(HEX_BASE + Copy(pRef, ENT_HEX_FROM, MaxInt), -1) else StrToIntDef(Copy(pRef, ENT_KIND_AT, MaxInt), -1);
+  if (Result <= 0) or (Result > MAX_CODE_POINT) or InRange(Result, SURROGATE_FIRST, SURROGATE_LAST) then
+    Result:= -1;
+end;
+
+function EntityText(const pMatch: TMatch): string;
+begin
+  var Name:= pMatch.Groups[1].Value;
+  if Name = 'amp' then Exit('&');
+  if Name = 'lt' then Exit('<');
+  if Name = 'gt' then Exit('>');
+  if Name = 'quot' then Exit('"');
+  if Name = 'apos' then Exit('''');
+  var Code:= RefCodePoint(Name);
+  // not a character (a lone surrogate, say): keep it as written
+  Result:= if Code > 0 then Char.ConvertFromUtf32(Code) else pMatch.Value;
+end;
+
+{ TRegEx.Replace takes a method pointer, not an anonymous method: this is the same loop with a closure. }
+function ReplaceMatches(const pText, pPattern: string; pOptions: TRegExOptions; const pFn: TFunc<TMatch, string>): string;
+begin
+  var SB:= TStringBuilder.Create;
+  try
+    var Last:= 1;
+    for var M in TRegEx.Matches(pText, pPattern, pOptions) do
+    begin
+      SB.Append(Copy(pText, Last, M.Index - Last)).Append(pFn(M));
+      Last:= M.Index + M.Length;
+    end;
+    SB.Append(Copy(pText, Last, MaxInt));
+    Result:= SB.ToString;
+  finally
+    SB.Free;
+  end;
+end;
+
+{ Decodes the XML entities of an SVG title (graphviz writes '-' as &#45;). }
+function DecodeXml(const pText: string): string;
+begin
+  Result:= ReplaceMatches(pText, RE_ENTITY, [],
+    function(pM: TMatch): string
+    begin
+      Result:= EntityText(pM);
+    end);
 end;
 
 function XmlText(const pS: string): string;

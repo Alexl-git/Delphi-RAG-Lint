@@ -229,6 +229,7 @@ type
     WiringCoverage: Boolean; // v8: --coverage for the wiring command
     ContextLines  : Integer; // v0.17: find-callers --context N
     Resolved      : Boolean; // v14 (D5 T8): find-callers --resolved (precise callers via call_edges)
+    Meaning       : Boolean; // 2.14 TREEREP314: diff --meaning -- uses that reach another declaration
     DlOnly        : Boolean; // 2.2 LSPS7P: --dl-only -- read verbs answer from DL edges alone (lsp edges hidden)
     Candidates    : Boolean; // 2.8 --candidates -- query border-links lists likely protocols instead of links
     CallsOnly     : Boolean; // 1.68 READ168 (GitHub #24): --calls-only -- find-callees / callgraph / call-path / reverse-calltree / butterfly skip ADDRESS edges; 2.6 find-callers lists calls only

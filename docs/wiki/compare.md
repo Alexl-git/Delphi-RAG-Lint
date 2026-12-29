@@ -126,8 +126,8 @@ unexpected error inside the verb is reported as `ERROR: <class>: <message>` with
 * **json** -- one line, schema `compare/1`. Every key is always present.
 * **html** -- a self-contained page (no script, no external resource) that follows the
   light or dark setting of the browser. Its `Content-Security-Policy` meta allows inline
-  styles and `data:` images only. A chart's `graph.svg` is inlined only when it passes a
-  safety check (the same for `--show`); otherwise it is withheld -- see Known limits. A chart is shown with the added nodes and
+  styles and `data:` images only. A chart is an image in the page, with its links over it (the same for `--show`; see Known limits).
+  It is shown with the added nodes and
   edges marked, and the old chart in a collapsed section with the removed ones faded.
   Written to `--output`, else
   `%TEMP%\drag-lint-reports\compare-<question>-<target>-<yyyymmdd-hhmm>.html`; the path
@@ -158,14 +158,12 @@ question and target, newest 20, and are a local convenience, not a record.
 * A chart DOT is read in the emitters' dialect (one node statement per box with an HTML
   label; bare or double-quoted ids). A non-blank DOT that yields no node and no edge is
   refused (exit 2, "parsed as empty") rather than compared as "no differences".
-* Security: a `graph.svg` is untrusted (it may come from a committed snapshot), so it is
-  inlined only when nothing in it can run script, navigate, restyle the page or leave SVG
-  parsing -- graphviz output always passes. Anything else (`<script>`, `<foreignObject>`,
-  `<meta>`, `<style>`, an `on*` attribute, a link that is not `draglint:` or `#`,
-  content after the first `</svg>`, ...) WITHHOLDS the image: the page shows
-  `chart image withheld: the SVG contains content that is not allowed (<reason>)` and the
-  lists of changes, and text / JSON output carry the same line as a warning. Nothing is
-  stripped and then inlined.
+* Security: a `graph.svg` is untrusted (it may come from a committed snapshot). The page never contains the file itself, only an image of it, and in
+  an image a browser runs no script, follows no link and sends no form. The links, tooltips and names of the boxes lie over the image; they are
+  written anew, and only links to a source line (`draglint:`) and within the page are taken over. When the file holds something that no chart of
+  drag-lint has (`<script>`, `<foreignObject>`, `<style>`, an `on*` attribute, another link, ...), somebody changed it: then the page shows the image
+  without links and the line `chart shown without links: the SVG contains content that no drag-lint chart has (<reason>)`. Text and JSON output carry
+  the same line as a warning. Before 2.14 such a chart was left out.
 
 ## Determinism (N5) status
 

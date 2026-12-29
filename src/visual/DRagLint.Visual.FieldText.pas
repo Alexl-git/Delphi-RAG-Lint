@@ -7,6 +7,7 @@ unit DRagLint.Visual.FieldText;
   room is the whole control without a border, 2 pixels less on each side with one.
   A BUTTON WITH A PICTURE (TBitBtn, TSpeedButton). TButtonGlyph.CalcButtonLayout puts picture, gap and text into the middle of the button as one block;
   measured, no border takes room from it. A block that is too wide loses the outer side of the text on one side and of the picture on the other.
+  THE GRIDS OF THE JEDI LIBRARY AND TValueListEditor have rules of their own, see the constants. TwwDBGrid (InfoPower) and TdxDBGrid (DevExpress before 5) are named as not judged.
   THE TITLE OF A GRID COLUMN (TDBGrid). It starts 3 pixels behind the edge of the column, 1 without lines, and ends at the next column. The grid gives
   its title row the height of the font. A column without a width in the file takes the width it needs.
 
@@ -61,6 +62,10 @@ type
     /// <param name="pListPicture">The size, 16x16, when the picture comes from an image list; '' = it is in Glyph.</param>
     /// <returns>Nothing for a control without a picture and for a class other than TBitBtn and TSpeedButton.</returns>
     class function OfPicture(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer; const pListPicture: string = ''): TVisualTextLoss; static;
+    /// <summary>Has this object titles, although its form file has no property Columns?</summary>
+    /// <param name="pObj">Any object.</param>
+    /// <returns>True for a TValueListEditor and for the grids that were not measured.</returns>
+    class function HasTitles(const pObj: TVisualObject): Boolean; static;
     /// <summary>The titles of a grid, of a list view or of a header that are wider than their columns.</summary>
     /// <param name="pMeter">Measures texts.</param>
     /// <param name="pObj">Any object.</param>
@@ -79,7 +84,7 @@ type
     /// <returns>Nothing when at least a part of the last line is seen, when the user can edit the text, and for every other class.</returns>
     /// <remarks>Lines are broken at the whole inner width, so that there are never more of them than on the screen.</remarks>
     class function OfHiddenLines(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch: Integer): TVisualTextLoss; static;
-    /// <summary>Are the rows of a TStringGrid lower than a line of its font?</summary>
+    /// <summary>Are the rows of a TStringGrid, a TJvStringGrid or a TValueListEditor lower than a line of its font?</summary>
     /// <param name="pMeter">Measures texts.</param>
     /// <param name="pObj">Any object.</param>
     /// <param name="pPixelsPerInch">Of the form.</param>
@@ -131,6 +136,16 @@ const
   BLOCK_GAP = 4; { TBitBtn.Spacing }
   TITLE_GAP = 3;
   TITLE_GAP_PLAIN = 1;
+  { the grid of the JEDI library: a title starts one pixel behind the edge and ends one before the next column }
+  JEDI_GRID = 'TJvDBGrid';
+  JEDI_GAP = 2;
+  JEDI_STRINGS = 'TJvStringGrid';
+  VALUE_LIST = 'TValueListEditor';
+  VALUE_WIDTH = 150;
+  VALUE_HEIGHT = 18;
+  VALUE_GAP = 4;
+  { grids with titles that nobody could draw here: named, never judged }
+  NOT_MEASURED: array[0..4] of string = ('TwwDBGrid', 'TdxDBGrid', 'TdxDBTreeList', 'TdxTreeList', 'TJvDBUltimGrid');
   { what the header of Windows needs beside a title, with and without a theme; one pixel less, and it writes dots for the end }
   LIST_VIEW = 'TListView';
   HEADER = 'THeaderControl';
@@ -344,12 +359,39 @@ begin
     Result.Text:= Format(': its text has %d lines and there is room for %d; it can only be read and has no scroll bar, so %d %s not seen', [Size.Lines, Size.Lines - Hidden, Hidden, if Hidden = 1 then 'line is' else 'lines are']);
 end;
 
+{ Does the program draw the cells? }
+function DrawsItself(const pObj: TVisualObject): Boolean;
+begin
+  Result:= pObj.Has('OnDrawCell') or pObj.Has('OnSetCanvasProperties') or SameText(pObj.Text('DefaultDrawing'), 'False');
+end;
+
+{ A TJvStringGrid leaves a cell empty when its row is lower than a line. }
+function JediCells(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pHeight: Integer): TVisualTextLoss;
+begin
+  Result:= Default(TVisualTextLoss);
+  var Font: TVisualFontAnswer;
+  if not FontOf(pObj, pPixelsPerInch, Result, Font) then Exit;
+  var Size: TVisualTextSize:= pMeter.Measure(Font.Font, CELL, TVisualTextStyle.Plain);
+  if not Size.Measured then
+  begin
+    Result.NotJudged:= FontMissing(Font.Font);
+    Exit;
+  end;
+  Result.Looked:= True;
+  Result.Font:= Font.Font;
+  if pHeight < Size.LineHeight then
+    Result.Text:= Format(', rows of %d px: a line of its font is %d px high, and this grid leaves a cell empty when the line does not fit', [pHeight, Size.LineHeight]);
+end;
+
 class function TVisualFieldText.OfCells(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss;
 begin
   Result:= Default(TVisualTextLoss);
-  if not SameText(pObj.ClsName, STRING_GRID) or pObj.Has('RowHeights') or pObj.Has('OnDrawCell') or SameText(pObj.Text('DefaultDrawing'), 'False') then
+  var IsJedi: Boolean:= SameText(pObj.ClsName, JEDI_STRINGS);
+  var IsValues: Boolean:= SameText(pObj.ClsName, VALUE_LIST);
+  if not (IsJedi or IsValues or SameText(pObj.ClsName, STRING_GRID)) or pObj.Has('RowHeights') or DrawsItself(pObj) then
     Exit;
-  var Height:= StrToIntDef(pObj.Text('DefaultRowHeight'), ROW_HEIGHT);
+  var Height:= StrToIntDef(pObj.Text('DefaultRowHeight'), if IsValues then VALUE_HEIGHT else ROW_HEIGHT);
+  if IsJedi then Exit(JediCells(pMeter, pObj, pPixelsPerInch, Height));
   Result:= LineLoss(pMeter, pObj, pPixelsPerInch, pLimit, Max(0, Height - CELL_EDGE), False, CELL);
   if Result.Text <> '' then
     Result.Text:= Format(', rows of %d px', [Height]) + Result.Text;
@@ -438,16 +480,57 @@ begin
     Result.Text:= Format(': the title ''%s'' is %d px wide and has room for %d px: %d px of it are cut', [pObj.Text('Caption'), Size.Width, Room, Size.Ink.Width - Room]);
 end;
 
+{ The titles of a TValueListEditor. The first column keeps its width; the second one takes the rest, unless the options say otherwise. }
+function ValueListTitles(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TArray<TVisualTextLoss>;
+begin
+  Result:= nil;
+  var Options: string:= pObj.Text('DisplayOptions');
+  if (pObj.Has('DisplayOptions') and not ContainsText(Options, 'doColumnTitles')) or DrawsItself(pObj) or (pObj.Has('DisplayOptions') and not ContainsText(Options, 'doKeyColFixed')) then Exit;
+  var Prop: TVisualProp;
+  if not pObj.Find('TitleCaptions.Strings', Prop) then Exit; { Key and Value }
+  var Loss: TVisualTextLoss:= Default(TVisualTextLoss);
+  var Font: TVisualFontAnswer;
+  if not FontOf(pObj, pPixelsPerInch, Loss, Font) then Exit([Loss]);
+  var Texts: TArray<string>:= Prop.Text.Split([sLineBreak]);
+  var Widths: TArray<string>:= pObj.Text('ColWidths').Split([' ']);
+  { the second title needs the width of the grid without its scroll bar, which the number of rows decides }
+  if (Length(Texts) = 0) or (Texts[0].Trim = '') then Exit;
+  Loss.Font:= Font.Font;
+  Loss.Line:= Prop.Line;
+  Loss.Looked:= True;
+  var Style: TVisualTextStyle:= TVisualTextStyle.Plain;
+  Style.ShowAccelChar:= False;
+  var Size: TVisualTextSize:= pMeter.Measure(Font.Font, Texts[0], Style);
+  var Width: Integer:= if Length(Widths) > 0 then StrToIntDef(Widths[0], VALUE_WIDTH) else VALUE_WIDTH;
+  var Room: Integer:= Max(0, Width - VALUE_GAP);
+  if not Size.Measured then
+    Loss.NotJudged:= FontMissing(Font.Font)
+  else if Size.Ink.Width - Room >= pLimit then
+    Loss.Text:= Format(', column 1: the title ''%s'' is %d px wide and has room for %d px: %d px of it are cut', [Texts[0], Size.Width, Room, Size.Ink.Width - Room]);
+  Result:= [Loss];
+end;
+
+class function TVisualFieldText.HasTitles(const pObj: TVisualObject): Boolean;
+begin
+  Result:= SameText(pObj.ClsName, VALUE_LIST) or MatchText(pObj.ClsName, NOT_MEASURED);
+end;
+
 class function TVisualFieldText.OfTitles(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TArray<TVisualTextLoss>;
 begin
   Result:= nil;
   var Prop: TVisualProp;
   if SameText(pObj.ClsName, HEADER) and pObj.Find('Sections', Prop) or SameText(pObj.ClsName, LIST_VIEW) and pObj.Find('Columns', Prop) then
     Exit(ListTitles(pMeter, pObj, pPixelsPerInch, Prop.Columns));
-  if not pObj.Find('Columns', Prop) or (Prop.Columns = nil) then
+  if SameText(pObj.ClsName, VALUE_LIST) then
+    Exit(ValueListTitles(pMeter, pObj, pPixelsPerInch, pLimit));
+  if not MatchText(pObj.ClsName, NOT_MEASURED) and (not pObj.Find('Columns', Prop) or (Prop.Columns = nil)) then
     Exit;
   var Loss:= Default(TVisualTextLoss);
-  if not SameText(pObj.ClsName, GRID) then
+  var IsJedi: Boolean:= SameText(pObj.ClsName, JEDI_GRID);
+  { with these the grid gives the columns other widths or breaks the titles into lines }
+  if IsJedi and (SameText(pObj.Text('WordWrap'), 'True') or SameText(pObj.Text('AutoSizeColumns'), 'True') or pObj.Has('OnDrawColumnTitle')) then
+    Exit;
+  if not SameText(pObj.ClsName, GRID) and not IsJedi then
   begin
     Loss.NotJudged:= 'how ' + pObj.ClsName + ' draws the titles of its columns was not measured';
     Exit(TArray<TVisualTextLoss>.Create(Loss));
@@ -458,7 +541,7 @@ begin
   var Font: TVisualFontAnswer;
   if not FontOf(pObj, pPixelsPerInch, Loss, Font) then
     Exit(TArray<TVisualTextLoss>.Create(Loss));
-  var Gap:= if not pObj.Has('Options') or ContainsText(Options, 'dgColLines') then TITLE_GAP else TITLE_GAP_PLAIN;
+  var Gap:= if IsJedi then JEDI_GAP else if not pObj.Has('Options') or ContainsText(Options, 'dgColLines') then TITLE_GAP else TITLE_GAP_PLAIN;
   var Titles:= FontUnder(pObj, 'TitleFont.', pPixelsPerInch, Font.Font);
   for var I:= 0 to High(Prop.Columns) do
   begin
@@ -475,10 +558,12 @@ begin
     begin
       var Room:= Max(0, Column.Width - Gap);
       var Lost:= Size.Ink.Width - Room;
+      { the grid of the JEDI library writes dots for the end, so one pixel too few costs some letters }
+      if IsJedi then Lost:= if Size.Width > Room then Max(pLimit, Size.Width - Room) else 0;
       if Lost < pLimit then
         Continue;
-      Loss.Text:= Format(', column %d (%s): the title ''%s'' is %d px wide and has room for %d px: %d px of it are cut',
-        [I + 1, if Column.FieldName = '' then GRID else Column.FieldName, Column.Caption, Size.Width, Room, Lost]);
+      Loss.Text:= Format(', column %d (%s): the title ''%s'' is %d px wide and has room for %d px' + (if IsJedi then ', so it ends with dots' else ': %d px of it are cut'),
+        [I + 1, if Column.FieldName = '' then pObj.ClsName else Column.FieldName, Column.Caption, Size.Width, Room, Lost]);
     end;
     Result:= Result + [Loss];
   end;

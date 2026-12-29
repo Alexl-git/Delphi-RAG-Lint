@@ -118,7 +118,7 @@ function RenderSiteCharts(const pDotExe: string; const pDots: TArray<string>; co
 implementation
 
 uses
-  System.IOUtils, System.Classes, System.Math, System.Threading, DRagLint.Charts.Process, DRagLint.Charts.Dot;
+  System.IOUtils, System.Classes, System.Math, System.Threading, DRagLint.Charts.Process, DRagLint.Charts.Dot, DRagLint.Charts.Picture;
 
 const
   LF = #10;
@@ -301,7 +301,7 @@ begin
     var At:= Svg.IndexOf(SVG_START);
     if At < 0 then
       raise ESiteChart.CreateFmt('dot wrote no svg element for graph %d (%s)', [I, SvgFile]);
-    Result[I]:= Svg.Substring(At).Replace(#13#10, LF).TrimRight + LF;
+    Result[I]:= LinkedPicture(Svg.Substring(At).Replace(#13#10, LF).TrimRight, '', {pLocalPages=}True) + LF;
   end;
 end;
 

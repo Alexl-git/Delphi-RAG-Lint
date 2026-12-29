@@ -216,6 +216,7 @@ uses
   Winapi.Windows, System.Classes, System.Hash, System.IOUtils, System.StrUtils, System.Character, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions, DRagLint.Charts.Text
   , DRagLint.Charts.Index // QualifiedTarget turns a typed name into the qualified one before any question reads it
+  , DRagLint.Charts.Picture // the drawing as an image with its links over it
   , DRagLint.Charts.Viewer // dl:unit DRagLint.Charts.Viewer accepted -- the viewer css/js/version consts are one versioned source that HTML_TEMPLATE inlines; Ask reads all three
   , DRagLint.Charts.Facts // dl:unit DRagLint.Charts.Facts accepted -- the facts.json packet of the chart this bundle holds is built from the same graph.dot and viewer nodes written here
   , DRagLint.Charts.Tools // dl:unit DRagLint.Charts.Tools accepted -- the clone-guard override's variable name travels with the guard (CloneDb) that reads it
@@ -261,7 +262,6 @@ const
   RE_TIP_SPLIT = '\s+--\s+';
   RE_WHITESPACE = '\s';
   RE_SLUG = '[^A-Za-z0-9]';
-  RE_SVG_PROLOG = '(?s)^.*?(?=<svg)';
   G_FILE = 1;
   G_LINE = 2;
   G_TIP = 3;
@@ -830,7 +830,7 @@ begin
   var FootFiles:= FOOT_FILES_TEXT;
   if TFile.Exists(pSvgPath) then
   begin
-    Body:= TRegEx.Replace(TFile.ReadAllText(pSvgPath, TEncoding.UTF8), RE_SVG_PROLOG, '') + HR_RULE + Pre;
+    Body:= LinkedPicture(TFile.ReadAllText(pSvgPath, TEncoding.UTF8)) + HR_RULE + Pre;
     FootFiles:= FOOT_FILES + FOOT_FILES_TEXT;
   end
   else if pChart.ChartError <> '' then
@@ -863,7 +863,7 @@ function ShellHtml(const pArgs: TQuestionArgs; const pChart: TChartResult; const
 begin
   if pChart.TracePath <> '' then
     Exit(TextShellHtml(pArgs, pChart, pLeftLabel, pRightLabel, pGenerated, pSvgPath, pNodesJson));
-  var Svg:= if TFile.Exists(pSvgPath) then TRegEx.Replace(TFile.ReadAllText(pSvgPath, TEncoding.UTF8), RE_SVG_PROLOG, '')
+  var Svg:= if TFile.Exists(pSvgPath) then LinkedPicture(TFile.ReadAllText(pSvgPath, TEncoding.UTF8))
     else ERR_OPEN + HtmlText(pChart.ChartError) + ERR_CLOSE + PRE_OPEN + HtmlText(string.Join(CRLF, pAnswer)) + PRE_CLOSE;
   var Short:= if SameText(pArgs.Question, PATH_QUESTION) then pArgs.Target + ' -&gt; ' + pArgs.Command.Get('To') else pArgs.Target;
   Result:= HTML_TEMPLATE

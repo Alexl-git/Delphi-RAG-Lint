@@ -69,8 +69,8 @@ drag-lint graph --db <db> --format dot
 drag-lint cycles --db <db> --format dot [--no-hub-surface]
 ```
 
-Add `--render <folder>` to any of them and Graphviz lays the DOT out into a chart bundle: `index.html` (the SVG
-inline), `graph.svg`, `graph.png` and `graph.dot`. Standard output names it (`BUNDLE <folder>`). Graphviz is found
+Add `--render <folder>` to any of them and Graphviz lays the DOT out into a chart bundle: `index.html` (the drawing
+as an image, with its links over it), `graph.svg`, `graph.png` and `graph.dot`. Standard output names it (`BUNDLE <folder>`). Graphviz is found
 through `DRAGLINT_DOT`, the setting `dot`, the engine folder, `PATH` and the Graphviz default install. Without
 Graphviz the exit code is 3, `graph.dot` is still written and named (`DOT <file>`), and the reason goes to stderr.
 

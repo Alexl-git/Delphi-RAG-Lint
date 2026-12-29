@@ -11,7 +11,7 @@ interface
 /// <summary>Lays out a DOT text into a chart bundle folder and prints where it is.</summary>
 /// <param name="pDotText">The graph (the verb's --format dot output).</param>
 /// <param name="pDir">The bundle folder; created when missing. It receives graph.dot, graph.svg, graph.png,
-/// graph.plain, graph.pdf and index.html (the SVG inline under a title).</param>
+/// graph.plain, graph.pdf and index.html (the drawing as an image under a title, its links over it).</param>
 /// <param name="pTitle">The page title (e.g. "butterfly gbase.TWorker.Leaf").</param>
 /// <returns>0 = bundle written, stdout lines "BUNDLE &lt;folder&gt;", "SVG &lt;file&gt;", "PNG &lt;file&gt;";
 /// 3 = Graphviz missing or failed: graph.dot is still written, stdout "DOT &lt;file&gt;", the reason on stderr.</returns>
@@ -40,6 +40,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.NetEncoding,
+  DRagLint.Charts.Picture,
   DRagLint.Charts.Tools,
   DRagLint.Charts.Dot;
 
@@ -49,20 +50,11 @@ const
   /// <summary>The exit code of a bundle Graphviz could not draw.</summary>
   EXIT_NO_GRAPHVIZ = 3;
   /// <summary>The page head; %s = the HTML-encoded title.</summary>
-  PAGE_HEAD = '<!DOCTYPE html>' + sLineBreak + '<html><head><meta charset="utf-8"><title>%s</title>' +
+  PAGE_HEAD = '<!DOCTYPE html>' + sLineBreak + '<html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="form-action ''none''; base-uri ''none''"><title>%s</title>' +
     '<style>body{margin:8px;font-family:"Segoe UI",sans-serif}h1{font-size:14px;margin:0 0 6px 0}' +
     'svg{max-width:100%%;height:auto}</style></head><body><h1>%s</h1>' + sLineBreak;
   /// <summary>The page tail.</summary>
   PAGE_TAIL = sLineBreak + '</body></html>' + sLineBreak;
-
-/// <summary>The SVG without its XML prolog and DOCTYPE, ready to inline into HTML.</summary>
-function InlineSvg(const pSvg: string): string;
-var
-  At: Integer;
-begin
-  At:= pSvg.IndexOf('<svg');
-  Result:= if At < 0 then pSvg else pSvg.Substring(At);
-end;
 
 function RenderGraphBundle(const pDotText, pDir, pTitle: string): Integer;
 var
@@ -81,7 +73,7 @@ begin
     Layout:= DotLayout(DotExe, pDotText, pDir, BUNDLE_BASE, Msgs);
     var Svg:= TSourceFile.ReadAllText(Layout.Svg, TEncoding.UTF8);
     var Title:= TNetEncoding.HTML.Encode(pTitle);
-    TFile.WriteAllText(TPath.Combine(pDir, 'index.html'), Format(PAGE_HEAD, [Title, Title]) + InlineSvg(Svg) + PAGE_TAIL,
+    TFile.WriteAllText(TPath.Combine(pDir, 'index.html'), Format(PAGE_HEAD, [Title, Title]) + LinkedPicture(Svg) + PAGE_TAIL,
       NoBom);
     Writeln('BUNDLE ' + pDir);
     Writeln('SVG ' + Layout.Svg);

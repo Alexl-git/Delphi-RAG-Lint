@@ -1025,6 +1025,7 @@ emedy), and info --json --db D gives the verdict library-resolve-owed plus libra
 | `export enums\|obsidian` | export enums (firebird-sql/csv/json/delphi-const; `--output <file>` writes it to a file) or an Obsidian vault (`export obsidian --db D --output-dir <dir>`; `--open` launches the vault when done) |
 | `migrate-dbs` | move project indexes into each project's own `_D-RAG` folder, the one-DB-per-project layout. Dry-run by default; `--apply` performs the moves (`--config <drag-lint.json>`) |
 | `top` / `schema` / `sql` / `diff` | (also above) index introspection |
+| `diff --db <old> --db <new> --meaning` | after a merge or a refactoring: the calls whose text is the same but that now lead to another declaration (new name nearer, new overload, unit added, other uses order); exit 1 = at least one |
 
 **Servers**
 | Verb | What it does |

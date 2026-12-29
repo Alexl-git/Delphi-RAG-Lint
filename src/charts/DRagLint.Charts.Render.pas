@@ -23,8 +23,8 @@ uses
 
 /// <summary>The terminal text of a compare (spec O1).</summary>
 /// <param name="pR">The result of RunCompare.</param>
-/// <returns>'WARNING: ' lines first (the result's warnings, then for a chart one 'chart image
-/// withheld: the SVG contains content that is not allowed (reason)' line for each SVG the page
+/// <returns>'WARNING: ' lines first (the result's warnings, then for a chart one 'chart
+/// shown without links: the SVG contains content that no drag-lint chart has (reason)' line for each SVG the page
 /// would refuse); then (exit 0/1) the OLD and NEW header lines, the
 /// '--- before / +++ after / = K unchanged, - D removed, + I added' counts and the delta in
 /// unified form ('@@ -a,b +c,d @@', then '= ' unchanged, '- ' removed, '+ ' added rows;
@@ -55,7 +55,7 @@ function RenderCompareText(const pR: TCompareResult): string;
 /// hunks[{old_start, old_count, new_start, new_count, lines[{op, old, new}]}],
 /// graph{nodes_added, nodes_removed, edges_added, edges_removed}, snapshot, updated_file,
 /// message}. Every key is always present; a line carries 'old' for '=' and '-', 'new' for
-/// '=' and '+'. warnings holds the same withheld lines as the text output.</returns>
+/// '=' and '+'. warnings holds the same lines as the text output.</returns>
 /// <remarks>
 /// Built with TJSONObject, written with ToJSON. The CLI prints it after stderr is
 /// flushed. Reads a chart's two SVG files (never writes); thread-safe.
@@ -81,10 +81,9 @@ function RenderCompareJson(const pR: TCompareResult): string;
 /// text HTML-escaped. For a chart the NEW graph.svg is inlined with class="dl-added" on
 /// every added node anchor and edge group, the OLD one sits in a collapsed
 /// '&lt;details&gt;' with class="dl-removed" (faded) on every removed one, and the four
-/// lists of changes follow. An SVG is inlined only when nothing in it can run script,
-/// navigate, restyle the page or leave SVG parsing (R26); otherwise it is withheld, not
-/// patched: its section holds only 'chart image withheld: the SVG contains content that is
-/// not allowed (reason)', and the lists of changes still follow.</returns>
+/// lists of changes follow. A chart is an image with its links over it (R27,
+/// DRagLint.Charts.Picture). When its SVG holds what no chart of drag-lint has (R26), its section is the line 'chart shown without links: ... (reason)' and
+/// the image alone.</returns>
 /// <remarks>
 /// Only READS pR.OldSvgPath / pR.NewSvgPath: for a rerun compare OldSvgPath may be
 /// a temp copy that the caller (the CLI) deletes afterwards, so it is never deleted here.
@@ -106,8 +105,8 @@ function RenderCompareHtml(const pR: TCompareResult): string;
 /// <param name="pText">The report's text (cfReportText), the CSV (cfFormsCsv) or the DOT text
 /// (cfGraph).</param>
 /// <param name="pFormat">Which of the three; cfUnknown is shown as a report.</param>
-/// <param name="pSvgPath">cfGraph: the chart's SVG to inline; '' or unreadable shows the
-/// node and edge list only, and an unsafe one (R26) the withheld line instead of the image.
+/// <param name="pSvgPath">cfGraph: the chart's SVG; '' or unreadable shows the
+/// node and edge list only, and an unsafe one (R26) a warning and the image without its links.
 /// Ignored for the other formats.</param>
 /// <returns>cfReportText: a single-column '&lt;pre class="report"&gt;' of the logical lines;
 /// cfFormsCsv: a '&lt;table class="csv"&gt;' (first row is the header); cfGraph: the SVG in
@@ -117,7 +116,7 @@ function RenderCompareHtml(const pR: TCompareResult): string;
 /// Pure apart from reading pSvgPath.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Compare.CompareShowPage (DRagLint.CLI.Compare.pas)</para>
-/// <para>Calls: DRagLint.Charts.Render.ChartHtml, DRagLint.Charts.Render.CsvTableHtml, DRagLint.Charts.Render.FillTemplate, DRagLint.Charts.Render.GraphRowsHtml, DRagLint.Charts.Render.HtmlEscape, DRagLint.Charts.Render.ReportPreHtml, DRagLint.Charts.Render.SvgMarkup, DRagLint.Charts.Render.WithheldChartHtml</para>
+/// <para>Calls: DRagLint.Charts.Render.ChartHtml, DRagLint.Charts.Render.CsvTableHtml, DRagLint.Charts.Render.FillTemplate, DRagLint.Charts.Render.GraphRowsHtml, DRagLint.Charts.Render.HtmlEscape, DRagLint.Charts.Render.ReportPreHtml, DRagLint.Charts.Render.SvgText, DRagLint.Charts.Render.PictureOnlyHtml</para>
 /// <para>Returns: FillTemplate(pTitle, Head, '', '&lt;h1&gt;' + HtmlEscape(pTitle) + '&lt;/h1&gt;' + CRLF + Body)</para>
 /// <seealso cref="DRagLint.Charts.Render.ChartHtml"/>
 /// <seealso cref="DRagLint.Charts.Render.CsvTableHtml"/>
@@ -148,7 +147,7 @@ uses
   System.JSON, System.RegularExpressions, System.Generics.Collections,
   System.Generics.Defaults, System.Character, System.StrUtils,
   DRagLint.Charts.Diff, DRagLint.Charts.ReportHeader, DRagLint.Charts.Adapter.Graph, // dl:unit DRagLint.Charts.Diff accepted -- DIFF_NO_INDEX is the diff core's own no-counterpart sentinel
-  DRagLint.Charts.Adapter.Text;
+  DRagLint.Charts.Adapter.Text, DRagLint.Charts.Text, DRagLint.Charts.Picture;
 
 const
   CRLF = #13#10;
@@ -170,17 +169,9 @@ const
   OP_EQUAL = '=';
   OP_DELETE = '-';
   OP_INSERT = '+';
-  MAX_CODE_POINT = $10FFFF;
-  SURROGATE_FIRST = $D800;
-  SURROGATE_LAST = $DFFF;
-  HEX_BASE = '$';
-  ENT_KIND_AT = 2;
-  ENT_HEX_FROM = 3;
-  RE_ENTITY = '&(#[xX][0-9A-Fa-f]+|#[0-9]+|amp|lt|gt|quot|apos);';
   RE_MARKER = '\{\{(\w+)\}\}';
-  RE_XMLNS = '\s+xmlns(:\w+)?="[^"]*"';
-  // SVG refusal (O3, R26): a graph.svg is inlined only when nothing in it can run, navigate,
-  // restyle the page or leave SVG parsing; otherwise it is withheld, never patched up
+  // SVG refusal (O3, R26): the links of a graph.svg are kept only when nothing in it can run, navigate,
+  // restyle the page or leave SVG parsing; otherwise the page shows the image alone (R27)
   RE_SCAN_ENTITY = '&(#[xX][0-9A-Fa-f]+|#[0-9]+);?|&(colon|tab|newline|lpar|rpar|sol|bsol|period|quot|apos|lt|gt|amp);';
   SCAN_ENTITY_NAMES: TArray<string> = ['colon', 'tab', 'newline', 'lpar', 'rpar', 'sol', 'bsol', 'period',
     'quot', 'apos', 'lt', 'gt', 'amp'];
@@ -206,7 +197,7 @@ const
   NEW_CHART_HEADING = 'After (added marked)';
   OLD_CHART_HEADING = 'Before';
   SHOW_CHART_HEADING = 'Chart';
-  WITHHELD_TEXT = 'chart image withheld: the SVG contains content that is not allowed (%s)';
+  PICTURE_ONLY_TEXT = 'chart shown without links: the SVG contains content that no drag-lint chart has (%s). It is shown as an image, in which nothing can run.';
   // script, frames and plug-ins, navigation and page-wide CSS, forms -- and every HTML element
   // the parser's foreign-content rules let out of the SVG (after one, later tags parse as HTML)
   DENIED_ELEMENTS: TArray<string> = ['script', 'foreignobject', 'iframe', 'frame', 'frameset', 'object',
@@ -233,11 +224,10 @@ const
   G_EDGE_TITLE = 4;
   EDGE_CLASS_PLAIN = 'class="edge"';
 
-  HTML_CHART_CSS =
-    '<style>' + CRLF +
+  { The marks of a comparison. They stand inside the image (R27): the page cannot reach into one. }
+  CHART_CSS =
     '.dl-added text{font-weight:bold} .dl-added polygon,.dl-added path,.dl-added ellipse{stroke:#0a7d2a;stroke-width:3px}' + CRLF +
-    '.dl-removed{opacity:.35}' + CRLF +
-    '</style>';
+    '.dl-removed{opacity:.35}';
 
   HTML_TEMPLATE =
     '<!DOCTYPE html>' + CRLF +
@@ -262,10 +252,9 @@ const
     'table.sxs td.old,table.sxs td.new{width:48%}' + CRLF +
     'tr.hunk td{color:var(--muted);border-top:1px solid var(--muted);padding-top:4px}' + CRLF +
     'pre.report{font-family:Consolas,monospace;font-size:.9em;white-space:pre-wrap;word-break:break-word;margin:0}' + CRLF +
-    '.chartbox{background:#ffffff;overflow:auto;border:1px solid var(--muted);border-radius:4px} .chartbox svg{max-width:100%;height:auto}' + CRLF +
+    '.chartbox{background:#ffffff;overflow:auto;border:1px solid var(--muted);border-radius:4px} .chartbox .dl-picture{max-width:100%;height:auto}' + CRLF +
     'details{margin:.8em 0} summary{cursor:pointer;color:var(--muted)}' + CRLF +
     '</style>' + CRLF +
-    '{{HEAD}}' + CRLF +
     '</head>' + CRLF +
     '<body>' + CRLF +
     '{{WARNINGS}}' + CRLF +
@@ -290,56 +279,6 @@ type
 function HtmlEscape(const pText: string): string;
 begin
   Result:= pText.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;').Replace('"', '&quot;');
-end;
-
-{ The code point of a numeric reference body ('#x3A' or '#58'); -1 when it is not a character:
-  zero, out of range, or a lone surrogate (ConvertFromUtf32 raises on one). }
-function RefCodePoint(const pRef: string): Integer;
-begin
-  Result:= if CharInSet(pRef[ENT_KIND_AT], ['x', 'X']) then StrToIntDef(HEX_BASE + Copy(pRef, ENT_HEX_FROM, MaxInt), -1) else StrToIntDef(Copy(pRef, ENT_KIND_AT, MaxInt), -1);
-  if (Result <= 0) or (Result > MAX_CODE_POINT) or InRange(Result, SURROGATE_FIRST, SURROGATE_LAST) then
-    Result:= -1;
-end;
-
-function EntityText(const pMatch: TMatch): string;
-begin
-  var Name:= pMatch.Groups[1].Value;
-  if Name = 'amp' then Exit('&');
-  if Name = 'lt' then Exit('<');
-  if Name = 'gt' then Exit('>');
-  if Name = 'quot' then Exit('"');
-  if Name = 'apos' then Exit('''');
-  var Code:= RefCodePoint(Name);
-  // not a character (a lone surrogate, say): keep it as written
-  Result:= if Code > 0 then Char.ConvertFromUtf32(Code) else pMatch.Value;
-end;
-
-{ TRegEx.Replace takes a method pointer, not an anonymous method: this is the same loop with a closure. }
-function ReplaceMatches(const pText, pPattern: string; pOptions: TRegExOptions; const pFn: TFunc<TMatch, string>): string;
-begin
-  var SB:= TStringBuilder.Create;
-  try
-    var Last:= 1;
-    for var M in TRegEx.Matches(pText, pPattern, pOptions) do
-    begin
-      SB.Append(Copy(pText, Last, M.Index - Last)).Append(pFn(M));
-      Last:= M.Index + M.Length;
-    end;
-    SB.Append(Copy(pText, Last, MaxInt));
-    Result:= SB.ToString;
-  finally
-    SB.Free;
-  end;
-end;
-
-{ Decodes the XML entities of an SVG title (graphviz writes '-' as &#45;). }
-function DecodeXml(const pText: string): string;
-begin
-  Result:= ReplaceMatches(pText, RE_ENTITY, [],
-    function(pM: TMatch): string
-    begin
-      Result:= EntityText(pM);
-    end);
 end;
 
 function EdgeKeyOf(const pFrom, pTo: string): string;
@@ -529,10 +468,10 @@ begin
   pLines.Add('result: ' + ResultText(pR));
 end;
 
-function SvgMarkup(const pPath: string; out pWhy: string): string; forward;
-function WithheldText(const pWhy: string): string; forward;
+function SvgText(const pPath: string; out pWhy: string): string; forward;
+function PictureOnlyText(const pWhy: string): string; forward;
 
-{ The result's warnings, plus one withheld line (R26) for each chart SVG that SvgRefusal
+{ The result's warnings, plus one line (R26) for each chart SVG that SvgRefusal
   refuses: the text and JSON outputs never inline an SVG, but they say when the page will not. }
 function OutputWarnings(const pR: TCompareResult): TArray<string>;
 begin
@@ -543,9 +482,9 @@ begin
   for var Path in Paths do
   begin
     var Why: string;
-    SvgMarkup(Path, Why);
-    if (Why <> '') and (IndexStr(WithheldText(Why), Result) < 0) then
-      Result:= Result + [WithheldText(Why)];
+    SvgText(Path, Why);
+    if (Why <> '') and (IndexStr(PictureOnlyText(Why), Result) < 0) then
+      Result:= Result + [PictureOnlyText(Why)];
   end;
 end;
 
@@ -923,16 +862,14 @@ begin
   end;
 end;
 
-function WithheldText(const pWhy: string): string;
+function PictureOnlyText(const pWhy: string): string;
 begin
-  Result:= Format(WITHHELD_TEXT, [pWhy]);
+  Result:= Format(PICTURE_ONLY_TEXT, [pWhy]);
 end;
 
-{ The SVG as page markup: read as UTF-8, everything before '<svg' (prolog, DOCTYPE, generator
-  comments) dropped, and the xmlns attributes of the root removed -- inline SVG in HTML needs
-  none, and the page then holds no URL at all. '' when there is no file or it cannot be read;
-  '' with pWhy set when SvgRefusal refuses it (R26): an unsafe SVG is withheld, never patched. }
-function SvgMarkup(const pPath: string; out pWhy: string): string;
+{ The text of an SVG file from '<svg' on (prolog, DOCTYPE and generator comments dropped). '' when there is no file or it
+  cannot be read. pWhy is set when SvgRefusal finds what no chart of drag-lint holds (R26): then the page shows the picture alone (R27). }
+function SvgText(const pPath: string; out pWhy: string): string;
 begin
   Result:= '';
   pWhy:= '';
@@ -942,12 +879,8 @@ begin
     var Text:= TFile.ReadAllText(pPath, TEncoding.UTF8);
     var Start:= Pos(SVG_OPEN, Text);
     if Start = 0 then Exit;
-    Text:= Copy(Text, Start, MaxInt);
-    pWhy:= SvgRefusal(Text);
-    if pWhy <> '' then Exit;
-    var TagEnd:= Pos('>', Text);
-    if TagEnd = 0 then Exit;
-    Result:= TRegEx.Replace(Copy(Text, 1, TagEnd), RE_XMLNS, '') + Copy(Text, TagEnd + 1, MaxInt);
+    Result:= Copy(Text, Start, MaxInt);
+    pWhy:= SvgRefusal(Result);
   except
     on Exception do
       Result:= '';
@@ -1035,7 +968,7 @@ end;
 
 { ---------- HTML (O3, F4) ---------- }
 
-function FillTemplate(const pTitle, pHead, pWarnings, pBody: string): string;
+function FillTemplate(const pTitle, pWarnings, pBody: string): string;
 begin
   // One pass over the TEMPLATE only: a value that holds '{{BODY}}' is never substituted again.
   Result:= ReplaceMatches(HTML_TEMPLATE, RE_MARKER, [],
@@ -1043,7 +976,6 @@ begin
     begin
       var Name:= pM.Groups[1].Value;
       if Name = 'TITLE' then Result:= HtmlEscape(pTitle)
-      else if Name = 'HEAD' then Result:= pHead
       else if Name = 'WARNINGS' then Result:= pWarnings
       else if Name = 'BODY' then Result:= pBody
       else Result:= pM.Value;
@@ -1133,11 +1065,12 @@ begin
     '<div class="chartbox">' + pSvg + '</div>' + CRLF + '</section>';
 end;
 
-{ The chart section of a refused SVG (R26): its heading and the withheld line, no image. }
-function WithheldChartHtml(const pHeading, pWhy: string): string;
+{ The chart section of a refused SVG (R26, R27): the warning and the image, without a link. }
+function PictureOnlyHtml(const pHeading, pWhy, pSvg: string): string;
 begin
   Result:= '<section class="chart">' + CRLF + '<h2>' + HtmlEscape(pHeading) + '</h2>' + CRLF +
-    '<p class="warnings">' + HtmlEscape(WithheldText(pWhy)) + '</p>' + CRLF + '</section>';
+    '<p class="warnings">' + HtmlEscape(PictureOnlyText(pWhy)) + '</p>' + CRLF +
+    '<div class="chartbox">' + PlainPicture(pSvg) + '</div>' + CRLF + '</section>';
 end;
 
 function OldChartHtml(const pSvg: string): string;
@@ -1150,17 +1083,17 @@ function CompareChartsHtml(const pR: TCompareResult; const pDelta: TGraphDelta):
 begin
   Result:= '';
   var Why: string;
-  var NewSvg:= SvgMarkup(pR.NewSvgPath, Why);
-  if NewSvg <> '' then
+  var NewSvg:= SvgText(pR.NewSvgPath, Why);
+  if Why <> '' then
+    Result:= Result + PictureOnlyHtml(NEW_CHART_HEADING, Why, NewSvg) + CRLF
+  else if NewSvg <> '' then
     Result:= Result + ChartHtml(NEW_CHART_HEADING,
-      MarkSvg(NewSvg, pR.NewGraph, pDelta.NodesAdded, pDelta.EdgesAdded, CLASS_ADDED)) + CRLF
-  else if Why <> '' then
-    Result:= Result + WithheldChartHtml(NEW_CHART_HEADING, Why) + CRLF;
-  var OldSvg:= SvgMarkup(pR.OldSvgPath, Why);
-  if OldSvg <> '' then
-    Result:= Result + OldChartHtml(MarkSvg(OldSvg, pR.OldGraph, pDelta.NodesRemoved, pDelta.EdgesRemoved, CLASS_REMOVED)) + CRLF
-  else if Why <> '' then
-    Result:= Result + WithheldChartHtml(OLD_CHART_HEADING, Why) + CRLF;
+      LinkedPicture(MarkSvg(NewSvg, pR.NewGraph, pDelta.NodesAdded, pDelta.EdgesAdded, CLASS_ADDED), CHART_CSS)) + CRLF;
+  var OldSvg:= SvgText(pR.OldSvgPath, Why);
+  if Why <> '' then
+    Result:= Result + PictureOnlyHtml(OLD_CHART_HEADING, Why, OldSvg) + CRLF
+  else if OldSvg <> '' then
+    Result:= Result + OldChartHtml(LinkedPicture(MarkSvg(OldSvg, pR.OldGraph, pDelta.NodesRemoved, pDelta.EdgesRemoved, CLASS_REMOVED), CHART_CSS)) + CRLF;
 end;
 
 function CompareBodyHtml(const pR: TCompareResult): string;
@@ -1198,7 +1131,7 @@ end;
 
 function RenderCompareHtml(const pR: TCompareResult): string;
 begin
-  Result:= FillTemplate('Compare ' + LabelOf(pR.OldHeader, pR.Format), if pR.Format = cfGraph then HTML_CHART_CSS else '',
+  Result:= FillTemplate('Compare ' + LabelOf(pR.OldHeader, pR.Format),
     WarningsHtml(pR.Warnings), CompareBodyHtml(pR));
 end;
 
@@ -1296,24 +1229,22 @@ end;
 
 function RenderReportHtml(const pTitle, pText: string; pFormat: TChartsFormat; const pSvgPath: string): string;
 begin
-  var Head:= '';
   var Body: string;
   case pFormat of
     cfFormsCsv: Body:= CsvTableHtml(pText);
     cfGraph:
       begin
-        Head:= HTML_CHART_CSS;
         var Why: string;
-        var Svg:= SvgMarkup(pSvgPath, Why);
-        if Svg <> '' then Body:= ChartHtml(SHOW_CHART_HEADING, Svg) + CRLF
-        else if Why <> '' then Body:= WithheldChartHtml(SHOW_CHART_HEADING, Why) + CRLF
+        var Svg:= SvgText(pSvgPath, Why);
+        if Why <> '' then Body:= PictureOnlyHtml(SHOW_CHART_HEADING, Why, Svg) + CRLF
+        else if Svg <> '' then Body:= ChartHtml(SHOW_CHART_HEADING, LinkedPicture(Svg)) + CRLF
         else Body:= '';
         Body:= Body + GraphRowsHtml(pText);
       end;
   else
     Body:= ReportPreHtml(pText);
   end;
-  Result:= FillTemplate(pTitle, Head, '', '<h1>' + HtmlEscape(pTitle) + '</h1>' + CRLF + Body);
+  Result:= FillTemplate(pTitle, '', '<h1>' + HtmlEscape(pTitle) + '</h1>' + CRLF + Body);
 end;
 
 procedure OpenInBrowser(const pPath: string);

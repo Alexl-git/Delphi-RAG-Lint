@@ -427,7 +427,7 @@ begin
   Writeln('                               --rationale on|none (dot, mermaid, json, html, graphify; default on): NOTE / WHY / RATIONALE / IMPORTANT / HACK / WARNING / TODO / FIXME / BUG comments become note nodes linked to the code they explain; secret-looking text is masked unless --no-rationale-mask or the setting rationaleMask = false (one comment: DL:UNMASK); a marker comment continued on the next // lines is one note; --rationale-max <n> keeps at most n notes (default 300, 0 = all; rationale class first, what was dropped is named on the error output)');
   Writeln('  drag-lint todos              [<path>] [--json]       (TODO/FIXME/HACK/XXX/REVIEW/NOTE scanner)');
   Writeln('  drag-lint arch-diagram       --db <db> [--output <file.html>] [--json]   (one self-contained HTML layer diagram of the units by folder; layers measured from uses; no Graphviz)');
-  Writeln('  drag-lint diff               --db <old.sqlite> --db <new.sqlite>  [--json]');
+  Writeln('  drag-lint diff               --db <old.sqlite> --db <new.sqlite>  [--meaning] [--json]');
   Writeln('  drag-lint import-log <logfile> --db <file.sqlite>  (parse dcc/msbuild log)');
   Writeln('  drag-lint query hints        --db <file.sqlite>    [--name <code>] [--rule <severity>]');
   Writeln('                               every dcc message (hint, warning, error) is kept under its own code and passed through (LSP source "dcc");');
@@ -2104,7 +2104,7 @@ begin
   end;
   if pVerb = 'diff' then
   begin
-    Writeln('  drag-lint diff               --db <old.sqlite> --db <new.sqlite>  [--json]');
+    Writeln('  drag-lint diff               --db <old.sqlite> --db <new.sqlite>  [--meaning] [--json]');
     Exit;
   end;
   if pVerb = 'import-log' then
@@ -3628,7 +3628,7 @@ begin
   if pName = 'describe' then
     Result := ['--bundle', '--dry-run'];
   if pName = 'diff' then
-    Result := ['--db', '--json'];
+    Result := ['--db', '--meaning', '--json'];
   if pName = 'doc-coverage' then
     Result := ['--db', '--project', '--unit', '--under', '--missing', '--baseline',
       '--write-baseline', '--changed-since', '--fail-under', '--json'];

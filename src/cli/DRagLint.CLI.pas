@@ -1586,6 +1586,7 @@ begin
     else if A = '--deadlocks' then Result.Deadlocks:= True // 2.9 DEADLOCK29: flow
     else if A = '--run-time' then Result.RunTimeLinks:= True // 2.8 FLOW28: call-path
     else if A = '--candidates' then Result.Candidates:= True // 2.8 query border-links: likely protocols
+    else if A = '--meaning' then Result.Meaning:= True // 2.14 TREEREP314: diff
     else if A = '--calls-only' then Result.CallsOnly:= True // 1.68 READ168: tree / path verbs skip address edges
     else if A = '--dl-only' then  // 2.2 LSPS7P: read verbs hide lsp edges (OpenReadOnlyStore)
     begin
