@@ -55,7 +55,7 @@ var
     for var I: Integer:= 0 to pParent.ControlCount - 1 do
     begin
       if pParent.Controls[I] is TWinControl then Look(TWinControl(pParent.Controls[I]));
-      if not (pParent.Controls[I] is TLabel) then Continue;
+      if pParent.Controls[I] is not TLabel then Continue;
       var Text: TLabel:= TLabel(pParent.Controls[I]);
       if not Text.WordWrap or (Text.Caption = '') then Continue;
       Text.Canvas.Font:= Text.Font;
