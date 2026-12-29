@@ -27,7 +27,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - New rule `with-takes-newer-member`: `with ABounds do Right := Width;` meant the width of the control until Delphi XE2 gave `TRect` a `Width`. The
   places where a member of `TRect`, `TPoint` or `TSize` that came with XE2 takes a name of the class or routine have this id; before, they were among
   the findings of `with-hides-outer-symbol`.
-* `with-hides-outer-symbol`: a `with` over a record such as `TRect` is now reported, too, when a unit that the file does not use declares a class of that name.
+- `with-hides-outer-symbol`: a `with` over a record such as `TRect` is now reported, too, when a unit that the file does not use declares a class of that name.
 - New rule `thread-resume-suspend`: `TThread.Resume` and `Suspend`, split off from `deprecated-rtl-function` and on by default.
 - `read-never-assigned`: a cast is a target, `Pointer(FParent) := AParent` stores into the field; a name in a conditional branch that this build leaves out is
   no finding.
