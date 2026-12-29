@@ -1006,6 +1006,7 @@ begin
   Low    := AvailMb < STAGE_CRITICAL_FREE_MB;
   Where  := if B.Step = '' then FLabel else B.Step;
   Where  := Where + ' ' + IntToStr(B.N) + if B.Total > 0 then ' of ' + IntToStr(B.Total) else '';
+  Where  := Where + WriteLockWaitText;
   if Low then
   begin
     Writeln(Format('%sstage: %s -- LOW MEMORY: %d MB free of %d MB, at %s', [FIndent, FLabel, AvailMb, TotalMb, Where]));
@@ -1063,7 +1064,7 @@ begin
         Caught by the runner asserting the rendered shape rather than merely that
         a beat occurred. }
       Writeln(Format('%sstage: %s -- still running, %dm%.2ds elapsed%s',
-        [FIndent, FLabel, Trunc(Elapsed) div SecsPerMin, Trunc(Elapsed) mod SecsPerMin, ProgressSuffix]));
+        [FIndent, FLabel, Trunc(Elapsed) div SecsPerMin, Trunc(Elapsed) mod SecsPerMin, ProgressSuffix + WriteLockWaitText]));
       Flush(Output);
       CheckStall;
     except
@@ -1224,6 +1225,7 @@ begin
   { Test seam (DLTester DLT.T4cs2.IndexKillResolveGuard): holds every run here, so a real kill lands before the pass commits. }
   var StartDelayMs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_CALLS_START_DELAY_MS'), 0);
   if StartDelayMs > 0 then TThread.Sleep(StartDelayMs);
+  TestGate('calls'); { test seam: a lock taken here is met inside the stage }
   try
     AStore.ResolveCallTargets(ALibs, AClearFirst);
   except
