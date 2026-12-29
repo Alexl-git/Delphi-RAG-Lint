@@ -751,58 +751,54 @@ end;
 function DeferConflictingFixes(const AEdits: TArray<TTextEdit>; out ADeferredOwners: TArray<string>): TArray<TTextEdit>;
 var
   Kept    : TObjectDictionary<string, TList<TTextEdit>>;  { file -> edits kept so far }
-  Order   : TStringList;                                    { owners, first-appearance order }
-  Deferred: TDictionary<string, Boolean>;                   { owner -> deferred? (every owner is a key) }
+  Order   : TList<string>;                                  { atoms, first-appearance order }
+  Atoms   : TObjectDictionary<string, TList<TTextEdit>>;  { atom -> its edits }
+  Deferred: TDictionary<string, Boolean>;                   { the deferred atoms }
 
-  function KeptFor(const APath: string): TList<TTextEdit>;
+  function ListOf(AMap: TObjectDictionary<string, TList<TTextEdit>>; const AKey: string): TList<TTextEdit>;
   begin
-    if not Kept.TryGetValue(APath, Result) then
+    if not AMap.TryGetValue(AKey, Result) then
     begin
       Result:= TList<TTextEdit>.Create;
-      Kept.Add(APath, Result);
+      AMap.Add(AKey, Result);
     end;
+  end;
+
+  function Clashes(AAtom: TList<TTextEdit>): Boolean;
+  begin
+    for var E: TTextEdit in AAtom do
+      for var K: TTextEdit in ListOf(Kept, E.FilePath) do
+        if EditsConflict(E, K) then Exit(True);
+    Result:= False;
   end;
 
 begin
   ADeferredOwners:= nil;
   Kept    := TObjectDictionary<string, TList<TTextEdit>>.Create([doOwnsValues], TIStringComparer.Ordinal);
-  Order   := TStringList.Create(dupIgnore, False, False);
+  Atoms   := TObjectDictionary<string, TList<TTextEdit>>.Create([doOwnsValues]);
+  Order   := TList<string>.Create;
   Deferred:= TDictionary<string, Boolean>.Create;
   try
     { lane IATOM: the unit kept or deferred is the ATOM (EditAtomKey: the
       finding, or the group a per-file fixer tied several findings into). }
     for var E: TTextEdit in AEdits do
-      if EditAtomKey(E) = '' then KeptFor(E.FilePath).Add(E)
-      else if not Deferred.ContainsKey(EditAtomKey(E)) then
-      begin
-        Deferred.Add(EditAtomKey(E), False);   { seen; True below = deferred }
-        Order.Add(EditAtomKey(E));
-      end;
-    for var Own: string in Order do
-    begin
-      var Clash: Boolean:= False;
-      for var E: TTextEdit in AEdits do
-      begin
-        if EditAtomKey(E) <> Own then Continue;
-        for var K: TTextEdit in KeptFor(E.FilePath) do
-          if (EditAtomKey(K) <> Own) and EditsConflict(E, K) then
-          begin
-            Clash:= True;
-            Break;
-          end;
-        if Clash then Break;
-      end;
-      if Clash then Deferred[Own]:= True
+      if EditAtomKey(E) = '' then ListOf(Kept, E.FilePath).Add(E)
       else
-        for var E: TTextEdit in AEdits do
-          if EditAtomKey(E) = Own then KeptFor(E.FilePath).Add(E);
-    end;
+      begin
+        if not Atoms.ContainsKey(EditAtomKey(E)) then Order.Add(EditAtomKey(E));
+        ListOf(Atoms, EditAtomKey(E)).Add(E);
+      end;
+    for var Atom: string in Order do
+      if Clashes(Atoms[Atom]) then Deferred.Add(Atom, True)
+      else
+        for var E: TTextEdit in Atoms[Atom] do ListOf(Kept, E.FilePath).Add(E);
     Result:= nil;
     for var E: TTextEdit in AEdits do
-      if (EditAtomKey(E) = '') or not Deferred[EditAtomKey(E)] then Result:= Result + [E]
+      if not Deferred.ContainsKey(EditAtomKey(E)) then Result:= Result + [E]
       else if (E.Owner <> '') and (IndexText(E.Owner, ADeferredOwners) < 0) then ADeferredOwners:= ADeferredOwners + [E.Owner];
   finally
     Kept.Free;
+    Atoms.Free;
     Order.Free;
     Deferred.Free;
   end;
@@ -2297,7 +2293,7 @@ begin
     Last:= Length(Copy(AText, 1, Last).TrimRight);
   end;
   var First: Integer:= Last;
-  while (First > 0) and (CharInSet(AText[First], ['A'..'Z', 'a'..'z', '0'..'9', '_'])) do Dec(First);
+  while (First > 0) and IsNameChar(AText[First]) do Dec(First);
   if First = Last then Exit;
   var Own: TArray<TSymbol>:= AutofixStore.FindSymbolsByFile(APath);
   if Length(Own) = 0 then Exit;

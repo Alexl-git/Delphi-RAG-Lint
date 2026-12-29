@@ -7,8 +7,10 @@ for you rather than by hand.
 ## Running it from the CLI
 
 ```
-drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--no-backup]
+drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json] [--apply|--no-backup]
 ```
+
+`--apply --json` writes and answers with one `drag-lint/apply-result/1` document: `applied`, `edits`, `files`, or `applied: false` with the reason in `refused` and exit code 1 or 2 ([JSON output](JSON-Output.md)). Without `--apply`, `--json` lists the edits. (2.12)
 
 `--in` is the source file; `--from-line`/`--to-line` bound the statement
 run to extract; `--name` is the new method's name. The usage line lists

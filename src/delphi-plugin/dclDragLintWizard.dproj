@@ -146,6 +146,7 @@
         <DCCReference Include="DragLint.Plugin.LogPaths.pas"/>
         <DCCReference Include="DragLint.Plugin.DbResolver.pas"/>
         <DCCReference Include="DragLint.Plugin.Theme.pas"/>
+        <DCCReference Include="DragLint.Plugin.HintText.pas"/>
         <DCCReference Include="DragLint.Plugin.ThemeHook.pas"/>
         <DCCReference Include="DragLint.Plugin.WindowFit.pas"/>
         <DCCReference Include="DragLint.Plugin.EditorPopup.pas"/>

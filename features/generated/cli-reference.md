@@ -1156,7 +1156,7 @@ Described in [Extract an interface from the members used (scratch + compile gate
 Pulls a run of statements out of a routine into a new method.
 
 ```text
-drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]] - pull a statement run into a new method
+drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json] [--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]] - pull a statement run into a new method
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1271,7 +1271,7 @@ Described in:
 Finds which indexed unit declares a symbol, and adds that unit to a file's uses clause.
 
 ```text
-drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> - add the declaring unit to uses
+drag-lint find-unit --name <Symbol> --in <file> [--json] [--apply|--no-backup] --db <db> - add the declaring unit to uses
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -2965,7 +2965,7 @@ Described in [register-project](../../docs/wiki/Features.md).
 Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66).
 
 ```text
-drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--no-backup] [--project <X.dproj>] [--library-db <lib>] --db <db> - cross-unit rename, proved per occurrence; --apply passes the compile gate
+drag-lint rename --kind symbol --name <QName> --to <New> [--json] [--plan|--apply|--no-backup] [--project <X.dproj>] [--library-db <lib>] --db <db> - cross-unit rename, proved per occurrence; --apply passes the compile gate
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -3395,7 +3395,7 @@ Described in:
 Deletes a symbol if and only if it has zero references in the index.
 
 ```text
-drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> - delete a symbol iff it has zero references
+drag-lint safe-delete --name <QName> [--json] [--apply|--no-backup] --db <db> - delete a symbol iff it has zero references
 ```
 
 | Flag | Argument | Meaning | Default |

@@ -26,6 +26,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
+  , DRagLint.Core.DelphiName
   , DRagLint.Core.Interfaces
   , DRagLint.Core.Model
   , DRagLint.Diagnostics.ParseCache
@@ -189,8 +190,8 @@ end;
 { Is AType a type parameter of the routine or of its class? }
 function IsTypeParam(const ACandidate: TCandidate; const AType: string): Boolean;
 begin
-  Result:= TRegEx.IsMatch(AType, '^\w+$')
-    and TRegEx.IsMatch(ACandidate.Routine.GenericParams + ';' + ACandidate.Owner.GenericParams, '\b' + AType + '\b', [roIgnoreCase]);
+  Result:= TNameRegEx.IsMatch(AType, '^\w+$')
+    and TNameRegEx.IsMatch(ACandidate.Routine.GenericParams + ';' + ACandidate.Owner.GenericParams, '\b' + AType + '\b', [roIgnoreCase]);
 end;
 
 { Is no overload of AName ready to take a routine as its argument AIndex? }

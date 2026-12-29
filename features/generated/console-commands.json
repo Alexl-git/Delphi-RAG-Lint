@@ -4656,7 +4656,7 @@
       "title": "Rename Symbol",
       "about": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)",
       "wikiPage": "Rename-Symbol",
-      "usage": "rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] --db <db>",
+      "usage": "rename --kind symbol --name <QName> --to <New> [--json] [--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] --db <db>",
       "summary": "- cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library). A unit is never renamed (its name is its file name; the verb changes text, it does not move files).",
       "params": [
         {
@@ -4774,7 +4774,7 @@
       "title": "Rename Symbol",
       "about": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)",
       "wikiPage": "Rename-Symbol",
-      "usage": "rename --kind param --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]",
+      "usage": "rename --kind param --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json] [--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]",
       "summary": "- routine-local rename (param/var autofix); a parameter also from its place in the heading of a class, record, interface or interface section",
       "params": [
         {
@@ -5590,7 +5590,7 @@
       "title": "find-unit",
       "about": "Finds which indexed unit declares a symbol, and adds that unit to a file's uses clause",
       "wikiPage": "find-unit",
-      "usage": "find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]",
+      "usage": "find-unit --name <Symbol> --in <file> [--json] [--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]",
       "summary": "- add the declaring unit to uses",
       "params": [
         {
@@ -5679,7 +5679,7 @@
       "title": "safe-delete",
       "about": "Deletes a symbol if and only if it has zero references in the index",
       "wikiPage": "safe-delete",
-      "usage": "safe-delete --name <QName> [--json|--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]",
+      "usage": "safe-delete --name <QName> [--json] [--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]",
       "summary": "- delete a symbol iff it has zero references",
       "params": [
         {
@@ -5930,7 +5930,7 @@
       "title": "extract-method",
       "about": "Pulls a run of statements out of a routine into a new method",
       "wikiPage": "extract-method",
-      "usage": "extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]",
+      "usage": "extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json] [--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]",
       "summary": "- pull a statement run into a new method",
       "params": [
         {

@@ -23,7 +23,7 @@ uses
   , System.Math
   , System.Generics.Collections
   , System.Generics.Defaults
-  , System.RegularExpressions
+  , DRagLint.Core.DelphiName
   , TreeSitter
   , DRagLint.Core.Model
   , DRagLint.Core.Encoding
@@ -55,7 +55,7 @@ begin
   var From: Integer:= TAstParseCache.CharCol(AFinding.FilePath, Receiver.EndPoint);
   var Open: Integer:= Pos('[', Line, AFinding.StartCol);
   if (Integer(Receiver.EndPoint.Row) + 1 <> AFinding.StartLine) or (Open = 0) then Exit(RefuseFix(AFinding, 'the access goes over a line break'));
-  if not TRegEx.IsMatch(Copy(Line, From, Open - From), '^\s*\.\s*&?\w+\s*$') then Exit(RefuseFix(AFinding, 'a comment stands in the access'));
+  if not TNameRegEx.IsMatch(Copy(Line, From, Open - From), '^\s*\.\s*&?\w+\s*$') then Exit(RefuseFix(AFinding, 'a comment stands in the access'));
   E:= Default(TTextEdit);
   E.FilePath  := AFinding.FilePath;
   E.Kind      := tekReplaceInLine;

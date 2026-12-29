@@ -1,6 +1,6 @@
 unit DLT.T4cs6.Defaults152;
 
-/// <summary>Twin of run_v152_DEFAULTS.ps1 (1.52 lane DEFAULTS, PLAN D3): dataset-edit-without-post, foreign-form-control-access and form-object-without-field are default_enabled in `rules --json`; the form-object-without-field exempt-class list, in a SANDBOX copy of the engine (so the shipped list can be edited): a class on the list is silent, removed from the list it fires, "use_default_list": false makes it fire, a project "exempt_classes" entry silences it (case-insensitive), a trailing * wildcard works.</summary>
+/// <summary>Twin of run_v152_DEFAULTS.ps1 (1.52 lane DEFAULTS, PLAN D3): dataset-edit-without-post, foreign-form-control-access are default_enabled in `rules --json`, form-object-without-field is off since 2.12; the form-object-without-field exempt-class list, in a SANDBOX copy of the engine (so the shipped list can be edited): a class on the list is silent, removed from the list it fires, "use_default_list": false makes it fire, a project "exempt_classes" entry silences it (case-insensitive), a trailing * wildcard works.</summary>
 /// <remarks>11 runner checks -> 11 tests, 1:1 (ids = the runner Check names). The runner's non-failing datamodule-form-global line (a PASS or HANDOVER-PENDING note without -Strict) is not a Check and has no test. The sandbox is a copy of the lane engine's exe / dll / json / castlib files plus its rules folder inside the scratch folder; the fixture tests\autotest\fixtures\v1511-V151F\t03 is linted in place. Category t4cs6.</remarks>
 
 interface
@@ -44,7 +44,7 @@ uses
 const
   ID_ON_EDIT = 'default ON: dataset-edit-without-post';
   ID_ON_FOREIGN = 'default ON: foreign-form-control-access';
-  ID_ON_FORM = 'default ON: form-object-without-field';
+  ID_OFF_FORM = 'default OFF since 2.12: form-object-without-field';
   ID_LISTED_SILENT = 'list has TLabel: Label1 silent';
   ID_LISTED_CTRL = 'list has TLabel: dxBarButton2 (not listed) still fires (positive control)';
   ID_NODEFAULT = 'use_default_list false: Label1 fires';
@@ -55,7 +55,8 @@ const
   ID_PROJ_BTN = 'project exempt_classes: dxBarButton2 fires';
   RULE = 'form-object-without-field';
   DEFAULT_ON: array[0..2] of string = ('dataset-edit-without-post', 'foreign-form-control-access', 'form-object-without-field');
-  DEFAULT_IDS: array[0..2] of string = (ID_ON_EDIT, ID_ON_FOREIGN, ID_ON_FORM);
+  DEFAULT_WANT: array[0..2] of Boolean = (True, True, False); { 2.12: form-object-without-field is off by default }
+  DEFAULT_IDS: array[0..2] of string = (ID_ON_EDIT, ID_ON_FOREIGN, ID_OFF_FORM);
 
 /// <summary>The runner's Lines(): the rule's start lines when linting UBars.pas with the sandbox engine and an optional config.</summary>
 function BoxLines(pFx: TC4Fx; const pBox, pPas, pCfg: string): TArray<Integer>;
@@ -105,7 +106,7 @@ begin
         var On_: Boolean:= False;
         if Row <> nil then
           Row.TryGetValue<Boolean>('default_enabled', On_);
-        FRec.Add(DEFAULT_IDS[N], (Row <> nil) and On_, 'default_enabled=' + BoolToStr(On_, True));
+        FRec.Add(DEFAULT_IDS[N], (Row <> nil) and (On_ = DEFAULT_WANT[N]), 'default_enabled=' + BoolToStr(On_, True));
       end;
     finally
       Rules.Free;
@@ -152,7 +153,7 @@ initialization
   TC4Registry.Add('T4cs6Defaults_Check', [
     ID_ON_EDIT,
     ID_ON_FOREIGN,
-    ID_ON_FORM,
+    ID_OFF_FORM,
     ID_LISTED_SILENT,
     ID_LISTED_CTRL,
     ID_NODEFAULT,

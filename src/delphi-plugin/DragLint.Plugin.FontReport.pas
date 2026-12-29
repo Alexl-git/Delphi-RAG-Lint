@@ -169,6 +169,7 @@ function FontChoiceFault(const pFrom, pTo, pSizes: string): string;  // dl:ok un
 implementation
 
 uses
+  DragLint.Plugin.HintText,
   Winapi.Windows,
   System.Hash,
   System.IOUtils,
@@ -480,7 +481,7 @@ begin
   FSizes:= TEdit.Create(Self);
   FSizes.Name:= 'edtSizes';
   FSizes.Text:= '';
-  FSizes.TextHint:= 'old=new, for example 8=9,10=10';
+  SetReadableHint(FSizes, 'old=new, for example 8=9,10=10');
   FSizes.Parent:= Self;
   FSizes.SetBounds(Left, Lbl.Top + Lbl.Height + ScaleValue(LINE_EXTRA), Inner, FitHeight(FSizes, BUTTON_HEIGHT - LINE_EXTRA, LINE_EXTRA * 2));
   Lbl.FocusControl:= FSizes;

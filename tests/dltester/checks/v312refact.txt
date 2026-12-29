@@ -57,6 +57,41 @@ TDLV312LocalScopeTest.OverloadWithoutParameters
 	.a class
 	.a record
 	.a record and a class
+TDLV312PairsTest.FixWritesBothOrNone
+TDLV312PairsTest.FromTheIncludeFile
+@TDLV312PairsTest.Neither
+	.the body is in an include file
+	.the class is in no file of the unit
+	.the heading is in an include file
+@TDLV312PairsTest.OnlyTheTypesTell
+	.with an index
+	.without an index
+TDLV312PairsTest.RenameWaitsForTheRepairOfALine
+@TDLV312PairsTest.Together
+	.a class method
+	.a constructor of a record
+	.a forward heading
+	.a forward heading in a routine
+	.a generic class
+	.a local of a body whose heading is not found
+	.a method
+	.an external class method
+	.an external overload
+	.an external routine
+	.an external routine without a heading
+	.an interface and its class
+	.an open array
+	.an overload of the implementation section
+	.an overload, the type by its other name
+	.external overloads
+	.one routine, the type by its other name
+	.the body is in a branch
+	.the class of an interface
+	.the heading is in a branch
+	.the other overload has the same names
+	.the results differ by name
+TDLV312PairsTest.TwoNamesForOneVariable
+TDLV312PairsTest.TwoRenamesOnOneLine
 TDLV312SignatureTest.AmbiguousName_ListsTheOverloads
 @TDLV312SignatureTest.BranchNotRead
 	.a call
