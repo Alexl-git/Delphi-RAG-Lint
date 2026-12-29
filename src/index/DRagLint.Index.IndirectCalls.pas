@@ -1253,12 +1253,12 @@ begin
     end;
     Stamp:= SourceStampOf(Path);
     var Bytes: TBytes:= TFile.ReadAllBytes(Path);
-    Txt:= TEncoding.ANSI.GetString(Bytes);
+    Txt:= TSourcePage.ByteText(Bytes);
     if FStore.FileIsUpToDate(Path, FileMTimeUnix(Path), SourceSha256(Path, Stamp, Txt)) then
     begin
       SL:= TStringList.Create;
       try
-        SL.Text:= ParsedText(Bytes, Txt); { the columns of the index count characters }
+        SL.Text:= ParsedText(Bytes, Txt, Path); { the columns of the index count characters }
         Result := SL.ToStringArray;
       finally
         SL.Free;

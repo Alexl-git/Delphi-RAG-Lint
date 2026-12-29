@@ -437,7 +437,7 @@ begin
       Opts.IncludeMode:= 'defines-only';
       Opts.BaseDir    := TPath.GetDirectoryName(APath);
       Opts.SearchPaths:= ASearchPaths;
-      PreprocessReport(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(APath)), Opts, Rep);
+      PreprocessReport(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(APath), APath), Opts, Rep);
       Result:= Rep.ActiveFp;
     except
       on E: Exception do Result:= ''; // '' IS the answer ("not comparable"): the caller names the unit in a NOTE
@@ -450,7 +450,7 @@ end;
 // The sha the indexer stores in files.sha256 (raw bytes, ANSI view).
 function IndexerSha(const APath: string): string;
 begin
-  Result:= THashSHA2.GetHashString(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath)));
+  Result:= TSourcePage.Stamp(TSourceFile.ReadAllBytes(APath));
 end;
 
 function UnitKeyOf(const APath: string): string;

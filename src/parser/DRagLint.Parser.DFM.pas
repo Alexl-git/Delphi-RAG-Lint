@@ -154,6 +154,7 @@ external 'tree-sitter-dfm' delayed;
 /// a BOM-less ANSI .dfm is no longer truncated (150 DF2). Already-UTF-8 input is
 /// an identity passthrough. The binary-DFM guard below checks the FIRST BYTE of
 /// exactly what it is given, BEFORE any transcoding.</param>
+/// <param name="APath">The form file: it decides the code page of the bytes (TSourcePage).</param>
 /// <returns>One TDfmEventBinding per property bound to an identifier, in document order:
 /// an event-named property (last dotted segment On* / Before* / After*, ByValue False) with any
 /// identifier value, and (1.68 EXT168-GH22DFMEV) every other property whose value is a BARE
@@ -174,7 +175,7 @@ external 'tree-sitter-dfm' delayed;
 /// <seealso cref="DRagLint.Parser.DFM.tree_sitter_dfm"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ExtractDfmEventBindings(const ASource: TBytes): TArray<TDfmEventBinding>;
+function ExtractDfmEventBindings(const ASource: TBytes; const APath: string): TArray<TDfmEventBinding>;
 
 /// <summary>151 Y2: every property assignment of ONE text .dfm as dfm_properties
 /// rows, from the SAME tree-sitter-dfm walk (WalkObject / WalkProperty) that
@@ -637,7 +638,7 @@ begin
   Result:= THashSet<string>.Create;
   if (APasPath = '') or (ARootClass = '') or not FileExists(APasPath) then Exit;
   try
-    Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(APasPath)));
+    Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(APasPath), APasPath));
   except  // an unreadable sibling unit (locked / vanished between FileExists and the read) means no layer-2 bindings for this .dfm -- absence over a wrong fact; raising would drop the whole .dfm from the index
     on EInOutError do Exit;
     on EFileStreamError do Exit;
@@ -877,7 +878,7 @@ begin
       ABytesRead:= Remaining;
     end, TTSInputEncoding.TSInputEncodingUTF8);
 end;
-function ExtractDfmEventBindings(const ASource: TBytes): TArray<TDfmEventBinding>;
+function ExtractDfmEventBindings(const ASource: TBytes; const APath: string): TArray<TDfmEventBinding>;
 var
   Source: TBytes   ;
   Parser: TTSParser;
@@ -893,7 +894,7 @@ begin
     on ASource exactly as given (no transcoding here -- see this function's
     <param> comment), so a genuine binary DFM is never misread as text. }
   if IsBinaryDfmBytes(ASource) then Exit;
-  Source:= EnsureUtf8Bytes(ASource);
+  Source:= EnsureUtf8Bytes(ASource, APath);
 
   Parser:= TTSParser.Create;
   try
