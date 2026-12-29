@@ -154,7 +154,6 @@ uses
   System.SysUtils,
   System.Classes,
   System.IOUtils,
-  System.Hash,
   System.StrUtils,
   System.RegularExpressions,
   System.Generics.Collections,
@@ -365,7 +364,7 @@ begin
   Result:= '';
   if not TFile.Exists(APath) then Exit;
   try
-    Result:= THashSHA2.GetHashString(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath)));
+    Result:= TSourcePage.Stamp(TSourceFile.ReadAllBytes(APath));
   except
     on EStreamError do Result:= '';
     on EInOutError do Result:= '';

@@ -3623,7 +3623,7 @@ begin
   // that the editor's buffer does not carry.
   var FromOverlay: Boolean;
   Source:= TLiveDocuments.ReadBytes(APath, FromOverlay);
-  if not FromOverlay then Source:= EnsureUtf8Bytes(Source);
+  if not FromOverlay then Source:= EnsureUtf8Bytes(Source, APath);
   { 1.52 COLS: ACol is a CHARACTER (UTF-16) column -- the client's and the index's unit; the tree counts bytes. }
   var Col: Integer:= ByteCol0Of(Source, ALine, ACol);
   // C15: the C9 preprocessed parse (inactive IFDEF branches blanked, length-preserving, so
@@ -7871,7 +7871,7 @@ begin
         when the client asks for that kind (context.only) -- it spawns a child
         lint, which a light-bulb request must not pay for. }
       var FromOverlay: Boolean;
-      var BufText: string:= TEncoding.ANSI.GetString(TLiveDocuments.ReadBytes(Path, FromOverlay));
+      var BufText: string:= TSourcePage.ByteText(TLiveDocuments.ReadBytes(Path, FromOverlay));
       var FileUri: string:= FileToUri(Path);
       var RmQuick: TJSONArray:= TUsesOnSave.RemoveUnusedQuickfixes(Path, FileUri, BufText, Diags, StartLine, EndLine);
       try

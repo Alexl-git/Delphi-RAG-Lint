@@ -290,7 +290,7 @@ begin
   for VFile in UniqueFiles(if pOptions.CodeDir = '' then pOptions.Files else TDirectory.GetFiles(pOptions.CodeDir, PAS_MASK)) do
   begin
     try
-      VPlan := if ContainsText(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(VFile)), DB_RAD) then PlanRenumber(VFile) else Default(TFrhPlan);
+      VPlan := if ContainsText(TSourcePage.ByteText(TSourceFile.ReadAllBytes(VFile)), DB_RAD) then PlanRenumber(VFile) else Default(TFrhPlan);
     except
       on E: Exception do
         VPlan := RefusedPlan(VFile, E.Message);

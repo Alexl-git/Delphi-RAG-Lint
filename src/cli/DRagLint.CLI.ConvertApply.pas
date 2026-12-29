@@ -380,21 +380,13 @@ var
 begin
   Result:= '';
   var Page: Integer:= RaiseEntryPage(AEntry);
-  if Page > 0 then
-  begin
-    var Enc: TEncoding:= TEncoding.GetEncoding(Page);
-    try
-      if not Enc.IsSingleByte and (Page <> TEncoding.ANSI.CodePage) then Page:= -1;
-    finally
-      Enc.Free;
-    end;
-  end;
+  if (Page > 0) and not TSourcePage.Shared(Page).IsSingleByte and (Page <> TSourcePage.Machine.CodePage) then Page:= -1;
   if Page < 0 then Exit(Format(BAD_PAGE, [RaiseEntryLevel(AEntry), APath]));
   if (Page > 0) or not TFile.Exists(APath) then Exit;
   var Bytes: TBytes:= TSourceFile.ReadAllBytes(APath);
-  if IsBinaryDfmFile(Bytes) or (TTextFileFormat.Decode(Bytes, Text).Encoding <> TEncoding.ANSI) then Exit;
+  if IsBinaryDfmFile(Bytes) or not TTextFileFormat.Decode(Bytes, Text, APath).IsAnsi then Exit;
   for var Ch: Char in Text do
-    if Ord(Ch) >= FIRST_NOT_ASCII then Exit(Format(NO_PAGE, [APath, ENC_RAISE_LEVEL, TEncoding.ANSI.CodePage]));
+    if Ord(Ch) >= FIRST_NOT_ASCII then Exit(Format(NO_PAGE, [APath, ENC_RAISE_LEVEL, TSourcePage.Machine.CodePage]));
 end;
 
 { 1.34.1: True when two paths name the same file (case-insensitive, expanded). }
@@ -443,13 +435,13 @@ begin
   begin
     if not SameFilePath(RaiseEntryPath(Entry), APath) then Continue;
     var Page: Integer:= RaiseEntryPage(Entry);
-    if (Page = 0) or (Page = TEncoding.ANSI.CodePage) or (TTextFileFormat.Decode(ABytes, OldText).Encoding <> TEncoding.ANSI) then Continue;
+    if (Page = 0) or (Page = TSourcePage.Machine.CodePage) or not TTextFileFormat.Decode(ABytes, OldText, APath).IsAnsi then Continue;
     for var E: TTextEdit in AEdits do
       if SameText(E.FilePath, APath) then
         for var Ch: Char in E.Text do
           if (Ord(Ch) >= FIRST_NOT_ASCII) and OldText.Contains(Ch) then
             Exit(Format('encoding: a change of %s carries letters of the file outside ASCII, and the file is in code page %d, this PC in %d -- save the file as UTF-8 first, then convert',
-              [APath, Page, TEncoding.ANSI.CodePage]));
+              [APath, Page, TSourcePage.Machine.CodePage]));
   end;
 end;
 
@@ -495,8 +487,8 @@ begin
       if Result <> '' then Exit;
       Continue;
     end;
-    var Fmt: TTextFileFormat:= TTextFileFormat.Decode(Bytes, OldText);
-    if Fmt.Encoding <> TEncoding.ANSI then Continue;
+    var Fmt: TTextFileFormat:= TTextFileFormat.Decode(Bytes, OldText, Path);
+    if not Fmt.IsAnsi then Continue;
     var Where: string:= '';
     if IsDfm then
     begin
@@ -771,7 +763,7 @@ var
         for var RE: string in AArgs.RaiseEncoding do
           for var F: string in TouchedFiles do
             if SameFilePath(RaiseEntryPath(RE), F) and not IsBinaryDfmFile(TSourceFile.ReadAllBytes(F)) then
-              TFile.WriteAllBytes(F, RaiseBytesToUtf8Bom(TSourceFile.ReadAllBytes(F), RaiseEntryPage(RE)));
+              TFile.WriteAllBytes(F, RaiseBytesToUtf8Bom(TSourceFile.ReadAllBytes(F), RaiseEntryPage(RE), F));
         // 3. Perform the conversion write. AWriteBackups=False: our backup layer
         // (step 2) already backed up every touched file -- letting the applier
         // ALSO write its own .bak would double-backup.

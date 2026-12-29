@@ -172,7 +172,7 @@ begin
   while (VFile <> '') and (Length(Result) < CHAIN_LEVELS) do
   begin
     VBytes := TSourceFile.ReadAllBytes(VFile);
-    VKind := TEncoding.ANSI.GetString(VBytes, 0, Min(Length(VBytes), Length(INHERITED_WORD)));
+    VKind := TSourcePage.ByteText(VBytes, 0, Min(Length(VBytes), Length(INHERITED_WORD)));
     if not (StartsText(OBJECT_WORD, VKind) or SameText(VKind, INHERITED_WORD)) then
       Exit;
     Result := Result + [VBytes];

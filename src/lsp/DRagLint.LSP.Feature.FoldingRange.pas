@@ -178,7 +178,7 @@ begin
     begin
       var FromOverlay: Boolean;
       var Source: TBytes:= TLiveDocuments.ReadBytes(Path, FromOverlay);
-      if not FromOverlay then Source:= EnsureUtf8Bytes(Source);
+      if not FromOverlay then Source:= EnsureUtf8Bytes(Source, Path);
       Source:= NormalizeLoneCR(Source);
       var Tree: TTSTree:= ParseDelphiUtf8(Source, Path);
       try

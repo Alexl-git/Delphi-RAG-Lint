@@ -6008,7 +6008,7 @@ begin
     Exit(2);
   end;
   try
-    Lines:= TSourceFile.ReadAllLines(AArgs.InFile, TEncoding.ANSI);
+    Lines:= TSourceFile.ReadAllLines(AArgs.InFile, TSourcePage.Machine);
   except
     on E: Exception do
     begin
