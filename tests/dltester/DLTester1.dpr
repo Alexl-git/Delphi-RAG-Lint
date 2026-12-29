@@ -1353,6 +1353,7 @@ uses
   DLT.V312orm.Numbers in 'areas\v312orm\DLT.V312orm.Numbers.pas',
   DLT.V312orm.Changed in 'areas\v312orm\DLT.V312orm.Changed.pas',
   DLT.V312orm.NextId in 'areas\v312orm\DLT.V312orm.NextId.pas',
+  DLT.V312orm.NewKey in 'areas\v312orm\DLT.V312orm.NewKey.pas',
   DLT.V280xproj28.Fixture in 'areas\v280xproj28\DLT.V280xproj28.Fixture.pas',
   DLT.V280xproj28.Callers in 'areas\v280xproj28\DLT.V280xproj28.Callers.pas',
   DLT.V280xproj28.Servers in 'areas\v280xproj28\DLT.V280xproj28.Servers.pas',

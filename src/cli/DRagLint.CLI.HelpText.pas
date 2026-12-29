@@ -3368,7 +3368,7 @@ begin
       '--table', '--table-prefix', '--zone', '--text-size', '--name', '--dfm',
       '--all', '--only', '--query', '--step-size', '--progress-form', '--prepare-queries',
       '--plan', '--no-backup', '--platform', '--rsvars', '--build-timeout', '--code-dir',
-      '--library-db', '--stream-form', '--base-units', '--begin-end', '--field-events', '--domain-bind',
+      '--library-db', '--stream-form', '--base-units', '--begin-end', '--new-key-reply', '--field-events', '--domain-bind',
       '--save', '--run-dir', '--no-manifest', '--server-dir', '--client-dir', '--save-form',
       '--timestamp-bind', '--overwrite-edited', '--legacy-exit-codes', '--fix-callers', '--from', '--to',
       '--stats', '--depth', '--unit', '--datamodule', '--dry-run', '--unit-file',

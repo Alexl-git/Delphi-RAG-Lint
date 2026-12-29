@@ -410,6 +410,23 @@ the output says `not checked:` and names it (`unchecked_base_units` in `--json`)
   comes from `NextID` of its service.
 - **The client asks before it saves:** `Obj.ID := Obj.NextID`, then `Save`. `Save` is `UPDATE OR INSERT`, so a repeat after a lost reply
   writes the same row and makes no second one.
+- **The key comes with the reply (2.12, only with `--new-key-reply`).** `gen-dataservice --new-key-reply` writes client units, and
+  `update-orm --new-key-reply` changes existing ones, whose `Save` accepts the key 0 of a new row and sends it. The server draws the key,
+  inserts the row and sends the key back; the client puts it into the object. It is done for a table with one number key the server draws
+  (a sequence or an identity column); text keys and all other tables stay. Any other key is saved as before, the reply included.
+  - **The reply:** `rspOK`, for a request with the key 0 with a payload of 8 bytes: the key as `Int64`, the same bytes `cmdNextID` answers
+    with. For any other key `rspOK` without a payload, as before. Your handler writes it:
+    `KeyBefore:= Obj.ID; if Service.Save(Obj) then begin ARspCmd:= rspOK; ARspPayload:= NewKeyReply(KeyBefore, Obj.ID); end;`
+    (`NewKeyReply` is in `uMicNextNumber`; an older copy of that unit does not have it: delete the file and run `update-orm`).
+  - **Update the server first.** An old client with a new server works as before: it never sends the key 0. A new client with an old server
+    saves every row that has a key; for a new row `Save` returns False and logs that the row is stored but its key did not come. The row is
+    then in the table, so do not save the object again.
+  - **A lost reply:** `Save` returns False, the key of the object stays 0, and the client sends nothing again by itself. The row can be in the
+    table: a second `Save` would make a second row. Where that matters, keep `Obj.ID := Obj.NextID` before `Save`; it still works.
+  - **update-orm** adds region `CL-NEWKEY` (and to units on the shared base class the methods `SaveKeyError` and `TakeNewKey`, also to
+    `uMicClientDataService`). A dry run shows it, `repo restore` undoes it. A unit that has the region keeps it in later runs without the option.
+    A `Save` or a key check changed by hand, a server unit whose `Save` draws no number, and a missing base unit are named as `REFUSED
+    --new-key-reply`; that client goes on asking for a key.
 - **The key text of a number (2.11, 2.12).** Up to 2.10 the client unit of a table whose key is a `Byte` or an enumeration had
   `Format('...|ID=%s', [AID])` in region `CL-KEY`: an `EConvertError` at run time. New units are right since 2.11; `update-orm` renews such a
   region since 2.12 (before, it took the line for hand code and kept it).

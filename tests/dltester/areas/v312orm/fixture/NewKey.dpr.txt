@@ -1,0 +1,279 @@
+program NewKey;
+
+{ Save of a client unit against a server that sends the key of a new row, and against one that does not.
+  NewKey.exe <fbclient.dll> <database file> <numbers.sql>. The database is private to the run. }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, MStreams, uMicNextNumber, Pipes.Protocol, uPipeClientConnection,
+  iUSUAL_SEQ, uUSUAL_SEQ, uUSUAL_SEQ_SERVER, uUSUAL_SEQ_CLIENT,
+  iID_STEPS, uID_STEPS, uID_STEPS_SERVER, uID_STEPS_CLIENT;
+
+const
+  { the test writes False here for client units made without --new-key-reply }
+  NEW_CLIENT = True;
+  FIRST_KEY = 700;
+  FIRST_STEP = 100;
+  OWN_KEY = 77;
+
+type
+  TStorage = class(TInterfacedObject, IThreadStorage)
+  public
+    Reads: TFDTransaction;
+    Writes: TFDTransaction;
+    function GetDataBase: TFDConnection;
+    function GetTransaction: TFDTransaction;
+    function GetUpdateTransaction: TFDTransaction;
+  end;
+
+  TClientLog = class(TInterfacedObject, IABZLoggingSys)
+  public
+    Error: string;
+    procedure Warning(const AMsg: string; const AContext: TLogContext);
+    procedure Trace(const AMsg: string; const AContext: TLogContext);
+    procedure LogFireDACError(E: Exception; const AContext: TLogContext);
+    procedure LogException(E: Exception; const AMsg: string; const AContext: TLogContext);
+    procedure LogTransactionCommit(const AContext: TLogContext);
+    procedure LogTransactionRollback(const AMsg: string; const AContext: TLogContext);
+    procedure LogMessage(pType: TMessageType; const pMsg: string; pLevel: Integer);
+  end;
+
+var
+  Connection: TFDConnection;
+  ServerLog: TClientLog;
+  LogRef: IABZLoggingSys;
+  ClientLog: TClientLog;
+  ClientLogRef: IABZLoggingSys;
+  Storage: IThreadStorage;
+  Pipe: TPipeClientConnection;
+  NewServer: Boolean;
+  Failures: Integer;
+
+function TStorage.GetDataBase: TFDConnection;
+begin
+  Result:= Connection;
+end;
+
+function TStorage.GetTransaction: TFDTransaction;
+begin
+  Result:= Reads;
+end;
+
+function TStorage.GetUpdateTransaction: TFDTransaction;
+begin
+  Result:= Writes;
+end;
+
+procedure TClientLog.Warning(const AMsg: string; const AContext: TLogContext);
+begin
+  Error:= AMsg;
+end;
+
+procedure TClientLog.Trace(const AMsg: string; const AContext: TLogContext);
+begin
+end;
+
+procedure TClientLog.LogFireDACError(E: Exception; const AContext: TLogContext);
+begin
+  Error:= E.Message;
+end;
+
+procedure TClientLog.LogException(E: Exception; const AMsg: string; const AContext: TLogContext);
+begin
+  Error:= AMsg + ': ' + E.Message;
+end;
+
+procedure TClientLog.LogTransactionCommit(const AContext: TLogContext);
+begin
+end;
+
+procedure TClientLog.LogTransactionRollback(const AMsg: string; const AContext: TLogContext);
+begin
+end;
+
+procedure TClientLog.LogMessage(pType: TMessageType; const pMsg: string; pLevel: Integer);
+begin
+  if pType = mtError then
+    Error:= pMsg;
+end;
+
+procedure Expect(pHolds: Boolean; const pWhat: string);
+begin
+  if pHolds then
+    Exit;
+  Inc(Failures);
+  Writeln('FAILED ', pWhat, ' [client: ', ClientLog.Error, '] [server: ', ServerLog.Error, ']');
+end;
+
+procedure OpenDatabase;
+begin
+  var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+  Link.VendorLib:= ParamStr(1);
+  Connection:= TFDConnection.Create(nil);
+  Connection.LoginPrompt:= False;
+  Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+    'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=Create';
+  Connection.Open;
+  for var Statement: string in TFile.ReadAllText(ParamStr(3)).Split([';']) do
+    if Statement.Trim <> '' then
+      Connection.ExecSQL(Statement);
+  var Work: TStorage:= TStorage.Create;
+  Work.Reads:= TFDTransaction.Create(Connection);
+  Work.Reads.Connection:= Connection;
+  Work.Writes:= TFDTransaction.Create(Connection);
+  Work.Writes.Connection:= Connection;
+  Storage:= Work;
+  ServerLog:= TClientLog.Create;
+  LogRef:= ServerLog;
+  ClientLog:= TClientLog.Create;
+  ClientLogRef:= ClientLog;
+end;
+
+{ the object of a cmdSave request of pTable }
+function Received(const pRow: IMicObject; const pRequest: TBytes; const pTable: string): Boolean;
+begin
+  var Prefix: TBytes:= TEncoding.UTF8.GetBytes('TABLE=' + pTable + '|');
+  Result:= (Length(pRequest) > Length(Prefix)) and CompareMem(@pRequest[0], @Prefix[0], Length(Prefix));
+  if not Result then
+    Exit;
+  var Stream: TABZMemoryStream:= TABZMemoryStream.Create;
+  try
+    Stream.WriteBuffer(pRequest[Length(Prefix)], Length(pRequest) - Length(Prefix));
+    Stream.Position:= 0;
+    Result:= pRow.Reader(Stream);
+  finally
+    Stream.Free;
+  end;
+end;
+
+{ the handler of a server, as it is written by hand }
+function Serve(pCommand: TCommandID; const pRequest: TBytes; out pReply: TBytes): TCommandID;
+begin
+  Result:= rspError;
+  pReply:= nil;
+  if pCommand = cmdNextID then
+  begin
+    var Number: Int64:= RequestedNumber(Storage, TEncoding.UTF8.GetString(pRequest).Substring(Length('GEN=')));
+    SetLength(pReply, SizeOf(Number));
+    Move(Number, pReply[0], SizeOf(Number));
+    Exit(rspData);
+  end;
+  var Before: Int64:= 0;
+  var After: Int64:= 0;
+  var Usual: ImcUSUAL_SEQ:= TmcUSUAL_SEQ.Create(nil);
+  var Steps: ImcID_STEPS:= TmcID_STEPS.Create(nil);
+  if Received(Usual, pRequest, 'USUAL_SEQ') then
+  begin
+    Before:= Usual.ID;
+    var Service: IDataService<ImcUSUAL_SEQ>:= TDataService_USUAL_SEQ_SERVER.Create(Storage, LogRef);
+    if Service.Save(Usual) then
+      Result:= rspOK;
+    After:= Usual.ID;
+  end
+  else if Received(Steps, pRequest, 'ID_STEPS') then
+  begin
+    Before:= Steps.ID;
+    var Service: IDataService<ImcID_STEPS>:= TDataService_ID_STEPS_SERVER.Create(Storage, LogRef);
+    if Service.Save(Steps) then
+      Result:= rspOK;
+    After:= Steps.ID;
+  end;
+  if NewServer and (Result = rspOK) then
+    pReply:= NewKeyReply(Before, After);
+end;
+
+function Rows(const pWhere: string): Integer;
+begin
+  Result:= Connection.ExecSQLScalar('SELECT COUNT(*) FROM USUAL_SEQ WHERE ' + pWhere);
+end;
+
+function NewRow(const pName: string; pID: Int64 = 0): ImcUSUAL_SEQ;
+begin
+  Result:= TmcUSUAL_SEQ.Create(nil);
+  Result.ID:= pID;
+  Result.NAME:= pName;
+  Pipe.Requests:= 0;
+  Pipe.ReplyLength:= 0;
+  ClientLog.Error:= '';
+end;
+
+procedure CheckNewClient(const pClient: IDataService<ImcUSUAL_SEQ>);
+begin
+  NewServer:= True;
+  var Row: ImcUSUAL_SEQ:= NewRow('a');
+  Expect(pClient.Save(Row) and (Row.ID = FIRST_KEY), 'the key of a new row comes back');
+  Expect((Rows('NAME = ''a'' AND ID = 700') = 1) and (Pipe.Requests = 1), 'one row, one request');
+  Expect(not Row.Modified, 'the object is saved');
+  Row.NAME:= 'b';
+  Expect(pClient.Save(Row) and (Row.ID = FIRST_KEY) and (Rows('NAME = ''b'' AND ID = 700') = 1), 'the second Save updates it');
+  Expect(Pipe.ReplyLength = 0, 'and its reply has no payload');
+  Row:= NewRow('own', OWN_KEY);
+  Expect(pClient.Save(Row) and (Row.ID = OWN_KEY) and (Rows('NAME = ''own'' AND ID = 77') = 1) and (Pipe.ReplyLength = 0), 'a key of the client is stored as it is');
+  Row:= NewRow('c');
+  Expect(pClient.Save(Row) and (Row.ID = FIRST_KEY + 1), 'and draws no number');
+  Row:= NewRow('minus', -1);
+  Expect(not pClient.Save(Row) and (Pipe.Requests = 0) and ClientLog.Error.Contains('ID must be > 0, or 0 for a new row'), 'a key below 0 is refused');
+  Row:= NewRow('d', 0);
+  Row.NAME:= StringOfChar('x', 21);
+  Expect(not pClient.Save(Row) and (Row.ID = 0) and (Pipe.Requests = 1), 'a row the database refuses has no key');
+
+  Row:= NewRow('lost');
+  Pipe.ReplyIsLost:= True;
+  Expect(not pClient.Save(Row) and (Row.ID = 0) and Row.Modified, 'the reply is lost');
+  Pipe.ReplyIsLost:= False;
+  Expect((Pipe.Requests = 1) and (Rows('NAME = ''lost''') = 1), 'the row is not sent again');
+
+  NewServer:= False;
+  Row:= NewRow('older');
+  Expect(not pClient.Save(Row) and (Row.ID = 0) and ClientLog.Error.Contains('did not send its key'), 'an older server: a clear message');
+  Expect((Pipe.Requests = 1) and (Rows('NAME = ''older''') = 1), 'its row is there, once');
+  Row:= NewRow('older own', pClient.NextID);
+  Expect((Row.ID > 0) and pClient.Save(Row) and (Rows('NAME = ''older own''') = 1), 'an older server and a key of NextID');
+end;
+
+procedure CheckOldClient(const pClient: IDataService<ImcUSUAL_SEQ>);
+begin
+  for var Server: Boolean in [False, True] do
+  begin
+    NewServer:= Server;
+    var Name: string:= 'server ' + Server.ToInteger.ToString;
+    var Row: ImcUSUAL_SEQ:= NewRow(Name);
+    Expect(not pClient.Save(Row) and (Pipe.Requests = 0) and ClientLog.Error.Contains('ID must be > 0'), 'the key 0 is refused before it is sent');
+    Row:= NewRow(Name, pClient.NextID);
+    Expect((Row.ID > 0) and pClient.Save(Row) and (Pipe.ReplyLength = 0) and (Rows('NAME = ''' + Name + '''') = 1), 'NextID and Save, ' + Name);
+  end;
+end;
+
+procedure CheckInteger;
+begin
+  NewServer:= True;
+  var Client: IDataService<ImcID_STEPS>:= TDataService_ID_STEPS_CLIENT.Create(Pipe, ClientLogRef);
+  var Row: ImcID_STEPS:= TmcID_STEPS.Create(nil);
+  Row.NAME:= 'step';
+  Expect(Client.Save(Row) and (Row.ID = FIRST_STEP), 'an identity column of the type INTEGER');
+  Expect(Connection.ExecSQLScalar('SELECT COUNT(*) FROM ID_STEPS WHERE ID = 100 AND NAME = ''step''') = 1, 'its row');
+end;
+
+begin
+  try
+    OpenDatabase;
+    Pipe:= TPipeClientConnection.Create;
+    Pipe.Serve:= Serve;
+    var Client: IDataService<ImcUSUAL_SEQ>:= TDataService_USUAL_SEQ_CLIENT.Create(Pipe, ClientLogRef);
+    if NEW_CLIENT then
+    begin
+      CheckNewClient(Client);
+      CheckInteger;
+    end
+    else
+      CheckOldClient(Client);
+    Storage:= nil;
+  except
+    on E: Exception do
+      Expect(False, E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(if Failures > 0 then 'NOT OK' else 'ALL OK');
+end.

@@ -1099,6 +1099,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.NoneRecord.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmUnitSet.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmBlocks.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmNewKey.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmUses.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmBase.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmNames.pas"/>

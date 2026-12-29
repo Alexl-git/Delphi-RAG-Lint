@@ -377,6 +377,14 @@ type
     { 2.7 ORMBIN27: the stream form of the run and what the last UpdateRegions did for it }
     FForm: TOrmFormOptions;
     FFormChanges: TArray<string>;
+    { 2.12: --new-key-reply; pText has region CL-NEWKEY; why no client unit may take a key of 0 }
+    FNewKeyWanted: Boolean;
+    FNewKey: Boolean;
+    FNewKeyRefusal: string;
+    procedure SetForm(pValue: TOrmFormOptions);
+    function NewKeyField: TOrmField;
+    function InsertNewKey(const pText: string): string;
+    procedure GenerateCLSectionNEWKEY(pCode: TStrings);
     procedure SetSaveForm(pValue: TOrmSaveForm);
     function SaveFormOf(const pSaveBody: string): TOrmSaveForm;
     function WriteThinUnit(const pText, pTable: string; pOut: TStringList): Boolean;
@@ -1425,7 +1433,9 @@ type
     property GuidProvider: TFunc<TGUID> read FGuidProvider write FGuidProvider;
     /// <summary>2.7 ORMBIN27: the stream form of the run (--stream-form, --base-units). [] writes both forms; the command line
     /// sets the binary form when nothing is named (2.10).</summary>
-    property Form: TOrmFormOptions read FForm write FForm;
+    property Form: TOrmFormOptions read FForm write SetForm;
+    /// <summary>2.12: why UpdateRegions gives no _CLIENT unit the key of the reply although Form has ofoNewKey; '' = it may.</summary>
+    property NewKeyRefusal: string read FNewKeyRefusal write FNewKeyRefusal;
     /// <summary>2.12: the routines of a data service that stand outside the regions and are not those the generator writes now: the key
     /// text and the key parameters of a _CLIENT unit, NextID and the sequence of a _SERVER unit.</summary>
     /// <param name="pFile">Full path of the unit, for the message.</param>
@@ -1477,6 +1487,9 @@ type
     /// <summary>Per region the last UpdateRegions call regenerated with another body: `&lt;id&gt;: &lt;n&gt;`, n = the
     /// lines removed plus the lines added (a longest-common-subsequence line diff of the two bodies).</summary>
     property ChangedRegions: TArray<string> read FChangedRegions;
+    /// <summary>2.12: the property of the one number key column the server draws; '' = the table has none, or two.</summary>
+    /// <returns>The name.</returns>
+    function NewKeyColumn: string;
     /// <summary>1.65 ORMT-A3: why the last UpdateRegions call did not insert the regions 16 / 17 a u unit with an
     /// enumeration column lacks (its region 2 then has no stored False); 1.66 ORMT2-A: also why it did not insert the
     /// regions 18 / 19 (BinWrite / BinRead) a u unit lacks. Empty when they were present or inserted.</summary>
@@ -2022,6 +2035,7 @@ uses
   DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- DOMAIN_NAME exists above the first schema version, which that unit owns
   DRagLint.FieldRepo.OrmNames,
   DRagLint.FieldRepo.OrmBlocks,
+  DRagLint.FieldRepo.OrmNewKey,
   DRagLint.FieldRepo.OrmPublicBase,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
@@ -2053,8 +2067,8 @@ const
   PAD_NAME = 25;
   PAD_TYPE = 10;
   { the ids GenerateRegion knows }
-  REGION_IDS: array [0 .. 28] of string = ('1', '1A', '2', '3', '4', '5', '6', '7', '8', '8A', '9', '9A', '10', '11', '12', '13', '14', '15',
-    'CL-KEY', 'CL-LOAD', 'CL-SAVE', 'CL-DEL', 'CL-NEXTID', '8K', '9K', '16', '17', '18', '19');
+  REGION_IDS: array [0 .. 29] of string = ('1', '1A', '2', '3', '4', '5', '6', '7', '8', '8A', '9', '9A', '10', '11', '12', '13', '14', '15',
+    'CL-KEY', 'CL-LOAD', 'CL-SAVE', 'CL-DEL', 'CL-NEXTID', ORM_NEW_KEY_REGION, '8K', '9K', '16', '17', '18', '19');
   { 1.66 ORMT2-A: the ORM3 unit of TMicBinaryWriter / TMicBinaryReader, which regions 18 / 19 name }
   BIN_STREAM_UNIT = 'uMicBinaryStream';
   { 2.7 ORMBIN27: the units of the names a data service uses in the binary form }
@@ -3386,6 +3400,7 @@ begin
   FHasGenerator:= False;
   FGenName:= '';
   FIdentityField:= nil;
+  FNewKey:= False;
   FLoadedTable:= pTableName;
   FExactNames:= GetRepoMeta(FRepo, REPO_META_SCHEMA_FACTS_VERSION) <> '';
   if not FDomainBindsSet then
@@ -4679,6 +4694,12 @@ begin
     begin
       Cond:= Format('%s%s <= 0', [pRef, FieldN]);
       Msg:= FieldN + ' must be > 0';
+      { 2.12: the server draws the key of a new row }
+      if FNewKey and (pMethod = 'Save') and (CurField = NewKeyField) then
+      begin
+        Cond:= Format('%s%s < 0', [pRef, FieldN]);
+        Msg:= Msg + ', or 0 for a new row';
+      end;
     end
     else if MatchText(AsType, ['asstring', 'aswidestring']) then
     begin
@@ -4716,6 +4737,67 @@ procedure TOrmGenerator.GenerateCLSectionSAVE(SectionCode: TStringList; const Ta
 begin
   EmitClientKeyChecks(SectionCode, OrmIdentifier(TableName0), 'Save', 'Obj.');
 end; // procedure
+
+function TOrmGenerator.NewKeyField: TOrmField;
+begin
+  Result:= nil;
+  for var I: Integer:= 0 to FKeyFields.Count - 1 do
+  begin
+    var Field: TOrmField:= LocateField(FKeyFields[I]);
+    if (FKeyGens[I] = '') and not Field.Identity then
+      Continue;
+    { two drawn keys: the reply has room for one }
+    if Assigned(Result) or not MatchText(Field.VAR_TYPE, ['Integer', 'SmallInt', 'Int64']) then
+      Exit(nil);
+    Result:= Field;
+  end;
+end;
+
+{ 2.12: a unit whose table has no drawn key any more keeps the region, empty }
+procedure TOrmGenerator.GenerateCLSectionNEWKEY(pCode: TStrings);
+begin
+  var Field: TOrmField:= NewKeyField;
+  if Field = nil then
+    Exit;
+  var Name: string:= Field.GetCurrentFieldName;
+  var Value: string:= if FThin then 'pKey' else 'NewKey';
+  if not SameText(Field.VAR_TYPE, 'Int64') then
+    Value:= Format('%s(%s)', [Field.VAR_TYPE, Value]);
+  if FThin then
+  begin
+    pCode.Add(Format('  Obj.%s:= %s;', [Name, Value]));
+    Exit;
+  end;
+  pCode.Add('  { a new row: the answer is its key, an Int64 like that of cmdNextID }');
+  pCode.Add(Format('  if Obj.%s = 0 then', [Name]));
+  pCode.Add('  begin');
+  pCode.Add('    var NewKey: Int64:= 0;');
+  pCode.Add('    if Length(RspPayload) = SizeOf(NewKey) then');
+  pCode.Add('      Move(RspPayload[0], NewKey, SizeOf(NewKey));');
+  pCode.Add('    if NewKey <= 0 then');
+  pCode.Add('    begin');
+  pCode.Add(Format('      Log(mtError, ''%s.Save: the row is stored, but the server did not send its key (it is older than this client); do not save it again'');',
+    [OrmIdentifier(FLoadedTable)]));
+  pCode.Add('      Exit;');
+  pCode.Add('    end;');
+  pCode.Add(Format('    Obj.%s:= %s;', [Name, Value]));
+  pCode.Add('  end;');
+end;
+
+{ 2.12: pText with the places for the key of the reply when the run wants them, the unit is a _CLIENT unit and the server draws its key.
+  A unit that cannot take them stays as it is and FStreamNotes says why }
+function TOrmGenerator.InsertNewKey(const pText: string): string;
+begin
+  Result:= pText;
+  if not FNewKeyWanted or (NewKeyField = nil) or not TRegEx.IsMatch(CodeOnly(pText), '(?i)\bTDataService_\w+_CLIENT\s*=\s*class\b') or
+    TRegEx.IsMatch(pText, '(?i)\{\$REGION\s+''(?:DB-RAD|DLFR)\s+' + ORM_NEW_KEY_REGION + '\b') then
+    Exit;
+  var Problem: string:= FNewKeyRefusal;
+  if Problem = '' then
+    Problem:= if FThin then OrmAddNewKeyMethods(pText, Result) else OrmAddNewKeyRegion(pText, Result);
+  if Problem <> '' then
+    FStreamNotes:= FStreamNotes + ['REFUSED --new-key-reply, Save still needs a key: ' + Problem];
+end;
 
 procedure TOrmGenerator.GenerateCLSectionDEL(SectionCode: TStringList; const TableName0: string);
 begin
@@ -6735,6 +6817,8 @@ begin
     GenerateCLSectionDEL(pCode, FLoadedTable)
   else if pRegionId = 'CL-NEXTID' then
     GenerateCLSectionNEXTID(pCode, FLoadedTable, NumberSource <> '', NumberSource)
+  else if pRegionId = ORM_NEW_KEY_REGION then
+    GenerateCLSectionNEWKEY(pCode)
   else if pRegionId = '8K' then
     GenerateSection8K(pCode)
   else if pRegionId = '9K' then
@@ -7353,6 +7437,19 @@ begin
   end;
 end;
 
+{ ofoNewKey is no stream form: the rest of the generator asks whether FForm is empty }
+procedure TOrmGenerator.SetForm(pValue: TOrmFormOptions);
+begin
+  FNewKeyWanted:= ofoNewKey in pValue;
+  FForm:= pValue - [ofoNewKey];
+end;
+
+function TOrmGenerator.NewKeyColumn: string;
+begin
+  var Field: TOrmField:= NewKeyField;
+  Result:= if Assigned(Field) then Field.GetCurrentFieldName else '';
+end;
+
 procedure TOrmGenerator.SetSaveForm(pValue: TOrmSaveForm);
 begin
   FKeepSaveForm:= pValue = osfKept;
@@ -7434,6 +7531,9 @@ var
       2.9: up to 2.8 regions 4 .. 7 compared with nil and left the type of a local variable out }
     for var Older: string in [pShort, OrmTextOf210(pShort), OrmWithBlocks(pShort)] do
       Generated:= Generated + [Older, Older.Replace('&', '').Replace('"', ''), OldNilForm(Older)];
+    { 2.12: the check in front of --new-key-reply }
+    if (pId = 'CL-SAVE') and FNewKey then
+      Generated:= Generated + [pShort.Replace(' < 0 then', ' <= 0 then').Replace(', or 0 for a new row', '')];
     { 2.12: up to 2.10 the key text of a Byte or an enumeration was '%s', which fails for a number }
     if pId = 'CL-KEY' then
       Generated:= Generated + [OldKeyText(pShort)];
@@ -7486,7 +7586,13 @@ begin
     if Note <> '' then
       FStreamNotes:= FStreamNotes + [Note];
   end;
+  var WithNewKey: string:= InsertNewKey(Text);
+  var NewKeyAdded: Boolean:= WithNewKey <> Text;
+  Text:= WithNewKey;
   Regions:= TrustedRegions(Text);
+  FNewKey:= False;
+  for Region in Regions do
+    FNewKey:= FNewKey or (Region.Id = ORM_NEW_KEY_REGION);
   if FKeepSaveForm then
     for Region in Regions do
       if Region.Id = '9' then
@@ -7537,8 +7643,22 @@ begin
     pRegionCount:= Length(Regions);
     Result:= SB.Append(Copy(Text, Kept, MaxInt)).ToString;
     FFormChanges:= nil;
+    { hand code in the check of the key: the reply alone would be of no use }
+    if NewKeyAdded and MatchText('CL-SAVE', FKeptEdited) then
+    begin
+      FNewKeyWanted:= False;
+      try
+        Result:= UpdateRegions(pText, pTableName, pIsInterface, pRegionCount);
+      finally
+        FNewKeyWanted:= True;
+      end;
+      FStreamNotes:= FStreamNotes + ['REFUSED --new-key-reply, Save still needs a key: region CL-SAVE is kept'];
+      Exit;
+    end;
     if FForm <> [] then
       ApplyForm(Result);
+    if NewKeyAdded then
+      FFormChanges:= FFormChanges + ['Save takes the key 0 of a new row and puts the key of the reply into the object'];
     { v159 ORMGEN2 S6: with the index, the uses clauses follow what the unit names }
     FUsesChanges:= nil;
     var Map: TOrmUnitMap:= UnitMap;
@@ -7797,6 +7917,8 @@ var
   RunIdents, RepoIdents: TArray<string>;
   { 2.10: the row class unit of table T, which says in which stream form its units are }
   ClassText: string;
+  { 2.12: uMicClientDataService, for --new-key-reply }
+  KeyBase: TOrmNewKeyBase;
 
   function StreamHelperNeeded(pPlan: TList<TOrmFileChange>): Boolean;
   var
@@ -7832,6 +7954,19 @@ var
     end;
   end;
 
+  function FinalText(const pFile: string): string; forward;
+
+  { 2.12: why the client unit pText may not send a key of 0; '' = it may }
+  function NewKeyProblem(const pText: string): string;
+  begin
+    Result:= '';
+    var ServerUnit: string:= if pServerDir = '' then '' else TPath.Combine(pServerDir, ORM_PAS_PREFIX + Ident + '_SERVER' + ORM_FILE_EXT);
+    if (ServerUnit <> '') and TFile.Exists(ServerUnit) and not OrmServerDrawsKey(FinalText(ServerUnit), Gen.NewKeyColumn) then
+      Exit('Save of ' + ServerUnit + ' draws no number');
+    if TRegEx.IsMatch(pText, '(?i)\bclass\s*\(\s*' + ORM_CLIENT_BASE_CLASS + '\s*<') then
+      Result:= KeyBase.Problem;
+  end;
+
   procedure One(const pFile: string; pIsInterface: Boolean);
   var
     Before : string; { the text of the file; OldL is the same with CRLF ends }
@@ -7853,6 +7988,8 @@ var
     SetFiles:= SetFiles + [pFile];
     AllFiles:= AllFiles + [pFile];
     Gen.Form:= OrmKeptForm(ClassText, OldL, pForm);
+    if (ofoNewKey in pForm) and (Gen.NewKeyColumn <> '') then
+      Gen.NewKeyRefusal:= NewKeyProblem(OldL);
     Refusal:= EarlyRefusal(OldL);
     if Refusal <> '' then
       pSkipped.Add(pFile + ': ' + Refusal);
@@ -8009,6 +8146,43 @@ var
       pSkipped);
   end;
 
+  { 2.12: the client units on uMicClientDataService override methods the base unit needs then }
+  procedure NewKeyBase;
+  const
+    PAT_USES = '(?i)\bprocedure\s+TakeNewKey\b[^;]*;[^;]*;\s*override\b';
+  begin
+    if KeyBase.NewText = '' then
+      Exit;
+    var Used: Boolean:= False;
+    var At: Integer:= -1;
+    for var I: Integer:= 0 to L.Count - 1 do
+    begin
+      Used:= Used or TRegEx.IsMatch(L[I].NewText, PAT_USES);
+      if SameText(ExpandFileName(L[I].FileName), ExpandFileName(KeyBase.FileName)) then
+        At:= I;
+    end;
+    if not Used then
+      Exit;
+    { the run may have a change of the stream form for it }
+    var Change: TOrmFileChange;
+    var Old: string:= ReadUnitText(KeyBase.FileName);
+    if At >= 0 then
+      Change:= L[At]
+    else
+      Change:= ChangeOf(KeyBase.FileName, Old, Old, {pExists=}True);
+    var NewText: string;
+    var Problem: string:= OrmAddNewKeyBase(OrmTextToPlan(Change.NewText), NewText);
+    if Problem <> '' then
+      raise EOrmGenError.CreateFmt('%s: %s; nothing was written', [KeyBase.FileName, Problem]);
+    Change.NewText:= OrmWithOwnLineEnds(Old, NewText);
+    Change.Kind:= ockChanged;
+    Change.FormChanges:= Change.FormChanges + ['SaveKeyError and TakeNewKey, which the client units override'];
+    if At >= 0 then
+      L[At]:= Change
+    else
+      L.Add(Change);
+  end;
+
   { 2.7 ORMBIN27: uMicClientDataService and uMicServerDataService have no region; only the stream code and MStreams change }
   procedure SharedBase(const pUnit, pDir: string);
   var
@@ -8049,6 +8223,14 @@ begin
     if ofoKeepOld not in pForm then
       CheckOrmFormBase([pCodeDir, pServerDir, pClientDir], pForm, pResolver);
     Gen.DomainBinds:= MergeDomainBinds(LoadDomainBinds(pRepo), pDomainBinds);
+    if ofoNewKey in pForm then
+    begin
+      KeyBase:= OrmNewKeyBase(ORM_CLIENT_BASE_UNIT, [pClientDir, pCodeDir], pResolver);
+      if not KeyBase.Found then
+        KeyBase.Problem:= ORM_CLIENT_BASE_UNIT + ORM_FILE_EXT + ' is not in the folders of this run';
+      if pServerDir = '' then
+        pSkipped.Add('--new-key-reply: the server units were not checked, name their folder with --server-dir. Save there has to draw the key of a new row');
+    end;
     for T in CheckedTables(Gen, pTables) do
     begin
       Gen.LoadTable(T);
@@ -8097,6 +8279,7 @@ begin
       SharedBase(ORM_CLIENT_BASE_UNIT, pClientDir);
       SharedBase(ORM_SERVER_BASE_UNIT, pServerDir);
     end;
+    NewKeyBase;
     if [ofoBinaryObjects, ofoKeepOld] * pForm = [ofoBinaryObjects] then
       for var Dir: string in [pCodeDir, pServerDir, pClientDir] do
         pSkipped.AddStrings(OrmStreamCallers(Dir, AllTables, AllFiles));
