@@ -66,6 +66,7 @@
 	.H-LIST.2
 	.H-LIST.3
 	.H-MOD.1
+	.H-MOD.10
 	.H-MOD.2
 	.H-MOD.3
 	.H-MOD.4

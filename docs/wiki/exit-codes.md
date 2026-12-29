@@ -11,6 +11,18 @@ error[unknown-flag]: unknown option --db for font-report
 options of font-report: --project, --root, --places, --json, --html, --output
 ```
 
+`10` can come from every command but `--version` and `--help` (2.12): a DLL of the program itself (`tree-sitter.dll`,
+`tree-sitter-delphi13.dll`, `tree-sitter-dfm.dll`, `sqlite3.dll`) is missing, damaged, from another version or for the
+other bitness. The message is on stderr and names the file, stdout is empty, and Windows shows no box:
+
+```
+ERROR: drag-lint cannot work: tree-sitter-delphi13.dll is damaged: it is no working DLL.
+  File: C:\drag-lint\tree-sitter-delphi13.dll
+  The program and its DLLs belong together: install or unpack drag-lint again.
+```
+
+`lsp` and `serve` end in the same way; the RAD Studio plugin shows the message in its status bar.
+
 | verb | found | nothing found | `--db` not there | no `--db`, none resolves | wrong usage |
 |---|---|---|---|---|---|
 | `query --name` | 0 | 1 | 2 | 2 | 2 |

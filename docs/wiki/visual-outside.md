@@ -29,7 +29,8 @@ show the rest: the parent does not grow along that axis, or the control is tied 
   With `AutoSize` the stored size counts too: a text that is wider only with the font of this computer is not reported.
 * Another graphic control (an icon, for example) is reported only when it lies wholly outside, because what it draws is not known.
 * One pixel is not reported. The size of a tab sheet comes from the `DesignSize` that Delphi stores for it or for another page of the same page control. Without one it is
-  calculated from the page control and the height of its tabs, as measured on drawn page controls.
+  calculated from the page control and the height of its tabs, as measured on drawn page controls. Since 2.12 also when the tabs need several rows (`MultiLine`): the rows are counted as
+  Windows breaks them, for tabs, buttons and flat buttons on every side.
 * A control of an ancestor form or a frame is reported there, and in the heir when the heir moves it.
 * A frame that a form makes smaller than its content gives one finding, at the frame: its controls fit in the file of the frame and end outside it here.
 

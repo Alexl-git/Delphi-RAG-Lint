@@ -57,9 +57,9 @@ type
     /// <summary>A finding stands on the line that opens the object in the form file.</summary>
     [Test]
     procedure LineOfTheObject;
-    /// <summary>The three rules are OFF and of the category visual.</summary>
+    /// <summary>dfm-label-overlap is ON since 2.12, the two others are OFF; all three are of the category visual.</summary>
     [Test]
-    procedure OffAndVisual;
+    procedure DefaultsAndVisual;
   end;
 
 implementation
@@ -183,11 +183,11 @@ begin
   Assert.IsTrue(Checked > 0, 'findings were compared');
 end;
 
-procedure TDLTV300VisualOverlapTest.OffAndVisual;
+procedure TDLTV300VisualOverlapTest.DefaultsAndVisual;
 begin
   var Plain:= LintAll('');
   for var Rule in ALL_RULES do
-    Assert.AreEqual('', Reported(Plain, Rule));
+    Assert.AreEqual(Rule = RULE_LABEL, Reported(Plain, Rule) <> '', Rule);
   var Doc:= TJSONObject.ParseJSONValue(TDLEngine.Run(['rules', '--json', '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut);
   try
     var Rows: TJSONArray:= if Doc is TJSONArray then TJSONArray(Doc) else (Doc as TJSONObject).GetValue<TJSONArray>('rules');

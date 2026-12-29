@@ -82,7 +82,7 @@ end;
 /// <returns>Whether a finding is about that local.</returns>
 function Names(const pMsgs, pLocal: string): Boolean;
 begin
-  Result:= pMsgs.Contains('"' + pLocal + '"');
+  Result:= pMsgs.ToLower.Contains('"' + pLocal + '"');
 end;
 
 procedure TDLTV169Read169UbaTest.SetupFixture;

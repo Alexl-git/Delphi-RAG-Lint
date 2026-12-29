@@ -223,7 +223,7 @@ autotest__run_indexed_receiver_member_refs	uIdxLib: System.Character via S[First
 autotest__run_installed_layout_sqlite	with sqlite3.dll: info reports FTS5=True	TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck	exe	check-for-check
 autotest__run_installed_layout_sqlite	with sqlite3.dll: index exits 0	TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck	exe	check-for-check
 autotest__run_installed_layout_sqlite	with sqlite3.dll: query finds the indexed symbol	TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck	exe	check-for-check
-autotest__run_installed_layout_sqlite	CONTROL without sqlite3.dll: info reports FTS5=False	TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck	exe	check-for-check
+autotest__run_installed_layout_sqlite	CONTROL without sqlite3.dll: info names the missing file	TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck	exe	check-for-check
 autotest__run_installed_layout_sqlite	CONTROL without sqlite3.dll: index fails	TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck	exe	check-for-check
 autotest__run_installed_layout_v2_guard	S1 WorkDir accepted as scratch	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check
 autotest__run_installed_layout_v2_guard	S2 positive control: the real APPDATA is refused	TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck	exe	check-for-check

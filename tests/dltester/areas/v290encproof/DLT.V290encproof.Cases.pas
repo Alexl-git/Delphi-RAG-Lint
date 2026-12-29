@@ -289,6 +289,8 @@ begin
     ['register-project|{D}\Demo.dproj|--manifest|{D}\m.json|--apply'])];
   Add('lint-all --fix', Demo, 'lint-all/--fix/--library-db/none' + WRITE);
   Add('lint-all --fix --project', Demo, 'lint-all/--fix/--project/{D}\Demo.dproj/--library-db/none' + WRITE);
+  Add('lint-project --fix', Demo, 'lint-project/--fix/--project/{D}\Demo.dproj/--library-db/none' + WRITE);
+  Add('check-ast --fix', FilesOf(['TrapU.pas', TRAP_PAS.Replace('{w}', '')]), 'check-ast/{D}\TrapU.pas/--fix/--fix-rule/length-zero-compare/--library-db/none' + UNGATED + WRITE);
   { the distance of the names is the number of extra bytes of 1, 2 or 5 words: a wrong column falls on a neighbour that looks right }
   for var Words: string in TArray<string>.Create('Qzqjx', 'Qzqjx Qzqjx', 'Qzqjx Qzqjx Qzqjx Qzqjx Qzqjx') do
   begin

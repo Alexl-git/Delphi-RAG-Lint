@@ -100,7 +100,7 @@ begin
     Exit;
   end;
   case IdeMessageDlg(Format('Fix %s on line %d with drag-lint?', [Rule, Line0 + 1]) + sLineBreak + sLineBreak +
-                  'Yes = apply now (the engine keeps a backup copy)' + sLineBreak +
+                  'Yes = apply now (a build checks the change; without a build a .bak copy is kept)' + sLineBreak +
                   'No  = preview only (nothing is changed)', mtConfirmation, [mbYes, mbNo, mbCancel], 0) of
     mrYes: Apply:= True;
     mrNo : Apply:= False;

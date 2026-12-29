@@ -8,3 +8,6 @@ uses-global-census -- as global-only-uses-edge: the count leaves out a name with
 waitfor-synchronize-deadlock -- when main-thread-deadlock is on too, that rule reports the wait of the main thread; one place, one finding
 comment-names-missing-member -- a comment may name a type of any unit, used or not, so a type of that name in the project keeps the question open
 enum-read-inside-with -- the example needs a type that no index knows (TStrings); the bystander declares one, and then the index binds the name to the property as the compiler does
+font-too-small-to-read -- another example declares a TLabel of its own, no control; the unit of the form uses nothing, so nothing says which of the two the form means
+font-size-not-in-font -- another example declares a TLabel of its own, no control; the unit of the form uses nothing, so nothing says which of the two the form means
+font-not-made-for-size -- another example declares a TLabel of its own, no control; the unit of the form uses nothing, so nothing says which of the two the form means

@@ -38,8 +38,9 @@ type
   /// ofoBinaryServices: the data services send the binary form and take their helpers from uMicFieldHelpers. ofoPublicBase: the
   /// public base units are written when absent, and the services need no Spring4D. ofoKeepOld: neither the run nor the repository
   /// names a form, so update-orm leaves each existing unit in the form it has. ofoBeginEnd: one statement behind then, else and do
-  /// stands between begin and end (2.11).</summary>
-  TOrmFormOption = (ofoBinaryObjects, ofoBinaryServices, ofoPublicBase, ofoKeepOld, ofoBeginEnd);
+  /// stands between begin and end (2.11). ofoNewKey: Save of a _CLIENT unit takes the key 0 of a new row and gets the key from the reply
+  /// (2.12).</summary>
+  TOrmFormOption = (ofoBinaryObjects, ofoBinaryServices, ofoPublicBase, ofoKeepOld, ofoBeginEnd, ofoNewKey);
   /// <summary>The options of one run; [] = the output of 2.6.</summary>
   TOrmFormOptions = set of TOrmFormOption;
 
@@ -235,7 +236,7 @@ begin
   end;
   OldService:= not TRegEx.IsMatch(CodeOnly(pUnitText), '(?i)\b(?:msfBinary|' + ORM_FIELD_HELPER_UNIT + ')\b') and
     (OldObject or OrmHoldsOldForm(pUnitText));
-  Result:= pForm * [ofoBeginEnd];
+  Result:= pForm * [ofoBeginEnd, ofoNewKey];
   if not OldObject then
     Include(Result, ofoBinaryObjects);
   if not OldService then

@@ -98,7 +98,7 @@ type
   end;
 
 const
-  SELF_PARSING: array[0..29] of TSelfParsing = (
+  SELF_PARSING: array[0..31] of TSelfParsing = (
     (Verb: 'routine-history'; Rel: 'src\cli\DRagLint.CLI.RoutineHistory.pas'; ConstName: 'ROUTINE_HISTORY_FLAG_NAMES'; TypeName: 'TRoutineHistoryFlag'; MinCount: 7),
     (Verb: 'ask'; Rel: 'src\charts\DRagLint.Charts.AskVerb.pas'; ConstName: 'FLAG_NAMES'; TypeName: 'TAskFlag'; MinCount: 20),
     (Verb: 'protocol'; Rel: 'src\core\DRagLint.Core.ProtocolReg.pas'; ConstName: 'PROTOCOL_FLAG_NAMES'; TypeName: 'TProtocolFlag'; MinCount: 4),
@@ -112,6 +112,8 @@ const
     (Verb: 'font-report'; Rel: 'src\cli\DRagLint.CLI.FontReport.pas'; ConstName: 'FONT_REPORT_FLAG_NAMES'; TypeName: 'TFontReportFlag'; MinCount: 6),
     (Verb: 'codemap'; Rel: 'src\cli\DRagLint.CLI.CodeMap.pas'; ConstName: 'CODE_MAP_FLAG_NAMES'; TypeName: 'TCodeMapFlag'; MinCount: 10),
     (Verb: 'form-check'; Rel: 'src\cli\DRagLint.CLI.FormCheck.pas'; ConstName: 'FORM_CHECK_FLAG_NAMES'; TypeName: 'TFormCheckFlag'; MinCount: 6),
+    (Verb: 'format-method'; Rel: 'src\cli\DRagLint.CLI.FormatMethod.pas'; ConstName: 'FORMAT_METHOD_FLAG_NAMES'; TypeName: 'TFormatMethodFlag'; MinCount: 12),
+    (Verb: 'undo-change'; Rel: 'src\cli\DRagLint.CLI.UndoChange.pas'; ConstName: 'UNDO_CHANGE_FLAG_NAMES'; TypeName: 'TUndoChangeFlag'; MinCount: 4),
     (Verb: 'form-colours'; Rel: 'src\cli\DRagLint.CLI.FormColours.pas'; ConstName: 'FORM_COLOURS_FLAG_NAMES'; TypeName: 'TFormColoursFlag'; MinCount: 11),
     (Verb: 'form-realign'; Rel: 'src\cli\DRagLint.CLI.FormRealign.pas'; ConstName: 'FORM_REALIGN_FLAG_NAMES'; TypeName: 'TFormRealignFlag'; MinCount: 11),
     (Verb: 'font-replace'; Rel: 'src\cli\DRagLint.CLI.FontReplace.pas'; ConstName: 'FONT_REPLACE_FLAG_NAMES'; TypeName: 'TFontReplaceFlag'; MinCount: 12),
@@ -158,17 +160,17 @@ function RepoVerbFlagExempt: TArray<TRepoExempt>;
 begin
   SetLength(Result, REPO_EXEMPT_VERBS);
   Result[0].Verb:= 'gen-orm';
-  Result[0].Flags:= ['--legacy-exit-codes', '--client-dir', '--fix-callers', '--include-edited', '--overwrite-edited', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
+  Result[0].Flags:= ['--new-key-reply', '--legacy-exit-codes', '--client-dir', '--fix-callers', '--include-edited', '--overwrite-edited', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
   Result[1].Verb:= 'gen-dataservice';
   Result[1].Flags:= ['--legacy-exit-codes', '--fix-callers', '--include-edited', '--overwrite-edited', '--tests-dir'];
   Result[2].Verb:= 'update-orm';
   Result[2].Flags:= ['--fix-callers', '--include-edited', '--tests-dir'];
   Result[3].Verb:= 'upgrade-orm-headers';
-  Result[3].Flags:= ['--legacy-exit-codes', '--client-dir', '--include-edited', '--library-db', '--overwrite-edited', '--save', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
+  Result[3].Flags:= ['--new-key-reply', '--legacy-exit-codes', '--client-dir', '--include-edited', '--library-db', '--overwrite-edited', '--save', '--save-form', '--server-dir', '--tests-dir', '--timestamp-bind'];
   Result[4].Verb:= 'adopt-regions';
-  Result[4].Flags:= ['--legacy-exit-codes', '--db', '--fix-callers', '--library-db', '--overwrite-edited', '--save', '--save-form', '--tests-dir', '--timestamp-bind'];
+  Result[4].Flags:= ['--new-key-reply', '--legacy-exit-codes', '--db', '--fix-callers', '--library-db', '--overwrite-edited', '--save', '--save-form', '--tests-dir', '--timestamp-bind'];
   Result[5].Verb:= 'gen-orm-tests';
-  Result[5].Flags:= ['--legacy-exit-codes', '--client-dir', '--code-dir', '--db', '--fix-callers', '--include-edited', '--library-db', '--no-manifest',
+  Result[5].Flags:= ['--new-key-reply', '--legacy-exit-codes', '--client-dir', '--code-dir', '--db', '--fix-callers', '--include-edited', '--library-db', '--no-manifest',
     '--overwrite-edited', '--run-dir', '--save', '--save-form', '--server-dir', '--timestamp-bind'];
 end;
 

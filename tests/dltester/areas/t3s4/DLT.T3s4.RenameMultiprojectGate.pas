@@ -106,7 +106,7 @@ begin
     var Lib: string:= TT3s4.MakeLib(Fx);
     var Base: TArray<string>:= ['rename', '--kind', 'symbol', '--name', 'uShared.TShared.Compute', '--to', 'Tally'];
     var P: string:= NewLab(Fx, 'c1', ['  Result:= S.Compute;'], False, False);
-    var O: TDLProcResult:= TT3s4.Eng(Fx, Base + ['--db', P + '\A.sqlite', '--library-db', Lib, '--project', P + '\A\A.dproj', '--build-timeout', '600', '--apply', '--no-backup']);
+    var O: TDLProcResult:= TT3s4.Eng(Fx, Base + ['--db', P + '\A.sqlite', '--library-db', Lib, '--project', P + '\A\A.dproj', '--build-timeout', '600', '--build-in-project', '--apply', '--no-backup']);
     FRec.Add('c1 apply: exit 0', O.ExitCode = 0, O.Both);
     FRec.Add('c1 the unit, A''s caller AND B''s caller are renamed', TT3s4.Txt(P + '\shared\uShared.pas').Contains('TShared.Tally') and TT3s4.Txt(P + '\A\uA.pas').Contains('S.Tally') and TT3s4.Txt(P + '\B\uB.pas').Contains('S.Tally'), TT3s4.Txt(P + '\B\uB.pas'));
     FRec.Add('c1 the gate says it built both projects', C4Rx(O.Both, '2 project\(s\)') and C4Rx(O.Both, 'B\.dproj'), O.Both);

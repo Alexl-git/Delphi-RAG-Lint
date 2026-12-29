@@ -21,6 +21,105 @@
       "usage": "drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--quiet] [--output <f>]",
       "flags": [
         {
+          "name": "--apply",
+          "summary": "write the change (with --fix); without it the command prints what it would do and touches nothing."
+        },
+        {
+          "name": "--baseline",
+          "arg": "<file.json>",
+          "summary": "leave out the findings this file holds; only new ones are reported."
+        },
+        {
+          "name": "--compile-gate",
+          "summary": "with --fix: compile the project after the edit and take the edit back when it breaks the build."
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>",
+          "summary": "the index of the other side (client or server, tests or main code), asked whether a symbol is used there."
+        },
+        {
+          "name": "--diff",
+          "summary": "with --fix: print the edits as a unified diff; nothing is written."
+        },
+        {
+          "name": "--disable",
+          "arg": "<id,id>",
+          "summary": "comma list of rule ids switched off for this run."
+        },
+        {
+          "name": "--fail-on",
+          "arg": "<level>",
+          "summary": "exit nonzero only for a finding of at least error, warning, info or hint; none: always 0."
+        },
+        {
+          "name": "--fix",
+          "summary": "apply the fixes a rule can compute itself; with --apply they are written."
+        },
+        {
+          "name": "--fix-line",
+          "arg": "<L>",
+          "summary": "line number of the finding to fix (with --fix-rule)."
+        },
+        {
+          "name": "--fix-naming",
+          "summary": "accepted and ignored since 1.37.0: --fix does the renames."
+        },
+        {
+          "name": "--fix-rule",
+          "arg": "<id>",
+          "summary": "the id of the rule whose finding is fixed (with --fix-line)."
+        },
+        {
+          "name": "--labels",
+          "summary": "print the label of the rule (the short text) in front of each message."
+        },
+        {
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
+        },
+        {
+          "name": "--no-compile-gate",
+          "summary": "with --fix: skip that compile check; the result is then unverified."
+        },
+        {
+          "name": "--no-seealso",
+          "summary": "managed doc comments without the seealso lines."
+        },
+        {
+          "name": "--notices-file",
+          "arg": "<path>",
+          "summary": "write the run notices as a JSON array of rows with kind notice, even when empty."
+        },
+        {
+          "name": "--notices-in-findings",
+          "summary": "put the notice rows back into the --json findings array, as 2.3 did."
+        },
+        {
+          "name": "--seealso",
+          "summary": "accepted and does nothing: seealso lines are the default."
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>",
+          "summary": "the real path of the file when the text being linted is a temporary copy."
+        },
+        {
+          "name": "--taint-profile",
+          "arg": "strict|desktop",
+          "summary": "the taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names."
+        },
+        {
+          "name": "--write-baseline",
+          "arg": "<file.json>",
+          "summary": "record the findings of this run as the baseline and exit 0."
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>",
+          "summary": "another project index, repeatable, asked for uses of a shared unit; none asks no other."
+        },
+        {
           "name": "--db",
           "arg": "<file.sqlite>",
           "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."

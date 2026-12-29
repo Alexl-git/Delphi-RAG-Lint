@@ -18,6 +18,9 @@ const
   /// <summary>The Parameters line of Tools > Configure Tools. Tried in Delphi 5 on 2026-12-28. No quotes: Delphi 5 does not replace a
   /// macro that stands in them.</summary>
   TOOLS_MENU_PARAMETERS = '--file $EDNAME --line $ROW --column $COL';
+  /// <summary>The Parameters line that shows the method at the cursor before and after formatting. $SAVE writes the file of the editor to
+  /// disk first: the console reads the disk.</summary>
+  TOOLS_MENU_FORMAT_PARAMETERS = '$SAVE --format-method ' + TOOLS_MENU_PARAMETERS;
 
 type
   /// <summary>One request.</summary>
@@ -32,6 +35,8 @@ type
     Column: Integer;
     /// <summary>The word at the cursor; '' = none.</summary>
     Word: string;
+    /// <summary>Whether the method at the place is shown before and after formatting.</summary>
+    Format: Boolean;
     /// <summary>A drag-lint command to show; '' = none.</summary>
     Show: string;
     /// <summary>The whole command line as it arrived, when its --file names no existing file; '' else.</summary>
@@ -106,6 +111,7 @@ const
   SWITCH_COLUMN = '--column';
   SWITCH_WORD = '--word';
   SWITCH_SHOW = '--show';
+  SWITCH_FORMAT = '--format-method';
   { only in the message between two consoles; the command line gate refuses them }
   SWITCH_RECEIVED = '--received';
   SWITCH_NOTICE = '--notice';
@@ -167,6 +173,7 @@ var
   Value: string;
 begin
   Result := Default(TDLRequest);
+  Result.Format := MatchText(SWITCH_FORMAT, pParams);
   for I := 1 to High(pParams) do
   begin
     Value := pParams[I];
@@ -226,9 +233,10 @@ end;
 
 function PackRequest(const pRequest: TDLRequest): string;
 begin
+  Result := if pRequest.Format then #0 + SWITCH_FORMAT else '';
   Result := string.Join(#0, [SWITCH_PROJECT, pRequest.Project, SWITCH_FILE, pRequest.FileName, SWITCH_LINE, pRequest.Line.ToString,
     SWITCH_COLUMN, pRequest.Column.ToString, SWITCH_WORD, pRequest.Word, SWITCH_SHOW, pRequest.Show,
-    SWITCH_RECEIVED, pRequest.Received, SWITCH_NOTICE, pRequest.Notice]);
+    SWITCH_RECEIVED, pRequest.Received, SWITCH_NOTICE, pRequest.Notice]) + Result;
 end;
 
 function UnpackRequest(const pData: TCopyDataStruct; out pRequest: TDLRequest): Boolean;

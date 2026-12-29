@@ -24,12 +24,16 @@ verb:extract-superclass	case	extract-superclass; extract-superclass --base-unit
 verb:find-unit	case	find-unit
 verb:font-replace	case	font-replace
 verb:form-colours	case	form-colours; form-colours --undo
+verb:format-method	case	format-method; undo-change
+verb:undo-change	case	undo-change
 verb:form-realign	case	form-realign; form-realign --undo
 verb:format	case	format
 verb:index	no-source	writes the index database
 verb:init	no-source	writes settings, the manifest and an index
 verb:lazy-init	case	lazy-init
 verb:lint	case	fix:length-zero-compare/basic
+verb:check-ast	case	check-ast --fix
+verb:lint-project	case	lint-project --fix
 verb:lint-all	case	lint-all --fix; lint-all --fix --project
 verb:manifest migrate	no-source	moves the manifest file
 verb:mcp-config	no-source	writes the settings of editors

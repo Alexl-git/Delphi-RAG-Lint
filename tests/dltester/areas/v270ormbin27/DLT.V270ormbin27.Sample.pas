@@ -149,8 +149,8 @@ begin
     Assert.IsFalse(FileName.ToUpper.Contains('_CLIENT') or FileName.EndsWith('.dpk'), FileName);
     Inc(Count);
   end;
-  { 2 tables x 3 units, 9 public base units (2.11: uMicColumnValues), the service base unit }
-  Assert.AreEqual(16, Count);
+  { 2 tables x 3 units, 10 public base units (2.11: uMicColumnValues, 2.12: uMicNextNumber), the service base unit }
+  Assert.AreEqual(17, Count);
 end;
 
 procedure TDLV270OrmBinSample.SecondRunChangesNothing;

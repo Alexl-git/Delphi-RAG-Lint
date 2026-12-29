@@ -45,6 +45,8 @@ type
   /// (`procedure I.M = Other`), a delegated (`implements`) answer, members with other parameter counts, or too many
   /// members. An added parameter whose name a member already uses (a parameter, or a declaration or reference in its
   /// body) is csrBadRequest, and so is `Result` on a function and `Self` on a method (the implicit locals, E2004).
+  /// csrUnreadBranch: the name stands in a branch of a conditional that the index did not read, in a unit that can
+  /// reach the routine; a call there would keep its old arguments.
   /// csrCommentInList: a comment the rewrite cannot keep -- any comment in a header's parameter list (the header is
   /// rendered from its parameters), a `//` comment or a directive in a rewritten argument list, a comment on an
   /// argument that is removed, or one between the routine name and its `(`. A block comment inside a kept argument
@@ -55,15 +57,17 @@ type
   TChangeSignatureRefusal = (csrNone, csrBadRequest, csrNoTarget, csrAmbiguousTarget, csrStaleFile, csrAmbiguousCaller,
     csrMethodPointer, csrDfmHandler, csrOverloadCollision, csrOverrideFamily, csrInterfaceMethod, csrExternal,
     csrCallerOutsideIndex, csrParamRead, csrArgumentHasCall, csrOmittedArgument, csrUnparsedSite,
-    csrFamilyOutsideIndex, csrFamilyMismatch, csrCommentInList);
+    csrFamilyOutsideIndex, csrFamilyMismatch, csrCommentInList, csrUnreadBranch);
 
   /// <summary>One change-signature request.</summary>
   /// <remarks>Fields an operation does not use are ignored. Default(TChangeSignatureRequest) plus Target and the
   /// operation's own fields is a complete request.</remarks>
   TChangeSignatureRequest = record
     /// <summary>The routine's qualified name (unit.class.method or unit.routine); a suffix /N picks the overload
-    /// with N parameters.</summary>
+    /// with N parameters, `(Integer, string)` the one with these types.</summary>
     Target: string;
+    /// <summary>1-based line of the routine's heading or of its body, for an overload; 0 = not given.</summary>
+    Line: Integer;
     /// <summary>The operation.</summary>
     Op: TChangeSignatureOp;
     /// <summary>csoAdd: the new parameter as declared, e.g. 'const pTag: string' (no default here).</summary>
@@ -82,9 +86,11 @@ type
     Roots: TArray<string>;
     /// <summary>The platform library index; nil = R04 behaviour (every unresolved reference of the routine's name
     /// refuses, and only an unresolved `in` entry of the project file counts as a unit outside the index).</summary>
-    /// <remarks>With it, an unresolved reference in a file whose uses closure is wholly known and reaches no family
-    /// member's unit is ignored, and any unit neither index resolves blocks a dispatched family.</remarks>
+    /// <remarks>With it, an unresolved reference in a file whose uses closure reaches no family member's unit is ignored. A unit that
+    /// neither index resolves is searched and read: it blocks the plan only when it names the routine.</remarks>
     LibraryStore: ISymbolStore;
+    /// <summary>The folders of the project's search path, where a unit outside the index is looked for; empty = no project is known.</summary>
+    SearchPath: TArray<string>;
   end;
 
   /// <summary>One certain call site of the routine.</summary>
@@ -116,6 +122,8 @@ type
     CallSites: TArray<TChangeSignatureSite>;
     /// <summary>The edits, sorted by file, line and column.</summary>
     Edits: TArray<TTextEdit>;
+    /// <summary>One line for each used unit that was found nowhere, so that its calls and overrides are unknown.</summary>
+    NotSeen: TArray<string>;
     /// <summary>True when the plan was refused.</summary>
     /// <returns>Refusal &lt;&gt; csrNone.</returns>
     function Refused: Boolean;
@@ -150,7 +158,7 @@ uses
   System.SysUtils, System.Classes, System.StrUtils, System.Math, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
-  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.TextScan, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Storage.SQLite;
+  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.TextScan, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Refactor.UnitGap, DRagLint.Storage.SQLite;
 
 const
   CRoutineKinds = '''method'',''function'',''procedure'',''constructor'',''destructor''';
@@ -229,6 +237,9 @@ type
     { the target's dispatch family (Members[0] = the target) and, when needed, the uses closure }
     FFamily: TCsFamily;
     FClosure: TCsUnitClosure;
+    FMustFind: Boolean; { a call in a unit that is not found could change its meaning }
+    FNotSeen: TArray<string>;
+    FWalked: TDictionary<Int64, Boolean>; { the types WalkHeritage has judged }
     { the change }
     FMap: TArray<Integer>;
     FAdded: TParamItem;
@@ -240,6 +251,13 @@ type
     function ArgHasCall(pSrc: TMaskedSource; pFileId: Int64; const pArg: TArgSpan): Boolean;
     procedure FindTarget;
     procedure GatherFamily;
+    function OnlyOwnUnits: Boolean;
+    function OldCallChangesMeaning(const pOld, pNew: TArray<TParamItem>): Boolean;
+    procedure CheckGaps(const pOld, pNew: TArray<TParamItem>);
+    function OverloadScopes(pConn: TFDConnection; const pM: TCsMember): TDictionary<Int64, Boolean>;
+    procedure CheckRebinding(const pM: TCsMember; const pOld, pNew: TArray<TParamItem>; const pSites: TArray<TCallSite>);
+    function ArgCountAt(const pPath: string; pLine, pEndCol: Integer): Integer;
+    procedure CheckUncertainCalls(const pM: TCsMember; const pOld: TArray<TParamItem>);
     procedure CheckMember(const pM: TCsMember);
     procedure WalkHeritage(const pHeritage: string; pDepth: Integer; pIsInterface: Boolean);
     function ReadHeader(const pPath: string; pLine: Integer): THeader;
@@ -289,7 +307,7 @@ const
   CCodes: array[TChangeSignatureRefusal] of string = ('none', 'bad-request', 'no-target', 'ambiguous-target',
     'stale-file', 'ambiguous-caller', 'method-pointer', 'dfm-handler', 'overload-collision', 'override-family',
     'interface-method', 'external', 'caller-outside-index', 'param-read', 'argument-has-call', 'omitted-argument',
-    'unparsed-site', 'family-outside-index', 'family-mismatch', 'comment-in-list');
+    'unparsed-site', 'family-outside-index', 'family-mismatch', 'comment-in-list', 'unread-branch');
 begin
   Result:= CCodes[pRefusal];
 end;
@@ -478,6 +496,7 @@ begin
   FGroup:= 'change-signature:' + pReq.Target;
   FSources:= TObjectDictionary<string, TMaskedSource>.Create([doOwnsValues]);
   FCallKeys:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
+  FWalked:= TDictionary<Int64, Boolean>.Create;
   FBoundCallKeys:= TObjectDictionary<Int64, TDictionary<Int64, Boolean>>.Create([doOwnsValues]);
   FEdits:= TList<TTextEdit>.Create;
   FSpans:= TList<TEditSpan>.Create;
@@ -489,6 +508,7 @@ begin
   FSpans.Free;
   FEdits.Free;
   FBoundCallKeys.Free;
+  FWalked.Free;
   FCallKeys.Free;
   FSources.Free;
   inherited Destroy;
@@ -584,44 +604,20 @@ end;
 
 procedure TSigPlanner.FindTarget;
 begin
-  var QName:= FReq.Target;
-  var Arity:= -1;
-  var Slash:= LastDelimiter('/', QName);
-  if Slash > 0 then
-  begin
-    if not TryStrToInt(Copy(QName, Slash + 1, MaxInt), Arity) then
-      Refuse(csrBadRequest, '%s: the part after / must be the parameter count', [FReq.Target]);
-    QName:= Copy(QName, 1, Slash - 1);
-  end;
-  var Q:= Query('SELECT s.id, s.name, f.path, s.start_line, ' +
-    '(SELECT COUNT(*) FROM symbols c WHERE c.parent_id = s.id AND c.kind = ''param'') ' +
-    'FROM symbols s JOIN files f ON f.id = s.file_id ' +
-    'WHERE s.qualified_name = :a COLLATE NOCASE AND s.kind IN (' + CRoutineKinds + ') ORDER BY f.path, s.start_line',
-    [QName]);
-  try
-    var Found:= 0;
-    var Lines: TArray<string>:= nil;
-    while not Q.Eof do
-    begin
-      if (Arity < 0) or (Q.Fields[4].AsInteger = Arity) then
+  var Found: TCsTarget;
+  var Why: string;
+  case FindCsTarget(FConn, FReq.Target, FReq.Line, Found, Why) of
+    ctaBadRequest: Refuse(csrBadRequest, '%s', [Why]);
+    ctaNone: Refuse(csrNoTarget, '%s', [Why]);
+    ctaSeveral: Refuse(csrAmbiguousTarget, '%s', [Why]);
+    ctaFound:
       begin
-        Inc(Found);
-        Lines:= Lines + [Format('%s:%d', [ExtractFileName(Q.Fields[2].AsString), Q.Fields[3].AsInteger])];
-        FId:= Q.Fields[0].AsLargeInt;
-        FName:= Q.Fields[1].AsString;
-        FParamCount:= Q.Fields[4].AsInteger;
+        FId:= Found.Id;
+        FName:= Found.Name;
+        FParamCount:= Found.ParamCount;
       end;
-      Q.Next;
-    end;
-    if Found = 0 then Refuse(csrNoTarget, '%s: no routine of that name in the index', [FReq.Target]);
-    if Found > 1 then
-      Refuse(csrAmbiguousTarget, '%s: %d routines carry that name (%s); add /N, N = the parameter count',
-        [FReq.Target, Found, string.Join(' ', Lines)]);
-  finally
-    Q.Free;
   end;
 end;
-
 { Well-known RTL interfaces a project index without a library does not hold, with their members. }
 function WellKnownInterfaceMembers(const pName: string; out pMembers: TArray<string>): Boolean;
 begin
@@ -655,6 +651,13 @@ begin
       while not Q.Eof do
       begin
         Hit:= True;
+        { by name: `Assert = class(DUnitX.Assert.Assert)` finds itself again }
+        if FWalked.ContainsKey(Q.Fields[0].AsLargeInt) then
+        begin
+          Q.Next;
+          Continue;
+        end;
+        FWalked.Add(Q.Fields[0].AsLargeInt, True);
         var Kind:= Q.Fields[1].AsString;
         if Kind = 'interface' then
         begin
@@ -702,9 +705,244 @@ begin
     cfvMismatch: Refuse(csrFamilyMismatch, '%s: %s', [FReq.Target, FFamily.Reason]);
   end;
   if FFamily.Dispatched or (FReq.LibraryStore <> nil) then FClosure:= TCsUnitClosure.Create(FStore, FReq.LibraryStore);
-  if FFamily.Dispatched and (FClosure.FirstGap <> '') then
-    Refuse(csrFamilyOutsideIndex, '%s: the index does not resolve %s; a family member may be declared there',
-      [FReq.Target, FClosure.FirstGap]);
+end;
+
+{ True when no code outside the declaring units can name a member of the family: private members, types of the implementation
+  section, the program file. }
+function TSigPlanner.OnlyOwnUnits: Boolean;
+begin
+  Result:= True;
+  for var M: TCsMember in FFamily.Members do
+  begin
+    if SameText(ExtractFileExt(M.Path), '.dpr') then Continue;
+    var Q:= Query('SELECT COALESCE(s.modifiers, ''''), COALESCE(s.section, ''''), COALESCE(p.section, ''''), COALESCE(p.modifiers, '''') FROM symbols s ' +
+      'LEFT JOIN symbols p ON p.id = s.parent_id WHERE s.id = :a', [M.Id]);
+    try
+      var IsPrivate: Boolean:= HasWord(Q.Fields[0].AsString, 'private') or HasWord(Q.Fields[3].AsString, 'private');
+      var IsHidden: Boolean:= SameText(Q.Fields[1].AsString, 'implementation') or SameText(Q.Fields[2].AsString, 'implementation');
+      Result:= Result and not Q.Eof and (IsPrivate or IsHidden);
+    finally
+      Q.Free;
+    end;
+  end;
+end;
+
+{ True when a call written for the old parameters could compile with the new ones and pass a value to another parameter: the same
+  number of arguments fits both, and one of them stands for another parameter. }
+function TSigPlanner.OldCallChangesMeaning(const pOld, pNew: TArray<TParamItem>): Boolean;
+
+  function Needed(const pItems: TArray<TParamItem>): Integer;
+  begin
+    Result:= 0;
+    for var P: TParamItem in pItems do
+      if P.DefaultText = '' then Inc(Result);
+  end;
+
+begin
+  Result:= False;
+  for var Count: Integer:= Max(Needed(pOld), Needed(pNew)) to Min(Length(pOld), Length(pNew)) do
+    for var I: Integer:= 0 to Count - 1 do Result:= Result or (FMap[I] <> I);
+end;
+
+{ The types whose routines form one overload set with those of pM: its own, its ancestors and its descendants, by name. For a routine of a unit,
+  the units and `0`. }
+function TSigPlanner.OverloadScopes(pConn: TFDConnection; const pM: TCsMember): TDictionary<Int64, Boolean>;
+begin
+  Result:= TDictionary<Int64, Boolean>.Create;
+  var Up: TQueue<string>:= TQueue<string>.Create;
+  var Down: TQueue<string>:= TQueue<string>.Create;
+  var Asked: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    if pConn = FConn then Result.Add(pM.ParentId, True);
+    if pM.ParentKind <> 'class' then Exit;
+    for var Name: string in HeritageTypes(pM.ParentHeritage) do Up.Enqueue(CsBareType(Name));
+    while Up.Count > 0 do
+    begin
+      var Name: string:= Up.Dequeue;
+      if not Asked.TryAdd(LowerCase(Name), True) then Continue;
+      var Q:= OpenCsQuery(pConn, 'SELECT id, COALESCE(heritage, '''') FROM symbols WHERE name = :a COLLATE NOCASE AND kind = ''class''', [Name]);
+      try
+        while not Q.Eof do
+        begin
+          Result.AddOrSetValue(Q.Fields[0].AsLargeInt, True);
+          for var Next: string in HeritageTypes(Q.Fields[1].AsString) do Up.Enqueue(CsBareType(Next));
+          Q.Next;
+        end;
+      finally
+        Q.Free;
+      end;
+    end;
+    if pConn <> FConn then Exit; { no library class descends from one of the project }
+    Asked.Clear;
+    var Own:= Query('SELECT name FROM symbols WHERE id = :a', [pM.ParentId]);
+    try
+      if not Own.Eof then Down.Enqueue(CsBareType(Own.Fields[0].AsString));
+    finally
+      Own.Free;
+    end;
+    while Down.Count > 0 do
+    begin
+      var Name: string:= Down.Dequeue;
+      if not Asked.TryAdd(LowerCase(Name), True) then Continue;
+      var Q:= Query('SELECT id, name, heritage FROM symbols WHERE kind = ''class'' AND heritage LIKE :a', ['%' + Name + '%']);
+      try
+        while not Q.Eof do
+        begin
+          for var Base: string in HeritageTypes(Q.Fields[2].AsString) do
+            if SameText(CsBareType(Base), Name) then
+            begin
+              Result.AddOrSetValue(Q.Fields[0].AsLargeInt, True);
+              Down.Enqueue(CsBareType(Q.Fields[1].AsString));
+            end;
+          Q.Next;
+        end;
+      finally
+        Q.Free;
+      end;
+    end;
+  finally
+    Asked.Free;
+    Down.Free;
+    Up.Free;
+  end;
+end;
+
+function Takes(const pItems: TArray<TParamItem>; pCount: Integer): Boolean;
+begin
+  var Needed: Integer:= 0;
+  for var P: TParamItem in pItems do
+    if P.DefaultText = '' then Inc(Needed);
+  Result:= InRange(pCount, Needed, Length(pItems));
+end;
+
+{ The number of arguments of the call whose name ends at the column; -1 when its list cannot be read. }
+function TSigPlanner.ArgCountAt(const pPath: string; pLine, pEndCol: Integer): Integer;
+begin
+  var Src: TMaskedSource:= Source(pPath);
+  var Open: Integer:= SkipBlanks(Src, Src.OffsetOf(pLine, pEndCol));
+  if (Open > Length(Src.Masked)) or CharInSet(Src.Masked[Open], ['<']) then Exit(-1);
+  if Src.Masked[Open] <> '(' then Exit(0);
+  var Close: Integer:= MatchParen(Src, Open);
+  if Close = 0 then Exit(-1);
+  Result:= if CleanSlice(Src, Open + 1, Close - 1) = '' then 0 else Length(SplitTop(Src, Open + 1, Close - 1, ','));
+end;
+
+{ A call the index binds without certainty carries one routine of an overload set, not always the right one. When it names another routine of the set
+  and passes a number of arguments that this one takes too, it may be a call of this one. }
+procedure TSigPlanner.CheckUncertainCalls(const pM: TCsMember; const pOld: TArray<TParamItem>);
+begin
+  if not HasWord(pM.Directives, 'overload') then Exit;
+  var Scopes: TDictionary<Int64, Boolean>:= OverloadScopes(FConn, pM);
+  var Q:= Query('SELECT f.path, r.start_line, r.end_col, e.confidence, COALESCE(t.parent_id, 0), COALESCE(p.kind, ''''), t.start_line FROM call_edges e ' +
+    'JOIN refs r ON r.id = e.ref_id JOIN files f ON f.id = r.file_id JOIN symbols t ON t.id = e.target_symbol_id LEFT JOIN symbols p ON p.id = t.parent_id ' +
+    'WHERE t.name = :a COLLATE NOCASE AND COALESCE(e.confidence, '''') NOT IN ('''', ''certain'') ORDER BY f.path, r.start_line, r.start_col', [pM.Name]);
+  try
+    while not Q.Eof do
+    begin
+      var InSet: Boolean:= Scopes.ContainsKey(Q.Fields[4].AsLargeInt) or MatchText(pM.ParentKind, ['', 'unit']) and MatchText(Q.Fields[5].AsString, ['', 'unit']);
+      var Count: Integer:= if InSet then ArgCountAt(Q.Fields[0].AsString, Q.Fields[1].AsInteger, Q.Fields[2].AsInteger) else 0;
+      if InSet and ((Count < 0) or Takes(pOld, Count)) then
+        Refuse(csrAmbiguousCaller, '%s: the call at %s:%d is %s, not certain: the index gives it to the overload at line %d, it may be this one', [FReq.Target,
+          ExtractFileName(Q.Fields[0].AsString), Q.Fields[1].AsInteger, Q.Fields[3].AsString, Q.Fields[6].AsInteger]);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+    Scopes.Free;
+  end;
+end;
+
+{ Among overloads a call goes to the one whose parameters fit best. When the new parameters take arguments that the old ones did not, a call of
+  a sibling, or a changed call of the target, could go to the other one and still compile. A sibling of a class stands in the class, in an
+  ancestor or in a descendant, one of a unit in any unit. }
+procedure TSigPlanner.CheckRebinding(const pM: TCsMember; const pOld, pNew: TArray<TParamItem>; const pSites: TArray<TCallSite>);
+
+  { True when the old parameters took these arguments too, each for the same type. }
+  function TookBefore(pCount: Integer): Boolean;
+  begin
+    Result:= Takes(pOld, pCount) and (OverloadKey(Copy(pOld, 0, pCount)) = OverloadKey(Copy(pNew, 0, pCount)));
+  end;
+
+  { False only when a parameter of one takes numbers and the same one of the other takes text or Boolean values. }
+  function CouldSwap(const pOther: TArray<TParamItem>; pCount: Integer): Boolean;
+  begin
+    Result:= True;
+    for var I: Integer:= 0 to pCount - 1 do
+    begin
+      var Mine: string:= CsTypeFamily(pNew[I].TypeText);
+      var Theirs: string:= CsTypeFamily(pOther[I].TypeText);
+      Result:= Result and ((Mine = '') or (Theirs = '') or (Mine = Theirs));
+    end;
+  end;
+
+  { A call of the sibling: '' when there is none. A library routine has no edges; there any call of the name that goes to no routine of the
+    project counts. }
+  function CallOf(pConn: TFDConnection; pSibling: Int64): string;
+  begin
+    var Calls: TFDQuery:= if pConn = FConn then
+      Query('SELECT f.path, r.start_line FROM call_edges e JOIN refs r ON r.id = e.ref_id JOIN files f ON f.id = r.file_id ' +
+        'WHERE e.target_symbol_id = :a ORDER BY f.path, r.start_line LIMIT 1', [pSibling])
+    else
+      Query('SELECT f.path, r.start_line FROM refs r JOIN files f ON f.id = r.file_id WHERE r.name_text = :a COLLATE NOCASE AND r.kind = ''call'' AND ' +
+        'NOT EXISTS (SELECT 1 FROM call_edges e JOIN symbols t ON t.id = e.target_symbol_id WHERE e.ref_id = r.id) ORDER BY f.path, r.start_line LIMIT 1', [FName]);
+    try
+      Result:= if Calls.Eof then '' else Format('%s:%d', [ExtractFileName(Calls.Fields[0].AsString), Calls.Fields[1].AsInteger]);
+    finally
+      Calls.Free;
+    end;
+  end;
+
+  procedure Compare(pConn: TFDConnection; pSibling: Int64; const pItems: TArray<TParamItem>; const pPlace: string);
+  begin
+    for var Count: Integer:= 0 to Length(pNew) do  // dl:ok off-by-one-count@dc0b -- Count is a number of arguments, not an index
+    begin
+      if not Takes(pNew, Count) or TookBefore(Count) or not Takes(pItems, Count) or not CouldSwap(pItems, Count) then Continue;
+      var Call: string:= CallOf(pConn, pSibling);
+      if Call <> '' then
+        Refuse(csrOverloadCollision, '%s: with %d argument(s) the new parameters %s and the overload at %s could both take the call at %s, and it would still compile',
+          [FReq.Target, Count, RenderList(pNew), pPlace, Call]);
+      if pSites <> nil then
+        Refuse(csrOverloadCollision, '%s: with %d argument(s) the changed call at %s:%d could go to the overload at %s, and it would still compile',
+          [FReq.Target, Count, ExtractFileName(pSites[0].Path), pSites[0].Line, pPlace]);
+    end;
+  end;
+
+  procedure Search(pConn: TFDConnection);
+  begin
+    var Scopes: TDictionary<Int64, Boolean>:= OverloadScopes(pConn, pM);
+    var Q: TFDQuery:= nil;
+    try
+      Q:= OpenCsQuery(pConn, 'SELECT s.id, COALESCE(s.signature, ''''), f.path, s.start_line, COALESCE(s.parent_id, 0), COALESCE(p.kind, ''''), COALESCE(s.directives, '''') ' +
+        'FROM symbols s JOIN files f ON f.id = s.file_id LEFT JOIN symbols p ON p.id = s.parent_id WHERE s.name = :a COLLATE NOCASE AND s.kind IN (' + CRoutineKinds + ')', [pM.Name]);
+      while not Q.Eof do
+      begin
+        var Own: Boolean:= (pConn = FConn) and FFamily.Contains(Q.Fields[0].AsLargeInt);
+        var Same: Boolean:= (pConn = FConn) and (Q.Fields[4].AsLargeInt = pM.ParentId);
+        var OfUnits: Boolean:= MatchText(pM.ParentKind, ['', 'unit']) and MatchText(Q.Fields[5].AsString, ['', 'unit']) and HasWord(Q.Fields[6].AsString, 'overload');
+        var InSet: Boolean:= Same or HasWord(pM.Directives, 'overload') and (OfUnits or Scopes.ContainsKey(Q.Fields[4].AsLargeInt));
+        var Items: TArray<TParamItem>;
+        if not Own and InSet and ParamsOfSignature(Q.Fields[1].AsString, Items) then
+          Compare(pConn, Q.Fields[0].AsLargeInt, Items, Format('%s:%d', [ExtractFileName(Q.Fields[2].AsString), Q.Fields[3].AsInteger]));
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+      Scopes.Free;
+    end;
+  end;
+
+begin
+  Search(FConn);
+  if (FReq.LibraryStore is TSQLiteSymbolStore) and HasWord(pM.Directives, 'overload') then Search(TSQLiteSymbolStore(FReq.LibraryStore).GetConnection);
+end;
+
+{ The units outside the index, for a dispatched family. }
+procedure TSigPlanner.CheckGaps(const pOld, pNew: TArray<TParamItem>);
+begin
+  FMustFind:= OldCallChangesMeaning(pOld, pNew);
+  if not FFamily.Dispatched or (FClosure.Gaps = nil) or OnlyOwnUnits then Exit;
+  var Why: string:= FClosure.WhyBlocked(FClosure.Gaps, FName, FReq.SearchPath, FMustFind, FNotSeen);
+  if Why <> '' then Refuse(csrFamilyOutsideIndex, '%s: %s', [FReq.Target, Why]);
 end;
 
 { What no family plan can change: a message method, an external routine, an interface member the edges do not link. }
@@ -1024,25 +1262,40 @@ end;
   given) its file's uses closure is wholly known and reaches no family member's unit, so no value there can have a
   type that declares the routine. }
 procedure TSigPlanner.CheckUnresolved;
+
+  { Why a use of the name in this file may mean the routine; '' when it cannot. }
+  function WhyIn(pFileId: Int64): string;
+  begin
+    if FClosure = nil then Exit('no library store to prove its uses closure');
+    var Units: TArray<Int64>:= nil;
+    for var M in FFamily.Members do Units:= Units + [M.FileId];
+    var Gaps: TArray<TUnitGap>:= nil;
+    if not FClosure.MayReach(pFileId, Units, Result, Gaps) then
+      Result:= if OnlyOwnUnits then '' else FClosure.WhyBlocked(Gaps, FName, FReq.SearchPath, FMustFind, FNotSeen);
+  end;
+
 begin
-  var Units: TArray<Int64>:= nil;
-  for var M in FFamily.Members do
-    Units:= Units + [M.FileId];
   var Q:= Query('SELECT r.file_id, f.path, r.start_line, r.start_col FROM refs r JOIN files f ON f.id = r.file_id ' +
     'WHERE r.symbol_id IS NULL AND r.name_text = :a COLLATE NOCASE AND r.kind IN (''call'', ''read'', ''member-access'') ' +
     'AND NOT EXISTS (SELECT 1 FROM call_edges e WHERE e.ref_id = r.id) ORDER BY f.path, r.start_line, r.start_col', [FName]);
   try
     while not Q.Eof do
     begin
-      var Why:= 'no library store to prove its uses closure';
-      if not IsBoundCallAt(Q.Fields[0].AsLargeInt, Q.Fields[2].AsInteger, Q.Fields[3].AsInteger) and
-        ((FClosure = nil) or FClosure.MayReach(Q.Fields[0].AsLargeInt, Units, Why)) then
+      var Why:= if IsBoundCallAt(Q.Fields[0].AsLargeInt, Q.Fields[2].AsInteger, Q.Fields[3].AsInteger) then '' else WhyIn(Q.Fields[0].AsLargeInt);
+      if Why <> '' then
         Refuse(csrAmbiguousCaller, '%s: an unresolved reference %s at %s:%d may be a call the index could not bind (%s)',
           [FReq.Target, FName, ExtractFileName(Q.Fields[1].AsString), Q.Fields[2].AsInteger, Why]);
       Q.Next;
     end;
   finally
     Q.Free;
+  end;
+  for var Place: TCsPlace in UnreadUses(FConn, FName) do
+  begin
+    var Why:= WhyIn(Place.FileId);
+    if Why <> '' then
+      Refuse(csrUnreadBranch, '%s: %s at %s:%d stands in a branch of a conditional that the index did not read; a call there would not be changed (%s)',
+        [FReq.Target, FName, ExtractFileName(Place.Path), Place.Line, Why]);
   end;
 end;
 
@@ -1271,9 +1524,15 @@ begin
     if I > 0 then News[I]:= Mapped(Decls[I].Items, True);
     CheckMemberChange(Members[I], Decls[I].Items, News[I], Decls[I].IsFunction);
   end;
+  CheckGaps(Decls[0].Items, News[0]);
   CheckDfm;
   var Sites:= CollectSites;
   CheckUnresolved;
+  for var I:= 0 to High(Members) do
+  begin
+    CheckUncertainCalls(Members[I], Decls[I].Items);
+    CheckRebinding(Members[I], Decls[I].Items, News[I], Sites);
+  end;
   for var I:= 0 to High(Members) do
     PlanMember(Members[I], Decls[I], News[I], I = 0);
   for var S in Sites do
@@ -1293,6 +1552,7 @@ begin
       if Result = 0 then Result:= pA.Col - pB.Col;
     end));
   pPlan.Edits:= FEdits.ToArray;
+  pPlan.NotSeen:= FNotSeen;
 end;
 
 function PlanChangeSignature(const pStore: ISymbolStore; const pRequest: TChangeSignatureRequest): TChangeSignaturePlan;
@@ -1332,6 +1592,7 @@ begin
   else
   begin
     Lines:= Lines + ['before: ' + pPlan.Before, 'after: ' + pPlan.After, Format('call sites: %d', [Length(pPlan.CallSites)])];
+    for var Unseen: string in pPlan.NotSeen do Lines:= Lines + ['not seen: ' + Unseen];
     for var E in pPlan.Edits do
       if E.Kind = tekReplaceInLine then
         Lines:= Lines + [Format('edit %s:%d:%d-%d "%s" -> "%s"', [ExtractFileName(E.FilePath), E.Line, E.Col, E.EndCol,

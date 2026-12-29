@@ -24,6 +24,9 @@ The console finds the project of the file, opens the **Current file** tab and sh
 cursor its usages, callers and callees, the units the file uses and its lint findings. Choose the entry again on another name: the open
 window shows it, no second one starts.
 
+For a second entry that formats the method at the cursor (2.12) use the parameters `--format-method --file $EDNAME --line $ROW --column $COL`. It shows the method before and
+after and writes only when you press **Apply**; save the file first. See [format-method](format-method).
+
 What we checked, and what we did not: the parameter line above was tried in Delphi 5 (28 December 2026): line, column and the method at the
 cursor arrive. Earlier versions of this page used `--word "$CURTOKEN"`; that does not hand over the word. The macros of the old Tools menu are
 described [here](https://marcocantu.com/ddh/ddh15/ddh15a.htm). A folder with blanks in its path works when the console is started by hand; from

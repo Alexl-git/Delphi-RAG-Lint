@@ -22,7 +22,8 @@ uses
   DragLint.Plugin.Cmd.GridCopy in '..\..\..\src\delphi-plugin\DragLint.Plugin.Cmd.GridCopy.pas',
   DRagLint.Core.JobObject in '..\..\..\src\core\DRagLint.Core.JobObject.pas',
   DRagLint.Core.Encoding in '..\..\..\src\core\DRagLint.Core.Encoding.pas',
-  DRagLint.Core.FormText in '..\..\..\src\core\DRagLint.Core.FormText.pas';
+  DRagLint.Core.FormText in '..\..\..\src\core\DRagLint.Core.FormText.pas',
+  DRagLint.Core.StallJudge in '..\..\..\src\core\DRagLint.Core.StallJudge.pas';
 
 const
   LIST_JSON = '{"views":[{"name":"tvMain","class":"TcxGridDBTableView","item_class":"TcxGridDBColumn","columns":3},' +

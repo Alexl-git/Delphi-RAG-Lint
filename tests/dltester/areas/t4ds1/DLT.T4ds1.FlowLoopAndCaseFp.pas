@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.StrUtils,
   System.RegularExpressions,
   DLT.T3s1.Common,
   DLT.T4ds1.Common;
@@ -43,16 +44,16 @@ begin
   try
     Fx.Put('flowfp.pas', TT4.Fix('flow\flow_loop_and_case_fp.1.txt'));
     var Out1: string:= TT3.Go(Fx, ['lint', Fx.P('flowfp.pas'), '--enable', 'empty-case-branch']).StdOut;
-    FRec.Add('loop COUNTER is not write-only (the loop reads it every test)', not Out1.Contains('write-only-local: Local "counter"'));
-    FRec.Add('loop BOUND is not write-only (the loop reads it)', not Out1.Contains('write-only-local: Local "bound"'));
+    FRec.Add('loop COUNTER is not write-only (the loop reads it every test)', not ContainsText(Out1, 'write-only-local: Local "counter"'));
+    FRec.Add('loop BOUND is not write-only (the loop reads it)', not ContainsText(Out1, 'write-only-local: Local "bound"'));
     FRec.Add('a commented empty case branch is not reported', not TRegEx.IsMatch(Out1, '(?m)^.*:24:.*empty-case-branch'));
-    FRec.Add('a genuinely write-only local is still reported', Out1.Contains('write-only-local: Local "deadone"'), 'else the fix just disabled the rule');
+    FRec.Add('a genuinely write-only local is still reported', ContainsText(Out1, 'write-only-local: Local "deadone"'), 'else the fix just disabled the rule');
     FRec.Add('an UNcommented empty case branch is still reported', Out1.Contains('empty-case-branch'), 'else the fix just disabled the rule');
     Fx.Put('flowfp2.pas', TT4.Fix('flow\flow_loop_and_case_fp.2.txt'));
     var Out2: string:= TT3.Go(Fx, ['lint', Fx.P('flowfp2.pas'), '--rule', 'used-before-assignment']).StdOut;
-    FRec.Add('indexed store in a literal-bound loop counts as assigned', not Out2.Contains('Local "arr"'));
-    FRec.Add('plain store in a literal-bound loop counts as assigned', not Out2.Contains('Local "plain"'));
-    FRec.Add('a NON-literal bound still warns (loop really can run zero times)', Out2.Contains('Local "maybe"'), 'else the fix over-reached and suppressed a real case');
+    FRec.Add('indexed store in a literal-bound loop counts as assigned', not ContainsText(Out2, 'Local "arr"'));
+    FRec.Add('plain store in a literal-bound loop counts as assigned', not ContainsText(Out2, 'Local "plain"'));
+    FRec.Add('a NON-literal bound still warns (loop really can run zero times)', ContainsText(Out2, 'Local "maybe"'), 'else the fix over-reached and suppressed a real case');
   finally
     Fx.Free;
   end;

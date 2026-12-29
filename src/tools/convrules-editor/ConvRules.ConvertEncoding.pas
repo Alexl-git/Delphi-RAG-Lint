@@ -214,6 +214,7 @@ const
   MORE_FMT       = '  ... and %d more';
   HEAD_FMT       = '%s is %s, but the rule books would write %d character(s) it cannot hold -- converting would raise the file''s encoding:';
   CHOICE_RAISE   = 'Yes = raise %s to UTF-8 with BOM, then convert.';
+  CHOICE_PAGE    = 'Yes reads its letters in the code page of this PC (%d): choose No when the file comes from another code page.';
   CHOICE_RULES   = 'No = do not convert: change the rule text (down-convert or escape it), then Convert again.';
   CHOICE_CANCEL  = 'Cancel = cancel the whole run.';
   NO_RAISE_LONE  = 'A lone surrogate (U+D800..U+DFFF without its pair) fits UTF-16 only, and the engine raises a source to UTF-8 with BOM only: the rule must be fixed.';
@@ -540,7 +541,10 @@ begin
     LLines:= LLines + [Format(MORE_FMT, [Length(APlaces) - PRE_RUN_PLACES_SHOWN])];
   LLines:= LLines + [''];
   if ACanRaise then
-    LLines:= LLines + [Format(CHOICE_RAISE, [LName])]
+  begin
+    LLines:= LLines + [Format(CHOICE_RAISE, [LName])];
+    if LLevel = tlAscii8 then LLines:= LLines + [Format(CHOICE_PAGE, [TEncoding.ANSI.CodePage])];
+  end
   else
     LLines:= LLines + [if LLone then NO_RAISE_LONE else NO_RAISE_GUARD];
   LLines:= LLines + [CHOICE_RULES, CHOICE_CANCEL];

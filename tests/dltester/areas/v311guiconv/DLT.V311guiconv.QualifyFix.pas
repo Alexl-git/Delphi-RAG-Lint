@@ -118,7 +118,8 @@ end;
 
 procedure TV311GuiQualifyFixTest.ByName(const pDb: string);
 begin
-  var Book: string:= Put('rules\Fix.rules', if Planted('fullname') then FULL_BOOK else BOOK);
+  var Book: string:= Put('rules\Fix.rules', if Planted('fullname') then FULL_BOOK else if Planted('halfname') then BOOK.Replace('TLabel ->', 'Vcl.StdCtrls.TLabel ->') else BOOK);
+  if Planted('twobooks') then Put('rules\Other.rules', BOOK);
   var Ed: TGuiEditor:= TGuiEditor.Create([Book, '--project-db', pDb]);
   try
     if not Check('main.window', Ed.Main <> 0) then Exit;
@@ -161,6 +162,8 @@ begin
     SaveAndRun(Ed, Tab, '');
     Check('file.line.qualified', Top(Book, 1) = '#convert Vcl.StdCtrls.TLabel -> LibA.TSolo', Top(Book, 1));
     Check('run2.no.qualify.note', not JoinedColumn(Tab.Grid, COL_NOTE).Contains('#convert side(s)'), JoinedColumn(Tab.Grid, COL_NOTE));
+    if Planted('noreport') then
+      for var F: string in TDirectory.GetFiles(P('rules'), 'convert-run-*.txt') do TFile.Delete(F);
     var Reports: TArray<string>:= TDirectory.GetFiles(P('rules'), 'convert-run-*.txt');
     var First: string:= if Reports = nil then '' else Load(Reports[0]);
     Check('report.qualify.lines', Matches(First, '^[^\t\r\n]*\t[^\t\r\n]*\tqualify\t') = 2, Flat(First));
@@ -183,7 +186,7 @@ begin
     if not Check('qualifyall.dialog', Dialog <> 0, Ed.Forms) then Exit;
     var Sides, Names: HWND;
     Lists(Dialog, Sides, Names);
-    TGuiWin.Pick(Sides, 1);
+    TGuiWin.Pick(Sides, if Planted('wrongside') then 0 else 1);
     TGuiWin.Pick(Names, 0);
     var Use: HWND:= TGuiWin.Button(Dialog, 'Add #use LibA');
     Check('dialog.use.button', (Use <> 0) and IsWindowEnabled(Use), TGuiWin.Buttons(Dialog));

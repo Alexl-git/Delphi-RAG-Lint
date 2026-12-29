@@ -146,7 +146,7 @@ begin
       begin
         Result:= 0;
         for var L: string in Uba do
-          if TRegEx.IsMatch(L, '"' + pName + '"') then
+          if TRegEx.IsMatch(L, '"' + pName + '"', [roIgnoreCase]) then
             Inc(Result);
       end;
 

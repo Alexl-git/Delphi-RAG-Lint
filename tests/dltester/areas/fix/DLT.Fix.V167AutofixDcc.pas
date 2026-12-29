@@ -154,7 +154,7 @@ begin
     var Out0: string;
     var Ok0: Boolean:= BuildAndRun(Work, pCase.Prog, Out0);
     pRec.Add(IdBaseline(pCase), Ok0 and (Out0 = pCase.Expect), Out0);
-    var Txt: string:= TDLEngine.Run(TFix.Args(['lint', '--file', UnitPath, '--fix', '--fix-rule', pCase.Rule, '--apply',
+    var Txt: string:= TDLEngine.Run(TFix.Args(['lint', '--file', UnitPath, '--fix', '--fix-rule', pCase.Rule, '--apply', '--no-compile-gate',
       '--no-backup'], Extra), Work).Both;
     { An engine that does nothing leaves bytes that build, too: it must say that it judged the unit, and where the rule still fires, that it had a finding. }
     var Judged: TMatch:= TRegEx.Match(Txt, 'autofix: no fixable findings \(of (\d+) finding\(s\)\)|fix: [1-9]\d* certain \(applied\)');

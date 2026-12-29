@@ -18,6 +18,7 @@ type
     FRec: TC4Rec;
     procedure CheckNames(AFx: TC4Fx);
     procedure CheckCopies(AFx: TC4Fx);
+    procedure CheckWords(AFx: TC4Fx);
     procedure CheckRoot(AFx: TC4Fx);
     procedure CheckTwins(AFx: TC4Fx);
     procedure CheckDdl(AFx: TC4Fx);
@@ -137,6 +138,14 @@ const
     'alias-of-copied-type=24 Free System.TObject.Free',
     'copied-type=25 Free System.TObject.Free',
     'member-of-copied-type=26 Add Lib.Cond.TCondList.Add'];
+  { UseWords.pas: the project holds a copy of System.SysUtils, and copies of two units with a class TArray that UseWords does not use; the type of a value, and the member called on it }
+  CT_WORDS: TArray<string> = [
+    'words-copied-units=copies 3',
+    'element-of-split-of-call=17 OfCall string',
+    'member-of-element-of-split=17 Trim System.SysUtils.TStringHelper.Trim',
+    'element-of-split-of-text=19 OfText string',
+    'element-of-integer-array=21 Code Integer',
+    'array-value-is-no-class=23 Whole -'];
   { two folders with a copy of the same units; the user stands beside the old ones }
   CT_ROOT: TArray<string> = [
     'root-of-class-without-parent=18 Free System.TObject.Free root\System.pas',
@@ -232,6 +241,15 @@ begin
     var Parts: TArray<string>:= Row.Split(['=']);
     FRec.Add(Parts[0], Answer.Contains('[' + Parts[1] + ']'), 'wanted [' + Parts[1] + '] in ' + Copy(Answer, 1, SHOWN_OUT));
   end;
+end;
+
+procedure TDLTV311resolveLinksTest.CheckWords(AFx: TC4Fx);
+begin
+  AFx.Run(['index', AFx.P('sysutils\lib'), '--db', AFx.P('syslib.sqlite'), '--deep']);
+  AFx.Run(['index', '--project', AFx.P('sysutils\app\Words.dproj'), '--db', AFx.P('words.sqlite'), '--library-db', AFx.P('syslib.sqlite')]);
+  CheckRows(CT_WORDS, AFx.Run(['sql', '--db', AFx.P('words.sqlite'), '--limit', '0', '--query', 'SELECT ''[copies '' || count(*) || '']'' AS r FROM project_copies UNION ALL ' +
+    'SELECT ''['' || r.start_line || '' '' || r.name_text || '' '' || CASE r.kind WHEN ''read'' THEN COALESCE(y.type_qname, ''-'') ELSE COALESCE(r.external_target, s.qualified_name, ''-'') END || '']'' ' +
+    'FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN ref_types y ON y.ref_id = r.id LEFT JOIN symbols s ON s.id = r.symbol_id WHERE f.path LIKE ''%UseWords.pas''']).Out);
 end;
 
 procedure TDLTV311resolveLinksTest.CheckRoot(AFx: TC4Fx);
@@ -354,9 +372,10 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v311resolvelinks');
   try
-    for var Folder: string in ['lib', 'names', 'copies', 'root', 'ddl', 'sections', 'implicit', 'twins', 'walk', 'depth'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
+    for var Folder: string in ['lib', 'names', 'copies', 'sysutils', 'root', 'ddl', 'sections', 'implicit', 'twins', 'walk', 'depth'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
     CheckNames(Fx);
     CheckCopies(Fx);
+    CheckWords(Fx);
     CheckRoot(Fx);
     CheckTwins(Fx);
     CheckDdl(Fx);
@@ -380,7 +399,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V311resolveLinksCheck', IdsOf(CT_NAMES) + IdsOf(CT_COPIES) + IdsOf(CT_ROOT) + IdsOf(CT_DDL) + IdsOf(CT_SECTIONS) + IdsOf(CT_IMPLICIT) + IdsOf(CT_TWINS) + CT_DEPTH + CT_WALK);
+  TC4Registry.Add('V311resolveLinksCheck', IdsOf(CT_NAMES) + IdsOf(CT_COPIES) + IdsOf(CT_WORDS) + IdsOf(CT_ROOT) + IdsOf(CT_DDL) + IdsOf(CT_SECTIONS) + IdsOf(CT_IMPLICIT) + IdsOf(CT_TWINS) + CT_DEPTH + CT_WALK);
   TDUnitX.RegisterTestFixture(TDLTV311resolveLinksTest);
 
 end.

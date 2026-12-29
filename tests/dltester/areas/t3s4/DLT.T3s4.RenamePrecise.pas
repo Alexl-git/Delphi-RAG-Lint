@@ -55,7 +55,7 @@ end;
 function LocalRename(var pRun: TRnRun; const pLab: TRnLab; pLine: Integer; const pTo: string; const pExtra: array of string; pUngated: Boolean): TDLProcResult;
 begin
   var A: TArray<string>:= ['rename', '--kind', 'param', '--in', UseOf(pLab), '--line', IntToStr(pLine), '--col', '3', '--to', pTo, '--project', pLab.Dproj,
-    '--build-timeout', '600', '--apply', '--no-backup'];
+    '--build-timeout', '600', '--build-in-project', '--apply', '--no-backup'];
   for var S: string in pExtra do
     A:= A + [S];
   Result:= (if pUngated then TT3s4.EngUngated(pRun.Fx, A) else TT3s4.Eng(pRun.Fx, A));
@@ -127,7 +127,7 @@ begin
   TDirectory.CreateDirectory(P.Root + '\_D-RAG');
   var SibDb: string:= P.Root + '\_D-RAG\PrecRen.sqlite';
   TT3s4.Eng(pRun.Fx, ['index', '--project', P.Dproj, '--db', SibDb, '--library-db', 'none']);
-  A:= TT3s4.Eng(pRun.Fx, ['rename', '--qname', 'RnTypes.TTwoA.Count', '--to', 'Tally', '--db', SibDb, '--library-db', pRun.Lib, '--no-backup']);
+  A:= TT3s4.Eng(pRun.Fx, ['rename', '--qname', 'RnTypes.TTwoA.Count', '--to', 'Tally', '--db', SibDb, '--library-db', pRun.Lib, '--build-in-project', '--no-backup']);
   var S4: string:= TT3s4.StdoutOf(P.Root, 'PrecRen.exe');
   pRun.Rec.Add('g4 the IDE''s form (--qname --db, no --project): the DB''s own project, through the gate', (A.ExitCode = 0) and (A.Both.IndexOf('compile gate') >= 0) and (S4 = pExpected), A.Both);
   P:= TT3s4.RunLab(pRun);

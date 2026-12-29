@@ -1,0 +1,89 @@
+program Changed;
+
+{ The units of changed_old.sql after refresh-schema and update-orm, on a database made with changed_new.sql.
+  Changed.exe <fbclient.dll> <database file> <changed_new.sql> }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils, Data.SqlTimSt, Data.FmtBcd,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, uMicStreamTypes, uMicThreadStorage, iPARTS, uPARTS, uPARTS_SERVER;
+
+const
+  BIG = 5000000000;
+  MOMENT: TSQLTimeStamp = (Year: 2026; Month: 7; Day: 4; Hour: 12; Minute: 30; Second: 5; Fractions: 0);
+
+var
+  Failures: Integer;
+
+procedure Expect(pHolds: Boolean; const pWhat: string);
+begin
+  if pHolds then
+    Exit;
+  Inc(Failures);
+  Writeln('FAILED ', pWhat);
+end;
+
+procedure Check(const pStorage: IThreadStorage; pLog: TLastErrorLog);
+begin
+  var LogRef: IABZLoggingSys:= pLog;
+  var Service: IDataService<ImcPARTS>:= TDataService_PARTS_SERVER.Create(pStorage, LogRef);
+  var Row: ImcPARTS:= TmcPARTS.Create(nil);
+  Row.ID:= 1;
+  Row.N_UP:= BIG;
+  Row.N_DOWN:= -7;
+  Row.T_LONG:= StringOfChar('x', 80);
+  Row.T_SHORT:= '12345';
+  Row.T_NUM:= 12;
+  Row.T_BLOB.Text:= 'line';
+  Row.D_STAMP:= MOMENT;
+  Row.A_UP:= StrToBcd('922337203685477.5807', TFormatSettings.Invariant); { NUMERIC(18,4): FireDAC types this parameter ftBCD }
+  Row.A_FLOAT:= 0.1;
+  Row.B_FLAG:= True;
+  Row.NEWNAME:= 'new';
+  Expect(Service.Save(Row), 'Save: ' + pLog.TakeLastError);
+  var Back: ImcPARTS:= TmcPARTS.Create(nil);
+  Back.ID:= 1;
+  Expect(Service.Load(Back), 'Load: ' + pLog.TakeLastError);
+  Expect(Back.N_UP = BIG, 'INTEGER -> BIGINT');
+  Expect(Back.N_DOWN = -7, 'BIGINT -> SMALLINT');
+  Expect(Back.T_LONG = Row.T_LONG, 'a longer text');
+  Expect(Back.T_NUM = 12, 'VARCHAR -> INTEGER');
+  Expect(Back.T_BLOB.Text.Trim = 'line', 'VARCHAR -> BLOB');
+  Expect(SQLTimeStampToDateTime(Back.D_STAMP) = SQLTimeStampToDateTime(MOMENT), 'DATE -> TIMESTAMP');
+  Expect(BcdCompare(Back.A_UP, Row.A_UP) = 0, 'more decimals');
+  Expect(Back.A_FLOAT = 0.1, 'NUMERIC -> DOUBLE PRECISION');
+  Expect(Back.B_FLAG, 'SMALLINT -> BOOLEAN');
+  Expect(Back.NEWNAME = 'new', 'a new column');
+  { what no longer fits is refused, not cut; the range error of a SMALLINT line names no column }
+  Back.N_DOWN:= 70000;
+  Expect(not Service.Save(Back), 'a number outside SMALLINT is refused');
+  Expect(pLog.TakeLastError <> '', 'and the service has a message');
+  Back.N_DOWN:= 1;
+  Back.T_SHORT:= '123456';
+  Expect(not Service.Save(Back), 'a longer text than the column is refused');
+end;
+
+begin
+  try
+    var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+    Link.VendorLib:= ParamStr(1);
+    var Connection: TFDConnection:= TFDConnection.Create(nil);
+    Connection.LoginPrompt:= False;
+    Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+      'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=Create';
+    Connection.Open;
+    for var Statement: string in TFile.ReadAllText(ParamStr(3)).Split([';']) do
+      if Statement.Trim <> '' then
+        Connection.ExecSQL(Statement);
+    Check(TMicThreadStorage.Create(Connection), TLastErrorLog.Create);
+    Connection.Free;
+    Link.Free;
+  except
+    on E: Exception do
+      Expect(False, 'program: ' + E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(if Failures > 0 then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failures > 0);
+end.

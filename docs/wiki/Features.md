@@ -90,6 +90,7 @@ Build and maintain the per-project and library indexes.
 | [migrate-dbs](migrate-dbs) | `migrate-dbs`; drag-lint > Index & Maintenance > Migrate Index DBs to _D-RAG... |  |
 | [Per-host bindings for refs in a shared include](inc-indexing) | `query`; `usages` |  |
 | [pp-profile](pp-profile) | `pp-profile` |  |
+| [Programs without a .dproj: .cfg and .dof](Old-program-options) | `index` |  |
 | [purge-locals](purge-locals) | `purge-locals`; drag-lint > Index & Maintenance > Shrink Index (purge locals)... |  |
 | [Rebuild Index for This Project](Rebuild-Index-for-This-Project) | drag-lint > Index & Maintenance > Rebuild Index for This Project; `index` |  |
 | [Rebuild Library Index](Rebuild-Library-Index) | drag-lint > Index & Maintenance > Rebuild Library Index |  |
@@ -158,13 +159,13 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**877 rules. 166 have an auto-fix. 448 are on by default.** 715 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
+**881 rules. 168 have an auto-fix. 459 are on by default.** 720 are built-in checks; 156 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
 | bug-patterns | 321 | 48 |
 | complexity | 19 | 3 |
-| concurrency | 9 | - |
+| concurrency | 8 | - |
 | data-flow | 16 | 3 |
 | dead-code | 29 | 16 |
 | dependency-injection | 13 | - |
@@ -178,14 +179,14 @@ Rules, autofix, suppression markers and project-wide checks.
 | platform | 20 | 4 |
 | policy | 8 | - |
 | project-wide | 86 | 9 |
-| refactoring | 47 | 19 |
+| refactoring | 47 | 20 |
 | resource-lifetime | 31 | 9 |
 | review-markers | 6 | 2 |
-| security | 77 | 2 |
-| structure | 43 | 17 |
+| security | 78 | 2 |
+| structure | 43 | 18 |
 | ui | 1 | 1 |
-| visual | 60 | - |
-| **Total** | **877** | **166** |
+| visual | 64 | - |
+| **Total** | **881** | **168** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -249,6 +250,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Fix tiers: certain, possible, suggestion](autofix-tiers) | `lint-all`; `lint-all`; `lint`; `rules` |  |
 | [Fixed-array counter unchecked lint rule (fixed-array-counter-unchecked)](fixed-array-counter-unchecked) | `lint` |  |
 | [Fonts of Windows 11 and Office, and font files in the setup (OFF)](font-rules) | `lint-all`; `lint` |  |
+| [Fonts too small to read or not on this PC (four rules)](font-sizes) | `lint-all` |  |
 | [Forgotten events, incomplete Assign, replaced objects: five rules](class-contract-rules) | `lint-all` |  |
 | [Form and unit consistency rules](form-unit-consistency-rules) | `lint`; `lint-all` |  |
 | [Form Check](form-check) | drag-lint > Form Check > This form; drag-lint > Form Check > All forms of the project; `form-check` |  |
@@ -278,6 +280,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rule schema-precision-loss and lint --repo](schema-precision-loss) | `lint-all`; `lint` |  |
 | [Lint rule: form no menu or click reaches (form-no-ui-path)](form-no-ui-path) | `lint-all`; `lint-all` |  |
 | [Lint rule: SQL built with Format (sql-injection-format)](sonar-security-rules) | `lint` |  |
+| [Lint rule: typed text between quotes of an SQL text (typed-text-in-sql-literal)](typed-text-in-sql) | `lint` |  |
 | [Lint rule: weak TLS version (weak-tls-version)](sonar-security-rules) | `lint` |  |
 | [Lint rules added in 2.3: regex range, epsilon, Format, credential, cursor](lint-rules-230) | `lint` |  |
 | [Lint rules for error codes, call order and lost objects](lint-rules-210) | `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint` |  |
@@ -297,7 +300,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint` |  |
-| [Lint rules](rules) | 877 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 881 rules, 168 fixable; `rules` |  |
 | [lint-all in several processes (--jobs)](lint-all-jobs) | `lint-all` |  |
 | [lint-all says where its time went (--timings)](lint-all-speed) | `lint-all` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
@@ -429,6 +432,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [font-replace](font-replace) | `font-replace` |  |
 | [form-colours](form-colours) | `form-colours` | experimental |
 | [form-realign](form-realign) | drag-lint > Form Check > Realign preview; `form-realign` | experimental |
+| [format-method](format-method) | `format-method`; drag-lint > Format This Method (Ctrl+Alt+O); Editor: drag-lint > Format This Method (Ctrl+Alt+O) | experimental |
 | [Lint --fix through the compile gate](lint-fix-compile-gate) | `lint` |  |
 | [Move a routine, constant, type or class member](move-member) | `move-member`; drag-lint > Refactor > Move Member...; `mcp move_member` |  |
 | [Narrow parameter types (compile-gated)](narrow-param) | drag-lint > Refactor > Narrow Parameter Type...; Editor: drag-lint > Narrow Parameter Type...; `narrow-param` |  |
@@ -441,6 +445,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [Remove redundant casts (compile-gated)](redundant-cast-fix) | `lint` |  |
 | [Rename Symbol](Rename-Symbol) | drag-lint > Refactor > Rename Symbol...; `rename` |  |
 | [safe-delete](safe-delete) | `safe-delete`; drag-lint > Refactor > Safe Delete Symbol... |  |
+| [undo-change](undo-change) | `undo-change` | experimental |
 | [Unit Test Stub (symbol)](Unit-Test-Stub-symbol) | drag-lint > Generate & Export > Unit Test Stub (symbol)...; `generate-test` |  |
 | [unwith](unwith) | `unwith`; `lint`; drag-lint > Refactor > Remove with Statement...; Editor: drag-lint > Remove with Statement... |  |
 | [Uses & Deps Tab](Features) | drag-lint > Uses & Dependencies > Uses & Deps Tab -- review & apply fixes... |  |
@@ -683,7 +688,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [info](info) | `info` |  |
 | [Library Drift Check](Library-Drift-Check) | drag-lint > Index & Maintenance > Library Drift Check...; `library-drift` |  |
 | [Lookup caches and what fills them](repo-lookup-caches) | `repo read-dfm`; `repo migrate`; `repo check` |  |
-| [Lookup layer SDK (interface, fake, conformance suite)](lookup-layer-sdk) | `sdk\pascal\lookup\tests\run_lookup_conformance_selftest.ps1` |  |
+| [Lookup layer SDK (interface, fake, conformance suite)](lookup-layer-sdk) | `sdk\pascal\lookup\tests\DLLookupLayerConformanceTests.dpr` |  |
 | [Maintenance](Maintenance) | procedure: `docs\wiki\Maintenance.md` |  |
 | [manifest where / migrate (installed layout v2)](installed-layout-v2) | `manifest where`; `manifest migrate` |  |
 | [Memory tables: record which table fills them](repo-read-origins) | `repo read-origins` |  |

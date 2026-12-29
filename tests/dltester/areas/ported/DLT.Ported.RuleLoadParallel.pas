@@ -97,11 +97,13 @@ begin
   if FExe = '' then Exit;
   var RulesDir: string:= TDLPaths.Repo('rules');
   var Fixture: string:= TDLPaths.Repo('tests\lint\assert-call.pas');
+  { 2.12 compiles only the rules that can match the file: a large unit needs most of them, the small fixture about twenty }
+  var LargeUnit: string:= TDLPaths.Repo('src\lint\DRagLint.Lint.Linter.pas');
   SetEnvironmentVariable('DRAGLINT_PROFILE', '1');
   try
     for var I: Integer:= 1 to PROFILE_RUNS do
     begin
-      var R: TDLProcResult:= TDLProcess.Run(FExe, ['lint', Fixture, '--json', '--rules-dir', RulesDir]);
+      var R: TDLProcResult:= TDLProcess.Run(FExe, ['lint', LargeUnit, '--json', '--rules-dir', RulesDir]);
       FBestTotal:= Min(FBestTotal, R.ElapsedMs / MS_PER_S);
       var M: TMatch:= TRegEx.Match(R.Both, RULE_LOAD_RX);
       if M.Success then

@@ -12,6 +12,7 @@ uses
   DRagLint.Report.FormTree,
   DRagLint.V151.Api,
   DRagLint.V270.Support,
+  DRagLint.V312.ShownByCode,
   DRagLint.Visual.Merge,
   DRagLint.Visual.Model,
   DRagLint.Visual.Text,
@@ -43,7 +44,8 @@ type
       TDefaultStyle = (dsNoFont, dsFont, dsNotKnown);
       { One write of a property in code: `Form2.Label1.Caption:= ..` gives Name = label1, Before = form2. }
       TCodeWrite = record
-        FilePath, Before: string;
+        Place: TShownWrite;
+        Before: string;
         What: TCodeChange;
       end;
     var
@@ -55,6 +57,7 @@ type
       FIndex: TIndexReader;
       FWrites: TObjectDictionary<string, TList<TCodeWrite>>;
       FFormNames: TDictionary<string, Boolean>;
+      FShown: TShownByCode;
       FDefaultStyle: TDefaultStyle;
       FDefaultFont: TArray<TVisualProp>;
       { by the path of the form file; nil = cannot be read; not assigned when every ForEach reads again }
@@ -64,8 +67,11 @@ type
     function IsCreated(const pClass: string): Boolean;
     procedure GiveDefaultStyle(const pForm: TVisualForm);
     procedure LoadWrites;
-    procedure AddWrite(const pPath, pReceiver, pName: string);
+    procedure AddWrite(const pPlace: TShownWrite; const pReceiver: string);
+    function WritesOf(const pForm: TVisualForm; const pObj: TVisualObject; pWanted: TCodeChanges): TArray<TShownWrite>;
+    procedure FindCaptionsThatStay(const pForm: TVisualForm);
     function HandedOn(const pUnit, pName: string): TCodeChanges;
+    function IsAbout(const pWrite: TCodeWrite; const pForm: TVisualForm; const pUnits: TArray<string>): Boolean;
     function WrittenFor(const pForm: TVisualForm; const pUnits: TArray<string>; const pObj: TVisualObject): TCodeChanges;
   public
     /// <summary>Reads the project.</summary>
@@ -99,6 +105,33 @@ type
     /// <param name="pWanted">What the caller asks for.</param>
     /// <returns>The part of pWanted that was found. Where: see ChangedInCode.</returns>
     function ChangesInCode(const pForm: TVisualForm; const pObj: TVisualObject; pWanted: TCodeChanges): TCodeChanges;
+    /// <summary>The texts code gives a control.</summary>
+    /// <param name="pForm">The form.</param>
+    /// <param name="pObj">The control.</param>
+    /// <param name="pTexts">What could be read, in the order of the source.</param>
+    /// <returns>True when that is every place that sets the text.</returns>
+    function TextsInCode(const pForm: TVisualForm; const pObj: TVisualObject; out pTexts: TArray<TShownText>): Boolean;
+    /// <summary>Is the text of a memo the one of the form file for as long as the form is open?</summary>
+    /// <param name="pForm">The form.</param>
+    /// <param name="pObj">The memo.</param>
+    /// <returns>False when a unit names its lines or its text, hands it on, or reaches controls by number or name.</returns>
+    function LinesStay(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+    /// <summary>Does something while a control has another caption, one the user sees.</summary>
+    /// <param name="pObj">The control; it has its own caption again afterwards.</param>
+    /// <param name="pText">The caption.</param>
+    /// <param name="pDo">What is done.</param>
+    class procedure WithCaption(const pObj: TVisualObject; const pText: string; const pDo: TProc); static;
+    /// <summary>Are two controls of one parent, both visible in the form file, seen at the same time?</summary>
+    /// <param name="pForm">The form.</param>
+    /// <param name="pA">The first control.</param>
+    /// <param name="pB">The second one.</param>
+    /// <returns>stTogether when no code shows or hides them.</returns>
+    function SeenTogether(const pForm: TVisualForm; const pA, pB: TVisualObject): TSeenTogether;
+    /// <summary>Does the user never see the control, because one with a window of its own lies wholly on it?</summary>
+    /// <param name="pForm">The form with its layout calculated.</param>
+    /// <param name="pObj">A control without a window.</param>
+    /// <returns>False also when code moves, shows or hides one of the two.</returns>
+    function IsCovered(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
     /// <summary>The first of the changes in words.</summary>
     /// <param name="pChanges">From ChangesInCode.</param>
     /// <returns>A sentence without a full stop, 'code sets its text' for example; '' for an empty set.</returns>
@@ -150,6 +183,8 @@ type
 implementation
 
 uses
+  System.RegularExpressions,
+  DRagLint.Core.NameRegEx,
   System.StrUtils,
   DRagLint.FieldRepo.DfmRead,
   DRagLint.Report.FormSource,
@@ -164,21 +199,26 @@ const
   PIXELS_PER_INCH = 'PixelsPerInch';
   DEFAULT_PIXELS = '96';
   SELF_NAME = 'Self';
+  GAP = '   ';
+  { a time of day, a binding in braces, a line of signs }
+  WRITTEN_LATER = '\d:\d\d|\{.+\}|^[^\w]*$|^_+$';
   { the classes whose text was compared with the drawn control; TDBCheckBox and TDBRadioGroup leave the drawing to the same ancestor as TCheckBox and TRadioGroup }
-  MEASURED: array[0..14] of string = ('TLabel', 'TStaticText', 'TButton', 'TBitBtn', 'TSpeedButton', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TRadioGroup',
+  MEASURED: array[0..17] of string = ('TLabel', 'TStaticText', 'TButton', 'TBitBtn', 'TSpeedButton', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TRadioGroup',
+    'TRzGroupBox', 'TRzRadioGroup', 'TRzDBRadioGroup',
     'TDBCheckBox', 'TDBRadioGroup', 'TcxLabel', 'TcxButton', 'TcxCheckBox', 'TcxGroupBox');
   { what decides the text, its font and its room }
-  DECIDING: array[0..12] of string = ('Caption', 'Width', 'Height', 'Align', 'AutoSize', 'WordWrap', 'Alignment', 'Layout', 'ParentFont',
-    'Font.', 'Style.', 'Properties.', 'ShowAccelChar');
-  SQL_WRITES = 'SELECT f.path, COALESCE(r.receiver_text, ''''), LOWER(r.name_text) FROM refs r JOIN files f ON f.id = r.file_id ' +
+  DECIDING: array[0..15] of string = ('Caption', 'Width', 'Height', 'Align', 'AutoSize', 'WordWrap', 'Alignment', 'Layout', 'ParentFont',
+    'Font.', 'Style.', 'Properties.', 'ShowAccelChar', 'GroupStyle', 'ShowCheckBox', 'CaptionFont.');
+  SQL_WRITES = 'SELECT f.path, COALESCE(r.receiver_text, ''''), LOWER(r.name_text), r.start_line, COALESCE(s.impl_start_line, 0) FROM refs r ' +
+    'JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
     'WHERE COALESCE(r.receiver_text, '''') <> '''' AND ' +
     '(((r.kind = ''write'' OR r.access_mode = ''write'') AND LOWER(r.name_text) IN (''caption'', ''text'', ''width'', ''height'', ''boundsrect'', ' +
     '''align'', ''autosize'', ''wordwrap'', ''font'', ''style'', ''parentfont'', ''name'', ''size'', ''action'', ''properties'', ''stylecontroller'', ' +
-    '''visible'', ''left'', ''top'', ''parent'', ''anchors'')) ' +
-    'OR LOWER(r.name_text) IN (''setbounds'', ''settextbuf'', ''assign'', ''show'', ''hide'', ''bringtofront'', ''sendtoback''))';
+    '''defaultrowheight'', ''rowheights'', ''visible'', ''left'', ''top'', ''parent'', ''anchors'', ''groupstyle'', ''showcheckbox'')) ' +
+    'OR LOWER(r.name_text) IN (''setbounds'', ''settextbuf'', ''assign'', ''show'', ''hide'', ''bringtofront'', ''sendtoback'')) ORDER BY f.path, r.start_line';
   { what a write of a property or a call of a method changes; every other name of SQL_WRITES is about the font }
   TEXT_NAMES: array[0..3] of string = ('caption', 'text', 'action', 'settextbuf');
-  SIZE_NAMES: array[0..6] of string = ('width', 'height', 'boundsrect', 'align', 'autosize', 'wordwrap', 'setbounds');
+  SIZE_NAMES: array[0..10] of string = ('defaultrowheight', 'rowheights', 'width', 'height', 'boundsrect', 'align', 'autosize', 'wordwrap', 'setbounds', 'groupstyle', 'showcheckbox');
   PLACE_NAMES: array[0..5] of string = ('left', 'top', 'parent', 'anchors', 'bringtofront', 'sendtoback');
   SHOWN_NAMES: array[0..2] of string = ('visible', 'show', 'hide');
   FONT_PART = 'font';
@@ -199,6 +239,7 @@ begin
   FClasses:= TVisualClassFactsReader.Create(pCtx.Store, pCtx.LibStore, Table, pKnowsStandard and (pCtx.LibStore = nil));
   FMeter:= TVisualTextMeter.Create;
   FIndex:= TIndexReader.Create(pCtx.Store);
+  FShown:= TShownByCode.Create(FIndex);
   FWrites:= TObjectDictionary<string, TList<TCodeWrite>>.Create([doOwnsValues]);
   FFormNames:= TDictionary<string, Boolean>.Create;
   var Files:= TList<string>.Create;
@@ -308,6 +349,7 @@ begin
   FTree.Free;
   FFormNames.Free;
   FWrites.Free;
+  FShown.Free;
   FIndex.Free;
   FMeter.Free;
   inherited;
@@ -321,7 +363,12 @@ begin
   try
     while not Query.Eof do
     begin
-      AddWrite(Query.Fields[0].AsString, Query.Fields[1].AsString, Query.Fields[2].AsString);
+      var Place:= Default(TShownWrite);
+      Place.FilePath:= Query.Fields[0].AsString;
+      Place.Name:= Query.Fields[2].AsString;
+      Place.Line:= Query.Fields[3].AsInteger;
+      Place.RoutineLine:= Query.Fields[4].AsInteger;
+      AddWrite(Place, Query.Fields[1].AsString);
       Query.Next;
     end;
   finally
@@ -347,9 +394,9 @@ begin
 end;
 
 { Every part of the receiver counts: the label of `Form2.Label1.Font` is its second one. }
-procedure TVisualRun.AddWrite(const pPath, pReceiver, pName: string);
+procedure TVisualRun.AddWrite(const pPlace: TShownWrite; const pReceiver: string);
 begin
-  var What:= ChangeOf(pReceiver, pName);
+  var What:= ChangeOf(pReceiver, pPlace.Name);
   var Before:= '';
   for var Part in pReceiver.Split(['.']) do
   begin
@@ -363,7 +410,7 @@ begin
       FWrites.Add(Name, Writes);
     end;
     var Write: TCodeWrite;
-    Write.FilePath:= LowerCase(pPath);
+    Write.Place:= pPlace;
     Write.Before:= Before;
     Write.What:= What;
     Writes.Add(Write);
@@ -385,6 +432,7 @@ begin
   try
     Result:= FMerge.Read(pPath);
     GiveDefaultStyle(Result);
+    FindCaptionsThatStay(Result);
   except
     on EDfmReadError do  // a template or a damaged file: nothing is known about this form, the others are checked
       Result:= nil;
@@ -444,7 +492,16 @@ begin
   end;
 end;
 
-{ A name in another unit is this control only behind a name that is not another form of the project: `Form2.Label1`. }
+{ Behind the name of another form of the project the name is never this control: `Form2.Label1`. In another unit it needs a name before it. }
+function TVisualRun.IsAbout(const pWrite: TCodeWrite; const pForm: TVisualForm; const pUnits: TArray<string>): Boolean;
+begin
+  var IsHere: Boolean:= MatchText(pWrite.Place.FilePath, pUnits);
+  if pWrite.Before = '' then
+    Exit(IsHere);
+  { a frame on this form can have the name of a form file }
+  Result:= SameText(pWrite.Before, pForm.Root.ObjName) or not FFormNames.ContainsKey(pWrite.Before) or IsHere and (pForm.Find(pWrite.Before) <> nil);
+end;
+
 function TVisualRun.WrittenFor(const pForm: TVisualForm; const pUnits: TArray<string>; const pObj: TVisualObject): TCodeChanges;
 begin
   Result:= [];
@@ -452,9 +509,90 @@ begin
   if not FWrites.TryGetValue(LowerCase(pObj.ObjName), Writes) then
     Exit;
   for var Write in Writes do
-    if MatchText(Write.FilePath, pUnits) or
-      (Write.Before <> '') and (SameText(Write.Before, pForm.Root.ObjName) or not FFormNames.ContainsKey(Write.Before)) then
+    if IsAbout(Write, pForm, pUnits) then
       Include(Result, Write.What);
+end;
+
+function TVisualRun.WritesOf(const pForm: TVisualForm; const pObj: TVisualObject; pWanted: TCodeChanges): TArray<TShownWrite>;
+begin
+  Result:= nil;
+  var Writes: TList<TCodeWrite>;
+  if (pObj.ObjName = '') or not FWrites.TryGetValue(LowerCase(pObj.ObjName), Writes) then
+    Exit;
+  var Units:= UnitsOf(pObj, pForm);
+  for var Write in Writes do
+    if (Write.What in pWanted) and IsAbout(Write, pForm, Units) then
+    begin
+      var Place:= Write.Place;
+      Place.IsUncertain:= (Write.Before <> '') and not SameText(Write.Before, pForm.Root.ObjName) and (pForm.Find(Write.Before) = nil);
+      Result:= Result + [Place];
+    end;
+end;
+
+function TVisualRun.TextsInCode(const pForm: TVisualForm; const pObj: TVisualObject; out pTexts: TArray<TShownText>): Boolean;
+begin
+  pTexts:= nil;
+  Result:= True;
+  for var Write in WritesOf(pForm, pObj, [ccText]) do
+  begin
+    var Text: TShownText;
+    if not Write.IsUncertain and FShown.TextOf(pObj.ObjName, Write, Text) then
+      pTexts:= pTexts + [Text]
+    else
+      Result:= False;
+  end;
+end;
+
+function TVisualRun.LinesStay(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+begin
+  Result:= pObj.ObjName <> '';
+  for var CodeUnit in UnitsOf(pObj, pForm) do
+    Result:= Result and not FShown.Reaches(CodeUnit, pObj.ObjName, pObj.ClsName) and not FShown.IsUsed(CodeUnit, pObj.ObjName) and not FShown.ChangesLines(CodeUnit, pObj.ObjName);
+end;
+
+class procedure TVisualRun.WithCaption(const pObj: TVisualObject; const pText: string; const pDo: TProc);
+const
+  CAPTION = 'Caption';
+begin
+  var Own: TVisualProp;
+  var HasOwn:= pObj.Find(CAPTION, Own);
+  var Stays:= pObj.CaptionStays;
+  var Given:= if HasOwn then Own else Default(TVisualProp);
+  Given.Name:= CAPTION;
+  Given.Text:= pText;
+  pObj.SetProp(Given);
+  pObj.CaptionStays:= True;
+  try
+    pDo();
+  finally
+    pObj.CaptionStays:= Stays;
+    if HasOwn then
+      pObj.SetProp(Own)
+    else
+      pObj.RemoveProp(CAPTION);
+  end;
+end;
+
+function TVisualRun.SeenTogether(const pForm: TVisualForm; const pA, pB: TVisualObject): TSeenTogether;
+begin
+  Result:= FShown.Compare(pA.ObjName, pB.ObjName, WritesOf(pForm, pA, [ccShown]), WritesOf(pForm, pB, [ccShown]));
+end;
+
+{ `Label24` with the caption Label24, and no code knows it: that is what the user sees. }
+procedure TVisualRun.FindCaptionsThatStay(const pForm: TVisualForm);
+begin
+  var Later:= TRegEx.Create(WRITTEN_LATER);
+  for var Obj in pForm.Objects do
+  begin
+    if (Obj.Facts.Role not in [vrLabel, vrStaticText]) or (Obj.ObjName = '') or not IsPlaceholderCaption(Obj.Text('Caption'), Obj.ObjName, Obj.ClsName) or
+      Obj.Text('Caption').Trim.Contains(GAP) or { a hole between words is made for another control }
+      Later.IsMatch(Obj.Text('Caption')) then
+      Continue;
+    var IsTouched: Boolean:= WritesOf(pForm, Obj, [ccText]) <> nil;
+    for var CodeUnit in UnitsOf(Obj, pForm) do
+      IsTouched:= IsTouched or FShown.Reaches(CodeUnit, Obj.ObjName, Obj.ClsName) or FShown.IsUsed(CodeUnit, Obj.ObjName);
+    Obj.CaptionStays:= not IsTouched;
+  end;
 end;
 
 { Is the name behind pBefore one in a list in brackets? A declaration `Label1, Label2: TLabel;` has no bracket, a comparison hands nothing on. }
@@ -480,7 +618,10 @@ begin
     if After.StartsWith('.') or After.StartsWith(':') then
       Continue;
     if EndsText('with', Before) or StartsText('do', After) then
-      Include(Result, ccWith)
+    begin
+      if FShown.WithChangesLook(pUnit, Place.Line) then
+        Include(Result, ccWith);
+    end
     else if After.StartsWith(']') or (After.StartsWith(')') or After.StartsWith(',')) and IsArgument(Before) then
       Include(Result, ccHanded);
   end;
@@ -495,6 +636,19 @@ begin
   if pWanted * [ccHanded, ccWith] <> [] then
     for var CodeUnit in Units do
       Result:= Result + HandedOn(CodeUnit, pObj.ObjName) * pWanted;
+end;
+
+function TVisualRun.IsCovered(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+const
+  MOVES = [ccSize, ccPlace, ccShown, ccHanded, ccWith];
+begin
+  Result:= False;
+  if (pObj.Parent = nil) or (pObj.Facts.Windowed <> vaNo) or not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty or (ChangesInCode(pForm, pObj, MOVES) <> []) then
+    Exit;
+  for var Other in pObj.Parent.Children do
+    if (Other.Facts.Windowed = vaYes) and (Other.Shown = vsShown) and Other.Bounds.Known and Other.Bounds.Rect.Contains(pObj.Bounds.Rect) and
+      (ChangesInCode(pForm, Other, MOVES) = []) then
+      Exit(True);
 end;
 
 function TVisualRun.ChangedInCode(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;

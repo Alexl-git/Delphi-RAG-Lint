@@ -5,19 +5,63 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.12.0 -- unreleased
 
-### Read this first
-- **Thirteen more rules of pure style are off by default:** `with-statement`, `explicit-default-property-reference`, `uses-global-census`,
-  `index-loop-to-for-in`, `negated-condition-with-else`, `consecutive-declaration-section`, `redundant-parentheses`, `pos-for-contains`,
-  `length-zero-compare`, `free-then-nil-to-freeandnil`, `explicit-tobject-inheritance`, `pascal-style-result`, `inline-assembly`. They made 30 % of all
-  findings of 2.11 on 47 sets of older source (51,104 of 172,925). 422 were read: 420 are true, at most 25 worth a change. `explain <rule>` shows the figures.
-  `nested-with`, `with-hides-outer-symbol` and `with-takes-newer-member` name the places where a `with` does harm and stay on.
-- **To have them back:** `--profile style` for one run, `"profile": "style"` in `drag-lint-lint.json` for every run and the editor; both bring back the ten of
-  2.11, too. For a single rule `--enable <rule>` or the list `"enabled"`. What your project names under `"disabled"` stays off. `--fix` without a rule
-  list no longer repairs these thirteen; add `--profile style`, or name the rule with `--fix-rule`.
-  Your `// dl:ok` marks for these rules may stay: a mark of a rule that is off is reported neither as unused nor, since this version, as stale. A mark of a rule that you switch off yourself with `--disable` is still checked.
-- 877 rules in 23 categories, 448 on by default (2.11.0: 875 rules, 484 on). No rule was removed.
+### SQL and filter texts
+- **New rule `typed-text-in-sql-literal`** (security, CWE-89, off by default): the text of an edit, memo, combo box or input box stands between quotes of an SQL text or a dataset filter. A name like O'Brien ends the value there and the statement fails. The message shows the parameter for BDE, ADO or FireDAC with your names in it, and `QuotedStr` for a filter. It needs no index and works with a project of Delphi 5. Where it reports a line, `sql-injection-concat`, `sql-injection-format` and `taint-sql-injection` stay silent.
+- **The taint rules follow the member of an object, not the whole object:** `FData.Connection.ConnectionString := X` no longer marks every other property of `FData` as text from outside.
+
+### Format one method
+- `drag-lint format-method --in Orders.pas --line 120` shows how the method at that line would look; `--apply` writes it. Every other byte of the unit stays as it was. The formatter comes with drag-lint: an installed YADF is not needed, and it works on Delphi 5 code. When a method cannot be formatted it says why.
+- DL Console has a page for it: **Current file > Format method**, with the method before and after, **Apply** and **Undo**. An entry in the Tools menu of Delphi 5 and later opens it at the cursor (`--format-method`).
+- In RAD Studio: **drag-lint > Format This Method (Ctrl+Alt+O)**. It formats the text in the editor, saved or not; Ctrl+Z takes it back.
+- The formatter is a program of its own (YADF2, MPL-2.0) in the folder `yadf2`, with its licence and its source.
+
+### Take a repair back
+- `drag-lint undo-change --in Orders.pas` takes back the last change of `format-method --apply` or `lint --fix --apply`: every file of that change, or none. It refuses when a file was changed since. In DL Console: **Source > Undo the last change**.
+
+### Fonts
+- **Four rules for the size of fonts**, all off, category `visual`: `font-too-small-to-read` measures the letters and compares them with Tahoma 8 (Calibri 8 is reported, Calibri 9 is not), `font-size-not-in-font` names sizes a bitmap font such as MS Sans Serif does not have, `font-not-made-for-size` heading fonts in small sizes, `font-not-on-this-pc` fonts that are missing here and what Windows draws instead.
+- **`form-check` says at the top** when a font of the form, or of the change you try, is not on this PC (`missing_fonts` in the JSON).
+- **`font-report` shows the letters:** height of the letters at 100 to 200 %, each font and size drawn with Tahoma 8 below it, and the fonts your colleagues need. `--allowed-fonts <file>` writes these as the setting `allowed_fonts`, a list your team can agree on.
+- The messages of `font-not-from-windows` and its neighbours say that other developers and customers may not have the font.
+- `dfm-font-too-small` is silent when `font-too-small-to-read` is on. The rules for cut texts now also measure the font name `Default`.
+
+### Index and links
+- **Calls of overloaded routines are linked by the types of the arguments.** The order in which the Delphi compiler prefers one parameter type to another was measured for 3,760 combinations; a call is linked for certain only when one overload is at least as good for every argument and better for one. Everything else stays marked as ambiguous.
+- Also linked now: members of types declared inside generic classes, calls behind a call with overloads (`Parallel.For(1, 10).NoWait`), names written with `&`, helper methods of an ancestor of a library class, class methods of `TObject` on a class reference.
+- **A program without a .dproj (Delphi 1 to 7) is indexed with the options of its .cfg and .dof:** search folders, include folders, defines and unit aliases. Before, a unit found only over the search path was missing and nothing said so. The run names the file it used and each folder that does not exist. Lint, `form-check`, `font-report` and DL Console work on the same files. Page: Old-program-options.
+- A unit that a .dpr or .dpk lists and that has no file is named by `index`, by `reconcile-project` (NOT FOUND, `unitsNotFound` in `--json`) and by the rule `used-unit-not-resolvable`.
+- Graph viewer: the notes for text documents that 2.9.0 announced were not in the viewer of 2.9.0 to 2.11.0; they are now.
+- An index run that waits for the write lock says so in its "still running" lines, and no longer waits for ever beside an engine that stands still.
+- **The variable of a loop over a split string has its type again:** `for var S in TEncoding.UTF8.GetString(B).Split([';']) do`, where a call gives the string and the project compiles its own copy of `System.SysUtils`; 2.11.0 left `S` and the members called on it unknown.
+
+### ORM generator
+- Generated server units draw the number of a new row through `uMicNextNumber` (`NextSequence` / `NextIdentity`). `NextID` of units and base units written up to 2.11 ended in an access violation; `update-orm` repairs it.
+- `uMicNextNumber` has `RequestedNumber`: the answer to `GEN=<sequence>` and `GEN=<TABLE>.<COLUMN>` of an identity column.
+- `update-orm` renews the key text of a client unit whose key is a Byte or an enumeration (up to 2.10 it had `%s`, an EConvertError at run time).
+- A row with a NUMERIC or DECIMAL column of 10 to 18 digits with 4 decimals can be saved (before: error -338, parameter type changed).
+- `refresh-schema` and `update-orm` list the columns that changed; a `VAR_TYPE` set by hand stays while the column keeps its type.
+- `update-orm` keeps the form of `Save` a unit has.
+- `repo update-orm` and `repo gen-dataservice` with `--new-key-reply`: Save sends a new row with the key 0, the server draws the key and the reply carries it. Bring the server up to date first, then the clients: a new client with an older server stores the new row but does not learn its key; Save says so and returns False.
+
+### Form Check
+- `form-realign` repairs forms that store their outer size, which every form of an old Delphi with `AutoScroll` does.
+- Form Check reads which text the code gives a label or button and which controls are shown in turn: possible places become findings or go away.
+- Tabs in several rows, read-only memos that hide lines, rows of a string grid that are too low.
+- The pages of Form Check show the pictures of buttons and tabs.
+- `dfm-label-overlap` is on by default: at least 18 of its 22 different findings on 26 form sets are right and worth a change.
+- **`dfm-caption-cut` judges the group boxes and radio groups of Raize** (`TRzGroupBox`, `TRzRadioGroup`, `TRzDBRadioGroup`), with the room that `GroupStyle` leaves. Not judged: `gsCustom`, a check box in the caption, a `CaptionFont` of its own, a style that code sets, a banner or underlined caption that is not at the left. Form Check counts these captions as measured now.
 
 ### Rules
+- `interface-reference-cycle` follows lists, dictionaries, arrays and unit-qualified names; a tree of the same interface and a form or component that does not count its references are no longer named.
+- A locked or empty file beside the project no longer stops the secret rules and the SQL rules; the run names the file and goes on.
+- `dfm-component-unused` no longer names components that work only by being on the form.
+- `parser-error` and `syntax-error` name one place once: `syntax-error` stands, `parser-error` stays where `syntax-error` is silent or off.
+- `lint-all`: a project without lint settings of its own gets the default rules, wherever the command is started. Before, a `drag-lint-lint.json` of the working folder was taken. One line says which settings and which profile were used.
+- `lint <form.dfm>` also reports what the rules of its unit find in the form.
+- `exclude_units` names a program with or without `.dpr`.
+- `field-could-be-local` no longer reports a field that keeps its object alive (interface, method reference, Variant, arrays and records of them).
+- `multiple-statements-per-line` does not count a semicolon in a string or a comment.
+- `sql-table-without-primary-key` and `sql-foreign-key-missing` stay silent when a script could not be read.
 - **More rules are off by default.** Each rule was read on old programs (Delphi 5 to 7 style) and stays on when at least 16 of 20 findings are true and worth a
   change. Off now, with the figures in `drag-lint explain <rule>`: `ambiguous-unit-reference`, `argument-narrows`, `assignment-narrows`, `boolean-assign-if`,
   `confusable-identifier`, `deprecated-rtl-function`, `empty-conditional`, `indexof-result-unchecked`, `local-field-prefix`, `override-only-inherited`, `processmessages-in-handler`,
@@ -74,6 +118,73 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `component-fixed-pixels`: the number of points of `Polygon` is no distance.
 - A rule that is off in the catalogue no longer reports in a plain run (`epsilon-too-small`, `format-specifier-invalid`,
   `regex-class-suspicious-range`).
+
+### Repairs
+- **Two more rules repair themselves (168 now):** `explicit-default-property-reference` writes `X[I]` for `X.Items[I]`, `negated-condition-with-else` writes `if C then B else A` for `if not C then A else B`. Certain where it is proved: 1,626 places in seven open source libraries, every unit compiles to the same code.
+- `lint F.pas --fix --apply` without project and index compiles the unit before and after and refuses a repair that breaks it. Where that is not possible only repairs that change no code are written. `--no-compile-gate` gives the old way and says "not compiled".
+- `convert-apply`, `font-replace`, `form-realign` and `uses-fix` end with a plain line when no project was built: "not compiled: ...; backup: ...".
+- `--fix-rule` with a list or an unknown rule is an error, exit 2.
+- `lint <file> --fix --fix-rule redundant-cast` changes only that file. Before, every file of the index was changed. A file the index does not hold is named.
+- A compiler error in an include file with a long folder keeps its file and line.
+- A repair that needs a unit adds a uses clause when the file has none, writes one clause for several repairs, and says so when there is no place for it (`manual-inrange` and others).
+- `is-always-true` and `nil-comparison` no longer write `Assigned()` around a function, which does not compile.
+- `contains-before-remove` no longer writes its repair as certain when the key is a property.
+- `convert-apply --raise-encoding` asks for the code page of an ANSI file with letters outside ASCII (`"<path>=utf8-bom:1251"`); the Converter names that of the PC and says so in its question.
+
+### Commands and own rules
+- **Safety:** a rule of your own that a pull adds or changes does not run before you allow it again (`rule-allow`); `rule-allow <file>` allows one rule. A yes given with 2.9 to 2.11 is asked for once more.
+- `rename` accepts a field, method or property whose attribute stands on a line above it.
+- `document --unit` takes the name of a unit; an unknown unit ends with exit 2 instead of "0 public decl(s)".
+- RAD Studio: "drag-lint Options..." opens the options page.
+- A data module may need up to 60 seconds for its first answer.
+- DL Console and the chart viewer could hang at the start on a very busy computer (second cause).
+- `--help` names every option a command accepts.
+- `repo gen-orm-tests --save` names the commands that take `--save` again; it said that the option needs a value.
+
+### Circular units and check builds
+- **Check builds** (`lint --fix`, refactorings, `cycles --fix`) write exe, bpl, dcp and dcu into temporary folders and hold build events back. A project whose output cannot be moved is refused (`own-output`); `--build-in-project` builds as before.
+- `cycles --fix --hub-surface`: a hub without a uses clause in its interface gets one; a hub class that cannot take the interface is refused with the reason; the program, package and project file list the new unit.
+- `cycles --fix`: a moved type takes its forward declaration and its switches along; a package lists the leaf unit; a class whose private members are used by code that stays is refused.
+
+### Small repairs
+- A missing, damaged or wrong DLL beside drag-lint.exe (tree-sitter, the grammars, sqlite3) no longer opens a window of Windows. drag-lint says which file it is on stderr and ends with exit code 10; the RAD Studio plugin shows it in the status bar.
+- The plugin does not stop an engine that only waits for the processor. The message tells a hung engine from a starved one.
+- `repo gen-orm --overwrite-edited` says that `update-orm` takes the option.
+- `register-project`: exit 1 when drag-lint.json cannot be written.
+- MCP `find_unit` knows a library index by its section in drag-lint.json, whatever the file is called.
+### Rename, change signature, create overload
+- `rename`: a local variable leaves a parameter of the same name in an anonymous method, and other symbols of that name, alone. A unit is never renamed; the help says so.
+- `change-signature`: a used unit outside the index is searched in the folders of the project and read, where the plan was refused before; one that is found nowhere is printed as "not seen".
+- `change-signature` and `create-overload` take an overload by its types (`Unit.TClass.Run(Integer, string)`) or by `--line`.
+
+### Speed and memory
+- `lint <file>`: only the rules whose syntax can occur in the file are prepared; about 7 seconds of processor time become 0.3 to 2.3. The findings are the same. A rule file of your own that is written wrongly is still reported at once; only a pattern that the grammar can never produce is reported with the first file that holds all of its parts.
+- `lint-all`: the memory of the syntax trees goes back to Windows after each project-wide pass (`DRAGLINT_TS_HEAP=0` switches back to the old way). On a large project the most memory of one process can still be higher than before.
+- `lint-all --jobs`: the scan processes do seven project-wide passes instead of two. The report is the same. The limit for their memory is 4096 MB for each process (was 2048).
+- `index`: a run in which nothing changed leaves the calls and dispatch stages out also when a library index is named, and opening an index that is up to date no longer tries to add columns that are there.
+- `doc-drift`: about a fifth less processor time on a large project.
+- Hover on a very common name (Create, Free): the source files of all references are no longer read.
+
+### Tests
+
+- Test runner: `battery.bat stop` ends a run with its engines; the first line of a red names test, expected, got and file; a file with the reds only.
+- The window drivers of the rule editor and the SDK self tests are Delphi tests; no test needs PowerShell for its own work.
+
+### Read this first
+- **Thirteen more rules of pure style are off by default:** `with-statement`, `explicit-default-property-reference`, `uses-global-census`,
+  `index-loop-to-for-in`, `negated-condition-with-else`, `consecutive-declaration-section`, `redundant-parentheses`, `pos-for-contains`,
+  `length-zero-compare`, `free-then-nil-to-freeandnil`, `explicit-tobject-inheritance`, `pascal-style-result`, `inline-assembly`. They made 30 % of all
+  findings of 2.11 on 47 sets of older source (51,104 of 172,925). 422 were read: 420 are true, at most 25 worth a change. `explain <rule>` shows the figures.
+  `nested-with`, `with-hides-outer-symbol` and `with-takes-newer-member` name the places where a `with` does harm and stay on.
+- **To have them back:** `--profile style` for one run, `"profile": "style"` in `drag-lint-lint.json` for every run and the editor; both bring back the ten of
+  2.11, too. For a single rule `--enable <rule>` or the list `"enabled"`. What your project names under `"disabled"` stays off. `--fix` without a rule
+  list no longer repairs these thirteen; add `--profile style`, or name the rule with `--fix-rule`.
+  Your `// dl:ok` marks for these rules may stay: a mark of a rule that is off is reported neither as unused nor, since this version, as stale. A mark of a rule that you switch off yourself with `--disable` is still checked.
+- 877 rules in 23 categories, 448 on by default (2.11.0: 875 rules, 484 on). No rule was removed.
+
+### Paradox and other data modules
+- **A setting that prevents the wrong rows of the BDE:** with `MAXBUFSIZE` larger than the largest BLOB no BDE program read wrong rows any more while another one wrote; a larger `SHAREDMEMSIZE` does not help. Measured values: `docs\wiki\data-modules.md`, "A BDE setting that prevents the wrong rows".
+- **No half CSV file after a failed export:** when a data module could not read a table to its end, or reading ended with an error, the CSV file of that table is deleted; every file in the export folder is a whole table. In 2.11 only the Paradox module did that.
 
 ## v2.11.0 -- 2026-12-29
 
@@ -482,7 +593,7 @@ Units written by `gen-orm` or `gen-dataservice` of 2.10 or earlier can hold or s
 - `site --link <name>=<folder>[=<url>]`: a type or unit of another project links to its page in the site of that project. A name that site does not hold gets no link.
 - `site --rtl-help`: units and types of the RTL, VCL and FireDAC link to the online help of Embarcadero. The build opens no connection. `--library-db <db>|none` names the library index that says which unit declares a name.
 - `site` and `explorer --wiki`: a type page lists its **inherited members**, the nearest ancestor first, each with a link.
-- Graph viewer: a README.md, .ini, .json, .pdf or .sql text that names a declaration is drawn as a yellow note with dashed lines to its units; a check box takes the notes out.
+- Graph viewer: a README.md, .ini, .json, .pdf or .sql text that names a declaration is drawn as a yellow note with dashed lines to its units; a check box takes the notes out (not in the released viewer before 2.12).
 - `explorer --wiki` takes `--link`, `--rtl-help` and `--library-db`, as `site` does.
 - **Units at risk because few people know them:** `ask knowledge-map` (IDE: Reports > Units at risk: few people know them) reads the git or hg history: people and shares per unit, units with a single owner, the most used first; `--if-leaves "<person>"` = the units nobody else has changed. `--no-names` prints letters for names, `--since` limits the time, `--html` writes one page to pass on, `--json` the whole map. It is a map of units, never a rating of people: no form of it has a total per person. A `.mailmap` file joins two names of one person, for hg too; renames are followed.
 - `explorer --owners`: colour the project map by the number of people who changed each unit (counts, no names).

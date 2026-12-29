@@ -47,9 +47,10 @@ uses
   DLT.T4gs3.FlagVerbMap;
 
 const
-  // RECORDED BASELINE of the runner ($BaselineCells / $BaselineVerbs).
-  BASELINE_CELLS = 102;  // 2.2 INT22B: 99 -> 102 / 23 -> 26 verbs (2.2 verbs whose usage line misses an accepted flag, e.g. extract-interface --base-unit, extract-superclass --own-unit, check-init --repo; 2.3 tail: put them on the help lines and ratchet back); v210 INT21h: 102 -> 99 once --preview-json is exempt (the 3 'owed' cells were phantoms, see EXEMPT)
-  BASELINE_VERBS = 26;
+  { 102 at 26 commands until 2.11. Since 2.12 --help lists each option of the registry that no line of the command names, so a new gap
+    is closed by the flags of features\entries, not by a higher number here. }
+  BASELINE_CELLS = 0;
+  BASELINE_VERBS = 0;
   MIN_VERBS = 50;
   MIN_FLAGS = 100;
   MIN_GROUPS = 4;
@@ -68,16 +69,22 @@ const
   // parse); the map charges it to check-ast / lint-all / lint-project, which share a routine reading Args.PreviewJson but never get it.
   EXEMPT: array[0..9] of string = ('--expr', '--from-block', '--selftest-fts5', '--selftest-schema', '--use-ignore', '--dir',
     '--target', '--verify-edits', '--verify-strict', '--preview-json');
+  { The map charges these to the command, and the command does nothing with them: the parser sets them for the other extract command only,
+    or they reach the settings of the rules, of which the command reads the excluded folders. --help must not offer them. }
+  WITHOUT_EFFECT: array[0..14] of string = ('extract-interface --base-unit', 'extract-superclass --own-unit', 'check-init --repo',
+    'allow --taint-profile', 'document --disable', 'document --fix-rule', 'document --stand-in-for', 'document --taint-profile',
+    'document-all --disable', 'document-all --fix-rule', 'document-all --stand-in-for', 'document-all --taint-profile',
+    'exceptions-sync --disable', 'exceptions-sync --stand-in-for', 'exceptions-sync --taint-profile');
   // $KnownNoField of the runner: every flag that binds no TArgs field, named (the WHY lives in the runner).
   // 1.70 INT-170: --max-dependants and --stdin are parsed by verify-edit itself (DRagLint.CLI.VerifyEdit), not into TArgs.
-  KNOWN_NO_FIELD: TArray<string> = ['--sites', '--sites-file', '--budget-s', '--in-flight', '--facts', '--max-dependants', '--case-sensitive', '--clientProcessId', '--manifest', '--output-encoding',
+  KNOWN_NO_FIELD: TArray<string> = ['--build-in-project', '--sites', '--sites-file', '--budget-s', '--in-flight', '--facts', '--max-dependants', '--case-sensitive', '--clientProcessId', '--manifest', '--output-encoding',
     '--stdio', '--ctor-wide', '--prepare-queries', '--dfm', '--project-dfms', '--table', '--step-size', '--progress-form',
     '--code-dir', '--server-dir', '--client-dir', '--save-form', '--timestamp-bind', '--domain-bind', '--stream-form', '--base-units', '--begin-end', '--field-events', '--datamodule', '--backup-name', '--event', '--from-column',
     '--to-column', '--fields', '--per-field', '--property', '--only-status', '--include-agree', '--absent-votes', '--links', '--overwrite-edited', '--stats', '--unit-file', '--dataset',
     '--workers', '--hook', '--safe-path', '--backup-dir', '--verify', '--keep', '--ddl', '--select', '--local', '--sample',
     '--seed', '--warmup-ms', '--delphi-lsp-config', '--columns', '--field', '--form', '--impl', '--kinds', '--tables',
     '--view', '--server-unit', '--mode', '--plan-dir', '--seed-dir', '--backup-manifest', '--for-swap', '--legacy',
-    '--discard', '--include-edited', '--map', '--to-bytetag', '--before', '--after', '--run', '--run-dir', '--no-manifest', '--legacy-exit-codes',
+    '--discard', '--include-edited', '--map', '--to-bytetag', '--before', '--after', '--run', '--run-dir', '--no-manifest', '--legacy-exit-codes', '--new-key-reply',
     '--fix-callers', '--tests-dir', '--via-modules', '--no-user-defaults',
     // 2.4 FIELDIMP24: repo import-fields parses these itself (DRagLint.CLI.RepoImportFields.FlagValue), not into TArgs.
     '--conn-env', '--conn-file', '--password-stdin', '--table-prefix', '--text-size', '--zone',
@@ -135,7 +142,8 @@ begin
         var Miss: TList<string>:= TList<string>.Create;
         try
           for var F: string in TT4gFlagVerbMap.SortUniqueCI(Folded.ToArray) do
-            if pHelpSet.Contains(F) and not pGlobal.Contains(F) and not TT4gFlagVerbMap.HasCI(pExempt, F) then Want.Add(F);
+            if pHelpSet.Contains(F) and not pGlobal.Contains(F) and not TT4gFlagVerbMap.HasCI(pExempt, F) and
+              not TT4gFlagVerbMap.HasCI(WITHOUT_EFFECT, Verb + ' ' + F) then Want.Add(F);
           for var F: string in Want do
             if not Blk.Contains(F) then Miss.Add(F);
           Inc(Result.Total, Want.Count);

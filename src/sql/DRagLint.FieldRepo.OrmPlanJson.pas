@@ -21,7 +21,7 @@ uses
 /// <returns>A new object (the caller owns it): "verb", "apply", "units" (OrmUnitJson per planned file, same order as
 /// pPlan), "skipped" (one {"text", "refused"} per line) and "summary" {"new", "changed", "unchanged", "skipped",
 /// "refused", "unit_sets_not_written", "written"}. "hand_code" (2.6) lists the lines of hand-written code to change; they are not
-/// in "skipped".</returns>
+/// in "skipped". "columns" (2.12) lists the properties that are new, gone or of another type, neither.</returns>
 /// <remarks>
 /// The document only describes the plan; it never writes a file. adopt-regions adds its own members to the
 /// unit objects and the summary (DRagLint.FieldRepo.OrmAdopt).
@@ -75,7 +75,7 @@ end;
 /// <param name="pWithDiff">True adds "diff": the dry-run diff text (OrmChangeDiff, '' for an unchanged unit).</param>
 /// <returns>A new object (the caller owns it): "file", "kind" (new / changed / unchanged), "regions" (one
 /// {"id", "differing_lines"} per '&lt;id&gt;: &lt;n&gt;' entry of pChange.Regions), "uses" (pChange.UsesChanges), "caller_fixes"
-/// (pChange.CallerFixes, upgrade-orm-headers --fix-callers, 1.66) and,
+/// (pChange.CallerFixes, upgrade-orm-headers --fix-callers, 1.66), "number_fixes" (pChange.NumberFixes, 2.12; only when there is one) and,
 /// with pWithDiff, "diff".</returns>
 function OrmUnitJson(const pChange: TOrmFileChange; pWithDiff: Boolean): TJSONObject;
 var
@@ -118,6 +118,14 @@ begin
     for VEntry in pChange.FormChanges do
       VForm.Add(VEntry);
   end;
+  { 2.12: only a unit update-orm repairs has it }
+  if pChange.NumberFixes <> nil then
+  begin
+    var VNumbers: TJSONArray := TJSONArray.Create;
+    Result.AddPair('number_fixes', VNumbers);
+    for VEntry in pChange.NumberFixes do
+      VNumbers.Add(VEntry);
+  end;
   if pChange.FormKept then
     Result.AddPair('stream_form_kept', TJSONBool.Create(True));
   if pWithDiff then
@@ -155,12 +163,19 @@ begin
   VRefused := 0;
   VHand := TJSONArray.Create;
   Result.AddPair('hand_code', VHand);
+  var Columns: TJSONArray := TJSONArray.Create;
+  Result.AddPair('columns', Columns);
   VSets := 0;
   for VLine in pSkipped do
   begin
     if VLine.StartsWith(ORM_HAND_CODE_PREFIX) then
     begin
       VHand.Add(VLine.Substring(Length(ORM_HAND_CODE_PREFIX)));
+      Continue;
+    end;
+    if VLine.StartsWith(ORM_COLUMN_PREFIX) then
+    begin
+      Columns.Add(VLine.Substring(Length(ORM_COLUMN_PREFIX)));
       Continue;
     end;
     if IsOrmSetRefusal(VLine) then

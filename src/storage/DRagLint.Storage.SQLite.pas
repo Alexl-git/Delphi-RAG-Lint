@@ -197,6 +197,9 @@ function IsDuplicateColumnError(const pError: Exception): Boolean;
 /// <remarks>
 /// Migrate stamps schema_version only AFTER every such statement, so a
 /// raise here leaves the OLD version in place and the next open retries.
+/// A column that is there is not added again, so opening an index that is up to
+/// date raises nothing inside (2.12): each swallowed exception cost a debug build
+/// with its exception handler about 16 ms, and one opening raised 252 of them.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.TryExec (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.SetIndexerFingerprint (DRagLint.Storage.SQLite.pas)</para>
 /// <para>Calls: DRagLint.Storage.SQLite.IsDuplicateColumnError</para>
@@ -1620,6 +1623,13 @@ type
       /// <param name="AUpToDate">The answer, when the result is True.</param>
       /// <returns>False when the connection has no raw handle or the step failed: ask the TFDQuery.</returns>
       function RawFileIsUpToDate(const APath: string; AMtimeUnix: Int64; const ASha: string; out AUpToDate: Boolean): Boolean;
+      /// <summary>2.12: True when nothing is recorded that could make IncludeOriginsChanged answer True for this file: no include
+      /// and no ancestor list, no include behind an inactive branch, no uses entry that came from an include.</summary>
+      /// <param name="APath">As IncludeOriginsChanged.</param>
+      /// <returns>False also when the kept statement cannot be made (an index of an older schema): ask the queries.</returns>
+      function NoIncludeRecorded(const APath: string): Boolean;
+      { 2.12: the table is there and holds no row now; asked again each time, because an index run fills it. False also when it could not be asked. }
+      function HasNoRow(const ATable: string): Boolean;
       /// <summary>1.70 LIBSPEED: finalizes the statements of RawSymbolRows / GetFilePath. Runs on every close of
       /// the connection (FConn.BeforeDisconnect): SQLite refuses to close a handle that still owns a statement.</summary>
       /// <param name="Sender">The connection; unused.</param>
@@ -6367,6 +6377,15 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ExtraStoresDeclineReason(const AExtraStores: TArray<ISymbolStore>): string;
+      /// <summary>True when a run that changed no row may leave the calls and the dispatch stage out although it names a library:
+      /// the edges stored here were bound against exactly these stores, in the state they are in now.</summary>
+      /// <param name="AExtraStores">The open library stores of this run, in the order of the command line.</param>
+      /// <returns>False, so that the stages run, for no store at all, for another library, for one that was indexed again since
+      /// (its stamps moved), for a library whose last index run did not end (an empty stamp: two unfinished states look
+      /// alike), for a missing init_deps stamp, and under DRAGLINT_NO_SCOPED_RESOLVE.</returns>
+      /// <remarks>Says nothing about the rows of this index: the caller tests changed files, a stale resolver and missing
+      /// edges itself.</remarks>
+      function BoundAgainst(const AExtraStores: TArray<ISymbolStore>): Boolean;
       /// <summary>Implements ISymbolStore.ResolveDispatch: runs TDispatchResolver,
       /// then wipes and rewrites dispatch_edges and classref_args in one
       /// transaction.</summary>
@@ -11880,9 +11899,25 @@ begin
        and ContainsText(pError.Message, 'duplicate column name');
 end;
 
+{ True when pSql is ALTER TABLE <table> ADD COLUMN <column> .. and the table has that column, as SQLite compares names. False for
+  every other statement and for a table that is not there. }
+function AddsPresentColumn(const pConn: TFDConnection; const pSql: string): Boolean;
+const
+  WORDS    : array[0..5] of string = ('ALTER', 'TABLE', '', 'ADD', 'COLUMN', ''); { '' = a name }
+  TABLE_AT  = 2;
+  COLUMN_AT = 5;
+begin
+  var Part: TArray<string>:= pSql.Split([' '], TStringSplitOptions.ExcludeEmpty);
+  if Length(Part) < Length(WORDS) then Exit(False);
+  for var I: Integer:= 0 to High(WORDS) do
+    if (WORDS[I] <> '') and not SameText(WORDS[I], Part[I]) then Exit(False);
+  Result:= ScalarWide(pConn, 'SELECT COUNT(*) FROM pragma_table_info(:t) WHERE name = :c COLLATE NOCASE', [Part[TABLE_AT], Part[COLUMN_AT]]) > 0;
+end;
+
 procedure ExecAdditiveDDL(const pConn: TFDConnection; const pSql: string);
 begin
-  try
+  if AddsPresentColumn(pConn, pSql) then Exit;
+  try { another process may add the column in between }
     pConn.ExecSQL(pSql);
   except on E: Exception do
     if not IsDuplicateColumnError(E) then raise;
@@ -13587,6 +13622,10 @@ begin
   end;
 end; // function
 
+{ 2.12: FileStampIsCurrent on a kept statement. False: no raw handle, or the step failed. }
+function RawFileStampIsCurrent(AConn: TFDConnection; var ACache: TObject; const APath: string; AMtimeUnix, ASize: Int64;
+  out ACurrent: Boolean): Boolean; forward;
+
 function TSQLiteSymbolStore.FileIsUpToDate(const APath: string; AMtimeUnix: Int64; const ASha: string): Boolean;
 var
   Q: TFDQuery;
@@ -13617,6 +13656,8 @@ end; // function
 
 function TSQLiteSymbolStore.FileStampIsCurrent(const APath: string; AMtimeUnix, ASize: Int64): Boolean;
 begin
+  { 2.12: once per file of every index run; the TFDQuery below only without a raw handle }
+  if RawFileStampIsCurrent(FConn, FRawStmts, NormalizeStoredPath(APath), AMtimeUnix, ASize, Result) then Exit;
   FQFileStamp.ParamByName('p').AsWideString:= NormalizeStoredPath(APath);
   FQFileStamp.ParamByName('m').AsLargeInt  := AMtimeUnix;
   FQFileStamp.ParamByName('z').AsLargeInt  := ASize;
@@ -13804,6 +13845,7 @@ function TSQLiteSymbolStore.IncludeOriginsChanged(const APath: string): Boolean;
 var
   Q: TFDQuery;
 begin
+  if NoIncludeRecorded(APath) then Exit(False);
   if RecordedIncludesChanged(FConn, APath) then Exit(True);
   Result:= False;
   if not HasUseOriginCols then Exit;
@@ -17742,12 +17784,12 @@ begin
   Result:= nil;
   if not HasMemberAccesses then Exit;
   List:= TList<TAccessorEchoUse>.Create;
-  Q:= TFDQuery.Create(nil);
+  Q:= nil;
+  var Owned: Boolean:= False;
   try
-    Q.Connection:= FConn;
     { Same joins as FindResolvedCallers' member arm, so encl_qname / file_path
       -- and hence Doc.Facts' Display|Location fold key -- agree with it. }
-    Q.SQL.Text:=
+    Q:= CachedQuery(
       'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ' +
       'ma.mode, ma.member_symbol_id, m.name AS member_name ' +
       'FROM member_accesses ma ' +
@@ -17756,7 +17798,7 @@ begin
       'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
       'JOIN files f ON f.id = r.file_id ' +
       'WHERE ma.accessor_symbol_id = :x AND ma.accessor_kind = ''method'' ' +
-      'ORDER BY m.name, encl_qname';
+      'ORDER BY m.name, encl_qname', Owned);
     Q.ParamByName('x').AsLargeInt:= AAccessorSymbolId;
     Q.Open;
     var FMember: TField:= Q.FieldByName('member_symbol_id'   );
@@ -17785,7 +17827,7 @@ begin
     end;
     Result:= List.ToArray;
   finally
-    Q.Free;
+    if Owned then Q.Free else if Q <> nil then Q.Close; { kept, see CachedQuery }
     List.Free;
   end;
 end;
@@ -19753,12 +19795,13 @@ var
   List: TList<TDiBindingRow>;
   B   : TDiBindingRow       ;
 begin
+  if HasNoRow('di_bindings') then Exit(nil);
   List:= TList<TDiBindingRow>.Create;
-  Q:= TFDQuery.Create(nil);
+  Q:= nil;
+  var Owned: Boolean:= False;
   try
-    Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT * FROM di_bindings WHERE impl_name = :impl COLLATE NOCASE ' +
-                 'ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col';
+    Q:= CachedQuery('SELECT * FROM di_bindings WHERE impl_name = :impl COLLATE NOCASE ' +
+                 'ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col', Owned);
     Q.ParamByName('impl').AsWideString:= AImplName;
     Q.Open;
     var LIdField := Q.FieldByName('id'            );
@@ -19787,7 +19830,7 @@ begin
     end;
     Result:= List.ToArray;
   finally
-    Q.Free;
+    if Owned then Q.Free else if Q <> nil then Q.Close; { kept, see CachedQuery }
     List.Free;
   end; // try
 end; // function
@@ -19810,6 +19853,7 @@ var
   Cols : TList<string>         ;
   RelId: Int64                 ;
 begin
+  if HasNoRow('orm_links') then Exit(nil);
   List:= TList<TOrmDatasetLink>.Create;
   Q   := TFDQuery.Create(nil);
   QC  := TFDQuery.Create(nil);
@@ -20824,6 +20868,40 @@ begin
   if Result then AUpToDate:= St.HasRow(Result);
 end;
 
+function RawFileStampIsCurrent(AConn: TFDConnection; var ACache: TObject; const APath: string; AMtimeUnix, ASize: Int64;
+  out ACurrent: Boolean): Boolean;
+const
+  P_PATH = 1; P_MTIME = 2; P_SIZE = 3;  { ?1 ?2 ?3 below }
+begin
+  ACurrent:= False;
+  var St: TRawStatement:= RawStatement(AConn, ACache, 'SELECT 1 FROM files WHERE LOWER(path) = LOWER(?1) AND mtime_unix = ?2 AND size = ?3');
+  Result:= (St <> nil) and St.BindTextAt(P_PATH, APath) and St.BindIntAt(P_MTIME, AMtimeUnix) and St.BindIntAt(P_SIZE, ASize);
+  if Result then ACurrent:= St.HasRow(Result);
+end;
+
+function TSQLiteSymbolStore.NoIncludeRecorded(const APath: string): Boolean;
+const
+  P_PATH = 1; P_INCLUDES = 2; P_ANCESTORS = 3;  { ?1 ?2 ?3 below }
+begin
+  var Stored: string:= NormalizeStoredPath(APath);
+  var St: TRawStatement:= RawStatement(FConn, FRawStmts,
+    'SELECT 1 FROM schema_meta WHERE key IN (?2, ?3) UNION ALL ' +
+    'SELECT 1 FROM files f JOIN file_includes_inactive i ON i.file_id = f.id WHERE LOWER(f.path) = LOWER(?1) UNION ALL ' +
+    'SELECT 1 FROM files f JOIN unit_uses u ON u.file_id = f.id WHERE LOWER(f.path) = LOWER(?1) AND u.origin_path IS NOT NULL LIMIT 1');
+  if (St = nil) or not St.BindTextAt(P_PATH, Stored) or not St.BindTextAt(P_INCLUDES, FILE_INCLUDES_KEY + LowerCase(Stored)) or
+     not St.BindTextAt(P_ANCESTORS, ANCESTOR_FILES_META_KEY + LowerCase(Stored)) then Exit(False);
+  var Asked: Boolean;
+  Result:= not St.HasRow(Asked) and Asked;
+end;
+
+function TSQLiteSymbolStore.HasNoRow(const ATable: string): Boolean;
+begin
+  var St: TRawStatement:= RawStatement(FConn, FRawStmts, 'SELECT 1 FROM ' + ATable + ' LIMIT 1');
+  if St = nil then Exit(False);
+  var Asked: Boolean;
+  Result:= not St.HasRow(Asked) and Asked;
+end;
+
 procedure TSQLiteSymbolStore.DropRawStatements(Sender: TObject);
 begin
   FreeAndNil(FRawStmts);
@@ -21606,9 +21684,9 @@ var
   R   : TReference       ;
 begin
   List:= TList<TReference>.Create;
-  Q:= TFDQuery.Create(nil);
+  Q:= nil;
+  var Owned: Boolean:= False;
   try
-    Q.Connection:= FConn;
     // Match any reference kind (call, event-binding, type_use, ...). "callers"
     // is a slight misnomer - the semantic is "every site that references
     // this name" - but it's what users mean when they say find-callers.
@@ -21635,7 +21713,7 @@ begin
     { 2.2 LSPS7P: the provenance of the site's edge, only when an lsp edge was ever written (the column is lazy). }
     var EdgeByCol: string:= (if HasCallEdgeResolvedBy then ', ce.resolved_by AS edge_by' else '') +
       (if HasCallEdgeKind then ', ce.edge_kind AS edge_is' else ''); { 2.6 ADDREDGE26: 'address' or NULL }
-    Q.SQL.Text:=
+    var Sql: string:=
       if HasMemberAccesses then
         'SELECT refs.*, ma.mode AS ma_mode, ce.confidence AS edge_conf' + EdgeByCol + HostCols + ' FROM refs ' +
         'LEFT JOIN member_accesses ma ON ma.ref_id = refs.id ' +
@@ -21645,6 +21723,7 @@ begin
         'SELECT refs.*, ce.confidence AS edge_conf' + EdgeByCol + HostCols + ' FROM refs ' +
         'LEFT JOIN call_edges ce ON ce.ref_id = refs.id ' + DlOnlyEdgeFilter('ce') +
         'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ')' + NoBareInh + ' ORDER BY ' + SQL_BY_FILE_PATH + ', refs.start_line, refs.start_col, refs.id';
+    Q:= CachedQuery(Sql, Owned);
     Q.ParamByName('name').AsWideString:= ACalleeName;
     Q.Open;
     var LIdField := Q.FieldByName('id');
@@ -21732,7 +21811,7 @@ begin
     end; // while
     Result:= List.ToArray;
   finally
-    Q.Free;
+    if Owned then Q.Free else if Q <> nil then Q.Close; { kept, see CachedQuery }
     List.Free;
   end; // try
 end; // function
@@ -22167,6 +22246,17 @@ begin
   Result:= Default(TSymbolFacts);
   Result.SymbolId:= ASymbolId;
   Result.EffectFree:= -1; { an ABSENT row is "not computed" too, never 0 = "not proven" }
+  { 2.12: asked for every routine doc-drift reads; the query below is for a connection without a SQLite handle }
+  var St: TRawStatement:= RawStatement(FConn, FRawStmts, 'SELECT ' + SymbolFactsSelectCols + ' FROM symbol_facts WHERE symbol_id = ?1');
+  if (St <> nil) and St.BindIntAt(1, ASymbolId) then
+  begin
+    var Rows: TList<TSymbolFacts>:= TList<TSymbolFacts>.Create;
+    try
+      if St.FactRows(Rows) then Exit(if Rows.Count = 0 then Result else Rows[0]);
+    finally
+      Rows.Free;
+    end;
+  end;
   if FQGetSymbolFacts.Active then FQGetSymbolFacts.Close;
   FQGetSymbolFacts.ParamByName('sid').AsLargeInt:= ASymbolId;
   FQGetSymbolFacts.Open;
@@ -29062,6 +29152,17 @@ begin
     QTgt.Free;
     Q.Free;
   end;
+end;
+
+function TSQLiteSymbolStore.BoundAgainst(const AExtraStores: TArray<ISymbolStore>): Boolean;
+begin
+  Result:= False;
+  if (Length(AExtraStores) = 0) or (GetEnvironmentVariable('DRAGLINT_NO_SCOPED_RESOLVE') <> '') or
+     (GetMetaValue(INIT_DEPS_META_KEY) <> INIT_DEPS_FORMAT) then Exit;
+  for var S: ISymbolStore in AExtraStores do
+    if (S = nil) or (S.GetMetaValue('indexer_fingerprint') = '') or (S.GetMetaValue('resolver_fingerprint') = '') or
+       (S.GetMetaValue('indexed_at_unix') = '') then Exit;
+  Result:= GetMetaValue(EXTERNAL_STORES_META_KEY) = ExternalStoresJson(AExtraStores);
 end;
 
 function TSQLiteSymbolStore.ExtraStoresDeclineReason(const AExtraStores: TArray<ISymbolStore>): string;

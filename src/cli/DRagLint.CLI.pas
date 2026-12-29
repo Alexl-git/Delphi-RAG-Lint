@@ -49,6 +49,8 @@ uses
   , DRagLint.CLI.CodeMap { 2.9: codemap verb: own flags }
   , DRagLint.CLI.FormRealign { 2.10 FORM-V14: form-realign verb: own flags }
   , DRagLint.CLI.FormColours { 2.11 STYLE311: form-colours verb: own flags }
+  , DRagLint.CLI.FormatMethod { 2.12 FMT312: format-method verb: own flags }
+  , DRagLint.CLI.UndoChange { 2.12 FMT312: undo-change verb: own flags }
   , DRagLint.CLI.FontReplace { v280 FONTREPL28: font-replace verb: own flags }
   , DRagLint.CLI.FormCheck { v300 FORM-V12: form-check verb: own flags }
   , DRagLint.CLI.MapReport { v169 MAPREPORT (G-49b): map-report verb: own flags }
@@ -110,6 +112,7 @@ uses
   , DRagLint.Index.Plan
   , DRagLint.Preprocess.Profile
   , DRagLint.Report.Overview
+  , DRagLint.Refactor.BuildOutputs  // dl:unit DRagLint.Refactor.BuildOutputs accepted -- the switch --build-in-project and its value belong to the unit that decides where a check build writes
   , DRagLint.Report.CyclePlan
   , DRagLint.Charts.AskVerb { RunAskVerbFromCommandLine: the `ask` verb }
   , DRagLint.Ai.Verbs { RunDescribeVerbFromCommandLine / RunAiCredentialVerbFromCommandLine: the `describe` and `ai-credential` verbs }
@@ -173,7 +176,7 @@ const
   /// DLT.T1682.EnvHelpTableRunner (tests\dltester\areas\t1682): every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..146] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..149] of TEnvVarHelp = (
     (Name: 'DRAGLINT_AI_DESCRIBE';                    Purpose: 'organisation kill switch of the AI chart description layer: 0 disables it whatever the settings say'),
     (Name: 'DRAGLINT_AI_KEY';                         Purpose: 'API key the AI chart description layer falls back on when the credential store has none (CI, headless)'),
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
@@ -250,12 +253,15 @@ const
     (Name: 'DRAGLINT_PLUGIN_LOG_DIR';                 Purpose: 'IDE plugin: redirects every plugin log to this folder (test drivers)'),
     (Name: 'DRAGLINT_PP_TABLE';                      Purpose: '0 = ifdef-undefined ignores the stored directive table'),
     (Name: 'DRAGLINT_PP_TRACE';                       Purpose: 'preprocessor trace: 1/true/yes = a file under %TEMP%, else the named file'),
+    (Name: 'DRAGLINT_LAST_CHANGE_DIR';                Purpose: 'folder of the copies undo-change takes back (default: %LOCALAPPDATA%\drag-lint\last-change)'),
     (Name: 'DRAGLINT_PROFILE';                        Purpose: 'per-stage timings on stderr'),
     (Name: 'DRAGLINT_PROFILE_CALLS';                  Purpose: 'call-resolver profile sections on stderr'),
     (Name: 'DRAGLINT_PROTOCOL_TEST_ROOT';             Purpose: 'test hook: protocol-handler root'),
     (Name: 'DRAGLINT_RENAME_TEST_UNGATED';            Purpose: 'test hook: rename skips its gate'),
     (Name: 'DRAGLINT_REVIEW_TODAY';                   Purpose: 'yyyy-mm-dd: the one day review-marker-reason-unreviewed judges stamp age against (default: the run''s start date)'),
     (Name: 'DRAGLINT_STATUSBAR_GUARD';                Purpose: 'RAD Studio plugin: 0 = do not hold back a new window of the editor status bar while it paints (also a check box of the options)'),
+    (Name: 'DRAGLINT_TS_HEAP';                        Purpose: '0 = lint: the parse trees stay in the Delphi memory manager instead of a heap of their own (the way of 2.11)'),
+    (Name: 'DRAGLINT_TEST_KEPT_TREES_MB';             Purpose: 'test hook: lint-all: MB of source whose parse trees stay from one project-wide pass to the next (64)'),
     (Name: 'DRAGLINT_TEST_START_NOTE_MS';             Purpose: 'test hook: index start, ms without processor time before the line that names the step'),
     (Name: 'DRAGLINT_TEST_START_LIMIT_MS';            Purpose: 'test hook: index start, ms without processor time before the run ends with exit 8'),
     (Name: 'DRAGLINT_TEST_START_HANG';                Purpose: 'test hook: index start, the step whose name holds this text waits for ever'),
@@ -892,7 +898,7 @@ begin
     Exit;
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'describe' { v220 AIDESC2: DRagLint.Ai.Verbs }, 'ai-credential' { v220 AIDESC2 }, 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
-    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'component-report' { v311: DRagLint.CLI.ComponentReport }, 'codemap' { v290: DRagLint.CLI.CodeMap }, 'form-check' { v300: DRagLint.CLI.FormCheck }, 'form-realign' { v300: DRagLint.CLI.FormRealign }, 'form-colours' { v311: DRagLint.CLI.FormColours }, 'font-replace' { v280: DRagLint.CLI.FontReplace }, 'routine-history' { v290: DRagLint.CLI.RoutineHistory }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage }, 'code-list' { DRagLint.CLI.CodeList } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
+    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'component-report' { v311: DRagLint.CLI.ComponentReport }, 'codemap' { v290: DRagLint.CLI.CodeMap }, 'form-check' { v300: DRagLint.CLI.FormCheck }, 'form-realign' { v300: DRagLint.CLI.FormRealign }, 'form-colours' { v311: DRagLint.CLI.FormColours }, 'format-method' { v312: DRagLint.CLI.FormatMethod }, 'undo-change' { v312 FMT312: DRagLint.CLI.UndoChange }, 'font-replace' { v280: DRagLint.CLI.FontReplace }, 'routine-history' { v290: DRagLint.CLI.RoutineHistory }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage }, 'code-list' { DRagLint.CLI.CodeList } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
       'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'communities' { v210 G01: DRagLint.CLI.Communities }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
@@ -1744,6 +1750,7 @@ begin
       Result.CycleRsVars:= ParamStr(i);
     end
     else if A = '--ctor-wide' then SetCycleCtorWide(True) // cycles --plan / --fix: the wider constructor-inversion whitelist; process-wide, default off
+    else if A = '--build-in-project' then GBuildInProject:= True // every command with a check build; process-wide, default off
     else if (A = '--reindex-limit') and (i < ParamCount) then
     begin
       Inc(i);
@@ -2414,7 +2421,7 @@ begin
     { v165 ORMT-C: repo alter-table --to-bytetag (E3); DRagLint.CLI.RepoAlter reads both with ParamStr }
     else if (Result.Command = 'repo') and (A = '--map') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--to-bytetag') then { switch }
-    else if (Result.Command = 'repo') and (A = '--overwrite-edited') and (i < ParamCount) then Inc(i) { 1.55 UPDORM: update-orm, read by CLI.Repo }
+    else if (Result.Command = 'repo') and (A = '--overwrite-edited') then begin if i < ParamCount then Inc(i); end { 1.55 UPDORM: update-orm; without a value CLI.Repo says what it wants }
     else if (Result.Command = 'repo') and (A = '--include-edited') then { 1.65 ORMT-B: adopt-regions switch, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--project-dfms') then { 1.67 TT-1: read-dfm switch, read by CLI.RepoDfm with ParamStr }
     { 1.69 TT-RECON-ENG: repo reconcile; DRagLint.CLI.RepoReconcile reads them with ParamStr }
@@ -2429,6 +2436,7 @@ begin
     else if (Result.Command = 'repo') and (A = '--run-dir') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--no-manifest') then { switch }
     else if (Result.Command = 'repo') and (A = '--legacy-exit-codes') then { 2.6: update-orm switch, read by CLI.Repo }
+    else if (Result.Command = 'repo') and (A = '--new-key-reply') then { 2.12: update-orm / gen-dataservice switch, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--fix-callers') then { 1.66 ORMT2-D: upgrade-orm-headers switch, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--tests-dir') and (i < ParamCount) then Inc(i) { 1.66 ORMT2-C: gen-orm-tests, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--timestamp-bind') and (i < ParamCount) then Inc(i) { 2.5 ORMBINDTS25 }
@@ -3027,6 +3035,8 @@ begin
     else if Args.Command = 'codemap'           then Result:= RunCodeMapVerb { v290 }
     else if Args.Command = 'form-realign'      then Result:= RunFormRealignVerb { v300 FORM-V14 }
     else if Args.Command = 'form-colours'      then Result:= RunFormColoursVerb { v311 STYLE311 }
+    else if Args.Command = 'format-method'     then Result:= RunFormatMethodVerb { v312 FMT312 }
+    else if Args.Command = 'undo-change'       then Result:= RunUndoChangeVerb { v312 FMT312 }
     else if Args.Command = 'font-replace'      then Result:= RunFontReplaceVerb { v280 FONTREPL28 }
     else if Args.Command = 'form-check'        then Result:= RunFormCheckVerb { v300 FORM-V12 }
     else if Args.Command = 'map-report'        then Result:= RunMapReportVerb { v169 MAPREPORT (G-49b): own flags, DRagLint.CLI.MapReport }

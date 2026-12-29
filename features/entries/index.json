@@ -21,6 +21,15 @@
       "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...]",
       "flags": [
         {
+          "name": "--force32",
+          "summary": "check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit."
+        },
+        {
+          "name": "--size-guard-mb",
+          "arg": "<N>",
+          "summary": "the size in MB from which that warning comes."
+        },
+        {
           "name": "--db",
           "arg": "<file.sqlite>",
           "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."

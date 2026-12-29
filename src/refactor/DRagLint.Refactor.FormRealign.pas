@@ -191,7 +191,8 @@ uses
   System.Classes,
   System.Math,
   System.StrUtils,
-  System.SysUtils;
+  System.SysUtils,
+  DRagLint.Visual.WindowSize;
 
 const
   PLACE_PROPS: array[TRealignAxis] of string = ('Left', 'Top');
@@ -247,6 +248,8 @@ type
     function BoxOf(const pObj: TVisualObject): TRect;
     function BoxesKnown(const pParent: TVisualObject): Boolean;
     function MayTouch(const pObj: TVisualObject; pAxis: TRealignAxis): Boolean;
+    function AreaOf(const pParent: TVisualObject; pWithEdge: Boolean): TVisualRect;
+    function RoomToLose(const pParent: TVisualObject; pAxis: TRealignAxis): Integer;
     function EndOfRoom(const pParent: TVisualObject; pAxis: TRealignAxis; const pBox: TRect; const pSelf: TVisualObject; out pEnd: TRoomEnd): Boolean;
     function GrowBack(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer; pBothSides: Boolean): Boolean;
     function Extend(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer; pResize: Boolean): Boolean;
@@ -359,7 +362,7 @@ begin
     Inc(Result.Bottom, pPixels);
 end;
 
-function AreaOf(const pRect: TRect): Integer;
+function PixelsOf(const pRect: TRect): Integer;
 begin
   Result:= if pRect.IsEmpty then 0 else pRect.Width * pRect.Height;
 end;
@@ -478,11 +481,29 @@ begin
   Result:= not FRefusal.Refused;
 end;
 
+{ The room inside a parent: of a form with its outer size in the file what every Windows leaves. pWithEdge: also where bevel and padding are. }
+function TPlanner.AreaOf(const pParent: TVisualObject; pWithEdge: Boolean): TVisualRect;
+begin
+  if pParent.Parent = nil then
+    Exit(RoomForRepair(FForm));
+  Result:= if pParent.Inner.Known and not pWithEdge then pParent.Inner else pParent.Client;
+  if not Result.Known then
+    Exit;
+  Dec(Result.Rect.Right, RoomToLose(pParent, raAcross));
+  Dec(Result.Rect.Bottom, RoomToLose(pParent, raDown));
+end;
+
+{ What Align takes away from a parent when the window opens with a larger frame than the form was drawn with. }
+function TPlanner.RoomToLose(const pParent: TVisualObject; pAxis: TRealignAxis): Integer;
+begin
+  Result:= TWindowSize.OfForm(FForm).RoomToLose(pParent, if pAxis = raAcross then wsRight else wsBottom);
+end;
+
 { Up to where a control at pBox can reach: the edge of the parent, a docked control behind it, the end of a control it lies on. }
 function TPlanner.EndOfRoom(const pParent: TVisualObject; pAxis: TRealignAxis; const pBox: TRect; const pSelf: TVisualObject; out pEnd: TRoomEnd): Boolean;
 begin
   pEnd:= Default(TRoomEnd);
-  var Area:= if pParent.Inner.Known then pParent.Inner else pParent.Client;
+  var Area:= AreaOf(pParent, False);
   if not Area.Known then
     Exit(Refuse(rrSizeNotKnown, 'the room inside %s is not known: %s', [NameOf(pParent), Area.Why]));
   pEnd.At:= Far(Area.Rect, pAxis);
@@ -499,6 +520,8 @@ begin
     begin
       Stop.At:= Near(Box, pAxis);
       Stop.Moves:= SameText(Child.Align, FAR_DOCK[pAxis]);
+      if Stop.Moves then
+        Dec(Stop.At, RoomToLose(pParent, pAxis)); { it comes nearer }
     end
     else if Box.Contains(pBox) then
     begin
@@ -686,9 +709,12 @@ begin
   var Root:= FForm.Root;
   if FForm.RootKind <> rkForm then
     Exit(Refuse(rrFrameFile, 'the frame would have to become %d px %s, and the forms it lies on give it its size', [pPixels, LARGER[pAxis]]));
-  if not Root.Client.Known then
-    Exit(Refuse(rrSizeNotKnown, 'the room inside the form is not known: %s', [Root.Client.Why]));
-  var Wanted:= Far(Root.Client.Rect, pAxis) + pPixels;
+  if pPixels <= 0 then
+    Exit(True);
+  var Room:= AreaOf(Root, True);
+  if not Room.Known then
+    Exit(Refuse(rrSizeNotKnown, 'the room inside the form is not known: %s', [Room.Why]));
+  var Wanted:= Far(Room.Rect, pAxis) + pPixels;
   if FLimits.MaxClient[pAxis] = 0 then
     Exit(Refuse(rrFormTooSmall, 'the form would have to become %d px %s, and no limit for its size was given', [pPixels, LARGER[pAxis]]));
   if Wanted > FLimits.MaxClient[pAxis] then
@@ -782,7 +808,7 @@ begin
       Continue;
     for var Axis:= Low(TRealignAxis) to High(TRealignAxis) do
       if not PutValue(Obj, PLACE_PROPS[Axis], Step.Shift[Axis]) or
-        not PutValue(Obj, if Obj.Parent = nil then CLIENT_PROPS[Axis] else SIZE_PROPS[Axis], Step.Grow[Axis]) or
+        not PutValue(Obj, if (Obj.Parent = nil) and Obj.Has(CLIENT_PROPS[Axis]) then CLIENT_PROPS[Axis] else SIZE_PROPS[Axis], Step.Grow[Axis]) or
         not PutValue(Obj, PANEL_PROPS[Axis], Step.Panel[Axis]) then
         Exit(False);
   end;
@@ -805,7 +831,7 @@ end;
 function TPlanner.NewOverlap(const pParent: TVisualObject): Boolean;
 begin
   Result:= False;
-  var Area:= pParent.Client;
+  var Area:= if pParent.Children.Count = 0 then TVisualRect.NotKnown('') else AreaOf(pParent, True);
   for var I:= 0 to pParent.Children.Count - 1 do
   begin
     var A:= pParent.Children[I];
@@ -826,7 +852,7 @@ begin
       var Other:= FHost.PlaceOf(FForm, B);
       if not Other.Known or IsInside(Now.Rect, Other.Rect) and IsInside(FBefore[A].Rect, FBefore[B].Rect) then
         Continue;
-      if AreaOf(TRect.Intersect(Now.Rect, Other.Rect)) > AreaOf(TRect.Intersect(FBefore[A].Rect, FBefore[B].Rect)) then
+      if PixelsOf(TRect.Intersect(Now.Rect, Other.Rect)) > PixelsOf(TRect.Intersect(FBefore[A].Rect, FBefore[B].Rect)) then
         Exit(not Refuse(rrNewFinding, '%s and %s would overlap more than before', [NameOf(A), NameOf(B)]));
     end;
   end;
@@ -860,7 +886,7 @@ begin
   FRooms.Clear;
   for var Obj in FForm.Objects do
   begin
-    FRooms.Add(Obj, Obj.Client);
+    FRooms.Add(Obj, if Obj.Children.Count = 0 then TVisualRect.NotKnown('') else AreaOf(Obj, True));
     FBefore.Add(Obj, if Obj.Parent = nil then Obj.Bounds else if IsPlaced(Obj) then FHost.PlaceOf(FForm, Obj) else TVisualRect.NotKnown(Obj.WhyNotShown));
   end;
 end;

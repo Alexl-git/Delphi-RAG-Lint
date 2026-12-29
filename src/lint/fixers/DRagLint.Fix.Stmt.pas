@@ -2156,7 +2156,8 @@ end;
   PROOF: for a class reference `is` answers (X <> nil) and X.InheritsFrom(T);
   the second operand is True for every valid X of the declared type, so the
   test equals Assigned(X), which evaluates X exactly once as `is` does.
-  Assigned(...) is a primary expression, so no operator around it rebinds. }
+  Assigned(...) is a primary expression, so no operator around it rebinds.
+  Assigned takes no function (E2036): there the comparison is written, in brackets. }
 function FixIsAlwaysTrue(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 var
   Fx  : TFx    ;
@@ -2168,7 +2169,8 @@ begin
   if B.IsNull or (B.ChildByField('operator').NodeType <> 'kIs') or (Row(B) <> ERow(B)) then Exit;
   L:= B.ChildByField('lhs');
   if L.IsNull or not Fx.Clean(Row(B), Row(B)) then Exit;
-  Result:= [ReplaceSpan(Fx, B, 'Assigned(' + Fx.Txt(L) + ')')];
+  var Text: string:= Fx.Txt(L);
+  Result:= [ReplaceSpan(Fx, B, if EndsInCall(Fx.Path, Row(L) + 1, Col(L) + 1, Text) then '(' + Text + ' <> nil)' else 'Assigned(' + Text + ')')];
 end;
 
 { The uses of the name reported at N that are spelled the same way. The rule reports a name once per routine or file; the fix takes

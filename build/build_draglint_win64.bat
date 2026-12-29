@@ -124,6 +124,16 @@ for %%D in (%STAGEDIRS%) do (
     exit /b 1
   )
 )
+REM STAGE THE METHOD FORMATTER (2.12). format-method runs yadf2\YADF2.exe beside
+REM the engine; it has parser DLLs of its own, therefore a folder of its own.
+for %%D in (%STAGEDIRS%) do (
+  if not exist "%%~D\yadf2" mkdir "%%~D\yadf2"
+  copy /Y "%ROOT%\third_party\yadf2\bin64\*.*" "%%~D\yadf2\" >NUL
+  if errorlevel 1 (
+    echo ERROR: failed to stage yadf2 into %%~D
+    exit /b 1
+  )
+)
 REM STAGE sqlite3.dll BESIDE EVERY STAGED ENGINE. The engine loads it dynamically
 REM (FireDAC); it was never shipped, so a machine without RAD Studio on PATH got
 REM FTS5=False and "-314 Cannot load vendor library sqlite3.dll". Guarded by

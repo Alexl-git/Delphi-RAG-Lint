@@ -48,7 +48,7 @@ begin
     var E: string:= TT3.Go(Fx, ['lint', U, '--fix']).StdErr;
     FRec.Add('lint --fix: stderr names lint-all --fix', TT4s.Rx(E, 'lint-all --fix'), E);
     FRec.Add('lint --fix: stderr names review-marker-unused', TT4s.Rx(E, 'review-marker-unused'), E);
-    FRec.Add('lint --fix: stderr names a lint-all-only rule (duplicate-code)', TT4s.Rx(E, 'duplicate-code'), E);
+    FRec.Add('lint --fix: stderr names a lint-all-only rule ', TT4s.Rx(E, 'only lint-all judges \(such as [a-z-]+, [a-z-]+'), E);
     var ENo: string:= TT3.Go(Fx, ['lint', U]).StdErr;
     FRec.Add('control: lint without --fix has no lint-all --fix note', not TT4s.Rx(ENo, 'lint-all --fix'), ENo);
     var Js: string:= TT3.Go(Fx, ['lint', U, '--fix', '--json']).StdOut;
@@ -76,7 +76,7 @@ end;
 initialization
   TC4Registry.Add('T1CliR10FixHintCheck', ['lint --fix: stderr names lint-all --fix',
     'lint --fix: stderr names review-marker-unused',
-    'lint --fix: stderr names a lint-all-only rule (duplicate-code)',
+    'lint --fix: stderr names a lint-all-only rule ',
     'control: lint without --fix has no lint-all --fix note',
     'lint --fix --json: stdout is still JSON']);
   TDUnitX.RegisterTestFixture(TDLT4bs4CliR10FixHintTest);

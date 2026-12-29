@@ -1,0 +1,143 @@
+program Numbers;
+
+{ The tables of numbers.sql: where a new row gets its number from and how the object gets it.
+  Numbers.exe <fbclient.dll> <database file> <numbers.sql> }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, uMicStreamTypes, uMicThreadStorage,
+  iID_ALWAYS, uID_ALWAYS, uID_ALWAYS_SERVER, iID_STEPS, uID_STEPS, uID_STEPS_SERVER, iID_BESIDE, uID_BESIDE, uID_BESIDE_SERVER,
+  iId_list, uId_list, uId_list_SERVER, iOWN_SEQ, uOWN_SEQ, uOWN_SEQ_SERVER, iUSUAL_SEQ, uUSUAL_SEQ, uUSUAL_SEQ_SERVER;
+
+var
+  Connection: TFDConnection;
+  Log: TLastErrorLog;
+  LogRef: IABZLoggingSys;
+  Storage: IThreadStorage;
+  Failures: Integer;
+  Cases: Integer;
+
+procedure Expect(pHolds: Boolean; const pWhat: string);
+begin
+  Inc(Cases);
+  if pHolds then
+    Exit;
+  Inc(Failures);
+  Writeln('FAILED ', pWhat, ' ', Log.TakeLastError);
+end;
+
+function Number(const pSql: string): Int64;
+begin
+  Result:= Connection.ExecSQLScalar(pSql);
+end;
+
+procedure CheckAlways;
+begin
+  var Service: IDataService<ImcID_ALWAYS>:= TDataService_ID_ALWAYS_SERVER.Create(Storage, LogRef);
+  Connection.ExecSQL('INSERT INTO ID_ALWAYS (NAME) VALUES (''other program'')');
+  var Row: ImcID_ALWAYS:= TmcID_ALWAYS.Create(nil);
+  Row.NAME:= 'new';
+  Expect(Service.Save(Row), 'always: a new row without a number');
+  Expect(Row.ID = 2, 'always: the object has the number, ' + Row.ID.ToString);
+  Expect(Number('SELECT ID FROM ID_ALWAYS WHERE NAME = ''new''') = Row.ID, 'always: the number of the database');
+  var First: Int64:= Row.ID;
+  Row.NAME:= 'changed';
+  Expect(Service.Save(Row) and (Row.ID = First), 'always: the second save keeps the number');
+  Expect(Number('SELECT COUNT(*) FROM ID_ALWAYS') = 2, 'always: no third row');
+  Connection.ExecSQL('INSERT INTO ID_ALWAYS (NAME) VALUES (''other again'')');
+  Expect(Number('SELECT COUNT(*) FROM ID_ALWAYS') = 3, 'always: the other program goes on');
+  { the number before the row: for the rows of a detail table, and for a client }
+  var Drawn: Int64:= Service.NextID;
+  Expect(Drawn = 4, 'always: NextID, ' + Drawn.ToString);
+  Row.ID:= Drawn;
+  Expect(Service.Save(Row) and (Number('SELECT COUNT(*) FROM ID_ALWAYS WHERE ID = 4') = 1), 'always: a row with a drawn number');
+  Row.ID:= 1000;
+  Expect(Service.Save(Row) and (Row.ID = 1000), 'always: a number of its own stays');
+  Row.ID:= 0;
+  Expect(not Service.Load(Row), 'always: Load needs a number');
+end;
+
+procedure CheckSteps;
+begin
+  var Service: IDataService<ImcID_STEPS>:= TDataService_ID_STEPS_SERVER.Create(Storage, LogRef);
+  var Row: ImcID_STEPS:= TmcID_STEPS.Create(nil);
+  Row.NAME:= 'a';
+  Expect(Service.Save(Row) and (Row.ID = 100), 'steps: the first number, ' + Row.ID.ToString);
+  Expect(Service.NextID = 110, 'steps: the step of the column');
+end;
+
+procedure CheckBeside;
+begin
+  var Service: IDataService<ImcID_BESIDE>:= TDataService_ID_BESIDE_SERVER.Create(Storage, LogRef);
+  var Row: ImcID_BESIDE:= TmcID_BESIDE.Create(nil);
+  Row.CODE:= 'a';
+  Expect(Service.Save(Row) and (Row.SERIAL = 1), 'beside: a number that is no key');
+  Row.NAME:= 'changed';
+  Expect(Service.Save(Row) and (Row.SERIAL = 1), 'beside: it stays');
+  var Next: ImcID_BESIDE:= TmcID_BESIDE.Create(nil);
+  Next.CODE:= 'b';
+  Expect(Service.Save(Next) and (Next.SERIAL = 2), 'beside: the next row');
+  Expect(Number('SELECT COUNT(DISTINCT SERIAL) FROM ID_BESIDE') = 2, 'beside: two numbers');
+end;
+
+procedure CheckNames;
+begin
+  var Service: IDataService<ImcId_list>:= TDataService_Id_list_SERVER.Create(Storage, LogRef);
+  var Row: ImcId_list:= TmcId_list.Create(nil);
+  Expect(Service.Save(Row) and (Row.Nr_of = 1), 'a name in quotes');
+end;
+
+procedure CheckSequences;
+begin
+  var Own: IDataService<ImcOWN_SEQ>:= TDataService_OWN_SEQ_SERVER.Create(Storage, LogRef);
+  var Row: ImcOWN_SEQ:= TmcOWN_SEQ.Create(nil);
+  Expect(Own.Save(Row) and (Row.ID = 500), 'the sequence the repository names, ' + Row.ID.ToString);
+  var Usual: IDataService<ImcUSUAL_SEQ>:= TDataService_USUAL_SEQ_SERVER.Create(Storage, LogRef);
+  var Second: ImcUSUAL_SEQ:= TmcUSUAL_SEQ.Create(nil);
+  Expect(Usual.Save(Second) and (Second.ID = 700), 'control: GEN_<table>_<column>, ' + Second.ID.ToString);
+end;
+
+procedure Run(pCheck: TProc; const pName: string);
+begin
+  try
+    pCheck();
+  except
+    on E: Exception do
+      Expect(False, pName + ': ' + E.ClassName + ': ' + E.Message);
+  end;
+end;
+
+begin
+  try
+    var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+    Link.VendorLib:= ParamStr(1);
+    Connection:= TFDConnection.Create(nil);
+    Connection.LoginPrompt:= False;
+    Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+      'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=Create';
+    Connection.Open;
+    for var Statement: string in TFile.ReadAllText(ParamStr(3)).Split([';']) do
+      if Statement.Trim <> '' then
+        Connection.ExecSQL(Statement);
+    Storage:= TMicThreadStorage.Create(Connection);
+    Log:= TLastErrorLog.Create;
+    LogRef:= Log;
+    Run(CheckAlways, 'always');
+    Run(CheckSteps, 'steps');
+    Run(CheckBeside, 'beside');
+    Run(CheckNames, 'names');
+    Run(CheckSequences, 'sequences');
+    Storage:= nil;
+    Connection.Free;
+    Link.Free;
+  except
+    on E: Exception do
+      Expect(False, 'program: ' + E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(Cases, ' checks, ', Failures, ' failed');
+  Writeln(if Failures > 0 then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failures > 0);
+end.

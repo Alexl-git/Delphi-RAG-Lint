@@ -6,7 +6,7 @@ unit DLT.T4e7.GhostTextEndpointGuard;
 /// with 404, is not reachable on a LAN address, and Stop() returns promptly idle and with a client mid-request.</summary>
 /// <remarks>FIXDCC: the harness is built by TT4e7.HarnessBuild (gated dcc64, -U src\core) into a TT4e7Fx scratch folder and run
 /// as background children (TT4e7Bg) on free loopback ports; HTTP through THTTPClient, raw TCP through Winsock; the LAN address
-/// list comes from Get-NetIPAddress in a spawned pwsh, as in the runner. The runner has no SKIP. Its check names repeat per
+/// list comes from Windows (TDLOthers.LanAddresses). The runner has no SKIP. Its check names repeat per
 /// case, so the ids carry the case letter. 27 checks -> 27 tests. Category t4e7.</remarks>
 
 interface
@@ -48,6 +48,7 @@ uses
   System.Net.URLClient,
   Winapi.Windows,
   Winapi.Winsock2,
+  DLT.Others,
   DLT.Process,
   DLT.Paths,
   DLT.T4e7.Common;
@@ -317,9 +318,7 @@ begin
       end;
 
       { E: loopback only }
-      var Lan: string:= TT4e7.Pwsh('@(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { ' +
-        '$_.IPAddress -notlike ''127.*'' -and $_.IPAddress -ne ''0.0.0.0'' } | Select-Object -ExpandProperty IPAddress -Unique) ' +
-        '-join '',''');
+      var Lan: string:= string.Join(',', TDLOthers.LanAddresses);
       if Lan = '' then
         FRec.Add(C_E, True, 'SKIP B3.5 -- this machine has no non-loopback IPv4 address')
       else

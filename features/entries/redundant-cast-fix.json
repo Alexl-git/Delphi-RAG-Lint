@@ -19,7 +19,7 @@
       "type": "cli",
       "verb": "lint",
       "example": "drag-lint lint --fix --fix-rule redundant-cast --db <db> --project <X.dproj> --apply",
-      "usage": "drag-lint lint --fix --fix-rule redundant-cast --db <db> [--project <X.dproj> --apply] [--in <f.pas>] [--fix-line <L>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--format json]",
+      "usage": "drag-lint lint --fix --fix-rule redundant-cast --db <db> [--project <X.dproj> --apply] [--in <f.pas>] [--fix-line <L>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] [--library-db <db>] [--format json]",
       "flags": [
         {
           "name": "--fix"
@@ -55,6 +55,10 @@
           "arg": "<s>"
         },
         {
+          "name": "--build-in-project",
+          "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+        },
+        {
           "name": "--no-compile",
           "summary": "do not run the compiler at all; the edit is written unchecked."
         },
@@ -73,7 +77,7 @@
           "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         }
       ],
-      "help": ["  drag-lint lint --fix --fix-rule redundant-cast --db <db> [--project <X.dproj> --apply] [--in <f.pas>] [--fix-line <L>] [--no-backup] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--format json]   - remove identity casts: proved from ref_types, every refusal named, --apply builds before and after and rolls back"]
+      "help": ["  drag-lint lint --fix --fix-rule redundant-cast --db <db> [--project <X.dproj> --apply] [--in <f.pas>] [--fix-line <L>] [--no-backup] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] [--library-db <db>] [--format json]   - remove identity casts: proved from ref_types, every refusal named, --apply builds before and after and rolls back"]
     }
   ],
   "audience": "both",

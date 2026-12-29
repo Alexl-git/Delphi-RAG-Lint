@@ -41,7 +41,7 @@ type
     class var Fixture: string;
     /// <summary>Whether a fault is planted, so that checks are seen red.</summary>
     /// <param name="pName">Name of the fault.</param>
-    /// <returns>True when DLTESTER_PLANT_GUI holds the name, or fixture:name of the fixture that runs. Known to every fixture: nomain, nomenu, deaf (clicks and keys are lost), blind (contents cannot be read), noindex (no project index), hide_TEdit and the like (no control of the class is there).</returns>
+    /// <returns>True when DLTESTER_PLANT_GUI holds the name, or fixture:name of the fixture that runs. Known to every fixture: nomain, nomenu, deaf (clicks and keys are lost), blind (contents cannot be read), noindex (no project index), lost_FileSave and the like (this menu command never arrives), allenabled (every menu command is on), hide_TEdit and the like (no control of the class is there).</returns>
     class function Planted(const pName: string): Boolean; static;
     /// <summary>Whether any fault is planted.</summary>
     /// <returns>True when DLTESTER_PLANT_GUI holds a fault for every fixture or for the one that runs.</returns>
@@ -818,6 +818,7 @@ var
   Index: Integer;
   Menu: HMENU;
 begin
+  if Planted('allenabled') then Exit(True);
   Result:= FindMenu(pMain, pPath, Menu, Index) and (GetMenuState(Menu, Index, MF_BYPOSITION) and (MF_GRAYED or MF_DISABLED) = 0);
 end;
 

@@ -10,15 +10,17 @@ same findings in the same order, in text, JSON and SARIF, and the same exit code
 ## What runs where
 
 1. The first process opens the index, lists the files and starts n more of itself.
-2. Two of these begin with the two longest project-wide passes, `project-rules` and `taint`, one each. All others begin
-   with the files: each takes the next one from a common list, the longest files first, until none is left. Then they share
-   the check of the doc comments (`doc-drift` and its three relatives) in the same way.
+2. These begin with the long project-wide passes: `project-rules`, `v151 project checks`, `class-metrics`, `duplicate-code`,
+   `taint`, `interface-cycles` and `missing-doc` (before 2.12 only `project-rules` and `taint`). Each process takes the next
+   pass, as long as there is one. Then it goes on with the files: each takes the next one from a common list, the longest
+   files first, until none is left. Then they share the check of the doc comments (`doc-drift` and its three relatives) in
+   the same way.
 3. The first process puts what they found into the order of the files. Then it goes through the project-wide rules in their
    order, takes over what is done and does the others, the review markers, the baseline and the report, as it does without
    `--jobs`.
 
-Only step 2 gets faster. `--timings` shows how much of a run it is (`per-file scan`, `project-rules`, `taint` and `doc-drift` in a run
-without `--jobs`; with it the first row holds all four); see [lint-all-speed](lint-all-speed).
+Only step 2 gets faster. `--timings` shows how much of a run it is (`per-file scan`, `doc-drift` and the passes named above in a run
+without `--jobs`; with it the first row holds them all); see [lint-all-speed](lint-all-speed).
 
 ## How many
 
@@ -30,10 +32,11 @@ without `--jobs`; with it the first row holds all four); see [lint-all-speed](li
   sets that number.
 - Each process counts as 1024 MB, and 2048 MB stay free for the rest of the PC. When the free memory does not hold
   n processes, fewer start, and a line that begins with `WARNING: lint-all: --jobs` says how many.
-- All of them together may use 2048 MB for each process and not more. `--timings` says how much memory they and the first
+- All of them together may use 4096 MB for each process (2048 MB before 2.12) and not more. Since 2.12 a
+  process gives the memory of the syntax trees back after each pass. `--timings` says how much memory they and the first
   process had at most, how many ran and what the limit was. In the `timings` object of `--notices-file` these are
   `scan_peak_mb`, `scan_processes` and `scan_limit_mb`; `scan_doc_drift_cpu_seconds` is the share of `doc-drift` and
-  `scan_project_wide_cpu_seconds` that of `project-rules` and `taint`.
+  `scan_project_wide_cpu_seconds` that of the project-wide passes; `--timings` names them.
 - A run with `--fix` uses one process and says so.
 
 ## When a process fails
@@ -46,7 +49,7 @@ A file that ends the process that reads it (a crash, not a memory limit and not 
 files are looked at again without it, at most four times, and the summary counts it as a file that was not read, with the exit
 code of the process.
 
-When `project-rules` or `taint` raises an error in such a process, the first process does it once more itself, and the run
+When one of the project-wide passes raises an error in such a process, the first process does it once more itself, and the run
 names the rule as it does without `--jobs`.
 
 When the run itself is ended, by Ctrl+C or by the task manager, Windows ends its processes with it.
@@ -56,7 +59,8 @@ When the run itself is ended, by Ctrl+C or by the task manager, Windows ends its
 - A rule that takes more than 60 seconds for one file is left out for this file, and the run names it (`rule-skipped-budget`).
   The time is counted on the clock, so such a file can fare differently on an overloaded PC, with any number of
   processes. `--no-budget` switches the limit off.
-- `DRAGLINT_PROFILE` describes the first process only.
+- `DRAGLINT_PROFILE` describes the first process; of a pass that ran in another one it shows the lines of that pass and the
+  memory held after it.
 
 ## Measured
 

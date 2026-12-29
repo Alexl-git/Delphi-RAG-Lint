@@ -63,7 +63,7 @@ const
   ENV_FREE      = 'DRAGLINT_TEST_AVAIL_PHYS_MB';
   ENV_DELAY     = 'DRAGLINT_TEST_LINT_FILE_DELAY_MS';
   ENV_RULE      = 'DRAGLINT_TEST_FAULT';
-  LIMIT_MB      = '400';
+  LIMIT_MB      = '200';    { since 2.12 a process that can be in a project-wide pass has two shares: 3 x 2 x 200 = 1200 }
   ROOM_FOR_TWO  = '4200';   { 2048 MB stay free, 1024 MB for each process }
   SLOW_MS       = '3000';
   START_WAIT_MS = 60000;
@@ -411,7 +411,7 @@ begin
     SetEnvironmentVariable(ENV_FREE, nil);
   end;
   FRec.Add(IDS[16], ContainsText(Short.StdErr, 'WARNING: lint-all: --jobs 3') and TRegEx.IsMatch(Short.StdErr, 'scan processes +2\b') and (Short.StdOut = One.StdOut), Short.Both);
-  FRec.Add(IDS[17], TRegEx.IsMatch(Short.StdErr, 'peak memory of all processes together, MB +[1-9]') and TRegEx.IsMatch(Short.StdErr, 'limit for the scan processes together, MB +4096'), Short.StdErr);
+  FRec.Add(IDS[17], TRegEx.IsMatch(Short.StdErr, 'peak memory of all processes together, MB +[1-9]') and TRegEx.IsMatch(Short.StdErr, 'limit for the scan processes together, MB +8192'), Short.StdErr);
   FRec.Add(IDS[18], (One.StdOut <> '') and not ContainsText(One.StdErr, 'scan processes'), One.StdErr);
 
   { before --fix writes, and after all other runs }

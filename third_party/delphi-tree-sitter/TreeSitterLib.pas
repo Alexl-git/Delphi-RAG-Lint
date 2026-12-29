@@ -11,10 +11,13 @@ unit TreeSitterLib;
 
 //enforce Quad Word alignment in records
 {$A8}
+{$WARN SYMBOL_PLATFORM OFF} // delayed
 
 interface
 
 const
+  { Imported with delayed: Windows would answer a damaged or missing DLL with a box of its own before the first line of the program
+    runs; see DRagLint.Core.EngineDlls. }
   ModuleName = 'tree-sitter';
 
   (*
@@ -294,7 +297,7 @@ typedef struct TSInputEdit {
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_parser_new(): PTSParser; cdecl; external ModuleName;
+function ts_parser_new(): PTSParser; cdecl; external ModuleName delayed;
 (*
 /**
  * Delete the parser, freeing all of the memory that it used.
@@ -309,7 +312,7 @@ function ts_parser_new(): PTSParser; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ts_parser_delete(self: PTSParser); cdecl; external ModuleName;
+procedure ts_parser_delete(self: PTSParser); cdecl; external ModuleName delayed;
 (*
 /**
  * Get the parser's current language.
@@ -324,7 +327,7 @@ procedure ts_parser_delete(self: PTSParser); cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_parser_language(self: PTSParser): PTSLanguage; cdecl; external ModuleName;
+function ts_parser_language(self: PTSParser): PTSLanguage; cdecl; external ModuleName delayed;
 (*
 /**
  * Set the language that the parser should use for parsing.
@@ -353,7 +356,7 @@ function ts_parser_language(self: PTSParser): PTSLanguage; cdecl; external Modul
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_parser_set_language(self: PTSParser; language: PTSLanguage): Boolean; cdecl; external ModuleName;
+function ts_parser_set_language(self: PTSParser; language: PTSLanguage): Boolean; cdecl; external ModuleName delayed;
 {
 /**
  * Set the ranges of text that the parser should include when parsing.
@@ -449,7 +452,7 @@ const TSRange *ts_parser_included_ranges(
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_parser_parse( self: PTSParser; const old_tree: PTSTree; input: TSInput ): PTSTree; cdecl; external ModuleName;
+function ts_parser_parse( self: PTSParser; const old_tree: PTSTree; input: TSInput ): PTSTree; cdecl; external ModuleName delayed;
 (*
 /**
  * Use the parser to parse some source code stored in one contiguous buffer.
@@ -472,7 +475,7 @@ function ts_parser_parse( self: PTSParser; const old_tree: PTSTree; input: TSInp
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_parser_parse_string( self: PTSParser; old_tree: PTSTree; _string: PAnsiChar; length: UInt32 ): PTSTree; cdecl; external ModuleName;
+function ts_parser_parse_string( self: PTSParser; old_tree: PTSTree; _string: PAnsiChar; length: UInt32 ): PTSTree; cdecl; external ModuleName delayed;
 (*
 /**
  * Use the parser to parse some source code stored in one contiguous buffer with
@@ -497,7 +500,7 @@ function ts_parser_parse_string( self: PTSParser; old_tree: PTSTree; _string: PA
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_parser_parse_string_encoding( self: PTSParser; old_tree: PTSTree; _string: PByte; length: UInt32; encoding: TSInputEncoding ): PTSTree; cdecl; external ModuleName;
+function ts_parser_parse_string_encoding( self: PTSParser; old_tree: PTSTree; _string: PByte; length: UInt32; encoding: TSInputEncoding ): PTSTree; cdecl; external ModuleName delayed;
 (*
 /**
  * Instruct the parser to start the next parse from the beginning.
@@ -522,7 +525,7 @@ function ts_parser_parse_string_encoding( self: PTSParser; old_tree: PTSTree; _s
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ts_parser_reset(self: PTSParser); cdecl; external ModuleName;
+procedure ts_parser_reset(self: PTSParser); cdecl; external ModuleName delayed;
 (*
 /**
  * Set the maximum duration in microseconds that parsing should be allowed to
@@ -587,7 +590,7 @@ void ts_parser_print_dot_graphs(TSParser *self, int fd);
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_copy(const self: PTSTree): PTSTree; cdecl; external ModuleName;
+function ts_tree_copy(const self: PTSTree): PTSTree; cdecl; external ModuleName delayed;
 (*
 /**
  * Delete the syntax tree, freeing all of the memory that it used.
@@ -602,7 +605,7 @@ function ts_tree_copy(const self: PTSTree): PTSTree; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ts_tree_delete(self: PTSTree); cdecl; external ModuleName;
+procedure ts_tree_delete(self: PTSTree); cdecl; external ModuleName delayed;
 (*
 /**
  * Get the root node of the syntax tree.
@@ -617,7 +620,7 @@ procedure ts_tree_delete(self: PTSTree); cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_root_node(self: PTSTree): TSNode; cdecl; external ModuleName;
+function ts_tree_root_node(self: PTSTree): TSNode; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the root node of the syntax tree, but with its position
@@ -642,7 +645,7 @@ TSNode ts_tree_root_node_with_offset(
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_language(const self: PTSTree): PTSLanguage; cdecl; external ModuleName;
+function ts_tree_language(const self: PTSTree): PTSLanguage; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the array of included ranges that was used to parse the syntax tree.
@@ -698,7 +701,7 @@ void ts_tree_print_dot_graph(const TSTree *self, int file_descriptor);
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_type(self: TSNode): PAnsiChar; cdecl; external ModuleName;
+function ts_node_type(self: TSNode): PAnsiChar; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the node's type as a numerical id.
@@ -713,7 +716,7 @@ function ts_node_type(self: TSNode): PAnsiChar; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_symbol(self: TSNode): TSSymbol; cdecl; external ModuleName;
+function ts_node_symbol(self: TSNode): TSSymbol; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the node's language.
@@ -728,7 +731,7 @@ function ts_node_symbol(self: TSNode): TSSymbol; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_language(self: TSNode): PTSLanguage; cdecl; external ModuleName;
+function ts_node_language(self: TSNode): PTSLanguage; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the node's type as it appears in the grammar ignoring aliases as a
@@ -745,7 +748,7 @@ function ts_node_language(self: TSNode): PTSLanguage; cdecl; external ModuleName
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_grammar_type(self: TSNode): PAnsiChar; cdecl; external ModuleName;
+function ts_node_grammar_type(self: TSNode): PAnsiChar; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the node's type as a numerical id as it appears in the grammar ignoring
@@ -764,7 +767,7 @@ function ts_node_grammar_type(self: TSNode): PAnsiChar; cdecl; external ModuleNa
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_grammar_symbol(self: TSNode): TSSymbol; cdecl; external ModuleName;
+function ts_node_grammar_symbol(self: TSNode): TSSymbol; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the node's start byte.
@@ -779,7 +782,7 @@ function ts_node_grammar_symbol(self: TSNode): TSSymbol; cdecl; external ModuleN
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_start_byte(self: TSNode): UInt32; cdecl; external ModuleName;
+function ts_node_start_byte(self: TSNode): UInt32; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the node's start position in terms of rows and columns.
@@ -789,7 +792,7 @@ function ts_node_start_byte(self: TSNode): UInt32; cdecl; external ModuleName;
 //the returned struct TSPoint is 8-byte in size and should be returned in EDX:EAX
 //which Delphi does only for Int64 according to the Language Guide
 //https://stackoverflow.com/a/16119171/386473
-function ts_node_start_point(self: TSNode): Int64; cdecl; external ModuleName;
+function ts_node_start_point(self: TSNode): Int64; cdecl; external ModuleName delayed;
 {$ELSE}
 /// <param name="self"><!-- drag-lint:auto type -->TSNode</param>
 /// <returns><!-- drag-lint:auto type -->TSPoint</returns>
@@ -799,7 +802,7 @@ function ts_node_start_point(self: TSNode): Int64; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_start_point(self: TSNode): TSPoint; cdecl; external ModuleName;
+function ts_node_start_point(self: TSNode): TSPoint; cdecl; external ModuleName delayed;
 {$ENDIF}
 (*
 /**
@@ -815,7 +818,7 @@ function ts_node_start_point(self: TSNode): TSPoint; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_end_byte(self: TSNode): UInt32; cdecl; external ModuleName;
+function ts_node_end_byte(self: TSNode): UInt32; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the node's end position in terms of rows and columns.
@@ -825,7 +828,7 @@ function ts_node_end_byte(self: TSNode): UInt32; cdecl; external ModuleName;
 //the returned struct TSPoint is 8-byte in size and should be returned in EDX:EAX
 //which Delphi does only for Int64 according to the Language Guide
 //https://stackoverflow.com/a/16119171/386473
-function ts_node_end_point(self: TSNode): Int64; cdecl; external ModuleName;
+function ts_node_end_point(self: TSNode): Int64; cdecl; external ModuleName delayed;
 {$ELSE}
 /// <param name="self"><!-- drag-lint:auto type -->TSNode</param>
 /// <returns><!-- drag-lint:auto type -->TSPoint</returns>
@@ -835,7 +838,7 @@ function ts_node_end_point(self: TSNode): Int64; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_end_point(self: TSNode): TSPoint; cdecl; external ModuleName;
+function ts_node_end_point(self: TSNode): TSPoint; cdecl; external ModuleName delayed;
 {$ENDIF}
 (*
 /**
@@ -856,7 +859,7 @@ function ts_node_end_point(self: TSNode): TSPoint; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_string(self: TSNode): PAnsiChar; cdecl; external ModuleName;
+function ts_node_string(self: TSNode): PAnsiChar; cdecl; external ModuleName delayed;
 (*
 /**
  * Check if the node is null. Functions like [`ts_node_child`] and
@@ -875,7 +878,7 @@ function ts_node_string(self: TSNode): PAnsiChar; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_is_null(self: TSNode): Boolean; cdecl; external ModuleName;
+function ts_node_is_null(self: TSNode): Boolean; cdecl; external ModuleName delayed;
 (*
 /**
  * Check if the node is *named*. Named nodes correspond to named rules in the
@@ -894,7 +897,7 @@ function ts_node_is_null(self: TSNode): Boolean; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_is_named(self: TSNode): Boolean; cdecl; external ModuleName;
+function ts_node_is_named(self: TSNode): Boolean; cdecl; external ModuleName delayed;
 (*
 /**
  * Check if the node is *missing*. Missing nodes are inserted by the parser in
@@ -912,7 +915,7 @@ function ts_node_is_named(self: TSNode): Boolean; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_is_missing(self: TSNode): Boolean; cdecl; external ModuleName;
+function ts_node_is_missing(self: TSNode): Boolean; cdecl; external ModuleName delayed;
 (*
 /**
  * Check if the node is *extra*. Extra nodes represent things like comments,
@@ -930,7 +933,7 @@ function ts_node_is_missing(self: TSNode): Boolean; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_is_extra(self: TSNode): Boolean; cdecl; external ModuleName;
+function ts_node_is_extra(self: TSNode): Boolean; cdecl; external ModuleName delayed;
 (*
 /**
  * Check if a syntax node has been edited.
@@ -945,7 +948,7 @@ function ts_node_is_extra(self: TSNode): Boolean; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_has_changes(self: TSNode): Boolean; cdecl; external ModuleName;
+function ts_node_has_changes(self: TSNode): Boolean; cdecl; external ModuleName delayed;
 (*
 /**
  * Check if the node is a syntax error or contains any syntax errors.
@@ -961,7 +964,7 @@ function ts_node_has_changes(self: TSNode): Boolean; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_has_error(self: TSNode): Boolean; cdecl; external ModuleName;
+function ts_node_has_error(self: TSNode): Boolean; cdecl; external ModuleName delayed;
 (*
 /**
  * Check if the node is a syntax error.
@@ -976,7 +979,7 @@ function ts_node_has_error(self: TSNode): Boolean; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_is_error(self: TSNode): Boolean; cdecl; external ModuleName;
+function ts_node_is_error(self: TSNode): Boolean; cdecl; external ModuleName delayed;
 (*
 /**
  * Get this node's parse state.
@@ -1000,7 +1003,7 @@ TSStateId ts_node_next_parse_state(TSNode self);
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_parent(self: TSNode): TSNode; cdecl; external ModuleName;
+function ts_node_parent(self: TSNode): TSNode; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the node's child at the given index, where zero represents the first
@@ -1018,7 +1021,7 @@ function ts_node_parent(self: TSNode): TSNode; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_child(self: TSNode; child_index: UInt32): TSNode; cdecl; external ModuleName;
+function ts_node_child(self: TSNode; child_index: UInt32): TSNode; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the field name for node's child at the given index, where zero represents
@@ -1039,7 +1042,7 @@ const char *ts_node_field_name_for_child(TSNode self, uint32_t child_index);
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_child_count(self: TSNode): UInt32; cdecl; external ModuleName;
+function ts_node_child_count(self: TSNode): UInt32; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the node's *named* child at the given index.
@@ -1058,7 +1061,7 @@ function ts_node_child_count(self: TSNode): UInt32; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_named_child(self: TSNode; child_index: UInt32): TSNode; cdecl; external ModuleName;
+function ts_node_named_child(self: TSNode; child_index: UInt32): TSNode; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the node's number of *named* children.
@@ -1076,7 +1079,7 @@ function ts_node_named_child(self: TSNode; child_index: UInt32): TSNode; cdecl; 
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_named_child_count(self: TSNode): UInt32; cdecl; external ModuleName;
+function ts_node_named_child_count(self: TSNode): UInt32; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the node's child with the given field name.
@@ -1094,7 +1097,7 @@ function ts_node_named_child_count(self: TSNode): UInt32; cdecl; external Module
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_child_by_field_name( self: TSNode; const name: PAnsiChar; name_length: UInt32 ): TSNode; cdecl; external ModuleName;
+function ts_node_child_by_field_name( self: TSNode; const name: PAnsiChar; name_length: UInt32 ): TSNode; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the node's child with the given numerical field id.
@@ -1115,7 +1118,7 @@ function ts_node_child_by_field_name( self: TSNode; const name: PAnsiChar; name_
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_child_by_field_id(self: TSNode; field_id: TSFieldId): TSNode; cdecl; external ModuleName;
+function ts_node_child_by_field_id(self: TSNode; field_id: TSFieldId): TSNode; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the node's next / previous sibling.
@@ -1130,7 +1133,7 @@ function ts_node_child_by_field_id(self: TSNode; field_id: TSFieldId): TSNode; c
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_next_sibling(self: TSNode): TSNode; cdecl; external ModuleName;
+function ts_node_next_sibling(self: TSNode): TSNode; cdecl; external ModuleName delayed;
 /// <param name="self"><!-- drag-lint:auto type -->TSNode</param>
 /// <returns><!-- drag-lint:auto type -->TSNode</returns>
 /// <remarks>
@@ -1139,7 +1142,7 @@ function ts_node_next_sibling(self: TSNode): TSNode; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_prev_sibling(self: TSNode): TSNode; cdecl; external ModuleName;
+function ts_node_prev_sibling(self: TSNode): TSNode; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the node's next / previous *named* sibling.
@@ -1155,7 +1158,7 @@ function ts_node_prev_sibling(self: TSNode): TSNode; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_next_named_sibling(self: TSNode): TSNode; cdecl; external ModuleName;
+function ts_node_next_named_sibling(self: TSNode): TSNode; cdecl; external ModuleName delayed;
 /// <param name="self"><!-- drag-lint:auto type -->TSNode</param>
 /// <returns><!-- drag-lint:auto type -->TSNode</returns>
 /// <remarks>
@@ -1164,7 +1167,7 @@ function ts_node_next_named_sibling(self: TSNode): TSNode; cdecl; external Modul
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_prev_named_sibling(self: TSNode): TSNode; cdecl; external ModuleName;
+function ts_node_prev_named_sibling(self: TSNode): TSNode; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the node's first child that extends beyond the given byte offset.
@@ -1188,7 +1191,7 @@ TSNode ts_node_first_named_child_for_byte(TSNode self, uint32_t byte);
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_descendant_count(self: TSNode): UInt32; cdecl; external ModuleName;
+function ts_node_descendant_count(self: TSNode): UInt32; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the smallest node within this node that spans the given range of bytes
@@ -1227,7 +1230,7 @@ void ts_node_edit(TSNode *self, const TSInputEdit *edit);
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_node_eq(self, other: TSNode): Boolean; cdecl; external ModuleName;
+function ts_node_eq(self, other: TSNode): Boolean; cdecl; external ModuleName delayed;
 (*
 /************************/
 /* Section - TreeCursor */
@@ -1253,7 +1256,7 @@ function ts_node_eq(self, other: TSNode): Boolean; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_cursor_new(node: TSNode): TSTreeCursor; cdecl; external ModuleName;
+function ts_tree_cursor_new(node: TSNode): TSTreeCursor; cdecl; external ModuleName delayed;
 (*
 /**
  * Delete a tree cursor, freeing all of the memory that it used.
@@ -1268,7 +1271,7 @@ function ts_tree_cursor_new(node: TSNode): TSTreeCursor; cdecl; external ModuleN
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ts_tree_cursor_delete(self: PTSTreeCursor); cdecl; external ModuleName;
+procedure ts_tree_cursor_delete(self: PTSTreeCursor); cdecl; external ModuleName delayed;
 (*
 /**
  * Re-initialize a tree cursor to start at a different node.
@@ -1284,7 +1287,7 @@ procedure ts_tree_cursor_delete(self: PTSTreeCursor); cdecl; external ModuleName
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ts_tree_cursor_reset(self: PTSTreeCursor; node: TSNode); cdecl; external ModuleName;
+procedure ts_tree_cursor_reset(self: PTSTreeCursor; node: TSNode); cdecl; external ModuleName delayed;
 (*
 /**
  * Re-initialize a tree cursor to the same position as another cursor.
@@ -1304,7 +1307,7 @@ procedure ts_tree_cursor_reset(self: PTSTreeCursor; node: TSNode); cdecl; extern
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ts_tree_cursor_reset_to(dst: PTSTreeCursor; const src: PTSTreeCursor); cdecl; external ModuleName;
+procedure ts_tree_cursor_reset_to(dst: PTSTreeCursor; const src: PTSTreeCursor); cdecl; external ModuleName delayed;
 (*
 /**
  * Get the tree cursor's current node.
@@ -1319,7 +1322,7 @@ procedure ts_tree_cursor_reset_to(dst: PTSTreeCursor; const src: PTSTreeCursor);
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_cursor_current_node(const self: PTSTreeCursor): TSNode; cdecl; external ModuleName;
+function ts_tree_cursor_current_node(const self: PTSTreeCursor): TSNode; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the field name of the tree cursor's current node.
@@ -1339,7 +1342,7 @@ function ts_tree_cursor_current_node(const self: PTSTreeCursor): TSNode; cdecl; 
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_cursor_current_field_name(const self: PTSTreeCursor): PAnsiChar; cdecl; external ModuleName;
+function ts_tree_cursor_current_field_name(const self: PTSTreeCursor): PAnsiChar; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the field id of the tree cursor's current node.
@@ -1359,7 +1362,7 @@ function ts_tree_cursor_current_field_name(const self: PTSTreeCursor): PAnsiChar
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_cursor_current_field_id(const self: PTSTreeCursor): TSFieldId; cdecl; external ModuleName;
+function ts_tree_cursor_current_field_id(const self: PTSTreeCursor): TSFieldId; cdecl; external ModuleName delayed;
 (*
 /**
  * Move the cursor to the parent of its current node.
@@ -1379,7 +1382,7 @@ function ts_tree_cursor_current_field_id(const self: PTSTreeCursor): TSFieldId; 
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_cursor_goto_parent(self: PTSTreeCursor): Boolean; cdecl; external ModuleName;
+function ts_tree_cursor_goto_parent(self: PTSTreeCursor): Boolean; cdecl; external ModuleName delayed;
 (*
 /**
  * Move the cursor to the next sibling of its current node.
@@ -1399,7 +1402,7 @@ function ts_tree_cursor_goto_parent(self: PTSTreeCursor): Boolean; cdecl; extern
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_cursor_goto_next_sibling(self: PTSTreeCursor): Boolean; cdecl; external ModuleName;
+function ts_tree_cursor_goto_next_sibling(self: PTSTreeCursor): Boolean; cdecl; external ModuleName delayed;
 (*
 /**
  * Move the cursor to the previous sibling of its current node.
@@ -1427,7 +1430,7 @@ function ts_tree_cursor_goto_next_sibling(self: PTSTreeCursor): Boolean; cdecl; 
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_cursor_goto_previous_sibling(self: PTSTreeCursor): Boolean; cdecl; external ModuleName;
+function ts_tree_cursor_goto_previous_sibling(self: PTSTreeCursor): Boolean; cdecl; external ModuleName delayed;
 (*
 /**
  * Move the cursor to the first child of its current node.
@@ -1447,7 +1450,7 @@ function ts_tree_cursor_goto_previous_sibling(self: PTSTreeCursor): Boolean; cde
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_cursor_goto_first_child(self: PTSTreeCursor): Boolean; cdecl; external ModuleName;
+function ts_tree_cursor_goto_first_child(self: PTSTreeCursor): Boolean; cdecl; external ModuleName delayed;
 (*
 /**
  * Move the cursor to the last child of its current node.
@@ -1473,7 +1476,7 @@ function ts_tree_cursor_goto_first_child(self: PTSTreeCursor): Boolean; cdecl; e
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_cursor_goto_last_child(self: PTSTreeCursor): Boolean; cdecl; external ModuleName;
+function ts_tree_cursor_goto_last_child(self: PTSTreeCursor): Boolean; cdecl; external ModuleName delayed;
 (*
 /**
  * Move the cursor to the node that is the nth descendant of
@@ -1492,7 +1495,7 @@ function ts_tree_cursor_goto_last_child(self: PTSTreeCursor): Boolean; cdecl; ex
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ts_tree_cursor_goto_descendant(self: PTSTreeCursor; goal_descendant_index: UInt32); cdecl; external ModuleName;
+procedure ts_tree_cursor_goto_descendant(self: PTSTreeCursor; goal_descendant_index: UInt32); cdecl; external ModuleName delayed;
 (*
 /**
  * Get the index of the cursor's current node out of all of the
@@ -1510,7 +1513,7 @@ procedure ts_tree_cursor_goto_descendant(self: PTSTreeCursor; goal_descendant_in
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_cursor_current_descendant_index(const self: PTSTreeCursor): UInt32; cdecl; external ModuleName;
+function ts_tree_cursor_current_descendant_index(const self: PTSTreeCursor): UInt32; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the depth of the cursor's current node relative to the original
@@ -1527,7 +1530,7 @@ function ts_tree_cursor_current_descendant_index(const self: PTSTreeCursor): UIn
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_cursor_current_depth(const self: PTSTreeCursor): UInt32; cdecl; external ModuleName;
+function ts_tree_cursor_current_depth(const self: PTSTreeCursor): UInt32; cdecl; external ModuleName delayed;
 (*
 /**
  * Move the cursor to the first child of its current node that extends beyond
@@ -1550,7 +1553,7 @@ function ts_tree_cursor_current_depth(const self: PTSTreeCursor): UInt32; cdecl;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_cursor_goto_first_child_for_byte (self: PTSTreeCursor; goal_byte : UInt32 ): Int64; cdecl; external ModuleName;
+function ts_tree_cursor_goto_first_child_for_byte (self: PTSTreeCursor; goal_byte : UInt32 ): Int64; cdecl; external ModuleName delayed;
 /// <param name="self"><!-- drag-lint:auto type -->PTSTreeCursor</param>
 /// <param name="goal_point"><!-- drag-lint:auto type -->TSPoint</param>
 /// <returns><!-- drag-lint:auto type -->Int64</returns>
@@ -1560,7 +1563,7 @@ function ts_tree_cursor_goto_first_child_for_byte (self: PTSTreeCursor; goal_byt
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_cursor_goto_first_child_for_point(self: PTSTreeCursor; goal_point: TSPoint): Int64; cdecl; external ModuleName;
+function ts_tree_cursor_goto_first_child_for_point(self: PTSTreeCursor; goal_point: TSPoint): Int64; cdecl; external ModuleName delayed;
 
 /// <param name="cursor"><!-- drag-lint:auto type -->const PTSTreeCursor</param>
 /// <returns><!-- drag-lint:auto type -->TSTreeCursor</returns>
@@ -1570,7 +1573,7 @@ function ts_tree_cursor_goto_first_child_for_point(self: PTSTreeCursor; goal_poi
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_tree_cursor_copy(const cursor: PTSTreeCursor): TSTreeCursor; cdecl; external ModuleName;
+function ts_tree_cursor_copy(const cursor: PTSTreeCursor): TSTreeCursor; cdecl; external ModuleName delayed;
 (*
 /*******************/
 /* Section - Query */
@@ -1607,7 +1610,7 @@ function ts_tree_cursor_copy(const cursor: PTSTreeCursor): TSTreeCursor; cdecl; 
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_query_new( const language: PTSLanguage; const source: PAnsiChar; source_len: UInt32; var error_offset: UInt32; var error_type: TSQueryError): PTSQuery; cdecl; external ModuleName;
+function ts_query_new( const language: PTSLanguage; const source: PAnsiChar; source_len: UInt32; var error_offset: UInt32; var error_type: TSQueryError): PTSQuery; cdecl; external ModuleName delayed;
 (*
 /**
  * Delete a query, freeing all of the memory that it used.
@@ -1622,7 +1625,7 @@ function ts_query_new( const language: PTSLanguage; const source: PAnsiChar; sou
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ts_query_delete(self: PTSQuery); cdecl; external ModuleName;
+procedure ts_query_delete(self: PTSQuery); cdecl; external ModuleName delayed;
 (*
 /**
  * Get the number of patterns, captures, or string literals in the query.
@@ -1638,7 +1641,7 @@ procedure ts_query_delete(self: PTSQuery); cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_query_pattern_count(const self: PTSQuery): UInt32; cdecl; external ModuleName;
+function ts_query_pattern_count(const self: PTSQuery): UInt32; cdecl; external ModuleName delayed;
 /// <param name="self"><!-- drag-lint:auto type -->const PTSQuery</param>
 /// <returns><!-- drag-lint:auto type -->UInt32</returns>
 /// <remarks>
@@ -1647,7 +1650,7 @@ function ts_query_pattern_count(const self: PTSQuery): UInt32; cdecl; external M
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_query_capture_count(const self: PTSQuery): UInt32; cdecl; external ModuleName;
+function ts_query_capture_count(const self: PTSQuery): UInt32; cdecl; external ModuleName delayed;
 /// <param name="self"><!-- drag-lint:auto type -->const PTSQuery</param>
 /// <returns><!-- drag-lint:auto type -->UInt32</returns>
 /// <remarks>
@@ -1656,7 +1659,7 @@ function ts_query_capture_count(const self: PTSQuery): UInt32; cdecl; external M
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_query_string_count (const self: PTSQuery): UInt32; cdecl; external ModuleName;
+function ts_query_string_count (const self: PTSQuery): UInt32; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the byte offset where the given pattern starts in the query's source.
@@ -1677,7 +1680,7 @@ function ts_query_string_count (const self: PTSQuery): UInt32; cdecl; external M
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_query_start_byte_for_pattern(const self: PTSQuery; pattern_index: UInt32): UInt32; cdecl; external ModuleName;
+function ts_query_start_byte_for_pattern(const self: PTSQuery; pattern_index: UInt32): UInt32; cdecl; external ModuleName delayed;
 (*
 /**
  * Get all of the predicates for the given pattern in the query.
@@ -1717,7 +1720,7 @@ function ts_query_start_byte_for_pattern(const self: PTSQuery; pattern_index: UI
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_query_predicates_for_pattern( const self: PTSQuery; pattern_index: UInt32; var step_count: UInt32 ): PTSQueryPredicateStepArray; cdecl; external ModuleName;
+function ts_query_predicates_for_pattern( const self: PTSQuery; pattern_index: UInt32; var step_count: UInt32 ): PTSQueryPredicateStepArray; cdecl; external ModuleName delayed;
 (*
 /*
  * Check if the given pattern in the query has a single root node.
@@ -1755,7 +1758,7 @@ bool ts_query_is_pattern_guaranteed_at_step(const TSQuery *self, uint32_t byte_o
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_query_capture_name_for_id( const self: PTSQuery; index: UInt32; var length: UInt32 ): PAnsiChar; cdecl; external ModuleName;
+function ts_query_capture_name_for_id( const self: PTSQuery; index: UInt32; var length: UInt32 ): PAnsiChar; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the quantifier of the query's captures. Each capture is * associated
@@ -1775,7 +1778,7 @@ function ts_query_capture_name_for_id( const self: PTSQuery; index: UInt32; var 
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_query_capture_quantifier_for_id( const self: PTSQuery; pattern_index: UInt32; capture_index: UInt32 ): TSQuantifier; cdecl; external ModuleName;
+function ts_query_capture_quantifier_for_id( const self: PTSQuery; pattern_index: UInt32; capture_index: UInt32 ): TSQuantifier; cdecl; external ModuleName delayed;
 
 /// <param name="self"><!-- drag-lint:auto type -->const PTSQuery</param>
 /// <param name="index"><!-- drag-lint:auto type -->UInt32</param>
@@ -1787,7 +1790,7 @@ function ts_query_capture_quantifier_for_id( const self: PTSQuery; pattern_index
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_query_string_value_for_id( const self: PTSQuery; index: UInt32; var length: UInt32 ): PAnsiChar; cdecl; external ModuleName;
+function ts_query_string_value_for_id( const self: PTSQuery; index: UInt32; var length: UInt32 ): PAnsiChar; cdecl; external ModuleName delayed;
 (*
 /**
  * Disable a certain capture within a query.
@@ -1836,7 +1839,7 @@ void ts_query_disable_pattern(TSQuery *self, uint32_t pattern_index);
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_query_cursor_new: PTSQueryCursor; cdecl; external ModuleName;
+function ts_query_cursor_new: PTSQueryCursor; cdecl; external ModuleName delayed;
 (*
 /**
  * Delete a query cursor, freeing all of the memory that it used.
@@ -1851,7 +1854,7 @@ function ts_query_cursor_new: PTSQueryCursor; cdecl; external ModuleName;
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ts_query_cursor_delete(self: PTSQueryCursor); cdecl; external ModuleName;
+procedure ts_query_cursor_delete(self: PTSQueryCursor); cdecl; external ModuleName delayed;
 (*
 /**
  * Start running a given query on a given node.
@@ -1868,7 +1871,7 @@ procedure ts_query_cursor_delete(self: PTSQueryCursor); cdecl; external ModuleNa
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ts_query_cursor_exec(self: PTSQueryCursor; const query: PTSQuery; node: TSNode); cdecl; external ModuleName;
+procedure ts_query_cursor_exec(self: PTSQueryCursor; const query: PTSQuery; node: TSNode); cdecl; external ModuleName delayed;
 (*
 /**
  * Manage the maximum number of in-progress matches allowed by this query
@@ -1877,7 +1880,7 @@ procedure ts_query_cursor_exec(self: PTSQueryCursor; const query: PTSQuery; node
  * Query cursors have an optional maximum capacity for storing lists of
  * in-progress captures. If this capacity is exceeded, then the
  * earliest-starting match will silently be dropped to make room for further
- * matches. This maximum capacity is optional — by default, query cursors allow
+ * matches. This maximum capacity is optional -- by default, query cursors allow
  * any number of pending matches, dynamically allocating new space for them as
  * needed as the query is executed.
  */
@@ -1890,7 +1893,7 @@ procedure ts_query_cursor_exec(self: PTSQueryCursor; const query: PTSQuery; node
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_query_cursor_did_exceed_match_limit(const self: PTSQueryCursor): Boolean; cdecl; external ModuleName;
+function ts_query_cursor_did_exceed_match_limit(const self: PTSQueryCursor): Boolean; cdecl; external ModuleName delayed;
 /// <param name="self"><!-- drag-lint:auto type -->const PTSQueryCursor</param>
 /// <returns><!-- drag-lint:auto type -->UInt32</returns>
 /// <remarks>
@@ -1899,7 +1902,7 @@ function ts_query_cursor_did_exceed_match_limit(const self: PTSQueryCursor): Boo
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_query_cursor_match_limit           (const self: PTSQueryCursor): UInt32 ; cdecl; external ModuleName;
+function ts_query_cursor_match_limit           (const self: PTSQueryCursor): UInt32 ; cdecl; external ModuleName delayed;
 /// <param name="self"><!-- drag-lint:auto type -->PTSQueryCursor</param>
 /// <param name="limit"><!-- drag-lint:auto type -->UInt32</param>
 /// <remarks>
@@ -1908,7 +1911,7 @@ function ts_query_cursor_match_limit           (const self: PTSQueryCursor): UIn
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ts_query_cursor_set_match_limit(self: PTSQueryCursor; limit: UInt32); cdecl; external ModuleName;
+procedure ts_query_cursor_set_match_limit(self: PTSQueryCursor; limit: UInt32); cdecl; external ModuleName delayed;
 (*
 /**
  * Set the range of bytes or (row, column) positions in which the query
@@ -1934,7 +1937,7 @@ void ts_query_cursor_set_point_range(TSQueryCursor *self, TSPoint start_point, T
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_query_cursor_next_match(self: PTSQueryCursor; var match: TSQueryMatch): Boolean; cdecl; external ModuleName;
+function ts_query_cursor_next_match(self: PTSQueryCursor; var match: TSQueryMatch): Boolean; cdecl; external ModuleName delayed;
 /// <param name="self"><!-- drag-lint:auto type -->PTSQueryCursor</param>
 /// <param name="match_id"><!-- drag-lint:auto type -->UInt32</param>
 /// <remarks>
@@ -1942,7 +1945,7 @@ function ts_query_cursor_next_match(self: PTSQueryCursor; var match: TSQueryMatc
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ts_query_cursor_remove_match(self: PTSQueryCursor; match_id: UInt32); cdecl; external ModuleName;
+procedure ts_query_cursor_remove_match(self: PTSQueryCursor; match_id: UInt32); cdecl; external ModuleName delayed;
 (*
 /**
  * Advance to the next capture of the currently running query.
@@ -1964,7 +1967,7 @@ procedure ts_query_cursor_remove_match(self: PTSQueryCursor; match_id: UInt32); 
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_query_cursor_next_capture( self: PTSQueryCursor; var match: TSQueryMatch; var capture_index: UInt32 ): Boolean; cdecl; external ModuleName;
+function ts_query_cursor_next_capture( self: PTSQueryCursor; var match: TSQueryMatch; var capture_index: UInt32 ): Boolean; cdecl; external ModuleName delayed;
 (*
 /**
  * Set the maximum start depth for a query cursor.
@@ -1998,7 +2001,7 @@ function ts_query_cursor_next_capture( self: PTSQueryCursor; var match: TSQueryM
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ts_query_cursor_set_max_start_depth(self: PTSQueryCursor; max_start_depth: UInt32); cdecl; external ModuleName;
+procedure ts_query_cursor_set_max_start_depth(self: PTSQueryCursor; max_start_depth: UInt32); cdecl; external ModuleName delayed;
 (*
 /**********************/
 /* Section - Language */
@@ -2026,7 +2029,7 @@ void ts_language_delete(const TSLanguage *self);
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_language_symbol_count(const self: PTSLanguage): UInt32; cdecl; external ModuleName;
+function ts_language_symbol_count(const self: PTSLanguage): UInt32; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the number of valid states in this language.
@@ -2041,7 +2044,7 @@ function ts_language_symbol_count(const self: PTSLanguage): UInt32; cdecl; exter
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_language_state_count(const self: PTSLanguage): UInt32; cdecl; external ModuleName;
+function ts_language_state_count(const self: PTSLanguage): UInt32; cdecl; external ModuleName delayed;
 (*
 /**
  * Get a node type string for the given numerical id.
@@ -2058,7 +2061,7 @@ function ts_language_state_count(const self: PTSLanguage): UInt32; cdecl; extern
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_language_symbol_name(const self: PTSLanguage; symbol: TSSymbol): PAnsiChar; cdecl; external ModuleName;
+function ts_language_symbol_name(const self: PTSLanguage; symbol: TSSymbol): PAnsiChar; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the numerical id for the given node type string.
@@ -2077,7 +2080,7 @@ function ts_language_symbol_name(const self: PTSLanguage; symbol: TSSymbol): PAn
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_language_symbol_for_name( const self: PTSLanguage; AString: PAnsiChar; length: UInt32; is_named: Boolean ): TSSymbol; cdecl; external ModuleName;
+function ts_language_symbol_for_name( const self: PTSLanguage; AString: PAnsiChar; length: UInt32; is_named: Boolean ): TSSymbol; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the number of distinct field names in the language.
@@ -2093,7 +2096,7 @@ function ts_language_symbol_for_name( const self: PTSLanguage; AString: PAnsiCha
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_language_field_count(const self: PTSLanguage): UInt32; cdecl; external ModuleName;
+function ts_language_field_count(const self: PTSLanguage): UInt32; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the field name string for the given numerical id.
@@ -2110,7 +2113,7 @@ function ts_language_field_count(const self: PTSLanguage): UInt32; cdecl; extern
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_language_field_name_for_id(const self: PTSLanguage; id: TSFieldId): PAnsiChar; cdecl; external ModuleName;
+function ts_language_field_name_for_id(const self: PTSLanguage; id: TSFieldId): PAnsiChar; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the numerical id for the given field name string.
@@ -2128,7 +2131,7 @@ function ts_language_field_name_for_id(const self: PTSLanguage; id: TSFieldId): 
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_language_field_id_for_name(const self: PTSLanguage; const name: PAnsiChar; name_length: UInt32): TSFieldId; cdecl; external ModuleName;
+function ts_language_field_id_for_name(const self: PTSLanguage; const name: PAnsiChar; name_length: UInt32): TSFieldId; cdecl; external ModuleName delayed;
 (*
 /**
  * Check whether the given node type id belongs to named nodes, anonymous nodes,
@@ -2149,7 +2152,7 @@ function ts_language_field_id_for_name(const self: PTSLanguage; const name: PAns
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_language_symbol_type(const self: PTSLanguage; symbol: TSSymbol): TSSymbolType; cdecl; external ModuleName;
+function ts_language_symbol_type(const self: PTSLanguage; symbol: TSSymbol): TSSymbolType; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the ABI version number for this language. This version number is used
@@ -2170,7 +2173,7 @@ function ts_language_symbol_type(const self: PTSLanguage; symbol: TSSymbol): TSS
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_language_version(const self: PTSLanguage): UInt32; cdecl; external ModuleName;
+function ts_language_version(const self: PTSLanguage): UInt32; cdecl; external ModuleName delayed;
 (*
 /**
  * Get the next parse state. Combine this with lookahead iterators to generate
@@ -2191,7 +2194,7 @@ function ts_language_version(const self: PTSLanguage): UInt32; cdecl; external M
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ts_language_next_state(const self: PTSLanguage; state: TSStateId; symbol: TSSymbol): TSStateId; cdecl; external ModuleName;
+function ts_language_next_state(const self: PTSLanguage; state: TSStateId; symbol: TSSymbol): TSStateId; cdecl; external ModuleName delayed;
 (*
 /********************************/
 /* Section - Lookahead Iterator */
@@ -2373,7 +2376,7 @@ type
 /// <para>Directives: cdecl; external</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ts_set_allocator( new_malloc: Pts_malloc_func; new_calloc: Pts_calloc_func; new_realloc: Pts_realloc_func; new_free: Pts_free_func); cdecl; external ModuleName;
+procedure ts_set_allocator( new_malloc: Pts_malloc_func; new_calloc: Pts_calloc_func; new_realloc: Pts_realloc_func; new_free: Pts_free_func); cdecl; external ModuleName delayed;
 
 implementation
 

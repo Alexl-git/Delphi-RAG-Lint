@@ -39,6 +39,7 @@ look thin or stale, see [Maintenance](Maintenance).
 | **Find Usages...** *(index)* | All references to the symbol under the caret. |
 | **Symbol Search...** *(index)* | Search symbols by part of their name across the indexed projects: anywhere in order, contains or starts with. |
 | **Show Structure** | Structural outline of the current unit. |
+| **Format This Method (Ctrl+Alt+O)** | Formats the method at the cursor and nothing else, in the editor: the unit need not be saved, and Ctrl+Z takes it back (2.12, [format-method](format-method)). |
 | **Format with YADF** | Formats the current unit with YADF. |
 | **Format Whole Project with YADF...** | Formats every unit in the project. |
 | **drag-lint Options...** | The plugin's own options page (rule enablement, profiles, paths). |

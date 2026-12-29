@@ -1,6 +1,6 @@
 unit DLT.V290QRule29.Allowed;
 
-/// <summary>The rules that came with a project run only after the user has allowed them once, and then also in `lint-project` and the MCP server.</summary>
+/// <summary>The rules that came with a project run only after the user has allowed them as they are, and then also in `lint-project` and the MCP server.</summary>
 /// <remarks>Category v290qrule29. LOCALAPPDATA of the engine is a folder of the fixture, so the answers of this machine are neither read nor changed.</remarks>
 
 interface
@@ -42,8 +42,16 @@ type
     [TestCase('lint-all', 'lint-all')]
     [TestCase('lint-project', 'lint-project')]
     procedure NotAllowed_DoesNotRun(const pVerb: string);
-    /// <summary>One yes is enough for every later run and for a rule added later; --revoke takes it back.</summary>
+    /// <summary>One yes is enough for every later run of the same rules; --revoke takes it back.</summary>
     [Test] procedure Allow_OnceAndRevoke;
+    /// <summary>A rule file that is added after the yes does not run before a second yes; the others go on.</summary>
+    [Test] procedure Allow_LaterFileIsAskedFor;
+    /// <summary>A rule file, or the file with its query, that changes after the yes does not run before a second yes.</summary>
+    [Test] procedure Allow_ChangedFileIsAskedFor;
+    /// <summary>The path of one rule file allows that rule only.</summary>
+    [Test] procedure Allow_OneFile;
+    /// <summary>A yes stored by drag-lint 2.11 named no files, so it allows none.</summary>
+    [Test] procedure Allow_OfOldVersionIsAskedAgain;
     /// <summary>--dry-run asks and stores nothing; a wrong folder is refused.</summary>
     [Test] procedure Allow_DryRunAndRefusals;
     /// <summary>A copy of the project in another folder is not allowed.</summary>
@@ -83,6 +91,7 @@ const
     '"SELECT path AS file, 1 AS line, trim(printf(''%.*c'', 400000, ''a''), printf(''%.*c'', 400000, ''b'') || ''a'') AS message FROM files"}';
   CLASS_UNIT = 'unit %s;'#10'interface'#10'type'#10'  %s = class'#10'  end;'#10'implementation'#10'end.'#10;
   NOT_ALLOWED = 'is not allowed on this machine';
+  NEW_OR_CHANGED = 'because they are new or changed';
 
 constructor TDLOwnUserFolder.Create(const pFolder: string);
 begin
@@ -158,12 +167,71 @@ procedure TDLV290RuleAllowTest.Allow_OnceAndRevoke;
 begin
   Allow;
   Assert.Contains(Lint('lint-all', ['--rule', 'own-bad-type']).Out, 'TBadOne is bad');
-  FFx.Put('src\_D-RAG\rules\own-later.dlrule.json', RULE.Replace('own-bad-type', 'own-later'));
-  var Ran: TC4Res:= Lint('lint-all', ['--rule', 'own-later']);
+  var Ran: TC4Res:= Lint('lint-all', ['--rule', 'own-bad-type']);
   Assert.AreEqual(1, Ran.Code, Ran.Out);
-  Assert.DoesNotContain(Ran.Out, NOT_ALLOWED);
+  Assert.DoesNotContain(Ran.Out, 'did not run');
   Assert.AreEqual(0, FFx.Run(['rule-allow', '--db', FDb, '--revoke']).Code);
-  Assert.Contains(Lint('lint-all', ['--rule', 'own-later']).Out, NOT_ALLOWED);
+  Assert.Contains(Lint('lint-all', ['--rule', 'own-bad-type']).Out, NOT_ALLOWED);
+end;
+
+procedure TDLV290RuleAllowTest.Allow_LaterFileIsAskedFor;
+begin
+  Allow;
+  FFx.Put('src\_D-RAG\rules\own-later.dlrule.json', RULE.Replace('own-bad-type', 'own-later').Replace('is bad"', 'came later"'));
+  var Ran: TC4Res:= Lint('lint-all', ['--rule', 'own-later,own-bad-type']);
+  Assert.DoesNotContain(Ran.Out, 'TBadOne came later', 'nobody has read the new file');
+  Assert.Contains(Ran.Out, NEW_OR_CHANGED + ' since you allowed the others: own-later.');
+  Assert.Contains(Ran.Out, 'TBadOne is bad', 'the rule that was allowed goes on');
+  Ran:= FFx.Run(['rule-allow', '--db', FDb, '--dry-run']);
+  Assert.AreEqual(1, Ran.Code, Ran.Out);
+  Assert.Contains(Ran.Out, '(own-later.dlrule.json)  -- not allowed');
+  Assert.Contains(Ran.Out, '1 not allowed');
+  Allow;
+  Ran:= Lint('lint-all', ['--rule', 'own-later']);
+  Assert.AreEqual(1, Ran.Code, Ran.Out);
+  Assert.Contains(Ran.Out, 'TBadOne came later');
+end;
+
+procedure TDLV290RuleAllowTest.Allow_ChangedFileIsAskedFor;
+const
+  FROM_FILE = '{"id":"own-from-file","title":"from a file","severity":"warning","sql_file":"q.sql"}';
+begin
+  FFx.Put('src\_D-RAG\rules\own-from-file.dlrule.json', FROM_FILE);
+  FFx.Put('src\_D-RAG\rules\q.sql', 'SELECT path AS file, 1 AS line FROM files');
+  Allow;
+  Assert.Contains(Lint('lint-all', ['--rule', 'own-from-file']).Out, 'own-from-file: from a file', 'positive control');
+  FFx.Put('src\_D-RAG\rules\q.sql', 'SELECT path AS file, 2 AS line FROM files');
+  var Ran: TC4Res:= Lint('lint-all', ['--rule', 'own-from-file']);
+  Assert.AreEqual(2, Ran.Code, Ran.Out);
+  Assert.Contains(Ran.Out, NEW_OR_CHANGED);
+  FFx.Put(RULE_FILE, RULE.Replace('is bad"', 'is changed"'));
+  Ran:= Lint('lint-all', ['--rule', 'own-bad-type']);
+  Assert.AreEqual(2, Ran.Code, Ran.Out);
+  Assert.DoesNotContain(Ran.Out, 'TBadOne is changed');
+  Allow;
+  Assert.Contains(Lint('lint-all', ['--rule', 'own-bad-type']).Out, 'TBadOne is changed');
+end;
+
+procedure TDLV290RuleAllowTest.Allow_OneFile;
+begin
+  FFx.Put('src\_D-RAG\rules\own-mine.dlrule.json', RULE.Replace('own-bad-type', 'own-mine').Replace('is bad"', 'is mine"'));
+  Assert.AreEqual(0, FFx.Run(['rule-allow', FRules + '\own-mine.dlrule.json']).Code);
+  var Ran: TC4Res:= Lint('lint-all', ['--rule', 'own-mine,own-bad-type']);
+  Assert.Contains(Ran.Out, 'TBadOne is mine');
+  Assert.DoesNotContain(Ran.Out, 'TBadOne is bad');
+  Assert.AreEqual(0, FFx.Run(['rule-allow', FRules + '\own-mine.dlrule.json', '--dry-run']).Code);
+  Assert.AreEqual(1, FFx.Run(['rule-allow', FRules, '--dry-run']).Code, 'the other rule still waits');
+  Assert.AreEqual(2, FFx.Run(['rule-allow', FRules + '\own-none.dlrule.json']).Code, 'no such file');
+  Assert.AreEqual(2, FFx.Run(['rule-allow', FRules + '\own-mine.dlrule.json', '--revoke']).Code, 'back only for the folder');
+end;
+
+procedure TDLV290RuleAllowTest.Allow_OfOldVersionIsAskedAgain;
+begin
+  Allow;
+  var Answers: TArray<string>:= TDirectory.GetFiles(FFx.P('user\drag-lint\own-rules-allowed'));
+  Assert.AreEqual<Integer>(1, Length(Answers));
+  TFile.WriteAllText(Answers[0], LowerCase(FRules), TEncoding.UTF8);
+  Assert.Contains(Lint('lint-all', ['--rule', 'own-bad-type']).Out, NOT_ALLOWED);
 end;
 
 procedure TDLV290RuleAllowTest.Allow_DryRunAndRefusals;
@@ -225,10 +293,10 @@ end;
 
 procedure TDLV290RuleAllowTest.LintProject_Limits;
 begin
-  Allow;
   var Before: string:= THashSHA2.GetHashStringFromFile(FDb);
   FFx.Put('src\_D-RAG\rules\own-slow.dlrule.json', SLOW_RULE);
   FFx.Put('src\_D-RAG\rules\own-write.dlrule.json', '{"id":"own-write","title":"w","severity":"warning","sql":"WITH x AS (SELECT 1) DELETE FROM files"}');
+  Allow;
   Assert.AreEqual(2, Lint('lint-project', ['--rule', 'own-slow']).Code);
   var Ran: TC4Res:= Lint('lint-project', []);
   Assert.Contains(Ran.Out, 'stopped after 300 ms');
@@ -251,6 +319,7 @@ begin
   Assert.Contains(Answer, 'TBadTwo is bad');
   Assert.DoesNotContain(Answer, 'TBadOne is bad');
   FFx.Put('src\_D-RAG\rules\own-slow.dlrule.json', SLOW_RULE);
+  Allow;
   Answer:= McpLint(FFx.P('src\UA.pas'));
   Assert.Contains(Answer, 'stopped after 300 ms');
   Assert.Contains(Answer, 'TBadOne is bad');

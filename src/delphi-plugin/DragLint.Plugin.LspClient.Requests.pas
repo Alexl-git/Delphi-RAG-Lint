@@ -774,11 +774,12 @@ var
   Oldest: UInt64;
   Since : UInt64;
   Sent  : TDLOutstanding;
+  Silent: UInt64;
 begin
   { Silence is measured from the LATER of "last thing the engine said" and
     "oldest request still unanswered": an engine idle for ten minutes and then
     asked something is not stuck the moment it is asked. }
-  Result:= False;
+  Silent:= 0;
   FLock.Enter;
   try
     if FOutstanding.Count > 0 then
@@ -793,14 +794,17 @@ begin
         if FLastBeatTick > Since then Since:= FLastBeatTick;
       end
       else if FLastCpuTick > Since then Since:= FLastCpuTick;
-      Result:= GetTickCount64 - Since > FStuckAfterMs;
+      Silent:= GetTickCount64 - Since;
     end;
   finally
     FLock.Leave;
   end;
   { An engine that stopped READING stdin is stuck whether or not anything was
     a request. }
-  if (not Result) and (FWriter <> nil) then Result:= FWriter.WriteStalledMs > FStuckAfterMs;
+  if (Silent <= FStuckAfterMs) and (FWriter <> nil) then Silent:= FWriter.WriteStalledMs;
+  { MSG312: an engine that wants the processor and does not get it works again as soon as other programs leave it some; a restart would
+    lose its answers and start from nothing on the same busy machine. }
+  Result:= (Silent > FStuckAfterMs) and not HeldUpByOthers(Silent);
 end;
 
 function TDragLintLspRequests.OutstandingCount: Integer;
@@ -827,6 +831,7 @@ begin
   FLock.Enter;
   try
     FLastRxTick:= GetTickCount64;
+    MarkSignOfLife;
   finally
     FLock.Leave;
   end;

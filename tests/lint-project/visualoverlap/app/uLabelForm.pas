@@ -51,6 +51,7 @@ procedure TLabelForm.Arrange;
 begin
   EditSwitched.Visible:= False;
   OkMoved.Left:= 300;
+  (FindComponent(Name) as TLabel).Caption:= Name; { so any label can have any text }
 end;
 
 end.

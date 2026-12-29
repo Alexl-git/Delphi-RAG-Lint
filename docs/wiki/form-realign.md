@@ -16,7 +16,7 @@ drag-lint form-realign --project App.dproj --preview-json                    the
 
 It is made for a form whose font was changed, or that gets longer texts. A form as its author left it has almost nothing to repair: 2073 forms of
 seven public code bases gave two findings, and none could be repaired. After the font of the same kind of forms was changed to Segoe UI, 12 or 13
-pixels high, it repaired 96 of 236 findings in 68 forms (2.11).
+pixels high, it repaired 96 of 236 findings in 68 forms (2.11). The forms of 26 other sets, as their authors left them, have 300 such findings, and it can repair 189 (2.12): 169 forms only have to be larger by the window border. For 57 of the others code sets the place.
 
 ## What it repairs
 
@@ -101,6 +101,8 @@ The written form is loaded again in the designer, and the page is drawn again wi
 
 ## Limits
 
+- A form that stores its outer size is given the room that Windows 10 and 11 leave inside it, at the scale of the form (96 to 192 pixels per inch), without the scroll bars that `AutoScroll`
+  brings. A repair never moves a control over that edge. Before 2.12 such a form was refused, and `AutoScroll` is the default of old Delphi versions.
 - Texts are measured with the fonts of this machine at 96 pixels per inch.
 - Texts that an inherited form changes itself are not checked again after a change of the ancestor.
 - An edit field without a stored height is taken as at most 40 pixels high when its `AutoSize` gives the height; every other control without one as reaching to the end of its parent.

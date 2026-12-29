@@ -290,7 +290,7 @@ const
   { revision 2 (field-import spec section 7) }
   G_META = 'C-META';
   G_FINISH = 'C-FINISH';
-  HELLO_MS = 5000;
+  HELLO_MS = 60000;
   CANCEL_MS = 10000;
   STALL_READ_MS = 15000;
   CLI_MS = 300000;

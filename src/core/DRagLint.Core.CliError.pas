@@ -77,7 +77,7 @@ procedure SetVerbOptions(pOptions: TVerbOptions);
 /// <summary>The sentence about an option the verb does not take.</summary>
 /// <param name="pFlag">The option as typed; a remark in brackets may follow it.</param>
 /// <param name="pVerb">The verb.</param>
-/// <returns>`unknown option --db for font-report`; `option --db of query needs a value` for an option the verb takes that stands without its value</returns>
+/// <returns>`unknown option --db for font-report`; `option --db of query needs a value` for an option the verb takes that stands without its value; never for one that comes with a remark</returns>
 function UnknownOptionText(const pFlag, pVerb: string): string;
 
 /// <summary>Writes the line with the options of a verb to stderr.</summary>
@@ -154,7 +154,8 @@ end;
 function UnknownOptionText(const pFlag, pVerb: string): string;
 begin
   var Flag:= FlagOf(pFlag);
-  if (TArray.IndexOf<string>(OptionsOf(pVerb), Flag) >= 0) and StandsAlone(Flag) then Exit(Format('option %s of %s needs a value', [Flag, pVerb]));
+  { a remark says which commands take the option: this one does not, with or without a value }
+  if (Flag = pFlag) and (TArray.IndexOf<string>(OptionsOf(pVerb), Flag) >= 0) and StandsAlone(Flag) then Exit(Format('option %s of %s needs a value', [Flag, pVerb]));
   Result:= Format('unknown option %s for %s', [Flag, pVerb]) + pFlag.Substring(Length(Flag));
 end;
 

@@ -1,0 +1,108 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV312DecidedTest.IsCovered
+	.Gap
+	.Label
+	.Number
+@TDLTV312DecidedTest.Runs
+	.CaptionCut
+	.LabelOverlap
+	.SamePlace
+	.TextCut
+@TDLTV312DecidedTest.Said
+	.AlignedLabelInItsMargins
+	.AlignedLabelInPadding
+	.AlignedLabelOfAnOldSize
+	.AlignedLabelTooLong
+	.AlignedLabelWithRoom
+	.AllTextsFit
+	.Binding
+	.ConstantTooLong
+	.CopiedLabel
+	.FloatFits
+	.FoundByName
+	.InOneBlock
+	.LineOfSigns
+	.MemoGetsText
+	.MemoHidesLines
+	.NeverTogether
+	.NobodyKnowsIt
+	.NobodySeesIt
+	.NotAndAnd
+	.NotFoundByName
+	.NumberFits
+	.NumberMayFit
+	.NumberNeverFits
+	.NumberThatStays
+	.OneTextTooLong
+	.OnlyHidden
+	.Or
+	.OtherAlwaysThere
+	.OtherCondition
+	.OtherNumber
+	.PartNotKnown
+	.RowsSetInCode
+	.RowsTooLow
+	.SameCondition
+	.TextNotKnown
+	.TextOfAFormNotKnown
+	.TextOfAnOtherControl
+	.TextOfAnotherForm
+	.TextOfCodeFits
+	.TextOfCodeMeets
+	.TimeOfDay
+	.TwoBlocks
+	.WithItsPlace
+	.WithSomethingElse
+@TDLTV312FieldsTest.Cells
+	.Default
+	.DefaultLargeFont
+	.DrawsItself
+	.Enough
+	.Low
+	.NotDrawn
+TDLTV312FieldsTest.HiddenLinesAsTheVcl
+@TDLTV312FieldsTest.OnlyWhatIsLost
+	.CanWrite
+	.High
+	.ReadOnly
+	.ScrollBar
+TDLTV312FieldsTest.RichEditStartsLower
+TDLTV312PicturesTest.FrameWithoutData
+TDLTV312PicturesTest.ListPictureTakesRoom
+@TDLTV312PicturesTest.PixelsOfThePicture
+	.Glyph
+	.ListFirst
+	.ListSecond
+	.Tab
+TDLTV312RealignTest.OuterSizeGrows
+@TDLTV312RealignTest.Said
+	.AtTheEdge
+	.BarMoved
+	.BesideTheBar
+	.FixedFrame
+	.FreeRoom
+	.Maximised
+	.NoFrame
+	.NoHeight
+	.OldFile
+	.PanelKeepsPixels
+	.PanelLosesPixels
+	.Range
+	.RightPanelComesNearer
+	.Scrolled
+	.SizeFromControls
+	.UnderTheMenu
+	.WithoutMenu
+TDLTV312RealignTest.WrittenFormsOpenAsPlanned
+TDLTV312RowsTest.DescendantIsNotKnown
+@TDLTV312RowsTest.OtherScale
+	.Dpi120
+	.Dpi144
+TDLTV312RowsTest.PagesAsTheVcl
+@TDLTV312RowsTest.RoomInTheWindow
+	.At120
+	.At144
+	.At192
+	.At96
+TDLTV312RowsTest.TurnedLettersAreNotKnown

@@ -62,6 +62,10 @@
           "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
         },
         {
+          "name": "--build-in-project",
+          "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+        },
+        {
           "name": "--db",
           "arg": "<db>",
           "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -77,7 +81,7 @@
         }
       ],
       "helpOrder": 66,
-      "help": ["  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]  - add the declaring unit to uses"]
+      "help": ["  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]  - add the declaring unit to uses"]
     },
     {
       "type": "ide-menu",

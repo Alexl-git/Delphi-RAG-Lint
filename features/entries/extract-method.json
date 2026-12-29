@@ -18,7 +18,7 @@
     {
       "type": "cli",
       "verb": "extract-method",
-      "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method",
+      "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]] - pull a statement run into a new method",
       "flags": [
         {
           "name": "--preview-json",
@@ -70,6 +70,10 @@
           "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
         },
         {
+          "name": "--build-in-project",
+          "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+        },
+        {
           "name": "--json",
           "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
@@ -87,7 +91,7 @@
         }
       ],
       "helpOrder": 68,
-      "help": ["  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method"]
+      "help": ["  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]  - pull a statement run into a new method"]
     },
     {
       "type": "ide-menu",

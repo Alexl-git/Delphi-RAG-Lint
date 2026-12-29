@@ -227,6 +227,7 @@ uses
   , DRagLint.LSP.TypeFactsStore { 2.2 LSPS7P: TypeFactsPathFor, ETypeFactsStore }
   , DRagLint.Index.Glob
   , DRagLint.Index.Closure
+  , DRagLint.Index.ListedUnits
   , DRagLint.Index.Reconcile
   , DRagLint.Index.Freshness { ProbeIndexFreshness -- the 2026-08-13 staleness ruling }  // dl:unit DRagLint.Index.Freshness accepted -- indexed_at_key belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Preprocess.Types
@@ -1006,6 +1007,7 @@ begin
   Low    := AvailMb < STAGE_CRITICAL_FREE_MB;
   Where  := if B.Step = '' then FLabel else B.Step;
   Where  := Where + ' ' + IntToStr(B.N) + if B.Total > 0 then ' of ' + IntToStr(B.Total) else '';
+  Where  := Where + WriteLockWaitText;
   if Low then
   begin
     Writeln(Format('%sstage: %s -- LOW MEMORY: %d MB free of %d MB, at %s', [FIndent, FLabel, AvailMb, TotalMb, Where]));
@@ -1063,7 +1065,7 @@ begin
         Caught by the runner asserting the rendered shape rather than merely that
         a beat occurred. }
       Writeln(Format('%sstage: %s -- still running, %dm%.2ds elapsed%s',
-        [FIndent, FLabel, Trunc(Elapsed) div SecsPerMin, Trunc(Elapsed) mod SecsPerMin, ProgressSuffix]));
+        [FIndent, FLabel, Trunc(Elapsed) div SecsPerMin, Trunc(Elapsed) mod SecsPerMin, ProgressSuffix + WriteLockWaitText]));
       Flush(Output);
       CheckStall;
     except
@@ -1224,6 +1226,11 @@ begin
   { Test seam (DLTester DLT.T4cs2.IndexKillResolveGuard): holds every run here, so a real kill lands before the pass commits. }
   var StartDelayMs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_CALLS_START_DELAY_MS'), 0);
   if StartDelayMs > 0 then TThread.Sleep(StartDelayMs);
+  { 2.12: a run that ends between this pass and the end of the dispatch stage leaves no resolver stamp, so the next one repeats
+    both. A changed file already took the stamp away (InstallIndexStandDownGate); a changed library alone did not, and the pass
+    itself writes down the new library. Every way to the end of a run stamps again. }
+  AStore.SetMetaValue(RESOLVER_FP_KEY, '');
+  TestGate('calls'); { test seam (v312speed, v312tails): a lock taken here is met inside the stage }
   try
     AStore.ResolveCallTargets(ALibs, AClearFirst);
   except
@@ -2024,7 +2031,16 @@ begin
   Result:= string.Join(',', Names);
 end;
 
-function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@18d5, cyclomatic-complexity@7ca5, method-too-long@3a74, too-many-parameters@5cab, boolean-flag-parameter@3261 -- SELFLZ29: grown to method-too-long 656, the reason stands W33 (re-read after its edit, the reason stands) LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail SELFLZ26: the value of the index option --preprocess, handed through by the one caller INT27: larger by the 2.7 index lanes, same reason
+{ Names the listed units without a file and forgets them, so a watch says it once. }
+procedure WriteMissingUnits(var pLines: TArray<string>);
+begin
+  if pLines = nil then Exit;
+  Writeln(Format('WARNING: %d unit(s) that the program lists are missing from the index:', [Length(pLines)]));
+  for var Line: string in pLines do Writeln('  ', Line);
+  pLines:= nil;
+end;
+
+function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@18d5, cyclomatic-complexity@7ca5, method-too-long@f5c5, too-many-parameters@5cab, boolean-flag-parameter@3261 -- D5PATH312: a few lines more for the missing units, the reason stands SELFLZ29: grown to method-too-long 656, the reason stands W33 (re-read after its edit, the reason stands) LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail SELFLZ26: the value of the index option --preprocess, handed through by the one caller INT27: larger by the 2.7 index lanes, same reason
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
   ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
@@ -2050,6 +2066,7 @@ var
     than raised so one bad root cannot starve the healthy roots of the same
     section: the section still indexes what it can, then fails. }
   DeadProjects   : TArray<string>                            ;
+  MissingUnits   : TArray<string>                            ; { 2.12: listed units without a file, named after the summary line }
   { The section's in-scope set and the roots eviction is bounded to. For a
     closure section both are accumulated across the section's project files; for
     a folder/library section the walk itself answers the first (VisitedFiles). }
@@ -2360,7 +2377,9 @@ begin
                 PPSrc.AddUnitFiles(CR.Files, CR.SearchPaths);
                 if PPMissed then CR:= ResolveTargetClosure(Cl, F, ExcludePatterns, SecTail);
               end;
-              for W in CR.Warnings do Writeln('  ', W);
+              for W in CR.Warnings + CR.OptionNotes do Writeln('  ', W);
+              for var Lost: TListedUnit in MissingListedUnits(CR, Resolver.ReadPlatformLibraryPaths(SectionBuild.Platform)) do
+                MissingUnits:= MissingUnits + [ExtractFileName(F) + ': ' + MissingUnitLine(Lost)];
               Indexer.SetIncludeContext(APreprocess, CR.SearchPaths); // lane INC: as in DoIndex
               SectionSearchPaths:= CR.SearchPaths; { 1.67 COND-SEL: the copies' include context (last root) }
               if PPSrc <> nil then PPSrc.AddUnitFiles(CR.Files, CR.SearchPaths); // lane INC3
@@ -2695,6 +2714,7 @@ begin
       [AItem.Name, PlatSuffix, AItem.DbPath, Store.CountFiles, Store.CountSymbols,
        Store.CountReferences, Length(Indexer.VisitedFiles), Indexer.ParsedFiles,
        Indexer.SkippedUpToDate, SectionCommitted, Elapsed, RateStr, Indexer.ParseErrorFiles, Indexer.SkippedNonUnitFiles]));
+    WriteMissingUnits(MissingUnits);
     { F1: a section with a file that failed to store is a FAILED section -- the
       failed file keeps its old rows. Read the count before the warm below
       releases the indexer. The rule cache is still warmed: the rows that did
@@ -4948,6 +4968,7 @@ begin
 
   IdxStudio:= Default(TTargetStudio); { read by the summary only when --project resolved it below }
   var IdxSearchPaths: TArray<string>:= nil; { 1.67 COND-SEL: the closure's search path, for the copies' includes }
+  var MissingUnits: TArray<string>:= nil; { 2.12: listed units without a file, named after the Done line }
   // Resolve target folders once (--scan-libraries / --project) or fall back
   // to the explicit path. The watch loop re-walks these on every tick;
   // unchanged files are skipped via mtime+sha256.
@@ -5067,7 +5088,10 @@ begin
           include names resolved on the same search path the closure used. }
         Indexer.SetIncludeContext(not NoPp, CR.SearchPaths);
         IdxSearchPaths:= CR.SearchPaths;
-        for var W: string in CR.Warnings do Writeln('  ', W);
+        for var W: string in CR.Warnings + CR.OptionNotes do Writeln('  ', W);
+        if AArgs.ProjectPath <> '' then
+          for var Lost: TListedUnit in MissingListedUnits(CR, Resolver.ReadPlatformLibraryPaths(IdxBuild.Platform)) do
+            MissingUnits:= MissingUnits + [MissingUnitLine(Lost)];
 
         if OneFile.Applies then Folders:= [AArgs.Path]
         else
@@ -5159,6 +5183,7 @@ begin
     LibraryGateOptions((if AArgs.DryRun then 0 else AArgs.WaitLibraryMin), AArgs.RequireLibrary and not AArgs.DryRun, True));
   if IdxGate.Refuse then Exit(2);
 
+  if AArgs.DryRun then WriteMissingUnits(MissingUnits);
   if AArgs.DryRun then
   begin
     Writeln('--dry-run: NOT indexing. Re-run without --dry-run to index.');
@@ -5595,14 +5620,13 @@ begin
       redundant pass costs time; a skipped one serves stale ancestry and call
       edges, which is silent and much worse.
 
-      EXTRA STORES FORCE THE PASS. ResolveCallTargets consults the library
+      A CHANGED LIBRARY FORCES THE PASS. ResolveCallTargets consults the library
       databases, and those are outside everything counted here -- a library
       reindexed since this project was last resolved changes the answer with no
-      local file having changed. Tested on the REQUESTED list rather than on
-      OpenLibraryStores' result because that function opens connections and
-      prints a line per database: asking it would undo the saving it is being
-      consulted about, and a --library-db that fails to open still means the
-      caller asked for a cross-database resolve.
+      local file having changed. So a named library is opened first and asked
+      whether it is the one, in the state, the stored edges were bound against
+      (TSQLiteSymbolStore.BoundAgainst); a --library-db that fails to open is
+      not, and the pass runs.
 
       ONLY THE CALL-TARGET PASS IS GUARDED, and the asymmetry is deliberate.
       These passes are not merely an incremental update -- they RECOMPUTE, which
@@ -5658,15 +5682,20 @@ begin
       (Length(AArgs.LibraryDbs) = 0) and ManifestSectionLibraryResolve(TargetManifest, ResolvedDb), AArgs.CheckPlatform, ResolvedDb,
       AArgs.ProjectPath, AArgs.TargetCompiler);
     { 2.11: `--library-db none` names no library, so there is nothing outside this index that could have changed }
-    var LibraryAsks: Boolean:= NamesLibrary(AArgs.LibraryDbs) or LibRun.Decision.RunPass;
-    var RanCalls: Boolean:= CorpusMoved or LibraryAsks or Store.CallEdgesNeedRebuild or ResolverStale or AArgs.ResolveOnly;
+    var RanCalls: Boolean:= CorpusMoved or LibRun.Decision.RunPass or Store.CallEdgesNeedRebuild or ResolverStale or AArgs.ResolveOnly;
     var RunLibs: TArray<ISymbolStore>:= nil;
+    { 2.12: a named library asks for the pass only when it is not the one, in the state, the edges were bound against.
+      A library that does not open is no such library: the pass runs. }
+    if NamesLibrary(AArgs.LibraryDbs) then
+    begin
+      RunLibs := OpenLibraryStores(AArgs);
+      RanCalls:= RanCalls or not (Store as TSQLiteSymbolStore).BoundAgainst(RunLibs);
+    end;
     if RanCalls then
     begin
       { item 4: --library-db wins; else the section's "libraryResolve" opt-in (LibRun.Wanted: no --library-db,
         the key on, the library is not this DB), opened only when READY; else no extra store. }
       var IdxResolveGate: TLibraryGate;
-      RunLibs:= OpenLibraryStores(AArgs);
       if Length(RunLibs) = 0 then
         RunLibs:= ManifestLibraryStores(LibRun.Wanted, AArgs.CheckPlatform, IdxDproj, ResolvedDb, Store, IdxResolveGate);
       { v1511 F3: a DB resolved against a library before (external_stores meta) re-resolved
@@ -5677,8 +5706,11 @@ begin
       { 1.70 LIBSPEED: adopted copies keep their bindings; the pass is scoped to the project's own files }
       if CondRun.Seed.Adopted and (Length(RunLibs) > 0) then ClearEdgesInPass:= False;
       Stage('', 'calls', procedure begin ResolveCallsClearingFirst(Store, ClearEdgesInPass, RunLibs); end); { v14 (D5) + v21 cross-DB }
+      TestGate('dispatch'); { TEST SEAM (v312speed): a run that is ended between the two stages }
       Stage('', 'dispatch', procedure begin Store.ResolveDispatch(RunLibs); end); { 2026-10-26: libraries only recognise a library `class of` param type }
     end
+    else if Length(RunLibs) > 0 then
+      Writeln('stage: calls -- skipped, no file changed and the library is the one the call edges were bound against.')
     else
       Writeln('stage: calls -- skipped, no file changed, so every call edge already holds.');
     FinishLibraryResolve(Store, LibRun, RanCalls, Length(RunLibs) > 0, '', ResolvedDb);
@@ -5813,6 +5845,7 @@ begin
     if Indexer.SkippedUpToDate - SkippedBeforeTick > 0 then Writeln(Format(
         'Done. Files: %d, Symbols: %d, Refs: %d, skipped %d up-to-date%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, Indexer.SkippedUpToDate - SkippedBeforeTick, FailedNote, Elapsed, ParseErrNote]))
     else Writeln(Format('Done. Files: %d, Symbols: %d, Refs: %d%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, FailedNote, Elapsed, ParseErrNote]));  // dl:ok locale-sensitive-conversion@f9e5 -- REVIEWED 2026-11-16 v1511 D02: the Done line's %.2f elapsed is pre-existing (its sibling above is identical); this change only appended ParseErrNote
+    WriteMissingUnits(MissingUnits);
     if (AArgs.ProjectPath <> '') or AArgs.AsJson then WriteIndexStudioSummary(IdxStudio, AArgs.AsJson, Store); { 2.8 JSON28: --json has a document for a folder too }
     AnyFileFailed:= AnyFileFailed or (TickFailed > 0);
     if not AArgs.Watch then Break;
@@ -6273,6 +6306,8 @@ var
   EngineDir   : string                                    ;
   Reconciler  : TProjectReconciler                        ;
   LibRoots    : TArray<string>                            ;
+  LibPaths    : TArray<string>                            ;
+  NotFound    : TArray<TListedUnit>                       ;
   StaleGlobs  : TArray<string>                            ;
   Manifest    : TIndexManifest                            ;
   ProjResolver: DRagLint.Project.Resolver.TProjectResolver;
@@ -6372,6 +6407,7 @@ begin
   ProjResolver:= RecStudio.OpenResolver;
   try
     LibRoots:= ProjResolver.MembershipLibraryRoots + ManifestLibraryIncludeRoots(Manifest);
+    LibPaths:= ProjResolver.ReadPlatformLibraryPaths(EffectiveIndexPlatform(AArgs.CheckPlatform, ProjectFile));
   finally
     ProjResolver.Free;
   end;
@@ -6388,6 +6424,15 @@ begin
   Reconciler:= TProjectReconciler.Create(LibRoots, StaleGlobs);
   try
     RR:= Reconciler.Analyze(ProjectFile);
+    { 2.12: in the build that the index is made for: a unit of an inactive branch is not asked for }
+    var Listing: TClosureResolver:= TClosureResolver.Create(LibRoots);
+    try
+      Listing.SetPreprocess(True, ResolveIndexBuild(ProjectFile, AArgs.CheckPlatform, AArgs.BuildConfig).Profile);
+      Listing.ListingOnly:= True;
+      NotFound:= MissingListedUnits(Listing.Resolve(ProjectFile, []), LibPaths + ManifestLibraryIncludeRoots(Manifest));
+    finally
+      Listing.Free;
+    end;
 
     { NIL IT EXPLICITLY. Delphi zero-initialises managed types (strings,
       interfaces, dynamic arrays) but NOT plain object references, so without
@@ -6640,6 +6685,17 @@ begin
         end;
         JRoot.AddPair('missing', JMissing);
 
+        { 2.12: the units the program lists and no file was found for; "file" is that of "in", or '' }
+        var JLost: TJSONArray:= TJSONArray.Create;
+        for var Lost: TListedUnit in NotFound do
+        begin
+          JObj:= TJSONObject.Create;
+          JObj.AddPair('unit', Lost.UnitName);
+          JObj.AddPair('file', Lost.InFile);
+          JLost.AddElement(JObj);
+        end;
+        JRoot.AddPair('unitsNotFound', JLost);
+
         { Folders --apply --to library actually added; present only for that run. }
         if AArgs.Apply and (ApplyTo = RECONCILE_FIX_LIBRARY) then
         begin
@@ -6785,6 +6841,12 @@ begin
           NotAUnit:= '   [project unit -> --apply]';
         if Item.UsedBy <> '' then Writeln(Format('  %s -> %s   (used by %s)%s', [Item.UnitName, Item.RelPath, Item.UsedBy, NotAUnit]))
         else Writeln(Format('  %s -> %s%s', [Item.UnitName, Item.RelPath, NotAUnit]));
+      end;
+
+      if NotFound <> nil then
+      begin
+        Writeln(Format('NOT FOUND (%d) - listed, but there is no such file (correct the path or remove the unit):', [Length(NotFound)]));
+        for var Lost: TListedUnit in NotFound do Writeln('  ' + MissingUnitLine(Lost));
       end;
 
       Writeln(Format('EXTRA (%d) - listed but never reached via uses (review):', [Length(RR.Extra)]));

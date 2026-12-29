@@ -17,7 +17,8 @@ interface
 uses
   System.Generics.Collections,
   FireDAC.Comp.Client, FireDAC.Stan.Param,
-  DRagLint.Core.Interfaces;
+  DRagLint.Core.Interfaces,
+  DRagLint.Refactor.UnitGap;
 
 type
   /// <summary>One routine of a change-signature family, as the index holds it.</summary>
@@ -91,10 +92,12 @@ type
     FConn: TFDConnection;
     FLibConn: TFDConnection;
     FEdges: TObjectDictionary<Int64, TList<Int64>>;
-    FUnknown: TDictionary<Int64, string>;
+    FUnknown: TObjectDictionary<Int64, TList<TUnitGap>>;
     FLibUnits: TDictionary<string, Boolean>;
-    FProjectGap: string;
-    FAnyGap: string;
+    FGaps: TArray<TUnitGap>;
+    FReader: TUnitGapReader;
+    FOwnUnits: TDictionary<string, Boolean>;
+    FFolders: TDictionary<string, Boolean>;
     procedure Load;
   public
     /// <summary>Reads the uses rows of pStore.</summary>
@@ -110,15 +113,81 @@ type
     /// <summary>Can code in file pFrom see a declaration of one of the files pTargets?</summary>
     /// <param name="pFrom">files.id of the referencing file.</param>
     /// <param name="pTargets">files.id of the declaring files.</param>
-    /// <param name="pWhy">When True: why (the reaching path's end, or the unknown unit that stops the proof).</param>
-    /// <returns>False only when the transitive uses closure of pFrom is wholly known (every unresolved unit is a
-    /// library unit) and holds none of pTargets. Always True without a library store.</returns>
-    function MayReach(pFrom: Int64; const pTargets: TArray<Int64>; out pWhy: string): Boolean;
-    /// <summary>The first unresolved uses entry a member outside the index could hide behind.</summary>
-    /// <returns>'' when none; else 'unit (file:line)'. Counted: an entry with an `in` path (a project member the index
-    /// lacks), and with a library store every unresolved entry that is no library unit.</returns>
-    function FirstGap: string;
+    /// <param name="pWhy">When True: why the reaching path ends there, or that there is no library store.</param>
+    /// <param name="pGaps">When False: the unresolved units of the closure that are no library units; the caller judges them.</param>
+    /// <returns>False when the transitive uses closure of pFrom holds none of pTargets. Always True without a library store.</returns>
+    function MayReach(pFrom: Int64; const pTargets: TArray<Int64>; out pWhy: string; out pGaps: TArray<TUnitGap>): Boolean;
+    /// <summary>The unresolved uses entries a member outside the index could hide behind, one for each unit.</summary>
+    /// <remarks>Counted: an entry with an `in` path (a project member the index lacks), and with a library store every unresolved entry
+    /// that is no library unit.</remarks>
+    property Gaps: TArray<TUnitGap> read FGaps;
+    /// <summary>The names of the units of the index, in small letters.</summary>
+    property OwnUnits: TDictionary<string, Boolean> read FOwnUnits;
+    /// <summary>Reads the units behind gaps: could one of them name the routine?</summary>
+    /// <param name="pGaps">The gaps.</param>
+    /// <param name="pRoutine">The bare name of the routine.</param>
+    /// <param name="pSearchPath">The search path of the project; empty when no project is known. The folders of the indexed files are searched too.</param>
+    /// <param name="pMustFind">True when a unit that is not found refuses too, because its calls could compile with another meaning. It counts
+    /// only without a search path: a project whose own unit is in none of its folders does not compile.</param>
+    /// <param name="pNotSeen">Gets a line for each unit that was not found, once.</param>
+    /// <returns>'' when none can; else the reason, with the unit and the file that was read.</returns>
+    function WhyBlocked(const pGaps: TArray<TUnitGap>; const pRoutine: string; const pSearchPath: TArray<string>; pMustFind: Boolean;
+      var pNotSeen: TArray<string>): string;
   end;
+
+  /// <summary>A place in the source.</summary>
+  TCsPlace = record
+    /// <summary>files.id.</summary>
+    FileId: Int64;
+    /// <summary>The file.</summary>
+    Path: string;
+    /// <summary>1-based line.</summary>
+    Line: Integer;
+  end;
+
+  /// <summary>The routine a request names.</summary>
+  TCsTarget = record
+    /// <summary>symbols.id.</summary>
+    Id: Int64;
+    /// <summary>The bare name.</summary>
+    Name: string;
+    /// <summary>symbols.kind.</summary>
+    Kind: string;
+    /// <summary>Its type parameters as written; '' when it has none.</summary>
+    Generic: string;
+    /// <summary>The number of parameters the index holds.</summary>
+    ParamCount: Integer;
+  end;
+
+  /// <summary>The answer of FindCsTarget.</summary>
+  TCsTargetAnswer = (ctaFound, ctaBadRequest, ctaNone, ctaSeveral);
+
+/// <summary>The places of a name that the index does not hold: they stand in the branch of a conditional that was not taken when it was made.</summary>
+/// <param name="pConn">The connection of the project index.</param>
+/// <param name="pName">The bare name.</param>
+/// <returns>One entry for each place, in the order of the files. Text outside conditionals is never named.</returns>
+/// <remarks>Reads each indexed Pascal file that holds the name. A line on which the index has a declaration of the name counts as known.</remarks>
+function UnreadUses(const pConn: TFDConnection; const pName: string): TArray<TCsPlace>;
+
+/// <summary>The family of a simple type: a value of one family is never assignment-compatible with a type of another.</summary>
+/// <param name="pType">The type as written; a unit name in front does not count.</param>
+/// <returns>'num', 'str' or 'bool'; '' for any other type.</returns>
+function CsTypeFamily(const pType: string): string;
+
+/// <summary>The bare name of a type.</summary>
+/// <param name="pType">As written, with a unit in front or type arguments behind.</param>
+/// <returns>The name alone.</returns>
+function CsBareType(const pType: string): string;
+
+/// <summary>Finds the one routine of a request, also among overloads.</summary>
+/// <param name="pConn">The connection of the project index.</param>
+/// <param name="pTarget">`Unit.TClass.Name`; for an overload with the number of its parameters (`Name/2`) or with their types in order
+/// (`Name(Integer, string)`, `Name()` for none). Case, blanks and `const`, `var`, `out` do not count.</param>
+/// <param name="pLine">1-based line of its heading in the type, or any line of its implementation; 0 = not given.</param>
+/// <param name="pFound">The routine; valid for ctaFound.</param>
+/// <param name="pWhy">The reason otherwise; ctaSeveral lists each candidate with its line and types.</param>
+/// <returns>What was found.</returns>
+function FindCsTarget(const pConn: TFDConnection; const pTarget: string; pLine: Integer; out pFound: TCsTarget; out pWhy: string): TCsTargetAnswer;
 
 /// <summary>Opens a read query on an index connection.</summary>
 /// <param name="pConn">The connection.</param>
@@ -141,9 +210,17 @@ implementation
 
 uses
   System.SysUtils, System.StrUtils, System.Generics.Defaults,
-  DRagLint.Storage.SQLite, DRagLint.Sql.WideBind, DRagLint.Query.Implementors;
+  DRagLint.Storage.SQLite, DRagLint.Sql.WideBind, DRagLint.Query.Implementors,
+  System.Math, System.RegularExpressions, System.IOUtils, DRagLint.Core.DelphiName, DRagLint.Core.Encoding;
 
 const
+  { type families: a literal of one family is never assignment-compatible with a type of another }
+  CNumTypes: array[0..19] of string = ('integer', 'cardinal', 'int64', 'uint64', 'byte', 'word', 'shortint',
+    'smallint', 'longint', 'longword', 'nativeint', 'nativeuint', 'single', 'double', 'extended', 'real', 'currency',
+    'comp', 'fixedint', 'fixeduint');
+  CStrTypes: array[0..10] of string = ('string', 'ansistring', 'unicodestring', 'widestring', 'shortstring', 'char',
+    'ansichar', 'widechar', 'pchar', 'pansichar', 'pwidechar');
+  CBoolTypes: array[0..3] of string = ('boolean', 'bytebool', 'wordbool', 'longbool');
   CMaxFamily = 256;  // a family wider than this is refused: no reviewer reads such a plan
   CLibScopes: array[0..17] of string = ('System', 'System.Win', 'Winapi', 'Vcl', 'Vcl.Imaging', 'Vcl.Samples',
     'Vcl.Shell', 'Vcl.Touch', 'Data', 'Data.Win', 'Datasnap', 'Web', 'Soap', 'Xml', 'Bde', 'FireDAC', 'FMX', 'REST');
@@ -162,6 +239,199 @@ begin
     Result.Free;
     raise;
   end;
+end;
+
+{ The places and the declaration lines of the name that the index holds in one file, as `line:column` and `line`. }
+procedure LoadKnownPlaces(const pConn: TFDConnection; pFileId: Int64; const pName: string; pKnown: TDictionary<string, Boolean>);
+begin
+  pKnown.Clear;
+  var Q:= OpenCsQuery(pConn, 'SELECT start_line || '':'' || start_col FROM refs WHERE file_id = :a AND name_text = :b COLLATE NOCASE UNION ALL ' +
+    'SELECT CAST(start_line AS TEXT) FROM symbols WHERE file_id = :a AND name = :b COLLATE NOCASE UNION ALL ' +
+    'SELECT CAST(impl_start_line AS TEXT) FROM symbols WHERE COALESCE(impl_file_id, file_id) = :a AND name = :b COLLATE NOCASE AND impl_start_line > 0', [pFileId, pName]);
+  try
+    while not Q.Eof do
+    begin
+      pKnown.AddOrSetValue(Q.Fields[0].AsString, True);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+function UnreadUses(const pConn: TFDConnection; const pName: string): TArray<TCsPlace>;
+const
+  CDirective = '(?:\{|\(\*)\$(IF|IFDEF|IFNDEF|IFOPT|ENDIF|IFEND)\b';
+begin
+  Result:= nil;
+  var Word: TNameRegEx:= TNameRegEx.Create('(?<!\w)' + TNameRegEx.Escape(pName) + '(?!\w)', [roIgnoreCase]);
+  var Known: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  var Files:= OpenCsQuery(pConn, 'SELECT id, path FROM files ORDER BY path', []);
+  try
+    while not Files.Eof do
+    begin
+      var Place: TCsPlace;
+      Place.FileId:= Files.Fields[0].AsLargeInt;
+      Place.Path:= Files.Fields[1].AsString;
+      Files.Next;
+      if not MatchText(ExtractFileExt(Place.Path), ['.pas', '.dpr', '.dpk', '.inc']) or not TFile.Exists(Place.Path) then Continue;
+      var Text: string:= ReadSourceFileText(Place.Path).Replace(#13#10, #10);
+      if not ContainsText(Text, pName) then Continue;
+      var Lines: TArray<string>:= Text.Split([#10]);
+      var Code: TArray<string>:= BlankedCode(Text).Split([#10]);
+      LoadKnownPlaces(pConn, Place.FileId, pName, Known);
+      var Depth: Integer:= 0;
+      for var L: Integer:= 0 to High(Lines) do
+      begin
+        var Inside: Boolean:= Depth > 0;
+        if Lines[L].Contains('$') then
+          for var Mark: TMatch in TNameRegEx.Matches(Lines[L], CDirective, [roIgnoreCase]) do
+          begin
+            Inside:= True;
+            if MatchText(Mark.Groups[1].Value, ['ENDIF', 'IFEND']) then Dec(Depth) else Inc(Depth);
+          end;
+        Place.Line:= L + 1;
+        if not Inside or Known.ContainsKey(IntToStr(Place.Line)) then Continue;
+        for var Hit: TMatch in Word.Matches(Code[L]) do
+          if not Known.ContainsKey(Format('%d:%d', [Place.Line, Hit.Index])) then
+          begin
+            Result:= Result + [Place];
+            Break;
+          end;
+      end;
+    end;
+  finally
+    Files.Free;
+    Known.Free;
+  end;
+end;
+
+function CsTypeFamily(const pType: string): string;
+begin
+  var T: string:= LowerCase(pType.Replace(' ', ''));
+  T:= Copy(T, LastDelimiter('.', T) + 1, MaxInt);
+  if MatchStr(T, CNumTypes) then Result:= 'num'
+  else if MatchStr(T, CStrTypes) then Result:= 'str'
+  else if MatchStr(T, CBoolTypes) then Result:= 'bool'
+  else Result:= '';
+end;
+
+function CsBareType(const pType: string): string;
+begin
+  var Lt: Integer:= Pos('<', pType);
+  Result:= Trim(if Lt > 0 then Copy(pType, 1, Lt - 1) else pType);
+  Result:= Copy(Result, LastDelimiter('.', Result) + 1, MaxInt);
+end;
+
+{ A type as two spellings of it are compared; a modifier in front of it does not count. }
+function PlainType(const pText: string): string;
+begin
+  Result:= Trim(pText);
+  for var Modifier: string in ['const ', 'var ', 'out ', 'constref '] do
+    if StartsText(Modifier, Result) then Result:= Trim(Copy(Result, Length(Modifier) + 1, MaxInt));
+  Result:= LowerCase(Result.Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, ''));
+end;
+
+{ `Integer, TPair<A, B>` or `Integer; string` as its types. }
+function TypesOf(const pList: string): TArray<string>;
+begin
+  Result:= nil;
+  if Trim(pList) = '' then Exit;
+  var Depth: Integer:= 0;
+  var From: Integer:= 1;
+  for var I: Integer:= 1 to Length(pList) + 1 do
+  begin
+    if (I <= Length(pList)) and CharInSet(pList[I], ['<', '(', '[']) then Inc(Depth)
+    else if (I <= Length(pList)) and CharInSet(pList[I], ['>', ')', ']']) then Dec(Depth);
+    if (I <= Length(pList)) and ((Depth > 0) or not CharInSet(pList[I], [',', ';'])) then Continue;
+    Result:= Result + [PlainType(Copy(pList, From, I - From))];
+    From:= I + 1;
+  end;
+end;
+
+function FindCsTarget(const pConn: TFDConnection; const pTarget: string; pLine: Integer; out pFound: TCsTarget; out pWhy: string): TCsTargetAnswer;
+begin
+  pFound:= Default(TCsTarget);
+  pWhy:= '';
+  var QName: string:= Trim(pTarget);
+  var Arity: Integer:= -1;
+  var Types: TArray<string>:= nil;
+  var Open: Integer:= Pos('(', QName);
+  var ByTypes: Boolean:= (Open > 0) and QName.EndsWith(')');
+  if ByTypes then
+  begin
+    Types:= TypesOf(Copy(QName, Open + 1, Length(QName) - Open - 1));
+    Arity:= Length(Types);
+    QName:= Trim(Copy(QName, 1, Open - 1));
+  end;
+  var Slash: Integer:= LastDelimiter('/', QName);
+  if Slash > 0 then
+  begin
+    if not TryStrToInt(Copy(QName, Slash + 1, MaxInt), Arity) or ByTypes and (Arity <> Length(Types)) then
+    begin
+      pWhy:= Format('%s: the part after / must be the parameter count', [pTarget]);
+      Exit(ctaBadRequest);
+    end;
+    QName:= Copy(QName, 1, Slash - 1);
+  end;
+  var Places: TArray<string>:= nil;
+  var Known: TArray<string>:= nil;
+  var SameCount: Boolean:= True;
+  var FirstCount: Integer:= -1;
+  var Q:= OpenCsQuery(pConn, 'SELECT s.id, s.name, s.kind, COALESCE(s.generic_params, ''''), f.path, s.start_line, COALESCE(s.impl_start_line, 0), ' +
+    'COALESCE(s.impl_end_line, 0) FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.qualified_name = :a COLLATE NOCASE AND ' +
+    's.kind IN (''method'', ''function'', ''procedure'', ''constructor'', ''destructor'') ORDER BY f.path, s.start_line', [QName]);
+  try
+    while not Q.Eof do
+    begin
+      var Own: TArray<string>:= nil;
+      var P:= OpenCsQuery(pConn, 'SELECT COALESCE(signature, '''') FROM symbols WHERE parent_id = :a AND kind = ''param'' ORDER BY id', [Q.Fields[0].AsLargeInt]);
+      try
+        while not P.Eof do
+        begin
+          Own:= Own + [Trim(P.Fields[0].AsString)];
+          P.Next;
+        end;
+      finally
+        P.Free;
+      end;
+      var Fits: Boolean:= (Arity < 0) or (Arity = Length(Own));
+      for var I: Integer:= 0 to High(Types) do Fits:= Fits and (PlainType(Own[I]) = Types[I]);
+      if pLine > 0 then
+        Fits:= Fits and ((pLine = Q.Fields[5].AsInteger) or InRange(pLine, Q.Fields[6].AsInteger, Q.Fields[7].AsInteger));
+      var Place: string:= Format('%s:%d (%s)', [ExtractFileName(Q.Fields[4].AsString), Q.Fields[5].AsInteger, string.Join(', ', Own)]);
+      Known:= Known + [Place];
+      if Fits then
+      begin
+        Places:= Places + [Place];
+        if FirstCount < 0 then FirstCount:= Length(Own);
+        SameCount:= SameCount and (FirstCount = Length(Own));
+        pFound.Id:= Q.Fields[0].AsLargeInt;
+        pFound.Name:= Q.Fields[1].AsString;
+        pFound.Kind:= Q.Fields[2].AsString;
+        pFound.Generic:= Q.Fields[3].AsString;
+        pFound.ParamCount:= Length(Own);
+      end;
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+  if Length(Places) = 1 then Exit(ctaFound);
+  if Known = nil then
+  begin
+    pWhy:= Format('%s: no routine of that name in the index', [pTarget]);
+    Exit(ctaNone);
+  end;
+  if Places = nil then
+  begin
+    pWhy:= Format('%s%s: no routine of that name in the index has these parameters or that line; there is: %s', [pTarget,
+      if pLine > 0 then Format(' --line %d', [pLine]) else '', string.Join('; ', Known)]);
+    Exit(ctaNone);
+  end;
+  pWhy:= Format('%s: %d routines carry that name (%s); add %s--line N, a line of its heading or its body, or its types: "%s(%s)"', [pTarget, Length(Places),
+    string.Join('; ', Places), if SameCount then '' else '/N, N = the parameter count, or ', QName, Places[0].Substring(Places[0].IndexOf('(') + 1).TrimRight([')'])]);
+  Result:= ctaSeveral;
 end;
 
 function HasWordIn(const pText, pWord: string): Boolean;
@@ -426,14 +696,19 @@ begin
   FConn:= (pStore as TSQLiteSymbolStore).GetConnection;
   if pLibrary is TSQLiteSymbolStore then FLibConn:= (pLibrary as TSQLiteSymbolStore).GetConnection;
   FEdges:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
-  FUnknown:= TDictionary<Int64, string>.Create;
+  FUnknown:= TObjectDictionary<Int64, TList<TUnitGap>>.Create([doOwnsValues]);
+  FOwnUnits:= TDictionary<string, Boolean>.Create;
+  FFolders:= TDictionary<string, Boolean>.Create;
   FLibUnits:= TDictionary<string, Boolean>.Create;
   Load;
 end;
 
 destructor TCsUnitClosure.Destroy;
 begin
+  FReader.Free;
   FLibUnits.Free;
+  FFolders.Free;
+  FOwnUnits.Free;
   FUnknown.Free;
   FEdges.Free;
   inherited Destroy;
@@ -463,6 +738,19 @@ begin
 end;
 
 procedure TCsUnitClosure.Load;
+
+  { one entry for a unit; the one with a path tells more }
+  function Listed(const pGap: TUnitGap): Boolean;
+  begin
+    Result:= False;
+    for var I: Integer:= 0 to High(FGaps) do
+      if SameText(FGaps[I].UnitName, pGap.UnitName) then
+      begin
+        if FGaps[I].InPath = '' then FGaps[I]:= pGap;
+        Exit(True);
+      end;
+  end;
+
 begin
   var Q:= OpenCsQuery(FConn, 'SELECT u.file_id, COALESCE(u.target_file_id, 0), u.unit_name, COALESCE(u.in_path, ''''), ' +
     'f.path, u.start_line FROM unit_uses u JOIN files f ON f.id = u.file_id ORDER BY f.path, u.start_line', []);
@@ -472,7 +760,8 @@ begin
       var From:= Q.Fields[0].AsLargeInt;
       var Target:= Q.Fields[1].AsLargeInt;
       var Name:= Q.Fields[2].AsString;
-      var Loc:= Format('%s (%s:%d)', [Name, ExtractFileName(Q.Fields[4].AsString), Q.Fields[5].AsInteger]);
+      FFolders.AddOrSetValue(LowerCase(ExtractFileDir(Q.Fields[4].AsString)), True);
+      FOwnUnits.AddOrSetValue(LowerCase(ChangeFileExt(ExtractFileName(Q.Fields[4].AsString), '')), True);
       var Edges: TList<Int64>;
       if not FEdges.TryGetValue(From, Edges) then
       begin
@@ -484,9 +773,22 @@ begin
       else
       begin
         var Lib:= IsLibraryUnit(Name);
-        if not Lib and not FUnknown.ContainsKey(From) then FUnknown.Add(From, Loc);
-        if (FProjectGap = '') and (Q.Fields[3].AsString <> '') then FProjectGap:= Loc;
-        if (FAnyGap = '') and not Lib and (FLibConn <> nil) then FAnyGap:= Loc;
+        var Gap: TUnitGap;
+        Gap.UnitName:= Name;
+        Gap.InPath:= Q.Fields[3].AsString;
+        Gap.FromPath:= Q.Fields[4].AsString;
+        Gap.Line:= Q.Fields[5].AsInteger;
+        if not Lib then
+        begin
+          var OfFile: TList<TUnitGap>;
+          if not FUnknown.TryGetValue(From, OfFile) then
+          begin
+            OfFile:= TList<TUnitGap>.Create;
+            FUnknown.Add(From, OfFile);
+          end;
+          OfFile.Add(Gap);
+        end;
+        if ((Gap.InPath <> '') or not Lib and (FLibConn <> nil)) and not Listed(Gap) then FGaps:= FGaps + [Gap];
       end;
       Q.Next;
     end;
@@ -495,9 +797,10 @@ begin
   end;
 end;
 
-function TCsUnitClosure.MayReach(pFrom: Int64; const pTargets: TArray<Int64>; out pWhy: string): Boolean;
+function TCsUnitClosure.MayReach(pFrom: Int64; const pTargets: TArray<Int64>; out pWhy: string; out pGaps: TArray<TUnitGap>): Boolean;
 begin
   pWhy:= '';
+  pGaps:= nil;
   if FLibConn = nil then
   begin
     pWhy:= 'no library store to prove its uses closure';
@@ -519,12 +822,8 @@ begin
           pWhy:= 'its uses closure reaches the routine''s unit';
           Exit(True);
         end;
-      var Loc: string;
-      if FUnknown.TryGetValue(Cur, Loc) then
-      begin
-        pWhy:= 'its uses closure holds ' + Loc + ', which neither the index nor the library resolves';
-        Exit(True);
-      end;
+      var OfFile: TList<TUnitGap>;
+      if FUnknown.TryGetValue(Cur, OfFile) then pGaps:= pGaps + OfFile.ToArray;
       var Edges: TList<Int64>;
       if FEdges.TryGetValue(Cur, Edges) then
         for var E in Edges do
@@ -541,9 +840,28 @@ begin
   end;
 end;
 
-function TCsUnitClosure.FirstGap: string;
+function TCsUnitClosure.WhyBlocked(const pGaps: TArray<TUnitGap>; const pRoutine: string; const pSearchPath: TArray<string>; pMustFind: Boolean;
+  var pNotSeen: TArray<string>): string;
 begin
-  Result:= if FProjectGap <> '' then FProjectGap else FAnyGap;
+  Result:= '';
+  if (pGaps <> nil) and (FReader = nil) then FReader:= TUnitGapReader.Create(FFolders.Keys.ToArray + pSearchPath);
+  for var Gap: TUnitGap in pGaps do
+  begin
+    var Read: string;
+    case FReader.Judge(Gap, pRoutine, FOwnUnits, Read) of
+      gvMay: Exit(Format('the index does not hold %s, and %s names %s: a call or an override may be there', [Gap.Place, ExtractFileName(Read), pRoutine]));
+      gvNotFound:
+        begin
+          if Gap.InPath <> '' then
+            Exit(Format('%s is a unit of the project itself, but %s does not exist; a call or an override may be there', [Gap.Place, Gap.InPath]));
+          if pMustFind and (pSearchPath = nil) then
+            Exit(Format('the index does not resolve %s, and a call in it could compile with another meaning; pass --project <X.dproj>, so that its folders are searched', [Gap.Place]));
+          var Line: string:= Format('%s: not in the index and in no folder of the project; a call or an override there is not changed', [Gap.Place]);
+          if not TArray.Contains<string>(pNotSeen, Line) then pNotSeen:= pNotSeen + [Line];
+        end;
+      gvCannot: ; { read, and it does not name the routine }
+    end;
+  end;
 end;
 
 end.

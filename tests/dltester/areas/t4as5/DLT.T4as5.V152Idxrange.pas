@@ -201,10 +201,10 @@ begin
     var Before: TArray<TJSONValue>;
     Lint(Pas, Cfg, True, R4, Before);
     FRec.Add('fix fixture: 2 findings before the fix', Length(Before) = 2, 'got ' + IntToStr(Length(Before)));
-    var BatchErr: string:= TT45.Go(Fx, ['lint', '--in', Pas, '--fix', '--config', Cfg, '--apply', '--no-backup']).Both;
+    var BatchErr: string:= TT45.Go(Fx, ['lint', '--in', Pas, '--fix', '--config', Cfg, '--apply', '--no-compile-gate', '--no-backup']).Both;
     FRec.Add('batch --fix leaves the manual-only guard out', not TT45.Rx(TFile.ReadAllText(Pas, TEncoding.ASCII), 'InRange'), '');
     FRec.Add('batch --fix names the manual-only rule', TT45.Rx(BatchErr, 'manual only.*' + RULE), BatchErr);
-    TT45.Go(Fx, ['lint', '--in', Pas, '--fix', '--config', Cfg, '--fix-rule', RULE, '--apply', '--no-backup']);
+    TT45.Go(Fx, ['lint', '--in', Pas, '--fix', '--config', Cfg, '--fix-rule', RULE, '--apply', '--no-compile-gate', '--no-backup']);
     var Outp: TArray<string>:= TFile.ReadAllLines(Pas);
     var Guard: string:= '  if not InRange(i, Low(A), High(A)) then raise EMyIndexError.CreateFmt(''A index %d outside %d..%d in PlainCalc'', [i, Low(A), High(A)]);';
     var Gi: Integer:= -1;

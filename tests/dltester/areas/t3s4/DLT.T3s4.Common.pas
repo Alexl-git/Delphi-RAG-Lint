@@ -378,7 +378,7 @@ begin
   if pMinEdits > 0 then
     pRun.Rec.Add(pName + ' plan: at least ' + IntToStr(pMinEdits) + ' edits', Length(Pl.EditFiles) >= pMinEdits, 'edits=' + IntToStr(Length(Pl.EditFiles)));
   EngUngated(pRun.Fx, ['rename', '--kind', 'symbol', '--name', pQ, '--to', pTo, '--db', Result.Db, '--library-db', pRun.Lib,
-    '--project', Result.Dproj, '--build-timeout', '600', '--apply', '--no-backup']);
+    '--project', Result.Dproj, '--build-timeout', '600', '--build-in-project', '--apply', '--no-backup']);
 end;
 
 class function TT3s4.BuildLab(const pRoot, pProject: string; out pDetail: string): Boolean;
@@ -406,7 +406,7 @@ begin
   pRun.Rec.Add(pName + ' plan: every occurrence decided', Pl.Decided, Pl.Raw);
   if pMinEdits > 0 then
     pRun.Rec.Add(pName + ' plan: at least ' + IntToStr(pMinEdits) + ' edits', Length(Pl.EditFiles) >= pMinEdits, 'edits=' + IntToStr(Length(Pl.EditFiles)));
-  var A: TDLProcResult:= Apply(pRun.Fx, Result.Db, pQ, pTo, pRun.Lib, Result.Dproj, ['--build-timeout', '600']);
+  var A: TDLProcResult:= Apply(pRun.Fx, Result.Db, pQ, pTo, pRun.Lib, Result.Dproj, ['--build-timeout', '600', '--build-in-project']);
   pRun.Rec.Add(pName + ' apply: through the gate, exit 0', (A.ExitCode = 0) and (A.Both.IndexOf('compile gate') >= 0), A.Both);
   var S: string:= StdoutOf(Result.Root, pExeName);
   pRun.Rec.Add(pName + ' stdout identical to the untouched build', S = pExpected, S);

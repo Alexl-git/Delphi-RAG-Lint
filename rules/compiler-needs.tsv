@@ -337,6 +337,10 @@ font-is-optional-in-windows	0	any
 font-needs-office	0	any
 font-needs-windows-11	0	any
 font-not-from-windows	0	any
+font-not-made-for-size	0	any
+font-not-on-this-pc	0	any
+font-size-not-in-font	0	any
+font-too-small-to-read	0	any
 for-bound-modified-in-body	0	any
 for-reversed-bounds	0	any
 foreign-form-control-access	0	any
@@ -806,6 +810,7 @@ try-except-swallowed	0	any
 type-alias-not-distinct	0	any
 type-name-prefix	0	any
 type-name-suffix	17	silent
+typed-text-in-sql-literal	0	any
 ui-access-in-thread	18	text	Synchronize/Queue	Synchronize
 ui-access-in-thread-transitive	18	text	Synchronize or Queue	Synchronize
 ui-access-in-thread-typed	18	text	Synchronize or Queue	Synchronize

@@ -1,0 +1,59 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV312CycleTest.Reported
+	.TList of the interface
+	.a component that counts for itself
+	.a dynamic array
+	.a fixed array
+	.a list in a dictionary
+	.a list of a name with its unit
+	.a name with its unit
+	.an ancestor list with a unit name
+	.control: a plain field
+	.the values of a dictionary
+@TDLTV312CycleTest.Silent
+	.a comparer
+	.a form is not counted
+	.a function type
+	.a marked list
+	.a node of a tree: a filter made of filters
+	.a weak list
+	.nor is a descendant of an own form
+	.the interface of the same name in another unit
+@TDLTV312LoadedTest.Reported
+	.Loaded does something at design time only
+	.Loaded only raises again at run time
+	.a class that offers nothing, and its unit does nothing at the start
+	.a class with a property
+	.a dataset that opens itself
+	.a hidden tray icon
+	.a menu that calls a method to paint itself
+	.a plain menu
+	.a style book for nobody
+	.a transport without a server
+	.an anti freeze that is off
+	.the same with an inner else
+	.the words stand in a comment
+@TDLTV312LoadedTest.Silent
+	.Loaded calls a method that works at run time only
+	.Loaded does something at run time only
+	.Loaded has a branch for run time
+	.Loaded leaves at design time
+	.a class that offers nothing: it brings its unit
+	.a descendant of such a class
+	.a menu that works on its form
+	.a render the print dialog offers
+	.a style book for the program
+	.a transport that names its server
+	.a visible tray icon
+	.an anti freeze
+	.the manager of FireDAC
+TDLTV312LockedTest.EmptyLockedFileIsNoMatter
+@TDLTV312LockedTest.OthersAreScanned
+	.a key in an .ini
+	.a password in an .ini
+	.a script
+TDLTV312ParserTest.NothingInsideAnError
+TDLTV312ParserTest.OnePlaceOnce
+TDLTV312ParserTest.ParserErrorIsNotLost
+TDLTV312ParserTest.ServerSaysItOnce

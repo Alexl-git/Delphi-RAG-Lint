@@ -1562,6 +1562,16 @@ begin
   else Result:= False;
 end;
 
+{ The folders where a used unit outside the index is looked for: the search path of --project, else of the project beside the index. }
+function PlannerSearchPath(const AArgs: TArgs): TArray<string>;
+begin
+  var Project: string:= AArgs.ProjectPath;
+  if (Project = '') and SameText(ExtractFileName(ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(AArgs.DbPath)))), '_D-RAG') then
+    Project:= TPath.Combine(ExtractFilePath(ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(AArgs.DbPath)))),
+      ChangeFileExt(ExtractFileName(AArgs.DbPath), '.dproj'));
+  Result:= if (Project <> '') and TFile.Exists(Project) then TClosureResolver.ProjectSearchPaths(Project) else nil;
+end;
+
 { 2.1 F15: create-overload -- plan (default), --json, --preview-json, or --apply through the compile gate. }
 function DoCreateOverload(const AArgs: TArgs): Integer;
 begin
@@ -1587,6 +1597,8 @@ begin
   { the plan may edit the project's own folder only: a routine of a library unit refuses (outside-roots) }
   var Own:= if AArgs.ProjectPath <> '' then ExtractFilePath(ExpandFileName(AArgs.ProjectPath)) else AnchorDirForDb(AArgs.DbPath);
   if Own <> '' then Opts.Roots:= [Own];
+  Opts.Line:= AArgs.RefLine;
+  Opts.SearchPath:= PlannerSearchPath(AArgs);
   var Libs:= RefactorLibraries(AArgs);
   var Lib: ISymbolStore:= if Length(Libs) > 0 then Libs[0] else nil;
   if Opts.Apply then OpenGateStandDown('create-overload', AArgs.DbPath);
@@ -2054,7 +2066,7 @@ end;
   dependencies of this exe via the indexer/linter, so this adds no new deploy
   requirement. }
 function tree_sitter_dfm: PTSLanguage; cdecl;
-external 'tree-sitter-dfm';
+external 'tree-sitter-dfm' delayed;
 
 const
   CLI_VERB_COUNT = 62; // informational only, not load-bearing; approximate verb count
@@ -3280,6 +3292,8 @@ begin
     var LibOk: Boolean;
     Request.LibraryStore:= OpenReadOnlyStore(LibPath, LibOk, True);
   end;
+  Request.Line:= AArgs.RefLine;
+  Request.SearchPath:= PlannerSearchPath(AArgs);
   var Plan:= PlanChangeSignature(Store, Request);
   var Hint: string:= if Plan.Refused then HintForRefusal(ChangeSignatureRefusalCode(Plan.Refusal), LibraryHintFor(Store, AArgs.ProjectPath, HintLibraryDb(AArgs))) else '';  { 2.5 AMBIGHINT25 }
   var Touched: Integer;
@@ -3301,7 +3315,11 @@ begin
   else if WriteFixerEdits(Plan.Edits, 'change-signature', AArgs, Plan.Edits[0].FilePath, {pBaselineMayFail=}False, Touched, Result) then
   begin
     if Json then Writeln(ChangeSignaturePlanJson(Plan, True))
-    else Writeln(Format('Applied: %s now %s (%d file).', [Plan.Target, Plan.After, Touched]));
+    else
+    begin
+      for var Line: string in Plan.NotSeen do Writeln('not seen: ' + Line);
+      Writeln(Format('Applied: %s now %s (%d file).', [Plan.Target, Plan.After, Touched]));
+    end;
     Result:= 0;
   end;
 end; // function
@@ -3716,9 +3734,16 @@ begin
       Proof:= ProveLocalRename(LocalStore, AArgs.InFile, AArgs.RefLine, AArgs.RefCol, AArgs.RenameTo, rcEither);
       if not Proof.Found then
       begin
-        Writeln('No edits computed.');
+        Writeln('No edits computed: no parameter, local variable or local constant is at that place.');
         Exit(1);
       end;
+      { a use under a `with` asks for the members of library classes; a library is opened only then }
+      for var Refusal: TRenameRefusal in Proof.Refusals do
+        if Refusal.Kind = CRefuseNoLibrary then
+        begin
+          Proof:= ProveLocalRename(LocalStore, AArgs.InFile, AArgs.RefLine, AArgs.RefCol, AArgs.RenameTo, rcEither, RenameLibraries(AArgs, AArgs.Apply and not AArgs.Plan));
+          Break;
+        end;
       var LReach:= RenameReach(AArgs, Proof, '', AArgs.Apply and not AArgs.Plan);
       Exit(FinishRename(AArgs, LReach.Proof, AArgs.InFile, AArgs.Apply, LReach));
     end
@@ -5494,10 +5519,10 @@ begin
     // PP-Task-10: honour per-config uses-discovery (default ON; --no-preprocess
     // reverts to the all-branch scan). Same profile rule the index verbs use:
     // ProfileFromDproj when the project is a .dproj, else PlatformBuiltins for
-    // the platform (default Win64). A .dpr project carries no per-config defines
-    // of its own, so it resolves to the platform built-ins.
+    // the platform (default Win64). A .dpr project without a .dproj has the defines of
+    // its .cfg / .dof on top of the platform built-ins (2.12).
     var Dproj: string:= '';
-    if SameText(ExtractFileExt(AArgs.ProjectPath), '.dproj') then Dproj:= AArgs.ProjectPath;
+    if SameText(ExtractFileExt(AArgs.ProjectPath), '.dproj') or (LegacyProjectDefines(AArgs.ProjectPath) <> nil) then Dproj:= AArgs.ProjectPath;
     Resolver.SetPreprocess(not AArgs.NoPreprocess,
       ResolveIndexBuild(Dproj, AArgs.CheckPlatform, AArgs.BuildConfig).Profile);
     CR:= ResolveTargetClosure(Resolver, AArgs.ProjectPath, AArgs.ExcludeGlobs, Tail);
@@ -5505,7 +5530,7 @@ begin
     Resolver.Free;
   end;
   for F in CR.Files    do Writeln(F);
-  for W in CR.Warnings do Writeln(W);
+  for W in CR.Warnings + CR.OptionNotes do Writeln(W);
   Result:= 0;
 end; // function
 

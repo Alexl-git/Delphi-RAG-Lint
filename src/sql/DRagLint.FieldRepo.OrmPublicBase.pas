@@ -15,13 +15,16 @@ const
   /// <summary>2.11: unit (and file stem) of the routines that check a number for its column and read a DECFLOAT; planned in every form
   /// when a planned unit names it.</summary>
   ORM_COLUMN_VALUES_UNIT = 'uMicColumnValues';
+  /// <summary>2.12: unit (and file stem) of the routines that draw the next number of a sequence or an identity column; planned as the one above.</summary>
+  ORM_NEXT_NUMBER_UNIT = 'uMicNextNumber';
 
 /// <summary>The text of one public base unit.</summary>
-/// <param name="pUnit">A name of ORM_PUBLIC_OBJECT_UNITS or ORM_PUBLIC_SERVICE_UNITS, or ORM_COLUMN_VALUES_UNIT.</param>
+/// <param name="pUnit">A name of ORM_PUBLIC_OBJECT_UNITS or ORM_PUBLIC_SERVICE_UNITS, ORM_COLUMN_VALUES_UNIT or ORM_NEXT_NUMBER_UNIT.</param>
 /// <returns>The lines of the unit; nil for another name.</returns>
 function OrmPublicUnit(const pUnit: string): TArray<string>;
 
-/// <summary>A generated text as 2.10 wrote it: no number is checked for its column, a DECFLOAT is selected and read as it is.</summary>
+/// <summary>A generated text as 2.10 wrote it: no number is checked for its column, a DECFLOAT is selected and read as it is, a new number
+/// comes from NextID.</summary>
 /// <param name="pText">Generated region bodies or members.</param>
 /// <returns>pText without FitBcd, FitSingle, FitDec16, FitDec34, DecFloatToBcd and the CAST of a DECFLOAT column.</returns>
 function OrmTextOf210(const pText: string): string;
@@ -1298,9 +1301,151 @@ const
     '',
     'end.'];
 
+  { 2.12 ORM312 }
+  TEXT_MICNEXTNUMBER: TArray<string> = [
+    'unit uMicNextNumber;',
+    '',
+    '{ Written by drag-lint (repo gen-orm / gen-dataservice / update-orm) when a generated unit uses it, and kept when it exists.',
+    '  Where a new row gets its number from. Firebird keeps the sequence of an identity column under a name of its own (RDB$1), another one',
+    '  in every database, so it is looked up. }',
+    '',
+    'interface',
+    '',
+    'uses',
+    '  IuMicObject;',
+    '',
+    '/// <summary>Draws the next number of a sequence.</summary>',
+    '/// <param name="pThreadStorage">The connection. An active transaction of it is used; without one Transaction is started and committed.</param>',
+    '/// <param name="pSequence">The sequence as SQL writes it, with its quotes when it needs them.</param>',
+    '/// <returns>The number. A rollback does not take it back, so a number can stay unused.</returns>',
+    'function NextSequence(const pThreadStorage: IThreadStorage; const pSequence: string): Int64;',
+    '',
+    '/// <summary>A number for an INTEGER or SMALLINT column.</summary>',
+    '/// <param name="pNumber">The number of NextSequence or NextIdentity.</param>',
+    '/// <returns>The same number.</returns>',
+    '/// <exception cref="EDatabaseError">The sequence has passed the largest Integer.</exception>',
+    'function NumberAsInteger(pNumber: Int64): Integer;',
+    '',
+    '/// <summary>Draws the next number of an identity column from the sequence Firebird itself uses for it, with the step of the column.</summary>',
+    '/// <param name="pThreadStorage">As NextSequence.</param>',
+    '/// <param name="pTable">The table, spelled as in the database.</param>',
+    '/// <param name="pColumn">The identity column, spelled as in the database.</param>',
+    '/// <returns>As NextSequence.</returns>',
+    '/// <exception cref="EDatabaseError">pColumn is no identity column of pTable.</exception>',
+    'function NextIdentity(const pThreadStorage: IThreadStorage; const pTable, pColumn: string): Int64;',
+    '',
+    '/// <summary>The number a client asks for with GEN=... (cmdNextID).</summary>',
+    '/// <param name="pThreadStorage">As NextSequence.</param>',
+    '/// <param name="pRequest">The text behind GEN=: a sequence, or TABLE.COLUMN of an identity column, spelled as in the database. Letters, digits,',
+    '/// _ and $ only, because a sequence becomes part of the statement.</param>',
+    '/// <returns>As NextSequence.</returns>',
+    '/// <exception cref="EDatabaseError">Another character, more than one dot, nothing before or behind it, or no identity column.</exception>',
+    'function RequestedNumber(const pThreadStorage: IThreadStorage; const pRequest: string): Int64;',
+    '',
+    '/// <summary>The payload of rspOK to cmdSave. The client sends a new row with the key 0, Save draws the key, and the client needs it.</summary>',
+    '/// <param name="pKeyBefore">The key as the client sent it, read before Save.</param>',
+    '/// <param name="pKeyAfter">The key after a successful Save.</param>',
+    '/// <returns>pKeyAfter as 8 bytes, as cmdNextID answers; nil (the reply without a payload) when the client sent a key.</returns>',
+    'function NewKeyReply(pKeyBefore, pKeyAfter: Int64): TArray<Byte>;',
+    '',
+    'implementation',
+    '',
+    'uses',
+    '  System.SysUtils,',
+    '  System.RegularExpressions,',
+    '  Data.DB,',
+    '  FireDAC.Comp.Client;',
+    '',
+    'const',
+    '  SQL_SEQUENCE = ''SELECT TRIM(RDB$GENERATOR_NAME) FROM RDB$RELATION_FIELDS WHERE RDB$RELATION_NAME = :T AND RDB$FIELD_NAME = :C'';',
+    '  SQL_NEXT = ''SELECT NEXT VALUE FOR %s FROM RDB$DATABASE'';',
+    '',
+    'type',
+    '  TNumberSource = reference to function(pQuery: TFDQuery): Int64;',
+    '',
+    'function InTransaction(const pThreadStorage: IThreadStorage; const pSource: TNumberSource): Int64;',
+    'begin',
+    '  var Work: TFDTransaction:= if pThreadStorage.UpdateTransaction.Active then pThreadStorage.UpdateTransaction else pThreadStorage.Transaction;',
+    '  var Started: Boolean:= not Work.Active;',
+    '  if Started then',
+    '    Work.StartTransaction;',
+    '  try',
+    '    var Query: TFDQuery:= TFDQuery.Create(nil);',
+    '    try',
+    '      Query.Connection:= pThreadStorage.DataBase;',
+    '      Query.Transaction:= Work;',
+    '      Result:= pSource(Query);',
+    '    finally',
+    '      Query.Free;',
+    '    end;',
+    '  finally',
+    '    if Started then',
+    '      Work.Commit;',
+    '  end;',
+    'end;',
+    '',
+    'function DrawNumber(pQuery: TFDQuery; const pSequence: string): Int64;',
+    'begin',
+    '  pQuery.SQL.Text:= Format(SQL_NEXT, [pSequence]);',
+    '  pQuery.Open;',
+    '  Result:= pQuery.Fields[0].AsLargeInt;',
+    '  pQuery.Close;',
+    'end;',
+    '',
+    'function NextSequence(const pThreadStorage: IThreadStorage; const pSequence: string): Int64;',
+    'begin',
+    '  Result:= InTransaction(pThreadStorage, function(pQuery: TFDQuery): Int64',
+    '    begin',
+    '      Result:= DrawNumber(pQuery, pSequence);',
+    '    end);',
+    'end;',
+    '',
+    'function NumberAsInteger(pNumber: Int64): Integer;',
+    'begin',
+    '  if pNumber > MaxInt then',
+    '    raise EDatabaseError.CreateFmt(''The next number %d is too large for an INTEGER column'', [pNumber]);',
+    '  Result:= Integer(pNumber);',
+    'end;',
+    '',
+    'function NextIdentity(const pThreadStorage: IThreadStorage; const pTable, pColumn: string): Int64;',
+    'begin',
+    '  Result:= InTransaction(pThreadStorage, function(pQuery: TFDQuery): Int64',
+    '    begin',
+    '      pQuery.Open(SQL_SEQUENCE, [pTable, pColumn], [ftWideString, ftWideString]);',
+    '      var Sequence: string:= pQuery.Fields[0].AsString;',
+    '      pQuery.Close;',
+    '      if Sequence = '''' then',
+    '        raise EDatabaseError.CreateFmt(''%s.%s is no identity column of this database'', [pTable, pColumn]);',
+    '      Result:= DrawNumber(pQuery, ''"'' + Sequence + ''"'');',
+    '    end);',
+    'end;',
+    '',
+    'function RequestedNumber(const pThreadStorage: IThreadStorage; const pRequest: string): Int64;',
+    'const',
+    '  NAME = ''[A-Za-z0-9_$]+'';',
+    'begin',
+    '  if not TRegEx.IsMatch(pRequest, ''\A'' + NAME + ''(\.'' + NAME + '')?\z'') then',
+    '    raise EDatabaseError.CreateFmt(''"%s" is neither a sequence nor TABLE.COLUMN'', [pRequest]);',
+    '  var Parts: TArray<string>:= pRequest.Split([''.'']);',
+    '  Result:= if Length(Parts) = 1 then NextSequence(pThreadStorage, pRequest) else NextIdentity(pThreadStorage, Parts[0], Parts[1]);',
+    'end;',
+    '',
+    'function NewKeyReply(pKeyBefore, pKeyAfter: Int64): TArray<Byte>;',
+    'begin',
+    '  Result:= nil;',
+    '  if pKeyBefore <> 0 then',
+    '    Exit;',
+    '  SetLength(Result, SizeOf(pKeyAfter));',
+    '  Move(pKeyAfter, Result[0], SizeOf(pKeyAfter));',
+    'end;',
+    '',
+    'end.'];
+
 function OrmTextOf210(const pText: string): string;
 begin
-  Result:= TRegEx.Replace(pText, '\bFit(?:Bcd|Single|Dec16|Dec34)\((p?Obj\.[\w&]+), [^()]*\)', '$1');
+  Result:= TRegEx.Replace(pText, '\bNumberAsInteger\((NextSequence\(ThreadStorage, ''[^'']*''\))\)', '$1');
+  Result:= TRegEx.Replace(Result, '\bNextSequence\(ThreadStorage, ''[^'']*''\)', 'NextID');
+  Result:= TRegEx.Replace(Result, '\bFit(?:Bcd|Single|Dec16|Dec34)\((p?Obj\.[\w&]+), [^()]*\)', '$1');
   Result:= TRegEx.Replace(Result, '\bDecFloatToBcd\((F?QRYLoad\.Fields\[\d+\])\)', '$1.AsBCD', [roIgnoreCase]);
   Result:= TRegEx.Replace(Result, '(\bCheckKeys\(.*), ''Load''\)', '$1, ''Load from'')');
   Result:= TRegEx.Replace(Result, '(\bCheckKeys\(.*), ''Save''\)', '$1, ''Save to'')');
@@ -1311,7 +1456,7 @@ end;
 function OrmPublicUnit(const pUnit: string): TArray<string>;
 begin
   case IndexText(pUnit, ['uMicStreamTypes', 'uMicBinaryStream', 'IuMicObject', 'uMicObjectBase', 'CommonExceptions', 'uMicFieldHelpers', 'iLoggingServiceP', 'uMicThreadStorage',
-    ORM_COLUMN_VALUES_UNIT]) of
+    ORM_COLUMN_VALUES_UNIT, ORM_NEXT_NUMBER_UNIT]) of
     0: Result:= TEXT_MICSTREAMTYPES;
     1: Result:= TEXT_MICBINARYSTREAM;
     2: Result:= TEXT_MICOBJECT;
@@ -1321,6 +1466,7 @@ begin
     6: Result:= TEXT_LOGGINGSERVICEP;
     7: Result:= TEXT_MICTHREADSTORAGE;
     8: Result:= TEXT_MICCOLUMNVALUES;
+    9: Result:= TEXT_MICNEXTNUMBER;
   else
     Result:= nil;
   end;

@@ -1,6 +1,6 @@
 unit DLT.T4fs13.ProptreeProgress;
 
-/// <summary>Twin of run_proptree_progress.ps1 (engine 1.20.6, T2e): progress lines on STDERR for proptree and convert-scaffold (`--progress-interval S`) and the info capability keys. Arms: a default run == --progress-interval 0 (streams merged, byte-identical, no "progress"); c a non-digit interval -> exit 2 naming the flag; d convert-apply / convert-validate reject the flag (exit 3); e info --json capabilities are JSON true; b (library) >= 2 progress lines on STDERR on TFDQuery --depth 4, exact keys in order, monotone, STDOUT still proptree/2; f (library copy) kill-safety of the default write-back: PRAGMA integrity_check = ok after the kill.</summary>
+/// <summary>Twin of run_proptree_progress.ps1 (engine 1.20.6, T2e): progress lines on STDERR for proptree and convert-scaffold (`--progress-interval S`) and the info capability keys. Arms: a default run == --progress-interval 0 (streams merged, byte-identical, no "progress"); c a non-digit interval -> exit 2 naming the flag; d convert-apply / convert-validate reject the flag (exit 3); e info --json capabilities are JSON true; b (library) >= 2 progress lines on STDERR on TcxGrid --depth 4 (killed at the second), on TFDQuery exact keys in order, monotone, STDOUT still proptree/2; f (library copy) kill-safety of the default write-back: PRAGMA integrity_check = ok after the kill.</summary>
 /// <remarks>Twin of run_proptree_progress.ps1; 38 checks as the runner (1:1, same labels; the c loop is 5 values x 2 labels). The runner's b/f arms run only with -LibDb (its SKIP otherwise): the twin runs them whenever the platform library exists, on a scratch COPY (DLT.T3s5b.Common TT3s5bLib, one per process; f copies it once more as the runner does), and Assert.Pass-es them without it. The runner's DlSqlite integrity check is DLT.T4fs8.Common TS8Sql over the engine's sqlite3.dll. The kill in f is a live TT4fPipe session. Category t4fs13.</remarks>
 
 interface
@@ -48,6 +48,7 @@ uses
 const
   Keys = 'elapsed_s,verb,class,depth,max_depth,classes_done,classes_queued,nodes';
   Qn = 'FireDAC.Comp.Client.TFDQuery';
+  QnLong = 'cxGrid.TcxGrid'; // 170 classes at depth 4, the tree builds for 8 s and more; TFDQuery has 98 and is done in about 2 s
   BadVals: array[0..4] of string = ('x', '-1', '+3', '$A', '1.5');
   CapKeys: array[0..3] of string = ('book_depth', 'progress_lines', 'lazy_validate', 'apply_unit_rules');
   IdFx = 'fx the fixture index was built';
@@ -146,6 +147,7 @@ const
   KillPollMs = 200;
   KillDeadlineMs = 180000;
   DepthB = 4;
+  MinLines = 2;
   DepthF = 5;
   ExitUsage = 2;
   ExitUnknown = 3;
@@ -272,19 +274,44 @@ begin
   end;
 end;
 
+{ Runs the engine until stderr holds pLines whole progress lines, then kills it; pErr = what stderr held. True = the lines came
+  while the engine was still at work. }
+function LiveUntil(pFx: TC4Fx; const pArgs: TArray<string>; pLines: Integer; out pErr: string): Boolean;
+begin
+  var Pipe: TT4fPipe:= TT4fPipe.Create(GEng, pArgs, pFx.Work);
+  try
+    var Start: TDateTime:= Now;
+    var Line: string;
+    var Seen: Boolean:= False;
+    while (not Seen) and (not Pipe.WaitExit(0)) and (MilliSecondsBetween(Now, Start) < KillDeadlineMs) do
+    begin
+      Pipe.ReadLine(KillPollMs, Line);
+      pErr:= Pipe.StdErr;
+      pErr:= Copy(pErr, 1, pErr.LastIndexOf(#10) + 1); // a line that is still being written does not count
+      Seen:= Length(ProgressLines(pErr)) >= pLines;
+    end;
+    Result:= Seen and not Pipe.WaitExit(0);
+    if not Pipe.WaitExit(0) then
+      Pipe.Kill;
+  finally
+    Pipe.Free;
+  end;
+end;
+
 procedure TDLT4fs13ProptreeProgressTest.ArmB(pFx: TC4Fx);
 begin
   var Lib: string:= TT3s5bLib.Path;
-  // No --refs-as-leaves (FIXMISC 1.70): b2 needs the TREE BUILD to outlast two 1 s ticks. With refs as leaves the build
-  // is ~1-2 s once 1.70's faster library open dropped ~1 s of start-up before the first class (1.69.1: ticks at 1.4 s and
-  // 2.4 s; 1.70: one tick at 1.0 s, same 9,425,431-byte document), so b2 saw 1 line. Expanding the references keeps the
-  // same qname and depth (b7's label) and builds for 3+ s: 3-4 lines on 1.70, 4-5 on 1.69.1 (measured 3 runs each).
+  // The progress lines (b2, b4 to b7) are read from a class whose tree builds much longer than two 1 s ticks, and that run
+  // is killed at its second line: its document of 266 MB is never written. TFDQuery, the class of the finished runs (b1,
+  // b3, b8, b9), is built in about 2 s on a fast PC, so the number of its lines says how fast the PC is, not what the flag does.
   var Base: TArray<string>:= ['proptree', '--qname', Qn, '--depth', IntToStr(DepthB), '--no-write-back', '--json', '--db', Lib];
   var W: TDLProcResult:= TDLProcess.Run(GEng, Base + ['--progress-interval', '1'], pFx.Work, RunTimeoutMs);
   var N: TDLProcResult:= TDLProcess.Run(GEng, Base, pFx.Work, RunTimeoutMs);
-  var ErrLines: TArray<string>:= ProgressLines(W.StdErr);
+  var LongErr: string;
+  LiveUntil(pFx, ['proptree', '--qname', QnLong, '--depth', IntToStr(DepthB), '--no-write-back', '--json', '--progress-interval', '1', '--db', Lib], MinLines, LongErr);
+  var ErrLines: TArray<string>:= ProgressLines(LongErr);
   FRec.Add(IdB1, (W.ExitCode = 0) and (N.ExitCode = 0), 'with=' + IntToStr(W.ExitCode) + ' without=' + IntToStr(N.ExitCode));
-  FRec.Add(IdB2, Length(ErrLines) >= 2, 'count=' + IntToStr(Length(ErrLines)));
+  FRec.Add(IdB2, Length(ErrLines) >= MinLines, 'count=' + IntToStr(Length(ErrLines)) + ' ' + LongErr);
   FRec.Add(IdB3, not W.StdOut.Contains('"progress"'));
   var Parsed: TArray<TJSONValue>:= nil;
   var ShapeOk: Boolean:= True;
@@ -323,7 +350,7 @@ begin
       if (NumOf(Pr, 'depth') < 0) or (NumOf(Pr, 'depth') > DepthB) then
         DepthOk:= False;
     end;
-    FRec.Add(IdB7, (First <> nil) and (StrOf(First, 'verb') = 'proptree') and (StrOf(First, 'class') = Qn) and (Round(NumOf(First, 'max_depth')) = DepthB) and DepthOk, string.Join(' | ', ErrLines));
+    FRec.Add(IdB7, (First <> nil) and (StrOf(First, 'verb') = 'proptree') and (StrOf(First, 'class') = QnLong) and (Round(NumOf(First, 'max_depth')) = DepthB) and DepthOk, string.Join(' | ', ErrLines));
   finally
     for var P: TJSONValue in Parsed do
       P.Free;
@@ -345,28 +372,9 @@ procedure TDLT4fs13ProptreeProgressTest.ArmF(pFx: TC4Fx; const pEng: string);
 begin
   var Copy: string:= TT4fDb.Guard(pFx.P('kill.sqlite'));
   TFile.Copy(TT3s5bLib.Path, Copy);
-  var Pipe: TT4fPipe:= TT4fPipe.Create(pEng, ['proptree', '--qname', Qn, '--depth', IntToStr(DepthF), '--refs-as-leaves', '--json', '--progress-interval', '1', '--db', Copy], pFx.Work);
-  var SawLine: Boolean:= False;
-  var WasRunning: Boolean;
-  try
-    var Sw: TDateTime:= Now;
-    var Line: string;
-    while (not Pipe.WaitExit(0)) and (MilliSecondsBetween(Now, Sw) < KillDeadlineMs) do
-    begin
-      Pipe.ReadLine(KillPollMs, Line);
-      if Pipe.StdErr.Contains('"progress"') then
-      begin
-        SawLine:= True;
-        Break;
-      end;
-    end;
-    WasRunning:= not Pipe.WaitExit(0);
-    if WasRunning then
-      Pipe.Kill;
-  finally
-    Pipe.Free;
-  end;
-  FRec.Add(IdF1, SawLine and WasRunning, 'saw=' + BoolToStr(SawLine, True) + ' running=' + BoolToStr(WasRunning, True));
+  var LiveErr: string;
+  var Live: Boolean:= LiveUntil(pFx, ['proptree', '--qname', QnLong, '--depth', IntToStr(DepthF), '--refs-as-leaves', '--json', '--progress-interval', '1', '--db', Copy], 1, LiveErr);
+  FRec.Add(IdF1, Live, 'stderr=' + LiveErr);
   var Ic: string:= '';
   try
     Ic:= TS8Sql.Scalar(Copy, 'PRAGMA integrity_check');

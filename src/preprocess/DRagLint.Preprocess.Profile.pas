@@ -341,9 +341,10 @@ function BuiltinsProfile(const APlatform: string): TDefineProfile;
 /// neither legacy file exists or defines anything.</returns>
 /// <remarks>
 /// Precedence: .dproj &gt; .cfg &gt; .dof -- the first that EXISTS decides (a .cfg without a -D line
-/// means no defines, the .dof is not consulted). Every -D line of a .cfg counts (dcc32 accumulates
-/// them); a quoted value (-D"A;B") is unquoted. Only defines are read: the .cfg switches (-$R- ...)
-/// and search paths are not. Reads two files; never raises (unreadable = absent).
+/// means no defines, the .dof is not consulted). Every -D of a .cfg counts (dcc32 accumulates
+/// them), and those of a dcc32.cfg beside the program with it. The defines of ReadLegacyOptions
+/// (DRagLint.Project.LegacyOptions), which reads the folders and the aliases too; the .cfg switches
+/// (-$R- ...) are not read. Never raises (unreadable = absent).
 /// </remarks>
 function LegacyProjectDefines(const AProgramFile: string): TArray<string>;
 
@@ -355,7 +356,8 @@ uses
   System.StrUtils,
   System.IOUtils,
   System.Math,
-  System.RegularExpressions;
+  System.RegularExpressions,
+  DRagLint.Project.LegacyOptions;
 
 // The MSBuild recursion token that terminates every DCC_Define list -- dropped
 // when splitting a DCC_Define value into concrete symbols.
@@ -958,73 +960,11 @@ begin
   Result.Switches       := CompilerDefaultSwitches;
 end;
 
-// Adds each ';'-separated symbol of AValue (quotes dropped) to AList, lowercased, once.
-procedure AddLegacyDefineList(const AValue: string; const AList: TList<string>);
-var
-  Token  : string;
-  Name   : string;
-  Ignored: string; // dl:ok local-only-out-arg@e8eb -- REVIEWED 2026-12-23 DOFDEFINES26: SplitDefineToken's value out-param; legacy defines carry names only
-begin
-  for Token in AValue.Replace('"', '').Split([';']) do
-  begin
-    SplitDefineToken(Token, Name, Ignored);
-    Name := LowerCase(Trim(Name));
-    if (Name <> '') and not AList.Contains(Name) then AList.Add(Name);
-  end;
-end;
-
-// The trimmed lines of a legacy options file, nil when it cannot be read.
-function LegacyFileLines(const APath: string): TArray<string>;
-begin
-  try
-    Result := TSourceFile.ReadAllLines(APath);
-  except
-    on Exception do Result := nil; // dl:ok catch-all-not-handled@b89c -- REVIEWED 2026-12-23 DOFDEFINES26: contract is never-raises; an unreadable .cfg / .dof is treated as absent
-  end;
-  for var K: Integer := 0 to High(Result) do Result[K] := Trim(Result[K]);
-end;
-
 function LegacyProjectDefines(const AProgramFile: string): TArray<string>;
-const
-  DOF_SECTION = '[directories]';
-  DOF_KEY     = 'conditionals=';
-  CFG_DASH    = '-D';
-  CFG_SLASH   = '/D';
-var
-  Ext    : string;
-  CfgPath: string;
-  DofPath: string;
-  Line   : string;
-  Section: string;
-  List   : TList<string>;
 begin
-  Result := nil;
-  Ext := ExtractFileExt(AProgramFile);
-  if not (SameText(Ext, '.dpr') or SameText(Ext, '.dpk')) then Exit;
-  if FileExists(ChangeFileExt(AProgramFile, '.dproj')) then Exit;
-  CfgPath := ChangeFileExt(AProgramFile, '.cfg');
-  DofPath := ChangeFileExt(AProgramFile, '.dof');
-  List := TList<string>.Create;
-  try
-    if FileExists(CfgPath) then
-    begin
-      for Line in LegacyFileLines(CfgPath) do
-        if StartsText(CFG_DASH, Line) or StartsText(CFG_SLASH, Line) then
-          AddLegacyDefineList(Copy(Line, Length(CFG_DASH) + 1, MaxInt), List);
-    end
-    else if FileExists(DofPath) then
-    begin
-      Section := '';
-      for Line in LegacyFileLines(DofPath) do
-        if Line.StartsWith('[') then Section := LowerCase(Line)
-        else if (Section = DOF_SECTION) and StartsText(DOF_KEY, Line) then
-          AddLegacyDefineList(Copy(Line, Length(DOF_KEY) + 1, MaxInt), List);
-    end;
-    Result := List.ToArray;
-  finally
-    List.Free;
-  end;
+  Result := ReadLegacyOptions(AProgramFile).Defines;
 end;
+
 function ProfileFromDproj(const ADprojPath, APlatform, AConfig: string): TDefineProfile;
 var
   Seen   : TDictionary<string, Byte>;
@@ -1075,6 +1015,9 @@ begin
       Result.Switches := Result.Switches +
         DprojEffectiveSwitches(Content, PlatformGroupSuffix(APlatform), AConfig);
     end;
+    { 2.12: a program without a .dproj hands the defines of its .cfg / .dof to every unit, as dcc32 does; nil for a .dproj }
+    for Sym in LegacyProjectDefines(ADprojPath) do
+      if Seen.TryAdd(Sym, 0) then Order.Add(Sym);
 
     Result.Defines := Order.ToArray;
   finally

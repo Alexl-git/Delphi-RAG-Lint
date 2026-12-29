@@ -48,7 +48,7 @@ begin
     var Flagged: string:= ',';
     for var M: TMatch in TRegEx.Matches(R.StdOut, 'object-leak: Object "(\w+)"', [roIgnoreCase]) do
       Flagged:= Flagged + LowerCase(M.Groups[1].Value) + ',';
-    FRec.Add('the run is store-free (the lint says no index covers the file)', C4Rx(R.Both, 'no index covers this file'), R.Both);
+    FRec.Add('the run is store-free (the lint says no index covers the file)', C4Rx(R.Both, 'checked without an index'), R.Both);
     FRec.Add('TButton.Create(Self), parented to a PANEL (the converter shape) is NOT reported', not Flagged.Contains(',b1,'), Flagged);
     FRec.Add('TButton.Create(Self), parented to Self is NOT reported', not Flagged.Contains(',b2,'), Flagged);
     FRec.Add('TTimer.Create(Application) is NOT reported', not Flagged.Contains(',t3,'), Flagged);

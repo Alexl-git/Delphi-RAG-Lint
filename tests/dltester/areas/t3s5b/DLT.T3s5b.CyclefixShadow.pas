@@ -530,7 +530,9 @@ begin
   var Bp: string:= TT3s5.Tree(FFx, 'circular-demo', 'c7-proj', True);
   var Bdb: string:= FFx.P('c7.sqlite');
   TT3s5.IndexProject(FFx, TPath.Combine(Bp, 'CircularDemo.dproj'), Bdb);
-  TFile.AppendAllText(TPath.Combine(Bp, 'CircularDemo.dproj'), 'not xml' + #13#10, TEncoding.ASCII);
+  { a step that ends the build with a text of its own: neither a dcc line nor an MSB code (since 2.12 an MSB line is named instead of the log) }
+  TFile.WriteAllText(TPath.Combine(Bp, 'CircularDemo.dproj'), TFile.ReadAllText(TPath.Combine(Bp, 'CircularDemo.dproj')).Replace('</Project>',
+    '<Target Name="Ended" BeforeTargets="Build"><Error Text="ended by the test"/></Target></Project>'));
   var R7: TScratchRun:= ScratchRun('cite', Bp, Bdb, []);
   var Cited: string:= CitedLog(R7.Msg);
   FRec.Add('c7: SANITY the baseline fails without a dcc line: exit 1, a message citing a log in the run''s _build dir',

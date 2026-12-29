@@ -235,7 +235,8 @@ begin
   Result:= nil;
   if not TFile.Exists(AFile) then
     Exit;
-  if TFile.GetSize(AFile) > MAX_CONFIG_BYTES then
+  var LSize: Int64:= TFile.GetSize(AFile);
+  if (LSize = 0) or (LSize > MAX_CONFIG_BYTES) then
     Exit;
   var LBytes: TBytes:= TSourceFile.ReadAllBytes(AFile);
   var LEnc: TEncoding:= nil;
@@ -319,8 +320,7 @@ begin
   Result:= nil;
   if not ACtx.Wants(RULE_SECRET_VALUE_IN_CONFIG) then
     Exit;
-  for var LFile: string in TSonar4Checks.ConfigFilesBeside(ACtx.FilePaths, ACtx.ProjectPath) do
-    Result:= Result + TSecretFileChecks.ScanConfigFile(LFile);
+  Result:= TSonar4Checks.ScanEach(TSonar4Checks.ConfigFilesBeside(ACtx.FilePaths, ACtx.ProjectPath), TSecretFileChecks.ScanConfigFile);
 end;
 
 end.

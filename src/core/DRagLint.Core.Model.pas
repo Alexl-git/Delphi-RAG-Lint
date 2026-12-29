@@ -17,7 +17,7 @@ const
   /// This unit is the right home because it is the one both sides already use:
   /// DRagLint.LSP.Server uses Core.Model, and CLI uses LSP.Server, so a
   /// constant here reaches both with no new dependency and no cycle.</remarks>
-  DRAGLINT_VERSION = '2.11.0';
+  DRAGLINT_VERSION = '2.12.0';
   /// <summary>The one-line product description shown by --help, --version, info
   /// and the IDE about box (owner decision 2026-12-24).</summary>
   DRAGLINT_DESCRIPTION = 'Code intelligence for Delphi: explains, checks, documents and refactors your projects.';
@@ -753,7 +753,13 @@ const
     classes with a library ancestor, library types in reads, raise, handle and casts, generic types by their number of parameters,
     escaped names, short library unit names (VCL before FMX), elements of array of const, class references of the library, constant
     tables of routines, and copies of a unit that declare nothing for the platform are passed over. }
-  DRAGLINT_RESOLVER_VERSION = '2.11.0';
+  { 2.11.0 -> 2.12.0 (2026-12-28, INT32, ONE bump for the 2.12 resolver group; the extractor stays 2.11.0, no parsed row changes):
+    LINKS312: a call of an overloaded routine is linked by the types of its arguments, in the measured order of the compiler; members
+    of types declared in generic classes, calls behind a call with overloads, names written with &, helper methods of an ancestor of a
+    library class, class methods of TObject on a class reference.
+    FORIN312: a step through a string helper of a copied library unit keeps the type arguments of its result, so a for-in over
+    `GetString(B).Split(..)` knows its element type again. }
+  DRAGLINT_RESOLVER_VERSION = '2.12.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>

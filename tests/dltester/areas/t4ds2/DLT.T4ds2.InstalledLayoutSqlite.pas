@@ -42,7 +42,7 @@ const
   ID_INFO = 'with sqlite3.dll: info reports FTS5=True';
   ID_INDEX = 'with sqlite3.dll: index exits 0';
   ID_QUERY = 'with sqlite3.dll: query finds the indexed symbol';
-  ID_C_INFO = 'CONTROL without sqlite3.dll: info reports FTS5=False';
+  ID_C_INFO = 'CONTROL without sqlite3.dll: info names the missing file';
   ID_C_INDEX = 'CONTROL without sqlite3.dll: index fails';
   PROBE_SRC = 'unit SqliteProbeUnit;'#13#10#13#10'interface'#13#10#13#10'type'#13#10'  TSqliteProbeWidget = class'#13#10'  public'#13#10'    procedure Spin;'#13#10 +
     '  end;'#13#10#13#10'implementation'#13#10#13#10'procedure TSqliteProbeWidget.Spin;'#13#10'begin'#13#10'end;'#13#10#13#10'end.'#13#10;
@@ -90,7 +90,7 @@ begin
     FRec.Add(ID_QUERY, (R.ExitCode = 0) and R.Both.Contains('TSqliteProbeWidget'), R.Both.Trim);
     var ExeWithout: string:= TPath.Combine(WithoutDir, 'drag-lint.exe');
     R:= TDLProcess.Run(ExeWithout, ['info'], WithoutDir, 120000);  // dl:ok large-magic-number@a3c3, magic-literal@a3c3 -- REVIEWED 2026-12-06 DTEST4D: expected fixture line number or literal copied from the runner check
-    FRec.Add(ID_C_INFO, R.Both.Contains('FTS5=False'), R.Both.Trim);
+    FRec.Add(ID_C_INFO, (R.ExitCode <> 0) and R.Both.Contains('sqlite3.dll is missing'), 'exit=' + IntToStr(R.ExitCode) + ' ' + R.Both.Trim);
     R:= TDLProcess.Run(ExeWithout, ['index', TPath.Combine(WithoutDir, 'src'), '--db', TPath.Combine(WithoutDir, 'probe.sqlite')], WithoutDir, 180000);  // dl:ok large-magic-number@7c43, magic-literal@7c43 -- REVIEWED 2026-12-06 DTEST4D: expected fixture line number or literal copied from the runner check
     FRec.Add(ID_C_INDEX, R.ExitCode <> 0, 'exit=' + IntToStr(R.ExitCode) + ' ' + R.Both.Trim);
   finally

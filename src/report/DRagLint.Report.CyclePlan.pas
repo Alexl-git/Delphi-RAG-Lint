@@ -1296,6 +1296,7 @@ type
       const pSlots: TArray<TObjSlot>): string;
     function TryAdd(const pSym: TSymbol; const pCut: TArray<Int64>; out pWhy: string): Boolean;
     function AddDependencies(const pItem: TMoveItem; out pWhy: string): Boolean;
+    function LeavesHiddenUse(const pItem: TMoveItem; out pWhy: string): Boolean;
     function AddCompanions(const pItem: TMoveItem; out pWhy: string): Boolean;
     procedure NotePulledBy(const pSym, pBy: TSymbol);
     procedure Rollback(pSnap: NativeInt);
@@ -1316,6 +1317,7 @@ type
     function MergedStems(const pStem: string): TArray<string>;
     function ForwardText(const pItem: TMoveItem): string;
     function MergedForwards(const pOrder: TArray<Int64>): TArray<string>;
+    function ForwardLine(const pItem: TMoveItem): Integer;
     procedure RewriteQualifiedMoved;
     function QualKey(pFid: Int64; pSect: TSect; const pStem: string): string;
     function QualifiedGlobals(const pEv: TEdgeEval): TArray<TSymbol>;
@@ -1814,7 +1816,7 @@ begin
   Result.Stop := pStop;
 end;
 
-{ The first `uses` clause of the lexer's text, read by UnitRules' ParseClause
+{ The first `uses` clause (`contains` in a package) of the lexer's text, read by UnitRules' ParseClause
   (one uses grammar); Present = False when there is none or it does not parse. }
 function ScanClause(pLex: TUsesLexer): TUsesClause;
 var
@@ -1823,7 +1825,7 @@ begin
   Result:= Default(TUsesClause);
   repeat
     T:= pLex.Next;
-  until (T.Kind = tkEof) or ((T.Kind = tkIdent) and not T.Escaped and SameText(T.Text, 'uses'));
+  until (T.Kind = tkEof) or ((T.Kind = tkIdent) and not T.Escaped and MatchText(T.Text, ['uses', 'contains']));
   if (T.Kind = tkEof) or not ParseClause(pLex, T, Result) then Result.Present:= False;
 end;
 
@@ -2575,6 +2577,10 @@ begin
       if not Users.Contains(Fid) then Users.Add(Fid);
     end;
   end;
+  { 2.12: a package lists its units as a program does; a new unit it does not list is found in no folder (F2613), or by luck (W1033) }
+  if FProjectFid = 0 then
+    for var Fid in FStore.GetUnitFileIds do
+      if (FProjectFid = 0) and SameText(ExtractFileExt(PathOf(Fid)), '.dpk') then FProjectFid:= Fid;
   if FProjectFid = 0 then Exit;
   FProjectFile:= ChangeFileExt(PathOf(FProjectFid), '.dproj');
   if not TFile.Exists(FProjectFile) then FProjectFile:= PathOf(FProjectFid);
@@ -4354,7 +4360,46 @@ begin
   end;
   FItems.Add(pSym.Id, Item);
   FOrder.Add(pSym.Id);
-  Result:= AddDependencies(Item, pWhy) and AddCompanions(Item, pWhy);
+  Result:= AddDependencies(Item, pWhy) and AddCompanions(Item, pWhy) and not LeavesHiddenUse(Item, pWhy);
+end;
+
+{ 2.12: a private member is open to its whole unit, a protected one to the unit and to descendants. Code that stays behind while the class moves
+  loses that (E2361, E2003), so the class cannot move without it. }
+function TCyclePlanner.LeavesHiddenUse(const pItem: TMoveItem; out pWhy: string): Boolean;
+
+  function StaysBehind(pLine: Integer): Boolean;
+  begin
+    for var Id in FOrder do
+    begin
+      var Other:= FItems[Id];
+      if (Other.Sym.FileId = pItem.Sym.FileId) and (Other.Kind in [mvDecl, mvWithBodies]) and InRanges(pLine, MovedRanges(Other)) then Exit(False);
+    end;
+    Result:= True;
+  end;
+
+  function InDescendant(const pFile: TPlanFile; pLine: Integer): Boolean;
+  begin
+    var Routine:= RoutineAt(pFile, pLine);
+    for var S in pFile.Syms do
+      if (Routine.Id > 0) and (S.Id = Routine.ParentId) then Exit(FStore.IsDescendantOf(S.Name, pItem.Sym.Name, S.FileId));
+    Result:= False;
+  end;
+
+begin
+  Result:= False;
+  if (pItem.Sym.Kind not in [skClass, skRecord]) or (pItem.Kind not in [mvDecl, mvWithBodies]) then Exit;
+  var F:= GetFile(pItem.Sym.FileId);
+  for var M in FStore.FindAllChildSymbols(pItem.Sym.Id) do
+  begin
+    var Vis:= VisibilityOfModifiers(M.Modifiers);
+    if not M.VisExplicit or not MatchText(Vis, ['private', 'protected']) then Continue;
+    for var R in F.Refs do
+      if (R.SymbolId = M.Id) and StaysBehind(R.StartLine) and not (SameText(Vis, 'protected') and InDescendant(F, R.StartLine)) then
+      begin
+        pWhy:= Format('its %s member `%s` is used at line %d by code that stays in the unit', [LowerCase(Vis), M.Name, R.StartLine]);
+        Exit(True);
+      end;
+  end;
 end;
 
 function TCyclePlanner.AddDependencies(const pItem: TMoveItem; out pWhy: string): Boolean;
@@ -4683,6 +4728,19 @@ begin
   end;
 end;
 
+{ 2.12: the line that declares the class or interface forward (`TX = class;`) in its unit; 0 when there is none. It goes with the declaration:
+  left behind it is a type never completed (E2086), and lost it leaves a declaration that names the type before its place (E2003). }
+function TCyclePlanner.ForwardLine(const pItem: TMoveItem): Integer;
+begin
+  Result:= 0;
+  if (pItem.Sym.Kind not in [skClass, skInterface]) or (pItem.Kind = mvBase) then Exit;
+  var F:= GetFile(pItem.Sym.FileId);
+  for var S in F.Syms do
+    if (S.Kind = pItem.Sym.Kind) and SameText(S.Name, pItem.Sym.Name) and (S.StartLine < pItem.Decl.First) and
+      TNameRegEx.IsMatch(CodePart(LineAt(F.Lines, S.StartLine)), '^\s*' + S.Name + '\s*=\s*(class|interface|dispinterface)\s*;\s*$', [roIgnoreCase]) then
+      Exit(S.StartLine);
+end;
+
 function TCyclePlanner.QualKey(pFid: Int64; pSect: TSect; const pStem: string): string;
 begin
   Result:= SectKey(pFid, pSect) + '>' + pStem;
@@ -4836,6 +4894,8 @@ begin
     if Item.Kind <> mvBase then
     begin
       for var R in MovedRanges(Item) do MarkDeleted(Fid, R);
+      var Ahead:= ForwardLine(Item);
+      if Ahead > 0 then MarkDeleted(Fid, OneRange(Ahead, Ahead));
       if Item.SameLine then
       begin
         { W6 C6: the keyword line stays (DeleteEmptyHeaders drops it with an emptied block) }
@@ -5568,7 +5628,7 @@ begin
     TUsesLexer tokens (ClauseEdit), never a whole-clause rewrite: comments
     survive, a directive the edit would touch refuses the cycle }
   UsesLine:= Entries[0].StartLine;
-  while (UsesLine > 1) and not TNameRegEx.IsMatch(CodePart(LineAt(pF.Lines, UsesLine)), '\buses\b', [roIgnoreCase]) do
+  while (UsesLine > 1) and not TNameRegEx.IsMatch(CodePart(LineAt(pF.Lines, UsesLine)), '\b(uses|contains)\b', [roIgnoreCase]) do
     Dec(UsesLine);
   { lane 149 CYB: the stems the other section gains -- a removed guarded entry among them is a move }
   var Moved: TArray<string>:= nil;
@@ -5597,7 +5657,7 @@ begin
   var Entries:= SectionEntries(pF, pSect);
   if Length(Entries) = 0 then Exit;
   var UsesLine:= Entries[0].StartLine;
-  while (UsesLine > 1) and not TNameRegEx.IsMatch(CodePart(LineAt(pF.Lines, UsesLine)), '\buses\b', [roIgnoreCase]) do
+  while (UsesLine > 1) and not TNameRegEx.IsMatch(CodePart(LineAt(pF.Lines, UsesLine)), '\b(uses|contains)\b', [roIgnoreCase]) do
     Dec(UsesLine);
   Lex:= TUsesLexer.Create(string.Join(CClauseBreak, Copy(pF.Lines, UsesLine - 1, MaxInt)));
   try
@@ -6386,6 +6446,55 @@ begin
   end;
 end;
 
+{ 2.12: the switches that say what a type declaration MEANS: whether its enumeration elements need the type name, whether it has RTTI, the size
+  of an enumeration, the alignment of a record. A declaration that moves takes them along. }
+type
+  TDeclSwitch = (dsScopedEnums, dsTypeInfo, dsEnumSize, dsAlign);
+  TDeclSwitches = array[TDeclSwitch] of string;
+
+const
+  CDeclSwitchOff: TDeclSwitches = ('{$SCOPEDENUMS OFF}', '{$M-}', '{$Z1}', '{$A8}');
+  CDeclSwitchRx: TDeclSwitches = ('^SCOPEDENUMS\s+(ON|OFF)$', '^(M[+-]|TYPEINFO\s+(ON|OFF))$', '^(Z[+\-124]|MINENUMSIZE\s+\d+)$',
+    '^(A[+\-\d]+|ALIGN\s+\w+)$');
+
+{ The switches in force before line pLine, each as the unit writes it; the default where the unit says nothing. One set inside a conditional region
+  that is closed again before pLine is not counted: whether it holds is not known. }
+function DeclSwitchesAt(const pLines: TArray<string>; pLine: Integer): TDeclSwitches;
+var
+  Outer: TStack<TDeclSwitches>;
+begin
+  Result:= CDeclSwitchOff;
+  Outer := TStack<TDeclSwitches>.Create;
+  try
+    for var I:= 1 to pLine - 1 do
+    begin
+      if not pLines[I - 1].Contains('$') then Continue;
+      for var M in TNameRegEx.Matches(pLines[I - 1], '(?:\{|\(\*)\$(.*?)(?:\}|\*\))') do
+      begin
+        var Text:= Trim(M.Groups[1].Value);
+        if TNameRegEx.IsMatch(Text, '^IF(?!END)', [roIgnoreCase]) then Outer.Push(Result)
+        else if TNameRegEx.IsMatch(Text, '^(ENDIF|IFEND)', [roIgnoreCase]) then
+        begin
+          if Outer.Count > 0 then Result:= Outer.Pop;
+        end
+        else
+          for var S:= Low(TDeclSwitch) to High(TDeclSwitch) do
+            if TNameRegEx.IsMatch(Text, CDeclSwitchRx[S], [roIgnoreCase]) then Result[S]:= M.Value;
+      end;
+    end;
+  finally
+    Outer.Free;
+  end;
+end;
+
+{ The lines that turn the switches pNow into pWant; pNow is then pWant. }
+procedure AddSwitchLines(pLines: TList<string>; var pNow: TDeclSwitches; const pWant: TDeclSwitches);
+begin
+  for var S:= Low(TDeclSwitch) to High(TDeclSwitch) do
+    if not SameText(pNow[S], pWant[S]) then pLines.Add(pWant[S]);
+  pNow:= pWant;
+end;
+
 { The interface text of everything that moves out of pStem, each item led by a
   blank line and, when it changes, its block keyword; pBodies receives the
   method-body ranges of the items that move with their bodies. }
@@ -6426,12 +6535,22 @@ begin
           Result:= pLeft.Decl.First - pRight.Decl.First;
         end));
     end;
+    var Before:= 0;
+    var Switches:= CDeclSwitchOff;
     for var Item in Items do
     begin
       var KW:= if Item.Kind = mvBase then 'type' else Item.Keyword;
       L.Add('');
       if not SameText(KW, Keyword) then L.Add(KW);
       Keyword:= KW;
+      if Item.Kind <> mvBase then AddSwitchLines(L, Switches, DeclSwitchesAt(GetFile(Item.Sym.FileId).Lines, Item.Decl.First));
+      { source order keeps a forward declaration in the block of its type; one right before its type is not needed }
+      if Length(Merged) = 0 then
+      begin
+        for var Later in Items do
+          if (Later.Decl.First > Item.Decl.First) and (ForwardLine(Later) > Before) and (ForwardLine(Later) < Item.Decl.First) then L.Add(ForwardText(Later));
+        Before:= Item.Decl.First;
+      end;
       if Item.Kind = mvBase then
       begin
         L.AddRange(BaseClassText(Item));
@@ -6456,6 +6575,7 @@ begin
       else L.AddRange(SliceLines(GetFile(Item.Sym.FileId).Lines, Item.Decl));
       if Item.Kind = mvWithBodies then pBodies.AddRange(Item.Bodies);
     end;
+    AddSwitchLines(L, Switches, CDeclSwitchOff);
     if IsInversionStem(pStem) then L.AddRange(InversionDeclLines(pStem));
     Result:= L.ToArray;
   finally

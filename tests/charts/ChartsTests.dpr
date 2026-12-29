@@ -190,6 +190,7 @@ uses
   DRagLint.Core.OutputEncoding in '..\..\src\core\DRagLint.Core.OutputEncoding.pas',
   DRagLint.Core.StudioEnv in '..\..\src\core\DRagLint.Core.StudioEnv.pas',
   DRagLint.Core.TextBlocks in '..\..\src\core\DRagLint.Core.TextBlocks.pas',
+  DRagLint.Core.CodeTokens in '..\..\src\core\DRagLint.Core.CodeTokens.pas',
   DRagLint.Core.Versions in '..\..\src\core\DRagLint.Core.Versions.pas',
   DRagLint.Project.Coherence in '..\..\src\core\DRagLint.Project.Coherence.pas',
   DRagLint.Project.Members in '..\..\src\core\DRagLint.Project.Members.pas',
@@ -255,6 +256,7 @@ uses
   DRagLint.Preprocess.Expr in '..\..\src\preprocess\DRagLint.Preprocess.Expr.pas',
   DRagLint.Preprocess.Lexer in '..\..\src\preprocess\DRagLint.Preprocess.Lexer.pas',
   DRagLint.Preprocess in '..\..\src\preprocess\DRagLint.Preprocess.pas',
+  DRagLint.Project.LegacyOptions in '..\..\src\project\DRagLint.Project.LegacyOptions.pas',
   DRagLint.Preprocess.Profile in '..\..\src\preprocess\DRagLint.Preprocess.Profile.pas',
   DRagLint.Preprocess.Tolerance in '..\..\src\preprocess\DRagLint.Preprocess.Tolerance.pas',
   DRagLint.Preprocess.Types in '..\..\src\preprocess\DRagLint.Preprocess.Types.pas',
@@ -271,10 +273,12 @@ uses
   DRagLint.Query.Metrics in '..\..\src\query\DRagLint.Query.Metrics.pas',
   DRagLint.Query.Vcs in '..\..\src\query\DRagLint.Query.Vcs.pas',
   DRagLint.Refactor.CompileGate in '..\..\src\refactor\DRagLint.Refactor.CompileGate.pas',
+  DRagLint.Refactor.BuildOutputs in '..\..\src\refactor\DRagLint.Refactor.BuildOutputs.pas',
   DRagLint.Refactor.DocStub in '..\..\src\refactor\DRagLint.Refactor.DocStub.pas',
   DRagLint.Refactor.GateBaselineCache in '..\..\src\refactor\DRagLint.Refactor.GateBaselineCache.pas',
   DRagLint.Refactor.MultiProjectRename in '..\..\src\refactor\DRagLint.Refactor.MultiProjectRename.pas',
   DRagLint.Refactor.NamingFix in '..\..\src\refactor\DRagLint.Refactor.NamingFix.pas',
+  DRagLint.Refactor.LocalScope in '..\..\src\refactor\DRagLint.Refactor.LocalScope.pas',
   DRagLint.Refactor.DocParamName in '..\..\src\refactor\DRagLint.Refactor.DocParamName.pas',
   DRagLint.Refactor.Rename in '..\..\src\refactor\DRagLint.Refactor.Rename.pas',
   DRagLint.Refactor.RenameProof in '..\..\src\refactor\DRagLint.Refactor.RenameProof.pas',
@@ -338,6 +342,7 @@ uses
   DRagLint.Index.IndexFacts in '..\..\src\index\DRagLint.Index.IndexFacts.pas',
   DRagLint.Lint.OutArgument in '..\..\src\lint\DRagLint.Lint.OutArgument.pas',
   DRagLint.V156.OOB1.Support in '..\..\src\lint\v156\DRagLint.V156.OOB1.Support.pas',
+  DRagLint.V312.KeepsAlive in '..\..\src\lint\v312\DRagLint.V312.KeepsAlive.pas',
   DRagLint.Project.CondSeed in '..\..\src\project\DRagLint.Project.CondSeed.pas',
   DRagLint.Project.CondSelect in '..\..\src\project\DRagLint.Project.CondSelect.pas',
   DRagLint.Query.VcsLines in '..\..\src\query\DRagLint.Query.VcsLines.pas',
@@ -355,7 +360,11 @@ uses
   DRagLint.Refactor.UnitDirectives in '..\..\src\refactor\DRagLint.Refactor.UnitDirectives.pas',
   DRagLint.Diagnostics.OncePerCause in '..\..\src\diagnostics\DRagLint.Diagnostics.OncePerCause.pas',
   DRagLint.Lint.DeclBody in '..\..\src\lint\DRagLint.Lint.DeclBody.pas',
-  DRagLint.Lint.DirectiveNames in '..\..\src\lint\DRagLint.Lint.DirectiveNames.pas';
+  DRagLint.Lint.DirectiveNames in '..\..\src\lint\DRagLint.Lint.DirectiveNames.pas',
+  DRagLint.Index.OverloadChoice in '..\..\src\index\DRagLint.Index.OverloadChoice.pas',
+  DRagLint.V312.HeldInterfaces in '..\..\src\lint\v312\DRagLint.V312.HeldInterfaces.pas',
+  DRagLint.V312.StyleProof in '..\..\src\lint\v312\DRagLint.V312.StyleProof.pas',
+  DRagLint.V312.SwapBranches in '..\..\src\lint\v312\DRagLint.V312.SwapBranches.pas';
 
 const
   EXIT_FAILED = 1;

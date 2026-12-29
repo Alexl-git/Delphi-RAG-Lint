@@ -75,6 +75,9 @@ uses
   ;
 
 const
+  /// <summary>How the engine begins its one line on stderr when it cannot work at all: a DLL of its folder is missing or damaged
+  /// (DRagLint.Core.EngineDlls, exit code 10). The plugin looks for it and shows the rest to the user.</summary>
+  ENGINE_CANNOT_WORK      = 'ERROR: drag-lint cannot work: ';
   /// <summary>Leaf prefix of every control pipe: <c>\\.\pipe\drag-lint-ctl-&lt;sid&gt;-s&lt;session&gt;-p&lt;pid&gt;</c>.</summary>
   CONTROL_PIPE_PREFIX     = 'drag-lint-ctl-';
   CONTROL_MSG_STATUS      = 'status';
@@ -715,6 +718,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function StandDownRequested: Boolean;
+      /// <summary>Whether the request was taken, by whoever asked StandDownRequested; changes nothing.</summary>
+      /// <returns>True once the host is committed to exiting.</returns>
+      function WasTaken: Boolean;
       /// <summary>Host hook: the host is about to block in its stdin read.</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -813,6 +819,10 @@ const
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BatchChannelOpen(const ACommand: string; const ADbs: TArray<string>; const AVersion, AExtractor: string; ASilent: Boolean = False): Boolean;
+
+/// <summary>The channel BatchChannelOpen opened, for a step of the run that waits on it by itself (a gated build).</summary>
+/// <returns>nil when none is open. The batch run owns it: do not free it.</returns>
+function BatchChannel: TControlChannel;
 
 /// <summary>True once a maintenance stand-down request has been taken by this batch run.</summary>
 /// <returns>True when the run must stop at its next safe point; sticky once true.</returns>
@@ -1016,10 +1026,15 @@ begin
   FreeAndNil(GBatchChannel);
 end;
 
+function BatchChannel: TControlChannel;
+begin
+  Result:= GBatchChannel;
+end;
+
 function BatchStandDownTaken: Boolean;
 begin
   if GBatchChannel = nil then Exit(False);
-  if not GBatchTaken then GBatchTaken:= GBatchChannel.StandDownRequested;
+  if not GBatchTaken then GBatchTaken:= GBatchChannel.StandDownRequested or GBatchChannel.WasTaken;
   Result:= GBatchTaken;
 end;
 
@@ -1040,7 +1055,7 @@ end;
 procedure BatchChannelClose;
 begin
   if GBatchChannel = nil then Exit;
-  if GBatchTaken then GBatchChannel.StandDownComplete;
+  if GBatchTaken or GBatchChannel.WasTaken then GBatchChannel.StandDownComplete;
   FreeAndNil(GBatchChannel);
 end;
 
@@ -1314,6 +1329,8 @@ begin
 end;
 
 function SnapshotWritingBeats(const ADbPath: string; AConnectTimeoutMs: Integer): TArray<TWritingBeat>;
+const
+  REPLY_MS = 1000; { an engine that stands still takes the request and never answers: without a limit its silence would hold the caller too }
 var
   Mine : string         ;
   OwnLeaf: string         ;
@@ -1346,7 +1363,7 @@ begin
     for Leaf in Leafs do
     begin
       if not ControlRequest(PIPE_PREFIX_FULL + Leaf, CONTROL_MSG_STATUS + #9 + CONTROL_STATUS_ARG_BEAT + #9 +
-        CONTROL_STATUS_ARG_WRITING, AConnectTimeoutMs, Reply, Err) then Continue;
+        CONTROL_STATUS_ARG_WRITING, AConnectTimeoutMs, Reply, Err, REPLY_MS) then Continue;
       if not ReplyWrites(Reply, Key) then Continue;
       W:= Default(TWritingBeat);
       if not ParseBeatReply(Reply, W.Beat) then Continue;
@@ -1792,6 +1809,11 @@ end;
 function TControlChannel.StandDownRequested: Boolean;
 begin
   Result:= InterlockedCompareExchange(FState, ST_TAKEN, ST_REQUESTED) = ST_REQUESTED;
+end;
+
+function TControlChannel.WasTaken: Boolean;
+begin
+  Result:= InterlockedCompareExchange(FState, ST_TAKEN, ST_TAKEN) = ST_TAKEN;
 end;
 
 procedure TControlChannel.EnterRead;

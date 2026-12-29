@@ -13,7 +13,7 @@ It needs no index. It reads the files and changes nothing.
 
 ```
 drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places]
-                      [--json | --html] [--output <file>]
+                      [--json | --html] [--output <file>] [--allowed-fonts <file>]
 ```
 
 | Flag | Meaning |
@@ -24,6 +24,7 @@ drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--pla
 | `--json` | everything as JSON, schema `font-report/1` |
 | `--html` | everything as one page |
 | `--output <file>` | write to a file instead of the screen |
+| `--allowed-fonts <file>` | also write the fonts that do not come with every Windows, once, as the setting `allowed_fonts`; a file that is there is not changed |
 
 For a page you can click through:
 
@@ -94,6 +95,19 @@ To replace a font in the whole project, use [font-replace](font-replace).
 The sizes are points at the `PixelsPerInch` of the form, 96 when the form does not say. `-` or "not set here"
 means the place gives only the name. A size such as `13 px` is a positive `Font.Height`, which includes the
 gap between lines.
+
+## How large the letters are
+
+Since 2.12. For each font and size in points the report gives the height of the small letters in pixels on a screen of 100, 125, 150 and 200 %. On the page, under **Sizes**, stand also the height of the
+capitals, the width of a stroke and the height of a line, and each font and size is drawn as Windows draws it, with Tahoma 8 below it. A font with lower letters than Tahoma 8 gets the size
+that reaches it and the Form Check command that shows what then no longer fits. The JSON (`letters`) adds the inner leading, the width of a sample text and the height up to which the font asks for no smoothing.
+
+A font that is not on this PC is not drawn: Windows would draw another one. Its numbers come from a table when it is a usual font. The limit and its sources: [Fonts too small to read](font-sizes).
+
+## Fonts your colleagues need
+
+The fonts that do not come with every Windows, with the units that use them and whether they are installed here. A developer without one of them sees and saves the forms with another font.
+`--allowed-fonts drag-lint-lint.json` makes the list a setting; see [font-rules](font-rules). The report names fonts and copies none: how a font may be passed on is in its licence.
 
 ## What it does not read
 

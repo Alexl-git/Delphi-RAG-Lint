@@ -33,7 +33,8 @@ function IsRepoSchemaSub(const pSub: string): Boolean;
 /// checks, so it is how a vanished row is deleted). A connection string's password never reaches the output, not even
 /// inside a driver error message. seed-fb on a missing repository creates it, but only when a write is requested.
 /// 2.6: the none records of a --ddl script (an INSERT whose key is 0 or 'N/A') are printed, and kept with --apply; a saved
-/// record the script does not have stays.
+/// record the script does not have stays. 2.12: refresh-schema also says per column what changed, with the types as SQL writes them
+/// (ColumnChangeLines); with --json on stderr, like the warnings.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
 /// <para>Calls: DRagLint.CLI.RepoSchema.CommandLineFlag, DRagLint.CLI.RepoSchema.CommandLineValue, DRagLint.CLI.RepoSchema.CommandLineValues, DRagLint.CLI.RepoSchema.ReadModel, DRagLint.CLI.RepoSchema.ScrubSecrets, DRagLint.CLI.RepoSchema.SyncOnRepo, Writeln</para>
@@ -61,6 +62,7 @@ uses
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.ChangeSet,
+  DRagLint.FieldRepo.ColumnChanges,
   DRagLint.FieldRepo.SchemaSeed,
   DRagLint.FieldRepo.FbSchemaRead,
   DRagLint.FieldRepo.FbDdl,
@@ -259,6 +261,11 @@ begin
     else
       for VLine in RenderChangeSetText(VSet) do
         Writeln(VLine);
+    if pWrite then
+      VChosen := ChosenChanges(VSet, pSelectFile);
+    if VMode = ssmRefresh then
+      for VLine in ColumnChangeLines(VRepo, pModel, VSet.Changes, pWrite, VChosen) do
+        Say(pJson, VLine);
     for VLine in pExtras.Warnings + VWarn do
       Say(pJson, 'warning: ' + VLine);
     for var VNone: TNoneRecord in pExtras.NoneRecords do
@@ -268,7 +275,6 @@ begin
       Say(pJson, 'dry run: nothing written (add --apply, or --select <file>, to write)');
       Exit(EXIT_OK);
     end;
-    VChosen := ChosenChanges(VSet, pSelectFile);
     VRes := ApplySchemaChanges(VRepo, pModel, VMode, VChosen, TTimeZone.Local.ToUniversalTime(Now));
     if (VMode = ssmSeed) and (pModel.Source = 'live') then
       SetRepoMeta(VRepo, 'source_database', pModel.Database);

@@ -62,7 +62,7 @@ procedure TDLFixUnusedLocalTest.SetupFixture;
 begin
   FWork:= TDLWorkDir.New('fixunusedlocal');
   var Target: string:= TDLWorkDir.CopyInto(TFX.Fixture('tests\autofix\fixtures\unused_local_shapes.pas'), FWork);
-  TDLEngine.Run(['lint', '--file', Target, '--fix', '--fix-rule', 'unused-local', '--apply'], FWork);
+  TDLEngine.Run(['lint', '--file', Target, '--fix', '--fix-rule', 'unused-local', '--apply', '--no-compile-gate'], FWork);
   FGot:= TFile.ReadAllText(Target).Replace(#13#10, #10);
   FWant:= TFile.ReadAllText(TFX.Fixture('tests\autofix\fixtures\unused_local_shapes.expected')).Replace(#13#10, #10);
 end;

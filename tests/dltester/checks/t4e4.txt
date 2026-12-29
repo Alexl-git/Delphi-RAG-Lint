@@ -381,6 +381,7 @@ TDLT4e4LintTreeCompileProbeTest.T2CompileFindingAnchor
 	.normal build stages dl-console.exe + the json
 	.pack REQUIRES console-commands.json in the zip
 	.pack REQUIRES dl-console.exe in the finished zip
+	.pack REQUIRES the method formatter with its licence and source in the zip
 	.pack builds the console Release
 	.pack copies console-commands.json into the zip
 	.pack copies dl-console.exe into the zip
@@ -436,6 +437,7 @@ TDLT4e4LintTreeCompileProbeTest.T2CompileFindingAnchor
 	.the module layout pins paradox to modules\x86 as x86 and the others as x64
 	.the pack reads the engine (64-bit) and the Paradox module (32-bit) bitness from the finished zip
 	.the pack script runs the gate, which is where featuregen is called
+	.the setup carries the method formatter with its licences and source
 	.the setup folder is checked with the layout and ships modules\* with its subfolders
 	.the staging script lists the console files
 	.the starter rule books are copied

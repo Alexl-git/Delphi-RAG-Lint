@@ -93,6 +93,18 @@ function FontUnder(const pObj: TVisualObject; const pPrefix: string; pPixelsPerI
 /// <remarks>Thread-safe.</remarks>
 function LineHeightOf(const pObj: TVisualObject; pPixelsPerInch: Integer; out pWhy: string): Integer;
 
+/// <summary>In how many rows a TPageControl with MultiLine = True puts its tabs.</summary>
+/// <param name="pPages">The page control.</param>
+/// <param name="pTabs">Its pages with a tab, in their order.</param>
+/// <param name="pPixelsPerInch">Of the form.</param>
+/// <param name="pRoom">The width of the control, the height when the tabs stand at a side.</param>
+/// <param name="pAtSide">Do they stand at the left or right?</param>
+/// <param name="pWhy">Why it is not known, else ''.</param>
+/// <returns>0 = not known.</returns>
+/// <remarks>Measured on 384 page controls in four fonts and three sizes on Windows 11, with and without a theme: every one of 312 with tabs at the top or bottom has
+/// this number of rows. The turned letters at a side are up to 7 pixels wider or narrower, so there a break that depends on them is not known.</remarks>
+function TabRowsOf(const pPages: TVisualObject; const pTabs: TArray<TVisualObject>; pPixelsPerInch, pRoom: Integer; pAtSide: Boolean; out pWhy: string): Integer;
+
 /// <summary>Measures and places the text of a label, static text, button, check box, radio button or group box.</summary>
 /// <param name="pMeter">Measures the text.</param>
 /// <param name="pObj">The object, after TVisualForm.Calculate.</param>
@@ -121,6 +133,8 @@ const
   COMPILER_DELPHI_13 = 37;
   DEFAULT_PPI = 96;
   CHECK_BOX = 13;
+  { a frame of 1 pixel and 4 beside the text }
+  BANNER_EDGE = 5;
   CHECK_GAP = 3;
   BUTTON_WRAP = 2;  // measured on 270 captions: with a theme a TButton breaks its lines 2 pixels before its margins; 4 without
   STATIC_TEXT_BORDERS = 4;  // TCustomStaticText.AdjustBounds: 4 * SM_CXBORDER
@@ -240,6 +254,79 @@ begin
     pWhy:= Font.Font.Name + ' is not installed here';
 end;
 
+type
+  { how Windows sets the tabs of one style }
+  TTabSetting = record
+    { between two tabs, and what the row keeps free at its end }
+    Gap, Edge: Integer;
+  end;
+
+{ The rows that tabs of these widths take. }
+function RowsFor(const pWidths: TArray<Integer>; pRoom: Integer; const pSetting: TTabSetting): Integer;
+begin
+  Result:= 1;
+  var At:= 0;
+  for var Width in pWidths do
+  begin
+    if (At > 0) and (At + Width > pRoom - pSetting.Edge) then
+    begin
+      Inc(Result);
+      At:= 0;
+    end;
+    Inc(At, Width + pSetting.Gap);
+  end;
+end;
+
+function TabRowsOf(const pPages: TVisualObject; const pTabs: TArray<TVisualObject>; pPixelsPerInch, pRoom: Integer; pAtSide: Boolean; out pWhy: string): Integer;
+const
+  AROUND = 12;        { the room beside the text }
+  LEAST_LETTERS = 6;  { a tab is never narrower than so many average letters }
+  AROUND_PICTURE = 6;
+  PICTURE_WIDTH = 16; { TCustomImageList omits it }
+  TURNED_LESS = 4;
+  TURNED_MORE = 3;
+  TABS: TTabSetting = (Gap: 0; Edge: 5);
+  BUTTONS: TTabSetting = (Gap: 3; Edge: 3);
+  FLAT_BUTTONS: TTabSetting = (Gap: 8; Edge: 7);
+begin
+  pWhy:= '';
+  if Length(pTabs) < 2 then
+    Exit(1);
+  var Font:= EffectiveFont(pPages, pPixelsPerInch, DefaultFormFont(0));
+  pWhy:= Font.Why;
+  if not Font.Known then
+    Exit(0);
+  var Given:= StrToIntDef(pPages.Text('TabWidth'), 0);
+  var HasPictures: Boolean:= pPages.Text('Images') <> '';
+  if pAtSide and HasPictures then
+  begin
+    pWhy:= Format('the pictures of the tabs of %s have a size that is not known', [pPages.ObjName]);
+    Exit(0);
+  end;
+  var Least, Most: TArray<Integer>;
+  for var Tab in pTabs do
+  begin
+    var Size:= SharedMeter.Measure(Font.Font, Tab.Text('Caption'), TVisualTextStyle.Plain);
+    if not Size.Measured then
+    begin
+      pWhy:= Font.Font.Name + ' is not installed here';
+      Exit(0);
+    end;
+    var Text: Integer:= if Tab.Text('Caption') = '' then 0 else Size.Width;
+    var Picture: Integer:= if HasPictures and (Tab.Text('ImageIndex') <> '-1') then PICTURE_WIDTH + AROUND_PICTURE else 0;
+    var Width:= if Given > 0 then Given else Max(LEAST_LETTERS * Size.AverageWidth, Text + Picture) + AROUND;
+    Least:= Least + [Width - if pAtSide then TURNED_LESS else 0];
+    Most:= Most + [Width + if pAtSide then TURNED_MORE else 0];
+  end;
+  var Setting:= if SameText(pPages.Text('Style'), 'tsButtons') then BUTTONS else if SameText(pPages.Text('Style'), 'tsFlatButtons') then FLAT_BUTTONS else TABS;
+  Result:= RowsFor(Least, pRoom, Setting);
+  if RowsFor(Most, pRoom, Setting) <> Result then
+  begin
+    pWhy:= Format('the tabs of %s can stand in more than one row', [pPages.ObjName]);
+    Result:= 0;
+  end;
+end;
+
 { ---------- place ---------- }
 
 function AlignmentOf(const pObj: TVisualObject): TAlignment;
@@ -281,6 +368,12 @@ begin
   Result:= pObj.Facts.TextPadding;
   if (pObj.Facts.Role = vrCheck) and SameText(pObj.Text('Alignment'), 'taLeftJustify') then
     Result:= TRect.Create(Max(0, Result.Left - CHECK_BOX - CHECK_GAP), Result.Top, CHECK_BOX, Result.Bottom);
+  { the group boxes of Raize; the styles gsStandard and gsFlat keep the padding of the class }
+  if pObj.Facts.Role = vrGroup then
+    case IndexText(pObj.Text('GroupStyle'), ['gsTopLine', 'gsUnderline', 'gsBanner']) of
+      0, 1: Result.Left:= 0;
+      2: Result:= TRect.Create(BANNER_EDGE, Result.Top, BANNER_EDGE, Result.Bottom);
+    end;
 end;
 
 { The size an AutoSize control takes; the right edge stays when the text is set to the right. }
@@ -327,7 +420,7 @@ begin
   Result:= '';
   if pObj.Facts.Role not in [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup] then
     Result:= 'the text of ' + pObj.ClsName + ' is not looked at'
-  else if not pGuess and IsPlaceholderCaption(pObj.Text('Caption'), pObj.ObjName, pObj.ClsName) then
+  else if not pGuess and not pObj.CaptionStays and IsPlaceholderCaption(pObj.Text('Caption'), pObj.ObjName, pObj.ClsName) then
     Result:= 'the caption is a place holder, the text at run time is not known'
   else if not pObj.Facts.TextPaddingKnown and not (pGuess and (pObj.Facts.Role = vrLabel)) then
     Result:= 'the distance between border and text of ' + pObj.ClsName + ' is not known'

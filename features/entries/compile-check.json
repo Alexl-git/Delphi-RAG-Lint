@@ -21,6 +21,11 @@
       "usage": "drag-lint compile-check <target.dproj|.pas> [--project <X.dproj>] [--db PATH] [--format json|text] (no --db: caches only into the project's unique manifest owner, else reports uncached; no index is required, the compile and report still run; exit 1 iff an Error finding)",
       "flags": [
         {
+          "name": "--qname",
+          "arg": "<path>",
+          "summary": "the file, when no path is given as the first argument."
+        },
+        {
           "name": "--project",
           "arg": "<X.dproj>",
           "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."

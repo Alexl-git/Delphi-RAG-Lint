@@ -43,10 +43,13 @@ type
 
   /// <summary>The routine the dialog opens on.</summary>
   TCsRoutine = record
-    /// <summary>The --name value: the qualified name, with /N when the name is overloaded.</summary>
+    /// <summary>The --name value: the qualified name, with /N when the name is overloaded, or with the types when two overloads have the same
+    /// number of parameters.</summary>
     Target: string;
     /// <summary>The current parameters, in order.</summary>
     Params: TArray<TSigParam>;
+    /// <summary>What the user should know about the choice; '' = nothing.</summary>
+    Notice: string;
   end;
 
   /// <summary>The operation the grid describes.</summary>
@@ -69,8 +72,9 @@ function ParamsToRows(const pParams: TArray<TSigParam>): string;  // dl:ok unuse
 /// <param name="pLine">The caret's 1-based line (0 = unknown).</param>
 /// <param name="pRoutine">The routine; valid only when the result is ''.</param>
 /// <returns>'' on success; else why there is no routine (none found, not a routine, no JSON).</returns>
-/// <remarks>Several routines of one name (overloads): the one whose declaration holds the caret, else the first; its
-/// Target then ends in /N, N = its parameter count, as the verb asks.</remarks>
+/// <remarks>Several routines of one name (overloads): the one whose declaration or body holds the caret, else the first, and Notice says
+/// so. Its Target then ends in /N, N = its parameter count; when another routine of that qualified name has the same count, in its
+/// parameter types: Run(Integer, string).</remarks>
 function PickRoutine(const pJson, pFile: string; pLine: Integer; out pRoutine: TCsRoutine): string;
 
 /// <summary>Which single operation the grid rows describe against the starting parameters.</summary>
@@ -88,6 +92,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.Math,
   System.Classes,
   System.StrUtils,
   System.Generics.Collections,
@@ -185,6 +190,18 @@ begin
   for var P in pParams do Result:= Result + (if Result = '' then '' else ROW_SEP) + P.Decl + CELL_SEP;
 end;
 
+{ The types of the parameters as change-signature takes them: `Integer, string`. }
+function TypesOfParams(const pParams: TArray<TSigParam>): string;
+begin
+  var Types: TArray<string>:= nil;
+  for var P in pParams do
+  begin
+    var Colon:= Pos(':', P.Decl);
+    Types:= Types + [if Colon = 0 then '' else Trim(SplitTop(Copy(P.Decl, Colon + 1, MaxInt), '=')[0])];
+  end;
+  Result:= string.Join(', ', Types);
+end;
+
 function PickRoutine(const pJson, pFile: string; pLine: Integer; out pRoutine: TCsRoutine): string;
 begin
   pRoutine:= Default(TCsRoutine);
@@ -200,12 +217,25 @@ begin
           Found.Add(TJSONObject(Item));
       if Found.Count = 0 then Exit('the name at the caret is not a procedure, function or method');
       var Pick:= Found[0];
+      var AtCaret:= False;
       for var O in Found do
         if (pLine > 0) and SameText(O.GetValue<string>('file', ''), pFile)
-          and (pLine >= O.GetValue<Integer>('start_line', 0)) and (pLine <= O.GetValue<Integer>('end_line', 0)) then Pick:= O;
+          and (InRange(pLine, O.GetValue<Integer>('start_line', 0), O.GetValue<Integer>('end_line', 0))
+          or InRange(pLine, O.GetValue<Integer>('impl_start_line', 0), O.GetValue<Integer>('impl_end_line', 0))) then
+        begin
+          Pick:= O;
+          AtCaret:= True;
+        end;
       pRoutine.Params:= ParseSignatureParams(Pick.GetValue<string>('signature', ''));
       pRoutine.Target:= Pick.GetValue<string>('qualified_name', '');
-      if Found.Count > 1 then pRoutine.Target:= pRoutine.Target + '/' + IntToStr(Length(pRoutine.Params));
+      var SameCount:= 0;
+      for var O in Found do
+        if SameText(O.GetValue<string>('qualified_name', ''), pRoutine.Target)
+          and (Length(ParseSignatureParams(O.GetValue<string>('signature', ''))) = Length(pRoutine.Params)) then Inc(SameCount);
+      if SameCount > 1 then pRoutine.Target:= pRoutine.Target + '(' + TypesOfParams(pRoutine.Params) + ')'
+      else if Found.Count > 1 then pRoutine.Target:= pRoutine.Target + '/' + IntToStr(Length(pRoutine.Params));
+      if (Found.Count > 1) and not AtCaret then
+        pRoutine.Notice:= Format('%d routines have this name and the caret is in none of them; the first one is shown. For another one put the caret in its declaration or body.', [Found.Count]);
       Result:= '';
     finally
       Found.Free;
@@ -388,6 +418,7 @@ end;
 
 procedure FillChangeSignatureSpec(var pSpec: TRefactorDialogSpec; const pRoutine: TCsRoutine);
 begin
+  if pRoutine.Notice <> '' then pSpec.Notice:= pRoutine.Notice;
   var Start:= pRoutine.Params;
   var Grid: TRefactorField;
   Grid:= Default(TRefactorField);

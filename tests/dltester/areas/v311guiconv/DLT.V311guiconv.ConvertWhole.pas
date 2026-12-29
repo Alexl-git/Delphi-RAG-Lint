@@ -44,6 +44,7 @@ uses
   System.IOUtils,
   System.SysUtils,
   DLT.T2c4.Common,
+  DLT.V311guiconv.LostClick,
   DLT.V311guiconv.Stage,
   DLT.V311guiconv.Win;
 
@@ -62,7 +63,6 @@ const
   BOOK = '#convert Vcl.StdCtrls.TLabel -> Vcl.StdCtrls.TStaticText, Vcl.StdCtrls'#13#10'#link Caption <- Caption'#13#10'#link Left <- Left'#13#10'#link Top <- Top'#13#10;
   LOOSE = 'unit Loose;'#13#10#13#10'interface'#13#10#13#10'implementation'#13#10#13#10'end.'#13#10;
   CALL_MS = 8_000; // each engine call lasts long enough for the window of the engine and a click under it
-  NO_CLICK = 'the click would ring at the person who sits at this machine, and the editor asks where the mouse is, which a window station of its own does not know';
   LOCKED: array[0..4] of string = ('File|Save', 'File|Save As...', 'File|Curate...', 'File|Open...', 'Conversion|Reindex project');
 
 { Which of the menu items can be used, as digits. }
@@ -94,31 +94,71 @@ end;
 { Adds the unit with slow engine calls. }
 function TV311GuiConvertWholeTest.AddSlowly(const pUnit: string): HWND;
 begin
-  if not Planted('fast') then TGuiStage.Slow('any', CALL_MS);
+  TGuiStage.Slow('any', CALL_MS);
   FTab.Pick(pUnit);
   Result:= Holding(FEd);
 end;
 
+{ A click on Convert while the window of the engine holds the editor. The notice is written when the whole operation has ended and lives only when the
+  click fell into its last engine call, so the click comes again in every one. }
 procedure TV311GuiConvertWholeTest.LostClick(const pUnit: string);
+const
+  QUIET_MS = 3_000;
 begin
-  { The click over a switched-off window is not sent: the kernel rings for each one, and the person at the machine hears it. }
-  for var Name: string in ['n1.click.under.progress', 'n1.lost.click.reported', 'n1.lost.click.no.run'] do NotHere(Name, NO_CLICK);
-  AddSlowly(pUnit);
+  var Click: TLostClick;
+  var Aimed: Boolean:= Click.Aim(FEd.Main, FTab.ConvertButton);
+  var Window: HWND:= AddSlowly(pUnit);
+  var Off: Boolean:= not IsWindowEnabled(FEd.Main);
+  var Lands: Boolean:= Click.Lands;
+  var Presses: Integer:= 0;
+  var Last: UInt64:= GetTickCount64;
+  FEd.Wait(SLOW_SEC,
+    function: Boolean
+    begin
+      if FEd.WaitCls(CLS_WAIT, 0) <> 0 then
+      begin
+        Last:= GetTickCount64;
+        if not Planted('noclick') and Click.Press then Inc(Presses);
+      end
+      else if FEd.Engines > 0 then Last:= GetTickCount64;
+      Result:= GetTickCount64 - Last > QUIET_MS;
+    end);
   TGuiStage.Slow('none', 0);
   FEd.Idle;
+  Check('n1.click.under.progress', Aimed and (Window <> 0) and Off and Lands and (Presses > 0),
+    Format('detour=%s window=%x editor off=%s lands=%s presses=%d', [BoolToStr(Aimed, True), Window, BoolToStr(Off, True), BoolToStr(Lands, True), Presses]));
+  if Planted('clickruns') then FTab.Run;
+  var Line: string:= FEd.WaitStatus('NOT started', ABSENT_SEC);
+  Check('n1.lost.click.reported', Match(Line, 'Convert was NOT started: it was clicked while the editor was busy \(.+\)\. Click Convert again\.$'), Line);
+  Check('n1.lost.click.no.run', not TConvertTab.InProgress(Line) and not Line.Contains('Convert refused') and not TFile.Exists(pUnit + '.BCK1'), Line);
 end;
+
 procedure TV311GuiConvertWholeTest.PostedCommands(const pUnit: string);
 begin
   FTab.Clear;
-  TGuiWin.Click(FTab.AddButton);
+  if not Planted('noadd') then TGuiWin.Click(FTab.AddButton);
   var Dialog: HWND:= FEd.WaitCls(CLS_DIALOG, STEP_SEC);
   Check('add.dialog', Dialog <> 0, FEd.Forms);
   { the same command again while its dialog is up }
   PostMessage(GetParent(FTab.AddButton), WM_COMMAND, 0, LPARAM(FTab.AddButton));
   TGuiWin.Pause(ABSENT_SEC * 500);
+  if Planted('closed') then
+  begin
+    TGuiWin.Click(TGuiWin.Button(Dialog, 'Cancel'));
+    FEd.WaitGone(Dialog, STEP_SEC);
+  end;
   Check('add.reentrant.not.nested', OpenDialogs(FEd) = 1, Format('dialogs: %d', [OpenDialogs(FEd)]));
-  if not Planted('fast') then TGuiStage.Slow('any', CALL_MS);
+  { away with it: the editor reports that refusal too, and its report must not stand for the next one }
+  if Dialog <> 0 then
+  begin
+    TGuiWin.Click(TGuiWin.Button(Dialog, 'Cancel'));
+    FEd.WaitGone(Dialog, STEP_SEC);
+    FEd.Idle;
+    TGuiWin.Click(FTab.AddButton);
+  end;
+  TGuiStage.Slow('any', CALL_MS);
   FEd.OpenFrom(pUnit);
+  if Planted('toolate') then FEd.Idle(SLOW_SEC);
   var Window: HWND:= Holding(FEd);
   if not Check('n7.posted.under.progress', (Window <> 0) and not IsWindowEnabled(FEd.Main), Format('window=%x editor off=%s %s', [Window, BoolToStr(not IsWindowEnabled(FEd.Main), True), FEd.Forms])) then
   begin
@@ -142,6 +182,7 @@ begin
     FTab.Run;
     FTab.Clear;
     TGuiWin.Click(FTab.AddButton);
+    FEd.WaitCls(CLS_DIALOG, STEP_SEC);
   end;
   var Opened: string:= '';
   FEd.Wait(STEP_SEC,
@@ -156,16 +197,22 @@ begin
   var Line: string:= FEd.WaitStatus('NOT run', ABSENT_SEC);
   Check('n7.convert.not.run', not Line.Contains('Convert refused') and not Line.StartsWith('Converted') and not TFile.Exists(pUnit + '.BCK1'), Line);
   Check('n7.delete.not.run', FTab.Listed = 'FixUnit.pas', FTab.Listed);
-  Check('n7.refusal.reported', Match(Line, 'Add was NOT run: it was clicked while the editor was busy \(.+\)\. Click it again\.$'), Line);
+  Check('n7.refusal.reported', Match(Line, 'Add was NOT run: it was clicked while the editor was busy \((?!a file or folder dialog).+\)\. Click it again\.$'), Line);
   { and the same button works now }
   if not Planted('nodelete') then FTab.DeleteFirst;
   Check('n7.idle.delete.runs', FTab.Listed = '', FTab.Listed);
   FTab.Clear;
 end;
 
+{ The path the file dialog gets; the planted fault is another way to write it, which the list does not show. }
+function Named(const pUnit: string): string;
+begin
+  Result:= if TGuiWin.Planted('otherpath') then pUnit.Replace('\prj\', '\prj\..\prj\') else pUnit;
+end;
+
 procedure TV311GuiConvertWholeTest.Refused(const pUnit: string);
 begin
-  var Why: string:= FTab.Add(pUnit);
+  var Why: string:= FTab.Add(Named(pUnit));
   Check('loose.added', Why = '', Why);
   if Planted('nodelete') then FTab.Add(P('prj\FixUnit.pas'));
   var Line: string:= FTab.Run;
@@ -179,7 +226,7 @@ end;
 
 procedure TV311GuiConvertWholeTest.Convert(const pUnit: string);
 begin
-  var Why: string:= FTab.Add(pUnit);
+  var Why: string:= FTab.Add(Named(pUnit));
   Check('fixunit.added', Why = '', Why);
   if Planted('notext') then FTab.Clear;
   TGuiStage.Slow('convert-apply', CALL_MS);
@@ -199,7 +246,8 @@ begin
   Check('convert.pas.changed', Load(pUnit).Contains('TStaticText'), Flat(Load(pUnit)));
   Check('convert.bck1', TFile.Exists(P('prj\FixUnit.dfm.BCK1')) and Load(pUnit + '.BCK1').Contains('TLabel'));
   { a form file of the binary kind converts without a word and fails when the form is loaded }
-  Check('convert.dfm.still.text', Load(P('prj\FixUnit.dfm')).StartsWith('object ') and not Planted('notext'));
+  if Planted('binaryform') then TFile.WriteAllText(P('prj\FixUnit.dfm'), 'TPF0');
+  Check('convert.dfm.still.text', Load(P('prj\FixUnit.dfm')).StartsWith('object '));
   var Reports: TArray<string>:= TDirectory.GetFiles(P('rules'), 'convert-run-*.txt');
   Check('convert.report', Length(Reports) = 1, string.Join(' ', Reports));
   var Text: string:= if Reports = nil then '' else Load(Reports[0]);
@@ -234,6 +282,7 @@ begin
   Check('fixture.index', TFile.Exists(Db));
   var Loose: string:= Put('prj\Loose.pas', LOOSE);
   var Pas: string:= P('prj\FixUnit.pas');
+  if Planted('twobooks') then Put('rules\Other.rules', BOOK);
   TGuiEditor.SharesAtoms:= True; // env.vcl.atoms looks for the names of the editor
   FEd:= TGuiEditor.Create([Put('rules\Fix.rules', BOOK), '--project-db', Db]);
   TGuiEditor.SharesAtoms:= False;
@@ -253,7 +302,7 @@ begin
     FTab.CheckAll;
     LostClick(Pas);
     PostedCommands(Pas);
-    Refused(Loose);
+    Refused(if Planted('indexed') then Pas else Loose);
     Convert(Pas);
     Reindex(P('prj\Fix.dproj'), Db);
   finally

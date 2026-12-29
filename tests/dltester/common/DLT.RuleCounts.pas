@@ -19,8 +19,9 @@ const
   /// 2.11 nineteen rules from UI guidelines.
   /// 2.11 fifteen rules for faults the user meets.
   /// 2.11 eleven more rules from UI guidelines.
+  /// 2.12 four rules for the size of fonts and a font that is not on the PC, all OFF; typed-text-in-sql-literal, OFF.
   /// 2.12 with-takes-newer-member, thread-resume-suspend.</summary>
-  RULES_EXPECT_TOTAL = 877;
+  RULES_EXPECT_TOTAL = 880;
   /// <summary>Rules with fixable = true. 1.68.1: 161; 2.0.0 freeze: 161; 2.1 simplification rules: 166.</summary>
   RULES_EXPECT_FIXABLE = 166;
   /// <summary>Rules with default_enabled = true. 1.68.1: 474; 1.69 CONSTSTR-RULE: 475; INT-ROLL2 (SONAR-3 + SONAR-2): 478; SONAR-4: 486; 1.70 SONARCRYPTO +4 (weak-hash ships OFF): 490; 1.71 RULESON legacy-initialization-section ON: 491; 2.0.0 freeze: 500; 2.1: 543; 2.3 RULEON23 manual-min-max + repo-visible-drift ON: 545; 2.3 INT23F LABELFOCUS23 label-accelerator-without-focuscontrol ON: 546; 2.5 STYLEDEFAULTS25 property-accessor-name + method-could-be-static OFF: 544; 2.7 field-written-never-read ON: 545, doc-cref-unresolved ON: 546; 2.8 PREC28 31 rules below 90 % right OFF: 515; 2.9 used-before-assignment, object-leak ON again: 517; 2.9 PREC29 56 rules below 80 % right OFF, 3 new rules ON: 463; dataset-active-in-form ON: 464; form-unit-not-marked and form-mark-without-form-file ON: 466; 2.9 unit-missing-from-uses ON again, dfm-component-unused ON: 468;
@@ -33,8 +34,9 @@ const
   /// 2.11 OPTIONS311 ten rules of pure style OFF.
   /// 2.11 OPEN311 input-text-not-checked OFF: 14 of 20 right in a second reading.
   /// 2.11 property-references-itself ON again: 21 of 22 right (owner 2026-12-28).
+  /// 2.12 dfm-label-overlap ON: 18 of 22 right.
   /// 2.12 with-takes-newer-member and thread-resume-suspend ON, 25 rules OFF; thirteen rules of style OFF (both in RULES_OFF_SINCE_212).</summary>
-  RULES_EXPECT_ON = 448;
+  RULES_EXPECT_ON = 485;
   /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28). Tests
   /// written before count on them: TDLProcess.WithRulesBefore28 enables them for lint / lint-all.</summary>
   RULES_OFF_SINCE_28: array[0..30] of string = ('assert-call', 'case-magic-numbers', 'classname-string-compare', 'const-casing',

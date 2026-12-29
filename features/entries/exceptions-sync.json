@@ -21,6 +21,11 @@
       "usage": "drag-lint exceptions-sync [--profile <name>] [--db <file.sqlite>] [--config <lint.json>] [--apply] [--json] (materialise the project's derived exception classes)",
       "flags": [
         {
+          "name": "--format",
+          "arg": "json",
+          "summary": "the same as --json."
+        },
+        {
           "name": "--db",
           "arg": "<file.sqlite>",
           "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."

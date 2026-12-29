@@ -53,6 +53,7 @@ uses
   DragLint.Plugin.RefactorForm in '..\src\delphi-plugin\DragLint.Plugin.RefactorForm.pas',
   DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.StallJudge in '..\src\core\DRagLint.Core.StallJudge.pas',
   DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas',
   DRagLint.Core.OutputEncoding in '..\src\core\DRagLint.Core.OutputEncoding.pas',
   DRagLint.Core.ThreadJoin in '..\src\core\DRagLint.Core.ThreadJoin.pas',

@@ -8,7 +8,7 @@ Alt+letter that does not go where the form suggests. They read the form files; n
 | `dfm-text-cut` | hint | OFF | a label or static text is too small for its text, an edit or data field is lower than a line of its font, a title of a data grid is wider than its column ([texts that do not fit](visual-cut)) |
 | `dfm-caption-cut` | hint | OFF | a button, check box, radio button or group box is too small for its caption ([texts that do not fit](visual-cut)) |
 | `dfm-control-overlap` | info | OFF | two controls share a narrow strip ([controls on top of each other](visual-overlap)) |
-| `dfm-label-overlap` | hint | OFF | the text of a label lies under another control ([controls on top of each other](visual-overlap)) |
+| `dfm-label-overlap` | hint | ON | the text of a label lies under another control ([controls on top of each other](visual-overlap)) |
 | `dfm-controls-same-place` | info | OFF | a control lies inside another or in its place ([controls on top of each other](visual-overlap)) |
 | `dfm-control-outside-parent` | hint | ON | a control reaches past the edge of its parent, or a button is cut off at the border of a resizable window on Windows 10 and 11 ([controls outside their parent](visual-outside)) |
 | `dfm-accelerator-twice` | hint | ON | one Alt+letter for two controls in different containers ([letters, colours and fonts](visual-ideas)) |
@@ -22,6 +22,7 @@ Alt+letter that does not go where the form suggests. They read the form files; n
 | `paint-colour-half-pair` | hint | OFF | an owner-draw handler sets one of two colours ([colours for light and dark](visual-colours)) |
 | `paint-colour-not-styled` | hint | OFF | painting with `clWindow` in a program with a VCL style ([colours for light and dark](visual-colours)) |
 | `dfm-mixed-fonts` | hint | OFF | several fonts or sizes on one form ([letters, colours and fonts](visual-ideas)) |
+| `font-too-small-to-read`, `font-size-not-in-font`, `font-not-made-for-size`, `font-not-on-this-pc` | hint | OFF | letters lower than those of Tahoma 8, sizes a font does not have, fonts that are missing here ([fonts too small to read](font-sizes)) |
 | `dfm-dialog-position` | hint | ON | a dialog opens where it stood in the designer ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
 | `dfm-window-too-big` | hint | OFF | a window of fixed size does not fit on a small screen ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
 | `dfm-tabs-single` | hint | OFF | a page control with one tab ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |

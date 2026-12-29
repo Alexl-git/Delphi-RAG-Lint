@@ -1,0 +1,56 @@
+unit uPipeClientConnection;
+
+{ Stands for the pipe of a client: keeps the last request and hands it to Serve; without Serve it answers a number request with 42. }
+
+interface
+
+uses
+  System.SysUtils, Winapi.Windows, Pipes.Protocol;
+
+type
+  TPipeServer = reference to function(pCommand: TCommandID; const pRequest: TBytes; out pReply: TBytes): TCommandID;
+
+  TPipeClientConnection = class
+  public
+    LastText: string;
+    Serve: TPipeServer;
+    Requests: Integer;
+    ReplyLength: Integer;
+    { the request arrives, the reply does not }
+    ReplyIsLost: Boolean;
+    function Connected: Boolean;
+    function ExecuteCommand(ACmd: TCommandID; const APayload: TBytes; out AHeader: TPipeMessageHeader; out AResponse: TBytes): DWORD;
+  end;
+
+implementation
+
+function TPipeClientConnection.Connected: Boolean;
+begin
+  Result:= True;
+end;
+
+function TPipeClientConnection.ExecuteCommand(ACmd: TCommandID; const APayload: TBytes; out AHeader: TPipeMessageHeader;
+  out AResponse: TBytes): DWORD;
+const
+  ANSWER: Int64 = 42;
+begin
+  Inc(Requests);
+  Result:= ERROR_SUCCESS;
+  if Assigned(Serve) then
+  begin
+    AHeader.CommandID:= Ord(Serve(ACmd, APayload, AResponse));
+    ReplyLength:= Length(AResponse);
+    if ReplyIsLost then
+    begin
+      AResponse:= nil;
+      Result:= ERROR_BROKEN_PIPE;
+    end;
+    Exit;
+  end;
+  LastText:= Ord(ACmd).ToString + ' ' + TEncoding.UTF8.GetString(APayload);
+  AHeader.CommandID:= Ord(rspData);
+  SetLength(AResponse, SizeOf(ANSWER));
+  Move(ANSWER, AResponse[0], SizeOf(ANSWER));
+end;
+
+end.

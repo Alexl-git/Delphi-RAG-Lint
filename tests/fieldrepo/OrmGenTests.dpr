@@ -93,6 +93,7 @@ uses
   DRagLint.FieldRepo.OrmStreamForm in '..\..\src\sql\DRagLint.FieldRepo.OrmStreamForm.pas',
   DRagLint.FieldRepo.OrmTestGen in '..\..\src\sql\DRagLint.FieldRepo.OrmTestGen.pas',
   DRagLint.FieldRepo.OrmBlocks in '..\..\src\sql\DRagLint.FieldRepo.OrmBlocks.pas',
+  DRagLint.FieldRepo.OrmNewKey in '..\..\src\sql\DRagLint.FieldRepo.OrmNewKey.pas',
   DRagLint.FieldRepo.OrmUnitSet in '..\..\src\sql\DRagLint.FieldRepo.OrmUnitSet.pas',
   DRagLint.Sql.FbConnString in '..\..\src\sql\DRagLint.Sql.FbConnString.pas',
   DRagLint.Lint.TargetCompiler in '..\..\src\lint\DRagLint.Lint.TargetCompiler.pas',
@@ -119,6 +120,7 @@ uses
   DRagLint.Core.PascalText in '..\..\src\core\DRagLint.Core.PascalText.pas',
   DRagLint.Core.StudioEnv in '..\..\src\core\DRagLint.Core.StudioEnv.pas',
   DRagLint.Core.TextBlocks in '..\..\src\core\DRagLint.Core.TextBlocks.pas',
+  DRagLint.Core.CodeTokens in '..\..\src\core\DRagLint.Core.CodeTokens.pas',
   DRagLint.Core.Versions in '..\..\src\core\DRagLint.Core.Versions.pas',
   DRagLint.Diagnostics.AstChecks in '..\..\src\diagnostics\DRagLint.Diagnostics.AstChecks.pas',
   DRagLint.Diagnostics.FlowChecks in '..\..\src\diagnostics\DRagLint.Diagnostics.FlowChecks.pas',
@@ -187,6 +189,7 @@ uses
   DRagLint.Preprocess.Expr in '..\..\src\preprocess\DRagLint.Preprocess.Expr.pas',
   DRagLint.Preprocess.Lexer in '..\..\src\preprocess\DRagLint.Preprocess.Lexer.pas',
   DRagLint.Preprocess in '..\..\src\preprocess\DRagLint.Preprocess.pas',
+  DRagLint.Project.LegacyOptions in '..\..\src\project\DRagLint.Project.LegacyOptions.pas',
   DRagLint.Preprocess.Profile in '..\..\src\preprocess\DRagLint.Preprocess.Profile.pas',
   DRagLint.Preprocess.Tolerance in '..\..\src\preprocess\DRagLint.Preprocess.Tolerance.pas',
   DRagLint.Preprocess.Types in '..\..\src\preprocess\DRagLint.Preprocess.Types.pas',
@@ -238,7 +241,9 @@ uses
   DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas',
   DRagLint.Diagnostics.OncePerCause in '..\..\src\diagnostics\DRagLint.Diagnostics.OncePerCause.pas',
   DRagLint.Lint.DeclBody in '..\..\src\lint\DRagLint.Lint.DeclBody.pas',
-  DRagLint.Lint.DirectiveNames in '..\..\src\lint\DRagLint.Lint.DirectiveNames.pas';
+  DRagLint.Lint.DirectiveNames in '..\..\src\lint\DRagLint.Lint.DirectiveNames.pas',
+  DRagLint.Index.OverloadChoice in '..\..\src\index\DRagLint.Index.OverloadChoice.pas',
+  DRagLint.V312.HeldInterfaces in '..\..\src\lint\v312\DRagLint.V312.HeldInterfaces.pas';
 
 var
   GPass: Integer = 0;
@@ -385,8 +390,8 @@ begin
       '  result:= fNAME;'#13#10'end;'#13#10#13#10'procedure TmcORDERS.SetNAME(const Value: string);'#13#10 +
       'begin'#13#10'  fNAME:= Value;'#13#10'  FModified:= True;'#13#10'end;'#13#10#13#10, vBody) > 0, vBody);
     vBody := RegionBody(vOut, '9');
-    Check('L5 region 9 generator key gets NextID', vBody.StartsWith(
-      '      if Obj.ID <= 0 then'#13#10'        Obj.ID:= NextID;'#13#10 +
+    Check('L5 region 9 generator key gets the next number of its sequence', vBody.StartsWith(
+      '      if Obj.ID <= 0 then'#13#10'        Obj.ID:= NextSequence(ThreadStorage, ''GEN_ORDERS_ID'');'#13#10 +
       '      QRYSave.Params[0].AsLargeInt:= Obj.ID ;'#13#10), vBody);
     { B33 (1.52 BK-TTFINISH): the plain parameter binding uses the FIELD_AS_TYPE accessor, the
       form the ORM3 units were generated with, not .Value }
@@ -704,16 +709,16 @@ begin
 end;
 
 const
-  { six units of two tables, the two base units, and the helper unit the server base unit names (2.11) }
-  PLAN_BOTH_BASES = 9;
+  { six units of two tables, the two base units, the helper unit the server base unit names (2.11) and the one that draws the numbers (2.12) }
+  PLAN_BOTH_BASES = 10;
 
 procedure TestBaseUnitsOnce(pRepo: TFDConnection; const pSrv, pCli: string);
 const
   SRV_BASE = 'uMicServerDataService.PAS';
   CLI_BASE = 'uMicClientDataService.PAS';
   PLAN_BASES_KEPT = 6;
-  PLAN_CLIENT_BASE = 7;
-  PLAN_SERVER_BASE = 8;
+  PLAN_CLIENT_BASE = 8;
+  PLAN_SERVER_BASE = 9;
 var
   LPlan: TArray<TOrmFileChange>;
   LSrv2, LCli2, LCommon: string;
@@ -952,7 +957,7 @@ begin
   Check('P6 written text is the planned text', TFile.ReadAllText(vPlan[0].FileName) = vPlan[0].NewText);
   { gen-dataservice: 2 tables x (server, client) + 2 DI units }
   vPlan := PlanGenDataService(pRepo, vSrv, vCli, []);
-  Check('P7 gen-dataservice plans 9 files (6 + the two base units + uMicColumnValues of 2.11)', Length(vPlan) = PLAN_BOTH_BASES, KindsOf(vPlan));
+  Check('P7 gen-dataservice plans 10 files (6 + the two base units + uMicColumnValues of 2.11 + uMicNextNumber of 2.12)', Length(vPlan) = PLAN_BOTH_BASES, KindsOf(vPlan));
   Check('P8 server DI lists uORDERS_SERVER', (Length(vPlan) = PLAN_BOTH_BASES) and vPlan[4].NewText.Contains('  uORDERS_SERVER,'));
   { v166 ORMGEN6: the server DI unit swallowed every registration error (SafeRegister: try .. except on E: Exception
     do ;) although each registration is already guarded by HasService; one flat RegisterOnce call per service now,
@@ -1020,7 +1025,7 @@ begin
     AddRow(pRepo, 'ORDERS', 'ZADDED', 'Double', 'AsFloat', False, '');
     vSkipped.Clear;
     vPlan := PlanUpdateOrm(pRepo, vCode, '', '', ['ORDERS'], vSkipped);
-    Check('P19 a renumbered unit is regenerated', (Length(vPlan) = 2) and (vSkipped.Count = 0) and (vPlan[1].Kind = ockChanged) and vPlan[1].NewText.Contains('fZADDED'), KindsOf(vPlan) + vSkipped.Text);
+    Check('P19 a renumbered unit is regenerated', (Length(vPlan) = 2) and (vSkipped.Text.Trim = 'column ORDERS.ZADDED: new, Double') and (vPlan[1].Kind = ockChanged) and vPlan[1].NewText.Contains('fZADDED'), KindsOf(vPlan) + vSkipped.Text);
     vDiff := if Length(vPlan) = 2 then OrmChangeDiff(vPlan[1]) else '';
     { 1.55 UPDORM Q2: a changed body changes the hash of its start marker; the end markers stay out of the diff }
     Check('P20 its diff ends at the DLFR end markers', vDiff.Contains('+    fZADDED') and not vDiff.Contains('ENDREGION ''DLFR') and

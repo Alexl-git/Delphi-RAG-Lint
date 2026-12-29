@@ -41,7 +41,10 @@ type
     procedure TextCut;
     /// <summary>dfm-caption-cut reports buttons, check boxes, radio buttons and group boxes; a TBitBtn with a long word although it has room for
     /// more lines, because it does not break words as a TButton does. Silent: a caption that fits, a picture on the
-    /// button, a split button, a class whose margins nobody measured, a button with room for a long word that is broken.</summary>
+    /// button, a split button, a class whose margins nobody measured, a button with room for a long word that is broken.
+    /// The group boxes and radio groups of Raize are judged by their GroupStyle: gsStandard and gsFlat start 8 pixels from the left whatever Alignment says,
+    /// gsTopLine and gsUnderline at the edge, gsBanner has 5 on each side. Silent: gsCustom (no caption), a check box in the caption, a CaptionFont of its own,
+    /// a banner or underline whose text is not at the left, a GroupStyle that code sets.</summary>
     [Test]
     procedure CaptionCut;
     /// <summary>A project with a TcxDefaultEditStyleController that stores a part of a font: a cx label without its own font is not judged, one with a
@@ -167,7 +170,7 @@ end;
 procedure TDLTV300VisualCutTest.CaptionCut;
 begin
   // positive-control: dfm-caption-cut
-  Assert.AreEqual('uCaption.HitBitWord uCaption.HitButton uCaption.HitButtonLines uCaption.HitCheck uCaption.HitCxCheck uCaption.HitGroup uCaption.HitNamesake uCaption.HitRadio uCaption.HitSpeedButton uCaption.HitWordButton',
+  Assert.AreEqual('uCaption.HitBitWord uCaption.HitButton uCaption.HitButtonLines uCaption.HitCheck uCaption.HitCxCheck uCaption.HitGroup uCaption.HitNamesake uCaption.HitRadio uCaption.HitSpeedButton uCaption.HitWordButton uRaize.HitRzBanner uRaize.HitRzCentre uRaize.HitRzDBRadio uRaize.HitRzFlat uRaize.HitRzGroup uRaize.HitRzRadio uRaize.HitRzStandard uRaize.HitRzTopLine uRaize.HitRzUnderline',
     Reported(FAll, RULE_CAPTION));
 end;
 

@@ -297,6 +297,7 @@ type
     SurfacePath: string;
     SurfaceText: string;
     HubNewText : string;
+    Listed     : TArray<TPair<string, string>>;  { 2.12: the program or package file and its .dproj, with the new unit listed: path, new text }
     Members    : TArray<THubMember>;
     Spokes     : TArray<THubSpoke>;
     Routines   : TArray<THubRoutine>;  { P3 }
@@ -333,11 +334,14 @@ type
     function FindHubSymbols(var pPlan: THubGroupPlan): Boolean;
     function MemberOf(const pName: string): THubMember;
     function AncestorMember(const pName: string; out pSym: TSymbol): Boolean;
+    function ProjectAncestorMember(const pName: string; out pSym: TSymbol): Boolean;
     procedure PlanMembers(var pPlan: THubGroupPlan; const pNames: TArray<string>);
     function TypeDeclaredInGroup(const pType: string): Boolean;
     function NamesClash(var pPlan: THubGroupPlan): Boolean;
     procedure PlanFormType(var pPlan: THubGroupPlan);
     function HasFittingBase(var pPlan: THubGroupPlan): Boolean;
+    function ReleaseFrees(const pRelease: TSymbol): Boolean;
+    function IsWithoutInterfaces(const pClass: string): Boolean;
     function SurfaceUsesList(const pHubText: string): string;
     class function BuildSurfaceText(const pPlan: THubGroupPlan; const pUses: string): string; static;
     function BuildHubText(var pPlan: THubGroupPlan; const pHubText: string): Boolean;
@@ -356,6 +360,7 @@ type
     function PlanGroup(const pGroup: TArray<string>; pIndex: Integer): THubGroupPlan;
     function Write(const pPlan: THubGroupPlan; pNoBackup: Boolean; out pMessage: string): Boolean;
     function EncodingOf(const pPath: string): TEncoding;
+    procedure ListSurface(var pPlan: THubGroupPlan);
   end;
 
 { --- text helpers --------------------------------------------------------------------------- }
@@ -711,17 +716,7 @@ end;
   it, or when two library classes of one name disagree (VCL / FMX): the surface never guesses. A one-line `TX = class(TY);` is a class, `TX = class;` a forward. }
 function THubSurfacePlanner.AncestorMember(const pName: string; out pSym: TSymbol): Boolean;
 begin
-  pSym:= Default(TSymbol);
-  for var A in FStore.GetTransitiveAncestors(FClass.Id) do
-    if A.Resolved and (A.SymbolId > 0) then
-    begin
-      var M:= FStore.FindChildSymbolByName(A.SymbolId, pName);
-      if (M.Id > 0) and (M.Kind not in [skParam, skLocalVar]) then
-      begin
-        pSym:= M;
-        Exit(True);
-      end;
-    end;
+  if ProjectAncestorMember(pName, pSym) then Exit(True);
   Result:= False;
   if FLib = nil then Exit;
   var Hits:= 0;
@@ -745,6 +740,23 @@ begin
       pSym:= Found;
     end;
   Result:= Hits > 0;
+end;
+
+{ The first half of AncestorMember: an ancestor whose source is in the index of the project. }
+function THubSurfacePlanner.ProjectAncestorMember(const pName: string; out pSym: TSymbol): Boolean;
+begin
+  pSym:= Default(TSymbol);
+  for var A in FStore.GetTransitiveAncestors(FClass.Id) do
+    if A.Resolved and (A.SymbolId > 0) then
+    begin
+      var M:= FStore.FindChildSymbolByName(A.SymbolId, pName);
+      if (M.Id > 0) and (M.Kind not in [skParam, skLocalVar]) then
+      begin
+        pSym:= M;
+        Exit(True);
+      end;
+    end;
+  Result:= False;
 end;
 
 procedure THubSurfacePlanner.PlanMembers(var pPlan: THubGroupPlan; const pNames: TArray<string>);
@@ -838,20 +850,53 @@ begin
   end;
 end;
 
+{ Does the body of this _Release destroy the object? Then an interface variable that lets go of it frees it. }
+function THubSurfacePlanner.ReleaseFrees(const pRelease: TSymbol): Boolean;
+begin
+  var Path:= FStore.GetFilePath(pRelease.FileId);
+  if not TFile.Exists(Path) then Exit(True);
+  var Body:= TNameRegEx.Match(ReadText(Path), '(?is)\bfunction\s+[\w.<>]+\._Release\b.*?\bend\s*;');
+  Result:= not Body.Success or TNameRegEx.IsMatch(Body.Value, '(?i)\b(Destroy|Free|FreeAndNil|DisposeOf|inherited)\b');
+end;
+
+{ A class of the library that has no _Release although every ancestor is known, such as TStringList or TThread. }
+function THubSurfacePlanner.IsWithoutInterfaces(const pClass: string): Boolean;
+begin
+  Result:= False;
+  if FLib = nil then Exit;
+  var Release: TSymbol;
+  if AncestorMember('_Release', Release) then Exit;
+  for var C in FLib.FindSymbolsByExactName(pClass) do
+  begin
+    if (C.Kind <> skClass) or ((C.EndLine <= C.StartLine) and (Trim(C.Heritage) = '')) then Continue;
+    for var Name in FLib.UnresolvedAncestorNames(C.Name, C.FileId) do
+      if not SameText(Name.Substring(Name.LastIndexOf('.') + 1), 'TObject') then Exit(False);
+    Result:= True;
+  end;
+end;
+
 { 2.11: can the hub class implement the interface, and stay alive while the global holds it? A class of TObject has no QueryInterface, and
-  one of TInterfacedObject counts its references: taking itself out of the global in BeforeDestruction would free it a second time. A base
-  class the index does not know is left to the compile gate. }
+  one of TInterfacedObject counts its references: taking itself out of the global in BeforeDestruction would free it a second time. 2.12: a
+  class of the project that brings the three methods of IInterface itself is judged by its _Release, and a class of the library whose whole
+  chain is known by whether it has one. Any other base class the index does not know is left to the compile gate. }
 function THubSurfacePlanner.HasFittingBase(var pPlan: THubGroupPlan): Boolean;
 begin
   if FStore.IsDescendantOf(FClass.Name, 'TComponent', FClass.FileId) then Exit(True); // the whole chain is in the index
   var Root:= 'TObject';
   for var Name in FStore.UnresolvedAncestorNames(FClass.Name, FClass.FileId) do
     if Name.StartsWith('T', True) and not SameText(Name, Root) then Root:= Name.Substring(Name.LastIndexOf('.') + 1);
-  Result:= not MatchText(Root, ['TObject', 'TPersistent', 'TInterfacedObject']);
+  var Counts:= SameText(Root, 'TInterfacedObject');
+  var Release:= FStore.FindChildSymbolByName(FClass.Id, '_Release');
+  if (Release.Id > 0) or ProjectAncestorMember('_Release', Release) then
+  begin
+    Counts:= ReleaseFrees(Release);
+    Result:= not Counts;
+  end
+  else Result:= not Counts and not MatchText(Root, ['TObject', 'TPersistent']) and not IsWithoutInterfaces(Root);
   if Result then Exit;
   pPlan.Refusal:= 'hub-class-base';
   pPlan.Why    := Format('`%s` descends from %s: %s. Let it descend from TComponent first', [FClass.Name, Root,
-    if SameText(Root, 'TInterfacedObject') then 'it counts its references, so the global interface would free it' else 'it cannot implement an interface']);
+    if Counts then 'it counts its references, so the global interface would free it' else 'it cannot implement an interface']);
 end;
 
 { The place behind the word `uses` of the interface section; 0 when the section has none. The clause of the implementation is another one. }
@@ -865,6 +910,23 @@ begin
     if InSection then Exit(if SameText(M.Value, 'uses') then M.Index + M.Length else 0);
     InSection:= SameText(M.Value, 'interface');
   end;
+end;
+
+{ The place behind the word `interface` that opens the section. }
+function InterfaceWordAt(const pText: string; const pMask: TCodeMask): Integer;
+begin
+  for var M in TNameRegEx.Matches(pText, '(?i)\binterface\b') do
+    if pMask[M.Index] then Exit(M.Index + M.Length);
+  Result:= 0;
+end;
+
+{ Does pAt stand in a branch of a conditional directive that opened behind pFrom? A unit named there is not seen by every build. }
+function IsUnderCondition(const pText: string; pFrom, pAt: Integer): Boolean;
+begin
+  var Depth:= 0;
+  for var M in TNameRegEx.Matches(Copy(pText, pFrom, pAt - pFrom), '(?i)(?:\{|\(\*)\$(IFDEF|IFNDEF|IFOPT|IF|ENDIF|IFEND)\b') do
+    if MatchText(M.Groups[1].Value, ['ENDIF', 'IFEND']) then Dec(Depth) else Inc(Depth);
+  Result:= Depth > 0;
 end;
 
 { the hub's interface uses entries that are not units of the cycle: the surface unit's uses (a leaf:
@@ -1059,12 +1121,20 @@ begin
     var Text:= KeepLineBreaks(pHubText, JoinCrLf(Lines.ToArray)); { 2.9 WRITEPATH29: an untouched line keeps its line end }
     var Mask:= CodeMaskOf(Text);
     var Q:= InterfaceUsesAt(Text, Mask);
+    var Section:= InterfaceWordAt(Text, Mask);
     if Q = 0 then
     begin
-      Refuse(Format('`%s` has no interface uses clause to add `%s` to', [ExtractFileName(pPlan.HubPath), pPlan.SurfaceUnit]));
-      Exit;
+      var Break:= if Text.Contains(#13#10) then #13#10 else #10;
+      pPlan.HubNewText:= Text.Insert(Section - 1, Break + Break + 'uses' + Break + '  ' + pPlan.SurfaceUnit + ';');
+      Exit(True);
     end;
     while (Q <= Length(Text)) and not ((Text[Q] = ';') and Mask[Q]) do Inc(Q);
+    if IsUnderCondition(Text, Section, Q) then
+    begin
+      Refuse(Format('the interface uses clause of `%s` stands under $IFDEF, so `%s` would not be used in every build; add it to a clause of its own by hand',
+        [ExtractFileName(pPlan.HubPath), pPlan.SurfaceUnit]));
+      Exit;
+    end;
     pPlan.HubNewText:= Text.Insert(Q - 1, ', ' + pPlan.SurfaceUnit);
     Result:= True;
   finally
@@ -1595,10 +1665,44 @@ begin
     for var I:= 0 to High(Result.Routines) do Result.Routines[I]:= FRoutines[LowerCase(Result.Routines[I].Name)];
     if not BuildHubText(Result, HubText) or not AddRoutineAssigns(Result) then Exit;
     Result.SurfaceText:= BuildSurfaceText(Result, SurfaceUsesList(HubText));
+    ListSurface(Result);
   finally
     Globals.Free;
   end;
   Predict(Result);
+end;
+
+{ 2.12: a package lists every unit it holds, and a program finds a unit of another folder only by the path in its uses clause. A hub beside the
+  program needs nothing: the compiler looks there. }
+procedure THubSurfacePlanner.ListSurface(var pPlan: THubGroupPlan);
+begin
+  for var Fid in FStore.GetUnitFileIds do
+  begin
+    var Path:= FStore.GetFilePath(Fid);
+    if not MatchText(ExtractFileExt(Path), ['.dpr', '.dpk']) or not TFile.Exists(Path) then Continue;
+    for var U in FStore.GetUnitUsesForFile(Fid) do
+    begin
+      if not SameText(U.UnitName, pPlan.HubUnit) or (U.InPath = '') then Continue;
+      var Folder:= ExtractFilePath(U.InPath);
+      if SameText(ExtractFileExt(Path), '.dpr') and MatchText(Folder, ['', '.\']) then Continue;
+      var Text:= ReadText(Path);
+      var Mask:= CodeMaskOf(Text);
+      for var M in TNameRegEx.Matches(Text, '(?i)\b' + TNameRegEx.Escape(pPlan.HubUnit) + '\s+in\s+''[^'']*''(?:\s*\{[^}\r\n]*\})?') do
+        if Mask[M.Index] then
+        begin
+          pPlan.Listed:= pPlan.Listed + [TPair<string, string>.Create(Path, Text.Insert(M.Index + M.Length - 1,
+            Format(','#13#10'  %s in ''%s%0:s.pas''', [pPlan.SurfaceUnit, Folder])))];
+          Break;
+        end;
+      var Project:= ChangeFileExt(Path, '.dproj');
+      if not TFile.Exists(Project) then Continue;
+      Text:= ReadText(Project);
+      var Ref:= TNameRegEx.Match(Text, '(?ims)^([ \t]*)<DCCReference Include="' + TNameRegEx.Escape(U.InPath) + '"(?:\s*/>|[^>/]*>.*?</DCCReference>)');
+      if Ref.Success then
+        pPlan.Listed:= pPlan.Listed + [TPair<string, string>.Create(Project, Text.Insert(Ref.Index + Ref.Length - 1,
+          Format(#13#10'%s<DCCReference Include="%s%s.pas"/>', [Ref.Groups[1].Value, Folder, pPlan.SurfaceUnit])))];
+    end;
+  end;
 end;
 
 function THubSurfacePlanner.Write(const pPlan: THubGroupPlan; pNoBackup: Boolean; out pMessage: string): Boolean;
@@ -1616,6 +1720,7 @@ begin
     Files.Add(pPlan.HubPath, pPlan.HubNewText);
     for var S in pPlan.Spokes do
       if S.Refusal = '' then Files.Add(S.Path, S.NewText);
+    for var L in pPlan.Listed do Files.Add(L.Key, L.Value);
     try
       for var P in Files do
       begin
@@ -1792,6 +1897,7 @@ begin
     [ExtractFileName(pPlan.HubPath), pPlan.SurfaceUnit, pPlan.IntfName, pPlan.VarName]));
   if pPlan.Breaks then pOut.Add(Format('- prediction: the group breaks -- no cycle left among these %d units', [pPlan.Size]))
   else pOut.Add(Format('- prediction: the group stays -- %d spoke->hub edges remain', [pPlan.EdgesLeft]));
+  for var L in pPlan.Listed do pOut.Add(Format('- `%s`: lists the new unit', [ExtractFileName(L.Key)]));
   pOut.Add(Format('- new unit `%s`:', [ExtractFileName(pPlan.SurfacePath)]));
   pOut.Add('```pascal');
   pOut.AddStrings(pPlan.SurfaceText.TrimRight.Split([#13#10]));
@@ -1956,6 +2062,11 @@ begin
         Result.Paths   := Result.Paths + [S.Path];
         Result.Contents:= Result.Contents + [EncodeSource(S.NewText, Planner.EncodingOf(S.Path), S.Path)];
       end;
+    for var L in Plan.Listed do
+    begin
+      Result.Paths   := Result.Paths + [L.Key];
+      Result.Contents:= Result.Contents + [EncodeSource(L.Value, Planner.EncodingOf(L.Key), L.Key)];
+    end;
     Result.NewUnit   := Plan.SurfaceUnit;
     Result.NewPath   := Plan.SurfacePath;
     Result.NewContent:= EncodeSource(Plan.SurfaceText, Planner.EncodingOf(Plan.HubPath), Plan.SurfacePath);

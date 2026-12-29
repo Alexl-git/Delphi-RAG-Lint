@@ -63,6 +63,7 @@ uses
   DRagLint.Preprocess.Expr in '..\src\preprocess\DRagLint.Preprocess.Expr.pas',
   DRagLint.Preprocess.Lexer in '..\src\preprocess\DRagLint.Preprocess.Lexer.pas',
   DRagLint.Preprocess in '..\src\preprocess\DRagLint.Preprocess.pas',
+  DRagLint.Project.LegacyOptions in '..\src\project\DRagLint.Project.LegacyOptions.pas',
   DRagLint.Preprocess.Profile in '..\src\preprocess\DRagLint.Preprocess.Profile.pas',
   DRagLint.Preprocess.Tolerance in '..\src\preprocess\DRagLint.Preprocess.Tolerance.pas',
   DRagLint.Preprocess.Types in '..\src\preprocess\DRagLint.Preprocess.Types.pas',
@@ -88,7 +89,8 @@ uses
   DRagLint.V280.CompilerNeeds in '..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas',
   DRagLint.Index.AnonScopes in '..\src\index\DRagLint.Index.AnonScopes.pas',
   DRagLint.Core.DelphiName in '..\src\core\DRagLint.Core.DelphiName.pas',
-  DRagLint.Core.NameRegEx in '..\src\core\DRagLint.Core.NameRegEx.pas';
+  DRagLint.Core.NameRegEx in '..\src\core\DRagLint.Core.NameRegEx.pas',
+  DRagLint.Index.OverloadChoice in '..\src\index\DRagLint.Index.OverloadChoice.pas';
 
 const
   ARG_VERB = 1;

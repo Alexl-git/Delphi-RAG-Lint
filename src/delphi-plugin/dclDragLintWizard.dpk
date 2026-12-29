@@ -128,6 +128,7 @@ contains
   DRagLint.Core.UsesInsert in '..\core\DRagLint.Core.UsesInsert.pas',
   DragLint.Plugin.MissingUses in 'DragLint.Plugin.MissingUses.pas',
   DRagLint.Core.JobObject in '..\core\DRagLint.Core.JobObject.pas',
+  DRagLint.Core.StallJudge in '..\core\DRagLint.Core.StallJudge.pas',
   DRagLint.Core.GhostText in '..\core\DRagLint.Core.GhostText.pas',
   DRagLint.Core.ThreadJoin in '..\core\DRagLint.Core.ThreadJoin.pas',
   DRagLint.Core.EngineHold in '..\core\DRagLint.Core.EngineHold.pas',
@@ -240,9 +241,12 @@ contains
   DragLint.Plugin.Cmd.NarrowParam in 'DragLint.Plugin.Cmd.NarrowParam.pas',
   DragLint.Plugin.ExtractInterfaceModel in 'DragLint.Plugin.ExtractInterfaceModel.pas',
   DragLint.Plugin.Cmd.ExtractInterface in 'DragLint.Plugin.Cmd.ExtractInterface.pas',
+  DragLint.Plugin.MethodEdit in 'DragLint.Plugin.MethodEdit.pas',
+  DragLint.Plugin.Cmd.FormatMethod in 'DragLint.Plugin.Cmd.FormatMethod.pas',
   DragLint.Plugin.LazyInitFields in 'DragLint.Plugin.LazyInitFields.pas',
   DragLint.Plugin.Cmd.LazyInit in 'DragLint.Plugin.Cmd.LazyInit.pas',
   DragLint.Plugin.Cmd.OwnRule in 'DragLint.Plugin.Cmd.OwnRule.pas',
+  DragLint.Plugin.OptionsCall in 'DragLint.Plugin.OptionsCall.pas',
   DragLint.Plugin.ChangeSignatureModel in 'DragLint.Plugin.ChangeSignatureModel.pas',
   DragLint.Plugin.Cmd.ChangeSignature in 'DragLint.Plugin.Cmd.ChangeSignature.pas',
   DragLint.Plugin.CreateOverloadSpec in 'DragLint.Plugin.CreateOverloadSpec.pas',
@@ -255,6 +259,7 @@ contains
   DRagLint.Core.RuleFiles in '..\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Lint.Compliance in '..\lint\DRagLint.Lint.Compliance.pas',
   DRagLint.Core.DelphiName in '..\core\DRagLint.Core.DelphiName.pas',
-  DRagLint.Core.NameRegEx in '..\core\DRagLint.Core.NameRegEx.pas';
+  DRagLint.Core.NameRegEx in '..\core\DRagLint.Core.NameRegEx.pas',
+  DRagLint.Project.LegacyOptions in '..\project\DRagLint.Project.LegacyOptions.pas';
 
 end.

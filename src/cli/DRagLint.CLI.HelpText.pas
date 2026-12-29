@@ -12,7 +12,7 @@ procedure WriteVerbReference;
 /// <summary>Writes the "Flag aliases:" section of --help (features\flag-aliases.json; policy docs\CLI-FLAG-ALIASES.md).</summary>
 procedure WriteFlagAliases;
 
-/// <summary>Writes the own help of one verb: the help lines of its registry surfaces, in helpOrder.</summary>
+/// <summary>Writes the own help of one verb: its lines of the verb reference.</summary>
 /// <param name="pVerb">Verb name, e.g. menu-tree.</param>
 /// <returns>True when the registry carries help lines for pVerb (and they were written); False writes nothing.</returns>
 function WriteVerbHelp(const pVerb: string): Boolean;
@@ -285,11 +285,12 @@ begin
   Writeln('                               [--stand-in-for <realpath>]  (analyse <path>''s TEXT as though it were <realpath>:');
   Writeln('                               for editor buffers snapshotted to a temp file -- fixes store membership, file id,');
   Writeln('                               unit-name and the reported path)');
+  Writeln('                               2.12: lint <form.dfm> also reports what the rules of its unit find in the form file; repair with lint <unit.pas> --fix.');
   Writeln('  drag-lint lint  --project <file.dproj> [--build-config <name>] [--rule unit-not-in-dpr|unit-not-in-library|help] [--json]');
-  Writeln('  drag-lint lint  --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--diff]   (AUTOFIX one file; --apply keeps a .bak beside each file it writes unless --no-backup)');
+  Writeln('  drag-lint lint  --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--diff]   (AUTOFIX one file; --apply keeps a .bak beside each file it writes, unless a build proved the change or with --no-backup)');
   Writeln('                               DRY RUN WITHOUT --apply: it reports what it would change and writes no source file.');
   Writeln('                               2.4 TIERS: every fix is certain (a batch --apply writes it), possible (a named net -- rtti-mapped, name-in-string, cross-project-referenced, arm-evaluation, ... -- could not prove it; never batch-written) or suggestion (raise-bare-exception, concat-in-loop, mutable-global-variable: advice only); --json rows carry fix_tier / possible_reason / superseded_by / suggestion; --diff prints the certain edits as a unified diff plus the possible rows (reason + the command that carries its own proof) and writes nothing');
-  Writeln('                               --fix-line + --fix-rule together narrow the fix to ONE finding; omit both to');
+  Writeln('                               --fix-line + --fix-rule together narrow the fix to ONE finding (one rule; a list or an unknown id: exit 2, several rules: --rule a,b); omit both to');
   Writeln('                               apply every fixable finding in the file. Only rules whose catalog entry has');
   Writeln('                               "fixable": true are ever applied -- see `drag-lint rules --json`.');
   Writeln('                               --fix-naming: kept for compatibility, a no-op since 1.37.0 -- every fix, the naming renames (across');
@@ -298,8 +299,33 @@ begin
   Writeln('                               This is what the IDE Structure form''s right-click Fix it / Fix all in unit run.');
   Writeln('  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker''s reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has; exit 1 and nothing written when lint reports no such finding on the line)');
   Writeln('  drag-lint shared-unit        --in <file.pas> [--add-project <name> ...] [--apply] [--json]   (read/extend the dl:shared marker; dry-run without --apply)');
+  Writeln('       further options:');
+  Writeln('       --format json   the same as --json.');
   Writeln('  drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--quiet] [--output <f>]');
   Writeln('  drag-lint lint-project: one stderr line per phase before it starts (project-rules, interface-reference-cycle, used-unit-not-resolvable, missing-doc, doc-drift, report), as ''lint-project: <phase>''; a large index runs minutes, so silence is not a hang; --quiet, --json and --format sarif suppress them');
+  Writeln('       further options:');
+  Writeln('       --apply   write the change (with --fix); without it the command prints what it would do and touches nothing.');
+  Writeln('       --baseline <file.json>   leave out the findings this file holds; only new ones are reported.');
+  Writeln('       --compile-gate   with --fix: compile the project after the edit and take the edit back when it breaks the build.');
+  Writeln('       --counterpart-db <db>   the index of the other side (client or server, tests or main code), asked whether a symbol is used there.');
+  Writeln('       --diff   with --fix: print the edits as a unified diff; nothing is written.');
+  Writeln('       --disable <id,id>   comma list of rule ids switched off for this run.');
+  Writeln('       --fail-on <level>   exit nonzero only for a finding of at least error, warning, info or hint; none: always 0.');
+  Writeln('       --fix   apply the fixes a rule can compute itself; with --apply they are written.');
+  Writeln('       --fix-line <L>   line number of the finding to fix (with --fix-rule).');
+  Writeln('       --fix-naming   accepted and ignored since 1.37.0: --fix does the renames.');
+  Writeln('       --fix-rule <id>   the id of the rule whose finding is fixed (with --fix-line).');
+  Writeln('       --labels   print the label of the rule (the short text) in front of each message.');
+  Writeln('       --no-backup   do not keep a .bak copy of a file the command rewrites (use only under version control).');
+  Writeln('       --no-compile-gate   with --fix: skip that compile check; the result is then unverified.');
+  Writeln('       --no-seealso   managed doc comments without the seealso lines.');
+  Writeln('       --notices-file <path>   write the run notices as a JSON array of rows with kind notice, even when empty.');
+  Writeln('       --notices-in-findings   put the notice rows back into the --json findings array, as 2.3 did.');
+  Writeln('       --seealso   accepted and does nothing: seealso lines are the default.');
+  Writeln('       --stand-in-for <realpath>   the real path of the file when the text being linted is a temporary copy.');
+  Writeln('       --taint-profile strict|desktop   the taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names.');
+  Writeln('       --write-baseline <file.json>   record the findings of this run as the baseline and exit 0.');
+  Writeln('       --shared-db <db>   another project index, repeatable, asked for uses of a shared unit; none asks no other.');
   Writeln('  drag-lint lint-all           [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--no-tips] [--lint-third-party] [--own-root <folder> ...] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--jobs <n>] [--changed-since <rev>] [--counterpart-db <db>] [--companion-db <db> ...] [--dl-only] [--preview-json]');
   Writeln('                               call edges (2.2): stderr ends with "edges: dl N, lsp M, facts coverage X %" (--json, once lsp edges or facts are in play: a "lint-edges" note row); a finding only an lsp call edge makes ends in [lsp] (JSON "via": "lsp"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4); --baseline refuses a baseline of the other edge mode (exit 2)');
   Writeln('                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\drag-lint\reports\<db base name>\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).');
@@ -339,7 +365,12 @@ begin
   Writeln('                               generated class freely, but edit its comment and the next run adds a second class for the old message.');
   Writeln('                               It is a VERB and not a --fix because its input is project-wide and its output is one file; the CALL-SITE');
   Writeln('                               rewrite is the fix-it half and lives on `lint <file> --fix --fix-rule raise-bare-exception [--apply]`.');
+  Writeln('       further options:');
+  Writeln('       --format json   the same as --json.');
   Writeln('  drag-lint serve              --db <file.sqlite> [--json]   (MCP stdio server; --db repeatable, every one is opened; none = project + every library section)');
+  Writeln('       further options:');
+  Writeln('       --force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.');
+  Writeln('       --size-guard-mb <N>   the size in MB from which that warning comes.');
   Writeln('  drag-lint mcp-config (--claude-code | --vscode | --cursor | --all) [--remove] [--dry-run] [--name <n>] [--db <index>] [--engine <exe>] [--config-path <file>] [--json]');
   Writeln('                               writes {"type":"stdio","command":"<engine>","args":["serve"[,"--db","<index>"]]} (+ "env":{} for Claude Code) into');
   Writeln('                               ~\.claude.json "mcpServers" / %APPDATA%\Code\User\mcp.json "servers" / ~\.cursor\mcp.json "mcpServers": merged, backed up (<file>.bak-<stamp>), idempotent;');
@@ -443,12 +474,16 @@ begin
   Writeln('                               ESCALATING when it does. Every honoured or refused request is audited on the engine''s stderr and in');
   Writeln('                               %LOCALAPPDATA%\drag-lint\control-channel-audit.log (who asked: pid + exe, when).');
   Writeln('  drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json]   (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner''s: --resume --owner NAME ends only it, other owners'' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- drag-lint shutdown --all --wait 30 stops the engines that run. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)');
+  Writeln('       further options:');
+  Writeln('       --format json   the same as --json.');
   Writeln('  drag-lint describe           --bundle <folder> [--dry-run]   add a labelled AI description to an existing chart bundle from its facts.json (same opt-in and privacy rules as ask --describe). Exit 0 described, 1 the model path failed or its answer was rejected (nothing written), 2 refused or usage.');
-  Writeln('  drag-lint rule-allow <project folder>\_D-RAG\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]   (lets the rules of your own that lie in this folder run on this machine: rules that came with a project do not run before that; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)');
+  Writeln('  drag-lint rule-allow <project folder>\_D-RAG\rules | <folder>\<id>.dlrule.json | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]   (lets the rules of your own that lie in this folder, or the one that is named, run on this machine: rules that came with a project do not run before that, and one that is added or changed later needs a new yes; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)');
   Writeln('  drag-lint rule-check <file.dlrule.json> --db <file.sqlite> | --project <X.dproj> [--rules-dir <dir>] [--json|--format json]   (checks a rule of your own, one read-only SELECT on the index, runs it and prints its rows and the time; exit 0 it works, 1 the file or the query is wrong, refused or too slow, with the reason, 2 nothing was checked)');
   Writeln('  drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)');
   Writeln('  drag-lint ai-credential      set|clear|status --integration describe [--endpoint <url>]   the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage.');
   Writeln('  drag-lint wiki --term "<phrase>" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias ("the scheduler") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\Wiki-Blocks-Authoring.md beside the program)');
+  Writeln('       further options:');
+  Writeln('       --format json   the same as --json.');
   Writeln('  drag-lint document --describe-in-remarks <bundle> --qname <Foo.TBar.Baz> [--apply|--no-backup] [--db PATH]   copy a described chart''s labelled AI text into the symbol''s DocInsight block as an <ai-description> element (one "AI-written (model, date, facts sha):" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).');
   Writeln('  drag-lint explain <rule-id> [--json|--format json] [--rules-dir <dir>]   (what one lint rule means, why it matters, bad / good example, default, fixable, and how to suppress it; an unknown id lists the nearest ids and exits 2)');
   Writeln('  drag-lint info [--json] [--db <file.sqlite>]...      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)');
@@ -459,10 +494,12 @@ begin
   Writeln('                               grammar_dlls (--json: grammar_dlls_stored / grammar_dlls_loaded / grammar_dlls_differ; text: a `grammar: DIFFERS` block): the index was parsed with other tree-sitter DLLs than this engine loads; the verdict is unchanged, the remedy is index --rebuild.');
   Writeln('                               text form: one "index: <path>  verdict: <v>" line per --db, then "  remedy: ..." when one is owed.');
   Writeln('                               library-resolve-owed: the DB was resolved without its platform library (marker schema_meta library_resolve_state = pending); --json adds library_resolve {state, reason, since_unix, library_state}, the text form a library_resolve line.');
+  Writeln('       further options:');
+  Writeln('       --format json   the same as --json.');
   Writeln('  drag-lint fb-snapshot --connection "Database=...;User=...;Password=...;DriverID=FB" --db <sql.sqlite>');
   Writeln('  drag-lint link-orm    --db <projDb.sqlite> --db <sqlDb.sqlite>');
   Writeln('                               reads Delphi and SQL symbols from EVERY --db; rebuilds orm_links in the LAST --db only (its db-index columns are --db positions)');
-  Writeln('  drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library)');
+  Writeln('  drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library). A unit is never renamed (its name is its file name; the verb changes text, it does not move files).');
   Writeln('  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix); a parameter also from its place in the heading of a class, record, interface or interface section');
   Writeln('  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)');
   Writeln('      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)');
@@ -472,7 +509,7 @@ begin
   Writeln('                               not verifiable (no .delphilsp.json, no answer) = said and written, with --verify-strict not written, exit 2');
   Writeln('  drag-lint generate-docs --qname <Foo.TBar.Baz> [--format xmldoc|pasdoc] [--db PATH]');
   Writeln('  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] [--library-db <file>: accepted and IGNORED, warns once]   - generate/repair a managed DocInsight comment');
-  Writeln('  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)');
+  Writeln('  drag-lint document --unit <file.pas|unit name> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)');
   Writeln('  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--only-stale|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)');
   Writeln('                                 scope: the compile closure restricted to the project''s own roots (_D-RAG\drag-lint-project.json, same declaration lint-all reads).');
   Writeln('                                 Vendored roots are named and skipped; --document-third-party writes to them too.');
@@ -482,6 +519,12 @@ begin
   Writeln('  drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]               - document every public decl in every indexed unit (no project scope)');
   Writeln('     batch modes (--unit/--project/document-all) default facts-only: an empty tag is never written, <param> never gets a skeleton, and <summary> appears only when harvested from a nearby // comment; add --stubs to keep a fresh comment that has no facts block');
   Writeln('     batch modes also skip TRIVIAL Get*/Set* property accessors (impl body <= docs.accessor_trivial_max_lines, default 2) by default; add --include-accessors to document them too');
+  Writeln('       further options:');
+  Writeln('       --base-dir <repoRoot>   the repository that --since asks.');
+  Writeln('       --no-seealso   managed doc comments without the seealso lines.');
+  Writeln('       --seealso   accepted and does nothing: seealso lines are the default.');
+  Writeln('       --since   write a since date from git or hg; without a repository none is written.');
+  Writeln('       --strip   remove the generated documentation instead of writing it.');
   Writeln('  drag-lint document --unit <file.pas> --strip [--apply|--no-backup] [--db PATH]   - REMOVE drag-lint-generated doc tags/blocks (marker-keyed; hand-written docs untouched)');
   Writeln('     --strip is also accepted on --qname/--project/document-all (strips just that symbol''s doc region, or every file in scope); mutually exclusive with --stubs');
   Writeln('     <seealso cref> links to related symbols (callees + siblings) are emitted BY DEFAULT in every document mode;');
@@ -494,21 +537,28 @@ begin
   Writeln('       the DB base name for indexes built before 1.18.0); an entry goes when its set empties; untagged legacy entries keep the old rules');
   Writeln('  drag-lint doc-forget --scope <file.pas|dir> (--project <Tag> [--rename <Tag>=<New>] | --untagged | --list-tags) [--apply|--no-backup]   - reap project tags on inbound doc facts');
   Writeln('     --project removes that tag (entries whose set empties go); --rename <Tag>=<New> renames it and alone is enough (its left side names the tag; if --project is also given it must match); --untagged drops untagged entries in blocks that carry tags; --list-tags counts every tag in scope. Dry run unless --apply');
-  Writeln('  drag-lint create-enum-helper --qname <TEnum> [--apply|--json|--preview-json|--no-backup] [--no-compile-gate] [--methods <csv>] [--tostring rtti|case] [--db PATH] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - generate a Byte-family record helper for an enum');
+  Writeln('  drag-lint create-enum-helper --qname <TEnum> [--apply|--json|--preview-json|--no-backup] [--no-compile-gate] [--methods <csv>] [--tostring rtti|case] [--db PATH] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]  - generate a Byte-family record helper for an enum');
   Writeln('     --methods tobyte,frombyte,tointeger,frominteger,tostring,fromstring (default: all 6); --tostring rtti (default, RTTI GetEnumName) or case (explicit case statement)');
   Writeln('     idempotent: a helper for the enum already indexed anywhere -> action=exists, no edit');
   Writeln('  drag-lint helpers-of <T> [--json] --db <db>   - list record/class helper edges targeting type T anywhere in the index');
-  Writeln('  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]  - add the declaring unit to uses');
-  Writeln('  drag-lint safe-delete --name <QName> [--json|--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]   - delete a symbol iff it has zero references');
-  Writeln('  drag-lint change-signature --name <QName[/N]> (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last ' +
-    'position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site, a comment the rewrite would lose (comment-in-list).     Limits: a block comment inside a kept argument moves with it, any other comment inside a rewritten parameter or argument list refuses instead of being dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine''s name refuses the plan.');
+  Writeln('       further options:');
+  Writeln('       --name <TypeName>   the type, when it is not given as the first argument.');
+  Writeln('  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]  - add the declaring unit to uses');
+  Writeln('  drag-lint safe-delete --name <QName> [--json|--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references');
+  Writeln('  drag-lint change-signature --name <QName[/N]> [--line <L>] (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also ' +
+    'declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site, a comment the rewrite would lose (comment-in-list), a use in a branch of a conditional that the index did not read (unread-branch).     Limits: a block comment inside a kept argument moves with it, any other comment inside a rewritten parameter or argument list refuses instead of being dropped; a multi-line call is joined onto its first line; an unresolved reference carrying the routine''s name refuses the plan when it could mean the routine. Overloads: /N is the parameter ' +
+    'count; two with the same count are told apart by their types, "Unit.TClass.Run(Integer, string)", or by --line, a line of the heading or the body.  A used unit outside the index is searched in the folders of --project and read: it refuses the plan only when it names the routine; one that is found nowhere is printed as "not seen" (JSON notSeen).');
   Writeln('                               An ambiguous refusal that ends with ''hint: re-index with the platform library'' (also move-member, create-overload): the index was built without the library; run the printed command, then plan again.');
-  Writeln('  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method');
-  Writeln('  drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]  - remove with blocks, proved binding by binding');
+  Writeln('  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]  - pull a statement run into a new method');
+  Writeln('  drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]  - remove with blocks, proved binding by binding');
   Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]');
   Writeln('  drag-lint compile-check <target.dproj|.pas> [--project <X.dproj>] [--db PATH] [--format json|text]   (no --db: caches only into the project''s unique manifest owner, else reports uncached; no index is required, the compile and report still run; exit 1 iff an Error finding)');
+  Writeln('       further options:');
+  Writeln('       --qname <path>   the file, when no path is given as the first argument.');
   Writeln('  drag-lint exception-facts (--target <routine> | --name <Type>) --db <db> [--json]   (which routine raises and handles which exception type; one row per site; no ancestry, no callers: ask exception-paths walks those)');
   Writeln('  drag-lint refresh-findings --project <X.dproj> [--db <db>] [--full] [--json]   (recompile stale units + refresh compiler_findings; >=2 stale -> full build; no --db = the project''s own DB)');
+  Writeln('       further options:');
+  Writeln('       --format json   the same as --json.');
   Writeln('  drag-lint ghost-check <dproj> ( --unit <real.pas> --buffer <buf> | --overlays <manifest> ) [--platform win32|win64] [--in-place] [--format json|text]');
   Writeln('       ^ compiles each UNSAVED buffer from a shadow dir; your real files are NEVER written.');
   Writeln('         --in-place restores the old behaviour (overwrites the real files for the compile,');
@@ -526,19 +576,46 @@ begin
   Writeln('                               one warm DelphiLSP. Exit 0 OK / 1 errors / 2 NOT CHECKED / 3 INCOMPLETE (a dependant or the index was');
   Writeln('                               missing, no answer in time, or more than --max-dependants, default 40). OK names what was checked and counts the');
   Writeln('                               unresolved name matches in other units, which nobody checked; it is not a build: no linking, forms or other projects.');
-  Writeln('  drag-lint cycles             --db <file.sqlite>    [--json] [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>]   (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles ' +
-    'under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading ''(library-copy cycle -- not fixable here)'', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc''s message) narrows it, a unit in no such cycle is exit 0 with a note; --unit <stem> also keeps the plain list, --edges, --causes, --plan and the graph to the group that unit is in; --format json = ' +
-    '[{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON (other_projects = when the fix adds a unit, the other projects that use a changed file and need it too: not compiled by the gate), no source written, stages the result in a shadow tree (default C:\TEMP\draglint_cyclefix_<pid>\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for ' +
-    '--platform, default the project''s active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; ' +
-    'forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE''s Cancel) kills the build, rolls an --apply back and exits 1 ("cancelled -- rolled back"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a "Fix it" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest''s library for ' +
-    'the build platform: --platform, else the --project''s active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub''s free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every ' +
-    'group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3''s fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge''s surface: members read, ' +
-    'writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark "fix breaks this" on every edge the default --plan / --fix removes: R3''s spoke->hub edges where R3 breaks the group, else the planner''s; --no-hub-surface = the planner''s everywhere');
+  Writeln('  drag-lint cycles             --db <file.sqlite>    [--json] [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>] [--build-in-project]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>]   (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after ' +
+    'the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading ''(library-copy cycle -- not fixable here)'', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc''s message) narrows it, a unit in no such cycle is exit 0 with a note; --unit <stem> also keeps the plain list, --edges, --causes, --plan and the graph to the group that unit is in; ' +
+    '--format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON (other_projects = when the fix adds a unit, the other projects that use a changed file and need it too: not compiled by the gate), no source written, stages the result in a shadow tree (default C:\TEMP\draglint_cyclefix_<pid>\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild ' +
+    '/p:Config=Debug for --platform, default the project''s active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the ' +
+    'registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); --build-in-project = the builds write into the project''s own folders and run its build events (default since 2.12: temporary folders, events held back; a project whose output cannot be moved is refused, own-output); a stand-down request (drag-lint shutdown --db <db>, or the IDE''s Cancel) kills the build, rolls an --apply back and exits 1 ("cancelled -- rolled back"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a "Fix it" block ' +
+    'per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest''s library for the build platform: --platform, else the --project''s active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub''s free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A ' +
+    'for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3''s fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) ' +
+    'without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge''s surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark "fix breaks this" on every edge the default --plan / --fix removes: R3''s spoke->hub edges where R3 breaks the group, else the planner''s; --no-hub-surface = the planner''s everywhere');
   Writeln('  drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text] [--json]   (interface->impl moves + unused units)');
   Writeln('  drag-lint uses-fix <unit.pas> --project <dproj> --db <file.sqlite> [--platform win32|win64] [--apply] [--remove-unused] [--only <unit,...>] [--format json|text]   (compiler-verified uses cleanup; --format json lists every candidate with a status -- verified | skipped | deselected -- and --only restricts which are compiled and written, so a reviewed partial apply is expressible; a unit --only names that is in the uses clause but in no project index -- an RTL/VCL/library unit -- is decided by compiling too: removed when it has no initialization section (with --remove-unused), else moved to the implementation section, else skipped)');
+  Writeln('       further options:');
+  Writeln('       --library-db <db>   the index of the platform library to use instead of the one the settings name; none = no library.');
   Writeln('  drag-lint generate-test --qname <Foo.TBar.Baz> [--framework dunitx|dunit] [--db PATH]');
   Writeln('  drag-lint format <file> [--yadf-path PATH] [--dry-run] [--diff]   (rewrites the file IN PLACE via YADF; --dry-run resolves + version-checks and writes nothing, --diff formats a copy and prints the diff. Pascal source only (.pas, .dpr, .dpk, .inc, .pp, .lpr): any other file, a form file too, is refused with exit 2. Refuses YADF older than 1.0.6.6 (exit 4) and restores the file if formatting changes what the unit declares (exit 5). Exit 0 also when YADF declines the file (its content guard leaves it unchanged; prints "Declined: <file>", not a failure))');
+  Writeln('       further options:');
+  Writeln('       --qname <path>   the file, when no path is given as the first argument.');
   Writeln('  drag-lint check-ast <file> [--profile <name>] [--db PATH] [--library-db <lib.sqlite>|none] [--rule <id>] [--format text|json] [--json] [--output <file>]');
+  Writeln('       further options:');
+  Writeln('       --apply   write the change (with --fix); without it the command prints what it would do and touches nothing.');
+  Writeln('       --baseline <file.json>   leave out the findings this file holds; only new ones are reported.');
+  Writeln('       --compile-gate   with --fix: compile the project after the edit and take the edit back when it breaks the build.');
+  Writeln('       --counterpart-db <db>   the index of the other side (client or server, tests or main code), asked whether a symbol is used there.');
+  Writeln('       --diff   with --fix: print the edits as a unified diff; nothing is written.');
+  Writeln('       --disable <id,id>   comma list of rule ids switched off for this run.');
+  Writeln('       --fail-on <level>   exit nonzero only for a finding of at least error, warning, info or hint; none: always 0.');
+  Writeln('       --fix   apply the fixes a rule can compute itself; with --apply they are written.');
+  Writeln('       --fix-line <L>   line number of the finding to fix (with --fix-rule).');
+  Writeln('       --fix-naming   accepted and ignored since 1.37.0: --fix does the renames.');
+  Writeln('       --fix-rule <id>   the id of the rule whose finding is fixed (with --fix-line).');
+  Writeln('       --labels   print the label of the rule (the short text) in front of each message.');
+  Writeln('       --no-backup   do not keep a .bak copy of a file the command rewrites (use only under version control).');
+  Writeln('       --no-compile-gate   with --fix: skip that compile check; the result is then unverified.');
+  Writeln('       --no-seealso   managed doc comments without the seealso lines.');
+  Writeln('       --notices-file <path>   write the run notices as a JSON array of rows with kind notice, even when empty.');
+  Writeln('       --notices-in-findings   put the notice rows back into the --json findings array, as 2.3 did.');
+  Writeln('       --seealso   accepted and does nothing: seealso lines are the default.');
+  Writeln('       --stand-in-for <realpath>   the real path of the file when the text being linted is a temporary copy.');
+  Writeln('       --taint-profile strict|desktop   the taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names.');
+  Writeln('       --write-baseline <file.json>   record the findings of this run as the baseline and exit 0.');
+  Writeln('       --quiet   no progress lines on stderr.');
   Writeln('  drag-lint dump-refs <file> --db PATH   (diagnostic: refs + enclosing_symbol_id attribution)');
   Writeln('  drag-lint doc-drift --qname X --db PATH [--json]   (diagnostic: deterministic doc-vs-code drift findings for one symbol)');
   Writeln('  drag-lint dump-call-edges --db PATH     (diagnostic: resolved call edges: ref_id|target_qname|confidence)');
@@ -563,13 +640,17 @@ begin
   Writeln('  drag-lint convert-validate --rules <file> [--from <FromType>] [--to <ToType>] [--print-parsed] [--glyph-stitch] [--db PATH ...]   (--glyph-stitch (OFF by default; also errors on a G[I/N] link whose --from class has no glyph-count reader); parse+validate a reFind-superset conversion-rules DSL; checks #link/#default paths against the real --from/--to members, segment by segment with no depth limit (a published leaf; each hop published, or public and class-typed; private never) -- lazily, per class, no tree is built, so --depth and the book''s #depth are ignored here (and by the hidden convert-reemit), though a bad #depth (not 1..10, or a second one) is a line N error, and so is a From-only header (''#convert TFoo -> '' or ''#convert TFoo'': ''#convert TFoo has no To type''; ''#useswap X -> '': ' +
     '''#useswap X has no replacement unit''); and a #link glyph expression (<FromPath> G[I/N], stitched G[1/6]G[2/6], per-N alternatives split by commas, G[count]) for syntax, I in 1..N and one alternative per N, naming the column; ''line N: warning:'' lines (e.g. a straight NumGlyphs carry beside a G-link) never change the exit code; a path whose members all EXIST but one is inaccessible (private anywhere, protected anywhere, a public leaf) is a warning on stdout, not an error: ''line N: warning: <path>: <Member> is <visibility> in <Class>; never applied unless a descendant class changes its visibility'' -- only a segment naming no member is "not found" (exit 1); without BOTH --from and --to the book is only PARSED -- no path is checked -- and a ''NOTE:'' line on stderr says so; a #warn path or ' +
     '{Prop} placeholder, or a #check-ref ToPath, naming no member is a line N error, and so is a malformed #warn / #check-ref (1.26.5); no JSON mode)');
+  Writeln('       further options:');
+  Writeln('       --no-to-persistent   go on above TPersistent, up to TObject.');
   Writeln('  drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...]   (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book''s #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no ' +
     '#default lines; --surface dfm lists only what a form file can set: nothing below a property that is not published (Parent, Canvas) or that refers to another component (PopupMenu, Images), and with the default depth one level less while there are more than 20000 paths; #note lines say what is missing, --all-paths lists everything; --progress-interval S: see PROGRESS below)');
   Writeln('    PROGRESS (proptree, convert-scaffold): --progress-interval S (whole seconds; default 0 = OFF) writes one JSON line to STDERR at most every S seconds while the tree is built -- {"progress":{"elapsed_s":12.3,"verb":"proptree","class":"<qname>","depth":2,"max_depth":5,"classes_done":41,"classes_queued":7,"nodes":3114}} -- stdout is unchanged; S not decimal digits (x, -1, +3) or missing exits 2; every stderr line is flushed BEFORE the stdout document, which is written in one piece (a merged pipe reads notes, then the whole document); convert-apply / convert-validate reject --progress-interval as an unknown argument (exit 3) -- convert-apply takes --progress instead (1.33.0: one line per finished unit, see convert-apply); cancel = kill the process (the default write-back is kill-safe: each ' +
     'memoized type is its own SQLite statement)');
-  Writeln('  drag-lint convert-apply --unit <F.pas> [--unit <G.pas> ...] --rules <file> --db PATH [--db ...] [--only Name1,Name2,...] [--only-type Type1,Type2] [--castlib <file>] [--glyph-stitch] [--apply] [--no-backup] [--raise-encoding "<path>=utf8-bom" ...] [--no-warn-unlinked] [--no-reconcile-uses] [--no-reindex] [--old-platform-db <file> ...] [--progress] [--format json|--json]   (--glyph-stitch (OFF by default; without it a G[I/N] book is refused) slices and stitches a TBitmap strip per the book glyph expressions on the .dfm surface, outcomes in apply/1 glyphs[]; locates .dfm component instances matching a #convert rule and rewrites all 5 surfaces: declaration retype + uses-add + .dfm re-emit + property/event access-site rewrite + runtime-creator retype/TODO markers; without --apply this is ' +
-    'DRY-RUN ONLY (preview, writes nothing); --apply writes for real with backups + a recovery.txt unless --no-backup; --format json emits schema apply/1 -- the six report surfaces plus a typed items[] carrying a machine-readable kind per line, so the conversion REMAINDER can be dispatched on instead of parsed out of prose, plus resolved_defaults[] (informational receipts, kept OUT of items[] because on a real form they run to thousands and would bury the remainder); --castlib names the .castlib whose enum blocks translate a #link value when the link carries a cast suffix; a source property some converted instance carries that no #link carries and no #ignore acknowledges is warned ONCE per (source type, property) as "dropped on N of M converted instance(s)" -- a minority count is the stronger ' +
-    'signal -- and counted in json as unlinked_source_properties / unlinked_source_property_sites / unlinked[]; --no-warn-unlinked drops the warnings and keeps the count; the book''s UNIT rules act on the unit too: #unuse Old removes it, #use New adds it to the implementation uses when absent from both clauses, #useswap Old -> New1[, New2] removes Old and adds each New once into the section Old was in (a unit that does not use Old gets no edit from the swap) -- a unit both added and removed is kept, an entry inside a {$IF...} region refuses the unit (exit 1, nothing written); with no sibling .dfm, no #convert block or no matching instance the unit rules run alone (component part skipped; a book with no unit rules still needs the .dfm, exit 1); json adds component_part, uses[] ' +
+  Writeln('       further options:');
+  Writeln('       --no-to-persistent   go on above TPersistent, up to TObject.');
+  Writeln('  drag-lint convert-apply --unit <F.pas> [--unit <G.pas> ...] --rules <file> --db PATH [--db ...] [--only Name1,Name2,...] [--only-type Type1,Type2] [--castlib <file>] [--glyph-stitch] [--apply] [--no-backup] [--raise-encoding "<path>=utf8-bom[:<code page>]" ...] [--no-warn-unlinked] [--no-reconcile-uses] [--no-reindex] [--old-platform-db <file> ...] [--progress] [--format json|--json]   (--glyph-stitch (OFF by default; without it a G[I/N] book is refused) slices and stitches a TBitmap strip per the book glyph expressions on the .dfm surface, outcomes in apply/1 glyphs[]; locates .dfm component instances matching a #convert rule and rewrites all 5 surfaces: declaration retype + uses-add + .dfm re-emit + property/event access-site rewrite + runtime-creator retype/TODO markers; without ' +
+    '--apply this is DRY-RUN ONLY (preview, writes nothing); --apply writes for real with backups + a recovery.txt unless --no-backup; --format json emits schema apply/1 -- the six report surfaces plus a typed items[] carrying a machine-readable kind per line, so the conversion REMAINDER can be dispatched on instead of parsed out of prose, plus resolved_defaults[] (informational receipts, kept OUT of items[] because on a real form they run to thousands and would bury the remainder); --castlib names the .castlib whose enum blocks translate a #link value when the link carries a cast suffix; a source property some converted instance carries that no #link carries and no #ignore acknowledges is warned ONCE per (source type, property) as "dropped on N of M converted instance(s)" -- a minority count ' +
+    'is the stronger signal -- and counted in json as unlinked_source_properties / unlinked_source_property_sites / unlinked[]; --no-warn-unlinked drops the warnings and keeps the count; the book''s UNIT rules act on the unit too: #unuse Old removes it, #use New adds it to the implementation uses when absent from both clauses, #useswap Old -> New1[, New2] removes Old and adds each New once into the section Old was in (a unit that does not use Old gets no edit from the swap) -- a unit both added and removed is kept, an entry inside a {$IF...} region refuses the unit (exit 1, nothing written); with no sibling .dfm, no #convert block or no matching instance the unit rules run alone (component part skipped; a book with no unit rules still needs the .dfm, exit 1); json adds component_part, uses[] ' +
     '{action,unit,section,line,rule,reason}, uses_removed, uses_added; the To type''s unit goes to the INTERFACE uses when the retyped field is declared in the interface, and is MOVED there from an implementation-only use (1.23.0);EVERY #convert block is validated and freshness-checked -- each #link/#default against its own From/To types, each #mapping against the blocks that #apply it -- with each path resolved segment by segment, no depth limit (a published leaf; each hop published, or public and class-typed; private never); a #convert type that resolves in no --db REFUSES the unit, dry run and --apply alike -- an index gap, not a rule error (''<Type> (line N) resolves in no --db -- index gap in the library or project index; reindex, or report it, before converting''); json classes_built counts ' +
     'the classes whose members were resolved; a #link/#default/#mapping path through a member that exists but is inaccessible is SKIPPED, never applied and never an error -- the unit converts the rest -- and reported as a ''line N: warning: ...'' line (text: under Warnings; json: warnings[] strings, items[] kind rule-path-unreachable, and unreachable[] {line,path,member,visibility,class,reason,message}); an inherited/inline .dfm object of a From type whose declaring ancestor is not converted is SKIPPED, never converted, while the unit''s own instances, code and unit rules convert (1.22.0) -- each reported as a ''line N: warning: ...'' line (json: warnings[], items[] kind inherited-instance-skipped, and inherited[] {name,type,line,ancestor_unit,ancestor_state,reason,action}; ancestor_state ' +
     'unconverted|converted|mismatched|outside: the declaring ancestor -- the nearest ancestor class whose .dfm opens it with object -- still has the From type, already has the To type, has a third type, or is not determinable: in no --db, or an ancestor .dfm on the way is missing or binary, which stops the walk; --only filters inherited[] too); one whose declaring ancestor ALREADY has the To type is RETYPED (1.26.0, C8 N2): inherited X: TFrom -> inherited X: TTo, keyword kept, nested and inline-frame children too; the properties its block overrides convert per the book (what it does not stream it inherits: no default resolved, no #default written); its code access sites are rewritten as for an own instance and the To unit is added; every code access to a field a converted ancestor declares ' +
@@ -600,7 +681,7 @@ begin
   Writeln('    --format sarif            emit SARIF 2.1.0 (in addition to text|json)');
   Writeln('    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).');
   Writeln('                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.');
-  Writeln('    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)');
+  Writeln('    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then, only when no project is known, the working folder; lint-all says which it took)');
   Writeln('    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)');
   Writeln('    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), style (the twenty-three rules of style that were on by default before, ten until 2.10 and thirteen until 2.11), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins');
   Writeln('    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project''s ProjectVersion (index --all: each section''s own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)');
@@ -641,6 +722,7 @@ begin
   Writeln('                               banner and exit 0. Until 2026-08-28 every one of those FATALed with exit 3.');
   Writeln('                               Only menu-tree and menu-drift print help of their own; one banner answers every other verb.');
   Writeln('  Exit reason: an unknown verb (2), unknown flag (3) or stale index (3) also says WHY -- stderr line error[<reason>]:, or with --json a stderr object {"error":"<reason>"}.');
+  Writeln('  Exit 10: a DLL of the program (tree-sitter, a grammar, sqlite3) is missing, damaged or of the wrong kind; stderr names the file.');
   Writeln('');
   Writeln('  drag-lint menu-tree --project <X.dproj> --db <file.sqlite> [--root <QName>] [--with-dfm] [--format text|json|paths] [--json] [--output <f>]   (the menu tree a program BUILDS IN CODE, read statically: helpers recognised by body, click wrappers, callbacks, const-array / case captions; a caption it cannot evaluate is a dynamic node + a note; --with-dfm adds the .dfm menus (DevExpress bars / ribbon / backstage / bar popups, VCL TMainMenu / TPopupMenu) as roots with the code-added links grafted in; exit 0 ran, 2 usage/setup, 3 stale index)');
   Writeln('  drag-lint menu-drift --project <X.dproj> --db <file.sqlite> --registry <features dir> [--with-dfm] [--format text|json] [--json] [--output <f>]   (the code-built menu tree (+ the .dfm menus with --with-dfm) vs the registry''s ide-menu PATHS and app-menu (form, path) surfaces -- an app-menu surface implies --with-dfm; --registry defaults to <project>\_D-RAG\menu-registry: MISSING (renamed? hint), MOVED (now at), UNREGISTERED (skeleton surface), NOTE; exit 0 no drift, 1 drift, 2 usage/setup, 3 stale index)');
@@ -655,32 +737,34 @@ begin
   Writeln('  drag-lint repo info           (--repo <file> | --project <project file>) [--json|--format json]   (path, schema version, rows per table, DL_META keys; 2.6: one line domain binding: <DOMAIN> = ... per saved --domain-bind, with --json the array domainBindings; 2.9: the events per side, with --json the object eventSides; exit 1 when not a repository)');
   Writeln('  drag-lint repo import-fb      --connection "<Firebird connection string>" (--repo <file> | --project <project file>) [--replace]   (copy the FIB$ registry tables; ALIGNMENT -2 becomes NULL; read-only on Firebird; --replace writes a before-import text backup first; exit 1 failure, 2 schema drift)');
   Writeln('  drag-lint repo seed-fb        (--connection "<Firebird connection string>" | --ddl <file.sql>[;...] [--ddl ...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (fill an EMPTY repository from the Firebird schema or a DDL script; prints the change set and writes nothing unless --apply or --select; read-only on Firebird)');
-  Writeln('  drag-lint repo refresh-schema (--connection "<Firebird connection string>" | --ddl <file.sql>[;...] [--ddl ...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (re-read the schema into a filled repository as a change set: new and changed values are checked, vanished ones are unchecked deletes; hand-edited columns are never touched; no --apply = dry run; --select <id file> writes exactly the listed ids; schema 8: also column position, own default, COMPUTED BY, identity, precision, charset, collation, COMMENT ON text, CHECK text, constraint index, sequence options, tables (global temporary, external) and indices, then DL_META schema_facts_version = 8 once every fact change is applied)');
+  Writeln('  drag-lint repo refresh-schema (--connection "<Firebird connection string>" | --ddl <file.sql>[;...] [--ddl ...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (re-read the schema into a filled repository as a change set: new and changed values are checked, vanished ones are unchecked deletes; hand-edited columns are never touched; 2.12: one line per column says what changed, for example BIGINT -> SMALLINT, and a VAR_TYPE set by hand stays while the column keeps its type; no --apply = dry run; --select <id file> writes exactly the listed ids; schema 8: also column position, own default, COMPUTED BY, identity, precision, charset, collation, COMMENT ON text, CHECK text, constraint index, sequence options, tables (global temporary, external) and ' +
+    'indices, then DL_META schema_facts_version = 8 once every fact change is applied)');
   Writeln('  drag-lint repo backup         (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>]   (write a backup of the field repository: text = the diffable text file (the default, <repo>.txt), sql = an SQL script of the DDL and one INSERT per row (<repo>.sql), zip = a zip of a consistent copy of the repository file (<repo>.zip); a backup of the DATABASE is repo backup --connection)');
   Writeln('  drag-lint repo restore        --in <backup file> (--repo <file> | --project <project file>) [--format text|sql|zip] [--replace]   (create the repository when missing; give the --format the file was written in; a malformed or damaged backup prints a message, exits 2 and changes nothing) A #DLREPO 7 or 8 text backup restores into the current schema (9, 1.67).');
   Writeln('  drag-lint repo gen-memtable   --in <csv file> [--name <Name>] [--output <file>]   (Pascal source that builds the fields of a TFDMemTable from a field-definition CSV; exit 2 on a bad CSV)');
-  Writeln('  drag-lint repo gen-param-array (--in <unit.pas> [--dfm <file>] | --project <X.dproj> --all [--only <unit,...>]) [--query <Name>] [--table <Name>] [--step-size <n>] [--progress-form <Form>] [--prepare-queries] [--plan | --apply --project <X.dproj> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] [--json]   (FireDAC Array-DML loop from the unit''s DFM, inserted as a braced comment before the final end., between two // region DL-PARAM-ARRAY marks (2.10): the same input again changes nothing (up-to-date), another input replaces the block, a block changed by hand is kept and the unit refused (edited-block, exit 1); no flag prints the block, --plan the diff, --apply writes through ONE compile gate; --prepare-queries first does the IDE assistant''s query preparation (each ' +
-    'SELECT TFDQuery gets its TFDUpdateSQL INSERT SQL, ObjectView=False, no CachedUpdates; update object / schema adapter renamed ZZZ* (parked, not deleted, so it can be restored), persistent fields removed with their declarations; .dfm + .pas diffs in --plan, both written through the gate); exit 1 a unit refused or no block, 2 bad flags or a baseline that does not build)');
+  Writeln('  drag-lint repo gen-param-array (--in <unit.pas> [--dfm <file>] | --project <X.dproj> --all [--only <unit,...>]) [--query <Name>] [--table <Name>] [--step-size <n>] [--progress-form <Form>] [--prepare-queries] [--plan | --apply --project <X.dproj> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]] [--json]   (FireDAC Array-DML loop from the unit''s DFM, inserted as a braced comment before the final end., between two // region DL-PARAM-ARRAY marks (2.10): the same input again changes nothing (up-to-date), another input replaces the block, a block changed by hand is kept and the unit refused (edited-block, exit 1); no flag prints the block, --plan the diff, --apply writes through ONE compile gate; --prepare-queries first does the IDE assistant''s ' +
+    'query preparation (each SELECT TFDQuery gets its TFDUpdateSQL INSERT SQL, ObjectView=False, no CachedUpdates; update object / schema adapter renamed ZZZ* (parked, not deleted, so it can be restored), persistent fields removed with their declarations; .dfm + .pas diffs in --plan, both written through the gate); exit 1 a unit refused or no block, 2 bad flags or a baseline that does not build)');
   Writeln('  drag-lint repo gen-orm        (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and named; 2.10: new units have the binary form only, --stream-form both adds Writer / Reader (MStreams); --base-units on also writes the ' +
     'small public base units the classes need (binary form, no design-time pair); new i<T>.PAS + u<T>.PAS ORM units per repository table; 2.0: the u units are runtime units and declare no Register -- gen-orm writes one design-time pair with them, uMicOrmRegister.PAS (the only Register: one RegisterComponents call over every Tmc<T> of the folder, a unit that still registers itself left to do so) and the design-only package dclMicOrm.dpk (requires rtl, vcl, dbrtl, FireDAC*; contains uMicOrmRegister and every i / u unit; no runtime ORM package exists); --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator''s table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to ' +
     'project: per new file; 1.65: an enumeration column (ISENUM) starts at Low(T), streams as its byte via DefineProperties (DB-RAD regions 16 / 17) and is stored as a byte (AsByte) or an integer (any other FIELD_AS_TYPE); 1.66: every u<T> also gets BinWrite / BinRead for the binary object format (DB-RAD regions 18 / 19: one TMicBinaryWriter call per column in name order, BinRead its mirror; an enumeration is one byte, ToByte / FromByte; 1.67: region 19 reads an enumeration with AReader.ReadEnumByte<TEnum>(''X''), never TEnum.FromByte); 1.67: the DefineProperties handlers of an enumeration column are Read<X>Byte / Write<X>Byte with X = the column name without ''_'' (the stream property stays ''<column>Byte''); TDate / TTime columns go through TDateTime(fX) in regions 10 / 11 (1.66); --json (1.65): ' +
     'one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.');
-  Writeln('  drag-lint repo update-orm     (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--field-events on|off] [--save] [--overwrite-edited <id,...|all>] [--legacy-exit-codes] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes ' +
-    'them; a method changed by hand is kept and named; 2.10: without --stream-form every existing unit keeps the form it has, the output counts the older ones; 2.7: --stream-form binary removes Writer / Reader (regions 10 / 11) and MStreams from existing units, services changes only the data services; methods with hand code stay and are named, exit 4; rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a unit nothing needs is removed (uses -X; 2.4: any unit the index or the generator''s table knows, not only the TableTools ones (a unit no index knows is kept); a unit linked for its initialization (FireDAC.Phys*, Vcl.Imaging.*) and System.SysUtils in a unit with ' +
-    'statements are kept) only when every name the unit uses resolves and none needs it; without --db the unit regions 10 / 11 call (uMicStreamFields) is still added, nothing is removed and the run prints uses clauses not cleaned: no index (--db) once; and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 5 with --apply (a dry run lists them, exit 0); 2.6: when a kept region or a refused unit needs the same change as ' +
-    'another region of the table''s i/u/_SERVER/_CLIENT units, none of them is written and one REFUSED, the unit set of table line says which region, why and what to do (exit 5); hand code outside the regions that uses a member no longer generated (AssignI) is listed as hand code <file>(<line>) and changes no exit code; --legacy-exit-codes: 1 in place of 4 and 5, as up to 2.5; each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 4 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that ' +
-    'existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 2.5: an enumeration of a one-byte (BINARY(1)) column is bound with Set1Byte in BOTH forms -- save and the Load key -- since .AsByte raises FireDAC [Stan]-19 on such a parameter, and the older .AsByte:= Obj.X.ToByte line of a region without a hash is read as generator output and replaced; 2.5: --timestamp-bind <Unit>.<Routine> (opt-in) binds each TSQLTimeStamp parameter of region 9 with <Routine>(QRYSave.Params[n], Obj.X) and adds <Unit> to the uses clause, and an unhashed region 9 already calling it is no longer hand code; --save (with --apply) stores the value as the repository setting timestamp_bind, which every later update-orm / gen-dataservice run without the option ' +
-    'uses; 2.6: --domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..." (repeatable; keys type, read, write, same, reset, save, or <DOMAIN>:none) gives every column of a domain a property type of your own (stored value in X_Stored), a reset function or a save routine; --save (with --apply) keeps it; --timestamp-bind none overrides it for one run (with --save it clears the setting); with neither option nor setting update-orm REFUSES a unit whose region 9 already calls a bind routine instead of reverting it to .AsSQLTimeStamp; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the ' +
-    'enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists ''skipped <file>: regions 16 / 17 not inserted: <why>'' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and '', uMicBinaryStream'' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists ''skipped <file>: regions 18 / 19 not inserted: <why>'' (not a ' +
-    'REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed ''REFUSED region <id>, hand code in a region without a hash (...)''; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)');
+  Writeln('  drag-lint repo update-orm     (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--new-key-reply] [--field-events on|off] [--save] [--overwrite-edited <id,...|all>] [--legacy-exit-codes] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every ' +
+    'Save; off removes them; a method changed by hand is kept and named; 2.10: without --stream-form every existing unit keeps the form it has, the output counts the older ones; 2.7: --stream-form binary removes Writer / Reader (regions 10 / 11) and MStreams from existing units, services changes only the data services; methods with hand code stay and are named, exit 4; rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a unit nothing needs is removed (uses -X; 2.4: any unit the index or the generator''s table knows, not only the TableTools ones (a unit no index knows is kept); a unit linked for its initialization (FireDAC.Phys*, Vcl.Imaging.*) and ' +
+    'System.SysUtils in a unit with statements are kept) only when every name the unit uses resolves and none needs it; without --db the unit regions 10 / 11 call (uMicStreamFields) is still added, nothing is removed and the run prints uses clauses not cleaned: no index (--db) once; and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 5 with --apply (a dry run lists them, exit 0); 2.6: when a kept region or a refused ' +
+    'unit needs the same change as another region of the table''s i/u/_SERVER/_CLIENT units, none of them is written and one REFUSED, the unit set of table line says which region, why and what to do (exit 5); hand code outside the regions that uses a member no longer generated (AssignI) is listed as hand code <file>(<line>) and changes no exit code; --legacy-exit-codes: 1 in place of 4 and 5, as up to 2.5; each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 4 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); 2.12: without --save-form each unit keeps ' +
+    'the form it has, and the run lists the properties that are new, gone or of another type and the hand code that uses one; 2.12: a NextID of a server unit written up to 2.11 that reads its number before the command has fetched it (an access violation) is repaired in every unit of --code-dir and --server-dir, with --table in the units of these tables, and shown as NextID, line <n>; another form of it is listed as hand code; --save-form legacy = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 2.5: an enumeration of a one-byte (BINARY(1)) column is bound with Set1Byte in BOTH forms -- save and the Load key -- since .AsByte raises FireDAC [Stan]-19 on such a parameter, and the older ' +
+    '.AsByte:= Obj.X.ToByte line of a region without a hash is read as generator output and replaced; 2.5: --timestamp-bind <Unit>.<Routine> (opt-in) binds each TSQLTimeStamp parameter of region 9 with <Routine>(QRYSave.Params[n], Obj.X) and adds <Unit> to the uses clause, and an unhashed region 9 already calling it is no longer hand code; --save (with --apply) stores the value as the repository setting timestamp_bind, which every later update-orm / gen-dataservice run without the option uses; 2.6: --domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..." (repeatable; keys type, read, write, same, reset, save, or <DOMAIN>:none) gives every column of a domain a property type of your own (stored value in X_Stored), a reset function or a save routine; --save (with --apply) keeps it; --timestamp-bind none ' +
+    'overrides it for one run (with --save it clears the setting); with neither option nor setting update-orm REFUSES a unit whose region 9 already calls a bind routine instead of reverting it to .AsSQLTimeStamp; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists ''skipped <file>: regions 16 / 17 not inserted: <why>'' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) ' +
+    'gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and '', uMicBinaryStream'' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists ''skipped <file>: regions 18 / 19 not inserted: <why>'' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed ''REFUSED region <id>, hand code in a region without a hash (...)''; ' +
+    '--overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)');
   Writeln('  drag-lint repo upgrade-orm-headers (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--fix-callers --db <index>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (one-time, 1.54: replaces the generated with-header of Assign / AssignTo and the unused Reader locals in the existing u<T> units, and AssignI by the overloaded Assign in each i<T> + u<T> pair (both units or neither); dry-run diff unless --apply; a hand-edited header or pair is listed and left alone; every remaining call of AssignI is listed as file(line); --fix-callers --db <index> (1.66): also rewrites the calls of AssignI that the index (built before the upgrade) resolves onto a converted pair''s Tmc<T> / Imc<T> (find-callers --receiver-type), in any file, each listed as ' +
     'caller L:C AssignI -> Assign (type) in the dry run; other receivers and untyped calls stay, and a file whose sites no longer read AssignI( is left alone and listed as stale; run repo update-orm as well, it rewrites the regions; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)');
   Writeln('  drag-lint repo gen-orm-tests  (--repo <file> | --project <project file>) --tests-dir <folder> [--table <T,...>] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--apply [--no-backup]]   (2.10: --stream-form both adds the MStreams test; 1.66, 1.67: per table one DUnitX unit Test.BinRoundTrip.<T>.pas -- fixture class TOrmFixture<T> (Fill: every stored column a named value of its own; FirstDiff: the first column that differs, doubles / timestamps bit for bit); TBinRoundTrip<T>Tests: FilledRoundTrip, DefaultsOverwriteFilled, TruncatedStreamRaises, FirstDiffNamesEachColumn (BinWrite -> BinRead, regions 18 / 19); TOrmObject<T>Tests: MStreamsRoundTrip (Writer / Reader, regions 10 / 11), ComponentRoundTrip ' +
     '(WriteComponent / ReadComponent), AssignCopiesEveryColumn, AssignSharesNoObject (region 4), AssignInterfaceIsDeepCopy (region 5), InitializeResetsEveryColumn (region 3); NoStoredColumnStreamsNothing for a table without a stored column. Per keyed table also Test.ServerLoad.<T>.pas: TDataService_<T>_SERVER on the test project''s uOrmTestDb (OrmTestThreadStorage / OrmTestLog on a TEST database -- the tests write): LoadMissLeavesObjectUnchanged and, with a nullable non-key column, NullSurvivesLoadSave in DUnitX category OrmNull (owner decision H6 open). Dry run unless --apply; prints ''add to project: <file>'' per new unit; ''skipped <file>: column <C> has no Binary form (VAR_TYPE <V>); ...'' and ''skipped <file>: no SERVER Load test: <why>'' (no key, or a key that is not an integer / string). Exit ' +
     '1 without --tests-dir <existing folder> or for an unknown table.)');
-  Writeln('  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and named; 2.10: the ' +
-    'object is sent with WriteTo / ReadFrom, with --stream-form both through Writer / Reader; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; 2.11: the client one is unit uDIContainerConfig_Client); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, ' +
-    'units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.');
+  Writeln('  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--new-key-reply] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and ' +
+    'named; 2.10: the object is sent with WriteTo / ReadFrom, with --stream-form both through Writer / Reader; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; 2.11: the client one is unit uDIContainerConfig_Client); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code ' +
+    '-- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.');
   Writeln('  drag-lint repo migrate        (--repo <file> | --project <project file>) [--apply]   (schema 1 .. 13 -> 14: 14 adds DL_DATASET_EVENTS (the events of a dataset such as BeforePost, 2.9); 13 adds DL_EVENT_SIDES (which side runs a stored event, 2.9) with the sides of the rule; 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also ' +
     'DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes ' +
     '<repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-14 file prints already at schema 14)');
@@ -976,7 +1060,7 @@ begin
   Writeln('                               --fit <class> (with --class) compares each used property and event with that class: not there, not published, an event with other');
   Writeln('                               parameters, or another type. --json has the schema component-report/1; --html is one page, a click on a component opens its form file.');
   Writeln('                               Exit 0 = written (with --fit: all of it fits); 1 = --fit found something that does not fit; 2 = usage, or an index or class not found; 3 = unknown flag.');
-  Writeln('  drag-lint datamodule split   (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <path>] [--platform win32|win64] [--json | --format text|json]');
+  Writeln('  drag-lint datamodule split   (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <path>] [--build-in-project] [--platform win32|win64] [--json | --format text|json]');
   Writeln('                               2.2: how to cut one data module into smaller modules, and move one part out. <module> as in report.');
   Writeln('                               --plan (nothing is written): components that belong together (master / detail, lookups, a data source and its');
   Writeln('                               dataset) are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is');
@@ -1012,7 +1096,7 @@ begin
   Writeln('                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).');
   Writeln('                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,');
   Writeln('                               read-only or cannot be changed safely (each is named); 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
-  Writeln('  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]');
+  Writeln('  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>] [--allowed-fonts <file>]');
   Writeln('                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)');
   Writeln('                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code');
   Writeln('                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or');
@@ -1020,6 +1104,9 @@ begin
   Writeln('                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.');
   Writeln('                               Each font with its origin: Windows 10 and 11, new in 11, optional feature, Office, or in no Microsoft list.');
   Writeln('                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.');
+  Writeln('                               letters: for each font and size the height of the small letters at 96, 120, 144 and 192 dpi, the size that reaches Tahoma 8, and');
+  Writeln('                               the fonts your colleagues need (they do not come with every Windows). --html draws each font and size with Tahoma 8 below it.');
+  Writeln('                               --allowed-fonts <file> writes these fonts once as the setting allowed_fonts of drag-lint-lint.json; a file that is there is not changed.');
   Writeln('                               --project reads the project''s own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.');
   Writeln('                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:');
   Writeln('                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.');
@@ -1083,6 +1170,14 @@ begin
   Writeln('                               with --commit-time. --branch keeps the trends of branches apart. A second export of a revision replaces the first.');
   Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: a bundle holds the whole result.');
   Writeln('                               Exit 0 = written; 1 = the store or the index failed; 2 = usage, or no revision or commit time; 3 = unknown flag.');
+  Writeln('  drag-lint format-method      --in <U.pas> (--line <n> | --qname <TClass.Method> | --range <a-b>) [--ini <yadf.ini> | --no-ini] [--file-name <U.pas>] [--formatter <YADF2.exe>] [--apply] [--json]');
+  Writeln('                               formats ONE method and leaves every other byte of the unit as it was; a preview unless --apply is given');
+  Writeln('                               The formatter comes with drag-lint (folder yadf2, a program of its own under MPL-2.0); an installed YADF is not needed.');
+  Writeln('                               Settings: the nearest yadf.ini, else the YADF profile of the user, else settings for Delphi 5 code (no inline var, no comment behind an end). --ini names a file, --no-ini takes the last ones.');
+  Writeln('                               It writes only when the method has the same code and the same comments afterwards and a second run changes nothing. When it cannot format a method it says why.');
+  Writeln('                               --file-name: where the unit belongs when --in is a copy. --formatter: another YADF2.exe.');
+  Writeln('                               --json: schema format-method/1. The old unit is kept; take the change back with undo-change.');
+  Writeln('                               Exit 0 = shown, written, or nothing to change; 1 = not formatted, or not written (the text says why); 2 = usage or no formatter; 3 = unknown flag.');
   Writeln('  drag-lint team-site          --store <store folder> --output <html folder>');
   Writeln('                               static HTML pages of every bundle in a store (no server, no index, offline): the project list, and per project and branch');
   Writeln('                               the trend by severity, new and fixed findings since the previous revision, top rules and units, size, coverage, all revisions.');
@@ -1102,6 +1197,11 @@ begin
   Writeln('                               (from import-coverage line data) to the comment and fails the status under <pct>.');
   Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.');
   Writeln('                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.');
+  Writeln('  drag-lint undo-change        --in <U.pas> [--json]');
+  Writeln('                               takes back the last change that format-method --apply or lint / lint-all --fix --apply wrote to this file: every file of that change, or none');
+  Writeln('                               Refused when one of the files was changed since; the message names the copy of the old text. Call it again for the change before. A copy is never overwritten by a later one.');
+  Writeln('                               The copies are kept in %LOCALAPPDATA%\drag-lint\last-change. --json: schema undo-change/1.');
+  Writeln('                               Exit 0 = taken back; 1 = nothing written: no change is known, or a file was changed since; 2 = usage; 3 = unknown flag.');
   Writeln('  drag-lint codemap new        <map> [--text <note>] (--db <file.sqlite> | --project <X.dproj>)   (a map of units, types, routines and fields you choose and keep)');
   Writeln('                               A map is the file <index folder>\maps\<map>.dlmap.json: names, groups and notes, no path and no link. Commit it and share it.');
   Writeln('                               In every codemap verb <map> may also be the full path of a *.dlmap.json file.');
@@ -1171,18 +1271,18 @@ begin
   Writeln('       see wiki page: coverage');
   Writeln('  drag-lint create-enum-helper --qname <TEnum> [--apply|--json|--no-backup] [--methods <csv>] [--tostring rtti|case] [--db PATH] - generate a Byte-family record helper for an enum');
   Writeln('       see wiki page: Create-helper-class');
-  Writeln('  drag-lint create-enum-helper --qname <TEnum> --db <db> --apply [--project <X.dproj> | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-backup]');
+  Writeln('  drag-lint create-enum-helper --qname <TEnum> --db <db> --apply [--project <X.dproj> | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-backup]');
   Writeln('       see wiki page: fixer-compile-gate');
-  Writeln('  drag-lint create-overload --name <QName[/N]> --signature "<parameter list>" [--body-args "<a,b>"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]');
+  Writeln('  drag-lint create-overload --name <QName[/N]> [--line <L>] --signature "<parameter list>" [--body-args "<a,b>"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]');
   Writeln('       ^ With the platform library (--library-db) the walk over ancestors and implemented interfaces goes on in the library for a type the project index does not hold: a library ancestor routine of the same parameter list refuses (overload-collision), a library interface that declares the routine refuses (interface-method). Without a library an implemented interface the project index does not hold refuses, and an ancestor class it does not hold is not checked');
   Writeln('       see wiki page: create-overload');
   Writeln('  drag-lint doc-coverage (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--under <pct>] [--missing] [--baseline <file.json>] [--write-baseline <file.json>] [--changed-since <rev>] [--fail-under <pct>] [--json]');
   Writeln('       see wiki page: doc-coverage');
   Writeln('  drag-lint document --check-examples (--qname <name> | --unit <file.pas> | --project <p.dproj>) [--platform <p>] [--json] [--db PATH] - compile the <code checked="true"> examples of the doc comments against the project; changes no file. Exit 0 = all compile, 1 = one does not or could not be checked, 2 = usage or no compiler');
   Writeln('       see wiki page: doc-examples');
-  Writeln('  drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]');
+  Writeln('  drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] [--library-db <db>] [--json|--format json]');
   Writeln('       see wiki page: extract-interface');
-  Writeln('  drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]');
+  Writeln('  drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--json|--format json]');
   Writeln('       ^ Limits: --base-unit refuses a generic, nested or helper class (generic-class, nested-class, unparsed-shape), a class in a program or in the implementation section, a pulled member that names anything declared in the class''s unit (names-source-unit), a pulled private or protected member used in that unit outside the class (visibility-narrows) and a file of that name the index does not know (base-unit-exists); --base-unit naming an EXISTING unit of the index takes TBase in its interface, the bodies in its implementation and the uses the pulled code needs and it lacks (a unit only the pulled bodies need stays in, or goes to, its implementation uses; a unit the pulled declarations need and it lists in its implementation uses only is refused with unparsed-shape), and refuses with ' +
     'base-unit-cycle when that unit already uses the class unit through interface uses or would gain a uses entry that uses it');
   Writeln('       ^ Limits: a record helper is not a class and is not found (no-target); the MCP tool extract_superclass takes base_unit and plans only (it never writes)');
@@ -1201,21 +1301,26 @@ begin
   Writeln('       see wiki page: index-build-config');
   Writeln('  drag-lint index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]');
   Writeln('       see wiki page: index-workers');
+  Writeln('  drag-lint index --project <app.dpr> --db <file.sqlite> [--dry-run]');
+  Writeln('       see wiki page: Old-program-options');
   Writeln('  drag-lint index --project <file.dproj> [--db <file.sqlite>] [--recompile|--rebuild] [--dry-run] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--rule-cache-warm background|wait|off] [--watch [--interval N]] [--target-compiler <ver|auto>]');
   Writeln('       see wiki page: Rebuild-Index-for-This-Project');
   Writeln('  drag-lint index --project <file.dproj> [--db <file.sqlite>] [--recompile|--rebuild] [--dry-run] [--watch [--interval N]]');
   Writeln('       see wiki page: Rescan-this-unit');
   Writeln('  drag-lint index --project <X.dproj> --db <file.sqlite> (prints a WARN line for a unit within 10% below settings.maxParseFileKB, default 2048 KB)');
   Writeln('       see wiki page: rule-time-budget');
-  Writeln('  drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]');
+  Writeln('       further options:');
+  Writeln('       --force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.');
+  Writeln('       --size-guard-mb <N>   the size in MB from which that warning comes.');
+  Writeln('  drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] [--library-db <db>] [--json|--format json]');
   Writeln('       see wiki page: lazy-init');
-  Writeln('  drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--fix-line <L> --fix-rule <id>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]');
+  Writeln('  drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--fix-line <L> --fix-rule <id>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]');
   Writeln('       see wiki page: lint-fix-compile-gate');
-  Writeln('  drag-lint lint --fix --fix-rule redundant-cast --db <db> [--project <X.dproj> --apply] [--in <f.pas>] [--fix-line <L>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--format json]');
+  Writeln('  drag-lint lint --fix --fix-rule redundant-cast --db <db> [--project <X.dproj> --apply] [--in <f.pas>] [--fix-line <L>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] [--library-db <db>] [--format json]');
   Writeln('       see wiki page: redundant-cast-fix');
   Writeln('  drag-lint lint <file.sql> [--rule <id>] (runs the SQL text rules on a script; on a .pas file they read its strings and the form beside it)');
   Writeln('       see wiki page: sql-text-rules');
-  Writeln('  drag-lint lint --fix --fix-rule with-statement --db <db> [--in <f.pas> [--fix-line <L>]] [--apply --project <X.dproj>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-backup] [--json]');
+  Writeln('  drag-lint lint --fix --fix-rule with-statement --db <db> [--in <f.pas> [--fix-line <L>]] [--apply --project <X.dproj>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <db>|none] [--no-backup] [--json]');
   Writeln('       see wiki page: unwith');
   Writeln('  drag-lint lint <file> --rule debug-display-placeholder --db <db> (default OFF in 1.52; a [DebuggerDisplay(''..{Name}..'')] placeholder naming no member of the type, read from the attributes index fact; category bug-patterns, warning)');
   Writeln('       see wiki page: v152-attrrules');
@@ -1278,16 +1383,23 @@ begin
   Writeln('       see wiki page: lsp-proxy-merge');
   Writeln('  drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--typefacts-on-save] [--typefacts-budget-ms <n>]');
   Writeln('       see wiki page: lsp-proxy-merge');
+  Writeln('       further options:');
+  Writeln('       --build-config <Release|Debug|name>   build configuration whose defines and paths are used when a file is parsed; default: the active one of the project.');
+  Writeln('       --force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.');
+  Writeln('       --library-db <db>   the index of the platform library to use instead of the one the settings name; none = no library.');
+  Writeln('       --size-guard-mb <N>   the size in MB from which that warning comes.');
   Writeln('  drag-lint lsp-stats --db PATH [--facts <file>] [--examples <n>] [--limit <n>] [--dl-version <label>] [--library-db <db>] [--no-record] [--trend] [--json]');
   Writeln('       see wiki page: lsp-stats');
   Writeln('  drag-lint migrate-dbs [--apply]   (also renames a legacy library-<Platform>.sqlite to library-<Platform>-D13.sqlite: a rename, no re-parse)');
   Writeln('       see wiki page: conditional-index');
-  Writeln('  drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class of the same or another unit (pull-up to an ancestor, or to the class of a field with a delegate left behind; across units the target unit gains the uses entries it needs, cycle checked, and --widen-visibility makes a member another unit could not see public); refuses with a named code');
+  Writeln('  drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class of the same or another unit (pull-up to an ancestor, or to the class of a field with a delegate left behind; across units the target unit gains the uses entries it needs, cycle checked, and --widen-visibility makes a member another unit could not see public); refuses with a named code');
   Writeln('       see wiki page: move-member');
-  Writeln('  drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]');
+  Writeln('  drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]');
   Writeln('       see wiki page: narrow-param');
   Writeln('  drag-lint project-context --project <x.dproj|x.dpr> [--platform P] [--config C] [--output <file>] [--json] [--check] (writes <base>.dlcontext.json beside the project: platform, config and the complete effective define set, plus the .dproj SHA-1 for staleness; --check writes nothing and exits 1 saying why when the file is missing or stale; a .dpr with no .dproj exits 2 unless --platform and --config are both given)');
   Writeln('       see wiki page: project-context');
+  Writeln('       further options:');
+  Writeln('       --format json   the same as --json.');
   Writeln('  drag-lint query --concept "<words>" [--place library,project,repository] [--links N] [--limit N] [--kind k,...] [--json] --db <db>');
   Writeln('       ^ the repository is searched through the copy made by index --project; a changed repository file prints a stale note until the next index run.');
   Writeln('       ^ by name only = a FieldByName literal whose dataset has no known table; it is listed under every table that has a field of that name and never raises a rank.');
@@ -1304,6 +1416,10 @@ begin
   Writeln('       ^ The default RESTRICTS: a hit outside N hops is dropped, not demoted; --near-boost keeps it.');
   Writeln('       ^ A hop is one resolved call edge, callers and callees; --hops 4 is refused (use impact --depth).');
   Writeln('       see wiki page: query-text-near');
+  Writeln('       further options:');
+  Writeln('       --force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.');
+  Writeln('       --format json   the same as --json.');
+  Writeln('       --size-guard-mb <N>   the size in MB from which that warning comes.');
   Writeln('  drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map "<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]" [--select <ids|all|file>] --output <folder>');
   Writeln('       see wiki page: repo-alter-table-bytetag');
   Writeln('  drag-lint repo backup (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>]');
@@ -1314,6 +1430,8 @@ begin
   Writeln('       see wiki page: field-repository');
   Writeln('  drag-lint resolve-dbs [--platform win32|win64]   (library-<Platform>-<Compiler>.sqlite, e.g. library-Win64-D13.sqlite; a NOTE when only the legacy library-<Platform>.sqlite exists)');
   Writeln('       see wiki page: conditional-index');
+  Writeln('       further options:');
+  Writeln('       --format json   the same as --json.');
   Writeln('  drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> --line <N>] --reason "<text>" [--project <.dproj>] [--config <drag-lint-lint.json>] [--json|--format json]   (line = a dl:ok marker on the line; unit / project = rule_overrides in the project lint config, with reason and date; enable undoes one disable)');
   Writeln('       see wiki page: v152-disable-rule');
   Writeln('  drag-lint rules --json (each rule row carries notice: true for a run notice id, false for a finding rule; a superseded rule''s row carries superseded_by, the superseding rule id)');
@@ -1425,6 +1543,25 @@ begin
     Writeln('  drag-lint index --all --fresh [--only <Library>] [--platform <p>] [--sequential] [--no-keep] [--progress-sec <n>] [--rebuild] [--config <path>] [--dry-run]   (1.68: rebuild every platform library FROM SCRATCH)');
     Writeln('                               --fresh: one child engine per platform library, all IN PARALLEL (--sequential: one at a time; fewer when free RAM is short of ~3 GB per child, with a WARNING), each building <db>.fresh next to the live DB, which keeps answering; on success <db> becomes <db>.before-fresh (--no-keep deletes it) and <db>.fresh becomes <db>. A failed or killed child leaves the live DB untouched and its .fresh file for the re-run to resume per file. Refused (exit 2) when a DB is held open (run ide-release, then stop-now --db <db>), another index run writes it, or the disk cannot hold the new DB beside the old. A progress line per platform every --progress-sec seconds (default 60: files done / total, ETA), a summary line each; exit 1 when any platform failed, 4 on stop-now. ' +
     '--dry-run prints the plan and the preflight verdicts and writes nothing. --fresh-into <file> is the child''s own flag (builds its one library section into <file>).');
+    Writeln('  drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line ends copies=<n>|off|n/a: library units the project''s defines compile differently, copied per settings.conditionalCopies auto|on|off; auto = only when the project resolves against a library: libraryResolve or --library-db)');
+    Writeln('       see wiki page: conditional-index');
+    Writeln('  drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...]');
+    Writeln('       see wiki page: Format-Whole-Project-with-YADF');
+    Writeln('  drag-lint index --project <file.dproj> --db <file.sqlite> [--build-config <Release|Debug|name>]');
+    Writeln('       see wiki page: index-build-config');
+    Writeln('  drag-lint index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]');
+    Writeln('       see wiki page: index-workers');
+    Writeln('  drag-lint index --project <app.dpr> --db <file.sqlite> [--dry-run]');
+    Writeln('       see wiki page: Old-program-options');
+    Writeln('  drag-lint index --project <file.dproj> [--db <file.sqlite>] [--recompile|--rebuild] [--dry-run] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--rule-cache-warm background|wait|off] [--watch [--interval N]] [--target-compiler <ver|auto>]');
+    Writeln('       see wiki page: Rebuild-Index-for-This-Project');
+    Writeln('  drag-lint index --project <file.dproj> [--db <file.sqlite>] [--recompile|--rebuild] [--dry-run] [--watch [--interval N]]');
+    Writeln('       see wiki page: Rescan-this-unit');
+    Writeln('  drag-lint index --project <X.dproj> --db <file.sqlite> (prints a WARN line for a unit within 10% below settings.maxParseFileKB, default 2048 KB)');
+    Writeln('       see wiki page: rule-time-budget');
+    Writeln('       further options:');
+    Writeln('       --force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.');
+    Writeln('       --size-guard-mb <N>   the size in MB from which that warning comes.');
     Exit;
   end;
   if pVerb = 'query' then
@@ -1519,6 +1656,26 @@ begin
     Writeln('  drag-lint query hints        --db <file.sqlite>    [--name <code>] [--rule <severity>]');
     Writeln('                               every dcc message (hint, warning, error) is kept under its own code and passed through (LSP source "dcc");');
     Writeln('                               rules that overlap one go beyond it where the wiki page compiler-messages says so');
+    Writeln('  drag-lint query --concept "<words>" [--place library,project,repository] [--links N] [--limit N] [--kind k,...] [--json] --db <db>');
+    Writeln('       ^ the repository is searched through the copy made by index --project; a changed repository file prints a stale note until the next index run.');
+    Writeln('       ^ by name only = a FieldByName literal whose dataset has no known table; it is listed under every table that has a field of that name and never raises a rank.');
+    Writeln('       ^ the library place is the resolved database named library-*.sqlite; --place project,repository skips it.');
+    Writeln('       ^ no stemming in captions: name does not find names.');
+    Writeln('       ^ a directory-scan index (`index <dir>`) has no project file and no repository copy: query --concept says "repository: not copied (this index was made by a directory scan and has no project file)" and places[].state stays not-copied-yet; run `index --project <X.dproj>`.');
+    Writeln('       ^ `place=<p>` is appended to a symbol or find-unit line, so a consumer that anchors on the end of the line (the [impl-only] or forward-at-line suffix) must allow it.');
+    Writeln('       see wiki page: caption-concepts');
+    Writeln('  drag-lint query --name <symbol-name> [--db ...] [--json] [--case-sensitive] [--exact] [--project <x.dproj> [--no-create]]');
+    Writeln('       ^ a project DB IS the compile closure, so a hit is membership and a MISS is non-membership.');
+    Writeln('       ^ STRING LITERALS, DFM, SQL *and COMMENT PROSE* -- // { } (* *) and ///. Filter with --kind: literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined|name-ref. --kind literal is what this returned before comments were indexed.');
+    Writeln('       see wiki page: query-name-like');
+    Writeln('  drag-lint query --text "<phrase>" --near <QName> [--hops 1..3] [--hops-uses] [--near-boost] [--db ...] [--json]');
+    Writeln('       ^ The default RESTRICTS: a hit outside N hops is dropped, not demoted; --near-boost keeps it.');
+    Writeln('       ^ A hop is one resolved call edge, callers and callees; --hops 4 is refused (use impact --depth).');
+    Writeln('       see wiki page: query-text-near');
+    Writeln('       further options:');
+    Writeln('       --force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.');
+    Writeln('       --format json   the same as --json.');
+    Writeln('       --size-guard-mb <N>   the size in MB from which that warning comes.');
     Exit;
   end;
   if pVerb = 'usages' then
@@ -1533,6 +1690,8 @@ begin
     Writeln('                               dfm_bindings (1.67): the .dfm properties whose value names the component -- bare in its own .dfm (DataSet = qryCust), <module>.<name> from any other .dfm (DataSet = dmMain.qryCust), and for a module instance name every <module>.<component> value; scope symbol (a qualified name or a position) keeps only the declared component''s .dfm. Text: "dfm bindings: N".');
     Writeln('                               --rw (1.67): each declaration block adds "dfm bindings (N):" (JSON dfm_bindings[], totals.dfm_bindings).');
     Writeln('                               With no --db, --in <file> finds the unit''s project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2.');
+    Writeln('  drag-lint usages --name <X> [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json]');
+    Writeln('       see wiki page: Find-Usages-context');
     Exit;
   end;
   if pVerb = 'syntax-count' then
@@ -1626,11 +1785,17 @@ begin
     Writeln('                               Opt-in and OFF by default: needs "aiDescribe": {"enabled": true, "model": ...} in %APPDATA%\drag-lint\settings.json (exit 2 naming the setting otherwise).');
     Writeln('                               One OpenAI-compatible endpoint (default http://localhost:11434/v1, Ollama); a non-local endpoint also needs allowRemote. The model sees the facts packet (facts.json), never source.');
     Writeln('                               --describe-dry-run: print exactly what would be sent and where (the key shows as Bearer ***); send and write nothing.');
+    Writeln('  drag-lint ask round-trip --target <Form>.<Control> --mode full|data-flow (which picture of the trace is drawn; full is the default, the text answer is the same)');
+    Writeln('       see wiki page: round-trip-data-flow');
     Exit;
   end;
   if pVerb = 'rules' then
   begin
     Writeln('  drag-lint rules [--json] [--category <name>] [--standard cwe|cert|misra] [--rule <id>[,<id>]] [--rules-dir <dir>] [--target-compiler <ver|auto> [--project <.dproj>]]   - list every lint rule (catalog; each labelled rule shows its CWE/CERT/MISRA ids, --json adds `compliance` and needs_compiler / compat_since / target_active; --standard lists only rules labelled under it; --rule <id>[,<id>] lists only those rules, an unknown id is exit 2)');
+    Writeln('  drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> --line <N>] --reason "<text>" [--project <.dproj>] [--config <drag-lint-lint.json>] [--json|--format json]   (line = a dl:ok marker on the line; unit / project = rule_overrides in the project lint config, with reason and date; enable undoes one disable)');
+    Writeln('       see wiki page: v152-disable-rule');
+    Writeln('  drag-lint rules --json (each rule row carries notice: true for a run notice id, false for a finding rule; a superseded rule''s row carries superseded_by, the superseding rule id)');
+    Writeln('       see wiki page: run-notices');
     Exit;
   end;
   if pVerb = 'lint' then
@@ -1647,17 +1812,46 @@ begin
     Writeln('                               [--stand-in-for <realpath>]  (analyse <path>''s TEXT as though it were <realpath>:');
     Writeln('                               for editor buffers snapshotted to a temp file -- fixes store membership, file id,');
     Writeln('                               unit-name and the reported path)');
+    Writeln('                               2.12: lint <form.dfm> also reports what the rules of its unit find in the form file; repair with lint <unit.pas> --fix.');
     Writeln('  drag-lint lint  --project <file.dproj> [--build-config <name>] [--rule unit-not-in-dpr|unit-not-in-library|help] [--json]');
-    Writeln('  drag-lint lint  --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--diff]   (AUTOFIX one file; --apply keeps a .bak beside each file it writes unless --no-backup)');
+    Writeln('  drag-lint lint  --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--diff]   (AUTOFIX one file; --apply keeps a .bak beside each file it writes, unless a build proved the change or with --no-backup)');
     Writeln('                               DRY RUN WITHOUT --apply: it reports what it would change and writes no source file.');
     Writeln('                               2.4 TIERS: every fix is certain (a batch --apply writes it), possible (a named net -- rtti-mapped, name-in-string, cross-project-referenced, arm-evaluation, ... -- could not prove it; never batch-written) or suggestion (raise-bare-exception, concat-in-loop, mutable-global-variable: advice only); --json rows carry fix_tier / possible_reason / superseded_by / suggestion; --diff prints the certain edits as a unified diff plus the possible rows (reason + the command that carries its own proof) and writes nothing');
-    Writeln('                               --fix-line + --fix-rule together narrow the fix to ONE finding; omit both to');
+    Writeln('                               --fix-line + --fix-rule together narrow the fix to ONE finding (one rule; a list or an unknown id: exit 2, several rules: --rule a,b); omit both to');
     Writeln('                               apply every fixable finding in the file. Only rules whose catalog entry has');
     Writeln('                               "fixable": true are ever applied -- see `drag-lint rules --json`.');
     Writeln('                               --fix-naming: kept for compatibility, a no-op since 1.37.0 -- every fix, the naming renames (across');
     Writeln('                               every owning project) included, is ON by default; only "autofix_off": [...] in drag-lint-lint.json withholds one;');
     Writeln('                               with it the run still prints "rename-local: <N>" (stderr) for the single-project renames.');
     Writeln('                               This is what the IDE Structure form''s right-click Fix it / Fix all in unit run.');
+    Writeln('  drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--fix-line <L> --fix-rule <id>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]');
+    Writeln('       see wiki page: lint-fix-compile-gate');
+    Writeln('  drag-lint lint --fix --fix-rule redundant-cast --db <db> [--project <X.dproj> --apply] [--in <f.pas>] [--fix-line <L>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] [--library-db <db>] [--format json]');
+    Writeln('       see wiki page: redundant-cast-fix');
+    Writeln('  drag-lint lint <file.sql> [--rule <id>] (runs the SQL text rules on a script; on a .pas file they read its strings and the form beside it)');
+    Writeln('       see wiki page: sql-text-rules');
+    Writeln('  drag-lint lint --fix --fix-rule with-statement --db <db> [--in <f.pas> [--fix-line <L>]] [--apply --project <X.dproj>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <db>|none] [--no-backup] [--json]');
+    Writeln('       see wiki page: unwith');
+    Writeln('  drag-lint lint <file> --rule debug-display-placeholder --db <db> (default OFF in 1.52; a [DebuggerDisplay(''..{Name}..'')] placeholder naming no member of the type, read from the attributes index fact; category bug-patterns, warning)');
+    Writeln('       see wiki page: v152-attrrules');
+    Writeln('  drag-lint lint --in <F> [--db <db>] --enable <rule> --fix --fix-rule <rule> --fix-line <n> [--col <c>] [--name <ident>] [--apply|--preview-json] [--project <X.dproj>] - extract the literal at line n (column c) into a named constant and replace every occurrence in the unit; <rule> = extract-constant (any number or string literal, OFF by default, reports only when its fix is asked for), magic-literal, large-magic-number or case-magic-numbers; risky, manual only (a batch --fix withholds it); report on stderr');
+    Writeln('       see wiki page: v152-extract-constant');
+    Writeln('  drag-lint lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]] (default OFF from 2.4 -- the narrower rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true; 2.4: a routine whose subscripts x syntax nodes exceed 1,000,000 (INDEX_FLOW_WORK_CAP) is not checked for this rule and one stderr note "drag-lint: note: <file>: index-possibly-out-of-range not checked in <routine> (line N)..." names it; --no-budget or DRAGLINT_NO_BUDGET=1 lifts the cap)');
+    Writeln('       see wiki page: index-possibly-out-of-range');
+    Writeln('  drag-lint lint <file.pas> [--config <lint.json>] [--no-budget] (lint config key rule_time_budget_ms, default 2000 ms per rule per file, 0 = off; --no-budget or DRAGLINT_NO_BUDGET=1 = off; processor time, not wall time (2.10); an overrunning rule is skipped for the file with one rule-skipped-budget note: category other, info, on)');
+    Writeln('       see wiki page: rule-time-budget');
+    Writeln('  drag-lint lint <unit.pas> --db <db> --rule parameter-type-too-wide --fix --fix-rule parameter-type-too-wide [--fix-line <n>] --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--library-db <lib>] [--no-backup]');
+    Writeln('       see wiki page: v152-ptw');
+    Writeln('  drag-lint lint <unit.pas> --db <db> [--rule schema-precision-loss] [--repo <file.dlrepo>] (the field repository of the schema rules for this run)');
+    Writeln('       see wiki page: schema-precision-loss');
+    Writeln('  drag-lint lint <file.pas> [--rule fixed-array-counter-unchecked] (default OFF since 2.8, category bug-patterns, warning; a step counter or a copy of a count indexing a fixed-size array with no capacity check, reported at the access; no autofix)');
+    Writeln('       see wiki page: fixed-array-counter-unchecked');
+    Writeln('  drag-lint lint <file> --db <file.sqlite> [--notices-file <path>] [--notices-in-findings] (same notices channel as lint-all)');
+    Writeln('       see wiki page: run-notices');
+    Writeln('  drag-lint lint <file> --db <file.sqlite> [--project <.dproj>] [--no-reindex | --reindex-limit <s>] (a stale writable project index is reindexed incrementally first; stderr ''drag-lint: notice: stale-index -- ...''; --notices-file holds a stale-index notice row, never the --json findings)');
+    Writeln('       see wiki page: stale-index-reindex');
+    Writeln('  drag-lint lint <unit.pas> --db <db> --project <X.dproj> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
+    Writeln('       see wiki page: verify-before-write');
     Exit;
   end;
   if pVerb = 'allow' then
@@ -1668,12 +1862,37 @@ begin
   if pVerb = 'shared-unit' then
   begin
     Writeln('  drag-lint shared-unit        --in <file.pas> [--add-project <name> ...] [--apply] [--json]   (read/extend the dl:shared marker; dry-run without --apply)');
+    Writeln('       further options:');
+    Writeln('       --format json   the same as --json.');
     Exit;
   end;
   if pVerb = 'lint-project' then
   begin
     Writeln('  drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--quiet] [--output <f>]');
     Writeln('  drag-lint lint-project: one stderr line per phase before it starts (project-rules, interface-reference-cycle, used-unit-not-resolvable, missing-doc, doc-drift, report), as ''lint-project: <phase>''; a large index runs minutes, so silence is not a hang; --quiet, --json and --format sarif suppress them');
+    Writeln('       further options:');
+    Writeln('       --apply   write the change (with --fix); without it the command prints what it would do and touches nothing.');
+    Writeln('       --baseline <file.json>   leave out the findings this file holds; only new ones are reported.');
+    Writeln('       --compile-gate   with --fix: compile the project after the edit and take the edit back when it breaks the build.');
+    Writeln('       --counterpart-db <db>   the index of the other side (client or server, tests or main code), asked whether a symbol is used there.');
+    Writeln('       --diff   with --fix: print the edits as a unified diff; nothing is written.');
+    Writeln('       --disable <id,id>   comma list of rule ids switched off for this run.');
+    Writeln('       --fail-on <level>   exit nonzero only for a finding of at least error, warning, info or hint; none: always 0.');
+    Writeln('       --fix   apply the fixes a rule can compute itself; with --apply they are written.');
+    Writeln('       --fix-line <L>   line number of the finding to fix (with --fix-rule).');
+    Writeln('       --fix-naming   accepted and ignored since 1.37.0: --fix does the renames.');
+    Writeln('       --fix-rule <id>   the id of the rule whose finding is fixed (with --fix-line).');
+    Writeln('       --labels   print the label of the rule (the short text) in front of each message.');
+    Writeln('       --no-backup   do not keep a .bak copy of a file the command rewrites (use only under version control).');
+    Writeln('       --no-compile-gate   with --fix: skip that compile check; the result is then unverified.');
+    Writeln('       --no-seealso   managed doc comments without the seealso lines.');
+    Writeln('       --notices-file <path>   write the run notices as a JSON array of rows with kind notice, even when empty.');
+    Writeln('       --notices-in-findings   put the notice rows back into the --json findings array, as 2.3 did.');
+    Writeln('       --seealso   accepted and does nothing: seealso lines are the default.');
+    Writeln('       --stand-in-for <realpath>   the real path of the file when the text being linted is a temporary copy.');
+    Writeln('       --taint-profile strict|desktop   the taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names.');
+    Writeln('       --write-baseline <file.json>   record the findings of this run as the baseline and exit 0.');
+    Writeln('       --shared-db <db>   another project index, repeatable, asked for uses of a shared unit; none asks no other.');
     Exit;
   end;
   if pVerb = 'lint-all' then
@@ -1701,6 +1920,41 @@ begin
     Writeln('                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.');
     Writeln('                               DRY RUN WITHOUT --apply. This is what the Structure form''s right-click');
     Writeln('                               "Fix all in project" runs. It can rewrite many files at once -- dry-run first.');
+    Writeln('  drag-lint lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-unresolved] (documentation rule, ON, warning: a cref in a doc comment names a type or member that neither the project index nor the library index declares)');
+    Writeln('       see wiki page: doc-cref');
+    Writeln('  drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it; with --rule or --fix-rule only a declaration whose fixable doc drift all belongs to the named rule(s) is repaired, any other is left alone and named on stderr)');
+    Writeln('       see wiki page: doc-engine-refresh');
+    Writeln('  drag-lint lint-all --db <db> [--project <x.dproj>] [--platform <p>] --rule doc-example-does-not-compile (documentation rule, OFF, warning: a <code checked="true"> example in a doc comment does not compile against the project; needs a Delphi compiler)');
+    Writeln('       see wiki page: doc-examples');
+    Writeln('  drag-lint lint-all --db <db> --changed-since <rev> (git or hg; only findings on lines changed since <rev>; unknown revision or no working copy: exit 2, nothing answered)');
+    Writeln('       see wiki page: lint-changed-since');
+    Writeln('  drag-lint lint-all [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--rule <id>] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--no-tips] [--lint-third-party] [--own-root <folder> ...] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--no-stand-down] [--changed-since <rev>]');
+    Writeln('       ^ A second --db is the library slot, not another project: to judge a dl:ok on a dl:shared unit use --shared-db.');
+    Writeln('       ^ `--library-db <lib>` names the library slot too and wins over a second --db and the manifest; a missing file refuses (exit 2), `none` means no library. Without a library, a type whose ancestry lives there stays unknown: rules that need a known type stay silent on it, but a rule that stands down only on a KNOWN non-matching type keeps firing -- dataset-open-without-close reports `X.Open` on such a receiver. lint-all says so in one stderr line (`no platform library for this run`) unless --library-db is given. Since 1.70 it also names the library-dependent rules: the summary suffix counts them (N rule(s) not run, M degraded), the report names them and, under --json, a note row library-rules-not-run whose "rules" object maps each id to "not-run" or "degraded"; --library-db none ' +
+    'writes no row; the exit code is unchanged. Since 2.0 checks withheld because another project that lists a shared unit has no current index are said the same way: a summary suffix (N check(s) on shared units withheld), a report line and, under --json, a note row shared-unit-checks-withheld with the rules and the projects (lower case) to reindex; not a finding, the exit code is unchanged.');
+    Writeln('       ^ lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all.');
+    Writeln('       ^ A vendored folder INSIDE the project folder is linted as your own code until `excludeRoots` names it in `<project>\_D-RAG\drag-lint-project.json`.');
+    Writeln('       see wiki page: Run-Lint-All-Full-Report');
+    Writeln('  drag-lint lint-all --rule member-could-be-private --db <db> (default OFF in 1.52; naming it with --rule runs it, category project-wide, hint)');
+    Writeln('       see wiki page: v152-atlb-rules');
+    Writeln('  drag-lint lint-all --db <db> [--rule missing-doc|doc-placeholder|doc-malformed-summary] (documentation rules: missing-doc OFF by default, document all real code, an empty DFM-bound handler and every published event handler are exempt; doc-placeholder ON hint; doc-malformed-summary OFF hint)');
+    Writeln('       see wiki page: v152-docpol');
+    Writeln('  drag-lint lint-all --db <file.sqlite> [--no-budget] (2.5: only a coarse 60000 ms ceiling unless the lint config gives rule_time_budget_ms, so the report does not depend on machine load; with a skip, one "rule budget:" note line lists the skipped rules of the run)');
+    Writeln('       see wiki page: rule-time-budget');
+    Writeln('  drag-lint lint-all --db <file.sqlite> [--project <file.dproj>] [--rule unit-used-by-no-unit|unit-not-in-dpr] (unit-used-by-no-unit: default ON, category project-wide, warning, lint-all only; exempt: initialization section or container registration, a form only when the program code or a FindClass(''TName'') string opens it; unit-not-in-dpr: the whole compile closure minus the library / third-party roots (registry library paths + manifest Library include), units outside the project roots reported on the .dpr)');
+    Writeln('       see wiki page: v152-proj2');
+    Writeln('  drag-lint lint-all --db <db> --counterpart-db <db> (the other side''s project index, opened read-only; sent-not-handled reports the commands this project sends and the counterpart never handles; without it the rule is silent; unused-public-symbol counts its references too, so the test project''s index keeps test-only routines quiet)');
+    Writeln('       see wiki page: v169-sonar-4');
+    Writeln('  drag-lint lint-all --db <db> [--rule schema-precision-loss] [--repo <file.dlrepo>] (schema-precision-loss: OFF, warning, a field read that loses digits of its column; --repo: the field repository of the schema rules for this run, wins over the project''s fieldRepository; an older repository is named once on stderr)');
+    Writeln('       see wiki page: schema-precision-loss');
+    Writeln('  drag-lint lint-all --db <file.sqlite> [--notices-file <path>] [--notices-in-findings] (run notices leave the --json / SARIF findings; stderr names them in one line)');
+    Writeln('       see wiki page: run-notices');
+    Writeln('  drag-lint lint-all --db <file.sqlite> [--project <.dproj>] [--no-reindex | --reindex-limit <s>] (same refresh and notice as lint, once per run)');
+    Writeln('       see wiki page: stale-index-reindex');
+    Writeln('  drag-lint lint-all --db <file.sqlite> [--jobs <n>] (--jobs: n processes look at the files, from 1 to 32; without it one for each 40 files, at most 8 and a quarter of the processors left free, and one when free memory is short; the report is the same byte for byte; fewer when free memory is short, with a WARNING; a file that ends a process is left out and named, any other early end of a process ends the run with exit 2; a run with --fix uses one)');
+    Writeln('       see wiki page: lint-all-jobs');
+    Writeln('  drag-lint lint-all --db <file.sqlite> [--rule <id>[,<id>...]] [--timings] (--timings: seconds and processor seconds per phase on stderr, the skipped phases with the reason; a run narrowed by --rule computes only what its rules need)');
+    Writeln('       see wiki page: lint-all-speed');
     Exit;
   end;
   if pVerb = 'lint-tree' then
@@ -1725,11 +1979,16 @@ begin
     Writeln('                               generated class freely, but edit its comment and the next run adds a second class for the old message.');
     Writeln('                               It is a VERB and not a --fix because its input is project-wide and its output is one file; the CALL-SITE');
     Writeln('                               rewrite is the fix-it half and lives on `lint <file> --fix --fix-rule raise-bare-exception [--apply]`.');
+    Writeln('       further options:');
+    Writeln('       --format json   the same as --json.');
     Exit;
   end;
   if pVerb = 'serve' then
   begin
     Writeln('  drag-lint serve              --db <file.sqlite> [--json]   (MCP stdio server; --db repeatable, every one is opened; none = project + every library section)');
+    Writeln('       further options:');
+    Writeln('       --force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.');
+    Writeln('       --size-guard-mb <N>   the size in MB from which that warning comes.');
     Exit;
   end;
   if pVerb = 'mcp-config' then
@@ -1778,6 +2037,17 @@ begin
     Writeln('  drag-lint index --all --resolve-only   (the same, across every manifest section -- the only command that reaches them all;');
     Writeln('                               use it to repair indexes stamped by a build that skipped the pass, which no later build can detect)');
     Writeln('                               library-first resolve: a section with libraryResolve whose platform library is not READY (missing, rebuilding, stale extractor) is resolved without it; the run marks the DB pending (schema_meta library_resolve_state) and says on stderr that the result is INCOMPLETE. The next index run re-resolves it once the library is ready, no flag needed.');
+    Writeln('  drag-lint lsp --db <file.sqlite> [--no-exception-facts]');
+    Writeln('       see wiki page: editor-exception-facts');
+    Writeln('  drag-lint lsp --db <file.sqlite> --full-rules [--no-preprocess]');
+    Writeln('       see wiki page: lsp-proxy-merge');
+    Writeln('  drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--typefacts-on-save] [--typefacts-budget-ms <n>]');
+    Writeln('       see wiki page: lsp-proxy-merge');
+    Writeln('       further options:');
+    Writeln('       --build-config <Release|Debug|name>   build configuration whose defines and paths are used when a file is parsed; default: the active one of the project.');
+    Writeln('       --force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.');
+    Writeln('       --library-db <db>   the index of the platform library to use instead of the one the settings name; none = no library.');
+    Writeln('       --size-guard-mb <N>   the size in MB from which that warning comes.');
     Exit;
   end;
   if pVerb = 'warm-rule-cache' then
@@ -1834,6 +2104,8 @@ begin
   begin
     Writeln('  drag-lint hover              --qname <Foo.Bar>     [--line N] [--db <file.sqlite>] [--format plain|md|json]   (an overloaded qname: --line = a declaration or implementation line picks one; without it the first is shown and stderr names the others)');
     Writeln('                               md / json: when another index of the session compiles the unit with different defines, a line Conditional code differs: <project (defines)> | ... comes first and every build''s notes follow under its project label (json: project_notes, conditional_divergence); --project narrows the answer, not the notes');
+    Writeln('  drag-lint hover --qname <Foo.Bar> --project <X.dproj> --format md|json   (indexes that compile the unit differently: a Conditional code differs: line, then each build''s notes under its project label; json project_notes, conditional_divergence)');
+    Writeln('       see wiki page: conditional-index');
     Exit;
   end;
   if pVerb = 'impact' then
@@ -1930,6 +2202,8 @@ begin
   if pVerb = 'ide-release' then
   begin
     Writeln('  drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json]   (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner''s: --resume --owner NAME ends only it, other owners'' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- drag-lint shutdown --all --wait 30 stops the engines that run. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)');
+    Writeln('       further options:');
+    Writeln('       --format json   the same as --json.');
     Exit;
   end;
   if pVerb = 'describe' then
@@ -1939,7 +2213,7 @@ begin
   end;
   if pVerb = 'rule-allow' then
   begin
-    Writeln('  drag-lint rule-allow <project folder>\_D-RAG\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]   (lets the rules of your own that lie in this folder run on this machine: rules that came with a project do not run before that; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)');
+    Writeln('  drag-lint rule-allow <project folder>\_D-RAG\rules | <folder>\<id>.dlrule.json | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]   (lets the rules of your own that lie in this folder, or the one that is named, run on this machine: rules that came with a project do not run before that, and one that is added or changed later needs a new yes; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)');
     Exit;
   end;
   if pVerb = 'rule-check' then
@@ -1960,19 +2234,23 @@ begin
   if pVerb = 'wiki' then
   begin
     Writeln('  drag-lint wiki --term "<phrase>" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias ("the scheduler") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\Wiki-Blocks-Authoring.md beside the program)');
+    Writeln('       further options:');
+    Writeln('       --format json   the same as --json.');
     Exit;
   end;
   if pVerb = 'document' then
   begin
     Writeln('  drag-lint document --describe-in-remarks <bundle> --qname <Foo.TBar.Baz> [--apply|--no-backup] [--db PATH]   copy a described chart''s labelled AI text into the symbol''s DocInsight block as an <ai-description> element (one "AI-written (model, date, facts sha):" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).');
     Writeln('  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] [--library-db <file>: accepted and IGNORED, warns once]   - generate/repair a managed DocInsight comment');
-    Writeln('  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)');
+    Writeln('  drag-lint document --unit <file.pas|unit name> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)');
     Writeln('  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--only-stale|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)');
     Writeln('                                 scope: the compile closure restricted to the project''s own roots (_D-RAG\drag-lint-project.json, same declaration lint-all reads).');
     Writeln('                                 Vendored roots are named and skipped; --document-third-party writes to them too.');
     Writeln('     --only-stale (--unit / --project / document-all, 2.2): REFRESH ONLY -- rewrite the lines between an existing <!-- drag-lint:auto BEGIN --> and END marker');
     Writeln('                                 and nothing else: no new block, no block removed, every line outside the markers (hand-written /// text included) byte-identical.');
     Writeln('                                 A decl whose full merge would change more is counted (''N decl(s) withheld by --only-stale''; --json onlyStaleWithheld).');
+    Writeln('  drag-lint document --check-examples (--qname <name> | --unit <file.pas> | --project <p.dproj>) [--platform <p>] [--json] [--db PATH] - compile the <code checked="true"> examples of the doc comments against the project; changes no file. Exit 0 = all compile, 1 = one does not or could not be checked, 2 = usage or no compiler');
+    Writeln('       see wiki page: doc-examples');
     Exit;
   end;
   if pVerb = 'explain' then
@@ -1990,6 +2268,8 @@ begin
     Writeln('                               grammar_dlls (--json: grammar_dlls_stored / grammar_dlls_loaded / grammar_dlls_differ; text: a `grammar: DIFFERS` block): the index was parsed with other tree-sitter DLLs than this engine loads; the verdict is unchanged, the remedy is index --rebuild.');
     Writeln('                               text form: one "index: <path>  verdict: <v>" line per --db, then "  remedy: ..." when one is owed.');
     Writeln('                               library-resolve-owed: the DB was resolved without its platform library (marker schema_meta library_resolve_state = pending); --json adds library_resolve {state, reason, since_unix, library_state}, the text form a library_resolve line.');
+    Writeln('       further options:');
+    Writeln('       --format json   the same as --json.');
     Exit;
   end;
   if pVerb = 'fb-snapshot' then
@@ -2005,7 +2285,7 @@ begin
   end;
   if pVerb = 'rename' then
   begin
-    Writeln('  drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library)');
+    Writeln('  drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library). A unit is never renamed (its name is its file name; the verb changes text, it does not move files).');
     Writeln('  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix); a parameter also from its place in the heading of a class, record, interface or interface section');
     Writeln('  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)');
     Writeln('      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)');
@@ -2025,6 +2305,12 @@ begin
     Writeln('  drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]               - document every public decl in every indexed unit (no project scope)');
     Writeln('     batch modes (--unit/--project/document-all) default facts-only: an empty tag is never written, <param> never gets a skeleton, and <summary> appears only when harvested from a nearby // comment; add --stubs to keep a fresh comment that has no facts block');
     Writeln('     batch modes also skip TRIVIAL Get*/Set* property accessors (impl body <= docs.accessor_trivial_max_lines, default 2) by default; add --include-accessors to document them too');
+    Writeln('       further options:');
+    Writeln('       --base-dir <repoRoot>   the repository that --since asks.');
+    Writeln('       --no-seealso   managed doc comments without the seealso lines.');
+    Writeln('       --seealso   accepted and does nothing: seealso lines are the default.');
+    Writeln('       --since   write a since date from git or hg; without a repository none is written.');
+    Writeln('       --strip   remove the generated documentation instead of writing it.');
     Writeln('  drag-lint document --unit <file.pas> --strip [--apply|--no-backup] [--db PATH]   - REMOVE drag-lint-generated doc tags/blocks (marker-keyed; hand-written docs untouched)');
     Writeln('     --strip is also accepted on --qname/--project/document-all (strips just that symbol''s doc region, or every file in scope); mutually exclusive with --stubs');
     Writeln('     <seealso cref> links to related symbols (callees + siblings) are emitted BY DEFAULT in every document mode;');
@@ -2045,41 +2331,48 @@ begin
   end;
   if pVerb = 'create-enum-helper' then
   begin
-    Writeln('  drag-lint create-enum-helper --qname <TEnum> [--apply|--json|--preview-json|--no-backup] [--no-compile-gate] [--methods <csv>] [--tostring rtti|case] [--db PATH] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - generate a Byte-family record helper for an enum');
+    Writeln('  drag-lint create-enum-helper --qname <TEnum> [--apply|--json|--preview-json|--no-backup] [--no-compile-gate] [--methods <csv>] [--tostring rtti|case] [--db PATH] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]  - generate a Byte-family record helper for an enum');
     Writeln('     --methods tobyte,frombyte,tointeger,frominteger,tostring,fromstring (default: all 6); --tostring rtti (default, RTTI GetEnumName) or case (explicit case statement)');
     Writeln('     idempotent: a helper for the enum already indexed anywhere -> action=exists, no edit');
+    Writeln('  drag-lint create-enum-helper --qname <TEnum> [--apply|--json|--no-backup] [--methods <csv>] [--tostring rtti|case] [--db PATH] - generate a Byte-family record helper for an enum');
+    Writeln('       see wiki page: Create-helper-class');
+    Writeln('  drag-lint create-enum-helper --qname <TEnum> --db <db> --apply [--project <X.dproj> | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-backup]');
+    Writeln('       see wiki page: fixer-compile-gate');
     Exit;
   end;
   if pVerb = 'helpers-of' then
   begin
     Writeln('  drag-lint helpers-of <T> [--json] --db <db>   - list record/class helper edges targeting type T anywhere in the index');
+    Writeln('       further options:');
+    Writeln('       --name <TypeName>   the type, when it is not given as the first argument.');
     Exit;
   end;
   if pVerb = 'find-unit' then
   begin
-    Writeln('  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]  - add the declaring unit to uses');
+    Writeln('  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]  - add the declaring unit to uses');
     Exit;
   end;
   if pVerb = 'safe-delete' then
   begin
-    Writeln('  drag-lint safe-delete --name <QName> [--json|--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]   - delete a symbol iff it has zero references');
+    Writeln('  drag-lint safe-delete --name <QName> [--json|--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references');
     Exit;
   end;
   if pVerb = 'change-signature' then
   begin
-    Writeln('  drag-lint change-signature --name <QName[/N]> (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last ' +
-    'position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site, a comment the rewrite would lose (comment-in-list).     Limits: a block comment inside a kept argument moves with it, any other comment inside a rewritten parameter or argument list refuses instead of being dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine''s name refuses the plan.');
+    Writeln('  drag-lint change-signature --name <QName[/N]> [--line <L>] (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also ' +
+    'declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site, a comment the rewrite would lose (comment-in-list), a use in a branch of a conditional that the index did not read (unread-branch).     Limits: a block comment inside a kept argument moves with it, any other comment inside a rewritten parameter or argument list refuses instead of being dropped; a multi-line call is joined onto its first line; an unresolved reference carrying the routine''s name refuses the plan when it could mean the routine. Overloads: /N is the parameter ' +
+    'count; two with the same count are told apart by their types, "Unit.TClass.Run(Integer, string)", or by --line, a line of the heading or the body.  A used unit outside the index is searched in the folders of --project and read: it refuses the plan only when it names the routine; one that is found nowhere is printed as "not seen" (JSON notSeen).');
     Writeln('                               An ambiguous refusal that ends with ''hint: re-index with the platform library'' (also move-member, create-overload): the index was built without the library; run the printed command, then plan again.');
     Exit;
   end;
   if pVerb = 'extract-method' then
   begin
-    Writeln('  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method');
+    Writeln('  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]  - pull a statement run into a new method');
     Exit;
   end;
   if pVerb = 'unwith' then
   begin
-    Writeln('  drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]  - remove with blocks, proved binding by binding');
+    Writeln('  drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]  - remove with blocks, proved binding by binding');
     Exit;
   end;
   if pVerb = 'find-deadcode' then
@@ -2090,6 +2383,8 @@ begin
   if pVerb = 'compile-check' then
   begin
     Writeln('  drag-lint compile-check <target.dproj|.pas> [--project <X.dproj>] [--db PATH] [--format json|text]   (no --db: caches only into the project''s unique manifest owner, else reports uncached; no index is required, the compile and report still run; exit 1 iff an Error finding)');
+    Writeln('       further options:');
+    Writeln('       --qname <path>   the file, when no path is given as the first argument.');
     Exit;
   end;
   if pVerb = 'exception-facts' then
@@ -2100,6 +2395,8 @@ begin
   if pVerb = 'refresh-findings' then
   begin
     Writeln('  drag-lint refresh-findings --project <X.dproj> [--db <db>] [--full] [--json]   (recompile stale units + refresh compiler_findings; >=2 stale -> full build; no --db = the project''s own DB)');
+    Writeln('       further options:');
+    Writeln('       --format json   the same as --json.');
     Exit;
   end;
   if pVerb = 'ghost-check' then
@@ -2137,14 +2434,14 @@ begin
   end;
   if pVerb = 'cycles' then
   begin
-    Writeln('  drag-lint cycles             --db <file.sqlite>    [--json] [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>]   (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles ' +
-    'under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading ''(library-copy cycle -- not fixable here)'', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc''s message) narrows it, a unit in no such cycle is exit 0 with a note; --unit <stem> also keeps the plain list, --edges, --causes, --plan and the graph to the group that unit is in; --format json = ' +
-    '[{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON (other_projects = when the fix adds a unit, the other projects that use a changed file and need it too: not compiled by the gate), no source written, stages the result in a shadow tree (default C:\TEMP\draglint_cyclefix_<pid>\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for ' +
-    '--platform, default the project''s active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; ' +
-    'forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE''s Cancel) kills the build, rolls an --apply back and exits 1 ("cancelled -- rolled back"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a "Fix it" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest''s library for ' +
-    'the build platform: --platform, else the --project''s active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub''s free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every ' +
-    'group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3''s fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge''s surface: members read, ' +
-    'writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark "fix breaks this" on every edge the default --plan / --fix removes: R3''s spoke->hub edges where R3 breaks the group, else the planner''s; --no-hub-surface = the planner''s everywhere');
+    Writeln('  drag-lint cycles             --db <file.sqlite>    [--json] [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>] [--build-in-project]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>]   (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after ' +
+    'the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading ''(library-copy cycle -- not fixable here)'', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc''s message) narrows it, a unit in no such cycle is exit 0 with a note; --unit <stem> also keeps the plain list, --edges, --causes, --plan and the graph to the group that unit is in; ' +
+    '--format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON (other_projects = when the fix adds a unit, the other projects that use a changed file and need it too: not compiled by the gate), no source written, stages the result in a shadow tree (default C:\TEMP\draglint_cyclefix_<pid>\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild ' +
+    '/p:Config=Debug for --platform, default the project''s active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the ' +
+    'registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); --build-in-project = the builds write into the project''s own folders and run its build events (default since 2.12: temporary folders, events held back; a project whose output cannot be moved is refused, own-output); a stand-down request (drag-lint shutdown --db <db>, or the IDE''s Cancel) kills the build, rolls an --apply back and exits 1 ("cancelled -- rolled back"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a "Fix it" block ' +
+    'per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest''s library for the build platform: --platform, else the --project''s active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub''s free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A ' +
+    'for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3''s fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) ' +
+    'without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge''s surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark "fix breaks this" on every edge the default --plan / --fix removes: R3''s spoke->hub edges where R3 breaks the group, else the planner''s; --no-hub-surface = the planner''s everywhere');
     Exit;
   end;
   if pVerb = 'uses-audit' then
@@ -2155,6 +2452,8 @@ begin
   if pVerb = 'uses-fix' then
   begin
     Writeln('  drag-lint uses-fix <unit.pas> --project <dproj> --db <file.sqlite> [--platform win32|win64] [--apply] [--remove-unused] [--only <unit,...>] [--format json|text]   (compiler-verified uses cleanup; --format json lists every candidate with a status -- verified | skipped | deselected -- and --only restricts which are compiled and written, so a reviewed partial apply is expressible; a unit --only names that is in the uses clause but in no project index -- an RTL/VCL/library unit -- is decided by compiling too: removed when it has no initialization section (with --remove-unused), else moved to the implementation section, else skipped)');
+    Writeln('       further options:');
+    Writeln('       --library-db <db>   the index of the platform library to use instead of the one the settings name; none = no library.');
     Exit;
   end;
   if pVerb = 'generate-test' then
@@ -2165,11 +2464,36 @@ begin
   if pVerb = 'format' then
   begin
     Writeln('  drag-lint format <file> [--yadf-path PATH] [--dry-run] [--diff]   (rewrites the file IN PLACE via YADF; --dry-run resolves + version-checks and writes nothing, --diff formats a copy and prints the diff. Pascal source only (.pas, .dpr, .dpk, .inc, .pp, .lpr): any other file, a form file too, is refused with exit 2. Refuses YADF older than 1.0.6.6 (exit 4) and restores the file if formatting changes what the unit declares (exit 5). Exit 0 also when YADF declines the file (its content guard leaves it unchanged; prints "Declined: <file>", not a failure))');
+    Writeln('       further options:');
+    Writeln('       --qname <path>   the file, when no path is given as the first argument.');
     Exit;
   end;
   if pVerb = 'check-ast' then
   begin
     Writeln('  drag-lint check-ast <file> [--profile <name>] [--db PATH] [--library-db <lib.sqlite>|none] [--rule <id>] [--format text|json] [--json] [--output <file>]');
+    Writeln('       further options:');
+    Writeln('       --apply   write the change (with --fix); without it the command prints what it would do and touches nothing.');
+    Writeln('       --baseline <file.json>   leave out the findings this file holds; only new ones are reported.');
+    Writeln('       --compile-gate   with --fix: compile the project after the edit and take the edit back when it breaks the build.');
+    Writeln('       --counterpart-db <db>   the index of the other side (client or server, tests or main code), asked whether a symbol is used there.');
+    Writeln('       --diff   with --fix: print the edits as a unified diff; nothing is written.');
+    Writeln('       --disable <id,id>   comma list of rule ids switched off for this run.');
+    Writeln('       --fail-on <level>   exit nonzero only for a finding of at least error, warning, info or hint; none: always 0.');
+    Writeln('       --fix   apply the fixes a rule can compute itself; with --apply they are written.');
+    Writeln('       --fix-line <L>   line number of the finding to fix (with --fix-rule).');
+    Writeln('       --fix-naming   accepted and ignored since 1.37.0: --fix does the renames.');
+    Writeln('       --fix-rule <id>   the id of the rule whose finding is fixed (with --fix-line).');
+    Writeln('       --labels   print the label of the rule (the short text) in front of each message.');
+    Writeln('       --no-backup   do not keep a .bak copy of a file the command rewrites (use only under version control).');
+    Writeln('       --no-compile-gate   with --fix: skip that compile check; the result is then unverified.');
+    Writeln('       --no-seealso   managed doc comments without the seealso lines.');
+    Writeln('       --notices-file <path>   write the run notices as a JSON array of rows with kind notice, even when empty.');
+    Writeln('       --notices-in-findings   put the notice rows back into the --json findings array, as 2.3 did.');
+    Writeln('       --seealso   accepted and does nothing: seealso lines are the default.');
+    Writeln('       --stand-in-for <realpath>   the real path of the file when the text being linted is a temporary copy.');
+    Writeln('       --taint-profile strict|desktop   the taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names.');
+    Writeln('       --write-baseline <file.json>   record the findings of this run as the baseline and exit 0.');
+    Writeln('       --quiet   no progress lines on stderr.');
     Exit;
   end;
   if pVerb = 'dump-refs' then
@@ -2238,6 +2562,8 @@ begin
     Writeln('  drag-lint convert-validate --rules <file> [--from <FromType>] [--to <ToType>] [--print-parsed] [--glyph-stitch] [--db PATH ...]   (--glyph-stitch (OFF by default; also errors on a G[I/N] link whose --from class has no glyph-count reader); parse+validate a reFind-superset conversion-rules DSL; checks #link/#default paths against the real --from/--to members, segment by segment with no depth limit (a published leaf; each hop published, or public and class-typed; private never) -- lazily, per class, no tree is built, so --depth and the book''s #depth are ignored here (and by the hidden convert-reemit), though a bad #depth (not 1..10, or a second one) is a line N error, and so is a From-only header (''#convert TFoo -> '' or ''#convert TFoo'': ''#convert TFoo has no To type''; ''#useswap X -> '': ' +
     '''#useswap X has no replacement unit''); and a #link glyph expression (<FromPath> G[I/N], stitched G[1/6]G[2/6], per-N alternatives split by commas, G[count]) for syntax, I in 1..N and one alternative per N, naming the column; ''line N: warning:'' lines (e.g. a straight NumGlyphs carry beside a G-link) never change the exit code; a path whose members all EXIST but one is inaccessible (private anywhere, protected anywhere, a public leaf) is a warning on stdout, not an error: ''line N: warning: <path>: <Member> is <visibility> in <Class>; never applied unless a descendant class changes its visibility'' -- only a segment naming no member is "not found" (exit 1); without BOTH --from and --to the book is only PARSED -- no path is checked -- and a ''NOTE:'' line on stderr says so; a #warn path or ' +
     '{Prop} placeholder, or a #check-ref ToPath, naming no member is a line N error, and so is a malformed #warn / #check-ref (1.26.5); no JSON mode)');
+    Writeln('       further options:');
+    Writeln('       --no-to-persistent   go on above TPersistent, up to TObject.');
     Exit;
   end;
   if pVerb = 'convert-scaffold' then
@@ -2246,13 +2572,15 @@ begin
     '#default lines; --surface dfm lists only what a form file can set: nothing below a property that is not published (Parent, Canvas) or that refers to another component (PopupMenu, Images), and with the default depth one level less while there are more than 20000 paths; #note lines say what is missing, --all-paths lists everything; --progress-interval S: see PROGRESS below)');
     Writeln('    PROGRESS (proptree, convert-scaffold): --progress-interval S (whole seconds; default 0 = OFF) writes one JSON line to STDERR at most every S seconds while the tree is built -- {"progress":{"elapsed_s":12.3,"verb":"proptree","class":"<qname>","depth":2,"max_depth":5,"classes_done":41,"classes_queued":7,"nodes":3114}} -- stdout is unchanged; S not decimal digits (x, -1, +3) or missing exits 2; every stderr line is flushed BEFORE the stdout document, which is written in one piece (a merged pipe reads notes, then the whole document); convert-apply / convert-validate reject --progress-interval as an unknown argument (exit 3) -- convert-apply takes --progress instead (1.33.0: one line per finished unit, see convert-apply); cancel = kill the process (the default write-back is kill-safe: each ' +
     'memoized type is its own SQLite statement)');
+    Writeln('       further options:');
+    Writeln('       --no-to-persistent   go on above TPersistent, up to TObject.');
     Exit;
   end;
   if pVerb = 'convert-apply' then
   begin
-    Writeln('  drag-lint convert-apply --unit <F.pas> [--unit <G.pas> ...] --rules <file> --db PATH [--db ...] [--only Name1,Name2,...] [--only-type Type1,Type2] [--castlib <file>] [--glyph-stitch] [--apply] [--no-backup] [--raise-encoding "<path>=utf8-bom" ...] [--no-warn-unlinked] [--no-reconcile-uses] [--no-reindex] [--old-platform-db <file> ...] [--progress] [--format json|--json]   (--glyph-stitch (OFF by default; without it a G[I/N] book is refused) slices and stitches a TBitmap strip per the book glyph expressions on the .dfm surface, outcomes in apply/1 glyphs[]; locates .dfm component instances matching a #convert rule and rewrites all 5 surfaces: declaration retype + uses-add + .dfm re-emit + property/event access-site rewrite + runtime-creator retype/TODO markers; without --apply this is ' +
-    'DRY-RUN ONLY (preview, writes nothing); --apply writes for real with backups + a recovery.txt unless --no-backup; --format json emits schema apply/1 -- the six report surfaces plus a typed items[] carrying a machine-readable kind per line, so the conversion REMAINDER can be dispatched on instead of parsed out of prose, plus resolved_defaults[] (informational receipts, kept OUT of items[] because on a real form they run to thousands and would bury the remainder); --castlib names the .castlib whose enum blocks translate a #link value when the link carries a cast suffix; a source property some converted instance carries that no #link carries and no #ignore acknowledges is warned ONCE per (source type, property) as "dropped on N of M converted instance(s)" -- a minority count is the stronger ' +
-    'signal -- and counted in json as unlinked_source_properties / unlinked_source_property_sites / unlinked[]; --no-warn-unlinked drops the warnings and keeps the count; the book''s UNIT rules act on the unit too: #unuse Old removes it, #use New adds it to the implementation uses when absent from both clauses, #useswap Old -> New1[, New2] removes Old and adds each New once into the section Old was in (a unit that does not use Old gets no edit from the swap) -- a unit both added and removed is kept, an entry inside a {$IF...} region refuses the unit (exit 1, nothing written); with no sibling .dfm, no #convert block or no matching instance the unit rules run alone (component part skipped; a book with no unit rules still needs the .dfm, exit 1); json adds component_part, uses[] ' +
+    Writeln('  drag-lint convert-apply --unit <F.pas> [--unit <G.pas> ...] --rules <file> --db PATH [--db ...] [--only Name1,Name2,...] [--only-type Type1,Type2] [--castlib <file>] [--glyph-stitch] [--apply] [--no-backup] [--raise-encoding "<path>=utf8-bom[:<code page>]" ...] [--no-warn-unlinked] [--no-reconcile-uses] [--no-reindex] [--old-platform-db <file> ...] [--progress] [--format json|--json]   (--glyph-stitch (OFF by default; without it a G[I/N] book is refused) slices and stitches a TBitmap strip per the book glyph expressions on the .dfm surface, outcomes in apply/1 glyphs[]; locates .dfm component instances matching a #convert rule and rewrites all 5 surfaces: declaration retype + uses-add + .dfm re-emit + property/event access-site rewrite + runtime-creator retype/TODO markers; without ' +
+    '--apply this is DRY-RUN ONLY (preview, writes nothing); --apply writes for real with backups + a recovery.txt unless --no-backup; --format json emits schema apply/1 -- the six report surfaces plus a typed items[] carrying a machine-readable kind per line, so the conversion REMAINDER can be dispatched on instead of parsed out of prose, plus resolved_defaults[] (informational receipts, kept OUT of items[] because on a real form they run to thousands and would bury the remainder); --castlib names the .castlib whose enum blocks translate a #link value when the link carries a cast suffix; a source property some converted instance carries that no #link carries and no #ignore acknowledges is warned ONCE per (source type, property) as "dropped on N of M converted instance(s)" -- a minority count ' +
+    'is the stronger signal -- and counted in json as unlinked_source_properties / unlinked_source_property_sites / unlinked[]; --no-warn-unlinked drops the warnings and keeps the count; the book''s UNIT rules act on the unit too: #unuse Old removes it, #use New adds it to the implementation uses when absent from both clauses, #useswap Old -> New1[, New2] removes Old and adds each New once into the section Old was in (a unit that does not use Old gets no edit from the swap) -- a unit both added and removed is kept, an entry inside a {$IF...} region refuses the unit (exit 1, nothing written); with no sibling .dfm, no #convert block or no matching instance the unit rules run alone (component part skipped; a book with no unit rules still needs the .dfm, exit 1); json adds component_part, uses[] ' +
     '{action,unit,section,line,rule,reason}, uses_removed, uses_added; the To type''s unit goes to the INTERFACE uses when the retyped field is declared in the interface, and is MOVED there from an implementation-only use (1.23.0);EVERY #convert block is validated and freshness-checked -- each #link/#default against its own From/To types, each #mapping against the blocks that #apply it -- with each path resolved segment by segment, no depth limit (a published leaf; each hop published, or public and class-typed; private never); a #convert type that resolves in no --db REFUSES the unit, dry run and --apply alike -- an index gap, not a rule error (''<Type> (line N) resolves in no --db -- index gap in the library or project index; reindex, or report it, before converting''); json classes_built counts ' +
     'the classes whose members were resolved; a #link/#default/#mapping path through a member that exists but is inaccessible is SKIPPED, never applied and never an error -- the unit converts the rest -- and reported as a ''line N: warning: ...'' line (text: under Warnings; json: warnings[] strings, items[] kind rule-path-unreachable, and unreachable[] {line,path,member,visibility,class,reason,message}); an inherited/inline .dfm object of a From type whose declaring ancestor is not converted is SKIPPED, never converted, while the unit''s own instances, code and unit rules convert (1.22.0) -- each reported as a ''line N: warning: ...'' line (json: warnings[], items[] kind inherited-instance-skipped, and inherited[] {name,type,line,ancestor_unit,ancestor_state,reason,action}; ancestor_state ' +
     'unconverted|converted|mismatched|outside: the declaring ancestor -- the nearest ancestor class whose .dfm opens it with object -- still has the From type, already has the To type, has a third type, or is not determinable: in no --db, or an ancestor .dfm on the way is missing or binary, which stops the walk; --only filters inherited[] too); one whose declaring ancestor ALREADY has the To type is RETYPED (1.26.0, C8 N2): inherited X: TFrom -> inherited X: TTo, keyword kept, nested and inline-frame children too; the properties its block overrides convert per the book (what it does not stream it inherits: no default resolved, no #default written); its code access sites are rewritten as for an own instance and the To unit is added; every code access to a field a converted ancestor declares ' +
@@ -2272,6 +2600,28 @@ begin
     '#convert instance named X (ignored)''); --unit may repeat (1.23.0): every unit runs in ONE process sharing one rule-book validation and one member cache -- text: one ''=== unit i of N: <path> ==='' section per unit, then ''batch: N unit(s) -- a ok, b refused, c failed; classes_built K; exit E''; json: ONE apply-batch/1 document {mode,rules_file,units_count,ok,exit_code,ok_count,refused_count,failed_count,classes_built (the run total),units[]: one apply/1 per unit, each equal to that unit''s single run -- its classes_built is the unit''s own}; under --apply a file a unit cannot write fails that unit before anything is written (exit 2); a unit''s refusal or failure never stops the others; exit = the worst unit''s; 1.42: the batch RUNS ancestor-first -- a unit runs after every unit of the run that ' +
     'declares one of its inherited / inline .dfm objects, so --apply retypes them; units[] stays in --unit order; text prints ''convert-apply: units run ancestor-first: <names>'' when the order changed; info capability batch_units; 1.33.0: every apply/1 (single or units[]) carries exit_code (that unit''s); a --unit no --db indexes is REFUSED, dry run and --apply alike (reason ''<unit> is not covered by any supplied --db ...''); --progress writes one STDERR line per finished unit, flushed, stdout unchanged, off by default -- {"progress":{"verb":"convert-apply","unit_done":i,"units":N,"unit":"<path>","ok":b,"refused":b,"exit_code":E}} (info capability batch_progress); json has ok=false, refused=true (a JSON bool) and reason = that text -- every other outcome, success or failure, has refused=false and ' +
     'reason '''')');
+    Writeln('  drag-lint convert-apply --unit <F.pas> [--unit <G.pas> ...] --rules <file> --db PATH [--db ...] [--only Name1,Name2,...] [--castlib <file>] [--apply] [--no-backup] [--no-warn-unlinked] [--no-reconcile-uses] [--no-reindex] [--old-platform-db <file> ...] [--format json|--json] (locates .dfm component instances matching a #convert rule and rewrites all 5 surfaces: declaration retype + uses-add + .dfm re-emit + property/event access-site rewrite + runtime-creator retype/TODO markers; without --apply this is DRY-RUN ONLY (preview, writes nothing); --apply writes for real with backups + a recovery.txt unless --no-backup; --format json emits schema apply/1 -- the six report surfaces plus a typed items[] carrying a machine-readable kind per line, so the conversion REMAINDER can be dispatched on ' +
+    'instead of parsed out of prose, plus resolved_defaults[] (informational receipts, kept OUT of items[] because on a real form they run to thousands and would bury the remainder); --castlib names the .castlib whose enum blocks translate a #link value when the link carries a cast suffix; a source property some converted instance carries that no #link carries and no #ignore acknowledges is warned ONCE per (source type, property) as "dropped on N of M converted instance(s)" -- a minority count is the stronger signal -- and counted in json as unlinked_source_properties / unlinked_source_property_sites / unlinked[]; --no-warn-unlinked drops the warnings and keeps the count; the book''s UNIT rules act on the unit too: #unuse Old removes it, #use New adds it to the implementation uses when absent ' +
+    'from both clauses, #useswap Old -> New1[, New2] removes Old and adds each New once into the section Old was in (a unit that does not use Old gets no edit from the swap) -- a unit both added and removed is kept, an entry inside a {$IF...} region refuses the unit (exit 1, nothing written); with no sibling .dfm, no #convert block or no matching instance the unit rules run alone (component part skipped; a book with no unit rules still needs the .dfm, exit 1); json adds component_part, uses[] {action,unit,section,line,rule,reason}, uses_removed, uses_added; the To type''s unit goes to the INTERFACE uses when the retyped field is declared in the interface, and is MOVED there from an implementation-only use (1.23.0);EVERY #convert block is validated and freshness-checked -- each #link/#default ' +
+    'against its own From/To types, each #mapping against the blocks that #apply it -- with each path resolved segment by segment, no depth limit (a published leaf; each hop published, or public and class-typed; private never); a #convert type that resolves in no --db REFUSES the unit, dry run and --apply alike -- an index gap, not a rule error (''<Type> (line N) resolves in no --db -- index gap in the library or project index; reindex, or report it, before converting''); json classes_built counts the classes whose members were resolved; a #link/#default/#mapping path through a member that exists but is inaccessible is SKIPPED, never applied and never an error -- the unit converts the rest -- and reported as a ''line N: warning: ...'' line (text: under Warnings; json: warnings[] strings, items[] ' +
+    'kind rule-path-unreachable, and unreachable[] {line,path,member,visibility,class,reason,message}); an inherited/inline .dfm object of a From type whose declaring ancestor is not converted is SKIPPED, never converted, while the unit''s own instances, code and unit rules convert (1.22.0) -- each reported as a ''line N: warning: ...'' line (json: warnings[], items[] kind inherited-instance-skipped, and inherited[] {name,type,line,ancestor_unit,ancestor_state,reason,action}; ancestor_state unconverted|converted|mismatched|outside: the declaring ancestor -- the nearest ancestor class whose .dfm opens it with object -- still has the From type, already has the To type, has a third type, or is not determinable: in no --db, or an ancestor .dfm on the way is missing or binary, which stops the walk; ' +
+    '--only filters inherited[] too); one whose declaring ancestor ALREADY has the To type is RETYPED (1.26.0, C8 N2): inherited X: TFrom -> inherited X: TTo, keyword kept, nested and inline-frame children too; the properties its block overrides convert per the book (what it does not stream it inherits: no default resolved, no #default written); its code access sites are rewritten as for an own instance and the To unit is added; every code access to a field a converted ancestor declares (bound by the resolver, any level up) is rewritten too, .dfm block or not (N2a) -- json inherited[].action retyped|code|skipped|unverified (code: line = its first .pas reference), a converted[] line and items[] kind inherited-instance-retyped, not a warning; --only filters both; info capability ' +
+    'inherited_retype; a code-only use of an UNCONVERTED ancestor''s field is listed as action skipped, ancestor_state unconverted, reason ''ancestor not converted'' (1.26.7, capability inherited_code_unconverted); the book''s #warn <FromPath> "<text>" fires once per converted instance whose SOURCE .dfm streams FromPath (<value>, <name>, {Prop} expanded) -- ''line N: warning: <inst>: <text>'', items[] kind book-warning with value; #check-ref <ToPath> <Class>.<Prop>[, ...] warns when the converted ToPath value contains \ or : (ref-path-like) or no listed Class.Prop of any .dfm in the project index carries it (ref-dangling), and once per run ref-not-checked when the index holds no .dfm property facts; info capabilities book_warn, check_ref (1.26.5); every code rewrite is scoped to the instance''s field ' +
+    '(receiver bound to it, or unbound / bare / Self. in a routine of the .dfm root class with no same-named local); a site the index cannot vouch for is NOT rewritten and is reported (''access site <file>:<line> ... not verified against the index -- not rewritten'', items[] kind access-site-unverified, json access_sites_unverified); a --db resolved before resolver 1.12.0 is REFUSED, dry run too, naming the index ... --resolve-only fix; a #link carrying a cast never rewrites a .pas access site (1.27.0, interim): the cast''s pas template is a statement with no correct splice inside an expression, so each bound site is reported -- ''line N: #link To <- From : Cast -- access site <file>:<line> <inst>.<From> not rewritten: ... convert this access site by hand'', items[] kind cast-not-applied with ' +
+    'instance, file, line and value (the cast); no .pas edit, the .dfm half of the cast unchanged; kind cast-applied is retired; info capability cast_site_refusal; a VALUE cast -- a castlib block with ''value strip-db'' (shipped: StripDB, #link TableName <- TableName : StripDB) -- removes one trailing .db, any case, from the linked string: in the .dfm of each converted instance, and in .pas assignments whose right-hand side is ONE string literal; any other assignment and every read get no edit and a warning (items[] value-cast-applied {old_value,value} / value-cast-check; text ''value casts: N value(s) changed ...''); an unknown value keyword fails the run; info capability value_cast_strip_db (1.27.0); json pas_uses[] (1.27.0, dry run and --apply; info capability pas_uses) lists what the .pas ' +
+    'still uses that the map does not cover: one row per (instance, member) the code reaches through a converted instance -- the access-site rewrite''s own bound sites -- and one per global (routine/const/var/type) from a unit the reconciliation removes: {instance,from_type,to_type,member,kind method|property|field|event|const|var|type|routine|enum-value,visibility,declaring_unit,declared_in,status mapped|cast-refused|same-name|unmapped|global-dangling,lines[],count,resolution resolved|ambiguous|class-not-found|member-not-found|kind-unknown,candidates[],migrate_to,rules_file}; the From class is resolved through the unit''s scope (the unit itself, then the LAST uses entry declaring it, then the book''s qualified #convert From, then a lone declarer) -- several declarers left over is resolution ' +
+    'ambiguous with candidates[] units and empty kind/declarer, never a pick (1.28.2, info capability pas_uses_resolution); text prints ''pas uses: N unmapped, M global-dangling, K same-name, J mapped, C cast-refused'' and one line per unmapped member; a DESCENDANT unit (a class descending from the unit''s root class at any level, or a form hosting it inline) that still streams a converted instance in its .dfm or uses it in code is a WARNING, never a refusal (1.25.0): ''line N: warning: descendant <Unit> still streams <Name> as <TOld> -- convert it next (needs C8 N2)'', N = the instance''s object line in this .dfm (json: items[] kind descendant-not-converted, descendants[] {unit,name,type,line,reason}; line = the descendant .dfm block, else its first code reference; reason dfm|code|both; --only ' +
+    'filters it; only descendants the --db index are seen); a plan the edit applier would refuse in part (overlapping delete ranges -- an engine defect) fails the WHOLE unit before anything is written, dry run too, and a write that fails part-way is ROLLED BACK byte-identical (exit 2, ''-- rolled back, unit not changed''; a failed rollback names the files it could not restore) (1.25.1): exit 1, ''ERROR: refused N edit(s) to <file> -- overlapping delete ranges (an engine defect) -- unit not changed, nothing written'', json ok=false with that error; a .dfm component nested in another converted one is spliced into its parent''s re-emit, and --only naming the parent converts it too (json only_included[] {name,parent}, text ''--only: <child> converts too -- nested in <parent>''); a collection property ' +
+    '(FieldDefs = < item ... end>) whose item members the book links (#link X.Items.* <- X.Items.*, identity) is carried whole when the To type publishes X with the same collection type, else reported NOT carried with its item count and counted as dropped, #ignore X notwithstanding; a deliberate refusal writes nothing and prints one ''REFUSED: <reason>'' line -- a uses entry to change inside a {$IF...} region; an instance whose indexed .dfm span no longer holds it (lines added or removed, a block shrunk onto a sibling''s end, or the .dfm cut short: ''<Name>: index is stale for this .dfm -- reindex''); a #unuse / #useswap removing the unit that declares the From type of an instance left unconverted (skipped, inherited/inline, or excluded by --only) is refused too (''<rule> would leave <N> unconverted ' +
+    'instance(s) of <Type> -- unit not changed'') -- EXCEPT that with --only, when every such instance is one --only left out, the removal is SKIPPED (1.23.0: unit kept; json uses[] action skipped with a reason, a ''line N: warning:'' line, items[] kind unit-rule-skipped; info capability only_skips_unit_rules); USES RECONCILIATION (1.27.0, C9, default on; --no-reconcile-uses = the 1.26.6 rules above, exactly): the converted .pas/.dfm are RE-INDEXED IN MEMORY (the indexer''s own extractor, no DB written, so the dry run shows the --apply plan) and every #unuse / #useswap Old is a WATCH LIST -- the unit is KEPT while a component the converted .dfm still streams has a class declared in it (an unconverted instance, a second component type of that unit, an inherited instance the ancestor has not ' +
+    'converted: R26''s refusal becomes this, the --only skipped row is unchanged), REMOVED when only .pas code needs it (its dangling references named, the compile errors are the signal), KEPT when no --db indexes it; presence is scope-alias aware (#unuse DBTables matches Bde.DBTables, #use DB is satisfied by Data.DB); a bare name the conversion INTRODUCES into the .pas gets its declaring unit added -- interface uses when referenced above implementation -- and a name (or To type) two units declare is REPORTED, never picked (add #use <unit> to choose); a To-type tie the book''s #use (or a uses entry of the unit) settles takes that unit, into the INTERFACE uses when the retyped field is declared there, or MOVED there (C9 A8-1); the C13 move is a row; every unit the #convert surface adds (a To ' +
+    'type''s unit, a #convert header''s trailing unit) is an add row too (rule #convert, source rule, counted by uses_added; none when already present); json: uses[] action remove|add|skipped|kept|moved with source rule|reconcile|convert and needed_by[] {name,line,section}, uses_kept, uses_moved, uses_unresolved[] {name,line,section,reason ambiguous|not-found,candidates[] {unit,db}}, uses_reconcile on|off|degraded, items[] kinds unit-rule-kept, unit-rule-dangling, unit-rule-unverified, uses-unit-ambiguous (all warnings); after --apply the unit''s OWN project DB -- the one --db that indexes it, a project index holding one .dproj/.dpr -- is refreshed with ''index --project <it> --db <it>'' in a child process (json uses_reindex {status done|skipped|failed|dry-run|off,db,project,ms,reason}; a child ' +
+    'still running after 10 minutes is terminated: failed; --no-reindex skips it; no other DB is ever written); info capability uses_reconcile; inside a #convert block ''#migrate Old -> New'' renames the member at every bound .pas access site of the block''s converted instances (methods, events, properties; json items[] migrate-applied) and ''#migrate Old -> DL_NONE'' wraps each site, inst.Old -> DL_NONE(inst.Old), a deliberate break that does not compile until converted by hand (items[] deliberate-break, field todos); both make pas_uses[] status mapped with migrate_to New (DL_NONE for a break; DL_NONE is never resolved as a uses unit); a with block, an unverified receiver, a scoped / template form or a member a #link already converts is never rewritten (items[] migrate-check, old_value Old; ' +
+    'convert-validate warns on those forms); every migrate item carries the from_type/to_type of its block; a member reached through a with block is listed on its pas_uses[] row; info capability migrate_members (C18 slice 1); an IDENTIFIER #migrate (file scope, or in a block naming uses units or an enum-value target; 1.38) renames every bare Old token in the .pas code -- var/param/field/result types, casts, is/as, generic arguments, enum literals; never comments or strings -- when New resolves in a --db (else items[] migrate-check per site plus one rule-level, line 0, per rule -- the editor marks the book line; no rename), maps an enum type pair member by member on the name after the lowercase prefix (an explicit #migrate member line overrides; an unmatched member in use is a migrate-check; ' +
+    '--old-platform-db <file>, repeatable, 1.43, names the index of the platform the code was written against: the From enum''s members are read from it first and today''s --db members added, an enum only it declares maps too, it never answers for a target, and an unreadable one exits 2; info capability old_platform_enum_map), never renames a qualified Unit.Old site (migrate-check), and adds the unit declaring New to uses (interface uses when a site is there), on a unit with no sibling .dfm or no matching instance too (1.42; component part skipped); info capability migrate_identifiers; --only names match case-insensitively; a name matching no #convert instance is ignored, never an error, and reported (json only_matched[] / only_unmatched[], always present; text ''--only: no #convert instance ' +
+    'named X (ignored)''); --unit may repeat (1.23.0): every unit runs in ONE process sharing one rule-book validation and one member cache -- text: one ''=== unit i of N: <path> ==='' section per unit, then ''batch: N unit(s) -- a ok, b refused, c failed; classes_built K; exit E''; json: ONE apply-batch/1 document {mode,rules_file,units_count,ok,exit_code,ok_count,refused_count,failed_count,classes_built (the run total),units[]: one apply/1 per unit, each equal to that unit''s single run -- its classes_built is the unit''s own}; under --apply a file a unit cannot write fails that unit before anything is written (exit 2); a unit''s refusal or failure never stops the others; exit = the worst unit''s; info capability batch_units; json has ok=false, refused=true (a JSON bool) and reason = that text -- ' +
+    'every other outcome, success or failure, has refused=false and reason '''')');
+    Writeln('       see wiki page: convert-apply-migrate');
     Exit;
   end;
   if pVerb = 'glyph-vacuum' then
@@ -2307,7 +2657,7 @@ begin
     Writeln('    --format sarif            emit SARIF 2.1.0 (in addition to text|json)');
     Writeln('    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).');
     Writeln('                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.');
-    Writeln('    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)');
+    Writeln('    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then, only when no project is known, the working folder; lint-all says which it took)');
     Writeln('    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)');
     Writeln('    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), style (the twenty-three rules of style that were on by default before, ten until 2.10 and thirteen until 2.11), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins');
     Writeln('    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project''s ProjectVersion (index --all: each section''s own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)');
@@ -2352,6 +2702,10 @@ begin
     Writeln('                               No covering index: stdout empty ([] with --json), exit 0, a NOTE on stderr.');
     Writeln('                               A platform library still under its legacy name (library-<Platform>.sqlite, no library-<Platform>-D13.sqlite yet)');
     Writeln('                               is listed and named in a NOTE: drag-lint migrate-dbs --apply renames it (no re-parse).');
+    Writeln('  drag-lint resolve-dbs [--platform win32|win64]   (library-<Platform>-<Compiler>.sqlite, e.g. library-Win64-D13.sqlite; a NOTE when only the legacy library-<Platform>.sqlite exists)');
+    Writeln('       see wiki page: conditional-index');
+    Writeln('       further options:');
+    Writeln('       --format json   the same as --json.');
     Exit;
   end;
   if pVerb = 'reconcile-project' then
@@ -2376,7 +2730,10 @@ begin
     Writeln('                               banner and exit 0. Until 2026-08-28 every one of those FATALed with exit 3.');
     Writeln('                               Only menu-tree and menu-drift print help of their own; one banner answers every other verb.');
     Writeln('  Exit reason: an unknown verb (2), unknown flag (3) or stale index (3) also says WHY -- stderr line error[<reason>]:, or with --json a stderr object {"error":"<reason>"}.');
+    Writeln('  Exit 10: a DLL of the program (tree-sitter, a grammar, sqlite3) is missing, damaged or of the wrong kind; stderr names the file.');
     Writeln('');
+    Writeln('  drag-lint migrate-dbs [--apply]   (also renames a legacy library-<Platform>.sqlite to library-<Platform>-D13.sqlite: a rename, no re-parse)');
+    Writeln('       see wiki page: conditional-index');
     Exit;
   end;
   if pVerb = 'menu-tree' then
@@ -2414,32 +2771,34 @@ begin
     Writeln('  drag-lint repo info           (--repo <file> | --project <project file>) [--json|--format json]   (path, schema version, rows per table, DL_META keys; 2.6: one line domain binding: <DOMAIN> = ... per saved --domain-bind, with --json the array domainBindings; 2.9: the events per side, with --json the object eventSides; exit 1 when not a repository)');
     Writeln('  drag-lint repo import-fb      --connection "<Firebird connection string>" (--repo <file> | --project <project file>) [--replace]   (copy the FIB$ registry tables; ALIGNMENT -2 becomes NULL; read-only on Firebird; --replace writes a before-import text backup first; exit 1 failure, 2 schema drift)');
     Writeln('  drag-lint repo seed-fb        (--connection "<Firebird connection string>" | --ddl <file.sql>[;...] [--ddl ...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (fill an EMPTY repository from the Firebird schema or a DDL script; prints the change set and writes nothing unless --apply or --select; read-only on Firebird)');
-    Writeln('  drag-lint repo refresh-schema (--connection "<Firebird connection string>" | --ddl <file.sql>[;...] [--ddl ...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (re-read the schema into a filled repository as a change set: new and changed values are checked, vanished ones are unchecked deletes; hand-edited columns are never touched; no --apply = dry run; --select <id file> writes exactly the listed ids; schema 8: also column position, own default, COMPUTED BY, identity, precision, charset, collation, COMMENT ON text, CHECK text, constraint index, sequence options, tables (global temporary, external) and indices, then DL_META schema_facts_version = 8 once every fact change is applied)');
+    Writeln('  drag-lint repo refresh-schema (--connection "<Firebird connection string>" | --ddl <file.sql>[;...] [--ddl ...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (re-read the schema into a filled repository as a change set: new and changed values are checked, vanished ones are unchecked deletes; hand-edited columns are never touched; 2.12: one line per column says what changed, for example BIGINT -> SMALLINT, and a VAR_TYPE set by hand stays while the column keeps its type; no --apply = dry run; --select <id file> writes exactly the listed ids; schema 8: also column position, own default, COMPUTED BY, identity, precision, charset, collation, COMMENT ON text, CHECK text, constraint index, sequence options, tables (global temporary, external) and ' +
+    'indices, then DL_META schema_facts_version = 8 once every fact change is applied)');
     Writeln('  drag-lint repo backup         (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>]   (write a backup of the field repository: text = the diffable text file (the default, <repo>.txt), sql = an SQL script of the DDL and one INSERT per row (<repo>.sql), zip = a zip of a consistent copy of the repository file (<repo>.zip); a backup of the DATABASE is repo backup --connection)');
     Writeln('  drag-lint repo restore        --in <backup file> (--repo <file> | --project <project file>) [--format text|sql|zip] [--replace]   (create the repository when missing; give the --format the file was written in; a malformed or damaged backup prints a message, exits 2 and changes nothing) A #DLREPO 7 or 8 text backup restores into the current schema (9, 1.67).');
     Writeln('  drag-lint repo gen-memtable   --in <csv file> [--name <Name>] [--output <file>]   (Pascal source that builds the fields of a TFDMemTable from a field-definition CSV; exit 2 on a bad CSV)');
-    Writeln('  drag-lint repo gen-param-array (--in <unit.pas> [--dfm <file>] | --project <X.dproj> --all [--only <unit,...>]) [--query <Name>] [--table <Name>] [--step-size <n>] [--progress-form <Form>] [--prepare-queries] [--plan | --apply --project <X.dproj> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] [--json]   (FireDAC Array-DML loop from the unit''s DFM, inserted as a braced comment before the final end., between two // region DL-PARAM-ARRAY marks (2.10): the same input again changes nothing (up-to-date), another input replaces the block, a block changed by hand is kept and the unit refused (edited-block, exit 1); no flag prints the block, --plan the diff, --apply writes through ONE compile gate; --prepare-queries first does the IDE assistant''s query preparation (each ' +
-    'SELECT TFDQuery gets its TFDUpdateSQL INSERT SQL, ObjectView=False, no CachedUpdates; update object / schema adapter renamed ZZZ* (parked, not deleted, so it can be restored), persistent fields removed with their declarations; .dfm + .pas diffs in --plan, both written through the gate); exit 1 a unit refused or no block, 2 bad flags or a baseline that does not build)');
+    Writeln('  drag-lint repo gen-param-array (--in <unit.pas> [--dfm <file>] | --project <X.dproj> --all [--only <unit,...>]) [--query <Name>] [--table <Name>] [--step-size <n>] [--progress-form <Form>] [--prepare-queries] [--plan | --apply --project <X.dproj> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]] [--json]   (FireDAC Array-DML loop from the unit''s DFM, inserted as a braced comment before the final end., between two // region DL-PARAM-ARRAY marks (2.10): the same input again changes nothing (up-to-date), another input replaces the block, a block changed by hand is kept and the unit refused (edited-block, exit 1); no flag prints the block, --plan the diff, --apply writes through ONE compile gate; --prepare-queries first does the IDE assistant''s ' +
+    'query preparation (each SELECT TFDQuery gets its TFDUpdateSQL INSERT SQL, ObjectView=False, no CachedUpdates; update object / schema adapter renamed ZZZ* (parked, not deleted, so it can be restored), persistent fields removed with their declarations; .dfm + .pas diffs in --plan, both written through the gate); exit 1 a unit refused or no block, 2 bad flags or a baseline that does not build)');
     Writeln('  drag-lint repo gen-orm        (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and named; 2.10: new units have the binary form only, --stream-form both adds Writer / Reader (MStreams); --base-units on also writes the ' +
     'small public base units the classes need (binary form, no design-time pair); new i<T>.PAS + u<T>.PAS ORM units per repository table; 2.0: the u units are runtime units and declare no Register -- gen-orm writes one design-time pair with them, uMicOrmRegister.PAS (the only Register: one RegisterComponents call over every Tmc<T> of the folder, a unit that still registers itself left to do so) and the design-only package dclMicOrm.dpk (requires rtl, vcl, dbrtl, FireDAC*; contains uMicOrmRegister and every i / u unit; no runtime ORM package exists); --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator''s table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to ' +
     'project: per new file; 1.65: an enumeration column (ISENUM) starts at Low(T), streams as its byte via DefineProperties (DB-RAD regions 16 / 17) and is stored as a byte (AsByte) or an integer (any other FIELD_AS_TYPE); 1.66: every u<T> also gets BinWrite / BinRead for the binary object format (DB-RAD regions 18 / 19: one TMicBinaryWriter call per column in name order, BinRead its mirror; an enumeration is one byte, ToByte / FromByte; 1.67: region 19 reads an enumeration with AReader.ReadEnumByte<TEnum>(''X''), never TEnum.FromByte); 1.67: the DefineProperties handlers of an enumeration column are Read<X>Byte / Write<X>Byte with X = the column name without ''_'' (the stream property stays ''<column>Byte''); TDate / TTime columns go through TDateTime(fX) in regions 10 / 11 (1.66); --json (1.65): ' +
     'one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.');
-    Writeln('  drag-lint repo update-orm     (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--field-events on|off] [--save] [--overwrite-edited <id,...|all>] [--legacy-exit-codes] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes ' +
-    'them; a method changed by hand is kept and named; 2.10: without --stream-form every existing unit keeps the form it has, the output counts the older ones; 2.7: --stream-form binary removes Writer / Reader (regions 10 / 11) and MStreams from existing units, services changes only the data services; methods with hand code stay and are named, exit 4; rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a unit nothing needs is removed (uses -X; 2.4: any unit the index or the generator''s table knows, not only the TableTools ones (a unit no index knows is kept); a unit linked for its initialization (FireDAC.Phys*, Vcl.Imaging.*) and System.SysUtils in a unit with ' +
-    'statements are kept) only when every name the unit uses resolves and none needs it; without --db the unit regions 10 / 11 call (uMicStreamFields) is still added, nothing is removed and the run prints uses clauses not cleaned: no index (--db) once; and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 5 with --apply (a dry run lists them, exit 0); 2.6: when a kept region or a refused unit needs the same change as ' +
-    'another region of the table''s i/u/_SERVER/_CLIENT units, none of them is written and one REFUSED, the unit set of table line says which region, why and what to do (exit 5); hand code outside the regions that uses a member no longer generated (AssignI) is listed as hand code <file>(<line>) and changes no exit code; --legacy-exit-codes: 1 in place of 4 and 5, as up to 2.5; each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 4 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that ' +
-    'existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 2.5: an enumeration of a one-byte (BINARY(1)) column is bound with Set1Byte in BOTH forms -- save and the Load key -- since .AsByte raises FireDAC [Stan]-19 on such a parameter, and the older .AsByte:= Obj.X.ToByte line of a region without a hash is read as generator output and replaced; 2.5: --timestamp-bind <Unit>.<Routine> (opt-in) binds each TSQLTimeStamp parameter of region 9 with <Routine>(QRYSave.Params[n], Obj.X) and adds <Unit> to the uses clause, and an unhashed region 9 already calling it is no longer hand code; --save (with --apply) stores the value as the repository setting timestamp_bind, which every later update-orm / gen-dataservice run without the option ' +
-    'uses; 2.6: --domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..." (repeatable; keys type, read, write, same, reset, save, or <DOMAIN>:none) gives every column of a domain a property type of your own (stored value in X_Stored), a reset function or a save routine; --save (with --apply) keeps it; --timestamp-bind none overrides it for one run (with --save it clears the setting); with neither option nor setting update-orm REFUSES a unit whose region 9 already calls a bind routine instead of reverting it to .AsSQLTimeStamp; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the ' +
-    'enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists ''skipped <file>: regions 16 / 17 not inserted: <why>'' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and '', uMicBinaryStream'' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists ''skipped <file>: regions 18 / 19 not inserted: <why>'' (not a ' +
-    'REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed ''REFUSED region <id>, hand code in a region without a hash (...)''; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)');
+    Writeln('  drag-lint repo update-orm     (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--new-key-reply] [--field-events on|off] [--save] [--overwrite-edited <id,...|all>] [--legacy-exit-codes] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every ' +
+    'Save; off removes them; a method changed by hand is kept and named; 2.10: without --stream-form every existing unit keeps the form it has, the output counts the older ones; 2.7: --stream-form binary removes Writer / Reader (regions 10 / 11) and MStreams from existing units, services changes only the data services; methods with hand code stay and are named, exit 4; rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a unit nothing needs is removed (uses -X; 2.4: any unit the index or the generator''s table knows, not only the TableTools ones (a unit no index knows is kept); a unit linked for its initialization (FireDAC.Phys*, Vcl.Imaging.*) and ' +
+    'System.SysUtils in a unit with statements are kept) only when every name the unit uses resolves and none needs it; without --db the unit regions 10 / 11 call (uMicStreamFields) is still added, nothing is removed and the run prints uses clauses not cleaned: no index (--db) once; and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 5 with --apply (a dry run lists them, exit 0); 2.6: when a kept region or a refused ' +
+    'unit needs the same change as another region of the table''s i/u/_SERVER/_CLIENT units, none of them is written and one REFUSED, the unit set of table line says which region, why and what to do (exit 5); hand code outside the regions that uses a member no longer generated (AssignI) is listed as hand code <file>(<line>) and changes no exit code; --legacy-exit-codes: 1 in place of 4 and 5, as up to 2.5; each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 4 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); 2.12: without --save-form each unit keeps ' +
+    'the form it has, and the run lists the properties that are new, gone or of another type and the hand code that uses one; 2.12: a NextID of a server unit written up to 2.11 that reads its number before the command has fetched it (an access violation) is repaired in every unit of --code-dir and --server-dir, with --table in the units of these tables, and shown as NextID, line <n>; another form of it is listed as hand code; --save-form legacy = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 2.5: an enumeration of a one-byte (BINARY(1)) column is bound with Set1Byte in BOTH forms -- save and the Load key -- since .AsByte raises FireDAC [Stan]-19 on such a parameter, and the older ' +
+    '.AsByte:= Obj.X.ToByte line of a region without a hash is read as generator output and replaced; 2.5: --timestamp-bind <Unit>.<Routine> (opt-in) binds each TSQLTimeStamp parameter of region 9 with <Routine>(QRYSave.Params[n], Obj.X) and adds <Unit> to the uses clause, and an unhashed region 9 already calling it is no longer hand code; --save (with --apply) stores the value as the repository setting timestamp_bind, which every later update-orm / gen-dataservice run without the option uses; 2.6: --domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..." (repeatable; keys type, read, write, same, reset, save, or <DOMAIN>:none) gives every column of a domain a property type of your own (stored value in X_Stored), a reset function or a save routine; --save (with --apply) keeps it; --timestamp-bind none ' +
+    'overrides it for one run (with --save it clears the setting); with neither option nor setting update-orm REFUSES a unit whose region 9 already calls a bind routine instead of reverting it to .AsSQLTimeStamp; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists ''skipped <file>: regions 16 / 17 not inserted: <why>'' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) ' +
+    'gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and '', uMicBinaryStream'' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists ''skipped <file>: regions 18 / 19 not inserted: <why>'' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed ''REFUSED region <id>, hand code in a region without a hash (...)''; ' +
+    '--overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)');
     Writeln('  drag-lint repo upgrade-orm-headers (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--fix-callers --db <index>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (one-time, 1.54: replaces the generated with-header of Assign / AssignTo and the unused Reader locals in the existing u<T> units, and AssignI by the overloaded Assign in each i<T> + u<T> pair (both units or neither); dry-run diff unless --apply; a hand-edited header or pair is listed and left alone; every remaining call of AssignI is listed as file(line); --fix-callers --db <index> (1.66): also rewrites the calls of AssignI that the index (built before the upgrade) resolves onto a converted pair''s Tmc<T> / Imc<T> (find-callers --receiver-type), in any file, each listed as ' +
     'caller L:C AssignI -> Assign (type) in the dry run; other receivers and untyped calls stay, and a file whose sites no longer read AssignI( is left alone and listed as stale; run repo update-orm as well, it rewrites the regions; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)');
     Writeln('  drag-lint repo gen-orm-tests  (--repo <file> | --project <project file>) --tests-dir <folder> [--table <T,...>] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--apply [--no-backup]]   (2.10: --stream-form both adds the MStreams test; 1.66, 1.67: per table one DUnitX unit Test.BinRoundTrip.<T>.pas -- fixture class TOrmFixture<T> (Fill: every stored column a named value of its own; FirstDiff: the first column that differs, doubles / timestamps bit for bit); TBinRoundTrip<T>Tests: FilledRoundTrip, DefaultsOverwriteFilled, TruncatedStreamRaises, FirstDiffNamesEachColumn (BinWrite -> BinRead, regions 18 / 19); TOrmObject<T>Tests: MStreamsRoundTrip (Writer / Reader, regions 10 / 11), ComponentRoundTrip ' +
     '(WriteComponent / ReadComponent), AssignCopiesEveryColumn, AssignSharesNoObject (region 4), AssignInterfaceIsDeepCopy (region 5), InitializeResetsEveryColumn (region 3); NoStoredColumnStreamsNothing for a table without a stored column. Per keyed table also Test.ServerLoad.<T>.pas: TDataService_<T>_SERVER on the test project''s uOrmTestDb (OrmTestThreadStorage / OrmTestLog on a TEST database -- the tests write): LoadMissLeavesObjectUnchanged and, with a nullable non-key column, NullSurvivesLoadSave in DUnitX category OrmNull (owner decision H6 open). Dry run unless --apply; prints ''add to project: <file>'' per new unit; ''skipped <file>: column <C> has no Binary form (VAR_TYPE <V>); ...'' and ''skipped <file>: no SERVER Load test: <why>'' (no key, or a key that is not an integer / string). Exit ' +
     '1 without --tests-dir <existing folder> or for an unknown table.)');
-    Writeln('  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and named; 2.10: the ' +
-    'object is sent with WriteTo / ReadFrom, with --stream-form both through Writer / Reader; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; 2.11: the client one is unit uDIContainerConfig_Client); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, ' +
-    'units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.');
+    Writeln('  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind "<DOMAIN>:<key>=<Unit>.<Name>;..."] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--new-key-reply] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and ' +
+    'named; 2.10: the object is sent with WriteTo / ReadFrom, with --stream-form both through Writer / Reader; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; 2.11: the client one is unit uDIContainerConfig_Client); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code ' +
+    '-- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.');
     Writeln('  drag-lint repo migrate        (--repo <file> | --project <project file>) [--apply]   (schema 1 .. 13 -> 14: 14 adds DL_DATASET_EVENTS (the events of a dataset such as BeforePost, 2.9); 13 adds DL_EVENT_SIDES (which side runs a stored event, 2.9) with the sides of the rule; 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also ' +
     'DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes ' +
     '<repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-14 file prints already at schema 14)');
@@ -2509,6 +2868,14 @@ begin
     Writeln('  drag-lint repo verify-preserve (--before <folder|file> --after <folder|file> | --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>]) [--json]   (1.66: proof that a generator run changed nothing outside the generator''s regions -- per unit outside_changed=<n>, the lines that differ once the bodies of the generator regions (DB-RAD / DLFR 1 .. 17 and CL-) are cut (the marker hash ignored), a region the run inserted is dropped, the DB-RAD A- markers of adopt-regions are dropped (their bodies compared) and the uses clauses are compared as unit lists (uses +X,-Y listed, not counted); line ends count; a unit gone after the run is missing (fails), a new one is listed; --run compares the before-bytes a run recorded with the current files; exit 0 ' +
     'preserved, 1 changed or missing, 2 bad arguments)');
     Writeln('  drag-lint repo restore --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>] [--apply] [--json]   (1.66: undoes one --apply run of gen-orm / update-orm / gen-dataservice / upgrade-orm-headers / adopt-regions. Every --apply that writes records <repository folder>\dl-orm-runs\<run id>\manifest.json plus the before-bytes of each file (files\<n>.before; --run-dir <folder> moves it, --no-manifest skips it) and prints "run <id>: manifest <path>"; a file still at the run''s after-bytes is restored (deleted when the run created it), one already back is unchanged, one changed since the run is REFUSED and kept; dry run lists; --apply exit 1 when a file is REFUSED; exit 2 no manifest)');
+    Writeln('  drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map "<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]" [--select <ids|all|file>] --output <folder>');
+    Writeln('       see wiki page: repo-alter-table-bytetag');
+    Writeln('  drag-lint repo backup (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>]');
+    Writeln('       see wiki page: repo-backup-formats');
+    Writeln('  drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per-field] [--table <T,...>] [--db <project db>] [--dry-run] [--json]');
+    Writeln('       see wiki page: repo-gen-wiki');
+    Writeln('  drag-lint repo import-fields --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--table <T>[,...]] [--table-prefix <P>] [--zone <Z>] [--text-size <T.F|DOMAIN>=<n|text|none>[,...]] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json] (experimental: fill or refresh the repository from the tables a data module describes (cap field-meta: csv, excel, paradox): the same change set as refresh-schema, dry run by default; names normalised to UPPER_CASE identifiers; no row data moves; a kind without field-meta, e.g. firebird, is refused E_CAP_MISSING; exit 0 done, 1 failure, 2 refused)');
+    Writeln('       see wiki page: field-repository');
     Exit;
   end;
   if pVerb = 'metrics' then
@@ -2733,7 +3100,7 @@ begin
     Writeln('                               code-built holders (kind code). JSON: count, modules[] (name, class, kind, dfm, unit,');
     Writeln('                               components, datasets, datasources, fields, connections, transactions, updates, others,');
     Writeln('                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag.');
-    Writeln('  drag-lint datamodule split   (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <path>] [--platform win32|win64] [--json | --format text|json]');
+    Writeln('  drag-lint datamodule split   (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <path>] [--build-in-project] [--platform win32|win64] [--json | --format text|json]');
     Writeln('                               2.2: how to cut one data module into smaller modules, and move one part out. <module> as in report.');
     Writeln('                               --plan (nothing is written): components that belong together (master / detail, lookups, a data source and its');
     Writeln('                               dataset) are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is');
@@ -2827,7 +3194,7 @@ begin
   end;
   if pVerb = 'font-report' then
   begin
-    Writeln('  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]');
+    Writeln('  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>] [--allowed-fonts <file>]');
     Writeln('                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)');
     Writeln('                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code');
     Writeln('                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or');
@@ -2835,6 +3202,9 @@ begin
     Writeln('                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.');
     Writeln('                               Each font with its origin: Windows 10 and 11, new in 11, optional feature, Office, or in no Microsoft list.');
     Writeln('                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.');
+    Writeln('                               letters: for each font and size the height of the small letters at 96, 120, 144 and 192 dpi, the size that reaches Tahoma 8, and');
+    Writeln('                               the fonts your colleagues need (they do not come with every Windows). --html draws each font and size with Tahoma 8 below it.');
+    Writeln('                               --allowed-fonts <file> writes these fonts once as the setting allowed_fonts of drag-lint-lint.json; a file that is there is not changed.');
     Writeln('                               --project reads the project''s own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.');
     Writeln('                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:');
     Writeln('                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.');
@@ -2924,6 +3294,18 @@ begin
     Writeln('                               Exit 0 = written; 1 = the store or the index failed; 2 = usage, or no revision or commit time; 3 = unknown flag.');
     Exit;
   end;
+  if pVerb = 'format-method' then
+  begin
+    Writeln('  drag-lint format-method      --in <U.pas> (--line <n> | --qname <TClass.Method> | --range <a-b>) [--ini <yadf.ini> | --no-ini] [--file-name <U.pas>] [--formatter <YADF2.exe>] [--apply] [--json]');
+    Writeln('                               formats ONE method and leaves every other byte of the unit as it was; a preview unless --apply is given');
+    Writeln('                               The formatter comes with drag-lint (folder yadf2, a program of its own under MPL-2.0); an installed YADF is not needed.');
+    Writeln('                               Settings: the nearest yadf.ini, else the YADF profile of the user, else settings for Delphi 5 code (no inline var, no comment behind an end). --ini names a file, --no-ini takes the last ones.');
+    Writeln('                               It writes only when the method has the same code and the same comments afterwards and a second run changes nothing. When it cannot format a method it says why.');
+    Writeln('                               --file-name: where the unit belongs when --in is a copy. --formatter: another YADF2.exe.');
+    Writeln('                               --json: schema format-method/1. The old unit is kept; take the change back with undo-change.');
+    Writeln('                               Exit 0 = shown, written, or nothing to change; 1 = not formatted, or not written (the text says why); 2 = usage or no formatter; 3 = unknown flag.');
+    Exit;
+  end;
   if pVerb = 'team-site' then
   begin
     Writeln('  drag-lint team-site          --store <store folder> --output <html folder>');
@@ -2949,6 +3331,15 @@ begin
     Writeln('                               (from import-coverage line data) to the comment and fails the status under <pct>.');
     Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.');
     Writeln('                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'undo-change' then
+  begin
+    Writeln('  drag-lint undo-change        --in <U.pas> [--json]');
+    Writeln('                               takes back the last change that format-method --apply or lint / lint-all --fix --apply wrote to this file: every file of that change, or none');
+    Writeln('                               Refused when one of the files was changed since; the message names the copy of the old text. Call it again for the change before. A copy is never overwritten by a later one.');
+    Writeln('                               The copies are kept in %LOCALAPPDATA%\drag-lint\last-change. --json: schema undo-change/1.');
+    Writeln('                               Exit 0 = taken back; 1 = nothing written: no change is known, or a file was changed since; 2 = usage; 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'codemap' then
@@ -2992,6 +3383,116 @@ begin
     Writeln('                               Exit 0 = answered; 1 = no routine with a history (no repository, not tracked, or the index is older than the files); 2 = usage; 3 = unknown flag.');
     Exit;
   end;
+  if pVerb = 'bookmarks' then
+  begin
+    Writeln('  drag-lint bookmarks --in <file.pas|dir> [--name <code>] [--format text|json] [--json] (list / find the // dl:bk<N> and // dl:bk:<CODE> comment anchors; read-only; exit 3 = none)');
+    Writeln('       see wiki page: bookmarks');
+    Exit;
+  end;
+  if pVerb = 'bookmarks-restore' then
+  begin
+    Writeln('  drag-lint bookmarks-restore --from <sidecar.json> [--apply] [--json|--format json] (puts the anchors a bookmarks-strip removed back, byte-identical when the file is unchanged; a file with an anchor it cannot place is left untouched; dry run without --apply; exit 4 = some unplaced)');
+    Writeln('       see wiki page: bookmarks');
+    Exit;
+  end;
+  if pVerb = 'bookmarks-strip' then
+  begin
+    Writeln('  drag-lint bookmarks-strip --in <file.pas|dir> --output <sidecar.json> [--name <code>] [--apply] [--json|--format json] (removes the dl:bk comment anchors and records them in a sidecar for bookmarks-restore; dry run without --apply; never overwrites a sidecar; exit 3 = none)');
+    Writeln('       see wiki page: bookmarks');
+    Exit;
+  end;
+  if pVerb = 'check-init' then
+  begin
+    Writeln('  drag-lint check-init <QName>|--qname <QName> [--at <file>:<line>[:<col>]] --db <db> [--json|--format json] [--explain] [--max-routines N] [--max-seconds S]');
+    Writeln('       see wiki page: check-init');
+    Exit;
+  end;
+  if pVerb = 'coverage' then
+  begin
+    Writeln('  drag-lint coverage --db <file.sqlite> [--by unit|routine] [--under <pct>] [--changed-since <rev>] [--fail-under <pct>] [--json]');
+    Writeln('       see wiki page: coverage');
+    Exit;
+  end;
+  if pVerb = 'create-overload' then
+  begin
+    Writeln('  drag-lint create-overload --name <QName[/N]> [--line <L>] --signature "<parameter list>" [--body-args "<a,b>"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]');
+    Writeln('       ^ With the platform library (--library-db) the walk over ancestors and implemented interfaces goes on in the library for a type the project index does not hold: a library ancestor routine of the same parameter list refuses (overload-collision), a library interface that declares the routine refuses (interface-method). Without a library an implemented interface the project index does not hold refuses, and an ancestor class it does not hold is not checked');
+    Writeln('       see wiki page: create-overload');
+    Exit;
+  end;
+  if pVerb = 'doc-coverage' then
+  begin
+    Writeln('  drag-lint doc-coverage (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--under <pct>] [--missing] [--baseline <file.json>] [--write-baseline <file.json>] [--changed-since <rev>] [--fail-under <pct>] [--json]');
+    Writeln('       see wiki page: doc-coverage');
+    Exit;
+  end;
+  if pVerb = 'extract-interface' then
+  begin
+    Writeln('  drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] [--library-db <db>] [--json|--format json]');
+    Writeln('       see wiki page: extract-interface');
+    Exit;
+  end;
+  if pVerb = 'extract-superclass' then
+  begin
+    Writeln('  drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--json|--format json]');
+    Writeln('       ^ Limits: --base-unit refuses a generic, nested or helper class (generic-class, nested-class, unparsed-shape), a class in a program or in the implementation section, a pulled member that names anything declared in the class''s unit (names-source-unit), a pulled private or protected member used in that unit outside the class (visibility-narrows) and a file of that name the index does not know (base-unit-exists); --base-unit naming an EXISTING unit of the index takes TBase in its interface, the bodies in its implementation and the uses the pulled code needs and it lacks (a unit only the pulled bodies need stays in, or goes to, its implementation uses; a unit the pulled declarations need and it lists in its implementation uses only is refused with unparsed-shape), and refuses with ' +
+    'base-unit-cycle when that unit already uses the class unit through interface uses or would gain a uses entry that uses it');
+    Writeln('       ^ Limits: a record helper is not a class and is not found (no-target); the MCP tool extract_superclass takes base_unit and plans only (it never writes)');
+    Writeln('       see wiki page: extract-superclass');
+    Exit;
+  end;
+  if pVerb = 'gain' then
+  begin
+    Writeln('  drag-lint gain [--since yyyy-mm-dd] [--json]');
+    Writeln('       ^ tokens_returned is measured only for context and query --text; the other readers are estimated at 15 tokens per row');
+    Writeln('       ^ The log is per user and best effort: an unwritable LOCALAPPDATA loses lines silently by design');
+    Writeln('       see wiki page: Gain-usage-log');
+    Exit;
+  end;
+  if pVerb = 'lazy-init' then
+  begin
+    Writeln('  drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] [--library-db <db>] [--json|--format json]');
+    Writeln('       see wiki page: lazy-init');
+    Exit;
+  end;
+  if pVerb = 'lsp-stats' then
+  begin
+    Writeln('  drag-lint lsp-stats --db PATH [--facts <file>] [--examples <n>] [--limit <n>] [--dl-version <label>] [--library-db <db>] [--no-record] [--trend] [--json]');
+    Writeln('       see wiki page: lsp-stats');
+    Exit;
+  end;
+  if pVerb = 'move-member' then
+  begin
+    Writeln('  drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class of the same or another unit (pull-up to an ancestor, or to the class of a field with a delegate left behind; across units the target unit gains the uses entries it needs, cycle checked, and --widen-visibility makes a member another unit could not see public); refuses with a named code');
+    Writeln('       see wiki page: move-member');
+    Exit;
+  end;
+  if pVerb = 'narrow-param' then
+  begin
+    Writeln('  drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]');
+    Writeln('       see wiki page: narrow-param');
+    Exit;
+  end;
+  if pVerb = 'project-context' then
+  begin
+    Writeln('  drag-lint project-context --project <x.dproj|x.dpr> [--platform P] [--config C] [--output <file>] [--json] [--check] (writes <base>.dlcontext.json beside the project: platform, config and the complete effective define set, plus the .dproj SHA-1 for staleness; --check writes nothing and exits 1 saying why when the file is missing or stale; a .dpr with no .dproj exits 2 unless --platform and --config are both given)');
+    Writeln('       see wiki page: project-context');
+    Writeln('       further options:');
+    Writeln('       --format json   the same as --json.');
+    Exit;
+  end;
+  if pVerb = 'settings' then
+  begin
+    Writeln('  drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\drag-lint-project.json; --local = this machine only, _D-RAG\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)');
+    Writeln('       see wiki page: project-settings');
+    Exit;
+  end;
+  if pVerb = 'typefacts' then
+  begin
+    Writeln('  drag-lint typefacts --project <x.dproj|x.dpr> --db PATH [--sites doubtful|chains|rules|all | --sites-file <list.txt>] [--max-sites <n>] [--budget-s <n>] [--timeout-ms <n>] [--in-flight <n>] [--facts <file>] [--rebuild] [--delphi-lsp-config <file>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--dry-run] [--json]');
+    Writeln('       see wiki page: typefacts');
+    Exit;
+  end;
   Result := False;
 end;
 
@@ -3032,13 +3533,16 @@ begin
     Result := ['--qname', '--direction', '--depth', '--calls-only', '--db', '--json',
       '--format'];
   if pName = 'change-signature' then
-    Result := ['--name', '--add', '--position', '--keep-default', '--remove', '--order',
-      '--db', '--plan', '--apply', '--preview-json', '--json', '--no-backup',
-      '--no-compile-gate', '--project', '--platform', '--rsvars', '--build-timeout', '--format',
-      '--library-db'];
+    Result := ['--name', '--line', '--add', '--position', '--keep-default', '--remove',
+      '--order', '--db', '--plan', '--apply', '--preview-json', '--json',
+      '--no-backup', '--no-compile-gate', '--project', '--platform', '--rsvars', '--build-timeout',
+      '--format', '--library-db'];
   if pName = 'check-ast' then
-    Result := ['--db', '--rule', '--format', '--output', '--json', '--library-db',
-      '--profile'];
+    Result := ['--apply', '--baseline', '--compile-gate', '--counterpart-db', '--diff', '--disable',
+      '--fail-on', '--fix', '--fix-line', '--fix-naming', '--fix-rule', '--labels',
+      '--no-backup', '--no-compile-gate', '--no-seealso', '--notices-file', '--notices-in-findings', '--seealso',
+      '--stand-in-for', '--taint-profile', '--write-baseline', '--quiet', '--db', '--rule',
+      '--format', '--output', '--json', '--library-db', '--profile'];
   if pName = 'check-init' then
     Result := ['--at', '--db', '--json', '--explain', '--max-routines', '--max-seconds',
       '--format', '--qname'];
@@ -3058,7 +3562,7 @@ begin
       '--open', '--target', '--question', '--json', '--show', '--update-doc',
       '--line', '--in'];
   if pName = 'compile-check' then
-    Result := ['--project', '--db', '--format'];
+    Result := ['--qname', '--project', '--db', '--format'];
   if pName = 'component-report' then
     Result := ['--project', '--root', '--db', '--library-db', '--class', '--by-library',
       '--by-unit', '--units', '--places', '--fit', '--json', '--html',
@@ -3073,10 +3577,11 @@ begin
   if pName = 'convert-reemit' then
     Result := ['--from-block', '--rules', '--from', '--to', '--db'];
   if pName = 'convert-scaffold' then
-    Result := ['--from', '--to', '--output', '--only-used', '--project', '--all-paths',
-      '--surface', '--depth', '--rules', '--progress-interval', '--db'];
+    Result := ['--no-to-persistent', '--from', '--to', '--output', '--only-used', '--project',
+      '--all-paths', '--surface', '--depth', '--rules', '--progress-interval', '--db'];
   if pName = 'convert-validate' then
-    Result := ['--rules', '--from', '--to', '--glyph-stitch', '--print-parsed', '--db'];
+    Result := ['--no-to-persistent', '--rules', '--from', '--to', '--glyph-stitch', '--print-parsed',
+      '--db'];
   if pName = 'coverage' then
     Result := ['--db', '--by', '--under', '--changed-since', '--fail-under', '--json'];
   if pName = 'create-enum-helper' then
@@ -3084,15 +3589,15 @@ begin
       '--apply', '--json', '--no-backup', '--no-compile-gate', '--methods', '--tostring',
       '--db'];
   if pName = 'create-overload' then
-    Result := ['--name', '--signature', '--body-args', '--db', '--plan', '--apply',
-      '--preview-json', '--project', '--platform', '--rsvars', '--build-timeout', '--library-db',
-      '--no-compile-gate', '--no-backup', '--json', '--format'];
+    Result := ['--name', '--line', '--signature', '--body-args', '--db', '--plan',
+      '--apply', '--preview-json', '--project', '--platform', '--rsvars', '--build-timeout',
+      '--library-db', '--no-compile-gate', '--no-backup', '--json', '--format'];
   if pName = 'cycles' then
     Result := ['--json', '--db', '--edges', '--causes', '--hub', '--hub-surface',
       '--no-hub-surface', '--plan', '--project', '--f2047', '--unit', '--fix',
       '--cycle', '--part', '--apply', '--no-backup', '--no-reindex', '--no-compile',
       '--shadow-out', '--rsvars', '--build-timeout', '--format', '--output', '--render',
-      '--library-db', '--platform', '--rules-dir', '--stall-exit-min', '--ctor-wide'];
+      '--library-db', '--platform', '--rules-dir', '--build-in-project', '--stall-exit-min', '--ctor-wide'];
   if pName = 'data' then
     Result := ['--kind', '--conn-file', '--conn-env', '--password-stdin', '--table', '--describe',
       '--output', '--to', '--job-dir', '--batch-rows', '--timeouts', '--apply',
@@ -3124,8 +3629,9 @@ begin
       '--stubs', '--format', '--unit', '--include-accessors', '--document-third-party', '--project',
       '--profile', '--library-db'];
   if pName = 'document-all' then
-    Result := ['--stubs', '--apply', '--json', '--no-backup', '--include-accessors', '--only-stale',
-      '--migrate-pure', '--db', '--document-third-party', '--format', '--profile'];
+    Result := ['--base-dir', '--no-seealso', '--seealso', '--since', '--strip', '--stubs',
+      '--apply', '--json', '--no-backup', '--include-accessors', '--only-stale', '--migrate-pure',
+      '--db', '--document-third-party', '--format', '--profile'];
   if pName = 'dump-call-edges' then
     Result := ['--db'];
   if pName = 'dump-parse-uses' then
@@ -3139,7 +3645,7 @@ begin
   if pName = 'exception-facts' then
     Result := ['--target', '--name', '--db', '--json'];
   if pName = 'exceptions-sync' then
-    Result := ['--db', '--config', '--apply', '--json', '--profile'];
+    Result := ['--format', '--db', '--config', '--apply', '--json', '--profile'];
   if pName = 'explain' then
     Result := ['--json', '--format', '--rules-dir'];
   if pName = 'explorer' then
@@ -3178,7 +3684,8 @@ begin
       '--select', '--db', '--library-db', '--fail-on-new-visual', '--apply', '--json',
       '--preview-json', '--html', '--output'];
   if pName = 'font-report' then
-    Result := ['--project', '--root', '--places', '--json', '--html', '--output'];
+    Result := ['--project', '--root', '--places', '--json', '--html', '--output',
+      '--allowed-fonts'];
   if pName = 'form-check' then
     Result := ['--project', '--db', '--form', '--library-db', '--html', '--pages',
       '--font-change', '--scale', '--text-growth', '--json'];
@@ -3189,7 +3696,10 @@ begin
     Result := ['--project', '--db', '--library-db', '--form', '--max-client-width', '--max-client-height',
       '--apply', '--undo', '--json', '--preview-json', '--html', '--output'];
   if pName = 'format' then
-    Result := ['--yadf-path', '--dry-run', '--diff'];
+    Result := ['--qname', '--yadf-path', '--dry-run', '--diff'];
+  if pName = 'format-method' then
+    Result := ['--in', '--line', '--qname', '--range', '--file-name', '--ini',
+      '--no-ini', '--formatter', '--apply', '--json'];
   if pName = 'forms-csv' then
     Result := ['--project', '--db', '--output', '--root', '--unproved'];
   if pName = 'gain' then
@@ -3210,11 +3720,12 @@ begin
     Result := ['--a', '--b', '--preset', '--db', '--json', '--max-routines',
       '--max-seconds'];
   if pName = 'helpers-of' then
-    Result := ['--json', '--db'];
+    Result := ['--name', '--json', '--db'];
   if pName = 'hover' then
     Result := ['--qname', '--line', '--db', '--format', '--project'];
   if pName = 'ide-release' then
-    Result := ['--seconds', '--owner', '--resume', '--all', '--status', '--json'];
+    Result := ['--format', '--seconds', '--owner', '--resume', '--all', '--status',
+      '--json'];
   if pName = 'impact' then
     Result := ['--dl-only', '--qname', '--db', '--depth', '--format', '--all-projects',
       '--group', '--platform', '--config'];
@@ -3230,14 +3741,14 @@ begin
   if pName = 'index' then
     Result := ['--db', '--watch', '--interval', '--library-db', '--wait-library', '--require-library',
       '--stall-exit-min', '--target-compiler', '--max-file-kb', '--no-use-ignore', '--no-sql-ms', '--deep',
-      '--shallow', '--exclude', '--exclude-under', '--include-only', '--jobs', '--no-preprocess',
-      '--scan-libraries-win', '--scan-libraries-all', '--json', '--resolve-only', '--project', '--build-config',
-      '--dir', '--all', '--only', '--config', '--platform', '--recompile',
-      '--rebuild', '--force-reparse', '--dry-run', '--rule-cache-warm', '--workers', '--use-ignore',
-      '--prune', '--no-prune', '--fresh', '--fresh-into', '--sequential', '--no-keep',
-      '--progress-sec'];
+      '--shallow', '--exclude', '--exclude-under', '--include-only', '--force32', '--size-guard-mb',
+      '--jobs', '--no-preprocess', '--scan-libraries-win', '--scan-libraries-all', '--json', '--resolve-only',
+      '--project', '--build-config', '--dir', '--all', '--only', '--config',
+      '--platform', '--recompile', '--rebuild', '--force-reparse', '--dry-run', '--rule-cache-warm',
+      '--workers', '--use-ignore', '--prune', '--no-prune', '--fresh', '--fresh-into',
+      '--sequential', '--no-keep', '--progress-sec'];
   if pName = 'info' then
-    Result := ['--json', '--db'];
+    Result := ['--json', '--db', '--format'];
   if pName = 'init' then
     Result := ['--project', '--dry-run', '--home-dir', '--appdata-dir'];
   if pName = 'lazy-init' then
@@ -3253,11 +3764,11 @@ begin
       '--labels', '--no-preprocess', '--library-db', '--build-config', '--no-budget', '--db',
       '--output', '--project-rules', '--stand-in-for', '--dl-only', '--diff', '--in',
       '--fix', '--apply', '--project', '--compile-gate', '--no-compile-gate', '--fix-line',
-      '--fix-rule', '--no-backup', '--platform', '--rsvars', '--build-timeout', '--no-compile',
-      '--format', '--col', '--name', '--preview-json', '--enable', '--config',
-      '--repo', '--notices-file', '--notices-in-findings', '--no-reindex', '--reindex-limit', '--verify-edits',
-      '--verify-strict', '--delphi-lsp-config', '--max-dependants', '--timeout-ms', '--delphi-lsp', '--delphi-lsp-bits',
-      '--trace'];
+      '--fix-rule', '--no-backup', '--platform', '--rsvars', '--build-timeout', '--build-in-project',
+      '--no-compile', '--format', '--col', '--name', '--preview-json', '--enable',
+      '--config', '--repo', '--notices-file', '--notices-in-findings', '--no-reindex', '--reindex-limit',
+      '--verify-edits', '--verify-strict', '--delphi-lsp-config', '--max-dependants', '--timeout-ms', '--delphi-lsp',
+      '--delphi-lsp-bits', '--trace'];
   if pName = 'lint-all' then
     Result := ['--profile', '--target-compiler', '--db', '--project', '--build-config', '--rule',
       '--disable', '--json', '--labels', '--lint-third-party', '--no-preprocess', '--library-db',
@@ -3267,16 +3778,20 @@ begin
       '--repo', '--notices-file', '--notices-in-findings', '--no-reindex', '--reindex-limit', '--jobs',
       '--timings'];
   if pName = 'lint-project' then
-    Result := ['--db', '--rule', '--layers', '--json', '--output', '--profile',
-      '--library-db', '--quiet'];
+    Result := ['--apply', '--baseline', '--compile-gate', '--counterpart-db', '--diff', '--disable',
+      '--fail-on', '--fix', '--fix-line', '--fix-naming', '--fix-rule', '--labels',
+      '--no-backup', '--no-compile-gate', '--no-seealso', '--notices-file', '--notices-in-findings', '--seealso',
+      '--stand-in-for', '--taint-profile', '--write-baseline', '--shared-db', '--db', '--rule',
+      '--layers', '--json', '--output', '--profile', '--library-db', '--quiet'];
   if pName = 'lint-tree' then
     Result := ['--unit', '--db', '--buffer', '--project', '--baseline', '--write-baseline',
       '--changed-since', '--platform', '--with-rules', '--compile', '--format'];
   if pName = 'lsp' then
-    Result := ['--db', '--no-exception-facts', '--stdio', '--clientProcessId', '--proxy', '--delphi-lsp',
-      '--trace', '--no-project-settings', '--merge-diagnostics', '--merge-completion', '--merge-hover', '--merge-definition',
-      '--merge-navigation', '--merge-budget-ms', '--full-rules', '--delphi-lsp-bits', '--target-compiler', '--parent-pid',
-      '--no-preprocess', '--typefacts-on-save', '--typefacts-budget-ms'];
+    Result := ['--db', '--no-exception-facts', '--build-config', '--force32', '--library-db', '--size-guard-mb',
+      '--stdio', '--clientProcessId', '--proxy', '--delphi-lsp', '--trace', '--no-project-settings',
+      '--merge-diagnostics', '--merge-completion', '--merge-hover', '--merge-definition', '--merge-navigation', '--merge-budget-ms',
+      '--full-rules', '--delphi-lsp-bits', '--target-compiler', '--parent-pid', '--no-preprocess', '--typefacts-on-save',
+      '--typefacts-budget-ms'];
   if pName = 'lsp-stats' then
     Result := ['--db', '--facts', '--examples', '--limit', '--dl-version', '--library-db',
       '--no-record', '--trend', '--json'];
@@ -3324,7 +3839,8 @@ begin
     Result := ['--in', '--define', '--numeric', '--include-mode', '--no-near-search', '--tolerances',
       '--include-sites'];
   if pName = 'project-context' then
-    Result := ['--project', '--platform', '--config', '--output', '--json', '--check'];
+    Result := ['--format', '--project', '--platform', '--config', '--output', '--json',
+      '--check'];
   if pName = 'project-facts' then
     Result := ['--dproj', '--platform', '--config', '--db', '--json'];
   if pName = 'proptree' then
@@ -3339,16 +3855,16 @@ begin
       '--db', '--name-like', '--name', '--rule', '--doc-tag', '--doc-contains',
       '--decl-contains', '--no-docs', '--unit', '--public', '--target', '--case-sensitive',
       '--exact', '--substring', '--any-order', '--of', '--group', '--qname',
-      '--only', '--candidates', '--platform', '--config', '--calls-only', '--dl-only',
-      '--context', '--resolved', '--in', '--line', '--col', '--receiver-type',
-      '--all', '--no-create', '--project', '--region', '--list', '--scm',
-      '--pattern', '--no-preprocess', '--text', '--near', '--hops', '--hops-uses',
-      '--near-boost', '--names', '--names-file'];
+      '--only', '--candidates', '--platform', '--config', '--force32', '--format',
+      '--size-guard-mb', '--calls-only', '--dl-only', '--context', '--resolved', '--in',
+      '--line', '--col', '--receiver-type', '--all', '--no-create', '--project',
+      '--region', '--list', '--scm', '--pattern', '--no-preprocess', '--text',
+      '--near', '--hops', '--hops-uses', '--near-boost', '--names', '--names-file'];
   if pName = 'reconcile-project' then
     Result := ['--apply', '--to', '--only', '--db', '--full', '--json',
       '--config', '--build-config', '--no-preprocess'];
   if pName = 'refresh-findings' then
-    Result := ['--project', '--db', '--full', '--json'];
+    Result := ['--format', '--project', '--db', '--full', '--json'];
   if pName = 'register-project' then
     Result := ['--name', '--apply', '--json'];
   if pName = 'rename' then
@@ -3366,22 +3882,23 @@ begin
       '--plan', '--no-backup', '--platform', '--rsvars', '--build-timeout', '--code-dir',
       '--library-db', '--stream-form', '--base-units', '--begin-end', '--field-events', '--domain-bind',
       '--save', '--run-dir', '--no-manifest', '--server-dir', '--client-dir', '--save-form',
-      '--timestamp-bind', '--overwrite-edited', '--legacy-exit-codes', '--fix-callers', '--from', '--to',
-      '--stats', '--depth', '--unit', '--datamodule', '--dry-run', '--unit-file',
-      '--tests-dir', '--project-dfms', '--dataset', '--direction', '--form', '--view',
-      '--kinds', '--event-sides', '--include-edited', '--safe-path', '--rename', '--order',
-      '--hook', '--backup-dir', '--backup-name', '--verify', '--to-bytetag', '--map',
-      '--event', '--from-column', '--to-column', '--list', '--keep', '--set',
-      '--derive', '--mode', '--impl', '--tables', '--field', '--server-unit',
-      '--explain', '--fail-on', '--size', '--source', '--seed-dir', '--plan-dir',
-      '--target', '--for-swap', '--backup-manifest', '--discard', '--via-modules', '--phase',
-      '--constraints-late', '--none-record', '--to-server', '--targets', '--server-project', '--before',
-      '--after', '--run', '--names', '--columns', '--property', '--only-status',
-      '--include-agree', '--absent-votes', '--per-field'];
+      '--timestamp-bind', '--new-key-reply', '--overwrite-edited', '--legacy-exit-codes', '--fix-callers', '--from',
+      '--to', '--stats', '--depth', '--unit', '--datamodule', '--dry-run',
+      '--unit-file', '--tests-dir', '--project-dfms', '--dataset', '--direction', '--form',
+      '--view', '--kinds', '--event-sides', '--include-edited', '--safe-path', '--rename',
+      '--order', '--hook', '--backup-dir', '--backup-name', '--verify', '--to-bytetag',
+      '--map', '--event', '--from-column', '--to-column', '--list', '--keep',
+      '--set', '--derive', '--mode', '--impl', '--tables', '--field',
+      '--server-unit', '--explain', '--fail-on', '--size', '--source', '--seed-dir',
+      '--plan-dir', '--target', '--for-swap', '--backup-manifest', '--discard', '--via-modules',
+      '--phase', '--constraints-late', '--none-record', '--to-server', '--targets', '--server-project',
+      '--before', '--after', '--run', '--names', '--columns', '--property',
+      '--only-status', '--include-agree', '--absent-votes', '--per-field'];
   if pName = 'report' then
     Result := ['--db', '--limit', '--format', '--json', '--output', '--render'];
   if pName = 'resolve-dbs' then
-    Result := ['--platform', '--config', '--json', '--repo', '--in', '--project'];
+    Result := ['--platform', '--config', '--json', '--format', '--repo', '--in',
+      '--project'];
   if pName = 'resolve-uses' then
     Result := ['--name', '--in', '--kind', '--json', '--db'];
   if pName = 'reverse-calltree' then
@@ -3408,11 +3925,11 @@ begin
   if pName = 'schema' then
     Result := ['--db', '--format', '--json', '--output'];
   if pName = 'serve' then
-    Result := ['--db', '--json'];
+    Result := ['--force32', '--size-guard-mb', '--db', '--json'];
   if pName = 'settings' then
     Result := ['--local', '--project', '--db', '--in', '--json', '--format'];
   if pName = 'shared-unit' then
-    Result := ['--in', '--add-project', '--apply', '--json'];
+    Result := ['--format', '--in', '--add-project', '--apply', '--json'];
   if pName = 'site' then
     Result := ['--db', '--project', '--output', '--max-pages', '--full', '--source',
       '--guides', '--check-guides', '--link', '--rtl-help', '--library-db', '--history',
@@ -3447,6 +3964,8 @@ begin
     Result := ['--project', '--db', '--sites', '--sites-file', '--max-sites', '--budget-s',
       '--timeout-ms', '--in-flight', '--facts', '--rebuild', '--delphi-lsp-config', '--delphi-lsp',
       '--delphi-lsp-bits', '--trace', '--dry-run', '--json'];
+  if pName = 'undo-change' then
+    Result := ['--in', '--json'];
   if pName = 'unwith' then
     Result := ['--preview-json', '--db', '--in', '--line', '--plan', '--apply',
       '--project', '--platform', '--rsvars', '--build-timeout', '--library-db', '--exclude-under',
@@ -3458,8 +3977,8 @@ begin
   if pName = 'uses-audit' then
     Result := ['--json', '--db', '--format'];
   if pName = 'uses-fix' then
-    Result := ['--project', '--db', '--platform', '--apply', '--remove-unused', '--only',
-      '--format'];
+    Result := ['--library-db', '--project', '--db', '--platform', '--apply', '--remove-unused',
+      '--only', '--format'];
   if pName = 'uses-recover' then
     Result := ['--db', '--hpp-dir', '--library-db', '--map', '--project', '--apply',
       '--json'];
@@ -3475,7 +3994,7 @@ begin
   if pName = 'warm-rule-cache' then
     Result := ['--db', '--library-db', '--detached'];
   if pName = 'wiki' then
-    Result := ['--term', '--list', '--check', '--json', '--db'];
+    Result := ['--format', '--term', '--list', '--check', '--json', '--db'];
   if pName = 'wiring' then
     Result := ['--qname', '--db', '--format', '--coverage'];
   if pName = 'workspace' then

@@ -319,11 +319,13 @@ uses
   , DRagLint.V311.UiRules
   , DRagLint.V311.UiRulesB
   , DRagLint.V311.WordingRules
+  , DRagLint.V312.FontSizeRules
   , DRagLint.V300.StyleCode
   , DRagLint.V300.VisualRun
   , DRagLint.V290.NewbRules
   , DRagLint.V300.OwnFaults
   , DRagLint.V311.ScanRules
+  , DRagLint.V312.TypedSql
   , DRagLint.V311.SystemCalls
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
@@ -542,12 +544,14 @@ begin
     Lane('NEWA29',   TV290NewaRules.Catalog, NoFileCheck, TV290NewaRules.CheckDfm, NoBytesCheck, TV290NewaRules.CheckProject),
     Lane('NEWB29',   TV290NewbRules.Catalog, TV290NewbRules.CheckFile, NoFileCheck, NoBytesCheck, TV290NewbRules.CheckProject),
     Lane('SCANRULES', TV311ScanRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311ScanRules.CheckProject),
+    Lane('TYPEDSQL', TV312TypedSqlRules.Catalog, TV312TypedSqlRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('SYSCALLS', TV311SystemCallRules.Catalog, TV311SystemCallRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('OWNFAULT', TV300OwnFaultRules.Catalog, NoFileCheck, NoFileCheck, TV300OwnFaultRules.CheckRawBytes, TV300OwnFaultRules.CheckProject),
     Lane('VISUAL', TV300VisualCutRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualCutRules.CheckProject),
     Lane('VISUALOUTSIDE', TV300VisualOutsideRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOutsideRules.CheckProject),
     Lane('VISUALOVERLAP', TV300VisualOverlapRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOverlapRules.CheckProject),
     Lane('VISUALIDEAS', TV300VisualIdeasRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualIdeasRules.CheckProject),
+    Lane('FONTSIZE', TV312FontSizeRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV312FontSizeRules.CheckProject),
     Lane('UIGUIDE', TV311UiRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311UiRules.CheckProject),
     Lane('UIGUIDE2', TV311UiRulesB.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311UiRulesB.CheckProject),
     Lane('UIWORDING', TV311WordingRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311WordingRules.CheckProject),

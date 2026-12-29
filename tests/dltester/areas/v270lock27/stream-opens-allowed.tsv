@@ -9,6 +9,7 @@ cli\DRagLint.CLI.Sbom.pas	1	two bytes of a built program; the verb names it when
 cli\DRagLint.CLI.StaleReindex.pas	1	a probe of an index database: is it open elsewhere?
 cli\DRagLint.CLI.Unreadable.pas	1	a probe of the file that the user named, to say why it was not read
 core\DRagLint.Core.Encoding.pas	1	the probe of the shared reader itself (CanReadSource)
+core\DRagLint.Core.EngineDlls.pas	1	the header of a DLL beside drag-lint.exe, open to every sharer; not readable = the error of the load is told
 core\DRagLint.Core.FileTime.pas	1	the write-ahead log of an index database; not readable = no match = a full run
 delphi-plugin\DragLint.Plugin.Diagnose.pas	2	size of an index database and the plugin log, for the diagnosis text, which says when it cannot read
 delphi-plugin\DragLint.Plugin.LspClient.Transport.pas	1	appends to the plugin log

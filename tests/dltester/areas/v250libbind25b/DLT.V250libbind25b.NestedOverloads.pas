@@ -6,8 +6,8 @@ unit DLT.V250libbind25b.NestedOverloads;
 /// library (FMX.AddressBook.Types, System.Net.Mime, dxRichEdit.Options, dxPDFDocumentViewer) lost their
 /// target.</summary>
 /// <remarks>Fixture tests\fixtures\v250libbind25b (compiles with dcc64). RED on the 2.5 tip 7741bd374: every test
-/// but the controls. Controls: C1 an argument of a DESCENDANT type matches no overload exactly and stays ambiguous
-/// without a target; C2 the string overload beside the enum one. T2: before ANCESTORFIELD25 both calls were bound to
+/// but the controls. Controls: C1 an argument of a DESCENDANT type takes the overload of its ancestor (2.12);
+/// C2 the string overload beside the enum one. T2: before ANCESTORFIELD25 both calls were bound to
 /// the unit-level overload, a wrong target. Category v250libbind25b.</remarks>
 
 interface
@@ -57,8 +57,8 @@ type
     /// <summary>T6 a for-in: MoveNext of the enumerator class nested in the iterated class, with a second class nesting
     /// a TEnumerator (the shape of every System.Generics.Collections loop).</summary>
     [Test] procedure T6ForInNestedEnumerator;
-    /// <summary>C1 an argument of a descendant class: no exact overload, the call stays ambiguous, no target.</summary>
-    [Test] procedure C1DescendantStaysAmbiguous;
+    /// <summary>C1 an argument of a descendant class: the overload of its ancestor, the only one that takes it (2.12).</summary>
+    [Test] procedure C1DescendantTakesItsAncestor;
     /// <summary>C2 a string argument keeps the string overload.</summary>
     [Test] procedure C2StringOverloadUnchanged;
   end;
@@ -81,7 +81,6 @@ const
   TAKE_PHONE  = 'certain LbUse.TPicker.Take (AKind: TPhone.TLabelKind)';
   TAKE_MAIL   = 'certain LbUse.TPicker.Take (AKind: TMail.TLabelKind)';
   TAKE_UNIT   = 'certain LbUse.TPicker.Take (AKind: TLabelKind)';
-  NO_TARGET   = 'ambiguous -';
 
 { `<confidence> <qualified name> <signature>` of the target of the one call of pName in the statement pCall, written once
   in pUnit ('-' without a target). }
@@ -194,9 +193,9 @@ begin
   Assert.AreEqual('certain LbGen.TBagA.TEnumerator.MoveNext : Boolean', Target(UNIT_GEN, 'for var I in ABag do', 'MoveNext'));
 end;
 
-procedure TDLV250libbind25bNestedOverloadsTest.C1DescendantStaysAmbiguous;
+procedure TDLV250libbind25bNestedOverloadsTest.C1DescendantTakesItsAncestor;
 begin
-  CheckTarget('Hang(ALeaf);', NO_TARGET);
+  CheckTarget('Hang(ALeaf);', 'certain LbUse.TMail.Hang (ANode: TNode)');
 end;
 
 procedure TDLV250libbind25bNestedOverloadsTest.C2StringOverloadUnchanged;

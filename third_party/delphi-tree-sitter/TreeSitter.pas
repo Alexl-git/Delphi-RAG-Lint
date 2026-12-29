@@ -1206,6 +1206,14 @@ type
       function ToString: string;
     end;
 
+/// <summary>Gives the parser library a heap of its own. A syntax tree is millions of small blocks; in the pools of the Delphi memory
+/// manager a few blocks of other owners keep nearly every pool alive after the trees are gone, in a heap of their own the memory goes back
+/// to Windows.</summary>
+/// <returns>False, and nothing changed, when the library has already been given a block: it would be freed on the wrong side.
+/// False too when Windows makes no heap. True again for a later call.</returns>
+/// <remarks>Call it once, before the first parse of the process. The heap is locked, so any thread may parse and free.</remarks>
+function UseOwnHeapForTrees: Boolean;
+
 implementation
 
 uses
@@ -1758,15 +1766,6 @@ begin
   Result:= ts_node_symbol(Self);
 end;
 
-function TTSNodeHelper.ToString: string;
-var
-  pach: PAnsiChar;
-begin
-  pach:= ts_node_string(Self);
-  Result:= string(AnsiString(pach));
-  FreeMem(pach);
-end;
-
 { TTSPointHelper }
 
 function TTSPointHelper.ToString: string;
@@ -1928,26 +1927,60 @@ end;
 
 { memory management functions }
 
+var
+  GTsHeap: THandle; { of the parser library alone; 0 = its blocks come from the Delphi memory manager }
+  GTsUsed: Boolean; { the library has been given a block }
+
+{ What GetMem does when there is no memory: the library does not look at the answer. }
+function TsBlock(ABlock: Pointer): Pointer; inline;
+begin
+  if ABlock = nil then System.Error(reOutOfMemory);
+  Result:= ABlock;
+end;
+
 function ts_malloc_func(SizeOf: NativeUInt): Pointer; cdecl;
 begin
+  GTsUsed:= True;
+  if GTsHeap <> 0 then Exit(TsBlock(HeapAlloc(GTsHeap, 0, SizeOf)));
   GetMem(Result, SizeOf);
 end;
 
 function ts_calloc_func(nitems: NativeUInt; size: NativeUInt): Pointer; cdecl;
 begin
+  GTsUsed:= True;
+  if GTsHeap <> 0 then Exit(TsBlock(HeapAlloc(GTsHeap, HEAP_ZERO_MEMORY, nitems * size)));
   GetMem(Result, nitems * size);
   FillChar(Result^, nitems * size, 0);
 end;
 
 procedure ts_free_func(ptr: Pointer); cdecl;
 begin
-  FreeMem(ptr);
+  if GTsHeap = 0 then FreeMem(ptr)
+  else if ptr <> nil then HeapFree(GTsHeap, 0, ptr);
 end;
 
 function ts_realloc_func(ptr: Pointer; SizeOf: NativeUInt): Pointer; cdecl;
 begin
+  GTsUsed:= True;
+  if GTsHeap <> 0 then
+    Exit(TsBlock(if ptr = nil then HeapAlloc(GTsHeap, 0, SizeOf) else HeapReAlloc(GTsHeap, 0, ptr, SizeOf)));
   Result:= ptr;
   ReallocMem(Result, SizeOf);
+end;
+
+function UseOwnHeapForTrees: Boolean;
+begin
+  if (GTsHeap = 0) and not GTsUsed then GTsHeap:= HeapCreate(0, 0, 0);
+  Result:= GTsHeap <> 0;
+end;
+
+function TTSNodeHelper.ToString: string;
+var
+  pach: PAnsiChar;
+begin
+  pach:= ts_node_string(Self);
+  Result:= string(AnsiString(pach));
+  ts_free_func(pach);
 end;
 
 { 2.10 R6: tree-sitter.dll is built with its C asserts. The C runtime does not know what a Delphi host is, so a failing assert
@@ -1966,10 +1999,19 @@ begin
   var SetCrtMode: TSetCrtErrorMode:= GetProcAddress(LoadLibrary(CRT_RUNTIME), '_set_error_mode');
   if Assigned(SetCrtMode) then SetCrtMode(OUT_TO_STDERR);
 end;
+
+{ The import is delayed, so a DLL that is missing or damaged is an exception of the first call; here, before the program runs, nobody could
+  catch it. Left out, the program begins and can say what is wrong (DRagLint.Core.EngineDlls); nothing else works without the DLL. }
+function HasAllocatorCall: Boolean;
+begin
+  var Module: HMODULE:= LoadLibrary(ModuleName + '.dll');
+  Result:= (Module <> 0) and (GetProcAddress(Module, 'ts_set_allocator') <> nil);
+end;
+
 initialization
 SilenceCrashWindows;
 //provide our own MM functions so we can free data allocated by TS with our FreeMem
-ts_set_allocator(@ts_malloc_func, @ts_calloc_func, @ts_realloc_func, @ts_free_func);
+if HasAllocatorCall then ts_set_allocator(@ts_malloc_func, @ts_calloc_func, @ts_realloc_func, @ts_free_func);
 GTypeLock:= TObject.Create;
 GListsLock:= TObject.Create;
 GLists:= TDictionary<PTSTree, TNodeLists>.Create;

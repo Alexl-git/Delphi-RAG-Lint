@@ -35,6 +35,7 @@ uses
   System.IOUtils,
   System.Classes,
   System.RegularExpressions,
+  DLT.Others,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,
@@ -148,9 +149,12 @@ begin
         pRec.Add('control line: ' + C.Trim, R.Both.Contains(C));
       pRec.Add(C_COUNT, Passes >= EXPECTED_PASS, 'PASS lines=' + Passes.ToString);
       end);
-      var Left: string:= TT4e10.Pwsh('@(Get-Process dl-data-firebird -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq ''' + Module +
-        ''' }).Count');
-      FRec.Add(C_LEFT, Left = '0', 'outlived=' + Left);
+      var Left: Integer:= Length(TDLOthers.Find('dl-data-firebird.exe',
+        function(pPid: Cardinal): Boolean
+        begin
+          Result:= SameText(TDLOthers.Path(pPid), Module);
+        end));
+      FRec.Add(C_LEFT, Left = 0, 'outlived=' + Left.ToString);
     except
       on Ex: Exception do
         TT4e10.NotReached(FRec, Mine, FRec.Count, Ex.ClassName + ': ' + Ex.Message);

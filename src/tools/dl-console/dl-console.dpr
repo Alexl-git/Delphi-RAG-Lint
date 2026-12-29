@@ -23,6 +23,7 @@ program dl_console;
   It is NOT called dl-console.res: msbuild writes a file of that name itself on every build. }
 
 uses
+  DRagLint.Core.EngineDlls in '..\..\core\DRagLint.Core.EngineDlls.pas', { MSG312: no box of Windows about a damaged DLL }
   DRagLint.Core.DirWalk in '..\..\core\DRagLint.Core.DirWalk.pas',
   {$IFDEF DL_EUREKALOG}
   EMemLeaks,
@@ -46,6 +47,7 @@ uses
   DRagLint.Core.ControlChannel in '..\..\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.EngineHold in '..\..\core\DRagLint.Core.EngineHold.pas',
   DRagLint.Core.JobObject in '..\..\core\DRagLint.Core.JobObject.pas',
+  DRagLint.Core.StallJudge in '..\..\core\DRagLint.Core.StallJudge.pas',
   DragLint.Plugin.ProcRun in '..\..\delphi-plugin\DragLint.Plugin.ProcRun.pas',
   DragLint.Plugin.HelpIndex in '..\..\delphi-plugin\DragLint.Plugin.HelpIndex.pas',
   DragLint.Plugin.CommandSearch in '..\..\delphi-plugin\DragLint.Plugin.CommandSearch.pas',
@@ -106,6 +108,7 @@ uses
   DragLint.Plugin.CallViewLsp in '..\..\delphi-plugin\DragLint.Plugin.CallViewLsp.pas',
   DragLint.Plugin.CallViewPanel in '..\..\delphi-plugin\DragLint.Plugin.CallViewPanel.pas',
   DRagLint.Console.CallView in 'DRagLint.Console.CallView.pas',
+  DRagLint.Console.FormatPage in 'DRagLint.Console.FormatPage.pas',
   DRagLint.Console.FileTab in 'DRagLint.Console.FileTab.pas',
   DRagLint.Report.FormCheckName in '..\..\report\DRagLint.Report.FormCheckName.pas',
   DRagLint.Console.FormCheckData in 'DRagLint.Console.FormCheckData.pas',
@@ -142,7 +145,8 @@ uses
   DRagLint.Core.RuleFiles in '..\..\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Lint.Compliance in '..\..\lint\DRagLint.Lint.Compliance.pas',
   DRagLint.Core.DelphiName in '..\..\core\DRagLint.Core.DelphiName.pas',
-  DRagLint.Core.NameRegEx in '..\..\core\DRagLint.Core.NameRegEx.pas';
+  DRagLint.Core.NameRegEx in '..\..\core\DRagLint.Core.NameRegEx.pas',
+  DRagLint.Project.LegacyOptions in '..\..\project\DRagLint.Project.LegacyOptions.pas';
 
 {$R 'dl-console-app.res'}
 
@@ -158,7 +162,9 @@ begin
     '  --open-with <cmd> editor for a double-clicked row, e.g. "code -g {file}:{line}"' + sLineBreak +
     '  --view-host <exe> the chart viewer' + sLineBreak +
     '  --file <unit>     start at a place of another editor, with --word <name> or --line <n> [--column <n>].' + sLineBreak +
-    '                    In Delphi 5 to 7, Tools > Configure Tools, Parameters (no quotes): ' + TOOLS_MENU_PARAMETERS;
+    '                    In Delphi 5 to 7, Tools > Configure Tools, Parameters (no quotes): ' + TOOLS_MENU_PARAMETERS + sLineBreak +
+    '  --format-method   with --file and --line: show the method there before and after formatting; Apply writes it.' + sLineBreak +
+    '                    Parameters in Delphi 5 to 7: ' + TOOLS_MENU_FORMAT_PARAMETERS;
   var Code: Integer;
   var Text: string;
   if EvaluateCmdLine(Spec, Copy(StartParams, 1), Text, Code) then { StartParams: repaired, so a cut path is no unknown switch }

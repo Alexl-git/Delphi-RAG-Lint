@@ -43,6 +43,7 @@ type
     [TestCase('DriveStr Put(string) for a string literal', 'DriveStr,Put,A: string')]
     [TestCase('DriveSet Put(array of Integer) for [1, 2]', 'DriveSet,Put,array of Integer')]
     [TestCase('DriveNamedInt Tag(TMyInt) for 5', 'DriveNamedInt,Tag,TMyInt')]
+    [TestCase('DriveNamedStr Tag(string): TMyInt is an Integer', 'DriveNamedStr,Tag,A: string')]
     [TestCase('DriveStrVar Put(string) for a string variable', 'DriveStrVar,Put,A: string')]
     [TestCase('DriveFloatVar Put(Double) for a Double variable', 'DriveFloatVar,Put,A: Double')]
     [TestCase('DriveIntVar Put(Integer) for an Integer variable', 'DriveIntVar,Put,A: Integer\)')]
@@ -57,7 +58,6 @@ type
     /// <param name="pCallee">Called name.</param>
     [Test]
     [TestCase('DriveUnknown Ord(N) is an expression of unknown shape', 'DriveUnknown,Put')]
-    [TestCase('DriveNamedStr a string literal may suit TMyInt as far as the resolver knows', 'DriveNamedStr,Tag')]
     [TestCase('DriveLogUnknown GetLevel + 1 is an expression of unknown shape', 'DriveLogUnknown,Log')]
     procedure StaysAmbiguous(const pFrom, pCallee: string);
     /// <summary>DriveInt still targets a numeric overload (Integer or Double), never the array one.</summary>

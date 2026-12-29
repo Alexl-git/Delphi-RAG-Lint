@@ -167,7 +167,7 @@ end;
 function Fix(pRun: TRun; const pRoot, pFile: string; pLine: Integer; pNoProject: Boolean): string;  // dl:ok boolean-flag-parameter@1a1b -- REVIEWED 2026-12-20 CONV19: mirrors the runner -NoProject switch
 begin
   var A: TArray<string>:= ['lint', '--file', pFile, '--db', pRoot + '\A\_D-RAG\A.sqlite', '--library-db', pRun.Lib, '--fix', '--fix-line', pLine.ToString,
-    '--fix-rule', 'const-casing', '--apply', '--no-backup', '--build-timeout', BUILD_TIMEOUT_S.ToString];
+    '--fix-rule', 'const-casing', '--apply', '--no-backup', '--build-in-project', '--build-timeout', BUILD_TIMEOUT_S.ToString]; { t2 runs the program the gate built }
   if not pNoProject then
     A:= A + ['--project', pRoot + '\A\A.dproj'];
   Result:= RunEng(pRun, A, True);

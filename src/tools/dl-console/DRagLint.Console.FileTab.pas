@@ -16,6 +16,7 @@ uses
   Vcl.ExtCtrls,
   Vcl.StdCtrls,
   DRagLint.Console.CallView,
+  DRagLint.Console.FormatPage,
   DRagLint.Console.Question,
   DRagLint.Console.Results,
   DRagLint.Console.RowView,
@@ -50,6 +51,8 @@ type
     FCallServer: TDLCallViewServer;
     FCalls: TCallViewPanel;
     FViews: array[TDLFileList] of TDLRowView;
+    FFormat: TDLFormatPage;
+    FMethod: string;     { the method chosen by its name; '' when a line was given }
     FQuestions: TDLQuestionList;
     FPoll: TTimer;
     FPick: TTimer;
@@ -60,7 +63,7 @@ type
     FOnStatus: TGetStrProc;
     FOnChart: TGetStrProc;
     function AddEdit(const pName, pCaption: string; pBar: TWinControl; pWidth: Integer): TEdit;
-    procedure AddButton(const pName, pCaption: string; pBar: TWinControl; pClick: TNotifyEvent);
+    procedure AddButton(const pName, pCaption: string; pBar: TWinControl; pClick: TNotifyEvent; pWidth: Integer = 0);
     function AddBar(const pName: string): TPanel;
     function AddList(const pName: string; pParent: TWinControl): TDLRowView;
     procedure BuildControls;
@@ -87,6 +90,8 @@ type
     procedure Say(const pText: string);
     procedure OpenRow(const pRow: TDLResultRow);
     procedure OpenPlace(const pFile: string; pLine: Integer);
+    procedure FormatClick(pSender: TObject);
+    function MethodPlace: TDLMethodPlace;
     function PageOf(pList: TDLFileList): TTabSheet;
     function IndexArgs: string;
     function CurrentFile: string;
@@ -111,6 +116,10 @@ type
     /// <summary>Shows plain lines in place of the structure.</summary>
     /// <param name="pLines">One row each.</param>
     procedure ShowLines(const pLines: TArray<string>);
+    /// <summary>Shows the method the tab stands at before and after formatting. Nothing is written; no index is needed.</summary>
+    procedure FormatMethod;
+    /// <summary>Takes back the last change drag-lint wrote to the current unit.</summary>
+    procedure UndoFormat;
     /// <summary>Asks everything on screen again, after the index has changed.</summary>
     procedure Reload;
     /// <summary>Raised with the status text.</summary>
@@ -123,6 +132,7 @@ implementation
 
 uses
   System.IOUtils,
+  System.Math,
   Vcl.Dialogs,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Console.FileFacts,  // dl:ok uses-global-census@aae0 -- REVIEWED 2026-12-25 CONSOLE27: routines of FileFacts are used; the census counts globals only
@@ -140,6 +150,7 @@ const
   NUMBER_W = 56;
   SYMBOL_W = 320;
   FILTER_W = 200;
+  FORMAT_W = 120;
   STRUCTURE_W = 380;
   TITLES: array[TDLFileList] of string = ('Usages', 'Uses', 'Uses audit', 'Findings');
   NAMES: array[TDLFileList] of string = ('Usages', 'Uses', 'UsesAudit', 'Findings');
@@ -210,7 +221,7 @@ begin
   PlaceInBar(Result, pBar, ScaleValue(pWidth), ScaleValue(GAP));
 end;
 
-procedure TDLFileTab.AddButton(const pName, pCaption: string; pBar: TWinControl; pClick: TNotifyEvent);
+procedure TDLFileTab.AddButton(const pName, pCaption: string; pBar: TWinControl; pClick: TNotifyEvent; pWidth: Integer);
 var
   Button: TButton;
 begin
@@ -218,7 +229,7 @@ begin
   Button.Name := pName;
   Button.Caption := pCaption;
   Button.OnClick := pClick;
-  PlaceInBar(Button, pBar, ScaleValue(BTN_W), ScaleValue(GAP));
+  PlaceInBar(Button, pBar, ScaleValue(if pWidth > 0 then pWidth else BTN_W), ScaleValue(GAP));
 end;
 
 function TDLFileTab.AddList(const pName: string; pParent: TWinControl): TDLRowView;
@@ -249,6 +260,7 @@ begin
   FSymbol := AddEdit('edtFileSymbol', 'S&ymbol', Bar, SYMBOL_W);
   AddButton('btnFileSymbol', '&Ask', Bar, SymbolClick);
   AddButton('btnFileChart', '&Chart', Bar, ChartClick);
+  AddButton('btnFileFormat', 'Format metho&d', Bar, FormatClick, FORMAT_W);
   FFilter := AddEdit('edtFileFilter', 'Fil&ter', Bar, FILTER_W);
   FFilter.OnChange := FilterChanged;
 
@@ -291,6 +303,12 @@ begin
     Sheet.PageControl := FPages;
     FViews[List] := AddList('lvFile' + NAMES[List], Sheet);
   end;
+  Sheet := TTabSheet.Create(Self);
+  Sheet.Name := 'tsFileFormat';
+  Sheet.Caption := 'Format method';
+  Sheet.PageControl := FPages;
+  FFormat := TDLFormatPage.CreateIn(Sheet);
+  FFormat.OnPlace := MethodPlace;
   FPages.ActivePageIndex := 0;
   FPages.OnChange := PageChanged;
 end;
@@ -300,6 +318,7 @@ begin
   FEngine := pEngine;
   FDb := Trim(pDb);
   FCallServer.Configure(FEngine, FDb);
+  FFormat.Configure(FEngine);
 end;
 
 procedure TDLFileTab.Status(const pText: string);
@@ -438,8 +457,10 @@ end;
 { The column belongs to the line: a line typed by hand starts without one. }
 procedure TDLFileTab.LineEdited(pSender: TObject);
 begin
-  if not FPlacing then
-    FColumn.Text := '';
+  if FPlacing then
+    Exit;
+  FColumn.Text := '';
+  FMethod := '';
 end;
 
 procedure TDLFileTab.SetPlace(pLine, pColumn: Integer);
@@ -458,6 +479,7 @@ procedure TDLFileTab.PlaceOfSymbol(const pSymbol: string);
 var
   Line, Count: Integer;
 begin
+  FMethod := pSymbol;
   Line := LineOfName(FOutline, pSymbol, Count);
   SetPlace(Line, ColumnInFile(CurrentFile, Line, pSymbol.Substring(pSymbol.LastIndexOf('.') + 1)));
   if (FNotice = '') and (Count <> 1) then
@@ -485,6 +507,7 @@ var
 begin
   FPick.Enabled := False;
   FNotice := pNotice;
+  FMethod := if pLine > 0 then '' else pWord;
   FOutline := '';
   FFile.Text := pFile;
   Column := if (pColumn > 0) or not TFile.Exists(pFile) then pColumn else ColumnInFile(pFile, pLine, pWord);
@@ -581,6 +604,33 @@ begin
   ShowSymbol(Trim(FSymbol.Text));
 end;
 
+{ A method chosen in the list is known by its name; its line there is the one of the declaration. }
+function TDLFileTab.MethodPlace: TDLMethodPlace;
+begin
+  Result.FileName := CurrentFile;
+  Result.Line := BodyLineOf(FOutline, StrToIntDef(Trim(FLine.Text), 0));
+  Result.QName := MethodNameIn(FMethod, CurrentFile);
+end;
+
+procedure TDLFileTab.FormatMethod;
+begin
+  FPages.ActivePageIndex := FPages.PageCount - 1;
+  PageChanged(FPages);
+  FFormat.PreviewCurrent;
+end;
+
+procedure TDLFileTab.UndoFormat;
+begin
+  FPages.ActivePageIndex := FPages.PageCount - 1;
+  PageChanged(FPages);
+  FFormat.Undo;
+end;
+
+procedure TDLFileTab.FormatClick(pSender: TObject);
+begin
+  FormatMethod;
+end;
+
 procedure TDLFileTab.ChartClick(pSender: TObject);
 begin
   if Trim(FSymbol.Text) = '' then
@@ -620,7 +670,7 @@ end;
 { The command behind the list in front. }
 procedure TDLFileTab.PageChanged(pSender: TObject);
 begin
-  FCommand.Text := if FPages.ActivePageIndex = 0 then '' else FViews[TDLFileList(FPages.ActivePageIndex - 1)].Command;
+  FCommand.Text := if not InRange(FPages.ActivePageIndex - 1, Ord(Low(TDLFileList)), Ord(High(TDLFileList))) then '' else FViews[TDLFileList(FPages.ActivePageIndex - 1)].Command;
 end;
 
 procedure TDLFileTab.StructureSelected(pSender: TObject; pItem: TListItem; pSelected: Boolean);  // dl:ok boolean-flag-parameter@8eac -- REVIEWED 2026-12-25 CONSOLE27: the signature of TLVSelectItemEvent
@@ -641,6 +691,7 @@ begin
     if not FCalls.Session.Pinned then
       FCalls.Session.ShowName(CurrentFile, Row.Cells[OUTLINE_QNAME_CELL]);
     FNotice := '';
+    FMethod := Row.Cells[OUTLINE_QNAME_CELL];
     SetPlace(Row.Line, ColumnInFile(CurrentFile, Row.Line, Row.Cells[OUTLINE_NAME_CELL]));
     ShowSymbol(Row.Cells[OUTLINE_QNAME_CELL]);
   end;

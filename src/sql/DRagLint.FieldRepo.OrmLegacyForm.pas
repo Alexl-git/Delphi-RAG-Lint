@@ -72,7 +72,7 @@ const
   /// <summary>The TableTools line forms update-orm accepts as generator output in a region without a hash.</summary>
   /// <remarks>Measured on a copy of the ORM3 units, 2026-12-03 (ORMT2-E): each is a line every old unit of its kind
   /// carries. Never a similarity score: a line matches one of these exactly or it is not covered.</remarks>
-  ORM_LEGACY_LINE_FORMS: array [0 .. 27] of TOrmLegacyLineForm = (
+  ORM_LEGACY_LINE_FORMS: array [0 .. 28] of TOrmLegacyLineForm = (
     (Name: 'property-not-stored'; Ids: '2'; Pattern: '^PROPERTY(?<c>{C}):[A-Z0-9_.]+READGET\k<c>WRITESET\k<c>;$'),
     (Name: 'getter-z'; Ids: '1A,2'; Pattern: '^FUNCTIONGETZ{C}:[A-Z0-9_.]+;$'),
     (Name: 'getter-z'; Ids: '2'; Pattern: '^PROPERTY(?<c>{C}):[A-Z0-9_.]+READGETZ\k<c>WRITESETZ?\k<c>;$'),
@@ -102,7 +102,9 @@ const
     (Name: 'enum-asbyte'; Ids: '8,8K'; Pattern: '^F?QRYLOAD\.PARAMBYNAME\(''(?<c>{C})''\)\.ASBYTE:=P?OBJ\.\k<c>\.TOBYTE;$'),
     { 2.5 ORMDATESAVE25: the pre-2.5 binding of a DATE / TIME column (FireDAC -338 on the prepared parameter); .Value now }
     (Name: 'date-asdatetime'; Ids: '9'; Pattern: '^F?QRYSAVE\.PARAMS\[\d+\]\.ASDATETIME:=P?OBJ\.{C};$'),
-    (Name: 'date-asdatetime'; Ids: '8,8K'; Pattern: '^F?QRYLOAD\.PARAMBYNAME\(''(?<c>{C})''\)\.ASDATETIME:=P?OBJ\.\k<c>;$'));
+    (Name: 'date-asdatetime'; Ids: '8,8K'; Pattern: '^F?QRYLOAD\.PARAMBYNAME\(''(?<c>{C})''\)\.ASDATETIME:=P?OBJ\.\k<c>;$'),
+    { 2.12: a new number up to 2.11, through NextID of the class (an access violation); NextSequence now }
+    (Name: 'number-nextid'; Ids: '9,9K'; Pattern: '^(IFP?OBJ\.(?<c>{C})<=0THEN)?P?OBJ\.{C}:=NEXTID;$'));
 
 /// <summary>True when an existing member equals a generated one under the legacy forms.</summary>
 /// <param name="pExisting">The member in the unit (same preparation as for OrmLegacyCompareForm).</param>

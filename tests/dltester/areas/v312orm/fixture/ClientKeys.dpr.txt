@@ -1,0 +1,121 @@
+program ClientKeys;
+
+{ The key text of a _CLIENT unit for a key of each type, with a decimal comma set. No database. }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, Data.FmtBcd, Pipes.Protocol, uPipeClientConnection, IuMicObject,
+  iK_SMALL, uK_SMALL, uK_SMALL_CLIENT,
+  iK_INT, uK_INT, uK_INT_CLIENT,
+  iK_BIG, uK_BIG, uK_BIG_CLIENT,
+  iK_HUGE, uK_HUGE, uK_HUGE_CLIENT,
+  iK_FLOAT, uK_FLOAT, uK_FLOAT_CLIENT,
+  iK_DOUBLE, uK_DOUBLE, uK_DOUBLE_CLIENT,
+  iK_NUM, uK_NUM, uK_NUM_CLIENT,
+  iK_DEC, uK_DEC, uK_DEC_CLIENT,
+  iK_TEXT, uK_TEXT, uK_TEXT_CLIENT,
+  iK_BYTE, uK_BYTE, uK_BYTE_CLIENT;
+
+var
+  Pipe: TPipeClientConnection;
+  Failures: Integer;
+
+procedure Expect(const pTable, pKey: string);
+begin
+  var Text: string:= Ord(cmdLoad).ToString + ' TABLE=' + pTable + '|ID=' + pKey;
+  if Pipe.LastText = Text then
+    Exit;
+  Inc(Failures);
+  Writeln('FAILED ', Text, ' <> ', Pipe.LastText);
+end;
+
+procedure Check;
+begin
+  begin
+    var Row: ImcK_SMALL:= TmcK_SMALL.Create(nil);
+    Row.ID:= 5;
+    var Service: IDataService<ImcK_SMALL>:= TDataService_K_SMALL_CLIENT.Create(Pipe, nil);
+    Service.Load(Row);
+    Expect('K_SMALL', '5');
+  end;
+  begin
+    var Row: ImcK_INT:= TmcK_INT.Create(nil);
+    Row.ID:= MaxInt;
+    var Service: IDataService<ImcK_INT>:= TDataService_K_INT_CLIENT.Create(Pipe, nil);
+    Service.Load(Row);
+    Expect('K_INT', '2147483647');
+  end;
+  begin
+    var Row: ImcK_BIG:= TmcK_BIG.Create(nil);
+    Row.ID:= High(Int64);
+    var Service: IDataService<ImcK_BIG>:= TDataService_K_BIG_CLIENT.Create(Pipe, nil);
+    Service.Load(Row);
+    Expect('K_BIG', '9223372036854775807');
+  end;
+  begin
+    var Row: ImcK_HUGE:= TmcK_HUGE.Create(nil);
+    Row.ID:= StrToBcd('170141183460469231731687303715884105727');
+    var Service: IDataService<ImcK_HUGE>:= TDataService_K_HUGE_CLIENT.Create(Pipe, nil);
+    Service.Load(Row);
+    Expect('K_HUGE', '170141183460469231731687303715884105727');
+  end;
+  begin
+    var Row: ImcK_FLOAT:= TmcK_FLOAT.Create(nil);
+    Row.ID:= 0.5;
+    var Service: IDataService<ImcK_FLOAT>:= TDataService_K_FLOAT_CLIENT.Create(Pipe, nil);
+    Service.Load(Row);
+    Expect('K_FLOAT', '0.5');
+  end;
+  begin
+    var Row: ImcK_DOUBLE:= TmcK_DOUBLE.Create(nil);
+    Row.ID:= 1234.5678;
+    var Service: IDataService<ImcK_DOUBLE>:= TDataService_K_DOUBLE_CLIENT.Create(Pipe, nil);
+    Service.Load(Row);
+    Expect('K_DOUBLE', '1234.5678');
+  end;
+  begin
+    var Row: ImcK_NUM:= TmcK_NUM.Create(nil);
+    Row.ID:= StrToBcd('12.3400', TFormatSettings.Invariant);
+    var Service: IDataService<ImcK_NUM>:= TDataService_K_NUM_CLIENT.Create(Pipe, nil);
+    Service.Load(Row);
+    Expect('K_NUM', '12.34');
+  end;
+  begin
+    var Row: ImcK_DEC:= TmcK_DEC.Create(nil);
+    Row.ID:= StrToBcd('0.001', TFormatSettings.Invariant);
+    var Service: IDataService<ImcK_DEC>:= TDataService_K_DEC_CLIENT.Create(Pipe, nil);
+    Service.Load(Row);
+    Expect('K_DEC', '0.001');
+  end;
+  begin
+    var Row: ImcK_TEXT:= TmcK_TEXT.Create(nil);
+    Row.ID:= 'a b';
+    var Service: IDataService<ImcK_TEXT>:= TDataService_K_TEXT_CLIENT.Create(Pipe, nil);
+    Service.Load(Row);
+    Expect('K_TEXT', 'a b');
+  end;
+  begin
+    var Row: ImcK_BYTE:= TmcK_BYTE.Create(nil);
+    Row.ID:= 255;
+    var Service: IDataService<ImcK_BYTE>:= TDataService_K_BYTE_CLIENT.Create(Pipe, nil);
+    Service.Load(Row);
+    Expect('K_BYTE', '255');
+  end;
+end;
+
+begin
+  FormatSettings.DecimalSeparator:= ',';
+  Pipe:= TPipeClientConnection.Create;
+  try
+    Check;
+  except
+    on E: Exception do
+    begin
+      Inc(Failures);
+      Writeln('FAILED ', E.ClassName, ': ', E.Message);
+    end;
+  end;
+  Writeln(if Failures > 0 then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failures > 0);
+end.

@@ -1,0 +1,71 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV312msgAnswersTest.CastFix_KeepsToTheFile
+TDLTV312msgAnswersTest.CastFix_SaysThatTheFileIsNotIndexed
+TDLTV312msgAnswersTest.CastFix_TakesAFolder
+@TDLTV312msgAnswersTest.ExcludeUnits_TakesAProgram
+	.with the ending
+	.without the ending
+@TDLTV312msgAnswersTest.GenOrm_NamesTheVerbThatTakesTheOption
+	.with a value
+	.without a value
+TDLTV312msgAnswersTest.McpFindUnit_KnowsALibraryByItsSection
+TDLTV312msgAnswersTest.UpdateOrm_AsksForTheValue
+@TDLTV312msgBadDllsTest.Command_SaysWhichDll
+	.sqlite3 foreign
+	.sqlite3 missing
+	.sqlite3 text
+	.tree-sitter cut
+	.tree-sitter foreign
+	.tree-sitter missing
+	.tree-sitter other
+	.tree-sitter text
+	.tree-sitter-delphi13 text
+	.tree-sitter-dfm missing
+TDLTV312msgBadDllsTest.Control_WholeFolderWorks
+@TDLTV312msgBadDllsTest.Server_SaysWhichDll
+	.lsp
+	.serve
+TDLTV312msgLintArgsTest.FixRule_OneRuleWorks
+@TDLTV312msgLintArgsTest.FixRule_WrongValueIsRefused
+	.lint list
+	.lint unknown
+	.lint-all list
+	.lint-all unknown
+TDLTV312msgLintArgsTest.FormFile_FixNamesTheUnit
+@TDLTV312msgLintArgsTest.FormFile_ShowsItsFindings
+	.Index
+	.NoIndex
+TDLTV312msgLintArgsTest.LintAllFix_KeepsItsControlChannel
+TDLTV312msgLintArgsTest.Register_WriteProtectedFileIsNamed
+TDLTV312msgLooseFileTest.Fix_NoCompileGate_WritesAndSaysSo
+TDLTV312msgLooseFileTest.Fix_OfAUnitThatDoesNotCompile_ChangesNoCode
+TDLTV312msgLooseFileTest.Fix_ThatBreaksTheUnitIsNotWritten
+TDLTV312msgLooseFileTest.Fix_ThatCompilesIsWritten
+TDLTV312msgLooseFileTest.Fix_WithoutACompiler_ChangesNoCode
+TDLTV312msgLooseFileTest.FontReplace_SaysNotCompiled
+TDLTV312msgLooseFileTest.Lint_FindingsFirstThenOneNote
+TDLTV312msgLooseFileTest.Message_KeepsTheSpellingOfTheName
+TDLTV312msgLooseFileTest.NameAsWritten_TakesTheSpellingOfTheLine
+@TDLTV312msgLooseFileTest.SameCode_LooksAtTheProgram
+	.brace
+	.comment
+	.comment sign in a string
+	.directive
+	.letter case
+	.other directive
+	.pair of signs
+	.string
+	.word gone
+	.words joined
+TDLTV312msgLooseFileTest.SameCode_TextBlock
+@TDLTV312msgStarvedTest.Judge
+	.no thread wants to run
+	.no thread wants to run, it had time
+	.wants to run, had a little
+	.wants to run, had a lot
+	.wants to run, had nothing
+	.wants to run, short window
+TDLTV312msgStarvedTest.Run_LeavesAStarvedProgramRunning
+TDLTV312msgStarvedTest.Run_StopsAHungProgramAndSaysSo
+TDLTV312msgStarvedTest.WantsProcessor_TellsWorkFromSleep

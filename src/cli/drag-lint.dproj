@@ -55,7 +55,7 @@
              prior implicit resolution only worked for units already compiled
              into that output folder by an earlier build). One entry per source
              subdirectory referenced via DCCReference above. -->
-        <DCC_UnitSearchPath>..\cli;..\preprocess;..\core;..\context;..\diagnostics;..\doc;..\explorer;..\forms;..\index;..\lint;..\lint\v151;..\lint\v220;..\lint\v280;..\ai;..\charts;..\config;..\pipemod;..\site;..\lint\fixers;..\lint\v152;..\lint\v154;..\lint\v156;..\lint\v163;..\lint\v164;..\lint\v165;..\lint\v166;..\lint\v167;..\lint\v168;..\lint\v169;..\lint\v171;..\lint\v200;..\lint\v210;..\lsp;..\mcp;..\output;..\parser;..\project;..\query;..\refactor;..\report;..\resolver;..\sql;..\storage;..\visual;..\workspace;..\analysis;..\..\third_party\delphi-tree-sitter;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\cli;..\preprocess;..\core;..\context;..\diagnostics;..\doc;..\explorer;..\forms;..\index;..\lint;..\lint\v151;..\lint\v220;..\lint\v280;..\ai;..\charts;..\config;..\pipemod;..\site;..\lint\fixers;..\lint\v152;..\lint\v154;..\lint\v156;..\lint\v163;..\lint\v164;..\lint\v165;..\lint\v166;..\lint\v167;..\lint\v168;..\lint\v169;..\lint\v171;..\lint\v200;..\lint\v210;..\lint\v312;..\lsp;..\mcp;..\output;..\parser;..\project;..\query;..\refactor;..\report;..\resolver;..\sql;..\storage;..\visual;..\workspace;..\analysis;..\..\third_party\delphi-tree-sitter;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base_Win32)'!=''">
         <DCC_UsePackage>dxPSdxSpreadSheetLnkRS28;vclwinx;rbIDE2128;rbTC2128;FMXTeeLanguage928;dclRBADO2128;fmx;dxRichEditDocumentModelRS28;vclie;DbxCommonDriver;bindengine;IndyIPCommon;VCLRESTComponents;FireDACCommonODBC;cxExportRS28;rbBDE2128;FireDACCommonDriver;dxHttpIndyRequestRS28;appanalytics;IndyProtocols;vclx;LWJSDialogRXAlexandria;rbRIDE2128;IndyIPClient;dbxcds;vcledge;cxLibraryRS28;dxCloudServiceLibraryRS28;bindcompvclwinx;rbCIDE2128;dxTileControlRS28;cxPivotGridOLAPRS28;dxPScxPivotGridLnkRS28;dxPScxVGridLnkRS28;dxGDIPlusRS28;dclRBE2128;dxPSdxDBOCLnkRS28;TeeUI928;bindcompfmx;TeeGL928;madBasic_;dxCoreRS28;cxPivotGridRS28;TeeTree2D28Tee9;dxPSdxPDFViewerLnkRS28;inetdb;FixInsight_11;dxSpreadSheetCoreRS28;dxPSCoreRS28;FireDACSqliteDriver;DbxClientDriver;dxSpreadSheetRS28;dxSkinsCoreRS28;rbFireDAC2128;dxTabbedMDIRS28;FmxTeeUI928;soapmidas;dxBarRS28;vclactnband;dxWizardControlRS28;dxADOServerModeRS28;fmxFireDAC;dbexpress;dxFireDACServerModeRS28;TeeImport928;dclRBDBE2128;FMXTree28;DBXMySQLDriver;TeeLanguage928;VclSmp;inet;dxServerModeRS28;dxPSdxLCLnkRS28;vcltouch;fmxase;cxTreeListRS28;dxBarDBNavRS28;LWRXAlexandriaPackage;dbrtl;TeeMaker128;dxPSLnksRS28;fmxdae;dxPScxCommonRS28;FireDACMSAccDriver;dxNavBarRS28;CustomIPTransport;rbDAD2128;rbRCL2128;dxSpreadSheetReportDesignerRS28;TeePro928;dxChartControlRS28;vcldsnap;madExcept_;dxComnRS28;DBXInterBaseDriver;dxFlowChartDesignerRS28;IndySystem;dxSpreadSheetConditionalFormattingDialogsRS28;cxVerticalGridRS28;FMXTeeDB928;dxOrgChartAdvancedCustomizeFormRS28;vcldb;dxDBXServerModeRS28;dxmdsRS28;dxRichEditControlRS28;dxRibbonRS28;VirtualTreesR;dxPSdxOCLnkRS28;dxFlowChartLayoutsRS28;dxPScxExtCommonRS28;ActiveXTest;rbRAP2128;dxdborRS28;vclFireDAC;madDisAsm_;dxRichEditControlCoreRS28;bindcomp;FireDACCommon;rbDBE2128;rbDIDE2128;dxPsPrVwAdvRS28;FMXTeePro928;dxRibbonCustomizationFormRS28;IndyCore;RESTBackendComponents;dxPScxGridLnkRS28;cxPivotGridChartRS28;rbDB2128;bindcompdbx;dxBarExtDBItemsRS28;dxRichEditCoreRS28;cxTreeListdxBarPopupMenuRS28;rtl;FireDACMySQLDriver;dxDockingRS28;dxPDFViewerRS28;FireDACADSDriver;rbCloudSC2128;dxGaugeControlRS28;dxFlowChartAdvancedCustomizeFormRS28;rbUSERDesign2128;RESTComponents;DBXSqliteDriver;vcl;IndyIPServer;dsnapxml;dsnapcon;adortl;dxBarExtItemsRS28;dxPSdxFCLnkRS28;dxorgcRS28;rbRest2128;dxSpreadSheetCoreConditionalFormattingDialogsRS28;TeeImage928;rbTCUI2128;TeeDB928;FMXTee928;dxPSdxGaugeControlLnkRS28;dxPSRichEditControlLnkRS28;cxGridRS28;rbADO2128;vclimg;FireDACPgDriver;FireDAC;inetdbxpress;GLScene_RunTime;xmlrtl;tethering;rbUSER2128;TeeWorld928;bindcompvcl;dsnap;rbRTL2128;CloudService;dxPScxTLLnkRS28;LWHanauRX11;fmxobj;bindcompvclsmp;Tee928;dclRBFireDAC2128;dxFlowChartRS28;dxPScxPCProdRS28;soaprtl;FMXTeeImport928;soapserver;FireDACIBDriver;$(DCC_UsePackage)</DCC_UsePackage>
@@ -331,12 +331,15 @@
         <DCCReference Include="DRagLint.Hover.Returns.pas"/>
         <DCCReference Include="..\context\DRagLint.Context.Bundler.pas"/>
         <DCCReference Include="..\resolver\DRagLint.Resolver.TypeAt.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.UnitGap.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.LocalScope.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.DocParamName.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.Rename.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.RenameProof.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.BackupFile.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.TextEdit.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.CompileGate.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.BuildOutputs.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.UnitDirectives.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.RedundantCast.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.NarrowParam.pas"/>
@@ -367,6 +370,7 @@
         <DCCReference Include="..\refactor\DRagLint.Refactor.DeadCode.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.TestStub.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Format.Yadf.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Format.Method.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.CompileCheck.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.AstChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.NamingChecks.pas"/>
@@ -431,6 +435,7 @@
         <DCCReference Include="..\index\DRagLint.Index.Glob.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.IgnoreFiles.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.Closure.pas"/>
+        <DCCReference Include="..\index\DRagLint.Index.ListedUnits.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.IncludeUses.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.NonUnit.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.UsesRecoverWrite.pas"/>
@@ -624,8 +629,13 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.CallFacts.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.FileAndRegistry.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.ProcessHandles.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.KeepsAlive.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.ResultTests.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.SystemCalls.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.MemberPath.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.QuotedSlots.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.TypedText.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.TypedSql.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.OwnFaults.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.QueuedWindow.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.RecordResult.pas"/>
@@ -644,6 +654,8 @@
         <DCCReference Include="..\lint\v290\DRagLint.V290.ThreadReach.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.HandOver.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.ActingComponents.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.HeldInterfaces.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.ActsWhenLoaded.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.LibraryProof.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.FontSettings.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.FontRules.pas"/>
@@ -686,6 +698,9 @@
         <DCCReference Include="..\lint\v220\DRagLint.V220.TypedFacts.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.Modern.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V210.Modern.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.SwapBranches.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.StyleProof.pas"/>
+        <DCCReference Include="..\lint\fixers\DRagLint.Fix.V312.Style.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RecordFacts.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.BooleanEval.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ExceptionFlow.pas"/>
@@ -784,6 +799,7 @@
         <DCCReference Include="..\index\DRagLint.Index.RepoCopy.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.CallSites.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.AncestorScope.pas"/>
+        <DCCReference Include="..\index\DRagLint.Index.OverloadChoice.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.AnonScopes.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.LspEdges.pas"/>
         <DCCReference Include="DRagLint.CLI.EdgeMode.pas"/>
@@ -978,6 +994,10 @@
         <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsHtml.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsInstalled.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontSizeTable.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontMeter.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontPicture.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontSizesUsed.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontList.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontOrigin.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontFile.pas"/>
@@ -986,6 +1006,7 @@
         <DCCReference Include="..\report\DRagLint.Report.FormCheckName.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormCheck.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormCheckHtml.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FormImages.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormPicture.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FormRealign.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FormRealignProject.pas"/>
@@ -994,6 +1015,9 @@
         <DCCReference Include="DRagLint.CLI.FormRealign.pas"/>
         <DCCReference Include="DRagLint.CLI.FormProject.pas"/>
         <DCCReference Include="DRagLint.CLI.FormColours.pas"/>
+        <DCCReference Include="DRagLint.CLI.FormatMethod.pas"/>
+        <DCCReference Include="DRagLint.CLI.UndoChange.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.LastChange.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FormProof.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.UndoJournal.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.ColourRepair.pas"/>
@@ -1003,6 +1027,7 @@
         <DCCReference Include="..\visual\DRagLint.Visual.Model.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Text.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.TextPlace.pas"/>
+        <DCCReference Include="..\visual\DRagLint.Visual.MissingFonts.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.StandardClasses.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.FieldText.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.WindowSize.pas"/>
@@ -1021,11 +1046,14 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.ControlRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.UiRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.StyleRule.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.ShownByCode.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.MessageText.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.MessageRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.CaptionRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.LayoutRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.UiRulesB.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.LoadedFonts.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.FontSizeRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.WordingRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.ControlUse.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.FormFaults.pas"/>
@@ -1099,6 +1127,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.NoneRecord.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmUnitSet.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmBlocks.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmNewKey.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmUses.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmBase.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmNames.pas"/>
@@ -1114,6 +1143,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Check.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Migrate.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ChangeSet.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.ColumnChanges.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.SchemaFacts.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Locate.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.FbSchemaRead.pas"/>
@@ -1172,6 +1202,7 @@
         <DCCReference Include="DRagLint.CLI.RuleScope.pas"/>
         <DCCReference Include="..\preprocess\DRagLint.Preprocess.pas"/>
         <DCCReference Include="..\preprocess\DRagLint.Preprocess.Tolerance.pas"/>
+        <DCCReference Include="..\project\DRagLint.Project.LegacyOptions.pas"/>
         <DCCReference Include="..\preprocess\DRagLint.Preprocess.Profile.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Deps.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RCallTree.pas"/>
@@ -1211,6 +1242,7 @@
         <DCCReference Include="DRagLint.CLI.CycleNamesakes.pas"/>
         <DCCReference Include="DRagLint.CLI.CycleOwners.pas"/>
         <DCCReference Include="DRagLint.CLI.StartWatch.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.EngineDlls.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.CmdArgs.pas"/>
         <DCCReference Include="DRagLint.CLI.UnitContext.pas"/>
         <DCCReference Include="DRagLint.CLI.OldPrograms.pas"/>
@@ -1262,6 +1294,8 @@
         <DCCReference Include="DRagLint.CLI.IndexRun.pas"/>
         <DCCReference Include="DRagLint.CLI.LintJobs.pas"/>
         <DCCReference Include="DRagLint.CLI.FixWrite.pas"/>
+        <DCCReference Include="DRagLint.CLI.LooseFix.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.CodeTokens.pas"/>
         <DCCReference Include="DRagLint.CLI.WriteFlags.pas"/>
         <DCCReference Include="DRagLint.CLI.LintRun.pas"/>
         <DCCReference Include="DRagLint.CLI.UsesVerbs.pas"/>

@@ -115,7 +115,7 @@ begin
       if L.Contains('overwrite-before-read') then
       begin
         Inc(ObrLines);
-        Obr:= Obr + L + #10;
+        Obr:= Obr + L.ToLower + #10; { the message spells a name as the source does }
         if L.Contains('TransferNoBranch') then
           Inc(NoBranchHits);
       end;

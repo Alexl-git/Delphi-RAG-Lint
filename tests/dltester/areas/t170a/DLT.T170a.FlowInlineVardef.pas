@@ -70,7 +70,7 @@ function AnyHit(const pHits: TArray<string>; const pText: string): Boolean;
 begin
   Result:= False;
   for var H: string in pHits do
-    if H.Contains(pText) then
+    if H.ToLower.Contains(pText) then
       Exit(True);
 end;
 

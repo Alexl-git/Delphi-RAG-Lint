@@ -62,7 +62,7 @@ end;
 /// <returns>The unit text after the pass.</returns>
 function FixPass(const pPath, pWork: string; const pRule: string = 'index-loop-to-for-in'): string;
 begin
-  TDLEngine.Run(['lint', '--in', pPath, '--fix', '--fix-rule', pRule, '--apply', '--no-backup'], pWork);
+  TDLEngine.Run(['lint', '--in', pPath, '--fix', '--fix-rule', pRule, '--apply', '--no-compile-gate', '--no-backup'], pWork);
   Result:= TFile.ReadAllText(pPath);
 end;
 

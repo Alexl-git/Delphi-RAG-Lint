@@ -125,7 +125,7 @@ begin
     var N: Integer:= Rows0.CountOf(Id);
     Assert.IsTrue(N >= 1, pCase + ': ''' + Id + ''' fires (positive control, got ' + IntToStr(N) + ')');
     var Before: TArray<Byte>:= TFix.Bytes(Copy);
-    var Txt: string:= TDLEngine.Run(TFix.Args(['lint', '--file', Copy, '--fix', '--fix-rule', Id, '--apply', '--no-backup'],
+    var Txt: string:= TDLEngine.Run(TFix.Args(['lint', '--file', Copy, '--fix', '--fix-rule', Id, '--apply', '--no-compile-gate', '--no-backup'],
       Extra), Work).Both;
     var After: TArray<Byte>:= TFix.Bytes(Copy);
     Assert.IsTrue((Length(Before) = Length(After)) and CompareMem(@Before[0], @After[0], Length(Before)),

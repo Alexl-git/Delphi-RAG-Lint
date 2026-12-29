@@ -1,2 +1,5 @@
-# direct lint of a .dfm does not run the v151 form-file checks (they run from the sibling .pas); see dfm-master-without-fields.expected
-none
+# lint of the form file reports what the rules of its unit find in it (2.12); the same lines as dfm-master-without-fields.expected
+dfm-master-without-fields 5
+!dfm-master-without-fields 8
+!dfm-master-without-fields 12
+!dfm-master-without-fields 17

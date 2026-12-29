@@ -424,9 +424,20 @@ end;
 procedure THygSkipVisibleTests.ChildThatNeverStartedSaysWhy;
 const
   HINT = 'failed to start (0xC0000';
+  NEEDED: AnsiString = 'kernel32.dll';
 begin
   var Bare: string:= TPath.Combine(TDLTemp.NewTestDir('HygStart', 'bare'), 'drag-lint.exe');
-  TFile.Copy(TDLPaths.EngineExe, Bare);
+  { Since 2.12 the engine starts without its own DLLs and says so itself (exit 10): the copy asks for a DLL of Windows that does not exist. }
+  var Image: TBytes:= TFile.ReadAllBytes(TDLPaths.EngineExe);
+  var Renamed: Integer:= 0;
+  for var I: Integer:= 0 to High(Image) - Length(NEEDED) do
+    if (Image[I] = Ord('k')) and CompareMem(@Image[I], PAnsiChar(NEEDED), Length(NEEDED)) then
+    begin
+      Image[I]:= Ord('q');
+      Inc(Renamed);
+    end;
+  Assert.IsTrue(Renamed > 0, 'the engine imports kernel32.dll');
+  TFile.WriteAllBytes(Bare, Image);
   var OldMode: UINT:= SetErrorMode(SEM_FAILCRITICALERRORS);  // inherited: the loader reports instead of opening a message box
   var R: TDLProcResult;
   try

@@ -1339,6 +1339,23 @@ begin
     Writeln(Format('describe-in-remarks: wrote the AI lines for %s in %s%s', [AArgs.QName, Path, IfThen(AArgs.NoBackup, '', ' (.bak written)')]));
 end;
 
+{ --unit takes a unit name as well as a path. Everything below works on a path, so the name becomes one here, once. A name the
+  index cannot place is said, not answered with '0 public decl(s)'. False = refused, the message is out. }
+function UnitNameToPath(var pArgs: TArgs): Boolean;
+begin
+  if not FileExists(pArgs.DbPath) then
+  begin
+    Writeln(ErrOutput, Format('document: %s is no file, and there is no index to look the name up in: %s', [pArgs.DocUnit, pArgs.DbPath]));
+    Exit(False);
+  end;
+  var Store: ISymbolStore:= OpenReadOnlyStore(pArgs.DbPath, Result);
+  if not Result then Exit;
+  var Target: TWriteTarget:= ResolveWriteTarget(Store, pArgs.DocUnit);
+  Result:= Target.Error = '';
+  if Result then pArgs.DocUnit:= Target.Path
+  else Writeln(ErrOutput, 'document: ' + Target.Error);
+end;
+
 function DoDocument(const AArgs: TArgs): Integer;
 var
   Store  : ISymbolStore                         ;
@@ -1347,6 +1364,12 @@ var
   O      : TJSONObject                          ;
   Applied: Boolean                              ;
 begin
+  if (AArgs.DocUnit <> '') and (ExtractFilePath(AArgs.DocUnit.Replace('/', '\')) = '') and not FileExists(AArgs.DocUnit) then
+  begin
+    var Named: TArgs:= AArgs;
+    if not UnitNameToPath(Named) then Exit(2);
+    Exit(DoDocument(Named)); { the path holds a folder, so this happens once }
+  end;
   if AArgs.DocCheckExamples then Exit(DoCheckExamples(AArgs, IfdefProjectFile(AArgs, AArgs.DbPath)));
   Result:= CheckDocStripStubsConflict(AArgs);
   if Result <> 0 then Exit;

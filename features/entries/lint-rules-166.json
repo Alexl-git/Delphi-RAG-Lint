@@ -8,7 +8,7 @@
   "summary": "Seventeen rules new in 1.66: eight research rules (OFF), the R4 rule reserve (DI, labels, RSA keys, IVs, cookies) and variant-record-punning (OFF)",
   "intro": "Read this when a 1.66 lint run shows a rule id you have not seen, or to switch on one of the OFF research rules: each rule with its category, severity, default, CWE and what it reports.",
   "help": {
-    "what": "`drag-lint rules --json` lists the rules new in 1.66 (seventeen of them): eight research rules that are OFF (hardcoded-crypto-key, regex-redos-literal, double-checked-locking, stream-position-not-reset, task-captures-modified-local, oncalcfields-sets-datafield, onchange-assigns-own-control and raise-in-except-without-inner, ON since 1.67), the rule reserve (dependency injection, labels, RSA key size, initialisation vectors, cookies) and variant-record-punning (OFF).",
+    "what": "`drag-lint rules --json` lists the rules new in 1.66 (seventeen of them): eight research rules that are OFF (hardcoded-crypto-key, regex-redos-literal, double-checked-locking, stream-position-not-reset, task-captures-modified-local, oncalcfields-sets-datafield, onchange-assigns-own-control and raise-in-except-without-inner, ON since 1.67), the rule reserve (dependency injection, labels, RSA key size, initialisation vectors, cookies) and variant-record-punning (OFF). Since 2.12 `--fix` turns `if not C then A else B` (negated-condition-with-else) into `if C then B else A`, comments included, where C is a Boolean.",
     "when": "Read it when a 1.66 lint run shows a rule id you have not seen, or to switch on one of the OFF research rules.",
     "example": "```text\ndrag-lint lint FxRx.pas --rule regex-redos-literal\nFxRx.pas  [warning] regex-redos-literal: The regular expression (a+)+$ repeats a repeated group (or a group ...\n1 finding(s)\n```\n\nRun on a 9-line scratch unit holding TRegEx.IsMatch(S, '(a+)+$') (message cut). The rule is OFF by default; naming it in --rule opts it in for the run.",
     "flags": "--rule `<id>` runs only that rule (naming an OFF-by-default rule opts it in; --rule help lists the ids) and --disable id1,id2 turns rules off; --rules-dir `<dir>` reads another rules folder; --library-db `<lib.sqlite>` gives the platform library; --profile `<name>` and --target-compiler `<ver|auto>` pick a profile and a Delphi version; --json and --labels shape the output; --no-preprocess skips conditional compilation."
@@ -907,9 +907,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-23",
+    "date": "2026-12-28",
     "by": "ENGINE",
-    "build": "2.4.0",
-    "surfaceHash": "3935a626e945fac117fa3ae654a2c8bdb0da0d48fcc73a2738ebecdc9a0d80a0"
+    "build": "2.11.0",
+    "surfaceHash": "542e45413caced60dcbda4f6e916bb3e25b2bb9d859dfaeb2cee692774f5b4c3"
   }
 }

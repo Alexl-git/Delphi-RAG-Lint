@@ -37,9 +37,11 @@ unit PipeMod.FakeDriver;
   open): fail_at_batch, die_at_batch, stall_at_batch, garbage_at_batch (read side: before that R frame; write side:
   before that commit -- garbage is read side only), ack_lost_at_batch (after the commit, no ack, the module dies),
   slow_ms (per row), protocol ("old" = protocol 0, "future" = protocol 2), module_version (a hello override),
+  hello_ms (waits that long before the hello reply, as a program that starts slowly),
   stdout_noise (bytes that are not a frame before the hello reply), leak_password (writes the password to the
   process stderr, bypassing the skeleton's scrubber -- the C-CRED positive control), reject_row_at (the Nth row of a
-  write session, 0-based, raises E_ROW).
+  write session, 0-based, raises E_ROW). A read of ALLTYPES only: fail_row_at (the Nth row, 1-based, raises E_ROW),
+  crash_row_at (the same with an error that is no module error), fail_end_read (E_ROW when the read is closed).
   Revision 2 switches: no_field_meta (pre-open: field-meta left out of the caps, the interface kept -- the C-HELLO
   control), finish_cap (pre-open: lists finish), meta_drop_column (a FIELDMETA column name left out), meta_garbage_at_column
   (the label of that 0-based FIELDMETA column becomes 'garbage' -- the C-META control), finish_corrupt (finish writes
@@ -364,6 +366,7 @@ var
   VProtocol: string;
   VVersion: string;
 begin
+  Sleep(Switch('hello_ms', 0));
   VProtocol := SwitchText('protocol');
   if (VProtocol = 'old') or (VProtocol = 'future') then
   begin
@@ -929,6 +932,13 @@ begin
   if FReadRow >= FReadLast then
     Exit(False);
   Inc(FReadRow);
+  if FReadTable = T_ALLTYPES then
+  begin
+    if Switch('fail_row_at', 0) = FReadRow then
+      raise EPipeModError.CreateCode(E_ROW, 'fail_row_at');
+    if Switch('crash_row_at', 0) = FReadRow then
+      raise EInvalidOpException.Create('crash_row_at');
+  end;
   SetLength(pRow, Length(FReadColumns));
   for var i := 0 to High(FReadColumns) do
     pRow[i] := FixtureValue(FReadTable, FReadColumns[i], FReadRow);
@@ -940,6 +950,11 @@ begin
   FReadStore := nil;
   FReadBatchRows := nil;
   FreeAndNil(FReadDecoder);
+  if (FReadTable = T_ALLTYPES) and PmBool(FFaults, 'fail_end_read', False) then
+  begin
+    FReadTable := '';
+    raise EPipeModError.CreateCode(E_ROW, 'fail_end_read');
+  end;
 end;
 
 procedure TFakeDriver.BeginWrite(const pRequest: TPipeModWrite);

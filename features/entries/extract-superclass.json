@@ -19,7 +19,7 @@
       "type": "cli",
       "verb": "extract-superclass",
       "example": "drag-lint extract-superclass --class <unit.TFoo> --name TFooBase --members A,B --plan --db <db>",
-      "usage": "drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]",
+      "usage": "drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--json|--format json]",
       "flags": [
         {
           "name": "--class",
@@ -85,6 +85,10 @@
           "name": "--build-timeout",
           "arg": "<s>",
           "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+        },
+        {
+          "name": "--build-in-project",
+          "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
         },
         {
           "name": "--json",

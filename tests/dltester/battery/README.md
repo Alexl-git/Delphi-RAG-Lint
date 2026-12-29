@@ -7,6 +7,7 @@ and what a runner leaves running dies when it ends (reported as `left N process(
 |---|---|
 | (none) | the battery: the tester's shards plus every `run_*.ps1` under `tests\` |
 | `run` | the tester alone: `--include <category>`, `--run <name>`, or every category |
+| `stop` | ends the runs of this checkout with their testers, engines and compilers; `--list` names all runs, `--pid N` means one |
 | `build` | builds `DLTester1.exe` and stages the engine files beside it |
 | `prepare` | builds the helper programs and indexes the tests need |
 | `tiers` | regenerates `tests\battery-tiers.tsv` (`--add-missing` for a new runner) |
@@ -14,7 +15,7 @@ and what a runner leaves running dies when it ends (reported as `left N process(
 | `unit-lists [--apply]` | lists the repository units a program uses and does not name (guard `v280testprojects`); `--apply` writes the entries |
 | `--harvest-labels`, `--match-parity` | parity tooling, see below |
 
-`DLBattery.exe --help` lists the options. Exit codes: 0 green, 1 red, 2 refused, 5 a given name (test, category, area, runner) matches nothing (also one wrong name among good ones; nothing or only the good ones ran), 77 everything was skipped (nothing was checked).
+`DLBattery.exe --help` lists the options. Exit codes: 0 green, 1 red, 2 refused, 4 stopped, 5 a given name (test, category, area, runner) matches nothing (also one wrong name among good ones; nothing or only the good ones ran), 77 everything was skipped (nothing was checked).
 
 ## From a fresh clone
 
@@ -29,6 +30,25 @@ tests\dltester\battery\Win64\Debug\DLBattery.exe run --include selftest
 With `DL_BUILD_GATE=<script.ps1>` every compile of the driver and of `build` goes through that script (`-Exe -Arguments -Dir`), for a machine where only
 one compiler may run at a time; a script that is not there is exit 2, never a compile beside the gate. A running `DLBattery.exe` cannot be
 rebuilt; start the exe itself while another battery of the same tree is running.
+
+## Stop a run
+
+`tests\battery.bat stop` ends every run of this checkout, never one of another checkout; `--pid N` ends one run of whatever checkout, `--list` shows them.
+Nothing more is started, each tester gets 20 seconds (`--grace-sec N`) to end its test and to clean up, then its job is ended: tester, engines and
+compilers together. The folders of the run and of its testers are deleted, also the log folder below TEMP that nobody named with `--log-dir`. The stop
+returns 0 when nothing is left and names what is left otherwise; the stopped run ends with exit code 4. A run that was started by a driver from before
+2.12 cannot be stopped this way.
+
+## A red test
+
+```
+[FAIL] TFoo.Bar  expected: 388 | got: 368 | with a menu | tests\dltester\areas\foo\DLT.Foo.pas:229
+       Failure: Expected [388] but got [368] with a menu
+```
+
+The first line has the test, what was expected, what came, what the test adds and the line of the test; long values are cut there and complete below. At
+the end all red tests stand once more under `=== RED: n ===`, and a file holds them alone with their full text: `reds.txt` in the log folder of a battery,
+`reds-<time>-<pid>.txt` below TEMP after a red `run`, or the file of `--reds-file`.
 
 ## Rules it keeps
 

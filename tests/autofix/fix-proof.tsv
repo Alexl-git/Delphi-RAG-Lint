@@ -9,6 +9,7 @@ dfm-password-edit-unmasked	d2b1\DLT.D2b1.DfmPasswordEditUnmasked.pas
 doc-drift	d2b3\DLT.D2b3.DriftStaleCalleeSkipped.pas
 doc-engine-refresh	d2b3\DLT.D2b3.FactLineLengthGuard.pas
 exception-create-format	v210rulemod\DLT.V210rulemod.ExceptionFormat.pas
+explicit-default-property-reference	v312stylefix\DLT.V312stylefix.Fixes.pas
 extract-constant	t3s7\DLT.T3s7.V152XconstFix.pas
 field-name-prefix	t2g1\DLT.T2g1.NamingPrefixAutofix.pas
 format-string-not-formatted	fix\DLT.Fix.V151WidScmFixers.pas
@@ -22,6 +23,7 @@ magic-literal	t3s7\DLT.T3s7.V152XconstFix.pas
 manual-min-max	v210rulemod\DLT.V210rulemod.ManualMinMax.pas
 method-pascalcase	t3s4\DLT.T3s4.RenameOtherPaths.pas
 missing-doc	fix\DLT.Fix.MissingDocFix.pas
+negated-condition-with-else	v312stylefix\DLT.V312stylefix.Fixes.pas
 param-name-prefix	t2g1\DLT.T2g1.NamingPrefixAutofix.pas
 parameter-type-too-wide	t210c18\DLT.T210c18.V152Ptw.pas
 raise-bare-exception	t4fs1\DLT.T4fs1.ExceptionUnitWriter.pas

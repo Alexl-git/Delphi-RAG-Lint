@@ -22,6 +22,20 @@
       "usage": "drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]",
       "flags": [
         {
+          "name": "--force32",
+          "summary": "check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit."
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "summary": "the same as --json."
+        },
+        {
+          "name": "--size-guard-mb",
+          "arg": "<N>",
+          "summary": "the size in MB from which that warning comes."
+        },
+        {
           "name": "--calls-only",
           "summary": "list calls only: leave out sites that only take the routine's address (also .dfm event and component bindings, and [callback] rows under --resolved)."
         },

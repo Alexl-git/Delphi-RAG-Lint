@@ -21,6 +21,7 @@ Lint.DfmLoad | TDfmClasses.Candidates | 1 | harmless -- asked only when no used 
 Lint.DfmLoad | ValueOf | 1 | harmless -- InSight takes the constants of the own class, the own unit, the used units; all of the name only when none of these has one and every used unit is indexed
 Lint.DfmLoad | Verdict | 1 | limit -- the form reader takes the class that was registered at run time, in any unit; two classes of one name leave the answer open
 Lint.FixProof | TProof.Subscripts | 1 | harmless -- all declarations of the name must agree, else no fix
+V312.StyleProof | PointerNamed | 1 | harmless -- all pointer types of the name must agree, else no fix
 Lint.FixScope | IsRtlName | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
 Lint.FixScope | HelperMayHaveFree | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
 Lint.FixTier | TFixNets.NamedByCounterpart | 1 | harmless -- any declaration of the name in the partner project keeps the finding from being removed
@@ -103,3 +104,4 @@ V311.CaptionRules | TCaptionRules.StringsOf | 1 | harmless -- takes only rows of
 V311.LayoutRules | TLayoutRules.IsOpened | 1 | harmless -- a count of the classes of that name: with a stranger only a call in the folder of the form counts, so it can only withhold a finding
 Diagnostics.FlowChecks | EveryMethodSets | 1 | limit -- asked when the type of the receiver is unknown: every routine of the name must set the parameter; a stranger can take that answer back, and when only strangers have the name the rule stays silent
 Diagnostics.ModernizeChecks | ElementIsStaticArray | 1 | limit -- asked when the file does not declare the element type; a stranger of that name that is a static array keeps the rule silent, it never makes a finding
+V312.ActsWhenLoaded | TLoadedComponents.FindClass | 1 | limit -- a class of a unit the form's unit uses goes first; when none is there the first class with ancestors answers, a stranger can keep dfm-component-unused silent or let it speak

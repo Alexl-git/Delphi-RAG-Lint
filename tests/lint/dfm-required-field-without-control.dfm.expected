@@ -1,2 +1,6 @@
-# direct lint of a .dfm does not run the v151 form-file checks (they run from the sibling .pas); see dfm-required-field-without-control.expected
-none
+# lint of the form file reports what the rules of its unit find in it (2.12); the same lines as dfm-required-field-without-control.expected
+dfm-required-field-without-control 14
+dfm-required-field-without-control 19
+!dfm-required-field-without-control 9
+!dfm-required-field-without-control 24
+!dfm-required-field-without-control 29

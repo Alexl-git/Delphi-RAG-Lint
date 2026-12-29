@@ -1,0 +1,72 @@
+program OldNumber;
+
+{ NextID of a server unit written up to 2.11, called on its own, in an open transaction and from Save.
+  OldNumber.exe <fbclient.dll> <database file> <numbers.sql>. The exit code is 0 in either case: the test reads the text. }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, uMicStreamTypes, uMicThreadStorage, uMicNextNumber,
+  iUSUAL_SEQ, uUSUAL_SEQ, uUSUAL_SEQ_SERVER;
+
+var
+  Connection: TFDConnection;
+  LogRef: IABZLoggingSys;
+  Storage: IThreadStorage;
+  Failures: Integer;
+
+procedure Expect(pHolds: Boolean; const pWhat: string);
+begin
+  if pHolds then
+    Exit;
+  Inc(Failures);
+  Writeln('FAILED ', pWhat);
+end;
+
+procedure OpenDatabase;
+begin
+  var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+  Link.VendorLib:= ParamStr(1);
+  Connection:= TFDConnection.Create(nil);
+  Connection.LoginPrompt:= False;
+  Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+    'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=Create';
+  Connection.Open;
+  for var Statement: string in TFile.ReadAllText(ParamStr(3)).Split([';']) do
+    if Statement.Trim <> '' then
+      Connection.ExecSQL(Statement);
+  Storage:= TMicThreadStorage.Create(Connection);
+  LogRef:= TLastErrorLog.Create;
+end;
+procedure Check;
+begin
+  var Service: IDataService<ImcUSUAL_SEQ>:= TDataService_USUAL_SEQ_SERVER.Create(Storage, LogRef);
+  Expect(Service.NextID = 700, 'the first number');
+  Expect(Service.NextID = 701, 'the second one, none is left out');
+  Expect(not Storage.Transaction.Active, 'the transaction is closed again');
+  Storage.Transaction.StartTransaction;
+  Expect(Service.NextID = 702, 'in an open transaction');
+  Expect(Storage.Transaction.Active, 'which stays open');
+  Storage.Transaction.Rollback;
+  Expect(Service.NextID = 703, 'a rollback takes no number back');
+  var Row: ImcUSUAL_SEQ:= TmcUSUAL_SEQ.Create(nil);
+  Row.NAME:= 'new';
+  Expect(Service.Save(Row) and (Row.ID = 704), 'Save of a new row');
+  Expect(Connection.ExecSQLScalar('SELECT ID FROM USUAL_SEQ WHERE NAME = ''new''') = 704, 'the row');
+  Expect(Service.Save(Row) and (Row.ID = 704), 'a repeated Save keeps the number');
+  Expect(Connection.ExecSQLScalar('SELECT COUNT(*) FROM USUAL_SEQ') = 1, 'and makes no second row');
+end;
+
+begin
+  try
+    OpenDatabase;
+    Check;
+    Storage:= nil;
+  except
+    on E: Exception do
+      Expect(False, E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(if Failures > 0 then 'NOT OK' else 'ALL OK');
+end.

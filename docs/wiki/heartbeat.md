@@ -41,6 +41,11 @@ engine stager enumerate `drag-lint-ctl-*`, so their behaviour is unchanged.
 * `LspClient.IsStuck`: samples the beat every 2 s; once one answered, the CPU
   mark is ignored. A beat that stops answering is frozen. The stuck limit is
   unchanged (180 s).
+* Hung or starved (2.12): before an engine without progress is stopped, its threads are looked at. One of them wants a
+  processor and the engine hardly got any: other programs use it, so the engine goes on and the status bar says
+  `the engine waits for the processor: other programs use it`. No thread wants one, or it had a lot and still told nothing
+  new: it is stopped, and the message says which (`hung: none of its threads asks for the processor (0.0 s used)`). When the
+  IDE itself waits for the answer, a starved engine gets four times the limit, no more.
 * The status bar shows the last beat, e.g. `index parse 120/400`.
 
 ## Reading it from outside (1.42)
@@ -51,7 +56,9 @@ nothing and changes nothing. Compare two readings: the seq and N are the progres
 
 The stage's own `still running` line carries the same counter and a rate:
 `stage: calls -- still running, 12m00s elapsed, resolve calls 512000 of 1100203, 710/s`. A stage with no
-counter prints the time only.
+counter prints the time only. While the run waits for the write lock of the index the line says that too (2.12):
+`stage: dispatch -- still running, 2m00s elapsed, waiting 118 s for the write lock (held by pid 4711)`, or
+`(no engine names itself as the holder)` when no other engine answers for this database.
 
 ## Slow or stuck? (1.42)
 
@@ -89,8 +96,10 @@ locked") once no holder's seq has moved for the writer timeout (120 s, or
 `DRAGLINT_BUSY_TIMEOUT_MS`). A holder with no heartbeat (an older engine, a
 verb without a beat pipe, a non-drag-lint writer) therefore keeps the fixed
 120 s. After 5 s of a wait that saw progress, the waiter prints one NOTE to stderr.
-The waiter does not advance its own beat while it waits. Guard:
-DLTester area `ps2604b` (`DLT.Ps2604b.BusyBeat`).
+An engine that stands still may take the question and never answer it: since 2.12 the waiter gives each one a second and goes
+on. Before, one such engine held every waiter for as long as it lived, with no message.
+The waiter does not advance its own beat while it waits. Guards:
+DLTester areas `ps2604b` (`DLT.Ps2604b.BusyBeat`) and `v312tails` (`DLT.V312tails.LockWait`).
 
 ## Verified by
 

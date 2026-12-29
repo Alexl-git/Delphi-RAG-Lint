@@ -73,6 +73,7 @@ uses
   DRagLint.Core.EurekaLogStarted in '..\core\DRagLint.Core.EurekaLogStarted.pas', { directly behind it }
   {$ENDIF DL_EUREKALOG}
   System.SysUtils,
+  DRagLint.Core.EngineDlls in '..\core\DRagLint.Core.EngineDlls.pas', { before every unit that could load a DLL: no box of Windows }
   TreeSitter in '..\..\third_party\delphi-tree-sitter\TreeSitter.pas',
   TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
   TreeSitter.Query in '..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas',
@@ -373,6 +374,9 @@ uses
   DRagLint.V220.TypedFacts in '..\lint\v220\DRagLint.V220.TypedFacts.pas',
   DRagLint.V210.Modern in '..\lint\v210\DRagLint.V210.Modern.pas',
   DRagLint.Fix.V210.Modern in '..\lint\fixers\DRagLint.Fix.V210.Modern.pas',
+  DRagLint.V312.SwapBranches in '..\lint\v312\DRagLint.V312.SwapBranches.pas',
+  DRagLint.V312.StyleProof in '..\lint\v312\DRagLint.V312.StyleProof.pas',
+  DRagLint.Fix.V312.Style in '..\lint\fixers\DRagLint.Fix.V312.Style.pas',
   DRagLint.V210.RecordFacts in '..\lint\v210\DRagLint.V210.RecordFacts.pas',
   DRagLint.V210.BooleanEval in '..\lint\v210\DRagLint.V210.BooleanEval.pas',
   DRagLint.V210.ExceptionFlow in '..\lint\v210\DRagLint.V210.ExceptionFlow.pas',
@@ -487,6 +491,7 @@ uses
   DRagLint.Index.RepoCopy in '..\index\DRagLint.Index.RepoCopy.pas',
   DRagLint.Index.CallSites in '..\index\DRagLint.Index.CallSites.pas',
   DRagLint.Index.AncestorScope in '..\index\DRagLint.Index.AncestorScope.pas',
+  DRagLint.Index.OverloadChoice in '..\index\DRagLint.Index.OverloadChoice.pas',
   DRagLint.Index.AnonScopes in '..\index\DRagLint.Index.AnonScopes.pas',
   DRagLint.Index.LspEdges in '..\index\DRagLint.Index.LspEdges.pas',
   DRagLint.CLI.EdgeMode in 'DRagLint.CLI.EdgeMode.pas',
@@ -674,6 +679,10 @@ uses
   DRagLint.Report.FontCode in '..\report\DRagLint.Report.FontCode.pas',
   DRagLint.Report.FontsHtml in '..\report\DRagLint.Report.FontsHtml.pas',
   DRagLint.Report.FontsInstalled in '..\report\DRagLint.Report.FontsInstalled.pas',
+  DRagLint.Report.FontSizeTable in '..\report\DRagLint.Report.FontSizeTable.pas',
+  DRagLint.Report.FontMeter in '..\report\DRagLint.Report.FontMeter.pas',
+  DRagLint.Report.FontPicture in '..\report\DRagLint.Report.FontPicture.pas',
+  DRagLint.Report.FontSizesUsed in '..\report\DRagLint.Report.FontSizesUsed.pas',
   DRagLint.Report.FontList in '..\report\DRagLint.Report.FontList.pas',
   DRagLint.Report.FontOrigin in '..\report\DRagLint.Report.FontOrigin.pas',
   DRagLint.Report.FontFile in '..\report\DRagLint.Report.FontFile.pas',
@@ -682,6 +691,7 @@ uses
   DRagLint.Report.FormCheckName in '..\report\DRagLint.Report.FormCheckName.pas',
   DRagLint.Report.FormCheck in '..\report\DRagLint.Report.FormCheck.pas',
   DRagLint.Report.FormCheckHtml in '..\report\DRagLint.Report.FormCheckHtml.pas',
+  DRagLint.Report.FormImages in '..\report\DRagLint.Report.FormImages.pas',
   DRagLint.Report.FormPicture in '..\report\DRagLint.Report.FormPicture.pas',
   DRagLint.Refactor.FormRealign in '..\refactor\DRagLint.Refactor.FormRealign.pas',
   DRagLint.Refactor.FormRealignProject in '..\refactor\DRagLint.Refactor.FormRealignProject.pas',
@@ -690,6 +700,9 @@ uses
   DRagLint.CLI.FormRealign in 'DRagLint.CLI.FormRealign.pas',
   DRagLint.CLI.FormProject in 'DRagLint.CLI.FormProject.pas',
   DRagLint.CLI.FormColours in 'DRagLint.CLI.FormColours.pas',
+  DRagLint.CLI.FormatMethod in 'DRagLint.CLI.FormatMethod.pas',
+  DRagLint.CLI.UndoChange in 'DRagLint.CLI.UndoChange.pas',
+  DRagLint.Refactor.LastChange in '..\refactor\DRagLint.Refactor.LastChange.pas',
   DRagLint.Refactor.FormProof in '..\refactor\DRagLint.Refactor.FormProof.pas',
   DRagLint.Refactor.UndoJournal in '..\refactor\DRagLint.Refactor.UndoJournal.pas',
   DRagLint.Refactor.ColourRepair in '..\refactor\DRagLint.Refactor.ColourRepair.pas',
@@ -699,6 +712,7 @@ uses
   DRagLint.Visual.Model in '..\visual\DRagLint.Visual.Model.pas',
   DRagLint.Visual.Text in '..\visual\DRagLint.Visual.Text.pas',
   DRagLint.Visual.TextPlace in '..\visual\DRagLint.Visual.TextPlace.pas',
+  DRagLint.Visual.MissingFonts in '..\visual\DRagLint.Visual.MissingFonts.pas',
   DRagLint.Visual.StandardClasses in '..\visual\DRagLint.Visual.StandardClasses.pas',
   DRagLint.Visual.FieldText in '..\visual\DRagLint.Visual.FieldText.pas',
   DRagLint.Visual.WindowSize in '..\visual\DRagLint.Visual.WindowSize.pas',
@@ -717,11 +731,14 @@ uses
   DRagLint.V311.ControlRules in '..\lint\v311\DRagLint.V311.ControlRules.pas',
   DRagLint.V311.UiRules in '..\lint\v311\DRagLint.V311.UiRules.pas',
   DRagLint.V311.StyleRule in '..\lint\v311\DRagLint.V311.StyleRule.pas',
+  DRagLint.V312.ShownByCode in '..\lint\v312\DRagLint.V312.ShownByCode.pas',
   DRagLint.V311.MessageText in '..\lint\v311\DRagLint.V311.MessageText.pas',
   DRagLint.V311.MessageRules in '..\lint\v311\DRagLint.V311.MessageRules.pas',
   DRagLint.V311.CaptionRules in '..\lint\v311\DRagLint.V311.CaptionRules.pas',
   DRagLint.V311.LayoutRules in '..\lint\v311\DRagLint.V311.LayoutRules.pas',
   DRagLint.V311.UiRulesB in '..\lint\v311\DRagLint.V311.UiRulesB.pas',
+  DRagLint.V312.LoadedFonts in '..\lint\v312\DRagLint.V312.LoadedFonts.pas',
+  DRagLint.V312.FontSizeRules in '..\lint\v312\DRagLint.V312.FontSizeRules.pas',
   DRagLint.V311.WordingRules in '..\lint\v311\DRagLint.V311.WordingRules.pas',
   DRagLint.V311.ControlUse in '..\lint\v311\DRagLint.V311.ControlUse.pas',
   DRagLint.V311.FormFaults in '..\lint\v311\DRagLint.V311.FormFaults.pas',
@@ -795,6 +812,7 @@ uses
   DRagLint.FieldRepo.NoneRecord in '..\sql\DRagLint.FieldRepo.NoneRecord.pas',
   DRagLint.FieldRepo.OrmUnitSet in '..\sql\DRagLint.FieldRepo.OrmUnitSet.pas',
   DRagLint.FieldRepo.OrmBlocks in '..\sql\DRagLint.FieldRepo.OrmBlocks.pas',
+  DRagLint.FieldRepo.OrmNewKey in '..\sql\DRagLint.FieldRepo.OrmNewKey.pas',
   DRagLint.FieldRepo.OrmUses in '..\sql\DRagLint.FieldRepo.OrmUses.pas',
   DRagLint.FieldRepo.OrmBase in '..\sql\DRagLint.FieldRepo.OrmBase.pas',
   DRagLint.FieldRepo.OrmNames in '..\sql\DRagLint.FieldRepo.OrmNames.pas',
@@ -810,6 +828,7 @@ uses
   DRagLint.FieldRepo.Check in '..\sql\DRagLint.FieldRepo.Check.pas',
   DRagLint.FieldRepo.Migrate in '..\sql\DRagLint.FieldRepo.Migrate.pas',
   DRagLint.FieldRepo.ChangeSet in '..\sql\DRagLint.FieldRepo.ChangeSet.pas',
+  DRagLint.FieldRepo.ColumnChanges in '..\sql\DRagLint.FieldRepo.ColumnChanges.pas',
   DRagLint.FieldRepo.SchemaFacts in '..\sql\DRagLint.FieldRepo.SchemaFacts.pas',
   DRagLint.FieldRepo.Locate in '..\sql\DRagLint.FieldRepo.Locate.pas',
   DRagLint.FieldRepo.FbSchemaRead in '..\sql\DRagLint.FieldRepo.FbSchemaRead.pas',
@@ -887,11 +906,14 @@ uses
   DRagLint.Hover.Returns in 'DRagLint.Hover.Returns.pas',
   DRagLint.Context.Bundler in '..\context\DRagLint.Context.Bundler.pas',
   DRagLint.Resolver.TypeAt in '..\resolver\DRagLint.Resolver.TypeAt.pas',
+  DRagLint.Refactor.UnitGap in '..\refactor\DRagLint.Refactor.UnitGap.pas',
+  DRagLint.Refactor.LocalScope in '..\refactor\DRagLint.Refactor.LocalScope.pas',
   DRagLint.Refactor.DocParamName in '..\refactor\DRagLint.Refactor.DocParamName.pas',
   DRagLint.Refactor.Rename in '..\refactor\DRagLint.Refactor.Rename.pas',
   DRagLint.Refactor.RenameProof in '..\refactor\DRagLint.Refactor.RenameProof.pas',
   DRagLint.Refactor.TextEdit in '..\refactor\DRagLint.Refactor.TextEdit.pas',
   DRagLint.Refactor.CompileGate in '..\refactor\DRagLint.Refactor.CompileGate.pas',
+  DRagLint.Refactor.BuildOutputs in '..\refactor\DRagLint.Refactor.BuildOutputs.pas',
   DRagLint.Refactor.UnitDirectives in '..\refactor\DRagLint.Refactor.UnitDirectives.pas',
   DRagLint.Refactor.RedundantCast in '..\refactor\DRagLint.Refactor.RedundantCast.pas',
   DRagLint.Refactor.NarrowParam in '..\refactor\DRagLint.Refactor.NarrowParam.pas',
@@ -907,6 +929,7 @@ uses
   DRagLint.Refactor.DeadCode in '..\refactor\DRagLint.Refactor.DeadCode.pas',
   DRagLint.Refactor.TestStub in '..\refactor\DRagLint.Refactor.TestStub.pas',
   DRagLint.Format.Yadf in '..\refactor\DRagLint.Format.Yadf.pas',
+  DRagLint.Format.Method in '..\refactor\DRagLint.Format.Method.pas',
   DRagLint.Diagnostics.CompileCheck in '..\diagnostics\DRagLint.Diagnostics.CompileCheck.pas',
   DRagLint.Diagnostics.AstChecks in '..\diagnostics\DRagLint.Diagnostics.AstChecks.pas',
   DRagLint.Diagnostics.NamingChecks in '..\diagnostics\DRagLint.Diagnostics.NamingChecks.pas',
@@ -951,6 +974,7 @@ uses
   DRagLint.Index.Glob in '..\index\DRagLint.Index.Glob.pas',
   DRagLint.Index.IgnoreFiles in '..\index\DRagLint.Index.IgnoreFiles.pas',
   DRagLint.Index.Closure in '..\index\DRagLint.Index.Closure.pas',
+  DRagLint.Index.ListedUnits in '..\index\DRagLint.Index.ListedUnits.pas',
   DRagLint.Index.IncludeUses in '..\index\DRagLint.Index.IncludeUses.pas',
   DRagLint.Index.NonUnit in '..\index\DRagLint.Index.NonUnit.pas',
   DRagLint.Index.UsesRecoverWrite in '..\index\DRagLint.Index.UsesRecoverWrite.pas',
@@ -1014,6 +1038,7 @@ uses
   DRagLint.Index.PPUnitSource in '..\index\DRagLint.Index.PPUnitSource.pas',
   DRagLint.Diagnostics.PpChecks in '..\diagnostics\DRagLint.Diagnostics.PpChecks.pas',
   DRagLint.Preprocess.Lexer in '..\preprocess\DRagLint.Preprocess.Lexer.pas',
+  DRagLint.Project.LegacyOptions in '..\project\DRagLint.Project.LegacyOptions.pas',
   DRagLint.Preprocess.Profile in '..\preprocess\DRagLint.Preprocess.Profile.pas',
   DRagLint.Preprocess.Tolerance in '..\preprocess\DRagLint.Preprocess.Tolerance.pas',
   DRagLint.Preprocess.Types in '..\preprocess\DRagLint.Preprocess.Types.pas',
@@ -1233,6 +1258,8 @@ uses
   DRagLint.CLI.IndexRun in 'DRagLint.CLI.IndexRun.pas',
   DRagLint.CLI.LintJobs in 'DRagLint.CLI.LintJobs.pas',
   DRagLint.CLI.FixWrite in 'DRagLint.CLI.FixWrite.pas',
+  DRagLint.CLI.LooseFix in 'DRagLint.CLI.LooseFix.pas',
+  DRagLint.Core.CodeTokens in '..\core\DRagLint.Core.CodeTokens.pas',
   DRagLint.CLI.WriteFlags in 'DRagLint.CLI.WriteFlags.pas',
   DRagLint.CLI.LintRun in 'DRagLint.CLI.LintRun.pas',
   DRagLint.CLI.UsesVerbs in 'DRagLint.CLI.UsesVerbs.pas',
@@ -1278,8 +1305,13 @@ uses
   DRagLint.V311.CallFacts in '..\lint\v311\DRagLint.V311.CallFacts.pas',
   DRagLint.V311.FileAndRegistry in '..\lint\v311\DRagLint.V311.FileAndRegistry.pas',
   DRagLint.V311.ProcessHandles in '..\lint\v311\DRagLint.V311.ProcessHandles.pas',
+  DRagLint.V312.KeepsAlive in '..\lint\v312\DRagLint.V312.KeepsAlive.pas',
   DRagLint.V311.ResultTests in '..\lint\v311\DRagLint.V311.ResultTests.pas',
   DRagLint.V311.SystemCalls in '..\lint\v311\DRagLint.V311.SystemCalls.pas',
+  DRagLint.V312.MemberPath in '..\lint\v312\DRagLint.V312.MemberPath.pas',
+  DRagLint.V312.QuotedSlots in '..\lint\v312\DRagLint.V312.QuotedSlots.pas',
+  DRagLint.V312.TypedText in '..\lint\v312\DRagLint.V312.TypedText.pas',
+  DRagLint.V312.TypedSql in '..\lint\v312\DRagLint.V312.TypedSql.pas',
   DRagLint.V300.OwnFaults in '..\lint\v300\DRagLint.V300.OwnFaults.pas',
   DRagLint.V300.QueuedWindow in '..\lint\v300\DRagLint.V300.QueuedWindow.pas',
   DRagLint.V300.RecordResult in '..\lint\v300\DRagLint.V300.RecordResult.pas',
@@ -1305,6 +1337,8 @@ uses
   DRagLint.V290.ThreadReach in '..\lint\v290\DRagLint.V290.ThreadReach.pas',
   DRagLint.V290.HandOver in '..\lint\v290\DRagLint.V290.HandOver.pas',
   DRagLint.V290.ActingComponents in '..\lint\v290\DRagLint.V290.ActingComponents.pas',
+  DRagLint.V312.HeldInterfaces in '..\lint\v312\DRagLint.V312.HeldInterfaces.pas',
+  DRagLint.V312.ActsWhenLoaded in '..\lint\v312\DRagLint.V312.ActsWhenLoaded.pas',
   DRagLint.V290.LibraryProof in '..\lint\v290\DRagLint.V290.LibraryProof.pas',
   DRagLint.V280.FontSettings in '..\lint\v280\DRagLint.V280.FontSettings.pas',
   DRagLint.V280.FontRules in '..\lint\v280\DRagLint.V280.FontRules.pas',
@@ -1346,5 +1380,14 @@ begin
   FormatSettings.DecimalSeparator := '.';  // dl:ok global-formatsettings-modified@b707 -- v167 LOOPZERO-DL: program startup, before any thread exists: the CLI's machine-readable output needs an invariant decimal separator
   FormatSettings.ThousandSeparator := ',';  // dl:ok global-formatsettings-modified@5da9 -- v167 LOOPZERO-DL: program startup, before any thread exists: the CLI's machine-readable output needs an invariant thousands separator
   GSqlDeadlineMayEndProcess := True; { this process runs one command: sql may end it at its time cap }
-  ExitCode := DRagLint.CLI.Run;
+  { The imports of tree-sitter and its grammars are delayed, so a DLL that is missing or damaged is OUR message on stderr and an exit
+    code; stdout stays empty for the readers of JSON and of the two server protocols. Version and help are told without the DLLs. }
+  var DllFault: string := '';
+  if not ((ParamStr(1) = '--version') or (ParamStr(1) = '--help') or (ParamStr(1) = '-h') or (ParamStr(1) = '-?')) then DllFault := UnusableDllText;
+  if DllFault <> '' then
+  begin
+    Writeln(ErrOutput, ENGINE_CANNOT_WORK + DllFault);
+    ExitCode := EXIT_DLL_UNUSABLE;
+  end
+  else ExitCode := DRagLint.CLI.Run;
 end.

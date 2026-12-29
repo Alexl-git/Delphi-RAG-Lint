@@ -29,7 +29,8 @@ type
     RsVars: string;
     /// <summary>--build-timeout in whole seconds, as typed; '' or '0' = no limit.</summary>
     BuildTimeout: string;
-    /// <summary>The file named on the command line; '' = every file of the index.</summary>
+    /// <summary>The file or the folder named on the command line; '' = every file of the index. A file the index does not hold is an
+    /// error, not an empty plan.</summary>
     Target: string;
     /// <summary>--fix-line: only the casts on this line; 0 = all.</summary>
     Line: Integer;
@@ -806,9 +807,17 @@ begin
   FSyms.Add(pId, Result);
 end;
 
+{ pPath is pPlace itself, or lies in the folder pPlace. }
+function IsAtOrBelow(const pPath, pPlace: string): Boolean;
+begin
+  var Place: string:= ExpandFileName(pPlace);
+  var Full : string:= ExpandFileName(pPath);
+  Result:= SameText(Full, Place) or StartsText(IncludeTrailingPathDelimiter(Place), Full);
+end;
+
 function TCastPlanner.InScope(const pPath: string; pLine: Integer): Boolean;
 begin
-  Result:= (FOpts.Target = '') or SameText(ExpandFileName(FOpts.Target), ExpandFileName(pPath));
+  Result:= (FOpts.Target = '') or IsAtOrBelow(pPath, FOpts.Target);
   Result:= Result and ((FOpts.Line = 0) or (FOpts.Line = pLine));
 end;
 
@@ -1659,6 +1668,14 @@ begin
     Writeln(Format('refused  %s:%d:%d  %s  %s -- %s', [S.FilePath, S.Line, S.Col, S.CastText, S.Kind, S.Reason]));
 end;
 
+{ True when the index holds pPlace, or a file below it. }
+function IndexHolds(const pStore: ISymbolStore; const pPlace: string): Boolean;
+begin
+  Result:= False;
+  for var Id: Int64 in pStore.GetAllFileIds do
+    if IsAtOrBelow(pStore.GetFilePath(Id), pPlace) then Exit(True);
+end;
+
 function RunRedundantCastFix(const pStore: ISymbolStore; const pLibraries: TArray<ISymbolStore>;
   const pOpts: TRedundantCastOptions): Integer;
 var
@@ -1694,6 +1711,13 @@ begin
   if pOpts.Apply and (pOpts.Project = '') then
   begin
     SayError(CFixRule + ' --apply needs --project <X.dproj>: the compile gate builds it before and after the rewrite');
+    Exit(CExitError);
+  end;
+  { lint reads the file itself, this fix reads the types in the index: without this answer the casts lint reports would just be absent here }
+  if (pOpts.Target <> '') and not IndexHolds(pStore, pOpts.Target) then
+  begin
+    SayError(Format('%s: %s is not in the index, so the types of its casts are not known. Index the project it belongs to, or name that index with --db',
+      [CFixRule, ExpandFileName(pOpts.Target)]));
     Exit(CExitError);
   end;
   var Plan: TCastPlan;

@@ -84,6 +84,16 @@ type
     [Test] procedure E2g_RaiseBadLevel;
     /// <summary>E2h: an entry without =level: exit 2.</summary>
     [Test] procedure E2h_RaiseNoLevel;
+    /// <summary>E2i: a Cyrillic file without its code page: exit 2, the code page asked for, nothing written, dry run too.</summary>
+    [Test] procedure E2i_NoPageRefused;
+    /// <summary>E2j: with the code page named its letters are stored right.</summary>
+    [Test] procedure E2j_PageNamed;
+    /// <summary>E2k: a page no PC knows, or one of more bytes a letter: exit 2.</summary>
+    [Test] procedure E2k_BadPage;
+    /// <summary>E2l: control: a plain ASCII file needs no code page.</summary>
+    [Test] procedure E2l_AsciiNeedsNone;
+    /// <summary>E2m: a .dfm block written again with a caption of the file: refused, since the plan read it in the page of this PC.</summary>
+    [Test] procedure E2m_CarriedLetters;
     /// <summary>E3a: ANSI text .dfm gets #1043#1044.</summary>
     [Test] procedure E3a_DfmCodes;
     /// <summary>E3b: a value the ANSI .dfm holds is written as is.</summary>
@@ -121,6 +131,7 @@ uses
 const
   CRLF = #13#10;
   BOM_LEN = 3;
+  PAGE_CYRILLIC = 1251;
 
 function TDLT2c3EncodingTest.Bytes(const pPath: string): TBytes;
 begin
@@ -256,12 +267,12 @@ begin
   Fact('NC3', (FR.Code('NC3') = 0) and Ok('NC3') and HasBom(TPath.Combine(D, 'Form1.dfm')) and
     Dec(FUtf8, TPath.Combine(D, 'Form1.dfm')).Contains('Hint = ''' + FCyG + FCyD + ''''));
   // E2: the raise
-  Apply('E2a', A, ['--apply', '--raise-encoding', TPath.Combine(A, 'Form1.pas') + '=utf8-bom', '--raise-encoding', TPath.Combine(A, 'Form1.dfm') + '=utf8-bom']);
+  Apply('E2a', A, ['--apply', '--raise-encoding', TPath.Combine(A, 'Form1.pas') + '=utf8-bom:1252', '--raise-encoding', TPath.Combine(A, 'Form1.dfm') + '=utf8-bom']);
   Fact('E2a', (FR.Code('E2a') = 0) and Ok('E2a') and HasBom(TPath.Combine(A, 'Form1.pas')) and HasBom(TPath.Combine(A, 'Form1.dfm')) and
     Dec(FUtf8, TPath.Combine(A, 'Form1.pas')).Contains(Cls));
   Fact('E2b', Bck(A) >= 1);
   D:= NewCase('d_raise_fits', FAnsi, FAnsi, 'TDstBtn', '#use Unit' + FEac + CRLF, NoBytes);
-  Apply('E2c', D, ['--apply', '--raise-encoding', TPath.Combine(D, 'Form1.pas') + '=utf8-bom']);
+  Apply('E2c', D, ['--apply', '--raise-encoding', TPath.Combine(D, 'Form1.pas') + '=utf8-bom:1252']);
   Fact('E2c', (FR.Code('E2c') = 0) and Ok('E2c') and HasBom(TPath.Combine(D, 'Form1.pas')) and Dec(FUtf8, TPath.Combine(D, 'Form1.pas')).Contains('Unit' + FEac));
   D:= NewCase('d2_raise_already', FUtf8B, FUtf8B, 'TDstBtn', '#default Hint = ''' + FCyG + FCyD + '''' + CRLF, NoBytes);
   Apply('E2d', D, ['--apply', '--raise-encoding', TPath.Combine(D, 'Form1.pas') + '=utf8-bom']);
@@ -269,7 +280,7 @@ begin
   Fact('E2d', (FR.Code('E2d') = 0) and (Length(B) > 6) and not ((B[3] = $EF) and (B[4] = $BB) and (B[5] = $BF)));  // dl:ok magic-literal@929d -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
   D:= NewCase('e_raise_dry', FAnsi, FAnsi, 'TDstBtn', '#use ' + Cls + CRLF, NoBytes);
   Before:= Snap(D);
-  Apply('E2e', D, ['--raise-encoding', TPath.Combine(D, 'Form1.pas') + '=utf8-bom']);
+  Apply('E2e', D, ['--raise-encoding', TPath.Combine(D, 'Form1.pas') + '=utf8-bom:1252']);
   Fact('E2e', (FR.Code('E2e') = 0) and (Snap(D) = Before));
   // E2 usage errors
   D:= NewCase('f_usage', FAnsi, FAnsi, 'TDstBtn', '#use ' + Cls + CRLF, NoBytes);
@@ -280,6 +291,37 @@ begin
   Fact('E2g', (FR.Code('E2g') = 2) and TCA.Rx(FR.Out('E2g'), 'raise-encoding') and (Snap(D) = Before));
   Apply('E2h', D, ['--apply', '--raise-encoding', TPath.Combine(D, 'Form1.pas')]);
   Fact('E2h', (FR.Code('E2h') = 2) and TCA.Rx(FR.Out('E2h'), 'raise-encoding') and (Snap(D) = Before));
+  // 2.12: the code page of an ANSI file
+  var Cyr: TEncoding:= TEncoding.GetEncoding(PAGE_CYRILLIC);
+  try
+    var Plain: string:= FPasText;
+    var PlainDfm: string:= FDfmText;
+    FPasText:= Plain.Replace(FEac, FCyG + FCyD);
+    D:= NewCase('f2_page', Cyr, FAnsi, 'TDstBtn', '#use ' + Cls + CRLF, NoBytes);
+    var Form: string:= TPath.Combine(D, 'Form1.pas');
+    Before:= Snap(D);
+    Apply('E2i', D, ['--apply', '--raise-encoding', Form + '=utf8-bom']);
+    Apply('E2i2', D, ['--raise-encoding', Form + '=utf8-bom']);
+    Fact('E2i', (FR.Code('E2i') = 2) and (FR.Code('E2i2') = 2) and TCA.Rx(FR.Out('E2i'), 'Form1\.pas=utf8-bom:<code page>') and (Snap(D) = Before));
+    Apply('E2k', D, ['--apply', '--raise-encoding', Form + '=utf8-bom:99999']);
+    Apply('E2k2', D, ['--apply', '--raise-encoding', Form + '=utf8-bom:65001']);
+    Fact('E2k', (FR.Code('E2k') = 2) and (FR.Code('E2k2') = 2) and TCA.Rx(FR.Out('E2k2'), 'one byte a letter') and (Snap(D) = Before));
+    Apply('E2j', D, ['--apply', '--raise-encoding', Form + '=utf8-bom:1251']);
+    Fact('E2j', (FR.Code('E2j') = 0) and Ok('E2j') and HasBom(Form) and Dec(FUtf8, Form).Contains('{ caf' + FCyG + FCyD + ' }') and Dec(FUtf8, Form).Contains(Cls));
+    FPasText:= Plain.Replace(FEac, 'e');
+    D:= NewCase('f3_ascii', FAnsi, FAnsi, 'TDstBtn', '#use ' + Cls + CRLF, NoBytes);
+    Apply('E2l', D, ['--apply', '--raise-encoding', TPath.Combine(D, 'Form1.pas') + '=utf8-bom']);
+    Fact('E2l', (FR.Code('E2l') = 0) and Ok('E2l') and HasBom(TPath.Combine(D, 'Form1.pas')));
+    FDfmText:= PlainDfm.Replace('One', FCyG + FCyD);
+    D:= NewCase('f4_carried', FAnsi, Cyr, 'TDstBtn', '#default Hint = ''x''' + CRLF, NoBytes);
+    Before:= Snap(D);
+    Apply('E2m', D, ['--apply', '--raise-encoding', TPath.Combine(D, 'Form1.dfm') + '=utf8-bom:1251']);
+    Fact('E2m', (FR.Code('E2m') = 1) and TCA.Rx(FR.Out('E2m'), 'code page 1251') and (Snap(D) = Before));
+    FPasText:= Plain;
+    FDfmText:= PlainDfm;
+  finally
+    Cyr.Free;
+  end;
   // E3 text .dfm
   D:= NewCase('g_dfmcodes', FAnsi, FAnsi, 'TDstBtn', '#default Hint = ''' + FCyG + FCyD + '''' + CRLF, NoBytes);
   Apply('E3a', D, ['--apply']);
@@ -462,6 +504,31 @@ end;
 procedure TDLT2c3EncodingTest.E2h_RaiseNoLevel;
 begin
   Chk('E2h', 'E2h');
+end;
+
+procedure TDLT2c3EncodingTest.E2i_NoPageRefused;
+begin
+  Chk('E2i', 'E2i');
+end;
+
+procedure TDLT2c3EncodingTest.E2j_PageNamed;
+begin
+  Chk('E2j', 'E2j');
+end;
+
+procedure TDLT2c3EncodingTest.E2k_BadPage;
+begin
+  Chk('E2k', 'E2k');
+end;
+
+procedure TDLT2c3EncodingTest.E2l_AsciiNeedsNone;
+begin
+  Chk('E2l', 'E2l');
+end;
+
+procedure TDLT2c3EncodingTest.E2m_CarriedLetters;
+begin
+  Chk('E2m', 'E2m');
 end;
 
 procedure TDLT2c3EncodingTest.E3a_DfmCodes;

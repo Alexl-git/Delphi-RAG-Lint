@@ -46,6 +46,7 @@ uses
   System.Diagnostics,
   System.Generics.Collections,
   DLT.Compiler,
+  DLT.Others,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
@@ -139,14 +140,12 @@ begin
     raise ET4e7.CreateFmt('index %s exit %d', [pTag, R.Code]);
 end;
 
-/// <summary>The parked pings (ping.exe naming pHost): counted, and killed when pKill, through a spawned pwsh.</summary>
+/// <summary>The parked pings (ping.exe naming pHost): counted, and killed when pKill.</summary>
 function Parked(const pHost: string; pKill: Boolean): Integer;  // dl:ok boolean-flag-parameter@cd53 -- REVIEWED 2026-12-06 DTEST4E t4e7: Parked and Stop-Parked of the runner share one query
 begin
-  var Script: string:= '$p = @(Get-CimInstance Win32_Process -Filter "Name = ''PING.EXE'' OR Name = ''ping.exe''" | ' +
-    'Where-Object { "$($_.CommandLine)" -match [regex]::Escape(''' + pHost + ''') }); ';
-  if pKill then
-    Script:= Script + '$p | ForEach-Object { try { [Diagnostics.Process]::GetProcessById([int]$_.ProcessId).Kill() } catch { } }; ';
-  Result:= StrToIntDef(TT4e7.Pwsh(Script + '$p.Count'), -1);
+  var Pings: TArray<Cardinal>:= TDLOthers.Naming('ping.exe', pHost);
+  if pKill then TDLOthers.Stop(Pings);
+  Result:= Length(Pings);
 end;
 
 function WaitFor(const pCond: TFunc<Boolean>; pSeconds: Integer): Boolean;

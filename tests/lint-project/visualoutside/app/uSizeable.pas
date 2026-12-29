@@ -59,6 +59,7 @@ procedure TSizeable.Arrange;
 begin
   OkMoved.Top:= 8;
   Resized.Width:= 300;
+  OkUnknownText.Caption:= Name; { nobody can tell here how long the text is }
 end;
 
 end.

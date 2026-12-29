@@ -1,0 +1,89 @@
+# the fonts of sizes.tsv; one that is not on the PC is left out
+Aptos
+Aptos Display
+Aptos Mono
+Aptos Narrow
+Arial
+Arial Black
+Arial Narrow
+Arimo
+Bahnschrift
+Bahnschrift Light
+Book Antiqua
+Bookman Old Style
+Caladea
+Calibri
+Calibri Light
+Cambria
+Candara
+Candara Light
+Carlito
+Cascadia Code
+Cascadia Mono
+Century Gothic
+Century Schoolbook
+Comic Sans MS
+Consolas
+Constantia
+Corbel
+Corbel Light
+Courier
+Courier New
+Cousine
+Ebrima
+Fixedsys
+Franklin Gothic Medium
+Gadugi
+Garamond
+Georgia
+Gill Sans MT
+Impact
+Lato
+Leelawadee UI
+Lucida Console
+Lucida Sans Unicode
+Malgun Gothic
+Meiryo UI
+Microsoft JhengHei UI
+Microsoft Sans Serif
+Microsoft YaHei UI
+MS Gothic
+MS Sans Serif
+MS Serif
+MS Shell Dlg
+MS Shell Dlg 2
+MS UI Gothic
+Nirmala UI
+Open Sans
+Palatino Linotype
+Roboto
+Segoe Print
+Segoe Script
+Segoe UI
+Segoe UI Black
+Segoe UI Light
+Segoe UI Semibold
+Segoe UI Semilight
+Segoe UI Variable Display
+Segoe UI Variable Display Light
+Segoe UI Variable Small
+Segoe UI Variable Small Light
+Segoe UI Variable Text
+Segoe UI Variable Text Light
+SimSun
+Sitka Banner
+Sitka Display
+Sitka Heading
+Sitka Small
+Sitka Subheading
+Sitka Text
+Small Fonts
+Sylfaen
+System
+Tahoma
+Terminal
+Times New Roman
+Tinos
+Trebuchet MS
+Verdana
+Yu Gothic UI

@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV312CommandsTest.Document_UnitByName
+	.file name
+	.name
+	.other case
+TDLTV312CommandsTest.Document_UnknownUnit
+@TDLTV312CommandsTest.Rename_AttributeAboveTheName
+	.field
+	.method
+	.property
+	.same line
+	.two lines, a comment
+TDLTV312CommandsTest.Rename_IsWritten
+TDLTV312CommandsTest.Rename_StaleIndexIsRefused
+TDLTV312OptionsMenuTest.MenuItemUsesTheCall
+TDLTV312OptionsMenuTest.OpensThePage

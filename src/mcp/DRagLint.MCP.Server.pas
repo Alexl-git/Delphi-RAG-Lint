@@ -1436,7 +1436,7 @@ begin
   var LibraryDb: string:= '';
   for var Store: ISymbolStore in Stores do
   begin
-    if (LibraryDb = '') and (PlaceOfDb(Store.DbPath) = spLibrary) then LibraryDb:= Store.DbPath;
+    if (LibraryDb = '') and IsServedLibrary(Store.DbPath) then LibraryDb:= Store.DbPath;
     if (Db = '') and Holds(Store, FullPath, IsFolder) then Db:= Store.DbPath;
   end;
   var Note: string;

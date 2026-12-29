@@ -7,14 +7,15 @@ and you want every existing call to keep meaning exactly what it meant.
 ## Running it from the CLI
 
 ```
-drag-lint create-overload --name <QName[/N]> --signature "<parameter list>" [--body-args "<a,b>"] --db <db>
+drag-lint create-overload --name <QName[/N]> [--line <L>] --signature "<parameter list>" [--body-args "<a,b>"] --db <db>
                           (--plan | --apply --project <X.dproj> | --preview-json)
-                          [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]
+                          [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <L>|none]
                           [--no-compile-gate] [--no-backup] [--json]
 ```
 
 * `--name` is the existing routine, qualified (`Unit.TClass.Method` or `Unit.Routine`). Several overloads: add `/N`, N = the
-  parameter count.
+  parameter count, or the types when two have the same count (`"Unit.TClass.Grow(Integer, string)"`); `--line` takes a line of the
+  heading or of the body instead.
 * `--signature` is the new parameter list as you would declare it, without parentheses (`A: Integer`, `const S: string`;
   `""` for none).
 * `--body-args` is what the new body passes to the original, one value per parameter of the ORIGINAL, comma separated. An
@@ -55,8 +56,9 @@ Each refusal has a named code, and the same shape without the blocker gets a pla
 | `external` | an `external` routine |
 | `unproven-conversion` | a `--body-args` value the index cannot prove has the original parameter's type |
 | `unparsed-site` | a header or call the planner cannot read with certainty (generic, a one-line routine) |
+| `unread-branch` | the name stands in a branch of a conditional that the index did not read, in a unit that can reach the routine: a call there could go to the new overload |
 | `outside-roots` | the routine is in a unit outside the project's folder |
-| `bad-request`, `no-target`, `ambiguous-target` | wrong argument count, unreadable list, no such routine, or an overload set without `/N` |
+| `bad-request`, `no-target`, `ambiguous-target` | wrong argument count, unreadable list, no such routine, or an overload set without `/N`, types or `--line` |
 | `stale-file` | a file changed since it was indexed: reindex and run again |
 
 ## Limits
@@ -70,7 +72,8 @@ on in the library). The compile gate stays necessary: it catches what the proof 
 ## In the IDE
 
 Choose drag-lint > Refactor > Create Overload... (or the same item in the editor's drag-lint submenu) with the caret on the
-routine name. The dialog opens with the qualified name filled in; for one routine of an overload set add `/N`. Type the new
+routine name. The dialog opens with the qualified name filled in; for one routine of an overload set add `/N`
+or its types, `(Integer, string)`. Type the new
 parameter list (for example `A: Integer`) and, optionally, the arguments the new body passes to the original (for example
 `A,1`). Preview shows the new declaration, its implementation and the `overload;` added to the original, or the refusal and its
 code. Apply stays disabled until the preview matches the values in the boxes; it runs the compile-gated `--apply` for the active

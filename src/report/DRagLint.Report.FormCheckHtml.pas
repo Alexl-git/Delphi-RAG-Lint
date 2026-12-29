@@ -278,6 +278,8 @@ begin
   FText.Append(PAGE_STYLE).Append(LF + '</style></head><body>' + LF);
   FText.AppendFormat('<header><h1>%s: %s</h1><p class="muted">%s. Drawn from the form files, not from the running program: colours, images and data are missing.</p>' + LF,
     [FORM_CHECK_TITLE, HtmlEscape(Subject), Summary]);
+  for var Font in FReport.MissingFonts do
+    FText.AppendFormat('<p><strong>Warning:</strong> %s.</p>' + LF, [HtmlEscape(Font)]);
   AddWhatIf;
   if (FOnly = ALL_FORMS) and (FReport.Texts.InWords <> '') then
     FText.AppendFormat('<p class="muted">%s.</p>' + LF, [HtmlEscape(FReport.Texts.InWords)]);

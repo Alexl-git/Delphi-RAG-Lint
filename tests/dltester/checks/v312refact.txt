@@ -1,0 +1,95 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV312LocalScopeTest.AsmOperandsAreUses
+TDLV312LocalScopeTest.AsmRegisterIsRefused
+TDLV312LocalScopeTest.FieldIsNoLocal
+@TDLV312LocalScopeTest.Heading
+	.not repeated
+	.of the anonymous method
+	.of the method
+@TDLV312LocalScopeTest.IncludeInTheRoutine
+	.it includes a file that does
+	.it names neither
+	.it names the local
+	.it names the new name
+@TDLV312LocalScopeTest.LocalConstantInWith
+	.the target has no such member
+	.the target has the new name
+TDLV312LocalScopeTest.MainBlockOfAProgram
+TDLV312LocalScopeTest.NewNameCountsInItsRoutineOnly
+TDLV312LocalScopeTest.OperatorsAndTheirHeadings
+TDLV312LocalScopeTest.OverloadWithoutParameters
+@TDLV312LocalScopeTest.Places
+	.a field in a record constant
+	.a forward heading
+	.a generic type of the same name
+	.a local of an anonymous method
+	.a named argument
+	.a nested routine above the variables
+	.a parameter of a procedural type
+	.a parameter of an anonymous method has the name
+	.a record constant that names itself
+	.a routine of the same name
+	.a type of the same name
+	.a use above the inline variable
+	.an exception variable
+	.an inherited method
+	.an inline variable of an anonymous method
+	.fields of a local record
+	.from a nested routine
+	.inline variables of two blocks
+	.its own type is a generic of the same name
+	.that parameter itself
+	.the bound of a loop is outside
+	.the condition of until
+	.the implicit result of a nested function
+	.the implicit result of an anonymous function
+	.two loops
+@TDLV312LocalScopeTest.SecondBody
+	.Pascal
+	.assembler
+@TDLV312LocalScopeTest.SecondImplementation
+	.it is a method of another class
+	.it is another overload
+	.it repeats no parameters
+	.it repeats the parameter
+@TDLV312LocalScopeTest.WithAndNoLibrary
+	.a class
+	.a record
+	.a record and a class
+TDLV312SignatureTest.AmbiguousName_ListsTheOverloads
+@TDLV312SignatureTest.BranchNotRead
+	.a call
+	.a call for create-overload
+	.a call that was read
+	.a comment
+	.a unit that cannot reach it
+TDLV312SignatureTest.CallThatCouldMove_IsRefused
+@TDLV312SignatureTest.CreateOverload_TakesThem
+	.by the line
+	.by types
+@TDLV312SignatureTest.OverloadIsFound
+	.by a line of the body
+	.by the line of the heading
+	.by types
+	.by types and count
+TDLV312SignatureTest.OverloadOfStatic_IsStatic
+TDLV312SignatureTest.PrivateMethod_NeedsNoOtherUnit
+@TDLV312SignatureTest.SiblingElsewhere
+	.a class with the name of its ancestor
+	.in a class of its own
+	.in a descendant
+	.in the ancestor
+	.the ancestor takes text
+@TDLV312SignatureTest.SwapNeedsTheProject
+	.with the project
+	.without the project
+@TDLV312SignatureTest.UncertainCall_CountsForEachOverload
+	.the one the index names
+	.the other one
+TDLV312SignatureTest.UnitBehindIt_IsReadToo
+TDLV312SignatureTest.UnitFoundNowhere_IsSaid
+@TDLV312SignatureTest.UnitOnDisk_IsRead
+	.does not name it
+	.names it in a comment
+	.names the routine

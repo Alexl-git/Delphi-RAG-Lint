@@ -164,6 +164,7 @@ uses
   , DRagLint.V151.CMP.Support
   , DRagLint.V167.RCG4.Support
   , DRagLint.V290.ActingComponents
+  , DRagLint.V312.ActsWhenLoaded
   , DRagLint.V167.DataModule { RULE_DM_COMPONENT_UNUSED }
   ;
 
@@ -776,6 +777,7 @@ type
   private
     FCtx      : TV151ProjectCtx;
     FWalker   : TFormClassWalker;
+    FLoads    : TLoadedComponents;
     FQualified: TDictionary<string, Boolean>;
     FLiterals : TDictionary<string, Boolean>;
     FUses     : TArray<string>;
@@ -821,6 +823,7 @@ begin
   inherited Create;
   FCtx      := ACtx;
   FWalker   := TFormClassWalker.Create(ACtx.Store, ACtx.LibStore);
+  FLoads    := TLoadedComponents.Create(ACtx.Store, ACtx.LibStore);
   FQualified:= TDictionary<string, Boolean>.Create;
   FLiterals := TDictionary<string, Boolean>.Create;
   FObjs     := TList<TFormObject>.Create;
@@ -846,6 +849,7 @@ begin
   FObjs.Free;
   FLiterals.Free;
   FQualified.Free;
+  FLoads.Free;
   FWalker.Free;
   inherited Destroy;
 end;
@@ -1014,14 +1018,15 @@ begin
   for var V: string in Values do
     for var O: TFormObject in FObjs do
       if (O.Depth > 0) and V.EndsWith('=' + O.Name, True) and IsControl(O.ClsName) then Exit(True);
-  Result:= ActsByItself(AObj.ClsName, Values,
-    function(const ABase: string): Boolean
+  var MayDescend: TMayDescend:= function(const ABase: string): Boolean
     begin
       var Key: string:= LowerCase(AObj.ClsName + '|' + ABase);
       if FActing.TryGetValue(Key, Result) then Exit;
       Result:= FWalker.Descends(AObj.ClsName, ABase, FUses) <> tdNo;
       FActing.Add(Key, Result);
-    end);
+    end;
+  Result:= ActsByItself(AObj.ClsName, Values, MayDescend)
+    or (not IsKnownActing(MayDescend) and FLoads.Acts(AObj.ClsName, FUses)); { 2.12 }
 end;
 
 { Item 2 (1)-(4) for one object: a form-file property links it (this file, or qualified from another form file),

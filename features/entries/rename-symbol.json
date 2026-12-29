@@ -11,7 +11,7 @@
     "what": "`drag-lint rename --kind symbol --name <QName> --to <New>` renames a symbol and every reference the index knows about across the indexed project in one step, proving each occurrence. In the IDE it is drag-lint > Refactor > Rename Symbol..., also on the key Ctrl+Alt+R. `--apply` refuses what it cannot prove (exit 2) and passes the compile gate; the LSP rename can build its edits on a scratch mirror first (setting `renameCompileGate`).",
     "when": "Use it instead of a text find-and-replace when a symbol appears in many units, or when the same name belongs to different symbols in different places.",
     "example": "```text\ndrag-lint rename --kind symbol --name DRagLint.CLI.Common.NoDbResolved --to NoDbWasResolved --plan --db src\\cli\\_D-RAG\\drag-lint.sqlite\nFile: ...\\src\\cli\\DRagLint.CLI.Common.pas\n  L2041:C10  NoDbResolved -> NoDbWasResolved\n  L942:C10  NoDbResolved -> NoDbWasResolved\nFile: ...\\src\\cli\\DRagLint.CLI.Graph.pas\n  L677:C6  NoDbResolved -> NoDbWasResolved\n```\n\nprints each edit it would make (42 lines for this routine, six shown). Repeat with `--apply --project App.dproj` to write the edits and build the project before and after.",
-    "flags": "`--kind symbol|param|...` selects what is renamed; `--name <QName>` and `--to <New>` the old and new name; `--plan` or `--preview-json` preview, `--apply` writes (`--project <X.dproj>` for the build gate, `--no-compile` to skip it); `--library-db <lib>` lets a rename read a library; `--no-backup`; `--platform <p>`; `--json`."
+    "flags": "`--kind symbol|param|...` selects what is renamed; `--name <QName>` and `--to <New>` the old and new name; `--plan` or `--preview-json` preview, `--apply` writes (`--project <X.dproj>` for the build gate, `--no-compile` to skip it); `--library-db <lib>` lets a rename read a library; `--no-backup`; `--platform <p>`; `--json`. A unit is never renamed: its name is the name of its file, and the verb changes text only."
   },
   "wikiPage": "Rename-Symbol",
   "surfaces": [
@@ -90,6 +90,10 @@
           "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
         },
         {
+          "name": "--build-in-project",
+          "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
+        },
+        {
           "name": "--no-compile",
           "summary": "do not run the compiler at all; the edit is written unchecked."
         },
@@ -119,7 +123,7 @@
         }
       ],
       "helpOrder": 59,
-      "help": ["  drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library)", "  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix); a parameter also from its place in the heading of a class, record, interface or interface section", "  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)", "      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)", "      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)"]
+      "help": ["  drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library). A unit is never renamed (its name is its file name; the verb changes text, it does not move files).", "  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix); a parameter also from its place in the heading of a class, record, interface or interface section", "  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)", "      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)", "      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)"]
     }
   ],
   "audience": "both",
@@ -146,6 +150,6 @@
     "date": "2026-12-28",
     "by": "ENGINE",
     "build": "2.11.0",
-    "surfaceHash": "513dde97ccd661a0f1b736182ddafcca1ce25df5b0db6cdce16d5b2799eb5284"
+    "surfaceHash": "735381177e026084f54eb8428342e91d506006835edeee7838f73a17f574d523"
   }
 }

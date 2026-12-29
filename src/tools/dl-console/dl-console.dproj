@@ -65,6 +65,8 @@
         <DCCReference Include="..\..\core\DRagLint.Core.ControlChannel.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.EngineHold.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.JobObject.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.EngineDlls.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.StallJudge.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ProcRun.pas"/>
     <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.HelpIndex.pas"/>
     <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CommandSearch.pas"/>
@@ -148,6 +150,7 @@
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CallViewLsp.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CallViewPanel.pas"/>
         <DCCReference Include="DRagLint.Console.CallView.pas"/>
+        <DCCReference Include="DRagLint.Console.FormatPage.pas"/>
         <DCCReference Include="DRagLint.Console.FileTab.pas"/>
         <DCCReference Include="..\..\report\DRagLint.Report.FormCheckName.pas"/>
         <DCCReference Include="DRagLint.Console.FormCheckData.pas"/>
@@ -196,6 +199,7 @@
         <DCCReference Include="..\..\lint\DRagLint.Lint.Compliance.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.DelphiName.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.NameRegEx.pas"/>
+        <DCCReference Include="..\..\project\DRagLint.Project.LegacyOptions.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

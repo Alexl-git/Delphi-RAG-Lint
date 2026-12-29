@@ -48,7 +48,7 @@ drag-lint repo gen-memtable   --in <csv file> [--name <Name>] [--output <file>]
 | `info` | Path, schema version, rows per table and the `DL_META` keys; `--json` prints one object (`path`, `schema_version`, `tables`, `meta`). | 0; 1 when the file is missing or not a repository |
 | `import-fb` | For a database that already holds the registry: copies the four `FIB$` tables as they are (the `FIB$VERSION` column is not carried; `ALIGNMENT` -2, "not set", becomes NULL). Creates the repository when missing. A non-empty repository needs `--replace`, which first writes `<repo>.before-import-<yyyymmdd-hhnnss>.txt` (a text backup) and prints its path. Prints `<table>: <n> rows (source <m>)` per table; exit 0 only when every n equals m. | 0; 1 failure; 2 when a source table does not match the repository columns (nothing written) |
 | `seed-fb` | The start for any other database: fills an EMPTY repository from the Firebird schema (`--connection`) or a DDL script (`--ddl`). It prints the change set (all inserts, checked) and writes NOTHING unless `--apply` or `--select <id file>` is given. 2.6: with `--ddl`, an INSERT of the row with key 0 or 'N/A' is kept as the [none record](repo-regen-db#none-records-26) of its table. 2.8: a domain that several scripts declare alike counts once; the same name with another declaration is refused with file and line. | 0; 1 (not empty, no or two sources, read error) |
-| `refresh-schema` | The old "Update Fields Info", as a change set (db-to-repo): new tables, fields, domains, constraints and generators are checked inserts, changed schema-derived values are checked updates, rows whose source vanished are UNCHECKED deletes. Hand-kept columns never appear. No flag = dry run; `--apply` writes the checked changes and keeps the vanished rows; `--select <id file>` writes exactly the listed ids (one per line or `all`), which is how a vanished row is deleted. | 0; 1 |
+| `refresh-schema` | The old "Update Fields Info", as a change set (db-to-repo): new tables, fields, domains, constraints and generators are checked inserts, changed schema-derived values are checked updates, rows whose source vanished are UNCHECKED deletes. Hand-kept columns never appear. No flag = dry run; `--apply` writes the checked changes and keeps the vanished rows; `--select <id file>` writes exactly the listed ids (one per line or `all`), which is how a vanished row is deleted. Since 2.12 it also says per column what changed, see [Columns that changed](#columns-that-changed-in-the-database-212). | 0; 1 |
 | `backup` | Writes a backup of the repository. `--format text` (the default) is the diffable text file (`<repo>.txt`), deterministic: the same rows give the same bytes; `sql` is an SQL script of the DDL and one INSERT per row (`<repo>.sql`); `zip` is a zip of a consistent copy of the repository file (`<repo>.zip`). A backup of the DATABASE is `repo backup --connection`. See [[repo-backup-formats]]. | 0; 1 |
 | `restore` | Reads a backup into the repository, creating it when missing; give the `--format` the file was written in (`text` is the default). A malformed or damaged backup prints a message, exits 2 and changes nothing. See [[repo-backup-formats]]. A non-empty repository needs `--replace`. The whole file is validated first; a malformed file prints `line <n>: ...` and changes nothing (a missing repository is not left behind). | 0; 1; 2 malformed backup |
 | `gen-memtable` | Prints (or writes with `--output`) the Pascal source of `Create<Name>Fields`, a procedure that builds the fields of a `TFDMemTable` from a CSV (`FieldName,FieldType,Size,FieldKind,...`). `--name` defaults to `FDMemTable`. | 0; 1; 2 bad CSV |
@@ -151,6 +151,30 @@ something else holds nothing back: a hand-written `Params[4].AsMemo` line stays 
 does a kept region that already has the generated lines of the changed column. A new column that the kept `Load` / `Save` regions do
 not have holds the set back too: its property would never be loaded or saved.
 
+### Columns that changed in the database (2.12)
+
+1. `repo refresh-schema` prints one line per column whose type, length, NOT NULL or place in the primary key changed, with the types as SQL
+   writes them, and one line per new or vanished column or table (with `--json` on stderr):
+
+```
+columns that changed since the last refresh:
+  PARTS.N_DOWN: BIGINT -> SMALLINT (smaller range)
+  PARTS.T_SHORT: VARCHAR(50) -> VARCHAR(5) (shorter)
+  PARTS.NEWNAME: new, VARCHAR(10)
+  PARTS.GONE_X: INTEGER, gone from the database; its row stays until --select names change 78
+```
+
+   A vanished column stays in the repository until you choose its change: run `refresh-schema` once more (each run numbers its changes anew), write
+   the numbers into a file, one per line, and run `repo refresh-schema ... --select <file>`. Before that the units still read and write the column, so every Load and Save of its table fails.
+2. `repo update-orm` lists the properties that are new, gone or of another type (`column PARTS.N_DOWN: Int64 -> integer`; `--json`: `columns`).
+   A longer or shorter text is the same property and is not listed. A value the column cannot hold is refused when the program saves it.
+3. Hand code that uses a property of another type is listed with `check the use`: Delphi puts an `Int64` into an `Integer`
+   without a message, so the compiler does not find it.
+4. Build the client and the server from the same units and install them together: the row they send each other has no version of its own.
+
+A `VAR_TYPE` you set by hand (a type of your project, or `Boolean` for a number column) stays while the column keeps its type. When the
+column gets another type, the refresh writes the standard one and a warning names the column. Until 2.11 every refresh wrote the standard type.
+
 ### Hand code that needs a change (2.6)
 
 `update-orm` also reads the `.pas` files below `--code-dir`, `--server-dir` and `--client-dir` and lists hand code, outside the
@@ -171,6 +195,11 @@ the method as it is (region 3 holds hand code, or the unit set of the table is l
 `hand code <u unit>(<line>): Initialize of TmcORDERS does not set fNOTE, fMEMO: an object that is used again keeps the old value there; ...`
 
 Hand code before or behind region 3 counts, so a field set there is not listed. A `u<T>.PAS` whose table is not in the repository is not read.
+
+**Routines outside the regions (2.12).** The key routines of a `_CLIENT` unit, and `NextID` and the constructor of a `_SERVER` unit, stand
+outside the regions. When one of them is not what the generator writes now, the unit is named with the routine and the first new line:
+run `gen-dataservice --table <T>` again (it writes the whole unit), or take the line over by hand. `NextID` of a server unit or base unit
+written up to 2.11 reads the number before it is fetched and ends in an access violation; one line names the first such unit and counts the others.
 
 ### Exit codes of update-orm (2.6)
 
@@ -361,11 +390,51 @@ the output says `not checked:` and names it (`unchecked_base_units` in `--json`)
 - **A computed column** (`COMPUTED BY`) is read, not saved.
 - **A table without a key** is saved with `INSERT INTO`; there is no row to update.
 - **A time stamp with time zone without a value** is stored as NULL in the legacy save form too.
+- **A new row gets its number when it is saved (2.12).** `Save` of a server unit draws a number when the column holds 0 or less: from the
+  sequence the repository names (`SEQUENCE_NAME`) or, for an identity column, from the sequence Firebird made for it. The number is in the
+  object after `Save`; a number the object has stays. An identity column beside another key gets one too. `NextID` gives the number before
+  the row is saved, for the rows of a detail table. The routines are in `uMicNextNumber`, written once beside the units. Up to 2.11 a server
+  unit from `--base-units on` ended in an access violation here, and an identity column was refused or stored as 0.
+  A drawn number is not given back when the save fails.
+- **`update-orm` repairs the old `NextID` (2.12).** Up to 2.11 the generated `NextID` of a server unit opened `CmdNextID` and read
+  `Define.Rows[0]` without a `Fetch`: an access violation at every call. It stands outside the regions, so this is a step of its own: in every
+  unit below `--code-dir` and `--server-dir` (with `--table` in the units of these tables) the two statements become
+  `Result:= NextSequence(FThreadStorage, fGenName);`, and `uMicNextNumber` goes into the `uses` clause. Everything else stays: transaction,
+  log, your own comments. A dry run shows `NextID, line <n>: ...` and the difference, `--apply` writes, `repo restore` undoes it, `--json` has
+  `number_fixes` per unit. Another form of these statements is not touched but listed as `hand code`, and so is a copy whose file name is no unit
+  name or a unit with a character above 127.
+- **A client that asks for a number (2.12)** sends `GEN=<sequence>`, for an identity column `GEN=<table>.<column>`. Your server answers it:
+  let its handler call `RequestedNumber` of `uMicNextNumber` with the text behind `GEN=`. Without a dot it is a sequence. With exactly one dot it is
+  a table and its identity column, spelled as in the database; a column that is no identity column raises `EDatabaseError`, and so does any
+  character but letters, digits, `_` and `$`. **Known limit:** a table whose name has a blank or another character is refused here; its number
+  comes from `NextID` of its service.
+- **The client asks before it saves:** `Obj.ID := Obj.NextID`, then `Save`. `Save` is `UPDATE OR INSERT`, so a repeat after a lost reply
+  writes the same row and makes no second one.
+- **The key comes with the reply (2.12, only with `--new-key-reply`).** `gen-dataservice --new-key-reply` writes client units, and
+  `update-orm --new-key-reply` changes existing ones, whose `Save` accepts the key 0 of a new row and sends it. The server draws the key,
+  inserts the row and sends the key back; the client puts it into the object. It is done for a table with one number key the server draws
+  (a sequence or an identity column); text keys and all other tables stay. Any other key is saved as before, the reply included.
+  - **The reply:** `rspOK`, for a request with the key 0 with a payload of 8 bytes: the key as `Int64`, the same bytes `cmdNextID` answers
+    with. For any other key `rspOK` without a payload, as before. Your handler writes it:
+    `KeyBefore:= Obj.ID; if Service.Save(Obj) then begin ARspCmd:= rspOK; ARspPayload:= NewKeyReply(KeyBefore, Obj.ID); end;`
+    (`NewKeyReply` is in `uMicNextNumber`; an older copy of that unit does not have it: delete the file and run `update-orm`).
+  - **Update the server first.** An old client with a new server works as before: it never sends the key 0. A new client with an old server
+    saves every row that has a key; for a new row `Save` returns False and logs that the row is stored but its key did not come. The row is
+    then in the table, so do not save the object again.
+  - **A lost reply:** `Save` returns False, the key of the object stays 0, and the client sends nothing again by itself. The row can be in the
+    table: a second `Save` would make a second row. Where that matters, keep `Obj.ID := Obj.NextID` before `Save`; it still works.
+  - **update-orm** adds region `CL-NEWKEY` (and to units on the shared base class the methods `SaveKeyError` and `TakeNewKey`, also to
+    `uMicClientDataService`). A dry run shows it, `repo restore` undoes it. A unit that has the region keeps it in later runs without the option.
+    A `Save` or a key check changed by hand, a server unit whose `Save` draws no number, and a missing base unit are named as `REFUSED
+    --new-key-reply`; that client goes on asking for a key.
+- **The key text of a number (2.11, 2.12).** Up to 2.10 the client unit of a table whose key is a `Byte` or an enumeration had
+  `Format('...|ID=%s', [AID])` in region `CL-KEY`: an `EConvertError` at run time. New units are right since 2.11; `update-orm` renews such a
+  region since 2.12 (before, it took the line for hand code and kept it).
 - **An identity column `GENERATED ALWAYS`** is saved with `OVERRIDING SYSTEM VALUE`, so the number the object has is stored. Until 2.10
   Firebird refused every save of such a table. **Known limit:** a number you assign yourself does not move the
   sequence of the column on, so Firebird can hand out the same number later; move it with `ALTER TABLE ... ALTER ... RESTART WITH`.
 - **A table without a key** (known limit): `Load` has nothing to look for and reads some row of the table.
-- **Known limit:** the key text of an existing `_CLIENT` unit stands outside the regions, so run `gen-dataservice` again for it; `update-orm` leaves it as it was.
+- **Known limit:** the key text of an existing `_CLIENT` unit stands outside the regions, so run `gen-dataservice` again for it; `update-orm` leaves it as it was and names the unit (2.12).
 - **A key only the repository knows** (the table has no primary key, or one of other columns) is named with `MATCHING`. Until 2.10
   Firebird refused the save of a table without a primary key, and with another primary key it looked for the row by that one. The
   repository must hold the constraints of the database (`seed-fb`, `refresh-schema`).
@@ -575,7 +644,8 @@ open; `--exclude:OrmNull` leaves those tests out of a run. Known findings the te
 trip loses TBcd / TBytes / TSQLTimeStamp / stream columns that no DefineProperties carries (M2), and the MStreams string
 format drops every character above U+00FF (`MStreams.WriteB(string)` goes through RawByteString).
 
-`--save-form legacy|current` picks how region 9 (Save) binds its parameters. `legacy` (the default) is the form
+`--save-form legacy|current` picks how region 9 (Save) binds its parameters. Without the option `update-orm` keeps the form each unit has
+(2.12; until 2.11 it wrote `legacy`). `legacy` (the default of `gen-dataservice`) is the form
 existing generated units carry (TableTools before 2026-05-19): the `FIELD_AS_TYPE` accessor (`.AsString`, `.AsInteger`, ...),
 `.AsString` for a `TStringList`, a timestamp without a NULL guard. An enumeration of a one-byte (`BINARY(1)`, `AsByte`)
 column is bound with `Set1Byte(QRYSave.Params[n], Obj.X.ToByte)` in both forms since 2.5, and an enumeration key on

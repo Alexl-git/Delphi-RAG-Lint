@@ -35,17 +35,19 @@ type
 
 const
   TAB_INSET: TRect = (Left: 4; Top: 24; Right: 4; Bottom: 4);
-  TABLE: array[0..20] of TClassRow = (
+  TABLE: array[0..22] of TClassRow = (
     (Name: 'TLabel'; Role: vrLabel; Props: 'AutoSize,Caption'; Defaults: 'AutoSize=True'),
     (Name: 'TcxLabel'; Role: vrLabel; Props: 'AutoSize,Caption'; Defaults: 'AutoSize=True'),
     (Name: 'TEdit'; Role: vrEdit; Props: 'BorderStyle'; Defaults: 'BorderStyle=bsSingle'),
     (Name: 'TButton'; Role: vrButton; Props: 'Caption'; Defaults: ''),
+    (Name: 'TSpeedButton'; Role: vrButton; Props: 'Caption,Glyph'; Defaults: ''),
     (Name: 'TCheckBox'; Role: vrCheck; Props: 'Caption'; Defaults: ''),
     (Name: 'TGroupBox'; Role: vrGroup; Props: 'Caption'; Defaults: ''),
     (Name: 'TPanel'; Role: vrPanel; Props: 'BorderStyle,BevelInner,BevelOuter,BevelWidth,BorderWidth';
      Defaults: 'BorderStyle=bsNone,BevelInner=bvNone,BevelOuter=bvRaised,BevelWidth=1'),
     (Name: 'TScrollBox'; Role: vrScroll; Props: 'BorderStyle'; Defaults: 'BorderStyle=bsSingle'),
     (Name: 'TPageControl'; Role: vrPages; Props: 'ActivePage'; Defaults: ''),
+    (Name: 'TOwnPages'; Role: vrPages; Props: 'ActivePage'; Defaults: ''),
     (Name: 'TTabSheet'; Role: vrPage; Props: 'Caption,TabVisible'; Defaults: ''),
     (Name: 'TcxPageControl'; Role: vrPages; Props: 'ActivePage'; Defaults: ''),
     (Name: 'TcxTabSheet'; Role: vrPage; Props: 'Caption,TabVisible'; Defaults: ''),
@@ -70,8 +72,8 @@ begin
       Result.PublishedProps:= Row.Props.Split([',']);
       for var Item in Row.Defaults.Split([','], TStringSplitOptions.ExcludeEmpty) do
         Result.Defaults:= Result.Defaults + [TPair<string, string>.Create(Item.Split(['='])[0], Item.Split(['='])[1])];
-      Result.ClientInsetKnown:= SameText(pClass, 'TPageControl') or SameText(pClass, 'TNotebook');
-      if SameText(pClass, 'TPageControl') then
+      Result.ClientInsetKnown:= SameText(pClass, 'TPageControl') or SameText(pClass, 'TOwnPages') or SameText(pClass, 'TNotebook');
+      if SameText(pClass, 'TPageControl') or SameText(pClass, 'TOwnPages') then
         Result.ClientInset:= TAB_INSET;
       Exit;
     end;

@@ -87,7 +87,7 @@ end;
 
 procedure TT2a2AutofixQualityTest.Fix(const pPath, pRules: string; pNoBackup: Boolean);
 begin
-  var Args: TArray<string>:= ['lint', '--in', pPath, '--fix', '--apply', '--enable', pRules];
+  var Args: TArray<string>:= ['lint', '--in', pPath, '--fix', '--apply', '--no-compile-gate', '--enable', pRules];
   if pNoBackup then
     Args:= Args + ['--no-backup'];
   TDLEngine.Run(Args, FWork);

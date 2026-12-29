@@ -64,8 +64,8 @@ begin
     var FindingRx: string:= '^[A-Za-z]:\\\S+\.pas:\d+:\d+\s+\[';
     var M: string:= TT43.ViaCmd(Fx, ['lint', Unit1, '--enable', Rules], True);
     var Ls: TArray<string>:= NonEmptyLines(M);
-    var Note: TArray<string>:= Where(Ls, '^drag-lint: note: no index covers this file');
-    FRec.Add('1. the no-index note is one whole line', (Length(Note) = 1) and TT43.Rx(Note[0], 'A 0 above does not mean they are clean\.\s*$'), 'note=' + string.Join(' | ', Note));
+    var Note: TArray<string>:= Where(Ls, '^drag-lint: note: checked without an index');
+    FRec.Add('1. the no-index note is one whole line', (Length(Note) = 1) and TT43.Rx(Note[0], 'did not run; --db <index\.sqlite> adds them\.\s*$'), 'note=' + string.Join(' | ', Note));
     var Finds: TArray<string>:= Where(Ls, '\[(info|warning|error|hint)\]');
     var Bad: TArray<string>:= nil;
     for var S: string in Finds do

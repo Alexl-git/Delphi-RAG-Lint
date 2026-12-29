@@ -31,6 +31,9 @@
       "ask": "How do I see the structure, usages, callers and findings of a unit without the IDE plugin?"
     },
     {
+      "ask": "How do I format one method in a window, with a preview and an undo?"
+    },
+    {
       "ask": "How do I open the DL Console at the cursor from an old Delphi, VS Code or Claude Code?"
     }
   ],

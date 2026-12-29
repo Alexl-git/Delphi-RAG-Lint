@@ -94,12 +94,14 @@ Without `--apply` the command is a DRY RUN: it reports what it would fix
 and writes no source file and no index. With `--apply`, naming fixes may
 first reindex stale owning project indexes. Always dry-run first.
 
-Only rules marked fixable are applied; 166 of the 877 rules are fixable
+Only rules marked fixable are applied; 166 of the 880 rules are fixable
 (`drag-lint rules --json` reports a `fixable` field per rule).
 
 ## What it needs
 
 No index required -- `lint --in` works on a single file.
+Without an index the unit is compiled by itself before and after the repairs; a repair
+that breaks it is not written. See [fixer compile gate](fixer-compile-gate).
 
 ## Example
 
