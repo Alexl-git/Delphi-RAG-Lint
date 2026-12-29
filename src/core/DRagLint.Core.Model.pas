@@ -753,7 +753,9 @@ const
     classes with a library ancestor, library types in reads, raise, handle and casts, generic types by their number of parameters,
     escaped names, short library unit names (VCL before FMX), elements of array of const, class references of the library, constant
     tables of routines, and copies of a unit that declare nothing for the platform are passed over. }
-  DRAGLINT_RESOLVER_VERSION = '2.11.0';
+  { 2.11.0 -> 2.12.0 (2026-12-29, FORIN312): a step through a string helper of a copied library unit keeps the type arguments of its
+    result, so a for-in over `GetString(B).Split(..)` knows its element type again. }
+  DRAGLINT_RESOLVER_VERSION = '2.12.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>

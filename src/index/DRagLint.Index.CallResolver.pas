@@ -3704,7 +3704,8 @@ type
     /// <param name="ACallRef">The site: its file, line and enclosing routine scope the names.</param>
     /// <param name="AReceiverExpr">The receiver text TypeReceiverCore was given.</param>
     /// <param name="AText">In: what TypeReceiverCore answered. Out: unchanged when no rung here applies; else the
-    /// type text reached, with any pending tail no project helper declares left for the oracle.</param>
+    /// type text reached, its type arguments in Args, with any pending tail no project helper declares left for
+    /// the oracle.</param>
     /// <returns>The project type the text names when the tail was stepped to its end, else 0.</returns>
     /// <remarks>Only ever called with TypeReceiverCore's 0 answer, so no receiver that typed before changes.
     /// A helper step needs exactly one active project helper (ActiveTypeHelper) and a member whose result text
@@ -14711,6 +14712,7 @@ begin
   { a pending tail on a type a PROJECT helper helps: the helper's members, step by step, while one is active }
   var Names: TArray<string>:= AText.Pending.Split(['.']);
   var Text: string:= AText.Text;
+  var Args: string:= ''; { 2.12: the `<string>` of a step's TArray<string> }
   var Done: Integer:= 0;
   while Done <= High(Names) do
   begin
@@ -14720,14 +14722,17 @@ begin
     var Next: string:= ChainMemberText(Helper, Names[Done], False, StepFile, StepScope);
     if (Next = '') or not TypeTextSameAt(Next, StepFile, StepScope, ACallRef.FileId, ACallRef.EnclosingSymbolId) then Break;
     Text:= NormalizeTypeLeaf(Next);
+    Args:= if Next.Contains('<') then Next.Substring(Next.IndexOf('<')) else '';
     Inc(Done);
-    if ResolveTypeNameToSymbol(Text, ACallRef.FileId) > 0 then Break; { a project type: its members are the project walk's }
+    if ResolveTypeNameToSymbol(Text + Args, ACallRef.FileId) > 0 then Break; { a project type: its members are the project walk's }
   end;
   if Done = 0 then Exit;
   AText        := Default(TRcvTypeText);
   AText.Text   := Text;
+  AText.Args   := Args;
+  if Args <> '' then AText.RawFile:= ACallRef.FileId; { each step names the same type at the site }
   AText.Pending:= string.Join('.', Names, Done, Length(Names) - Done);
-  if AText.Pending = '' then Result:= DerefPointerAlias(ResolveTypeNameToSymbol(Text, ACallRef.FileId));
+  if AText.Pending = '' then Result:= DerefPointerAlias(ResolveTypeNameToSymbol(Text + Args, ACallRef.FileId));
 end;
 
 { 1.71: True when AExpr is one selector chain: an identifier, then only `.Name`, `(..)`, `[..]` and `^` steps. }
