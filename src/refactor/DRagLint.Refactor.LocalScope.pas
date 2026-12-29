@@ -114,6 +114,7 @@ function IsOther(const ALeft, ARight: TTSNode): Boolean;
 
 /// <summary>True for a word that the built-in assembler reads as a register, a size or an operator, and never as a local.</summary>
 /// <param name="AName">The word, any case.</param>
+/// <returns>The answer.</returns>
 function IsAsmWord(const AName: string): Boolean;
 
 implementation
