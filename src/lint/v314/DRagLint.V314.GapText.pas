@@ -29,6 +29,7 @@ type
     FUnit: TV210Unit;
     FNum : TNumUnit;
     FText: string;
+    function DeclaredHere(const AName: string): string;
   public
     /// <summary>Prepares the questions.</summary>
     /// <param name="AUnit">The unit being linted; owned by the caller.</param>
@@ -40,11 +41,11 @@ type
     /// <param name="AEnd">The byte after the last one.</param>
     /// <returns>Lower case, comments blanked out; '' for an empty range.</returns>
     function Slice(AFrom, AEnd: Cardinal): string;
-    /// <summary>Source of the routine around a node, from its heading to the node.</summary>
+    /// <summary>Source of the routine around a node, from the end of its heading to the node.</summary>
     /// <param name="ANode">Any node.</param>
     /// <returns>Lower case, comments blanked out; '' outside a routine.</returns>
     function Before(const ANode: TTSNode): string;
-    /// <summary>Declared type of a name: a local variable, a parameter, or with an index a field or unit variable.</summary>
+    /// <summary>Declared type of a name: a local variable, a parameter, a field or a variable of the unit.</summary>
     /// <param name="ANode">The name, or Self with a dot and a name.</param>
     /// <returns>Lower case without blanks; '' when unknown. A type name that this unit declares as an array gives the array.</returns>
     function TypeOf(const ANode: TTSNode): string;
@@ -123,12 +124,30 @@ end;
 function TGapText.Before(const ANode: TTSNode): string;
 begin
   var LRoutine: TTSNode:= V210Routine(ANode);
-  Result:= if LRoutine.IsNull then '' else Slice(LRoutine.StartByte, ANode.StartByte);
+  if LRoutine.IsNull then Exit('');
+  { the heading looks at nothing: IsEmptyLine(S) is a name and a parameter }
+  var LHeading: TTSNode:= LRoutine.ChildByField('header');
+  Result:= Slice(if LHeading.IsNull then LRoutine.StartByte else LHeading.EndByte, ANode.StartByte);
+end;
+
+{ The type after AName in the interface section; '' when it is not there or stands there with two types. For a run without an index. }
+function TGapText.DeclaredHere(const AName: string): string;
+begin
+  Result:= '';
+  var LEnd: TMatch:= TRegEx.Match(FText, '(?m)^\s*implementation\b');
+  var LInterface: string:= if LEnd.Success then Copy(FText, 1, LEnd.Index) else FText;
+  for var LPlace: TMatch in TRegEx.Matches(LInterface, '(?<![\w.])' + TRegEx.Escape(AName) + '\s*(?:,[\w\s,]*)?:\s*([^;:=()]+);') do
+  begin
+    var LType: string:= TRegEx.Replace(LPlace.Groups[1].Value, '\s+', '');
+    if (Result <> '') and (Result <> LType) then Exit('');
+    Result:= LType;
+  end;
 end;
 
 function TGapText.TypeOf(const ANode: TTSNode): string;
 begin
   Result:= TRegEx.Replace(LowerCase(FNum.TypeOf(ANode)), '\s+', '');
+  if (Result = '') and (not ANode.IsNull) and (ANode.NodeType = V210_IDENT) then Result:= DeclaredHere(FUnit.Low(ANode));
   if not TRegEx.IsMatch(Result, '^[a-z_]\w*$') then Exit;
   var LDeclared: TMatch:= TRegEx.Match(FText, '\b' + Result + '\s*=\s*((?:packed\s+)?array\b[^;]*);');
   if LDeclared.Success then Result:= TRegEx.Replace(LDeclared.Groups[1].Value, '\s+', '');

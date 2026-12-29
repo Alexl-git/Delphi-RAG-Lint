@@ -2112,6 +2112,7 @@ Described in:
 * [Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)](../../docs/wiki/proof-rules.md)
 * [Half-filled records, code page texts, comments in forms: six rules](../../docs/wiki/own-fault-rules.md)
 * [Wrong use of Windows and RTL calls: seven rules](../../docs/wiki/system-call-rules.md)
+* [Counts and borders: five rules](../../docs/wiki/off-by-one-rules.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -2282,6 +2283,7 @@ Described in:
 * [Captions, shortcuts, dialogs and messages by the UI guidelines (eleven rules)](../../docs/wiki/ui-wording-layout.md)
 * [Fonts too small to read or not on this PC (four rules)](../../docs/wiki/font-sizes.md)
 * [Components named in a string](../../docs/wiki/component-names.md)
+* [Counts and borders: five rules](../../docs/wiki/off-by-one-rules.md)
 
 ### lint-project
 

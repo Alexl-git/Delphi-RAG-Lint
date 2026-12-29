@@ -3376,6 +3376,36 @@ end;
 
 TArray came with Delphi 2009. In older versions declare the type: `type TValues = array of Integer`, with the element type that you need.
 
+## index-check-admits-count
+
+An index check that lets the count itself through (`if I > L.Count then Exit`) before L\[I]: the last index is Count - 1
+
+The entries of a list are numbered from 0 to `Count - 1`. A check with `> Count` looks right and stops every index but one: `Count` itself. The next line then fails with exactly this index, with an exception of the list, or for a dynamic array with whatever stands in memory behind it.
+
+Default: ON, warning. The code uses `System.Classes, System.SysUtils`.
+
+**Wrong**
+
+```pascal
+function CustomerName(ANames: TStrings; AIndex: Integer): string;
+begin
+  if (AIndex < 0) or (AIndex > ANames.Count) then
+    raise ERangeError.Create('No such customer');
+  Result := ANames[AIndex];
+end;
+```
+
+**Right**
+
+```pascal
+function CustomerName(ANames: TStrings; AIndex: Integer): string;
+begin
+  if (AIndex < 0) or (AIndex >= ANames.Count) then
+    raise ERangeError.Create('No such customer');
+  Result := ANames[AIndex];
+end;
+```
+
 ## index-possibly-out-of-range
 
 Array index not proven within the array's range on both sides (proof-failure sweep, OFF from 2.4: enable for an audit) -- ERangeError is only the last resort
@@ -6699,6 +6729,53 @@ type
 function Total(const ALine: TOrderLine): Currency;
 begin
   Result := ALine.Price * ALine.Quantity;
+end;
+```
+
+## move-one-element-too-many
+
+Move closes the gap of a deleted entry with Count - I instead of Count - I - 1 entries: the last one is read from beyond the end
+
+Behind the entry that goes away stand `Count - Index - 1` entries. Moving `Count - Index` of them reads one entry behind the last one. Mostly that is only garbage in a place that nobody looks at. When the array is full, the read goes past its memory, and that is an access violation once in a while.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TPriceList = class
+  private
+    FPrices: array of Currency;
+    FCount: Integer;
+  public
+    procedure Delete(AIndex: Integer);
+  end;
+
+procedure TPriceList.Delete(AIndex: Integer);
+begin
+  Move(FPrices[AIndex + 1], FPrices[AIndex], (FCount - AIndex) * SizeOf(Currency));
+  Dec(FCount);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TPriceList = class
+  private
+    FPrices: array of Currency;
+    FCount: Integer;
+  public
+    procedure Delete(AIndex: Integer);
+  end;
+
+procedure TPriceList.Delete(AIndex: Integer);
+begin
+  if AIndex < FCount - 1 then
+    Move(FPrices[AIndex + 1], FPrices[AIndex], (FCount - AIndex - 1) * SizeOf(Currency));
+  Dec(FCount);
 end;
 ```
 
