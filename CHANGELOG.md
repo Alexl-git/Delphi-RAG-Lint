@@ -33,7 +33,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Graph viewer: the notes for text documents that 2.9.0 announced were not in the viewer of 2.9.0 to 2.11.0; they are now.
 
 ### ORM generator
-- Generated server units draw the number of a new row through `uMicNextNumber` (`NextSequence` / `NextIdentity`). `NextID` of units and base units written up to 2.11 ended in an access violation; `update-orm` names such a unit.
+- Generated server units draw the number of a new row through `uMicNextNumber` (`NextSequence` / `NextIdentity`). `NextID` of units and base units written up to 2.11 ended in an access violation; `update-orm` repairs it.
+- `uMicNextNumber` has `RequestedNumber`: the answer to `GEN=<sequence>` and `GEN=<TABLE>.<COLUMN>` of an identity column.
+- `update-orm` renews the key text of a client unit whose key is a Byte or an enumeration (up to 2.10 it had `%s`, an EConvertError at run time).
 - A row with a NUMERIC or DECIMAL column of 10 to 18 digits with 4 decimals can be saved (before: error -338, parameter type changed).
 - `refresh-schema` and `update-orm` list the columns that changed; a `VAR_TYPE` set by hand stays while the column keeps its type.
 - `update-orm` keeps the form of `Save` a unit has.
