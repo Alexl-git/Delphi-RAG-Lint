@@ -2681,6 +2681,16 @@ type
     /// <param name="ARcv">What stands before the name: '' or the name of a unit.</param>
     /// <param name="AEdge">ExternalTarget / ExternalKind are set and the receiver type is cleared when True.</param>
     /// <returns>True when bound: EXTERNAL_KIND_TYPE and the qualified name of the type.</returns>
+    /// <summary>2.13: whether a unit the file uses declares the name, or may declare it because no index holds the unit.</summary>
+    /// <param name="ASite">The place of the name; only its file is read.</param>
+    /// <param name="AName">The name.</param>
+    /// <returns>False where each used unit is known not to declare it; units of the vendor count as known.</returns>
+    function UsedUnitMayDeclare(const ASite: TReference; const AName: string): Boolean;
+    /// <summary>2.13: the type a bare name stands for when only the compiler itself declares it: Integer, Char, Pointer, string.</summary>
+    /// <param name="ASite">A name that no declaration of the project hides and no library type answers.</param>
+    /// <returns>`System.` and the name as the manual writes it; '' for any other name, and where a used unit or an ancestor that no
+    /// index holds may declare it.</returns>
+    function CompilerTypeAt(const ASite: TReference): string;
     /// <remarks>Declines when the project declares a bare name anywhere it can reach, when a with target may own the name, and
     /// when something nearer than the unit has the name of the unit.</remarks>
     function BindLibraryTypeName(const ACallRef: TReference; const ARcv: string; var AEdge: TCallEdge): Boolean;
@@ -6004,7 +6014,9 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.MultiHostRef"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function ResolveLibraryTypeUse(const ARef: TReference; out AExternalKind: string): string;
+    /// <param name="ACompilerTypes">2.13: True answers the types that no unit declares too (CompilerTypeAt): for a cast and for a
+    /// type read as a value, `SizeOf(Char)`. A type_use of them stays without a target.</param>
+    function ResolveLibraryTypeUse(const ARef: TReference; out AExternalKind: string; ACompilerTypes: Boolean = False): string;
     /// <summary>1.69 150-RB2-c: the units visible at a ref's site in source order -- System, SysInit,
     /// the interface uses, then the implementation uses written above the site (lower-cased).</summary>
     /// <param name="ARef">The site; FileId and StartLine read.</param>
@@ -22988,15 +23000,15 @@ end;
 
 { 2.2 X6 (c): an unresolved uses entry in an Embarcadero namespace (or its pre-XE2 bare name) re-declares no compiler
   intrinsic; any other unresolved unit may. }
-function TCallResolver.BindBareIntrinsic(const ACallRef: TReference; ATypeId: Int64; var AEdge: TCallEdge): Boolean;
+function TCallResolver.UsedUnitMayDeclare(const ASite: TReference; const AName: string): Boolean;
 
   { 2.11: a unit the library index holds declares what its rows say; one that no index holds may declare anything. }
   function LibraryUnitMayDeclare(const AUnit: string): Boolean;
   var
     AllOverload: Boolean;
   begin
-    Result:= not FOracle.NamesLibraryUnit(AUnit) or FOracle.UnitDeclaresName(AUnit, ACallRef.NameText, AllOverload)
-      or FOracle.UnitDeclaresType(AUnit, ACallRef.NameText);
+    Result:= not FOracle.NamesLibraryUnit(AUnit) or FOracle.UnitDeclaresName(AUnit, AName, AllOverload)
+      or FOracle.UnitDeclaresType(AUnit, AName);
   end;
 
 begin
@@ -23011,13 +23023,7 @@ begin
   if (ATypeId > 0) and (SymbolById(ATypeId).Kind not in [skUnit, skProgram, skPackage])
      and (((FirstUnresolvedAncestorName(ATypeId) <> '') and not LibraryProvesAbsent(ATypeId, Name)) or ChainDeclaresName(ATypeId, Name)) then Exit;
   var Host: Int64:= RefUnitFile(ACallRef.FileId);
-  if UnitDeclares(Host, Lc, True) then Exit;
-  for var Slot: TUsesSlot in UsesSlotsOf(Host) do
-  begin
-    var Declares: Boolean:= if Slot.Target > 0 then UnitDeclares(Slot.Target, Lc, True)
-                            else not IsEmbarcaderoUnitName(Slot.Name) and UnresolvedMayDeclare(Slot.Name, Lc) and LibraryUnitMayDeclare(Slot.Name);
-    if Declares then Exit;
-  end;
+  if UnitDeclares(Host, Lc, True) or UsedUnitMayDeclare(ACallRef, Name) then Exit;
   AEdge.ExternalTarget:= INTRINSIC_SYSTEM_PREFIX + Name;
   AEdge.ExternalKind  := EXTERNAL_KIND_INTRINSIC;
   Result:= True;
@@ -23033,10 +23039,10 @@ begin
   Result:= if ARcv = '' then
     WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, ACallRef.NameText, WithType, WithKind) = wvNone
   else
-    IsDottedIdent(ARcv) and FOracle.NamesLibraryUnit(ARcv) and not NameNearerThanUnit(ACallRef, ARcv);
+    IsDottedIdent(ARcv) and (SameText(ARcv, SYSTEM_UNIT) or FOracle.NamesLibraryUnit(ARcv)) and not NameNearerThanUnit(ACallRef, ARcv);
   if not Result then Exit;
   var Kind: string;
-  var Target: string:= ResolveLibraryTypeUse(ACallRef, Kind);
+  var Target: string:= ResolveLibraryTypeUse(ACallRef, Kind, True);
   Result:= Target <> '';
   if not Result then Exit;
   AEdge.ExternalTarget      := Target;
@@ -23194,6 +23200,18 @@ begin
     or EnclosingClassChainDeclares(ASite.EnclosingSymbolId, AName, ClassId);
 end;
 
+{ 2.13: the types no unit declares, System neither, as the manual writes them. `string` is a word of the language. }
+function CompilerTypeOf(const AName: string): string;
+const
+  COMPILER_TYPES: array[0..36] of string = ('AnsiChar', 'AnsiString', 'Boolean', 'Byte', 'ByteBool', 'Cardinal', 'Char', 'Comp',
+    'Currency', 'Double', 'Extended', 'Int64', 'Integer', 'LongBool', 'LongInt', 'LongWord', 'NativeInt', 'NativeUInt', 'OleVariant',
+    'PAnsiChar', 'PChar', 'Pointer', 'PWideChar', 'Real', 'Real48', 'ShortInt', 'ShortString', 'Single', 'SmallInt', 'string',
+    'UInt64', 'UnicodeString', 'Variant', 'WideChar', 'WideString', 'Word', 'WordBool');
+begin
+  var At: Integer:= IndexText(AName, COMPILER_TYPES);
+  Result:= if At < 0 then '' else SYSTEM_UNIT + '.' + COMPILER_TYPES[At];
+end;
+
 function TCallResolver.LibraryAncestorMember(const ARef: TReference; out AKind: TSymbolKind;
   out ASignatures: TArray<string>): string;
 begin
@@ -23237,6 +23255,30 @@ var
   Kind   : TSymbolKind   ;
   Sigs   : TArray<string>;
   ClassId: Int64         ;
+begin
+  Result:= False;
+  var Lc: string:= LowerCase(AName);
+  for var Slot: TUsesSlot in UsesSlotsOf(RefUnitFile(ASite.FileId)) do
+  begin
+    Result:= if Slot.Target > 0 then UnitDeclares(Slot.Target, Lc, True)
+             else not IsEmbarcaderoUnitName(Slot.Name) and UnresolvedMayDeclare(Slot.Name, Lc) and LibraryUnitMayDeclare(Slot.Name);
+    if Result then Exit;
+  end;
+end;
+
+function TCallResolver.CompilerTypeAt(const ASite: TReference): string;
+var
+  ClassId: Int64;
+begin
+  Result:= CompilerTypeOf(ASite.NameText);
+  if (Result = '') or SameText(ASite.NameText, 'string') then Exit;
+  if UsedUnitMayDeclare(ASite, ASite.NameText) then Exit('');
+  EnclosingClassChainDeclares(ASite.EnclosingSymbolId, '', ClassId);
+  if (ClassId > 0) and (SymbolById(ClassId).Kind in TYPE_KINDS) and (FirstUnresolvedAncestorName(ClassId) <> '')
+     and not LibraryProvesAbsent(ClassId, ASite.NameText) then Result:= '';
+end;
+
+function TCallResolver.BindBareIntrinsic(const ACallRef: TReference; ATypeId: Int64; var AEdge: TCallEdge): Boolean;
 begin
   Result:= (Length(FExtraStores) > 0) and FNameToRoutines.ContainsKey(LowerCase(ACallRef.NameText))
     and (LibraryAncestorMember(ACallRef, Kind, Sigs) <> '') and (Kind in METHOD_KINDS)
@@ -23423,7 +23465,7 @@ begin
     of the enclosing class that is neither, which Kind tells, is nearer. }
   if (Result = '') and Open and (Rcv = '') and (Kind = Default(TSymbolKind)) and SameText(ARef.Kind, 'read') then
   begin
-    Result:= ResolveLibraryTypeUse(ARef, AExternalKind);
+    Result:= ResolveLibraryTypeUse(ARef, AExternalKind, True);
     if Result <> '' then
     begin
       Inc(FLibReadStats.Types);
@@ -23505,7 +23547,7 @@ begin
     if (U = Lc) or U.StartsWith(Lc + '.') or U.EndsWith('.' + Lc) then Exit(True);
 end;
 
-function TCallResolver.ResolveLibraryTypeUse(const ARef: TReference; out AExternalKind: string): string;
+function TCallResolver.ResolveLibraryTypeUse(const ARef: TReference; out AExternalKind: string; ACompilerTypes: Boolean): string;
 const
   LOCAL_TYPE_KINDS: TSymbolKindSet = [skClass, skInterface, skRecord, skTypeAlias, skEnum, skClassRef];
 var
@@ -23558,7 +23600,7 @@ begin
   if not Open or ((Rcv = '') and (ProjectDeclaresTypeAtSite(ARef, SiteGeneric) or DeclaredInScope)) then Exit;
   { 1.69 PERF-INDEX: a qualifier no library unit is named ('FList.Count', 'Self.Caption') cannot bind -- BindTypeName
     keeps only candidates of that unit -- so the oracle is not asked (64k of 160k DL type-use sites). }
-  if (Rcv <> '') and not FOracle.NamesLibraryUnit(Rcv) then Exit;
+  if (Rcv <> '') and not SameText(Rcv, SYSTEM_UNIT) and not FOracle.NamesLibraryUnit(Rcv) then Exit;
   FOracle.OwnUses:= FileOwnUses(ARef.FileId); // a tie is re-decided on the file's own uses
   try
     Result:= FOracle.BindTypeName(ARef.NameText, SiteGeneric, FileUsesUnits(ARef.FileId), SiteUsesInOrder(ARef), Rcv);
@@ -23817,3 +23859,5 @@ begin
 end;
 
 end.
+  if (Result = '') and ACompilerTypes then
+    Result:= if Rcv = '' then CompilerTypeAt(ARef) else if SameText(Rcv, SYSTEM_UNIT) then CompilerTypeOf(ARef.NameText) else '';

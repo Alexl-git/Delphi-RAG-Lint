@@ -1287,6 +1287,8 @@ uses
   DLT.V311resolve.Links in 'areas\v311resolve\DLT.V311resolve.Links.pas',
   DLT.Area.V312links in 'areas\v312links\DLT.Area.V312links.pas',
   DLT.V312links.Calls in 'areas\v312links\DLT.V312links.Calls.pas',
+  DLT.Area.V313index in 'areas\v313index\DLT.Area.V313index.pas',
+  DLT.V313index.Resolver in 'areas\v313index\DLT.V313index.Resolver.pas',
   DLT.Area.V290w56 in 'areas\v290w56\DLT.Area.V290w56.pas',
   DLT.V290w56.Runner in 'areas\v290w56\DLT.V290w56.Runner.pas',
   DLT.V290w56.Memo in 'areas\v290w56\DLT.V290w56.Memo.pas',
