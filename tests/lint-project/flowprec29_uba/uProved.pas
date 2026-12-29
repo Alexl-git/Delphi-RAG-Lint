@@ -171,10 +171,10 @@ end;
 { the type is not in the index: its members may be routines that set it up }
 function Unknown: Integer;
 var
-  Builder: TVendorBuilder;
+  Builder, Second: TVendorBuilder;
 begin
   Builder.SetCapacity(4); // MAYBE
-  Result := Builder.Count; // MAYBE
+  Result := Second.Count; // MAYBE
 end;
 
 function Buffers: Integer;
