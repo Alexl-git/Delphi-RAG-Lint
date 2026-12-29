@@ -1696,7 +1696,7 @@ end;
 { A file dcc compiles as source, in a single-byte or UTF-8 encoding: a directive at its top is read by dcc. }
 function IsProvable(const pPath: string; const pBytes: TBytes): Boolean;
 begin
-  if not MatchText(ExtractFileExt(pPath), ['.pas', '.dpr', '.dpk']) then Exit(False);
+  if not MatchText(ExtractFileExt(pPath), ['.pas', '.dpr', '.dpk', '.inc']) then Exit(False);
   Result:= not ((Length(pBytes) >= Length(CUtf16LeBom))
             and (CompareMem(@pBytes[0], @CUtf16LeBom[0], Length(CUtf16LeBom)) or CompareMem(@pBytes[0], @CUtf16BeBom[0], Length(CUtf16BeBom))));
 end;
@@ -1786,7 +1786,8 @@ var
     if Outcome.Proof = gpNotCompiled then
     begin
       RollBackAs(CGateNotCompiled, Format('%s builds after the rewrite, but its build did not compile %s, so it proves nothing for ' +
-        'the rewrite (a unit outside the project, or a same-named unit found first on its search path)',
+        'the rewrite (a unit outside the project, or a same-named unit found first on its search path; for an include file: only a ' +
+        'branch left out takes it in, or it stands behind {$HINTS OFF})',
         [ExtractFileName(pReq.Project), string.Join(', ', Outcome.Unproved)]));
       Exit(True);
     end;

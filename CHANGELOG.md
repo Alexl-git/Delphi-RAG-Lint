@@ -16,7 +16,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A cast to a type of the compiler, `Integer(X)` or `Pointer(X)`, and other uses of such a name in code link to the name in `System`.
 - **Overloads, closer to the compiler:** `TSame = type TBase` is another type than `TBase`; the type of a republished property and of a member of a generic ancestor is known; a condition inside the arguments is read as it was compiled. A real constant without a type beside other types is no longer called certain, because the 32-bit and the 64-bit compiler choose differently.
 - **`for..in` over a string, an array, a set, a list of values or a text calls no `GetEnumerator`**, `MoveNext` or `Current`, as in the compiler, even when a helper has a method of that name. `find-callees` leaves these calls out; `--all` lists them.
-- `Declared(Value)` is false for a value of an enumeration declared under `{$SCOPEDENUMS ON}`, as in the compiler.
+- `Declared(Value)` is false for a value of an enumeration declared under `{$SCOPEDENUMS ON}`, as in the compiler. This also holds for enumerations of the libraries; `Declared(TEnum.Value)` is answered, too.
 - An include file that appears nearer than the one used before is noticed by the next index run.
 
 ### Search and answers
@@ -27,8 +27,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Rules
 - **A library routine called without brackets counts like the same call with brackets** in `side-effect-in-short-circuit`, `query-name-with-effect`, `property-getter-with-effect` and `heavy-initialization`. Library functions known to write nothing no longer cause a finding there.
 - **`lint` and `lint-all` name their settings file** (`lint: settings: <file>`, on stderr) and say when it stands in a folder above the project. Where they look has not changed.
+- `uses-movable-to-implementation` no longer judges a unit that was edited in the same second as the index run.
 - **New rule `findcomponent-name-not-on-form`** (off by default): `FindComponent` gets a name, also one from a constant array, that no form has.
 - `datamodule-component-unused` no longer reports a component that is named in a constant or a constant array.
+
+### Refactorings
+- **Include files and branches that this build leaves out are read as well.** When a name is used there, `rename`, `safe-delete`, `change-signature`, `create-overload`, `extract-method`, `move-member`, `extract-superclass`, `extract-interface --retype-consumer` and the repairs of `lint --fix` change every place, or refuse and name the file and the line. Before, such a use could be left behind.
 
 ### Forms and components
 - **A component named only in a string is seen.** `usages`, `find-callers`, `impact` and Find Usages in RAD Studio say "named in a string: N". `safe-delete` refuses such a component, and `find-deadcode` leaves it out.

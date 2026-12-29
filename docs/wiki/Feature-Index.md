@@ -1035,7 +1035,6 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [filename-compare-case](rules#filename-compare-case) -- bug-patterns, warning
 * [fillchar-args-swapped](rules#fillchar-args-swapped) -- bug-patterns, warning, fixable
 * [finalization-after-dependency](rules#finalization-after-dependency) -- project-wide, warning
-* [findcomponent-name-not-on-form](rules#findcomponent-name-not-on-form) -- bug-patterns, warning
 * [firedac-open-execsql-mismatch](rules#firedac-open-execsql-mismatch) -- firedac, warning, fixable
 * [first-char-address](rules#first-char-address) -- bug-patterns, warning
 * [fixed-array-counter-unchecked](rules#fixed-array-counter-unchecked) -- bug-patterns, warning

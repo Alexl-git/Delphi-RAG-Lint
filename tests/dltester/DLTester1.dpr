@@ -1298,6 +1298,7 @@ uses
   DLT.Area.V311resolve in 'areas\v311resolve\DLT.Area.V311resolve.pas',
   DLT.V311resolve.Links in 'areas\v311resolve\DLT.V311resolve.Links.pas',
   DLT.Area.V313index in 'areas\v313index\DLT.Area.V313index.pas',
+  DLT.V313index.Includes in 'areas\v313index\DLT.V313index.Includes.pas',
   DLT.V313index.Preprocess in 'areas\v313index\DLT.V313index.Preprocess.pas',
   DLT.Area.V312links in 'areas\v312links\DLT.Area.V312links.pas',
   DLT.V312links.Calls in 'areas\v312links\DLT.V312links.Calls.pas',
