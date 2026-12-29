@@ -5,9 +5,9 @@ TDLTV270FpHarv27ATest.GeneratedRoutineShell
 	.concat: a loop the source bounds is silent
 	.concat: failed rows of a test are silent
 	.concat: the same code in production
-	.dpr: Contest is no test
+	.dpr: console program of any name is silent
 	.dpr: console test program is silent
-	.dpr: console tool
+	.dpr: console tool is silent
 	.dpr: test name without console
 	.drift: a callback argument raises
 	.envy: fixture class and set-up are silent
