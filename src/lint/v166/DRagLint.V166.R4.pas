@@ -732,6 +732,14 @@ begin
   end;
 end;
 
+{ 2.12: True when a comparison or another binary operator is what the condition of AIf comes to: 
+ot A = B compares (not A) with B, the
+  not covers the left operand only. }
+function NotIsOnTheLeftOnly(const AIf: TTSNode): Boolean;
+begin
+  Result := AIf.ChildByField('condition').NodeType = 'exprBinary';
+end;
+
 { FP-F3 (1.67): True when AIf is a link of an else-if chain -- the else branch of an enclosing if-else. The final else
   of such a chain is the success path of a guard chain, not a branch to swap (MEASURE-ON: 8 NOISE). }
 function IsElseIfLink(const AIf: TTSNode): Boolean;
@@ -783,7 +791,7 @@ var
       var LText := CmpText(ASrc, N);
       if TRegEx.IsMatch(LText, RX_IF_NOT) and IsSingleNegation(IfCondition(LText))
         and (N.NamedChildCount > 0) and not StartsText('if', Trim(CmpText(ASrc, N.NamedChild(N.NamedChildCount - 1))))
-        and not IsElseIfLink(N) and not ThenIsInherited(ASrc, N)
+        and not NotIsOnTheLeftOnly(N) and not IsElseIfLink(N) and not ThenIsInherited(ASrc, N)
         and not IfHeaderIsVariant(if ARawSrc <> nil then ARawSrc else ASrc, N) then
         LOut.Add(CmpFinding(AFile, RULE_NEGATED_CONDITION_WITH_ELSE, SEV_HINT,
           'Negated condition with an else branch: write the positive condition and swap the branches', N, N));
