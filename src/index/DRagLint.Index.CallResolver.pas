@@ -879,6 +879,7 @@ type
     FSlots        : TArray<TUsesSlot>;
     FDprUses  : TArray<string>;
     FDprLoaded: Boolean;
+    FUnitAliases: TDictionary<string, string>; { 2.13: AliasTarget; nil until asked }
     { D01: the project's helper rows per lower-cased library type name (type_helpers by name). }
     FLibTypeHelpers: TDictionary<string, TArray<THelperEdge>>;
     { 2.9 RESOLVE29: the helper rows per project type id, asked at every level of a member lookup. }
@@ -2791,6 +2792,15 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ProjectNamespaces(AProjectFileId: Int64): TArray<string>;
+    /// <summary>2.13: the unit a name means that is a unit alias of the project (DCC_UnitAlias): `WinTypes` is `winapi.windows`.</summary>
+    /// <param name="AUnit">A unit name as the source writes it.</param>
+    /// <returns>The unit in lower case; AUnit itself when it is no alias, or when the programs of the index do not all have the
+    /// alias with the one target.</returns>
+    function AliasTarget(const AUnit: string): string;
+    /// <summary>2.13: the uses entries of a file, each with the unit it means (AliasTarget).</summary>
+    /// <param name="AFileId">The file.</param>
+    /// <returns>As ISymbolStore.GetUnitUsesForFile, in the same order.</returns>
+    function UsesOf(AFileId: Int64): TArray<TUnitUse>;
     /// <summary>149 RB2 item 3: AFileId's OWN uses (both sections, lower-cased, source order) --
     /// FileUsesUnits without the .dpr part.</summary>
     /// <param name="AFileId">The referencing file.</param>
@@ -7396,6 +7406,7 @@ destructor TCallResolver.Destroy;
 begin
   FAnonByFile.Free;
   FCompiledLines.Free;
+  FUnitAliases.Free;
   FKeptRefs.Free;
   FLibraryLines.Free;
   FLibTypeHelpers.Free;
@@ -7893,7 +7904,7 @@ begin
   Result:= False;
   var DeclUnit: string:= ChangeFileExt(ExtractFileName(FStore.GetFilePath(UnitFileOfDecl(ADeclFile))), '');
   if DeclUnit = '' then Exit;
-  for var U: TUnitUse in FStore.GetUnitUsesForFile(RefUnitFile(AFileId)) do
+  for var U: TUnitUse in UsesOf(RefUnitFile(AFileId)) do
     if SameText(U.UnitName, DeclUnit) or EndsText('.' + U.UnitName, DeclUnit) then Exit(True);
 end;
 
@@ -8039,7 +8050,7 @@ var
       BestLine:= -1;
       BestCol := -1;
       BestSec := Low(TUnitUseSection);
-      var UsesList: TArray<TUnitUse>:= FStore.GetUnitUsesForFile(AFile);
+      var UsesList: TArray<TUnitUse>:= UsesOf(AFile);
       for var I: Integer:= 0 to Picked.Count - 1 do
       begin
         var Hits: Integer:= 0;
@@ -10622,7 +10633,7 @@ begin
   FSlots    := nil;
   var Found: TArray<TUsesSlot>:= nil;
   if not FFileScope.TryGetValue(AFile, Scope) then Scope:= nil;
-  for var U: TUnitUse in FStore.GetUnitUsesForFile(AFile) do
+  for var U: TUnitUse in UsesOf(AFile) do
   begin
     if U.FromInclude then Exit(nil);
     var Slot: TUsesSlot:= Default(TUsesSlot);
@@ -19850,7 +19861,7 @@ begin
   var UsesList: TArray<TUnitUse>;
   if not FDeclFileUses.TryGetValue(Host, UsesList) then
   begin
-    UsesList:= FStore.GetUnitUsesForFile(Host);
+    UsesList:= UsesOf(Host);
     FDeclFileUses.Add(Host, UsesList);
   end;
   var Gen: Integer:= if Trim(Cand.GenericParams) <> '' then 1 else 0; { TList<T> and TList are two names: only the same arity hides }
@@ -21574,7 +21585,7 @@ begin
   var UsesList: TArray<TUnitUse>;
   if not FDeclFileUses.TryGetValue(AFile, UsesList) then { 1.71 LOOKUPSPEED: one read per file, not one per ambiguous mention }
   begin
-    UsesList:= FStore.GetUnitUsesForFile(AFile);
+    UsesList:= UsesOf(AFile);
     FDeclFileUses.Add(AFile, UsesList);
   end;
   for var Id: Int64 in ACandIds do
@@ -22873,6 +22884,58 @@ begin
   if Length(Result) = 0 then Result:= DprojNamespaces(ChangeFileExt(FStore.GetFilePath(AProjectFileId), '.dproj'));
 end;
 
+function TCallResolver.AliasTarget(const AUnit: string): string;
+const
+  SETTING = 'DCC_UnitAlias'; // `name=unit`, lower case
+var
+  Counts: TDictionary<string, Integer>; // the programs that have the pair
+
+  { The aliases of one program; a name with two targets decides nothing. }
+  procedure Note(AProgram: Int64);
+  begin
+    var Own: TArray<string>:= FStore.GetProjectSettings(SETTING, AProgram);
+    for var Pair: string in Own do
+    begin
+      var IsOne: Boolean:= True;
+      for var Other: string in Own do
+        IsOne:= IsOne and ((Other = Pair) or not Other.StartsWith(Pair.Split(['='])[0] + '='));
+      var Count: Integer;
+      if not Counts.TryGetValue(Pair, Count) then Count:= 0;
+      if IsOne then Counts.AddOrSetValue(Pair, Count + 1);
+    end;
+  end;
+
+  procedure Load;
+  begin
+    FUnitAliases:= TDictionary<string, string>.Create;
+    if Length(FStore.GetProjectSettings(SETTING)) = 0 then Exit;
+    Counts:= TDictionary<string, Integer>.Create;
+    try
+      var Programs: Integer:= 0;
+      for var Id: Int64 in FStore.GetAllFileIds do
+        if MatchText(ExtractFileExt(FStore.GetFilePath(Id)), ['.dpr', '.dpk']) then
+        begin
+          Inc(Programs);
+          Note(Id);
+        end;
+      for var Pair: TPair<string, Integer> in Counts do
+        if Pair.Value = Programs then FUnitAliases.AddOrSetValue(Pair.Key.Split(['='])[0], Pair.Key.Split(['='])[1]);
+    finally
+      Counts.Free;
+    end;
+  end;
+
+begin
+  if FUnitAliases = nil then Load;
+  if not FUnitAliases.TryGetValue(LowerCase(AUnit), Result) then Result:= AUnit;
+end;
+
+function TCallResolver.UsesOf(AFileId: Int64): TArray<TUnitUse>;
+begin
+  Result:= FStore.GetUnitUsesForFile(AFileId);
+  for var I: Integer:= 0 to High(Result) do Result[I].UnitName:= AliasTarget(Result[I].UnitName);
+end;
+
 function TCallResolver.FileOwnUses(AFileId: Int64): TArray<string>;
 begin
   var AllUses: TArray<string>:= FileUsesUnits(AFileId); // loads FDprUses first
@@ -22892,7 +22955,7 @@ begin
     for var Id: Int64 in FStore.GetAllFileIds do
       if SameText(ExtractFileExt(FStore.GetFilePath(Id)), '.dpr') then
       begin
-        for var U: TUnitUse in FStore.GetUnitUsesForFile(Id) do FDprUses:= FDprUses + [LowerCase(U.UnitName)];
+        for var U: TUnitUse in UsesOf(Id) do FDprUses:= FDprUses + [LowerCase(U.UnitName)];
         FOracle.Namespaces:= FOracle.Namespaces + ProjectNamespaces(Id);
       end;
   end;
@@ -22903,7 +22966,7 @@ begin
     Result:= [LowerCase(ChangeFileExt(ExtractFileName(FStore.GetFilePath(AFileId)), ''))]
   else
     Result:= FDprUses;
-  for var U: TUnitUse in FStore.GetUnitUsesForFile(AFileId) do Result:= Result + [LowerCase(U.UnitName)];
+  for var U: TUnitUse in UsesOf(AFileId) do Result:= Result + [LowerCase(U.UnitName)];
   FFileUses.Add(AFileId, Result);
   finally
     ProfEnd(cpsFileUsesUnits, PfMark);
@@ -22998,7 +23061,7 @@ var
   begin
     FOracle.DeclUses:= SiteUsesInOrder(ACallRef);
     try
-      Result:= FOracle.BindHead(AText.Head, ACallRef.NameText, Kind, FileUsesUnits(ACallRef.FileId), ScopeType,
+      Result:= FOracle.BindHead(AliasTarget(AText.Head), ACallRef.NameText, Kind, FileUsesUnits(ACallRef.FileId), ScopeType,
         Reason, HeadText);
     finally
       FOracle.DeclUses:= nil;
@@ -23120,7 +23183,7 @@ begin
       var FileUses: TArray<TUnitUse>;
       if not FDeclFileUses.TryGetValue(Asked.DeclFile, FileUses) then
       begin
-        FileUses:= FStore.GetUnitUsesForFile(Asked.DeclFile);
+        FileUses:= UsesOf(Asked.DeclFile);
         FDeclFileUses.Add(Asked.DeclFile, FileUses);
       end;
       for var U: TUnitUse in FileUses do
@@ -23237,7 +23300,7 @@ begin
     unit the file names -- in its uses clause, or itself -- or a namespace prefix of one. }
   if not SameText(ACallRef.Kind, 'member-access') then Exit;
   var Dotted: string:= ARcv + '.' + ACallRef.NameText;
-  var Lc: string:= LowerCase(Dotted);
+  var Lc: string:= LowerCase(AliasTarget(Dotted));
   var Own: string:= LowerCase(ChangeFileExt(ExtractFileName(FStore.GetFilePath(ACallRef.FileId)), ''));
   for var U: string in FileOwnUses(ACallRef.FileId) + [Own] do
     if (U = Lc) or U.StartsWith(Lc + '.') then
@@ -23313,7 +23376,7 @@ begin
   Result:= if ARcv = '' then
     WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, ACallRef.NameText, WithType, WithKind) = wvNone
   else
-    IsDottedIdent(ARcv) and (SameText(ARcv, SYSTEM_UNIT) or FOracle.NamesLibraryUnit(ARcv)) and not NameNearerThanUnit(ACallRef, ARcv);
+    IsDottedIdent(ARcv) and (SameText(ARcv, SYSTEM_UNIT) or FOracle.NamesLibraryUnit(AliasTarget(ARcv))) and not NameNearerThanUnit(ACallRef, ARcv);
   if not Result then Exit;
   var Kind: string;
   var Target: string:= ResolveLibraryTypeUse(ACallRef, Kind, True);
@@ -23641,7 +23704,7 @@ begin
   if (Length(FExtraStores) = 0) or not IsValidIdent(AName, True) then Exit;
   var Dot : Integer:= AName.LastIndexOf('.');
   var Leaf: string := AName.Substring(Dot + 1);
-  var Qual: string := if Dot < 0 then '' else AName.Substring(0, Dot);
+  var Qual: string := if Dot < 0 then '' else AliasTarget(AName.Substring(0, Dot));
   if (Qual = '') and ProjectDeclaresBare(ASite, Leaf) then Exit;
   if (Qual <> '') and not FOracle.NamesLibraryUnit(Qual) then Exit;
   if (Qual = '') and (ASite.EnclosingSymbolId > 0) then
@@ -23820,7 +23883,7 @@ begin
   Result:= False;
   if not TrimLeft(Copy(ALines[ARef.StartLine - 1], ARef.StartCol + Length(ARef.NameText), MaxInt)).StartsWith('.')
      or NameNearerThanUnit(ARef, ARef.NameText) then Exit;
-  var Lc: string:= LowerCase(ARef.NameText);
+  var Lc: string:= LowerCase(AliasTarget(ARef.NameText));
   for var U: string in FileOwnUses(ARef.FileId) + ['system'] do
     if (U = Lc) or U.StartsWith(Lc + '.') or U.EndsWith('.' + Lc) then Exit(True);
 end;
@@ -23878,6 +23941,7 @@ begin
   if not Open or ((Rcv = '') and (ProjectDeclaresTypeAtSite(ARef, SiteGeneric) or DeclaredInScope)) then Exit;
   { 1.69 PERF-INDEX: a qualifier no library unit is named ('FList.Count', 'Self.Caption') cannot bind -- BindTypeName
     keeps only candidates of that unit -- so the oracle is not asked (64k of 160k DL type-use sites). }
+  if Rcv <> '' then Rcv:= AliasTarget(Rcv);
   if (Rcv <> '') and not SameText(Rcv, SYSTEM_UNIT) and not FOracle.NamesLibraryUnit(Rcv) then Exit;
   FOracle.OwnUses:= FileOwnUses(ARef.FileId); // a tie is re-decided on the file's own uses
   try
@@ -23925,7 +23989,7 @@ begin
   begin
     if not FDeclFileUses.TryGetValue(ARef.FileId, FileUses) then
     begin
-      FileUses:= FStore.GetUnitUsesForFile(ARef.FileId);
+      FileUses:= UsesOf(ARef.FileId);
       FDeclFileUses.Add(ARef.FileId, FileUses);
     end;
     FSiteUsesHead := ['system', 'sysinit'];
