@@ -26,6 +26,8 @@ type
     [TearDown] procedure TearDown;
     /// <summary>A type used in the interface, lines taken out above it since the index was built: no finding.</summary>
     [Test] procedure EditedUnitGivesNoFinding;
+    /// <summary>The same edit with the file time of the indexed text: only the text can tell.</summary>
+    [Test] procedure EditedInTheSameSecond_NoFinding;
     /// <summary>The same unit written again without a change of its text: judged as before.</summary>
     [Test] procedure TouchedUnitIsStillJudged;
     /// <summary>Positive control: only the implementation uses the type, the index is current.</summary>
@@ -74,6 +76,17 @@ begin
   PutUser(COMMENT, IN_INTERFACE);
   FWork.Index(FWork.P('src'), FWork.P(DB));
   PutUser('', IN_INTERFACE);
+  var Text:= Findings;
+  Assert.IsFalse(Text.Contains(RULE), Text);
+end;
+
+procedure TDLTV311CensusMovableTest.EditedInTheSameSecond_NoFinding;
+begin
+  PutUser(COMMENT, IN_INTERFACE);
+  FWork.Index(FWork.P('src'), FWork.P(DB));
+  var Written: TDateTime:= TFile.GetLastWriteTimeUtc(FWork.P('src\MvUser.pas'));
+  PutUser('', IN_INTERFACE);
+  TFile.SetLastWriteTimeUtc(FWork.P('src\MvUser.pas'), Written);
   var Text:= Findings;
   Assert.IsFalse(Text.Contains(RULE), Text);
 end;
