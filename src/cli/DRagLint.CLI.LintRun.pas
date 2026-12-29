@@ -3160,8 +3160,8 @@ var
 
   { NOISEFIX-167: True when the rule a review-marker-unused hint is about (its message names
     it as `dl:ok marker for "<id>"`) is kept by this run's config. A hint whose rule cannot be
-    read from the message is kept, as before. }
-  function MarkerRuleKeptByRun(const AMsg: string): Boolean;
+    read from the message is kept, as before. AOffByDefaultOnly: only a rule that is OFF by default counts as not kept. }
+  function MarkerRuleKeptByRun(const AMsg: string; AOffByDefaultOnly: Boolean): Boolean;
   begin
     Result:= True;
     var P1: Integer:= Pos('"', AMsg);
@@ -3170,7 +3170,7 @@ var
     if P2 <= P1 + 1 then Exit;
     var MRule: string:= Copy(AMsg, P1 + 1, P2 - P1 - 1);
     var MDefDis: Boolean:= MatchText(MRule, ADefaultDisabled) and not GRunTargetGate.ForcesOn(MRule);
-    Result:= Cfg.ShouldKeep(MRule, MDefDis);
+    Result:= (AOffByDefaultOnly and not MDefDis) or Cfg.ShouldKeep(MRule, MDefDis);
   end;
 
   { team-export: the run goes into a bundle instead of a report. An accepted finding counts under the same filter as an open one. }
@@ -3420,8 +3420,10 @@ begin
         enabled, or --disable'd / config-disabled) cannot be judged unused -- the rule's
         findings never reached the marker check. Noise audit: 19 of 20 sampled ORM3 / DL
         review-marker-unused findings were such markers (undecidable). }
-      { 2.12: nor is a stale mark of such a rule reported: its finding is not shown, so there is nothing to review again. }
-      if MatchText(F.RuleId, ['review-marker-unused', 'review-marker-stale']) and not MarkerRuleKeptByRun(F.Message) then Continue;
+      if SameText(F.RuleId, 'review-marker-unused') and not MarkerRuleKeptByRun(F.Message, {AOffByDefaultOnly=}False) then Continue;
+      { 2.12: nor is a stale mark of a rule that is OFF by default reported: its finding is not shown, so there is nothing to
+        review again. A rule switched off by hand (--disable) keeps the verdict on its marks, as before. }
+      if SameText(F.RuleId, 'review-marker-stale') and not MarkerRuleKeptByRun(F.Message, {AOffByDefaultOnly=}True) then Continue;
       if SameText(F.RuleId, RULE_MARKER_REMEASURED) then Inc(RemeasuredSeen);
       IsDefDis:= False;
       for DId in ADefaultDisabled do
