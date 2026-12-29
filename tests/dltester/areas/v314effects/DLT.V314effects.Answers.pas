@@ -3,7 +3,7 @@ unit DLT.V314effects.Answers;
 /// <summary>2.14 EFFECTS314. Rules and refactorings ask one place what a call or a property changes: yes, no or not known.</summary>
 /// <remarks>RED on the engine before: chain_getter, twice_getter, range_getter (reported although the getter counts up),
 /// chain_virtual_says (reported as certain), circuit_all, circuit_interface, circuit_object_virtual, assert_all, query_virtual (silent although
-/// each known implementation changes a field), drop_getter, drop_bare, drop_virtual, swap_getter (planned: the change was lost or moved).
+/// each known implementation changes a field), drop_getter, drop_bare, drop_virtual, swap_getter (planned: the change was lost or moved), defer_known (planned), defer_unknown_named.
 /// The other checks are the positive controls and hold on both engines. Category v314effects.</remarks>
 
 interface
@@ -23,6 +23,7 @@ type
     FLines: TArray<string>;
     procedure CheckRule(const pRule: string; const pReported, pSilent: array of string);
     procedure CheckPlan(const pId, pRoutine: string; const pChange: array of string; const pRefusal: string);
+    procedure CheckDefer;
   public
     /// <summary>Indexes the fixture once and records every check.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -87,6 +88,17 @@ begin
   FRec.Add(pId, if pRefusal = '' then (Res.Code = 0) and not IsRefused else IsRefused and ContainsText(Res.Out, pRefusal), Res.Out);
 end;
 
+{ lazy-init --defer: a known change elsewhere refuses with its place; a call nobody knows is named, and the work on the own object is not. }
+procedure TDLTV314effectsAnswersTest.CheckDefer;
+begin
+  var Known: TC4Res:= FFx.Run(['lazy-init', '--unit', 'EfInitKnown', '--plan', '--defer', '--db', FFx.Db, '--library-db', NONE]);
+  FRec.Add('defer_known', ContainsText(Known.Out, 'effect-elsewhere') and ContainsText(Known.Out, 'EfInitKnown.pas:22') and ContainsText(Known.Out, 'RegisterName'), Known.Out);
+  var Unknown: TC4Res:= FFx.Run(['lazy-init', '--unit', 'EfInitUnknown', '--plan', '--defer', '--db', FFx.Db, '--library-db', NONE]);
+  FRec.Add('defer_unknown_planned', (Unknown.Code = 0) and not ContainsText(Unknown.Out, 'refused'), Unknown.Out);
+  FRec.Add('defer_unknown_named', ContainsText(Unknown.Out, 'check line 22  RegisterThing'), Unknown.Out);
+  FRec.Add('defer_own_silent', ContainsText(Unknown.Out, 'entry point') and not ContainsText(Unknown.Out, 'GOwn.Add: not known'), Unknown.Out);
+end;
+
 procedure TDLTV314effectsAnswersTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -110,6 +122,7 @@ begin
     CheckPlan('swap_getter', 'SwapTick', SWAP, CHANGES);
     CheckPlan('swap_constant', 'SwapConst', SWAP, '');
     CheckPlan('swap_field', 'SwapValue', SWAP, '');
+    CheckDefer;
   finally
     FreeAndNil(FFx);
   end;
@@ -129,7 +142,8 @@ initialization
   TC4Registry.Add('V314effectsAnswersCheck', ['chain_getter', 'chain_field', 'chain_field_says', 'chain_cache', 'chain_virtual', 'chain_virtual_says',
     'twice_getter', 'twice_field', 'range_getter', 'range_field', 'circuit_all', 'circuit_some', 'circuit_interface', 'circuit_object',
     'circuit_object_virtual', 'circuit_plain', 'assert_all', 'assert_some', 'assert_object', 'assert_plain', 'query_object', 'query_virtual', 'query_plain',
-    'drop_getter', 'drop_bare', 'drop_virtual', 'drop_field', 'drop_plain', 'drop_local', 'swap_getter', 'swap_constant', 'swap_field']);
+    'drop_getter', 'drop_bare', 'drop_virtual', 'drop_field', 'drop_plain', 'drop_local', 'swap_getter', 'swap_constant', 'swap_field',
+    'defer_known', 'defer_unknown_planned', 'defer_unknown_named', 'defer_own_silent']);
   TDUnitX.RegisterTestFixture(TDLTV314effectsAnswersTest);
 
 end.

@@ -56,6 +56,10 @@ drag-lint lazy-init --unit <name> --apply --defer --project <X.dproj> --db <db>
 
 Opt-in, one `--unit` (with `--all` it exits 2). The section no longer calls the routine. Every routine of the unit that touches a global the section writes (the entry points, listed in the plan as `entry_points[]{name,line}`, JSON `deferred: true`) calls it as its first statement; the routine gets a forward declaration after the implementation uses clause, and finalization runs its body only when the work ran. A program that never touches the unit never runs the work.
 
-More refusals, after `name-taken`: `no-lazy-global` (the section writes no global, so nothing marks a first use), `global-read-elsewhere` (a global it writes is declared in the interface or read by another unit), `reader-outside-routine` / `asm-reader` (a use the call cannot be put in front of), `parse-failed`, `no-entry-point`. After a deferred run the section is empty, so a second `--defer` refuses with `empty-section`.
+More refusals, after `name-taken`: `no-lazy-global` (the section writes no global, so nothing marks a first use), `global-read-elsewhere` (a global it writes is declared in the interface or read by another unit), `effect-elsewhere` (a statement is known to change something the section does not own, such as a list in another unit; the message names the file and the line), `reader-outside-routine` / `asm-reader` (a use the call cannot be put in front of), `parse-failed`, `no-entry-point`. After a deferred run the section is empty, so a second `--defer` refuses with `empty-section`.
+
+What a call does is not always known: a virtual method, or a routine in no index. Such a call does not stop `--defer`. The plan, the
+preview and the result name it with its line (`check line 12  RegisterThing: not known whether other code needs this before the first use`;
+`not_known` in JSON, `notes` in `--preview-json`). Read these lines before you apply. With the library index in the run more is known.
 
 Not thread-safe: the guard is a plain Boolean set before the work. A unit first used from two threads at once must call the routine from the application's start. Effects other units rely on without touching the globals (a registration, a print) move to the first use too: read the plan before `--apply`.

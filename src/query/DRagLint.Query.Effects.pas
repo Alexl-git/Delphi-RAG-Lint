@@ -103,6 +103,8 @@ type
     function OfLibraryName(const AName: string): TRoutineEffect;
     function OfUnbound(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>): TRoutineEffect;
     function OfRow(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>): TRoutineEffect;
+    function OutsideOfWrite(const ARow: TPlaceRow; const AOwn: TArray<string>): TRoutineEffect;
+    function OutsideOfRow(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>; const AOwn: TArray<string>): TRoutineEffect;
   public
     /// <summary>Opens the answers over an index.</summary>
     /// <param name="AStore">The project index.</param>
@@ -143,6 +145,15 @@ type
     /// <param name="ALocalsAreSafe">False: a local counts as something another routine can change.</param>
     /// <returns>True when running AOther first or last makes no difference to the value.</returns>
     function ReadsOnlyFixed(AFileId: Int64; ALine, ACol, AEndLine, AEndCol: Integer; const AOther: string; ALocalsAreSafe: Boolean): Boolean;
+    /// <summary>What a piece of code does apart from work on its own variables and the objects in them.</summary>
+    /// <param name="AFileId">The file in the project index.</param>
+    /// <param name="ALine">1-based first line.</param>
+    /// <param name="AEndLine">1-based last line.</param>
+    /// <param name="AOwn">The variables that belong to the code.</param>
+    /// <returns>One entry for each name in source order: eaYes for a change of something else, eaNotKnown for a call that may be
+    /// one. Name, Line and Col are set. A value only filled in on first use is left out.</returns>
+    /// <remarks>A method that only changes the object of an own variable, and a constructor that only fills its object, are left out.</remarks>
+    function OutsideOf(AFileId: Int64; ALine, AEndLine: Integer; const AOwn: TArray<string>): TArray<TRoutineEffect>;
     /// <summary>The facts a rule about a CALL of the routine has to judge by.</summary>
     /// <param name="ARoutine">The called routine as the index binds it.</param>
     /// <param name="AStored">Its stored facts; Default when it has none.</param>
@@ -208,6 +219,9 @@ const
   WORD_SELF = 'self';
   KIND_CALL = 'call';
   KIND_INDEX = 'index-access';
+  KIND_WRITE = 'write';
+  KIND_TYPE = 'type_use';
+  TOUCHES = 'touches ';
   EDGE_ADDRESS = 'address';
   SQL_READ = 'reads SQL ';
   { more implementations than this are not joined: the answer is "not known" }
@@ -719,6 +733,69 @@ begin
     if not ALocalsAreSafe or (LKind not in [skLocalVar, skParam]) or TNameRegEx.IsMatch(AOther, '\b' + LRow.Name + '\b', [roIgnoreCase]) then Exit;
   end;
   Result:= True;
+end;
+
+{ An assignment: to an own variable or into the object in it, or to something else. }
+function TEffects.OutsideOfWrite(const ARow: TPlaceRow; const AOwn: TArray<string>): TRoutineEffect;
+begin
+  Result:= NoChange;
+  var LIsPlain: Boolean;
+  var LRoot: string:= RootOf(if ARow.Receiver = '' then ARow.Name else ARow.Receiver, LIsPlain);
+  if LIsPlain and MatchText(LRoot, AOwn) then Exit;
+  if ARow.SymbolId <= 0 then Exit(NotKnown('it is not known what this assigns to'));
+  var LKind: TSymbolKind:= FStore.GetSymbolById(ARow.SymbolId).Kind;
+  if LKind in [skLocalVar, skParam] then Exit;
+  if LKind = skProperty then Exit(NotKnown('it is not known what assigning this property does'));
+  Result.Changes:= eaYes;
+  Result.Places:= [epElsewhere];
+  Result.Witness:= 'it gets a new value here';
+end;
+
+function TEffects.OutsideOfRow(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>; const AOwn: TArray<string>): TRoutineEffect;
+begin
+  if ARow.Kind = KIND_WRITE then Exit(OutsideOfWrite(ARow, AOwn));
+  var LIsPlain: Boolean;
+  var LRoot: string:= RootOf(ARow.Receiver, LIsPlain);
+  var LIsOwn: Boolean:= LIsPlain and (LRoot <> '') and MatchText(LRoot, AOwn);
+  var LIsMaker: Boolean:= False;
+  if (ARow.EdgeTo > 0) and ARow.IsCertain and not ARow.IsAddress then
+  begin
+    var LCallee: TSymbol:= FStore.GetSymbolById(ARow.EdgeTo);
+    LIsMaker:= LCallee.Kind = skConstructor;
+    Result:= if LIsMaker then OfBody(LCallee) else OfRow(ARow, ARows);
+  end
+  else
+  begin
+    { a name in front of a dot is judged with what follows it; a type is no call }
+    if ARow.Kind = KIND_TYPE then Exit(NoChange);
+    if ARow.SymbolId <= 0 then
+      for var LOther: TPlaceRow in ARows do
+        if StartsText(ARow.Name + '.', LOther.Receiver + '.') then Exit(NoChange);
+    Result:= OfRow(ARow, ARows);
+  end;
+  if Result.Changes <> eaYes then Exit;
+  if Result.OnlyCache then Exit(NoChange);
+  { a file or a folder is looked at or written: which one the fact does not say }
+  if StartsStr(TOUCHES, Result.Witness) then Exit(NotKnown(Result.Witness));
+  if LIsOwn or LIsMaker then Exclude(Result.Places, epOwnObject);
+  if Result.Places = [] then Exit(if Result.Gap = '' then NoChange else NotKnown(Result.Gap));
+  if Result.Places = [epParameter] then Exit(NotKnown('it changes what it is given: ' + Result.Witness));
+end;
+
+function TEffects.OutsideOf(AFileId: Int64; ALine, AEndLine: Integer; const AOwn: TArray<string>): TArray<TRoutineEffect>;
+begin
+  Result:= nil;
+  if FStore is not TSQLiteSymbolStore then Exit;
+  var LRows: TArray<TPlaceRow>:= RowsIn(AFileId, ALine, 1, AEndLine, MaxInt);
+  for var LRow: TPlaceRow in LRows do
+  begin
+    var LEffect: TRoutineEffect:= OutsideOfRow(LRow, LRows, AOwn);
+    if LEffect.Changes = eaNo then Continue;
+    LEffect.Name:= (if LRow.Receiver = '' then '' else LRow.Receiver + '.') + LRow.Name;
+    LEffect.Line:= LRow.Line;
+    LEffect.Col:= LRow.Col;
+    Result:= Result + [LEffect];
+  end;
 end;
 
 { The answer in the form the purity stage stores. }

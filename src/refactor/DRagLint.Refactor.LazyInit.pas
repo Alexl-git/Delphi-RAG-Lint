@@ -51,6 +51,8 @@ type
     /// <summary>--defer (phase 2, opt-in, one --unit): the section no longer calls the run-once routine; every routine of
     /// the unit that touches a global the section writes calls it first, so the work runs on first use, once.</summary>
     Defer: Boolean;
+    /// <summary>The library index of the run, or nil: with it --defer knows what more library routines do.</summary>
+    LibraryStore: ISymbolStore;
   end;
 
 /// <summary>Runs the verb: prints the plan and, with --apply, writes through ApplyThroughScratch.</summary>
@@ -66,13 +68,14 @@ type
 /// The run-once guard is a plain Boolean: the section, on one thread, is the routine's only caller in this phase.
 /// <para>With Defer (phase 2) these refusals follow name-taken: no-lazy-global (the section writes no global, so nothing
 /// marks a first use), global-read-elsewhere (a global it writes is not a lazy_candidate: another unit could read it before
-/// any routine here runs), reader-outside-routine / asm-reader (a use the call cannot be put in front of), parse-failed, and
+/// any routine here runs), effect-elsewhere (a statement is known to change something the section does not own),
+/// reader-outside-routine / asm-reader (a use the call cannot be put in front of), parse-failed, and
 /// no-entry-point (nothing outside the section touches what it writes: the work would never run). Accepted, the routine gets a
 /// forward declaration after the implementation uses clause, each entry point calls it as its first statement, the section
 /// keeps no call, and finalization runs its body only when the work ran. Not thread-safe: the guard stays a plain Boolean set
 /// before the work (a re-entrant call returns at once); a unit first used from two threads at once must call the routine from
 /// the application's start instead. Effects other units rely on without touching the globals (a registration, a print) move
-/// with the work: the plan lists every statement so the reader can see them.</para>
+/// with the work: one that is known refuses, and the plan, the preview and the result name each call whose effect is not known.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.OtherVerbs.DoLazyInit (DRagLint.CLI.OtherVerbs.pas)</para>
 /// <para>Calls: Default, DRagLint.Core.JsonFile.JsonDocText, DRagLint.Lint.InitSections.CollectHeavyInitialization, DRagLint.Project.OwnRoots.TOwnRoots.Load, DRagLint.Refactor.LazyInit.FindUnit, DRagLint.Refactor.LazyInit.PlanJson, DRagLint.Refactor.LazyInit.PlanSection, DRagLint.Refactor.LazyInit.PrintPlanText, DRagLint.Refactor.LazyInit.RunLazyInit.Fail, DRagLint.Refactor.Preview.EmitNoProjectPreview (+22 more)</para>
@@ -97,7 +100,7 @@ uses
   FireDAC.Comp.Client,
   DRagLint.Core.Model, DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate,
   DRagLint.Refactor.VerbShape, DRagLint.Refactor.Preview, DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite, DRagLint.Lint.InitSections,
-  TreeSitter, DRagLint.Diagnostics.ParseCache;
+  TreeSitter, DRagLint.Diagnostics.ParseCache, DRagLint.Query.Effects;
 
 const
   CExitOk      = 0;
@@ -135,6 +138,7 @@ type
     Statements: TArray<TSectionStatement>;
     Globals: TArray<TSectionGlobal>;
     EntryPoints: TArray<TEntryPoint>;
+    NotKnown: TArray<TRoutineEffect>; // --defer: the calls of the section nobody knows the effect of
     Inserted: string;       // the routine, as inserted
     NewText: string;        // the whole file after the edit; '' on a refusal
     Enc: TEncoding;
@@ -353,6 +357,32 @@ begin
   Result:= True;
 end;
 
+{ --defer: why the section cannot run later, '' when no such reason is known. pUnknown: the calls that may be one. }
+function KnownOutside(const pStore, pLibrary: ISymbolStore; const pPath: string; pFirst, pLast: Integer; const pGlobals: TArray<TSectionGlobal>;
+  out pUnknown: TArray<TRoutineEffect>): string;
+begin
+  Result:= '';
+  pUnknown:= nil;
+  var Own: TArray<string>:= nil;
+  for var G in pGlobals do Own:= Own + [G.Name];
+  var Effects:= TEffects.Create(pStore, pLibrary, nil);
+  try
+    for var E in Effects.OutsideOf(pStore.FindFileIdByPath(pPath), pFirst, pLast, Own) do
+      if E.Changes = eaNotKnown then pUnknown:= pUnknown + [E]
+      else if Result = '' then
+        Result:= Format('%s:%d: %s changes something outside of what the section owns (%s); other code could need that before the first use',
+          [pPath, E.Line, E.Name, E.Witness]);
+  finally
+    Effects.Free;
+  end;
+end;
+
+{ One line for a call nobody knows the effect of. }
+function UnknownText(const pEffect: TRoutineEffect): string;
+begin
+  Result:= Format('%s: not known whether other code needs this before the first use (%s)', [pEffect.Name, pEffect.Gap]);
+end;
+
 function PlanSection(const pStore: ISymbolStore; const pConn: TFDConnection; const pOwn: TOwnRoots; const pOpts: TLazyInitOptions;  // dl:ok too-many-exit-points@ab21, cyclomatic-complexity@1db5 -- measured 34 (max 30); one dispatch routine over node kinds, a split is a refactor outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
   const pPath, pUnit: string; const pHeavy: TArray<TLintFinding>): TSectionPlan;
 
@@ -474,6 +504,12 @@ begin
         Refuse(Result, 'global-read-elsewhere', Format('%s: declared in the interface or read by another unit, which could read it before the work ran', [Shared]));
         Exit;
       end;
+      var Outside: string:= KnownOutside(pStore, pOpts.LibraryStore, pPath, Result.Line, Source.LineOf(BodyEnd), Result.Globals, Result.NotKnown);
+      if Outside <> '' then
+      begin
+        Refuse(Result, 'effect-elsewhere', Outside);
+        Exit;
+      end;
       var EndAt:= EndM[EndM.Count - 1].Index;
       var FinalBody:= if BodyEnd < EndAt then Copy(Source.Text, BodyEnd + FinalM.Length, EndAt - BodyEnd - FinalM.Length) else '';
       if TNameRegEx.Matches(FinalBody, '\{\$(IFDEF|IFNDEF|IF|IFOPT)\b', [roIgnoreCase]).Count <> TNameRegEx.Matches(FinalBody, '\{\$(ENDIF|IFEND)\b', [roIgnoreCase]).Count then
@@ -526,6 +562,8 @@ begin
       if pP.Heavy then ', heavy' else ', not reported heavy', pP.RoutineName, if pApply then '' else ' (plan; add --apply --project <X.dproj> to write)']));
   for var S in pP.Statements do Writeln(Format('  %s line %d  %s', [if S.Heavy then 'heavy' else 'light', S.Line, S.Text]));
   for var E in pP.EntryPoints do Writeln(Format('  entry point %s line %d calls %s first (--defer)', [E.Name, E.Line, pP.RoutineName]));
+  if pP.RefusalKind = '' then
+    for var N in pP.NotKnown do Writeln(Format('  check line %d  %s', [N.Line, UnknownText(N)]));
   for var G in pP.Globals do
     Writeln(Format('  global %s (%s section): %d reader(s) in the unit, %d elsewhere, lazy_candidate=%s',
       [G.Name, G.Section, G.ReadersInUnit, G.ReadersElsewhere, LowerCase(BoolToStr(G.LazyCandidate, True))]));
@@ -562,6 +600,16 @@ begin
       O.AddPair('name', E.Name);
       O.AddPair('line', TJSONNumber.Create(E.Line));
       Es.AddElement(O);
+    end;
+    var Ns:= TJSONArray.Create;
+    Result.AddPair('not_known', Ns);
+    for var N in pP.NotKnown do
+    begin
+      var O:= TJSONObject.Create;
+      O.AddPair('line', TJSONNumber.Create(N.Line));
+      O.AddPair('name', N.Name);
+      O.AddPair('text', UnknownText(N));
+      Ns.AddElement(O);
     end;
   end;
   var Ss:= TJSONArray.Create;
@@ -642,6 +690,17 @@ begin
     var P: TRefactorPreview:= TRefactorPreview.Make(CVerb, pOpts.UnitName, PreviewApplyCmdOfProcess);
     if Plans[0].RefusalKind <> '' then P.Refuse(Plans[0].RefusalKind, Plans[0].RefusalReason)
     else PreviewAddRewrite(P, Plans[0].FilePath, EncodeSource(Plans[0].NewText, Plans[0].Enc, Plans[0].FilePath));
+    if not P.IsRefused then
+      for var N in Plans[0].NotKnown do
+      begin
+        var Note:= Default(TPreviewNote);
+        Note.FilePath:= Plans[0].FilePath;
+        Note.Line:= N.Line;
+        Note.Rule:= CVerb;
+        Note.FixTier:= 'suggestion';
+        Note.Suggestion:= UnknownText(N);
+        P.Notes:= P.Notes + [Note];
+      end;
     Exit(EmitPreview(P));
   end;
   var Gate:= Default(TGateOutcome);
