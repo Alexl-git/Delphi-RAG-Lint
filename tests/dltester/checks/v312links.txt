@@ -98,16 +98,19 @@
 	.helper-before-own
 	.helper-before-own-same
 	.helper-has-none
+	.helper-hidden-beside-result
 	.helper-of-field-elsewhere
 	.helper-of-named-twice
 	.helper-of-one-of-two-names
 	.helper-of-record-field
 	.helper-of-variable-elsewhere
 	.helper-of-variable-one-of-two
+	.helper-over-short-alias
 	.helper-unseen-cast
 	.helper-unseen-element
 	.helper-unseen-element-elsewhere
 	.helper-unseen-index-property
+	.helper-unseen-late-uses
 	.helper-unseen-local
 	.helper-unseen-pointer
 	.helper-unseen-property
@@ -144,6 +147,7 @@
 	.kind-marks-literal-first
 	.kind-reference
 	.kind-self
+	.message-on-next-line
 	.message-other-message
 	.message-other-parameter
 	.nest-cell
