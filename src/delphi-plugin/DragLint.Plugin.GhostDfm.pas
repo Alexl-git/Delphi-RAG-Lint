@@ -92,9 +92,10 @@ type
     property FormFailures: Integer read FFormFailures;
   end;
 
-/// <summary>Converts a binary form stream (as IOTAFormEditor.GetFormResource writes it) to text .dfm.</summary>
-/// <param name="pBin">The bytes; a resource header before the 'TPF0' signature is skipped.</param>
-/// <returns>The text form; '' when no signature is found or the stream does not convert.</returns>
+/// <summary>Converts a form stream, as IOTAFormEditor.GetFormResource writes it, to text .dfm.</summary>
+/// <param name="pBin">The bytes: a binary form (a resource header before the 'TPF0' signature is skipped), or a form that is
+/// text already, which RAD Studio 13 gives for a form kept as text.</param>
+/// <returns>The text form; '' when the bytes are neither or the stream does not convert.</returns>
 function BinaryDfmToText(const pBin: TBytes): string;
 
 /// <summary>True when the unsaved-form overlay is switched on (environment DRAGLINT_GHOST_DFM=1).</summary>
@@ -251,11 +252,21 @@ begin
   Result:= -1;
 end;
 
+function IsFormText(const pBin: TBytes): Boolean;
+const
+  ROOT_WORDS: array[0..2] of string = ('object ', 'inherited ', 'inline ');
+begin
+  for var Word in ROOT_WORDS do
+    if (Length(pBin) >= Length(Word)) and SameText(TEncoding.ANSI.GetString(pBin, 0, Length(Word)), Word) then Exit(True);
+  Result:= False;
+end;
+
 function BinaryDfmToText(const pBin: TBytes): string;
 var
   Bin, Txt: TMemoryStream;
   B: TBytes;
 begin
+  if IsFormText(pBin) then Exit(TEncoding.ANSI.GetString(pBin));
   Result:= '';
   var Start: Integer:= FindSignature(pBin);
   if Start < 0 then Exit;
