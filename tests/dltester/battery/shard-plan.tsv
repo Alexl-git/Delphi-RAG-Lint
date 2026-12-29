@@ -3,6 +3,7 @@
 # Columns (TAB): category <TAB> parts <TAB> seconds of the whole category on a full machine (the long ones start first)
 #  parts  a number = that many processes, a fixture stays whole; "3 test" = its tests are dealt one by one; "alone" = nothing else of the run beside it
 #         With a plain number a fixture that carries [DealTests] (DLT.Parts) is still dealt test by test: for one long fixture beside others whose work is the set-up.
+v311guiconv	6	3000
 v300writers	5 test	836
 t4fs13	5	796
 t4e7	5	680
@@ -77,6 +78,7 @@ v290byname29	1	122
 v270console27	1	122
 t170cf	1	121
 t170at	1	120
+v311nops	1	120
 t4fs5	1	117
 t2a3	1	113
 v210parwalk	1	112

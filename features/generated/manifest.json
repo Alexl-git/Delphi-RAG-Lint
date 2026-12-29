@@ -435,10 +435,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "b5f80ced846660c364a5479dac4f078746b2addadc27f3fe64fdfc3338ac9bd4"
+        "build": "2.11.0",
+        "surfaceHash": "dcd99ec57a49268a963ebd7556f5b32a418dc5cf98520fa44dc8a32551cd582e"
       }
     },
     {
@@ -887,10 +887,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "cab6d90e590158aacf44a70c64d70873a60b8f35d27e17238918625528c516c7"
+        "build": "2.11.0",
+        "surfaceHash": "d1f669ac53d22930ce551c5dde591b8960cf48b382e599abd634d27d9f592fc1"
       }
     },
     {
@@ -3616,10 +3616,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "a2d7d6d1497cffd312a76b5fcc45e6d1cadc785f9d0d99d1a218144a19a269f8"
+        "build": "2.11.0",
+        "surfaceHash": "7eec454564d1a6a5b15c5daf8c70a0cb55c5fa8b1d24726f2f25832a793ce55b"
       }
     },
     {
@@ -5972,10 +5972,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "2face26acb4b8666d6a782bbebdc06a025638f796b3b19b8e66532efcf73179a"
+        "build": "2.11.0",
+        "surfaceHash": "f74264853b83234059efbc5aa5e746b48c91e4f7fb00a666fdf8b612ce38c563"
       }
     },
     {
@@ -10711,10 +10711,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "b1d24941c71b52c0b3cd691cfe88ef860ea11f35e91e9306ecd06b9b11370553"
+        "build": "2.11.0",
+        "surfaceHash": "c603594db08bf8ac768f13ab0497c51bddc19130817f2c53949781f5cec5e318"
       }
     },
     {
@@ -17214,10 +17214,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.9.0",
-        "surfaceHash": "f18d4e428845fc47cae737587ebb17105d680eb53f2e3a66fbcf6b3bb4995721"
+        "build": "2.11.0",
+        "surfaceHash": "c530cf394f0b75be08fd210699a80e8e1c1abeb476d945b79d79dd80891d1007"
       }
     },
     {
@@ -19858,10 +19858,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "72446d5261c6ad286d8a99ddde4001f99895191f4220f1db6b84968b4289c0f1"
+        "build": "2.11.0",
+        "surfaceHash": "c5eea73c21dc0f718d5fdd79abe5891f72978e5628dfb1f374bcd142e912dc18"
       }
     },
     {
@@ -20534,10 +20534,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.9.0",
-        "surfaceHash": "d467006fbd40c897b836ba18fef82dd9de360e4541a91fe50beef5bdc9a20535"
+        "build": "2.11.0",
+        "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
     {
@@ -20575,10 +20575,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.9.0",
-        "surfaceHash": "d467006fbd40c897b836ba18fef82dd9de360e4541a91fe50beef5bdc9a20535"
+        "build": "2.11.0",
+        "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
     {
@@ -22797,10 +22797,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "4b3489af13d8026ee6512b998c93d43aeb09c753babe616018426dab626a8f8a"
+        "build": "2.11.0",
+        "surfaceHash": "08c76e335de68b2a89a77d80509a51589d7eac1cfe7f09274b9e49fb8962a805"
       }
     },
     {
@@ -23824,10 +23824,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "5eee71ed8c73b3b9c3609d4541f209cd4d0b8c3d729574ae76d1888ccfb84ef3"
+        "build": "2.11.0",
+        "surfaceHash": "598fe08a7440a7c63444f416c424c832c05324bba3f0e2fb334f2ee4a7e2ca0a"
       }
     },
     {
@@ -24916,10 +24916,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "30e073867914380c13da25a124d8cc0edd5676e67b1eae4c1595f69c5ce00fcc"
+        "build": "2.11.0",
+        "surfaceHash": "c67256e9b245df207acece94a538dcf709070f0bbe0e7714881b0e32c2fc09d0"
       }
     },
     {
@@ -26255,10 +26255,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "7e5f9b2ff11c23b9c2de34876be94bf4edc3feff676becdf2158f9637b9e1d02"
+        "build": "2.11.0",
+        "surfaceHash": "17f0874f478b92be7e5a031b0e8c7748450b45f3c60d90688aba6a5a2ab2919c"
       }
     },
     {
@@ -26349,10 +26349,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "46f761e6f1c01db19612bee679ee5d3b4ff41adc77988c5fb08319b33bd1d3d2"
+        "build": "2.11.0",
+        "surfaceHash": "88cc8220da33ddebb7a0d8fc811ac580b900398139384e5be0779ed4b896b363"
       }
     },
     {
@@ -27296,10 +27296,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "c56ba86846db9fe2e4d22015c383f822e03731a1b885197e6deee12f25a8025d"
+        "build": "2.11.0",
+        "surfaceHash": "6244343b7a22335a8ebd277ec834129c478da304d00b1a8678864d124a09cb42"
       }
     },
     {
@@ -27412,10 +27412,10 @@
       ],
       "notes": "issued by the plugin from InvokeExtractMethod (DragLint.Plugin.Keyboard.pas)",
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "cc7475704a8220d5c86877ebb6749b046ce820a88ea4ec5463f691db2441e3eb"
+        "build": "2.11.0",
+        "surfaceHash": "e7639c3b5fde6720386125dded276dfd1cdcce7f87b636a27603eb72c3715e85"
       }
     },
     {
@@ -39798,10 +39798,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "b5f80ced846660c364a5479dac4f078746b2addadc27f3fe64fdfc3338ac9bd4"
+        "build": "2.11.0",
+        "surfaceHash": "dcd99ec57a49268a963ebd7556f5b32a418dc5cf98520fa44dc8a32551cd582e"
       }
     },
     {
@@ -46537,10 +46537,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "b5f80ced846660c364a5479dac4f078746b2addadc27f3fe64fdfc3338ac9bd4"
+        "build": "2.11.0",
+        "surfaceHash": "dcd99ec57a49268a963ebd7556f5b32a418dc5cf98520fa44dc8a32551cd582e"
       }
     },
     {
@@ -47671,7 +47671,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A call passes a variable, field or function result of a wider numeric type than the by-value parameter (Int64 to Integer): the compil... (project-wide, warning)",
+        "summary": "A call passes a variable, field or function result of a wider integer type than the by-value parameter (Int64 to Integer): the compil... (project-wide, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {

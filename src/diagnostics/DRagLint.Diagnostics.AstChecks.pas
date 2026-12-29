@@ -1205,6 +1205,7 @@ uses
   DRagLint.Analysis.UnitNames, { 2.7 RULEFIX27: with-hides-outer-symbol }
   System.Math,
   System.Generics.Defaults,
+  DRagLint.Lint.DirectiveNames,
   DRagLint.Lint.InReach,
   DRagLint.Lint.OutArgument,
   DRagLint.Lint.RuleGuard,
@@ -1975,6 +1976,22 @@ var
   Src     : TBytes             ;
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>;
+  Hidden  : THiddenNames       ;   { read when the first finding would follow }
+  HasRead : Boolean            ;
+
+  { 2.11: is the name asked for in an IF directive of the routine, or in a file the routine takes in? An include that
+    cannot be found can use it too. }
+  function UsedOutOfSight(const AProc: TTSNode; const AName: string): Boolean;
+  begin
+    if not HasRead then
+    begin
+      HasRead:= True;
+      Hidden := THiddenNames.OfFile(AFile);
+    end;
+    var First: Integer:= Integer(AProc.StartPoint.Row) + 1;
+    var Last : Integer:= Integer(AProc.EndPoint.Row) + 1;
+    Result:= Hidden.Has(AName, First, Last) or (Hidden.UnreadIn(First, Last) <> '');
+  end;
 
   function NodeStr(const N: TTSNode): string;
   var
@@ -2088,7 +2105,7 @@ var
             if LowerName = '' then Continue;
             Cnt:= 0;
             Counts.TryGetValue(LowerName, Cnt);
-            if (Cnt <= 1) and not InOtherBranch(ADefProc, DisplayName) then { only the declaration occurrence -> unused }
+            if (Cnt <= 1) and not InOtherBranch(ADefProc, DisplayName) and not UsedOutOfSight(ADefProc, DisplayName) then { only the declaration occurrence -> unused }
             begin
               P:= NameId.StartPoint;
               F:= Default(TLintFinding);
@@ -2124,6 +2141,7 @@ begin
   PF:= TAstParseCache.Get(AFile);
   if PF.Tree = nil then Exit;
   Src:= PF.Src;
+  HasRead:= False;
   Findings:= TList<TLintFinding>.Create;
   try
 
@@ -4243,6 +4261,8 @@ var
       var OneOfThem: string:= '(?<![\w.])(?:' + TRegEx.Escape(Trim(NodeStr(L))) + '|' + TRegEx.Escape(Trim(NodeStr(R))) + ')(?![\w.])';
       if TRegEx.IsMatch(NodeStr(AProc.ChildByField('body')), OneOfThem + '\s*[-+*/]|[-+*/]\s*' + OneOfThem, [roIgnoreCase]) then Exit(False);
       var OfL: string:= MemberName(L, L.NodeType = 'identifier');
+      { FieldByName('A').AsFloat = FieldByName('B').AsFloat: the name says how the value is read, not which value it is }
+      if TRegEx.IsMatch(OfL, '^As(?:Float|Double|Single|Extended|Currency|DateTime|BCD|FMTBCD)$', [roIgnoreCase]) then Exit(False);
       if TRegEx.IsMatch(OfL, '^(?:[XYZ]|Center|Radius|Left|Top|Right|Bottom|Width|Height)$|Total|Sum|Average|Mean|Area|Length|Distance|Angle', [roIgnoreCase])
         and not (StartsText('Value.', Trim(NodeStr(L))) or StartsText('Value.', Trim(NodeStr(R)))) then Exit(False);
       Result:= (OfL <> '') and SameText(OfL, MemberName(R, R.NodeType = 'identifier')) and ((L.NodeType = 'exprDot') or (R.NodeType = 'exprDot'));

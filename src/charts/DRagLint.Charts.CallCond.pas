@@ -52,11 +52,11 @@ type
     type
       { one routine: its tokens, and its early Exits with the chain of each }
       TBody = class
-        First, Last: Integer;  // dl:ok public-field@f8f6 -- a private helper class of this unit
-        Raw, Stripped: TArray<string>;  // dl:ok public-field@72d4 -- a private helper class of this unit
-        Tokens: TArray<TShimToken>;  // dl:ok public-field@1a27 -- a private helper class of this unit
-        Exits: TArray<TShimResult>;  // dl:ok public-field@8e18 -- a private helper class of this unit
-        ExitChains: TArray<TArray<TShimResult>>;  // dl:ok public-field@8f9a -- a private helper class of this unit
+        First, Last: Integer;
+        Raw, Stripped: TArray<string>;
+        Tokens: TArray<TShimToken>;
+        Exits: TArray<TShimResult>;
+        ExitChains: TArray<TArray<TShimResult>>;
         function InFinally(pLine: Integer): Boolean;
       end;
     var

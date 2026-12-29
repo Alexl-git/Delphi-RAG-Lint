@@ -258,7 +258,8 @@ uses
   System.SysUtils,
   System.StrUtils,
   DRagLint.Core.Encoding,
-  DRagLint.Core.FileTime;
+  DRagLint.Core.FileTime,
+  DRagLint.Lint.DirectiveNames;
 
 const
   SYM_CACHE_MAX = 1_000_000;  { rows SymbolById keeps before it starts over. 2.10 R6: only the fields this unit reads are kept, so more fit;
@@ -485,6 +486,11 @@ begin
         if R.StartLine < ImplLine then RefIntf.AddOrSetValue(U, True)
         else RefImpl.AddOrSetValue(U, True);
       end;
+    { 2.11: a name in an IF directive or in an include file needs its unit as well }
+    for var Hidden: THiddenName in THiddenNames.OfIndexed(FStore, AFileId).Names do
+      for U in UnitsDefining(Hidden.Name) do
+        if Hidden.Line < ImplLine then RefIntf.AddOrSetValue(U, True)
+        else RefImpl.AddOrSetValue(U, True);
 
     for Uo in FStore.GetUnitUsesForFile(AFileId) do
     begin

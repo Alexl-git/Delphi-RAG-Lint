@@ -135,7 +135,8 @@ uses
   DRagLint.Lint.OutArgument in '..\..\src\lint\DRagLint.Lint.OutArgument.pas',
   DRagLint.Query.Vcs in '..\..\src\query\DRagLint.Query.Vcs.pas',
   DRagLint.Diagnostics.OncePerCause in '..\..\src\diagnostics\DRagLint.Diagnostics.OncePerCause.pas',
-  DRagLint.Lint.DeclBody in '..\..\src\lint\DRagLint.Lint.DeclBody.pas';
+  DRagLint.Lint.DeclBody in '..\..\src\lint\DRagLint.Lint.DeclBody.pas',
+  DRagLint.Lint.DirectiveNames in '..\..\src\lint\DRagLint.Lint.DirectiveNames.pas';
 var GPass, GFail: Integer;
 procedure Check(const AName: string; ACond: Boolean);
 begin

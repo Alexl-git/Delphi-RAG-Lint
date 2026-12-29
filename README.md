@@ -1356,8 +1356,8 @@ false`); text output ends `, N declined (...)`.
 `unused-unit-in-uses` and `uses-movable-to-implementation` (2.4) put every finding in one of two
 categories, shown as `"certainty"` in `--json`: `certain` -- the fixer removes or moves it -- or
 `possible` -- the message says `POSSIBLE` and names its reasons (`init-effect`, `registration`,
-`dfm-streamed`, `resource`, `inactive-branch`, `init-order`; for a move `interposer`, `shadowing`,
-`inactive-branch`, `dfm-streamed`), and no fixer touches it. An unused unit that stays linked through
+`dfm-streamed`, `resource`, `inactive-branch`, `include-not-found`, `init-order`; for a move `interposer`, `shadowing`,
+`inactive-branch`, `include-not-found`, `dfm-streamed`), and no fixer touches it. An unused unit that stays linked through
 another unit of the project is `certain`: removing one entry drops none of its initialization.
 
 `lint` / `lint-all` / `lint-project` / `check-ast` `--fix --apply --project <X.dproj>
