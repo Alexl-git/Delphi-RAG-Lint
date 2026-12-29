@@ -61,6 +61,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `lint <file> --fix --fix-rule redundant-cast` changes only that file. Before, every file of the index was changed. A file the index does not hold is named.
 - A compiler error in an include file with a long folder keeps its file and line.
 
+### Circular units and check builds
+- **Check builds** (`lint --fix`, refactorings, `cycles --fix`) write exe, bpl, dcp and dcu into temporary folders and hold build events back. A project whose output cannot be moved is refused (`own-output`); `--build-in-project` builds as before.
+- `cycles --fix --hub-surface`: a hub without a uses clause in its interface gets one; a hub class that cannot take the interface is refused with the reason; the program, package and project file list the new unit.
+- `cycles --fix`: a moved type takes its forward declaration and its switches along; a package lists the leaf unit; a class whose private members are used by code that stays is refused.
+
 ### Small repairs
 - A missing, damaged or wrong DLL beside drag-lint.exe (tree-sitter, the grammars, sqlite3) no longer opens a window of Windows. drag-lint says which file it is on stderr and ends with exit code 10; the RAD Studio plugin shows it in the status bar.
 - The plugin does not stop an engine that only waits for the processor. The message tells a hung engine from a starved one.
