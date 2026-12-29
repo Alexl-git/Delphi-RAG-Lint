@@ -31,7 +31,7 @@ type
   private
     FView: TChartView;
     FPages: TFormCheckPages;
-    FBanner, FReloaded, FPlace, FQueued, FAsked, FControl: TEdit;
+    FBanner, FReloaded, FPlace, FQueued, FAsked, FControl, FShown: TEdit;
     FMarks: TTimer;
     function NewEdit(const pName: string): TEdit;
     procedure NewButton(const pName: string; pClick: TNotifyEvent);
@@ -88,6 +88,7 @@ begin
   FQueued:= NewEdit('edtQueued');
   FControl:= NewEdit('edtControl');
   FAsked:= NewEdit('edtAsked');
+  FShown:= NewEdit('edtShown');
   FView:= TChartView.Create(Self);
   FView.Name:= 'pnlView';
   FView.Parent:= Self;
@@ -219,6 +220,7 @@ end;
 
 procedure THarnessForm.MarkAll(pSender: TObject);
 begin
+  FShown.Text:= FView.ShownPage;
   for var I: Integer:= 0 to Screen.FormCount - 1 do
   begin
     MarkControl(Screen.Forms[I]);

@@ -67,6 +67,7 @@ const
   ROOM_FOR_TWO  = '4200';   { 2048 MB stay free, 1024 MB for each process }
   SLOW_MS       = '3000';
   START_WAIT_MS = 60000;
+  ROOM_FOR_ALL  = '65536';  { every run is told its free memory: with less than about 5 GB free the engine warns and starts fewer processes }
   END_WAIT_MS   = 15000;
   POLL_MS       = 50;
   EXIT_ERROR    = 2;
@@ -408,7 +409,7 @@ begin
   try
     Short:= Lint(['--json', '--jobs', JOBS, '--timings']);
   finally
-    SetEnvironmentVariable(ENV_FREE, nil);
+    SetEnvironmentVariable(ENV_FREE, ROOM_FOR_ALL);
   end;
   FRec.Add(IDS[16], ContainsText(Short.StdErr, 'WARNING: lint-all: --jobs 3') and TRegEx.IsMatch(Short.StdErr, 'scan processes +2\b') and (Short.StdOut = One.StdOut), Short.Both);
   FRec.Add(IDS[17], TRegEx.IsMatch(Short.StdErr, 'peak memory of all processes together, MB +[1-9]') and TRegEx.IsMatch(Short.StdErr, 'limit for the scan processes together, MB +8192'), Short.StdErr);
@@ -454,12 +455,18 @@ begin
   var Index: TDLProcResult:= TT3.Go(FFx, ['index', FFx.P('src'), '--db', FDb], True);
   Assert.AreEqual(0, Index.ExitCode, 'index ' + Index.Both);
   TFile.Delete(FFx.P(Format('src\uPart%d.pas', [GONE])));
-  SameReports;
-  OtherProject;
-  FailedRuns;
-  EndedParent;
-  StandDown;
-  HowMany;
+  var Before: string:= System.SysUtils.GetEnvironmentVariable(ENV_FREE);
+  SetEnvironmentVariable(ENV_FREE, ROOM_FOR_ALL);
+  try
+    SameReports;
+    OtherProject;
+    FailedRuns;
+    EndedParent;
+    StandDown;
+    HowMany;
+  finally
+    SetEnvironmentVariable(ENV_FREE, if Before = '' then nil else PChar(Before));
+  end;
 end;
 
 procedure TDLTV290lintspeed29bScanJobsTest.TearDownFixture;

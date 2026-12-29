@@ -20,7 +20,7 @@ type
     FWork: string;
     FSuite: string;
     function BuildWith(const pBat, pArgs, pTag: string): Boolean;
-    procedure RunKind(const pKind, pBatArgs, pPlatform: string; pFloor: Integer; const pExtra: array of string);
+    procedure RunKind(const pKind, pBatArgs, pPlatform: string; pFloor: Integer; const pWork: string; const pExtra: array of string);
     procedure RunParadox;
   public
     /// <summary>Builds the suite, runs every kind once and records the verdicts.</summary>
@@ -46,6 +46,7 @@ uses
   DLT.BdeGate,
   DLT.Process,
   DLT.Paths,
+  DLT.Ps2602b.Common,
   DLT.WorkDir;
 
 const
@@ -61,6 +62,7 @@ const
   SUITE_REL = 'tests\pipemod\bin\Win64\PipeModConformance.exe';
   SUITE_BAT_REL = 'tests\pipemod\build_pipemod_conformance.bat';
   MODULES_REL = 'src\tools\data-modules\';
+  PDX_TAG = 'ps2509pdx';
   PDX_DIR_REL = 'tests\pipemod\fixtures\paradox';
   BDE_KEY = 'SOFTWARE\WOW6432Node\Borland\Database Engine';
   RSVARS = STUDIO_RSVARS;
@@ -78,7 +80,7 @@ begin
   Result:= Text.Contains('BUILD_EXITCODE=0') and not TRegEx.IsMatch(Text, '\[dcc\w*\] Error|: error |Fatal: | Error: ', [roIgnoreCase]);
 end;
 
-procedure TDLPs2509PipemodConformanceTest.RunKind(const pKind, pBatArgs, pPlatform: string; pFloor: Integer; const pExtra: array of string);
+procedure TDLPs2509PipemodConformanceTest.RunKind(const pKind, pBatArgs, pPlatform: string; pFloor: Integer; const pWork: string; const pExtra: array of string);
 begin
   var Exe: string:= GetEnvironmentVariable('DL_PS2509_' + pKind.ToUpper + '_EXE');
   var Rebuild: Boolean:= GetEnvironmentVariable('DL_PS2509_REBUILD') = '1';
@@ -102,7 +104,7 @@ begin
     FRec.Add(Id, False, 'no module exe at ' + Exe);
     Exit;
   end;
-  var Scratch: string:= TPath.Combine(FWork, 'scratch-' + pKind);
+  var Scratch: string:= TPath.Combine(pWork, 'scratch-' + pKind);
   var Results: string:= TPath.Combine(FWork, 'results.tsv');
   var Args: TArray<string>:= ['--kind', pKind, '--scratch', Scratch, '--results', Results, '--exe', Exe];
   for var E: string in pExtra do
@@ -166,7 +168,12 @@ begin
     FRec.Add(ID_PARADOX, False, 'FAIL build of PdxTests.exe');
     Exit;
   end;
-  RunKind('paradox', '', 'Win32', FLOOR_PARADOX, ['--pdx-source', TPath.Combine(PdxDir, 'tables'), '--pdx-helper', Helper]);
+  var Work: string:= NewShortWork(PDX_TAG);
+  try
+    RunKind('paradox', '', 'Win32', FLOOR_PARADOX, Work, ['--pdx-source', TPath.Combine(PdxDir, 'tables'), '--pdx-helper', Helper]);
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
 end;
 
 procedure TDLPs2509PipemodConformanceTest.SetupFixture;
@@ -188,9 +195,9 @@ begin
     FRec.Add(ID_FIREBIRD, True, 'SKIP: no fixture descriptor / module for kind firebird in this suite yet (its lane adds them; FB4 needed at run time)');
     Exit;
   end;
-  RunKind('fake', 'Win64', 'Win64', FLOOR_FAKE, []);
-  RunKind('csv', '', 'Win64', FLOOR_CSV, []);
-  RunKind('excel', '', 'Win64', FLOOR_EXCEL, []);
+  RunKind('fake', 'Win64', 'Win64', FLOOR_FAKE, FWork, []);
+  RunKind('csv', '', 'Win64', FLOOR_CSV, FWork, []);
+  RunKind('excel', '', 'Win64', FLOOR_EXCEL, FWork, []);
   RunParadox;
   FRec.Add(ID_FIREBIRD, True, 'SKIP: no fixture descriptor / module for kind firebird in this suite yet (its lane adds them; FB4 needed at run time)');
 end;

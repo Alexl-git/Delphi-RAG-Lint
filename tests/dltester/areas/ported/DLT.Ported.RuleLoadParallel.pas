@@ -89,6 +89,14 @@ begin
   if FExe = '' then Assert.Fail('FATAL: engine exe not found (set DLTESTER_ENGINE_EXE or build src\cli)');
 end;
 
+{ A run whose time is judged: started at the idle priority of a battery on a full machine it would show how busy the machine is. }
+function Timed(const pExe: string; const pArgs: TArray<string>): TDLProcResult;
+begin
+  var Ran: TDLProcResult;
+  TDLProcess.AtNormalPriority(procedure begin Ran:= TDLProcess.Run(pExe, pArgs); end);
+  Result:= Ran;
+end;
+
 procedure TDLRuleLoadParallelTest.SetupFixture;
 begin
   FExe:= TDLPaths.EngineExe;
@@ -103,7 +111,7 @@ begin
   try
     for var I: Integer:= 1 to PROFILE_RUNS do
     begin
-      var R: TDLProcResult:= TDLProcess.Run(FExe, ['lint', LargeUnit, '--json', '--rules-dir', RulesDir]);
+      var R: TDLProcResult:= Timed(FExe, ['lint', LargeUnit, '--json', '--rules-dir', RulesDir]);
       FBestTotal:= Min(FBestTotal, R.ElapsedMs / MS_PER_S);
       var M: TMatch:= TRegEx.Match(R.Both, RULE_LOAD_RX);
       if M.Success then
@@ -143,11 +151,12 @@ begin
   if Length(Sample) > SAMPLE_SIZE then SetLength(Sample, SAMPLE_SIZE);
   FSampled:= Length(Sample);
   FAfter:= nil;
+  var AfterRx: TRegEx:= TRegEx.Create(AFTER_RX);
   SetEnvironmentVariable('DRAGLINT_PROFILE', '1');
   try
     for var Fx: string in Sample do
     begin
-      var M: TMatch:= TRegEx.Match(TDLProcess.Run(FExe, ['lint', Fx, '--rules-dir', RulesDir]).Both, AFTER_RX);
+      var M: TMatch:= AfterRx.Match(Timed(FExe, ['lint', Fx, '--rules-dir', RulesDir]).Both);
       if M.Success then FAfter:= FAfter + [Num(M.Groups[1].Value)];
     end;
   finally

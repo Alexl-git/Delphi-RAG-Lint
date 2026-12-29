@@ -56,6 +56,7 @@ const
   USAGE_MAX_MS = 10000;
   USAGE_TIMEOUT_MS = 20000;
   DRIVER_TIMEOUT_MS = 90000;
+  STEPS_BEFORE_B = 5; { the answers waited for before the way to page B: attached, loaded, link, open, echo }
   DRIVER_SLACK_MS = 30000;
   HOSTPID_WAIT_MS = 20000;
   POLL_MS = 100;
@@ -404,6 +405,9 @@ begin
   var NavB: string:= '{"v":1,"kind":"navigate","bundle":' + TJSONString.Create(pBdir).ToJSON + '}';
   var NavBad: string:= '{"v":1,"kind":"navigate","bundle":' + TJSONString.Create(TPath.Combine(pWork, 'nothing-here')).ToJSON + '}';
   var H: TDriven:= pVh.Drive('H', ['launch "' + pVh.HostA + '" "' + pA + '"', 'expect 15000 "attached"', 'embed', 'expect 15000 "loaded"', 'wait 1000',
+    // the page clicks its link when it is told to, and the next step waits for what came of it: a page that is left takes a click under way with it
+    'send {"v":1,"kind":"post","message":{"kind":"click"}}', 'expect 15000 "link"',
+    'send {"v":1,"kind":"post","message":{"kind":"open"}}', 'expect 15000 "open"',
     'send {"v":1,"kind":"post","message":{"kind":"ping","n":7}}', 'expect 5000 "echo"', 'send ' + NavB, 'expect 10000 page-B',
     'send {"v":1,"kind":"back"}', 'expect 10000 page-A', 'send {"v":1,"kind":"forward"}', 'expect 10000 page-B', 'resize 700 450', 'wait 700',
     'embed', 'send ' + NavBad, 'expect 5000 "error"', 'die']);
@@ -453,7 +457,7 @@ begin
   var Echo: TArray<TJSONValue>:= Ev(M, 'echo', '');
   pRec.Add(C_H7, (Length(Echo) >= 1) and SameText(TT4e10.JsonStr(Echo[0], 'data.kind'), 'ping') and (TT4e10.JsonNum(Echo[0], 'data.n') = 7));  // dl:ok float-equality-comparison@9a4c, magic-literal@9a4c -- REVIEWED 2026-12-08 DTEST4E-LINT: test assertion compares exact values the runner also compares exactly; REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var Seq: TArray<string>:= nil;
-  for var I: Integer:= 3 to High(Ex) do  // dl:ok magic-literal@0ef4 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  for var I: Integer:= STEPS_BEFORE_B to High(Ex) do
     if Length(Seq) < 3 then  // dl:ok magic-literal@f6f6 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       Seq:= Seq + [Ex[I]];
   var BundleLoaded: Boolean:= False;
@@ -597,10 +601,11 @@ begin
       var A: string:= TPath.Combine(Vh.Work, 'a.html');
       var PageA: string:= '<!doctype html><html><head><meta charset="utf-8"><title>A</title></head><body style="margin:0">' +
         '<a id="row" href="draglint://open?file=C%3A%5Cx%5CU.pas&amp;line=42">row U.pas:42</a><script>' + BRIDGE +
-        'if(host){host.addEventListener(''message'',function(e){host.postMessage({v:1,kind:''echo'',data:e.data});});' +
-        'host.postMessage({v:1,kind:''ready'',bundle:''page-A'',w:window.innerWidth,h:window.innerHeight});' +
-        'setTimeout(function(){document.getElementById(''row'').click();' +
-        'host.postMessage({v:1,kind:''open'',file:''U.pas'',line:42});},150);}</script></body></html>';
+        'if(host){host.addEventListener(''message'',function(e){' +
+        'if(e.data.kind===''click''){document.getElementById(''row'').click();return;}' +
+        'if(e.data.kind===''open''){host.postMessage({v:1,kind:''open'',file:''U.pas'',line:42});return;}' +
+        'host.postMessage({v:1,kind:''echo'',data:e.data});});' +
+        'host.postMessage({v:1,kind:''ready'',bundle:''page-A'',w:window.innerWidth,h:window.innerHeight});}</script></body></html>';
       var PageB: string:= '<!doctype html><html><head><meta charset="utf-8"><title>B</title></head><body><p>B</p><script>' + BRIDGE +
         'if(host){host.postMessage({v:1,kind:''ready'',bundle:''page-B''});}</script></body></html>';
       TFile.WriteAllText(A, PageA, TEncoding.UTF8);

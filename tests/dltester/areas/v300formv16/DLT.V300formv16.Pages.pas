@@ -28,6 +28,8 @@ type
     procedure InWindow(const pForm, pTheme: string; const pBody: TProc);
     procedure WithPage(const pBody: TProc<TDLPageClick>);
     procedure WaitPage(const pExpression, pWanted: string);
+    procedure WaitShown;
+    procedure ClickPlace(const pControl: string);
     procedure WaitBanner(const pText: string);
   public
     /// <summary>Compiles the harness once.</summary>
@@ -84,7 +86,7 @@ const
   PLUGIN_SRC = 'src\delphi-plugin';
   HARNESS = 'FormPageHarness';
   MEMBERS: array[0..6] of string = ('System.Classes', 'Vcl.Controls', 'Vcl.Forms', 'Vcl.StdCtrls', 'Vcl.ExtCtrls', 'uMoves', 'uGrow');
-  WAIT_MS = 60000;
+  WAIT_MS = 240000; { the first browser of an idle test on a full machine needed more than a minute }
   STEP_MS = 200;
   OTHER_RUN_MS = 6000;
   LIGHT = 'light';
@@ -92,7 +94,8 @@ const
   NO_FORM = '-';
   TAIL_LINES = 15;
   HAS_BUTTON = 'String(!!document.getElementById("write")&&!document.getElementById("write").hidden)';
-  { the link of the finding of one control }
+  { whether the page has the finding of one control, and its link }
+  HAS_PLACE = 'String([...document.querySelectorAll("li")].some(l=>l.textContent.includes("%s ")))';
   CLICK_PLACE = '(()=>{const e=[...document.querySelectorAll("li")].find(l=>l.textContent.includes("%s "));if(!e)return "none";e.querySelector(".rule a").click();return "clicked";})()';
 
 function WaitFor(const pCondition: TFunc<Boolean>): Boolean;
@@ -189,16 +192,18 @@ end;
 procedure TDLTV300FormPagesTest.WithPage(const pBody: TProc<TDLPageClick>);
 begin
   var Page: TDLPageClick:= nil;
-  Assert.IsTrue(WaitFor(
+  var Why:= '';
+  var Listens:= WaitFor(
     function: Boolean
     begin
       try
         Page:= TDLPageClick.Create(Browser);
-      except  // dl:ok bare-except -- the browser is not listening yet, the wait asks again
-        Page:= nil;
+      except // the browser is not listening yet, the wait asks again
+        on E: Exception do Why:= E.ClassName + ': ' + E.Message;
       end;
       Result:= Page <> nil;
-    end), 'the browser listens');
+    end);
+  Assert.IsTrue(Listens, 'the browser listens; ' + Why);
   try
     pBody(Page);
   finally
@@ -217,6 +222,27 @@ begin
     end);
 end;
 
+{ Until the plugin knows which page is on screen: the browser shows a page, and takes clicks on it, before it says that the page is loaded,
+  and the plugin does not take a click on a page it does not know for one of its own. }
+procedure TDLTV300FormPagesTest.WaitShown;
+begin
+  WithPage(
+    procedure(pPage: TDLPageClick)
+    begin
+      var OnScreen:= pPage.Read('decodeURIComponent(location.pathname)').Substring(1).Replace('/', '\');
+      Assert.AreNotEqual('', OnScreen, 'the browser names its page');
+      WaitFor(function: Boolean begin Result:= SameText(OnScreen, FApp.Text('edtShown')); end);
+      Assert.AreEqual(OnScreen, FApp.Text('edtShown'), True, 'the plugin knows the page on screen');
+    end);
+end;
+
+procedure TDLTV300FormPagesTest.ClickPlace(const pControl: string);
+begin
+  WaitPage(Format(HAS_PLACE, [pControl]), 'true');
+  WaitShown;
+  WaitPage(Format(CLICK_PLACE, [pControl]), 'clicked');
+end;
+
 procedure TDLTV300FormPagesTest.WaitBanner(const pText: string);
 begin
   Assert.IsTrue(WaitFor(function: Boolean begin Result:= FApp.Text('edtBanner').Contains(pText); end), 'wanted "' + pText + '", got "' + FApp.Text('edtBanner') + '"');
@@ -231,9 +257,9 @@ begin
       WaitPage('document.querySelector("h1")?document.querySelector("h1").textContent:""', 'Form Check: MovesForm');
       Assert.AreEqual(FormFile('uMoves'), FApp.Text('edtAsked'), 'a form with unsaved changes is saved first');
       WaitPage('matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"', DARK);
-      WaitPage(Format(CLICK_PLACE, ['HitShift']), 'clicked');
+      ClickPlace('HitShift');
       Assert.IsTrue(FApp.WaitText('edtPlace', 'uMoves.dfm|HitShift'), FApp.Text('edtPlace'));
-      WaitPage(Format(CLICK_PLACE, ['HitDown']), 'clicked');
+      ClickPlace('HitDown');
       Assert.IsTrue(FApp.WaitText('edtPlace', 'uMoves.dfm|line '), FApp.Text('edtPlace'));
     end);
 end;
@@ -255,7 +281,7 @@ begin
     procedure
     begin
       FApp.Click('btnForm');
-      WaitPage(Format(CLICK_PLACE, ['HitShift']), 'clicked');
+      ClickPlace('HitShift');
       Assert.IsTrue(FApp.WaitText('edtPlace', 'uMoves.dfm|HitShift'), FApp.Text('edtPlace'));
     end);
 end;
@@ -268,7 +294,7 @@ begin
       FApp.Click('btnProject');
       WaitPage('[...document.querySelectorAll("section[id^=f]>h2")].map(h=>h.textContent).sort().join(",")', 'GrowForm,MovesForm');
       Assert.AreEqual('', FApp.Text('edtAsked'), 'the project is read from the files');
-      WaitPage(Format(CLICK_PLACE, ['HitGrow']), 'clicked');
+      ClickPlace('HitGrow');
       Assert.IsTrue(FApp.WaitText('edtPlace', 'uGrow.dfm|HitGrow'), FApp.Text('edtPlace'));
     end);
 end;
@@ -284,6 +310,7 @@ begin
       FApp.Click('btnRealign');
       WaitPage(HAS_BUTTON, 'true');
       WaitPage('String(document.querySelectorAll("h2").length)', '1');
+      WaitShown;
       WithPage(procedure(pPage: TDLPageClick) begin Assert.IsTrue(pPage.Click('Write these changes'), 'the button'); end);
       Assert.IsTrue(FApp.WaitControl('Apply'), 'the refactoring dialog');
       WaitBanner('1 file(s)');
@@ -334,6 +361,7 @@ begin
       WaitPage('String(document.body.textContent.includes("can be repaired"))', 'true');
       WaitPage('String(document.body.textContent.includes("newer than the index"))', 'false');
       WaitPage(HAS_BUTTON, 'true');
+      WaitShown;
       Save();
       WithPage(procedure(pPage: TDLPageClick) begin Assert.IsTrue(pPage.Click('Write these changes'), 'the button'); end);
       Assert.IsTrue(FApp.WaitControl('Apply'), 'the refactoring dialog');
