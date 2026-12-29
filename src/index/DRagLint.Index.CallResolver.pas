@@ -8079,7 +8079,8 @@ var
         if not SameText(SymbolById(C.Id).Section, 'implementation') then Vis.Add(C);
       if Vis.Count = 0 then Exit;
       var SiteGen: Integer:= if ASiteGeneric then 1 else if AGenericHead then -1 else 0;
-      if FOracle.BindTypeName(N, SiteGen, FileUsesUnits(ADeclFileId), nil, AQual) <> '' then Exit;
+      var OfLibrary: string:= FOracle.BindTypeName(N, SiteGen, FileUsesUnits(ADeclFileId), nil, AQual);
+      if (OfLibrary <> '') and not IsOwnUnit(OfLibrary) then Exit;
       Result:= if Vis.Count = 1 then Vis[0].Id else FullDeclOverForward(Vis, ADeclFileId, False, ASiteGeneric);
     finally
       Vis.Free;
@@ -8118,6 +8119,18 @@ begin
   if LtPos > 0 then
     for var C: TSymbol in Cands do
       if CopyArityMismatch(C, 1) then
+
+    { 2.13: a unit that the project and the library both hold is the one of the project, whatever unit the library compiled:
+      `program P; uses uBox` puts the uBox of the library beside each file }
+    function IsOwnUnit(const ALibraryType: string): Boolean;
+    begin
+      Result:= False;
+      var InUnit: string:= Copy(ALibraryType, 1, ALibraryType.LastIndexOf('.'));
+      for var C: TSymbol in Vis do
+        Result:= Result or not FCopyFiles.ContainsKey(C.FileId)
+                           and SameText(ChangeFileExt(ExtractFileName(FStore.GetFilePath(C.FileId)), ''), InUnit);
+    end;
+
       begin
         Kept:= TList<TSymbol>.Create;
         for var K: TSymbol in Cands do
@@ -14632,19 +14645,6 @@ var
     else if MatchText(Head, ['Assigned', 'Odd']) then DesignatorFact:= TypeFact('Boolean', 0, 0)
     else if BuiltinFact(LowerCase(Head), Cast) then DesignatorFact:= Cast
     else if SameText(Head, 'Chr') then DesignatorFact:= TypeFact('Char', 0, 0)
-    else if SameText(Head, 'Default') then DesignatorFact:= TypeFact(Inner, FSiteRef.FileId, FSiteRef.EnclosingSymbolId)
-    else if MatchText(Head, ['Copy', 'Succ', 'Pred', 'UpCase']) then
-    begin
-      var Parts: TArray<string>:= ListParts(Inner);
-      if Parts = nil then Exit;
-      var Same: TValueFact:= ArgumentFact(Parts[0], False, ADepth + 1);
-      if Same.Kind in [vkString, vkAnsiString, vkWideString, vkInt, vkChar, vkEnum, vkDynArray] then DesignatorFact:= Same;
-    end
-    else if SameText(Head, 'Ord') then
-      case ArgumentFact(Inner, False, ADepth + 1).Kind of
-        vkChar, vkCharLit: DesignatorFact:= TypeFact('Word', 0, 0);
-        vkEnum           : DesignatorFact:= TypeFact('Integer', 0, 0);
-      end
   { `TSame.Create` with TSame = type TBase is a TBase }
   function Instance(const AOwner: TValueFact): TValueFact;
   begin
@@ -14658,6 +14658,19 @@ var
     Result:= if ABefore.Kind in [vkClass, vkInterface] then ABefore.TypeId else 0;
   end;
 
+    else if SameText(Head, 'Default') then DesignatorFact:= TypeFact(Inner, FSiteRef.FileId, FSiteRef.EnclosingSymbolId)
+    else if MatchText(Head, ['Copy', 'Succ', 'Pred', 'UpCase']) then
+    begin
+      var Parts: TArray<string>:= ListParts(Inner);
+      if Parts = nil then Exit;
+      var Same: TValueFact:= ArgumentFact(Parts[0], False, ADepth + 1);
+      if Same.Kind in [vkString, vkAnsiString, vkWideString, vkInt, vkChar, vkEnum, vkDynArray] then DesignatorFact:= Same;
+    end
+    else if SameText(Head, 'Ord') then
+      case ArgumentFact(Inner, False, ADepth + 1).Kind of
+        vkChar, vkCharLit: DesignatorFact:= TypeFact('Word', 0, 0);
+        vkEnum           : DesignatorFact:= TypeFact('Integer', 0, 0);
+      end
     else Result:= False;
   end;
 
@@ -15125,19 +15138,6 @@ begin
 end;
 
 function TCallResolver.FactInInstance(const AText: string; const AParams: TArray<string>; const AAt: TOwnInstance;
-  const AWritten: TValueFact; AIsParam: Boolean): TValueFact;
-begin
-  Result:= AWritten;
-  var Text   : string := AText;
-  var IsWhole: Boolean:= False;
-  for var I: Integer:= 0 to High(AParams) do
-  begin
-    if SameText(Text, AParams[I]) then
-    begin
-      Text   := AAt.Args[I];
-      IsWhole:= True;
-      Break;
-    end;
   { True when the ancestor is the parameter: `class(TSame)` with `TSame = type TBase` is none of TBase, and the other way round. }
   function IsParameter(const AAncestor: TTypeAncestor; AFile: Int64): Boolean;
   begin
@@ -15153,6 +15153,19 @@ begin
     Result:= (AArg.Twin <> AParam.Twin) and (AArg.TypeId = AParam.TypeId) and ((AArg.TypeId > 0) or (AArg.Key = AParam.Key));
   end;
 
+  const AWritten: TValueFact; AIsParam: Boolean): TValueFact;
+begin
+  Result:= AWritten;
+  var Text   : string := AText;
+  var IsWhole: Boolean:= False;
+  for var I: Integer:= 0 to High(AParams) do
+  begin
+    if SameText(Text, AParams[I]) then
+    begin
+      Text   := AAt.Args[I];
+      IsWhole:= True;
+      Break;
+    end;
     { marked, so that the argument of one parameter is not read as the next parameter }
     Text:= TRegEx.Replace(Text, '(?<![\w.#])' + AParams[I] + '(?![\w.#])', '#' + I.ToString + '#', [roIgnoreCase]);
   end;
@@ -23188,6 +23201,18 @@ begin
   if Result then Exit;
   var Routines: TList<TSymbol>:= TList<TSymbol>.Create;
   try
+{ 2.13: the types no unit declares, System neither, as the manual writes them. `string` is a word of the language. }
+function CompilerTypeOf(const AName: string): string;
+const
+  COMPILER_TYPES: array[0..36] of string = ('AnsiChar', 'AnsiString', 'Boolean', 'Byte', 'ByteBool', 'Cardinal', 'Char', 'Comp',
+    'Currency', 'Double', 'Extended', 'Int64', 'Integer', 'LongBool', 'LongInt', 'LongWord', 'NativeInt', 'NativeUInt', 'OleVariant',
+    'PAnsiChar', 'PChar', 'Pointer', 'PWideChar', 'Real', 'Real48', 'ShortInt', 'ShortString', 'Single', 'SmallInt', 'string',
+    'UInt64', 'UnicodeString', 'Variant', 'WideChar', 'WideString', 'Word', 'WordBool');
+begin
+  var At: Integer:= IndexText(AName, COMPILER_TYPES);
+  Result:= if At < 0 then '' else SYSTEM_UNIT + '.' + COMPILER_TYPES[At];
+end;
+
     AddVisibleUnitRoutines(ASite.FileId, Lc, Routines);
     Result:= Routines.Count > 0;
   finally
@@ -23201,18 +23226,6 @@ begin
   if Result then Exit;
   { the uses clause names the unit of the declaration, though the index did not match the two }
   var UnitLc: string:= LowerCase(ChangeFileExt(ExtractFileName(FStore.GetFilePath(UnitFileOfDecl(ADeclFileId))), ''));
-{ 2.13: the types no unit declares, System neither, as the manual writes them. `string` is a word of the language. }
-function CompilerTypeOf(const AName: string): string;
-const
-  COMPILER_TYPES: array[0..36] of string = ('AnsiChar', 'AnsiString', 'Boolean', 'Byte', 'ByteBool', 'Cardinal', 'Char', 'Comp',
-    'Currency', 'Double', 'Extended', 'Int64', 'Integer', 'LongBool', 'LongInt', 'LongWord', 'NativeInt', 'NativeUInt', 'OleVariant',
-    'PAnsiChar', 'PChar', 'Pointer', 'PWideChar', 'Real', 'Real48', 'ShortInt', 'ShortString', 'Single', 'SmallInt', 'string',
-    'UInt64', 'UnicodeString', 'Variant', 'WideChar', 'WideString', 'Word', 'WordBool');
-begin
-  var At: Integer:= IndexText(AName, COMPILER_TYPES);
-  Result:= if At < 0 then '' else SYSTEM_UNIT + '.' + COMPILER_TYPES[At];
-end;
-
   for var U: string in FileOwnUses(ASiteFileId) do
     if (U = UnitLc) or UnitLc.EndsWith('.' + U) then Exit(True);
 end;
@@ -23243,19 +23256,6 @@ begin
   Result:= AnyReaches(FNameToCands, Lc) or AnyReaches(FNameToUnitValues, Lc) or AnyReaches(FNameToRoutines, Lc);
   if not Result and FNameToEnumValues.TryGetValue(Lc, E) then
     for var V: TEnumValueDecl in E do Result:= Result or UnitReaches(ASite.FileId, V.FileId);
-  if Result or (ASite.EnclosingSymbolId <= 0) then Exit;
-  Result:= RoutineDeclaresName(ASite, AName)
-    or EnclosingClassChainDeclares(ASite.EnclosingSymbolId, AName, ClassId);
-end;
-
-function TCallResolver.LibraryAncestorMember(const ARef: TReference; out AKind: TSymbolKind;
-  out ASignatures: TArray<string>): string;
-begin
-  Result     := '';
-  AKind      := Default(TSymbolKind);
-  ASignatures:= [];
-  if (Length(FExtraStores) = 0) or (ARef.EnclosingSymbolId <= 0) then Exit;
-  var Scope: string:= LibraryScopeType(ARef.EnclosingSymbolId);
 begin
   Result:= False;
   var Lc: string:= LowerCase(AName);
@@ -23280,6 +23280,19 @@ begin
 end;
 
 function TCallResolver.BindBareIntrinsic(const ACallRef: TReference; ATypeId: Int64; var AEdge: TCallEdge): Boolean;
+  if Result or (ASite.EnclosingSymbolId <= 0) then Exit;
+  Result:= RoutineDeclaresName(ASite, AName)
+    or EnclosingClassChainDeclares(ASite.EnclosingSymbolId, AName, ClassId);
+end;
+
+function TCallResolver.LibraryAncestorMember(const ARef: TReference; out AKind: TSymbolKind;
+  out ASignatures: TArray<string>): string;
+begin
+  Result     := '';
+  AKind      := Default(TSymbolKind);
+  ASignatures:= [];
+  if (Length(FExtraStores) = 0) or (ARef.EnclosingSymbolId <= 0) then Exit;
+  var Scope: string:= LibraryScopeType(ARef.EnclosingSymbolId);
   if Scope = '' then Exit;
   var Key: string:= IntToStr(ARef.FileId) + '|' + LowerCase(Scope + '|' + ARef.NameText);
   var Known: TLibraryMember;
@@ -23353,19 +23366,6 @@ function TCallResolver.ProjectDeclaresTypeAtSite(const ASite: TReference; ASiteG
   function AnyCounts(AMap: TObjectDictionary<string, TList<TSymbol>>; const ALc: string): Boolean;
   var
     L: TList<TSymbol>;
-  begin
-    Result:= False;
-    if AMap.TryGetValue(ALc, L) then
-      for var S: TSymbol in L do Result:= Result or Counts(S);
-  end;
-
-var
-  E      : TList<TEnumValueDecl>;
-  ClassId: Int64                ;
-begin
-  var Lc: string:= LowerCase(ASite.NameText);
-  Result:= AnyCounts(FNameToCands, Lc) or AnyCounts(FNameToUnitValues, Lc) or AnyCounts(FNameToRoutines, Lc);
-  if not Result and FNameToEnumValues.TryGetValue(Lc, E) then
 const
   FOR_IN_KINDS = [vkString, vkStringLit, vkAnsiString, vkWideString, vkShortString, vkDynArray, vkOpenArray, vkOpenConst, vkStaticArray, vkSet];
 
@@ -23405,6 +23405,19 @@ const
     end;
   end;
 
+  begin
+    Result:= False;
+    if AMap.TryGetValue(ALc, L) then
+      for var S: TSymbol in L do Result:= Result or Counts(S);
+  end;
+
+var
+  E      : TList<TEnumValueDecl>;
+  ClassId: Int64                ;
+begin
+  var Lc: string:= LowerCase(ASite.NameText);
+  Result:= AnyCounts(FNameToCands, Lc) or AnyCounts(FNameToUnitValues, Lc) or AnyCounts(FNameToRoutines, Lc);
+  if not Result and FNameToEnumValues.TryGetValue(Lc, E) then
     for var V: TEnumValueDecl in E do Result:= Result or (not V.Scoped and FileCounts(V.FileId));  { E14: a scoped value hides no bare name }
   if Result or (ASite.EnclosingSymbolId <= 0) then Exit;
   Result:= RoutineDeclaresName(ASite, ASite.NameText)
@@ -23872,6 +23885,8 @@ begin
     Row.FileId:= ACallRef.FileId;
     if Forms <> nil then
       for var Form: string in Forms do
+  if (Result = '') and ACompilerTypes then
+    Result:= if Rcv = '' then CompilerTypeAt(ARef) else if SameText(Rcv, SYSTEM_UNIT) then CompilerTypeOf(ARef.NameText) else '';
       begin
         Row.Signature:= Form;
         AddIfFits(Fit, Row);
@@ -23885,8 +23900,6 @@ begin
       FOracle.Stats:= Counted; { the site is a local one after all }
       if Fit.Count = 1 then
       begin
-  if (Result = '') and ACompilerTypes then
-    Result:= if Rcv = '' then CompilerTypeAt(ARef) else if SameText(Rcv, SYSTEM_UNIT) then CompilerTypeOf(ARef.NameText) else '';
         AEdge.TargetSymbolId:= Fit[0].Id;
         AEdge.Confidence    := 'certain';
       end;
