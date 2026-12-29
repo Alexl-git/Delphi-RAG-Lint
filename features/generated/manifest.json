@@ -10882,10 +10882,10 @@
       "audience": "both",
       "related": ["autofix-wave", "fix-all-in-project"],
       "verified": {
-        "date": "2026-12-25",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.7.0",
-        "surfaceHash": "3065f0f2313cd08bf99605e2b532d067ad01e04723effe909c064ca81d4bc068"
+        "build": "2.11.0",
+        "surfaceHash": "5c34ee9a19dafb1338248b595cfbe61995ef1d29194ce72160158e4d32eef5c7"
       }
     },
     {
@@ -16813,10 +16813,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "229e058d9cc088420cae5a6a4f3978daf67b815c330c5f746be8604d03701022"
+        "build": "2.11.0",
+        "surfaceHash": "5abce04de8a7fc733ca8bc2dee5c19092761194d43df64d659ad9645bd6dc49b"
       }
     },
     {
@@ -17564,10 +17564,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "1fd2e10d0f85c629222c59bd549769da5d00f00578b5cc290d0a0fa19be368bf"
+        "build": "2.11.0",
+        "surfaceHash": "1ee3489458b153d46ca5f90349e005bed5abb8e1183f1fd65363356c4aea7575"
       }
     },
     {
@@ -38362,9 +38362,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.5.0",
+        "build": "2.11.0",
         "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
       }
     },

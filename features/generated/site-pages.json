@@ -44,8 +44,8 @@
     "version": "2.3.0"
   },
   "features/autofix-tiers.md": {
-    "hash": "17811ca518fd7e14b0e0e1b0b58da9db83ad5fc96ccf44f2a7d4c07b78c0a6f3",
-    "version": "2.9.0"
+    "hash": "8547a2eae6370c9b796b74b84142581d54a68ce293a5c7d954ddbf3cb30df405",
+    "version": "2.11.0"
   },
   "features/autofix-wave.md": {
     "hash": "adbfe73961206bc3fa1e42c7d01fcefefdc2c2ade6bf0f97d5300afa59665910",
@@ -472,8 +472,8 @@
     "version": "2.8.0"
   },
   "features/engine-heartbeat.md": {
-    "hash": "7a58aa4d0d6b03f6f9eba8008e689ba6514f26533011d5a89fba21f92e80e786",
-    "version": "2.8.0"
+    "hash": "50e8717d4d5c160e028b5a45b89fcf674c1939fc829f1905ed41f9a00b154169",
+    "version": "2.11.0"
   },
   "features/enum-candidates.md": {
     "hash": "93d743091d1e707be5801e284ab60204411fa183bddf7048df92caf25227b7c0",
@@ -1384,8 +1384,8 @@
     "version": "2.8.0"
   },
   "features/sql-schema-rules.md": {
-    "hash": "1f13dad05fd49533f150266746d1d9aaa7677633bb396e03695a3161eec74f05",
-    "version": "2.9.0"
+    "hash": "ad07dc164dfea99214835744ab2642c402b01665b3f8a51d578fc74d7d8d8212",
+    "version": "2.11.0"
   },
   "features/sql-text-rules.md": {
     "hash": "841407cee07c1119334454cd2bea40ee58b958c85e04dc32ae06b26c3f266e88",
@@ -1724,8 +1724,8 @@
     "version": "2.9.0"
   },
   "features/v156-oob-rules.md": {
-    "hash": "81e21f158fac8fbeeac6451efd703df1f71343d752e82b92c215f58425373d03",
-    "version": "2.9.0"
+    "hash": "384c005277b1a2eaf0f3657232b440025269f8e70d356b00ab59f62ec87b01eb",
+    "version": "2.11.0"
   },
   "features/v167-datamod2-rules.md": {
     "hash": "f5934713e5ac1b79a02fcd763d23c610de7fb6039057bf40125486a4309b1816",
