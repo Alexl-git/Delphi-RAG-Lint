@@ -1,8 +1,39 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 @TDLTV312linksCallsTest.V312linksCallsCheck
+	.again-const
+	.again-const-literal
+	.again-const-text
+	.again-generic
+	.again-generic-array
+	.again-generic-beside-object
+	.again-generic-heir
+	.again-generic-override
+	.again-inside
+	.again-inside-generic
+	.again-inside-override
+	.again-inside-self
+	.again-other-name
+	.again-other-name-literal
+	.again-override-other-name
+	.again-override-text
+	.array-class-by-unit
+	.array-of-inline-variable
+	.array-of-variable
 	.cast-generic-beside-plain
 	.cast-plain-beside-generic
+	.cell-other-name
+	.cell-own-type
+	.cell-own-type-of-list
+	.character-field
+	.character-field-of-value
+	.character-of-call
+	.character-of-own-result
+	.character-of-result
+	.character-parameter
+	.character-plain-property
+	.character-plain-property-of-value
+	.character-record-field
 	.choice-ancestor-argument
 	.choice-ancestor-argument-array
 	.choice-bytes-beside-length
@@ -30,6 +61,30 @@
 	.choice-type-argument
 	.choice-type-argument-two
 	.choice-word-beside-bytes
+	.date-of-system-result
+	.date-of-system-variable
+	.date-result
+	.date-routine-named-as-type
+	.date-variable
+	.element-character
+	.element-character-comma
+	.element-field
+	.element-field-of-value
+	.element-fixed
+	.element-fixed-character
+	.element-unit
+	.element-unit-character
+	.face-ancestor-listed-again
+	.face-ancestor-listed-first
+	.face-ancestor-listed-last
+	.face-one-listed
+	.face-only-ancestor-listed
+	.face-other
+	.face-self-nearer-class
+	.face-self-nearer-class-two
+	.face-three
+	.grid-cell
+	.grid-cell-twice
 	.heir-array-beside-library
 	.heir-class-reference
 	.heir-descendant
@@ -39,18 +94,124 @@
 	.heir-library-interface
 	.heir-nearer-member
 	.heir-own-ancestor-beside-library
+	.helper-before-own
+	.helper-before-own-same
+	.helper-has-none
+	.helper-of-named-twice
+	.inherited-alone
+	.inherited-alone-destroy
+	.inherited-alone-of-constructor
+	.inherited-beside-class-constructor
+	.kind-choice-character-and-literal
+	.kind-choice-literal-and-cast
+	.kind-choice-literal-and-mark
+	.kind-choice-literal-and-text
+	.kind-choice-literals
+	.kind-choice-mark-and-text
+	.kind-class-constant
+	.kind-class-name
+	.kind-class-type
+	.kind-conditional-constant
+	.kind-conditional-constant-list
+	.kind-constant-list
+	.kind-constant-named-create
+	.kind-created
+	.kind-created-by-reference
+	.kind-created-by-reference-object
+	.kind-field
+	.kind-function-named-as-class
+	.kind-function-of-self
+	.kind-loaded-by-reference
+	.kind-mark-and-text
+	.kind-mark-and-variable
+	.kind-marks
+	.kind-marks-literal-first
+	.kind-reference
+	.kind-self
+	.nest-cell
+	.nest-cell-twice
 	.nested-alias-of-generic-nested
 	.nested-cast
 	.nested-cast-pointer-to-alias
 	.nested-field-of-generic-nested
 	.nested-hides-unit-type
 	.nested-pointer-to-alias
+	.number-cardinal-and-size
+	.number-fixed-length
+	.number-fixed-length-less
+	.number-length-and-fixed
+	.number-length-beside-arrays
+	.number-length-times-size
+	.number-native-and-integer
+	.number-native-times
+	.number-size-and-cardinal
+	.number-size-and-integer
+	.number-size-times
+	.number-size-unsigned
+	.number-times-size
+	.number-times-size-unsigned
+	.open-kind-conditional-constant
+	.open-number-below-zero
+	.open-number-bytes-beside-generic
+	.open-number-narrow-unsigned
+	.open-number-native
+	.open-own-type
+	.open-own-type-integer
+	.open-shelf-with
+	.open-sum-unsigned
+	.open-sum-word-and-size
+	.pointer-element
+	.self-of-class-method
+	.self-of-class-method-nested
+	.self-of-class-method-own
+	.self-of-method
+	.self-of-method-own
+	.slot-behind-function
+	.slot-chain
+	.slot-class-property
+	.slot-class-property-of-value
+	.slot-class-property-own
+	.slot-default
+	.slot-default-of-result
+	.slot-default-then-character
+	.slot-element
+	.slot-element-default
+	.slot-hard-cast
+	.slot-interface
+	.slot-list
+	.slot-list-character
+	.slot-list-element
+	.slot-list-own
+	.slot-mark
+	.slot-number
+	.slot-own
+	.slot-pointer
+	.slot-property
+	.slot-property-sum
+	.slot-record
+	.slot-record-default
+	.slot-self
+	.slot-self-default
+	.slot-then-character
+	.slot-two-indexes
+	.slot-two-indexes-own
+	.slot-two-indexes-then-character
 	.step-behind-step
 	.step-escaped-name
 	.step-escaped-overload
 	.step-next-line
 	.step-open-two-results
 	.step-plain-name
+	.sum-behind-literal
+	.sum-cardinal-and-size
+	.sum-fixed-array
+	.sum-fixed-array-element
+	.sum-none
+	.sum-of-bytes
+	.sum-of-word
+	.sum-size-and-cardinal
+	.sum-size-and-int64
+	.sum-size-and-integer
 	.value-array-copy
 	.value-array-function
 	.value-array-of-generic
@@ -70,3 +231,8 @@
 	.value-list-of-texts
 	.value-native-width
 	.value-sizeof
+	.with-element
+	.with-list
+	.with-record-slot
+	.with-slot
+	.with-two-indexes
