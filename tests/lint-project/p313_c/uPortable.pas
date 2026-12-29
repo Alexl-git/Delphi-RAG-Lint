@@ -16,6 +16,12 @@ type
   end;
 {$ENDIF}
 
+{$IFDEF NEVER_DEFINED_HERE}
+type // for the old compiler
+  TFirstOld  = Integer;
+  TSecondOld = Integer;
+{$ENDIF}
+
 implementation
 
 end.

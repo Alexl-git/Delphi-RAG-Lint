@@ -836,7 +836,7 @@ Event field called without an Assigned check
 
 Nobody has to connect the event. Without a handler the call jumps to address 0, and the user of your component gets an access violation.
 
-Default: ON, warning. The code uses `System.Classes`.
+Default: OFF, warning. The code uses `System.Classes`.
 
 **Wrong**
 

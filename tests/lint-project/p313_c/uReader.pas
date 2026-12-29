@@ -8,6 +8,7 @@ uses
 function NearSize: Integer;
 function FarSize: Integer;
 function LikeSize: Integer;
+function OldSize: Integer;
 
 implementation
 
@@ -32,6 +33,14 @@ var
   Offset: TLooksAlike; // HIT unit-missing-from-uses
 begin
   Offset:= 3;
+  Result:= Offset;
+end;
+
+function OldSize: Integer;
+var
+  Offset: TSecondOld; // OK unit-missing-from-uses
+begin
+  Offset:= 4;
   Result:= Offset;
 end;
 

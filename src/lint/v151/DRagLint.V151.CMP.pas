@@ -1590,7 +1590,7 @@ begin
   ADecls.Add(V151Rule(CMP_DEFAULT_MISMATCH_RULE, 'bug-patterns', SEV_WARNING,
     'Property default value differs from the value the constructor sets -- forms that kept the default load the wrong value'));
   ADecls.Add(V151Rule(CMP_PALETTE_ICON_RULE, 'other', SEV_HINT,
-    'Registered component has no palette bitmap in the .dcr / .res the unit includes', True));
+    'Registered component has no palette bitmap in the .dcr / .res the unit includes', False)); { OFF since 2.13 }
   ADecls.Add(V151Rule(CMP_SETTER_INVALIDATE_RULE, 'bug-patterns', SEV_HINT,
     'Property setter changes a field Paint reads but never calls Invalidate -- the control shows the old value', False));
   ADecls.Add(V151Rule(CMP_FIXED_PIXELS_RULE, 'platform', SEV_HINT,

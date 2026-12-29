@@ -166,7 +166,10 @@ const
       .scm rules ("enabled": false) and provider rows (declared OFF) }
     'commented-out-code', 'field-name-prefix', 'identifier-case-mismatch', 'reserved-word-casing',
     { 2.12 (owner 2026-12-28): thirteen more of the same kind; the other nine are .scm rules and provider rows }
-    'length-zero-compare', 'redundant-parentheses', 'uses-global-census', 'index-loop-to-for-in'];
+    'length-zero-compare', 'redundant-parentheses', 'uses-global-census', 'index-loop-to-for-in',
+    { 2.13: fewer than 80 of 100 findings are right, 20 or more read in at least 4 sets of source; the other twelve are .scm rules and provider rows }
+    'too-many-children', 'cycle-participant-unit', 'low-cohesion', 'case-with-too-few-branches', 'unused-public-symbol',
+    'duplicate-unit-on-search-path', 'circular-uses', 'too-many-parameters'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
       classes of the IDXRANGE2 gate, IDXRANGE3 the seven of the FPM2 re-measure (21 FP / 36); re-measured
       0 FP / 12 on YADF and ORM3 CLIENT, 0 / 5 on SERVER (DLTester DLT.T4as5.V152Idxrange3) }
@@ -649,7 +652,7 @@ const
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
   { 2.11 (owner 2026-12-27), 2.12: the end of the reason of the rules of style }
   STYLE_WAY_BACK = '--profile style switches the rules of style on again';
-  DEFAULT_REASONS: array[0..153] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..173] of TDefaultReason = (
     (Id: 'with-statement';
      Why: 'OFF since 2.12, a matter of style: ' +
        '23,610 findings in 47 sets of source; 43 were read, all true, at most 2 worth a change: with-hides-outer-symbol, with-takes-newer-member and nested-with stay ON and name the places where a with does harm. ' + STYLE_WAY_BACK),
@@ -704,6 +707,65 @@ const
     (Id: 'empty-conditional';
      Why: 'OFF since 2.12: 192 findings in 49 sets of source; 20 were read, all true, 8 worth a change: many are written on purpose ' +
        '(if X then ; keeps a value in the debugger, else ; stands before a statement that is commented out)'),
+    (Id: 'is-not-operator';
+     Why: 'OFF since 2.13: 312 findings in 11 sets of source; 44 were read, 2 right: the others are true in source that also has to ' +
+       'compile with Delphi 12 and older. --fix with --fix-rule is-not-operator still writes the new form'),
+    (Id: 'too-many-children';
+     Why: 'OFF since 2.13: 69 findings in 11 sets of source; 20 were read, all true, none worth a change: a base class of a framework ' +
+       'has one descendant for each kind on purpose'),
+    (Id: 'cycle-participant-unit';
+     Why: 'OFF since 2.13: 455 findings in 11 sets of source; 20 were read, all true, none worth a change: it repeats circular-uses for ' +
+       'every unit of the cycle'),
+    (Id: 'empty-declaration-section';
+     Why: 'OFF since 2.13: 306 findings in 11 sets of source; 20 were read, all true, none worth a change'),
+    (Id: 'component-palette-icon';
+     Why: 'OFF since 2.13: 80 findings in 11 sets of source; 20 were read, none right: 11 were wrong (the unit names a resource file ' +
+       'that was not there, silent since 2.13), the others were internal controls, examples and imported type libraries'),
+    (Id: 'low-cohesion';
+     Why: 'OFF since 2.13: 33 findings in 11 sets of source; 20 were read, all true, 2 worth a change, and class-too-large names those ' +
+       'two as well'),
+    (Id: 'checks-disabled-directive';
+     Why: 'OFF since 2.13: 487 findings in 11 sets of source; 20 were read, all true, 3 worth a change: the others are {$J+}, option ' +
+       'lists written by the IDE and arithmetic that has to wrap around'),
+    (Id: 'nonminimal-bool';
+     Why: 'OFF since 2.13: 154 findings in 11 sets of source; 20 were read, all true, 3 worth a change: a matter of taste'),
+    (Id: 'case-with-too-few-branches';
+     Why: 'OFF since 2.13: 339 findings in 11 sets of source; 20 were read, all true, 4 worth a change: the others are ' +
+       'property editors and message handlers that stay open for more'),
+    (Id: 'event-call-without-assigned';
+     Why: 'OFF since 2.13: 81 findings in 11 sets of source; 20 were read, all true, 4 worth a change: in the others the ' +
+       'handler is a private field or a saved one that is always set, or the caller has tested it'),
+    (Id: 'goto-statement';
+     Why: 'OFF since 2.13: 473 findings in 11 sets of source; 20 were read, all true, 5 worth a change: the others leave a ' +
+       'nested drawing loop, jump to the common exit or repeat a lock-free step'),
+    (Id: 'unused-public-symbol';
+     Why: 'OFF since 2.13: 1248 findings in 11 sets of source; 20 were read, all true, 6 worth a change: the public interface of a ' +
+       'library is used by others. For a program that is its own last user it is worth a run'),
+    (Id: 'with-multiple-items';
+     Why: 'OFF since 2.13: 515 findings in 11 sets of source; 20 were read, all true, 6 worth a change. with-hides-outer-symbol and ' +
+       'with-takes-newer-member name the places where a with does harm, and are ON'),
+    (Id: 'duplicate-unit-on-search-path';
+     Why: 'OFF since 2.13: 173 findings in 11 sets of source; 20 were read after a copied folder had become one finding, all true, 7 ' +
+       'worth a change: the others are samples, archives, sources for an older compiler, one unit for each language'),
+    (Id: 'circular-uses';
+     Why: 'OFF since 2.13: 80 findings in 11 sets of source; 20 were read, all true, 8 worth a change: the others are pairs such as a ' +
+       'form and its dialog. All 7 cycles of 4 or more units were right. The verb drag-lint cycles lists them at any time'),
+    (Id: 'dpr-declares-routine';
+     Why: 'OFF since 2.13: 75 findings in 11 sets of source; 20 were read, all true, 8 worth a change: the others are examples and small ' +
+       'tools in one file'),
+    (Id: 'compiler-magic-comments';
+     Why: 'OFF since 2.13: 1420 findings in 11 sets of source; 20 were read, all true, 8 worth a change: the others are ' +
+       'wishes and ideas of the author'),
+    (Id: 'too-many-parameters';
+     Why: 'OFF since 2.13: 449 findings in 11 sets of source; 20 were read, all true, 8 worth a change: the others are ' +
+       'constructors that hand values on, drawing primitives, and signatures that Windows or an event ' +
+       'gives'),
+    (Id: 'legacy-tlist';
+     Why: 'OFF since 2.13: 269 findings in 11 sets of source; 20 were read, all true, 8 worth a change: older source has no generic ' +
+       'lists'),
+    (Id: 'var-param-could-be-out';
+     Why: 'OFF since 2.13: 465 findings in 11 sets of source; 20 were read, all true, 9 worth a change (2.9 had counted 30 of 32 as ' +
+       'true)'),
     (Id: 'indexof-result-unchecked';
      Why: 'OFF since 2.12: 83 findings in 49 sets of source; 20 were read, 12 right: in the others the list surely holds the item, ' +
        'because it was found in it or put into it just before'),
@@ -1000,7 +1062,7 @@ const
        '48 sampled: 14 true, 3 false, 31 intentional diagnostic / CLI / log text'),
     (Id: 'todo-comment';
      Why: 'OFF (measured in 1.67): 0 findings on drag-lint, 5 on YADF, 83 on a client application, 43 on its server; 29 sampled: 10 true, ' +
-       '5 false, 14 generated stubs; kept OFF after the FP fixes because compiler-magic-comments (ON) reports the same markers'),
+       '5 false, 14 generated stubs; kept OFF after the FP fixes because compiler-magic-comments reports the same markers'),
     (Id: 'unchecked-conversion';
      Why: 'OFF (measured in 1.67): 0 findings on drag-lint, YADF, a client application and its server (1.19 M lines), so its precision ' +
        'cannot be measured and the hint keeps its default'));

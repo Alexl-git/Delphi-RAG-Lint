@@ -456,12 +456,19 @@ const
 begin
   if not TFile.Exists(AFile) then Exit;
   var Last: Integer:= 0;
+  var Asked: string:= ''; { the branches under $IF DECLARED: the parse here has no table of names and may take them, the index has one }
+  var Depth: Integer:= 0;
   for var L: string in TSourceFile.ReadAllLines(AFile) do
   begin
     if SameText(Trim(L), 'implementation') then Break;
     Inc(Last);
+    if (Depth > 0) or TRegEx.IsMatch(L, '\{\$(?:ELSE)?IF\b[^}]*\bDECLARED\s*\(', [roIgnoreCase]) then
+    begin
+      Inc(Depth, TRegEx.Matches(L, '\{\$IF(?:DEF|NDEF|OPT)?\b', [roIgnoreCase]).Count - TRegEx.Matches(L, '\{\$(?:ENDIF|IFEND)\b', [roIgnoreCase]).Count);
+      Asked:= Asked + #10 + L;
+    end;
   end;
-  var Code: string:= TRegEx.Replace(TAstParseCache.InactiveText(AFile, 1, Last), '//[^\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)|''[^''\n]*''', ' ');
+  var Code: string:= TRegEx.Replace(TAstParseCache.InactiveText(AFile, 1, Last) + Asked, '//[^\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)|''[^''\n]*''', ' ');
   for var M: TMatch in TRegEx.Matches(Code, EXPORTED, [roIgnoreCase, roMultiLine]) do
     ANames.AddOrSetValue(LowerCase(M.Groups[if M.Groups[1].Value <> '' then 1 else 2].Value), True);
 end;
