@@ -1504,8 +1504,8 @@
     "version": "2.10.0"
   },
   "features/uses-cleanup-preview-compiler-verified-this-unit.md": {
-    "hash": "6612acfceaa6b5fa5ba499ef56344a0e0edb808ad6288a95aa6a2b065aa40f64",
-    "version": "2.10.0"
+    "hash": "715c48241eb5cc39b8f47af3e65ffcfe6d6d8dfd55626d56c14f27d770a059cc",
+    "version": "2.11.0"
   },
   "features/uses-deps-tab.md": {
     "hash": "0003d86572a37f372dc46b09c81beb4c2511f6b591b9538e0c07bfed7a7ca905",
@@ -1916,8 +1916,8 @@
     "version": "2.9.0"
   },
   "features/v290-lint-all-jobs.md": {
-    "hash": "fa41335469fce4743db6058398d96b614047f3abc6a83eb6df6c332bb817f381",
-    "version": "2.9.0"
+    "hash": "a9592b9e79b721f875255c82f2f152c42c9f066ade370a9013e2be9998ce7615",
+    "version": "2.11.0"
   },
   "features/v290-lint-all-speed.md": {
     "hash": "54d7e466b7e1d66edb4453032416ff1cc2ce9a8e4e1db2fbdb0d04a4ebb89b8c",

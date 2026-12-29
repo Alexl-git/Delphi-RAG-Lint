@@ -44,6 +44,15 @@ drag-lint uses-fix Unit1.pas --project MyApp.dproj --db MyApp.sqlite --platform 
 Each try is a real compile of the unit, so expect seconds to a minute or more
 for a large unit.
 
+## When the compile check fails
+
+An edit is accepted only when the unit compiles with it. A build that fails or cannot
+run accepts nothing: the entry is `skipped` and the reason names the compiler message.
+Since 2.12 this holds too for a unit that did not compile before the edit, because of an
+error of its own or in a unit it uses: nothing is moved or removed until that is repaired.
+Before 2.12 an edit could be accepted when no *new* error was seen, and with a TEMP path of
+more than about 100 characters the compiler message that stopped the build could be missed.
+
 ## Reaching it in the IDE
 drag-lint > Uses & Dependencies > Uses Cleanup Preview (compiler-verified)...
 

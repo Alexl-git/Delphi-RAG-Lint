@@ -1718,8 +1718,8 @@ begin
 end; // begin
 
 // set of error+fatal signatures (code|line|message) from a compile -- used to
-// tell whether an edit INTRODUCED a new error vs the baseline (so we can verify
-// edits even on projects that are already red).
+// name the error an edit INTRODUCED. An edit is accepted only when its trial
+// build exits 0, so a unit that does not compile is not changed.
 function ErrorSignatures(const ARes: TCompileCheckResult): TArray<string>;
 var
   F  : TCompilerFinding;
@@ -2368,24 +2368,21 @@ var
         end;
       end;
 
-      { SAFETY GUARD: a Fatal (F-code) means the compile ABORTED -- usually on a
-        dependency it couldn't resolve in this single-unit context -- BEFORE it
-        ever validated the target unit's interface. Such a compile validated
-        NOTHING, so the edit must never be accepted on its basis (this is the
-        false-pass that let a bad move through: the same fatal appeared in both
-        baseline and after, so the diff saw "no new error"). Reject = inconclusive.
-        By CODE: ParseLine reports a Fatal with severity 'Error', so the old test on the
-        severity word never fired (COMPILE-TRUNC, 1.69).
-        Line 0 = the place is unknown (a cut message, or DLX0001 for a failed compile with no
-        readable message): it cannot be told from a baseline error elsewhere, so "same as the
-        baseline" proves nothing either. }
+      { FAIL CLOSED (2.12): a trial build that failed proves nothing about the edit, also when each of its errors was there
+        before. dcc stops at a Fatal, an error elsewhere hides those that follow, and a message can be lost on the way here;
+        "no new error" was then taken for "it compiles". Only exit code 0 accepts an edit. }
       if (not NewErr) and (Res.ExitCode <> 0) then
+      begin
+        var Said: string:= Format('exit code %d', [Res.ExitCode]);
         for var Ft: TCompilerFinding in Res.Findings do
-          if SameText(Ft.Severity, 'Error') and ((Ft.LineNo = 0) or Ft.Code.StartsWith('F', True)) then
+          if SameText(Ft.Severity, 'Error') then
           begin
-            AWhy:= Format('%s did not verify: the compile failed and cannot be compared with the baseline -- %s %s', [AKind, Ft.Code, Ft.Message]);
-            Exit; { Result stays False -> skipped }
+            Said:= Ft.Code + ' ' + Ft.Message;
+            if Ft.Code.StartsWith('F', True) then Break; { the Fatal says what stopped the compiler }
           end;
+        AWhy:= Format('%s did not verify: the unit does not compile, with or without the change, so nothing can be proved -- %s', [AKind, Said]);
+        Exit; { Result stays False -> skipped }
+      end;
 
       if not NewErr then
       begin
@@ -2687,7 +2684,7 @@ begin
         if One.Line < ImplLine then RefIntf.AddOrSetValue(U, True)
         else RefImpl.AddOrSetValue(U, True);
 
-    { baseline compile (so we only reject edits that add NEW errors) }
+    { baseline compile: tells an error the edit made from one that was there before }
     Baseline:= ErrorSignatures(CompileUnitInContext(SrcPath, Proj, Plat, ''));
 
     nMove:= 0;
