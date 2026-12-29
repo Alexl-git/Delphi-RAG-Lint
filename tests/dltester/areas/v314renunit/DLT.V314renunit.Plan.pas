@@ -54,6 +54,7 @@ type
     [TestCase('a unit elsewhere has it', 'Buyer##unit-exists Buyer.pas:0', '#')]
     [TestCase('an entry would mean it', 'Shop.SysUtils##name-clash Buyer.pas:10', '#')]
     [TestCase('its first word means something', 'Data.Orders##name-clash Buyer.pas:14', '#')]
+    [TestCase('a global of another unit has it', 'Sales#+Globals.pas|unit Globals;^interface^type TList = record Count: Integer; end;^var Sales: TList;^implementation^end.^~Buyer.pas|SysUtils,|SysUtils, Globals,~Buyer.pas|Total(2)|Sales.Count#name-clash Buyer.pas:19', '#')]
     [TestCase('a branch nobody compiles', 'Shop.Sales#Buyer.pas|  Data:= nil;|{$IFDEF NEVER}^  Orders.Total(3);^{$ENDIF}^  Data:= nil;#inactive-branch Buyer.pas:17', '#')]
     [TestCase('an entry in such a branch', 'Shop.Sales#Buyer.pas| Orders;| {$IFDEF NEVER} Orders, {$ENDIF} Orders;#inactive-branch Buyer.pas:10', '#')]
     [TestCase('a name asked for in a directive', 'Shop.Sales#Buyer.pas|  Data:= nil;|{$IF Declared(Orders.Total)}^  Data:= nil;^{$ENDIF}#in-directive Buyer.pas:16', '#')]
@@ -85,6 +86,12 @@ type
     [TestCase('named', 'True')]
     [TestCase('not named', 'False')]
     procedure SecondProject(pNamed: Boolean);
+    /// <summary>The path of another unit whose name begins like this one is no text that stays behind.</summary>
+    [Test] procedure PathOfAnotherUnit_IsNoNote;
+    /// <summary>The dialog of the plugin: its command line, the new path, and how it shows a file that moves and the notes.</summary>
+    [Test] procedure PluginDialog;
+    /// <summary>The MCP tool passes unit, new name, project and further projects on.</summary>
+    [Test] procedure McpTool;
     /// <summary>A literal of several lines is text, whatever quotes it has.</summary>
     [Test] procedure LongLiteral;
     /// <summary>The refusal of `rename --kind symbol` for a unit names this verb.</summary>
@@ -97,7 +104,10 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
-  DLT.Engine;
+  DLT.Engine,
+  DragLint.Plugin.RefactorDialogModel,
+  DragLint.Plugin.RenameUnitSpec,
+  DRagLint.MCP.CliTools;
 
 const
   EXIT_REFUSED = 2;
@@ -302,6 +312,45 @@ begin
   finally
     Plan.Free;
   end;
+end;
+
+procedure TDLV314RenameUnitPlanTest.PathOfAnotherUnit_IsNoNote;
+begin
+  FLab.Put('Shop.Orders.Old.pas', 'unit Shop.Orders.Old;^interface^implementation^end.^');
+  FLab.Change('App.dpr', '  Buyer in', '  Shop.Orders.Old in ''Shop.Orders.Old.pas'',^  Buyer in');
+  var Plan:= FLab.Plan(NEW_UNIT);
+  try
+    Assert.AreEqual<Integer>(1, Plan.GetValue<TJSONArray>('notes').Count, Plan.ToString);
+  finally
+    Plan.Free;
+  end;
+end;
+
+procedure TDLV314RenameUnitPlanTest.PluginDialog;
+var
+  Args: TArray<string>;
+begin
+  var Fields:= RenameUnitFields('C:\p\Shop.Orders.pas', ['C:\p\Tool.dproj', 'C:\p\Two.dproj']);
+  Assert.AreEqual('Shop.Orders', Fields[0].Value);
+  Assert.AreEqual<Integer>(2, Length(Fields));
+  Assert.AreEqual<Integer>(1, Length(RenameUnitFields('C:\p\Shop.Orders.pas', nil)), 'no list without other projects');
+  Assert.AreEqual('', RenameUnitArgs([' Store.Orders ', 'C:\p\Tool.dproj' + CRLF + 'C:\p\Two.dproj'], Args));
+  Assert.AreEqual('--to|Store.Orders|--also-project|C:\p\Tool.dproj|--also-project|C:\p\Two.dproj', string.Join('|', Args));
+  Assert.AreNotEqual('', RenameUnitArgs(['', ''], Args));
+  Assert.AreEqual('C:\p\Store.Orders.pas', RenamedUnitFile('C:\p\Shop.Orders.pas', 'Store.Orders'));
+  var Doc:= ParseRefactorPreview('{"schema":"refactor-preview/1","verb":"rename","target":"x","files":[{"path":"C:\\p\\Old.dfm","moved_to":"C:\\p\\New.dfm","encoding":"ansi",' +
+    '"line_break":"crlf","hunks":[]}],"notes":[{"possible_reason":"NOT changed: Two.dproj"}],"apply_cmd":"x"}');
+  Assert.IsTrue(Doc.Valid, Doc.ParseError);
+  Assert.AreEqual('Old.dfm -> New.dfm  (0 hunk(s), +0 -0)', PreviewFileCaption(Doc.Files[0]));
+  Assert.Contains(PreviewHunkText(Doc.Files[0]), 'gets the name C:\p\New.dfm');
+  Assert.EndsWith('NOT changed: Two.dproj', PreviewBanner(Doc, 0));
+end;
+
+procedure TDLV314RenameUnitPlanTest.McpTool;
+begin
+  Assert.IsTrue(IsCliTool('rename_unit'));
+  Assert.Contains(CliToolDescription('rename_unit'), 'PLAN ONLY');
+  Assert.Contains(CliToolSchema('rename_unit'), 'also_projects');
 end;
 
 procedure TDLV314RenameUnitPlanTest.LongLiteral;

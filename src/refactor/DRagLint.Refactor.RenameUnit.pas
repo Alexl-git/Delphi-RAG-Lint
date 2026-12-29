@@ -216,7 +216,6 @@ const
   KIND_NAMES: array[TUnitPlaceKind] of string = ('heading', 'uses', 'path', 'qualified', 'directive', 'project-file', 'alias', 'comment');
   MASKED_STRING = #1; { TMaskedSource puts it in the place of a literal }
   GROUP_PARENT_LEVELS = 2; { a .groupproj is looked for beside the project and in two folders above }
-  MAX_STRING_NOTES = 5;
   MS_PER_SECOND = 1000;
   JSON_INDENT = 2;
 
@@ -1062,7 +1061,8 @@ begin
 end;
 
 { The first part of the new name, where the file says it already and means no unit by it. A use of the name in this file that a `New.X` stands beside
-  could take it over; a declaration of the name on the level of the unit does not compile beside a used unit of that name. }
+  could take it over; a declaration of the name on the level of the unit does not compile beside a used unit of that name, and a global of another unit
+  that has a member (`Sales.Count`) would give way to the unit. }
 procedure TUnitRenamer.CheckCapture(pText: TUnitText; pHasQualified: Boolean);
 begin
   if FPlan.IsRecasing then Exit;
@@ -1073,14 +1073,14 @@ begin
     var IsUnit:= False;
     for var Entry in pText.Uses_ do IsUnit:= IsUnit or ((Length(Chain.Names) > 1) and SameText(Entry.Chain.Text, Chain.Names[0]));
     if IsUnit then Continue;
-    var IsClash:= pHasQualified;
+    var IsClash:= pHasQualified or (FPlan.NewName.Contains('.') and Chain.StartsWith(FPlan.NewName));
     if not IsClash and not FPlan.NewName.Contains('.') then
       for var Project in ProjectsWith(pText.Path) do
       begin
         var Store:= StoreOf(Project);
         if Store = nil then Continue;
         for var Symbol in Store.FindSymbolsByNameAnyCase(Head) do
-          IsClash:= IsClash or ((Symbol.Kind <> skUnit) and SameText(Store.GetFilePath(Symbol.FileId), pText.Path) and (Symbol.ParentId > 0)
+          IsClash:= IsClash or ((Symbol.Kind <> skUnit) and ((Length(Chain.Names) > 1) or SameText(Store.GetFilePath(Symbol.FileId), pText.Path)) and (Symbol.ParentId > 0)
             and (Store.GetSymbolById(Symbol.ParentId).Kind = skUnit));
       end;
     if not IsClash then Continue;
@@ -1155,6 +1155,8 @@ var
   Line, Col: Integer;
 begin
   var Value:= Copy(pText.Text, pSpan.First + 1, pSpan.Last - pSpan.First - 1);
+  for var Entry in pText.Uses_ do
+    if Entry.PathFirst = pSpan.First then Exit; { the path of a unit: this one's is taken, another one's is no text }
   if not Value.StartsWith(FPlan.OldName, True) or FSeen.ContainsKey(LowerCase(pText.Path) + '|' + (pSpan.First + 1).ToString) then Exit;
   var Rest:= Value.Substring(Length(FPlan.OldName));
   if (Rest <> '') and not Rest.StartsWith('.') then Exit;

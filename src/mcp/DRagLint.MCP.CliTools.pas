@@ -2,7 +2,7 @@ unit DRagLint.MCP.CliTools;
 
 { The MCP tools that ARE a command-line verb: find_unit, search_text, outline, get_unit_usage,
   find_callees, index_status and reindex, lsp_stats (read-only, runs lsp-stats --no-record), uses_audit, unit_cycles, call_tree,
-  type_ancestors, helpers_of, happens_before, flow, repair_order, and nine plan-only refactoring tools (safe_delete, extract_method,
+  type_ancestors, helpers_of, happens_before, flow, repair_order, and ten plan-only refactoring tools (rename_unit, safe_delete, extract_method,
   extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, create_overload, extract_superclass) that return refactor-preview/1.
 
   Each one runs this same engine as a child process with the verb's own switches and hands back the
@@ -161,6 +161,7 @@ const
   T_UNWITH       = 'unwith'        ;
   T_ENUM_HELPER  = 'create_enum_helper';
   T_MOVE_MEMBER  = 'move_member'   ;
+  T_RENAME_UNIT  = 'rename_unit'   ; { 2.14 RENUNIT314 }
   T_CREATE_OVERLOAD = 'create_overload';
   T_EXTRACT_SUPER = 'extract_superclass';
 
@@ -194,7 +195,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..31] of TToolSpec = (
+  TOOLS: array[0..32] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -257,6 +258,11 @@ const
     (Name: T_ENUM_HELPER; Verb: 'create-enum-helper'; Preview: True;
      Help: 'PLAN ONLY, never applies. USE FOR "generate a helper for this enum". Previews a Byte-family record helper for one '
        + 'enum type (qname). Returns a refactor-preview/1 document. To apply, run the apply_cmd on the command line.'),
+    (Name: T_RENAME_UNIT; Verb: 'rename --kind unit'; Preview: True;
+     Help: 'PLAN ONLY, never applies. USE FOR "rename this unit" or "move it to another unit scope": the .pas with its form and include '
+       + 'files, the heading, every uses entry with its path, the .dpr / .dpk / .dproj entries, unit aliases and the unit name before a '
+       + 'dot in code, in every project that compiles it. Returns a refactor-preview/1 document (a file with a new name has moved_to; notes '
+       + 'name projects that are not changed), or refused with file and line of what cannot be proved. To apply, run the apply_cmd on the command line.'),
     (Name: T_MOVE_MEMBER; Verb: 'move-member'; Preview: True;
      Help: 'PLAN ONLY, never applies. USE FOR "move this routine, constant or type to another unit". Previews moving one unit-level '
        + 'routine, const or type (name, as unit.Name) to another unit of the project (to_unit): its declaration and body move, '
@@ -329,7 +335,7 @@ const
        'repair_order. Returns the JSON of drag-lint metrics --json (schema metrics/1).')
   );
 
-  ARGS: array[0..105] of TArgSpec = (
+  ARGS: array[0..109] of TArgSpec = (
     (Tool: T_FIND_DEADCODE; Name: 'kind'; Switch: '--kind'; Kind: akText; Help: 'Only this kind of symbol, e.g. method, function, field (optional)'),
     (Tool: T_FIND_DEADCODE; Name: 'include_private'; Switch: '--include-private'; Kind: akFlag; Help: 'Private members too (optional)'),
     (Tool: T_METRICS; Name: 'level'; Switch: '--level'; Kind: akText; Help: 'Comma list of routine, class, unit, folder, or all (optional, default all)'),
@@ -428,6 +434,10 @@ const
     (Tool: T_ENUM_HELPER; Name: 'methods'; Switch: '--methods'; Kind: akText; Help: 'Comma list of helper methods to generate (optional)'),
     (Tool: T_ENUM_HELPER; Name: 'tostring'; Switch: '--tostring'; Kind: akText; Choices: 'rtti,case'; Help: 'How ToString is generated (optional)'),
 
+    (Tool: T_RENAME_UNIT; Name: 'unit'; Switch: '--name'; Kind: akText; Required: True; Help: 'The unit, with its unit scope (e.g. Shop.Orders)'),
+    (Tool: T_RENAME_UNIT; Name: 'to'; Switch: '--to'; Kind: akText; Required: True; Help: 'The new name, with its unit scope'),
+    (Tool: T_RENAME_UNIT; Name: 'project'; Switch: '--project'; Kind: akText; Required: True; Help: 'The .dproj that compiles the unit; it is built before and after the apply'),
+    (Tool: T_RENAME_UNIT; Name: 'also_projects'; Switch: '--also-project'; Kind: akText; Help: 'Other .dproj files that change too although they have no index, separated by ; (optional)'),
     (Tool: T_MOVE_MEMBER; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The qualified name of the unit-level routine, const or type (e.g. uShapes.Area), or of the class member (e.g. uShapes.TCircle.Area), to move'),
     (Tool: T_MOVE_MEMBER; Name: 'to_unit'; Switch: '--to-unit'; Kind: akText; Required: False; Help: 'A unit-level symbol: the unit it moves to, by name (no path, no extension); a unit of the same project. Give to_unit or to_class'),
     (Tool: T_MOVE_MEMBER; Name: 'to_class'; Switch: '--to-class'; Kind: akText; Required: False; Help: 'A class member: the class it moves to -- an ancestor (pull-up) or the type of a field (the member stays as a delegate)'),
