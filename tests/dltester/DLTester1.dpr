@@ -1495,6 +1495,7 @@ uses
   DLT.Area.V314flow in 'areas\v314flow\DLT.Area.V314flow.pas',
   DLT.V314flow.Painting in 'areas\v314flow\DLT.V314flow.Painting.pas',
   DLT.V314flow.UnusedFiles in 'areas\v314flow\DLT.V314flow.UnusedFiles.pas',
+  DLT.V314flow.ConstantSizes in 'areas\v314flow\DLT.V314flow.ConstantSizes.pas',
   DLT.Area.V313effects in 'areas\v313effects\DLT.Area.V313effects.pas',
   DLT.V313effects.Brackets in 'areas\v313effects\DLT.V313effects.Brackets.pas',
   DragLint.Plugin.FontNotice in '..\..\src\delphi-plugin\DragLint.Plugin.FontNotice.pas',

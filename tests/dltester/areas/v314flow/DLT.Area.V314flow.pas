@@ -8,6 +8,7 @@ implementation
 
 uses
   DLT.V314flow.Painting,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.V314flow.UnusedFiles;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V314flow.UnusedFiles,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V314flow.ConstantSizes;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
