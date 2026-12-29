@@ -7208,6 +7208,14 @@ var
       end;
     end;
 
+    function SeesRecord(const AName: string): Boolean;
+    begin
+      Result:= False;
+      var Named: TArray<TSymbol>:= if Assigned(AStore) then InReach(AStore, AFileId, AStore.FindSymbolsByExactName(AName)) else nil;
+      if Assigned(ALibStore) then Named:= Named + ALibStore.FindSymbolsByExactName(AName);
+      for var Sy: TSymbol in Named do Result:= Result or (Sy.Kind = skRecord);
+    end;
+
   begin
     Result:= nil;
     Key:= LowerCase(Trim(AClassName));
@@ -7220,7 +7228,8 @@ var
       the class in the library, with another ancestor, added members that the class does not have. }
     Harvest(AStore, Trim(AClassName), 0, {AInReach=}True);
     if not Found then Harvest(ALibStore, Trim(AClassName), 0);
-    if not Found then Harvest(AStore, Trim(AClassName), 0);
+    { 2.12: a class of a unit that this file does not use comes last, after a record the file can mean (TRect) }
+    if not Found and not SeesRecord(Trim(AClassName)) then Harvest(AStore, Trim(AClassName), 0);
     if not Found then
     begin
       L.Free;
