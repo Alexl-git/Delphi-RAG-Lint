@@ -1491,6 +1491,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [thread-configured-after-start](rules#thread-configured-after-start) -- bug-patterns, warning
 * [thread-execute-called-directly](rules#thread-execute-called-directly) -- concurrency, warning
 * [thread-loop-without-terminated](rules#thread-loop-without-terminated) -- bug-patterns, warning
+* [thread-resume-suspend](rules#thread-resume-suspend) -- concurrency, info
 * [thread-start-in-constructor](rules#thread-start-in-constructor) -- bug-patterns, warning
 * [thread-unsafe-increment](rules#thread-unsafe-increment) -- bug-patterns, warning
 * [thread-use-after-free-on-terminate](rules#thread-use-after-free-on-terminate) -- bug-patterns, warning
