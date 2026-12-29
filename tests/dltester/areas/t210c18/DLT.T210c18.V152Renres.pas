@@ -204,7 +204,7 @@ begin
         var Slot: IT4eSlot:= TT4eDcc.Slot;  // dl:ok write-only-local@e1b8 -- REVIEWED 2026-12-21 INT21: the reference IS the held dcc gate slot; dropping it releases the slot
         var Sw: TStopwatch:= TStopwatch.StartNew;
         var P: TDLAsyncProcess:= TDLAsyncProcess.Start(TDLPaths.EngineExe, ['rename', '--kind', 'symbol', '--name', 'FrMain.TFrmMain.BtnGo', '--to',
-          'BtnRun', '--db', Gdb, '--library-db', Lib, '--project', Gp, '--rsvars', T4E_RSVARS, '--build-timeout', '600', '--apply', '--no-backup'],
+          'BtnRun', '--db', Gdb, '--library-db', Lib, '--project', Gp, '--rsvars', T4E_RSVARS, '--build-timeout', '600', '--build-in-project', '--apply', '--no-backup'],
           Fx.Work);
         try
           var Last: Int64:= 0;
