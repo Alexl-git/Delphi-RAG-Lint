@@ -9,6 +9,7 @@ implementation
 
 uses
   DLT.V312speed.Doc,
+  DLT.V312speed.HoverRows,
   DLT.V312speed.Memory,
   DLT.V312speed.Passes,
   DLT.V312speed.Prefilter,

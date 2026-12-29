@@ -704,6 +704,7 @@ uses
   DLT.V311speed.Reopen in 'areas\v311speed\DLT.V311speed.Reopen.pas',
   DLT.Area.V312speed in 'areas\v312speed\DLT.Area.V312speed.pas',
   DLT.V312speed.Doc in 'areas\v312speed\DLT.V312speed.Doc.pas',
+  DLT.V312speed.HoverRows in 'areas\v312speed\DLT.V312speed.HoverRows.pas',
   DLT.V312speed.Memory in 'areas\v312speed\DLT.V312speed.Memory.pas',
   DLT.V312speed.Passes in 'areas\v312speed\DLT.V312speed.Passes.pas',
   DLT.V312speed.Prefilter in 'areas\v312speed\DLT.V312speed.Prefilter.pas',

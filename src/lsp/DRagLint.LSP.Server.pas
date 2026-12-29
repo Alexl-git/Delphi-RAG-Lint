@@ -7376,16 +7376,17 @@ begin
         { For a param/local, keep only references inside the DECLARING routine.
           ParentId is that routine; a reference enclosed by anything else is a
           different symbol wearing the same name. }
-        for var R in NameCallersForName(CallStore, BareName, 1) do
+        for var R in NameCallersForName(CallStore, BareName, 0) do
           if R.EnclosingSymbolId = Comp.Sel.ParentId then NameRows:= NameRows + [R];
       end
       else
-        NameRows:= NameRows + NameCallersForName(CallStore, BareName, 1);
+        NameRows:= NameRows + NameCallersForName(CallStore, BareName, 0); { 2.12: Create has tens of thousands of rows, 200 are sent; their text is read below }
     LapHoverTiming(HT, 'bundle-name-callers');
     if not HoverStillWanted(AId, RunSerial) then Exit;
     if Length(ResolvedRows) > BUNDLE_MAX_CALLERS then Res.AddPair('resolvedCallersTotal', TJSONNumber.Create(Length(ResolvedRows)));
     if Length(NameRows) > BUNDLE_MAX_CALLERS then Res.AddPair('nameCallersTotal', TJSONNumber.Create(Length(NameRows)));
     if CutBundleCallers(Comp.Sel.QualifiedName, ResolvedRows, NameRows) then Res.AddPair('callersCut', TJSONBool.Create(True));
+    FillCodeText(NameRows);
     var SrcCache: TDictionary<string, TArray<string>>:= TDictionary<string, TArray<string>>.Create;
     try
       var JResolved: TJSONArray:= TJSONArray.Create;

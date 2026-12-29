@@ -269,7 +269,8 @@ function DispatchCallersOf(const AStore: ISymbolStore; AImplId: Int64): TQueryCa
 /// <param name="AStore">An open store; must not be nil.</param>
 /// <param name="AName">Callee name, matched exactly (kind-blind).</param>
 /// <param name="AContextLines">Context radius to read; 1 is enough to recover
-/// the call site's own line, which is all CodeText needs.</param>
+/// the call site's own line, which is all CodeText needs. 0 = no source file is read and CodeText stays empty
+/// (2.12, for a list that is cut first; FillCodeText reads the lines of the rows that are left).</param>
 /// <returns>One row per reference, FilePath fully qualified, CodeText set to
 /// the call site's own trimmed source line (empty when the file could not be
 /// read). Confidence and TargetQName are empty: a name match asserts neither.</returns>
@@ -299,8 +300,14 @@ const
 /// <returns>True when rows were left out.</returns>
 /// <remarks>Lists of up to BUNDLE_MAX_CALLERS rows stay as they are. The choice is the one SelectCallers of the plugin makes: the
 /// sites of the routine itself, else the lines that name its class, else all; so the pop-up shows the same rows from the cut lists
-/// as from the whole ones. Those rows stand first; other rows fill each list up to the limit. Pure.</remarks>
+/// as from the whole ones. Those rows stand first; other rows fill each list up to the limit. A name row without its CodeText is
+/// read from its source file, but only when the text decides.</remarks>
 function CutBundleCallers(const pTargetQName: string; var pResolved, pNames: TQueryCallerRows): Boolean;
+
+/// <summary>Reads the source line of every row that has no CodeText yet (2.12).</summary>
+/// <param name="pRows">Rows of NameCallersForName with 0 context lines; CodeText is set in place, empty when the file cannot be read.</param>
+/// <remarks>The same text NameCallersForName gives with one context line. Rows of one file that follow each other read it once.</remarks>
+procedure FillCodeText(var pRows: TQueryCallerRows);
 
 /// <summary>The references `usages` reports for <paramref name="AName"/> in one
 /// store: the CLI verb and the LSP `draglint/usages` reply both call this, so
@@ -1173,15 +1180,21 @@ var
 begin
   SetLength(Result, 0);
   if (AStore = nil) or (Trim(AName) = '') then Exit;
-  if AContextLines < 1 then AContextLines:= 1;
 
-  Refs:= AStore.FindCallersByNameWithContext(AName, AContextLines);
+  Refs:= if AContextLines < 1 then AStore.FindCallersByName(AName) else AStore.FindCallersByNameWithContext(AName, AContextLines);
   SetLength(Result, Length(Refs));
+  var LastFile: Int64:= 0; { the rows of a file follow each other: its path is asked for once }
+  var LastPath: string:= '';
   for i:= Low(Refs) to High(Refs) do
   begin
     Row:= Default(TQueryCallerRow);
     Row.CallerQName:= '';
-    Row.FilePath   := AStore.GetFilePath(Refs[i].FileId);
+    if (i = 0) or (Refs[i].FileId <> LastFile) then
+    begin
+      LastFile:= Refs[i].FileId;
+      LastPath:= AStore.GetFilePath(LastFile);
+    end;
+    Row.FilePath   := LastPath;
     Row.FullPath   := Row.FilePath;
     Row.Line       := Refs[i].StartLine;
     Row.CallSiteLine:= Refs[i].StartLine;
@@ -1214,6 +1227,39 @@ end;
 function SiteKeyOf(const pRow: TQueryCallerRow): string;
 begin
   Result:= LowerCase(ExtractFileName(RowPathOf(pRow))) + '|' + IntToStr(RowLineOf(pRow));
+end;
+
+type
+  { Source lines by path and number; keeps the file it read last. }
+  TSiteLines = class
+  strict private
+    FPath : string        ;
+    FLines: TArray<string>;
+  public
+    { The CodeText of a row, or the trimmed line it stands on; empty when the file cannot be read. }
+    function TextOf(const pRow: TQueryCallerRow): string;
+  end;
+
+function TSiteLines.TextOf(const pRow: TQueryCallerRow): string;
+begin
+  if pRow.CodeText <> '' then Exit(pRow.CodeText);
+  if RowPathOf(pRow) <> FPath then
+  begin
+    FPath := RowPathOf(pRow);
+    FLines:= if TFile.Exists(FPath) then ReadSourceFileLines(FPath) else nil;
+  end;
+  var Line: Integer:= RowLineOf(pRow);
+  Result:= if (Line > 0) and (Line <= Length(FLines)) then Trim(FLines[Line - 1]) else '';
+end;
+
+procedure FillCodeText(var pRows: TQueryCallerRows);
+begin
+  var Source: TSiteLines:= TSiteLines.Create;
+  try
+    for var I: Integer:= 0 to High(pRows) do pRows[I].CodeText:= Source.TextOf(pRows[I]);
+  finally
+    Source.Free;
+  end;
 end;
 
 { The first BUNDLE_MAX_CALLERS different sites that pWanted takes. }
@@ -1263,6 +1309,7 @@ begin
   var AllNames : TQueryCallerRows:= pNames;
   var Mine     : THashSet<string>:= THashSet<string>.Create;
   var Sent     : THashSet<string>:= THashSet<string>.Create;
+  var Source   : TSiteLines      := TSiteLines.Create;
   try
     for var R: TQueryCallerRow in pResolved do
       if (pTargetQName <> '') and SameText(R.TargetQName, Trim(pTargetQName)) then Mine.Add(SiteKeyOf(R));
@@ -1270,7 +1317,7 @@ begin
     begin
       { no site is bound to the routine: the rows of the others only say that the resolver knows the name }
       var OfClass: TQueryCallerRows:= FirstSites(pNames,
-        function(pRow: TQueryCallerRow): Boolean begin Result:= (Qualified <> '') and pRow.CodeText.Contains(Qualified); end);
+        function(pRow: TQueryCallerRow): Boolean begin Result:= (Qualified <> '') and Source.TextOf(pRow).Contains(Qualified); end);
       pNames   := FilledUp(OfClass, AllNames, All);
       pResolved:= FirstSites(pResolved, All);
       Exit;
@@ -1289,6 +1336,7 @@ begin
     pNames   := FilledUp(pNames, AllNames, All);
     pResolved:= FilledUp(pResolved, AllBound, function(pRow: TQueryCallerRow): Boolean begin Result:= not SameText(pRow.TargetQName, Trim(pTargetQName)); end);
   finally
+    Source.Free;
     Sent.Free;
     Mine.Free;
   end;
