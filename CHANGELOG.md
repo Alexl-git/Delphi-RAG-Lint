@@ -3,6 +3,21 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.13.0 -- unreleased
+
+### Fewer wrong findings
+- `unused-unit-in-uses`: when an index holds several units of one name (an old copy of a source, the `Main` of each program), a name of any of them keeps the import.
+  Before, only the first one was looked at.
+- `duplicate-unit-on-search-path`: three or more units that lie in the same two folders are one finding that names the rest: one folder is a copy of the other.
+- `cycle-edge-in-include`: five or more declarations of one include are one finding.
+- `unused-global`: silent for `PItem = ^TItem` beside `TItem`, and for one constant of a family (same prefix, line after line) whose neighbours are used.
+- `asm-without-win64-variant`: a platform symbol of the library itself (`TARGET_x64`, `CORE_X86`) is read as one.
+- `enum-bare-read-scoped`: `TArray<string>.Create(..)` is a type, not an enum value `TArray`.
+- `doc-drift`: a constructor comment that opens with "Creates ..." says enough; an exception that a library routine raises through a helper
+  (`TFileStream.Create` and `EFCreateError`) counts as raised.
+- `object-leak` finds a leak it missed: a generic container (`TList<T>`) that is never freed, also when only its `Count` is handed to a routine.
+- `explain unused-public-symbol` says why methods of a class are not reported.
+
 ## v2.12.0 -- 2026-12-29
 
 ### Read this first
