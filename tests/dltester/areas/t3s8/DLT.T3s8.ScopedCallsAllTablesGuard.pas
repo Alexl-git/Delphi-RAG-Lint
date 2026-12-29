@@ -230,7 +230,7 @@ begin
     try
       var ON1: string:= LaneIndex(S, N1, True, False);
       LaneIndex(S, Nw, True, True);
-      FRec.Add(ID_N1, not C4Rx(ON1, SCOPED_NOTE) and not C4Rx(ON1, 'starting WHOLE pass'), CallsLines(ON1));
+      FRec.Add(ID_N1, not C4Rx(ON1, SCOPED_NOTE) and not C4Rx(ON1, 'starting WHOLE-DB pass'), CallsLines(ON1));
       var DN1: TDictionary<string, string>:= DumpAll(S, N1);
       var DNw: TDictionary<string, string>:= DumpAll(S, Nw);
       try
