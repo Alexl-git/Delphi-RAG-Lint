@@ -9200,7 +9200,7 @@ begin
     end;
     while Feed.Next(FileIdx) do
     begin
-      if LintDelayMs > 0 then Sleep(LintDelayMs); { test seam, see DLTester DLT.T4fs6.ControlChannelGuard }  // dl:ok sleep-in-vcl@6a76 -- REVIEWED 2026-12-20 SELFLINT2: test seam (env DRAGLINT_TEST_*_DELAY_MS, DLTester ControlChannelGuard); console process, no VCL thread
+      if LintDelayMs > 0 then Sleep(LintDelayMs); { test seam, see DLTester DLT.T4fs6.ControlChannelGuard }
       if BatchStandDownTaken then
       begin
         LintStoodAt:= FileIdx;

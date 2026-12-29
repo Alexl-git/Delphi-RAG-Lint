@@ -7606,7 +7606,7 @@ begin
       end;
 end;
 
-function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes): TParamModeLookup;  // dl:ok data-clump@50cd, too-many-exit-points@2f0e -- REVIEWED 2026-12-23 USEAFTERFREE25: (callee name, argument index, store, library store) are the existing oracle lookup's own parameters, moved verbatim out of Check; a record for them is a unit-wide refactor; 2026-12-26 W51: each exit is one answer of the lookup
+function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes): TParamModeLookup;  // dl:ok data-clump@56c3, too-many-exit-points@2f0e -- REVIEWED 2026-12-23 USEAFTERFREE25: (callee name, argument index, store, library store) are the existing oracle lookup's own parameters, moved verbatim out of Check; a record for them is a unit-wide refactor; 2026-12-26 W51: each exit is one answer of the lookup
 var
   StoreModes: TParamModeLookup;
   SigBox    : TUnitSigsBox;

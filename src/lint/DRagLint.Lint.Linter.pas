@@ -920,7 +920,7 @@ end;
   a plain one of the implementation section, never writes the parameter, and every call of it in the file passes a proven
   constant there. DRagLint.Storage.SQLite FileIdsWhere(pConn, ' WHERE ..') is the case. A method is never proven: an
   interface or a base class may call it from another unit. }
-function SqlCallersPassConstants(AFile: TSqlFile; const ARoutine, N: TTSNode; const ASrc: TBytes): Boolean;  // dl:ok data-clump@3368 -- REVIEWED 2026-12-24 RULETAILS27: root, node and source bytes are the calling convention of every Sql helper of this unit
+function SqlCallersPassConstants(AFile: TSqlFile; const ARoutine, N: TTSNode; const ASrc: TBytes): Boolean;  // dl:ok data-clump@c4d8 -- REVIEWED 2026-12-24 RULETAILS27: root, node and source bytes are the calling convention of every Sql helper of this unit
 begin
   Result:= False;
   if ARoutine.IsNull or not SqlNodeIs(N, 'identifier') then Exit;

@@ -356,7 +356,7 @@ begin
     ((pFieldType = FB_BLOB) and (pSubType = FB_SUB_TEXT));
 end;
 
-procedure SetImportTextType(out pFieldType, pSubType, pLength, pCharLength: Integer; out pCharset: string;  // dl:ok data-clump@f66f -- REVIEWED 2026-12-24 SELFLZ26: the shape of a Firebird text column, passed to one small setter
+procedure SetImportTextType(out pFieldType, pSubType, pLength, pCharLength: Integer; out pCharset: string;  // dl:ok data-clump@c729 -- REVIEWED 2026-12-24 SELFLZ26: the shape of a Firebird text column, passed to one small setter
   pChars: Integer);
 begin
   pFieldType := if pChars > 0 then FB_VARCHAR else FB_BLOB;

@@ -687,7 +687,7 @@ begin
       on E: Exception do
         Stop(ASK_VERB_EXIT_REFUSED, Format('the engine could not open %s (%s: %s)', [Db, E.ClassName, E.Message]));
     end;
-    if Rep.Verdict = fvUnknown then  // dl:ok maybe-used-before-assignment@10b9 -- REVIEWED SLZ-S11 2026-11-22: Rep is assigned in the try; the except arm calls Stop(), which never returns, so the read is always after assignment (rule FP, SLZ\RULE-FP.tsv)
+    if Rep.Verdict = fvUnknown then
       pErr(ASK_VERB_ERR_PREFIX + 'note -- the engine reports no freshness for ' + Db + '; answering unchecked')
     else if Rep.Verdict = fvStale then
     begin
