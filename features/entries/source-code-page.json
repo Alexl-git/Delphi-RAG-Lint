@@ -8,7 +8,7 @@
   "summary": "Old source files without a byte order mark are read in the code page the project declares: 1251, 866, 932 and others",
   "intro": "Read this when a project from an older Delphi has Russian, Greek or Japanese texts and drag-lint does not find or show them: how to name the code page once, what is taken from the .dproj or .cfg, and what writers do with such files.",
   "help": {
-    "what": "A source file without a byte order mark that is no UTF-8 does not say its code page. `drag-lint index` takes it from the setting `source.codePage` (single files: `source.codePageFiles`), from `DCC_CodePage` of the `.dproj` or from `--codepage:` in the `.cfg`; without any of them it is Windows-1252. The index stores the page of every file and parses a file again when its page changes.",
+    "what": "A source file without a byte order mark that is no UTF-8 does not say its code page. `drag-lint index` takes it from the setting `source.codePage` (single files: `source.codePageFiles`), from `DCC_CodePage` or `DCC_AdditionalSwitches` of the `.dproj` or from `--codepage:` in the `.cfg`; without any of them it is Windows-1252. The index stores the page of every file and parses a file again when its page changes.",
     "when": "Use it when texts outside ASCII are not found or come out as wrong letters, or when an index run notes that files look like another code page.",
     "example": "`drag-lint settings set source.codePage 1251 --project App.dproj`, then `drag-lint index --project App.dproj`. `drag-lint info --db _D-RAG\\App.sqlite --code-pages` lists the files with their page and what decided it.",
     "flags": "`--codepage <number|system>` (index): the page for this run. `--code-pages` (info): the list, file by file, also with `--json`."

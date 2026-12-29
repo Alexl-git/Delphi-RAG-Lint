@@ -76,6 +76,11 @@ type
 /// <remarks>Reads up to four small files and asks for each folder once. Never raises.</remarks>
 function ReadLegacyOptions(const pProgramFile: string): TLegacyOptions;
 
+/// <summary>The page that --codepage names among the switches of a compiler command line.</summary>
+/// <param name="pSwitches">A line of a .cfg, or DCC_AdditionalSwitches of a .dproj.</param>
+/// <returns>The number; 0 when the switch is not there or names no number. As in the compiler the last one wins, with ':' or '='.</returns>
+function CodePageOfSwitches(const pSwitches: string): Integer;
+
 implementation
 
 uses
@@ -96,7 +101,7 @@ const
   DOF_COMPILER   = 'compiler';
   DOF_VERSION    = 'fileversion';
   BORLAND_KEY    = '\Software\Borland\Delphi\';
-  CODEPAGE_SWITCH = '--codepage:';
+  CODEPAGE_SWITCH = '--codepage';
 
 type
   { What one file says, in its own words. }
@@ -145,16 +150,28 @@ begin
     else if pLine[I] = '"' then Quoted:= not Quoted;
 end;
 
+function CodePageOfSwitches(const pSwitches: string): Integer;
+begin
+  Result:= 0;
+  for var Option: string in OptionsOfLine(pSwitches) do
+  begin
+    var Parts: TArray<string>:= Option.Replace('"', '').Split([':', '='], 2);
+    if (Length(Parts) = 2) and SameText(Parts[0], CODEPAGE_SWITCH) then Result:= StrToIntDef(Parts[1], Result);
+  end;
+end;
+
 function ReadCfg(const pFile: string): TOptionTexts;
 begin
   Result:= Default(TOptionTexts);
   Result.FileName:= ExtractFileName(pFile);
   for var Line: string in LinesOf(pFile) do
+  begin
+    var Page: Integer:= CodePageOfSwitches(Line);
+    if Page <> 0 then Result.CodePage:= Page;
     for var Option: string in OptionsOfLine(Line) do
     begin
       if (Length(Option) < 3) or not CharInSet(Option[1], ['-', '/']) then Continue; // dl:ok magic-literal@e860 -- REVIEWED 2026-12-28 D5PATH312: a sign, a letter and at least one character of value
       var Value: string:= Option.Substring(2);
-      if Option.StartsWith(CODEPAGE_SWITCH, True) then Result.CodePage:= StrToIntDef(Option.Substring(Length(CODEPAGE_SWITCH)), 0);
       case UpCase(Option[2]) of
         'U': Result.Units:= Result.Units + ItemsOf(Value, [LIST_END]);
         'I': Result.Includes:= Result.Includes + ItemsOf(Value, [LIST_END]);
@@ -165,6 +182,7 @@ begin
         'E': Result.OutputFolder:= Value.Replace('"', '');
       end;
     end;
+  end;
 end;
 
 { The .dof knows one search path; the IDE hands it to -U, -I, -O and -R alike. }

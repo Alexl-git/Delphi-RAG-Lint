@@ -15,7 +15,7 @@ The first line that applies wins. A file with only ASCII characters needs no pag
 | 3 | the bytes are valid UTF-8 | `utf8` |
 | 4 | the directive `{$CODEPAGE cp1251}` of Free Pascal at the top of the file. Delphi 13 does not know the directive | `directive` |
 | 5 | `--codepage <number>` of this run, else the setting `source.codePage` | `setting` |
-| 6 | `DCC_CodePage` of the `.dproj` (Project > Options > Delphi Compiler > Compiling > Code page), with the platform and the configuration of the index | `dproj` |
+| 6 | `DCC_CodePage` of the `.dproj` (Project > Options > Delphi Compiler > Compiling > Code page), with the platform and the configuration of the index; `--codepage:<number>` in `DCC_AdditionalSwitches` goes before it, as in the compiler | `dproj` |
 | 7 | `--codepage:<number>` in the `.cfg` of a program without a `.dproj` | `cfg` |
 | 8 | nothing: Windows-1252 | `default` |
 

@@ -26,7 +26,7 @@ type
     spoDirective,
     /// <summary>The setting source.codePage or the option --codepage.</summary>
     spoSetting,
-    /// <summary>DCC_CodePage of the .dproj.</summary>
+    /// <summary>DCC_CodePage of the .dproj, or --codepage in its DCC_AdditionalSwitches.</summary>
     spoProject,
     /// <summary>--codepage in the .cfg of a project without a .dproj.</summary>
     spoCfg,

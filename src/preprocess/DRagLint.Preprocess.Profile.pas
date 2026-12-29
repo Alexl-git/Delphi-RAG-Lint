@@ -348,7 +348,8 @@ function BuiltinsProfile(const APlatform: string): TDefineProfile;
 /// </remarks>
 function LegacyProjectDefines(const AProgramFile: string): TArray<string>;
 
-/// <summary>DCC_CodePage of a project: the page in which its compiler reads ANSI files.</summary>
+/// <summary>The page in which the compiler of a project reads ANSI files: --codepage in DCC_AdditionalSwitches, which the compiler gets last, else
+/// DCC_CodePage.</summary>
 /// <param name="AContent">The text of the .dproj.</param>
 /// <param name="APlatform">The platform, Win32 or Win64.</param>
 /// <param name="AConfig">The configuration; the groups it inherits from count too, the last one that sets the value wins.</param>
@@ -969,7 +970,13 @@ end;
 
 function DprojCodePage(const AContent, APlatform, AConfig: string): Integer;
 begin
-  var Steps: TArray<TPropertyStep> := PropertySteps(AContent, PlatformGroupSuffix(APlatform), AConfig, 'DCC_CodePage');
+  var Suffix: string := PlatformGroupSuffix(APlatform);
+  var Switches: string := '';
+  for var Step: TPropertyStep in PropertySteps(AContent, Suffix, AConfig, 'DCC_AdditionalSwitches') do
+    Switches := Step.Value.Replace('$(DCC_AdditionalSwitches)', Switches, [rfReplaceAll, rfIgnoreCase]);
+  Result := CodePageOfSwitches(Switches);
+  if Result <> 0 then Exit;
+  var Steps: TArray<TPropertyStep> := PropertySteps(AContent, Suffix, AConfig, 'DCC_CodePage');
   Result := if Steps = nil then 0 else StrToIntDef(Trim(Steps[High(Steps)].Value), 0);
 end;
 

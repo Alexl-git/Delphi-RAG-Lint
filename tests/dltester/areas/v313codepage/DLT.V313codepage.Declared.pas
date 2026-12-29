@@ -41,10 +41,28 @@ type
     [TestCase('Project', 'dproj,dproj')]
     [TestCase('ProjectConfiguration', 'config,dproj')]
     [TestCase('Cfg', 'cfg,cfg')]
+    [TestCase('CfgEqualSign', 'cfg=,cfg')]
+    [TestCase('Switches', 'switches,dproj')]
+    [TestCase('SwitchesInherited', 'inherited,dproj')]
     [TestCase('Setting', 'setting,setting')]
     [TestCase('Mask', 'mask,file-setting')]
     [TestCase('Option', 'option,setting')]
     procedure Declared_TheWordIsFound(const pWhere, pOrigin: string);
+    /// <summary>What the compiler of RAD Studio does with DCC_AdditionalSwitches, measured on 2026-12-29: they stand after the page of DCC_CodePage and the
+    /// last --codepage wins, with ':' or '=', in quotes or not; a configuration that does not name the inherited switches replaces them.</summary>
+    /// <param name="pBase">Switches of the base; '' = none.</param>
+    /// <param name="pConfig">Switches of the configuration; '' = none.</param>
+    /// <param name="pPage">The page of the project, whose DCC_CodePage is 1250.</param>
+    [Test]
+    [TestCase('Plain', '--codepage:1251;;1251', ';')]
+    [TestCase('EqualSignAndCase', '-W --CodePage=1251 -H;;1251', ';')]
+    [TestCase('Quoted', '"--codepage:1251";;1251', ';')]
+    [TestCase('TheLastOne', '--codepage:1252 --codepage:1251;;1251', ';')]
+    [TestCase('Replaced', '--codepage:1251;-W;1250', ';')]
+    [TestCase('Inherited', '--codepage:1251;$(DCC_AdditionalSwitches) -W;1251', ';')]
+    [TestCase('OnlyInTheConfiguration', ';--codepage:1251;1251', ';')]
+    [TestCase('NoSuchSwitch', '--codepage1251 -codepage:1251 --codepage:x;;1250', ';')]
+    procedure AdditionalSwitches(const pBase, pConfig: string; pPage: Integer);
     /// <summary>A mask goes before the page of the project, also for bytes that are UTF-8 by chance; the setting goes before the .dproj.</summary>
     [Test] procedure TheNearerOneWins;
     /// <summary>A UTF-8 unit and a unit with a mark stay what they are when the project declares 1251.</summary>
@@ -87,6 +105,7 @@ uses
   DRagLint.Core.Encoding,
   DRagLint.Core.PageHint,
   DRagLint.Core.SourcePages,
+  DRagLint.Preprocess.Profile,
   DRagLint.Refactor.TextEdit,
   DRagLint.Report.CyclePlan,
   DRagLint.Storage.FileMembership,
@@ -110,6 +129,7 @@ const
     '<PropertyGroup Condition="''$(Base)''!=''''">%s</PropertyGroup><PropertyGroup Condition="''$(Cfg_1)''!=''''">%s</PropertyGroup>' +
     '<ItemGroup><DCCReference Include="Cyr.pas"/><DCCReference Include="Plain.pas"/></ItemGroup></Project>';
   PAGE_1251 = '<DCC_CodePage>1251</DCC_CodePage>';
+  SWITCHES  = '<DCC_AdditionalSwitches>%s</DCC_AdditionalSwitches>';
 
 { Letters from their numbers. }
 function Letters(const pNumbers: string): string;
@@ -217,19 +237,23 @@ end;
 
 procedure TDLTV313DeclaredTest.Declared_TheWordIsFound(const pWhere, pOrigin: string);
 begin
-  if pWhere = 'cfg' then System.SysUtils.DeleteFile(TPath.Combine(FWork, 'App.dproj'));
-  var Target: string:= TPath.Combine(FWork, if pWhere = 'cfg' then 'App.dpr' else 'App.dproj');
+  var IsCfg: Boolean:= pWhere.StartsWith('cfg');
+  if IsCfg then System.SysUtils.DeleteFile(TPath.Combine(FWork, 'App.dproj'));
+  var Target: string:= TPath.Combine(FWork, if IsCfg then 'App.dpr' else 'App.dproj');
   var Args: TArray<string>:= ['index', '--project', Target, '--db', FIndex];
   Engine(Args);
   Assert.AreEqual(0, Hits, 'control: undeclared, the word is not there');
   var More: TArray<string>:= nil;
-  case IndexStr(pWhere, ['dproj', 'config', 'cfg', 'setting', 'mask', 'option']) of
+  case IndexStr(pWhere, ['dproj', 'config', 'cfg', 'setting', 'mask', 'option', 'cfg=', 'switches', 'inherited']) of
     0: StoreProject(PAGE_1251);
     1: StoreProject('<DCC_CodePage>1250</DCC_CodePage>', PAGE_1251);
     2: StoreText('App.cfg', '-$A8' + EOL + '--codepage:1251' + EOL);
     3: Settings('"codePage":"1251"');
     4: Settings('"codePageFiles":{"C*.pas":1251}');
     5: More:= ['--codepage', '1251'];
+    6: StoreText('App.cfg', '--codepage=1251' + EOL);
+    7: StoreProject('<DCC_CodePage>1250</DCC_CodePage>', Format(SWITCHES, ['--codepage:1251']));
+    8: StoreProject(Format(SWITCHES, ['--codepage:1251']), Format(SWITCHES, ['$(DCC_AdditionalSwitches) -W']));
   end;
   var Said: string:= Engine(Args + More);
   Assert.AreEqual(1, Hits);
@@ -239,6 +263,17 @@ begin
   Assert.Contains(Said, 'code-pages= 1251 (' + pOrigin + '): 1 file');
   Assert.DoesNotContain(Said, 'note: ');
   Assert.Contains(Engine(Args + More), 'skipped 3 up-to-date', 'and then nothing');
+end;
+
+procedure TDLTV313DeclaredTest.AdditionalSwitches(const pBase, pConfig: string; pPage: Integer);
+
+  function Written(const pText: string): string;
+  begin
+    Result:= if pText = '' then '' else Format(SWITCHES, [pText]);
+  end;
+
+begin
+  Assert.AreEqual(pPage, DprojCodePage(Format(PROJECT, ['<DCC_CodePage>1250</DCC_CodePage>' + Written(pBase), Written(pConfig)]), 'Win32', 'Debug'));
 end;
 
 procedure TDLTV313DeclaredTest.TheNearerOneWins;
