@@ -84,6 +84,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo gen-orm --overwrite-edited` says that `update-orm` takes the option.
 - `register-project`: exit 1 when drag-lint.json cannot be written.
 - MCP `find_unit` knows a library index by its section in drag-lint.json, whatever the file is called.
+### Rename, change signature, create overload
+- `rename`: a local variable leaves a parameter of the same name in an anonymous method, and other symbols of that name, alone. A unit is never renamed; the help says so.
+- `change-signature`: a used unit outside the index is searched in the folders of the project and read, where the plan was refused before; one that is found nowhere is printed as "not seen".
+- `change-signature` and `create-overload` take an overload by its types (`Unit.TClass.Run(Integer, string)`) or by `--line`.
+
 ### Speed and memory
 - `lint <file>`: only the rules whose syntax can occur in the file are prepared; about 7 seconds of processor time become 0.3 to 2.3. The findings are the same. A rule file of your own that is written wrongly is still reported at once; only a pattern that the grammar can never produce is reported with the first file that holds all of its parts.
 - `lint-all`: the memory of the syntax trees goes back to Windows after each project-wide pass (`DRAGLINT_TS_HEAP=0` switches back to the old way). On a large project the most memory of one process can still be higher than before.
