@@ -124,8 +124,8 @@ implementation
 
 uses
   System.Character,
-  DRagLint.Core.DelphiName,
-  System.SysUtils, System.StrUtils, System.Math, System.IOUtils, System.RegularExpressions, System.Generics.Collections,
+  DRagLint.Core.DelphiName, DRagLint.Core.NameRegEx,
+  System.SysUtils, System.StrUtils, System.Math, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
   DRagLint.Refactor.RedundantCast, DRagLint.Refactor.TextScan, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Storage.SQLite;
@@ -530,7 +530,7 @@ begin
           begin
             var Lines:= TFile.ReadAllLines(Home);
             var Line:= Q.Fields[4].AsInteger;
-            if InRange(Line, 1, Length(Lines)) and TRegEx.IsMatch(Lines[Line - 1], '(?i)=\s*string\s*;') then Result:= NAME_STRING;
+            if InRange(Line, 1, Length(Lines)) and TNameRegEx.IsMatch(Lines[Line - 1], '(?i)=\s*string\s*;') then Result:= NAME_STRING;
           end;
         end;
         Q.Next;
