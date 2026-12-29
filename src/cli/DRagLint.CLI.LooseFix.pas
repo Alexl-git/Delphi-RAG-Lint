@@ -78,6 +78,7 @@ uses
   System.IOUtils,
   System.Generics.Collections,
   DRagLint.Core.CodeTokens,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Model,
   DRagLint.Core.StudioEnv,
   DRagLint.CLI.Support;
@@ -187,7 +188,7 @@ end;
 
 procedure TLooseFile.PutTrial(const pText: string);
 begin
-  TDirectory.CreateDirectory(FFolder);
+  CreateFolderIfMissing(FFolder);
   TFile.WriteAllBytes(TPath.Combine(FFolder, ExtractFileName(FState.Path)), FState.Fmt.Encode(pText));
 end;
 

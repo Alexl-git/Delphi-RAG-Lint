@@ -57,6 +57,7 @@ uses
   Winapi.Windows,
   DRagLint.Core.BackupFile,
   DRagLint.Core.ContextDefaults,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
   DRagLint.Refactor.UndoJournal;
 
@@ -82,7 +83,7 @@ function KeepOldBytes(const pOutput: TDfmwOutput): string;
 begin
   var Id:= THashSHA2.GetHashString(ExpandFileName(pOutput.FileName).ToLower).Substring(0, FILE_ID_LENGTH);
   var Folder:= TPath.Combine(StoreFolder, ExtractFileName(pOutput.FileName) + '-' + Id);
-  TDirectory.CreateDirectory(Folder);
+  CreateFolderIfMissing(Folder);
   Result:= KeepBackup(TPath.Combine(Folder, ExtractFileName(pOutput.FileName)), pOutput.OldBytes);
 end;
 
