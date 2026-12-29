@@ -51,6 +51,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Math,
+  System.StrUtils,
   System.RegularExpressions,
   Winapi.Windows,
   DRagLint.Core.Model,
@@ -101,9 +102,10 @@ end;
 /// Windows has no shorter spelling of them.</summary>
 function TempWithoutShortName(const pWork: string): string;
 begin
-  Result:= pWork;
+  var Depth: Integer:= 0;
   repeat
-    Result:= Result + '\tuvwxyzt';
+    Inc(Depth);
+    Result:= pWork + DupeString('\tuvwxyzt', Depth);
     TDirectory.CreateDirectory(Result);
   until Length(ExtractShortPathName(Result)) > MIN_CUT_TEMP;
 end;
