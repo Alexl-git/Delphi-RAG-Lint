@@ -65,3 +65,10 @@ TDLPs2602bDeepTempTest.LongNetDirOfTheCallerIsRefusedWithTheLimit
 	.module exe exists
 	.module exe is PE32 (machine i386)
 	.the script reached its end
+TDLPs2602bShortReadTest.AllowReadsWithAWarning
+TDLPs2602bShortReadTest.AllowStillChecksTheRowCount
+TDLPs2602bShortReadTest.ExportAloneIsRight
+TDLPs2602bShortReadTest.ExportStopsWhenAnotherProgramStarts
+TDLPs2602bShortReadTest.OwnRunsWaitForEachOther
+TDLPs2602bShortReadTest.ProtocolReadStopsWhenAnotherProgramStarts
+TDLPs2602bShortReadTest.RefusesBesideARunningProgram
