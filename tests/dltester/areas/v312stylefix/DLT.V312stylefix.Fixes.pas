@@ -25,6 +25,7 @@ type
     [TestCase('negated condition, layouts', 'negated-condition-with-else~layout,29')]
     [TestCase('negated condition, refused', 'negated-condition-with-else~refused,0')]
     [TestCase('empty argument list, where the value goes', 'empty-argument-list~targets,13')]
+    [TestCase('is not, names of classes', 'is-not-operator~names,4')]
     procedure FixGivesTheExpectedText(const pCase: string; pCertain: Integer);
     /// <summary>A place where `X[I]` is another property, or no code, is refused with the reason, also with --fix-rule.</summary>
     [Test]
@@ -44,6 +45,9 @@ type
     /// <summary>`()` stays in front of a parameter or a target that can take a method reference, and the output names it.</summary>
     [Test]
     procedure EmptyListThatStaysSaysWhy;
+    /// <summary>`not (X is C)` is a finding only where C can be the name of a class, and it says when that is not known.</summary>
+    [Test]
+    procedure ClassReferenceIsNoFinding;
     /// <summary>`rules --json` lists both as fixable, certain at the proved places.</summary>
     [Test]
     procedure RulesListShowsBothFixable;
@@ -67,6 +71,7 @@ const
   RULE_DEFAULT = 'explicit-default-property-reference';
   RULE_NEGATED = 'negated-condition-with-else';
   RULE_EMPTY = 'empty-argument-list';
+  RULE_IS_NOT = 'is-not-operator';
   RUN_TIMEOUT_MS = 60000;
   BUILD_FAILED = 'BUILD FAILED ';
   NO_LIBRARY = 'none';
@@ -284,6 +289,20 @@ begin
       Assert.Contains(Log, RULE_EMPTY + ': possible, not written: ' + Why);
     { a declaration and a call of another name have no fix at all, so no one is offered }
     Assert.Contains(Log, 'fix: 13 certain (applied), 7 possible (declined=2, result-may-differ=5)');
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
+end;
+
+procedure TStyleFixTest.ClassReferenceIsNoFinding;
+begin
+  var Work: string:= NewWork(FixtureText(RULE_IS_NOT + '~names.pas'));
+  try
+    { four are fixed, the fifth is a class that no index knows: no fix, also on request }
+    var Log: string:= ApplyFix(Work, RULE_IS_NOT, ['--fix-rule', RULE_IS_NOT]);
+    Assert.Contains(Log, 'fix: 4 certain (applied), 1 possible (declined=1)');
+    Assert.Contains(Log, RULE_IS_NOT + ' not fixed: Exception is not known to be a class');
+    Assert.AreEqual(FixtureText(RULE_IS_NOT + '~names.expected'), TFile.ReadAllText(FixtureIn(TPath.Combine(Work, 'src'))));
   finally
     TDLWorkDir.Drop(Work);
   end;

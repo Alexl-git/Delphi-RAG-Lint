@@ -166,5 +166,9 @@ The line `fix: N certain, N possible` counts findings: two findings of one rule 
 - `nil-comparison` is silent when the operand is a dynamic array: there `= nil` is the test for empty. Since 2.9 also for an element of a nested array (`Rows[0] = nil` with `Rows: TArray<TArray<Integer>>`).
 - `local-var-casing` accepts `lName` in a unit where at least three locals and three quarters of all of them wear the `l` prefix.
 
+## What changed in the rules for 2.12
+
+- `is-not-operator` reports `not (X is C)` only where `C` can be the name of a class. `X is not Box.ItemClass` with a class reference does not compile (E2010, E2012), although `X is Box.ItemClass` does. The fix also needs an index that knows the class; without one the finding stays and the output says `not fixed: C is not known to be a class`.
+
 ## Reaching it in the IDE
 Fix all in project and Fix all in unit run the same batch: possible and suggestion rows are listed, not written. Fix it on one finding is a request.

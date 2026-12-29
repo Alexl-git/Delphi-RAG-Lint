@@ -376,6 +376,7 @@ uses
   DRagLint.Fix.V210.Modern in '..\lint\fixers\DRagLint.Fix.V210.Modern.pas',
   DRagLint.V312.SwapBranches in '..\lint\v312\DRagLint.V312.SwapBranches.pas',
   DRagLint.V312.CallTarget in '..\lint\v312\DRagLint.V312.CallTarget.pas',
+  DRagLint.V312.TypeFit in '..\lint\v312\DRagLint.V312.TypeFit.pas',
   DRagLint.V312.StyleProof in '..\lint\v312\DRagLint.V312.StyleProof.pas',
   DRagLint.Fix.V312.Style in '..\lint\fixers\DRagLint.Fix.V312.Style.pas',
   DRagLint.V210.RecordFacts in '..\lint\v210\DRagLint.V210.RecordFacts.pas',

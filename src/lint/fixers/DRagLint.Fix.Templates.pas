@@ -50,6 +50,7 @@ uses
   System.SysUtils
   , DRagLint.Lint.Autofix
   , DRagLint.Lint.FixProof
+  , DRagLint.V312.TypeFit
   ;
 
 { ---- redundant parentheses around an atomic replacement ---- }
@@ -241,8 +242,17 @@ begin
   Result:= [E];
 end;
 
+{ is-not-operator: `X is not C` compiles only where C is the name of a class; for a class reference, or a name that no index knows, there is no fix }
+function FixIsNotOperator(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
+var
+  Why: string;
+begin
+  Result:= if IsNotCompiles(AFinding, Why) then BuildSidecarFixEdits(AFinding, ALines) else RefuseFix(AFinding, Why);
+end;
+
 initialization
   RegisterSidecarFixer(BuildSidecarFixEdits);
   RegisterFixer('collapsible-if', FixCollapsibleIf);
+  RegisterFixer('is-not-operator', FixIsNotOperator);
 
 end.

@@ -2,12 +2,12 @@
 ; Matches a unary `not` whose operand is a parenthesised `is` test. Without the
 ; parentheses `not X is T` binds as `(not X) is T`, so only the parenthesised
 ; form is the idiom this rule rewrites.
-; `X is not T` needs a type identifier: a class-reference VARIABLE on the right
-; (`const AClass: TClass`, a local `K: TClass`) gives E2015, so a right operand the
-; source declares as a variable or parameter in an enclosing scope is skipped. A
-; class-reference FIELD is not seen by #not-declared-var? (known gap).
+; `X is not T` needs the name of a class: a class reference on the right (a variable,
+; a parameter, a field, a property, `Box.ItemClass`) does not compile (E2010, E2012,
+; E2015), although `X is Box.ItemClass` does. #may-name-type? lets only a name
+; through that can be a type; the fix also needs an index that knows the class.
 ((exprUnary
   operator: (kNot)
   operand: (exprParens
     (exprBinary lhs: (_) @x operator: (kIs) rhs: (_) @t))) @warn
-  (#not-declared-var? @t))
+  (#may-name-type? @t))
