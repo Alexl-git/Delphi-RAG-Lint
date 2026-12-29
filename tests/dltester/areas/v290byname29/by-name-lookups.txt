@@ -102,3 +102,5 @@ V311.CaptionRules | TCaptionRules.AsksForFile | 2 | harmless -- takes only the h
 V311.CaptionRules | TCaptionRules.StringsOf | 1 | harmless -- takes only rows of the given file and line
 V311.LayoutRules | TLayoutRules.IsOpened | 1 | harmless -- a count of the classes of that name: with a stranger only a call in the folder of the form counts, so it can only withhold a finding
 Diagnostics.FlowChecks | EveryMethodSets | 1 | limit -- asked when the type of the receiver is unknown: every routine of the name must set the parameter; a stranger can take that answer back, and when only strangers have the name the rule stays silent
+Diagnostics.ModernizeChecks | ElementIsStaticArray | 1 | limit -- asked when the file does not declare the element type; a stranger of that name that is a static array keeps the rule silent, it never makes a finding
+V312.ActsWhenLoaded | TLoadedComponents.FindClass | 1 | limit -- a class of a unit the form's unit uses goes first; when none is there the first class with ancestors answers, a stranger can keep dfm-component-unused silent or let it speak
