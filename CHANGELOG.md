@@ -39,6 +39,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A row with a NUMERIC or DECIMAL column of 10 to 18 digits with 4 decimals can be saved (before: error -338, parameter type changed).
 - `refresh-schema` and `update-orm` list the columns that changed; a `VAR_TYPE` set by hand stays while the column keeps its type.
 - `update-orm` keeps the form of `Save` a unit has.
+- `repo update-orm` and `repo gen-dataservice` with `--new-key-reply`: Save sends a new row with the key 0, the server draws the key and the reply carries it. Bring the server up to date first, then the clients: a new client with an older server stores the new row but does not learn its key; Save says so and returns False.
 
 ### Form Check
 - `form-realign` repairs forms that store their outer size, which every form of an old Delphi with `AutoScroll` does.
