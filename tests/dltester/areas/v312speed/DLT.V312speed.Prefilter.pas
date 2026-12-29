@@ -19,6 +19,9 @@ type
     [Test] procedure NoReportingRuleIsLeftOut;
     /// <summary>A unit of a few lines leaves out most rules; a goto in it brings the goto rule back.</summary>
     [Test] procedure SmallUnitNeedsFewRules;
+    /// <summary>One linter that takes a small, a large and again a small file reports what a linter for many files, which compiles every
+    /// rule, reports for each. The large one makes the merged queries from the rules compiled so far.</summary>
+    [Test] procedure OneLinterFileAfterFile;
     /// <summary>Whether one rule text is needed for a unit with an empty procedure and the comment "alpha".</summary>
     /// <param name="pScm">The rule text.</param>
     /// <param name="pNeeded">True when the rule has to be compiled.</param>
@@ -56,6 +59,7 @@ uses
   DRagLint.Core.Model,
   DRagLint.Parser.Delphi13,
   DRagLint.Lint.QueryRules,
+  DRagLint.Lint.Linter,
   DLT.Paths,
   DLT.WorkDir,
   DLT.V171lintspeed.Parsing;
@@ -160,6 +164,37 @@ begin
   finally
     for var R: TQueryRule in Rules do R.Free;
   end;
+end;
+
+procedure TDLTV312PrefilterTest.OneLinterFileAfterFile;
+const
+  FILES: array[0..3] of string = ('src\core\DRagLint.Core.PascalText.pas', 'src\diagnostics\DRagLint.Diagnostics.AstChecks.pas', 'src\query\DRagLint.Query.ScmFind.pas',
+    'src\lint\DRagLint.Lint.QueryRules.pas');
+
+  function AsText(const pFinds: TArray<TLintFinding>): string;
+  begin
+    var Lines: TArray<string>:= nil;
+    for var F: TLintFinding in pFinds do Lines:= Lines + [Format('%s %d:%d-%d:%d %s', [F.RuleId, F.StartLine, F.StartCol, F.EndLine, F.EndCol, F.Message])];
+    Result:= string.Join(#10, Lines);
+  end;
+
+begin
+  var Found: Integer:= 0;
+  var One: TLinter:= TLinter.Create(TDLPaths.Repo('rules'));
+  var Many: TLinter:= TLinter.Create(TDLPaths.Repo('rules'));
+  try
+    Many.ManyFiles:= True;
+    for var Name: string in FILES do
+    begin
+      var All: TArray<TLintFinding>:= Many.LintFile(TDLPaths.Repo(Name));
+      Inc(Found, Length(All));
+      Assert.AreEqual(AsText(All), AsText(One.LintFile(TDLPaths.Repo(Name))), Name);
+    end;
+  finally
+    Many.Free;
+    One.Free;
+  end;
+  Assert.IsTrue(Found > 0, 'control: findings');
 end;
 
 procedure TDLTV312PrefilterTest.RuleText(const pScm: string; pNeeded: Boolean);
