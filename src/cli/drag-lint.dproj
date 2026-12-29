@@ -331,6 +331,7 @@
         <DCCReference Include="DRagLint.Hover.Returns.pas"/>
         <DCCReference Include="..\context\DRagLint.Context.Bundler.pas"/>
         <DCCReference Include="..\resolver\DRagLint.Resolver.TypeAt.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.TypeNames.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.UnitGap.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.LocalScope.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.DocParamName.pas"/>
@@ -699,6 +700,8 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.Modern.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V210.Modern.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.SwapBranches.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.CallTarget.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.TypeFit.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.StyleProof.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V312.Style.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RecordFacts.pas"/>
@@ -1258,6 +1261,7 @@
         <DCCReference Include="DRagLint.CLI.StaleReindex.pas"/>
         <DCCReference Include="DRagLint.CLI.RuleWatch.pas"/>
         <DCCReference Include="DRagLint.CLI.Unreadable.pas"/>
+        <DCCReference Include="DRagLint.CLI.ApplyResult.pas"/>
         <DCCReference Include="DRagLint.CLI.JsonGuard.pas"/>
         <DCCReference Include="DRagLint.CLI.DbArg.pas"/>
         <DCCReference Include="DRagLint.CLI.JsonAnswers.pas"/>

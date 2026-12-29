@@ -751,58 +751,54 @@ end;
 function DeferConflictingFixes(const AEdits: TArray<TTextEdit>; out ADeferredOwners: TArray<string>): TArray<TTextEdit>;
 var
   Kept    : TObjectDictionary<string, TList<TTextEdit>>;  { file -> edits kept so far }
-  Order   : TStringList;                                    { owners, first-appearance order }
-  Deferred: TDictionary<string, Boolean>;                   { owner -> deferred? (every owner is a key) }
+  Order   : TList<string>;                                  { atoms, first-appearance order }
+  Atoms   : TObjectDictionary<string, TList<TTextEdit>>;  { atom -> its edits }
+  Deferred: TDictionary<string, Boolean>;                   { the deferred atoms }
 
-  function KeptFor(const APath: string): TList<TTextEdit>;
+  function ListOf(AMap: TObjectDictionary<string, TList<TTextEdit>>; const AKey: string): TList<TTextEdit>;
   begin
-    if not Kept.TryGetValue(APath, Result) then
+    if not AMap.TryGetValue(AKey, Result) then
     begin
       Result:= TList<TTextEdit>.Create;
-      Kept.Add(APath, Result);
+      AMap.Add(AKey, Result);
     end;
+  end;
+
+  function Clashes(AAtom: TList<TTextEdit>): Boolean;
+  begin
+    for var E: TTextEdit in AAtom do
+      for var K: TTextEdit in ListOf(Kept, E.FilePath) do
+        if EditsConflict(E, K) then Exit(True);
+    Result:= False;
   end;
 
 begin
   ADeferredOwners:= nil;
   Kept    := TObjectDictionary<string, TList<TTextEdit>>.Create([doOwnsValues], TIStringComparer.Ordinal);
-  Order   := TStringList.Create(dupIgnore, False, False);
+  Atoms   := TObjectDictionary<string, TList<TTextEdit>>.Create([doOwnsValues]);
+  Order   := TList<string>.Create;
   Deferred:= TDictionary<string, Boolean>.Create;
   try
     { lane IATOM: the unit kept or deferred is the ATOM (EditAtomKey: the
       finding, or the group a per-file fixer tied several findings into). }
     for var E: TTextEdit in AEdits do
-      if EditAtomKey(E) = '' then KeptFor(E.FilePath).Add(E)
-      else if not Deferred.ContainsKey(EditAtomKey(E)) then
-      begin
-        Deferred.Add(EditAtomKey(E), False);   { seen; True below = deferred }
-        Order.Add(EditAtomKey(E));
-      end;
-    for var Own: string in Order do
-    begin
-      var Clash: Boolean:= False;
-      for var E: TTextEdit in AEdits do
-      begin
-        if EditAtomKey(E) <> Own then Continue;
-        for var K: TTextEdit in KeptFor(E.FilePath) do
-          if (EditAtomKey(K) <> Own) and EditsConflict(E, K) then
-          begin
-            Clash:= True;
-            Break;
-          end;
-        if Clash then Break;
-      end;
-      if Clash then Deferred[Own]:= True
+      if EditAtomKey(E) = '' then ListOf(Kept, E.FilePath).Add(E)
       else
-        for var E: TTextEdit in AEdits do
-          if EditAtomKey(E) = Own then KeptFor(E.FilePath).Add(E);
-    end;
+      begin
+        if not Atoms.ContainsKey(EditAtomKey(E)) then Order.Add(EditAtomKey(E));
+        ListOf(Atoms, EditAtomKey(E)).Add(E);
+      end;
+    for var Atom: string in Order do
+      if Clashes(Atoms[Atom]) then Deferred.Add(Atom, True)
+      else
+        for var E: TTextEdit in Atoms[Atom] do ListOf(Kept, E.FilePath).Add(E);
     Result:= nil;
     for var E: TTextEdit in AEdits do
-      if (EditAtomKey(E) = '') or not Deferred[EditAtomKey(E)] then Result:= Result + [E]
+      if not Deferred.ContainsKey(EditAtomKey(E)) then Result:= Result + [E]
       else if (E.Owner <> '') and (IndexText(E.Owner, ADeferredOwners) < 0) then ADeferredOwners:= ADeferredOwners + [E.Owner];
   finally
     Kept.Free;
+    Atoms.Free;
     Order.Free;
     Deferred.Free;
   end;
@@ -1324,7 +1320,7 @@ end; // begin
 /// emptied-'var'-block collapse depends on the whole section. Per-finding edits
 /// here would delete still-used variables and stack overlapping deletes on one
 /// line, so that grouping is load-bearing, not a tidiness choice.</remarks>
-function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@4d6f, deep-nesting@7b45, cyclomatic-complexity@a4e1, cognitive-complexity@8d81 -- REVIEWED 2026-12-27 INT29: now method-too-long 491, cyclomatic-complexity 161, cognitive-complexity 308, more branches of the same kind, the reason stands; SLZ-S05: measured 479 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-25 INT28: one branch per fixable rule
+function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@6f09, deep-nesting@7b45, cyclomatic-complexity@1cba, cognitive-complexity@cbba -- REVIEWED 2026-12-27 INT29: now method-too-long 491, cyclomatic-complexity 161, cognitive-complexity 308, more branches of the same kind, the reason stands; SLZ-S05: measured 479 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-25 INT28: one branch per fixable rule
 var
   F    : TLintFinding                    ;
   E    : TTextEdit                       ;
@@ -1450,6 +1446,9 @@ begin
           if (Length(Span) >= 2) and (Span[1] = '(') and (Span[Length(Span)] = ')') then
           begin
             Repl:= Copy(Span, 2, Length(Span) - 2); { strip the outer parens }
+            { 2.12: `not(Up)` is `not Up`, never `notUp`; the same behind it: `if(Up)then` }
+            if (F.StartCol > 1) and (Repl <> '') and IsNameChar(Ln[F.StartCol - 1]) and IsNameChar(Repl[1]) then Repl:= ' ' + Repl;
+            if (F.EndCol <= Length(Ln)) and (Repl <> '') and IsNameChar(Ln[F.EndCol]) and IsNameChar(Repl[Length(Repl)]) then Repl:= Repl + ' ';
             AddReplaceEdit(F, F.EndCol, Repl);
           end;
         end; // if
@@ -2294,7 +2293,7 @@ begin
     Last:= Length(Copy(AText, 1, Last).TrimRight);
   end;
   var First: Integer:= Last;
-  while (First > 0) and (CharInSet(AText[First], ['A'..'Z', 'a'..'z', '0'..'9', '_'])) do Dec(First);
+  while (First > 0) and IsNameChar(AText[First]) do Dec(First);
   if First = Last then Exit;
   var Own: TArray<TSymbol>:= AutofixStore.FindSymbolsByFile(APath);
   if Length(Own) = 0 then Exit;

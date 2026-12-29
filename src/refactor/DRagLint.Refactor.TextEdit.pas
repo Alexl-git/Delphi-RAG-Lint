@@ -832,7 +832,7 @@ implementation
 
 uses
   System.Character, System.StrUtils, System.Math, System.RegularExpressions,
-  DRagLint.Core.Model, DRagLint.Core.Encoding, DRagLint.Core.BackupFile;
+  DRagLint.Core.Model, DRagLint.Core.DelphiName, DRagLint.Core.Encoding, DRagLint.Core.BackupFile;
 
 const
   MAX_ASCII = 127;
@@ -1456,7 +1456,7 @@ procedure JoinUsesEdits(AEdits: TList<TTextEdit>);
 const
   ENTRY_TEXT = '^\s*(,\s*[\w.]+|[\w.]+\s*,)\s*$';
 begin
-  var LineEntry: TRegEx:= TRegEx.Create(ENTRY_TEXT);
+  var LineEntry: TNameRegEx:= TNameRegEx.Create(ENTRY_TEXT);
   for var N: Integer:= AEdits.Count - 1 downto 1 do
   begin
     var Late: TTextEdit:= AEdits[N];

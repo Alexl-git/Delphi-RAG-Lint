@@ -303,6 +303,7 @@ type
 implementation
 
 uses
+  DragLint.Plugin.HintText,
   System.SysUtils
   , System.Math
   , Winapi.Windows
@@ -339,7 +340,7 @@ begin
 
   FEdit:= TEdit.Create(Self);
   FEdit.Parent    := Self;
-  FEdit.TextHint  := 'type part of a feature name';
+  SetReadableHint(FEdit, 'type part of a feature name');
   FEdit.OnChange  := HandleEditChange;
   FEdit.OnKeyDown := HandleEditKeyDown;
   FEdit.OnKeyPress:= HandleEditKeyPress;

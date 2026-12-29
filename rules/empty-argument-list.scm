@@ -5,7 +5,8 @@
 ; `TFoo.Create`):
 ;   P1 `inherited X()` as a STATEMENT (an inherited call used as a value is P1b: reported, no fix -- a
 ;      function returning a procedural value can change meaning without its parentheses);
-;   P2 `<expr>.Create()` (a constructor call: no procedural-value reading exists for it);
+;   P2 `<expr>.Create()` (a constructor call). As an argument or an assigned value the fix is certain only when no overload and
+;      no target can take a routine (2.12, DRagLint.V312.CallTarget): with one, `F(TFoo.Create)` does not compile (E2250);
 ;   P3 `Foo()` on a bare identifier that has NO declared type in scope (a local / parameter / field of a
 ;      procedural type is silent: `P()` calls it, `P` alone can mean the pointer), not `F[A-Z]..` / `On[A-Z]..`
 ;      (fields, events) -- reported, no fix;

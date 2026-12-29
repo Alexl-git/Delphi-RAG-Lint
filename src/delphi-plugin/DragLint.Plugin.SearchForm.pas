@@ -28,6 +28,7 @@ procedure CreateEmbeddedSearch(AOwner: TComponent; AParent: TWinControl);
 implementation
 
 uses
+  DragLint.Plugin.HintText,
   System.SysUtils, System.Generics.Collections,
   Vcl.StdCtrls, Vcl.ComCtrls, Vcl.ExtCtrls, Winapi.Windows,
   DragLint.Plugin.CliAsync, DragLint.Plugin.ProcRun,
@@ -379,7 +380,7 @@ begin
   H.FQuery:= TEdit.Create(AOwner);
   H.FQuery.Parent:= Pnl;
   H.FQuery.Align:= alClient;
-  H.FQuery.TextHint:= 'type, then Enter';
+  SetReadableHint(H.FQuery, 'type, then Enter');
   H.FQuery.OnKeyDown:= H.QueryKeyDown;
   H.FQuery.OnChange:= H.QueryChange;
 

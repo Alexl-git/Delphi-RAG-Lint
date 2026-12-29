@@ -10,7 +10,9 @@ unit DRagLint.V312.StyleProof;  // dl:ok cycle-participant-unit@4398 -- REVIEWED
 interface
 
 uses
-  DRagLint.Core.Model
+  TreeSitter
+  , DRagLint.Core.Interfaces
+  , DRagLint.Core.Model
   , DRagLint.Lint.FixProof  // dl:ok circular-uses@ef83 -- REVIEWED 2026-12-28 STYLEFIX312: FixProof asks this unit from its implementation section, as one rule of its list
   ;
 
@@ -32,14 +34,25 @@ function DefaultIndexVerdict(var AProof: TProof; const AFinding: TLintFinding): 
 /// <returns>True when proved, and where the `not` does not cover the whole condition: there the fixer says why it stays.</returns>
 function NegationIsBoolean(var AProof: TProof; const AFinding: TLintFinding): Boolean;
 
+/// <summary>The indexes a proof may ask: that of the project, then the platform libraries.</summary>
+/// <param name="AProof">The opened unit.</param>
+/// <returns>Without an index of the project only the libraries.</returns>
+function StoresOf(const AProof: TProof): TArray<ISymbolStore>;
+
+/// <summary>The type of a value.</summary>
+/// <param name="AProof">The opened unit.</param>
+/// <param name="AExpr">A name, a path, a call, an array element or P^.</param>
+/// <param name="AType">Out: the type (NormType).</param>
+/// <returns>False when it is not known.</returns>
+function TypeOfValue(var AProof: TProof; const AExpr: TTSNode; out AType: string): Boolean;
+
 implementation
 
 uses
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
-  , TreeSitter
-  , DRagLint.Core.Interfaces
+  , DRagLint.Core.DelphiName
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.FixScope
   , DRagLint.Lint.InReach
@@ -329,7 +342,7 @@ begin
   var Name: TTSNode:= if AExpr.NodeType = 'exprCall' then AExpr.ChildByField('entity') else AExpr;
   if Name.IsNull or (Name.NodeType <> 'identifier') or InWithBody(AExpr) then Exit(False);
   Result:= False;
-  var OfResult: TRegEx:= TRegEx.Create('^(?:\(.*\))?\s*:\s*([^;()]+)');
+  var OfResult: TNameRegEx:= TNameRegEx.Create('^(?:\(.*\))?\s*:\s*([^;()]+)');
   for var Lib: ISymbolStore in FixProofLibraries do
     for var S: TSymbol in Lib.FindSymbolsByNameOfKinds(AProof.Txt(Name), [skFunction]) do
     begin

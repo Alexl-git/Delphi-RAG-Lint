@@ -8,7 +8,8 @@ uses
   DRagLint.Core.Interfaces in '..\..\src\core\DRagLint.Core.Interfaces.pas',
   DRagLint.Core.Model in '..\..\src\core\DRagLint.Core.Model.pas',
   DRagLint.Preprocess.Types in '..\..\src\preprocess\DRagLint.Preprocess.Types.pas',
-  DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas';
+  DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
+  DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas';
 var GPass, GFail: Integer;
 procedure Check(const AName: string; ACond: Boolean);
 begin

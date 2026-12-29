@@ -3,7 +3,20 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.12.0 -- unreleased
+## v2.12.0 -- 2026-12-29
+
+### Read this first
+- **Thirteen more rules of pure style are off by default:** `with-statement`, `explicit-default-property-reference`, `uses-global-census`,
+  `index-loop-to-for-in`, `negated-condition-with-else`, `consecutive-declaration-section`, `redundant-parentheses`, `pos-for-contains`,
+  `length-zero-compare`, `free-then-nil-to-freeandnil`, `explicit-tobject-inheritance`, `pascal-style-result`, `inline-assembly`. They made 30 % of all
+  findings of 2.11 on 47 sets of older source (51,104 of 172,925). 422 were read: 420 are true, at most 25 worth a change. `explain <rule>` shows the figures.
+  `nested-with`, `with-hides-outer-symbol` and `with-takes-newer-member` name the places where a `with` does harm and stay on.
+- **To have them back:** `--profile style` for one run, `"profile": "style"` in `drag-lint-lint.json` for every run and the editor; both bring back the ten of
+  2.11, too. For a single rule `--enable <rule>` or the list `"enabled"`. What your project names under `"disabled"` stays off. `--fix` without a rule
+  list no longer repairs these thirteen; add `--profile style`, or name the rule with `--fix-rule`.
+  Your `// dl:ok` marks for these rules may stay: a mark of a rule that is off is reported neither as unused nor, since this version, as stale. A mark of a rule that you switch off yourself with `--disable` is still checked.
+- 882 rules in 23 categories, 449 on by default (2.11.0: 875 rules, 484 on). No rule was removed.
+- **For scripts:** `rename`, `safe-delete`, `extract-method` and `find-unit` with `--apply --json` now write the change. Before, they only listed the edits and ended with 0. The answer is `drag-lint/apply-result/1`; a refused change says `"applied": false` with the reason and ends with 1 or 2, whatever the command.
 
 ### SQL and filter texts
 - **New rule `typed-text-in-sql-literal`** (security, CWE-89, off by default): the text of an edit, memo, combo box or input box stands between quotes of an SQL text or a dataset filter. A name like O'Brien ends the value there and the statement fails. The message shows the parameter for BDE, ADO or FireDAC with your names in it, and `QuotedStr` for a filter. It needs no index and works with a project of Delphi 5. Where it reports a line, `sql-injection-concat`, `sql-injection-format` and `taint-sql-injection` stay silent.
@@ -34,6 +47,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Graph viewer: the notes for text documents that 2.9.0 announced were not in the viewer of 2.9.0 to 2.11.0; they are now.
 - An index run that waits for the write lock says so in its "still running" lines, and no longer waits for ever beside an engine that stands still.
 - **The variable of a loop over a split string has its type again:** `for var S in TEncoding.UTF8.GetString(B).Split([';']) do`, where a call gives the string and the project compiles its own copy of `System.SysUtils`; 2.11.0 left `S` and the members called on it unknown.
+- **Known limits, left for 2.13:** `Supports(Item.Control, ...)` with a property as first argument can link to the overload for `IInterface` instead of `TObject`; some calls with a `Single` or an array constructor as argument lead to another overload; a call with `{$IFDEF}` inside its argument list can miss its link.
 
 ### ORM generator
 - Generated server units draw the number of a new row through `uMicNextNumber` (`NextSequence` / `NextIdentity`). `NextID` of units and base units written up to 2.11 ended in an access violation; `update-orm` repairs it.
@@ -132,6 +146,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A repair that needs a unit adds a uses clause when the file has none, writes one clause for several repairs, and says so when there is no place for it (`manual-inrange` and others).
 - `is-always-true` and `nil-comparison` no longer write `Assigned()` around a function, which does not compile.
 - `contains-before-remove` no longer writes its repair as certain when the key is a property.
+- `empty-argument-list`: the `()` stays where the parameter or the target can take a method reference, or where that is not known. Without it the code did not compile (E2250).
+- `is-not-operator`: no finding for a class reference (`X is Box.ItemClass`), and no repair where neither an index nor the file knows the class.
+- `ifthen-to-if-expression`: certain only when the types of both branches are known and fit; a cast of an Int64 as a branch stays (internal error F2084 of dcc32).
+- `collapsible-if` keeps the `;` before a comment that ends on a later line; `redundant-parentheses` writes `not Up` for `not(Up)`.
 - `convert-apply --raise-encoding` asks for the code page of an ANSI file with letters outside ASCII (`"<path>=utf8-bom:1251"`); the Converter names that of the PC and says so in its question.
 
 ### Commands and own rules
@@ -155,7 +173,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo gen-orm --overwrite-edited` says that `update-orm` takes the option.
 - `register-project`: exit 1 when drag-lint.json cannot be written.
 - MCP `find_unit` knows a library index by its section in drag-lint.json, whatever the file is called.
+
 ### Rename, change signature, create overload
+- A repair or a rename of a parameter changes the declaration, the implementation (also `external`, `forward` and overloads with alias types) and every use together, or nothing. A rename that meets another repair on the same line waits for the next run.
 - `rename`: a local variable leaves a parameter of the same name in an anonymous method, and other symbols of that name, alone. A unit is never renamed; the help says so.
 - `change-signature`: a used unit outside the index is searched in the folders of the project and read, where the plan was refused before; one that is found nowhere is printed as "not seen".
 - `change-signature` and `create-overload` take an overload by its types (`Unit.TClass.Run(Integer, string)`) or by `--line`.
@@ -176,21 +196,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### RAD Studio
 
+- The grey hint in the search fields of drag-lint can be read in the dark theme.
 - Opening a form that names a font this PC does not have writes one line in the message view, with the font Windows draws instead.
 - The definition link of a hover card works in an open file that is in no index.
 - The AI page of the options has no empty gaps at 150 and 200 % scaling; the parameter grid of Change Signature shows whole titles and parameters and follows the window.
-
-### Read this first
-- **Thirteen more rules of pure style are off by default:** `with-statement`, `explicit-default-property-reference`, `uses-global-census`,
-  `index-loop-to-for-in`, `negated-condition-with-else`, `consecutive-declaration-section`, `redundant-parentheses`, `pos-for-contains`,
-  `length-zero-compare`, `free-then-nil-to-freeandnil`, `explicit-tobject-inheritance`, `pascal-style-result`, `inline-assembly`. They made 30 % of all
-  findings of 2.11 on 47 sets of older source (51,104 of 172,925). 422 were read: 420 are true, at most 25 worth a change. `explain <rule>` shows the figures.
-  `nested-with`, `with-hides-outer-symbol` and `with-takes-newer-member` name the places where a `with` does harm and stay on.
-- **To have them back:** `--profile style` for one run, `"profile": "style"` in `drag-lint-lint.json` for every run and the editor; both bring back the ten of
-  2.11, too. For a single rule `--enable <rule>` or the list `"enabled"`. What your project names under `"disabled"` stays off. `--fix` without a rule
-  list no longer repairs these thirteen; add `--profile style`, or name the rule with `--fix-rule`.
-  Your `// dl:ok` marks for these rules may stay: a mark of a rule that is off is reported neither as unused nor, since this version, as stale. A mark of a rule that you switch off yourself with `--disable` is still checked.
-- 877 rules in 23 categories, 448 on by default (2.11.0: 875 rules, 484 on). No rule was removed.
 
 ### Paradox and other data modules
 - **A setting that prevents the wrong rows of the BDE:** with `MAXBUFSIZE` larger than the largest BLOB no BDE program read wrong rows any more while another one wrote; a larger `SHAREDMEMSIZE` does not help. Measured values: `docs\wiki\data-modules.md`, "A BDE setting that prevents the wrong rows".

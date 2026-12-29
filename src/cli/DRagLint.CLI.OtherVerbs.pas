@@ -434,6 +434,8 @@ implementation
 uses
   DRagLint.Core.DelphiName,
   DRagLint.CLI.JsonAnswers { 2.8 JSON28 },
+  DRagLint.CLI.JsonGuard,
+  DRagLint.CLI.ApplyResult,
   DRagLint.Core.ReparseEstimate,
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- drag_home_dir, draglint_description, draglint_extractor_version, draglint_resolver_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Core.JsonFile { JsonDocText }
@@ -2872,6 +2874,14 @@ begin
   Result:= True;
 end; // function
 
+{ create-enum-helper --apply --json: why no helper was written. pAction and pMessage are the planner's. }
+function CreateEnumRefusal(const pAction, pMessage: string; pGateRefused: Boolean): TApplyRefusal;
+begin
+  if pGateRefused then Exit(RefusalOfLines(SaidOnStdErr, 1));
+  Result.Code  := pAction;
+  Result.Reason:= pMessage;
+end;
+
 function DoCreateEnumHelper(const AArgs: TArgs): Integer;
 var
   Store     : ISymbolStore     ;
@@ -2944,7 +2954,7 @@ begin
     var Verdict:= ResolveFixerGate('create-enum-helper', AArgs.ProjectPath, AArgs.DbPath, Res.FilePath,
       AArgs.NoCompileGate, GateArgs.ProjectPath, GateMsg);
     Writeln(ErrOutput, GateMsg);
-    if Verdict = fgvRefused then Exit(2);
+    if Verdict = fgvRefused then Exit(2); { --json: DRagLint.CLI.JsonGuard writes the refusal }
     if Verdict = fgvGated then
     begin
       OpenGateStandDown('create-enum-helper', AArgs.DbPath);
@@ -2968,6 +2978,8 @@ begin
       O.AddPair('action', ActionStr   );
       O.AddPair('edits' , TJSONNumber.Create(Length(Res.Edits)));
       O.AddPair('applied', TJSONBool.Create(Applied));
+      if AArgs.Apply and not Applied then { 2.12: why, not only that }
+        O.AddPair('refused', CreateEnumRefusal(ActionStr, Res.Message, GateRefused).ToJson);
       Writeln(O.ToJson);
     finally
       O.Free;
@@ -3126,7 +3138,7 @@ begin
     Writeln('No edit computed.');
     Exit(1);
   end;
-  if AArgs.AsJson then
+  if AArgs.AsJson and not AArgs.Apply then
   begin
     var Arr: TJSONArray:= TJSONArray.Create;
     try
@@ -3151,7 +3163,7 @@ begin
   { 1.62 OWED-FIX: through the compile gate by default (see DoFindUnit); the project must build before and after. }
   var Touched: Integer;
   if not WriteFixerEdits(Edits, 'safe-delete', AArgs, Edits[0].FilePath, {pBaselineMayFail=}False, Touched, Result) then Exit;
-  Writeln(Format('Deleted "%s" (%d file).', [AArgs.Name, Touched]));
+  Writeln(if AArgs.AsJson then EditsDoneJson('safe-delete', AArgs.Name, Edits) else Format('Deleted "%s" (%d file).', [AArgs.Name, Touched]));
   Result:= 0;
 end; // function
 
@@ -3191,7 +3203,7 @@ begin
     Writeln(ErrOutput, 'No edit computed.');
     Exit(1);
   end;
-  if AArgs.AsJson then
+  if AArgs.AsJson and not AArgs.Apply then
   begin
     var Arr: TJSONArray:= TJSONArray.Create;
     try
@@ -3236,7 +3248,7 @@ begin
     end;
   end
   else Touched:= TTextEditApplier.Apply(Edits, not AArgs.NoBackup);
-  Writeln(Format('Applied: extracted "%s" (%d file).', [AArgs.Name, Touched]));
+  Writeln(if AArgs.AsJson then EditsDoneJson('extract-method', AArgs.Name, Edits) else Format('Applied: extracted "%s" (%d file).', [AArgs.Name, Touched]));
   Result:= 0;
 end; // function
 
@@ -3532,6 +3544,19 @@ begin
   Result:= RenameAcrossOwners(Req, pProof);
 end;
 
+{ rename --apply --json: the document of a written rename. }
+function PrintRenameDone(const pProof: TRenameProof; const pTarget: string): Integer;
+begin
+  var Done: TApplyDone;
+  Done.Verb  := 'rename';
+  Done.Target:= pTarget;
+  Done.Edits := Length(pProof.Edits);
+  Done.Files := nil;
+  for var Ed in pProof.Edits do Done.Files:= Done.Files + [Ed.FilePath];
+  Writeln(Done.ToJson);
+  Result:= 0;
+end;
+
 { Lane 144 item 3: the tail every rename path shares. --plan reports and exits 0; a dry run lists the proved edits and
   notes the rest; --apply refuses whatever is not proved, exit 2, and writes only through the compile gate. }
 function FinishRename(const AArgs: TArgs; const pProof: TRenameProof; const pQName: string; pApply: Boolean; const pReach: TRenameReach): Integer; // dl:ok too-many-exit-points@ebfd, cyclomatic-complexity@e423 -- REVIEWED 2026-12-21 v210 INTLINT: guard-clause style dispatch; each Exit is a distinct early refusal or finished branch, merging them would nest the routine deeper
@@ -3539,7 +3564,9 @@ const
   CRefused = 'ERROR: cannot rename -- ';
 begin
   for var N in pReach.Notes do Writeln(ErrOutput, 'drag-lint: note: ' + N);
-  if AArgs.VerifyEdits and (AArgs.Plan or AArgs.AsJson or not pApply) then
+  { --json alone lists the edits, also for --qname, which writes without --apply; --apply --json writes }
+  var Writes:= pApply and (AArgs.Apply or not AArgs.AsJson);
+  if AArgs.VerifyEdits and (AArgs.Plan or not Writes) then
     Writeln(ErrOutput, 'drag-lint: note: --verify-edits checks an edit before it is written; this run writes nothing, so nothing was checked.');
   if AArgs.Plan then
   begin
@@ -3579,7 +3606,7 @@ begin
       for var GF: TGateFile in RenameGateFiles(pProof.Edits) do PreviewAddRewrite(P, GF.Path, GF.Bytes);
     Exit(EmitPreview(P));
   end;
-  if not pApply or AArgs.AsJson then
+  if not Writes then
     for var R in pProof.Refusals do Writeln(ErrOutput, 'drag-lint: note: ' + RefusalLine(R));
   { a ref that moved on disk after indexing is refused, never retargeted }
   var StaleReason: string:= TRenameRefactoring.StaleEditReason(pProof.Edits);
@@ -3588,7 +3615,7 @@ begin
     Writeln(CRefused + StaleReason);
     Exit(2);
   end;
-  if AArgs.AsJson then
+  if AArgs.AsJson and not Writes then
   begin
     var Arr: TJSONArray:= TJSONArray.Create;
     try
@@ -3651,6 +3678,7 @@ begin
   if Ungated then
   begin
     var Touched: Integer:= TRenameRefactoring.Apply(pProof.Edits, not AArgs.NoBackup);
+    if AArgs.AsJson then Exit(PrintRenameDone(pProof, pQName));
     Writeln(Format('Applied: %d edit(s), %d file(s).', [Length(pProof.Edits), Touched]));
     Exit(0);
   end;
@@ -3668,6 +3696,7 @@ begin
     Writeln(CRefused + 'refused [' + Gate.Refusal + ']: ' + Gate.Detail);
     Exit(if Gate.RollbackFailed then 2 else 1);
   end;
+  if AArgs.AsJson then Exit(PrintRenameDone(pProof, pQName));
   if Length(pReach.AlsoProjects) > 0 then
     Writeln(Format('Applied: %d edit(s), %d file(s); the compile gate built %d project(s) before and after (%d after-build(s)): %s, %s.',
       [Length(pProof.Edits), CountDistinctFiles(pProof.Edits), Length(pReach.AlsoProjects) + 1, Gate.After.Builds, GateProject, string.Join(', ', pReach.AlsoProjects)]))

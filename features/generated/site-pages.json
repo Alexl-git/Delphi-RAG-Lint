@@ -44,7 +44,7 @@
     "version": "2.3.0"
   },
   "features/autofix-tiers.md": {
-    "hash": "aa2e1118cf0040027e77d3e8552d813b5351f0c85019d515a0aed2bf450f6100",
+    "hash": "8487178508e45f04b8506f2f62698f9543c0eedebebcd09d3705094acdcab73c",
     "version": "2.12.0"
   },
   "features/autofix-wave.md": {
@@ -516,7 +516,7 @@
     "version": "2.12.0"
   },
   "features/extract-method.md": {
-    "hash": "37490bed8e1acdbe5121f4c63ad7cdcd87a90284c044c4a60ba29d6ccf2f781f",
+    "hash": "a5afc6e26125945ff6df9642c74e86571c62dcf680249afa25708f744166a144",
     "version": "2.12.0"
   },
   "features/extract-superclass.md": {
@@ -568,7 +568,7 @@
     "version": "2.4.0"
   },
   "features/find-unit.md": {
-    "hash": "0aecb1667547fc1f7eeabd86e68241520d17d4d9ef447f4f2f3745eac21e420d",
+    "hash": "8d05ff9e2fe7fe57ae0053f6b000c7f5968fc6c1ffc635674939049cda4645fd",
     "version": "2.12.0"
   },
   "features/find-usages-context.md": {
@@ -796,8 +796,8 @@
     "version": "2.9.0"
   },
   "features/json-stdout.md": {
-    "hash": "f16bb3aa34cb9ab54ef51e9d6f4f5a6e00ab5ce9161ca28e0063301c50fbf1fb",
-    "version": "2.11.0"
+    "hash": "346ea5685c2d0a317e2b85edf365be649aef9eacecc9d98f2a5b4aaeb769f91d",
+    "version": "2.12.0"
   },
   "features/lazy-init.md": {
     "hash": "f84dae2f09a77ca0636c5fdc4ccd93ac07871fdb5f1d5682bb5a9c7af6d2e1f4",
@@ -1156,7 +1156,7 @@
     "version": "2.11.0"
   },
   "features/rename-symbol.md": {
-    "hash": "89d4aece400e8def7b4608ddcd650616cd0785b81ac0c0339d36e47b36ff37aa",
+    "hash": "65cb5d9d9eaf2ef2524df0f2cd40cb8a08a32f174085f7fe882df5e6e3cd5968",
     "version": "2.12.0"
   },
   "features/repair-order.md": {
@@ -1308,7 +1308,7 @@
     "version": "2.12.0"
   },
   "features/safe-delete.md": {
-    "hash": "1e4845e942e2bf4080fd5f7e72421b42ccf63fd305e68d61e60dddca28d52992",
+    "hash": "196e7e8761cd2263fc9a5e984e028f31ec3d96f2d5ee9653663d38234fbf32ce",
     "version": "2.12.0"
   },
   "features/sbom.md": {
@@ -1660,7 +1660,7 @@
     "version": "2.11.0"
   },
   "features/v152-fixer-compile-gate.md": {
-    "hash": "5ab06e91f6dcb345008f9e5557f422cee88d626df2d6b0b09e74e28cf347f82a",
+    "hash": "57419bfa507325156724a4d5619c2c15852702c4b817fea23dcdfa471892ffa3",
     "version": "2.12.0"
   },
   "features/v152-index-possibly-out-of-range.md": {
@@ -1748,7 +1748,7 @@
     "version": "2.11.0"
   },
   "features/v167-rc-f1.md": {
-    "hash": "fd9e18bed95d8c3496d4905635d0ff21d441f193d087590ec5b37f5a13bdc2d5",
+    "hash": "c28f07fd5dd0729a45641bbd0819e79003ba5d61b441dc798f8037ac22e81c36",
     "version": "2.12.0"
   },
   "features/v167-rc-f2.md": {

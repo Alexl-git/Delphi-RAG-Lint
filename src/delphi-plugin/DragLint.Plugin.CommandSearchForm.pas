@@ -76,6 +76,7 @@ function RunMenuPath(pRoot: TMenuItem; const pPath: string): Boolean;
 implementation
 
 uses
+  DragLint.Plugin.HintText,
   Winapi.Windows,
   System.Types,
   System.StrUtils,
@@ -169,7 +170,7 @@ begin
   FEdit.Parent:= Self;
   FEdit.SetBounds(LMargin, LMargin, ClientWidth - 2 * LMargin, ScaleValue(EDIT_HEIGHT));
   FEdit.Anchors:= [akLeft, akTop, akRight];
-  FEdit.TextHint:= 'Type a command: name, initials (rs), or *re*sy*';
+  SetReadableHint(FEdit, 'Type a command: name, initials (rs), or *re*sy*');
   FEdit.OnChange:= EditChange;
   FTree:= TTreeView.Create(Self);
   FTree.Parent:= Self;

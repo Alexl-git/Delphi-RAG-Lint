@@ -337,7 +337,7 @@ begin
     '  System.Classes;',
     'function IsNotList(X: TObject): Boolean;',
     'begin',
-    '  Result:= not (X is TList);',
+    '  Result:= not (X is TObject);',
     'end;',
     'end.'];
 end;
@@ -795,7 +795,7 @@ var
   Text: string;
 begin
   Text:= TEncoding.ASCII.GetString(FFixedEBytes);
-  Assert.IsTrue(ContainsStr(Text, 'X is not TList'), 'POSITIVE CONTROL: the fix must have landed' + #10 + Text);
+  Assert.IsTrue(ContainsStr(Text, 'X is not TObject'), 'POSITIVE CONTROL: the fix must have landed' + #10 + Text);
   Assert.IsFalse(HasCr(FFixedEBytes), 'an LF-only file got CR bytes: the applier normalised instead of preserving');
 end;
 
