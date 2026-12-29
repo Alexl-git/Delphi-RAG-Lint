@@ -1794,7 +1794,7 @@ begin
       if TFile.Exists(LDfm) then
       begin
         LDfmNames:= LDfmNames + [ExtractFileName(LDfm)];
-        LDfmTexts:= LDfmTexts + [TSourceFile.ReadAllText(LDfm, TEncoding.ANSI)];
+        LDfmTexts:= LDfmTexts + [TSourceFile.ReadAllText(LDfm, TSourcePage.Machine)];
       end;
     end;
     FNotes:= FNotes + UnappliedClassNotes(LApplied, LOthers, LDfmNames, LDfmTexts);

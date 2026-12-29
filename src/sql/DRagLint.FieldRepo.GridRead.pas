@@ -154,6 +154,7 @@ function UnboundKindOfEvents(const pEvents: TArray<TFrColumnEvent>): TFrUnboundK
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.StrUtils,
   System.Hash,
   DRagLint.FieldRepo.DfmWrite;
@@ -329,8 +330,8 @@ begin
   VLineStart := pProp.Start;
   while (VLineStart > 0) and (pBytes[VLineStart - 1] <> BYTE_LF) do
     Dec(VLineStart);
-  VIndent := TEncoding.ANSI.GetString(pBytes, VLineStart, pProp.Start - VLineStart);
-  VLines := TEncoding.ANSI.GetString(pBytes, pProp.Start, pProp.ValueEnd - pProp.Start).Replace(#13, '').Split([#10]);
+  VIndent := TSourcePage.ByteText(pBytes, VLineStart, pProp.Start - VLineStart);
+  VLines := TSourcePage.ByteText(pBytes, pProp.Start, pProp.ValueEnd - pProp.Start).Replace(#13, '').Split([#10]);
   for VI := 0 to High(VLines) do
   begin
     if (VI > 0) and VLines[VI].StartsWith(VIndent) then

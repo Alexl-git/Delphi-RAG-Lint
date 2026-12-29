@@ -679,7 +679,7 @@ begin
     pEncoding:= PREVIEW_ENCODING_BINARY_DFM;
     Exit(DfmBinaryText(pBytes));
   end;
-  pEncoding:= TextFileEncodingName(TTextFileFormat.Decode(pBytes, Result));
+  pEncoding:= TextFileEncodingName(TTextFileFormat.Decode(pBytes, Result, pPath));
 end;
 
 procedure PreviewAddRewrite(var pPreview: TRefactorPreview; const pPath: string; const pNewBytes: TBytes);

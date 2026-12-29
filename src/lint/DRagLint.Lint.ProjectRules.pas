@@ -436,7 +436,7 @@ begin
   Result:= False;
   if not TFile.Exists(AFile) then Exit;
   var Use: TRegEx:= TRegEx.Create('(?i)(?<![\w&])' + TRegEx.Escape(AName) + '\s*<[\w\s.,<>]+>');
-  var Lines: TArray<string>:= TSourceFile.ReadAllLines(AFile, TEncoding.ANSI);
+  var Lines: TArray<string>:= TSourceFile.ReadAllLines(AFile, TSourcePage.Machine);
   if (ALine > 0) and (ALine <= Length(Lines)) and TRegEx.IsMatch(Lines[ALine - 1], '\b' + TRegEx.Escape(AName) + '\s*(?:[(:;=]|$)', [roIgnoreCase]) then Exit;
   for var Line: string in Lines do
   begin
@@ -458,14 +458,14 @@ begin
   if (Owner.Id <> AField.ParentId) or (Owner.Kind <> skClass) or not TFile.Exists(AFile) then Exit;
   for var Ch: TSymbol in AStore.FindAllChildSymbols(Owner.Id) do
     if Ch.Kind in [skMethod, skFunction, skProcedure, skConstructor, skDestructor] then Exit;
-  Result:= TRegEx.IsMatch(TSourceFile.ReadAllText(AFile, TEncoding.ANSI), '\b' + TRegEx.Escape(Owner.Name) + '\s*\([^()]+\)\s*\.',
+  Result:= TRegEx.IsMatch(TSourceFile.ReadAllText(AFile, TSourcePage.Machine), '\b' + TRegEx.Escape(Owner.Name) + '\s*\([^()]+\)\s*\.',
     [roIgnoreCase]);
   if not Result then Exit;
   for var Ref: TReference in AStore.FindReferencesTo(Owner.Id) do
   begin
     var Path: string:= AStore.GetFilePath(Ref.FileId);
     if not TFile.Exists(Path) then Continue;
-    var Lines: TArray<string>:= TSourceFile.ReadAllText(Path, TEncoding.ANSI).Split([#10]);
+    var Lines: TArray<string>:= TSourceFile.ReadAllText(Path, TSourcePage.Machine).Split([#10]);
     if InRange(Ref.StartLine, 1, Length(Lines))
        and TRegEx.IsMatch(Lines[Ref.StartLine - 1], '\b' + TRegEx.Escape(Owner.Name) + '\s*\.\s*Create\b', [roIgnoreCase]) then Exit(False);
   end;
@@ -2606,7 +2606,7 @@ begin
         { a value such as etmStayIn is of an enumeration: a lower-case prefix, and the name does not end with the event's }
         if CharInSet(Handler[1], ['a'..'z']) and not EndsText(Copy(Prop, Length(EVENT_PREFIX) + 1, MaxInt), Handler) then Continue;
         { declared under a define that this index does not set }
-        if TRegEx.IsMatch(TSourceFile.ReadAllText(ChangeFileExt(Path, '.pas'), TEncoding.ANSI), '\bprocedure\s+' + Handler + '\b', [roIgnoreCase]) then Continue;
+        if TRegEx.IsMatch(TSourceFile.ReadAllText(ChangeFileExt(Path, '.pas'), TSourcePage.Machine), '\bprocedure\s+' + Handler + '\b', [roIgnoreCase]) then Continue;
 
         var F: TLintFinding:= Default(TLintFinding);
         F.RuleId   := 'dfm-event-handler-missing';
@@ -5719,7 +5719,7 @@ var
   { PREC28-B: the names a text .dfm reads a member of, 'DataSet = OrderModule.Orders'. }
   procedure AddDfmModules(const APath: string; ASet: TDictionary<string, Boolean>);
   begin
-    for var M: TMatch in TRegEx.Matches(TSourceFile.ReadAllText(APath, TEncoding.ANSI), '^\s*[\w.]+ = ([A-Za-z_]\w*)\.[A-Za-z_]', [roMultiLine]) do
+    for var M: TMatch in TRegEx.Matches(TSourceFile.ReadAllText(APath, TSourcePage.Machine), '^\s*[\w.]+ = ([A-Za-z_]\w*)\.[A-Za-z_]', [roMultiLine]) do
       ASet.AddOrSetValue(DFM_MODULE_KEY + LowerCase(M.Groups[1].Value), True);
   end;
 

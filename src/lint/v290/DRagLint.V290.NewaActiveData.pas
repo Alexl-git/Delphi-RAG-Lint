@@ -35,6 +35,7 @@ function CheckActiveData(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
   , DRagLint.Core.FormText
@@ -120,7 +121,7 @@ begin
   Result:= nil;
   if (ACtx.DfmPath = '') or not WantsActiveData(ACtx) then Exit;
   try
-    LModel:= TDfmModel.Parse(TEncoding.ANSI.GetString(ReadFormBytes(ACtx.DfmPath)));
+    LModel:= TDfmModel.Parse(TSourcePage.ByteText(ReadFormBytes(ACtx.DfmPath)));
   except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-12-26 NEWRULE29-A: an unreadable form file keeps the rule silent: no finding beats a false finding
     Exit;
   end;

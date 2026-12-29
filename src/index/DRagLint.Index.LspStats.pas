@@ -156,6 +156,7 @@ function LspTrendJson(const pProject: string; const pRows: TArray<TLspTrendRow>)
 implementation
 
 uses
+  DRagLint.Core.Encoding,
     DRagLint.Sql.WideBind,
     System.IOUtils
   , System.Math
@@ -266,7 +267,7 @@ begin
   Result:= nil;
   if FileExists(pPath) then
     try
-      Result:= TFile.ReadAllLines(pPath, TEncoding.ANSI);
+      Result:= TFile.ReadAllLines(pPath, TSourcePage.Machine);
     except
       on E: EInOutError do Result:= nil;
     end;

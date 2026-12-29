@@ -2264,7 +2264,7 @@ end;
 procedure LoadEnumSourceFile(const pFile: string; pDecls: TList<TOrmEnumDecl>; pHelpers: TDictionary<string, Boolean>);
 begin
   if (pFile <> '') and TFile.Exists(pFile) then
-    ParseEnumSource(TSourceFile.ReadAllText(pFile, TEncoding.ANSI), pDecls, pHelpers);
+    ParseEnumSource(TSourceFile.ReadAllText(pFile, TSourcePage.Machine), pDecls, pHelpers);
 end;
 
 function OrmEnumSourceFile(const pDirs: array of string): string;

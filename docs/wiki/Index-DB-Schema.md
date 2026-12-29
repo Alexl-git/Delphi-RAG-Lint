@@ -155,6 +155,7 @@ action. Unless noted, line/col pairs are the source span of the declaration or r
 `--target-compiler`, `--no-preprocess` of the last complete run, e.g. `ext=.dproj;platform=Win32`; a renewal repeats them),
 `external_stores` (JSON array, one object per library the calls were resolved with: `path`, `indexer_fingerprint`; a leading
 `partial` = a later run had no library and kept the older bindings; a renewal names the same library again),
+`source_pages` (2.13, JSON: the code page rule of the last complete run; empty when the project declares none),
 `out_of_closure_count`, `rebuild_in_progress`, `library_resolve_state`
 (empty when idle). `library_resolve_state` (JSON, present only for a `libraryResolve` section: `state` = `pending` when the resolve pass ran without a ready platform library, `bound` when it ran against one; absent = never opted in). See [[library-first-resolve]].
 
@@ -172,6 +173,10 @@ action. Unless noted, line/col pairs are the source span of the declaration or r
 | size | INTEGER | byte size of the source at index time (1.56 and later); NULL = not recorded |
 | deep | INTEGER | 1 = parsed with usage references (a deep scan), 0 = without them, NULL = the row is older than 2.11 (then a `read` or `member-access` reference in the file tells) |
 | form_file_id | INTEGER FK files (set null) | schema 30: for a `.pas` unit the `files.id` of the form file it pairs with (same folder and base name, the `.dfm` first, else the `.fmx`); NULL for a unit without one and for every other file. Derived, written by the resolve pass over the whole table every run |
+| code_page | INTEGER | 2.13: the code page the file was read in; 0 = ASCII only, 65001 = UTF-8, 1200 / 1201 = UTF-16; NULL = not recorded (an older index) |
+| cp_source | TEXT | 2.13: what decided the page: `bom`, `ascii`, `file-setting`, `utf8`, `directive`, `setting`, `dproj`, `cfg`, `default`; `binary` for a binary form or document |
+| cp_lossy | INTEGER | 2.13: 1 = the file has bytes that are none of its page |
+| cp_hint | INTEGER | 2.13: for `default`: the page the bytes look like; -1 = no Western text, page not known; 0 or NULL = nothing to say |
 | framework | TEXT | schema 30: `VCL` / `FMX` for a unit, NULL = no signal; derived with `form_file_id` |
 
 ### symbols

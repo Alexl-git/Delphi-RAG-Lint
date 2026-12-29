@@ -26,7 +26,10 @@ implementation
 
 procedure WriteVerbReference;
 begin
-  Writeln('  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]');
+  Writeln('  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]');
+  Writeln('                               --codepage <number|system>: the code page of the ANSI files (no BOM, no UTF-8) of this run, 1251 for');
+  Writeln('                               Cyrillic; system = the page of this PC. Without it: the setting source.codePage, DCC_CodePage of the');
+  Writeln('                               .dproj, --codepage: in the .cfg, else 1252. A run parses again only the files whose page changed.');
   Writeln('                               --library-db (v21, repeatable): consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library.');
   Writeln('                               A hit is recorded by qualified NAME on refs.external_target -- never as a call_edges row,');
   Writeln('                               because target_symbol_id is a NOT NULL FK into this db. A LOCAL answer always wins (the');
@@ -50,7 +53,7 @@ begin
   Writeln('                               its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY');
   Writeln('                               .sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read');
   Writeln('                               from by default. --deep records usage refs too, --shallow leaves them out: a folder or project walk is deep by default, --scan-libraries-win and library sections are shallow.');
-  Writeln('  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]');
+  Writeln('  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]');
   Writeln('                               [--rule-cache-warm background|wait|off]   after a project index (also each project');
   Writeln('                               section of index --all) the `lint <file>` rule cache is warmed: wait (the default)');
   Writeln('                               in this run; background = in a DETACHED process, so the run returns at once (the');
@@ -491,7 +494,7 @@ begin
   Writeln('       --format json   the same as --json.');
   Writeln('  drag-lint document --describe-in-remarks <bundle> --qname <Foo.TBar.Baz> [--apply|--no-backup] [--db PATH]   copy a described chart''s labelled AI text into the symbol''s DocInsight block as an <ai-description> element (one "AI-written (model, date, facts sha):" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).');
   Writeln('  drag-lint explain <rule-id> [--json|--format json] [--rules-dir <dir>]   (what one lint rule means, why it matters, bad / good example, default, fixable, and how to suppress it; an unknown id lists the nearest ids and exits 2)');
-  Writeln('  drag-lint info [--json] [--db <file.sqlite>]...      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)');
+  Writeln('  drag-lint info [--json] [--db <file.sqlite>]... [--code-pages]      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line; code-pages= counts the files of an index that are neither ASCII nor UTF-8, --code-pages lists them with their page and what decided it)');
   Writeln('                               each --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict');
   Writeln('                               (current | files-changed | resolve-owed | library-resolve-owed | reparse-owed | incomplete | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.');
   Writeln('                               incomplete (2.6): an index run over it was stopped, crashed or was killed; the text form adds an INCOMPLETE line (start, files done of how many), --json incomplete + incomplete_reason. The same index command, run to its end, clears it. An index built before 2.6 carries no such mark and is never reported.');
@@ -1473,7 +1476,10 @@ begin
   Result := True;
   if pVerb = 'index' then
   begin
-    Writeln('  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]');
+    Writeln('  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]');
+    Writeln('                               --codepage <number|system>: the code page of the ANSI files (no BOM, no UTF-8) of this run, 1251 for');
+    Writeln('                               Cyrillic; system = the page of this PC. Without it: the setting source.codePage, DCC_CodePage of the');
+    Writeln('                               .dproj, --codepage: in the .cfg, else 1252. A run parses again only the files whose page changed.');
     Writeln('                               --library-db (v21, repeatable): consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library.');
     Writeln('                               A hit is recorded by qualified NAME on refs.external_target -- never as a call_edges row,');
     Writeln('                               because target_symbol_id is a NOT NULL FK into this db. A LOCAL answer always wins (the');
@@ -1497,7 +1503,7 @@ begin
     Writeln('                               its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY');
     Writeln('                               .sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read');
     Writeln('                               from by default. --deep records usage refs too, --shallow leaves them out: a folder or project walk is deep by default, --scan-libraries-win and library sections are shallow.');
-    Writeln('  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]');
+    Writeln('  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]');
     Writeln('                               [--rule-cache-warm background|wait|off]   after a project index (also each project');
     Writeln('                               section of index --all) the `lint <file>` rule cache is warmed: wait (the default)');
     Writeln('                               in this run; background = in a DETACHED process, so the run returns at once (the');
@@ -2275,7 +2281,7 @@ begin
   end;
   if pVerb = 'info' then
   begin
-    Writeln('  drag-lint info [--json] [--db <file.sqlite>]...      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)');
+    Writeln('  drag-lint info [--json] [--db <file.sqlite>]... [--code-pages]      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line; code-pages= counts the files of an index that are neither ASCII nor UTF-8, --code-pages lists them with their page and what decided it)');
     Writeln('                               each --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict');
     Writeln('                               (current | files-changed | resolve-owed | library-resolve-owed | reparse-owed | incomplete | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.');
     Writeln('                               incomplete (2.6): an index run over it was stopped, crashed or was killed; the text form adds an INCOMPLETE line (start, files done of how many), --json incomplete + incomplete_reason. The same index command, run to its end, clears it. An index built before 2.6 carries no such mark and is never reported.');
@@ -3764,13 +3770,13 @@ begin
     Result := ['--db', '--watch', '--interval', '--library-db', '--wait-library', '--require-library',
       '--stall-exit-min', '--target-compiler', '--max-file-kb', '--no-use-ignore', '--no-sql-ms', '--deep',
       '--shallow', '--exclude', '--exclude-under', '--include-only', '--force32', '--size-guard-mb',
-      '--jobs', '--no-preprocess', '--scan-libraries-win', '--scan-libraries-all', '--json', '--resolve-only',
-      '--project', '--build-config', '--dir', '--all', '--only', '--config',
-      '--platform', '--recompile', '--rebuild', '--force-reparse', '--dry-run', '--rule-cache-warm',
-      '--workers', '--use-ignore', '--prune', '--no-prune', '--fresh', '--fresh-into',
-      '--sequential', '--no-keep', '--progress-sec'];
+      '--codepage', '--jobs', '--no-preprocess', '--scan-libraries-win', '--scan-libraries-all', '--json',
+      '--resolve-only', '--project', '--build-config', '--dir', '--all', '--only',
+      '--config', '--platform', '--recompile', '--rebuild', '--force-reparse', '--dry-run',
+      '--rule-cache-warm', '--workers', '--use-ignore', '--prune', '--no-prune', '--fresh',
+      '--fresh-into', '--sequential', '--no-keep', '--progress-sec'];
   if pName = 'info' then
-    Result := ['--json', '--db', '--format'];
+    Result := ['--json', '--db', '--code-pages', '--format'];
   if pName = 'init' then
     Result := ['--project', '--dry-run', '--home-dir', '--appdata-dir'];
   if pName = 'lazy-init' then

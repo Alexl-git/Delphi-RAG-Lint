@@ -410,7 +410,7 @@ function RawBytes(const AFile: string; const ASrc: TBytes): TBytes;
 begin
   Result:= ASrc;
   try
-    if FileExists(AFile) then Result:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFile));
+    if FileExists(AFile) then Result:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFile), AFile);
   except
     on Exception do Result:= ASrc;
   end;

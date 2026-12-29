@@ -25,6 +25,7 @@ uses
 /// and splits them with DfmNavTextLines.</summary>
 /// <param name="ARaw">The file bytes as read from disk; a binary .dfm is the
 /// caller's business (this does not test for one).</param>
+/// <param name="APath">The form file, which decides the code page of the bytes; empty for bytes that are UTF-8 already.</param>
 /// <returns>The lines.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -37,7 +38,7 @@ uses
 /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function DfmNavLinesFromBytes(const ARaw: TBytes): TArray<string>;
+function DfmNavLinesFromBytes(const ARaw: TBytes; const APath: string = ''): TArray<string>;
 
 /// <summary>Scans the lines of a text .dfm into navigation-tree rows.</summary>
 /// <param name="ALines">The .dfm lines (DfmNavTextLines / DfmNavLinesFromBytes).</param>
@@ -168,9 +169,9 @@ begin
   end;
 end;
 
-function DfmNavLinesFromBytes(const ARaw: TBytes): TArray<string>;
+function DfmNavLinesFromBytes(const ARaw: TBytes; const APath: string = ''): TArray<string>;
 begin
-  Result:= DfmNavTextLines(TEncoding.UTF8.GetString(EnsureUtf8Bytes(ARaw)));
+  Result:= DfmNavTextLines(TEncoding.UTF8.GetString(EnsureUtf8Bytes(ARaw, APath)));
 end;
 
 /// Reads one property value starting at ARaw (the text after '='), consuming

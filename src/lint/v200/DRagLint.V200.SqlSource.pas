@@ -543,7 +543,7 @@ begin
   Result:= nil;
   var Bytes: TBytes:= ReadFormBytes(ADfm);
   if (Length(Bytes) = 0) or (Bytes[0] = BINARY_DFM_BYTE) or (Bytes[0] = Ord('T')) then Exit;
-  var Rows: TArray<TDfmPropertyRow>:= ExtractDfmPropertyRowsFromBytes(EnsureUtf8Bytes(Bytes));
+  var Rows: TArray<TDfmPropertyRow>:= ExtractDfmPropertyRowsFromBytes(EnsureUtf8Bytes(Bytes, ADfm));
   for var I: Integer:= 0 to High(Rows) do
     if Rows[I].Depth = 0 then
     begin

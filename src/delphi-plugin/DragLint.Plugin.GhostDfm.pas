@@ -107,6 +107,7 @@ function GhostDfmEnabled: Boolean;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Classes,
   System.IOUtils;
 
@@ -176,7 +177,7 @@ begin
       Inc(FFormFailures);
       Exit;
     end;
-    Dfm.Content:= TEncoding.ANSI.GetBytes(Text);
+    Dfm.Content:= TSourcePage.Machine.GetBytes(Text);
     Dfm.Synthetic:= False;
     NeedPas:= IndexOf(Pas.RealPath) < 0;
     if NeedPas then
@@ -283,7 +284,7 @@ begin
         Txt.Position:= 0;
         Txt.ReadBuffer(B[0], Txt.Size);
       end;
-      Result:= TEncoding.ANSI.GetString(B);
+      Result:= TSourcePage.ByteText(B);
     except
       on Exception do Result:= '';  { a stream that does not convert degrades to .pas-only }
     end;

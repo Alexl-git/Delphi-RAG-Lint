@@ -1679,7 +1679,7 @@ begin
       VIn.Free;
     end;
   end;
-  VRaw := EnsureUtf8Bytes(VRaw);
+  VRaw := EnsureUtf8Bytes(VRaw, pFile);
   VParser := TDFMParser.Create;
   try
     Result := ExtractDfmPropertyRows(pFile, TEncoding.UTF8.GetString(VRaw), VParser.Parse(VRaw, pFile).DfmObjects);

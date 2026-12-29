@@ -7,6 +7,7 @@ uses
   DRagLint.Core.NameRegEx in '..\..\src\core\DRagLint.Core.NameRegEx.pas',
   DRagLint.Core.JsonFile in '..\..\src\core\DRagLint.Core.JsonFile.pas',
   System.SysUtils, System.IOUtils,
+  DRagLint.Core.SourcePages in '..\..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.Core.Model in '..\..\src\core\DRagLint.Core.Model.pas',

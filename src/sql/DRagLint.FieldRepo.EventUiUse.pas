@@ -172,7 +172,7 @@ begin
   FWords := TDictionary<string, Boolean>.Create;
   if not TFile.Exists(pFileName) then
     Exit;
-  VBytes := EnsureUtf8Bytes(TSourceFile.ReadAllBytes(pFileName));
+  VBytes := EnsureUtf8Bytes(TSourceFile.ReadAllBytes(pFileName), pFileName);
   for VMatch in TRegEx.Matches(ScanPascal(TEncoding.UTF8.GetString(VBytes)).Code, PAT_WORD) do
     FWords.AddOrSetValue(UpperCase(VMatch.Value), True);
   VTree := ParseDelphiUtf8(VBytes, pFileName);
@@ -228,7 +228,7 @@ begin
   finally
     VUnit.Free;
   end;
-  VCode := ScanPascal(TEncoding.UTF8.GetString(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(VPas)))).Code;
+  VCode := ScanPascal(TEncoding.UTF8.GetString(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(VPas), VPas))).Code;
   VMatch := TRegEx.Match(VCode, Format(PAT_ANCESTOR, [FFormClass]), [roIgnoreCase]);
   if VMatch.Success then
     FIsInherited := FIsInherited or not MatchText(VMatch.Groups[1].Value.Substring(VMatch.Groups[1].Value.LastIndexOf('.') + 1), PLAIN_ANCESTORS);

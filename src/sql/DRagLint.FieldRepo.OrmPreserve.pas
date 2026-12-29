@@ -446,7 +446,7 @@ end;
 
 function ReadUnit(const pFile: string): string;
 begin
-  Result := TSourceFile.ReadAllText(pFile, TEncoding.ANSI);
+  Result := TSourceFile.ReadAllText(pFile, TSourcePage.Machine);
 end;
 
 function PreserveInputsFromPaths(const pBefore, pAfter: string): TArray<TOrmPreserveInput>;

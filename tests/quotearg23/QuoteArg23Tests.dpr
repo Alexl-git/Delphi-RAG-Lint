@@ -5,6 +5,7 @@ program QuoteArg23Tests;
 uses
   System.SysUtils,
   Winapi.Windows,
+  DRagLint.Core.SourcePages in '..\..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.Charts.DocInsight in '..\..\src\charts\DRagLint.Charts.DocInsight.pas',
