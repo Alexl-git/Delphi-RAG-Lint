@@ -27,6 +27,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **A library routine called without brackets counts like the same call with brackets** in `side-effect-in-short-circuit`, `query-name-with-effect`, `property-getter-with-effect` and `heavy-initialization`. Library functions known to write nothing no longer cause a finding there.
 - **`lint` and `lint-all` name their settings file** (`lint: settings: <file>`, on stderr) and say when it stands in a folder above the project. Where they look has not changed.
 
+### Editors (VS Code, Zed and others)
+- **Findings follow each save** in editors that keep to the protocol, such as Zed. The language server asked for the message in a form they ignore.
+- **VS Code: "Fix with drag-lint" applies a repair, or says that there is none.** It never writes a review mark any more. Extension 1.6.21.
+- Go to definition (F12) on a local name leads to its own declaration, also for an inline variable. Before, it could list thousands of places.
+- Completion shows the names of the own scope, class, unit and project before those of the library.
+- The symbol search of the editor finds parts of names.
+
 ### RAD Studio
 - Chart viewer: a click in a page that is not yet reported as loaded waits for it. Before, it opened the .dfm as text or did nothing.
 
