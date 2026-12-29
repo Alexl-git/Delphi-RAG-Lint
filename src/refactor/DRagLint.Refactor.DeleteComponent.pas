@@ -29,6 +29,7 @@ uses
   System.RegularExpressions,
   FireDAC.Comp.Client,
   FireDAC.Stan.Param,
+  DRagLint.Core.DelphiName,
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.Sql.WideBind,
@@ -125,7 +126,7 @@ end;
 { '' or the first form file, other than its own, that needs the component. pRoot = name of the form, for `Partner = MainForm.Name` elsewhere. }
 function NeededElsewhere(const pStore: ISymbolStore; const pFormFile, pClass, pRoot, pName: string): string;
 begin
-  var Roots:= TRegEx.Escape(pRoot);
+  var Roots: TArray<string>:= [pRoot];
   for var Related in PathsOf(pStore, RELATED_SQL, pClass) do
     if IsForm(Related) and not SameText(Related, pFormFile) and TFile.Exists(Related) then
     begin
@@ -134,12 +135,12 @@ begin
         Result:= RelatedNeeds(Form, Related, pName);
         if Result <> '' then
           Exit;
-        Roots:= Roots + '|' + TRegEx.Escape(Form.Objects[0].Name);
+        Roots:= Roots + [Form.Objects[0].Name];
       finally
         Form.Free;
       end;
     end;
-  var Link:= TRegEx.Create('\b(' + Roots + ')\.' + TRegEx.Escape(pName) + '\b', [roIgnoreCase]);
+  var Link:= TNameRegEx.Create('\b(' + string.Join('|', Roots) + ')\.' + pName + '\b', [roIgnoreCase]);
   for var Other in PathsOf(pStore, FORMS_SQL, '') do
     if not SameText(Other, pFormFile) and TFile.Exists(Other) then
     begin
