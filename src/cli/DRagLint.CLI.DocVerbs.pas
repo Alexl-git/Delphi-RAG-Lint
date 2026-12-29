@@ -1781,9 +1781,10 @@ begin
       { a new unit whose messages the ANSI page cannot hold is UTF-8 with a BOM: the compiler reads it }
       if Created then
       begin
-        var AsAnsi: Boolean:= TUnfitText.Reason(Plan.NewText, TSourcePage.Machine) = '';
+        var Page: TEncoding:= TSourcePage.OfFile(UnitPath, nil, spfEdit).Encoding; { the page of the project }
+        var AsAnsi: Boolean:= TUnfitText.Reason(Plan.NewText, Page) = '';
         UnitFmt:= Default(TTextFileFormat);
-        UnitFmt.Encoding:= if AsAnsi then TSourcePage.Machine else TEncoding.UTF8;
+        UnitFmt.Encoding:= if AsAnsi then Page else TEncoding.UTF8;
         UnitFmt.Preamble:= if AsAnsi then nil else TEncoding.UTF8.GetPreamble;
       end;
       TFile.WriteAllBytes(UnitPath, UnitFmt.Encode(Plan.NewText, UnitPath));

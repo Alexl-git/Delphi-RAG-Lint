@@ -55,20 +55,8 @@ begin
 end;
 
 const
-  { the last 7-bit character: the diff below works on 7-bit text only }
-  MAX_ASCII = 127;
   { the prefix a renamed shadowing local gets (Delphi's own convention for locals) }
   LOCAL_PREFIX = 'L';
-
-{ True when every character of S is 7-bit }
-function IsAscii(const S: string): Boolean;
-var
-  C: Char;
-begin
-  for C in S do
-    if Ord(C) > MAX_ASCII then Exit(False);
-  Result:= True;
-end;
 
 { the deepest named node of ARoot holding the 0-based point (ARow, ACol) }
 function NodeAtPoint(const ARoot: TTSNode; ARow, ACol: Integer): TTSNode;
@@ -116,7 +104,7 @@ end;
 
 { ONE tekReplaceLines edit that turns ALines into the text of ANewBytes: the
   changed run of lines between the common head and the common tail. nil when
-  either side is not 7-bit or nothing differs. }
+  nothing differs. ALines and the new bytes are read in the page of the file (2.14). }
 function DiffEdit(const APath: string; ALines: TStringList; const ANewBytes: TBytes): TArray<TTextEdit>;
 var
   NewL      : TStringList;
@@ -128,8 +116,7 @@ begin
   Result:= nil;
   NewL:= TStringList.Create;
   try
-    NewL.Text:= TSourcePage.ByteText(ANewBytes);
-    if not IsAscii(NewL.Text) or not IsAscii(ALines.Text) then Exit;
+    NewL.Text:= TSourceFile.DecodeText(ANewBytes, APath);
     F:= 0;
     while (F < ALines.Count) and (F < NewL.Count) and (ALines[F] = NewL[F]) do Inc(F);
     OE:= ALines.Count - 1;

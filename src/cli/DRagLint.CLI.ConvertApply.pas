@@ -370,21 +370,33 @@ begin
 end;
 
 { 2.12: why the file of AEntry cannot be read in the code page it names, or in none; '' when it can. An ANSI file does not say its code page: read in
-  that of this PC, a file from another one is stored with wrong letters for good. A page of more bytes a letter would move the columns of the plan. }
+  that of this PC, a file from another one is stored with wrong letters for good. A page of more bytes a letter would move the columns of the plan,
+  unless the plan reads the file in it too. 2.14: a page the project declares needs no naming, and no other one may be named. }
 function RaisePageError(const AEntry, APath: string): string;
 const
   NO_PAGE = 'raise-encoding: %s holds letters outside ASCII and does not say in which code page -- name it: "%0:s=%s:<code page>" (this PC uses %d)';
   BAD_PAGE = 'raise-encoding: "%s" for %s: the code page must be a number this PC knows, with one byte a letter';
+  OTHER_PAGE = 'raise-encoding: %s is declared in code page %d (%s), not in %d -- change one of the two';
+  LOST_BYTE = 'raise-encoding: the byte $%.2x in line %d of %s is no letter of code page %d -- nothing written';
 var
   Text: string;
 begin
   Result:= '';
   var Page: Integer:= RaiseEntryPage(AEntry);
-  if (Page > 0) and not TSourcePage.Shared(Page).IsSingleByte and (Page <> TSourcePage.Machine.CodePage) then Page:= -1;
+  var Bytes: TBytes:= if TFile.Exists(APath) then TSourceFile.ReadAllBytes(APath) else nil;
+  var Known: TSourcePage:= TSourcePage.OfFile(APath, Bytes, spfEdit);
+  if (Page > 0) and not TSourcePage.Shared(Page).IsSingleByte and (Page <> Known.TextPage) then Page:= -1;
   if Page < 0 then Exit(Format(BAD_PAGE, [RaiseEntryLevel(AEntry), APath]));
-  if (Page > 0) or not TFile.Exists(APath) then Exit;
-  var Bytes: TBytes:= TSourceFile.ReadAllBytes(APath);
-  if IsBinaryDfmFile(Bytes) or not TTextFileFormat.Decode(Bytes, Text, APath).IsAnsi then Exit;
+  if (Bytes = nil) or IsBinaryDfmFile(Bytes) or not TTextFileFormat.Decode(Bytes, Text, APath).IsAnsi then Exit;
+  if (Page > 0) and Known.Origin.IsDeclared and (Page <> Known.CodePage) then
+    Exit(Format(OTHER_PAGE, [APath, Known.CodePage, Known.Origin.Place, Page]));
+  if (Page > 0) or Known.Origin.IsDeclared then
+  begin
+    if Page > 0 then Known.TextPage:= Page;
+    var Lost: Integer:= Known.FirstLost(Bytes);
+    if Lost >= 0 then Exit(Format(LOST_BYTE, [Bytes[Min(Lost, High(Bytes))], TSourcePage.LineOfByte(Bytes, Lost), APath, Known.TextPage]));
+    Exit;
+  end;
   for var Ch: Char in Text do
     if Ord(Ch) >= FIRST_NOT_ASCII then Exit(Format(NO_PAGE, [APath, ENC_RAISE_LEVEL, TSourcePage.Machine.CodePage]));
 end;
@@ -423,7 +435,7 @@ begin
   Result:= False;
 end;
 
-{ 2.12: the plan reads an ANSI file in the code page of this PC. When --raise-encoding names another page and an edit carries a letter outside ASCII
+{ 2.12: the plan reads an ANSI file in its declared code page, else in that of this PC. When --raise-encoding names another page and an edit carries a letter outside ASCII
   that the file holds too (a caption of a block written again), nobody can tell whether it came from the file, where it is a wrong letter, or from the
   rules: the reason to refuse, or ''. }
 function RaisedLetterReason(const AEntries: TArray<string>; const APath: string; const ABytes: TBytes; const AEdits: TArray<TTextEdit>): string;
@@ -435,13 +447,14 @@ begin
   begin
     if not SameFilePath(RaiseEntryPath(Entry), APath) then Continue;
     var Page: Integer:= RaiseEntryPage(Entry);
-    if (Page = 0) or (Page = TSourcePage.Machine.CodePage) or not TTextFileFormat.Decode(ABytes, OldText, APath).IsAnsi then Continue;
+    var PlanPage: Integer:= TSourcePage.OfFile(APath, ABytes, spfEdit).TextPage;
+    if (Page = 0) or (Page = PlanPage) or not TTextFileFormat.Decode(ABytes, OldText, APath).IsAnsi then Continue;
     for var E: TTextEdit in AEdits do
       if SameText(E.FilePath, APath) then
         for var Ch: Char in E.Text do
           if (Ord(Ch) >= FIRST_NOT_ASCII) and OldText.Contains(Ch) then
-            Exit(Format('encoding: a change of %s carries letters of the file outside ASCII, and the file is in code page %d, this PC in %d -- save the file as UTF-8 first, then convert',
-              [APath, Page, TSourcePage.Machine.CodePage]));
+            Exit(Format('encoding: a change of %s carries letters of the file outside ASCII, and the file is in code page %d, this PC in %d -- name the page first (drag-lint settings set source.codePage %1:d), then convert',
+              [APath, Page, PlanPage]));
   end;
 end;
 

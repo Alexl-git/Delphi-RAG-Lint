@@ -7924,7 +7924,9 @@ begin
         when the client asks for that kind (context.only) -- it spawns a child
         lint, which a light-bulb request must not pay for. }
       var FromOverlay: Boolean;
-      var BufText: string:= TSourcePage.ByteText(TLiveDocuments.ReadBytes(Path, FromOverlay));
+      var BufBytes: TBytes:= TLiveDocuments.ReadBytes(Path, FromOverlay);
+      { the text of an open editor is UTF-8, a file on disk has its own page }
+      var BufText: string:= if FromOverlay then TEncoding.UTF8.GetString(BufBytes) else TSourceFile.DecodeText(BufBytes, Path);
       var FileUri: string:= FileToUri(Path);
       var RmQuick: TJSONArray:= TUsesOnSave.RemoveUnusedQuickfixes(Path, FileUri, BufText, Diags, StartLine, EndLine);
       try

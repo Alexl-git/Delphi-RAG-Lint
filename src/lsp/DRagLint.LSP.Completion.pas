@@ -1729,8 +1729,7 @@ begin
   { Load the file to get the actual line text for marker insertion. }
   Lines:= TStringList.Create;
   try
-    { Treat the file as strict 7-bit ASCII (Delphi convention). }
-    Lines.Text:= TSourceFile.ReadAllText(AFile, TSourcePage.Machine);
+    TSourceFile.LoadLines(Lines, AFile); { in the page of the file: a column of the answer counts its letters }
 
     { Process each diagnostic in the range to create code actions. }
     for var Item in ADiagnostics do

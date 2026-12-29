@@ -1743,10 +1743,10 @@ begin
   end;
 end;
 
-{ the source encoding ReadText found for pPath; ANSI for a file it did not read }
+{ the source encoding ReadText found for pPath; that of a new file of the project for one it did not read }
 function THubSurfacePlanner.EncodingOf(const pPath: string): TEncoding;
 begin
-  if not FEncodings.TryGetValue(pPath, Result) then Result:= TSourcePage.Machine;
+  if not FEncodings.TryGetValue(pPath, Result) then Result:= TSourcePage.OfFile(pPath, nil, spfEdit).Encoding;
 end;
 
 { --- rendering -------------------------------------------------------------------------------- }

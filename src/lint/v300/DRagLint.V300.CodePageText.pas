@@ -132,7 +132,7 @@ begin
   LFinding.EndLine:= LFirst.Line;
   LFinding.StartCol:= LFirst.Start - LFirst.LineStart + 1;
   LFinding.EndCol:= LFirst.Stop - LFirst.LineStart + 1;
-  var LText: string:= TSourcePage.ByteText(ABytes, LFirst.Start, LFirst.Stop - LFirst.Start);
+  var LText: string:= TSourcePage.OfFile(AFile, ABytes, spfEdit).Encoding.GetString(ABytes, LFirst.Start, LFirst.Stop - LFirst.Start);
   if LText.Length > SHOWN_CHARS then LText:= LText.Substring(0, SHOWN_CHARS) + CUT_MARK;
   LFinding.Message:= Format(MSG, [LText, Length(LLiterals)]);
   Result:= [LFinding];

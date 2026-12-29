@@ -832,6 +832,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Refactor.TextEdit, { TTextFileFormat }
   System.IOUtils, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName, System.Math, System.TypInfo,
   System.Generics.Defaults, System.Diagnostics,
   DRagLint.Convert.UnitRules, DRagLint.Report.CycleEdge,  // dl:unit DRagLint.Report.CycleEdge accepted -- 150 CY1 INT-E1b: the planner reads the edge scanner's unit-qualifier constant, one definition for both
@@ -1588,12 +1589,16 @@ function EncodeSource(const pText: string; pEncoding: TEncoding; const pPath: st
 const
   CUnreadable = #$FFFD; // what stands for bytes that are not valid in the encoding: the file's own are lost
 begin
-  { 2.13: a file whose declared code page is not the one used here is left alone }
-  var Foreign: string:= if TFile.Exists(pPath) then TSourcePage.WriteRefusal(pPath, TSourceFile.ReadAllBytes(pPath)) else '';
-  if (Foreign = '') and (pEncoding.CodePage = TSourcePage.Machine.CodePage) then Foreign:= TSourcePage.NewTextRefusal(pPath, pText);
-  if Foreign <> '' then raise ETextNotWritten.Create(pPath + ': ' + Foreign);
-  var Why: string:= if pText.Contains(CUnreadable) then 'the file holds a character that is not valid in its encoding and would be lost'
-    else TUnfitText.Reason(pText, pEncoding);
+  var Old: TBytes:= if TFile.Exists(pPath) then TSourceFile.ReadAllBytes(pPath) else nil;
+  var Why: string:= TSourceWrite.Refusal(pPath, Old, pText, pEncoding);
+  if (Why = '') and pText.Contains(CUnreadable) then
+    Why:= Format('the file holds a character that is not valid in its encoding and would be lost (line %d)',
+      [1 + pText.Substring(0, pText.IndexOf(CUnreadable)).CountChar(#10)]);
+  if (Why = '') and (Old <> nil) then
+  begin { 2.14: bytes that do not come back, two spellings of one letter for example }
+    var OldText: string;
+    Why:= TTextFileFormat.Decode(Old, OldText, pPath).LossText;
+  end;
   if Why <> '' then raise ETextNotWritten.Create(pPath + ': not written: ' + Why);
   Result:= pEncoding.GetPreamble + pEncoding.GetBytes(pText);
 end;
