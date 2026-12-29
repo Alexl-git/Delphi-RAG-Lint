@@ -112,7 +112,7 @@ const
 begin
   var Counts: TByteCounts:= Default(TByteCounts);
   var Start: Integer:= -1;
-  for var I: Integer:= 0 to High(pBytes) + 1 do { one more: the end closes the last word }
+  for var I: Integer:= 0 to High(pBytes) + 1 do  // dl:ok loop-off-by-one@07b8 -- REVIEWED 2026-12-29 CODEPAGE313: one more, the end closes the last word; no byte is read there
   begin
     var InRun: Boolean:= (I < Length(pBytes)) and (pBytes[I] >= FIRST_HIGH);
     if InRun and (Start < 0) then Start:= I;

@@ -1025,7 +1025,7 @@ end;
 class function TSourceFile.ReadAllText(const pPath: string): string;
 begin
   var Read: string;
-  Attempt(pPath, procedure begin Read:= DecodeText(TFile.ReadAllBytes(pPath), pPath); end);  // the path is a source file the project index recorded, read only
+  Attempt(pPath, procedure begin Read:= DecodeText(TFile.ReadAllBytes(pPath), pPath); end);  // the path is a source file the project index recorded, read only  // dl:ok taint-path-traversal@adc4 -- REVIEWED 2026-12-29 CODEPAGE313: the reader of every file; which files a run may read is decided by its callers
   Result:= Read;
 end;
 
