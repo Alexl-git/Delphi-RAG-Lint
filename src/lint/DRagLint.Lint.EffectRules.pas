@@ -902,7 +902,7 @@ end;
 
 function HasCompleteBoolEval(const ARaw: TBytes): Boolean;
 begin
-  var S: string:= UpperCase(TEncoding.ANSI.GetString(ARaw));
+  var S: string:= UpperCase(TSourcePage.ByteText(ARaw));
   Result:= ContainsStr(S, '{$B+') or ContainsStr(S, '{$BOOLEVAL ON');
 end;
 

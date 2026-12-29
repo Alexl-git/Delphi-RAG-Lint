@@ -229,7 +229,7 @@ begin
   if AGetter.Symbol.ImplStartLine <= 0 then Exit;
   var LPath: string:= U.Ctx.Store.GetFilePath(AGetter.Symbol.FileId);
   if not TFile.Exists(LPath) then Exit;
-  var LLines: TArray<string>:= TSourceFile.ReadAllLines(LPath, TEncoding.ANSI);
+  var LLines: TArray<string>:= TSourceFile.ReadAllLines(LPath, TSourcePage.Machine);
   if AGetter.Symbol.ImplEndLine > Length(LLines) then Exit;
   var LBody: string:= string.Join(sLineBreak, Copy(LLines, AGetter.Symbol.ImplStartLine - 1, AGetter.Symbol.ImplEndLine - AGetter.Symbol.ImplStartLine + 1));
   for var LField: string in AGetter.Writes do

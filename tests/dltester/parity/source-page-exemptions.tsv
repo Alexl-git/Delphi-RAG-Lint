@@ -1,0 +1,45 @@
+# Where a unit under src\ names a code page by itself, or decodes bytes without their file, and why that is right.
+# Read by DLTester area v313codepage (OneDecider). kind<TAB>path below src\<TAB>number of places<TAB>reason. 7-bit ASCII, CRLF.
+# kind = page (TEncoding.ANSI / Default / GetEncoding, TMBCSEncoding, GetACP, CP_ACP, 1252) | nofile (a decoder called without the file).
+# A source file of a project belongs to TSourcePage in DRagLint.Core.Encoding and never in this list.
+page	core\DRagLint.Core.Encoding.pas	7	the decider itself, the list of pages it accepts, and the lenient UTF-8 of a file with a stray byte
+page	core\DRagLint.Core.OutputEncoding.pas	1	the output of a program, lenient UTF-8
+page	cli\DRagLint.CLI.Bookmarks.pas	2	28591 maps every byte to one character and back: the file is cut and joined byte for byte, no letter is read
+page	sql\DRagLint.FieldRepo.DfmReadCalc.pas	1	28591 as above: one character a byte, the offsets are those of the bytes
+page	cli\DRagLint.CLI.CycleFix.pas	5	logs and answers of programs this one started
+page	refactor\DRagLint.Refactor.CompileGate.pas	1	the log of the compiler
+page	query\DRagLint.Query.Vcs.pas	1	the output of hg
+page	report\DRagLint.Report.MapFile.pas	1	a .map file of the linker
+page	report\DRagLint.Report.FontFile.pas	1	the name table of a font file
+page	report\DRagLint.Graph.DocLinks.pas	1	a PDF file
+page	site\DRagLint.Site.GuideLinks.pas	1	Markdown pages of the web site
+page	explorer\DRagLint.Explorer.Readme.pas	2	a README, no source of a project
+page	sql\DRagLint.FieldRepo.CsvMemTable.pas	1	a CSV file with data
+page	lint\v152\DRagLint.V152.DEFAULTS.pas	1	a list of exceptions the user keeps, settings
+page	lint\v169\DRagLint.V169.Sonar4.pas	1	configuration files beside the sources (.ini, .config, .xml)
+page	lint\v210\DRagLint.V210.SecretFiles.pas	1	configuration files beside the sources
+page	delphi-plugin\DragLint.Plugin.Editor.pas	3	two .bat files it writes for cmd.exe and a CSV of the engine
+page	tools\convrules-editor\ConvRules.ConvertEncoding.pas	1	names the page of the PC to the user, who chooses it (stage S4)
+page	tools\convrules-editor\ConvRules.ConvertRun.pas	1	names the page of the PC to the user, who chooses it (stage S4)
+page	tools\convrules-editor\ConvRules.Engine.pas	2	the page of a rules file given to the engine, and the output of an engine older than 1.36 (stage S4)
+page	tools\convrules-editor\ConvRules.OutputEncoding.pas	1	the output of an engine older than 1.36
+page	tools\convrules-editor\ConvRules.TextEncoding.pas	4	the levels of a rules file, chosen by the user (stage S4)
+page	tools\featuregen\FeatureGen.DocsCheck.pas	1	documents of this repository, ASCII
+page	tools\featuregen\FeatureGen.Output.pas	2	documents of this repository, compared only
+nofile	core\DRagLint.Core.Encoding.pas	2	settings files and lists of the user (ReadSettings, ReadUserText)
+nofile	charts\DRagLint.Charts.Process.pas	2	the output of a program
+nofile	delphi-plugin\DragLint.Plugin.AiDescribeIde.pas	2	the output of the engine
+nofile	delphi-plugin\DragLint.Plugin.LspClient.Transport.pas	1	a message of the language server
+nofile	delphi-plugin\DragLint.Plugin.LspStderr.pas	1	a message of the language server
+nofile	delphi-plugin\DragLint.Plugin.OpenSourceServer.pas	1	a request of another copy of the IDE
+nofile	delphi-plugin\DragLint.Plugin.ProcRun.pas	3	the output of the engine
+nofile	index\DRagLint.Index.Closure.pas	2	text that was decoded already and is UTF-8 here
+nofile	index\DRagLint.Index.IgnoreFiles.pas	1	an ignore file, settings
+nofile	lint\DRagLint.Lint.ScanPool.pas	1	the output of this program
+nofile	lint\v290\DRagLint.V290.UsesReach.pas	1	text that was decoded already and is UTF-8 here
+nofile	mcp\DRagLint.MCP.ClientConfig.pas	1	the settings file of an AI client
+nofile	parser\DRagLint.Parser.DFM.pas	1	every caller hands over UTF-8 already
+nofile	refactor\DRagLint.Format.Method.pas	1	stage S2: the formatter request has the file, the answer reader not yet
+nofile	refactor\DRagLint.Refactor.DfmValueEdit.pas	2	stage S3: strings of a binary form
+nofile	refactor\DRagLint.Refactor.DmSplitApply.pas	1	asks only whether the mark is one of UTF-16
+nofile	core\DRagLint.Core.Indexer.pas	2	the text of an include as its host saw it, UTF-8 already

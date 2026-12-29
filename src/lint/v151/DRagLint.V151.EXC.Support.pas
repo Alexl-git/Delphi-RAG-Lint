@@ -1836,7 +1836,7 @@ function TExcRun.UnitText(const AStore: ISymbolStore; AFileId: Int64): string;
 begin
   var Path: string:= AStore.GetFilePath(AFileId);
   if FTexts.TryGetValue(Path, Result) then Exit;
-  Result:= if TFile.Exists(Path) then TSourceFile.ReadAllText(Path, TEncoding.ANSI) else '';
+  Result:= if TFile.Exists(Path) then TSourceFile.ReadAllText(Path, TSourcePage.Machine) else '';
   FTexts.Add(Path, Result);
 end;
 

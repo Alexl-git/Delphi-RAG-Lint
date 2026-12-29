@@ -3642,7 +3642,7 @@ begin
   // that the editor's buffer does not carry.
   var FromOverlay: Boolean;
   Source:= TLiveDocuments.ReadBytes(APath, FromOverlay);
-  if not FromOverlay then Source:= EnsureUtf8Bytes(Source);
+  if not FromOverlay then Source:= EnsureUtf8Bytes(Source, APath);
   { 1.52 COLS: ACol is a CHARACTER (UTF-16) column -- the client's and the index's unit; the tree counts bytes. }
   var Col: Integer:= ByteCol0Of(Source, ALine, ACol);
   // C15: the C9 preprocessed parse (inactive IFDEF branches blanked, length-preserving, so
@@ -3814,7 +3814,7 @@ begin
   if not TLiveDocuments.Readable(APath) then Exit;
   var FromOverlay: Boolean;
   var Source: TBytes:= TLiveDocuments.ReadBytes(APath, FromOverlay);
-  if not FromOverlay then Source:= EnsureUtf8Bytes(Source);
+  if not FromOverlay then Source:= EnsureUtf8Bytes(Source, APath);
   var Tree: TTSTree:= IdentTreeFor(Source, APath);
   if (Tree = nil) or not TLocalScope.DeclarationAt(Tree.RootNode, Source, ALine0, ByteCol0Of(Source, ALine0, ACol0), Decl) then Exit;
   var Range: TJSONObject:= TJSONObject.Create;
@@ -7924,7 +7924,7 @@ begin
         when the client asks for that kind (context.only) -- it spawns a child
         lint, which a light-bulb request must not pay for. }
       var FromOverlay: Boolean;
-      var BufText: string:= TEncoding.ANSI.GetString(TLiveDocuments.ReadBytes(Path, FromOverlay));
+      var BufText: string:= TSourcePage.ByteText(TLiveDocuments.ReadBytes(Path, FromOverlay));
       var FileUri: string:= FileToUri(Path);
       var RmQuick: TJSONArray:= TUsesOnSave.RemoveUnusedQuickfixes(Path, FileUri, BufText, Diags, StartLine, EndLine);
       try

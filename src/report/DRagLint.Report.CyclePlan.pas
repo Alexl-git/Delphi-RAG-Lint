@@ -399,21 +399,23 @@ type
 /// <summary>The encoding a source file is read and written in: the one TSourceFile.EncodingOf finds, UTF-8 without a BOM as
 /// an encoding of its own whose preamble is empty.</summary>
 /// <param name="pBytes">The file's raw bytes.</param>
+/// <param name="pPath">The file: it decides the code page (TSourcePage).</param>
 /// <returns>The encoding; not owned by the caller.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CyclePlan.DecodeSource (DRagLint.Report.CyclePlan.pas)</para>
 /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.EncodingOf, System.SysUtils.TEncoding.GetUTF8</para>
-/// <para>Returns: TSourceFile.EncodingOf(pBytes, Bom); GUtf8NoBom</para>
+/// <para>Returns: TSourceFile.EncodingOf(pBytes, Bom, pPath); GUtf8NoBom</para>
 /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.EncodingOf"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function SourceEncodingOf(const pBytes: TBytes): TEncoding;
+function SourceEncodingOf(const pBytes: TBytes; const pPath: string): TEncoding;
 
 /// <summary>Decodes a source file's bytes in its own encoding.</summary>
 /// <param name="pBytes">The file's raw bytes.</param>
 /// <param name="pEncoding">Receives the encoding used (SourceEncodingOf).</param>
+/// <param name="pPath">The file: it decides the code page (TSourcePage).</param>
 /// <returns>The text without the BOM.</returns>
 /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
 /// <remarks>
@@ -426,7 +428,7 @@ function SourceEncodingOf(const pBytes: TBytes): TEncoding;
 /// <seealso cref="DRagLint.Report.CyclePlan.SourceEncodingOf"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function DecodeSource(const pBytes: TBytes; out pEncoding: TEncoding): string;
+function DecodeSource(const pBytes: TBytes; out pEncoding: TEncoding; const pPath: string): string;
 
 /// <summary>Encodes text for a source file; the inverse of DecodeSource.</summary>
 /// <param name="pText">The text.</param>
@@ -1569,23 +1571,27 @@ end;
 var
   GUtf8NoBom: TEncoding; // UTF-8 of a file without a BOM: its preamble is empty; owned by this unit
 
-function SourceEncodingOf(const pBytes: TBytes): TEncoding;
+function SourceEncodingOf(const pBytes: TBytes; const pPath: string): TEncoding;
 begin
   var Bom: Integer;
-  Result:= TSourceFile.EncodingOf(pBytes, Bom);
+  Result:= TSourceFile.EncodingOf(pBytes, Bom, pPath);
   if (Result = TEncoding.UTF8) and (Bom = 0) then Result:= GUtf8NoBom;
 end;
 
-function DecodeSource(const pBytes: TBytes; out pEncoding: TEncoding): string;
+function DecodeSource(const pBytes: TBytes; out pEncoding: TEncoding; const pPath: string): string;
 begin
-  pEncoding:= SourceEncodingOf(pBytes);
-  Result:= TSourceFile.DecodeText(pBytes);
+  pEncoding:= SourceEncodingOf(pBytes, pPath);
+  Result:= TSourceFile.DecodeText(pBytes, pPath);
 end;
 
 function EncodeSource(const pText: string; pEncoding: TEncoding; const pPath: string): TBytes;
 const
   CUnreadable = #$FFFD; // what stands for bytes that are not valid in the encoding: the file's own are lost
 begin
+  { 2.13: a file whose declared code page is not the one used here is left alone }
+  var Foreign: string:= if TFile.Exists(pPath) then TSourcePage.WriteRefusal(pPath, TSourceFile.ReadAllBytes(pPath)) else '';
+  if (Foreign = '') and (pEncoding.CodePage = TSourcePage.Machine.CodePage) then Foreign:= TSourcePage.NewTextRefusal(pPath, pText);
+  if Foreign <> '' then raise ETextNotWritten.Create(pPath + ': ' + Foreign);
   var Why: string:= if pText.Contains(CUnreadable) then 'the file holds a character that is not valid in its encoding and would be lost'
     else TUnfitText.Reason(pText, pEncoding);
   if Why <> '' then raise ETextNotWritten.Create(pPath + ': not written: ' + Why);
@@ -1598,7 +1604,7 @@ var
 begin
   var Lines:= TStringList.Create;
   try
-    Lines.Text:= DecodeSource(TSourceFile.ReadAllBytes(pPath), Enc);
+    Lines.Text:= DecodeSource(TSourceFile.ReadAllBytes(pPath), Enc, pPath);
     Result:= Lines.ToStringArray;
   finally
     Lines.Free;

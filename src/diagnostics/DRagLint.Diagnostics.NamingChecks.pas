@@ -186,7 +186,7 @@ var
   P   : Integer;
 begin
   if EndsText('_TLB.pas', AFile) then Exit(True);
-  Head:= TEncoding.ANSI.GetString(ASrc, 0, if Length(ASrc) < HEAD_BYTES then Length(ASrc) else HEAD_BYTES);
+  Head:= TSourcePage.ByteText(ASrc, 0, if Length(ASrc) < HEAD_BYTES then Length(ASrc) else HEAD_BYTES);
   P:= Pos(#10'interface', LowerCase(Head));
   if P > 0 then SetLength(Head, P);
   Result:= ContainsText(Head, HEAD_MARK) and ContainsText(Head, HEAD_MARK2);
@@ -949,7 +949,7 @@ var
   function IsGeneratedUnit: Boolean;
   begin
     if GeneratedUnit < 0 then
-      GeneratedUnit:= Ord(TRegEx.IsMatch(TEncoding.ANSI.GetString(PF.Src),
+      GeneratedUnit:= Ord(TRegEx.IsMatch(TSourcePage.ByteText(PF.Src),
         '^\s*(uses\s[^;{/]*\b(Soap\.)?InvokeRegistry\b|(const\s+)?LIBID_\w+\s*:\s*TGUID\b)', [roIgnoreCase, roMultiLine]));
     Result:= GeneratedUnit = 1;
   end;
@@ -997,7 +997,7 @@ var
     if ExternalSyms = nil then
     begin
       ExternalSyms:= THashSet<string>.Create;
-      for var M: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(Src), '\{\$EXTERNALSYM\s+(\w+)', [roIgnoreCase]) do
+      for var M: TMatch in TRegEx.Matches(TSourcePage.ByteText(Src), '\{\$EXTERNALSYM\s+(\w+)', [roIgnoreCase]) do
         ExternalSyms.Add(LowerCase(M.Groups[1].Value));
     end;
     Result:= ExternalSyms.Contains(LowerCase(AName));
@@ -1007,7 +1007,7 @@ var
   function DeclaresCRoutines: Boolean;
   begin
     if CRoutines < 0 then
-      CRoutines:= Ord(TRegEx.IsMatch(TRegEx.Replace(TEncoding.ANSI.GetString(Src), '\{[^}]*\}|\(\*.*?\*\)|//[^\r\n]*', ' ', [roSingleLine]),
+      CRoutines:= Ord(TRegEx.IsMatch(TRegEx.Replace(TSourcePage.ByteText(Src), '\{[^}]*\}|\(\*.*?\*\)|//[^\r\n]*', ' ', [roSingleLine]),
         ';\s*(cdecl|stdcall|external)\b', [roIgnoreCase]));
     Result:= CRoutines = 1;
   end;
@@ -1018,7 +1018,7 @@ var
   begin
     Result:= TRegEx.IsMatch(AName, '^(_+[A-Za-z]|_*tag[A-Z]|LP[A-Z0-9]{2,}$)') or IsExternalSym(AName)
       or (TRegEx.IsMatch(AName, '^[a-z][a-z0-9]*_[a-z0-9_]+$') and DeclaresCRoutines) { jpeg_source_mgr, dtls1_timeout_st }
-      or TRegEx.IsMatch(TEncoding.ANSI.GetString(Src), '\b' + ANaming.ClassPrefix + '\w+\s*=\s*(type\s+)?' + TRegEx.Escape(AName) + '\s*;', [roIgnoreCase]);
+      or TRegEx.IsMatch(TSourcePage.ByteText(Src), '\b' + ANaming.ClassPrefix + '\w+\s*=\s*(type\s+)?' + TRegEx.Escape(AName) + '\s*;', [roIgnoreCase]);
   end;
 
   { Remember a const/var declaration for confusable-identifier. }

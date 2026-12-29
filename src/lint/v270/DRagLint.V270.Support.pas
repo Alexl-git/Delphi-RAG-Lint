@@ -169,7 +169,7 @@ begin
   inherited Create;
   if not TFile.Exists(APath) then Exit;
   try
-    Text:= TSourceFile.ReadAllText(APath, TEncoding.ANSI);
+    Text:= TSourceFile.ReadAllText(APath, TSourcePage.Machine);
   except  // a source that cannot be read leaves Readable False, and the rule stays silent
     on EStreamError do Exit;   { locked or gone: Readable stays False, every rule here then stays silent }
     on EInOutError do Exit;

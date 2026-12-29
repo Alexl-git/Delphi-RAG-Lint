@@ -1,0 +1,46 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV313DeclaredTest.ABrokenPair
+TDLTV313DeclaredTest.AFolderWithIncludeAndForm
+TDLTV313DeclaredTest.APageThatIsNone
+@TDLTV313DeclaredTest.AdditionalSwitches
+	.EqualSignAndCase
+	.Inherited
+	.NoSuchSwitch
+	.OnlyInTheConfiguration
+	.Plain
+	.Quoted
+	.Replaced
+	.TheLastOne
+TDLTV313DeclaredTest.AnOlderIndex
+@TDLTV313DeclaredTest.Declared_TheWordIsFound
+	.Cfg
+	.CfgEqualSign
+	.Mask
+	.Option
+	.Project
+	.ProjectConfiguration
+	.Setting
+	.Switches
+	.SwitchesInherited
+TDLTV313DeclaredTest.InfoCountsAndLists
+TDLTV313DeclaredTest.NothingDeclared_OneNote
+TDLTV313DeclaredTest.TheDirectiveOfFreePascal
+@TDLTV313DeclaredTest.TheGuess
+	.Copyright
+	.French
+	.German
+	.Japanese
+	.Russian1251
+	.Russian866
+	.RussianKoi8
+TDLTV313DeclaredTest.TheNearerOneWins
+TDLTV313DeclaredTest.Utf8AndMarksStay
+TDLTV313DeclaredTest.WritersLeaveItAlone
+TDLTV313OneDeciderTest.EveryDecodingNamesItsFile
+TDLTV313OneDeciderTest.NoOtherUnitNamesAPage
+TDLTV313OneDeciderTest.ThePatternsFindAPlantedPlace
+TDLTV313SourcePageTest.TheBytesDecideFirst
+TDLTV313SourcePageTest.TheReadersAnswerAsBefore
+TDLTV313SourcePageTest.TheStampIsUnchanged
+TDLTV313SourcePageTest.Undecided_IndexAndWritersKeepTheirAnswers

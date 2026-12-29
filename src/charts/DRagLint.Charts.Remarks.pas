@@ -296,7 +296,7 @@ begin
     Enc:= feUtf8
   else
     Enc:= feAnsi;
-  var Encoder: TEncoding:= if Enc = feAnsi then TEncoding.ANSI else TEncoding.UTF8;
+  var Encoder: TEncoding:= if Enc = feAnsi then TSourcePage.Machine else TEncoding.UTF8;
   var Text:= Encoder.GetString(Bytes, Skip, Length(Bytes) - Skip);
 
   var Spans:= SplitSpans(Text);

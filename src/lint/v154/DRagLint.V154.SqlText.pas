@@ -2446,7 +2446,7 @@ begin
     AEntry.Note:= REASON_BINARY;
     Exit;
   end;
-  Bytes := EnsureUtf8Bytes(Bytes);
+  Bytes := EnsureUtf8Bytes(Bytes, ADfm);
   Parser:= TDFMParser.Create;
   try
     Parsed:= Parser.Parse(Bytes, ADfm);

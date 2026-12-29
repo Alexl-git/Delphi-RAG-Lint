@@ -272,7 +272,7 @@ begin
     begin
       var Victim: TStringList:= TStringList.Create;
       try
-        Victim.Text:= TSourceFile.DecodeText(Snapshot[Paths[0]]);
+        Victim.Text:= TSourceFile.DecodeText(Snapshot[Paths[0]], Paths[0]);
         for I:= 0 to Victim.Count - 1 do
           if (if Damage = DAMAGE_BANNER then IsBannerSlashLine(Victim[I])
               else StartsText('function', TrimLeft(Victim[I])) or StartsText('procedure', TrimLeft(Victim[I]))) then
@@ -300,7 +300,7 @@ begin
         Break;
       end;
       if DocCodeSkeleton(TSourceFile.ReadAllText(P)) <>
-         DocCodeSkeleton(TSourceFile.DecodeText(Snapshot[P])) then
+         DocCodeSkeleton(TSourceFile.DecodeText(Snapshot[P], P)) then
       begin
         AViolation:= Format('%s: the write would change a line that is not a /// comment', [P]);
         Break;
@@ -1240,13 +1240,18 @@ begin
   for F in Files do
   begin
     Raw    := TSourceFile.ReadAllBytes(F);
-    var Fmt: TTextFileFormat:= TTextFileFormat.Decode(Raw, Text);
+    var Fmt: TTextFileFormat:= TTextFileFormat.Decode(Raw, Text, F);
+    if Fmt.Foreign <> '' then
+    begin
+      Writeln(ErrOutput, F, ': ', Fmt.Foreign);
+      Continue;
+    end;
     if Fmt.Loses then
     begin { a stray byte: the ANSI view keeps every byte }
-      Fmt.Encoding:= TEncoding.ANSI;
+      Fmt.Encoding:= TSourcePage.Machine;
       Fmt.Preamble:= nil;
       Fmt.Loses   := False;
-      Text        := TEncoding.ANSI.GetString(Raw);
+      Text        := TSourcePage.ByteText(Raw);
     end;
     NewText:= DRagLint.Doc.ProjectTags.ForgetTags(Text, Opts, Stats);
     if NewText = Text then Continue;
@@ -1312,7 +1317,7 @@ begin
     Err:= 'symbol not found: ' + AArgs.QName
   else
   begin
-    TTextFileFormat.Decode(TSourceFile.ReadAllBytes(Path), Source);
+    TTextFileFormat.Decode(TSourceFile.ReadAllBytes(Path), Source, Path);
     if not PlanAiRemarksEdit(Path, Source, Syms[0].StartLine, Desc, Edit, Err) and (Err = '') then
       Err:= 'nothing to place';
   end;
@@ -1776,9 +1781,9 @@ begin
       { a new unit whose messages the ANSI page cannot hold is UTF-8 with a BOM: the compiler reads it }
       if Created then
       begin
-        var AsAnsi: Boolean:= TUnfitText.Reason(Plan.NewText, TEncoding.ANSI) = '';
+        var AsAnsi: Boolean:= TUnfitText.Reason(Plan.NewText, TSourcePage.Machine) = '';
         UnitFmt:= Default(TTextFileFormat);
-        UnitFmt.Encoding:= if AsAnsi then TEncoding.ANSI else TEncoding.UTF8;
+        UnitFmt.Encoding:= if AsAnsi then TSourcePage.Machine else TEncoding.UTF8;
         UnitFmt.Preamble:= if AsAnsi then nil else TEncoding.UTF8.GetPreamble;
       end;
       TFile.WriteAllBytes(UnitPath, UnitFmt.Encode(Plan.NewText, UnitPath));
@@ -2120,7 +2125,7 @@ var
   Changed: Integer;
   Stamped: Boolean;
 begin
-  var RawFmt: TTextFileFormat:= TTextFileFormat.Decode(TSourceFile.ReadAllBytes(AArgs.Target), Raw);
+  var RawFmt: TTextFileFormat:= TTextFileFormat.Decode(TSourceFile.ReadAllBytes(AArgs.Target), Raw, AArgs.Target);
   P := 1;
   LN:= 1;
   while (LN < AArgs.FixLine) and (P <= Length(Raw)) do
@@ -2348,7 +2353,7 @@ begin
   { F8: decode by the file's BOM (none = ANSI, as before); written back below in
     the same encoding, BOM included. A UTF-8 BOM read as ANSI made line 1 three
     characters longer and "not 7-bit ASCII". }
-  var RawFmt: TTextFileFormat:= TTextFileFormat.Decode(TSourceFile.ReadAllBytes(AArgs.Target), Raw);
+  var RawFmt: TTextFileFormat:= TTextFileFormat.Decode(TSourceFile.ReadAllBytes(AArgs.Target), Raw, AArgs.Target);
 
   { H2: a finding anchored on a `///` doc-comment line is reviewed on the declaration
     the block documents (DocCommentMarkerLine) -- the line ApplyLineMarkers and the

@@ -398,7 +398,7 @@ begin
     FileSeek(Handle, 0, Ord(soBeginning));
     { Bytes[0], never Bytes: the untyped buffer parameter takes the VARIABLE, so the file text would overwrite the array pointer }
     if Length(Bytes) > 0 then FileRead(Handle, Bytes[0], Length(Bytes));
-    AText:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(Bytes));
+    AText:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(Bytes, AFile));
   finally
     FileClose(Handle);
   end;

@@ -1007,7 +1007,7 @@ function DfmDeclares(const pFile, pDataset: string): Boolean;
 var
   VText: string;
 begin
-  VText := TSourceFile.ReadAllText(pFile, TEncoding.ANSI);
+  VText := TSourceFile.ReadAllText(pFile, TSourcePage.Machine);
   if VText.StartsWith(BINARY_DFM_SIGNATURE) or ((VText <> '') and (Ord(VText[1]) = BINARY_DFM_RESOURCE)) then
     Exit(True);
   Result := TRegEx.IsMatch(VText, '(?im)^\s*(object|inherited|inline)\s+' + TRegEx.Escape(pDataset) + '\s*:');
@@ -1158,7 +1158,7 @@ begin
     end;
     if Length(VHandlers) = 0 then
       Continue;
-    VUnitText := TSourceFile.ReadAllText(VUnit, TEncoding.ANSI);
+    VUnitText := TSourceFile.ReadAllText(VUnit, TSourcePage.Machine);
     VReads := if Assigned(pScan) then pScan(VUnit) else nil;
     for VHandler in VHandlers do
     begin

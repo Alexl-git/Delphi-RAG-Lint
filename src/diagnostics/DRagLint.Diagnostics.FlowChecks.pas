@@ -1269,7 +1269,7 @@ begin
       { ANSI never raises; the search is pure ASCII, so the code page of any
         non-ASCII byte cannot change the answer. }
       var Bytes: TBytes:= TSourceFile.ReadAllBytes(Path);
-      var Text: string:= TEncoding.ANSI.GetString(Bytes);
+      var Text: string:= TSourcePage.ByteText(Bytes);
       if ContainsText(Text, 'FreeOnTerminate') and ConstructorSetsFreeOnTerminate(Text, A.Name) then Exit(True); { a cheap look first: few units have the word }
     end;
   end;
@@ -3335,7 +3335,7 @@ const
     Result := False;
     var Path: string := AStore.GetFilePath(AClass.FileId);
     if not TFile.Exists(Path) then Exit;
-    var Text: string := TSourceFile.ReadAllText(Path, TEncoding.ANSI);
+    var Text: string := TSourceFile.ReadAllText(Path, TSourcePage.Machine);
     var Opts: TRegExOptions := [roIgnoreCase, roMultiLine];
     var Keeps: TFunc<string, Boolean> := function(ABody: string): Boolean
       begin
@@ -7643,7 +7643,7 @@ begin
       if not Assigned(SigBox.Map) then
       begin
         SigBox.Map := TDictionary<string, TArray<string>>.Create;
-        for Mt in TRegEx.Matches(TEncoding.ANSI.GetString(ASrc),
+        for Mt in TRegEx.Matches(TSourcePage.ByteText(ASrc),
                     '(?im)^[ \t]*(?:class[ \t]+)?(?:procedure|function)[ \t]+(\w+)[ \t]*(\([^)]*\))') do
         begin
           Key := LowerCase(Mt.Groups[1].Value);
@@ -7727,7 +7727,7 @@ begin
   Result := False;
   if (IntrinsicSignature(ACallee) <> '') or (Length(NamedInReach(FStore, FFileId, ACallee)) > 0) then Exit;
   if (FLibStore <> nil) and (Length(FLibStore.FindSymbolsByExactName(ACallee)) > 0) then Exit;
-  if FSource = '' then FSource := TEncoding.ANSI.GetString(FSrc);
+  if FSource = '' then FSource := TSourcePage.ByteText(FSrc);
   Result := not TRegEx.IsMatch(FSource, '(?i)\b(procedure|function)\s+(\w+\.)?' + TRegEx.Escape(ACallee) + '\b');
 end;
 
@@ -7826,7 +7826,7 @@ function TIntrinsicsHere.Has(const ACallee: string): Boolean;
 begin
   var Key: string := LowerCase(ACallee); { both searches ignore case }
   if FKnown.TryGetValue(Key, Result) then Exit;
-  if FSource = '' then FSource := TEncoding.ANSI.GetString(FSrc);
+  if FSource = '' then FSource := TSourcePage.ByteText(FSrc);
   Result := IsIntrinsicHere(ACallee, FStore, FFileId, FSource);
   FKnown.Add(Key, Result);
 end;
@@ -8182,9 +8182,9 @@ var
   { Found := True; Break; in the loop, and Found is asked before the counter is read: the counter stands where Break left it. }
   function FoundFlagAsked(const pLoop, pRead: TTSNode; const pSrc: TBytes): Boolean;
   begin
-    var LoopText: string:= TEncoding.ANSI.GetString(pSrc, Integer(pLoop.StartByte), Integer(pLoop.EndByte - pLoop.StartByte));
+    var LoopText: string:= TSourcePage.ByteText(pSrc, Integer(pLoop.StartByte), Integer(pLoop.EndByte - pLoop.StartByte));
     if pRead.EndByte <= pLoop.EndByte then Exit(False);
-    var After: string:= TEncoding.ANSI.GetString(pSrc, Integer(pLoop.EndByte), Integer(pRead.EndByte - pLoop.EndByte));
+    var After: string:= TSourcePage.ByteText(pSrc, Integer(pLoop.EndByte), Integer(pRead.EndByte - pLoop.EndByte));
     for var M: TMatch in TRegEx.Matches(LoopText, '\b(\w+)\s*:=\s*True\s*;\s*(?:\{[^}]*\}\s*|//[^\n]*\n\s*)*Break\b', [roIgnoreCase]) do
       if TRegEx.IsMatch(After, '\bif\b[^;]*\b' + M.Groups[1].Value + '\b', [roIgnoreCase]) then Exit(True);
     Result:= False;

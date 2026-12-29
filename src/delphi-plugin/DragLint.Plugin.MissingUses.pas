@@ -54,6 +54,7 @@ function DLAddUnitToUsesSection(const AUnit: string; ASection: TUsesSection; out
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   ToolsAPI,
   DragLint.Plugin.DiagnosticCache;
@@ -90,7 +91,7 @@ begin
     Inc(At, N);
   until False;
   Reader:= nil;
-  AText := TEncoding.ANSI.GetString(Buf);
+  AText := TSourcePage.ByteText(Buf);
   Result:= True;
 end;
 

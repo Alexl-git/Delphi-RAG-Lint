@@ -572,7 +572,7 @@ begin
     // FilerSignature (TPF0) means the file is a compiled binary .dfm --
     // convert it in memory; otherwise it is already a text .dfm (decoded per TTextFileFormat).
     if not BinaryDfmToText(Bytes, Text) then
-      TTextFileFormat.Decode(Bytes, Text); { project .dfm rule: BOM / valid UTF-8 / else ANSI -- not the machine code page (1026c E1) }
+      TTextFileFormat.Decode(Bytes, Text, APath); { project .dfm rule: BOM / valid UTF-8 / else ANSI -- not the machine code page (1026c E1) }
     Surface:= if SameText(TPath.GetExtension(APath), '.fmx') then 'fmx' else 'dfm';
     PasUnit:= TPath.ChangeExtension(TPath.GetFileName(APath), '.pas');
     if not TFile.Exists(TPath.Combine(TPath.GetDirectoryName(APath), PasUnit)) then PasUnit:= '';

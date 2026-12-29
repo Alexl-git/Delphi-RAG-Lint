@@ -1016,7 +1016,7 @@ var
     if not PpLineCache.TryGetValue(AFile, PpLines) then
     begin
       PpLines:= TEncoding.UTF8.GetString(
-        TAstParseCache.ApplyPreprocess(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFile)), AFile)).Split([#10]);
+        TAstParseCache.ApplyPreprocess(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFile), AFile), AFile)).Split([#10]);
       PpLineCache.Add(AFile, PpLines);
     end;
     Result:= InRange(ALine, 1, Length(PpLines)) and (Trim(PpLines[ALine - 1]) = '');
@@ -2401,7 +2401,7 @@ begin
     if not TFile.Exists(FormFile) then Continue;
     Bytes:= TSourceFile.ReadAllBytes(FormFile);
     if (Length(Bytes) < Length(BINARY_FORM_MAGIC)) or (TEncoding.ASCII.GetString(Bytes, 0, Length(BINARY_FORM_MAGIC)) <> BINARY_FORM_MAGIC) then Continue;
-    Body:= TEncoding.ANSI.GetString(Bytes);
+    Body:= TSourcePage.ByteText(Bytes);
     if ContainsText(Body, Ident) then Exit(True);
   end;
 end;
@@ -2438,7 +2438,7 @@ begin
     begin
       var Bytes: TBytes:= TSourceFile.ReadAllBytes(FormFile);
       if (Length(Bytes) >= Length(BINARY_FORM_MAGIC)) and (TEncoding.ASCII.GetString(Bytes, 0, Length(BINARY_FORM_MAGIC)) = BINARY_FORM_MAGIC) then Continue;
-      var Body: string:= TEncoding.ANSI.GetString(Bytes);
+      var Body: string:= TSourcePage.ByteText(Bytes);
       if not SameText(TPath.GetFileNameWithoutExtension(FormFile), Own) then
       begin
         if TRegEx.IsMatch(Body, Pattern, [roIgnoreCase]) then Exit(True);
@@ -2467,7 +2467,7 @@ begin
   if not SameText(AFinding.RuleId, 'field-name-prefix') then Exit;
   Ident:= NamingFixIdentifier(AFinding);
   if (Ident = '') or not TFile.Exists(AFinding.FilePath) then Exit;
-  Result:= IdentReadBareInWith(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(AFinding.FilePath)), Ident);
+  Result:= IdentReadBareInWith(TSourcePage.ByteText(TSourceFile.ReadAllBytes(AFinding.FilePath)), Ident);
 end;
 
 type
@@ -4893,7 +4893,7 @@ begin
       { Read EXACTLY as ApplyLineMarkers' LinesOf does -- same call, same
         encoding detection -- so this scan and the marker pass cannot disagree
         about what a file says; a file that pass cannot read fails the run there. }
-      for var Line: string in TEncoding.UTF8.GetString(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(Path))).Replace(#13#10, #10).Split([#10]) do
+      for var Line: string in TEncoding.UTF8.GetString(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(Path), Path)).Replace(#13#10, #10).Split([#10]) do
       begin
         var Low: string:= LowerCase(Line);
         if Low.Contains('dl:ok') then

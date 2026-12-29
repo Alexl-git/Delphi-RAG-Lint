@@ -282,6 +282,7 @@ One row per indexed source file (`.pas`, `.dfm`, `.sql`, or ingest-adjacent
 | `parsed_at` | INTEGER | Unix timestamp of the parse that produced this row |
 | `language` | TEXT | Parser name for the file. Pascal source is `delphi13` (the `TDelphi13Parser.LanguageName`), NOT `pas`; DFM is `dfm`, SQL is `sql`, ingest sources are `json`/`text`. |
 | `deep` | INTEGER (nullable, 2.11) | 1 = the file was parsed with usage references (a deep scan), 0 = without them; `NULL` = a row older than the column, where a `read` or `member-access` row in `refs` tells. |
+| `code_page`, `cp_source`, `cp_lossy`, `cp_hint` | INTEGER, TEXT, INTEGER, INTEGER (nullable, 2.13) | The code page the file was read in (0 = ASCII), what decided it (`bom`, `utf8`, `dproj`, `setting`, `default` and others), 1 = it has bytes outside that page, and the page the bytes of a `default` file look like. `NULL` = a row older than the columns. |
 | `last_compiled_unix` | INTEGER (nullable, v16+) | Unix time of the last successful compile that covered this file; `NULL` = never compiled. A file is compiler-finding-STALE iff `last_compiled_unix IS NULL OR last_compiled_unix < mtime_unix`. Written by the `refresh-findings` verb. |
 
 Join: every `file_id` foreign key elsewhere points here.

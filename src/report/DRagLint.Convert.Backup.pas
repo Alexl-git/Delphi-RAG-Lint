@@ -229,10 +229,10 @@ begin
     if TFile.Exists(RecoveryPath) then
     begin
       Existing:= TFile.ReadAllBytes(RecoveryPath);
-      TFile.WriteAllBytes(RecoveryPath, Existing + TEncoding.ANSI.GetBytes(SB.ToString));
+      TFile.WriteAllBytes(RecoveryPath, Existing + TSourcePage.Machine.GetBytes(SB.ToString));
     end
     else
-      TFile.WriteAllBytes(RecoveryPath, TEncoding.ANSI.GetBytes(SB.ToString));
+      TFile.WriteAllBytes(RecoveryPath, TSourcePage.Machine.GetBytes(SB.ToString));
   finally
     SB.Free;
   end;
@@ -256,7 +256,7 @@ begin
   end;
 
   { F8: the header goes AFTER any BOM, in the file's encoding and line-break style }
-  Fmt:= TTextFileFormat.Decode(TSourceFile.ReadAllBytes(APasPath), ExistingText);
+  Fmt:= TTextFileFormat.Decode(TSourceFile.ReadAllBytes(APasPath), ExistingText, APasPath);
   Header:= Format('// drag-lint convert-apply %s', [ATimestamp]) + Fmt.LineBreak +
     Format('//   backup: %s / %s ; rules: %s', [BackupPas, BackupDfm, ARulesFile]) + Fmt.LineBreak;
   TFile.WriteAllBytes(APasPath, Fmt.Encode(Header + ExistingText, APasPath));
