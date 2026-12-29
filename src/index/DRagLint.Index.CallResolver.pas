@@ -3167,6 +3167,10 @@ type
     /// <param name="AAlias">Any symbol.</param>
     /// <returns>False for `TName = TOther`, for every other kind and where the source cannot be read.</returns>
     function IsDistinctType(const AAlias: TSymbol): Boolean;
+    /// <summary>2.12: takes out of AFit what a nearer class declares again with the same parameters: `TItems = class(TBag&lt;TItem&gt;)`
+    /// with Remove(TItem) beside TBag&lt;T&gt;.Remove(T).</summary>
+    /// <param name="AFit">The candidates that take the number of arguments.</param>
+    procedure DropRedeclared(AFit: TList<TSymbol>);
     /// <summary>2.12: what an index written behind AText is. `Names[I]` with an array property Names is the property's value;
     /// `Name[I]` with a string is a character of it.</summary>
     /// <param name="AText">The text before the bracket.</param>
@@ -9935,6 +9939,7 @@ begin
 
     { rb5-ovl: a same-arity tie is narrowed by the argument SHAPES -- only a
       candidate no argument could be passed to is dropped. }
+    if AArgsKnown and (Fit.Count > 1) then DropRedeclared(Fit);
     if AArgsKnown and (Fit.Count > 1) then NarrowByArgShapes(Fit, AArgCount);
 
     if Fit.Count = 1 then
@@ -14725,6 +14730,76 @@ begin
   var Given: TValueFact:= TypeFact(Text, AAt.ArgFile, AAt.ArgScope, AIsParam and not IsWhole);
   { the rest of the text was written elsewhere: it must name the same type here }
   if IsWhole or (Given.Kind = Result.Kind) and (Given.TypeId = Result.TypeId) then Result:= Given;
+end;
+
+procedure TCallResolver.DropRedeclared(AFit: TList<TSymbol>);
+
+  { The parameter types of ACand; those of a generic ancestor with what the class ANear gives for its type parameters. }
+  function ParamsOf(const ACand: TSymbol; ANear: Int64; out AFacts: TArray<TValueFact>): Boolean;
+  const
+    ARRAY_KEY = 'arrayof'; // ParamTypeKey writes `array of T` without blanks
+  var
+    At    : TOwnInstance;
+    Lo, Hi: Integer;
+  begin
+    AFacts:= nil;
+    var Keys: TArray<string>:= ParamTypeKey(ACand.Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
+    if not SignatureArityRange(ACand.Signature, Lo, Hi) or (Length(Keys) <> Hi) then Exit(False);
+    var Params: TArray<string>:= GenericParamNames(SymbolById(ACand.ParentId).GenericParams);
+    for var Key: string in Keys do
+    begin
+      var Text: string    := ParamTypeOfKey(Key);
+      var Fact: TValueFact:= TypeFact(Text, ACand.FileId, ACand.Id, True);
+      if Text.StartsWith(ARRAY_KEY) then Text:= KW_ARRAY_OF + Copy(Text, Length(ARRAY_KEY) + 1, MaxInt);
+      if (ACand.ParentId <> ANear) and TypeTextNamesParam(Text, Params) then
+      begin
+        At.Owner   := SymbolById(ANear);
+        At.Args    := GenericParamNames(At.Owner.GenericParams);
+        At.ArgFile := At.Owner.FileId;
+        At.ArgScope:= ANear;
+        if not ClimbTo(ACand.ParentId, At) or (Length(At.Args) <> Length(Params)) then Exit(False);
+        Fact:= FactInInstance(Text, Params, At, Fact, True);
+      end;
+      Fact.ByRef:= Key.StartsWith('var:') or Key.StartsWith('out:');
+      AFacts    := AFacts + [Fact];
+    end;
+    Result:= True;
+  end;
+
+  function SameParameter(const A, B: TValueFact): Boolean;
+  begin
+    var IsNamed    : Boolean:= (A.Key <> '') or (A.Kind = vkUntyped);
+    var SameType   : Boolean:= (A.Kind = B.Kind) and (A.TypeId = B.TypeId) and (A.Key = B.Key) and (A.ByRef = B.ByRef);
+    var SameElement: Boolean:= (A.ElementKind = B.ElementKind) and (A.ElementKey = B.ElementKey);
+    var SameRoutine: Boolean:= (A.Params = B.Params) and (A.IsFunction = B.IsFunction);
+    Result:= IsNamed and SameType and SameElement and SameRoutine;
+  end;
+
+  function DescendsFrom(AClass, AAncestor: Int64): Boolean;
+  begin
+    Result:= False;
+    for var A: TTypeAncestor in AncestorsOf(AClass) do Result:= Result or A.Resolved and (A.SymbolId = AAncestor);
+  end;
+
+  function Redeclares(const ANear, AFar: TSymbol): Boolean;
+  var
+    Mine, Its: TArray<TValueFact>;
+  begin
+    if (ANear.ParentId = AFar.ParentId) or (ANear.GenericParams <> '') or (AFar.GenericParams <> '') then Exit(False);
+    Result:= DescendsFrom(ANear.ParentId, AFar.ParentId) and ParamsOf(ANear, ANear.ParentId, Mine) and ParamsOf(AFar, ANear.ParentId, Its)
+      and (Length(Mine) = Length(Its));
+    if Result then
+      for var I: Integer:= 0 to High(Mine) do Result:= Result and SameParameter(Mine[I], Its[I]);
+  end;
+
+begin
+  for var Far: Integer:= AFit.Count - 1 downto 1 do
+    for var Near: Integer:= 0 to Far - 1 do { the nearest class comes first }
+      if Redeclares(AFit[Near], AFit[Far]) then
+      begin
+        AFit.Delete(Far);
+        Break;
+      end;
 end;
 
 function TCallResolver.NarrowByTypeFacts(AFit: TList<TSymbol>; AArgCount: Integer): Boolean;
