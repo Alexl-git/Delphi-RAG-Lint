@@ -1491,7 +1491,7 @@ begin
 
     { Nothing typed since the last save -> disk is already correct, so say
       nothing and let the server keep reading the file. }
-    BufBytes:= TEncoding.ANSI.GetBytes(BufText);
+    BufBytes:= TSourcePage.Machine.GetBytes(BufText);
     try DiskBytes:= TSourceFile.ReadAllBytes(FilePath); except SetLength(DiskBytes, 0); end;  // dl:ok bare-except@6953, nested-try-except@6953 -- REVIEWED 2026-12-25 LOCK27: without the bytes on disk the buffer counts as changed
     if (Length(BufBytes) = Length(DiskBytes)) and
        ((Length(BufBytes) = 0) or CompareMem(@BufBytes[0], @DiskBytes[0], Length(BufBytes))) then Exit;
@@ -3359,7 +3359,7 @@ begin
         if not Members.ContainsKey(LowerCase(Path)) then Continue;
         BufText:= ReadSourceEditorText(Src);
         if BufText = '' then Continue;          // unreadable buffer -- assume clean
-        BufBytes:= TEncoding.ANSI.GetBytes(BufText);
+        BufBytes:= TSourcePage.Machine.GetBytes(BufText);
         try DiskBytes:= TSourceFile.ReadAllBytes(Path); except SetLength(DiskBytes, 0); end;  // dl:ok bare-except@d2ce -- REVIEWED 2026-12-25 LOCK27: without the bytes on disk the buffer counts as changed
         if (Length(BufBytes) = Length(DiskBytes)) and
            ((Length(BufBytes) = 0) or CompareMem(@BufBytes[0], @DiskBytes[0], Length(BufBytes))) then Continue;
@@ -4164,7 +4164,7 @@ begin
         PasPath:= Path;
         BufText:= ReadSourceEditorText(Src);
         if BufText = '' then Continue;
-        BufBytes:= TEncoding.ANSI.GetBytes(BufText);
+        BufBytes:= TSourcePage.Machine.GetBytes(BufText);
         { skip if this .pas buffer equals disk (e.g. only the form/.dfm changed) }
         try DiskBytes:= TSourceFile.ReadAllBytes(Path); except SetLength(DiskBytes, 0); end;  // dl:ok bare-except@d2ce -- REVIEWED 2026-12-25 LOCK27: without the bytes on disk the buffer counts as changed
         if (Length(BufBytes) = Length(DiskBytes)) and ((Length(BufBytes) = 0) or CompareMem(@BufBytes[0], @DiskBytes[0], Length(BufBytes))) then Continue;
@@ -5023,7 +5023,7 @@ begin
     Inc(Pos, N);
   until False;
 
-  if Length(Buf) > 0 then Result:= TEncoding.ANSI.GetString(Buf);
+  if Length(Buf) > 0 then Result:= TSourcePage.ByteText(Buf);
 end; // function
 
 procedure InvokeLintBuffer(Sender: TObject);
