@@ -4,13 +4,16 @@ interface
 
 implementation
 
-uses
-  System.Classes;
+type
+  TPart = class
+  end;
+  TLines = class
+  end;
 
 function P(O: TObject): Boolean;
 begin
-  Result := (O is not TComponent);
-  Result := Result and (O is not TStrings);
+  Result := (O is not TPart);
+  Result := Result and (O is not TLines);
 end;
 
 end.

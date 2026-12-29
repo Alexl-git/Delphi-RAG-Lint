@@ -1320,7 +1320,7 @@ end; // begin
 /// emptied-'var'-block collapse depends on the whole section. Per-finding edits
 /// here would delete still-used variables and stack overlapping deletes on one
 /// line, so that grouping is load-bearing, not a tidiness choice.</remarks>
-function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@4d6f, deep-nesting@7b45, cyclomatic-complexity@a4e1, cognitive-complexity@8d81 -- REVIEWED 2026-12-27 INT29: now method-too-long 491, cyclomatic-complexity 161, cognitive-complexity 308, more branches of the same kind, the reason stands; SLZ-S05: measured 479 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-25 INT28: one branch per fixable rule
+function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@6f09, deep-nesting@7b45, cyclomatic-complexity@1cba, cognitive-complexity@cbba -- REVIEWED 2026-12-27 INT29: now method-too-long 491, cyclomatic-complexity 161, cognitive-complexity 308, more branches of the same kind, the reason stands; SLZ-S05: measured 479 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-25 INT28: one branch per fixable rule
 var
   F    : TLintFinding                    ;
   E    : TTextEdit                       ;
@@ -1446,6 +1446,9 @@ begin
           if (Length(Span) >= 2) and (Span[1] = '(') and (Span[Length(Span)] = ')') then
           begin
             Repl:= Copy(Span, 2, Length(Span) - 2); { strip the outer parens }
+            { 2.12: `not(Up)` is `not Up`, never `notUp`; the same behind it: `if(Up)then` }
+            if (F.StartCol > 1) and (Repl <> '') and IsNameChar(Ln[F.StartCol - 1]) and IsNameChar(Repl[1]) then Repl:= ' ' + Repl;
+            if (F.EndCol <= Length(Ln)) and (Repl <> '') and IsNameChar(Ln[F.EndCol]) and IsNameChar(Repl[Length(Repl)]) then Repl:= Repl + ' ';
             AddReplaceEdit(F, F.EndCol, Repl);
           end;
         end; // if

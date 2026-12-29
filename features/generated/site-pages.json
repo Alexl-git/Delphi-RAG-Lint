@@ -44,7 +44,7 @@
     "version": "2.3.0"
   },
   "features/autofix-tiers.md": {
-    "hash": "aa2e1118cf0040027e77d3e8552d813b5351f0c85019d515a0aed2bf450f6100",
+    "hash": "8487178508e45f04b8506f2f62698f9543c0eedebebcd09d3705094acdcab73c",
     "version": "2.12.0"
   },
   "features/autofix-wave.md": {
@@ -1748,7 +1748,7 @@
     "version": "2.11.0"
   },
   "features/v167-rc-f1.md": {
-    "hash": "fd9e18bed95d8c3496d4905635d0ff21d441f193d087590ec5b37f5a13bdc2d5",
+    "hash": "c28f07fd5dd0729a45641bbd0819e79003ba5d61b441dc798f8037ac22e81c36",
     "version": "2.12.0"
   },
   "features/v167-rc-f2.md": {
