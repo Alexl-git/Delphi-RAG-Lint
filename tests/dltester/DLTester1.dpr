@@ -1492,6 +1492,8 @@ uses
   DLT.V312idelook.FontNotice in 'areas\v312idelook\DLT.V312idelook.FontNotice.pas',
   DLT.V312idelook.LooseCard in 'areas\v312idelook\DLT.V312idelook.LooseCard.pas',
   DLT.V312idelook.Scaling in 'areas\v312idelook\DLT.V312idelook.Scaling.pas',
+  DLT.Area.V314flow in 'areas\v314flow\DLT.Area.V314flow.pas',
+  DLT.V314flow.Painting in 'areas\v314flow\DLT.V314flow.Painting.pas',
   DLT.Area.V313effects in 'areas\v313effects\DLT.Area.V313effects.pas',
   DLT.V313effects.Brackets in 'areas\v313effects\DLT.V313effects.Brackets.pas',
   DragLint.Plugin.FontNotice in '..\..\src\delphi-plugin\DragLint.Plugin.FontNotice.pas',

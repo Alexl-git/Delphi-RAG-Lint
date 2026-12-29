@@ -632,7 +632,7 @@ begin
   Writeln('                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)');
   Writeln('                               2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index');
   Writeln('                               2.11: a call that runs only under a condition has a line under the path: CONDITIONAL A -> B @file:line -- only when ...; --json: conditional [{from, to, at, only_when}]');
-  Writeln('  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events)');
+  Writeln('  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events)');
   Writeln('                               2.7: each link has kind, file:line, condition, timer delay and confidence; "?" = the target is only known at run time; << repeated = shown in full above');
   Writeln('                               low links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it');
   Writeln('                               2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; "not complete" = the index has no uses of variables (platform library, --shallow)');
@@ -2541,7 +2541,7 @@ begin
   end;
   if pVerb = 'flow' then
   begin
-    Writeln('  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events)');
+    Writeln('  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events)');
     Writeln('                               2.7: each link has kind, file:line, condition, timer delay and confidence; "?" = the target is only known at run time; << repeated = shown in full above');
     Writeln('                               low links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it');
     Writeln('                               2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; "not complete" = the index has no uses of variables (platform library, --shallow)');

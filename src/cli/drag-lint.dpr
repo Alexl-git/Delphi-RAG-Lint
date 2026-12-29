@@ -142,6 +142,7 @@ uses
   DRagLint.Query.Flow.Events in '..\query\DRagLint.Query.Flow.Events.pas',
   DRagLint.Query.Flow.LifeCycle in '..\query\DRagLint.Query.Flow.LifeCycle.pas',
   DRagLint.Query.Flow.Fields in '..\query\DRagLint.Query.Flow.Fields.pas',
+  DRagLint.Query.Flow.Windowing in '..\query\DRagLint.Query.Flow.Windowing.pas',
   DRagLint.Query.Flow.Route in '..\query\DRagLint.Query.Flow.Route.pas',
   DRagLint.Query.Flow.Deadlocks in '..\query\DRagLint.Query.Flow.Deadlocks.pas',
   DRagLint.Query.Flow in '..\query\DRagLint.Query.Flow.pas',

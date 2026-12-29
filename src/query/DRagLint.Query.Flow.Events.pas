@@ -197,6 +197,23 @@ type
     /// <param name="AEvent">The event, any case.</param>
     /// <returns>True when a form file or an assignment in code gives one.</returns>
     function IsUsed(const AEvent: string): Boolean;
+    /// <summary>The handler a form file gives one component.</summary>
+    /// <param name="ARootId">The class of the form file.</param>
+    /// <param name="AName">The component, any case.</param>
+    /// <param name="AEvent">The event: OnPaint.</param>
+    /// <returns>Symbol id; 0 when the file gives none.</returns>
+    function FormHandler(ARootId: Int64; const AName, AEvent: string): Int64;
+    /// <summary>The component an expression names.</summary>
+    /// <param name="ARoutine">The routine the expression stands in.</param>
+    /// <param name="ANode">The expression.</param>
+    /// <param name="AOwnerId">The class that holds it.</param>
+    /// <param name="AName">Its name.</param>
+    /// <returns>False for a parameter, a unit variable, or what is only known at run time.</returns>
+    function ComponentAt(ARoutine: TPathRoutine; const ANode: TTSNode; out AOwnerId: Int64; out AName: string): Boolean;
+    /// <summary>Adds the handlers of Application.OnMessage and of the TApplicationEvents components.</summary>
+    /// <param name="ABase">A link whose Via is the action: ProcessMessages; its confidence and remark are kept.</param>
+    /// <param name="ALinks">Receives the links.</param>
+    procedure AddMessageHandlers(const ABase: TFlowLink; ALinks: TList<TFlowLink>);
     /// <summary>Adds the links of a call through an event property or a procedural variable.</summary>
     /// <param name="ARoutine">The routine that calls.</param>
     /// <param name="ACall">The call; one that is bound to a project routine is not looked at.</param>
@@ -235,6 +252,9 @@ const
   WORD_CREATE = '.create';
   WORD_SELF = 'Self';
   WORD_NIL = 'nil';
+  WORD_APPLICATION = 'Application';
+  E_MESSAGE = 'OnMessage';
+  APPLICATION_EVENTS: array[0..2] of string = ('TApplicationEvents', 'TJvAppEvents', 'TAppEvents');
   WORD_FALSE = 'False';
   QUOTE = '''';
   KIND_FORM = 'dfm-event';
@@ -770,6 +790,52 @@ begin
   if not FBindings.TryGetValue(LowerCase(ARow.Name + DOT + AEvent), LList) then Exit;
   for var LBinding: TBinding in LList do
     if LBinding.IsForm and (LBinding.RootClass = ARow.ClassId) then Exit(LBinding.TargetId);
+end;
+
+function TFlowEvents.FormHandler(ARootId: Int64; const AName, AEvent: string): Int64;
+var
+  LRow: TFieldRow;
+begin
+  LRow.ClassId:= ARootId;
+  LRow.Name:= AName;
+  Result:= HandlerOf(LRow, AEvent);
+end;
+
+function TFlowEvents.ComponentAt(ARoutine: TPathRoutine; const ANode: TTSNode; out AOwnerId: Int64; out AName: string): Boolean;
+begin
+  var LPart: TPart:= PartOf(ARoutine, ANode, 0);
+  AOwnerId:= LPart.OwnerId;
+  AName:= LPart.Name;
+  Result:= LPart.Known and (AOwnerId <> 0) and (AName <> '');
+end;
+
+{ Other components have an OnMessage too (sockets, queues): only the application and TApplicationEvents count. }
+procedure TFlowEvents.AddMessageHandlers(const ABase: TFlowLink; ALinks: TList<TFlowLink>);
+var
+  LMember: TFlowMember;
+begin
+  if not IsUsed(E_MESSAGE) then Exit;
+  var LKeys: TArray<string>:= nil;
+  for var LKey: string in FBindings.Keys do
+    if LKey.EndsWith(DOT + LowerCase(E_MESSAGE)) then LKeys:= LKeys + [LKey];
+  TArray.Sort<string>(LKeys);
+  for var LKey: string in LKeys do
+  begin
+    var LName: string:= LKey.Substring(0, LKey.IndexOf(DOT));
+    var LIds: TArray<Int64>:= nil;
+    for var LBinding: TBinding in FBindings[LKey] do  // dl:ok dictionary-get-without-check -- REVIEWED 2026-12-29 FLOW314: the keys come from this dictionary
+    begin
+      var LIsApplication: Boolean:= not LBinding.IsForm and SameText(LName, WORD_APPLICATION);
+      if not LIsApplication and not (FScope.FindMember(if LBinding.IsForm then LBinding.RootClass else LBinding.TargetClass, LName, LMember) and
+        MatchText(LMember.TypeName, APPLICATION_EVENTS)) then Continue;
+      { the keys are in lower case }
+      LName:= if LIsApplication then WORD_APPLICATION else LMember.Name;
+      if not TArray.Contains<Int64>(LIds, LBinding.TargetId) then LIds:= LIds + [LBinding.TargetId];
+    end;
+    var LLink: TFlowLink:= ABase;
+    LLink.Via:= Format(VIA_SOURCE, [ABase.Via, LName, E_MESSAGE]);
+    AddList(LLink, LIds, ABase.Confidence, '', ALinks);
+  end;
 end;
 
 { TOvcSimpleField ends with Field as well, but is an edit control: a class counts when a form file has a field of it. }

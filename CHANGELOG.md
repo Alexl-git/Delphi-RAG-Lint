@@ -3,6 +3,13 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.14.0 -- unreleased
+
+### Flow
+- **`flow` follows painting.** `Invalidate`, `Repaint`, `Refresh` and `Update` lead to the `Paint` and the `OnPaint` handler of that control or form, and to the paint boxes that stand directly on it. The answer says whether the painting comes at once or later. A control that is only known at run time is named as such. `call-path --run-time` and the code map show the same links.
+- **`flow` follows `Application.OnMessage`** and `OnMessage` of a `TApplicationEvents`: posted messages, `ProcessMessages` and `ShowModal` lead to the handler.
+- **A bare `inherited;` in an ordinary method is followed too.** Before, only constructors, destructors and message handlers were.
+
 ## v2.13.0 -- unreleased
 
 ### Read this first

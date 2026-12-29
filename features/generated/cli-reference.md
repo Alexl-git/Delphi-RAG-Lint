@@ -1295,10 +1295,10 @@ Described in [find-unit](../../docs/wiki/find-unit.md).
 
 ### flow
 
-Shows what can run after a routine, through calls, messages, timers, events, forms, threads and datasets.
+Shows what can run after a routine, through calls, messages, timers, events, painting, forms, threads and datasets.
 
 ```text
-drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events; exit 1 = no way to --to); drag-lint flow --deadlocks --db PATH [--json] (where threads can wait for each other for ever)
+drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events; exit 1 = no way to --to); drag-lint flow --deadlocks --db PATH [--json] (where threads can wait for each other for ever)
 ```
 
 | Flag | Argument | Meaning | Default |
