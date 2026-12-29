@@ -40,7 +40,7 @@ implementation
 
 uses
   System.SysUtils,
-  System.RegularExpressions;
+  System.JSON;
 
 const
   CQ_SRC =
@@ -91,23 +91,18 @@ begin
 end;
 
 /// <summary>The finding lines of pRule in pOut, as ',n,m,' (a line number per finding).</summary>
+/// <remarks>--json: since 2.11 the text prints equal findings of a file in one line.</remarks>
 function HitLines(const pOut, pRule: string): string;
 begin
-  var Rx: TRegEx:= TRegEx.Create('\((\d+),\d+\):|:(\d+):\d+\s+\[');
-  var Sb: TStringBuilder:= TStringBuilder.Create(',');
+  Result:= ',';
+  var Json: TJSONValue:= TJSONObject.ParseJSONValue(pOut);
   try
-    for var L: string in pOut.Split([#10]) do
-      if L.Contains(pRule) then
-      begin
-        var M: TMatch:= Rx.Match(L);
-        if M.Success then
-          for var G: Integer:= 1 to M.Groups.Count - 1 do
-            Sb.Append(M.Groups[G].Value);
-        Sb.Append(',');
-      end;
-    Result:= Sb.ToString;
+    if Json is TJSONArray then
+      for var E: TJSONValue in TJSONArray(Json) do
+        if E.GetValue<string>('rule', '') = pRule then
+          Result:= Result + IntToStr(E.GetValue<Integer>('start_line', 0)) + ',';
   finally
-    Sb.Free;
+    Json.Free;
   end;
 end;
 
@@ -125,7 +120,8 @@ begin
     var R: TC4Res:= Fx.Run(['index', Fx.P('src'), '--db', Db, '--deep']);
     FRec.Add('index', R.Code = 0, 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
     var Src: TArray<string>:= Fx.Text('src\CqFx.pas').Replace(#13, '').Split([#10]);
-    var Lint: TC4Res:= Fx.Run(['lint-all', '--db', Db, '--library-db', 'none', '--enable', CSqfm + ',' + CQnwe]);
+    Fx.OutOnly:= True;
+    var Lint: TC4Res:= Fx.Run(['lint-all', '--db', Db, '--library-db', 'none', '--json', '--enable', CSqfm + ',' + CQnwe]);
     { id, rule, needle (impl header for the AST rule, declaration for the project rule), expected 1/0, what }
     var Cases: TArray<TArray<string>>:= [
       ['sqfm_memo_silent', CSqfm, 'function TStore.HasVariantPath', '0', 'HasVariantPath (memo of FFlag)'],
