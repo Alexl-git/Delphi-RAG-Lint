@@ -161,7 +161,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**885 rules. 168 have an auto-fix. 449 are on by default.** 723 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
+**885 rules. 168 have an auto-fix. 430 are on by default.** 723 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -187,7 +187,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 78 | 2 |
 | structure | 43 | 18 |
 | ui | 1 | 1 |
-| visual | 66 | - |
+| visual | 64 | - |
 | **Total** | **885** | **168** |
 
 | Feature | Surfaces | Status |
@@ -321,7 +321,6 @@ Rules, autofix, suppression markers and project-wide checks.
 | [New findings only (Structure form)](Structure-New-Only) | drag-lint > Show Structure |  |
 | [Nil-use, property-field, bare-Free and hidden-member lint rules (all OFF)](nil-use-and-hiding-rules) | `lint` |  |
 | [Object-model lint rules (Equals/hash, events, GUIDs, exports)](object-model-rules) | `lint-all` |  |
-| [Old 3D borders and fonts outside your list (OFF)](old-forms) | `lint-all`; `lint` |  |
 | [Opaque to analysis (lint rule)](opaque-to-analysis) | `lint-all` |  |
 | [Overflow tests, floating-point counters, NaN and random ranges](v210-number-rules) | `lint` |  |
 | [Override with another default value (lint rule, OFF)](override-changes-default-param) | `lint-all` |  |

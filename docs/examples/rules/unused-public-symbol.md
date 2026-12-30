@@ -5,7 +5,7 @@ scope: project
 
 # unused-public-symbol
 
-Nobody calls HalfTotal. A public routine looks as if other units need it, so nobody dares to change it.
+Nobody calls HalfTotal. A public routine looks as if other units need it, so nobody dares to change it. Only routines of the unit are reported, not methods of a class: a method can be reached with no call in the source (an event handler named in a form file, an override called through its ancestor, a published method found by RTTI), so that nobody calls it proves nothing.
 
 ## Wrong
 

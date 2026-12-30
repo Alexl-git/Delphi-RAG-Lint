@@ -16,7 +16,7 @@ A finding is placed on the line of the property or object in the .dfm.
 | Rule | Default | Severity | What it says |
 |---|---|---|---|
 | `dfm-duplicate-tab-order` | ON | info | Two siblings store the same `TabOrder`. |
-| `dfm-tab-order-not-visual` | OFF | hint | The Tab key goes back up a column or back to the left in a row (since 2.8). |
+| `dfm-tab-order-not-visual` | ON since 2.13 | hint | The Tab key goes back up a column or back to the left in a row (since 2.8). |
 | `dfm-conflicting-accelerator` | ON | info | Two siblings (or two items of one menu level) use the same Alt letter. |
 | `dfm-conflicting-shortcut` | ON | warning | Two actions of one list, two items of one menu or two bar buttons of one manager share a `ShortCut`. |
 | `dfm-action-and-onclick` | ON | warning | A control has `Action` and its own `OnClick` that does not call the action. |
@@ -59,7 +59,7 @@ Corpora (copies of the project indexes, 2026-11-24): a large VCL application, Ta
 | Rule | Large app | TableTools | YADF | Verdict |
 |---|---|---|---|---|
 | dfm-duplicate-tab-order | 61 first run, all 61 false (children of `TRzSplitter`); 0 after the splitter exemption | 0 | 0 | ON, not measured in the field after the fix; the splitter shape is a negative fixture |
-| dfm-tab-order-not-visual | 7 | - | 0 | OFF. JVCL has 265; 28 read there against the positions in the form file: 26 right, the 2 others were a tool bar and an up-down button, which are skipped now |
+| dfm-tab-order-not-visual | 7 | - | 0 | ON since 2.13. JVCL has 265; 28 read there against the positions in the form file: 26 right, the 2 others were a tool bar and an up-down button, which are skipped now. For 2.13 another 20 were read in 10 libraries: 17 right; the 3 others start on the button or list the user needs first, or leave the Help button for last, on purpose |
 | dfm-conflicting-accelerator | 0 | 0 | 0 | ON, not measured in the field |
 | dfm-conflicting-shortcut | 5 findings, 5 true (F10 on two bar buttons, Ctrl+A on two actions, F9, F6) | 0 | 0 | ON |
 | dfm-action-and-onclick | 0 | 0 | 0 | ON, not measured in the field |

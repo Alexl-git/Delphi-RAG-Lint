@@ -11,7 +11,7 @@ own declarations and the well-known VCL class names can decide.
 |---|---|---|---|
 | `component-missing-free-notification` | ON | warning | a component-typed property setter that stores the linked component without `FreeNotification`, or a published component-typed property written straight to its field |
 | `component-default-mismatch` | ON | warning | a property `default` that differs from the literal the constructor sets, or a non-zero / True default on a field nothing ever sets |
-| `component-palette-icon` | ON | hint | a class passed to `RegisterComponents` with no bitmap of its name in the .dcr / .res the unit (or its package) includes; one finding per unit that names the classes (2.11) |
+| `component-palette-icon` | OFF | hint | a class passed to `RegisterComponents` with no bitmap of its name in the .dcr / .res the unit (or its package) includes; one finding per unit that names the classes (2.11) |
 | `component-setter-without-invalidate` | ON | hint | a setter that changes a field `Paint` reads and repaints by no route |
 | `ota-notifier-not-removed` | ON | warning | an Open Tools API registration (`AddNotifier`, `AddWizard`, `AddKeyboardBinding`, `AddPluginInfo`, `RegisterAddInOptions`, ...) whose index is thrown away or never reaches the matching remove call |
 | `component-fixed-pixels` | ON | hint | a drawing call in a Paint / Draw / Resize routine with a fixed pixel literal (2 or more) |

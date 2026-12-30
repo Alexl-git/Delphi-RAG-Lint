@@ -58,7 +58,6 @@ type
     /// <param name="pFolder">The project below tests\lint-project.</param>
     /// <param name="pRule">Rule id.</param>
     [Test]
-    [TestCase('var-param-could-be-out', 'localrules,var-param-could-be-out')]
     [TestCase('local-used-only-in-nested-routine', 'proofrules,local-used-only-in-nested-routine')]
     procedure NewRuleIsOn(const pFolder, pRule: string);
   end;
@@ -110,13 +109,13 @@ begin
     for var Row: TJSONValue in TJSONObject(Root).GetValue('rules') as TJSONArray do
     begin
       var Id: string:= Row.GetValue<string>('id');
-      if not (MatchText(Id, RULES_OFF_SINCE_28) or MatchText(Id, RULES_OFF_SINCE_29)) then Continue;
+      if not (MatchText(Id, RULES_OFF_SINCE_28) or MatchText(Id, RULES_OFF_SINCE_29) or MatchText(Id, RULES_OFF_SINCE_213)) then Continue;
       Inc(Seen);
       Assert.IsFalse(Row.GetValue<Boolean>('default_enabled'), Id + ' is OFF by default');
       var Why: string:= '';
       Assert.IsTrue(Row.TryGetValue<string>('default_reason', Why) and Why.Contains(REASON_TAG), Id + ' gives the measured reason');
     end;
-    Assert.AreEqual(Integer(Length(RULES_OFF_SINCE_28) + Length(RULES_OFF_SINCE_29)), Seen, 'every rule of the list is in the catalogue');
+    Assert.AreEqual(Integer(Length(RULES_OFF_SINCE_28) + Length(RULES_OFF_SINCE_29) + Length(RULES_OFF_SINCE_213)), Seen, 'every rule of the list is in the catalogue');
   finally
     Root.Free;
   end;

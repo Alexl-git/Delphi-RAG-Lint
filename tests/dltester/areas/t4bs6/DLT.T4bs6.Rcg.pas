@@ -294,7 +294,7 @@ begin
     begin
       var Hit: Integer:= 0;
       var Ok: Boolean:= False;
-      var IsOn: Boolean:= C.OnNow and not MatchText(C.Id, RULES_OFF_SINCE_29);  { the runs get those rules by --enable, the catalogue says OFF }
+      var IsOn: Boolean:= C.OnNow and not (MatchText(C.Id, RULES_OFF_SINCE_29) or MatchText(C.Id, RULES_OFF_SINCE_213));  { the runs get those rules by --enable, the catalogue says OFF }
       if J <> nil then
       begin
         var Rs: TJSONValue:= J.FindValue('rules');
