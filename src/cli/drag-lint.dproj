@@ -723,6 +723,10 @@
         <DCCReference Include="..\lint\v314\DRagLint.V314.EmptyText.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.UnsignedLoop.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.GapRules.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.SqlLiterals.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.ColumnWrites.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.AllowedValues.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.RepoValueRules.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.StyleProof.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V312.Style.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RecordFacts.pas"/>
