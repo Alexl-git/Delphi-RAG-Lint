@@ -173,7 +173,7 @@ type
     /// <summary>The new text in the notation of the file; here unchanged.</summary>
     /// <param name="pText">The text of an edit, in ASCII.</param>
     /// <returns>The text to write.</returns>
-    /// <exception cref="EDfmWriteRefusal">code-page: the file cannot hold a letter of it.</exception>
+    /// <remarks>The override refuses a letter that the file cannot hold with EDfmWriteRefusal, code-page.</remarks>
     function InNotation(const pText: string): string; virtual;
     /// <param name="pMessage"><!-- drag-lint:auto type -->const string</param>
     /// <exception cref="EDfmWriteError"><!-- drag-lint:auto exc -->:</exception>
