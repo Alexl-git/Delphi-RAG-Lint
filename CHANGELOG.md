@@ -3,6 +3,17 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.14.0 -- unreleased
+
+### Rules
+- **`repeated-else-if-condition`, `duplicate-logical-operand` and `contradictory-condition` know what a condition changes.** They say nothing when reading it changes something, for example a property whose getter counts up: the second read can answer differently. When that is not known, the message says so.
+- `manual-min-max` and `manual-inrange` no longer advise to read such a value once instead of twice.
+- **`side-effect-in-short-circuit` and `assert-with-side-effect` see virtual methods and methods of an interface**, when every implementation in the index changes something. `query-name-with-effect` also sees a change made through an object that the routine holds.
+
+### Refactorings
+- **`change-signature` says what an argument would lose:** the refusal names the call and what it changes, or that this is not known. An argument whose calls are proved to change nothing can now be dropped or moved, also when it is a property with a getter or a call without brackets.
+- **`lazy-init --defer` asks what the start-up code changes.** It refuses when a statement is known to change something outside of the section, and names each call whose effect is not known.
+
 ## v2.13.0 -- unreleased
 
 ### Read this first

@@ -135,16 +135,15 @@ type
     /// <returns>Those with a certain call; empty for a store that is no index file.</returns>
     /// <remarks>ISymbolStore.FindSymbolsWithFacts leaves them out: they have no facts of their own.</remarks>
     function CalledWithoutBody: TArray<TSymbol>;
-    /// <summary>Does the text read nothing but constants and types, or also locals and parameters that AOther does not name?</summary>
+    /// <summary>Does the text read nothing but constants and types?</summary>
     /// <param name="AFileId">The file in the project index.</param>
     /// <param name="ALine">1-based first line.</param>
     /// <param name="ACol">1-based column of the first character.</param>
     /// <param name="AEndLine">1-based last line.</param>
     /// <param name="AEndCol">1-based column behind the last character.</param>
-    /// <param name="AOther">Source text that runs before or after it.</param>
-    /// <param name="ALocalsAreSafe">False: a local counts as something another routine can change.</param>
-    /// <returns>True when running AOther first or last makes no difference to the value.</returns>
-    function ReadsOnlyFixed(AFileId: Int64; ALine, ACol, AEndLine, AEndCol: Integer; const AOther: string; ALocalsAreSafe: Boolean): Boolean;
+    /// <returns>True when no other code can change the value. A local variable counts as something other code can change:
+    /// a nested routine or a pointer to it may write it.</returns>
+    function ReadsOnlyFixed(AFileId: Int64; ALine, ACol, AEndLine, AEndCol: Integer): Boolean;
     /// <summary>What a piece of code does apart from work on its own variables and the objects in them.</summary>
     /// <param name="AFileId">The file in the project index.</param>
     /// <param name="ALine">1-based first line.</param>
@@ -718,7 +717,7 @@ begin
   end;
 end;
 
-function TEffects.ReadsOnlyFixed(AFileId: Int64; ALine, ACol, AEndLine, AEndCol: Integer; const AOther: string; ALocalsAreSafe: Boolean): Boolean;
+function TEffects.ReadsOnlyFixed(AFileId: Int64; ALine, ACol, AEndLine, AEndCol: Integer): Boolean;
 const
   FIXED = [skConstDecl, skEnumValue, skEnum, skClass, skRecord, skInterface, skTypeAlias, skClassRef, skUnit];
 begin
@@ -728,9 +727,7 @@ begin
   begin
     if (LRow.SymbolId <= 0) and (LRow.Receiver = '') and MatchText(LRow.Name, ['nil', 'true', 'false']) then Continue;
     if (LRow.SymbolId <= 0) or (LRow.EdgeTo > 0) then Exit;
-    var LKind: TSymbolKind:= FStore.GetSymbolById(LRow.SymbolId).Kind;
-    if LKind in FIXED then Continue;
-    if not ALocalsAreSafe or (LKind not in [skLocalVar, skParam]) or TNameRegEx.IsMatch(AOther, '\b' + LRow.Name + '\b', [roIgnoreCase]) then Exit;
+    if FStore.GetSymbolById(LRow.SymbolId).Kind not in FIXED then Exit;
   end;
   Result:= True;
 end;

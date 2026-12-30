@@ -92,11 +92,11 @@ end;
 procedure TDLTV314effectsAnswersTest.CheckDefer;
 begin
   var Known: TC4Res:= FFx.Run(['lazy-init', '--unit', 'EfInitKnown', '--plan', '--defer', '--db', FFx.Db, '--library-db', NONE]);
-  FRec.Add('defer_known', ContainsText(Known.Out, 'effect-elsewhere') and ContainsText(Known.Out, 'EfInitKnown.pas:22') and ContainsText(Known.Out, 'RegisterName'), Known.Out);
+  FRec.Add('defer_known', ContainsText(Known.Out, 'effect-elsewhere') and ContainsText(Known.Out, 'EfInitKnown.pas:23') and ContainsText(Known.Out, 'RegisterName'), Known.Out);
   var Unknown: TC4Res:= FFx.Run(['lazy-init', '--unit', 'EfInitUnknown', '--plan', '--defer', '--db', FFx.Db, '--library-db', NONE]);
   FRec.Add('defer_unknown_planned', (Unknown.Code = 0) and not ContainsText(Unknown.Out, 'refused'), Unknown.Out);
-  FRec.Add('defer_unknown_named', ContainsText(Unknown.Out, 'check line 22  RegisterThing'), Unknown.Out);
-  FRec.Add('defer_own_silent', ContainsText(Unknown.Out, 'entry point') and not ContainsText(Unknown.Out, 'GOwn.Add: not known'), Unknown.Out);
+  FRec.Add('defer_unknown_named', ContainsText(Unknown.Out, 'check line 23  RegisterThing'), Unknown.Out);
+  FRec.Add('defer_own_silent', ContainsText(Unknown.Out, 'entry point') and not ContainsText(Unknown.Out, 'GUnknown.Add: not known'), Unknown.Out);
 end;
 
 procedure TDLTV314effectsAnswersTest.SetupFixture;

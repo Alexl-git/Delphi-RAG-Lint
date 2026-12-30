@@ -624,10 +624,7 @@ begin
   if Effect.Changes = eaNo then Exit('');
   var First:= pSrc.LineOf(pReads.First);
   var Last:= pSrc.LineOf(pReads.Last);
-  { a nested routine can write a local of the caller; what is not known may be one }
-  var LocalsAreSafe:= (Effect.Changes = eaYes) and (Effect.Gap = '') and (epOuterLocal not in Effect.Places);
-  if FEffects.ReadsOnlyFixed(pFileId, First, pReads.First - pSrc.Starts[First] + 1, Last, pReads.Last - pSrc.Starts[Last] + 2,
-    ArgText(pSrc, pActs), LocalsAreSafe) then Exit('');
+  if FEffects.ReadsOnlyFixed(pFileId, First, pReads.First - pSrc.Starts[First] + 1, Last, pReads.Last - pSrc.Starts[Last] + 2) then Exit('');
   Result:= if Effect.Changes = eaYes then Format('%s changes something (%s)', [Effect.Name, Effect.Witness])
     else Format('what %s changes is not known (%s)', [Effect.Name, Effect.Gap]);
 end;

@@ -10,15 +10,15 @@ uses
   EfInitList;
 
 var
-  GOwn: TNames;
+  GKnown: TNames;
 
 function KnownCount: Integer;
 begin
-  Result:= GOwn.Count;
+  Result:= GKnown.Count;
 end;
 
 initialization
-  GOwn:= TNames.Create;
-  GOwn.Add;
+  GKnown:= TNames.Create;
+  GKnown.Add;
   RegisterName;  // defer_known
 end.
