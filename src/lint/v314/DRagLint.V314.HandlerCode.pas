@@ -38,6 +38,7 @@ const
   NEXT_METHOD = '^[ \t]*(?:class\s+)?(?:procedure|function|constructor|destructor)\s+\w+\.|^(?:initialization|finalization|end\.)';
   FIELD_BY_NAME = 'fieldbyname';
   FIELD_BY_NAME_TOKENS = 4; { FieldByName ( 'X' ) }
+  FIELD_BY_NAME_CLOSE = 3;
   ASSIGN = ':=';
   PAST_THE_VALUE: array[0..3] of string = ('else', 'end', 'until', 'except');
 
@@ -87,7 +88,7 @@ begin
     { DataSet.FieldByName('X'), qryOrders.FieldByName('X'), FieldByName('X') }
     var LAt: Integer:= AAt;
     if MatchStr(FTokens[AAt], ['dataset', FDataset]) and (Peek(AAt + 1) = '.') then Inc(LAt, 2);
-    if (Peek(LAt) <> FIELD_BY_NAME) or (Peek(LAt + 1) <> '(') or (Peek(LAt + 3) <> ')') then Exit;
+    if (Peek(LAt) <> FIELD_BY_NAME) or (Peek(LAt + 1) <> '(') or (Peek(LAt + FIELD_BY_NAME_CLOSE) <> ')') then Exit;
     LColumn:= AnsiDequotedStr(Peek(LAt + 2), '''').ToUpper;
     ANext:= LAt + FIELD_BY_NAME_TOKENS;
   end;
@@ -146,7 +147,7 @@ begin
       if MatchStr(FTokens[J], ['(', '[']) then Inc(LDepth);
       if MatchStr(FTokens[J], [')', ']']) then Dec(LDepth);
       if (LDepth <= 0) and ((FTokens[J] = ';') or MatchStr(FTokens[J], PAST_THE_VALUE)) then Break;
-      LItem.Text:= LItem.Text + ' ' + FTokens[J];  // dl:ok concat-in-loop -- the words of one assignment
+      LItem.Text:= LItem.Text + ' ' + FTokens[J];
     end;
     Result:= Result + [LItem];
   end;

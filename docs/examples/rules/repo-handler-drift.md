@@ -15,18 +15,25 @@ unit Orders.Data;
 interface
 
 uses
-  System.Classes, Data.DB, FireDAC.Comp.Client;
+  System.SysUtils, System.Classes, Data.DB, FireDAC.Comp.Client;
 
 type
   TOrderModule = class(TDataModule)
     Orders: TFDQuery;
     OrdersSHIP_NAME: TStringField;
     procedure OrdersSHIP_NAMEGetText(Sender: TField; var Text: string; DisplayText: Boolean);
+  public
+    procedure ShowOrders;
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderModule.ShowOrders;
+begin
+  Orders.Open;
+end;
 
 procedure TOrderModule.OrdersSHIP_NAMEGetText(Sender: TField; var Text: string; DisplayText: Boolean);
 begin
@@ -62,18 +69,25 @@ unit Orders.Data;
 interface
 
 uses
-  System.Classes, Data.DB, FireDAC.Comp.Client;
+  System.SysUtils, System.Classes, Data.DB, FireDAC.Comp.Client;
 
 type
   TOrderModule = class(TDataModule)
     Orders: TFDQuery;
     OrdersSHIP_NAME: TStringField;
     procedure OrdersSHIP_NAMEGetText(Sender: TField; var Text: string; DisplayText: Boolean);
+  public
+    procedure ShowOrders;
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderModule.ShowOrders;
+begin
+  Orders.Open;
+end;
 
 procedure TOrderModule.OrdersSHIP_NAMEGetText(Sender: TField; var Text: string; DisplayText: Boolean);
 begin

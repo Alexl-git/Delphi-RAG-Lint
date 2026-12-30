@@ -111,6 +111,10 @@ const
     'LOCALTIMESTAMP', 'DATE', 'TIME', 'TIMESTAMP', 'AS');
   { a condition with one of these is not split }
   CASE_WORD = 'CASE';
+  { T . X }
+  QUALIFIED_TOKENS = 3;
+  { a pattern with a letter: 'x' }
+  SHORTEST_PATTERN = 3;
 
 type
   TRange = record
@@ -156,6 +160,8 @@ type
     function FindColumn(const AName: string): Integer;
     function ColumnAt(const ARange: TRange; out AUse: TSqlColumnUse): Boolean;
     function LocalNames(const ARange: TRange): TArray<TSqlColumnUse>;
+    function IsValueAt(AAt: Integer): Boolean;
+    function IsSearched(AAt: Integer; const AValue, ARight: TRange): Boolean;
     procedure CheckText(AFirst, ALast: Integer);
   public
     function RunSelect(ASelect: Integer; out AQuery: TSqlQuery): Boolean;
@@ -224,6 +230,16 @@ begin
   end;
 end;
 
+{ What stands at AAt is a value: X = .., X LIKE .., X STARTING WITH .., X IN (.., F(..; not WHERE (.. }
+function TQueryReader.IsValueAt(AAt: Integer): Boolean;
+begin
+  var LBefore: TSqlToken:= TokenAt(FSql, AAt - 1);
+  var LFirst: TSqlToken:= TokenAt(FSql, AAt - 2);
+  if LBefore.IsSymbol('(') then Exit(not (LFirst.IsSymbol('(') or InWords(LFirst, ['WHERE', 'ON', W_AND, 'OR', 'NOT'])));
+  if LBefore.IsWord('WITH') then Exit(LFirst.IsWord(W_STARTING));
+  Result:= MatchStr(LBefore.Text, COMPARISONS) or LBefore.IsSymbol(',') or InWords(LBefore, [W_LIKE, W_STARTING, W_BETWEEN]);
+end;
+
 { A part the program computes, a macro, or a table nobody knows between two conditions. }
 procedure TQueryReader.CheckText(AFirst, ALast: Integer);
 begin
@@ -233,13 +249,9 @@ begin
     if LToken.IsSymbol('&') or LToken.IsSymbol('!') or IsUnknownTable(I) then FQuery.Certain:= False;
     if LToken.Kind <> stkHole then Continue;
     { a computed value: X = <hole>, IN (<hole>), and nothing but the next condition behind it }
-    var LBefore: TSqlToken:= TokenAt(FSql, I - 1);
     var LAfter: TSqlToken:= TokenAt(FSql, I + 1);
-    var LIsValue: Boolean:= MatchStr(LBefore.Text, COMPARISONS) or LBefore.IsSymbol(',') or InWords(LBefore, [W_LIKE, W_STARTING, W_BETWEEN])
-      or (LBefore.IsWord('WITH') and TokenAt(FSql, I - 2).IsWord(W_STARTING))
-      or (LBefore.IsSymbol('(') and not InWords(TokenAt(FSql, I - 2), ['WHERE', 'ON', W_AND, 'OR', 'NOT']) and not TokenAt(FSql, I - 2).IsSymbol('('));
     var LEnds: Boolean:= (I = ALast) or LAfter.IsWord(W_AND) or LAfter.IsSymbol(')') or LAfter.IsSymbol(',');
-    if not (LIsValue and LEnds) then FQuery.Certain:= False;
+    if not (IsValueAt(I) and LEnds) then FQuery.Certain:= False;
   end;
 end;
 
@@ -493,7 +505,7 @@ begin
   AUse.Token:= FSql[LRange.First];
   AUse.Column:= SqlNameOf(FSql[LRange.Last]).ToUpper;
   if LCount = 1 then AUse.Table:= FindColumn(AUse.Column)
-  else if (LCount = 3) and FSql[LRange.First + 1].IsSymbol('.') then
+  else if (LCount = QUALIFIED_TOKENS) and FSql[LRange.First + 1].IsSymbol('.') then
   begin
     var LAlias: string:= SqlNameOf(AUse.Token).ToUpper;
     for var I: Integer:= 0 to High(FQuery.Tables) do
@@ -520,6 +532,19 @@ begin
   end;
 end;
 
+{ The condition with the operator at AAt looks for rows by a value an index can find. }
+function TQueryReader.IsSearched(AAt: Integer; const AValue, ARight: TRange): Boolean;
+begin
+  { a value made of this query's own columns is none, and neither is the list of IN (SELECT ..) }
+  if Length(LocalNames(AValue)) > 0 then Exit(False);
+  if FSql[AAt].IsWord('IN') then Exit(not TokenAt(FSql, AAt + 2).IsWord(W_SELECT));
+  { IS NULL and IS NOT DISTINCT FROM; not IS NOT NULL and IS DISTINCT FROM }
+  if FSql[AAt].IsWord('IS') then Exit(InWords(FSql[AValue.First], ['NULL', 'TRUE', 'FALSE']) or TokenAt(FSql, AAt + 2).IsWord('DISTINCT'));
+  if not FSql[AAt].IsWord(W_LIKE) then Exit(True);
+  var LPattern: TSqlToken:= FSql[ARight.First];
+  Result:= (LPattern.Kind = stkString) and (Length(LPattern.Text) >= SHORTEST_PATTERN) and not CharInSet(LPattern.Text[2], ['%', '_', SQL_HOLE]);
+end;
+
 function TQueryReader.ReadLeaf(const ARange: TRange): TLeaf;
 begin
   Result:= Default(TLeaf);
@@ -543,19 +568,10 @@ begin
     Exit;
   end;
   var LValue: TRange:= if LSwapped then LLeft else LRight;
-  { a value made of this query's own columns is no value an index is searched for, and neither is the list of IN (SELECT ..) }
-  if Length(LocalNames(LValue)) > 0 then Exit;
-  if LOperator.IsWord('IN') and TokenAt(FSql, LAt + 2).IsWord(W_SELECT) then Exit;
-  { IS NULL and IS NOT DISTINCT FROM; not IS NOT NULL and IS DISTINCT FROM }
-  if LOperator.IsWord('IS') and not (InWords(FSql[LValue.First], ['NULL', 'TRUE', 'FALSE']) or TokenAt(FSql, LAt + 2).IsWord('DISTINCT')) then Exit;
+  if not IsSearched(LAt, LValue, LRight) then Exit;
   for var I: Integer:= LValue.First to LValue.Last do
   begin
-    Result.Value:= Result.Value + FSql[I].Text + ' ';  // dl:ok concat-in-loop -- the value of one condition
-  end;
-  if LOperator.IsWord(W_LIKE) then
-  begin
-    var LPattern: string:= FSql[LRight.First].Text;
-    if (FSql[LRight.First].Kind <> stkString) or (Length(LPattern) < 3) or CharInSet(LPattern[2], ['%', '_', SQL_HOLE]) then Exit;
+    Result.Value:= Result.Value + FSql[I].Text + ' ';
   end;
   Result.Kind:= lkSearch;
 end;

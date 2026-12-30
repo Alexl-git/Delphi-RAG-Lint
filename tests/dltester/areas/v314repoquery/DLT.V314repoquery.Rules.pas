@@ -131,7 +131,7 @@ begin
     begin
       if (LItem.GetValue<string>('rule') <> pRule) or not SameText(ExtractFileName(LItem.GetValue<string>('file_path')), pFile) then Continue;
       LLines.Add(Format('%.4d', [LItem.GetValue<Integer>('start_line')]));
-      pTexts:= pTexts + LItem.GetValue<string>('message') + sLineBreak;  // dl:ok concat-in-loop -- a handful of findings
+      pTexts:= pTexts + LItem.GetValue<string>('message') + sLineBreak;  // dl:ok concat-in-loop@5100 -- a handful of findings
     end;
     LLines.Sort;
     Result:= string.Join(' ', LLines.ToStringArray);
@@ -453,17 +453,17 @@ begin
     end;
   for var LQuery: TSqlQuery in SqlQueriesOf(TokeniseSql(pSql), LHas, LKnows) do
   begin
-    if Result <> '' then Result:= Result + ' / ';  // dl:ok concat-in-loop -- one or two queries
+    if Result <> '' then Result:= Result + ' / ';
     for var LJoin: TSqlJoin in LQuery.Joins do
-      Result:= Result + Format('%s.%s=%s.%s;', [LQuery.Tables[LJoin.Left.Table].Alias, LJoin.Left.Column, LQuery.Tables[LJoin.Right.Table].Alias, LJoin.Right.Column]);  // dl:ok concat-in-loop -- one or two joins
+      Result:= Result + Format('%s.%s=%s.%s;', [LQuery.Tables[LJoin.Left.Table].Alias, LJoin.Left.Column, LQuery.Tables[LJoin.Right.Table].Alias, LJoin.Right.Column]);  // dl:ok concat-in-loop@4286 -- one or two joins
     for var LSearch: TArray<TSqlColumnUse> in LQuery.Searches do
     begin
       var LNames: TArray<string>:= nil;
       for var LUse: TSqlColumnUse in LSearch do LNames:= LNames + [LQuery.Tables[LUse.Table].Alias + '.' + LUse.Column];
-      Result:= Result + string.Join('|', LNames) + ';';  // dl:ok concat-in-loop -- one or two searches
+      Result:= Result + string.Join('|', LNames) + ';';  // dl:ok concat-in-loop@6cf5 -- one or two searches
     end;
-    if LQuery.Order.Table >= 0 then Result:= Result + '^' + LQuery.Order.Column;  // dl:ok concat-in-loop -- one or two queries
-    if not LQuery.Certain then Result:= Result + '?';  // dl:ok concat-in-loop -- one or two queries
+    if LQuery.Order.Table >= 0 then Result:= Result + '^' + LQuery.Order.Column;
+    if not LQuery.Certain then Result:= Result + '?';
   end;
 end;
 

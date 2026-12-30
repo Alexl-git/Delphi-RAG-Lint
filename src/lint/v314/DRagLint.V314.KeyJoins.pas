@@ -203,7 +203,7 @@ function KeyText(const AKey: TSchemaForeignKey): string;
 begin
   Result:= '';
   for var I: Integer:= 0 to High(AKey.Columns) do
-    Result:= Result + (if I = 0 then '' else ' AND ') + Format('%s.%s = %s.%s', [AKey.Table, AKey.Columns[I], AKey.RefTable, AKey.RefColumns[I]]);  // dl:ok concat-in-loop -- the few columns of a key
+    Result:= Result + (if I = 0 then '' else ' AND ') + Format('%s.%s = %s.%s', [AKey.Table, AKey.Columns[I], AKey.RefTable, AKey.RefColumns[I]]);  // dl:ok concat-in-loop@28ae -- the few columns of a key
 end;
 
 function TPairCheck.Run(const AJoin: TSqlJoin; out AMessage: string): Boolean;
