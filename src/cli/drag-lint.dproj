@@ -102,6 +102,11 @@
         <DCC_SymbolReferenceInfo>0</DCC_SymbolReferenceInfo>
         <DCC_DebugInformation>0</DCC_DebugInformation>
     </PropertyGroup>
+    <!-- 2.13: no optimiser for Win32 (about 3 % slower). The 32-bit compiler with optimiser translates 'X:= X or A and B' in a for-in loop wrongly (tests\dltester\areas\v1691win32sql\fixtures).
+         Win64 is not affected. Checked by DLTester v1691win32sql. -->
+    <PropertyGroup Condition="'$(Platform)'=='Win32' and '$(Cfg_2)'!=''">
+        <DCC_Optimize>false</DCC_Optimize>
+    </PropertyGroup>
     <ItemGroup>
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>

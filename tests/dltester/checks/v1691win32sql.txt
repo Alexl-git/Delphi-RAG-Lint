@@ -1,5 +1,14 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV1691Win32OptimiserTest.NothingSwitchesItOnAgain
+TDLTV1691Win32OptimiserTest.OptimiserFaultIsStillThere
+@TDLTV1691Win32OptimiserTest.ProjectSays
+	.Engine32
+	.Engine64
+	.Paradox32
+	.Plugin32
+	.Plugin64
+TDLTV1691Win32OptimiserTest.SetupBatchPassesTheSwitch
 TDLTV1691Win32SqlSmokeTest.BrokenSqliteIsRefused
 TDLTV1691Win32SqlSmokeTest.PackAndStageRunTheSmoke
 TDLTV1691Win32SqlSmokeTest.PackTakesTheRepositoryDll
