@@ -47391,10 +47391,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "a36e44d0b19b0bccdb3ded8e0e8be78924b93677ba24b9685cd8104dca09a930"
+        "build": "2.14.0",
+        "surfaceHash": "9b7e732d2659dc0763d20ea318f6414ffa20c1c13a2df3e1a4583501796521de"
       }
     },
     {
@@ -47493,10 +47493,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "58fe0368e8319f08af1f50a3225c5a1fa47156a2c1d4b294892dc5a26984c12d"
+        "build": "2.14.0",
+        "surfaceHash": "b5d940b82ea0018ee7ff21c85c3341242501dcaff9ea48a95da396d9385bd984"
       }
     },
     {
@@ -47620,10 +47620,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "8c87ce7e9716df6ca5d13cc4085e59576443b5d6c0fa041804430b0d3de24c07"
+        "build": "2.14.0",
+        "surfaceHash": "5591ea11ddbb66e9160041bb860a2a3daf3119f143555fdc7953cd25d5a6dc95"
       }
     },
     {
