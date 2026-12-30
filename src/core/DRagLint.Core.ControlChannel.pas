@@ -2094,7 +2094,11 @@ initialization
   GWriterDbs:= TDictionary<string, Integer>.Create;
 
 finalization
+  { document --apply --reindex opens the batch channel inside its own index run and no dispatcher closes it: its
+    listener answered clients until the process was gone }
+  BatchChannelClose;
   BeatChannelClose;
+  TestGate('channels'); { TEST SEAM (v169cli168a): no listener is left from here on }
   FreeAndNil(GWriterDbs);
   FreeAndNil(GBeatLock);
 

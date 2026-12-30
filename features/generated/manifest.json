@@ -45791,12 +45791,12 @@
         {
           "type": "ide-menu",
           "path": "drag-lint > Field Repository > Generate / Update ORM Source...",
-          "steps": ["Open the project whose field repository describes the tables", "Choose drag-lint > Field Repository > Generate / Update ORM Source...", "Pick the folder of the `i<T>`/`u<T>` units; give table names for NEW units, or leave it empty to update the DB-RAD regions of every existing unit (optionally also the _SERVER/_CLIENT folders)", "Read the dry-run summary and answer Yes to write (repo gen-orm / update-orm --apply)"]
+          "steps": ["Open the project whose field repository describes the tables", "Choose drag-lint > Field Repository > Generate / Update ORM Source...", "Pick the folder of the `i<T>`/`u<T>` units; give table names for NEW units, or leave it empty to update the DB-RAD regions of every existing unit (optionally also the _SERVER and _CLIENT folders; Cancel for one of them leaves those units out)", "Read the dry-run summary and answer Yes to write (repo gen-orm / update-orm --apply)"]
         },
         {
           "type": "ide-menu",
           "path": "drag-lint > Field Repository > Generate DataService Units...",
-          "steps": ["Choose drag-lint > Field Repository > Generate DataService Units...", "Give the table names, then pick the _SERVER and _CLIENT folders", "Read the dry-run summary and answer Yes to write (repo gen-dataservice --apply); add the listed units to the projects"]
+          "steps": ["Choose drag-lint > Field Repository > Generate DataService Units...", "Give the table names, then pick the _SERVER and _CLIENT folders (Cancel for one of them leaves those units out)", "Read the dry-run summary and answer Yes to write (repo gen-dataservice --apply); add the listed units to the projects"]
         },
         {
           "type": "ide-menu",
@@ -46108,10 +46108,10 @@
       ],
       "notes": "Since 1.70 OrmGen writes reviewed dl:ok markers into the units it generates (RegisterComponents; streamed TBcd / TSQLTimeStamp columns), so they lint clean without a filter.",
       "verified": {
-        "date": "2026-12-28",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.11.0",
-        "surfaceHash": "657919ee25a3d1bbd9017de766905720a2284952a6c82ee515046bef16be927c"
+        "build": "2.14.0",
+        "surfaceHash": "0de7c802183e45b8dbf87b203a287d1974fd371df50fc26a2381627b7466307f"
       }
     },
     {
