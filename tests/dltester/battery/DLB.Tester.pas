@@ -221,6 +221,7 @@ uses
   DLB.Build,
   DLB.Checks,
   DLB.Discover,  // dl:ok uses-global-census@f8e2 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
+  DLB.ELog,
   DLB.Engine,
   DLB.Inputs,
   DLB.Plan,
@@ -1059,6 +1060,7 @@ begin
     FWork:= TPath.Combine(TPath.GetTempPath, Format('dltester-run-%d-%s', [GetCurrentProcessId, TGUID.NewGuid.ToString.Substring(1, 8)]));  // dl:ok magic-literal@502c -- REVIEWED 2026-12-24 PSINFRA26: 8 GUID characters make the temp folder name unique and short
   TDirectory.CreateDirectory(FWork);
   Result:= EXIT_FATAL;
+  var ELog: TDLBELog:= TDLBELog.Create(TDLBELog.DefaultRoot);
   try
     { every index a test builds leaves one entry in the rule cache: not in the user's own folder (2.8) }
     if GetEnvironmentVariable('DRAGLINT_RULE_CACHE_DIR') = '' then SetEnv('DRAGLINT_RULE_CACHE_DIR', TPath.Combine(FWork, 'rule-cache'));
@@ -1072,14 +1074,17 @@ begin
     except
       on EDLBStopped do
       begin
+        Say(TDLBELog.Report(ELog.NewEntries));
         ListReds;
         raise;
       end;
     end;
     CheckAreas;
     if FSharded and (Length(FOpt.Categories) = 0) then CheckGoneCategories(TDLBDiscover.Categories(AreasDir));
+    Say(TDLBELog.Report(ELog.NewEntries));
     Result:= Verdict;
   finally
+    ELog.Free;
     CleanUp(Result);  // dl:ok function-result-ignored@38d6 -- REVIEWED 2026-12-24 SELFLZ26: the clean-up / heartbeat runs for its effect here; other callers read the answer
   end;
 end;

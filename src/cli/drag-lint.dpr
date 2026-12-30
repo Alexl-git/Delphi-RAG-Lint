@@ -835,6 +835,8 @@ uses
   DRagLint.FieldRepo.DfmRead in '..\sql\DRagLint.FieldRepo.DfmRead.pas',
   DRagLint.FieldRepo.DfmReadSql in '..\sql\DRagLint.FieldRepo.DfmReadSql.pas',
   DRagLint.FieldRepo.DfmReadCalc in '..\sql\DRagLint.FieldRepo.DfmReadCalc.pas',
+  DRagLint.FieldRepo.FieldClass in '..\sql\DRagLint.FieldRepo.FieldClass.pas',
+  DRagLint.FieldRepo.CalcLoop in '..\sql\DRagLint.FieldRepo.CalcLoop.pas',
   DRagLint.FieldRepo.DfmReadPlan in '..\sql\DRagLint.FieldRepo.DfmReadPlan.pas',
   DRagLint.FieldRepo.Reconcile in '..\sql\DRagLint.FieldRepo.Reconcile.pas',
   DRagLint.FieldRepo.ReconcileRun in '..\sql\DRagLint.FieldRepo.ReconcileRun.pas',

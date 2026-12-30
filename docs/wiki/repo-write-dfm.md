@@ -30,13 +30,52 @@ change that is not blocked, removed fields included. Plain `--apply` needs no pl
 | KeyFields, LookupDataSet, LookupKeyFields, LookupResultField | `SOURCEKEY`, `DESTTABLE`, `DESTKEY` (empty = the primary key), `DESTVALUE`, as the names the datasets use; BLOCKED while the table of the current lookup dataset is not known | checked |
 | Expression of an aggregate field | `CALC_BODY` | checked |
 | FieldKind | `FIELD_KIND`; data, calc and internal-calc only | unchecked |
-| a new persistent field (`--names`) | class from the Firebird type, or from `FIELD_AS_TYPE` and `VAR_TYPE` for a field that is no column (a calculated `TCurrencyField` comes back as one, 2.13.1) | checked; unchecked for the first persistent field of a dataset |
+| a new persistent field (`--names`) | class from the Firebird type (in a FireDAC dataset see [Field classes](#field-classes-in-a-firedac-dataset)), or from `FIELD_AS_TYPE` and `VAR_TYPE` for a field that is no column (a calculated `TCurrencyField` comes back as one, 2.13.1) | checked; unchecked for the first persistent field of a dataset |
+| another class for a field that is there (2.14) | a class that write-dfm wrote before 2.14 and FireDAC refuses, see [Field classes](#field-classes-in-a-firedac-dataset) | unchecked |
 | a removed persistent field (`--names`) | not in the selection | unchecked |
 | a removed grid / layout item | bound to a removed field (see below) | unchecked; the field's removal needs it |
 | a new `OnCalcFields` handler (2.9) | `CALC_BODY` of the calculated fields, when the dataset assigns none | unchecked |
 | a new event handler | `ONGETTEXT_BODY`, `ONSETTEXT_BODY`, `ONVALIDATE_BODY`, `ONCHANGE_BODY` of a field the form has or the selection adds, when the DFM assigns no handler | unchecked |
 | a new grid column | a graphical row (`FIELD_KIND` 10) of the dataset's table whose column the form lacks | unchecked |
 | a new grid-column handler | `GRID_DISPLAYTEXT_BODY`, `GRID_DRAWCELL_BODY` of that row | unchecked; needs its column |
+
+## Field classes in a FireDAC dataset
+
+FireDAC compares the class of a persistent field with the type it reads from the database. A wrong class compiles, and the program
+stops when the dataset is opened: `Type mismatch for field 'PRICE', expecting: BCD actual: FMTBcd`. Since 2.14 a new field of a
+`TFDQuery`, `TFDTable`, `TFDStoredProc` or `TFDMemTable` gets
+
+1. the class a form states, when `repo read-dfm` has stored one (see [Read a form](repo-read-dfm)), else
+2. the class FireDAC gives the column when `FormatOptions` has its default values:
+
+| Column | Class |
+|---|---|
+| `NUMERIC` / `DECIMAL`, up to 9 digits, 1 to 4 decimals | `TCurrencyField` (it has no Size) |
+| `NUMERIC` / `DECIMAL`, 10 to 18 digits, exactly 4 decimals | `TBCDField`, Size 4 |
+| `NUMERIC` / `DECIMAL` with any other number of decimals, or with more than 18 digits; `INT128`, `DECFLOAT` | `TFMTBCDField` |
+| the same without decimals, up to 4 / 9 / 18 digits | `TSmallintField` / `TIntegerField` / `TLargeintField` |
+| `TIME`, `TIME WITH TIME ZONE` | `TTimeField` |
+| `TIMESTAMP` / `TIMESTAMP WITH TIME ZONE` | `TSQLTimeStampField` / `TSQLTimeStampOffsetField` |
+| `CHAR` / `VARCHAR` in `UTF8` | `TWideStringField` |
+| `CHAR` / `VARCHAR` in `OCTETS` | `TBytesField` / `TVarBytesField` with the length of the column |
+
+A class of your own, `TMyQuery = class(TFDQuery)`, counts as a FireDAC dataset when the index of the project knows it (a `_D-RAG` folder at or above
+the form or the repository, or `--project`); without an index such a dataset gets the classes of the older version.
+
+The table is measured with Firebird 4.0, SQL dialect 3 and the 64-bit driver, not derived. BDE, ADO and other datasets keep the
+classes they had, and so do lookup fields, which FireDAC does not compare.
+
+**Forms written before 2.14.** Up to 2.13.1 `write-dfm` gave every column with 1 to 4 decimals a `TBCDField`. It never changed a field
+that was there. For such a field of a FireDAC query or table `write-dfm` now prints a warning with the fields and offers the right class, unchecked:
+
+```
+[3] update uOrders.dfm qOrdersPRICE class: TBCDField -> TFMTBCDField
+  (unchecked)
+```
+
+Put the ids into a `--select` file. The form, the declaration in the unit and the properties the new class does not have (the Size of
+a `TCurrencyField`) are changed together. Leave them when the form opens: with `FormatOptions` that map the types (`MapRules`,
+`MaxBcdPrecision`, `MaxBcdScale`) the class of the form is right. `repo read-dfm` can store it then, so that new fields get it too.
 
 **Visible in a repository older than 2.13.1.** The schema import (`repo seed-fb`, `repo refresh-schema`) wrote `VISIBLE` False into every new row there, so a
 hidden field cannot be told from one nobody looked at. Nothing is converted, because a value set by hand could be lost, and

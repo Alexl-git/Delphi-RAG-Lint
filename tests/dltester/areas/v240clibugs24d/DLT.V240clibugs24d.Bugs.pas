@@ -46,40 +46,14 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
+  DLT.FbScratch,
   DLT.Process,
   DLT.T2c4.Common,
   DLT.T3s1.Common;
 
 const
-  FB_CANDIDATES: array[0..1] of string = ('C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0');  // dl:ok hardcoded-absolute-path@4f6e -- REVIEWED 2026-12-23 CLIBUGS24-D: installed-Firebird probe, nothing is written there
   ISQL_TIMEOUT_MS = 120000;
   MAX_ERR_CHARS = 300;
-
-function FbHome: string;
-begin
-  Result:= '';
-  for var C: string in FB_CANDIDATES do
-    if TFile.Exists(TPath.Combine(C, 'plugins\engine13.dll')) then
-      Exit(C);
-end;
-
-procedure NewEmbed(const pSrc, pTarget: string);
-begin
-  for var D: string in [pTarget, TPath.Combine(pTarget, 'plugins'), TPath.Combine(pTarget, 'intl'), TPath.Combine(pTarget, 'tzdata')] do
-    TDirectory.CreateDirectory(D);
-  for var N: string in ['fbclient.dll', 'firebird.msg', 'ib_util.dll', 'plugins.conf', 'isql.exe'] do
-    TFile.Copy(TPath.Combine(pSrc, N), TPath.Combine(pTarget, N), True);
-  for var F: string in TDirectory.GetFiles(pSrc) do
-    if TRegEx.IsMatch(TPath.GetFileName(F), '^(icu|msvcp|vcruntime|zlib)', [roIgnoreCase]) then
-      TFile.Copy(F, TPath.Combine(pTarget, TPath.GetFileName(F)), True);
-  TFile.Copy(TPath.Combine(pSrc, 'plugins\engine13.dll'), TPath.Combine(pTarget, 'plugins\engine13.dll'), True);
-  for var F: string in TDirectory.GetFiles(TPath.Combine(pSrc, 'intl')) do
-    TFile.Copy(F, TPath.Combine(pTarget, 'intl\' + TPath.GetFileName(F)), True);
-  for var F: string in TDirectory.GetFiles(TPath.Combine(pSrc, 'tzdata')) do
-    TFile.Copy(F, TPath.Combine(pTarget, 'tzdata\' + TPath.GetFileName(F)), True);
-  TFile.WriteAllText(TPath.Combine(pTarget, 'firebird.conf'), 'Providers = Engine13'#13#10'ServerMode = Super'#13#10, TEncoding.ASCII);
-  TFile.WriteAllText(TPath.Combine(pTarget, 'databases.conf'), '', TEncoding.ASCII);
-end;
 
 /// <summary>Row count and NULL count of T as 'rows/nulls', or 'no build'.</summary>
 function Rows(const pIsql, pWork, pDb, pTable: string): string;
@@ -137,15 +111,14 @@ begin
     Fx.Free;
   end;
   // (b) one-column seeds: one repo + build per table, so a failing table cannot hide the controls
-  var Fb: string:= FbHome;
-  FSkipped:= Fb = '';
+  FSkipped:= TDLFbScratch.Home = '';
   if FSkipped then
     Exit;
   Fx:= TC4Fx.Create('v240cb24dseed');
   var Saved: string:= GetEnvironmentVariable('FIREBIRD');
   try
     var Embed: string:= TPath.Combine(Fx.Work, 'fb');
-    NewEmbed(Fb, Embed);
+    TDLFbScratch.Embed(Embed);
     SetEnvironmentVariable('FIREBIRD', PChar(Embed));
     var Isql: string:= TPath.Combine(Embed, 'isql.exe');
     FTrailingRows:= SeedRows(Fx, Isql, 'T_TRAIL', 'ID BIGINT NOT NULL PRIMARY KEY', 'ID'#13#10'3'#13#10'7'#13#10#13#10);
