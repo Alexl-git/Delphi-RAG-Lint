@@ -704,8 +704,7 @@ function TDfmClasses.DefaultOf(ANode: TClassNode; const AName: string): string;
 const
   CLAUSE = '(?i)\bproperty\s+%s\b[^;]*?\b(?:(nodefault)|default\s+([\w\.\-]+|\[[^\]]*\]))\s*(?:;|$)';
 
-  { The constants the declaration AProp can mean: of its own class or unit, else of the used units. Without one all of the name, for the
-    file of an include is no used unit; none when a used unit is not indexed. }
+  { The constants the declaration AProp sees: of its own class or unit, else of the used units. }
   function InSight(const AStore: ISymbolStore; const AProp: TSymbol; const AConsts: TArray<TSymbol>): TArray<TSymbol>;
   begin
     var Own, Used: TArray<TSymbol>;
@@ -725,13 +724,49 @@ const
           Break;
         end;
     end;
-    if Own <> nil then Exit(Own);
-    if Used <> nil then Exit(Used);
-    Result:= if AllIndexed(Units) then AConsts else nil;
+    Result:= if Own <> nil then Own else Used;
+  end;
+
+  { Does the unit of AProp, or a unit it uses, declare the enumeration value AName? }
+  function SeesEnumValue(const AStore: ISymbolStore; const AProp: TSymbol; const AName: string): Boolean;
+  begin
+    Result:= False;
+    var Units: TArray<string>:= UnitsOf(AStore, AProp.FileId);
+    for var Index: ISymbolStore in [AStore, FLib] do
+    begin
+      if Index = nil then Continue;
+      for var S: TSymbol in Index.FindSymbolsByNameOfKinds(AName, [skEnumValue]) do
+      begin
+        if (Index = AStore) and (S.FileId = AProp.FileId) then Exit(True);
+        if SameText(S.Section, SECTION_IMPLEMENTATION) then Continue;
+        var Declarer: string:= ChangeFileExt(ExtractFileName(Index.GetFilePath(S.FileId)), '');
+        for var U: string in Units do
+          if TUsesText.SameUnit(U, Declarer) then Exit(True);
+      end;
+    end;
+  end;
+
+  { The value of a constant that is another name of something: `fsNone = TStretch.fsNone`, `clBtnFace = TColors.SysBtnFace`. A form file writes an
+    enumeration value without its type, and a colour by the name of its constant; '' = not known. Any other value stays as it is. }
+  function WithoutType(const AStore: ISymbolStore; const AConst, AValue: string): string;
+  begin
+    var Dot: Integer:= LastDelimiter('.', AValue);
+    if (Dot = 0) or not IsTypeName(AValue) then Exit(AValue);
+    Result:= Copy(AValue, Dot + 1);
+    if SameText(Result, AConst) then Exit;
+    var Typ: string:= Copy(AValue, 1, Dot - 1);
+    Typ:= Copy(Typ, LastDelimiter('.', Typ) + 1);
+    if MatchText(Typ, ['TColors', 'TColorRec']) then Exit(AConst);
+    for var Index: ISymbolStore in [AStore, FLib] do
+      if Index <> nil then
+        for var S: TSymbol in Index.FindSymbolsByNameOfKinds(Result, [skEnumValue]) do
+          if SameText(Index.GetSymbolById(S.ParentId).Name, Typ) then Exit;
+    Result:= '';
   end;
 
   { `default lblDefWordWrap`: a form file writes what the constant is; '' when that is not known. An enumeration value loses its
-    qualifier. }
+    qualifier. When the declaration sees neither a constant nor an enumeration value of the name, all constants of the name count, for the file
+    of an include is no used unit; none when a used unit is not indexed. }
   function ValueOf(const AStore: ISymbolStore; const AProp: TSymbol; const AWord: string): string;
   const
     EQUALS = '=';
@@ -740,11 +775,17 @@ const
     if not IsTypeName(Result) or MatchText(Result, ['True', 'False']) then Exit;
     var Named: TArray<TSymbol>:= AStore.FindSymbolsByNameOfKinds(Result, [skConstDecl]);
     var Consts: TArray<TSymbol>:= InSight(AStore, AProp, Named);
-    if (Named <> nil) and (Consts = nil) then Exit('');
+    if (Named <> nil) and (Consts = nil) then
+    begin
+      if SeesEnumValue(AStore, AProp, Result) then Exit; { `default fsNone`: a constant fsNone of a unit that is not used is a stranger }
+      if not AllIndexed(UnitsOf(AStore, AProp.FileId)) then Exit('');
+      Consts:= Named;
+    end;
+    var Name: string:= Result;
     for var I: Integer:= 0 to High(Consts) do
     begin
       var At: Integer:= Pos(EQUALS, Consts[I].Signature);
-      var One: string:= if At = 0 then '' else Trim(Copy(Consts[I].Signature, At + 1));
+      var One: string:= if At = 0 then '' else WithoutType(AStore, Name, Trim(Copy(Consts[I].Signature, At + 1)));
       if (One = '') or ((I > 0) and not SameText(One, Result)) then Exit('');
       Result:= One;
     end;
