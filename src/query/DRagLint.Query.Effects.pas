@@ -94,7 +94,8 @@ type
     function PlacesAtCaller(const ARoutine: TSymbol; const AEffect: TRoutineEffect; const AReceiver: string;
       out AOrdinal: Integer): TEffectPlaces;
     class function IsPairedLock(const ACall: TCall; const ACalls: TArray<TCall>): Boolean; static;
-    function ThroughCalls(const ARoutine: TSymbol; const AStoredGap: string): TRoutineEffect;
+    function ThroughCalls(const ARoutine: TSymbol; const AStoredGap: string; AStoredPlaces: TEffectPlaces): TRoutineEffect;
+    function IsExcusedByIndex(const ACall: TCall; const ACallee: TSymbol): Boolean;
     function JudgeBody(const ARoutine: TSymbol): TRoutineEffect;
     function OfBody(const ARoutine: TSymbol): TRoutineEffect;
     procedure CollectBodies(const ARoutine: TSymbol; AOut: TList<Int64>; var AOpen: Boolean);
@@ -405,7 +406,20 @@ begin
 end;
 
 { The stored fact shows no change, only a gap: is there one in what the routine calls? }
-function TEffects.ThroughCalls(const ARoutine: TSymbol; const AStoredGap: string): TRoutineEffect;
+{ Did the index stage see this call and leave it out of the stored fact of a routine without a proven effect? For a callee
+  with a proven effect it writes `calls Add (writes its own fields; receiver FList)`, on a plain receiver or none, except
+  where the call fills a cache, fills an object made on first use or stands in a raise. Its word stands: the lines around
+  the call are not read again here. }
+function TEffects.IsExcusedByIndex(const ACall: TCall; const ACallee: TSymbol): Boolean;
+const
+  SELF_DOT = 'Self.';
+begin
+  var LRoot: string:= if StartsText(SELF_DOT, ACall.Receiver) then Copy(ACall.Receiver, Length(SELF_DOT) + 1, MaxInt) else ACall.Receiver;
+  Result:= ((LRoot = '') or IsValidIdent(LRoot)) and not IsDispatched(ACallee) and
+    (TEffectSummary.Decode(FStore.GetSymbolFacts(ACallee.Id).EffectSummary).Flags * [efSelfFields, efGlobal] <> []);
+end;
+
+function TEffects.ThroughCalls(const ARoutine: TSymbol; const AStoredGap: string; AStoredPlaces: TEffectPlaces): TRoutineEffect;
 begin
   Result:= NotKnown(AStoredGap);
   var LCalls: TArray<TCall>:= CallsOf(ARoutine.Id);
@@ -415,6 +429,7 @@ begin
     var LCallee: TSymbol:= FStore.GetSymbolById(LCall.TargetId);
     { an object is often made on first use only: what its constructor changes proves nothing about this routine }
     if LCallee.Kind not in ROUTINES - [skConstructor] then Continue;
+    if (AStoredPlaces = []) and IsExcusedByIndex(LCall, LCallee) then Continue;
     { `inherited Load` runs that one body }
     var LIsInherited: Boolean:= SameText(LCallee.Name, ARoutine.Name) and (LCall.Receiver = '') and (LCallee.ParentId <> ARoutine.ParentId);
     var LEffect: TRoutineEffect:= if LIsInherited then OfBody(LCallee) else OfRoutine(LCallee.Id);
@@ -451,7 +466,7 @@ begin
   if (Result.Places = []) and (efUnknown not in LSum.Flags) then Exit(NoChange);
   { a query of the database changes nothing, but nobody knows what the next one answers }
   if StartsStr(SQL_READ, LFacts.EffectWitness) and (Result.Places = [epElsewhere]) then Exit(NotKnown(LFacts.EffectWitness));
-  if (Result.Places = []) or IsGapWitness(LFacts.EffectWitness) then Exit(ThroughCalls(ARoutine, LFacts.EffectWitness));
+  if (Result.Places = []) or IsGapWitness(LFacts.EffectWitness) then Exit(ThroughCalls(ARoutine, LFacts.EffectWitness, Result.Places));
   Result.Changes:= eaYes;
   Result.Witness:= LFacts.EffectWitness;
   Result.Gap:= if efUnknown in LSum.Flags then 'a part of it is not known' else '';
