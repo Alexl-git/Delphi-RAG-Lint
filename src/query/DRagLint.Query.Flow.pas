@@ -20,6 +20,7 @@ uses
   , DRagLint.Query.Flow.Events
   , DRagLint.Query.Flow.LifeCycle
   , DRagLint.Query.Flow.Fields
+  , DRagLint.Query.Flow.Windowing
   ;
 
 type
@@ -71,6 +72,7 @@ type
     FEvents: TFlowEvents;
     FLifeCycle: TFlowLifeCycle;
     FFields: TFlowFields;
+    FWindowing: TFlowWindowing;
     FRoutines: TObjectDictionary<Int64, TFlowRoutine>;
     FBelow: TObjectDictionary<Int64, TList<Int64>>;     // a method -> its overrides and implementations
     FNames: TDictionary<string, Integer>;               // lower-case bare name -> number of project routines
@@ -181,6 +183,7 @@ begin
   FEvents:= TFlowEvents.Create(FScope);
   FLifeCycle:= TFlowLifeCycle.Create(FScope, FEvents);
   FFields:= TFlowFields.Create(FScope, FEvents, FLifeCycle);
+  FWindowing:= TFlowWindowing.Create(FScope, FMessages, FEvents, FLifeCycle);
   FRoutines:= TObjectDictionary<Int64, TFlowRoutine>.Create([doOwnsValues]);
   FBelow:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   FNames:= TDictionary<string, Integer>.Create;
@@ -192,6 +195,7 @@ begin
   FNames.Free;
   FBelow.Free;
   FRoutines.Free;
+  FWindowing.Free;
   FFields.Free;
   FLifeCycle.Free;
   FEvents.Free;
@@ -455,7 +459,7 @@ begin
       if not SameText(FScope.Text(ARoutine, LNode), WORD_INHERITED) or FPaths.IsDead(ARoutine, LNode) then Continue;
       var LTarget: Int64:= FMessages.InheritedHandler(ARoutine.Id);
       var LChain: TArray<Int64>:= FScope.ChainOf(FScope.ClassOf(ARoutine.Id));
-      if (LTarget = 0) and (Length(LChain) > 1) and FScope.FindMember(LChain[1], ARoutine.ShortName, LMember) then LTarget:= LMember.Id;
+      if (LTarget = 0) and (Length(LChain) > 1) and FScope.FindMember(LChain[1], BareNameOf(ARoutine), LMember) then LTarget:= LMember.Id;
       if LTarget = 0 then Continue;
       var LLink: TFlowLink:= BaseOf(ARoutine, fkCall, LNode);
       LLink.Via:= WORD_INHERITED;
@@ -543,6 +547,7 @@ begin
       AddCall(LRoutine, LNode, LEdges, LLinks, LOutside);
       FLifeCycle.AddCall(LRoutine, LRoutine.Calls[LNode.Call], LNode, BaseOf(LRoutine, fkCall, LNode.Node), LLinks, LTarget);
       FFields.AddCall(LRoutine, LRoutine.Calls[LNode.Call], LNode, BaseOf(LRoutine, fkData, LNode.Node), LLinks);
+      FWindowing.AddCall(LRoutine, LRoutine.Calls[LNode.Call], LNode, BaseOf(LRoutine, fkEvent, LNode.Node), LLinks, LTarget);
     end;
     var LBase: TFlowBase:=
       function(AKind: TFlowKind; const ANode: TTSNode): TFlowLink
@@ -556,6 +561,7 @@ begin
     FLifeCycle.AddImplicitPosts(LRoutine, LBase, LLinks, LTarget);
     FLifeCycle.AddAssignments(LRoutine, LBase, LLinks, LTarget);
     FFields.AddLinks(LRoutine, LBase, LLinks);
+    FWindowing.AddInherited(LRoutine, LBase, LLinks, LTarget);
     Result.Links:= Tidy(LLinks);
     Result.Outside:= LOutside;
   finally

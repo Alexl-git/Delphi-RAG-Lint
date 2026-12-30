@@ -215,7 +215,7 @@ uses
   , DRagLint.Lint.ProjectChecks
   , DRagLint.Project.Resolver
   , DRagLint.Project.Members
-  , DRagLint.Project.Coherence  // dl:unit DRagLint.Project.Coherence accepted -- project_tag_key belong to the interface of that unit; this unit only reads or sets them there
+  , DRagLint.CLI.UnusedFiles  , DRagLint.Project.Coherence  // dl:unit DRagLint.Project.Coherence accepted -- project_tag_key belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Project.OwnRoots
   , DRagLint.Project.DefineProfile
   , DRagLint.Project.CondSelect
@@ -6377,6 +6377,7 @@ var
   Own         : TOwnRoots                                 ;
   LibAdded    : TArray<string>                            ;
 begin
+  if AArgs.UnusedFiles then Exit(DoUnusedFiles(AArgs)); { 2.13: a report of its own, about a folder }
   // Accept either positional arg (AArgs.Path) or explicit --project.
   ProjectFile:= AArgs.Path;
   if (ProjectFile = '') and (AArgs.ProjectPath <> '') then ProjectFile:= AArgs.ProjectPath;

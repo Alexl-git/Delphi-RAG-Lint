@@ -18,6 +18,7 @@ page	sql\DRagLint.FieldRepo.CsvMemTable.pas	1	a CSV file with data
 page	lint\v152\DRagLint.V152.DEFAULTS.pas	1	a list of exceptions the user keeps, settings
 page	lint\v169\DRagLint.V169.Sonar4.pas	1	configuration files beside the sources (.ini, .config, .xml)
 page	lint\v210\DRagLint.V210.SecretFiles.pas	1	configuration files beside the sources
+page	delphi-plugin\DragLint.Plugin.GhostDfm.pas	2	a form as the IDE streams it: a signature word, and form text that keeps other letters as #nnn
 page	delphi-plugin\DragLint.Plugin.Editor.pas	3	two .bat files it writes for cmd.exe and a CSV of the engine
 page	tools\convrules-editor\ConvRules.ConvertEncoding.pas	1	names the page of the PC to the user, who chooses it (stage S4)
 page	tools\convrules-editor\ConvRules.ConvertRun.pas	1	names the page of the PC to the user, who chooses it (stage S4)
