@@ -1454,6 +1454,8 @@ type
     OldBytes: TBytes;
     /// <summary>The bytes to write.</summary>
     NewBytes: TBytes;
+    /// <summary>2.13: the path the file had before a rename of its unit; '' when it kept its name. Read by the undo journal only.</summary>
+    WasFile: string;
   end;
 
   /// <summary>Puts pNew in the place of pFile, which keeps its old content as pBackup (the Windows ReplaceFile).</summary>

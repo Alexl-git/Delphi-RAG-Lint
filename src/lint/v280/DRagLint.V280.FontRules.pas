@@ -15,6 +15,7 @@ uses
   System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.V151.Api
+  , DRagLint.Report.Fonts
   ;
 
 const
@@ -41,6 +42,18 @@ type
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
   end;
 
+/// <summary>The places that set a font in a code file and the form beside it.</summary>
+/// <param name="ACtx">The file and its run; its index adds the units that declare the constants of a font name.</param>
+/// <param name="AOwn">The code file and its form: only their places belong to the file.</param>
+/// <param name="ARead">Every file that was read.</param>
+/// <returns>The places of all files that were read.</returns>
+function FontPlacesOf(const ACtx: TV151FileCtx; out AOwn, ARead: TArray<string>): TArray<TFontPlace>;
+
+/// <summary>Is the font set in a sheet or document of Office?</summary>
+/// <param name="APlace">The place.</param>
+/// <returns>True for code that names Range, Cells, ActiveSheet, ActiveDocument or Selection.</returns>
+function IsInOffice(const APlace: TFontPlace): Boolean;
+
 implementation
 
 uses
@@ -52,7 +65,6 @@ uses
   , DRagLint.Core.Interfaces
   , DRagLint.Report.FontCode // dl:unit DRagLint.Report.FontCode accepted -- the token reader that finds font checks
   , DRagLint.Report.FontOrigin
-  , DRagLint.Report.Fonts
   , DRagLint.V280.FontSettings
   ;
 
@@ -105,7 +117,7 @@ begin
     'or Office fonts: another maker''s font, an own one or a typing error', False));
 end;
 
-{ Is the font set in a sheet or document of Office? Then Office is there, and the list of Windows fonts does not count. }
+{ Then Office is there, and the list of Windows fonts does not count. }
 function IsInOffice(const APlace: TFontPlace): Boolean;
 begin
   Result:= (APlace.Source = fsoCode) and TRegEx.IsMatch(APlace.Component, '(?i)\b(Range|Cells|ActiveSheet|ActiveDocument|Selection)\b(?!\s*:)');
@@ -197,6 +209,19 @@ begin
   GChecked.Names:= Result;
 end;
 
+function FontPlacesOf(const ACtx: TV151FileCtx; out AOwn, ARead: TArray<string>): TArray<TFontPlace>;
+begin
+  AOwn:= [ACtx.Path];
+  if (ACtx.DfmPath <> '') and not SameText(ACtx.DfmPath, ACtx.Path) then AOwn:= AOwn + [ACtx.DfmPath];
+  ARead:= AOwn;
+  Result:= ReadFontReport('', AOwn, nil).Places;
+  if ACtx.Store = nil then Exit;
+  var LMore: TArray<string>:= ConstantFiles(ACtx.Store, ACtx.FileId, Result);
+  if LMore = nil then Exit;
+  ARead:= AOwn + LMore;
+  Result:= ReadFontReport('', ARead, nil).Places;
+end;
+
 function FindingAt(const APlace: TFontPlace; const ARule, AMessage: string): TLintFinding;
 begin
   Result:= Default(TLintFinding);
@@ -222,19 +247,8 @@ begin
   var LAny: Boolean:= False;
   for var LRule: string in RULES do LAny:= LAny or Wanted(LRule);
   if not LAny then Exit;
-  var LOwn: TArray<string>:= [ACtx.Path];
-  if (ACtx.DfmPath <> '') and not SameText(ACtx.DfmPath, ACtx.Path) then LOwn:= LOwn + [ACtx.DfmPath];
-  var LRead: TArray<string>:= LOwn;
-  var LPlaces: TArray<TFontPlace>:= ReadFontReport('', LOwn, nil).Places;
-  if ACtx.Store <> nil then
-  begin
-    var LMore: TArray<string>:= ConstantFiles(ACtx.Store, ACtx.FileId, LPlaces);
-    if LMore <> nil then
-    begin
-      LRead:= LOwn + LMore;
-      LPlaces:= ReadFontReport('', LRead, nil).Places;
-    end;
-  end;
+  var LOwn, LRead: TArray<string>;
+  var LPlaces: TArray<TFontPlace>:= FontPlacesOf(ACtx, LOwn, LRead);
   if LPlaces = nil then Exit;
   var LSettings: TFontSettings:= TFontSettings.Read(ACtx.Cfg);
   var LChecked: TArray<string>:= ChecksOf(LRead);

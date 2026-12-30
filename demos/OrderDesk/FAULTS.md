@@ -9,13 +9,6 @@ Pictures are made for the articles; they are not part of the repository.
 
 | No | Fault | File | Line | Rule | --fix | Picture |
 |---|---|---|---|---|---|---|
-| 1 | Three units use each other in a circle | uCustomers.pas | 45 | circular-uses | no (`cycles --fix`) | circles-before, units-before |
-| 1 | the same circle, seen from uCustomers | uCustomers.pas | 1 | cycle-participant-unit | no (`cycles --fix`) | circles-before |
-| 1 | the same circle, seen from uOrders | uOrders.pas | 1 | cycle-participant-unit | no (`cycles --fix`) | circles-before |
-| 1 | the same circle, seen from uPricing | uPricing.pas | 1 | cycle-participant-unit | no (`cycles --fix`) | circles-before |
-| 2 | Settings and store use each other | uSettings.pas | 39 | circular-uses | no (`cycles --fix`) | circles-before, units-before |
-| 2 | the same circle, seen from uSettings | uSettings.pas | 1 | cycle-participant-unit | no (`cycles --fix`) | circles-before |
-| 2 | the same circle, seen from uStore | uStore.pas | 1 | cycle-participant-unit | no (`cycles --fix`) | circles-before |
 | 3 | The menu item Reports / Print does nothing | uMainForm.pas | 41 | command-does-nothing | no | form-main-before |
 | 4 | The menu item Help / How to use (F1) does nothing | uMainForm.pas | 45 | command-does-nothing | no | form-main-before |
 | 5 | The button Print does nothing | uMainForm.pas | 52 | command-does-nothing | no | form-main-before |
@@ -23,7 +16,6 @@ Pictures are made for the articles; they are not part of the repository.
 | 7 | Vcl.Printers is used and not needed (the printing never came) | uMainForm.pas | 98 | unused-unit-in-uses | yes | units-before |
 | 8 | Vcl.Controls is used and not needed | uReportForm.pas | 9 | unused-unit-in-uses | yes | - |
 | 9 | A function nothing calls | uReport.pas | 51 | unused-global | no | callgraph-before (not in it) |
-| 10 | A public function nothing calls | uPricing.pas | 32 | unused-public-symbol | no | callgraph-before (not in it) |
 | 11 | A field of the order dialog nothing uses | uOrderForm.pas | 40 | unused-private-member | yes | - |
 | 12 | The time of the last save is kept and never read | uStore.pas | 27 | field-written-never-read | no | - |
 | 13 | A variable that is never used | uReport.pas | 60 | unused-local | yes | - |
@@ -46,7 +38,7 @@ Pictures are made for the articles; they are not part of the repository.
 ## Rules that are off by default
 
 These faults are in the program too. Their rules are off by default; switch them on with
-`lint-all --db <db> --enable dfm-text-cut,dfm-control-overlap,input-text-not-checked,form-no-ui-path`.
+`lint-all --db <db> --enable dfm-text-cut,dfm-control-overlap,input-text-not-checked,form-no-ui-path,circular-uses,cycle-participant-unit,unused-public-symbol`.
 
 | No | Fault | File | Line | Rule | --fix | Picture |
 |---|---|---|---|---|---|---|
@@ -54,6 +46,14 @@ These faults are in the program too. Their rules are off by default; switch them
 | 30 | Two buttons of the main window overlap | uMainForm.dfm | 40 | dfm-control-overlap | no | form-main-before |
 | 31 | Quantity and price are converted unchecked | uOrderForm.pas | 117 | input-text-not-checked | no | form-order-before |
 | 6 | No click path leads to the quick order window | uQuickOrderForm.pas | 13 | form-no-ui-path | no | form-quickorder |
+| 1 | Three units use each other in a circle | uCustomers.pas | 45 | circular-uses | no (`cycles --fix`) | circles-before, units-before |
+| 1 | the same circle, seen from uCustomers | uCustomers.pas | 1 | cycle-participant-unit | no (`cycles --fix`) | circles-before |
+| 1 | the same circle, seen from uOrders | uOrders.pas | 1 | cycle-participant-unit | no (`cycles --fix`) | circles-before |
+| 1 | the same circle, seen from uPricing | uPricing.pas | 1 | cycle-participant-unit | no (`cycles --fix`) | circles-before |
+| 2 | Settings and store use each other | uSettings.pas | 39 | circular-uses | no (`cycles --fix`) | circles-before, units-before |
+| 2 | the same circle, seen from uSettings | uSettings.pas | 1 | cycle-participant-unit | no (`cycles --fix`) | circles-before |
+| 2 | the same circle, seen from uStore | uStore.pas | 1 | cycle-participant-unit | no (`cycles --fix`) | circles-before |
+| 10 | A public function nothing calls | uPricing.pas | 32 | unused-public-symbol | no | callgraph-before (not in it) |
 
 ## Flows that are worth a picture (no fault)
 

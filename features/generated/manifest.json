@@ -7761,6 +7761,56 @@
       }
     },
     {
+      "id": "v314-off-by-one-rules",
+      "title": "Counts and borders: five rules",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.13.0",
+      "summary": "Reports an index check that lets the count through, a buffer length in bytes, a Move of one entry too many, and lines that fail for an empty text or list",
+      "intro": "Read this to see what the five rules report, what keeps each of them silent, and what they found in real code.",
+      "help": {
+        "what": "Five lint rules without an automatic fix. ON: index-check-admits-count, buffer-length-in-bytes, move-one-element-too-many. OFF: character-of-empty-string, unsigned-loop-wraps-at-zero. Each reads one file and runs in lint and in lint-all.",
+        "when": "The first three need no setting. Switch the other two on for code that handles input from outside: about half of what they find can really be empty there.",
+        "example": "drag-lint lint-all --db App.sqlite --rule index-check-admits-count,character-of-empty-string",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>[,<id>]` runs only the rules named. --db names the index. --json prints the findings as JSON."
+      },
+      "wikiPage": "off-by-one-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule index-check-admits-count"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint Orders.pas --db <db> --rule character-of-empty-string"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which index checks let one entry too many through?",
+          "command": "drag-lint lint-all --db <db> --rule index-check-admits-count"
+        },
+        {
+          "ask": "Where can Windows write past the end of a text buffer?",
+          "command": "drag-lint lint-all --db <db> --rule buffer-length-in-bytes"
+        },
+        {
+          "ask": "Which lines fail when a text is empty?",
+          "command": "drag-lint lint-all --db <db> --rule character-of-empty-string"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-29",
+        "by": "ENGINE",
+        "build": "2.13.0",
+        "surfaceHash": "5c7eb12cd82cd6492d749c48f5f372c5523b27a56f8780d6463dbad4f170e739"
+      }
+    },
+    {
       "id": "v200-credential-rules",
       "title": "Credentials in URLs, logs and errors; SQL macro text",
       "group": "linting",
@@ -11187,10 +11237,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-25",
+        "date": "2026-12-29",
         "by": "ENGINE",
-        "build": "2.7.0",
-        "surfaceHash": "782f4a6961e94e93553af9f1d4db327f4fcc65fe1a4a61c2793eaa47988009a5"
+        "build": "2.13.0",
+        "surfaceHash": "5c7eb12cd82cd6492d749c48f5f372c5523b27a56f8780d6463dbad4f170e739"
       }
     },
     {
@@ -19559,6 +19609,57 @@
       }
     },
     {
+      "id": "v313-old-forms",
+      "title": "Old 3D borders and fonts outside your list (OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.13.0",
+      "summary": "Two OFF rules for old forms: 3D borders, also when only the class says so by its default, and fonts that are not in your list",
+      "intro": "Read this when you give old forms a new look: which panels still have a 3D border although the form file does not say so, and which controls do not use the font of the project.",
+      "help": {
+        "what": "dfm-old-bevel reports TBevel and similar controls, and panels whose BevelOuter or BevelInner is raised or lowered. A panel without a BevelOuter line is raised too: the rule reads the default from the class. font-not-allowed reports every font in forms and code that is not in the setting allowed_fonts, once at the place that sets it. Both are OFF by default and have no automatic fix.",
+        "when": "Use them when you modernise old forms, and keep them on for forms that come over later.",
+        "example": "```text\ndrag-lint lint-all --db App.sqlite --enable dfm-old-bevel,font-not-allowed\n```",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. Setting in drag-lint-lint.json: \"allowed_fonts\" (a name or a list of names, a * at the end is any rest); without it font-not-allowed reports nothing. dfm-old-bevel needs lint-all and the index of the platform library."
+      },
+      "wikiPage": "old-forms",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable dfm-old-bevel,font-not-allowed"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint MainForm.pas --rule font-not-allowed"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which panels still have the old 3D border?",
+          "command": "drag-lint lint-all --db <db> --rule dfm-old-bevel"
+        },
+        {
+          "ask": "Which controls do not use the font of our project?",
+          "command": "drag-lint lint-all --db <db> --rule font-not-allowed"
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-29",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-29",
+        "by": "ENGINE",
+        "build": "2.13.0",
+        "surfaceHash": "5c7eb12cd82cd6492d749c48f5f372c5523b27a56f8780d6463dbad4f170e739"
+      }
+    },
+    {
       "id": "opaque-to-analysis",
       "title": "Opaque to analysis (lint rule)",
       "group": "linting",
@@ -23098,7 +23199,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n883 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n890 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -29499,6 +29600,135 @@
       }
     },
     {
+      "id": "rename-unit",
+      "title": "Rename a whole unit",
+      "group": "refactoring",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.13.0",
+      "summary": "Gives a unit a new name or another unit scope: file, form, uses entries, project files and qualified names in every project that compiles it, all or nothing",
+      "intro": "Read this when a unit has the wrong name or belongs in another unit scope. The file and its form and include file get the new name, and the heading, every uses entry with its path, the .dpr / .dpk / .dproj entries, unit aliases and the unit name before a dot follow. A place that cannot be proved refuses with file and line. The projects are built before and after, and one undo takes everything back.",
+      "help": {
+        "what": "`drag-lint rename --kind unit --name <Unit> --to <New> --project <X.dproj>` renames a whole unit, also to another unit scope (`Shop.Orders` to `Store.Sales.Orders`): the .pas with its form and include file, the heading, uses entries and their paths, the .dpr / .dpk / .dproj entries, unit aliases, and the unit name before a dot in code. In the IDE it is drag-lint > Refactor > Rename Unit....",
+        "when": "Use it instead of File > Save As or a rename in the Project Manager when other units, qualified names or further projects name the unit. It changes all places or none and names the projects that it does not change.",
+        "example": "```text\ndrag-lint rename --kind unit --name MyApp.Config --to Start.Settings --project MyApp.dproj --db MyApp.sqlite\nMove: C:\\Projects\\MyApp\\MyApp.Config.pas -> Start.Settings.pas\nFile: C:\\Projects\\MyApp\\MyApp.dpr\n  18:3  MyApp.Config -> Start.Settings  (uses)\n  18:26  MyApp.Config -> Start.Settings  (path)\n...\nDry run: 6 place(s), 1 file(s) to rename. Pass --apply to write.\n```\n\nlists every place and writes nothing. When it looks right, repeat with `--apply`.",
+        "flags": "`--name <Unit>` or `--in <Unit.pas>` names the unit, `--to <New>` its full new name. `--project <X.dproj>` is changed and built; `--also-project <Y.dproj>` adds a project that no index holds. Without `--apply` it is a preview (`--json`, `--preview-json` for tools; `--plan` always ends with exit code 0). `--library-db` lets it see whether a library has the new name. `--platform`, `--rsvars` and `--build-timeout` are for the builds."
+      },
+      "wikiPage": "Rename-Unit",
+      "surfaces": [
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Refactor > Rename Unit...",
+          "steps": ["Open the unit in the editor", "Choose drag-lint > Refactor > Rename Unit...", "Type the new name, with its unit scope", "Check the other projects of the open group that must change too", "Press Preview: every file is listed, and each project that would keep the old name is named", "Press Apply; the old file is closed and the new one opened", "If the Project Manager still shows the old name, choose File > Reopen and open the project again"]
+        },
+        {
+          "type": "cli",
+          "verb": "rename",
+          "example": "drag-lint rename --kind unit --name <Unit> --to <New> --project <X.dproj> --db <db>",
+          "usage": "drag-lint rename --kind unit (--name <Unit> | --in <Unit.pas>) --to <NewUnit> --project <X.dproj> [--also-project <Y.dproj>]... --db <db> [--plan|--json|--preview-json|--apply] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] - rename a whole unit, all places or none",
+          "flags": [
+            {
+              "name": "--kind",
+              "arg": "unit",
+              "summary": "what is renamed: here a whole unit."
+            },
+            {
+              "name": "--name",
+              "arg": "<Unit>",
+              "summary": "the unit by its name, with its unit scope."
+            },
+            {
+              "name": "--in",
+              "arg": "<Unit.pas>",
+              "summary": "the unit by its file, instead of --name."
+            },
+            {
+              "name": "--to",
+              "arg": "<NewUnit>",
+              "summary": "the full new name, with its unit scope."
+            },
+            {
+              "name": "--project",
+              "arg": "<X.dproj>",
+              "summary": "the project that compiles the unit; it is changed, and built before and after."
+            },
+            {
+              "name": "--also-project",
+              "arg": "<Y.dproj>",
+              "summary": "another project that is changed and built too, although no index holds it; repeatable, or several separated by a semicolon."
+            },
+            {
+              "name": "--db",
+              "arg": "<db>",
+              "summary": "the index of the project; it tells which other projects own the unit and what an ambiguous name means."
+            },
+            {
+              "name": "--plan",
+              "summary": "print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written."
+            },
+            {
+              "name": "--json",
+              "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+            },
+            {
+              "name": "--preview-json",
+              "summary": "print the edits it would make as JSON (files, ranges, new text) instead of applying them; nothing is written."
+            },
+            {
+              "name": "--apply",
+              "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
+            },
+            {
+              "name": "--library-db",
+              "arg": "<lib>",
+              "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
+            },
+            {
+              "name": "--platform",
+              "arg": "<p>",
+              "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
+            },
+            {
+              "name": "--rsvars",
+              "arg": "<bat>",
+              "summary": "path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found."
+            },
+            {
+              "name": "--build-timeout",
+              "arg": "<s>",
+              "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+            }
+          ]
+        },
+        {
+          "type": "mcp",
+          "tool": "rename_unit"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I rename a unit and everything that uses it?",
+          "command": "drag-lint rename --kind unit --name <Unit> --to <New> --project <X.dproj> --db <db> --apply"
+        },
+        {
+          "ask": "How do I move a unit to another unit scope or namespace?",
+          "command": "drag-lint rename --kind unit --name Shop.Orders --to Store.Sales.Orders --project <X.dproj> --db <db>"
+        },
+        {
+          "ask": "How do I take the rename of a unit back?",
+          "command": "drag-lint undo-change --in <NewUnit.pas>"
+        }
+      ],
+      "notes": "2.13 RENUNIT314; guard area v314renunit",
+      "verified": {
+        "date": "2026-12-29",
+        "by": "ENGINE",
+        "build": "2.13.0",
+        "surfaceHash": "9800fed0fc960292be2cdb01ae7022ede48c3e14c9a70e47b54109c1614bc950"
+      }
+    },
+    {
       "id": "rename-symbol",
       "title": "Rename Symbol",
       "group": "refactoring",
@@ -29511,7 +29741,7 @@
         "what": "`drag-lint rename --kind symbol --name <QName> --to <New>` renames a symbol and every reference the index knows about across the indexed project in one step, proving each occurrence. In the IDE it is drag-lint > Refactor > Rename Symbol..., also on the key Ctrl+Alt+R. `--apply` refuses what it cannot prove (exit 2) and passes the compile gate; the LSP rename can build its edits on a scratch mirror first (setting `renameCompileGate`).",
         "when": "Use it instead of a text find-and-replace when a symbol appears in many units, or when the same name belongs to different symbols in different places.",
         "example": "```text\ndrag-lint rename --kind symbol --name DRagLint.CLI.Common.NoDbResolved --to NoDbWasResolved --plan --db src\\cli\\_D-RAG\\drag-lint.sqlite\nFile: ...\\src\\cli\\DRagLint.CLI.Common.pas\n  L2041:C10  NoDbResolved -> NoDbWasResolved\n  L942:C10  NoDbResolved -> NoDbWasResolved\nFile: ...\\src\\cli\\DRagLint.CLI.Graph.pas\n  L677:C6  NoDbResolved -> NoDbWasResolved\n```\n\nprints each edit it would make (42 lines for this routine, six shown). Repeat with `--apply --project App.dproj` to write the edits and build the project before and after.",
-        "flags": "`--kind symbol|param|...` selects what is renamed; `--name <QName>` and `--to <New>` the old and new name; `--plan` or `--preview-json` preview, `--apply` writes (`--project <X.dproj>` for the build gate, `--no-compile` to skip it); `--library-db <lib>` lets a rename read a library; `--no-backup`; `--platform <p>`; `--json`. A unit is never renamed: its name is the name of its file, and the verb changes text only."
+        "flags": "`--kind symbol|param|...` selects what is renamed; `--name <QName>` and `--to <New>` the old and new name; `--plan` or `--preview-json` preview, `--apply` writes (`--project <X.dproj>` for the build gate, `--no-compile` to skip it); `--library-db <lib>` lets a rename read a library; `--no-backup`; `--platform <p>`; `--json`. A unit is renamed with `--kind unit`."
       },
       "wikiPage": "Rename-Symbol",
       "surfaces": [
@@ -29623,7 +29853,7 @@
             }
           ],
           "helpOrder": 59,
-          "help": ["  drag-lint rename --kind symbol --name <QName> --to <New> [--json] [--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library). A unit is never renamed (its name is its file name; the verb changes text, it does not move files).", "  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json] [--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix); a parameter also from its place in the heading of a class, record, interface or interface section", "  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)", "      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)", "      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)"]
+          "help": ["  drag-lint rename --kind symbol --name <QName> --to <New> [--json] [--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library). A unit is renamed with --kind unit.", "  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json] [--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix); a parameter also from its place in the heading of a class, record, interface or interface section", "  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)", "      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)", "      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)"]
         }
       ],
       "audience": "both",
@@ -49038,6 +49268,26 @@
         "wikiAnchor": "boolean-result-returned-directly"
       },
       {
+        "id": "rule.buffer-length-in-bytes",
+        "title": "buffer-length-in-bytes",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SizeOf of an array of Char given to a routine that counts characters (GetModuleFileName, StrPLCopy): the buffer is only half as long... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule buffer-length-in-bytes"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "buffer-length-in-bytes"
+      },
+      {
         "id": "rule.calc-field-read-before-calculated",
         "title": "calc-field-read-before-calculated",
         "group": "linting",
@@ -49236,6 +49486,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "char-to-pchar"
+      },
+      {
+        "id": "rule.character-of-empty-string",
+        "title": "character-of-empty-string",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "S[1] or S[Length(S)] of a text that the routine never tested for being empty: an access violation for an empty string (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule character-of-empty-string"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "character-of-empty-string"
       },
       {
         "id": "rule.checks-disabled-directive",
@@ -52118,6 +52388,26 @@
         "wikiAnchor": "dfm-mixed-fonts"
       },
       {
+        "id": "rule.dfm-old-bevel",
+        "title": "dfm-old-bevel",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A control has the raised or lowered 3D border of old Windows: a bevel, or a panel with BevelOuter, also when the form does not say so because... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-old-bevel"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-old-bevel"
+      },
+      {
         "id": "rule.dfm-password-edit-unmasked",
         "title": "dfm-password-edit-unmasked",
         "group": "linting",
@@ -54938,6 +55228,26 @@
         "wikiAnchor": "font-needs-windows-11"
       },
       {
+        "id": "rule.font-not-allowed",
+        "title": "font-not-allowed",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form or code sets a font that is not in the list \"allowed_fonts\" of drag-lint-lint.json; without this list the rule reports nothing (visual, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule font-not-allowed"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "font-not-allowed"
+      },
+      {
         "id": "rule.font-not-from-windows",
         "title": "font-not-from-windows",
         "group": "linting",
@@ -56456,6 +56766,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "index-before-bounds-check"
+      },
+      {
+        "id": "rule.index-check-admits-count",
+        "title": "index-check-admits-count",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An index check that lets the count itself through (`if I > L.Count then Exit`) before L[I]: the last index is Count - 1 (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule index-check-admits-count"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "index-check-admits-count"
       },
       {
         "id": "rule.index-loop-to-for-in",
@@ -58756,6 +59086,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "monitor-wait-not-in-loop"
+      },
+      {
+        "id": "rule.move-one-element-too-many",
+        "title": "move-one-element-too-many",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Move closes the gap of a deleted entry with Count - I instead of Count - I - 1 entries: the last one is read from beyond the end (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule move-one-element-too-many"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "move-one-element-too-many"
       },
       {
         "id": "rule.msg-destructive-default",
@@ -64816,6 +65166,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "unsigned-compare-always-true"
+      },
+      {
+        "id": "rule.unsigned-loop-wraps-at-zero",
+        "title": "unsigned-loop-wraps-at-zero",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A for loop with an unsigned counter that ends at X - 1: for X = 0 it runs through the whole range of the type (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule unsigned-loop-wraps-at-zero"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "unsigned-loop-wraps-at-zero"
       },
       {
         "id": "rule.unused-enum-value",

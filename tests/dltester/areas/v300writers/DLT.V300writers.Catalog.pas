@@ -79,7 +79,7 @@ begin
   Result:= 'verb:' + pVerb;
   var More: TMatch:= Default(TMatch);
   if MatchStr(pVerb, WITH_SECOND_WORD) then More:= TRegEx.Match(pRest, '^\s+([a-z][\w-]*)')
-  else if MatchStr(pVerb, WITH_SWITCH) then More:= TRegEx.Match(pRest, '(--[a-z][\w-]*(?: (?:symbol|param)\b)?)');
+  else if MatchStr(pVerb, WITH_SWITCH) then More:= TRegEx.Match(pRest, '(--[a-z][\w-]*(?: (?:symbol|param|unit)\b)?)');
   if More.Success then Result:= Result + ' ' + More.Groups[1].Value;
 end;
 

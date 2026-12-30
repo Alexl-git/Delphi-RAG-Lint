@@ -2116,6 +2116,8 @@ Described in:
 * [Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)](../../docs/wiki/proof-rules.md)
 * [Half-filled records, code page texts, comments in forms: six rules](../../docs/wiki/own-fault-rules.md)
 * [Wrong use of Windows and RTL calls: seven rules](../../docs/wiki/system-call-rules.md)
+* [Old 3D borders and fonts outside your list (OFF)](../../docs/wiki/old-forms.md)
+* [Counts and borders: five rules](../../docs/wiki/off-by-one-rules.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -2286,6 +2288,8 @@ Described in:
 * [Captions, shortcuts, dialogs and messages by the UI guidelines (eleven rules)](../../docs/wiki/ui-wording-layout.md)
 * [Fonts too small to read or not on this PC (four rules)](../../docs/wiki/font-sizes.md)
 * [Components named in a string](../../docs/wiki/component-names.md)
+* [Old 3D borders and fonts outside your list (OFF)](../../docs/wiki/old-forms.md)
+* [Counts and borders: five rules](../../docs/wiki/off-by-one-rules.md)
 
 ### lint-project
 
@@ -3001,6 +3005,7 @@ drag-lint rename --kind symbol --name <QName> --to <New> [--json] [--plan|--appl
 | `--line` | `<L>` | line number (1-based) of the position the command works on. |  |
 | `--col` | `<C>` | column number (1-based) of the position the command works on. |  |
 | `--dry-run` |  | only report what would be done; nothing is written, started or changed. |  |
+| `--also-project` | `<Y.dproj>` | another project that is changed and built too, although no index holds it; repeatable, or several separated by a semicolon. |  |
 | `--verify-edits` |  | compile-check each edit and roll back one that breaks the build. |  |
 | `--verify-strict` |  | treat any compiler warning of the edited unit as a failure of the edit. |  |
 | `--delphi-lsp-config` | `<file>` | a .delphilsp.json file passed to DelphiLSP instead of the one found next to the project. |  |
@@ -3013,6 +3018,7 @@ drag-lint rename --kind symbol --name <QName> --to <New> [--json] [--plan|--appl
 Described in:
 
 * [Rename Symbol](../../docs/wiki/Rename-Symbol.md)
+* [Rename a whole unit](../../docs/wiki/Rename-Unit.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 
 ### repo

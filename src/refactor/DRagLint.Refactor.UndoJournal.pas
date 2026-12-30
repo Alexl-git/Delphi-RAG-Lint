@@ -36,20 +36,21 @@ procedure WriteUndoJournal(const pJournal, pSchema: string; const pOutputs: TArr
 /// <param name="pJournal">The file WriteUndoJournal wrote.</param>
 /// <param name="pSchema">The name of the format.</param>
 /// <param name="pBackup">What is kept of the content that goes.</param>
-/// <returns>The files.</returns>
-/// <exception cref="EUndoJournal">There is no such run, a backup is missing, or a file was changed since.</exception>
+/// <returns>The files; one that a rename of its unit moved has its old path again.</returns>
+/// <exception cref="EUndoJournal">There is no such run, a backup is missing, a file was changed since, or a new file has the old name.</exception>
 /// <exception cref="EDfmWriteError">A file is held by another program.</exception>
 function UndoFromJournal(const pJournal, pSchema: string; pBackup: TUndoBackup = ubBeside): TArray<string>;
 
 /// <summary>The backup of one file in a journal.</summary>
 /// <param name="pJournal">The file WriteUndoJournal wrote.</param>
-/// <param name="pFileName">The full path of the file, in any case.</param>
+/// <param name="pFileName">The full path of the file, in any case; of a file that was renamed, the new or the old one.</param>
 /// <returns>The path of the backup; '' when the journal does not name the file, or cannot be read.</returns>
 function BackupInJournal(const pJournal, pFileName: string): string;
 
 implementation
 
 uses
+  System.Classes,
   System.Hash,
   System.IOUtils,
   System.JSON,
@@ -58,6 +59,8 @@ uses
 
 const
   JSON_INDENT = 2;
+  { the path of a file before the run, when the run gave it another name }
+  KEY_WAS = 'was';
 
 function HashOf(const pBytes: TBytes): string;
 begin
@@ -85,7 +88,12 @@ begin
     var Files:= TJSONArray.Create;
     Root.AddPair('schema', pSchema).AddPair('files', Files);
     for var I:= 0 to High(pOutputs) do
-      Files.AddElement(TJSONObject.Create.AddPair('file', pOutputs[I].FileName).AddPair('backup', pBackups[I]).AddPair('sha256', HashOf(pOutputs[I].NewBytes)));
+    begin
+      var Entry:= TJSONObject.Create.AddPair('file', pOutputs[I].FileName).AddPair('backup', pBackups[I]).AddPair('sha256', HashOf(pOutputs[I].NewBytes));
+      Files.AddElement(Entry);
+      if pOutputs[I].WasFile <> '' then
+        Entry.AddPair(KEY_WAS, pOutputs[I].WasFile);
+    end;
     TFile.WriteAllBytes(pJournal, TEncoding.UTF8.GetBytes(JsonDocText(Root, JSON_INDENT)));
   finally
     Root.Free;
@@ -100,15 +108,58 @@ begin
     var Files: TJSONArray;
     if (Root is TJSONObject) and Root.TryGetValue<TJSONArray>('files', Files) then
       for var Item in Files do
-        if SameText(Item.GetValue<string>('file', ''), pFileName) then
+        if SameText(Item.GetValue<string>('file', ''), pFileName) or SameText(Item.GetValue<string>(KEY_WAS, ''), pFileName) then
           Exit(Item.GetValue<string>('backup', ''));
   finally
     Root.Free;
   end;
 end;
 
+type
+  { A file of the run that has another name than before. }
+  TMovedBack = record
+    NewPath, OldPath: string;
+    OldBytes: TBytes;
+  end;
+
+{ Raises when a renamed file cannot go back; nothing is written yet. }
+procedure CheckMove(const pMoved: TMovedBack);
+begin
+  if TFile.Exists(pMoved.OldPath) or TDirectory.Exists(pMoved.OldPath) then
+    raise EUndoJournal.CreateFmt('%s cannot have its old name again: %s exists', [pMoved.NewPath, pMoved.OldPath]);
+  try
+    TFileStream.Create(pMoved.NewPath, fmOpenReadWrite or fmShareExclusive).Free;
+  except
+    on E: EStreamError do
+      Exception.RaiseOuterException(EUndoJournal.CreateFmt('%s cannot be taken away: %s', [pMoved.NewPath, E.Message]));
+  end;
+end;
+
+{ Writes the renamed files under their old names, then the others; a failure takes the first ones away again. The files under the new names go last. }
+procedure MoveBack(const pMoved: TArray<TMovedBack>; const pReplaceOthers: TProc);
+begin
+  for var Moved in pMoved do
+    CheckMove(Moved);
+  var Made: TArray<string>:= nil;
+  try
+    for var Moved in pMoved do
+    begin
+      Made:= Made + [Moved.OldPath];
+      TFile.WriteAllBytes(Moved.OldPath, Moved.OldBytes);
+    end;
+    pReplaceOthers();
+  except
+    for var Path in Made do
+      System.SysUtils.DeleteFile(Path);
+    raise;
+  end;
+  for var Moved in pMoved do
+    TFile.Delete(Moved.NewPath);
+end;
+
 function UndoFromJournal(const pJournal, pSchema: string; pBackup: TUndoBackup): TArray<string>;
 begin
+  var MovedFiles: TArray<TMovedBack>:= nil;
   var Kept: TArray<string>:= nil;
   Result:= nil;
   if not TFile.Exists(pJournal) then
@@ -130,6 +181,17 @@ begin
       if HashOf(Output.OldBytes) <> Item.GetValue<string>('sha256', '') then
         raise EUndoJournal.CreateFmt('%s was changed after the run; its old content is in %s', [Output.FileName, Backup]);
       Output.NewBytes:= TSourceFile.ReadAllBytes(Backup);
+      Output.WasFile:= Item.GetValue<string>(KEY_WAS, '');
+      if (Output.WasFile <> '') and not SameText(Output.WasFile, Output.FileName) then
+      begin
+        var Moved: TMovedBack;
+        Moved.NewPath:= Output.FileName;
+        Moved.OldPath:= Output.WasFile;
+        Moved.OldBytes:= Output.NewBytes;
+        MovedFiles:= MovedFiles + [Moved];
+        Result:= Result + [Moved.OldPath];
+        Continue;
+      end;
       Outputs:= Outputs + [Output];
       Kept:= Kept + [Backup];
       Result:= Result + [Output.FileName];
@@ -137,10 +199,17 @@ begin
   finally
     Root.Free;
   end;
-  if pBackup = ubBeside then
-    WriteOutputs(Outputs)
-  else
-    ReplaceOutputs(Outputs, Kept);
+  MoveBack(MovedFiles,
+    procedure
+    begin
+      if pBackup = ubBeside then
+        WriteOutputs(Outputs)
+      else
+        ReplaceOutputs(Outputs, Kept);
+    end);
+  for var Output in Outputs do { only upper and lower case of the name had changed }
+    if (Output.WasFile <> '') and not RenameFile(Output.FileName, Output.WasFile) then
+      raise EUndoJournal.CreateFmt('%s has its old content again, but not its old name: %s', [Output.FileName, SysErrorMessage(GetLastError)]);
   TFile.Delete(pJournal);
 end;
 
