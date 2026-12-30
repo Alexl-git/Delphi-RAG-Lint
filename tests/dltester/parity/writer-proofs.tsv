@@ -78,6 +78,7 @@ verb:repo regen-build	no-source	writes a new database
 verb:repo renumber-regions	case	repo renumber-regions
 verb:repo restore	case	repo restore --run
 verb:repo seed-fb	no-source	writes the repository
+verb:repo setup-like	case	repo setup-like
 verb:repo sync-events	case	repo sync-events
 verb:repo update-orm	case	repo update-orm
 verb:repo upgrade-orm-headers	case	repo upgrade-orm-headers

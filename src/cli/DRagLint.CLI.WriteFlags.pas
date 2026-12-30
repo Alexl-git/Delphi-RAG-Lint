@@ -42,7 +42,7 @@ const
   LINT_FIX = GATED;
   REDUNDANT_CAST = 'redundant-cast'; { its fix has a run of its own, which reads --no-compile }
 
-  WRITERS: array[0..45] of TWriter = (
+  WRITERS: array[0..46] of TWriter = (
     (Verb: 'lint';                     Obeys: LINT_FIX),
     (Verb: 'lint-all';                 Obeys: LINT_FIX),
     (Verb: 'lint-project';             Obeys: LINT_FIX),
@@ -88,7 +88,8 @@ const
     (Verb: 'repo gen-calc';            Obeys: [wfDryRun]),
     (Verb: 'repo gen-events';          Obeys: [wfDryRun]),
     (Verb: 'repo gen-handlers';        Obeys: [wfDryRun]),
-    (Verb: 'repo sync-events';         Obeys: [wfDryRun])
+    (Verb: 'repo sync-events';         Obeys: [wfDryRun]),
+    (Verb: 'repo setup-like';          Obeys: [wfDryRun])
   );
 
 { The flags of the run, in the order of FLAG_NAMES. }

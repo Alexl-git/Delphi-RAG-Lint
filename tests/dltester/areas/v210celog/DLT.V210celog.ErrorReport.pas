@@ -35,14 +35,10 @@ type
     /// DRagLint.Core.EurekaLogStarted directly behind it; without them EurekaLog 7.17 can hang the start for ever. Controls: a planted program without
     /// them is found, and the scan sees the engine, the console, the viewer and this tester.</summary>
     [Test] procedure EveryProgramWithEurekaLogStartsWithoutItsThread;
-    /// <summary>On a full machine a thread can need seconds for its first step. A thread of the program that is held for three seconds at the start
-    /// is still there afterwards, and the program then runs to its end. EurekaLog 7.17 ended such threads by force; one that held the lock for loading
-    /// DLLs took it along, and the program hung for ever. Program: this tester with --status, its own start units are the ones of the other
-    /// programs. Control: the thread was really held.</summary>
-    [Test]
-    [TestCase('First thread', '1')]
-    [TestCase('Second thread', '2')]
-    procedure SlowThreadsAtTheStartAreNotEnded(pNo: Integer);
+    /// <summary>A program with EurekaLog starts no thread before its first line, so none can be ended by force (hang at the start) and none can take
+    /// its first step after the RTL has freed its memory (exit code 0xC0000005, seen once in about 30,000 starts of a full machine). Program: this
+    /// tester with --status, its start units are the ones of the other programs. Control: the same count sees the thread of an index run.</summary>
+    [Test] procedure EurekaLogStartsNoThread;
   end;
 
 implementation
@@ -120,43 +116,28 @@ begin
     Assert.IsTrue(MatchText(Name, Seen), 'control: the scan has not seen ' + Name + '; ' + string.Join(' ', Seen));
 end;
 
-type
-  { What became of the thread that was held }
-  THeldThread = record
-    Held, EndedWhileHeld, ProgramEnded: Boolean;
-    ExitCode: DWORD;
-  end;
-
-{ Starts pExe under a debugger and holds the pNo-th thread that begins in the program's own code. }
-function HoldThreadAtStart(const pExe, pArgs: string; pNo: Integer): THeldThread;
+{ Runs pExe under a debugger. The number of threads that begin in the program's own code, the main thread not counted. }
+function ThreadsOf(const pExe, pArgs: string; out pExitCode: Integer): Integer;
 const
-  HOLD_MS = 3000;
   LIMIT_MS = 60000;
   EVENT_MS = 50;
   THREAD_NAME = $406D1388; { the exception that only names a thread }
 begin
-  Result := Default(THeldThread);
+  Result := 0;
+  pExitCode := -1; { not ended }
   var Si: TStartupInfo := Default(TStartupInfo);
   var Pi: TProcessInformation;
   Si.cb := SizeOf(Si);
   var Cmd: string := '"' + pExe + '" ' + pArgs;
   UniqueString(Cmd);
-  Win32Check(CreateProcess(nil, PChar(Cmd), nil, nil, False, DEBUG_ONLY_THIS_PROCESS or CREATE_NO_WINDOW, nil, nil, Si, Pi));
+  Win32Check(CreateProcess(PChar(pExe), PChar(Cmd), nil, nil, False, DEBUG_ONLY_THIS_PROCESS or CREATE_NO_WINDOW, nil, nil, Si, Pi));
   try
     var Base: NativeUInt := 0;
     var Size: NativeUInt := 0;
-    var Seen: Integer := 0;
-    var HeldId: DWORD := 0;
-    var HeldThread: THandle := 0;
-    var HeldAt: UInt64 := 0;
+    var Ended: Boolean := False;
     var Start: UInt64 := GetTickCount64;
-    while not Result.ProgramEnded and (GetTickCount64 - Start < LIMIT_MS) do
+    while not Ended and (GetTickCount64 - Start < LIMIT_MS) do
     begin
-      if (HeldThread <> 0) and (GetTickCount64 - HeldAt >= HOLD_MS) then
-      begin
-        ResumeThread(HeldThread);
-        HeldThread := 0;
-      end;
       var E: TDebugEvent;
       if not WaitForDebugEvent(E, EVENT_MS) then
         Continue;
@@ -177,23 +158,7 @@ begin
           begin
             var Entry: NativeUInt := NativeUInt(E.CreateThread.lpStartAddress);
             if (Entry >= Base) and (Entry < Base + Size) then
-            begin
-              Inc(Seen);
-              if Seen = pNo then
-              begin
-                HeldThread := E.CreateThread.hThread;
-                HeldId := E.dwThreadId;
-                HeldAt := GetTickCount64;
-                Result.Held := SuspendThread(HeldThread) <> DWORD(-1);
-              end;
-            end;
-          end;
-        EXIT_THREAD_DEBUG_EVENT:
-          if (E.dwThreadId = HeldId) and (HeldThread <> 0) then
-          begin
-            { the end of the program ends it too, with the exit code of the program }
-            Result.EndedWhileHeld := E.ExitThread.dwExitCode = 0;
-            HeldThread := 0;
+              Inc(Result);
           end;
         LOAD_DLL_DEBUG_EVENT:
           CloseHandle(E.LoadDll.hFile);
@@ -202,27 +167,33 @@ begin
             Answer := DBG_EXCEPTION_NOT_HANDLED;
         EXIT_PROCESS_DEBUG_EVENT:
           begin
-            Result.ProgramEnded := True;
-            Result.ExitCode := E.ExitProcess.dwExitCode;
+            Ended := True;
+            pExitCode := Integer(E.ExitProcess.dwExitCode);
           end;
       end;
       ContinueDebugEvent(E.dwProcessId, E.dwThreadId, Answer);
     end;
-    if not Result.ProgramEnded then
+    if not Ended then
+    begin
       TerminateProcess(Pi.hProcess, 1);
+      Assert.Fail('the program did not come to its end: ' + Cmd);
+    end;
   finally
     CloseHandle(Pi.hThread);
     CloseHandle(Pi.hProcess);
   end;
 end;
 
-procedure TDLTV210CelogErrorReportTest.SlowThreadsAtTheStartAreNotEnded(pNo: Integer);
+procedure TDLTV210CelogErrorReportTest.EurekaLogStartsNoThread;
+var
+  Code: Integer;
 begin
-  var Got: THeldThread := HoldThreadAtStart(ParamStr(0), '--status --pid 1', pNo); { no such tester: exit code 1 }
-  Assert.IsTrue(Got.Held, 'control: the program started no such thread');
-  Assert.IsFalse(Got.EndedWhileHeld, 'the thread was ended by force while it was held');
-  Assert.IsTrue(Got.ProgramEnded, 'the program did not come to its end');
-  Assert.AreEqual(1, Integer(Got.ExitCode), 'control: only with this exit code the two ends of a thread can be told apart');
+  var Dir: string := TDLTemp.NewTestDir('V210CelogErrorReport', 'threads');
+  TFile.WriteAllText(TPath.Combine(Dir, 'U1.pas'), 'unit U1;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10, TEncoding.ASCII);
+  Assert.IsTrue(ThreadsOf(TDLPaths.EngineExe, Format('index "%s" --db "%s"', [Dir, TPath.Combine(Dir, 'u.sqlite')]), Code) > 0,
+    'control: the count has not seen the thread of an index run');
+  Assert.AreEqual(0, ThreadsOf(ParamStr(0), '--status --pid 1', Code), 'EurekaLog started a thread of its own');
+  Assert.AreEqual(1, Code, 'control: no such tester, so exit code 1');
 end;
 
 function NewLogDir(const pTest: string): string;

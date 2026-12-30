@@ -2206,6 +2206,10 @@ begin
     else if (A = '--table') and (i < ParamCount) then Inc(i)
     { 2.9 FEV29-A: repo event-side and repo describe --event-sides; read from ParamStr }
     else if (A = '--set') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
+    { 2.14 LIKETHAT314: repo setup-like; read from ParamStr }
+    else if (A = '--to-dataset') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
+    else if (A = '--to-view') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
+    else if (A = '--undo') and (Result.Command = 'repo') then { switch, read from ParamStr }
     { 2.9 FEV29-C: repo sync-events; read from ParamStr }
     else if (A = '--to-server') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)
     else if (A = '--targets') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i)

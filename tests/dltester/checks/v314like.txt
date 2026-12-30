@@ -1,0 +1,29 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV314LikeDialogTest.D1_Defaults
+TDLV314LikeDialogTest.D2_ArgumentsGiveThePlan
+TDLV314LikeDialogTest.D3_TwoGrids
+TDLV314LikeDialogTest.D4_NoPlan
+TDLV314LikeDialogTest.D5_Undo
+@TDLV314LikeDialogTest.D6_Layout
+	.144
+	.192
+	.96
+TDLV314LikeTest.A1_ApplyOnAnEmptyDataset
+TDLV314LikeTest.A2_SecondRunIsEmpty
+TDLV314LikeTest.A3_CalcOrder
+TDLV314LikeTest.A4_DryRunWins
+TDLV314LikeTest.B1_SqlReturnsLess
+TDLV314LikeTest.C1_Select
+TDLV314LikeTest.D1_RepositoryIsOnlyRead
+TDLV314LikeTest.D2_OlderRepository
+TDLV314LikeTest.H1_OwnHandlerStays
+TDLV314LikeTest.L1_ListAndProjectWithoutRepository
+TDLV314LikeTest.O1_Order
+TDLV314LikeTest.P1_PlanWritesNothing
+TDLV314LikeTest.P2_PlanAsJson
+TDLV314LikeTest.R1_Refusals
+TDLV314LikeTest.R2_WithoutGrid
+TDLV314LikeTest.S1_SameForm
+TDLV314LikeTest.U1_Undo
+TDLV314LikeTest.U2_UndoAfterAnEdit
