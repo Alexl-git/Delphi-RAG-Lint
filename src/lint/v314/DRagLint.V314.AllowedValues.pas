@@ -33,6 +33,7 @@ implementation
 uses
   System.SysUtils
   , System.StrUtils
+  , System.Math
   , System.RegularExpressions
   , FireDAC.Comp.Client
   , DRagLint.Storage.SQLite
@@ -129,7 +130,7 @@ begin
     begin
       if (LItem.Kind <> slkText) or SameTexts(AFact, LItem.Text, AValue.Text) then Exit;
     end
-    else if not LiteralNumber(LItem, LAllowed) or (LAllowed = LNumber) then Exit;
+    else if not LiteralNumber(LItem, LAllowed) or SameValue(LAllowed, LNumber) then Exit;
   end;
   Result:= True;
 end;

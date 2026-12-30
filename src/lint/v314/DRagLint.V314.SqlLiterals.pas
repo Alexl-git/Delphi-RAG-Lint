@@ -63,6 +63,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.Character
+  , System.Math
   , System.Generics.Collections
   ;
 
@@ -140,10 +141,10 @@ begin
   Inc(FPos);
   while FPos <= Length(FSql) do
   begin
-    if Peek(0) <> LQuote then LText:= LText + Peek(0)
+    if Peek(0) <> LQuote then LText:= LText + Peek(0)  // dl:ok concat-in-loop -- one short literal of a statement
     else if Peek(1) = LQuote then
     begin
-      LText:= LText + LQuote;
+      LText:= LText + LQuote;  // dl:ok concat-in-loop -- one short literal of a statement
       Inc(FPos);
     end
     else Break;
@@ -224,17 +225,17 @@ end;
 
 function IsMark(const ATokens: TTokens; AAt: Integer; const AMark: string): Boolean;
 begin
-  Result:= (AAt >= 0) and (AAt <= High(ATokens)) and (ATokens[AAt].Kind = tkMark) and (ATokens[AAt].Text = AMark);
+  Result:= InRange(AAt, 0, High(ATokens)) and (ATokens[AAt].Kind = tkMark) and (ATokens[AAt].Text = AMark);
 end;
 
 function IsWord(const ATokens: TTokens; AAt: Integer; const AWord: string): Boolean;
 begin
-  Result:= (AAt >= 0) and (AAt <= High(ATokens)) and (ATokens[AAt].Kind = tkWord) and (ATokens[AAt].Text = AWord);
+  Result:= InRange(AAt, 0, High(ATokens)) and (ATokens[AAt].Kind = tkWord) and (ATokens[AAt].Text = AWord);
 end;
 
 function IsName(const ATokens: TTokens; AAt: Integer): Boolean;
 begin
-  Result:= (AAt >= 0) and (AAt <= High(ATokens)) and (ATokens[AAt].Kind in [tkWord, tkName]);
+  Result:= InRange(AAt, 0, High(ATokens)) and (ATokens[AAt].Kind in [tkWord, tkName]);
 end;
 
 { The bracket that closes the one at AAt; -1 when there is none. }
@@ -431,6 +432,7 @@ type
     function IsColumn(AAt: Integer): Boolean;
     function Split(const ASpan: TSpan; const AWord: string): TSpans;
     function ReadList(const ASpan: TSpan; out AValues: TArray<TSqlLiteral>): Boolean;
+    function ReadBehindColumn(const ASpan: TSpan; out AValues: TArray<TSqlLiteral>): Boolean;
     function ReadAtom(const ASpan: TSpan; out AValues: TArray<TSqlLiteral>): Boolean;
     function ReadAll(const ASpan: TSpan; out AValues: TArray<TSqlLiteral>): Boolean;
     function ReadAny(const ASpan: TSpan; out AValues: TArray<TSqlLiteral>): Boolean;
@@ -485,6 +487,17 @@ begin
   Result:= AValues <> nil;
 end;
 
+{ What stands behind the column at the start of ASpan: IN (..), = x or IS NULL. }
+function TCheckReader.ReadBehindColumn(const ASpan: TSpan; out AValues: TArray<TSqlLiteral>): Boolean;
+begin
+  AValues:= nil;
+  if IsWord(FTokens, ASpan.First + 1, W_IN) and IsMark(FTokens, ASpan.First + 2, OPEN_BRACKET) and (ClosingOf(FTokens, ASpan.First + 2) = ASpan.Last) then
+    Exit(ReadList(SpanOf(ASpan.First + IN_LIST_START, ASpan.Last - 1), AValues));
+  if IsMark(FTokens, ASpan.First + 1, EQUALS) and (ASpan.Last >= ASpan.First + LAST_OF_THREE) then
+    Exit(ReadList(SpanOf(ASpan.First + LAST_OF_THREE, ASpan.Last), AValues));
+  Result:= IsWord(FTokens, ASpan.First + 1, W_IS) and (ASpan.Last = ASpan.First + LAST_OF_THREE) and IsWord(FTokens, ASpan.Last, W_NULL);
+end;
+
 { COL IN (..), COL = x, x = COL, COL IS NULL, or a bracket around a whole condition. }
 function TCheckReader.ReadAtom(const ASpan: TSpan; out AValues: TArray<TSqlLiteral>): Boolean;
 begin
@@ -492,16 +505,8 @@ begin
   if ASpan.First > ASpan.Last then Exit(False);
   if IsMark(FTokens, ASpan.First, OPEN_BRACKET) and (ClosingOf(FTokens, ASpan.First) = ASpan.Last) then
     Exit(ReadAny(SpanOf(ASpan.First + 1, ASpan.Last - 1), AValues));
-  if IsColumn(ASpan.First) then
-  begin
-    if IsWord(FTokens, ASpan.First + 1, W_IN) and IsMark(FTokens, ASpan.First + 2, OPEN_BRACKET) and (ClosingOf(FTokens, ASpan.First + 2) = ASpan.Last) then
-      Exit(ReadList(SpanOf(ASpan.First + IN_LIST_START, ASpan.Last - 1), AValues));
-    if IsWord(FTokens, ASpan.First + 1, W_IS) then
-      Exit((ASpan.Last = ASpan.First + LAST_OF_THREE) and IsWord(FTokens, ASpan.Last, W_NULL));
-    if IsMark(FTokens, ASpan.First + 1, EQUALS) and (ASpan.Last >= ASpan.First + LAST_OF_THREE) then
-      Exit(ReadList(SpanOf(ASpan.First + LAST_OF_THREE, ASpan.Last), AValues));
-    Exit(False);
-  end;
+  if IsColumn(ASpan.First) then Exit(ReadBehindColumn(ASpan, AValues));
+
   Result:= IsColumn(ASpan.Last) and IsMark(FTokens, ASpan.Last - 1, EQUALS) and ReadList(SpanOf(ASpan.First, ASpan.Last - LAST_OF_THREE), AValues);
 end;
 
@@ -517,7 +522,7 @@ begin
       if LItem.Kind <> LOther.Kind then Exit(ALeft);
       var LOne, LTwo: Double;
       if LItem.Text.TrimRight = LOther.Text.TrimRight then LFound:= True
-      else if (LItem.Kind = slkNumber) and LiteralNumber(LItem, LOne) and LiteralNumber(LOther, LTwo) and (LOne = LTwo) then LFound:= True;
+      else if (LItem.Kind = slkNumber) and LiteralNumber(LItem, LOne) and LiteralNumber(LOther, LTwo) and SameValue(LOne, LTwo) then LFound:= True;
     end;
     if LFound then Result:= Result + [LItem];
   end;

@@ -19,8 +19,8 @@ type
     FDir: string;
     FBare: string;
     FAll: string;
-    function Build(const pName: string; pWithRepo: Boolean): string;
-    function LintAll(const pDir: string; const pMore: TArray<string>): string;
+    class function Build(const pName: string; pWithRepo: Boolean): string; static;
+    class function LintAll(const pDir: string; const pMore: TArray<string>): string; static;
     procedure CheckUnit(const pRule, pUnit: string);
     procedure CheckForm(const pRule, pComponents: string);
   public
@@ -125,7 +125,7 @@ begin
     begin
       if (LItem.GetValue<string>('rule') <> pRule) or not SameText(ExtractFileName(LItem.GetValue<string>('file_path')), pFile) then Continue;
       LLines.Add(Format('%.4d', [LItem.GetValue<Integer>('start_line')]));
-      pTexts:= pTexts + LItem.GetValue<string>('message') + sLineBreak;
+      pTexts:= pTexts + LItem.GetValue<string>('message') + sLineBreak;  // dl:ok concat-in-loop -- a handful of findings
     end;
     LLines.Sort;
     Result:= string.Join(' ', LLines.ToStringArray);
@@ -156,7 +156,7 @@ begin
   end;
 end;
 
-function TDLTV314RepoValuesTest.Build(const pName: string; pWithRepo: Boolean): string;
+class function TDLTV314RepoValuesTest.Build(const pName: string; pWithRepo: Boolean): string;
 begin
   Result:= TDLWorkDir.New(pName);
   for var LFile: string in TDirectory.GetFiles(TDLPaths.Repo(FIXTURE)) do TFile.Copy(LFile, TPath.Combine(Result, ExtractFileName(LFile)));
@@ -177,7 +177,7 @@ begin
   Assert.IsTrue(TFile.Exists(LDb), 'index: ' + LIndex.StdErr);
 end;
 
-function TDLTV314RepoValuesTest.LintAll(const pDir: string; const pMore: TArray<string>): string;
+class function TDLTV314RepoValuesTest.LintAll(const pDir: string; const pMore: TArray<string>): string;
 begin
   var LArguments: TArray<string>:= ['lint-all', '--quiet', '--db', TPath.Combine(pDir, '_D-RAG\P.sqlite'), '--json', '--library-db', 'none', '--config',
     TPath.Combine(pDir, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')];
@@ -306,7 +306,7 @@ begin
   var LValues: TArray<TSqlLiteral>;
   if not CheckValues(pCheck, pColumn, LValues) then Exit('-');
   Result:= '';
-  for var LValue: TSqlLiteral in LValues do Result:= Result + LValue.Shown + '|';
+  for var LValue: TSqlLiteral in LValues do Result:= Result + LValue.Shown + '|';  // dl:ok concat-in-loop -- a handful of values
 end;
 
 procedure TDLTV314RepoValuesTest.CheckTexts;
@@ -356,7 +356,7 @@ begin
   Assert.AreEqual('A=?;', WritesText('INSERT INTO T (A) SELECT B FROM U'));
   Assert.AreEqual('A=-1;B=?;C=:X;', WritesText('UPDATE T AS U SET U.A = -1, B = (SELECT FIRST 1 Z FROM Y WHERE Q = 2), C = :X WHERE D = 5'));
   Assert.AreEqual('A=?;', WritesText('UPDATE T SET A = A + 1'));
-  Assert.AreEqual('', WritesText('INSERT INTO T VALUES (1, 2)'));
+  Assert.AreEqual('', WritesText('INSERT INTO T VALUES (1, 2)'));  // dl:ok sql-insert-without-columns -- the case under test
   Assert.AreEqual('', WritesText('INSERT INTO T (A, B) VALUES (1)'));
   Assert.AreEqual('', WritesText('SELECT A FROM T WHERE B = 1'));
   Assert.AreEqual('', WritesText('DELETE FROM T WHERE A = 1'));
