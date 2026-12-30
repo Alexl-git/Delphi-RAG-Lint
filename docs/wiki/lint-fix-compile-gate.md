@@ -33,7 +33,9 @@ The same holds for every command that writes sources (2.10): a flag about the bu
 the gate (`create-enum-helper`, `extract-method`) print the same `compile gate:` lines.
 
 Exit: 0 applied and built, or nothing to fix. 1 the gate refused (a baseline that does not build, or a fix that breaks the
-build): `REFUSED (compile-error)` and every dcc error line on stderr, every file byte-identical. 2 bad flags:
+build): `REFUSED (compile-error)` and every dcc error line on stderr, every file byte-identical. Also 1 (2.14), with a build or
+without: the writer refused every edit, for example because a new name has a letter that the code page of the file lacks, or
+because the file changed since it was read; the reason is on stderr and nothing is written. 2 bad flags:
 `--compile-gate` needs `--fix` and an existing `--project <X.dproj>`; `--compile-gate` with `--no-compile-gate`.
 
 Without `--project` (or with one that is not an existing `.dproj`) nothing builds, as before.

@@ -30,7 +30,8 @@ type
     /// <summary>A command that opens no index reads the page of the project it is given: in a form of Delphi 7 a new Russian name stands as numbers
     /// of bytes, and a Polish one is refused; nothing is written then.</summary>
     [Test] procedure FontReplace_WithoutAnIndex;
-    /// <summary>The name for a new constant: a letter of the page is written as its byte, another one is refused with file, line and letter.</summary>
+    /// <summary>The name for a new constant: a letter of the page is written as its byte, another one is refused with file, line and letter,
+    /// and the run ends with exit code 1, as text and as JSON.</summary>
     [Test] procedure ExtractConstant_AName;
   end;
 
@@ -159,10 +160,11 @@ const
   UNIT_TEXT = 'unit Names;' + EOL + 'interface' + EOL + 'procedure P;' + EOL + 'implementation' + EOL + 'procedure P;' + EOL + 'begin' + EOL +
     '  Writeln(''pay now'');' + EOL + '  Writeln(''pay now'');' + EOL + 'end;' + EOL + 'end.' + EOL;
 
-  function Extract(const pName: string): TDLRunResult;
+  function Extract(const pName: string; const pMore: TArray<string> = nil): TDLRunResult;
   begin
-    Result:= TDLEngine.Run(['lint', '--in', PathOf('cyr\Names.pas'), '--enable', 'extract-constant', '--fix', '--fix-rule', 'extract-constant',
-      '--fix-line', '7', '--name', pName, '--apply', '--no-compile-gate', '--no-backup'], PathOf('cyr'));
+    var Args: TArray<string>:= ['lint', '--in', PathOf('cyr\Names.pas'), '--enable', 'extract-constant', '--fix', '--fix-rule', 'extract-constant',
+      '--fix-line', '7', '--name', pName, '--apply', '--no-compile-gate', '--no-backup'];
+    Result:= TDLEngine.Run(Args + pMore, PathOf('cyr'));
   end;
 
 begin
@@ -175,7 +177,13 @@ begin
   Assert.Contains(Run.Both, 'Names.pas');
   Assert.Contains(Run.Both, 'line 7', 'the line of the constant in the new text');
   Assert.DoesNotContain(Run.Both, '1 certain (applied)');
+  Assert.AreEqual(1, Run.ExitCode, 'refused: ' + Run.Both);
+  Run:= Extract('c' + POLISH_NAME, ['--json']);
+  Assert.AreEqual(UNIT_TEXT, Raw(PathOf('cyr\Names.pas')), Run.Both);
+  Assert.AreEqual(1, Run.ExitCode, 'refused, --json: ' + Run.Both);
+  Assert.DoesNotContain(Run.Both, '"applied":true');
   Run:= Extract('c' + RUSSIAN_NAME);
+  Assert.AreEqual(0, Run.ExitCode, 'written: ' + Run.Both);
   var Name: string:= '';
   for var One: Byte in TSourcePage.Shared(CYRILLIC).GetBytes(RUSSIAN_NAME) do Name:= Name + Char(One);
   Assert.Contains(Raw(PathOf('cyr\Names.pas')), 'Writeln(c' + Name + ');', Run.Both);

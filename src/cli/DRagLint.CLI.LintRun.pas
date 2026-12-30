@@ -4295,7 +4295,15 @@ begin
               CloseGateStandDown;
             end;
           end
-          else TTextEditApplier.Apply(Edits, not AArgs.NoBackup);
+          else
+          begin
+            var Unwritten: Integer;
+            if (TTextEditApplier.Apply(Edits, not AArgs.NoBackup, Unwritten) = 0) and (Unwritten > 0) then
+            begin { 2.14: the writer said why on stderr; nothing is applied }
+              GateRefused:= True;
+              FixWrite.State:= fwsRefused;
+            end;
+          end;
           KeepForUndo(Before);
         end;
         JArr:= TJSONArray.Create;
@@ -4473,7 +4481,7 @@ begin
     { Other fixes on the line went ahead; the refused rename still has to be
       the last autofix: line the plugin reads. }
     if (FixCount > 0) and (Rename.Refusal <> '') then Writeln('autofix: rename refused -- ' + Rename.Refusal);
-    Exit(if Loose.Failed then 1 else 0);
+    Exit(if Loose.Failed or (FixWrite.State = fwsRefused) then 1 else 0);
   end; // if
 
   { 3: output. Compliance labels (rules\compliance.json): JSON gets a `compliance` object per labelled finding;
