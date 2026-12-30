@@ -405,7 +405,6 @@ begin
   end;
 end;
 
-{ The stored fact shows no change, only a gap: is there one in what the routine calls? }
 { Did the index stage see this call and leave it out of the stored fact of a routine without a proven effect? For a callee
   with a proven effect it writes `calls Add (writes its own fields; receiver FList)`, on a plain receiver or none, except
   where the call fills a cache, fills an object made on first use or stands in a raise. Its word stands: the lines around
@@ -419,6 +418,7 @@ begin
     (TEffectSummary.Decode(FStore.GetSymbolFacts(ACallee.Id).EffectSummary).Flags * [efSelfFields, efGlobal] <> []);
 end;
 
+{ The stored fact shows no change, only a gap: is there one in what the routine calls? }
 function TEffects.ThroughCalls(const ARoutine: TSymbol; const AStoredGap: string; AStoredPlaces: TEffectPlaces): TRoutineEffect;
 begin
   Result:= NotKnown(AStoredGap);
@@ -942,4 +942,4 @@ begin
     ContainsStr(AWitness, '(unbound member)');
 end;
 
-end.
+end.
