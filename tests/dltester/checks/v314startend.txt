@@ -1,0 +1,20 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV314startendMarksTest.ExitProceduresLastOneFirst
+TDLTV314startendMarksTest.HookTakenBackElsewhere
+TDLTV314startendMarksTest.HookThatStays
+TDLTV314startendMarksTest.HookWarningOrNote
+TDLTV314startendMarksTest.MainBlockIsSplit
+TDLTV314startendMarksTest.OneLevelDeep
+TDLTV314startendMarksTest.ThreadNobodyWaitsFor
+TDLTV314startendMarksTest.TwoLinkedPages
+TDLTV314startendMarksTest.UnitWithoutSource
+TDLTV314startendMarksTest.UsedAfterFinalization
+TDLTV314startendMarksTest.WarningsAndNotesApart
+@TDLTV314startendOrderTest.OrderIsThatOfTheRun
+	.win32
+	.win32_define
+	.win64
+	.win64_define
+TDLTV314startendOrderTest.UnusedClassIsNotCertain
+TDLTV314startendOrderTest.UsageErrors

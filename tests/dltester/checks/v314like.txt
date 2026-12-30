@@ -6,6 +6,7 @@ TDLV314LikeDialogTest.D3_TwoGrids
 TDLV314LikeDialogTest.D4_NoPlan
 TDLV314LikeDialogTest.D5_Undo
 @TDLV314LikeDialogTest.D6_Layout
+TDLV314LikeDialogTest.D7_ApplyWrites
 	.144
 	.192
 	.96

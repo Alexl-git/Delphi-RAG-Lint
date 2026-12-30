@@ -42,6 +42,9 @@ type
     [TestCase('144', '144')]
     [TestCase('192', '192')]
     procedure D6_Layout(pPpi: Integer);
+    /// <summary>Apply in the window of the plan: the arguments of the dialog and the --select file go to the engine as separate words, and it
+    /// writes the chosen changes. Seen red in RAD Studio 13: "no grid view or grid grdNew--select".</summary>
+    [Test] procedure D7_ApplyWrites;
   end;
 
 implementation
@@ -226,6 +229,33 @@ begin
   finally
     VForm.Free;
   end;
+end;
+
+procedure TDLV314LikeDialogTest.D7_ApplyWrites;
+var
+  VForm: TSetupLikeForm;
+  VR: TDLRunResult;
+  VPlan: TFsPlan;
+  VArgs, VSelect, VOld, VError: string;
+begin
+  VForm := TSetupLikeForm.CreateFor(Path(NEW_FORM), ['qN'], False, List, 0);
+  try
+    VForm.UseSource(Path(SOURCE_FORM));
+    VForm.SourceBox.ItemIndex := INDEX_A;
+    VForm.SourceBox.OnChange(VForm.SourceBox);
+    VArgs := VForm.Request.Args;
+  finally
+    VForm.Free;
+  end;
+  VR := RunLine(VArgs + ' --json', FDir);
+  Assert.IsTrue(ParsePlan(VR.StdOut, VPlan, VError), VError);
+  VSelect := Path('chosen.txt');
+  TFile.WriteAllText(VSelect, VPlan.SelectFileText);
+  VOld := TFile.ReadAllText(Path(NEW_FORM));
+  VR := RunLine(SelectRunArgs(VArgs, VSelect), FDir);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.AreNotEqual(VOld, TFile.ReadAllText(Path(NEW_FORM)), 'the form is written');
+  Assert.AreEqual('--to x --select "f"', SelectRunArgs('--to x ', 'f'), 'a blank that is there already');
 end;
 
 initialization

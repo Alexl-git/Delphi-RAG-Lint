@@ -747,7 +747,7 @@ begin
   Before:= DiskStamp(Form.Dfm);
   SelectFile:= TPath.Combine(TPath.GetTempPath, 'drag-lint-select-' + TGUID.NewGuid.ToString + '.txt');
   TFile.WriteAllText(SelectFile, pPlan.SelectFileText);
-  RunCliAsync(FieldRepoCommandLine(Form.Exe, SubVerb, Form.Project, pArgs + SelectArg(SelectFile)),
+  RunCliAsync(FieldRepoCommandLine(Form.Exe, SubVerb, Form.Project, SelectRunArgs(pArgs, SelectFile)),
     procedure(pExitCode: Integer; const pOutput: string)
     begin
       System.SysUtils.DeleteFile(SelectFile);

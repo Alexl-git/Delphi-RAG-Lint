@@ -98,7 +98,8 @@ type
   end;
 
 const
-  SELF_PARSING: array[0..32] of TSelfParsing = (
+  SELF_PARSING: array[0..33] of TSelfParsing = (
+    (Verb: 'run-order'; Rel: 'src\cli\DRagLint.CLI.RunOrder.pas'; ConstName: 'RUN_ORDER_FLAG_NAMES'; TypeName: 'TRunOrderFlag'; MinCount: 8),
     (Verb: 'routine-history'; Rel: 'src\cli\DRagLint.CLI.RoutineHistory.pas'; ConstName: 'ROUTINE_HISTORY_FLAG_NAMES'; TypeName: 'TRoutineHistoryFlag'; MinCount: 7),
     (Verb: 'ask'; Rel: 'src\charts\DRagLint.Charts.AskVerb.pas'; ConstName: 'FLAG_NAMES'; TypeName: 'TAskFlag'; MinCount: 20),
     (Verb: 'protocol'; Rel: 'src\core\DRagLint.Core.ProtocolReg.pas'; ConstName: 'PROTOCOL_FLAG_NAMES'; TypeName: 'TProtocolFlag'; MinCount: 4),

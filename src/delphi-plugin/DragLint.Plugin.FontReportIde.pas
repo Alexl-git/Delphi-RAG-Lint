@@ -15,6 +15,14 @@ procedure InvokeProjectFonts(Sender: TObject);
 /// <remarks>As InvokeProjectFonts. A click on a component opens its form in the designer.</remarks>
 procedure InvokeProjectComponents(Sender: TObject);
 
+/// <summary>drag-lint > Reports > Program start: what the active program runs before Application.Run.</summary>
+/// <param name="Sender">The menu item.</param>
+procedure InvokeProgramStart(Sender: TObject);
+
+/// <summary>drag-lint > Reports > Program end: what the active program runs after Application.Run returns.</summary>
+/// <param name="Sender">The menu item.</param>
+procedure InvokeProgramEnd(Sender: TObject);
+
 /// <summary>The index of a project, not the one of the file in the editor.</summary>
 /// <param name="pProject">The project file.</param>
 /// <returns>Its path; '' = none.</returns>
@@ -105,6 +113,16 @@ end;
 procedure InvokeProjectComponents(Sender: TObject);
 begin
   Pages.ShowComponents;
+end;
+
+procedure InvokeProgramStart(Sender: TObject);
+begin
+  Pages.ShowRunOrder('start');
+end;
+
+procedure InvokeProgramEnd(Sender: TObject);
+begin
+  Pages.ShowRunOrder('end');
 end;
 
 initialization

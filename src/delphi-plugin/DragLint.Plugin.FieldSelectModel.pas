@@ -259,6 +259,13 @@ function WriteDfmArgs(const pDfm, pDataset, pNames, pTail: string): string;
 /// <returns>`--select "FILE"`.</returns>
 function SelectArg(const pFile: string): string;
 
+/// <summary>The arguments of the run that writes the checked changes.</summary>
+/// <param name="pArgs">The arguments of the plan, without --json; a blank at the end or none.</param>
+/// <param name="pFile">The --select file.</param>
+/// <returns>Both, with one blank between them.</returns>
+/// <remarks>Without the blank the last value of pArgs and --select became one word: 'repo setup-like' then looked for a grid of that name.</remarks>
+function SelectRunArgs(const pArgs, pFile: string): string;
+
 /// <summary>The lines of an apply run worth showing: what was replaced, the backups, the count, the refusals.</summary>
 /// <param name="pOutput">Output of the run.</param>
 /// <param name="pMaxLines">Most lines kept, the last one always; the rest is counted.</param>
@@ -919,6 +926,11 @@ end;
 function SelectArg(const pFile: string): string;
 begin
   Result := '--select "' + pFile + '"';
+end;
+
+function SelectRunArgs(const pArgs, pFile: string): string;
+begin
+  Result := TrimRight(pArgs) + ' ' + SelectArg(pFile);
 end;
 
 function ApplyLog(const pOutput: string; pMaxLines: Integer): string;
