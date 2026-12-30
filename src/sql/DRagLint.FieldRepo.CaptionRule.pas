@@ -89,29 +89,58 @@ function NormaliseCaption(const pCaption: string): string;
 /// </remarks>
 function ChooseCaption(const pFieldName, pRepoCaption, pOther: string; out pOrigin: TCaptionOrigin): string;  // dl:ok unused-public-symbol@64d5 -- REVIEWED 2026-11-30 public API pinned by tests\fieldrepo\CaptionRuleTests.dpr and kept for LOOKUP-SPEC (stub signature), outside the cli project closure
 
+/// <summary>True for a caption that names nothing: no letter and no sign that speaks (`...`, `100`), one letter repeated
+/// (`ZZ`), or the name the form designer gave (`Label111`, `New Item`).</summary>
+/// <param name="pCaption">The caption.</param>
+/// <returns>True = never chosen by itself; it stays an alternative a person can take.</returns>
+/// <remarks>One letter alone (`D`) is a caption, and so is `#`.</remarks>
+function IsPlaceholderCaption(const pCaption: string): Boolean;
+
+/// <summary>True when two texts are spellings of one caption: the same letters and digits without case (`Adj. hrs`, `Adj hrs`).</summary>
+/// <param name="pA">A caption.</param>
+/// <param name="pB">Another caption.</param>
+/// <returns>True = one caption.</returns>
+/// <remarks>Pure.</remarks>
+function SameCaption(const pA, pB: string): Boolean;
+
+/// <summary>How many words of a caption the field name holds, by their first three letters (`Tool / Pos.` and TOOLPOS: 2).</summary>
+/// <param name="pFieldName">The field name.</param>
+/// <param name="pCaption">The caption.</param>
+/// <returns>The number of words; 0 = none.</returns>
+/// <remarks>Decides only between captions with equal votes: a caption that shares no word with the name is often right.</remarks>
+function CaptionAffinity(const pFieldName, pCaption: string): Integer;
+
 /// <summary>The best of several captions other sources state for one field whose repository caption is default
 /// (OQ3 tie-break).</summary>
 /// <param name="pFieldName">The field name; default candidates never win.</param>
 /// <param name="pCandidates">The candidates, compared after NormaliseCaption.</param>
-/// <returns>The index of the winner in pCandidates: the highest Count, then the ordinally first normalised caption;
-/// -1 when every candidate is default (or there is none).</returns>
-/// <remarks>
-/// Pure; deterministic whatever the order of pCandidates (only the index depends on it).
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanCaption (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.CaptionRule.IsDefaultCaption, DRagLint.FieldRepo.CaptionRule.NormaliseCaption, System.SysUtils.CompareStr/2</para>
-/// <para>Returns: -1; VI</para>
-/// <seealso cref="DRagLint.FieldRepo.CaptionRule.IsDefaultCaption"/>
-/// <seealso cref="DRagLint.FieldRepo.CaptionRule.NormaliseCaption"/>
-/// <seealso cref="System.SysUtils.CompareStr"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function BestCaption(const pFieldName: string; const pCandidates: TArray<TCaptionCandidate>): Integer;
+/// <returns>The index of the winner in pCandidates, -1 when every candidate is default or a placeholder (or there is
+/// none). Spellings of one caption (`Adj. hrs`, `Adj hrs`) vote together (2.14). Most votes win; then the caption with more
+/// words of the field name (CaptionAffinity); within one caption the spelling stated most; then the ordinally first.</returns>
+/// <remarks>Pure; deterministic whatever the order of pCandidates (only the index depends on it).</remarks>
+function BestCaption(const pFieldName: string; const pCandidates: TArray<TCaptionCandidate>): Integer; overload;
 
+/// <summary>BestCaption that also says whether the votes decided.</summary>
+/// <param name="pFieldName">The field name.</param>
+/// <param name="pCandidates">The candidates.</param>
+/// <param name="pTied">True when another caption (not only another spelling) has as many votes as the winner.</param>
+/// <returns>As BestCaption.</returns>
+/// <remarks>Pure.</remarks>
+function BestCaption(const pFieldName: string; const pCandidates: TArray<TCaptionCandidate>; out pTied: Boolean): Integer; overload;
 implementation
 
 uses
-  System.SysUtils;
+  System.SysUtils,
+  System.StrUtils,
+  System.Character,
+  System.RegularExpressions;
+
+const
+  SPEAKING_SIGNS = ['#', '%', '$', '+'];
+  { The name the form designer gives a new component; New Item is that of a layout. }
+  PAT_DESIGNER_NAME = '^(?:[a-z]*(?:Label|Edit|Text|Item|Column|Panel|Box|Button|Field)\d+|New Item)$';
+  PAT_WORD = '[A-Za-z]{2,}';
+  WORD_START = 3; // letters of a word that must be in the field name
 
 function IsDefaultCaption(const pFieldName, pCaption: string): Boolean;
 begin
@@ -164,25 +193,99 @@ begin
   end;
 end;
 
+{ The letters, digits and signs that make two spellings of one caption the same ("Adj. hrs" and "Adj hrs"). }
+function SpellingKey(const pText: string): string;
+var
+  VChar: Char;
+begin
+  Result := '';
+  for VChar in pText do
+    if VChar.IsLetterOrDigit or CharInSet(VChar, SPEAKING_SIGNS) then
+      Result := Result + VChar.ToLower;
+end;
+
+function SameCaption(const pA, pB: string): Boolean;
+begin
+  Result := SpellingKey(pA) = SpellingKey(pB);
+end;
+
+function IsPlaceholderCaption(const pCaption: string): Boolean;
+var
+  VKey: string;
+  VI: Integer;
+begin
+  VKey := SpellingKey(pCaption);
+  if (VKey = '') or TRegEx.IsMatch(VKey, '^\d+$') then
+    Exit(True);
+  if TRegEx.IsMatch(Trim(pCaption), PAT_DESIGNER_NAME, [roIgnoreCase]) then
+    Exit(True);
+  Result := (Length(VKey) > 1) and VKey.Chars[0].IsLetter;
+  for VI := 1 to Length(VKey) - 1 do
+    Result := Result and (VKey.Chars[VI] = VKey.Chars[0]);
+end;
+
+function CaptionAffinity(const pFieldName, pCaption: string): Integer;
+var
+  VMatch: TMatch;
+begin
+  Result := 0;
+  for VMatch in TRegEx.Matches(NormaliseCaption(pCaption), PAT_WORD) do
+    if ContainsText(pFieldName, VMatch.Value.Substring(0, WORD_START)) then
+      Inc(Result);
+end;
+
 function BestCaption(const pFieldName: string; const pCandidates: TArray<TCaptionCandidate>): Integer;
 var
-  VI: Integer;
-  VText, VBest: string;
+  VTied: Boolean;
+begin
+  Result := BestCaption(pFieldName, pCandidates, VTied);
+end;
+
+function BestCaption(const pFieldName: string; const pCandidates: TArray<TCaptionCandidate>; out pTied: Boolean): Integer;
+var
+  VTexts, VKeys: TArray<string>;
+  VI, VOther, VOrder: Integer;
+  VVotes: TArray<Integer>;
 begin
   Result := -1;
-  VBest := '';
+  pTied := False;
+  SetLength(VTexts, Length(pCandidates));
+  SetLength(VKeys, Length(pCandidates));
+  SetLength(VVotes, Length(pCandidates));
   for VI := 0 to High(pCandidates) do
   begin
-    VText := NormaliseCaption(pCandidates[VI].Caption);
-    if IsDefaultCaption(pFieldName, VText) then
+    VTexts[VI] := NormaliseCaption(pCandidates[VI].Caption);
+    if IsDefaultCaption(pFieldName, VTexts[VI]) or IsPlaceholderCaption(VTexts[VI]) then
+      VTexts[VI] := ''
+    else
+      VKeys[VI] := SpellingKey(VTexts[VI]);
+  end;
+  for VI := 0 to High(pCandidates) do
+    for VOther := 0 to High(pCandidates) do
+      if (VTexts[VI] <> '') and (VTexts[VOther] <> '') and (VKeys[VI] = VKeys[VOther]) then
+        Inc(VVotes[VI], pCandidates[VOther].Count);
+  for VI := 0 to High(pCandidates) do
+  begin
+    if VTexts[VI] = '' then
       Continue;
-    if (Result < 0) or (pCandidates[VI].Count > pCandidates[Result].Count)
-      or ((pCandidates[VI].Count = pCandidates[Result].Count) and (CompareStr(VText, VBest) < 0)) then
+    if Result < 0 then
     begin
       Result := VI;
-      VBest := VText;
+      Continue;
     end;
+    VOrder := VVotes[VI] - VVotes[Result];
+    if VKeys[VI] = VKeys[Result] then
+      VOrder := pCandidates[VI].Count - pCandidates[Result].Count
+    else if VOrder = 0 then
+      VOrder := CaptionAffinity(pFieldName, VTexts[VI]) - CaptionAffinity(pFieldName, VTexts[Result]);
+    if VOrder = 0 then
+      VOrder := CompareStr(VTexts[Result], VTexts[VI]);
+    if VOrder > 0 then
+      Result := VI;
   end;
+  for VI := 0 to High(pCandidates) do
+    if (VTexts[VI] <> '') and (VKeys[VI] <> VKeys[Result]) and (VVotes[VI] = VVotes[Result]) then
+      pTied := True;
 end;
 
 end.

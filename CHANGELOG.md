@@ -45,6 +45,17 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Forms and components
 - **New: `form-remove-container`** takes a panel or a group box off a form and leaves its controls where they stand on the screen. It is a preview until you give `--apply`, writes the form file and the unit or nothing, and `--undo` takes it back. Whatever could depend on the container is refused, with file and line. See [form-remove-container](docs/wiki/form-remove-container.md).
 
+### Field repository
+- **Captions come from the whole form.** `repo read-dfm` took a caption only from the `DisplayLabel` of a persistent field. It now also takes the title
+  of a grid or tree column of any family, the text of a check box, the label beside or above an edit, the layout item, a `DisplayLabel` literal in the
+  unit, and the `DisplayLabel` a form states for an inherited field. They fill an empty caption only: a caption in the repository is never changed, and
+  when several captions have equal votes they are offered unchecked. On three old applications the tables got 69, 31 and 83 captions more.
+- **`ZZ`, `...`, `Label7` are no captions any more**, and two spellings of one caption (`Adj. hrs`, `Adj hrs`) vote together. With equal votes the caption
+  that shares words with the field name wins; before, it was the first one in the alphabet.
+- **A display format that most fields state is stored**, although one form has another one. Before, one different form was enough to store nothing.
+- **`repo reconcile` counts labels and other controls** (`controlVotes`, origin kind `control`), and `repo read-grid` fills the empty captions of the fields its
+  columns show.
+- A data source of a class derived from `TDataSource`, or of the form this one inherits from, leads to its table.
 ### Demo
 - **OrderDesk has a third version, `tiers`:** the data in a Firebird database, with a server and a client. drag-lint wrote the row classes, the
   server units and their tests; `demos\OrderDesk\tiers\README.md` leads through it.

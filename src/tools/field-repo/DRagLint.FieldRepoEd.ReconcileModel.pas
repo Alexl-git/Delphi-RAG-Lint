@@ -193,8 +193,8 @@ begin
   for Item in pSources do
   begin
     S := Item as TJSONObject;
-    Part := if SameText(JStr(S, 'kind'), 'grid') then
-      Format('G %s %s %s.%s:%d', [ExtractFileName(JStr(S, 'dfm')), JStr(S, 'form'), JStr(S, 'view'),
+    Part := if not SameText(JStr(S, 'kind'), 'dataset') then
+      Format('%s %s %s %s.%s:%d', [if SameText(JStr(S, 'kind'), 'grid') then 'G' else 'C', ExtractFileName(JStr(S, 'dfm')), JStr(S, 'form'), JStr(S, 'view'),
         JStr(S, 'column'), JInt(S, 'line')])
     else
       Format('D %s %s %s.%s:%d', [ExtractFileName(JStr(S, 'dfm')), JStr(S, 'form'), JStr(S, 'dataset'),

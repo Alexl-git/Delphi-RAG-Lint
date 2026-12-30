@@ -30,6 +30,21 @@ type
     TableName: string;
   end;
 
+  /// <summary>2.14: a DISPLAY_LABEL change `repo read-dfm` planned for a field of the form (an empty caption that gets one).</summary>
+  /// <remarks>`repo read-grid` takes those of the fields its views show.</remarks>
+  TFrFieldCaptionChange = record
+    /// <summary>TABLE_NAME of the field.</summary>
+    TableName: string;
+    /// <summary>FIELD_NAME of the field.</summary>
+    FieldName: string;
+    /// <summary>The caption in the repository.</summary>
+    OldValue: string;
+    /// <summary>The caption the form shows.</summary>
+    NewValue: string;
+    /// <summary>False = offered only (several captions with equal votes).</summary>
+    Checked: Boolean;
+  end;
+
   /// <summary>What one change of a grid-read plan writes; parallel to the change set.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -58,6 +73,11 @@ type
     IsLayoutEvent: Boolean;
     /// <summary>The column event change when IsLayoutEvent.</summary>
     LayoutEvent: TFrLayoutEventChange;
+    /// <summary>2.14: True for the DISPLAY_LABEL of the field a column shows: Caption holds it, ColumnIndex is -1, ColumnName
+    /// the field.</summary>
+    IsCaption: Boolean;
+    /// <summary>The caption change when IsCaption.</summary>
+    Caption: TFrFieldCaptionChange;
   end;
 
   /// <summary>The plan of one grid read.</summary>
@@ -142,7 +162,8 @@ function PlanGridViewEvents(pConn: TFDConnection; var pForm: TFrGridReadForm; pV
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGridRead(pConn: TFDConnection; const pForm: TFrGridReadForm;
-  const pTables: TArray<TFrDatasetTable>; const pColumnEvents: TArray<TFrLayoutEventChange> = nil): TFrGridReadPlan;
+  const pTables: TArray<TFrDatasetTable>; const pColumnEvents: TArray<TFrLayoutEventChange> = nil;
+  const pCaptions: TArray<TFrFieldCaptionChange> = nil): TFrGridReadPlan;
 
 /// <summary>The changes a plan applies without a --select file: checked and not blocked.</summary>
 /// <param name="pPlan">A plan of PlanGridRead.</param>
@@ -392,12 +413,13 @@ type
     procedure PlanContainers(pView: Integer);
     procedure PlanViewEvents(pView: Integer);
     procedure PlanColumnEvents(pView: Integer);
+    procedure PlanCaptions(const pCaptions: TArray<TFrFieldCaptionChange>);
     procedure PlanEntry(pView, pColumn: Integer; const pStored: TArray<TFrUnboundEntry>);
     procedure Seal;
   public
     constructor Create(pConn: TFDConnection);
     function Run(const pForm: TFrGridReadForm; const pTables: TArray<TFrDatasetTable>;
-      const pColumnEvents: TArray<TFrLayoutEventChange>): TFrGridReadPlan;
+      const pColumnEvents: TArray<TFrLayoutEventChange>; const pCaptions: TArray<TFrFieldCaptionChange>): TFrGridReadPlan;
   end;
 
 constructor TPlanner.Create(pConn: TFDConnection);
@@ -433,6 +455,8 @@ begin
   Result.ViewEvent := Default(TFrViewEventChange);
   Result.IsLayoutEvent := False;
   Result.LayoutEvent := Default(TFrLayoutEventChange);
+  Result.IsCaption := False;
+  Result.Caption := Default(TFrFieldCaptionChange);
 end;
 
 function MakeContainerItem(pView, pContainer: Integer; const pName: string): TFrGridReadItem;
@@ -562,6 +586,48 @@ begin
     end;
 end;
 
+{ The first view with a column of the field; -1 = no view shows it. }
+function ViewWithField(const pForm: TFrGridReadForm; const pTable, pField: string): Integer;
+var
+  VI: Integer;
+  VColumn: TFrGridColumnInfo;
+begin
+  Result := -1;
+  for VI := 0 to High(pForm.Views) do
+    if SameText(pForm.Views[VI].TableName, pTable) then
+      for VColumn in pForm.Views[VI].Columns do
+        if SameText(VColumn.Column.FieldName, pField) then
+          Exit(VI);
+end;
+
+{ 2.14: the captions read-dfm planned for the fields the views show. }
+procedure TPlanner.PlanCaptions(const pCaptions: TArray<TFrFieldCaptionChange>);
+var
+  VCaption: TFrFieldCaptionChange;
+  VItem: TFrGridReadItem;
+  VView: Integer;
+begin
+  for VCaption in pCaptions do
+  begin
+    VView := ViewWithField(FPlan.Form, VCaption.TableName, VCaption.FieldName);
+    if VView < 0 then
+      Continue;
+    VItem := MakeItem(VView, -1, VCaption.FieldName, False);
+    VItem.IsCaption := True;
+    VItem.Caption := VCaption;
+    Add(fcoUpdate, REPO_TABLE_FIELDS + ' ' + VCaption.TableName + KEY_SEP + VCaption.FieldName, COL_DISPLAY_LABEL, VCaption.OldValue,
+      VCaption.NewValue, VItem);
+    FPlan.ChangeSet.Changes[High(FPlan.ChangeSet.Changes)].Checked := VCaption.Checked;
+  end;
+end;
+
+{ Writes the caption unless somebody else wrote one since the plan was made. }
+procedure ApplyCaption(pConn: TFDConnection; const pCaption: TFrFieldCaptionChange);
+begin
+  pConn.ExecSQL('UPDATE "DL_FIELDS_INFO" SET "DISPLAY_LABEL" = :NEWCAPTION WHERE "TABLE_NAME" = :T AND "FIELD_NAME" = :F '
+    + 'AND COALESCE("DISPLAY_LABEL", '''') = :OLDCAPTION', [pCaption.NewValue, pCaption.TableName, pCaption.FieldName, pCaption.OldValue]);
+end;
+
 procedure TPlanner.PlanEntry(pView, pColumn: Integer; const pStored: TArray<TFrUnboundEntry>);
 var
   VView: TFrGridReadView;
@@ -658,7 +724,7 @@ begin
 end;
 
 function TPlanner.Run(const pForm: TFrGridReadForm; const pTables: TArray<TFrDatasetTable>;
-  const pColumnEvents: TArray<TFrLayoutEventChange>): TFrGridReadPlan;
+  const pColumnEvents: TArray<TFrLayoutEventChange>; const pCaptions: TArray<TFrFieldCaptionChange>): TFrGridReadPlan;
 var
   VI, VJ: Integer;
   VFields: TTableFields;
@@ -678,12 +744,14 @@ begin
   end;
   for VI := 0 to High(FPlan.Form.Views) do
     PlanView(VI);
+  PlanCaptions(pCaptions);
   Seal;
   Result := FPlan;
 end;
 
 function PlanGridRead(pConn: TFDConnection; const pForm: TFrGridReadForm;
-  const pTables: TArray<TFrDatasetTable>; const pColumnEvents: TArray<TFrLayoutEventChange>): TFrGridReadPlan;
+  const pTables: TArray<TFrDatasetTable>; const pColumnEvents: TArray<TFrLayoutEventChange>;
+  const pCaptions: TArray<TFrFieldCaptionChange>): TFrGridReadPlan;
 var
   VPlanner: TPlanner;
   VVersion: Integer;
@@ -699,7 +767,7 @@ begin
         'run repo migrate --apply', [VVersion, VView.ViewName, FrViewClassName(VView.ViewClass), REPO_SCHEMA_VERSION_SLICE2]);
   VPlanner := TPlanner.Create(pConn);
   try
-    Result := VPlanner.Run(pForm, pTables, pColumnEvents);
+    Result := VPlanner.Run(pForm, pTables, pColumnEvents, pCaptions);
   finally
     VPlanner.Free;
   end;
@@ -874,6 +942,8 @@ begin
         ApplyViewEventChange(pConn, VItem.ViewEvent)
       else if VItem.IsLayoutEvent then
         ApplyLayoutEventChange(pConn, VItem.LayoutEvent)
+      else if VItem.IsCaption then
+        ApplyCaption(pConn, VItem.Caption)
       else if VItem.IsEntry then
         SaveUnboundEntry(pConn, EntryOf(pPlan.Form.Views[VItem.ViewIndex],
           pPlan.Form.Views[VItem.ViewIndex].Columns[VItem.ColumnIndex]))
