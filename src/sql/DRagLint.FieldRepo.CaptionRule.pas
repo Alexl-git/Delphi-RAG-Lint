@@ -197,11 +197,17 @@ end;
 function SpellingKey(const pText: string): string;
 var
   VChar: Char;
+  VText: TStringBuilder;
 begin
-  Result := '';
-  for VChar in pText do
-    if VChar.IsLetterOrDigit or CharInSet(VChar, SPEAKING_SIGNS) then
-      Result := Result + VChar.ToLower;
+  VText := TStringBuilder.Create;
+  try
+    for VChar in pText do
+      if VChar.IsLetterOrDigit or CharInSet(VChar, SPEAKING_SIGNS) then
+        VText.Append(VChar.ToLower);
+    Result := VText.ToString;
+  finally
+    VText.Free;
+  end;
 end;
 
 function SameCaption(const pA, pB: string): Boolean;

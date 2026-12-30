@@ -379,26 +379,31 @@ end;
 procedure TReader.ReadSelected(pObject: Integer);
 var
   VI, VAt: Integer;
-  VText, VLine: string;
+  VLine: string;
   VParts: TArray<string>;
+  VText: TStringBuilder;
 begin
-  for VI := 0 to High(FProps) do
-    if (FProps[VI].ObjectOrdinal = pObject) and SameText(FProps[VI].Name, PROP_SELECTED) then
+  VText := TStringBuilder.Create;
+  try
+    for VI := 0 to High(FProps) do
+      if (FProps[VI].ObjectOrdinal = pObject) and SameText(FProps[VI].Name, PROP_SELECTED) then
+        for VAt := VI + 1 to High(FProps) do
+        begin
+          if FProps[VAt].Parent <> VI then
+            Break;
+          if FProps[VAt].StartLine <> FProps[VAt - 1].StartLine then
+            VText.Append(#10);
+          VText.Append(FProps[VAt].ValueText);
+        end;
+    for VLine in VText.ToString.Split([#10]) do
     begin
-      VText := '';
-      for VAt := VI + 1 to High(FProps) do
-      begin
-        if FProps[VAt].Parent <> VI then
-          Break;
-        VText := VText + (if FProps[VAt].StartLine = FProps[VAt - 1].StartLine then '' else #10) + FProps[VAt].ValueText;
-      end;
-      for VLine in VText.Split([#10]) do
-      begin
-        VParts := VLine.Split([#9]);
-        if Length(VParts) > SELECTED_CAPTION then
-          Add(cskGrid, pObject, Trim(VParts[0]), VParts[SELECTED_CAPTION]);
-      end;
+      VParts := VLine.Split([#9]);
+      if Length(VParts) > SELECTED_CAPTION then
+        Add(cskGrid, pObject, Trim(VParts[0]), VParts[SELECTED_CAPTION]);
     end;
+  finally
+    VText.Free;
+  end;
 end;
 
 { The layout item of each control and the label that names it. }
@@ -452,7 +457,7 @@ begin
     if (FParents[VI] <> FParents[pLabel]) or (not FBoxes[VI].HasWidth) or (FieldOf(VI) = '') then
       Continue;
     VGap := FBoxes[pLabel].Left - FBoxes[VI].Right;
-    if (VGap >= -ROW_EDGE) and (VGap <= Max(pGap, 0) + ROW_EDGE)
+    if InRange(VGap, -ROW_EDGE, Max(pGap, 0) + ROW_EDGE)
       and (Abs(FBoxes[VI].Middle - FBoxes[pLabel].Middle) <= MAX_OFF_ROW) then
       Exit(EndsText('.', Trim(FProp(pLabel, 'Caption'))));
   end;
@@ -469,8 +474,9 @@ begin
     if (not FLabels[VI]) or FTaken[VI] or (FParents[VI] <> FParents[pControl]) or (not FBoxes[VI].HasPlace) then
       Continue;
     VGap := FBoxes[pControl].Left - FBoxes[VI].Right;
-    if (FBoxes[VI].Left < FBoxes[pControl].Left) and (VGap >= -MAX_OVERLAP) and (VGap <= MAX_GAP) and (VGap < VBest)
-      and (Abs(FBoxes[VI].Middle - FBoxes[pControl].Middle) <= MAX_OFF_ROW) and (not Between(VI, pControl))
+    if (FBoxes[VI].Left >= FBoxes[pControl].Left) or not InRange(VGap, -MAX_OVERLAP, MAX_GAP) then
+      Continue;
+    if (VGap < VBest) and (Abs(FBoxes[VI].Middle - FBoxes[pControl].Middle) <= MAX_OFF_ROW) and (not Between(VI, pControl))
       and (not IsUnitBehind(VI, VGap)) then
     begin
       VBest := VGap;
@@ -490,7 +496,7 @@ begin
     if (not FLabels[VI]) or FTaken[VI] or (FParents[VI] <> FParents[pControl]) or (not FBoxes[VI].HasPlace) then
       Continue;
     VGap := FBoxes[pControl].Top - FBoxes[VI].Bottom;
-    if (VGap >= -ABOVE_OVERLAP) and (VGap <= MAX_ABOVE) and (VGap < VBest)
+    if InRange(VGap, -ABOVE_OVERLAP, MAX_ABOVE) and (VGap < VBest)
       and (Abs(FBoxes[VI].Left - FBoxes[pControl].Left) <= MAX_ABOVE_LEFT) then
     begin
       VBest := VGap;

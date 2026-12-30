@@ -943,7 +943,7 @@ begin
       else if VItem.IsLayoutEvent then
         ApplyLayoutEventChange(pConn, VItem.LayoutEvent)
       else if VItem.IsCaption then
-        ApplyCaption(pConn, VItem.Caption)
+        ApplyCaption(pConn, VItem.Caption)  // dl:ok query-in-loop -- REVIEWED 2026-12-30 CAPTIONS314: one UPDATE per chosen change, at most one per field of a grid, inside one transaction
       else if VItem.IsEntry then
         SaveUnboundEntry(pConn, EntryOf(pPlan.Form.Views[VItem.ViewIndex],
           pPlan.Form.Views[VItem.ViewIndex].Columns[VItem.ColumnIndex]))
