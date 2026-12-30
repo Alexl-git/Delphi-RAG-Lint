@@ -153,7 +153,8 @@ begin
   for var W in pWritten do
     if (W <> '') and not HoldsPath(pBefore, W) then Changed:= Changed + [W];
   for var P in Changed do
-    if pIsModified(P) then Result.Keep:= Result.Keep + [P]
+    if not FileExists(P) then Continue { renamed or deleted by the run: a reload would raise }
+    else if pIsModified(P) then Result.Keep:= Result.Keep + [P]
     else Result.Reload:= Result.Reload + [P];
 end;
 

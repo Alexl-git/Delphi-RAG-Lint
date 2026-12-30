@@ -142,6 +142,7 @@ type
     RuleConflict    : string        ;
     RuleList        : string        ; // --rule a,b: the ids the run is narrowed to (execution and report; v1511 B16); Rule is '' then
     ProjectPath     : string        ;
+    AlsoProjects    : TArray<string>; { every --also-project (rename --kind unit): projects without an index that change too }
     RulesDir        : string        ; // --rules-dir <path>: external .scm rules location (default <exe-dir>\rules)
     RuleCategory    : string        ; // --category <name>: filter `rules` output
     RuleStandard    : string        ; // --standard cwe|cert|misra: `rules` lists only rules labelled under it

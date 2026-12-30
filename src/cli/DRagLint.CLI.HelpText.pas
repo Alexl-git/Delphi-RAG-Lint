@@ -1433,6 +1433,8 @@ begin
   Writeln('       --size-guard-mb <N>   the size in MB from which that warning comes.');
   Writeln('  drag-lint reconcile-project <folder|App.dproj> --unused-files [--project <App.dproj>] [--db <index of another project>] [--json]  - the .pas files of the folder that no .dproj, .dpr or .dpk compiles, each with the reason; only included ones, those of other projects and unclear ones apart; read only');
   Writeln('       see wiki page: unused-files');
+  Writeln('  drag-lint rename --kind unit (--name <Unit> | --in <Unit.pas>) --to <NewUnit> --project <X.dproj> [--also-project <Y.dproj>]... --db <db> [--plan|--json|--preview-json|--apply] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] - rename a whole unit, all places or none');
+  Writeln('       see wiki page: Rename-Unit');
   Writeln('  drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map "<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]" [--select <ids|all|file>] --output <folder>');
   Writeln('       see wiki page: repo-alter-table-bytetag');
   Writeln('  drag-lint repo backup (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>]');
@@ -2314,6 +2316,8 @@ begin
     Writeln('  drag-lint rename ... --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
     Writeln('                               DelphiLSP checks the new texts and their dependants in memory first: a NEW compile error = nothing written, exit 1;');
     Writeln('                               not verifiable (no .delphilsp.json, no answer) = said and written, with --verify-strict not written, exit 2');
+    Writeln('  drag-lint rename --kind unit (--name <Unit> | --in <Unit.pas>) --to <NewUnit> --project <X.dproj> [--also-project <Y.dproj>]... --db <db> [--plan|--json|--preview-json|--apply] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] - rename a whole unit, all places or none');
+    Writeln('       see wiki page: Rename-Unit');
     Exit;
   end;
   if pVerb = 'generate-docs' then
@@ -3900,8 +3904,8 @@ begin
     Result := ['--preview-json', '--kind', '--name', '--to', '--json', '--apply',
       '--plan', '--project', '--library-db', '--no-backup', '--db', '--platform',
       '--rsvars', '--build-timeout', '--build-in-project', '--no-compile', '--qname', '--in',
-      '--line', '--col', '--dry-run', '--verify-edits', '--verify-strict', '--delphi-lsp-config',
-      '--max-dependants', '--timeout-ms', '--delphi-lsp', '--delphi-lsp-bits', '--trace'];
+      '--line', '--col', '--dry-run', '--also-project', '--verify-edits', '--verify-strict',
+      '--delphi-lsp-config', '--max-dependants', '--timeout-ms', '--delphi-lsp', '--delphi-lsp-bits', '--trace'];
   if pName = 'repo' then
     Result := ['--db', '--project', '--repo', '--connection', '--fields', '--json',
       '--output', '--in', '--legacy', '--format', '--replace', '--ddl',

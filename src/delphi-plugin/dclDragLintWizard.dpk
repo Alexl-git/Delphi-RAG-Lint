@@ -228,6 +228,8 @@ contains
   DragLint.Plugin.RefactorRun in 'DragLint.Plugin.RefactorRun.pas',
   DragLint.Plugin.Cmd.SafeDelete in 'DragLint.Plugin.Cmd.SafeDelete.pas',
   DragLint.Plugin.ExtractConstSpec in 'DragLint.Plugin.ExtractConstSpec.pas',
+  DragLint.Plugin.RenameUnitSpec in 'DragLint.Plugin.RenameUnitSpec.pas',
+  DragLint.Plugin.Cmd.RenameUnit in 'DragLint.Plugin.Cmd.RenameUnit.pas',
   DragLint.Plugin.MoveMemberSpec in 'DragLint.Plugin.MoveMemberSpec.pas',
   DragLint.Plugin.Cmd.MoveMember in 'DragLint.Plugin.Cmd.MoveMember.pas',
   DragLint.Plugin.CmdQuote in 'DragLint.Plugin.CmdQuote.pas',

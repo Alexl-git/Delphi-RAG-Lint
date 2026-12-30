@@ -447,6 +447,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [Reconcile Project Members (.dpr/.dproj)](Reconcile-Project-Members-dpr-dproj) | drag-lint > Uses & Dependencies > Reconcile Project Members (.dpr/.dproj)...; `reconcile-project` |  |
 | [Refactoring overview](Refactoring) | drag-lint > Refactor |  |
 | [Remove redundant casts (compile-gated)](redundant-cast-fix) | `lint` |  |
+| [Rename a whole unit](Rename-Unit) | drag-lint > Refactor > Rename Unit...; `rename`; `mcp rename_unit` |  |
 | [Rename Symbol](Rename-Symbol) | drag-lint > Refactor > Rename Symbol...; `rename` |  |
 | [safe-delete](safe-delete) | `safe-delete`; drag-lint > Refactor > Safe Delete Symbol... |  |
 | [undo-change](undo-change) | `undo-change` | experimental |

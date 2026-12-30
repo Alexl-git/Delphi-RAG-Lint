@@ -2100,7 +2100,7 @@ begin
   Syms:= AStore.FindSymbolsByQualifiedName(AQName);
   if Length(Syms) = 0 then Exit;
   if Syms[0].Kind = skUnit then  { it was refused as an index out of date: the row of a unit has no place of its name }
-    Exit(Format('"%s" is a unit: its name is the name of its file, and rename does not rename files; no unit can be renamed with it', [AQName]));
+    Exit(Format('"%s" is a unit: its name is also the name of its file; rename --kind unit --name <Unit> --to <New> --project <X.dproj> renames both', [AQName]));
   { sibling-name collision under the same parent }
   Sib:= AStore.FindChildSymbolByName(Syms[0].ParentId, ANewName);
   { the lookup is NOCASE: the renamed symbol itself is not a collision (case-only rename) }
