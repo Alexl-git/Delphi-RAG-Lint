@@ -1,0 +1,42 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV314effectsAnswersTest.V314effectsAnswersCheck
+	.assert_all
+	.assert_first_use
+	.assert_object
+	.assert_plain
+	.assert_some
+	.chain_cache
+	.chain_field
+	.chain_field_says
+	.chain_getter
+	.chain_virtual
+	.chain_virtual_says
+	.circuit_all
+	.circuit_interface
+	.circuit_object
+	.circuit_object_virtual
+	.circuit_plain
+	.circuit_some
+	.defer_known
+	.defer_own_silent
+	.defer_unknown_named
+	.defer_unknown_planned
+	.drop_bare
+	.drop_field
+	.drop_getter
+	.drop_local
+	.drop_plain
+	.drop_virtual
+	.query_lock
+	.query_lock_open
+	.query_object
+	.query_plain
+	.query_virtual
+	.range_field
+	.range_getter
+	.swap_constant
+	.swap_field
+	.swap_getter
+	.twice_field
+	.twice_getter
