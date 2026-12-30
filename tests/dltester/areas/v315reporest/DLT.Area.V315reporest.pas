@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
-  DLT.V315reporest.ReadDfm;   // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-30 REPOREST315: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V315reporest.ReadDfm,   // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-30 REPOREST315: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V315reporest.ReadGrid;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-30 REPOREST315: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

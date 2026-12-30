@@ -676,8 +676,18 @@ begin
   VPlace := HasPlacement(VView);
   VStored := LoadGridColumns(FConn, FPlan.Form.FormName, VView.ViewName);
   VEntries := if VView.TableName = '' then nil else LoadUnboundEntries(FConn, VView.TableName);
+  var VDataFields: TArray<string> := if VView.TableName = '' then nil else TableFieldsOf(FConn, VView.TableName).Data;
   for VI := 0 to High(VView.Columns) do
   begin
+    { 2.15: unbound by the DFM, but a field of the table: the dataset lacks the persistent field. It is no unbound entry, and as
+      a bound column it shows nothing: the column is left out, a stored one stays as it is }
+    if VView.Columns[VI].IsUnbound and HasName(VDataFields, VView.Columns[VI].Column.FieldName) then
+    begin
+      FPlan.Warnings := FPlan.Warnings + [Format('%s.%s: column skipped: the dataset has no persistent field %s, which is a ' +
+        'field of table %s (add the field to the dataset, then run repo read-grid again)', [VView.ViewName,
+        VView.Columns[VI].Column.ColumnName, VView.Columns[VI].Column.FieldName, VView.TableName])];
+      Continue;
+    end;
     if VView.Columns[VI].IsUnbound then
       PlanEntry(pView, VI, VEntries);
     VTarget := REPO_TABLE_GRID_COLUMNS + ' ' + FPlan.Form.FormName + KEY_SEP + VView.ViewName + KEY_SEP +
