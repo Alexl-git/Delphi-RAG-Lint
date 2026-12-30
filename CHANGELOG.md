@@ -3,6 +3,19 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.14.0 -- unreleased
+
+### Index and links
+- **Form files of Delphi 2007 and older are read in the code page of the project.** With a declared page, `Caption = #207#235#224#242` and the letters
+  of a binary form are the letters the author typed: search finds them and reports show them. Only the form files of such a project are read again.
+
+### Refactorings
+- **Changes are written in the code page of the project.** Repairs, `rename`, the other refactorings, documentation comments, fonts and the field
+  repository write a source or form file in its declared page, byte for byte the same outside the change. 2.13 left such files alone. A letter that
+  the page does not have is refused with the file, the line and the letter, and nothing is written.
+
+### RAD Studio
+- Names and texts with letters outside ASCII are read rightly from an unsaved editor.
 ## v2.13.0 -- unreleased
 
 ### Read this first
