@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.13.0 -- unreleased
+## v2.13.0 -- 2026-12-30
 
 ### Read this first
 - **The first index run after the update reads every file again.** What the index stores has changed; `index` does it by itself, for a project and for the platform libraries.
