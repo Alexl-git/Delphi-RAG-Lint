@@ -155,7 +155,7 @@ function RenderChangeSignaturePlan(const pPlan: TChangeSignaturePlan): string;
 implementation
 
 uses
-  DRagLint.Core.DelphiName,
+  DRagLint.Core.Model, DRagLint.Core.DelphiName,
   System.SysUtils, System.Classes, System.StrUtils, System.Math, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults, System.RegularExpressions,
   FireDAC.Comp.Client,
@@ -613,8 +613,9 @@ end;
   a variable of a routine type, which runs what it holds. A name without an entry is not known. }
 function TSigPlanner.PlainNames(pFileId: Int64): TDictionary<Int64, Boolean>;
 const
-  READ_ONLY = [skConstDecl, skEnumValue, skLocalVar, skParam, skField, skEnum, skClass, skRecord, skInterface, skTypeAlias, skUnit];
-  HOLDERS = [skLocalVar, skParam, skField];
+  READ_ONLY = [TSymbolKind.skConstDecl, TSymbolKind.skEnumValue, TSymbolKind.skLocalVar, TSymbolKind.skParam, TSymbolKind.skField,
+    TSymbolKind.skEnum, TSymbolKind.skClass, TSymbolKind.skRecord, TSymbolKind.skInterface, TSymbolKind.skTypeAlias, TSymbolKind.skUnit];
+  HOLDERS = [TSymbolKind.skLocalVar, TSymbolKind.skParam, TSymbolKind.skField];
 begin
   if FPlainNames.TryGetValue(pFileId, Result) then Exit;
   Result:= TDictionary<Int64, Boolean>.Create;
