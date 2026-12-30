@@ -49,6 +49,7 @@ uses
   Winapi.Windows,
   System.IOUtils,
   System.SysUtils,
+  System.Diagnostics,
   DLT.Beeps,
   DLT.GuiDriver,
   DLT.Paths,
@@ -58,6 +59,8 @@ uses
 const
   EVENT_SYSTEM_SOUND = 1;
   WAIT_MS = 300;
+  HEARD_LIMIT_MS = 30_000;
+  HEARD_STEP_MS = 20;
   CHILD_BEEPS = 5;
 
 procedure NotifyWinEvent(pEvent: DWORD; pWnd: HWND; pObject, pChild: Longint); stdcall; external user32;
@@ -80,14 +83,23 @@ end;
 
 procedure TV311BeepsTest.AnAnnouncedSoundIsCounted;
 begin
+  var Heard: Integer:= 0;
   var Window: HWND:= CreateWindowEx(0, 'STATIC', '', 0, 0, 0, 0, 0, 0, 0, HInstance, nil);
   try
     NotifyWinEvent(EVENT_SYSTEM_SOUND, Window, 0, 0);
-    Winapi.Windows.Sleep(WAIT_MS);
+    { The hook runs on a thread of its own and asks the window whose it is: under load that is later than any fixed pause, and a
+      destroyed window names no process. So the window stays until the sound is counted. }
+    var Watch: TStopwatch:= TStopwatch.StartNew;
+    repeat
+      Winapi.Windows.Sleep(HEARD_STEP_MS);
+      Inc(Heard, TDLBeeps.TakeHeard);
+    until (Heard > 0) or (Watch.ElapsedMilliseconds > HEARD_LIMIT_MS);
+    Winapi.Windows.Sleep(WAIT_MS);  { and not twice }
+    Inc(Heard, TDLBeeps.TakeHeard);
   finally
     DestroyWindow(Window);
   end;
-  Assert.AreEqual(1, TDLBeeps.TakeHeard, 'to be heard');
+  Assert.AreEqual(1, Heard, 'to be heard');
 end;
 
 procedure TV311BeepsTest.RunChild(const pWhat, pCompiler: string);

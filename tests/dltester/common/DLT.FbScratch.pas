@@ -71,6 +71,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLT.Companions,
+  DLT.FbTurn,
   DLT.Paths,
   DLT.Process,
   DLT.Temp;
@@ -128,6 +129,7 @@ begin
   var Src: string:= Home;
   if Src = '' then
     Exit('');
+  TDLFbTurn.Take;  { one tester process of the PC at a time, until the fixture ends }
   TDirectory.CreateDirectory(TPath.Combine(pTarget, 'plugins'));
   for var N: string in FB_FILES do
     TFile.Copy(TPath.Combine(Src, N), TPath.Combine(pTarget, N), True);
@@ -172,6 +174,7 @@ end;
 
 class function TDLFbScratch.UseEmbed(const pEmbed: string): string;
 begin
+  TDLFbTurn.Take;
   Result:= GetEnvironmentVariable(ENV_FIREBIRD);
   SetEnvironmentVariable(ENV_FIREBIRD, PChar(pEmbed));
 end;

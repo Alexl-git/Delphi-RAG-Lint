@@ -114,6 +114,7 @@ implementation
 uses
   DLT.Beeps,
   DLT.CrashKeep,
+  DLT.FbTurn,
   Vcl.Themes,
   System.IOUtils,
   System.Generics.Collections,
@@ -272,6 +273,7 @@ end;
 
 procedure TDLRunLogger.OnEndTestFixture(const pThreadId: TThreadID; const pResults: IFixtureResult);
 begin
+  TDLFbTurn.Release(pResults.Fixture.FullName);
   TDLTemp.Run.LeaveFixture((pResults.FailureCount + pResults.ErrorCount) > 0);
   if TStyleManager.IsCustomStyleActive then TStyleManager.TrySetStyle(TStyleManager.SystemStyleName, False);
 end;

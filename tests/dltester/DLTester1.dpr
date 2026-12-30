@@ -1583,6 +1583,8 @@ uses
   DLT.CrashKeep in 'common\DLT.CrashKeep.pas',
   DLT.Companions in 'common\DLT.Companions.pas',
   DLT.FbScratch in 'common\DLT.FbScratch.pas',
+  DLT.FbTurn in 'common\DLT.FbTurn.pas',
+  DLT.SelfTest.FbTurn in 'areas\selftest\DLT.SelfTest.FbTurn.pas',
   DLT.Area.Ps2602a in 'areas\ps2602a\DLT.Area.Ps2602a.pas',
   DLT.Ps2602a.Common in 'areas\ps2602a\DLT.Ps2602a.Common.pas',
   DLT.Ps2602a.ImportFbLive in 'areas\ps2602a\DLT.Ps2602a.ImportFbLive.pas',
@@ -2000,6 +2002,11 @@ begin
     Exit;
   end;
   if TDLCheckLister.HandleCommandLine(StatusExit) then
+  begin
+    System.ExitCode:= StatusExit;
+    Exit;
+  end;
+  if TDLFbTurn.HandleCommandLine(StatusExit) then
   begin
     System.ExitCode:= StatusExit;
     Exit;
