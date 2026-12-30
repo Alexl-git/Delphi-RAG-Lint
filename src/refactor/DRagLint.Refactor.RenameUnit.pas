@@ -419,8 +419,8 @@ begin
   Path:= pPath;
   if TryReadSourceBytes(pPath, Bytes) then
   begin
-    if TTextFileFormat.Decode(Bytes, Text, pPath).Loses then
-      Problem:= 'its text does not give its bytes back (a stray character in a UTF-8 file)';
+    var FileFormat:= TTextFileFormat.Decode(Bytes, Text, pPath);
+    Problem:= if FileFormat.Loses then 'its text does not give its bytes back (a stray character in a UTF-8 file)' else FileFormat.Foreign;
   end
   else
     Problem:= 'it cannot be read';
