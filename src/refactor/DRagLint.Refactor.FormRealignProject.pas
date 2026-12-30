@@ -495,8 +495,9 @@ end;
 function THost.PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualRect;
 begin
   Result:= pObj.Bounds;
-  if not Result.Known then
-    Result:= AtMost(pForm, pObj, Result.Why);
+  { the model gives a DevExpress edit without a stored height the smallest one of all looks; nothing may be moved into the pixels that a larger look needs }
+  if not Result.Known or (pObj.Facts.Role = vrEdit) and (pObj.Height.Origin = voAssumed) then
+    Result:= AtMost(pForm, pObj, if Result.Known then pObj.Height.Why else Result.Why);
   if (pObj.Facts.Role not in [vrLabel, vrStaticText, vrCheck]) or (pObj.Flag('AutoSize') <> vaYes) or not SameText(pObj.Align, 'alNone') then
     Exit;
   var Place:= FRun.PlaceOf(pForm, pObj);

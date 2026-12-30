@@ -28,8 +28,8 @@ type
     /// <param name="pLine">One more line of the grid.</param>
     /// <param name="pCut">Is a finding expected?</param>
     [Test]
-    [TestCase('JediCut', 'TJvDBGrid,1,TabOrder = 0,True')]
-    [TestCase('JediFits', 'TJvDBGrid,2,TabOrder = 0,False')]
+    [TestCase('JediCut', 'TJvDBGrid,3,TabOrder = 0,True')]
+    [TestCase('JediFits', 'TJvDBGrid,4,TabOrder = 0,False')]
     [TestCase('JediWraps', 'TJvDBGrid,-20,WordWrap = True,False')]
     [TestCase('JediFills', 'TJvDBGrid,-20,AutoSizeColumns = True,False')]
     [TestCase('JediNoTitles', 'TJvDBGrid,-20,Options = [dgColLines],False')]

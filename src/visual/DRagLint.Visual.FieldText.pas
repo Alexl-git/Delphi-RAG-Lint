@@ -136,9 +136,9 @@ const
   BLOCK_GAP = 4; { TBitBtn.Spacing }
   TITLE_GAP = 3;
   TITLE_GAP_PLAIN = 1;
-  { the grid of the JEDI library: a title starts one pixel behind the edge and ends one before the next column }
+  { the grid of the JEDI library: measured in five fonts, with and without lines, the column needs 4 pixels more than the title }
   JEDI_GRID = 'TJvDBGrid';
-  JEDI_GAP = 2;
+  JEDI_GAP = 4;
   JEDI_STRINGS = 'TJvStringGrid';
   VALUE_LIST = 'TValueListEditor';
   VALUE_WIDTH = 150;
