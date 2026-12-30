@@ -2436,7 +2436,7 @@ end;
 
 A for loop with an unsigned counter that ends at X - 1: for X = 0 it runs through the whole range of the type
 
-`ACount - 1` is -1 when there is nothing to do. As a `Cardinal` that is 4294967295, so the loop does not stay away: it starts, and runs until it hits memory that is not there. With an `Integer` counter the same loop does nothing.  Off by default: all 23 places found in 13 code bases were read, and in 9 of them the number can be 0 (39 %). In the others something outside the routine keeps it above 0.
+`ACount - 1` is -1 when there is nothing to do. As a `Cardinal` that is 4294967295, so the loop does not stay away: it starts, and runs until it hits memory that is not there. With an `Integer` counter the same loop does nothing.  Off by default: 22 places were read, and in 9 of them the number can be 0 (41 %). In the others it is a field or a global value that something else keeps above 0. With `--db` a parameter is not reported when every caller is known and passes a number it compared with 0.
 
 Default: OFF, warning.
 

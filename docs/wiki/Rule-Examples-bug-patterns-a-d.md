@@ -1135,7 +1135,7 @@ end;
 
 S\[1] or S\[Length(S)] of a text that the routine never tested for being empty: an access violation for an empty string
 
-An empty string has no first character. `S[1]` then reads from address 0 and is an access violation, or a range error with range checks on. The usual victim is a routine that worked for years until somebody left a field blank.  Off by default: 19 of 34 findings read in 15 code bases were right (56 %). In the others the text cannot be empty, and the reason stands in another routine.
+An empty string has no first character. `S[1]` then reads from address 0 and is an access violation, or a range error with range checks on. The usual victim is a routine that worked for years until somebody left a field blank.  Off by default: 15 of 26 findings read in 10 code bases were right (58 %). In the others the text cannot be empty, and the reason is no test in the code: the name of a font or of a registry key, a text the program itself stored. With `--db` a parameter is not reported when every caller is known and passes a text it tested.
 
 Default: OFF, warning.
 
