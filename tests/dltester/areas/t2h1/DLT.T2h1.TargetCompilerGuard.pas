@@ -164,7 +164,7 @@ begin
         Got36.Sort;
         var WantS: string:= string.Join(',', Want36.ToArray);
         var GotS: string:= string.Join(',', Got36.ToArray);
-        FRec.Add('T3_at36', (Want36.Count >= 2) and (WantS = GotS), 'at 36 want [' + WantS + '] got [' + GotS + ']');
+        FRec.Add('T3_at36', (Want36.Count >= 1) and (WantS = GotS), 'at 36 want [' + WantS + '] got [' + GotS + ']');
       finally
         Got36.Free;
         Want36.Free;
@@ -228,7 +228,8 @@ begin
       JR.Free;
     end;
     TFile.Copy(TDLPaths.Repo('rules\is-not-operator.scm'), TPath.Combine(Rd, 'is-not-operator.scm'));
-    TFile.Copy(TDLPaths.Repo('rules\is-not-operator.json'), TPath.Combine(Rd, 'is-not-operator.json'));
+    { OFF by default since 2.13; the pair needs a modernize rule that is ON }
+    TFile.WriteAllText(TPath.Combine(Rd, 'is-not-operator.json'), TFile.ReadAllText(TDLPaths.Repo('rules\is-not-operator.json')).Replace('"enabled": false', '"enabled": true'));
     Fx.Put('rules\zz-compat-twin.scm', '((exprBinary lhs: (_) operator: (kIs) rhs: (_)) @warn)'#10);
     Fx.Put('rules\zz-compat-twin.json', '{ "id": "zz-compat-twin", "category": "compat", "severity": "hint", "message": "twin", "warn_capture": "warn", "enabled": false, "compat_since": 37 }');
     var Both: string:= '';

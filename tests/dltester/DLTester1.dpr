@@ -1703,6 +1703,8 @@ uses
   DLT.Area.V311open in 'areas\v311open\DLT.Area.V311open.pas',
   DLT.V311open.Report in 'areas\v311open\DLT.V311open.Report.pas',
   DLT.Area.V312prec in 'areas\v312prec\DLT.Area.V312prec.pas',
+  DLT.Area.V313prec in 'areas\v313prec\DLT.Area.V313prec.pas',
+  DLT.V313prec.Rules in 'areas\v313prec\DLT.V313prec.Rules.pas',
   DLT.V312prec.Defaults in 'areas\v312prec\DLT.V312prec.Defaults.pas',
   DLT.Area.V312rulefix in 'areas\v312rulefix\DLT.Area.V312rulefix.pas',
   DLT.V312rulefix.Rules in 'areas\v312rulefix\DLT.V312rulefix.Rules.pas',

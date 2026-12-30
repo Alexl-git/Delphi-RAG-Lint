@@ -626,8 +626,9 @@ uses
 const
   OPENER_WORDS = ',begin,case,try,asm,record,';
   DIRECTIVE_WORDS = ',overload,inline,stdcall,cdecl,register,safecall,virtual,override,reintroduce,static,deprecated,platform,dynamic,final,';
-  ARCH64_RE = '\b(CPUX64|WIN64|CPU64BITS|CPU64)\b';
-  ARCH32_RE = '\b(CPUX86|CPU386|WIN32|CPU32BITS)\b';
+  { 2.13: a library may name the platform itself: TARGET_x64, PUREX86; NO_X64 says the opposite and is no such name }
+  ARCH64_RE = '\b(CPUX64|WIN64|CPU64BITS|CPU64|(?!NO)\w*[Xx]64)\b';
+  ARCH32_RE = '\b(CPUX86|CPU386|WIN32|CPU32BITS|(?!NO)\w*[Xx]86)\b';
   TARGET_RE = '\bTARGET_X(86|64)\b';
 
 function ReadAppSource(const APath: string): string;
@@ -1583,6 +1584,31 @@ begin
   Result:= False;
 end;
 
+{ 2.13: APos stands in the statement of a WITH whose target names a writer or a stream: Write is a method of it there. }
+function IsInWithOfWriter(const ACode: string; AFrom, APos: Integer): Boolean;
+begin
+  Result:= False;
+  var Text: string:= Copy(ACode, AFrom, APos - AFrom);
+  var Word: TRegEx:= TRegEx.Create('\b(?:begin|try|case|asm|end)\b|;', [roIgnoreCase]);
+  for var M: TMatch in TRegEx.Matches(Text, '\bwith\b([^;]*?)\bdo\b', [roIgnoreCase]) do
+  begin
+    if not ContainsText(M.Groups[1].Value, 'Writer') and not ContainsText(M.Groups[1].Value, 'Stream') then Continue;
+    var Depth: Integer:= 0;
+    var IsOpen: Boolean:= True;
+    for var T: TMatch in Word.Matches(Copy(Text, M.Index + M.Length, MaxInt)) do
+    begin
+      if SameText(T.Value, 'end') then Dec(Depth)
+      else if T.Value <> ';' then Inc(Depth);
+      if (Depth < 0) or (Depth = 0) and (SameText(T.Value, 'end') or (T.Value = ';')) then
+      begin
+        IsOpen:= False;
+        Break;
+      end;
+    end;
+    if IsOpen then Exit(True);
+  end;
+end;
+
 class procedure TAppChecks.WritelnInGuiApp(const ASrc: TAppSrc; const APath: string; const AProgramHasConsole: TProgramConsoleProbe;
   AOut: TList<TLintFinding>);
 const
@@ -1631,6 +1657,8 @@ begin
     if Skip then Continue;
     for R in ASrc.Routines do
       if (R.BodyPos <= M.Index + 1) and (M.Index + 1 < R.BodyEnd) and TRegEx.IsMatch(ASrc.BodyOf(R), '\bIsConsole\b', [roIgnoreCase]) then Skip:= True;
+    for R in ASrc.Routines do
+      if (R.BodyPos <= M.Index + 1) and (M.Index + 1 < R.BodyEnd) and IsInWithOfWriter(ASrc.Masked, R.BodyPos, M.Index) then Skip:= True;
     if Skip or IsLeftOut(ASrc, APath, M.Groups[1].Index + 1) then Continue;
     if Assigned(AProgramHasConsole) and AProgramHasConsole() then Exit;
     AOut.Add(MakeFinding(ASrc, APath, RULE_WRITELN_GUI, 'warning',

@@ -1,9 +1,10 @@
 unit DLT.V171ruleson.DefaultsOn;
 
 /// <summary>Owner ruling 2026-12-20: consecutive-declaration-section, empty-declaration-section and
-/// legacy-initialization-section report with no --enable (severity hint); uses-not-alphabetical stays OFF.</summary>
-/// <remarks>One scratch unit holds a second `var`, an empty `private` section and a `begin .. end.` unit ending, so a
-/// plain `lint` must report all three. uses-not-alphabetical is checked on the UsesSlip fixture (a slip in a sorted
+/// legacy-initialization-section report with no --enable (severity hint); uses-not-alphabetical stays OFF. The first is OFF since 2.12, the
+/// second since 2.13.</summary>
+/// <remarks>One scratch unit holds a second `var`, an empty `private` section and a `begin .. end.` unit ending; a
+/// plain `lint` reports the last one. uses-not-alphabetical is checked on the UsesSlip fixture (a slip in a sorted
 /// unit): silent without --enable, one finding with --enable (positive control, so a silent run is not a dead rule).
 /// The catalogue rows (default_enabled, default_severity) are checked through `rules --json`. Category v171ruleson.</remarks>
 
@@ -28,8 +29,8 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>A plain lint does not report consecutive-declaration-section since 2.12; with --profile style it does, once.</summary>
     [Test] procedure ConsecutiveFiresWithTheProfile;
-    /// <summary>A plain lint reports empty-declaration-section once.</summary>
-    [Test] procedure EmptyFiresWithoutEnable;
+    /// <summary>A plain lint does not report empty-declaration-section since 2.13; with --enable it does, once.</summary>
+    [Test] procedure EmptyFiresWithEnable;
     /// <summary>A plain lint reports legacy-initialization-section once.</summary>
     [Test] procedure LegacyInitFiresWithoutEnable;
     /// <summary>uses-not-alphabetical is silent without --enable and fires once with it (positive control).</summary>
@@ -122,9 +123,15 @@ begin
   end;
 end;
 
-procedure TDLV171DefaultsOnTest.EmptyFiresWithoutEnable;
+procedure TDLV171DefaultsOnTest.EmptyFiresWithEnable;
 begin
-  Assert.AreEqual(1, Count('DefOn.pas', [], RULE_EMPTY), 'empty private section');
+  TDLProcess.PlainDefaults:= True;
+  try
+    Assert.AreEqual(0, Count('DefOn.pas', [], RULE_EMPTY), 'OFF: silent without --enable');
+    Assert.AreEqual(1, Count('DefOn.pas', ['--enable', RULE_EMPTY], RULE_EMPTY), 'empty private section');
+  finally
+    TDLProcess.PlainDefaults:= False;
+  end;
 end;
 
 procedure TDLV171DefaultsOnTest.LegacyInitFiresWithoutEnable;
@@ -142,13 +149,13 @@ procedure TDLV171DefaultsOnTest.CatalogueRowsMatch;
 begin
   var LOn: Boolean;
   var LSev: string;
-  for var LId: string in [RULE_EMPTY, RULE_LEGACY] do
+  for var LId: string in [RULE_LEGACY] do
   begin
     Assert.IsTrue(CatalogueRow(LId, LOn, LSev), LId + ' missing from the catalogue');
     Assert.IsTrue(LOn, LId + ' default_enabled');
     Assert.AreEqual('hint', LSev, LId + ' default_severity');
   end;
-  for var LId: string in [RULE_CONS, RULE_USES] do
+  for var LId: string in [RULE_CONS, RULE_EMPTY, RULE_USES] do
   begin
     Assert.IsTrue(CatalogueRow(LId, LOn, LSev), LId + ' missing from the catalogue');
     Assert.IsFalse(LOn, LId + ' default_enabled');

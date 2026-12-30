@@ -58,7 +58,7 @@ type
     /// <summary>dfm-tab-order-not-visual reports one step back per container, and none for columns, docked, hidden or skipped controls, nor for a panel in which nothing takes the focus.</summary>
     [Test]
     procedure TabGoesBack;
-    /// <summary>The new rules are OFF: a lint-all without --enable does not report them.</summary>
+    /// <summary>A lint-all without --enable does not report the new rules, but for dfm-tab-order-not-visual, ON since 2.13.</summary>
     [Test]
     procedure NewRulesAreOff;
   end;
@@ -206,7 +206,7 @@ begin
   var Plain: string:= TDLEngine.Run(LintAllArgs(FWork), FWork).StdOut;
   Assert.AreEqual('', FindingLines(Plain, RULE_DROPPED, 'uDropped'), RULE_DROPPED);
   Assert.AreEqual('', FindingLines(Plain, RULE_START, 'uStartValue'), RULE_START);
-  Assert.AreEqual('', FindingLines(Plain, RULE_TAB, 'uTabForm', '.dfm'), RULE_TAB);
+  Assert.AreEqual(TAB_LINES, FindingLines(Plain, RULE_TAB, 'uTabForm', '.dfm'), RULE_TAB + ' is ON since 2.13');
   Assert.IsTrue(FindingLines(Plain, 'unconditional-recursion', 'uRecurse') <> '', 'the default run reports something');
 end;
 

@@ -7,7 +7,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Read this first
 - **The first index run after the update reads every file again.** What the index stores has changed; `index` does it by itself, for a project and for the platform libraries.
-- 883 rules in 23 categories, 449 on by default (2.12.0: 882 rules, 449 on). No rule was removed.
+- 883 rules in 23 categories, 430 on by default (2.12.0: 882 rules, 449 on). No rule was removed. Twenty rules are off now and one is on: see "Fewer wrong findings".
 
 ### Index and links
 - **A name in the condition of an `{$IF}` or `{$ELSEIF}` is a reference now.** `usages`, the rules for unused symbols and `safe-delete` see it. A constant that only a directive uses is no longer called unused.
@@ -71,6 +71,34 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Demo
 - **Demo program `demos\OrderDesk`:** the same small order desk with faults and repaired, with a table of the faults and five commands to try.
+
+### Fewer wrong findings
+- `unused-unit-in-uses`: when an index holds several units of one name (an old copy of a source, the `Main` of each program), a name of any of them keeps the import.
+  Before, only the first one was looked at.
+- `duplicate-unit-on-search-path`: three or more units that lie in the same two folders are one finding that names the rest: one folder is a copy of the other.
+- `cycle-edge-in-include`: five or more declarations of one include are one finding.
+- `unused-global`: silent for `PItem = ^TItem` beside `TItem`, and for one constant of a family (same prefix, line after line) whose neighbours are used.
+- `asm-without-win64-variant`: a platform symbol of the library itself (`TARGET_x64`, `CORE_X86`) is read as one.
+- `enum-bare-read-scoped`: `TArray<string>.Create(..)` is a type, not an enum value `TArray`.
+- `doc-drift`: a constructor comment that opens with "Creates ..." says enough; an exception that a library routine raises through a helper
+  (`TFileStream.Create` and `EFCreateError`) counts as raised.
+- `object-leak` finds a leak it missed: a generic container (`TList<T>`) that is never freed, also when only its `Count` is handed to a routine.
+- `unit-missing-from-uses`: a name that a used unit declares under `{$IF NOT DECLARED(..)}` is known.
+- `finalization-after-dependency`: three or more units that reach one variable through one routine are one finding that names the others; a Boolean flag is no finding.
+- `duplicate-code`: a folder and its copy no longer repeat a clone of two units.
+- **Twenty more rules are off by default**, because fewer than 80 of 100 findings were right and useful. For each, 20 findings or more were read in at
+  least four sets of older source (in brackets: right of read): `is-not-operator` (2 of 44), `too-many-children` (0 of 20), `cycle-participant-unit` (0),
+  `empty-declaration-section` (0), `component-palette-icon` (0), `low-cohesion` (2), `checks-disabled-directive` (3), `nonminimal-bool` (3),
+  `case-with-too-few-branches` (4), `event-call-without-assigned` (4), `goto-statement` (5), `unused-public-symbol` (6), `with-multiple-items` (6),
+  `duplicate-unit-on-search-path` (7), `circular-uses` (8), `dpr-declares-routine` (8), `compiler-magic-comments` (8), `too-many-parameters` (8),
+  `legacy-tlist` (8), `var-param-could-be-out` (9). To get one back: `--enable <id>`, or `"enabled": ["<id>"]` in `drag-lint-lint.json`.
+  `drag-lint explain <id>` prints the figures.
+- Nothing else ends with `circular-uses`: `pr-report --previous --fail-on` still stops a new circle of units, *Fix this cycle* stands on the *Diagnostics* row
+  of the Structure window, the report of `lint-all` still says how many circles there are, and `drag-lint cycles` lists them.
+- `dfm-tab-order-not-visual` is on by default: 17 of 20 findings read in ten libraries were right.
+- `write-only-local`, `object-leak`, `overwrite-before-read`: in a file with bare line feeds, a `//` comment before code that this build leaves out no longer hides the use behind it.
+- `component-palette-icon`: silent when the unit names a resource file that is not there to be read. `writeln-in-gui-app`: `Write` inside `with TStreamWriter.Create(..) do` is the method.
+- `explain unused-public-symbol` says why methods of a class are not reported.
 
 ## v2.12.0 -- 2026-12-29
 

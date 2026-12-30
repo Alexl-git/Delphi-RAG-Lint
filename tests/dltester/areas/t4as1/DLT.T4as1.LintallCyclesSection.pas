@@ -1,7 +1,7 @@
 unit DLT.T4as1.LintallCyclesSection;
 
 /// <summary>Twin of run_lintall_cycles_section.ps1: the lint-all text report opens with a "circular unit dependencies" section naming a real cycle (the ordinary circular-uses finding survives below it), says "none detected across N file(s) scanned" for a clean project, says NOT CHECKED (never "none detected") when the rule is disabled, and the section does not leak into --format json.</summary>
-/// <remarks>Same 8 checks as the runner. Fixtures: docs\examples\circular-uses-demo (a cycle) and tests\fixtures\reconcile (clean), the *.pas copied into scratch folders as the runner does; the engine is SPAWNED, reports are --output files. Category t4as1.</remarks>
+/// <remarks>The 8 checks of the runner, and one of 2.13 for a run in which the rule is off. Fixtures: docs\examples\circular-uses-demo (a cycle) and tests\fixtures\reconcile (clean), the *.pas copied into scratch folders as the runner does; the engine is SPAWNED, reports are --output files. Category t4as1.</remarks>
 
 interface
 
@@ -35,6 +35,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLT.Paths,
+  DLT.Process,
   DLT.T4as1.Common;
 
 /// <summary>Copies the *.pas of a repo folder into a scratch folder of the fixture and indexes it.</summary>
@@ -80,6 +81,16 @@ begin
     FRec.Add('a DISABLED rule reports NOT CHECKED', R3.Contains('NOT CHECKED'));
     FRec.Add('a DISABLED rule does NOT say none detected', not R3.Contains('none detected'), 'absence of a check must not read as success');
 
+    { circular-uses is off by default since 2.13: the section still says how many circles there are and which verb lists them }
+    TDLProcess.PlainDefaults:= True;
+    try
+      var R4: string:= Report(Fx, Cyc, []);
+      FRec.Add('without the rule the section names the number of circles', TRegEx.IsMatch(R4, 'NOT CHECKED[^\r\n]*form [1-9]\d* circle\(s\); drag-lint cycles --db'),
+        'head: ' + R4.Substring(0, Length(R4) div 4));
+    finally
+      TDLProcess.PlainDefaults:= False;
+    end;
+
     var J: string:= TT4.Go(Fx, ['lint-all', '--db', TPath.Combine(Cyc, 't.sqlite'), '--format', 'json']).StdOut;
     FRec.Add('the section did not leak into --format json', not J.Contains('circular unit dependencies'));
   finally
@@ -100,7 +111,7 @@ end;
 initialization
   TC4Registry.Add('T1CyclesSectionCheck', ['the section is at the TOP of the report', 'a real cycle is NAMED in the section', 'the ordinary finding line SURVIVES below it',
     'it does NOT claim none detected when a cycle exists', 'a clean project says none detected, with the denominator', 'a DISABLED rule reports NOT CHECKED',
-    'a DISABLED rule does NOT say none detected', 'the section did not leak into --format json']);
+    'a DISABLED rule does NOT say none detected', 'without the rule the section names the number of circles', 'the section did not leak into --format json']);
   TDUnitX.RegisterTestFixture(TDLT4as1LintallCyclesSectionTest);
 
 end.

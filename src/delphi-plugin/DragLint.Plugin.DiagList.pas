@@ -358,6 +358,7 @@ function AutofixApplied(const ASummary: string): Boolean;
 /// for dirty-baseline the reason is the first dcc error line;</para>
 /// <para>'rolled back: &lt;reason&gt;' when the engine undid its writes;</para>
 /// <para>'dry run: &lt;verdict&gt; -- &lt;recipe&gt; cut &lt;edge&gt;; baseline ok (&lt;s&gt; s); add --apply';</para>
+/// <para>'this unit is in no circle of units' when the engine finds none around it;</para>
 /// <para>'failed: &lt;error&gt;' for any other engine error; 'cycle fix: no circular group to fix' for an
 /// empty run; 'cycle fix: unreadable output' when there is no cycle-fix/1 object.</para>
 /// </returns>
@@ -930,6 +931,9 @@ const
   CCycleFixApply    = 'apply';
   CCycleMechanical  = 'mechanical';
   CCycleUnreadable  = 'cycle fix: unreadable output';
+  { the engine's words for a unit outside every circle, and what the window says then }
+  CCycleNoGroup     = 'is in no circular group';
+  CCycleNoGroupNote = 'this unit is in no circle of units';
 
 // The cycle-fix/1 object in AJson, or nil; the caller frees it. The document runs from the first
 // opening brace to the LAST closing brace that ends it: a stderr note after it may carry braces.
@@ -1089,6 +1093,7 @@ begin
     Ref:= FirstRefusal(Root);
     if (Ref = nil) and (Cyc <> nil) then Ref:= FirstRefusal(Cyc);
     if StartsText(CCycleFixRolled, Err) then Result:= RolledBackText(Err)
+    else if EndsText(CCycleNoGroup, Err) then Result:= CCycleNoGroupNote
     else if Err <> '' then Result:= 'failed: ' + Err
     else if Ref <> nil then Result:= RefusalText(Root, Ref)
     else if Cyc = nil then Result:= 'cycle fix: no circular group to fix'

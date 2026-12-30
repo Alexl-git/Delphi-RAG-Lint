@@ -1,6 +1,7 @@
 {
   "id": "nonminimal-bool",
   "severity": "info",
+  "enabled": false,
   "category": "dead-code",
   "message": "Negated comparison can be written without not: use <> for not (A = B), = for not (A <> B), A not in S for not (A in S).",
   "warn_capture": "warn",

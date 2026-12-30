@@ -188,7 +188,7 @@ Circular unit dependency (a uses-graph cycle among project units)
 
 Each unit needs the other one, so neither can be used, tested or understood alone. What needs both belongs into a third unit.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -417,7 +417,7 @@ This unit is one of the units of a circular unit dependency -- the per-unit view
 
 Prices needs Discounts, and Discounts needs Prices. Neither can be tested alone, and a change in one rebuilds both. Hand the value over, and one direction is gone.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -5990,9 +5990,9 @@ end;
 
 Public symbol is never referenced
 
-Nobody calls HalfTotal. A public routine looks as if other units need it, so nobody dares to change it.
+Nobody calls HalfTotal. A public routine looks as if other units need it, so nobody dares to change it. Only routines of the unit are reported, not methods of a class: a method can be reached with no call in the source (an event handler named in a form file, an override called through its ancestor, a published method found by RTTI), so that nobody calls it proves nothing.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

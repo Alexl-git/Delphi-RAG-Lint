@@ -1,7 +1,6 @@
 ---
 rule: cycle-edge-in-include
 scope: project
-also: circular-uses, cycle-participant-unit
 ---
 
 # cycle-edge-in-include
