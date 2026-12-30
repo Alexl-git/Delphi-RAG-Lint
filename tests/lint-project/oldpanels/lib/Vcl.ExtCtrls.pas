@@ -3,7 +3,7 @@ unit Vcl.ExtCtrls;
 interface
 
 uses
-  System.Classes;
+  System.Classes, Vcl.Graphics;
 
 type
   TBevelCut = (bvNone, bvLowered, bvRaised, bvSpace);

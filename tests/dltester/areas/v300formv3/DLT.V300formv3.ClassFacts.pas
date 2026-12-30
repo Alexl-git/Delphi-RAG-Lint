@@ -69,6 +69,11 @@ type
     [TestCase('nodefault', 'TOvcSimpleField,Align,')]
     [TestCase('constant of a unit no index has', 'TLostDefault,WordWrap,')]
     [TestCase('constant that only an unused unit has', 'TIncDefault,WordWrap,True')]
+    [TestCase('enumeration value with its type', 'TAliasDefault,Cut,bvTile')]
+    [TestCase('colour', 'TAliasDefault,Color,clFace')]
+    [TestCase('constant of the same name', 'TAliasDefault,Cursor,crPlain')]
+    [TestCase('constant of a record', 'TAliasDefault,Limit,')]
+    [TestCase('enumeration value of a used unit, constant of a stranger', 'TAliasDefault,Edge,bvSharp')]
     [TestCase('no clause', 'TLabel,Caption,')]
     [TestCase('sub-object', 'TcxLabel,Properties.WordWrap,False')]
     procedure DefaultValue(const pClass, pName, pValue: string);
@@ -177,6 +182,14 @@ begin
     'type'#10'  TLostDefault = class(TCustomControl)'#10'  published'#10'    property WordWrap default LOST_WRAP;'#10'  end;'));
   FFx.Put('lib\IncDef.pas', UnitText('IncDef', 'Vcl.Controls',
     'type'#10'  TIncDefault = class(TCustomControl)'#10'  published'#10'    property WordWrap default INC_WRAP;'#10'  end;'));
+  { constants that are another name of a value }
+  FFx.Put('lib\Cuts.pas', UnitText('Cuts', '', 'type'#10'  TCut = (bvPlain, bvTile, bvSharp);'#10'  TColors = record'#10'  const'#10'    Face = 1;'#10'  end;'#10 +
+    '  TLimits = record'#10'  const'#10'    Most = 9;'#10'  end;'#10'const'#10'  crPlain = 0;'));
+  FFx.Put('lib\Sharp.pas', UnitText('Sharp', '', 'const'#10'  bvSharp = 7;'));
+  FFx.Put('lib\AliasDef.pas', UnitText('AliasDef', 'Vcl.Controls, Cuts', 'const'#10'  DEF_CUT = TCut.bvTile;'#10'  clFace = TColors.Face;'#10'  DEF_LIMIT = TLimits.Most;'#10 +
+    '  crPlain = Cuts.crPlain;'#10'type'#10'  TAliasDefault = class(TCustomControl)'#10'  published'#10'    property Cut: TCut default DEF_CUT;'#10 +
+    '    property Color: Integer default clFace;'#10'    property Cursor: Integer default crPlain;'#10'    property Limit: Integer default DEF_LIMIT;'#10 +
+    '    property Edge: TCut default bvSharp;'#10'  end;'));
   FFx.Put('lib\MixReal.pas', UnitText('MixReal', 'Vcl.Controls', 'type'#10'  TMixBase = class(TGraphicControl)'#10'  end;'));
   FFx.Put('lib\mix\PrivAlias.pas', 'unit PrivAlias;'#10'interface'#10'uses Vcl.Controls;'#10'implementation'#10'type'#10'  TMixBase = TWinControl;'#10'end.'#10);
   FFx.Put('lib\mix\PubAlias.pas', UnitText('PubAlias', 'Vcl.Controls', 'type'#10'  TMixBase = TWinControl;'));
@@ -186,7 +199,7 @@ begin
 
   FFx.Put('proj\MyCtl.pas', UnitText('MyCtl', 'RzLabel', 'type'#10'  TMyLabel = class(TRzLabel)'#10'  end;'));
   FFx.Put('proj\MainForm.pas', UnitText('MainForm',
-    'Vcl.Controls, Vcl.StdCtrls, Vcl.ExtCtrls, RzLabel, cxEdit, cxLabel, OvcSF, JvLabel, TwinB, Orphan, MyCtl, LostDef, IncDef, MixBox, MixPub',
+    'Vcl.Controls, Vcl.StdCtrls, Vcl.ExtCtrls, RzLabel, cxEdit, cxLabel, OvcSF, JvLabel, TwinB, Orphan, MyCtl, LostDef, IncDef, AliasDef, MixBox, MixPub',
     'type'#10'  TMain = class(TWinControl)'#10'    Label1: TLabel;'#10'  end;'));
   FFx.Put(FORM_FILE, 'object Main: TMain'#10'  Left = 0'#10'  object Label1: TLabel'#10'    Left = 8'#10'  end'#10'end'#10);
   FFx.Put('proj\Stranger.pas', UnitText('Stranger', 'Vcl.Controls', 'type'#10'  TGoneBox = class(TGraphicControl)'#10'  end;'));
