@@ -4,7 +4,7 @@ unit DLT.V313demo.OrderDesk;
 /// linter, the repaired version has no finding, the certain repairs keep the program building, and the circles are gone after
 /// the steps of the README.</summary>
 /// <remarks>Works on copies only. Needs the Win32 platform library (read only): DLTESTER_LIBRARY_WIN32, else the one of this PC;
-/// without it the fixture skips. Builds go through DL_BUILD_GATE when that is set. Category v313demo.</remarks>
+/// without it the fixture skips. Category v313demo.</remarks>
 
 interface
 
@@ -167,13 +167,7 @@ begin
   var Bat:= TPath.Combine(pDir, 'build.bat');
   TDLWorkDir.WriteAsciiCrlf(Bat, '@echo off' + sLineBreak + StudioCall + sLineBreak + 'cd /d "' + pDir + '"' + sLineBreak +
     'msbuild /nologo /t:Build /p:Config=Debug /p:Platform=Win32 /v:minimal OrderDesk.dproj' + sLineBreak + 'exit /b %ERRORLEVEL%');
-  var Gate:= GetEnvironmentVariable('DL_BUILD_GATE');
-  var R: TDLProcResult;
-  if Gate = '' then
-    R:= TDLProcess.Run('cmd.exe', ['/c', Bat], pDir, BUILD_TIMEOUT_MS)
-  else
-    R:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', Gate, '-Exe', 'cmd.exe', '-Arguments', '/c "' + Bat + '"', '-Dir', pDir],
-      pDir, BUILD_TIMEOUT_MS);
+  var R: TDLProcResult:= TDLProcess.Run('cmd.exe', ['/c', Bat], pDir, BUILD_TIMEOUT_MS);
   Assert.AreEqual(0, R.ExitCode, R.Both);
   Assert.IsTrue(TFile.Exists(TPath.Combine(pDir, 'Win32\Debug\OrderDesk.exe')), 'no program: ' + R.Both);
 end;
