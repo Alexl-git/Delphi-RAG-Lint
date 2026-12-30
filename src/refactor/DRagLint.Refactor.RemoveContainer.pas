@@ -591,7 +591,8 @@ begin
     { Delphi finds the class of an object without a field through the fields of the others }
     var StillKnown:= False;
     for var I:= 0 to High(Fields) do
-      StillKnown:= StillKnown or (I <> At) and SameText(Fields[I].DeclClass, DeclClass);
+      if (I <> At) and SameText(Fields[I].DeclClass, DeclClass) then
+        StillKnown:= True;
     for var I:= 1 to High(FFacts.Doc.Objects) do
       if not StillKnown and (I <> pObject) and SameText(FFacts.Doc.Objects[I].ObjClass, Item.ObjClass) then
         AddInForm(FFacts.ObjectLine(I), Format('%s has no field, and Delphi finds its class through the field of the container', [FFacts.Doc.Objects[I].Name]));
