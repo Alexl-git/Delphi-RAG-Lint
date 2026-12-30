@@ -43,6 +43,12 @@ function IsRepoReconcileSub(const pSub: string): Boolean;
 /// </remarks>
 function RunRepoReconcileVerb(const pPath: string; pJson: Boolean): Integer;
 
+/// <summary>The DFM files of a project index, in path order.</summary>
+/// <param name="pIndexDb">The project index; opened read-only.</param>
+/// <returns>The full paths; nil when the index holds no DFM.</returns>
+/// <exception cref="Exception">The index does not exist or cannot be read.</exception>
+function ProjectDfms(const pIndexDb: string): TArray<string>;
+
 implementation
 
 uses
