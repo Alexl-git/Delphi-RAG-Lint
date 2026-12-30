@@ -920,8 +920,8 @@
     "version": "2.8.0"
   },
   "features/mcp-config-writer.md": {
-    "hash": "e72f256d7a07b46814f16bb1b9965e34e740f49d0f1b87f2225189d14799618a",
-    "version": "2.13.0"
+    "hash": "a40c265b114be64c6b461c5fa9f72b941a725160b8abc5e862d646687984fcd7",
+    "version": "2.14.0"
   },
   "features/mcp-get-community.md": {
     "hash": "4cdf7a412933b17f1a08235ea9cdda6502eca1ded5dfd0720dd9176b4d6d460d",
@@ -940,8 +940,8 @@
     "version": "2.10.0"
   },
   "features/mcp-server.md": {
-    "hash": "2c5cd467c31d77fbc945592ad4b1661c3d1258a34797888b07ed36e72531c412",
-    "version": "2.13.0"
+    "hash": "1e83d03c2a2b2d85e7fb1f3d7933616f763e653a7d94ed9ca651108293cbf99e",
+    "version": "2.14.0"
   },
   "features/mcp-shortest-path.md": {
     "hash": "b1d92d7877efd1043844b02aca80c60478ffd6734c497ae13140d9171d0445b2",
@@ -1336,8 +1336,8 @@
     "version": "2.11.0"
   },
   "features/serve.md": {
-    "hash": "948cc0cbcbfe0eac79c3690db7013367c6a3af752390022d10b42da776bdccf3",
-    "version": "2.13.0"
+    "hash": "fab351d338e861a820b01692ca36ff6edda66eb5b0b5825843543b0ee5db68ba",
+    "version": "2.14.0"
   },
   "features/setup-installer.md": {
     "hash": "8cef7569d59112e243247e3db8785b5295b4996338aee1c370931674b1cffa6f",

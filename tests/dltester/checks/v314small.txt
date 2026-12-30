@@ -33,6 +33,17 @@ TDLTV314smallFrozenEngineTest.PlaceIsNoTempFolder
 	.main_property
 	.main_run
 	.path_from_main
+@TDLTV314smallMcpCompileTest.V314smallMcpCompileCheck
+	.closed_db_says_so
+	.db_answers
+	.db_holds_the_message
+	.keep_index
+	.keep_missing_not_made
+	.keep_served_unchanged
+	.missing_db_says_so
+	.no_db_answers
+	.no_db_says_nothing_of_storing
+	.served_db_named
 TDLTV314smallWithFontsTest.KeepNoFont
 @TDLTV314smallWithFontsTest.NameOwner
 	.CopyInFont
