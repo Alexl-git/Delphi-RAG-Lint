@@ -55,6 +55,9 @@ type
     [Test] procedure S2_UsageErrors;
     /// <summary>A person sets VISIBLE True for a field a form hides: showing it is offered unchecked, --apply leaves it hidden.</summary>
     [Test] procedure V3_ShownByHand;
+    /// <summary>A repository made by 2.12 (its own backup): --apply hides no field, new or old; the hidden field is hidden by choosing its line
+    /// in a second run, as the wiki says.</summary>
+    [Test] procedure V4_RepositoryOf212;
   end;
 
 implementation
@@ -394,6 +397,33 @@ begin
   VR := RunRepo(['write-dfm', '--dfm', 'uSrc.dfm', '--dataset', 'qA', '--direction', WRITE_ON, '--apply']);
   Assert.Contains(VR.Both.Replace(#13, ''), 'qACUSTOMER_ID Visible: False -> True'#10'  (unchecked)');
   Assert.Contains(FieldBlock(TextOf('uSrc.dfm'), 'qACUSTOMER_ID'), 'Visible = False');
+end;
+procedure TDLV3131FlowTest.V4_RepositoryOf212;
+var
+  VR: TDLRunResult;
+  VPlan, VId, VLine: string;
+begin
+  VR := RunRepo(['restore', '--in', 'made-by-2.12.txt']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  TFile.WriteAllText(TPath.Combine(FDir, 'uPart.dfm'), TextOf('uPart.dfm').Replace('SELECT ORDER_ID, QTY FROM', 'SELECT ORDER_ID, CUSTOMER_ID, QTY FROM'), TEncoding.ASCII);
+  VR := RunRepo(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', 'ORDER_ID,CUSTOMER_ID,QTY', '--direction', WRITE_ON, '--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.Contains(TextOf('uPart.dfm'), 'object qPCUSTOMER_ID');
+  Assert.DoesNotContain(TextOf('uPart.dfm'), 'Visible = False', 'nothing is hidden by a new-row value');
+  VR := RunRepo(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--direction', WRITE_ON]);
+  VPlan := '';
+  VId := '';
+  for VLine in VR.Both.Replace(#13, '').Split([#10]) do
+    if VLine.StartsWith('# plan ') then
+      VPlan := VLine
+    else if VLine.Contains('qPCUSTOMER_ID Visible: True -> False') then
+      VId := VLine.Substring(1, VLine.IndexOf(']') - 1);
+  Assert.IsTrue(VId <> '', VR.Both);
+  TFile.WriteAllText(TPath.Combine(FDir, 'pick.txt'), VPlan + NL + VId + NL, TEncoding.ASCII);
+  VR := RunRepo(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--direction', WRITE_ON, '--select', 'pick.txt']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.Contains(FieldBlock(TextOf('uPart.dfm'), 'qPCUSTOMER_ID'), 'Visible = False');
+  Assert.DoesNotContain(FieldBlock(TextOf('uPart.dfm'), 'qPQTY'), 'Visible');
 end;
 initialization
   TDUnitX.RegisterTestFixture(TDLV3131FlowTest);
