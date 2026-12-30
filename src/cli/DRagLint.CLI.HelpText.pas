@@ -3988,14 +3988,14 @@ begin
       '--datamodule', '--dry-run', '--unit-file', '--tests-dir', '--project-dfms', '--dataset',
       '--direction', '--form', '--view', '--kinds', '--event-sides', '--include-edited',
       '--safe-path', '--rename', '--order', '--hook', '--backup-dir', '--backup-name',
-      '--max-rows', '--verify', '--to-bytetag', '--map', '--event', '--from-column',
-      '--to-column', '--list', '--keep', '--set', '--derive', '--mode',
-      '--impl', '--tables', '--field', '--server-unit', '--explain', '--fail-on',
-      '--size', '--source', '--seed-dir', '--plan-dir', '--target', '--for-swap',
-      '--backup-manifest', '--discard', '--via-modules', '--phase', '--constraints-late', '--none-record',
-      '--to-dataset', '--to-view', '--undo', '--to-server', '--targets', '--server-project',
-      '--before', '--after', '--run', '--names', '--columns', '--property',
-      '--only-status', '--include-agree', '--absent-votes', '--per-field'];
+      '--max-rows', '--verify', '--to-bytetag', '--map', '--skip', '--other-connection',
+      '--event', '--from-column', '--to-column', '--list', '--keep', '--set',
+      '--derive', '--mode', '--impl', '--tables', '--field', '--server-unit',
+      '--explain', '--fail-on', '--size', '--source', '--seed-dir', '--plan-dir',
+      '--target', '--for-swap', '--backup-manifest', '--discard', '--via-modules', '--phase',
+      '--constraints-late', '--none-record', '--to-dataset', '--to-view', '--undo', '--to-server',
+      '--targets', '--server-project', '--before', '--after', '--run', '--names',
+      '--columns', '--property', '--only-status', '--include-agree', '--absent-votes', '--per-field'];
   if pName = 'report' then
     Result := ['--db', '--limit', '--format', '--json', '--output', '--render'];
   if pName = 'resolve-dbs' then
