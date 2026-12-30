@@ -40,6 +40,7 @@ lint [lint]|<path>
 lint [lint]|<unit.pas>
 migrate-reports [migrate-reports]|<file-or-folder>
 reconcile-project [reconcile-project-members-dpr-dproj]|<App.dpr|.dproj>
+reconcile-project [reconcile-project-members-dpr-dproj]|<folder|App.dproj>
 register-project [register-project]|<file.dproj>
 rule-allow [own-rules]|<folder>\<id>.dlrule.json
 rule-allow [own-rules]|<project folder>\_D-RAG\rules
