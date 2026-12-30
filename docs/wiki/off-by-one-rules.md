@@ -1,6 +1,6 @@
 # Rules about counts and borders
 
-Since 2.14. Five rules without an autofix. Each of them reports a line that works with the usual data and fails with exactly one value: the last index, the long
+Since 2.13. Five rules without an autofix. Each of them reports a line that works with the usual data and fails with exactly one value: the last index, the long
 text, the full list, the empty text, no entries at all. Run them alone:
 
 ```text

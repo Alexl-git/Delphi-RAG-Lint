@@ -1,0 +1,117 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV314flowConstantSizesTest.V314flowSizeCheck
+	.HitConst
+	.HitHeight
+	.HitLocal
+	.HitSum
+	.HitUnit
+	.HitWith
+	.form_check
+	.keep_OkBig
+	.keep_OkForeign
+	.keep_OkInline
+	.keep_OkMember
+	.keep_OkProperty
+	.keep_OkReal
+	.keep_OkScaled
+	.keep_OkTwice
+	.keep_OkTyped
+	.keep_index
+	.keep_plain
+	.origin
+	.origin_sum
+	.scaled_form
+	.whole_form
+@TDLTV314flowPaintingTest.V314flowPaintingCheck
+	.any_control
+	.any_index
+	.any_window
+	.below_only
+	.box_both
+	.box_code
+	.box_invalidate
+	.box_local
+	.box_refresh
+	.box_repaint
+	.box_update
+	.box_with
+	.class_handlers
+	.form_draws_box
+	.form_draws_gauge
+	.form_invalidate
+	.form_repaint
+	.gauge_any
+	.gauge_component
+	.gauge_self
+	.gauge_wm_paint
+	.inherited_paint
+	.keep_assign
+	.keep_box_plain
+	.keep_dataset
+	.keep_form_plain
+	.keep_index
+	.keep_memo
+	.keep_no_control
+	.keep_path_without
+	.keep_post_target
+	.keep_unclear
+	.modal_loop
+	.never_high
+	.own_inherited
+	.own_invalidate
+	.own_paint_only
+	.path_with
+	.post_application
+	.post_events
+	.post_thread
+	.pump
+	.pump_events
+	.pump_one
+	.send_unseen
+	.side_draws_box
+@TDLTV314flowUnusedFilesTest.V314flowUnusedCheck
+	.exit_0
+	.folder App\Team.uScoped.pas
+	.folder App\__history\uHidden.pas
+	.folder App\bare.pas
+	.folder App\deadfrag.pas
+	.folder App\frag.pas
+	.folder App\old\uMain.pas
+	.folder App\uCond.pas
+	.folder App\uDead.pas
+	.folder App\uDeadHelper.pas
+	.folder App\uFromInc.pas
+	.folder App\uGone.pas
+	.folder App\uListedOnly.pas
+	.folder App\uMain.pas
+	.folder App\uPlain.pas
+	.folder App\uQuoted.pas
+	.folder App\uRemark.pas
+	.folder App\x64\uTwice.pas
+	.folder App\x86\uTwice.pas
+	.folder Common\uOut.pas
+	.folder Common\uOutHelper.pas
+	.folder Common\uShared.pas
+	.folder Common\uToolOnly.pas
+	.folder Far\Diagnostics.pas
+	.folder Far\uNamed.pas
+	.folder Far\uNamedHelper.pas
+	.folder Laz\Runner.pas
+	.folder Laz\uLaz.pas
+	.folder Pack\uPacked.pas
+	.folder nosuch.pas
+	.index App\uDead.pas
+	.index Common\uOut.pas
+	.index Common\uOutHelper.pas
+	.keep_index
+	.keep_index_size
+	.keep_unchanged
+	.no_apply
+	.no_project
+	.project App\uDead.pas
+	.project App\uMain.pas
+	.project Common\uToolOnly.pas
+	.project Pack\uPacked.pas
+	.project_alone
+	.text
