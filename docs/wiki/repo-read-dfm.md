@@ -20,15 +20,53 @@ never written. The direction is required, there is no default. The repository mu
 | OnGetText, OnSetText, OnValidate, OnChange | `ONGETTEXT_BODY`, `ONSETTEXT_BODY`, `ONVALIDATE_BODY`, `ONCHANGE_BODY` of the field row |
 | column events of a TcxGridDBTableView: OnGetDisplayText, OnCustomDrawCell | `GRID_DISPLAYTEXT_BODY`, `GRID_DRAWCELL_BODY` of the row of the column's field, also when the view shows a dataset home (`@Form.Dataset`, 1.69); of an unbound column, a banded view or a field without a row: listed, not stored |
 | columns of every TcxGridDBTableView and TcxGridDBBandedTableView | `DL_GRID_COLUMNS`, see below |
+| captions of grid columns, labels, check boxes and layout items (2.14) | `DISPLAY_LABEL` of a field without a caption, see "Captions the form shows" |
 | events of a grid view itself: `OnCustomDrawCell`, `OnMouseDown`, ... (1.69.1) | `DL_GRID_VIEW_EVENTS`, see below |
 | PropertiesClassName and the `Properties.*` lines of such a column (1.56) | `PROPERTIES_CLASS_NAME`, `PROPERTIES` of its `DL_GRID_COLUMNS` row, see below |
+
+**Captions the form shows (2.14).** A persistent field states its caption with `DisplayLabel`. Many forms do not use that:
+the user reads the caption in a grid title or in a label beside the edit. `read-dfm` takes these too:
+
+| Where | What counts |
+|---|---|
+| a grid or tree column of any family | `Caption` of a `TcxGrid` column (table, banded, card, layout view), `TcxDBTreeList`, `TdxDBGrid`, `TdxDBTreeList`; `Title.Caption` of a `TDBGrid`; the third part of a `Selected` line of a `TwwDBGrid`. A view of FDGridProvider names its table in `DescribeKey` |
+| the control itself | `Caption` of a data-aware check box or radio button |
+| its layout item | `CaptionOptions.Text` of the `TdxLayoutItem` that holds the control |
+| its label | the label with `FocusControl` = the control; else the nearest label left of it in the same row with nothing between; else the label right above it. One label serves one control |
+| the unit | `tblPartsQTY.DisplayLabel := 'Pieces'` and `tblParts.FieldByName('QTY').DisplayLabel := 'Pieces'` with one literal; two different ones give nothing |
+| a form that inherits | the `DisplayLabel` it states for a field the ancestor form declares |
+
+The `&` of a shortcut and a colon or `=` at the end are removed. These captions are never taken: a text without letters
+(`...`, `100`), one letter repeated (`ZZ`, used to mark a column nobody should see), a name the form designer gave
+(`Label7`, `New Item`), the name of the component, and a unit behind an edit (`Hrs.`). The data source may be one of
+another form or data module, of the form this one inherits from, of a class derived from `TDataSource`, or get its dataset
+in the unit (`dsParts.DataSet := tblParts`).
+
+How the caption is chosen:
+
+1. A caption in the repository stays. It is changed only when it is empty or equal to the field name.
+2. When a persistent field states a caption, the other places only add votes to it. They bring no caption of their own.
+3. Else the caption with the most votes is stored. `Adj. hrs` and `Adj hrs` are one caption and vote together.
+4. When two captions have equal votes, the one with more words of the field name wins, then the first in the alphabet.
+   If only grids and labels state them, all are listed unchecked and none is stored: a person chooses.
+5. A caption of a grid or label that shares no word with the field name, and that the forms also show for two other fields
+   of the table or for one it fits better, is listed unchecked: such labels were copied with their edit ("Company" beside
+   sixteen edits) and get their text at run time. So is a label that is part of a sentence or a unit (`over`, `Hrs.`).
+    A caption of a control or a grid that is longer than the column (40 characters) is a warning, not a change.
+
+A field without a row in the repository gets no row for a label alone. A `DisplayFormat` or `EditFormat` that more than
+half of the fields state is stored when the repository has none (2.14); before, one different form was enough to
+store nothing.
+
+Limits: a dataset that a view model hands over at run time is not followed; a label that is a `TcxLabel` without a stored
+width is measured by the length of its text; labels of another panel than the edit are not matched.
 
 **The table of a dataset** is `UpdateOptions.UpdateTableName`, else `TableName` (`Tools.DB` is `TOOLS`), else the one
 table of its SELECT. A data field of a SELECT belongs to the column its select-list item names, or to the one its
 `Origin` property names when that table is in the FROM (`"X.DB".COL`, `ALIAS."X.DB".COL`, `X.DB.COL`, a bare `COL`).
 When the select list and the Origin name different columns, the field is reported as a `conflict` and gets no table:
 nothing is picked. Everything else is reported as `UNRESOLVED` or `no table column` and gives no change: UNION, derived
-tables, TFDMemTable without a table, computed items, fields that are only overridden in an inherited form.
+tables, TFDMemTable without a table, computed items, fields that are only overridden in an inherited form (their caption is read, see above).
 A link source, a lookup dataset and a grid's dataset of an inherited module are read from the ancestor's DFM,
 see [Datasets of an inherited form or data module](repo-read-dfm-ancestor).
 

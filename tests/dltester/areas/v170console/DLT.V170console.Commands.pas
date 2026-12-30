@@ -44,7 +44,8 @@ const
   KIND_NAMES: array[TDLParamKind] of string = ('switch', 'value', 'enum', 'int', 'path-file', 'path-dir', 'db');
   MIN_FORMS = 250;  // 264 with 1.69.0
   { The console's help parser reads `settings list|get|set|unset` as one command; the file holds one per sub-verb. }
-  MERGED: array[0..2] of string = ('settings list get set unset', 'rules disable enable', 'ai-credential set clear status' { 2.2 AIDESC2 });
+  MERGED: array[0..3] of string = ('settings list get set unset', 'rules disable enable', 'ai-credential set clear status' { 2.2 AIDESC2 },
+    'run-order start end' { 2.14 STARTEND314 });
   { ... and takes this one, quoted in the prose of convert-apply, for a flag. The verb has no such flag. }
   PROSE_FLAG = 'convert-apply --resolve-only';
 
@@ -163,7 +164,8 @@ begin
           Missing := Missing + Live.Words + ' ' + Param.Flag + '; ';
   end;
   Assert.AreEqual('', Missing, 'in --help but not in ' + COMMANDS_FILE + ' (run featuregen build --all)');
-  Assert.IsTrue((FormsOf('settings set') <> nil) and (FormsOf('rules enable') <> nil) and (FormsOf('ai-credential status') <> nil), 'the sub-verbs of a merged line');
+  Assert.IsTrue((FormsOf('settings set') <> nil) and (FormsOf('rules enable') <> nil) and (FormsOf('ai-credential status') <> nil)
+    and (FormsOf('run-order start') <> nil) and (FormsOf('run-order end') <> nil), 'the sub-verbs of a merged line');
 end;
 
 initialization

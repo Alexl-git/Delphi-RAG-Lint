@@ -1,0 +1,14 @@
+program Client;
+
+{ the row classes and nothing of the server: no unit of FireDAC may be compiled in }
+
+{$APPTYPE CONSOLE}
+
+uses
+  IuMicObject, uMicStreamTypes, uMicBinaryStream, uMicObjectBase, iCUSTOMER, uCUSTOMER;
+
+begin
+  var Row: ImcCUSTOMER:= TmcCUSTOMER.Create(nil);
+  Row.NAME:= 'x';
+  Writeln(if Row.Modified then 'ALL OK' else 'NOT OK');
+end.

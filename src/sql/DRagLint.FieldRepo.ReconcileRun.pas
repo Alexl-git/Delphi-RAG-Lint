@@ -228,9 +228,13 @@ end;
 
 { ---- facts ---- }
 
+const
+  SOURCE_KINDS: array[TDfmrFactKind] of TRcSourceKind = (rskDataset, rskGrid, rskControl);
+  ORIGIN_KINDS: array[TRcSourceKind] of string = ('dataset', 'grid', 'control');
+
 function ToSource(const pSource: TDfmrFactSource): TRcSource;
 begin
-  Result.Kind := if pSource.Kind = dfkDataset then rskDataset else rskGrid;
+  Result.Kind := SOURCE_KINDS[pSource.Kind];
   Result.Dfm := pSource.Dfm;
   Result.Form := pSource.Form;
   Result.Owner := pSource.Owner;
@@ -397,7 +401,7 @@ begin
   Result.Votes := VAlt.Votes;
   if Length(VAlt.Sources) > 0 then
   begin
-    Result.OriginKind := if VAlt.Sources[0].Kind = rskDataset then 'dataset' else 'grid';
+    Result.OriginKind := ORIGIN_KINDS[VAlt.Sources[0].Kind];
     Result.Origin := RcOriginText(VAlt.Sources[0]);
   end
   else

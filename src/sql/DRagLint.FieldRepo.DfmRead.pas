@@ -9,6 +9,7 @@ interface
 
 uses
   System.SysUtils,
+  DRagLint.FieldRepo.CaptionSources,
   DRagLint.FieldRepo.Kinds;
 
 type
@@ -114,6 +115,8 @@ type
     Fields: TArray<TDfmrField>;
     /// <summary>Fields this DFM only overrides: their FieldName is in the ancestor's DFM, so they are not read.</summary>
     InheritedFields: TArray<string>;
+    /// <summary>The DisplayLabel this DFM states for such a field: component name, label (2.14).</summary>
+    InheritedLabels: TArray<TDfmrPair>;
   end;
 
   /// <summary>Family of a data-aware cxGrid view.</summary>
@@ -197,6 +200,8 @@ type
     Components: TArray<string>;
     /// <summary>Parse problems; the rows around them may be missing.</summary>
     Diagnostics: TArray<string>;
+    /// <summary>The captions the grids, controls and labels of the form show for fields (2.14).</summary>
+    Captions: TArray<TCaptionSource>;
   end;
 
 /// <summary>Reads one DFM, text or binary.</summary>
@@ -349,6 +354,7 @@ const
   PROP_FIELD_NAME = 'FieldName';
   PROP_EDITOR_CLASS = 'PropertiesClassName';
   PROP_CAPTION = 'Caption';
+  PROP_DISPLAY_LABEL = 'DisplayLabel';
   EDITOR_PREFIX = 'Properties.';
   VALUE_TRUE = 'True';
   PROP_LOOKUP_CACHE = 'LookupCache';
@@ -402,7 +408,7 @@ const
     (ClassName: 'TVariantField'; Accessor: ''; VarType: ''),
     (ClassName: AGGREGATE_CLASS; Accessor: ''; VarType: ''));
 
-  DATA_SOURCE_CLASS = 'TDataSource';
+  DATA_SOURCE_CLASS = 'DataSource'; // the end of the class name: TDataSource and its descendants (TIBCDataSource, TwwDataSource)
   VIEW_CLASS_PREFIX = 'TcxGridDB';
   VIEW_CLASS_SUFFIX = 'View';
   COLUMN_SUFFIX = 'Column';
@@ -412,7 +418,7 @@ const
 
   { TField property -> hand-kept DL_FIELDS_INFO column. ALIGNMENT holds Ord(TAlignment). }
   STATED_PROPS: array[0..5] of TDfmrPair = (
-    (Name: 'DisplayLabel'; Value: 'DISPLAY_LABEL'), (Name: 'Visible'; Value: 'VISIBLE'),
+    (Name: PROP_DISPLAY_LABEL; Value: 'DISPLAY_LABEL'), (Name: 'Visible'; Value: 'VISIBLE'),
     (Name: 'DisplayFormat'; Value: 'DISPLAY_FORMAT'), (Name: 'EditFormat'; Value: 'EDIT_FORMAT'),
     (Name: 'DisplayWidth'; Value: 'DISPLAY_WIDTH'), (Name: 'Alignment'; Value: 'ALIGNMENT'));
   ALIGNMENT_NAMES: array[0..2] of string = ('taLeftJustify', 'taRightJustify', 'taCenter');
@@ -763,7 +769,11 @@ begin
   if pRows.Prop(pObject, PROP_FIELD_NAME) <> '' then
     pDataset.Fields := pDataset.Fields + [ReadField(pRows, pObject)]
   else if SameText(pRows.Objects[pObject].ObjKind, 'inherited') then
+  begin
     pDataset.InheritedFields := pDataset.InheritedFields + [pRows.Objects[pObject].Name];
+    if pRows.Prop(pObject, PROP_DISPLAY_LABEL) <> '' then
+      AddPair(pDataset.InheritedLabels, pRows.Objects[pObject].Name, pRows.Prop(pObject, PROP_DISPLAY_LABEL));
+  end;
 end;
 
 function ReadDataset(const pRows: TDfmRows; pObject: Integer; out pIsDataset: Boolean): TDfmrDataset;
@@ -870,11 +880,16 @@ begin
     VDataset := ReadDataset(VRows, VI, VIsDataset);
     if VIsDataset then
       Result.Datasets := Result.Datasets + [VDataset]
-    else if SameText(VRows.Objects[VI].ClassName, DATA_SOURCE_CLASS) then
+    else if EndsText(DATA_SOURCE_CLASS, VRows.Objects[VI].ClassName) then
       AddPair(Result.DataSources, VRows.Objects[VI].Name, VRows.Prop(VI, 'DataSet'))
     else if IsView(VRows.Objects[VI].ClassName) then
       Result.Views := Result.Views + [ReadView(VRows, VI)];
   end;
+  Result.Captions := ReadCaptionSources(VRows.Objects, VRows.Props,
+    function(pObject: Integer; const pName: string): string
+    begin
+      Result := VRows.Prop(pObject, pName);
+    end);
 end;
 
 function DfmRootName(const pFile: string): string;

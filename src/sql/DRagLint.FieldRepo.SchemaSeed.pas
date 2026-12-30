@@ -1138,7 +1138,8 @@ begin
   Result := Copy(pOld);
   { 2.12: a type chosen by hand is no value of the schema: it stays while the column keeps its type }
   var HandType: string := if pEnumVar then '' else VarToStr(pOld[COL_VAR_TYPE]);
-  if not FbIsHandVarType(HandType, VarToStrDef(pOld[COL_FIELD_TYPE], '0').ToInteger) or VarIsNull(pOld[COL_FIELD_TYPE]) then
+  if VarIsNull(pOld[COL_FIELD_TYPE]) or
+    not FbIsHandVarType(HandType, VarToStr(pOld[COL_FIELD_TYPE]).ToInteger, VarToStrDef(pOld[COL_FIELD_SUBTYPE], '0').ToInteger) then
     HandType := '';
   var KeepsType: Boolean := (HandType <> '') and (pOld[COL_FIELD_TYPE] = pIn.FbType) and
     (VarToStrDef(pOld[COL_FIELD_SUBTYPE], '0').ToInteger = pIn.FbSub);

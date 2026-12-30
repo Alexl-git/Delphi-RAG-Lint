@@ -83,9 +83,11 @@ function TryFbFieldVarType(pType, pSubType, pLength: Integer; out pVarType: stri
 /// <summary>Whether a VAR_TYPE was chosen by hand: no version of drag-lint writes it for a column of that type.</summary>
 /// <param name="pVarType">VAR_TYPE of the repository row; '' is not chosen.</param>
 /// <param name="pType">RDB$FIELD_TYPE of the column.</param>
-/// <returns>True for a type of the project (TColour, TABZMemoryStream) and for a Boolean in a number or text column; False for a type
+/// <param name="pSubType">RDB$FIELD_SUB_TYPE of the column.</param>
+/// <returns>True for a type of the project (TColour, TABZMemoryStream), for a Boolean in a number or text column and for TBytes in a CHAR or
+/// VARCHAR, whatever its character set (2.14; BINARY and VARBINARY have sub type 1 and get TBytes from the dictionary); False for a type
 /// the dictionary knows otherwise, because an older version may have written it (double for a NUMERIC).</returns>
-function FbIsHandVarType(const pVarType: string; pType: Integer): Boolean;
+function FbIsHandVarType(const pVarType: string; pType, pSubType: Integer): Boolean;
 
 /// <summary>Whether a TFDParam setter gives the prepared parameter of a column another data type, which FireDAC refuses when the
 /// statement is executed (-338 "Param type changed").</summary>
@@ -234,14 +236,17 @@ begin
     pVarType := 'Byte';
 end;
 
-function FbIsHandVarType(const pVarType: string; pType: Integer): Boolean;
+function FbIsHandVarType(const pVarType: string; pType, pSubType: Integer): Boolean;
 const
   BOOLEAN_NAME = 'Boolean';
+  BYTES_NAME = 'TBytes';
 begin
   if pVarType = '' then
     Exit(False);
   if SameText(pVarType, BOOLEAN_NAME) then
     Exit(pType <> FB_TYPE_BOOLEAN);
+  if SameText(pVarType, BYTES_NAME) then
+    Exit((pSubType = 0) and ((pType = FB_TYPE_CHAR) or (pType = FB_TYPE_VARCHAR)));
   Result := not SameText(pVarType, 'Byte');
   for var Item: TFbTypeEntry in FbTypeEntries do
     if SameText(Item.VarType, pVarType) then

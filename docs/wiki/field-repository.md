@@ -75,14 +75,15 @@ Which side runs the stored code of an event is a setting of its own: [`event-sid
 
 Ports of the TableTools ORM / DataService generators, fed by `DL_FIELDS_INFO` (rows with `FIELD_KIND = 1`).
 Every verb prints a dry-run diff (`new` / `changed` / `unchanged` per file, then the hunks) and writes only with
-`--apply` (7-bit ASCII; an existing file is first copied to `<file>.BCKn` unless `--no-backup`).
+`--apply` (7-bit ASCII; an existing file is first copied to `<file>.BCKn` unless `--no-backup`). The full path of a unit can have 259 characters
+(2.14; it was 218); a longer one is refused with its length before any unit is written.
 
 | Sub-verb | Folders | What it writes |
 |---|---|---|
 | `gen-orm` | `--code-dir` | new `i<T>.PAS` + `u<T>.PAS` per table (`--table T,...`; empty = every table), plus (1.70) the design-time pair `uMicOrmRegister.PAS` + `dclMicOrm.dpk` (below) |
 | `update-orm` | `--code-dir` [`--server-dir`] [`--client-dir`] | ONLY the lines inside the `{$REGION 'DB-RAD <id>'}` regions of the existing units; every other byte, line ends included, is kept. A missing file or a table without `FIELD_KIND = 1` rows is skipped and named. A helper unit the run creates (`uMicStreamFields.PAS`) is named as `add to project: <file>` (2.0): list it in every project that compiles the units |
 | `upgrade-orm-headers` | `--code-dir` [`--fix-callers --db <index>`] | one time (1.54): in the existing `u<T>.PAS`, the generated text AROUND regions 4 / 6 (`if not (Source is T) then inherited else with Source as T do`) becomes `if Source is not T then inherited else`, and the `StreamSize` / `ByteTemp` locals of `Reader` go when nothing uses them; in each `i<T>.PAS` + `u<T>.PAS` pair the generated `AssignI` becomes the overloaded `Assign` (below), both units or neither. Only the exact generated shape is recognised, in any layout; a hand-edited header or pair is listed as `skipped` and left alone, and every remaining call of `AssignI` in the units under `--code-dir` is listed as `file(line)` and, without `--fix-callers` (below), never edited |
-| `gen-dataservice` | `--server-dir` `--client-dir` | new `u<T>_SERVER.PAS` + `u<T>_CLIENT.PAS` and the two DI container units; prints `add to project:` per new file |
+| `gen-dataservice` | `--server-dir` [`--client-dir`] | (2.14: without `--client-dir` the server units only) new `u<T>_SERVER.PAS` + `u<T>_CLIENT.PAS` and the two DI container units; prints `add to project:` per new file |
 
 `gen-orm` writes FRESH units. When an existing `i<T>.PAS` / `u<T>.PAS` declares a type outside the DB-RAD regions (interface section, `<name> =` at the start of a line) and the generated code names it (a VAR_TYPE), the fresh unit drops that text. Since 1.69 (owner design OQ14: warn, never refuse) the table is still processed and the run prints `warning <file>: WARNING, <names> declared outside the DB-RAD regions ...; run repo update-orm instead`; an `--apply` run exits 0 (a WARNING is not a REFUSED line), the unit is first copied to `<file>.BCKn` unless `--no-backup`, and the summary line counts the warning apart (`N skipped, M warned`). `update-orm` keeps the text outside the regions and is the path for such a unit.
 
@@ -433,6 +434,7 @@ the output says `not checked:` and names it (`unchecked_base_units` in `--json`)
 - **An identity column `GENERATED ALWAYS`** is saved with `OVERRIDING SYSTEM VALUE`, so the number the object has is stored. Until 2.10
   Firebird refused every save of such a table. **Known limit:** a number you assign yourself does not move the
   sequence of the column on, so Firebird can hand out the same number later; move it with `ALTER TABLE ... ALTER ... RESTART WITH`.
+- **List and Delete (2.14):** see [below](#list-and-delete---list-delete-214).
 - **A table without a key** (known limit): `Load` has nothing to look for and reads some row of the table.
 - **Known limit:** the key text of an existing `_CLIENT` unit stands outside the regions, so run `gen-dataservice` again for it; `update-orm` leaves it as it was and names the unit (2.12).
 - **A key only the repository knows** (the table has no primary key, or one of other columns) is named with `MATCHING`. Until 2.10
@@ -449,6 +451,35 @@ the output says `not checked:` and names it (`unchecked_base_units` in `--json`)
   that setting. With another character set the driver refuses to save a text BLOB (FireDAC -338).
 
 A region edited by hand is kept and named; the next `update-orm` rewrites the others where their text changed.
+
+### List and Delete: `--list-delete` (2.14)
+
+`gen-dataservice --list-delete` writes server units that also read many rows and delete one:
+
+```pascal
+Service: IListDataService<ImcCUSTOMER>;               // unit uMicServerListService
+Rows: TArray<ImcCUSTOMER>;
+
+Service:= TDataService_CUSTOMER_SERVER.Create(Storage, Log);
+if Service.List('WHERE CITY = :CITY ORDER BY NAME', ['Bristol'], Rows) then
+  for var Row in Rows do
+    Writeln(Row.NAME);
+if Service.Delete(Rows[0]) then ...
+```
+
+- **List** takes what stands behind `FROM`: `WHERE`, `ORDER BY`, `ROWS 1 TO 200`; an empty text reads every row. The text becomes a part of the
+  statement, so write a parameter for each value and pass the values in their order. It returns True when the table was read, also without a
+  row; False means a failure, and the reason is in the log. All rows are in memory at once: limit a large table in the filter.
+- **Delete** looks at the key columns of the object only. It returns True when the row was deleted, False without a log entry of an error when there
+  is no such row, and False with one when the key is not set, when another row refers to this one, or when the table has no key.
+- Each call is one transaction, as `Load` and `Save` are.
+- Both take their statement from the `SELECT` of the unit (region 8A), so `update-orm` brings a new column or key into them too.
+- The option writes one more unit, `uMicServerListService`, when it is absent. `uMicServerDataService` and `IuMicObject` stay as they are, and a class
+  of yours that implements `IDataService<I>` goes on compiling.
+- A unit that has List and Delete keeps them when `gen-dataservice` runs again without the option. To take them out, delete the unit first.
+  `update-orm` does not add them: run `gen-dataservice --list-delete --table <T>`, which writes the whole unit.
+- **Known limits:** the client units have no List and no Delete (they have `DeleteByKey`); the registration unit registers `IDataService` only, so
+  resolve the class, or register `IListDataService` yourself.
 
 ### `begin` and `end` around one statement: `--begin-end on` (2.11)
 
@@ -537,11 +568,12 @@ with what Delphi comes with:
 |---|---|---|
 | `uMicStreamTypes` | `TMicStreamResult`: `Ok`, `Msg` | `gen-orm` |
 | `uMicBinaryStream` | the writer and reader of the binary form | `gen-orm` |
-| `IuMicObject` | `IMicObject`, `IDataService<I>`, `IThreadStorage` | `gen-orm` |
+| `IuMicObject` | `IMicObject`, `IDataService<I>`; until 2.13 also `IThreadStorage` | `gen-orm` |
 | `uMicObjectBase` | `TMicObjectBase<I>`: reference counting, `Modified`, `WriteTo` / `ReadFrom` | `gen-orm` |
 | `CommonExceptions`, `uMicFieldHelpers` | the exception for a missing key, the field helpers | `gen-dataservice` |
 | `iLoggingServiceP` | the log interface and `TLastErrorLog`, which keeps the last failure | `gen-dataservice` |
-| `uMicThreadStorage` | `TMicThreadStorage`: one connection with its transactions | `gen-dataservice` |
+| `uMicThreadStorage` | `IThreadStorage` (2.14) and `TMicThreadStorage`: one connection with its transactions | `gen-dataservice` |
+| `uMicServerListService` | List and Delete of a server unit, with `--list-delete` (2.14) | `gen-dataservice` |
 
 They are yours: a unit that exists is never changed. With `--db <project index>` a unit in any other folder counts as
 existing too (2.11), and the output says where it is. The option means `--stream-form binary` and `--save-form current`
@@ -572,6 +604,20 @@ Outcome:= Row.WriteTo(Stream);                        // the length of the body,
 `Ok = False` with the reason and leaves the defaults, never a part of a row. A value arrives as it was written, also an
 empty text in a column whose default is another one. A complete program with a value of every column type is in
 `tests\dltester\areas\v270ormbin27\fixture` (`sample.sql`, `Sample.dpr.txt`, `SampleRows.pas.txt`).
+
+### A client without FireDAC (2.14)
+
+`IThreadStorage` names FireDAC classes. It stands in `uMicThreadStorage`, a unit of the server folder, so a client
+with the row classes compiles no unit of FireDAC. A project whose `IuMicObject` declares it (2.13 and older) keeps it there: the generators look
+into that unit and write everything else to match, so nothing changes for it. To move such a project over:
+
+1. Delete `IThreadStorage` and `FireDAC.Comp.Client` from `IuMicObject`.
+2. Delete `uMicThreadStorage`, `uMicServerDataService` and `uMicNextNumber`. In a copy with changes of yours keep the unit: put the interface into the
+   first one, and that unit into the uses clause of the other two.
+3. Run `gen-dataservice` again.
+4. Use `uMicThreadStorage` in the interface section of each unit of yours that names `IThreadStorage` there.
+
+The base class of the pipe clients, `uMicClientDataService`, has no `ThreadStorage` property in the new layout; no client used it.
 
 ### Names that are reserved words, bytes and streams (2.7)
 

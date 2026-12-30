@@ -88,9 +88,10 @@ function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string;
 /// <param name="pDfmFile">The DFM.</param>
 /// <param name="pWarnings">Gets the resolver error, if any.</param>
 /// <param name="pColumnEvents">Receives the changes, every view of the form; nil when the resolver failed.</param>
+/// <param name="pCaptions">2.14: receives the DISPLAY_LABEL changes of the fields the repository has a row for.</param>
 /// <returns>As the other overload.</returns>
 function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string; var pWarnings: TArray<string>;
-  out pColumnEvents: TArray<TFrLayoutEventChange>): TArray<TFrDatasetTable>; overload;
+  out pColumnEvents: TArray<TFrLayoutEventChange>; out pCaptions: TArray<TFrFieldCaptionChange>): TArray<TFrDatasetTable>; overload;
 
 implementation
 
@@ -109,6 +110,7 @@ uses
 
 const
   SUB_READ_GRID = 'read-grid';
+  PROP_FIELD_CAPTION = 'DISPLAY_LABEL';
   EXIT_OK = 0;
   EXIT_FAIL = 1;
   EXIT_USAGE = 2;
@@ -178,13 +180,16 @@ function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string;
   var pWarnings: TArray<string>): TArray<TFrDatasetTable>;
 var
   VUnused: TArray<TFrLayoutEventChange>;
+  VNoCaptions: TArray<TFrFieldCaptionChange>;
 begin
-  Result := GridDatasetTables(pConn, pDfmFile, pWarnings, VUnused);
+  Result := GridDatasetTables(pConn, pDfmFile, pWarnings, VUnused, VNoCaptions);
 end;
 
 function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string; var pWarnings: TArray<string>;
-  out pColumnEvents: TArray<TFrLayoutEventChange>): TArray<TFrDatasetTable>;
+  out pColumnEvents: TArray<TFrLayoutEventChange>; out pCaptions: TArray<TFrFieldCaptionChange>): TArray<TFrDatasetTable>;
 var
+  VChange: TFrChange;
+  VCaption: TFrFieldCaptionChange;
   VPlan: TDfmrPlan;
   VReport: TDfmrDatasetReport;
   VPair: TFrDatasetTable;
@@ -192,6 +197,7 @@ var
 begin
   Result := nil;
   pColumnEvents := nil;
+  pCaptions := nil;
   try
     VPlan := PlanDfmRead(pConn, [pDfmFile], '');
   except
@@ -210,6 +216,18 @@ begin
   for VItem in VPlan.Items do
     if VItem.RowTable = REPO_TABLE_LAYOUT_EVENTS then
       pColumnEvents := pColumnEvents + [VItem.LayoutEvent];
+  for VChange in VPlan.ChangeSet.Changes do
+  begin
+    if (VChange.Prop <> PROP_FIELD_CAPTION) or (VChange.Op <> fcoUpdate) or (VChange.Blocked <> '')
+      or (VPlan.Items[VChange.Id - 1].FormName <> '') then
+      Continue;
+    VCaption.TableName := VPlan.Items[VChange.Id - 1].TableName;
+    VCaption.FieldName := VPlan.Items[VChange.Id - 1].FieldName;
+    VCaption.OldValue := VChange.OldValue;
+    VCaption.NewValue := VChange.NewValue;
+    VCaption.Checked := VChange.Checked;
+    pCaptions := pCaptions + [VCaption];
+  end;
 end;
 
 function ChosenChanges(const pPlan: TFrGridReadPlan; const pSelectFile: string): TArray<TFrChange>;
@@ -385,6 +403,7 @@ var
   VForm: TFrGridReadForm;
   VTables: TArray<TFrDatasetTable>;
   VColumnEvents: TArray<TFrLayoutEventChange>;
+  VCaptions: TArray<TFrFieldCaptionChange>;
   VPlan: TFrGridReadPlan;
   VChosen: TArray<TFrChange>;
   VApplied: Integer;
@@ -402,8 +421,8 @@ begin
   VBackup := '';
   VRepo := OpenRepository(pPath, not pOptions.Write);
   try
-    VTables := GridDatasetTables(VRepo, VDfm, VForm.Warnings, VColumnEvents);
-    VPlan := PlanGridRead(VRepo, VForm, VTables, VColumnEvents);
+    VTables := GridDatasetTables(VRepo, VDfm, VForm.Warnings, VColumnEvents, VCaptions);
+    VPlan := PlanGridRead(VRepo, VForm, VTables, VColumnEvents, VCaptions);
     if pOptions.Write then
     begin
       VChosen := ChosenChanges(VPlan, pOptions.SelectFile);

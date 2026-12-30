@@ -1,0 +1,29 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV314Files.BytesGiveWayToAnotherType
+TDLV314Files.BytesSetByHandStay
+@TDLV314Files.LongPathIsWritten
+	.218 characters
+	.219 characters
+	.240 characters
+	.259 characters
+TDLV314Files.TooLongPathIsNamed
+TDLV314ListDelete.CompilesForWin32
+TDLV314ListDelete.ControlWithoutTheOption
+TDLV314ListDelete.LaterRunKeepsThem
+TDLV314ListDelete.OldBaseUnitServes
+TDLV314ListDelete.OtherVerbsRefuse
+@TDLV314ListDelete.RowsAreListedAndDeleted
+	.Blocks
+	.Short
+TDLV314ListDelete.UpdateFollowsTheTable
+TDLV314Units.ClientHasNoFireDAC
+TDLV314Units.ListUnitIsClean
+@TDLV314Units.OldProjectCompiles
+	.Object and storage
+	.Object unit only
+	.Object, storage and base
+TDLV314Units.OldStorageIsNamed
+TDLV314Units.PipeClientHasNoFireDAC
+TDLV314Units.ServerFolderIsEnough
+TDLV314Units.ServerHasNoHint

@@ -1,0 +1,180 @@
+program ListDelete;
+
+{ List and Delete of the generated services on a new database.
+  ListDelete.exe <fbclient.dll> <database file> <rows.sql> }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils, Data.FmtBcd,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, uMicStreamTypes, uMicThreadStorage, uMicServerListService,
+  iCUSTOMER, uCUSTOMER, uCUSTOMER_SERVER, iORDERS, uORDERS, uORDERS_SERVER, iITEM, uITEM, uITEM_SERVER,
+  iNOTE, uNOTE, uNOTE_SERVER, iNUMBERED, uNUMBERED, uNUMBERED_SERVER, iOdd_Name, uOdd_Name, uOdd_Name_SERVER,
+  iRAW, uRAW, uRAW_SERVER;
+
+var
+  Connection: TFDConnection;
+  Log: TLastErrorLog;
+  LogRef: IABZLoggingSys;
+  Storage: IThreadStorage;
+  Failures: Integer;
+
+procedure Expect(pHolds: Boolean; const pWhat: string);
+begin
+  if pHolds then
+    Exit;
+  Inc(Failures);
+  Writeln('FAILED ', pWhat, ' [', Log.TakeLastError, ']');
+end;
+
+procedure OpenDatabase;
+begin
+  var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+  Link.VendorLib:= ParamStr(1);
+  Connection:= TFDConnection.Create(nil);
+  Connection.LoginPrompt:= False;
+  Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+    'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=Create';
+  Connection.Open;
+  for var Statement: string in TFile.ReadAllText(ParamStr(3)).Split([';']) do
+    if Statement.Trim <> '' then
+      Connection.ExecSQL(Statement);
+  Storage:= TMicThreadStorage.Create(Connection);
+  Log:= TLastErrorLog.Create;
+  LogRef:= Log;
+end;
+
+function CountOf(const pTable: string): Integer;
+begin
+  Result:= Connection.ExecSQLScalar('SELECT COUNT(*) FROM ' + pTable);
+end;
+
+procedure Closed(const pWhat: string);
+begin
+  Expect(not Storage.Transaction.Active and not Storage.UpdateTransaction.Active, pWhat + ': a transaction stays open');
+end;
+
+procedure Customers;
+var
+  Rows: TArray<ImcCUSTOMER>;
+begin
+  var Service: IListDataService<ImcCUSTOMER>:= TDataService_CUSTOMER_SERVER.Create(Storage, LogRef);
+  Expect(Service.List('', [], Rows) and (Rows = nil), 'an empty table is no failure');
+  for var I: Integer:= 1 to 120 do
+  begin
+    var Row: ImcCUSTOMER:= TmcCUSTOMER.Create(nil);
+    Row.ID:= I;
+    Row.NAME:= 'Name ' + I.ToString;
+    Row.CITY:= if Odd(I) then 'Bristol' else 'Leeds';
+    Row.BORN:= EncodeDate(1990, 1, 1) + I;
+    Row.CREDIT:= StrToBcd('10.25', TFormatSettings.Invariant);
+    Row.FACTOR:= StrToBcd('0.0000001', TFormatSettings.Invariant);
+    Row.REMARK.Text:= 'Remark ' + I.ToString;
+    Expect(Service.Save(Row), 'save customer');
+  end;
+  Expect(Service.List('', [], Rows) and (Length(Rows) = 120), 'every row');
+  Expect(Service.List('ORDER BY ID DESC', [], Rows) and (Length(Rows) = 120) and (Rows[0].ID = 120) and (Rows[119].ID = 1), 'the order');
+  Expect((Rows[0].NAME = 'Name 120') and (Rows[119].NAME = 'Name 1'), 'each row is an object of its own');
+  Expect(BcdToStr(Rows[7].FACTOR, TFormatSettings.Invariant) = '0.0000001', 'a DECFLOAT is read as Load reads it');
+  Expect((BcdCompare(Rows[7].CREDIT, StrToBcd('10.25', TFormatSettings.Invariant)) = 0) and (Rows[7].REMARK.Text.Trim = 'Remark 113'), 'number and text');
+  Expect(not Rows[0].Modified, 'a row that was read is not modified');
+  Expect(Service.List('WHERE CITY = :CITY AND BORN < :BORN ORDER BY ID ROWS 1 TO 5', ['Leeds', EncodeDate(1990, 1, 1) + 9], Rows) and
+    (Length(Rows) = 4) and (Rows[3].ID = 8), 'a filter with two values');
+  Expect(Service.List('WHERE NAME = :N', ['x'' OR 1 = 1 --'], Rows) and (Rows = nil), 'a value is no SQL');
+  Expect(not Service.List('WHERE CITY = :CITY', [], Rows) and (Rows = nil) and Log.TakeLastError.Contains('1'), 'a value is missing');
+  Expect(not Service.List('', ['Leeds'], Rows), 'a value too many');
+  Expect(not Service.List('WHERE NO_COLUMN = 1', [], Rows) and (Log.TakeLastError <> ''), 'an SQL error');
+  Closed('failed lists');
+  { Load and Save go on working on their own queries }
+  var One: ImcCUSTOMER:= TmcCUSTOMER.Create(nil);
+  One.ID:= 7;
+  Expect(Service.Load(One) and (One.NAME = 'Name 7'), 'Load after List');
+  One.NAME:= 'Changed';
+  Expect(Service.Save(One), 'Save after List');
+  Expect(Service.List('WHERE ID = :ID', [7], Rows) and (Rows[0].NAME = 'Changed'), 'List sees what was saved');
+  Expect(Service.Delete(One) and (CountOf('CUSTOMER') = 119), 'delete one row');
+  Expect(not Service.Load(One), 'the row is gone');
+  Log.TakeLastError;
+  Expect(not Service.Delete(One) and (Log.TakeLastError = '') and (CountOf('CUSTOMER') = 119), 'a row that is not there is no error');
+  Expect(not Service.Delete(TmcCUSTOMER.Create(nil)) and (Log.TakeLastError <> '') and (CountOf('CUSTOMER') = 119), 'a key that is not set');
+  Closed('deletes');
+end;
+
+procedure Orders;
+begin
+  Connection.ExecSQL('INSERT INTO ORDERS VALUES (1, 1)');
+  Connection.ExecSQL('INSERT INTO ORDERS VALUES (2, 1)');
+  for var Values: string in ['1, 1, ''a''', '1, 2, ''b''', '1, 3, ''c''', '2, 1, ''d'''] do
+    Connection.ExecSQL('INSERT INTO ITEM VALUES (' + Values + ')');
+  var Customer: ImcCUSTOMER:= TmcCUSTOMER.Create(nil);
+  Customer.ID:= 1;
+  var Service: IListDataService<ImcCUSTOMER>:= TDataService_CUSTOMER_SERVER.Create(Storage, LogRef);
+  Expect(not Service.Delete(Customer) and (Log.TakeLastError <> '') and (CountOf('CUSTOMER') = 119), 'a row others refer to stays');
+  Closed('refused delete');
+  var Items: IListDataService<ImcITEM>:= TDataService_ITEM_SERVER.Create(Storage, LogRef);
+  var Rows: TArray<ImcITEM>;
+  Expect(Items.List('WHERE ORDER_ID = :O ORDER BY ITEM_NO', [1], Rows) and (Length(Rows) = 3) and (Rows[2].PRODUCT = 'c'), 'the items of an order');
+  Expect(Items.Delete(Rows[1]) and (CountOf('ITEM') = 3), 'both parts of the key count');
+  var Order: ImcORDERS:= TmcORDERS.Create(nil);
+  Order.ID:= 1;
+  var OrderService: IListDataService<ImcORDERS>:= TDataService_ORDERS_SERVER.Create(Storage, LogRef);
+  Expect(OrderService.Delete(Order) and (CountOf('ORDERS') = 1) and (CountOf('ITEM') = 1), 'one order, its items go with it');
+end;
+
+procedure Others;
+begin
+  Connection.ExecSQL('INSERT INTO NOTE VALUES (''one'')');
+  Connection.ExecSQL('INSERT INTO NOTE VALUES (''two'')');
+  var Notes: IListDataService<ImcNOTE>:= TDataService_NOTE_SERVER.Create(Storage, LogRef);
+  var Lines: TArray<ImcNOTE>;
+  Expect(Notes.List('ORDER BY LINE', [], Lines) and (Length(Lines) = 2) and (Lines[1].LINE = 'two'), 'a table without a key has a list');
+  Expect(not Notes.Delete(Lines[0]) and Log.TakeLastError.Contains('no key') and (CountOf('NOTE') = 2), 'and no Delete');
+
+  var Class0: TDataService_NUMBERED_SERVER:= TDataService_NUMBERED_SERVER.Create(Storage, LogRef);
+  var Numbered: IListDataService<ImcNUMBERED>:= Class0;
+  var Plain: IDataService<ImcNUMBERED>:= Class0;
+  Expect((Numbered.NextID = 1) and (Plain.NextID = 2), 'NextID of an identity column through both interfaces');
+  var Rest: TArray<ImcNUMBERED>;
+  var Row: ImcNUMBERED:= TmcNUMBERED.Create(nil);
+  Expect(Plain.Save(Row) and (Row.ID = 3) and Numbered.Delete(Row) and (CountOf('NUMBERED') = 0), 'save and delete');
+  Expect((Plain as TDataService_NUMBERED_SERVER).List('', [], Rest) and (Rest = nil), 'the list of a service one has as IDataService');
+
+  Connection.ExecSQL('INSERT INTO "Odd Name" VALUES (''k'', ''v'')');
+  Connection.ExecSQL('INSERT INTO "Odd Name" VALUES (''l'', ''w'')');
+  var Odd0: IListDataService<ImcOdd_Name>:= TDataService_Odd_Name_SERVER.Create(Storage, LogRef);
+  var Odds: TArray<ImcOdd_Name>;
+  Expect(Odd0.List('WHERE "Where" = :W', ['w'], Odds) and (Length(Odds) = 1), 'names with quotes');
+  Expect(Odd0.Delete(Odds[0]) and (CountOf('"Odd Name"') = 1), 'delete by a text key');
+
+  Connection.ExecSQL('INSERT INTO RAW VALUES (''r'', ''s'')');
+  var Raw0: IListDataService<ImcRAW>:= TDataService_RAW_SERVER.Create(Storage, LogRef);
+  var Raws: TArray<ImcRAW>;
+  Expect(Raw0.List('WHERE CODE = :C', ['r'], Raws) and (Length(Raws) = 1) and Raw0.Delete(Raws[0]) and (CountOf('RAW') = 0), 'a key of bytes');
+end;
+
+procedure Broken;
+begin
+  Connection.Close;
+  Connection.Params.Values['Database']:= ParamStr(2) + '.missing';
+  Connection.Params.Values['OpenMode']:= 'Open';
+  var Rows: TArray<ImcNOTE>;
+  var Notes: IListDataService<ImcNOTE>:= TDataService_NOTE_SERVER.Create(Storage, LogRef);
+  Expect(not Notes.List('', [], Rows) and (Log.TakeLastError <> ''), 'no database');
+end;
+
+begin
+  try
+    OpenDatabase;
+    Customers;
+    Orders;
+    Others;
+    Broken;
+    Storage:= nil;
+  except
+    on E: Exception do
+      Expect(False, E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(if Failures > 0 then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failures > 0);
+end.

@@ -381,6 +381,9 @@ type
     FNewKeyWanted: Boolean;
     FNewKey: Boolean;
     FNewKeyRefusal: string;
+    { 2.14: List and Delete in the _SERVER unit; the unit that declares IThreadStorage, '' = the one of the table of names }
+    FListService: Boolean;
+    FStorageUnit: string;
     procedure SetForm(pValue: TOrmFormOptions);
     function NewKeyField: TOrmField;
     function InsertNewKey(const pText: string): string;
@@ -1437,6 +1440,13 @@ type
     property Form: TOrmFormOptions read FForm write SetForm;
     /// <summary>2.12: why UpdateRegions gives no _CLIENT unit the key of the reply although Form has ofoNewKey; '' = it may.</summary>
     property NewKeyRefusal: string read FNewKeyRefusal write FNewKeyRefusal;
+    /// <summary>2.14: GenerateNewServerObject derives the service from TMicServerListService, which adds List and Delete.</summary>
+    property ListService: Boolean read FListService write FListService;
+    /// <summary>2.14: the unit the generated text takes IThreadStorage from (OrmStorageUnit); '' = IuMicObject.</summary>
+    property StorageUnit: string read FStorageUnit write FStorageUnit;
+    /// <summary>2.14: writes the unit uMicServerListService, its uses clauses computed like those of every unit.</summary>
+    /// <param name="pOut">Receives the lines; not cleared.</param>
+    procedure GenerateListUnit(pOut: TStringList);
     /// <summary>2.12: the routines of a data service that stand outside the regions and are not those the generator writes now: the key
     /// text and the key parameters of a _CLIENT unit, NextID and the sequence of a _SERVER unit.</summary>
     /// <param name="pFile">Full path of the unit, for the message.</param>
@@ -1927,8 +1937,9 @@ function PlanGenOrm(pRepo: TFDConnection; const pCodeDir: string; const pTables:
 /// <param name="pResolver">2.11: the index; a unit it has a file for is present too. nil = none.</param>
 /// <param name="pPlan">Receives the new files.</param>
 /// <param name="pSkipped">Receives one line per unit that is present; nil = none.</param>
+/// <param name="pStorageUnit">The unit that declares IThreadStorage (OrmStorageUnit).</param>
 procedure PlanPublicUnits(const pUnits: array of string; const pDirs: TArray<string>; const pResolver: TOrmUnitResolver;
-  pPlan: TList<TOrmFileChange>; pSkipped: TStrings);
+  pPlan: TList<TOrmFileChange>; pSkipped: TStrings; const pStorageUnit: string);
 
 /// <summary>2.7 ORMBIN27: plans uMicFieldHelpers when a unit of the plan uses it and it is absent.</summary>
 /// <param name="pDirs">As PlanPublicUnits.</param>
@@ -1946,13 +1957,15 @@ procedure PlanColumnValuesUnit(const pDirs: TArray<string>; const pResolver: TOr
 /// <param name="pDirs">As PlanPublicUnits.</param>
 /// <param name="pResolver">The index; a uMicNextNumber it holds counts as present. nil = none.</param>
 /// <param name="pPlan">The plan so far; receives the unit.</param>
-procedure PlanNextNumberUnit(const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>);
+/// <param name="pStorageUnit">The unit that declares IThreadStorage (OrmStorageUnit).</param>
+procedure PlanNextNumberUnit(const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>; const pStorageUnit: string);
 
 /// <summary>Writes every planned file whose Kind is not ockUnchanged as 7-bit ASCII
 /// (TableTools TEncoding.ASCII); an existing file is first copied to &lt;file&gt;.BCK&lt;n&gt;
 /// with the first free n (TableTools CreateBackupFile). Each file is written to a temporary file beside it and renamed
 /// over it; an existing file keeps the name the disk spells (uOrders.pas stays uOrders.pas when the plan says
 /// uORDERS.PAS, REVFIX-166).</summary>
+/// <exception cref="EOrmFileError">A path has more than 259 characters; nothing was written.</exception>
 /// <param name="pChanges">The plan.</param>
 /// <param name="pBackup">False skips the .BCKn copy.</param>
 /// <returns>Number of files written.</returns>
@@ -2035,9 +2048,12 @@ uses
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- DOMAIN_NAME exists above the first schema version, which that unit owns
   DRagLint.FieldRepo.OrmNames,
+  DRagLint.FieldRepo.OrmFile,
+  DRagLint.FieldRepo.OrmListService,
   DRagLint.FieldRepo.OrmBlocks,
   DRagLint.FieldRepo.OrmNewKey,  // dl:unit DRagLint.FieldRepo.OrmNewKey accepted -- the id of the region belongs to the unit that inserts it; the generator fills it
   DRagLint.FieldRepo.OrmPublicBase,
+  DRagLint.FieldRepo.OrmStorage,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
   DRagLint.Lint.RuleCatalog,
@@ -2045,15 +2061,13 @@ uses
   DRagLint.Refactor.TextEdit,
   DRagLint.FieldRepo.HandlersRegions,
   DRagLint.FieldRepo.OrmLegacyForm,
-  Winapi.Windows,
   System.IOUtils,
   System.Math,
   System.StrUtils,
   System.RegularExpressions,
   System.Generics.Defaults,
   Data.DB,
-  FireDAC.Stan.Param,
-  DRagLint.Core.DirWalk;
+  FireDAC.Stan.Param;
 
 const
   STPicture = 'TABZMemoryStream';
@@ -5105,6 +5119,8 @@ begin
     Result.AddOrSetValue(BindRefName(Ref), BindRefUnit(Ref));
   for var Name: string in COLUMN_VALUE_ROUTINES do
     Result.AddOrSetValue(Name, ORM_COLUMN_VALUES_UNIT);
+  if FStorageUnit <> '' then
+    Result.AddOrSetValue('IThreadStorage', FStorageUnit);
   Result.AddOrSetValue(IDENTITY_ROUTINE, ORM_NEXT_NUMBER_UNIT);
   Result.AddOrSetValue(SEQUENCE_ROUTINE, ORM_NEXT_NUMBER_UNIT);
   Result.AddOrSetValue(INTEGER_ROUTINE, ORM_NEXT_NUMBER_UNIT);
@@ -5195,7 +5211,13 @@ begin
   if pServer then
     GenerateServerBaseUnit(pOut)
   else
-    GenerateClientBaseUnit(pOut);
+    GenerateClientBaseUnit(pOut, FStorageUnit <> ORM_STORAGE_UNIT);
+  FinishUses(pOut);
+end;
+
+procedure TOrmGenerator.GenerateListUnit(pOut: TStringList);
+begin
+  GenerateListServiceUnit(pOut);
   FinishUses(pOut);
 end;
 
@@ -5231,6 +5253,8 @@ begin
     pOut.Add(Format('// %s SERVER-side data service: IDataService<Imc%s> through FireDAC on TMicServerDataService', [TableId, TableId]));
     pOut.Add('// (uMicServerDataService), which owns the connection, the transactions, the logging and the');
     pOut.Add('// Load / Save / NextID flow. This unit holds the per-table parts only.');
+    if FListService then
+      pOut.Add('// List and Delete come from ' + ORM_LIST_CLASS + ' (' + ORM_LIST_UNIT + ').');
     pOut.Add('');
     pOut.Add('interface');
     pOut.Add('');
@@ -5238,8 +5262,9 @@ begin
     pOut.Add(Format('  /// <summary>Server-side data service of table %s.</summary>', [pTable]));
     { 2.12: NextID of the base class knows a sequence by its name only and is not virtual, so the class names its interface again }
     var OwnNextId: Boolean:= not FHasGenerator and Assigned(FIdentityField);
-    pOut.Add(Format('  TDataService_%s_SERVER = class(%s<Imc%s>%s)', [TableId, ORM_SERVER_BASE_CLASS, TableId,
-      if OwnNextId then Format(', IDataService<Imc%s>', [TableId]) else '']));
+    { 2.14: IListDataService has NextID too }
+    var Again: string:= if not OwnNextId then '' else Format(if FListService then ', IDataService<Imc%s>, ' + ORM_LIST_INTERFACE + '<Imc%0:s>' else ', IDataService<Imc%s>', [TableId]);
+    pOut.Add(Format('  TDataService_%s_SERVER = class(%s<Imc%s>%s)', [TableId, if FListService then ORM_LIST_CLASS else ORM_SERVER_BASE_CLASS, TableId, Again]));
     pOut.Add('  protected');
     pOut.Add('    procedure PrepareLoadSql; override;');
     pOut.Add('    procedure PrepareSaveSql; override;');
@@ -5247,6 +5272,8 @@ begin
     pOut.Add(Format('    procedure ReadRow(const Obj: Imc%s); override;', [TableId]));
     pOut.Add(Format('    procedure SaveKeys(const Obj: Imc%s); override;', [TableId]));
     pOut.Add(Format('    procedure WriteParams(const Obj: Imc%s); override;', [TableId]));
+    if FListService then
+      pOut.Add(Format('    function NewRow: Imc%s; override;', [TableId]));
     pOut.Add('  public');
     pOut.Add('    /// <summary>The service on a thread storage; Spring4D injects both.</summary>');
     pOut.Add('    /// <param name="pThreadStorage">Connection and transactions of the calling thread.</param>');
@@ -5269,6 +5296,14 @@ begin
     Method(Format('ReadRow(const Obj: Imc%s)', [TableId]), '8');
     Method(Format('SaveKeys(const Obj: Imc%s)', [TableId]), '9K');
     Method(Format('WriteParams(const Obj: Imc%s)', [TableId]), '9');
+    if FListService then
+    begin
+      pOut.Add(Format('function TDataService_%s_SERVER.NewRow: Imc%s;', [TableId, TableId]));
+      pOut.Add('begin');
+      pOut.Add(Format('  Result:= Tmc%s.Create(nil);', [TableId]));
+      pOut.Add('end;');
+      pOut.Add('');
+    end;
     { the constructor is declared last (public, behind the protected overrides): its body comes last too (method-order) }
     pOut.Add(Format('constructor TDataService_%s_SERVER.Create(const pThreadStorage: IThreadStorage; const ALog: IABZLoggingSys);', [TableId]));
     pOut.Add('begin');
@@ -6942,7 +6977,7 @@ var
   M: TMatch;
 begin
   { v159 ORMGEN2 S4: a thin service unit declares no field; its base class has the v2 names }
-  FThin:= TRegEx.IsMatch(pText, '(?i)\bclass\s*\(\s*(' + ORM_SERVER_BASE_CLASS + '|' + ORM_CLIENT_BASE_CLASS + ')\s*<');
+  FThin:= TRegEx.IsMatch(pText, '(?i)\bclass\s*\(\s*(' + ORM_SERVER_BASE_CLASS + '|' + ORM_LIST_CLASS + '|' + ORM_CLIENT_BASE_CLASS + ')\s*<');
   for I:= Low(FParamNames) to High(FParamNames) do
   begin
     M:= TRegEx.Match(pText, PARAM_HEADER_PATTERNS[I]);
@@ -7351,7 +7386,7 @@ begin
     if Server then
       GenerateServerBaseUnit(Lines)
     else
-      GenerateClientBaseUnit(Lines);
+      GenerateClientBaseUnit(Lines, {pThreadStorage=}True);
     for var M: TMatch in TRegEx.Matches(CodeOnly(Lines.Text), '(?i)\b[a-z_]\w*') do
       pMap.TryAdd(M.Value, OTHER_UNIT);
   finally
@@ -7365,7 +7400,8 @@ function TOrmGenerator.WriteThinUnit(const pText, pTable: string; pOut: TStringL
 begin
   Result:= True;
   var Code: string:= CodeOnly(pText);
-  if TRegEx.IsMatch(Code, '(?i)\bclass\s*\(\s*' + ORM_SERVER_BASE_CLASS + '\s*<') then
+  FListService:= OrmHasListService(pText);
+  if FListService or TRegEx.IsMatch(Code, '(?i)\bclass\s*\(\s*' + ORM_SERVER_BASE_CLASS + '\s*<') then
     GenerateThinServerObject(pTable, pOut)
   else if TRegEx.IsMatch(Code, '(?i)\bTDataService_\w+_CLIENT\s*=\s*class\b') then
   begin
@@ -7438,11 +7474,11 @@ begin
   end;
 end;
 
-{ ofoNewKey is no stream form: the rest of the generator asks whether FForm is empty }
+{ ofoNewKey and ofoListDelete are no stream form: the rest of the generator asks whether FForm is empty }
 procedure TOrmGenerator.SetForm(pValue: TOrmFormOptions);
 begin
   FNewKeyWanted:= ofoNewKey in pValue;
-  FForm:= pValue - [ofoNewKey];
+  FForm:= pValue - [ofoNewKey, ofoListDelete];
 end;
 
 function TOrmGenerator.NewKeyColumn: string;
@@ -7825,7 +7861,7 @@ function LostZoneProblem(pRepo: TFDConnection; const pTable: string): string; fo
   explicit-ordinal enumeration the source has no helper for (the whole repository decides, not the --table list, so a
   run for one table never drops another table's helper); nothing without an enumeration source }
 procedure PlanPublicUnits(const pUnits: array of string; const pDirs: TArray<string>; const pResolver: TOrmUnitResolver;
-  pPlan: TList<TOrmFileChange>; pSkipped: TStrings);
+  pPlan: TList<TOrmFileChange>; pSkipped: TStrings; const pStorageUnit: string);
 var
   Text: TStringList;
   Present: string;
@@ -7844,7 +7880,7 @@ begin
         Continue;
       end;
       Text.Clear;
-      Text.AddStrings(OrmPublicUnit(BaseUnit));
+      Text.AddStrings(OrmPublicUnit(BaseUnit, pStorageUnit));
       pPlan.Add(OrmPlanFile(TPath.Combine(pDirs[0], BaseUnit + ORM_FILE_EXT), Text));
     end;
   finally
@@ -7853,7 +7889,8 @@ begin
 end;
 
 { plans pUnit when a unit of the plan names it and it is neither in a folder nor in the index }
-procedure PlanHelperUnit(const pUnit: string; const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>);
+procedure PlanHelperUnit(const pUnit: string; const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>;
+  const pStorageUnit: string = ORM_OBJECT_UNIT);
 var
   Needed: Boolean;
 begin
@@ -7864,7 +7901,7 @@ begin
     Needed:= Needed and not SameText(TPath.GetFileNameWithoutExtension(Change.FileName), pUnit);
   if not Needed or (Assigned(pResolver) and (pResolver(ORM_UNIT_QUERY + pUnit) <> '')) then
     Exit;
-  PlanPublicUnits([pUnit], pDirs, nil, pPlan, nil);
+  PlanPublicUnits([pUnit], pDirs, nil, pPlan, nil, pStorageUnit);
 end;
 
 procedure PlanFieldHelperUnit(const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>);
@@ -7877,9 +7914,9 @@ begin
   PlanHelperUnit(ORM_COLUMN_VALUES_UNIT, pDirs, pResolver, pPlan);
 end;
 
-procedure PlanNextNumberUnit(const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>);
+procedure PlanNextNumberUnit(const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>; const pStorageUnit: string);
 begin
-  PlanHelperUnit(ORM_NEXT_NUMBER_UNIT, pDirs, pResolver, pPlan);
+  PlanHelperUnit(ORM_NEXT_NUMBER_UNIT, pDirs, pResolver, pPlan, pStorageUnit);
 end;
 
 procedure PlanEnumHelperUnit(pGen: TOrmGenerator; const pCodeDir: string; pPlan: TList<TOrmFileChange>);
@@ -8221,6 +8258,7 @@ begin
   Gen.UnitResolver:= pResolver;
   Gen.EnumSource:= OrmEnumSourceFile([pCodeDir]);
   try
+    Gen.StorageUnit:= OrmStorageUnit([pCodeDir, pServerDir], pResolver, ofoPublicBase in pForm);
     { with ofoKeepOld no unit changes its form, so the base units need not fit the other one }
     if ofoKeepOld not in pForm then
       CheckOrmFormBase([pCodeDir, pServerDir, pClientDir], pForm, pResolver);
@@ -8300,7 +8338,7 @@ begin
     if ofoBinaryServices in pForm then
       PlanFieldHelperUnit([pCodeDir, pServerDir], pResolver, L);
     PlanColumnValuesUnit([pCodeDir, pServerDir], pResolver, L);
-    PlanNextNumberUnit([pCodeDir, pServerDir], pResolver, L);
+    PlanNextNumberUnit([pCodeDir, pServerDir], pResolver, L, Gen.StorageUnit);
     PlanEnumHelperUnit(Gen, pCodeDir, L);
     Result:= L.ToArray;
   finally
@@ -9024,7 +9062,7 @@ begin
       PlanEnumHelperUnit(Gen, pCodeDir, L);
     { 2.7 ORMBIN27: the base units of the row classes, on request }
     if (L.Count > 0) and (ofoPublicBase in pForm) then
-      PlanPublicUnits(ORM_PUBLIC_OBJECT_UNITS, [pCodeDir], pResolver, L, pSkipped);
+      PlanPublicUnits(ORM_PUBLIC_OBJECT_UNITS, [pCodeDir], pResolver, L, pSkipped, ORM_STORAGE_UNIT);
     { v170 REGSPLIT (owner 2026-12-06, ORMGEN8): the units register nothing; one design-time unit + package do. 2.7: not with the
       public base units, a new project has no Tool Palette page for its rows }
     if (L.Count > 0) and (ofoPublicBase not in pForm) then
@@ -9038,64 +9076,22 @@ begin
   end;
 end;
 
-procedure BackupFile(const pFileName: string);
-var
-  N: Integer;
-begin
-  N:= 1;
-  while TFile.Exists(pFileName + Format('.BCK%d', [N])) do
-    Inc(N);
-  TFile.Copy(pFileName, pFileName + Format('.BCK%d', [N]));
-end;
-
-{ REVFIX-166 (REV-166 should-fix 5): the path of an existing file with its name as the disk spells it (uOrders.pas for a
-  plan that says uORDERS.PAS); pFileName itself when no such file exists. }
-function OnDiskName(const pFileName: string): string;
-var
-  SR: TSearchRec;
-begin
-  Result:= pFileName;
-  if FindFirst(pFileName, faAnyFile, SR) <> 0 then
-    Exit;
-  try
-    Result:= TPath.Combine(ExtractFilePath(pFileName), SR.Name);
-  finally
-    System.SysUtils.FindClose(SR);
-  end;
-end;
-
-{ ORMN166 N2: the bytes go into a new file beside the target, then one rename replaces the target: whatever fails, the old unit
-  is complete and no temporary file stays. REVFIX-166: the rename targets the on-disk name, so the letter case of an existing
-  file is kept. }
-procedure WriteFileThroughTemp(const pFileName: string; const pBytes: TBytes);
-var
-  VTmp, VTarget: string;
-begin
-  VTarget:= OnDiskName(pFileName);
-  VTmp:= VTarget + '.' + TGUID.NewGuid.ToString.Trim(['{', '}']) + '.tmp';
-  try
-    TFile.WriteAllBytes(VTmp, pBytes);
-    if not MoveFileEx(PChar(VTmp), PChar(VTarget), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
-      RaiseLastOSError;
-  except
-    System.SysUtils.DeleteFile(VTmp);
-    raise;
-  end;
-end;
-
 function ApplyOrmChanges(const pChanges: TArray<TOrmFileChange>; pBackup: Boolean): Integer;
 var
   C: TOrmFileChange;
 begin
   Result:= 0;
+  { all of them before the first one is written }
+  for C in pChanges do
+    if C.Kind <> ockUnchanged then
+      CheckOrmFileName(C.FileName);
   for C in pChanges do
   begin
     if C.Kind = ockUnchanged then
       Continue;
     if pBackup and TFile.Exists(C.FileName) then
-      BackupFile(C.FileName);
-    CreateFolderIfMissing(ExtractFilePath(C.FileName));
-    WriteFileThroughTemp(C.FileName, TEncoding.ASCII.GetBytes(C.NewText));
+      BackupOrmFile(C.FileName);
+    WriteOrmFile(C.FileName, TEncoding.ASCII.GetBytes(C.NewText));
     Inc(Result);
   end;
 end;
