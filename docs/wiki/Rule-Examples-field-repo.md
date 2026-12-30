@@ -382,18 +382,25 @@ unit Orders.Data;
 interface
 
 uses
-  System.Classes, Data.DB, FireDAC.Comp.Client;
+  System.SysUtils, System.Classes, Data.DB, FireDAC.Comp.Client;
 
 type
   TOrderModule = class(TDataModule)
     Orders: TFDQuery;
     OrdersSHIP_NAME: TStringField;
     procedure OrdersSHIP_NAMEGetText(Sender: TField; var Text: string; DisplayText: Boolean);
+  public
+    procedure ShowOrders;
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderModule.ShowOrders;
+begin
+  Orders.Open;
+end;
 
 procedure TOrderModule.OrdersSHIP_NAMEGetText(Sender: TField; var Text: string; DisplayText: Boolean);
 begin
@@ -429,18 +436,25 @@ unit Orders.Data;
 interface
 
 uses
-  System.Classes, Data.DB, FireDAC.Comp.Client;
+  System.SysUtils, System.Classes, Data.DB, FireDAC.Comp.Client;
 
 type
   TOrderModule = class(TDataModule)
     Orders: TFDQuery;
     OrdersSHIP_NAME: TStringField;
     procedure OrdersSHIP_NAMEGetText(Sender: TField; var Text: string; DisplayText: Boolean);
+  public
+    procedure ShowOrders;
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderModule.ShowOrders;
+begin
+  Orders.Open;
+end;
 
 procedure TOrderModule.OrdersSHIP_NAMEGetText(Sender: TField; var Text: string; DisplayText: Boolean);
 begin
@@ -718,8 +732,8 @@ end.
 ```
 
 ```text
-DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
-DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIP_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16, VAR_TYPE=Int64, FIELD_AS_TYPE=AsLargeInt
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIP_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60, VAR_TYPE=string, FIELD_AS_TYPE=AsString
 ```
 
 **Right**
@@ -750,8 +764,8 @@ end.
 ```
 
 ```text
-DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
-DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIP_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16, VAR_TYPE=Int64, FIELD_AS_TYPE=AsLargeInt
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIP_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60, VAR_TYPE=string, FIELD_AS_TYPE=AsString
 ```
 
 ## repo-visible-drift
