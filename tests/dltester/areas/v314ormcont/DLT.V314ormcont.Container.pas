@@ -21,6 +21,7 @@ type
     procedure MakeIndex;
     function Run(const pMore: array of string; pExit: Integer): string;
     procedure RefusedWith(const pReason: string);
+    function ApplyWithBuild(pExit: Integer): string;
   public
     /// <summary>Copies the project.</summary>
     [Setup]
@@ -44,6 +45,12 @@ type
     /// <summary>--undo writes nothing when a file was changed after the run.</summary>
     [Test]
     procedure UndoAfterAChangeIsRefused;
+    /// <summary>With --project the program is built before and after the change, and both files are written when it still compiles.</summary>
+    [Test]
+    procedure ProjectIsBuilt;
+    /// <summary>A unit whose use of the container the index does not know: the build fails, and both files have their old bytes.</summary>
+    [Test]
+    procedure FailedBuildWritesNothing;
     /// <summary>A file with bare line feeds and one with a byte order mark keep them.</summary>
     [Test]
     [TestCase('LineFeeds', 'True')]
@@ -197,6 +204,8 @@ const
   FORM_FILE = 'src\uMain.dfm';
   UNIT_FILE = 'src\uMain.pas';
   OTHER_FILE = 'src\uOther.pas';
+  PROJECT_FILE = 'src\RemoveContainer.dproj';
+  PROJECT_DB = 'src\_D-RAG\RemoveContainer.sqlite';
   CAN_GO = 'CAN GO';
   FIELD = '    Box: TPanel;'#13#10;
   INSIDE = #13#10'      ';
@@ -394,6 +403,40 @@ begin
   Assert.AreEqual(1, Integer(Answer.ExitCode), Answer.Both);
   Assert.Contains(Answer.StdErr, 'was changed after the run');
   Assert.AreEqual(Form, TFile.ReadAllText(Path(FORM_FILE)), 'no half undo');
+end;
+
+{ On the project of the copy, with its own index. }
+function TDLTV314ContainerTest.ApplyWithBuild(pExit: Integer): string;
+begin
+  var Answer:= TDLEngine.Run(['form-remove-container', '--project', Path(PROJECT_FILE), '--library-db', 'none', '--form', 'uMain.dfm', '--name', 'Box', '--apply'], FWork);
+  Assert.AreEqual(pExit, Integer(Answer.ExitCode), Answer.Both);
+  Result:= Answer.Both;
+end;
+
+procedure TDLTV314ContainerTest.ProjectIsBuilt;
+begin
+  TDirectory.CreateDirectory(Path('src\_D-RAG'));
+  TDLEngine.Run(['index', '--project', Path(PROJECT_FILE), '--db', Path(PROJECT_DB), '--library-db', 'none'], FWork);
+  Assert.Contains(ApplyWithBuild(0), 'compile gate: build');
+  Assert.AreEqual(TFile.ReadAllText(Path('expected\uMain.dfm')), TFile.ReadAllText(Path(FORM_FILE)));
+end;
+
+procedure TDLTV314ContainerTest.FailedBuildWritesNothing;
+const
+  HIDDEN = 'more\uHidden.pas';
+begin
+  Change(OTHER_FILE, '  uMain;', '  uMain, uHidden;');
+  Change(HIDDEN, 'Box.Hide', 'Hide');
+  TDirectory.CreateDirectory(Path('src\_D-RAG'));
+  TDLEngine.Run(['index', '--project', Path(PROJECT_FILE), '--db', Path(PROJECT_DB), '--library-db', 'none'], FWork);
+  var Written:= TFile.GetLastWriteTimeUtc(Path(HIDDEN));
+  Change(HIDDEN, 'MainForm.Hide;', 'MainForm.Box;');
+  TFile.SetLastWriteTimeUtc(Path(HIDDEN), Written);
+  var Form:= BytesOf(Path(FORM_FILE));
+  var Source:= BytesOf(Path(UNIT_FILE));
+  Assert.Contains(ApplyWithBuild(1), 'REFUSED (');
+  Assert.AreEqual(Form, BytesOf(Path(FORM_FILE)));
+  Assert.AreEqual(Source, BytesOf(Path(UNIT_FILE)));
 end;
 
 procedure TDLTV314ContainerTest.BytesOutsideStay(pLineFeeds: Boolean);
