@@ -136,7 +136,7 @@ begin
       var CheckOne: TProc<string, string, string>:=
         procedure(pFrom, pBase, pLink: string)
         begin
-          if TRegEx.IsMatch(pLink, '^(draglint|https?|mailto|javascript):') then
+          if TRegEx.IsMatch(pLink, '^(draglint:|https?:|mailto:|javascript:|data:image/)') then  // a drawing inside the page is no link
             Exit;
           var Link: string:= pLink.Replace('&amp;', '&');
           var Fil: string:= Link;
