@@ -325,7 +325,8 @@ type
     /// <param name="AFile">The file (Get's key).</param>
     /// <param name="ALine1">First 1-based line.</param>
     /// <param name="ALine2">Last 1-based line.</param>
-    /// <returns>The text of the inactive branches without the directives, trimmed; empty when there is none.</returns>
+    /// <returns>The text of the inactive branches without the directives, trimmed; empty when there is none. The line ends of the range stay,
+    /// so a // comment ends where it ends in the file.</returns>
     /// <remarks>2.7 CLAIMS27-B: a fix that deletes "unused" code asks this first, because another build may use it. Not
     /// thread-safe (the cache is not).</remarks>
     class function InactiveText(const AFile: string; ALine1, ALine2: Integer): string;
@@ -414,7 +415,7 @@ const
   DIRECTIVE_RE = '\{\$(IF|IFDEF|IFNDEF|IFOPT|ENDIF|IFEND)\b';
 begin
   Result:= 0;
-  for var M: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(ARaw, AFrom, ATo - AFrom), DIRECTIVE_RE, [roIgnoreCase]) do
+  for var M: TMatch in TRegEx.Matches(TSourcePage.ByteText(ARaw, AFrom, ATo - AFrom), DIRECTIVE_RE, [roIgnoreCase]) do
     if MatchText(M.Groups[1].Value, ['ENDIF', 'IFEND']) then Dec(Result)
     else Inc(Result);
 end;
@@ -456,14 +457,14 @@ begin
   begin
     if Line >= ALine1 then
     begin
-      Hidden[Used]:= if PF.RawSrc[I] <> PF.Src[I] then PF.RawSrc[I] else Byte(BLANK);
+      Hidden[Used]:= if (PF.RawSrc[I] <> PF.Src[I]) or (PF.RawSrc[I] = LF_BYTE) then PF.RawSrc[I] else Byte(BLANK); { a line end stays: it ends a // comment }
       Inc(Used);
     end;
     if PF.RawSrc[I] = LF_BYTE then Inc(Line);
     if Line > ALine2 then Break;
   end;
   { the directives are hidden from the parse too: they are no code }
-  Result:= Trim(TRegEx.Replace(TEncoding.UTF8.GetString(Hidden, 0, Used), '\{\$[^}]*\}|\(\*\$.*?\*\)', ' '));
+  Result:= Trim(TRegEx.Replace(TEncoding.UTF8.GetString(Hidden, 0, Used), '\{\$[^}]*\}|\(\*\$.*?\*\)', ' ', [roSingleLine]));
 end;
 
 class function TAstParseCache.Get(const AFile: string): TParsedFile;
@@ -489,7 +490,7 @@ begin
       GMap.Add(Key, PF);
       Exit(PF);
     end;
-    PF.RawSrc:= EnsureUtf8Bytes(LBytes);
+    PF.RawSrc:= EnsureUtf8Bytes(LBytes, AFile);
     PF.Src   := PF.RawSrc;
     PF.LineStarts:= LineStartsIfNonAscii(PF.RawSrc);
     { THE LINT WALK NOW PREPROCESSES, and before this it never did -- not "with
@@ -573,7 +574,7 @@ begin
   var Ctx: TBytes;
   if (FIncCtx <> nil) and (AFile <> '') and FIncCtx.TryGetValue(LowerCase(TPath.GetFullPath(AFile)), Ctx) then
   begin
-    Ctx:= NormalizeLoneCR(EnsureUtf8Bytes(Ctx));
+    Ctx:= NormalizeLoneCR(EnsureUtf8Bytes(Ctx, AFile));
     if Length(Ctx) = Length(Result) then Exit(Ctx);
   end;
   try
@@ -645,7 +646,7 @@ begin
     PpOpts.IncludeMode:= 'defines-only';
     PpOpts.BaseDir    := TPath.GetDirectoryName(AHostFile);
     PpOpts.SearchPaths:= ASearchPaths;
-    Preprocess(NormalizeLoneCR(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AHostFile))), PpOpts, Result);
+    Preprocess(NormalizeLoneCR(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AHostFile), AHostFile)), PpOpts, Result);
   except
     on E: Exception do Result:= nil;
   end;
@@ -662,7 +663,7 @@ begin
     PpOpts.Profile    := ProfileFor(AFile);
     PpOpts.IncludeMode:= 'defines-only';
     PpOpts.BaseDir    := TPath.GetDirectoryName(AFile);
-    PreprocessReport(NormalizeLoneCR(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFile))), PpOpts, Report);
+    PreprocessReport(NormalizeLoneCR(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFile), AFile)), PpOpts, Report);
     Result:= Report.Unresolved;
   except // fail-open by contract: an unreadable file reports no directive
     on E: Exception do Result:= nil;

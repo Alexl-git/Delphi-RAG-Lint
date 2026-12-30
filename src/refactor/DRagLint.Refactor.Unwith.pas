@@ -317,7 +317,7 @@ implementation
 uses
   DRagLint.Sql.WideBind,
   DRagLint.Core.DirWalk,
-  System.Classes, System.IOUtils, System.Math, System.StrUtils, System.Hash, System.Generics.Collections, System.Generics.Defaults,
+  System.Classes, System.IOUtils, System.Math, System.StrUtils, System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
   TreeSitter,
   DRagLint.Core.Model, DRagLint.Core.FileTime, DRagLint.Core.Encoding,
@@ -1580,14 +1580,14 @@ begin
       Exit;
     end;
     var DiskBytes:= TSourceFile.ReadAllBytes(FFile);
-    var Sha:= THashSHA2.GetHashString(TEncoding.ANSI.GetString(DiskBytes));
+    var Sha:= TSourcePage.Stamp(DiskBytes);
     if not FStore.FileIsUpToDate(FFile, FileMTimeUnix(FFile), Sha) then
     begin
       RefuseAll(Withs, CUwStale, 'the file changed after it was indexed; reindex and retry');
       Exit;
     end;
     { The tree's offsets are into the UTF-8 form of the file. It must convert back byte for byte. }
-    Fmt:= TTextFileFormat.Decode(DiskBytes, DiskText);
+    Fmt:= TTextFileFormat.Decode(DiskBytes, DiskText, FFile);
     var RoundTrip:= Fmt.Encode(TEncoding.UTF8.GetString(FRaw), FFile);
     if (Length(RoundTrip) <> Length(DiskBytes)) or ((Length(DiskBytes) > 0) and not CompareMem(@RoundTrip[0], @DiskBytes[0], Length(DiskBytes))) then
     begin
@@ -1875,7 +1875,7 @@ begin
   CreateFolderIfMissing(Into);
   Result:= TPath.Combine(Into, ExtractFileName(pPlan.FilePath));
   TFile.WriteAllBytes(Result, pPlan.NewBytes);
-  var Text:= TEncoding.ANSI.GetString(pPlan.NewBytes);
+  var Text:= TSourcePage.ByteText(pPlan.NewBytes);
   if ContainsText(Text, '{$I') or ContainsText(Text, '(*$I') then
     for var F: string in TDirectory.GetFiles(ExtractFilePath(pPlan.FilePath), '*.inc') do
       TFile.Copy(F, TPath.Combine(Into, ExtractFileName(F)), True);

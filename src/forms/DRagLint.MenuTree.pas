@@ -656,7 +656,6 @@ uses
   , System.RegularExpressions
   , System.StrUtils
   , System.IOUtils
-  , System.Hash
   , Data.DB
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
@@ -1559,7 +1558,7 @@ begin
     QF.Free;
   end;
   if (Sha = '') or not TFile.Exists(pPath)
-    or not SameText(Sha, THashSHA2.GetHashString(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(pPath)))) then
+    or not SameText(Sha, TSourcePage.Stamp(TSourceFile.ReadAllBytes(pPath))) then
     raise EMenuTreeStale.CreateFmt('%s changed since it was indexed; reindex first: drag-lint index --project "%s" --db "%s"',
       [pPath, FProject, FDbPath]);
   PF:= TAstParseCache.Get(pPath);

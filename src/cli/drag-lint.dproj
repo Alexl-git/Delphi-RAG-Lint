@@ -116,11 +116,14 @@
         <DCCReference Include="..\core\DRagLint.Core.DeclText.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.ForwardStub.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Interfaces.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.SourcePages.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Encoding.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.DelphiName.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.NameRegEx.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.RuleFiles.pas"/>
         <DCCReference Include="..\core\DRagLint.Wiring.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.IndexPages.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.PageHint.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Indexer.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.JsonFile.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.LintBudget.pas"/>
@@ -175,6 +178,7 @@
         <DCCReference Include="..\query\DRagLint.Query.Flow.Events.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.LifeCycle.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Fields.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Windowing.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Route.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Deadlocks.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.pas"/>
@@ -273,6 +277,7 @@
         <DCCReference Include="..\project\DRagLint.Project.RequiredPackages.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.TargetStudio.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.OwnRoots.pas"/>
+        <DCCReference Include="..\project\DRagLint.Project.SourcePages.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.Settings.pas"/>
         <DCCReference Include="..\forms\DRagLint.FormsMap.pas"/>
         <DCCReference Include="..\forms\DRagLint.FormsMap.Spelling.pas"/>
@@ -1215,6 +1220,7 @@
         <DCCReference Include="..\preprocess\DRagLint.Preprocess.pas"/>
         <DCCReference Include="..\preprocess\DRagLint.Preprocess.Tolerance.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.LegacyOptions.pas"/>
+        <DCCReference Include="..\project\DRagLint.Project.UnusedFiles.pas"/>
         <DCCReference Include="..\preprocess\DRagLint.Preprocess.Profile.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Deps.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RCallTree.pas"/>
@@ -1263,6 +1269,7 @@
         <DCCReference Include="DRagLint.CLI.HelpText.pas"/>
         <DCCReference Include="DRagLint.CLI.LibraryMarker.pas"/>
         <DCCReference Include="DRagLint.CLI.VerbHint.pas"/>
+        <DCCReference Include="DRagLint.CLI.CodePages.pas"/>
         <DCCReference Include="DRagLint.CLI.RenewHint.pas"/>
         <DCCReference Include="DRagLint.CLI.Common.pas"/>
         <DCCReference Include="DRagLint.CLI.ConsumerDbs.pas"/>
@@ -1295,6 +1302,7 @@
         <DCCReference Include="DRagLint.CLI.Hover.pas"/>
         <DCCReference Include="DRagLint.CLI.CallGraph.pas"/>
         <DCCReference Include="DRagLint.CLI.Flow.pas"/>
+        <DCCReference Include="DRagLint.CLI.UnusedFiles.pas"/>
         <DCCReference Include="DRagLint.CLI.PathConditions.pas"/>
         <DCCReference Include="DRagLint.CLI.ClosedPipe.pas"/>
         <DCCReference Include="DRagLint.CLI.Wiring.pas"/>

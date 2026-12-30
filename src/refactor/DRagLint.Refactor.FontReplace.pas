@@ -831,7 +831,8 @@ end;
 function TPlanner.ChangedCode(const pPath: string; const pBytes: TBytes): TBytes;
 begin
   var Text: string;
-  var FileFormat:= TTextFileFormat.Decode(pBytes, Text);
+  var FileFormat:= TTextFileFormat.Decode(pBytes, Text, pPath);
+  if FileFormat.Foreign <> '' then raise EDfmValueEdit.Create(FileFormat.Foreign);
   if FileFormat.Loses then
     raise EDfmValueEdit.Create('it holds a character that is not valid in its encoding and would be lost');
   { the places count the mark, and Encode writes it by itself }

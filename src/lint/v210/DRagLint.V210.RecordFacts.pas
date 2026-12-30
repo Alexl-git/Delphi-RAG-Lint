@@ -174,6 +174,7 @@ function NodesBelow(const ANode: TTSNode; const AType: string): TArray<TTSNode>;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Lint.InReach,
   System.StrUtils
   , System.Math
@@ -285,7 +286,7 @@ end;
 
 procedure TSwitchMap.Scan(const ASrc: TBytes);
 begin
-  var LText: string:= TEncoding.ANSI.GetString(ASrc);
+  var LText: string:= TSourcePage.ByteText(ASrc);
   var I: Integer:= 1;
   while I <= Length(LText) do
   begin

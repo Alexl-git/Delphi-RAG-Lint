@@ -31,6 +31,7 @@ procedure SetFixWithLibrary(const pLib: ISymbolStore);
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.Classes
   , System.RegularExpressions, DRagLint.Core.DelphiName
@@ -127,7 +128,7 @@ begin
   Result:= nil;
   NewL:= TStringList.Create;
   try
-    NewL.Text:= TEncoding.ANSI.GetString(ANewBytes);
+    NewL.Text:= TSourcePage.ByteText(ANewBytes);
     if not IsAscii(NewL.Text) or not IsAscii(ALines.Text) then Exit;
     F:= 0;
     while (F < ALines.Count) and (F < NewL.Count) and (ALines[F] = NewL[F]) do Inc(F);

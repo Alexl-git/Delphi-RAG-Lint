@@ -15,6 +15,7 @@ uses
   DRagLint.PipeMod.ModuleMain in '..\..\..\pipemod\DRagLint.PipeMod.ModuleMain.pas',
   PipeMod.FakeDriver in '..\..\..\..\tests\pipemod\PipeMod.FakeDriver.pas',
   DRagLint.Core.Model in '..\..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.Core.SourcePages in '..\..\..\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\..\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\..\..\core\DRagLint.Core.FormText.pas';
 

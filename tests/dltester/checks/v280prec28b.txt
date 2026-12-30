@@ -4,7 +4,6 @@ TDLTV280Prec28BDefaultsTest.ListSaysOffAndWhy
 TDLTV280Prec28BDefaultsTest.ListSaysOnForTheExceptions
 @TDLTV280Prec28BDefaultsTest.NewRuleIsOn
 	.local-used-only-in-nested-routine
-	.var-param-could-be-out
 @TDLTV280Prec28BDefaultsTest.ReportsUnasked
 	.exception unprotected-object-free
 	.misleading-indentation

@@ -166,7 +166,7 @@ begin
   Result.Exists:= Exists;
   if Exists then
   try
-    var Text: string:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(pFileName));
+    var Text: string:= TSourcePage.ByteText(TSourceFile.ReadAllBytes(pFileName));
     Result.Marked:= HasGeneratorMarker(Text);
     if Result.Marked then
     begin

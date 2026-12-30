@@ -63,6 +63,7 @@ uses
   DRagLint.FieldRepo.GridViewEvents in '..\..\src\sql\DRagLint.FieldRepo.GridViewEvents.pas',
   DRagLint.FieldRepo.GridModel in '..\..\src\sql\DRagLint.FieldRepo.GridModel.pas',
   DRagLint.FieldRepo.SchemaHookMicronite in '..\..\src\sql\DRagLint.FieldRepo.SchemaHookMicronite.pas',
+  DRagLint.Core.SourcePages in '..\..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Lint.Compliance in '..\..\src\lint\DRagLint.Lint.Compliance.pas',

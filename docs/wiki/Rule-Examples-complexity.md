@@ -52,7 +52,7 @@ case has fewer than N branches -- an if is clearer
 
 A case announces a choice of many. For one value and the rest, an if is shorter and says exactly that.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -852,7 +852,7 @@ Routine has too many parameters
 
 A call with many arguments is easy to get wrong, above all when neighbours have the same type. A record names each value.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

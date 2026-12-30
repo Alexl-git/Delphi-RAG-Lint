@@ -425,7 +425,7 @@ begin
     begin
       var FromOverlay: Boolean;
       var Source: TBytes:= TLiveDocuments.ReadBytes(Path, FromOverlay);
-      if not FromOverlay then Source:= EnsureUtf8Bytes(Source); // overlay bytes are UTF-8 already
+      if not FromOverlay then Source:= EnsureUtf8Bytes(Source, Path); // overlay bytes are UTF-8 already
       var Stores: TArray<ISymbolStore>:= Copy(ACtx.StoresForFile(Path)); // a local copy; the server's list is never touched
       var W: THintWalker:= THintWalker.Create(Source, Stores, Res);
       try

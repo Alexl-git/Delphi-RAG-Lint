@@ -180,7 +180,7 @@ begin
     { v152 VOPEN: a UTF-8 BOM file is scanned on its RAW bytes after the BOM. EnsureUtf8Bytes
       re-reads a BOM file with an invalid byte as CP1252 (B07), which turns that byte into a
       valid character and hid the invalid-UTF-8 control-char finding. }
-    Utf8:= if HadBom then Copy(ABytes, UTF8_BOM_LEN, MaxInt) else EnsureUtf8Bytes(ABytes);
+    Utf8:= if HadBom then Copy(ABytes, UTF8_BOM_LEN, MaxInt) else EnsureUtf8Bytes(ABytes, AFilePath);
     { 1.68 SCAGAPS: a UTF-16 LE / BE file is decoded WITH its byte order mark (TEncoding.GetString keeps it), so
       the mark came back as U+FEFF at 1:1 and was reported as invisible-char. It is the encoding, not text: drop it. }
     if (not HadBom) and HasUtf16Bom(ABytes) and (Length(Utf8) >= UTF8_BOM_LEN) and CompareMem(@Utf8[0], @UTF8_BOM[0], UTF8_BOM_LEN) then

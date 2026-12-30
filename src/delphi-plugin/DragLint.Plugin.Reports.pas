@@ -387,7 +387,7 @@ begin
   Result:= '';
   if not FileExists(pFile) then Exit;
   try
-    Result:= TSourceFile.ReadAllText(pFile, TEncoding.ANSI).Split([#10], 2)[0].TrimRight;
+    Result:= TSourceFile.ReadAllText(pFile, TSourcePage.Machine).Split([#10], 2)[0].TrimRight;
   except
     on EInOutError do Result:= ''; { an unreadable DFM only means no rewrite }
     on EEncodingError do Result:= '';

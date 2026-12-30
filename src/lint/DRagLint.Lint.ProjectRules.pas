@@ -436,7 +436,7 @@ begin
   Result:= False;
   if not TFile.Exists(AFile) then Exit;
   var Use: TRegEx:= TRegEx.Create('(?i)(?<![\w&])' + TRegEx.Escape(AName) + '\s*<[\w\s.,<>]+>');
-  var Lines: TArray<string>:= TSourceFile.ReadAllLines(AFile, TEncoding.ANSI);
+  var Lines: TArray<string>:= TSourceFile.ReadAllLines(AFile, TSourcePage.Machine);
   if (ALine > 0) and (ALine <= Length(Lines)) and TRegEx.IsMatch(Lines[ALine - 1], '\b' + TRegEx.Escape(AName) + '\s*(?:[(:;=]|$)', [roIgnoreCase]) then Exit;
   for var Line: string in Lines do
   begin
@@ -458,14 +458,14 @@ begin
   if (Owner.Id <> AField.ParentId) or (Owner.Kind <> skClass) or not TFile.Exists(AFile) then Exit;
   for var Ch: TSymbol in AStore.FindAllChildSymbols(Owner.Id) do
     if Ch.Kind in [skMethod, skFunction, skProcedure, skConstructor, skDestructor] then Exit;
-  Result:= TRegEx.IsMatch(TSourceFile.ReadAllText(AFile, TEncoding.ANSI), '\b' + TRegEx.Escape(Owner.Name) + '\s*\([^()]+\)\s*\.',
+  Result:= TRegEx.IsMatch(TSourceFile.ReadAllText(AFile, TSourcePage.Machine), '\b' + TRegEx.Escape(Owner.Name) + '\s*\([^()]+\)\s*\.',
     [roIgnoreCase]);
   if not Result then Exit;
   for var Ref: TReference in AStore.FindReferencesTo(Owner.Id) do
   begin
     var Path: string:= AStore.GetFilePath(Ref.FileId);
     if not TFile.Exists(Path) then Continue;
-    var Lines: TArray<string>:= TSourceFile.ReadAllText(Path, TEncoding.ANSI).Split([#10]);
+    var Lines: TArray<string>:= TSourceFile.ReadAllText(Path, TSourcePage.Machine).Split([#10]);
     if InRange(Ref.StartLine, 1, Length(Lines))
        and TRegEx.IsMatch(Lines[Ref.StartLine - 1], '\b' + TRegEx.Escape(Owner.Name) + '\s*\.\s*Create\b', [roIgnoreCase]) then Exit(False);
   end;
@@ -1112,11 +1112,24 @@ end;
   directory index admits both, and FindUnitFile's first-file-wins only decides
   which file a `uses` clause resolves to. So the DB really holds both rows and
   this pass can see the collision by grouping file paths on their stem.
+  2.13: when SAME_FOLDERS names or more lie in the same folders, those folders are copies of each other: one finding for all.
   One finding per name (2.11: it was one per file), at the first file, naming the others; dotted unit names
   keep their dots (Vcl.Forms is one stem). In the index of a folder, copies that each lie beside a program of their own
   (the Unit1 of every demo) are no conflict (2.11). Guarded by
   tests\autotest\run_duplicate_unit_on_search_path.ps1. }
 function CollectDuplicateUnits(const AStore: ISymbolStore): TArray<TLintFinding>;
+const
+  SAME_FOLDERS = 3; { this many names in the same folders are one fact: a folder and its copy }
+
+  { The folders of a list of files, as the key of the pair. Sorted by themselves: the letter case of a file name decides which path is
+    the first (Source\Abc.pas is in front of Source\Old\Abc.pas, Source\abd.pas is behind it), and one pair of folders was two findings. }
+  function FoldersOf(const APaths: TList<string>): string;
+  begin
+    var Folders: TArray<string>:= nil;
+    for var P: string in APaths do Folders:= Folders + [LowerCase(ExtractFilePath(P))];
+    TArray.Sort<string>(Folders);
+    Result:= string.Join('|', Folders);
+  end;
 
   { every folder of the list holds a program file: each copy is compiled by its own program }
   function EachIsOfItsOwnProgram(const APaths: TList<string>): Boolean;
@@ -1140,9 +1153,12 @@ var
   Other : TList<string>;
   P     : string;
   F     : TLintFinding;
+  Copies: TObjectDictionary<string, TStringList>; { folders -> the first files of the names that lie in just these folders }
+  Same  : TStringList;
 begin
   Result:= nil;
   Groups:= TObjectDictionary<string, TList<string>>.Create([doOwnsValues]);
+  Copies:= TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
   var OfFolder: Boolean:= IndexRecordedProject(AStore.DbPath) = ''; { an index of a project holds what one program compiles }
   try
     for FileId in AStore.GetAllFileIds do
@@ -1161,7 +1177,23 @@ begin
     begin
       if (Pair.Value.Count < 2) or (OfFolder and EachIsOfItsOwnProgram(Pair.Value)) then Continue;
       Pair.Value.Sort;
+      if not Copies.TryGetValue(FoldersOf(Pair.Value), Same) then
+      begin
+        Same:= TStringList.Create;
+        Copies.Add(FoldersOf(Pair.Value), Same);
+      end;
+      Same.Add(Pair.Value[0]);
+    end;
+    for Pair in Groups do
+    begin
+      if (Pair.Value.Count < 2) or not Copies.TryGetValue(FoldersOf(Pair.Value), Same) then Continue;
       P:= Pair.Value[0];
+      if Same.IndexOf(P) < 0 then Continue;
+      if Same.Count >= SAME_FOLDERS then
+      begin
+        Same.Sort;
+        if Same[0] <> P then Continue;
+      end;
       begin
         Other:= TList<string>.Create;
         try
@@ -1177,6 +1209,13 @@ begin
           F.EndCol   := 1;
           F.Message  := Format('Unit %s also exists as %s -- the files have the same unit name; the compiler uses the one it finds first on the search path',
             [ChangeFileExt(ExtractFileName(P), ''), FewNames(Other.ToArray)]);
+          if Same.Count >= SAME_FOLDERS then
+          begin
+            var More: TArray<string>:= nil;
+            for var I: Integer:= 1 to Same.Count - 1 do More:= More + [ChangeFileExt(ExtractFileName(Same[I]), '')];
+            F.Message:= F.Message + Format('. The same holds for %d more units of these folders (%s): one folder looks like a copy of the other; '
+              + 'keep one of them on the search path', [Length(More), FewNames(More)]);
+          end;
           Result:= Result + [F];
         finally
           Other.Free;
@@ -1184,6 +1223,7 @@ begin
       end;
     end;
   finally
+    Copies.Free;
     Groups.Free;
   end;
 end;
@@ -2606,7 +2646,7 @@ begin
         { a value such as etmStayIn is of an enumeration: a lower-case prefix, and the name does not end with the event's }
         if CharInSet(Handler[1], ['a'..'z']) and not EndsText(Copy(Prop, Length(EVENT_PREFIX) + 1, MaxInt), Handler) then Continue;
         { declared under a define that this index does not set }
-        if TRegEx.IsMatch(TSourceFile.ReadAllText(ChangeFileExt(Path, '.pas'), TEncoding.ANSI), '\bprocedure\s+' + Handler + '\b', [roIgnoreCase]) then Continue;
+        if TRegEx.IsMatch(TSourceFile.ReadAllText(ChangeFileExt(Path, '.pas'), TSourcePage.Machine), '\bprocedure\s+' + Handler + '\b', [roIgnoreCase]) then Continue;
 
         var F: TLintFinding:= Default(TLintFinding);
         F.RuleId   := 'dfm-event-handler-missing';
@@ -5375,7 +5415,9 @@ var
           extractor change and no reindex. }
         for var HName: string in AFrom.FindHelperMemberNamesInUnit(U.Id) do
           ATo.AddOrSetValue(HName, True);   { already lowercased by the store }
-        if ATo.Count > 0 then Break;   { first store that actually has it wins }
+        { 2.13: no Break here. An index of a folder can hold several units of one name (an old copy beside the source, the
+          Main of each program); which one the compiler takes is not known, so the names of all of them keep the import.
+          Not the one in the folder of the importing file alone: it may hold the name in a branch the index does not see. }
       end;
     end;
   var
@@ -5719,7 +5761,7 @@ var
   { PREC28-B: the names a text .dfm reads a member of, 'DataSet = OrderModule.Orders'. }
   procedure AddDfmModules(const APath: string; ASet: TDictionary<string, Boolean>);
   begin
-    for var M: TMatch in TRegEx.Matches(TSourceFile.ReadAllText(APath, TEncoding.ANSI), '^\s*[\w.]+ = ([A-Za-z_]\w*)\.[A-Za-z_]', [roMultiLine]) do
+    for var M: TMatch in TRegEx.Matches(TSourceFile.ReadAllText(APath, TSourcePage.Machine), '^\s*[\w.]+ = ([A-Za-z_]\w*)\.[A-Za-z_]', [roMultiLine]) do
       ASet.AddOrSetValue(DFM_MODULE_KEY + LowerCase(M.Groups[1].Value), True);
   end;
 

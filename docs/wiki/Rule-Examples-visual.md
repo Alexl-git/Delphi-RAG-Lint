@@ -3698,7 +3698,7 @@ The Tab key goes from one control to the control above it in the same column, or
 
 The street was added last and got the last TabOrder. The Tab key goes from the name to the city, and then back up to the street.
 
-Default: OFF, hint.
+Default: ON, hint.
 
 **Wrong**
 

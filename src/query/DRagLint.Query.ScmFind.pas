@@ -359,7 +359,7 @@ begin
     Exit;
   end;
   Inc(Report.FilesSearched);
-  if not MayMatch(EnsureUtf8Bytes(Bytes)) then Exit;
+  if not MayMatch(EnsureUtf8Bytes(Bytes, pFile)) then Exit;
   TAstParseCache.Clear;
   var Parsed: TParsedFile:= TAstParseCache.Get(pFile);
   if Parsed.Tree = nil then

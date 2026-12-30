@@ -324,7 +324,7 @@ begin
       if not MatchText(ExtractFileExt(Path), ['.pas', '.dpr', '.dpk', '.inc']) then Continue;
       var Raw: TBytes;
       try
-        Raw:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(Path));
+        Raw:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(Path), Path);
       except  // dl:ok try-except-swallowed@59fd -- an unreadable file names nothing; the finding stands as before
         on Exception do Continue;
       end;

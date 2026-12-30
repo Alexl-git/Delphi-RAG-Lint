@@ -5281,7 +5281,7 @@ begin
   end;
   if JoinsAt(LinesOf(STORE_PROJECT, ARow.FileId), ARow.DstLine) then Exit(False);
   for var LStep: TLintLocation in AHit.Path do
-    if TFile.Exists(LStep.FilePath) and JoinsAt(TSourceFile.ReadAllLines(LStep.FilePath, TEncoding.ANSI), LStep.Line) then Exit(False);
+    if TFile.Exists(LStep.FilePath) and JoinsAt(TSourceFile.ReadAllLines(LStep.FilePath, TSourcePage.Machine), LStep.Line) then Exit(False);
   { SQL.Add(Head); SQL.Add(Edit.Text): the statement is joined line by line, so only the one write of a routine is whole }
   Result:= True;
   if MatchText(SinkName(ARow), ['Add', 'Append', 'Insert', 'AddStrings']) and (X.ImplStartLine > 0) then

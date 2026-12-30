@@ -32,6 +32,7 @@ uses
   PipeMod.ConfFixture.Paradox in 'fixtures\paradox\PipeMod.ConfFixture.Paradox.pas',
   PipeMod.XlsxFixture in 'PipeMod.XlsxFixture.pas',
   PipeMod.ConfFixture.Excel in 'PipeMod.ConfFixture.Excel.pas',
+  DRagLint.Core.SourcePages in '..\..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas';
 

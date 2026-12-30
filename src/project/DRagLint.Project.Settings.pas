@@ -27,6 +27,12 @@ const
   /// <summary>The prefix of the warning for unreadable settings (then the ESettingsError text); the CLI prints it on
   /// stderr, the LSP sends it as a window/showMessage warning (2.4 IDESETTINGS24).</summary>
   SETTINGS_IGNORED_PREFIX = 'drag-lint: settings ignored: ';
+  /// <summary>The key with the code page of a project's ANSI files.</summary>
+  CODE_PAGE_KEY = 'source.codePage';
+  /// <summary>The key with the files that have another page: mask -> number.</summary>
+  CODE_PAGE_FILES_KEY = 'source.codePageFiles';
+  /// <summary>The word for the ANSI page of this PC.</summary>
+  CODE_PAGE_SYSTEM = 'system';
 
 type
   /// <summary>Raised for every user-facing refusal: unknown key, bad value, key not
@@ -614,7 +620,7 @@ const
   BDE_POLICY_KEY = 'fieldrepo.bde';
   BDE_POLICY_VALUES: array[0..2] of string = ('full', 'readonly', 'none');
 
-  SETTING_CATALOG: array[0..11] of TSettingDef = (
+  SETTING_CATALOG: array[0..13] of TSettingDef = (
     (Key: 'ownRoots'; Description: 'Folders whose files count as this project''s own code (project folder when unset)';
      Flag: ''; DefaultJson: '[]'; Kind: skPathList; LocalAllowed: False; Settable: True),
     (Key: 'excludeRoots'; Description: 'Folders inside the project that are vendored code, not linted as your own';
@@ -637,6 +643,10 @@ const
      Flag: ''; DefaultJson: 'true'; Kind: skBool; LocalAllowed: True; Settable: True),
     (Key: BDE_POLICY_KEY; Description: 'repo write-dfm on BDE datasets: full, readonly or none (no BDE in this project)';
      Flag: ''; DefaultJson: '"full"'; Kind: skString; LocalAllowed: False; Settable: True),
+    (Key: CODE_PAGE_KEY; Description: 'Code page of the ANSI source files: a number such as 1251, or system (the page of this PC)';
+     Flag: '--codepage'; DefaultJson: '""'; Kind: skString; LocalAllowed: False; Settable: True),
+    (Key: CODE_PAGE_FILES_KEY; Description: 'Files with a code page of their own: {"old\\*.pas": 866}; edit the file by hand';
+     Flag: ''; DefaultJson: '{}'; Kind: skObject; LocalAllowed: False; Settable: False),
     { v162 LOOKUP-RES: read by DRagLint.FieldRepo.LookupTier (keys tier, local.component, local.module, layer.impl,
       layer.tables, layer.tables_exclude, safe_members, unsafe_members, load_commands, loaders) }
     (Key: 'fieldrepo.lookup'; Description: 'Lookup sources: {"tier": 1|2|3, "local", "layer", "loaders", ...}; edit the file by hand';
@@ -1009,6 +1019,8 @@ begin
         CheckPlainText(pDef.Key, pText);
         if (pDef.Key = BDE_POLICY_KEY) and not MatchText(pText, BDE_POLICY_VALUES) then
           raise ESettingsError.CreateFmt('%s: expected full, readonly or none, got ''%s''', [pDef.Key, pText]);
+        if (pDef.Key = CODE_PAGE_KEY) and not SameText(pText, CODE_PAGE_SYSTEM) and not TSourcePage.IsAccepted(StrToIntDef(pText, 0)) then
+          raise ESettingsError.CreateFmt('%s: expected the number of a code page such as 1251, or %s, got ''%s''', [pDef.Key, CODE_PAGE_SYSTEM, pText]);
         Exit(TJSONString.Create(pText));
       end;
     skPathList: Result:= ParsePathList(pDef.Key, pText);

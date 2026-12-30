@@ -76,6 +76,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
   , System.Classes
@@ -718,7 +719,7 @@ var
       NextIndent:= LeadingIndent(PF.RawSrc, Integer(Nxt.StartByte), NKind);
       if (Indent < 0) or (NextIndent < 0) then Continue;
       { 2.8 PREC28-B: a block below an IFDEF line is often indented by one level more }
-      var Between: string:= TEncoding.ANSI.GetString(PF.RawSrc, Integer(Stmt.EndByte), Integer(Nxt.StartByte) - Integer(Stmt.EndByte));
+      var Between: string:= TSourcePage.ByteText(PF.RawSrc, Integer(Stmt.EndByte), Integer(Nxt.StartByte) - Integer(Stmt.EndByte));
       if Between.Contains('{$') then Continue;
       if OldHead.IsMatch(Between) then Continue;
       if IndentDeeper(Indent, IKind, NextIndent, NKind) then

@@ -100,6 +100,7 @@ Build and maintain the per-project and library indexes.
 | [Resolver fixes in 1.52](library-first-resolve) | `index` |  |
 | [schema](schema) | `schema` |  |
 | [Show Resolved DBs (debug)](Show-Resolved-DBs-debug) | drag-lint > Index & Maintenance > Show Resolved DBs (debug)...; `resolve-dbs` |  |
+| [Source files in another code page](source-code-page) | `index`; `info` |  |
 | [Stable symbol ids on an incremental index](symbol-id-reuse) | `index` |  |
 | [verify-index](verify-index) | `verify-index` | internal |
 
@@ -160,7 +161,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**883 rules. 168 have an auto-fix. 449 are on by default.** 721 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
+**883 rules. 168 have an auto-fix. 430 are on by default.** 721 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -717,6 +718,7 @@ Which units a unit needs, where they go in uses, and the cycles they make
 | Feature | Surfaces | Status |
 |---|---|---|
 | [Auto uses on save (VS Code)](vscode-extension) | `lsp textDocument/codeAction` |  |
+| [Files that no project uses](unused-files) | `reconcile-project` |  |
 | [Missing unit in uses (unit-missing-from-uses)](unit-missing-from-uses) | `lint`; `lsp textDocument/codeAction` |  |
 
 ## Documentation and guides

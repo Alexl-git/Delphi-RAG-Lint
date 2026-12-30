@@ -37,7 +37,7 @@ like worse code.
 | file | content |
 |---|---|
 | `bundle.json` | project, revision, branch, commit time, engine version, digests of the rule set and the configuration |
-| `findings.jsonl` | one finding per line: rule, severity, relative path, line, message, fingerprint, state (`open`, `ok-marker`) |
+| `findings.jsonl` | one finding per line: rule, severity, relative path, line, message, fingerprint, state (`open`, `ok-marker`). The circles of units (`circular-uses`) are always among them, although the rule is off by default: [pr-report](pr-report) compares them |
 | `metrics.jsonl` | the line `metrics --save` writes, with relative paths |
 | `coverage.json` | line and routine totals, when [import-coverage](import-coverage) ran after the last index run |
 

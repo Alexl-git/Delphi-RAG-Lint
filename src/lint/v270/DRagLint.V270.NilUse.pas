@@ -350,7 +350,7 @@ begin
   var LPath: string:= AClass.Store.GetFilePath(LFile);
   var LBytes: TBytes;
   if not TFile.Exists(LPath) or not TryReadSourceBytes(LPath, LBytes) then Exit(True);
-  var LLines: TArray<string>:= TEncoding.ANSI.GetString(LBytes).Split([#10]);
+  var LLines: TArray<string>:= TSourcePage.ByteText(LBytes).Split([#10]);
   var LBody: string:= string.Join(#10, Copy(LLines, AMethod.ImplStartLine - 1, AMethod.ImplEndLine - AMethod.ImplStartLine + 1)) + #10;
   Result:= TRegEx.IsMatch(LBody, RE_SELF_TEST);
 end;

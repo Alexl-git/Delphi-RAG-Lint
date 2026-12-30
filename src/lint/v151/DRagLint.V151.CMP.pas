@@ -303,7 +303,7 @@ type
     procedure CheckDefaultMismatch;
     procedure CheckDefaultOfProp(const AClass: TCmpClass; const AProp: TCmpProp);
     procedure CheckPaletteIcon;
-    function ResourceNames(out AAnyFile: Boolean): TArray<string>;
+    function ResourceNames(out AAnyFile, AUnread: Boolean): TArray<string>;
     procedure CheckSetterInvalidate;
     procedure CheckPaintRoutines;
     function HasFixedLiteral(const N: TTSNode): Boolean;
@@ -799,7 +799,7 @@ begin
   if not StartsStr(KEY_NAME, ADefault) then Exit(False);
   var Default_: string:= Copy(ADefault, Length(KEY_NAME) + 1);
   var Value   : string:= Copy(AValue, Length(KEY_NAME) + 1);
-  if FText = '' then FText:= TEncoding.ANSI.GetString(FSrc);
+  if FText = '' then FText:= TSourcePage.ByteText(FSrc);
   Result:= (Resolved(Default_) = Resolved(Value))
     or TRegEx.IsMatch(FText, '\bfunction\s+(\w+\.)?' + Value + '\b', [roIgnoreCase])
     or TRegEx.IsMatch(Txt(ACtor.ChildByField('header')), '\b' + Value + '\b\s*[,:]', [roIgnoreCase]);
@@ -883,7 +883,10 @@ end;
 
 { ------------------------------------------------------- component-palette-icon }
 
-function TCmpRun.ResourceNames(out AAnyFile: Boolean): TArray<string>;
+{ AUnread: the unit names a resource file that is not there to be read (sources without their binary files, a file another step writes). }
+function TCmpRun.ResourceNames(out AAnyFile, AUnread: Boolean): TArray<string>;
+const
+  FORM_FILES: array[0..4] of string = ('.dfm', '.fmx', '.xfm', '.lfm', '.nfm');
 var
   Files: TList<string>;
 
@@ -905,11 +908,14 @@ var
 begin
   Result:= nil;
   AAnyFile:= False;
+  AUnread := False;
   var Dir: string:= ExtractFilePath(TPath.GetFullPath(FCtx.Path));
   var Base: string:= ChangeFileExt(ExtractFileName(FCtx.Path), '');
   Files:= TList<string>.Create;
   try
     AddDirectives(TEncoding.UTF8.GetString(FRaw), Dir, Base, False);
+    for var F: string in Files do
+      if not MatchText(ExtractFileExt(F), FORM_FILES) and not TFile.Exists(F) and not TFile.Exists(ChangeFileExt(F, '.rc')) then AUnread:= True;
     Files.Add(TPath.Combine(Dir, Base + '.dcr'));
     try
       for var Dpk: string in TDirectory.GetFiles(Dir, '*.dpk') do
@@ -932,7 +938,7 @@ end;
 
 procedure TCmpRun.CheckPaletteIcon;
 var
-  AnyFile, Loaded: Boolean;
+  AnyFile, Loaded, Unread: Boolean;
   Names: TArray<string>;
 begin
   Loaded:= False;
@@ -950,7 +956,8 @@ begin
       if (Length(Args) < 2) or (Args[1].NodeType <> 'exprBrackets') then Continue;
       if not Loaded then
       begin
-        Names:= ResourceNames(AnyFile);
+        Names:= ResourceNames(AnyFile, Unread);
+        if Unread then Exit; { 2.13: the icon may be in the file that is not here }
         Loaded:= True;
       end;
       for var X: TTSNode in Items(Args[1]) do
@@ -1583,7 +1590,7 @@ begin
   ADecls.Add(V151Rule(CMP_DEFAULT_MISMATCH_RULE, 'bug-patterns', SEV_WARNING,
     'Property default value differs from the value the constructor sets -- forms that kept the default load the wrong value'));
   ADecls.Add(V151Rule(CMP_PALETTE_ICON_RULE, 'other', SEV_HINT,
-    'Registered component has no palette bitmap in the .dcr / .res the unit includes', True));
+    'Registered component has no palette bitmap in the .dcr / .res the unit includes', False)); { OFF since 2.13 }
   ADecls.Add(V151Rule(CMP_SETTER_INVALIDATE_RULE, 'bug-patterns', SEV_HINT,
     'Property setter changes a field Paint reads but never calls Invalidate -- the control shows the old value', False));
   ADecls.Add(V151Rule(CMP_FIXED_PIXELS_RULE, 'platform', SEV_HINT,

@@ -145,7 +145,7 @@ begin
     if not SameText(Other, pFormFile) and TFile.Exists(Other) then
     begin
       { also in a binary form file a name stands as plain text }
-      var Text:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(Other));
+      var Text:= TSourceFile.DecodeText(TSourceFile.ReadAllBytes(Other), Other);
       if ContainsText(Text, '.' + pName) and Link.IsMatch(Text) then
         Exit(Format('%s names it', [Other]));
     end;

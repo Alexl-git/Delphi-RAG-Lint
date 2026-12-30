@@ -2037,7 +2037,6 @@ uses
   System.Generics.Defaults,
   System.IOUtils,
   System.Classes,
-  System.Hash,
   System.DateUtils,
   System.RegularExpressions, DRagLint.Core.NameRegEx;
 
@@ -2630,9 +2629,9 @@ begin
 end;
 
 { Lane L1: ReadUnitText for bytes already read (a caller that first checks for a binary .dfm). }
-function DecodeUnitBytes(const ABytes: TBytes): string;
+function DecodeUnitBytes(const ABytes: TBytes; const APath: string): string;
 begin
-  TTextFileFormat.Decode(ABytes, Result);
+  TTextFileFormat.Decode(ABytes, Result, APath);
 end;
 // owner ruling 2026-10-11 (b): the property paths the .dfm at ADfmPath streams
 // directly on every object whose class is AClassName (bare, case-insensitive):
@@ -3175,7 +3174,7 @@ function IsBinaryDfmBytes(const ABytes: TBytes): Boolean;
 begin
   Result:= ((Length(ABytes) > 0) and (ABytes[0] = RES_HEADER_FIRST_BYTE)) or
            ((Length(ABytes) >= Length(BINARY_DFM_SIGNATURE)) and
-            (TEncoding.ANSI.GetString(ABytes, 0, Length(BINARY_DFM_SIGNATURE)) = BINARY_DFM_SIGNATURE));
+            (TSourcePage.ByteText(ABytes, 0, Length(BINARY_DFM_SIGNATURE)) = BINARY_DFM_SIGNATURE));
 end;
 
 // True when AText, past leading whitespace and a UTF-8 BOM, opens with a
@@ -3289,7 +3288,7 @@ var
       AWhy:= 'is binary (TPF0)';
       Exit(False);
     end;
-    AText:= DecodeUnitBytes(Bytes);
+    AText:= DecodeUnitBytes(Bytes, APath);
     if not StartsWithBlockHeader(AText) then
     begin
       AText:= '';
@@ -3572,7 +3571,7 @@ var
     if TFile.Exists(APath) then
     try
       Bytes:= TSourceFile.ReadAllBytes(APath);
-      if not IsBinaryDfmBytes(Bytes) then Result:= DecodeUnitBytes(Bytes);
+      if not IsBinaryDfmBytes(Bytes) then Result:= DecodeUnitBytes(Bytes, APath);
     except
       on EInOutError do Result:= '';
       on EFileStreamError do Result:= '';
@@ -3951,7 +3950,7 @@ var
     try
       Bytes:= TSourceFile.ReadAllBytes(ADfm);
       if not IsBinaryDfmBytes(Bytes) then
-        Result:= ScanInheritedConvertInstances(DecodeUnitBytes(Bytes), ARules);
+        Result:= ScanInheritedConvertInstances(DecodeUnitBytes(Bytes, ADfm), ARules);
     except
       on EInOutError do Result:= nil;     { unreadable: it cannot be listed }
       on EFileStreamError do Result:= nil;
@@ -4445,7 +4444,7 @@ var
   MtimeUnix: Int64;
 begin
   RawBytes := TSourceFile.ReadAllBytes(APath);
-  Sha      := THashSHA2.GetHashString(TEncoding.ANSI.GetString(RawBytes));
+  Sha      := TSourcePage.Stamp(RawBytes);
   MtimeUnix:= FileMTimeUnix(APath);
   Result   := AStore.FileIsUpToDate(APath, MtimeUnix, Sha);
 end;
