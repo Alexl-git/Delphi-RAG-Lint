@@ -68,6 +68,7 @@ uses
   System.Generics.Collections,
   System.Math,
   System.RegularExpressions,
+  DRagLint.Core.NameRegEx,
   System.StrUtils,
   DRagLint.Index.Freshness,
   DRagLint.V270.Support,

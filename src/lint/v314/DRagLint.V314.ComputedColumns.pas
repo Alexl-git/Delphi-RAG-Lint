@@ -28,6 +28,7 @@ implementation
 uses
   System.SysUtils
   , System.RegularExpressions
+  , DRagLint.Core.NameRegEx
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V154.SCHEMA.Support
   , DRagLint.V314.SqlLiterals

@@ -35,6 +35,7 @@ uses
   , System.StrUtils
   , System.Math
   , System.RegularExpressions
+  , DRagLint.Core.NameRegEx
   , FireDAC.Comp.Client
   , DRagLint.Storage.SQLite
   , DRagLint.V154.SCHEMA.Support
