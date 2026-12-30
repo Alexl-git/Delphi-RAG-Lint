@@ -1889,6 +1889,8 @@ uses
   DLT.V314renunit.Lab in 'areas\v314renunit\DLT.V314renunit.Lab.pas',
   DLT.V314renunit.Plan in 'areas\v314renunit\DLT.V314renunit.Plan.pas',
   DLT.V314renunit.Write in 'areas\v314renunit\DLT.V314renunit.Write.pas',
+  DLT.Area.V314class in 'areas\v314class\DLT.Area.V314class.pas',
+  DLT.V314class.Fields in 'areas\v314class\DLT.V314class.Fields.pas',
   DLT.Area.V314captions in 'areas\v314captions\DLT.Area.V314captions.pas',
   DLT.V314captions.Sources in 'areas\v314captions\DLT.V314captions.Sources.pas',
   DLT.Area.V314like in 'areas\v314like\DLT.Area.V314like.pas',
