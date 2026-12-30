@@ -63,6 +63,8 @@ type
     procedure Refusals(const pControl, pReason, pSentence: string);
     /// <summary>Code that gives the frame a plain number, larger than the one of the form file, does not stop the repair in it.</summary>
     [Test] procedure CodeMakesTheFrameLarger;
+    /// <summary>A label that sizes itself is looked at where its AnchorX puts it, not where Left of the file says.</summary>
+    [Test] procedure PlaceComesFromTheAnchor;
     /// <summary>The preview writes nothing, --apply writes exactly the numbers of the preview, a second run finds nothing more to do, and --undo gives back every byte.</summary>
     [Test] procedure WrittenAsShownAndTakenBack;
   end;
@@ -222,6 +224,12 @@ procedure TDLTV314RealignTest.CodeMakesTheFrameLarger;
 begin
   Assert.AreEqual('||free-room', FindingOf(FPlan, 'HitLarge'));
   Assert.AreEqual('HitLarge.AnchorX HitLarge.Width', ChangedOf(FPlan, ['HitLarge', 'EdSideLarge', 'SideLarge', 'InSideLarge']));
+end;
+
+procedure TDLTV314RealignTest.PlaceComesFromTheAnchor;
+begin
+  Assert.AreNotEqual('', FindingOf(FPlan, 'HitStale'), 'its AnchorX puts it under EdStale');
+  Assert.AreEqual('', FindingOf(FPlan, 'GoodStale'), 'its AnchorX keeps it away from EdGood, its Left would not');
 end;
 
 { ---------- writing ---------- }
