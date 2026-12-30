@@ -397,7 +397,7 @@ begin
   begin
     var LName: Integer:= LPart.First;
     if IsMark(ATokens, LName + 1, '.') then Inc(LName, 2);
-    if not (IsName(ATokens, LName) and IsMark(ATokens, LName + 1, EQUALS)) or (LName + 2 > LPart.Last) then Exit(nil);
+    if not IsName(ATokens, LName) or not IsMark(ATokens, LName + 1, EQUALS) or (LName + 2 > LPart.Last) then Exit(nil);
     var LWrite: TSqlWrite:= Default(TSqlWrite);
     LWrite.Column:= ATokens[LName].Text.ToUpper;
     LWrite.Value:= LiteralAt(ATokens, SpanOf(LName + 2, LPart.Last));

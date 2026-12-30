@@ -65,7 +65,8 @@ begin
   for var LWrite: TColumnWrite in AWrites do
   begin
     if not IsStored(LWrite) or Excepted(AFacts, RULE_COMPUTED, LWrite.Dataset, LWrite.Fact.Table, LWrite.Fact.Column) then Continue;
-    if (LWrite.Way = cwField) and (IsMadeWritable(ACtx, LWrite) or not LWrite.IsSure) then Continue;
+    if (LWrite.Way = cwField) and IsMadeWritable(ACtx, LWrite) then Continue;
+    if not LWrite.IsSure then Continue;
     AOut.Add(FindingAt(RULE_COMPUTED, Format('%s is a computed column, %s (field repository): no value can be stored in it',
       [LWrite.Name, ShownExpression(LWrite.Fact.ComputedSource)]), LWrite.Path, LWrite.Line, LWrite.Col, LWrite.EndCol));
   end;
