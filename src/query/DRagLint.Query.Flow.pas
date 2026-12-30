@@ -223,8 +223,9 @@ begin
     end);
   for var LRoutine: TPathRoutine in FPaths.Routines do
   begin
-    if not FNames.TryGetValue(LowerCase(LRoutine.ShortName), LCount) then LCount:= 0;
-    FNames.AddOrSetValue(LowerCase(LRoutine.ShortName), LCount + 1);
+    var LName: string:= LowerCase(BareNameOf(LRoutine));
+    if not FNames.TryGetValue(LName, LCount) then LCount:= 0;
+    FNames.AddOrSetValue(LName, LCount + 1);
   end;
 end;
 
@@ -393,7 +394,8 @@ begin
       AddTarget(LLink, LMember.Id, True, ALinks);
       Exit;
     end;
-    if not LType.Known then
+    { TParts.Create: the class is there to read, only its source is not }
+    if not LType.Known and not IsTypeName(LCall.Receiver.Substring(LCall.Receiver.LastIndexOf('.') + 1)) then
     begin
       LLink.Confidence:= fcUnknown;
       LLink.Target:= LCall.Shown;

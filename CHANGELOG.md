@@ -5,6 +5,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.14.0 -- unreleased
 
+### Search and answers
+- **`flow` says when a call goes to an object of unknown class** and how many routines of the project have the name. This line was missing for methods.
+
 ### Rules
 - `font-too-small-to-read`, `font-not-on-this-pc` and the font report: inside `with FActiveFont do`, `FFont.Size := 7` belongs to the object itself, and `with Label1 do with Font do Size := 7` to Label1.
 
