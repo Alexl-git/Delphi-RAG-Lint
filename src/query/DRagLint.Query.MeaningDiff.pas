@@ -95,6 +95,7 @@ uses
   System.Generics.Defaults,
   FireDAC.Comp.Client,
   FireDAC.Stan.Param,
+  DRagLint.Sql.WideBind,
   DRagLint.Storage.FileMembership;
 
 const
@@ -361,7 +362,7 @@ begin
     var Parameters: string:= if Query.Eof then '''''' else 'COALESCE(generic_params, '''')';
     Query.Close;
     Query.SQL.Text:= 'SELECT kind, COALESCE(section, ''''), ' + Parameters + ' FROM symbols WHERE qualified_name = :q COLLATE NOCASE';
-    Query.ParamByName('q').AsString:= pQName;
+    BindText(Query.ParamByName('q'), pQName);
     Query.Open;
     Result.IsGeneric:= True;
     Result.IsHidden := True;
@@ -382,7 +383,7 @@ function TSide.HasTable(const pName: string): Boolean;
 begin
   var Query: TFDQuery:= NewQuery('SELECT 1 FROM sqlite_master WHERE type = ''table'' AND name = :n');
   try
-    Query.ParamByName('n').AsString:= pName;
+    BindText(Query.ParamByName('n'), pName);
     Query.Open;
     Result:= not Query.Eof;
   finally
@@ -420,7 +421,7 @@ function TSide.Meta(const pKey: string): string;
 begin
   var Query: TFDQuery:= NewQuery('SELECT value FROM schema_meta WHERE key = :k');
   try
-    Query.ParamByName('k').AsString:= pKey;
+    BindText(Query.ParamByName('k'), pKey);
     Query.Open;
     Result:= if Query.Eof then '' else Query.Fields[0].AsString;
   finally
@@ -507,7 +508,7 @@ begin
   if FKnown.TryGetValue(Key, Result) then Exit;
   var Found: TArray<string>:= [];
   FFind.Close;
-  FFind.ParamByName('q').AsString:= pQName;
+  BindText(FFind.ParamByName('q'), pQName);
   FFind.Open;
   while not FFind.Eof do
   begin
@@ -527,8 +528,8 @@ end;
 function TSide.HasKind(const pQName, pKind: string): Boolean;
 begin
   FKinds.Close;
-  FKinds.ParamByName('q').AsString:= pQName;
-  FKinds.ParamByName('k').AsString:= pKind;
+  BindText(FKinds.ParamByName('q'), pQName);
+  BindText(FKinds.ParamByName('k'), pKind);
   FKinds.Open;
   Result:= not FKinds.Eof;
 end;
@@ -547,7 +548,7 @@ begin
     if MatchText(Current, Seen) then Continue;
     Seen:= Seen + [Current];
     FAncestors.Close;
-    ClassParam.AsString:= Current;
+    BindText(ClassParam, Current);
     FAncestors.Open;
     while not FAncestors.Eof do
     begin
@@ -608,7 +609,7 @@ begin
     try
       Query.Connection:= Conn;
       Query.SQL.Text:= 'SELECT COALESCE(signature, '''') FROM symbols WHERE qualified_name = :q AND kind IN (''type'', ''const'') ORDER BY id LIMIT 1';
-      Query.ParamByName('q').AsString:= pQName;
+      BindText(Query.ParamByName('q'), pQName);
       Query.Open;
       if not Query.Eof then Result:= Query.Fields[0].AsString.TrimLeft([' ', '=']).Trim;
     finally

@@ -209,6 +209,7 @@ uses
   , DRagLint.Core.Encoding
   , DRagLint.Core.NameRegEx
   , DRagLint.Core.DelphiName
+  , DRagLint.Sql.WideBind
   , DRagLint.Analysis.Purity
   , DRagLint.Storage.SQLite
   ;
@@ -362,7 +363,7 @@ begin
     LQuery.Connection:= TSQLiteSymbolStore(FStore).GetConnection;
     LQuery.SQL.Text:= SQL_NAME;
     LQuery.ParamByName('id').AsLargeInt:= ARoutine.Id;
-    LQuery.ParamByName('name').AsString:= AName;
+    BindText(LQuery.ParamByName('name'), AName);
     LQuery.Open;
     Result:= not LQuery.Eof;
     if Result then AKind:= FStore.GetSymbolById(LQuery.Fields[0].AsLargeInt).Kind;
