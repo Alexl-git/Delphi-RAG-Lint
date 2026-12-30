@@ -32,6 +32,11 @@ type
     [Test] procedure L1_CaptionInAnotherCase;
     /// <summary>Another caption for a stored one is reported as a conflict and not stored.</summary>
     [Test] procedure L2_CaptionConflict;
+    /// <summary>A calculated TCurrencyField, TBCDField, TFMTBCDField, TSingleField, TExtendedField and TFloatField comes back in its
+    /// class.</summary>
+    [Test] procedure K1_NumberClassesComeBack;
+    /// <summary>A repository row of an older version (AsFloat, double) still gives a TFloatField.</summary>
+    [Test] procedure K2_OlderRowStaysFloat;
   end;
 
 implementation
@@ -140,6 +145,69 @@ begin
   Assert.Contains(VR.Both, 'ORDERS.QTY DISPLAY_LABEL: repository caption kept');
   Assert.Contains(VR.Both, 'says Qty');
   Assert.AreEqual(VOld, Cell('QTY', 'DISPLAY_LABEL'));
+end;
+
+{ Forms with one dataset of six calculated fields, in every number class; the target has none of them. }
+procedure MakeClassForms(const pDir: string);
+const
+  CLASSES: array[0..5] of string = ('TCurrencyField', 'TBCDField', 'TFMTBCDField', 'TSingleField', 'TExtendedField', 'TFloatField');
+  UNIT_TEXT = 'unit %0:s;'#13#10'interface'#13#10'uses'#13#10'  System.Classes, Data.DB, Data.FMTBcd, FireDAC.Comp.Client;'#13#10'type'#13#10
+    + '  Tdm%0:s = class(TDataModule)'#13#10'    q: TFDQuery;'#13#10'%1:s  end;'#13#10'implementation'#13#10'{$R *.dfm}'#13#10'end.'#13#10;
+  FORM_TEXT = 'object dm%0:s: Tdm%0:s'#13#10'  Height = 150'#13#10'  Width = 215'#13#10'  object q: TFDQuery'#13#10
+    + '    UpdateOptions.UpdateTableName = ''ORDERS'''#13#10'    SQL.Strings = ('#13#10'      ''SELECT ORDER_ID FROM ORDERS'')'#13#10
+    + '    object qORDER_ID: TIntegerField'#13#10'      FieldName = ''ORDER_ID'''#13#10'    end'#13#10'%1:s  end'#13#10'end'#13#10;
+var
+  VI: Integer;
+  VFields, VObjects: string;
+begin
+  VFields := '    qORDER_ID: TIntegerField;' + NL;
+  VObjects := '';
+  TFile.WriteAllText(TPath.Combine(pDir, 'uTo.pas'), Format(UNIT_TEXT, ['uTo', VFields]), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(pDir, 'uTo.dfm'), Format(FORM_TEXT, ['uTo', VObjects]), TEncoding.ASCII);
+  for VI := 0 to High(CLASSES) do
+  begin
+    VFields := VFields + Format('    qN%d: %s;', [VI, CLASSES[VI]]) + NL;
+    VObjects := VObjects + Format('    object qN%d: %s'#13#10'      FieldKind = fkCalculated'#13#10'      FieldName = ''N%0:d'''#13#10'      Calculated = True'#13#10
+      + '    end'#13#10, [VI, CLASSES[VI]]);
+  end;
+  TFile.WriteAllText(TPath.Combine(pDir, 'uFrom.pas'), Format(UNIT_TEXT, ['uFrom', VFields]), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(pDir, 'uFrom.dfm'), Format(FORM_TEXT, ['uFrom', VObjects]), TEncoding.ASCII);
+end;
+
+procedure TDLV3131FlowTest.K1_NumberClassesComeBack;
+var
+  VR: TDLRunResult;
+  VText: string;
+begin
+  MakeClassForms(FDir);
+  Start('orders.sql', 'uFrom.dfm');
+  VR := Repo_(['write-dfm', '--dfm', 'uTo.dfm', '--dataset', 'q', '--names', 'ORDER_ID,N0,N1,N2,N3,N4,N5', '--direction', WRITE_ON, '--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  VText := TextOf('uTo.dfm');
+  Assert.Contains(VText, 'object qN0: TCurrencyField');
+  Assert.Contains(VText, 'object qN1: TBCDField');
+  Assert.Contains(VText, 'object qN2: TFMTBCDField');
+  Assert.Contains(VText, 'object qN3: TSingleField');
+  Assert.Contains(VText, 'object qN4: TExtendedField');
+  Assert.Contains(VText, 'object qN5: TFloatField');
+  Assert.Contains(TextOf('uTo.pas'), 'qN0: TCurrencyField;');
+end;
+
+procedure TDLV3131FlowTest.K2_OlderRowStaysFloat;
+var
+  VR: TDLRunResult;
+  VConn: TFDConnection;
+begin
+  MakeClassForms(FDir);
+  Start('orders.sql', 'uFrom.dfm');
+  VConn := OpenRepository(FRepo, False);
+  try
+    VConn.ExecSQL('UPDATE "DL_FIELDS_INFO" SET "VAR_TYPE" = ''double'' WHERE "FIELD_NAME" = ''N0''');
+  finally
+    VConn.Free;
+  end;
+  VR := Repo_(['write-dfm', '--dfm', 'uTo.dfm', '--dataset', 'q', '--names', 'ORDER_ID,N0', '--direction', WRITE_ON, '--apply']);
+  Assert.Contains(TextOf('uTo.dfm'), 'object qN0: TFloatField', VR.Both);
 end;
 
 initialization

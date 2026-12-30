@@ -682,6 +682,8 @@ begin
     Exit(ClassOfColumn(pFieldType, pSubType, pScale));
   if SameText(pAsType, 'AsString') then
     Exit(if SameText(pVarType, 'TStringList') then CLASS_MEMO else CLASS_STRING);
+  if SameText(pAsType, 'AsFloat') and SameText(pVarType, 'Currency') then
+    Exit('TCurrencyField'); // 2.13.1: a currency kept as a floating-point number; TBCDField is AsCurrency
   Result := '';
   for var i := 0 to High(ACCESSOR_CLASSES) do
     if SameText(ACCESSOR_CLASSES[i][0], pAsType) then
