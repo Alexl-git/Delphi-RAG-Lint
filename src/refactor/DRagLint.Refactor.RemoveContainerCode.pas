@@ -147,7 +147,8 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   System.Math,
-  System.StrUtils;
+  System.StrUtils,
+  DRagLint.Core.NameRegEx;
 
 const
   WORD_SELF = 'self';
@@ -381,7 +382,7 @@ end;
 
 procedure TContainerCode.ReadIncludes(const pText: TCodeText; pDepth: Integer);
 begin
-  for var Hit in TRegEx.Matches(pText.Source.RawOf(1, MaxInt), '(?:\{|\(\*)\$(?:I|INCLUDE)\s+([^}*\r\n]+)', [roIgnoreCase]) do
+  for var Hit in TNameRegEx.Matches(pText.Source.RawOf(1, MaxInt), '(?:\{|\(\*)\$(?:I|INCLUDE)\s+([^}*\r\n]+)', [roIgnoreCase]) do
   begin
     var Name:= Hit.Groups[1].Value.Trim.Trim(['''', '"']);
     var Line:= 1 + pText.Source.RawOf(1, MaxInt).Substring(0, Hit.Index - 1).CountChar(#10);
