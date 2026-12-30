@@ -36,6 +36,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `datamodule-component-unused` no longer reports a component that is named in a constant or a constant array.
 
 ### Refactorings
+- **`change-signature` no longer drops or moves an argument that may do more than give a value:** a property, a call without brackets, or a name the index does not know. It stops and names the file and the line.
 - **Include files and branches that this build leaves out are read as well.** When a name is used there, `rename`, `safe-delete`, `change-signature`, `create-overload`, `extract-method`, `move-member`, `extract-superclass`, `extract-interface --retype-consumer` and the repairs of `lint --fix` change every place, or refuse and name the file and the line. Before, such a use could be left behind.
 - **The check build takes the project's own platform** when you name none (`rename`, `lint --fix`, `unwith`, `cycles --fix` and all others that build before and after a change). Before, it was always Win64, and a project for Win32 alone was refused, also in the dialogs of RAD Studio.
 
