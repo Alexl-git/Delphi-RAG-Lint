@@ -28,6 +28,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
+  , DRagLint.Core.NameRegEx  // TRegEx knows the letters of every alphabet
   , TreeSitter
   , DRagLint.V210.NumFacts
   , DRagLint.V311.CallFacts

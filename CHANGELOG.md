@@ -7,7 +7,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Read this first
 - **The first index run after the update reads every file again.** What the index stores has changed; `index` does it by itself, for a project and for the platform libraries.
-- 888 rules in 23 categories, 433 on by default (2.12.0: 882 rules, 449 on). No rule was removed. Three of the new rules are on; twenty older rules are off now and one is on: see "Fewer wrong findings".
+- 890 rules in 23 categories, 433 on by default (2.12.0: 882 rules, 449 on). No rule was removed. Three of the new rules are on; twenty older rules are off now and one is on: see "Fewer wrong findings".
 
 ### Index and links
 - **A name in the condition of an `{$IF}` or `{$ELSEIF}` is a reference now.** `usages`, the rules for unused symbols and `safe-delete` see it. A constant that only a directive uses is no longer called unused.
@@ -38,7 +38,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `datamodule-component-unused` no longer reports a component that is named in a constant or a constant array.
 - **Three new rules, on by default.** `index-check-admits-count`: `if I > L.Count then Exit` before `L[I]` lets the count itself through. `buffer-length-in-bytes`: `SizeOf` of an array of `Char` given to a routine that counts characters, such as `GetModuleFileName` or `StrPLCopy`. `move-one-element-too-many`: a `Move` that closes the gap of a deleted entry with `Count - I` instead of `Count - I - 1` entries.
 - **Two new rules, off by default.** `character-of-empty-string`: `S[1]` or `S[Length(S)]` when nothing before looks whether the text is empty. `unsigned-loop-wraps-at-zero`: `for I := 0 to Count - 1` with an unsigned counter.
-- 885 rules in 23 categories, 430 on by default (2.12.0: 882 rules, 449 on). No rule was removed. Twenty rules are off now and one is on: see "Fewer wrong findings".
 
 ### Refactorings
 - **`change-signature` no longer drops or moves an argument that may do more than give a value:** a property, a call without brackets, or a name the index does not know. It stops and names the file and the line.

@@ -27,6 +27,7 @@ implementation
 uses
   System.SysUtils
   , System.RegularExpressions
+  , DRagLint.Core.NameRegEx  // TRegEx knows the letters of every alphabet
   , TreeSitter
   , DRagLint.V311.CallFacts
   , DRagLint.V314.GapText

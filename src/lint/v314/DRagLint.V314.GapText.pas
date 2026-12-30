@@ -78,6 +78,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
+  , DRagLint.Core.NameRegEx  // TRegEx knows the letters of every alphabet
   , DRagLint.Diagnostics.ParseCache
   ;
 
