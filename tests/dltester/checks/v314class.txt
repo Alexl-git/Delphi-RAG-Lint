@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV314ClassTest.B1_BdeAsBefore
+TDLV314ClassTest.D1_OlderClassIsNamed
+TDLV314ClassTest.L1_LoopIsNamed
+TDLV314ClassTest.L2_NoLoop
+TDLV314ClassTest.M1_EveryTypeAsMeasured
+TDLV314ClassTest.M2_TheTableHasBothNumericCases
+TDLV314ClassTest.O1_OlderFormIsRepaired
+TDLV314ClassTest.O2_OwnDescendant
+TDLV314ClassTest.S1_StatedClassIsKept
+TDLV314ClassTest.S2_UsualClassIsNotStored
+TDLV314ClassTest.S3_BdeFormSaysNothing
+TDLV314ClassTest.S4_TypeOfTheColumnChanged

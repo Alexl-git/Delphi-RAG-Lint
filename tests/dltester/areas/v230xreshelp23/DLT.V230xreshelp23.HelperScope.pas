@@ -70,6 +70,7 @@ uses
   DLT.CR,
   DLT.Engine,
   DLT.Json,
+  DLT.Companions,
   DLT.Paths,
   DLT.WorkDir,
   DLT.T4ds7.Common;
@@ -144,7 +145,7 @@ begin
     FSetupError:= FSetupError + 'copy-fixture index failed: ' + Copy(R1.StdErr + R2.StdErr + Rp.StdOut + Rp.StdErr, 1, MSG_LEN);
     Exit;
   end;
-  var Rc: Integer:= TT47.SqliteExec(TPath.Combine(ExtractFilePath(TDLEngine.EngineHome), 'sqlite3.dll'), FCopyDb, COPIES_DDL +
+  var Rc: Integer:= TT47.SqliteExec(TDLCompanions.Sqlite64(TDLEngine.EngineHome), FCopyDb, COPIES_DDL +
     '; DELETE FROM project_copies; INSERT INTO project_copies (file_id, library_db, library_fp, symbols, copied_at_unix) ' +
     'SELECT id, ''' + PrivLib.Replace('''', '''''') + ''', '''', ''xrh'', 0 FROM files WHERE lower(path) LIKE ''%\' +
     LowerCase(UNIT_HELP) + '''');

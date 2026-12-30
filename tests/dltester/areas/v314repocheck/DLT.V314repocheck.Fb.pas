@@ -17,7 +17,6 @@ type
     FWork: string;
     FOldFirebird: string;
     FOldLocal: string;
-    procedure CopyClient(const pInstalled: string);
     procedure CopyEngine;
   public
     /// <summary>Makes the folder.</summary>
@@ -62,25 +61,13 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  System.StrUtils,
   Winapi.Windows,
+  DLT.FbScratch,
   DLT.Paths,
   DLT.WorkDir;
 
 const
-  FB_HOMES: array[0..1] of string = ('C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0');  // dl-hyg:ok an installed Firebird 4 the test copies files FROM (read only); nothing is written there  // dl:ok hardcoded-absolute-path@2ea9 -- REVIEWED 2026-12-30 REPOCHECK314: as DLT.T3s8.RepoCliAlter
-  ENGINE_DLL = 'plugins\engine13.dll';
   LIMIT_MS = 300000;
-
-function InstalledHome: string;
-var
-  VHome: string;
-begin
-  Result := '';
-  for VHome in FB_HOMES do
-    if TFile.Exists(TPath.Combine(VHome, ENGINE_DLL)) then
-      Exit(VHome);
-end;
 
 procedure SetOrClear(const pName, pValue: string);
 begin
@@ -89,7 +76,7 @@ end;
 
 class function TScratchFb.Available: Boolean;
 begin
-  Result := InstalledHome <> '';
+  Result := TDLFbScratch.Home <> '';
 end;
 
 constructor TScratchFb.Create(const pTag: string);
@@ -98,7 +85,8 @@ begin
   FHome := TDLWorkDir.New(pTag);
   FOldFirebird := GetEnvironmentVariable('FIREBIRD');
   FOldLocal := GetEnvironmentVariable('LOCALAPPDATA');
-  CopyClient(InstalledHome);
+  FWork := FHome;
+  TDLFbScratch.Embed(FHome);
   CopyEngine;
   TDirectory.CreateDirectory(P('local'));
   SetOrClear('FIREBIRD', FHome);
@@ -113,32 +101,14 @@ begin
   inherited;
 end;
 
-procedure TScratchFb.CopyClient(const pInstalled: string);
-var
-  VName: string;
-begin
-  FWork := FHome;
-  TDirectory.CreateDirectory(TPath.Combine(FHome, 'plugins'));
-  for VName in ['fbclient.dll', 'firebird.msg', 'ib_util.dll', 'plugins.conf', 'isql.exe', ENGINE_DLL] do
-    TFile.Copy(TPath.Combine(pInstalled, VName), TPath.Combine(FHome, VName), True);
-  for VName in ['intl', 'tzdata'] do
-    TDirectory.Copy(TPath.Combine(pInstalled, VName), TPath.Combine(FHome, VName));
-  for VName in TDirectory.GetFiles(pInstalled, '*.*') do
-    if StartsText('icu', ExtractFileName(VName)) or StartsText('msvcp', ExtractFileName(VName)) or
-      StartsText('vcruntime', ExtractFileName(VName)) or StartsText('zlib', ExtractFileName(VName)) then
-      TDLWorkDir.CopyInto(VName, FHome);
-  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FHome, 'firebird.conf'), 'Providers = Engine13'#10'ServerMode = Super'#10'DefaultDbCachePages = 256'#10);
-  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FHome, 'databases.conf'), '');
-end;
-
 { The engine loads the fbclient.dll beside it. }
 procedure TScratchFb.CopyEngine;
 var
   VFile: string;
 begin
   for VFile in TDirectory.GetFiles(ExtractFilePath(TDLPaths.EngineExe), '*.dll') do
-    TFile.Copy(VFile, TPath.Combine(FHome, ExtractFileName(VFile)), True);
-  TFile.Copy(TDLPaths.EngineExe, TPath.Combine(FHome, 'drag-lint.exe'), True);
+    TFile.Copy(VFile, TPath.Combine(TDLFbScratch.EngineDir(FHome), ExtractFileName(VFile)), True);
+  TFile.Copy(TDLPaths.EngineExe, TPath.Combine(TDLFbScratch.EngineDir(FHome), 'drag-lint.exe'), True);
 end;
 
 procedure TScratchFb.NewWork;
@@ -181,7 +151,7 @@ end;
 
 function TScratchFb.Repo(const pArgs: TArray<string>): TDLProcResult;
 begin
-  Result := TDLProcess.Run(TPath.Combine(FHome, 'drag-lint.exe'), TArray<string>.Create('repo') + pArgs, FWork, LIMIT_MS);
+  Result := TDLProcess.Run(TPath.Combine(TDLFbScratch.EngineDir(FHome), 'drag-lint.exe'), TArray<string>.Create('repo') + pArgs, FWork, LIMIT_MS);
 end;
 
 end.

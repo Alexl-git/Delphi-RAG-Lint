@@ -61,6 +61,7 @@ uses
   System.IOUtils,
   System.SysUtils,
   DLT.OwnStation,
+  DLT.Companions,
   DLT.Paths,
   DLT.Temp;
 
@@ -101,7 +102,7 @@ begin
   if pState = 'text' then
     TFile.WriteAllText(Target, 'not a DLL')
   else if pState = 'foreign' then
-    TFile.Copy(TDLPaths.Repo('third_party\dll-win32\' + pDll), Target)
+    TFile.Copy(TPath.Combine(if TDLCompanions.EngineIs32Bit then TDLPaths.ExeDir else TDLPaths.Repo('third_party\dll-win32'), pDll), Target)
   else if pState = 'other' then
     TFile.Copy(TPath.Combine(FDir, 'tree-sitter-dfm.dll'), Target);
 end;

@@ -56,7 +56,7 @@ procedure Usage(const pWhy: string);  // dl:ok noreturn-contract@4923 -- REVIEWE
 begin
   Writeln(ErrOutput, 'PipeModConformance: ' + pWhy);
   Writeln(ErrOutput, 'usage: PipeModConformance --kind fake|csv|paradox|excel (--exe <module exe> | --inproc) [--scratch <dir>] ' +
-    '[--groups G1,G2] [--huge-rows N] [--big-rows N] [--expect-version V] [--results <file>] [--keep]');
+    '[--groups G1,G2] [--huge-rows N] [--big-rows N] [--expect-version V] [--results <file>] [--keep] | --version');
   Halt(EXIT_USAGE);
 end;
 
@@ -101,6 +101,11 @@ begin
       GVersion := Value
     else if ParamStr(i) = '--results' then
       GResults := TPath.GetFullPath(Value)
+    else if ParamStr(i) = '--version' then
+    begin
+      Writeln('PipeModConformance ' + DRAGLINT_VERSION);
+      Halt(EXIT_GREEN);
+    end
     else if ParamStr(i) = '--keep' then
       GKeep := True
     else
