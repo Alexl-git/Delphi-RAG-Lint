@@ -92,12 +92,15 @@ type
     [TestCase('the platform of the project', 'WIN32,')]
     [TestCase('the other one', 'WIN64,inactive-branch Buyer.pas:17')]
     procedure PlatformOfTheProject(const pSymbol, pRefusals: string);
-    /// <summary>A file that the project declares in another code page than this PC is left alone, and the plan says so.</summary>
+    /// <summary>A file is changed in the code page that the project declares; one with a byte that is no letter of it is left alone, and the plan
+    /// says so.</summary>
     /// <param name="pPage">The declared page.</param>
+    /// <param name="pByte">A byte above 127 in a comment of the file.</param>
     /// <param name="pRefusals">The expected refusals.</param>
-    [TestCase('another page', '1251,unreadable Buyer.pas:0')]
-    [TestCase('the page of this PC', '1252,')]
-    procedure DeclaredCodePage(const pPage, pRefusals: string);
+    [TestCase('another page', '1251,228,')]
+    [TestCase('a byte that is none of the page', '932,129,unreadable Buyer.pas:0')]
+    [TestCase('the page of this PC', '1252,228,')]
+    procedure DeclaredCodePage(const pPage: string; pByte: Integer; const pRefusals: string);
     /// <summary>The path of another unit whose name begins like this one is no text that stays behind.</summary>
     [Test] procedure PathOfAnotherUnit_IsNoNote;
     /// <summary>The dialog of the plugin: its command line, the new path, and how it shows a file that moves and the notes.</summary>
@@ -341,10 +344,10 @@ begin
   end;
 end;
 
-procedure TDLV314RenameUnitPlanTest.DeclaredCodePage(const pPage, pRefusals: string);
+procedure TDLV314RenameUnitPlanTest.DeclaredCodePage(const pPage: string; pByte: Integer; const pRefusals: string);
 begin
   FLab.Change('App.dproj', '<DCC_Define>', '<DCC_CodePage>' + pPage + '</DCC_CodePage><DCC_Define>');
-  FLab.Change('Buyer.pas', 'Shop.Orders.Total in a comment', #$00E4#$00F6);
+  FLab.Change('Buyer.pas', 'Shop.Orders.Total in a comment', TEncoding.ANSI.GetString([Byte(pByte)]) + ' ');
   var Plan:= FLab.Plan(NEW_UNIT);
   try
     Assert.AreEqual(pRefusals, FLab.Refusals(Plan).Trim);

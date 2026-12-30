@@ -59,7 +59,7 @@ It names the reason with file and line and writes nothing (exit code 2).
 | `inactive-branch` | a place is in a branch of `{$IFDEF}` that none of the projects compiles, so no build could prove it |
 | `in-directive` | a conditional asks for a name of the unit (`{$IF Declared(Shop.Orders.Total)}`) |
 | `name-in-string` | a text is the full name of a type of the unit; a lookup by that name would find nothing afterwards |
-| `read-only`, `unreadable` | a file cannot be written, or not without losing a character, or a project declares another code page for it than the one of this PC |
+| `read-only`, `unreadable` | a file cannot be written, or not without losing a character; a file is written in the [code page the project declares](source-code-page.md) |
 | `owner-library`, `owner-unknown`, `owner-unverified` | it is not certain which projects own the file |
 
 If the build after the change fails, every file gets its old name and content back (`compile-error`, exit code 1).
