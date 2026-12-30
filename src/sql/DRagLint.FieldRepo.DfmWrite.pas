@@ -667,6 +667,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const pBytes: TBytes; const pFileName: string; const pPath: string = '');
+    /// <summary>New text in the notation of this form, to be joined with text the form has already.</summary>
+    /// <param name="pText">New text in ASCII, its letters as numbers of characters.</param>
+    /// <returns>The text for SetProp with pByteText.</returns>
+    /// <exception cref="EDfmWriteRefusal">code-page: the page of an old form does not have a letter of it.</exception>
+    function NewText(const pText: string): string;
     /// <summary>Finds a component.</summary>
     /// <param name="pName">Component name (case-insensitive).</param>
     /// <param name="pParentName">Name of the enclosing object, '' = any.</param>
@@ -2016,7 +2021,7 @@ end;
 
 { TDfmDocument }
 
-{ A number above 255 has no meaning for the ANSI strings of an old form: it is written as the bytes of the page. }
+{ The number of a character has no meaning for the ANSI strings of an old form: it is written as the bytes of the page. }
 function TDfmDocument.InNotation(const pText: string): string;
 begin
   if not FHasByteCodes then
@@ -2024,8 +2029,13 @@ begin
   var VMissing: Integer;
   Result := CharactersToCodes(pText, FPage, VMissing);
   if VMissing <> 0 then
-    Refuse('code-page', Format('the form is in code page %d, which does not have the character U+%.4x, and Delphi 2007 and older can hold no other letters',
-      [FPage.CodePage, VMissing]));
+    Refuse('code-page', Format('the form is in code page %d, which does not have the character U+%.4x or has another letter under that number, ' +
+      'and Delphi 2007 and older can hold no other letters', [FPage.CodePage, VMissing]));
+end;
+
+function TDfmDocument.NewText(const pText: string): string;
+begin
+  Result := InNotation(pText);
 end;
 
 constructor TDfmDocument.Create(const pBytes: TBytes; const pFileName: string; const pPath: string);

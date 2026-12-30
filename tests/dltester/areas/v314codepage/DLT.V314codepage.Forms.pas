@@ -39,6 +39,9 @@ type
     [Test] procedure TextForm_ALetterThatIsNotInThePage;
     /// <summary>A binary form: the caption is read in the page, whatever the PC, and written back as bytes of the page; the rest is unchanged.</summary>
     [Test] procedure BinaryForm;
+    /// <summary>The writer of whole forms (grids, fields): a new letter of an old form becomes the byte of the page. A letter below 256 that the page
+    /// does not have is refused and never written as the number of another letter; the items that were there keep their numbers.</summary>
+    [Test] procedure TheDocumentWriter;
     /// <summary>Without a declared page everything is written as before.</summary>
     [Test] procedure Undeclared_AsBefore;
     /// <summary>The index of an old project finds the caption in the text form and in the binary one once the .cfg names the page; only the two
@@ -56,6 +59,8 @@ uses
   FireDAC.Comp.Client,
   DRagLint.Core.Encoding,
   DRagLint.Core.SourcePages,
+  DRagLint.FieldRepo.DfmWrite,
+  DRagLint.FieldRepo.GridWriteProps,
   DRagLint.Storage.FileMembership,
   DLT.Engine,
   DLT.WorkDir;
@@ -207,6 +212,44 @@ begin
   Assert.AreEqual(Raw(DLT.V314codepage.Forms.BinaryForm('Pay')), Change(DLT.V314codepage.Forms.BinaryForm(OLD_LETTERS), OLD_LETTERS, 'Pay'));
   TFile.WriteAllBytes(FForm, DLT.V314codepage.Forms.BinaryForm(OLD_LETTERS));
   Assert.Contains(ReadSourceFileText(FForm), '#01055#01083#01072#01090');
+end;
+
+procedure TDLTV314FormsTest.TheDocumentWriter;
+const
+  GRID_TEXT = 'object Form1: TForm1' + EOL + '  Columns = <' + EOL + '    item' + EOL + '      Caption = ' + OLD_CODES + EOL + '    end>' + EOL + 'end' + EOL;
+  U_UMLAUT = #$00FC;
+
+  { The form with another caption or, for an empty name, with one more item in the grid; '!' and the text of the refusal. }
+  function Written(const pForm: TBytes; const pProp, pText: string): string;
+  begin
+    var Doc: TDfmDocument:= TDfmDocument.Create(pForm, 'Main.dfm', FForm);
+    try
+      try
+        if pProp <> '' then Doc.SetProp(0, pProp, DfmStringLiteral(pText), nil)
+        else Doc.SetProp(0, 'Columns', ColumnsLiteral(pForm, Doc, 0, 'Columns', nil, ['item', '  Caption =' + DfmStringLiteral(pText), 'end']), nil, True);
+        Result:= Raw(Doc.Output);
+      except
+        on E: EDfmWriteRefusal do Result:= '!' + E.Message;
+      end;
+    finally
+      Doc.Free;
+    end;
+  end;
+
+begin
+  Declare(CYRILLIC, True);
+  Assert.AreEqual(Raw(FormWith(NEW_CODES)), Written(FormWith(OLD_CODES), 'Caption', NEW_LETTERS));
+  Assert.AreEqual(Raw(FormWith('#169')), Written(FormWith(OLD_CODES), 'Caption', #169), 'the same number as a letter and as a byte');
+  Assert.AreEqual(Raw(FormWith('#169' + NEW_CODES)), Written(FormWith(OLD_CODES), 'Caption', #169 + NEW_LETTERS));
+  var Said: string:= Written(FormWith(OLD_CODES), 'Caption', U_UMLAUT);
+  Assert.StartsWith('!', Said, 'the byte 252 is another letter in 1251');
+  Assert.Contains(Said, 'U+00FC');
+  Assert.StartsWith('!', Written(FormWith(OLD_CODES), 'Caption', U_UMLAUT + NEW_LETTERS));
+  var Grid: TBytes:= InPage(GRID_TEXT);
+  Assert.AreEqual(GRID_TEXT.Replace('    end>', '    end' + EOL + '    item' + EOL + '      Caption = ' + NEW_CODES + EOL + '    end>'), Written(Grid, '', NEW_LETTERS), 'a new item');
+  Assert.StartsWith('!', Written(Grid, '', U_UMLAUT), 'a new item');
+  Declare(CYRILLIC, False);
+  Assert.AreEqual(Raw(FormWith('#252')), Written(FormWith('''Pay'''), 'Caption', U_UMLAUT), 'since Delphi 2009 a number is a character');
 end;
 
 procedure TDLTV314FormsTest.Undeclared_AsBefore;

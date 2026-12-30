@@ -95,12 +95,19 @@ end;
 
 procedure TDLTV314ClientsTest.Bundle_McpAsCommandLine;
 begin
-  var Line:= TDLEngine.Run(['context', '--task', 'modify Caller.CallIt', '--db', FIndex, '--format', 'markdown'], FWork);
+  var Line:= TDLEngine.Run(['context', '--task', 'modify Caller.CallIt', '--db', FIndex, '--format', 'markdown', '--output-encoding', 'utf8'], FWork);
   Assert.Contains(Line.Both, WORD_OF_THREE);
-  var Run: TT4fRpcResult:= TT4fRpc.McpSession(TT3.Exe, FWork, FIndex, [TT4s7.CallLine(1, 'get_context_bundle', '{"task":"modify Caller.CallIt"}')], []);
+  var Run: TT4fRpcResult:= TT4fRpc.McpSession(TT3.Exe, FWork, FIndex, [TT4s7.CallLine(1, 'get_context_bundle', '{"qname":"Caller.CallIt"}')], []);
   try
     Assert.IsNotNull(Run.ResultOf(1), Run.Proc.Both);
-    Assert.Contains(Run.ResultOf(1).GetValue<string>('content[0].text'), WORD_OF_THREE);
+    { the text is JSON itself, which writes these letters as numbers }
+    var Bundle: TJSONValue:= TJSONObject.ParseJSONValue(Run.ResultOf(1).GetValue<string>('content[0].text'));
+    try
+      Assert.IsNotNull(Bundle, 'no JSON');
+      Assert.Contains(Bundle.GetValue<string>('slice[2].text'), '{ ' + WORD_OF_THREE + ' } PayNow;');
+    finally
+      Bundle.Free;
+    end;
   finally
     Run.Free;
   end;

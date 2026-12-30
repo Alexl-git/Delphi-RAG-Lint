@@ -2370,7 +2370,7 @@ begin
     VItems := nil;
     for VBand in VBands do
       VItems := VItems + VBand.Lines;
-    pDoc.SetProp(pView, PROP_BANDS, ColumnsLiteral(pPlan.Form.DfmBytes, pDoc, pView, PROP_BANDS, nil, VItems), nil);
+    pDoc.SetProp(pView, PROP_BANDS, ColumnsLiteral(pPlan.Form.DfmBytes, pDoc, pView, PROP_BANDS, nil, VItems), nil, True);
   end;
   VAfter := pSiblings + [pDoc.Objects[pView].Name];
   VDone := nil;

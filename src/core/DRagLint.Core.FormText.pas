@@ -88,12 +88,13 @@ function HasByteCodes(const ABytes: TBytes): Boolean;
 /// <remarks>For readers only, never written into a file. Pure.</remarks>
 function CodesToCharacters(const ABytes: TBytes; APage: TEncoding): TBytes;
 
-/// <summary>The other way, for a writer: the numbers above 255 of a value become numbers of bytes.</summary>
+/// <summary>The other way, for a writer: the numbers of characters in new text become numbers of bytes.</summary>
 /// <param name="AText">Text of a form in ASCII.</param>
 /// <param name="APage">The code page.</param>
-/// <param name="AMissing">The first character the page does not have; 0 = none.</param>
-/// <returns>The text; numbers up to 255 stay as they are.</returns>
-/// <remarks>Pure.</remarks>
+/// <param name="AMissing">The first number that cannot be written for certain; 0 = none. The page does not have that character, or it is a number up
+/// to 255 that means one letter as a character and another one as a byte, in a value that does not say which it is.</param>
+/// <returns>The text; to be used only when AMissing is 0.</returns>
+/// <remarks>A value with a number above 255 is one of characters. Pure.</remarks>
 function CharactersToCodes(const AText: string; APage: TEncoding; out AMissing: Integer): string;
 
 /// <summary>A binary form as the RTL has to get it, so that its ANSI strings come out in the page of the project and not in that of this PC.</summary>
@@ -402,20 +403,26 @@ begin
   var Codes: TArray<TFormCode>;
   var Done: Integer:= 0;
   while Values.Next(Codes) do
+  begin
+    var IsText: Boolean:= False;
+    for var Code: TFormCode in Codes do IsText:= IsText or (Code.Number > LAST_CODE);
     for var Code: TFormCode in Codes do
     begin
-      if Code.Number <= LAST_CODE then Continue;
-      var Letter: string:= Char(Code.Number);
+      if Code.Number < FIRST_CODE then Continue;
+      var Letter: string:= Char(Min(Code.Number, Ord(High(Char))));
       var Written: TBytes:= APage.GetBytes(Letter);
-      if (Code.Number > Ord(High(Char))) or (APage.GetString(Written) <> Letter) then
+      var IsSameNumber: Boolean:= (Length(Written) = 1) and (Written[0] = Code.Number);
+      if (Code.Number > Ord(High(Char))) or (APage.GetString(Written) <> Letter) or not (IsText or IsSameNumber) then
       begin
         if AMissing = 0 then AMissing:= Code.Number;
         Continue;
       end;
+      if IsSameNumber then Continue;
       Result:= Result + AText.Substring(Done, Code.Start - Done);
       for var B: Byte in Written do Result:= Result + '#' + IntToStr(B);
       Done:= Code.Finish;
     end;
+  end;
   Result:= Result + AText.Substring(Done);
 end;
 

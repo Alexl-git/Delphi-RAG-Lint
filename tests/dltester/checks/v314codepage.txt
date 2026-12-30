@@ -1,0 +1,34 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV314ClientsTest.Bundle_McpAsCommandLine
+TDLTV314ClientsTest.Rename_InTheEditor
+TDLTV314FormsTest.BinaryForm
+TDLTV314FormsTest.NumbersOfAnOldForm
+TDLTV314FormsTest.NumbersOfTwoBytes
+TDLTV314FormsTest.TextForm_ALetterThatIsNotInThePage
+TDLTV314FormsTest.TextForm_KeepsItsNotation
+TDLTV314FormsTest.TheDocumentWriter
+TDLTV314FormsTest.TheIndexFindsTheCaption
+TDLTV314FormsTest.TheIndexOfANewerProject
+TDLTV314FormsTest.Undeclared_AsBefore
+TDLTV314WritersTest.AByteThatIsNoneOfThePage
+TDLTV314WritersTest.ALetterThatAnotherProgramChanged
+TDLTV314WritersTest.ALetterThatIsNotInThePage
+@TDLTV314WritersTest.ARepairKeepsTheBytes
+	.German
+	.Japanese
+	.Polish
+	.PolishOnAJapanesePc
+	.Russian
+	.RussianDos
+	.RussianOnARussianPc
+TDLTV314WritersTest.ATextThatDependsOnThePc
+@TDLTV314WritersTest.NewLettersAreWrittenInThePage
+	.Japanese
+	.Polish
+	.Russian
+	.RussianIntoAscii
+TDLTV314WritersTest.TheOtherWriters
+TDLTV314WritersTest.TheRuleOfAnIndex
+TDLTV314WritersTest.TheTextOfAnEditor
+TDLTV314WritersTest.UndeclaredAndDoubtful
