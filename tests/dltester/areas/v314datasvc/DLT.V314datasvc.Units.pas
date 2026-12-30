@@ -26,6 +26,11 @@ type
     [TearDown] procedure TearDown;
     /// <summary>A client with the row classes compiles no unit of FireDAC; with IuMicObject of 2.13 it does (control).</summary>
     [Test] procedure ClientHasNoFireDAC;
+    /// <summary>The base class of the pipe clients has the unused thread storage only beside an IuMicObject of 2.13.</summary>
+    [Test] procedure PipeClientHasNoFireDAC;
+    /// <summary>Without --client-dir gen-dataservice writes the server units and their registration, and says so. A client folder that does not
+    /// exist, or --new-key-reply without one, is still refused.</summary>
+    [Test] procedure ServerFolderIsEnough;
     /// <summary>The compiler has no hint and no warning for the server units, on either platform.</summary>
     [Test] procedure ServerHasNoHint;
     /// <summary>A project with units of 2.13 gets the missing ones in their form: services, storage and next number compile together.</summary>
@@ -53,6 +58,7 @@ const
   SCRIPT = 'rows.sql';
   BDS_BIN = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\';
   COMPILE_TIMEOUT_MS = 300000;
+  LINES_OF_STORAGE = 19;
   LINT_TIMEOUT_MS = 600000;
 
 procedure TDLV314Units.Setup;
@@ -113,6 +119,56 @@ begin
   Assert.IsFalse(HasFireDAC);
   OldUnits(['IuMicObject']);
   Assert.IsTrue(HasFireDAC, 'control');
+end;
+
+procedure TDLV314Units.PipeClientHasNoFireDAC;
+const
+  BASE = 'cli\uMicClientDataService.PAS';
+
+  function BaseText: string;
+  begin
+    if TFile.Exists(FRig.Fx.P(BASE)) then
+      TFile.Delete(FRig.Fx.P(BASE));
+    Services(['--base-units', 'off', '--client-dir', FRig.Fx.P('cli')]);
+    Result:= FRig.Fx.Text(BASE);
+  end;
+
+begin
+  RowClasses;
+  TDirectory.CreateDirectory(FRig.Fx.P('cli'));
+  var Text: string:= BaseText;
+  Assert.IsFalse(TRegEx.IsMatch(Text, '(?i)ThreadStorage|FireDAC'), TRegEx.Match(Text, '(?i).*(?:ThreadStorage|FireDAC).*').Value);
+  { nothing else is missing: with the storage taken out by hand the old text is the same }
+  OldUnits(['IuMicObject']);
+  var Old: string:= BaseText;
+  Assert.Contains(Old, 'property ThreadStorage: IThreadStorage read GetThreadStorage write SetThreadStorage;', 'control');
+  var OldCount: Integer:= Length(Old.Split([#13#10]));
+  Assert.AreEqual<Integer>(OldCount - LINES_OF_STORAGE, Length(Text.Split([#13#10])));
+  Assert.Contains(Text, '    constructor Create(pConnection: TPipeClientConnection; const pTableId: string; const pLogger: IABZLoggingSys);'#13#10 +
+    '    /// <summary>Loads the row');
+  Assert.Contains(Text, 'end;'#13#10#13#10'function TMicClientDataService<I>.Load(');
+end;
+
+procedure TDLV314Units.ServerFolderIsEnough;
+const
+  NOTE = 'no --client-dir: only the server units are written';
+begin
+  RowClasses;
+  var Server: TArray<string>:= ['gen-dataservice', '--code-dir', FRig.Fx.P(SHARED), '--server-dir', FRig.Fx.P(UNITS), '--base-units', 'off', '--no-manifest',
+    '--no-backup', '--apply'];
+  Assert.Contains(FRig.Verb(REPO, Server + ['--client-dir', FRig.Fx.P('none')], 1).Both, 'give --client-dir');
+  Assert.Contains(FRig.Verb(REPO, Server + ['--new-key-reply'], 1).Both, 'give --client-dir');
+  Assert.IsTrue(TDirectory.IsEmpty(FRig.Fx.P(UNITS)), 'a refused run writes nothing');
+  Assert.Contains(FRig.Verb(REPO, Server).Both, NOTE);
+  for var Name: string in ['uCUSTOMER_SERVER', 'uDIContainerConfig', 'uMicServerDataService'] do
+    Assert.IsTrue(TFile.Exists(FRig.Fx.P(UNITS + '\' + Name + '.PAS')), Name);
+  Assert.AreEqual<Integer>(0, Length(TDirectory.GetFiles(FRig.Fx.Work, '*client*.pas', TSearchOption.soAllDirectories)), 'no client unit');
+  { control: both folders, and the server units are the same }
+  var Old: string:= FRig.Fx.Text(UNITS + '\uDIContainerConfig.PAS');
+  TDirectory.CreateDirectory(FRig.Fx.P('cli'));
+  Assert.DoesNotContain(FRig.Verb(REPO, Server + ['--client-dir', FRig.Fx.P('cli')]).Both, NOTE);
+  Assert.IsTrue(TFile.Exists(FRig.Fx.P('cli\uCUSTOMER_CLIENT.PAS')));
+  Assert.AreEqual(Old, FRig.Fx.Text(UNITS + '\uDIContainerConfig.PAS'));
 end;
 
 procedure TDLV314Units.ServerHasNoHint;

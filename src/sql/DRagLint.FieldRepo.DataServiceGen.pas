@@ -26,7 +26,7 @@ uses
 /// uDIContainerConfig_Client.PAS (client) naming every table of the run.</summary>
 /// <param name="pRepo">Open repository.</param>
 /// <param name="pServerDir">Folder of the server units.</param>
-/// <param name="pClientDir">Folder of the client units.</param>
+/// <param name="pClientDir">Folder of the client units; '' (2.14) = no client unit, no client registration and no client base unit.</param>
 /// <param name="pTables">Tables to generate; empty = every repository table.</param>
 /// <param name="pSaveForm">Region 9 parameter binding form of the _SERVER units (TOrmSaveForm).</param>
 /// <param name="pResolver">The drag-lint index the uses clauses are computed from; nil = the generator's table.</param>
@@ -80,7 +80,7 @@ type
     CodeDir: string;
     /// <summary>Folder of the _SERVER units (--server-dir); update-orm (optional) and gen-dataservice.</summary>
     ServerDir: string;
-    /// <summary>Folder of the _CLIENT units (--client-dir); update-orm (optional) and gen-dataservice.</summary>
+    /// <summary>Folder of the _CLIENT units (--client-dir); update-orm and gen-dataservice, optional in both (2.14).</summary>
     ClientDir: string;
     /// <summary>Comma-separated table names (--table); '' = every repository table.</summary>
     Tables: string;
@@ -381,6 +381,7 @@ begin
   Gen.NewKeyRefusal:= KeyBase.Problem;
   { 2.7 ORMBIN27: the public base has no pipe client and no Spring4D registration }
   var PublicBase: Boolean:= ofoPublicBase in pForm;
+  var Clients: Boolean:= not PublicBase and (pClientDir <> '');
   PasText:= TStringList.Create;
   DIText:= TStringList.Create;
   DIText2:= TStringList.Create;
@@ -411,7 +412,7 @@ begin
       Gen.GenerateNewServerObject(T, PasText);
       L.Add(OrmPlanFile(ServerFile, PasText));
       AddServerRegistration(DIText, DIText2, TblName);
-      if PublicBase then
+      if not Clients then
         Continue;
       PasText.Clear;
       Gen.GenerateNewClientObject(T, PasText);
@@ -438,13 +439,14 @@ begin
       FinishClientDI(DITextClient, DIText2Client);
       MarkDIUnit(DIText);
       L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_PAS_PREFIX + DI_UNIT_SERVER + ORM_FILE_EXT), DIText));
-      L.Add(OrmPlanFile(TPath.Combine(pClientDir, ORM_PAS_PREFIX + DI_UNIT_CLIENT + ORM_FILE_EXT), DITextClient));
+      if Clients then
+        L.Add(OrmPlanFile(TPath.Combine(pClientDir, ORM_PAS_PREFIX + DI_UNIT_CLIENT + ORM_FILE_EXT), DITextClient));
     end;
     { v159 ORMGEN2 S4: the base classes the thin services derive from (ORM3 keeps them in COMMON); v160 ORMGEN3
       item 7 (Q160-8 A): only when absent from the target folder and from the search path }
     for var Server: Boolean in [True, False] do
     begin
-      if PublicBase and not Server then
+      if not Clients and not Server then
         Continue;
       var BaseUnit: string:= if Server then ORM_SERVER_BASE_UNIT else ORM_CLIENT_BASE_UNIT;
       var Target: string:= if Server then pServerDir else pClientDir;
@@ -536,12 +538,17 @@ begin
       end;
     SUB_GEN_DATASERVICE:
       begin
-        if not (RequireDir(pOptions.ServerDir, '--server-dir', pOptions.Sub, pOut) and
-          ((ofoPublicBase in pOptions.Form) or RequireDir(pOptions.ClientDir, '--client-dir', pOptions.Sub, pOut))) then
+        if not RequireDir(pOptions.ServerDir, '--server-dir', pOptions.Sub, pOut) then
           Exit;
-        pPlan:= PlanGenDataService(pConn, pOptions.ServerDir, pOptions.ClientDir, pTables, pOptions.SaveForm, pOptions.Resolver,
+        var PublicBase: Boolean:= ofoPublicBase in pOptions.Form;
+        { 2.14: the server units alone; a folder that is named must exist, and the key of the reply is read by a client }
+        if not PublicBase and ((pOptions.ClientDir <> '') or (ofoNewKey in pOptions.Form)) and
+          not RequireDir(pOptions.ClientDir, '--client-dir', pOptions.Sub, pOut) then
+          Exit;        pPlan:= PlanGenDataService(pConn, pOptions.ServerDir, pOptions.ClientDir, pTables, pOptions.SaveForm, pOptions.Resolver,
           [pOptions.CodeDir], pSkipped, pOptions.TimeStampBind, pBinds, pOptions.Form);
-        if (ofoPublicBase in pOptions.Form) and not pOptions.Json then
+        if not PublicBase and (pOptions.ClientDir = '') and not pOptions.Json then
+          pOut.Add('no --client-dir: only the server units are written');
+        if PublicBase and not pOptions.Json then
           pOut.Add('--base-units on: no _CLIENT unit and no Spring4D registration unit are written; the public base units hold no pipe client');
       end;
     SUB_UPGRADE_HEADERS:

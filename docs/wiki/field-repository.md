@@ -83,7 +83,7 @@ Every verb prints a dry-run diff (`new` / `changed` / `unchanged` per file, then
 | `gen-orm` | `--code-dir` | new `i<T>.PAS` + `u<T>.PAS` per table (`--table T,...`; empty = every table), plus (1.70) the design-time pair `uMicOrmRegister.PAS` + `dclMicOrm.dpk` (below) |
 | `update-orm` | `--code-dir` [`--server-dir`] [`--client-dir`] | ONLY the lines inside the `{$REGION 'DB-RAD <id>'}` regions of the existing units; every other byte, line ends included, is kept. A missing file or a table without `FIELD_KIND = 1` rows is skipped and named. A helper unit the run creates (`uMicStreamFields.PAS`) is named as `add to project: <file>` (2.0): list it in every project that compiles the units |
 | `upgrade-orm-headers` | `--code-dir` [`--fix-callers --db <index>`] | one time (1.54): in the existing `u<T>.PAS`, the generated text AROUND regions 4 / 6 (`if not (Source is T) then inherited else with Source as T do`) becomes `if Source is not T then inherited else`, and the `StreamSize` / `ByteTemp` locals of `Reader` go when nothing uses them; in each `i<T>.PAS` + `u<T>.PAS` pair the generated `AssignI` becomes the overloaded `Assign` (below), both units or neither. Only the exact generated shape is recognised, in any layout; a hand-edited header or pair is listed as `skipped` and left alone, and every remaining call of `AssignI` in the units under `--code-dir` is listed as `file(line)` and, without `--fix-callers` (below), never edited |
-| `gen-dataservice` | `--server-dir` `--client-dir` | new `u<T>_SERVER.PAS` + `u<T>_CLIENT.PAS` and the two DI container units; prints `add to project:` per new file |
+| `gen-dataservice` | `--server-dir` [`--client-dir`] | (2.14: without `--client-dir` the server units only) new `u<T>_SERVER.PAS` + `u<T>_CLIENT.PAS` and the two DI container units; prints `add to project:` per new file |
 
 `gen-orm` writes FRESH units. When an existing `i<T>.PAS` / `u<T>.PAS` declares a type outside the DB-RAD regions (interface section, `<name> =` at the start of a line) and the generated code names it (a VAR_TYPE), the fresh unit drops that text. Since 1.69 (owner design OQ14: warn, never refuse) the table is still processed and the run prints `warning <file>: WARNING, <names> declared outside the DB-RAD regions ...; run repo update-orm instead`; an `--apply` run exits 0 (a WARNING is not a REFUSED line), the unit is first copied to `<file>.BCKn` unless `--no-backup`, and the summary line counts the warning apart (`N skipped, M warned`). `update-orm` keeps the text outside the regions and is the path for such a unit.
 
@@ -575,12 +575,6 @@ with what Delphi comes with:
 | `uMicThreadStorage` | `IThreadStorage` (2.14) and `TMicThreadStorage`: one connection with its transactions | `gen-dataservice` |
 | `uMicServerListService` | List and Delete of a server unit, with `--list-delete` (2.14) | `gen-dataservice` |
 
-**A client without FireDAC (2.14).** `IThreadStorage` names FireDAC classes. It stands in `uMicThreadStorage`, a unit of the server folder, so a client
-with the row classes compiles no unit of FireDAC. A project whose `IuMicObject` declares it (2.13 and older) keeps it there: the generators look
-into that unit and write everything else to match, so nothing changes for it. To move such a project over: delete `IThreadStorage` and
-`FireDAC.Comp.Client` from `IuMicObject`; delete `uMicThreadStorage` and `uMicNextNumber`, or put the interface into the first and that unit
-into the uses clause of the second; run `gen-dataservice` again; use `uMicThreadStorage` in the interface section of each unit of yours that names `IThreadStorage` there.
-
 They are yours: a unit that exists is never changed. With `--db <project index>` a unit in any other folder counts as
 existing too (2.11), and the output says where it is. The option means `--stream-form binary` and `--save-form current`
 (a time stamp without a value is stored as NULL). Since 2.11 an explicit `--save-form legacy` is kept, with a warning: that form ends in
@@ -610,6 +604,20 @@ Outcome:= Row.WriteTo(Stream);                        // the length of the body,
 `Ok = False` with the reason and leaves the defaults, never a part of a row. A value arrives as it was written, also an
 empty text in a column whose default is another one. A complete program with a value of every column type is in
 `tests\dltester\areas\v270ormbin27\fixture` (`sample.sql`, `Sample.dpr.txt`, `SampleRows.pas.txt`).
+
+### A client without FireDAC (2.14)
+
+`IThreadStorage` names FireDAC classes. It stands in `uMicThreadStorage`, a unit of the server folder, so a client
+with the row classes compiles no unit of FireDAC. A project whose `IuMicObject` declares it (2.13 and older) keeps it there: the generators look
+into that unit and write everything else to match, so nothing changes for it. To move such a project over:
+
+1. Delete `IThreadStorage` and `FireDAC.Comp.Client` from `IuMicObject`.
+2. Delete `uMicThreadStorage`, `uMicServerDataService` and `uMicNextNumber`. In a copy with changes of yours keep the unit: put the interface into the
+   first one, and that unit into the uses clause of the other two.
+3. Run `gen-dataservice` again.
+4. Use `uMicThreadStorage` in the interface section of each unit of yours that names `IThreadStorage` there.
+
+The base class of the pipe clients, `uMicClientDataService`, has no `ThreadStorage` property in the new layout; no client used it.
 
 ### Names that are reserved words, bytes and streams (2.7)
 

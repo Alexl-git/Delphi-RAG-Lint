@@ -192,7 +192,7 @@ const
     '  try',
     '    if not ThreadStorage.DataBase.Connected then',
     '      ThreadStorage.DataBase.Open;',
-    '    pTransaction.StartTransaction;  // dl:ok begin-end-pair-not-in-finally -- REVIEWED 2026-12-30 drag-lint: CallFailed in the handler below rolls back',
+    '    pTransaction.StartTransaction;  // dl:ok begin-end-pair-not-in-finally@edcb -- REVIEWED 2026-12-30 drag-lint: CallFailed in the handler below rolls back',
     '    OnOwnQuery(pTransaction, pWork, pDone);',
     '    pTransaction.Commit;',
     '    FListLog.LogTransactionCommit(FListContext);',

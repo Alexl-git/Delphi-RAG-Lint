@@ -5211,7 +5211,7 @@ begin
   if pServer then
     GenerateServerBaseUnit(pOut)
   else
-    GenerateClientBaseUnit(pOut);
+    GenerateClientBaseUnit(pOut, FStorageUnit <> ORM_STORAGE_UNIT);
   FinishUses(pOut);
 end;
 
@@ -7386,7 +7386,7 @@ begin
     if Server then
       GenerateServerBaseUnit(Lines)
     else
-      GenerateClientBaseUnit(Lines);
+      GenerateClientBaseUnit(Lines, {pThreadStorage=}True);
     for var M: TMatch in TRegEx.Matches(CodeOnly(Lines.Text), '(?i)\b[a-z_]\w*') do
       pMap.TryAdd(M.Value, OTHER_UNIT);
   finally

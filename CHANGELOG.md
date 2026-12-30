@@ -45,6 +45,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
   stay as they are. The client units do not have them yet.
 - **A client compiles no FireDAC for the row classes.** In a new project `IThreadStorage` stands in `uMicThreadStorage`, a unit of the server folder.
   A project whose `IuMicObject` declares it keeps it there, and new units are written to match. The wiki page says how to move it.
+- **`repo gen-dataservice` needs no client folder:** without `--client-dir` it writes the server units and their registration only, and says so.
 - **The generators write units with a path of up to 259 characters.** From 219 on a run ended with "the path was not found". A longer path is refused
   with its length, before any unit is written.
 - **`refresh-schema` keeps `TBytes` set by hand** for a `CHAR` or `VARCHAR` column, for example one with `CHARACTER SET OCTETS`. It wrote `string` again.
