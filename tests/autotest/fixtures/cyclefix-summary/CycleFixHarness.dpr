@@ -10,6 +10,7 @@ program CycleFixHarness;
 uses
   System.SysUtils,
   System.IOUtils,
+  DragLint.Plugin.CycleFix,
   DragLint.Plugin.DiagList;
 
 var
@@ -39,6 +40,11 @@ begin
     Writeln('sum.grouprefused=', CycleFixSummary('{"schema":"cycle-fix/1","mode":"dry-run",' +
       '"baseline":{"status":"ok","seconds":1.0,"errors":[]},"refusals":[],"cycles":[{"verdict":"refused",' +
       '"refusals":[{"kind":"receiver-unknown","reason":"Sender has no static class"}]}]}'));
+    Writeln('sum.nogroup=', CycleFixSummary('{"schema":"cycle-fix/1","mode":"dry-run","error":' +
+      '"cycles --fix: unit ualone is in no circular group","ok":false,"exit_code":2}'));
+    Writeln('offers.root=', OffersCycleFix('', True));
+    Writeln('offers.finding=', OffersCycleFix('circular-uses', False));
+    Writeln('offers.other=', OffersCycleFix('unused-local', False));
     Writeln('sum.garbage=', CycleFixSummary('ERROR: database not found'));
     Writeln('sum.otherschema=', CycleFixSummary('{"schema":"uses-fix/1"}'));
     Writeln('can.dry=', CycleFixCanApply(Fixture('outcome-15b-dryrun.json')));

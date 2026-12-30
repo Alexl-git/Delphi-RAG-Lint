@@ -93,7 +93,7 @@ Compiler safety directive switched off ({$R-} / {$Q-} / {$J+}) -- range/overflow
 
 The switch stays off until the end of the unit. The checksum needs that, but all code below it loses its overflow check too, and nobody notices. Calculate with a larger type and cut off on purpose.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -136,7 +136,7 @@ TODO/FIXME/HACK comment, or raise ENotImplemented -- unfinished work, track in i
 
 A TODO in the code is seen by whoever happens to open the unit. Do it now, or write it where the team plans its work.
 
-Default: ON, info. The code uses `System.Classes`.
+Default: OFF, info. The code uses `System.Classes`.
 
 **Wrong**
 
@@ -164,7 +164,7 @@ Registered component has no palette bitmap in the .dcr / .res the unit includes
 
 The component appears on the tool palette with the grey standard picture. The user looks for it by its name, if he finds it at all. The picture is a bitmap with the name of the class, 24 x 24 pixels, in a .dcr file beside the unit.
 
-Default: ON, hint. The code uses `System.Classes, Vcl.Controls`.
+Default: OFF, hint. The code uses `System.Classes, Vcl.Controls`.
 
 **Wrong**
 

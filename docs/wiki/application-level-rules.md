@@ -12,7 +12,7 @@ uses its call graph in `lint-all`).
 | `ui-call-reachable-in-console-or-service` | OFF | warning | a dialog (`ShowMessage`, `MessageDlg`, ...) that a console program or a Windows service reaches through other units, found by ONE index walk: crosses interface and virtual dispatch, has no depth limit, and also starts at the initialization / finalization sections of the units such a program uses |
 | `weak-cipher` | ON | warning | DES, 3DES, RC2, RC4 or ECB mode |
 | `dunitx-test-without-assert` | ON | info | a DUnitX test method that checks nothing |
-| `asm-without-win64-variant` | ON | warning | an `asm` block with no `{$IFDEF CPUX64}` variant and no Pascal fallback |
+| `asm-without-win64-variant` | ON | warning | an `asm` block with no `{$IFDEF CPUX64}` variant and no Pascal fallback; a platform symbol of the library itself (`TARGET_x64`, `CORE_X86`) counts since 2.13 |
 | `writeln-in-gui-app` | ON | warning | `Write` / `WriteLn` to the console in a VCL / FMX unit of a program with no console |
 | `contract-unit-declares-class` | OFF | info | a unit named Intf, Interfaces or Contracts that declares a class: policy, enable with `--rule` |
 

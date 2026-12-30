@@ -1,6 +1,7 @@
 {
   "id": "with-multiple-items",
   "severity": "warning",
+  "enabled": false,
   "message": "'with A, B do' lists multiple objects -- name resolution is highly ambiguous; use explicit qualified access.",
   "warn_capture": "warn"
 }

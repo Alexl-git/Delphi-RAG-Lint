@@ -109,6 +109,11 @@ const
   ROUTINE_KINDS: array[0..1] of string = ('function', 'procedure');
   { 2.11: this many constants of one interface that nothing names are a table kept whole (messages, codes of an API): one finding }
   TABLE_OF_CONSTS = 5;
+  { 2.13: a constant of the implementation is one of a family (the codes of a protocol, the values of a C header) when this many
+    neighbours, line after line, share its prefix and this many of them are used }
+  FAMILY_SIZE = 3;
+  FAMILY_USED = 2;
+  MIN_PREFIX  = 2;
   { an unreadable file counts as this many mentions of every suspect: an unopened file is not evidence of absence }
   UNREADABLE_HITS = 1000;
 
@@ -195,6 +200,7 @@ var
   Findings  : TList<TLintFinding>;
   Packaged  : TPackagedUnits;
   Tables    : TObjectDictionary<Int64, TList<TSymbol>>; { file id -> its interface constants that nothing names }
+  FileConsts: TObjectDictionary<Int64, TDictionary<Integer, TSymbol>>; { file id -> its implementation constants by line }
 
   procedure AddCandidates(const AKind: string; const ASection: string);
   begin
@@ -420,6 +426,59 @@ var
     Findings.Add(Fd);
   end;
 
+  { PSlot = ^TSlot beside TSlot: the habit of declaring the pointer with its type. }
+  function IsPointerBesideItsType(const ASym: TSymbol): Boolean;
+  begin
+    if (KindOf[ASym.Id] <> 'type') or not ASym.Signature.TrimLeft.StartsWith('^') then Exit(False);
+    var Target: string:= ASym.Signature.Trim.Substring(1).Trim(['^', ';', ' ']);
+    Result:= False;
+    for var S: TSymbol in AStore.FindSymbolsByExactName(Target) do
+      if (S.FileId = ASym.FileId) and UnitIds.ContainsKey(S.ParentId) then Exit(True);
+  end;
+
+  { 'Z_' of Z_NO_FLUSH, 'fc' of fcList; '' for a name without such a prefix. }
+  function PrefixOf(const AName: string): string;
+  begin
+    var N: Integer:= Pos('_', AName);
+    if N >= MIN_PREFIX then Exit(LowerCase(Copy(AName, 1, N)));
+    N:= 0;
+    while (N < Length(AName)) and CharInSet(AName[N + 1], ['a'..'z']) do Inc(N);
+    Result:= if (N >= MIN_PREFIX) and (N < Length(AName)) then Copy(AName, 1, N) else '';
+  end;
+
+  { The constants of the implementation of the file of ASym, by line. }
+  function ConstsAround(const ASym: TSymbol): TDictionary<Integer, TSymbol>;
+  begin
+    if FileConsts.TryGetValue(ASym.FileId, Result) then Exit;
+    Result:= TDictionary<Integer, TSymbol>.Create;
+    FileConsts.Add(ASym.FileId, Result);
+    for var C: TSymbol in Cands do
+      if (C.FileId = ASym.FileId) and (KindOf[C.Id] = 'const') and SameText(C.Section, SECTION_IMPL) then Result.AddOrSetValue(C.StartLine, C);
+  end;
+
+  { One value of a family whose other values are used: the list is kept whole. }
+  function IsOfUsedFamily(const ASym: TSymbol): Boolean;
+  begin
+    if (KindOf[ASym.Id] <> 'const') or not SameText(ASym.Section, SECTION_IMPL) then Exit(False);
+    var Prefix: string:= PrefixOf(ASym.Name);
+    if Prefix = '' then Exit(False);
+    var ByLine: TDictionary<Integer, TSymbol>:= ConstsAround(ASym);
+    var Size: Integer:= 0;
+    var Used: Integer:= 0;
+    for var Step: Integer in [-1, 1] do
+    begin
+      var Line: Integer:= ASym.StartLine + Step;
+      var Near: TSymbol;
+      while ByLine.TryGetValue(Line, Near) and (PrefixOf(Near.Name) = Prefix) do
+      begin
+        Inc(Size);
+        if IsUsed(Near) or NamedInText(Near) then Inc(Used);
+        Inc(Line, Step);
+      end;
+    end;
+    Result:= (Size >= FAMILY_SIZE) and (Used >= FAMILY_USED);
+  end;
+
   { One finding for a table of constants, else one for each. }
   procedure ReportConsts(const AConsts: TList<TSymbol>);
   begin
@@ -455,6 +514,7 @@ begin
   Findings := TList<TLintFinding>.Create;
   Packaged := TPackagedUnits.Create(AStore);
   Tables   := TObjectDictionary<Int64, TList<TSymbol>>.Create([doOwnsValues]);
+  FileConsts:= TObjectDictionary<Int64, TDictionary<Integer, TSymbol>>.Create([doOwnsValues]);
   try
     for var U in AStore.FindSymbolsByKind(KIND_UNIT, False, MaxInt) do UnitIds.AddOrSetValue(U.Id, True);
     for var K in BOTH_KINDS do
@@ -524,7 +584,7 @@ begin
           if not Tables.ContainsKey(C.FileId) then Tables.Add(C.FileId, TList<TSymbol>.Create);
           Tables[C.FileId].Add(C);
         end
-        else Report(C);
+        else if not IsPointerBesideItsType(C) and not IsOfUsedFamily(C) then Report(C);
       end;
       for var Table: TList<TSymbol> in Tables.Values do ReportConsts(Table);
     finally
@@ -535,6 +595,7 @@ begin
     TLintFinding.SortByLocation(Findings);
     Result:= Findings.ToArray;
   finally
+    FileConsts.Free;
     Tables.Free;
     Packaged.Free;
     Findings.Free;

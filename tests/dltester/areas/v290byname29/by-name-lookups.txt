@@ -25,6 +25,7 @@ Lint.QueryRules | TStoreTypeOracle.NamesOnlyValues | 1 | harmless -- a type of t
 V312.CallTarget | UseOfType | 1 | harmless -- every type of the name must take no routine, else no certain fix
 V312.CallTarget | AddFamily | 1 | harmless -- a stranger adds classes, so more overloads must agree
 V312.CallTarget | Overloads | 1 | harmless -- every overload of the name must take no routine, else no certain fix
+V312.FontSizeRules | TCheck.ReadConstantUnits | 1 | harmless -- only says which units to read; TFontConstants then judges each constant by the uses clause
 V312.StyleProof | PointerNamed | 1 | harmless -- all pointer types of the name must agree, else no fix
 Lint.FixScope | IsRtlName | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
 Lint.FixScope | HelperMayHaveFree | 1 | harmless -- asks for a unit by its name; a project has one unit of a name

@@ -123,6 +123,14 @@ type
 /// </remarks>
 function CycleFixMenuArgs(const AProj, ADb, APlatform: string): string;
 
+/// <summary>Tells whether a row of the Structure window's Diagnostics tree carries "Fix this cycle".</summary>
+/// <param name="pRule">The rule of the row; empty for a row that is no finding.</param>
+/// <param name="pOnRoot">The row is the Diagnostics root of the open unit.</param>
+/// <returns>True for a circular-uses finding and for the root.</returns>
+/// <remarks>The root carries it whether or not the rule circular-uses is on (it is off by default since 2.13): the click asks
+/// `cycles --fix --unit`, which reads the circles from the index and says so when the unit is in none.</remarks>
+function OffersCycleFix(const pRule: string; pOnRoot: Boolean): Boolean;
+
 /// <summary>The tab's list query: every SCC with its causes and fix object.</summary>
 /// <param name="AProj">The active .dproj, unquoted.</param>
 /// <param name="ADb">The project index, unquoted.</param>
@@ -280,6 +288,11 @@ end;
 function CycleFixMenuArgs(const AProj, ADb, APlatform: string): string;
 begin
   Result:= Format('cycles --fix --project "%s" --db "%s"%s --format text', [AProj, ADb, PlatformArg(APlatform)]);
+end;
+
+function OffersCycleFix(const pRule: string; pOnRoot: Boolean): Boolean;
+begin
+  Result:= pOnRoot or SameText(pRule, 'circular-uses');
 end;
 
 function CycleListArgs(const AProj, ADb, APlatform: string): string;

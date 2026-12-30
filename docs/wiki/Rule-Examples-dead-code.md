@@ -513,7 +513,7 @@ Negated comparison can be written without not: use \<> for not (A = B), = for no
 
 A negated comparison has to be turned around in the head. The direct operator says it at once.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

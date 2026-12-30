@@ -54,7 +54,7 @@ const
   IdC1 = 'C1 command declared in package.json and registered in extension.js';
   IdCatch = 'runner: harness error';
   WantRows = 12;
-  WantKeys = 'ownRoots,excludeRoots,reportsDir,fieldRepository,backupDir,popupForms,checkInit,lint.config,lint.profile,taint.envSource,fieldrepo.bde,fieldrepo.lookup';
+  WantKeys = 'ownRoots,excludeRoots,reportsDir,fieldRepository,backupDir,popupForms,checkInit,lint.config,lint.profile,taint.envSource,fieldrepo.bde,source.codePage,source.codePageFiles,fieldrepo.lookup';
 
 type
   TVs = class

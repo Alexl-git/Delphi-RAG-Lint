@@ -543,7 +543,7 @@ Class methods lack cohesion (LCOM4)
 
 The methods use separate fields and do not call each other. Two classes share one name, and every change to one touches the file of the other. The default limit is high; the example allows one group of methods. Checked with this lint configuration: `{"thresholds": {"low-cohesion": 1}}`.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -608,7 +608,7 @@ Class has too many direct subclasses (NOC)
 
 A base class with very many direct subclasses is hard to change: every change has to be checked against all of them. Often an intermediate class or an interface is missing.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
