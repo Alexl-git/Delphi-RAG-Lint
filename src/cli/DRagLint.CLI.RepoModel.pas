@@ -6,6 +6,9 @@ unit DRagLint.CLI.RepoModel;
 
 interface
 
+uses
+  DRagLint.FieldRepo.CalcOrderCheck;
+
 /// <summary>True for the sub-verbs this unit runs: migrate, check.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoModelVerb handles it.</returns>
@@ -40,6 +43,11 @@ function IsRepoModelSub(const pSub: string): Boolean;
 /// </remarks>
 function RunRepoModelVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
+/// <summary>The calculated fields an OnCalcFields handler reads before it assigns them, as repo check takes them.</summary>
+/// <param name="pUnitFile">The unit of the form.</param>
+/// <returns>One row per read; nil = none, or the unit cannot be parsed.</returns>
+function EarlyCalcReads(const pUnitFile: string): TArray<TFrEarlyCalcRead>;
+
 implementation
 
 uses
@@ -49,7 +57,6 @@ uses
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.Migrate,
-  DRagLint.FieldRepo.CalcOrderCheck,
   DRagLint.FieldRepo.Check,
   DRagLint.V166.RCE2;
 

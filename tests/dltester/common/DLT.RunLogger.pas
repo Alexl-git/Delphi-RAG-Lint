@@ -113,6 +113,7 @@ implementation
 
 uses
   DLT.Beeps,
+  DLT.CrashKeep,
   Vcl.Themes,
   System.IOUtils,
   System.Generics.Collections,
@@ -214,6 +215,7 @@ begin
   TDLTemp.Run.EnterTest;
   TDLTemp.Run.TakeUndeleted; { a fixture setup / teardown's notes: already on ErrOutput, not this test's }
   FProgress.BeginTest(pTest.FullName);
+  TDLCrashKeep.CurrentTest:= pTest.FullName;
   WriteProgress;
   if FFirstInFixture then
   begin

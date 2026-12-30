@@ -11,7 +11,7 @@
     "what": "`drag-lint repo alter-table --table <T> --direction repo-to-db --connection \"<Firebird connection string>\"` makes one Firebird table match the field repository. It prints the exact DDL, blocks what Firebird would refuse or accept and lose data on, and writes only with `--apply`, after its own pre-checks on the same connection and a verified backup of the database. An opt-in safe path (`--safe-path`: add, copy, compare, swap) does the changes Firebird refuses.",
     "when": "Use it when a column changed in the field repository and the table must follow, and you want a reviewable plan first.",
     "example": "```text\ndrag-lint repo alter-table --table ORDERS --direction repo-to-db --connection \"localhost:D:\\Data\\App.fdb\" --repo plan.dlrepo --dry-run\nrepo alter-table: the repository holds no schema facts (run repo migrate / repo refresh-schema first)\n```\n\nwith a repository that holds schema facts it prints the change set with the DDL and the blocked items (not run here: it needs a Firebird database); repeat with `--apply` to run it after the backup.",
-    "flags": "`--repo <file>` or `--project <project file>`; `--connection` the database; `--safe-path` for changes Firebird refuses; `--rename <OLD=NEW[,...]>` and `--order <A,B,...>` shape the change; `--select <id file>` approves blocked items; `--apply` or `--dry-run`; `--backup-dir`, `--backup-name`, `--verify full|quick` control the backup; `--hook <name>` runs a named hook; `--json`."
+    "flags": "`--repo <file>` or `--project <project file>`; `--connection` the database; `--safe-path` for changes Firebird refuses; `--rename <OLD=NEW[,...]>` and `--order <A,B,...>` shape the change; `--select <id file>` approves blocked items; `--apply` or `--dry-run`; `--backup-dir`, `--backup-name`, `--verify full|quick` control the backup; `--max-rows <N>` how many rows that break a NOT NULL or a CHECK are listed; `--hook <name>` runs a named hook; `--json`."
   },
   "wikiPage": "repo-alter-table",
   "surfaces": [
@@ -19,7 +19,7 @@
       "type": "cli",
       "verb": "repo",
       "sub": "alter-table",
-      "usage": "drag-lint repo alter-table --table <T> --direction repo-to-db --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--verify <full|quick>] [--json]",
+      "usage": "drag-lint repo alter-table --table <T> --direction repo-to-db --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--max-rows <N>] [--verify <full|quick>] [--json]",
       "flags": [
         {
           "name": "--table",
@@ -101,6 +101,11 @@
           "summary": "name of the backup set; default: a time stamp."
         },
         {
+          "name": "--max-rows",
+          "arg": "<N>",
+          "summary": "rows listed per rule that rows of the live table break (default 10; 0 = only their number and the SELECT)."
+        },
+        {
           "name": "--verify",
           "arg": "<full|quick>",
           "summary": "how a backup is verified: full (restore and compare) or quick (checksum only)."
@@ -111,11 +116,15 @@
         }
       ],
       "helpOrder": 119,
-      "help": ["  drag-lint repo alter-table    --table <T> --direction repo-to-db --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--verify <full|quick>] [--json]   (make ONE Firebird table match the repository; prints the change set with the exact DDL and writes NOTHING without --apply; a change Firebird refuses, or accepts and loses data on, is BLOCKED; drops, DROP NOT NULL, safe-path changes and the widening of a column other objects use are unchecked: name their ids, after the plan line of the dry run, in --select; all in that file never takes a drop; with --hook micronite a successful --apply is followed by a DRY RUN of repo update-orm for the table (it uses --code-dir / --server-dir / --client-dir) that lists the ORM units that would change, a failure of it only warns; --apply first makes a backup (a server on another machine needs --verify quick), restored and compared unless --verify quick, see repo backup --connection; --safe-path offers add-copy-compare-swap for refused type changes; --hook micronite = its own rules; exit 0 ok, 1 bad arguments or a refused or failed apply) A dataset home (@<Form>.<Dataset>, 1.67) is refused.", "  drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map \"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\" [--select <ids|all|file>] --output <folder>   (1.65, E3: plans CHAR(1) / SMALLINT enumeration columns -> D_BYTETAG as alter.sql (guards, ADD + UPDATE CASE + copy check), rollback.sql and report.txt; byte = the repo enum-gen ordinal, a default map only when enum-gen's kind matches the column type; drop-old-column and lossy maps are BLOCKED unless their id is selected; NEVER runs DDL (--apply / --connection refused); exit 0 = scripts written, 1 BLOCKED present, 2 refused)"]
+      "help": ["  drag-lint repo alter-table    --table <T> --direction repo-to-db --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--max-rows <N>] [--verify <full|quick>] [--json]   (make ONE Firebird table match the repository; prints the change set with the exact DDL and writes NOTHING without --apply; a change Firebird refuses, or accepts and loses data on, is BLOCKED; drops, DROP NOT NULL, safe-path changes and the widening of a column other objects use are unchecked: name their ids, after the plan line of the dry run, in --select; all in that file never takes a drop; with --hook micronite a successful --apply is followed by a DRY RUN of repo update-orm for the table (it uses --code-dir / --server-dir / --client-dir) that lists the ORM units that would change, a failure of it only warns; --apply first makes a backup (a server on another machine needs --verify quick), restored and compared unless --verify quick, see repo backup --connection; 2.14: the run lists the rows that break a NOT NULL or a CHECK the database does not have yet, with key and value, the first 10 of each rule (--max-rows <N>, 0 = only the number), and the SELECT for all of them; --safe-path offers add-copy-compare-swap for refused type changes; --hook micronite = its own rules; exit 0 ok, 1 bad arguments or a refused or failed apply) A dataset home (@<Form>.<Dataset>, 1.67) is refused.", "  drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map \"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\" [--select <ids|all|file>] --output <folder>   (1.65, E3: plans CHAR(1) / SMALLINT enumeration columns -> D_BYTETAG as alter.sql (guards, ADD + UPDATE CASE + copy check), rollback.sql and report.txt; byte = the repo enum-gen ordinal, a default map only when enum-gen's kind matches the column type; drop-old-column and lossy maps are BLOCKED unless their id is selected; NEVER runs DDL (--apply / --connection refused); exit 0 = scripts written, 1 BLOCKED present, 2 refused)"]
     }
   ],
   "audience": "both",
   "questions": [
+    {
+      "ask": "Which rows break a NOT NULL or a CHECK before I add it?",
+      "command": "drag-lint repo alter-table --table <T> --direction repo-to-db --connection \"...\" --repo <file> --max-rows 20"
+    },
     {
       "ask": "What would change in the database if I applied my repository edits to one table?",
       "command": "drag-lint repo alter-table --table <T> --direction repo-to-db --connection \"Database=host:db;User=..;Password=..\" --repo <file> --json"
@@ -135,9 +144,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-26",
+    "date": "2026-12-30",
     "by": "ENGINE",
-    "build": "2.8.0",
-    "surfaceHash": "34ddbf5f53cceb6df89a6acfc515be9f623783a4b0a42d34f4ca8648629d33a9"
+    "build": "2.14.0",
+    "surfaceHash": "688800663325119504e44d87e5cfe2156e02af4087d169b9e7f76d78bbc97834"
   }
 }
