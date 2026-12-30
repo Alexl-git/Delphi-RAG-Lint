@@ -128,7 +128,7 @@ begin
         try
           TFile.AppendAllText(F, Entry('T' + N.ToString, 'EDuring', 1), TEncoding.ASCII);
         except
-          on E: Exception do Continue;  { DLBattery reads the file at this moment }
+          on E: Exception do Continue;  // dl:ok try-except-swallowed -- REVIEWED 2026-12-30 TESTER314: DLBattery reads the file at this moment; the next half second writes again
         end;
       end;
     end);
