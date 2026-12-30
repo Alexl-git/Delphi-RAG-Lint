@@ -1552,7 +1552,7 @@ begin
   if not KnowsReceivers(ACtx) then Exit;
   Lines:= TEncoding.UTF8.GetString(TAstParseCache.Get(ACtx.Path).RawSrc).Split([#10]);
   for Item in UsesOf(ACtx, ACCESSOR_LIST) do
-    if StillThere(Item, Lines) then Result:= Result + CheckUse(ACtx, AFacts, Item, IsWrittenUse(Item, Lines));  // dl:ok query-in-loop -- the query runs only for a use that clashes with its column, a few per project
+    if StillThere(Item, Lines) then Result:= Result + CheckUse(ACtx, AFacts, Item, IsWrittenUse(Item, Lines));
 end;
 
 { ---- what sets a field ---- }
