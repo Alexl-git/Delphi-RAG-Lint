@@ -321,8 +321,13 @@ begin
   for var Ancestor in FForms[pLookup.Form].Ancestors do
     Result:= Result or NamesOf(Ancestor).ContainsKey(Name);
   for var I:= 0 to High(FForms) do
-    if not Result then
-      Result:= SameText(FForms[I].Name, Name) or (TArray.IndexOf<Integer>(FForms[I].Ancestors, pLookup.Form) >= 0) and NamesOf(I).ContainsKey(Name);
+  begin
+    if Result then
+      Exit;
+    Result:= SameText(FForms[I].Name, Name);
+    if not Result and (TArray.IndexOf<Integer>(FForms[I].Ancestors, pLookup.Form) >= 0) then
+      Result:= NamesOf(I).ContainsKey(Name);
+  end;
 end;
 
 { ---------- lookups ---------- }
