@@ -49,6 +49,7 @@ uses
   , DRagLint.CLI.RoutineHistory { v290 HISTORY29: routine-history verb: own flags }
   , DRagLint.CLI.CodeMap { 2.9: codemap verb: own flags }
   , DRagLint.CLI.FormRealign { 2.10 FORM-V14: form-realign verb: own flags }
+  , DRagLint.CLI.FormRemoveContainer { 2.13: form-remove-container verb: own flags }
   , DRagLint.CLI.FormColours { 2.11 STYLE311: form-colours verb: own flags }
   , DRagLint.CLI.FormatMethod { 2.12 FMT312: format-method verb: own flags }
   , DRagLint.CLI.UndoChange { 2.12 FMT312: undo-change verb: own flags }
@@ -899,7 +900,7 @@ begin
     Exit;
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'describe' { v220 AIDESC2: DRagLint.Ai.Verbs }, 'ai-credential' { v220 AIDESC2 }, 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
-    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'component-report' { v311: DRagLint.CLI.ComponentReport }, 'codemap' { v290: DRagLint.CLI.CodeMap }, 'form-check' { v300: DRagLint.CLI.FormCheck }, 'form-realign' { v300: DRagLint.CLI.FormRealign }, 'form-colours' { v311: DRagLint.CLI.FormColours }, 'format-method' { v312: DRagLint.CLI.FormatMethod }, 'undo-change' { v312 FMT312: DRagLint.CLI.UndoChange }, 'font-replace' { v280: DRagLint.CLI.FontReplace }, 'routine-history' { v290: DRagLint.CLI.RoutineHistory }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage }, 'code-list' { DRagLint.CLI.CodeList } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
+    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'component-report' { v311: DRagLint.CLI.ComponentReport }, 'codemap' { v290: DRagLint.CLI.CodeMap }, 'form-check' { v300: DRagLint.CLI.FormCheck }, 'form-realign' { v300: DRagLint.CLI.FormRealign }, 'form-colours' { v311: DRagLint.CLI.FormColours }, 'form-remove-container' { v314: DRagLint.CLI.FormRemoveContainer }, 'format-method' { v312: DRagLint.CLI.FormatMethod }, 'undo-change' { v312 FMT312: DRagLint.CLI.UndoChange }, 'font-replace' { v280: DRagLint.CLI.FontReplace }, 'routine-history' { v290: DRagLint.CLI.RoutineHistory }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage }, 'code-list' { DRagLint.CLI.CodeList } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
       'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'communities' { v210 G01: DRagLint.CLI.Communities }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
@@ -3043,6 +3044,7 @@ begin
     else if Args.Command = 'codemap'           then Result:= RunCodeMapVerb { v290 }
     else if Args.Command = 'form-realign'      then Result:= RunFormRealignVerb { v300 FORM-V14 }
     else if Args.Command = 'form-colours'      then Result:= RunFormColoursVerb { v311 STYLE311 }
+    else if Args.Command = 'form-remove-container' then Result:= RunFormRemoveContainerVerb { v314 ORMCONT314 }
     else if Args.Command = 'format-method'     then Result:= RunFormatMethodVerb { v312 FMT312 }
     else if Args.Command = 'undo-change'       then Result:= RunUndoChangeVerb { v312 FMT312 }
     else if Args.Command = 'font-replace'      then Result:= RunFontReplaceVerb { v280 FONTREPL28 }
