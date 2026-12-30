@@ -59,6 +59,9 @@ stops when the dataset is opened: `Type mismatch for field 'PRICE', expecting: B
 | `CHAR` / `VARCHAR` in `UTF8` | `TWideStringField` |
 | `CHAR` / `VARCHAR` in `OCTETS` | `TBytesField` / `TVarBytesField` with the length of the column |
 
+A class of your own, `TMyQuery = class(TFDQuery)`, counts as a FireDAC dataset when the index of the project knows it (a `_D-RAG` folder at or above
+the form or the repository, or `--project`); without an index such a dataset gets the classes of the older version.
+
 The table is measured with Firebird 4.0, SQL dialect 3 and the 64-bit driver, not derived. BDE, ADO and other datasets keep the
 classes they had, and so do lookup fields, which FireDAC does not compare.
 
