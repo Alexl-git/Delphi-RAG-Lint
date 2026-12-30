@@ -181,6 +181,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Lint.InReach,
   System.StrUtils
   , System.Masks
@@ -906,7 +907,7 @@ end;
 { True for a unit of a test framework (DUnitX / DUnit) or one named ...Test(s): a pipe or descriptor there is a test fixture. }
 function IsTestUnit(const ASrc: TBytes): Boolean;
 begin
-  Result:= TRegEx.IsMatch(TEncoding.ANSI.GetString(ASrc), TEST_UNIT, [roIgnoreCase, roMultiLine]);
+  Result:= TRegEx.IsMatch(TSourcePage.ByteText(ASrc), TEST_UNIT, [roIgnoreCase, roMultiLine]);
 end;
 
 { True for @SA where the routine sets SA.lpSecurityDescriptor, and only to nil. }
@@ -1235,7 +1236,7 @@ begin
   Result:= nil;
   var LParsed: TParsedFile:= TAstParseCache.Get(ACtx.Path);
   if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
-  var LText: string:= LowerCase(TEncoding.ANSI.GetString(LParsed.Src));
+  var LText: string:= LowerCase(TSourcePage.ByteText(LParsed.Src));
   var LRoot: TTSNode:= LParsed.Tree.RootNode;
   if ContainsStr(LText, NEEDLE_READ) and HasAny(LText, ALLOC_NEEDLES) and Enabled(RULE_ALLOC_SIZE) then
     Result:= Result + TSec2SizeChecks.AllocSize(ACtx, LParsed.Src, LRoot);

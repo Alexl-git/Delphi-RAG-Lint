@@ -23,6 +23,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`for..in` over a string, an array, a set, a list of values or a text calls no `GetEnumerator`**, `MoveNext` or `Current`, as in the compiler, even when a helper has a method of that name. `find-callees` leaves these calls out; `--all` lists them.
 - `Declared(Value)` is false for a value of an enumeration declared under `{$SCOPEDENUMS ON}`, as in the compiler. This also holds for enumerations of the libraries; `Declared(TEnum.Value)` is answered, too.
 - An include file that appears nearer than the one used before is noticed by the next index run.
+- **Source files in another code page:** name the page once (`drag-lint settings set source.codePage 1251`), or let drag-lint take it from
+  `DCC_CodePage` of the .dproj or `--codepage:` of the .cfg. Texts are then found and shown with their own letters. An index run says how many
+  files look like another page and how to name it; `info --code-pages` lists them. Commands that change source files leave a file alone that is
+  declared in a page other than the one of Windows.
 
 ### Search and answers
 - **Text search finds numbers:** `query --text 8080` shows `BindTCP(8080)`; `--source number` shows only such rows. The numbers are those of call arguments, as written.

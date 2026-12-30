@@ -13,6 +13,7 @@ uses
   , System.SyncObjs             { 1.71 PARWALK: TEvent }
   , DRagLint.Core    .Model
   , DRagLint.Core    .Interfaces
+  , DRagLint.Core.IndexPages    { 2.13: the code page of each file }
   , DRagLint.Index   .IgnoreFiles
   , DRagLint.Preprocess.Types   { TDefineProfile }
   , TreeSitter                  { 1.56 EXT-S: TTSNode in TRoutineFactsCtx }
@@ -349,6 +350,7 @@ type
         file is reached twice whenever two walked roots overlap. }
       FVisited        : TList<string>                      ;
       FVisitedKeys    : TDictionary<string, Boolean>       ;
+      FPages          : TIndexPages                        ; { 2.13 }
       FReadStamps     : TDictionary<string, TPair<Int64, Int64>>; { lowercased path -> write time and size when this run looked at it; size -1 = not read }
       FDocConfig      : TDocConfig                         ;
       FExcludeRoots   : TList<string>                      ; { v0.42: normalized lowercase, trailing-sep }
@@ -630,6 +632,8 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IsUnderExcludeRoot  (const APath: string): Boolean;
+      { 2.13: made at the first file, when the rule of the run is known. }
+      function IndexPages: TIndexPages;
       { 2.4 IDXFLAGS24: True when SetDepthCheck is on and APath's stored parse has the other depth. }
       function StoredDepthDiffers  (const APath: string): Boolean;
       /// <param name="ADir"><!-- drag-lint:auto type -->const string</param>
@@ -1955,6 +1959,7 @@ begin
   FVisited.Free;
   FVisitedKeys.Free;
   FReadStamps.Free;
+  FreeAndNil(FPages);
   FIntern.Free;
   FParsedPaths.Free;
   FHeld.Free;
@@ -2296,6 +2301,12 @@ begin
   FForceReparse:= AValue;
 end;
 
+function TIndexer.IndexPages: TIndexPages;
+begin
+  if FPages = nil then FPages:= TIndexPages.Create(FStore);
+  Result:= FPages;
+end;
+
 procedure TIndexer.SetDepthCheck(AOn, ADeep: Boolean);
 begin
   FDepthCheck:= AOn;
@@ -2484,7 +2495,7 @@ begin
     PpOpts.IncludeMode:= 'defines-only';
     PpOpts.BaseDir    := TPath.GetDirectoryName(AHostPath);
     PpOpts.SearchPaths:= FIncSearchPaths;
-    PreprocessReport(EnsureUtf8Bytes(TFile.ReadAllBytes(AHostPath)), PpOpts, PpRep);
+    PreprocessReport(EnsureUtf8Bytes(TFile.ReadAllBytes(AHostPath), AHostPath), PpOpts, PpRep);
     for var Site: TPPIncludeSite in PpRep.Sites do
       if (Length(Site.Resolved) > 0) and SameText(TPath.GetFullPath(Site.Path), AIncKey) then
         Result:= Result + [Site];
@@ -3533,6 +3544,7 @@ begin
   var DepthDiffers: Boolean:= StoredDepthDiffers(AFilePath);
   var MaySkip: Boolean:= (not HasIncCtx) and (not DepthDiffers) and ((not FForceReparse) or MayResume);
   if MaySkip
+    and IndexPages.IsSettled(AFilePath) { 2.13 }
     and FStore.FileStampIsCurrent(AFilePath, Mtime, TFile.GetSize(AFilePath))
     and not FStore.IncludeOriginsChanged(AFilePath)
     and not DprojFactsChanged(FStore, AFilePath) then { 2.1 N28: an edit of the .dproj alone }
@@ -3554,7 +3566,8 @@ begin
   // identity + the incremental-skip contract are byte-identical to before the
   // v0.86 encoding fix (changing the sha basis would invalidate every already
   // indexed file's stored sha -> forced mass reindex).
-  Sha:= THashSHA2.GetHashString(TEncoding.ANSI.GetString(Source));
+  Sha:= TSourcePage.Stamp(Source);
+  var ReadAsBefore: Boolean:= IndexPages.IsReadAsBefore(AFilePath, Source); { 2.13: always asked, it notes the page to store }
   // v0.4: incremental skip. If the file's already in the DB with the same
   // mtime and sha256, nothing to do - the parser would emit the same
   // symbols. Saves a parse + the per-file transaction.
@@ -3586,12 +3599,14 @@ begin
     up to date as one whose mtime did not. Same guards as above; the stored mtime is
     refreshed so the next run takes the plain path. Cannot change what is extracted. }
   if MaySkip
+    and ReadAsBefore
     and (FStore.FileIsUpToDate(AFilePath, Mtime, Sha) or FStore.FileShaMatches(AFilePath, Sha))
     and not FStore.IncludeOriginsChanged(AFilePath)
     and not DprojFactsChanged(FStore, AFilePath) then { 2.1 N28 }
   begin
     if not FStore.FileIsUpToDate(AFilePath, Mtime, Sha) then FStore.RefreshFileMtime(AFilePath, Mtime);
     FStore.RecordFileSize(AFilePath, Length(Source), StampSettled); { arms the stamp fast path above, once settled }
+    IndexPages.StoreNow(AFilePath);
     Inc(FSkippedUpToDate);
     Exit;
   end;
@@ -3656,7 +3671,7 @@ begin
   var IsBinaryDfm: Boolean:= IsBinaryForm(AJob.Source);
   { 1.69 GDK-1: a PDF is binary too; its reader takes the raw bytes. }
   var IsRawDoc: Boolean:= IsBinaryDfm or IsRawBytesDocExt(ExtractFileExt(AJob.Path));
-  var Utf8: TBytes:= if IsRawDoc then AJob.Source else EnsureUtf8Bytes(AJob.Source);
+  var Utf8: TBytes:= if IsRawDoc then AJob.Source else EnsureUtf8Bytes(AJob.Source, AJob.Path);
   // PP-Task-9: when preprocessing is enabled, resolve compiler-directive
   // branches per the active define profile BEFORE parsing. Preprocess blanks
   // inactive-branch and directive bytes to spaces (LF preserved) and returns a
@@ -4443,7 +4458,7 @@ begin
         if TreeDiag.Contains(': parse error [') then
         begin
           var SrcEnc: TEncoding:= nil; { a UTF-8 / UTF-16 BOM decides, else ANSI (fibplus Locales\*.inc carry a BOM) }
-          var BomLen: Integer:= TEncoding.GetBufferEncoding(AJob.Source, SrcEnc, TEncoding.ANSI);
+          var BomLen: Integer:= TEncoding.GetBufferEncoding(AJob.Source, SrcEnc, TSourcePage.Machine);
           NonUnit:= ClassifyNonUnit(AJob.Path, SrcEnc.GetString(AJob.Source, BomLen, Length(AJob.Source) - BomLen));
           Break;
         end;
@@ -4455,6 +4470,7 @@ begin
         handler that rolls it back. Above the try, a failure left the file's savepoint OPEN and
         shifted every later nesting level of the batch (a file commit then released the batch). }
       FStore.RecordFileSize(AJob.Path, AJob.ReadSize, AJob.StampSettled); { in the file's transaction: the bytes just hashed }
+      IndexPages.StoreNow(AJob.Path);
       if IsDelphiUnitFile(AJob.Path) then FStore.RecordFileDepth(Token.FileId, AFile.Parse.Deep);
       // v0.16: clear stale doc rows for this file before emitting fresh ones
       // (OpenFileTx already cleared refs; symbols are deleted, or under 1.53.0

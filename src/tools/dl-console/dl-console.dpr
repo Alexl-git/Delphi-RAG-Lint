@@ -39,6 +39,7 @@ uses
   {$ENDIF DL_EUREKALOG}
   Vcl.Forms,
   DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas',
+  DRagLint.Core.SourcePages in '..\..\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.EditorArgs in '..\..\core\DRagLint.Core.EditorArgs.pas',
   DRagLint.Core.FormText in '..\..\core\DRagLint.Core.FormText.pas',

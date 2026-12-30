@@ -252,7 +252,7 @@ begin
   Result := False;
   if not TFile.Exists(pPath) then
     Exit;
-  VLines := TSourceFile.ReadAllLines(pPath, TEncoding.ANSI);
+  VLines := TSourceFile.ReadAllLines(pPath, TSourcePage.Machine);
   if (pLine < 1) or (pToLine > Length(VLines)) or (pToLine < pLine) then
     Exit;
   Result := True;

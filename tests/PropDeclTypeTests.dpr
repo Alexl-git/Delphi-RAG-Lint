@@ -31,6 +31,7 @@ uses
   DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.DeclText in '..\src\core\DRagLint.Core.DeclText.pas',
   DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.SourcePages in '..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FileTime in '..\src\core\DRagLint.Core.FileTime.pas',
   DRagLint.Core.ForwardStub in '..\src\core\DRagLint.Core.ForwardStub.pas',

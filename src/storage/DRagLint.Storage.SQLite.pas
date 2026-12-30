@@ -16,6 +16,7 @@ uses
   , FireDAC.DApt
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
+  , DRagLint.Core.SourcePages
   { 2026-09-23 (enum-value-ref-binding): PROMOTED from the implementation uses,
     where it had sat since v14. ResolveEnumValueRefs takes a TCallResolver, and
     a strict-private member of this class can only be reached from a method of
@@ -422,6 +423,7 @@ type
       FBatchStamp            : Int64       ; // TStopwatch time stamp at which the current group began
       FTestLoseTxFile        : string      ; // 1.68 EXT168-STORE test hook DRAGLINT_STORE_TEST_LOSE_TX_FILE (read by BeginFileBatch)
       FBusyWait              : Pointer     ; // 1.41 SQLITE-BUSY-BEAT: ArmBeatAwareWait state of the writer connection; nil for a reader
+      FDbFile                : string      ; // 2.13: the path given to Create
       FQFileStamp            : TFDQuery    ; // FileStampIsCurrent
       FTrigramAvailable      : Boolean     ; // set by Migrate; False when fts5 lacks the trigram tokenizer (SQLite < 3.34): string_fts_tri absent, --substring unsupported
       FReadOnly              : Boolean     ; // v0.86 Task 4: opened read-only (no DDL/writes)
@@ -2652,6 +2654,15 @@ type
       /// <param name="AFileId">files.id, inside the file's own transaction.</param>
       /// <param name="ADeep">True: the rows hold usage references.</param>
       procedure RecordFileDepth(AFileId: Int64; ADeep: Boolean);
+      /// <summary>Implements ISymbolStore.RecordFilePage.</summary>
+      /// <param name="APage">The path and what is stored in its row.</param>
+      procedure RecordFilePage(const APage: TFilePage);
+      /// <summary>Implements ISymbolStore.GetFilePages.</summary>
+      /// <param name="ADeclaredOnly">True: only files with a declared page.</param>
+      /// <returns>The files, by path.</returns>
+      function GetFilePages(ADeclaredOnly: Boolean): TArray<TFilePage>;
+      /// <summary>Implements ISymbolStore.PublishSourcePages.</summary>
+      procedure PublishSourcePages;
       /// <summary>Implements ISymbolStore.FileIsDeep.</summary>
       /// <param name="AFileId">files.id of a Pascal source.</param>
       /// <returns>files.deep; where that is NULL or absent, whether the file has a usage reference.</returns>
@@ -7888,6 +7899,7 @@ begin
   FScopeWrites     := 0;
   FScopeNewWrites  := 0;
   FScopeWholeByShare:= False;
+  FDbFile:= ADbPath;
   Connect(ADbPath, FReadOnly);
   { v0.86 Task 4: a read-only open still needs its SELECT queries built. In the
     write path PrepareStatements is Migrate's last step; read verbs never call
@@ -7912,6 +7924,7 @@ begin
   if IsSchemaReadable(LFound) then
   begin
     PrepareStatements;
+    PublishSourcePages;
     { The write path sets FFts5Available via a temp-table probe (a write). Without
       Migrate, detect FTS5 read-only: the string_fts virtual table exists in
       sqlite_master iff the index was built by an FTS5-capable engine. This lets
@@ -12262,6 +12275,13 @@ begin
   TryExec('ALTER TABLE files ADD COLUMN size INTEGER');
   { 2.11: 1 = parsed with usage references, 0 = without, NULL = a row written before (FileIsDeep looks at refs) }
   TryExec('ALTER TABLE files ADD COLUMN deep INTEGER');
+  { 2.13: the code page a file was read in (0 = ASCII), what decided it (TSourcePageOrigin.Word), 1 = some bytes are none of the page, and
+    for a file nobody declared what its bytes look like (PageHint). NULL = a row written before: read in the page of the old rule. ADDITIVE and
+    probed (GetFilePages), so SCHEMA_VERSION does not move here: schema= is a part of the fingerprint, and a move parses every index again. }
+  TryExec('ALTER TABLE files ADD COLUMN code_page INTEGER');
+  TryExec('ALTER TABLE files ADD COLUMN cp_source TEXT');
+  TryExec('ALTER TABLE files ADD COLUMN cp_lossy INTEGER');
+  TryExec('ALTER TABLE files ADD COLUMN cp_hint INTEGER');
   { INCR18 (1.52.1; PR #10's closure_cache, made sound): what the compile-closure
     walk read out of each unit, so the next `index --project` does not read and
     preprocess every unit again to learn the same uses clauses. A cache, not
@@ -13718,6 +13738,54 @@ procedure TSQLiteSymbolStore.RecordFileDepth(AFileId: Int64; ADeep: Boolean);
 begin
   if FReadOnly then Exit;
   ExecWide(FConn, 'UPDATE files SET deep = ? WHERE id = ?', [Ord(ADeep), AFileId]);
+end;
+
+procedure TSQLiteSymbolStore.RecordFilePage(const APage: TFilePage);
+begin
+  if FReadOnly then Exit;
+  ExecWide(FConn, 'UPDATE files SET code_page = ?, cp_source = ?, cp_lossy = ?, cp_hint = ? WHERE LOWER(path) = LOWER(?)',
+    [APage.Page, APage.Origin.Word, Ord(APage.Lossy), APage.Hint, NormalizeStoredPath(APage.Path)]);
+end;
+
+function TSQLiteSymbolStore.GetFilePages(ADeclaredOnly: Boolean): TArray<TFilePage>;
+const
+  SQL_PAGES = 'SELECT path, code_page, cp_source, cp_lossy, cp_hint FROM files WHERE code_page IS NOT NULL';
+begin
+  Result:= nil;
+  if not ColumnExists('files', 'cp_hint') then Exit; { an index of an older engine, opened read only }
+  var Declared: TArray<string>:= nil;
+  if ADeclaredOnly then
+    for var Origin: TSourcePageOrigin:= Low(TSourcePageOrigin) to High(TSourcePageOrigin) do
+      if Origin.IsDeclared then Declared:= Declared + [QuotedStr(Origin.Word)];
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  var Rows: TList<TFilePage>:= TList<TFilePage>.Create;
+  try
+    Q.Connection:= FConn;
+    Q.FetchOptions.Unidirectional:= True;
+    Q.SQL.Text:= SQL_PAGES + (if ADeclaredOnly then ' AND cp_source IN (' + string.Join(',', Declared) + ')' else '') + ' ORDER BY path';
+    Q.Open;
+    while not Q.Eof do
+    begin
+      var Row: TFilePage;
+      Row.Path  := Q.Fields[0].AsString;
+      Row.Page  := Q.Fields[1].AsInteger;
+      Row.Origin:= TSourcePageOrigin.OfWord(Q.Fields[2].AsString);
+      Row.Lossy := Q.Fields[3].AsInteger <> 0;
+      Row.Hint  := Q.Fields[4].AsInteger;
+      Rows.Add(Row);
+      Q.Next;
+    end;
+    Result:= Rows.ToArray;
+  finally
+    Rows.Free;
+    Q.Free;
+  end;
+end;
+
+procedure TSQLiteSymbolStore.PublishSourcePages;
+begin
+  var Rule: TPageRule:= TPageRule.OfText(GetMetaValue(SOURCE_PAGES_META_KEY));
+  TSourcePages.SetIndex(FDbFile, Rule, GetFilePages(True));
 end;
 
 function TSQLiteSymbolStore.FileIsDeep(AFileId: Int64): Boolean;

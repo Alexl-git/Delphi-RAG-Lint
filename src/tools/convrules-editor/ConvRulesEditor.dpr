@@ -26,6 +26,7 @@ uses
   , ConvRules.Units in 'ConvRules.Units.pas'
   , ConvRules.Casts in 'ConvRules.Casts.pas'
 , ConvRules.ConvCatalog in 'ConvRules.ConvCatalog.pas'
+  , DRagLint.Core.SourcePages in '..\..\core\DRagLint.Core.SourcePages.pas'
   , DRagLint.Core.Encoding in '..\..\core\DRagLint.Core.Encoding.pas'
   , DRagLint.Core.FormText in '..\..\core\DRagLint.Core.FormText.pas'
   , DRagLint.Core.JobObject in '..\..\core\DRagLint.Core.JobObject.pas'

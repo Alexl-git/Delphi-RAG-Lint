@@ -2212,7 +2212,7 @@ begin
   FDfmMap := TDictionary<string,string>.Create;
   Bindings:= nil;
   try
-    Bindings:= ExtractDfmEventBindings(ReadFormBytes(ADfmPath));
+    Bindings:= ExtractDfmEventBindings(ReadFormBytes(ADfmPath), ADfmPath);
   except  // dl:ok bare-except@fc5a -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
     Bindings:= nil; // unreadable/unparseable .dfm -- absence over a wrong fact
   end;

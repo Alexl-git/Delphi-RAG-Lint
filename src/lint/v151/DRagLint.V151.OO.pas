@@ -189,7 +189,7 @@ end;
 { 2.9: the unit imports a type library: only an importer writes a dispinterface. }
 function IsTypeLibraryUnit(const APath: string): Boolean;
 begin
-  Result:= TFile.Exists(APath) and ContainsText(TSourceFile.ReadAllText(APath, TEncoding.ANSI), '= dispinterface');
+  Result:= TFile.Exists(APath) and ContainsText(TSourceFile.ReadAllText(APath, TSourcePage.Machine), '= dispinterface');
 end;
 
 class function TV151OORules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;

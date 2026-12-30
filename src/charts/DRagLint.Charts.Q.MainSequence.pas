@@ -165,7 +165,7 @@ begin
     Exit;
   Result:= [];
   try
-    Result:= TSourceFile.ReadAllLines(pPath, TEncoding.ANSI);
+    Result:= TSourceFile.ReadAllLines(pPath, TSourcePage.Machine);
   except  // dl:ok try-except-swallowed@90db -- REVIEWED 2026-11-27 CHA-1: an unreadable source file only means its classes read as concrete; the count is reported as SourcesMissing
     on Exception do
       Inc(pMissing);  // an unreadable source: its classes count as concrete, SourcesMissing says how often

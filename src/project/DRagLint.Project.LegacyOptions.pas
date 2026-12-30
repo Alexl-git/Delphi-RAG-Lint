@@ -53,6 +53,8 @@ type
     Aliases: TArray<TPair<string, string>>;
     /// <summary>-E / OutputDir as written; '' = beside the program.</summary>
     OutputFolder: string;
+    /// <summary>--codepage: of the .cfg; 0 = not there.</summary>
+    CodePage: Integer;
     /// <summary>What a reader has to know: which file was used, what differs, which folders do not exist. The first line names the files.</summary>
     Notes: TArray<string>;
     /// <summary>The unit an alias stands for.</summary>
@@ -73,6 +75,11 @@ type
 /// <returns>The options; Default(TLegacyOptions) for another file type, and for a program with a .dproj beside it: that owns the build.</returns>
 /// <remarks>Reads up to four small files and asks for each folder once. Never raises.</remarks>
 function ReadLegacyOptions(const pProgramFile: string): TLegacyOptions;
+
+/// <summary>The page that --codepage names among the switches of a compiler command line.</summary>
+/// <param name="pSwitches">A line of a .cfg, or DCC_AdditionalSwitches of a .dproj.</param>
+/// <returns>The number; 0 when the switch is not there or names no number. As in the compiler the last one wins, with ':' or '='.</returns>
+function CodePageOfSwitches(const pSwitches: string): Integer;
 
 /// <summary>The unit aliases of a .dproj: every DCC_UnitAlias of the file, then those Delphi's own build files add for Windows.</summary>
 /// <param name="pContent">The text of the .dproj.</param>
@@ -108,6 +115,7 @@ const
   DOF_COMPILER   = 'compiler';
   DOF_VERSION    = 'fileversion';
   BORLAND_KEY    = '\Software\Borland\Delphi\';
+  CODEPAGE_SWITCH = '--codepage';
   { CodeGear.Common.Targets of Delphi 13: property UnitAliases, appended to the DCC_UnitAlias of every project }
   DELPHI_ALIASES = 'Generics.Collections=System.Generics.Collections;Generics.Defaults=System.Generics.Defaults;' +
     'WinTypes=Winapi.Windows;WinProcs=Winapi.Windows;DbiTypes=BDE;DbiProcs=BDE;DbiErrs=BDE';
@@ -118,6 +126,7 @@ type
     FileName: string;
     Units, Includes, Objects, Resources, Defines, Aliases: TArray<string>; { one entry per item of a list }
     OutputFolder: string;
+    CodePage: Integer;
     Version: string; { [FileVersion] Version= of a .dof: '7.0' }
   end;
 
@@ -158,11 +167,24 @@ begin
     else if pLine[I] = '"' then Quoted:= not Quoted;
 end;
 
+function CodePageOfSwitches(const pSwitches: string): Integer;
+begin
+  Result:= 0;
+  for var Option: string in OptionsOfLine(pSwitches) do
+  begin
+    var Parts: TArray<string>:= Option.Replace('"', '').Split([':', '='], 2);
+    if (Length(Parts) = 2) and SameText(Parts[0], CODEPAGE_SWITCH) then Result:= StrToIntDef(Parts[1], Result);
+  end;
+end;
+
 function ReadCfg(const pFile: string): TOptionTexts;
 begin
   Result:= Default(TOptionTexts);
   Result.FileName:= ExtractFileName(pFile);
   for var Line: string in LinesOf(pFile) do
+  begin
+    var Page: Integer:= CodePageOfSwitches(Line);
+    if Page <> 0 then Result.CodePage:= Page;
     for var Option: string in OptionsOfLine(Line) do
     begin
       if (Length(Option) < 3) or not CharInSet(Option[1], ['-', '/']) then Continue; // dl:ok magic-literal@e860 -- REVIEWED 2026-12-28 D5PATH312: a sign, a letter and at least one character of value
@@ -177,6 +199,7 @@ begin
         'E': Result.OutputFolder:= Value.Replace('"', '');
       end;
     end;
+  end;
 end;
 
 { The .dof knows one search path; the IDE hands it to -U, -I, -O and -R alike. }
@@ -378,6 +401,7 @@ begin
     AddFolders(Result.ResourceFolders, Source.Resources, Source.FileName, Base, Root);
     AddAliases(Result, Source.Aliases);
     if Result.OutputFolder = '' then Result.OutputFolder:= Source.OutputFolder;
+    if Result.CodePage = 0 then Result.CodePage:= Source.CodePage;
     { Defines choose code, so two lists are never mixed: with a .cfg the .dof has no say. }
     if not (HasCfg and HasDof and (Source.FileName = DofTexts.FileName)) then AddDefines(Result.Defines, Source.Defines);
   end;

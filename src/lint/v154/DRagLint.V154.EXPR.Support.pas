@@ -180,6 +180,7 @@ function Flip(const AOp: string): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Core.TextBlocks
   , System.Classes
   , System.Character
@@ -816,7 +817,7 @@ begin
       on EEncodingError do
       begin
         AIsUtf8:= False;
-        Result := TEncoding.ANSI.GetString(ABytes, Start, Length(ABytes) - Start);
+        Result := TSourcePage.ByteText(ABytes, Start, Length(ABytes) - Start);
       end;
     end;
   finally

@@ -1617,6 +1617,8 @@ begin
         pTx.Stamps   := pTx.Stamps + [TFile.GetLastWriteTimeUtc(P)];
         var Bytes:= pStaged(P);
         if SameBytes(Bytes, Orig) then Continue;
+        var Foreign: string:= TSourcePage.WriteRefusal(P, Orig); { 2.13 }
+        if Foreign <> '' then raise ETextNotWritten.Create(P + ': ' + Foreign);
         Changed.Add(P);
         Staged.AddOrSetValue(LowerCase(P), Bytes);
       end;

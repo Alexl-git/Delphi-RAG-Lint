@@ -69,6 +69,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
@@ -453,7 +454,7 @@ end;
 function OrdinalAt(const pSource: TBytes; const pWord: string; pPlace: Integer): Integer;
 begin
   Result:= 0;
-  var Before:= TEncoding.ANSI.GetString(pSource, 0, pPlace + Length(pWord));
+  var Before:= TSourcePage.ByteText(pSource, 0, pPlace + Length(pWord));
   var At:= Before.IndexOf(pWord);
   while At >= 0 do
   begin

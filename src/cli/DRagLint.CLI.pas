@@ -28,6 +28,7 @@ uses
   DRagLint.CLI.DbArg { 2.8 ASK28: a --db that is not there },
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- context_body_token_cap, draglint_description, draglint_extractor_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.CLI.RenewHint
+  , DRagLint.Project.SourcePages { 2.13 }
   , DRagLint.CLI.VerbHint
   , DRagLint.Core.DirWalk { TryCreateFolder }
   , DRagLint.Core.FileTime
@@ -1320,6 +1321,12 @@ begin
       Result.Profile:= ParamStr(i);
     end
     else if (A = '--taint-profile') and (i < ParamCount) then begin Inc(i); Result.TaintProfile:= ParamStr(i); end  // dl:ok multiple-statements-per-line@fc0e -- REVIEWED 2026-12-23 FPFIX24-5B: one flag of the ParseArgs chain, written as every sibling flag is; flag names are case-sensitive on purpose
+    else if (A = '--codepage') and (i < ParamCount) and (Result.Command = 'index') then
+    begin
+      Inc(i);
+      Result.CodePage:= ParamStr(i);
+    end
+    else if (A = '--code-pages') and (Result.Command = 'info') then Result.CodePages:= True
     else if (A = '--target-compiler') and (i < ParamCount) then
     begin
       Inc(i);
@@ -3442,6 +3449,7 @@ var
   Watch: IInterface;
 begin
   pCommand:= '';
+  AnswerFromFolders; { 2.13: the code page of a file without an open index }
   if DRagLint.CLI.HeapMM.HeapMemoryManagerInstalled then
     DRagLint.Core.Indexer.SetIndexMemoryManagerName('process heap'); { 2.1 PARWALK2: the profile line names it }
   try

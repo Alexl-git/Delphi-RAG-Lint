@@ -1174,7 +1174,7 @@ begin
     hashes are simply omitted, symmetrically, by passing no lines. }
   try
     ADiskLines:= ReadSourceLines(
-      EnsureUtf8Bytes(TSourceFile.ReadAllBytes(pOptions.UnitPath)));
+      EnsureUtf8Bytes(TSourceFile.ReadAllBytes(pOptions.UnitPath), pOptions.UnitPath));
   except
     on E: Exception do
       { No disk text means no body hashes -- for BOTH sides, because the
@@ -1587,7 +1587,7 @@ begin
   end;
 
   try
-    RawBytes:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(SourcePath));
+    RawBytes:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(SourcePath), SourcePath);
   except
     on E: Exception do
     begin

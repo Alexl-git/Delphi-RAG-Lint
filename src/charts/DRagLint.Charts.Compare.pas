@@ -202,6 +202,7 @@ function RunCompare(const pRequest: TCompareRequest): TCompareResult;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils, System.IOUtils, System.DateUtils, System.RegularExpressions,
   DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Index.Freshness, // dl:unit DRagLint.Index.Freshness accepted -- INDEXED_AT_KEY names the meta row the freshness module writes, so the --old-db age check reads the same key
   DRagLint.Charts.Remarks, DRagLint.Charts.Snapshot, DRagLint.Charts.DocInsight; // dl:unit DRagLint.Charts.Snapshot, DRagLint.Charts.DocInsight accepted -- the three snapshot extensions name the formats Snapshot writes; DOCINSIGHT_UNKNOWN_PHRASE is the phrase the formatter writes for an unknown question
@@ -262,7 +263,7 @@ begin
       Result:= Strict.GetString(Bytes, Skip, Length(Bytes) - Skip);
     except
       on EEncodingError do
-        Result:= TEncoding.ANSI.GetString(Bytes, Skip, Length(Bytes) - Skip);
+        Result:= TSourcePage.ByteText(Bytes, Skip, Length(Bytes) - Skip);
     end;
   finally
     Strict.Free;

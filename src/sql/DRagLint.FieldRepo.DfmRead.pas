@@ -474,7 +474,7 @@ begin
   VRaw := TSourceFile.ReadAllBytes(pFile);
   pBinary := (Length(VRaw) > 0) and ((VRaw[0] = RESOURCE_BYTE) or (VRaw[0] = Ord(SIGNATURE[1])));
   if not pBinary then
-    Exit(EnsureUtf8Bytes(VRaw));
+    Exit(EnsureUtf8Bytes(VRaw, pFile));
   VPos := Pos(SIGNATURE, TEncoding.ASCII.GetString(VRaw, 0, Min(Length(VRaw), SIGNATURE_SCAN)));
   if VPos = 0 then
     raise EDfmReadError.CreateFmt('neither a text nor a binary DFM: %s', [pFile]);
@@ -488,7 +488,7 @@ begin
       on E: EStreamError do
         Exception.RaiseOuterException(EDfmReadError.CreateFmt('unreadable binary DFM %s: %s', [pFile, E.Message]));
     end;
-    Result := EnsureUtf8Bytes(Copy(VOut.Bytes, 0, VOut.Size));
+    Result := EnsureUtf8Bytes(Copy(VOut.Bytes, 0, VOut.Size), pFile);
   finally
     VOut.Free;
     VIn.Free;

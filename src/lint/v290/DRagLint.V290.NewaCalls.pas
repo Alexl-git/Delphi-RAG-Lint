@@ -656,7 +656,7 @@ end;
 procedure TKnownCalls.DoubtInactive(const APath: string);
 begin
   if not TFile.Exists(APath) then Exit;
-  var LText: string:= UpperCase(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath)));
+  var LText: string:= UpperCase(TSourcePage.ByteText(TSourceFile.ReadAllBytes(APath)));
   if not (LText.Contains(DIRECTIVE_MARK) or LText.Contains(DIRECTIVE_MARK_OLD)) then Exit;
   for var LWord: string in WordsOf(TAstParseCache.InactiveText(APath, 1, MaxInt)) do DoubtName(LWord, '');
   TAstParseCache.Clear;
@@ -687,7 +687,7 @@ end;
 function TKnownCalls.IsTest(const APath: string): Boolean;
 begin
   if FTests.TryGetValue(LowerCase(APath), Result) then Exit;
-  Result:= TFile.Exists(APath) and (IsNamedTest(APath) or IsTestSource(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath))));
+  Result:= TFile.Exists(APath) and (IsNamedTest(APath) or IsTestSource(TSourcePage.ByteText(TSourceFile.ReadAllBytes(APath))));
   FTests.Add(LowerCase(APath), Result);
 end;
 

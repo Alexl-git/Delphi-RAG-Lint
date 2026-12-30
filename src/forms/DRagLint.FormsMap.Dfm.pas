@@ -666,6 +666,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.StrUtils
   , System.IOUtils
@@ -802,8 +803,8 @@ begin
   if not TFile.Exists(APath) then Exit;
   Head:= ReadFormBytes(APath);
   // A damaged binary .dfm keeps the TPF0 signature; it has no text tree to read.
-  if (Length(Head) >= Length(BINARY_DFM_SIGNATURE)) and (TEncoding.ANSI.GetString(Head, 0, Length(BINARY_DFM_SIGNATURE)) = BINARY_DFM_SIGNATURE) then Exit;
-  LoadFromLines(DfmNavLinesFromBytes(Head));
+  if (Length(Head) >= Length(BINARY_DFM_SIGNATURE)) and (TSourcePage.ByteText(Head, 0, Length(BINARY_DFM_SIGNATURE)) = BINARY_DFM_SIGNATURE) then Exit;
+  LoadFromLines(DfmNavLinesFromBytes(Head, APath));
 end;
 
 function TFormDfmTree.LoadFromIndexOrFile(const APath: string; const AStores: array of TSQLiteSymbolStore): Boolean;

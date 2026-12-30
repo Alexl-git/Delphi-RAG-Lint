@@ -442,7 +442,7 @@ begin
   Path:= pPath;
   var LBytes: TBytes;
   TryReadSourceBytes(pPath, LBytes); { 2.6 LOCKENABLE26: unreadable in a lint run = empty, already reported }
-  Text:= DecodeSource(LBytes, Enc);
+  Text:= DecodeSource(LBytes, Enc, pPath);
   Scan;
 end;
 
@@ -750,7 +750,7 @@ function IsFileCurrent(const pStore: ISymbolStore; const pPath: string): Boolean
 begin
   var LBytes: TBytes;
   if not TryReadSourceBytes(pPath, LBytes) then Exit(False); { 2.6 LOCKENABLE26: unreadable in a lint run = not current, nothing is planned from it }
-  Result:= pStore.FileIsUpToDate(pPath, FileMTimeUnix(pPath), THashSHA2.GetHashString(TEncoding.ANSI.GetString(LBytes)));
+  Result:= pStore.FileIsUpToDate(pPath, FileMTimeUnix(pPath), TSourcePage.Stamp(LBytes));
 end;
 
 function TCastPlanner.StampOk(const pPath: string): Boolean;
@@ -1662,7 +1662,7 @@ begin
     for var P in Paths do
     begin
       var Enc: TEncoding;
-      var Text:= DecodeSource(TSourceFile.ReadAllBytes(P), Enc);
+      var Text:= DecodeSource(TSourceFile.ReadAllBytes(P), Enc, P);
       var Offs: TArray<Integer>:= [1];
       for var I:= 1 to Length(Text) do
         if Text[I] = #10 then Offs:= Offs + [I + 1];

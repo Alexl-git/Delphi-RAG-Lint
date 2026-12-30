@@ -69,6 +69,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
@@ -900,7 +901,7 @@ begin
     for var I: Integer:= 0 to Last.NamedChildCount - 1 do
       if (Value = '') and (Last.NamedChild(I).NodeType = 'identifier') then Value:= LowerText(Last.NamedChild(I));
   end;
-  Earlier:= TEncoding.ANSI.GetString(FSrc, Integer(Proc.ChildByField('body').StartByte), Integer(AStore.StartByte) - Integer(Proc.ChildByField('body').StartByte));
+  Earlier:= TSourcePage.ByteText(FSrc, Integer(Proc.ChildByField('body').StartByte), Integer(AStore.StartByte) - Integer(Proc.ChildByField('body').StartByte));
   Earlier:= LowerCase(TRegEx.Replace(Earlier, '//[^\r\n]*|\{[^}]*\}', ''));
   Result:= False;
   var Turned, HasIf: Boolean;

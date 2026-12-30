@@ -729,7 +729,7 @@ begin
   Result:= TDictionary<string, Boolean>.Create;
   PasPath:= ChangeFileExt(ADfmPath, '.pas');
   if not TFile.Exists(PasPath) then Exit;
-  Src:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(PasPath));
+  Src:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(PasPath), PasPath);
   Tree:= ParseDelphiUtf8(Src, PasPath);
   try
     if Tree <> nil then CollectDataFieldTargets(Tree.RootNode, Src, Result);
@@ -946,7 +946,7 @@ var
   Code: string;
 begin
   Code:= '';
-  if TFile.Exists(ChangeFileExt(AFile, '.pas')) then Code:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(ChangeFileExt(AFile, '.pas')));
+  if TFile.Exists(ChangeFileExt(AFile, '.pas')) then Code:= TSourcePage.ByteText(TSourceFile.ReadAllBytes(ChangeFileExt(AFile, '.pas')));
   Cover:= TObjectDictionary<string, TCover>.Create([doOwnsValues]);
   try
     for O in AModel.All do
@@ -1059,7 +1059,7 @@ var
 begin
   Result:= nil;
   if not TFile.Exists(ADfmPath) then Exit;
-  Model:= TDfmModel.Parse(TEncoding.ANSI.GetString(ReadFormBytes(ADfmPath)));
+  Model:= TDfmModel.Parse(TSourcePage.ByteText(ReadFormBytes(ADfmPath)));
   Found:= TFindingList.Create;
   try
     if AWants(RULE_CIRCULAR) then CheckCircular(Model, ACfg, ADfmPath, Found);

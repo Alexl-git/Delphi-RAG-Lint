@@ -307,7 +307,7 @@ uses
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.FileTime,
   DRagLint.Refactor.BuildOutputs,  // dl:unit DRagLint.Refactor.BuildOutputs accepted -- the switch --build-in-project and its value belong to the unit that decides where a check build writes
-  System.Classes, System.IOUtils, System.JSON, System.DateUtils, System.Hash,
+  System.Classes, System.IOUtils, System.JSON, System.DateUtils,
   System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName, System.Diagnostics, System.Math, Winapi.Windows,
   DRagLint.CLI.CycleNamesakes,  // 2.9 W42C: a unit name that fits several indexed files is refused
   DRagLint.CLI.CycleOwners,     // 2.9 W3-6: the other projects that hold a changed unit
@@ -416,7 +416,7 @@ end;
 function FileStampIsCurrent(const pStore: ISymbolStore; const pPath: string): Boolean;
 begin
   if not TFile.Exists(pPath) then Exit(False);
-  var Sha  := THashSHA2.GetHashString(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(pPath)));
+  var Sha  := TSourcePage.Stamp(TSourceFile.ReadAllBytes(pPath));
   var Mtime:= FileMTimeUnix(pPath);
   Result:= pStore.FileIsUpToDate(pPath, Mtime, Sha);
 end;
@@ -740,7 +740,7 @@ begin
         Refs.Add(AnchorRefusal(P, 'the file to edit does not exist', 0));
         Continue;
       end;
-      var Content:= DecodeSource(TSourceFile.ReadAllBytes(P), Enc);
+      var Content:= DecodeSource(TSourceFile.ReadAllBytes(P), Enc, P);
       if pTamperAllowed then ApplyTestTamper(P, Content);
       Lines.Text:= Content;
       var Before:= Refs.Count;
@@ -839,7 +839,7 @@ begin
   inherited Create;
   FPath := pPath;
   FLines:= TStringList.Create;
-  var Content:= DecodeSource(TSourceFile.ReadAllBytes(pPath), FEnc);
+  var Content:= DecodeSource(TSourceFile.ReadAllBytes(pPath), FEnc, pPath);
   FOriginal  := Content;
   FLines.Text:= Content;
 end;
@@ -2870,10 +2870,10 @@ begin
   var Bytes:= pRw.NewContent;
   if pBreak = CBreakNoRepair then
   begin
-    var Text:= TEncoding.ANSI.GetString(Bytes);
+    var Text:= TSourcePage.ByteText(Bytes);
     var At:= Pos(#13#10'interface'#13#10, Text);
     if At > 0 then Insert(CBreakStray + #13#10, Text, At + Length(#13#10'interface'#13#10));
-    Bytes:= TEncoding.ANSI.GetBytes(Text);
+    Bytes:= TSourcePage.Machine.GetBytes(Text);
   end;
   var NewShadow:= ShadowPathOf(pShadowDir, pProjectDir, pRw.NewPath);
   CreateFolderIfMissing(ExtractFilePath(NewShadow));

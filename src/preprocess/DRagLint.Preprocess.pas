@@ -859,12 +859,11 @@ end;
 // EnsureUtf8Bytes (ANSI / UTF-16 -> UTF-8) with the UTF-8 BOM put back when the raw bytes had
 // one. Before, a GBK or CP1252 include raised EEncodingError in PreprocessInto and turned the
 // HOST's whole preprocess into the raw-text fallback (first branch of every IF parsed).
-function IncludeBytesUtf8(const ARaw: TBytes): TBytes;
+function IncludeBytesUtf8(const ARaw: TBytes; const APath: string): TBytes;
 const
   BOM_UTF8: array[0..2] of Byte = ($EF, $BB, $BF);
 begin
-  if IsValidUtf8(ARaw) then Exit(ARaw);
-  Result:= EnsureUtf8Bytes(ARaw);
+  Result:= EnsureUtf8Bytes(ARaw, APath);
   if (Length(ARaw) >= Length(BOM_UTF8)) and (ARaw[0] = BOM_UTF8[0]) and (ARaw[1] = BOM_UTF8[1]) and (ARaw[2] = BOM_UTF8[2]) then
     Result:= TBytes.Create(BOM_UTF8[0], BOM_UTF8[1], BOM_UTF8[2]) + Result;
 end;
@@ -886,7 +885,7 @@ begin
   ACtx.IncSeen.Add(LowerCase(Resolved), True);
   if ACtx.Scanned <> nil then ACtx.Scanned.Add(Resolved); // 1.69 COND-SEL-INACT
   try
-    Text:= TEncoding.UTF8.GetString(IncludeBytesUtf8(TSourceFile.ReadAllBytes(Resolved)));
+    Text:= TEncoding.UTF8.GetString(IncludeBytesUtf8(TSourceFile.ReadAllBytes(Resolved), Resolved));
   except  // an unreadable or undecodable include contributes no symbol, exactly as an unresolved one; raising here would turn the host's whole preprocess into the raw-text fallback
     on E: EStreamError do Exit;
     on E: EEncodingError do Exit;
@@ -1148,7 +1147,7 @@ var
     // 1.67 COND-EXT: the recursion below notes this include's directives (and scans its
     // inactive includes), so a later inactive directive naming it need not read it again.
     if ACtx.IncSeen <> nil then ACtx.IncSeen.AddOrSetValue(LowerCase(Resolved), True);
-    SubBytes:= IncludeBytesUtf8(TSourceFile.ReadAllBytes(Resolved)); // 1.69 COND-EXT-ENC
+    SubBytes:= IncludeBytesUtf8(TSourceFile.ReadAllBytes(Resolved), Resolved); // 1.69 COND-EXT-ENC
     SetLength(SubOut, Length(SubBytes)); // throwaway (child text is discarded)
     SubPos:= 0;
     // N-06: reserve the site BEFORE recursing so a nested site lands after its

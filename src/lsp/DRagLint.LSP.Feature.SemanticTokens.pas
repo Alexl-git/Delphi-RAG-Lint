@@ -474,7 +474,7 @@ begin
     begin
       var FromOverlay: Boolean;
       var Source: TBytes:= TLiveDocuments.ReadBytes(Path, FromOverlay);
-      if not FromOverlay then Source:= EnsureUtf8Bytes(Source); // overlay bytes are UTF-8 already (see IdentifierAtPosition)
+      if not FromOverlay then Source:= EnsureUtf8Bytes(Source, Path); // overlay bytes are UTF-8 already (see IdentifierAtPosition)
       { C16: the tree is parsed from NormalizeLoneCR text (length-preserving CR->LF), and the index counts a lone CR as a line end like LSP clients do;
         build the byte map and the declaration split from the same text, or every token after a lone CR sits one line too high. }
       Source:= NormalizeLoneCR(Source);

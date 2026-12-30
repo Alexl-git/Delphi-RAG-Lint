@@ -488,7 +488,7 @@ end;
 function FormTextOrEmpty(const APath: string): string;
 begin
   try
-    Result:= TSourceFile.DecodeText(ReadFormBytes(APath));
+    Result:= TSourceFile.DecodeText(ReadFormBytes(APath), APath);
   except
     on E: Exception do Result:= ''; // advisory scan, as ReadTextOrEmpty
   end;

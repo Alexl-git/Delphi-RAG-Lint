@@ -189,6 +189,8 @@ type
     TaintProfile : string ; // 2.4 --taint-profile strict|desktop: taint source profile, wins over the config's taint.profile
     NoStandDown  : Boolean; // --no-stand-down (1.52 B17): lint-all opens no stand-down channel, so a measurement run is never cut to PARTIAL
     Timings      : Boolean; // --timings (2.9): lint-all says where its time went, per phase
+    CodePage: string ; // 2.13 --codepage <number|system> (index): the page of the ANSI files for this run
+    CodePages: Boolean; // 2.13 --code-pages (info)
     TargetCompiler: string ; // --target-compiler <ver|auto> (1.38): lint / lint-all / rules; '' = config, then 37
     // v0.16: query find flags
     DocTag     : string ;
