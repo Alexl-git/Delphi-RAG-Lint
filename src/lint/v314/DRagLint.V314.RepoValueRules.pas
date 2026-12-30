@@ -41,6 +41,7 @@ uses
   , DRagLint.V154.SCHEMA.Support
   , DRagLint.V314.AllowedValues  // dl:unit DRagLint.V314.AllowedValues accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V314.ColumnWrites
+  , DRagLint.V314.ComputedColumns  // dl:unit DRagLint.V314.ComputedColumns accepted -- rule ids are declared beside their checks; this unit registers those rules
   ;
 
 const
@@ -51,17 +52,20 @@ class procedure TV314RepoValueRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_NOT_IN_CHECK, CATEGORY, SEVERITY, 'A literal or a combo box item that the CHECK or the value list of its column does not ' +
     'allow (field repository)', False));
+  ADecls.Add(V151Rule(RULE_COMPUTED, CATEGORY, SEVERITY, 'An INSERT, an UPDATE or a field assignment that sets a COMPUTED BY column (field ' +
+    'repository)', False));
 end;
 
 function WantsAny(const ACtx: TV151FileCtx): Boolean;
 begin
-  Result:= ACtx.Wants(RULE_NOT_IN_CHECK);
+  Result:= ACtx.Wants(RULE_NOT_IN_CHECK) or ACtx.Wants(RULE_COMPUTED);
 end;
 
 { The checks that code and form have in common. }
 procedure CheckWrites(const ACtx: TV151FileCtx; const AFacts: ISchemaFacts; const AWrites: TArray<TColumnWrite>; const AOut: TList<TLintFinding>);
 begin
   if ACtx.Wants(RULE_NOT_IN_CHECK) then CheckStoredValues(AFacts, AWrites, AOut);
+  if ACtx.Wants(RULE_COMPUTED) then CheckComputedColumns(ACtx, AFacts, AWrites, AOut);
 end;
 
 class function TV314RepoValueRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;

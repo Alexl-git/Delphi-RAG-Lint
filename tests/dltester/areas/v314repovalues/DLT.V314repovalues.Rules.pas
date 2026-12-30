@@ -34,6 +34,9 @@ type
     [Test] procedure ValuesInForm;
     /// <summary>The message names the column, the value, and what allows which values.</summary>
     [Test] procedure ValueMessages;
+    /// <summary>schema-computed-column-written: fields and statements of the code, the update statements of the form; a field the unit
+    /// makes writable stays silent.</summary>
+    [Test] procedure ComputedColumns;
     /// <summary>lint on one unit gives the same lines as lint-all.</summary>
     [Test] procedure OneUnitAlone;
     /// <summary>Without a field repository every rule is silent.</summary>
@@ -70,8 +73,12 @@ const
   MARK = '// FIRE';
   REPO_NAME = 'P.dlrepo';
   RULE_VALUES = 'schema-value-not-in-check';
-  ALL_RULES: array[0..0] of string = (RULE_VALUES);
   UNIT_VALUES = 'uValues';
+  UNIT_COMPUTED = 'uComputed';
+  UNIT_SHOWN = 'uShown';
+  RULE_COMPUTED = 'schema-computed-column-written';
+  ALL_RULES: array[0..1] of string = (RULE_VALUES, RULE_COMPUTED);
+  ALL_UNITS: array[0..1] of string = (UNIT_VALUES, UNIT_COMPUTED);
   UNIT_FORM = 'uOrders';
 
 { ORDERS.STATUSCODE holds an enumeration with the numbers 0, 1 and 2. }
@@ -223,15 +230,28 @@ begin
   Assert.Contains(LTexts, 'cbStateBad offers ''X'', ''Y'' for ORDERS.STATE, but the CHECK of domain D_STATE allows');
 end;
 
+procedure TDLTV314RepoValuesTest.ComputedColumns;
+begin
+  // positive-control: schema-computed-column-written
+  CheckUnit(RULE_COMPUTED, UNIT_COMPUTED);
+  CheckForm(RULE_COMPUTED, 'updBad');
+  var LTexts: string;
+  Assert.AreEqual('', FindingLines(FAll, RULE_COMPUTED, UNIT_SHOWN + '.pas', LTexts), 'made writable');
+  FindingLines(FAll, RULE_COMPUTED, UNIT_COMPUTED + '.pas', LTexts);
+  Assert.Contains(LTexts, 'ORDERS.TOTAL is a computed column, (QTY * PRICE) (field repository): no value can be stored in it');
+end;
+
 procedure TDLTV314RepoValuesTest.OneUnitAlone;
 begin
-  for var LRule: string in ALL_RULES do
+  for var I: Integer:= 0 to High(ALL_RULES) do
   begin
+    var LRule: string:= ALL_RULES[I];
+    var LUnit: string:= ALL_UNITS[I];
     var LTexts: string;
-    Assert.AreNotEqual('', FindingLines(FAll, LRule, UNIT_VALUES + '.pas', LTexts), LRule + ': lint-all finds something');
-    var LFound: string:= TDLEngine.Run(['lint', TPath.Combine(FDir, UNIT_VALUES + '.pas'), '--db', TPath.Combine(FDir, '_D-RAG\P.sqlite'), '--rule', LRule,
+    Assert.AreNotEqual('', FindingLines(FAll, LRule, LUnit + '.pas', LTexts), LRule + ': lint-all finds something');
+    var LFound: string:= TDLEngine.Run(['lint', TPath.Combine(FDir, LUnit + '.pas'), '--db', TPath.Combine(FDir, '_D-RAG\P.sqlite'), '--rule', LRule,
       '--json', '--library-db', 'none', '--config', TPath.Combine(FDir, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')], FDir).StdOut;
-    Assert.AreEqual(FindingLines(FAll, LRule, UNIT_VALUES + '.pas', LTexts), FindingLines(LFound, LRule, UNIT_VALUES + '.pas', LTexts), LRule);
+    Assert.AreEqual(FindingLines(FAll, LRule, LUnit + '.pas', LTexts), FindingLines(LFound, LRule, LUnit + '.pas', LTexts), LRule);
   end;
 end;
 
@@ -242,7 +262,7 @@ begin
   for var LRule: string in ALL_RULES do
   begin
     var LTexts: string;
-    Assert.AreEqual('', FindingLines(LFound, LRule, UNIT_VALUES + '.pas', LTexts), LRule);
+    for var LUnit: string in ALL_UNITS do Assert.AreEqual('', FindingLines(LFound, LRule, LUnit + '.pas', LTexts), LRule);
     Assert.AreEqual('', FindingLines(LFound, LRule, UNIT_FORM + '.pas', LTexts), LRule);
     Assert.AreEqual('', FindingLines(LFound, LRule, UNIT_FORM + '.dfm', LTexts), LRule);
   end;
@@ -255,7 +275,7 @@ begin
   for var LRule: string in ALL_RULES do
   begin
     var LTexts: string;
-    Assert.AreEqual('', FindingLines(LPlain, LRule, UNIT_VALUES + '.pas', LTexts), LRule);
+    for var LUnit: string in ALL_UNITS do Assert.AreEqual('', FindingLines(LPlain, LRule, LUnit + '.pas', LTexts), LRule);
   end;
 end;
 

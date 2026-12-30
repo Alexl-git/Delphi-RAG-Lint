@@ -390,6 +390,7 @@ uses
   DRagLint.V314.SqlLiterals in '..\lint\v314\DRagLint.V314.SqlLiterals.pas',
   DRagLint.V314.ColumnWrites in '..\lint\v314\DRagLint.V314.ColumnWrites.pas',
   DRagLint.V314.AllowedValues in '..\lint\v314\DRagLint.V314.AllowedValues.pas',
+  DRagLint.V314.ComputedColumns in '..\lint\v314\DRagLint.V314.ComputedColumns.pas',
   DRagLint.V314.RepoValueRules in '..\lint\v314\DRagLint.V314.RepoValueRules.pas',
   DRagLint.V312.StyleProof in '..\lint\v312\DRagLint.V312.StyleProof.pas',
   DRagLint.Fix.V312.Style in '..\lint\fixers\DRagLint.Fix.V312.Style.pas',

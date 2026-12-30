@@ -134,7 +134,7 @@ object frmOrders: TfrmOrders
       'VALUES (:NEW_ID, '#39'N'#39', :NEW_KIND)')
     ModifySQL.Strings = (
       'UPDATE ORDERS'
-      'SET STATE = :NEW_STATE'
+      'SET STATE = :NEW_STATE, TOTAL = :NEW_TOTAL'
       'WHERE ID = :OLD_ID')
   end
   object updGood: TFDUpdateSQL
