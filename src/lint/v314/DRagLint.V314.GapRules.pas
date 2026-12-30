@@ -1,6 +1,6 @@
 unit DRagLint.V314.GapRules;
 
-{ drag-lint 2.14, faults that no rule found before: catalog and run. Each check stands in a unit of its own. }
+{ drag-lint 2.13, faults that no rule found before: catalog and run. Each check stands in a unit of its own. }
 
 interface
 

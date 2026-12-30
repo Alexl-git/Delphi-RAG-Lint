@@ -1,6 +1,6 @@
 unit DLT.V314rulegaps.MissedFaults;
 
-/// <summary>The five rules of 2.14 about faults that no rule saw before, on the project tests\lint-project\missedfaults.</summary>
+/// <summary>The five rules of 2.13 about faults that no rule saw before, on the project tests\lint-project\missedfaults.</summary>
 /// <remarks>A line marked // HIT must carry the rule of its unit; every other line must not. The unmarked routines are the counter-cases.
 /// Category v314rulegaps.</remarks>
 

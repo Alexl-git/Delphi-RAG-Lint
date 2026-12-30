@@ -7766,7 +7766,7 @@
       "group": "linting",
       "owner": "ENGINE",
       "status": "shipped",
-      "since": "2.14.0",
+      "since": "2.13.0",
       "summary": "Reports an index check that lets the count through, a buffer length in bytes, a Move of one entry too many, and lines that fail for an empty text or list",
       "intro": "Read this to see what the five rules report, what keeps each of them silent, and what they found in real code.",
       "help": {

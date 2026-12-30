@@ -1,6 +1,6 @@
 unit DLT.Area.V314rulegaps;
 
-/// <summary>Area manifest "V314rulegaps": the rules of 2.14 about faults that no rule saw before.</summary>
+/// <summary>Area manifest "V314rulegaps": the rules of 2.13 about faults that no rule saw before.</summary>
 /// <remarks>New tests, not twins of a PowerShell runner.</remarks>
 
 interface

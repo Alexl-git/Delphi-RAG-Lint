@@ -22,7 +22,7 @@ const
   /// 2.12 four rules for the size of fonts and a font that is not on the PC, all OFF; typed-text-in-sql-literal, OFF.
   /// 2.12 with-takes-newer-member, thread-resume-suspend.
   /// 2.13 findcomponent-name-not-on-form, OFF.
-  /// 2.14 five rules about counts and borders.</summary>
+  /// 2.13 five rules about counts and borders.</summary>
   RULES_EXPECT_TOTAL = 888;
   /// <summary>Rules with fixable = true. 1.68.1: 161; 2.0.0 freeze: 161; 2.1 simplification rules: 166.</summary>
   RULES_EXPECT_FIXABLE = 168;
@@ -38,7 +38,7 @@ const
   /// 2.11 property-references-itself ON again: 21 of 22 right (owner 2026-12-28).
   /// 2.12 dfm-label-overlap ON: 18 of 22 right.
   /// 2.12 with-takes-newer-member and thread-resume-suspend ON, 25 rules OFF; thirteen rules of style OFF (both in RULES_OFF_SINCE_212).
-  /// 2.14 index-check-admits-count, buffer-length-in-bytes, move-one-element-too-many ON.</summary>
+  /// 2.13 index-check-admits-count, buffer-length-in-bytes, move-one-element-too-many ON.</summary>
   RULES_EXPECT_ON = 452;
   /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28). Tests
   /// written before count on them: TDLProcess.WithRulesBefore28 enables them for lint / lint-all.</summary>

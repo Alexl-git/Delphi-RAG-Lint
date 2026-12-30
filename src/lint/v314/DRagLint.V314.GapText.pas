@@ -1,6 +1,6 @@
 unit DRagLint.V314.GapText;
 
-{ Shared questions of the 2.14 rules about missed faults: the source between two places, the declared type of a name, what stands
+{ Shared questions of the 2.13 rules about missed faults: the source between two places, the declared type of a name, what stands
   before a place in its routine. No rule of its own. }
 
 interface
