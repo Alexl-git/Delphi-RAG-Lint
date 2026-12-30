@@ -49,6 +49,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **OrderDesk has a third version, `tiers`:** the data in a Firebird database, with a server and a client. drag-lint wrote the row classes, the
   server units and their tests; `demos\OrderDesk\tiers\README.md` leads through it.
 
+### Tests
+- **An engine that crashes leaves its evidence:** command line, output and work folder go to `%ProgramData%\drag-lint-tests\crashes`, limited in
+  number and size.
+
 ## v2.13.1 -- 2026-12-30
 
 - An update from 2.13.0 reads no file again: the index stays as it is.
