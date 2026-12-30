@@ -115,10 +115,10 @@ const
   { extension, folders }
   SCANNED_FOLDERS: array[0..8, 0..1] of string = (
     ('.ps1', 'src,tests,build,stats,tools,charts,installer,WWW,sdk'),
-    ('.pas', 'src,tests,build,tools,circular-demo,sdk'),
-    ('.dpr', 'src,tests,build,tools,circular-demo,sdk'),
+    ('.pas', 'src,tests,build,tools,circular-demo,sdk,demos'),
+    ('.dpr', 'src,tests,build,tools,circular-demo,sdk,demos'),
     ('.dpk', 'src,tests,build,tools'),
-    ('.dfm', 'src,tests,build,tools'),
+    ('.dfm', 'src,tests,build,tools,demos'),
     ('.inc', 'src,tests,build,tools'),
     ('.bat', 'src,tests,build,tools'),
     ('.cmd', 'src,tests,build,tools'),

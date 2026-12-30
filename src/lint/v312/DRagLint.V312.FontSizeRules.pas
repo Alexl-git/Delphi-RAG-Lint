@@ -96,6 +96,9 @@ const
     'AND LOWER(COALESCE(r.receiver_text, '''')) LIKE ''%font'' ORDER BY f.path';
   MSG_SMALL = '%s %s pt in %d control(s) (%s): its %s are %d pixels high at 96 dpi, those of Tahoma 8 are %d.%s';
   MSG_SMALL_CODE = 'The code gives %s the font %s in %s pt: its small letters are %d pixels high at 96 dpi, those of Tahoma 8 are %d.%s';
+  SQL_CONSTANT = 'SELECT DISTINCT f.path FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind = ''const'' AND s.name = :p0 COLLATE NOCASE ' +
+    'ORDER BY f.path';
+  MSG_FROM = ' The size is %s.';
   MSG_BETTER = ' %s %d pt gives %d.';
   MSG_TRY = ' What then no longer fits: drag-lint form-check "%s" --font-change "%s:%d=%s:%d".';
   MSG_OTHER = ' Take a font with larger letters: this one does not reach them in any size up to %d pt.';
@@ -151,7 +154,9 @@ type
     FConstants: TFontConstants;
     FAbsent: TList<TAbsent>;
     procedure Add(const pRule, pPath: string; pLine: Integer; const pMessage: string);
+    function AddUnit(const pPath: string): Boolean;
     procedure ReadCode;
+    procedure ReadConstantUnits;
     function CodeOf(const pForm: TVisualForm): TFontCodeUnit;
     function FormFontSetInCode(const pForm: TVisualForm): Boolean;
     function UseOf(const pForm: TVisualForm; const pObj: TVisualObject; pPixelsPerInch: Integer; pFormFontSet: Boolean; out pUse: TUse): Boolean;
@@ -293,6 +298,16 @@ begin
   FFindings.Add(Finding);
 end;
 
+{ False for a file that is there already, for a form file and for one that is gone. }
+function TCheck.AddUnit(const pPath: string): Boolean;
+begin
+  Result:= FileExists(pPath) and not SameText(ExtractFileExt(pPath), '.dfm');
+  for var CodeUnit in FUnits do
+    Result:= Result and not SameText(CodeUnit.Path, pPath);
+  if Result then
+    FUnits.Add(TFontCodeUnit.Create(pPath, ReadSourceFileText(pPath)));
+end;
+
 { The units that set the name or size of a font, found in the index: only these are read. }
 procedure TCheck.ReadCode;
 begin
@@ -302,13 +317,44 @@ begin
   try
     while not Query.Eof do
     begin
-      var Path:= Query.Fields[0].AsString;
-      if FileExists(Path) and not SameText(ExtractFileExt(Path), '.dfm') then
-        FUnits.Add(TFontCodeUnit.Create(Path, ReadSourceFileText(Path)));
+      AddUnit(Query.Fields[0].AsString);
       Query.Next;
     end;
   finally
     Query.Free;
+  end;
+  ReadConstantUnits;
+end;
+
+{ A unit that only declares sizes sets no font, so ReadCode did not take it. A constant can lead to the next one. }
+procedure TCheck.ReadConstantUnits;
+begin
+  var Asked:= TDictionary<string, Boolean>.Create;
+  try
+    var More:= True;
+    while More do
+    begin
+      for var CodeUnit in FUnits do
+        CodeUnit.SizePlaces(FConstants);
+      More:= False;
+      for var Name in FConstants.TakeUnknown do
+      begin
+        if not Asked.TryAdd(Name, True) then
+          Continue;
+        var Query:= FIndex.Open(SQL_CONSTANT, [Name]);
+        try
+          while not Query.Eof do
+          begin
+            More:= AddUnit(Query.Fields[0].AsString) or More;
+            Query.Next;
+          end;
+        finally
+          Query.Free;
+        end;
+      end;
+    end;
+  finally
+    Asked.Free;
   end;
 end;
 
@@ -335,7 +381,7 @@ begin
     Exit;
   for var Place in Code.FontPlaces(FConstants) do
     Result:= Result or IsForm(pForm, Place.Component) and SameText(Place.Prop, 'Font');
-  for var Place in Code.SizePlaces do
+  for var Place in Code.SizePlaces(FConstants) do
     Result:= Result or IsForm(pForm, Place.Component);
 end;
 
@@ -504,16 +550,16 @@ begin
       FormatFloat('0.0', Traits.Stem * pUse.Pixels / THOUSAND, TFormatSettings.Invariant)]));
 end;
 
-{ `Label1.Font.Size:= 7` for a control of the form, or for the form. A canvas can be a printer, and a control made at run time has no known font. }
+{ `Label1.Font.Size:= 7`, or a constant or a sum of them, for a control of the form, or for the form. A canvas can be a printer, and a control made at run time has no known font. }
 procedure TCheck.CheckCode(const pForm: TVisualForm);
 begin
   var Code:= CodeOf(pForm);
   if Code = nil then
     Exit;
   var Names:= Code.FontPlaces(FConstants);
-  for var Place in Code.SizePlaces do
+  for var Place in Code.SizePlaces(FConstants) do
   begin
-    if not SameText(Place.Prop, 'Font') then
+    if not Place.Known or not SameText(Place.Prop, 'Font') then
       Continue;
     var Parts:= Place.Component.Split(['.']);
     var Obj:= if IsForm(pForm, Place.Component) then pForm.Root else if (Length(Parts) = 1) or ((Length(Parts) = 2) and IsForm(pForm, Parts[0])) then
@@ -542,7 +588,7 @@ begin
     var Capitals:= OnlyCapitals(Obj.Text('Caption')) and (FRun.ChangesInCode(pForm, Obj, [ccText]) = []);
     if (Size.Numbers <> fnNone) and (Size.SmallLetter < FONT_COMPARED_SMALL) and not (Capitals and (Size.Capital >= FONT_COMPARED_CAPITAL)) then
       Add(RULE_FONT_TOO_SMALL, Code.Path, Place.Line, Format(MSG_SMALL_CODE, [Place.Component, Font, PointsText(Pixels), Size.SmallLetter, FONT_COMPARED_SMALL,
-        Advice(Font, Pixels, '')]) + (if Size.Numbers = fnTable then MSG_TABLE else ''));
+        Advice(Font, Pixels, '')]) + (if Place.Origin = '' then '' else Format(MSG_FROM, [Place.Origin])) + (if Size.Numbers = fnTable then MSG_TABLE else ''));
   end;
 end;
 

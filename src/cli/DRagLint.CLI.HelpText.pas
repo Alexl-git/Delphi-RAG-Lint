@@ -639,7 +639,7 @@ begin
   Writeln('                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)');
   Writeln('                               2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index');
   Writeln('                               2.11: a call that runs only under a condition has a line under the path: CONDITIONAL A -> B @file:line -- only when ...; --json: conditional [{from, to, at, only_when}]');
-  Writeln('  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events)');
+  Writeln('  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events)');
   Writeln('                               2.7: each link has kind, file:line, condition, timer delay and confidence; "?" = the target is only known at run time; << repeated = shown in full above');
   Writeln('                               low links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it');
   Writeln('                               2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; "not complete" = the index has no uses of variables (platform library, --shallow)');
@@ -1431,6 +1431,8 @@ begin
   Writeln('       --force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.');
   Writeln('       --format json   the same as --json.');
   Writeln('       --size-guard-mb <N>   the size in MB from which that warning comes.');
+  Writeln('  drag-lint reconcile-project <folder|App.dproj> --unused-files [--project <App.dproj>] [--db <index of another project>] [--json]  - the .pas files of the folder that no .dproj, .dpr or .dpk compiles, each with the reason; only included ones, those of other projects and unclear ones apart; read only');
+  Writeln('       see wiki page: unused-files');
   Writeln('  drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map "<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]" [--select <ids|all|file>] --output <folder>');
   Writeln('       see wiki page: repo-alter-table-bytetag');
   Writeln('  drag-lint repo backup (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>]');
@@ -2556,7 +2558,7 @@ begin
   end;
   if pVerb = 'flow' then
   begin
-    Writeln('  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events)');
+    Writeln('  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events)');
     Writeln('                               2.7: each link has kind, file:line, condition, timer delay and confidence; "?" = the target is only known at run time; << repeated = shown in full above');
     Writeln('                               low links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it');
     Writeln('                               2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; "not complete" = the index has no uses of variables (platform library, --shallow)');
@@ -2734,6 +2736,8 @@ begin
     Writeln('  drag-lint reconcile-project <App.dpr|.dproj> [--apply] [--to project|library] [--only <unit,...>] [--db <db>] [--full] [--json] [--config <path>] [--build-config <Release|Debug|name>] [--no-preprocess]  - sync project member list; flag stale used units. --only restricts MISSING (and therefore --apply) to a reviewed selection, so a dry run with --only previews exactly what --apply would write. --json carries `applied` (the OUTCOME, false when --apply had nothing to write) plus `backups` and `edited` when --apply is passed. MISSING = used units neither listed nor in the library (registry library path or the manifest library section''s include); each is judged by the project''s own roots: project unit (fix --apply) or third-party (fix --apply --to library, which adds its folder to that ' +
     'include in --config or the exe-dir drag-lint.json, .bak first). --json items carry owner, suggestedFix and folder');
     Writeln('                             --db heals the index+findings for every project member (re-scan + recompile) WITHOUT editing the .dpr; --full forces the recompile even when nothing is incoherent');
+    Writeln('  drag-lint reconcile-project <folder|App.dproj> --unused-files [--project <App.dproj>] [--db <index of another project>] [--json]  - the .pas files of the folder that no .dproj, .dpr or .dpk compiles, each with the reason; only included ones, those of other projects and unclear ones apart; read only');
+    Writeln('       see wiki page: unused-files');
     Exit;
   end;
   if pVerb = 'library-drift' then
@@ -3887,7 +3891,7 @@ begin
       '--near', '--hops', '--hops-uses', '--near-boost', '--names', '--names-file'];
   if pName = 'reconcile-project' then
     Result := ['--apply', '--to', '--only', '--db', '--full', '--json',
-      '--config', '--build-config', '--no-preprocess'];
+      '--config', '--build-config', '--no-preprocess', '--unused-files', '--project'];
   if pName = 'refresh-findings' then
     Result := ['--format', '--project', '--db', '--full', '--json'];
   if pName = 'register-project' then

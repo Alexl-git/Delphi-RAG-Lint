@@ -718,6 +718,7 @@ Which units a unit needs, where they go in uses, and the cycles they make
 | Feature | Surfaces | Status |
 |---|---|---|
 | [Auto uses on save (VS Code)](vscode-extension) | `lsp textDocument/codeAction` |  |
+| [Files that no project uses](unused-files) | `reconcile-project` |  |
 | [Missing unit in uses (unit-missing-from-uses)](unit-missing-from-uses) | `lint`; `lsp textDocument/codeAction` |  |
 
 ## Documentation and guides

@@ -86,7 +86,10 @@ one byte; the end of each line and a byte order mark stay as they are.
   the setting to make.
 * A file with bytes that do not exist in its page is never written.
 
-`undo-change` and `--undo` bring back the same bytes.
+`undo-change` and `--undo` bring back the same bytes, where a command has them. The others keep the old file beside the new one: `.BCK1` (rename),
+`.bak` (documentation), `.before-write-dfm-<time>` (fonts).
+
+A command that opens no index, such as `font-replace`, takes the page from the project after `--project`.
 
 ## In the editors
 
