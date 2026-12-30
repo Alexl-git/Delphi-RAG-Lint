@@ -22,3 +22,5 @@ One warning per section's unit, earlier unit and variable, at the call or refere
 - A variable the earlier unit's finalization does not name.
 - A call through virtual dispatch or a callback, and a call the index resolved only as ambiguous.
 - A package: only a `.dpr` gives an order here.
+
+See also [run-order](run-order.md): everything a program runs before `Application.Run` and after it, in order.

@@ -144,7 +144,7 @@ const
     'protocol status', 'query', 'query ancestors', 'query border-links', 'query descendants', 'query find', 'query find-callers', 'query hints', 'query implementors',
     'query regions', 'query type-usage', 'query typecat', 'query unit-usage', 'repo backup list', 'repo check', 'repo check-all', 'repo check-const', 'repo compare-db', 'repo describe',
     'repo enum-candidates', 'repo enum-gen', 'repo fib-readers', 'repo field-usage', 'repo gen-memtable', 'repo info', 'repo lookup-source',
-    'repo paths', 'repo regen-verify', 'repo verify-preserve', 'report', 'resolve-dbs', 'reverse-calltree', 'rule-check', 'rules', 'sbom', 'schema',
+    'repo paths', 'repo regen-verify', 'repo verify-preserve', 'report', 'resolve-dbs', 'reverse-calltree', 'rule-check', 'rules', 'run-order end', 'run-order start', 'sbom', 'schema',
     'settings get', 'settings list', 'site', 'slice', 'sql', 'surface', 'syntax-count', 'tests', 'todos', 'top', 'typeat', 'usages', 'uses-audit', 'uses-report', 'verify-edit', 'wiki', 'wiring',
     'workspace status'];
 

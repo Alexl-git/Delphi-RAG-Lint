@@ -997,6 +997,15 @@
         <DCCReference Include="..\charts\DRagLint.Charts.TestShow.pas"/>
         <DCCReference Include="DRagLint.CLI.Sbom.pas"/>
         <DCCReference Include="DRagLint.CLI.HappensBefore.pas"/>
+        <DCCReference Include="DRagLint.CLI.RunOrder.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.UnitOrder.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.RunOrder.Code.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.RunOrder.Units.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.RunOrder.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.RunOrder.Hooks.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.RunOrder.Marks.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.RunOrder.Text.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.RunOrder.Html.pas"/>
         <DCCReference Include="DRagLint.CLI.MapReport.pas"/>
         <DCCReference Include="DRagLint.CLI.FontReport.pas"/>
         <DCCReference Include="DRagLint.CLI.ComponentReport.pas"/>

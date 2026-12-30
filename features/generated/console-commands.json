@@ -16148,6 +16148,126 @@
       ]
     },
     {
+      "verb": "run-order start",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "run-order",
+      "title": "run-order",
+      "about": "Shows what a program runs before Application.Run and after it returns, in the true order, with links to the source and marks for likely crashes",
+      "wikiPage": "run-order",
+      "usage": "run-order start --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--own] [--json | --html] [--output <file>]",
+      "summary": "what a program runs before Application.Run (start) or after it returns (end), in the order of the run (read-only, no index)\nSteps: initialization and finalization of each unit, class constructors and destructors, the main block, exit procedures,\nunit variables, the memory manager, the end of the process. Each with file(line) and what it calls and frees, one level deep.\nOrder: the uses clauses as the compiler walks them, with the conditional code of the platform, the configuration and --define.\nMarks: thread-not-waited-for, used-after-finalization, hook-not-removed: places to look at first, not proved faults.\nA step with ? is not certain: the program has a class constructor only for a class it uses.\n--html writes the page and beside it <name>-start.html or <name>-end.html; they link to each other. Places open in the IDE.\nNot followed: units without source (order known, content not), packages and DLLs loaded at run time, Halt in the middle.\nA console program without Application.Run: the main block counts as a whole. Exit 0 = written; 1 = the output cannot be written;\n2 = usage, or no such program; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr>",
+          "help": "the program; a .dpr needs no .dproj.",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--platform",
+          "arg": "win32|win64",
+          "help": "the platform whose conditional code counts.",
+          "kind": "enum",
+          "values": ["win32", "win64"]
+        },
+        {
+          "name": "--config",
+          "arg": "<name>",
+          "help": "the build configuration, for example Debug.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--define",
+          "arg": "A;B",
+          "help": "more conditional symbols, for example those a build passes to the compiler or a library was built with.",
+          "kind": "value"
+        },
+        {
+          "name": "--own",
+          "help": "leave out the steps of library units; the order numbers stay.",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "help": "print the steps as JSON (schema run-order/1) instead of the text form.",
+          "kind": "switch"
+        },
+        {
+          "name": "--html",
+          "help": "write two linked pages, program start and program end, each with graph, chart and text.",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "help": "write to a file instead of stdout; --html needs it.",
+          "kind": "path-file"
+        }
+      ]
+    },
+    {
+      "verb": "run-order end",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "run-order",
+      "title": "run-order",
+      "about": "Shows what a program runs before Application.Run and after it returns, in the true order, with links to the source and marks for likely crashes",
+      "wikiPage": "run-order",
+      "usage": "run-order end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--own] [--json | --html] [--output <file>]",
+      "summary": "what a program runs before Application.Run (start) or after it returns (end), in the order of the run (read-only, no index)\nSteps: initialization and finalization of each unit, class constructors and destructors, the main block, exit procedures,\nunit variables, the memory manager, the end of the process. Each with file(line) and what it calls and frees, one level deep.\nOrder: the uses clauses as the compiler walks them, with the conditional code of the platform, the configuration and --define.\nMarks: thread-not-waited-for, used-after-finalization, hook-not-removed: places to look at first, not proved faults.\nA step with ? is not certain: the program has a class constructor only for a class it uses.\n--html writes the page and beside it <name>-start.html or <name>-end.html; they link to each other. Places open in the IDE.\nNot followed: units without source (order known, content not), packages and DLLs loaded at run time, Halt in the middle.\nA console program without Application.Run: the main block counts as a whole. Exit 0 = written; 1 = the output cannot be written;\n2 = usage, or no such program; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr>",
+          "help": "the program; a .dpr needs no .dproj.",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--platform",
+          "arg": "win32|win64",
+          "help": "the platform whose conditional code counts.",
+          "kind": "enum",
+          "values": ["win32", "win64"]
+        },
+        {
+          "name": "--config",
+          "arg": "<name>",
+          "help": "the build configuration, for example Debug.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--define",
+          "arg": "A;B",
+          "help": "more conditional symbols, for example those a build passes to the compiler or a library was built with.",
+          "kind": "value"
+        },
+        {
+          "name": "--own",
+          "help": "leave out the steps of library units; the order numbers stay.",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "help": "print the steps as JSON (schema run-order/1) instead of the text form.",
+          "kind": "switch"
+        },
+        {
+          "name": "--html",
+          "help": "write two linked pages, program start and program end, each with graph, chart and text.",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "help": "write to a file instead of stdout; --html needs it.",
+          "kind": "path-file"
+        }
+      ]
+    },
+    {
       "verb": "ask round-trip",
       "group": "Diagrams and charts",
       "groupId": "diagrams-charts",
@@ -22198,6 +22318,22 @@
       "entry": "run-lint-all-full-report",
       "title": "Run Lint All (Full Report)",
       "about": "Runs the whole rule catalog against a project's indexed code and reports every surviving finding -- the overall project health check"
+    },
+    {
+      "path": "drag-lint > Reports > Program start",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "run-order",
+      "title": "run-order",
+      "about": "Shows what a program runs before Application.Run and after it returns, in the true order, with links to the source and marks for likely crashes"
+    },
+    {
+      "path": "drag-lint > Reports > Program end",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "run-order",
+      "title": "run-order",
+      "about": "Shows what a program runs before Application.Run and after it returns, in the true order, with links to the source and marks for likely crashes"
     },
     {
       "path": "drag-lint > Refactor > Safe Delete Symbol...",

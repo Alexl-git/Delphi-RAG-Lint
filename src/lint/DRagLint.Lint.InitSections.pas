@@ -328,7 +328,7 @@ function InitializesBefore(const AStore: ISymbolStore; const AProgram, AUnitA, A
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.UnitOrder, DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , System.StrUtils
   , System.Math
@@ -737,36 +737,27 @@ end;
 
 function TInitGraph.ComputeOrder(AProgram: Int64; const ASkipFrom, ASkipTo: string;
   ARoots: TDictionary<string, string>): TDictionary<string, Integer>;
-var
-  Visited: TDictionary<string, Boolean>;
-  Order  : TDictionary<string, Integer>;
-  Root   : string;
-
-  procedure Visit(const AKey: string);
-  var
-    Node: TUnitNode;
-  begin
-    if Visited.ContainsKey(AKey) or not FUnits.TryGetValue(AKey, Node) then Exit;
-    Visited.Add(AKey, True);
-    for var Dep in UsesOfFile(Node.FileId) do
-      if (ASkipFrom = '') or (AKey <> ASkipFrom) or (Dep <> ASkipTo) then Visit(Dep);
-    Order.Add(AKey, Order.Count);
-    if ARoots <> nil then ARoots.AddOrSetValue(AKey, Root);
-  end;
-
 begin
-  Order:= TDictionary<string, Integer>.Create;
-  Visited:= TDictionary<string, Boolean>.Create;
-  try
-    for var R in UsesOfFile(AProgram) do
+  Result:= TDictionary<string, Integer>.Create;
+  var Placed: TArray<TPlacedUnit>:= UnitRunOrder(UsesOfFile(AProgram),
+    function(pKey: string): Boolean
     begin
-      Root:= R;
-      Visit(R);
-    end;
-  finally
-    Visited.Free;
+      Result:= FUnits.ContainsKey(pKey);
+    end,
+    function(pKey: string): TArray<string>
+    begin
+      Result:= UsesOfFile(FUnits[pKey].FileId);
+      if (ASkipFrom = '') or (pKey <> ASkipFrom) then Exit;
+      var Kept: TArray<string>:= nil;
+      for var Dep: string in Result do
+        if Dep <> ASkipTo then Kept:= Kept + [Dep];
+      Result:= Kept;
+    end);
+  for var P: TPlacedUnit in Placed do
+  begin
+    Result.Add(P.Key, Result.Count);
+    if ARoots <> nil then ARoots.AddOrSetValue(P.Key, P.Root);
   end;
-  Result:= Order;
 end;
 
 procedure TInitGraph.LoadRefsOfFile(AFileId: Int64);

@@ -70,6 +70,7 @@ const
   SWITCH_INTERACTIVE = '--interactive';
   VERB_FONTS = 'font-report';
   VERB_COMPONENTS = 'component-report';
+  VERB_RUN_ORDER = 'run-order';
   VERB_CODE_LIST = 'code-list';
   VERB_METRICS = 'metrics';
   VERB_FONT_REPLACE = 'font-replace';
@@ -239,7 +240,7 @@ begin
     Exit;
   if SameText(Tokens[0], VERB_GRAPH) then
     PageSwitch := SWITCH_INTERACTIVE
-  else if MatchText(Tokens[0], [VERB_FONTS, VERB_COMPONENTS, VERB_FONT_REPLACE, VERB_CODE_LIST, VERB_METRICS]) then
+  else if MatchText(Tokens[0], [VERB_FONTS, VERB_COMPONENTS, VERB_RUN_ORDER, VERB_FONT_REPLACE, VERB_CODE_LIST, VERB_METRICS]) then
     PageSwitch := SWITCH_HTML
   else
     Exit;
