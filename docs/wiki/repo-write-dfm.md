@@ -25,7 +25,7 @@ change that is not blocked, removed fields included. Plain `--apply` needs no pl
 | Change | From | Default |
 |---|---|---|
 | DisplayLabel, DisplayFormat, EditFormat, DisplayWidth, Alignment | the column of that name; a value the repository does not hold changes nothing | checked |
-| Visible | `VISIBLE`; hiding a field is unchecked. In a repository made with 2.13.1 or later: only a value a form stated or a person set; in an older one the False of a row nobody edited is ignored | see left |
+| Visible | `VISIBLE`; hiding a field is unchecked. In a repository made with 2.13.1 or later a hidden field is one that a form or a person hid, and showing a field the form hides is offered unchecked, for a row that has other display values; in an older one the False of a row nobody edited is ignored | see left |
 | Size of a string column | `CHAR_LENGTH` (not for BDE datasets under `fieldrepo.bde` readonly / none) | checked |
 | KeyFields, LookupDataSet, LookupKeyFields, LookupResultField | `SOURCEKEY`, `DESTTABLE`, `DESTKEY` (empty = the primary key), `DESTVALUE`, as the names the datasets use; BLOCKED while the table of the current lookup dataset is not known | checked |
 | Expression of an aggregate field | `CALC_BODY` | checked |

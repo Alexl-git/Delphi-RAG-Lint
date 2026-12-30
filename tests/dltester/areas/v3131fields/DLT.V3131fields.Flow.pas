@@ -19,7 +19,7 @@ type
   strict private
     FDir: string;
     FRepo: string;
-    function Repo_(const pArgs: array of string): TDLRunResult;
+    function RunRepo(const pArgs: array of string): TDLRunResult;
     function Start(const pDdl, pSource: string): TDLRunResult;
     function Cell(const pField, pColumn: string): string;
     function TextOf(const pFile: string): string;
@@ -86,7 +86,7 @@ begin
   TDLWorkDir.Drop(FDir);
 end;
 
-function TDLV3131FlowTest.Repo_(const pArgs: array of string): TDLRunResult;
+function TDLV3131FlowTest.RunRepo(const pArgs: array of string): TDLRunResult;
 var
   VArgs: TArray<string>;
   VArg: string;
@@ -100,11 +100,11 @@ end;
 { An empty repository, the tables of the DDL and the fields of the first form; the result is that of the read. }
 function TDLV3131FlowTest.Start(const pDdl, pSource: string): TDLRunResult;
 begin
-  Result := Repo_(['init']);
+  Result := RunRepo(['init']);
   Assert.AreEqual<Integer>(0, Result.ExitCode, Result.Both);
-  Result := Repo_(['seed-fb', '--ddl', pDdl, '--apply']);
+  Result := RunRepo(['seed-fb', '--ddl', pDdl, '--apply']);
   Assert.AreEqual<Integer>(0, Result.ExitCode, Result.Both);
-  Result := Repo_(['read-dfm', '--dfm', pSource, '--direction', READ_ON, '--apply']);
+  Result := RunRepo(['read-dfm', '--dfm', pSource, '--direction', READ_ON, '--apply']);
   Assert.AreEqual<Integer>(0, Result.ExitCode, Result.Both);
 end;
 
@@ -145,7 +145,7 @@ begin
   Start('orders.sql', 'uOpen.dfm');
   Assert.AreEqual('Net', Cell('NET', 'DISPLAY_LABEL'));
   Assert.AreEqual('Tax', Cell('TAX', 'DISPLAY_LABEL'));
-  VR := Repo_(['write-dfm', '--dfm', 'uHalf.dfm', '--dataset', 'qryHalf', '--names', FIELDS_OPEN, '--direction', WRITE_ON, '--apply']);
+  VR := RunRepo(['write-dfm', '--dfm', 'uHalf.dfm', '--dataset', 'qryHalf', '--names', FIELDS_OPEN, '--direction', WRITE_ON, '--apply']);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   Assert.Contains(FieldBlock(TextOf('uHalf.dfm'), 'qryHalfNET'), 'DisplayLabel = ''Net''');
   Assert.Contains(FieldBlock(TextOf('uHalf.dfm'), 'qryHalfTAX'), 'DisplayLabel = ''Tax''');
@@ -159,7 +159,7 @@ begin
   Start('orders.sql', 'uOpen.dfm');
   VOld := Cell('QTY', 'DISPLAY_LABEL');
   Assert.AreEqual('Quantity', VOld, 'control');
-  VR := Repo_(['read-dfm', '--dfm', 'uCap.dfm', '--direction', READ_ON, '--apply']);
+  VR := RunRepo(['read-dfm', '--dfm', 'uCap.dfm', '--direction', READ_ON, '--apply']);
   Assert.Contains(VR.Both, 'ORDERS.QTY DISPLAY_LABEL: repository caption kept');
   Assert.Contains(VR.Both, 'says Qty');
   Assert.AreEqual(VOld, Cell('QTY', 'DISPLAY_LABEL'));
@@ -199,7 +199,7 @@ var
 begin
   MakeClassForms(FDir);
   Start('orders.sql', 'uFrom.dfm');
-  VR := Repo_(['write-dfm', '--dfm', 'uTo.dfm', '--dataset', 'q', '--names', 'ORDER_ID,N0,N1,N2,N3,N4,N5', '--direction', WRITE_ON, '--apply']);
+  VR := RunRepo(['write-dfm', '--dfm', 'uTo.dfm', '--dataset', 'q', '--names', 'ORDER_ID,N0,N1,N2,N3,N4,N5', '--direction', WRITE_ON, '--apply']);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   VText := TextOf('uTo.dfm');
   Assert.Contains(VText, 'object qN0: TCurrencyField');
@@ -224,7 +224,7 @@ begin
   finally
     VConn.Free;
   end;
-  VR := Repo_(['write-dfm', '--dfm', 'uTo.dfm', '--dataset', 'q', '--names', 'ORDER_ID,N0', '--direction', WRITE_ON, '--apply']);
+  VR := RunRepo(['write-dfm', '--dfm', 'uTo.dfm', '--dataset', 'q', '--names', 'ORDER_ID,N0', '--direction', WRITE_ON, '--apply']);
   Assert.Contains(TextOf('uTo.dfm'), 'object qN0: TFloatField', VR.Both);
 end;
 
@@ -237,14 +237,14 @@ begin
   Assert.Contains(VR.Both, 'ORDERS|CUSTOMER_ID VISIBLE: True -> False');
   Assert.AreEqual('0', Cell('CUSTOMER_ID', 'VISIBLE'));
   Assert.AreEqual('1', Cell('ORDER_ID', 'VISIBLE'));
-  VR := Repo_(['write-dfm', '--dfm', 'uSrc.dfm', '--dataset', 'qB', '--direction', WRITE_ON]);
+  VR := RunRepo(['write-dfm', '--dfm', 'uSrc.dfm', '--dataset', 'qB', '--direction', WRITE_ON]);
   VText := VR.Both;
   Assert.Contains(VText, 'qBCUSTOMER_ID Visible: True -> False', 'the field the form hides');
   Assert.AreEqual<Integer>(1, Length(VText.Split([' Visible: '])) - 1, 'and no other field: ' + VText);
-  VR := Repo_(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', 'ORDER_ID,CUSTOMER_ID,QTY', '--direction', WRITE_ON]);
+  VR := RunRepo(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', 'ORDER_ID,CUSTOMER_ID,QTY', '--direction', WRITE_ON]);
   Assert.Contains(VR.Both, 'BLOCKED: the SQL does not return it', 'control: qP does not read CUSTOMER_ID');
   TFile.WriteAllText(TPath.Combine(FDir, 'uPart.dfm'), TextOf('uPart.dfm').Replace('SELECT ORDER_ID, QTY FROM', 'SELECT ORDER_ID, CUSTOMER_ID, QTY FROM'), TEncoding.ASCII);
-  VR := Repo_(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', 'ORDER_ID,CUSTOMER_ID,QTY', '--direction', WRITE_ON, '--apply']);
+  VR := RunRepo(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', 'ORDER_ID,CUSTOMER_ID,QTY', '--direction', WRITE_ON, '--apply']);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   Assert.Contains(FieldBlock(TextOf('uPart.dfm'), 'qPCUSTOMER_ID'), 'Visible = False');
   Assert.DoesNotContain(FieldBlock(TextOf('uPart.dfm'), 'qPQTY'), 'Visible');
@@ -255,8 +255,8 @@ var
   VR: TDLRunResult;
   VConn: TFDConnection;
 begin
-  Repo_(['init']);
-  Repo_(['seed-fb', '--ddl', 'd.sql', '--apply']);
+  RunRepo(['init']);
+  RunRepo(['seed-fb', '--ddl', 'd.sql', '--apply']);
   VConn := OpenRepository(FRepo, False);
   try // what 2.13.0 and older leave behind
     VConn.ExecSQL('DELETE FROM "DL_META" WHERE "META_KEY" = ''visible_stated''');
@@ -264,9 +264,9 @@ begin
   finally
     VConn.Free;
   end;
-  VR := Repo_(['read-dfm', '--dfm', 'uSrc.dfm', '--direction', READ_ON, '--apply']);
+  VR := RunRepo(['read-dfm', '--dfm', 'uSrc.dfm', '--direction', READ_ON, '--apply']);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
-  VR := Repo_(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', 'ORDER_ID,QTY', '--direction', WRITE_ON, '--apply']);
+  VR := RunRepo(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', 'ORDER_ID,QTY', '--direction', WRITE_ON, '--apply']);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   Assert.Contains(TextOf('uPart.dfm'), 'object qPQTY');
   Assert.DoesNotContain(FieldBlock(TextOf('uPart.dfm'), 'qPQTY'), 'Visible', 'a new field is not hidden by a new-row value');
@@ -281,7 +281,7 @@ var
   VField: string;
 begin
   Start('d.sql', 'uSrc.dfm');
-  VR := Repo_(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', FIELDS_SRC, '--direction', WRITE_ON, '--apply']);
+  VR := RunRepo(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', FIELDS_SRC, '--direction', WRITE_ON, '--apply']);
   Assert.Contains(VR.Both, 'BLOCKED: it reads PRICE, which is blocked: the SQL does not return it');
   Assert.Contains(VR.Both, 'BLOCKED: it reads GROSS, which is blocked: it reads PRICE, which is blocked: the SQL does not return it');
   Assert.Contains(TextOf('uPart.dfm'), 'object qPQTY', 'control: the run writes');
@@ -299,7 +299,7 @@ var
 begin
   Start('d.sql', 'uSrc.dfm');
   TFile.WriteAllText(TPath.Combine(FDir, 'uPart.dfm'), TextOf('uPart.dfm').Replace('SELECT ORDER_ID, QTY FROM', 'SELECT ORDER_ID, QTY, PRICE FROM'), TEncoding.ASCII);
-  VR := Repo_(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', FIELDS_SRC, '--direction', WRITE_ON, '--apply']);
+  VR := RunRepo(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', FIELDS_SRC, '--direction', WRITE_ON, '--apply']);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   for VField in ['PRICE', 'AMOUNT', 'GROSS', 'REBATE'] do
     Assert.Contains(TextOf('uPart.dfm'), 'object qP' + VField, VR.Both);
@@ -312,14 +312,14 @@ var
   VIsPrice: Boolean;
 begin
   Start('d.sql', 'uSrc.dfm');
-  Repo_(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', 'ORDER_ID,QTY', '--direction', WRITE_ON, '--apply']);
-  VR := Repo_(['write-grid', '--dfm', 'uPart.dfm', '--to', 'tvqP', '--apply']);
+  RunRepo(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', 'ORDER_ID,QTY', '--direction', WRITE_ON, '--apply']);
+  VR := RunRepo(['write-grid', '--dfm', 'uPart.dfm', '--to', 'tvqP', '--apply']);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   VText := TextOf('uPart.dfm');
   Assert.Contains(VText, 'DataBinding.FieldName = ''ORDER_ID''', VR.Both);
   Assert.Contains(VText, 'DataBinding.FieldName = ''QTY''', VR.Both);
   Assert.AreEqual<Integer>(2, Length(VText.Split(['DataBinding.FieldName'])) - 1, 'only the fields of qP: ' + VR.Both);
-  VR := Repo_(['write-grid', '--dfm', 'uPart.dfm', '--to', 'tvqP']);
+  VR := RunRepo(['write-grid', '--dfm', 'uPart.dfm', '--to', 'tvqP']);
   VPlan := '';
   VId := '';
   VIsPrice := False;
@@ -335,7 +335,7 @@ begin
   end;
   Assert.IsTrue(VId <> '', 'PRICE is still a choice: ' + VR.Both);
   TFile.WriteAllText(TPath.Combine(FDir, 'pick.txt'), VPlan + NL + VId + NL, TEncoding.ASCII);
-  VR := Repo_(['write-grid', '--dfm', 'uPart.dfm', '--to', 'tvqP', '--select', 'pick.txt']);
+  VR := RunRepo(['write-grid', '--dfm', 'uPart.dfm', '--to', 'tvqP', '--select', 'pick.txt']);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   Assert.Contains(TextOf('uPart.dfm'), 'DataBinding.FieldName = ''PRICE''', VR.Both);
 end;
@@ -345,10 +345,10 @@ var
   VR: TDLRunResult;
   VPas, VOld, VCalc: string;
 begin
-  Repo_(['init']);
-  Repo_(['seed-fb', '--ddl', 'd.sql', '--apply']);
+  RunRepo(['init']);
+  RunRepo(['seed-fb', '--ddl', 'd.sql', '--apply']);
   VOld := TextOf('uSrc.pas');
-  VR := Repo_(['sync-events', '--from', 'uSrc.dfm', '--dataset', 'qA', '--to', 'uSrc.dfm', '--apply']);
+  VR := RunRepo(['sync-events', '--from', 'uSrc.dfm', '--dataset', 'qA', '--to', 'uSrc.dfm', '--apply']);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   VPas := TextOf('uSrc.pas');
   Assert.Contains(VPas, 'procedure TfrmSrc.qBQTYValidate(Sender: TField);', VR.Both);
@@ -358,7 +358,7 @@ begin
   VCalc := VOld.Substring(VOld.IndexOf('procedure TfrmSrc.qACalcFields'), VOld.IndexOf('procedure TfrmSrc.qAQTYValidate') - VOld.IndexOf('procedure TfrmSrc.qACalcFields'));
   Assert.Contains(VPas, VCalc, 'the source dataset stays as it is');
   Assert.DoesNotContain(VR.Both, 'update uSrc.dfm qA', 'nothing is offered to the source dataset');
-  VR := Repo_(['sync-events', '--from', 'uSrc.dfm', '--dataset', 'qA', '--to', 'uSrc.dfm', '--apply']);
+  VR := RunRepo(['sync-events', '--from', 'uSrc.dfm', '--dataset', 'qA', '--to', 'uSrc.dfm', '--apply']);
   Assert.AreEqual(VPas, TextOf('uSrc.pas'), 'second run: ' + VR.Both);
 end;
 
@@ -369,12 +369,12 @@ var
   VR: TDLRunResult;
   VOld: string;
 begin
-  Repo_(['init']);
+  RunRepo(['init']);
   VOld := TextOf('uSrc.pas');
-  VR := Repo_(['sync-events', '--from', 'uSrc.dfm', '--to', 'uSrc.dfm', '--apply']);
+  VR := RunRepo(['sync-events', '--from', 'uSrc.dfm', '--to', 'uSrc.dfm', '--apply']);
   Assert.AreEqual<Integer>(EXIT_USAGE, VR.ExitCode, VR.Both);
   Assert.Contains(VR.Both, '--dataset <name>');
-  VR := Repo_(['sync-events', '--from', 'uSrc.dfm', '--dataset', 'qNone', '--to', 'uSrc.dfm', '--apply']);
+  VR := RunRepo(['sync-events', '--from', 'uSrc.dfm', '--dataset', 'qNone', '--to', 'uSrc.dfm', '--apply']);
   Assert.AreEqual<Integer>(EXIT_USAGE, VR.ExitCode, VR.Both);
   Assert.Contains(VR.Both, 'uSrc.dfm has no dataset qNone');
   Assert.AreEqual(VOld, TextOf('uSrc.pas'));
@@ -391,7 +391,7 @@ begin
   finally
     VConn.Free;
   end;
-  VR := Repo_(['write-dfm', '--dfm', 'uSrc.dfm', '--dataset', 'qA', '--direction', WRITE_ON, '--apply']);
+  VR := RunRepo(['write-dfm', '--dfm', 'uSrc.dfm', '--dataset', 'qA', '--direction', WRITE_ON, '--apply']);
   Assert.Contains(VR.Both.Replace(#13, ''), 'qACUSTOMER_ID Visible: False -> True'#10'  (unchecked)');
   Assert.Contains(FieldBlock(TextOf('uSrc.dfm'), 'qACUSTOMER_ID'), 'Visible = False');
 end;

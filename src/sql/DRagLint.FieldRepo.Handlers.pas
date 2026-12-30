@@ -1311,13 +1311,12 @@ end;
 
 { The unit without the region, its lines gone as a whole. A region that starts with the semicolon the hand code before it
   lacks leaves that semicolon when hand code follows. }
-function WithoutCalcRegion(const pText, pFile: string; pState: TDlfrRegionState; const pRegion: TDlfrRegion): TFrPlaceText;
+function WithoutCalcRegion(const pText: string; pState: TDlfrRegionState; const pRegion: TDlfrRegion): TFrPlaceText;
 var
   VFirst, VLast: Integer;
   VCode, VGlue: string;
 begin
   Result := Default(TFrPlaceText);
-  Result.FileName := pFile;
   Result.Text := pText;
   if pState <> drsIntact then
     Exit;
@@ -1384,7 +1383,7 @@ begin
   VRegion := Default(TDlfrRegion);
   if FindDlfrRegion(pNew, pJob.RegionId, VRegion, Result) = drsAbsent then
     Exit('the region is lost');
-  VText := WithoutCalcRegion(pNew, pOld.FileName, drsIntact, VRegion);
+  VText := WithoutCalcRegion(pNew, drsIntact, VRegion);
   if Rx('\s+').Replace(VText.Text, '') <> Rx('\s+').Replace(pOld.Text, '') then
     Exit('the hand-written code would change');
   VPlace := PlaceCalcRegion(VText, pJob.Place);
@@ -1399,7 +1398,7 @@ var
   VPlace: TFrPlace;
   VSpot: TMethodSpot;
 begin
-  VOld := WithoutCalcRegion(pText, pFile, pState, pRegion);
+  VOld := WithoutCalcRegion(pText, pState, pRegion);
   VPlace := PlaceCalcRegion(VOld, pJob.Place);
   pReason := VPlace.Reason;
   pNotes := VPlace.Notes;

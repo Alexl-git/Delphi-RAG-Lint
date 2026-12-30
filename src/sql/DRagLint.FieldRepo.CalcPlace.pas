@@ -55,8 +55,6 @@ type
   TFrPlaceText = record
     /// <summary>The unit text without the region of the job; 7-bit ASCII.</summary>
     Text: string;
-    /// <summary>File name for the parser.</summary>
-    FileName: string;
     /// <summary>1-based offset in Text where the region stood; 0 = there is none yet.</summary>
     Current: Integer;
     /// <summary>Lines the region had: added to the line numbers of messages behind Current.</summary>
@@ -102,11 +100,14 @@ uses
   System.Generics.Collections,
   System.RegularExpressions,
   TreeSitter,
-  DRagLint.LSP.SyntaxTree,
+  TreeSitterLib,
   DRagLint.FieldRepo.HandlersRegions;
+
+function tree_sitter_delphi13: PTSLanguage; cdecl; external 'tree-sitter-delphi13' delayed; // not from the parser unit: it uses the whole engine
 
 const
   LF = #10;
+  READ_CHUNK = 65536; // bytes per read of the parser
   N_PROC = 'defProc';
   N_BLOCK = 'block';
   KW_BEGIN = 'begin';
@@ -1193,13 +1194,34 @@ begin
   Result := True;
 end;
 
+{ The syntax tree of a unit in 7-bit ASCII; nil = none. }
+function ParseUnit(const pText: string): TTSTree;
+var
+  VBytes: TBytes;
+  VParser: TTSParser;
+begin
+  VBytes := TEncoding.ASCII.GetBytes(pText);
+  VParser := TTSParser.Create;
+  try
+    VParser.Language := tree_sitter_delphi13;
+    Result := VParser.Parse(
+      function(pByteIndex: UInt32; pPosition: TTSPoint; var pBytesRead: UInt32): TBytes
+      begin
+        Result := Copy(VBytes, Integer(pByteIndex), READ_CHUNK);
+        pBytesRead := Length(Result);
+      end, TTSInputEncoding.TSInputEncodingUTF8);
+  finally
+    VParser.Free;
+  end;
+end;
+
 function TPlacer.Execute: TFrPlace;
 var
   VTree: TTSTree;
   VBlock: TTSNode;
 begin
   Result := Default(TFrPlace);
-  VTree := ParseDelphiUtf8(TEncoding.ASCII.GetBytes(FUnit.Text), FUnit.FileName);
+  VTree := ParseUnit(FUnit.Text);
   if VTree = nil then
     Exit;
   try

@@ -197,6 +197,7 @@ uses
   DragLint.Plugin.HintText in '..\..\..\src\delphi-plugin\DragLint.Plugin.HintText.pas';
 
 const
+  PRICE_ID = 1; // the only insert of the plan; unchecked when the dataset lacks PRICE
   NL = #13#10;
   MAX_COMBO_ROWS = 8;
   QTY_EDITOR = '        PropertiesClassName = ''TcxSpinEditProperties''' + NL + '        Width = 64' + NL;
@@ -362,7 +363,7 @@ begin
     'Properties.ValueType = vtInteger' + NL + 'Properties.MinValue = 1.000000000000000000')], ['tvOrdersQTY']));
   VBase := Plan(VForm, 'tvOrders', [PriceRow], nil);
   VAgain := VForm;
-  VAgain.DfmBytes := ApplyGridWrite(VBase, GridWriteDefaultIds(VBase))[0].NewBytes;
+  VAgain.DfmBytes := ApplyGridWrite(VBase, [PRICE_ID])[0].NewBytes;
   VAgain := FormWith(VAgain, QTY_EDITOR, '        PropertiesClassName = ''TcxTextEditProperties''' + NL
     + '        Properties.MaxLength = 5' + NL + '        Width = 64' + NL);
   CheckComposed('P10b a class change (rows that require each other) next to a Caption row: composed = applied',
@@ -391,7 +392,7 @@ begin
   VForm := LoadForm('gridwrite', 'uGridWrite');
   VBase := Plan(VForm, 'tvOrders', [PriceRow], nil);
   VAgain := VForm;
-  VAgain.DfmBytes := ApplyGridWrite(VBase, GridWriteDefaultIds(VBase))[0].NewBytes;
+  VAgain.DfmBytes := ApplyGridWrite(VBase, [PRICE_ID])[0].NewBytes;
   VAgain := FormWith(VAgain, QTY_EDITOR, '        PropertiesClassName = ''TcxTextEditProperties''' + NL
     + '        Properties.MaxLength = 5' + NL + '        Width = 64' + NL);
   VPlan := Plan(VAgain, 'tvOrders', [Stored('QTY', 'Qty', 0, 'TcxSpinEditProperties', 'Properties.ValueType = vtFloat'),
