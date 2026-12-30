@@ -63,15 +63,22 @@ begin
     end);
 end;
 
+{ The file in the editor. A routine of its own: its interfaces end here, and none holds the edit buffer while the dialog runs (RAD Studio may be closed then). }
+function FileInEditor: string;
+var
+  Editor: IOTAEditorServices;
+begin
+  Result:= '';
+  if Supports(BorlandIDEServices, IOTAEditorServices, Editor) and (Editor.TopView <> nil) and (Editor.TopView.Buffer <> nil) then
+    Result:= Editor.TopView.Buffer.FileName;
+end;
+
 procedure InvokeRenameUnit(Sender: TObject);
 var
   Spec: TRefactorDialogSpec;
   WhyNot: string;
-  Editor: IOTAEditorServices;
 begin
-  var UnitFile:= '';
-  if Supports(BorlandIDEServices, IOTAEditorServices, Editor) and (Editor.TopView <> nil) and (Editor.TopView.Buffer <> nil) then
-    UnitFile:= Editor.TopView.Buffer.FileName;
+  var UnitFile:= FileInEditor;
   if not SameText(ExtractFileExt(UnitFile), EXT_PAS) then
   begin
     IdeShowMessage('drag-lint: ' + RENAME_UNIT_WHAT + ': open the unit in the editor first.');
@@ -91,6 +98,7 @@ begin
   var NewName:= '';
   Spec.FixedArgs:= Spec.FixedArgs + ['--kind', 'unit', '--in', UnitFile, '--project', Project.FileName, '--platform', Project.CurrentPlatform];
   Spec.Fields:= RenameUnitFields(UnitFile, OtherGroupProjects(Project.FileName));
+  Project:= nil; { for the same reason }
   Spec.Compose:=
     function(const pValues: TArray<string>; out pArgs: TArray<string>): string
     begin
