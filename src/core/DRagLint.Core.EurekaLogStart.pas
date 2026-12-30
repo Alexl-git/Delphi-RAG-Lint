@@ -1,6 +1,6 @@
 unit DRagLint.Core.EurekaLogStart;
 
-/// <summary>Keeps EurekaLog from ending threads by force when the program starts. Stands before ExceptionLog7 in the uses clause of
+/// <summary>Keeps EurekaLog from starting threads of its own when the program starts. Stands before ExceptionLog7 in the uses clause of
 /// a program with EurekaLog; DRagLint.Core.EurekaLogStarted stands behind it and puts EurekaLog's settings back.</summary>
 /// <remarks>EurekaLog 7.17 (ESysInfo._InitializeSysInfo) starts a thread at every program start, waits two seconds for it and then ends it with
 /// TerminateThread. On a full machine the thread can hold the Windows loader lock at that moment: the lock is never free again and the program
@@ -8,9 +8,12 @@ unit DRagLint.Core.EurekaLogStart;
 /// itself does not count as one. There is no option against it. So while EurekaLog starts it reads its settings from a file of ours that holds an
 /// address. Nothing is sent to it: it is read once, for this decision, and never reaches a report. The user's settings in the registry are neither
 /// read nor written in that time. Without the file (a folder that cannot be written) EurekaLog starts as it always did.
-/// <para>2.12: a second thread had the same end (ExceptionLog7, SearchTThreadExecuteRetAddr). It only finds out from which place TThread calls
-/// Execute, and is ended after 0.6 seconds. We find that place first, with a thread nobody ends, and EurekaLog then does not look for it.</para>
-/// <para>Test: TDLTV210CelogErrorReportTest.SlowThreadsAtTheStartAreNotEnded.</para></remarks>
+/// <para>2.14: two more threads (ExceptionLog7, DetectThreadFallback) only find out from which places the RTL calls the code of a thread. The
+/// first gets 500 ms and is then forgotten: on a full machine it took its first step after the RTL had freed its memory, an access violation in
+/// System.ThreadWrapper after the program's last line, exit code 0xC0000005. The second is ended by force after 0.6 seconds. We tell EurekaLog in
+/// its own way that the place was looked for and not found; then it starts neither. It would use the places only to name the kind of a thread in a
+/// report when its own hook of CreateThread is not there. No thread, so nobody has to wait for one, at the start or at the end.</para>
+/// <para>Test: TDLTV210CelogErrorReportTest.EurekaLogStartsNoThread.</para></remarks>
 
 interface
 
@@ -23,14 +26,13 @@ implementation
 uses
   Winapi.Windows,
   System.SysUtils,
-  System.Classes,
   EConsts,
   EConfig,
-  EDisAsm,
   EThreadsManager;
 
 const
   START_FILE = 'eurekalog-start.ini';
+  LOOKED_FOR_NOT_FOUND = Pointer(1); { EurekaLog's own mark, see SearchBeginThreadRetAddr }
   { not an address of anybody: .invalid is reserved for that. An address at example.com would not count for EurekaLog. }
   NOBODY = 'nobody@drag-lint.invalid';
 
@@ -53,37 +55,6 @@ begin
   SetupConfig(True, EGeneralEurekaLogRegistryKey);
 end;
 
-type
-  { Notes the place in System.Classes that calls Execute, in the form EurekaLog keeps it. }
-  TCallerOfExecute = class(TThread)
-  protected
-    procedure Execute; override;
-  end;
-
-procedure TCallerOfExecute.Execute;  // dl:ok exception-escapes-thread@6d8c -- one read of the stack; before the program has begun there is nobody to report to
-begin
-  _TThreadExecuteRetAddr:= GetAddrByRetAddr(ReturnAddress);
-end;
-
-procedure FindCallerOfExecute;
-begin
-  _InDetectThreadFallbackInc; { EurekaLog leaves the thread alone, as it does with its own }
-  try
-    try
-      var T: TCallerOfExecute:= TCallerOfExecute.Create(False);
-      try
-        WaitForSingleObject(T.Handle, INFINITE); { however long a full machine takes: ending it early is the fault this unit is for }
-      finally
-        T.Free;
-      end;
-    except  // dl:ok try-except-swallowed@84b9 -- the reason stands at the handler
-      on EThread do ;  // dl:ok empty-on-handler@9aa2 -- no thread to be had: EurekaLog looks for the place itself, as before
-    end;
-  finally
-    _InDetectThreadFallbackDec;
-  end;
-end;
-
 procedure UseStartFile;
 var
   F: string;
@@ -96,6 +67,6 @@ end;
 
 initialization
   UseStartFile;
-  FindCallerOfExecute;
+  _BeginThreadRetAddr:= LOOKED_FOR_NOT_FOUND;
 
 end.
