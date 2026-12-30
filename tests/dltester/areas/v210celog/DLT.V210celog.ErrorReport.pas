@@ -124,12 +124,13 @@ const
   THREAD_NAME = $406D1388; { the exception that only names a thread }
 begin
   Result := 0;
+  pExitCode := -1; { not ended }
   var Si: TStartupInfo := Default(TStartupInfo);
   var Pi: TProcessInformation;
   Si.cb := SizeOf(Si);
   var Cmd: string := '"' + pExe + '" ' + pArgs;
   UniqueString(Cmd);
-  Win32Check(CreateProcess(nil, PChar(Cmd), nil, nil, False, DEBUG_ONLY_THIS_PROCESS or CREATE_NO_WINDOW, nil, nil, Si, Pi));
+  Win32Check(CreateProcess(PChar(pExe), PChar(Cmd), nil, nil, False, DEBUG_ONLY_THIS_PROCESS or CREATE_NO_WINDOW, nil, nil, Si, Pi));
   try
     var Base: NativeUInt := 0;
     var Size: NativeUInt := 0;
