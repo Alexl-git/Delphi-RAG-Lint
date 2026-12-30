@@ -65,6 +65,10 @@ type
     /// <summary>The section's "libraryResolve" opt-in (item 4): open the platform library as an
     /// extra store for this section's call-resolve pass. False for library sections.</summary>
     LibraryResolve: Boolean;
+    /// <summary>The index file of "libraryResolve": "name or path"; '' for true and false (then the platform library is meant).</summary>
+    LibraryResolveDb: string;
+    /// <summary>Why the named library is not known; '' otherwise. A section with this is not built.</summary>
+    LibraryResolveError: string;
     /// <summary>Library sections: the compiler label the {compiler} token of the
     /// db template expanded to ('D13', 'D12', ...); '' for other sections.</summary>
     CompilerLabel: string;
@@ -503,6 +507,9 @@ begin
         PS.Roots:= ResolveRoots(Sec, AManifest.RootDir);
         PS.Filter:= BuildFilter(AManifest, Sec);
         PS.LibraryResolve:= Sec.LibraryResolve;
+        PS.LibraryResolveDb:= '';
+        PS.LibraryResolveError:= '';
+        if Sec.LibraryResolveName <> '' then NamedLibraryDb(AManifest, Sec.LibraryResolveName, PS.LibraryResolveDb, PS.LibraryResolveError);
         Items.Add(PS);
       end;
     end; // for

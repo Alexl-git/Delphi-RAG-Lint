@@ -768,8 +768,8 @@
     "version": "2.10.0"
   },
   "features/index.md": {
-    "hash": "b1290a5aa9dd752eda98487d488ffca3d928b85ae347acc6e2066e579374c022",
-    "version": "2.12.0"
+    "hash": "cd5af4abf51da24dd690aa15d359b4f712ae00bc194b4ad13f1c73e6856ef32f",
+    "version": "2.14.0"
   },
   "features/info.md": {
     "hash": "2b68cbf7f22e2adbaa73d55818d57e087bdac8cff3b4b8868460a7c569f9bdfd",
@@ -1656,8 +1656,8 @@
     "version": "2.12.0"
   },
   "features/v1511-res-fixes.md": {
-    "hash": "f4476410cd542fadeddd6c547b83ec07c05290d578d0f258c59bdfe5812563eb",
-    "version": "2.12.0"
+    "hash": "2496b6782b378ea6faa7c0d7984745026dc747d3b8b8b1d34e3c3329540ff1a1",
+    "version": "2.14.0"
   },
   "features/v152-atla-rules.md": {
     "hash": "f131c4a3b2063150863de9d83560dbba70d10fd3d42d17586eb6d668980a4682",
@@ -1688,8 +1688,8 @@
     "version": "2.8.0"
   },
   "features/v152-extr-resolve.md": {
-    "hash": "8b3a37c7c33a2f8380c0730780c8013d6c569ff1f46a803a4fa9333f2c093621",
-    "version": "2.12.0"
+    "hash": "61fd880ae5689594608478e3da414c68b44c8f6ddb64dda45bd650f8ff925ad4",
+    "version": "2.14.0"
   },
   "features/v152-extract-constant.md": {
     "hash": "d110d86ba28072f334c1d30953ed6e715bbc00f32073eb9846a8db3175f51289",

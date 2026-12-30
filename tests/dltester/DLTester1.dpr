@@ -1702,6 +1702,8 @@ uses
   DLT.Area.V280d5fix28 in 'areas\v280d5fix28\DLT.Area.V280d5fix28.pas',
   DLT.V280d5fix28.DprOnly in 'areas\v280d5fix28\DLT.V280d5fix28.DprOnly.pas',
   DLT.V280d5fix28.OldAdvice in 'areas\v280d5fix28\DLT.V280d5fix28.OldAdvice.pas',
+  DLT.Area.V315liblink in 'areas\v315liblink\DLT.Area.V315liblink.pas',
+  DLT.V315liblink.LibraryLink in 'areas\v315liblink\DLT.V315liblink.LibraryLink.pas',
   DLT.Area.V280inbox28 in 'areas\v280inbox28\DLT.Area.V280inbox28.pas',
   DLT.V280inbox28.StarDirectives in 'areas\v280inbox28\DLT.V280inbox28.StarDirectives.pas',
   DLT.V280inbox28.CommentBlock in 'areas\v280inbox28\DLT.V280inbox28.CommentBlock.pas',

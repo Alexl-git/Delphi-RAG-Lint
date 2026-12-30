@@ -38,6 +38,8 @@ begin
   Writeln('                               A value receiver typed by NAME binds too (S.Read with S: TStream -> System.Classes.TStream.Read; refs.receiver_type_text');
   Writeln('                               records the type). Without the flag, a manifest section opts in with "libraryResolve": true (default false):');
   Writeln('                               index --all / index --project then open the platform library for the resolve pass only.');
+  Writeln('                               "libraryResolve": "Library-D5" names the library instead: a section of drag-lint.json or a path of its index.');
+  Writeln('                               A listed unit that the library of the run has is not reported missing; with 0 symbols it has a warning of its own.');
   Writeln('                               WALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...');
   Writeln('                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]');
   Writeln('                               --exclude, --exclude-under and --include-only are repeatable and prune the walk;');
@@ -1517,6 +1519,8 @@ begin
     Writeln('                               A value receiver typed by NAME binds too (S.Read with S: TStream -> System.Classes.TStream.Read; refs.receiver_type_text');
     Writeln('                               records the type). Without the flag, a manifest section opts in with "libraryResolve": true (default false):');
     Writeln('                               index --all / index --project then open the platform library for the resolve pass only.');
+    Writeln('                               "libraryResolve": "Library-D5" names the library instead: a section of drag-lint.json or a path of its index.');
+    Writeln('                               A listed unit that the library of the run has is not reported missing; with 0 symbols it has a warning of its own.');
     Writeln('                               WALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...');
     Writeln('                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]');
     Writeln('                               --exclude, --exclude-under and --include-only are repeatable and prune the walk;');

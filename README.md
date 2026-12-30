@@ -608,7 +608,7 @@ A project index is built with the project's own defines (`DEBUG`, `madExcept`,
 records each unit's conditional header and an active-code fingerprint, and:
 
 - **Project copies** (`"settings": { "conditionalCopies": "auto" }`, the default:
-  only for a project that resolves against a library -- section `"libraryResolve": true`
+  only for a project that resolves against a library -- section `"libraryResolve": true` (or `"libraryResolve": "<section name or path>"`)
   or `--library-db`; `"on"` always, `"off"` never). `index --project` gives the project its own copy of a
   library unit it reaches when its defines select different code in it. The `Done.`
   line ends with `copies=<n>` (`off`, or `n/a` for a library built before 1.67).

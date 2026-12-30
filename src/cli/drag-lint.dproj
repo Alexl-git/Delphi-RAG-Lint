@@ -453,6 +453,7 @@
         <DCCReference Include="..\index\DRagLint.Index.IgnoreFiles.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.Closure.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.ListedUnits.pas"/>
+        <DCCReference Include="DRagLint.CLI.LibraryListed.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.IncludeUses.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.NonUnit.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.UsesRecoverWrite.pas"/>
