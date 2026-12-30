@@ -92,7 +92,7 @@ begin
   if not SameText(pUnitFile, pNewFile) and FileExists(pUnitFile) then Exit(False);
   Result:= FindFirst(pNewFile, faAnyFile, Found) = 0;
   if not Result then Exit;
-  Result:= Found.Name = ExtractFileName(pNewFile); { as it is spelled on disk }
+  Result:= CompareStr(Found.Name, ExtractFileName(pNewFile)) = 0; { as it is spelled on disk }
   FindClose(Found);
 end;
 

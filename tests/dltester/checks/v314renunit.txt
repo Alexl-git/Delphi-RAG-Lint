@@ -1,6 +1,10 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLV314RenameUnitPlanTest.ByFile
+@TDLV314RenameUnitPlanTest.DeclaredCodePage
+	.another page
+	.the page of this PC
+TDLV314RenameUnitPlanTest.EditorFollows
 TDLV314RenameUnitPlanTest.EveryPlace
 TDLV314RenameUnitPlanTest.FilesThatMove
 TDLV314RenameUnitPlanTest.LongLiteral
@@ -10,6 +14,9 @@ TDLV314RenameUnitPlanTest.McpTool
 	.the program
 	.unknown
 TDLV314RenameUnitPlanTest.PathOfAnotherUnit_IsNoNote
+@TDLV314RenameUnitPlanTest.PlatformOfTheProject
+	.the other one
+	.the platform of the project
 TDLV314RenameUnitPlanTest.PluginDialog
 @TDLV314RenameUnitPlanTest.Proved
 	.a compiled branch
