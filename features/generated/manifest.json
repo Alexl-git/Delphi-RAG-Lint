@@ -14192,7 +14192,7 @@
       "summary": "Reports tab order, accelerator and shortcut clashes in form files, Action plus OnClick, and (OFF) default names, hidden hints, data components on a form",
       "intro": "Read this to see what each form file check compares, which controls and containers it leaves alone, and how often it fired on real projects.",
       "help": {
-        "what": "`drag-lint lint` rules for form files: `dfm-duplicate-tab-order`, `dfm-conflicting-accelerator`, `dfm-conflicting-shortcut` and `dfm-action-and-onclick` (on by default), and the opt-in `dfm-tab-order-not-visual` (since 2.8: the Tab key goes back up a column or to the left in a row), `dfm-default-component-name`, `dfm-hint-inactive` and `db-component-on-form`. Each compares siblings in the .dfm and leaves alone the controls where the clash is harmless.",
+        "what": "`drag-lint lint` rules for form files: `dfm-duplicate-tab-order`, `dfm-conflicting-accelerator`, `dfm-conflicting-shortcut`, `dfm-action-and-onclick` and `dfm-tab-order-not-visual` (the Tab key goes back up a column or to the left in a row; on by default since 2.13), and the opt-in `dfm-default-component-name`, `dfm-hint-inactive` and `db-component-on-form`. Each compares siblings in the .dfm and leaves alone the controls where the clash is harmless.",
         "when": "Use them on a form that behaves oddly with the keyboard: two controls with the same TabOrder, two Alt-letter accelerators, a shortcut shared by two actions, or an action that also has its own OnClick.",
         "example": "```text\ndrag-lint lint CustomerForm.pas --rule dfm-conflicting-shortcut\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dfm-duplicate-tab-order\n```\n\nThe first reports two actions of one list, or two menu items, with the same shortcut and names both.",
         "flags": "--rule picks rules (naming an opt-in rule runs it); --disable mutes one; --db for lint-all; --json for tools."
@@ -33070,13 +33070,13 @@
           "type": "ide-context",
           "host": "Structure form",
           "caption": "Fix this cycle (dry run)...",
-          "steps": ["In the drag-lint Structure window, Diagnostics tree, right-click a circular-uses finding", "Fix this cycle (dry run)..."]
+          "steps": ["In the drag-lint Structure window, right-click the Diagnostics row (or a circular-uses finding below it)", "Fix this cycle (dry run)..."]
         },
         {
           "type": "ide-context",
           "host": "Structure form",
           "caption": "Apply cycle fix...",
-          "steps": ["In the drag-lint Structure window, Diagnostics tree, right-click a circular-uses finding", "Apply cycle fix... (runs the dry run, asks you to confirm, then --apply)"]
+          "steps": ["In the drag-lint Structure window, right-click the Diagnostics row (or a circular-uses finding below it)", "Apply cycle fix... (runs the dry run, asks you to confirm, then --apply)"]
         },
         {
           "type": "script",

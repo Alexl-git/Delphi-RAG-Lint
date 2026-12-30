@@ -36,6 +36,8 @@ type
     [Test] procedure OneCauseIsOneFinalizationFinding;
     /// <summary>duplicate-code: a clone of two units is one finding although the folder has a copy.</summary>
     [Test] procedure ACopiedFolderRepeatsNoClone;
+    /// <summary>write-only-local: in a file with bare line feeds a // comment before left-out code ends at its line too.</summary>
+    [Test] procedure ACommentEndsAtABareLineFeed;
   end;
 
 implementation
@@ -122,6 +124,26 @@ const
 begin
   var Json: string:= LintFolder('p313_pairs', RULE);
   Assert.AreEqual(1, CountOf(Json, RULE), Json);
+end;
+
+procedure TDLTV313PrecTest.ACommentEndsAtABareLineFeed;
+const
+  RULE = 'write-only-local';
+begin
+  var Work: string:= TDLWorkDir.New('v313prec');
+  try
+    var Src: string:= TPath.Combine(Work, 'src');
+    TDirectory.CreateDirectory(Src);
+    TFile.WriteAllText(TPath.Combine(Src, 'uLeftOut.pas'),
+      TFile.ReadAllText(TDLPaths.Repo('tests\lint-project\p313_d\uLeftOut.pas')).Replace(#13#10, #10), TEncoding.ASCII);
+    var Db: string:= TPath.Combine(Work, 'm.sqlite');
+    TDLEngine.Run(['index', Src, '--db', Db, '--library-db', 'none'], Work);
+    var Json: string:= TDLEngine.Run(['lint-all', '--db', Db, '--library-db', 'none', '--json', '--quiet', '--rule', RULE], Work).StdOut;
+    Assert.AreEqual(1, CountOf(Json, RULE), Json);
+    Assert.Contains(Json, 'Kept');
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
 end;
 
 initialization

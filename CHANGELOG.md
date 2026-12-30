@@ -29,7 +29,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Nothing else ends with `circular-uses`: `pr-report --previous --fail-on` still stops a new circle of units, *Fix this cycle* stands on the *Diagnostics* row
   of the Structure window, the report of `lint-all` still says how many circles there are, and `drag-lint cycles` lists them.
 - `dfm-tab-order-not-visual` is on by default: 17 of 20 findings read in ten libraries were right.
-- `write-only-local`, `object-leak`, `overwrite-before-read`: a `//` comment before code that this build leaves out no longer hides the use behind it.
+- `write-only-local`, `object-leak`, `overwrite-before-read`: in a file with bare line feeds, a `//` comment before code that this build leaves out no longer hides the use behind it.
 - `component-palette-icon`: silent when the unit names a resource file that is not there to be read. `writeln-in-gui-app`: `Write` inside `with TStreamWriter.Create(..) do` is the method.
 - `explain unused-public-symbol` says why methods of a class are not reported.
 

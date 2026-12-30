@@ -151,7 +151,7 @@
 	.routine-nesting-depth silent elsewhere in Nesting (2 FIRE line(s))
 	.rules lists class-too-large (complexity, info, enabled=true)
 	.rules lists ctor-dtor-name (naming, info, enabled=true)
-	.rules lists dpr-declares-routine (structure, hint, enabled=true)
+	.rules lists dpr-declares-routine (structure, hint, enabled=false)
 	.rules lists grouped-declaration (structure, hint, enabled=false)
 	.rules lists legacy-object-type (modernize, hint, enabled=false)
 	.rules lists routine-nesting-depth (complexity, info, enabled=true)

@@ -1,7 +1,9 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV313PrecTest.ACommentEndsAtABareLineFeed
 TDLTV313PrecTest.ACopiedFolderRepeatsNoClone
 @TDLTV313PrecTest.MarksAreMet
+	.a comment before code this build leaves out hides no use
 	.a folder and its copy are one finding
 	.hidden exports of a used unit, Write of a stream writer, a named .dcr that is not there
 	.leaks past a Count, scoped enums, constructor comments

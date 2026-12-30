@@ -2,7 +2,7 @@
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLV171DefaultsOnTest.CatalogueRowsMatch
 TDLV171DefaultsOnTest.ConsecutiveFiresWithTheProfile
-TDLV171DefaultsOnTest.EmptyFiresWithoutEnable
+TDLV171DefaultsOnTest.EmptyFiresWithEnable
 TDLV171DefaultsOnTest.LegacyInitFiresWithoutEnable
 TDLV171DefaultsOnTest.UsesNotAlphabeticalStaysOff
 TDLV171DmGlobalHintTest.CatalogueRowIsHint
