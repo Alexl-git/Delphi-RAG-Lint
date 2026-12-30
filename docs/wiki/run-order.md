@@ -68,17 +68,35 @@ only when the program uses the class.
 
 ## The marks
 
-Marks are the places to look at first. They are no proof of a fault.
+A mark is a **warning** or a **note**, and the report lists and counts them apart.
+
+- **Warning**: the source shows that something is used which a finalization frees. Look here first.
+- **Note**: a thread or hook is still there at the end, and no harm is shown. Either its routine uses no
+  unit variable that a finalization frees, or the source of the routine was not found. The note says which.
+
+In the graph and the chart a warning has a red frame and a note a dashed one. In JSON each mark has
+`"severity": "warning"` or `"note"`. Neither is a proof: whether the routine really runs that late is
+not known.
 
 | Mark | Meaning |
 |---|---|
 | `used-after-finalization` | a step calls into a unit that was finalized before, and the call uses a variable that this unit has freed. A test with `Assigned` in front of it is respected |
-| `thread-not-waited-for` | a thread is created, and its unit neither frees it nor waits for it. It can still run while the units are finalized |
-| `hook-not-removed` | a unit sets a hook, an error procedure or a memory manager and never puts the old one back. The code of a program stays loaded, so this hurts only when the hook uses something that is gone |
+| `thread-not-waited-for` | a thread is created, and its unit neither frees it nor waits for it. It can still run while the units are finalized. A warning when its `Execute` uses a freed variable |
+| `hook-not-removed` | a unit sets a hook, an error procedure or a memory manager, and nothing found in the whole program takes it back. A warning when the hooked routine uses a freed variable |
+
+Delphi's own units are not asked: `System.SysUtils` clears its error procedures only in its own finalization,
+nearly the last one.
+
+A hook that another unit takes back is not marked, also when that unit does it through the parameter of
+the routine that set it (`Install(False)`). If the hooked routine uses a freed variable and the hook is
+taken back in another unit, a note names both places, because the moment is not known. The same is true
+when another unit only sets the hook to `nil`, whoever has set it.
 
 ## What it does not know
 
 - A unit without source keeps its place in the order. Its content is not known, and the report says so.
+- The marks look at unit variables, one call deep. A class variable, a variable reached through another
+  object and a deeper call are not seen.
 - Packages and DLLs that the program loads at run time are not followed.
 - `Halt` in the middle of the program goes straight to the exit procedures.
 - An exception in an initialization ends the start there. Only the units that were initialized are

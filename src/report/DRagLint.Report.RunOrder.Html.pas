@@ -67,10 +67,10 @@ const
     'section{margin:14px 20px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow-x:auto}' + LF +
     'ol{margin:0;padding:0;list-style:none}ol.steps>li{padding:5px 8px 5px 10px;margin:4px 0;border-left:6px solid var(--line);overflow-wrap:anywhere}' + LF +
     'ol.steps ul{margin:2px 0 2px 34px;padding:0;list-style:none;font-size:13px}ol.steps ul ul{margin-left:22px;color:var(--muted)}.n{display:inline-block;min-width:42px;color:var(--muted)}' + LF +
-    '.mark{color:var(--risk)}.place{font:12px/1.5 Consolas,monospace}.legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0}.legend i{display:inline-block;width:14px;height:14px;' +
+    '.mark{color:var(--risk)}.note{color:var(--muted);font-weight:600}.place{font:12px/1.5 Consolas,monospace}.legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0}.legend i{display:inline-block;width:14px;height:14px;' +
     'border:1px solid var(--line);vertical-align:-2px;margin-right:6px}' + LF +
     'svg text{fill:var(--ink);font:12px "Segoe UI",system-ui,sans-serif}svg a:hover rect{stroke:var(--accent);stroke-width:2}svg path{fill:none;stroke:var(--line)}' +
-    'svg rect{stroke:var(--line)}svg rect.risk{stroke:var(--risk);stroke-width:2.5}rect.act{fill:var(--card)}' + LF +
+    'svg rect{stroke:var(--line)}svg rect.risk{stroke:var(--risk);stroke-width:2.5}svg rect.hint{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 2}rect.act{fill:var(--card)}' + LF +
     'rect.k0{fill:var(--k0)}rect.k1{fill:var(--k1)}rect.k2{fill:var(--k2)}rect.k3{fill:var(--k3)}rect.k4{fill:var(--k4)}rect.k5{fill:var(--k5)}rect.k6{fill:var(--k6)}rect.k7{fill:var(--k7)}rect.k8{fill:var(--k8)}' + LF +
     'i.k0{background:var(--k0)}i.k1{background:var(--k1)}i.k2{background:var(--k2)}i.k3{background:var(--k3)}i.k4{background:var(--k4)}i.k5{background:var(--k5)}i.k6{background:var(--k6)}i.k7{background:var(--k7)}i.k8{background:var(--k8)}' + LF +
     'ol.steps>li.k0{border-color:var(--k0)}li.k1,li.k8{border-color:var(--k1)!important}li.k2,li.k6{border-color:var(--k2)!important}li.k3{border-color:var(--k3)!important}li.k4{border-color:var(--k4)!important}' +
@@ -97,7 +97,8 @@ type
     FSteps: TArray<TRunStep>;
     FText: TStringBuilder;
     procedure AddHead(const pOtherPage: string);
-    procedure AddMarks;
+    procedure AddMarks(pWarnings: Boolean; const pId, pTitle: string);
+    function FrameOf(const pStep: TRunStep): string;
     procedure AddLegend;
     procedure AddChart;
     procedure AddGraph;
@@ -143,7 +144,10 @@ begin
 end;
 
 procedure TRunOrderPage.AddHead(const pOtherPage: string);
+var
+  Warnings, Notes: Integer;
 begin
+  CountMarks(FSteps, Warnings, Notes);
   var Name: string:= HtmlEscape(ChangeFileExt(ExtractFileName(FReport.ProgramFile), ''));
   var Title: string:= SideTitle(FSide);
   var Other: string:= SideTitle(if FSide = rsStart then rsEnd else rsStart);
@@ -151,9 +155,9 @@ begin
   FText.Append('<meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''; script-src ''unsafe-inline''">' + LF);
   FText.Append('<title>').Append(Title).Append(' - ').Append(Name).Append('</title>' + LF + '<style>' + LF + PAGE_STYLE + LF + '</style>' + LF);
   FText.Append('<script>document.documentElement.className="js"</script></head>' + LF + '<body>' + LF);
-  FText.AppendFormat('<header><div><h1>%s: %s</h1><p class="muted">%s, %s%s; %d units, %d without source, %d steps</p></div>' + LF,
+  FText.AppendFormat('<header><div><h1>%s: %s</h1><p class="muted">%s, %s%s; %d units, %d without source, %d steps, %d warning(s), %d note(s)</p></div>' + LF,
     [Title, Linked(FReport.ProgramFile, 1, ChangeFileExt(ExtractFileName(FReport.ProgramFile), '')), HtmlEscape(FReport.Platform_), HtmlEscape(FReport.Config),
-    if FReport.Defines = nil then '' else ', ' + HtmlEscape(string.Join(';', FReport.Defines)), Length(FReport.UnitNames), Length(FReport.WithoutSource), Length(FSteps)]);
+    if FReport.Defines = nil then '' else ', ' + HtmlEscape(string.Join(';', FReport.Defines)), Length(FReport.UnitNames), Length(FReport.WithoutSource), Length(FSteps), Warnings, Notes]);
   FText.AppendFormat('<p><a id="other" href="%s">%s</a></p>' + LF, [HtmlEscape(pOtherPage), Other]);
   FText.Append('<div id="tools"><div id="tabs" role="group" aria-label="Views"><button type="button" data-v="graph">Graph</button>' +
     '<button type="button" data-v="chart">Chart</button><button type="button" data-v="text">Text</button></div>' + LF +
@@ -162,7 +166,7 @@ begin
     '<label class="muted">Open source in <select id="editor"><option value="ide">RAD Studio</option><option value="vscode">VS Code</option></select></label></div></header>' + LF);
 end;
 
-procedure TRunOrderPage.AddMarks;
+procedure TRunOrderPage.AddMarks(pWarnings: Boolean; const pId, pTitle: string);
 var
   Any: Boolean;
 begin
@@ -170,14 +174,25 @@ begin
   for var I: Integer:= 0 to High(FSteps) do
     for var Mark: TRunMark in FSteps[I].Marks do
     begin
-      if not Any then FText.Append('<section id="marks"><h2>Look here first</h2><ul>' + LF);
+      if Mark.IsWarning <> pWarnings then Continue;
+      if not Any then FText.AppendFormat('<section id="%s"><h2>%s</h2><ul>' + LF, [pId, pTitle]);
       Any:= True;
-      FText.AppendFormat('<li><span class="mark">%s</span> step %d, %s: %s%s</li>' + LF, [MARK_KINDS[Mark.Kind], I + 1, HtmlEscape(StepText(FSteps[I])),
-        HtmlEscape(Mark.Text), PlaceLink(Mark.FileName, Mark.Line)]);
+      FText.AppendFormat('<li><span class="%s">%s</span> step %d, %s: %s%s</li>' + LF, [if pWarnings then 'mark' else 'note', MARK_KINDS[Mark.Kind], I + 1,
+        HtmlEscape(StepText(FSteps[I])), HtmlEscape(Mark.Text), PlaceLink(Mark.FileName, Mark.Line)]);
     end;
   if Any then FText.Append('</ul></section>' + LF);
 end;
 
+{ The class of the frame around a step: a warning wins over a note. }
+function TRunOrderPage.FrameOf(const pStep: TRunStep): string;
+begin
+  Result:= '';
+  for var Mark: TRunMark in pStep.Marks do
+  begin
+    if Mark.IsWarning then Exit(' risk');
+    Result:= ' hint';
+  end;
+end;
 procedure TRunOrderPage.AddLegend;
 var
   Counts: array [TRunStepKind] of Integer;
@@ -195,13 +210,13 @@ procedure TRunOrderPage.AddChart;
 begin
   FText.Append('<section id="chart"><h2>Every step, in the order of the run</h2>' + LF);
   AddLegend;
-  FText.Append('<p class="muted">Left to right, then the next row. A red frame carries a mark. A click opens the source.</p>' + LF);
+  FText.Append('<p class="muted">Left to right, then the next row. A red frame carries a warning, a dashed frame a note. A click opens the source.</p>' + LF);
   FText.AppendFormat('<svg width="%d" height="%d" role="img" aria-label="Steps in the order of the run">' + LF,
     [CELLS_PER_ROW * CELL + 2, ((Length(FSteps) + CELLS_PER_ROW - 1) div CELLS_PER_ROW) * (CELL + CELL_GAP) + 2]);
   for var I: Integer:= 0 to High(FSteps) do
   begin
     var Rect: string:= Format('<rect class="k%d%s" x="%d" y="%d" width="%d" height="%d"><title>%d  %s</title></rect>', [Ord(FSteps[I].Kind),
-      if FSteps[I].Marks = nil then '' else ' risk', (I mod CELLS_PER_ROW) * CELL + 1, (I div CELLS_PER_ROW) * (CELL + CELL_GAP) + 1, CELL - 2, CELL, I + 1, HtmlEscape(StepText(FSteps[I]))]);
+      FrameOf(FSteps[I]), (I mod CELLS_PER_ROW) * CELL + 1, (I div CELLS_PER_ROW) * (CELL + CELL_GAP) + 1, CELL - 2, CELL, I + 1, HtmlEscape(StepText(FSteps[I]))]);
     if FSteps[I].FileName = '' then
       FText.Append(Rect).Append(LF)
     else
@@ -291,7 +306,7 @@ begin
       end;
       Unfold;
       Arrow;
-      Box(Step.FileName, Step.Line, STEP_LEFT, Top, STEP_WIDTH, STEP_CHARS, Format('k%d%s', [Ord(Step.Kind), if Step.Marks = nil then '' else ' risk']),
+      Box(Step.FileName, Step.Line, STEP_LEFT, Top, STEP_WIDTH, STEP_CHARS, Format('k%d%s', [Ord(Step.Kind), FrameOf(Step)]),
         Format('%d%s  %s', [I + 1, if Step.Certain then '' else '?', StepText(Step)]), StepText(Step) + (if Step.Note = '' then '' else ' - ' + Step.Note));
       Row:= 0;
       if Step.IsOwn then AddActions(Step, Top);
@@ -323,7 +338,7 @@ begin
     if Step.Note <> '' then FText.Append(' <span class="muted">').Append(HtmlEscape(Step.Note)).Append('</span>');
     if (Step.Marks <> nil) or (Step.Actions <> nil) then FText.Append('<ul>');
     for var Mark: TRunMark in Step.Marks do
-      FText.AppendFormat('<li class="mark">%s: %s%s</li>', [MARK_KINDS[Mark.Kind], HtmlEscape(Mark.Text), PlaceLink(Mark.FileName, Mark.Line)]);
+      FText.AppendFormat('<li class="%s">%s: %s%s</li>', [if Mark.IsWarning then 'mark' else 'note', MARK_KINDS[Mark.Kind], HtmlEscape(Mark.Text), PlaceLink(Mark.FileName, Mark.Line)]);
     for var Action: TRunAction in Step.Actions do
     begin
       FText.Append('<li>').Append(Linked(if Action.CalledFile = '' then Action.FileName else Action.CalledFile,
@@ -353,7 +368,8 @@ end;
 function TRunOrderPage.Build(const pOtherPage: string): string;
 begin
   AddHead(pOtherPage);
-  AddMarks;
+  AddMarks(True, 'warnings', 'Warnings: the source shows a use after the end');
+  AddMarks(False, 'notes', 'Notes: still there at the end, no harm is shown');
   AddGraph;
   AddChart;
   AddSteps;

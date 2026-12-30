@@ -667,6 +667,7 @@ uses
   DRagLint.Report.RunOrder.Code in '..\report\DRagLint.Report.RunOrder.Code.pas',
   DRagLint.Report.RunOrder.Units in '..\report\DRagLint.Report.RunOrder.Units.pas',
   DRagLint.Report.RunOrder in '..\report\DRagLint.Report.RunOrder.pas',
+  DRagLint.Report.RunOrder.Hooks in '..\report\DRagLint.Report.RunOrder.Hooks.pas',
   DRagLint.Report.RunOrder.Marks in '..\report\DRagLint.Report.RunOrder.Marks.pas',
   DRagLint.Report.RunOrder.Text in '..\report\DRagLint.Report.RunOrder.Text.pas',
   DRagLint.Report.RunOrder.Html in '..\report\DRagLint.Report.RunOrder.Html.pas',

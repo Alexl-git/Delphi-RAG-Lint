@@ -994,6 +994,7 @@
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.Code.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.Units.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.RunOrder.Hooks.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.Marks.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.Text.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RunOrder.Html.pas"/>

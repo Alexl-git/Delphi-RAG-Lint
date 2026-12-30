@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "2.14.0",
   "summary": "Shows what a program runs before Application.Run and after it returns, in the true order, with links to the source and marks for likely crashes",
-  "intro": "Read this when a program crashes while it starts or while it ends. run-order lists every step before Application.Run, or every step after it returns: initialization and finalization of each unit, class constructors and destructors, exit procedures, the release of unit variables, the memory manager and what Windows does last. It follows the uses clauses as the compiler does, for the platform, configuration and defines you name, and says what each step calls and frees. It marks threads that nobody waits for, units used after their finalization, and hooks that stay.",
+  "intro": "Read this when a program crashes while it starts or while it ends. run-order lists every step before Application.Run, or every step after it returns: initialization and finalization of each unit, class constructors and destructors, exit procedures, the release of unit variables, the memory manager and what Windows does last. It follows the uses clauses as the compiler does, for the platform, configuration and defines you name, and says what each step calls and frees. It marks threads that nobody waits for, units used after their finalization, and hooks that nothing in the program takes back: as a warning when the source shows the use of something freed, otherwise as a note.",
   "help": {
     "what": "`drag-lint run-order end --project <x.dproj>` lists everything that happens after `Application.Run` returns, in the order of the run; `run-order start` lists everything before it. Each step names the unit, the file and the line, and what it calls or frees, followed one level deep. It reads the source files and needs no index.",
     "when": "Use it when a program crashes, hangs or reports a leak while it starts or ends, or before you move code into an `initialization` or `finalization` section.",
@@ -23,7 +23,7 @@
     {
       "type": "ide-menu",
       "path": "drag-lint > Reports > Program end",
-      "steps": ["Open the project", "Choose drag-lint > Reports > Program end", "Look at the marks at the top first; click a unit, class or line to open its source"]
+      "steps": ["Open the project", "Choose drag-lint > Reports > Program end", "Look at the warnings at the top first; click a unit, class or line to open its source"]
     },
     {
       "type": "cli",
@@ -91,6 +91,6 @@
     "date": "2026-12-30",
     "by": "ENGINE",
     "build": "2.14.0",
-    "surfaceHash": "ef91e4d4b9fff0432aa2c9ecb6135e2ec9207a24413f02b4f9fedb260dd21123"
+    "surfaceHash": "ce4bdda520c9bc19fca903f02ed863f0e5281ec7eb502cbd2712c2e6443cae68"
   }
 }

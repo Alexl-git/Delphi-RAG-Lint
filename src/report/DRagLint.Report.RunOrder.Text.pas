@@ -20,6 +20,12 @@ type
 /// <param name="pSide">Program start or program end.</param>
 /// <param name="pOwnOnly">True leaves out the units that are not the project's own.</param>
 /// <returns>Lines with CRLF. Every place is written file(line), which the IDE's message view and terminals can open.</returns>
+/// <summary>Counts the marks of some steps.</summary>
+/// <param name="pSteps">The steps.</param>
+/// <param name="pWarnings">Marks for which the source shows a use after the end.</param>
+/// <param name="pNotes">The other ones.</param>
+procedure CountMarks(const pSteps: TArray<TRunStep>; out pWarnings, pNotes: Integer);
+
 function RunOrderText(const pReport: TRunOrderReport; pSide: TRunOrderSide; pOwnOnly: Boolean): string;
 
 /// <summary>One side of the report as one JSON document (schema run-order/1).</summary>
@@ -98,14 +104,38 @@ begin
   Result:= if pFile = '' then '' else if pLine > 0 then Format('%s(%d)', [pFile, pLine]) else pFile;
 end;
 
+procedure CountMarks(const pSteps: TArray<TRunStep>; out pWarnings, pNotes: Integer);
+begin
+  pWarnings:= 0;
+  pNotes:= 0;
+  for var Step: TRunStep in pSteps do
+    for var Mark: TRunMark in Step.Marks do
+      if Mark.IsWarning then Inc(pWarnings) else Inc(pNotes);
+end;
+
 function RunOrderText(const pReport: TRunOrderReport; pSide: TRunOrderSide; pOwnOnly: Boolean): string;
 var
   Text: TStringBuilder;
-  Number, Marks: Integer;
+  Number, Warnings, Notes: Integer;
 
   procedure Line(const pLine: string);
   begin
     Text.Append(pLine).Append(sLineBreak);
+  end;
+
+  { The marks of one weight; nothing when there are none. }
+  procedure AddMarks(const pSteps: TArray<TRunStep>; pWarnings: Boolean; const pTitle: string);
+  begin
+    var HasTitle: Boolean:= False;
+    for var I: Integer:= 0 to High(pSteps) do
+      for var Mark: TRunMark in pSteps[I].Marks do
+      begin
+        if Mark.IsWarning <> pWarnings then Continue;
+        if not HasTitle then Line('');
+        if not HasTitle then Line(pTitle);
+        HasTitle:= True;
+        Line(Format('  step %d  [%s] %s: %s', [I + 1, MARK_KINDS[Mark.Kind], Place(Mark.FileName, Mark.Line), Mark.Text]));
+      end;
   end;
 
 begin
@@ -114,22 +144,11 @@ begin
     var Steps: TArray<TRunStep>:= if pSide = rsStart then pReport.StartSteps else pReport.EndSteps;
     Line(Format('%s of %s  (%s, %s%s)', [SideTitle(pSide), pReport.ProgramFile, pReport.Platform_, pReport.Config,
       if pReport.Defines = nil then '' else ', defines ' + string.Join(';', pReport.Defines)]));
-    Marks:= 0;
-    for var Step: TRunStep in Steps do Inc(Marks, Length(Step.Marks));
-    Line(Format('%d units, %d without source; %d steps, %d marks. %s', [Length(pReport.UnitNames), Length(pReport.WithoutSource), Length(Steps),
-      Marks, if pReport.HasRun then 'The main block calls Application.Run.' else 'The main block does not call Application.Run: it counts as a whole.']));
-    if Marks > 0 then
-    begin
-      Line('');
-      Line('MARKS (places to look at first)');
-      Number:= 0;
-      for var Step: TRunStep in Steps do
-      begin
-        Inc(Number);
-        for var Mark: TRunMark in Step.Marks do
-          Line(Format('  step %d  [%s] %s: %s', [Number, MARK_KINDS[Mark.Kind], Place(Mark.FileName, Mark.Line), Mark.Text]));
-      end;
-    end;
+    CountMarks(Steps, Warnings, Notes);
+    Line(Format('%d units, %d without source; %d steps, %d warning(s), %d note(s). %s', [Length(pReport.UnitNames), Length(pReport.WithoutSource), Length(Steps),
+      Warnings, Notes, if pReport.HasRun then 'The main block calls Application.Run.' else 'The main block does not call Application.Run: it counts as a whole.']));
+    AddMarks(Steps, True, 'WARNINGS (the source shows a use after the end; look here first)');
+    AddMarks(Steps, False, 'NOTES (still there at the end; no harm is shown)');
     Line('');
     Line('STEPS (in the order of the run)');
     Number:= 0;
@@ -139,7 +158,7 @@ begin
       if not IsShown(Step, pOwnOnly) then Continue;
       Line(Format('%5d%s %s%s', [Number, if Step.Certain then ' ' else '?', StepText(Step), if Step.FileName = '' then '' else '  ' + Place(Step.FileName, Step.Line)]));
       if Step.Note <> '' then Line('        ' + Step.Note);
-      for var Mark: TRunMark in Step.Marks do Line(Format('      ! [%s] %s  %s', [MARK_KINDS[Mark.Kind], Mark.Text, Place(Mark.FileName, Mark.Line)]));
+      for var Mark: TRunMark in Step.Marks do Line(Format('      %s [%s] %s  %s', [if Mark.IsWarning then '! warning' else '- note', MARK_KINDS[Mark.Kind], Mark.Text, Place(Mark.FileName, Mark.Line)]));
       for var Action: TRunAction in Step.Actions do
       begin
         Line(Format('        %s  %s', [ActionText(Action.Action), Place(Action.FileName, Action.Action.Line)]));
@@ -194,7 +213,7 @@ begin
   Marks:= TJSONArray.Create;
   Result.AddPair('marks', Marks);
   for var Mark: TRunMark in pStep.Marks do
-    Marks.AddElement(TJSONObject.Create.AddPair('kind', MARK_KINDS[Mark.Kind]).AddPair('text', Mark.Text).AddPair('file', Mark.FileName)
+    Marks.AddElement(TJSONObject.Create.AddPair('kind', MARK_KINDS[Mark.Kind]).AddPair('severity', if Mark.IsWarning then 'warning' else 'note').AddPair('text', Mark.Text).AddPair('file', Mark.FileName)
       .AddPair('line', TJSONNumber.Create(Mark.Line)));
 end;
 

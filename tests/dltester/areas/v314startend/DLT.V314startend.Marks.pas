@@ -19,7 +19,7 @@ type
     FWork: string;
     FStart: string;
     FEnd: string;
-    function Marks(const pKind: string): Integer;
+    function Marks(const pKind: string; pWarning: Boolean): Integer;
   public
     /// <summary>Writes the program and reads both sides once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -34,8 +34,15 @@ type
     [Test] procedure UsedAfterFinalization;
     /// <summary>A thread that is created and never freed or waited for is marked; one that its unit frees is not.</summary>
     [Test] procedure ThreadNobodyWaitsFor;
-    /// <summary>A windows hook without its counterpart is marked; one that is removed is not.</summary>
+    /// <summary>A windows hook without its counterpart is a note; one that is removed is not marked.</summary>
     [Test] procedure HookThatStays;
+    /// <summary>A hook that another unit takes back, through the parameter of the routine that set it, is not marked. When another unit
+    /// sets nil, whoever has set the hook, a note names that place.</summary>
+    [Test] procedure HookTakenBackElsewhere;
+    /// <summary>A hooked routine that uses a list which a finalization frees is a warning, one that writes a number is a note.</summary>
+    [Test] procedure HookWarningOrNote;
+    /// <summary>Warnings and notes are counted and listed apart, in the text, in the JSON and on the page.</summary>
+    [Test] procedure WarningsAndNotesApart;
     /// <summary>A call is followed one level: what the called routine does is listed below it, with its own file(line).</summary>
     [Test] procedure OneLevelDeep;
     /// <summary>A unit without source keeps its place and says that its content is not known.</summary>
@@ -52,7 +59,7 @@ uses
 
 const
   NL = #13#10;
-  APP = 'program App;' + NL + 'uses' + NL + '  Vcl.Forms, Sealed, uCache in ''uCache.pas'', uSafe in ''uSafe.pas'', uLoose in ''uLoose.pas'', uTidy in ''uTidy.pas'';' + NL +
+  APP = 'program App;' + NL + 'uses' + NL + '  Vcl.Forms, Sealed, uCache in ''uCache.pas'', uSafe in ''uSafe.pas'', uLoose in ''uLoose.pas'', uTidy in ''uTidy.pas'', uSwitch, uSwitchUser, uListHook, uNumberHook, uFilter, uFilterUser, uJobs;' + NL +
     'procedure EarlyExit;' + NL + 'begin' + NL + 'end;' + NL + 'begin' + NL + '  AddExitProc(EarlyExit);' + NL + '  Application.Initialize;' + NL +
     '  Application.Run;' + NL + '  CloseCache;' + NL + 'end.' + NL;
   CACHE = 'unit uCache;' + NL + 'interface' + NL + 'procedure Store(const pText: string);' + NL + 'procedure CloseCache;' + NL + 'implementation' + NL +
@@ -69,6 +76,24 @@ const
   TIDY = 'unit uTidy;' + NL + 'interface' + NL + 'uses System.Classes, Winapi.Windows;' + NL + 'type' + NL + '  TTidy = class(TThread)' + NL + '  protected' + NL + '    procedure Execute; override;' + NL +
     '  end;' + NL + 'implementation' + NL + 'var GThread: TTidy; GHook: HHOOK;' + NL + 'procedure TTidy.Execute;' + NL + 'begin' + NL + 'end;' + NL + 'initialization' + NL + '  GThread:= TTidy.Create(False);' + NL +
     '  GHook:= SetWindowsHookEx(WH_KEYBOARD, nil, 0, 0);' + NL + 'finalization' + NL + '  UnhookWindowsHookEx(GHook);' + NL + '  GThread.Free;' + NL + 'end.' + NL;
+  { the handler goes in and out through the parameter; another unit says False }
+  SWITCH = 'unit uSwitch;' + NL + 'interface' + NL + 'procedure Install(pOn: Boolean);' + NL + 'implementation' + NL + 'uses Winapi.Windows;' + NL + 'var GCount: Integer;' + NL +
+    'function Handler(pType: DWORD): BOOL; stdcall;' + NL + 'begin' + NL + '  GCount:= 1;' + NL + '  Result:= True;' + NL + 'end;' + NL +
+    'procedure Install(pOn: Boolean);' + NL + 'begin' + NL + '  SetConsoleCtrlHandler(@Handler, pOn);' + NL + 'end;' + NL + 'end.' + NL;
+  SWITCH_USER = 'unit uSwitchUser;' + NL + 'interface' + NL + 'implementation' + NL + 'uses uSwitch;' + NL + 'initialization' + NL + '  Install(True);' + NL +
+    'finalization' + NL + '  Install(False);' + NL + 'end.' + NL;
+  LIST_HOOK = 'unit uListHook;' + NL + 'interface' + NL + 'implementation' + NL + 'uses System.Classes;' + NL + 'var GLines: TStringList;' + NL +
+    'procedure OnError(pCode: Byte; pAddr: Pointer);' + NL + 'begin' + NL + '  GLines.Add(''x'');' + NL + 'end;' + NL + 'initialization' + NL +
+    '  GLines:= TStringList.Create;' + NL + '  ErrorProc:= OnError;' + NL + 'finalization' + NL + '  FreeAndNil(GLines);' + NL + 'end.' + NL;
+  NUMBER_HOOK = 'unit uNumberHook;' + NL + 'interface' + NL + 'implementation' + NL + 'var GNumber: Integer;' + NL + 'procedure OnExcept(pObject: TObject; pAddr: Pointer);' + NL +
+    'begin' + NL + '  GNumber:= 1;' + NL + 'end;' + NL + 'initialization' + NL + '  ExceptProc:= @OnExcept;' + NL + 'end.' + NL;
+  FILTER = 'unit uFilter;' + NL + 'interface' + NL + 'implementation' + NL + 'uses Winapi.Windows;' + NL + 'function Last(pInfo: Pointer): Integer; stdcall;' + NL + 'begin' + NL +
+    '  Result:= 0;' + NL + 'end;' + NL + 'initialization' + NL + '  SetUnhandledExceptionFilter(@Last);' + NL + 'end.' + NL;
+  FILTER_USER = 'unit uFilterUser;' + NL + 'interface' + NL + 'implementation' + NL + 'uses Winapi.Windows, uFilter;' + NL + 'initialization' + NL + 'finalization' + NL +
+    '  SetUnhandledExceptionFilter(nil);' + NL + 'end.' + NL;
+  JOBS = 'unit uJobs;' + NL + 'interface' + NL + 'uses System.Classes;' + NL + 'type' + NL + '  TJobs = class(TThread)' + NL + '  protected' + NL + '    procedure Execute; override;' + NL +
+    '  end;' + NL + 'implementation' + NL + 'var GJobs: TStringList;' + NL + 'procedure TJobs.Execute;' + NL + 'begin' + NL + '  GJobs.Add(''x'');' + NL + 'end;' + NL + 'initialization' + NL +
+    '  GJobs:= TStringList.Create;' + NL + '  TJobs.Create(False);' + NL + 'finalization' + NL + '  GJobs.Free;' + NL + 'end.' + NL;
 
 procedure TDLTV314startendMarksTest.SetupFixture;
 
@@ -88,6 +113,13 @@ begin
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'uOther.pas'), OTHER);
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'uLoose.pas'), LOOSE);
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'uTidy.pas'), TIDY);
+  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'uSwitch.pas'), SWITCH);
+  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'uSwitchUser.pas'), SWITCH_USER);
+  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'uListHook.pas'), LIST_HOOK);
+  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'uNumberHook.pas'), NUMBER_HOOK);
+  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'uFilter.pas'), FILTER);
+  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'uFilterUser.pas'), FILTER_USER);
+  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'uJobs.pas'), JOBS);
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FWork, 'Sealed.dcu'), 'no source beside it');
   FStart:= Side('start');
   FEnd:= Side('end');
@@ -98,9 +130,9 @@ begin
   TDLWorkDir.Drop(FWork);
 end;
 
-function TDLTV314startendMarksTest.Marks(const pKind: string): Integer;
+function TDLTV314startendMarksTest.Marks(const pKind: string; pWarning: Boolean): Integer;
 begin
-  Result:= TRegEx.Matches(FEnd, '(?m)^      ! \[' + pKind + '\]').Count;
+  Result:= TRegEx.Matches(FEnd, '(?m)^      ' + (if pWarning then '! warning' else '- note') + ' \[' + pKind + '\]').Count;
 end;
 
 procedure TDLTV314startendMarksTest.MainBlockIsSplit;
@@ -118,22 +150,58 @@ end;
 
 procedure TDLTV314startendMarksTest.UsedAfterFinalization;
 begin
-  Assert.IsMatch('(?m)! \[used-after-finalization\] calls Store, which uses GCache \(.*uCache\.pas\(11\)\); the finalization of uCache has freed it before \(line 20\)  .*uUser\.pas\(7\)', FEnd);
-  Assert.AreEqual(1, Marks('used-after-finalization'), 'uOther asks Assigned first');
+  Assert.IsMatch('(?m)! warning \[used-after-finalization\] calls Store, which uses GCache \(.*uCache\.pas\(11\)\); the finalization of uCache has freed it before \(line 20\)  .*uUser\.pas\(7\)', FEnd);
+  Assert.AreEqual(1, Marks('used-after-finalization', True), 'uOther asks Assigned first');
 end;
 
 procedure TDLTV314startendMarksTest.ThreadNobodyWaitsFor;
 begin
-  Assert.IsMatch('! \[thread-not-waited-for\] thread TLoose is created.*uLoose\.pas\(14\)', FEnd);
-  Assert.AreEqual(1, Marks('thread-not-waited-for'), 'uTidy frees its thread');
+  Assert.IsMatch('- note \[thread-not-waited-for\] thread TLoose is created.*uses no unit variable that a finalization frees.*uLoose\.pas\(14\)', FEnd);
+  Assert.AreEqual(1, Marks('thread-not-waited-for', False), 'uTidy frees its thread');
+  Assert.IsMatch('! warning \[thread-not-waited-for\] thread TJobs is created.*its Execute uses GJobs.*uJobs\.pas\(17\)', FEnd);
+  Assert.AreEqual(1, Marks('thread-not-waited-for', True), 'the thread that uses a freed list');
 end;
 
 procedure TDLTV314startendMarksTest.HookThatStays;
 begin
-  Assert.IsMatch('! \[hook-not-removed\] SetWindowsHookEx is set here.*uLoose\.pas\(15\)', FEnd);
-  Assert.AreEqual(1, Marks('hook-not-removed'), 'uTidy removes its hook');
+  Assert.IsMatch('- note \[hook-not-removed\] SetWindowsHookEx is set here.*not known.*uLoose\.pas\(15\)', FEnd);
+  Assert.IsFalse(TRegEx.IsMatch(FEnd, '\[hook-not-removed\].*uTidy\.pas'), 'uTidy removes its hook');
 end;
 
+procedure TDLTV314startendMarksTest.HookTakenBackElsewhere;
+begin
+  Assert.IsTrue(FEnd.Contains('calls Install(False)'), 'the unit that takes it back is read');
+  Assert.IsFalse(FEnd.Contains('SetConsoleCtrlHandler is set here'), 'through the parameter');
+  Assert.IsMatch('- note \[hook-not-removed\] SetUnhandledExceptionFilter is set here; this unit never takes it back; it is cleared at .*uFilterUser\.pas\(7\), and when that runs is not known', FEnd);
+end;
+
+procedure TDLTV314startendMarksTest.HookWarningOrNote;
+begin
+  Assert.IsMatch('! warning \[hook-not-removed\] ErrorProc is set here; no unit outside Delphi''s own takes it back; its routine OnError uses GLines \(.*uListHook\.pas\(8\)\), ' +
+    'which is freed at the end of uListHook \(.*uListHook\.pas\(14\)\)  .*uListHook\.pas\(12\)', FEnd);
+  Assert.IsMatch('- note \[hook-not-removed\] ExceptProc is set here; no unit outside Delphi''s own takes it back; no unit variable that a finalization frees ' +
+    'is used in OnExcept, looked at one level deep  .*uNumberHook\.pas\(10\)', FEnd);
+  Assert.AreEqual(1, Marks('hook-not-removed', True), 'warnings');
+  Assert.AreEqual(3, Marks('hook-not-removed', False), 'notes: uNumberHook, uLoose, uFilter');
+end;
+
+procedure TDLTV314startendMarksTest.WarningsAndNotesApart;
+var
+  Page: string;
+begin
+  Assert.IsTrue(FEnd.Contains(' steps, 3 warning(s), 4 note(s).'), 'counts');
+  Assert.IsMatch('(?s)\nWARNINGS .*uListHook.*\nNOTES .*uNumberHook.*\nSTEPS ', FEnd);
+  var R: TDLRunResult:= TDLEngine.Run(['run-order', 'end', '--project', TPath.Combine(FWork, 'App.dpr'), '--platform', 'win64', '--json'], FWork);
+  Assert.AreEqual(3, TRegEx.Matches(R.StdOut, '"severity": ?"warning"').Count, 'JSON warnings');
+  Assert.AreEqual(4, TRegEx.Matches(R.StdOut, '"severity": ?"note"').Count, 'JSON notes');
+  Page:= TPath.Combine(FWork, 'weights.html');
+  R:= TDLEngine.Run(['run-order', 'end', '--project', TPath.Combine(FWork, 'App.dpr'), '--platform', 'win64', '--html', '--output', Page], FWork);
+  Assert.AreEqual(0, R.ExitCode, R.StdErr);
+  var Html: string:= TFile.ReadAllText(Page);
+  Assert.IsMatch('(?s)<section id="warnings">.*uListHook.*<section id="notes">.*uNumberHook', Html);
+  Assert.IsMatch('class="[^"]* risk"', Html);
+  Assert.IsMatch('class="[^"]* hint"', Html);
+end;
 procedure TDLTV314startendMarksTest.OneLevelDeep;
 begin
   Assert.IsMatch('(?m)^        calls Store\(''bye''\)  .*uUser\.pas\(7\)\r?\n            calls GCache\.Add\(pText\)  .*uCache\.pas\(11\)', FEnd);

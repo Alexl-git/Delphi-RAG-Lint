@@ -20,6 +20,8 @@ type
   /// <summary>One risk at one place.</summary>
   TRunMark = record
     Kind: TRunMarkKind;
+    /// <summary>True: the source shows that something is used after it was freed. False: a note, no harm is shown.</summary>
+    IsWarning: Boolean;
     Text: string;
     FileName: string;
     Line: Integer;
