@@ -34,12 +34,15 @@ type
     procedure CollectGone(const pEnd: TArray<TRunStep>);
     function CodeOf(pUnit: TRunUnit): TRunCode;
     function BodyUse(pUnit: TRunUnit; const pBody: TCodeRange; out pText: string): Boolean;
-    function ArgumentsOf(const pCode: TRunCode; pAt: Integer): TArray<string>;
+    class function ArgumentsOf(const pCode: TRunCode; pAt: Integer): TArray<string>; static;
+    class function NamesOne(const pWords, pWanted: TArray<string>): Boolean; static;
+    class function CallWith(const pCode: TRunCode; const pRoutine: string; const pWords: TArray<string>): Integer; static;
     function IsRoutine(pUnit: TRunUnit; const pName: string): Boolean;
     function RoutinesOf(pUnit: TRunUnit; pHook, pAt: Integer): TArray<string>;
-    function SitesOf(const pCode: TRunCode; pHook: Integer): TArray<Integer>;
+    class function SitesOf(const pCode: TRunCode; pHook: Integer): TArray<Integer>; static;
     function SiteKind(pUnit: TRunUnit; pHook, pAt: Integer): TSiteKind;
     function SavedIn(const pCode: TRunCode; pHook: Integer): TArray<string>;
+    function RemovalAt(pOther, pSetter: TRunUnit; pHook, pSite, pAt: Integer; const pSaved: TArray<string>): THookRemoval;
     function TakesBack(pOther, pSetter: TRunUnit; pHook, pSite: Integer; const pSaved: TArray<string>; out pLine: Integer): THookRemoval;
     function RemovalOf(pUnit: TRunUnit; pHook, pSite: Integer; out pPlace: string): THookRemoval;
   public
@@ -250,7 +253,7 @@ begin
 end;
 
 { The words between the brackets behind a name, without the commas between them. }
-function TLateRunJudge.ArgumentsOf(const pCode: TRunCode; pAt: Integer): TArray<string>;
+class function TLateRunJudge.ArgumentsOf(const pCode: TRunCode; pAt: Integer): TArray<string>;
 const
   MOST_WORDS = 60;
 var
@@ -268,7 +271,7 @@ begin
 end;
 
 { Where the hook is set or taken back by the same means. }
-function TLateRunJudge.SitesOf(const pCode: TRunCode; pHook: Integer): TArray<Integer>;
+class function TLateRunJudge.SitesOf(const pCode: TRunCode; pHook: Integer): TArray<Integer>;
 begin
   Result:= nil;
   var Behind: string:= if HOOKS[pHook].Form = hfVariable then ':=' else '(';
@@ -321,54 +324,54 @@ begin
     for var At: Integer in pCode.Places('GetMemoryManager') do Result:= Result + ArgumentsOf(pCode, At);
 end;
 
-{ True when another unit takes back what the setter hooked in. An old value that the other unit has kept for itself does not count: it
-  puts back what was there before its own hook. }
-function TLateRunJudge.TakesBack(pOther, pSetter: TRunUnit; pHook, pSite: Integer; const pSaved: TArray<string>; out pLine: Integer): THookRemoval;
-
-  function NamesOne(const pWords, pWanted: TArray<string>): Boolean;
-  begin
-    for var Word: string in pWords do
-      if MatchText(Word, pWanted) then Exit(True);
-    Result:= False;
-  end;
-
+class function TLateRunJudge.NamesOne(const pWords, pWanted: TArray<string>): Boolean;
 begin
-  Result:= hrNone;
-  var Code: TRunCode:= CodeOf(pOther);
-  var Setter: TRunCode:= CodeOf(pSetter);
-  if HOOKS[pHook].RemovedBy <> '' then
-  begin
-    for var At: Integer in Code.Places(HOOKS[pHook].RemovedBy) do
-    begin
-      pLine:= Code.LineAt(At);
-      if NamesOne(ArgumentsOf(Code, At), pSaved) then Exit(hrTakenBack);
-    end;
-    Exit;
-  end;
-  for var At: Integer in SitesOf(Code, pHook) do
-  begin
-    pLine:= Code.LineAt(At);
-    var Words: TArray<string>:= ArgumentsOf(Code, At);
-    if HOOKS[pHook].Form = hfVariable then Words:= [Code.Word(At + 2)];
-    if SiteKind(pOther, pHook, At) = skReset then
-    begin
-      if HOOKS[pHook].Form <> hfSwitch then Exit(hrCleared);
-      if NamesOne(Words, RoutinesOf(pSetter, pHook, pSite)) then Exit(hrTakenBack);
-    end
-    else if NamesOne(Words, pSaved) then
-      Exit(hrTakenBack);
-  end;
-  { a routine that hands its own parameter on: Install(False) somewhere }
-  if (HOOKS[pHook].Form <> hfSwitch) or MatchText('True', ArgumentsOf(Setter, pSite)) then Exit;
-  var Switch: string:= Setter.RoutineAt(pSite);
-  if Switch = '' then Exit;
-  for var At: Integer in Code.Places(Switch) do
-  begin
-    pLine:= Code.LineAt(At);
-    if Code.IsWord(At + 1, '(') and MatchText('False', ArgumentsOf(Code, At)) then Exit(hrTakenBack);
-  end;
+  for var Word: string in pWords do
+    if MatchText(Word, pWanted) then Exit(True);
+  Result:= False;
 end;
 
+{ The line of the first call of a routine that names one of the words, 0 = none. }
+class function TLateRunJudge.CallWith(const pCode: TRunCode; const pRoutine: string; const pWords: TArray<string>): Integer;
+begin
+  for var At: Integer in pCode.Places(pRoutine) do
+    if pCode.IsWord(At + 1, '(') and NamesOne(ArgumentsOf(pCode, At), pWords) then Exit(pCode.LineAt(At));
+  Result:= 0;
+end;
+
+{ What another unit does to the hook by the means that set it. An old value that the other unit has kept for itself does not count: it
+  puts back what was there before its own hook. }
+function TLateRunJudge.RemovalAt(pOther, pSetter: TRunUnit; pHook, pSite, pAt: Integer; const pSaved: TArray<string>): THookRemoval;
+begin
+  var Code: TRunCode:= CodeOf(pOther);
+  var Words: TArray<string>:= ArgumentsOf(Code, pAt);
+  if HOOKS[pHook].Form = hfVariable then Words:= [Code.Word(pAt + 2)];
+  var IsReset: Boolean:= SiteKind(pOther, pHook, pAt) = skReset;
+  if IsReset and (HOOKS[pHook].Form <> hfSwitch) then Exit(hrCleared);
+  var Wanted: TArray<string>:= if IsReset then RoutinesOf(pSetter, pHook, pSite) else pSaved;
+  Result:= if NamesOne(Words, Wanted) then hrTakenBack else hrNone;
+end;
+
+function TLateRunJudge.TakesBack(pOther, pSetter: TRunUnit; pHook, pSite: Integer; const pSaved: TArray<string>; out pLine: Integer): THookRemoval;
+begin
+  var Code: TRunCode:= CodeOf(pOther);
+  var Setter: TRunCode:= CodeOf(pSetter);
+  Result:= hrNone;
+  pLine:= 0;
+  if HOOKS[pHook].RemovedBy <> '' then
+    pLine:= CallWith(Code, HOOKS[pHook].RemovedBy, pSaved)
+  else if (HOOKS[pHook].Form = hfSwitch) and not MatchText('True', ArgumentsOf(Setter, pSite)) and (Setter.RoutineAt(pSite) <> '') then
+    pLine:= CallWith(Code, Setter.RoutineAt(pSite), ['False']); { a routine that hands its own parameter on: Install(False) somewhere }
+  if pLine > 0 then Exit(hrTakenBack);
+  if HOOKS[pHook].RemovedBy <> '' then Exit;
+  for var At: Integer in SitesOf(Code, pHook) do
+  begin
+    var Found: THookRemoval:= RemovalAt(pOther, pSetter, pHook, pSite, At, pSaved);
+    if Found <= Result then Continue;
+    Result:= Found;
+    pLine:= Code.LineAt(At);
+  end;
+end;
 function TLateRunJudge.RemovalOf(pUnit: TRunUnit; pHook, pSite: Integer; out pPlace: string): THookRemoval;
 var
   Line: Integer;

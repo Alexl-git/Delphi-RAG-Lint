@@ -198,7 +198,13 @@ begin
   R:= TDLEngine.Run(['run-order', 'end', '--project', TPath.Combine(FWork, 'App.dpr'), '--platform', 'win64', '--html', '--output', Page], FWork);
   Assert.AreEqual(0, R.ExitCode, R.StdErr);
   var Html: string:= TFile.ReadAllText(Page);
-  Assert.IsMatch('(?s)<section id="warnings">.*uListHook.*<section id="notes">.*uNumberHook', Html);
+  var Warnings: Integer:= Html.IndexOf('<section id="warnings">');
+  var Notes: Integer:= Html.IndexOf('<section id="notes">');
+  var Graph: Integer:= Html.IndexOf('<section id="graph"');
+  Assert.IsTrue((Warnings > 0) and (Warnings < Notes) and (Notes < Graph), Format('order of the parts: %d %d %d', [Warnings, Notes, Graph]));
+  Assert.IsTrue(Html.Substring(Warnings, Notes - Warnings).Contains('uListHook.pas(12)'), 'the warning');
+  Assert.IsFalse(Html.Substring(Warnings, Notes - Warnings).Contains('uNumberHook'), 'no note among the warnings');
+  Assert.IsTrue(Html.Substring(Notes, Graph - Notes).Contains('uNumberHook.pas(10)'), 'the note');
   Assert.IsMatch('class="[^"]* risk"', Html);
   Assert.IsMatch('class="[^"]* hint"', Html);
 end;

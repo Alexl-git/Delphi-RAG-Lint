@@ -516,6 +516,7 @@ begin
     'Runtime packages and DLLs loaded while the program runs are not followed.',
     'Halt inside the program changes the path: the steps after it start at once, from where it was called.',
     'Content is read from the source text one level deep; an action behind an IF or in a TRY is listed as if it runs.',
+    'Warnings and notes look at unit variables, one call deep; class variables, objects reached through another object and deeper calls are not seen. No warning is no proof.',
     'Uses clauses that come out of an include file are not read.',
     'Class constructors of generic classes run in the unit that creates the type, which is not worked out.'];
   Result:= FReport;

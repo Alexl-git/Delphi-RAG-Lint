@@ -98,7 +98,7 @@ type
     FText: TStringBuilder;
     procedure AddHead(const pOtherPage: string);
     procedure AddMarks(pWarnings: Boolean; const pId, pTitle: string);
-    function FrameOf(const pStep: TRunStep): string;
+    class function FrameOf(const pStep: TRunStep): string; static;
     procedure AddLegend;
     procedure AddChart;
     procedure AddGraph;
@@ -184,7 +184,7 @@ begin
 end;
 
 { The class of the frame around a step: a warning wins over a note. }
-function TRunOrderPage.FrameOf(const pStep: TRunStep): string;
+class function TRunOrderPage.FrameOf(const pStep: TRunStep): string;
 begin
   Result:= '';
   for var Mark: TRunMark in pStep.Marks do

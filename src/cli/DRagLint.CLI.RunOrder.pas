@@ -30,14 +30,12 @@ const
   EXIT_NO_FILE = 1;
   EXIT_REFUSED = 2;
   EXIT_UNKNOWN_FLAG = 3;
-  FLAG_PROJECT = '--project';
-  FLAG_PLATFORM = '--platform';
-  FLAG_CONFIG = '--config';
-  FLAG_DEFINE = '--define';
-  FLAG_OUTPUT = '--output';
   SIDE_NAMES: array [TRunOrderSide] of string = ('start', 'end');
 
 type
+  { The flags; the first ones up to rfOutput have a value. }
+  TRunOrderFlag = (rfProject, rfPlatform, rfConfig, rfDefine, rfOutput, rfJson, rfHtml, rfOwn);
+
   { The command line of one run. }
   TRunOrderArgs = record
     Side: TRunOrderSide;
@@ -49,24 +47,28 @@ type
     OutFile: string;
     BadFlag: string;
     Error: string;
-    procedure Take(const pFlag, pValue: string);
+    procedure Take(pFlag: TRunOrderFlag; const pValue: string);
   end;
 
-{ A flag that has a value. }
-procedure TRunOrderArgs.Take(const pFlag, pValue: string);
+const
+  { every flag of the verb; the docs guard reads this table }
+  RUN_ORDER_FLAG_NAMES: array[TRunOrderFlag] of string = ('--project', '--platform', '--config', '--define', '--output', '--json', '--html', '--own');
+
+procedure TRunOrderArgs.Take(pFlag: TRunOrderFlag; const pValue: string);
 begin
-  if pFlag = FLAG_PROJECT then
-    Options.ProjectFile:= pValue
-  else if pFlag = FLAG_CONFIG then
-    Options.Config:= pValue
-  else if pFlag = FLAG_OUTPUT then
-    OutFile:= pValue
-  else if pFlag = FLAG_DEFINE then
-    Options.Defines:= Options.Defines + pValue.Split([';', ','], TStringSplitOptions.ExcludeEmpty)
-  else
-  begin
-    Options.Platform_:= if SameText(pValue, 'win32') then 'Win32' else 'Win64';
-    if not MatchText(pValue, ['win32', 'win64']) then Error:= '--platform is win32 or win64';
+  case pFlag of
+    rfProject: Options.ProjectFile:= pValue;
+    rfConfig: Options.Config:= pValue;
+    rfOutput: OutFile:= pValue;
+    rfDefine: Options.Defines:= Options.Defines + pValue.Split([';', ','], TStringSplitOptions.ExcludeEmpty);
+    rfJson: AsJson:= True;
+    rfHtml: AsHtml:= True;
+    rfOwn: OwnOnly:= True;
+    rfPlatform:
+      begin
+        Options.Platform_:= if SameText(pValue, 'win32') then 'Win32' else 'Win64';
+        if not MatchText(pValue, ['win32', 'win64']) then Error:= '--platform is win32 or win64';
+      end;
   end;
 end;
 
@@ -96,19 +98,18 @@ begin
   begin
     var Flag: string:= LowerCase(pArgs[I]);
     var Written: string:= pArgs[I];
-    if MatchStr(Flag, [FLAG_PROJECT, FLAG_PLATFORM, FLAG_CONFIG, FLAG_DEFINE, FLAG_OUTPUT]) then
+    var Known: Integer:= IndexStr(Flag, RUN_ORDER_FLAG_NAMES);
+    if Known >= 0 then
     begin
-      var Given: string:= Value;
-      if Given = '' then
+      var HasValue: Boolean:= Known <= Ord(rfOutput);
+      var Given: string:= if HasValue then Value else '';
+      if HasValue and (Given = '') then
       begin
         Result.Error:= Written + ' needs a value';
         Exit;
       end;
-      Result.Take(Flag, Given);
+      Result.Take(TRunOrderFlag(Known), Given);
     end
-    else if Flag = '--json' then Result.AsJson:= True
-    else if Flag = '--html' then Result.AsHtml:= True
-    else if Flag = '--own' then Result.OwnOnly:= True
     else if ((Flag = 'start') or (Flag = 'end')) and not Result.HasSide then
     begin
       Result.HasSide:= True;
