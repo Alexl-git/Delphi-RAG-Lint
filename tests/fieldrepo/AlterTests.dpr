@@ -49,6 +49,7 @@ uses
   DRagLint.FieldRepo.Alter in '..\..\src\sql\DRagLint.FieldRepo.Alter.pas',
   DRagLint.FieldRepo.AlterFacts in '..\..\src\sql\DRagLint.FieldRepo.AlterFacts.pas',
   DRagLint.FieldRepo.AlterApply in '..\..\src\sql\DRagLint.FieldRepo.AlterApply.pas',
+  DRagLint.FieldRepo.BreakingRows in '..\..\src\sql\DRagLint.FieldRepo.BreakingRows.pas',
   DRagLint.FieldRepo.AlterReport in '..\..\src\sql\DRagLint.FieldRepo.AlterReport.pas',
   DRagLint.FieldRepo.SchemaHook in '..\..\src\sql\DRagLint.FieldRepo.SchemaHook.pas',
   DRagLint.FieldRepo.DataServiceGen in '..\..\src\sql\DRagLint.FieldRepo.DataServiceGen.pas',

@@ -10391,6 +10391,133 @@
       ]
     },
     {
+      "verb": "repo check-all",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "repo-check-all",
+      "title": "One check for a build server: do repository, database, forms and units agree",
+      "about": "repo check-all: one read-only check of repository, database, forms and generated units; exit code 0 clean, 1 differences, 2 could not check; JSON",
+      "wikiPage": "repo-check-all",
+      "usage": "repo check-all (--repo <file> | --project <project file>) [--connection \"<Firebird connection string>\"] [--dfm <file.dfm>[;...] | --project-dfms --db <project index>] [--code-dir <dir>] [--server-dir <dir>] [--client-dir <dir>] [--unit-file <registry unit>] [--skip <part>[,...]] [--json]",
+      "summary": "(2.14: the one check of a build server, read-only: do the repository, the database, the forms and the generated units agree? repository = repo check; database = the schema facts against the live database, read in a read-only transaction; forms = the values of repo reconcile that do not agree (fill, drift, tie, conflict, schemaDrift); units = the generated regions of the ORM and data-service units and, with --unit-file, the registry unit of repo gen-const. Exit 0 clean, 1 differences, 2 could not check; 2 wins, a part that compared nothing is 2, and a part without its input is 2 until --skip names it: repository, database, forms, units (quote the list in PowerShell). --json is one object repo-check-all/1 for every outcome)",
+      "params": [
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "help": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "help": "the Delphi project (.dproj) whose compile closure and index database the command works on.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--connection",
+          "arg": "\"<Firebird connection string>\"",
+          "kind": "value"
+        },
+        {
+          "name": "--dfm",
+          "arg": "<file.dfm>[;...]",
+          "kind": "path-file"
+        },
+        {
+          "name": "--project-dfms",
+          "help": "discover the .dfm files from the project instead of naming them.",
+          "kind": "switch"
+        },
+        {
+          "name": "--db",
+          "arg": "<project index>",
+          "kind": "db"
+        },
+        {
+          "name": "--code-dir",
+          "arg": "<dir>",
+          "kind": "path-dir"
+        },
+        {
+          "name": "--server-dir",
+          "arg": "<dir>",
+          "kind": "path-dir"
+        },
+        {
+          "name": "--client-dir",
+          "arg": "<dir>",
+          "kind": "path-dir"
+        },
+        {
+          "name": "--unit-file",
+          "arg": "<registry unit>",
+          "kind": "value"
+        },
+        {
+          "name": "--skip",
+          "arg": "<part>[,...]",
+          "kind": "value"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--repo"],
+            ["--project"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--dfm"],
+            ["--project-dfms", "--db"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "repo compare-db",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "repo-compare-db",
+      "title": "Compare the structure of two Firebird databases",
+      "about": "repo compare-db: tables, columns, types, keys, indexes, procedures and triggers of two databases; text or JSON, read only; exit code 0 same, 1 differences",
+      "wikiPage": "repo-compare-db",
+      "usage": "repo compare-db --connection \"<first Firebird database>\" --other-connection \"<second Firebird database>\" [--skip <kind>[,...]] [--json]",
+      "summary": "(2.14: the structure of two databases side by side, read-only, no repository needed and no script made: tables, columns with their types, domains, keys, indexes, sequences, views, procedures, functions, packages, triggers, exceptions; a key without a name of its own is compared by its content; of a source text the first line that differs is shown; --skip leaves kinds out. Exit 0 the same, 1 differences, 2 could not compare: a database does not answer, both connections name the same one, neither has a table, or a routine has no source text in the database. --json is one object repo-compare-db/1 for every outcome)",
+      "params": [
+        {
+          "name": "--connection",
+          "arg": "\"<first Firebird database>\"",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--other-connection",
+          "arg": "\"<second Firebird database>\"",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--skip",
+          "arg": "<kind>[,...]",
+          "kind": "value"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
       "verb": "repo reconcile",
       "group": "Maintenance and diagnostics",
       "groupId": "maintenance",
@@ -10696,8 +10823,8 @@
       "title": "Per-table ALTER from the field repository",
       "about": "Makes one Firebird table match the field repository: exact DDL, refused or lossy changes blocked before anything runs, dry run by default",
       "wikiPage": "repo-alter-table",
-      "usage": "repo alter-table --table <T> --direction repo-to-db --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--verify <full|quick>] [--json]",
-      "summary": "(make ONE Firebird table match the repository; prints the change set with the exact DDL and writes NOTHING without --apply; a change Firebird refuses, or accepts and loses data on, is BLOCKED; drops, DROP NOT NULL, safe-path changes and the widening of a column other objects use are unchecked: name their ids, after the plan line of the dry run, in --select; all in that file never takes a drop; with --hook micronite a successful --apply is followed by a DRY RUN of repo update-orm for the table (it uses --code-dir / --server-dir / --client-dir) that lists the ORM units that would change, a failure of it only warns; --apply first makes a backup (a server on another machine needs --verify quick), restored and compared unless --verify quick, see repo backup --connection; --safe-path offers add-copy-compare-swap for refused type changes; --hook micronite = its own rules; exit 0 ok, 1 bad arguments or a refused or failed apply) A dataset home (@<Form>.<Dataset>, 1.67) is refused.",
+      "usage": "repo alter-table --table <T> --direction repo-to-db --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--max-rows <N>] [--verify <full|quick>] [--json]",
+      "summary": "(make ONE Firebird table match the repository; prints the change set with the exact DDL and writes NOTHING without --apply; a change Firebird refuses, or accepts and loses data on, is BLOCKED; drops, DROP NOT NULL, safe-path changes and the widening of a column other objects use are unchecked: name their ids, after the plan line of the dry run, in --select; all in that file never takes a drop; with --hook micronite a successful --apply is followed by a DRY RUN of repo update-orm for the table (it uses --code-dir / --server-dir / --client-dir) that lists the ORM units that would change, a failure of it only warns; --apply first makes a backup (a server on another machine needs --verify quick), restored and compared unless --verify quick, see repo backup --connection; 2.14: the run lists the rows that break a NOT NULL or a CHECK the database does not have yet, with key and value, the first 10 of each rule (--max-rows <N>, 0 = only the number), and the SELECT for all of them; --safe-path offers add-copy-compare-swap for refused type changes; --hook micronite = its own rules; exit 0 ok, 1 bad arguments or a refused or failed apply) A dataset home (@<Form>.<Dataset>, 1.67) is refused.",
       "params": [
         {
           "name": "--table",
@@ -10806,6 +10933,12 @@
           "arg": "<name>",
           "help": "name of the backup set; default: a time stamp.",
           "kind": "value"
+        },
+        {
+          "name": "--max-rows",
+          "arg": "<N>",
+          "help": "rows listed per rule that rows of the live table break (default 10; 0 = only their number and the SELECT).",
+          "kind": "int"
         },
         {
           "name": "--verify",
