@@ -30,7 +30,8 @@ type
     /// <summary>True when an unchanged file needs no look at its bytes: its page is stored, and the project declares what it declared at the
     /// last complete run.</summary>
     /// <param name="pPath">The full path.</param>
-    /// <returns>False after a declaration changed, and once for every file of an index made before 2.13.</returns>
+    /// <returns>False after a declaration changed, once for every file of an index made before 2.13, and always for a binary form that has no
+    /// page of its own in a project that declares one: 2.13 did not judge its letters.</returns>
     function IsSettled(const pPath: string): Boolean;
     /// <summary>Judges the bytes of a file.</summary>
     /// <param name="pPath">The full path.</param>
@@ -75,7 +76,11 @@ end;
 function TIndexPages.IsSettled(const pPath: string): Boolean;
 begin
   Load;
-  Result:= not FRuleChanged and FStored.ContainsKey(pPath.ToLower);
+  var Row: TFilePage;
+  if FRuleChanged or not FStored.TryGetValue(pPath.ToLower, Row) then Exit(False);
+  { 2.13 stored no page for a binary form with letters, and its row looks like the one of a form without: only the bytes tell }
+  var IsBareForm: Boolean:= (Row.Origin = spoBinary) and SameText(ExtractFileExt(pPath), '.dfm');
+  Result:= not IsBareForm or (TSourcePages.DeclaredFor(pPath).Page = 0);
 end;
 
 function TIndexPages.IsReadAsBefore(const pPath: string; const pBytes: TBytes): Boolean;

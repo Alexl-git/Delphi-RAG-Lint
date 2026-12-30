@@ -49,6 +49,9 @@ type
     [Test] procedure TheIndexFindsTheCaption;
     /// <summary>A .dproj of Delphi 2009 or newer: the numbers are characters, nothing is parsed again for them.</summary>
     [Test] procedure TheIndexOfANewerProject;
+    /// <summary>An index made by 2.13 that nobody touched for an hour: a binary form with letters has no page there although the project declares
+    /// one. The next run judges it by its bytes and parses it again, only it.</summary>
+    [Test] procedure AnIndexOf213_BinaryForm;
   end;
 
 implementation
@@ -302,11 +305,12 @@ begin
   Assert.Contains(Index(Main, Store), 'skipped 5 up-to-date', 'and then nothing');
 end;
 
-procedure TDLTV314FormsTest.TheIndexOfANewerProject;
 const
   PROJECT = '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><PropertyGroup><MainSource>App.dpr</MainSource>' +
     '<ProjectVersion>%s</ProjectVersion><Base>true</Base></PropertyGroup><PropertyGroup Condition="''$(Base)''!=''''">%s</PropertyGroup>' +
     '<ItemGroup><DCCReference Include="Main.pas"/></ItemGroup></Project>';
+
+procedure TDLTV314FormsTest.TheIndexOfANewerProject;
 begin
   TFile.WriteAllText(TPath.Combine(FWork, 'Main.pas'), Format(FORM_UNIT, ['Main']), TEncoding.ASCII);
   TFile.WriteAllText(TPath.Combine(FWork, 'App.dpr'), PROGRAM_TEXT.Replace(', Other in ''Other.pas''', ''), TEncoding.ASCII);
@@ -318,6 +322,34 @@ begin
   TFile.WriteAllText(Main, Format(PROJECT, ['20.4', '<DCC_CodePage>1251</DCC_CodePage>']), TEncoding.ASCII);
   Assert.Contains(Index(Main, Store), 'skipped 3 up-to-date');
   Assert.AreEqual(0, Hits(Store));
+end;
+
+procedure TDLTV314FormsTest.AnIndexOf213_BinaryForm;
+const
+  PAGE_OF_FORM = 'SELECT code_page FROM files WHERE path LIKE ''%Main.dfm''';
+begin
+  TFile.WriteAllText(TPath.Combine(FWork, 'Main.pas'), Format(FORM_UNIT, ['Main']), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(FWork, 'App.dpr'), PROGRAM_TEXT.Replace(', Other in ''Other.pas''', ''), TEncoding.ASCII);
+  TFile.WriteAllBytes(FForm, DLT.V314codepage.Forms.BinaryForm(OLD_LETTERS));
+  var Main: string:= TPath.Combine(FWork, 'App.dproj');
+  TFile.WriteAllText(Main, Format(PROJECT, ['20.4', '<DCC_CodePage>1251</DCC_CodePage>']), TEncoding.ASCII);
+  for var Path: string in TDirectory.GetFiles(FWork) do TFile.SetLastWriteTime(Path, Now - 1 / 24); { a stamp of this second is never trusted }
+  var Store: string:= TPath.Combine(FWork, 'App.sqlite');
+  Index(Main, Store);
+  var Writer: TFDConnection:= TFDConnection.Create(nil);
+  try
+    Writer.Params.DriverID:= 'SQLite';
+    Writer.Params.Database:= Store;
+    Assert.AreEqual(CYRILLIC, Integer(Writer.ExecSQLScalar(PAGE_OF_FORM)), 'control: a new index');
+    Writer.ExecSQL('UPDATE files SET code_page = 0, cp_source = ''binary'' WHERE path LIKE ''%Main.dfm''');
+    Writer.Close;
+    Assert.Contains(Index(Main, Store), 'skipped 2 up-to-date');
+    Assert.AreEqual(CYRILLIC, Integer(Writer.ExecSQLScalar(PAGE_OF_FORM)));
+    Writer.Close;
+    Assert.Contains(Index(Main, Store), 'skipped 3 up-to-date', 'and then nothing');
+  finally
+    Writer.Free;
+  end;
 end;
 
 initialization

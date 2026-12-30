@@ -37,6 +37,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Index and links
 - **Form files of Delphi 2007 and older are read in the code page of the project.** With a declared page, `Caption = #207#235#224#242` and the letters
   of a binary form are the letters the author typed: search finds them and reports show them. Only the form files of such a project are read again.
+  In a newer project with a declared page, an index of 2.13 gets the page of its binary forms with letters at the next run.
 
 ### RAD Studio
 - Names and texts with letters outside ASCII are read rightly from an unsaved editor.
