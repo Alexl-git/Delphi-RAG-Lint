@@ -40,7 +40,8 @@ uses
   System.IOUtils,
   System.SysUtils,
   DLB.Tree,
-  DLT.Paths;
+  DLT.Paths,
+  DLT.WorkDir;
 
 const
   ENV_PLACE = 'DL_FROZEN_RELEASES';
@@ -56,8 +57,7 @@ procedure TDLTV314smallFrozenEngineTest.Setup;
 begin
   FBefore:= GetEnvironmentVariable(ENV_PLACE);
   FOldExe:= GetEnvironmentVariable(ENV_OLD);
-  FWork:= TPath.Combine(TPath.GetTempPath, 'v314frozen-' + TPath.GetGUIDFileName);
-  TDirectory.CreateDirectory(FWork);
+  FWork:= TDLWorkDir.New('v314small');
   SetVariable(ENV_PLACE, FWork);
   SetVariable(ENV_OLD, '');
 end;
@@ -66,7 +66,7 @@ procedure TDLTV314smallFrozenEngineTest.TearDown;
 begin
   SetVariable(ENV_PLACE, FBefore);
   SetVariable(ENV_OLD, FOldExe);
-  TDirectory.Delete(FWork, True);
+  TDLWorkDir.Drop(FWork);
 end;
 
 procedure TDLTV314smallFrozenEngineTest.PlaceIsNoTempFolder;
