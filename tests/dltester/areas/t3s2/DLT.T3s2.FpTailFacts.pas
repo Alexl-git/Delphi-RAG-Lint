@@ -83,7 +83,7 @@ begin
   Result:= False;
 end;
 
-/// <summary>An engine older than 1.63 for the P0 check: DRAGLINT_OLD_EXE when it is one, else the newest release below 1.63 beside it
+/// <summary>An engine older than 1.63 for the P0 check: DRAGLINT_OLD_EXE when it is one, else the newest release below 1.63 beside it or in TDLPaths.FrozenReleases
 /// (rel-<ver>\drag-lint-v<ver>-win64\drag-lint.exe); '' when there is none.</summary>
 function OldExe: string;
 begin
@@ -92,10 +92,12 @@ begin
   var Limit: TArray<Integer>:= VersionIn(FIRST_WITH_FACTS);
   var Own: TArray<Integer>:= VersionIn(TDLProcess.Run(Result, ['--version'], '').StdOut);  // dl:ok argument-equals-default@663b -- REVIEWED 2026-12-24 SELFLZ26: an empty work folder is meant: only the version line is read
   if Below(VersionIn(''), Own) and Below(Own, Limit) then Exit;
-  var Root: string:= ExtractFileDir(ExtractFileDir(ExtractFileDir(TPath.GetFullPath(Result))));
+  var Beside: string:= ExtractFileDir(ExtractFileDir(ExtractFileDir(TPath.GetFullPath(Result))));
   Result:= '';
   var Best: TArray<Integer>:= VersionIn('');
-  for var D: string in TDirectory.GetDirectories(Root, 'rel-*') do
+  var Dirs: TArray<string>:= TDirectory.GetDirectories(Beside, 'rel-*');
+  if TDirectory.Exists(TDLPaths.FrozenReleases) then Dirs:= Dirs + TDirectory.GetDirectories(TDLPaths.FrozenReleases, 'rel-*');
+  for var D: string in Dirs do
   begin
     var Name: string:= ExtractFileName(D).Substring(Length('rel-'));
     var V: TArray<Integer>:= VersionIn(Name);

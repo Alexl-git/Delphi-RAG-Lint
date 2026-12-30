@@ -161,6 +161,9 @@ Each row has a scope (the runners that need it): a run narrowed with `--include`
 `DRAGLINT_OLD_EXE`; the frozen CLIENT-Micronite2027 clone is owner-supplied (it is only reported). `DLBattery.exe` sets each twin's
 env var to the provided path when the caller set none. Order: `build\build_draglint_win64.bat`, then `tests\battery.bat` (prepares by itself; `--skip-prepare` leaves it out).
 
+The old engine is `rel-1.62.0-alpha\drag-lint-v1.62.0-alpha-win64\drag-lint.exe` under `%ProgramData%\drag-lint-tests`, a folder no clean-up of `C:\TEMP` touches;
+`DL_FROZEN_RELEASES` names another folder. It is not in git. When it is missing, `prepare` says which path it looked for and what to copy there.
+
 Window programs: `prepare` builds `dl-console.exe` and `drag-lint-view.exe` once (`--only console,viewhost`) when they are missing, older than their sources or
 without wanted EurekaLog options, and sets `DL_CONSOLE_PREBUILT=1` / `DL_VIEW_HOST_PREBUILT=1` for everything it starts: the tests then use that exe, and
 `build\build_dl_console.bat` / `build_view_host.bat` keep it when it passes the EurekaLog check. A test asks `DLT.T4e.BuiltExes` (`DlConsoleExe`, `ViewHostExe`),

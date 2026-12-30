@@ -49,6 +49,16 @@ type
     /// <returns>Full path: the copy that DLBattery prepare keeps in a worktree (it puts a manifest without projects beside the engine), else the file itself.</returns>
     /// <remarks>Never start an engine with it that writes: it names the projects of the main checkout.</remarks>
     class function CommittedManifest: string;
+    /// <summary>Where the engine releases stand that tests keep for good: outside C:\TEMP, so no clean-up takes them.</summary>
+    /// <returns>DL_FROZEN_RELEASES, else %ProgramData%\drag-lint-tests; laid out as rel-VER\drag-lint-vVER-win64\drag-lint.exe.</returns>
+    /// <remarks>Read only for the tests. The folder need not exist.</remarks>
+    class function FrozenReleases: string;
+    /// <summary>The last engine from before 1.63, for tests that read an index of that time.</summary>
+    /// <returns>Its path; it need not exist.</returns>
+    class function FrozenEngine: string;
+    /// <summary>What to say when that engine is missing.</summary>
+    /// <returns>One line with the path, what is then not tested and how to get it back; '' when it is there.</returns>
+    class function FrozenEngineMissing: string;
   end;
 
   /// <summary>Raised when the harness cannot locate a path it needs.</summary>
@@ -58,6 +68,9 @@ implementation
 
 uses
   System.IOUtils;
+
+const
+  FROZEN_VERSION = '1.62.0-alpha';
 
 var
   GRepoRoot: string;
@@ -99,6 +112,26 @@ begin
     Dir:= Parent;
   end;
   raise EDLPathError.Create('DLTester: repository root not found above ' + ExeDir + ' (set DLTESTER_REPO)');
+end;
+
+class function TDLPaths.FrozenReleases: string;
+begin
+  Result:= GetEnvironmentVariable('DL_FROZEN_RELEASES');
+  if Result = '' then Result:= TPath.Combine(GetEnvironmentVariable('ProgramData'), 'drag-lint-tests');
+end;
+
+class function TDLPaths.FrozenEngine: string;
+begin
+  Result:= TPath.Combine(FrozenReleases, Format('rel-%0:s\drag-lint-v%0:s-win64\drag-lint.exe', [FROZEN_VERSION]));
+end;
+
+class function TDLPaths.FrozenEngineMissing: string;
+begin
+  Result:= '';
+  if TFile.Exists(FrozenEngine) then Exit;
+  Result:= Format('MISSING-INPUT the engine %0:s: %1:s is not there, so the checks with an index from before 1.63 are SKIPPED. Unpack ' +
+    'drag-lint-v%0:s-win64.zip of the GitHub release v%0:s into %2:s, or set DRAGLINT_OLD_EXE', [FROZEN_VERSION, FrozenEngine,
+    ExtractFileDir(FrozenEngine)]);
 end;
 
 class function TDLPaths.Repo(const pRelative: string): string;

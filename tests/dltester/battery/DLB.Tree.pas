@@ -72,7 +72,8 @@ type
     /// <param name="pLocked">Folders that could not be deleted, with the reason.</param>
     /// <returns>Number of folders deleted.</returns>
     class function RemoveRunnerTemp(pPid: Cardinal; const pRoots: TArray<string>; out pLocked: TArray<string>): Integer;
-    /// <summary>Resolves DRAGLINT_OLD_EXE: explicit, else env, else the newest C:\TEMP\rel-* below the tree's version.</summary>
+    /// <summary>Resolves DRAGLINT_OLD_EXE: explicit, else env, else the newest rel-* below the tree's version in C:\TEMP
+    /// or TDLPaths.FrozenReleases.</summary>
     /// <param name="pRepo">Repo root.</param>
     /// <param name="pExplicit">--old-exe value or ''.</param>
     /// <returns>The path, or a refusal (inside the tree / byte-identical to the tree's engines / not found).</returns>
@@ -95,6 +96,7 @@ uses
   System.Classes,
   System.IOUtils,
   System.RegularExpressions,
+  DLT.Paths,
   DLB.Spawn;
 
 const
@@ -288,8 +290,10 @@ begin
       if M.Success then ParseVersion(M.Groups[1].Value, Cur);
     end;
     Best:= [0, 0, 0];
-    if TDirectory.Exists(REL_ROOT) then
-      for var D: string in TDirectory.GetDirectories(REL_ROOT, 'rel-*') do
+    for var Root: string in [REL_ROOT, TDLPaths.FrozenReleases] do
+    begin
+      if not TDirectory.Exists(Root) then Continue;
+      for var D: string in TDirectory.GetDirectories(Root, 'rel-*') do
       begin
         var Ver: string:= ExtractFileName(D).Substring(Length('rel-'));
         if not ParseVersion(Ver, V) then Continue;
@@ -300,6 +304,7 @@ begin
           Best:= V;
         end;
       end;
+    end;
   end;
   if Cand = '' then Exit;
   if not TFile.Exists(Cand) then

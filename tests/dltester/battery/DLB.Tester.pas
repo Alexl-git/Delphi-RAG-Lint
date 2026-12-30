@@ -261,8 +261,7 @@ const
   GUI_UNITS = '\bDLT\.(GuiDriver|GuiStop|OwnStation)\b';
   { the dev machines' Graphviz }
   DEV_GRAPHVIZ = 'C:\Projects\GraphWiz';  // dl:ok hardcoded-absolute-path@95d5 -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
-  { a released engine, read only, for the twins that compare with one from before 1.63 }
-  OLD_ENGINE = '\TEMP\rel-1.62.0-alpha\drag-lint-v1.62.0-alpha-win64\drag-lint.exe';
+
 
 procedure Say(const pLine: string);
 begin
@@ -565,12 +564,16 @@ begin
   var Rules: string:= TPath.Combine(ExtractFileDir(FOpt.Exe), 'rules');
   if not TDirectory.Exists(Rules) then
     Exit(Fatal(Format('no rules folder beside the engine: %s (engine %s): copy rules\ there', [Rules, FOpt.Exe])));
-  var Old: string:= GetEnvironmentVariable('SystemDrive') + OLD_ENGINE;
-  if (GetEnvironmentVariable('DRAGLINT_OLD_EXE') = '') and TFile.Exists(Old) then
+  { a released engine, read only, for the twins that compare with one from before 1.63 }
+  if GetEnvironmentVariable('DRAGLINT_OLD_EXE') <> '' then Exit;
+  var Missing: string:= TDLPaths.FrozenEngineMissing;
+  if Missing <> '' then
   begin
-    SetEnv('DRAGLINT_OLD_EXE', Old);
-    Say('NOTE: DRAGLINT_OLD_EXE unset: using ' + Old);
+    Say('NOTE: ' + Missing);
+    Exit;
   end;
+  SetEnv('DRAGLINT_OLD_EXE', TDLPaths.FrozenEngine);
+  Say('NOTE: DRAGLINT_OLD_EXE unset: using ' + TDLPaths.FrozenEngine);
 end;
 
 procedure TDLBTesterRun.PrepareEvidence;
