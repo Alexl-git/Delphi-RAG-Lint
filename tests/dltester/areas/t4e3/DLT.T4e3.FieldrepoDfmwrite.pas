@@ -65,7 +65,7 @@ const
     'W3d backups hold the old bytes',
     'W3e the unit: only declarations were added',
     'W3f the DFM: only the planned changes',
-    'W4a read-dfm finds no difference in a field but the two part-B FIELD_PROPS (BlobType of DESCR, Size of PRICE: written by write-dfm from the type mapping, the repository holds no FIELD_PROPS for them; 1.67 TT-1), plus the two grid columns the repository never read',
+    'W4a read-dfm finds no difference in a field but the one part-B FIELD_PROPS (BlobType of DESCR: written by write-dfm from the type mapping, the repository holds no FIELD_PROPS for it; 1.67 TT-1), plus the two grid columns the repository never read',
     'W4b a second write has nothing to do and writes nothing',
     'W5 convert.exe: to binary and back gives the same text',
     'W6a control: the form loads before the write',
@@ -468,7 +468,7 @@ begin
   GSeq.Add(M(Ru, 'delete uAllKinds\.dfm memOrdersUSEDCOL: [^\n]*\n  BLOCKED: used in the code of the unit'), Ru.StdOut);
   GSeq.Add(M(Ru, 'update uAllKinds\.dfm memOrdersQTY DisplayLabel[^\n]*\n  BLOCKED: the field is not in the selection'), Ru.StdOut);
   var Ra: TDLProcResult:= Wd(['--dataset', 'memOrders', '--names', 'all']);
-  GSeq.Add(M(Ra, 'insert uAllKinds\.dfm memOrdersPRICE:  -> TBCDField; FieldName = ''PRICE''; DisplayFormat = ''0\.00''; Size = 2')
+  GSeq.Add(M(Ra, 'insert uAllKinds\.dfm memOrdersPRICE:  -> TCurrencyField; FieldName = ''PRICE''; DisplayFormat = ''0\.00''\n')
     and Has(Ra, 'memOrdersWHENAT:  -> TSQLTimeStampField') and Has(Ra, 'memOrdersDESCR:  -> TMemoField') and Has(Ra, 'memOrdersFLAG:  -> TBooleanField')
     and not Has(Ra, 'memOrdersSTATUS'), Ra.StdOut);
   // ---- apply ----
@@ -507,9 +507,9 @@ begin
   GSeq.Add(Cut = pWant, Cut);
   // ---- round trip ----
   var Rr: TDLProcResult:= Rd([], pDfm, GY);
-  GSeq.Add((Rr.ExitCode = 0) and Has(Rr, 'direction dfm-to-repo, 4 changes, 0 blocked, 0 unchecked')  // dl:ok boolean-expression-complexity@1dcf -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
-    and Has(Rr, '[1] update DL_FIELDS_INFO ORDERS|DESCR FIELD_PROPS:  -> BlobType = ftMemo') and Has(Rr, '[2] update DL_FIELDS_INFO ORDERS|PRICE FIELD_PROPS:  -> Size = 2')
-    and (TRegEx.Matches(Rr.StdOut, '^\[\d+\] update DL_FIELDS_INFO ', [roMultiLine]).Count = 2)
+  GSeq.Add((Rr.ExitCode = 0) and Has(Rr, 'direction dfm-to-repo, 3 changes, 0 blocked, 0 unchecked')  // dl:ok boolean-expression-complexity@cf19 -- REVIEWED 2026-12-30 FIELDCLASS314 (first 2026-12-08 DTEST4E-LINT): test twin: a long and/or chain is the runner assertion transcribed one-to-one
+    and Has(Rr, '[1] update DL_FIELDS_INFO ORDERS|DESCR FIELD_PROPS:  -> BlobType = ftMemo')
+    and (TRegEx.Matches(Rr.StdOut, '^\[\d+\] update DL_FIELDS_INFO ', [roMultiLine]).Count = 1)
     and (TRegEx.Matches(Rr.StdOut, '^\[\d+\] insert DL_GRID_COLUMNS frmAllKinds\|GridView\|', [roMultiLine]).Count = 2)
     and Has(Rr, 'memOrders (TFDMemTable) -> ORDERS: 10 data, 1 calc, 1 lookup, 1 internal-calc, 1 aggregate'), Rr.StdOut);
   var H2: string:= Hash(pDfm);
@@ -535,7 +535,7 @@ begin
   GSeq.Add(TT4e3.Rx(After, 'memOrdersQTY\|TIntegerField\|fkData\|QTY\|label=It''s a quantity, #233!\|visible=TRUE\|align=2')  // dl:ok boolean-expression-complexity@bb62 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and TT4e3.Rx(After, 'memOrdersTOTAL\|TFloatField\|fkCalculated') and TT4e3.Rx(After, 'memOrdersBIG\|TStringField\|fkInternalCalc\|BIG\|label=BIG\|visible=FALSE\|align=0\|size=3')
     and TT4e3.Rx(After, 'memOrdersSUMQ\|TAggregateField\|fkAggregate') and TT4e3.Rx(After, 'memOrdersNOTE\|TStringField\|fkData\|NOTE\|label=NOTE\|visible=TRUE\|align=0\|size=80')
-    and TT4e3.Rx(After, 'memOrdersPRICE\|TBCDField\|fkData\|PRICE\|label=PRICE\|visible=TRUE\|align=1\|size=2'), After);
+    and TT4e3.Rx(After, 'memOrdersPRICE\|TCurrencyField\|fkData\|PRICE\|label=PRICE\|visible=TRUE\|align=1\|size=0'), After);
   GSeq.Add(TT4e3.Rx(After, '(?m)^lookup=Drill\r?$'), After);
   GSeq.Add(TT4e3.Rx(After, '(?m)^columns=2,2\r?$'), After);
   // negative control: the DFM alone, without the declarations, must NOT load (why the unit is written too)

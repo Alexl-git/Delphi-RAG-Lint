@@ -112,10 +112,9 @@ object frmAllKinds: TfrmAllKinds
     object memOrdersFLAG: TBooleanField
       FieldName = 'FLAG'
     end
-    object memOrdersPRICE: TBCDField
+    object memOrdersPRICE: TCurrencyField
       FieldName = 'PRICE'
       DisplayFormat = '0.00'
-      Size = 2
     end
     object memOrdersSUMQ: TAggregateField
       FieldName = 'SUMQ'

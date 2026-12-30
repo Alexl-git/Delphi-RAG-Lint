@@ -160,7 +160,7 @@ autotest__run_fieldrepo_dfmwrite	W3c the unit is the golden one, byte for byte	T
 autotest__run_fieldrepo_dfmwrite	W3d backups hold the old bytes	TDLT4e3FieldrepoDfmwriteTest.T4e3FieldrepoDfmwriteCheck	exe	check-for-check
 autotest__run_fieldrepo_dfmwrite	W3e the unit: only declarations were added	TDLT4e3FieldrepoDfmwriteTest.T4e3FieldrepoDfmwriteCheck	exe	check-for-check
 autotest__run_fieldrepo_dfmwrite	W3f the DFM: only the planned changes	TDLT4e3FieldrepoDfmwriteTest.T4e3FieldrepoDfmwriteCheck	exe	check-for-check
-autotest__run_fieldrepo_dfmwrite	W4a read-dfm finds no difference in a field but the two part-B FIELD_PROPS (BlobType of DESCR, Size of PRICE: written by write-dfm from the type mapping, the repository holds no FIELD_PROPS for them; 1.67 TT-1), plus the two grid columns the repository never read	TDLT4e3FieldrepoDfmwriteTest.T4e3FieldrepoDfmwriteCheck	exe	check-for-check
+autotest__run_fieldrepo_dfmwrite	W4a read-dfm finds no difference in a field but the one part-B FIELD_PROPS (BlobType of DESCR: written by write-dfm from the type mapping, the repository holds no FIELD_PROPS for it; 1.67 TT-1), plus the two grid columns the repository never read	TDLT4e3FieldrepoDfmwriteTest.T4e3FieldrepoDfmwriteCheck	exe	check-for-check
 autotest__run_fieldrepo_dfmwrite	W4b a second write has nothing to do and writes nothing	TDLT4e3FieldrepoDfmwriteTest.T4e3FieldrepoDfmwriteCheck	exe	check-for-check
 autotest__run_fieldrepo_dfmwrite	W5 convert.exe: to binary and back gives the same text	TDLT4e3FieldrepoDfmwriteTest.T4e3FieldrepoDfmwriteCheck	exe	check-for-check
 autotest__run_fieldrepo_dfmwrite	W6a control: the form loads before the write	TDLT4e3FieldrepoDfmwriteTest.T4e3FieldrepoDfmwriteCheck	exe	check-for-check

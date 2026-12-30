@@ -13,7 +13,7 @@ never written. The direction is required, there is no default. The repository mu
 |---|---|
 | FieldKind (or the old `Calculated` / `Lookup` properties) | `FIELD_KIND`, with `ISCALCULATED` / `ISLOOKUP` |
 | DisplayLabel, Visible, DisplayFormat, EditFormat, DisplayWidth, Alignment | the column of that name, only when the DFM states the property. A caption that differs from the field name only in case (`Net` for `NET`) is a caption: it is stored and compared with case (2.13.1). A property the DFM does not state is unknown and offers nothing |
-| field class, Size | `FIELD_AS_TYPE`, `VAR_TYPE`, `STRING_SIZE`, for a NEW row only (the schema owns them afterwards) |
+| field class, Size | `FIELD_AS_TYPE`, `VAR_TYPE`, `STRING_SIZE`, for a NEW row only (the schema owns them afterwards); a FireDAC class of a column: see below |
 | KeyFields, LookupDataSet, LookupKeyFields, LookupResultField | `SOURCEKEY`, `DESTTABLE` (the table of the lookup dataset, also in a data module of the same folder; of a memory table its dataset home, with what fills it, see [lookup caches](repo-lookup-caches.md)), `DESTKEY`, `DESTVALUE`, as columns (a SELECT alias is followed; a computed result is BLOCKED); a key that is not the primary key is a warning |
 | TAggregateField.Expression | `CALC_BODY` |
 | OnCalcFields | `CALC_BODY` of each calc / internal-calc field, see below |
@@ -23,6 +23,19 @@ never written. The direction is required, there is no default. The repository mu
 | captions of grid columns, labels, check boxes and layout items (2.14) | `DISPLAY_LABEL` of a field without a caption, see "Captions the form shows" |
 | events of a grid view itself: `OnCustomDrawCell`, `OnMouseDown`, ... (1.69.1) | `DL_GRID_VIEW_EVENTS`, see below |
 | PropertiesClassName and the `Properties.*` lines of such a column (1.56) | `PROPERTIES_CLASS_NAME`, `PROPERTIES` of its `DL_GRID_COLUMNS` row, see below |
+
+**The class of a data field (2.14).** FireDAC opens a dataset only when each persistent field has the class it expects. When a form
+with a `TFDQuery`, `TFDTable` or `TFDStoredProc` states another class than the one FireDAC gives the column by default (say, a
+`TFloatField` because `FormatOptions` maps the type), the class is stored as the line `ClassName = TFloatField` of `FIELD_PROPS`, and
+`repo write-dfm` uses it for new fields of FireDAC datasets. The usual class is not stored. `FIELD_AS_TYPE` and `VAR_TYPE` stay as the
+schema has them, because the ORM generator takes its types from them. BDE and other datasets, and a
+class of your own that descends from `TFDQuery`, say nothing here. One class is named and offered unchecked instead: the one `write-dfm` wrote before 2.14 and FireDAC refuses by default,
+for example `TBCDField` for `NUMERIC(15,2)`. Select that change only if the form opens; which class FireDAC gives which column is
+in [Write into a form](repo-write-dfm).
+
+**Loops between calculated fields (2.14).** When `NET` reads `TAX` and `TAX` reads `NET`, none of them has a value to start from. Read-dfm
+stores the code as the form has it and says so: `ORDERS: calculated fields need each other: NET -> TAX -> NET`. It also says so when the
+repository has one half and the form brings the other. `repo check` reports the same loop as `calc-cycle`.
 
 **Captions the form shows (2.14).** A persistent field states its caption with `DisplayLabel`. Many forms do not use that:
 the user reads the caption in a grid title or in a label beside the edit. `read-dfm` takes these too:
