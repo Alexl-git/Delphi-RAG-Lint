@@ -682,6 +682,20 @@ know the character set or the sub type (`seed-fb` and `import-fb` write both); w
 A repository filled by an older build may hold neither, and the generator cannot see it: an empty character set also means
 'the default of the database'. The way out: `repo migrate`, then `repo refresh-schema --ddl <file> --apply`, then `repo update-orm --apply`.
 
+**Why `VARCHAR(n) CHARACTER SET OCTETS` is a `string` and `VARBINARY(n)` a `TBytes`.** Firebird 4 keeps the two apart: both have
+character set 1, but `RDB$FIELD_SUB_TYPE` is 0 for `CHAR` / `VARCHAR ... CHARACTER SET OCTETS` (a domain too) and 1 for `BINARY` /
+`VARBINARY`. `seed-fb` and `refresh-schema` read it the same way from a script and from a database. Sub type 0 is taken as text, because such
+columns also hold codes and names, and `TBytes` would change the type of a property your code uses.
+
+* On a computer with a one-byte Windows code page (1250 to 1258, 874) every byte from 0 to 255 has a character of its own, and Save, Load
+  and the binary stream give the same bytes back. With page 932, 936, 949, 950 or 65001 (UTF-8) some or all bytes above 127 change on Load: do not keep
+  binary data in such a property there.
+* For binary data declare the column `VARBINARY(n)` or `BINARY(n)`: `ALTER TABLE T ALTER COLUMN C TYPE VARBINARY(n)` keeps the stored bytes.
+  Then `repo refresh-schema` shows `VAR_TYPE: string -> TBytes` and `repo update-orm` names the column; your own code that uses the property
+  as text must change, and client and server are built together.
+* `VAR_TYPE` set to `TBytes` by hand on a `CHARACTER SET OCTETS` column does not last: the next `refresh-schema` proposes `string` again.
+* `DEFAULT CHARACTER SET OCTETS` of a `CREATE DATABASE` in a script is not read. Name the character set, or `VARBINARY(n)`, at the column.
+
 **Date and time defaults (2.5).** Region 3 (`Initialize`) of `u<T>.PAS` writes an ISO column or domain default as a constant
 that no Windows date format changes: `'1899-12-30'` is `0`, `'2026-01-02 03:04:05'` is
 `EncodeDate(2026, 1, 2) + EncodeTime(3, 4, 5, 0)`, and a `TSQLTimeStamp` column wraps it in `DateTimeToSQLTimeStamp(...)`. The
