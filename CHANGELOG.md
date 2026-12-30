@@ -50,6 +50,16 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Forms and components
 - **New: `form-remove-container`** takes a panel or a group box off a form and leaves its controls where they stand on the screen. It is a preview until you give `--apply`, writes the form file and the unit or nothing, and `--undo` takes it back. Whatever could depend on the container is refused, with file and line. See [form-remove-container](docs/wiki/form-remove-container.md).
 
+### Field Repository
+- **`repo write-dfm` gives new fields of FireDAC datasets the class FireDAC opens them with.** Since 1.54 every column with 1 to 4 decimals got a
+  `TBCDField`; the program compiled and stopped at `Open` with "Type mismatch for field". Now `NUMERIC(15,2)` gets a `TFMTBCDField` and `NUMERIC(5,2)`
+  a `TCurrencyField`. The classes are measured with Firebird 4.0 for all sizes of `NUMERIC` and `DECIMAL` and the other types; `TIME WITH TIME ZONE`,
+  `CHAR` / `VARCHAR` in `OCTETS` and in `UTF8` were wrong too. BDE datasets keep their classes.
+- **A class that a FireDAC form states is kept.** `repo read-dfm` stores it when it is not the usual one, and `repo write-dfm` uses it in other forms.
+- **Check the forms you have:** `repo write-dfm --dfm <form.dfm> --direction repo-to-dfm` names the fields that an older version wrote with a class
+  FireDAC refuses, and offers the right one, unchecked. A class that was right in a form was never changed.
+- **`repo read-dfm` says when calculated fields need each other** (`NET -> TAX -> NET`), also when the form only closes the loop.
+
 ### Demo
 - **OrderDesk has a third version, `tiers`:** the data in a Firebird database, with a server and a client. drag-lint wrote the row classes, the
   server units and their tests; `demos\OrderDesk\tiers\README.md` leads through it.

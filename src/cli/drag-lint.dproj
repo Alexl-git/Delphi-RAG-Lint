@@ -1144,6 +1144,8 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmRead.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadSql.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadCalc.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.FieldClass.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.CalcLoop.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadPlan.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Reconcile.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ReconcileRun.pas"/>

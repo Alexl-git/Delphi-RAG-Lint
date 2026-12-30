@@ -713,7 +713,9 @@ uses
   DRagLint.FieldRepo.CaptionRule,
   DRagLint.FieldRepo.CacheOriginTrace,
   DRagLint.FieldRepo.AddColumn,
-  DRagLint.FieldRepo.DatasetHome;
+  DRagLint.FieldRepo.CalcLoop,
+  DRagLint.FieldRepo.DatasetHome,
+  DRagLint.FieldRepo.FieldClass;
 
 const
   COL_DISPLAY_LABEL = 'DISPLAY_LABEL'; // planned with the OQ3 caption rule (v162 ORM3-FILL)
@@ -755,6 +757,8 @@ const
   COL_INDEX = 'COLUMN_INDEX';
   OBJECT_KIND = 'object';
   PROP_ORIGIN = 'ORIGIN'; // the one change of DL_DATASET_ORIGINS: all rows of a home
+  SQL_ROWS = 'SELECT F.*, D."CHARSET" AS "DOMAIN_CHARSET" FROM "DL_FIELDS_INFO" F LEFT JOIN "DL_DOMAINS" D ' +
+    'ON D."DOMAIN_NAME" = F."DOMAIN_NAME"';
   SQL_FIELD_ROW = 'SELECT * FROM "DL_FIELDS_INFO" WHERE "TABLE_NAME" = :T AND "FIELD_NAME" = :F';
   SQL_HOME_ROW = 'SELECT * FROM "DL_DATASET_HOMES" WHERE "HOME_NAME" = :H';
   SQL_TABLE_FIELDS = 'SELECT "FIELD_NAME", "FIELD_KIND", "SOURCEKEY", "CALC_BODY" FROM "DL_FIELDS_INFO" ' +
@@ -796,6 +800,8 @@ type
     FieldName: string;
     Columns: TArray<TFactColumn>;
     OnAdded: TFactAdded; // nil = no fact observer
+    DoubtfulClass: string; // a class FireDAC refuses by default, as write-dfm wrote it before 2.14; '' = none
+    DoubtfulSource: string; // the component that states it
     NewColumns: TArray<TFrNewColumn>; // the column each data field would get when the schema has none (2.9 FEV29-D)
     procedure AddNewColumn(const pColumn: TFrNewColumn);
     procedure Add(const pColumn, pValue, pBlocked, pSource: string);
@@ -808,6 +814,12 @@ type
     FieldName: string;
     IsColumn: Boolean; // the schema read has a type for it
     Kind: TFrFieldKind;
+    FieldType: Integer; // RDB$FIELD_TYPE and what belongs to it, for the class of the field (2.14)
+    SubType: Integer;
+    Scale: Integer;
+    Charset: string;
+    Props: string; // FIELD_PROPS
+    Body: string; // CALC_BODY
   end;
 
   { A column of a grid view, read or stored. }
@@ -976,6 +988,9 @@ type
     function PlanAddColumn(pFacts: TFieldFacts; const pCells: TArray<TDfmrPair>): Boolean;
     procedure ReadNewColumn(const pField: TDfmrField; const pSource: TDatasetSource; pFacts: TFieldFacts; const pWhere: string);
     procedure PlanExisting(pFacts: TFieldFacts; const pRow: TRepoRow);
+    procedure PlanDoubtfulClass(pFacts: TFieldFacts; const pStored: string; pFirst: Integer);
+    procedure WarnCalcLoops;
+    function PropsWithClass(const pDataset: TDfmrDataset; const pField: TDfmrField; pFacts: TFieldFacts; const pSource: string): string;
     procedure ListRoots(const pFolder: string);
     function PlanKind(pFacts: TFieldFacts; const pRow: TRepoRow; pQuery: TFDQuery): TFrFieldKind;
     procedure PlanColumn(pFacts: TFieldFacts; const pColumn: TFactColumn; const pOld: string);
@@ -1363,23 +1378,35 @@ end;
 procedure TDfmRead.LoadRows;
 var
   VQuery: TFDQuery;
-  VTable, VField, VType, VKind: TField;
+  VTable, VField, VType, VKind, VSubType, VScale, VCharset, VOwnCharset, VBody, VProps: TField;
   VRow: TRepoRow;
 begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := FRepo;
-    VQuery.Open('SELECT "TABLE_NAME", "FIELD_NAME", "FIELD_TYPE", "FIELD_KIND" FROM "DL_FIELDS_INFO"');
+    VQuery.Open(SQL_ROWS);
     VTable := VQuery.FieldByName(COL_TABLE);
     VField := VQuery.FieldByName(COL_FIELD);
     VType := VQuery.FieldByName('FIELD_TYPE');
     VKind := VQuery.FieldByName(COL_KIND);
+    VSubType := VQuery.FieldByName('FIELD_SUBTYPE');
+    VScale := VQuery.FieldByName('FIELD_SCALE');
+    VCharset := VQuery.FieldByName('DOMAIN_CHARSET');
+    VOwnCharset := VQuery.FindField(REPO_COL_CHARSET);
+    VBody := VQuery.FindField(COL_BODY);
+    VProps := VQuery.FindField(REPO_COL_FIELD_PROPS);
     while not VQuery.Eof do
     begin
       VRow.TableName := VTable.AsString;
       VRow.FieldName := VField.AsString;
       VRow.IsColumn := VType.AsInteger <> 0;
       VRow.Kind := if FrKindCodeKnown(VKind.Value) then FrKindFromCode(VKind.Value) else frkData;
+      VRow.FieldType := VType.AsInteger;
+      VRow.SubType := VSubType.AsInteger;
+      VRow.Scale := VScale.AsInteger;
+      VRow.Charset := if (VOwnCharset = nil) or (Trim(VOwnCharset.AsString) = '') then Trim(VCharset.AsString) else Trim(VOwnCharset.AsString);
+      VRow.Props := if VProps = nil then '' else VProps.AsString;
+      VRow.Body := if VBody = nil then '' else VBody.AsString;
       FRows.AddOrSetValue(KeyOf(VRow.TableName, VRow.FieldName), VRow);
       if VRow.IsColumn then
         FSchemaTables.AddOrSetValue(UpperCase(VRow.TableName), True);
@@ -2337,12 +2364,40 @@ begin
       end;
 end;
 
+{ 2.14: the FIELD_PROPS of a data field and, for a FireDAC query or table, the class the form states when it is not the one
+  FireDAC gives the column. A class only an older write-dfm gives is kept aside (PlanDoubtfulClass). A form that says nothing
+  about the class (BDE and other datasets have classes of their own) leaves the stored one as it is. '' = nothing to store. }
+function TDfmRead.PropsWithClass(const pDataset: TDfmrDataset; const pField: TDfmrField; pFacts: TFieldFacts;
+  const pSource: string): string;
+var
+  VRow: TRepoRow;
+  VUsual, VStored, VStates: string;
+begin
+  Result := pField.Props;
+  if (pField.Kind <> frkData) or not FRows.TryGetValue(KeyOf(pFacts.TableName, pFacts.FieldName), VRow) then
+    Exit;
+  VStored := StoredFieldClass(VRow.Props);
+  VStates := '';
+  VUsual := FireDacFieldClass(VRow.FieldType, VRow.SubType, VRow.Scale, VRow.Charset);
+  if IsFireDacQuery(pDataset.DatasetClass) and IsSameFieldSort(pField.FieldClass, VUsual) and not SameText(pField.FieldClass, VStored) then
+    if IsDoubtfulClass(pField.FieldClass, VRow.FieldType, VRow.SubType, VRow.Scale, VRow.Charset) then
+    begin
+      pFacts.DoubtfulClass := pField.FieldClass;
+      pFacts.DoubtfulSource := pSource;
+    end
+    else if (VStored <> '') or not IsSameFieldClass(pField.FieldClass, VUsual) then
+      VStates := pField.FieldClass;
+  if VStates <> '' then
+    Result := WithFieldClass(if Result = '' then VRow.Props else Result, VStates)
+  else if (Result <> '') and (VStored <> '') then
+    Result := WithFieldClass(Result, VStored);
+end;
 procedure TDfmRead.ReadField(const pForm: TDfmrForm; const pDataset: TDfmrDataset; const pOwnerSource: TDatasetSource;
   const pField: TDfmrField; const pTable, pColumn: string);
 var
   VFacts: TFieldFacts;
   VPair: TDfmrPair;
-  VSource: string;
+  VSource, VProps: string;
 begin
   VSource := ExtractFileName(pForm.FileName) + ' ' + pField.CompName;
   VFacts := FactsOf(pTable, pColumn);
@@ -2358,8 +2413,12 @@ begin
     VFacts.Add(VPair.Name, VPair.Value, '', VSource);
   if pField.Kind in NON_DATA_KINDS then
     ReadNonDataCells(pField, VFacts, VSource)
-  else if FSlice2 and (pField.Props <> '') then
-    VFacts.Add(REPO_COL_FIELD_PROPS, pField.Props, '', VSource); // 1.67 TT-1 part B: Required, EditMask, ReadOnly, ...
+  else if FSlice2 then
+  begin
+    VProps := PropsWithClass(pDataset, pField, VFacts, VSource);
+    if VProps <> '' then
+      VFacts.Add(REPO_COL_FIELD_PROPS, VProps, '', VSource); // 1.67 TT-1 part B: Required, EditMask, ReadOnly, ...
+  end;
   if pField.Kind = frkData then
     ReadNewColumn(pField, pOwnerSource, VFacts, VSource);
   if pField.Kind = frkLookup then
@@ -3209,6 +3268,86 @@ begin
     Result := pKind = frkLookup;
 end;
 
+{ 2.14: the class only an older write-dfm gives, as an unchecked change of FIELD_PROPS. It holds what the checked change of the
+  same column would store, so that choosing both loses nothing. pFirst = the first change of the field. }
+procedure TDfmRead.PlanDoubtfulClass(pFacts: TFieldFacts; const pStored: string; pFirst: Integer);
+var
+  VProps: string;
+  VI: Integer;
+begin
+  if (pFacts.DoubtfulClass = '') or SameText(StoredFieldClass(pStored), pFacts.DoubtfulClass) then
+    Exit;
+  VProps := pStored;
+  for VI := pFirst to FChanges.Count - 1 do
+    if FChanges[VI].Checked and (FChanges[VI].Prop = REPO_COL_FIELD_PROPS) then
+      VProps := FChanges[VI].NewValue;
+  VI := AddChange(fcoUpdate, pFacts, REPO_COL_FIELD_PROPS, pStored, WithFieldClass(VProps, pFacts.DoubtfulClass));
+  FChanges.List[VI].Checked := False;
+  FWarnings.Add(Format('%s: %s is not stored: FireDAC refuses this class for the column when the dataset is opened (Type mismatch for '
+    + 'field), and write-dfm wrote it before 2.14. Select change %d if the form opens, because FormatOptions maps the type',
+    [pFacts.DoubtfulSource, pFacts.DoubtfulClass, FChanges[VI].Id]));
+end;
+
+{ 2.14: the loops between calculated fields that would be stored and that a field of this read is part of. }
+procedure TDfmRead.WarnCalcLoops;
+var
+  VFacts: TFieldFacts;
+  VColumn: TFactColumn;
+  VRow: TRepoRow;
+  VBodies: TDictionary<string, TDictionary<string, string>>;
+  VOfTable: TDictionary<string, string>;
+  VRead: TDictionary<string, Boolean>;
+  VTable: TPair<string, TDictionary<string, string>>;
+  VField: TPair<string, string>;
+  VFields: TArray<TFrCalcBody>;
+  VOne: TFrCalcBody;
+  VLoop, VName: string;
+  VIsRead: Boolean;
+begin
+  VRead := TDictionary<string, Boolean>.Create;
+  VBodies := TObjectDictionary<string, TDictionary<string, string>>.Create([doOwnsValues]);
+  try
+    for VFacts in FOrder do
+      for VColumn in VFacts.Columns do
+        if (VColumn.Name = COL_BODY) and (Length(VColumn.Values) > 0) then
+        begin
+          if not VBodies.TryGetValue(UpperCase(VFacts.TableName), VOfTable) then
+          begin
+            VOfTable := TDictionary<string, string>.Create;
+            VBodies.Add(UpperCase(VFacts.TableName), VOfTable);
+          end;
+          VOfTable.AddOrSetValue(UpperCase(VFacts.FieldName), VColumn.Values[0].Value);
+          VRead.AddOrSetValue(KeyOf(VFacts.TableName, VFacts.FieldName), True);
+        end;
+    { what the repository has already closes a loop with what is read now }
+    for VRow in FRows.Values do
+      if (VRow.Body <> '') and (VRow.Kind in [frkCalc, frkInternalCalc]) and VBodies.TryGetValue(UpperCase(VRow.TableName), VOfTable) then
+        VOfTable.TryAdd(UpperCase(VRow.FieldName), VRow.Body);
+    for VTable in VBodies do
+    begin
+      VFields := nil;
+      for VField in VTable.Value do
+      begin
+        VOne.FieldName := VField.Key;
+        VOne.Body := VField.Value;
+        VFields := VFields + [VOne];
+      end;
+      for VLoop in CalcLoops(VFields) do
+      begin
+        VIsRead := False;
+        for VName in VLoop.Split([' -> ']) do
+          VIsRead := VIsRead or VRead.ContainsKey(KeyOf(VTable.Key, VName));
+        if VIsRead then
+          FWarnings.Add(Format('%s: calculated fields need each other: %s. Their code is stored as the forms have it, but none of them has '
+            + 'a value to start from; repo check reports it as calc-cycle', [VTable.Key, VLoop]));
+      end;
+    end;
+  finally
+    VBodies.Free;
+    VRead.Free;
+  end;
+end;
+
 procedure TDfmRead.PlanExisting(pFacts: TFieldFacts; const pRow: TRepoRow);
 var
   VQuery: TFDQuery;
@@ -3242,6 +3381,8 @@ begin
           FChanges.List[VI].Prop, VWhy]));
       end;
     end;
+    if FSlice2 then
+      PlanDoubtfulClass(pFacts, VQuery.FieldByName(REPO_COL_FIELD_PROPS).AsString, VFirst);
   finally
     VQuery.Free;
   end;
@@ -3532,6 +3673,7 @@ begin
       PlanExisting(VFacts, VRow)
     else
       PlanNew(VFacts);
+  WarnCalcLoops;
   VForms := nil;
   for VFile in pFiles do
     if not MatchText(Form(VFile).FormName, VForms) then
