@@ -46889,6 +46889,52 @@
       }
     },
     {
+      "id": "repo-check-all",
+      "title": "One check for a build server: do repository, database, forms and units agree",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.14.0",
+      "summary": "repo check-all: one read-only check of repository, database, forms and generated units; exit code 0 clean, 1 differences, 2 could not check; JSON",
+      "intro": "Read this when a build should stop because the field repository, the Firebird database, the forms and the generated units no longer say the same. One command checks all four, writes nothing, and never calls something clean that it could not check.",
+      "help": {
+        "what": "`drag-lint repo check-all` compares the field repository with the live Firebird database, with the forms and with the generated units, and checks the repository itself. It only reads. The answer is one exit code: 0 clean, 1 differences, 2 could not check.",
+        "when": "Use it in the script of a build server, or before a release, to find a column, a caption or a generated unit that somebody changed in one place only.",
+        "example": "```text\ndrag-lint repo check-all --repo orders.dlrepo --connection \"Database=...;User_Name=...;Password=...\" --dfm uOrders.dfm --code-dir orm\nrepository: clean, 9 fields compared\ndatabase: clean, 7 columns compared\nforms: clean, 16 values compared\nunits: clean, 2 units compared\nresult: clean\n```",
+        "flags": "--repo or --project names the field repository; --connection the database; --dfm or --project-dfms with --db the forms; --code-dir, --server-dir and --client-dir the ORM units; --unit-file the registry unit; --skip leaves parts out (repository, database, forms, units), else a part without its input is exit code 2; --json prints one object."
+      },
+      "wikiPage": "repo-check-all",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "check-all",
+          "example": "drag-lint repo check-all --repo <file> --connection \"<database>\" --project-dfms --db <index> --code-dir <dir> --json",
+          "usage": "drag-lint repo check-all (--repo <file> | --project <project file>) [--connection \"<Firebird connection string>\"] [--dfm <file.dfm>[;...] | --project-dfms --db <project index>] [--code-dir <dir>] [--server-dir <dir>] [--client-dir <dir>] [--unit-file <registry unit>] [--skip <part>[,...]] [--json] (2.14: the one check of a build server, read-only: do the repository, the database, the forms and the generated units agree? repository = repo check; database = the schema facts against the live database, read in a read-only transaction; forms = the values of repo reconcile that do not agree (fill, drift, tie, conflict, schemaDrift); units = the generated regions of the ORM and data-service units and, with --unit-file, the registry unit of repo gen-const. Exit 0 clean, 1 differences, 2 could not check; 2 wins, a part that compared nothing is 2, and a part without its input is 2 until --skip names it: repository, database, forms, units (quote the list in PowerShell). --json is one object repo-check-all/1 for every outcome)",
+          "helpOrder": 116,
+          "help": ["  drag-lint repo check-all      (--repo <file> | --project <project file>) [--connection \"<Firebird connection string>\"] [--dfm <file.dfm>[;...] | --project-dfms --db <project index>] [--code-dir <dir>] [--server-dir <dir>] [--client-dir <dir>] [--unit-file <registry unit>] [--skip <part>[,...]] [--json]   (2.14: the one check of a build server, read-only: do the repository, the database, the forms and the generated units agree? repository = repo check; database = the schema facts against the live database, read in a read-only transaction; forms = the values of repo reconcile that do not agree (fill, drift, tie, conflict, schemaDrift); units = the generated regions of the ORM and data-service units and, with --unit-file, the registry unit of repo gen-const. Exit 0 clean, 1 differences, 2 could not check; 2 wins, a part that compared nothing is 2, and a part without its input is 2 until --skip names it: repository, database, forms, units (quote the list in PowerShell). --json is one object repo-check-all/1 for every outcome)"]
+        }
+      ],
+      "audience": "both",
+      "related": ["repo-alter-table", "tt-recon-reconcile"],
+      "questions": [
+        {
+          "ask": "Do my database, my forms and my generated units still agree with the field repository?",
+          "command": "drag-lint repo check-all --repo <file> --connection \"<database>\" --dfm <file.dfm> --code-dir <dir>"
+        },
+        {
+          "ask": "How do I stop a build when somebody changed a column only in the database?",
+          "command": "drag-lint repo check-all --repo <file> --connection \"<database>\" --skip \"forms,units\""
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-30",
+        "by": "ENGINE",
+        "build": "2.14.0"
+      }
+    },
+    {
       "id": "open-plugin-log",
       "title": "Open Plugin Log",
       "group": "maintenance",

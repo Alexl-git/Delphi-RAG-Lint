@@ -112,6 +112,7 @@ uses
   DRagLint.FieldRepo.FieldEvents,
   DRagLint.CLI.RepoEventGlobals,
   DRagLint.CLI.RepoOrmRead, { 2.9 FEV29-D: read-orm } // dl:unit DRagLint.CLI.RepoOrmRead accepted -- the sub-verb list is the dispatch table of the repo verb RepoOrmRead implements
+  DRagLint.CLI.RepoCheckAll, { 2.14 REPOCHECK314: check-all }
   DRagLint.CLI.RepoReconcile, { v169 TT-RECON-ENG: reconcile }
   DRagLint.FieldRepo.OrmRun;
 
@@ -128,7 +129,7 @@ const
   { positions in the --save-form value list of RepoOrmVerb }
   SAVE_FORM_LEGACY  = 0;
   SAVE_FORM_CURRENT = 1;
-  SUB_VERBS   = 'init, info, import-fb, seed-fb, refresh-schema, import-fields, backup, restore, gen-memtable, gen-param-array, gen-orm, update-orm, gen-dataservice, upgrade-orm-headers, adopt-regions, gen-orm-tests, migrate, check, paths, gen-const, check-const, read-dfm, reconcile, alter-table'
+  SUB_VERBS   = 'init, info, import-fb, seed-fb, refresh-schema, import-fields, backup, restore, gen-memtable, gen-param-array, gen-orm, update-orm, gen-dataservice, upgrade-orm-headers, adopt-regions, gen-orm-tests, migrate, check, check-all, paths, gen-const, check-const, read-dfm, reconcile, alter-table'
     + REPO_DFMWRITE_SUBS + REPO_HANDLERS_SUBS + REPO_FIB_SUBS // 1.54 scaffolds: '' until their lane names a sub-verb
     + REPO_WIKI_SUBS + REPO_GRIDCOPY_SUBS + REPO_GRIDREAD_SUBS + REPO_GRIDWRITE_SUBS
     + REPO_CALCGEN_SUBS + REPO_EVENTGEN_SUBS { v161 FRAME2 scaffolds }
@@ -689,8 +690,8 @@ begin
 end;
 
 { 1.52 TTGEN, 1.54 TT-GENFIX: the generator verbs; dry run (diff) unless --apply. 1.65 ORMT-B: adopt-regions (T4) and
-  --json (T7): one JSON plan document on stdout, whatever the exit code. }
-function RepoOrmVerb(const pSub, pPath: string; pJson: Boolean): Integer;
+  --json (T7): one JSON plan document on stdout, whatever the exit code. 2.14: pOut takes the output instead of the console. }
+function RepoOrmVerb(const pSub, pPath: string; pJson: Boolean; pOut: TStrings = nil): Integer;
 var
   Opt: TOrmVerbOptions;
   Lines: TStringList;
@@ -770,7 +771,8 @@ begin
   Lines:= TStringList.Create;
   try
     Result:= RunOrmGenVerb(Opt, Lines);
-    if (Result = EXIT_OK) or (pJson and Lines.Text.StartsWith('{')) then Write(Lines.Text) else Write(ErrOutput, Lines.Text);
+    if pOut <> nil then pOut.AddStrings(Lines)
+    else if (Result = EXIT_OK) or (pJson and Lines.Text.StartsWith('{')) then Write(Lines.Text) else Write(ErrOutput, Lines.Text);
   finally
     Lines.Free;
   end;
@@ -786,6 +788,22 @@ begin
     Result:= RepoImportFb(pPath, pConnection, pReplace);
 end;
 
+{ 2.14 REPOCHECK314: check-all; the ORM units are planned by update-orm itself, with the options of this command line }
+function RepoCheckAll(const pPath, pConnection: string; pJson: Boolean): Integer;
+begin
+  Result:= RunRepoCheckAllVerb(pPath, pConnection, pJson,
+    function: string
+    begin
+      var Lines: TStringList:= TStringList.Create;
+      try
+        RepoOrmVerb('update-orm', pPath, True, Lines);
+        Result:= Lines.Text;
+      finally
+        Lines.Free;
+      end;
+    end);
+end;
+
 function DispatchRepo(const pSub, pRepo, pProject, pConnection, pInFile, pOutFile: string;  // dl:ok too-many-parameters@fd6f -- REVIEWED 2026-11-17 v152 TTE: same flag list as RunRepoVerb, split out only to keep the exception handler apart
   pReplace, pJson: Boolean): Integer;
 var
@@ -794,6 +812,12 @@ begin
   Result:= EXIT_FAIL;
   if SameText(pSub, 'gen-memtable') then Exit(GenMemTable(pInFile, pOutFile));
   if RefusedOrmFlag(pSub) then Exit(EXIT_UNKNOWN_FLAG);
+  { before the path is asked for: its missing is "could not check" (2), never the 1 that means differences }
+  if IsRepoCheckAllSub(pSub) then
+  begin
+    if pRepo + pProject <> '' then ResolveRepoPath(pRepo, pProject, Path) else Path:= '';
+    Exit(RepoCheckAll(Path, pConnection, pJson));
+  end;
   if not ResolveRepoPath(pRepo, pProject, Path) then Exit(if SameText(pSub, 'check-const') then EXIT_FORMAT else EXIT_FAIL);
   if MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers', 'adopt-regions', 'gen-orm-tests']) then Exit(RepoOrmVerb(pSub, Path, pJson));
   if IsRepoModelSub(pSub) then Exit(RunRepoModelVerb(pSub, Path, pJson)); // 1.53 FR-MODEL: migrate, check
@@ -856,7 +880,7 @@ begin
     or IsRepoWikiSub(pSub) or IsRepoOriginsSub(pSub) or IsRepoEventSideSub(pSub) or IsRepoOrmReadSub(pSub) or IsRepoEventSyncSub(pSub); { 2.2 LSPSORIG; 2.9 FEV29-A, FEV29-D, FEV29-C }
   Result:= Result or IsGridLaneSub(pSub) or IsV162LaneSub(pSub) or IsRepoFibConsumerSub(pSub); { v163 RG-FIB }
   Result:= Result or IsRepoRegenPlanSub(pSub) or IsRepoDdlSub(pSub) or IsRepoRegenVerifySub(pSub) or IsRepoRegenBuildSub(pSub); { v164 RG-A, v165 RG-B }
-  Result:= Result or IsRepoImportFieldsSub(pSub); { 2.4 FIELDIMP24 }
+  Result:= Result or IsRepoImportFieldsSub(pSub) or IsRepoCheckAllSub(pSub); { 2.4 FIELDIMP24; 2.14 REPOCHECK314 }
 end;
 
 function IsImplementedSub(const pSub: string): Boolean;
