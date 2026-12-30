@@ -95,6 +95,7 @@ disagree, the code wins and this page is the bug.
 Some rules and one refactoring depend on what a call changes. They all get the same answer: yes, no or not known.
 
 * **A method of an object that the routine holds** counts as a change when that method changes its object.
+  A cache fill, the fill of an object made on first use and a call in the arguments of a `raise` stay excused, as in the stored summary.
 * **A virtual method or a method of an interface** counts as a change only when every implementation in the index
   changes something. If only some do, or none is in the index, the answer is not known. It is never "no": another
   program can add an implementation.
