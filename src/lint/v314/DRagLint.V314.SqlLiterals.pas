@@ -141,10 +141,10 @@ begin
   Inc(FPos);
   while FPos <= Length(FSql) do
   begin
-    if Peek(0) <> LQuote then LText:= LText + Peek(0)  // dl:ok concat-in-loop -- one short literal of a statement
+    if Peek(0) <> LQuote then LText:= LText + Peek(0)  // dl:ok concat-in-loop@9712 -- one short literal of a statement
     else if Peek(1) = LQuote then
     begin
-      LText:= LText + LQuote;  // dl:ok concat-in-loop -- one short literal of a statement
+      LText:= LText + LQuote;  // dl:ok concat-in-loop@479e -- one short literal of a statement
       Inc(FPos);
     end
     else Break;
