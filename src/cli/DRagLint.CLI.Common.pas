@@ -237,6 +237,7 @@ type
     OnlyProject   : Boolean; // 2.7 FLOW28: --only-project -- flow leaves out library calls and messages without a handler
     MinConfidence : string ; // 2.8 FLOW28: flow --min-confidence high|medium|low
     Deadlocks     : Boolean; // 2.9 DEADLOCK29: flow --deadlocks -- where threads can wait for each other for ever
+    UnusedFiles   : Boolean; // 2.13 FLOW314: reconcile-project --unused-files -- the .pas files that no project of the folder compiles
     RunTimeLinks  : Boolean; // 2.8 FLOW28: call-path --run-time -- messages, timers, events, forms, threads and datasets count as steps
     UsagesRw      : Boolean; // usages --rw: the users of a member split into readers and writers
     ReceiverType  : string ; // 1.65 ORMQ165 (T14): find-callers --receiver-type <mask>

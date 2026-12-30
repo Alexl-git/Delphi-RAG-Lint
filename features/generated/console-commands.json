@@ -7308,10 +7308,10 @@
       "groupId": "search-navigation",
       "entry": "flow",
       "title": "flow",
-      "about": "Shows what can run after a routine, through calls, messages, timers, events, forms, threads and datasets",
+      "about": "Shows what can run after a routine, through calls, messages, timers, events, painting, forms, threads and datasets",
       "wikiPage": "flow",
       "usage": "flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]",
-      "summary": "(what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events)\n2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above\nlow links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it\n2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; \"not complete\" = the index has no uses of variables (platform library, --shallow)",
+      "summary": "(what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events)\n2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above\nlow links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it\n2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; \"not complete\" = the index has no uses of variables (platform library, --shallow)",
       "params": [
         {
           "name": "--from",
@@ -19718,6 +19718,49 @@
           "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
           "kind": "db",
           "repeatable": true
+        },
+        {
+          "name": "--json",
+          "help": "print the result as JSON on stdout instead of the text form, for scripts and agents.",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
+      "verb": "reconcile-project",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "reconcile-project-members-dpr-dproj",
+      "title": "Reconcile Project Members (.dpr/.dproj)",
+      "about": "Lists every unit a project uses that is neither a project member nor in the library, judges each one (project unit or third-party) and fixes it either way",
+      "wikiPage": "Reconcile-Project-Members-dpr-dproj",
+      "usage": "reconcile-project <folder|App.dproj> --unused-files [--project <App.dproj>] [--db <index of another project>] [--json]",
+      "summary": "- the .pas files of the folder that no .dproj, .dpr or .dpk compiles, each with the reason; only included ones, those of other projects and unclear ones apart; read only\nsee wiki page: unused-files",
+      "params": [
+        {
+          "name": "",
+          "arg": "<folder|App.dproj>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--unused-files",
+          "help": "list the .pas files of the folder that no project compiles, with the reason; read only.",
+          "kind": "switch",
+          "required": true
+        },
+        {
+          "name": "--project",
+          "arg": "<App.dproj>",
+          "help": "the project you ask for: files that only other projects compile are listed apart.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--db",
+          "arg": "<index of another project>",
+          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
+          "kind": "db",
+          "writes": true
         },
         {
           "name": "--json",
