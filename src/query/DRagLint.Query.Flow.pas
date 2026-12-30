@@ -397,8 +397,8 @@ begin
       AddTarget(LLink, LMember.Id, True, ALinks);
       Exit;
     end;
-    { TParts.Create: the class is there to read, only its source is not }
-    if not LType.Known and not IsTypeName(LCall.Receiver.Substring(LCall.Receiver.LastIndexOf('.') + 1)) then
+    { TParts.Create and Winapi.Windows.Beep: the class or the unit is there to read, only its source is not }
+    if not LType.Known and not FScope.IsUnit(LCall.Receiver) and not IsTypeName(LCall.Receiver.Substring(LCall.Receiver.LastIndexOf('.') + 1)) then
     begin
       LLink.Confidence:= fcUnknown;
       LLink.Target:= LCall.Shown;

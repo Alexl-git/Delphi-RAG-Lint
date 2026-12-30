@@ -3,7 +3,7 @@ unit uLate;
 interface
 
 uses
-  System.Classes, OutsideParts;
+  System.Classes, OutsideParts, Outside.Parts;
 
 type
   TTank = class
@@ -26,6 +26,7 @@ type
     procedure MakeOutside;
     procedure MakeQualified;
     procedure ClearList(AList: TStringList);
+    procedure AskUnit;
   end;
 
 procedure OnlyPlain;
@@ -80,6 +81,11 @@ end;
 procedure TCaller.ClearList(AList: TStringList);
 begin
   AList.Clear;
+end;
+
+procedure TCaller.AskUnit;
+begin
+  Outside.Parts.Refill;
 end;
 
 end.

@@ -116,6 +116,10 @@ type
     /// <param name="AAncestorId">The other.</param>
     /// <returns>True when AClassId is AAncestorId or a descendant.</returns>
     function DescendsFrom(AClassId, AAncestorId: Int64): Boolean;
+    /// <summary>True for the name of a unit of the project or of one that the project uses.</summary>
+    /// <param name="AName">Full unit name in any case.</param>
+    /// <returns>False for anything else.</returns>
+    function IsUnit(const AName: string): Boolean;
     /// <summary>The type with a name, as seen from a file.</summary>
     /// <param name="AName">Type name, a unit in front is allowed.</param>
     /// <param name="AFileId">File in which the name is used; a class declared there wins over a homonym. 0: none.</param>
@@ -193,7 +197,7 @@ const
     'WHERE COALESCE(ancestor_kind, '''') <> ''interface'' ORDER BY symbol_id, ordinal';
   SQL_GLOBALS = 'SELECT v.name, COALESCE(v.signature, ''''), v.file_id, u.kind = ''program'' FROM symbols v JOIN symbols u ON u.id = v.parent_id ' +
     'WHERE v.kind = ''var'' AND u.kind IN (''unit'', ''program'')';
-  SQL_UNITS = 'SELECT name FROM symbols WHERE kind = ''unit''';
+  SQL_UNITS = 'SELECT name FROM symbols WHERE kind = ''unit'' UNION SELECT unit_name FROM unit_uses';
   SQL_FILES = 'SELECT path, id FROM files';
   SQL_MEMBERS = 'SELECT id, kind, name, COALESCE(signature, '''') FROM symbols WHERE parent_id = %d ORDER BY id';
   SQL_LOCALS = 'SELECT name, COALESCE(signature, ''''), kind FROM symbols WHERE parent_id = %d AND kind IN (''param'', ''local_var'')';
@@ -386,6 +390,11 @@ begin
     if LId = AAncestorId then Exit(True);
 end;
 
+function TFlowScope.IsUnit(const AName: string): Boolean;
+begin
+  Result:= FUnits.ContainsKey(LowerCase(AName));
+end;
+
 function TFlowScope.TypeNamed(const AName: string; AFileId: Int64): TFlowType;
 var
   LList: TList<Int64>;
@@ -563,7 +572,7 @@ begin
     Exit;
   end;
   var LLeftText: string:= Text(ARoutine, LLeft);
-  if FUnits.ContainsKey(LowerCase(LLeftText)) then Exit(TypeNamed(GlobalType(LName, LFile), LFile));
+  if IsUnit(LLeftText) then Exit(TypeNamed(GlobalType(LName, LFile), LFile));
   { TfrmA.Create(..) }
   if SameText(LName, WORD_CREATE) then Result:= TypeNamed(LLeftText, LFile);
 end;

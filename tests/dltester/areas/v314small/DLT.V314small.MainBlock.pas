@@ -51,7 +51,7 @@ const
   RUN_TIME = 'only known at run time';
   L = 'uLate.TCaller.';
 
-  CASES: array[0..16] of TStartCase = (
+  CASES: array[0..17] of TStartCase = (
     (Id: 'main_head'; From: 'DemoMain'; Must: '(?m)^DemoMain  DemoMain\.dpr:21'; MustNot: 'no body found'),
     (Id: 'main_create'; From: 'DemoMain'; Must: '(?m)^  call    uWork\.TWorker\.Create '; MustNot: ''),
     (Id: 'main_call'; From: 'DemoMain'; Must: '(?m)^  call    uWork\.TWorker\.Start '; MustNot: 'TWorker\.Rest'),
@@ -69,6 +69,7 @@ const
     (Id: 'keep_known'; From: L + 'AskKnown'; Must: '(?m)^  call    uLate\.TTank\.Refill '; MustNot: RUN_TIME),
     (Id: 'keep_class'; From: L + 'MakeOutside'; Must: 'library Create'; MustNot: RUN_TIME),
     (Id: 'keep_qualified'; From: L + 'MakeQualified'; Must: 'library Create'; MustNot: RUN_TIME),
+    (Id: 'keep_unit_name'; From: L + 'AskUnit'; Must: 'library Refill'; MustNot: RUN_TIME),
     (Id: 'keep_typed'; From: L + 'ClearList'; Must: 'library Clear'; MustNot: RUN_TIME));
 
 procedure TDLTV314smallMainBlockTest.SetupFixture;
