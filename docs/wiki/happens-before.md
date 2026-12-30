@@ -282,3 +282,5 @@ One line:
   0 = none) the wall clock; an answer stopped by either carries the limit `budget` and is never
   `YES` or `NO` because of it.
 * On demand only: the verb is not part of `lint-all`.
+
+See also [run-order](run-order.md): everything a program runs before `Application.Run` and after it, in order.

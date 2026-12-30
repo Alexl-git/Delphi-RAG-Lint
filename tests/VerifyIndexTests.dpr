@@ -300,6 +300,7 @@ uses
   DRagLint.Index.NonUnit in '..\src\index\DRagLint.Index.NonUnit.pas',
   DRagLint.Index.PPUnitSource in '..\src\index\DRagLint.Index.PPUnitSource.pas',
   DRagLint.Lint.DirectiveNames in '..\src\lint\DRagLint.Lint.DirectiveNames.pas',
+  DRagLint.Core.UnitOrder in '..\src\core\DRagLint.Core.UnitOrder.pas',
   DRagLint.Lint.InitSections in '..\src\lint\DRagLint.Lint.InitSections.pas',
   DRagLint.Parser.SecretMask in '..\src\parser\DRagLint.Parser.SecretMask.pas',
   DRagLint.Parser.TextDoc in '..\src\parser\DRagLint.Parser.TextDoc.pas',
@@ -334,7 +335,8 @@ uses
   DRagLint.Convert.UnitRules in '..\src\report\DRagLint.Convert.UnitRules.pas',
   DRagLint.Report.CycleEdge in '..\src\report\DRagLint.Report.CycleEdge.pas',
   DRagLint.Report.CyclePlan in '..\src\report\DRagLint.Report.CyclePlan.pas',
-  DRagLint.Report.UntangleCatalog in '..\src\report\DRagLint.Report.UntangleCatalog.pas';
+  DRagLint.Report.UntangleCatalog in '..\src\report\DRagLint.Report.UntangleCatalog.pas',
+  DRagLint.FieldRepo.SchemaKeys in '..\src\sql\DRagLint.FieldRepo.SchemaKeys.pas';
 
 var
   Failed: Integer = 0;

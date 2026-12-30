@@ -37,6 +37,7 @@ type
     procedure MarkAll(pSender: TObject);
     procedure MarkControl(pControl: TWinControl);
     procedure ReportClick(pSender: TObject);
+    procedure ProgramEndClick(pSender: TObject);
     function Preview(const pSpec: TRefactorDialogSpec): Boolean;
   public
     constructor CreateHarness;
@@ -79,12 +80,19 @@ begin
   Button.Parent:= Self;
   Button.SetBounds(0, 0, 200, 25);
   Button.OnClick:= ReportClick;
+  Button:= TButton.Create(Self);
+  Button.Name:= 'btnProgramEnd';
+  Button.Caption:= 'Program end';
+  Button.Parent:= Self;
+  Button.SetBounds(200, 0, 200, 25);
+  Button.OnClick:= ProgramEndClick;
   FBanner:= NewEdit('edtBanner', 25);
   FReloaded:= NewEdit('edtReloaded', 50);
   FView:= TChartView.Create(Self);
   FView.Name:= 'pnlView';
   FView.Parent:= Self;
   FView.SetBounds(0, 80, 980, 560);
+  FView.OnOpenSource:= procedure(const pFile: string; pLine: Integer) begin FReloaded.Text:= ExtractFileName(pFile) + ':' + pLine.ToString; end;
   FView.OnFindHost:= function: string begin Result:= ParamStr(2); end;
   var Host: TFontPageHost:= Default(TFontPageHost);
   Host.Engine:= function: string begin Result:= ParamStr(1); end;
@@ -115,6 +123,11 @@ begin
   Result.Text:= '';
   Result.Parent:= Self;
   Result.SetBounds(0, pTop, 980, 25);
+end;
+
+procedure THarnessForm.ProgramEndClick(pSender: TObject);
+begin
+  FPages.ShowRunOrder('end');
 end;
 
 procedure THarnessForm.ReportClick(pSender: TObject);

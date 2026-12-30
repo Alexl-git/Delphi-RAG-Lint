@@ -9,6 +9,7 @@ interface
 uses
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.SchemaFacts,
+  DRagLint.FieldRepo.SchemaKeys,
   DRagLint.FieldRepo.Exceptions;
 
 type
@@ -161,6 +162,9 @@ type
     /// <param name="pEnumType">TSchemaColumn.EnumType, any case.</param>
     /// <returns>DL_ENUMVALUES.EVALUE of every member; empty for an unknown type.</returns>
     function EnumCodesOf(const pEnumType: string): TArray<Integer>;
+    /// <summary>The keys and indexes of the tables (2.14).</summary>
+    /// <returns>Never nil.</returns>
+    function Keys: ISchemaKeys;
   end;
 
 /// <summary>Reads the schema facts of a repository.</summary>
@@ -268,6 +272,7 @@ type
     FOrigins: TDictionary<string, string>; // 2.2: home of a member memory table -> its one table
     FChecks: TDictionary<string, TArray<string>>; // table -> CHECK texts of its constraints
     FEnums: TDictionary<string, TArray<Integer>>; // enumeration type -> stored numbers
+    FKeys: ISchemaKeys;
     procedure Add(const pFact: TSchemaColumn);
     procedure LoadColumns(pRepo: TFDConnection);
     procedure LoadChecks(pRepo: TFDConnection);
@@ -285,6 +290,7 @@ type
     function OriginTable(const pClass, pField: string): string;
     function ChecksOf(const pTable: string): TArray<string>;
     function EnumCodesOf(const pEnumType: string): TArray<Integer>;
+    function Keys: ISchemaKeys;
   end;
 
 function HasColumn(pRepo: TFDConnection; const pTable, pColumn: string): Boolean;
@@ -418,6 +424,7 @@ begin
   FEnums := TDictionary<string, TArray<Integer>>.Create;
   LoadEnums(pRepo);
   FOrigins := LoadOriginTables(pRepo);
+  FKeys := LoadSchemaKeys(pRepo);
 end;
 
 destructor TSchemaFacts.Destroy;
@@ -599,6 +606,11 @@ function TSchemaFacts.EnumCodesOf(const pEnumType: string): TArray<Integer>;
 begin
   if not FEnums.TryGetValue(UpperCase(pEnumType), Result) then
     Result := nil;
+end;
+
+function TSchemaFacts.Keys: ISchemaKeys;
+begin
+  Result := FKeys;
 end;
 
 function LoadSchemaFacts(pRepo: TFDConnection): ISchemaFacts;

@@ -57,6 +57,11 @@ type
     [Test] procedure Gui_SizesChangeOnlyWhenAsked;
     /// <summary>The sizes field of the DL Console reaches both commands; "Replace this font..." fills in the font there.</summary>
     [Test] procedure Gui_ConsoleHasSizes;
+    /// <summary>Reports > Program end: the page is shown, its link leads to the page of the start, and a unit in each opens its
+    /// source at the line.</summary>
+    [Test] procedure Gui_ProgramEndAndStart;
+    /// <summary>Both entries stand under Reports; the two sides have their own page and command line.</summary>
+    [Test] procedure ProgramStartAndEndEntries;
     /// <summary>The question for the new font has no cut text and no covered control at 96, 120, 144 and 192 dpi.</summary>
     [Test] procedure QuestionFits;
     /// <summary>What the question for the new font refuses.</summary>
@@ -482,6 +487,61 @@ begin
       Assert.IsTrue(FApp.WaitText('lblStatus', 'replaced;'), FApp.Text('lblStatus') + ' / ' + FApp.Text('memChartAnswer'));
       Assert.Contains(TFontReplSample.FormText(TPath.Combine(FWork, 'FrBin.dfm')), 'Font.Height = -12');
     end);
+end;
+
+procedure TDLV290FontIdeTest.Gui_ProgramEndAndStart;
+var
+  Page: string;
+begin
+  NeedHarness;
+  var Program_: string:= TPath.Combine(FWork, 'RunOrder.dpr');
+  for var Path in TDirectory.GetFiles(TDLPaths.Repo('tests\fixtures\run-order')) do TFile.Copy(Path, TPath.Combine(FWork, TPath.GetFileName(Path)));
+  InWindow(FHarness, [TDLPaths.EngineExe, FView, Program_, FUnsaved, 'light'],
+    procedure
+    begin
+      FApp.Click('btnProgramEnd');
+      WithPage(
+        procedure(pPage: TDLPageClick)
+        begin
+          Assert.IsTrue(WaitFor(function: Boolean begin Result:= pPage.Read('document.title') = 'Program end - RunOrder'; end), 'the end: ' + pPage.Read('document.title'));
+          Assert.IsTrue(pPage.Click('Text'), 'the text view');
+          Assert.AreEqual('', FApp.Text('edtReloaded'), 'control: nothing was opened so far');
+          Assert.IsTrue(pPage.Click('RoBeta: finalization'), 'a step');
+          Assert.IsTrue(WaitFor(function: Boolean begin Result:= FApp.Text('edtReloaded').StartsWith('RoBeta.pas:'); end), FApp.Text('edtReloaded'));
+          Assert.IsTrue(pPage.Click('Program start'), 'the link to the other page');
+        end);
+      WithPage(
+        procedure(pPage: TDLPageClick)
+        begin
+          Assert.IsTrue(WaitFor(function: Boolean begin Result:= pPage.Read('document.title') = 'Program start - RunOrder'; end), 'the start: ' + pPage.Read('document.title'));
+          Assert.IsTrue(pPage.Click('Text'), 'the text view');
+          Assert.IsTrue(pPage.Click('RoGamma: initialization'), 'a step');
+          Assert.IsTrue(WaitFor(function: Boolean begin Result:= FApp.Text('edtReloaded').StartsWith('RoGamma.pas:'); end), FApp.Text('edtReloaded'));
+        end);
+    end);
+  var Request: TFontPageRequest:= Default(TFontPageRequest);
+  Request.Project:= Program_;
+  Request.ProgramSide:= 'end';
+  Page:= FontPagePath(Request);
+  Assert.IsTrue(TFile.Exists(Page), Page);
+  Assert.IsTrue(TFile.Exists(ChangeFileExt(Page, '') + '-start.html'), 'the other page stands beside it');
+  TDirectory.Delete(TPath.GetDirectoryName(Page), True);
+end;
+
+procedure TDLV290FontIdeTest.ProgramStartAndEndEntries;
+begin
+  var Menu: string:= TFile.ReadAllText(TDLPaths.Repo(PLUGIN_SRC + '\DragLint.Plugin.Editor.pas'), TEncoding.ANSI);
+  Assert.Contains(Menu, 'AddWrappedItem(SubReports, ''' + PROGRAM_START_CAPTION + ''', InvokeProgramStart);');
+  Assert.Contains(Menu, 'AddWrappedItem(SubReports, ''' + PROGRAM_END_CAPTION + ''', InvokeProgramEnd);');
+  var AtEnd: TFontPageRequest:= Default(TFontPageRequest);
+  AtEnd.Project:= 'C:\My Work\App.dproj';
+  AtEnd.ProgramSide:= 'end';
+  Assert.AreEqual('"C:\dl\drag-lint.exe" run-order end --project "C:\My Work\App.dproj" --html --output C:\t\e.html',
+    FontPageCmdLine('C:\dl\drag-lint.exe', AtEnd, 'C:\t\e.html'));
+  var AtStart: TFontPageRequest:= AtEnd;
+  AtStart.ProgramSide:= 'start';
+  Assert.Contains(FontPageCmdLine('x', AtStart, 'y'), ' run-order start ');
+  Assert.AreNotEqual(FontPagePath(AtStart), FontPagePath(AtEnd));
 end;
 
 procedure TDLV290FontIdeTest.QuestionFits;
