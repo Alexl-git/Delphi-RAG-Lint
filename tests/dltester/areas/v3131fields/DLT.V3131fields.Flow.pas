@@ -37,6 +37,10 @@ type
     [Test] procedure K1_NumberClassesComeBack;
     /// <summary>A repository row of an older version (AsFloat, double) still gives a TFloatField.</summary>
     [Test] procedure K2_OlderRowStaysFloat;
+    /// <summary>Visible = False is listed, stored and written; a field without it is unknown and gets no offer.</summary>
+    [Test] procedure V1_VisibleAsTheFormSays;
+    /// <summary>A repository made before 2.13.1: False may be the value of a new row, so a new field does not get it.</summary>
+    [Test] procedure V2_OlderRepositoryIsNotTrusted;
   end;
 
 implementation
@@ -208,6 +212,50 @@ begin
   end;
   VR := Repo_(['write-dfm', '--dfm', 'uTo.dfm', '--dataset', 'q', '--names', 'ORDER_ID,N0', '--direction', WRITE_ON, '--apply']);
   Assert.Contains(TextOf('uTo.dfm'), 'object qN0: TFloatField', VR.Both);
+end;
+
+procedure TDLV3131FlowTest.V1_VisibleAsTheFormSays;
+var
+  VR: TDLRunResult;
+  VText: string;
+begin
+  VR := Start('d.sql', 'uSrc.dfm');
+  Assert.Contains(VR.Both, 'ORDERS|CUSTOMER_ID VISIBLE: True -> False');
+  Assert.AreEqual('0', Cell('CUSTOMER_ID', 'VISIBLE'));
+  Assert.AreEqual('1', Cell('ORDER_ID', 'VISIBLE'));
+  VR := Repo_(['write-dfm', '--dfm', 'uSrc.dfm', '--dataset', 'qB', '--direction', WRITE_ON]);
+  VText := VR.Both;
+  Assert.Contains(VText, 'qBCUSTOMER_ID Visible: True -> False', 'the field the form hides');
+  Assert.AreEqual<Integer>(1, Length(VText.Split([' Visible: '])) - 1, 'and no other field: ' + VText);
+  VR := Repo_(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', 'ORDER_ID,CUSTOMER_ID,QTY', '--direction', WRITE_ON]);
+  Assert.Contains(VR.Both, 'BLOCKED: the SQL does not return it', 'control: qP does not read CUSTOMER_ID');
+  TFile.WriteAllText(TPath.Combine(FDir, 'uPart.dfm'), TextOf('uPart.dfm').Replace('SELECT ORDER_ID, QTY FROM', 'SELECT ORDER_ID, CUSTOMER_ID, QTY FROM'), TEncoding.ASCII);
+  VR := Repo_(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', 'ORDER_ID,CUSTOMER_ID,QTY', '--direction', WRITE_ON, '--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.Contains(FieldBlock(TextOf('uPart.dfm'), 'qPCUSTOMER_ID'), 'Visible = False');
+  Assert.DoesNotContain(FieldBlock(TextOf('uPart.dfm'), 'qPQTY'), 'Visible');
+end;
+
+procedure TDLV3131FlowTest.V2_OlderRepositoryIsNotTrusted;
+var
+  VR: TDLRunResult;
+  VConn: TFDConnection;
+begin
+  Repo_(['init']);
+  Repo_(['seed-fb', '--ddl', 'd.sql', '--apply']);
+  VConn := OpenRepository(FRepo, False);
+  try // what 2.13.0 and older leave behind
+    VConn.ExecSQL('DELETE FROM "DL_META" WHERE "META_KEY" = ''visible_stated''');
+    VConn.ExecSQL('UPDATE "DL_FIELDS_INFO" SET "VISIBLE" = 0');
+  finally
+    VConn.Free;
+  end;
+  VR := Repo_(['read-dfm', '--dfm', 'uSrc.dfm', '--direction', READ_ON, '--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  VR := Repo_(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', 'ORDER_ID,QTY', '--direction', WRITE_ON, '--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.Contains(TextOf('uPart.dfm'), 'object qPQTY');
+  Assert.DoesNotContain(FieldBlock(TextOf('uPart.dfm'), 'qPQTY'), 'Visible', 'a new field is not hidden by a new-row value');
 end;
 
 initialization

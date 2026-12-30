@@ -478,6 +478,7 @@ type
     EditFormat: string;
     DisplayWidth: Integer;
     HasVisible: Boolean;
+    IsVisibleSure: Boolean; // False is no new-row value: REPO_META_VISIBLE_STATED
     Visible: Boolean;
     Alignment: Integer; // -1 = none
     SourceKey: string;
@@ -926,7 +927,7 @@ begin
   inherited;
 end;
 
-{ A column row nobody edited: the DB -> repository read writes VISIBLE False into every new row, which says nothing. }
+{ A column row nobody edited: before 2.13.1 the DB -> repository read wrote VISIBLE False into every new row, which says nothing. }
 function IsNewRow(const pRow: TRepoField): Boolean;
 begin
   Result := (pRow.Kind = frkData) and (pRow.DisplayLabel + pRow.DisplayFormat + pRow.EditFormat = '')
@@ -941,7 +942,8 @@ begin
   Result := if VField = nil then '' else VField.AsString;
 end;
 
-function ReadRow(pQuery: TFDQuery): TRepoField;
+{ pIsVisibleSure: new rows are True, so True says nothing and False was set. }
+function ReadRow(pQuery: TFDQuery; pIsVisibleSure: Boolean): TRepoField;
 begin
   Result := Default(TRepoField);
   Result.TableName := pQuery.FieldByName('TABLE_NAME').AsString;
@@ -962,7 +964,9 @@ begin
   Result.DisplayWidth := pQuery.FieldByName('DISPLAY_WIDTH').AsInteger;
   Result.Visible := pQuery.FieldByName('VISIBLE').AsBoolean;
   Result.Alignment := if pQuery.FieldByName('ALIGNMENT').IsNull then -1 else pQuery.FieldByName('ALIGNMENT').AsInteger;
-  Result.HasVisible := (not pQuery.FieldByName('VISIBLE').IsNull) and (Result.Visible or not IsNewRow(Result));
+  Result.IsVisibleSure := pIsVisibleSure;
+  Result.HasVisible := if pIsVisibleSure then not Result.Visible
+    else (not pQuery.FieldByName('VISIBLE').IsNull) and (Result.Visible or not IsNewRow(Result));
   Result.SourceKey := pQuery.FieldByName('SOURCEKEY').AsString;
   Result.DerivedKind := FieldTextOrEmpty(pQuery, 'DERIVED_KIND');
   Result.DestTable := pQuery.FieldByName('DESTTABLE').AsString;
@@ -985,14 +989,16 @@ procedure TDfmWritePlanner.LoadRows;
 var
   VQuery: TFDQuery;
   VRow: TRepoField;
+  VIsVisibleSure: Boolean;
 begin
+  VIsVisibleSure := GetRepoMeta(FRepo, REPO_META_VISIBLE_STATED) = REPO_META_ON;
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := FRepo;
     VQuery.Open(SQL_ROWS);
     while not VQuery.Eof do
     begin
-      VRow := ReadRow(VQuery);
+      VRow := ReadRow(VQuery, VIsVisibleSure);
       FRows.AddOrSetValue(KeyOf(VRow.TableName, VRow.FieldName), VRow);
       FOrder.Add(VRow);
       VQuery.Next;
@@ -1278,7 +1284,7 @@ begin
     PlanValue(pField, PROP_SIZE, IntToStr(VSize), IntToStr(VLength), False);
 end;
 
-{ Hiding a field is never checked: False is also the repository's new-row value. }
+{ Hiding a field that is there is never checked: False is also the new-row value of an older repository. }
 procedure TDfmWritePlanner.PlanVisible(const pField: TDfmrField; const pRow: TRepoField);
 var
   VFirst, VI: Integer;
@@ -1949,8 +1955,8 @@ begin
   SetTextProp(pField, PROP_EDIT_FORMAT, pRow.EditFormat);
   if pRow.DisplayWidth > 0 then
     pField.DisplayWidth := pRow.DisplayWidth;
-  { a column's False may be the new-row value: it stays a change of its own, unchecked }
-  if pRow.HasVisible and (pRow.Visible or (pRow.Kind <> frkData)) then
+  { a column's False may be the new-row value of an older repository: there it stays a change of its own, unchecked }
+  if pRow.HasVisible and (pRow.Visible or pRow.IsVisibleSure or (pRow.Kind <> frkData)) then
     pField.Visible := pRow.Visible;
   if InRange(pRow.Alignment, 0, MAX_ALIGNMENT) then
     pField.Alignment := TAlignment(pRow.Alignment);

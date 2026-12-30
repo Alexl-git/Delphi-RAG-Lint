@@ -96,7 +96,7 @@ type
 /// whole run back and is re-raised.</exception>
 /// <remarks>
 /// Per column of Fields (UpdateFieldsInfo): a new row gets the TableTools
-/// new-row values (DISPLAY_LABEL '', VISIBLE False, ..., ALIGNMENT NULL); every row gets the
+/// new-row values (DISPLAY_LABEL '', VISIBLE True -- False in a repository filled before 2.13.1 --, ..., ALIGNMENT NULL); every row gets the
 /// schema-derived columns FIELD_AS_TYPE, VAR_TYPE (ENUMTYPE when CUSTOM_TYPE or ISENUM),
 /// FIELD_SIZE, STRING_SIZE, NULL_FLAG, FIELD_KIND = 1, FIELD_TYPE, FIELD_SUBTYPE,
 /// FIELD_LENGTH, FIELD_SCALE, PRIMARY_KEY; DEFAULTVAL only while it is NULL;
@@ -404,6 +404,7 @@ type
     FDiff: TList<string>;
     FWarnings: TList<string>;
     FStringMax: array[0..13] of Integer;
+    FNewVisible: string; // VISIBLE of a new row; '' = not decided yet
     FModel: TFbSchemaModel;
     FPlanned: TList<TPlanned>;
     FFromDdl: Boolean;
@@ -445,6 +446,7 @@ type
       out pEnumVar: Boolean; out pEnumType: string): Boolean;
     function Fit(const pValue, pTable, pField: string; pCol: Integer): string;
     procedure WriteField(pIsNew: Boolean; const pTable, pField: string; const pValues: TArray<Variant>);
+    function NewVisible: string;
     procedure UpdateFields(var pRes: TSchemaSeedResult);
     procedure CleanOrphans(var pRes: TSchemaSeedResult);
     procedure UpdateDatasets(var pRes: TSchemaSeedResult);
@@ -702,6 +704,20 @@ begin
   end;
 end;
 
+{ True in a repository whose first field row is written now or that says so; False in an older one, as its rows have it. }
+function TSeedRun.NewVisible: string;
+const
+  SQL_ANY = 'SELECT COUNT(*) FROM (SELECT 1 FROM "DL_FIELDS_INFO" LIMIT 1)';
+begin
+  if FNewVisible = '' then
+  begin
+    if FConn.ExecSQLScalar(SQL_ANY) = 0 then
+      SetRepoMeta(FConn, REPO_META_VISIBLE_STATED, REPO_META_ON);
+    FNewVisible := if GetRepoMeta(FConn, REPO_META_VISIBLE_STATED) = REPO_META_ON then '1' else '0';
+  end;
+  Result := FNewVisible;
+end;
+
 procedure TSeedRun.WriteField(pIsNew: Boolean; const pTable, pField: string; const pValues: TArray<Variant>);
 var
   Sql, Names, Marks: string;
@@ -739,7 +755,7 @@ begin
       '"TABLE_NAME", "FIELD_NAME", "DISPLAY_LABEL", "VISIBLE", "DISPLAY_FORMAT", "EDIT_FORMAT", ' +
       '"DISPLAY_WIDTH", "BG_COLOR", "FG_COLOR", "CUSTOM_TYPE", "ISCALCULATED", ' +
       '"ISLOOKUP", "DESTTABLE", "SOURCEKEY", "DESTKEY", "DESTVALUE") VALUES (' + Marks +
-      ':T, :F, '''', 0, '''', '''', 0, 0, 0, 0, 0, 0, '''', '''', '''', '''')'
+      ':T, :F, '''', ' + NewVisible + ', '''', '''', 0, 0, 0, 0, 0, 0, '''', '''', '''', '''')'
   else
     'UPDATE ' + QuoteRepoIdent(FIELDS_TABLE) + ' SET ' + Names +
       ' WHERE "TABLE_NAME" = :T AND "FIELD_NAME" = :F';
