@@ -32,6 +32,8 @@ unit DRagLint.Refactor.Preview;
 //      every line '+'. Its old text is NO lines (not one empty line): TryApplyPreviewHunks(.., pCreated = True). The
 //      path must not exist: a preview naming an existing path as created is refused file-exists. A file that is not
 //      created has no "created" key (every pre-2.2 document is unchanged).
+//  * 2.13 (additive): a file that gets another name (rename of a unit) carries "moved_to": "<new absolute path>"; "path" is the present name and the
+//    hunks are the changes of its content (none = the content stays).
 //    - A binary .dfm (old or new bytes start with $FF or 'TPF0') has encoding "binary-dfm": its hunks diff the TEXT
 //      form (ObjectBinaryToText / ObjectResourceToText); the written bytes are that text converted back
 //      (ObjectTextToResource when the bytes start with $FF, else ObjectTextToBinary). line_break is that of the text.
@@ -93,6 +95,8 @@ type
     Path: string;
     /// <summary>2.2 D07: True = the apply CREATES the file (JSON "created": true; one all-'+' hunk from line 0).</summary>
     Created: Boolean;
+    /// <summary>2.13: the path the apply gives the file; '' = it keeps its name (JSON "moved_to").</summary>
+    MovedTo: string;
     /// <summary>ansi | utf8 | utf8-bom | utf16-bom (TextFileEncodingName), or binary-dfm; the written bytes keep it.</summary>
     Encoding: string;
     /// <summary>crlf | lf -- the line break the written file uses between all lines.</summary>
@@ -212,6 +216,15 @@ procedure PreviewAddRewrite(var pPreview: TRefactorPreview; const pPath: string;
 /// are read from the bytes (a binary .dfm: binary-dfm, hunk over the text form). Empty bytes: one hunk of one '+' line.</remarks>
 procedure PreviewAddCreate(var pPreview: TRefactorPreview; const pPath: string; const pNewBytes: TBytes);
 
+/// <summary>2.13: the preview of a file that the apply writes under another name and takes away under the present one.</summary>
+/// <param name="pPreview">The document to fill.</param>
+/// <param name="pPath">The present path; it must exist.</param>
+/// <param name="pNewPath">The path it gets.</param>
+/// <param name="pNewBytes">Its content there, already encoded.</param>
+/// <remarks>Writes nothing. The file is listed also when only its name changes. A new path that exists is refused with PREVIEW_REFUSE_FILE_EXISTS,
+/// except when it is the same name in other upper and lower case.</remarks>
+procedure PreviewAddMove(var pPreview: TRefactorPreview; const pPath, pNewPath: string; const pNewBytes: TBytes);
+
 /// <summary>The apply command line of a preview: the given arguments with --preview-json replaced by --apply.</summary>
 /// <param name="pExe">The engine path (argv[0]).</param>
 /// <param name="pArgs">The arguments as typed (argv[1..]).</param>
@@ -312,6 +325,7 @@ begin
       FA.AddElement(FO);
       FO.AddPair('path', F.Path);
       if F.Created then FO.AddPair('created', TJSONTrue.Create);
+      if F.MovedTo <> '' then FO.AddPair('moved_to', F.MovedTo);
       FO.AddPair('encoding', F.Encoding);
       FO.AddPair('line_break', F.LineBreak);
       var HA: TJSONArray:= TJSONArray.Create;
@@ -726,6 +740,30 @@ begin
   F.LineBreak:= LineBreakName(Text);
   F.Hunks    := [H];
   pPreview.Files:= pPreview.Files + [F];
+end;
+
+procedure PreviewAddMove(var pPreview: TRefactorPreview; const pPath, pNewPath: string; const pNewBytes: TBytes);
+var
+  Encoding_: string;
+begin
+  if pPreview.IsRefused then Exit;
+  if not SameText(pPath, pNewPath) and (TFile.Exists(pNewPath) or TDirectory.Exists(pNewPath)) then
+  begin
+    pPreview.Refuse(PREVIEW_REFUSE_FILE_EXISTS, Format('%s would get the name %s, which exists already', [pPath, pNewPath]));
+    Exit;
+  end;
+  var Before:= Length(pPreview.Files);
+  PreviewAddRewrite(pPreview, pPath, pNewBytes);
+  if pPreview.IsRefused then Exit;
+  if Length(pPreview.Files) = Before then
+  begin
+    var Entry:= Default(TPreviewFile);
+    Entry.Path:= pPath;
+    Entry.LineBreak:= LineBreakName(PreviewTextOf(pPath, pNewBytes, Encoding_));
+    Entry.Encoding:= Encoding_;
+    pPreview.Files:= pPreview.Files + [Entry];
+  end;
+  pPreview.Files[High(pPreview.Files)].MovedTo:= pNewPath;
 end;
 
 /// <summary>One argument as a command-line token.</summary>

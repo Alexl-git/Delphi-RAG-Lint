@@ -48,12 +48,12 @@ const
   IdE2 = 'E2 set --local -> exit 0, local file exists, source = local';
   IdE3 = 'E3 unset --local: exit 0, again exit 1 and describeResult ok';
   IdE4 = 'E4 bad bool -> exit 2, describeResult ok=false with a message';
-  IdE5 = 'E5 parseList on real list --json: 12 rows in spec order';
+  IdE5 = 'E5 parseList on real list --json: 14 rows in spec order';
   IdE6 = 'E6 popupForms is read-only and offers no editor';
   IdN1 = 'N1 every node test passes';
   IdC1 = 'C1 command declared in package.json and registered in extension.js';
   IdCatch = 'runner: harness error';
-  WantRows = 12;
+  WantRows = 14;
   WantKeys = 'ownRoots,excludeRoots,reportsDir,fieldRepository,backupDir,popupForms,checkInit,lint.config,lint.profile,taint.envSource,fieldrepo.bde,source.codePage,source.codePageFiles,fieldrepo.lookup';
 
 type

@@ -53,6 +53,7 @@ const
     Initialization, Move Member, Narrow Parameter Type, Remove with Statement); their order is pinned by area v210f07. }
   ADDED_21 = 8;
   ADDED_22 = 1; // 2.2 D09: Split Data Module...
+  ADDED_213 = 1; // Rename Unit...
   HANDLER_UNIT = 'DragLint.Plugin.';
   MOVED: array[0..6] of record Caption, Handler, OldPath: string end = (
     (Caption: 'Rename Symbol...'; Handler: 'Editor.InvokeRename'; OldPath: ROOT),
@@ -106,7 +107,7 @@ begin
   var Under: Integer:= 0;
   for var Path in FRows.Keys do
     if Path.StartsWith(REFACTOR) then Inc(Under);
-  Assert.AreEqual<Integer>(Length(MOVED) + 1 + ADDED_21 + ADDED_22, Under, 'items under Refactor (the moved seven, Extract Constant, the eight 2.1 items and Split Data Module (2.2))');
+  Assert.AreEqual<Integer>(Length(MOVED) + 1 + ADDED_21 + ADDED_22 + ADDED_213, Under, 'items under Refactor (the moved seven, Extract Constant, the eight 2.1 items, Split Data Module (2.2) and Rename Unit (2.13))');
 end;
 
 procedure TDLV169RefactorMenuTest.M2_NoneLeftAtTheOldPlace;

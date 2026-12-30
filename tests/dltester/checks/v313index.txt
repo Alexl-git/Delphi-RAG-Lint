@@ -97,3 +97,149 @@
 	.rename-refuses-dead-branch
 	.rename-refuses-taken-name
 	.rename-writes-directives
+@TDLTV313indexResolverTest.V313indexResolverCheck
+	.alias-cast
+	.alias-method
+	.alias-routine
+	.alias-routine-with-unit
+	.alias-two-cast
+	.alias-two-routine
+	.alias-two-routine-with-unit
+	.alias-type-with-unit
+	.alias-unit-name
+	.cast-below-library-class
+	.cast-beside-local-routine
+	.cast-byte
+	.cast-control-library-field
+	.cast-control-library-type
+	.cast-control-local-constant
+	.cast-control-local-routine
+	.cast-control-own-method
+	.cast-control-used-routine
+	.cast-control-with
+	.cast-in-method
+	.cast-integer
+	.cast-lower-case
+	.cast-pointer
+	.cast-type-as-argument
+	.cast-type-as-bound
+	.cast-with-unit
+	.cast-with-unit-member
+	.copy-control-library
+	.copy-field
+	.copy-method
+	.copy-plain-class
+	.copy-property
+	.helper-array
+	.helper-control-class
+	.helper-control-written
+	.helper-set
+	.helper-string
+	.helper-string-move
+	.loop-control-library-class
+	.loop-control-record
+	.loop-control-record-of-function
+	.loop-element
+	.loop-library-property
+	.loop-local-constant
+	.loop-local-constant-current
+	.loop-local-constant-move
+	.loop-unit-constant
+	.loop-variable-without-type
+	.off-loop-element
+	.off-loop-library-property
+	.off-loop-local-constant
+	.off-loop-local-constant-current
+	.off-loop-local-constant-move
+	.off-loop-unit-constant
+	.off-loop-variable-without-type
+	.rest-condition-around-name
+	.rest-condition-begun-before
+	.rest-condition-not-defined
+	.rest-condition-off
+	.rest-condition-on
+	.rest-condition-over-lines
+	.rest-condition-with-else
+	.rest-control-comment
+	.rest-control-extended
+	.rest-control-interface
+	.rest-control-interface-itself
+	.rest-control-single
+	.rest-generic-ancestor
+	.rest-interface-below-strong-alias
+	.rest-member-of-far-ancestor
+	.rest-member-of-generic-ancestor
+	.rest-real-constant
+	.rest-real-constants-only
+	.rest-real-literal-stays-open
+	.rest-republished-property
+	.twin-argument
+	.twin-control-ancestor
+	.twin-control-ancestor-of-descendant
+	.twin-control-cast
+	.twin-descendant
+	.twin-inherited
+	.twin-member
+	.twin-member-of-interface
+	.twin-member-of-record
+	.twin-member-of-second
+	.twin-not-its-overload
+	.twin-own-overload
+	.twin-plain-alias-of-it
+TEarlyClickTest.BeforeLoaded_WaitsForThePage
+TEarlyClickTest.BeforeReady_IsOfTheOldPage
+TEarlyClickTest.FailedPage_DropsThem
+TEarlyClickTest.Loaded_AtOnce
+TEarlyClickTest.Several_KeepTheirOrder
+TForInRowsTest.All_ListsThem
+@TForInRowsTest.Array_NotListed
+	.Json
+	.Text
+TForInRowsTest.Class_IsListed
+TForInRowsTest.OnlyALoop_CallsNothing
+TGraphLinksTest.Dot_SameRule
+TGraphLinksTest.Form_NoSelfArrow
+TGraphLinksTest.OpenUsesEntry_KeepsTheArrow
+TGraphLinksTest.SameHandlerName_NoArrow
+TGraphLinksTest.UnusedUnit_NoArrow
+TNumbersTest.Argument_IsFound
+TNumbersTest.Assignment_IsNotFound
+TNumbersTest.Limit_KeepsTheNumber
+TNumbersTest.Part_NeedsSubstring
+@TNumbersTest.Switches_Narrow
+	.KindLiteral
+	.KindNumber
+	.SourceNumber
+	.SourcePas
+TNumbersTest.Word_AsBefore
+@TNumbersTest.Written_AsInTheSource
+	.Fraction
+	.Groups
+	.Hex
+	.Sign
+TSameNameInterfaceTest.OtherInterface_NotCounted
+TSameNameInterfaceTest.OtherInterface_SignatureCanChange
+TSameNameInterfaceTest.SameUnit_Counted
+TSameNameInterfaceTest.SameUnit_SignatureRefused
+@TSettingsFileTest.Inherited_IsNamed
+	.Lint
+	.LintAll
+@TSettingsFileTest.Own_IsNamed
+	.Lint
+	.LintAll
+TSettingsFileTest.Quiet_NoLine
+TUnitAliasTest.Alias_BeforeAUnitOfThatName
+TUnitAliasTest.ChangedAlias_InheritedCall
+TUnitAliasTest.ChangedAlias_NextRun
+TUnitAliasTest.Dproj_HasTheAliasesOfDelphi
+TUnitAliasTest.Dproj_Links
+TUnitAliasTest.NoAlias_StaysOpen
+@TUnitAliasTest.OldOptions_Link
+	.Cfg
+	.Dof
+TUnitAliasTest.SecondProject_StaysOpen
+TUnitAliasTest.SharedUnit_Agreement_Links
+TUnitAliasTest.SharedUnit_Disagreement_StaysOpen
+TUnitAliasTest.ShortTarget_IsFound
+TUnitAliasTest.TwoConfigurations_StayOpen
+TUnitAliasTest.Unchanged_UpToDate

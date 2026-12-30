@@ -48,9 +48,10 @@ uses
   DragLint.Plugin.FieldToPropertyModel;
 
 const
+  { 2.13: Rename Unit... stands beside Rename Symbol... }
   { 2.2 D09: Split Data Module... is appended last (the datamodule split IDE command) }
-  OWNER_ORDER: array[0..16] of string = (
-    'Rename Symbol...', 'Change Signature...', 'Create Overload...', 'Move Member...', 'Safe Delete Symbol...',
+  OWNER_ORDER: array[0..17] of string = (
+    'Rename Symbol...', 'Rename Unit...', 'Change Signature...', 'Create Overload...', 'Move Member...', 'Safe Delete Symbol...',
     'Extract Method (selection)... (Ctrl+Alt+M)', 'Extract Constant (literal at cursor)...', 'Extract Interface...',
     'Extract Superclass...', 'Convert Public Field to Property at Cursor', 'Enum Record Helper (symbol)...',
     'Lazy Initialization...', 'Narrow Parameter Type...', 'Remove with Statement...', 'Helpers of Type...',

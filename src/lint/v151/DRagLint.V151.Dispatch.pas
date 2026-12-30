@@ -321,6 +321,8 @@ uses
   , DRagLint.V311.WordingRules
   , DRagLint.V312.FontSizeRules
   , DRagLint.V313.ComponentNames
+  , DRagLint.V313.OldBevels
+  , DRagLint.V313.AllowedFonts
   , DRagLint.V300.StyleCode
   , DRagLint.V300.VisualRun
   , DRagLint.V290.NewbRules
@@ -328,6 +330,7 @@ uses
   , DRagLint.V311.ScanRules
   , DRagLint.V312.TypedSql
   , DRagLint.V311.SystemCalls
+  , DRagLint.V314.GapRules
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
   , DRagLint.V210.Modern
@@ -547,6 +550,7 @@ begin
     Lane('SCANRULES', TV311ScanRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311ScanRules.CheckProject),
     Lane('TYPEDSQL', TV312TypedSqlRules.Catalog, TV312TypedSqlRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('SYSCALLS', TV311SystemCallRules.Catalog, TV311SystemCallRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    Lane('GAPS314', TV314GapRules.Catalog, TV314GapRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('OWNFAULT', TV300OwnFaultRules.Catalog, NoFileCheck, NoFileCheck, TV300OwnFaultRules.CheckRawBytes, TV300OwnFaultRules.CheckProject),
     Lane('VISUAL', TV300VisualCutRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualCutRules.CheckProject),
     Lane('VISUALOUTSIDE', TV300VisualOutsideRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOutsideRules.CheckProject),
@@ -554,6 +558,9 @@ begin
     Lane('VISUALIDEAS', TV300VisualIdeasRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualIdeasRules.CheckProject),
     Lane('FONTSIZE', TV312FontSizeRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV312FontSizeRules.CheckProject),
     Lane('COMPNAMES', TV313ComponentNameRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV313ComponentNameRules.CheckProject),
+    // 2.13: forms that are modernised: 3D borders, one list of fonts; both OFF.
+    Lane('OLDBEVELS', TV313OldBevelRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV313OldBevelRules.CheckProject),
+    Lane('ALLOWEDFONTS', TV313AllowedFontRules.Catalog, TV313AllowedFontRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('UIGUIDE', TV311UiRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311UiRules.CheckProject),
     Lane('UIGUIDE2', TV311UiRulesB.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311UiRulesB.CheckProject),
     Lane('UIWORDING', TV311WordingRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311WordingRules.CheckProject),

@@ -86,7 +86,7 @@ begin
     FDb:= TPath.Combine(FWork, 'ms23.sqlite');
     var Run: TDLRunResult:= TDLEngine.Run(['index', FSrc, '--db', FDb, '--quiet'], FWork);
     if not TFile.Exists(FDb) then raise EMarkScope23Setup.Create('index made no db: ' + Copy(Run.StdOut + Run.StdErr, 1, MSG_LEN));
-    FAllOut:= TDLEngine.Run(['lint-all', '--db', FDb, '--rule', 'review-marker-unused', '--enable', 'taint-sql-injection', '--json'], FWork).StdOut;
+    FAllOut:= TDLEngine.Run(['lint-all', '--db', FDb, '--rule', 'review-marker-unused', '--enable', 'taint-sql-injection,unused-public-symbol', '--json'], FWork).StdOut;
     for var I: Integer:= 0 to High(UNITS) do
       FFileOut[I]:= TDLEngine.Run(['lint', TPath.Combine(FSrc, UNITS[I] + '.pas'), '--db', FDb, '--rule', 'review-marker-unused', '--json'], FWork).StdOut;
   except  // dl:ok try-except-swallowed@2db5 -- REVIEWED 2026-12-21 v230 MARKSCOPE23: not swallowed: FSetupError keeps the message and every test asserts it is empty first

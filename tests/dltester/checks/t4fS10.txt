@@ -377,7 +377,7 @@
 	.E2 set --local -> exit 0, local file exists, source = local
 	.E3 unset --local: exit 0, again exit 1 and describeResult ok
 	.E4 bad bool -> exit 2, describeResult ok=false with a message
-	.E5 parseList on real list --json: 12 rows in spec order
+	.E5 parseList on real list --json: 14 rows in spec order
 	.E6 popupForms is read-only and offers no editor
 	.N1 every node test passes
 @TDLT4fS10V156ConiTest.T1ConiCheck
