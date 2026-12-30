@@ -363,7 +363,7 @@ begin
   var Source: TFormSource;
   try
     Source:= TFormSource.Read(pForm);
-  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-29 ORMRULES314: a form nobody can read is named by the index run; the others are still checked
+  except  // dl:ok try-except-swallowed@7943 -- REVIEWED 2026-12-29 ORMRULES314: a form nobody can read is named by the index run; the others are still checked
     on E: Exception do
       Exit;
   end;
