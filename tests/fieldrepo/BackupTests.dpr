@@ -53,7 +53,8 @@ uses
   DRagLint.FieldRepo.Alter in '..\..\src\sql\DRagLint.FieldRepo.Alter.pas',
   DRagLint.FieldRepo.AlterApply in '..\..\src\sql\DRagLint.FieldRepo.AlterApply.pas',
   DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
-  DRagLint.Sql.FbConnString in '..\..\src\sql\DRagLint.Sql.FbConnString.pas';
+  DRagLint.Sql.FbConnString in '..\..\src\sql\DRagLint.Sql.FbConnString.pas',
+  DRagLint.FieldRepo.BreakingRows in '..\..\src\sql\DRagLint.FieldRepo.BreakingRows.pas';
 
 var
   GPass: Integer = 0;
