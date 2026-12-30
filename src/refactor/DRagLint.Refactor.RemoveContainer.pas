@@ -164,6 +164,7 @@ type
     FFacts: TFormFacts; { of the form at hand }
     FChanged: TArray<string>;
     FFound: TList<TContainerObstacle>;
+    FDeclared: TDictionary<string, string>; { class, lower case -> the unit of the project that declares it }
     function IsAsked(const pPath: string): Boolean;
     function IsContainer(pObject: Integer): Boolean;
     procedure AddInForm(pLine: Integer; const pText: string);
@@ -303,6 +304,7 @@ begin
   FIsOurs:= pIsOurs;
   FPlans:= TList<TContainerPlan>.Create;
   FFound:= TList<TContainerObstacle>.Create;
+  FDeclared:= TDictionary<string, string>.Create;
   FRun:= TVisualRun.Create(pCtx, True);
   var Includes: TArray<string>:= nil;
   for var FileId in pCtx.Store.GetAllFileIds do
@@ -320,6 +322,7 @@ begin
   FCode.Free;
   FRun.Free;
   FFound.Free;
+  FDeclared.Free;
   FPlans.Free;
   inherited;
 end;
@@ -342,10 +345,13 @@ end;
 { The unit of the project that declares a class of this name; '' = none does. }
 function TPlanner.DeclaredHere(const pClass: string): string;
 begin
+  if FDeclared.TryGetValue(LowerCase(pClass), Result) then
+    Exit;
   Result:= '';
   for var Symbol in FCtx.Store.FindSymbolsByNameAnyCase(pClass) do
-    if Symbol.Kind in [skClass, skTypeAlias] then
-      Exit(ExtractFileName(FCtx.Store.GetFilePath(Symbol.FileId)));
+    if (Symbol.Kind in [skClass, skTypeAlias]) and (Result = '') then
+      Result:= ExtractFileName(FCtx.Store.GetFilePath(Symbol.FileId));
+  FDeclared.Add(LowerCase(pClass), Result);
 end;
 
 { ---------- the form as a whole ---------- }
@@ -573,11 +579,15 @@ begin
     var DeclClass:= Fields[At].DeclClass;
     if not SameText(DeclClass.Substring(DeclClass.LastIndexOf('.') + 1), Item.ObjClass) then
       FFound.Add(TContainerObstacle.Make(FFacts.UnitPath, 1, Format('%s is a %s in the class and a %s in the form file', [Item.Name, DeclClass, Item.ObjClass])));
-    var Probe:= TDfmUnitDocument.Create(FFacts.UnitBytes, FFacts.UnitPath);
-    try
-      Probe.RemoveField(ClassOfForm, Item.Name); { raises when other text is on its line }
-    finally
-      Probe.Free;
+    { reads the whole unit again, so only for a container that is still in question }
+    if FFound.Count = 0 then
+    begin
+      var Probe:= TDfmUnitDocument.Create(FFacts.UnitBytes, FFacts.UnitPath);
+      try
+        Probe.RemoveField(ClassOfForm, Item.Name); { raises when other text is on its line }
+      finally
+        Probe.Free;
+      end;
     end;
     { Delphi finds the class of an object without a field through the fields of the others }
     var StillKnown:= False;

@@ -1,0 +1,61 @@
+# form-remove-container
+
+Takes a panel or a group box off a form and leaves its controls where they stand on the screen. The object goes from the `.dfm` and its field from the class: both or nothing.
+
+```text
+drag-lint form-remove-container --project App.dproj                                               which containers can go, and why the others cannot
+drag-lint form-remove-container --project App.dproj --form uOrder.dfm --name Panel1               the changes for one of them
+drag-lint form-remove-container --project App.dproj --form uOrder.dfm --name Panel1 --apply       write
+drag-lint form-remove-container --project App.dproj --undo                                        take it back
+```
+
+Without `--apply` nothing is written. New in 2.13.
+
+## What changes
+
+| In the form file | Change |
+|---|---|
+| `Left` and `Top` of each control in the container | the place of the container is added |
+| `Anchors` that hold such a control to the right or lower edge | back to left and top: the container had a fixed size, so the control never moved |
+| the font | a control that took its font from the container gets the same font of its own |
+| `TabOrder` | the controls take the place of the container in the order; those behind it get new numbers |
+| the container | its object goes, and its controls belong to the parent of the container |
+
+In the unit only the line of the field goes. The caption and the border of the container are gone afterwards: that is what was asked for, and the answer reminds you.
+
+## What it proves before it writes
+
+- The new form file is read again: every other object and every other value must be as before.
+- `--apply` builds the project before and after. When it no longer compiles, both files get their old bytes back. `--no-compile-gate` writes without a build.
+
+`--undo` gives both files their old bytes, as long as neither was changed since.
+
+## What it refuses
+
+Every reason is shown with file and line. Only `TPanel` and `TGroupBox` themselves are looked at, on the form, in a tab sheet, or in another panel or group box.
+
+| Reason | Why |
+|---|---|
+| the container has `Align`, `Anchors`, an event, a hint, `Visible = False`, `Enabled = False`, `Tag`, a border of its own, or any other property that is not on a short list | its controls or the code can depend on it |
+| the container has another colour than its parent | the controls would stand on another background |
+| code uses the container, or its name stands in a string | |
+| code uses the place, the size or the parent of one of its controls, or hands the control on | the numbers are different afterwards |
+| code goes through `Controls` or `Components`, or gives the form to a routine that could do so | |
+| another component names the container | |
+| the form inherits from another form, or another form inherits it or holds it as a frame | what comes from there, or goes there, is not judged |
+| a control inside has `Align`, is a radio button, or has a `GroupIndex` | it takes its place or its group from its parent |
+| a control inside reaches over the edge of the container | the container cuts it now |
+| a control beside the container overlaps it | which one lies on top could change |
+| the tab order is not clear | |
+| the form scrolls, is mirrored, paints itself, was saved at another scale than 96, or is binary | |
+| the class of a control inside is not known | |
+| the index is older than a file | run `drag-lint index` first |
+
+## Limits
+
+- On a screen with a scale of 125 or 150 % Windows rounds places. A control can stand one pixel beside its old place there, because its place was rounded inside the container before.
+- The arrow keys move among the controls of one parent. The controls now share a parent with those beside the container.
+- A routine in another unit that goes through the controls of every form of the program (`Screen.Forms`) is not noticed.
+- One container per run.
+
+See also: [form-realign](form-realign), [Refactoring overview](Refactoring).

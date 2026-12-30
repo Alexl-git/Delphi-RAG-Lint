@@ -1171,6 +1171,15 @@ begin
   Writeln('                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.');
   Writeln('                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.');
   Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
+  Writeln('  drag-lint form-remove-container (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--name <Panel>] [--apply [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] | --undo] [--json | --preview-json]');
+  Writeln('                               takes a panel or a group box off a form: the object leaves the form file, its field leaves the class, and its controls stay where they stand on the screen; a preview unless --apply is given');
+  Writeln('                               Without --name every TPanel and TGroupBox is listed, the refused ones with their reasons. --form takes a path or a file name.');
+  Writeln('                               Changed: Left and Top of its controls, anchors that held a control to the right or lower edge of it, the font a control took from it, and TabOrder. Its caption and its border go.');
+  Writeln('                               Refused with file and line, for example: code uses the container or the place of one of its controls; it has Align, Anchors, an event or another colour than its parent; a form inherits this one; a radio button inside; a control beside it overlaps it.');
+  Writeln('                               --apply builds the project before and after and writes the form file and the unit, or nothing; --no-compile-gate writes without a build. A backup stays beside each file. A binary .dfm is refused.');
+  Writeln('                               --undo gives both files of the last --apply their old bytes; it refuses when one was changed since.');
+  Writeln('                               --json: schema form-remove-container/1. --preview-json: the changed lines, schema refactor-preview/1.');
+  Writeln('                               Exit 0 = shown, applied or taken back; 1 = nothing written: no such container, a file is held or changed, or the project does not compile; 2 = usage, no index, or the named container is refused; 3 = unknown flag.');
   Writeln('  drag-lint team-export        --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>]');
   Writeln('                               [--branch <name>] [--name <project>] [--author] [--no-messages] [the configuration flags of lint-all]');
   Writeln('                               runs lint-all and writes its result as one zip per project and revision into a shared folder; team-site makes pages of it.');
@@ -3306,6 +3315,19 @@ begin
     Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
     Exit;
   end;
+  if pVerb = 'form-remove-container' then
+  begin
+    Writeln('  drag-lint form-remove-container (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--name <Panel>] [--apply [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] | --undo] [--json | --preview-json]');
+    Writeln('                               takes a panel or a group box off a form: the object leaves the form file, its field leaves the class, and its controls stay where they stand on the screen; a preview unless --apply is given');
+    Writeln('                               Without --name every TPanel and TGroupBox is listed, the refused ones with their reasons. --form takes a path or a file name.');
+    Writeln('                               Changed: Left and Top of its controls, anchors that held a control to the right or lower edge of it, the font a control took from it, and TabOrder. Its caption and its border go.');
+    Writeln('                               Refused with file and line, for example: code uses the container or the place of one of its controls; it has Align, Anchors, an event or another colour than its parent; a form inherits this one; a radio button inside; a control beside it overlaps it.');
+    Writeln('                               --apply builds the project before and after and writes the form file and the unit, or nothing; --no-compile-gate writes without a build. A backup stays beside each file. A binary .dfm is refused.');
+    Writeln('                               --undo gives both files of the last --apply their old bytes; it refuses when one was changed since.');
+    Writeln('                               --json: schema form-remove-container/1. --preview-json: the changed lines, schema refactor-preview/1.');
+    Writeln('                               Exit 0 = shown, applied or taken back; 1 = nothing written: no such container, a file is held or changed, or the project does not compile; 2 = usage, no index, or the named container is refused; 3 = unknown flag.');
+    Exit;
+  end;
   if pVerb = 'team-export' then
   begin
     Writeln('  drag-lint team-export        --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>]');
@@ -3723,6 +3745,10 @@ begin
   if pName = 'form-realign' then
     Result := ['--project', '--db', '--library-db', '--form', '--max-client-width', '--max-client-height',
       '--apply', '--undo', '--json', '--preview-json', '--html', '--output'];
+  if pName = 'form-remove-container' then
+    Result := ['--project', '--db', '--library-db', '--form', '--name', '--apply',
+      '--undo', '--no-compile-gate', '--platform', '--rsvars', '--build-timeout', '--json',
+      '--preview-json'];
   if pName = 'format' then
     Result := ['--qname', '--yadf-path', '--dry-run', '--diff'];
   if pName = 'format-method' then

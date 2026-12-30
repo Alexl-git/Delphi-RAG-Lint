@@ -98,7 +98,7 @@ type
   end;
 
 const
-  SELF_PARSING: array[0..31] of TSelfParsing = (
+  SELF_PARSING: array[0..32] of TSelfParsing = (
     (Verb: 'routine-history'; Rel: 'src\cli\DRagLint.CLI.RoutineHistory.pas'; ConstName: 'ROUTINE_HISTORY_FLAG_NAMES'; TypeName: 'TRoutineHistoryFlag'; MinCount: 7),
     (Verb: 'ask'; Rel: 'src\charts\DRagLint.Charts.AskVerb.pas'; ConstName: 'FLAG_NAMES'; TypeName: 'TAskFlag'; MinCount: 20),
     (Verb: 'protocol'; Rel: 'src\core\DRagLint.Core.ProtocolReg.pas'; ConstName: 'PROTOCOL_FLAG_NAMES'; TypeName: 'TProtocolFlag'; MinCount: 4),
@@ -116,6 +116,7 @@ const
     (Verb: 'undo-change'; Rel: 'src\cli\DRagLint.CLI.UndoChange.pas'; ConstName: 'UNDO_CHANGE_FLAG_NAMES'; TypeName: 'TUndoChangeFlag'; MinCount: 4),
     (Verb: 'form-colours'; Rel: 'src\cli\DRagLint.CLI.FormColours.pas'; ConstName: 'FORM_COLOURS_FLAG_NAMES'; TypeName: 'TFormColoursFlag'; MinCount: 11),
     (Verb: 'form-realign'; Rel: 'src\cli\DRagLint.CLI.FormRealign.pas'; ConstName: 'FORM_REALIGN_FLAG_NAMES'; TypeName: 'TFormRealignFlag'; MinCount: 11),
+    (Verb: 'form-remove-container'; Rel: 'src\cli\DRagLint.CLI.FormRemoveContainer.pas'; ConstName: 'FORM_REMOVE_CONTAINER_FLAG_NAMES'; TypeName: 'TFormRemoveContainerFlag'; MinCount: 11),
     (Verb: 'font-replace'; Rel: 'src\cli\DRagLint.CLI.FontReplace.pas'; ConstName: 'FONT_REPLACE_FLAG_NAMES'; TypeName: 'TFontReplaceFlag'; MinCount: 12),
     (Verb: 'happens-before'; Rel: 'src\cli\DRagLint.CLI.HappensBefore.pas'; ConstName: 'HAPPENS_BEFORE_FLAG_NAMES'; TypeName: 'THappensBeforeFlag'; MinCount: 6),
     (Verb: 'site'; Rel: 'src\cli\DRagLint.CLI.Site.pas'; ConstName: 'SITE_FLAG_NAMES'; TypeName: 'TSiteFlag'; MinCount: 5),

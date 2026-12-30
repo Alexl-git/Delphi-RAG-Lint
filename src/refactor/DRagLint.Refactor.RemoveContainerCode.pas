@@ -59,6 +59,9 @@ type
     FPath: string;
     FSource: TSourceText;
     FWords: TArray<TCodeWord>;
+    { where each word stands first, and for each place the next one of the same word: a large unit is asked for a name again and again }
+    FFirst: TDictionary<string, Integer>;
+    FNext: TArray<Integer>;
     procedure ReadWords;
     function GetWord(pAt: Integer): string;
   public
@@ -71,6 +74,7 @@ type
     /// <param name="pWord">In lower case.</param>
     /// <returns>True when it is there.</returns>
     function Has(const pWord: string): Boolean;
+    function PlacesOf(const pWord: string): TArray<Integer>;
     /// <summary>Is the name at this place a declaration, `Name: Type` or `Name, Other: Type`?</summary>
     /// <param name="pAt">0-based number of the word.</param>
     /// <returns>True for a field, a variable or a parameter.</returns>
@@ -103,6 +107,7 @@ type
     procedure Add(const pText: TCodeText; pAt: Integer; const pSentence: string);
     procedure ReadIncludes(const pText: TCodeText; pDepth: Integer);
     procedure ReadStrings(const pText: TCodeText);
+    function PlacesToRead(const pText: TCodeText): TArray<Integer>;
     procedure ReadOwn(const pText: TCodeText; pIsUnit: Boolean);
     procedure ReadOther(const pText: TCodeText);
     procedure LookAtChild(const pText: TCodeText; pAt: Integer);
@@ -144,6 +149,9 @@ const
   WORD_SELF = 'self';
   WORD_WITH = 'with';
   WORD_PARENT = 'parent';
+  WORD_SELECT = 'selectnext';
+  WORD_PAINT = 'paint';
+  WORD_ONPAINT = 'onpaint';
   WORD_ASSIGN = ':=';
   MAX_INCLUDES = 20; { a file that includes itself would never end }
   { of a control inside the container: another parent gives them another meaning }
@@ -173,6 +181,7 @@ constructor TCodeText.Create(const pPath: string);
 begin
   inherited Create;
   FPath:= pPath;
+  FFirst:= TDictionary<string, Integer>.Create;
   FSource:= TSourceText.Create(pPath);
   if FSource.Readable then
     ReadWords;
@@ -181,6 +190,7 @@ end;
 destructor TCodeText.Destroy;
 begin
   FSource.Free;
+  FFirst.Free;
   inherited;
 end;
 
@@ -215,6 +225,13 @@ begin
         Found.Add(Item);
     end;
     FWords:= Found.ToArray;
+    SetLength(FNext, Length(FWords));
+    for I:= High(FWords) downto 0 do
+    begin
+      var Later: Integer;
+      FNext[I]:= if FFirst.TryGetValue(FWords[I].Text, Later) then Later else -1;
+      FFirst.AddOrSetValue(FWords[I].Text, I);
+    end;
   finally
     Found.Free;
   end;
@@ -227,10 +244,28 @@ end;
 
 function TCodeText.Has(const pWord: string): Boolean;
 begin
-  Result:= False;
-  for var Item in FWords do
-    if Item.Text = pWord then
-      Exit(True);
+  Result:= FFirst.ContainsKey(pWord);
+end;
+
+{ Its numbers, from the first to the last. }
+function TCodeText.PlacesOf(const pWord: string): TArray<Integer>;
+begin
+  Result:= nil;
+  var At: Integer;
+  if not FFirst.TryGetValue(pWord, At) then
+    Exit;
+  while At >= 0 do
+  begin
+    Result:= Result + [At];
+    At:= FNext[At];
+  end;
+end;
+
+function ListOf(const pNames: array of string): TArray<string>;
+begin
+  Result:= nil;
+  for var Name in pNames do
+    Result:= Result + [Name];
 end;
 
 { The number of the first word of the type; -1 = no declaration. }
@@ -249,8 +284,8 @@ end;
 function TCodeText.TypesOf(const pName: string): TArray<string>;
 begin
   Result:= nil;
-  for var I:= 0 to High(FWords) do
-    if (FWords[I].Text = pName) and IsDeclared(I) then
+  for var I in PlacesOf(pName) do
+    if IsDeclared(I) then
     begin
       var At:= TypeAt(Self, I);
       while GetWord(At + 1) = '.' do { System.Types.TRect }
@@ -402,8 +437,8 @@ begin
     if MatchStr(TypeName, ANY_CONTROL) or MatchText(TypeName, FNames.ChildClasses) or TypeName.StartsWith('tcustom') then
       Exit;
   { b:= Sender as TButton }
-  for var I:= 0 to High(pText.Words) do
-    if (pText[I] = Name) and (pText[I + 1] = WORD_ASSIGN) then
+  for var I in pText.PlacesOf(Name) do
+    if pText[I + 1] = WORD_ASSIGN then
     begin
       var J:= I + 2;
       while (J <= High(pText.Words)) and (pText[J] <> ';') do
@@ -482,7 +517,7 @@ begin
       Exit;
     Add(pText, pAt, 'the code asks for the Parent of a control');
   end
-  else if Name = 'selectnext' then
+  else if Name = WORD_SELECT then
   begin
     { with True, True the whole order of the form counts, else the controls of one parent }
     var Close:= pAt;
@@ -491,14 +526,36 @@ begin
     if (pText[Close - 1] <> 'true') or (pText[Close - 3] <> 'true') then
       Add(pText, pAt, 'the code uses SelectNext for the controls of one parent');
   end
-  else if ((Name = 'paint') and (pText[pAt - 1] = 'procedure')) or (Name = 'onpaint') then
+  else if ((Name = WORD_PAINT) and (pText[pAt - 1] = 'procedure')) or (Name = WORD_ONPAINT) then
     Add(pText, pAt, 'the form draws on itself, perhaps under the container');
+end;
+
+{ Every word that ReadOwn looks at, in the order of the file. }
+function TContainerCode.PlacesToRead(const pText: TCodeText): TArray<Integer>;
+begin
+  var Names:= TDictionary<string, Boolean>.Create;
+  var Found:= TList<Integer>.Create;
+  try
+    for var Name in FChildren.Keys do
+      Names.AddOrSetValue(Name, True);
+    for var Group in [TArray<string>.Create(FNames.Container, FNames.ContainerClass, WORD_SELF, WORD_PARENT, WORD_SELECT, WORD_PAINT, WORD_ONPAINT), ListOf(CONTAINER_PLACE_MEMBERS),
+      ListOf(WALKERS), ListOf(SCALERS), ListOf(LISTS)] do
+      for var Name in Group do
+        Names.AddOrSetValue(Name, True);
+    for var Name in Names.Keys do
+      Found.AddRange(pText.PlacesOf(Name));
+    Found.Sort;
+    Result:= Found.ToArray;
+  finally
+    Found.Free;
+    Names.Free;
+  end;
 end;
 
 procedure TContainerCode.ReadOwn(const pText: TCodeText; pIsUnit: Boolean);
 begin
   var FieldSeen:= not pIsUnit;
-  for var I:= 0 to High(pText.Words) do
+  for var I in PlacesToRead(pText) do
   begin
     var Name:= pText[I];
     if Name = FNames.Container then

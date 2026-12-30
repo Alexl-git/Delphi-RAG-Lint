@@ -1435,6 +1435,32 @@ drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db 
 
 Described in [form-realign](../../docs/wiki/form-realign.md).
 
+### form-remove-container
+
+Takes a panel or a group box off a form and leaves its controls where they stand on the screen, with a preview and an undo.
+
+```text
+drag-lint form-remove-container (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--name <Panel>] [--apply [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] | --undo] [--json | --preview-json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj>` | the project whose forms are looked at; its index must exist. --apply builds it before and after. |  |
+| `--db` | `<file.sqlite>` | the index itself, instead of --project. |  |
+| `--library-db` | `<file.sqlite>` | the index of the component libraries, or none; without it the one of the settings is used. |  |
+| `--form` | `<x.dfm>` | only this form, by path or by file name. |  |
+| `--name` | `<Panel>` | only this container, by its name. |  |
+| `--apply` |  | write the change; without it the command is a preview and touches nothing. |  |
+| `--undo` |  | give the two files of the last --apply their old bytes; refused when one was changed since. |  |
+| `--no-compile-gate` |  | write without building the project before and after. |  |
+| `--platform` | `<p>` | the platform to build for; without it the one of the project. |  |
+| `--rsvars` | `<bat>` | the rsvars.bat of the Delphi version that builds. |  |
+| `--build-timeout` | `<s>` | stop a build after this many seconds; 0 = no limit. |  |
+| `--json` |  | print the plan as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--preview-json` |  | print the changed lines of both files as a refactor-preview/1 document. |  |
+
+Described in [form-remove-container](../../docs/wiki/form-remove-container.md).
+
 ### format
 
 Runs YADF formatting across a project's files, with indexing involved as part of the same action.

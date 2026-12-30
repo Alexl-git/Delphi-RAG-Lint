@@ -43,6 +43,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **A component named only in a string is seen.** `usages`, `find-callers`, `impact` and Find Usages in RAD Studio say "named in a string: N". `safe-delete` refuses such a component, and `find-deadcode` leaves it out.
 - **`safe-delete` of a component takes the field and the object in the form file together**, or nothing, with the reason. Before, only the field went, and the form did not load afterwards.
 - **`component-report --class` lists the values of each property** with their counts and "not set: N (default X)", in the text, the page and the JSON.
+- **New: `form-remove-container`** takes a panel or a group box off a form and leaves its controls where they stand on the screen. It is a preview until you give `--apply`, writes the form file and the unit or nothing, and `--undo` takes it back. Whatever could depend on the container is refused, with file and line. See [form-remove-container](docs/wiki/form-remove-container.md).
 - `font-replace` takes `--from` more than once, as one plan with one backup of each file; `--backup-dir` says where the backups go.
 
 ### Editors (VS Code, Zed and others)

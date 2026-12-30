@@ -78,6 +78,7 @@ type
     procedure Add(pPos, pLen: Integer; const pText: string);
     function LineStart(pPos: Integer): Integer;
     function NextLine(pPos: Integer): Integer;
+    procedure CheckStart(pFrom: Integer);
     procedure CheckLines(pFrom, pTo: Integer);
     function Find(const pName: string): Integer;
     function PropOf(pObject: Integer; const pName: string): Integer;
@@ -142,12 +143,17 @@ begin
     Inc(Result);
 end;
 
-{ What goes from pFrom to pTo stands alone on its lines. }
-procedure TFormWriter.CheckLines(pFrom, pTo: Integer);
+procedure TFormWriter.CheckStart(pFrom: Integer);
 begin
   for var I:= LineStart(pFrom) to pFrom - 1 do
     if FBytes[I] > BLANK then
       Fail(pFrom, 'other text stands on this line');
+end;
+
+{ What goes from pFrom to pTo stands alone on its lines. }
+procedure TFormWriter.CheckLines(pFrom, pTo: Integer);
+begin
+  CheckStart(pFrom);
   for var I:= pTo to NextLine(pTo) - 1 do
     if FBytes[I] > BLANK then
       Fail(pTo, 'other text stands on this line');
@@ -187,7 +193,7 @@ begin
   for var I:= LineStart(Child.Start) to Child.Start - 1 do
     if FBytes[I] <> BLANK then
       Fail(Child.Start, 'the line does not start with blanks');
-  CheckLines(Item.Start, Item.Start);
+  CheckStart(Item.Start);
   CheckLines(Item.EndStart, Item.Finish);
   Add(LineStart(Item.Start), LineStart(Child.Start) - LineStart(Item.Start), '');
   Add(LineStart(Item.EndStart), NextLine(Item.Finish) - LineStart(Item.EndStart), '');
@@ -240,7 +246,7 @@ begin
       Before:= LineStart(Prop.Start);
       Break;
     end;
-  CheckLines(Item.Props[0].Start, Item.Props[0].Start);
+  CheckStart(Item.Props[0].Start);
   var Indent:= Item.Props[0].Start - LineStart(Item.Props[0].Start) - pStep;
   var LineEnd:= NextLine(Item.Props[0].Start);
   var Eol:= if (LineEnd > 1) and (FBytes[LineEnd - 2] = 13) then #13#10 else #10;

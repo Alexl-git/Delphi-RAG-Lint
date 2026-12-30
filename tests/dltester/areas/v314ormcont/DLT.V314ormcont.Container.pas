@@ -75,31 +75,31 @@ type
     [TestCase('OwnPlace', 'Lines.Clear;|Left:= 3; Self.Top:= 5;', '|')]
     [TestCase('RectangleLeft', 'begin' + #13#10 + '  { the Box|var R: TRect;' + #13#10 + 'begin' + #13#10 + '  R.Left:= 1;' + #13#10 + '  { the Box', '|')]
     [TestCase('NewControl', 'Lines.Clear;|TButton.Create(Self).Parent:= Self;', '|')]
-    [TestCase('SelectNext', 'Lines.Clear;|SelectNext(Code, True, True);', '|')]
+    [TestCase('SelectNext', 'Lines.Clear;|SelectNext(ActiveControl, True, True);', '|')]
     procedure CodeThatDoesNotMatter(const pOld, pNew: string);
     /// <summary>A line of the unit that uses the container, or may.</summary>
-    /// <param name="pNew">Stands in place of `Lines.Clear;`, line 41.</param>
+    /// <param name="pNew">Stands in place of `Lines.Clear;`, line 38.</param>
     /// <param name="pReason">Part of the answer.</param>
     [Test]
-    [TestCase('Container', 'Box.Hide;|uMain.pas:41  the code uses the container', '|')]
-    [TestCase('Name', 'FindComponent(''Box'').Free;|uMain.pas:41  box stands in a string', '|')]
-    [TestCase('Loop', 'Controls[0].Hide;|uMain.pas:41  the code goes through controls', '|')]
-    [TestCase('Count', 'Tag:= ControlCount;|uMain.pas:41  the code uses controlcount', '|')]
-    [TestCase('ChildPlace', 'Code.Left:= 3;|uMain.pas:41  the code uses left of code', '|')]
-    [TestCase('ChildBounds', 'Self.Code.SetBounds(1, 2, 3, 4);|uMain.pas:41  the code uses setbounds of code', '|')]
-    [TestCase('ChildParent', 'Code.Parent:= Self;|uMain.pas:41  the code uses parent of code', '|')]
-    [TestCase('ChildHanded', 'FreeAndNil(Code);|uMain.pas:41  the code hands on code', '|')]
-    [TestCase('ChildWith', 'with Code do Clear;|uMain.pas:41  the code hands on code', '|')]
-    [TestCase('BareInWith', 'with TButton(Sender) do Left:= 4;|uMain.pas:41  the code uses left without a name', '|')]
-    [TestCase('SenderPlace', '(Sender as TControl).Top:= 4;|uMain.pas:41  the code uses top of an object without a name', '|')]
-    [TestCase('ParentRead', 'Tag:= Before.Parent.Tag;|uMain.pas:41  the code asks for the Parent', '|')]
-    [TestCase('FormHanded', 'Translate(Self);|uMain.pas:41  the form is handed to translate', '|')]
-    [TestCase('ClassAsked', 'if Sender is TPanel then Exit;|uMain.pas:41  the code asks for the class tpanel', '|')]
-    [TestCase('TabOrder', 'After.TabOrder:= 0;|uMain.pas:41  the code uses taborder', '|')]
-    [TestCase('SelectNext', 'SelectNext(Code, True, False);|uMain.pas:41  the code uses SelectNext', '|')]
-    [TestCase('Scaled', 'ScaleBy(5, 4);|uMain.pas:41  the code scales controls', '|')]
-    [TestCase('Include', '{$I uMissing.inc}|uMain.pas:41  the include file uMissing.inc was not found', '|')]
-    [TestCase('OtherBranch', '{$IFDEF NEVER}Box.Hide;{$ENDIF}|uMain.pas:41  the code uses the container', '|')]
+    [TestCase('Container', 'Box.Hide;|uMain.pas:38  the code uses the container', '|')]
+    [TestCase('Name', 'FindComponent(''Box'').Free;|uMain.pas:38  box stands in a string', '|')]
+    [TestCase('Loop', 'Controls[0].Hide;|uMain.pas:38  the code goes through controls', '|')]
+    [TestCase('Count', 'Tag:= ControlCount;|uMain.pas:38  the code uses controlcount', '|')]
+    [TestCase('ChildPlace', 'Code.Left:= 3;|uMain.pas:38  the code uses left of code', '|')]
+    [TestCase('ChildBounds', 'Self.Code.SetBounds(1, 2, 3, 4);|uMain.pas:38  the code uses setbounds of code', '|')]
+    [TestCase('ChildParent', 'Code.Parent:= Self;|uMain.pas:38  the code uses parent of code', '|')]
+    [TestCase('ChildHanded', 'FreeAndNil(Code);|uMain.pas:38  the code hands on code', '|')]
+    [TestCase('ChildWith', 'with Code do Clear;|uMain.pas:38  the code hands on code', '|')]
+    [TestCase('BareInWith', 'with TButton(Sender) do Left:= 4;|uMain.pas:38  the code uses left without a name', '|')]
+    [TestCase('SenderPlace', '(Sender as TControl).Top:= 4;|uMain.pas:38  the code uses top of an object without a name', '|')]
+    [TestCase('ParentRead', 'Tag:= Before.Parent.Tag;|uMain.pas:38  the code asks for the Parent', '|')]
+    [TestCase('FormHanded', 'Translate(Self);|uMain.pas:38  the form is handed to translate', '|')]
+    [TestCase('ClassAsked', 'if Sender is TPanel then Exit;|uMain.pas:38  the code asks for the class tpanel', '|')]
+    [TestCase('TabOrder', 'After.TabOrder:= 0;|uMain.pas:38  the code uses taborder', '|')]
+    [TestCase('SelectNext', 'SelectNext(Code, True, False);|uMain.pas:38  the code uses SelectNext', '|')]
+    [TestCase('Scaled', 'ScaleBy(5, 4);|uMain.pas:38  the code scales controls', '|')]
+    [TestCase('Include', '{$I uMissing.inc}|uMain.pas:38  the include file uMissing.inc was not found', '|')]
+    [TestCase('OtherBranch', '{$IFDEF NEVER}Box.Hide;{$ENDIF}|uMain.pas:38  the code uses the container', '|')]
     procedure CodeRefuses(const pNew, pReason: string);
     /// <summary>A line in another unit.</summary>
     /// <param name="pNew">Stands in place of `MainForm.Show;`, line 15 of uOther.pas.</param>
@@ -143,10 +143,10 @@ type
     [TestCase('Stored', 'Interval = 9|Names.Strings = (''Box.Width'')|a string of Ticker.Names.Strings can stand for the container', '|')]
     [TestCase('Inherited', 'object MainForm|inherited MainForm|the form inherits from another form', '|')]
     [TestCase('ChildAlign', 'Width = 49+|Width = 49+Align = alTop+|uMain.dfm:40  Title gets its place from Align', '|')]
-    [TestCase('ChildOutside', 'Left = 270|Left = 281|uMain.dfm:55  Dot reaches over the edge of the container', '|')]
-    [TestCase('Group', 'object Dot: TShape+|object Dot: TSpeedButton+GroupIndex = 1+|uMain.dfm:56  Dot has a GroupIndex', '|')]
-    [TestCase('Unknown', 'object Dot: TShape|object Dot: TStrange|uMain.dfm:55  the class TStrange of Dot is not known', '|')]
-    [TestCase('Overlap', 'Left = 400|Left = 330|uMain.dfm:121  After and the container overlap', '|', False)]
+    [TestCase('ChildOutside', 'Left = 270|Left = 281|uMain.dfm:56  Dot reaches over the edge of the container', '|')]
+    [TestCase('Group', 'object Dot: TShape+|object Dot: TSpeedButton+GroupIndex = 1+|uMain.dfm:57  Dot has a GroupIndex', '|')]
+    [TestCase('Unknown', 'object Dot: TShape|object Dot: TStrange|uMain.dfm:56  the class TStrange of Dot is not known', '|')]
+    [TestCase('Overlap', 'Top = 48|Top = 20|Before and the container overlap', '|')]
     [TestCase('TabTwice', 'TabOrder = 3|TabOrder = 2|the tab order inside the container is not clear', '|')]
     [TestCase('TabTwiceBeside', 'TabOrder = 0|TabOrder = 1|the tab order beside the container is not clear', '|')]
     [TestCase('HalfAFont', 'Font.Color = clMaroon|Font.Quality = fqDraft|the font of the container is not written in full', '|')]
@@ -221,8 +221,11 @@ begin
     var Control:= pParent.Controls[I];
     var Place:= pParent.ClientToScreen(Point(Control.Left, Control.Top)) - pForm.ClientToScreen(Point(0, 0));
     var Font:= TOpenControl(Control).Font;
+    var Text:= '';
+    if not (Control is TShape) then { a shape draws no text, and its font cannot be written in a form file }
+      Text:= Format(' %s %d %d %d', [Font.Name, Font.Height, Font.Color, Byte(Font.Style)]);
     if Control.Name <> 'Box' then
-      pLines.Add(Format('%s %s: %d,%d %dx%d %s %d %d %d', [pStage, Control.Name, Place.X, Place.Y, Control.Width, Control.Height, Font.Name, Font.Height, Font.Color, Byte(Font.Style)]));
+      pLines.Add(Format('%s %s: %d,%d %dx%d%s', [pStage, Control.Name, Place.X, Place.Y, Control.Width, Control.Height, Text]));
     if Control is TWinControl then
       AddPlaces(pForm, TWinControl(Control), pStage, pLines);
   end;
@@ -251,9 +254,13 @@ begin
     var Order:= TList.Create;
     try
       Form.GetTabOrderList(Order);
+      var Stop:= 0;
       for var Item in Order do
         if TControl(Item).Name <> 'Box' then
-          Lines.Add('tab ' + TControl(Item).Name);
+        begin
+          Inc(Stop); { the lines are sorted }
+          Lines.Add(Format('tab %.2d %s', [Stop, TControl(Item).Name]));
+        end;
     finally
       Order.Free;
     end;
@@ -328,7 +335,7 @@ begin
   var Source:= TFile.ReadAllText(Path(UNIT_FILE));
   var Said:= Run([], 0);
   Assert.Contains(Said, 'Box: TPanel in the form, 7 control(s) inside  ' + CAN_GO);
-  Assert.Contains(Said, 'line 71  Code.Left: 80 -> 120');
+  Assert.Contains(Said, 'line 63  Code.Left: 80 -> 120');
   Assert.Contains(Said, 'Code.Anchors: [akLeft,akTop,akRight] goes, the default stays');
   Assert.Contains(Said, 'After.TabOrder: 2 -> 5');
   Assert.Contains(Said, 'Title.Font.Height: new, -19');
@@ -406,17 +413,17 @@ end;
 
 procedure TDLTV314ContainerTest.EmptyPanelGoes;
 const
-  EMPTY = '  object Line: TPanel'#13#10'    Left = 400'#13#10'    Top = 280'#13#10'    Width = 60'#13#10'    Height = 2'#13#10'    TabOrder = 0'#13#10'  end'#13#10;
+  EMPTY = '  object Rule: TPanel'#13#10'    Left = 400'#13#10'    Top = 280'#13#10'    Width = 60'#13#10'    Height = 2'#13#10'    TabOrder = 0'#13#10'  end'#13#10;
 begin
   Change(FORM_FILE, 'TabOrder = 0', 'TabOrder = 3');
   Change(FORM_FILE, '  object Before: TEdit', EMPTY + '  object Before: TEdit');
-  Change(UNIT_FILE, '    Before: TEdit;', '    Line: TPanel;'#13#10'    Before: TEdit;');
+  Change(UNIT_FILE, '    Before: TEdit;', '    Rule: TPanel;'#13#10'    Before: TEdit;');
   MakeIndex;
-  var Answer:= TDLEngine.Run(['form-remove-container', '--db', Path('app.sqlite'), '--library-db', 'none', '--form', 'uMain', '--name', 'Line', '--apply', '--no-compile-gate'], FWork);
+  var Answer:= TDLEngine.Run(['form-remove-container', '--db', Path('app.sqlite'), '--library-db', 'none', '--form', 'uMain', '--name', 'Rule', '--apply', '--no-compile-gate'], FWork);
   Assert.AreEqual(0, Integer(Answer.ExitCode), Answer.Both);
   Assert.Contains(Answer.StdOut, 'Before.TabOrder: 3 -> 2');
   Assert.Contains(Answer.StdOut, 'Box.TabOrder: 1 -> 0');
-  Assert.DoesNotContain(TFile.ReadAllText(Path(FORM_FILE)), 'object Line:');
+  Assert.DoesNotContain(TFile.ReadAllText(Path(FORM_FILE)), 'object Rule:');
 end;
 
 procedure TDLTV314ContainerTest.InnerContainerGoes;
@@ -429,7 +436,7 @@ begin
   Assert.Contains(Answer.StdOut, 'Flag.Anchors: [akTop,akRight] goes');
   var After:= PlacesOf(Path(FORM_FILE));
   for var Line in Before.Split([#13#10]) do
-    if not Line.Contains('Inner') then
+    if (Line <> '') and not Line.StartsWith('tab') and not Line.Contains('Inner') then
       Assert.Contains(After, Line);
 end;
 
@@ -442,7 +449,7 @@ begin
   try
     Assert.AreEqual('form-remove-container/1', Root.GetValue<string>('schema'));
     Assert.IsFalse(Root.GetValue<Boolean>('applied'));
-    Assert.AreEqual(41, Root.GetValue<Integer>('containers[0].reasons[0].line'));
+    Assert.AreEqual(38, Root.GetValue<Integer>('containers[0].reasons[0].line'));
     Assert.EndsWith('uMain.pas', Root.GetValue<string>('containers[0].reasons[0].file'));
   finally
     Root.Free;
