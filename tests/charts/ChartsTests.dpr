@@ -54,6 +54,7 @@ uses
   , ChartsTests.CoreTools in 'ChartsTests.CoreTools.pas'
   , DRagLint.Charts.Dot in '..\..\src\charts\DRagLint.Charts.Dot.pas'
   , DRagLint.Charts.Viewer in '..\..\src\charts\DRagLint.Charts.Viewer.pas'
+  , DRagLint.Charts.Picture in '..\..\src\charts\DRagLint.Charts.Picture.pas'
   , ChartsTests.CoreDot in 'ChartsTests.CoreDot.pas'
   , ChartsTests.Viewer in 'ChartsTests.Viewer.pas'
   , DRagLint.Charts.Checks in '..\..\src\charts\DRagLint.Charts.Checks.pas'

@@ -41,6 +41,9 @@ The cause is the font size when the text fits with the font of the parent, a con
 * Since 2.12 a label whose caption is its own name (`Label24`) is judged like any other when no code of the project names it: the user sees that text.
 * Since 2.12 a memo or a rich edit that can only be read and has no scroll bar is reported when its text has more lines than it shows and code does not change the lines.
 * Since 2.12 a TStringGrid is reported when its rows are lower than a line of its font. Its cells are filled by code, so their width stays unknown.
+* Since 2.14 the grids of the JEDI library are judged. A title of a TJvDBGrid needs a column that is 4 pixels wider than its text, otherwise the grid ends it with dots; nothing is said when the titles wrap (`WordWrap`),
+  the columns fit themselves to the grid (`AutoSizeColumns`) or code draws the titles. A TJvStringGrid leaves a cell empty when its row is lower than a line of its font.
+* Since 2.14 a TValueListEditor is judged: its rows, and the title of its first column when `TitleCaptions` names it and the column keeps its width. The width of the second column depends on the scroll bar; it is not judged.
 * Since 2.12 a TSpeedButton with a picture from an image list of the same form is judged like one with a picture of its own.
 * Since 2.11 a label of fixed size whose text is not known (code sets it, or the caption is a number, a time or a place holder) is judged in height too: a line of its font must fit. A stored number is measured with digits; for other texts the message says when only letters below the line (g, j, p) are cut.
 * The title of a grid column starts 3 pixels behind the edge of the column, 1 without column lines, and ends at the next column. Only columns stored in the form file are judged.
@@ -62,7 +65,8 @@ What the form file does not tell stays unknown:
   TCheckBox, TRadioButton, TGroupBox, TRadioGroup, TcxLabel, TcxButton, TcxCheckBox and TcxGroupBox, since 2.11 also TSpeedButton, TEdit, TMaskEdit, TDBEdit, TDBText and TDBGrid,
   since 2.12 the group boxes and radio groups of Raize (TRzGroupBox, TRzRadioGroup, TRzDBRadioGroup). Their caption gets the room that `GroupStyle` leaves; `gsCustom`, a check box in the caption
   (`ShowCheckBox`), a `CaptionFont` of its own and a banner or underlined caption that is not at the left are not judged.
-  Trees and the grids of other libraries were not measured (TwwDBGrid, TJvDBGrid, TJvStringGrid, the old TdxDBGrid); a TStringGrid has no titles in the form file;
+  Trees were not measured, and of the grids TwwDBGrid (InfoPower), TdxDBGrid, TdxDBTreeList and TdxTreeList (DevExpress before version 5) and TJvDBUltimGrid could not be measured here.
+  Since 2.14 Form Check names each of them as not judged. A TStringGrid has no titles in the form file;
 * a TcxButton with a picture, a TButton or TBitBtn whose picture comes from an image list or from its `Kind`, turned text, a label that ends its text with three dots;
 * the project has a `TcxDefaultEditStyleController` that does not meet the conditions above, and the DevExpress control has no font of its own;
 * the form file cannot be read, for example a template with two forms.

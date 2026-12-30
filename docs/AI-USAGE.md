@@ -1027,6 +1027,7 @@ emedy), and info --json --db D gives the verdict library-resolve-owed plus libra
 | `export enums\|obsidian` | export enums (firebird-sql/csv/json/delphi-const; `--output <file>` writes it to a file) or an Obsidian vault (`export obsidian --db D --output-dir <dir>`; `--open` launches the vault when done) |
 | `migrate-dbs` | move project indexes into each project's own `_D-RAG` folder, the one-DB-per-project layout. Dry-run by default; `--apply` performs the moves (`--config <drag-lint.json>`) |
 | `top` / `schema` / `sql` / `diff` | (also above) index introspection |
+| `diff --db <old> --db <new> --meaning` | after a merge or a refactoring: the calls whose text is the same but that now lead to another declaration (new name nearer, new overload, unit added, other uses order); exit 1 = at least one |
 
 **Servers**
 | Verb | What it does |
@@ -1167,7 +1168,7 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `data` | [data (plug-in data modules)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/data-modules) | Lists and drives the plug-in data modules: the tables of a source, an export to a NEW folder of CSV files in journaled batches, its resume and discard |  |
 | `deps-report` | [deps-report](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/deps-report) | Produces a third-party dependency rollup from an index: which external units/libraries an indexed codebase depends on | index |
 | `describe` | [AI chart description](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/ai-chart-description) | An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint |  |
-| `diff` | [diff](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/diff) | Compares two index databases and reports what changed between them -- for example an index snapshot taken before and after a refactor | index |
+| `diff` | [diff](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/diff) | Compares two index databases: what was added, removed or changed. With --meaning: calls that now lead to another declaration although nobody edited them | index |
 | `doc-coverage` | [doc-coverage](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/doc-coverage) | Shows how much of the public surface has a doc comment, per unit and in total, and fails a build when a new public declaration has none | index |
 | `doc-drift` | [doc-drift](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/doc-drift) | Diagnostic that computes deterministic doc-vs-code drift findings for one symbol | index |
 | `doc-facts-selftest` | [doc-facts-selftest](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Maintenance) | Self-test for the doc-facts renderer, driven by test runners |  |

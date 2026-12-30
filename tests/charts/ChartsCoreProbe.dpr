@@ -70,6 +70,7 @@ uses
   , DRagLint.Charts.PsSort in '..\..\src\charts\DRagLint.Charts.PsSort.pas'
   , DRagLint.Charts.Question in '..\..\src\charts\DRagLint.Charts.Question.pas'
   , DRagLint.Charts.Viewer in '..\..\src\charts\DRagLint.Charts.Viewer.pas'
+  , DRagLint.Charts.Picture in '..\..\src\charts\DRagLint.Charts.Picture.pas'
   , DRagLint.Charts.Ask in '..\..\src\charts\DRagLint.Charts.Ask.pas'
   , DRagLint.Charts.Facts in '..\..\src\charts\DRagLint.Charts.Facts.pas'
   , DRagLint.Charts.Q.TouchesTables in '..\..\src\charts\DRagLint.Charts.Q.TouchesTables.pas'

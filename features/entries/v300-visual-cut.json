@@ -8,7 +8,7 @@
   "summary": "Reports labels, buttons, check boxes and group boxes whose text does not fit the size stored in the form file, with the pixels that are lost and the cause",
   "intro": "Read this to see how the two rules measure a text, what they leave out, and what they found in real forms.",
   "help": {
-    "what": "Two lint rules, both off, in the category visual. dfm-text-cut reads labels and static texts, dfm-caption-cut reads buttons, check boxes, radio buttons and group boxes. Both measure the text with the font the control really gets (its own, or the one of its parents) and compare it with the room inside the control.",
+    "what": "Two lint rules, both off, in the category visual. dfm-text-cut reads labels and static texts, dfm-caption-cut reads buttons, check boxes, radio buttons and group boxes. Both measure the text with the font the control really gets (its own, or the one of its parents) and compare it with the room inside the control. They also read edits, column titles and grid rows, since 2.14 those of TJvDBGrid, TJvStringGrid and TValueListEditor too.",
     "when": "Use them after a change of the font or the size of a form, after a translation, and before a release. No form has to be opened.",
     "example": "drag-lint lint-all --db App.sqlite --enable dfm-text-cut,dfm-caption-cut",
     "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a control is unknown and the rules say less. --json prints the findings as JSON."
@@ -33,9 +33,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-28",
+    "date": "2026-12-30",
     "by": "ENGINE",
-    "build": "2.11.0",
+    "build": "2.13.0",
     "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
   }
 }

@@ -45,7 +45,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.RegularExpressions,
+  System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.NetEncoding, System.RegularExpressions,
   DRagLint.Charts.Diff, DRagLint.Charts.ReportHeader, DRagLint.Charts.Adapters,
   DRagLint.Charts.Adapter.Graph, DRagLint.Charts.DocInsight, DRagLint.Charts.Compare,
   DRagLint.Charts.Render;
@@ -69,7 +69,7 @@ const
   OLD_PATH = 'reports\old.txt';
   INDEX_DB = 'idx\Micronite2027.sqlite';
   ADDED_NODE = 'TfrmBlueprint4.btnAddOperationClick';
-  ADDED_EDGE_TITLE = 'nw:p3&#45;&gt;focus';
+  ADDED_EDGE_TITLE = 'nw:p3-&gt;focus';
   CLASS_ADDED = 'class="dl-added"';
   CLASS_REMOVED = 'class="dl-removed"';
   EDGE_ADDED = 'class="edge dl-added"';
@@ -78,7 +78,7 @@ const
   KEEP_TEXT = 'KEEP-NODE';
   RE_HANDLER_ATTR = '\son\w+\s*=';
   PAYLOAD_REACH = 80;
-  WITHHELD = 'chart image withheld: the SVG contains content that is not allowed (';
+  WITHHELD = 'chart shown without links: the SVG contains content that no drag-lint chart has (';
   UNSAFE_SVG_HEAD = '<svg width="10pt" height="10pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' + CRLF +
     '<g id="graph0" class="graph"><text>' + 'KEEP-NODE' + '</text>' + CRLF;
   UNSAFE_SVG_TAIL = CRLF + '</g>' + CRLF + '</svg>' + CRLF;
@@ -346,6 +346,17 @@ begin
   Assert.AreEqual(0, Pos('{{', H), 'every template marker is filled');
 end;
 
+{ The SVG text of the first picture of a page (R27: a chart is an image, its text is base64). }
+function PictureText(const pHtml: string): string;
+const
+  DATA_URI = 'data:image/svg+xml;base64,';
+begin
+  var From:= Pos(DATA_URI, pHtml);
+  Assert.IsTrue(From > 0, 'the page has a picture');
+  Inc(From, Length(DATA_URI));
+  Result:= TNetEncoding.Base64.Decode(Copy(pHtml, From, Pos('"', pHtml, From) - From));
+end;
+
 procedure TRenderTests.HtmlMarksAddedNodeAndEdgeInSvg;
 begin
   // old = b (no btnAddOperationClick), new = a: the node and its edge nw:p3 -> focus are ADDED.
@@ -355,7 +366,9 @@ begin
   Assert.AreEqual(0, Pos('<?xml', H), 'prolog stripped');
   Assert.AreEqual(0, Pos('<!DOCTYPE svg', H), 'svg doctype stripped');
   Assert.IsTrue(Pos('<section class="chart">', H) > 0, 'chart section');
-  Assert.IsTrue(Pos('.dl-added text{font-weight:bold}', H) > 0, 'marking CSS');
+  var Picture:= PictureText(H);
+  Assert.IsTrue(Pos('.dl-added text{font-weight:bold}', Picture) > 0, 'marking CSS inside the image');
+  Assert.IsTrue(Pos(CLASS_ADDED, Picture) > 0, 'a node is marked inside the image');
   var Anchor:= Pos(CLASS_ADDED, H);
   Assert.IsTrue(Anchor > 0, 'a node anchor is marked');
   var NodeText:= Pos(ADDED_NODE, H);
@@ -388,7 +401,9 @@ begin
   Assert.IsTrue(Pos('Before (removed shown faded)', H) > Det, 'summary text');
   Assert.IsTrue(Pos(CLASS_REMOVED, H) > Det, 'removed anchor faded inside the details: ');
   Assert.IsTrue(Pos(EDGE_REMOVED, H) > Det, 'removed edge faded');
-  Assert.IsTrue(Pos('.dl-removed{opacity:.35}', H) > 0, 'fade CSS');
+  var Picture:= PictureText(H);
+  Assert.IsTrue(Pos('.dl-removed{opacity:.35}', Picture) > 0, 'fade CSS inside the image');
+  Assert.IsTrue(Pos(CLASS_REMOVED, Picture) > 0, 'a node is faded inside the image');
   Assert.AreEqual(0, Pos(CLASS_ADDED, H), 'no new svg, nothing added is drawn: ');
   Assert.IsTrue(Pos('Nodes removed (1)', H) > 0, 'text list of changes');
 end;
@@ -439,7 +454,8 @@ begin
     Assert.AreEqual(0, Pos('alert(', L), 'no payload survives: ' + Copy(H, Pos('alert(', L) - PAYLOAD_REACH, 2 * PAYLOAD_REACH));
     var Handler:= TRegEx.Match(H, RE_HANDLER_ATTR, [roIgnoreCase]);
     Assert.IsFalse(Handler.Success, 'no on* handler attribute: ' + Handler.Value);
-    Assert.AreEqual(0, Pos('<img', L), 'nothing after </svg>');
+    Assert.AreEqual<Integer>(TRegEx.Matches(L, 'class="dl-picture"').Count, TRegEx.Matches(L, '<img').Count, 'the image of the chart, nothing after </svg>');
+    Assert.IsTrue(Pos('<img class="dl-picture"', L) > 0, 'the drawing is shown as an image');
   end;
 end;
 
@@ -475,13 +491,13 @@ begin
   var R:= GraphResult('who-writes-b.dot', 'who-writes-a.dot', 'who-writes-a.svg', True);
   var H:= RenderCompareHtml(R);
   Assert.IsTrue(Pos('<svg', H) > 0, 'the chart is inlined');
-  Assert.AreEqual(0, Pos('withheld', H), 'a graphviz SVG is not withheld');
+  Assert.AreEqual(0, Pos('shown without links', H), 'a graphviz SVG is not withheld');
   Assert.IsTrue(Pos(CLASS_ADDED, H) > 0, 'the added node is marked');
   Assert.IsTrue(Pos(EDGE_ADDED, H) > 0, 'the added edge is marked');
-  Assert.AreEqual(0, Pos('withheld', RenderCompareText(R)), 'no warning in the text output');
+  Assert.AreEqual(0, Pos('shown without links', RenderCompareText(R)), 'no warning in the text output');
   var G:= RenderReportHtml('A chart', TFile.ReadAllText(GraphFixture('who-writes-a.dot')), cfGraph, GraphFixture('who-writes-a.svg'));
   Assert.IsTrue(Pos('<svg', G) > 0, 'the show page inlines the chart');
-  Assert.AreEqual(0, Pos('withheld', G), 'the show page does not withhold it');
+  Assert.AreEqual(0, Pos('shown without links', G), 'the show page does not withhold it');
 end;
 
 initialization

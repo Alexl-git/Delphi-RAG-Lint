@@ -102,7 +102,7 @@ uses
   System.IOUtils, System.JSON, System.StrUtils, System.DateUtils,
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
-  DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
+  DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender, DRagLint.CLI.MeaningDiff,
   DRagLint.Report.GraphPage, DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher, DRagLint.Graph.Obsidian, DRagLint.CLI.Communities, DRagLint.CLI.GraphInteractive, DRagLint.Graph.Rationale, DRagLint.Index.Manifest;
 
 // --- graph ------------------------------------------------------------------
@@ -867,6 +867,8 @@ begin
     Writeln('ERROR: --db ', DbB, ' not found');
     Exit(2);
   end;
+
+  if AArgs.Meaning then Exit(DoMeaningDiff(AArgs));
 
   ConnA:= TFDConnection.Create(nil);
   ConnB:= TFDConnection.Create(nil);

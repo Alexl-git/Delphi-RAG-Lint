@@ -1,0 +1,98 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV314treerepMeaningTest.V314treerepMeaningCheck
+	.added_unit
+	.alias_moved
+	.alias_twice
+	.alias_type
+	.alias_value
+	.calm_name
+	.edited_call
+	.empty_brackets
+	.exit_findings
+	.generic_name
+	.hidden_routine
+	.local_name
+	.more_arguments
+	.moved_function
+	.moved_line
+	.new_call
+	.new_function
+	.new_member
+	.new_member_bare
+	.new_member_function
+	.new_overload
+	.new_project_function
+	.no_library_no_guess
+	.order_function
+	.order_only_is_a_note
+	.order_project
+	.order_section
+	.order_type
+	.order_with_finding_no_note
+	.override_member
+	.own_type
+	.rest_name
+	.same_function
+	.same_overload
+	.same_state_is_clean
+	.text_names_the_call
+	.twin_new
+	.twin_old
+	.unknown_is_counted
+	.with_name
+@TDLV314treerepGridsTest.AnAncestorIsJudgedOnce
+	.MovedOnly
+	.NarrowerOnly
+	.OwnTitles
+@TDLV314treerepGridsTest.EditHeight
+	.FormFont
+	.NoAutoSize
+	.OtherBorder
+	.OwnFont
+	.Stored
+@TDLV314treerepGridsTest.NotMeasured
+	.InfoPower
+	.JediUltim
+	.OldDevExpress
+TDLV314treerepGridsTest.OtherEditsStayUnknown
+@TDLV314treerepGridsTest.Rows
+	.JediDraws
+	.JediEnough
+	.JediFontInCode
+	.JediLow
+	.ValuesDefault
+	.ValuesLargeFont
+@TDLV314treerepGridsTest.Titles
+	.ControlVcl
+	.JediCut
+	.JediFills
+	.JediFits
+	.JediNoTitles
+	.JediWraps
+@TDLV314treerepGridsTest.ValueList
+	.Cut
+	.Fits
+	.NoTitles
+	.Shared
+TDLV314treerepPictureTest.ASiteKeepsItsPages
+TDLV314treerepPictureTest.EveryElementIsClosed
+@TDLV314treerepPictureTest.NothingElseComesFromTheFile
+	.attribute as markup
+	.foreign
+	.handler
+	.hidden js link
+	.js link
+	.page link
+	.script
+	.second root
+	.style
+	.text as markup
+	.use
+	.web link
+TDLV314treerepPictureTest.TheImageHoldsTheDrawing
+TDLV314treerepPictureTest.TheLayerHasLinksAndTips
+TDLV314treerepPictureTest.TheMarksAreInTheImage
+TDLV314treerepPictureTest.ThePageOfAQuestion
+TDLV314treerepPictureTest.ThePageOfRender
+TDLV314treerepPictureTest.ThePlainPictureIsOneImage

@@ -892,6 +892,8 @@
         <DCCReference Include="DRagLint.CLI.RepoWiki.pas"/>
         <DCCReference Include="DRagLint.CLI.MigrateReports.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.PlaceRows.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.MeaningDiff.pas"/>
+        <DCCReference Include="DRagLint.CLI.MeaningDiff.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.CopyShadow.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.ProjectNotes.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.HandlerNotes.pas"/>
@@ -1400,6 +1402,7 @@
     <DCCReference Include="..\ai\DRagLint.Ai.Verbs.pas"/>
     <DCCReference Include="..\ai\DRagLint.Ai.Remarks.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Viewer.pas"/>
+    <DCCReference Include="..\charts\DRagLint.Charts.Picture.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.TouchesTables.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.ShownWhere.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.Deps.pas"/>
