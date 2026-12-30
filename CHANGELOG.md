@@ -16,7 +16,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### RAD Studio
 - Names and texts with letters outside ASCII are read rightly from an unsaved editor.
-||||||| 8df929cfc6
+
 ## v2.13.0 -- 2026-12-30
 
 ### Read this first
