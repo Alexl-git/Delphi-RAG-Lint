@@ -169,6 +169,9 @@ type
     FCpuMs: Int64;
     FEndMs: Int64;
     FPid: Cardinal;
+    FExe: string;
+    FCommandLine: string;
+    FWorkDir: string;
     procedure Reap;
     procedure TerminateTree;
   public
@@ -238,6 +241,7 @@ uses
   System.RegularExpressions,
   System.StrUtils,
   DUnitX.TestFramework,
+  DLT.CrashKeep,
   DLT.GuiStop,
   DLT.RuleCounts,
   DLT.WorkDir;
@@ -323,6 +327,17 @@ function ReadAndDrop(const pPath: string): string;
 begin
   Result:= TDLWorkDir.ReadShared(pPath);
   Winapi.Windows.DeleteFile(PChar(pPath));
+end;
+
+{ The ended child for TDLCrashKeep. }
+function CrashCase(const pExe, pCommandLine, pWorkDir: string; const pRun: TDLProcResult): TDLCrashCase;
+begin
+  Result.Exe:= pExe;
+  Result.CommandLine:= pCommandLine;
+  Result.WorkDir:= pWorkDir;
+  Result.ExitCode:= pRun.ExitCode;
+  Result.StdOut:= pRun.StdOut;
+  Result.StdErr:= pRun.StdErr;
 end;
 
 { TDLProcResult }
@@ -488,6 +503,7 @@ begin
   end;
   Result.StdOut:= WithRulesJoined(pArgs, ReadAndDrop(OutPath));
   Result.StdErr:= ReadAndDrop(ErrPath) + StartFailureHint(pExe, Result.ExitCode);
+  Result.StdErr:= Result.StdErr + TDLCrashKeep.Keep(CrashCase(pExe, CmdLine, pWorkDir, Result));
   var Base: string:= LowerCase(ExtractFileName(pExe));
   if not pAllowCrash and not Result.TimedOut and (Base.StartsWith('drag-lint') or Base.StartsWith('dltester')) then
     TDLCrashGuard.Verify(pArgs, Result.ExitCode, Result.StdOut, Result.StdErr, pWorkDir);
@@ -546,6 +562,9 @@ begin
   FExitCode:= -1;
   var CmdLine: string:= TDLProcess.QuoteArg(pExe);
   for var A: string in pArgs do CmdLine:= CmdLine + ' ' + TDLProcess.QuoteArg(A);
+  FExe:= pExe;
+  FCommandLine:= CmdLine;
+  FWorkDir:= pWorkDir;
   var Tag: string:= Format('dltester-a%d-%s', [GetCurrentProcessId, TDLWorkDir.UniqueTag]);
   FOutPath:= TPath.Combine(TDLWorkDir.Root, Tag + '.out');
   FErrPath:= TPath.Combine(TDLWorkDir.Root, Tag + '.err');
@@ -617,6 +636,7 @@ begin
   if GetExitCodeProcess(FProc, Code) then FExitCode:= Integer(Code);
   if GetProcessTimes(FProc, Created, Exited, Kernel, User) then
     FCpuMs:= ((Int64(Kernel.dwHighDateTime) shl 32 or Kernel.dwLowDateTime) + (Int64(User.dwHighDateTime) shl 32 or User.dwLowDateTime)) div FILETIME_TICKS_PER_MS;  // dl:ok magic-literal@f7f5 -- REVIEWED 2026-12-18 ASYNCPROC: 32 = bit width of FILETIME.dwHighDateTime, as in RunStdIn
+  if TDLCrashKeep.IsCase(FExe, FExitCode) then TDLCrashKeep.Keep(CrashCase(FExe, FCommandLine, FWorkDir, Outcome));
 end;
 
 procedure TDLAsyncProcess.TerminateTree;
