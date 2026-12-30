@@ -8,7 +8,8 @@ interface
 uses
   System.JSON,
   DRagLint.FieldRepo.Alter,
-  DRagLint.FieldRepo.AlterApply;
+  DRagLint.FieldRepo.AlterApply,
+  DRagLint.FieldRepo.BreakingRows;
 
 const
   /// <summary>Starts the line of a report (and of a --select file) that holds the plan hash.</summary>
@@ -59,6 +60,8 @@ type
     HasOutcome: Boolean;
     Outcome: TFrAlterOutcome;
     Backup: TFrAlterBackup;
+    /// <summary>Rules of the repository the live table lacks, with the rows that break them (2.14).</summary>
+    Breaking: TArray<TFrBreakingRule>;
   end;
 
 /// <summary>Renders a backup as text lines.</summary>
@@ -110,7 +113,7 @@ function RenderAlterText(const pReport: TFrAlterReport): TArray<string>;
 /// <param name="pReport">The report.</param>
 /// <returns>direction, table, database, dialect, hook, repository, dry_run, count, blocked, changes[id, op, kind,
 /// target, prop, old, new, checked, blocked, depends_on[], ddl[], safe{}, prechecks[], notes[], dependents[]], hook_before[],
-/// hook_after[], notes[], plan_hash, backup{file, host, size, verified, tables, rows, leftover, total_files, total_size}, outcome{success, groups[], problems[], not_applied[]}. plan_hash is what a --select
+/// hook_after[], notes[], breaking_rows[] (BreakingToJson), plan_hash, backup{file, host, size, verified, tables, rows, leftover, total_files, total_size}, outcome{success, groups[], problems[], not_applied[]}. plan_hash is what a --select
 /// file names in its "plan" line.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -307,6 +310,7 @@ begin
     VRoot.AddPair('hook_before', JsonStrings(pReport.Plan.HookBefore));
     VRoot.AddPair('hook_after', JsonStrings(pReport.Plan.HookAfter));
     VRoot.AddPair('notes', JsonStrings(pReport.Plan.Notes));
+    VRoot.AddPair('breaking_rows', BreakingToJson(pReport.Breaking));
     VRoot.AddPair('plan_hash', pReport.Plan.Hash);
     if pReport.Backup.FileName <> '' then
       VRoot.AddPair('backup', BackupToJson(pReport.Backup));
@@ -379,6 +383,7 @@ begin
         Result := Result + Prefixed(INDENT, [VChange.Safe.AddSql, VChange.Safe.CopySql, VChange.Safe.MismatchSql] + VChange.Safe.SwapSql);
       Result := Result + PrecheckLines(VChange) + Prefixed(INDENT + 'dependent: ', VChange.Dependents) + Prefixed(INDENT + 'note: ', VChange.Notes);
     end;
+  Result := Result + RenderBreakingText(pReport.Breaking);
   Result := Result + Prefixed('hook before: ', pReport.Plan.HookBefore) + Prefixed('hook after: ', pReport.Plan.HookAfter) +
     Prefixed('note: ', pReport.Plan.Notes) + [PLAN_PREFIX + pReport.Plan.Hash];
   if pReport.Backup.FileName <> '' then
