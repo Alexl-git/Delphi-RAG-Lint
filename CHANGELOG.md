@@ -7,7 +7,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Rules
 - **`repeated-else-if-condition`, `duplicate-logical-operand` and `contradictory-condition` know what a condition changes.** They say nothing when reading it changes something, for example a property whose getter counts up: the second read can answer differently. When that is not known, the message says so.
-- `manual-min-max` and `manual-inrange` no longer advise to read such a value once instead of twice.
+- `manual-min-max` and `manual-inrange` no longer advise to read such a value once instead of twice, nor to run a setter each time where the `if` ran it only when needed.
 - **`side-effect-in-short-circuit` and `assert-with-side-effect` see virtual methods and methods of an interface**, when every implementation in the index changes something. `query-name-with-effect` also sees a change made through an object that the routine holds.
 
 ### Refactorings

@@ -48,7 +48,7 @@ begin
   if not Assigned(AStore) then Exit;
   var LHasOne: Boolean:= False;
   for var LFinding: TLintFinding in AFindings do
-    LHasOne:= LHasOne or MatchText(LFinding.RuleId, SAME_ANSWER) or MatchText(LFinding.RuleId, ONE_EVALUATION);
+    if MatchText(LFinding.RuleId, SAME_ANSWER) or MatchText(LFinding.RuleId, ONE_EVALUATION) then LHasOne:= True;
   if not LHasOne then Exit;
   var LLibrary: ISymbolStore:= if Assigned(AOpenLibrary) then AOpenLibrary() else nil;
   Result:= nil;

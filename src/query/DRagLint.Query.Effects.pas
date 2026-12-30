@@ -72,7 +72,7 @@ type
   strict private type
     TCall = record
       TargetId: Int64;
-      Receiver: string;
+      Name, Receiver: string;
     end;
     TPlaceRow = record
       Kind, Name, Receiver, Target, TargetKind: string;
@@ -93,6 +93,7 @@ type
     function FindName(const ARoutine: TSymbol; const AName: string; out AKind: TSymbolKind; out AOrdinal: Integer): Boolean;
     function PlacesAtCaller(const ARoutine: TSymbol; const AEffect: TRoutineEffect; const AReceiver: string;
       out AOrdinal: Integer): TEffectPlaces;
+    class function IsPairedLock(const ACall: TCall; const ACalls: TArray<TCall>): Boolean; static;
     function ThroughCalls(const ARoutine: TSymbol; const AStoredGap: string): TRoutineEffect;
     function JudgeBody(const ARoutine: TSymbol): TRoutineEffect;
     function OfBody(const ARoutine: TSymbol): TRoutineEffect;
@@ -225,6 +226,8 @@ const
   SQL_READ = 'reads SQL ';
   { more implementations than this are not joined: the answer is "not known" }
   MAX_BODIES = 400;
+  LOCK_TAKE: array[0..7] of string = ('Enter', 'Acquire', 'Lock', 'LockList', 'BeginRead', 'BeginWrite', 'ReadLock', 'WriteLock');
+  LOCK_GIVE: array[0..7] of string = ('Leave', 'Release', 'Unlock', 'UnlockList', 'EndRead', 'EndWrite', 'ReadUnlock', 'WriteUnlock');
   VARIABLES = [skLocalVar, skParam, skField, skVarDecl];
   ROUTINES = [skFunction, skProcedure, skMethod, skConstructor, skDestructor];
   { a name of these kinds is only read }
@@ -232,7 +235,7 @@ const
     skUnit, skForm];
   { a name that needs no declaration }
   PLAIN_WORDS: array[0..4] of string = ('result', WORD_SELF, 'nil', 'true', 'false');
-  SQL_CALLS = 'SELECT e.target_symbol_id, COALESCE(r.receiver_text, '''') FROM refs r JOIN call_edges e ON e.ref_id = r.id ' +
+  SQL_CALLS = 'SELECT e.target_symbol_id, COALESCE(r.receiver_text, ''''), r.name_text FROM refs r JOIN call_edges e ON e.ref_id = r.id ' +
     'WHERE r.enclosing_symbol_id = :id AND e.confidence = ''certain'' AND ';
   SQL_CALLS_ORDER = ' ORDER BY r.start_line, r.start_col, r.id';
   SQL_NAME = 'SELECT r.symbol_id FROM refs r WHERE r.enclosing_symbol_id = :id AND r.name_text = :name COLLATE NOCASE ' +
@@ -326,6 +329,7 @@ begin
       var LCall: TCall;
       LCall.TargetId:= LQuery.Fields[0].AsLargeInt;
       LCall.Receiver:= LQuery.Fields[1].AsString;
+      LCall.Name:= LQuery.Fields[2].AsString;
       Result:= Result + [LCall];
       LQuery.Next;
     end;
@@ -386,13 +390,28 @@ begin
   end;
 end;
 
+{ Takes or gives back a lock whose other half the same routine calls on the same object: nothing of it is left afterwards. }
+class function TEffects.IsPairedLock(const ACall: TCall; const ACalls: TArray<TCall>): Boolean;
+begin
+  Result:= False;
+  for var LPair: Integer:= 0 to High(LOCK_TAKE) do
+  begin
+    var LOther: string:= if SameText(ACall.Name, LOCK_TAKE[LPair]) then LOCK_GIVE[LPair]
+      else if SameText(ACall.Name, LOCK_GIVE[LPair]) then LOCK_TAKE[LPair] else '';
+    if LOther = '' then Continue;
+    for var LCall: TCall in ACalls do
+      if SameText(LCall.Name, LOther) and SameText(LCall.Receiver, ACall.Receiver) then Exit(True);
+  end;
+end;
+
 { The stored fact shows no change, only a gap: is there one in what the routine calls? }
 function TEffects.ThroughCalls(const ARoutine: TSymbol; const AStoredGap: string): TRoutineEffect;
 begin
   Result:= NotKnown(AStoredGap);
-  for var LCall: TCall in CallsOf(ARoutine.Id) do
+  var LCalls: TArray<TCall>:= CallsOf(ARoutine.Id);
+  for var LCall: TCall in LCalls do
   begin
-    if LCall.TargetId = ARoutine.Id then Continue;
+    if (LCall.TargetId = ARoutine.Id) or IsPairedLock(LCall, LCalls) then Continue;
     var LCallee: TSymbol:= FStore.GetSymbolById(LCall.TargetId);
     { an object is often made on first use only: what its constructor changes proves nothing about this routine }
     if LCallee.Kind not in ROUTINES - [skConstructor] then Continue;

@@ -98,13 +98,16 @@ Some rules and one refactoring depend on what a call changes. They all get the s
 * **A virtual method or a method of an interface** counts as a change only when every implementation in the index
   changes something. If only some do, or none is in the index, the answer is not known. It is never "no": another
   program can add an implementation.
+* **A constructor that the routine calls** does not make the routine count as one that changes something: an object is
+  often made on first use only. The answer is then not known.
+* **A lock that the routine takes and gives back** (`BeginRead` and `EndRead` on the same object) is no change.
 * **A value that is filled in on first use** is no change for a rule: the second read answers as the first did. For
   a refactoring it is one.
 
 | Where | What it does with the answer |
 |---|---|
 | `repeated-else-if-condition`, `duplicate-logical-operand`, `contradictory-condition` | Say nothing when the condition changes something, because the second read can answer differently. When it is not known, the message says so. |
-| `manual-min-max`, `manual-inrange` | Say nothing when a value they would read once instead of twice changes something. |
+| `manual-min-max`, `manual-inrange` | Say nothing when a value they would read once instead of twice changes something, or when the `if` assigns a property whose setter does: `Max` would run the setter each time. |
 | `side-effect-in-short-circuit`, `assert-with-side-effect` | Report a virtual or interface method when every implementation in the index changes something. |
 | `query-name-with-effect` | Reports a change made through an object the routine holds, also behind a virtual method. |
 | [change-signature](change-signature) | Drops or moves an argument only when it is proved that nothing is lost. |

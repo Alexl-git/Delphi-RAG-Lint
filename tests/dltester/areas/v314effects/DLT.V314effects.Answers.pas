@@ -112,7 +112,7 @@ begin
     CheckRule('manual-inrange', ['range_field'], ['range_getter']);
     CheckRule('side-effect-in-short-circuit', ['circuit_all', 'circuit_interface', 'circuit_object', 'circuit_object_virtual'], ['circuit_some', 'circuit_plain']);
     CheckRule('assert-with-side-effect', ['assert_all', 'assert_object'], ['assert_some', 'assert_plain', 'assert_first_use']);
-    CheckRule('query-name-with-effect', ['query_object', 'query_virtual'], ['query_plain']);
+    CheckRule('query-name-with-effect', ['query_object', 'query_virtual', 'query_lock_open'], ['query_plain', 'query_lock']);
     CheckPlan('drop_getter', 'DropTick', DROP, CHANGES);
     CheckPlan('drop_bare', 'DropBare', DROP, CHANGES);
     CheckPlan('drop_virtual', 'DropMix', DROP, UNKNOWN);
@@ -141,7 +141,7 @@ end;
 initialization
   TC4Registry.Add('V314effectsAnswersCheck', ['chain_getter', 'chain_field', 'chain_field_says', 'chain_cache', 'chain_virtual', 'chain_virtual_says',
     'twice_getter', 'twice_field', 'range_getter', 'range_field', 'circuit_all', 'circuit_some', 'circuit_interface', 'circuit_object',
-    'circuit_object_virtual', 'circuit_plain', 'assert_all', 'assert_some', 'assert_object', 'assert_plain', 'assert_first_use', 'query_object', 'query_virtual', 'query_plain',
+    'circuit_object_virtual', 'circuit_plain', 'assert_all', 'assert_some', 'assert_object', 'assert_plain', 'assert_first_use', 'query_object', 'query_virtual', 'query_plain', 'query_lock', 'query_lock_open',
     'drop_getter', 'drop_bare', 'drop_virtual', 'drop_field', 'drop_plain', 'drop_local', 'swap_getter', 'swap_constant', 'swap_field',
     'defer_known', 'defer_unknown_planned', 'defer_unknown_named', 'defer_own_silent']);
   TDUnitX.RegisterTestFixture(TDLTV314effectsAnswersTest);

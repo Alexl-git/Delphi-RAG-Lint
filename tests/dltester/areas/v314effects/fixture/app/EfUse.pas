@@ -71,6 +71,25 @@ type
     function HasStep: Boolean;  // query_virtual
   end;
 
+  TGate = class
+  private
+    FState: Integer;
+  public
+    procedure BeginRead; virtual;
+    procedure EndRead; virtual;
+  end;
+
+  TShelf = class
+  private
+    FGate: TGate;
+    FNo: Integer;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    function HasBook: Boolean;  // query_lock
+    function HasOpen: Boolean;  // query_lock_open
+  end;
+
   TKeeper = class
   private
     FNo: Integer;
@@ -173,6 +192,44 @@ end;
 function THolder.HasStep: Boolean;
 begin
   Result:= FStep.Step;
+end;
+
+procedure TGate.BeginRead;
+begin
+  FState:= FState + 1;
+end;
+
+procedure TGate.EndRead;
+begin
+  FState:= FState - 1;
+end;
+
+constructor TShelf.Create;
+begin
+  inherited Create;
+  FGate:= TGate.Create;
+end;
+
+destructor TShelf.Destroy;
+begin
+  FGate.Free;
+  inherited Destroy;
+end;
+
+function TShelf.HasBook: Boolean;
+begin
+  FGate.BeginRead;
+  try
+    Result:= FNo > 0;
+  finally
+    FGate.EndRead;
+  end;
+end;
+
+function TShelf.HasOpen: Boolean;
+begin
+  FGate.BeginRead;
+  Result:= FNo > 0;
 end;
 
 var

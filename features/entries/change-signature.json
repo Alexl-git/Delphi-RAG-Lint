@@ -162,9 +162,9 @@
   ],
   "notes": "The MCP tool change_signature is plan-only (--plan --json). Planner: src\\refactor\\DRagLint.Refactor.ChangeSignature.pas; verb: DoChangeSignature in DRagLint.CLI.pas.",
   "verified": {
-    "date": "2026-12-28",
+    "date": "2026-12-30",
     "by": "ENGINE",
-    "build": "2.11.0",
-    "surfaceHash": "ab7fd5cd04fc523fc7daca34e66fdef1050b339ff803ca9b5dad8d239052ebc4"
+    "build": "2.13.0",
+    "surfaceHash": "876544fe38f8680bdc0a3ac5fcefdc7cb135a8d403a9c02d33f0c848f77b33f5"
   }
 }
