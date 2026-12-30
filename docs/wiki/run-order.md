@@ -40,6 +40,7 @@ drag-lint run-order end --project App.dproj --html --output end.html
 writes `end.html` (Program end) and `end-start.html` (Program start). Each links to the other, and has
 three views: the steps as a graph, as a chart over the units, and as text. Every unit, class and line
 is a link that opens the source in RAD Studio, or in VS Code if you choose that at the top.
+In RAD Studio, **drag-lint > Reports > Program start** and **Program end** show them for the active project.
 In the console program of drag-lint the same pages are the chart questions **Project: Program start**
 and **Project: Program end**.
 

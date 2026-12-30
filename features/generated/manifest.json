@@ -35916,11 +35916,21 @@
       "help": {
         "what": "`drag-lint run-order end --project <x.dproj>` lists everything that happens after `Application.Run` returns, in the order of the run; `run-order start` lists everything before it. Each step names the unit, the file and the line, and what it calls or frees, followed one level deep. It reads the source files and needs no index.",
         "when": "Use it when a program crashes, hangs or reports a leak while it starts or ends, or before you move code into an `initialization` or `finalization` section.",
-        "example": "```text\ndrag-lint run-order end --project App.dproj --platform win64 --html --output end.html\n```\n\nwrites two pages that link to each other: `end.html`, the program end, and `end-start.html`, the program start. Each has the steps as a graph, as a chart and as text. Every unit, class and line opens the source in the IDE.",
+        "example": "```text\ndrag-lint run-order end --project App.dproj --platform win64 --html --output end.html\n```\n\nwrites two pages that link to each other: `end.html`, the program end, and `end-start.html`, the program start. Each has the steps as a graph, as a chart and as text. Every unit, class and line opens the source in the IDE. In RAD Studio, **drag-lint > Reports > Program start** and **Program end** show the same pages.",
         "flags": "`--platform`, `--config` and `--define` choose the build whose conditional uses count. `--own` leaves out the steps of library units. `--json` or `--html` choose another format; `--output <file>` writes to a file. `--html` needs it."
       },
       "wikiPage": "run-order",
       "surfaces": [
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Reports > Program start",
+          "steps": ["Open the project", "Choose drag-lint > Reports > Program start", "Click a unit, class or line to open its source; the link at the top leads to Program end"]
+        },
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Reports > Program end",
+          "steps": ["Open the project", "Choose drag-lint > Reports > Program end", "Look at the marks at the top first; click a unit, class or line to open its source"]
+        },
         {
           "type": "cli",
           "verb": "run-order",
@@ -35982,7 +35992,13 @@
           "ask": "Which of my own units are finalized before the unit they still use?",
           "command": "drag-lint run-order end --project <App.dproj> --own   (section MARKS: used-after-finalization)"
         }
-      ]
+      ],
+      "verified": {
+        "date": "2026-12-30",
+        "by": "ENGINE",
+        "build": "2.14.0",
+        "surfaceHash": "ef91e4d4b9fff0432aa2c9ecb6135e2ec9207a24413f02b4f9fedb260dd21123"
+      }
     },
     {
       "id": "sbom",

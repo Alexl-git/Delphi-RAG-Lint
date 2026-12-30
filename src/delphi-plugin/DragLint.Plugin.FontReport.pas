@@ -26,6 +26,10 @@ const
   FONT_REPORT_CAPTION = 'Fonts of the project';
   /// <summary>The caption of the entry for the components under drag-lint > Reports.</summary>
   COMPONENT_REPORT_CAPTION = 'Components of the project';
+  /// <summary>The caption of the entry for what runs before Application.Run under drag-lint > Reports.</summary>
+  PROGRAM_START_CAPTION = 'Program start';
+  /// <summary>The caption of the entry for what runs after Application.Run under drag-lint > Reports.</summary>
+  PROGRAM_END_CAPTION = 'Program end';
   /// <summary>The most characters Windows keeps of a font name.</summary>
   FONT_NAME_MAX = 31;
 
@@ -36,6 +40,8 @@ type
     Project: string;
     /// <summary>True for the page that lists the component classes; the font fields are empty then.</summary>
     Components: Boolean;
+    /// <summary>'start' or 'end' for the page of what the program runs then; '' for the other pages.</summary>
+    ProgramSide: string;
     /// <summary>The font to replace; '' for the page that lists the fonts.</summary>
     FromFont: string;
     /// <summary>The new font.</summary>
@@ -93,6 +99,10 @@ type
     procedure ShowReport;
     /// <summary>Lists the component classes on the forms of the active project in a new tab.</summary>
     procedure ShowComponents;
+    /// <summary>Lists what the active program runs before Application.Run, or after it returns, in a new tab.</summary>
+    /// <param name="pSide">'start' or 'end'.</param>
+    /// <remarks>The page of the other side is written beside it; the two link to each other.</remarks>
+    procedure ShowRunOrder(const pSide: string);
     /// <summary>Asks for the new font, then shows the places in a new tab.</summary>
     /// <param name="pPage">The font-report page the click came from.</param>
     /// <param name="pFont">The font to replace.</param>
@@ -196,6 +206,11 @@ const
   { the first version with both verbs }
   SINCE_VERSION = '2.8';
   SINCE_COMPONENTS = '2.11';
+  SINCE_RUN_ORDER = '2.14';
+  VERB_RUN_ORDER = 'run-order';
+  SIDE_START = 'start';
+  SIDE_END = 'end';
+  PART_DIR = 'part';
   OUT_DIR = 'drag-lint-reports';
   PAGE_EXT = '.html';
   PART_EXT = '.tmp';
@@ -216,6 +231,7 @@ function FontPagePath(const pRequest: TFontPageRequest): string;
 begin
   Result:= TPath.Combine(TPath.Combine(TPath.GetTempPath, OUT_DIR), Format('ide-%s-%.8x',
     [TPath.GetFileNameWithoutExtension(pRequest.Project), THashFNV1a32.GetHashValue(pRequest.Project.ToLower)]));
+  if pRequest.ProgramSide <> '' then Exit(TPath.Combine(Result, 'program-' + pRequest.ProgramSide + PAGE_EXT));
   Result:= TPath.Combine(Result, (if pRequest.Components then 'components' else if pRequest.FromFont = '' then 'fonts' else Format('font-replace-%.8x',
     [THashFNV1a32.GetHashValue(pRequest.FromFont + #10 + pRequest.ToFont + #10 + pRequest.SizeMap)])) + PAGE_EXT);
 end;
@@ -227,11 +243,25 @@ begin
   if pRequest.SizeMap <> '' then Result:= Result + ['--size-map', pRequest.SizeMap];
 end;
 
+{ The page that run-order writes beside the page it was asked for. }
+function OtherSidePage(const pPage, pSide: string): string;
+begin
+  Result:= ChangeFileExt(pPage, '') + '-' + (if pSide = SIDE_START then SIDE_END else SIDE_START) + PAGE_EXT;
+end;
+
+{ Where the engine writes. The two pages of run-order name each other, so they get their names at once, in a folder of their own. }
+function PartOf(const pPage: string; const pRequest: TFontPageRequest): string;
+begin
+  Result:= if pRequest.ProgramSide = '' then pPage + PART_EXT
+    else TPath.Combine(TPath.Combine(TPath.GetDirectoryName(pPage), PART_DIR), TPath.GetFileName(pPage));
+end;
+
 function FontPageCmdLine(const pExe: string; const pRequest: TFontPageRequest; const pOutput: string): string;
 begin
   { no conditional expression here: with array constructors in it dcc64 37.0 ends with F2084 }
   var Args: TArray<string>:= [VERB_REPORT, '--project', pRequest.Project];
   if pRequest.Components then Args[0]:= VERB_COMPONENTS
+  else if pRequest.ProgramSide <> '' then Args:= [VERB_RUN_ORDER, pRequest.ProgramSide, '--project', pRequest.Project]
   else if pRequest.FromFont <> '' then Args:= [VERB_REPLACE] + ReplaceArgs(pRequest);
   Args:= Args + ['--html', '--output', pOutput];
   for var I:= 0 to High(Args) do Args[I]:= QuoteCmdArg(Args[I]);
@@ -285,6 +315,19 @@ begin
   if not Result then IdeShowMessage(MSG_PREFIX + 'drag-lint.exe was not found.');
 end;
 
+function SinceOf(const pRequest: TFontPageRequest): string;
+begin
+  Result:= if pRequest.Components then SINCE_COMPONENTS else if pRequest.ProgramSide <> '' then SINCE_RUN_ORDER else SINCE_VERSION;
+end;
+
+{ The other page of run-order goes first: the page that is shown then has a link that works. False = GetLastError says why. }
+function PageMoved(const pPart, pPage: string; const pRequest: TFontPageRequest): Boolean;
+begin
+  Result:= (pRequest.ProgramSide = '') or MoveFileEx(PChar(OtherSidePage(pPart, pRequest.ProgramSide)), PChar(OtherSidePage(pPage, pRequest.ProgramSide)),
+    MOVEFILE_REPLACE_EXISTING);
+  if Result then Result:= MoveFileEx(PChar(pPart), PChar(pPage), MOVEFILE_REPLACE_EXISTING);
+end;
+
 { The page is written under another name first: a cancelled run must not leave half a page. A plan that cannot be applied ends with
   exit 2 and still has its page, which says why; so the file is asked, not the exit code. }
 procedure TFontPages.Draw(const pVerb, pPage, pTitle: string; const pRequest: TFontPageRequest; pMode: TChartTabMode);
@@ -296,9 +339,9 @@ begin
   var Page: string:= pPage;
   var Title: string:= pTitle;
   var Verb: string:= pVerb;
-  var Part: string:= Page + PART_EXT;
+  var Part: string:= PartOf(Page, Request);
   try
-    TDirectory.CreateDirectory(TPath.GetDirectoryName(Page));
+    TDirectory.CreateDirectory(TPath.GetDirectoryName(Part));
     if not System.SysUtils.DeleteFile(Part) and FileExists(Part) then RaiseLastOSError; { an old one would pass for the new page }
   except
     on E: Exception do  { no right, a file in use: nothing ran }
@@ -311,8 +354,8 @@ begin
     procedure(pExit: Integer; const pOutput: string)
     begin
       if not FileExists(Part) then
-        IdeShowMessage(MSG_PREFIX + GraphFailureMessage(Verb, pExit, pOutput, if Request.Components then SINCE_COMPONENTS else SINCE_VERSION))
-      else if not MoveFileEx(PChar(Part), PChar(Page), MOVEFILE_REPLACE_EXISTING) then
+        IdeShowMessage(MSG_PREFIX + GraphFailureMessage(Verb, pExit, pOutput, SinceOf(Request)))
+      else if not PageMoved(Part, Page, Request) then
         IdeShowMessage(MSG_PREFIX + 'the page could not be written to ' + Page + sLineBreak + SysErrorMessage(GetLastError))
       else
       begin
@@ -379,6 +422,16 @@ begin
   if not ProjectFound(COMPONENT_REPORT_CAPTION, Request) then Exit;
   Request.Components:= True;
   Draw(VERB_COMPONENTS, FontPagePath(Request), 'Components of ' + ExtractFileName(Request.Project), Request, ctmNew);
+end;
+
+procedure TFontPages.ShowRunOrder(const pSide: string);
+var
+  Request: TFontPageRequest;
+begin
+  var Caption: string:= if pSide = SIDE_START then PROGRAM_START_CAPTION else PROGRAM_END_CAPTION;
+  if not ProjectFound(Caption, Request) then Exit;
+  Request.ProgramSide:= pSide;
+  Draw(VERB_RUN_ORDER, FontPagePath(Request), Caption + ' of ' + ExtractFileName(Request.Project), Request, ctmNew);
 end;
 
 procedure TFontPages.ChooseFont(const pPage, pFont: string);

@@ -22077,6 +22077,22 @@
       "about": "Runs the whole rule catalog against a project's indexed code and reports every surviving finding -- the overall project health check"
     },
     {
+      "path": "drag-lint > Reports > Program start",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "run-order",
+      "title": "run-order",
+      "about": "Shows what a program runs before Application.Run and after it returns, in the true order, with links to the source and marks for likely crashes"
+    },
+    {
+      "path": "drag-lint > Reports > Program end",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "run-order",
+      "title": "run-order",
+      "about": "Shows what a program runs before Application.Run and after it returns, in the true order, with links to the source and marks for likely crashes"
+    },
+    {
       "path": "drag-lint > Refactor > Safe Delete Symbol...",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",
