@@ -118,6 +118,8 @@ type
     /// <summary>2.12: True (--new-key-reply; update-orm, gen-dataservice): Save of the _CLIENT units takes the key 0 of a new row and gets the
     /// key from the reply. Not a setting: an updated unit keeps the form by itself.</summary>
     NewKeyReply: Boolean;
+    /// <summary>2.14: True (--list-delete; gen-dataservice): the _SERVER units get List and Delete. Not a setting: a unit that has them keeps them.</summary>
+    ListDelete: Boolean;
     /// <summary>2.9: stored field events in the generated units (--field-events on|off); gen-orm, update-orm, gen-dataservice.
     /// feLeave = not given: no event code is added, and what a unit has stays.</summary>
     FieldEvents: TFieldEventMode;
@@ -206,6 +208,8 @@ uses
   DRagLint.FieldRepo.OrmNames,
   DRagLint.FieldRepo.OrmNewKey,
   DRagLint.FieldRepo.OrmPublicBase,
+  DRagLint.FieldRepo.OrmListService,
+  DRagLint.FieldRepo.OrmStorage,
   DRagLint.FieldRepo.OrmAdopt,
   DRagLint.FieldRepo.OrmPlanJson,
   DRagLint.FieldRepo.OrmRun,
@@ -385,6 +389,11 @@ begin
   try
     CheckOrmFormBase(pSearchDirs + [pServerDir, pClientDir], pForm, pResolver);
     Gen.DomainBinds:= MergeDomainBinds(LoadDomainBinds(pRepo), pDomainBinds);
+    Gen.StorageUnit:= OrmStorageUnit([pServerDir] + pSearchDirs, pResolver, PublicBase);
+    var StorageProblem: string:= OrmOldStorageProblem([pServerDir] + pSearchDirs, Gen.StorageUnit);
+    if (StorageProblem <> '') and (pSkipped <> nil) then
+      pSkipped.Add(StorageProblem);
+    var ListNeeded: Boolean:= False;
     Tables:= if Length(pTables) = 0 then Gen.TableNames else pTables;
     GenerateDIServerObjectStart(DIText);
     GenerateDIClientObjectStart(DITextClient);
@@ -395,8 +404,12 @@ begin
       if RefuseTable(pRepo, T, ORM_PAS_PREFIX + TblName + '_SERVER' + ORM_FILE_EXT, pSkipped) then
         Continue;
       PasText.Clear;
+      var ServerFile: string:= TPath.Combine(pServerDir, ORM_PAS_PREFIX + TblName + '_SERVER' + ORM_FILE_EXT);
+      { 2.14: a unit with List and Delete keeps them }
+      Gen.ListService:= (ofoListDelete in pForm) or TFile.Exists(ServerFile) and OrmHasListService(ReadSourceFileText(ServerFile));
+      ListNeeded:= ListNeeded or Gen.ListService;
       Gen.GenerateNewServerObject(T, PasText);
-      L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_PAS_PREFIX + TblName + '_SERVER' + ORM_FILE_EXT), PasText));
+      L.Add(OrmPlanFile(ServerFile, PasText));
       AddServerRegistration(DIText, DIText2, TblName);
       if PublicBase then
         Continue;
@@ -415,9 +428,9 @@ begin
     end;
     if PublicBase then
     begin
-      PlanPublicUnits(ORM_PUBLIC_SERVICE_UNITS, [pServerDir] + pSearchDirs, pResolver, L, pSkipped);
+      PlanPublicUnits(ORM_PUBLIC_SERVICE_UNITS, [pServerDir] + pSearchDirs, pResolver, L, pSkipped, Gen.StorageUnit);
       { those of the row classes: gen-orm has written them as a rule }
-      PlanPublicUnits(ORM_PUBLIC_OBJECT_UNITS, [pServerDir] + pSearchDirs, pResolver, L, nil);
+      PlanPublicUnits(ORM_PUBLIC_OBJECT_UNITS, [pServerDir] + pSearchDirs, pResolver, L, nil, Gen.StorageUnit);
     end
     else
     begin
@@ -466,10 +479,16 @@ begin
       end;
       L.Add(OrmPlanFile(TPath.Combine(Target, BaseUnit + ORM_FILE_EXT), PasText));
     end;
+    if ListNeeded and (BaseUnitWhere(ORM_LIST_UNIT, ORM_LIST_CLASS, [pServerDir] + pSearchDirs, pResolver) = '') then
+    begin
+      PasText.Clear;
+      Gen.GenerateListUnit(PasText);
+      L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_LIST_UNIT + ORM_FILE_EXT), PasText));
+    end;
     if ofoBinaryServices in pForm then
       PlanFieldHelperUnit([pServerDir] + pSearchDirs, pResolver, L);
     PlanColumnValuesUnit([pServerDir] + pSearchDirs, pResolver, L);
-    PlanNextNumberUnit([pServerDir] + pSearchDirs, pResolver, L);
+    PlanNextNumberUnit([pServerDir] + pSearchDirs, pResolver, L, Gen.StorageUnit);
     Result:= L.ToArray;
   finally
     DIText2Client.Free;
@@ -731,6 +750,8 @@ begin
     Include(pOptions.Form, ofoBeginEnd);
   if pOptions.NewKeyReply then
     Include(pOptions.Form, ofoNewKey);
+  if pOptions.ListDelete then
+    Include(pOptions.Form, ofoListDelete);
   { the units of a new project: there is no older form of region 9 to keep, and the current one stores a time stamp without a value
     as NULL, where the legacy one ends in an error. 2.11: a form the command line names stays (WarnOfLegacySave) }
   if (ofoPublicBase in pOptions.Form) and not pOptions.SaveFormNamed then

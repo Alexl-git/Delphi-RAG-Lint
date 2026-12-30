@@ -17,11 +17,18 @@ const
   ORM_COLUMN_VALUES_UNIT = 'uMicColumnValues';
   /// <summary>2.12: unit (and file stem) of the routines that draw the next number of a sequence or an identity column; planned as the one above.</summary>
   ORM_NEXT_NUMBER_UNIT = 'uMicNextNumber';
+  /// <summary>Unit (and file stem) of the interfaces of the row classes and data services.</summary>
+  ORM_OBJECT_UNIT = 'IuMicObject';
+  /// <summary>Unit (and file stem) of the connection holder. Since 2.14 it declares IThreadStorage, so that a client, which needs IuMicObject only,
+  /// compiles no FireDAC in; up to 2.13 IuMicObject did.</summary>
+  ORM_STORAGE_UNIT = 'uMicThreadStorage';
 
 /// <summary>The text of one public base unit.</summary>
 /// <param name="pUnit">A name of ORM_PUBLIC_OBJECT_UNITS or ORM_PUBLIC_SERVICE_UNITS, ORM_COLUMN_VALUES_UNIT or ORM_NEXT_NUMBER_UNIT.</param>
+/// <param name="pStorageUnit">The unit that declares IThreadStorage: ORM_STORAGE_UNIT, or ORM_OBJECT_UNIT in a project whose IuMicObject is of
+/// 2.13 or older. Two declarations would be two types.</param>
 /// <returns>The lines of the unit; nil for another name.</returns>
-function OrmPublicUnit(const pUnit: string): TArray<string>;
+function OrmPublicUnit(const pUnit, pStorageUnit: string): TArray<string>;
 
 /// <summary>A generated text as 2.10 wrote it: no number is checked for its column, a DECFLOAT is selected and read as it is, a new number
 /// comes from NextID.</summary>
@@ -32,6 +39,7 @@ function OrmTextOf210(const pText: string): string;
 implementation
 
 uses
+  System.SysUtils,
   System.RegularExpressions,
   System.StrUtils;
 
@@ -408,6 +416,29 @@ const
     '',
     'end.'];
 
+  { stands in uMicThreadStorage; an IuMicObject up to 2.13 has it }
+  TEXT_STORAGE_INTERFACE: TArray<string> = [
+    '  /// <summary>The database connection a data service works on, with one transaction to read and one to write.</summary>',
+    '  IThreadStorage = interface',
+    '    [''{9A2D3F64-7B58-4D1E-B0F2-C4E61A5D7B38}'']',
+    '    /// <summary>The connection.</summary>',
+    '    /// <returns>Not nil; the storage or its creator owns it.</returns>',
+    '    function GetDataBase: TFDConnection;',
+    '    /// <summary>The transaction of Load.</summary>',
+    '    /// <returns>Not nil.</returns>',
+    '    function GetTransaction: TFDTransaction;',
+    '    /// <summary>The transaction of Save.</summary>',
+    '    /// <returns>Not nil.</returns>',
+    '    function GetUpdateTransaction: TFDTransaction;',
+    '    /// <summary>The connection.</summary>',
+    '    property DataBase: TFDConnection read GetDataBase;',
+    '    /// <summary>The transaction of Load.</summary>',
+    '    property Transaction: TFDTransaction read GetTransaction;',
+    '    /// <summary>The transaction of Save.</summary>',
+    '    property UpdateTransaction: TFDTransaction read GetUpdateTransaction;',
+    '  end;',
+    ''];
+
   TEXT_MICOBJECT: TArray<string> = [
     'unit IuMicObject;',
     '',
@@ -418,7 +449,6 @@ const
     '',
     'uses',
     '  System.Classes,',
-    '  FireDAC.Comp.Client,',
     '  uMicStreamTypes;',
     '',
     'type',
@@ -448,26 +478,6 @@ const
     '  /// <summary>Any data service; a generated service implements the typed interface below.</summary>',
     '  IDataService = interface',
     '    [''{5B0F7E0A-6C1D-4E8B-A1C7-2F9D4B6E8C13}'']',
-    '  end;',
-    '',
-    '  /// <summary>The database connection a data service works on, with one transaction to read and one to write.</summary>',
-    '  IThreadStorage = interface',
-    '    [''{9A2D3F64-7B58-4D1E-B0F2-C4E61A5D7B38}'']',
-    '    /// <summary>The connection.</summary>',
-    '    /// <returns>Not nil; the storage or its creator owns it.</returns>',
-    '    function GetDataBase: TFDConnection;',
-    '    /// <summary>The transaction of Load.</summary>',
-    '    /// <returns>Not nil.</returns>',
-    '    function GetTransaction: TFDTransaction;',
-    '    /// <summary>The transaction of Save.</summary>',
-    '    /// <returns>Not nil.</returns>',
-    '    function GetUpdateTransaction: TFDTransaction;',
-    '    /// <summary>The connection.</summary>',
-    '    property DataBase: TFDConnection read GetDataBase;',
-    '    /// <summary>The transaction of Load.</summary>',
-    '    property Transaction: TFDTransaction read GetTransaction;',
-    '    /// <summary>The transaction of Save.</summary>',
-    '    property UpdateTransaction: TFDTransaction read GetUpdateTransaction;',
     '  end;',
     '',
     '  /// <summary>Loads and saves the rows of one table.</summary>',
@@ -1453,7 +1463,20 @@ begin
   Result:= TRegEx.Replace(Result, '\bCAST\(([^()]+) AS VARCHAR\(42\)\)', '$1');
 end;
 
-function OrmPublicUnit(const pUnit: string): TArray<string>;
+{ pText with pNew in place of its line pLine }
+function WithLines(const pText: TArray<string>; const pLine: string; const pNew: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  for var Line: string in pText do
+    if Line = pLine then
+      Result:= Result + pNew
+    else
+      Result:= Result + [Line];
+end;
+
+function OrmPublicUnit(const pUnit, pStorageUnit: string): TArray<string>;
+const
+  USED = '  IuMicObject;';
 begin
   case IndexText(pUnit, ['uMicStreamTypes', 'uMicBinaryStream', 'IuMicObject', 'uMicObjectBase', 'CommonExceptions', 'uMicFieldHelpers', 'iLoggingServiceP', 'uMicThreadStorage',
     ORM_COLUMN_VALUES_UNIT, ORM_NEXT_NUMBER_UNIT]) of
@@ -1470,6 +1493,15 @@ begin
   else
     Result:= nil;
   end;
+  if not SameText(pStorageUnit, ORM_STORAGE_UNIT) then
+    Exit;
+  if SameText(pUnit, ORM_NEXT_NUMBER_UNIT) then
+    Result:= WithLines(Result, USED, ['  ' + ORM_STORAGE_UNIT + ';']);
+  if not SameText(pUnit, ORM_STORAGE_UNIT) then
+    Exit;
+  Result:= WithLines(Result, USED, nil);
+  Result:= WithLines(Result, '  FireDAC.Comp.Client,', ['  FireDAC.Comp.Client;']);
+  Result:= WithLines(Result, 'type', ['type'] + TEXT_STORAGE_INTERFACE);
 end;
 
 end.

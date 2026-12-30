@@ -1,0 +1,49 @@
+program Octets;
+
+{ a VARCHAR .. CHARACTER SET OCTETS whose type was set to TBytes by hand: every byte comes back
+  Octets.exe <fbclient.dll> <database file> <rows.sql> }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, uMicStreamTypes, uMicThreadStorage, iRAW, uRAW, uRAW_SERVER;
+
+begin
+  try
+    var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+    Link.VendorLib:= ParamStr(1);
+    var Connection: TFDConnection:= TFDConnection.Create(nil);
+    Connection.LoginPrompt:= False;
+    Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+      'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=Create';
+    Connection.Open;
+    for var Statement: string in TFile.ReadAllText(ParamStr(3)).Split([';']) do
+      if Statement.Trim <> '' then
+        Connection.ExecSQL(Statement);
+    var Storage: IThreadStorage:= TMicThreadStorage.Create(Connection);
+    var Log: TLastErrorLog:= TLastErrorLog.Create;
+    var LogRef: IABZLoggingSys:= Log;
+    var Service: IDataService<ImcRAW>:= TDataService_RAW_SERVER.Create(Storage, LogRef);
+    var Row: ImcRAW:= TmcRAW.Create(nil);
+    Row.CODE:= 'a';
+    var Bytes: TBytes:= [0, 1, 127, 128, 129, 141, 160, 200, 254, 255, 0];
+    Row.DATA:= Bytes;
+    if not Service.Save(Row) then
+      raise Exception.Create('save: ' + Log.TakeLastError);
+    var Again: ImcRAW:= TmcRAW.Create(nil);
+    Again.CODE:= 'a';
+    if not Service.Load(Again) then
+      raise Exception.Create('load: ' + Log.TakeLastError);
+    if (Length(Again.DATA) <> Length(Bytes)) or not CompareMem(@Again.DATA[0], @Bytes[0], Length(Bytes)) then
+      raise Exception.Create('other bytes');
+    Writeln('ALL OK');
+  except
+    on E: Exception do
+    begin
+      Writeln('NOT OK ', E.Message);
+      ExitCode:= 1;
+    end;
+  end;
+end.

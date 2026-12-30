@@ -187,6 +187,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.FieldRepo.OrmFile,
   System.IOUtils,
   System.Hash,
   System.DateUtils,
@@ -254,7 +255,11 @@ begin
   N := 0;
   for C in pChanges do
     if C.Kind <> ockUnchanged then
+    begin
+      { before the record of the run exists }
+      CheckOrmFileName(C.FileName);
       Inc(N);
+    end;
   if (pRunDir = '') or (N = 0) then
     Exit(ApplyOrmChanges(pChanges, pBackup));
   pRun.Id := NewRunId(pRunDir, pVerb);
