@@ -66,6 +66,7 @@ const
   BdeNames: array[0..3] of string = ('--dataset', 'memOrders', '--names', 'ID,QTY,OLDCOL,USEDCOL,PRICE');
   BdeDelNames: array[0..3] of string = ('--dataset', 'memOrders', '--names', 'ID,QTY,NOTE,USEDCOL');
   InsPrice = 'insert uAllKinds\.dfm memOrdersPRICE:  -> TBCDField[^\n]*\n';
+  InsPriceFd = 'insert uAllKinds\.dfm memOrdersPRICE:  -> TCurrencyField[^\n]*\n'; // the class in a FireDAC dataset (2.14)
   EvQty = 'insert uAllKinds\.dfm memOrdersQTY OnGetText:  -> memOrdersQTYGetText\n';
   DelCol = 'delete uAllKinds\.dfm TreeNOTE: TcxDBTreeListColumn; DataBinding\.FieldName = ''NOTE'' -> \n';
   DelOld = 'delete uAllKinds\.dfm memOrdersOLDCOL: [^\n]*\n';
@@ -268,8 +269,8 @@ begin
   Rs:= Wd(Cat(NamesAll, ['--select', FSel]), Ndfm, FY);
   Nd:= Text(Ndfm);
   Np:= Text(TPath.Combine(Nf, 'uAllKinds.pas'));
-  Ck('E4c field and event written', (Rs.Code = 0) and Rx(Nd, '(?s)object memOrdersPRICE: TBCDField\r\n[^\r\n]*FieldName = ''PRICE''\r\n.*OnGetText = memOrdersPRICEGetText\r\n') and
-    Rx(Np, 'memOrdersPRICE: TBCDField;\r\n(    [^\r\n]*\r\n)*    procedure memOrdersPRICEGetText\('), Rs.Out + LF + Nd + LF + Np);
+  Ck('E4c field and event written', (Rs.Code = 0) and Rx(Nd, '(?s)object memOrdersPRICE: TCurrencyField\r\n[^\r\n]*FieldName = ''PRICE''\r\n.*OnGetText = memOrdersPRICEGetText\r\n') and
+    Rx(Np, 'memOrdersPRICE: TCurrencyField;\r\n(    [^\r\n]*\r\n)*    procedure memOrdersPRICEGetText\('), Rs.Out + LF + Nd + LF + Np);
   After:= BuildForm(Nf);
   Ck('E4d the form loads, the new field has its handler', Rx(After, 'LOADED') and Rx(After, '(?m)^price=TRUE\|P'), After);
   // a name the unit already has
@@ -390,7 +391,7 @@ begin
     Ck('B2d BDE ' + Pol + ': --apply writes none of them', (Ra.Code = 0) and not Text(Bd).Contains('memOrdersPRICE') and not Text(Bd).Contains('OnGetText') and Text(Bd).Contains('object TreeNOTE'), Ra.Out);
   end;
   R:= Wd(BdeNames, NewBdeForms('fdreadonly', 'readonly', 'TFDMemTable'), FY);
-  Ck('B3 positive control: readonly leaves a FireDAC dataset alone', (R.Code = 0) and Rx(R.Out, InsPrice + '\[') and not Rx(R.Out, NotBde), R.Out);
+  Ck('B3 positive control: readonly leaves a FireDAC dataset alone', (R.Code = 0) and Rx(R.Out, InsPriceFd + '\[') and not Rx(R.Out, NotBde), R.Out);
   // R-155-BDE (owner 2026-11-26): readonly / none also refuse DELETING a persistent field (OLDCOL: no grid item); full (and no setting) still plans it
   for var Case_: Integer:= 0 to 2 do
   begin
@@ -486,7 +487,7 @@ begin
   Ck('B10a TMyQuery2 = class(TMyQuery) = class(TQuery), policy none: the insert is BLOCKED', (R.Code = 0) and Rx(R.Out, InsPrice + '  BLOCKED: ' + NoneMsg), R.Out);
   Ck('B10b the plan says the index was asked', Rx(R.Out, '(?m)^bde policy none for uAllKinds\.dfm: .*BDE classes: by name and \d+ descendant\(s\) from b10q\.sqlite'), R.Out);
   R:= Wd(BdeNames, NewIndexed('b10m', 'TMyMem', True), FY);
-  Ck('B10c control: TMyMem = class(TFDMemTable) in the same index is left alone', (R.Code = 0) and Rx(R.Out, InsPrice + '\[') and not Rx(R.Out, NotBde), R.Out);
+  Ck('B10c control: TMyMem = class(TFDMemTable) in the same index is left alone', (R.Code = 0) and Rx(R.Out, InsPriceFd + '\[') and not Rx(R.Out, NotBde), R.Out);
   R:= Wd(BdeNames, NewIndexed('b10n', 'TMyQuery2', False), FY);
   Ck('B10d no index: the descendant is NOT known, and the plan says the classes are by name only', (R.Code = 0) and not Rx(R.Out, NotBde) and
     Rx(R.Out, '(?m)^bde policy none for uAllKinds\.dfm: .*BDE classes: by name only \(no project index'), R.Out);

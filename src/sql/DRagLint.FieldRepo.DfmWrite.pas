@@ -819,6 +819,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure InsertChild(pParent: Integer; const pBlock, pSiblings: TArray<string>);
+    /// <summary>Records: another class for an object (its header line).</summary>
+    /// <param name="pObject">Index in Objects.</param>
+    /// <param name="pClass">The new class name.</param>
+    /// <exception cref="EDfmWriteError">The header line does not state a class.</exception>
+    procedure SetObjectClass(pObject: Integer; const pClass: string);
     /// <summary>Records: remove an object with everything in it.</summary>
     /// <param name="pObject">Index in Objects.</param>
     /// <exception cref="EDfmWriteError">Its first or last line holds other text.</exception>
@@ -1422,6 +1427,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddField(const pClass, pName, pFieldClass: string; const pAfter: TArray<string>);
+    /// <summary>Records: another class for a declared component.</summary>
+    /// <param name="pClass">The form class.</param>
+    /// <param name="pName">Component name.</param>
+    /// <param name="pOldClass">The class its declaration has to have.</param>
+    /// <param name="pNewClass">The new class.</param>
+    /// <exception cref="EDfmWriteError">It is not declared, declared with another class (a unit name before it counts), or shares its
+    /// type with another component.</exception>
+    procedure SetFieldClass(const pClass, pName, pOldClass, pNewClass: string);
     /// <summary>Records: remove a component's declaration.</summary>
     /// <param name="pClass">The form class.</param>
     /// <param name="pName">Component name; nothing happens when it is not declared.</param>
@@ -2572,6 +2585,20 @@ begin
   Edit(ChildInsertPosition(pParent, pSiblings), 0, VText);
 end;
 
+procedure TDfmDocument.SetObjectClass(pObject: Integer; const pClass: string);
+var
+  VHeader, VOld: string;
+  VAt: Integer;
+begin
+  VOld := FObjects[pObject].ObjClass;
+  VHeader := Slice(FObjects[pObject].Start, FObjects[pObject].HeaderEnd);
+  VAt := VHeader.LastIndexOf(VOld);
+  if (VOld = '') or (VAt < 0) then
+    Fail(FObjects[pObject].Name + ' has no class in its header');
+  { counted from the end: the name before the class may have more bytes than characters }
+  Edit(FObjects[pObject].HeaderEnd - (Length(VHeader) - VAt), Length(VOld), pClass);
+end;
+
 procedure TDfmDocument.RemoveObject(pObject: Integer);
 var
   VStart: Integer;
@@ -3350,6 +3377,26 @@ begin
   CheckLineOfItsOwn(VStart, VFinish, pName);
   Edit(LineEnd(VFinish), 0, VIndent + pName + ': ' + pFieldClass + ';' + EolAt(VFinish));
 end;
+
+procedure TDfmUnitDocument.SetFieldClass(const pClass, pName, pOldClass, pNewClass: string);
+var
+  VDecls: TArray<TDfmwDecl>;
+  VIdx, VAt: Integer;
+  VText: string;
+begin
+  VDecls := Declarations(pClass);
+  VIdx := IndexOfDecl(VDecls, pName);
+  if VIdx < 0 then
+    Fail(pName + ' is not declared in ' + pClass);
+  if VDecls[VIdx].Grouped then
+    Fail('the declaration of ' + pName + ' shares its type with other fields');
+  if not SameText(VDecls[VIdx].DeclClass, pOldClass) then
+    Fail('the declaration of ' + pName + ' says ' + VDecls[VIdx].DeclClass + ', the DFM ' + pOldClass);
+  VText := Slice(VDecls[VIdx].Start, VDecls[VIdx].Finish);
+  VAt := VText.LastIndexOf(VDecls[VIdx].DeclClass);
+  Edit(VDecls[VIdx].Finish - (Length(VText) - VAt), Length(VDecls[VIdx].DeclClass), pNewClass);
+end;
+
 procedure TDfmUnitDocument.RemoveField(const pClass, pName: string);
 var
   VDecls: TArray<TDfmwDecl>;
