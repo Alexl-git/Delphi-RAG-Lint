@@ -36,6 +36,7 @@ boolean-comparison-true	0	any
 boolean-expression-complexity	0	any
 boolean-flag-parameter	0	any
 boolean-result-returned-directly	0	any
+buffer-length-in-bytes	20	silent
 calc-field-read-before-calculated	0	any
 case-magic-numbers	0	any
 case-same-branches	0	any
@@ -46,6 +47,7 @@ catch-all-not-handled	0	any
 char-count-as-bytes	20	silent
 char-range-almost-complete	0	any
 char-to-pchar	0	any
+character-of-empty-string	0	any
 checks-disabled-directive	0	any
 circular-uses	0	any
 class-passed-as-interface	0	any
@@ -204,6 +206,8 @@ dfm-colour-pair-mixed	0	any
 dfm-colour-ignored-by-style	0	any
 dfm-skin-differs	0	any
 colour-fixed-in-code	0	any
+index-check-admits-count	0	any
+move-one-element-too-many	0	any
 paint-colour-half-pair	0	any
 paint-colour-not-styled	0	any
 dfm-mixed-fonts	0	any
@@ -837,6 +841,7 @@ unsafe-shellexecute	0	any
 unsafe-string-api	24	text	Use System.AnsiStrings or TStringHelper equivalents	Use a string variable, or StrLCopy / StrLCat with the size of the buffer
 unsafe-typecast-without-is	0	any
 unsigned-compare-always-true	0	any
+unsigned-loop-wraps-at-zero	0	any
 unused-enum-value	0	any
 unused-global	0	any
 unused-guard-interface	0	any
