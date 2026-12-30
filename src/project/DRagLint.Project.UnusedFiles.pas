@@ -1,6 +1,6 @@
 unit DRagLint.Project.UnusedFiles;
 
-/// <summary>2.14: the .pas files of a folder tree that no program, library or package compiles, each with the reason. Behind
+/// <summary>2.13: the .pas files of a folder tree that no program, library or package compiles, each with the reason. Behind
 /// `drag-lint reconcile-project --unused-files`.</summary>
 /// <remarks>Read only: project files and sources are read, nothing is written. A .dproj and a .dpr / .dpk without one count as a
 /// project. All conditional branches are read, so a unit that only one configuration compiles is used. What a project names

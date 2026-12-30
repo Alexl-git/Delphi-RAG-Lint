@@ -1,6 +1,6 @@
 unit DRagLint.CLI.UnusedFiles;
 
-{ 2.14 -- `drag-lint reconcile-project <folder|project> --unused-files`: the .pas files that no project of a folder compiles. }
+{ 2.13 -- `drag-lint reconcile-project <folder|project> --unused-files`: the .pas files that no project of a folder compiles. }
 
 interface
 

@@ -4,7 +4,7 @@
   "group": "uses-dependencies",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "2.14.0",
+  "since": "2.13.0",
   "summary": "Lists the .pas files of a folder that no program, library or package compiles, each with the reason",
   "intro": "Read this when an old source folder is full of files and nobody knows which ones are still needed. The report names every .pas file that no project of the folder compiles and says why; files that only an include directive takes in, files of other projects and unclear ones stand apart. It never deletes or changes a file.",
   "help": {

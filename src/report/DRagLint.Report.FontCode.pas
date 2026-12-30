@@ -8,7 +8,7 @@ unit DRagLint.Report.FontCode;
   file itself or in one unit the file uses, and no variable, parameter or field of the file has its name; anything else is
   reported as not known. Comments and strings are no code; both branches of a conditional directive are.
 
-  2.14, lane FLOW314: the same for sizes. Font.Size and Font.Height are known when they are numbers, whole-number constants, or
+  2.13, lane FLOW314: the same for sizes. Font.Size and Font.Height are known when they are numbers, whole-number constants, or
   + - * div mod and parentheses over them. }
 
 interface

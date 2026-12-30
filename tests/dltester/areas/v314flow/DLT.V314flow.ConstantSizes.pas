@@ -1,6 +1,6 @@
 unit DLT.V314flow.ConstantSizes;
 
-/// <summary>2.14 FLOW314. font-too-small-to-read follows a font size in code that is a constant or a sum of constants, also from
+/// <summary>2.13 FLOW314. font-too-small-to-read follows a font size in code that is a constant or a sum of constants, also from
 /// a unit that sets no font itself, and a form whose own font code sets is no longer judged by its form file.</summary>
 /// <remarks>RED on the base: the rows Hit.. in code and the two forms. Silent: a variable, member or property of that name, two
 /// units that disagree, a constant that code changes, a size with a variable in it. Category v314flow.</remarks>

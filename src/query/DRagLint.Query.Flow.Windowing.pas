@@ -1,6 +1,6 @@
 unit DRagLint.Query.Flow.Windowing;
 
-{ 2.14 -- what the window side of the library runs in the project: painting, and the handler that sees every message.
+{ 2.13 -- what the window side of the library runs in the project: painting, and the handler that sees every message.
 
   Painting: Invalidate asks for a WM_PAINT that comes after the current messages; Repaint and Refresh paint before they
   return; Update paints only what is waiting. In FireMonkey Repaint only asks. The project code that runs is a method for

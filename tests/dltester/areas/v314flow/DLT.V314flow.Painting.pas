@@ -1,6 +1,6 @@
 unit DLT.V314flow.Painting;
 
-/// <summary>2.14 FLOW314. `drag-lint flow` follows Invalidate, Repaint, Refresh and Update to the Paint and the OnPaint
+/// <summary>2.13 FLOW314. `drag-lint flow` follows Invalidate, Repaint, Refresh and Update to the Paint and the OnPaint
 /// handler of that control, and posted or fetched messages to Application.OnMessage and TApplicationEvents.OnMessage. A
 /// control that is only known at run time gives a line that says so.</summary>
 /// <remarks>RED on the base: every row but the keep_ ones. Every firing case has a silent one beside it: a paint box without

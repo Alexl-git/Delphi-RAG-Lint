@@ -1,6 +1,6 @@
 # Files that no project uses
 
-Since 2.14. Lists the `.pas` files of a folder that no program, library or package compiles, and says why each one counts as unused.
+Since 2.13. Lists the `.pas` files of a folder that no program, library or package compiles, and says why each one counts as unused.
 Nothing is deleted or changed.
 
 ```text

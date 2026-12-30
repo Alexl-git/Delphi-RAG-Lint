@@ -48,7 +48,7 @@ then says so. ClearType changes the edges of letters, not their height.
 **Silent:** a copyright line, a version, a legal note; a sign font such as Wingdings, and a caption without a letter; a hidden control; a control whose font code sets (the statement in the
 code is looked at instead); a caption in capitals that are as high as those of Tahoma 8; a canvas; a font that is neither here nor in the table.
 
-**Constants in code (since 2.14).** `Label1.Font.Size := SMALL_SIZE` counts like a number, and so do `BASE_SIZE - 2` and `-(PIXEL_SIZE)`. The constant can stand in the unit
+**Constants in code (since 2.13).** `Label1.Font.Size := SMALL_SIZE` counts like a number, and so do `BASE_SIZE - 2` and `-(PIXEL_SIZE)`. The constant can stand in the unit
 itself or in one that it uses, and may be built from other constants. The message says where the value comes from: `The size is BASE_SIZE - 2, with BASE_SIZE = 9 (uSizes.pas, line 10)`.
 A name that is also a variable, a parameter, a field or a property of the unit, that is assigned to, or that two used units declare with different values is not known, and the rule stays silent.
 A form that sets its own `Font.Size` in code is not judged by its form file, because the file no longer says which size its controls get.
@@ -112,7 +112,7 @@ Reading them found a mistake that is repaired: a form saved at 120 dpi was conve
 They are off because the findings are right but not always worth a change, such as a log window in Courier New 8. No code of these sources gives a control of a form
 file a size below the limit; the check of code is proved by tests only.
 
-**Sizes from constants (2.14).** They are rare. GExperts, JVCL, JCL, Orpheus, Essentials, the sources of RAD Studio and those of DevExpress have 24 different statements that take a font
+**Sizes from constants (2.13).** They are rare. GExperts, JVCL, JCL, Orpheus, Essentials, the sources of RAD Studio and those of DevExpress have 24 different statements that take a font
 size from a constant. 20 were read and all values are right. None is too small, so the rule found nothing new in these sources; that it finds
 them is proved by tests. In JVCL 135 of 318 sizes in code are only known at run time.
 

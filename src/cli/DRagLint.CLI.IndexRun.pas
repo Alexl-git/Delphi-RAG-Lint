@@ -6377,7 +6377,7 @@ var
   Own         : TOwnRoots                                 ;
   LibAdded    : TArray<string>                            ;
 begin
-  if AArgs.UnusedFiles then Exit(DoUnusedFiles(AArgs)); { 2.14: a report of its own, about a folder }
+  if AArgs.UnusedFiles then Exit(DoUnusedFiles(AArgs)); { 2.13: a report of its own, about a folder }
   // Accept either positional arg (AArgs.Path) or explicit --project.
   ProjectFile:= AArgs.Path;
   if (ProjectFile = '') and (AArgs.ProjectPath <> '') then ProjectFile:= AArgs.ProjectPath;
