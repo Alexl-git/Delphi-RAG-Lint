@@ -419,6 +419,8 @@ begin
     var LIsInherited: Boolean:= SameText(LCallee.Name, ARoutine.Name) and (LCall.Receiver = '') and (LCallee.ParentId <> ARoutine.ParentId);
     var LEffect: TRoutineEffect:= if LIsInherited then OfBody(LCallee) else OfRoutine(LCallee.Id);
     if LEffect.Changes <> eaYes then Continue;
+    { does this routine as a whole only fill its cache? The test sees no body behind a virtual or interface method }
+    if not LEffect.OnlyCache and not IsDispatched(LCallee) then LEffect.OnlyCache:= Assigned(FCache) and FCache(ARoutine);
     var LOrdinal: Integer;
     var LPlaces: TEffectPlaces:= PlacesAtCaller(ARoutine, LEffect, LCall.Receiver, LOrdinal);
     if LPlaces = [] then Continue;
