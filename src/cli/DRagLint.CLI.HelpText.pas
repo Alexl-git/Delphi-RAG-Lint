@@ -374,7 +374,7 @@ begin
   Writeln('                               rewrite is the fix-it half and lives on `lint <file> --fix --fix-rule raise-bare-exception [--apply]`.');
   Writeln('       further options:');
   Writeln('       --format json   the same as --json.');
-  Writeln('  drag-lint serve              --db <file.sqlite> [--json]   (MCP stdio server; --db repeatable, every one is opened; none = project + every library section)');
+  Writeln('  drag-lint serve              --db <file.sqlite> [--json]   (MCP stdio server; --db repeatable, every one is opened; none = project + every library section; the tools only read, except rename_symbol (changes source unless dry_run), reindex (writes the index) and run_compile_check (starts a compiler))');
   Writeln('       further options:');
   Writeln('       --force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.');
   Writeln('       --size-guard-mb <N>   the size in MB from which that warning comes.');
@@ -2007,7 +2007,7 @@ begin
   end;
   if pVerb = 'serve' then
   begin
-    Writeln('  drag-lint serve              --db <file.sqlite> [--json]   (MCP stdio server; --db repeatable, every one is opened; none = project + every library section)');
+    Writeln('  drag-lint serve              --db <file.sqlite> [--json]   (MCP stdio server; --db repeatable, every one is opened; none = project + every library section; the tools only read, except rename_symbol (changes source unless dry_run), reindex (writes the index) and run_compile_check (starts a compiler))');
     Writeln('       further options:');
     Writeln('       --force32   check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit.');
     Writeln('       --size-guard-mb <N>   the size in MB from which that warning comes.');

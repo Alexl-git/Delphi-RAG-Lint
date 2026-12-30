@@ -61,6 +61,7 @@ type
     FPath: string;
     FLine: Integer;
     FOwnerId: Int64;
+    FIsMainBlock: Boolean;
   public
     /// <summary>The calls written in the routine, in source order.</summary>
     Calls: TArray<TPathCall>;  // dl:ok public-field@f2ed -- REVIEWED 2026-12-24 a row that TCallPaths fills
@@ -79,6 +80,8 @@ type
     property Path: string read FPath;
     property Line: Integer read FLine;
     property OwnerId: Int64 read FOwnerId;
+    /// <summary>True for the main block of a program or library; Id is then the symbol of the program.</summary>
+    property IsMainBlock: Boolean read FIsMainBlock write FIsMainBlock;
   end;
 
   /// <summary>Answers whether a call is one a rule looks for.</summary>
@@ -102,7 +105,7 @@ type
     FHasLightFiles: TPathAnswer;
     procedure LoadRoutines;
     procedure LoadImplementations;
-    procedure LoadCalls;
+    procedure LoadCalls(const AFrom, AWhere: string);
     procedure AddLightLocks;
     function HasUnknownName(ARoutine: TPathRoutine): Boolean;
     procedure CollectBodies(const ANode: TTSNode; AMap: TDictionary<Integer, TTSNode>);
@@ -111,6 +114,9 @@ type
     /// <param name="ACtx">The project; Store must be a SQLite index.</param>
     constructor Create(const ACtx: TV151ProjectCtx);
     destructor Destroy; override;
+    /// <summary>Takes the main blocks of programs and libraries in as routines without a name of their own.</summary>
+    /// <remarks>Not done by itself: a rule about routines must not see them. A second call changes nothing.</remarks>
+    procedure AddMainBlocks;
     /// <summary>The routine with that symbol id.</summary>
     /// <param name="AId">Symbol id; 0 is allowed.</param>
     /// <param name="ARoutine">The routine; owned by this object.</param>
@@ -172,6 +178,13 @@ function PathNameIs(const AName: string; const AKeys: array of string): Boolean;
 /// <returns>nil for a call without an argument list.</returns>
 function PathArgsOf(const AIdent: TTSNode): TArray<TTSNode>;
 
+/// <summary>The condition for the references that stand in a routine itself, for a query with the table refs as r.</summary>
+/// <param name="AId">Symbol id of the routine; of the program for its main block.</param>
+/// <param name="AIsMainBlock">True for a main block: the index names no routine around its references.</param>
+/// <returns>SQL without WHERE. For a main block also those between the routines of the file.</returns>
+/// <remarks>Pure; thread-safe.</remarks>
+function PathRefsSql(AId: Int64; AIsMainBlock: Boolean): string;
+
 /// <summary>Opens a read-only query over the index.</summary>
 /// <param name="ACtx">The project; Store must be a SQLite index.</param>
 /// <param name="ASql">One SELECT.</param>
@@ -206,16 +219,25 @@ const
     'SELECT d.base_symbol_id, d.impl_symbol_id, d.confidence FROM dispatch_edges d JOIN symbols b ON b.id = d.base_symbol_id ' +
     'JOIN symbols i ON i.id = d.impl_symbol_id WHERE COALESCE(b.impl_start_line, 0) = 0 AND i.impl_start_line > 0';
   SQL_CALLS =
-    'SELECT r.enclosing_symbol_id, r.start_line, r.start_col, r.name_text, COALESCE(r.receiver_text, ''''), ' +
+    'SELECT %2:s, r.start_line, r.start_col, r.name_text, COALESCE(r.receiver_text, ''''), ' +
     'COALESCE(ce.target_symbol_id, 0), COALESCE(s.qualified_name, r.external_target, ''''), ' +
     'r.kind <> ''call'' AND COALESCE(r.symbol_id <> ce.target_symbol_id, 0) FROM refs r ' +
     'LEFT JOIN call_edges ce ON ce.ref_id = r.id AND ce.confidence = ''certain'' AND %0:s ' +
     'LEFT JOIN symbols s ON s.id = ce.target_symbol_id ' +
     'WHERE (%1:s OR r.kind = ''member-access'' AND lower(r.name_text) = ''locklist'' ' +   { L := X.LockList; has no call row; an index without the resolver of 2.8 has no mark either }
     'AND NOT EXISTS (SELECT 1 FROM refs c WHERE c.file_id = r.file_id AND c.start_line = r.start_line AND c.start_col = r.start_col AND c.kind = ''call'')) ' +
-    'AND r.enclosing_symbol_id IS NOT NULL ' +
-    'ORDER BY r.enclosing_symbol_id, r.start_line, r.start_col';
+    'AND %3:s ' +
+    'ORDER BY 1, r.start_line, r.start_col';
+  CALLS_FROM_ROUTINE = 'r.enclosing_symbol_id';
+  CALLS_IN_ROUTINES = 'r.enclosing_symbol_id IS NOT NULL';
+  { code of a file outside its routines has no symbol around it }
+  CALLS_FROM_PROGRAM = '(SELECT p.id FROM symbols p WHERE p.file_id = r.file_id AND p.kind = ''program'')';
+  CALLS_IN_PROGRAMS = 'r.enclosing_symbol_id IS NULL AND r.file_id IN (SELECT p.file_id FROM symbols p WHERE p.kind = ''program'')';
+  SQL_PROGRAMS = 'SELECT s.id, s.qualified_name, f.path, s.start_line, s.end_line FROM symbols s ' +
+    'JOIN files f ON f.id = s.file_id WHERE s.kind = ''program''';
   CERTAIN = 'certain';
+  PROGRAM_NODES: array[0..1] of string = ('program', 'library');
+  N_BLOCK = 'block';
 
 function PathNameIs(const AName: string; const AKeys: array of string): Boolean;
 begin
@@ -237,6 +259,12 @@ begin
   end;
   if (not LUp.IsNull) and (LUp.NodeType = V210_CALL) and V210Same(LUp.ChildByField(V210_F_ENTITY), LNode) then
     Result:= V210Args(LUp);
+end;
+
+function PathRefsSql(AId: Int64; AIsMainBlock: Boolean): string;
+begin
+  Result:= Format(if AIsMainBlock then 'r.enclosing_symbol_id IS NULL AND r.file_id = (SELECT file_id FROM symbols WHERE id = %d)'
+    else 'r.enclosing_symbol_id = %d', [AId]);
 end;
 
 procedure PathQuery(const ACtx: TV151ProjectCtx; const ASql: string; const ARow: TProc<TArray<string>>);
@@ -302,7 +330,7 @@ begin
   FCallers:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   LoadRoutines;
   LoadImplementations;
-  LoadCalls;
+  LoadCalls(CALLS_FROM_ROUTINE, CALLS_IN_ROUTINES);
   AddLightLocks;
 end;
 
@@ -336,6 +364,42 @@ begin
   end;
 end;
 
+{ The main block: the last block that hangs under the program itself. A null node for a program without one. }
+function MainBlockOf(const APath: string): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  var LParsed: TParsedFile:= TAstParseCache.Get(APath);
+  if LParsed.Tree = nil then Exit;
+  var LProgram: TTSNode:= LParsed.Tree.RootNode;
+  for var I: Integer:= 0 to Integer(LProgram.NamedChildCount) - 1 do
+    if MatchStr(LProgram.NamedChild(I).NodeType, PROGRAM_NODES) then
+    begin
+      LProgram:= LProgram.NamedChild(I);
+      Break;
+    end;
+  if not MatchStr(LProgram.NodeType, PROGRAM_NODES) then Exit;
+  for var I: Integer:= 0 to Integer(LProgram.NamedChildCount) - 1 do
+    if LProgram.NamedChild(I).NodeType = N_BLOCK then Result:= LProgram.NamedChild(I);
+end;
+
+procedure TCallPaths.AddMainBlocks;
+begin
+  PathQuery(FCtx, SQL_PROGRAMS,
+    procedure(ARow: TArray<string>)
+    begin
+      var LId: Int64:= StrToInt64(ARow[0]);
+      if FRoutines.ContainsKey(LId) then Exit;
+      var LBlock: TTSNode:= MainBlockOf(ARow[2]);
+      { a program that ends on another line changed since it was indexed: with its first line Body gives no block }
+      var LIsThere: Boolean:= (not LBlock.IsNull) and (Integer(LBlock.Parent.EndPoint.Row) + 1 = StrToInt(ARow[4]));
+      var LMain: TPathRoutine:= TPathRoutine.Create(LId, ARow[1], ARow[2],
+        if LIsThere then Integer(LBlock.StartPoint.Row) + 1 else StrToInt(ARow[3]), 0);
+      LMain.IsMainBlock:= True;
+      FRoutines.Add(LId, LMain);
+    end);
+  LoadCalls(CALLS_FROM_PROGRAM, CALLS_IN_PROGRAMS);
+end;
+
 procedure TCallPaths.LoadImplementations;
 begin
   PathQuery(FCtx, SQL_IMPLEMENTATIONS,
@@ -350,7 +414,8 @@ begin
     end);
 end;
 
-procedure TCallPaths.LoadCalls;
+{ AFrom: the SQL value of the routine a call stands in; AWhere: which references. }
+procedure TCallPaths.LoadCalls(const AFrom, AWhere: string);
 var
   LRoutine: TPathRoutine;
   LBatch: TList<TPathCall>;
@@ -359,7 +424,7 @@ begin
   LBatch:= TList<TPathCall>.Create;
   try
     PathQuery(FCtx, Format(SQL_CALLS, [CallsOnlyEdgeSql('ce', (FCtx.Store as TSQLiteSymbolStore).HasCallEdgeKind),
-      CallSiteSql('r', (FCtx.Store as TSQLiteSymbolStore).HasCallEdgeKind)]),
+      CallSiteSql('r', (FCtx.Store as TSQLiteSymbolStore).HasCallEdgeKind), AFrom, AWhere]),
       procedure(ARow: TArray<string>)
       var
         LCall: TPathCall;
@@ -502,6 +567,12 @@ var
   LMap: TDictionary<Integer, TTSNode>;
 begin
   Result:= Default(TTSNode);
+  if ARoutine.IsMainBlock then
+  begin
+    var LBlock: TTSNode:= MainBlockOf(ARoutine.Path);
+    if (not LBlock.IsNull) and (Integer(LBlock.StartPoint.Row) + 1 = ARoutine.Line) then Result:= LBlock;
+    Exit;
+  end;
   if not FBodies.TryGetValue(LowerCase(ARoutine.Path), LMap) then
   begin
     LMap:= TDictionary<Integer, TTSNode>.Create;

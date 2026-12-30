@@ -23,7 +23,7 @@ it; a missing `from` or `to` is a JSON-RPC invalid-params error. A bare name tha
 several routines (overloads, homonyms) seeds the walk from every one of them.
 
 ## What it needs
-An index. It opens the index read-only like every other MCP tool; see Register-MCP-Server
+An index. It opens the index read-only like every MCP tool that answers a question; see Register-MCP-Server
 for wiring a client.
 
 ## Example

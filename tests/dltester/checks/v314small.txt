@@ -1,0 +1,53 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV314smallCallersTest.WithIndex
+	.Loop
+	.Text
+@TDLTV314smallCallersTest.WithoutIndex
+	.Loop
+	.Text
+TDLTV314smallFrozenEngineTest.BatterySearchesThere
+TDLTV314smallFrozenEngineTest.KeepQuietWhenThere
+TDLTV314smallFrozenEngineTest.MissingIsSaid
+TDLTV314smallFrozenEngineTest.PlaceIsNoTempFolder
+@TDLTV314smallMainBlockTest.V314smallMainCheck
+	.keep_class
+	.keep_index
+	.keep_known
+	.keep_outside
+	.keep_path_without
+	.keep_qualified
+	.keep_typed
+	.keep_unit
+	.keep_unit_name
+	.late_count
+	.main_any_case
+	.main_call
+	.main_changed
+	.main_condition
+	.main_create
+	.main_dead
+	.main_form
+	.main_head
+	.main_other
+	.main_property
+	.main_run
+	.path_from_main
+TDLTV314smallWithFontsTest.KeepNoFont
+@TDLTV314smallWithFontsTest.NameOwner
+	.CopyInFont
+	.FontInFont
+	.KeepComponent
+	.KeepFont
+	.NestedFont
+@TDLTV314smallWithFontsTest.SizeOwner
+	.FontInFont
+	.FontOfFormInFont
+	.Height
+	.KeepComponent
+	.KeepFont
+	.KeepOwnFont
+	.KeepPlain
+	.KeepWritten
+	.NestedComponent
+	.NestedFont

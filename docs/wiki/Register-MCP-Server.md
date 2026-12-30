@@ -21,6 +21,19 @@ drag-lint mcp-config --all --remove
 
 `{ "type": "stdio", "command": "<engine>", "args": ["serve", "--db", "<index>"] }` (Claude Code adds `"env": {}`). Without `--db` the args are `["serve"]` and the engine picks the index from its manifest when the client starts it. `serve` answers from ONE index, so register one entry per index with `--name`. The engine defaults to the running `drag-lint.exe`; `--engine <exe>` overrides it.
 
+## Tools that do more than read
+
+The server's tools open the index read-only and answer questions, except these three:
+
+| Tool | What it does |
+|---|---|
+| `rename_symbol` | Changes source files unless `dry_run` is true. The default is false. A write needs `project` and passes the compile gate; what it cannot prove it refuses. |
+| `reindex` | Writes the index of one project (an incremental run), never a source file. With `dry_run` it writes nothing. |
+| `run_compile_check` | Starts a compiler on a unit or a project. |
+
+The refactoring tools whose description begins with PLAN ONLY return their edits and write nothing. If your client asks before it
+calls a tool, let it ask for these three.
+
 ## Safe on a real config
 
 * `--dry-run` writes nothing.

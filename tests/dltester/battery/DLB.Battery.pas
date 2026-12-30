@@ -191,6 +191,7 @@ uses
   DLB.Prepare,
   DLB.Report,
   DLB.Spawn,
+  DLT.Paths,
   DLT.Temp,
   DLB.Tiers;  // dl:ok uses-global-census@eddf -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
 
@@ -590,6 +591,7 @@ begin
     if Old.Path <> '' then TDLBReport.Say('  old engine (DRAGLINT_OLD_EXE)                   : ' + Old.Path)
     else TDLBReport.Say('  WARNING: no previous-release engine found (no rel-* release folder in the temp root); ' +
       'old-vs-new runners will SKIP/FAIL');
+    if TDLPaths.FrozenEngineMissing <> '' then TDLBReport.Say('  WARNING: ' + TDLPaths.FrozenEngineMissing);
   end;
 end;
 

@@ -15,7 +15,7 @@ sorted by hop then name. At most 200 rows are returned; `omitted` is the number 
 dropped, so a short answer can be told from a clipped one. An unknown name gives an empty list.
 
 ## What it needs
-An index. It opens the index read-only like every other MCP tool; see Register-MCP-Server
+An index. It opens the index read-only like every MCP tool that answers a question; see Register-MCP-Server
 for wiring a client.
 
 ## Example

@@ -72,7 +72,7 @@ begin
     Result:= StrToInt(Mt.Groups[1].Value) * CVerMajor + StrToInt(Mt.Groups[2].Value) * CVerMinor + StrToInt(Mt.Groups[3].Value);
 end;
 
-/// <summary>The pre-1.63 engine of the runner's lib\OldEngineBelow.ps1 -Below 1.63.0: DRAGLINT_OLD_EXE when older, else the newest sibling release engine below, else ''.</summary>
+/// <summary>The pre-1.63 engine of the runner's lib\OldEngineBelow.ps1 -Below 1.63.0: DRAGLINT_OLD_EXE when older, else the newest release engine below, beside it or in TDLPaths.FrozenReleases, else ''.</summary>
 function OldEngineBelow163: string;
 begin
   Result:= '';
@@ -84,7 +84,9 @@ begin
     Exit(TPath.GetFullPath(Env));
   var Root: string:= TPath.GetDirectoryName(TPath.GetDirectoryName(TPath.GetDirectoryName(TPath.GetFullPath(Env))));
   var BestV: Integer:= 0;
-  for var D: string in TDirectory.GetDirectories(Root, 'rel-*') do
+  var Dirs: TArray<string>:= TDirectory.GetDirectories(Root, 'rel-*');
+  if TDirectory.Exists(TDLPaths.FrozenReleases) then Dirs:= Dirs + TDirectory.GetDirectories(TDLPaths.FrozenReleases, 'rel-*');
+  for var D: string in Dirs do
   begin
     var Mt: TMatch:= TRegEx.Match(TPath.GetFileName(D), '^rel-(\d+)\.(\d+)\.(\d+)');
     if not Mt.Success then

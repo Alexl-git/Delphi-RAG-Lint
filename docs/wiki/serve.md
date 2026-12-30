@@ -24,6 +24,19 @@ project first; the declaration tools (`get_symbol_doc`, `get_surface`,
 `get_slice`, `get_context_bundle`) answer from the first database that declares
 the name; the call-graph tools stay on the first database.
 
+## Tools that do more than read
+
+The server's tools open the index read-only and answer questions, except these three:
+
+| Tool | What it does |
+|---|---|
+| `rename_symbol` | Changes source files unless `dry_run` is true. The default is false. A write needs `project` and passes the compile gate; what it cannot prove it refuses. |
+| `reindex` | Writes the index of one project (an incremental run), never a source file. With `dry_run` it writes nothing. |
+| `run_compile_check` | Starts a compiler on a unit or a project. |
+
+The refactoring tools whose description begins with PLAN ONLY return their edits and write nothing. If your client asks before it
+calls a tool, let it ask for these three.
+
 ## A file another program holds
 
 From 2.7 a tool waits up to half a second for a locked file. `lint`, `run_ast_checks`, `search_text` and the

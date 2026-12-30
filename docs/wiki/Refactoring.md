@@ -17,7 +17,7 @@ Menu items are under **drag-lint > Refactor** and, for the ones that need a symb
 
 | Refactoring | Menu item | Command line | MCP tool | What it does |
 |---|---|---|---|---|
-| [Rename](Rename-Symbol.md) | Rename Symbol... (Ctrl+Alt+R) | `rename --kind symbol` | `rename_symbol` (dry run) | Renames a symbol and every proven reference across the project, including text `.dfm` event bindings |
+| [Rename](Rename-Symbol.md) | Rename Symbol... (Ctrl+Alt+R) | `rename --kind symbol` | `rename_symbol` (writes unless `dry_run` is true) | Renames a symbol and every proven reference across the project, including text `.dfm` event bindings |
 | [Change Signature](change-signature.md) | Change Signature... | `change-signature` | `change_signature` | Adds, removes or reorders a parameter in the declaration, the implementation and every call site |
 | [Create Overload](create-overload.md) | Create Overload... | `create-overload` | `create_overload` | Adds an overload with a shorter or different parameter list whose body calls the original |
 | [Move Member](move-member.md) | Move Member... | `move-member` | `move_member` | Moves a unit-level routine, constant or type to another unit and fixes every `uses` clause |

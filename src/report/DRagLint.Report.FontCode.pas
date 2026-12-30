@@ -143,7 +143,8 @@ type
     function StatementEnd(pIndex: Integer): Integer;
     function ChainStart(pLast: Integer): Integer;
     function SkipBack(pClose: Integer): Integer;
-    function WithAt(pIndex: Integer; out pRegion: TWithRegion): Boolean;
+    function WithComponent(pIndex, pRegion: Integer): string;
+    function FontOfWith(pIndex: Integer; out pProp, pComponent: string): Boolean;
     function Owner(pFirst, pLast: Integer): string;
     procedure SetValue(var pPlace: TFontCodePlace; pFirst: Integer; const pConstants: TFontConstants);
     function PlaceAt(pIndex: Integer; const pConstants: TFontConstants; out pPlace: TFontCodePlace): Boolean;
@@ -740,18 +741,6 @@ begin
   FWiths.Add(Region);
 end;
 
-{ The innermost `with` around a token: a later region that holds the token lies inside the earlier one. }
-function TFontCodeUnit.WithAt(pIndex: Integer; out pRegion: TWithRegion): Boolean;
-begin
-  for var I:= FWiths.Count - 1 downto 0 do
-    if InRange(pIndex, FWiths[I].First, FWiths[I].Last) then
-    begin
-      pRegion:= FWiths[I];
-      Exit(True);
-    end;
-  pRegion:= Default(TWithRegion);
-  Result:= False;
-end;
 
 { The index before the bracket that pClose closes. }
 function TFontCodeUnit.SkipBack(pClose: Integer): Integer;
@@ -793,16 +782,34 @@ begin
   end;
 end;
 
+{ The target of the innermost `with` around a token, from region number pRegion outwards: a later region that holds the token lies inside the earlier one. A font has no font, so in
+  `with FActiveFont do FFont.Size:= 7` FFont belongs to what is around the `with`. }
+function TFontCodeUnit.WithComponent(pIndex, pRegion: Integer): string;
+begin
+  Result:= SELF_NAME;
+  for var I:= pRegion downto 0 do
+    if InRange(pIndex, FWiths[I].First, FWiths[I].Last) and not EndsText(WORD_FONT, FWiths[I].Tail) then
+      Exit(FWiths[I].Target);
+end;
+
+{ The font of `with Label1.Font do` around a token; False when the innermost `with` is about something else. }
+function TFontCodeUnit.FontOfWith(pIndex: Integer; out pProp, pComponent: string): Boolean;
+begin
+  var At:= FWiths.Count - 1;
+  while (At >= 0) and not InRange(pIndex, FWiths[At].First, FWiths[At].Last) do
+    Dec(At);
+  Result:= (At >= 0) and EndsText(WORD_FONT, FWiths[At].Tail);
+  if not Result then
+    Exit;
+  pProp:= FWiths[At].Tail;
+  var Target:= FWiths[At].Target;
+  pComponent:= if Target.EndsWith('.' + pProp) then Target.Substring(0, Target.Length - pProp.Length - 1) else WithComponent(pIndex, At - 1);
+end;
+
 { The component a font property belongs to: the code before it, else the target of the `with` around it. }
 function TFontCodeUnit.Owner(pFirst, pLast: Integer): string;
 begin
-  var Region: TWithRegion;
-  if pLast >= pFirst then
-    Result:= Text(pFirst, pLast)
-  else if WithAt(pFirst, Region) then
-    Result:= Region.Target
-  else
-    Result:= SELF_NAME;
+  Result:= if pLast >= pFirst then Text(pFirst, pLast) else WithComponent(pFirst, FWiths.Count - 1);
 end;
 
 procedure TFontCodeUnit.SetValue(var pPlace: TFontCodePlace; pFirst: Integer; const pConstants: TFontConstants);
@@ -874,18 +881,11 @@ begin
   var IsName:= MatchText(Tok(Last), [WORD_NAME, WORD_HANDLE]);
   var First:= ChainStart(Last);
   var Dotted:= First < Last;
-  var Region: TWithRegion;
   pPlace.Line:= FTokens[Last].Line;
   if IsName and (Tok(Last - 1) = '.') and EndsText(WORD_FONT, Tok(Last - 2)) then
   begin
     pPlace.Prop:= Tok(Last - 2);
     pPlace.Component:= Owner(First, Last - 4);  // dl:ok magic-literal@59e2 -- 2026-12-24 FONTS27: token distance: name, dot, Font, dot
-  end
-  else if IsName and not Dotted and WithAt(Last, Region) and EndsText(WORD_FONT, Region.Tail) then
-  begin
-    pPlace.Prop:= Region.Tail;
-    pPlace.Component:= if Region.Target.EndsWith('.' + Region.Tail)
-      then Region.Target.Substring(0, Region.Target.Length - Region.Tail.Length - 1) else SELF_NAME;
   end
   else if EndsText(WORD_FONT_NAME, Tok(Last)) and Dotted then
   begin
@@ -902,7 +902,7 @@ begin
     { a new or an empty font object names no font }
     Exit(not MatchText(pPlace.Text, ['nil', 'True', 'False']) and not ContainsText(pPlace.Text, '.Create'));
   end
-  else
+  else if not IsName or Dotted or not FontOfWith(Last, pPlace.Prop, pPlace.Component) then
     Exit;
   SetValue(pPlace, pIndex + 1, pConstants);
   Result:= True;
@@ -1041,20 +1041,13 @@ begin
   pPlace.IsHeight:= SameText(Tok(Last), WORD_HEIGHT);
   pPlace.Line:= FTokens[Last].Line;
   var First:= ChainStart(Last);
-  var Region: TWithRegion;
   Result:= True;
   if (Tok(Last - 1) = '.') and EndsText(WORD_FONT, Tok(Last - DOT_STEP)) then
   begin
     pPlace.Prop:= Tok(Last - DOT_STEP);
     pPlace.Component:= Owner(First, Last - DOT_STEP - DOT_STEP);
   end
-  else if (First = Last) and WithAt(Last, Region) and EndsText(WORD_FONT, Region.Tail) then
-  begin
-    pPlace.Prop:= Region.Tail;
-    pPlace.Component:= if Region.Target.EndsWith('.' + Region.Tail)
-      then Region.Target.Substring(0, Region.Target.Length - Region.Tail.Length - 1) else SELF_NAME;
-  end
-  else
+  else if (First <> Last) or not FontOfWith(Last, pPlace.Prop, pPlace.Component) then
     Exit(False);
   var At:= pIndex + 1;
   pPlace.Known:= SumAt(At, pConstants, 0, pPlace.Origin, pPlace.Value) and MatchText(Tok(At), END_WORDS);

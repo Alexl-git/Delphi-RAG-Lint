@@ -4656,11 +4656,17 @@ begin
       FPlans:= FPlans + [TPredicatePlan.Create(R.Query)];
     end;
   SetLength(FGroups, BATCH_GROUPS);
+  {$IFDEF CPU32BITS}
+  { One by one in a 32-bit process, as in the compile of the rules: each pool thread reserves 64 MB of the 2 GB, and in a scan process of lint-all the
+    first file lost its query rules to a thread that could not be created. }
+  for var G: Integer:= 0 to BATCH_GROUPS - 1 do BuildGroup(ALanguage, G, BATCH_GROUPS, FGroups[G]);
+  {$ELSE}
   TParallel.For(0, BATCH_GROUPS - 1,
     procedure(AGroup: Integer)
     begin
       BuildGroup(ALanguage, AGroup, BATCH_GROUPS, FGroups[AGroup]);
     end);
+  {$ENDIF}
 end;
 
 destructor TQueryBatch.Destroy;

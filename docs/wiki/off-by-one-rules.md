@@ -43,12 +43,19 @@ itself. Silent when the count was lowered before: then the number is right.
 ## character-of-empty-string
 
 Reported are `S[1]` and `S[Length(S)]` of a local variable or parameter when the character is compared, assigned or classified. Silent when the routine
-looked at the text before in any way (`S <> ''`, `Length(S)`, `Pos(.., S)`), gave it a value that is never empty, or only uses the address, as in `Move(S[1], ..)`.
+looked at the text before in any way (`S <> ''`, `Length(S)`, `Pos(.., S)`), gave it a value that is never empty, or only uses the address, as in `Move(S[1], ..)`. Silent for a parameter when every caller is known and passes a text
+it tested or one that is never empty; see "Callers".
 
 ## unsigned-loop-wraps-at-zero
 
 For no entries the end of the loop is -1, and in an unsigned type of 32 bits or more that is the largest value. Silent when the routine compared the number before the
-loop, and for constants, sizes and static arrays.
+loop, and for constants, sizes and static arrays. Silent for a parameter when every caller is known and passes a number above 0 or one it compared.
+
+## Callers
+
+The two rules above ask the project index who calls the routine. The finding stays when one caller passes an untested value, when nobody calls the routine, and
+when a call can come from elsewhere: a virtual, published or exported routine, one used as a value, a public routine of a library or package. It also
+stays when the routine changes the parameter first. Without `--db` no caller is known, so `lint` on a loose file reports more.
 
 ## Found in real code
 
@@ -59,8 +66,8 @@ Measured on 22 public code bases, the first and the third rule on eight more bec
 | `index-check-admits-count` | 15 in 9 code bases | all | 15 |
 | `buffer-length-in-bytes` | 101 in 8 code bases | 22 in 7 | 22 |
 | `move-one-element-too-many` | 19 in 4 code bases | all | 19 |
-| `character-of-empty-string` | 132 in 15 code bases | 34 in 15 | 19 |
-| `unsigned-loop-wraps-at-zero` | 24 in 8 code bases | 23 in 7 | 9 |
+| `character-of-empty-string` | 129 in 15 code bases | 26 in 10 | 15 |
+| `unsigned-loop-wraps-at-zero` | 23 in 8 code bases | 22 in 7 | 9 |
 
 A rule is on by default from 80 % right findings. Two of the three have fewer than 20 places in all this code; every one of them was read.
 

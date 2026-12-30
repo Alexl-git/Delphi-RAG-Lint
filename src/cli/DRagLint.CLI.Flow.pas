@@ -65,6 +65,8 @@ begin
   if Result <> nil then Exit;
   for var LSymbol: TSymbol in AStore.FindSymbolsByNameOfKinds(AName.Substring(AName.LastIndexOf(DOT) + 1), ROUTINE_KINDS, True) do
     if SameText(LSymbol.QualifiedName, AName) or EndsText(DOT + AName, LSymbol.QualifiedName) then Result:= Result + [LSymbol];
+  { the name of a program stands for its main block }
+  if Result = nil then Result:= AStore.FindSymbolsByNameOfKinds(AName, [skProgram], True);
 end;
 
 { Fails with a message when nothing has the name, or several routines do. Overloads share one name: the search takes all,

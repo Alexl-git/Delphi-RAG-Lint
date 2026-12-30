@@ -604,7 +604,7 @@
     "version": "2.9.0"
   },
   "features/flow.md": {
-    "hash": "f98c391835e1421fb93607288e1993ee9167ab5d7757446f1862f5775338e890",
+    "hash": "64dfb3ced4d7a3ea61560f826bc7fa1fa2967eceabeff3fc984fe9fb61451ed6",
     "version": "2.13.0"
   },
   "features/font-replace.md": {
@@ -920,16 +920,16 @@
     "version": "2.8.0"
   },
   "features/mcp-config-writer.md": {
-    "hash": "a3e4caa70c5f13e0f8e3d652fcb6329c4cacaf37abfbd0cab3dee118999be3e5",
-    "version": "2.7.0"
+    "hash": "e72f256d7a07b46814f16bb1b9965e34e740f49d0f1b87f2225189d14799618a",
+    "version": "2.13.0"
   },
   "features/mcp-get-community.md": {
     "hash": "4cdf7a412933b17f1a08235ea9cdda6502eca1ded5dfd0720dd9176b4d6d460d",
     "version": "2.10.0"
   },
   "features/mcp-get-neighbors.md": {
-    "hash": "664bec7248db74befb311ffbc6005d7e8e12fab184e0d7b59d46088a51f41cd4",
-    "version": "2.7.0"
+    "hash": "43314d9ab9d7c21bbd742d8fd69bd15e0884a4cc5a452eaea21bdc2e3e9be101",
+    "version": "2.13.0"
   },
   "features/mcp-god-nodes.md": {
     "hash": "c5b65287e1649e5370c08bfcd69ce8859470bae6ea2290851b758e4fef85dafb",
@@ -940,12 +940,12 @@
     "version": "2.10.0"
   },
   "features/mcp-server.md": {
-    "hash": "a3a5a8f4cb2c1d4cd61a6c68d3615a32207fb9f1a518311d24364eeaaf86b4b0",
-    "version": "2.7.0"
+    "hash": "2c5cd467c31d77fbc945592ad4b1661c3d1258a34797888b07ed36e72531c412",
+    "version": "2.13.0"
   },
   "features/mcp-shortest-path.md": {
-    "hash": "5fdb7b71b4fb4529efb8e69760cfed788e3617c04e800bcaedfaff09f40dd3b8",
-    "version": "2.11.0"
+    "hash": "b1d92d7877efd1043844b02aca80c60478ffd6734c497ae13140d9171d0445b2",
+    "version": "2.13.0"
   },
   "features/menu-tree.md": {
     "hash": "f0e3720afa28b677b689851d1de77a6799949faf12cc6cb8912972a1040cd4c6",
@@ -1152,8 +1152,8 @@
     "version": "2.11.0"
   },
   "features/refactoring-overview.md": {
-    "hash": "da33939accfc3669135509fa2f503c044402fcc348dfac1f8cbdc9cd4dde337a",
-    "version": "2.11.0"
+    "hash": "13efb59f1db2064acd9cca92671fc95061517ea0be1ce322e380a1fec49fa9a9",
+    "version": "2.13.0"
   },
   "features/register-project.md": {
     "hash": "b4db093f50552d369bc621efb9bb5816806d43342279e8bfb75da0b0a4213e80",
@@ -1336,8 +1336,8 @@
     "version": "2.11.0"
   },
   "features/serve.md": {
-    "hash": "a87ad7f9242a633413684c85557f715a5708793af256c3a6e70d4a5e65b5d13f",
-    "version": "2.11.0"
+    "hash": "948cc0cbcbfe0eac79c3690db7013367c6a3af752390022d10b42da776bdccf3",
+    "version": "2.13.0"
   },
   "features/setup-installer.md": {
     "hash": "8cef7569d59112e243247e3db8785b5295b4996338aee1c370931674b1cffa6f",
@@ -2032,7 +2032,7 @@
     "version": "2.13.0"
   },
   "features/v314-off-by-one-rules.md": {
-    "hash": "96238001c86137d0d78dc21402059fcd17e73e063492234bb2c7173ba7813f99",
+    "hash": "f79d4d73d93ec28418c2c630eb44ceee04a6ca17e7423b7e31fbb34ebbf410bb",
     "version": "2.13.0"
   },
   "features/verify-before-write.md": {

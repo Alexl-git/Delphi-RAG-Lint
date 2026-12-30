@@ -9,6 +9,9 @@ drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence h
 `--from` takes a bare or qualified name, or the end of one in any case. When several routines have the name, they are listed
 and the exit code is 2. The verb only reads: the index and the sources.
 
+The name of a program stands for its main block, the statements between the last `begin` and `end.` of the .dpr:
+`drag-lint flow --from MyApp --db MyApp.sqlite` starts there, at `Application.CreateForm` and `Application.Run`. A routine of that name goes first.
+
 ## What it follows
 | Kind | From | To |
 |---|---|---|
@@ -24,7 +27,7 @@ and the exit code is 2. The verb only reads: the index and the sources.
 | `data` | `ExecSQL`, `ExecProc`, `Execute` | `BeforeExecute`, `AfterExecute` where the dataset has them; else nothing |
 | `form`, `event` | `Width`, `Height`, `ClientWidth`, `ClientHeight`, `Align`, `BoundsRect`, `SetBounds` of a form or component with an `OnResize` handler | `OnResize`, as `medium`: only `when its size changes` |
 | `event`, `form` | `Invalidate`, `Repaint`, `Refresh`, `Update` of a control or form, also in a `with` and in the control itself | its `Paint`, its method for `WM_PAINT` and its `OnPaint` handler; also the paint boxes and graphic controls that stand directly on it |
-| `event` | `PostMessage`, `PostThreadMessage`, `Application.ProcessMessages`, `HandleMessage`, `ShowModal` | the handlers of `Application.OnMessage` and of `OnMessage` of a `TApplicationEvents` |
+| `event` | `PostMessage`, `PostThreadMessage`, `Application.ProcessMessages`, `HandleMessage`, `Application.Run`, `ShowModal` | the handlers of `Application.OnMessage` and of `OnMessage` of a `TApplicationEvents` |
 
 A message number is compared by value: `wm_User+6`, `WM_USER + 6` and `$406` are one message. The window decides the class:
 `Handle` is the object itself, `frmMain.Handle` is the class of `frmMain`. So two forms that both use `WM_USER+6` are kept
