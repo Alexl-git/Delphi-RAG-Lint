@@ -276,11 +276,11 @@ const
     { 2.5 ORMENUMTYPED25: the member check of an explicit-ordinal enumeration (regions 19 / 8) }
     ('EMicStreamError', 'uMicBinaryStream'),
     { 2.14: the class with List and Delete }
-    ('TMicServerListService', 'uMicServerListService'), ('IListDataService', 'uMicServerListService'), ('TList', 'System.Generics.Collections'),
+    ('TMicServerListService', 'uMicServerListService'), ('IListDataService', 'uMicServerListService'), ('TEnumerable', 'System.Generics.Collections'),
     ('EDatabaseError', 'Data.DB'), ('TDataSet', 'Data.DB'), ('TFunc', 'System.SysUtils'));
 
   { a member access whose type (helper, inline setter) must be in scope although no identifier names it }
-  MEMBER_NEEDS: array [0 .. 10] of array [0 .. 1] of string = (
+  MEMBER_NEEDS: array [0 .. 11] of array [0 .. 1] of string = (
     ('\.(Trim|TrimLeft|TrimRight|Replace|ToUpper|ToLower|Contains|StartsWith|EndsWith|Split|Substring|IndexOf|PadLeft|PadRight|IsEmpty|ToInteger)\b', 'TStringHelper'),
     ('\.(SQL|CommandText)\.(Add|Clear|Text)\b', 'TStrings'),
     ('\.Params\s*\[', 'TFDParams'),
@@ -292,7 +292,9 @@ const
     ('\.(ToByte|FromByte|FromInteger)\b', '@enum-helper'),
     ('\.Text\s*:?=', 'TStrings'),
     { 2.14: inline, so the compiler has hint H2443 when its unit is not used }
-    ('\bF?QryLoad\.IsEmpty\b', 'TDataSet'));
+    ('\bF?QryLoad\.IsEmpty\b', 'TDataSet'),
+    { TList alone is a class of System.Classes too, so the name has no unit in the table }
+    ('\bTList<', 'TEnumerable'));
 
   { v240 ORMGEN24 (owner Q3, 2026-12-22): OrmRefreshUses removes EVERY unit nothing in the unit needs (the 2.3 list of
     TableTools units is retired), except a unit linked for its initialization alone: these name prefixes register a
