@@ -3,6 +3,15 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.14.0 -- unreleased
+
+### Forms
+- **`form-realign` handles DevExpress labels with `AnchorX` and `AnchorY`.** When it moves a label or makes it larger, it writes the point that Delphi would write. A label whose point
+  can not be told is refused as before, now with the reason.
+- **`form-realign` knows tables made of panels:** when a text in one row needs room, its column gets wider in every row. Text cells that are docked in a row grow as well. A row with other columns is refused.
+- Code that only gives a frame a larger plain size than the form file no longer stops the repairs inside that frame, when the form has `Scaled = False`.
+- `form-check` takes the place of a DevExpress label that sizes itself from its `AnchorX` and `AnchorY`, as the running program does.
+
 ## v2.13.0 -- 2026-12-30
 
 ### Read this first

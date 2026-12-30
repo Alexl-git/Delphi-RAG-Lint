@@ -280,7 +280,7 @@ type
     function NearestBehind(const pObj: TVisualObject; pAxis: TRealignAxis; const pBox: TRect; pTarget: Integer): Integer;
     function ShiftBehind(const pObj: TVisualObject; pAxis: TRealignAxis; pLine, pPixels: Integer; out pMissing: Integer): Boolean;
     function LieAcross(const pObj: TVisualObject; pAxis: TRealignAxis; pLine, pPixels: Integer; const pMoved: TArray<TVisualObject>): Boolean;
-    function MiddleOf(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer; out pInner: TArray<TVisualObject>; out pFill: TVisualObject; out pFree: Integer): Boolean;
+    function MiddleOf(const pObj: TVisualObject; pAxis: TRealignAxis; out pInner: TArray<TVisualObject>; out pFill: TVisualObject; out pFree: Integer): Boolean;
     function GrowDocked(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
     function RowsOf(const pRow: TVisualObject): TArray<TVisualObject>;
     function ColumnOf(const pCell: TVisualObject; out pCells: TArray<TVisualObject>): Boolean;
@@ -738,7 +738,7 @@ end;
 
 { What lies between the controls docked to the near and to the far side, in a row with pObj. pInner: the ones docked to the same side, further in. pFill: the control
   that takes the middle, or nil. pFree: the empty pixels. }
-function TPlanner.MiddleOf(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer; out pInner: TArray<TVisualObject>; out pFill: TVisualObject; out pFree: Integer): Boolean;
+function TPlanner.MiddleOf(const pObj: TVisualObject; pAxis: TRealignAxis; out pInner: TArray<TVisualObject>; out pFill: TVisualObject; out pFree: Integer): Boolean;
 begin
   pInner:= nil;
   pFill:= nil;
@@ -794,7 +794,7 @@ begin
   var Inner: TArray<TVisualObject>;
   var Fill: TVisualObject;
   var Free: Integer;
-  if not MiddleOf(pObj, pAxis, pPixels, Inner, Fill, Free) then
+  if not MiddleOf(pObj, pAxis, Inner, Fill, Free) then
     Exit(False);
   var Gives:= 0;
   if Fill <> nil then
