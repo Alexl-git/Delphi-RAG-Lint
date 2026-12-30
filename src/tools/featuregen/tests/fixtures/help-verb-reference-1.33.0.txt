@@ -158,7 +158,7 @@
                                generated class freely, but edit its comment and the next run adds a second class for the old message.
                                It is a VERB and not a --fix because its input is project-wide and its output is one file; the CALL-SITE
                                rewrite is the fix-it half and lives on `lint <file> --fix --fix-rule raise-bare-exception [--apply]`.
-  drag-lint serve              --db <file.sqlite> [--json]   (MCP stdio server; --db repeatable, every one is opened; none = project + every library section)
+  drag-lint serve              --db <file.sqlite> [--json]   (MCP stdio server; --db repeatable, every one is opened; none = project + every library section; the tools only read, except rename_symbol (changes source unless dry_run), reindex (writes the index) and run_compile_check (starts a compiler))
   drag-lint mcp-config (--claude-code | --vscode | --cursor | --all) [--remove] [--dry-run] [--name <n>] [--db <index>] [--engine <exe>] [--config-path <file>] [--json]
                                writes {"type":"stdio","command":"<engine>","args":["serve"[,"--db","<index>"]]} (+ "env":{} for Claude Code) into
                                ~\.claude.json "mcpServers" / %APPDATA%\Code\User\mcp.json "servers" / ~\.cursor\mcp.json "mcpServers": merged, backed up (<file>.bak-<stamp>), idempotent;
