@@ -13864,7 +13864,7 @@ function RecordedIncludesChanged(AConn: TFDConnection; const APath: string): Boo
     var Search: TArray<string>:= nil;
     if Part[PART_SEARCH] <> '' then
     begin
-      var Folders: string:= AConn.ExecSQLScalar('SELECT COALESCE((SELECT value FROM schema_meta WHERE key = :k), '''')', [INCLUDE_SEARCH_META_KEY + Part[PART_SEARCH]]);
+      var Folders: string:= ScalarWide(AConn, 'SELECT COALESCE((SELECT value FROM schema_meta WHERE key = :k), '''')', [INCLUDE_SEARCH_META_KEY + Part[PART_SEARCH]]);
       Search:= Folders.Split([';']);
     end;
     Result:= not SameText(PPResolveInclude(Part[PART_NAME], Part[PART_FOLDER], True, Search), Part[PART_ANSWER]);

@@ -60,7 +60,7 @@ uses
   DLT.WorkDir;
 
 const
-  OPT_IN = 'dfm-text-cut,dfm-control-overlap,input-text-not-checked,form-no-ui-path';
+  OPT_IN = 'dfm-text-cut,dfm-control-overlap,input-text-not-checked,form-no-ui-path,circular-uses,cycle-participant-unit,unused-public-symbol';
   DEFAULT_HEADING = '## Found with the default rules';
   OPT_IN_HEADING = '## Rules that are off by default';
   BUILD_TIMEOUT_MS = 600000;

@@ -184,6 +184,8 @@ type
     Path: string;
     /// <summary>"created": true -- the apply creates the file (2.2 D07); False when the key is absent.</summary>
     Created: Boolean;
+    /// <summary>"moved_to" (2.13): the path the file gets; '' when it keeps its name.</summary>
+    MovedTo: string;
     /// <summary>ansi | utf8 | utf8-bom | utf16-bom | binary-dfm.</summary>
     Encoding: string;
     /// <summary>crlf | lf.</summary>
@@ -211,6 +213,8 @@ type
     RefusalReason: string;
     /// <summary>files.</summary>
     Files: TArray<TRefactorPreviewFile>;
+    /// <summary>The possible_reason of each entry of notes: what the reader should know before Apply.</summary>
+    Notes: TArray<string>;
     /// <summary>apply_cmd.</summary>
     ApplyCmd: string;
     /// <summary>The paths of Files, in order (the targets the unsaved-buffer check and the reload use).</summary>
@@ -311,6 +315,7 @@ const
   PREVIEW_SCHEMA = 'refactor-preview/1';
   CLI_RESULT_SCHEMA = 'drag-lint/cli-result/1'; { how a verb answers --preview-json when it has no preview }
   PREVIEW_FLAG = '--preview-json';
+  MAX_BANNER_NOTES = 3;
   DEFAULT_LIST_SEP = ',';
   DEFAULT_CELL_SEP = ':';
   GRID_CELL_SEP = #9;
@@ -458,6 +463,7 @@ begin
   Result:= Default(TRefactorPreviewFile);
   Result.Path:= StrOf(pObj, 'path');
   Result.Created:= pObj.GetValue('created') is TJSONTrue;
+  Result.MovedTo:= StrOf(pObj, 'moved_to');
   Result.Encoding:= StrOf(pObj, 'encoding');
   Result.LineBreak:= StrOf(pObj, 'line_break');
   var Arr: TJSONValue:= pObj.GetValue('hunks');
@@ -516,6 +522,10 @@ begin
     if (Arr is TJSONArray) and not Result.Refused then
       for var V: TJSONValue in TJSONArray(Arr) do
         if V is TJSONObject then Result.Files:= Result.Files + [ParseFile(TJSONObject(V))];
+    var NoteList: TJSONValue:= Obj.GetValue('notes');
+    if NoteList is TJSONArray then
+      for var V: TJSONValue in TJSONArray(NoteList) do
+        if (V is TJSONObject) and (StrOf(TJSONObject(V), 'possible_reason') <> '') then Result.Notes:= Result.Notes + [StrOf(TJSONObject(V), 'possible_reason')];
   finally
     Root.Free;
   end;
@@ -576,6 +586,11 @@ begin
   if pDoc.Refused then Exit(Format('Refused (%s): %s', [pDoc.RefusalCode, pDoc.RefusalReason]));
   if Length(pDoc.Files) = 0 then Exit('Nothing to change.');
   Result:= Format('%d file(s), %d change(s). Check them, then Apply.', [Length(pDoc.Files), HunkCount(pDoc)]);
+  for var I: Integer:= 0 to High(pDoc.Notes) do
+  begin
+    if I = MAX_BANNER_NOTES then Exit(Result + sLineBreak + Format('... and %d more note(s)', [Length(pDoc.Notes) - I]));
+    Result:= Result + sLineBreak + pDoc.Notes[I];
+  end;
 end;
 
 function PreviewFileCaption(const pFile: TRefactorPreviewFile): string;
@@ -590,12 +605,14 @@ begin
       if L.StartsWith('+') then Inc(Added)
       else if L.StartsWith('-') then Inc(Removed);
   if pFile.Created then Exit(Format('%s  (new, +%d)', [ExtractFileName(pFile.Path), Added]));
+  if pFile.MovedTo <> '' then
+    Exit(Format('%s -> %s  (%d hunk(s), +%d -%d)', [ExtractFileName(pFile.Path), ExtractFileName(pFile.MovedTo), Length(pFile.Hunks), Added, Removed]));
   Result:= Format('%s  (%d hunk(s), +%d -%d)', [ExtractFileName(pFile.Path), Length(pFile.Hunks), Added, Removed]);
 end;
 
 function PreviewHunkText(const pFile: TRefactorPreviewFile): string;
 begin
-  Result:= pFile.Path;
+  Result:= if pFile.MovedTo = '' then pFile.Path else pFile.Path + sLineBreak + 'gets the name ' + pFile.MovedTo;
   for var H: TRefactorHunk in pFile.Hunks do
     Result:= Result + sLineBreak + Format('@@ -%d,%d +%d,%d @@', [H.OldStart, H.OldLines, H.NewStart, H.NewLines])
       + sLineBreak + H.Text.Replace(#10, sLineBreak);

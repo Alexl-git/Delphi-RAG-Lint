@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV314MissedFaultsTest.BufferLengths
+TDLTV314MissedFaultsTest.DefaultsOfTheRules
+TDLTV314MissedFaultsTest.EmptyTexts
+TDLTV314MissedFaultsTest.IndexChecks
+TDLTV314MissedFaultsTest.Messages
+TDLTV314MissedFaultsTest.ShiftMoves
+TDLTV314MissedFaultsTest.UnsignedLoops
+TDLTV314MissedFaultsTest.WithoutIndex
