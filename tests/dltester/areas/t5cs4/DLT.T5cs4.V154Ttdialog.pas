@@ -55,7 +55,7 @@ const
   TAIL_CHARS = 300;  { how much of the compiler output a failed build reports }
   BODY_INDEX = 4;        { the runner's @(...tableFields)[4].body }
   MIN_DIALOG_SITES = 3;  { read confirm, select fields, pick dataset }
-  GUARDED_STEPS = 6;     { the runner's pinned count of Form.Guarded( steps }
+  GUARDED_STEPS = 7;     { the runner's pinned count of Form.Guarded( steps }
 
 procedure Check(const AName: string; ACond: Boolean; const ADetail: string = '');
 begin
