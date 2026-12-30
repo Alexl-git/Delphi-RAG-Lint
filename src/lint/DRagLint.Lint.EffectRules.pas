@@ -261,6 +261,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Diagnostics.AstChecks { RoutineAtWritesOnlyMemo -- the memo-field exemption (2.4 FPTAILS24) }
   , DRagLint.Analysis.Purity
+  , DRagLint.Query.Effects
   , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Lint.InReach
   , DRagLint.Index.CallSites
@@ -453,74 +454,6 @@ begin
   if (P = 0) or (S[P] <> ':') then Exit(False);
   var T: string:= Trim(Copy(S, P + 1, MaxInt));
   Result:= MatchText(T, CBoolTypes);
-end;
-
-type
-  { One parameter of a stored signature: Mode is 'var', 'out', 'const' or empty (by value); TypeName is empty for an
-    untyped parameter. }
-  TSignatureParam = record
-    Mode    : string;
-    Name    : string;
-    TypeName: string;
-  end;
-
-{ The 0-based parameter AOrdinal of a stored signature; False when the signature has no such parameter. }
-function SignatureParam(const ASignature: string; AOrdinal: Integer; out AParam: TSignatureParam): Boolean;
-begin
-  Result:= False;
-  AParam:= Default(TSignatureParam);
-  var S: string:= Trim(ASignature);
-  var Open: Integer:= Pos('(', S);
-  if Open = 0 then Exit;
-  var Depth: Integer:= 0;
-  var Groups: TArray<string>:= nil;
-  var GroupStart: Integer:= Open + 1;
-  for var I:= Open + 1 to Length(S) do
-  begin
-    var C: Char:= S[I];
-    if (C = '(') or (C = '<') or (C = '[') then Inc(Depth)
-    else if ((C = ')') or (C = '>') or (C = ']')) and (Depth > 0) then Dec(Depth)
-    else if (C = ')') or ((C = ';') and (Depth = 0)) then
-    begin
-      Groups:= Groups + [Copy(S, GroupStart, I - GroupStart)];
-      GroupStart:= I + 1;
-      if C = ')' then Break;
-    end;
-  end;
-  var Index: Integer:= 0;
-  for var G in Groups do
-  begin
-    var Colon: Integer:= Pos(':', G);
-    var Names: TArray<string>:= Trim(if Colon = 0 then G else Copy(G, 1, Colon - 1)).Split([',']);
-    if AOrdinal < Index + Length(Names) then
-    begin
-      var First: string:= Trim(Names[0]);
-      for var Mode: string in ['var', 'out', 'const'] do
-        if StartsText(Mode + ' ', First) then
-        begin
-          AParam.Mode:= Mode;
-          Names[0]:= Trim(Copy(First, Length(Mode) + 1, MaxInt));
-        end;
-      AParam.Name:= Trim(Names[AOrdinal - Index]);
-      if Colon > 0 then AParam.TypeName:= Trim(Copy(G, Colon + 1, MaxInt));
-      Exit(True);
-    end;
-    Inc(Index, Length(Names));
-  end;
-end;
-
-{ Is the 0-based parameter AOrdinal of a stored signature declared BY VALUE with a scalar or string type? Writing
-  such a parameter (Inc(AIdx)) changes a local copy: the caller never sees it, so it is no effect. var, out and
-  const are never by-value here; an array, class, pointer or untyped parameter is not judged (False). }
-function IsByValueScalarParam(const ASignature: string; AOrdinal: Integer): Boolean;
-const
-  CScalarTypes: array[0..21] of string = ('Integer', 'Cardinal', 'Int64', 'UInt64', 'NativeInt', 'NativeUInt',
-    'SmallInt', 'ShortInt', 'Byte', 'Word', 'LongInt', 'LongWord', 'Boolean', 'Char', 'string', 'Double',
-    'Single', 'Extended', 'Real', 'Currency', 'AnsiChar', 'WideChar');
-var
-  P: TSignatureParam;
-begin
-  Result:= SignatureParam(ASignature, AOrdinal, P) and P.Mode.IsEmpty and MatchText(P.TypeName, CScalarTypes);
 end;
 
 { ---- side-effect-in-short-circuit ------------------------------------------ }
@@ -906,23 +839,6 @@ begin
   Result:= ContainsStr(S, '{$B+') or ContainsStr(S, '{$BOOLEVAL ON');
 end;
 
-/// <summary>True when an effect witness names a GAP in the proof, not an effect: an unbound callee, a callee with no
-/// facts (a C import), or an unbound member.</summary>
-/// <param name="AWitness">The stored effect_witness text of a routine.</param>
-/// <returns>True for a gap witness. False for a proven effect (a field / global / parameter write, file system,
-/// SQL) and for an empty witness.</returns>
-/// <remarks>2.3 FPFIX23B: the summary keeps ONE witness. When it is a gap, a `g` / `s` flag beside the `?` has no
-/// shown evidence, and the finding would read `has an effect (calls LowerCase (unbound))` -- pure RTL names such
-/// as LowerCase, SameText, MatchStr and the ts_node_* getters were 1,153 of 2,028 findings on the 2.2 self-run.
-/// A finding must show a proven effect (the REVFIX-162A S6 principle: a summary with `?` proves nothing). 2.3
-/// PURITYWIT23: the purity stage now replaces a gap witness by the first global / own-field / parameter witness, so
-/// on a fresh index a gap witness means no such write exists; an index whose purity rows predate that change can
-/// still hide a real global write here until its routines are re-scanned.</remarks>
-function IsGapWitness(const AWitness: string): Boolean;
-begin
-  Result:= ContainsStr(AWitness, '(unbound') or ContainsStr(AWitness, '(no facts for callee)') or
-    ContainsStr(AWitness, '(unbound member)');
-end;
 { 2.13 EFFECTS313: the calls of ASymbolId that have no call edge. `X:= Obj.Next` is a call of the library like `X:= Obj.Next()`,
   but its row is of kind member-access or read, so GetUnresolvedCallsFromSymbol alone does not give it. }
 function CallsWithoutEdge(const AStore: ISymbolStore; ASymbolId: Int64): TArray<TReference>;
@@ -1085,6 +1001,7 @@ var
   LineCache: TDictionary<string, TArray<string>>;
   BoolEvalOf: TDictionary<string, Boolean>;
   Memo    : TMemoChainJudge;
+  Effects : TEffects;
 begin
   Findings:= TList<TLintFinding>.Create;
   Facts   := TDictionary<Int64, TSymbolFacts>.Create;
@@ -1094,15 +1011,23 @@ begin
   LineCache:= TDictionary<string, TArray<string>>.Create;
   BoolEvalOf:= TDictionary<string, Boolean>.Create;
   Memo    := TMemoChainJudge.Create(AStore, Facts, ALibraryStore);
+  Effects := TEffects.Create(AStore, ALibraryStore,
+    function(const ARoutine: TSymbol): Boolean
+    begin
+      Result:= Memo.WritesOnlyMemoField(ARoutine);
+    end);
   try
     for var Fi in AStore.GetAllFileIds do
       FileIdOf.AddOrSetValue(AStore.GetFilePath(Fi), Fi);
     for var F in PurityAllFacts(AStore) do Facts.AddOrSetValue(F.SymbolId, F);
-    for var Sym in PurityRoutines(AStore) do
+    for var Sym in PurityRoutines(AStore) + Effects.CalledWithoutBody do
     begin
       TAstParseCache.ClearAbove;
+      { 2.14: with what it changes through an object it holds, and in each known implementation of a virtual or interface method }
+      var Stored: TSymbolFacts;
+      if not Facts.TryGetValue(Sym.Id, Stored) then Stored:= Default(TSymbolFacts);
       var SF: TSymbolFacts;
-      if (not Facts.TryGetValue(Sym.Id, SF)) or (SF.EffectFree <> CEffectFreeNotProven) then Continue;
+      if not Effects.FactsForCall(Sym, Stored, SF) then Continue;
       var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
       { A write to a by-value scalar parameter is local (Inc(AIdx)); a heap flag beside a '?' is a gap in the
         proof, not a proven effect. Neither alone is an effect worth a finding. }
@@ -1114,7 +1039,9 @@ begin
       { 2.3 FPFIX23B: the only recorded witness is a gap in the proof, not an effect (see IsGapWitness). }
       if (efUnknown in Sum.Flags) and IsGapWitness(SF.EffectWitness) then Continue;
       var BoolRet: Boolean:= IsBooleanReturn(Sym.Signature);
-      var Deliberate: Boolean:= CalleeIsDeliberate(AStore, Sym, Sum, SF.EffectWitness, BoolRet, Memo);
+      { the memo tests read the body of Sym, where a change found behind its calls does not stand; TEffects tested that one }
+      var IsOwnChange: Boolean:= SF.EffectWitness = Stored.EffectWitness;
+      var Deliberate: Boolean:= if IsOwnChange then CalleeIsDeliberate(AStore, Sym, Sum, SF.EffectWitness, BoolRet, Memo) else CalleeIsFetch(Sym, Sum, BoolRet);
       var Fetch: Boolean:= CalleeIsAccumulatorFetch(Sym, Sum, BoolRet);
       { 2.4 FPFIX24-6 P1: a Boolean callee whose only PROVEN effect is writing a var / out parameter is the parse
         chain `if ReadStr(P, S) and ScanNumber(P, N)`; the `?` beside it is a gap in the proof, not an effect (a
@@ -1187,6 +1114,7 @@ begin
     end;
     Result:= Findings.ToArray;
   finally
+    Effects.Free;
     Memo.Free;
     BoolEvalOf.Free;
     LineCache.Free;

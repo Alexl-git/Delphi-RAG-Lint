@@ -229,6 +229,7 @@ uses
   , DRagLint.Core.JsonFile { JsonDocText }
   , DRagLint.Core.FileTime
   , DRagLint.Lint.SpeculativeGenerality { DropHeirsInCompanions }
+  , DRagLint.Lint.EffectFilter
   , DRagLint.Lint.Supersede { 2.4 MARKSUP24: DropSupersededTwins before the marker pass }
   , DRagLint.Core.TextBlocks { HideTextBlockLines -- the marker walk of ApplyLineMarkers }
   , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }
@@ -3488,6 +3489,13 @@ begin
         Result:= ((AArgs.Rule = '') or SameText(AArgs.Rule, pRuleId))
           and ((AArgs.RuleList = '') or MatchText(pRuleId, AArgs.RuleList.Split([','])))
           and Cfg.ShouldKeep(pRuleId, MatchText(pRuleId, ADefaultDisabled));
+      end);
+    { 2.14: before the markers, so a finding that is taken back leaves no marker used }
+    AFindings:= JudgeRepeatedReads(AFindings, AStore,
+      function: ISymbolStore
+      begin
+        var LWhy: string;
+        Result:= OpenLibraryStoreIfCurrent(LintLibraryDb(AArgs), LWhy);
       end);
     AFindings:= ApplyLineMarkers(AFindings, ScopedScan,
       Cfg.ThresholdFor('review-marker-reason-unreviewed', REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS), AUnjudgedRules, AMarkerUnion,

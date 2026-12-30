@@ -175,6 +175,7 @@
         <DCCReference Include="..\query\DRagLint.Query.Fuzzy.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.IdentWords.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Callers.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Effects.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.CallPath.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Types.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Scope.pas"/>
@@ -253,6 +254,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.RttiRules.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.IncludeCycleRules.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.EffectRules.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.EffectFilter.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.SwitchGroups.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.AncestorNotInProject.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UsesAudit.pas"/>

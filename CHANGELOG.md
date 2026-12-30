@@ -19,6 +19,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **MCP `run_compile_check` answers again.** When the file was in the served index, or the compiler had something to say, the call ended with "attempt to write a readonly database". The messages come back now in every case; they are stored only in the index you name with `db`, and the answer says whether that worked.
 - **Form Check judges the grids of the JEDI library and `TValueListEditor`:** titles of a `TJvDBGrid`, rows of a `TJvStringGrid`, rows and first title of a value list. `TwwDBGrid`, `TdxDBGrid`, `TdxDBTreeList`, `TdxTreeList` and `TJvDBUltimGrid` are named as not judged.
 - **DevExpress edits without a stored height take part in the overlap checks.** They count with the smallest height that any look gives them. Before, such an edit was "not judged".
+- **`repeated-else-if-condition`, `duplicate-logical-operand` and `contradictory-condition` know what a condition changes.** They say nothing when reading it changes something, for example a property whose getter counts up: the second read can answer differently. When that is not known, the message says so.
+- `manual-min-max` and `manual-inrange` no longer advise to read such a value once instead of twice, nor to run a setter each time where the `if` ran it only when needed.
+- **`side-effect-in-short-circuit` and `assert-with-side-effect` see virtual methods and methods of an interface**, when every implementation in the index changes something. `query-name-with-effect` also sees a change made that way through an object that the routine holds. Cache fills stay excused.
+
+### Refactorings
+- **`change-signature` says what an argument would lose:** the refusal names the call and what it changes, or that this is not known. An argument whose calls are proved to change nothing can now be dropped or moved, also when it is a property with a getter or a call without brackets.
+- **`lazy-init --defer` asks what the start-up code changes.** It refuses when a statement is known to change something outside of the section, and names each call whose effect is not known.
 
 ## v2.13.0 -- 2026-12-30
 

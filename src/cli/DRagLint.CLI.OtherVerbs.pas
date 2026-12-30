@@ -1535,6 +1535,12 @@ begin
     end;
     Opts.UnitPath:= Target.Path;
   end;
+  if Opts.Defer then
+  begin
+    var LibPath: string:= if Length(AArgs.LibraryDbs) > 0 then AArgs.LibraryDbs[0] else ResolveLibraryDb(AArgs);
+    var LibOk: Boolean;
+    if (LibPath <> '') and TFile.Exists(LibPath) then Opts.LibraryStore:= OpenReadOnlyStore(LibPath, LibOk, True);
+  end;
   { E-NARROW-CHANNEL (148 RN): an --apply run listens, so shutdown / Cancel stop its build and roll it back. }
   if Opts.Apply then OpenGateStandDown('lazy-init', AArgs.DbPath);
   try

@@ -11,7 +11,7 @@
     "what": "`drag-lint lazy-init --unit <name> --plan --db <db>` names what a unit's initialization section does, marks the heavy statements and the globals that could go lazy. `--apply --project <X.dproj>` extracts the body verbatim into a run-once routine through a scratch build and the compile gate. This first phase changes no behaviour. IDE: drag-lint > Refactor > Lazy Initialization....",
     "when": "Use it when the heavy-initialization rule reports a unit and you want the work out of the section.",
     "example": "```text\ndrag-lint lazy-init --unit DRagLint.Core.ControlChannel --plan --db _D-RAG\\drag-lint.sqlite\nlazy-init: ...\\src\\core\\DRagLint.Core.ControlChannel.pas  DRagLint.Core.ControlChannel: 2 statement(s), not reported heavy, routine EnsureDRa...\n  light line 2065  GBeatLock:= TCriticalSection.Create;\n  global GBeatLock (implementation section): 15 reader(s) in the unit, 0 elsewhere, lazy_candidate=true\n```\n\nRun on the DL source (2.3.0), lines cut. `--apply --project <X.dproj>` writes the plan (not run).",
-    "flags": "--unit `<name>` (or the path of the unit; a name of two indexed files is refused) or --all picks the units; --plan, --preview-json or --apply choose dry run, edit-set JSON or write; --name `<routine>` names the new routine; --defer also makes the globals lazy; --project, --platform, --rsvars and --build-timeout drive the compile gate and --no-compile skips it; --no-backup skips the .bak copies."
+    "flags": "--unit `<name>` (or the path of the unit; a name of two indexed files is refused) or --all picks the units; --plan, --preview-json or --apply choose dry run, edit-set JSON or write; --name `<routine>` names the new routine; --defer also makes the globals lazy, refuses when the start-up code is known to change something outside of its section, and names each call whose effect is not known; --project, --platform, --rsvars and --build-timeout drive the compile gate and --no-compile skips it; --no-backup skips the .bak copies."
   },
   "wikiPage": "lazy-init",
   "surfaces": [
@@ -132,9 +132,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-26",
+    "date": "2026-12-30",
     "by": "ENGINE",
-    "build": "2.8.0",
-    "surfaceHash": "2beb2239f9a7fdb0558beab858338c58972bd1716da078edaa45f8c835977b3e"
+    "build": "2.13.0",
+    "surfaceHash": "f57620bdcb56e2203ed158def2dfb1f3fd0ef00c63d6c374a3a7f72bd8c041ad"
   }
 }
