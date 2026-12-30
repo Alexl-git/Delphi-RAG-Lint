@@ -457,14 +457,14 @@ type
   /// </remarks>
   TDfmrPlanExtension = reference to procedure(pHost: TDfmrPlanHost);
 
-  /// <summary>Kind of a source that states a field fact (1.69 TT-RECON-ENG): a persistent field of a dataset, or a
-  /// DB grid column.</summary>
+  /// <summary>Kind of a source that states a field fact (1.69 TT-RECON-ENG): a persistent field of a dataset, a
+  /// DB grid column, or (2.14) a control with a caption or a label, a layout item, or a literal in the unit.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas), declaration (DRagLint.FieldRepo.ReconcileRun.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TDfmrFactKind = (dfkDataset, dfkGrid);
+  TDfmrFactKind = (dfkDataset, dfkGrid, dfkControl);
 
   /// <summary>Where one field fact comes from (1.69 TT-RECON-ENG, spec E1: every source, not the first only).</summary>
   /// <remarks>
@@ -692,6 +692,7 @@ uses
   System.SysUtils,
   System.Classes,
   System.IOUtils,
+  System.RegularExpressions,
   System.StrUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
@@ -710,6 +711,7 @@ uses
   DRagLint.FieldRepo.GridRead,
   DRagLint.FieldRepo.GridReadPlan,
   DRagLint.FieldRepo.GridViewEventRead,
+  DRagLint.FieldRepo.CaptionSources,
   DRagLint.FieldRepo.CaptionRule,
   DRagLint.FieldRepo.CacheOriginTrace,
   DRagLint.FieldRepo.AddColumn,
@@ -749,6 +751,7 @@ const
   COL_DEST_KEY = 'DESTKEY';
   COL_DEST_VALUE = 'DESTVALUE';
   COL_VISIBLE = 'VISIBLE';
+  FORMAT_COLUMNS: array[0..1] of string = ('DISPLAY_FORMAT', 'EDIT_FORMAT');
   COL_FORM = 'FORM_NAME';
   COL_VIEW = 'VIEW_NAME';
   COL_COLUMN = 'COLUMN_NAME';
@@ -776,6 +779,8 @@ type
     Blocked: string;
     Source: string;
     Count: Integer; // how many components state this value (the OQ3 caption tie-break)
+    Shown: Boolean; // 2.14: no persistent field states it, a grid, a control or a label of a form shows it
+    Borrowed: Boolean; // 2.14: Shown, and the forms show the same caption for other fields it fits as well or better
   end;
 
   { Everything the read datasets state about one column (or event) of a field. }
@@ -784,6 +789,20 @@ type
     Values: TArray<TFactValue>;
     procedure Add(const pValue, pBlocked, pSource: string);
     function Good: TArray<TFactValue>;
+  end;
+
+  { A caption a form shows for a field without a persistent field that states it (2.14). }
+  TShownCaption = record
+    Caption: string;
+    Source: string;
+    IsLabel: Boolean; // a label beside the control, not a caption of its own
+  end;
+
+  { The caption votes of one field, in the order of the read. }
+  TShownField = class
+    TableName: string;
+    FieldName: string;
+    Captions: TArray<TShownCaption>;
   end;
 
   TFieldFacts = class;
@@ -799,6 +818,7 @@ type
     NewColumns: TArray<TFrNewColumn>; // the column each data field would get when the schema has none (2.9 FEV29-D)
     procedure AddNewColumn(const pColumn: TFrNewColumn);
     procedure Add(const pColumn, pValue, pBlocked, pSource: string);
+    procedure AddShown(const pCaption, pSource: string; pBorrowed: Boolean);
     function Kinds: TArray<TFactValue>;
   end;
 
@@ -907,6 +927,20 @@ type
     FUnchecked: TDictionary<string, string>;      // KeyOf(table, field) of a placed field whose input needs an offer -> why
     FFactSource: TDfmrFactSource; // the component whose facts are being read (fact observer, 1.69 TT-RECON-ENG)
     FReconciled: TDictionary<string, string>; // TABLE|FIELD|PROPERTY of a DL_FIELD_PROVENANCE row -> its winner (schema 10)
+    FShown: TObjectDictionary<string, TShownField>;  // KeyOf(table, field) -> the captions the forms show (2.14)
+    FShownOrder: TList<TShownField>;
+    FCaptionTables: TDictionary<string, TArray<TViewSource>>; // `form|data source|dataset|table` -> the datasets behind it
+    procedure AddShown(const pTable, pField, pCaption, pSource: string; pIsLabel: Boolean = False);
+    function DataSourceDataset(const pForm: TDfmrForm; const pName: string; out pDataset: string): Boolean;
+    function CaptionDatasets(const pForm: TDfmrForm; const pCaption: TCaptionSource): TArray<TViewSource>;
+    function CaptionField(const pForm: TDfmrForm; const pCaption: TCaptionSource; const pDataset: string;
+      out pTable, pField: string): Boolean;
+    function ReportedField(const pView: TViewSource; const pName: string; out pTable, pField: string): Boolean;
+    function ComponentField(const pForm: TDfmrForm; const pName: string; out pTable, pField: string): Boolean;
+    procedure ReadShown(const pForm: TDfmrForm; const pDataset: string);
+    procedure ReadInheritedLabels(const pForm: TDfmrForm; const pDataset: TDfmrDataset; const pFields: TArray<TDfmrFieldRef>);
+    function BorrowedCaptions: TArray<string>;
+    procedure MergeShown;
     procedure LoadReconciled;
     function Reconciled(pFacts: TFieldFacts; const pColumn: string; out pWhy: string): Boolean;
     procedure Observe(const pTable, pField, pColumn, pValue, pBlocked: string);
@@ -1099,6 +1133,8 @@ begin
   VValue.Blocked := pBlocked;
   VValue.Source := pSource;
   VValue.Count := 1;
+  VValue.Shown := False;
+  VValue.Borrowed := False;
   Values := Values + [VValue];
 end;
 
@@ -1160,6 +1196,47 @@ begin
     NewColumns := NewColumns + [pColumn]
   else
     NewColumns := [pColumn] + NewColumns;
+end;
+
+{ True when a persistent field states a caption that names something (not ZZ). }
+function StatesCaption(const pColumn: TFactColumn): Boolean;
+var
+  VValue: TFactValue;
+begin
+  Result := False;
+  for VValue in pColumn.Values do
+    Result := Result or not (VValue.Shown or IsPlaceholderCaption(VValue.Value));
+end;
+
+{ A caption of a grid, a control or a label. It is a vote for a caption a persistent field states; only when none does it
+  is a value of its own. The fact observer has it already (TDfmRead.ReadShown). }
+procedure TFieldFacts.AddShown(const pCaption, pSource: string; pBorrowed: Boolean);
+var
+  VI, VValue: Integer;
+  VOnAdded: TFactAdded;
+begin
+  for VI := 0 to High(Columns) do
+    if Columns[VI].Name = COL_DISPLAY_LABEL then
+    begin
+      for VValue := 0 to High(Columns[VI].Values) do
+        if SameCaption(Columns[VI].Values[VValue].Value, pCaption) and (Columns[VI].Values[VValue].Blocked = '') then
+        begin
+          Inc(Columns[VI].Values[VValue].Count);
+          Exit;
+        end;
+      if StatesCaption(Columns[VI]) then
+        Exit;
+    end;
+  VOnAdded := OnAdded;
+  OnAdded := nil;
+  Add(COL_DISPLAY_LABEL, pCaption, '', pSource);
+  OnAdded := VOnAdded;
+  for VI := 0 to High(Columns) do
+    if Columns[VI].Name = COL_DISPLAY_LABEL then
+    begin
+      Columns[VI].Values[High(Columns[VI].Values)].Shown := True;
+      Columns[VI].Values[High(Columns[VI].Values)].Borrowed := pBorrowed;
+    end;
 end;
 
 function TFieldFacts.Kinds: TArray<TFactValue>;
@@ -1298,6 +1375,9 @@ begin
   FRoots := TDictionary<string, string>.Create;
   FUnits := TObjectDictionary<string, TDfmrUnit>.Create([doOwnsValues]);
   FFacts := TObjectDictionary<string, TFieldFacts>.Create([doOwnsValues]);
+  FShown := TObjectDictionary<string, TShownField>.Create([doOwnsValues]);
+  FShownOrder := TList<TShownField>.Create;
+  FCaptionTables := TDictionary<string, TArray<TViewSource>>.Create;
   FOrder := TList<TFieldFacts>.Create;
   FGridRows := TList<TGridRow>.Create;
   FGridSeen := TDictionary<string, Boolean>.Create;
@@ -1350,6 +1430,9 @@ begin
   FGridSeen.Free;
   FGridRows.Free;
   FOrder.Free;
+  FCaptionTables.Free;
+  FShownOrder.Free;
+  FShown.Free;
   FFacts.Free;
   FUnits.Free;
   FRoots.Free;
@@ -2694,6 +2777,7 @@ begin
   if Length(VFull.InheritedFields) > 0 then
     FWarnings.Add(Format('%s %s: %d inherited fields not read (FieldName is in the ancestor''s DFM): %s', [VReport.DfmName,
       VFull.Name, Length(VFull.InheritedFields), string.Join(', ', VFull.InheritedFields)]));
+  ReadInheritedLabels(pForm, pOwn, VReport.Fields);
   ReadDatasetEvents(pForm, pOwn, VFull, VSource, VOwnReason, VIsCalcBlocked or not HasCalcField(VFull));
   FPlan.Datasets := FPlan.Datasets + [VReport];
 end;
@@ -2847,12 +2931,289 @@ begin
     Result := VLinked;
 end;
 
+{ ---- captions the forms show (2.14, CAPTIONS314) ---- }
+
+{ The DataSet of a data source of the form, or of the ancestor form that declares it (2.14). }
+function TDfmRead.DataSourceDataset(const pForm: TDfmrForm; const pName: string; out pDataset: string): Boolean;
+var
+  VFile: string;
+  VPair: TDfmrPair;
+begin
+  pDataset := '';
+  for VFile in FormChain(pForm) do
+    for VPair in Form(VFile).DataSources do
+      if SameText(VPair.Name, pName) and (VPair.Value <> '') then
+      begin
+        pDataset := VPair.Value;
+        Exit(True);
+      end;
+  Result := False;
+end;
+
+{ The datasets behind a caption: the one of its data source, else each one the units of the form give to the data source. }
+function TDfmRead.CaptionDatasets(const pForm: TDfmrForm; const pCaption: TCaptionSource): TArray<TViewSource>;
+var
+  VKey, VLocal, VFile, VName, VDataset: string;
+  VNames: TArray<string>;
+  VOwner, VTargetForm: TDfmrForm;
+  VView: TViewSource;
+begin
+  VKey := LowerCase(string.Join('|', [pForm.FileName, pCaption.DataSource, pCaption.DataSet, pCaption.TableName]));
+  if FCaptionTables.TryGetValue(VKey, Result) then
+    Exit;
+  Result := nil;
+  VNames := nil;
+  VOwner := pForm;
+  if pCaption.TableName <> '' then
+  begin
+    VView := Default(TViewSource);
+    VView.Found := True;
+    VView.Source.TableName := pCaption.TableName;
+    Result := [VView];
+  end
+  else if pCaption.DataSet <> '' then
+    VNames := [pCaption.DataSet]
+  else if OwnerForm(pForm, pCaption.DataSource, VOwner, VLocal) then
+    if DataSourceDataset(VOwner, VLocal, VDataset) then
+      VNames := [VDataset]
+    else
+      for VFile in FormChain(VOwner) do
+        VNames := VNames + DatasetsGivenTo(UnitText(VFile), VLocal);
+  for VName in VNames do
+  begin
+    VView := Default(TViewSource);
+    VView.Found := LookupTarget(VOwner, VName, VView.Dataset) and OwnerForm(VOwner, VName, VTargetForm, VLocal);
+    if not VView.Found then
+      Continue;
+    VView.Form := VTargetForm;
+    VView.Local := SameText(VTargetForm.FileName, pForm.FileName);
+    VView.Source := ViewDatasetSource(VTargetForm, VView.Dataset);
+    Result := Result + [VView];
+  end;
+  FCaptionTables.Add(VKey, Result);
+end;
+
+{ The table and column read-dfm gave the persistent field of a dataset of this read: also a calc field of a join. }
+function TDfmRead.ReportedField(const pView: TViewSource; const pName: string; out pTable, pField: string): Boolean;
+var
+  VReport: TDfmrDatasetReport;
+  VRef: TDfmrFieldRef;
+begin
+  Result := False;
+  for VReport in FPlan.Datasets do
+    if SameText(VReport.Dataset, pView.Dataset.Name) and SameText(VReport.DfmFile, pView.Form.FileName) then
+      for VRef in VReport.Fields do
+        if SameText(VRef.FieldName, Trim(pName)) then
+        begin
+          pTable := VRef.TableName;
+          pField := VRef.Column;
+          Exit(pTable <> '');
+        end;
+end;
+
+{ The table and column behind a persistent field component (`tblXQTY`, `dmX.tblXQTY`) the unit names. }
+function TDfmRead.ComponentField(const pForm: TDfmrForm; const pName: string; out pTable, pField: string): Boolean;
+var
+  VOwner: TDfmrForm;
+  VLocal: string;
+  VReport: TDfmrDatasetReport;
+  VRef: TDfmrFieldRef;
+begin
+  Result := False;
+  if not OwnerForm(pForm, pName, VOwner, VLocal) then
+    Exit;
+  for VReport in FPlan.Datasets do
+    if SameText(VReport.DfmFile, VOwner.FileName) then
+      for VRef in VReport.Fields do
+        if SameText(VRef.CompName, VLocal) then
+        begin
+          pTable := VRef.TableName;
+          pField := VRef.Column;
+          Exit(pTable <> '');
+        end;
+end;
+
+{ The one table and column a caption is about. A data source that gets several datasets counts when all that are found
+  lead to the same column. pDataset = only a dataset of that name on this form ('' = any). }
+function TDfmRead.CaptionField(const pForm: TDfmrForm; const pCaption: TCaptionSource; const pDataset: string;
+  out pTable, pField: string): Boolean;
+var
+  VView: TViewSource;
+  VTable, VField, VReason: string;
+begin
+  pTable := '';
+  pField := '';
+  if pCaption.FieldComponent <> '' then
+    Exit((pDataset = '') and ComponentField(pForm, pCaption.FieldComponent, pTable, pField));
+  for VView in CaptionDatasets(pForm, pCaption) do
+  begin
+    if (pDataset <> '') and not (VView.Local and SameText(VView.Dataset.Name, pDataset)) then
+      Exit(False);
+    if not ReportedField(VView, pCaption.FieldName, VTable, VField)
+      and not FieldSource(VView.Source, NamedField(VView.Dataset, pCaption.FieldName), VTable, VField, VReason) then
+      Exit(False);
+    if (pTable <> '') and not (SameText(pTable, VTable) and SameText(pField, VField)) then
+      Exit(False);
+    pTable := VTable;
+    pField := VField;
+  end;
+  Result := (pTable <> '') and (pField <> '');
+end;
+
+procedure TDfmRead.AddShown(const pTable, pField, pCaption, pSource: string; pIsLabel: Boolean);
+var
+  VField: TShownField;
+  VOne: TShownCaption;
+begin
+  if IsDefaultCaption(pField, pCaption) then
+    Exit;
+  if not FShown.TryGetValue(KeyOf(pTable, pField), VField) then
+  begin
+    VField := TShownField.Create;
+    FShown.Add(KeyOf(pTable, pField), VField);
+    VField.TableName := pTable;
+    VField.FieldName := pField;
+    FShownOrder.Add(VField);
+  end;
+  VOne.Caption := pCaption;
+  VOne.Source := pSource;
+  VOne.IsLabel := pIsLabel;
+  VField.Captions := VField.Captions + [VOne];
+end;
+
+{ The captions one form shows. Runs after every file was read: a module may follow the form that uses it. }
+procedure TDfmRead.ReadShown(const pForm: TDfmrForm; const pDataset: string);
+var
+  VOne: TCaptionSource;
+  VTable, VField: string;
+begin
+  for VOne in pForm.Captions + ReadCodeCaptions(UnitText(pForm.FileName)) do
+    if CaptionField(pForm, VOne, pDataset, VTable, VField) then
+    begin
+      AddShown(VTable, VField, VOne.Caption, ExtractFileName(pForm.FileName) + ' ' + VOne.Component, VOne.Kind = cskLabel);
+      if VOne.InView then
+        Continue; // ReadColumn told the observer
+      FFactSource.Kind := if VOne.Kind = cskGrid then dfkGrid else dfkControl;
+      FFactSource.Dfm := if VOne.Kind = cskCode then ChangeFileExt(pForm.FileName, '.pas') else pForm.FileName;
+      FFactSource.Form := pForm.FormName;
+      FFactSource.Owner := VOne.Owner;
+      FFactSource.Component := VOne.Component;
+      FFactSource.Line := VOne.Line;
+      Observe(VTable, VField, DFMR_FACT_GRID_CAPTION, VOne.Caption, '');
+    end;
+end;
+
+{ The DisplayLabel a form states for a field its ancestor declares: the caption this form shows (2.14). }
+procedure TDfmRead.ReadInheritedLabels(const pForm: TDfmrForm; const pDataset: TDfmrDataset;
+  const pFields: TArray<TDfmrFieldRef>);
+var
+  VLabel: TDfmrPair;
+  VRef: TDfmrFieldRef;
+begin
+  for VLabel in pDataset.InheritedLabels do
+    for VRef in pFields do
+      if SameText(VRef.CompName, VLabel.Name) and (VRef.TableName <> '') then
+      begin
+        AddShown(VRef.TableName, VRef.Column, NormaliseCaption(VLabel.Value), ExtractFileName(pForm.FileName) + ' ' + VLabel.Name);
+        FFactSource.Kind := dfkDataset;
+        FFactSource.Component := VRef.CompName;
+        Observe(VRef.TableName, VRef.Column, COL_DISPLAY_LABEL, NormaliseCaption(VLabel.Value), '');
+      end;
+end;
+
+{ `table|field|caption` in lower case. }
+function CaptionKey(pField: TShownField; const pCaption: string): string;
+begin
+  Result := LowerCase(string.Join('|', [pField.TableName, pField.FieldName, pCaption]));
+end;
+
+{ True for a label that starts with a small letter, or is one short word with a full stop. }
+function IsPartOfSentence(const pLabel: string): Boolean;
+begin
+  Result := TRegEx.IsMatch(pLabel, '^(?:[a-z].*|\w{1,4}\.)$');
+end;
+
+{ The captions that share no word with their field and that the forms show for two other fields of the table too, or for
+  one whose name it fits: labels copied with their edit and filled at run time ("Company" beside 16 edits). Also a label that is
+  a part of a sentence or a unit ("[30] over [5]", "every [2] Hrs."). }
+function TDfmRead.BorrowedCaptions: TArray<string>;
+const
+  MANY_FIELDS = 3;
+var
+  VUses, VFits: TDictionary<string, Integer>; // `table|caption` -> fields that show it, and those of them it fits
+  VField: TShownField;
+  VOne: TShownCaption;
+  VText: string;
+  VCount: Integer;
+  VSeen, VResult: TStringList;
+begin
+  VUses := TDictionary<string, Integer>.Create;
+  VFits := TDictionary<string, Integer>.Create;
+  VSeen := TStringList.Create(dupIgnore, True, False);
+  VResult := TStringList.Create(dupIgnore, True, False);
+  try
+    for VField in FShownOrder do
+      for VOne in VField.Captions do
+      begin
+        if VSeen.IndexOf(CaptionKey(VField, VOne.Caption)) >= 0 then
+          Continue;
+        VSeen.Add(CaptionKey(VField, VOne.Caption));
+        VText := LowerCase(VField.TableName + '|' + VOne.Caption);
+        if not VUses.TryGetValue(VText, VCount) then
+          VCount := 0;
+        VUses.AddOrSetValue(VText, VCount + 1);
+        if CaptionAffinity(VField.FieldName, VOne.Caption) > 0 then
+          VFits.AddOrSetValue(VText, 1);
+      end;
+    for VField in FShownOrder do
+      for VOne in VField.Captions do
+      begin
+        VText := LowerCase(VField.TableName + '|' + VOne.Caption);
+        if (CaptionAffinity(VField.FieldName, VOne.Caption) = 0) and (VFits.ContainsKey(VText) or (VUses[VText] >= MANY_FIELDS)
+          or (VOne.IsLabel and IsPartOfSentence(VOne.Caption))) then
+          VResult.Add(CaptionKey(VField, VOne.Caption));
+      end;
+    Result := VResult.ToStringArray;
+  finally
+    VResult.Free;
+    VSeen.Free;
+    VFits.Free;
+    VUses.Free;
+  end;
+end;
+
+{ Hands the shown captions to the fields the plan or the repository knows. One that is too long for the column is a
+  warning, no change: it could never be stored and would be planned again by every read. }
+procedure TDfmRead.MergeShown;
+var
+  VTable: TRepoTable;
+  VColumn: TRepoColumn;
+  VField: TShownField;
+  VOne: TShownCaption;
+  VKey: string;
+  VBorrowed: TArray<string>;
+begin
+  VBorrowed := BorrowedCaptions;
+  for VField in FShownOrder do
+  begin
+    VKey := KeyOf(VField.TableName, VField.FieldName);
+    if FFacts.ContainsKey(VKey) or FRows.ContainsKey(VKey) then
+      for VOne in VField.Captions do
+        if FindRepoTable(FIELDS_TABLE, VTable) and VTable.FindColumn(COL_DISPLAY_LABEL, VColumn)
+          and (Length(VOne.Caption) > VColumn.MaxLen) then
+          FWarnings.Add(Format('%s.%s %s: not stored: "%s" is longer than %d characters (%s)', [VField.TableName,
+            VField.FieldName, COL_DISPLAY_LABEL, VOne.Caption, VColumn.MaxLen, VOne.Source]))
+        else
+          FactsOf(VField.TableName, VField.FieldName).AddShown(VOne.Caption, VOne.Source,
+            MatchStr(CaptionKey(VField, VOne.Caption), VBorrowed));
+  end;
+end;
+
 { The dataset behind the data source of a view. Event code names the fields of a dataset on another form by that form, so
   the context has no fields then. }
 function TDfmRead.ViewSource(const pForm: TDfmrForm; const pView: TDfmrGridView): TViewSource;
 var
-  VName: string;
-  VPair: TDfmrPair;
+  VName, VDataset: string;
   VOwner: TDfmrForm;
 begin
   Result := Default(TViewSource);
@@ -2860,14 +3221,14 @@ begin
   Result.Context.Components := pForm.Components;
   if (pView.DataSource = '') or not OwnerForm(pForm, pView.DataSource, VOwner, VName) then
     Exit;
-  for VPair in VOwner.DataSources do
-    if SameText(VPair.Name, VName) and (VPair.Value <> '') then
-    begin
-      Result.Found := LookupTarget(VOwner, VPair.Value, Result.Dataset);
-      Result.Local := SameText(VOwner.FileName, pForm.FileName) and not VPair.Value.Contains('.');
-    end;
+  if DataSourceDataset(VOwner, VName, VDataset) then
+  begin
+    Result.Found := LookupTarget(VOwner, VDataset, Result.Dataset);
+    Result.Local := SameText(VOwner.FileName, pForm.FileName) and not VDataset.Contains('.');
+  end;
   if not Result.Found then
     Exit;
+  Result.Form := VOwner;
   Result.Source := ViewDatasetSource(VOwner, Result.Dataset);
   if Result.Local then
     Result.Context := CodeContext(pForm, Result.Dataset, Result.Source);
@@ -2984,12 +3345,35 @@ begin
   FItems.Add(VItem);
 end;
 
+{ True for the one storable value a new row takes with its insert. A placeholder caption (ZZ) is offered, not taken. }
+function IsAgreed(const pColumn: TFactColumn; const pValues: TArray<TFactValue>): Boolean;
+begin
+  Result := (Length(pValues) = 1) and (pValues[0].Blocked = '')
+    and ((pColumn.Name <> COL_DISPLAY_LABEL) or not (pValues[0].Borrowed or IsPlaceholderCaption(pValues[0].Value)));
+end;
+
+{ 2.14: the format more than half of the components state; -1 = none. Only a format: a width belongs to its form. }
+function MajorityFormat(const pColumn: TFactColumn; const pValues: TArray<TFactValue>; const pOld: string): Integer;
+var
+  VI, VTotal: Integer;
+begin
+  Result := -1;
+  if (pOld <> '') or not MatchText(pColumn.Name, FORMAT_COLUMNS) then
+    Exit;
+  VTotal := 0;
+  for VI := 0 to High(pValues) do
+    Inc(VTotal, pValues[VI].Count);
+  for VI := 0 to High(pValues) do
+    if (pValues[VI].Count * 2 > VTotal) and (pValues[VI].Blocked = '') then
+      Result := VI;
+end;
+
 { One change per value the datasets state for a column: checked when there is one, unchecked alternatives otherwise. }
 procedure TDfmRead.PlanColumn(pFacts: TFieldFacts; const pColumn: TFactColumn; const pOld: string);
 var
   VValues: TArray<TFactValue>;
   VValue: TFactValue;
-  VI: Integer;
+  VI, VMajority: Integer;
 begin
   if pColumn.Name = COL_DISPLAY_LABEL then
   begin
@@ -2999,13 +3383,15 @@ begin
   VValues := pColumn.Good;
   if (Length(VValues) = 1) and SameCell(pColumn.Name, VValues[0].Value, pOld) then
     Exit;
+  VMajority := MajorityFormat(pColumn, VValues, pOld);
   for VValue in VValues do
   begin
     if SameCell(pColumn.Name, VValue.Value, pOld) and (VValue.Blocked = '') then
       Continue;
     VI := AddChange(fcoUpdate, pFacts, pColumn.Name, pOld, VValue.Value);
     FChanges.List[VI].Blocked := VValue.Blocked;
-    FChanges.List[VI].Checked := (Length(VValues) = 1) and (VValue.Blocked = '');
+    FChanges.List[VI].Checked := ((Length(VValues) = 1) or ((VMajority >= 0) and (VValues[VMajority].Value = VValue.Value)))
+      and (VValue.Blocked = '');
   end;
   if Length(VValues) > 1 then
     for VValue in VValues do
@@ -3021,7 +3407,7 @@ procedure TDfmRead.PlanCaption(pFacts: TFieldFacts; const pColumn: TFactColumn; 
 var
   VValues: TArray<TFactValue>;
   VCandidates: TArray<TCaptionCandidate>;
-  VRepoWins: Boolean;
+  VRepoWins, VTied: Boolean;
   VBest, VI, VChange: Integer;
 begin
   VValues := pColumn.Good;
@@ -3029,12 +3415,18 @@ begin
   SetLength(VCandidates, Length(VValues));
   for VI := 0 to High(VValues) do
   begin
-    VCandidates[VI].Caption := VValues[VI].Value;
+    { A grid titles a column with the field name (AttrCode) unless somebody wrote a title: that is no vote against one. }
+    VCandidates[VI].Caption := if VValues[VI].Shown and (Length(VValues) > 1) and SameText(VValues[VI].Value, pFacts.FieldName)
+      then '' else VValues[VI].Value;
     VCandidates[VI].Count := VValues[VI].Count;
   end;
-  VBest := if VRepoWins then -1 else BestCaption(pFacts.FieldName, VCandidates);
+  VBest := BestCaption(pFacts.FieldName, VCandidates, VTied);
+  if VRepoWins or ((VBest >= 0) and VValues[VBest].Shown and (VTied or VValues[VBest].Borrowed)) then
+    VBest := -1; // 2.14: a caption no persistent field states is only offered when others tie with it or it is borrowed
   for VI := 0 to High(VValues) do
   begin
+    if VRepoWins and VValues[VI].Shown then
+      Continue;
     if (NormaliseCaption(pOld) = VValues[VI].Value) and (VValues[VI].Blocked = '') then
       Continue;
     VChange := AddChange(fcoUpdate, pFacts, pColumn.Name, pOld, VValues[VI].Value);
@@ -3151,7 +3543,7 @@ begin
   for VColumn in pFacts.Columns do
   begin
     VValues := VColumn.Good;
-    if (Length(VValues) = 1) and (VValues[0].Blocked = '') then
+    if IsAgreed(VColumn, VValues) then
       VCols := VCols + [MakePair(VColumn.Name, VValues[0].Value)];
   end;
   if LacksColumn(pFacts) and PlanAddColumn(pFacts, VCols) then
@@ -3168,7 +3560,7 @@ begin
   for VColumn in pFacts.Columns do
   begin
     VValues := VColumn.Good;
-    if (Length(VValues) > 1) or (VValues[0].Blocked <> '') then
+    if not IsAgreed(VColumn, VValues) then
       PlanColumn(pFacts, VColumn, '');
   end;
 end;
@@ -3527,6 +3919,7 @@ var
   VFile: string;
   VForms: TArray<string>;
 begin
+  MergeShown;
   for VFacts in FOrder do
     if FRows.TryGetValue(KeyOf(VFacts.TableName, VFacts.FieldName), VRow) then
       PlanExisting(VFacts, VRow)
@@ -4048,6 +4441,8 @@ begin
       'migrate --apply)', [RepoSchemaVersion(FRepo), FHomesLeftOut]));
   if (pDataset <> '') and (Length(FPlan.Datasets) = 0) then
     raise EDfmReadError.CreateFmt('no dataset %s in the DFM', [pDataset]);
+  for VFile in FFiles do
+    ReadShown(Form(VFile), pDataset);
   PlanAll(pFiles, pDataset = '');
   if Assigned(GPlanExtension) then
     GPlanExtension(Self); { v156 GCR-2: the LIN-2 call line (DRagLint.FieldRepo.DfmReadDerived registers) }

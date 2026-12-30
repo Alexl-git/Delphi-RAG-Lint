@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV314CaptionsTest.A1_Labels
+TDLV314CaptionsTest.A2_LabelsThatAreNone
+TDLV314CaptionsTest.A3_CheckBoxAndDatasetInCode
+TDLV314CaptionsTest.A4_LayoutItem
+TDLV314CaptionsTest.A5_CopiedLabel
+TDLV314CaptionsTest.B1_GridColumns
+TDLV314CaptionsTest.B2_TieIsOffered
+TDLV314CaptionsTest.B3_PersistentFieldWins
+TDLV314CaptionsTest.C1_InheritedField
+TDLV314CaptionsTest.C2_LiteralInCode
+TDLV314CaptionsTest.D1_RepositoryCaptionStays
+TDLV314CaptionsTest.E1_FormatOfTheMajority
+TDLV314CaptionsTest.F1_ReconcileVotes
+TDLV314CaptionsTest.F2_ReconcileProvenance
+TDLV314CaptionsTest.G1_ReadGrid

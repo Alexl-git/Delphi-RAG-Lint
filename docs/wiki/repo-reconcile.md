@@ -29,7 +29,11 @@ read with `repo read-dfm`'s own reader (same tables, joins, dataset homes, inher
 
 **Sources.** A persistent field of a dataset votes for every property it states. A DB grid column (table and banded
 cxGrid views) votes for `DISPLAY_LABEL` with its own `Caption` (an empty caption is no vote: the grid shows the field's
-label), and for `DISPLAY_FORMAT`, `EDIT_FORMAT`, `EditMask` and `ALIGNMENT` with its `Properties.*` lines. Width,
+label), and for `DISPLAY_FORMAT`, `EDIT_FORMAT`, `EditMask` and `ALIGNMENT` with its `Properties.*` lines. A control
+votes for `DISPLAY_LABEL` with the caption the user reads for it (2.14): columns of the other grids and trees, the own
+caption of a check box, its label, its layout item, a `DisplayLabel` literal in the unit; the places are those of
+[read-dfm](repo-read-dfm.md), "Captions the form shows". The report has them as kind `grid` or `control`
+(`datasetVotes`, `gridVotes`, `controlVotes`), and `ORIGIN_KIND` of a picked value says which it was. Width,
 Visible and the other column options belong to the view and are never rows.
 
 ## The preselect rule
@@ -39,6 +43,8 @@ Visible and the other column options belong to the view and are never rows.
 2. A caption equal to the field name ranks **last**: it is considered only when nothing else is stated, and then only
    when the repository caption is empty. It never overwrites a caption.
 3. The single value with the most votes is preselected. Two or more sharing the top: a **tie**, nothing preselected.
+   Spellings of one caption (`Adj. hrs`, `Adj hrs`) vote together, and a caption that names nothing (`ZZ`, `...`,
+   `Label7`) is not preselected while another one is stated (2.14).
 4. `Tag` and `VISIBLE` differ per form on purpose: `formLocal`, listed, never preselected, not pickable.
    `STRING_SIZE` belongs to the database schema: a different DFM size is `schemaDrift` (a stale persistent field).
 5. The repository value and an absent property are no votes. With `--absent-votes` the dataset fields that do not

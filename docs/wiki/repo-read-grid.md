@@ -96,6 +96,10 @@ names, else the column name without the view name in front (`tvOrdersSTATUS` in 
 reusable by every grid of that table (Write to Grid or Layout offers it). An entry that exists is never changed. A
 view whose dataset has no repository table stores its columns but no entry (a warning says so).
 
+**The caption of the field (2.14).** A field a column of the form shows and that has no caption in the repository gets the
+one `repo read-dfm` finds for it in this form (`DL_FIELDS_INFO TABLE|FIELD DISPLAY_LABEL`), after the changes of the
+views. A caption in the repository is never changed, and several captions with equal votes are listed unchecked.
+
 **Which table.** The table of a dataset is found the way `repo read-dfm` finds it (`UpdateOptions.UpdateTableName`,
 `TableName`, the `FROM` of the SQL, links to other datasets).
 
