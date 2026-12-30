@@ -95,7 +95,7 @@ const
     // 2.5 ORMDDL25: repo ddl parses these itself (DRagLint.CLI.RepoRegen.ParseRegenArgs), not into TArgs.
     '--phase', '--constraints-late', '--none-record',
     // 2.14 LIKETHAT314: repo setup-like reads these from ParamStr, not into TArgs.
-    '--to-dataset', '--to-view',
+    '--to-dataset', '--to-view', '--undo',
     // 2.9 FEV29: repo event-side, repo describe and repo sync-events read these from ParamStr, not into TArgs.
     '--derive', '--event-sides', '--set', '--server-project', '--targets', '--to-server'];
 

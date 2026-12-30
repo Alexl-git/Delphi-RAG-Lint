@@ -2,11 +2,11 @@ unit DLT.T5cs4.V152PlugframeCmdtable;
 
 /// <summary>Twin of tests\plugin\run_v152_PLUGFRAME_cmdtable.ps1: the 1.52 plugin command table -- package membership of
 /// Cmd152 and the six command units, one BuildCmd152Menu hook in Editor.pas with every menu-building line identical to the base
-/// commit, the headless table (ids, owners, hidden unless enabled, 18 rows) built into a fixture copy of the drag-lint root, and
+/// commit, the headless table (ids, owners, hidden unless enabled, 19 rows) built into a fixture copy of the drag-lint root, and
 /// every AfterCaption a row names existing in Editor.pas.</summary>
-/// <remarks>91 tests, in the runner's order: 21 package checks (7 units x file / .dpk contains / .dproj), 3 Editor.pas checks
+/// <remarks>94 tests, in the runner's order: 21 package checks (7 units x file / .dpk contains / .dproj), 3 Editor.pas checks
 /// (one hook, base extraction positive control, lines identical), 1 headless-buildable Cmd152, 1 row count, 6 required ids, 1
-/// hidden-unless-enabled, 1 AfterCaption anchors, then the 57 checks of the runner's generated Cmd152Check.dpr (run with
+/// hidden-unless-enabled, 1 AfterCaption anchors, then the 60 checks of the runner's generated Cmd152Check.dpr (run with
 /// --allow-visible, as the runner does while -EnabledIds is not empty). The table is the process-global Cmd152Table of DLTester1,
 /// which links the same headless units (Cmd152, Cmd.CheckInit, Cmd.IdxRange, Cmd.FieldRepo); the base Editor.pas comes from
 /// `git show` on this worktree. Category t5cs4.</remarks>
@@ -51,9 +51,9 @@ uses
   DragLint.Plugin.Cmd152;
 
 const
-  CHECKS = 91;
+  CHECKS = 94;
   BASE_REF = 'b8b896811';
-  EXACT_COUNT = 18;
+  EXACT_COUNT = 19;
   MIN_BASE_LINES = 50;
   GIT_TIMEOUT_MS = 60000;
   PLUG = 'src\delphi-plugin\';

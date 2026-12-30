@@ -24,7 +24,6 @@ uses
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.ChangeSet,
   DRagLint.FieldRepo.DfmRead,
-  DRagLint.FieldRepo.DfmReadPlan,
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.FieldRepo.DfmWritePlan,
   DRagLint.FieldRepo.GridCopy,
@@ -92,7 +91,7 @@ type
 
   /// <summary>One planned run. It keeps private copies in the temp folder until it is freed.</summary>
   /// <remarks>Not thread-safe. Nothing outside the temp folder is written before Apply.</remarks>
-  TSetupLike = class  // dl:ok high-response -- REVIEWED 2026-12-30 LIKETHAT314: one run over the read, write, grid and event planners; it calls each once
+  TSetupLike = class  // dl:ok high-response@4fee, god-class@4fee -- REVIEWED 2026-12-30 LIKETHAT314: one run over the read, write, grid and event planners; it calls each once
   strict private
   type
     { What of the source grid view the target gets. }
@@ -212,7 +211,7 @@ function SetupLikeJournal(const pForm: string): string;
 /// <param name="pForm">The .dfm file of the target.</param>
 /// <returns>The files.</returns>
 /// <exception cref="EFslRefused">There is no such run, a backup is missing, or a file was changed since.</exception>
-function UndoSetupLike(const pForm: string): TArray<string>;
+function UndoSetupLike(const pForm: string): TArray<string>;  // dl:ok doc-drift@0fbe -- REVIEWED 2026-12-30 LIKETHAT314: raised through Exception.RaiseOuterException, which the rule does not follow
 
 implementation
 
@@ -221,10 +220,10 @@ uses
   System.IOUtils,
   System.Hash,
   DRagLint.Core.Encoding,
-  DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.Migrate,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.DfmReadInherit,
+  DRagLint.FieldRepo.DfmReadPlan,
   DRagLint.FieldRepo.EventGen,
   DRagLint.FieldRepo.EventSide, // dl:unit DRagLint.FieldRepo.EventSide accepted -- the sides belong to the event sides
   DRagLint.FieldRepo.EventSync,
