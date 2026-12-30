@@ -21,6 +21,7 @@ lsp\DRagLint.LSP.Proxy.pas	1	appends to the trace file
 pipemod\DRagLint.PipeMod.CsvText.pas	1	table data; the job names a table it cannot read
 pipemod\DRagLint.PipeMod.ModuleMain.pas	1	table data; the job names a table it cannot read
 refactor\DRagLint.Refactor.FontReplace.pas	1	a probe before the write: the file is opened alone for writing and closed; its text comes from the shared reader
+refactor\DRagLint.Refactor.UndoJournal.pas	1	a probe before the undo of a unit rename: may the file be changed? It reads nothing
 sql\DRagLint.FieldRepo.DfmWrite.pas	1	a probe before the write; the bytes were compared through the shared reader one line above
 sql\DRagLint.FieldRepo.RegenBuildFb.pas	1	appends to the journal of its own build
 sql\DRagLint.PipeMod.Job.pas	3	journal and log of a job, written by the job itself
