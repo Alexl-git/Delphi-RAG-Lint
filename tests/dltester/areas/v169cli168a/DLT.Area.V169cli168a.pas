@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
-  DLT.V169cli168a.IndexStandDown;
+  DLT.V169cli168a.IndexStandDown,
+  DLT.V169cli168a.ListenerGone;
 
 end.

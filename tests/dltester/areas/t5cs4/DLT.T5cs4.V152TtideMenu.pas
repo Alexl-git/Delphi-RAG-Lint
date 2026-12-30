@@ -3,7 +3,7 @@ unit DLT.T5cs4.V152TtideMenu;
 /// <summary>Twin of tests\plugin\run_v152_TTIDE_menu.ps1: the Field Repository submenu -- 17 TTIDE rows under "Field
 /// Repository", the six 1.52 items visible, every row off shows none, the generator / dry-run / command-line helpers, and the six
 /// FULL ide-menu paths of features\entries\field-repository.json.</summary>
-/// <remarks>56 tests: the 50 checks of the runner's generated FieldRepoMenuCheck.dpr (linked in-process: Cmd152 + Cmd.FieldRepo,
+/// <remarks>63 tests: the 50 checks of the runner's generated FieldRepoMenuCheck.dpr and 7 of 2.14 (linked in-process: Cmd152 + Cmd.FieldRepo,
 /// whose ToolsAPI half sits behind {$IFNDEF CONSOLE}; DLTester builds with -CC; the TTIDE rows are filtered from the process-global
 /// table, as the program does) and the runner's 6 entry-path checks. Category t5cs4.</remarks>
 
@@ -43,7 +43,7 @@ uses
   DragLint.Plugin.Cmd.FieldRepo;
 
 const
-  CHECKS = 56;
+  CHECKS = 63;
   TTIDE_ROWS = 17;
   SUMMARY_CAP = 10;
   SUMMARY_SMALL_CAP = 2;
@@ -115,6 +115,16 @@ begin
     Check(FieldRepoCommandLine('e.exe', 'info', 'a.dproj', '') = '"e.exe" repo info --project "a.dproj"', 'command line without extra');
     { masked input: the VCL InputQuery masks the edit when the prompt starts with #31 }
     Check(MaskedPrompt('Pw:') = #31 + 'Pw:', 'MaskedPrompt prefixes #31');
+    { 2.14: the index of the project goes to the engine, else "uses clauses not cleaned: no index (--db)" }
+    Check(FieldRepoIndexArgs('C:\p q\a.sqlite', 'L.sqlite') = '--db "C:\p q\a.sqlite" --library-db "L.sqlite"', 'index args: ' + FieldRepoIndexArgs('C:\p q\a.sqlite', 'L.sqlite'));  // dl:ok hardcoded-absolute-path -- fixture path, never opened on disk
+    Check(FieldRepoIndexArgs('a.sqlite', '') = '--db "a.sqlite"', 'index args without a library: ' + FieldRepoIndexArgs('a.sqlite', ''));
+    Check(FieldRepoIndexArgs('', 'L.sqlite') = '', 'no project index: no index args');
+    { 2.14: one of the two folders is enough; the run goes on and its title says which units it leaves out }
+    var Note: string;
+    Check(OrmTwinScope('s', 'c', Note) and (Note = ''), 'both folders: no note');
+    Check(OrmTwinScope('s', '', Note) and (Note = '_SERVER units only: no folder chosen for the _CLIENT units'), 'server folder alone: ' + Note);
+    Check(OrmTwinScope('', 'c', Note) and (Note = '_CLIENT units only: no folder chosen for the _SERVER units'), 'client folder alone: ' + Note);
+    Check(not OrmTwinScope('', '', Note) and Note.StartsWith('stopped: '), 'no folder: stopped with a message: ' + Note);
   except
     on E: Exception do
       Check(False, 'EXCEPTION: ' + E.ClassName + ': ' + E.Message);

@@ -23,6 +23,8 @@ type
     [Test] procedure EveryExceptionIsStillNeeded;
     /// <summary>Negative control: a planted unit missing from the .dpr and one missing from the .dproj are reported.</summary>
     [Test] procedure APlantedMissingUnitIsReported;
+    /// <summary>A demo's own unit in a folder below it (generated, .PAS) wins over a unit of the same name in the tests.</summary>
+    [Test] procedure ADemoUsesItsOwnUnits;
     /// <summary>The generator of "DLBattery.exe unit-lists --apply" lists the planted units in both files, and a second run writes nothing.</summary>
     [Test] procedure TheGeneratorListsThemOnce;
   end;
@@ -44,7 +46,7 @@ const
 function Tracked: TArray<string>;
 begin
   Result:= nil;
-  var R: TDLProcResult:= TDLProcess.Run('git.exe', ['-C', TDLPaths.RepoRoot, 'ls-files', '*.pas', '*.dpr', '*.dpk'], '');
+  var R: TDLProcResult:= TDLProcess.Run('git.exe', ['-C', TDLPaths.RepoRoot, 'ls-files', DL_UNITS_SPECS[0], DL_UNITS_SPECS[1], DL_UNITS_SPECS[2]], '');
   Assert.AreEqual(0, R.ExitCode, 'git ls-files: ' + R.Both);
   for var Line: string in R.StdOut.Split([#10]) do
     if Line.Trim <> '' then Result:= Result + [Line.Trim];
@@ -111,6 +113,23 @@ begin
   for var F: TULFinding in TDLUnitLists.Missing(Dir, ['uA.pas', 'uB.pas', 'uC.pas', 'uInc.pas', 'uStr.pas'], 'Plant.dpr') do Got:= Got + F.Where + ':' + F.UnitFile + ' ';
   // uB: used by uA, listed nowhere. uC: in the .dpr only.
   Assert.AreEqual('dproj:uC.pas dpr:uB.pas dproj:uB.pas', Got.Trim);
+end;
+
+procedure TDLTV280UnitLists.ADemoUsesItsOwnUnits;
+begin
+  var Dir: string:= TDLTemp.NewTestDir('v280testprojects', 'unitlists-demo');
+  var Put: TProc<string, string>:= procedure(pName, pText: string)
+    begin
+      var Full: string:= TPath.Combine(Dir, pName);
+      TDirectory.CreateDirectory(ExtractFileDir(Full));
+      TFile.WriteAllText(Full, pText, TEncoding.ASCII);
+    end;
+  Put('demos\shop\Shop.dpr', 'program Shop; uses uRow in ''shared\uRow.PAS''; begin end.');
+  Put('demos\shop\shared\uRow.PAS', 'unit uRow; interface implementation end.');
+  Put('tests\gen\uRow.pas', 'unit uRow; interface implementation uses uOnlyInTests; end.');
+  Put('tests\gen\uOnlyInTests.pas', 'unit uOnlyInTests; interface implementation end.');
+  var Files: TArray<string>:= ['demos/shop/shared/uRow.PAS', 'tests/gen/uOnlyInTests.pas', 'tests/gen/uRow.pas'];
+  Assert.AreEqual(0, Integer(Length(TDLUnitLists.Missing(Dir, Files, 'demos/shop/Shop.dpr'))), 'the copy in the tests was followed');
 end;
 
 procedure TDLTV280UnitLists.TheGeneratorListsThemOnce;
