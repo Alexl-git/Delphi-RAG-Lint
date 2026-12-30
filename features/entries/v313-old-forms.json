@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "2.13.0",
-  "summary": "Two OFF rules for old forms: controls with the raised or lowered border of old Windows, also when it is only the default of the class, and fonts that are not in your list",
+  "summary": "Two OFF rules for old forms: 3D borders, also when only the class says so by its default, and fonts that are not in your list",
   "intro": "Read this when you give old forms a new look: which panels still have a 3D border although the form file does not say so, and which controls do not use the font of the project.",
   "help": {
     "what": "dfm-old-bevel reports TBevel and similar controls, and panels whose BevelOuter or BevelInner is raised or lowered. A panel without a BevelOuter line is raised too: the rule reads the default from the class. font-not-allowed reports every font in forms and code that is not in the setting allowed_fonts, once at the place that sets it. Both are OFF by default and have no automatic fix.",
@@ -41,5 +41,11 @@
   "accessReviewed": {
     "date": "2026-12-29",
     "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-29",
+    "by": "ENGINE",
+    "build": "2.13.0",
+    "surfaceHash": "5c7eb12cd82cd6492d749c48f5f372c5523b27a56f8780d6463dbad4f170e739"
   }
 }
