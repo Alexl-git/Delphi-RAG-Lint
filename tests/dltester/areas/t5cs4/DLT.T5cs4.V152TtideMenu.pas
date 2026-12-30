@@ -44,7 +44,7 @@ uses
 
 const
   CHECKS = 63;
-  TTIDE_ROWS = 17;
+  TTIDE_ROWS = 18;
   SUMMARY_CAP = 10;
   SUMMARY_SMALL_CAP = 2;
   ENTRY = 'features\entries\field-repository.json';
@@ -75,7 +75,7 @@ begin
     SetLength(lMine, 0);
     for lCmd in lTable do
       if lCmd.OwnerLane = 'TTIDE' then lMine:= lMine + [lCmd];
-    Check(Length(lMine) = TTIDE_ROWS, 'seventeen rows (six TTIDE, three TT-DIALOG, one 1.56 grid-copy, three 1.60 grid rows, two 1.61 gen rows, one 1.62 lookup-source row, one 2.14 setup-like row), got ' + IntToStr(Length(lMine)));
+    Check(Length(lMine) = TTIDE_ROWS, 'eighteen rows (six TTIDE, three TT-DIALOG, one 1.56 grid-copy, three 1.60 grid rows, two 1.61 gen rows, one 1.62 lookup-source row, one 2.14 setup-like row, one 2.15 preview-change row), got ' + IntToStr(Length(lMine)));
     for lCmd in lMine do Check(lCmd.ParentPath = 'Field Repository', lCmd.Id + ' parent path');
     lRoot:= Fixture;
     try

@@ -287,6 +287,17 @@ function LiveFingerprint(const pLive: TFrTableFacts): string;
 /// </remarks>
 function SameType(const pLeft, pRight: TFrTypeFacts): Boolean;
 
+type
+  /// <summary>How one type compares with another (2.15).</summary>
+  /// <remarks>ftsOther: another kind of value, a conversion that can lose a part of it, or a type that cannot be converted.</remarks>
+  TFrTypeStep = (ftsSame, ftsWider, ftsNarrower, ftsOther);
+
+/// <summary>Compares two types as PlanAlter does (2.15).</summary>
+/// <param name="pOld">The type before.</param>
+/// <param name="pNew">The type after.</param>
+/// <returns>ftsWider only when the new type holds every value of the old one.</returns>
+function CompareTypes(const pOld, pNew: TFrTypeFacts): TFrTypeStep;
+
 /// <summary>Parses `--rename OLD=NEW[,OLD=NEW]`.</summary>
 /// <param name="pText">The option value; '' = none.</param>
 /// <returns>The renames, upper-case.</returns>
@@ -504,6 +515,17 @@ begin
     Result := tvShrink
   else if (pOld.FieldType = FB_TIMESTAMP) and (pNew.FieldType = FB_DATE) then
     Result := tvLossy;
+end;
+
+function CompareTypes(const pOld, pNew: TFrTypeFacts): TFrTypeStep;
+begin
+  case TypeVerdict(pOld, pNew) of
+    tvSame: Result := ftsSame;
+    tvWiden: Result := ftsWider;
+    tvShrink: Result := ftsNarrower;
+  else
+    Result := ftsOther;
+  end;
 end;
 
 { A default the repository may put into DDL: one literal or one context value, nothing else. }

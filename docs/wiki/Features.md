@@ -688,6 +688,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Field repository: generated calc fields](field-repository-calc-gen) | `repo gen-calc`; `lint`; `repo check` |  |
 | [Field repository: generated handlers](field-repository-handlers) | `repo gen-handlers`; `repo gen-maxlen`; `repo renumber-regions` |  |
 | [Field repository: ORM preservation proof and run rollback](repo-verify-preserve) | `repo verify-preserve`; `repo restore` |  |
+| [Field repository: preview a change of a field](repo-preview-change) | `repo preview-change`; drag-lint > Field Repository > Preview a Change of a Field... |  |
 | [Field repository: read hand-edited ORM units back](repo-read-orm) | `repo read-orm` |  |
 | [Field repository: set up a dataset and its grid like another one](repo-setup-like) | `repo setup-like`; drag-lint > Field Repository > Set Up Dataset and Grid Like Another One... |  |
 | [Field repository: the events of one form in every form and server module](repo-sync-events) | `repo sync-events` |  |
