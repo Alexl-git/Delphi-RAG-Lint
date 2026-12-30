@@ -27,6 +27,11 @@ type
     [Test] procedure Rename_InTheEditor;
     /// <summary>The bundle of a symbol shows the comment with its letters, from the MCP server as from the command line.</summary>
     [Test] procedure Bundle_McpAsCommandLine;
+    /// <summary>A command that opens no index reads the page of the project it is given: in a form of Delphi 7 a new Russian name stands as numbers
+    /// of bytes, and a Polish one is refused; nothing is written then.</summary>
+    [Test] procedure FontReplace_WithoutAnIndex;
+    /// <summary>The name for a new constant: a letter of the page is written as its byte, another one is refused with file, line and letter.</summary>
+    [Test] procedure ExtractConstant_AName;
   end;
 
 implementation
@@ -111,6 +116,69 @@ begin
   finally
     Run.Free;
   end;
+end;
+
+const
+  CYRILLIC = 1251;
+  POLISH_NAME = #$0141'odz';
+  RUSSIAN_NAME = #$0421#$0447#$0435#$0442;
+
+{ One letter for a byte. }
+function Raw(const pPath: string): string;
+begin
+  Result:= '';
+  for var One: Byte in TFile.ReadAllBytes(pPath) do Result:= Result + Char(One);
+end;
+
+procedure TDLTV314ClientsTest.FontReplace_WithoutAnIndex;
+const
+  FORM = 'object Form1: TForm1' + EOL + '  Caption = #207#235#224#242' + EOL + '  Font.Name = ''MS Sans Serif''' + EOL + 'end' + EOL;
+  UNIT_TEXT = 'unit Main;' + EOL + 'interface' + EOL + 'uses Forms;' + EOL + 'type' + EOL + '  TForm1 = class(TForm)' + EOL + '  end;' + EOL + 'implementation' + EOL +
+    '{$R *.dfm}' + EOL + 'end.' + EOL;
+begin
+  var Folder: string:= PathOf('fonts');
+  TDirectory.CreateDirectory(Folder);
+  var Main: string:= TPath.Combine(Folder, 'Old.dpr');
+  var FormFile: string:= TPath.Combine(Folder, 'Main.dfm');
+  TFile.WriteAllText(TPath.Combine(Folder, 'Old.cfg'), '--codepage:1251' + EOL, TEncoding.ASCII);
+  TFile.WriteAllText(Main, 'program Old;' + EOL + 'uses Main in ''Main.pas'';' + EOL + 'begin' + EOL + 'end.' + EOL, TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Folder, 'Main.pas'), UNIT_TEXT, TEncoding.ASCII);
+  TFile.WriteAllText(FormFile, FORM, TEncoding.ASCII);
+  var Run:= TDLEngine.Run(['font-replace', '--project', Main, '--from', 'MS Sans Serif', '--to', POLISH_NAME, '--apply'], Folder);
+  Assert.AreEqual(FORM, Raw(FormFile), Run.Both);
+  Assert.AreNotEqual(0, Run.ExitCode, Run.Both);
+  Assert.Contains(Run.Both, 'U+0141');
+  Assert.Contains(Run.Both, 'Main.dfm');
+  Assert.Contains(Run.Both, 'line 3');
+  Run:= TDLEngine.Run(['font-replace', '--project', Main, '--from', 'MS Sans Serif', '--to', RUSSIAN_NAME, '--apply'], Folder);
+  Assert.AreEqual(FORM.Replace('''MS Sans Serif''', '#209#247#229#242'), Raw(FormFile), Run.Both);
+end;
+
+procedure TDLTV314ClientsTest.ExtractConstant_AName;
+const
+  UNIT_TEXT = 'unit Names;' + EOL + 'interface' + EOL + 'procedure P;' + EOL + 'implementation' + EOL + 'procedure P;' + EOL + 'begin' + EOL +
+    '  Writeln(''pay now'');' + EOL + '  Writeln(''pay now'');' + EOL + 'end;' + EOL + 'end.' + EOL;
+
+  function Extract(const pName: string): TDLRunResult;
+  begin
+    Result:= TDLEngine.Run(['lint', '--in', PathOf('cyr\Names.pas'), '--enable', 'extract-constant', '--fix', '--fix-rule', 'extract-constant',
+      '--fix-line', '7', '--name', pName, '--apply', '--no-compile-gate', '--no-backup'], PathOf('cyr'));
+  end;
+
+begin
+  TDirectory.CreateDirectory(PathOf('cyr\_D-RAG'));
+  TFile.WriteAllText(PathOf('cyr\_D-RAG\drag-lint-project.json'), '{"schemaVersion":1,"source":{"codePage":1251}}', TEncoding.ASCII);
+  TFile.WriteAllText(PathOf('cyr\Names.pas'), UNIT_TEXT, TEncoding.ASCII);
+  var Run:= Extract('c' + POLISH_NAME);
+  Assert.AreEqual(UNIT_TEXT, Raw(PathOf('cyr\Names.pas')), Run.Both);
+  Assert.Contains(Run.Both, 'U+0141');
+  Assert.Contains(Run.Both, 'Names.pas');
+  Assert.Contains(Run.Both, 'line 7', 'the line of the constant in the new text');
+  Assert.DoesNotContain(Run.Both, '1 certain (applied)');
+  Run:= Extract('c' + RUSSIAN_NAME);
+  var Name: string:= '';
+  for var One: Byte in TSourcePage.Shared(CYRILLIC).GetBytes(RUSSIAN_NAME) do Name:= Name + Char(One);
+  Assert.Contains(Raw(PathOf('cyr\Names.pas')), 'Writeln(c' + Name + ');', Run.Both);
 end;
 
 initialization

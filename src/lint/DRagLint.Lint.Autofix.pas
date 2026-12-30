@@ -1820,7 +1820,7 @@ begin
       begin
         if Result[OwnI].Owner = '' then Result[OwnI].Owner:= FixOwnerKey(F);
         Result[OwnI].MarkSeen(LinesFor(Result[OwnI].FilePath));
-        Result[OwnI].OwnWords:= F.FixText;
+        Result[OwnI].OwnWords:= Result[OwnI].OwnWords + #10 + F.FixText;
       end;
       { two findings of one rule on one line have one owner, so DeferConflictingFixes takes their edits for one fix:
         `((P)) and` was written twice and became `(P)nd` }

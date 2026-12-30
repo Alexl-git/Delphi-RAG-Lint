@@ -28,9 +28,17 @@ type
 /// <remarks>A DCC_CodePage or --codepage: of a project file that is not accepted counts as not set.</remarks>
 function ReadPageRule(const pAnchor, pProjectFile, pPlatform, pConfig, pOption: string): TPageRule;
 
-/// <summary>From now on a file that no open index knows is answered from the settings of the folder it is in.</summary>
+type
+  /// <summary>What the project of this command declares.</summary>
+  /// <param name="pFolder">The folder of the file asked about.</param>
+  /// <returns>The rule.</returns>
+  TProjectRuleFunc = reference to function(const pFolder: string): TPageRule;
+
+/// <summary>From now on a file that no open index knows is answered from the project of the command, without one from the settings of the folder
+/// it is in.</summary>
+/// <param name="pProject">Reads the project; nil = the command names none.</param>
 /// <remarks>Settings that cannot be read count as none: the command that uses them reports that.</remarks>
-procedure AnswerFromFolders;
+procedure AnswerFromFolders(const pProject: TProjectRuleFunc = nil);
 
 implementation
 
@@ -137,16 +145,16 @@ begin
   Result.Origin:= spoSetting;
 end;
 
-procedure AnswerFromFolders;
+procedure AnswerFromFolders(const pProject: TProjectRuleFunc);
 begin
   TSourcePages.SetFolderHook(
     function(const pFolder: string): TPageRule
     begin
       Result:= Default(TPageRule);
       var Anchor: string:= TProjectSettings.ResolveAnchor('', pFolder, '', '');
-      if Anchor = '' then Exit;
+      if (Anchor = '') and not Assigned(pProject) then Exit;
       try
-        Result:= ReadPageRule(Anchor, '', '', '', '');
+        Result:= if Assigned(pProject) then pProject(pFolder) else ReadPageRule(Anchor, '', '', '', '');
       except
         on ESettingsError do Result:= Default(TPageRule);
         on ESourceUnreadable do Result:= Default(TPageRule);
