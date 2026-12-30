@@ -20,6 +20,7 @@ uses
   DLB.TestXml in 'DLB.TestXml.pas',
   DLB.Reds in 'DLB.Reds.pas',
   DLB.Checks in 'DLB.Checks.pas',
+  DLB.ELog in 'DLB.ELog.pas',
   DLB.Engine in 'DLB.Engine.pas',
   DLB.SelfCheck in 'DLB.SelfCheck.pas',
   DLB.Build in 'DLB.Build.pas',

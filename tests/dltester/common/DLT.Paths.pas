@@ -74,6 +74,7 @@ const
 
 var
   GRepoRoot: string;
+  GExeDir: string; { taken at the start: while the engine runs in this process, ParamStr(0) names the engine (DLT.Engine) }
 
 { The first part of a tree that pDir does not have; '' = it is one. }
 function MissingPart(const pDir: string): string;
@@ -150,7 +151,7 @@ end;
 
 class function TDLPaths.ExeDir: string;
 begin
-  Result:= ExcludeTrailingPathDelimiter(ExtractFileDir(ParamStr(0)));
+  Result:= GExeDir;
 end;
 
 class function TDLPaths.EngineExe: string;
@@ -196,6 +197,7 @@ begin
 end;
 
 initialization
+  GExeDir:= ExcludeTrailingPathDelimiter(ExtractFileDir(ParamStr(0)));
   CheckNamedRepo;
 
 end.

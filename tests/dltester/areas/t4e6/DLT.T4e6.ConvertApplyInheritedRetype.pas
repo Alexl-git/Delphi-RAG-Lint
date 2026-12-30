@@ -50,6 +50,7 @@ uses
   FireDAC.Stan.Param,
   FireDAC.DApt,
   DLT.Process,
+  DLT.Companions,
   DLT.Paths,
   DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e6.Common;
@@ -1009,7 +1010,7 @@ end;
 /// <summary>K0 (only a FAIL is recorded, on K1) and K1-K4: a DB copy whose resolver stamp is aged (or removed) is refused; the current DB is not.</summary>
 procedure PartK(pRec: TC4Rec; pFx: TT4e6Fx);
 begin
-  var Dll: string:= TPath.Combine(TPath.GetDirectoryName(TDLPaths.EngineExe), 'sqlite3.dll');
+  var Dll: string:= TDLCompanions.Sqlite64;
   if not TFile.Exists(Dll) then
   begin
     pRec.Add('K1', False, 'K0 missing: ' + Dll);

@@ -75,6 +75,7 @@ uses
   DRagLint.Query.HappensBefore.Render,
   DRagLint.Query.HappensBefore.Types,
   DLT.Compiler,
+  DLT.Companions,
   DLT.Paths,
   DLT.Process;
 
@@ -120,7 +121,7 @@ begin
   var EngDir: string:= TDLPaths.ExeDir;
   var Eng: string:= TDLPaths.EngineExe;
   if Eng <> '' then
-    EngDir:= ExtractFileDir(Eng);
+    EngDir:= TDLCompanions.Folder64; { the driver is a 64-bit program }
   for var C: string in COMPANIONS do
     if TFile.Exists(TPath.Combine(EngDir, C)) then
       TFile.Copy(TPath.Combine(EngDir, C), TPath.Combine(pWork, C), True);
