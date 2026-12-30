@@ -188,12 +188,16 @@ uses
   DRagLint.Core.JsonFile,
   DRagLint.Core.Model,
   DRagLint.Core.NameRegEx,
+  DRagLint.Core.SourcePages,
   DRagLint.Index.Manifest,
   DRagLint.Index.ProjectGroup,
   DRagLint.Preprocess,
   DRagLint.Preprocess.Profile,
   DRagLint.Preprocess.Types,
+  DRagLint.Project.DefineProfile,
   DRagLint.Project.LegacyOptions,
+  DRagLint.Project.Settings,
+  DRagLint.Project.SourcePages,
   DRagLint.Refactor.GateBaselineCache,
   DRagLint.Refactor.LastChange,
   DRagLint.Refactor.MultiProjectRename,
@@ -289,6 +293,7 @@ type
     procedure Refuse(const pKind, pFile: string; pLine, pCol: Integer; const pWhy: string);
     procedure RefuseAt(const pKind: string; pText: TUnitText; pOffset: Integer; const pWhy: string);
     procedure AddPlace(pText: TUnitText; pOffset, pLength: Integer; const pNew: string; pKind: TUnitPlaceKind);
+    procedure DeclarePages(const pDproj: string; const pFiles: TArray<string>);
     function LoadProject(const pDproj, pDb: string): TProjectOfRun;
     function FindUnit: Boolean;
     procedure TakeOwners;
@@ -591,6 +596,31 @@ begin
   FPlan.Places:= FPlan.Places + [Place];
 end;
 
+{ The code pages that the project declares now, before a file of it is read: the index may be older than the setting, or not there at all. }
+procedure TUnitRenamer.DeclarePages(const pDproj: string; const pFiles: TArray<string>);
+begin
+  var Rule:= Default(TPageRule);
+  try
+    var Build:= ResolveActiveBuild(pDproj, GatePlatform(pDproj, FRequest.Platform), '', True);
+    Rule:= ReadPageRule(TProjectSettings.ResolveAnchor(pDproj, '', '', ''), pDproj, Build.Platform, Build.Config, '');
+  except
+    on E: ESettingsError do Refuse(CRefuseUnreadable, pDproj, 0, 0, E.Message);
+  end;
+  var Pages: TArray<TFilePage>:= nil;
+  if Rule.IsDeclared then
+    for var Path in pFiles do
+    begin
+      var Declared:= Rule.DeclaredFor(Path);
+      if Declared.Page = 0 then Continue;
+      var Page:= Default(TFilePage);
+      Page.Path:= Path;
+      Page.Page:= Declared.Page;
+      Page.Origin:= Declared.Origin;
+      Pages:= Pages + [Page];
+    end;
+  TSourcePages.SetIndex(pDproj, Rule, Pages);
+end;
+
 { The project with the files it compiles, as `index --project` and the rename of a symbol see it. }
 function TUnitRenamer.LoadProject(const pDproj, pDb: string): TProjectOfRun;
 begin
@@ -600,6 +630,7 @@ begin
     Result.DbPath:= pDb;
     Result.Units:= TDictionary<string, string>.Create;
     var Closure:= ClosureOfProject(Result.Dproj, GatePlatform(Result.Dproj, FRequest.Platform), Result.Profile); { the branches that the check build compiles }
+    DeclarePages(Result.Dproj, Closure.Files);
     Result.SearchPaths:= Closure.SearchPaths;
     var Content:= TSourceFile.ReadAllText(Result.Dproj);
     Result.Scopes:= DprojUnitScopes(Content);

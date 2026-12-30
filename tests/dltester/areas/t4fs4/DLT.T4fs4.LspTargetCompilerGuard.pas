@@ -2,8 +2,8 @@ unit DLT.T4fs4.LspTargetCompilerGuard;
 
 /// <summary>Twin of run_lsp_target_compiler_guard.ps1 (1.38 lane LSP-TARGET): the LSP gates its lint diagnostics by the file's TARGET COMPILER,
 /// resolved as the CLI does: --target-compiler at startup > lint config target_compiler > project context targetCompiler (client
-/// initializationOptions / draglint.setContext, else .dlcontext.json) > 37. Probe rule: is-not-operator (modernize, needs compiler 37, on by
-/// default), published at 37 and NOT at 10.3. DEF default publishes it; INIT 10.3 drops it (13 keeps it); SET draglint.setContext re-publishes
+/// initializationOptions / draglint.setContext, else .dlcontext.json) > 37. Probe rule: is-not-operator (modernize, needs compiler 37, asked for
+/// in the config), published at 37 and NOT at 10.3. DEF default publishes it; INIT 10.3 drops it (13 keeps it); SET draglint.setContext re-publishes
 /// without it; CTX .dlcontext.json 10.3 drops it; CFG drag-lint-lint.json 10.3 drops it and beats the client's 13; START --target-compiler 10.3
 /// drops it and 13 beats the client's 10.3; BAD an invalid target is named (notice + showMessage once) and the default 37 applies.</summary>
 /// <remarks>14 tests, 1:1 with the runner's Check lines. 11 scripted `lsp --db` sessions (stdin from a file); DRAGLINT_CONTEXT_DEFAULTS points at a
@@ -136,7 +136,9 @@ begin
   try
     for var D: string in ['loose', 'cfg', 'L'] do
       Fx.Put(D + '\uT.pas', UNIT_SRC);
-    Fx.Put('cfg\drag-lint-lint.json', '{ "target_compiler": "10.3" }');
+    { is-not-operator is OFF by default since 2.13: every folder asks for it, so its absence is the work of the target }
+    for var D: string in ['loose', 'L'] do Fx.Put(D + '\drag-lint-lint.json', '{ "enabled": ["is-not-operator"] }');
+    Fx.Put('cfg\drag-lint-lint.json', '{ "target_compiler": "10.3", "enabled": ["is-not-operator"] }');
     Fx.Put('L\L.dpr', 'program L;'#10'uses uT;'#10'begin'#10'end.'#10);
     Fx.Put('L\L.dlcontext.json', '{"schema":1,"project":"' + TS4.JPath(Fx.P('L\L.dpr')) + '","platform":"Win64","config":"Debug","targetCompiler":"10.3","source":{"file":"' +
       TS4.JPath(Fx.P('L\L.dpr')) + '","sha1":""}}');

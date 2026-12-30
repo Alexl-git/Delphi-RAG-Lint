@@ -314,6 +314,7 @@ end;
 procedure RunI2(pRec: TC4Rec; var pCtx: TCtx);
 begin
   pCtx.Fx.Put('cabare\drag-lint-lint.json', '{ "enabled": ["bare-except"] }');
+  pCtx.Fx.Put('cametric\drag-lint-lint.json', '{ "enabled": ["too-many-parameters"] }'); { OFF by default since 2.13 }
   RoundTrip(pRec, pCtx, 'bare-except (anchor on the lone except)', NewRoutineFixture(pCtx.Fx, 'cabare'), 'bare-except');
   pCtx.Full:= True;  // routine-metric rules reach the gutter only through the full-rules path
   RoundTrip(pRec, pCtx, 'metric rule too-many-parameters', NewRoutineFixture(pCtx.Fx, 'cametric'), 'too-many-parameters');

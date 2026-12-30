@@ -1,7 +1,6 @@
 ---
 rule: finalization-after-dependency
 scope: project
-also: circular-uses, cycle-participant-unit
 ---
 
 # finalization-after-dependency

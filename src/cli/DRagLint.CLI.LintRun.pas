@@ -5535,6 +5535,22 @@ begin
   end;
 end;
 
+{ The answer of the report's first section while circular-uses is off: how many circles the uses graph has, and the verb that lists them. }
+function CircleCountText(const pStore: ISymbolStore; const pDb: string): string;
+begin
+  Result:= Format('drag-lint cycles --db "%s" lists the circles of units.', [pDb]);
+  try
+    var Groups: TList<TArray<string>>:= ComputeSccs(pStore);
+    try
+      Result:= Format('the units form %d circle(s); ', [Groups.Count]) + Result;
+    finally
+      Groups.Free;
+    end;
+  except
+    on E: Exception do Result:= Result + ' (not counted here: ' + E.Message + ')';
+  end;
+end;
+
 function ReviewedCycleMemberFindings(const AFindings: TArray<TLintFinding>; const AStore: ISymbolStore): TArray<TLintFinding>;
 const
   CRule = 'circular-uses';
@@ -8448,9 +8464,8 @@ begin
     False, so --disable or a config "disabled" entry keeps turning it off. }
   if ACfg.ShouldKeep('discarded-effect-free-result', {ADefaultDisabled=}False) then
     Result:= Result + ['discarded-effect-free-result'];
-  { DEFAULTS167 (1.67): cycle-participant-unit, virtual-never-overridden, rtti-unavailable and data-clump are ON by
-    default (measured precise on the 1.67 corpus: MEASURE-ON + FP-F2); --disable / a config "disabled" entry still skips them. }
-  if ACfg.ShouldKeep('cycle-participant-unit', {ADefaultDisabled=}False) then
+  { cycle-participant-unit is OFF since 2.13: the scan runs only when the rule is asked for. }
+  if ACfg.ShouldKeep('cycle-participant-unit', {ADefaultDisabled=}True) then
     Result:= Result + ['cycle-participant-unit'];
   if ACfg.ShouldKeep('query-name-with-effect', {ADefaultDisabled=}True) then
     Result:= Result + ['query-name-with-effect'];
@@ -10098,8 +10113,9 @@ begin
           if SameText(FF.RuleId, 'circular-uses') then CycF:= CycF + [FF];
         OL.AppendLine('circular unit dependencies');
         OL.AppendLine('--------------------------');
-        if not LoadLintConfig(AArgs).ShouldKeep('circular-uses', False) then
-          OL.AppendLine('  NOT CHECKED -- circular-uses is disabled by config. This is NOT "none found".')
+        var CycNamed: Boolean:= SameText(AArgs.Rule, 'circular-uses') or MatchText('circular-uses', AArgs.RuleList.Split([',']));
+        if not LoadLintConfig(AArgs).ShouldKeep('circular-uses', {ADefaultDisabled=}not CycNamed) then
+          OL.AppendLine('  NOT CHECKED -- circular-uses is off (by default since 2.13, or by config). This is NOT "none found": ' + CircleCountText(Store, ProjectDb))
         { A --rule run narrows ASurv to one rule (D4), so an empty CycF there
           means "not asked", and "none detected" would be the same lie. }
         else if (AArgs.Rule <> '') and not SameText(AArgs.Rule, 'circular-uses') then
@@ -10320,7 +10336,7 @@ begin
       discarded-effect-free-result is ON since 1.20.1 (DEC-7), hence False. }
     if LoadLintConfig(AArgs).ShouldKeep('discarded-effect-free-result', {ADefaultDisabled=}False) then
       OptIn2:= OptIn2 + ['discarded-effect-free-result'];
-    if LoadLintConfig(AArgs).ShouldKeep('cycle-participant-unit', {ADefaultDisabled=}False) then
+    if LoadLintConfig(AArgs).ShouldKeep('cycle-participant-unit', {ADefaultDisabled=}True) then
       OptIn2:= OptIn2 + ['cycle-participant-unit'];
     if LoadLintConfig(AArgs).ShouldKeep('query-name-with-effect', {ADefaultDisabled=}True) then
       OptIn2:= OptIn2 + ['query-name-with-effect'];

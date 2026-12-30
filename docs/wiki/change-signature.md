@@ -51,7 +51,8 @@ file and line. It never guesses.
 | `external` | An `external` routine. |
 | `caller-outside-index` | An edit would land outside the project's own folders. |
 | `param-read` | `--remove` of a parameter the body reads. |
-| `argument-has-call`, `omitted-argument`, `unparsed-site` | An argument holding a call would be dropped or reordered, a call omits a defaulted argument the new order needs, or a site cannot be read with certainty (generic call, bare `inherited`, attribute on a parameter, nested sites). |
+| `argument-has-call` | An argument would be dropped, or evaluated in another order, and it is not certain that reading it only gives a value. Safe are constants, local variables, parameters and fields. A call, with or without brackets, a property (its getter can do more), an element read with `[ ]` and a name the index does not know are refused; the message names the file, the line and the name. |
+| `omitted-argument`, `unparsed-site` | A call omits a defaulted argument the new order needs, or a site cannot be read with certainty (generic call, bare `inherited`, attribute on a parameter, nested sites). |
 | `stale-file` | A file the plan edits changed since it was indexed: reindex and run again. |
 | `bad-request` | Unknown parameter, not a permutation, a parameter without a default after defaulted ones, or an added parameter whose name a member already uses: a parameter, a local or any name its body reads, `Result` of a function, `Self` of a method. |
 | `family-mismatch` | The routine and an interface member are one family under two names (a method resolution clause `procedure IFoo.Bar = Baz`), a delegated (`implements`) answer, or members with other parameter counts. |

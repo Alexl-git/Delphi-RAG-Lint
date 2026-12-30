@@ -6863,6 +6863,16 @@ begin
     function(pRun: TArgs): Integer begin Result:= RunLintAllOnce(pRun); end);
 end; // function
 
+{ 2.13: circular-uses is off in the default report, and the gate for a NEW circle of units must not end with it. The bundle always holds
+  the circles, and pr-report with --previous asks for them; "disabled" in the settings still wins. }
+function WithCircles(const pArgs: TArgs): TArgs;
+const
+  CIRCLE_RULE = 'circular-uses';
+begin
+  Result:= pArgs;
+  Result.Enable:= if pArgs.Enable = '' then CIRCLE_RULE else pArgs.Enable + ',' + CIRCLE_RULE;
+end;
+
 function DoTeamExport(const AArgs: TArgs): Integer;
 begin
   if (AArgs.Output = '') or ((AArgs.ProjectPath = '') and (AArgs.DbPath = '')) then
@@ -6875,7 +6885,7 @@ begin
     Writeln(ErrOutput, 'ERROR: team-export: a bundle holds the whole result: drop --rule, --changed-since, --baseline, --write-baseline and --fix');
     Exit(2);
   end;
-  var Run: TArgs:= AArgs;
+  var Run: TArgs:= WithCircles(AArgs);
   Run.Format:= 'sarif'; { keeps stdout for the one result line, and makes the fingerprint root }
   Run.NoBudget:= True;
   GLintRunSink:=
@@ -6905,7 +6915,7 @@ begin
     Writeln(ErrOutput, 'ERROR: pr-report: the comment is made from the whole result: drop --rule, --changed-since, --baseline, --write-baseline and --fix');
     Exit(2);
   end;
-  var Run: TArgs:= AArgs;
+  var Run: TArgs:= if AArgs.PrPrevious = '' then AArgs else WithCircles(AArgs);
   var Options: TPrReportOptions:= Default(TPrReportOptions);
   Options.Base:= AArgs.PrBase;
   Options.Previous:= AArgs.PrPrevious;

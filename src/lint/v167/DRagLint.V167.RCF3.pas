@@ -855,7 +855,7 @@ begin
     'a class, directly after one of the same kind and keyword (var vs threadvar, const vs resourcestring and private vs ' +
     'strict private never pair; a comment or a directive between keeps them apart). Merge them', False)); { OFF since 2.12, profile style }
   ADecls.Add(V151Rule(RULE_EMPTY_SECTION, CATEGORY, SEV_HINT, 'An empty visibility section (no comment after it), an ' +
-    'empty class-level var / class var section, or a unit that declares nothing and has no initialization. Delete it', True));
+    'empty class-level var / class var section, or a unit that declares nothing and has no initialization. Delete it', False)); { OFF since 2.13 }
   var P: TRuleParam:= Default(TRuleParam);
   P.Name      := 'threshold';
   P.ParamType := 'int';

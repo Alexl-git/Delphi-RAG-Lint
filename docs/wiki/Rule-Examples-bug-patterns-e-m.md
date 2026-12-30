@@ -836,7 +836,7 @@ Event field called without an Assigned check
 
 Nobody has to connect the event. Without a handler the call jumps to address 0, and the user of your component gets an access violation.
 
-Default: ON, warning. The code uses `System.Classes`.
+Default: OFF, warning. The code uses `System.Classes`.
 
 **Wrong**
 
@@ -1602,6 +1602,8 @@ type
   TSettingsForm = class(TForm)
     PrinterHeading: TLabel;
     FontHeading: TLabel;
+  private
+    procedure ShowHeading(AHeading: TLabel);
   public
     procedure ShowPart(AIndex: Integer);
   end;
@@ -1613,9 +1615,14 @@ implementation
 const
   Headings: array[0..2] of string = ('PrinterHeading', 'FontHeading', 'BorderBevel');
 
+procedure TSettingsForm.ShowHeading(AHeading: TLabel);
+begin
+  AHeading.Visible := True;
+end;
+
 procedure TSettingsForm.ShowPart(AIndex: Integer);
 begin
-  (FindComponent(Headings[AIndex]) as TLabel).Visible := True;
+  ShowHeading(FindComponent(Headings[AIndex]) as TLabel);
 end;
 
 end.
@@ -1655,6 +1662,8 @@ type
   TSettingsForm = class(TForm)
     PrinterHeading: TLabel;
     FontHeading: TLabel;
+  private
+    procedure ShowHeading(AHeading: TLabel);
   public
     procedure ShowPart(AIndex: Integer);
   end;
@@ -1666,9 +1675,14 @@ implementation
 const
   Headings: array[0..1] of string = ('PrinterHeading', 'FontHeading');
 
+procedure TSettingsForm.ShowHeading(AHeading: TLabel);
+begin
+  AHeading.Visible := True;
+end;
+
 procedure TSettingsForm.ShowPart(AIndex: Integer);
 begin
-  (FindComponent(Headings[AIndex]) as TLabel).Visible := True;
+  ShowHeading(FindComponent(Headings[AIndex]) as TLabel);
 end;
 
 end.
