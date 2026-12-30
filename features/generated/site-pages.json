@@ -1164,7 +1164,7 @@
     "version": "2.13.0"
   },
   "features/rename-unit.md": {
-    "hash": "9776c5c9a51e6517f6b0fc758edc2c31efa4608ac3a23718719e3aca3f8868c5",
+    "hash": "97ce105fb3737c0b5410c057cc2d268586810bd1a4ade9ebf9b9c9576052d5d6",
     "version": "2.13.0"
   },
   "features/repair-order.md": {
@@ -1392,7 +1392,7 @@
     "version": "2.9.0"
   },
   "features/source-code-page.md": {
-    "hash": "c24894a49cbd73e02ec8037c776703676e6247eea647bfafb3f8ad725365645f",
+    "hash": "138bfe002053387716f844ad0d5ec0f5be6399a8c3950e5891e6ac0834c325fd",
     "version": "2.13.0"
   },
   "features/speculative-generality.md": {
@@ -1972,8 +1972,8 @@
     "version": "2.11.0"
   },
   "features/v300-own-fault-rules.md": {
-    "hash": "01409883b1d6ed17e55721bb8d8115e86057833a06b1fded5d48c0ace2ff83ae",
-    "version": "2.11.0"
+    "hash": "3dfcb80aa87020bbd19905285d8e4e0b384198969831bc1379cdade876101f75",
+    "version": "2.13.0"
   },
   "features/v300-visual-category.md": {
     "hash": "c718c2c7849dbf869835ef347f0bed831b78352d9a48fa607d4e5cb6b6132ffd",

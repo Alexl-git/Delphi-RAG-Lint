@@ -30,6 +30,7 @@
   "verified": {
     "date": "2026-12-29",
     "by": "ENGINE",
-    "build": "2.12.0"
+    "build": "2.13.0",
+    "surfaceHash": "df7d62eb6c4304f7af4e0a2f13f21f9bcf2c16906b3059d3c529ee2ff172b2dc"
   }
 }
