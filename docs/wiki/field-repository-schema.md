@@ -25,7 +25,7 @@ Key: `(TABLE_NAME, FIELD_NAME)`. One row per field: of a table, of a view, of a 
 | TABLE_NAME | VARCHAR(68) | table, view or dataset home the field belongs to |
 | FIELD_NAME | VARCHAR(68) | field name |
 | DISPLAY_LABEL | VARCHAR(40) | caption shown for the field |
-| VISIBLE | BOOLEAN | shown in a grid by default (default 1). With `visible_stated` in DL_META, 0 means that a form or a person said so. Older files have 0 in rows nobody edited, and there a 0 is not taken for a statement |
+| VISIBLE | BOOLEAN | shown in a grid by default (default 1). With `visible_stated` in DL_META, 0 means that a form or a person said so. Older files have 0 in rows nobody edited, and there a 0 is not taken for a statement; what to do there: [[repo-write-dfm]], "Visible in a repository older than 2.13.1" |
 | DISPLAY_FORMAT | VARCHAR(20) | `DisplayFormat` |
 | EDIT_FORMAT | VARCHAR(20) | `EditFormat` |
 | TRIGGERED | BOOLEAN | the database fills the field by a trigger |

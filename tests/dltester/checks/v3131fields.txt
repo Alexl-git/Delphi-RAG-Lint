@@ -12,6 +12,7 @@ TDLV3131FlowTest.S2_UsageErrors
 TDLV3131FlowTest.V1_VisibleAsTheFormSays
 TDLV3131FlowTest.V2_OlderRepositoryIsNotTrusted
 TDLV3131FlowTest.V3_ShownByHand
+TDLV3131FlowTest.V4_RepositoryOf212
 TDLV3131PlaceTest.C1_HalfTheLoopByHand
 TDLV3131PlaceTest.C2_SyncEventsRefusesTheLoop
 TDLV3131PlaceTest.C3_SetAgainIsNoLoop

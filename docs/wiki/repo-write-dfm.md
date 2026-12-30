@@ -38,6 +38,16 @@ change that is not blocked, removed fields included. Plain `--apply` needs no pl
 | a new grid column | a graphical row (`FIELD_KIND` 10) of the dataset's table whose column the form lacks | unchecked |
 | a new grid-column handler | `GRID_DISPLAYTEXT_BODY`, `GRID_DRAWCELL_BODY` of that row | unchecked; needs its column |
 
+**Visible in a repository older than 2.13.1.** The schema import (`repo seed-fb`, `repo refresh-schema`) wrote `VISIBLE` False into every new row there, so a
+hidden field cannot be told from one nobody looked at. Nothing is converted, because a value set by hand could be lost, and
+everything works as before: `--apply` hides nothing, and a field that is added comes visible. To hide it:
+
+1. Add the field (`--names ... --apply`).
+2. Run `repo write-dfm` once more without `--apply`. It lists `Visible: True -> False` with `(unchecked)` for each such field.
+3. Put the `# plan` line and the ids of the fields you want hidden into a file and run it with `--select <file>`.
+
+Leave the lines of the fields that should stay visible. Reading the forms again does not change this. A repository made with 2.13.1
+does it by itself; make a new one only when nothing was entered into the old one by hand.
 **Adding and removing fields.** `--names` is the field selection of one dataset: field names, or `all`. A calculated
 field pulls in the fields it uses, a lookup its key. The component is named dataset + field; a name the form has or its
 unit declares gets a number. A name that the code of the unit only uses (the field was lost, its code was not) is the name
