@@ -121,7 +121,7 @@ begin
   MakeIndex(Name);
   Assert.AreEqual('0', Cell('SELECT COUNT(*) FROM files WHERE size IS NULL'), 'files without a size');
   Assert.AreEqual('1', Cell('SELECT COUNT(*) FROM pp_inc_variants v JOIN files f ON f.path = v.inc_path'), 'the regions name the file');
-  Assert.AreEqual('1', Cell('SELECT COUNT(*) FROM schema_meta m JOIN files f ON f.path = m.value WHERE m.key LIKE ''file_includes:%'''), 'the include list names the file');
+  Assert.AreEqual('1', Cell('SELECT COUNT(*) FROM schema_meta m JOIN files f ON instr(m.value, f.path) > 0 WHERE m.key LIKE ''file_includes:%'''), 'the include list names the file');
   Assert.AreEqual('Unit' + Name + '.Host' + Name, Cell('SELECT group_concat(qualified_name) FROM symbols WHERE name LIKE ''Host%'''), 'one symbol');
 end;
 

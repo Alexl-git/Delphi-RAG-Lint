@@ -170,15 +170,15 @@ On, although they stand in the same categories:
 | `ctor-dtor-name` | on | `Free` calls `Destroy` only; a destructor with another name may never run. |
 | `local-field-prefix` | on | A local variable that looks like a field: the value may never reach the field. |
 | `unit-name-matches-file` | on | The compiler does not find the unit, or finds another one. |
-| `duplicate-unit-on-search-path` | off | The compiler may take the wrong file. |
+| `duplicate-unit-on-search-path` | on | The compiler may take the wrong file. Off by default since 2.13; the profile leaves it as it is. |
 | `foreign-form-control-access` | on | The other form may not exist yet, or no longer: access violation. |
-| `goto-statement` | off | A jump can pass an initialization or a clean-up. |
+| `goto-statement` | on | A jump can pass an initialization or a clean-up. Off by default since 2.13; the profile leaves it as it is. |
 | `implicit-package-import` | on | The same unit in two packages stops the program at load time. |
 | `interface-without-guid` | on | `Supports` and `as` cannot ask for the interface. |
 | `line-too-long` | on | The 64-bit compiler refuses some of these lines. |
 | `nested-with` | on | A name can mean a member of the wrong object. |
 | `with-statement` | on | A name can mean a member of the wrong object, also after a later change of the class. Off by default since 2.12; the profile leaves it as it is. |
-| `with-multiple-items` | off | As `nested-with`: the last object that has the name wins. |
+| `with-multiple-items` | on | As `nested-with`: the last object that has the name wins. Off by default since 2.13; the profile leaves it as it is. |
 | `superfluous-semicolon` | on | `else ;` ends the branch, and the statement after it always runs. |
 | `unit-missing-from-uses` | on | The unit does not compile. |
 | `write-only-property` | on | The read part may have been forgotten. |
@@ -187,7 +187,7 @@ On, although they stand in the same categories:
 | `regex-created-in-loop` | on | No matter of style: the loop is slow. |
 | `var-param-never-written` | on | The assignment the caller waits for may be missing. |
 | `variant-in-loop` | on | No matter of style: the loop is slow, and a conversion can fail while it runs. |
-| `legacy-tlist` | off | The cast of a list item is not checked: a wrong type is read as the right one. |
+| `legacy-tlist` | on | The cast of a list item is not checked: a wrong type is read as the right one. Off by default since 2.13; the profile leaves it as it is. |
 
 To keep one of the "off" rules, copy the profile into the `profiles` of your `drag-lint-lint.json` (Save on the settings
 page does it) and take the rule out of the copy: a profile of the project wins over the built-in one. `--enable` does not
