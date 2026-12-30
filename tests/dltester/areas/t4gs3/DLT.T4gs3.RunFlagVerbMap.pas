@@ -80,7 +80,7 @@ const
   KNOWN_NO_FIELD: TArray<string> = ['--build-in-project', '--sites', '--sites-file', '--budget-s', '--in-flight', '--facts', '--max-dependants', '--case-sensitive', '--clientProcessId', '--manifest', '--output-encoding',
     '--stdio', '--ctor-wide', '--prepare-queries', '--dfm', '--project-dfms', '--table', '--step-size', '--progress-form',
     '--code-dir', '--server-dir', '--client-dir', '--save-form', '--timestamp-bind', '--domain-bind', '--stream-form', '--base-units', '--begin-end', '--field-events', '--datamodule', '--backup-name', '--event', '--from-column',
-    '--to-column', '--fields', '--per-field', '--property', '--only-status', '--include-agree', '--absent-votes', '--links', '--overwrite-edited', '--stats', '--unit-file', '--dataset',
+    '--to-column', '--fields', '--per-field', '--property', '--only-status', '--include-agree', '--absent-votes', '--skip', '--other-connection', '--links', '--overwrite-edited', '--stats', '--unit-file', '--dataset',
     '--workers', '--hook', '--safe-path', '--backup-dir', '--verify', '--keep', '--ddl', '--select', '--local', '--sample',
     '--seed', '--warmup-ms', '--delphi-lsp-config', '--columns', '--field', '--form', '--impl', '--kinds', '--tables',
     '--view', '--server-unit', '--mode', '--plan-dir', '--seed-dir', '--backup-manifest', '--for-swap', '--legacy',

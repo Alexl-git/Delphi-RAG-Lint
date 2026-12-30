@@ -558,6 +558,22 @@ type
     function CountMismatches(const pTable, pFrom, pCopy: string; const pOld, pNew: TFrTypeFacts): string;
   end;
 
+  /// <summary>One value of a row as text.</summary>
+  TFrCell = record
+    Text: string;
+    IsNull: Boolean;
+  end;
+
+  /// <summary>Reads whole rows; the provider of a live database has it beside IFrDbProvider (2.14).</summary>
+  IFrRowReader = interface
+    ['{1E5B7C1A-52B0-4C0E-9B4F-0C6D7E2A9314}']
+    /// <summary>Runs a query in a read-only transaction of its own.</summary>
+    /// <param name="pSql">The query, sent as it is.</param>
+    /// <returns>All rows, each with one cell per column.</returns>
+    /// <exception cref="Exception">The database refused the query.</exception>
+    function ReadRows(const pSql: string): TArray<TArray<TFrCell>>;
+  end;
+
   /// <summary>One open connection to one database.</summary>
   /// <remarks>
   /// Reads run in read-only transactions. Writes need BeginWrite; the only caller is

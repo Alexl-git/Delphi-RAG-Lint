@@ -61,6 +61,17 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Forms and components
 - **New: `form-remove-container`** takes a panel or a group box off a form and leaves its controls where they stand on the screen. It is a preview until you give `--apply`, writes the form file and the unit or nothing, and `--undo` takes it back. Whatever could depend on the container is refused, with file and line. See [form-remove-container](docs/wiki/form-remove-container.md).
 
+### Field repository
+- **New: `repo check-all`, one check for a build server.** It says whether field repository, Firebird database, forms and generated units agree, and
+  writes nothing. Exit code 0 is clean, 1 differences, 2 could not check; a part that could not be compared is never called clean. `--json` gives one
+  object. See [repo check-all](docs/wiki/repo-check-all.md).
+- **`repo alter-table` shows the rows that are in the way of a NOT NULL or a CHECK:** key and value of the first ten (`--max-rows`), how many there are, and
+  the SELECT for all of them. It asks for the NOT NULL of a column, the CHECK of its domain and the CHECK constraints of the table, before anything is
+  changed. A rule that could not be tested says so. See [repo alter-table](docs/wiki/repo-alter-table.md).
+- **New: `repo compare-db`** compares the structure of two Firebird databases: tables, columns and types, keys, indexes, procedures, triggers and more, as
+  text or JSON. It only reads and makes no script. Exit code 0 is the same, 1 differences, 2 could not compare. See
+  [repo compare-db](docs/wiki/repo-compare-db.md).
+
 ### Demo
 - **OrderDesk has a third version, `tiers`:** the data in a Firebird database, with a server and a client. drag-lint wrote the row classes, the
   server units and their tests; `demos\OrderDesk\tiers\README.md` leads through it.
