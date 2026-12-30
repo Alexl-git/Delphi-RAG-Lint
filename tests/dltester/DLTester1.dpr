@@ -1501,6 +1501,8 @@ uses
   DLT.V312idelook.FontNotice in 'areas\v312idelook\DLT.V312idelook.FontNotice.pas',
   DLT.V312idelook.LooseCard in 'areas\v312idelook\DLT.V312idelook.LooseCard.pas',
   DLT.V312idelook.Scaling in 'areas\v312idelook\DLT.V312idelook.Scaling.pas',
+  DLT.Area.V314small in 'areas\v314small\DLT.Area.V314small.pas',
+  DLT.V314small.WithFonts in 'areas\v314small\DLT.V314small.WithFonts.pas',
   DLT.Area.V314flow in 'areas\v314flow\DLT.Area.V314flow.pas',
   DLT.V314flow.Painting in 'areas\v314flow\DLT.V314flow.Painting.pas',
   DLT.V314flow.UnusedFiles in 'areas\v314flow\DLT.V314flow.UnusedFiles.pas',
