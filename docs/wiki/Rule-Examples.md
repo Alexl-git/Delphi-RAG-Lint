@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 889. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 892. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -470,6 +470,9 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 889. A 
 * [`repo-lookup-dataset-missing`](Rule-Examples-field-repo#repo-lookup-dataset-missing) - Field repository lookup row whose LOOKUP\_DATASET names a component that no form of the project declares
 * [`repo-lookup-keyfields-drift`](Rule-Examples-field-repo#repo-lookup-keyfields-drift) - Lookup field whose KeyFields / LookupKeyFields / LookupResultField differs from the field repository (SOURCEKEY / DESTKEY / DESTVALUE)
 * [`repo-visible-drift`](Rule-Examples-field-repo#repo-visible-drift) - Visible of a field or grid column disagrees with the VISIBLE flag of the field repository
+* [`schema-computed-column-written`](Rule-Examples-field-repo#schema-computed-column-written) - An INSERT, an UPDATE or a field assignment that sets a COMPUTED BY column (field repository)
+* [`schema-required-set-null`](Rule-Examples-field-repo#schema-required-set-null) - Clear, Null or a NULL in SQL that reaches a NOT NULL column which the database does not fill (field repository)
+* [`schema-value-not-in-check`](Rule-Examples-field-repo#schema-value-not-in-check) - A literal or a combo box item that the CHECK or the value list of its column does not allow (field repository)
 
 ## firedac
 

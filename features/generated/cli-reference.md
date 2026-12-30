@@ -2118,6 +2118,7 @@ Described in:
 * [Wrong use of Windows and RTL calls: seven rules](../../docs/wiki/system-call-rules.md)
 * [Old 3D borders and fonts outside your list (OFF)](../../docs/wiki/old-forms.md)
 * [Counts and borders: five rules](../../docs/wiki/off-by-one-rules.md)
+* [Lint rules for values the database refuses](../../docs/wiki/schema-stored-values.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -2290,6 +2291,7 @@ Described in:
 * [Components named in a string](../../docs/wiki/component-names.md)
 * [Old 3D borders and fonts outside your list (OFF)](../../docs/wiki/old-forms.md)
 * [Counts and borders: five rules](../../docs/wiki/off-by-one-rules.md)
+* [Lint rules for values the database refuses](../../docs/wiki/schema-stored-values.md)
 
 ### lint-project
 

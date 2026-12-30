@@ -3,6 +3,12 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.14.0 -- unreleased
+
+### Rules
+- **Three new rules for values that the database refuses, off by default.** They need a field repository. `schema-value-not-in-check`: a literal, or an item of a combo box, that the CHECK of its column does not allow. `schema-computed-column-written`: an `INSERT`, an `UPDATE` or a field assignment that sets a `COMPUTED BY` column. `schema-required-set-null`: `Clear`, `:= Null` or `NULL` for a NOT NULL column that nothing in the database fills. Three real projects gave no finding, so there is no figure for how often they are right.
+- 893 rules in 23 categories, 433 on by default (2.13.0: 890 rules, 433 on). No rule was removed.
+
 ## v2.13.0 -- 2026-12-30
 
 ### Read this first
