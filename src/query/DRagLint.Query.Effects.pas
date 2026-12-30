@@ -91,7 +91,7 @@ type
     function CallsOf(AId: Int64): TArray<TCall>;
     function RowsIn(AFileId: Int64; ALine, ACol, AEndLine, AEndCol: Integer): TArray<TPlaceRow>;
     function FindName(const ARoutine: TSymbol; const AName: string; out AKind: TSymbolKind; out AOrdinal: Integer): Boolean;
-    function PlacesAtCaller(const ARoutine, ACallee: TSymbol; const AEffect: TRoutineEffect; const AReceiver: string;
+    function PlacesAtCaller(const ARoutine: TSymbol; const AEffect: TRoutineEffect; const AReceiver: string;
       out AOrdinal: Integer): TEffectPlaces;
     function ThroughCalls(const ARoutine: TSymbol; const AStoredGap: string): TRoutineEffect;
     function JudgeBody(const ARoutine: TSymbol): TRoutineEffect;
@@ -366,8 +366,8 @@ begin
   end;
 end;
 
-{ Where the change ACallee makes lands for the caller ARoutine; [] when it stays inside or is not known. }
-function TEffects.PlacesAtCaller(const ARoutine, ACallee: TSymbol; const AEffect: TRoutineEffect; const AReceiver: string;
+{ Where the change AEffect of a called routine lands for the caller ARoutine; [] when it stays inside or is not known. }
+function TEffects.PlacesAtCaller(const ARoutine: TSymbol; const AEffect: TRoutineEffect; const AReceiver: string;
   out AOrdinal: Integer): TEffectPlaces;
 begin
   AOrdinal:= -1;
@@ -377,8 +377,6 @@ begin
   var LRoot: string:= RootOf(AReceiver, LIsPlain);
   if not LIsPlain then Exit;
   if LRoot = '' then Exit(Result + [epOwnObject]);
-  { a constructor called on its class writes the object it makes }
-  if ACallee.Kind = skConstructor then Exit;
   var LKind: TSymbolKind;
   if not FindName(ARoutine, LRoot, LKind, AOrdinal) then Exit;
   case LKind of
@@ -396,13 +394,14 @@ begin
   begin
     if LCall.TargetId = ARoutine.Id then Continue;
     var LCallee: TSymbol:= FStore.GetSymbolById(LCall.TargetId);
-    if LCallee.Kind not in ROUTINES then Continue;
+    { an object is often made on first use only: what its constructor changes proves nothing about this routine }
+    if LCallee.Kind not in ROUTINES - [skConstructor] then Continue;
     { `inherited Load` runs that one body }
     var LIsInherited: Boolean:= SameText(LCallee.Name, ARoutine.Name) and (LCall.Receiver = '') and (LCallee.ParentId <> ARoutine.ParentId);
     var LEffect: TRoutineEffect:= if LIsInherited then OfBody(LCallee) else OfRoutine(LCallee.Id);
     if LEffect.Changes <> eaYes then Continue;
     var LOrdinal: Integer;
-    var LPlaces: TEffectPlaces:= PlacesAtCaller(ARoutine, LCallee, LEffect, LCall.Receiver, LOrdinal);
+    var LPlaces: TEffectPlaces:= PlacesAtCaller(ARoutine, LEffect, LCall.Receiver, LOrdinal);
     if LPlaces = [] then Continue;
     if (Result.Changes = eaYes) and LEffect.OnlyCache then Continue;
     Result.Changes:= eaYes;

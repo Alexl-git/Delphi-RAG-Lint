@@ -71,6 +71,13 @@ type
     function HasStep: Boolean;  // query_virtual
   end;
 
+  TKeeper = class
+  private
+    FNo: Integer;
+  public
+    constructor Create; virtual;
+  end;
+
 function ChainTick(C: TCount): Integer;
 function ChainPlain(C: TCount): Integer;
 function ChainKept(C: TCount): Integer;
@@ -168,6 +175,25 @@ begin
   Result:= FStep.Step;
 end;
 
+var
+  GKeeper: TKeeper;
+  GMade: Integer;
+
+constructor TKeeper.Create;
+begin
+  inherited Create;
+  GMade:= GMade + 1;
+  FNo:= GMade;
+end;
+
+function Keeper: TKeeper;
+begin
+  Assert(GMade < 2);
+  if GKeeper = nil then
+    GKeeper:= TKeeper.Create;
+  Result:= GKeeper;
+end;
+
 function ChainTick(C: TCount): Integer;
 begin
   Result:= 0;
@@ -240,6 +266,7 @@ begin
   Assert(M.Move);  // assert_some
   Assert(H.HasNext);  // assert_object
   Assert(H.HasValue);  // assert_plain
+  Assert(Keeper <> nil);  // assert_first_use
 end;
 
 function DropTick(A, B: Integer): Integer;

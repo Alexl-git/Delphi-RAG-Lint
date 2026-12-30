@@ -88,7 +88,7 @@
     "version": "2.4.0"
   },
   "features/change-signature.md": {
-    "hash": "ef9f80c101a2a0295e71f0b1d3708fd4c736ce2d6b7101eff70b8172e2b2c4e5",
+    "hash": "8cdbd822246b5084e02cb3c106edaf916d0bb51cf958a6d04a634918fa4ed39f",
     "version": "2.13.0"
   },
   "features/chart-engine-dot-lookup.md": {
@@ -468,8 +468,8 @@
     "version": "2.4.0"
   },
   "features/effect-summary-legend.md": {
-    "hash": "5a6542d899e706666f0e38aaf3695c7ca67871f49f9dfe1b5bfc121393929dd3",
-    "version": "2.8.0"
+    "hash": "b15b45115ddfbecbf4c765987c6c4e97c35dc44402240aec1f52666301be4a45",
+    "version": "2.13.0"
   },
   "features/engine-heartbeat.md": {
     "hash": "9967a28c37ae26bc4f6f50bec756eeb7401eeea82d0e7be65ad7a02937a93383",
@@ -800,8 +800,8 @@
     "version": "2.12.0"
   },
   "features/lazy-init.md": {
-    "hash": "f84dae2f09a77ca0636c5fdc4ccd93ac07871fdb5f1d5682bb5a9c7af6d2e1f4",
-    "version": "2.12.0"
+    "hash": "5c24f9c2b6d202f3342260706f4b71cebc7245b808ee119027cd88df5a8e30c2",
+    "version": "2.13.0"
   },
   "features/library-drift-check.md": {
     "hash": "be3664f25cf97db01eabeeb77c532ba80a7bb8ad412165050ff792dba82547e9",
