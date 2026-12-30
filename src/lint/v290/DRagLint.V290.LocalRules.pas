@@ -83,7 +83,7 @@ end;
 class procedure TV290LocalRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   for var LRule: TLocalRule in FileRules do
-    ADecls.Add(V151Rule(LRule.Id, LRule.Category, LRule.Severity, LRule.Title, SameText(LRule.Id, RULE_VAR_COULD_BE_OUT)));  { ON since 2.9: 30 of 32 read are right }
+    ADecls.Add(V151Rule(LRule.Id, LRule.Category, LRule.Severity, LRule.Title, False)); { var-param-could-be-out was ON from 2.9 to 2.12 }
   ADecls.Add(V151Rule(RULE_USED_ONLY_HERE, CATEGORY_PROJECT, SEV_HINT, 'Routine or constant of the interface section that only the implementation of its own unit uses. ' +
     'Needs every program that compiles the unit in the index; silent for packages and libraries', False));
 end;

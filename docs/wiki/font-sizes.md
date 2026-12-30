@@ -48,6 +48,11 @@ then says so. ClearType changes the edges of letters, not their height.
 **Silent:** a copyright line, a version, a legal note; a sign font such as Wingdings, and a caption without a letter; a hidden control; a control whose font code sets (the statement in the
 code is looked at instead); a caption in capitals that are as high as those of Tahoma 8; a canvas; a font that is neither here nor in the table.
 
+**Constants in code (since 2.13).** `Label1.Font.Size := SMALL_SIZE` counts like a number, and so do `BASE_SIZE - 2` and `-(PIXEL_SIZE)`. The constant can stand in the unit
+itself or in one that it uses, and may be built from other constants. The message says where the value comes from: `The size is BASE_SIZE - 2, with BASE_SIZE = 9 (uSizes.pas, line 10)`.
+A name that is also a variable, a parameter, a field or a property of the unit, that is assigned to, or that two used units declare with different values is not known, and the rule stays silent.
+A form that sets its own `Font.Size` in code is not judged by its form file, because the file no longer says which size its controls get.
+
 ## Bitmap fonts
 
 `MS Sans Serif`, `MS Serif`, `Courier`, `System`, `Fixedsys` and `Small Fonts` hold pictures of their letters in a few sizes. `MS Sans Serif` has 8, 10, 12, 14, 18 and 24 points. In 9 points Windows
@@ -107,9 +112,13 @@ Reading them found a mistake that is repaired: a form saved at 120 dpi was conve
 They are off because the findings are right but not always worth a change, such as a log window in Courier New 8. No code of these sources gives a control of a form
 file a size below the limit; the check of code is proved by tests only.
 
+**Sizes from constants (2.13).** They are rare. GExperts, JVCL, JCL, Orpheus, Essentials, the sources of RAD Studio and those of DevExpress have 24 different statements that take a font
+size from a constant. 20 were read and all values are right. None is too small, so the rule found nothing new in these sources; that it finds
+them is proved by tests. In JVCL 135 of 318 sizes in code are only known at run time.
+
 ## Not covered
 
 * FireMonkey forms, reports, and text drawn with `Canvas.Font`.
-* A size that code works out, or takes from a constant.
+* A size that code works out while the program runs: `Font.Size - 2`, `MulDiv(...)`, a variable, a setting of the user.
 * Weight and colour: a pale grey text can be hard to read at any size; see `dfm-text-low-contrast` in [letters, colours and fonts](visual-ideas).
 * The line RAD Studio writes when you open a form (above) looks at the form file only: a font that comes from an ancestor form or from code is found by Form Check.

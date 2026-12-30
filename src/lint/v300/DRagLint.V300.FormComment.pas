@@ -26,6 +26,7 @@ function FormComments(const AFile: string; const ABytes: TBytes): TArray<TLintFi
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.StrUtils
   , System.RegularExpressions, DRagLint.Core.NameRegEx
   ;
@@ -66,7 +67,7 @@ end;
 function FormComments(const AFile: string; const ABytes: TBytes): TArray<TLintFinding>;
 begin
   Result:= nil;
-  var LText: string:= TEncoding.ANSI.GetString(ABytes);
+  var LText: string:= TSourcePage.ByteText(ABytes);
   if not TRegEx.IsMatch(LText, RE_OBJECT, [roIgnoreCase, roMultiLine]) or LText.Contains(#0) or ContainsText(LText, TEMPLATE_MARK) then Exit;
   var LFinding: TLintFinding:= Default(TLintFinding);
   var LIsBinary: Boolean:= False;

@@ -101,6 +101,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Core.DelphiName,
   DRagLint.Lint.InReach,
   System.SysUtils
@@ -1272,7 +1273,7 @@ end;
 function TBnRun.IsZeroBasedAt(AOffset: Cardinal): Boolean;
 begin
   Result:= False;
-  for var M: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(FSrc, 0, Integer(AOffset)),
+  for var M: TMatch in TRegEx.Matches(TSourcePage.ByteText(FSrc, 0, Integer(AOffset)),
     '//[^\r\n]*|\(\*.*?\*\)|\{(?!\$)[^}]*\}|''[^''\r\n]*''|\{\$ZEROBASEDSTRINGS\s+(?:ON|OFF)\b', [roIgnoreCase, roSingleLine]) do
     if M.Value.StartsWith('{$') then Result:= M.Value.EndsWith('ON', True);
 end;
@@ -3685,7 +3686,7 @@ begin
   if not M.Success then
   begin
     if not TRegEx.IsMatch(T, '^\w+$') then Exit(False);
-    M:= TRegEx.Match(TEncoding.ANSI.GetString(FSrc), '\b' + T + '\s*=\s*(-?\w+)\s*\.\.\s*(-?\w+)\s*;', [roIgnoreCase]);
+    M:= TRegEx.Match(TSourcePage.ByteText(FSrc), '\b' + T + '\s*=\s*(-?\w+)\s*\.\.\s*(-?\w+)\s*;', [roIgnoreCase]);
     if not M.Success then Exit(False);
   end;
   Result:= BoundValue(M.Groups[1].Value, SubLo) and BoundValue(M.Groups[2].Value, SubHi)
@@ -4171,7 +4172,7 @@ var
   { the alias's right side in this file, else the index }
   function ByAlias: Boolean;
   begin
-    var M: TMatch:= TRegEx.Match(TEncoding.ANSI.GetString(FSrc), '\b' + T + '\s*=\s*(\w+\s*<[^;>]*>)\s*;', [roIgnoreCase]);
+    var M: TMatch:= TRegEx.Match(TSourcePage.ByteText(FSrc), '\b' + T + '\s*=\s*(\w+\s*<[^;>]*>)\s*;', [roIgnoreCase]);
     Result:= if M.Success then Listed.IsMatch(LowerCase(M.Groups[1].Value)) else InStore;
   end;
 

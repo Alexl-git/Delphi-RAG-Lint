@@ -23,6 +23,7 @@ uses
   DRagLint.PipeMod.XlsxTarget in 'DRagLint.PipeMod.XlsxTarget.pas',
   PipeMod.Excel.Driver in 'PipeMod.Excel.Driver.pas',
   DRagLint.Core.Model in '..\..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.Core.SourcePages in '..\..\..\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\..\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\..\..\core\DRagLint.Core.FormText.pas';
 

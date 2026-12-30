@@ -151,7 +151,13 @@ function Get-CopyPred([string]$Db, [string]$Table, $Fts) {
     return ('{0} IN (SELECT {1} FROM {2} WHERE {3})' -f $(if ($isDoc) { 'id' } else { 'rowid' }), $f.RowId, $f.Content, $p)
   }
   if ($Table -eq 'files') { return 'id IN (SELECT id FROM cf)' }
-  if ($cols -contains 'key' -and $cols -contains 'value') { return "lower(substr(key, instr(key, ':') + 1)) IN (SELECT lower(path) FROM files WHERE id IN (SELECT id FROM cf))" }
+  if ($cols -contains 'key' -and $cols -contains 'value') {
+    $ofCopy = "IN (SELECT lower(path) FROM files WHERE id IN (SELECT id FROM cf))"
+    # 2.13: include_search:<hash> is a list of folders; the file_includes rows of the units that searched it carry the hash.
+    # It exists because of the copies when copies carry it and no other unit does.
+    $user = "SELECT 1 FROM $Table m WHERE m.key LIKE 'file_includes:%' AND instr(m.value, substr($Table.key, 16)) > 0 AND lower(substr(m.key, 15))"
+    return "(lower(substr(key, instr(key, ':') + 1)) $ofCopy OR (key LIKE 'include_search:%' AND EXISTS ($user $ofCopy) AND NOT EXISTS ($user NOT $ofCopy)))"
+  }
   if ($cols -contains 'file_id') { return 'file_id IN (SELECT id FROM cf)' }
   # 1.69 PP-INC: pp_inc_variants / pp_inc_regions are shared by host files (pp_inc_hosts). A variant whose
   # every host is a copy exists only because of the copies; one any non-copy host links stays a common row.

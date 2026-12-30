@@ -1430,7 +1430,7 @@ begin
   Result:= nil;
   var Raw: TBytes:= ReadFormBytes(AFilePath);
   if IsBinaryForm(Raw) then Exit;  { damaged }
-  var Source: TBytes:= EnsureUtf8Bytes(Raw);
+  var Source: TBytes:= EnsureUtf8Bytes(Raw, AFilePath);
   { most forms hold no such word: they are not parsed }
   if not TRegEx.IsMatch(TEncoding.UTF8.GetString(Source), 'passw|pwd|secret|apikey|privatekey|passphrase', [roIgnoreCase]) then Exit;
   var Parser: TTSParser:= TTSParser.Create;
@@ -1637,7 +1637,7 @@ begin
       end;
       Exit(Findings.ToArray);
     end;
-    Source:= EnsureUtf8Bytes(RawBytes);
+    Source:= EnsureUtf8Bytes(RawBytes, AFilePath);
     { 1.52 BK-TAILS-ENG: the preprocess below blanks an inactive branch to one space per BYTE, so a
       non-ASCII character in it would count as two or three columns. Finding columns are counted on
       these bytes instead (same length -- the offsets agree). }
@@ -1831,7 +1831,7 @@ begin
   Parser:= nil;
   try
     try
-      Source:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFilePath));
+      Source:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFilePath), AFilePath);
       var ColSource: TBytes:= Source; { 1.52 BK-TAILS-ENG: columns are counted before blanking }
       Source:= TAstParseCache.ApplyPreprocess(Source, AFilePath);
       Parser:= TTSParser.Create;

@@ -38,6 +38,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.Classes
   , DRagLint.V151.DFMB.Support
@@ -63,7 +64,7 @@ begin
   if (ACtx.DfmPath = '') or not ACtx.Wants(RULE_LABEL_FOCUS) then Exit;
   var Model: TDfmModel;
   try
-    Model:= TDfmModel.Parse(TEncoding.ANSI.GetString(ReadFormBytes(ACtx.DfmPath)));
+    Model:= TDfmModel.Parse(TSourcePage.ByteText(ReadFormBytes(ACtx.DfmPath)));
   except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-12-21 LABELFOCUS23: an unreadable form file keeps the rule silent: no finding beats a false finding
     Exit;
   end;

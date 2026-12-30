@@ -39,6 +39,7 @@ uses
   DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   DRagLint.Core.DelphiName in '..\src\core\DRagLint.Core.DelphiName.pas',
   DRagLint.Core.NameRegEx in '..\src\core\DRagLint.Core.NameRegEx.pas',
+  DRagLint.Core.SourcePages in '..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.RuleFiles in '..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Core.FileTime in '..\src\core\DRagLint.Core.FileTime.pas',
@@ -291,6 +292,8 @@ uses
   DRagLint.Refactor.UnitDirectives in '..\src\refactor\DRagLint.Refactor.UnitDirectives.pas',
   DRagLint.Diagnostics.OncePerCause in '..\src\diagnostics\DRagLint.Diagnostics.OncePerCause.pas',
   DRagLint.Lint.DeclBody in '..\src\lint\DRagLint.Lint.DeclBody.pas',
+  DRagLint.Core.IndexPages in '..\src\core\DRagLint.Core.IndexPages.pas',
+  DRagLint.Core.PageHint in '..\src\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.Indexer in '..\src\core\DRagLint.Core.Indexer.pas',
   DRagLint.Index.CommentFacts in '..\src\index\DRagLint.Index.CommentFacts.pas',
   DRagLint.Index.DataFlowFacts in '..\src\index\DRagLint.Index.DataFlowFacts.pas',
@@ -317,7 +320,9 @@ uses
   DRagLint.V312.SwapBranches in '..\src\lint\v312\DRagLint.V312.SwapBranches.pas',
   DRagLint.V312.CallTarget in '..\src\lint\v312\DRagLint.V312.CallTarget.pas',
   DRagLint.V312.TypeFit in '..\src\lint\v312\DRagLint.V312.TypeFit.pas',
-  DRagLint.Query.NamedInStrings in '..\src\query\DRagLint.Query.NamedInStrings.pas';
+  DRagLint.Query.NamedInStrings in '..\src\query\DRagLint.Query.NamedInStrings.pas',
+  DRagLint.Refactor.ChangeSignature.Family in '..\src\refactor\DRagLint.Refactor.ChangeSignature.Family.pas',
+  DRagLint.Refactor.UnitGap in '..\src\refactor\DRagLint.Refactor.UnitGap.pas';
 
 var
   Failed: Integer = 0;

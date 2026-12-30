@@ -498,7 +498,7 @@ var
   LText: string;
 begin
   Result:= nil;
-  TTextFileFormat.Decode(ABytes, LText);
+  TTextFileFormat.Decode(ABytes, LText, AFile);
   var LLines: TArray<string>:= LText.Split([#10]);
   for var N: Integer:= 0 to High(LLines) do
     if LLines[N].EndsWith(#13) then LLines[N]:= Copy(LLines[N], 1, Length(LLines[N]) - 1);

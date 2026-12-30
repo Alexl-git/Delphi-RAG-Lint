@@ -130,6 +130,7 @@ procedure RewriteUnknownForms(var ABytes: TBytes; const ASource: TBytes);
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Math,
   System.RegularExpressions,
   System.StrUtils;
@@ -516,7 +517,7 @@ end;
 function IsIncludeDirective(const ABytes: TBytes; AFrom, ATo: Integer): Boolean;
 begin
   var Start: Integer:= if ABytes[AFrom] = B_LBRACE then AFrom + 1 else AFrom + 2;
-  var Words: TArray<string>:= TEncoding.ANSI.GetString(ABytes, AFrom, ATo - AFrom).Substring(Start - AFrom).Split([' ', #9], TStringSplitOptions.ExcludeEmpty);
+  var Words: TArray<string>:= TSourcePage.ByteText(ABytes, AFrom, ATo - AFrom).Substring(Start - AFrom).Split([' ', #9], TStringSplitOptions.ExcludeEmpty);
   Result:= (Length(Words) > 1) and MatchText(Words[0], ['$I', '$INCLUDE']);
 end;
 
@@ -533,7 +534,7 @@ type
 
 procedure TFormScan.OnWord(var ABytes: TBytes; AFrom, ATo: Integer);
 begin
-  var Text: string:= TEncoding.ANSI.GetString(ABytes, AFrom, ATo - AFrom);
+  var Text: string:= TSourcePage.ByteText(ABytes, AFrom, ATo - AFrom);
   if Words = 0 then IsUnit:= SameText(Text, 'unit');
   Inc(Words);
   if (PackedAt >= 0) and SameText(Text, 'set') then BlankOut(ABytes, PackedAt, PackedAt + Length('packed'));

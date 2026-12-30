@@ -34,7 +34,8 @@ type
   /// interface its class implements (or of an implemented interface that is not in the index). csrExternal: an
   /// external routine. csrCallerOutsideIndex: an edit would land outside the request's Roots, or in a file that does
   /// not exist. csrParamRead: remove of a parameter the body reads. csrArgumentHasCall: an argument holding a call
-  /// would be dropped, or two of them would swap evaluation order. csrOmittedArgument: a call site omits a defaulted
+  /// would be dropped, or two of them would swap evaluation order, or an argument that is not proved to be only read (a call
+  /// without brackets, a property, a name the index does not know) would be dropped or evaluated in another order. csrOmittedArgument: a call site omits a defaulted
   /// argument the new order needs. csrUnparsedSite: a header or call site the planner cannot read with certainty
   /// (generic call, bare inherited, attribute on a parameter, nested or overlapping sites).
   /// csrFamilyOutsideIndex: a member of the routine's dispatch family (interface method, implementor, virtual base,

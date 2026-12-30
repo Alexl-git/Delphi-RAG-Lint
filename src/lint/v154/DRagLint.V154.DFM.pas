@@ -140,6 +140,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Classes
   , System.Generics.Defaults
   , System.StrUtils
@@ -197,7 +198,7 @@ begin
   ADecls.Add(V151Rule(RULE_DUP_TAB_ORDER, CAT_VISUAL,SEV_INFO,
     'Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order'));
   ADecls.Add(V151Rule(RULE_TAB_NOT_VISUAL, CAT_VISUAL,SEV_HINT,
-    'The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row', False));
+    'The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row'));
   ADecls.Add(V151Rule(RULE_CONFLICT_ACCEL, CAT_BUGS, SEV_INFO,
     'Two sibling captions (or two items of one menu level) use the same Alt key -- the second one can not be reached by its underlined letter'));
   ADecls.Add(V151Rule(RULE_CONFLICT_SHORTCUT, CAT_BUGS, SEV_WARNING,
@@ -730,7 +731,7 @@ begin
   var Run: TFormRun:= Default(TFormRun);
   Run.Ctx:= ACtx;
   try
-    Run.Model:= TDfmModel.Parse(TEncoding.ANSI.GetString(ReadFormBytes(ACtx.DfmPath)));
+    Run.Model:= TDfmModel.Parse(TSourcePage.ByteText(ReadFormBytes(ACtx.DfmPath)));
   except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-11-24 v154 DFM: an unreadable form file means the rules stay silent: no finding beats a false finding
     Exit;
   end;

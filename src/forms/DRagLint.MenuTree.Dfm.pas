@@ -48,7 +48,6 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.IOUtils
-  , System.Hash
   , System.Generics.Collections
   , Data.DB
   , FireDAC.Comp.Client
@@ -336,16 +335,16 @@ begin
     raise EMenuTreeStale.CreateFmt('%s changed since it was indexed; reindex first: drag-lint index --project "%s" --db "%s"',
       [pPath, FProject, FDb]);
   Bytes:= TSourceFile.ReadAllBytes(pPath);
-  if (Length(Bytes) >= Length(BINARY_SIGNATURE)) and (TEncoding.ANSI.GetString(Bytes, 0, Length(BINARY_SIGNATURE)) = BINARY_SIGNATURE) then
+  if (Length(Bytes) >= Length(BINARY_SIGNATURE)) and (TSourcePage.ByteText(Bytes, 0, Length(BINARY_SIGNATURE)) = BINARY_SIGNATURE) then
   begin
     FTree.AddNote(Format('binary .dfm not read: %s', [pPath]));
     Exit;
   end;
   { decision 5: same sha basis as the indexer (and the walker's LoadFile) }
-  if not SameText(pSha, THashSHA2.GetHashString(TEncoding.ANSI.GetString(Bytes))) then
+  if not SameText(pSha, TSourcePage.Stamp(Bytes)) then
     raise EMenuTreeStale.CreateFmt('%s changed since it was indexed; reindex first: drag-lint index --project "%s" --db "%s"',
       [pPath, FProject, FDb]);
-  Head:= TrimLeft(TEncoding.ANSI.GetString(Bytes, 0, Length(Bytes)));
+  Head:= TrimLeft(TSourcePage.ByteText(Bytes, 0, Length(Bytes)));
   if StartsText('inherited ', Head) then
   begin
     FTree.AddNote(Format('inherited form not read: %s (ancestor .dfm merge is deferred)', [pPath]));

@@ -307,7 +307,7 @@ begin
   var Len: Integer:= Length(FSrc);
   if Len > HEADER_SCAN_BYTES then Len:= HEADER_SCAN_BYTES;
   if Len = 0 then Exit(False);
-  var Head: string:= TEncoding.ANSI.GetString(FSrc, 0, Len);
+  var Head: string:= TSourcePage.ByteText(FSrc, 0, Len);
   Result:= ContainsText(Head, 'generated from data read from a') and ContainsText(Head, 'Type Library');
 end;
 

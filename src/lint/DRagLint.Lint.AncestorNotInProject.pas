@@ -78,6 +78,7 @@ function IsDesignerFormClass(const APasPath, AClassName: string): Boolean;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
   , System.Classes
@@ -105,7 +106,7 @@ var
 begin
   Result:= '';
   try
-    Reader:= TStreamReader.Create(TBytesStream.Create(ReadFormBytes(APath)), TEncoding.ANSI, False);
+    Reader:= TStreamReader.Create(TBytesStream.Create(ReadFormBytes(APath)), TSourcePage.Machine, False);
     Reader.OwnStream;
     try
       N:= 0;

@@ -32,10 +32,10 @@ type
     /// <summary>`rules --category visual` lists them; `explain` names the category.</summary>
     [Test]
     procedure CategoryFilterAndExplain;
-    /// <summary>Without a configuration the two rules that are ON report, the one that is OFF does not.</summary>
+    /// <summary>Without a configuration all three report (dfm-tab-order-not-visual is ON since 2.13).</summary>
     [Test]
     procedure Defaults;
-    /// <summary>A configuration that names the ids (disabled or enabled) still works.</summary>
+    /// <summary>A configuration that names the ids as disabled still works.</summary>
     [Test]
     procedure ConfigById;
     /// <summary>A category switched on or off is stored as the ids of its rules (the options page does so). A list made when the three
@@ -137,7 +137,7 @@ begin
         if Item.GetValue<string>('id') = Id then
         begin
           Assert.AreEqual(VISUAL, Item.GetValue<string>('category'), Id);
-          Assert.IsTrue((Id <> RULE_ORDER) = Item.GetValue<Boolean>('default_enabled'), Id);
+          Assert.IsTrue(Item.GetValue<Boolean>('default_enabled'), Id); { RULE_ORDER is ON since 2.13 }
           Seen:= Seen + Id + ';';
         end;
     Assert.AreEqual<Integer>(3, Integer(Length(Seen.Split([';'], TStringSplitOptions.ExcludeEmpty))), Seen);
@@ -157,13 +157,13 @@ end;
 
 procedure TDLTV300VisualCategoryTest.Defaults;
 begin
-  Assert.AreEqual(RULE_DUP + ';' + RULE_LABEL + ';', Fired('{}'));
+  Assert.AreEqual(RULE_DUP + ';' + RULE_ORDER + ';' + RULE_LABEL + ';', Fired('{}'));
 end;
 
 procedure TDLTV300VisualCategoryTest.ConfigById;
 begin
-  Assert.AreEqual('', Fired('{"disabled":["' + RULE_DUP + '","' + RULE_LABEL + '"]}'), 'disabled');
-  Assert.AreEqual(RULE_DUP + ';' + RULE_ORDER + ';' + RULE_LABEL + ';', Fired('{"enabled":["' + RULE_ORDER + '"]}'), 'enabled');
+  Assert.AreEqual(RULE_ORDER + ';', Fired('{"disabled":["' + RULE_DUP + '","' + RULE_LABEL + '"]}'), 'two disabled');
+  Assert.AreEqual(RULE_DUP + ';' + RULE_LABEL + ';', Fired('{"disabled":["' + RULE_ORDER + '"]}'), 'one disabled');
 end;
 
 procedure TDLTV300VisualCategoryTest.WholeCategory;
@@ -173,7 +173,7 @@ begin
   Assert.AreEqual(RULE_DUP + ';' + RULE_ORDER + ';' + RULE_LABEL + ';', Fired('{"enabled":[' + Old + ']}'), 'bug-patterns of 2.9 on');
   Assert.AreEqual('', Fired('{"disabled":[' + Quoted(VISUAL) + ']}'), 'visual off');
   Assert.AreEqual(RULE_DUP + ';' + RULE_ORDER + ';' + RULE_LABEL + ';', Fired('{"enabled":[' + Quoted(VISUAL) + ']}'), 'visual on');
-  Assert.AreEqual(RULE_DUP + ';' + RULE_LABEL + ';', Fired('{"disabled":[' + Quoted('bug-patterns') + ']}'), 'bug-patterns of 2.10 off');
+  Assert.AreEqual(RULE_DUP + ';' + RULE_ORDER + ';' + RULE_LABEL + ';', Fired('{"disabled":[' + Quoted('bug-patterns') + ']}'), 'bug-patterns of 2.10 off');
 end;
 
 procedure TDLTV300VisualCategoryTest.MarkerByRuleId;

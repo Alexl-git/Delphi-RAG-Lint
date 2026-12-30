@@ -44,6 +44,7 @@ uses
   DragLint.Plugin.FileHolder in '..\src\delphi-plugin\DragLint.Plugin.FileHolder.pas',
   DragLint.Plugin.SettingsStamp in '..\src\delphi-plugin\DragLint.Plugin.SettingsStamp.pas',
   DragLint.Plugin.IndexJob in '..\src\delphi-plugin\DragLint.Plugin.IndexJob.pas',
+  DRagLint.Core.SourcePages in '..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas';
 
 var

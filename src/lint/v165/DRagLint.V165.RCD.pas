@@ -340,7 +340,7 @@ begin
   var LBytes: TBytes:= TSourceFile.ReadAllBytes(APath);
   var LSkip: Integer:= 0;
   if (Length(LBytes) >= UTF8_BOM_LEN) and (LBytes[0] = BOM_B0) and (LBytes[1] = BOM_B1) and (LBytes[2] = BOM_B2) then LSkip:= UTF8_BOM_LEN;
-  Result:= TEncoding.ANSI.GetString(LBytes, LSkip, Length(LBytes) - LSkip);
+  Result:= TSourcePage.ByteText(LBytes, LSkip, Length(LBytes) - LSkip);
 end;
 
 procedure TRcdRun.CheckFor(const AFor: TTSNode);
@@ -504,7 +504,7 @@ begin
   if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
   if LLoop then Result:= TRcdChecks.CheckLoopIndex(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode);
   { 2.10: the handlers cost one read of the facts for each routine of the file; a file without the name has nothing to report }
-  if LFocus and TEncoding.ANSI.GetString(LParsed.Src).Contains('SetFocus', True) then Result:= Result + TRcdChecks.CheckSetFocus(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, CreateHandlers(ACtx));
+  if LFocus and TSourcePage.ByteText(LParsed.Src).Contains('SetFocus', True) then Result:= Result + TRcdChecks.CheckSetFocus(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, CreateHandlers(ACtx));
 end;
 
 class function TV165RCDRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@6b6a -- REVIEWED 2026-12-02 v165 RC-D: fixed TV151 frame hook signature; the lane has no check here

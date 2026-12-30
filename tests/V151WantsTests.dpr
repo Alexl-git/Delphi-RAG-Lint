@@ -9,6 +9,7 @@ uses
   DRagLint.Lint.Config,
   DRagLint.V151.Api,
   DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.SourcePages in '..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.RuleFiles in '..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Core.FileTime in '..\src\core\DRagLint.Core.FileTime.pas',

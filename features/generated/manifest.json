@@ -462,7 +462,7 @@
           "type": "cli",
           "verb": "index",
           "example": "drag-lint index --project <file.dproj> --db <file.sqlite>",
-          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]",
+          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]",
           "flags": [
             {
               "name": "--db",
@@ -1007,6 +1007,11 @@
               "summary": "a not-ready platform library is ERROR, exit 2, instead of continuing against the project only."
             },
             {
+              "name": "--codepage",
+              "arg": "<number|system>",
+              "summary": "the code page of source files without a byte order mark that are no UTF-8, for this run; default: what the project declares, else 1252."
+            },
+            {
               "name": "--stall-exit-min",
               "arg": "min",
               "summary": "a counter standing still this long ends the run: exit 8, or exit 9 at a quarter of the limit when RAM is critical. A moving counter is never stopped. Off by default."
@@ -1060,7 +1065,7 @@
             }
           ],
           "helpOrder": 1,
-          "help": ["  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]", "                               --library-db (v21, repeatable): consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library.", "                               A hit is recorded by qualified NAME on refs.external_target -- never as a call_edges row,", "                               because target_symbol_id is a NOT NULL FK into this db. A LOCAL answer always wins (the", "                               cross-DB rung runs last), so adding a library can never change an edge that already existed.", "                               Answers only when exactly ONE type and ONE member match; absence beats a guess.", "                               A value receiver typed by NAME binds too (S.Read with S: TStream -> System.Classes.TStream.Read; refs.receiver_type_text", "                               records the type). Without the flag, a manifest section opts in with \"libraryResolve\": true (default false):", "                               index --all / index --project then open the platform library for the resolve pass only.", "                               WALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...", "                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]", "                               --exclude, --exclude-under and --include-only are repeatable and prune the walk;", "                               a folder walk keeps the rows already indexed under an --exclude-under root (pruned, not evicted);", "                               an explicit --deep / --shallow re-parses a unit stored at the other depth ('Depth: re-parsed N file(s)').", "                               under --project, neither drops a compile-closure unit; --exclude and the manifest exclude drop .md/.sql/.ini/.json/.pdf beside the project.", "                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section's db) as its --db.", "                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the", "                               Done line (', N skipped over the size limit (K KB)') and kept in schema_meta oversize_skipped, so outline /", "                               query --name / find-callers say the file was skipped for size. --no-use-ignore opts OUT of the", "                               .gitignore / .hgignore pattern files, which are honoured by default. A folder", "                               holding a .scanignore MARKER file (contents never read) is always pruned with", "                               its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY", "                               .sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read", "                               from by default. --deep records usage refs too, --shallow leaves them out: a folder or project walk is deep by default, --scan-libraries-win and library sections are shallow.", "  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]", "                               [--rule-cache-warm background|wait|off]   after a project index (also each project", "                               section of index --all) the `lint <file>` rule cache is warmed: wait (the default)", "                               in this run; background = in a DETACHED process, so the run returns at once (the", "                               warm recomputes the whole-project rules -- minutes on a large project); off = not at", "                               all. DRAGLINT_RULE_CACHE_WARM=<mode> sets the default. A background warm keeps the", "                               index OPEN until it ends, so a script that deletes the index right after should keep", "                               wait; a newer background warm of the same index stops the older one.", "                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).", "                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`", "                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.", "  drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)", "  drag-lint index --scan-libraries-all                [--db <file.sqlite>] [--dry-run]   (every platform: +Android/iOS/Linux/OSX)", "  drag-lint index --all [--config <path>] [--only <Sec1,Sec2>] [--platform win32|win64] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--dry-run [--json]] [--jobs <n>] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--rule-cache-warm background|wait|off] [--target-compiler <ver|auto>]", "                               --wait-library <min>: when the platform library a libraryResolve section binds against is NOT READY (rebuilding, built by an older extractor, schema old, never completed, or an index run of it did not finish), probe every 30 s up to `min` minutes, then continue; --require-library: a not-ready library is ERROR, exit 2. Default: continue, mark the run pending and say so. The library line is printed before the walk; the platform comes from --platform, the project DB, then the .dproj.", "                               SCAN TYPE is DECLARED BY THE TARGET, not by a flag. --project <.dproj|.dpr|.dpk>", "                               (or a .dpr/.dproj manifest include) indexes the COMPILE CLOSURE: the project", "                               members, the project-local units they transitively use, each one's sibling", "                               .dfm, its {$I} includes, and the project file -- and NOTHING else. A loose", "                               .pas nobody references, and anything on a Delphi Library/Browsing path, stay", "                               OUT. A FOLDER target indexes the whole tree instead.", "                               The scope (closure files, or library folders) is printed CAPPED at 20", "                               entries plus the count; --dry-run lists every entry and indexes nothing.", "                               MODE is CHOSEN PER RUN. [--recompile] (DEFAULT) updates the index in place;", "                               [--rebuild] first empties it of source, then walks. It deletes ROWS, not the", "                               .sqlite: schema, migrations and settings survive and no open handle is", "                               dropped. Implies --force-reparse. The two are mutually exclusive, and BOTH", "                               apply to index --all: each manifest section honours the mode it was given.", "                               Sections that share one database: --rebuild clears it once, they run one after another", "                               and never evict each other's files. --only with some of them and --rebuild is refused", "                               (exit 2, nothing written); the message names the others and the command for all. The", "                               database reads as an unfinished rebuild until every section on it has succeeded.", "                               [--force-reparse]: re-parse every walked file even when", "                               path+mtime+sha are unchanged. Needed once per DB after an engine upgrade that", "                               extracts something new -- see INBOX 2.3.", "                               EVERY walk SWEEPS, and both halves delete symbols/refs/uses/docs with the", "                               file: PRUNE drops indexed files that left the DISK; EVICTION drops files that", "                               STILL EXIST and left the SCOPE -- a unit dropped from the .dproj, a copy under", "                               an ignored folder, a tree a new [--exclude] now covers. Rows that outlive", "                               their scope make every reference-derived answer (find-callers,", "                               unused-public-symbol, doc facts) wrong. Bounded to the roots THIS run walked,", "                               so indexing one project never purges another's rows from a shared DB, and", "                               reported only when there is something to report. [--prune] forces the sweep", "                               for a single-FILE walk, which does not sweep by default. [--no-prune] is the", "                               one \"delete nothing\" switch, and it is a DRY LOOK: both sweeps are still", "                               COMPUTED and REPORTED as \"would remove\" (count + a capped sample of paths),", "                               nothing is deleted. Take it before a big run. Applies to index --all too.", "                               A MALFORMED MANIFEST REFUSES the write (exit 2) -- beside the exe, a local", "                               .drag-lint.json, or --config -- naming the file, the key path and both types", "                               (\"indexes: expected object, got array\"). Read verbs only warn.", "                               A POSITIONAL .dpr/.dproj/.dpk beats the \"project\" key of the defaults file (one stderr note names the override); an explicit --project beats both.", "                               --use-ignore is the default and is accepted so older scripts still parse; --dir <path> is the same as the positional <path>.", "                               EXIT 1 when any file FAILED to store (an ERROR line on stderr names it and the file keeps its old rows) and, for index --all, when any section failed."]
+          "help": ["  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]", "                               --codepage <number|system>: the code page of the ANSI files (no BOM, no UTF-8) of this run, 1251 for", "                               Cyrillic; system = the page of this PC. Without it: the setting source.codePage, DCC_CodePage of the", "                               .dproj, --codepage: in the .cfg, else 1252. A run parses again only the files whose page changed.", "                               --library-db (v21, repeatable): consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library.", "                               A hit is recorded by qualified NAME on refs.external_target -- never as a call_edges row,", "                               because target_symbol_id is a NOT NULL FK into this db. A LOCAL answer always wins (the", "                               cross-DB rung runs last), so adding a library can never change an edge that already existed.", "                               Answers only when exactly ONE type and ONE member match; absence beats a guess.", "                               A value receiver typed by NAME binds too (S.Read with S: TStream -> System.Classes.TStream.Read; refs.receiver_type_text", "                               records the type). Without the flag, a manifest section opts in with \"libraryResolve\": true (default false):", "                               index --all / index --project then open the platform library for the resolve pass only.", "                               WALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...", "                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]", "                               --exclude, --exclude-under and --include-only are repeatable and prune the walk;", "                               a folder walk keeps the rows already indexed under an --exclude-under root (pruned, not evicted);", "                               an explicit --deep / --shallow re-parses a unit stored at the other depth ('Depth: re-parsed N file(s)').", "                               under --project, neither drops a compile-closure unit; --exclude and the manifest exclude drop .md/.sql/.ini/.json/.pdf beside the project.", "                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section's db) as its --db.", "                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the", "                               Done line (', N skipped over the size limit (K KB)') and kept in schema_meta oversize_skipped, so outline /", "                               query --name / find-callers say the file was skipped for size. --no-use-ignore opts OUT of the", "                               .gitignore / .hgignore pattern files, which are honoured by default. A folder", "                               holding a .scanignore MARKER file (contents never read) is always pruned with", "                               its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY", "                               .sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read", "                               from by default. --deep records usage refs too, --shallow leaves them out: a folder or project walk is deep by default, --scan-libraries-win and library sections are shallow.", "  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]", "                               [--rule-cache-warm background|wait|off]   after a project index (also each project", "                               section of index --all) the `lint <file>` rule cache is warmed: wait (the default)", "                               in this run; background = in a DETACHED process, so the run returns at once (the", "                               warm recomputes the whole-project rules -- minutes on a large project); off = not at", "                               all. DRAGLINT_RULE_CACHE_WARM=<mode> sets the default. A background warm keeps the", "                               index OPEN until it ends, so a script that deletes the index right after should keep", "                               wait; a newer background warm of the same index stops the older one.", "                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).", "                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`", "                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.", "  drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)", "  drag-lint index --scan-libraries-all                [--db <file.sqlite>] [--dry-run]   (every platform: +Android/iOS/Linux/OSX)", "  drag-lint index --all [--config <path>] [--only <Sec1,Sec2>] [--platform win32|win64] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--dry-run [--json]] [--jobs <n>] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--rule-cache-warm background|wait|off] [--target-compiler <ver|auto>]", "                               --wait-library <min>: when the platform library a libraryResolve section binds against is NOT READY (rebuilding, built by an older extractor, schema old, never completed, or an index run of it did not finish), probe every 30 s up to `min` minutes, then continue; --require-library: a not-ready library is ERROR, exit 2. Default: continue, mark the run pending and say so. The library line is printed before the walk; the platform comes from --platform, the project DB, then the .dproj.", "                               SCAN TYPE is DECLARED BY THE TARGET, not by a flag. --project <.dproj|.dpr|.dpk>", "                               (or a .dpr/.dproj manifest include) indexes the COMPILE CLOSURE: the project", "                               members, the project-local units they transitively use, each one's sibling", "                               .dfm, its {$I} includes, and the project file -- and NOTHING else. A loose", "                               .pas nobody references, and anything on a Delphi Library/Browsing path, stay", "                               OUT. A FOLDER target indexes the whole tree instead.", "                               The scope (closure files, or library folders) is printed CAPPED at 20", "                               entries plus the count; --dry-run lists every entry and indexes nothing.", "                               MODE is CHOSEN PER RUN. [--recompile] (DEFAULT) updates the index in place;", "                               [--rebuild] first empties it of source, then walks. It deletes ROWS, not the", "                               .sqlite: schema, migrations and settings survive and no open handle is", "                               dropped. Implies --force-reparse. The two are mutually exclusive, and BOTH", "                               apply to index --all: each manifest section honours the mode it was given.", "                               Sections that share one database: --rebuild clears it once, they run one after another", "                               and never evict each other's files. --only with some of them and --rebuild is refused", "                               (exit 2, nothing written); the message names the others and the command for all. The", "                               database reads as an unfinished rebuild until every section on it has succeeded.", "                               [--force-reparse]: re-parse every walked file even when", "                               path+mtime+sha are unchanged. Needed once per DB after an engine upgrade that", "                               extracts something new -- see INBOX 2.3.", "                               EVERY walk SWEEPS, and both halves delete symbols/refs/uses/docs with the", "                               file: PRUNE drops indexed files that left the DISK; EVICTION drops files that", "                               STILL EXIST and left the SCOPE -- a unit dropped from the .dproj, a copy under", "                               an ignored folder, a tree a new [--exclude] now covers. Rows that outlive", "                               their scope make every reference-derived answer (find-callers,", "                               unused-public-symbol, doc facts) wrong. Bounded to the roots THIS run walked,", "                               so indexing one project never purges another's rows from a shared DB, and", "                               reported only when there is something to report. [--prune] forces the sweep", "                               for a single-FILE walk, which does not sweep by default. [--no-prune] is the", "                               one \"delete nothing\" switch, and it is a DRY LOOK: both sweeps are still", "                               COMPUTED and REPORTED as \"would remove\" (count + a capped sample of paths),", "                               nothing is deleted. Take it before a big run. Applies to index --all too.", "                               A MALFORMED MANIFEST REFUSES the write (exit 2) -- beside the exe, a local", "                               .drag-lint.json, or --config -- naming the file, the key path and both types", "                               (\"indexes: expected object, got array\"). Read verbs only warn.", "                               A POSITIONAL .dpr/.dproj/.dpk beats the \"project\" key of the defaults file (one stderr note names the override); an explicit --project beats both.", "                               --use-ignore is the default and is accepted so older scripts still parse; --dir <path> is the same as the positional <path>.", "                               EXIT 1 when any file FAILED to store (an ERROR line on stderr names it and the file keeps its old rows) and, for index --all, when any section failed."]
         }
       ],
       "audience": "both",
@@ -1157,7 +1162,7 @@
           "type": "cli",
           "verb": "index",
           "example": "drag-lint index --project <X.dproj> --db <file.sqlite> --library-db <lib.sqlite>",
-          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]",
+          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]",
           "flags": [
             {
               "name": "--db",
@@ -1257,7 +1262,7 @@
         {
           "type": "cli",
           "verb": "index",
-          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]",
+          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]",
           "flags": [
             {
               "name": "--db",
@@ -2004,7 +2009,7 @@
           "type": "cli",
           "verb": "index",
           "example": "drag-lint index --project <file.dproj> --db <file.sqlite>",
-          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]",
+          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]",
           "flags": [
             {
               "name": "--db",
@@ -2233,7 +2238,7 @@
           "type": "cli",
           "verb": "index",
           "example": "drag-lint index --project <X.dproj> --db <file.sqlite> --resolve-only",
-          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]",
+          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]",
           "flags": [
             {
               "name": "--db",
@@ -2460,6 +2465,41 @@
       }
     },
     {
+      "id": "source-code-page",
+      "title": "Source files in another code page",
+      "group": "indexing",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.13.0",
+      "summary": "Old source files without a byte order mark are read in the code page the project declares: 1251, 866, 932 and others",
+      "intro": "Read this when a project from an older Delphi has Russian, Greek or Japanese texts and drag-lint does not find or show them: how to name the code page once, what is taken from the .dproj or .cfg, and what writers do with such files.",
+      "help": {
+        "what": "A source file without a byte order mark that is no UTF-8 does not say its code page. `drag-lint index` takes it from the setting `source.codePage` (single files: `source.codePageFiles`), from `DCC_CodePage` or `DCC_AdditionalSwitches` of the `.dproj` or from `--codepage:` in the `.cfg`; without any of them it is Windows-1252. The index stores the page of every file and parses a file again when its page changes.",
+        "when": "Use it when texts outside ASCII are not found or come out as wrong letters, or when an index run notes that files look like another code page.",
+        "example": "`drag-lint settings set source.codePage 1251 --project App.dproj`, then `drag-lint index --project App.dproj`. `drag-lint info --db _D-RAG\\App.sqlite --code-pages` lists the files with their page and what decided it.",
+        "flags": "`--codepage <number|system>` (index): the page for this run. `--code-pages` (info): the list, file by file, also with `--json`."
+      },
+      "wikiPage": "source-code-page",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "index",
+          "example": "--project App.dproj --codepage 1251"
+        },
+        {
+          "type": "cli",
+          "verb": "info",
+          "example": "--db _D-RAG\\App.sqlite --code-pages"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-29",
+        "by": "ENGINE",
+        "build": "2.12.0"
+      }
+    },
+    {
       "id": "v153-symbol-id-reuse",
       "title": "Stable symbol ids on an incremental index",
       "group": "indexing",
@@ -2480,7 +2520,7 @@
           "type": "cli",
           "verb": "index",
           "example": "drag-lint index --project src\\cli\\drag-lint.dproj --db <project.sqlite>",
-          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]",
+          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]",
           "flags": [
             {
               "name": "--db",
@@ -3665,10 +3705,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.7.0",
-      "summary": "Shows what can run after a routine, through calls, messages, timers, events, forms, threads and datasets",
+      "summary": "Shows what can run after a routine, through calls, messages, timers, events, painting, forms, threads and datasets",
       "intro": "Read this when a click or a call does more than its code shows: flow lists what can run after a routine, also through PostMessage, a timer or an event property, with place, condition and delay.",
       "help": {
-        "what": "`drag-lint flow --from <routine> --db <index>` prints a tree of what can run after a routine. Beside the direct calls it follows the links a call graph does not have: a window message to the method declared with `message`, a timer to its `OnTimer` handler (also from a binary form file), a call through an event property, the events of a form (`Show` to `OnShow`), a thread (`Resume` to `Execute`, `Synchronize`) and a dataset (`Post` to `AfterPost`). A value for a dataset field leads to its `OnValidate` and `OnChange`, leaving an edited row to the `Post` the dataset does by itself, and a new `Width` or `Align` to `OnResize`. Every link has its kind, file and line, the condition around it, the delay of a timer and a confidence. Work that runs a second time is marked `<< repeated`. A target that is only known at run time gets its own line. With `--to` only the shortest way to one routine is printed. `drag-lint flow --deadlocks --db <index>` asks another question about the whole project: where can two threads wait for each other for ever? It lists the main thread that waits for a lock or a thread whose owner needs the main thread, two locks taken in opposite order, and callbacks that run while a lock is held. Proved entries show both sides with file, line and the calls from the start of each thread; possible entries say what is not proved. In the index of a platform library, or one made with `--shallow`, the uses of variables are not stored: the locks are then read from the source, the report says `not complete`, and nothing there is called proved.",
+        "what": "`drag-lint flow --from <routine> --db <index>` prints a tree of what can run after a routine. Beside the direct calls it follows the links a call graph does not have: a window message to the method declared with `message`, a timer to its `OnTimer` handler (also from a binary form file), a call through an event property, the events of a form (`Show` to `OnShow`), a thread (`Resume` to `Execute`, `Synchronize`) and a dataset (`Post` to `AfterPost`). A value for a dataset field leads to its `OnValidate` and `OnChange`, leaving an edited row to the `Post` the dataset does by itself, and a new `Width` or `Align` to `OnResize`. `Invalidate`, `Repaint`, `Refresh` and `Update` lead to the `Paint` and the `OnPaint` handler of that control, and a posted message to the handler of `Application.OnMessage`, which sees it first. Every link has its kind, file and line, the condition around it, the delay of a timer and a confidence. Work that runs a second time is marked `<< repeated`. A target that is only known at run time gets its own line. With `--to` only the shortest way to one routine is printed. `drag-lint flow --deadlocks --db <index>` asks another question about the whole project: where can two threads wait for each other for ever? It lists the main thread that waits for a lock or a thread whose owner needs the main thread, two locks taken in opposite order, and callbacks that run while a lock is held. Proved entries show both sides with file, line and the calls from the start of each thread; possible entries say what is not proved. In the index of a platform library, or one made with `--shallow`, the uses of variables are not stored: the locks are then read from the source, the report says `not complete`, and nothing there is called proved.",
         "when": "Use it when something runs twice, runs late or runs although nobody calls it: a refresh after a button, a grid that reloads, a dialog that appears by itself. The usual answer is a message or a timer, and find-callers shows none of them. Use `--deadlocks` when a program with threads hangs now and then.",
         "example": "```text\ndrag-lint flow --from TAutoCompleter.Create --depth 2 --only-project --db src\\delphi-plugin\\_D-RAG\\dclDragLintWizard.sqlite\n```\n\nprints:\n\n```text\nDragLint.Plugin.AutoComplete.TAutoCompleter.Create  DragLint.Plugin.AutoComplete.pas:150\n  timer   FTimer after 100 ms -> DragLint.Plugin.AutoComplete.TAutoCompleter.OnTick  DragLint.Plugin.AutoComplete.pas:171  [line 155]\n    call    DragLint.Plugin.Telemetry.DLT  DragLint.Plugin.Telemetry.pas:73  [line 179, x2]  ..\n    call    DragLint.Plugin.Editor.InvokeCompletionAuto  DragLint.Plugin.Editor.pas  [line 186]  if CaretPrecededByDot  ..\n```",
         "flags": "`--from <routine>` is a bare or qualified name; when several routines have it, they are listed and the exit code is 2. `--to <routine>` prints only the shortest way there; exit code 1 means there is none. `--depth N` is the number of steps (default 6, with `--to` 20). `--min-confidence medium` leaves out the candidates. `--only-project` leaves out library calls and messages without a handler. `--deadlocks` looks at the whole project and takes only `--json` and `--db`. `--json` prints the schema `flow/1`, with `--deadlocks` the schema `deadlocks/1`. `--db PATH` is required."
@@ -3678,7 +3718,7 @@
         {
           "type": "cli",
           "verb": "flow",
-          "usage": "drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events; exit 1 = no way to --to); drag-lint flow --deadlocks --db PATH [--json] (where threads can wait for each other for ever)",
+          "usage": "drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events; exit 1 = no way to --to); drag-lint flow --deadlocks --db PATH [--json] (where threads can wait for each other for ever)",
           "flags": [
             {
               "name": "--from",
@@ -3719,7 +3759,7 @@
             }
           ],
           "helpOrder": 88,
-          "help": ["  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events)", "                               2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above", "                               low links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it", "                               2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; \"not complete\" = the index has no uses of variables (platform library, --shallow)"]
+          "help": ["  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events)", "                               2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above", "                               low links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it", "                               2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; \"not complete\" = the index has no uses of variables (platform library, --shallow)"]
         }
       ],
       "audience": "both",
@@ -3738,6 +3778,10 @@
           "command": "drag-lint flow --from <routine that posts> --depth 1 --db <db>"
         },
         {
+          "ask": "Which OnPaint handler runs after this Invalidate?",
+          "command": "drag-lint flow --from <routine that calls Invalidate> --depth 1 --db <db>"
+        },
+        {
           "ask": "Can my threads deadlock, and where?",
           "command": "drag-lint flow --deadlocks --db <db>"
         }
@@ -3748,10 +3792,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-28",
+        "date": "2026-12-29",
         "by": "ENGINE",
-        "build": "2.11.0",
-        "surfaceHash": "7eec454564d1a6a5b15c5daf8c70a0cb55c5fa8b1d24726f2f25832a793ce55b"
+        "build": "2.13.0",
+        "surfaceHash": "6f37e92c48e57c81779edf5cd9a9dd20da39ea1aa1329ea1c7c43a6b1bd6146d"
       }
     },
     {
@@ -6830,7 +6874,7 @@
           "type": "cli",
           "verb": "info",
           "example": "drag-lint info --db <file.sqlite>",
-          "usage": "drag-lint info [--json] [--db <file.sqlite>]... (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)",
+          "usage": "drag-lint info [--json] [--db <file.sqlite>]... [--code-pages] (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line; code-pages= counts the files of an index that are neither ASCII nor UTF-8, --code-pages lists them with their page and what decided it)",
           "flags": [
             {
               "name": "--json"
@@ -6845,7 +6889,7 @@
           "type": "cli",
           "verb": "index",
           "example": "drag-lint index --project <X.dproj> --db <file.sqlite>",
-          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]",
+          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]",
           "flags": [
             {
               "name": "--db",
@@ -8650,10 +8694,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.67.0-alpha",
-      "summary": "Four declaration-section hints (empty sections and legacy initialization ON by default, consecutive sections and uses order OFF) with compile-gated lint --fix",
-      "intro": "Four structure / modernize hints (1.67) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only. Two report by default; consecutive-declaration-section is OFF since 2.12 (profile style), uses-not-alphabetical stays OFF. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root), silent when the index shows the order matters, and only in units that already keep at least threshold % (default 80) of their uses sorted.",
+      "summary": "Four declaration-section hints (legacy initialization ON by default; empty sections, consecutive sections and uses order OFF) with compile-gated lint --fix",
+      "intro": "Four structure / modernize hints (1.67) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only. Only legacy-initialization-section reports by default. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root), silent when the index shows the order matters, and only in units that already keep at least threshold % (default 80) of their uses sorted.",
       "help": {
-        "what": "Four declaration-section hints in `drag-lint lint`, each with a compile-gated `--fix`: `consecutive-declaration-section`, `empty-declaration-section`, `legacy-initialization-section` (the old `begin .. end.` initialization) and `uses-not-alphabetical`. The empty section and the old initialization report by default; the consecutive section is off since 2.12 (`--profile style` or `--enable`), and the uses sort is opt-in and manual-only because it can change initialization order. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root).",
+        "what": "Four declaration-section hints in `drag-lint lint`, each with a compile-gated `--fix`: `consecutive-declaration-section`, `empty-declaration-section`, `legacy-initialization-section` (the old `begin .. end.` initialization) and `uses-not-alphabetical`. The old initialization reports by default; the empty section is off since 2.13 (`--enable`) and the consecutive section since 2.12 (`--profile style` or `--enable`), and the uses sort is opt-in and manual-only because it can change initialization order. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root).",
         "when": "Use them when you tidy old units: two `var` sections in a row, an empty `private` section, an initialization written as a bare `begin` at the end.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule consecutive-declaration-section\nsrc\\core\\DRagLint.Core.Indexer.pas:<line>:5  [hint] consecutive-declaration-section: A second \"strict private\" section right after another one: merge them (delete this \"strict private\")\ndrag-lint lint Legacy.pas --db _D-RAG\\App.sqlite --fix --fix-rule consecutive-declaration-section --apply --project App.dproj\n```\n\nThe rule is off by default since 2.12; naming it with --rule runs it (4 hints on DL's own source). The second line merges the sections and keeps the edit only if the project builds (not run here).",
         "flags": "--rule picks rules; --enable switches on `consecutive-declaration-section` or `uses-not-alphabetical`; --fix --fix-rule names the fixer; --apply writes; --project names the project for the compile gate; --db names the index."
@@ -11159,7 +11203,7 @@
       "summary": "Draws the letters of each font in its size and says which are too small to read, which sizes a bitmap font does not have, and which fonts are missing on this PC",
       "intro": "Read this when texts look small on another screen, when a form looks different on the PC of a colleague, or when your team wants to agree on its fonts. It shows why 8 points of Calibri are smaller than 8 points of Tahoma.",
       "help": {
-        "what": "Four lint rules in the category visual, all off. font-too-small-to-read measures the small letters and compares them with Tahoma 8. font-size-not-in-font names sizes a bitmap font does not have. font-not-made-for-size names heading fonts in small sizes, caption fonts in large ones and light fonts whose strokes turn grey. font-not-on-this-pc names fonts that are not installed here and what Windows draws instead.",
+        "what": "Four lint rules in the category visual, all off. font-too-small-to-read measures the small letters and compares them with Tahoma 8; in code it follows a size that comes from constants. font-size-not-in-font names sizes a bitmap font does not have. font-not-made-for-size names heading fonts in small sizes, caption fonts in large ones and light fonts whose strokes turn grey. font-not-on-this-pc names fonts that are not installed here and what Windows draws instead.",
         "when": "Use them before a release, after a change of the font, and when several developers work on the same forms. Leave font-not-on-this-pc off on a build server: its result depends on the PC. Form Check runs all four.",
         "example": "drag-lint lint-all --db App.sqlite --enable font-too-small-to-read,font-size-not-in-font",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. A library index is not needed. --json prints the findings as JSON."
@@ -11184,9 +11228,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-28",
+        "date": "2026-12-29",
         "by": "ENGINE",
-        "build": "2.11.0",
+        "build": "2.13.0",
         "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
@@ -14242,7 +14286,7 @@
       "summary": "Reports tab order, accelerator and shortcut clashes in form files, Action plus OnClick, and (OFF) default names, hidden hints, data components on a form",
       "intro": "Read this to see what each form file check compares, which controls and containers it leaves alone, and how often it fired on real projects.",
       "help": {
-        "what": "`drag-lint lint` rules for form files: `dfm-duplicate-tab-order`, `dfm-conflicting-accelerator`, `dfm-conflicting-shortcut` and `dfm-action-and-onclick` (on by default), and the opt-in `dfm-tab-order-not-visual` (since 2.8: the Tab key goes back up a column or to the left in a row), `dfm-default-component-name`, `dfm-hint-inactive` and `db-component-on-form`. Each compares siblings in the .dfm and leaves alone the controls where the clash is harmless.",
+        "what": "`drag-lint lint` rules for form files: `dfm-duplicate-tab-order`, `dfm-conflicting-accelerator`, `dfm-conflicting-shortcut`, `dfm-action-and-onclick` and `dfm-tab-order-not-visual` (the Tab key goes back up a column or to the left in a row; on by default since 2.13), and the opt-in `dfm-default-component-name`, `dfm-hint-inactive` and `db-component-on-form`. Each compares siblings in the .dfm and leaves alone the controls where the clash is harmless.",
         "when": "Use them on a form that behaves oddly with the keyboard: two controls with the same TabOrder, two Alt-letter accelerators, a shortcut shared by two actions, or an action that also has its own OnClick.",
         "example": "```text\ndrag-lint lint CustomerForm.pas --rule dfm-conflicting-shortcut\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dfm-duplicate-tab-order\n```\n\nThe first reports two actions of one list, or two menu items, with the same shortcut and names both.",
         "flags": "--rule picks rules (naming an opt-in rule runs it); --disable mutes one; --db for lint-all; --json for tools."
@@ -19362,7 +19406,7 @@
       "summary": "Reports and / or without brackets, a repeated call, inline without effect, a message left off, var for out, hidden and unshared names",
       "intro": "Read this to see what the seven rules report, what each of them leaves alone, and what interface-name-used-only-here needs to know about your other programs.",
       "help": {
-        "what": "Seven lint rules, no automatic fix, OFF by default except var-param-could-be-out. mixed-and-or-without-brackets, same-call-twice-in-a-row, inline-body-after-call and warning-message-off-not-restored read one unit. var-param-could-be-out and local-hides-unit-level-name also need the index. interface-name-used-only-here runs in lint-all, for a program only.",
+        "what": "Seven lint rules, no automatic fix, OFF by default. mixed-and-or-without-brackets, same-call-twice-in-a-row, inline-body-after-call and warning-message-off-not-restored read one unit. var-param-could-be-out and local-hides-unit-level-name also need the index. interface-name-used-only-here runs in lint-all, for a program only.",
         "when": "Use them in a review, or once over a project you take over. Start with mixed-and-or-without-brackets: it reports conditions that do not mean what they seem to say.",
         "example": "drag-lint lint-all --db App.sqlite --enable mixed-and-or-without-brackets,same-call-twice-in-a-row",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. --json prints the findings as JSON."
@@ -23164,7 +23208,7 @@
           "type": "cli",
           "verb": "index",
           "example": "--project <x.dproj> --db <db> --target-compiler 10.3",
-          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]",
+          "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]",
           "flags": [
             {
               "name": "--db",
@@ -29312,10 +29356,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-29",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "b4d9af891f17d2282a45f1021e06104b69ab8fd8bc2704766e3fc1bbe445993c"
+        "build": "2.13.0",
+        "surfaceHash": "ec694e87426db2764cbfbbf4c1c2fa079760a93682174bf03d1d141df3c4d147"
       }
     },
     {
@@ -33125,13 +33169,13 @@
           "type": "ide-context",
           "host": "Structure form",
           "caption": "Fix this cycle (dry run)...",
-          "steps": ["In the drag-lint Structure window, Diagnostics tree, right-click a circular-uses finding", "Fix this cycle (dry run)..."]
+          "steps": ["In the drag-lint Structure window, right-click the Diagnostics row (or a circular-uses finding below it)", "Fix this cycle (dry run)..."]
         },
         {
           "type": "ide-context",
           "host": "Structure form",
           "caption": "Apply cycle fix...",
-          "steps": ["In the drag-lint Structure window, Diagnostics tree, right-click a circular-uses finding", "Apply cycle fix... (runs the dry run, asks you to confirm, then --apply)"]
+          "steps": ["In the drag-lint Structure window, right-click the Diagnostics row (or a circular-uses finding below it)", "Apply cycle fix... (runs the dry run, asks you to confirm, then --apply)"]
         },
         {
           "type": "script",
@@ -41268,7 +41312,7 @@
         {
           "type": "cli",
           "verb": "info",
-          "usage": "drag-lint info [--json] [--db <file.sqlite>]... (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)",
+          "usage": "drag-lint info [--json] [--db <file.sqlite>]... [--code-pages] (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line; code-pages= counts the files of an index that are neither ASCII nor UTF-8, --code-pages lists them with their page and what decided it)",
           "flags": [
             {
               "name": "--json",
@@ -45930,8 +45974,12 @@
         {
           "type": "cli",
           "verb": "info",
-          "usage": "drag-lint info [--json] [--db <file.sqlite>]... (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)",
+          "usage": "drag-lint info [--json] [--db <file.sqlite>]... [--code-pages] (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line; code-pages= counts the files of an index that are neither ASCII nor UTF-8, --code-pages lists them with their page and what decided it)",
           "flags": [
+            {
+              "name": "--code-pages",
+              "summary": "list the files that are neither ASCII nor UTF-8 with their code page and what decided it."
+            },
             {
               "name": "--format",
               "arg": "json",
@@ -45946,7 +45994,7 @@
             }
           ],
           "helpOrder": 56,
-          "help": ["  drag-lint info [--json] [--db <file.sqlite>]...      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)", "                               each --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict", "                               (current | files-changed | resolve-owed | library-resolve-owed | reparse-owed | incomplete | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.", "                               incomplete (2.6): an index run over it was stopped, crashed or was killed; the text form adds an INCOMPLETE line (start, files done of how many), --json incomplete + incomplete_reason. The same index command, run to its end, clears it. An index built before 2.6 carries no such mark and is never reported.", "                               files-changed (1.66): fingerprints current but indexed files changed on disk since the build (remedy: the incremental index command); --json adds stale_files (count) to every readable entry, as sql/1 does.", "                               grammar_dlls (--json: grammar_dlls_stored / grammar_dlls_loaded / grammar_dlls_differ; text: a `grammar: DIFFERS` block): the index was parsed with other tree-sitter DLLs than this engine loads; the verdict is unchanged, the remedy is index --rebuild.", "                               text form: one \"index: <path>  verdict: <v>\" line per --db, then \"  remedy: ...\" when one is owed.", "                               library-resolve-owed: the DB was resolved without its platform library (marker schema_meta library_resolve_state = pending); --json adds library_resolve {state, reason, since_unix, library_state}, the text form a library_resolve line."]
+          "help": ["  drag-lint info [--json] [--db <file.sqlite>]... [--code-pages]      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line; code-pages= counts the files of an index that are neither ASCII nor UTF-8, --code-pages lists them with their page and what decided it)", "                               each --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict", "                               (current | files-changed | resolve-owed | library-resolve-owed | reparse-owed | incomplete | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.", "                               incomplete (2.6): an index run over it was stopped, crashed or was killed; the text form adds an INCOMPLETE line (start, files done of how many), --json incomplete + incomplete_reason. The same index command, run to its end, clears it. An index built before 2.6 carries no such mark and is never reported.", "                               files-changed (1.66): fingerprints current but indexed files changed on disk since the build (remedy: the incremental index command); --json adds stale_files (count) to every readable entry, as sql/1 does.", "                               grammar_dlls (--json: grammar_dlls_stored / grammar_dlls_loaded / grammar_dlls_differ; text: a `grammar: DIFFERS` block): the index was parsed with other tree-sitter DLLs than this engine loads; the verdict is unchanged, the remedy is index --rebuild.", "                               text form: one \"index: <path>  verdict: <v>\" line per --db, then \"  remedy: ...\" when one is owed.", "                               library-resolve-owed: the DB was resolved without its platform library (marker schema_meta library_resolve_state = pending); --json adds library_resolve {state, reason, since_unix, library_state}, the text form a library_resolve line."]
         }
       ],
       "audience": "both",
@@ -48002,6 +48050,68 @@
         "by": "LSP",
         "build": "2.3.0",
         "surfaceHash": "f6ba6e793ccedae904f39a48f76bdc1da993bee69007c26430c790afd6706c3e"
+      }
+    },
+    {
+      "id": "unused-files",
+      "title": "Files that no project uses",
+      "group": "uses-dependencies",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.13.0",
+      "summary": "Lists the .pas files of a folder that no program, library or package compiles, each with the reason",
+      "intro": "Read this when an old source folder is full of files and nobody knows which ones are still needed. The report names every .pas file that no project of the folder compiles and says why; files that only an include directive takes in, files of other projects and unclear ones stand apart. It never deletes or changes a file.",
+      "help": {
+        "what": "`drag-lint reconcile-project <folder> --unused-files` reads every .dproj, .dpr and .dpk of a folder tree, follows their uses clauses and include directives, and lists the .pas files that none of them reaches, each with the reason. It only reports.",
+        "when": "Use it before you clean up a source folder, or to find out which project still needs a unit.",
+        "example": "```text\ndrag-lint reconcile-project C:\\Source\\Shop --unused-files\nUNUSED (3) - no program, library or package below this folder compiles them:\n  App\\uExport.pas  [commented-out] named only in a comment of App\\Shop.dpr\n  App\\old\\uMain.pas  [copy] the projects compile another file of this name: App\\uMain.pas\n  Common\\uTools.pas  [nobody] no program, package or unit names it\n```",
+        "flags": "`--project <App.dproj>` puts files that only other projects compile in a group of their own; `--db <index>` (more than one is allowed) asks the index of a project outside the folder; `--json` prints the answer for scripts. `--apply` is refused."
+      },
+      "wikiPage": "unused-files",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "reconcile-project",
+          "usage": "drag-lint reconcile-project <folder|App.dproj> --unused-files [--project <App.dproj>] [--db <index of another project>] [--json]  - the .pas files of the folder that no .dproj, .dpr or .dpk compiles, each with the reason; only included ones, those of other projects and unclear ones apart; read only",
+          "flags": [
+            {
+              "name": "--unused-files",
+              "summary": "list the .pas files of the folder that no project compiles, with the reason; read only."
+            },
+            {
+              "name": "--project",
+              "arg": "<App.dproj>",
+              "summary": "the project you ask for: files that only other projects compile are listed apart."
+            },
+            {
+              "name": "--db",
+              "arg": "<index of another project>",
+              "summary": "an index of a project outside the folder, opened read only; can be given more than once."
+            },
+            {
+              "name": "--json",
+              "summary": "print the result as JSON (schema unused-files/1)."
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which .pas files in this folder does no project use any more?",
+          "command": "drag-lint reconcile-project <folder> --unused-files"
+        },
+        {
+          "ask": "Which shared units does only another project use?",
+          "command": "drag-lint reconcile-project <folder> --project <App.dproj> --unused-files"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-29",
+        "by": "ENGINE",
+        "build": "2.13.0",
+        "surfaceHash": "76cf5ed59dcc20514487df0f3224e26a1d584251c4dcdbba21fafdc589c6ef3c"
       }
     },
     {

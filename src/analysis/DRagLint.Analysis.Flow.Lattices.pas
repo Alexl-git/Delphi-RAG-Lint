@@ -1326,6 +1326,7 @@ function ArrayOnlyReadAsText(const AValue: TTSNode; const ASrc: TBytes; AVars: T
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.StrUtils { MatchText },
   System.RegularExpressions;
 
@@ -2345,7 +2346,7 @@ function NamedLater(const AName: TTSNode; const ASrc: TBytes): Boolean;
 begin
   var Routine: TTSNode := AName;
   while not Routine.Parent.IsNull and (Routine.NodeType <> 'defProc') and (Routine.NodeType <> 'lambda') do Routine := Routine.Parent;
-  var Rest: string := TEncoding.ANSI.GetString(ASrc, Integer(AName.EndByte), Integer(Routine.EndByte) - Integer(AName.EndByte));
+  var Rest: string := TSourcePage.ByteText(ASrc, Integer(AName.EndByte), Integer(Routine.EndByte) - Integer(AName.EndByte));
   Result := TRegEx.IsMatch(Rest, '\b' + NodeText(AName, ASrc) + '\b', [roIgnoreCase]);
 end;
 

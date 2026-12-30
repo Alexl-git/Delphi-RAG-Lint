@@ -1731,7 +1731,7 @@ begin
   Lines:= TStringList.Create;
   try
     { Treat the file as strict 7-bit ASCII (Delphi convention). }
-    Lines.Text:= TSourceFile.ReadAllText(AFile, TEncoding.ANSI);
+    Lines.Text:= TSourceFile.ReadAllText(AFile, TSourcePage.Machine);
 
     { Process each diagnostic in the range to create code actions. }
     for var Item in ADiagnostics do

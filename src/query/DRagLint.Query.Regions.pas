@@ -226,7 +226,7 @@ begin
   Result:= nil;
   if not TFile.Exists(AFileName) then Exit;
   try
-    Result:= FindRegions(TSourceFile.ReadAllText(AFileName, TEncoding.Default));
+    Result:= FindRegions(TSourceFile.ReadAllText(AFileName, TSourcePage.Machine));
   except
     on E: Exception do
     begin

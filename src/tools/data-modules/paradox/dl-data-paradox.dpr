@@ -20,6 +20,7 @@ uses
   PipeMod.Paradox.Driver in 'PipeMod.Paradox.Driver.pas',
   PipeMod.Paradox.Main in 'PipeMod.Paradox.Main.pas',
   DRagLint.Core.Model in '..\..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.Core.SourcePages in '..\..\..\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\..\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\..\..\core\DRagLint.Core.FormText.pas';
 

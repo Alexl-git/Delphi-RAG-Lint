@@ -3441,7 +3441,7 @@ const
   begin
     var Ent: TTSNode:= ACall.ChildByField('entity');
     Result:= (ACall.NodeType = 'exprCall') and (Ent.NodeType = 'identifier')
-      and MatchText(TEncoding.ANSI.GetString(ASrc, Ent.StartByte, Ent.EndByte - Ent.StartByte), INT_TYPES);
+      and MatchText(TSourcePage.ByteText(ASrc, Ent.StartByte, Ent.EndByte - Ent.StartByte), INT_TYPES);
   end;
 
 begin
@@ -3482,7 +3482,7 @@ begin
   if AOffset > Cardinal(Length(ASrc)) then Exit;
   var Open: TStack<TWidth>:= TStack<TWidth>.Create;
   try
-    for var M: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(ASrc, 0, Integer(AOffset)), DIRECTIVE, [roIgnoreCase, roSingleLine]) do
+    for var M: TMatch in TRegEx.Matches(TSourcePage.ByteText(ASrc, 0, Integer(AOffset)), DIRECTIVE, [roIgnoreCase, roSingleLine]) do
     begin
       if not M.Value.StartsWith('{$') then Continue;
       var Word: string:= UpperCase(M.Groups[1].Value);
@@ -7045,7 +7045,8 @@ var
     CCreate = '.Create';
   begin
     var After: string:= TrimLeft(Copy(SourceLine(ARef.StartLine), RefEnd(ARef), MaxInt));
-    Result:= StartsStr('(', After) or StartsText(CCreate, After);
+    { 2.13: `TArray<string>.Create(..)`: type arguments, closed and followed by a member or a call, are no comparison }
+    Result:= StartsStr('(', After) or StartsText(CCreate, After) or TRegEx.IsMatch(After, '^<[\w\s.,<>]+>\s*[.(]');
   end;
 
   { The type the site's TARGET expects, from the source line and the refs on
@@ -8042,7 +8043,7 @@ var
         DfmRootName:= '?';   { exists; '?' = binary or unreadable header }
         Line:= '';
         try
-          Line:= TSourceFile.ReadAllText(DfmPath, TEncoding.ANSI).TrimLeft.Split([#10], 2)[0].TrimRight;
+          Line:= TSourceFile.ReadAllText(DfmPath, TSourcePage.Machine).TrimLeft.Split([#10], 2)[0].TrimRight;
         except
           on EInOutError do Line:= '';   { locked / unreadable, and reported: fall back to the naming match }
         end;

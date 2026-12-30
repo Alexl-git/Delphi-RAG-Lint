@@ -52,6 +52,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.Classes,
   System.StrUtils,
@@ -120,7 +121,7 @@ begin
       var Path: string:= Todo.Dequeue;
       if Seen.ContainsKey(LowerCase(Path)) then Continue;
       Seen.Add(LowerCase(Path), True);
-      var Text: string:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(Path));
+      var Text: string:= TSourcePage.ByteText(TFile.ReadAllBytes(Path));
       var Compiled: Boolean:= SameText(ExtractFileExt(Path), EXT_COMPILED);
       if not Compiled then Text:= BlankedCode(Text);
       { a compiled unit holds the names of what it uses as plain text }

@@ -153,6 +153,7 @@
 	.the ordinary finding line SURVIVES below it
 	.the section did not leak into --format json
 	.the section is at the TOP of the report
+	.without the rule the section names the number of circles
 @TDLT4as1LintallIncContextTest.T1IncContextCheck
 	.control: standalone lint Body.inc reports line 15 (no host define)
 	.lint-all: Body.inc is scanned (empty-except found in it)

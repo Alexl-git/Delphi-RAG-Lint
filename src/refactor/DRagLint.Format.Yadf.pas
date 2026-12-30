@@ -635,7 +635,7 @@ begin
   end;
 
   BeforeBytes:= TSourceFile.ReadAllBytes(AFile);
-  BeforeText := TEncoding.ANSI.GetString(BeforeBytes);
+  BeforeText := TSourcePage.ByteText(BeforeBytes);
 
   if AMode = fmDryRun then
   begin
@@ -682,7 +682,7 @@ begin
         Result.StdoutText:= Output;
         Exit;
       end;
-      Result.DiffText  := SimpleDiff(BeforeText, TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(TargetFile)), AFile);
+      Result.DiffText  := SimpleDiff(BeforeText, TSourcePage.ByteText(TSourceFile.ReadAllBytes(TargetFile)), AFile);
       Result.StdoutText:= Result.DiffText;
       Result.ExitCode  := 0;
       Result.Success   := True;

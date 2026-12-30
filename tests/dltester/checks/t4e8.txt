@@ -54,6 +54,9 @@
 	.G1 mechanical dry run, baseline ok -> TRUE
 	.G2 an apply document -> FALSE
 	.G3 refused dirty-baseline -> FALSE (no dialog)
+	.R1 the Diagnostics root offers the cycle fix without a finding, a finding of another rule does not
+	.R2 the popup and the click ask NodeOffersCycleFix, the root included
+	.R3 a unit outside every circle: the note says so
 	.S1 applied
 	.S2 refused dirty-baseline names the first dcc line
 	.S3 dry run mechanical

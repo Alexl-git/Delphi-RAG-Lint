@@ -32,6 +32,8 @@ directory (same walk-up). None of them: exit 2, `no project`.
 | `checkInit` | object | `{}` | no | no | `check-init` callee answers; edit the file by hand |
 | `lint.config` | path | the discovery chain | yes | yes | lint config file (relative to the project folder); `--config` overrides |
 | `lint.profile` | string | none | yes | yes | named lint profile when `--profile` is not given |
+| `source.codePage` | string | none | no | yes | code page of the source files that have no byte order mark and are no UTF-8: a number such as `1251`, or `system`; `--codepage` overrides for one run, see [[source-code-page]] (2.13) |
+| `source.codePageFiles` | object | `{}` | no | no | files with a page of their own, `{"dos\\*.pas": 866}`; edit the file by hand (2.13) |
 | `taint.envSource` | bool | `true` | yes | yes | `false`: `GetEnvironmentVariable` is not a taint source in this project |
 | `fieldrepo.bde` | string | `full` | no | yes | `repo write-dfm` on a BDE dataset (TTable, TQuery, TStoredProc, TBDE*): `full` = as any dataset; `readonly` = no field insert, no field deletion, no new event handler, no grid / layout item removal (BLOCKED `BDE dataset: read only (project policy)`); `none` = no BDE in this project, the same four BLOCKED `BDE not allowed in this project`; a new grid column on a BDE dataset is refused under both. The policy is read per form from the first project folder that sets it (`--project`, the form's own project, the repository's) and the plan names that source; a value that is not a string is exit 1. A BDE dataset = a BDE class by name, an InfoPower twin, or a descendant of one in the project's index (1.55) |
 

@@ -1017,7 +1017,7 @@ var
     if not PpLineCache.TryGetValue(AFile, PpLines) then
     begin
       PpLines:= TEncoding.UTF8.GetString(
-        TAstParseCache.ApplyPreprocess(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFile)), AFile)).Split([#10]);
+        TAstParseCache.ApplyPreprocess(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFile), AFile), AFile)).Split([#10]);
       PpLineCache.Add(AFile, PpLines);
     end;
     Result:= InRange(ALine, 1, Length(PpLines)) and (Trim(PpLines[ALine - 1]) = '');
@@ -2402,7 +2402,7 @@ begin
     if not TFile.Exists(FormFile) then Continue;
     Bytes:= TSourceFile.ReadAllBytes(FormFile);
     if (Length(Bytes) < Length(BINARY_FORM_MAGIC)) or (TEncoding.ASCII.GetString(Bytes, 0, Length(BINARY_FORM_MAGIC)) <> BINARY_FORM_MAGIC) then Continue;
-    Body:= TEncoding.ANSI.GetString(Bytes);
+    Body:= TSourcePage.ByteText(Bytes);
     if ContainsText(Body, Ident) then Exit(True);
   end;
 end;
@@ -2439,7 +2439,7 @@ begin
     begin
       var Bytes: TBytes:= TSourceFile.ReadAllBytes(FormFile);
       if (Length(Bytes) >= Length(BINARY_FORM_MAGIC)) and (TEncoding.ASCII.GetString(Bytes, 0, Length(BINARY_FORM_MAGIC)) = BINARY_FORM_MAGIC) then Continue;
-      var Body: string:= TEncoding.ANSI.GetString(Bytes);
+      var Body: string:= TSourcePage.ByteText(Bytes);
       if not SameText(TPath.GetFileNameWithoutExtension(FormFile), Own) then
       begin
         if TRegEx.IsMatch(Body, Pattern, [roIgnoreCase]) then Exit(True);
@@ -2468,7 +2468,7 @@ begin
   if not SameText(AFinding.RuleId, 'field-name-prefix') then Exit;
   Ident:= NamingFixIdentifier(AFinding);
   if (Ident = '') or not TFile.Exists(AFinding.FilePath) then Exit;
-  Result:= IdentReadBareInWith(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(AFinding.FilePath)), Ident);
+  Result:= IdentReadBareInWith(TSourcePage.ByteText(TSourceFile.ReadAllBytes(AFinding.FilePath)), Ident);
 end;
 
 type
@@ -4901,7 +4901,7 @@ begin
       { Read EXACTLY as ApplyLineMarkers' LinesOf does -- same call, same
         encoding detection -- so this scan and the marker pass cannot disagree
         about what a file says; a file that pass cannot read fails the run there. }
-      for var Line: string in TEncoding.UTF8.GetString(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(Path))).Replace(#13#10, #10).Split([#10]) do
+      for var Line: string in TEncoding.UTF8.GetString(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(Path), Path)).Replace(#13#10, #10).Split([#10]) do
       begin
         var Low: string:= LowerCase(Line);
         if Low.Contains('dl:ok') then
@@ -5540,6 +5540,22 @@ begin
     end;
   finally
     Sccs.Free;
+  end;
+end;
+
+{ The answer of the report's first section while circular-uses is off: how many circles the uses graph has, and the verb that lists them. }
+function CircleCountText(const pStore: ISymbolStore; const pDb: string): string;
+begin
+  Result:= Format('drag-lint cycles --db "%s" lists the circles of units.', [pDb]);
+  try
+    var Groups: TList<TArray<string>>:= ComputeSccs(pStore);
+    try
+      Result:= Format('the units form %d circle(s); ', [Groups.Count]) + Result;
+    finally
+      Groups.Free;
+    end;
+  except
+    on E: Exception do Result:= Result + ' (not counted here: ' + E.Message + ')';
   end;
 end;
 
@@ -8456,9 +8472,8 @@ begin
     False, so --disable or a config "disabled" entry keeps turning it off. }
   if ACfg.ShouldKeep('discarded-effect-free-result', {ADefaultDisabled=}False) then
     Result:= Result + ['discarded-effect-free-result'];
-  { DEFAULTS167 (1.67): cycle-participant-unit, virtual-never-overridden, rtti-unavailable and data-clump are ON by
-    default (measured precise on the 1.67 corpus: MEASURE-ON + FP-F2); --disable / a config "disabled" entry still skips them. }
-  if ACfg.ShouldKeep('cycle-participant-unit', {ADefaultDisabled=}False) then
+  { cycle-participant-unit is OFF since 2.13: the scan runs only when the rule is asked for. }
+  if ACfg.ShouldKeep('cycle-participant-unit', {ADefaultDisabled=}True) then
     Result:= Result + ['cycle-participant-unit'];
   if ACfg.ShouldKeep('query-name-with-effect', {ADefaultDisabled=}True) then
     Result:= Result + ['query-name-with-effect'];
@@ -10106,8 +10121,9 @@ begin
           if SameText(FF.RuleId, 'circular-uses') then CycF:= CycF + [FF];
         OL.AppendLine('circular unit dependencies');
         OL.AppendLine('--------------------------');
-        if not LoadLintConfig(AArgs).ShouldKeep('circular-uses', False) then
-          OL.AppendLine('  NOT CHECKED -- circular-uses is disabled by config. This is NOT "none found".')
+        var CycNamed: Boolean:= SameText(AArgs.Rule, 'circular-uses') or MatchText('circular-uses', AArgs.RuleList.Split([',']));
+        if not LoadLintConfig(AArgs).ShouldKeep('circular-uses', {ADefaultDisabled=}not CycNamed) then
+          OL.AppendLine('  NOT CHECKED -- circular-uses is off (by default since 2.13, or by config). This is NOT "none found": ' + CircleCountText(Store, ProjectDb))
         { A --rule run narrows ASurv to one rule (D4), so an empty CycF there
           means "not asked", and "none detected" would be the same lie. }
         else if (AArgs.Rule <> '') and not SameText(AArgs.Rule, 'circular-uses') then
@@ -10328,7 +10344,7 @@ begin
       discarded-effect-free-result is ON since 1.20.1 (DEC-7), hence False. }
     if LoadLintConfig(AArgs).ShouldKeep('discarded-effect-free-result', {ADefaultDisabled=}False) then
       OptIn2:= OptIn2 + ['discarded-effect-free-result'];
-    if LoadLintConfig(AArgs).ShouldKeep('cycle-participant-unit', {ADefaultDisabled=}False) then
+    if LoadLintConfig(AArgs).ShouldKeep('cycle-participant-unit', {ADefaultDisabled=}True) then
       OptIn2:= OptIn2 + ['cycle-participant-unit'];
     if LoadLintConfig(AArgs).ShouldKeep('query-name-with-effect', {ADefaultDisabled=}True) then
       OptIn2:= OptIn2 + ['query-name-with-effect'];

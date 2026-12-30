@@ -570,7 +570,7 @@ function THubSurfacePlanner.ReadText(const pPath: string): string;
 var
   Enc: TEncoding;
 begin
-  Result:= DecodeSource(TSourceFile.ReadAllBytes(pPath), Enc);
+  Result:= DecodeSource(TSourceFile.ReadAllBytes(pPath), Enc, pPath);
   FEncodings.AddOrSetValue(pPath, Enc);
 end;
 
@@ -1746,7 +1746,7 @@ end;
 { the source encoding ReadText found for pPath; ANSI for a file it did not read }
 function THubSurfacePlanner.EncodingOf(const pPath: string): TEncoding;
 begin
-  if not FEncodings.TryGetValue(pPath, Result) then Result:= TEncoding.ANSI;
+  if not FEncodings.TryGetValue(pPath, Result) then Result:= TSourcePage.Machine;
 end;
 
 { --- rendering -------------------------------------------------------------------------------- }

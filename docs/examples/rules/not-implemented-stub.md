@@ -1,7 +1,6 @@
 ---
 rule: not-implemented-stub
 units: System.SysUtils
-also: compiler-magic-comments
 ---
 
 # not-implemented-stub

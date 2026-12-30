@@ -100,7 +100,7 @@ end;
 function SitesOf(const AForm, AUnit: string): TArray<Integer>;
 begin
   var HeaderRx: TRegEx:= TRegEx.Create(HEADER_RX, [roIgnoreCase]);
-  var Lines: TArray<string>:= LinesOfText(TSourceFile.DecodeText(ReadFormBytes(AForm)));
+  var Lines: TArray<string>:= LinesOfText(TSourceFile.DecodeText(ReadFormBytes(AForm), AForm));
   SetLength(Result, Length(Lines));
   var Open: TStack<Integer>:= TStack<Integer>.Create; { the place of every object and collection item that is open }
   var Fields: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;

@@ -1295,10 +1295,10 @@ Described in [find-unit](../../docs/wiki/find-unit.md).
 
 ### flow
 
-Shows what can run after a routine, through calls, messages, timers, events, forms, threads and datasets.
+Shows what can run after a routine, through calls, messages, timers, events, painting, forms, threads and datasets.
 
 ```text
-drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events; exit 1 = no way to --to); drag-lint flow --deadlocks --db PATH [--json] (where threads can wait for each other for ever)
+drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events; exit 1 = no way to --to); drag-lint flow --deadlocks --db PATH [--json] (where threads can wait for each other for ever)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1800,6 +1800,7 @@ drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line end
 | `--include-only` |  |  |  |
 | `--force32` |  | check the size of the index as the 32-bit engine does: a warning on stderr when it is over the limit. |  |
 | `--size-guard-mb` | `<N>` | the size in MB from which that warning comes. |  |
+| `--codepage` | `<number\|system>` | the code page of source files without a byte order mark that are no UTF-8, for this run; default: what the project declares, else 1252. |  |
 | `--jobs` | `<n>` | number of parallel jobs. |  |
 | `--no-preprocess` |  | parse the file as written, without evaluating {$IFDEF} / {$IF} branches. |  |
 | `--scan-libraries-win` |  | scan the Win32 and Win64 library and browsing paths of the install. |  |
@@ -1840,6 +1841,7 @@ Described in:
 * [Programs without a .dproj: .cfg and .dof](../../docs/wiki/Old-program-options.md)
 * [Rebuild Index for This Project](../../docs/wiki/Rebuild-Index-for-This-Project.md)
 * [Rescan this unit](../../docs/wiki/Rescan-this-unit.md)
+* [Source files in another code page](../../docs/wiki/source-code-page.md)
 * [Library path of the project's Delphi](../../docs/wiki/target-bds-library-path.md)
 * [Target compiler (--target-compiler)](../../docs/wiki/target-compiler.md)
 * [CLI fixes in 1.51.1](../../docs/wiki/v1511-cli-fixes.md)
@@ -1854,19 +1856,21 @@ Described in:
 The plugin's status window -- versions, connection health, and which indexes are actually in use.
 
 ```text
-drag-lint info [--json] [--db <file.sqlite>]... (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)
+drag-lint info [--json] [--db <file.sqlite>]... [--code-pages] (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line; code-pages= counts the files of an index that are neither ASCII nor UTF-8, --code-pages lists them with their page and what decided it)
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--db` | `<file.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--code-pages` |  | list the files that are neither ASCII nor UTF-8 with their code page and what decided it. |  |
 | `--format` | `json` | the same as --json. |  |
 
 Described in:
 
 * [About and Status](../../docs/wiki/About-and-Status.md)
 * [info](../../docs/wiki/info.md)
+* [Source files in another code page](../../docs/wiki/source-code-page.md)
 * [CLI fixes in 1.51.1](../../docs/wiki/v1511-cli-fixes.md)
 
 ### init
@@ -2923,11 +2927,14 @@ drag-lint reconcile-project <App.dpr|.dproj> [--apply] [--to project|library] [-
 | `--config` | `<path>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
 | `--build-config` | `<Release\|Debug\|name>` | build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one. |  |
 | `--no-preprocess` |  | parse the file as written, without evaluating {$IFDEF} / {$IF} branches. |  |
+| `--unused-files` |  | list the .pas files of the folder that no project compiles, with the reason; read only. |  |
+| `--project` | `<App.dproj>` | the project you ask for: files that only other projects compile are listed apart. |  |
 
 Described in:
 
 * [Reconcile Project Members (.dpr/.dproj)](../../docs/wiki/Reconcile-Project-Members-dpr-dproj.md)
 * [Library path of the project's Delphi](../../docs/wiki/target-bds-library-path.md)
+* [Files that no project uses](../../docs/wiki/unused-files.md)
 
 ### refresh-findings
 

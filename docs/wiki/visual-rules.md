@@ -42,7 +42,7 @@ Alt+letter that does not go where the form suggests. They read the form files; n
 | `message-box-in-loop`, `date-order-fixed-on-screen`, `ampersand-in-caption` | hint | ON, ON, OFF | what the code shows to the user ([faults the user meets](ui-faults)) |
 | `devexpress-with-vcl-style` | hint | OFF | a VCL style in a program with DevExpress controls ([rules from the UI guidelines](ui-guideline-rules)) |
 | `dfm-duplicate-tab-order` | info | ON | two siblings store the same `TabOrder` ([form-file rules](v154-dfm-form-rules)) |
-| `dfm-tab-order-not-visual` | hint | OFF | the Tab key goes back up a column or back to the left in a row ([form-file rules](v154-dfm-form-rules)) |
+| `dfm-tab-order-not-visual` | hint | ON | the Tab key goes back up a column or back to the left in a row ([form-file rules](v154-dfm-form-rules)) |
 | `label-accelerator-without-focuscontrol` | info | ON | a label shows an Alt+letter and has no `FocusControl` |
 
 A wrong and a right example of each rule: `drag-lint explain <id>`. The list the program itself knows: `drag-lint rules --category visual`.

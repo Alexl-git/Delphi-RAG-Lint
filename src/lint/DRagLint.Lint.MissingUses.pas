@@ -443,8 +443,36 @@ begin
     if ExtractFileExt(Path) = '' then Path:= Path + '.pas';
     if not TPath.IsPathRooted(Path) then Path:= TPath.Combine(ExtractFilePath(AFile), Path);
     if not TFile.Exists(Path) then Exit(False);
-    Note(TSourceFile.ReadAllText(Path, TEncoding.ANSI));
+    Note(TSourceFile.ReadAllText(Path, TSourcePage.Machine));
   end;
+end;
+
+{ 2.13: the names the interface of a used unit declares under $IF DECLARED. PtrInt of AbUtils stands under IF NOT DECLARED(PtrInt), which
+  the index reads as false because another unit has the name: the user of AbUtils sees it all the same. A branch under any other condition
+  is really left out, so the name is missing (TCriticalSection of IdGlobal, for .NET only). Fields and variables are left out of the
+  pattern: a name that only looks alike must not hide a missing unit. }
+procedure AddHiddenExports(const AFile: string; ANames: TDictionary<string, Boolean>);
+const
+  EXPORTED = '^[ \t]*(?:(?:type|const|resourcestring)[ \t]+)?(\w+)[ \t]*(?:<[^>\n]*>)?[ \t]*=|^[ \t]*(?:function|procedure)[ \t]+(\w+)[ \t]*[(:;]';
+begin
+  if not TFile.Exists(AFile) then Exit;
+  var Asks: TRegEx:= TRegEx.Create('\{\$(?:ELSE)?IF\b[^}]*\bDECLARED\s*\(', [roIgnoreCase]);
+  var Opens: TRegEx:= TRegEx.Create('\{\$IF(?:DEF|NDEF|OPT)?\b', [roIgnoreCase]);
+  var Closes: TRegEx:= TRegEx.Create('\{\$(?:ENDIF|IFEND)\b', [roIgnoreCase]);
+  var Asked: TArray<string>:= nil;
+  var Depth: Integer:= 0;
+  for var L: string in TSourceFile.ReadAllLines(AFile) do
+  begin
+    if SameText(Trim(L), 'implementation') then Break;
+    if (Depth > 0) or Asks.IsMatch(L) then
+    begin
+      Inc(Depth, Opens.Matches(L).Count - Closes.Matches(L).Count);
+      Asked:= Asked + [L];
+    end;
+  end;
+  var Code: string:= TRegEx.Replace(string.Join(#10, Asked), '//[^\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)|''[^''\n]*''', ' ');
+  for var M: TMatch in TRegEx.Matches(Code, EXPORTED, [roIgnoreCase, roMultiLine]) do
+    ANames.AddOrSetValue(LowerCase(M.Groups[if M.Groups[1].Value <> '' then 1 else 2].Value), True);
 end;
 
 function IsRefKindOfInterest(const AKind: string): Boolean;
@@ -673,6 +701,7 @@ var
   GuardState: Integer; { 0 not asked, 1 every used unit is indexed, 2 not }
   OwnStore : Integer; { AFileStore's index in Stores: a ref's symbol id is an id of that store }
   BoundOk  : TDictionary<Int64, Boolean>;
+  HiddenExports: TDictionary<string, Boolean>; { nil until a name is about to be reported }
 
   function ParentOf(AStoreIdx: Integer; AId: Int64): TSymbol;
   begin
@@ -891,6 +920,19 @@ var
     WithCache.Add(ARoutine.Id, Result);
   end;
 
+  { A used unit of the project declares AKey under $IF DECLARED. Asked for the few names that are about to be reported. }
+  function IsHiddenInUsedUnit(const AKey: string): Boolean;
+  begin
+    if HiddenExports = nil then
+    begin
+      HiddenExports:= TDictionary<string, Boolean>.Create;
+      for var U: string in Used do
+        for var S: TSymbol in AFileStore.FindSymbolsByNameOfKinds(U, [skUnit]) do
+          AddHiddenExports(AFileStore.GetFilePath(S.FileId), HiddenExports);
+    end;
+    Result:= HiddenExports.ContainsKey(AKey);
+  end;
+
   procedure CollectOwnNames;
   begin
     for var S: TSymbol in AFileStore.FindSymbolsByFile(AFileStore.GetFilePath(AFileId)) do
@@ -1018,6 +1060,7 @@ begin
   WithCache:= TDictionary<Int64, Boolean>.Create;
   Orphans  := TDictionary<Int64, Boolean>.Create;
   BoundOk  := TDictionary<Int64, Boolean>.Create;
+  HiddenExports:= nil;
   try
     ThisUnit  := '';
     GuardState:= 0;
@@ -1086,6 +1129,7 @@ begin
     end;
     for var Key: string in Order do
     begin
+      if IsHiddenInUsedUnit(Key) then Continue;
       var Arr: TArray<TOccurrence>:= Occs[Key];
       var Info: TNameInfo:= Infos[Key];
       var Base: TMissingUsesFinding:= BuildFinding(Arr[0].Ref.NameText, Arr, Arr[0], Info);
@@ -1100,6 +1144,7 @@ begin
       end;
     end;
   finally
+    HiddenExports.Free;
     BoundOk.Free;
     WithCache.Free;
     Orphans.Free;
