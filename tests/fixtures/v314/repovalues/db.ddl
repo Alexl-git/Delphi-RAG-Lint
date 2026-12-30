@@ -14,6 +14,7 @@ create table ORDERS (
   TOTAL computed by (QTY * PRICE),
   KIND varchar(10) not null,
   NOTE varchar(80),
+  OWNER varchar(10) not null,
   STATUSCODE smallint,
   SHIFT varchar(10) check (SHIFT in ('6 o''clock', '9 o''clock')),
   CREATED timestamp default current_timestamp not null,

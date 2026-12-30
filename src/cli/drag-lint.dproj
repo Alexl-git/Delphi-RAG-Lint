@@ -727,6 +727,7 @@
         <DCCReference Include="..\lint\v314\DRagLint.V314.ColumnWrites.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.AllowedValues.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.ComputedColumns.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.RequiredNull.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.RepoValueRules.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.StyleProof.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V312.Style.pas"/>

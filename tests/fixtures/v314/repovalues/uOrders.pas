@@ -34,6 +34,8 @@ procedure TfrmOrders.FormCreate(Sender: TObject);
 begin
   qryOrdersSTATE.AsString := 'X'; // FIRE
   qryOrdersSTATE.Value := 'B';
+  qryOrdersKIND.Clear; // NULL
+  qryOrders.Post;
   if qryOrdersSTATE.AsString = 'X' then
     Close;
 end;

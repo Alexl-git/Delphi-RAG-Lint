@@ -42,6 +42,7 @@ uses
   , DRagLint.V314.AllowedValues  // dl:unit DRagLint.V314.AllowedValues accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V314.ColumnWrites
   , DRagLint.V314.ComputedColumns  // dl:unit DRagLint.V314.ComputedColumns accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V314.RequiredNull  // dl:unit DRagLint.V314.RequiredNull accepted -- rule ids are declared beside their checks; this unit registers those rules
   ;
 
 const
@@ -54,11 +55,13 @@ begin
     'allow (field repository)', False));
   ADecls.Add(V151Rule(RULE_COMPUTED, CATEGORY, SEVERITY, 'An INSERT, an UPDATE or a field assignment that sets a COMPUTED BY column (field ' +
     'repository)', False));
+  ADecls.Add(V151Rule(RULE_REQUIRED_NULL, CATEGORY, SEVERITY, 'Clear, Null or a NULL in SQL that reaches a NOT NULL column which the database does ' +
+    'not fill (field repository)', False));
 end;
 
 function WantsAny(const ACtx: TV151FileCtx): Boolean;
 begin
-  Result:= ACtx.Wants(RULE_NOT_IN_CHECK) or ACtx.Wants(RULE_COMPUTED);
+  Result:= ACtx.Wants(RULE_NOT_IN_CHECK) or ACtx.Wants(RULE_COMPUTED) or ACtx.Wants(RULE_REQUIRED_NULL);
 end;
 
 { The checks that code and form have in common. }
@@ -66,6 +69,7 @@ procedure CheckWrites(const ACtx: TV151FileCtx; const AFacts: ISchemaFacts; cons
 begin
   if ACtx.Wants(RULE_NOT_IN_CHECK) then CheckStoredValues(AFacts, AWrites, AOut);
   if ACtx.Wants(RULE_COMPUTED) then CheckComputedColumns(ACtx, AFacts, AWrites, AOut);
+  if ACtx.Wants(RULE_REQUIRED_NULL) then CheckRequiredNulls(ACtx, AFacts, AWrites, AOut);
 end;
 
 class function TV314RepoValueRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;

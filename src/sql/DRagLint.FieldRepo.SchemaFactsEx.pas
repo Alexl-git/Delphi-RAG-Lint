@@ -57,6 +57,8 @@ type
     /// <summary>True when the database makes the value itself: a trigger, a sequence, a generator named after the column, or a
     /// numeric primary key. A default alone does not count: an explicit NULL overrides it (2.14).</summary>
     Generated: Boolean;
+    /// <summary>True when the column or its domain states a default; a blank text in the repository is none (2.14).</summary>
+    HasDefault: Boolean;
     /// <summary>The expression of a COMPUTED BY column; '' for a stored one, and in a repository before schema 8 (2.14).</summary>
     ComputedSource: string;
     /// <summary>The domain of the column; '' = none or not recorded (2.14).</summary>
@@ -386,6 +388,7 @@ begin
       if VName.Contains(Result.Table) and VName.EndsWith(Result.Column) then
         VGenerated := True;
   Result.Generated := VGenerated;
+  Result.HasDefault := Trim(pQuery.Fields[C_DEFAULT].AsString + pQuery.Fields[C_DOM_DEFAULT].AsString) <> '';
   Result.Filled := VHasDefault or VGenerated;
   Result.ComputedSource := Trim(pQuery.Fields[C_COMPUTED].AsString);
   Result.DomainName := Trim(pQuery.Fields[C_DOMAIN].AsString);

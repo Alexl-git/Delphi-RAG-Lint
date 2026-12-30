@@ -144,6 +144,6 @@ object frmOrders: TfrmOrders
   end
   object cmdBad: TFDCommand
     CommandText.Strings = (
-      'UPDATE ORDERS SET PRIO = 5 WHERE ID = :ID')
+      'UPDATE ORDERS SET PRIO = 5, OWNER = NULL WHERE ID = :ID')
   end
 end

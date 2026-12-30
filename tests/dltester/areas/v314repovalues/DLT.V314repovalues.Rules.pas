@@ -37,6 +37,9 @@ type
     /// <summary>schema-computed-column-written: fields and statements of the code, the update statements of the form; a field the unit
     /// makes writable stays silent.</summary>
     [Test] procedure ComputedColumns;
+    /// <summary>schema-required-set-null: Clear, Null and NULL that reach the database; silent when the field is filled later, by the
+    /// database or by a BeforePost handler, and when nothing is stored.</summary>
+    [Test] procedure RequiredNulls;
     /// <summary>lint on one unit gives the same lines as lint-all.</summary>
     [Test] procedure OneUnitAlone;
     /// <summary>Without a field repository every rule is silent.</summary>
@@ -77,12 +80,17 @@ const
   UNIT_COMPUTED = 'uComputed';
   UNIT_SHOWN = 'uShown';
   RULE_COMPUTED = 'schema-computed-column-written';
-  ALL_RULES: array[0..1] of string = (RULE_VALUES, RULE_COMPUTED);
-  ALL_UNITS: array[0..1] of string = (UNIT_VALUES, UNIT_COMPUTED);
+  RULE_NULL = 'schema-required-set-null';
+  UNIT_NULLS = 'uNulls';
+  UNIT_BEFORE = 'uBefore';
+  { a persistent field that is cleared, in the unit of the form }
+  MARK_CLEARED = '// NULL';
+  ALL_RULES: array[0..2] of string = (RULE_VALUES, RULE_COMPUTED, RULE_NULL);
+  ALL_UNITS: array[0..2] of string = (UNIT_VALUES, UNIT_COMPUTED, UNIT_NULLS);
   UNIT_FORM = 'uOrders';
 
-{ ORDERS.STATUSCODE holds an enumeration with the numbers 0, 1 and 2. }
-procedure SeedEnum(const pRepo: string);
+{ ORDERS.STATUSCODE holds an enumeration with the numbers 0, 1 and 2; a trigger fills ORDERS.CHANGED. }
+procedure SeedFacts(const pRepo: string);
 begin
   var LConn: TFDConnection:= TFDConnection.Create(nil);
   try
@@ -90,6 +98,7 @@ begin
     LConn.Params.Database:= pRepo;
     LConn.Open;
     LConn.ExecSQL('UPDATE DL_FIELDS_INFO SET ISENUM = 1, ENUMTYPE = ''TOrderState'' WHERE TABLE_NAME = ''ORDERS'' AND FIELD_NAME = ''STATUSCODE''');
+    LConn.ExecSQL('UPDATE DL_FIELDS_INFO SET TRIGGERED = 1 WHERE TABLE_NAME = ''ORDERS'' AND FIELD_NAME = ''CHANGED''');
     for var LValue: Integer:= 0 to 2 do
       LConn.ExecSQL(Format('INSERT INTO DL_ENUMVALUES (ENUMTYPE, EORDER, NAME, ESTRING, EVALUE) VALUES (''TOrderState'', %d, ''v%d'', ''%d'', %d)',
         [LValue, LValue, LValue, LValue]));
@@ -126,13 +135,13 @@ begin
   end;
 end;
 
-function MarkedLines(const pUnit: string): string;
+function MarkedLines(const pUnit: string; const pMark: string = MARK): string;
 begin
   Result:= '';
   var LText: TArray<string>:= TFile.ReadAllLines(TDLPaths.Repo(FIXTURE + '\' + pUnit + '.pas'));
   for var I: Integer:= 0 to High(LText) do
   begin
-    if LText[I].EndsWith(MARK) then Result:= Trim(Format('%s %.4d', [Result, I + 1]));
+    if LText[I].EndsWith(pMark) then Result:= Trim(Format('%s %.4d', [Result, I + 1]));
   end;
   Assert.IsTrue(Result <> '', pUnit + ' has marks');
 end;
@@ -160,7 +169,7 @@ begin
     Assert.AreEqual(0, LRun.ExitCode, 'repo init: ' + LRun.StdOut + LRun.StdErr);
     LRun:= TDLEngine.Run(['repo', 'seed-fb', '--ddl', TPath.Combine(Result, 'db.ddl'), '--repo', LRepo, '--apply'], Result);
     Assert.AreEqual(0, LRun.ExitCode, 'repo seed-fb: ' + LRun.StdOut + LRun.StdErr);
-    SeedEnum(LRepo);
+    SeedFacts(LRepo);
     TFile.WriteAllText(TPath.Combine(Result, '_D-RAG\drag-lint-project.json'), '{"fieldRepository": "' + REPO_NAME + '"}', TEncoding.ASCII);
   end;
   var LDb: string:= TPath.Combine(Result, '_D-RAG\P.sqlite');
@@ -239,6 +248,18 @@ begin
   Assert.AreEqual('', FindingLines(FAll, RULE_COMPUTED, UNIT_SHOWN + '.pas', LTexts), 'made writable');
   FindingLines(FAll, RULE_COMPUTED, UNIT_COMPUTED + '.pas', LTexts);
   Assert.Contains(LTexts, 'ORDERS.TOTAL is a computed column, (QTY * PRICE) (field repository): no value can be stored in it');
+end;
+
+procedure TDLTV314RepoValuesTest.RequiredNulls;
+begin
+  // positive-control: schema-required-set-null
+  CheckUnit(RULE_NULL, UNIT_NULLS);
+  CheckForm(RULE_NULL, 'cmdBad');
+  var LTexts: string;
+  Assert.AreEqual(MarkedLines(UNIT_FORM, MARK_CLEARED), FindingLines(FAll, RULE_NULL, UNIT_FORM + '.pas', LTexts), 'persistent field');
+  Assert.AreEqual('', FindingLines(FAll, RULE_NULL, UNIT_BEFORE + '.pas', LTexts), 'filled before Post');
+  FindingLines(FAll, RULE_NULL, UNIT_NULLS + '.pas', LTexts);
+  Assert.Contains(LTexts, 'ORDERS.OWNER is NOT NULL and nothing in the database fills it (field repository), but NULL is stored in it here');
 end;
 
 procedure TDLTV314RepoValuesTest.OneUnitAlone;

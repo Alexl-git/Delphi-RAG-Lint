@@ -4,6 +4,7 @@ TDLTV314RepoValuesTest.CheckTexts
 TDLTV314RepoValuesTest.ComputedColumns
 TDLTV314RepoValuesTest.DefaultsOfTheRules
 TDLTV314RepoValuesTest.OneUnitAlone
+TDLTV314RepoValuesTest.RequiredNulls
 TDLTV314RepoValuesTest.SilentWithoutRepository
 TDLTV314RepoValuesTest.StatementTexts
 TDLTV314RepoValuesTest.ValueMessages
