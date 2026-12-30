@@ -226,7 +226,16 @@ begin
     for var F: TJSONValue in Files do
     begin
       var Lines: TStringList:= TStringList.Create;
-      FHunks.AddOrSetValue(KeyOf(F.GetValue<string>('path', ''), pDir), Lines);
+      var Key: string:= KeyOf(F.GetValue<string>('path', ''), pDir);
+      var MovedTo: string:= F.GetValue<string>('moved_to', '');
+      if MovedTo <> '' then
+      begin
+        { the file gets another name: its old text is what the new file is compared with }
+        var Old: TBytes;
+        if FBefore.TryGetValue(Key, Old) then FBefore.AddOrSetValue(KeyOf(MovedTo, pDir), Old);
+        Key:= KeyOf(MovedTo, pDir);
+      end;
+      FHunks.AddOrSetValue(Key, Lines);
       var Hunks: TJSONArray;
       if not F.TryGetValue<TJSONArray>('hunks', Hunks) then Continue;
       for var H: TJSONValue in Hunks do

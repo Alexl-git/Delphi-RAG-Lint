@@ -88,7 +88,7 @@ function Get-EngineCounts([string]$Dir, [string]$Root) {
   $m = [regex]::Match("$t", '(?m)^(\d+) circular unit group')
   $c['cycles']   = if ($m.Success) { [int]$m.Groups[1].Value } else { -1 }
   $c['lint']     = Get-RowCount "$Dir lint" (Invoke-Step $Root "$Dir lint" @('lint', "$Root\demo\Orders.pas", '--json') 0, 1)
-  $c['lint-all'] = Get-RowCount "$Dir lint-all" (Invoke-Step $Root "$Dir lint-all" @('lint-all', '--db', $db, '--json') 0, 1)
+  $c['lint-all'] = Get-RowCount "$Dir lint-all" (Invoke-Step $Root "$Dir lint-all" @('lint-all', '--db', $db, '--enable', 'circular-uses', '--json') 0, 1)
   if ($c['files'] -ne 2)  { $script:problems.Add("$Dir index: $($c['files']) files, expected 2") }
   if ($c['cycles'] -ne 1) { $script:problems.Add("$Dir cycles: $($c['cycles']) circular groups, expected 1") }
   foreach ($k in 'symbols', 'refs', 'query --name', 'query --text', 'query --text --substring', 'lint-all') {

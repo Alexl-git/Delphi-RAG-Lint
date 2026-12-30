@@ -176,6 +176,8 @@ TDLV290EncProofLspTest.Rename
 	.rename param
 	.rename symbol
 	.rename symbol to a word outside ASCII
+	.rename unit
+	.rename unit to a word outside ASCII
 	.repo sync-events
 	.rich: change-signature --add
 	.rich: create-overload

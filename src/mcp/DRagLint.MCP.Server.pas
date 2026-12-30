@@ -1296,6 +1296,7 @@ begin
   Tools.AddElement(ToolDescriptor('unwith'));
   Tools.AddElement(ToolDescriptor('create_enum_helper'));
   Tools.AddElement(ToolDescriptor('move_member')); { 2.1 F21 }
+  Tools.AddElement(ToolDescriptor('rename_unit')); { 2.13 RENUNIT314 }
   Tools.AddElement(ToolDescriptor('create_overload')); { 2.1 F15 }
   Tools.AddElement(ToolDescriptor('extract_superclass'));
   Tools.AddElement(ToolDescriptor('datamodule_split_plan'));

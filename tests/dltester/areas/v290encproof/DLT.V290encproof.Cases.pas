@@ -240,6 +240,8 @@ begin
   Add('rename symbol to a word outside ASCII', Demo, 'rename/--kind/symbol/--name/DemoU.TShape.Sum/--to/{W}/--library-db/none' + WRITE);
   Add('rename --qname', Demo, 'rename/--qname/DemoU.TShape.Sum/--to/Total/--library-db/none/--no-backup');
   Add('rename event handler', Form, 'rename/--kind/symbol/--name/MainF.TMainForm.Button1Click/--to/PressClick/--library-db/none' + WRITE);
+  Add('rename unit', Demo, 'rename/--kind/unit/--name/DemoU/--to/PlainU/--project/{D}\Demo.dproj/--library-db/none/--apply');
+  Add('rename unit to a word outside ASCII', Demo, 'rename/--kind/unit/--name/DemoU/--to/{W}/--project/{D}\Demo.dproj/--library-db/none/--apply');
   Add('rename param', Demo, 'rename/--kind/param/--in/{D}\DemoU.pas/--line/{N:function TShape.Sum(}/--col/{C21}/--to/pLeft' + WRITE);
   Add('rename local', Demo, 'rename/--kind/param/--in/{D}\DemoU.pas/--line/{N:  Count: Integer;}/--col/{C3}/--to/Number' + WRITE);
 

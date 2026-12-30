@@ -433,6 +433,7 @@
         <DCCReference Include="..\refactor\DRagLint.Refactor.EnumHelper.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.NamingFix.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.MultiProjectRename.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.RenameUnit.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.LeakProof.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.UnassignedProof.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.FlowChecks.pas"/>
@@ -710,6 +711,13 @@
         <DCCReference Include="..\lint\v312\DRagLint.V312.SwapBranches.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.CallTarget.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.TypeFit.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.GapText.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.IndexChecks.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.CharBuffers.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.ShiftMove.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.EmptyText.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.UnsignedLoop.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.GapRules.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.StyleProof.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V312.Style.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RecordFacts.pas"/>
@@ -1031,6 +1039,7 @@
         <DCCReference Include="DRagLint.CLI.FormColours.pas"/>
         <DCCReference Include="DRagLint.CLI.FormatMethod.pas"/>
         <DCCReference Include="DRagLint.CLI.UndoChange.pas"/>
+        <DCCReference Include="DRagLint.CLI.RenameUnit.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.LastChange.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FormProof.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.UndoJournal.pas"/>
@@ -1069,6 +1078,8 @@
         <DCCReference Include="..\lint\v312\DRagLint.V312.LoadedFonts.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.FontSizeRules.pas"/>
         <DCCReference Include="..\lint\v313\DRagLint.V313.ComponentNames.pas"/>
+        <DCCReference Include="..\lint\v313\DRagLint.V313.OldBevels.pas"/>
+        <DCCReference Include="..\lint\v313\DRagLint.V313.AllowedFonts.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.NamedInStrings.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.WordingRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.ControlUse.pas"/>

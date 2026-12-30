@@ -187,7 +187,7 @@ begin
     var Json: string:= TDLEngine.Run(['lint', UnitPath, '--json', '--config', ConfigPath, '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut;
     Assert.DoesNotContain(Json, 'review-marker-unused');
     Assert.Contains(Json, 'dl:ok marker for \"' + RULE_DUP + '\"');
-    Assert.AreEqual(RULE_LABEL + ';', Fired('{}'));
+    Assert.AreEqual(RULE_ORDER + ';' + RULE_LABEL + ';', Fired('{}'));
   finally
     TFile.WriteAllText(UnitPath, Original, TEncoding.ASCII);
   end;

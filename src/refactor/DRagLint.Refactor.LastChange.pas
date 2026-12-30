@@ -81,10 +81,11 @@ end;
 { One folder per file. The name of the backup is made by KeepBackup, as beside a source: File.pas.bak, File.pas.2.bak. }
 function KeepOldBytes(const pOutput: TDfmwOutput): string;
 begin
-  var Id:= THashSHA2.GetHashString(ExpandFileName(pOutput.FileName).ToLower).Substring(0, FILE_ID_LENGTH);
-  var Folder:= TPath.Combine(StoreFolder, ExtractFileName(pOutput.FileName) + '-' + Id);
+  var FileName:= if pOutput.WasFile = '' then pOutput.FileName else pOutput.WasFile;
+  var Id:= THashSHA2.GetHashString(ExpandFileName(FileName).ToLower).Substring(0, FILE_ID_LENGTH);
+  var Folder:= TPath.Combine(StoreFolder, ExtractFileName(FileName) + '-' + Id);
   CreateFolderIfMissing(Folder);
-  Result:= KeepBackup(TPath.Combine(Folder, ExtractFileName(pOutput.FileName)), pOutput.OldBytes);
+  Result:= KeepBackup(TPath.Combine(Folder, ExtractFileName(FileName)), pOutput.OldBytes);
 end;
 
 { Never the name of an older journal, also with two changes in one millisecond. }

@@ -17,8 +17,10 @@ uses
   System.SysUtils
   , DRagLint.Core.Interfaces
   , DRagLint.Core.Model
+  , DRagLint.Index.Closure
   , DRagLint.Index.Manifest
   , DRagLint.Lint.Config
+  , DRagLint.Preprocess.Types
   , DRagLint.Refactor.NamingFix
   , DRagLint.Refactor.RenameProof
   , DRagLint.Refactor.TextEdit
@@ -586,6 +588,14 @@ function GuardPlansAtWrite(var APlans: TArray<TTargetPlan>; AAllOrNothing: Boole
 /// </remarks>
 function FindStaleEdit(const AEdits: TArray<TTextEdit>; out AStale: TTextEdit): Boolean;
 
+/// <summary>The files a project compiles, as `index --project` resolves them: the same library folders left out, the same active build configuration.</summary>
+/// <param name="AProjectFile">The .dproj, .dpr or .dpk.</param>
+/// <param name="APlatform">The platform; '' = Win64, the default of `index --project`.</param>
+/// <param name="AProfile">The defines the branches were chosen with.</param>
+/// <returns>Units and include files with full paths, without the program file itself, and the search paths.</returns>
+/// <exception cref="EFileNotFoundException">The project file does not exist.</exception>
+function ClosureOfProject(const AProjectFile, APlatform: string; out AProfile: TDefineProfile): TClosureResult;
+
 /// <summary>The members of ADeclared a project index is expected to hold: every
 /// one not under a folder of ALibraryRoots.</summary>
 /// <param name="ADeclared">Absolute unit paths a project file declares.</param>
@@ -627,7 +637,6 @@ uses
   , DRagLint.Project.Members
   , DRagLint.Project.DefineProfile
   , DRagLint.Project.Coherence // dl:unit DRagLint.Project.Coherence accepted -- TagMismatch reads the PROJECT_TAG_KEY stamp this module defines beside ProjectTagConflicts, which compares it; the const travels with that call
-  , DRagLint.Index.Closure
   , DRagLint.Storage.FileMembership
   ;
 
@@ -819,19 +828,28 @@ end;
   writes nothing. Raises when the project file does not exist. }
 function ClosureUnits(const AProjectFile: string): TArray<string>;
 var
-  Resolver: TClosureResolver;
-  List    : TStringList     ;
-  F       : string          ;
+  List   : TStringList     ;
+  F      : string          ;
+  Profile: TDefineProfile  ;
 begin
-  Resolver:= TClosureResolver.Create(LibraryRootsOf(AProjectFile));
-  List    := TStringList.Create;
+  List:= TStringList.Create;
   try
-    Resolver.SetPreprocess(True, ResolveActiveBuild(AProjectFile, INDEX_DEFAULT_PLATFORM, '', True).Profile);
-    for F in Resolver.Resolve(AProjectFile, []).Files do
+    for F in ClosureOfProject(AProjectFile, INDEX_DEFAULT_PLATFORM, Profile).Files do
       if SameText(ExtractFileExt(F), '.pas') then AddMember(List, F);
     Result:= List.ToStringArray;
   finally
     List.Free;
+  end; // try
+end; // function
+
+function ClosureOfProject(const AProjectFile, APlatform: string; out AProfile: TDefineProfile): TClosureResult;
+begin
+  AProfile:= ResolveActiveBuild(AProjectFile, if APlatform = '' then INDEX_DEFAULT_PLATFORM else APlatform, '', True).Profile;
+  var Resolver:= TClosureResolver.Create(LibraryRootsOf(AProjectFile));
+  try
+    Resolver.SetPreprocess(True, AProfile);
+    Result:= Resolver.Resolve(AProjectFile, []);
+  finally
     Resolver.Free;
   end; // try
 end; // function
