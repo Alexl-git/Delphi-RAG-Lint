@@ -785,6 +785,12 @@ const
   SQL_GRID_FORM = 'SELECT * FROM "DL_GRID_COLUMNS" WHERE UPPER("FORM_NAME") = UPPER(:F) ORDER BY "VIEW_NAME", "COLUMN_INDEX", "COLUMN_NAME"';
   MULTI_FIELD = ';';
   WARN_VALUE_LEN = 60; // a warning shows the start of a value; the change set has all of it
+  { who states a value, as the warning about different values names it (2.15) }
+  SHOWN_BY_DATASETS = 'datasets';
+  SHOWN_BY_GRIDS = 'grids';
+  SHOWN_BY_LABELS = 'labels';
+  SHOWN_BY_FORMS = 'forms';
+
   { Columns the schema owns: written with a new row, never updated from a DFM. }
   INSERT_ONLY: array[0..2] of string = ('FIELD_AS_TYPE', 'VAR_TYPE', 'STRING_SIZE');
 
@@ -797,6 +803,7 @@ type
     Count: Integer; // how many components state this value (the OQ3 caption tie-break)
     Shown: Boolean; // 2.14: no persistent field states it, a grid, a control or a label of a form shows it
     Borrowed: Boolean; // 2.14: Shown, and the forms show the same caption for other fields it fits as well or better
+    ShownAs: string; // 2.15: Shown only: who shows it (SHOWN_BY_...), for the warning when the values differ
   end;
 
   { Everything the read datasets state about one column (or event) of a field. }
@@ -812,6 +819,7 @@ type
     Caption: string;
     Source: string;
     IsLabel: Boolean; // a label beside the control, not a caption of its own
+    ShownAs: string;  // SHOWN_BY_...
   end;
 
   { The caption votes of one field, in the order of the read. }
@@ -836,7 +844,7 @@ type
     NewColumns: TArray<TFrNewColumn>; // the column each data field would get when the schema has none (2.9 FEV29-D)
     procedure AddNewColumn(const pColumn: TFrNewColumn);
     procedure Add(const pColumn, pValue, pBlocked, pSource: string);
-    procedure AddShown(const pCaption, pSource: string; pBorrowed: Boolean);
+    procedure AddShown(const pCaption, pSource, pShownAs: string; pBorrowed: Boolean);
     function Kinds: TArray<TFactValue>;
   end;
 
@@ -955,7 +963,7 @@ type
     FShown: TObjectDictionary<string, TShownField>;  // KeyOf(table, field) -> the captions the forms show (2.14)
     FShownOrder: TList<TShownField>;
     FCaptionTables: TDictionary<string, TArray<TViewSource>>; // `form|data source|dataset|table` -> the datasets behind it
-    procedure AddShown(const pTable, pField, pCaption, pSource: string; pIsLabel: Boolean = False);
+    procedure AddShown(const pTable, pField, pCaption, pSource, pShownAs: string);
     function DataSourceDataset(const pForm: TDfmrForm; const pName: string; out pDataset: string): Boolean;
     function CaptionDatasets(const pForm: TDfmrForm; const pCaption: TCaptionSource): TArray<TViewSource>;
     function CaptionField(const pForm: TDfmrForm; const pCaption: TCaptionSource; const pDataset: string;
@@ -1240,7 +1248,7 @@ end;
 
 { A caption of a grid, a control or a label. It is a vote for a caption a persistent field states; only when none does it
   is a value of its own. The fact observer has it already (TDfmRead.ReadShown). }
-procedure TFieldFacts.AddShown(const pCaption, pSource: string; pBorrowed: Boolean);
+procedure TFieldFacts.AddShown(const pCaption, pSource, pShownAs: string; pBorrowed: Boolean);
 var
   VI, VValue: Integer;
   VOnAdded: TFactAdded;
@@ -1252,6 +1260,8 @@ begin
         if SameCaption(Columns[VI].Values[VValue].Value, pCaption) and (Columns[VI].Values[VValue].Blocked = '') then
         begin
           Inc(Columns[VI].Values[VValue].Count);
+          if Columns[VI].Values[VValue].Shown and (Columns[VI].Values[VValue].ShownAs <> pShownAs) then
+            Columns[VI].Values[VValue].ShownAs := SHOWN_BY_FORMS;
           Exit;
         end;
       if StatesCaption(Columns[VI]) then
@@ -1266,6 +1276,7 @@ begin
     begin
       Columns[VI].Values[High(Columns[VI].Values)].Shown := True;
       Columns[VI].Values[High(Columns[VI].Values)].Borrowed := pBorrowed;
+      Columns[VI].Values[High(Columns[VI].Values)].ShownAs := pShownAs;
     end;
 end;
 
@@ -3134,7 +3145,7 @@ begin
   Result := (pTable <> '') and (pField <> '');
 end;
 
-procedure TDfmRead.AddShown(const pTable, pField, pCaption, pSource: string; pIsLabel: Boolean);
+procedure TDfmRead.AddShown(const pTable, pField, pCaption, pSource, pShownAs: string);
 var
   VField: TShownField;
   VOne: TShownCaption;
@@ -3151,7 +3162,8 @@ begin
   end;
   VOne.Caption := pCaption;
   VOne.Source := pSource;
-  VOne.IsLabel := pIsLabel;
+  VOne.IsLabel := pShownAs = SHOWN_BY_LABELS;
+  VOne.ShownAs := pShownAs;
   VField.Captions := VField.Captions + [VOne];
 end;
 
@@ -3164,7 +3176,8 @@ begin
   for VOne in pForm.Captions + ReadCodeCaptions(UnitText(pForm.FileName)) do
     if CaptionField(pForm, VOne, pDataset, VTable, VField) then
     begin
-      AddShown(VTable, VField, VOne.Caption, ExtractFileName(pForm.FileName) + ' ' + VOne.Component, VOne.Kind = cskLabel);
+      AddShown(VTable, VField, VOne.Caption, ExtractFileName(pForm.FileName) + ' ' + VOne.Component,
+        if VOne.Kind = cskLabel then SHOWN_BY_LABELS else if VOne.Kind = cskGrid then SHOWN_BY_GRIDS else SHOWN_BY_FORMS);
       if VOne.InView then
         Continue; // ReadColumn told the observer
       FFactSource.Kind := if VOne.Kind = cskGrid then dfkGrid else dfkControl;
@@ -3188,7 +3201,8 @@ begin
     for VRef in pFields do
       if SameText(VRef.CompName, VLabel.Name) and (VRef.TableName <> '') then
       begin
-        AddShown(VRef.TableName, VRef.Column, NormaliseCaption(VLabel.Value), ExtractFileName(pForm.FileName) + ' ' + VLabel.Name);
+        AddShown(VRef.TableName, VRef.Column, NormaliseCaption(VLabel.Value), ExtractFileName(pForm.FileName) + ' ' + VLabel.Name,
+          SHOWN_BY_DATASETS);
         FFactSource.Kind := dfkDataset;
         FFactSource.Component := VRef.CompName;
         Observe(VRef.TableName, VRef.Column, COL_DISPLAY_LABEL, NormaliseCaption(VLabel.Value), '');
@@ -3278,7 +3292,7 @@ begin
           FWarnings.Add(Format('%s.%s %s: not stored: "%s" is longer than %d characters (%s)', [VField.TableName,
             VField.FieldName, COL_DISPLAY_LABEL, VOne.Caption, VColumn.MaxLen, VOne.Source]))
         else
-          FactsOf(VField.TableName, VField.FieldName).AddShown(VOne.Caption, VOne.Source,
+          FactsOf(VField.TableName, VField.FieldName).AddShown(VOne.Caption, VOne.Source, VOne.ShownAs,
             MatchStr(CaptionKey(VField, VOne.Caption), VBorrowed));
   end;
 end;
@@ -3473,6 +3487,22 @@ begin
         VValue.Source, Copy(VValue.Value.Replace(#13#10, ' '), 1, WARN_VALUE_LEN)]));
 end;
 
+{ Who states the values that differ: the datasets (persistent fields), the grids, the labels, or forms when they are mixed. }
+function WhoDisagrees(const pValues: TArray<TFactValue>): string;
+var
+  VValue: TFactValue;
+  VWho: string;
+begin
+  Result := '';
+  for VValue in pValues do
+  begin
+    VWho := if VValue.Shown then VValue.ShownAs else SHOWN_BY_DATASETS;
+    if (Result <> '') and (Result <> VWho) then
+      Exit(SHOWN_BY_FORMS);
+    Result := VWho;
+  end;
+end;
+
 { DISPLAY_LABEL by the OQ3 caption rule (DRagLint.FieldRepo.CaptionRule): a real repository caption wins -- a DFM
   label that differs is an unchecked alternative; a default one (empty or the field name) takes the best DFM label
   (BestCaption: most components, then ordinal), the others unchecked. The fact values are normalised and never default
@@ -3510,8 +3540,8 @@ begin
       FWarnings.Add(Format('%s.%s %s: repository caption kept (OQ3): %s says %s', [pFacts.TableName, pFacts.FieldName,
         pColumn.Name, VValues[VI].Source, Copy(VValues[VI].Value, 1, WARN_VALUE_LEN)]))
     else if Length(VValues) > 1 then
-      FWarnings.Add(Format('%s.%s %s: datasets disagree: %s says %s (%d)', [pFacts.TableName, pFacts.FieldName,
-        pColumn.Name, VValues[VI].Source, Copy(VValues[VI].Value, 1, WARN_VALUE_LEN), VValues[VI].Count]));
+      FWarnings.Add(Format('%s.%s %s: %s disagree: %s says %s (%d)', [pFacts.TableName, pFacts.FieldName,
+        pColumn.Name, WhoDisagrees(VValues), VValues[VI].Source, Copy(VValues[VI].Value, 1, WARN_VALUE_LEN), VValues[VI].Count]));
   end;
 end;
 

@@ -1898,6 +1898,7 @@ uses
   DLT.V315reporest.Base in 'areas\v315reporest\DLT.V315reporest.Base.pas',
   DLT.V315reporest.ReadDfm in 'areas\v315reporest\DLT.V315reporest.ReadDfm.pas',
   DLT.V315reporest.ReadGrid in 'areas\v315reporest\DLT.V315reporest.ReadGrid.pas',
+  DLT.V315reporest.Warnings in 'areas\v315reporest\DLT.V315reporest.Warnings.pas',
   DLT.Area.V3131fields in 'areas\v3131fields\DLT.Area.V3131fields.pas',
   DLT.V3131fields.Flow in 'areas\v3131fields\DLT.V3131fields.Flow.pas',
   DLT.V3131fields.Place in 'areas\v3131fields\DLT.V3131fields.Place.pas',
