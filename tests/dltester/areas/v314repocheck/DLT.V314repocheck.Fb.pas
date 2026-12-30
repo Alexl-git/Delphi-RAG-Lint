@@ -68,7 +68,7 @@ uses
   DLT.WorkDir;
 
 const
-  FB_HOMES: array[0..1] of string = ('C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0');  // dl-hyg:ok an installed Firebird 4 the test copies files FROM (read only); nothing is written there  // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-30 REPOCHECK314: as DLT.T3s8.RepoCliAlter
+  FB_HOMES: array[0..1] of string = ('C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0');  // dl-hyg:ok an installed Firebird 4 the test copies files FROM (read only); nothing is written there  // dl:ok hardcoded-absolute-path@2ea9 -- REVIEWED 2026-12-30 REPOCHECK314: as DLT.T3s8.RepoCliAlter
   ENGINE_DLL = 'plugins\engine13.dll';
   LIMIT_MS = 300000;
 
