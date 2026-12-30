@@ -147,10 +147,11 @@ begin
         LPlaces:= LPlaces + [LPlace];
         Inc(LLast);
       end;
-      var LTarget: Int64:= if ARow[C_CONFIDENCE] = CERTAIN then StrToInt64(ARow[C_TARGET]) else 0;
-      if (LTarget = LId) and (ARow[C_KIND] = KIND_CALL) then LPlaces[LLast].IsCall:= True
-      else if (LTarget <> 0) and (LTarget <> LId) or (ARow[C_EXTERNAL] <> '') or
-        (LTarget = 0) and (ARow[C_CONFIDENCE] = '') and (StrToInt64(ARow[C_SYMBOL]) <> 0) and (StrToInt64(ARow[C_SYMBOL]) <> LId) then LPlaces[LLast].IsOther:= True;
+      var LIsCertain: Boolean:= ARow[C_CONFIDENCE] = CERTAIN;
+      { a place without a call link still has the symbol it names; a link that is a guess says nothing }
+      var LBound: Int64:= if LIsCertain then StrToInt64(ARow[C_TARGET]) else if ARow[C_CONFIDENCE] = '' then StrToInt64(ARow[C_SYMBOL]) else 0;
+      if LIsCertain and (LBound = LId) and (ARow[C_KIND] = KIND_CALL) then LPlaces[LLast].IsCall:= True
+      else if (ARow[C_EXTERNAL] <> '') or (LBound <> 0) and (LBound <> LId) then LPlaces[LLast].IsOther:= True;
     end);
   Result:= LPlaces;
 end;
