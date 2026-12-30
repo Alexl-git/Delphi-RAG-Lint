@@ -692,6 +692,7 @@ uses
   System.SysUtils,
   System.Classes,
   System.IOUtils,
+  System.RegularExpressions,
   System.StrUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
@@ -794,6 +795,7 @@ type
   TShownCaption = record
     Caption: string;
     Source: string;
+    IsLabel: Boolean; // a label beside the control, not a caption of its own
   end;
 
   { The caption votes of one field, in the order of the read. }
@@ -928,7 +930,7 @@ type
     FShown: TObjectDictionary<string, TShownField>;  // KeyOf(table, field) -> the captions the forms show (2.14)
     FShownOrder: TList<TShownField>;
     FCaptionTables: TDictionary<string, TArray<TViewSource>>; // `form|data source|dataset|table` -> the datasets behind it
-    procedure AddShown(const pTable, pField, pCaption, pSource: string);
+    procedure AddShown(const pTable, pField, pCaption, pSource: string; pIsLabel: Boolean = False);
     function DataSourceDataset(const pForm: TDfmrForm; const pName: string; out pDataset: string): Boolean;
     function CaptionDatasets(const pForm: TDfmrForm; const pCaption: TCaptionSource): TArray<TViewSource>;
     function CaptionField(const pForm: TDfmrForm; const pCaption: TCaptionSource; const pDataset: string;
@@ -3058,7 +3060,7 @@ begin
   Result := (pTable <> '') and (pField <> '');
 end;
 
-procedure TDfmRead.AddShown(const pTable, pField, pCaption, pSource: string);
+procedure TDfmRead.AddShown(const pTable, pField, pCaption, pSource: string; pIsLabel: Boolean);
 var
   VField: TShownField;
   VOne: TShownCaption;
@@ -3075,6 +3077,7 @@ begin
   end;
   VOne.Caption := pCaption;
   VOne.Source := pSource;
+  VOne.IsLabel := pIsLabel;
   VField.Captions := VField.Captions + [VOne];
 end;
 
@@ -3087,7 +3090,7 @@ begin
   for VOne in pForm.Captions + ReadCodeCaptions(UnitText(pForm.FileName)) do
     if CaptionField(pForm, VOne, pDataset, VTable, VField) then
     begin
-      AddShown(VTable, VField, VOne.Caption, ExtractFileName(pForm.FileName) + ' ' + VOne.Component);
+      AddShown(VTable, VField, VOne.Caption, ExtractFileName(pForm.FileName) + ' ' + VOne.Component, VOne.Kind = cskLabel);
       if VOne.InView then
         Continue; // ReadColumn told the observer
       FFactSource.Kind := if VOne.Kind = cskGrid then dfkGrid else dfkControl;
@@ -3124,8 +3127,15 @@ begin
   Result := LowerCase(string.Join('|', [pField.TableName, pField.FieldName, pCaption]));
 end;
 
+{ True for a label that starts with a small letter, or is one short word with a full stop. }
+function IsPartOfSentence(const pLabel: string): Boolean;
+begin
+  Result := TRegEx.IsMatch(pLabel, '^(?:[a-z].*|\w{1,4}\.)$');
+end;
+
 { The captions that share no word with their field and that the forms show for two other fields of the table too, or for
-  one whose name it fits: labels copied with their edit and filled at run time ("Company" beside 16 edits). }
+  one whose name it fits: labels copied with their edit and filled at run time ("Company" beside 16 edits). Also a label that is
+  a part of a sentence or a unit ("[30] over [5]", "every [2] Hrs."). }
 function TDfmRead.BorrowedCaptions: TArray<string>;
 const
   MANY_FIELDS = 3;
@@ -3159,7 +3169,8 @@ begin
       for VOne in VField.Captions do
       begin
         VText := LowerCase(VField.TableName + '|' + VOne.Caption);
-        if (CaptionAffinity(VField.FieldName, VOne.Caption) = 0) and (VFits.ContainsKey(VText) or (VUses[VText] >= MANY_FIELDS)) then
+        if (CaptionAffinity(VField.FieldName, VOne.Caption) = 0) and (VFits.ContainsKey(VText) or (VUses[VText] >= MANY_FIELDS)
+          or (VOne.IsLabel and IsPartOfSentence(VOne.Caption))) then
           VResult.Add(CaptionKey(VField, VOne.Caption));
       end;
     Result := VResult.ToStringArray;

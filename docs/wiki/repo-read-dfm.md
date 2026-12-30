@@ -36,7 +36,7 @@ the user reads the caption in a grid title or in a label beside the edit. `read-
 | the unit | `tblPartsQTY.DisplayLabel := 'Pieces'` and `tblParts.FieldByName('QTY').DisplayLabel := 'Pieces'` with one literal; two different ones give nothing |
 | a form that inherits | the `DisplayLabel` it states for a field the ancestor form declares |
 
-The `&` of a shortcut and the colon at the end are removed. These captions are never taken: a text without letters
+The `&` of a shortcut and a colon or `=` at the end are removed. These captions are never taken: a text without letters
 (`...`, `100`), one letter repeated (`ZZ`, used to mark a column nobody should see), a name the form designer gave
 (`Label7`, `New Item`), the name of the component, and a unit behind an edit (`Hrs.`). The data source may be one of
 another form or data module, of the form this one inherits from, of a class derived from `TDataSource`, or get its dataset
@@ -51,7 +51,7 @@ How the caption is chosen:
    If only grids and labels state them, all are listed unchecked and none is stored: a person chooses.
 5. A caption of a grid or label that shares no word with the field name, and that the forms also show for two other fields
    of the table or for one it fits better, is listed unchecked: such labels were copied with their edit ("Company" beside
-   sixteen edits) and get their text at run time.
+   sixteen edits) and get their text at run time. So is a label that is part of a sentence or a unit (`over`, `Hrs.`).
 
 A field without a row in the repository gets no row for a label alone. A `DisplayFormat` or `EditFormat` that more than
 half of the fields state is stored when the repository has none (2.14); before, one different form was enough to

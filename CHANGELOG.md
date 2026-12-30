@@ -49,7 +49,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **Captions come from the whole form.** `repo read-dfm` took a caption only from the `DisplayLabel` of a persistent field. It now also takes the title
   of a grid or tree column of any family, the text of a check box, the label beside or above an edit, the layout item, a `DisplayLabel` literal in the
   unit, and the `DisplayLabel` a form states for an inherited field. They fill an empty caption only: a caption in the repository is never changed, and
-  when several captions have equal votes they are offered unchecked. On three old applications the tables got 69, 31 and 83 captions more.
+  when several captions have equal votes they are offered unchecked. On four old applications the tables got 66, 31, 124 and 33 captions more.
 - **`ZZ`, `...`, `Label7` are no captions any more**, and two spellings of one caption (`Adj. hrs`, `Adj hrs`) vote together. With equal votes the caption
   that shares words with the field name wins; before, it was the first one in the alphabet.
 - **A display format that most fields state is stored**, although one form has another one. Before, one different form was enough to store nothing.

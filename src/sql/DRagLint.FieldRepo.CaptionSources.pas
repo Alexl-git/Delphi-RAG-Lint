@@ -34,7 +34,7 @@ type
     FieldName: string;
     /// <summary>cskCode only: the persistent field component (tblXQTY or dmX.tblXQTY); '' = FieldName is known.</summary>
     FieldComponent: string;
-    /// <summary>The caption, without the accelerator mark and the colon at its end.</summary>
+    /// <summary>The caption, without the accelerator mark and the colon or = at its end.</summary>
     Caption: string;
     /// <summary>The grid view, or the parent of the control.</summary>
     Owner: string;
@@ -193,7 +193,7 @@ begin
       Exit(True);
 end;
 
-{ The text a user reads: no accelerator mark (&& is one &), no colon at the end. }
+{ The text a user reads: no accelerator mark (&& is one &), no colon or = at the end. }
 function CleanCaption(const pText: string): string;
 const
   AMP = '&';
@@ -201,7 +201,7 @@ const
 begin
   Result := pText.Replace(AMP + AMP, KEPT).Replace(AMP, '').Replace(KEPT, AMP);
   Result := NormaliseCaption(Result.Replace(#13, ' ').Replace(#10, ' ').Replace(#9, ' '));
-  while Result.EndsWith(':') do
+  while Result.EndsWith(':') or Result.EndsWith('=') do
     Result := TrimRight(Result.Substring(0, Result.Length - 1));
 end;
 

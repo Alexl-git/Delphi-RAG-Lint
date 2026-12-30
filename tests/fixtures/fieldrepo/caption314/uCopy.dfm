@@ -71,12 +71,48 @@ object frmCopy: TfrmCopy
   object lblCOLOR: TcxLabel
     Left = 10
     Top = 160
-    Caption = 'Paint'
+    Caption = 'Paint ='
   end
   object edtCOLOR: TcxDBTextEdit
     Left = 120
     Top = 160
     DataBinding.DataField = 'COLOR'
+    DataBinding.DataSource = dsC
+    Width = 100
+  end
+  object lblWEIGHT: TcxLabel
+    Left = 10
+    Top = 190
+    Caption = 'over'
+  end
+  object edtWEIGHT: TcxDBTextEdit
+    Left = 120
+    Top = 190
+    DataBinding.DataField = 'WEIGHT'
+    DataBinding.DataSource = dsC
+    Width = 100
+  end
+  object lblQTY: TcxLabel
+    Left = 10
+    Top = 220
+    Caption = 'Pcs.'
+  end
+  object edtQTY: TcxDBTextEdit
+    Left = 120
+    Top = 220
+    DataBinding.DataField = 'QTY'
+    DataBinding.DataSource = dsC
+    Width = 100
+  end
+  object lblGRADE: TcxLabel
+    Left = 10
+    Top = 250
+    Caption = 'quality grade'
+  end
+  object edtGRADE: TcxDBTextEdit
+    Left = 120
+    Top = 250
+    DataBinding.DataField = 'GRADE'
     DataBinding.DataSource = dsC
     Width = 100
   end

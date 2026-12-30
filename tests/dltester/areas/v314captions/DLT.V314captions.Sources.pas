@@ -192,6 +192,10 @@ begin
   Assert.AreEqual(NO_VALUE, Cell('SHAPE', LABEL_COLUMN));
   Assert.AreEqual(NO_VALUE, Cell('LOT', LABEL_COLUMN));
   Assert.Contains(VReport, 'PARTS|LOT DISPLAY_LABEL:  -> Company');
+  Assert.AreEqual(NO_VALUE, Cell('WEIGHT', LABEL_COLUMN), 'part of a sentence');
+  Assert.AreEqual(NO_VALUE, Cell('QTY', LABEL_COLUMN), 'a unit');
+  Assert.AreEqual('quality grade', Cell('GRADE', LABEL_COLUMN), 'control: it has the word of the field');
+  Assert.Contains(VReport, 'PARTS|WEIGHT DISPLAY_LABEL:  -> over');
 end;
 
 procedure TDLV314CaptionsTest.B1_GridColumns;
