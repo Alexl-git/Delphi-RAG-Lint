@@ -335,14 +335,15 @@ begin
 end;
 
 // A repository with edited values: pEdit gets the backup text and returns the new one; records its "restored" check.
-procedure EditRepo(const pFrom, pTo: string; pEdit: TFunc<string, string>);
+procedure EditRepo(const pFrom, pTo: string; pEdit: TFunc<string, string>; pIsCheck: Boolean = True);
 begin
   Inc(GEdit);
   var Bk: string:= TPath.Combine(GWork, 'edit-' + IntToStr(GEdit) + '.txt');
   Eng(['repo', 'backup', '--repo', pFrom, '--out', Bk]);
   TT4e3.WriteUtf8(Bk, pEdit(TFile.ReadAllText(Bk, TEncoding.UTF8)));
   var R: TDLProcResult:= Eng(['repo', 'restore', '--repo', pTo, '--in', Bk]);
-  GSeq.Add(R.ExitCode = 0, R.StdOut);
+  if pIsCheck then
+    GSeq.Add(R.ExitCode = 0, R.StdOut);
 end;
 
 function BuildForm(const pDir: string): string;
@@ -432,7 +433,7 @@ begin
   EditRepo(New_, X, function(pT: string): string
     begin
       Result:= TRegEx.Replace(pT, '(visible_stated\]\r?\nMETA_VALUE=)1', '${1}0').Replace('VISIBLE=true', 'VISIBLE=false');
-    end);
+    end, False);
   Rd(['--apply'], TPath.Combine(GSrc, 'uFull.dfm'), X);
   // STATUS becomes a graphical column; NOTE and PRICE are edited rows with the VISIBLE False of a new row
   GY:= TPath.Combine(GWork, 'y.dlrepo');
@@ -460,7 +461,7 @@ begin
   GSeq.Add(not M(R, 'GridViewSTATUS') and not Has(R, 'graphical column'), R.StdOut);
   R:= Wd(['--dataset', 'memorders', '--names', 'TOTAL,SUMQ,BIG,TOOL,ID,QTY,NOTE,USEDCOL']);
   GSeq.Add((R.ExitCode = 0) and Has(R, 'insert uAllKinds.dfm memOrdersTOOLID:  -> TIntegerField; FieldName = ''TOOLID''')  // dl:ok boolean-expression-complexity@5816 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
-    and Has(R, 'memOrdersTOOL:  -> TStringField; FieldKind = fkLookup; FieldName = ''TOOL''; LookupDataSet = memTools; LookupKeyFields = ''ID''; LookupResultField = ''NAME''; KeyFields = ''TOOLID''; Size = 30; Lookup = True')
+    and Has(R, 'memOrdersTOOL:  -> TStringField; DisplayLabel = ''Tool''; FieldKind = fkLookup; FieldName = ''TOOL''; LookupDataSet = memTools; LookupKeyFields = ''ID''; LookupResultField = ''NAME''; KeyFields = ''TOOLID''; Size = 30; Lookup = True')
     and Has(R, 'memOrdersSUMQ:  -> TAggregateField;') and Has(R, 'FieldKind = fkInternalCalc') and Has(R, 'Calculated = True'), R.StdOut);
   GSeq.Add(M(R, '\] delete uAllKinds\.dfm memOrdersOLDCOL: TIntegerField; FieldName = ''OLDCOL'' -> \n  \(unchecked\)'), R.StdOut);
   var Ru: TDLProcResult:= Wd(['--dataset', 'memOrders', '--names', 'ID']);

@@ -258,7 +258,7 @@ begin
   Assert.Contains(FKit.PasText, '''DLFR mem.OnCalcFields hash=', 'control: the region of gen-handlers');
   CheckRules('gen-handlers');
   VR := Generate('gen-handlers');
-  Assert.StartsWith(USE_BOTH, BehindRegion(FKit.PasText));
+  Assert.StartsWith(USE_BOTH, BehindRegion(FKit.PasText), VR.Both);
 end;
 
 procedure TDLV3131PlaceTest.P4_WrongRegionMoves;

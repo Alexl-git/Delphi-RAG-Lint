@@ -1,0 +1,29 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV3131FlowTest.B1_InputBlocked
+TDLV3131FlowTest.B2_InputThere
+TDLV3131FlowTest.G1_ColumnsOfTheDataset
+TDLV3131FlowTest.K1_NumberClassesComeBack
+TDLV3131FlowTest.K2_OlderRowStaysFloat
+TDLV3131FlowTest.L1_CaptionInAnotherCase
+TDLV3131FlowTest.L2_CaptionConflict
+TDLV3131FlowTest.S1_SameForm
+TDLV3131FlowTest.S2_UsageErrors
+TDLV3131FlowTest.V1_VisibleAsTheFormSays
+TDLV3131FlowTest.V2_OlderRepositoryIsNotTrusted
+TDLV3131FlowTest.V3_ShownByHand
+TDLV3131PlaceTest.C1_HalfTheLoopByHand
+TDLV3131PlaceTest.C2_SyncEventsRefusesTheLoop
+TDLV3131PlaceTest.C3_SetAgainIsNoLoop
+TDLV3131PlaceTest.P1_BeforeTheFirstReader
+TDLV3131PlaceTest.P2_ValuesAreRight
+TDLV3131PlaceTest.P3_GenHandlersToo
+TDLV3131PlaceTest.P4_WrongRegionMoves
+TDLV3131PlaceTest.P5_RightRegionStays
+TDLV3131PlaceTest.P6_InheritedCode
+TDLV3131PlaceTest.R1_BothSides
+TDLV3131PlaceTest.R2_OneStatementBoth
+TDLV3131PlaceTest.R3_CycleThroughHandCode
+TDLV3131PlaceTest.R4_SharedHandler
+TDLV3131PlaceTest.R5_ExitInGeneratedCode
+TDLV3131PlaceTest.R6_RegionInsideAStatement

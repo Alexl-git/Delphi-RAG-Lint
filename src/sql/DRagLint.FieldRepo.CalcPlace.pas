@@ -179,7 +179,7 @@ type
     Effects: TEffects;
   end;
 
-  TPlacer = class
+  TPlacer = class  // dl:ok high-response@08e6 -- one pass over one handler; splitting it would share all its state
   strict private
     FUnit: TFrPlaceText;
     FJob: TFrPlaceJob;
@@ -197,12 +197,12 @@ type
     FNeeds: TDictionary<string, TArray<string>>; // a field -> the fields its calculation reads
     FPieces: TArray<TEffects>;                   // statements in text order (AddNeeds)
     { ---- text ---- }
-    function NextPos(const pPart: TPart; pPos: Integer): Integer;
-    function PrevPos(const pPart: TPart; pPos: Integer): Integer;
-    function WordAt(const pPart: TPart; pPos: Integer): string;
+    class function NextPos(const pPart: TPart; pPos: Integer): Integer; static;
+    class function PrevPos(const pPart: TPart; pPos: Integer): Integer; static;
+    class function WordAt(const pPart: TPart; pPos: Integer): string; static;
     function WordBefore(const pPart: TPart; pPos: Integer): string;
     function IsAssigned(const pPart: TPart; pPos: Integer): Boolean;
-    function LiteralAt(const pPart: TPart; pPos: Integer; pOpen, pClose: Char; out pName: string; out pAfter: Integer): Boolean;
+    class function LiteralAt(const pPart: TPart; pPos: Integer; pOpen, pClose: Char; out pName: string; out pAfter: Integer): Boolean; static;
     function CallAround(const pPart: TPart; pPos: Integer): string;
     function ReceiverIsDataset(const pPart: TPart; pStart: Integer): Boolean;
     function IsAlias(const pPart: TPart; const pWord: string): Boolean;
@@ -219,7 +219,7 @@ type
     procedure UseField(const pPart: TPart; pStart, pAfter: Integer; const pKey: string; var pEffects: TEffects);
     procedure UseByName(const pPart: TPart; pStart, pAfter: Integer; pOpen, pClose: Char; const pWhat: string; var pEffects: TEffects);
     procedure UseDataset(const pPart: TPart; pStart, pAfter: Integer; const pWord: string; var pEffects: TEffects);
-    procedure UseMember(const pMember: string; var pEffects: TEffects);
+    class procedure UseMember(const pMember: string; var pEffects: TEffects); static;
     procedure CallRoutines(const pName: string; var pEffects: TEffects);
     function EffectsOf(const pPart: TPart): TEffects;
     { ---- the unit ---- }
@@ -336,7 +336,7 @@ end;
 { ---- text ---- }
 
 { The first character of the code at pPos or behind; Last = none. }
-function TPlacer.NextPos(const pPart: TPart; pPos: Integer): Integer;
+class function TPlacer.NextPos(const pPart: TPart; pPos: Integer): Integer;
 begin
   Result := pPos;
   while (Result < pPart.Last) and CharInSet(pPart.Code[Result], BLANKS) do
@@ -344,7 +344,7 @@ begin
 end;
 
 { The last character of the code at pPos or before it; 0 = none. }
-function TPlacer.PrevPos(const pPart: TPart; pPos: Integer): Integer;
+class function TPlacer.PrevPos(const pPart: TPart; pPos: Integer): Integer;
 begin
   Result := pPos;
   while (Result >= pPart.First) and CharInSet(pPart.Code[Result], BLANKS) do
@@ -353,7 +353,7 @@ begin
     Result := 0;
 end;
 
-function TPlacer.WordAt(const pPart: TPart; pPos: Integer): string;
+class function TPlacer.WordAt(const pPart: TPart; pPos: Integer): string;
 var
   VLast: Integer;
 begin
@@ -382,7 +382,7 @@ begin
 end;
 
 { ('NAME') or ['NAME'] at pPos; pAfter = behind the closing one. }
-function TPlacer.LiteralAt(const pPart: TPart; pPos: Integer; pOpen, pClose: Char; out pName: string; out pAfter: Integer): Boolean;
+class function TPlacer.LiteralAt(const pPart: TPart; pPos: Integer; pOpen, pClose: Char; out pName: string; out pAfter: Integer): Boolean;
 var
   VMatch: TMatch;
 begin
@@ -523,14 +523,16 @@ function TPlacer.NamesOf(const pKeys: TArray<string>): string;
 var
   VField: TFrPlaceField;
   VKey: string;
+  VNames: TArray<string>;
 begin
-  Result := '';
+  VNames := nil;
   for VField in FJob.Fields do
     if HasName(pKeys, VField.Component) then
-      Result := Result + (if Result = '' then '' else ', ') + VField.Component;
+      VNames := VNames + [VField.Component];
   for VKey in pKeys do
     if VKey.StartsWith(NO_COMPONENT) then
-      Result := Result + (if Result = '' then '' else ', ') + VKey.Substring(1);
+      VNames := VNames + [VKey.Substring(1)];
+  Result := string.Join(', ', VNames);
 end;
 
 { ---- effects ---- }
@@ -598,14 +600,14 @@ begin
 end;
 
 { A member of the dataset that is no field access. }
-procedure TPlacer.UseMember(const pMember: string; var pEffects: TEffects);
+class procedure TPlacer.UseMember(const pMember: string; var pEffects: TEffects);
 begin
   if not MatchText(pMember, DATASET_NEUTRAL) and not MatchText(pMember, BY_NAME) and not MatchText(pMember, BY_INDEX) then
     pEffects.Unknown := pMember + ' of the dataset may reach every field';
 end;
 
 { The dataset itself, or the form: a routine that gets it can reach every field. }
-procedure TPlacer.UseDataset(const pPart: TPart; pStart, pAfter: Integer; const pWord: string; var pEffects: TEffects);
+procedure TPlacer.UseDataset(const pPart: TPart; pStart, pAfter: Integer; const pWord: string; var pEffects: TEffects);  // dl:ok too-many-exit-points@d681 -- one guard per form of use, read top down
 var
   VNext, VPrev: Integer;
   VCall: string;
@@ -751,7 +753,7 @@ begin
       VRoutine.Body.Code := FScan.Code;
       VRoutine.Body.First := Integer(VChild.StartByte) + 1;
       VRoutine.Body.Last := Integer(VChild.EndByte) + 1;
-      VMatch := TRegEx.Match(Copy(FScan.Code, VFirst, VRoutine.Body.First - VFirst), PAT_HEAD_NAME);
+      VMatch := TRegEx.Match(Copy(FScan.Code, VFirst, VRoutine.Body.First - VFirst), PAT_HEAD_NAME);  // dl:ok regex-created-in-loop@8f03 -- runs once per routine or statement of one unit
       if not VMatch.Success then
         Continue;
       VRoutine.Name := VMatch.Groups[1].Value;
@@ -770,7 +772,7 @@ begin
   for VProperty in TRegEx.Matches(FScan.Code, PAT_PROPERTY) do
   begin
     VNames := nil;
-    for VAccessor in TRegEx.Matches(VProperty.Value, PAT_ACCESSOR) do
+    for VAccessor in TRegEx.Matches(VProperty.Value, PAT_ACCESSOR) do  // dl:ok regex-created-in-loop@cbbf -- runs once per routine or statement of one unit
       if HasRoutine(VAccessor.Groups[1].Value) then
         AddName(VNames, VAccessor.Groups[1].Value);
     if VNames <> nil then
@@ -870,7 +872,7 @@ begin
     VPart.First := 1;
     VPart.Last := Length(VPart.Code) + 1;
     VEffects := EffectsOf(VPart);
-    FHasExit := FHasExit or TRegEx.IsMatch(VPart.Code, PAT_EXIT);
+    FHasExit := FHasExit or TRegEx.IsMatch(VPart.Code, PAT_EXIT);  // dl:ok regex-created-in-loop@76fe -- runs once per routine or statement of one unit
     if VEffects.Unknown <> '' then
       FBlockUnknown := VBlock.Component + ': ' + VEffects.Unknown;
     for VName in VEffects.Reads do
@@ -911,7 +913,7 @@ begin
   VPiece := pPart;
   while VPiece.First < pPart.Last do
   begin
-    VEnd := TRegEx.Create(PAT_PIECE_END).Match(pPart.Code, VPiece.First);
+    VEnd := TRegEx.Create(PAT_PIECE_END).Match(pPart.Code, VPiece.First);  // dl:ok regex-created-in-loop@16de -- runs once per routine or statement of one unit
     VPiece.Last := if VEnd.Success and (VEnd.Index < pPart.Last) then VEnd.Index else pPart.Last;
     VEffects := EffectsOf(VPiece);
     FPieces := FPieces + [VEffects];
@@ -968,7 +970,7 @@ begin
     for VField in FJob.Fields do
       if SameText(VField.Component, VKey) then
         VName := VField.FieldName;
-    Result := Result + (if Result = '' then CYCLE_TEXT else ' -> ') + VName;
+    Result := Result + (if Result = '' then CYCLE_TEXT else ' -> ') + VName;  // dl:ok concat-in-loop@ab9d -- a handler has a few names, not thousands
   end;
 end;
 
@@ -1057,7 +1059,7 @@ var
   VBoth: TArray<string>;
   VField: TFrPlaceField;
   VOpen: Boolean;
-  VWhy: string;
+  VOpenName, VWhy: string;
 begin
   Result := Default(TFrPlace);
   VPlace := Length(FSegments);
@@ -1090,10 +1092,12 @@ begin
     'which reads ' + NamesOf(Common(FSegments[VPlace].Effects.Reads, FGenerated)) else '';
   { a calculated input that nothing in the unit sets: the code that cannot be seen may set it }
   VOpen := False;
+  VOpenName := '';
   for VField in FJob.Fields do
     if VField.IsCalc and HasName(FInputs, VField.Component) then
     begin
       VOpen := True;
+      VOpenName := VField.Component;
       for VI := 0 to High(FSegments) do
         if HasName(FSegments[VI].Effects.Writes + FSegments[VI].Effects.Passed, VField.Component) then
           VOpen := False;
@@ -1102,7 +1106,7 @@ begin
     end;
   VDoubt := -1;
   if VOpen and (VBehind = 0) then
-    Result.Notes := ['the generated code reads ' + VField.Component + ', and nothing in this unit calculates it: it is empty there'];
+    Result.Notes := ['the generated code reads ' + VOpenName + ', and nothing in this unit calculates it: it is empty there'];
   for VI := VPlace - 1 downto 0 do
     if FSegments[VI].Effects.Unknown <> '' then
       VDoubt := VI;

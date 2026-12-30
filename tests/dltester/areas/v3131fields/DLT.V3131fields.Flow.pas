@@ -184,8 +184,8 @@ begin
   TFile.WriteAllText(TPath.Combine(pDir, 'uTo.dfm'), Format(FORM_TEXT, ['uTo', VObjects]), TEncoding.ASCII);
   for VI := 0 to High(CLASSES) do
   begin
-    VFields := VFields + Format('    qN%d: %s;', [VI, CLASSES[VI]]) + NL;
-    VObjects := VObjects + Format('    object qN%d: %s'#13#10'      FieldKind = fkCalculated'#13#10'      FieldName = ''N%0:d'''#13#10'      Calculated = True'#13#10
+    VFields := VFields + Format('    qN%d: %s;', [VI, CLASSES[VI]]) + NL;  // dl:ok concat-in-loop@18c4 -- five fixed classes
+    VObjects := VObjects + Format('    object qN%d: %s'#13#10'      FieldKind = fkCalculated'#13#10'      FieldName = ''N%0:d'''#13#10'      Calculated = True'#13#10  // dl:ok concat-in-loop@0b78 -- five fixed classes
       + '    end'#13#10, [VI, CLASSES[VI]]);
   end;
   TFile.WriteAllText(TPath.Combine(pDir, 'uFrom.pas'), Format(UNIT_TEXT, ['uFrom', VFields]), TEncoding.ASCII);
@@ -260,7 +260,7 @@ begin
   VConn := OpenRepository(FRepo, False);
   try // what 2.13.0 and older leave behind
     VConn.ExecSQL('DELETE FROM "DL_META" WHERE "META_KEY" = ''visible_stated''');
-    VConn.ExecSQL('UPDATE "DL_FIELDS_INFO" SET "VISIBLE" = 0');
+    VConn.ExecSQL('UPDATE "DL_FIELDS_INFO" SET "VISIBLE" = 0');  // dl:ok sql-update-delete-without-where@851a -- every row of the test repository, as older versions seeded it
   finally
     VConn.Free;
   end;
