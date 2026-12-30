@@ -1,6 +1,6 @@
 unit DRagLint.Refactor.RenameUnit;
 
-{ drag-lint 2.14, lane RENUNIT314: rename of a whole unit. The plan is made from the TEXT of every file that a project compiles (its closure), not from
+{ drag-lint 2.13, lane RENUNIT314: rename of a whole unit. The plan is made from the TEXT of every file that a project compiles (its closure), not from
   index rows: a uses entry, a path or a directive is what it says. The index answers two questions only: which projects own the unit, and what a name
   before a dot is when something else has the name of the unit. The write goes through the compile gate, as the rename of a symbol does. }
 

@@ -4,13 +4,13 @@
   "group": "refactoring",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "2.14.0",
+  "since": "2.13.0",
   "summary": "Gives a unit a new name or another unit scope: file, form, uses entries, project files and qualified names in every project that compiles it, all or nothing",
   "intro": "Read this when a unit has the wrong name or belongs in another unit scope. The file and its form and include file get the new name, and the heading, every uses entry with its path, the .dpr / .dpk / .dproj entries, unit aliases and the unit name before a dot follow. A place that cannot be proved refuses with file and line. The projects are built before and after, and one undo takes everything back.",
   "help": {
     "what": "`drag-lint rename --kind unit --name <Unit> --to <New> --project <X.dproj>` renames a whole unit, also to another unit scope (`Shop.Orders` to `Store.Sales.Orders`): the .pas with its form and include file, the heading, uses entries and their paths, the .dpr / .dpk / .dproj entries, unit aliases, and the unit name before a dot in code. In the IDE it is drag-lint > Refactor > Rename Unit....",
     "when": "Use it instead of File > Save As or a rename in the Project Manager when other units, qualified names or further projects name the unit. It changes all places or none and names the projects that it does not change.",
-    "example": "```text\ndrag-lint rename --kind unit --name ClaudeStart.Config --to Start.Settings --project ClaudeStart.dproj --db ClaudeStart.sqlite\nMove: C:\\Projects\\ClaudeStart\\ClaudeStart.Config.pas -> Start.Settings.pas\nFile: C:\\Projects\\ClaudeStart\\ClaudeStart.dpr\n  18:3  ClaudeStart.Config -> Start.Settings  (uses)\n  18:26  ClaudeStart.Config -> Start.Settings  (path)\n...\nDry run: 6 place(s), 1 file(s) to rename. Pass --apply to write.\n```\n\nlists every place and writes nothing. When it looks right, repeat with `--apply`.",
+    "example": "```text\ndrag-lint rename --kind unit --name MyApp.Config --to Start.Settings --project MyApp.dproj --db MyApp.sqlite\nMove: C:\\Projects\\MyApp\\MyApp.Config.pas -> Start.Settings.pas\nFile: C:\\Projects\\MyApp\\MyApp.dpr\n  18:3  MyApp.Config -> Start.Settings  (uses)\n  18:26  MyApp.Config -> Start.Settings  (path)\n...\nDry run: 6 place(s), 1 file(s) to rename. Pass --apply to write.\n```\n\nlists every place and writes nothing. When it looks right, repeat with `--apply`.",
     "flags": "`--name <Unit>` or `--in <Unit.pas>` names the unit, `--to <New>` its full new name. `--project <X.dproj>` is changed and built; `--also-project <Y.dproj>` adds a project that no index holds. Without `--apply` it is a preview (`--json`, `--preview-json` for tools; `--plan` always ends with exit code 0). `--library-db` lets it see whether a library has the new name. `--platform`, `--rsvars` and `--build-timeout` are for the builds."
   },
   "wikiPage": "Rename-Unit",
@@ -119,7 +119,7 @@
       "command": "drag-lint undo-change --in <NewUnit.pas>"
     }
   ],
-  "notes": "2.14 RENUNIT314; guard area v314renunit",
+  "notes": "2.13 RENUNIT314; guard area v314renunit",
   "verified": {
     "date": "2026-12-29",
     "by": "ENGINE",

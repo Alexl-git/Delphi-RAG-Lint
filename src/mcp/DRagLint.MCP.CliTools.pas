@@ -161,7 +161,7 @@ const
   T_UNWITH       = 'unwith'        ;
   T_ENUM_HELPER  = 'create_enum_helper';
   T_MOVE_MEMBER  = 'move_member'   ;
-  T_RENAME_UNIT  = 'rename_unit'   ; { 2.14 RENUNIT314 }
+  T_RENAME_UNIT  = 'rename_unit'   ; { 2.13 RENUNIT314 }
   T_CREATE_OVERLOAD = 'create_overload';
   T_EXTRACT_SUPER = 'extract_superclass';
 
@@ -310,7 +310,7 @@ const
        + 'or site:file:line. Give a and b, or preset. Returns the JSON of drag-lint happens-before --json.'),
     (Name: T_FLOW; Verb: 'flow';
      Help: 'USE FOR "what can run after routine X", also when no direct call leads there: calls, PostMessage / SendMessage / Perform to message '
-       + 'methods, timers to their OnTimer handler, event properties, form, thread and dataset events. READ-ONLY, computed on demand. Each link has kind, file, line, confidence, '
+       + 'methods, timers to their OnTimer handler, event properties, painting (Invalidate to OnPaint), Application.OnMessage, form, thread and dataset events. READ-ONLY, computed on demand. Each link has kind, file, line, confidence, '
        + 'the condition around it and the timer delay; a target only known at run time is listed as unknown. With to: the shortest way there. '
        + 'Returns the JSON of drag-lint flow --json (schema flow/1).'),
     (Name: T_REPAIR_ORDER; Verb: 'metrics --repair-order';

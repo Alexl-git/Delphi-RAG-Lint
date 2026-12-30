@@ -164,6 +164,11 @@ type
 /// <returns>True for a T and a capital letter after it.</returns>
 function IsTypeName(const AName: string): Boolean;
 
+/// <summary>The name of a routine without its unit and class.</summary>
+/// <param name="ARoutine">The routine.</param>
+/// <returns>`Paint` for `uGauge.TGauge.Paint`.</returns>
+function BareNameOf(ARoutine: TPathRoutine): string;
+
 implementation
 
 uses
@@ -211,6 +216,11 @@ end;
 function IsTypeName(const AName: string): Boolean;
 begin
   Result:= (Length(AName) > 1) and (AName[1] = 'T') and CharInSet(AName[2], ['A'..'Z']);
+end;
+
+function BareNameOf(ARoutine: TPathRoutine): string;
+begin
+  Result:= ARoutine.Name.Substring(ARoutine.Name.LastIndexOf('.') + 1);
 end;
 
 constructor TFlowScope.Create(APaths: TCallPaths);

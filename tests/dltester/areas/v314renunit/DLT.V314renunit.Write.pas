@@ -1,6 +1,6 @@
 unit DLT.V314renunit.Write;
 
-/// <summary>2.14 RENUNIT314: `rename --kind unit --apply` with real builds, and its undo.</summary>
+/// <summary>2.13 RENUNIT314: `rename --kind unit --apply` with real builds, and its undo.</summary>
 /// <remarks>Category v314renunit. The tests that build hold a TT4eDcc slot and pass (SKIP text) without rsvars.bat.</remarks>
 
 interface

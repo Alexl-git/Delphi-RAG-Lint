@@ -1454,7 +1454,7 @@ type
     OldBytes: TBytes;
     /// <summary>The bytes to write.</summary>
     NewBytes: TBytes;
-    /// <summary>2.14: the path the file had before a rename of its unit; '' when it kept its name. Read by the undo journal only.</summary>
+    /// <summary>2.13: the path the file had before a rename of its unit; '' when it kept its name. Read by the undo journal only.</summary>
     WasFile: string;
   end;
 

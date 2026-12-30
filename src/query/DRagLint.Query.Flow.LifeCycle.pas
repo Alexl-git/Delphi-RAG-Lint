@@ -61,7 +61,6 @@ type
     FPaths: TCallPaths;
     FEvents: TFlowEvents;
     function IsLibrary(AClassId: Int64): Boolean;
-    function IsOwnMethod(ATargetId: Int64): Boolean;
     function RoleOf(const AType: TFlowType): TRole;
     function FindOwn(AClassId: Int64; const AName: string; out AMember: TFlowMember): Boolean;
     function CreatedClass(ARoutine: TPathRoutine; const AValue: TTSNode): TFlowType;
@@ -86,6 +85,10 @@ type
     /// <param name="AScope">Types and names; must outlive this object.</param>
     /// <param name="AEvents">The event handlers of the project; must outlive this object.</param>
     constructor Create(AScope: TFlowScope; AEvents: TFlowEvents);
+    /// <summary>Whether a routine belongs to the project and not to a library class whose source is in the index.</summary>
+    /// <param name="ATargetId">Symbol id; 0 = none.</param>
+    /// <returns>False for 0.</returns>
+    function IsOwnMethod(ATargetId: Int64): Boolean;
     /// <summary>Adds what one call runs beside its own target.</summary>
     /// <param name="ARoutine">The routine that calls.</param>
     /// <param name="ACall">The call.</param>

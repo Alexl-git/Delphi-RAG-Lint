@@ -243,7 +243,7 @@ type
     /// proof like a changed source, recovery.txt names each ("new: path"), and a rollback deletes them and the folders
     /// made for them -- and nothing else. Preview them with Preview.PreviewAddCreate (same bytes). nil = none.</summary>
     NewFiles: TArray<TGateFile>;
-    /// <summary>2.14 (rename of a unit): files that go away, because NewFiles holds their content under a new name. Their bytes are held in memory, they
+    /// <summary>2.13 (rename of a unit): files that go away, because NewFiles holds their content under a new name. Their bytes are held in memory, they
     /// are deleted after every other write and before the after build, and a rollback puts them back. nil = none.</summary>
     Removed: TArray<string>;
     /// <summary>Optional repair pass; nil = none.</summary>

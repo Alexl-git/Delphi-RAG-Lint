@@ -1,6 +1,6 @@
 unit DragLint.Plugin.RenameUnitSpec;
 
-{ Pure part of the Rename Unit command (2.14): the dialog fields, their command line and the path the unit gets. No ToolsAPI and no VCL, so DLTester
+{ Pure part of the Rename Unit command (2.13): the dialog fields, their command line and the path the unit gets. No ToolsAPI and no VCL, so DLTester
   links it; the command unit DragLint.Plugin.Cmd.RenameUnit holds the IDE glue. }
 
 interface
@@ -86,8 +86,14 @@ begin
 end;
 
 function IsRenamedOnDisk(const pUnitFile, pNewFile: string): Boolean;
+var
+  Found: TSearchRec;
 begin
-  Result:= FileExists(pNewFile) and not FileExists(pUnitFile);
+  if not SameText(pUnitFile, pNewFile) and FileExists(pUnitFile) then Exit(False);
+  Result:= FindFirst(pNewFile, faAnyFile, Found) = 0;
+  if not Result then Exit;
+  Result:= Found.Name = ExtractFileName(pNewFile); { as it is spelled on disk }
+  FindClose(Found);
 end;
 
 function RenamedNote(const pNewFile: string): string;

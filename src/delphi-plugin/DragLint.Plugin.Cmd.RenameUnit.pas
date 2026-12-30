@@ -1,6 +1,6 @@
 unit DragLint.Plugin.Cmd.RenameUnit;
 
-{ 2.14 command: Rename Unit... in drag-lint > Refactor, beside Rename Symbol.
+{ 2.13 command: Rename Unit... in drag-lint > Refactor, beside Rename Symbol.
 
   Opens the shared refactor dialog (RefactorDialogIde) for the unit in the editor: a new name, and the other projects of the open group. Preview shows
   every file with its new name, Apply runs the preview's own apply_cmd (compile gate, one undo record) and refuses while a file of the change has

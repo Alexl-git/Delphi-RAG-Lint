@@ -3,11 +3,6 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.14.0 -- unreleased
-
-### Refactoring
-- **Rename a whole unit**, also to another unit scope: `rename --kind unit`, drag-lint > Refactor > Rename Unit... and the MCP tool `rename_unit`. The file, its form and include file, uses entries with their paths, project files and the unit name before a dot change in every project of the run, or nothing changes. The projects are built before and after; `undo-change` takes the whole rename back.
-
 ## v2.13.0 -- unreleased
 
 ### Read this first
@@ -41,6 +36,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `datamodule-component-unused` no longer reports a component that is named in a constant or a constant array.
 
 ### Refactorings
+- **Rename a whole unit**, also to another unit scope: `rename --kind unit`, drag-lint > Refactor > Rename Unit... and the MCP tool `rename_unit`. The file, its form and include file, uses entries with their paths, project files and the unit name before a dot change in every project of the run, or nothing changes. The projects are built before and after; `undo-change` takes the whole rename back.
 - **Include files and branches that this build leaves out are read as well.** When a name is used there, `rename`, `safe-delete`, `change-signature`, `create-overload`, `extract-method`, `move-member`, `extract-superclass`, `extract-interface --retype-consumer` and the repairs of `lint --fix` change every place, or refuse and name the file and the line. Before, such a use could be left behind.
 - **The check build takes the project's own platform** when you name none (`rename`, `lint --fix`, `unwith`, `cycles --fix` and all others that build before and after a change). Before, it was always Win64, and a project for Win32 alone was refused, also in the dialogs of RAD Studio.
 
@@ -61,6 +57,18 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### RAD Studio
 - Chart viewer: a click in a page that is not yet reported as loaded waits for it. Before, it opened the .dfm as text or did nothing.
 - The live compile with unsaved changes of a form (`DRAGLINT_GHOST_DFM=1`) works in RAD Studio 13.
+
+### Flow
+- **`flow` follows painting.** `Invalidate`, `Repaint`, `Refresh` and `Update` lead to the `Paint` and the `OnPaint` handler of that control or form, and to the paint boxes that stand directly on it. The answer says whether the painting comes at once or later. A control that is only known at run time is named as such. `call-path --run-time` and the code map show the same links.
+- **`flow` follows `Application.OnMessage`** and `OnMessage` of a `TApplicationEvents`: posted messages, `ProcessMessages` and `ShowModal` lead to the handler.
+- **A bare `inherited;` in an ordinary method is followed too.** Before, only constructors, destructors and message handlers were.
+
+### Projects
+- **`reconcile-project <folder> --unused-files`** lists the .pas files that no program, library or package of a folder compiles, each with the reason: nobody names it, a copy of a unit that is compiled elsewhere, only commented out, used only by unused files. Files that only an include directive takes in, files of other projects and unclear ones stand apart. Nothing is deleted. See [Files that no project uses](docs/wiki/unused-files.md).
+
+### Fonts
+- **`font-too-small-to-read` follows constants in code:** `Label1.Font.Size := SMALL_SIZE`, also a sum such as `BASE_SIZE - 2` and a constant of another unit. The message names the constant, its value and its line. A name that is a variable, or that two units declare with different values, stays silent.
+- **A form whose own `Font.Size` is set in code is no longer judged by its form file**, whatever the value is.
 
 ### Demo
 - **Demo program `demos\OrderDesk`:** the same small order desk with faults and repaired, with a table of the faults and five commands to try.

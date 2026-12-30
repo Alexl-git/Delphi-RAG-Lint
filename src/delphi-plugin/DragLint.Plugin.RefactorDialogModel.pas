@@ -184,7 +184,7 @@ type
     Path: string;
     /// <summary>"created": true -- the apply creates the file (2.2 D07); False when the key is absent.</summary>
     Created: Boolean;
-    /// <summary>"moved_to" (2.14): the path the file gets; '' when it keeps its name.</summary>
+    /// <summary>"moved_to" (2.13): the path the file gets; '' when it keeps its name.</summary>
     MovedTo: string;
     /// <summary>ansi | utf8 | utf8-bom | utf16-bom | binary-dfm.</summary>
     Encoding: string;

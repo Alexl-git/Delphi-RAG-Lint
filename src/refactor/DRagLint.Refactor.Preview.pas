@@ -32,7 +32,7 @@ unit DRagLint.Refactor.Preview;
 //      every line '+'. Its old text is NO lines (not one empty line): TryApplyPreviewHunks(.., pCreated = True). The
 //      path must not exist: a preview naming an existing path as created is refused file-exists. A file that is not
 //      created has no "created" key (every pre-2.2 document is unchanged).
-//  * 2.14 (additive): a file that gets another name (rename of a unit) carries "moved_to": "<new absolute path>"; "path" is the present name and the
+//  * 2.13 (additive): a file that gets another name (rename of a unit) carries "moved_to": "<new absolute path>"; "path" is the present name and the
 //    hunks are the changes of its content (none = the content stays).
 //    - A binary .dfm (old or new bytes start with $FF or 'TPF0') has encoding "binary-dfm": its hunks diff the TEXT
 //      form (ObjectBinaryToText / ObjectResourceToText); the written bytes are that text converted back
@@ -95,7 +95,7 @@ type
     Path: string;
     /// <summary>2.2 D07: True = the apply CREATES the file (JSON "created": true; one all-'+' hunk from line 0).</summary>
     Created: Boolean;
-    /// <summary>2.14: the path the apply gives the file; '' = it keeps its name (JSON "moved_to").</summary>
+    /// <summary>2.13: the path the apply gives the file; '' = it keeps its name (JSON "moved_to").</summary>
     MovedTo: string;
     /// <summary>ansi | utf8 | utf8-bom | utf16-bom (TextFileEncodingName), or binary-dfm; the written bytes keep it.</summary>
     Encoding: string;
@@ -216,7 +216,7 @@ procedure PreviewAddRewrite(var pPreview: TRefactorPreview; const pPath: string;
 /// are read from the bytes (a binary .dfm: binary-dfm, hunk over the text form). Empty bytes: one hunk of one '+' line.</remarks>
 procedure PreviewAddCreate(var pPreview: TRefactorPreview; const pPath: string; const pNewBytes: TBytes);
 
-/// <summary>2.14: the preview of a file that the apply writes under another name and takes away under the present one.</summary>
+/// <summary>2.13: the preview of a file that the apply writes under another name and takes away under the present one.</summary>
 /// <param name="pPreview">The document to fill.</param>
 /// <param name="pPath">The present path; it must exist.</param>
 /// <param name="pNewPath">The path it gets.</param>

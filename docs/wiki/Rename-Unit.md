@@ -8,7 +8,8 @@ drag-lint > Refactor > Rename Unit...
 
 Open the unit in the editor and choose the command. Type the new name. When a project group is open, the other projects of the group are listed below:
 check the ones that must change too. **Preview** lists every file; a file that gets another name is shown as `Old.pas -> New.pas`. Below the
-count it names each project that compiles the unit and would keep the old name. **Apply** refuses while one of the files has unsaved text.
+count it names each project that compiles the unit and would keep the old name. **Apply** refuses while one of the files has unsaved text, or a
+project of the change has unsaved options: save first.
 
 After Apply the plugin closes the old file in the editor and opens the new one. The IDE reads the changed project file. If the Project Manager still
 shows the old name, choose File > Reopen and open the project again.
@@ -58,7 +59,7 @@ It names the reason with file and line and writes nothing (exit code 2).
 | `inactive-branch` | a place is in a branch of `{$IFDEF}` that none of the projects compiles, so no build could prove it |
 | `in-directive` | a conditional asks for a name of the unit (`{$IF Declared(Shop.Orders.Total)}`) |
 | `name-in-string` | a text is the full name of a type of the unit; a lookup by that name would find nothing afterwards |
-| `read-only`, `unreadable` | a file cannot be written, or not without losing a character |
+| `read-only`, `unreadable` | a file cannot be written, or not without losing a character, or a project declares another code page for it than the one of this PC |
 | `owner-library`, `owner-unknown`, `owner-unverified` | it is not certain which projects own the file |
 
 If the build after the change fails, every file gets its old name and content back (`compile-error`, exit code 1).
@@ -69,6 +70,9 @@ One command takes back the whole change, with every file as it was, byte for byt
 drag-lint undo-change --in C:\Projects\MyApp\src\Store.Sales.Orders.pas
 ```
 Any file of the change can be named. It refuses when one of them was changed since, or when a file with the old name exists again.
+
+In RAD Studio close the project first (File > Close All), then run the command and open the project again. RAD Studio may write the project file by itself
+when it saves; then the undo refuses and names the backup of the project file.
 
 ## Version control
 The files are renamed on disk; no version control command runs. Git sees the rename by itself when you add both names. In Mercurial run `hg addremove --similarity 90`,

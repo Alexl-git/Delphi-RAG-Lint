@@ -1,6 +1,6 @@
 unit DRagLint.CLI.RenameUnit;
 
-{ `drag-lint rename --kind unit` (2.14, lane RENUNIT314): the command line of DRagLint.Refactor.RenameUnit. }
+{ `drag-lint rename --kind unit` (2.13, lane RENUNIT314): the command line of DRagLint.Refactor.RenameUnit. }
 
 interface
 

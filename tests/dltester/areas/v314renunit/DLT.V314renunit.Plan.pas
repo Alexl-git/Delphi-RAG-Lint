@@ -1,6 +1,6 @@
 unit DLT.V314renunit.Plan;
 
-/// <summary>2.14 RENUNIT314: what `rename --kind unit` finds and what it refuses. Plans only; nothing is written or built.</summary>
+/// <summary>2.13 RENUNIT314: what `rename --kind unit` finds and what it refuses. Plans only; nothing is written or built.</summary>
 /// <remarks>Category v314renunit.</remarks>
 
 interface
