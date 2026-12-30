@@ -75,9 +75,9 @@ const
   WHITE_DFM = 'object WhiteForm: TWhiteForm'#13#10'  Caption = ''' + ENC_WORD + ' main'''#13#10'  ClientHeight = 200'#13#10'  ClientWidth = 400'#13#10 +
     '  object Edit1: TEdit'#13#10'    Left = 16'#13#10'    Top = 16'#13#10'    Width = 121'#13#10'    Height = 23'#13#10'    Hint = ''' + ENC_WORD + ' before'''#13#10'    Color = clWhite'#13#10'    TabOrder = 0'#13#10'  end'#13#10'end'#13#10;
   COLOURS = 'form-colours|--db|{D}\p.sqlite|--library-db|{D}\lib.sqlite';
-  { a group box with two controls, one with the font of the box, is taken off the form }
+  { a group box with two controls, one with the font of the box, is taken off the form; its field has no comment, which would be lost and is refused }
   BOX_PAS = 'unit BoxU; // ' + ENC_WORD + #13#10#13#10'interface'#13#10#13#10'uses'#13#10'  System.Classes, Vcl.Forms, Vcl.StdCtrls;'#13#10#13#10'type'#13#10'  TBoxForm = class(TForm)'#13#10 +
-    '    Frame: TGroupBox; // ' + ENC_WORD + #13#10'    Edit1: TEdit; // ' + ENC_WORD + #13#10'    Button1: TButton;'#13#10'  end;'#13#10#13#10'implementation'#13#10#13#10'{$R *.dfm}'#13#10#13#10'end.'#13#10;
+    '    Frame: TGroupBox;'#13#10'    Edit1: TEdit; // ' + ENC_WORD + #13#10'    Button1: TButton;'#13#10'  end;'#13#10#13#10'implementation'#13#10#13#10'{$R *.dfm}'#13#10#13#10'end.'#13#10;
   BOX_DFM = 'object BoxForm: TBoxForm'#13#10'  Caption = ''' + ENC_WORD + ' main'''#13#10'  ClientHeight = 200'#13#10'  ClientWidth = 400'#13#10 +
     '  object Frame: TGroupBox'#13#10'    Left = 16'#13#10'    Top = 16'#13#10'    Width = 200'#13#10'    Height = 120'#13#10'    TabOrder = 0'#13#10 +
     '    object Edit1: TEdit'#13#10'      Left = 8'#13#10'      Top = 24'#13#10'      Width = 121'#13#10'      Height = 23'#13#10'      TabOrder = 0'#13#10'      Text = ''' + ENC_WORD + ' inside'''#13#10'    end'#13#10 +

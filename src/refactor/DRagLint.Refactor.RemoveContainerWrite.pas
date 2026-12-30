@@ -42,7 +42,7 @@ function WriteContainerGated(const pOutputs: TArray<TDfmwOutput>; pRequest: TGat
 /// <param name="pJournal">The file of that run; it is removed afterwards.</param>
 /// <returns>The files.</returns>
 /// <exception cref="EContainerWrite">There is no such run, a backup is missing, or a file was changed since. Nothing was written.</exception>
-function UndoContainer(const pJournal: string): TArray<string>;  // dl:ok doc-drift -- raised with Exception.RaiseOuterException, which the rule does not see
+function UndoContainer(const pJournal: string): TArray<string>;  // dl:ok doc-drift@6a6f -- raised with Exception.RaiseOuterException, which the rule does not see
 
 implementation
 
