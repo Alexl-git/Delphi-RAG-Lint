@@ -103,7 +103,7 @@ function FieldRepoGenArgs(const pCodeDir, pServerDir, pClientDir, pTables: strin
 /// and says "uses clauses not cleaned". The caller passes only files that exist.</remarks>
 function FieldRepoIndexArgs(const pProjectDb, pLibraryDb: string): string;
 
-/// <summary>Which of the two companion unit folders a run of Generate / Update ORM Source uses.</summary>
+/// <summary>Which of the two folders of _SERVER and _CLIENT units a run of Generate / Update ORM Source or Generate DataService Units uses.</summary>
 /// <param name="pServerDir">Folder of the _SERVER units; '' = the user chose none.</param>
 /// <param name="pClientDir">Folder of the _CLIENT units; '' = the user chose none.</param>
 /// <param name="pNote">'' with both folders; with one, which units are updated and which are left out; with none, why the run stops.</param>
@@ -447,6 +447,20 @@ begin
   if Result then pDir:= Dir;
 end;
 
+{ Asks for the folders of the _SERVER and _CLIENT units; a cancelled one stays '' and pTitle says so. False = none chosen, the user was told. }
+function PickTwinFolders(const pCommand, pProject: string; out pServerDir, pClientDir: string; var pTitle: string): Boolean;
+var
+  Note: string;
+begin
+  pServerDir:= '';
+  pClientDir:= '';
+  if PickFolder('Folder of the _SERVER units (Cancel: leave them out)', pProject, GServerDir) then pServerDir:= GServerDir;
+  if PickFolder('Folder of the _CLIENT units (Cancel: leave them out)', pProject, GClientDir) then pClientDir:= GClientDir;
+  Result:= OrmTwinScope(pServerDir, pClientDir, Note);
+  if not Result then IdeShowMessage(pCommand + ' ' + Note)
+  else if Note <> '' then pTitle:= pTitle + ' (' + Note + ')';
+end;
+
 { The index of the active project and its platform library, as far as the files exist. }
 function ProjectIndexArgs: string;
 begin
@@ -475,15 +489,7 @@ begin
     Title:= Sub;
     if IdeMessageDlg('Also update the _SERVER and _CLIENT units?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
     begin
-      if PickFolder('Folder of the _SERVER units (Cancel: leave them out)', Project, GServerDir) then ServerDir:= GServerDir;
-      if PickFolder('Folder of the _CLIENT units (Cancel: leave them out)', Project, GClientDir) then ClientDir:= GClientDir;
-      var Note: string;
-      if not OrmTwinScope(ServerDir, ClientDir, Note) then
-      begin
-        IdeShowMessage('Generate / Update ORM Source ' + Note);
-        Exit;
-      end;
-      if Note <> '' then Title:= Title + ' (' + Note + ')';
+      if not PickTwinFolders('Generate / Update ORM Source', Project, ServerDir, ClientDir, Title) then Exit;
     end;
   end;
   RunDryThenApply('repo ' + Title,
@@ -493,7 +499,7 @@ end;
 { repo gen-dataservice for the named tables. }
 procedure InvokeDataService(Sender: TObject);
 var
-  Exe, Project, Tables: string;
+  Exe, Project, Tables, Title, ServerDir, ClientDir: string;
 begin
   if not ResolveContext(Exe, Project) then Exit;
   Tables:= '';
@@ -504,10 +510,10 @@ begin
     IdeShowMessage('drag-lint: name at least one table');
     Exit;
   end;
-  if not PickFolder('Folder of the _SERVER units', Project, GServerDir) then Exit;
-  if not PickFolder('Folder of the _CLIENT units', Project, GClientDir) then Exit;
-  RunDryThenApply('repo gen-dataservice',
-    FieldRepoCommandLine(Exe, 'gen-dataservice', Project, FieldRepoGenArgs('', GServerDir, GClientDir, Tables, False)), '', '--apply');
+  Title:= 'repo gen-dataservice';
+  if not PickTwinFolders('Generate DataService Units', Project, ServerDir, ClientDir, Title) then Exit;
+  RunDryThenApply(Title,
+    FieldRepoCommandLine(Exe, 'gen-dataservice', Project, Trim(FieldRepoGenArgs('', ServerDir, ClientDir, Tables, False) + ' ' + ProjectIndexArgs)), '', '--apply');
 end;
 
 { The unit in the active editor (.pas of a form), or ''. }

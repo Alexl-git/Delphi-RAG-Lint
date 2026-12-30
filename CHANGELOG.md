@@ -35,15 +35,17 @@ your version and the new one. What stays stable: "Stability" in README.md.
   `"applied": false`.
 
 ### Index and links
+- **An engine that is done answers no more:** `document --apply --reindex` left the listener of its control pipe open while the
+  program ended, so `status` and `shutdown` could still reach a run whose work was over. It is closed first now.
 - **Form files of Delphi 2007 and older are read in the code page of the project.** With a declared page, `Caption = #207#235#224#242` and the letters
   of a binary form are the letters the author typed: search finds them and reports show them. Only the form files of such a project are read again.
   In a newer project with a declared page, an index of 2.13 gets the page of its binary forms with letters at the next run.
 
 ### RAD Studio
 - Names and texts with letters outside ASCII are read rightly from an unsaved editor.
-- **Field Repository > Generate / Update ORM Source works for a project with server units and no client units.** Cancel at the
-  question for one folder ended the command without a word; now it goes on with the other and says so. It also passes the project
-  index, so units that nothing needs leave the uses clauses.
+- **Field Repository > Generate / Update ORM Source and Generate DataService Units work for a project with server units and no client
+  units.** Cancel at the question for one folder ended the command without a word; now it goes on with the other and says so. Both also
+  pass the project index, so units that nothing needs leave the uses clauses.
 
 ### Forms and components
 - **New: `form-remove-container`** takes a panel or a group box off a form and leaves its controls where they stand on the screen. It is a preview until you give `--apply`, writes the form file and the unit or nothing, and `--undo` takes it back. Whatever could depend on the container is refused, with file and line. See [form-remove-container](docs/wiki/form-remove-container.md).
