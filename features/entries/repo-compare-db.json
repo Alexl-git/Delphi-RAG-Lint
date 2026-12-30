@@ -21,6 +21,27 @@
       "sub": "compare-db",
       "example": "drag-lint repo compare-db --connection \"<first database>\" --other-connection \"<second database>\" --json",
       "usage": "drag-lint repo compare-db --connection \"<first Firebird database>\" --other-connection \"<second Firebird database>\" [--skip <kind>[,...]] [--json]",
+      "flags": [
+        {
+          "name": "--connection",
+          "arg": "\"<first Firebird database>\"",
+          "summary": "the first database; it is only read."
+        },
+        {
+          "name": "--other-connection",
+          "arg": "\"<second Firebird database>\"",
+          "summary": "the second database; it is only read. It must be another one than the first."
+        },
+        {
+          "name": "--skip",
+          "arg": "<kind>[,...]",
+          "summary": "leave these kinds out: tables, columns, domains, keys, indexes, sequences, views, procedures, functions, packages, triggers, exceptions. Quote a list in PowerShell."
+        },
+        {
+          "name": "--json",
+          "summary": "print one JSON object (schema repo-compare-db/1) instead of the text, whatever the result is."
+        }
+      ],
       "helpOrder": 116,
       "help": ["  drag-lint repo compare-db     --connection \"<first Firebird database>\" --other-connection \"<second Firebird database>\" [--skip <kind>[,...]] [--json]   (2.14: the structure of two databases side by side, read-only, no repository needed and no script made: tables, columns with their types, domains, keys, indexes, sequences, views, procedures, functions, packages, triggers, exceptions; a key without a name of its own is compared by its content; of a source text the first line that differs is shown; --skip leaves kinds out. Exit 0 the same, 1 differences, 2 could not compare: a database does not answer, both connections name the same one, neither has a table, or a routine has no source text in the database. --json is one object repo-compare-db/1 for every outcome)"]
     }
