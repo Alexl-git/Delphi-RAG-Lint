@@ -28621,6 +28621,111 @@
       }
     },
     {
+      "id": "form-remove-container",
+      "title": "form-remove-container",
+      "group": "refactoring",
+      "owner": "ENGINE",
+      "status": "experimental",
+      "since": "2.14.0",
+      "summary": "Takes a panel or a group box off a form and leaves its controls where they stand on the screen, with a preview and an undo",
+      "intro": "Use this when a panel or a group box is only a frame that you no longer want. form-remove-container takes the object out of the form file and its field out of the class, and gives the controls inside the numbers they need to stand at the same place on the screen. It does this only when nothing it can see depends on the container. Every other case is refused, and the answer names the file and the line.",
+      "help": {
+        "what": "`drag-lint form-remove-container --project <x.dproj>` lists the panels and group boxes of the forms: which can go, and for every other one the reasons with file and line. With `--form` and `--name` it shows the changes for one of them, and with `--apply` it writes the form file and the unit: both or none, with a backup beside each. `--undo` gives both files their old bytes again.",
+        "when": "Use it when you clean up an old form and a frame around some fields has no purpose any more. A container with `Align`, `Anchors` or events is refused, and so is one that the code uses.",
+        "example": "```text\ndrag-lint form-remove-container --project App.dproj\ndrag-lint form-remove-container --project App.dproj --form uOrder.dfm --name Panel1\ndrag-lint form-remove-container --project App.dproj --form uOrder.dfm --name Panel1 --apply\ndrag-lint form-remove-container --project App.dproj --undo\n```\n\nThe first two commands write nothing. The third one builds the project before and after the change and writes only when it still compiles. The last one takes it back.",
+        "flags": "`--form <x.dfm>` and `--name <Panel>` choose the container. `--apply` writes, `--undo` takes the last run back. `--no-compile-gate` writes without a build. `--json` or `--preview-json` choose another format."
+      },
+      "wikiPage": "form-remove-container",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "form-remove-container",
+          "usage": "drag-lint form-remove-container (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--name <Panel>] [--apply [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] | --undo] [--json | --preview-json]",
+          "flags": [
+            {
+              "name": "--project",
+              "arg": "<x.dproj>",
+              "summary": "the project whose forms are looked at; its index must exist. --apply builds it before and after."
+            },
+            {
+              "name": "--db",
+              "arg": "<file.sqlite>",
+              "summary": "the index itself, instead of --project."
+            },
+            {
+              "name": "--library-db",
+              "arg": "<file.sqlite>",
+              "summary": "the index of the component libraries, or none; without it the one of the settings is used."
+            },
+            {
+              "name": "--form",
+              "arg": "<x.dfm>",
+              "summary": "only this form, by path or by file name."
+            },
+            {
+              "name": "--name",
+              "arg": "<Panel>",
+              "summary": "only this container, by its name."
+            },
+            {
+              "name": "--apply",
+              "summary": "write the change; without it the command is a preview and touches nothing."
+            },
+            {
+              "name": "--undo",
+              "summary": "give the two files of the last --apply their old bytes; refused when one was changed since."
+            },
+            {
+              "name": "--no-compile-gate",
+              "summary": "write without building the project before and after."
+            },
+            {
+              "name": "--platform",
+              "arg": "<p>",
+              "summary": "the platform to build for; without it the one of the project."
+            },
+            {
+              "name": "--rsvars",
+              "arg": "<bat>",
+              "summary": "the rsvars.bat of the Delphi version that builds."
+            },
+            {
+              "name": "--build-timeout",
+              "arg": "<s>",
+              "summary": "stop a build after this many seconds; 0 = no limit."
+            },
+            {
+              "name": "--json",
+              "summary": "print the plan as JSON on stdout instead of the text form, for scripts and agents."
+            },
+            {
+              "name": "--preview-json",
+              "summary": "print the changed lines of both files as a refactor-preview/1 document."
+            }
+          ],
+          "helpOrder": 143,
+          "help": ["  drag-lint form-remove-container (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--name <Panel>] [--apply [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] | --undo] [--json | --preview-json]", "                               takes a panel or a group box off a form: the object leaves the form file, its field leaves the class, and its controls stay where they stand on the screen; a preview unless --apply is given", "                               Without --name every TPanel and TGroupBox is listed, the refused ones with their reasons. --form takes a path or a file name.", "                               Changed: Left and Top of its controls, anchors that held a control to the right or lower edge of it, the font a control took from it, and TabOrder. Its caption and its border go.", "                               Refused with file and line, for example: code uses the container or the place of one of its controls; it has Align, Anchors, an event or another colour than its parent; a form inherits this one; a radio button inside; a control beside it overlaps it.", "                               --apply builds the project before and after and writes the form file and the unit, or nothing; --no-compile-gate writes without a build. A backup stays beside each file. A binary .dfm is refused.", "                               --undo gives both files of the last --apply their old bytes; it refuses when one was changed since.", "                               --json: schema form-remove-container/1. --preview-json: the changed lines, schema refactor-preview/1.", "                               Exit 0 = shown, applied or taken back; 1 = nothing written: no such container, a file is held or changed, or the project does not compile; 2 = usage, no index, or the named container is refused; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I remove a panel but keep its controls?",
+          "command": "drag-lint form-remove-container --project <App.dproj> --form <uOrder.dfm> --name <Panel1>   (a preview; add --apply to write)"
+        },
+        {
+          "ask": "Why can a panel not be removed?",
+          "command": "drag-lint form-remove-container --project <App.dproj>   (every refused container has its reasons)"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-30",
+        "by": "ENGINE",
+        "build": "2.13.0",
+        "surfaceHash": "7ba30d51b13fcff21f6731b64eda668f786531d2e26118754c1e91d34a052a6d"
+      }
+    },
+    {
       "id": "format-method",
       "title": "format-method",
       "group": "refactoring",

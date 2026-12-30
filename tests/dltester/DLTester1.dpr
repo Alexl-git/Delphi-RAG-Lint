@@ -1856,6 +1856,8 @@ uses
   DLT.V313ormui.DeleteComponent in 'areas\v313ormui\DLT.V313ormui.DeleteComponent.pas',
   DLT.V313ormui.FontReplace in 'areas\v313ormui\DLT.V313ormui.FontReplace.pas',
   DLT.Area.V313ormui in 'areas\v313ormui\DLT.Area.V313ormui.pas',
+  DLT.V314ormcont.Container in 'areas\v314ormcont\DLT.V314ormcont.Container.pas',
+  DLT.Area.V314ormcont in 'areas\v314ormcont\DLT.Area.V314ormcont.pas',
   DRagLint.Console.FormatPage in '..\..\src\tools\dl-console\DRagLint.Console.FormatPage.pas',
   DragLint.Plugin.MethodEdit in '..\..\src\delphi-plugin\DragLint.Plugin.MethodEdit.pas',
   DLT.Area.V312applyjson in 'areas\v312applyjson\DLT.Area.V312applyjson.pas',

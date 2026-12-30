@@ -20,6 +20,15 @@ uses
 /// <remarks>The form files are read from disk, not from the index. Forms that the index does not hold are not known.</remarks>
 function AddFormObject(const pStore: ISymbolStore; const pQName: string; var pEdits: TArray<TTextEdit>): string;
 
+/// <summary>Is a component of a form needed by another form file: one that inherits it, holds it in a frame, or names it as `Form1.Panel1`?</summary>
+/// <param name="pStore">The project index: it names the other form files.</param>
+/// <param name="pFormFile">The form file of the component.</param>
+/// <param name="pClass">The class of the form.</param>
+/// <param name="pRoot">The name of the form.</param>
+/// <param name="pName">The component.</param>
+/// <returns>'' or a sentence with the first form file that needs it.</returns>
+function NeededElsewhere(const pStore: ISymbolStore; const pFormFile, pClass, pRoot, pName: string): string;
+
 implementation
 
 uses

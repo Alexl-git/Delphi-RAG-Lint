@@ -96,7 +96,7 @@ there (2.11): that one can be the only copy you have of an earlier state.
 * All names end in `.bak`, so one filter in your version control system, or one search, finds all of them. drag-lint does not delete them.
 
 This holds for every refactoring, `lint --fix`, `document`, `doc-forget`, `uses-fix`, `reconcile-project` and the change of an old settings file.
-Verbs with copies of their own: `lint --fix --apply` and the converter keep `.BCK<n>` while they build, `form-realign` has its own journal
+Verbs with copies of their own: `lint --fix --apply` and the converter keep `.BCK<n>` while they build, `form-realign` and `form-remove-container` have journals of their own
 and `--undo`, and `mcp-config` writes `.bak-<date-time>`.
 ## Limits
 

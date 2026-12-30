@@ -73,12 +73,13 @@ const
     (Words: 'index'; AskFlags: '--rebuild;--recompile;--fresh;--all'; NeedsFlag: '--project'; DbFlag: '--db';
      Why: 'index of the chosen project is the daily command: it refills its own index and can be repeated';
      AskReason: 'this index run rebuilds, covers every project, or writes a database that is not the chosen project''s own'));
-  RULES: array[0..18] of TDLWriteRule = (
+  RULES: array[0..19] of TDLWriteRule = (
     (Words: ''; Flag: '--apply'; Unless: '--dry-run'; Reason: '--apply writes the source files or the data the command names'),
     (Words: ''; Flag: '--in-place'; Unless: '--dry-run'; Reason: '--in-place overwrites the real files'),
     (Words: 'format'; Flag: ''; Unless: '--dry-run;--diff'; Reason: 'format rewrites the file in place'),
     (Words: 'form-realign'; Flag: '--undo'; Unless: ''; Reason: 'form-realign --undo writes the old bytes of the form files'),
     (Words: 'form-colours'; Flag: '--undo'; Unless: ''; Reason: 'form-colours --undo writes the old bytes of the forms and units'),
+    (Words: 'form-remove-container'; Flag: '--undo'; Unless: ''; Reason: 'form-remove-container --undo writes the old bytes of the form and its unit'),
     (Words: 'undo-change'; Flag: ''; Unless: ''; Reason: 'undo-change writes the old bytes of the files of the last change'),
     (Words: 'init'; Flag: ''; Unless: '--dry-run'; Reason: 'init writes the project configuration'),
     (Words: 'purge-locals'; Flag: ''; Unless: ''; Reason: 'purge-locals drops rows from the index database'),
