@@ -46,6 +46,17 @@ your version and the new one. What stays stable: "Stability" in README.md.
   of a binary form are the letters the author typed: search finds them and reports show them. Only the form files of such a project are read again.
   In a newer project with a declared page, an index of 2.13 gets the page of its binary forms with letters at the next run.
 
+### Field Repository: generated units
+- **List and Delete in the data services:** `repo gen-dataservice --list-delete` writes server units with `List('WHERE CITY = :CITY ORDER BY NAME',
+  ['Bristol'], Rows)` and `Delete(Row)`. A failure is told from an empty list. They stand in one more unit, `uMicServerListService`; your base units
+  stay as they are. The client units do not have them yet.
+- **A client compiles no FireDAC for the row classes.** In a new project `IThreadStorage` stands in `uMicThreadStorage`, a unit of the server folder.
+  A project whose `IuMicObject` declares it keeps it there, and new units are written to match. The wiki page says how to move it.
+- **`repo gen-dataservice` needs no client folder:** without `--client-dir` it writes the server units and their registration only, and says so.
+- **The generators write units with a path of up to 259 characters.** From 219 on a run ended with "the path was not found". A longer path is refused
+  with its length, before any unit is written.
+- **`refresh-schema` keeps `TBytes` set by hand** for a `CHAR` or `VARCHAR` column, for example one with `CHARACTER SET OCTETS`. It wrote `string` again.
+- `uMicServerDataService` compiles without hint H2443 (`Data.DB` was missing in its uses clause).
 ### RAD Studio
 - Names and texts with letters outside ASCII are read rightly from an unsaved editor.
 - **Field Repository > Generate / Update ORM Source and Generate DataService Units work for a project with server units and no client
