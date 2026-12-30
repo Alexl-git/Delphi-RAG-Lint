@@ -434,6 +434,9 @@ begin
   Assert.AreEqual('TEXT', Missing('Text := ''A'';', 'begin // Text := ''A'';' + sLineBreak + 'end;'), 'a comment is no code');
   Assert.AreEqual('', Missing('qrySIZE.Value := 1;', 'begin Fill; end;', 'procedure TF.Fill;' + sLineBreak + 'begin qrySIZE.Value := 1; end;'), 'another routine');
   Assert.AreEqual('', Missing('Check(Sender);', 'begin end;'), 'nothing is assigned');
+  { a name with a letter that is not ASCII is one name }
+  Assert.AreEqual('GR'#$00D6'N', Missing('GR'#$00D6'N := 1;', 'begin N := 1; end;'));
+  Assert.AreEqual('', Missing('GR'#$00D6'N := 1;', 'begin GR'#$00D6'N := 1; end;'));
 end;
 
 { Table A has the columns X and Y, table B has X and Z. One query as 'A.X=B.X;A.Y;?': its joins, its searches ('|' within an OR), '?' when it is

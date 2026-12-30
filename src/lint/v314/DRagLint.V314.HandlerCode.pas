@@ -28,6 +28,7 @@ uses
   , System.StrUtils
   , System.Generics.Collections
   , System.RegularExpressions
+  , DRagLint.Core.NameRegEx
   ;
 
 const

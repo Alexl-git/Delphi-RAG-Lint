@@ -28,6 +28,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
+  , DRagLint.Core.NameRegEx
   , FireDAC.Comp.Client
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.FieldRepo.OrmReadBack
