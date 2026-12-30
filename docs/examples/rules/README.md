@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 882. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 884. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -935,6 +935,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-input-no-label`](dfm-input-no-label.md) - An edit, combo box or similar input has no label beside or above it and no TextHint; lint-all only
 * [`dfm-label-overlap`](dfm-label-overlap.md) - The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only
 * [`dfm-mixed-fonts`](dfm-mixed-fonts.md) - The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
+* [`dfm-old-bevel`](dfm-old-bevel.md) - A control has the raised or lowered 3D border of old Windows: a bevel, or a panel with BevelOuter, also when the form does not say so because it is the default of the class; lint-all only
 * [`dfm-radio-count`](dfm-radio-count.md) - A single radio button, or more than seven in one group; lint-all only
 * [`dfm-radio-none-selected`](dfm-radio-none-selected.md) - A radio group opens without a selected option, and no code selects one; lint-all only
 * [`dfm-resize-leaves-empty`](dfm-resize-leaves-empty.md) - The window can be made larger, but its grid, list or memo keeps its size; lint-all only
@@ -950,6 +951,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-text-cut`](dfm-text-cut.md) - The text of a label or static text is wider or higher than the control, or an edit or data field is lower than a line of its font, so the user sees a part of it; lint-all only
 * [`dfm-text-low-contrast`](dfm-text-low-contrast.md) - The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
 * [`dfm-window-too-big`](dfm-window-too-big.md) - A window of fixed size does not fit on a screen of 1366 x 768; lint-all only
+* [`font-not-allowed`](font-not-allowed.md) - A form or code sets a font that is not in the list "allowed\_fonts" of drag-lint-lint.json; without this list the rule reports nothing
 * [`font-not-made-for-size`](font-not-made-for-size.md) - A font made for headings at the size of a text, one made for small texts in a large size, or a light font so small that its strokes turn grey; lint-all only
 * [`font-not-on-this-pc`](font-not-on-this-pc.md) - A form names a font that is not on this PC, so Windows draws another one and the developer does not see the real form: one finding per font; the result depends on the PC, so leave it off on a build server; lint-all only
 * [`font-size-not-in-font`](font-size-not-in-font.md) - A form uses a bitmap font (MS Sans Serif, Small Fonts, Courier) in a size the font does not have: Windows takes another size or enlarges the letters; lint-all only

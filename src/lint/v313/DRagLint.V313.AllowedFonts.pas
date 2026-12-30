@@ -38,6 +38,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
+  System.Math,
   DRagLint.Report.Fonts,
   DRagLint.Report.FormSource,
   DRagLint.V280.FontRules,
@@ -75,7 +76,7 @@ function IsChoice(const pPlace: TFontPlace; const pForm: TFormSource): Boolean;
 const
   DIALOG = 'FontDialog';
 begin
-  Result:= (pPlace.ObjectNo >= 0) and (pPlace.ObjectNo <= High(pForm.Objects)) and EndsText(DIALOG, pForm.Objects[pPlace.ObjectNo].ClassName);
+  Result:= InRange(pPlace.ObjectNo, 0, High(pForm.Objects)) and EndsText(DIALOG, pForm.Objects[pPlace.ObjectNo].ClassName);
 end;
 
 function FindingAt(const pPlace: TFontPlace; const pMessage: string): TLintFinding;

@@ -191,9 +191,10 @@ begin
     Exit;
   Result:= '';
   var Parts:= pRoutines.Split(['/']);
+  var Wanted:= TRegEx.Create(pPattern);
   for var Body in TRegEx.Matches(CodeOf(pFile), Format(BODY, [Parts[0], pClass, Parts[1]])) do
   begin
-    var Found:= TRegEx.Match(Body.Groups[1].Value, pPattern);
+    var Found:= Wanted.Match(Body.Groups[1].Value);
     if Found.Success then
     begin
       Result:= Found.Groups[1].Value.Trim;
@@ -362,8 +363,8 @@ begin
   var Source: TFormSource;
   try
     Source:= TFormSource.Read(pForm);
-  except
-    on E: Exception do  // dl:ok broad-exception-handler -- REVIEWED 2026-12-29 ORMRULES314: a form nobody can read is named by the index run; the others are still checked
+  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-29 ORMRULES314: a form nobody can read is named by the index run; the others are still checked
+    on E: Exception do
       Exit;
   end;
   var Objects: TArray<TFormObject>;

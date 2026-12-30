@@ -3217,6 +3217,79 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-old-bevel
+
+A control has the raised or lowered 3D border of old Windows: a bevel, or a panel with BevelOuter, also when the form does not say so because it is the default of the class; lint-all only
+
+Nobody chose this border. A new panel is raised by default, the form does not say so, and the form looks like Windows 95 beside the flat controls of today.  Off by default: a border is a matter of taste. In six sets of real source 35 findings were read; all of them have the border, and for 33 a flat look would be better. The two others mark a sample of a colour or font on purpose.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Controls, Vcl.ExtCtrls, Vcl.Forms;
+
+type
+  TOrdersForm = class(TForm)
+    ButtonPanel: TPanel;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrdersForm: TOrdersForm
+  Caption = 'Orders'
+  object ButtonPanel: TPanel
+    Align = alBottom
+    Height = 41
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Controls, Vcl.ExtCtrls, Vcl.Forms;
+
+type
+  TOrdersForm = class(TForm)
+    ButtonPanel: TPanel;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrdersForm: TOrdersForm
+  Caption = 'Orders'
+  object ButtonPanel: TPanel
+    Align = alBottom
+    BevelOuter = bvNone
+    Height = 41
+  end
+end
+```
+
 ## dfm-radio-count
 
 A single radio button, or more than seven in one group; lint-all only
@@ -4085,6 +4158,46 @@ object ReportForm: TReportForm
   Font.Name = 'Tahoma'
   PixelsPerInch = 96
   Position = poScreenCenter
+end
+```
+
+## font-not-allowed
+
+A form or code sets a font that is not in the list "allowed\_fonts" of drag-lint-lint.json; without this list the rule reports nothing
+
+The program was moved to one font. This form came over from the old version later and still has the old one, so it looks like part of another program.  The list is the setting `allowed_fonts` in drag-lint-lint.json: a name or a list of names, a `*` at the end is any rest. Without the list the rule reports nothing.  Off by default: only you know the list. With a usual list for each of six sets of real source, 34 findings were read and 31 were right. The others were a font of signs, which belongs on the list, and a font the user can choose. Checked with this lint configuration: `{"allowed_fonts": ["Inter Variable Text"]}`.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Font.Height = -12
+  Font.Name = 'Inter Variable Text'
+  object TotalLabel: TLabel
+    Caption = 'Total'
+    Font.Height = -16
+    Font.Name = 'Tahoma'
+    ParentFont = False
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Font.Height = -12
+  Font.Name = 'Inter Variable Text'
+  object TotalLabel: TLabel
+    Caption = 'Total'
+    Font.Height = -16
+    Font.Name = 'Inter Variable Text'
+    ParentFont = False
+  end
 end
 ```
 

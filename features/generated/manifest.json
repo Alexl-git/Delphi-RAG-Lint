@@ -19559,6 +19559,51 @@
       }
     },
     {
+      "id": "v313-old-forms",
+      "title": "Old 3D borders and fonts outside your list (OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.13.0",
+      "summary": "Two OFF rules for old forms: controls with the raised or lowered border of old Windows, also when it is only the default of the class, and fonts that are not in your list",
+      "intro": "Read this when you give old forms a new look: which panels still have a 3D border although the form file does not say so, and which controls do not use the font of the project.",
+      "help": {
+        "what": "dfm-old-bevel reports TBevel and similar controls, and panels whose BevelOuter or BevelInner is raised or lowered. A panel without a BevelOuter line is raised too: the rule reads the default from the class. font-not-allowed reports every font in forms and code that is not in the setting allowed_fonts, once at the place that sets it. Both are OFF by default and have no automatic fix.",
+        "when": "Use them when you modernise old forms, and keep them on for forms that come over later.",
+        "example": "```text\ndrag-lint lint-all --db App.sqlite --enable dfm-old-bevel,font-not-allowed\n```",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. Setting in drag-lint-lint.json: \"allowed_fonts\" (a name or a list of names, a * at the end is any rest); without it font-not-allowed reports nothing. dfm-old-bevel needs lint-all and the index of the platform library."
+      },
+      "wikiPage": "old-forms",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable dfm-old-bevel,font-not-allowed"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint MainForm.pas --rule font-not-allowed"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which panels still have the old 3D border?",
+          "command": "drag-lint lint-all --db <db> --rule dfm-old-bevel"
+        },
+        {
+          "ask": "Which controls do not use the font of our project?",
+          "command": "drag-lint lint-all --db <db> --rule font-not-allowed"
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-29",
+        "by": "ENGINE"
+      }
+    },
+    {
       "id": "opaque-to-analysis",
       "title": "Opaque to analysis (lint rule)",
       "group": "linting",
@@ -52118,6 +52163,26 @@
         "wikiAnchor": "dfm-mixed-fonts"
       },
       {
+        "id": "rule.dfm-old-bevel",
+        "title": "dfm-old-bevel",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A control has the raised or lowered 3D border of old Windows: a bevel, or a panel with BevelOuter, also when the form does not say so because... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-old-bevel"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-old-bevel"
+      },
+      {
         "id": "rule.dfm-password-edit-unmasked",
         "title": "dfm-password-edit-unmasked",
         "group": "linting",
@@ -54936,6 +55001,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "font-needs-windows-11"
+      },
+      {
+        "id": "rule.font-not-allowed",
+        "title": "font-not-allowed",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form or code sets a font that is not in the list \"allowed_fonts\" of drag-lint-lint.json; without this list the rule reports nothing (visual, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule font-not-allowed"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "font-not-allowed"
       },
       {
         "id": "rule.font-not-from-windows",
