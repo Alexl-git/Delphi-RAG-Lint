@@ -130,6 +130,12 @@ const
   /// fact of the source (value '8'); absent or '' = the facts were never captured completely, so a NULL schema-8 column
   /// means "not captured yet". The regeneration plan (RG-PLAN) refuses a repository without it.</summary>
   REPO_META_SCHEMA_FACTS_VERSION = 'schema_facts_version';
+  /// <summary>DL_META key a schema seed writes when it fills a repository without any field row (2.13.1): new rows are VISIBLE
+  /// True there, so a stored False was set by a form or a person. Without it (an older repository) False may only be the value of
+  /// a new row.</summary>
+  REPO_META_VISIBLE_STATED = 'visible_stated';
+  /// <summary>The value of REPO_META_VISIBLE_STATED.</summary>
+  REPO_META_ON = '1';
   /// <summary>Column facts of schema 8 appended to DL_FIELDS_INFO (Firebird source in brackets): position in the table
   /// [RDB$FIELD_POSITION, 0-based], column-level DEFAULT text [RF.RDB$DEFAULT_SOURCE], COMPUTED BY text, identity type
   /// [RDB$IDENTITY_TYPE: NULL none, 0 ALWAYS, 1 BY DEFAULT], identity start and increment, precision of an inline

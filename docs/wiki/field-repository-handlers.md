@@ -33,7 +33,7 @@ begin
 end;
 ```
 
-* A new region goes to the end of the handler. An existing one is replaced where it stands.
+* A new region goes to the end of the handler. An existing one is replaced where it stands. An `OnCalcFields` region goes before the hand code that reads its fields and is moved when it stands wrong, see "The place of the region" in [[field-repository-calc-gen]].
 * The hash is taken over the lines between the markers (line ends do not count). **A region whose content does not match
   its hash was edited by hand: it is reported and never overwritten**, even when the repository now says the same. Move
   your edit outside the region, or delete the whole region with its markers, and run again. **Deleting only the markers

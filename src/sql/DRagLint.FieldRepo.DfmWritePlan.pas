@@ -296,7 +296,7 @@ function ApplyDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>)
 /// <param name="pSubType">FIELD_SUBTYPE.</param>
 /// <param name="pScale">FIELD_SCALE (zero or negative).</param>
 /// <param name="pAsType">FIELD_AS_TYPE, used when there is no FIELD_TYPE.</param>
-/// <param name="pVarType">VAR_TYPE, tells a memo from a string.</param>
+/// <param name="pVarType">VAR_TYPE, tells a memo from a string and a currency field from a float field.</param>
 /// <returns>A class name, '' = unknown.</returns>
 /// <remarks>
 /// String classes are the narrow ones; the planner widens them to match the dataset.
@@ -478,6 +478,7 @@ type
     EditFormat: string;
     DisplayWidth: Integer;
     HasVisible: Boolean;
+    IsVisibleSure: Boolean; // False is no new-row value: REPO_META_VISIBLE_STATED
     Visible: Boolean;
     Alignment: Integer; // -1 = none
     SourceKey: string;
@@ -598,6 +599,7 @@ type
     function StoredTargets(const pTargets: TArray<TLookupTarget>; const pRow: TRepoField): TArray<TLookupTarget>;
     procedure ApplyFieldProps(pField: TField; const pRow: TRepoField; const pComponent: string);
     function InsertBlockReason(const pRow: TRepoField; const pClass: string): string;
+    function InputBlockReason(const pRow: TRepoField; const pReaders: TArray<string>): string;
     function ClassOfRow(const pRow: TRepoField): string;
     function SizeOfRow(const pRow: TRepoField): Integer;
     function NewComponentName(const pField: string): string;
@@ -682,6 +684,8 @@ begin
     Exit(ClassOfColumn(pFieldType, pSubType, pScale));
   if SameText(pAsType, 'AsString') then
     Exit(if SameText(pVarType, 'TStringList') then CLASS_MEMO else CLASS_STRING);
+  if SameText(pAsType, 'AsFloat') and SameText(pVarType, 'Currency') then
+    Exit('TCurrencyField'); // 2.13.1: a currency kept as a floating-point number; TBCDField is AsCurrency
   Result := '';
   for var i := 0 to High(ACCESSOR_CLASSES) do
     if SameText(ACCESSOR_CLASSES[i][0], pAsType) then
@@ -924,7 +928,7 @@ begin
   inherited;
 end;
 
-{ A column row nobody edited: the DB -> repository read writes VISIBLE False into every new row, which says nothing. }
+{ A column row nobody edited: its VISIBLE is the value of a new row (False before 2.13.1), which says nothing. }
 function IsNewRow(const pRow: TRepoField): Boolean;
 begin
   Result := (pRow.Kind = frkData) and (pRow.DisplayLabel + pRow.DisplayFormat + pRow.EditFormat = '')
@@ -939,7 +943,8 @@ begin
   Result := if VField = nil then '' else VField.AsString;
 end;
 
-function ReadRow(pQuery: TFDQuery): TRepoField;
+{ pIsVisibleSure: new rows are True, so False was set, and True says something only in a row that somebody edited. }
+function ReadRow(pQuery: TFDQuery; pIsVisibleSure: Boolean): TRepoField;
 begin
   Result := Default(TRepoField);
   Result.TableName := pQuery.FieldByName('TABLE_NAME').AsString;
@@ -960,7 +965,9 @@ begin
   Result.DisplayWidth := pQuery.FieldByName('DISPLAY_WIDTH').AsInteger;
   Result.Visible := pQuery.FieldByName('VISIBLE').AsBoolean;
   Result.Alignment := if pQuery.FieldByName('ALIGNMENT').IsNull then -1 else pQuery.FieldByName('ALIGNMENT').AsInteger;
-  Result.HasVisible := (not pQuery.FieldByName('VISIBLE').IsNull) and (Result.Visible or not IsNewRow(Result));
+  Result.IsVisibleSure := pIsVisibleSure;
+  Result.HasVisible := if pIsVisibleSure then (not Result.Visible) or not IsNewRow(Result)
+    else (not pQuery.FieldByName('VISIBLE').IsNull) and (Result.Visible or not IsNewRow(Result));
   Result.SourceKey := pQuery.FieldByName('SOURCEKEY').AsString;
   Result.DerivedKind := FieldTextOrEmpty(pQuery, 'DERIVED_KIND');
   Result.DestTable := pQuery.FieldByName('DESTTABLE').AsString;
@@ -983,14 +990,16 @@ procedure TDfmWritePlanner.LoadRows;
 var
   VQuery: TFDQuery;
   VRow: TRepoField;
+  VIsVisibleSure: Boolean;
 begin
+  VIsVisibleSure := GetRepoMeta(FRepo, REPO_META_VISIBLE_STATED) = REPO_META_ON;
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := FRepo;
     VQuery.Open(SQL_ROWS);
     while not VQuery.Eof do
     begin
-      VRow := ReadRow(VQuery);
+      VRow := ReadRow(VQuery, VIsVisibleSure);
       FRows.AddOrSetValue(KeyOf(VRow.TableName, VRow.FieldName), VRow);
       FOrder.Add(VRow);
       VQuery.Next;
@@ -1276,7 +1285,8 @@ begin
     PlanValue(pField, PROP_SIZE, IntToStr(VSize), IntToStr(VLength), False);
 end;
 
-{ Hiding a field is never checked: False is also the repository's new-row value. }
+{ Hiding a field that is there is never checked: False is also the new-row value of an older repository. Showing one is not
+  checked where True is the new-row value. }
 procedure TDfmWritePlanner.PlanVisible(const pField: TDfmrField; const pRow: TRepoField);
 var
   VFirst, VI: Integer;
@@ -1287,7 +1297,7 @@ begin
   VFirst := FChanges.Count;
   PlanValue(pField, PROP_VISIBLE, if pField.Kind = frkAggregate then 'False' else 'True', BoolToStr(pRow.Visible, True), True);
   for VI := VFirst to FChanges.Count - 1 do
-    FChanges.List[VI].Checked := FChanges.List[VI].Checked and pRow.Visible;
+    FChanges.List[VI].Checked := FChanges.List[VI].Checked and pRow.Visible and not pRow.IsVisibleSure;
 end;
 
 { A changed kind is never checked: the form's code may assign the field. }
@@ -1924,6 +1934,36 @@ begin
     Result := 'the interface section of the unit does not use Data.DB';
 end;
 
+{ Why a calculated field cannot be calculated here: a field it reads is not in the dataset and cannot come into it, directly
+  or because of a field that one reads. pReaders = the fields whose inputs are being followed. }
+function TDfmWritePlanner.InputBlockReason(const pRow: TRepoField; const pReaders: TArray<string>): string;
+var
+  VInput: string;
+  VField: TFrhField;
+  VInputRow: TRepoField;
+  VIsThere: Boolean;
+begin
+  Result := '';
+  if not (pRow.Kind in [frkCalc, frkInternalCalc]) then
+    Exit;
+  for VInput in CalcDependencies(pRow.Body, pRow.FieldName) do
+  begin
+    VIsThere := MatchText(VInput, pReaders);
+    for VField in HandlerFields do
+      VIsThere := VIsThere or SameText(VField.Column, VInput);
+    if VIsThere or not FRows.TryGetValue(KeyOf(pRow.TableName, VInput), VInputRow) then
+      Continue;
+    Result := InsertBlockReason(VInputRow, ClassOfRow(VInputRow));
+    if Result = '' then
+      Result := InputBlockReason(VInputRow, pReaders + [pRow.FieldName]);
+    if Result <> '' then
+    begin
+      Result := Format('it reads %s, which is blocked: %s', [VInput, Result]);
+      Exit;
+    end;
+  end;
+end;
+
 procedure SetTextProp(pField: TField; const pName, pValue: string);
 begin
   if (pValue <> '') and IsPublishedProp(pField, pName) then
@@ -1947,8 +1987,8 @@ begin
   SetTextProp(pField, PROP_EDIT_FORMAT, pRow.EditFormat);
   if pRow.DisplayWidth > 0 then
     pField.DisplayWidth := pRow.DisplayWidth;
-  { a column's False may be the new-row value: it stays a change of its own, unchecked }
-  if pRow.HasVisible and (pRow.Visible or (pRow.Kind <> frkData)) then
+  { a column's False may be the new-row value of an older repository: there it stays a change of its own, unchecked }
+  if pRow.HasVisible and (pRow.Visible or pRow.IsVisibleSure or (pRow.Kind <> frkData)) then
     pField.Visible := pRow.Visible;
   if InRange(pRow.Alignment, 0, MAX_ALIGNMENT) then
     pField.Alignment := TAlignment(pRow.Alignment);
@@ -1989,6 +2029,8 @@ var
 begin
   VClass := ClassOfRow(pRow);
   VReason := InsertBlockReason(pRow, VClass);
+  if VReason = '' then
+    VReason := InputBlockReason(pRow, [pRow.FieldName]);
   VItem := NewItem(dwaInsert, NewComponentName(pRow.FieldName), VClass);
   if FindClassByName(VClass) <> nil then
   begin
@@ -2157,6 +2199,12 @@ begin
   VItem.MethodParams := DatasetEventParams(pRow.Event);
   if not NewHandlerRegion(pFields, FDataset.Name, pRow.Event, pRow.Code, sLineBreak, VItem.MethodBody, VReason) then
     VItem.MethodBody := '';
+  if VItem.MethodBody <> '' then
+  begin
+    VReason := WholeCalcProblem(pFields, FDataset.Name, pRow.Event, pRow.Code); // 2.13.1: two fields that need each other
+    if VReason <> '' then
+      VItem.MethodBody := '';
+  end;
   VIndex := AddItem(VItem, fcoInsert, '', VItem.Literal);
   FChanges.List[VIndex].Checked := False;
   Block(VIndex, BdeBlockReason);

@@ -251,6 +251,14 @@ begin
   Result:= string.Join(#10, Keep);
 end;
 
+// Every change of the plan that is not blocked: --apply alone leaves out the columns of fields the dataset does not have (2.13.1).
+function WrAll(const pDfm, pView: string): TDLProcResult;
+begin
+  var Sel: string:= TPath.Combine(GWork, 'all.txt');
+  TT4e3.WriteUtf8(Sel, '# plan ' + PlanOf(Wr(['--dfm', pDfm, '--to', pView]).StdOut) + #13#10'all'#13#10);
+  Result:= Wr(['--dfm', pDfm, '--to', pView, '--select', Sel]);
+end;
+
 procedure PartTwoA(pSeq: TT4e3Seq; const pCli: string);  // dl:ok cyclomatic-complexity@bbba -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   var Dfm: string:= TPath.Combine(pCli, 'uGridWrite.dfm');
@@ -285,7 +293,7 @@ begin
   pSeq.Add((R.ExitCode = 2) and TT4e3.Rx(R.StdOut, 'has no line') and (Hashes(Dfm, Pas) = H0), R.StdOut);
   R:= Wr(['--dfm', Dfm, '--to', 'tvOrders', '--apply', '--dry-run']);
   pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, 'dry run: nothing written') and (Hashes(Dfm, Pas) = H0), R.StdOut);
-  R:= Wr(['--dfm', Dfm, '--to', 'tvOrders', '--apply']);
+  R:= WrAll(Dfm, 'tvOrders');
   pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, 'applied 7, written 2') and (Length(TDirectory.GetFiles(pCli, '*.before-write-dfm-*')) = 2), R.StdOut);
   Sel:= TPath.Combine(GWork, 'grid1.txt');
   R:= Wr(['--dfm', Dfm, '--to', 'DBGrid1']);
@@ -298,7 +306,7 @@ begin
   finally
     J.Free;
   end;
-  R:= Wr(['--dfm', Dfm, '--to', 'DBGrid2', '--apply']);
+  R:= WrAll(Dfm, 'DBGrid2');
   pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, 'applied 6, written 1') and TT4e3.Rx(R.StdOut, 'DBGrid2 had no persistent columns'), R.StdOut);
   R:= Wr(['--dfm', Dfm, '--to', 'tvOrders']);
   pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, '0 changes, 0 blocked')
@@ -342,9 +350,9 @@ begin
   pSeq.Add((R.ExitCode = 1) and TT4e3.Rx(R.StdOut, 'repo migrate --apply') and (TT4e3.HashOf(VDfm) = VH0), R.StdOut);
   R:= Wg(Repo6, ['--dfm', TPath.Combine(pCli, 'uGridWrite.dfm'), '--to', 'DBGrid2', '--table', 'ORDERS']);
   pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, 'write-grid ORDERS -> DBGrid2'), R.StdOut);
-  R:= Wr(['--dfm', VDfm, '--to', 'bvOrders', '--apply']);
+  R:= WrAll(VDfm, 'bvOrders');
   pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, 'applied \d+, written 2'), R.StdOut);
-  R:= Wr(['--dfm', VDfm, '--to', 'lvOrders', '--apply']);
+  R:= WrAll(VDfm, 'lvOrders');
   pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, 'applied \d+, written 2'), R.StdOut);
   R:= Wr(['--dfm', VDfm, '--to', 'bvOrders']);
   pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, '0 changes, 0 blocked'), R.StdOut);
@@ -409,7 +417,7 @@ begin
   pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, 'applied 1, written 1') and TT4e3.Rx(PText, 'Caption = ''Qty''') and not TT4e3.Rx(PText, 'Quantity'), R.StdOut);
   var P9: string:= NewForm('props9');
   R:= Wr(['--dfm', TPath.Combine(P9, 'uGridWrite.dfm'), '--to', 'tvOrders', '--columns', 'tvOrdersQTY', '--apply']);
-  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, 'applied 7, written 2')
+  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, 'applied 6, written 2')
     and TT4e3.Rx(TFile.ReadAllText(TPath.Combine(P9, 'uGridWrite.dfm'), TEncoding.UTF8), 'Caption = ''Quantity'''), R.StdOut);
 end;
 
@@ -469,7 +477,7 @@ begin
     and TT4e3.Rx(Va, '(?m)^  shown\|bvOrdersNOTE\|hasband=TRUE\|visible=TRUE\|visibleindex=\d+\r?$'), Va);
   var V61: string:= NewViews('vload61');
   var D61: string:= TPath.Combine(V61, 'uGridPlace.dfm');
-  var O61: TDLProcResult:= Wr(['--dfm', D61, '--to', 'bvOrders', '--apply']);
+  var O61: TDLProcResult:= WrAll(D61, 'bvOrders');
   var T61: string:= TFile.ReadAllText(D61, TEncoding.UTF8);
   T61:= ReplaceGroup1(T61, '(?s)(object bvOrdersNOTE: TcxGridDBBandedColumn\r\n(?:(?!\s+end\r\n).)*?)\s+Position\.BandIndex = 0\r\n\s+Position\.ColIndex = \d+\r\n', #13#10);
   TFile.WriteAllText(D61, T61, TEncoding.ASCII);

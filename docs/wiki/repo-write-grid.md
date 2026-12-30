@@ -17,6 +17,10 @@ repository's `DL_GRID_COLUMNS` rows of that view name.
 calculated field (2), a lookup field (3), an internal-calculated field (4, 1.65), an aggregate field (5, 1.65) or an
 unbound entry (10: a column with no data field, `graphic` or `text`, see `UNBOUND_KIND`).
 
+**Fields the dataset does not have (2.13.1).** When the dataset has persistent fields, a column of a field that is not among
+them is offered `(unchecked)` with a note: plain `--apply` gives the grid only columns of fields the dataset has. Take such a
+column with `--select`, after the field is there (`repo write-dfm --names`).
+
 **Add only.** A column the grid already has is never touched and nothing is deleted (the generated code region of an
 unbound entry's handler is the one exception, see below). A cxGrid
 column stands for a row when its `DataBinding.FieldName` is the field, or its name is the `COLUMN_NAME` the

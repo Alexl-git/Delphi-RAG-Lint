@@ -25,12 +25,12 @@ change that is not blocked, removed fields included. Plain `--apply` needs no pl
 | Change | From | Default |
 |---|---|---|
 | DisplayLabel, DisplayFormat, EditFormat, DisplayWidth, Alignment | the column of that name; a value the repository does not hold changes nothing | checked |
-| Visible | `VISIBLE`; hiding a field is unchecked; the False of a row nobody edited is ignored | see left |
+| Visible | `VISIBLE`; hiding a field is unchecked. In a repository made with 2.13.1 or later a hidden field is one that a form or a person hid, and showing a field the form hides is offered unchecked, for a row that has other display values; in an older one the False of a row nobody edited is ignored | see left |
 | Size of a string column | `CHAR_LENGTH` (not for BDE datasets under `fieldrepo.bde` readonly / none) | checked |
 | KeyFields, LookupDataSet, LookupKeyFields, LookupResultField | `SOURCEKEY`, `DESTTABLE`, `DESTKEY` (empty = the primary key), `DESTVALUE`, as the names the datasets use; BLOCKED while the table of the current lookup dataset is not known | checked |
 | Expression of an aggregate field | `CALC_BODY` | checked |
 | FieldKind | `FIELD_KIND`; data, calc and internal-calc only | unchecked |
-| a new persistent field (`--names`) | class from the Firebird type, or from `FIELD_AS_TYPE` for a field that is no column | checked; unchecked for the first persistent field of a dataset |
+| a new persistent field (`--names`) | class from the Firebird type, or from `FIELD_AS_TYPE` and `VAR_TYPE` for a field that is no column (a calculated `TCurrencyField` comes back as one, 2.13.1) | checked; unchecked for the first persistent field of a dataset |
 | a removed persistent field (`--names`) | not in the selection | unchecked |
 | a removed grid / layout item | bound to a removed field (see below) | unchecked; the field's removal needs it |
 | a new `OnCalcFields` handler (2.9) | `CALC_BODY` of the calculated fields, when the dataset assigns none | unchecked |
@@ -91,7 +91,7 @@ check-box or button column are not in the repository and are not written.
 overridden in an inherited form, datasets whose table the DFM does not state.
 
 **BLOCKED**, with the reason: a property the field class does not have; a class, length or lookup dataset the repository or
-the form does not settle; a column the SELECT does not return; a new field in an inherited
+the form does not settle; a column the SELECT does not return; a new calculated field that reads a blocked field (2.13.1); a new field in an inherited
 dataset; on a BDE dataset (TTable, TQuery, TStoredProc, TBDE*) under the project setting `fieldrepo.bde` = `readonly` / `none` (see [[project-settings]]; default `full` = as any dataset; the plan names the policy and the folder it came from, text and `--json` `bde`; a descendant of a BDE class in the project index counts, 1.55) every field insert, field deletion, new event handler and grid / layout item removal and every new grid column (`BDE dataset: read only (project policy)` / `BDE not allowed in this project`); a unit that is missing, does not declare the form class or does not use Data.DB; a removed field that the
 form or its unit still needs. "Needs" is wide: the component, or the field name as a word of any string of the DFM
 (`DataField`, `DataBinding.FieldName`, `KeyFields`, `LookupResultField`, `MasterFields`, `IndexFieldNames`, an
