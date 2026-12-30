@@ -711,7 +711,8 @@ begin
       begin
         var Known:= False;
         for var Span in FSpanOf do
-          Known:= Known or SameText(Span.Path, Found.Path) and InRange(Found.Start, Span.Start, Span.Start + Span.Count - 1);
+          if SameText(Span.Path, Found.Path) and InRange(Found.Start, Span.Start, Span.Start + Span.Count - 1) then { no 'Known or .. and ..': the optimiser of dcc32 breaks it }
+            Known:= True;
         if not Known then
           AddOpen(Found.Path, Found.Line, PascalLiteral(Font), WHY_TEXT);
       end;
