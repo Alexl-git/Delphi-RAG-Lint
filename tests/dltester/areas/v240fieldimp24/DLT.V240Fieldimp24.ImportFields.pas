@@ -54,7 +54,7 @@ type
     /// <summary>H9 an unsupported column BLOCKS its table only; a --table run plans nothing for the tables it did not
     /// name.</summary>
     [Test] procedure H9UnsupportedBlocked;
-    /// <summary>H10 refresh-schema --ddl: change set and rows identical to the 2.3 engine.</summary>
+    /// <summary>H10 refresh-schema --ddl: change set and rows identical to the 2.3 engine, but for VISIBLE of a new row: True, there False.</summary>
     [Test] procedure H10DdlRegression;
     /// <summary>H11 a password of the connection reaches no output line and no DL_META value.</summary>
     [Test] procedure H11NoCredential;
@@ -190,7 +190,8 @@ begin
 end;
 
 { every row of the schema tables a --ddl run writes, as text (DL_META left out: it carries time stamps) }
-function SchemaDump(const pFile: string): string;
+{ The rows of a repository. VISIBLE of a new field row is True since 2.13.1 and was False before: a row that has pNewVisible reads 'new row' there. }
+function SchemaDump(const pFile, pNewVisible: string): string;
 const
   TABLES: array[0..3] of string = ('DL_FIELDS_INFO', 'DL_CONSTRAINTS', 'DL_GENERATORS', 'DL_DATASETS_INFO');
 var
@@ -210,7 +211,9 @@ begin
       begin
         VLine := VTable;
         for var i := 0 to VQuery.FieldCount - 1 do
-          if not SameText(VQuery.Fields[i].FieldName, 'DESCRIPTION') then
+          if SameText(VQuery.Fields[i].FieldName, 'VISIBLE') and SameText(VQuery.Fields[i].AsString, pNewVisible) then
+            VLine := VLine + '|new row'
+          else if not SameText(VQuery.Fields[i].FieldName, 'DESCRIPTION') then
             VLine := VLine + '|' + VQuery.Fields[i].AsString;
         Result := Result + VLine + sLineBreak;
         VQuery.Next;
@@ -489,9 +492,10 @@ begin
     VJsonOld := VProc.StdOut;
     Engine(FWork, ['repo', 'refresh-schema', '--ddl', VDdlB, '--repo', VR1, '--select', VSelectAll]);
     TDLProcess.Run(VEngine23, ['repo', 'refresh-schema', '--ddl', VDdlB, '--repo', VR2, '--select', VSelectAll], FWork);
-    Rec('H10', (Trim(VJsonLane) <> '') and (Trim(VJsonLane) = Trim(VJsonOld)) and (SchemaDump(VR1) = SchemaDump(VR2)),
-      'lane: ' + VJsonLane + sLineBreak + '2.3: ' + VJsonOld + sLineBreak + 'rows lane:' + sLineBreak + SchemaDump(VR1) +
-      'rows 2.3:' + sLineBreak + SchemaDump(VR2));
+    Rec('H10', (Trim(VJsonLane) <> '') and (Trim(VJsonLane) = Trim(VJsonOld)) and (SchemaDump(VR1, 'True') = SchemaDump(VR2, 'False'))
+      and (SchemaDump(VR1, 'False') <> SchemaDump(VR2, 'False')), { control: another VISIBLE than that of a new row is seen }
+      'lane: ' + VJsonLane + sLineBreak + '2.3: ' + VJsonOld + sLineBreak + 'rows lane:' + sLineBreak + SchemaDump(VR1, 'True') +
+      'rows 2.3:' + sLineBreak + SchemaDump(VR2, 'False'));
   end;
 
   { H11: the connection's password reaches nothing }
