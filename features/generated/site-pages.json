@@ -432,7 +432,7 @@
     "version": "2.7.0"
   },
   "features/drag-lint-options.md": {
-    "hash": "3de13bc52d02c74cbb6ef26478964602a52082880a77b2571f2df55b66d8c5b5",
+    "hash": "fe1a8dc133666b4d82e05df24d9706a9a252cc210ae9c4ecf608e6c92703f6ab",
     "version": "2.13.0"
   },
   "features/drag-lint-panel-dockable.md": {
@@ -588,7 +588,7 @@
     "version": "2.5.0"
   },
   "features/fix-all-in-unit.md": {
-    "hash": "06ad9b8226104461c962f481835683f223825f1cf2d7144b113448c9d7bdd153",
+    "hash": "35ac42e308174c6f038b9ba8b27137210797248b066cb5a3ee37eb0dad4c9e59",
     "version": "2.13.0"
   },
   "features/fix-all-reliability.md": {
@@ -596,7 +596,7 @@
     "version": "2.8.0"
   },
   "features/fix-it.md": {
-    "hash": "78c4199648f9537e9c1f08ea66edced0086166fa039eb8d9084ddad33eb89bc5",
+    "hash": "d27e3c144e62447decb80a7a2d67f968c97815456fa9683cfbc85c67821454fa",
     "version": "2.13.0"
   },
   "features/flow-out-arg-rules.md": {
@@ -860,7 +860,7 @@
     "version": "2.8.0"
   },
   "features/lint-rules.md": {
-    "hash": "9303d44e4b9c63b64d3ca6ed93be7b73acdd5aa7793a01f7cbe9236dc6a59e57",
+    "hash": "4cb60968885abe90e8369b041b4e4f752c16eb9c2a9e45fd844587be29c903c5",
     "version": "2.13.0"
   },
   "features/lint-tree.md": {
@@ -1312,7 +1312,7 @@
     "version": "2.8.0"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "a3dd667bf7b4bec86670c95e6e1bb658702585e988fadfb9e37a50e7da342e15",
+    "hash": "986fa36c31db8270b9acf1a648f94624a7518b723db768758ca19bd2e809561b",
     "version": "2.13.0"
   },
   "features/safe-delete.md": {
@@ -1448,7 +1448,7 @@
     "version": "2.12.0"
   },
   "features/target-compiler.md": {
-    "hash": "3259f1f7213d7a1c1219eaf003baecd32c8d3d1503c255765429a847fb46140b",
+    "hash": "ad5a069a8b4078076552afebabfe9d3e557d528ba581eedbc8105cffc63c0925",
     "version": "2.13.0"
   },
   "features/team-export.md": {
@@ -2035,6 +2035,10 @@
     "hash": "f79d4d73d93ec28418c2c630eb44ceee04a6ca17e7423b7e31fbb34ebbf410bb",
     "version": "2.13.0"
   },
+  "features/v314-repository-value-rules.md": {
+    "hash": "2406e86f39c43b9849902673eff9d6d1cef92fd2d8ecc6953df81fc6e0be930c",
+    "version": "2.13.0"
+  },
   "features/verify-before-write.md": {
     "hash": "a45dfa3eea578c2166cf612f5c6fea899a9ea6c6f27e55f6a132e2066402d96f",
     "version": "2.13.0"
@@ -2048,11 +2052,11 @@
     "version": "2.7.0"
   },
   "features/warm-rule-cache.md": {
-    "hash": "a6f62083e806344c7950b85811b56d772767f11f6ff71895182e78a147130090",
+    "hash": "06e46c293ae889bfe319fc489abedd741126decce638c64f5bd55b0cf982e1cc",
     "version": "2.13.0"
   },
   "features/weak-tls-version.md": {
-    "hash": "cd613b60ade58eb16e1e695f33a62b7602476a6869ea49279eb60f26dd80334b",
+    "hash": "456431d3c00be6ab6256fc294c35d359cc4e15c3ec6ee2dd23972a7680837d13",
     "version": "2.13.0"
   },
   "features/wiki-blocks-authoring.md": {

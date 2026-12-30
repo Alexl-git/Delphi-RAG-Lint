@@ -11,7 +11,9 @@ unit DRagLint.V154.SCHEMA.Support;
 interface
 
 uses
-  DRagLint.Core.Model
+  System.SysUtils
+  , TreeSitter
+  , DRagLint.Core.Model
   , DRagLint.V151.Api
   , DRagLint.V154.SqlText
   , DRagLint.FieldRepo.SchemaFactsEx
@@ -25,6 +27,47 @@ const
   RULE_PRECISION = 'schema-precision-loss';
   { 2.2 S3 (R3): a nullable column read into a value type with no IsNull check }
   RULE_NULLABLE = 'nullable-read-as-value';
+  { TField.Clear, lower case, among the accessors of FieldWritesOf }
+  MEMBER_CLEAR = 'clear';
+
+type
+  /// <summary>A SQL text the source states as a whole, and where.</summary>
+  TStatedSql = record
+    /// <summary>What the text says.</summary>
+    Facts: TSqlTextFacts;
+    /// <summary>The .pas or .dfm it stands in.</summary>
+    Path: string;
+    /// <summary>1-based position; EndCol = Col for a form.</summary>
+    Line: Integer;
+    Col: Integer;
+    EndCol: Integer;
+    /// <summary>The DL_EXCEPTIONS key of the component or variable that holds it.</summary>
+    Dataset: string;
+  end;
+
+  /// <summary>One place where the code sets a field whose table column is known.</summary>
+  TFieldWrite = record
+    /// <summary>The column.</summary>
+    Fact: TSchemaColumn;
+    /// <summary>The DL_EXCEPTIONS key of the dataset.</summary>
+    Dataset: string;
+    /// <summary>The variable or component of the dataset, as the code names it; '' for a persistent field.</summary>
+    DatasetName: string;
+    /// <summary>The persistent field component; '' for FieldByName and FindField.</summary>
+    Component: string;
+    /// <summary>The member that sets the value, lower case: asstring, value, clear ...</summary>
+    Accessor: string;
+    /// <summary>The syntax node of that member's name; valid while the file stays in TAstParseCache.</summary>
+    Node: TTSNode;
+    /// <summary>1-based position of the field.</summary>
+    Line: Integer;
+    Col: Integer;
+    EndCol: Integer;
+    /// <summary>True when the dataset is a memory table and the column is the one the repository records as its origin.</summary>
+    Memory: Boolean;
+    /// <summary>Asks the index whether other code can give the dataset another table; True = it cannot. Costs a query.</summary>
+    Sure: TFunc<Boolean>;
+  end;
 
 /// <summary>The schema facts of the project's field repository.</summary>
 /// <param name="ACtx">The file being linted.</param>
@@ -113,12 +156,66 @@ function CheckFieldUse(const ACtx: TV151FileCtx; const AFacts: ISchemaFacts): TA
 /// </remarks>
 function CheckForm(const ACtx: TV151FileCtx; const AFacts: ISchemaFacts): TArray<TLintFinding>;
 
+/// <summary>Every place where the unit sets a field of a known table column: FieldByName('X').AsString := .., a persistent field, and
+/// Clear of either.</summary>
+/// <param name="ACtx">The file. Persistent fields need its Store.</param>
+/// <param name="AScan">Its datasets.</param>
+/// <param name="AFacts">The repository facts; not nil.</param>
+/// <returns>In source order per kind; calculated and lookup fields are left out.</returns>
+/// <remarks>Ask Sure of an item before you report it. AScan must live as long as the items.</remarks>
+function FieldWritesOf(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts): TArray<TFieldWrite>;
+
+/// <summary>The SQL texts the unit's code states as a whole.</summary>
+/// <param name="ACtx">The file.</param>
+/// <param name="AScan">Its datasets.</param>
+/// <returns>The one text of a dataset, else each text set by one literal or constant.</returns>
+function StatedInUnit(const ACtx: TV151FileCtx; const AScan: TSqlTextScan): TArray<TStatedSql>;
+
+/// <summary>The SQL texts of the unit's form, those of its update components included.</summary>
+/// <param name="ACtx">The file; without a form the result is empty.</param>
+/// <returns>SQL, CommandText, InsertSQL and ModifySQL of the components that can speak to the database.</returns>
+function StatedInForm(const ACtx: TV151FileCtx): TArray<TStatedSql>;
+
+/// <summary>The member used on the result of a call: AsInteger of FieldByName('X').AsInteger.</summary>
+/// <param name="ASite">The node of the called name.</param>
+/// <returns>A null node when the result is not used that way.</returns>
+function AccessorOf(const ASite: TTSNode): TTSNode;
+
+/// <summary>True when the member is assigned to.</summary>
+/// <param name="AAccessor">A node of AccessorOf; may be null.</param>
+/// <returns>False for a read.</returns>
+function IsWritten(const AAccessor: TTSNode): Boolean;
+
+/// <summary>The DL_EXCEPTIONS dataset key of a dataset of the unit.</summary>
+/// <param name="ACtx">The file.</param>
+/// <param name="AData">The dataset.</param>
+/// <returns>unit.component; the bare name of a local variable.</returns>
+function DatasetKeyOf(const ACtx: TV151FileCtx; const AData: TSqlDataset): string;
+
+/// <summary>A finding on one line.</summary>
+/// <param name="ARule">Rule id.</param>
+/// <param name="AMessage">What is wrong.</param>
+/// <param name="APath">The file.</param>
+/// <param name="ALine">1-based line.</param>
+/// <param name="ACol">1-based first column.</param>
+/// <param name="AEndCol">Column after the last character.</param>
+/// <returns>A warning.</returns>
+function FindingAt(const ARule, AMessage, APath: string; ALine, ACol, AEndCol: Integer): TLintFinding;
+
+/// <summary>True when a DL_EXCEPTIONS row accepts the finding.</summary>
+/// <param name="AFacts">The repository facts.</param>
+/// <param name="ARule">Rule id.</param>
+/// <param name="ADataset">Dataset key.</param>
+/// <param name="ATable">Table.</param>
+/// <param name="AField">Column.</param>
+/// <returns>True: do not report.</returns>
+function Excepted(const AFacts: ISchemaFacts; const ARule, ADataset, ATable, AField: string): Boolean;
+
 implementation
 
 uses
   DRagLint.Core.DelphiName,
-  DRagLint.Sql.WideBind,
-  System.SysUtils
+  DRagLint.Sql.WideBind
   , System.IOUtils
   , System.StrUtils
   , System.DateUtils
@@ -130,7 +227,6 @@ uses
   , FireDAC.Comp.Client
   , FireDAC.Stan.Error
   , FireDAC.Stan.Param
-  , TreeSitter
   , DRagLint.Core.Interfaces
   , DRagLint.Core.Encoding
   , DRagLint.Diagnostics.ParseCache
@@ -159,6 +255,8 @@ const
   CLASH_RAISES = 'raises at run time';
   CLASH_CONVERTS = 'converts the text and raises EConvertError for anything else';
   LIST_PROPS: array[0..2] of string = ('SQL.Strings', 'CommandText.Strings', 'CommandText');
+  { the statements an update component sends }
+  UPDATE_PROPS: array[0..1] of string = ('InsertSQL.Strings', 'ModifySQL.Strings');
   { accessors of TField by the kind of value they need }
   NUMBER_ACCESSORS: array[0..7] of string = ('asinteger', 'aslargeint', 'aslongword', 'asfloat', 'assingle', 'asextended',
     'ascurrency', 'asbcd');
@@ -166,6 +264,8 @@ const
   DATE_ACCESSORS: array[0..1] of string = ('asdatetime', 'assqltimestamp');
   ACCESSOR_LIST = '''asinteger'', ''aslargeint'', ''aslongword'', ''asfloat'', ''assingle'', ''asextended'', ''ascurrency'', ' +
     '''asbcd'', ''asdatetime'', ''assqltimestamp'', ''asboolean''';
+  { every member that sets a field }
+  WRITE_LIST = ACCESSOR_LIST + ', ''asstring'', ''aswidestring'', ''asansistring'', ''asvariant'', ''value'', ''clear''';
   BOOL_ACCESSOR = 'asboolean';
   INTEGER_ACCESSOR = 'asinteger';
   BCD_ACCESSOR = 'asbcd';
@@ -191,6 +291,14 @@ const
   DATABASE_CLASSES = '^T(FD|IB|pFIB|FIB|UIB|Uni|Z(Read|Update|Query|Table|Connection)|SQL(Query|DataSet|Table|Connection))';
 
 type
+  { One statement of an update component of a form. }
+  TFormSql = record
+    Name: string;      // of the component
+    Sql : string;
+    Line: Integer;
+    Col : Integer;
+  end;
+
   { One SQL dataset or table component of a form. }
   TFormDataset = record
     Name     : string;
@@ -200,6 +308,7 @@ type
     TableName: string;
     Line     : Integer;   // of the SQL property
     Col      : Integer;
+    Updates  : TArray<TFormSql>;
   end;
 
   { One persistent field of a form. }
@@ -220,6 +329,7 @@ type
     Root    : string;     // class of the form
     Datasets: TArray<TFormDataset>;
     Fields  : TArray<TFormField>;
+    Updates : TArray<TFormSql>;
   end;
 
   TFormEntry = record
@@ -227,14 +337,6 @@ type
     Form : TSchemaForm;
   end;
 
-  { A SQL text the source states as a whole, and where. }
-  TStatedSql = record
-    Facts : TSqlTextFacts;
-    Path  : string;
-    Line  : Integer;
-    Col   : Integer;
-    EndCol: Integer;
-  end;
 
   { The columns of a set of rows IsFixed reads. }
   TFixedColumn = (fxSymbol, fxMember, fxRef);  // dl:ok enum-ordinal-persisted@4ce1 -- REVIEWED 2026-11-24 v154 SCHEMA: Ord() only indexes Query.Fields[] of a read; nothing is persisted
@@ -531,6 +633,7 @@ begin
         Found.Line  := Site.Line;
         Found.Col   := Site.Col;
         Found.EndCol:= Site.EndCol;
+        Found.Dataset:= DatasetKeyOf(ACtx, Data);
         Result:= Result + [Found];
         if Data.Has([sskSqlAdd]) then Break;  // reported where the text starts
       end;
@@ -1055,16 +1158,24 @@ end;
 
 { ---- forms ---- }
 
+{ The lines of a list of strings. The index splits a line at every #39 ('a'#39'b' = three rows); rows that touch are one line. }
 function ListText(const ARows: TArray<TDfmPropertyRow>; ARow: Integer): string;
 var
-  I    : Integer;
+  I, Last: Integer;
   Parts: TArray<string>;
 begin
   if ARows[ARow].ValueKind <> KIND_LIST then Exit(ARows[ARow].ValueText);
   Parts:= nil;
+  Last:= -1;
   for I:= ARow + 1 to High(ARows) do
-    if ARows[I].Parent = ARow then Parts:= Parts + [ARows[I].ValueText]
-    else if ARows[I].Depth = 0 then Break;
+  begin
+    if ARows[I].Depth = 0 then Break;
+    if ARows[I].Parent <> ARow then Continue;
+    if (Last >= 0) and (ARows[I].StartLine = ARows[Last].EndLine) and (ARows[I].StartCol = ARows[Last].EndCol) then
+      Parts[High(Parts)]:= Parts[High(Parts)] + ARows[I].ValueText
+    else Parts:= Parts + [ARows[I].ValueText];
+    Last:= I;
+  end;
   Result:= string.Join(sLineBreak, Parts).TrimRight;
 end;
 
@@ -1080,6 +1191,15 @@ begin
     ADataset.Facts:= ReadSqlText(ListText(ARows, ARow));
     ADataset.Line := Row.StartLine;
     ADataset.Col  := Row.StartCol;
+  end
+  else if MatchText(Row.Name, UPDATE_PROPS) then
+  begin
+    var Statement: TFormSql:= Default(TFormSql);
+    Statement.Name:= ADataset.Name;
+    Statement.Sql := ListText(ARows, ARow);
+    Statement.Line:= Row.StartLine;
+    Statement.Col := Row.StartCol;
+    ADataset.Updates:= ADataset.Updates + [Statement];
   end
   else if SameText(Row.Name, PROP_TABLE_NAME) then ADataset.TableName:= Row.ValueText
   else if SameText(Row.Name, 'Origin') then AField.Origin:= Row.ValueText
@@ -1131,6 +1251,7 @@ begin
         if ARows[Row].ObjectOrdinal = I then TakeRow(ARows, Row, Dataset, Field);
         Inc(Row);
       end;
+      if SpeaksDatabase(Dataset.ClassName) then AForm.Updates:= AForm.Updates + Dataset.Updates;
       Owners.AddOrSetValue(AObjects[I].Depth, -1);
       if (I > 0) and ((Dataset.Facts.Sql <> '') or (Dataset.TableName <> '')) then
       begin
@@ -1333,7 +1454,8 @@ type
     AccessorLine, AccessorCol: Integer;
   end;
 
-function UsesOf(const ACtx: TV151FileCtx): TArray<TFieldUse>;
+{ AMembers: the members that count, quoted, for an IN list. }
+function UsesOf(const ACtx: TV151FileCtx; const AMembers: string): TArray<TFieldUse>;
 var
   Query: TFDQuery;
   Item : TFieldUse;
@@ -1342,7 +1464,7 @@ begin
   Query:= NewQuery(ACtx.Store, 'SELECT DISTINCT r.start_line, r.start_col, r.end_col, s.name, f.path, c.name, m.name_text, m.start_line, m.start_col FROM refs r ' +
     'JOIN symbols s ON s.id = r.symbol_id AND s.kind = ''field'' JOIN files f ON f.id = s.file_id JOIN symbols c ON c.id = s.parent_id ' +
     'JOIN ref_receivers rr ON rr.receiver_ref_id = r.id JOIN refs m ON m.id = rr.ref_id ' +
-    'WHERE r.file_id = :f AND m.name_text COLLATE NOCASE IN (' + ACCESSOR_LIST + ') ORDER BY 1, 2');
+    'WHERE r.file_id = :f AND m.name_text COLLATE NOCASE IN (' + AMembers + ') ORDER BY 1, 2');
   try
     Query.ParamByName('f').AsLargeInt:= ACtx.FileId;
     Query.Open;
@@ -1400,26 +1522,204 @@ begin
     end;
 end;
 
+{ The index can say what a member is used on. }
+function KnowsReceivers(const ACtx: TV151FileCtx): Boolean;
+var
+  Query: TFDQuery;
+begin
+  if (ACtx.Store is not TSQLiteSymbolStore) or (ACtx.FileId = 0) then Exit(False);
+  Query:= NewQuery(ACtx.Store, 'SELECT COUNT(*) FROM sqlite_master WHERE type = ''table'' AND name = ''ref_receivers''');
+  try
+    Query.Open;
+    Result:= Query.Fields[0].AsInteger > 0;
+  finally
+    Query.Free;
+  end;
+end;
+
+{ The use stands where the index saw it: an edited, not reindexed file is not judged by its old positions. }
+function StillThere(const AUse: TFieldUse; const ALines: TArray<string>): Boolean;
+begin
+  Result:= (AUse.Line <= Length(ALines)) and SameText(Copy(ALines[AUse.Line - 1], AUse.Col, AUse.EndCol - AUse.Col), AUse.Name);
+end;
+
 function CheckFieldUse(const ACtx: TV151FileCtx; const AFacts: ISchemaFacts): TArray<TLintFinding>;
 var
   Item : TFieldUse;
   Lines: TArray<string>;
-  Query: TFDQuery;
 begin
   Result:= nil;
-  if (ACtx.Store is not TSQLiteSymbolStore) or (ACtx.FileId = 0) then Exit;
-  Query:= NewQuery(ACtx.Store, 'SELECT COUNT(*) FROM sqlite_master WHERE type = ''table'' AND name = ''ref_receivers''');
-  try
-    Query.Open;
-    if Query.Fields[0].AsInteger = 0 then Exit;
-  finally
-    Query.Free;
-  end;
+  if not KnowsReceivers(ACtx) then Exit;
   Lines:= TEncoding.UTF8.GetString(TAstParseCache.Get(ACtx.Path).RawSrc).Split([#10]);
-  for Item in UsesOf(ACtx) do
-    { an edited, not reindexed file is not judged by its old positions }
-    if (Item.Line <= Length(Lines)) and SameText(Copy(Lines[Item.Line - 1], Item.Col, Item.EndCol - Item.Col), Item.Name) then
-      Result:= Result + CheckUse(ACtx, AFacts, Item, IsWrittenUse(Item, Lines));
+  for Item in UsesOf(ACtx, ACCESSOR_LIST) do
+    if StillThere(Item, Lines) then Result:= Result + CheckUse(ACtx, AFacts, Item, IsWrittenUse(Item, Lines));
+end;
+
+{ ---- what sets a field ---- }
+
+{ The smallest node over a character; a null node outside the tree. }
+function NodeAt(const ARoot: TTSNode; ARow, ACol: Cardinal): TTSNode;
+var
+  I    : Integer;
+  Child: TTSNode;
+  Found: Boolean;
+begin
+  Result:= ARoot;
+  repeat
+    Found:= False;
+    for I:= 0 to Integer(Result.ChildCount) - 1 do
+    begin
+      Child:= Result.Child(I);
+      if (Child.EndPoint.row < ARow) or ((Child.EndPoint.row = ARow) and (Child.EndPoint.column <= ACol)) then Continue;
+      Found:= (Child.StartPoint.row < ARow) or ((Child.StartPoint.row = ARow) and (Child.StartPoint.column <= ACol));
+      if Found then Result:= Child;
+      Break;
+    end;
+  until not Found;
+end;
+
+{ The member sets the field. }
+function SetsField(const AAccessor: TTSNode; const AName: string): Boolean;
+begin
+  Result:= (not AAccessor.IsNull) and (SameText(AName, MEMBER_CLEAR) or IsWritten(AAccessor));
+end;
+
+{ A question about one dataset of the scan; a function of its own, so that each item keeps its own dataset. }
+function SureOfScan(const AScan: TSqlTextScan; const AData: TSqlDataset): TFunc<Boolean>;
+begin
+  Result:=
+    function: Boolean
+    begin
+      Result:= AScan.OutsideReason(AData, False) = '';
+    end;
+end;
+
+function SureOfForm(const AStore: ISymbolStore; const APas, ARoot, ADataset: string): TFunc<Boolean>;
+begin
+  Result:=
+    function: Boolean
+    begin
+      Result:= IsFixed(AStore, APas, ARoot, ADataset);
+    end;
+end;
+
+{ FieldByName and FindField of the unit's datasets. }
+function SiteWrites(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts): TArray<TFieldWrite>;
+var
+  Item  : TFieldSite;
+  Data  : TSqlDataset;
+  Site  : TSqlSite;
+  Found : TFieldWrite;
+  Reason: string;
+  Source: TBytes;
+begin
+  Result:= nil;
+  Source:= TAstParseCache.Get(ACtx.Path).Src;
+  for Data in AScan.Datasets do
+    for Site in Data.Sites do
+    begin
+      if (Site.Kind <> sskField) or (not Site.Known) then Continue;
+      Found:= Default(TFieldWrite);
+      Found.Node:= AccessorOf(Site.Node);
+      Found.Accessor:= LowerCase(SourceText(Found.Node, Source));
+      if not SetsField(Found.Node, Found.Accessor) then Continue;
+      Item:= Default(TFieldSite);
+      Item.Data:= Data;
+      Item.Site:= Site;
+      if (not SiteColumn(AFacts, Item)) or (not AFacts.KnowsTable(Item.Table)) or (not AFacts.FindColumn(Item.Table, Item.Column, Found.Fact)) or
+         Found.Fact.Calculated then
+        Continue;
+      Found.Memory:= not TSqlTextScan.ColumnOf(Data, Site.Text, Item.Table, Item.Column, Reason);
+      Found.Dataset:= DatasetKeyOf(ACtx, Data);
+      Found.DatasetName:= Data.Name;
+      Found.Line:= Site.Line;
+      Found.Col:= Site.Col;
+      Found.EndCol:= Site.EndCol;
+      Found.Sure:= SureOfScan(AScan, Data);
+      Result:= Result + [Found];
+    end;
+end;
+
+{ One use of a persistent field; AFound.Node, Accessor and the position are set. }
+function ColumnOfUse(const ACtx: TV151FileCtx; const AFacts: ISchemaFacts; const AUse: TFieldUse; var AFound: TFieldWrite): Boolean;
+var
+  Form : TSchemaForm;
+  Field: TFormField;
+  Table, Column: string;
+begin
+  Result:= False;
+  Form:= FormOf(ChangeFileExt(AUse.Pas, '.dfm'));
+  if not SameText(Form.Root, AUse.Root) then Exit;
+  for Field in Form.Fields do
+  begin
+    if not SameText(Field.Name, AUse.Name) then Continue;
+    if not (ColumnOfField(Form, Field, Table, Column) and AFacts.KnowsTable(Table) and AFacts.FindColumn(Table, Column, AFound.Fact)) then Exit;
+    AFound.Component:= Field.Name;
+    AFound.Dataset:= FormKeyOf(AUse.Pas, Form.Datasets[Field.Dataset].Name);
+    AFound.Sure:= SureOfForm(ACtx.Store, AUse.Pas, Form.Root, Form.Datasets[Field.Dataset].Name);
+    Exit(not AFound.Fact.Calculated);
+  end;
+end;
+
+{ Persistent fields, of the unit's own form or another unit's. }
+function UseWrites(const ACtx: TV151FileCtx; const AFacts: ISchemaFacts): TArray<TFieldWrite>;
+var
+  Item  : TFieldUse;
+  Lines : TArray<string>;
+  Found : TFieldWrite;
+begin
+  Result:= nil;
+  if not KnowsReceivers(ACtx) then Exit;
+  Lines:= TEncoding.UTF8.GetString(TAstParseCache.Get(ACtx.Path).RawSrc).Split([#10]);
+  for Item in UsesOf(ACtx, WRITE_LIST) do
+  begin
+    if not StillThere(Item, Lines) then Continue;
+    Found:= Default(TFieldWrite);
+    Found.Accessor:= LowerCase(Item.Accessor);
+    Found.Node:= NodeAt(TAstParseCache.Get(ACtx.Path).Tree.RootNode, Item.AccessorLine - 1,
+      TAstParseCache.ByteCol(ACtx.Path, Item.AccessorLine, Item.AccessorCol) - 1);
+    Found.Line:= Item.Line;
+    Found.Col:= Item.Col;
+    Found.EndCol:= Item.EndCol;
+    if SetsField(Found.Node, Found.Accessor) and ColumnOfUse(ACtx, AFacts, Item, Found) then Result:= Result + [Found];
+  end;
+end;
+
+function FieldWritesOf(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts): TArray<TFieldWrite>;
+begin
+  Result:= SiteWrites(ACtx, AScan, AFacts) + UseWrites(ACtx, AFacts);
+end;
+
+function StatedInForm(const ACtx: TV151FileCtx): TArray<TStatedSql>;
+var
+  Form : TSchemaForm;
+  Data : TFormDataset;
+  Extra: TFormSql;
+  Found: TStatedSql;
+begin
+  Result:= nil;
+  if ACtx.DfmPath = '' then Exit;
+  Form:= FormOf(ACtx.DfmPath);
+  Found.Path:= ACtx.DfmPath;
+  for Data in Form.Datasets do
+  begin
+    if (Data.Facts.Sql = '') or (not SpeaksDatabase(Data.ClassName)) then Continue;
+    Found.Facts  := Data.Facts;
+    Found.Line   := Data.Line;
+    Found.Col    := Data.Col;
+    Found.EndCol := Data.Col;
+    Found.Dataset:= FormKeyOf(ACtx.Path, Data.Name);
+    Result:= Result + [Found];
+  end;
+  for Extra in Form.Updates do
+  begin
+    Found.Facts  := ReadSqlText(Extra.Sql);
+    Found.Line   := Extra.Line;
+    Found.Col    := Extra.Col;
+    Found.EndCol := Extra.Col;
+    Found.Dataset:= FormKeyOf(ACtx.Path, Extra.Name);
+    Result:= Result + [Found];
+  end;
 end;
 
 initialization

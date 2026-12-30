@@ -1788,6 +1788,8 @@ uses
   DLT.V311rules.SystemCalls in 'areas\v311rules\DLT.V311rules.SystemCalls.pas',
   DLT.Area.V314rulegaps in 'areas\v314rulegaps\DLT.Area.V314rulegaps.pas',
   DLT.V314rulegaps.MissedFaults in 'areas\v314rulegaps\DLT.V314rulegaps.MissedFaults.pas',
+  DLT.Area.V314repovalues in 'areas\v314repovalues\DLT.Area.V314repovalues.pas',
+  DLT.V314repovalues.Rules in 'areas\v314repovalues\DLT.V314repovalues.Rules.pas',
   DLT.Area.V300rules in 'areas\v300rules\DLT.Area.V300rules.pas',
   DLT.Area.V311uifaults in 'areas\v311uifaults\DLT.Area.V311uifaults.pas',
   DLT.V311uifaults.Rules in 'areas\v311uifaults\DLT.V311uifaults.Rules.pas',

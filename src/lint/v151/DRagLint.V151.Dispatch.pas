@@ -331,6 +331,7 @@ uses
   , DRagLint.V312.TypedSql
   , DRagLint.V311.SystemCalls
   , DRagLint.V314.GapRules
+  , DRagLint.V314.RepoValueRules
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
   , DRagLint.V210.Modern
@@ -551,6 +552,7 @@ begin
     Lane('TYPEDSQL', TV312TypedSqlRules.Catalog, TV312TypedSqlRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('SYSCALLS', TV311SystemCallRules.Catalog, TV311SystemCallRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('GAPS314', TV314GapRules.Catalog, TV314GapRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    Lane('REPOVALUES', TV314RepoValueRules.Catalog, TV314RepoValueRules.CheckFile, TV314RepoValueRules.CheckDfm, NoBytesCheck, TV314RepoValueRules.CheckProject),
     Lane('OWNFAULT', TV300OwnFaultRules.Catalog, NoFileCheck, NoFileCheck, TV300OwnFaultRules.CheckRawBytes, TV300OwnFaultRules.CheckProject),
     Lane('VISUAL', TV300VisualCutRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualCutRules.CheckProject),
     Lane('VISUALOUTSIDE', TV300VisualOutsideRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOutsideRules.CheckProject),

@@ -54,6 +54,21 @@ type
     /// <summary>RDB$FIELD_PRECISION (own or domain): declared digits of a NUMERIC / DECIMAL or a DECFLOAT; 0 = not
     /// stated (a repository before schema 8 has no own column for it).</summary>
     Precision: Integer;
+    /// <summary>True when the database makes the value itself: a trigger, a sequence, a generator named after the column, or a
+    /// numeric primary key. A default alone does not count: an explicit NULL overrides it (2.14).</summary>
+    Generated: Boolean;
+    /// <summary>True when the column or its domain states a default; a blank text in the repository is none (2.14).</summary>
+    HasDefault: Boolean;
+    /// <summary>The expression of a COMPUTED BY column; '' for a stored one, and in a repository before schema 8 (2.14).</summary>
+    ComputedSource: string;
+    /// <summary>The domain of the column; '' = none or not recorded (2.14).</summary>
+    DomainName: string;
+    /// <summary>The CHECK of that domain, as Firebird keeps it; '' = none (2.14).</summary>
+    DomainCheck: string;
+    /// <summary>The collation of the column or its domain; '' = not stated (2.14).</summary>
+    Collation: string;
+    /// <summary>The enumeration type of a column the repository marks as one; '' otherwise (2.14).</summary>
+    EnumType: string;
   end;
 
   /// <summary>The schema facts of one field repository at the time it was read.</summary>
@@ -138,6 +153,14 @@ type
     /// <param name="pField">The field name.</param>
     /// <returns>The table, upper case; '' when the repository records none or more than one, or a schema below 12.</returns>
     function OriginTable(const pClass, pField: string): string;
+    /// <summary>The CHECK texts of the constraints of a table (2.14).</summary>
+    /// <param name="pTable">Table name, any case.</param>
+    /// <returns>As the database keeps them; empty when there are none and in a repository before schema 8.</returns>
+    function ChecksOf(const pTable: string): TArray<string>;
+    /// <summary>The stored numbers of an enumeration type (2.14).</summary>
+    /// <param name="pEnumType">TSchemaColumn.EnumType, any case.</param>
+    /// <returns>DL_ENUMVALUES.EVALUE of every member; empty for an unknown type.</returns>
+    function EnumCodesOf(const pEnumType: string): TArray<Integer>;
   end;
 
 /// <summary>Reads the schema facts of a repository.</summary>
@@ -188,13 +211,19 @@ const
     'SELECT F."TABLE_NAME", F."FIELD_NAME", F."FIELD_TYPE", F."FIELD_SUBTYPE", F."FIELD_SCALE", F."CHAR_LENGTH", ' +
     'F."NULL_FLAG", F."DEFAULTVAL", F."TRIGGERED", F."SEQUENCE_NAME", F."PRIMARY_KEY", F."ISCALCULATED", F."ISLOOKUP", ' +
     'F."FIELD_KIND", D."FIELD_TYPE", D."FIELD_SUBTYPE", D."FIELD_SCALE", D."CHAR_LENGTH", D."NULL_FLAG", D."DEFAULT_SOURCE", ' +
-    '%s, D."FIELD_PRECISION" ' +
+    '%s, D."FIELD_PRECISION", %s, F."DOMAIN_NAME", D."CHECK_SOURCE", %s, %s, %s, %s ' +
     'FROM "DL_FIELDS_INFO" F LEFT JOIN "DL_DOMAINS" D ON D."DOMAIN_NAME" = F."DOMAIN_NAME" ORDER BY 1, 2';
   SQL_GENERATORS = 'SELECT "GENERATOR_NAME" FROM "DL_GENERATORS"';
-  { the own precision column of DL_FIELDS_INFO came with schema 8; before it the domain's is the only one }
-  SQL_HAS_PRECISION = 'SELECT COUNT(*) FROM pragma_table_info(''DL_FIELDS_INFO'') WHERE name = ''FIELD_PRECISION''';
-  OWN_PRECISION = 'F."FIELD_PRECISION"';
-  NO_PRECISION = 'NULL';
+  SQL_CHECKS = 'SELECT "TABLE_NAME", "CHECK_SOURCE" FROM "DL_CONSTRAINTS" WHERE TRIM(COALESCE("CHECK_SOURCE", '''')) <> '''' ORDER BY "CONSTRAINT_NAME"';
+  SQL_ENUM_CODES = 'SELECT "ENUMTYPE", "EVALUE" FROM "DL_ENUMVALUES" WHERE "EVALUE" IS NOT NULL ORDER BY "ENUMTYPE", "EORDER"';
+  { columns that came with a later schema (most with 8) }
+  SQL_HAS_COLUMN = 'SELECT COUNT(*) FROM pragma_table_info(''%s'') WHERE name = ''%s''';
+  T_FIELDS = 'DL_FIELDS_INFO';
+  T_DOMAINS = 'DL_DOMAINS';
+  T_CONSTRAINTS = 'DL_CONSTRAINTS';
+  T_ENUMS = 'DL_ENUMVALUES';
+  COL_COLLATION = 'COLLATION';
+  NO_COLUMN = 'NULL';
   { columns of SQL_COLUMNS }
   C_TABLE = 0;
   C_FIELD = 1;
@@ -218,6 +247,13 @@ const
   C_DOM_DEFAULT = 19;
   C_PRECISION = 20;
   C_DOM_PRECISION = 21;
+  C_COMPUTED = 22;
+  C_DOMAIN = 23;
+  C_DOM_CHECK = 24;
+  C_COLLATION = 25;
+  C_DOM_COLLATION = 26;
+  C_ISENUM = 27;
+  C_ENUMTYPE = 28;
 
 type
   TSchemaFacts = class(TInterfacedObject, ISchemaFacts)
@@ -230,8 +266,12 @@ type
     FByName: TObjectDictionary<string, TList<Integer>>;
     FRead: TDictionary<string, Boolean>; // tables a schema read covered
     FOrigins: TDictionary<string, string>; // 2.2: home of a member memory table -> its one table
+    FChecks: TDictionary<string, TArray<string>>; // table -> CHECK texts of its constraints
+    FEnums: TDictionary<string, TArray<Integer>>; // enumeration type -> stored numbers
     procedure Add(const pFact: TSchemaColumn);
     procedure LoadColumns(pRepo: TFDConnection);
+    procedure LoadChecks(pRepo: TFDConnection);
+    procedure LoadEnums(pRepo: TFDConnection);
     function Pick(pMap: TObjectDictionary<string, TList<Integer>>; const pKey: string): TArray<TSchemaColumn>;
   public
     constructor Create(pRepo: TFDConnection);
@@ -243,7 +283,20 @@ type
     function ColumnsNamed(const pColumn: string): TArray<TSchemaColumn>;
     function Excepted(const pFinding: TFrFinding): Boolean;
     function OriginTable(const pClass, pField: string): string;
+    function ChecksOf(const pTable: string): TArray<string>;
+    function EnumCodesOf(const pEnumType: string): TArray<Integer>;
   end;
+
+function HasColumn(pRepo: TFDConnection; const pTable, pColumn: string): Boolean;
+begin
+  Result := Integer(pRepo.ExecSQLScalar(Format(SQL_HAS_COLUMN, [pTable, pColumn]))) > 0;
+end;
+
+{ The column for a select list; NULL when the repository is older than the column. }
+function ColumnOrNull(pRepo: TFDConnection; const pAlias, pTable, pColumn: string): string;
+begin
+  Result := if HasColumn(pRepo, pTable, pColumn) then Format('%s."%s"', [pAlias, pColumn]) else NO_COLUMN;
+end;
 
 function KeyOf(const pTable, pColumn: string): string;
 begin
@@ -330,11 +383,21 @@ begin
   VHasDefault := (not pQuery.Fields[C_DEFAULT].IsNull) or (Trim(pQuery.Fields[C_DOM_DEFAULT].AsString) <> '');
   VGenerated := pQuery.Fields[C_TRIGGERED].AsBoolean or (Trim(pQuery.Fields[C_SEQUENCE].AsString) <> '') or
     (pQuery.Fields[C_PRIMARY].AsBoolean and (Result.Group = scgNumber));
-  Result.Filled := VHasDefault or VGenerated;
-  if not Result.Filled then
+  if not VGenerated then
     for VName in pGenerators.Keys do
       if VName.Contains(Result.Table) and VName.EndsWith(Result.Column) then
-        Result.Filled := True;
+        VGenerated := True;
+  Result.Generated := VGenerated;
+  Result.HasDefault := Trim(pQuery.Fields[C_DEFAULT].AsString + pQuery.Fields[C_DOM_DEFAULT].AsString) <> '';
+  Result.Filled := VHasDefault or VGenerated;
+  Result.ComputedSource := Trim(pQuery.Fields[C_COMPUTED].AsString);
+  Result.DomainName := Trim(pQuery.Fields[C_DOMAIN].AsString);
+  Result.DomainCheck := Trim(pQuery.Fields[C_DOM_CHECK].AsString);
+  Result.Collation := UpperCase(Trim(pQuery.Fields[C_COLLATION].AsString));
+  if Result.Collation = '' then
+    Result.Collation := UpperCase(Trim(pQuery.Fields[C_DOM_COLLATION].AsString));
+  if (not pQuery.Fields[C_ISENUM].IsNull) and pQuery.Fields[C_ISENUM].AsBoolean then
+    Result.EnumType := Trim(pQuery.Fields[C_ENUMTYPE].AsString);
 end;
 
 { ---- TSchemaFacts ---- }
@@ -350,12 +413,18 @@ begin
   FInfo := SchemaInfo(pRepo);
   FExceptions := LoadExceptions(pRepo);
   LoadColumns(pRepo);
+  FChecks := TDictionary<string, TArray<string>>.Create;
+  LoadChecks(pRepo);
+  FEnums := TDictionary<string, TArray<Integer>>.Create;
+  LoadEnums(pRepo);
   FOrigins := LoadOriginTables(pRepo);
 end;
 
 destructor TSchemaFacts.Destroy;
 begin
   FOrigins.Free;
+  FEnums.Free;
+  FChecks.Free;
   FRead.Free;
   FByName.Free;
   FByTable.Free;
@@ -401,7 +470,9 @@ begin
       VGenerators.AddOrSetValue(UpperCase(Trim(VQuery.Fields[0].AsString)), True);
       VQuery.Next;
     end;
-    VQuery.Open(Format(SQL_COLUMNS, [if Integer(pRepo.ExecSQLScalar(SQL_HAS_PRECISION)) > 0 then OWN_PRECISION else NO_PRECISION]));
+    VQuery.Open(Format(SQL_COLUMNS, [ColumnOrNull(pRepo, 'F', T_FIELDS, 'FIELD_PRECISION'), ColumnOrNull(pRepo, 'F', T_FIELDS, 'COMPUTED_SOURCE'),
+      ColumnOrNull(pRepo, 'F', T_FIELDS, COL_COLLATION), ColumnOrNull(pRepo, 'D', T_DOMAINS, COL_COLLATION),
+      ColumnOrNull(pRepo, 'F', T_FIELDS, 'ISENUM'), ColumnOrNull(pRepo, 'F', T_FIELDS, 'ENUMTYPE')]));
     while not VQuery.Eof do
     begin
       VFact := FactOf(VQuery, VGenerators);
@@ -413,6 +484,56 @@ begin
   finally
     VQuery.Free;
     VGenerators.Free;
+  end;
+end;
+
+procedure TSchemaFacts.LoadChecks(pRepo: TFDConnection);
+var
+  VQuery: TFDQuery;
+  VTable: string;
+  VTexts: TArray<string>;
+begin
+  if not HasColumn(pRepo, T_CONSTRAINTS, 'CHECK_SOURCE') then
+    Exit;
+  VQuery := TFDQuery.Create(nil);
+  try
+    VQuery.Connection := pRepo;
+    VQuery.Open(SQL_CHECKS);
+    while not VQuery.Eof do
+    begin
+      VTable := UpperCase(Trim(VQuery.Fields[0].AsString));
+      if not FChecks.TryGetValue(VTable, VTexts) then
+        VTexts := nil;
+      FChecks.AddOrSetValue(VTable, VTexts + [Trim(VQuery.Fields[1].AsString)]);
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
+  end;
+end;
+
+procedure TSchemaFacts.LoadEnums(pRepo: TFDConnection);
+var
+  VQuery: TFDQuery;
+  VType: string;
+  VCodes: TArray<Integer>;
+begin
+  if not HasColumn(pRepo, T_ENUMS, 'EVALUE') then
+    Exit;
+  VQuery := TFDQuery.Create(nil);
+  try
+    VQuery.Connection := pRepo;
+    VQuery.Open(SQL_ENUM_CODES);
+    while not VQuery.Eof do
+    begin
+      VType := UpperCase(Trim(VQuery.Fields[0].AsString));
+      if not FEnums.TryGetValue(VType, VCodes) then
+        VCodes := nil;
+      FEnums.AddOrSetValue(VType, VCodes + [VQuery.Fields[1].AsInteger]);
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
   end;
 end;
 
@@ -466,6 +587,18 @@ function TSchemaFacts.OriginTable(const pClass, pField: string): string;
 begin
   if not FOrigins.TryGetValue(UpperCase(MemberHomeName(pClass, pField)), Result) then
     Result := '';
+end;
+
+function TSchemaFacts.ChecksOf(const pTable: string): TArray<string>;
+begin
+  if not FChecks.TryGetValue(UpperCase(pTable), Result) then
+    Result := nil;
+end;
+
+function TSchemaFacts.EnumCodesOf(const pEnumType: string): TArray<Integer>;
+begin
+  if not FEnums.TryGetValue(UpperCase(pEnumType), Result) then
+    Result := nil;
 end;
 
 function LoadSchemaFacts(pRepo: TFDConnection): ISchemaFacts;

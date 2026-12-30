@@ -626,4 +626,302 @@ end
 DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=MARGIN, FIELD_KIND=1, VISIBLE=0
 ```
 
+## schema-computed-column-written
+
+An INSERT, an UPDATE or a field assignment that sets a COMPUTED BY column (field repository)
+
+The database computes the column from others and accepts no value for it. The statement fails with "attempted update of read-only column".
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure DoubleOrder;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.DoubleOrder;
+begin
+  Orders.Edit;
+  Orders.FieldByName('TOTAL').AsFloat := Orders.FieldByName('QTY').AsInteger * 2;
+  Orders.Post;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=QTY, FIELD_KIND=1, FIELD_TYPE=8
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=TOTAL, FIELD_KIND=1, FIELD_TYPE=27, COMPUTED_SOURCE=(QTY * PRICE)
+```
+
+**Right**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure DoubleOrder;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.DoubleOrder;
+begin
+  Orders.Edit;
+  Orders.FieldByName('QTY').AsInteger := Orders.FieldByName('QTY').AsInteger * 2;
+  Orders.Post;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=QTY, FIELD_KIND=1, FIELD_TYPE=8
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=TOTAL, FIELD_KIND=1, FIELD_TYPE=27, COMPUTED_SOURCE=(QTY * PRICE)
+```
+
+## schema-required-set-null
+
+Clear, Null or a NULL in SQL that reaches a NOT NULL column which the database does not fill (field repository)
+
+The column is NOT NULL, and no default, trigger or generator fills it. Post fails with a validation error for the column.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure ReleaseOrder;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.ReleaseOrder;
+begin
+  Orders.Edit;
+  Orders.FieldByName('CUSTOMER').Clear;
+  Orders.Post;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CUSTOMER, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=20, NULL_FLAG=1
+```
+
+**Right**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure ReleaseOrder;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.ReleaseOrder;
+begin
+  Orders.Edit;
+  Orders.FieldByName('CUSTOMER').AsString := 'NOBODY';
+  Orders.Post;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CUSTOMER, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=20, NULL_FLAG=1
+```
+
+## schema-value-not-in-check
+
+A literal or a combo box item that the CHECK or the value list of its column does not allow (field repository)
+
+The CHECK of the column allows other values. The compiler cannot know that; the database refuses the row, and only when a user saves it.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure CloseOrder;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.CloseOrder;
+begin
+  Orders.Edit;
+  Orders.FieldByName('STATE').AsString := 'Closed';
+  Orders.Post;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_DOMAINS: DOMAIN_NAME=D_STATE, FIELD_TYPE=37, CHAR_LENGTH=6, CHECK_SOURCE=CHECK (VALUE = 'O' OR VALUE = 'C')
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=STATE, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=6, DOMAIN_NAME=D_STATE
+```
+
+**Right**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure CloseOrder;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.CloseOrder;
+begin
+  Orders.Edit;
+  Orders.FieldByName('STATE').AsString := 'C';
+  Orders.Post;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_DOMAINS: DOMAIN_NAME=D_STATE, FIELD_TYPE=37, CHAR_LENGTH=6, CHECK_SOURCE=CHECK (VALUE = 'O' OR VALUE = 'C')
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=STATE, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=6, DOMAIN_NAME=D_STATE
+```
+
 *Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

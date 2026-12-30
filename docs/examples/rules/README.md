@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 889. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 892. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -472,6 +472,9 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`repo-lookup-dataset-missing`](repo-lookup-dataset-missing.md) - Field repository lookup row whose LOOKUP\_DATASET names a component that no form of the project declares
 * [`repo-lookup-keyfields-drift`](repo-lookup-keyfields-drift.md) - Lookup field whose KeyFields / LookupKeyFields / LookupResultField differs from the field repository (SOURCEKEY / DESTKEY / DESTVALUE)
 * [`repo-visible-drift`](repo-visible-drift.md) - Visible of a field or grid column disagrees with the VISIBLE flag of the field repository
+* [`schema-computed-column-written`](schema-computed-column-written.md) - An INSERT, an UPDATE or a field assignment that sets a COMPUTED BY column (field repository)
+* [`schema-required-set-null`](schema-required-set-null.md) - Clear, Null or a NULL in SQL that reaches a NOT NULL column which the database does not fill (field repository)
+* [`schema-value-not-in-check`](schema-value-not-in-check.md) - A literal or a combo box item that the CHECK or the value list of its column does not allow (field repository)
 
 ## firedac
 

@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV314RepoValuesTest.CheckTexts
+TDLTV314RepoValuesTest.ComputedColumns
+TDLTV314RepoValuesTest.DefaultsOfTheRules
+TDLTV314RepoValuesTest.OneUnitAlone
+TDLTV314RepoValuesTest.RequiredNulls
+TDLTV314RepoValuesTest.SilentWithoutRepository
+TDLTV314RepoValuesTest.StatementTexts
+TDLTV314RepoValuesTest.ValueMessages
+TDLTV314RepoValuesTest.ValuesInCode
+TDLTV314RepoValuesTest.ValuesInForm

@@ -47,6 +47,9 @@ platform-divergent-define	tests\dltester\areas\t4e5\DLT.T4e5.PlatformDivergentDe
 assert-with-side-effect	tests\dltester\areas\t5bs1\DLT.T5bs1.AssertSideEffect.pas
 process-handles-not-closed	tests\dltester\areas\v311rules\DLT.V311rules.SystemCalls.pas
 registry-read-needs-admin	tests\dltester\areas\v311rules\DLT.V311rules.SystemCalls.pas
+schema-computed-column-written	tests\dltester\areas\v314repovalues\DLT.V314repovalues.Rules.pas
+schema-required-set-null	tests\dltester\areas\v314repovalues\DLT.V314repovalues.Rules.pas
+schema-value-not-in-check	tests\dltester\areas\v314repovalues\DLT.V314repovalues.Rules.pas
 unit-missing-from-uses	tests\dltester\areas\t4ds5\DLT.T4ds5.UnitMissingFromUses.pas
 read-never-assigned	tests\dltester\areas\t210psf14\DLT.T210psf14.ReadNeverAssigned.pas
 opaque-to-analysis	tests\dltester\areas\t170d\DLT.T170d.OpaqueToAnalysis.pas
