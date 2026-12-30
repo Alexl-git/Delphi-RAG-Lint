@@ -253,9 +253,9 @@ function ResolveDelphiLspPath(const AOverride: string; ABits: Integer = LSP_BITS
 /// </remarks>
 function RunLspProxy(const AOptions: TLspProxyOptions): Integer;
 
-/// <summary>True when RunLspProxy returned while a merge job (a long references search, a lint) still ran on its
-/// thread.</summary>
-/// <returns>False when both lanes had ended, or none was started.</returns>
+/// <summary>True when RunLspProxy returned while one of its threads still ran: a merge job (a long references search, a lint), a pump, the watcher
+/// of the control channel.</summary>
+/// <returns>False when all of them had ended.</returns>
 /// <remarks>Then the process has to end without the finalization of its units: the thread still uses them.</remarks>
 function LspProxyJobStillRuns: Boolean;
 
@@ -267,6 +267,7 @@ uses
   , System.SyncObjs { TEvent: the stand-down watcher's quit signal (v165 LSP-B) }
   , System.JSON
   , DRagLint.Core.JobObject
+  , DRagLint.Core.ThreadEnd { CallOffAndWait }
   , DRagLint.Core.StudioEnv { TStudioEnv: the ONLY source of a RAD Studio path }
   , DRagLint.LSP.TypeFacts { TextHash: the settings key of a stored fact }
   , DRagLint.LSP.Proxy.Settings { TProxySettingsFeed: the project settings DelphiLSP gets from us }
@@ -342,6 +343,9 @@ const
     exit. It is a courtesy, not a contract: whatever is still running after it
     is terminated, because the relay has nothing left to relay. }
   CHILD_REAP_TIMEOUT_MS = 5000;
+  PUMP_END_TIMEOUT_MS = 2000;    { a pump that has not ended then is left, and the process ends without its finalization }
+  ERR_PUMP_QUIET_MS = 50;        { what the child wrote to stderr at its end is still relayed }
+  WATCHER_END_TIMEOUT_MS = 10000; { a stand-down it has taken ends the process sooner }
   LANES_STOP_TIMEOUT_MS = 500;    { after WaitForAnswers: a job that still runs then is a lint or a search nobody waits for }
 
 type
@@ -357,11 +361,11 @@ type
     parties consider finished. Relaying the bytes but not the end-of-stream is
     a deadlock that looks exactly like a hung language server.
 
-    These run as FreeOnTerminate daemons and are deliberately NOT joined. A
-    pump blocked in ReadFile on the client's stdin cannot be woken from
-    outside, so joining it would trade the deadlock above for the same
-    deadlock at shutdown. Once the child's stdout closes there is nothing left
-    to relay, and process exit is the correct way to end them. }
+    Once the child's stdout closes there is nothing left to relay. 2.15: both
+    are then waited for, with a limit (EndPump); a ReadFile on the client's
+    stdin is called off. Until 2.14 the end of the process ended them, and one
+    that took a step between the end of the RTL and the end of the process
+    crashed. }
   TPumpThread = class(TThread)
   private
     FSrc     : THandle;
@@ -932,7 +936,7 @@ begin
   FCloseSrc:= ACloseSrc;
   FCloseDst:= ACloseDst;
   FFramed  := AFramed;
-  FreeOnTerminate:= True;
+  FreeOnTerminate:= False; { RunLspProxy waits for it }
   inherited Create(False);
 end;
 
@@ -965,6 +969,14 @@ begin
     { a TThread swallows what escapes Execute: say it, or the pump just goes quiet }
     on E: Exception do StdErrLine('drag-lint proxy: pump stopped: ' + E.ClassName + ': ' + E.Message);
   end;
+end;
+
+{ Waits for a pump that has nothing to relay any more. True = it has ended and is freed. }
+function EndPump(APump: TPumpThread; AQuietMs: Cardinal): Boolean;
+begin
+  APump.Terminate; { one that has not taken its first step never enters Execute }
+  Result:= CallOffAndWait(APump.Handle, AQuietMs, PUMP_END_TIMEOUT_MS);
+  if Result then APump.Free;
 end;
 
 { Writes a diagnostic line to the real stderr handle.
@@ -1090,6 +1102,8 @@ var
   MergeEngine: TProxyMergeEngine;
   Watcher    : TThread;   { v165 LSP-B: the stand-down watcher, nil without a channel }
   WatchQuit  : TEvent;    { v165 LSP-B: ends the watcher when the session ends }
+  FromClient : TPumpThread;
+  ChildErrors: TPumpThread;
 begin
   Watcher:= nil;
   { Armed BEFORE the child is spawned, so the very first frame -- the IDE's
@@ -1262,9 +1276,7 @@ begin
 
   { Each pump owns the handles only it can know are finished with -- see
     TPumpThread. The main thread keeps ChildOutRd and closes it below. }
-  { No reference is kept: these are FreeOnTerminate daemons that own their own
-    lifetime, and a variable holding a pointer that may already have freed
-    itself is a use-after-free waiting to be written. }
+  { They are ended and freed below (EndPump). }
   { The two LSP directions are framed; the child's stderr is NOT -- it carries
     log lines, not JSON-RPC, and framing it would hold a partial line back
     exactly when someone is reading the log to find out what went wrong. }
@@ -1282,8 +1294,8 @@ begin
         Result:= WriteToChild(ToChild, AFrame, 0, Length(AFrame));
       end);
   end;
-  TPumpThread.Create(GetStdHandle(STD_INPUT_HANDLE), ChildInWr , False, True , True , 'C>S');
-  TPumpThread.Create(ChildErrRd, GetStdHandle(STD_ERROR_HANDLE), True , False, False);
+  FromClient:= TPumpThread.Create(GetStdHandle(STD_INPUT_HANDLE), ChildInWr , False, True , True , 'C>S');
+  ChildErrors:= TPumpThread.Create(ChildErrRd, GetStdHandle(STD_ERROR_HANDLE), True , False, False);
   WatchQuit:= TEvent.Create(nil, {ManualReset=}True, False, '');
   if AOptions.ControlChannel <> nil then
   begin
@@ -1338,10 +1350,18 @@ begin
       { Joined BEFORE returning: the caller frees the channel next. A watcher that
         took a stand-down meanwhile ends the process, so this wait never returns then. }
       WatchQuit.SetEvent;
-      Watcher.WaitFor;
-      Watcher.Free;
-    end;
-    WatchQuit.Free;
+      if WaitForSingleObject(Watcher.Handle, WATCHER_END_TIMEOUT_MS) = WAIT_OBJECT_0 then
+      begin
+        Watcher.Free;
+        WatchQuit.Free;
+      end
+      else GJobStillRuns:= True;
+    end
+    else WatchQuit.Free;
+    { the client's pump waits for the facts of a save before it ends: DelphiLSP is gone, none come }
+    if (GFacts <> nil) and not GFacts.Stop(LANES_STOP_TIMEOUT_MS) then GJobStillRuns:= True;
+    if not EndPump(ChildErrors, ERR_PUMP_QUIET_MS) then GJobStillRuns:= True;
+    if not EndPump(FromClient, 0) then GJobStillRuns:= True;
     if ChildOutRd <> 0 then CloseHandle(ChildOutRd);
     CloseHandle(PI.hThread );
     CloseHandle(PI.hProcess);

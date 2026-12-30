@@ -197,7 +197,8 @@ uses
   DRagLint.Index.OverloadChoice in '..\..\..\src\index\DRagLint.Index.OverloadChoice.pas',
   DRagLint.V312.HeldInterfaces in '..\..\..\src\lint\v312\DRagLint.V312.HeldInterfaces.pas',
   DragLint.Plugin.HintText in '..\..\..\src\delphi-plugin\DragLint.Plugin.HintText.pas',
-  DRagLint.FieldRepo.SchemaKeys in '..\..\..\src\sql\DRagLint.FieldRepo.SchemaKeys.pas';
+  DRagLint.FieldRepo.SchemaKeys in '..\..\..\src\sql\DRagLint.FieldRepo.SchemaKeys.pas',
+  DRagLint.Core.ThreadEnd in '..\..\..\src\core\DRagLint.Core.ThreadEnd.pas';
 
 const
   NL = #13#10;

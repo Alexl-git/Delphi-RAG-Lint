@@ -40315,9 +40315,9 @@
       "status": "shipped",
       "since": "1.33.0-alpha",
       "summary": "Runs the full lint rule set on save so the editor shows what the CLI shows",
-      "intro": "Read this when the editor should publish the same findings as drag-lint lint, including dl:ok markers, instead of the small built-in set. It is the lsp --full-rules flag: opt-in on the bare server, ON by default in VS Code through the dragLint.fullRules setting (set it to false to switch it off). A separate mode from lsp --proxy, which ignores it. A slow machine never loses findings: the lint child is killed only when it makes no progress.",
+      "intro": "Read this when the editor should publish the same findings as drag-lint lint, including dl:ok markers, instead of the small built-in set. It is the lsp --full-rules flag: opt-in on the bare server, ON by default in VS Code through the dragLint.fullRules setting (set it to false to switch it off). With lsp --proxy it applies to the merged findings (--merge-diagnostics). A slow machine never loses findings: the lint child is killed only when it makes no progress.",
       "help": {
-        "what": "`drag-lint lsp --db <file.sqlite> --full-rules` makes the language server publish the same findings as `drag-lint lint`, including dl:ok markers, instead of its small built-in set, and re-runs them on save. The small set is shown at once and replaced when the full one is there (2.10). It is opt-in on the bare server and ON by default in VS Code through the dragLint.fullRules setting.",
+        "what": "`drag-lint lsp --db <file.sqlite> --full-rules` makes the language server publish the same findings as `drag-lint lint`, including dl:ok markers, instead of its small built-in set, and re-runs them on save. When a unit is opened, the small set is shown at once and replaced when the full one is there (2.10). After a save the last full findings stay, at their lines in the new text, until the new ones are there (2.15). It is opt-in on the bare server and ON by default in VS Code through the dragLint.fullRules setting.",
         "when": "Use it when the editor should show what the CLI shows, so a finding is not a surprise at the lint gate.",
         "example": "```text\ndrag-lint lsp --db _D-RAG\\Orders.sqlite --full-rules\n```\n\nNot run with --full-rules; `--full-rules [--no-preprocess]` is on the lsp line of `drag-lint --help` (2.3.0), and the same server answered an initialize request without it. The editor then shows findings as diagnostics each time a file is saved.",
         "flags": "--db names the project index; --full-rules switches the full set on; --no-preprocess skips conditional-compilation handling."
@@ -40357,6 +40357,10 @@
         },
         {
           "ask": "Will a slow machine make the editor lose the full-rules findings of a big file?",
+          "command": "drag-lint lsp --db <file.sqlite> --full-rules"
+        },
+        {
+          "ask": "What does the editor show after a save until the full check has ended?",
           "command": "drag-lint lsp --db <file.sqlite> --full-rules"
         },
         {

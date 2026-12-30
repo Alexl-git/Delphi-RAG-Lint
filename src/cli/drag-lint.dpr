@@ -924,6 +924,7 @@ uses
   DRagLint.MCP.ClientConfig in '..\mcp\DRagLint.MCP.ClientConfig.pas',
   DRagLint.LSP.Server in '..\lsp\DRagLint.LSP.Server.pas',
   DRagLint.LSP.Deferred in '..\lsp\DRagLint.LSP.Deferred.pas',
+  DRagLint.LSP.HeldFindings in '..\lsp\DRagLint.LSP.HeldFindings.pas',
   DRagLint.Core.LiveDocs in '..\core\DRagLint.Core.LiveDocs.pas',
   DRagLint.LSP.Completion in '..\lsp\DRagLint.LSP.Completion.pas',
   DRagLint.LSP.Proxy.Settings in '..\lsp\DRagLint.LSP.Proxy.Settings.pas',
@@ -1437,7 +1438,8 @@ uses
   DRagLint.Report.CodeLists in '..\report\DRagLint.Report.CodeLists.pas',
   DRagLint.Report.CodeListsHtml in '..\report\DRagLint.Report.CodeListsHtml.pas',
   DRagLint.CLI.CodeList in 'DRagLint.CLI.CodeList.pas',
-  DRagLint.Core.EditorArgs in '..\core\DRagLint.Core.EditorArgs.pas';
+  DRagLint.Core.EditorArgs in '..\core\DRagLint.Core.EditorArgs.pas',
+  DRagLint.Core.ThreadEnd in '..\core\DRagLint.Core.ThreadEnd.pas';
 
 begin
   {$IFDEF DL_EUREKALOG}

@@ -133,6 +133,10 @@ type
     function TakeReply(const pBody: TBytes; pStart, pLen: Integer): Boolean;
     /// <summary>No frame is written to DelphiLSP from now on (its stdin is closing).</summary>
     procedure Detach;
+    /// <summary>Ends the thread that asks (2.15). Nothing is asked or written any more, whatever the result.</summary>
+    /// <param name="pMs">The longest wait.</param>
+    /// <returns>True when it has ended; else it still uses this collector, which must stay.</returns>
+    function Stop(pMs: Cardinal): Boolean;
     /// <summary>Waits until no save is queued or being asked.</summary>
     /// <param name="pMs">The longest wait.</param>
     /// <returns>True when the collector is idle.</returns>
@@ -155,7 +159,8 @@ function LspIdentity(const pExe: string): string;
 implementation
 
 uses
-    System.IOUtils
+    Winapi.Windows
+  , System.IOUtils
   , System.Diagnostics
   , DRagLint.LSP.TypeFacts
   , DRagLint.LSP.TypeFactsStore
@@ -394,6 +399,14 @@ begin
     FLock.Leave;
   end;
   FReply.SetEvent;
+end;
+
+function TProxyFactsCollector.Stop(pMs: Cardinal): Boolean;
+begin
+  Detach;
+  FWorker.Terminate;
+  FWake.SetEvent;
+  Result:= WaitForSingleObject(FWorker.Handle, pMs) = WAIT_OBJECT_0;
 end;
 
 function TProxyFactsCollector.WaitIdle(pMs: Cardinal): Boolean;

@@ -45,7 +45,8 @@ uses
   DRagLint.Core.Versions in '..\src\core\DRagLint.Core.Versions.pas',
   DRagLint.Sql.WideBind in '..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.Storage.IndexAge in '..\src\storage\DRagLint.Storage.IndexAge.pas',
-  DRagLint.Storage.Schema in '..\src\storage\DRagLint.Storage.Schema.pas';
+  DRagLint.Storage.Schema in '..\src\storage\DRagLint.Storage.Schema.pas',
+  DRagLint.Core.ThreadEnd in '..\src\core\DRagLint.Core.ThreadEnd.pas';
 
 const
   ROW_COUNT       = 200;

@@ -3231,7 +3231,7 @@ begin
           ProxyOpt.ControlChannel:= ProxyCtl;
           Result:= DRagLint.LSP.Proxy.RunLspProxy(ProxyOpt);
         finally
-          if ProxyCtl <> nil then
+          if (ProxyCtl <> nil) and (IsInProcessHost or not DRagLint.LSP.Proxy.LspProxyJobStillRuns) then
           begin
             ProxyCtl.StandDownComplete;
             ProxyCtl.Free;
