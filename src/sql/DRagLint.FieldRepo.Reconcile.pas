@@ -27,7 +27,7 @@ type
   /// <para>Used by: declaration (DRagLint.FieldRepo.Reconcile.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TRcSourceKind = (rskDataset, rskGrid);
+  TRcSourceKind = (rskDataset, rskGrid, rskControl);
 
   /// <summary>One DFM component that states a value.</summary>
   /// <remarks>
@@ -37,7 +37,8 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRcSource = record
-    /// <summary>Dataset field or grid column.</summary>
+    /// <summary>Dataset field, grid column, or (2.14) a control: its own caption, its label or layout item, a literal of the
+    /// unit.</summary>
     Kind: TRcSourceKind;
     /// <summary>The DFM file (full path).</summary>
     Dfm: string;
@@ -574,6 +575,7 @@ function RcReportText(const pHeader: TRcHeader; const pRows: TArray<TRcRow>; con
 implementation
 
 uses
+  DRagLint.FieldRepo.CaptionRule,
   System.Classes,
   System.Math,
   System.StrUtils,
@@ -581,6 +583,9 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   DRagLint.FieldRepo.DfmReadPlan;
+
+type
+  TKindVotes = array[TRcSourceKind] of Integer; // votes per kind of source
 
 const
   COL_DISPLAY_LABEL = 'DISPLAY_LABEL';
@@ -601,7 +606,7 @@ const
     COL_DISPLAY_WIDTH, COL_ALIGNMENT);
   STATUS_NAMES: array[TRcStatus] of string = ('agree', 'fill', 'drift', 'conflict', 'tie', 'schemaDrift', 'formLocal');
   CLASS_NAMES: array[TRcClass] of string = ('presentation', 'behaviour', 'formLocal', 'lookup', 'event', 'schema');
-  KIND_NAMES: array[TRcSourceKind] of string = ('dataset', 'grid');
+  KIND_NAMES: array[TRcSourceKind] of string = ('dataset', 'grid', 'control');
   ALIGN_NAMES: array[0..2] of string = ('taLeftJustify', 'taRightJustify', 'taCenter');
   GRID_PREFIX = 'Properties.';
   GRID_MAP: array[0..3, 0..1] of string = (('DisplayFormat', COL_DISPLAY_FORMAT), ('EditFormat', COL_EDIT_FORMAT),
@@ -930,6 +935,42 @@ begin
   Result := IsFieldPropsProp(pProp) or SameText(pProp, COL_VISIBLE);
 end;
 
+{ 2.14: the caption repo read-dfm would take (DRagLint.FieldRepo.CaptionRule: spellings of one caption vote together, a
+  placeholder is never chosen). False = every caption is the field name or a placeholder: the votes decide as before. }
+function DecideCaption(var pRow: TRcRow; pTotal: Integer): Boolean;
+var
+  VCandidates: TArray<TCaptionCandidate>;
+  VI, VBest, VVotes: Integer;
+  VTied: Boolean;
+begin
+  SetLength(VCandidates, Length(pRow.Alternatives));
+  for VI := 0 to High(VCandidates) do
+  begin
+    VCandidates[VI].Caption := if pRow.Alternatives[VI].IsFieldName then '' else pRow.Alternatives[VI].Value;
+    VCandidates[VI].Count := pRow.Alternatives[VI].Votes;
+  end;
+  VBest := BestCaption(pRow.FieldName, VCandidates, VTied);
+  Result := (VBest >= 0) and (Length(pRow.Alternatives) > 1);
+  if not Result then
+    Exit;
+  VVotes := 0;
+  for VI := 0 to High(VCandidates) do
+    if SameCaption(VCandidates[VI].Caption, VCandidates[VBest].Caption) then
+      Inc(VVotes, VCandidates[VI].Count);
+  if VTied then
+  begin
+    pRow.Status := rcsTie;
+    pRow.Why := Format('tie: several captions with %d votes each', [VVotes]);
+    Exit;
+  end;
+  pRow.Status := rcsConflict;
+  pRow.PreselectId := pRow.Alternatives[VBest].Id;
+  pRow.Why := Format('majority %d of %d', [VVotes, pTotal]);
+  for VI := 0 to High(pRow.Alternatives) do
+    if pRow.Alternatives[VI].IsFieldName then
+      pRow.Why := Format('majority %d of %d; the field-name caption ranks last', [VVotes, pTotal]);
+end;
+
 { Spec 4: status, preselect and why of a row whose alternatives are sorted. }
 procedure Decide(var pRow: TRcRow);
 var
@@ -994,6 +1035,8 @@ begin
     end;
     Exit;
   end;
+  if SameText(pRow.Prop, COL_DISPLAY_LABEL) and DecideCaption(pRow, VTotal) then
+    Exit;
   VConsidered := nil;
   for VAlt in pRow.Alternatives do
     if not VAlt.IsFieldName then
@@ -1358,26 +1401,23 @@ function AlternativeJson(const pAlt: TRcAlternative; pEvent: Boolean): TJSONObje
 var
   VSources: TJSONArray;
   VSource: TRcSource;
-  VDataset, VGrid: Integer;
+  VVotes: TKindVotes;
 begin
   Result := TJSONObject.Create;
   Result.AddPair('id', TJSONNumber.Create(pAlt.Id));
   Result.AddPair('value', if pAlt.IsDefault then TJSONValue(TJSONNull.Create) else TJSONValue(TJSONString.Create(pAlt.Value)));
   Result.AddPair('isDefault', TJSONBool.Create(pAlt.IsDefault));
   Result.AddPair('votes', TJSONNumber.Create(pAlt.Votes));
-  VDataset := 0;
-  VGrid := 0;
+  VVotes := Default(TKindVotes);
   VSources := TJSONArray.Create;
   for VSource in pAlt.Sources do
   begin
-    if VSource.Kind = rskDataset then
-      Inc(VDataset)
-    else
-      Inc(VGrid);
+    Inc(VVotes[VSource.Kind]);
     VSources.AddElement(SourceJson(VSource));
   end;
-  Result.AddPair('datasetVotes', TJSONNumber.Create(VDataset));
-  Result.AddPair('gridVotes', TJSONNumber.Create(VGrid));
+  Result.AddPair('datasetVotes', TJSONNumber.Create(VVotes[rskDataset]));
+  Result.AddPair('gridVotes', TJSONNumber.Create(VVotes[rskGrid]));
+  Result.AddPair('controlVotes', TJSONNumber.Create(VVotes[rskControl]));
   Result.AddPair('isCurrent', TJSONBool.Create(pAlt.IsCurrent));
   Result.AddPair('isFieldName', TJSONBool.Create(pAlt.IsFieldName));
   Result.AddPair('sources', VSources);
@@ -1467,7 +1507,8 @@ var
   VRow: TRcRow;
   VCounts: TStatusCounts;
   VLastField, VProp: string;
-  VFieldCount, VListed, VDataset, VGrid: Integer;
+  VFieldCount, VListed: Integer;
+  VVotes: TKindVotes;
   VAlt: TRcAlternative;
   VSource: TRcSource;
   VPropCounts: TDictionary<string, TPropCount>;
@@ -1488,8 +1529,7 @@ begin
   VLastField := '';
   VFieldCount := 0;
   VListed := 0;
-  VDataset := 0;
-  VGrid := 0;
+  VVotes := Default(TKindVotes);
   VByProp := TJSONObject.Create;
   VPropCounts := TDictionary<string, TPropCount>.Create;
   VPropOrder := TList<string>.Create;
@@ -1499,10 +1539,7 @@ begin
       Inc(VCounts[VRow.Status]);
       for VAlt in VRow.Alternatives do
         for VSource in VAlt.Sources do
-          if VSource.Kind = rskDataset then
-            Inc(VDataset)
-          else
-            Inc(VGrid);
+          Inc(VVotes[VSource.Kind]);
       if not RcListed(VRow, pFilter) then
         Continue;
       Inc(VListed);
@@ -1541,8 +1578,8 @@ begin
   VTotals.AddPair('allRows', TJSONNumber.Create(Length(pRows)));
   VTotals.AddPair('byStatus', StatusCountsJson(VCounts));
   VTotals.AddPair('byProperty', VByProp);
-  VTotals.AddPair('sources', TJSONObject.Create.AddPair('dataset', TJSONNumber.Create(VDataset))
-    .AddPair('grid', TJSONNumber.Create(VGrid)));
+  VTotals.AddPair('sources', TJSONObject.Create.AddPair('dataset', TJSONNumber.Create(VVotes[rskDataset]))
+    .AddPair('grid', TJSONNumber.Create(VVotes[rskGrid])).AddPair('control', TJSONNumber.Create(VVotes[rskControl])));
   Result.AddPair('fields', VFields);
   Result.AddPair('warnings', StringsJson(pHeader.Warnings));
 end;

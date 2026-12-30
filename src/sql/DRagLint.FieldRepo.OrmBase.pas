@@ -42,6 +42,8 @@ procedure GenerateServerBaseUnit(pOut: TStrings);
 /// <summary>Appends the unit uMicClientDataService: TMicClientDataService&lt;I: IMicObject&gt;, the
 /// named-pipe Load / Save / Delete / NextID of one table with the per-table parts as abstract methods.</summary>
 /// <param name="pOut">Receives the unit's lines; not cleared.</param>
+/// <param name="pThreadStorage">With the property ThreadStorage, which an IDataService of an older project asks for. The client never uses it, and
+/// its type brings FireDAC in.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.KnowBaseUnit (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateBaseUnit (DRagLint.FieldRepo.OrmGen.pas)</para>
@@ -49,7 +51,7 @@ procedure GenerateServerBaseUnit(pOut: TStrings);
 /// <seealso cref="DRagLint.FieldRepo.OrmBase.AddAll"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure GenerateClientBaseUnit(pOut: TStrings);
+procedure GenerateClientBaseUnit(pOut: TStrings; pThreadStorage: Boolean);
 
 implementation
 
@@ -637,10 +639,40 @@ begin
   AddAll(pOut, SERVER_BASE_TAIL);
 end;
 
-procedure GenerateClientBaseUnit(pOut: TStrings);
+{ takes the thread storage out of the client base: its lines, and the bodies and comments that belong to them }
+procedure RemoveThreadStorage(pLines: TStrings);
+
+  procedure Remove(const pFirst: string; pCount: Integer);
+  begin
+    var Index: Integer:= pLines.IndexOf(pFirst);
+    for var I: Integer:= 1 to pCount do
+      pLines.Delete(Index);
+  end;
+
+const
+  BODY_LINES = 5;     // header, begin, one statement, end, blank
+  COMMENT_LINES = 3;  // two of comment, one of code
 begin
-  AddAll(pOut, CLIENT_BASE);
-  AddAll(pOut, CLIENT_BASE_TAIL);
+  Remove('    FThreadStorage: IThreadStorage;', 1);
+  Remove('    /// <summary>The thread storage (unused on the client; IDataService needs it).</summary>', COMMENT_LINES);
+  Remove('    /// <summary>Keeps a thread storage (unused on the client).</summary>', COMMENT_LINES);
+  Remove('    /// <summary>The thread storage (unused on the client).</summary>', COMMENT_LINES - 1);
+  Remove('function TMicClientDataService<I>.GetThreadStorage: IThreadStorage;', BODY_LINES);
+  Remove('procedure TMicClientDataService<I>.SetThreadStorage(const pValue: IThreadStorage);', BODY_LINES);
+end;
+
+procedure GenerateClientBaseUnit(pOut: TStrings; pThreadStorage: Boolean);
+begin
+  var Lines: TStringList:= TStringList.Create;
+  try
+    AddAll(Lines, CLIENT_BASE);
+    AddAll(Lines, CLIENT_BASE_TAIL);
+    if not pThreadStorage then
+      RemoveThreadStorage(Lines);
+    pOut.AddStrings(Lines);
+  finally
+    Lines.Free;
+  end;
 end;
 
 end.

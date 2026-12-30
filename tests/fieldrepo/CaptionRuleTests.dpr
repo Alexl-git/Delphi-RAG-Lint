@@ -93,12 +93,28 @@ begin
   Check('F best: order-independent winner', BestCaption('NAME', [Cand('Alpha', 2), Cand('Zeta', 2)]) = 0);
 end;
 
+procedure TestVotes;
+var
+  VTied: Boolean;
+begin
+  Check('votes: spellings of one caption count together', BestCaption('HOURS', [Cand('Time', 2), Cand('Adj. hrs', 1), Cand('Adj hrs', 2)]) = 2);
+  Check('votes: a placeholder never wins', BestCaption('CODE', [Cand('ZZ', 5), Cand('...', 4), Cand('Label12', 3), Cand('Kind', 1)]) = 3);
+  Check('votes: only placeholders', BestCaption('CODE', [Cand('ZZ', 5), Cand('...', 4)]) = -1);
+  Check('votes: one letter and # are captions', not IsPlaceholderCaption('D') and not IsPlaceholderCaption('#') and not IsPlaceholderCaption('%'));
+  Check('votes: a tie goes to the words of the field name', BestCaption('HEATNO', [Cand('Alpha', 2), Cand('Heat number', 2)], VTied) = 1);
+  Check('votes: that is a tie', VTied);
+  Check('votes: spellings are no tie', (BestCaption('X1', [Cand('Adj hrs', 1), Cand('adj. hrs', 1)], VTied) >= 0) and not VTied);
+  Check('votes: more votes beat the field name', BestCaption('HEATNO', [Cand('Melt', 3), Cand('Heat number', 2)], VTied) = 0);
+  Check('votes: that is no tie', not VTied);
+end;
+
 begin
   try
     TestDefault;
     TestNormalise;
     TestChoose;
     TestBest;
+    TestVotes;
   except
     on E: Exception do
     begin

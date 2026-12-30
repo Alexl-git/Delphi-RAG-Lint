@@ -228,7 +228,7 @@ uses
 
 const
   { every symbol the templates name -> its unit (the TableTools / ORM3 runtime layout) }
-  DEFAULT_UNITS: array [0 .. 96] of array [0 .. 1] of string = (
+  DEFAULT_UNITS: array [0 .. 102] of array [0 .. 1] of string = (
     ('Format', 'System.SysUtils'), ('Exception', 'System.SysUtils'), ('Trim', 'System.SysUtils'),
     { 2.11: the key of a client service as text }
     ('FormatDateTime', 'System.SysUtils'), ('FloatToStr', 'System.SysUtils'), ('BoolToStr', 'System.SysUtils'),
@@ -274,10 +274,13 @@ const
     { 1.66 ORMT2-A: the Binary object format of regions 18 / 19 }
     ('TMicBinaryWriter', 'uMicBinaryStream'), ('TMicBinaryReader', 'uMicBinaryStream'),
     { 2.5 ORMENUMTYPED25: the member check of an explicit-ordinal enumeration (regions 19 / 8) }
-    ('EMicStreamError', 'uMicBinaryStream'));
+    ('EMicStreamError', 'uMicBinaryStream'),
+    { 2.14: the class with List and Delete }
+    ('TMicServerListService', 'uMicServerListService'), ('IListDataService', 'uMicServerListService'), ('TEnumerable', 'System.Generics.Collections'),
+    ('EDatabaseError', 'Data.DB'), ('TDataSet', 'Data.DB'), ('TFunc', 'System.SysUtils'));
 
   { a member access whose type (helper, inline setter) must be in scope although no identifier names it }
-  MEMBER_NEEDS: array [0 .. 9] of array [0 .. 1] of string = (
+  MEMBER_NEEDS: array [0 .. 11] of array [0 .. 1] of string = (
     ('\.(Trim|TrimLeft|TrimRight|Replace|ToUpper|ToLower|Contains|StartsWith|EndsWith|Split|Substring|IndexOf|PadLeft|PadRight|IsEmpty|ToInteger)\b', 'TStringHelper'),
     ('\.(SQL|CommandText)\.(Add|Clear|Text)\b', 'TStrings'),
     ('\.Params\s*\[', 'TFDParams'),
@@ -287,7 +290,11 @@ const
     ('\.AsFMTBCD\b', 'TBcd'),
     ('\.Define\.Rows\b', 'TFDDatSRow'),
     ('\.(ToByte|FromByte|FromInteger)\b', '@enum-helper'),
-    ('\.Text\s*:?=', 'TStrings'));
+    ('\.Text\s*:?=', 'TStrings'),
+    { 2.14: inline, so the compiler has hint H2443 when its unit is not used }
+    ('\bF?QryLoad\.IsEmpty\b', 'TDataSet'),
+    { TList alone is a class of System.Classes too, so the name has no unit in the table }
+    ('\bTList<', 'TEnumerable'));
 
   { v240 ORMGEN24 (owner Q3, 2026-12-22): OrmRefreshUses removes EVERY unit nothing in the unit needs (the 2.3 list of
     TableTools units is retired), except a unit linked for its initialization alone: these name prefixes register a
@@ -310,11 +317,11 @@ const
   { members of the base classes the generated units derive from (TMicObjectBase, TMicServerDataService,
     TMicClientDataService): a generated unit names them unqualified, they are never a unit's symbol -- without this
     the index found Log in FMX.Types and listed it (measured on the fixture, v159 ORMGEN2) }
-  BASE_MEMBERS: array [0 .. 60] of string = ('Log', 'DeleteByKey', 'RequestNextID', 'KeyError', 'KeyPayload', 'KeyText',
+  BASE_MEMBERS: array [0 .. 61] of string = ('Log', 'DeleteByKey', 'RequestNextID', 'KeyError', 'KeyPayload', 'KeyText',
     'CheckKeys', 'NextID', 'Load', 'Save', 'Connected', 'Finish', 'Failed', 'Send', 'ReportReply', 'ReadReply', 'ObjectPayload',
     'FQryLoad', 'FQrySave', 'FCmdNextID', 'ThreadStorage', 'GetThreadStorage', 'SetThreadStorage', 'Modified', 'FModified',
     'GetModified', 'SetModified', 'Initialize', 'Reader', 'Writer', 'Assign', 'AssignTo', 'PrepareLoadSql', 'PrepareSaveSql',
-    'LoadKeys', 'ReadRow', 'SaveKeys', 'WriteParams',
+    'LoadKeys', 'ReadRow', 'SaveKeys', 'WriteParams', 'NewRow',
     { inherited TObject / TComponent members and the System types: never a unit of their own }
     'Create', 'Destroy', 'Free', 'Owner', 'Integer', 'Int64', 'Boolean', 'Byte', 'SmallInt', 'Word', 'Cardinal', 'Double',
     'Single', 'Char', 'TObject', 'TInterfacedObject', 'TGUID', 'IInterface', 'Default', 'SizeOf', 'Assigned', 'Copy', 'SetLength');

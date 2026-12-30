@@ -340,6 +340,8 @@ begin
   TDirectory.CreateDirectory(FRig.P('cc\base'));
   var R: TDLProcResult:= FRig.Verb('gen-orm', ['--code-dir', FRig.P('cc\base'), '--base-units', 'on', '--apply', '--no-backup', '--no-manifest']);
   Assert.AreEqual(0, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
+  { a runtime of its own, which the run does not see: IuMicObject of 2.13 declares IThreadStorage }
+  TFile.Copy(TDLPaths.Repo('tests\dltester\areas\v314datasvc\fixture\IuMicObject-213.pas.txt'), FRig.P('cc\base\IuMicObject.PAS'), True);
   for var Name: string in ['IuMicObject', 'uMicObjectBase'] do
   begin
     var FileName: string:= FRig.P('cc\base\' + Name + '.PAS');

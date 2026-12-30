@@ -46,6 +46,17 @@ your version and the new one. What stays stable: "Stability" in README.md.
   of a binary form are the letters the author typed: search finds them and reports show them. Only the form files of such a project are read again.
   In a newer project with a declared page, an index of 2.13 gets the page of its binary forms with letters at the next run.
 
+### Field Repository: generated units
+- **List and Delete in the data services:** `repo gen-dataservice --list-delete` writes server units with `List('WHERE CITY = :CITY ORDER BY NAME',
+  ['Bristol'], Rows)` and `Delete(Row)`. A failure is told from an empty list. They stand in one more unit, `uMicServerListService`; your base units
+  stay as they are. The client units do not have them yet.
+- **A client compiles no FireDAC for the row classes.** In a new project `IThreadStorage` stands in `uMicThreadStorage`, a unit of the server folder.
+  A project whose `IuMicObject` declares it keeps it there, and new units are written to match. The wiki page says how to move it.
+- **`repo gen-dataservice` needs no client folder:** without `--client-dir` it writes the server units and their registration only, and says so.
+- **The generators write units with a path of up to 259 characters.** From 219 on a run ended with "the path was not found". A longer path is refused
+  with its length, before any unit is written.
+- **`refresh-schema` keeps `TBytes` set by hand** for a `CHAR` or `VARCHAR` column, for example one with `CHARACTER SET OCTETS`. It wrote `string` again.
+- `uMicServerDataService` compiles without hint H2443 (`Data.DB` was missing in its uses clause).
 ### RAD Studio
 - Names and texts with letters outside ASCII are read rightly from an unsaved editor.
 - **Field Repository > Generate / Update ORM Source and Generate DataService Units work for a project with server units and no client
@@ -67,6 +78,16 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **Check the forms you have:** `repo write-dfm --dfm <form.dfm> --direction repo-to-dfm` names the fields that an older version wrote with a class
   FireDAC refuses, and offers the right one, unchecked. A class that was right in a form was never changed.
 - **`repo read-dfm` says when calculated fields need each other** (`NET -> TAX -> NET`), also when the form only closes the loop.
+- **Captions come from the whole form.** `repo read-dfm` took a caption only from the `DisplayLabel` of a persistent field. It now also takes the title
+  of a grid or tree column of any family, the text of a check box, the label beside or above an edit, the layout item, a `DisplayLabel` literal in the
+  unit, and the `DisplayLabel` a form states for an inherited field. They fill an empty caption only: a caption in the repository is never changed, and
+  when several captions have equal votes they are offered unchecked. On four old applications the tables got 66, 31, 124 and 33 captions more.
+- **`ZZ`, `...`, `Label7` are no captions any more**, and two spellings of one caption (`Adj. hrs`, `Adj hrs`) vote together. With equal votes the caption
+  that shares words with the field name wins; before, it was the first one in the alphabet.
+- **A display format that most fields state is stored**, although one form has another one. Before, one different form was enough to store nothing.
+- **`repo reconcile` counts labels and other controls** (`controlVotes`, origin kind `control`), and `repo read-grid` fills the empty captions of the fields its
+  columns show.
+- A data source of a class derived from `TDataSource`, or of the form this one inherits from, leads to its table.
 - **New: `repo check-all`, one check for a build server.** It says whether field repository, Firebird database, forms and generated units agree, and
   writes nothing. Exit code 0 is clean, 1 differences, 2 could not check; a part that could not be compared is never called clean. `--json` gives one
   object. See [repo check-all](docs/wiki/repo-check-all.md).

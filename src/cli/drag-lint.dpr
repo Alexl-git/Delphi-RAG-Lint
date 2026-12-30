@@ -571,6 +571,7 @@ uses
   DRagLint.CLI.RepoLookup in 'DRagLint.CLI.RepoLookup.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-RES }
   DRagLint.CLI.RepoLookupLayer in 'DRagLint.CLI.RepoLookupLayer.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-LAYER }
   DRagLint.Lint.LookupSourceFiltered in '..\lint\DRagLint.Lint.LookupSourceFiltered.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-LINT }
+  DRagLint.FieldRepo.CaptionSources in '..\sql\DRagLint.FieldRepo.CaptionSources.pas', { 2.14 CAPTIONS314: the captions grids, controls and labels show }
   DRagLint.FieldRepo.CaptionRule in '..\sql\DRagLint.FieldRepo.CaptionRule.pas', { v162 LOOKUP-SPEC commit 1, lane ORM3-FILL }
   DRagLint.FieldRepo.Describe in '..\sql\DRagLint.FieldRepo.Describe.pas', { v162 LOOKUP-SPEC commit 1, lane FR3-CLI }
   DRagLint.FieldRepo.GridWriteProps in '..\sql\DRagLint.FieldRepo.GridWriteProps.pas', { v162 LOOKUP-SPEC commit 1, lane GRIDPROP }
@@ -871,6 +872,9 @@ uses
   DRagLint.FieldRepo.NoneRecord in '..\sql\DRagLint.FieldRepo.NoneRecord.pas',
   DRagLint.FieldRepo.OrmUnitSet in '..\sql\DRagLint.FieldRepo.OrmUnitSet.pas',
   DRagLint.FieldRepo.OrmBlocks in '..\sql\DRagLint.FieldRepo.OrmBlocks.pas',
+  DRagLint.FieldRepo.OrmFile in '..\sql\DRagLint.FieldRepo.OrmFile.pas',
+  DRagLint.FieldRepo.OrmStorage in '..\sql\DRagLint.FieldRepo.OrmStorage.pas',
+  DRagLint.FieldRepo.OrmListService in '..\sql\DRagLint.FieldRepo.OrmListService.pas',
   DRagLint.FieldRepo.OrmNewKey in '..\sql\DRagLint.FieldRepo.OrmNewKey.pas',
   DRagLint.FieldRepo.OrmUses in '..\sql\DRagLint.FieldRepo.OrmUses.pas',
   DRagLint.FieldRepo.OrmBase in '..\sql\DRagLint.FieldRepo.OrmBase.pas',
