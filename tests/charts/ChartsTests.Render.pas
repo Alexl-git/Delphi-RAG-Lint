@@ -69,7 +69,7 @@ const
   OLD_PATH = 'reports\old.txt';
   INDEX_DB = 'idx\Micronite2027.sqlite';
   ADDED_NODE = 'TfrmBlueprint4.btnAddOperationClick';
-  ADDED_EDGE_TITLE = 'nw:p3&#45;&gt;focus';
+  ADDED_EDGE_TITLE = 'nw:p3-&gt;focus';
   CLASS_ADDED = 'class="dl-added"';
   CLASS_REMOVED = 'class="dl-removed"';
   EDGE_ADDED = 'class="edge dl-added"';
