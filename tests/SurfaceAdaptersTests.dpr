@@ -45,6 +45,7 @@ uses
   DRagLint.Analysis.SurfaceAdapters
     in '..\src\analysis\DRagLint.Analysis.SurfaceAdapters.pas',
   DRagLint.Preprocess.Types in '..\src\preprocess\DRagLint.Preprocess.Types.pas',
+  DRagLint.Core.PageHint in '..\src\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.SourcePages in '..\src\core\DRagLint.Core.SourcePages.pas';
 
 var

@@ -65,6 +65,7 @@ uses
   DragLint.Plugin.RefactorDialogModel in '..\src\delphi-plugin\DragLint.Plugin.RefactorDialogModel.pas',
   DragLint.Plugin.Telemetry in '..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
   DragLint.Plugin.ThemeHook in '..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
+  DRagLint.Core.PageHint in '..\src\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.SourcePages in '..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',

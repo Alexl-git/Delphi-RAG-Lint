@@ -136,7 +136,12 @@ type
     Preamble : TBytes;     { the BOM read from the file; empty when it had none }
     LineBreak: string;     { #13#10 or #10 }
     Loses    : Boolean;    { the text does not give the bytes back (a stray ANSI byte in a UTF-8 file): Encode refuses }
-    Foreign  : string;     { 2.13: why the file is not written: its declared code page is not the one used here; Encode refuses }
+    Foreign  : string;     { 2.13: why the file is not written: bytes of it are none of its declared code page; Encode refuses }
+    Old      : TBytes;     { 2.14: the bytes the file has now, for TSourceWrite; nil for a new file }
+    LostLine : Integer;    { 2.14: the line of the first byte that does not come back, when Loses }
+    /// <summary>Why Loses is set.</summary>
+    /// <returns>A sentence with the line; '' when nothing is lost.</returns>
+    function LossText: string;
     /// <summary>Decodes a file's bytes and records how they were stored.</summary>
     /// <param name="ABytes">The file's raw bytes (may be empty).</param>
     /// <param name="AText">Out: the text, without the BOM.</param>
@@ -203,8 +208,8 @@ type
     /// <param name="AText">The text to write; its line breaks are written as given.</param>
     /// <param name="APath">The file the bytes are for: the refusal names it.</param>
     /// <returns>Preamble + Encoding.GetBytes(AText).</returns>
-    /// <exception cref="ETextNotWritten">The encoding does not have a character of AText, or the file holds bytes that are
-    /// not valid in it.</exception>
+    /// <exception cref="ETextNotWritten">TSourceWrite.Refusal has a reason: a character of AText that the encoding does not have, bytes that would be
+    /// lost, a page nobody declared.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DocVerbs.AllowLine (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.DocVerbs.DoAllowStaleMarker (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.DocVerbs.DoDocForget (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.ExtractSuperclass.Apply (DRagLint.CLI.ExtractSuperclass.pas) (+14 more)</para>
@@ -846,7 +851,7 @@ const
   MAX_ASCII = 127;
   OTHER_LINES_CHANGED = -1; { ApplyGroup's AApplied: the result was thrown away }
   LINE_OUTSIDE = 'a line outside the changed ones would change (an engine defect)';
-  LOSES_BYTES = 'its characters cannot be written back as they are (a character that is not valid in the encoding of the file)';
+  LOSES_BYTES = 'its characters cannot be written back as they are (a character that is not valid in the encoding of the file, line %d)';
 
 { The code point starting at S[I] and how many UTF-16 units it spans (2 for a valid surrogate pair). }
 function CodePointAt(const S: string; I: Integer; out ALen: Integer): Integer;
@@ -1108,16 +1113,29 @@ begin
   Result.Encoding:= TSourceFile.EncodingOf(ABytes, Skip, APath);
   Result.Preamble:= Copy(ABytes, 0, Skip);
   AText:= TSourceFile.DecodeText(ABytes, APath);
+  Result.Old    := ABytes;
   Result.Foreign:= TSourcePage.WriteRefusal(APath, ABytes);
-  Result.Loses:= False;
+  Result.Loses   := False;
+  Result.LostLine:= 0;
   for var Ch: Char in AText do
     if Ord(Ch) > MAX_ASCII then
     begin
       var Back: TBytes:= Result.Preamble + Result.Encoding.GetBytes(AText);
       Result.Loses:= (Length(Back) <> Length(ABytes)) or not CompareMem(Pointer(Back), Pointer(ABytes), Length(ABytes));
+      if Result.Loses then
+      begin
+        var At: Integer:= 0;
+        while (At < Length(Back)) and (At < Length(ABytes)) and (Back[At] = ABytes[At]) do Inc(At);
+        Result.LostLine:= TSourcePage.LineOfByte(ABytes, At);
+      end;
       Break;
     end;
   Result.LineBreak:= LineBreakOf(AText);
+end;
+
+function TTextFileFormat.LossText: string;
+begin
+  Result:= if Loses then Format(LOSES_BYTES, [LostLine]) else '';
 end;
 
 class function TTextFileFormat.ReadFile(const APath: string; out AText: string): TTextFileFormat;
@@ -1137,9 +1155,8 @@ end;
 function TTextFileFormat.Encode(const AText: string; const APath: string): TBytes;
 begin
   var Why: string:= Foreign;
-  if (Why = '') and Loses then Why:= LOSES_BYTES;
-  if (Why = '') and IsAnsi then Why:= TSourcePage.NewTextRefusal(APath, AText);
-  if Why = '' then Why:= TUnfitText.Reason(AText, Encoding);
+  if Why = '' then Why:= LossText;
+  if Why = '' then Why:= TSourceWrite.Refusal(APath, Old, AText, Encoding);
   if Why <> '' then raise ETextNotWritten.Create((if APath <> '' then APath + ': ' else '') + Why);
   Result:= Preamble + Encoding.GetBytes(AText);
 end;
@@ -2057,7 +2074,7 @@ begin
         R.Fmt    := TTextFileFormat.Decode(R.OldBytes, R.OldText, R.Path);
         if R.Fmt.Loses or (R.Fmt.Foreign <> '') then
         begin
-          R.Refused:= if R.Fmt.Foreign <> '' then R.Fmt.Foreign else LOSES_BYTES;
+          R.Refused:= if R.Fmt.Foreign <> '' then R.Fmt.Foreign else R.Fmt.LossText;
           Inc(ASkippedEdits, Pair.Value.Count);
         end
         else
@@ -2070,8 +2087,7 @@ begin
           end
           else if R.Applied > 0 then
           begin
-            R.Refused:= if R.Fmt.IsAnsi then TSourcePage.NewTextRefusal(R.Path, R.NewText) else ''; { 2.13 }
-            if R.Refused = '' then R.Refused:= TUnfitText.Reason(R.NewText, R.Fmt.Encoding); { a '?' would be written in its place }
+            R.Refused:= TSourceWrite.Refusal(R.Path, R.OldBytes, R.NewText, R.Fmt.Encoding); { a '?' would be written in its place }
             if R.Refused <> '' then Inc(ASkippedEdits, R.Applied);
           end;
         end;

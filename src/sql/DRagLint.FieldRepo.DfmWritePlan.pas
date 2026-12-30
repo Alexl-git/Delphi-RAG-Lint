@@ -835,7 +835,7 @@ begin
     if VEvents and not Result then
       Break;
     VUnit := nil;
-    VDoc := TDfmDocument.Create(pDfm, ExtractFileName(pFile.DfmName));
+    VDoc := TDfmDocument.Create(pDfm, ExtractFileName(pFile.DfmName), pFile.DfmName);
     try
       if pFile.PasName <> '' then
         VUnit := TDfmUnitDocument.Create(pPas, ExtractFileName(pFile.PasName));
@@ -1101,8 +1101,8 @@ begin
     raise EDfmReadError.CreateFmt('the DFM does not exist: %s', [pFile]);
   VFile.DfmBytes := TSourceFile.ReadAllBytes(VFile.DfmName);
   NoteRead(VFile.DfmName, VFile.DfmBytes);
-  FDoc := if FEvents.BinaryForms then TDfmDocument.CreateAny(VFile.DfmBytes, ExtractFileName(VFile.DfmName))
-    else TDfmDocument.Create(VFile.DfmBytes, ExtractFileName(VFile.DfmName));
+  FDoc := if FEvents.BinaryForms then TDfmDocument.CreateAny(VFile.DfmBytes, ExtractFileName(VFile.DfmName), VFile.DfmName)
+    else TDfmDocument.Create(VFile.DfmBytes, ExtractFileName(VFile.DfmName), VFile.DfmName);
   if FDoc.IsBinary then
   begin
     VFile.BinaryBytes := VFile.DfmBytes;
@@ -1454,7 +1454,7 @@ begin
       VBytes := TSourceFile.ReadAllBytes(pFile);
       NoteRead(pFile, VBytes);
       VForm := LoadDfmForm(pFile);
-      VDoc := TDfmDocument.Create(VBytes, ExtractFileName(pFile));
+      VDoc := TDfmDocument.Create(VBytes, ExtractFileName(pFile), pFile);
       FModuleTargets := FModuleTargets + DatasetTargets(VForm, VDoc, VForm.FormName + '.');
     except
       on E: EDfmReadError do
@@ -3042,7 +3042,7 @@ var
   VText: string;
   VOk: Boolean;
 begin
-  VDoc := TDfmDocument.Create(pBytes, ExtractFileName(pFile.DfmName) + ' (as it would be written)');
+  VDoc := TDfmDocument.Create(pBytes, ExtractFileName(pFile.DfmName) + ' (as it would be written)', pFile.DfmName);
   try
     for VItem in pItems do
     begin

@@ -28,7 +28,7 @@ uses
   DRagLint.CLI.DbArg { 2.8 ASK28: a --db that is not there },
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- context_body_token_cap, draglint_description, draglint_extractor_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.CLI.RenewHint
-  , DRagLint.Project.SourcePages { 2.13 }
+  , DRagLint.CLI.CodePages { 2.13 }
   , DRagLint.CLI.VerbHint
   , DRagLint.Core.DirWalk { TryCreateFolder }
   , DRagLint.Core.FileTime
@@ -3451,7 +3451,7 @@ var
   Watch: IInterface;
 begin
   pCommand:= '';
-  AnswerFromFolders; { 2.13: the code page of a file without an open index }
+  AnswerFromCommandLine; { 2.13: the code page of a file without an open index }
   if DRagLint.CLI.HeapMM.HeapMemoryManagerInstalled then
     DRagLint.Core.Indexer.SetIndexMemoryManagerName('process heap'); { 2.1 PARWALK2: the profile line names it }
   try

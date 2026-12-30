@@ -214,7 +214,7 @@ begin
   FIndex := pIndex;
   FNames := TFrUiNames.Load(EventUiNamesFile);
   FUnits := TObjectDictionary<string, TFrUnitRoutines>.Create([doOwnsValues]);
-  FDocument := TDfmDocument.CreateAny(TSourceFile.ReadAllBytes(pDfm), ExtractFileName(pDfm));
+  FDocument := TDfmDocument.CreateAny(TSourceFile.ReadAllBytes(pDfm), ExtractFileName(pDfm), pDfm);
   FFormName := FDocument.Objects[0].Name;
   FFormClass := FDocument.Objects[0].ObjClass;
   FIsInherited := SameText(FDocument.Objects[0].Kind, KIND_INHERITED);

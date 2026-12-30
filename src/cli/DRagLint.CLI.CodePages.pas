@@ -87,12 +87,18 @@ function PageFileLines(const pStore: ISymbolStore): TArray<string>;
 /// <returns>A new array of {path, page, source, hint, lossy}; the caller frees it or hands it over.</returns>
 function PageFilesJson(const pStore: ISymbolStore): TJSONArray;
 
+/// <summary>Before a command runs: files that no open index knows get the page of the project after --project, without one that of the settings
+/// of their folder.</summary>
+/// <remarks>2.14. A command such as font-replace opens no index: it took a form of a declared project for one without a page.</remarks>
+procedure AnswerFromCommandLine;
+
 implementation
 
 uses
   DRagLint.CLI.RenewHint,
   DRagLint.CLI.Support,
   DRagLint.Core.Encoding,
+  DRagLint.Core.FormText,
   DRagLint.Core.Model,
   DRagLint.Core.PageHint,
   DRagLint.Project.Settings,
@@ -100,7 +106,8 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   System.IOUtils,
-  System.RegularExpressions;
+  System.RegularExpressions,
+  System.StrUtils;
 
 type
   { ends the run when the caller lets it go }
@@ -117,6 +124,26 @@ destructor TPagesRun.Destroy;
 begin
   TSourcePages.EndRun;
   inherited;
+end;
+
+procedure AnswerFromCommandLine;
+const
+  FIRST_ARGUMENT = 2; { ParamStr(1) is the command }
+begin
+  var Project: string:= '';
+  for var I: Integer:= FIRST_ARGUMENT to ParamCount - 1 do
+    if SameText(ParamStr(I), '--project') then Project:= ExpandFileName(ParamStr(I + 1));
+  if not MatchText(ExtractFileExt(Project), ['.dproj', '.dpr', '.dpk']) or not TFile.Exists(Project) then
+  begin
+    AnswerFromFolders;
+    Exit;
+  end;
+  AnswerFromFolders(
+    function(const pFolder: string): TPageRule
+    begin
+      var Build: TActiveBuild:= ResolveIndexBuild(Project, '', '');
+      Result:= ReadPageRule(TProjectSettings.ResolveAnchor(Build.Dproj, pFolder, '', ''), Build.Dproj, Build.Platform, Build.Config, '');
+    end);
 end;
 
 { The project file beside X\_D-RAG\App.sqlite, '' when there is none. }
@@ -255,6 +282,21 @@ begin
   Result:= ResolveIndexBuild(pProjectFile, Typed.Platform, Typed.Config);
 end;
 
+{ Old form files whose letters stand as numbers, or inside a binary form: only their content says that they have a page. The rule of the next run
+  is the one of the process. }
+function CountOwedForms(const pPages: TArray<TFilePage>): Integer;
+begin
+  Result:= 0;
+  for var F: TFilePage in pPages do
+  begin
+    var Bytes: TBytes;
+    if not (F.Origin in [spoAscii, spoBinary]) or not F.Path.ToLower.EndsWith('.dfm') then Continue;
+    if not TFile.Exists(F.Path) or not TryReadSourceBytes(F.Path, Bytes) then Continue;
+    if (if IsBinaryForm(Bytes) then Length(FormInItsPage(Bytes, F.Path)) <> Length(Bytes) else TSourcePage.OfFile(F.Path, Bytes, spfIndex).CodePage <> 0) then
+      Inc(Result);
+  end;
+end;
+
 { How many files the next run reads in another page. }
 function CountOwed(const pStore: ISymbolStore; const pPages: TArray<TFilePage>; const pReport: TPageReport): Integer;
 begin
@@ -280,9 +322,11 @@ begin
       if (F.Origin = spoUtf8) and (Declared.Page = UTF8_PAGE) then Page:= UTF8_PAGE;
       if Page <> F.Page then Inc(Result);
     end;
-    if (pReport.NotStored = 0) or not Rule.IsDeclared then Exit;
+    if not Rule.IsDeclared or ((pReport.NotStored = 0) and not Rule.OldForms) then Exit;
     TSourcePages.BeginRun(Rule);
     try
+      if Rule.OldForms then Result:= Result + CountOwedForms(pPages);
+      if pReport.NotStored = 0 then Exit;
       for var Stamp: TFileStamp in pStore.GetAllFileStamps do
       begin
         var Bytes: TBytes;

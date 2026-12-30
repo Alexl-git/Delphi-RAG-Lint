@@ -590,7 +590,7 @@ begin
         pEvidence := pEvidence + [Ev('dfm', 'an ancestor DFM is not readable: ' + string.Join('; ', VAncestry.Notes), False)];
       Break;
     end;
-    VDoc := TDfmDocument.Create(TSourceFile.ReadAllBytes(VNext), ExtractFileName(VNext));
+    VDoc := TDfmDocument.Create(TSourceFile.ReadAllBytes(VNext), ExtractFileName(VNext), VNext);
     try
       VBlock := FindBlock(VDoc, pDataset.Name);
       if VBlock > 0 then
@@ -622,7 +622,7 @@ begin
   try
     try
       VForm := LoadDfmForm(pFile);
-      VDoc := TDfmDocument.Create(TSourceFile.ReadAllBytes(pFile), ExtractFileName(pFile));
+      VDoc := TDfmDocument.Create(TSourceFile.ReadAllBytes(pFile), ExtractFileName(pFile), pFile);
       VNext := 1;
       for VDataset in VForm.Datasets do
       begin

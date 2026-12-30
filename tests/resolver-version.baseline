@@ -878,7 +878,9 @@
 # 2.10.0 hash only: the slice of ParamModeAt reaches to the next routine, over a class that got one more method (IsIntrinsicWrite); no resolving code changed.
 # superseded: 2.12.0|c75d6ed9056e06afd02dfd1e1b9741f198b5b26e3aaabfc8e3306b0eb683a832
 #   2026-12-29 INT33, 2.13.0: strong aliases, unit aliases, real constants, for..in without GetEnumerator, resolve order of 2.13.
-2.13.0|e9398a77e344dc9e3c2b784c8711138716756045c6ca8898f6917d09218b3468
+# superseded: 2.13.0|e9398a77e344dc9e3c2b784c8711138716756045c6ca8898f6917d09218b3468
+#   2026-12-30 CODEPAGE314 (no version step): EnsureUtf8Bytes reads the numbers of an old FORM file as letters of its page; for a source file it does what it did. A project of 49 files (100,347 references) indexed with the 2.13.0 engine and with this one: 68 of 69 tables equal, the last differs in one time stamp.
+2.13.0|c799f131753ba43f26e53ab643957788452c0d0b959866e8cd45739966c8d5da
 # superseded: 2.12.0|9cf06c624a12f580e99e84139f4b70a20d0fc0542248850bcc7691fc595cfbdd
 #   same version, not released yet: a cast of a variable to its own type keeps the helper of the place the variable was declared at (two helpers of one type).
 # superseded: 2.12.0|9429077181992fd1c4b098888bca272a320b3997d0e4412a8a8f857260540d94

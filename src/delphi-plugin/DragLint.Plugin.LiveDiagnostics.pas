@@ -145,7 +145,8 @@ var
 implementation
 
 uses
-  System.Classes
+  DRagLint.Core.Encoding
+  , System.Classes
   , System.JSON
   , System.IOUtils
   , System.Generics.Collections
@@ -722,7 +723,6 @@ var
   Read  : Integer                   ;
   Pos   : Integer                   ;
   Chunk : array[0..8191] of AnsiChar;
-  SB    : TStringBuilder            ;
 begin
   Result:= '';
   AFilePath:= '';
@@ -732,7 +732,7 @@ begin
   AFilePath:= Buf.FileName;
   Reader   := Buf.CreateReader;
   if Reader = nil then Exit;
-  SB:= TStringBuilder.Create;
+  var Buffer: TBytesStream:= TBytesStream.Create; { decoded as a whole: a letter can stand on the edge of two parts }
   try
     { v0.46 BUG FIX: read to true EOF (GetText returns 0), NOT until the first
       short read. IOTAEditReader.GetText may return fewer bytes than requested
@@ -741,15 +741,14 @@ begin
       silently vanished while earlier ones (line 979) showed. }
     Pos:= 0;
     repeat
-      Read:= Reader.GetText(Pos, @Chunk[0], SizeOf(Chunk) - 1);
+      Read:= Reader.GetText(Pos, @Chunk[0], SizeOf(Chunk));
       if Read <= 0 then Break;
-      Chunk[Read]:= #0;
-      SB.Append(string(AnsiString(Chunk)));
+      Buffer.WriteBuffer(Chunk[0], Read);
       Inc(Pos, Read);
     until False;
-    Result:= SB.ToString;
+    Result:= TSourcePage.EditorText(Copy(Buffer.Bytes, 0, Buffer.Size));
   finally
-    SB.Free;
+    Buffer.Free;
   end;
 end; // function
 

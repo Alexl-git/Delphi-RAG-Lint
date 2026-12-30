@@ -635,7 +635,7 @@ begin
   end;
 
   BeforeBytes:= TSourceFile.ReadAllBytes(AFile);
-  BeforeText := TSourcePage.ByteText(BeforeBytes);
+  BeforeText := TSourceFile.DecodeText(BeforeBytes, AFile);
 
   if AMode = fmDryRun then
   begin
@@ -682,7 +682,7 @@ begin
         Result.StdoutText:= Output;
         Exit;
       end;
-      Result.DiffText  := SimpleDiff(BeforeText, TSourcePage.ByteText(TSourceFile.ReadAllBytes(TargetFile)), AFile);
+      Result.DiffText  := SimpleDiff(BeforeText, TSourceFile.DecodeText(TSourceFile.ReadAllBytes(TargetFile), AFile), AFile);
       Result.StdoutText:= Result.DiffText;
       Result.ExitCode  := 0;
       Result.Success   := True;
@@ -748,6 +748,17 @@ begin
     var FpBefore: TArray<string>:= SymbolFingerprint(BeforeBytes, AFile, OkBefore);
     var AfterBytes: TBytes      := TSourceFile.ReadAllBytes(AFile);
     var FpAfter  : TArray<string>:= SymbolFingerprint(AfterBytes, AFile, OkAfter);
+
+    { 2.14: the letters outside ASCII are the same, in the same order. The formatter knows no code page, so nothing it does may touch them. }
+    var Changed: string:= TSourceWrite.LettersChanged(BeforeBytes, AfterBytes, AFile);
+    if Changed <> '' then
+    begin
+      TFile.Copy(BackupFile, AFile, True);
+      Result.ExitCode  := FMT_VERIFY_FAILED;
+      Result.StdoutText:= System.SysUtils.Format('post-format verification FAILED for %s: %s. The original has been restored; nothing was lost. Formatter: %s (%s).',
+        [AFile, Changed, ResolvedYadf, (if Ver <> '' then Ver else 'no version resource')]);
+      Exit;
+    end;
 
     if OkBefore and (not OkAfter) then
     begin

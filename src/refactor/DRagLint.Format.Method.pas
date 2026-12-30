@@ -268,10 +268,11 @@ end;
 
 { ---------- the answer ---------- }
 
-function TextOf(const pUnit: TBytes; const pBytes: TBytes): string;
+{ A part of the unit, in the page of the unit. pPath is the file of the project, not a copy of it. }
+function TextOf(const pPath: string; const pUnit: TBytes; const pBytes: TBytes): string;
 begin
   var Bom:= 0;
-  Result:= TSourceFile.EncodingOf(pUnit, Bom).GetString(pBytes);
+  Result:= TSourceFile.EncodingOf(pUnit, Bom, pPath).GetString(pBytes);
 end;
 
 function NumberAt(const pParts: TArray<string>; pIndex: Integer): Integer;
@@ -281,7 +282,7 @@ begin
 end;
 
 { EDIT start end first-line last-line length + the new bytes; NOCHANGE start end first-line last-line; DECLINE reason text. }
-procedure ReadAnswer(const pBytes: TBytes; var pAnswer: TMethodFormatAnswer);
+procedure ReadAnswer(const pPath: string; const pBytes: TBytes; var pAnswer: TMethodFormatAnswer);
 const
   WORD_EDIT = 'EDIT';
   WORD_SAME = 'NOCHANGE';
@@ -312,7 +313,7 @@ begin
   pAnswer.LineEnd:= NumberAt(Parts, AT_LAST_LINE);
   if (pAnswer.StartByte < 0) or (pAnswer.EndByte < pAnswer.StartByte) or (pAnswer.EndByte > Length(pAnswer.OldBytes)) then
     raise EFormatMethod.Create('the unit was changed while it was formatted; try again');
-  pAnswer.Before:= TextOf(pAnswer.OldBytes, Copy(pAnswer.OldBytes, pAnswer.StartByte, pAnswer.EndByte - pAnswer.StartByte));
+  pAnswer.Before:= TextOf(pPath, pAnswer.OldBytes, Copy(pAnswer.OldBytes, pAnswer.StartByte, pAnswer.EndByte - pAnswer.StartByte));
   pAnswer.After:= pAnswer.Before;
   pAnswer.Kind:= mfSame;
   if Parts[0] = WORD_SAME then
@@ -321,8 +322,11 @@ begin
   var NewText:= Copy(pBytes, LineLength + 1, MaxInt);
   if Length(NewText) <> NumberAt(Parts, AT_LENGTH) then
     raise EFormatMethod.Create('the answer of the formatter was cut off');
-  pAnswer.After:= TextOf(pAnswer.OldBytes, NewText);
+  pAnswer.After:= TextOf(pPath, pAnswer.OldBytes, NewText);
   pAnswer.NewBytes:= Copy(pAnswer.OldBytes, 0, pAnswer.StartByte) + NewText + Copy(pAnswer.OldBytes, pAnswer.EndByte, MaxInt);
+  var Changed:= TSourceWrite.LettersChanged(pAnswer.OldBytes, pAnswer.NewBytes, pPath);
+  if Changed <> '' then
+    raise EFormatMethod.Create('nothing was changed: ' + Changed);
 end;
 
 function SameBytes(const pLeft, pRight: TBytes): Boolean;
@@ -348,7 +352,7 @@ begin
     raise EFormatMethod.CreateFmt('the formatter failed (exit %d): %s', [ExitCode, Errors]);
   if not SameBytes(Result.OldBytes, TSourceFile.ReadAllBytes(pRequest.FileName)) then
     raise EFormatMethod.Create('the unit was changed while it was formatted; try again');
-  ReadAnswer(Answer, Result);
+  ReadAnswer(if pRequest.RealName <> '' then pRequest.RealName else pRequest.FileName, Answer, Result);
 end;
 
 { ---------- write ---------- }

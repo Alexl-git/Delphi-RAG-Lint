@@ -4438,7 +4438,11 @@ begin
         for var Ed: TTextEdit in Edits do
           if MatchText(ExpandFileName(Ed.FilePath), FixWrite.LeftOut) then Inc(LeftOutEdits);
       end
-      else Touched:= TTextEditApplier.Apply(Edits, not AArgs.NoBackup, ApplySkipped);
+      else
+      begin
+        Touched:= TTextEditApplier.Apply(Edits, not AArgs.NoBackup, ApplySkipped);
+        if (Touched = 0) and (ApplySkipped > 0) then FixWrite.State:= fwsRefused; { 2.14: the writer said why on stderr; nothing is applied }
+      end;
       KeepForUndo(Before);
       Writeln(FixTierSummaryLine(TierBook, Targeted, DeferredOwners, True, FixWrite, Edits));
       { Report EDITS WRITTEN, not fixable FINDINGS. FixCount counts findings and

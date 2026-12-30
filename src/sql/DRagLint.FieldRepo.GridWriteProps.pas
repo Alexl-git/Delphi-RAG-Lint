@@ -155,8 +155,8 @@ function EntryIndex(const pEntries: TArray<string>; const pKey: string): Integer
 /// <param name="pProp">The collection property name.</param>
 /// <param name="pEdits">The chosen property rows of the grid's items.</param>
 /// <param name="pItems">The new items.</param>
-/// <returns>The literal.</returns>
-/// <exception cref="EDfmWriteError">An edited item does not exist.</exception>
+/// <returns>The literal, for SetProp with pByteText: the old items keep their bytes and numbers, new letters are in the notation of the form.</returns>
+/// <exception cref="EDfmWriteError">An edited item does not exist, or the code page of an old form does not have a letter.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridWrite.AddPlacementObjects (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWriteProps.RecordPropEdits (DRagLint.FieldRepo.GridWriteProps.pas)</para>
@@ -467,10 +467,14 @@ begin
       VLines[High(VLines)] := VLines[High(VLines)].Substring(0, Length(VLines[High(VLines)]) - 1); // the closing '>'
     end;
   for VEdit in pEdits do
-    EditGridItem(VLines, VEdit);
+  begin
+    var VInNotation: TGridWritePropRow := VEdit;
+    VInNotation.Literal := pDoc.NewText(VEdit.Literal);
+    EditGridItem(VLines, VInNotation);
+  end;
   Result := string.Join(CRLF, VLines);
-  for VLine in pItems do
-    Result := Result + CRLF + ITEM_STEP + VLine;
+  { as a whole: a value can go over several lines }
+  if pItems <> nil then Result := Result + pDoc.NewText(CRLF + ITEM_STEP + string.Join(CRLF + ITEM_STEP, pItems));
   Result := Result + '>';
 end;
 

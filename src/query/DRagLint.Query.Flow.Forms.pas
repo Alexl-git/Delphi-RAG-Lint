@@ -67,7 +67,7 @@ begin
   try
     LBytes:= TSourceFile.ReadAllBytes(APath);
     if LBytes = nil then Exit;
-    LBytes:= if IsBinaryDfmBytes(APath, LBytes) then TEncoding.UTF8.GetBytes(DfmBinaryText(LBytes)) else EnsureUtf8Bytes(LBytes, APath);
+    LBytes:= if IsBinaryDfmBytes(APath, LBytes) then TEncoding.UTF8.GetBytes(DfmBinaryText(LBytes, APath)) else EnsureUtf8Bytes(LBytes, APath);
     var LParser: IParser:= TDFMParser.Create;
     LForm:= LParser.Parse(LBytes, '');
   except  // a locked or damaged form is reported to the user as not in the index

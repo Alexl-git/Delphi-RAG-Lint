@@ -63,6 +63,7 @@ begin
   GPlanned.Add(LowerCase(AFinding.FilePath) + '|' + Plan.Literal);
   GPlanned.Add('name|' + LowerCase(AFinding.FilePath) + '|' + LowerCase(Plan.Name));
   Result:= XcPlanEdits(AFinding.FilePath, Plan);
+  for var I: Integer:= 0 to High(Result) do Result[I].OwnWords:= Plan.Name; { a name the user gave can have letters the file does not have yet }
 end;
 
 procedure RegisterXConstFixers;

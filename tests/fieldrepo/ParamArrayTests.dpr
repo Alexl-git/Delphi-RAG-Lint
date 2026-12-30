@@ -14,6 +14,7 @@ uses
   , System.StrUtils
   , DRagLint.FieldRepo.ParamArray in '..\..\src\sql\DRagLint.FieldRepo.ParamArray.pas'
   , DRagLint.FieldRepo.ParamArray.Prepare in '..\..\src\sql\DRagLint.FieldRepo.ParamArray.Prepare.pas',
+  DRagLint.Core.PageHint in '..\..\src\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.SourcePages in '..\..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',

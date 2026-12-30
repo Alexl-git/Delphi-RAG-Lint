@@ -30,6 +30,7 @@ uses
   DragLint.Plugin.ThemeHook in '..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
   DRagLint.Core.StallJudge in '..\src\core\DRagLint.Core.StallJudge.pas',
   DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas',
+  DRagLint.Core.PageHint in '..\src\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.SourcePages in '..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',

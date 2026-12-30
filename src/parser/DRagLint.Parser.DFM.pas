@@ -412,14 +412,25 @@ begin
   AState.DfmObjects.Add(Row);
 end;
 
+const
+  DfmBmpMax        = $FFFF;   { last code point that is one UTF-16 unit }
+  DfmCodePointMax  = $10FFFF; { last Unicode code point }
+  DfmSuppBase      = $10000;  { first supplementary code point }
+  DfmHiSurrogate   = $D800;
+  DfmLoSurrogate   = $DC00;
+  DfmSurrogateBits = 10;
+  DfmSurrogateMask = $3FF;
+
 /// <summary>Decodes a DFM `string` value node to its logical text: joins
 /// quoted_string atoms (unescaping '' -> '), and renders char_code (#nn)
-/// atoms as a single space (search-friendly).</summary>
+/// atoms as a single space (search-friendly). A number with a leading zero is a letter
+/// of a form in a declared code page (CodesToCharacters, 2.14): only such forms are parsed again for it.</summary>
 function DfmDecodeString(const ANode: TTSNode; const ASource: TBytes): string;
 var
   i   : Integer;
   Atom: TTSNode;
   Raw : string ;
+  Code: Integer;
 begin
   Result:= '';
   for i:= 0 to ANode.NamedChildCount - 1 do
@@ -432,19 +443,13 @@ begin
         Raw:= Copy(Raw, 2, Length(Raw) - 2);
       Result:= Result + StringReplace(Raw, '''''', '''', [rfReplaceAll]);  // dl:ok concat-in-loop@e758 -- one DFM string atom per iteration, a handful of short pieces, never a hot path
     end
+    else if (Atom.NodeType = 'char_code') and NodeText(Atom, ASource).StartsWith('#0') and TryStrToInt(NodeText(Atom, ASource).Substring(1), Code)
+            and (Code > Ord(' ')) and (Code <= DfmBmpMax) then
+      Result:= Result + Char(Code)  // dl:ok concat-in-loop@fc61 -- one char_code atom per iteration, same bounded loop
     else if Atom.NodeType = 'char_code' then
       Result:= Result + ' ';  // dl:ok concat-in-loop@9c4f -- one char_code atom per iteration, same bounded loop
   end;
 end;
-
-const
-  DfmBmpMax        = $FFFF;   { last code point that is one UTF-16 unit }
-  DfmCodePointMax  = $10FFFF; { last Unicode code point }
-  DfmSuppBase      = $10000;  { first supplementary code point }
-  DfmHiSurrogate   = $D800;
-  DfmLoSurrogate   = $DC00;
-  DfmSurrogateBits = 10;
-  DfmSurrogateMask = $3FF;
 
 { 151 Y2: TDfmPropertyRow.ValueKind of a value node. }
 function DfmPropValueKind(const AValue: TTSNode): string;

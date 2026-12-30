@@ -2471,11 +2471,11 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.13.0",
-      "summary": "Old source files without a byte order mark are read in the code page the project declares: 1251, 866, 932 and others",
+      "summary": "Old source and form files without a byte order mark are read and written in the code page the project declares: 1251, 866, 932 and others",
       "intro": "Read this when a project from an older Delphi has Russian, Greek or Japanese texts and drag-lint does not find or show them: how to name the code page once, what is taken from the .dproj or .cfg, and what writers do with such files.",
       "help": {
-        "what": "A source file without a byte order mark that is no UTF-8 does not say its code page. `drag-lint index` takes it from the setting `source.codePage` (single files: `source.codePageFiles`), from `DCC_CodePage` or `DCC_AdditionalSwitches` of the `.dproj` or from `--codepage:` in the `.cfg`; without any of them it is Windows-1252. The index stores the page of every file and parses a file again when its page changes.",
-        "when": "Use it when texts outside ASCII are not found or come out as wrong letters, or when an index run notes that files look like another code page.",
+        "what": "A source file without a byte order mark that is no UTF-8 does not say its code page. `drag-lint index` takes it from the setting `source.codePage` (single files: `source.codePageFiles`), from `DCC_CodePage` or `DCC_AdditionalSwitches` of the `.dproj` or from `--codepage:` in the `.cfg`; without any of them it is Windows-1252. The index stores the page of every file and parses a file again when its page changes. Repairs and refactorings write a file in the same page and touch no byte outside the change; a new letter that the page does not have is refused with file and line. In projects of Delphi 2007 or older the numbers `#128` to `#255` of a form file are bytes of that page.",
+        "when": "Use it when texts outside ASCII are not found or come out as wrong letters, when an index run notes that files look like another code page, or when a command refuses to write a letter.",
         "example": "`drag-lint settings set source.codePage 1251 --project App.dproj`, then `drag-lint index --project App.dproj`. `drag-lint info --db _D-RAG\\App.sqlite --code-pages` lists the files with their page and what decided it.",
         "flags": "`--codepage <number|system>` (index): the page for this run. `--code-pages` (info): the list, file by file, also with `--json`."
       },
@@ -2496,7 +2496,8 @@
       "verified": {
         "date": "2026-12-29",
         "by": "ENGINE",
-        "build": "2.12.0"
+        "build": "2.13.0",
+        "surfaceHash": "df7d62eb6c4304f7af4e0a2f13f21f9bcf2c16906b3059d3c529ee2ff172b2dc"
       }
     },
     {

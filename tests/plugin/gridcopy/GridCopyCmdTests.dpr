@@ -21,6 +21,7 @@ uses
   DragLint.Plugin.Cmd152 in '..\..\..\src\delphi-plugin\DragLint.Plugin.Cmd152.pas',
   DragLint.Plugin.Cmd.GridCopy in '..\..\..\src\delphi-plugin\DragLint.Plugin.Cmd.GridCopy.pas',
   DRagLint.Core.JobObject in '..\..\..\src\core\DRagLint.Core.JobObject.pas',
+  DRagLint.Core.PageHint in '..\..\..\src\core\DRagLint.Core.PageHint.pas',
   DRagLint.Core.SourcePages in '..\..\..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\..\..\src\core\DRagLint.Core.FormText.pas',

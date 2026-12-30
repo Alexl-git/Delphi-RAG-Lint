@@ -3468,7 +3468,7 @@ begin
   if IsBinaryForm(ASource) then
   begin
     var Text: TBytes;
-    if not BinaryFormToText(ASource, Text, AError) then Exit(True);
+    if not BinaryFormToText(ASource, Text, AError, AFilePath) then Exit(True);
     ASource:= Text;
   end;
   var Limit: Int64:= Int64(FWalkFilter.MaxFileKB) * BYTES_PER_KB;

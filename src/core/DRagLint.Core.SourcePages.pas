@@ -66,6 +66,8 @@ type
     Page: Integer;
     /// <summary>spoDefault when Page = 0.</summary>
     Origin: TSourcePageOrigin;
+    /// <summary>TPageRule.OldForms of the project.</summary>
+    OldForms: Boolean;
   end;
 
   /// <summary>What one project declares about its files.</summary>
@@ -78,6 +80,9 @@ type
     Origin: TSourcePageOrigin;
     /// <summary>The files with a page of their own, the first match wins.</summary>
     Masks: TArray<TPageMask>;
+    /// <summary>The project is of Delphi 2007 or older: #128 to #255 in a text form is a byte of the page there, since Delphi 2009 it is the
+    /// character of that number.</summary>
+    OldForms: Boolean;
     /// <summary>True when it says anything.</summary>
     /// <returns>True when Page or Masks is set.</returns>
     function IsDeclared: Boolean;
@@ -133,6 +138,10 @@ type
     /// <param name="pRule">The rule it was made with.</param>
     /// <param name="pFiles">Its files with a declared page.</param>
     class procedure SetIndex(const pIndex: string; const pRule: TPageRule; const pFiles: TArray<TFilePage>); static;
+    /// <summary>The rule this process answers by for the files of an index.</summary>
+    /// <param name="pIndex">The path given to SetIndex.</param>
+    /// <returns>TPageRule.AsText; '' when the index declares nothing. Another text in the index means it was made anew since.</returns>
+    class function RuleTextOf(const pIndex: string): string; static;
     /// <summary>What is declared for a file.</summary>
     /// <param name="pPath">The full path; '' gives none.</param>
     /// <returns>Page = 0 when nothing is.</returns>
@@ -177,6 +186,7 @@ const
   KEY_SOURCE = 'source';
   KEY_ROOT   = 'root';
   KEY_FILES  = 'files';
+  KEY_FORMS  = 'oldForms';
 
 var
   GLock      : TCriticalSection;
@@ -253,6 +263,7 @@ begin
     Json.AddPair(KEY_PAGE, TJSONNumber.Create(Page));
     Json.AddPair(KEY_SOURCE, Origin.Word);
     Json.AddPair(KEY_ROOT, Root);
+    if OldForms then Json.AddPair(KEY_FORMS, TJSONBool.Create(True));
     var Files: TJSONArray:= TJSONArray.Create;
     Json.AddPair(KEY_FILES, Files);
     for var Entry: TPageMask in Masks do Files.Add(TJSONObject.Create.AddPair(Entry.Mask, TJSONNumber.Create(Entry.Page)));
@@ -273,6 +284,7 @@ begin
     Result.Page  := Json.GetValue<Integer>(KEY_PAGE, 0);
     Result.Origin:= TSourcePageOrigin.OfWord(Json.GetValue<string>(KEY_SOURCE, ''));
     Result.Root  := Json.GetValue<string>(KEY_ROOT, '');
+    Result.OldForms:= Json.GetValue<Boolean>(KEY_FORMS, False);
     var Files: TJSONArray:= nil;
     if not Json.TryGetValue<TJSONArray>(KEY_FILES, Files) then Exit;
     for var Item: TJSONValue in Files do
@@ -290,8 +302,9 @@ end;
 
 function TPageRule.DeclaredFor(const pPath: string): TDeclaredPage;
 begin
-  Result.Page  := MaskPage(pPath);
-  Result.Origin:= spoFileSetting;
+  Result.Page    := MaskPage(pPath);
+  Result.Origin  := spoFileSetting;
+  Result.OldForms:= OldForms;
   if Result.Page <> 0 then Exit;
   Result.Page  := Page;
   Result.Origin:= if Page = 0 then spoDefault else Origin;
@@ -349,6 +362,7 @@ begin
       var Declared: TDeclaredPage;
       Declared.Page  := F.Page;
       Declared.Origin:= F.Origin;
+      Declared.OldForms:= pRule.OldForms;
       Pages.Files.AddOrSetValue(F.Path.ToLower, Declared);
     end;
     if At >= 0 then GIndexes[At]:= Pages else GIndexes.Add(Pages);
@@ -396,9 +410,21 @@ begin
   end;
 end;
 
+class function TSourcePages.RuleTextOf(const pIndex: string): string;
+begin
+  Result:= '';
+  GLock.Enter;
+  try
+    for var Pages: TIndexPages in GIndexes do
+      if SameText(Pages.Index, pIndex) then Exit(Pages.Rule.AsText);
+  finally
+    GLock.Leave;
+  end;
+end;
+
 class function TSourcePages.DeclaredFor(const pPath: string): TDeclaredPage;
 begin
-  Result.Page  := 0;
+  Result:= Default(TDeclaredPage);
   Result.Origin:= spoDefault;
   if pPath = '' then Exit;
   var Hook: TFolderRuleFunc;

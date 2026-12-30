@@ -258,14 +258,16 @@ function IsBinaryDfmBytes(const pPath: string; const pBytes: TBytes): Boolean;
 
 /// <summary>The text form of a binary .dfm (resource format or bare TPF0 stream).</summary>
 /// <param name="pBytes">The content of the file, not empty; its first byte tells the format.</param>
+/// <param name="pPath">The file: its ANSI strings are read in the page declared for it.</param>
 /// <returns>The form as text.</returns>
 /// <exception cref="EReadError">The stream is damaged.</exception>
-function DfmBinaryText(const pBytes: TBytes): string;
+function DfmBinaryText(const pBytes: TBytes; const pPath: string): string;
 
 implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.FormText,
   DRagLint.Core.JsonFile, { JsonDocText }
   System.Classes, System.JSON, System.IOUtils, System.Math, System.Generics.Collections;
 
@@ -670,11 +672,11 @@ begin
   Result:= (Length(pBytes) >= SIG_LEN) and (TEncoding.ASCII.GetString(pBytes, 0, SIG_LEN) = 'TPF0');
 end;
 
-function DfmBinaryText(const pBytes: TBytes): string;
+function DfmBinaryText(const pBytes: TBytes; const pPath: string): string;
 const
   RES_FIRST = $FF;  // the resource header's first byte
 begin
-  var InS:= TBytesStream.Create(pBytes);
+  var InS:= TBytesStream.Create(FormInItsPage(pBytes, pPath));
   var OutS:= TBytesStream.Create;
   try
     if pBytes[0] = RES_FIRST then ObjectResourceToText(InS, OutS) else ObjectBinaryToText(InS, OutS);
@@ -691,7 +693,7 @@ begin
   if IsBinaryDfmBytes(pPath, pBytes) then
   begin
     pEncoding:= PREVIEW_ENCODING_BINARY_DFM;
-    Exit(DfmBinaryText(pBytes));
+    Exit(DfmBinaryText(pBytes, pPath));
   end;
   pEncoding:= TextFileEncodingName(TTextFileFormat.Decode(pBytes, Result, pPath));
 end;

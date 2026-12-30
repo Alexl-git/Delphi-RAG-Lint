@@ -20,13 +20,16 @@ const
 /// <summary>Finds text literals of a file without a byte order mark that depend on the code page.</summary>
 /// <param name="AFile">Path for the finding.</param>
 /// <param name="ABytes">The file as it is on disk.</param>
-/// <returns>At most one finding; nil for a file with a mark, for ASCII and for UTF-8.</returns>
+/// <returns>At most one finding; nil for a file with a mark, for ASCII, for UTF-8, and when the project gives the compiler the code page
+/// (DCC_CodePage, --codepage): then every computer reads the same text.</returns>
 function CodePageLiterals(const AFile: string; const ABytes: TBytes): TArray<TLintFinding>;
 
 implementation
 
 uses
-  DRagLint.Core.Encoding;
+  DRagLint.Core.Encoding
+  , DRagLint.Core.SourcePages
+  ;
 
 const
   SEVERITY = 'warning';
@@ -121,6 +124,7 @@ function CodePageLiterals(const AFile: string; const ABytes: TBytes): TArray<TLi
 begin
   Result:= nil;
   if (Length(ABytes) = 0) or (ABytes[0] in [UTF8_MARK, UTF16_LE, UTF16_BE]) or IsUtf8(ABytes) then Exit;
+  if TSourcePages.DeclaredFor(AFile).Origin in [spoProject, spoCfg] then Exit;
   var LLiterals: TArray<TLiteral>:= LiteralsOf(ABytes);
   if LLiterals = nil then Exit;
   var LFirst: TLiteral:= LLiterals[0];
@@ -132,7 +136,7 @@ begin
   LFinding.EndLine:= LFirst.Line;
   LFinding.StartCol:= LFirst.Start - LFirst.LineStart + 1;
   LFinding.EndCol:= LFirst.Stop - LFirst.LineStart + 1;
-  var LText: string:= TSourcePage.ByteText(ABytes, LFirst.Start, LFirst.Stop - LFirst.Start);
+  var LText: string:= TSourcePage.OfFile(AFile, ABytes, spfEdit).Encoding.GetString(ABytes, LFirst.Start, LFirst.Stop - LFirst.Start);
   if LText.Length > SHOWN_CHARS then LText:= LText.Substring(0, SHOWN_CHARS) + CUT_MARK;
   LFinding.Message:= Format(MSG, [LText, Length(LLiterals)]);
   Result:= [LFinding];
