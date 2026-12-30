@@ -14,6 +14,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `character-of-empty-string` and `unsigned-loop-wraps-at-zero` (both off by default) say nothing about a parameter when every caller is known and passes a value it has tested, or a constant one.
 - **32-bit engine, `lint-all` with several processes:** `--jobs 2` and more ended with "the scan processes cannot be tied to this one", and without `--jobs` a large project was linted by one process only. Both work now.
 - **MCP help corrected:** three tools of the server do more than read. `rename_symbol` changes source files unless `dry_run` is true, `reindex` writes the index, `run_compile_check` starts a compiler. The help, the wiki pages and AI-USAGE.md say so.
+- **MCP `run_compile_check` answers again.** When the file was in the served index, or the compiler had something to say, the call ended with "attempt to write a readonly database". The messages come back now in every case; they are stored only in the index you name with `db`, and the answer says whether that worked.
 
 ## v2.13.0 -- 2026-12-30
 

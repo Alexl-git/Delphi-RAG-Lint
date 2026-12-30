@@ -32,7 +32,7 @@ The server's tools open the index read-only and answer questions, except these t
 |---|---|
 | `rename_symbol` | Changes source files unless `dry_run` is true. The default is false. A write needs `project` and passes the compile gate; what it cannot prove it refuses. |
 | `reindex` | Writes the index of one project (an incremental run), never a source file. With `dry_run` it writes nothing. |
-| `run_compile_check` | Starts a compiler on a unit or a project. |
+| `run_compile_check` | Starts a compiler on a unit or a project. With `db` it also stores the messages in that index, and the answer says `stored`: true, or false and why. Without `db` nothing is stored. |
 
 The refactoring tools whose description begins with PLAN ONLY return their edits and write nothing. If your client asks before it
 calls a tool, let it ask for these three.

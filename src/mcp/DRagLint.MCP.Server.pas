@@ -71,6 +71,13 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function OpenStore(const ADbPath: string; out AError: string): ISymbolStore; static;
+      /// <summary>Stores the messages of run_compile_check in an index, opened for writing just for this.</summary>
+      /// <param name="ADbPath">The index the call names; it must exist and have the schema of this engine.</param>
+      /// <param name="ATarget">The file or project that was compiled.</param>
+      /// <param name="AFindings">The messages, with absolute paths.</param>
+      /// <returns>'' when they are stored, otherwise why not.</returns>
+      /// <remarks>The messages are the answer and the index only keeps them, so a failure to store never fails the call.</remarks>
+      class function StoreCompilerMessages(const ADbPath, ATarget: string; const AFindings: TArray<TCompilerFinding>): string; static;
       /// <summary>FreshnessNote for AStore when its files changed since it was
       /// built; '' when fresh or when the probe cannot tell.</summary>
       /// <param name="ADbPath"><!-- drag-lint:auto type -->const string</param>
@@ -609,6 +616,7 @@ type
 implementation
 
 uses
+  DRagLint.CLI.Support, { NormalizeFindings; first, so that no name of it hides one of the units below }
   DRagLint.Wiring,
   DRagLint.Diagnostics.AstChecks,
   DRagLint.Diagnostics.CompileCheck,
@@ -1273,7 +1281,7 @@ begin
   // v0.26: run dcc64/msbuild and return compiler findings as JSON.
   Tools.AddElement(ToolDescriptor(
       'run_compile_check', 'SLOW, NOT read-only: spawns a compiler; prefer the delphi-build recipe. Spawn dcc64 or msbuild against a .pas or .dproj file, parse the output ' + 'for H/W/E/F diagnostic lines, and return the findings as JSON. '
-        + 'When db is supplied the findings are also stored in compiler_findings ' + 'for later LSP publishDiagnostics merging.',
+        + 'When db is supplied the findings are also stored in that index (compiler_findings) ' + 'for later LSP publishDiagnostics merging, and the answer says "stored". Without db nothing is stored.',
       '{"type":"object","properties":{' + '"target":{"type":"string","description":"Absolute path to a .pas file or .dproj project"},'
         + '"msbuild_path":{"type":"string","description":"Absolute path to msbuild.exe (optional)"},'
         + '"db":{"type":"string","description":"Path to .sqlite database (optional -- stores findings)"}' + '},"required":["target"],"additionalProperties":false}'));
@@ -1512,6 +1520,24 @@ begin
       '"drag-lint %s" for a project index, or ' +
       '"drag-lint index <dir> --db <db>" for a library index', [Found, SCHEMA_READ_MIN, ADbPath, RenewIndexArgs(ADbPath)]);
     Result:= nil;
+  end;
+end;
+
+class function TMCPServer.StoreCompilerMessages(const ADbPath, ATarget: string; const AFindings: TArray<TCompilerFinding>): string;
+var
+  Found   : Integer;
+  Expected: Integer;
+begin
+  try
+    var Reader: ISymbolStore:= OpenStore(ADbPath, Result);
+    if Reader = nil then Exit;
+    if not Reader.IsSchemaCurrent(Found, Expected) then
+      Exit(Format('index schema v%d in %s, this drag-lint writes v%d: update the index first', [Found, ADbPath, Expected]));
+    Reader:= nil;
+    var Store: ISymbolStore:= TSQLiteSymbolStore.Create(ADbPath);
+    TCompileChecker.InsertFindings(Store, AFindings, ATarget);
+  except
+    on E: Exception do Result:= E.Message;
   end;
 end;
 
@@ -2644,10 +2670,15 @@ begin
 
       // Run the compiler / msbuild.
       var CCResult:= TCompileChecker.Run(CCTarget, {AFullBuild=}False, CCMsbuild);
+      CCResult.Findings:= NormalizeFindings(CCResult.Findings, ExtractFilePath(CCTarget.Replace('/', '\')));
 
-      // If a db was specified, also persist the findings.
-      var CCStore:= ResolveStore(Args);
-      if CCStore <> nil then TCompileChecker.InsertFindings(CCStore, CCResult.Findings, CCTarget);
+      { 2.14: stored only in the index the call names. The served stores are read-only: writing to one made every call an error. }
+      var CCStored: string:= '';
+      if Args.GetValue('db') <> nil then
+      begin
+        var CCWhyNot: string:= StoreCompilerMessages(Args.GetValue('db').Value, CCTarget, CCResult.Findings);
+        CCStored:= if CCWhyNot = '' then ',"stored":true' else ',"stored":false,"not_stored_because":"' + JsonEscape(CCWhyNot) + '"';
+      end;
 
       // Count by severity.
       var CCErrors  := 0;
@@ -2673,7 +2704,7 @@ begin
       end;
 
       ResultText:= '{"findings":[' + string.Join(',', CCParts) + ']' + ',"by_severity":{' + '"errors":' + IntToStr(CCErrors) + ',"warnings":' + IntToStr(CCWarnings) +
-      ',"hints":' + IntToStr(CCHints) + '}' + ',"exit_code":' + IntToStr(CCResult.ExitCode) + '}';
+      ',"hints":' + IntToStr(CCHints) + '}' + ',"exit_code":' + IntToStr(CCResult.ExitCode) + CCStored + '}';
     end // if
     else
     begin

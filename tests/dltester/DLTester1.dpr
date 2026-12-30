@@ -1505,6 +1505,7 @@ uses
   DLT.V314small.Callers in 'areas\v314small\DLT.V314small.Callers.pas',
   DLT.V314small.FrozenEngine in 'areas\v314small\DLT.V314small.FrozenEngine.pas',
   DLT.V314small.MainBlock in 'areas\v314small\DLT.V314small.MainBlock.pas',
+  DLT.V314small.McpCompile in 'areas\v314small\DLT.V314small.McpCompile.pas',
   DLT.V314small.WithFonts in 'areas\v314small\DLT.V314small.WithFonts.pas',
   DLT.Area.V314flow in 'areas\v314flow\DLT.Area.V314flow.pas',
   DLT.V314flow.Painting in 'areas\v314flow\DLT.V314flow.Painting.pas',
