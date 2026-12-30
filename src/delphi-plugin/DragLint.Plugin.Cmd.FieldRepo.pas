@@ -95,6 +95,22 @@ function FieldRepoCommandLine(const pExe, pVerb, pProject, pExtra: string): stri
 /// </remarks>
 function FieldRepoGenArgs(const pCodeDir, pServerDir, pClientDir, pTables: string; pApply: Boolean): string;  // dl:ok unused-public-symbol@30ea -- REVIEWED 2026-11-18 v152 BK-TTFINISH: test seam: run_v152_TTIDE_menu.ps1 checks it in a console build outside the plugin index
 
+/// <summary>The index arguments of a repo generator verb.</summary>
+/// <param name="pProjectDb">The index of the active project; '' when it has none.</param>
+/// <param name="pLibraryDb">The platform library index; '' when there is none.</param>
+/// <returns>'--db "p"' plus ' --library-db "l"' when given; '' without a project index.</returns>
+/// <remarks>Pure. With the index the engine takes units out of a uses clause that nothing in the unit needs; without it, it leaves them
+/// and says "uses clauses not cleaned". The caller passes only files that exist.</remarks>
+function FieldRepoIndexArgs(const pProjectDb, pLibraryDb: string): string;
+
+/// <summary>Which of the two companion unit folders a run of Generate / Update ORM Source uses.</summary>
+/// <param name="pServerDir">Folder of the _SERVER units; '' = the user chose none.</param>
+/// <param name="pClientDir">Folder of the _CLIENT units; '' = the user chose none.</param>
+/// <param name="pNote">'' with both folders; with one, which units are updated and which are left out; with none, why the run stops.</param>
+/// <returns>True = run; False = stop and show pNote.</returns>
+/// <remarks>Pure. One folder is enough: a project can have server units and no client units.</remarks>
+function OrmTwinScope(const pServerDir, pClientDir: string; out pNote: string): Boolean;
+
 /// <summary>The lines of a generator dry run worth a message box: the diff lines
 /// ('--- ', '+++ ', '@@', '-', '+') are dropped.</summary>
 /// <param name="pOutput">The verb's stdout.</param>
@@ -131,6 +147,7 @@ uses
   System.JSON,
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.CliAsync,
+  DragLint.Plugin.Editor,
   DragLint.Plugin.ExeResolver,
   System.UITypes,
   System.IOUtils,
@@ -197,6 +214,21 @@ begin
   Add('--client-dir', pClientDir);
   Add('--table', pTables);
   if pApply then Result:= Trim(Result + ' --apply');
+end;
+
+function FieldRepoIndexArgs(const pProjectDb, pLibraryDb: string): string;
+begin
+  Result:= if pProjectDb = '' then '' else '--db "' + pProjectDb + '"';
+  if (Result <> '') and (pLibraryDb <> '') then Result:= Result + ' --library-db "' + pLibraryDb + '"';
+end;
+
+function OrmTwinScope(const pServerDir, pClientDir: string; out pNote: string): Boolean;
+begin
+  Result:= (pServerDir <> '') or (pClientDir <> '');
+  pNote:= '';
+  if not Result then pNote:= 'stopped: no folder chosen for the _SERVER units and none for the _CLIENT units. Nothing was changed.'
+  else if pClientDir = '' then pNote:= '_SERVER units only: no folder chosen for the _CLIENT units'
+  else if pServerDir = '' then pNote:= '_CLIENT units only: no folder chosen for the _SERVER units';
 end;
 
 function FieldRepoRunSummary(const pOutput: string; pMaxLines: Integer): string;
@@ -415,10 +447,18 @@ begin
   if Result then pDir:= Dir;
 end;
 
+{ The index of the active project and its platform library, as far as the files exist. }
+function ProjectIndexArgs: string;
+begin
+  var Db: string:= ResolvePrimaryIndexDb;
+  if not FileExists(Db) then Db:= '';
+  Result:= FieldRepoIndexArgs(Db, DLExistingLibraryDb);
+end;
+
 { repo gen-orm (tables given) or update-orm (no tables: every existing unit). }
 procedure InvokeOrmSource(Sender: TObject);
 var
-  Exe, Project, Tables, Sub, ServerDir, ClientDir: string;
+  Exe, Project, Tables, Sub, Title, ServerDir, ClientDir: string;
 begin
   if not ResolveContext(Exe, Project) then Exit;
   if not PickFolder('Folder of the i<T>/u<T> ORM units (COMMON\OBJECTS)', Project, GCodeDir) then Exit;
@@ -427,20 +467,27 @@ begin
   Tables:= Trim(Tables);
   ServerDir:= '';
   ClientDir:= '';
+  Title:= 'gen-orm';
   if Tables <> '' then Sub:= 'gen-orm'
   else
   begin
     Sub:= 'update-orm';
+    Title:= Sub;
     if IdeMessageDlg('Also update the _SERVER and _CLIENT units?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
     begin
-      if not PickFolder('Folder of the _SERVER units', Project, GServerDir) then Exit;
-      if not PickFolder('Folder of the _CLIENT units', Project, GClientDir) then Exit;
-      ServerDir:= GServerDir;
-      ClientDir:= GClientDir;
+      if PickFolder('Folder of the _SERVER units (Cancel: leave them out)', Project, GServerDir) then ServerDir:= GServerDir;
+      if PickFolder('Folder of the _CLIENT units (Cancel: leave them out)', Project, GClientDir) then ClientDir:= GClientDir;
+      var Note: string;
+      if not OrmTwinScope(ServerDir, ClientDir, Note) then
+      begin
+        IdeShowMessage('Generate / Update ORM Source ' + Note);
+        Exit;
+      end;
+      if Note <> '' then Title:= Title + ' (' + Note + ')';
     end;
   end;
-  RunDryThenApply('repo ' + Sub,
-    FieldRepoCommandLine(Exe, Sub, Project, FieldRepoGenArgs(GCodeDir, ServerDir, ClientDir, Tables, False)), '', '--apply');
+  RunDryThenApply('repo ' + Title,
+    FieldRepoCommandLine(Exe, Sub, Project, Trim(FieldRepoGenArgs(GCodeDir, ServerDir, ClientDir, Tables, False) + ' ' + ProjectIndexArgs)), '', '--apply');
 end;
 
 { repo gen-dataservice for the named tables. }
