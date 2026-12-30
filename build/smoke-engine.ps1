@@ -7,7 +7,7 @@
   WHAT, per engine folder: copies drag-lint.exe, its *.dll and rules\ into a private work folder and runs them there
   with a private TEMP / LOCALAPPDATA and a PATH of System32 only (a DLL missing from the archive is not found by
   luck), on a copy of docs\examples\circular-uses-demo: --version, index, query --name, query --text,
-  query --text --substring, cycles, lint, lint-all. Each step has a time limit; a hang is a failure.
+  query --text --substring, cycles, lint, lint-all, and font-replace on a form it writes (2.13: only the Win32 engine crashed there). Each step has a time limit; a hang is a failure.
   Checked: exit codes, "FTS5 unavailable" never printed, 2 files indexed, at least one hit for every question,
   exactly 1 circular unit group. With two or more folders every count (and the version) must be EQUAL to the first.
   The engine folders themselves are only read.
@@ -89,9 +89,14 @@ function Get-EngineCounts([string]$Dir, [string]$Root) {
   $c['cycles']   = if ($m.Success) { [int]$m.Groups[1].Value } else { -1 }
   $c['lint']     = Get-RowCount "$Dir lint" (Invoke-Step $Root "$Dir lint" @('lint', "$Root\demo\Orders.pas", '--json') 0, 1)
   $c['lint-all'] = Get-RowCount "$Dir lint-all" (Invoke-Step $Root "$Dir lint-all" @('lint-all', '--db', $db, '--enable', 'circular-uses', '--json') 0, 1)
+  [void][IO.Directory]::CreateDirectory("$Root\fonts")
+  [IO.File]::WriteAllText("$Root\fonts\uFont.pas", "unit uFont;`r`ninterface`r`nuses Vcl.Forms, Vcl.StdCtrls;`r`ntype`r`n  TFontForm = class(TForm)`r`n    Name1: TLabel;`r`n    procedure Paint2;`r`n  end;`r`nimplementation`r`n{`$R *.dfm}`r`nprocedure TFontForm.Paint2;`r`nbegin`r`n  Name1.Font.Name:= 'Tahoma';`r`n  Hint:= 'Tahoma';`r`nend;`r`nend.`r`n")
+  [IO.File]::WriteAllText("$Root\fonts\uFont.dfm", "object FontForm: TFontForm`r`n  Font.Name = 'Tahoma'`r`n  object Name1: TLabel`r`n    Caption = 'Tahoma'`r`n  end`r`nend`r`n")
+  $t = Invoke-Step $Root "$Dir font-replace" @('font-replace', '--root', "$Root\fonts", '--from', 'Tahoma', '--to', 'Arial', '--json') 0
+  $c['font-replace'] = try { [int](ConvertFrom-Json -InputObject "$t").chosen } catch { -1 }
   if ($c['files'] -ne 2)  { $script:problems.Add("$Dir index: $($c['files']) files, expected 2") }
   if ($c['cycles'] -ne 1) { $script:problems.Add("$Dir cycles: $($c['cycles']) circular groups, expected 1") }
-  foreach ($k in 'symbols', 'refs', 'query --name', 'query --text', 'query --text --substring', 'lint-all') {
+  foreach ($k in 'symbols', 'refs', 'query --name', 'query --text', 'query --text --substring', 'lint-all', 'font-replace') {
     if ($c[$k] -lt 1) { $script:problems.Add("$Dir ${k}: nothing found") }
   }
   if ($c['lint'] -lt 0) { $script:problems.Add("$Dir lint: no answer") }
