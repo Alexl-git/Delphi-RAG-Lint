@@ -1,15 +1,16 @@
 # OrderDesk, the demo program
 
 `demos\OrderDesk` is a small order desk in Delphi 13 with plain VCL: customers, orders with items, a sales report
-and settings. It exists twice.
+and settings. The folder holds three versions.
 
 | Folder | What it is |
 |---|---|
 | `before` | the program as it looks after a few years: units in a circle, buttons that do nothing, a window nobody opens, a clipped dialog, leaks, SQL glued from text |
 | `after` | the same features, repaired; `lint-all` finds nothing |
+| `tiers` | the data in a Firebird database, with a server and a client; drag-lint wrote the row classes and the server units. [Its README](../../demos/OrderDesk/tiers/README.md) says what you need and how to start it |
 
 [FAULTS.md](../../demos/OrderDesk/FAULTS.md) lists every fault with file, line and rule.
-[README.md](../../demos/OrderDesk/README.md) says how to build and start both.
+[README.md](../../demos/OrderDesk/README.md) says how to build and start the first two.
 
 ## Try it
 

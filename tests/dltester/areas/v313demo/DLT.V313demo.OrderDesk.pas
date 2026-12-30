@@ -35,6 +35,8 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>before and after build without an error.</summary>
     [Test] procedure BothVersionsBuild;
+    /// <summary>The server, the client and the tests of the version with three tiers compile for Win64.</summary>
+    [Test] procedure TiersCompile;
     /// <summary>The first table of FAULTS.md and lint-all with the default rules name the same places, both ways.</summary>
     [Test] procedure TableIsTheReport;
     /// <summary>The second table is what the four rules that are off by default report.</summary>
@@ -176,6 +178,31 @@ procedure TDLTV313OrderDeskTest.BothVersionsBuild;
 begin
   Build(CopyOf('before', 'build-before'));
   Build(CopyOf('after', 'build-after'));
+end;
+
+procedure TDLTV313OrderDeskTest.TiersCompile;
+const
+  PROGRAMS: TArray<string> = ['OrderDeskServer', 'OrderDeskClient', 'OrderDeskTests'];
+begin
+  var From:= TDLPaths.Repo('demos\OrderDesk\tiers');
+  var Dir:= TPath.Combine(FRoot, 'tiers');
+  for var F in TDirectory.GetFiles(From, '*', TSearchOption.soAllDirectories) do
+    if MatchText(ExtractFileExt(F), ['.pas', '.dpr', '.dproj', '.sql']) then
+    begin
+      var Target:= Dir + F.Substring(From.Length);
+      ForceDirectories(ExtractFilePath(Target));
+      TFile.Copy(F, Target, True);
+    end;
+  var Lines:= '@echo off' + sLineBreak + StudioCall + sLineBreak + 'cd /d "' + Dir + '"';
+  for var Name in PROGRAMS do
+    Lines:= Lines + sLineBreak + 'msbuild /nologo /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal ' + Name + '.dproj' + sLineBreak +
+      'if errorlevel 1 exit /b 1';
+  var Bat:= TPath.Combine(Dir, 'build.bat');
+  TDLWorkDir.WriteAsciiCrlf(Bat, Lines);
+  var R: TDLProcResult:= TDLProcess.Run('cmd.exe', ['/c', Bat], Dir, BUILD_TIMEOUT_MS);
+  Assert.AreEqual(0, R.ExitCode, R.Both);
+  for var Name in PROGRAMS do
+    Assert.IsTrue(TFile.Exists(TPath.Combine(Dir, 'Win64\Debug\' + Name + '.exe')), Name + ': no program. ' + R.Both);
 end;
 
 procedure TDLTV313OrderDeskTest.TableIsTheReport;

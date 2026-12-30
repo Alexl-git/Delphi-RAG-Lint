@@ -1,4 +1,7 @@
 Win32/
+Win64/
+*.fdb
+*.dlrepo
 *.res
 *.local
 _D-RAG/

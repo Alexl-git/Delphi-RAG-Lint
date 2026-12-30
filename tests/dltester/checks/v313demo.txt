@@ -6,3 +6,4 @@ TDLTV313OrderDeskTest.CirclesAreOpened
 TDLTV313OrderDeskTest.OptInTableIsTheReport
 TDLTV313OrderDeskTest.RepairedHasNoFinding
 TDLTV313OrderDeskTest.TableIsTheReport
+TDLTV313OrderDeskTest.TiersCompile

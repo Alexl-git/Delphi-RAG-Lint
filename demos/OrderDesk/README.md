@@ -1,11 +1,13 @@
 # OrderDesk
 
 A small order desk in Delphi 13 with plain VCL: customers, orders with items, a sales report, settings.
-Data is kept in a text file beside the program. It exists twice:
+The folder holds three versions:
 
 * `before` - as such a program looks after a few years: units in a circle, buttons that do nothing,
   a window nobody opens, a clipped dialog, leaks, SQL glued from text and more.
 * `after` - the same features, repaired.
+* `tiers` - the data in a Firebird database, with a server and a client. drag-lint writes the row classes and the
+  server units; `tiers\README.md` leads through it. `before` and `after` keep their data in a text file.
 
 `FAULTS.md` lists every fault with file, line and rule.
 

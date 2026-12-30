@@ -5,10 +5,10 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "2.13.0",
-  "summary": "A small Delphi program with faults and the same program repaired, to try the commands on",
-  "intro": "Read this when you want to try drag-lint without touching your own code. The folder demos\\OrderDesk holds an order desk twice: with the faults a program collects over the years, and repaired. A table names every fault with file, line and rule.",
+  "summary": "A small Delphi program with faults, the same program repaired, and its tables as a client and a server",
+  "intro": "Read this when you want to try drag-lint without touching your own code. The folder demos\\OrderDesk holds an order desk with the faults a program collects over the years, and the same program repaired. A table names every fault with file, line and rule. A third folder has its data in Firebird, with a server and a client on generated units.",
   "help": {
-    "what": "`demos/OrderDesk/README.md` leads through a demo program that exists twice: `before` has the faults, `after` has the same features without them. `FAULTS.md` beside it lists every fault with file, line and rule. The five commands are index, lint-all, repair, opening a circle of units, and a chart of calls.",
+    "what": "`demos/OrderDesk/README.md` leads through a demo program: `before` has the faults, `after` has the same features without them, `tiers` has a database, a server and a client. `FAULTS.md` beside it lists every fault with file, line and rule. The five commands are index, lint-all, repair, opening a circle of units, and a chart of calls.",
     "when": "Use it to see what drag-lint reports and repairs before you run it on your own project, or to show it to a colleague.",
     "example": "The commands of `demos/OrderDesk/README.md`, in a copy of the folder:\n\n```text\ndrag-lint index --project before\\OrderDesk.dproj --db before.sqlite\ndrag-lint lint-all --db before.sqlite\n```\n\nThe first line builds the index of the version with faults, the second lists the findings."
   },
@@ -21,9 +21,9 @@
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-12-29",
+    "date": "2026-12-30",
     "by": "ENGINE",
-    "build": "2.13.0",
+    "build": "2.14.0",
     "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
   }
 }

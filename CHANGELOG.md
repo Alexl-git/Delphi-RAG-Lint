@@ -45,6 +45,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Forms and components
 - **New: `form-remove-container`** takes a panel or a group box off a form and leaves its controls where they stand on the screen. It is a preview until you give `--apply`, writes the form file and the unit or nothing, and `--undo` takes it back. Whatever could depend on the container is refused, with file and line. See [form-remove-container](docs/wiki/form-remove-container.md).
 
+### Demo
+- **OrderDesk has a third version, `tiers`:** the data in a Firebird database, with a server and a client. drag-lint wrote the row classes, the
+  server units and their tests; `demos\OrderDesk\tiers\README.md` leads through it.
+
 ## v2.13.1 -- 2026-12-30
 
 - An update from 2.13.0 reads no file again: the index stays as it is.

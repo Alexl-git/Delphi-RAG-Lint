@@ -1,0 +1,83 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{3349E1F1-583E-4408-AE33-1D8C0BDFF4AA}</ProjectGuid>
+        <ProjectVersion>20.3</ProjectVersion>
+        <FrameworkType>None</FrameworkType>
+        <MainSource>OrderDeskServer.dpr</MainSource>
+        <Base>True</Base>
+        <Config Condition="'$(Config)'==''">Debug</Config>
+        <Platform Condition="'$(Platform)'==''">Win64</Platform>
+        <TargetedPlatforms>3</TargetedPlatforms>
+        <AppType>Console</AppType>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Debug' or '$(Cfg_1)'!=''">
+        <Cfg_1>true</Cfg_1>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base)'!=''">
+        <DCC_ExeOutput>.\$(Platform)\$(Config)</DCC_ExeOutput>
+        <DCC_DcuOutput>.\$(Platform)\$(Config)\OrderDeskServer</DCC_DcuOutput>
+        <DCC_Namespace>System;System.Win;Winapi;Data;$(DCC_Namespace)</DCC_Namespace>
+        <SanitizedProjectName>OrderDeskServer</SanitizedProjectName>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1)'!=''">
+        <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>
+        <DCC_DebugInformation>2</DCC_DebugInformation>
+    </PropertyGroup>
+    <ItemGroup>
+        <DelphiCompile Include="$(MainSource)">
+            <MainSource>MainSource</MainSource>
+        </DelphiCompile>
+        <DCCReference Include="shared\IuMicObject.PAS"/>
+        <DCCReference Include="shared\uMicStreamTypes.PAS"/>
+        <DCCReference Include="shared\uMicBinaryStream.PAS"/>
+        <DCCReference Include="shared\uMicObjectBase.PAS"/>
+        <DCCReference Include="shared\iCUSTOMER.PAS"/>
+        <DCCReference Include="shared\uCUSTOMER.PAS"/>
+        <DCCReference Include="shared\iORDERS.PAS"/>
+        <DCCReference Include="shared\uORDERS.PAS"/>
+        <DCCReference Include="shared\iORDER_ITEM.PAS"/>
+        <DCCReference Include="shared\uORDER_ITEM.PAS"/>
+        <DCCReference Include="server\CommonExceptions.PAS"/>
+        <DCCReference Include="server\iLoggingServiceP.PAS"/>
+        <DCCReference Include="server\uMicColumnValues.PAS"/>
+        <DCCReference Include="server\uMicFieldHelpers.PAS"/>
+        <DCCReference Include="server\uMicNextNumber.PAS"/>
+        <DCCReference Include="server\uMicThreadStorage.PAS"/>
+        <DCCReference Include="server\uMicServerDataService.PAS"/>
+        <DCCReference Include="server\uCUSTOMER_SERVER.PAS"/>
+        <DCCReference Include="server\uORDERS_SERVER.PAS"/>
+        <DCCReference Include="server\uORDER_ITEM_SERVER.PAS"/>
+        <DCCReference Include="uOrderDeskProtocol.pas"/>
+        <DCCReference Include="uOrderDeskDb.pas"/>
+        <DCCReference Include="uRowHandler.pas"/>
+        <DCCReference Include="uRowServer.pas"/>
+        <BuildConfiguration Include="Base">
+            <Key>Base</Key>
+        </BuildConfiguration>
+        <BuildConfiguration Include="Debug">
+            <Key>Cfg_1</Key>
+            <CfgParent>Base</CfgParent>
+        </BuildConfiguration>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Delphi.Personality.12</Borland.Personality>
+        <Borland.ProjectType>Application</Borland.ProjectType>
+        <BorlandProject>
+            <Delphi.Personality>
+                <Source>
+                    <Source Name="MainSource">OrderDeskServer.dpr</Source>
+                </Source>
+            </Delphi.Personality>
+            <Platforms>
+                <Platform value="Win32">True</Platform>
+                <Platform value="Win64">True</Platform>
+            </Platforms>
+        </BorlandProject>
+    </ProjectExtensions>
+    <Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')"/>
+</Project>
