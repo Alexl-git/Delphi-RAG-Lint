@@ -33,6 +33,7 @@ implementation
 
 uses
   System.SysUtils,
+  DLT.Companions,
   System.IOUtils,
   System.JSON,
   System.Generics.Collections,
@@ -148,7 +149,7 @@ begin
     var Bin: string:= Fx.P('bin');
     TDirectory.CreateDirectory(Bin);
     TDirectory.CreateDirectory(Fx.P('cwd'));
-    for var Dll: string in ['tree-sitter.dll', 'tree-sitter-delphi13.dll', 'tree-sitter-dfm.dll'] do
+    for var Dll: string in ['tree-sitter.dll', 'tree-sitter-delphi13.dll', 'tree-sitter-dfm.dll', 'sqlite3.dll'] do
       if TFile.Exists(TPath.Combine(ExeDir, Dll)) then TFile.Copy(TPath.Combine(ExeDir, Dll), TPath.Combine(Bin, Dll), True);
     if TDirectory.Exists(TPath.Combine(ExeDir, 'rules')) then
       TDirectory.Copy(TPath.Combine(ExeDir, 'rules'), TPath.Combine(Bin, 'rules'));

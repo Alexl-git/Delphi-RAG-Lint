@@ -11,6 +11,7 @@ uses
   DLT.Dlbattery.Checks,
   DLT.Dlbattery.Units,
   DLT.Dlbattery.Inputs,
+  DLT.Dlbattery.ELog,
   DLT.Dlbattery.Harvest,
   DLT.Dlbattery.MachineData,
   DLT.Dlbattery.Rules,

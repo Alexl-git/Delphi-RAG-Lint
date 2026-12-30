@@ -36,6 +36,7 @@ uses
   System.Classes,
   System.RegularExpressions,
   DLT.Process,
+  DLT.Companions,
   DLT.Paths,
   DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e10.Common;
@@ -50,7 +51,7 @@ const
   C_G2GATE = 'g2 the gate built both projects, naming B';
   C_G2NOTE = 'g2 a note says B has no index';
   C_G4 = 'g4 control: a unit only A compiles: renamed, exit 0, one project, B not named';
-  ENGINE_FILES: array[0..3] of string = ('drag-lint.exe', 'tree-sitter.dll', 'tree-sitter-delphi13.dll', 'tree-sitter-dfm.dll');
+  ENGINE_FILES: array[0..4] of string = ('drag-lint.exe', 'sqlite3.dll', 'tree-sitter.dll', 'tree-sitter-delphi13.dll', 'tree-sitter-dfm.dll');
   BUILD_TIMEOUT_S = '600';
 
 type

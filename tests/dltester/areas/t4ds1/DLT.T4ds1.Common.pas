@@ -69,6 +69,7 @@ implementation
 uses
   System.IOUtils,
   Winapi.Windows,
+  DLT.Companions,
   DLT.Paths,
   DLT.T3s1.Common;
 
@@ -125,7 +126,7 @@ end;
 
 class function TT4.Exec(const pDb, pSql: string): Integer;
 begin
-  var Dll: string:= TPath.Combine(ExtractFileDir(TT3.Exe), 'sqlite3.dll');
+  var Dll: string:= TDLCompanions.Sqlite64;
   var Lib: HMODULE:= LoadLibrary(PChar(Dll));
   if Lib = 0 then
     Exit(RC_NO_DLL);

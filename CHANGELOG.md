@@ -55,8 +55,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
   server units and their tests; `demos\OrderDesk\tiers\README.md` leads through it.
 
 ### Tests
+- **The tests can judge the 32-bit engine.** The 64-bit tester reads an index with its own `sqlite3.dll` and gives the 32-bit engine a 32-bit
+  Firebird; before, more than 450 checks failed on the 32-bit engine without looking at it.
 - **An engine that crashes leaves its evidence:** command line, output and work folder go to `%ProgramData%\drag-lint-tests\crashes`, limited in
-  number and size.
+  number and size. The end of a battery run names every new EurekaLog report.
 
 ## v2.13.1 -- 2026-12-30
 

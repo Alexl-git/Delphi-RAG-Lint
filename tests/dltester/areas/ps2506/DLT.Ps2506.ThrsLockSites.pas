@@ -37,6 +37,7 @@ uses
   System.JSON,
   System.Generics.Collections,
   System.RegularExpressions,
+  DLT.Companions,
   DLT.Paths,
   DLT.Process,
   DLT.T4e7.Common;
@@ -363,7 +364,7 @@ begin
     end;
     var DriverExe: string:= TPath.Combine(OutDir, 'LockSitesDriver.exe');
     TT4e7.CopyTreeSitterDlls(OutDir);
-    var Sqlite: string:= TPath.Combine(TPath.GetDirectoryName(TDLPaths.EngineExe), 'sqlite3.dll');
+    var Sqlite: string:= TDLCompanions.Sqlite64;
     if TFile.Exists(Sqlite) then
       TFile.Copy(Sqlite, TPath.Combine(OutDir, 'sqlite3.dll'), True);
 
