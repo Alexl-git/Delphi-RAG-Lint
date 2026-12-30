@@ -599,6 +599,7 @@ type
     function StoredTargets(const pTargets: TArray<TLookupTarget>; const pRow: TRepoField): TArray<TLookupTarget>;
     procedure ApplyFieldProps(pField: TField; const pRow: TRepoField; const pComponent: string);
     function InsertBlockReason(const pRow: TRepoField; const pClass: string): string;
+    function InputBlockReason(const pRow: TRepoField; const pReaders: TArray<string>): string;
     function ClassOfRow(const pRow: TRepoField): string;
     function SizeOfRow(const pRow: TRepoField): Integer;
     function NewComponentName(const pField: string): string;
@@ -1932,6 +1933,36 @@ begin
     Result := 'the interface section of the unit does not use Data.DB';
 end;
 
+{ Why a calculated field cannot be calculated here: a field it reads is not in the dataset and cannot come into it, directly
+  or because of a field that one reads. pReaders = the fields whose inputs are being followed. }
+function TDfmWritePlanner.InputBlockReason(const pRow: TRepoField; const pReaders: TArray<string>): string;
+var
+  VInput: string;
+  VField: TFrhField;
+  VInputRow: TRepoField;
+  VIsThere: Boolean;
+begin
+  Result := '';
+  if not (pRow.Kind in [frkCalc, frkInternalCalc]) then
+    Exit;
+  for VInput in CalcDependencies(pRow.Body, pRow.FieldName) do
+  begin
+    VIsThere := MatchText(VInput, pReaders);
+    for VField in HandlerFields do
+      VIsThere := VIsThere or SameText(VField.Column, VInput);
+    if VIsThere or not FRows.TryGetValue(KeyOf(pRow.TableName, VInput), VInputRow) then
+      Continue;
+    Result := InsertBlockReason(VInputRow, ClassOfRow(VInputRow));
+    if Result = '' then
+      Result := InputBlockReason(VInputRow, pReaders + [pRow.FieldName]);
+    if Result <> '' then
+    begin
+      Result := Format('it reads %s, which is blocked: %s', [VInput, Result]);
+      Exit;
+    end;
+  end;
+end;
+
 procedure SetTextProp(pField: TField; const pName, pValue: string);
 begin
   if (pValue <> '') and IsPublishedProp(pField, pName) then
@@ -1997,6 +2028,8 @@ var
 begin
   VClass := ClassOfRow(pRow);
   VReason := InsertBlockReason(pRow, VClass);
+  if VReason = '' then
+    VReason := InputBlockReason(pRow, [pRow.FieldName]);
   VItem := NewItem(dwaInsert, NewComponentName(pRow.FieldName), VClass);
   if FindClassByName(VClass) <> nil then
   begin

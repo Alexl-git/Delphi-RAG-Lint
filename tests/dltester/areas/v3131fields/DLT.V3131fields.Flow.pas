@@ -41,6 +41,10 @@ type
     [Test] procedure V1_VisibleAsTheFormSays;
     /// <summary>A repository made before 2.13.1: False may be the value of a new row, so a new field does not get it.</summary>
     [Test] procedure V2_OlderRepositoryIsNotTrusted;
+    /// <summary>A calculated field that reads a blocked field, also over another one, is blocked with that reason.</summary>
+    [Test] procedure B1_InputBlocked;
+    /// <summary>The same fields in a query that returns the input are added.</summary>
+    [Test] procedure B2_InputThere;
   end;
 
 implementation
@@ -256,6 +260,39 @@ begin
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   Assert.Contains(TextOf('uPart.dfm'), 'object qPQTY');
   Assert.DoesNotContain(FieldBlock(TextOf('uPart.dfm'), 'qPQTY'), 'Visible', 'a new field is not hidden by a new-row value');
+end;
+
+const
+  FIELDS_SRC = 'ORDER_ID,QTY,PRICE,AMOUNT,GROSS,REBATE';
+
+procedure TDLV3131FlowTest.B1_InputBlocked;
+var
+  VR: TDLRunResult;
+  VField: string;
+begin
+  Start('d.sql', 'uSrc.dfm');
+  VR := Repo_(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', FIELDS_SRC, '--direction', WRITE_ON, '--apply']);
+  Assert.Contains(VR.Both, 'BLOCKED: it reads PRICE, which is blocked: the SQL does not return it');
+  Assert.Contains(VR.Both, 'BLOCKED: it reads GROSS, which is blocked: it reads PRICE, which is blocked: the SQL does not return it');
+  Assert.Contains(TextOf('uPart.dfm'), 'object qPQTY', 'control: the run writes');
+  for VField in ['PRICE', 'AMOUNT', 'GROSS', 'REBATE'] do
+  begin
+    Assert.DoesNotContain(TextOf('uPart.dfm'), 'object qP' + VField);
+    Assert.DoesNotContain(TextOf('uPart.pas'), 'qP' + VField);
+  end;
+end;
+
+procedure TDLV3131FlowTest.B2_InputThere;
+var
+  VR: TDLRunResult;
+  VField: string;
+begin
+  Start('d.sql', 'uSrc.dfm');
+  TFile.WriteAllText(TPath.Combine(FDir, 'uPart.dfm'), TextOf('uPart.dfm').Replace('SELECT ORDER_ID, QTY FROM', 'SELECT ORDER_ID, QTY, PRICE FROM'), TEncoding.ASCII);
+  VR := Repo_(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', FIELDS_SRC, '--direction', WRITE_ON, '--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  for VField in ['PRICE', 'AMOUNT', 'GROSS', 'REBATE'] do
+    Assert.Contains(TextOf('uPart.dfm'), 'object qP' + VField, VR.Both);
 end;
 
 initialization
