@@ -195,7 +195,7 @@
   drag-lint top                --db <file.sqlite>    [--by fanin] [--limit N] [--json]
   drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]
   drag-lint todos              [<path>] [--json]       (TODO/FIXME/HACK/XXX/REVIEW/NOTE scanner)
-  drag-lint diff               --db <old.sqlite> --db <new.sqlite>  [--json]
+  drag-lint diff               --db <old.sqlite> --db <new.sqlite>  [--meaning] [--json]
   drag-lint import-log <logfile> --db <file.sqlite>  (parse dcc/msbuild log)
   drag-lint query hints        --db <file.sqlite>    [--name <code>] [--rule <severity>]
   drag-lint hover              --qname <Foo.Bar>     [--line N] [--db <file.sqlite>] [--format plain|md|json]   (an overloaded qname: --line = a declaration or implementation line picks one; without it the first is shown and stderr names the others)
