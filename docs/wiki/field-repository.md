@@ -833,8 +833,8 @@ Units...** run the dry run, show its summary and write after **Yes**. **Param Ar
 `gen-param-array --plan` on the unit in the active editor (optionally with `--prepare-queries`) and, after
 **Yes**, `--apply --project` through the compile gate.
 
-One of the two folders is enough (2.14): press Cancel for the one the project does not have. The run goes on, and its title says
-which units it leaves out. Cancel for both stops with a message. The command passes the index of the active project and its
+In both commands one of the two folders is enough (2.14): press Cancel for the one the project does not have. The run goes on, and its title says
+which units it leaves out. Cancel for both stops with a message. They pass the index of the active project and its
 platform library, so uses clauses are cleaned as with `--db`; a project without an index gets the line `uses clauses not cleaned`.
 
 ## gen-param-array

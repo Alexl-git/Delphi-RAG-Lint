@@ -45855,7 +45855,7 @@
         {
           "type": "ide-menu",
           "path": "drag-lint > Field Repository > Generate DataService Units...",
-          "steps": ["Choose drag-lint > Field Repository > Generate DataService Units...", "Give the table names, then pick the _SERVER and _CLIENT folders", "Read the dry-run summary and answer Yes to write (repo gen-dataservice --apply); add the listed units to the projects"]
+          "steps": ["Choose drag-lint > Field Repository > Generate DataService Units...", "Give the table names, then pick the _SERVER and _CLIENT folders (Cancel for one of them leaves those units out)", "Read the dry-run summary and answer Yes to write (repo gen-dataservice --apply); add the listed units to the projects"]
         },
         {
           "type": "ide-menu",
