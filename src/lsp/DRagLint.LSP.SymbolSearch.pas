@@ -65,7 +65,7 @@ type
     Order: Integer     ;  { position of the store }
   end;
 
-{ 0 the name itself, 1 it begins with the text, 2 a word in it does (TDiscountRule for ule), 3 it contains it, 4 it does not. }
+{ 0 the name itself, 1 it begins with the text, 2 a word in it does (TDiscountRule for rule), 3 it contains it, 4 it does not. }
 function NameMatchRank(const AName, AQuery: string): Integer;
 begin
   if SameText(AName, AQuery) then Exit(RANK_EXACT);
