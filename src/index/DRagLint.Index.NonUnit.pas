@@ -3,7 +3,7 @@ unit DRagLint.Index.NonUnit;
 /// <summary>2.5 LIBNONUNIT25: tells a source file that is not a Delphi compilation unit (a script sample, a
 /// generator template, an include fragment) from a broken unit, by the shape of its text.</summary>
 /// <remarks>The folder / library walk asks this only for a file whose parse had ERROR / MISSING tree nodes, so a
-/// file that parses is never classified. A non-unit keeps its files row (incremental runs skip it) but no
+/// file that parses is never classified, except by rule 5. A non-unit keeps its files row (incremental runs skip it) but no
 /// symbols, references or facts, and is counted in skipped-non-unit= instead of parse-errors=. The rules, in
 /// order (the first that applies wins):
 /// <para>1. an .inc file whose first token can only stand inside a section its host opens: a declaration item with
@@ -15,7 +15,10 @@ unit DRagLint.Index.NonUnit;
 /// <para>3. a <c>unit X;</c> header not followed by <c>interface</c> (an interpreter script sample, a macro template
 /// such as JvExVCL's <c>WARNINGHEADER</c>): never valid Delphi;</para>
 /// <para>4. a .pas file whose first word is not a unit / program / library / package header (a bare
-/// <c>var .. begin .. end;</c> script).</para>
+/// <c>var .. begin .. end;</c> script);</para>
+/// <para>5. (2.15) source for Delphi for .NET, by two different signs in the text that the build reads (IsDotNetSource); it is counted in
+/// other-platform=, not in skipped-non-unit=.</para>
+/// Since 2.15 this unit also holds the counts of what an index run could not read (TLeftOutCounts).
 /// An include directive ({$I} / {$INCLUDE}) declines rule 4 when it stands before the first word, and rule 3 when
 /// it stands right before a section keyword (uses, type, implementation, ...): the include may supply the header or
 /// the interface keyword. Include directives are otherwise skipped (JvExVCL's {$I jvcl.inc} before WARNINGHEADER). Comments, other directives and string literals are skipped. Pure; thread-safe.</remarks>
@@ -24,7 +27,35 @@ interface
 
 type
   /// <summary>Why a file is not a compilation unit; nukNone = it is (or may be) one.</summary>
-  TNonUnitKind = (nukNone, nukIncFragment, nukTemplate, nukUnitWithoutInterface, nukHeadless);
+  TNonUnitKind = (nukNone, nukIncFragment, nukTemplate, nukUnitWithoutInterface, nukHeadless, nukOtherPlatform);
+
+  /// <summary>2.15: what an index run could not read, by its reason. IIndexer.LeftOut counts over the life of the indexer; Since gives one run.</summary>
+  /// <remarks>parse-errors= on the summary line stays the number of files with a syntax error that counts: ParseErrors here.</remarks>
+  TLeftOutCounts = record
+    /// <summary>Files with a syntax error, in the project or folder and in library files.</summary>
+    ParseErrors  : Integer;
+    /// <summary>How many of ParseErrors are library files: all of them in a library run, else the copies a project index holds.</summary>
+    InLibrary    : Integer;
+    /// <summary>Files for another platform (Delphi for .NET), left out.</summary>
+    OtherPlatform: Integer;
+    /// <summary>Include files that are no source of their own: a part of a unit, or used by none.</summary>
+    IncludeParts : Integer;
+    /// <summary>Templates and script samples: skipped-non-unit= without the include files.</summary>
+    Templates    : Integer;
+    /// <summary>Units that were found but gave no symbol at all, as 'path|reason'.</summary>
+    Unreadable   : TArray<string>;
+    /// <summary>The counts of a later moment without those of this one.</summary>
+    /// <param name="pBefore">The earlier moment.</param>
+    /// <returns>The difference; Unreadable holds the entries that came after pBefore.</returns>
+    function Since(const pBefore: TLeftOutCounts): TLeftOutCounts;
+    /// <summary>The fields for the end of a summary line.</summary>
+    /// <param name="pSeparator">Between two fields: ', ' or ' '.</param>
+    /// <returns>Each field that is not 0 with the separator before it: errors-in-library=, other-platform=, include-parts=, no-symbols=; '' when all are 0.</returns>
+    function Fields(const pSeparator: string): string;
+    /// <summary>The same for a reader: what the errors are in, and what was left out.</summary>
+    /// <returns>One line; '' when there is nothing to say.</returns>
+    function Sentence: string;
+  end;
 
 /// <summary>Classifies a file that failed to parse by the shape of its text.</summary>
 /// <param name="pPath">The file path; only its extension is read (no path rule).</param>
@@ -32,6 +63,23 @@ type
 /// <returns>The non-unit kind, or nukNone when the file looks like a (broken) compilation unit.</returns>
 /// <remarks>Call it only for a file whose parse had tree errors: a clean .inc would be nukIncFragment too.</remarks>
 function ClassifyNonUnit(const pPath, pSource: string): TNonUnitKind;
+
+/// <summary>2.15: is this source written for Delphi for .NET?</summary>
+/// <param name="pResolved">The text after the preprocessor: in a unit for both platforms such names stand in a branch that is off.</param>
+/// <returns>True with two different signs or more: a unit or package Borland.Delphi / Borland.Vcl, a namespace that only .NET has
+/// (System.Drawing, System.Runtime.InteropServices ...: DotNetName), an attribute [assembly: ...] or [DllImport ...].</returns>
+/// <remarks>One sign proves nothing. The unit scopes of Delphi XE2 and later (System.Classes, System.Net) are no signs. Comments and strings are not read.</remarks>
+function IsDotNetSource(const pResolved: string): Boolean;
+
+/// <summary>2.15: is this the name of a unit, package or namespace that only Delphi for .NET has?</summary>
+/// <param name="pWord">A name with its dots.</param>
+/// <returns>The name in lower case; '' when it is not.</returns>
+function DotNetName(const pWord: string): string;
+
+/// <summary>2.15: does the first word of the text say that it is a unit?</summary>
+/// <param name="pSource">The text of the file.</param>
+/// <returns>True for a file that begins, after comments and directives, with the word unit.</returns>
+function HasUnitHead(const pSource: string): Boolean;
 
 /// <summary>The short reason printed on the walk's NONUNIT line.</summary>
 /// <param name="pKind">The kind.</param>
@@ -239,9 +287,78 @@ end;
 
 function NonUnitKindText(pKind: TNonUnitKind): string;
 const
-  TEXTS: array[TNonUnitKind] of string = ('', 'inc-fragment', 'template', 'unit-without-interface', 'headless');
+  TEXTS: array[TNonUnitKind] of string = ('', 'inc-fragment', 'template', 'unit-without-interface', 'headless', 'other-platform');
 begin
   Result:= TEXTS[pKind];
+end;
+
+function DotNetName(const pWord: string): string;
+const
+  NAMES: array[0..11] of string = ('Borland.Delphi', 'Borland.Vcl', 'System.Drawing', 'System.Reflection', 'System.Runtime', 'System.Collections',
+    'System.ComponentModel', 'System.Windows.Forms', 'System.Security', 'System.Data', 'System.IO', 'System.Net.Sockets');
+begin
+  for var Name: string in NAMES do
+    if SameText(pWord, Name) or StartsText(Name + '.', pWord) then Exit(LowerCase(pWord));
+  Result:= '';
+end;
+
+function IsDotNetSource(const pResolved: string): Boolean;
+begin
+  Result:= False;
+  var Sc: TNuScanner;
+  Sc.Src:= pResolved;
+  Sc.Pos:= 1;
+  var Tok: TNuTok;
+  var First: string:= '';
+  var InBracket: Boolean:= False;
+  while Sc.Next(Tok) do
+  begin
+    var Sign: string:= if InBracket and MatchText(Tok.Text, ['assembly', 'DllImport']) then LowerCase(Tok.Text) else DotNetName(Tok.Text);
+    InBracket:= IsSym(Tok, '[');
+    if (Sign = '') or (Sign = First) then Continue;
+    if First <> '' then Exit(True);
+    First:= Sign;
+  end;
+end;
+
+function HasUnitHead(const pSource: string): Boolean;
+begin
+  var Sc: TNuScanner;
+  Sc.Src:= pSource;
+  Sc.Pos:= 1;
+  var Tok: TNuTok;
+  var SawIncl: Boolean:= False;
+  Result:= NextNonIncl(Sc, Tok, SawIncl) and SameText(Tok.Text, 'unit');
+end;
+
+function TLeftOutCounts.Since(const pBefore: TLeftOutCounts): TLeftOutCounts;
+begin
+  Result.ParseErrors  := ParseErrors   - pBefore.ParseErrors;
+  Result.InLibrary    := InLibrary     - pBefore.InLibrary;
+  Result.OtherPlatform:= OtherPlatform - pBefore.OtherPlatform;
+  Result.IncludeParts := IncludeParts  - pBefore.IncludeParts;
+  Result.Templates    := Templates     - pBefore.Templates;
+  Result.Unreadable   := Copy(Unreadable, Length(pBefore.Unreadable), MaxInt);
+end;
+
+function TLeftOutCounts.Fields(const pSeparator: string): string;
+begin
+  Result:= '';
+  if InLibrary > 0 then Result:= Result + pSeparator + 'errors-in-library=' + IntToStr(InLibrary);
+  if OtherPlatform > 0 then Result:= Result + pSeparator + 'other-platform=' + IntToStr(OtherPlatform);
+  if IncludeParts > 0 then Result:= Result + pSeparator + 'include-parts=' + IntToStr(IncludeParts);
+  if Length(Unreadable) > 0 then Result:= Result + pSeparator + 'no-symbols=' + IntToStr(Length(Unreadable));
+end;
+
+function TLeftOutCounts.Sentence: string;
+begin
+  Result:= '';
+  if ParseErrors > 0 then
+    Result:= Format('Parse errors: %d, %d of them in library files.', [ParseErrors, InLibrary]);
+  if OtherPlatform + IncludeParts + Templates = 0 then Exit;
+  if Result <> '' then Result:= Result + ' ';
+  Result:= Result + Format('No errors, but left out: %d for another platform (.NET), %d include part(s), %d template(s) and script(s).',
+    [OtherPlatform, IncludeParts, Templates]);
 end;
 
 function IsCSource(const pText: string): Boolean;

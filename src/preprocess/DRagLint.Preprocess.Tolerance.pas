@@ -127,6 +127,17 @@ function NeutralizeMultilineStrings(const AUtf8: TBytes): TBytes;
 /// <remarks>Runs always. The length and every line break stay, so all positions do. Of a packed set the index then holds the text without the word packed.</remarks>
 procedure RewriteUnknownForms(var ABytes: TBytes; const ASource: TBytes);
 
+/// <summary>2.15: blanks text that is no Pascal right before or right behind the word interface of a unit, when it stands in a
+/// conditional branch that is on. A library stops the build that way where the compiler has no MESSAGE FATAL: an IFNDEF of
+/// its own symbol with a sentence in it. The rest of the unit is good, and without this the parser loses all of it.</summary>
+/// <param name="ABytes">The preprocessed source as UTF-8; edited in place. The length and every line break stay.</param>
+/// <param name="ASource">The source before, of the same length: in ABytes the directives are blank already.</param>
+/// <returns>True when something was blanked.</returns>
+/// <remarks>Left alone: text outside of a conditional (no build can compile that: a template), a branch that begins with the word
+/// that may stand there (interface; uses, type, const ... behind it), and a file in which that word does not follow outside of the branches.
+/// A program and a library have no interface: there the place is right behind the name.</remarks>
+function BlankHeadJunk(var ABytes: TBytes; const ASource: TBytes): Boolean;
+
 implementation
 
 uses
@@ -589,6 +600,118 @@ begin
   if First < 0 then Exit;
   BlankOut(ABytes, First, Last);
   for var K: Integer:= 0 to High(UNIT_END) do ABytes[First + K]:= UNIT_END[K]; { the shortest directive has six bytes }
+end;
+
+{ The first word of ASource[AFrom .. ATo - 1], a comment: $IFDEF for such a directive. }
+function DirectiveWord(const ASource: TBytes; AFrom, ATo: Integer): string;
+begin
+  var Start: Integer:= if ASource[AFrom] = B_LBRACE then 1 else 2;
+  var Words: TArray<string>:= TSourcePage.ByteText(ASource, AFrom, ATo - AFrom).Substring(Start).Split([' ', #9, '}', '*', '(', #13, #10], TStringSplitOptions.ExcludeEmpty);
+  Result:= if Length(Words) = 0 then '' else Words[0];
+end;
+
+{ +1 = the comment opens a conditional, -1 = it closes one, 0 = neither. }
+function ConditionalStep(const ASource: TBytes; AFrom, ATo: Integer): Integer;
+begin
+  var Name: string:= DirectiveWord(ASource, AFrom, ATo);
+  Result:= if MatchText(Name, ['$IF', '$IFDEF', '$IFNDEF', '$IFOPT']) then 1 else if MatchText(Name, ['$ENDIF', '$IFEND']) then -1 else 0;
+end;
+
+function IsElse(const ASource: TBytes; AFrom, ATo: Integer): Boolean;
+begin
+  Result:= MatchText(DirectiveWord(ASource, AFrom, ATo), ['$ELSE', '$ELSEIF']);
+end;
+type
+  THeadPart = (hpName, hpBeforeInterface, hpBehindInterface);
+
+  { What BlankHeadJunk knows at its place in the source. }
+  THeadScan = record
+    Part     : THeadPart;
+    IsUnit   : Boolean;
+    Words    : Integer; { words so far }
+    Depth    : Integer; { open conditionals }
+    Base     : Integer; { the fewest that were open since the semicolon behind the name }
+    AtStart  : Boolean; { nothing but blanks and comments since the last conditional directive }
+    Junk     : TArray<Integer>; { from, to, from, to ... }
+    { One word, string or symbol of the code. True = the scan ends here. APassed = this word shows that the text before it is junk. }
+    function OnToken(const AText: string; AFrom, ATo: Integer; out APassed: Boolean): Boolean;
+  end;
+
+{ May a unit have this word right behind interface, or a program right behind its name? }
+function OpensSection(const AText: string): Boolean;
+begin
+  Result:= MatchText(AText, ['uses', 'type', 'const', 'var', 'resourcestring', 'threadvar', 'procedure', 'function', 'exports', 'implementation', 'label', 'begin', '[']);
+end;
+
+function THeadScan.OnToken(const AText: string; AFrom, ATo: Integer; out APassed: Boolean): Boolean;
+begin
+  APassed:= False;
+  Result := False;
+  if Part = hpName then
+  begin
+    if Words = 0 then
+    begin
+      IsUnit:= SameText(AText, 'unit');
+      Result:= not IsUnit and not MatchText(AText, ['program', 'library']);
+    end;
+    Inc(Words);
+    if AText = ';' then Part:= if IsUnit then hpBeforeInterface else hpBehindInterface;
+    Base:= Depth;
+    Exit;
+  end;
+  var IsNext: Boolean:= if Part = hpBeforeInterface then SameText(AText, 'interface') else OpensSection(AText);
+  if Depth <= Base then
+  begin
+    APassed:= IsNext;
+    Result := (Part = hpBehindInterface) or not IsNext;
+    Part   := hpBehindInterface;
+    Exit;
+  end;
+  if AtStart and IsNext then Exit(True); { a real branch }
+  AtStart:= False;
+  Junk   := Junk + [AFrom, ATo];
+end;
+
+function BlankHeadJunk(var ABytes: TBytes; const ASource: TBytes): Boolean;
+const
+  WORD_BYTES = [Ord('A')..Ord('Z'), Ord('a')..Ord('z'), Ord('0')..Ord('9'), Ord('_'), Ord('.'), Ord('&'), 128..255];
+begin
+  Result:= False;
+  if Length(ASource) <> Length(ABytes) then Exit;
+  var Scan: THeadScan:= Default(THeadScan);
+  var I: Integer:= 0;
+  while I < Length(ASource) do
+  begin
+    var From: Integer:= I;
+    I:= Min(SkipNonCode(ASource, I), Length(ASource));
+    if (I > From) and (ASource[From] <> B_DQUOTE) then { a comment or a directive }
+    begin
+      if ASource[From] = B_SLASH then Continue;
+      var Step: Integer:= ConditionalStep(ASource, From, I);
+      Inc(Scan.Depth, Step);
+      Scan.AtStart:= Scan.AtStart or (Step <> 0) or IsElse(ASource, From, I);
+      Scan.Base   := Min(Scan.Base, Scan.Depth);
+      Continue;
+    end;
+    if ABytes[From] <= B_SPACE then { a blank, or a branch that is off }
+    begin
+      I:= if ASource[From] = B_QUOTE then SkipOrdinaryString(ASource, From) else Max(I, From + 1);
+      Continue;
+    end;
+    if ABytes[From] = B_QUOTE then I:= SkipOrdinaryString(ASource, From)
+    else if ABytes[From] in WORD_BYTES then
+      while (I < Length(ABytes)) and (ABytes[I] in WORD_BYTES) do Inc(I)
+    else I:= Max(I, From + 1);
+    var Passed: Boolean;
+    var Ended: Boolean:= Scan.OnToken(TSourcePage.ByteText(ABytes, From, I - From), From, I, Passed);
+    if Passed then
+    begin
+      for var K: Integer:= 0 to Length(Scan.Junk) div 2 - 1 do BlankOut(ABytes, Scan.Junk[2 * K], Scan.Junk[2 * K + 1]);
+      Result   := Result or (Length(Scan.Junk) > 0);
+      Scan.Junk:= nil;
+    end;
+    if Ended then Exit;
+  end;
 end;
 initialization
   GRegexLock:= TObject.Create;

@@ -1,0 +1,57 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV315indexDefinesTest.V315indexDefinesCheck
+	.all-refuses-define
+	.bad-define-is-refused
+	.bad-number-is-refused
+	.define-reads-the-branch
+	.define-with-number
+	.next-run-keeps-the-define
+	.next-run-reads-nothing
+	.one-file-keeps-the-define
+	.other-define-reads-again
+	.project-refuses-define
+	.project-section-warns
+	.rebuild-drops-the-define
+	.section-has-its-defines
+	.section-of-the-db-is-used-by-hand
+	.section-run-again-reads-nothing
+	.section-with-other-defines-reads-again
+	.without-defines
+@TDLTV315indexReadingTest.V315indexReadingCheck
+	.clean-library-has-no-new-field
+	.clr-build-reads-net-files
+	.empty-unit-is-named
+	.empty-unit-path
+	.include-of-a-unit-says-part
+	.include-of-a-wrong-unit-stays-an-error
+	.include-of-nobody-says-fragment
+	.interface-in-a-branch-stays
+	.library-errors-are-apart
+	.library-errors-old-field
+	.list-count
+	.list-line-with-accent
+	.list-line-with-tab
+	.list-next-line-is-its-own
+	.missing-unit-is-not-found
+	.muted-unit-is-found
+	.net-attribute-and-namespace-has-no-symbol
+	.net-one-sign-is-read
+	.net-own-unit-names-are-read
+	.net-two-units-has-no-symbol
+	.net-under-clr-is-read
+	.query-names-the-muted-unit
+	.query-unknown-unit-has-no-note
+	.real-error-stays-an-error
+	.stop-text-before-interface
+	.stop-text-behind-interface
+	.stop-text-in-a-library
+	.stop-text-in-the-other-branch
+	.stop-text-off-changes-nothing
+	.stop-text-with-quotes
+	.summary-include-parts
+	.summary-no-symbols
+	.summary-non-unit
+	.summary-other-platform
+	.summary-parse-errors
+	.text-outside-a-condition-is-no-unit

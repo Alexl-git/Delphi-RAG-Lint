@@ -26,7 +26,10 @@ implementation
 
 procedure WriteVerbReference;
 begin
-  Writeln('  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]');
+  Writeln('  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>] [--define <NAME[=n]> ...]');
+  Writeln('                               --define <NAME[=n]> (repeatable; index of a folder or a file): read the sources with this conditional symbol, for a library that needs one;');
+  Writeln('                               the index keeps it until other symbols are given or --rebuild runs. In the manifest: "defines": ["NAME", "LEVEL=3"] of a library or');
+  Writeln('                               folder section. Refused (exit 2) with --project and --all: the project file of a project names its symbols.');
   Writeln('                               --codepage <number|system>: the code page of the ANSI files (no BOM, no UTF-8) of this run, 1251 for');
   Writeln('                               Cyrillic; system = the page of this PC. Without it: the setting source.codePage, DCC_CodePage of the');
   Writeln('                               .dproj, --codepage: in the .cfg, else 1252. A run parses again only the files whose page changed.');
@@ -62,6 +65,9 @@ begin
   Writeln('                               index OPEN until it ends, so a script that deletes the index right after should keep');
   Writeln('                               wait; a newer background warm of the same index stops the older one.');
   Writeln('                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).');
+  Writeln('                               Behind it, only when they are not 0: errors-in-library=N (the part of parse-errors= that lies in library files), other-platform=N (files for');
+  Writeln('                               .NET, left out), include-parts=N (include files that make no sense alone, no error), no-symbols=N (units found, but not readable; named below).');
+  Writeln('                               A parse error says that drag-lint could not read a place, not that the code is wrong.');
   Writeln('                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`');
   Writeln('                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.');
   Writeln('  drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)');
@@ -1335,6 +1341,8 @@ begin
   Writeln('       see wiki page: conditional-index');
   Writeln('  drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...]');
   Writeln('       see wiki page: Format-Whole-Project-with-YADF');
+  Writeln('  drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]');
+  Writeln('       see wiki page: inc-indexing');
   Writeln('  drag-lint index --project <file.dproj> --db <file.sqlite> [--build-config <Release|Debug|name>]');
   Writeln('       see wiki page: index-build-config');
   Writeln('  drag-lint index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]');
@@ -1505,7 +1513,10 @@ begin
   Result := True;
   if pVerb = 'index' then
   begin
-    Writeln('  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]');
+    Writeln('  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>] [--define <NAME[=n]> ...]');
+    Writeln('                               --define <NAME[=n]> (repeatable; index of a folder or a file): read the sources with this conditional symbol, for a library that needs one;');
+    Writeln('                               the index keeps it until other symbols are given or --rebuild runs. In the manifest: "defines": ["NAME", "LEVEL=3"] of a library or');
+    Writeln('                               folder section. Refused (exit 2) with --project and --all: the project file of a project names its symbols.');
     Writeln('                               --codepage <number|system>: the code page of the ANSI files (no BOM, no UTF-8) of this run, 1251 for');
     Writeln('                               Cyrillic; system = the page of this PC. Without it: the setting source.codePage, DCC_CodePage of the');
     Writeln('                               .dproj, --codepage: in the .cfg, else 1252. A run parses again only the files whose page changed.');
@@ -1541,6 +1552,9 @@ begin
     Writeln('                               index OPEN until it ends, so a script that deletes the index right after should keep');
     Writeln('                               wait; a newer background warm of the same index stops the older one.');
     Writeln('                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).');
+    Writeln('                               Behind it, only when they are not 0: errors-in-library=N (the part of parse-errors= that lies in library files), other-platform=N (files for');
+    Writeln('                               .NET, left out), include-parts=N (include files that make no sense alone, no error), no-symbols=N (units found, but not readable; named below).');
+    Writeln('                               A parse error says that drag-lint could not read a place, not that the code is wrong.');
     Writeln('                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`');
     Writeln('                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.');
     Writeln('  drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)');
@@ -1592,6 +1606,8 @@ begin
     Writeln('       see wiki page: conditional-index');
     Writeln('  drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...]');
     Writeln('       see wiki page: Format-Whole-Project-with-YADF');
+    Writeln('  drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>] [--codepage <number|system>]');
+    Writeln('       see wiki page: inc-indexing');
     Writeln('  drag-lint index --project <file.dproj> --db <file.sqlite> [--build-config <Release|Debug|name>]');
     Writeln('       see wiki page: index-build-config');
     Writeln('  drag-lint index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]');
@@ -3841,10 +3857,10 @@ begin
       '--stall-exit-min', '--target-compiler', '--max-file-kb', '--no-use-ignore', '--no-sql-ms', '--deep',
       '--shallow', '--exclude', '--exclude-under', '--include-only', '--force32', '--size-guard-mb',
       '--codepage', '--jobs', '--no-preprocess', '--scan-libraries-win', '--scan-libraries-all', '--json',
-      '--resolve-only', '--project', '--build-config', '--dir', '--all', '--only',
-      '--config', '--platform', '--recompile', '--rebuild', '--force-reparse', '--dry-run',
-      '--rule-cache-warm', '--workers', '--use-ignore', '--prune', '--no-prune', '--fresh',
-      '--fresh-into', '--sequential', '--no-keep', '--progress-sec'];
+      '--define', '--resolve-only', '--project', '--build-config', '--dir', '--all',
+      '--only', '--config', '--platform', '--recompile', '--rebuild', '--force-reparse',
+      '--dry-run', '--rule-cache-warm', '--workers', '--use-ignore', '--prune', '--no-prune',
+      '--fresh', '--fresh-into', '--sequential', '--no-keep', '--progress-sec'];
   if pName = 'info' then
     Result := ['--json', '--db', '--code-pages', '--format'];
   if pName = 'init' then

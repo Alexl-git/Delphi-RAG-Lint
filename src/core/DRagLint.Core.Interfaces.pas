@@ -7,6 +7,7 @@ uses
   , System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.SourcePages
+  , DRagLint.Index.NonUnit
   , DRagLint.Preprocess.Types
   ;
 
@@ -3944,6 +3945,11 @@ type
     /// <param name="AFileId">files.id.</param>
     /// <returns>False for an unknown id and for an index built before the mark existed.</returns>
     function IsNonUnitFile(AFileId: Int64): Boolean;
+    /// <summary>2.15: the file of a unit that this index has read without getting a symbol out of it.</summary>
+    /// <param name="AUnitName">The unit, without a path.</param>
+    /// <returns>Its path; '' when the index has no such file, or has symbols of one.</returns>
+    /// <remarks>Lets an answer say "found, but not readable" where it would say "not found".</remarks>
+    function UnreadableUnitFile(const AUnitName: string): string;
     /// <summary>2.5 LIBBIND25: marks the open file as a non-unit (DRagLint.Index.NonUnit), so no unit name binds to it,
     /// and removes what an earlier parse stored for it (uses entries, literals, settings, every other per-file row).</summary>
     /// <param name="AToken">The file's open tx; supplies file_id.</param>
@@ -4760,6 +4766,13 @@ type
     /// <remarks>Reported as <c>skipped-non-unit=N</c> on the index summary line. The file keeps its files row (an
     /// incremental run skips it) but no symbols, references or facts.</remarks>
     function SkippedNonUnitFiles: Integer;
+    /// <summary>2.15: what this indexer could not read, by its reason, since it was created.</summary>
+    /// <returns>ParseErrors = ParseErrorFiles; the other counts are files that are no errors, and the units that gave no symbol.</returns>
+    /// <remarks>Waits for the files that are still being read.</remarks>
+    function LeftOut: TLeftOutCounts;
+    /// <summary>2.15: says whether the files read from now on are library files, so that their parse errors are counted as such.</summary>
+    /// <param name="AValue">True for a library section and for the copies of library units in a project index.</param>
+    procedure SetLibraryFiles(AValue: Boolean);
     /// <summary>Every file this indexer ADMITTED since it was created -- the
     /// walk's in-scope set, in the spelling the walk produced.</summary>
     /// <returns>The admitted paths, in visit order, with duplicates collapsed.</returns>

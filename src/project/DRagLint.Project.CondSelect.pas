@@ -1213,6 +1213,7 @@ begin
     else if Length(Sel.Rows) > 0 then
     begin
       AStore.BeginFileBatch;
+      AIndexer.SetLibraryFiles(True); { 2.15: their parse errors are not the project's }
       try
         for var R: TProjectCopyRow in Sel.Rows do
           try
@@ -1225,6 +1226,7 @@ begin
             on E: Exception do Say(Format('  SKIP copy %s: %s: %s', [R.Path, E.ClassName, E.Message]));
           end;
       finally
+        AIndexer.SetLibraryFiles(False);
         AStore.EndFileBatch;
       end;
     end;
