@@ -3182,9 +3182,12 @@ begin
   end;
 end;
 
-{ Hands the shown captions to the fields the plan or the repository knows. }
+{ Hands the shown captions to the fields the plan or the repository knows. One that is too long for the column is a
+  warning, no change: it could never be stored and would be planned again by every read. }
 procedure TDfmRead.MergeShown;
 var
+  VTable: TRepoTable;
+  VColumn: TRepoColumn;
   VField: TShownField;
   VOne: TShownCaption;
   VKey: string;
@@ -3196,8 +3199,13 @@ begin
     VKey := KeyOf(VField.TableName, VField.FieldName);
     if FFacts.ContainsKey(VKey) or FRows.ContainsKey(VKey) then
       for VOne in VField.Captions do
-        FactsOf(VField.TableName, VField.FieldName).AddShown(VOne.Caption, VOne.Source,
-          MatchStr(CaptionKey(VField, VOne.Caption), VBorrowed));
+        if FindRepoTable(FIELDS_TABLE, VTable) and VTable.FindColumn(COL_DISPLAY_LABEL, VColumn)
+          and (Length(VOne.Caption) > VColumn.MaxLen) then
+          FWarnings.Add(Format('%s.%s %s: not stored: "%s" is longer than %d characters (%s)', [VField.TableName,
+            VField.FieldName, COL_DISPLAY_LABEL, VOne.Caption, VColumn.MaxLen, VOne.Source]))
+        else
+          FactsOf(VField.TableName, VField.FieldName).AddShown(VOne.Caption, VOne.Source,
+            MatchStr(CaptionKey(VField, VOne.Caption), VBorrowed));
   end;
 end;
 

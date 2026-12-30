@@ -52,6 +52,7 @@ How the caption is chosen:
 5. A caption of a grid or label that shares no word with the field name, and that the forms also show for two other fields
    of the table or for one it fits better, is listed unchecked: such labels were copied with their edit ("Company" beside
    sixteen edits) and get their text at run time. So is a label that is part of a sentence or a unit (`over`, `Hrs.`).
+    A caption of a control or a grid that is longer than the column (40 characters) is a warning, not a change.
 
 A field without a row in the repository gets no row for a label alone. A `DisplayFormat` or `EditFormat` that more than
 half of the fields state is stored when the repository has none (2.14); before, one different form was enough to
