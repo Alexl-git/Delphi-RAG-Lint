@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.14.0 -- unreleased
+## v2.14.0 -- 2026-12-31
 
 ### Search and answers
 - **`flow` starts at a program:** `flow --from MyApp` follows the main block of the .dpr: `CreateForm` to `OnCreate`, `Application.Run` to the handlers of `Application.OnMessage`. `call-path --run-time --from MyApp` does the same.
