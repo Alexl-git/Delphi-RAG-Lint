@@ -2145,6 +2145,7 @@ Described in:
 * [Wrong use of Windows and RTL calls: seven rules](../../docs/wiki/system-call-rules.md)
 * [Old 3D borders and fonts outside your list (OFF)](../../docs/wiki/old-forms.md)
 * [Counts and borders: five rules](../../docs/wiki/off-by-one-rules.md)
+* [Lint rules for keys, indexes, stored handlers and generated units](../../docs/wiki/repository-query-rules.md)
 * [Lint rules for values the database refuses](../../docs/wiki/schema-stored-values.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
@@ -2318,6 +2319,7 @@ Described in:
 * [Components named in a string](../../docs/wiki/component-names.md)
 * [Old 3D borders and fonts outside your list (OFF)](../../docs/wiki/old-forms.md)
 * [Counts and borders: five rules](../../docs/wiki/off-by-one-rules.md)
+* [Lint rules for keys, indexes, stored handlers and generated units](../../docs/wiki/repository-query-rules.md)
 * [Lint rules for values the database refuses](../../docs/wiki/schema-stored-values.md)
 
 ### lint-project
@@ -3444,6 +3446,27 @@ Described in:
 * [Run notices stay out of the findings (--notices-file)](../../docs/wiki/run-notices.md)
 * [Superseded rules report one finding per site](../../docs/wiki/superseded-rules.md)
 * [Form rules in one category: visual](../../docs/wiki/visual-rules.md)
+
+### run-order
+
+Shows what a program runs before Application.Run and after it returns, in the true order, with links to the source and marks for likely crashes.
+
+```text
+drag-lint run-order start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--own] [--json | --html] [--output <file>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj\|x.dpr>` | the program; a .dpr needs no .dproj. |  |
+| `--platform` | `win32\|win64` | the platform whose conditional code counts. |  |
+| `--config` | `<name>` | the build configuration, for example Debug. |  |
+| `--define` | `A;B` | more conditional symbols, for example those a build passes to the compiler or a library was built with. |  |
+| `--own` |  | leave out the steps of library units; the order numbers stay. |  |
+| `--json` |  | print the steps as JSON (schema run-order/1) instead of the text form. |  |
+| `--html` |  | write two linked pages, program start and program end, each with graph, chart and text. |  |
+| `--output` | `<file>` | write to a file instead of stdout; --html needs it. |  |
+
+Described in [run-order](../../docs/wiki/run-order.md).
 
 ### safe-delete
 

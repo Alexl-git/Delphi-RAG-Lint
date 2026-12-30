@@ -8620,6 +8620,9 @@ begin
   AddSectionHeader(SubReports, 'The forms');
   AddWrappedItem(SubReports, 'Fonts of the project', InvokeProjectFonts);
   AddWrappedItem(SubReports, 'Components of the project', InvokeProjectComponents);
+  AddSectionHeader(SubReports, 'The program');
+  AddWrappedItem(SubReports, 'Program start', InvokeProgramStart);
+  AddWrappedItem(SubReports, 'Program end', InvokeProgramEnd);
   AddSectionHeader(SubReports, 'For testers');
   AddWrappedItem(SubReports, 'Forms for testers (CSV)...', InvokeGenerateFormsCsv);
   AddSectionHeader(SubReports, 'Kept by you');

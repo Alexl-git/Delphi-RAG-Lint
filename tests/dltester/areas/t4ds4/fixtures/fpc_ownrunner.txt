@@ -50,6 +50,10 @@ registry-read-needs-admin	tests\dltester\areas\v311rules\DLT.V311rules.SystemCal
 schema-computed-column-written	tests\dltester\areas\v314repovalues\DLT.V314repovalues.Rules.pas
 schema-required-set-null	tests\dltester\areas\v314repovalues\DLT.V314repovalues.Rules.pas
 schema-value-not-in-check	tests\dltester\areas\v314repovalues\DLT.V314repovalues.Rules.pas
+repo-handler-drift	tests\dltester\areas\v314repoquery\DLT.V314repoquery.Rules.pas
+repo-orm-unit-drift	tests\dltester\areas\v314repoquery\DLT.V314repoquery.Rules.pas
+schema-join-not-on-key	tests\dltester\areas\v314repoquery\DLT.V314repoquery.Rules.pas
+schema-search-without-index	tests\dltester\areas\v314repoquery\DLT.V314repoquery.Rules.pas
 unit-missing-from-uses	tests\dltester\areas\t4ds5\DLT.T4ds5.UnitMissingFromUses.pas
 read-never-assigned	tests\dltester\areas\t210psf14\DLT.T210psf14.ReadNeverAssigned.pas
 opaque-to-analysis	tests\dltester\areas\t170d\DLT.T170d.OpaqueToAnalysis.pas
