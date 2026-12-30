@@ -284,6 +284,7 @@ type
       procedure FixAllInProjectClick   (Sender: TObject);
       { E18 T15b: 'Fix this cycle (dry run)...' / 'Apply cycle fix...' on a circular-uses finding. }
       function  NodeIsCycleFinding     (ANode: TTreeNode): Boolean;
+      function  NodeOffersCycleFix     (ANode: TTreeNode): Boolean;
       procedure CycleFixDryRunClick    (Sender: TObject);
       procedure CycleFixApplyClick     (Sender: TObject);
       procedure RunCycleFix            (AApply: Boolean);
@@ -1502,7 +1503,7 @@ end;
 { Enable exactly the item(s) that apply to the clicked/selected node:
   - Diagnostics root or row -> 'Copy'; 'Fix all in unit (N)' when N > 0
                                findings have a registered fix.
-  - Diagnostics root        -> 'Fix all in project'.
+  - Diagnostics root        -> 'Fix all in project', and the two cycle items for the open unit.
   - fixable finding         -> 'Fix it'.
   - an active file          -> 'Rescan this unit'.
   Everything else is disabled (nav items are untouched). }
@@ -1535,11 +1536,13 @@ begin
   { E18 T15b: a circular-uses finding gets the two cycle items instead of 'Fix it' }
   var IsCycle: Boolean:= IsFinding and NodeIsCycleFinding(Node);
   FItemFixIt     .Visible:= not IsCycle;
-  FItemCycleSep  .Visible:= IsCycle;
-  FItemCycleDry  .Visible:= IsCycle;
-  FItemCycleApply.Visible:= IsCycle;
-  FItemCycleDry  .Enabled:= IsCycle;
-  FItemCycleApply.Enabled:= IsCycle;
+  { 2.13: the root carries them too, for a run in which circular-uses is off }
+  var OffersFix: Boolean:= NodeOffersCycleFix(Node);
+  FItemCycleSep  .Visible:= OffersFix;
+  FItemCycleDry  .Visible:= OffersFix;
+  FItemCycleApply.Visible:= OffersFix;
+  FItemCycleDry  .Enabled:= OffersFix;
+  FItemCycleApply.Enabled:= OffersFix;
   FItemFixUnit   .Enabled:= InDiags and (FixCount > 0);
   FItemFixUnit   .Caption:= if FixCount > 0 then Format('Fix all in &unit (%d)', [FixCount]) else 'Fix all in &unit';
   FItemFixProject.Enabled:= IsRoot   ;
@@ -2049,6 +2052,16 @@ begin
        and SameText(TStructureNodeData(ANode.Data).Code, CCircularUsesRule);
 end;
 
+{ A row with "Fix this cycle": a circular-uses finding, or the Diagnostics root of a file (the rule may be off). Both need the
+  active project and its own write index. }
+function TDragLintStructureForm.NodeOffersCycleFix(ANode: TTreeNode): Boolean;
+begin
+  var OnRoot: Boolean:= NodeIsDiagnosticsRoot(ANode) and (FCurrentFile <> '');
+  if not OffersCycleFix((if NodeIsCycleFinding(ANode) then CCircularUsesRule else ''), OnRoot) then Exit(False);
+  var FixProj, FixWhy: string;
+  Result:= ActiveProjectWriteDb(FixProj, FixWhy) <> '';
+end;
+
 { `cycles --fix --project <active> --db <its write index> --unit <this unit> --platform <p>
   --format json` -- the dry run; AApply asks to apply it afterwards (EnqueueCycleFixJob). The
   project and DB are the ACTIVE project's own (ActiveProjectWriteDb): --apply re-indexes the DB it
@@ -2056,7 +2069,7 @@ end;
 procedure TDragLintStructureForm.RunCycleFix(AApply: Boolean);
 begin
   try
-    if not (NodeIsCycleFinding(FTree.Selected) and NodeIsFixableFinding(FTree.Selected)) then Exit;
+    if not NodeOffersCycleFix(FTree.Selected) then Exit;
     if FCurrentFile = '' then Exit;
     var FixProj, FixWhy: string;
     var FixDb: string:= ActiveProjectWriteDb(FixProj, FixWhy);

@@ -38,8 +38,9 @@ const
   /// 2.11 property-references-itself ON again: 21 of 22 right (owner 2026-12-28).
   /// 2.12 dfm-label-overlap ON: 18 of 22 right.
   /// 2.12 with-takes-newer-member and thread-resume-suspend ON, 25 rules OFF; thirteen rules of style OFF (both in RULES_OFF_SINCE_212).
+  /// 2.13 twenty rules below 80 % right OFF (RULES_OFF_SINCE_213); dfm-tab-order-not-visual ON: 17 of 20 right.
   /// 2.13 index-check-admits-count, buffer-length-in-bytes, move-one-element-too-many ON.</summary>
-  RULES_EXPECT_ON = 452;
+  RULES_EXPECT_ON = 433;
   /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28). Tests
   /// written before count on them: TDLProcess.WithRulesBefore28 enables them for lint / lint-all.</summary>
   RULES_OFF_SINCE_28: array[0..30] of string = ('assert-call', 'case-magic-numbers', 'classname-string-compare', 'const-casing',
@@ -73,6 +74,12 @@ const
     'field-could-be-local', 'form-object-without-field', 'global-formatsettings-modified', 'loop-control-flag',
     'trivial-accessor', 'write-only-property',
     'control-fixed-bounds', 'mutable-global-variable', 'processmessages-in-loop', 'redundant-cast', 'redundant-field-init', 'rtti-unavailable', 'virtual-method-in-constructor');
+  /// <summary>Rules that 2.13 switched off for the same reason (PREC313). WithRulesBefore28 enables them too.</summary>
+  RULES_OFF_SINCE_213: array[0..19] of string = (
+    'is-not-operator', 'too-many-children', 'cycle-participant-unit', 'empty-declaration-section', 'component-palette-icon',
+    'low-cohesion', 'checks-disabled-directive', 'nonminimal-bool', 'case-with-too-few-branches', 'event-call-without-assigned',
+    'goto-statement', 'unused-public-symbol', 'with-multiple-items', 'duplicate-unit-on-search-path', 'circular-uses',
+    'dpr-declares-routine', 'compiler-magic-comments', 'too-many-parameters', 'legacy-tlist', 'var-param-could-be-out');
   /// <summary>Rules whose uncertain findings got an id of their own in 2.9: UNSURE_PREFIX + the id.</summary>
   RULES_SPLIT_IN_29: array[0..1] of string = ('used-before-assignment', 'object-leak');
   /// <summary>What the id of the uncertain findings starts with.</summary>

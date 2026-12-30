@@ -2,7 +2,6 @@
 rule: enum-read-inside-with
 scope: project
 units: System.Classes
-also: with-multiple-items
 ---
 
 # enum-read-inside-with

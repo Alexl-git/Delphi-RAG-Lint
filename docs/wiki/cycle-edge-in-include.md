@@ -27,6 +27,7 @@ interface
 `IncDeclB` is in the same cycle and uses `TIncDeclARec`. `cycles --fix` would have to move the record into a leaf unit, and the record lives in a file it does not edit. The finding sits on the `{$I}` line that brings the include in and names the symbol, its kind, the include, and up to three units that use it. Only top-level declarations count: fields, members, parameters and locals are not listed. Fix: declare the type in the `.pas` of the host, or in a unit of its own.
 
 An include shared by several units of the cycle gets one finding per host, and the message adds "also included by" the other hosts.
+Since 2.13 five or more declarations of one include are one finding: it describes the first one and names the others.
 
 ## What stays silent
 - A uses entry or declaration written in the `.pas`.

@@ -7045,7 +7045,8 @@ var
     CCreate = '.Create';
   begin
     var After: string:= TrimLeft(Copy(SourceLine(ARef.StartLine), RefEnd(ARef), MaxInt));
-    Result:= StartsStr('(', After) or StartsText(CCreate, After);
+    { 2.13: `TArray<string>.Create(..)`: type arguments, closed and followed by a member or a call, are no comparison }
+    Result:= StartsStr('(', After) or StartsText(CCreate, After) or TRegEx.IsMatch(After, '^<[\w\s.,<>]+>\s*[.(]');
   end;
 
   { The type the site's TARGET expects, from the source line and the refs on

@@ -16,7 +16,8 @@ type
   TDLV290w36PrGateTest = class
   strict private
     FW: TD4Fx;
-    FBundle: string;
+    FBundle, FLater: string;
+    function Bundle(const pProject, pStore: string): string;
     procedure Git(const pArgs: TArray<string>);
     function Engine(const pArgs: TArray<string>): Integer;
     procedure PutY(const pUses: string);
@@ -28,9 +29,12 @@ type
     /// <summary>Removes the scratch folder.</summary>
     [TearDownFixture]
     procedure TearDownFixture;
-    /// <summary>With --previous the circle is a new finding and fails the gate.</summary>
+    /// <summary>With --previous the circle is a new finding and fails the gate, although circular-uses is off by default (2.13).</summary>
     [Test]
     procedure NewCircleFailsTheGate;
+    /// <summary>A circle the bundle of the base holds already is not new: team-export writes the circles whether or not the rule is on.</summary>
+    [Test]
+    procedure ACircleOfTheBaseIsNotNew;
     /// <summary>Without --previous only changed lines count, as before.</summary>
     [Test]
     procedure WithoutBundleOnlyChangedLines;
@@ -65,6 +69,14 @@ begin
   TD4.Put(FW, 'uY.pas', ['unit uY;', 'interface', 'procedure Yes;', 'implementation', pUses, 'procedure Yes;', 'begin', if pUses = '' then '  Writeln(1);' else '  Go;', 'end;', 'end.']);
 end;
 
+{ Writes the bundle of the present state into a store of its own and returns its path. }
+function TDLV290w36PrGateTest.Bundle(const pProject, pStore: string): string;
+begin
+  var Store: string:= TPath.Combine(FW.Work, pStore);
+  Engine(['team-export', '--project', pProject, '--db', FW.Db, '--output', Store]);
+  Result:= TDirectory.GetFiles(Store, '*.zip', TSearchOption.soAllDirectories)[0];
+end;
+
 procedure TDLV290w36PrGateTest.SetupFixture;
 begin
   FW:= TD4.NewFx('w36pr');
@@ -78,10 +90,10 @@ begin
   Git(['add', '.']);
   Git(['commit', '-q', '-m', 'base']);
   Engine(['index', '--project', Project, '--db', FW.Db]);
-  Engine(['team-export', '--project', Project, '--db', FW.Db, '--output', TPath.Combine(FW.Work, 'store')]);
-  FBundle:= TDirectory.GetFiles(TPath.Combine(FW.Work, 'store'), '*.zip', TSearchOption.soAllDirectories)[0];
+  FBundle:= Bundle(Project, 'store');
   PutY('uses uX;');
   Engine(['index', '--project', Project, '--db', FW.Db]);
+  FLater:= Bundle(Project, 'later');
 end;
 
 procedure TDLV290w36PrGateTest.TearDownFixture;
@@ -102,6 +114,13 @@ begin
   var Text: string;
   Assert.AreEqual(EXIT_FAILED, Report(['--previous', FBundle], Text), Text);
   Assert.Contains(Text, 'circular-uses');
+end;
+
+procedure TDLV290w36PrGateTest.ACircleOfTheBaseIsNotNew;
+begin
+  var Text: string;
+  Assert.AreEqual(0, Report(['--previous', FLater], Text), Text);
+  Assert.DoesNotContain(Text, 'circular-uses');
 end;
 
 procedure TDLV290w36PrGateTest.WithoutBundleOnlyChangedLines;

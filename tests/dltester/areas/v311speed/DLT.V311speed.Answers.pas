@@ -230,7 +230,7 @@ begin
   // positive-control: review-marker-unused
   PutElevenKinds;
   TDLEngine.Run(['index', TPath.Combine(FWork, 'src'), '--db', TPath.Combine(FWork, 'u.sqlite')], FWork);
-  var Part: string:= LinesAbout(LintAll(['--rule', RULE_UNUSED]), '');
+  var Part: string:= LinesAbout(LintAll(['--rule', RULE_UNUSED, '--enable', ELEVEN_KINDS[0]]), '');
   Assert.AreEqual(LinesAbout(LintAll([]), RULE_UNUSED), Part);
   Assert.Contains(Part, '"goto-statement"');
   Assert.IsFalse(Part.Contains('side-effect-in-short-circuit'), 'the marker of a rule that is off cannot be judged: ' + Part);

@@ -1,7 +1,6 @@
 ---
 rule: init-order-hazard
 scope: project
-also: circular-uses, cycle-participant-unit
 ---
 
 # init-order-hazard

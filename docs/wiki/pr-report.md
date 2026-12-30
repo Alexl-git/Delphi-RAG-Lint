@@ -20,6 +20,8 @@ It runs lint-all with the project's own configuration, so the result is what `li
   routine, often a line the change did not touch. With `--previous` they count as new wherever they stand when the base bundle does
   not hold them (`circular-uses`, `interface-reference-cycle`, `cyclomatic-complexity`, `cognitive-complexity`). Without it only the
   changed lines count. The severity decides as for every finding: set the one you want to gate on in `drag-lint-lint.json`.
+  `circular-uses` is off by default since 2.13, but the gate stays: `team-export` always writes the circles into the bundle, and
+  `pr-report --previous` always asks for them. To leave them out, put `circular-uses` under `disabled` there.
 - **Fixed findings**: only when `--previous` names the [team-export](team-results) bundle of the base revision. They are the
   findings that bundle holds and the working copy no longer has. A finding that is now accepted with `dl:ok` is not fixed.
 - **Status**: `fail` when a new finding has the severity of `--fail-on` or worse, else `pass`. Without `--fail-on` the status
