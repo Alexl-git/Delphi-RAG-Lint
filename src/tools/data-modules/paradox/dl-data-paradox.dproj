@@ -36,6 +36,11 @@
         <SanitizedProjectName>dl_data_paradox</SanitizedProjectName>
         <VerInfo_Locale>1033</VerInfo_Locale>
     </PropertyGroup>
+    <!-- 2.13: no optimiser for Win32. The 32-bit compiler with optimiser translates 'X:= X or A and B' in a for-in loop wrongly (tests\dltester\areas\v1691win32sql\fixtures).
+         Win64 is not affected. Checked by DLTester v1691win32sql. -->
+    <PropertyGroup Condition="'$(Platform)'=='Win32'">
+        <DCC_Optimize>false</DCC_Optimize>
+    </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1)'!=''">
         <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>
         <DCC_DebugInformation>2</DCC_DebugInformation>

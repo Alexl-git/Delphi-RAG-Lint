@@ -18,6 +18,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Read this first
 - **The first index run after the update reads every file again.** What the index stores has changed; `index` does it by itself, for a project and for the platform libraries.
 - 890 rules in 23 categories, 433 on by default (2.12.0: 882 rules, 449 on). No rule was removed. Three of the new rules are on; twenty older rules are off now and one is on: see "Fewer wrong findings".
+- The 32-bit programs (engine, RAD Studio plugin, `dl-project-setup`, Paradox module) are built without the optimiser of the compiler: with it, the 32-bit
+  compiler of Delphi 13.2 translates some loops wrongly. Nothing changes in the 64-bit programs. The 32-bit engine needs a few percent more time.
 
 ### Index and links
 - **A name in the condition of an `{$IF}` or `{$ELSEIF}` is a reference now.** `usages`, the rules for unused symbols and `safe-delete` see it. A constant that only a directive uses is no longer called unused.
