@@ -461,7 +461,7 @@ type
   /// DB grid column, or (2.14) a control with a caption or a label, a layout item, or a literal in the unit.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas), declaration (DRagLint.FieldRepo.ReconcileRun.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmrFactKind = (dfkDataset, dfkGrid, dfkControl);
