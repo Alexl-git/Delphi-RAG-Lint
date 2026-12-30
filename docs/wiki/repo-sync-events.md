@@ -21,6 +21,15 @@ direction repo-to-dfm, 13 changes, 0 blocked, 0 unchecked
 dry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)
 ```
 
+**From one query to another of the same form (2.13.1).** `--dataset` names the dataset the events are read from. Then the source
+form can be a target too: its other datasets on the same table get the events, the named one stays as it is.
+
+```
+drag-lint repo sync-events --from OrderForm.dfm --dataset Query1 --to OrderForm.dfm --repo App.dlrepo
+```
+
+Without `--dataset` the source form among the targets is a usage error (exit 2), and so is a dataset the form does not have.
+
 ## What goes where
 
 The side of an event decides ([[repo-event-side]]):

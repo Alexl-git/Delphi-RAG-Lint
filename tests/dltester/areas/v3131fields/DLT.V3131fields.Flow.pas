@@ -53,6 +53,8 @@ type
     /// <summary>The source form as a target without --dataset, and a dataset the form does not have: usage errors, nothing
     /// written.</summary>
     [Test] procedure S2_UsageErrors;
+    /// <summary>A person sets VISIBLE True for a field a form hides: showing it is offered unchecked, --apply leaves it hidden.</summary>
+    [Test] procedure V3_ShownByHand;
   end;
 
 implementation
@@ -376,6 +378,22 @@ begin
   Assert.AreEqual<Integer>(EXIT_USAGE, VR.ExitCode, VR.Both);
   Assert.Contains(VR.Both, 'uSrc.dfm has no dataset qNone');
   Assert.AreEqual(VOld, TextOf('uSrc.pas'));
+end;
+procedure TDLV3131FlowTest.V3_ShownByHand;
+var
+  VR: TDLRunResult;
+  VConn: TFDConnection;
+begin
+  Start('d.sql', 'uSrc.dfm');
+  VConn := OpenRepository(FRepo, False);
+  try
+    VConn.ExecSQL('UPDATE "DL_FIELDS_INFO" SET "VISIBLE" = 1, "DISPLAY_LABEL" = ''Customer'' WHERE "FIELD_NAME" = ''CUSTOMER_ID''');
+  finally
+    VConn.Free;
+  end;
+  VR := Repo_(['write-dfm', '--dfm', 'uSrc.dfm', '--dataset', 'qA', '--direction', WRITE_ON, '--apply']);
+  Assert.Contains(VR.Both.Replace(#13, ''), 'qACUSTOMER_ID Visible: False -> True'#10'  (unchecked)');
+  Assert.Contains(FieldBlock(TextOf('uSrc.dfm'), 'qACUSTOMER_ID'), 'Visible = False');
 end;
 initialization
   TDUnitX.RegisterTestFixture(TDLV3131FlowTest);

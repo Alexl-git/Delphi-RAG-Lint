@@ -388,7 +388,7 @@ begin
     Check('S6b VARCHAR key: PK, no sequence', (BoolVal(vConn, 'CODES', 'CODE', 'PRIMARY_KEY') = 1) and
       (FieldVal(vConn, 'CODES', 'CODE', 'SEQUENCE_NAME') = '<null>'));
     Check('S7 TableTools new-row values', (FieldVal(vConn, 'ORDERS', 'QTY', 'DISPLAY_LABEL') = '') and
-      (BoolVal(vConn, 'ORDERS', 'QTY', 'VISIBLE') = 0) and
+      (BoolVal(vConn, 'ORDERS', 'QTY', 'VISIBLE') = 1) and
       (FieldVal(vConn, 'ORDERS', 'QTY', 'ALIGNMENT') = '<null>') and
       (FieldVal(vConn, 'ORDERS', 'QTY', 'DISPLAY_WIDTH') = '0') and
       (FieldVal(vConn, 'ORDERS', 'QTY', 'DESTTABLE') = '') and

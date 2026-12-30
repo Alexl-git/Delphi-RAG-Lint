@@ -12,7 +12,7 @@ never written. The direction is required, there is no default. The repository mu
 | What | Where it goes |
 |---|---|
 | FieldKind (or the old `Calculated` / `Lookup` properties) | `FIELD_KIND`, with `ISCALCULATED` / `ISLOOKUP` |
-| DisplayLabel, Visible, DisplayFormat, EditFormat, DisplayWidth, Alignment | the column of that name, only when the DFM states the property |
+| DisplayLabel, Visible, DisplayFormat, EditFormat, DisplayWidth, Alignment | the column of that name, only when the DFM states the property. A caption that differs from the field name only in case (`Net` for `NET`) is a caption: it is stored and compared with case (2.13.1). A property the DFM does not state is unknown and offers nothing |
 | field class, Size | `FIELD_AS_TYPE`, `VAR_TYPE`, `STRING_SIZE`, for a NEW row only (the schema owns them afterwards) |
 | KeyFields, LookupDataSet, LookupKeyFields, LookupResultField | `SOURCEKEY`, `DESTTABLE` (the table of the lookup dataset, also in a data module of the same folder; of a memory table its dataset home, with what fills it, see [lookup caches](repo-lookup-caches.md)), `DESTKEY`, `DESTVALUE`, as columns (a SELECT alias is followed; a computed result is BLOCKED); a key that is not the primary key is a warning |
 | TAggregateField.Expression | `CALC_BODY` |

@@ -425,8 +425,14 @@ procedure PartW1toW5(out pDfm, pPas, pNewDfm, pNewPas, pWant, pOldDfm, pOldPas: 
 begin
   GSrc:= TDLPaths.Repo('tests\fixtures\fieldrepo\dfmwrite');
   var X: string:= TPath.Combine(GWork, 'x.dlrepo');
-  Eng(['repo', 'init', '--repo', X]);
-  Eng(['repo', 'seed-fb', '--ddl', TPath.Combine(GSrc, 'schema.sql'), '--repo', X, '--apply']);
+  var New_: string:= TPath.Combine(GWork, 'new.dlrepo');
+  Eng(['repo', 'init', '--repo', New_]);
+  Eng(['repo', 'seed-fb', '--ddl', TPath.Combine(GSrc, 'schema.sql'), '--repo', New_, '--apply']);
+  // a repository as 2.13.0 and older seeded it: VISIBLE False in every new row and no word about it (2.13.1: DLT.V3131fields.Flow)
+  EditRepo(New_, X, function(pT: string): string
+    begin
+      Result:= TRegEx.Replace(pT, '(visible_stated\]\r?\nMETA_VALUE=)1', '${1}0').Replace('VISIBLE=true', 'VISIBLE=false');
+    end);
   Rd(['--apply'], TPath.Combine(GSrc, 'uFull.dfm'), X);
   // STATUS becomes a graphical column; NOTE and PRICE are edited rows with the VISIBLE False of a new row
   GY:= TPath.Combine(GWork, 'y.dlrepo');

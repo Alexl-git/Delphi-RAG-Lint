@@ -17,11 +17,26 @@ begin
 end;
 ```
 
-* One region at the END of the handler, volatile: no hash, so it is regenerated on every run.
+* One region per handler, volatile: no hash, so it is regenerated on every run. Where it stands: see "The place of the region".
 * Bodies are ordered by dependency (a field read by another is written first), whatever the DFM order; macros are expanded.
 * A hashed region written by `gen-handlers` is converted (note `converted: the hashed region is volatile now`); hand-edited
   lines in it are replaced and the backup keeps them.
 * `gen-handlers` skips a handler that holds a volatile region (`a volatile region holds this code: repo gen-calc writes it`).
+
+## The place of the region (2.13.1)
+
+A handler can have code of your own beside the region. The region goes before the first statement of yours that reads a field it
+calculates, and behind every statement of yours that sets a field it reads. When none of your code reads its fields it stands at
+the end of the handler. Your statements stay byte for byte as they are.
+
+* A region that already stands in the wrong place, as 2.13.0 and older wrote it, is moved by the next run.
+* Routines of the unit that the handler calls are read too. Where code cannot be seen (`inherited`, an event, a routine of another
+  unit that gets the dataset) the plan has a `note:` with the line to check.
+* When no one place is right, the region is REFUSED with both lines and nothing is written: for example when one statement sets a
+  field the region reads, and a statement above it reads a field the region sets. Move one of the statements, or let the
+  repository calculate that field too (`repo read-dfm`).
+* A loop is REFUSED with the fields in it, `calc cycle A -> B -> A`, also when half of it is a statement of yours in the handler.
+  `repo gen-handlers`, `repo write-dfm` and `repo sync-events` place and refuse in the same way.
 
 ## Plan, selection, output
 

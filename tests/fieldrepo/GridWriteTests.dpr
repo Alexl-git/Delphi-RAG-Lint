@@ -410,6 +410,16 @@ begin
   Result := PlanGridWrite(Fixture, Request(pView, FixtureRows));
 end;
 
+{ Every insert that is not blocked: --apply leaves out the columns of fields the dataset does not have (2.13.1). }
+function EveryNewId(const pPlan: TGridWritePlan): TArray<Integer>;
+var
+  VI: Integer;
+begin
+  Result := nil;
+  for VI := 0 to High(pPlan.Changes) - Length(pPlan.PropRows) do
+    if pPlan.Changes[VI].Blocked = '' then
+      Result := Result + [VI + 1];
+end;
 function OutputOf(const pOutputs: TArray<TDfmwOutput>; const pExt: string): string;
 var
   VOutput: TDfmwOutput;
@@ -429,18 +439,22 @@ var
   VJson: TJSONObject;
   VColumns: TJSONArray;
   VFormName: string;
+const
+  NOTE_AT = 5; // the insert of NOTE
 begin
   CheckText('W1 the table of the view''s dataset (UpdateOptions.UpdateTableName)',
     GridWriteTableOf(Fixture, 'tvOrders', VFormName) + '|' + VFormName, 'ORDERS|frmWrite');
   VPlan := PlanOf('tvOrders');
   Check('W2 a column for every row but QTY (it has one): 7 inserts, none blocked',
-    (Length(VPlan.Changes) = TV_NEW) and (Length(GridWriteDefaultIds(VPlan)) = TV_NEW), IntToStr(Length(VPlan.Changes)));
+    (Length(VPlan.Changes) = TV_NEW) and (Length(EveryNewId(VPlan)) = TV_NEW), IntToStr(Length(VPlan.Changes)));
+  Check('W2b --apply takes all but NOTE, which memOrders does not have (2.13.1)',
+    (Length(GridWriteDefaultIds(VPlan)) = TV_NEW - 1) and not VPlan.Changes[NOTE_AT].Checked, IntToStr(Length(GridWriteDefaultIds(VPlan))));
   Check('W3 the plan id is 16 hex digits and the same for the same input',
     (Length(VPlan.PlanId) = PLAN_ID_LENGTH) and (VPlan.PlanId = PlanOf('tvOrders').PlanId), VPlan.PlanId);
   VLines := RenderGridWriteText(VPlan);
   CheckText('W4 text', string.Join('|', VLines), '# plan ' + VPlan.PlanId
     + '|write-grid ORDERS -> tvOrders (TcxGridDBTableView) in uGridWrite.dfm: 7 changes, 0 blocked'
-    + '|direction repo-to-dfm, 7 changes, 0 blocked, 0 unchecked'
+    + '|direction repo-to-dfm, 7 changes, 0 blocked, 1 unchecked'
     + '|[1] insert uGridWrite.dfm tvOrdersID:  -> TcxGridDBColumn ID'
     + '|[2] insert uGridWrite.dfm tvOrdersSTATUS_ICON:  -> TcxGridDBColumn (graphic STATUS_ICON) OnCustomDrawCell = tvOrdersSTATUS_ICONCustomDrawCell'
     + '|[3] insert uGridWrite.dfm tvOrdersPRICE:  -> TcxGridDBColumn PRICE'
@@ -448,6 +462,7 @@ begin
     + '|  NOTE: editor TcxCalcEditProperties left out: no item of the form uses it, so the form may not load it'
     + '|[5] insert uGridWrite.dfm tvOrdersSTATUS_NAME:  -> TcxGridDBColumn STATUS_NAME (lookup)'
     + '|[6] insert uGridWrite.dfm tvOrdersNOTE:  -> TcxGridDBColumn NOTE'
+    + '|  (unchecked)'
     + '|  NOTE: memOrders has no persistent field NOTE: the column shows nothing until it has (Write Field Info into Dataset)'
     + '|[7] insert uGridWrite.dfm tvOrdersLABEL_TEXT:  -> TcxGridDBColumn (text LABEL_TEXT) OnGetDisplayText = tvOrdersLABEL_TEXTGetDisplayText');
   VJson := TJSONObject.ParseJSONValue(RenderGridWriteJson(VPlan)) as TJSONObject;
@@ -490,7 +505,7 @@ var
 begin
   VForm := Fixture;
   VPlan := PlanGridWrite(VForm, Request('tvOrders', FixtureRows));
-  VOutputs := ApplyGridWrite(VPlan, GridWriteDefaultIds(VPlan));
+  VOutputs := ApplyGridWrite(VPlan, EveryNewId(VPlan));
   Check('A1 two outputs: the DFM and the unit', Length(VOutputs) = 2, IntToStr(Length(VOutputs)));
   VDfm := OutputOf(VOutputs, '.dfm');
   CheckText('A2 the DFM is the fixture plus the 7 column blocks after tvOrdersQTY, nothing else changed', VDfm,
@@ -537,12 +552,12 @@ begin
   Check('G2 the blocked reason and the TDBGrid target',
     (VPlan.Changes[1].Blocked = 'TDBGrid has no unbound column') and (VPlan.Changes[0].Target = 'uGridWrite.dfm DBGrid1')
     and (VPlan.Changes[0].Prop = 'Columns[1]') and (VPlan.Changes[0].NewValue = 'QTY'), string.Join('|', RenderGridWriteText(VPlan)));
-  VOutputs := ApplyGridWrite(VPlan, GridWriteDefaultIds(VPlan));
+  VOutputs := ApplyGridWrite(VPlan, EveryNewId(VPlan));
   Check('G3 one output: the DFM only (a TColumn has no declaration)', Length(VOutputs) = 1);
   CheckText('G4 the DFM: the 5 items appended after the ID item, which keeps every byte', OutputOf(VOutputs, '.dfm'),
     Text(VForm.DfmBytes).Replace(GRID1_ANCHOR, '        Visible = True' + NL + '      end' + NL + GRID_ITEMS_TAIL));
   VPlan := PlanGridWrite(VForm, Request('DBGrid2', FixtureRows));
-  VOutputs := ApplyGridWrite(VPlan, GridWriteDefaultIds(VPlan));
+  VOutputs := ApplyGridWrite(VPlan, EveryNewId(VPlan));
   VText := OutputOf(VOutputs, '.dfm');
   CheckText('G5 a TDBGrid without Columns gets Columns with every field, in order', VText,
     Text(VForm.DfmBytes).Replace(GRID2_ANCHOR, GRID2_ANCHOR + '    Columns = <' + NL + GRID2_ID_ITEM + GRID_ITEMS_TAIL + NL));
@@ -598,20 +613,20 @@ begin
   VPlan := PlanGridWrite(VForm, Request('tvOrders', VRows));
   VText := string.Join('|', RenderGridWriteText(VPlan));
   Check('K1 a cxGrid view: internal-calc, aggregate and lookup each get a column, none blocked',
-    (Length(VPlan.Changes) = KIND_NEW) and (Length(GridWriteDefaultIds(VPlan)) = KIND_NEW), VText);
+    (Length(VPlan.Changes) = KIND_NEW) and (Length(EveryNewId(VPlan)) = KIND_NEW), VText);
   Check('K2 the plan names the kinds and the aggregate''s note',
     VText.Contains('TcxGridDBColumn INTERNAL (internal calculated)') and VText.Contains('TcxGridDBColumn SUMQTY (aggregate)')
     and VText.Contains(NOTE_AGG) and VText.Contains('TcxGridDBColumn STATUS_NAME (lookup)'), VText);
   CheckText('K3 internal-calc and aggregate columns are read-only; the lookup column has no editor of its own (the grid ' +
     'takes the lookup list from the field: cxDBLookupEdit.pas GetLookupField / cxEditDBRegisteredRepositoryItems)',
-    OutputOf(ApplyGridWrite(VPlan, GridWriteDefaultIds(VPlan)), '.dfm'),
+    OutputOf(ApplyGridWrite(VPlan, EveryNewId(VPlan)), '.dfm'),
     Text(VForm.DfmBytes).Replace(QTY_ANCHOR, QTY_ANCHOR + KIND_BLOCKS));
   VPlan := PlanGridWrite(VForm, Request('DBGrid1', VRows));
   VText := string.Join('|', RenderGridWriteText(VPlan));
   Check('K4 a TDBGrid: the three are offered too, none blocked, the aggregate''s note',
-    (Length(GridWriteDefaultIds(VPlan)) = KIND_NEW) and VText.Contains(NOTE_AGG), VText);
+    (Length(EveryNewId(VPlan)) = KIND_NEW) and VText.Contains(NOTE_AGG), VText);
   CheckText('K5 TDBGrid items: internal-calc and aggregate ReadOnly = True, lookup as a data field',
-    OutputOf(ApplyGridWrite(VPlan, GridWriteDefaultIds(VPlan)), '.dfm'),
+    OutputOf(ApplyGridWrite(VPlan, EveryNewId(VPlan)), '.dfm'),
     Text(VForm.DfmBytes).Replace(GRID1_ANCHOR, '        Visible = True' + NL + '      end' + NL + KIND_ITEMS));
 end;
 
@@ -646,7 +661,7 @@ begin
   VOther := PlanGridWrite(VForm, Request('tvOrders', FixtureRows));
   Check('R3 no unit: every cxGrid column is blocked (it needs its declaration)',
     (Length(VOther.Changes) = TV_NEW) and (VOther.Changes[0].Blocked = 'no unit: a new column needs its declaration in the form class')
-    and (Length(GridWriteDefaultIds(VOther)) = 0));
+    and (Length(EveryNewId(VOther)) = 0));
   VForm := Fixture;
   VForm.UnitBytes := TEncoding.ANSI.GetBytes(Text(VForm.UnitBytes).Replace('cxGraphics, ', ''));
   VOther := PlanGridWrite(VForm, Request('tvOrders', FixtureRows));
@@ -848,7 +863,7 @@ begin
   finally
     VJson.Free;
   end;
-  VOutputs := ApplyGridWrite(VPlan, GridWriteDefaultIds(VPlan));
+  VOutputs := ApplyGridWrite(VPlan, EveryNewId(VPlan));
   VDfm := OutputOf(VOutputs, '.dfm');
   Check('B6 the DFM: the two Bands items added after Band0 (Caption, other lines, parent, Width), old item byte for byte',
     VDfm.Contains(BANDS_WANT), Shown(VDfm));
@@ -894,7 +909,7 @@ begin
     (Length(VOther.Steps) = 1) and (Length(VOther.Steps[0].Bands) = 1) and (VOther.Steps[0].Bands[0].Index = 0)
     and string.Join('|', VOther.Steps[0].Lines).Contains('Position.BandIndex = 0')
     and not string.Join('|', VOther.Steps[0].Lines).Contains('ColIndex'), string.Join('|', VOther.Steps[0].Lines));
-  VDfm := OutputOf(ApplyGridWrite(VOther, GridWriteDefaultIds(VOther)), '.dfm');
+  VDfm := OutputOf(ApplyGridWrite(VOther, EveryNewId(VOther)), '.dfm');
   Check('B18b the written DFM gets Bands = < item end > and the placed column (the RTL converts it)',
     VDfm.Contains('      Bands = <' + NL + '        item' + NL + '        end>') and VDfm.Contains('Position.BandIndex = 0'), Shown(VDfm));
   VOther := PlanGridWrite(VForm, ViewsRequest('bvOrders', [PlacedRow('QTY', 'Qty', 'Band2', 0, 0, '')],
@@ -927,7 +942,7 @@ begin
   Check('V2 the plan adds the group Group2 only (Group_Root and Group1 are in the form); the existing item shows its group',
     (Length(VPlan.Containers) = 1) and (VPlan.Containers[0].Name = 'lvOrdersGroup2') and (VPlan.Containers[0].Kind = fckGroup)
     and (VPlan.Columns[0].ContainerName = 'lvOrdersGroup1') and not VPlan.IsNew[0], IntToStr(Length(VPlan.Containers)));
-  VOutputs := ApplyGridWrite(VPlan, GridWriteDefaultIds(VPlan));
+  VOutputs := ApplyGridWrite(VPlan, EveryNewId(VPlan));
   VDfm := OutputOf(VOutputs, '.dfm');
   Check('V3 the DFM: the new items with LayoutItem, the new group, the two TcxGridLayoutItem (Parent = the group)',
     VDfm.Contains(LAYOUT_QTY) and VDfm.Contains(LAYOUT_GROUP2) and VDfm.Contains(LAYOUT_BOX2) and VDfm.Contains(LAYOUT_BOX3), Shown(VDfm));
@@ -1006,8 +1021,8 @@ begin
   end;
   VPlanA := PlanGridWrite(VForm, Request('tvOrders', VPlain));
   VPlanB := PlanGridWrite(VForm, ViewsRequest('tvOrders', VPlaced, [Cont('Band1', fckBand, 1, '', 'x', 0, '')]));
-  VA := ApplyGridWrite(VPlanA, GridWriteDefaultIds(VPlanA));
-  VB := ApplyGridWrite(VPlanB, GridWriteDefaultIds(VPlanB));
+  VA := ApplyGridWrite(VPlanA, EveryNewId(VPlanA));
+  VB := ApplyGridWrite(VPlanB, EveryNewId(VPlanB));
   Check('T1 a table view ignores placement and containers: the same plan, the same bytes',
     (VPlanA.PlanId = VPlanB.PlanId) and (Length(VPlanB.Containers) = 0) and (Text(VA[0].NewBytes) = Text(VB[0].NewBytes))
     and (Text(VA[1].NewBytes) = Text(VB[1].NewBytes)));
@@ -1268,7 +1283,7 @@ begin
   VBase := PlanOf('tvOrders');
   Check('P1 no --columns: the 1.61 plan -- the inserts only, no selection, no property rows, no DFM text',
     (Length(VBase.Changes) = TV_NEW) and (Length(VBase.PropRows) = 0) and (Length(VBase.Selection) = 0)
-    and (Length(VBase.DfmText) = 0) and (Length(GridWriteDefaultIds(VBase)) = TV_NEW));
+    and (Length(VBase.DfmText) = 0) and (Length(EveryNewId(VBase)) = TV_NEW));
   VJson := TJSONObject.ParseJSONValue(RenderGridWriteJson(VBase)) as TJSONObject;
   try
     Check('P1b the JSON has the three new keys, empty', (VJson.GetValue<TJSONArray>('selection').Count = 0)
@@ -1331,7 +1346,7 @@ begin
   end;
   { P5 another class: the class row requires the new editor's lines }
   VAgain := VForm;
-  VAgain.DfmBytes := ApplyGridWrite(VBase, GridWriteDefaultIds(VBase))[0].NewBytes; // PRICE (TcxSpinEditProperties) now in the form
+  VAgain.DfmBytes := ApplyGridWrite(VBase, EveryNewId(VBase))[0].NewBytes; // PRICE (TcxSpinEditProperties) now in the form
   VAgain := FormWith(VAgain, QTY_EDITOR, '        PropertiesClassName = ''TcxTextEditProperties''' + NL
     + '        Properties.MaxLength = 5' + NL + '        Width = 64' + NL);
   VPlan := PlanGridWrite(VAgain, Selected('tvOrders', RowsWithQty(StoredRow('QTY', '', 0, 'TcxSpinEditProperties',
@@ -1390,8 +1405,8 @@ begin
   { P9 --apply alone writes no property change; `all` takes them }
   VPlan := PlanGridWrite(VForm, Selected('tvOrders', FixtureRows, ['tvOrdersQTY']));
   VDfm := DfmAfter(VPlan, GridWriteDefaultIds(VPlan));
-  Check('P9 the default ids (--apply alone): the 7 inserts, the Caption stays Quantity',
-    (Length(GridWriteDefaultIds(VPlan)) = TV_NEW) and VDfm.Contains('Caption = ''Quantity''') and VDfm.Contains('tvOrdersPRICE'));
+  Check('P9 the default ids (--apply alone): the inserts without NOTE, the Caption stays Quantity',
+    (Length(GridWriteDefaultIds(VPlan)) = TV_NEW - 1) and VDfm.Contains('Caption = ''Quantity''') and VDfm.Contains('tvOrdersPRICE'));
   Check('P9b `all` in a --select file takes the property rows too',
     Length(SelectGridWrite(VPlan, ['# plan ' + VPlan.PlanId, 'all'])) = TV_NEW + 1);
   { TDBGrid: Title.Caption inside the Columns item }
@@ -1558,7 +1573,7 @@ begin
   finally
     VJson.Free;
   end;
-  VOutputs := ApplyGridWrite(VPlan, GridWriteDefaultIds(VPlan));
+  VOutputs := ApplyGridWrite(VPlan, EveryNewId(VPlan));
   VBlocks := TV_BLOCKS.Replace('tvOrders', 'fvOrders').Replace('TcxGridDBColumn', 'TFDGPGridColumn');
   VDecls := TV_DECLS.Replace('tvOrders', 'fvOrders').Replace('TcxGridDBColumn', 'TFDGPGridColumn');
   VDfm := OutputOf(VOutputs, '.dfm');
@@ -1595,7 +1610,7 @@ begin
     string.Join('|', RenderGridWriteText(VSecond)));
   VCx := PlanOf('tvOrders');
   Check('FD12 control: the cxGrid table view still expands macros to the field component (TField dialect)',
-    OutputOf(ApplyGridWrite(VCx, GridWriteDefaultIds(VCx)), '.pas').Contains('if memOrdersQTY.AsInteger > 10 then'));
+    OutputOf(ApplyGridWrite(VCx, EveryNewId(VCx)), '.pas').Contains('if memOrdersQTY.AsInteger > 10 then'));
   VSecond := PlanGridWrite(VForm, Selected('fvOrders', RowsWithQty(StoredRow('QTY', 'Qty', 0, '', '')), ['fvOrdersQTY']));
   Check('FD13 --columns on an FDGP view: the existing column''s caption is a property row (Quantity -> Qty)',
     (PropAt(VSecond, 'Caption') >= 0) and (VSecond.PropRows[PropAt(VSecond, 'Caption')].Current = 'Quantity')
@@ -1640,7 +1655,7 @@ begin
     VPlan := PlanOf(pView);
     for VLine in RenderGridWriteText(VPlan) do
       Writeln(VLine);
-    Writeln('WRITTEN ', Length(WriteOutputs(ApplyGridWrite(VPlan, GridWriteDefaultIds(VPlan)))));
+    Writeln('WRITTEN ', Length(WriteOutputs(ApplyGridWrite(VPlan, EveryNewId(VPlan)))));
   except
     on E: Exception do
     begin

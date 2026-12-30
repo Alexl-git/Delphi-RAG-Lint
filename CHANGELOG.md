@@ -3,6 +3,18 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.13.1 -- 2026-12-30
+
+### Field Repository: calculated fields from one query to the next
+- **Generated calculations stand in the right place.** `repo gen-calc` wrote its code at the end of the `OnCalcFields` handler, also when code of your own above it read the fields it calculates: they were empty there. It now goes before the first such statement and behind the ones that set what it reads. A region an older version wrote in the wrong place is moved by the next run; your own lines stay as they are. When no place is right, nothing is written and the plan names both lines. The same holds for `gen-handlers`, `write-dfm` and `sync-events`.
+- **A loop between calculated fields is never written.** `repo gen-calc` and `repo sync-events` missed a loop when half of it was code of your own, or when a whole handler was copied. Both refuse it now and name the fields: `calc cycle A -> B -> A`.
+- **A caption that differs from the field name only in case is kept:** `Net` for the field `NET`.
+- **A calculated `TCurrencyField` comes back as `TCurrencyField`**, not as `TFloatField`. This holds for fields read with 2.13.1; a field that is already in the repository keeps its old type.
+- **Visible is taken from the form.** A field the form hides is stored as hidden; when the form says nothing, nothing is offered. This needs a repository made with 2.13.1; in an older one a hidden field cannot be told from one nobody looked at, and it works as before.
+- **A calculated field whose input is blocked is blocked as well**, with that reason, instead of being written without its input.
+- **`repo write-grid`** offers a column of a field the dataset does not have unchecked: `--apply` adds only columns the grid can show.
+- **`repo sync-events --dataset <name>`** takes the events of one dataset, and the same form can be the target: its other queries on the table get them.
+
 ## v2.13.0 -- 2026-12-30
 
 ### Read this first

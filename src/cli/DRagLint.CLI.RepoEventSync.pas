@@ -15,7 +15,7 @@ const
 /// <returns>True when RunRepoEventSyncVerb handles it.</returns>
 function IsRepoEventSyncSub(const pSub: string): Boolean;
 
-/// <summary>Runs `repo sync-events --from FORM.dfm [--to A.dfm;B.dfm] [--to-server DM.dfm] [--targets FILE]
+/// <summary>Runs `repo sync-events --from FORM.dfm [--dataset NAME] [--to A.dfm;B.dfm] [--to-server DM.dfm] [--targets FILE]
 /// [--server-project X.dproj] [--project Y.dproj] [--apply | --select FILE]`.</summary>
 /// <param name="pPath">The repository file.</param>
 /// <param name="pJson">One JSON document instead of text.</param>

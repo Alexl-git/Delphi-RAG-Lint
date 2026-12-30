@@ -1,5 +1,5 @@
 {
-  "product": "2.13.0",
+  "product": "2.13.1",
   "extractor": "2.13.0",
   "resolver": "2.13.0",
   "schema": 30,
@@ -43865,7 +43865,7 @@
       "summary": "Writes a dataset's stored calculated-field bodies into one volatile OnCalcFields region, in dependency order",
       "intro": "Read this when the OnCalcFields code of a form should come from the field repository. The plan is shown first (a dry run); a calc cycle or a shared or missing handler is refused, and a region you edited by hand is replaced only after a backup is kept.",
       "help": {
-        "what": "`drag-lint repo gen-calc --dfm <form.dfm> --repo <file>` writes the stored calculated-field bodies of a dataset into one volatile OnCalcFields region of the form's unit, in dependency order. Without --apply it is a dry run that shows the plan; `drag-lint repo check` is the read-only check that finds calc cycles and missing handlers first.",
+        "what": "`drag-lint repo gen-calc --dfm <form.dfm> --repo <file>` writes the stored calculated-field bodies of a dataset into one volatile OnCalcFields region of the form's unit, in dependency order and before the hand-written code that reads its fields; when no place is right, or the calculations form a loop, it refuses and says why. Without --apply it is a dry run that shows the plan; `drag-lint repo check` is the read-only check that finds calc cycles and missing handlers first.",
         "when": "Use it when the OnCalcFields code of a form should come from the field repository rather than be typed by hand. A calc cycle or a shared or missing handler is refused, and a region you edited by hand is replaced only after a backup is kept.",
         "example": "```text\ndrag-lint repo gen-calc --dfm src\\uOrders.dfm --unit src\\uOrders.pas --dataset qryOrders --repo orders.dlrepo\n```\n\nprints the calc fields in the order they will be assigned. Re-run with --apply to write the region.",
         "flags": "--dfm names the form; --unit the .pas (default: beside the dfm); --dataset `<Name>` limits to one dataset; --repo or --project picks the repository; --apply writes (default is a dry run), --select `<file>` writes only the checked rows; --dry-run, --json print the plan. Check: --repo, --project, --dfm, --json."
@@ -43919,7 +43919,7 @@
             }
           ],
           "helpOrder": 122,
-          "help": ["  drag-lint repo gen-calc       --dfm <file.dfm> [--unit <file.pas>] [--dataset <Name>] [--apply | --select <file>] [--dry-run] [--json] (--repo <file> | --project <project file>)   (writes the stored calc bodies of a dataset into ONE volatile DLFR OnCalcFields region at the end of the handler, in dependency order, macros expanded; a calc cycle is refused; a hashed region is converted; --select takes a file with a # plan <id> line and region ids; no --apply = dry run; exit 1 a region refused or not written, 2 usage) A dataset with no table writes / generates from its dataset home (@<Form>.<Dataset>, schema 9, 1.67)."]
+          "help": ["  drag-lint repo gen-calc       --dfm <file.dfm> [--unit <file.pas>] [--dataset <Name>] [--apply | --select <file>] [--dry-run] [--json] (--repo <file> | --project <project file>)   (writes the stored calc bodies of a dataset into ONE volatile DLFR OnCalcFields region, before the hand code that reads its fields and behind the hand code that sets its inputs, in dependency order, macros expanded; a calc cycle is refused; a hashed region is converted; --select takes a file with a # plan <id> line and region ids; no --apply = dry run; exit 1 a region refused or not written, 2 usage) A dataset with no table writes / generates from its dataset home (@<Form>.<Dataset>, schema 9, 1.67)."]
         },
         {
           "type": "cli",
@@ -44026,10 +44026,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "24b68ca098c14d567a6d782ceb1818fc7694f901ffd08537df199609902e9389"
+        "build": "2.13.1",
+        "surfaceHash": "0bb2108bf2a7a67fe063a5aacee335ce6598c00768ce5ebe25e51128535fc4da"
       }
     },
     {
@@ -44420,7 +44420,7 @@
         "what": "`drag-lint repo sync-events --from <form.dfm> --to <a.dfm;b.dfm> --to-server <dm.dfm> --repo <file>` prints one plan: the event code that goes from the source form into the repository, and per target the new handlers, a missing OnCalcFields, and the generated regions whose code changed. The side of an event (`repo event-side`) decides whether a client form or a server module gets it. `--apply` writes the plan, `--select` parts of it, with backups. Events of the dataset itself (BeforePost, OnNewRecord, ...) are offered too, but never checked: choose them with `--select`. A handler written by hand is named and stays. With `--server-project` it also lists server code that sets a field past a client-only check.",
         "when": "Use it after you wrote or changed field events on one form and the other forms and the server have to follow.",
         "example": "```\text\ndrag-lint repo sync-events --from OrderForm.dfm --to OrderList.dfm --to-server ServerDm.dfm --repo orders.dlrepo\n[8] insert ServerDm.dfm Query1QTY OnValidate:  -> Query1QTYValidate\n  DEMO_ORDER.QTY.OnValidate = both (derived: events that calculate or check run on both sides)\n  needs change 1\n```\n\nshows that the server module gets the check of QTY; repeat with `--apply` to write it.",
-        "flags": "`--from <form.dfm>` is the source; `--to <form.dfm>[;...]` client targets, `--to-server <dm.dfm>[;...]` server targets, `--targets <file>` a list of both. `--server-project <X.dproj>` marks its units as server and checks its code. `--repo <file>` or `--project <project file>` names the repository. `--apply`, `--select <id file>` or `--dry-run`; `--json`."
+        "flags": "`--from <form.dfm>` is the source, `--dataset <name>` one dataset of it (then the same form can be a target: its other datasets get the events); `--to <form.dfm>[;...]` client targets, `--to-server <dm.dfm>[;...]` server targets, `--targets <file>` a list of both. `--server-project <X.dproj>` marks its units as server and checks its code. `--repo <file>` or `--project <project file>` names the repository. `--apply`, `--select <id file>` or `--dry-run`; `--json`."
       },
       "wikiPage": "repo-sync-events",
       "surfaces": [
@@ -44429,12 +44429,17 @@
           "verb": "repo",
           "sub": "sync-events",
           "example": "drag-lint repo sync-events --from OrderForm.dfm --to OrderList.dfm --to-server ServerDm.dfm --repo App.dlrepo",
-          "usage": "drag-lint repo sync-events --from <form.dfm> [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
+          "usage": "drag-lint repo sync-events --from <form.dfm> [--dataset <name>] [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
           "flags": [
             {
               "name": "--from",
               "arg": "<form.dfm>",
-              "summary": "the form whose field events are taken; it is only read."
+              "summary": "the form whose field events are taken; it is only read, unless --dataset is given and it is a target too."
+            },
+            {
+              "name": "--dataset",
+              "arg": "<name>",
+              "summary": "take the events of this dataset only; the source form can then be a target, and its other datasets get them."
             },
             {
               "name": "--to",
@@ -44485,7 +44490,7 @@
             }
           ],
           "helpOrder": 122,
-          "help": ["  drag-lint repo sync-events    --from <form.dfm> [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (2.9; the field events of one form into the repository and into other forms and server data modules, as one plan, text and binary DFM; a client target gets the events of side client and both, a server target those of side server and both (repo event-side); new handlers, a missing OnCalcFields and generated regions whose code changed; a handler written by hand, an edited region and an event assigned in code are BLOCKED and stay; --targets has lines client <file>, server <file>, server-project <file>; with --server-project the assignments in the server code that skip a client-only OnValidate / OnChange are listed from the index of that project; dry run unless --apply or --select; backups; exit 1 failure or a plan that changed, 2 usage)"]
+          "help": ["  drag-lint repo sync-events    --from <form.dfm> [--dataset <name>] [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (2.9; the field events of one form into the repository and into other forms and server data modules, as one plan, text and binary DFM; a client target gets the events of side client and both, a server target those of side server and both (repo event-side); new handlers, a missing OnCalcFields and generated regions whose code changed; a handler written by hand, an edited region and an event assigned in code are BLOCKED and stay; --targets has lines client <file>, server <file>, server-project <file>; with --server-project the assignments in the server code that skip a client-only OnValidate / OnChange are listed from the index of that project; dry run unless --apply or --select; backups; exit 1 failure or a plan that changed, 2 usage)"]
         }
       ],
       "audience": "both",
@@ -44501,10 +44506,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "d5f5d913f14ba4fcc5d07315a5e87fed3b7e69a06cf5d643e68bdbb5f8318ec4"
+        "build": "2.13.1",
+        "surfaceHash": "5114a5ff2584e519db05bbd533526d63093735b3e4dd909d984987fc8d3289e7"
       }
     },
     {
@@ -48035,7 +48040,7 @@
       "summary": "Adds the columns a cxGrid view, an FDGridProvider TFDGPGridTableView or a TDBGrid lacks for the fields of a repository table; add only, dry run by default",
       "intro": "Read this when a grid of a form should show the fields of its table. `drag-lint repo write-grid --dfm <form.dfm> --to <view> --repo <file>` prints the columns it would add after the existing ones; --apply or --select writes them with a backup. No existing column is changed or deleted. Unbound entries get their handlers (1.69: in volatile regions a later run rewrites); a TDBGrid gets Columns items; banded and layout views get bands / groups (schema 7+). An FDGridProvider TFDGPGridTableView (1.63) gets TFDGPGridColumn items, its table from DescribeKey TABLE= and provider-dialect handler macros.",
       "help": {
-        "what": "`drag-lint repo write-grid --dfm <form.dfm> --to <view>` adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, FDGridProvider TFDGPGridTableView or TDBGrid a column for each data, calculated, internal-calculated, aggregate or lookup field of the repository table that the grid lacks, after the existing ones. No existing column is changed or deleted. Unbound entries get their handlers; a TDBGrid gets Columns items.",
+        "what": "`drag-lint repo write-grid --dfm <form.dfm> --to <view>` adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, FDGridProvider TFDGPGridTableView or TDBGrid a column for each data, calculated, internal-calculated, aggregate or lookup field of the repository table that the grid lacks, after the existing ones. A column of a field the dataset does not have is offered unchecked. No existing column is changed or deleted. Unbound entries get their handlers; a TDBGrid gets Columns items.",
         "when": "Use it when a grid of a form should show the fields of its table and you would otherwise add each column by hand.",
         "example": "```text\ndrag-lint repo write-grid --dfm OrderForm.dfm --to tvArchive --table ORDERS --repo plan.dlrepo\n# plan 375d9d5406a81810\nwrite-grid ORDERS -> tvArchive (TcxGridDBTableView) in OrderForm.dfm: 0 changes, 0 blocked\nNOTE: the repository has no field or entry of table ORDERS\n```\n\nprints the columns it would add (none here: the empty repository holds no ORDERS fields); repeat with `--apply` to write them with a backup.",
         "flags": "`--to <view>`; `--table <TABLE>`; `--columns <names>` limits the fields; `--unit <file.pas>`; `--repo <file>` or `--project <project file>`; `--apply`, `--select <id file>` or `--dry-run`; `--json`."
@@ -48131,9 +48136,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.8.0",
+        "build": "2.13.1",
         "surfaceHash": "9f2baf3d7e3440bb10effe2e92d9acab9d9ffd4440cf878f4918c8a829df91cf"
       }
     },

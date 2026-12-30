@@ -296,7 +296,7 @@ function ApplyDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>)
 /// <param name="pSubType">FIELD_SUBTYPE.</param>
 /// <param name="pScale">FIELD_SCALE (zero or negative).</param>
 /// <param name="pAsType">FIELD_AS_TYPE, used when there is no FIELD_TYPE.</param>
-/// <param name="pVarType">VAR_TYPE, tells a memo from a string.</param>
+/// <param name="pVarType">VAR_TYPE, tells a memo from a string and a currency field from a float field.</param>
 /// <returns>A class name, '' = unknown.</returns>
 /// <remarks>
 /// String classes are the narrow ones; the planner widens them to match the dataset.
@@ -928,7 +928,7 @@ begin
   inherited;
 end;
 
-{ A column row nobody edited: before 2.13.1 the DB -> repository read wrote VISIBLE False into every new row, which says nothing. }
+{ A column row nobody edited: its VISIBLE is the value of a new row (False before 2.13.1), which says nothing. }
 function IsNewRow(const pRow: TRepoField): Boolean;
 begin
   Result := (pRow.Kind = frkData) and (pRow.DisplayLabel + pRow.DisplayFormat + pRow.EditFormat = '')
@@ -943,7 +943,7 @@ begin
   Result := if VField = nil then '' else VField.AsString;
 end;
 
-{ pIsVisibleSure: new rows are True, so True says nothing and False was set. }
+{ pIsVisibleSure: new rows are True, so False was set, and True says something only in a row that somebody edited. }
 function ReadRow(pQuery: TFDQuery; pIsVisibleSure: Boolean): TRepoField;
 begin
   Result := Default(TRepoField);
@@ -966,7 +966,7 @@ begin
   Result.Visible := pQuery.FieldByName('VISIBLE').AsBoolean;
   Result.Alignment := if pQuery.FieldByName('ALIGNMENT').IsNull then -1 else pQuery.FieldByName('ALIGNMENT').AsInteger;
   Result.IsVisibleSure := pIsVisibleSure;
-  Result.HasVisible := if pIsVisibleSure then not Result.Visible
+  Result.HasVisible := if pIsVisibleSure then (not Result.Visible) or not IsNewRow(Result)
     else (not pQuery.FieldByName('VISIBLE').IsNull) and (Result.Visible or not IsNewRow(Result));
   Result.SourceKey := pQuery.FieldByName('SOURCEKEY').AsString;
   Result.DerivedKind := FieldTextOrEmpty(pQuery, 'DERIVED_KIND');
@@ -1285,7 +1285,8 @@ begin
     PlanValue(pField, PROP_SIZE, IntToStr(VSize), IntToStr(VLength), False);
 end;
 
-{ Hiding a field that is there is never checked: False is also the new-row value of an older repository. }
+{ Hiding a field that is there is never checked: False is also the new-row value of an older repository. Showing one is not
+  checked where True is the new-row value. }
 procedure TDfmWritePlanner.PlanVisible(const pField: TDfmrField; const pRow: TRepoField);
 var
   VFirst, VI: Integer;
@@ -1296,7 +1297,7 @@ begin
   VFirst := FChanges.Count;
   PlanValue(pField, PROP_VISIBLE, if pField.Kind = frkAggregate then 'False' else 'True', BoolToStr(pRow.Visible, True), True);
   for VI := VFirst to FChanges.Count - 1 do
-    FChanges.List[VI].Checked := FChanges.List[VI].Checked and pRow.Visible;
+    FChanges.List[VI].Checked := FChanges.List[VI].Checked and pRow.Visible and not pRow.IsVisibleSure;
 end;
 
 { A changed kind is never checked: the form's code may assign the field. }

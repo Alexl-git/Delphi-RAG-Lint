@@ -412,7 +412,7 @@ function PlanHandlersWith(pRepo: TFDConnection; const pDfm: string; const pOptio
 /// <param name="pUnit">The form unit; '' = the .pas beside the DFM.</param>
 /// <param name="pDatasets">Dataset components to limit the plan to; nil = every dataset of the form.</param>
 /// <returns>The plan, one item per dataset with calc code or an OnCalcFields region: its calc / internal-calc bodies,
-/// macros expanded, in dependency order, in ONE volatile region at the end of the handler the DFM names. A hashed region
+/// macros expanded, in dependency order, in ONE volatile region where CalcPlace puts it in the handler the DFM names. A hashed region
 /// of the same id is converted (note `converted: ...`), a volatile one rewritten (note `volatile: N hand-edited lines
 /// replaced` when its old lines are not all generated again). Refused: a cycle (`calc cycle A -> B -> A`), a handler
 /// shared by several events, a hand-edited hashed region, and every refusal of ApplyHandlerJob. Skipped: a dataset whose
