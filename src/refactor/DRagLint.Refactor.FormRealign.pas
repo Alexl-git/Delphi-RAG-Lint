@@ -11,6 +11,14 @@ unit DRagLint.Refactor.FormRealign;
     4. Frame. What moved does not fit any more: the group box, the panel or the panel of a TDBCtrlGrid around it becomes larger, by the
        same moves one level up. The form itself only grows up to a limit the user gives.
 
+  THE SECOND PASS (2.13). What the moves above refuse because a label has an AnchorX or AnchorY, or because it is one cell of a table made of
+  panels, is tried again when everything else is planned. So a form without such a finding gets the plan it always got.
+    5. Anchor. What a DevExpress label with AnchorX / AnchorY means by its place is read from the property, see AnchorPointOf; the point is
+       written along with Left and Width.
+    6. Table. Panels of one parent that lie one below the other are rows; the controls with the same edges in them are a column. The column
+       grows in every row by the same amount. A row with a control that lies over the column with other edges stops it.
+    7. Docked cell. A control with Align = alLeft or alRight takes the empty middle of its parent, or room of the label with alClient.
+
   THE PROOF. The planned numbers are put into the model and the checks run again: the finding must be gone, no finding, no overlap and
   no control outside its parent may be new, and no control that was not planned may have moved. If not, the numbers are taken back and
   the finding is refused. A refusal always has a reason and a sentence. }
@@ -112,8 +120,14 @@ type
     /// <summary>Why the numbers of a control may not change: another form takes them or sets its own.</summary>
     /// <param name="pForm">The form.</param>
     /// <param name="pObj">The control.</param>
+    /// <param name="pLargerIsFine">True: code that gives a frame around the control a size that is not smaller than the one of the form file is no reason.</param>
     /// <returns>TRealignRefusal.None when they may.</returns>
-    function ControlObstacle(const pForm: TVisualForm; const pObj: TVisualObject): TRealignRefusal;
+    function ControlObstacle(const pForm: TVisualForm; const pObj: TVisualObject; pLargerIsFine: Boolean): TRealignRefusal;
+    /// <summary>The smallest step to the right that lets a cut text of several lines fit into the height it has.</summary>
+    /// <param name="pForm">The form.</param>
+    /// <param name="pObj">The control.</param>
+    /// <returns>One way; empty when the text is not cut, has one line, or fits only as one line.</returns>
+    function NarrowWays(const pForm: TVisualForm; const pObj: TVisualObject): TArray<TRealignWay>;
   end;
 
   /// <summary>How far the form itself may grow.</summary>
@@ -192,6 +206,7 @@ uses
   System.Math,
   System.StrUtils,
   System.SysUtils,
+  DRagLint.Visual.TextPlace,
   DRagLint.Visual.WindowSize;
 
 const
@@ -206,11 +221,15 @@ const
   NEAR_ANCHOR: array[TRealignAxis] of TVisualAnchor = (anLeft, anTop);
   FAR_ANCHOR: array[TRealignAxis] of TVisualAnchor = (anRight, anBottom);
   FAR_DOCK: array[TRealignAxis] of string = ('alRight', 'alBottom');
+  NEAR_DOCK: array[TRealignAxis] of string = ('alLeft', 'alTop');
+  FILL_DOCK = 'alClient';
   STRETCH_DOCKS: array[TRealignAxis, 0..2] of string = (('alTop', 'alBottom', 'alClient'), ('alLeft', 'alRight', 'alClient'));
   LARGER: array[TRealignAxis] of string = ('wider', 'higher');
   NOT_DOCKED = 'alNone';
   PLACES_CHILDREN = [vrLayout, vrBar, vrPages, vrReport];
   CAN_GROW = [vrGroup, vrPanel, vrRepeater];
+  IS_ROW = [vrGroup, vrPanel];
+  IS_CELL = [vrLabel, vrStaticText, vrDataText, vrEdit];
   HALF = 2;
 
 type
@@ -243,10 +262,15 @@ type
     FOld: TList<TOldValue>;
     FMoves: TRealignMoves;
     FRefusal: TRealignRefusal;
+    FSecond: Boolean;                { the second pass: anchors and tables }
+    FAtAnchor: Boolean;              { an attempt of the first pass ended at an anchor }
+    FRows: TArray<TVisualObject>;    { while a column grows: the rows, which become larger together }
+    FRowsMissing: Integer;           { by how much }
     function Refuse(pReason: TRealignReason; const pText: string; const pArgs: array of const): Boolean;
     procedure Add(const pObj: TVisualObject; pAxis: TRealignAxis; pShift, pGrow, pPanel: Integer);
     function BoxOf(const pObj: TVisualObject): TRect;
     function BoxesKnown(const pParent: TVisualObject): Boolean;
+    function AnchorAllows(const pObj: TVisualObject; pAxis: TRealignAxis): Boolean;
     function MayTouch(const pObj: TVisualObject; pAxis: TRealignAxis): Boolean;
     function AreaOf(const pParent: TVisualObject; pWithEdge: Boolean): TVisualRect;
     function RoomToLose(const pParent: TVisualObject; pAxis: TRealignAxis): Integer;
@@ -256,19 +280,28 @@ type
     function NearestBehind(const pObj: TVisualObject; pAxis: TRealignAxis; const pBox: TRect; pTarget: Integer): Integer;
     function ShiftBehind(const pObj: TVisualObject; pAxis: TRealignAxis; pLine, pPixels: Integer; out pMissing: Integer): Boolean;
     function LieAcross(const pObj: TVisualObject; pAxis: TRealignAxis; pLine, pPixels: Integer; const pMoved: TArray<TVisualObject>): Boolean;
+    function MiddleOf(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer; out pInner: TArray<TVisualObject>; out pFill: TVisualObject; out pFree: Integer): Boolean;
+    function GrowDocked(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
+    function RowsOf(const pRow: TVisualObject): TArray<TVisualObject>;
+    function ColumnOf(const pCell: TVisualObject; out pCells: TArray<TVisualObject>): Boolean;
+    function GrowColumn(const pCells: TArray<TVisualObject>; pPixels: Integer): Boolean;
     function GrowParent(const pParent: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
     function GrowForm(pAxis: TRealignAxis; pPixels: Integer): Boolean;
     function Resize(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
     function FollowParent(const pParent: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
     function FollowOne(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
     function PutValue(const pObj: TVisualObject; const pProp: string; pPixels: Integer): Boolean;
+    function PutAnchor(const pObj: TVisualObject; pAxis: TRealignAxis; const pStep: TDisplacement): Boolean;
     function PutValues: Boolean;
     procedure TakeBack;
     procedure NameTheUnknown(const pParent: TVisualObject);
     function Holds(const pNeed: TRealignNeed; const pKnown: TStrings): Boolean;
     function NewOverlap(const pParent: TVisualObject): Boolean;
     procedure RememberPlaces;
+    function MakeRoom(const pNeed: TRealignNeed; const pWay: TRealignWay; pAxis: TRealignAxis): Boolean;
     function TryWay(const pNeed: TRealignNeed; const pWay: TRealignWay; const pKnown: TStrings): Boolean;
+    function TryWays(const pNeed: TRealignNeed; const pWays: TArray<TRealignWay>; const pKnown: TStrings; var pItem: TRealignItem): Boolean;
+    function InTable(const pObj: TVisualObject): Boolean;
   public
     constructor Create(const pForm: TVisualForm; const pHost: IRealignHost; const pLimits: TRealignLimits);
     destructor Destroy; override;
@@ -471,13 +504,29 @@ begin
   Result:= True;
 end;
 
+{ May a label with an anchor move or grow along the axis? The first pass leaves it. }
+function TPlanner.AnchorAllows(const pObj: TVisualObject; pAxis: TRealignAxis): Boolean;
+begin
+  if not pObj.Has(ANCHOR_POINTS[pAxis]) then
+    Exit(True);
+  if not FSecond then
+  begin
+    FAtAnchor:= True;
+    Exit(Refuse(rrTiedByAnchor, '%s sets its place from %s when the form is loaded', [NameOf(pObj), ANCHOR_POINTS[pAxis]]));
+  end;
+  var Point:= AnchorPointOf(pObj, pAxis = raAcross);
+  if Point.Use = auNotSure then
+    Exit(Refuse(rrTiedByAnchor, 'where %s stands when the form is loaded is not sure: %s', [NameOf(pObj), Point.Why]));
+  Result:= True;
+end;
+
 function TPlanner.MayTouch(const pObj: TVisualObject; pAxis: TRealignAxis): Boolean;
 begin
   if pObj.Facts.Role = vrUnknown then
     Exit(Refuse(rrClassNotKnown, '%s would have to move or grow, and its class %s is not known', [NameOf(pObj), pObj.ClsName]));
-  if pObj.Has(ANCHOR_POINTS[pAxis]) then
-    Exit(Refuse(rrTiedByAnchor, '%s sets its place from %s when the form is loaded', [NameOf(pObj), ANCHOR_POINTS[pAxis]]));
-  FRefusal:= FHost.ControlObstacle(FForm, pObj);
+  if not AnchorAllows(pObj, pAxis) then
+    Exit(False);
+  FRefusal:= FHost.ControlObstacle(FForm, pObj, FSecond);
   Result:= not FRefusal.Refused;
 end;
 
@@ -582,6 +631,8 @@ begin
     Exit(False);
   if IsDocked(pObj) then
   begin
+    if FSecond and MatchText(pObj.Align, [NEAR_DOCK[pAxis], FAR_DOCK[pAxis]]) then
+      Exit(GrowDocked(pObj, pAxis, pPixels));
     if not MatchText(pObj.Align, STRETCH_DOCKS[pAxis]) then
       Exit(Refuse(rrDocked, '%s has Align = %s: a larger one takes the room from the controls beside it', [NameOf(pObj), pObj.Align]));
     Exit(GrowParent(pObj.Parent, pAxis, pPixels)); { the parent hands its new size on }
@@ -685,9 +736,179 @@ begin
   Result:= True;
 end;
 
+{ What lies between the controls docked to the near and to the far side, in a row with pObj. pInner: the ones docked to the same side, further in. pFill: the control
+  that takes the middle, or nil. pFree: the empty pixels. }
+function TPlanner.MiddleOf(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer; out pInner: TArray<TVisualObject>; out pFill: TVisualObject; out pFree: Integer): Boolean;
+begin
+  pInner:= nil;
+  pFill:= nil;
+  pFree:= 0;
+  var Box:= BoxOf(pObj);
+  var AtNear: Boolean:= SameText(pObj.Align, NEAR_DOCK[pAxis]);
+  var Area:= AreaOf(pObj.Parent, False);
+  if not Area.Known then
+    Exit(Refuse(rrSizeNotKnown, 'the room inside %s is not known: %s', [NameOf(pObj.Parent), Area.Why]));
+  var First:= Near(Area.Rect, pAxis);
+  var Last:= Far(Area.Rect, pAxis);
+  var Free: TArray<TVisualObject>:= nil;
+  for var Child in pObj.Parent.Children do
+  begin
+    if not IsPlaced(Child) or not SideBySide(BoxOf(Child), Box, pAxis) then
+      Continue;
+    var Other:= BoxOf(Child);
+    if SameText(Child.Align, NEAR_DOCK[pAxis]) then
+      First:= Max(First, Far(Other, pAxis))
+    else if SameText(Child.Align, FAR_DOCK[pAxis]) then
+      Last:= Min(Last, Near(Other, pAxis))
+    else if SameText(Child.Align, FILL_DOCK) and (pFill = nil) then
+      pFill:= Child
+    else if IsDocked(Child) then
+      Exit(Refuse(rrDocked, 'how %s and %s share the room of %s is not sure', [NameOf(pObj), NameOf(Child), NameOf(pObj.Parent)]))
+    else
+      Free:= Free + [Child];
+    if (Child <> pObj) and SameText(Child.Align, pObj.Align) and (if AtNear then Near(Other, pAxis) >= Far(Box, pAxis) else Far(Other, pAxis) <= Near(Box, pAxis)) then
+      pInner:= pInner + [Child];
+  end;
+  if (pFill <> nil) and (Free <> nil) then
+    Exit(Refuse(rrAcrossTheLine, '%s lies on or under %s', [NameOf(Free[0]), NameOf(pFill)]));
+  for var Child in Free do
+  begin
+    var Other:= BoxOf(Child);
+    if AtNear and (Near(Other, pAxis) >= First) then
+      Last:= Min(Last, Near(Other, pAxis))
+    else if not AtNear and (Far(Other, pAxis) <= Last) then
+      First:= Max(First, Far(Other, pAxis))
+    else
+      Exit(Refuse(rrAcrossTheLine, '%s lies on a control that is docked beside %s', [NameOf(Child), NameOf(pObj)]));
+  end;
+  pFree:= Max(0, Last - First);
+  Result:= True;
+end;
+
+{ Move 7. A control docked to the near or far side becomes larger: what is docked further in moves, and the middle becomes smaller. What the middle does not have
+  the parent has to give. }
+function TPlanner.GrowDocked(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean; // dl:ok too-many-exit-points@0000 -- REVIEWED 2026-12-29 ORMALIGN314: every exit is a refusal with its own sentence
+begin
+  if (pObj.Facts.Role in [vrLabel, vrStaticText]) and (pObj.Flag('AutoSize') <> vaNo) then
+    Exit(Refuse(rrDocked, '%s has Align = %s and takes its size from its text', [NameOf(pObj), pObj.Align]));
+  var Inner: TArray<TVisualObject>;
+  var Fill: TVisualObject;
+  var Free: Integer;
+  if not MiddleOf(pObj, pAxis, pPixels, Inner, Fill, Free) then
+    Exit(False);
+  var Gives:= 0;
+  if Fill <> nil then
+  begin
+    if not (Fill.Facts.Role in [vrLabel, vrStaticText]) or (Fill.Flag('AutoSize') <> vaNo) then
+      Exit(Refuse(rrDocked, '%s fills the rest of %s: a larger %s takes the room from it', [NameOf(Fill), NameOf(pObj.Parent), NameOf(pObj)]));
+    if not MayTouch(Fill, pAxis) then
+      Exit(False);
+    var Box:= BoxOf(Fill);
+    Gives:= EnsureRange(Far(Box, pAxis) - Near(Box, pAxis) - 1, 0, pPixels);
+    Add(Fill, pAxis, if SameText(pObj.Align, NEAR_DOCK[pAxis]) then Gives else 0, -Gives, 0);
+  end
+  else
+    Gives:= Min(pPixels, Max(0, Free - REALIGN_GAP));
+  var Shift: Integer:= if SameText(pObj.Align, NEAR_DOCK[pAxis]) then pPixels else -pPixels;
+  for var Item in Inner do
+  begin
+    if not MayTouch(Item, pAxis) then
+      Exit(False);
+    Add(Item, pAxis, Shift, 0, 0);
+  end;
+  if Shift < 0 then
+    Add(pObj, pAxis, Shift, 0, 0);
+  if not Resize(pObj, pAxis, pPixels) then
+    Exit(False);
+  Include(FMoves, if (Fill = nil) and (Inner = nil) then rmFreeRoom else rmShift);
+  Result:= (Gives = pPixels) or GrowParent(pObj.Parent, pAxis, pPixels - Gives);
+end;
+
+{ The panels that are rows of one table with pRow, pRow among them; only pRow when there is no table. }
+function TPlanner.RowsOf(const pRow: TVisualObject): TArray<TVisualObject>;
+begin
+  Result:= nil;
+  if (pRow = nil) or (pRow.Parent = nil) or not (pRow.Facts.Role in IS_ROW) or not FBefore[pRow].Known then
+    Exit;
+  var Box:= FBefore[pRow].Rect;
+  for var Child in pRow.Parent.Children do
+    if (Child = pRow) or IsPlaced(Child) and FBefore[Child].Known and SameText(Child.ClsName, pRow.ClsName) and SameText(Child.Align, pRow.Align) and
+      (FBefore[Child].Rect.Left = Box.Left) and (FBefore[Child].Rect.Right = Box.Right) and not FBefore[Child].Rect.IntersectsWith(Box) then
+      Result:= Result + [Child];
+end;
+
+{ The cells of the column of a table that pCell is in, pCell first. nil and True: pCell is in no table. False: refused, because a row does not fit to the column. }
+function TPlanner.ColumnOf(const pCell: TVisualObject; out pCells: TArray<TVisualObject>): Boolean;
+begin
+  pCells:= nil;
+  Result:= True;
+  var Box:= FBefore[pCell].Rect;
+  var Odd: TVisualObject:= nil;
+  for var Row in RowsOf(pCell.Parent) do
+  begin
+    if Row = pCell.Parent then
+      Continue;
+    var Cell: TVisualObject:= nil;
+    var Over: TVisualObject:= nil;
+    for var Child in Row.Children do
+    begin
+      if not IsPlaced(Child) then
+        Continue;
+      if not FBefore[Child].Known then
+        Exit(Refuse(rrSizeNotKnown, 'the place of %s is not known: %s', [NameOf(Child), FBefore[Child].Why]));
+      var Other:= FBefore[Child].Rect;
+      if (Abs(Other.Left - Box.Left) <= REALIGN_COLUMN) and (Abs(Other.Right - Box.Right) <= REALIGN_COLUMN) and SameText(Child.Align, pCell.Align) and (Cell = nil) then
+        Cell:= Child
+      else if (Other.Left < Box.Right) and (Other.Right > Box.Left) then
+        Over:= Child;
+    end;
+    if Cell <> nil then
+      pCells:= pCells + [Cell];
+    if Over <> nil then
+      Odd:= Over;
+  end;
+  if pCells = nil then
+    Exit;
+  if Odd <> nil then
+    Exit(Refuse(rrAcrossTheLine, '%s is one cell of a table, and %s in the row %s has other edges than the column', [NameOf(pCell), NameOf(Odd), NameOf(Odd.Parent)]));
+  pCells:= [pCell] + pCells;
+  for var Cell in pCells do
+    if not (Cell.Facts.Role in IS_CELL) then
+      Exit(Refuse(rrAcrossTheLine, '%s is one cell of a table, and %s (%s) in its column is no text', [NameOf(pCell), NameOf(Cell), Cell.ClsName]));
+end;
+
+{ Move 6. }
+function TPlanner.GrowColumn(const pCells: TArray<TVisualObject>; pPixels: Integer): Boolean;
+begin
+  FRows:= nil;
+  FRowsMissing:= 0;
+  for var Cell in pCells do
+    FRows:= FRows + [Cell.Parent];
+  try
+    for var Cell in pCells do
+      if not Extend(Cell, raAcross, pPixels, True) then
+        Exit(False);
+  finally
+    FRows:= nil;
+  end;
+  Include(FMoves, rmColumn);
+  if FRowsMissing = 0 then
+    Exit(True);
+  var Row:= pCells[0].Parent;
+  if not MatchText(Row.Align, STRETCH_DOCKS[raAcross]) then
+    Exit(Refuse(rrParentKind, 'the rows of the table are %d px too narrow, and they do not get their width from %s', [FRowsMissing, NameOf(Row.Parent)]));
+  Include(FMoves, rmFrame);
+  Result:= GrowParent(Row.Parent, raAcross, FRowsMissing);
+end;
+
 { Move 4. }
 function TPlanner.GrowParent(const pParent: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
 begin
+  if (pAxis = raAcross) and TArray.Contains<TVisualObject>(FRows, pParent) then
+  begin
+    FRowsMissing:= Max(FRowsMissing, pPixels); { all rows together, see GrowColumn }
+    Exit(True);
+  end;
   if pParent.Parent = nil then
     Exit(GrowForm(pAxis, pPixels));
   if pParent.Facts.Role not in CAN_GROW then
@@ -799,6 +1020,27 @@ begin
   Result:= True;
 end;
 
+{ AnchorX or AnchorY of a label that moves or grows. A live point moves with the label, a stored one is what Delphi would write. }
+function TPlanner.PutAnchor(const pObj: TVisualObject; pAxis: TRealignAxis; const pStep: TDisplacement): Boolean;
+begin
+  if (pStep.Shift[pAxis] = 0) and (pStep.Grow[pAxis] = 0) then
+    Exit(True);
+  var Point:= AnchorPointOf(pObj, pAxis = raAcross);
+  if Point.Use = auNone then
+    Exit(True);
+  if Point.Use = auLive then
+  begin
+    if pStep.Grow[pAxis] <> 0 then
+      Exit(Refuse(rrTiedByAnchor, '%s takes its size from its text', [NameOf(pObj)]));
+    Exit(PutValue(pObj, ANCHOR_POINTS[pAxis], pStep.Shift[pAxis]));
+  end;
+  var Start:= pObj.Number(PLACE_PROPS[pAxis]);
+  var Size:= pObj.Number(SIZE_PROPS[pAxis]);
+  if not Start.Known or not Size.Known then
+    Exit(Refuse(rrNotInThisFile, 'the form file has no %s or %s for %s', [PLACE_PROPS[pAxis], SIZE_PROPS[pAxis], NameOf(pObj)]));
+  Result:= PutValue(pObj, ANCHOR_POINTS[pAxis], Point.PointOf(Start.Value, Size.Value) - Point.At);
+end;
+
 function TPlanner.PutValues: Boolean;
 begin
   for var Obj in FForm.Objects do
@@ -809,7 +1051,7 @@ begin
     for var Axis:= Low(TRealignAxis) to High(TRealignAxis) do
       if not PutValue(Obj, PLACE_PROPS[Axis], Step.Shift[Axis]) or
         not PutValue(Obj, if (Obj.Parent = nil) and Obj.Has(CLIENT_PROPS[Axis]) then CLIENT_PROPS[Axis] else SIZE_PROPS[Axis], Step.Grow[Axis]) or
-        not PutValue(Obj, PANEL_PROPS[Axis], Step.Panel[Axis]) then
+        not PutValue(Obj, PANEL_PROPS[Axis], Step.Panel[Axis]) or not PutAnchor(Obj, Axis, Step) then
         Exit(False);
   end;
   FForm.Calculate;
@@ -891,6 +1133,42 @@ begin
   end;
 end;
 
+{ Is the control a cell of a table, so that its column stands in another row too? }
+function TPlanner.InTable(const pObj: TVisualObject): Boolean;
+begin
+  var Cells: TArray<TVisualObject>;
+  Result:= not ColumnOf(pObj, Cells) or (Cells <> nil);
+end;
+
+{ The room for one axis of a way. }
+function TPlanner.MakeRoom(const pNeed: TRealignNeed; const pWay: TRealignWay; pAxis: TRealignAxis): Boolean;
+begin
+  if not BoxesKnown(pNeed.Obj.Parent) then
+    Exit(False);
+  if FSecond and (pAxis = raAcross) then
+  begin
+    if not AnchorAllows(pNeed.Obj, pAxis) then
+      Exit(False);
+    var Cells: TArray<TVisualObject>;
+    if not ColumnOf(pNeed.Obj, Cells) then
+    begin
+      { an anchor beside the control that is not sure is the nearer obstacle: name it instead of the other row }
+      for var Beside in pNeed.Obj.Parent.Children do
+        if not AnchorAllows(Beside, pAxis) then
+          Break;
+      Exit(False);
+    end;
+    if Cells <> nil then
+      if pWay.Resize then
+        Exit(GrowColumn(Cells, pWay.Grow[pAxis]))
+      else
+        Exit(Refuse(rrAcrossTheLine, '%s is one cell of a table: to move what is beside it would break the columns', [NameOf(pNeed.Obj)]));
+  end;
+  var Alignment:= if pAxis = raAcross then AlignmentOf(pNeed.Obj) else taLeftJustify;
+  Result:= pWay.Resize and (Alignment <> taLeftJustify) and GrowBack(pNeed.Obj, pAxis, pWay.Grow[pAxis], Alignment = taCenter) or
+    Extend(pNeed.Obj, pAxis, pWay.Grow[pAxis], pWay.Resize);
+end;
+
 function TPlanner.TryWay(const pNeed: TRealignNeed; const pWay: TRealignWay; const pKnown: TStrings): Boolean;
 begin
   FSteps.Clear;
@@ -902,10 +1180,7 @@ begin
   begin
     { a second axis starts from the places the first one made }
     FHandled.Clear;
-    var Alignment:= if Axis = raAcross then AlignmentOf(pNeed.Obj) else taLeftJustify;
-    Result:= BoxesKnown(pNeed.Obj.Parent) and
-      (pWay.Resize and (Alignment <> taLeftJustify) and GrowBack(pNeed.Obj, Axis, pWay.Grow[Axis], Alignment = taCenter) or
-      Extend(pNeed.Obj, Axis, pWay.Grow[Axis], pWay.Resize));
+    Result:= MakeRoom(pNeed, pWay, Axis);
     if not Result then
       Exit;
   end;
@@ -957,6 +1232,28 @@ begin
     end;
 end;
 
+{ Tries the ways of a finding in their order. True = repaired; pItem gets the moves, or the refusal of the best way. }
+function TPlanner.TryWays(const pNeed: TRealignNeed; const pWays: TArray<TRealignWay>; const pKnown: TStrings; var pItem: TRealignItem): Boolean;
+begin
+  for var Way in pWays do
+  begin
+    if TryWay(pNeed, Way, pKnown) then
+    begin
+      pItem.Refusal:= TRealignRefusal.None;
+      pItem.Moves:= FMoves;
+      { what is gone now may not come back }
+      pKnown.Clear;
+      for var Left in FHost.Needs(FForm) do
+        pKnown.Add(Left.Id);
+      Exit(True);
+    end;
+    NameTheUnknown(pNeed.Obj.Parent);
+    if not pItem.Refusal.Refused then
+      pItem.Refusal:= FRefusal; { the sentence of the best way }
+  end;
+  Result:= False;
+end;
+
 function TPlanner.Plan: TRealignPlan;
 begin
   Result:= Default(TRealignPlan);
@@ -965,6 +1262,7 @@ begin
   if Needs = nil then
     Exit;
   var Obstacle:= FHost.FormObstacle(FForm);
+  var Again: TArray<Integer>:= nil;
   var Known:= TStringList.Create;
   var Start:= TDictionary<string, string>.Create;
   try
@@ -982,25 +1280,26 @@ begin
         RememberPlaces;
         if Need.Ways = nil then
           Item.Refusal:= TRealignRefusal.Make(rrNotSolved, 'it starts on the other control, so no move of that one to the right or down helps');
-        for var Way in Need.Ways do
-        begin
-          if TryWay(Need, Way, Known) then
-          begin
-            Item.Refusal:= TRealignRefusal.None;
-            Item.Moves:= FMoves;
-            { what is gone now may not come back }
-            Known.Clear;
-            for var Left in FHost.Needs(FForm) do
-              Known.Add(Left.Id);
-            Break;
-          end;
-          NameTheUnknown(Need.Obj.Parent);
-          if not Item.Refusal.Refused then
-            Item.Refusal:= FRefusal; { the sentence of the best way }
-        end;
+        FAtAnchor:= False;
+        if not TryWays(Need, Need.Ways, Known, Item) and (FAtAnchor or InTable(Need.Obj)) then
+          Again:= Again + [Length(Result.Items)];
       end;
       Result.Items:= Result.Items + [Item];
     end;
+    FSecond:= True;
+    for var I in Again do
+      if Known.IndexOf(Needs[I].Id) >= 0 then
+      begin
+        RememberPlaces;
+        var Item:= Result.Items[I];
+        var First:= Item.Refusal;
+        Item.Refusal:= TRealignRefusal.None;
+        if not TryWays(Needs[I], FHost.NarrowWays(FForm, Needs[I].Obj) + Needs[I].Ways, Known, Item) and (First.Reason <> rrTiedByAnchor) then
+          Item.Refusal:= First; { no anchor was in the way: the reason of the first pass stays }
+        Result.Items[I]:= Item;
+      end
+      else
+        Result.Items[I].Refusal:= TRealignRefusal.None; { the repair of another finding solved it }
     Result.Changes:= ChangesSince(FForm, Start);
   finally
     Start.Free;

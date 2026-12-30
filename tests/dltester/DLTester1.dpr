@@ -1500,6 +1500,8 @@ uses
   DLT.V312idelook.FontNotice in 'areas\v312idelook\DLT.V312idelook.FontNotice.pas',
   DLT.V312idelook.LooseCard in 'areas\v312idelook\DLT.V312idelook.LooseCard.pas',
   DLT.V312idelook.Scaling in 'areas\v312idelook\DLT.V312idelook.Scaling.pas',
+  DLT.Area.V314ormalign in 'areas\v314ormalign\DLT.Area.V314ormalign.pas',
+  DLT.V314ormalign.Realign in 'areas\v314ormalign\DLT.V314ormalign.Realign.pas',
   DLT.Area.V314flow in 'areas\v314flow\DLT.Area.V314flow.pas',
   DLT.V314flow.Painting in 'areas\v314flow\DLT.V314flow.Painting.pas',
   DLT.V314flow.UnusedFiles in 'areas\v314flow\DLT.V314flow.UnusedFiles.pas',

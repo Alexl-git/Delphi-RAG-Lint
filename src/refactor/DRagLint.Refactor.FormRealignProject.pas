@@ -67,6 +67,7 @@ implementation
 uses
   System.Generics.Collections,
   System.Math,
+  System.RegularExpressions,
   System.StrUtils,
   DRagLint.Index.Freshness,
   DRagLint.V270.Support,
@@ -85,7 +86,7 @@ const
   { no edit of one line is higher with a font of up to 18 points }
   EDIT_HEIGHT = 40;
   USUAL_HEIGHT = 24;
-  PLACE_NAMES: array[0..5] of string = ('left', 'top', 'width', 'height', 'align', 'anchors');
+  PLACE_NAMES: array[0..7] of string = ('left', 'top', 'width', 'height', 'align', 'anchors', 'anchorx', 'anchory');
   SCALING: array[0..3] of string = ('scaleby', 'scaleforppi', 'changescale', 'scalecontrols');
   FORM_SIZE: array[0..5] of string = ('width', 'height', 'clientwidth', 'clientheight', 'setbounds', 'boundsrect');
   { written without a name in front, these are the form's own place on the screen unless a with statement is around them }
@@ -112,6 +113,8 @@ type
     Obj: TVisualObject;
     Home: TVisualObject;
     Sentence: string;
+    { the code gives it a size that is not smaller than the one of the form file, so what fits into it in the file fits there too }
+    NotSmaller: Boolean;
   end;
 
   THost = class(TInterfacedObject, IRealignHost)
@@ -127,8 +130,9 @@ type
     function InWith(const pWrite: TPlaceWrite): Boolean;
     function SetsPlace(const pForm: TVisualForm; const pWrite: TPlaceWrite; out pControl: TVisualObject): string;
     function SetsFromOutside(const pForm: TVisualForm; const pWrite: TPlaceWrite; out pControl: TVisualObject): string;
+    function IsNotSmaller(const pForm: TVisualForm; const pWrite: TPlaceWrite; const pObj: TVisualObject): Boolean;
     function HomesOf(const pForm: TVisualForm; const pWrite: TPlaceWrite): TArray<TVisualObject>;
-    function CodeObstacle(const pObj: TVisualObject): TRealignRefusal;
+    function CodeObstacle(const pObj: TVisualObject; pLargerIsFine: Boolean): TRealignRefusal;
     procedure AddOverlaps(const pForm: TVisualForm; const pNeeds: TList<TRealignNeed>);
     function HeirObstacle(const pForm: TVisualForm; const pObj: TVisualObject): TRealignRefusal;
   public
@@ -137,7 +141,8 @@ type
     function Needs(const pForm: TVisualForm): TArray<TRealignNeed>;
     function PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualRect;
     function FormObstacle(const pForm: TVisualForm): TRealignRefusal;
-    function ControlObstacle(const pForm: TVisualForm; const pObj: TVisualObject): TRealignRefusal;
+    function ControlObstacle(const pForm: TVisualForm; const pObj: TVisualObject; pLargerIsFine: Boolean): TRealignRefusal;
+    function NarrowWays(const pForm: TVisualForm; const pObj: TVisualObject): TArray<TRealignWay>;
   end;
 
   TProject = class
@@ -286,6 +291,24 @@ begin
     Result:= Format('it sets %s of %s, which may be a control', [pWrite.Name, pWrite.Receiver]);
 end;
 
+{ Does the line give the control a Width or Height that is a plain number and not smaller than the one of the form file? Only for a form that Delphi does not scale:
+  in another one the number of the file grows with the screen and the one in the code does not. }
+function THost.IsNotSmaller(const pForm: TVisualForm; const pWrite: TPlaceWrite; const pObj: TVisualObject): Boolean;
+const
+  ASSIGNED = '\b%s\s*\.\s*%s\s*:=\s*';
+  A_NUMBER = '(\d+)\s*(?:;|\belse\b|\bend\b)';
+begin
+  if not MatchStr(pWrite.Name, ['width', 'height']) or (pForm.Root.Flag('Scaled') <> vaNo) then
+    Exit(False);
+  var Stored:= pObj.Number(pWrite.Name);
+  var Code:= FIndex.TextOf(pWrite.FilePath).CodeOf(pWrite.Line, pWrite.Line);
+  var Head:= Format(ASSIGNED, [TRegEx.Escape(pObj.ObjName), pWrite.Name]);
+  var Numbers:= TRegEx.Matches(Code, Head + A_NUMBER, [roIgnoreCase]);
+  Result:= Stored.Known and (Numbers.Count > 0) and (Numbers.Count = TRegEx.Matches(Code, Head, [roIgnoreCase]).Count);
+  for var Number in Numbers do
+    Result:= Result and (StrToIntDef(Number.Groups[1].Value, -1) >= Stored.Value);
+end;
+
 { The controls of the form that become the parent of what the write is about, from the Parent assignments of the same name in its unit.
   nil when there is none or when one is not known. }
 function THost.HomesOf(const pForm: TVisualForm; const pWrite: TPlaceWrite): TArray<TVisualObject>;
@@ -373,7 +396,9 @@ begin
           Placed.Home:= nil;
           Continue;
         end;
+        Placed.NotSmaller:= IsNotSmaller(pForm, Write, Placed.Obj);
         FPlaced.Add(Placed);
+        Placed.NotSmaller:= False;
       end;
   end;
   for var Pair in FWrites do
@@ -409,7 +434,7 @@ begin
 end;
 
 { Code that places the control, one beside it, or a frame around it: the numbers of the form file are not the last word there. }
-function THost.CodeObstacle(const pObj: TVisualObject): TRealignRefusal;
+function THost.CodeObstacle(const pObj: TVisualObject; pLargerIsFine: Boolean): TRealignRefusal;
 begin
   Result:= TRealignRefusal.None;
   if (FSized <> '') and DependsOnForm(pObj) then
@@ -418,7 +443,7 @@ begin
   begin
     if (if Placed.Home <> nil then Placed.Home else Placed.Obj.Parent) = pObj.Parent then
       Exit(TRealignRefusal.Make(rrCodeSetsPlace, Placed.Sentence));
-    if Placed.Home <> nil then
+    if (Placed.Home <> nil) or (pLargerIsFine and Placed.NotSmaller) then
       Continue;
     var Up:= pObj.Parent;
     while (Up <> nil) and (Up <> Placed.Obj) do
@@ -453,9 +478,9 @@ begin
   end;
 end;
 
-function THost.ControlObstacle(const pForm: TVisualForm; const pObj: TVisualObject): TRealignRefusal;
+function THost.ControlObstacle(const pForm: TVisualForm; const pObj: TVisualObject; pLargerIsFine: Boolean): TRealignRefusal;
 begin
-  Result:= CodeObstacle(pObj);
+  Result:= CodeObstacle(pObj, pLargerIsFine);
   if not Result.Refused then
     Result:= HeirObstacle(pForm, pObj);
   if Result.Refused or (pObj.Facts.Role not in [vrLabel, vrStaticText]) or (pObj.Flag('AutoSize') = vaNo) or not SameText(pObj.Align, 'alNone') then
@@ -548,6 +573,32 @@ begin
     Result:= [Wider] + Result
   else
     Result:= Result + [Wider];
+end;
+
+{ The step is looked for pixel by pixel: where a text breaks does not follow from its size. }
+function THost.NarrowWays(const pForm: TVisualForm; const pObj: TVisualObject): TArray<TRealignWay>;
+const
+  AT_A_HYPHEN = 8; { a text that has room as one line can still be broken; it stays whole with a little more }
+begin
+  Result:= nil;
+  var Place: TVisualTextPlace;
+  var Cut: TVisualCut;
+  var NotJudged: string;
+  if not TV300VisualCutRules.FindCut(FRun, pForm, pObj, Place, Cut, NotJudged) or not Place.Style.WordWrap or (Cut.Kind = ckWidth) then
+    Exit;
+  var Style:= Place.Style;
+  Style.WordWrap:= False;
+  var Whole:= FRun.Meter.Measure(Place.Font.Font, Place.Text, Style);
+  if not Whole.Measured then
+    Exit;
+  Style:= Place.Style;
+  for var More:= 1 to Max(0, Whole.Width - Place.Room.Width) + AT_A_HYPHEN do
+  begin
+    Style.BoxWidth:= Place.Style.BoxWidth + More;
+    var Size:= FRun.Meter.Measure(Place.Font.Font, Place.Text, Style);
+    if Size.Measured and (Size.Height <= Place.Room.Height) and (Size.Width <= Place.Room.Width + More) then
+      Exit(TArray<TRealignWay>.Create(TRealignWay.Enlarge(raAcross, More)));
+  end;
 end;
 
 { What dfm-label-overlap finds; the label can be repaired when the other control starts behind it. }
