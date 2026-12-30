@@ -383,7 +383,7 @@ begin
   Result:= Format('%s: not known whether other code needs this before the first use (%s)', [pEffect.Name, pEffect.Gap]);
 end;
 
-function PlanSection(const pStore: ISymbolStore; const pConn: TFDConnection; const pOwn: TOwnRoots; const pOpts: TLazyInitOptions;  // dl:ok too-many-exit-points@ab21, cyclomatic-complexity@1db5 -- measured 34 (max 30); one dispatch routine over node kinds, a split is a refactor outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+function PlanSection(const pStore: ISymbolStore; const pConn: TFDConnection; const pOwn: TOwnRoots; const pOpts: TLazyInitOptions;  // dl:ok too-many-exit-points@10ca, cyclomatic-complexity@2a92 -- measured 34 (max 30); one dispatch routine over node kinds, a split is a refactor outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
   const pPath, pUnit: string; const pHeavy: TArray<TLintFinding>): TSectionPlan;
 
   procedure Refuse(var pPlan: TSectionPlan; const pKind, pReason: string);

@@ -4717,14 +4717,11 @@ begin
       if SameText(R.Name, CAssertName) then OwnAsserts:= OwnAsserts + [R];
     for var Sym in Routines + Effects.CalledWithoutBody do
     begin
-      { 2.14: with what it changes through an object it holds, and in each known implementation of a virtual or interface method }
       var Stored: TSymbolFacts;
       if not Facts.TryGetValue(Sym.Id, Stored) then Stored:= Default(TSymbolFacts);
+      if Stored.Present and (Stored.EffectFree = 1) then Continue; { proved free }
       var SF: TSymbolFacts;
-      if not Effects.FactsForCall(Sym, Stored, SF) then Continue;
-      var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
-      { A PROVEN effect: '?' alone is a gap in the proof, not an effect. }
-      if (Sum.Flags * [efGlobal, efHeap, efSelfFields] = []) and (Length(Sum.Params) = 0) then Continue;
+      var IsJudged: Boolean:= False;
       for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin
         { Resolved CALL edges only: Mode is '' for a call_edges row and
@@ -4737,6 +4734,16 @@ begin
         if Seen.ContainsKey(Key) then Continue;
         Seen.Add(Key, True);
         if not OnlyInsideAssert(L, C.CallSiteLine, Sym.Name) then Continue;
+        if not IsJudged then
+        begin
+          { 2.14: with what it changes through an object it holds, and in each known implementation of a virtual or interface method.
+            Judged here: few routines are called in an Assert }
+          if not Effects.FactsForCall(Sym, Stored, SF) then Break;
+          var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
+          { A PROVEN effect: '?' alone is a gap in the proof, not an effect. }
+          if (Sum.Flags * [efGlobal, efHeap, efSelfFields] = []) and (Length(Sum.Params) = 0) then Break;
+          IsJudged:= True;
+        end;
         var CallFile: Int64;
         if (OwnAsserts <> nil) and (not FileIdOf.TryGetValue(C.FullPath, CallFile) or (InReach(AStore, CallFile, OwnAsserts) <> nil)) then Continue;
         var Fd: TLintFinding:= Default(TLintFinding);

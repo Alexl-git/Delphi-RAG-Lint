@@ -68,7 +68,7 @@ type
   /// <summary>Answers effect questions for one open index.</summary>
   /// <remarks>Each routine is worked out once and kept: use one instance for a whole run, only while the index is not written.
   /// Not thread-safe. The stores belong to the caller.</remarks>
-  TEffects = class
+  TEffects = class  // dl:ok high-response@1ecd -- REVIEWED 2026-12-30 EFFECTS314: the one place that asks index, library and source for an effect; its many callees are store reads
   strict private type
     TCall = record
       TargetId: Int64;
@@ -570,7 +570,7 @@ begin
     end;
 end;
 
-function TEffects.OfLibrarySymbol(const ASymbol: TSymbol): TRoutineEffect;
+function TEffects.OfLibrarySymbol(const ASymbol: TSymbol): TRoutineEffect;  // dl:ok too-many-exit-points@a2e1 -- REVIEWED 2026-12-30 EFFECTS314: one Exit per kind of name in the order they are tried; joined into one expression the order is lost
 begin
   if ASymbol.Kind in PLAIN_NAMES then Exit(NoChange);
   if ASymbol.Kind = skProperty then Exit(OfProperty(FLibrary, ASymbol));
@@ -602,7 +602,7 @@ begin
 end;
 
 { A name without a declaration in the project. }
-function TEffects.OfUnbound(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>): TRoutineEffect;
+function TEffects.OfUnbound(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>): TRoutineEffect;  // dl:ok too-many-exit-points@916a -- REVIEWED 2026-12-30 EFFECTS314: one Exit per kind of name in the order they are tried; joined into one expression the order is lost
 var
   LBuiltin: TEffectSummary;
 begin
@@ -629,7 +629,7 @@ begin
   Result:= NotKnown((if ARow.Receiver = '' then '' else ARow.Receiver + '.') + ARow.Name + ' is in no index of this run');
 end;
 
-function TEffects.OfRow(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>): TRoutineEffect;
+function TEffects.OfRow(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>): TRoutineEffect;  // dl:ok too-many-exit-points@3cb8 -- REVIEWED 2026-12-30 EFFECTS314: one Exit per kind of name in the order they are tried; joined into one expression the order is lost
 begin
   if ARow.IsAddress then Exit(NoChange);
   if ARow.EdgeTo > 0 then
@@ -768,7 +768,7 @@ begin
   Result.Witness:= 'it gets a new value here';
 end;
 
-function TEffects.OutsideOfRow(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>; const AOwn: TArray<string>): TRoutineEffect;
+function TEffects.OutsideOfRow(const ARow: TPlaceRow; const ARows: TArray<TPlaceRow>; const AOwn: TArray<string>): TRoutineEffect;  // dl:ok too-many-exit-points@5b31 -- REVIEWED 2026-12-30 EFFECTS314: one Exit per kind of name in the order they are tried; joined into one expression the order is lost
 begin
   if ARow.Kind = KIND_WRITE then Exit(OutsideOfWrite(ARow, AOwn));
   var LIsPlain: Boolean;
