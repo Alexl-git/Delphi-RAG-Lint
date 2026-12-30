@@ -52,6 +52,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `uMicServerDataService` compiles without hint H2443 (`Data.DB` was missing in its uses clause).
 ### RAD Studio
 - Names and texts with letters outside ASCII are read rightly from an unsaved editor.
+- **Field Repository > Generate / Update ORM Source and Generate DataService Units work for a project with server units and no client
+  units.** Cancel at the question for one folder ended the command without a word; now it goes on with the other and says so. Both also
+  pass the project index, so units that nothing needs leave the uses clauses.
 
 ### Forms and components
 - **New: `form-remove-container`** takes a panel or a group box off a form and leaves its controls where they stand on the screen. It is a preview until you give `--apply`, writes the form file and the unit or nothing, and `--undo` takes it back. Whatever could depend on the container is refused, with file and line. See [form-remove-container](docs/wiki/form-remove-container.md).

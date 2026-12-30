@@ -17,8 +17,8 @@ uses
 const
   /// <summary>Repository path of the exception list.</summary>
   DL_UNITS_ALLOW = 'tests\dltester\areas\v280testprojects\UNITS-ALLOW.tsv';
-  /// <summary>The git pathspecs whose tracked files the callers pass in.</summary>
-  DL_UNITS_SPECS: array[0..2] of string = ('*.pas', '*.dpr', '*.dpk');
+  /// <summary>The git pathspecs whose tracked files the callers pass in; a generated unit can end in .PAS.</summary>
+  DL_UNITS_SPECS: array[0..2] of string = (':(icase)*.pas', ':(icase)*.dpr', ':(icase)*.dpk');
 
 type
   /// <summary>One unit a program reaches and does not list.</summary>
@@ -211,7 +211,8 @@ begin
   FUses.Add(pRel, Result);
 end;
 
-{ The file a name means: beside the referring unit, beside the program, under src, else the first outside fixture data and demos. }
+{ The file a name means: beside the referring unit, beside the program (for a demo also in the folders below it), under src, else the first outside fixture
+  data and demos. }
 function TUnitGraph.Pick(const pName, pFromDir, pProgramDir: string): string;
 begin
   Result:= '';
@@ -223,6 +224,7 @@ begin
     var Rank: Integer:= RANK_OTHER;
     if DirOf(F) = pFromDir then Rank:= RANK_BESIDE_USER
     else if DirOf(F) = pProgramDir then Rank:= RANK_BESIDE_PROGRAM
+    else if pProgramDir.StartsWith('demos/', True) and F.StartsWith(pProgramDir, True) then Rank:= RANK_BESIDE_PROGRAM
     else if IsFixtureData(F) or F.StartsWith('demos/', True) then Rank:= RANK_FIXTURE
     else if F.StartsWith('src/', True) then Rank:= RANK_SOURCE;
     if Rank > Best then
