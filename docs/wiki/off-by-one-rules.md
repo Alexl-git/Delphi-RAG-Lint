@@ -43,12 +43,19 @@ itself. Silent when the count was lowered before: then the number is right.
 ## character-of-empty-string
 
 Reported are `S[1]` and `S[Length(S)]` of a local variable or parameter when the character is compared, assigned or classified. Silent when the routine
-looked at the text before in any way (`S <> ''`, `Length(S)`, `Pos(.., S)`), gave it a value that is never empty, or only uses the address, as in `Move(S[1], ..)`.
+looked at the text before in any way (`S <> ''`, `Length(S)`, `Pos(.., S)`), gave it a value that is never empty, or only uses the address, as in `Move(S[1], ..)`. Silent for a parameter when every caller is known and passes a text
+it tested or one that is never empty; see "Callers".
 
 ## unsigned-loop-wraps-at-zero
 
 For no entries the end of the loop is -1, and in an unsigned type of 32 bits or more that is the largest value. Silent when the routine compared the number before the
-loop, and for constants, sizes and static arrays.
+loop, and for constants, sizes and static arrays. Silent for a parameter when every caller is known and passes a number above 0 or one it compared.
+
+## Callers
+
+The two rules above ask the project index who calls the routine. The finding stays when one caller passes an untested value, when nobody calls the routine, and
+when a call can come from elsewhere: a virtual, published or exported routine, one used as a value, a public routine of a library or package. It also
+stays when the routine changes the parameter first. Without `--db` no caller is known, so `lint` on a loose file reports more.
 
 ## Found in real code
 

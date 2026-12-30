@@ -1502,6 +1502,7 @@ uses
   DLT.V312idelook.LooseCard in 'areas\v312idelook\DLT.V312idelook.LooseCard.pas',
   DLT.V312idelook.Scaling in 'areas\v312idelook\DLT.V312idelook.Scaling.pas',
   DLT.Area.V314small in 'areas\v314small\DLT.Area.V314small.pas',
+  DLT.V314small.Callers in 'areas\v314small\DLT.V314small.Callers.pas',
   DLT.V314small.FrozenEngine in 'areas\v314small\DLT.V314small.FrozenEngine.pas',
   DLT.V314small.MainBlock in 'areas\v314small\DLT.V314small.MainBlock.pas',
   DLT.V314small.WithFonts in 'areas\v314small\DLT.V314small.WithFonts.pas',

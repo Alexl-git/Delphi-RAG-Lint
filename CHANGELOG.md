@@ -11,6 +11,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Rules
 - `font-too-small-to-read`, `font-not-on-this-pc` and the font report: inside `with FActiveFont do`, `FFont.Size := 7` belongs to the object itself, and `with Label1 do with Font do Size := 7` to Label1.
+- `character-of-empty-string` and `unsigned-loop-wraps-at-zero` (both off by default) say nothing about a parameter when every caller is known and passes a value it has tested, or a constant one.
 
 ## v2.13.0 -- unreleased
 ### Read this first

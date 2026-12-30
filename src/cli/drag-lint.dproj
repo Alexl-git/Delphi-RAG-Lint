@@ -712,6 +712,7 @@
         <DCCReference Include="..\lint\v312\DRagLint.V312.CallTarget.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.TypeFit.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.GapText.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.Callers.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.IndexChecks.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.CharBuffers.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.ShiftMove.pas"/>

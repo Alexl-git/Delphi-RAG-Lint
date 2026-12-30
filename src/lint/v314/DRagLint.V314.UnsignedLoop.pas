@@ -19,7 +19,8 @@ const
 /// <summary>Reports for loops with an unsigned 32-bit or 64-bit counter that end at `X - 1` when nothing says that X is above 0.</summary>
 /// <param name="AUnit">The unit being linted.</param>
 /// <param name="AOut">Receives the findings, one per loop.</param>
-/// <remarks>Silent for a constant X, for the length of a static array and when the routine compares X before the loop.</remarks>
+/// <remarks>Silent for a constant X, for the length of a static array and when the routine compares X before the loop, or when X is a
+/// parameter and every caller is known and passes a value above 0 or one that it compared.</remarks>
 procedure ScanUnsignedLoops(const AUnit: TV210Unit; const AOut: TList<TLintFinding>);
 
 implementation
@@ -32,6 +33,7 @@ uses
   , TreeSitter
   , DRagLint.V210.NumFacts
   , DRagLint.V311.CallFacts
+  , DRagLint.V314.Callers
   , DRagLint.V314.GapText
   ;
 
@@ -42,6 +44,8 @@ const
   F_LENGTH = 'length';
   COMPARED = '\s*\)*\s*(?:-\s*1\s*)?(?:<>|<=|>=|=|<|>)';
   FILLED = '\s*:=\s*(?:max\s*\(|[1-9])|\s*:=[^;]*\+\s*[1-9]\d*\s*;';
+  { what a caller must ask: a comparison with another variable says nothing about 0 }
+  TESTED = '\s*(?:<>|<=|>=|=|<|>)\s*[01]\b';
   MSG = 'For %s = 0 this loop ends at -1, and for the unsigned counter %s that is the largest value of its type: the loop runs on and on instead ' +
     'of not at all. Declare %1:s as Integer, or test %0:s > 0 first';
 
@@ -77,6 +81,16 @@ begin
     GapNamed(LBefore, '\binc\s*\(\s*', LName, '');
 end;
 
+{ True when an argument is a number above 0, or a value the caller has compared with 0 or 1. }
+function IsCountedArgument(const AText: TGapText; const AArgument: TTSNode): Boolean;
+begin
+  var LShown: string:= AText.Source.Low(AArgument);
+  if TRegEx.IsMatch(LShown, '^[1-9]\d*$') or AText.Source.Low(AArgument).Contains('sizeof') then Exit(True);
+  if AText.Source.Name(AArgument) = '' then Exit(False);
+  var LBefore: string:= AText.Before(AArgument);
+  Result:= GapNamed(LBefore, '', LShown, TESTED) or GapNamed(LBefore, '', LShown, FILLED);
+end;
+
 procedure ScanUnsignedLoops(const AUnit: TV210Unit; const AOut: TList<TLintFinding>);
 begin
   var LText: TGapText:= TGapText.Create(AUnit);
@@ -92,6 +106,7 @@ begin
       if (LShape.Bits = 0) or LShape.Signed or ((LShape.Bits > 0) and (LShape.Bits < WORD_BITS)) then Continue;
       var LCounted: TTSNode:= CountedOf(AUnit, LLoop.ChildByField('end'));
       if LCounted.IsNull or IsFixed(LText, LCounted) or IsLookedAt(LText, LLoop, LCounted) then Continue;
+      if (AUnit.Name(LCounted) <> '') and GapCallersAllPass(AUnit, LLoop, AUnit.Name(LCounted), IsCountedArgument) then Continue;
       AOut.Add(AUnit.Finding(RULE_UNSIGNED_LOOP, V210_WARNING, Format(MSG, [AUnit.Text(LCounted), AUnit.Text(LCounter)]), LStart));
     end;
   finally

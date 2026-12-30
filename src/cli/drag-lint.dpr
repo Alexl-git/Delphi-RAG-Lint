@@ -381,6 +381,7 @@ uses
   DRagLint.V312.CallTarget in '..\lint\v312\DRagLint.V312.CallTarget.pas',
   DRagLint.V312.TypeFit in '..\lint\v312\DRagLint.V312.TypeFit.pas',
   DRagLint.V314.GapText in '..\lint\v314\DRagLint.V314.GapText.pas',
+  DRagLint.V314.Callers in '..\lint\v314\DRagLint.V314.Callers.pas',
   DRagLint.V314.IndexChecks in '..\lint\v314\DRagLint.V314.IndexChecks.pas',
   DRagLint.V314.CharBuffers in '..\lint\v314\DRagLint.V314.CharBuffers.pas',
   DRagLint.V314.ShiftMove in '..\lint\v314\DRagLint.V314.ShiftMove.pas',
