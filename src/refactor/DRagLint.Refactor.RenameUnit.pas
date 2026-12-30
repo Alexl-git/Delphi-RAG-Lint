@@ -419,7 +419,7 @@ begin
   Path:= pPath;
   if TryReadSourceBytes(pPath, Bytes) then
   begin
-    if TTextFileFormat.Decode(Bytes, Text).Loses then
+    if TTextFileFormat.Decode(Bytes, Text, pPath).Loses then
       Problem:= 'its text does not give its bytes back (a stray character in a UTF-8 file)';
   end
   else
@@ -1319,7 +1319,7 @@ begin
     var Path:= Places[I].FilePath;
     var Text: string;
     var Bytes:= TSourceFile.ReadAllBytes(Path);
-    var Format_:= TTextFileFormat.Decode(Bytes, Text);
+    var Format_:= TTextFileFormat.Decode(Bytes, Text, Path);
     var Last:= I;
     while (Last < High(Places)) and SameText(Places[Last + 1].FilePath, Path) do Inc(Last);
     for var K:= Last downto I do

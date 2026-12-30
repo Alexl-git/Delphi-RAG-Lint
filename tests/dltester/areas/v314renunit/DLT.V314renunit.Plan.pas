@@ -92,6 +92,12 @@ type
     [TestCase('the platform of the project', 'WIN32,')]
     [TestCase('the other one', 'WIN64,inactive-branch Buyer.pas:17')]
     procedure PlatformOfTheProject(const pSymbol, pRefusals: string);
+    /// <summary>A file that the project declares in another code page than this PC is left alone, and the plan says so.</summary>
+    /// <param name="pPage">The declared page.</param>
+    /// <param name="pRefusals">The expected refusals.</param>
+    [TestCase('another page', '1251,unreadable Buyer.pas:0')]
+    [TestCase('the page of this PC', '1252,')]
+    procedure DeclaredCodePage(const pPage, pRefusals: string);
     /// <summary>The path of another unit whose name begins like this one is no text that stays behind.</summary>
     [Test] procedure PathOfAnotherUnit_IsNoNote;
     /// <summary>The dialog of the plugin: its command line, the new path, and how it shows a file that moves and the notes.</summary>
@@ -325,6 +331,18 @@ begin
   FLab.Change('App.dproj', '''''">Win64<', '''''">Win32<');
   FLab.Change('Buyer.pas', '  Data:= nil;', '{$IFDEF ' + pSymbol + '}^  Orders.Total(3);^{$ENDIF}^  Data:= nil;');
   FLab.Platform:= '';
+  var Plan:= FLab.Plan(NEW_UNIT);
+  try
+    Assert.AreEqual(pRefusals, FLab.Refusals(Plan).Trim);
+  finally
+    Plan.Free;
+  end;
+end;
+
+procedure TDLV314RenameUnitPlanTest.DeclaredCodePage(const pPage, pRefusals: string);
+begin
+  FLab.Change('App.dproj', '<DCC_Define>', '<DCC_CodePage>' + pPage + '</DCC_CodePage><DCC_Define>');
+  FLab.Change('Buyer.pas', 'Shop.Orders.Total in a comment', #$00E4#$00F6);
   var Plan:= FLab.Plan(NEW_UNIT);
   try
     Assert.AreEqual(pRefusals, FLab.Refusals(Plan).Trim);
