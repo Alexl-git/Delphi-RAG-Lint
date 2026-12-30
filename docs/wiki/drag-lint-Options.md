@@ -15,7 +15,7 @@ The equivalent standalone command, with the same catalog:
 drag-lint rules [--json] [--category <name>] [--rules-dir <dir>]
 ```
 As loaded by this dialog, the catalog has 883 rules, 168 of them fixable,
-449 on by default, across 23 categories.
+430 on by default, across 23 categories.
 
 ## Reaching it in the IDE
 drag-lint > drag-lint Options...

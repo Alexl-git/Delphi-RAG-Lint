@@ -1,6 +1,7 @@
 {
   "id": "compiler-magic-comments",
   "severity": "info",
+  "enabled": false,
   "message": "TODO/FIXME/HACK comment, or raise ENotImplemented -- unfinished work, track in issue tracker",
   "warn_capture": "warn"
 }

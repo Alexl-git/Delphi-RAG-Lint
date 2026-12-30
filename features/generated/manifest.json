@@ -8694,10 +8694,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.67.0-alpha",
-      "summary": "Four declaration-section hints (empty sections and legacy initialization ON by default, consecutive sections and uses order OFF) with compile-gated lint --fix",
-      "intro": "Four structure / modernize hints (1.67) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only. Two report by default; consecutive-declaration-section is OFF since 2.12 (profile style), uses-not-alphabetical stays OFF. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root), silent when the index shows the order matters, and only in units that already keep at least threshold % (default 80) of their uses sorted.",
+      "summary": "Four declaration-section hints (legacy initialization ON by default; empty sections, consecutive sections and uses order OFF) with compile-gated lint --fix",
+      "intro": "Four structure / modernize hints (1.67) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only. Only legacy-initialization-section reports by default. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root), silent when the index shows the order matters, and only in units that already keep at least threshold % (default 80) of their uses sorted.",
       "help": {
-        "what": "Four declaration-section hints in `drag-lint lint`, each with a compile-gated `--fix`: `consecutive-declaration-section`, `empty-declaration-section`, `legacy-initialization-section` (the old `begin .. end.` initialization) and `uses-not-alphabetical`. The empty section and the old initialization report by default; the consecutive section is off since 2.12 (`--profile style` or `--enable`), and the uses sort is opt-in and manual-only because it can change initialization order. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root).",
+        "what": "Four declaration-section hints in `drag-lint lint`, each with a compile-gated `--fix`: `consecutive-declaration-section`, `empty-declaration-section`, `legacy-initialization-section` (the old `begin .. end.` initialization) and `uses-not-alphabetical`. The old initialization reports by default; the empty section is off since 2.13 (`--enable`) and the consecutive section since 2.12 (`--profile style` or `--enable`), and the uses sort is opt-in and manual-only because it can change initialization order. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root).",
         "when": "Use them when you tidy old units: two `var` sections in a row, an empty `private` section, an initialization written as a bare `begin` at the end.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule consecutive-declaration-section\nsrc\\core\\DRagLint.Core.Indexer.pas:<line>:5  [hint] consecutive-declaration-section: A second \"strict private\" section right after another one: merge them (delete this \"strict private\")\ndrag-lint lint Legacy.pas --db _D-RAG\\App.sqlite --fix --fix-rule consecutive-declaration-section --apply --project App.dproj\n```\n\nThe rule is off by default since 2.12; naming it with --rule runs it (4 hints on DL's own source). The second line merges the sections and keeps the edit only if the project builds (not run here).",
         "flags": "--rule picks rules; --enable switches on `consecutive-declaration-section` or `uses-not-alphabetical`; --fix --fix-rule names the fixer; --apply writes; --project names the project for the compile gate; --db names the index."
@@ -14286,7 +14286,7 @@
       "summary": "Reports tab order, accelerator and shortcut clashes in form files, Action plus OnClick, and (OFF) default names, hidden hints, data components on a form",
       "intro": "Read this to see what each form file check compares, which controls and containers it leaves alone, and how often it fired on real projects.",
       "help": {
-        "what": "`drag-lint lint` rules for form files: `dfm-duplicate-tab-order`, `dfm-conflicting-accelerator`, `dfm-conflicting-shortcut` and `dfm-action-and-onclick` (on by default), and the opt-in `dfm-tab-order-not-visual` (since 2.8: the Tab key goes back up a column or to the left in a row), `dfm-default-component-name`, `dfm-hint-inactive` and `db-component-on-form`. Each compares siblings in the .dfm and leaves alone the controls where the clash is harmless.",
+        "what": "`drag-lint lint` rules for form files: `dfm-duplicate-tab-order`, `dfm-conflicting-accelerator`, `dfm-conflicting-shortcut`, `dfm-action-and-onclick` and `dfm-tab-order-not-visual` (the Tab key goes back up a column or to the left in a row; on by default since 2.13), and the opt-in `dfm-default-component-name`, `dfm-hint-inactive` and `db-component-on-form`. Each compares siblings in the .dfm and leaves alone the controls where the clash is harmless.",
         "when": "Use them on a form that behaves oddly with the keyboard: two controls with the same TabOrder, two Alt-letter accelerators, a shortcut shared by two actions, or an action that also has its own OnClick.",
         "example": "```text\ndrag-lint lint CustomerForm.pas --rule dfm-conflicting-shortcut\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dfm-duplicate-tab-order\n```\n\nThe first reports two actions of one list, or two menu items, with the same shortcut and names both.",
         "flags": "--rule picks rules (naming an opt-in rule runs it); --disable mutes one; --db for lint-all; --json for tools."
@@ -19406,7 +19406,7 @@
       "summary": "Reports and / or without brackets, a repeated call, inline without effect, a message left off, var for out, hidden and unshared names",
       "intro": "Read this to see what the seven rules report, what each of them leaves alone, and what interface-name-used-only-here needs to know about your other programs.",
       "help": {
-        "what": "Seven lint rules, no automatic fix, OFF by default except var-param-could-be-out. mixed-and-or-without-brackets, same-call-twice-in-a-row, inline-body-after-call and warning-message-off-not-restored read one unit. var-param-could-be-out and local-hides-unit-level-name also need the index. interface-name-used-only-here runs in lint-all, for a program only.",
+        "what": "Seven lint rules, no automatic fix, OFF by default. mixed-and-or-without-brackets, same-call-twice-in-a-row, inline-body-after-call and warning-message-off-not-restored read one unit. var-param-could-be-out and local-hides-unit-level-name also need the index. interface-name-used-only-here runs in lint-all, for a program only.",
         "when": "Use them in a review, or once over a project you take over. Start with mixed-and-or-without-brackets: it reports conditions that do not mean what they seem to say.",
         "example": "drag-lint lint-all --db App.sqlite --enable mixed-and-or-without-brackets,same-call-twice-in-a-row",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. --json prints the findings as JSON."
@@ -33268,13 +33268,13 @@
           "type": "ide-context",
           "host": "Structure form",
           "caption": "Fix this cycle (dry run)...",
-          "steps": ["In the drag-lint Structure window, Diagnostics tree, right-click a circular-uses finding", "Fix this cycle (dry run)..."]
+          "steps": ["In the drag-lint Structure window, right-click the Diagnostics row (or a circular-uses finding below it)", "Fix this cycle (dry run)..."]
         },
         {
           "type": "ide-context",
           "host": "Structure form",
           "caption": "Apply cycle fix...",
-          "steps": ["In the drag-lint Structure window, Diagnostics tree, right-click a circular-uses finding", "Apply cycle fix... (runs the dry run, asks you to confirm, then --apply)"]
+          "steps": ["In the drag-lint Structure window, right-click the Diagnostics row (or a circular-uses finding below it)", "Apply cycle fix... (runs the dry run, asks you to confirm, then --apply)"]
         },
         {
           "type": "script",

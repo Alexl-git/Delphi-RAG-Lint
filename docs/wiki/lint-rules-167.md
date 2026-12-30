@@ -14,7 +14,7 @@ drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (a
 | rule | category | severity | default | what it reports |
 |---|---|---|---|---|
 | `ctor-dtor-name` | naming | info | ON | a constructor not called Create* or a destructor not called Destroy |
-| `dpr-declares-routine` | structure | hint | ON | a routine declared in the program file (.dpr): move it to a unit; silent for a console program (`{$APPTYPE CONSOLE}`; 2.7 only when its name said Test, 2.11 all of them) |
+| `dpr-declares-routine` | structure | hint | OFF | a routine declared in the program file (.dpr): move it to a unit; silent for a console program (`{$APPTYPE CONSOLE}`; 2.7 only when its name said Test, 2.11 all of them) |
 | `grouped-declaration` | structure | hint | OFF | several names in one var / field declaration (`A, B: T`); routine parameter groups are not reported (2.3) |
 | `legacy-object-type` | modernize | hint | OFF | the legacy Turbo Pascal `object` type: use a class or a record |
 | `type-alias-not-distinct` | structure | hint | OFF | `type X = Y` where Y is an integer or string type under another name (two id types the compiler mixes); write `= type Y` for a distinct type. A class, record or enum alias is silent |

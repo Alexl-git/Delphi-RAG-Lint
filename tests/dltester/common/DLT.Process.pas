@@ -389,6 +389,8 @@ begin
     if not MatchText(Id, Off.Split([','])) then Ids:= Ids + ',' + Id;
   for var Id: string in RULES_OFF_SINCE_212 do
     if not MatchText(Id, Off.Split([','])) then Ids:= Ids + ',' + Id;
+  for var Id: string in RULES_OFF_SINCE_213 do
+    if not MatchText(Id, Off.Split([','])) then Ids:= Ids + ',' + Id;
   if Ids = '' then Exit;
   if EnableAt > 0 then Result[EnableAt]:= Result[EnableAt] + Ids
   else Result:= Result + ['--enable', Ids.Substring(1)];

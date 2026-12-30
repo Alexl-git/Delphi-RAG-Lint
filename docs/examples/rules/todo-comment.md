@@ -1,6 +1,5 @@
 ---
 rule: todo-comment
-also: compiler-magic-comments
 ---
 
 # todo-comment

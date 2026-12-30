@@ -119,13 +119,13 @@
       "type": "ide-context",
       "host": "Structure form",
       "caption": "Fix this cycle (dry run)...",
-      "steps": ["In the drag-lint Structure window, Diagnostics tree, right-click a circular-uses finding", "Fix this cycle (dry run)..."]
+      "steps": ["In the drag-lint Structure window, right-click the Diagnostics row (or a circular-uses finding below it)", "Fix this cycle (dry run)..."]
     },
     {
       "type": "ide-context",
       "host": "Structure form",
       "caption": "Apply cycle fix...",
-      "steps": ["In the drag-lint Structure window, Diagnostics tree, right-click a circular-uses finding", "Apply cycle fix... (runs the dry run, asks you to confirm, then --apply)"]
+      "steps": ["In the drag-lint Structure window, right-click the Diagnostics row (or a circular-uses finding below it)", "Apply cycle fix... (runs the dry run, asks you to confirm, then --apply)"]
     },
     {
       "type": "script",
