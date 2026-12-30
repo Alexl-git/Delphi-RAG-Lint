@@ -332,6 +332,8 @@ function GridWriteTableOf(const pForm: TGridCopyForm; const pView: string; out p
 /// (internal calculated, 1.65), 5 (aggregate, 1.65) or 10 (unbound entry: UNBOUND_KIND, GRID_DISPLAYTEXT_BODY, GRID_DRAWCELL_BODY); Caption = DISPLAY_LABEL, Width =
 /// DISPLAY_WIDTH. Order: the rows the repository holds a DL_GRID_COLUMNS row of this view for, by COLUMN_INDEX, each
 /// with that row's COLUMN_NAME, its CAPTION and WIDTH when stated and its editor; then the other rows in rowid order.
+/// 2.15: DISPLAY_WIDTH counts as Width (pixels) for an unbound entry only; for a field it is a number of characters, so a
+/// column without a stored WIDTH states none.
 /// Empty when the table has no such row.</returns>
 /// <exception cref="EFrGridModelError">The repository is below schema 6, or an UNBOUND_KIND cell is unknown.</exception>
 /// <exception cref="EFrKindError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.Kinds.FrKindFromCode: unknown FIELD_KIND code %d</exception>
@@ -2248,7 +2250,9 @@ begin
       if VRow.Kind = frkGraphical then
         VRow.UnboundKind := FrUnboundKindFromName(VFields[COL_UNBOUND].AsString);
       VRow.Caption := VFields[COL_LABEL].AsString;
-      VRow.Width := VFields[COL_WIDTH].AsInteger;
+      { 2.15: DISPLAY_WIDTH of a field is TField.DisplayWidth, a number of characters, and no column width; an unbound entry
+        has none and holds the pixels of the column it was read from }
+      VRow.Width := if VRow.Kind = frkGraphical then VFields[COL_WIDTH].AsInteger else 0;
       VRow.CaptionSource := if VRow.Caption <> '' then SRC_DISPLAY_LABEL else '';
       VRow.WidthSource := if VRow.Width > 0 then SRC_DISPLAY_WIDTH else '';
       VRow.DisplayTextBody := VFields[COL_TEXT].AsString;
