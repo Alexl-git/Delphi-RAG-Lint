@@ -389,6 +389,13 @@ TDLT5cs4ReportGlueTests.UnitNameOfMemberQName
 	.C52
 	.C53
 	.C54
+	.C55
+	.C56
+	.C57
+	.C58
+	.C59
+	.C60
+	.C61
 @TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck
 	.C01
 	.C02
