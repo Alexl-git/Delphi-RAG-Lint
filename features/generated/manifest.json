@@ -41967,6 +41967,53 @@
       }
     },
     {
+      "id": "repo-compare-db",
+      "title": "Compare the structure of two Firebird databases",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.14.0",
+      "summary": "repo compare-db: tables, columns, types, keys, indexes, procedures and triggers of two databases; text or JSON, read only; exit code 0 same, 1 differences",
+      "intro": "Read this when two databases should have the same structure, for example yours and the one of a customer, or the one before and the one after an update script. One command reads both and lists what differs. It writes nothing and makes no script.",
+      "help": {
+        "what": "`drag-lint repo compare-db` reads the structure of two Firebird databases and lists the differences: tables, columns with their types, domains, keys, indexes, sequences, views, procedures, functions, packages, triggers and exceptions. It only reads, needs no field repository and makes no script.",
+        "when": "Use it after an update script to see whether the database is now like the one it should be like, or when a program works with one database and not with the other.",
+        "example": "```text\ndrag-lint repo compare-db --connection \"Database=C:\\data\\dev.fdb;User_Name=...;Password=...\" --other-connection \"Database=C:\\data\\customer.fdb;User_Name=...;Password=...\"\ntables: clean, 14 tables compared\ncolumns: 1 difference(s), 131 columns compared\n  DIFF changed ORDERS.QTY: type: first INTEGER, second BIGINT\n...\nresult: DIFFERENCES\n```",
+        "flags": "--connection is the first database, --other-connection the second; --skip leaves kinds out, for example \"sequences,exceptions\"; --json prints one object."
+      },
+      "wikiPage": "repo-compare-db",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "compare-db",
+          "example": "drag-lint repo compare-db --connection \"<first database>\" --other-connection \"<second database>\" --json",
+          "usage": "drag-lint repo compare-db --connection \"<first Firebird database>\" --other-connection \"<second Firebird database>\" [--skip <kind>[,...]] [--json]",
+          "helpOrder": 116,
+          "help": ["  drag-lint repo compare-db     --connection \"<first Firebird database>\" --other-connection \"<second Firebird database>\" [--skip <kind>[,...]] [--json]   (2.14: the structure of two databases side by side, read-only, no repository needed and no script made: tables, columns with their types, domains, keys, indexes, sequences, views, procedures, functions, packages, triggers, exceptions; a key without a name of its own is compared by its content; of a source text the first line that differs is shown; --skip leaves kinds out. Exit 0 the same, 1 differences, 2 could not compare: a database does not answer, both connections name the same one, neither has a table, or a routine has no source text in the database. --json is one object repo-compare-db/1 for every outcome)"]
+        }
+      ],
+      "audience": "both",
+      "related": ["repo-alter-table", "repo-check-all"],
+      "questions": [
+        {
+          "ask": "What is different between the database of my customer and mine?",
+          "command": "drag-lint repo compare-db --connection \"<my database>\" --other-connection \"<the other one>\""
+        },
+        {
+          "ask": "Did the update script make the structure it should make?",
+          "command": "drag-lint repo compare-db --connection \"<updated database>\" --other-connection \"<model database>\" --json"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-30",
+        "by": "ENGINE",
+        "build": "2.14.0",
+        "surfaceHash": "66fe7a29551f23ba3ba0ed3abea29eb99cabe55c74efb71b8fe0d8e10dcf116c"
+      }
+    },
+    {
       "id": "contrast-selftest",
       "title": "contrast-selftest",
       "group": "maintenance",
@@ -47007,6 +47054,53 @@
       }
     },
     {
+      "id": "repo-check-all",
+      "title": "One check for a build server: do repository, database, forms and units agree",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.14.0",
+      "summary": "repo check-all: one read-only check of repository, database, forms and generated units; exit code 0 clean, 1 differences, 2 could not check; JSON",
+      "intro": "Read this when a build should stop because the field repository, the Firebird database, the forms and the generated units no longer say the same. One command checks all four, writes nothing, and never calls something clean that it could not check.",
+      "help": {
+        "what": "`drag-lint repo check-all` compares the field repository with the live Firebird database, with the forms and with the generated units, and checks the repository itself. It only reads. The answer is one exit code: 0 clean, 1 differences, 2 could not check.",
+        "when": "Use it in the script of a build server, or before a release, to find a column, a caption or a generated unit that somebody changed in one place only.",
+        "example": "```text\ndrag-lint repo check-all --repo orders.dlrepo --connection \"Database=...;User_Name=...;Password=...\" --dfm uOrders.dfm --code-dir orm\nrepository: clean, 9 fields compared\ndatabase: clean, 7 columns compared\nforms: clean, 16 values compared\nunits: clean, 2 units compared\nresult: clean\n```",
+        "flags": "--repo or --project names the field repository; --connection the database; --dfm or --project-dfms with --db the forms; --code-dir, --server-dir and --client-dir the ORM units; --unit-file the registry unit; --skip leaves parts out (repository, database, forms, units), else a part without its input is exit code 2; --json prints one object."
+      },
+      "wikiPage": "repo-check-all",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "check-all",
+          "example": "drag-lint repo check-all --repo <file> --connection \"<database>\" --project-dfms --db <index> --code-dir <dir> --json",
+          "usage": "drag-lint repo check-all (--repo <file> | --project <project file>) [--connection \"<Firebird connection string>\"] [--dfm <file.dfm>[;...] | --project-dfms --db <project index>] [--code-dir <dir>] [--server-dir <dir>] [--client-dir <dir>] [--unit-file <registry unit>] [--skip <part>[,...]] [--json] (2.14: the one check of a build server, read-only: do the repository, the database, the forms and the generated units agree? repository = repo check; database = the schema facts against the live database, read in a read-only transaction; forms = the values of repo reconcile that do not agree (fill, drift, tie, conflict, schemaDrift); units = the generated regions of the ORM and data-service units and, with --unit-file, the registry unit of repo gen-const. Exit 0 clean, 1 differences, 2 could not check; 2 wins, a part that compared nothing is 2, and a part without its input is 2 until --skip names it: repository, database, forms, units (quote the list in PowerShell). --json is one object repo-check-all/1 for every outcome)",
+          "helpOrder": 116,
+          "help": ["  drag-lint repo check-all      (--repo <file> | --project <project file>) [--connection \"<Firebird connection string>\"] [--dfm <file.dfm>[;...] | --project-dfms --db <project index>] [--code-dir <dir>] [--server-dir <dir>] [--client-dir <dir>] [--unit-file <registry unit>] [--skip <part>[,...]] [--json]   (2.14: the one check of a build server, read-only: do the repository, the database, the forms and the generated units agree? repository = repo check; database = the schema facts against the live database, read in a read-only transaction; forms = the values of repo reconcile that do not agree (fill, drift, tie, conflict, schemaDrift); units = the generated regions of the ORM and data-service units and, with --unit-file, the registry unit of repo gen-const. Exit 0 clean, 1 differences, 2 could not check; 2 wins, a part that compared nothing is 2, and a part without its input is 2 until --skip names it: repository, database, forms, units (quote the list in PowerShell). --json is one object repo-check-all/1 for every outcome)"]
+        }
+      ],
+      "audience": "both",
+      "related": ["repo-alter-table", "tt-recon-reconcile"],
+      "questions": [
+        {
+          "ask": "Do my database, my forms and my generated units still agree with the field repository?",
+          "command": "drag-lint repo check-all --repo <file> --connection \"<database>\" --dfm <file.dfm> --code-dir <dir>"
+        },
+        {
+          "ask": "How do I stop a build when somebody changed a column only in the database?",
+          "command": "drag-lint repo check-all --repo <file> --connection \"<database>\" --skip \"forms,units\""
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-30",
+        "by": "ENGINE",
+        "build": "2.14.0",
+        "surfaceHash": "2923b5e4225d3834e9544286a34d5656b65145f37b98d9e90aef047b73e76883"
+      }
+    },
+    {
       "id": "open-plugin-log",
       "title": "Open Plugin Log",
       "group": "maintenance",
@@ -47056,7 +47150,7 @@
         "what": "`drag-lint repo alter-table --table <T> --direction repo-to-db --connection \"<Firebird connection string>\"` makes one Firebird table match the field repository. It prints the exact DDL, blocks what Firebird would refuse or accept and lose data on, and writes only with `--apply`, after its own pre-checks on the same connection and a verified backup of the database. An opt-in safe path (`--safe-path`: add, copy, compare, swap) does the changes Firebird refuses.",
         "when": "Use it when a column changed in the field repository and the table must follow, and you want a reviewable plan first.",
         "example": "```text\ndrag-lint repo alter-table --table ORDERS --direction repo-to-db --connection \"localhost:D:\\Data\\App.fdb\" --repo plan.dlrepo --dry-run\nrepo alter-table: the repository holds no schema facts (run repo migrate / repo refresh-schema first)\n```\n\nwith a repository that holds schema facts it prints the change set with the DDL and the blocked items (not run here: it needs a Firebird database); repeat with `--apply` to run it after the backup.",
-        "flags": "`--repo <file>` or `--project <project file>`; `--connection` the database; `--safe-path` for changes Firebird refuses; `--rename <OLD=NEW[,...]>` and `--order <A,B,...>` shape the change; `--select <id file>` approves blocked items; `--apply` or `--dry-run`; `--backup-dir`, `--backup-name`, `--verify full|quick` control the backup; `--hook <name>` runs a named hook; `--json`."
+        "flags": "`--repo <file>` or `--project <project file>`; `--connection` the database; `--safe-path` for changes Firebird refuses; `--rename <OLD=NEW[,...]>` and `--order <A,B,...>` shape the change; `--select <id file>` approves blocked items; `--apply` or `--dry-run`; `--backup-dir`, `--backup-name`, `--verify full|quick` control the backup; `--max-rows <N>` how many rows that break a NOT NULL or a CHECK are listed; `--hook <name>` runs a named hook; `--json`."
       },
       "wikiPage": "repo-alter-table",
       "surfaces": [
@@ -47064,7 +47158,7 @@
           "type": "cli",
           "verb": "repo",
           "sub": "alter-table",
-          "usage": "drag-lint repo alter-table --table <T> --direction repo-to-db --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--verify <full|quick>] [--json]",
+          "usage": "drag-lint repo alter-table --table <T> --direction repo-to-db --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--max-rows <N>] [--verify <full|quick>] [--json]",
           "flags": [
             {
               "name": "--table",
@@ -47146,6 +47240,11 @@
               "summary": "name of the backup set; default: a time stamp."
             },
             {
+              "name": "--max-rows",
+              "arg": "<N>",
+              "summary": "rows listed per rule that rows of the live table break (default 10; 0 = only their number and the SELECT)."
+            },
+            {
               "name": "--verify",
               "arg": "<full|quick>",
               "summary": "how a backup is verified: full (restore and compare) or quick (checksum only)."
@@ -47156,11 +47255,15 @@
             }
           ],
           "helpOrder": 119,
-          "help": ["  drag-lint repo alter-table    --table <T> --direction repo-to-db --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--verify <full|quick>] [--json]   (make ONE Firebird table match the repository; prints the change set with the exact DDL and writes NOTHING without --apply; a change Firebird refuses, or accepts and loses data on, is BLOCKED; drops, DROP NOT NULL, safe-path changes and the widening of a column other objects use are unchecked: name their ids, after the plan line of the dry run, in --select; all in that file never takes a drop; with --hook micronite a successful --apply is followed by a DRY RUN of repo update-orm for the table (it uses --code-dir / --server-dir / --client-dir) that lists the ORM units that would change, a failure of it only warns; --apply first makes a backup (a server on another machine needs --verify quick), restored and compared unless --verify quick, see repo backup --connection; --safe-path offers add-copy-compare-swap for refused type changes; --hook micronite = its own rules; exit 0 ok, 1 bad arguments or a refused or failed apply) A dataset home (@<Form>.<Dataset>, 1.67) is refused.", "  drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map \"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\" [--select <ids|all|file>] --output <folder>   (1.65, E3: plans CHAR(1) / SMALLINT enumeration columns -> D_BYTETAG as alter.sql (guards, ADD + UPDATE CASE + copy check), rollback.sql and report.txt; byte = the repo enum-gen ordinal, a default map only when enum-gen's kind matches the column type; drop-old-column and lossy maps are BLOCKED unless their id is selected; NEVER runs DDL (--apply / --connection refused); exit 0 = scripts written, 1 BLOCKED present, 2 refused)"]
+          "help": ["  drag-lint repo alter-table    --table <T> --direction repo-to-db --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--max-rows <N>] [--verify <full|quick>] [--json]   (make ONE Firebird table match the repository; prints the change set with the exact DDL and writes NOTHING without --apply; a change Firebird refuses, or accepts and loses data on, is BLOCKED; drops, DROP NOT NULL, safe-path changes and the widening of a column other objects use are unchecked: name their ids, after the plan line of the dry run, in --select; all in that file never takes a drop; with --hook micronite a successful --apply is followed by a DRY RUN of repo update-orm for the table (it uses --code-dir / --server-dir / --client-dir) that lists the ORM units that would change, a failure of it only warns; --apply first makes a backup (a server on another machine needs --verify quick), restored and compared unless --verify quick, see repo backup --connection; 2.14: the run lists the rows that break a NOT NULL or a CHECK the database does not have yet, with key and value, the first 10 of each rule (--max-rows <N>, 0 = only the number), and the SELECT for all of them; --safe-path offers add-copy-compare-swap for refused type changes; --hook micronite = its own rules; exit 0 ok, 1 bad arguments or a refused or failed apply) A dataset home (@<Form>.<Dataset>, 1.67) is refused.", "  drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map \"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\" [--select <ids|all|file>] --output <folder>   (1.65, E3: plans CHAR(1) / SMALLINT enumeration columns -> D_BYTETAG as alter.sql (guards, ADD + UPDATE CASE + copy check), rollback.sql and report.txt; byte = the repo enum-gen ordinal, a default map only when enum-gen's kind matches the column type; drop-old-column and lossy maps are BLOCKED unless their id is selected; NEVER runs DDL (--apply / --connection refused); exit 0 = scripts written, 1 BLOCKED present, 2 refused)"]
         }
       ],
       "audience": "both",
       "questions": [
+        {
+          "ask": "Which rows break a NOT NULL or a CHECK before I add it?",
+          "command": "drag-lint repo alter-table --table <T> --direction repo-to-db --connection \"...\" --repo <file> --max-rows 20"
+        },
         {
           "ask": "What would change in the database if I applied my repository edits to one table?",
           "command": "drag-lint repo alter-table --table <T> --direction repo-to-db --connection \"Database=host:db;User=..;Password=..\" --repo <file> --json"
@@ -47180,10 +47283,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "34ddbf5f53cceb6df89a6acfc515be9f623783a4b0a42d34f4ca8648629d33a9"
+        "build": "2.14.0",
+        "surfaceHash": "688800663325119504e44d87e5cfe2156e02af4087d169b9e7f76d78bbc97834"
       }
     },
     {

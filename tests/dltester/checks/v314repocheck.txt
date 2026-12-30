@@ -1,0 +1,35 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV314BreakingRowsTest.B1_NotNull
+TDLV314BreakingRowsTest.B2_TableCheck
+TDLV314BreakingRowsTest.B3_CheckIsThere
+TDLV314BreakingRowsTest.B4_DomainCheck
+TDLV314BreakingRowsTest.B5_Keys
+TDLV314BreakingRowsTest.B6_MaxRows
+TDLV314BreakingRowsTest.B7_NotTested
+TDLV314BreakingRowsTest.B8_Json
+TDLV314BreakingRowsTest.B9_NoRow
+TDLV314CheckAllTest.C1_Clean
+TDLV314CheckAllTest.C2_DatabaseThenUnits
+TDLV314CheckAllTest.C3_Form
+TDLV314CheckAllTest.C4_CouldNotCheck
+TDLV314CheckAllTest.C5_Skip
+TDLV314CheckAllTest.C6_Json
+TDLV314CheckAllTest.C7_EditedRegion
+TDLV314CheckAllTest.C8_ServerUnit
+TDLV314CompareDbTest.D1_Same
+TDLV314CompareDbTest.D2_TablesAndColumns
+TDLV314CompareDbTest.D3_KeysAndIndexes
+TDLV314CompareDbTest.D4_SystemNames
+TDLV314CompareDbTest.D5_Code
+TDLV314CompareDbTest.D6_CouldNotCheck
+TDLV314CompareDbTest.D7_SkipAndJson
+TDLV314ConditionTest.K1_Condition
+TDLV314PictureTest.P1_TriggerEvents
+TDLV314PictureTest.P2_NoSource
+TDLV314PictureTest.P3_NoTable
+TDLV314VerdictTest.R1_NothingComparedIsNotClean
+TDLV314VerdictTest.R2_NotCheckedWins
+TDLV314VerdictTest.R3_AllSkipped
+TDLV314VerdictTest.R4_OrmPlan
+TDLV314VerdictTest.R5_MissingUnits

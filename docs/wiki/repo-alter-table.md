@@ -8,7 +8,7 @@ drag-lint repo alter-table --table <T> --direction repo-to-db --connection "<Fir
     (--repo <file> | --project <project file>)
     [--safe-path] [--rename OLD=NEW[,...]] [--order A,B,...] [--hook <name>]
     [--select <id file>] [--apply] [--dry-run] [--json]
-    [--backup-dir <folder>] [--backup-name <name>] [--verify full|quick]
+    [--backup-dir <folder>] [--backup-name <name>] [--verify full|quick] [--max-rows N]
 ```
 
 | Flag | Meaning |
@@ -18,6 +18,7 @@ drag-lint repo alter-table --table <T> --direction repo-to-db --connection "<Fir
 | `--code-dir`, `--server-dir`, `--client-dir` | Only with `--hook micronite`: the folders of the ORM units the follow-up dry run of `repo update-orm` reads (without `--code-dir` it warns and says what to run). |
 | `--backup-dir`, `--backup-name`, `--verify` | Where the backup goes, what it is called (default `DLFR_BACKUP_<database>_<yyyymmdd>_<hhnnss>.fbk`) and whether it is restored for a test (`full`, the default) or not (`quick`): [[repo-db-backup]]. |
 | `--select <file>` | Ids to apply, one per line, or `all` (never a blocked one, and never a DROP COLUMN: a drop needs its own id, alone or beside `all`). Alone it writes nothing. With `--apply` the file must also hold the line `plan <hash>` that the dry run printed (`plan_hash` in JSON): ids are positions in ONE plan, and when the table or the repository changed since, the apply is refused. |
+| `--max-rows N` | How many rows are listed per rule that rows break (default 10; 0 = only their number and the SELECT). |
 | `--safe-path` | Offers add-copy-compare-swap for type changes Firebird refuses. Unchecked: they need `--select`. |
 | `--rename OLD=NEW` | A rename must be named: the repository knows columns by name only. Without it a rename reads as an add and an unchecked drop. |
 | `--order A,B` | Moves the listed columns to the front, in this order. The repository holds no column positions. |
@@ -66,6 +67,35 @@ Measured on Firebird 4.0.6, pages of 4, 8 and 16 KB (`tests\fieldrepo\AlterTests
 | expression index on a number | accepts | answers right | unchecked |
 | expression index on text | accepts | a value over the key limit fails with "Error during savepoint backout" and left a record error in `gfix -v` | BLOCKED `index` |
 | PK, UNIQUE, FK or CHECK constraint, computed column | not part of this | - | BLOCKED `constraint`, `computed-by` |
+
+## Rows that break a NOT NULL or a CHECK
+
+Before a table gets stricter somebody has to repair its rows. Every run lists them (2.14), and it only reads:
+
+```
+rows that break a rule of the repository the database does not have yet:
+    NOT NULL on QTY [1]: 2 row(s) break it
+        ID = 2: QTY = NULL
+        ID = 4: QTY = NULL
+        all of them: SELECT "ID", "QTY" FROM "T" WHERE "QTY" IS NULL ORDER BY "ID";
+    CHECK CK_QTY (repo alter-table does not add it): 1 row(s) break it
+        ID = 5: QTY = -7
+        all of them: SELECT "ID", "QTY" FROM "T" WHERE NOT (QTY > 0) ORDER BY "ID";
+```
+
+* Three kinds of rules: the NOT NULL of a column (its own or that of its domain), the CHECK of a domain the column gets, and
+  the CHECK constraints of the table. The number in brackets is the change of the plan. `repo alter-table` never adds a
+  table CHECK; its rows are listed so that you can repair them before you add it.
+* Each row shows the primary key and the columns the rule names, at most 100 characters of a value; a BLOB is `(BLOB)`.
+  A table without a primary key shows `RDB$DB_KEY`, which is valid only until the row is gone.
+* The first 10 rows are listed in the order of the key; `--max-rows` changes that. The SELECT gives all of them.
+* A CHECK that is unknown for a row, because a value is NULL, is not broken: Firebird sees it in the same way.
+* A CHECK the database already has under another name is not listed again.
+* `not tested` with the message of the server: the rule names a column that is not in the table yet, or something
+  else is missing. That is not the same as `no row breaks it`.
+* An ADD of a NOT NULL column has no rows to show: the column is not there. The pre-check `rows` counts them.
+* In JSON: `breaking_rows[]` with `kind`, `rule`, `change`, `count` (-1 = not tested), `select`, `problem` and
+  `rows[]` (`key`, `values`; NULL is `null`, any other value is a string).
 
 ## Pre-checks and apply
 

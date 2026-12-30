@@ -3084,7 +3084,9 @@ drag-lint repo gen-maxlen --code-dir <folder> [--table <T,...>] (--repo <file> |
 drag-lint repo renumber-regions (--code-dir <folder> | --in <file.pas>[;...]) (--repo <file> | --project <project file>) [--apply] [--dry-run] [--json] (renames the numbered ORM region markers DB-RAD n to DLFR n, whole units only; update-orm reads both; no --apply = dry run; exit codes as gen-handlers)
 drag-lint repo describe --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json [--event-sides]]
 drag-lint repo adopt-regions (--repo <file> | --project <project file>) [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--include-edited] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]
-drag-lint repo alter-table --table <T> --direction repo-to-db --connection "<Firebird connection string>" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--verify <full|quick>] [--json]
+drag-lint repo alter-table --table <T> --direction repo-to-db --connection "<Firebird connection string>" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--max-rows <N>] [--verify <full|quick>] [--json]
+drag-lint repo check-all (--repo <file> | --project <project file>) [--connection "<Firebird connection string>"] [--dfm <file.dfm>[;...] | --project-dfms --db <project index>] [--code-dir <dir>] [--server-dir <dir>] [--client-dir <dir>] [--unit-file <registry unit>] [--skip <part>[,...]] [--json] (2.14: the one check of a build server, read-only: do the repository, the database, the forms and the generated units agree? repository = repo check; database = the schema facts against the live database, read in a read-only transaction; forms = the values of repo reconcile that do not agree (fill, drift, tie, conflict, schemaDrift); units = the generated regions of the ORM and data-service units and, with --unit-file, the registry unit of repo gen-const. Exit 0 clean, 1 differences, 2 could not check; 2 wins, a part that compared nothing is 2, and a part without its input is 2 until --skip names it: repository, database, forms, units (quote the list in PowerShell). --json is one object repo-check-all/1 for every outcome)
+drag-lint repo compare-db --connection "<first Firebird database>" --other-connection "<second Firebird database>" [--skip <kind>[,...]] [--json]
 drag-lint repo copy-grid --dfm <file.dfm> [--unit <file.pas>] (--from <view> --to <view> [--event <name> [--from-column <col> [--to-column <col>]]] | --list [--from <view>]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo event-side (--repo <file> | --project <project file>) --list [--table <T>] [--dfm <form.dfm>] [--json] | --set <TABLE.FIELD.Event>=<side> (<TABLE.Event> for a dataset event) [--set ...] | --derive [--table <T>] [--apply]
 drag-lint repo fib-readers (--db <index> | --project <project file>) [--all] [--json] [--output <file>]
@@ -3189,6 +3191,7 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--hook` | `<name>` | the hook name the entry is attached to. |  |
 | `--backup-dir` | `<folder>` | folder the backup copies are written to; default: next to the repository. |  |
 | `--backup-name` | `<name>` | name of the backup set; default: a time stamp. |  |
+| `--max-rows` | `<N>` | rows listed per rule that rows of the live table break (default 10; 0 = only their number and the SELECT). |  |
 | `--verify` | `<full\|quick>` | how a backup is verified: full (restore and compare) or quick (checksum only). |  |
 | `--to-bytetag` |  | convert the column to a byte tag. |  |
 | `--map` | `"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]"` | enum mapping rule, one or more T.COLUMN=TEnum[:CODE=BYTE,...] items separated by semicolons. |  |
@@ -3247,6 +3250,8 @@ Described in:
 * [Per-table ALTER from the field repository](../../docs/wiki/repo-alter-table.md)
 * [Enum columns to D_BYTETAG: repo alter-table --to-bytetag](../../docs/wiki/repo-alter-table-bytetag.md)
 * [Field repository backup formats: text, SQL, zip](../../docs/wiki/repo-backup-formats.md)
+* [One check for a build server: do repository, database, forms and units agree](../../docs/wiki/repo-check-all.md)
+* [Compare the structure of two Firebird databases](../../docs/wiki/repo-compare-db.md)
 * [Copy events and columns between grid views](../../docs/wiki/repo-copy-grid.md)
 * [Verified database backups and their purge](../../docs/wiki/repo-db-backup.md)
 * [Field repository: which side runs a field event](../../docs/wiki/repo-event-side.md)
