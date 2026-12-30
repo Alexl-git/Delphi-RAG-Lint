@@ -322,7 +322,19 @@ uses
   DRagLint.V312.TypeFit in '..\src\lint\v312\DRagLint.V312.TypeFit.pas',
   DRagLint.Query.NamedInStrings in '..\src\query\DRagLint.Query.NamedInStrings.pas',
   DRagLint.Refactor.ChangeSignature.Family in '..\src\refactor\DRagLint.Refactor.ChangeSignature.Family.pas',
-  DRagLint.Refactor.UnitGap in '..\src\refactor\DRagLint.Refactor.UnitGap.pas';
+  DRagLint.Refactor.UnitGap in '..\src\refactor\DRagLint.Refactor.UnitGap.pas',
+  DRagLint.Charts.Picture in '..\src\charts\DRagLint.Charts.Picture.pas',
+  DRagLint.Lint.EffectFilter in '..\src\lint\DRagLint.Lint.EffectFilter.pas',
+  DRagLint.Lint.EffectRules in '..\src\lint\DRagLint.Lint.EffectRules.pas',
+  DRagLint.Query.Effects in '..\src\query\DRagLint.Query.Effects.pas',
+  DRagLint.Refactor.RedundantCast in '..\src\refactor\DRagLint.Refactor.RedundantCast.pas',
+  DRagLint.Convert.GlyphExpr in '..\src\report\DRagLint.Convert.GlyphExpr.pas',
+  DRagLint.Convert.PropCache in '..\src\report\DRagLint.Convert.PropCache.pas',
+  DRagLint.Convert.Rules in '..\src\report\DRagLint.Convert.Rules.pas',
+  DRagLint.Convert.UnitRules in '..\src\report\DRagLint.Convert.UnitRules.pas',
+  DRagLint.Report.CycleEdge in '..\src\report\DRagLint.Report.CycleEdge.pas',
+  DRagLint.Report.CyclePlan in '..\src\report\DRagLint.Report.CyclePlan.pas',
+  DRagLint.Report.UntangleCatalog in '..\src\report\DRagLint.Report.UntangleCatalog.pas';
 
 var
   Failed: Integer = 0;
