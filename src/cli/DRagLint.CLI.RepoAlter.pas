@@ -92,6 +92,7 @@ uses
   DRagLint.FieldRepo.AlterFacts,
   DRagLint.FieldRepo.AlterApply,
   DRagLint.FieldRepo.AlterReport,
+  DRagLint.FieldRepo.BreakingRows,
   DRagLint.FieldRepo.FbBackup,  // dl:ok uses-global-census@a247 -- REVIEWED 2026-11-24 INT-W2: FB_IDENTITY_SQL is the one query that names a database
   DRagLint.FieldRepo.SchemaHook,
   DRagLint.CLI.RepoBackup,
@@ -110,6 +111,8 @@ type
     SelectFile: string;
     Hook: string;
     Apply: Boolean;
+    { --max-rows: rows listed per broken rule; negative = not a number }
+    MaxRows: Integer;
     Options: TFrAlterOptions;
   end;
 
@@ -143,6 +146,7 @@ begin
   Result.SelectFile := CommandLineValue('--select');
   Result.Hook := CommandLineValue('--hook');
   Result.Apply := CommandLineFlag('--apply') and not CommandLineFlag('--dry-run');
+  Result.MaxRows := if CommandLineFlag('--max-rows') then StrToIntDef(CommandLineValue('--max-rows'), -1) else BREAKING_ROWS_DEFAULT;
   Result.Options.SafePath := CommandLineFlag('--safe-path');
   Result.Options.Renames := ParseRenames(CommandLineValue('--rename'));
   for VName in CommandLineValue('--order').Split([','], TStringSplitOptions.ExcludeEmpty) do
@@ -165,17 +169,20 @@ begin
     Result := 'the repository does not exist: ' + pPath
   else if (pArgs.SelectFile <> '') and not TFile.Exists(pArgs.SelectFile) then
     Result := 'the --select file does not exist: ' + pArgs.SelectFile
+  else if pArgs.MaxRows < 0 then
+    Result := '--max-rows takes a number, 0 = only count the rows that break a rule'
   else
     Result := BackupArgsProblem;
 end;
 
-function ReadRepository(const pPath, pTable: string): TFrRepoTable;
+function ReadRepository(const pPath, pTable: string; out pChecks: TArray<TFrTableCheck>): TFrRepoTable;
 var
   VRepo: TFDConnection;
 begin
   VRepo := OpenRepository(pPath, True);
   try
     Result := ReadRepoTable(VRepo, pTable);
+    pChecks := ReadRepoChecks(VRepo, pTable);
   finally
     VRepo.Free;
   end;
@@ -242,13 +249,17 @@ var
   VReport: TFrAlterReport;
   VIds: TArray<Integer>;
   VLine: string;
+  VLive: TFrTableFacts;
+  VChecks: TArray<TFrTableCheck>;
+  VReader: IFrRowReader;
 begin
   Result := EXIT_OK;
   VReport := Default(TFrAlterReport);
   VHook := SchemaHook(pArgs.Hook);
-  VRepo := ReadRepository(pPath, pArgs.Table);
+  VRepo := ReadRepository(pPath, pArgs.Table, VChecks);
   VProvider := OpenFirebirdProvider(pConnection);
-  VReport.Plan := PlanAlter(VRepo, VProvider.ReadTable(pArgs.Table), pArgs.Options, VProvider.Dialect);
+  VLive := VProvider.ReadTable(pArgs.Table);
+  VReport.Plan := PlanAlter(VRepo, VLive, pArgs.Options, VProvider.Dialect);
   VReport.Plan.DatabaseName := VProvider.DatabaseName;
   VReport.HookName := VHook.Name;
   VReport.RepoPath := pPath;
@@ -256,6 +267,8 @@ begin
   VReport.SchemaDatabase := VRepo.SchemaDatabase;
   VReport.DryRun := not pArgs.Apply;
   ApplySchemaHook(VHook, VProvider.Dialect, VReport.Plan);
+  if Supports(VProvider, IFrRowReader, VReader) then
+    VReport.Breaking := FindBreakingRows(VReader, VProvider.Dialect, VRepo, VChecks, VLive, VReport.Plan, pArgs.MaxRows);
   VTicket := RunPrechecks(VProvider, VReport.Plan);
   if not SameText(VRepo.SchemaDatabase, VReport.Plan.DatabaseName) then
     VReport.Plan.Notes := VReport.Plan.Notes + [Format('the repository schema was read from another database: %s', [VRepo.SchemaDatabase])];

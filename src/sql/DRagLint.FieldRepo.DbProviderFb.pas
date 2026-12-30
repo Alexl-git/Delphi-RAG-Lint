@@ -39,6 +39,12 @@ function FirebirdDialect: IFrDbDialect;
 /// </remarks>
 function OpenFirebirdProvider(const pConnection: string): IFrDbProvider;
 
+/// <summary>Refuses a connection string that names another FireDAC driver than FB.</summary>
+/// <param name="pConnection">The --connection value.</param>
+/// <exception cref="EFrDbProviderError">DriverID is there and is not FB. Another driver would open, and some create, whatever
+/// Database names; nothing is opened here.</exception>
+procedure RequireFbDriver(const pConnection: string);
+
 implementation
 
 uses
@@ -108,7 +114,7 @@ type
     function CountMismatches(const pTable, pFrom, pCopy: string; const pOld, pNew: TFrTypeFacts): string;
   end;
 
-  TFrFirebirdProvider = class(TInterfacedObject, IFrDbProvider)
+  TFrFirebirdProvider = class(TInterfacedObject, IFrDbProvider, IFrRowReader)
   private
     FConn: TFDConnection;
     FRead: TFDTransaction;
@@ -135,6 +141,7 @@ type
     function SessionId: string;
     function ReadTable(const pTable: string): TFrTableFacts;
     function ReadScalar(const pSql: string): Int64;
+    function ReadRows(const pSql: string): TArray<TArray<TFrCell>>;
     procedure BeginWrite(const pLockTable: string);
     procedure Execute(const pSql: string);
     function WriteScalar(const pSql: string): Int64;
@@ -485,6 +492,34 @@ begin
   try
     Result := ScalarIn(FRead, pSql);
   finally
+    EndRead;
+  end;
+end;
+
+function TFrFirebirdProvider.ReadRows(const pSql: string): TArray<TArray<TFrCell>>;
+var
+  VQuery: TFDQuery;
+  VRow: TArray<TFrCell>;
+  VI: Integer;
+begin
+  Result := nil;
+  VQuery := nil;
+  try
+    VQuery := OpenRead(pSql, []);
+    while not VQuery.Eof do
+    begin
+      VRow := nil;
+      SetLength(VRow, VQuery.FieldCount);
+      for VI := 0 to High(VRow) do
+      begin
+        VRow[VI].IsNull := VQuery.Fields[VI].IsNull;
+        VRow[VI].Text := TrimRight(VQuery.Fields[VI].AsString);
+      end;
+      Result := Result + [VRow];
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
     EndRead;
   end;
 end;
