@@ -3705,10 +3705,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.7.0",
-      "summary": "Shows what can run after a routine, through calls, messages, timers, events, forms, threads and datasets",
+      "summary": "Shows what can run after a routine, through calls, messages, timers, events, painting, forms, threads and datasets",
       "intro": "Read this when a click or a call does more than its code shows: flow lists what can run after a routine, also through PostMessage, a timer or an event property, with place, condition and delay.",
       "help": {
-        "what": "`drag-lint flow --from <routine> --db <index>` prints a tree of what can run after a routine. Beside the direct calls it follows the links a call graph does not have: a window message to the method declared with `message`, a timer to its `OnTimer` handler (also from a binary form file), a call through an event property, the events of a form (`Show` to `OnShow`), a thread (`Resume` to `Execute`, `Synchronize`) and a dataset (`Post` to `AfterPost`). A value for a dataset field leads to its `OnValidate` and `OnChange`, leaving an edited row to the `Post` the dataset does by itself, and a new `Width` or `Align` to `OnResize`. Every link has its kind, file and line, the condition around it, the delay of a timer and a confidence. Work that runs a second time is marked `<< repeated`. A target that is only known at run time gets its own line. With `--to` only the shortest way to one routine is printed. `drag-lint flow --deadlocks --db <index>` asks another question about the whole project: where can two threads wait for each other for ever? It lists the main thread that waits for a lock or a thread whose owner needs the main thread, two locks taken in opposite order, and callbacks that run while a lock is held. Proved entries show both sides with file, line and the calls from the start of each thread; possible entries say what is not proved. In the index of a platform library, or one made with `--shallow`, the uses of variables are not stored: the locks are then read from the source, the report says `not complete`, and nothing there is called proved.",
+        "what": "`drag-lint flow --from <routine> --db <index>` prints a tree of what can run after a routine. Beside the direct calls it follows the links a call graph does not have: a window message to the method declared with `message`, a timer to its `OnTimer` handler (also from a binary form file), a call through an event property, the events of a form (`Show` to `OnShow`), a thread (`Resume` to `Execute`, `Synchronize`) and a dataset (`Post` to `AfterPost`). A value for a dataset field leads to its `OnValidate` and `OnChange`, leaving an edited row to the `Post` the dataset does by itself, and a new `Width` or `Align` to `OnResize`. `Invalidate`, `Repaint`, `Refresh` and `Update` lead to the `Paint` and the `OnPaint` handler of that control, and a posted message to the handler of `Application.OnMessage`, which sees it first. Every link has its kind, file and line, the condition around it, the delay of a timer and a confidence. Work that runs a second time is marked `<< repeated`. A target that is only known at run time gets its own line. With `--to` only the shortest way to one routine is printed. `drag-lint flow --deadlocks --db <index>` asks another question about the whole project: where can two threads wait for each other for ever? It lists the main thread that waits for a lock or a thread whose owner needs the main thread, two locks taken in opposite order, and callbacks that run while a lock is held. Proved entries show both sides with file, line and the calls from the start of each thread; possible entries say what is not proved. In the index of a platform library, or one made with `--shallow`, the uses of variables are not stored: the locks are then read from the source, the report says `not complete`, and nothing there is called proved.",
         "when": "Use it when something runs twice, runs late or runs although nobody calls it: a refresh after a button, a grid that reloads, a dialog that appears by itself. The usual answer is a message or a timer, and find-callers shows none of them. Use `--deadlocks` when a program with threads hangs now and then.",
         "example": "```text\ndrag-lint flow --from TAutoCompleter.Create --depth 2 --only-project --db src\\delphi-plugin\\_D-RAG\\dclDragLintWizard.sqlite\n```\n\nprints:\n\n```text\nDragLint.Plugin.AutoComplete.TAutoCompleter.Create  DragLint.Plugin.AutoComplete.pas:150\n  timer   FTimer after 100 ms -> DragLint.Plugin.AutoComplete.TAutoCompleter.OnTick  DragLint.Plugin.AutoComplete.pas:171  [line 155]\n    call    DragLint.Plugin.Telemetry.DLT  DragLint.Plugin.Telemetry.pas:73  [line 179, x2]  ..\n    call    DragLint.Plugin.Editor.InvokeCompletionAuto  DragLint.Plugin.Editor.pas  [line 186]  if CaretPrecededByDot  ..\n```",
         "flags": "`--from <routine>` is a bare or qualified name; when several routines have it, they are listed and the exit code is 2. `--to <routine>` prints only the shortest way there; exit code 1 means there is none. `--depth N` is the number of steps (default 6, with `--to` 20). `--min-confidence medium` leaves out the candidates. `--only-project` leaves out library calls and messages without a handler. `--deadlocks` looks at the whole project and takes only `--json` and `--db`. `--json` prints the schema `flow/1`, with `--deadlocks` the schema `deadlocks/1`. `--db PATH` is required."
@@ -3718,7 +3718,7 @@
         {
           "type": "cli",
           "verb": "flow",
-          "usage": "drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events; exit 1 = no way to --to); drag-lint flow --deadlocks --db PATH [--json] (where threads can wait for each other for ever)",
+          "usage": "drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events; exit 1 = no way to --to); drag-lint flow --deadlocks --db PATH [--json] (where threads can wait for each other for ever)",
           "flags": [
             {
               "name": "--from",
@@ -3759,7 +3759,7 @@
             }
           ],
           "helpOrder": 88,
-          "help": ["  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events)", "                               2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above", "                               low links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it", "                               2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; \"not complete\" = the index has no uses of variables (platform library, --shallow)"]
+          "help": ["  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, painting, form, thread and dataset events)", "                               2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above", "                               low links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it", "                               2.9: --deadlocks [--json] --db PATH (no --from) = where threads of the project can wait for each other for ever: main thread and worker, two locks in opposite order, a callback run under a lock; proved = both ways shown, possible = says what is missing; \"not complete\" = the index has no uses of variables (platform library, --shallow)"]
         }
       ],
       "audience": "both",
@@ -3778,6 +3778,10 @@
           "command": "drag-lint flow --from <routine that posts> --depth 1 --db <db>"
         },
         {
+          "ask": "Which OnPaint handler runs after this Invalidate?",
+          "command": "drag-lint flow --from <routine that calls Invalidate> --depth 1 --db <db>"
+        },
+        {
           "ask": "Can my threads deadlock, and where?",
           "command": "drag-lint flow --deadlocks --db <db>"
         }
@@ -3788,10 +3792,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-28",
+        "date": "2026-12-29",
         "by": "ENGINE",
-        "build": "2.11.0",
-        "surfaceHash": "7eec454564d1a6a5b15c5daf8c70a0cb55c5fa8b1d24726f2f25832a793ce55b"
+        "build": "2.13.0",
+        "surfaceHash": "6f37e92c48e57c81779edf5cd9a9dd20da39ea1aa1329ea1c7c43a6b1bd6146d"
       }
     },
     {
@@ -11199,7 +11203,7 @@
       "summary": "Draws the letters of each font in its size and says which are too small to read, which sizes a bitmap font does not have, and which fonts are missing on this PC",
       "intro": "Read this when texts look small on another screen, when a form looks different on the PC of a colleague, or when your team wants to agree on its fonts. It shows why 8 points of Calibri are smaller than 8 points of Tahoma.",
       "help": {
-        "what": "Four lint rules in the category visual, all off. font-too-small-to-read measures the small letters and compares them with Tahoma 8. font-size-not-in-font names sizes a bitmap font does not have. font-not-made-for-size names heading fonts in small sizes, caption fonts in large ones and light fonts whose strokes turn grey. font-not-on-this-pc names fonts that are not installed here and what Windows draws instead.",
+        "what": "Four lint rules in the category visual, all off. font-too-small-to-read measures the small letters and compares them with Tahoma 8; in code it follows a size that comes from constants. font-size-not-in-font names sizes a bitmap font does not have. font-not-made-for-size names heading fonts in small sizes, caption fonts in large ones and light fonts whose strokes turn grey. font-not-on-this-pc names fonts that are not installed here and what Windows draws instead.",
         "when": "Use them before a release, after a change of the font, and when several developers work on the same forms. Leave font-not-on-this-pc off on a build server: its result depends on the PC. Form Check runs all four.",
         "example": "drag-lint lint-all --db App.sqlite --enable font-too-small-to-read,font-size-not-in-font",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. A library index is not needed. --json prints the findings as JSON."
@@ -11224,9 +11228,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-28",
+        "date": "2026-12-29",
         "by": "ENGINE",
-        "build": "2.11.0",
+        "build": "2.13.0",
         "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
@@ -29352,10 +29356,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-29",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "b4d9af891f17d2282a45f1021e06104b69ab8fd8bc2704766e3fc1bbe445993c"
+        "build": "2.13.0",
+        "surfaceHash": "ec694e87426db2764cbfbbf4c1c2fa079760a93682174bf03d1d141df3c4d147"
       }
     },
     {
@@ -48046,6 +48050,68 @@
         "by": "LSP",
         "build": "2.3.0",
         "surfaceHash": "f6ba6e793ccedae904f39a48f76bdc1da993bee69007c26430c790afd6706c3e"
+      }
+    },
+    {
+      "id": "unused-files",
+      "title": "Files that no project uses",
+      "group": "uses-dependencies",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.14.0",
+      "summary": "Lists the .pas files of a folder that no program, library or package compiles, each with the reason",
+      "intro": "Read this when an old source folder is full of files and nobody knows which ones are still needed. The report names every .pas file that no project of the folder compiles and says why; files that only an include directive takes in, files of other projects and unclear ones stand apart. It never deletes or changes a file.",
+      "help": {
+        "what": "`drag-lint reconcile-project <folder> --unused-files` reads every .dproj, .dpr and .dpk of a folder tree, follows their uses clauses and include directives, and lists the .pas files that none of them reaches, each with the reason. It only reports.",
+        "when": "Use it before you clean up a source folder, or to find out which project still needs a unit.",
+        "example": "```text\ndrag-lint reconcile-project C:\\Source\\Shop --unused-files\nUNUSED (3) - no program, library or package below this folder compiles them:\n  App\\uExport.pas  [commented-out] named only in a comment of App\\Shop.dpr\n  App\\old\\uMain.pas  [copy] the projects compile another file of this name: App\\uMain.pas\n  Common\\uTools.pas  [nobody] no program, package or unit names it\n```",
+        "flags": "`--project <App.dproj>` puts files that only other projects compile in a group of their own; `--db <index>` (more than one is allowed) asks the index of a project outside the folder; `--json` prints the answer for scripts. `--apply` is refused."
+      },
+      "wikiPage": "unused-files",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "reconcile-project",
+          "usage": "drag-lint reconcile-project <folder|App.dproj> --unused-files [--project <App.dproj>] [--db <index of another project>] [--json]  - the .pas files of the folder that no .dproj, .dpr or .dpk compiles, each with the reason; only included ones, those of other projects and unclear ones apart; read only",
+          "flags": [
+            {
+              "name": "--unused-files",
+              "summary": "list the .pas files of the folder that no project compiles, with the reason; read only."
+            },
+            {
+              "name": "--project",
+              "arg": "<App.dproj>",
+              "summary": "the project you ask for: files that only other projects compile are listed apart."
+            },
+            {
+              "name": "--db",
+              "arg": "<index of another project>",
+              "summary": "an index of a project outside the folder, opened read only; can be given more than once."
+            },
+            {
+              "name": "--json",
+              "summary": "print the result as JSON (schema unused-files/1)."
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which .pas files in this folder does no project use any more?",
+          "command": "drag-lint reconcile-project <folder> --unused-files"
+        },
+        {
+          "ask": "Which shared units does only another project use?",
+          "command": "drag-lint reconcile-project <folder> --project <App.dproj> --unused-files"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-29",
+        "by": "ENGINE",
+        "build": "2.13.0",
+        "surfaceHash": "76cf5ed59dcc20514487df0f3224e26a1d584251c4dcdbba21fafdc589c6ef3c"
       }
     },
     {

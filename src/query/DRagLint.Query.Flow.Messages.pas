@@ -78,6 +78,15 @@ type
     /// <param name="ARoutineId">Symbol id of the message method.</param>
     /// <returns>The nearest handler of the same number in an ancestor of the project; 0 when there is none.</returns>
     function InheritedHandler(ARoutineId: Int64): Int64;
+    /// <summary>The message method of a class for one number.</summary>
+    /// <param name="AClassId">Symbol id of the class.</param>
+    /// <param name="AKey">The number as `i:15`.</param>
+    /// <returns>The nearest one in the class or its ancestors; 0 when there is none.</returns>
+    function HandlerIn(AClassId: Int64; const AKey: string): Int64;
+    /// <summary>Whether any class of the project has a message method for a number.</summary>
+    /// <param name="AKey">The number as `i:15`.</param>
+    /// <returns>False when none has.</returns>
+    function IsHandled(const AKey: string): Boolean;
   end;
 
 implementation
@@ -402,12 +411,7 @@ begin
     Exit;
   end;
   LLink.Confidence:= if AWindow.Sure then fcHigh else fcMedium;
-  for var LClass: Int64 in FScope.ChainOf(AWindow.Owner.ClassId) do
-  begin
-    for var LHandler: THandler in FHandlers do
-      if (LHandler.ClassId = LClass) and (LHandler.Key = AKey) then LLink.TargetId:= LHandler.RoutineId;
-    if LLink.TargetId <> 0 then Break;
-  end;
+  LLink.TargetId:= HandlerIn(AWindow.Owner.ClassId, AKey);
   if LLink.TargetId = 0 then
   begin
     LLink.TargetId:= WndProcOf(AWindow.Owner.ClassId, AKey);
@@ -509,6 +513,23 @@ begin
     end;
     Exit(True);
   end;
+end;
+
+function TFlowMessages.HandlerIn(AClassId: Int64; const AKey: string): Int64;
+begin
+  Result:= 0;
+  for var LClass: Int64 in FScope.ChainOf(AClassId) do
+  begin
+    for var LHandler: THandler in FHandlers do
+      if (LHandler.ClassId = LClass) and (LHandler.Key = AKey) then Result:= LHandler.RoutineId;
+    if Result <> 0 then Exit;
+  end;
+end;
+
+function TFlowMessages.IsHandled(const AKey: string): Boolean;
+begin
+  Result:= False;
+  for var LHandler: THandler in FHandlers do Result:= Result or (LHandler.Key = AKey);
 end;
 
 function TFlowMessages.InheritedHandler(ARoutineId: Int64): Int64;

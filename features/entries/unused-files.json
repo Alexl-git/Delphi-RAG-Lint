@@ -1,0 +1,62 @@
+{
+  "id": "unused-files",
+  "title": "Files that no project uses",
+  "group": "uses-dependencies",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.14.0",
+  "summary": "Lists the .pas files of a folder that no program, library or package compiles, each with the reason",
+  "intro": "Read this when an old source folder is full of files and nobody knows which ones are still needed. The report names every .pas file that no project of the folder compiles and says why; files that only an include directive takes in, files of other projects and unclear ones stand apart. It never deletes or changes a file.",
+  "help": {
+    "what": "`drag-lint reconcile-project <folder> --unused-files` reads every .dproj, .dpr and .dpk of a folder tree, follows their uses clauses and include directives, and lists the .pas files that none of them reaches, each with the reason. It only reports.",
+    "when": "Use it before you clean up a source folder, or to find out which project still needs a unit.",
+    "example": "```text\ndrag-lint reconcile-project C:\\Source\\Shop --unused-files\nUNUSED (3) - no program, library or package below this folder compiles them:\n  App\\uExport.pas  [commented-out] named only in a comment of App\\Shop.dpr\n  App\\old\\uMain.pas  [copy] the projects compile another file of this name: App\\uMain.pas\n  Common\\uTools.pas  [nobody] no program, package or unit names it\n```",
+    "flags": "`--project <App.dproj>` puts files that only other projects compile in a group of their own; `--db <index>` (more than one is allowed) asks the index of a project outside the folder; `--json` prints the answer for scripts. `--apply` is refused."
+  },
+  "wikiPage": "unused-files",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "reconcile-project",
+      "usage": "drag-lint reconcile-project <folder|App.dproj> --unused-files [--project <App.dproj>] [--db <index of another project>] [--json]  - the .pas files of the folder that no .dproj, .dpr or .dpk compiles, each with the reason; only included ones, those of other projects and unclear ones apart; read only",
+      "flags": [
+        {
+          "name": "--unused-files",
+          "summary": "list the .pas files of the folder that no project compiles, with the reason; read only."
+        },
+        {
+          "name": "--project",
+          "arg": "<App.dproj>",
+          "summary": "the project you ask for: files that only other projects compile are listed apart."
+        },
+        {
+          "name": "--db",
+          "arg": "<index of another project>",
+          "summary": "an index of a project outside the folder, opened read only; can be given more than once."
+        },
+        {
+          "name": "--json",
+          "summary": "print the result as JSON (schema unused-files/1)."
+        }
+      ]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which .pas files in this folder does no project use any more?",
+      "command": "drag-lint reconcile-project <folder> --unused-files"
+    },
+    {
+      "ask": "Which shared units does only another project use?",
+      "command": "drag-lint reconcile-project <folder> --project <App.dproj> --unused-files"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-29",
+    "by": "ENGINE",
+    "build": "2.13.0",
+    "surfaceHash": "76cf5ed59dcc20514487df0f3224e26a1d584251c4dcdbba21fafdc589c6ef3c"
+  }
+}

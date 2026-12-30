@@ -604,8 +604,8 @@
     "version": "2.9.0"
   },
   "features/flow.md": {
-    "hash": "967b9888e12f89ce1cb57502b63e2a17e7e9e6965604333b8a5b5b0ce888772f",
-    "version": "2.11.0"
+    "hash": "f98c391835e1421fb93607288e1993ee9167ab5d7757446f1862f5775338e890",
+    "version": "2.13.0"
   },
   "features/font-replace.md": {
     "hash": "2507359b33508b0272d03480816e05b29e85be12882a99c08127bc04daf88248",
@@ -1136,8 +1136,8 @@
     "version": "2.11.0"
   },
   "features/reconcile-project-members-dpr-dproj.md": {
-    "hash": "3ac756f9ebb07997b0278c2df80c46b05b625bef781da0b0d409a8b8a4bd94f2",
-    "version": "2.12.0"
+    "hash": "37f271a89b0bd714df715f189c85b72167c848318efc861b77af561277d6cece",
+    "version": "2.13.0"
   },
   "features/recover-buffer-compile-files.md": {
     "hash": "857a86a0fcf93d469b7a342f588afe22403b7d836ee1ceb01aa02eade692d74e",
@@ -1514,6 +1514,10 @@
   "features/unit-test-stub-symbol.md": {
     "hash": "b73011954324fc7e5f351c22175413a113f00c3a6cb61b778031d7ef3595ed5d",
     "version": "2.11.0"
+  },
+  "features/unused-files.md": {
+    "hash": "dc6fc841a7aeeefd68277c650cd016d12f8978c8fe26f976a41578da887a60ae",
+    "version": "2.13.0"
   },
   "features/unwith.md": {
     "hash": "e9010a77708f906c5fa8abb715128d2b41b9941fc2310d048c113a1eeea78543",
@@ -2012,8 +2016,8 @@
     "version": "2.11.0"
   },
   "features/v312-font-sizes.md": {
-    "hash": "a75c1da0f9ed14a1deb9b8b2744d1bca775789c5d400167e7b4d11b1f9e0efea",
-    "version": "2.12.0"
+    "hash": "fd3820eb8ae9a190428d88573f72eb19a15ed303274c90fc62efb4fd88ead405",
+    "version": "2.13.0"
   },
   "features/v313-component-names.md": {
     "hash": "670b9a203e500e08cf1ade27869a71baaa80e53706765ee081ee96f31975d4a0",

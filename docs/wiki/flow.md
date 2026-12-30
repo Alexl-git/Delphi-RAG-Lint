@@ -23,6 +23,8 @@ and the exit code is 2. The verb only reads: the index and the sources.
 | `data` | `Next`, `First`, `Locate`, `Append`, `Refresh` .. while a row is being edited | `BeforePost` and `AfterPost` (the row was changed), `BeforeCancel` and `AfterCancel` (it was not) |
 | `data` | `ExecSQL`, `ExecProc`, `Execute` | `BeforeExecute`, `AfterExecute` where the dataset has them; else nothing |
 | `form`, `event` | `Width`, `Height`, `ClientWidth`, `ClientHeight`, `Align`, `BoundsRect`, `SetBounds` of a form or component with an `OnResize` handler | `OnResize`, as `medium`: only `when its size changes` |
+| `event`, `form` | `Invalidate`, `Repaint`, `Refresh`, `Update` of a control or form, also in a `with` and in the control itself | its `Paint`, its method for `WM_PAINT` and its `OnPaint` handler; also the paint boxes and graphic controls that stand directly on it |
+| `event` | `PostMessage`, `PostThreadMessage`, `Application.ProcessMessages`, `HandleMessage`, `ShowModal` | the handlers of `Application.OnMessage` and of `OnMessage` of a `TApplicationEvents` |
 
 A message number is compared by value: `wm_User+6`, `WM_USER + 6` and `$406` are one message. The window decides the class:
 `Handle` is the object itself, `frmMain.Handle` is the class of `frmMain`. So two forms that both use `WM_USER+6` are kept
@@ -32,6 +34,25 @@ limit of the indexer, are read from disk.
 A dataset saves by itself when it leaves a row that is being edited. Where the routine calls `Edit` or `Append` before, the
 link is `medium`; where the row may only be in edit state from elsewhere, the first move gets a `low` candidate, marked `a guess`. `Close` never
 saves: it is a `low` candidate for `BeforeCancel`. Only persistent fields, the ones in the form file, have handlers.
+
+### Painting
+`Invalidate` only asks: the control is painted after the current messages, so its links stand behind the work of the routine.
+`Repaint` and `Refresh` paint before they return, `Update` only paints what is already waiting. In a unit that uses FireMonkey
+units all of them only ask. Painting links are `medium`, never high, because a hidden control is not painted; the text in brackets says when.
+
+* A `Paint` of your own that calls neither `inherited` nor `OnPaint` keeps the handler from running. Then only `Paint` is listed.
+* A form draws the paint boxes on it, so `Invalidate` of the form also leads to `pbView.OnPaint`. A panel or a list on the form
+  is a window of its own: it is not painted with the form.
+* A variable of a base class can hold a descendant with a `Paint` of its own: those are `low` candidates. In a control of your own,
+  `Invalidate` can mean every object of the class: the `OnPaint` handlers of such objects are `low` candidates too.
+* A variable of type `TControl`, or an entry of `Controls[I]`, can be any control: the line says `?` and `the control is only known at run time`.
+  Datasets and printers have `Refresh` and `Update` as well, so these two say nothing when the class of the object is not known.
+
+### Application.OnMessage
+This handler sees each message that is taken from the queue, before the window gets it. A message from `SendMessage` never passes it.
+The links are `medium`: which handler is assigned at that moment is not known. After a `PostMessage` to a window that is not known,
+and after `PostThreadMessage`, they are `low`. `OnMessage` of other components, such as sockets, does not count. That timers,
+keys and painting pass this handler too is not listed at each place.
 
 ## Reading the answer
 ```
@@ -111,7 +132,8 @@ JSON, schema `deadlocks/1`: the counts `proved`, `possible`, `checked`, then `wo
 MCP tool `flow` does not have this report.
 
 ## What it does not follow
-Messages sent by Windows or by a library, what a user does while a modal form is open, `OnPaint`, the action linked to a
+Messages sent by Windows or by a library, what a user does while a modal form is open, painting that is caused by something else than the
+four calls (a new `Caption`, `InvalidateRect`, a window moved away), `OnDrawCell`, `OnDrawItem` and the like, the action linked to a
 button that is clicked in code, and a form created through a class variable. Of `OnResize`: controls that change size only
 because their parent did. Of the `Post` a dataset does by itself: a row edited in one turn of a loop and left in the next, or
 edited in another routine (the `low` candidate only). A `WndProc` that handles a message

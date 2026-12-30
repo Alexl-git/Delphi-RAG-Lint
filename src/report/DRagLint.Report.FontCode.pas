@@ -6,7 +6,10 @@ unit DRagLint.Report.FontCode;
 
   A value is known when it is made of string literals and string constants. A constant counts only when it is declared once in the
   file itself or in one unit the file uses, and no variable, parameter or field of the file has its name; anything else is
-  reported as not known. Comments and strings are no code; both branches of a conditional directive are. }
+  reported as not known. Comments and strings are no code; both branches of a conditional directive are.
+
+  2.14, lane FLOW314: the same for sizes. Font.Size and Font.Height are known when they are numbers, whole-number constants, or
+  + - * div mod and parentheses over them. }
 
 interface
 
@@ -52,14 +55,18 @@ type
     ConstPos: Integer;
   end;
 
-  /// <summary>One statement that sets the size of a font to a number.</summary>
+  /// <summary>One statement that sets the size of a font.</summary>
   TFontSizePlace = record
     /// <summary>The code before the font property, or `Self`.</summary>
     Component: string;
     /// <summary>The font property.</summary>
     Prop: string;
-    /// <summary>The number as written, with its sign.</summary>
+    /// <summary>The number with its sign; 0 when it is not known.</summary>
     Value: Integer;
+    /// <summary>False when the value holds more than numbers, whole-number constants and + - * div mod.</summary>
+    Known: Boolean;
+    /// <summary>Where the number comes from when it is not written as one: `SMALL - 1, with SMALL = 8 (uSizes.pas, line 5)`.</summary>
+    Origin: string;
     /// <summary>True for Font.Height, False for Font.Size.</summary>
     IsHeight: Boolean;
     /// <summary>1-based line of the assignment.</summary>
@@ -104,6 +111,7 @@ type
       Typed: Boolean;
       Known: Boolean; { False: declared twice with different values }
       Spans: TArray<TFontSpan>; { the value of each declaration }
+      ValueStarts: TArray<Integer>; { the token where the value of each declaration begins }
       NameStarts: TArray<Integer>;
     end;
     TWithRegion = record
@@ -118,6 +126,7 @@ type
     FConstants: TDictionary<string, TConstant>;
     FHidden: TDictionary<string, Boolean>;
     FAssigned: TDictionary<string, Boolean>;
+    FProperties: TDictionary<string, Boolean>;
     FWiths: TList<TWithRegion>;
     FParents: TDictionary<string, string>;
     function SpanOf(pFirst, pLast: Integer; const pConstName: string): TFontSpan;
@@ -139,7 +148,11 @@ type
     procedure SetValue(var pPlace: TFontCodePlace; pFirst: Integer; const pConstants: TFontConstants);
     function PlaceAt(pIndex: Integer; const pConstants: TFontConstants; out pPlace: TFontCodePlace): Boolean;
     function AssignCallAt(pIndex: Integer; out pPlace: TFontCodePlace): Boolean;
-    function SizeAt(pIndex: Integer; out pPlace: TFontSizePlace): Boolean;
+    function SizeAt(pIndex: Integer; const pConstants: TFontConstants; out pPlace: TFontSizePlace): Boolean;
+    function SumAt(var pIndex: Integer; const pConstants: TFontConstants; pHops: Integer; var pOrigin: string; out pValue: Integer): Boolean;
+    function ProductAt(var pIndex: Integer; const pConstants: TFontConstants; pHops: Integer; var pOrigin: string; out pValue: Integer): Boolean;
+    function FactorAt(var pIndex: Integer; const pConstants: TFontConstants; pHops: Integer; var pOrigin: string; out pValue: Integer): Boolean;
+    function DeclaredNumber(const pItem: TConstant; const pConstants: TFontConstants; pHops: Integer; out pValue: Integer; out pLine: Integer): Boolean;
     function ArgumentEnd(pOpen: Integer): Integer;
     function PartAt(var pIndex: Integer; const pConstants: TFontConstants; out pValue: string): Boolean;
     function IsFontCheck(pIndex: Integer): Boolean;
@@ -154,9 +167,10 @@ type
     /// <param name="pConstants">The constants of all files that were read; not owned.</param>
     /// <returns>The places.</returns>
     function FontPlaces(const pConstants: TFontConstants): TArray<TFontCodePlace>;
-    /// <summary>The statements that set the size or height of a font to a number, in file order.</summary>
-    /// <returns>The places. A size that is worked out or a constant is left out.</returns>
-    function SizePlaces: TArray<TFontSizePlace>;
+    /// <summary>The statements that set the size or height of a font, in file order.</summary>
+    /// <param name="pConstants">The constants of all files that were read; not owned.</param>
+    /// <returns>The places. A size that is worked out from anything but constants is there with Known = False.</returns>
+    function SizePlaces(const pConstants: TFontConstants): TArray<TFontSizePlace>;
     /// <summary>The fonts the code asks Windows for before it uses them: Screen.Fonts.IndexOf('X'), and a call of a routine whose name
     /// holds Font and Exist, Install or Avail: FontExists('X').</summary>
     /// <param name="pConstants">The constants of all files that were read; not owned.</param>
@@ -186,14 +200,30 @@ type
     property Path: string read FPath;
   end;
 
-  /// <summary>Finds string constants over the files of a report.</summary>
+  /// <summary>Finds string and whole-number constants over the files of a report.</summary>
   TFontConstants = class
   private
     FUnits: TObjectList<TFontCodeUnit>;
+    FUnknown: TDictionary<string, Boolean>;
   public
     /// <summary>Keeps the list of files.</summary>
     /// <param name="pUnits">All files; not owned, must outlive this object.</param>
     constructor Create(const pUnits: TObjectList<TFontCodeUnit>);
+    /// <summary>Frees the list of unknown names.</summary>
+    destructor Destroy; override;
+    /// <summary>The number a constant stands for, as one file sees it.</summary>
+    /// <param name="pFrom">The file with the reference.</param>
+    /// <param name="pQualifier">The unit name before the constant in lower case, or ''.</param>
+    /// <param name="pName">The constant.</param>
+    /// <param name="pHops">How many constants led here: a chain of more than eight has no value.</param>
+    /// <param name="pValue">Receives the number.</param>
+    /// <param name="pWhere">Receives `uSizes.pas, line 5`.</param>
+    /// <returns>False when the name is not exactly one number for that file: a variable, parameter or property of the file has the
+    /// name, two used units give it different values, or no file that was read declares it (see TakeUnknown).</returns>
+    function FindNumber(const pFrom: TFontCodeUnit; const pQualifier, pName: string; pHops: Integer; out pValue: Integer; out pWhere: string): Boolean;
+    /// <summary>The names FindNumber was asked for since the last call and that no file it could look at declares.</summary>
+    /// <returns>The names in lower case, in no order. The list is empty afterwards.</returns>
+    function TakeUnknown: TArray<string>;
     /// <summary>The value of a constant as one file sees it.</summary>
     /// <param name="pFrom">The file with the reference.</param>
     /// <param name="pQualifier">The unit name before the constant in lower case, or ''.</param>
@@ -248,6 +278,9 @@ const
   WORD_ASSIGN = 'Assign';
   SELF_NAME = 'Self';
   ASSIGN_SIGN = ':=';
+  WORD_PROPERTY = 'property';
+  END_WORDS: array[0..5] of string = (';', 'end', 'else', 'until', 'except', 'finally'); { behind a value }
+  MAX_HOPS = 8;
   WORD_HANDLE = 'Handle';
   WORD_FONTS = 'Fonts';
   WORD_INDEX_OF = 'IndexOf';
@@ -451,6 +484,7 @@ begin
   FConstants:= TDictionary<string, TConstant>.Create;
   FHidden:= TDictionary<string, Boolean>.Create;
   FAssigned:= TDictionary<string, Boolean>.Create;
+  FProperties:= TDictionary<string, Boolean>.Create;
   FWiths:= TList<TWithRegion>.Create;
   FParents:= TDictionary<string, string>.Create;
   FTokens:= TFontLexer.Run(pText);
@@ -461,6 +495,7 @@ destructor TFontCodeUnit.Destroy;
 begin
   FParents.Free;
   FWiths.Free;
+  FProperties.Free;
   FAssigned.Free;
   FHidden.Free;
   FConstants.Free;
@@ -582,12 +617,15 @@ begin
   if Item.Known then
     Item.Spans:= [SpanOf(ValueAt, At - 1, Tok(pIndex))];
   Item.NameStarts:= [FTokens[pIndex].Start];
+  Item.ValueStarts:= [ValueAt];
   var Prior: TConstant;
   if FConstants.TryGetValue(Name, Prior) then
   begin
     Item.Known:= Item.Known and Prior.Known and (Prior.Value = Item.Value);
     Item.Spans:= Prior.Spans + Item.Spans;
     Item.NameStarts:= Prior.NameStarts + Item.NameStarts;
+    Item.ValueStarts:= Prior.ValueStarts + Item.ValueStarts;
+    Item.Typed:= Item.Typed or Prior.Typed;
   end;
   FConstants.AddOrSetValue(Name, Item);
   var Depth:= 0;
@@ -614,7 +652,7 @@ end;
 procedure TFontCodeUnit.HideNames(pColon: Integer);
 begin
   var At:= pColon - 1;
-  while IsWord(At) and not SameText(Tok(At - 1), 'property') do
+  while IsWord(At) and not SameText(Tok(At - 1), WORD_PROPERTY) do
   begin
     FHidden.AddOrSetValue(LowerCase(Tok(At)), True);
     if Tok(At - 1) <> ',' then
@@ -651,6 +689,8 @@ begin
       ReadWith(I)
     else if Word = 'class' then
       ReadClass(I)
+    else if (Word = WORD_PROPERTY) and IsWord(I + 1) then
+      FProperties.AddOrSetValue(LowerCase(Tok(I + 1)), True)
     else if Word = ':' then
       HideNames(I)
     else if (Word = ASSIGN_SIGN) and IsWord(I - 1) and (Tok(I - 2) <> '.') then
@@ -907,24 +947,97 @@ begin
   end;
 end;
 
-{ pIndex is `:=`: `Label1.Font.Size:= 7`, and `Size:= 7` inside `with Label1.Font do`. }
-function TFontCodeUnit.SizeAt(pIndex: Integer; out pPlace: TFontSizePlace): Boolean;
+{ A sum of numbers and constants from pIndex on; pIndex moves behind it. pOrigin names the constants. }
+function TFontCodeUnit.SumAt(var pIndex: Integer; const pConstants: TFontConstants; pHops: Integer; var pOrigin: string; out pValue: Integer): Boolean;
+begin
+  Result:= ProductAt(pIndex, pConstants, pHops, pOrigin, pValue);
+  while Result and MatchStr(Tok(pIndex), ['+', '-']) do
+  begin
+    var Sign:= if Tok(pIndex) = '-' then -1 else 1;
+    Inc(pIndex);
+    var Part: Integer;
+    Result:= ProductAt(pIndex, pConstants, pHops, pOrigin, Part);
+    pValue:= pValue + Sign * Part;
+  end;
+end;
+
+function TFontCodeUnit.ProductAt(var pIndex: Integer; const pConstants: TFontConstants; pHops: Integer; var pOrigin: string; out pValue: Integer): Boolean;
+begin
+  Result:= FactorAt(pIndex, pConstants, pHops, pOrigin, pValue);
+  while Result and MatchText(Tok(pIndex), ['*', 'div', 'mod']) do
+  begin
+    var Sign:= LowerCase(Tok(pIndex));
+    Inc(pIndex);
+    var Part: Integer;
+    Result:= FactorAt(pIndex, pConstants, pHops, pOrigin, Part) and ((Part <> 0) or (Sign = '*'));
+    if not Result then
+      Exit;
+    pValue:= if Sign = '*' then pValue * Part else if Sign = 'div' then pValue div Part else pValue mod Part;
+  end;
+end;
+
+function TFontCodeUnit.FactorAt(var pIndex: Integer; const pConstants: TFontConstants; pHops: Integer; var pOrigin: string; out pValue: Integer): Boolean;
+begin
+  pValue:= 0;
+  if MatchStr(Tok(pIndex), ['+', '-']) then
+  begin
+    var Sign:= if Tok(pIndex) = '-' then -1 else 1;
+    Inc(pIndex);
+    Result:= FactorAt(pIndex, pConstants, pHops, pOrigin, pValue);
+    pValue:= Sign * pValue;
+    Exit;
+  end;
+  if Tok(pIndex) = '(' then
+  begin
+    Inc(pIndex);
+    Result:= SumAt(pIndex, pConstants, pHops, pOrigin, pValue) and (Tok(pIndex) = ')');
+    Inc(pIndex);
+    Exit;
+  end;
+  if not IsWord(pIndex) then
+    Exit(False);
+  if TryStrToInt(Tok(pIndex), pValue) then
+  begin
+    Inc(pIndex);
+    Exit(Tok(pIndex) <> '.'); { 8.5 is no whole number }
+  end;
+  var First:= pIndex;
+  while IsWord(pIndex) and (Tok(pIndex + 1) = '.') do
+    Inc(pIndex, DOT_STEP);
+  var Where: string;
+  Result:= IsWord(pIndex) and pConstants.FindNumber(Self, LowerCase(Text(First, pIndex - DOT_STEP)), Tok(pIndex), pHops, pValue, Where);
+  if Result then
+    pOrigin:= pOrigin + (if pOrigin = '' then '' else ', ') + Format('%s = %d (%s)', [Tok(pIndex), pValue, Where]);
+  Inc(pIndex);
+end;
+
+{ The number that every declaration of a constant gives; one that has another value, or none, makes it unknown. }
+function TFontCodeUnit.DeclaredNumber(const pItem: TConstant; const pConstants: TFontConstants; pHops: Integer; out pValue: Integer; out pLine: Integer): Boolean;
+begin
+  Result:= False;
+  pValue:= 0;
+  pLine:= 0;
+  for var Start in pItem.ValueStarts do
+  begin
+    var At:= Start;
+    var Number: Integer;
+    var Origin:= '';
+    if not SumAt(At, pConstants, pHops, Origin, Number) or (Tok(At) <> ';') or Result and (Number <> pValue) then
+      Exit(False);
+    if not Result then
+      pLine:= FTokens[Start].Line;
+    pValue:= Number;
+    Result:= True;
+  end;
+end;
+
+{ pIndex is `:=`: `Label1.Font.Size:= 7`, and `Size:= SMALL - 1` inside `with Label1.Font do`. }
+function TFontCodeUnit.SizeAt(pIndex: Integer; const pConstants: TFontConstants; out pPlace: TFontSizePlace): Boolean;
 begin
   pPlace:= Default(TFontSizePlace);
   var Last:= pIndex - 1;
   if not MatchText(Tok(Last), [WORD_SIZE, WORD_HEIGHT]) then
     Exit(False);
-  var NumberAt:= pIndex + 1;
-  var Sign:= 1;
-  if Tok(NumberAt) = '-' then
-  begin
-    Sign:= -1;
-    Inc(NumberAt);
-  end;
-  var Value: Integer;
-  if not TryStrToInt(Tok(NumberAt), Value) or not MatchText(Tok(NumberAt + 1), [';', 'end', 'else', 'until', 'except', 'finally']) then
-    Exit(False);
-  pPlace.Value:= Sign * Value;
   pPlace.IsHeight:= SameText(Tok(Last), WORD_HEIGHT);
   pPlace.Line:= FTokens[Last].Line;
   var First:= ChainStart(Last);
@@ -942,16 +1055,24 @@ begin
       then Region.Target.Substring(0, Region.Target.Length - Region.Tail.Length - 1) else SELF_NAME;
   end
   else
-    Result:= False;
+    Exit(False);
+  var At:= pIndex + 1;
+  pPlace.Known:= SumAt(At, pConstants, 0, pPlace.Origin, pPlace.Value) and MatchText(Tok(At), END_WORDS);
+  if not pPlace.Known then
+    pPlace.Value:= 0;
+  if not pPlace.Known or (pPlace.Origin = '') then
+    pPlace.Origin:= ''
+  else if At > pIndex + DOT_STEP then { more than the one name }
+    pPlace.Origin:= Text(pIndex + 1, At - 1) + ', with ' + pPlace.Origin;
 end;
 
-function TFontCodeUnit.SizePlaces: TArray<TFontSizePlace>;
+function TFontCodeUnit.SizePlaces(const pConstants: TFontConstants): TArray<TFontSizePlace>;
 begin
   Result:= nil;
   for var I:= 0 to High(FTokens) do
   begin
     var Place: TFontSizePlace;
-    if (Tok(I) = ASSIGN_SIGN) and SizeAt(I, Place) then
+    if (Tok(I) = ASSIGN_SIGN) and SizeAt(I, pConstants, Place) then
       Result:= Result + [Place];
   end;
 end;
@@ -1047,6 +1168,56 @@ constructor TFontConstants.Create(const pUnits: TObjectList<TFontCodeUnit>);
 begin
   inherited Create;
   FUnits:= pUnits;
+  FUnknown:= TDictionary<string, Boolean>.Create;
+end;
+
+destructor TFontConstants.Destroy;
+begin
+  FUnknown.Free;
+  inherited;
+end;
+
+function TFontConstants.TakeUnknown: TArray<string>;
+begin
+  Result:= FUnknown.Keys.ToArray;
+  FUnknown.Clear;
+end;
+
+function TFontConstants.FindNumber(const pFrom: TFontCodeUnit; const pQualifier, pName: string; pHops: Integer; out pValue: Integer; out pWhere: string): Boolean;
+begin
+  pValue:= 0;
+  pWhere:= '';
+  Result:= False;
+  var Name:= LowerCase(pName);
+  { a name the file assigns to is a variable there, an inline one too }
+  if (pHops >= MAX_HOPS) or (pQualifier = '') and
+    (pFrom.FHidden.ContainsKey(Name) or pFrom.FProperties.ContainsKey(Name) or pFrom.FAssigned.ContainsKey(Name)) then
+    Exit;
+  var Seen:= False;
+  for var Other in FUnits do
+  begin
+    var OtherName:= LowerCase(ChangeFileExt(ExtractFileName(Other.Path), ''));
+    var Own:= (Other = pFrom) and ((pQualifier = '') or (OtherName = pQualifier));
+    var Found: TFontCodeUnit.TConstant;
+    if (pQualifier = '') and not Own and pFrom.FConstants.ContainsKey(Name) then
+      Continue; { the file's own constant is the nearest }
+    var Reached:= Own or (if pQualifier <> '' then OtherName = pQualifier else pFrom.UsesUnit(OtherName) or SameText(ExtractFileExt(Other.Path), '.inc'));
+    if not Reached or not Other.FConstants.TryGetValue(Name, Found) then
+      Continue;
+    Seen:= True;
+    var Number: Integer;
+    var Line: Integer;
+    { a typed constant that some file assigns to is a variable }
+    if Found.Typed and Other.FAssigned.ContainsKey(Name) or
+      not Other.DeclaredNumber(Found, Self, pHops + 1, Number, Line) or Result and (Number <> pValue) then
+      Exit(False);
+    if not Result then
+      pWhere:= Format('%s, line %d', [ExtractFileName(Other.Path), Line]);
+    pValue:= Number;
+    Result:= True;
+  end;
+  if not Seen then
+    FUnknown.AddOrSetValue(Name, True);
 end;
 
 function TFontConstants.Find(const pFrom: TFontCodeUnit; const pQualifier, pName: string; out pValue: string): Boolean;
