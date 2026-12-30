@@ -126,7 +126,7 @@ begin
   Add('repo renumber-regions', Form('handlers'), [FILL, 'repo|renumber-regions|--code-dir|{D}' + REPO]);
   Add('repo write-dfm', Form('handlers'), [FILL, 'repo|write-dfm|--dfm|{D}\uGen.dfm|--direction|repo-to-dfm|--dataset|memOrders|--names|all' + REPO]);
   Add('repo gen-events', Form('eventgen'), [FILL, 'repo|gen-events|--dfm|{D}\uEventGen.dfm|--to|tvOrders' + REPO]);
-  Add('repo write-grid', Form('eventgen'), [FILL, 'repo|write-grid|--dfm|{D}\uEventGen.dfm|--to|tvOrders' + REPO]);
+  Add('repo write-grid', Form('eventgen'), [FILL, 'repo|write-grid|--dfm|{D}\uEventGen.dfm|--to|bvOrders' + REPO]);
   Add('repo copy-grid', Form('gridcopy'), [FILL, 'repo|copy-grid|--dfm|{D}\uCopy.dfm|--from|tvMain|--to|bvMain' + REPO]);
   Add('repo update-orm', Stored, [FILL, FILL_NEXT, GEN_ORM, '!seed|?ORDERS.PAS', 'repo|update-orm|--code-dir|{D}' + REPO_NEXT]);
   Add('repo adopt-regions', Stored, [FILL, FILL_NEXT, GEN_ORM, '!seed|?ORDERS.PAS', 'repo|adopt-regions|--code-dir|{D}' + REPO.Replace('r.dlrepo', 'r.dlrepo|--no-backup|--no-manifest')]);
