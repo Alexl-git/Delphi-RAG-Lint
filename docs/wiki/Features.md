@@ -657,6 +657,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [ambiguous-calls](ambiguous-calls) | `ambiguous-calls` |  |
 | [bench-context](bench-context) | `bench-context` |  |
 | [Command Search](Command-Search) | drag-lint > Find Command... |  |
+| [Compare the structure of two Firebird databases](repo-compare-db) | `repo compare-db` |  |
 | [contrast-selftest](Maintenance) | `contrast-selftest` | internal |
 | [Copy events and columns between grid views](repo-copy-grid) | `repo copy-grid` |  |
 | [data (plug-in data modules)](data-modules) | `data` | experimental |

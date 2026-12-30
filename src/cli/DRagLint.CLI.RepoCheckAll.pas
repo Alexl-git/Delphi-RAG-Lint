@@ -168,19 +168,20 @@ end;
   that side: update-orm would pass them by without a word. A table can have such a name itself; then its i unit is there. }
 procedure NameSide(const pCodeDir, pSuffix, pFlag: string; var pPart: TFrAgreementPart);
 var
-  VFile, VName, VFound: string;
+  VFile, VName: string;
+  VFound: TArray<string>;
 begin
   if (CommandLineValue(pFlag) <> '') or not TDirectory.Exists(pCodeDir) then
     Exit;
-  VFound := '';
+  VFound := nil;
   for VFile in TDirectory.GetFiles(pCodeDir, 'u*' + pSuffix + '.pas') do
   begin
     VName := ExtractFileName(VFile);
     if not TFile.Exists(TPath.Combine(pCodeDir, 'i' + VName.Substring(1))) then
-      VFound := VFound + (if VFound = '' then '' else ', ') + VName;
+      VFound := VFound + [VName];
   end;
-  if VFound <> '' then
-    pPart.Problem(Format('not compared because %s was not given: %s', [pFlag, VFound]))
+  if Length(VFound) > 0 then
+    pPart.Problem(Format('not compared because %s was not given: %s', [pFlag, string.Join(', ', VFound)]))
   else
     pPart.Notes := pPart.Notes + [Format('no %s: units u<Table>%s in another folder were not looked at', [pFlag, pSuffix])];
 end;

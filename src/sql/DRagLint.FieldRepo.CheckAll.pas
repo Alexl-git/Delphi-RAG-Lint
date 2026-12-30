@@ -23,6 +23,8 @@ const
   EXIT_AGREE = 0;
   EXIT_DIFFER = 1;
   EXIT_NOT_CHECKED = 2;
+  /// <summary>TFrAgreementReport.Verb of a comparison of two databases, and the sub-verb.</summary>
+  VERB_COMPARE_DB = 'compare-db';
 
 type
   /// <summary>Verdict of one part or of the whole run.</summary>
@@ -73,8 +75,12 @@ type
 
   /// <summary>The whole answer.</summary>
   TFrAgreementReport = record
+    /// <summary>'' = repo check-all; VERB_COMPARE_DB = two databases, Repository is the first one.</summary>
+    Verb: string;
     /// <summary>The repository file.</summary>
     Repository: string;
+    /// <summary>compare-db: the second database.</summary>
+    Second: string;
     /// <summary>A reason that stopped the run before any part (bad arguments, no repository); '' = none.</summary>
     Problem: string;
     /// <summary>The parts, in the order repository, database, forms, units.</summary>
@@ -302,10 +308,12 @@ end;
 function StatedValues(const pRow: TRcRow): string;
 var
   VAlternative: TRcAlternative;
+  VTexts: TArray<string>;
 begin
-  Result := '';
+  VTexts := nil;
   for VAlternative in pRow.Alternatives do
-    Result := Result + (if Result = '' then '' else '; ') + Format('%s (%d)', [OrEmpty(VAlternative.Value), VAlternative.Votes]);
+    VTexts := VTexts + [Format('%s (%d)', [OrEmpty(VAlternative.Value), VAlternative.Votes])];
+  Result := string.Join('; ', VTexts);
 end;
 
 function FormsAgreement(pRepo: TFDConnection; const pFiles: TArray<string>): TFrAgreementPart;
@@ -350,14 +358,19 @@ function OrmUnitText(pUnit: TJSONObject): string;
 var
   VItem: TJSONValue;
   VArray: TJSONArray;
+  VRegions, VTexts: TArray<string>;
 begin
-  Result := '';
+  VRegions := nil;
+  VTexts := nil;
   if pUnit.TryGetValue<TJSONArray>('regions', VArray) then
     for VItem in VArray do
-      Result := Result + (if Result = '' then 'regions ' else ', ') + VItem.GetValue<string>('id', '?');
+      VRegions := VRegions + [VItem.GetValue<string>('id', '?')];
+  if Length(VRegions) > 0 then
+    VTexts := ['regions ' + string.Join(', ', VRegions)];
   if pUnit.TryGetValue<TJSONArray>('uses', VArray) then
     for VItem in VArray do
-      Result := Result + (if Result = '' then '' else '; ') + 'uses ' + VItem.Value;
+      VTexts := VTexts + ['uses ' + VItem.Value];
+  Result := string.Join('; ', VTexts);
   if Result = '' then
     Result := 'run repo update-orm to see the difference';
 end;
@@ -381,11 +394,12 @@ end;
   A missing u<Table>_SERVER / _CLIENT has no i unit at all: never generated, a note. }
 procedure AddOrmMissing(const pMissing: TArray<string>; pUnits: TJSONArray; var pPart: TFrAgreementPart);
 var
-  VFile, VName, VPartner, VNever: string;
+  VFile, VName, VPartner: string;
+  VNever: TArray<string>;
   VItem: TJSONValue;
   VOther: Boolean;
 begin
-  VNever := '';
+  VNever := nil;
   for VFile in pMissing do
   begin
     VName := ExtractFileName(VFile);
@@ -396,10 +410,10 @@ begin
     if VOther then
       pPart.Differ('orm-unit-missing', VFile, 'the file does not exist, ' + VPartner + ' does')
     else
-      VNever := VNever + (if VNever = '' then '' else ', ') + ChangeFileExt(VName, '');
+      VNever := VNever + [ChangeFileExt(VName, '')];
   end;
-  if VNever <> '' then
-    pPart.Notes := pPart.Notes + ['no such generated unit, so nothing to compare: ' + VNever];
+  if Length(VNever) > 0 then
+    pPart.Notes := pPart.Notes + ['no such generated unit, so nothing to compare: ' + string.Join(', ', VNever)];
 end;
 
 procedure AddOrmSkipped(pLines, pUnits: TJSONArray; var pPart: TFrAgreementPart);
@@ -514,19 +528,20 @@ function RenderAgreementText(const pReport: TFrAgreementReport): TArray<string>;
 var
   VPart: TFrAgreementPart;
   VSkipped: string;
+  VNames: TArray<string>;
 begin
-  Result := ['repo check-all: ' + pReport.Repository];
-  VSkipped := '';
+  Result := [if pReport.Verb = VERB_COMPARE_DB then Format('repo compare-db: %s and %s', [pReport.Repository, pReport.Second])
+    else 'repo check-all: ' + pReport.Repository];
+  VNames := nil;
   if pReport.Problem <> '' then
     Result := Result + ['PROBLEM ' + pReport.Problem];
   for VPart in pReport.Parts do
   begin
     Result := Result + PartText(VPart);
     if VPart.Skipped then
-      VSkipped := VSkipped + (if VSkipped = '' then ' (not looked at: ' else ', ') + VPart.Name;
+      VNames := VNames + [VPart.Name];
   end;
-  if VSkipped <> '' then
-    VSkipped := VSkipped + ')';
+  VSkipped := if VNames = nil then '' else ' (not looked at: ' + string.Join(', ', VNames) + ')';
   case pReport.Agreement of
     agrClean: Result := Result + ['result: clean' + VSkipped];
     agrDiffer: Result := Result + ['result: DIFFERENCES' + VSkipped];
@@ -577,8 +592,17 @@ var
 begin
   VRoot := TJSONObject.Create;
   try
-    VRoot.AddPair('schema', 'repo-check-all/1');
-    VRoot.AddPair('repository', pReport.Repository);
+    if pReport.Verb = VERB_COMPARE_DB then
+    begin
+      VRoot.AddPair('schema', 'repo-compare-db/1');
+      VRoot.AddPair('first', pReport.Repository);
+      VRoot.AddPair('second', pReport.Second);
+    end
+    else
+    begin
+      VRoot.AddPair('schema', 'repo-check-all/1');
+      VRoot.AddPair('repository', pReport.Repository);
+    end;
     VRoot.AddPair('result', AgreementWord(pReport.Agreement));
     VRoot.AddPair('exit_code', TJSONNumber.Create(pReport.ExitCode));
     VRoot.AddPair('problem', pReport.Problem);

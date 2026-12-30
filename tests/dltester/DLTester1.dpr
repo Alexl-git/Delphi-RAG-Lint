@@ -1879,6 +1879,8 @@ uses
   DLT.Area.V314repocheck in 'areas\v314repocheck\DLT.Area.V314repocheck.pas',
   DLT.V314repocheck.Fb in 'areas\v314repocheck\DLT.V314repocheck.Fb.pas',
   DLT.V314repocheck.CheckAll in 'areas\v314repocheck\DLT.V314repocheck.CheckAll.pas',
+  DLT.V314repocheck.BreakingRows in 'areas\v314repocheck\DLT.V314repocheck.BreakingRows.pas',
+  DLT.V314repocheck.CompareDb in 'areas\v314repocheck\DLT.V314repocheck.CompareDb.pas',
   DLT.Area.V313demo in 'areas\v313demo\DLT.Area.V313demo.pas',
   DLT.V313demo.OrderDesk in 'areas\v313demo\DLT.V313demo.OrderDesk.pas',
   DLT.V300style.Colours in 'areas\v300style\DLT.V300style.Colours.pas',

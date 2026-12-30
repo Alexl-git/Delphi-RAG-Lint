@@ -37,7 +37,6 @@ type
     FFb: TScratchFb;
     function Check(const pArgs: TArray<string>): TDLProcResult;
     function Everything: TArray<string>;
-    procedure Expect(pCode: Integer; const pRun: TDLProcResult; const pTexts: TArray<string>);
   public
     /// <summary>The private Firebird.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -170,7 +169,7 @@ begin
   FreeAndNil(FFb);
 end;
 
-procedure TDLV314CheckAllTest.Expect(pCode: Integer; const pRun: TDLProcResult; const pTexts: TArray<string>);
+procedure Expect(pCode: Integer; const pRun: TDLProcResult; const pTexts: TArray<string>);
 var
   VText: string;
 begin
