@@ -404,7 +404,7 @@ A routine is declared in the program file; move it to a unit.
 
 No other program and no unit test can use a routine that stands in the program file. In a unit it can be shared and tested, and the program file only starts the program. A console program is not reported: a small tool is its routines.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -461,7 +461,7 @@ Two files with the same unit name are on the search path -- the compiler may pic
 
 Both folders hold a Shapes.pas, and the first folder wins. Another developer has the folders in another order and compiles another program. Keep one copy of the file.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -537,7 +537,7 @@ An empty visibility section (no comment after it), an empty class-level var / cl
 
 Empty headings are left over from the template of the IDE. The reader looks for something that is not there.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -875,7 +875,7 @@ goto statement is generally considered harmful
 
 A jump leaves the reader to search for the label and to work out which statements were skipped. Loops and Exit say the same directly.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -2001,7 +2001,7 @@ end.
 
 With two targets nobody can tell which object a name belongs to, and a new field in one class silently changes the meaning.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 

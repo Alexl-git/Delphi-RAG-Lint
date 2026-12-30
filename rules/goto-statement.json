@@ -1,6 +1,7 @@
 {
   "id": "goto-statement",
   "severity": "warning",
+  "enabled": false,
   "message": "goto statement is generally considered harmful",
   "warn_capture": "warn"
 }

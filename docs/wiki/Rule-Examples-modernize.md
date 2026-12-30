@@ -243,7 +243,7 @@ not (X is T) can be written X is not T (Delphi 13) -- the negation then reads as
 
 The word not stands far from the test it turns around, and without the parentheses the line means something else. "is not" of Delphi 13 reads as one test.
 
-Default: ON, hint. The code uses `Vcl.StdCtrls`.
+Default: OFF, hint. The code uses `Vcl.StdCtrls`.
 
 **Wrong**
 
@@ -375,7 +375,7 @@ Non-generic list read through a cast
 
 A TList takes any pointer, and the cast believes you. With TList<TPerson> the compiler refuses a wrong item, and no cast is needed.
 
-Default: ON, hint. The code uses `System.Classes, System.Generics.Collections`.
+Default: OFF, hint. The code uses `System.Classes, System.Generics.Collections`.
 
 **Wrong**
 

@@ -1831,7 +1831,7 @@ var parameter that the routine always writes before it reads it: out says so to 
 
 var tells the caller to bring a value. Nobody reads it: the caller sets a start value for nothing and has to look into the routine to find that out.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 

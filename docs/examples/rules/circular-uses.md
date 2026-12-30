@@ -1,7 +1,6 @@
 ---
 rule: circular-uses
 scope: project
-also: cycle-participant-unit
 ---
 
 # circular-uses

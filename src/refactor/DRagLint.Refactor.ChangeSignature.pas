@@ -34,7 +34,8 @@ type
   /// interface its class implements (or of an implemented interface that is not in the index). csrExternal: an
   /// external routine. csrCallerOutsideIndex: an edit would land outside the request's Roots, or in a file that does
   /// not exist. csrParamRead: remove of a parameter the body reads. csrArgumentHasCall: an argument holding a call
-  /// would be dropped, or two of them would swap evaluation order. csrOmittedArgument: a call site omits a defaulted
+  /// would be dropped, or two of them would swap evaluation order, or an argument that is not proved to be only read (a call
+  /// without brackets, a property, a name the index does not know) would be dropped or evaluated in another order. csrOmittedArgument: a call site omits a defaulted
   /// argument the new order needs. csrUnparsedSite: a header or call site the planner cannot read with certainty
   /// (generic call, bare inherited, attribute on a parameter, nested or overlapping sites).
   /// csrFamilyOutsideIndex: a member of the routine's dispatch family (interface method, implementor, virtual base,
@@ -154,9 +155,9 @@ function RenderChangeSignaturePlan(const pPlan: TChangeSignaturePlan): string;
 implementation
 
 uses
-  DRagLint.Core.DelphiName,
+  DRagLint.Core.Model, DRagLint.Core.DelphiName,
   System.SysUtils, System.Classes, System.StrUtils, System.Math, System.IOUtils, System.Generics.Collections,
-  System.Generics.Defaults,
+  System.Generics.Defaults, System.RegularExpressions,
   FireDAC.Comp.Client,
   DRagLint.Refactor.RedundantCast, DRagLint.Refactor.TextScan, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Refactor.UnitGap, DRagLint.Storage.SQLite;
 
@@ -227,6 +228,7 @@ type
     FSources: TObjectDictionary<string, TMaskedSource>;
     FCallKeys: TObjectDictionary<Int64, TList<Int64>>;
     FBoundCallKeys: TObjectDictionary<Int64, TDictionary<Int64, Boolean>>;
+    FPlainNames: TObjectDictionary<Int64, TDictionary<Int64, Boolean>>;
     FEdits: TList<TTextEdit>;
     FSpans: TList<TEditSpan>;
     FGroup: string;
@@ -249,6 +251,8 @@ type
     function CallKeys(pFileId: Int64): TList<Int64>;
     function IsBoundCallAt(pFileId: Int64; pLine, pCol: Integer): Boolean;
     function ArgHasCall(pSrc: TMaskedSource; pFileId: Int64; const pArg: TArgSpan): Boolean;
+    function PlainNames(pFileId: Int64): TDictionary<Int64, Boolean>;
+    procedure RequirePlain(pSrc: TMaskedSource; const pSite: TCallSite; const pArg: TArgSpan; const pWhat: string);
     procedure FindTarget;
     procedure GatherFamily;
     function OnlyOwnUnits: Boolean;
@@ -498,6 +502,7 @@ begin
   FCallKeys:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   FWalked:= TDictionary<Int64, Boolean>.Create;
   FBoundCallKeys:= TObjectDictionary<Int64, TDictionary<Int64, Boolean>>.Create([doOwnsValues]);
+  FPlainNames:= TObjectDictionary<Int64, TDictionary<Int64, Boolean>>.Create([doOwnsValues]);
   FEdits:= TList<TTextEdit>.Create;
   FSpans:= TList<TEditSpan>.Create;
 end;
@@ -507,6 +512,7 @@ begin
   FClosure.Free;
   FSpans.Free;
   FEdits.Free;
+  FPlainNames.Free;
   FBoundCallKeys.Free;
   FWalked.Free;
   FCallKeys.Free;
@@ -600,6 +606,62 @@ begin
   for var K in CallKeys(pFileId) do
     if InRange(K, Lo, Hi) then Exit(True);
   Result:= False;
+end;
+
+{ Position -> True for each name of a file the index binds to something that is only read: a constant, a local, a parameter, a
+  field, or the type or unit in front of one. False when one row at the position says otherwise: a property, a routine, a call,
+  a variable of a routine type, which runs what it holds. A name without an entry is not known. }
+function TSigPlanner.PlainNames(pFileId: Int64): TDictionary<Int64, Boolean>;
+const
+  READ_ONLY = [TSymbolKind.skConstDecl, TSymbolKind.skEnumValue, TSymbolKind.skLocalVar, TSymbolKind.skParam, TSymbolKind.skField,
+    TSymbolKind.skEnum, TSymbolKind.skClass, TSymbolKind.skRecord, TSymbolKind.skInterface, TSymbolKind.skTypeAlias, TSymbolKind.skUnit];
+  HOLDERS = [TSymbolKind.skLocalVar, TSymbolKind.skParam, TSymbolKind.skField];
+begin
+  if FPlainNames.TryGetValue(pFileId, Result) then Exit;
+  Result:= TDictionary<Int64, Boolean>.Create;
+  FPlainNames.Add(pFileId, Result);
+  var Q:= Query('SELECT r.start_line, r.start_col, r.kind, r.symbol_id, (SELECT COUNT(*) FROM call_edges e WHERE e.ref_id = r.id) ' +
+    'FROM refs r WHERE r.file_id = :a AND (r.symbol_id IS NOT NULL OR r.kind = ''call'')', [pFileId]);
+  try
+    while not Q.Eof do
+    begin
+      var Plain:= (not Q.Fields[3].IsNull) and (Q.Fields[2].AsString <> 'call') and (Q.Fields[4].AsInteger = 0);
+      if Plain then
+      begin
+        var Bound:= FStore.GetSymbolById(Q.Fields[3].AsLargeInt);
+        Plain:= (Bound.Kind in READ_ONLY) and not ((Bound.Kind in HOLDERS) and
+          TNameRegEx.IsMatch(Bound.Signature, '^\s*(reference\s+to\s+)?(function\b|TFunc\s*<|TPredicate\s*<)', [roIgnoreCase]));
+      end;
+      var Key:= PosKey(Q.Fields[0].AsInteger, Q.Fields[1].AsInteger);
+      var Before: Boolean;
+      if Result.TryGetValue(Key, Before) then Plain:= Plain and Before;
+      Result.AddOrSetValue(Key, Plain);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ Refuses unless each name of the argument is only read (PlainNames). The other way round -- looking for calls -- misses a call
+  without brackets and a property with a getter, which are no refs of the kind call, and each name the index does not know. }
+procedure TSigPlanner.RequirePlain(pSrc: TMaskedSource; const pSite: TCallSite; const pArg: TArgSpan; const pWhat: string);
+const
+  { a number or a character code is skipped as one piece; @ takes an address, [ after a name may read a default property }
+  PIECES = '[$%#]\w+|\d\w*|[^\W\d]\w*|@|(?<=[\w)\]^])\s*\[';
+  WORDS: array[0..12] of string = ('nil', 'true', 'false', 'and', 'or', 'xor', 'not', 'div', 'mod', 'shl', 'shr', 'in', 'is');
+begin
+  var Names:= PlainNames(pSite.FileId);
+  for var Piece in TNameRegEx.Matches(Copy(pSrc.Masked, pArg.First, pArg.Last - pArg.First + 1), PIECES) do
+  begin
+    if CharInSet(Piece.Value[1], ['$', '%', '#', '0'..'9']) or MatchText(Piece.Value, WORDS) then Continue;
+    var At:= pArg.First + Piece.Index - 1;
+    var IsPlain:= False;
+    if Names.TryGetValue(KeyAt(pSrc, At), IsPlain) and IsPlain then Continue;
+    Refuse(csrArgumentHasCall, '%s: %s:%d: the argument "%s" would be %s, and reading "%s" may do more than give a value (' +
+      'only a constant, a local variable, a parameter and a field are safe)',
+      [FReq.Target, pSite.Path, pSrc.LineOf(At), CleanSlice(pSrc, pArg.First, pArg.Last), pWhat, Piece.Value]);
+  end;
 end;
 
 procedure TSigPlanner.FindTarget;
@@ -1439,6 +1501,7 @@ begin
   var Changed:= False;
   var Omitted:= False;
   var LastCall:= -1;
+  var Order: TArray<Integer>:= nil;
   var Used: TArray<Boolean>;
   SetLength(Used, K);
   for var From in FMap do
@@ -1456,6 +1519,7 @@ begin
     else
     begin
       Used[From]:= True;
+      Order:= Order + [From];
       if ArgHasCall(Src, pSite.FileId, Args[From]) then
       begin
         if From < LastCall then
@@ -1471,8 +1535,16 @@ begin
     begin
       if ArgHasCall(Src, pSite.FileId, Args[I]) then
         Refuse(csrArgumentHasCall, '%s: the argument dropped at %s holds a call', [FReq.Target, Where]);
+      RequirePlain(Src, pSite, Args[I], 'dropped');
       Changed:= True;
     end;
+  for var I:= 0 to High(Order) do
+    for var J2:= I + 1 to High(Order) do
+      if Order[I] > Order[J2] then
+      begin
+        RequirePlain(Src, pSite, Args[Order[I]], 'evaluated in another order');
+        RequirePlain(Src, pSite, Args[Order[J2]], 'evaluated in another order');
+      end;
   if not Changed then Exit;
   if HasParens then CheckSiteComments(Src, Where, NameEnd, J, Close, Args, Used);
   var Text:= Copy(Src.Text, NameStart, NameEnd - NameStart);
