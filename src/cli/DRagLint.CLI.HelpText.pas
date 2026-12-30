@@ -1262,10 +1262,11 @@ begin
   Writeln('                               --max-files = files read in one run (default 500, 0 = all); the next run goes on. --no-names = letters instead of names.');
   Writeln('                               What was read goes to stderr. --json = schema routine-history/1.');
   Writeln('                               Exit 0 = answered; 1 = no routine with a history (no repository, not tracked, or the index is older than the files); 2 = usage; 3 = unknown flag.');
-  Writeln('  drag-lint run-order          start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--own] [--json | --html] [--output <file>]');
+  Writeln('  drag-lint run-order          start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--depth N] [--own] [--json | --html] [--output <file>]');
   Writeln('                               what a program runs before Application.Run (start) or after it returns (end), in the order of the run (read-only, no index)');
   Writeln('                               Steps: initialization and finalization of each unit, class constructors and destructors, the main block, exit procedures,');
-  Writeln('                               unit variables, the memory manager, the end of the process. Each with file(line) and what it calls and frees, one level deep.');
+  Writeln('                               unit variables, the memory manager, the end of the process. Each with file(line) and what it calls and frees.');
+  Writeln('                               --depth N follows calls N deep, 1 to 10, default 3. The report counts and names the calls it did not follow.');
   Writeln('                               Order: the uses clauses as the compiler walks them, with the conditional code of the platform, the configuration and --define.');
   Writeln('                               Marks: thread-not-waited-for, used-after-finalization, hook-not-removed: places to look at first, not proved faults.');
   Writeln('                               A step with ? is not certain: the program has a class constructor only for a class it uses.');
@@ -3462,10 +3463,11 @@ begin
   end;
   if pVerb = 'run-order' then
   begin
-    Writeln('  drag-lint run-order          start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--own] [--json | --html] [--output <file>]');
+    Writeln('  drag-lint run-order          start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--depth N] [--own] [--json | --html] [--output <file>]');
     Writeln('                               what a program runs before Application.Run (start) or after it returns (end), in the order of the run (read-only, no index)');
     Writeln('                               Steps: initialization and finalization of each unit, class constructors and destructors, the main block, exit procedures,');
-    Writeln('                               unit variables, the memory manager, the end of the process. Each with file(line) and what it calls and frees, one level deep.');
+    Writeln('                               unit variables, the memory manager, the end of the process. Each with file(line) and what it calls and frees.');
+    Writeln('                               --depth N follows calls N deep, 1 to 10, default 3. The report counts and names the calls it did not follow.');
     Writeln('                               Order: the uses clauses as the compiler walks them, with the conditional code of the platform, the configuration and --define.');
     Writeln('                               Marks: thread-not-waited-for, used-after-finalization, hook-not-removed: places to look at first, not proved faults.');
     Writeln('                               A step with ? is not certain: the program has a class constructor only for a class it uses.');
@@ -4016,8 +4018,8 @@ begin
       '--project', '--scope', '--in', '--line', '--reason', '--config',
       '--format'];
   if pName = 'run-order' then
-    Result := ['--project', '--platform', '--config', '--define', '--own', '--json',
-      '--html', '--output'];
+    Result := ['--project', '--platform', '--config', '--define', '--depth', '--own',
+      '--json', '--html', '--output'];
   if pName = 'safe-delete' then
     Result := ['--preview-json', '--name', '--json', '--apply', '--no-backup', '--project',
       '--no-compile-gate', '--rsvars', '--build-timeout', '--build-in-project', '--db'];

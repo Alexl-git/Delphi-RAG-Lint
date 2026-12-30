@@ -9,6 +9,12 @@ interface
 uses
   System.SysUtils, System.Generics.Collections, DRagLint.Preprocess.Types, DRagLint.Report.RunOrder.Code;
 
+const
+  /// <summary>How many calls deep run-order looks when nobody says otherwise.</summary>
+  DEFAULT_CALL_DEPTH = 3;
+  /// <summary>The deepest it can be asked for.</summary>
+  MAX_CALL_DEPTH = 10;
+
 type
   /// <summary>What is known of a unit.</summary>
   TRunUnitState = (usSource, usNoSource, usMissing);
@@ -23,6 +29,8 @@ type
     Config: string;
     /// <summary>More conditional symbols, as with dcc -D.</summary>
     Defines: TArray<string>;
+    /// <summary>How many calls deep the content of a step is followed, 1 to MAX_CALL_DEPTH; 0 = DEFAULT_CALL_DEPTH.</summary>
+    Depth: Integer;
   end;
 
   /// <summary>One unit of the program.</summary>
@@ -52,6 +60,12 @@ type
     /// <summary>The scan of the source; nil without source. Owned by this object.</summary>
     property Code: TRunCode read FCode write FCode;
   end;
+
+  /// <summary>Told about one stretch of code that a step reaches.</summary>
+  /// <param name="pUnit">Its unit; nil = the program file.</param>
+  /// <param name="pBody">The stretch.</param>
+  /// <returns>False ends the walk.</returns>
+  TReachedCode = reference to function(pUnit: TRunUnit; const pBody: TCodeRange): Boolean;
 
   /// <summary>All units of one program, in initialization order.</summary>
   /// <remarks>Reads everything in Create; not thread-safe.</remarks>
@@ -97,6 +111,21 @@ type
     /// <param name="pRoutine">The routine.</param>
     /// <returns>False when no source of the program has it.</returns>
     function FindRoutine(pFrom: TRunUnit; const pName: string; out pUnit: TRunUnit; out pRoutine: TCodeRoutine): Boolean;
+    /// <summary>Finds the routine that a call in a routine means: a method of its own class first, then as FindRoutine.</summary>
+    /// <param name="pFrom">The unit the call stands in; nil = the program file.</param>
+    /// <param name="pCaller">The heading name of the calling routine, TFoo.Bar; '' = a section or the main block.</param>
+    /// <param name="pName">The name as called.</param>
+    /// <param name="pUnit">The unit that has the body; nil = the program file.</param>
+    /// <param name="pRoutine">The routine.</param>
+    /// <returns>False when no source has it, and for a method called through an object: its class is not known.</returns>
+    function FindCalled(pFrom: TRunUnit; const pCaller, pName: string; out pUnit: TRunUnit; out pRoutine: TCodeRoutine): Boolean;
+    /// <summary>Walks a stretch of code and the routines it calls, nearest first, as deep as the options say.</summary>
+    /// <param name="pUnit">The unit of the stretch; nil = the program file.</param>
+    /// <param name="pRange">Where to begin.</param>
+    /// <param name="pCaller">The heading name of the routine pRange is the body of, or ''.</param>
+    /// <param name="pTell">Told once about each stretch, pRange first.</param>
+    /// <remarks>The calls of a routine of Delphi's own sources are not followed.</remarks>
+    procedure Reach(pUnit: TRunUnit; const pRange: TCodeRange; const pCaller: string; const pTell: TReachedCode);
     /// <summary>The build as resolved: no field is empty.</summary>
     property Options: TRunOrderOptions read FOptions;
     property ProgramFile: string read FProgramFile;
@@ -104,6 +133,17 @@ type
     /// <summary>First initialized first, System and SysInit included.</summary>
     property Order: TList<TRunUnit> read FOrder;
   end;
+
+/// <summary>True for a source file that comes with Delphi.</summary>
+/// <param name="pFile">Full path.</param>
+/// <returns>True below the folder of RAD Studio.</returns>
+function IsDelphiSource(const pFile: string): Boolean;
+
+/// <summary>What names one body of the program.</summary>
+/// <param name="pUnit">Its unit; nil = the program file.</param>
+/// <param name="pBody">The body.</param>
+/// <returns>A key for a dictionary.</returns>
+function BodyKey(pUnit: TRunUnit; const pBody: TCodeRange): string;
 
 implementation
 
@@ -117,6 +157,16 @@ const
     'Vcl.Imaging', 'Vcl.Touch', 'Vcl.Samples', 'Vcl.Shell', 'Bde');
   VARIANTS_UNIT = 'System.Variants';
   IMPLIED_UNITS: array [0..1] of string = ('System', 'SysInit');
+
+function IsDelphiSource(const pFile: string): Boolean;
+begin
+  Result:= pFile.ToLower.Contains('\embarcadero\studio\');
+end;
+
+function BodyKey(pUnit: TRunUnit; const pBody: TCodeRange): string;
+begin
+  Result:= Format('%s:%d', [if Assigned(pUnit) then pUnit.Name else '', pBody.From]);
+end;
 
 { TRunUnit }
 
@@ -133,6 +183,7 @@ begin
   inherited Create;
   FOptions:= pOptions;
   FOptions.ProjectFile:= TPath.GetFullPath(pOptions.ProjectFile);
+  if FOptions.Depth <= 0 then FOptions.Depth:= DEFAULT_CALL_DEPTH;
   FAliases:= TDictionary<string, string>.Create;
   FOwnFiles:= TDictionary<string, string>.Create;
   FLibraryFiles:= TDictionary<string, string>.Create;
@@ -377,4 +428,65 @@ begin
   Result:= False;
 end;
 
+function TRunUnits.FindCalled(pFrom: TRunUnit; const pCaller, pName: string; out pUnit: TRunUnit; out pRoutine: TCodeRoutine): Boolean;
+const
+  OWN_PREFIX = 'Self.';
+var
+  Name: string;
+begin
+  Name:= if pName.StartsWith(OWN_PREFIX, True) then pName.Substring(Length(OWN_PREFIX)) else pName;
+  var Dot: Integer:= pCaller.LastIndexOf('.');
+  if (Dot > 0) and not Name.Contains('.') then
+  begin
+    pUnit:= pFrom;
+    var Code: TRunCode:= if Assigned(pFrom) then pFrom.Code else FProgramCode;
+    if Code.FindRoutine(pCaller.Substring(0, Dot + 1) + Name, pRoutine) then Exit(True);
+  end;
+  Result:= FindRoutine(pFrom, Name, pUnit, pRoutine);
+end;
+
+procedure TRunUnits.Reach(pUnit: TRunUnit; const pRange: TCodeRange; const pCaller: string; const pTell: TReachedCode);
+type
+  TStop = record
+    Unit_: TRunUnit;
+    Body: TCodeRange;
+    Name: string;
+    Level: Integer;
+  end;
+var
+  Waiting: TQueue<TStop>;
+  Seen: TDictionary<string, Boolean>;
+  Stop, Next: TStop;
+  Routine: TCodeRoutine;
+begin
+  if not pRange.Exists then Exit;
+  Waiting:= TQueue<TStop>.Create;
+  Seen:= TDictionary<string, Boolean>.Create;
+  try
+    Stop.Unit_:= pUnit;
+    Stop.Body:= pRange;
+    Stop.Name:= pCaller;
+    Stop.Level:= 0;
+    Seen.Add(BodyKey(pUnit, pRange), True);
+    Waiting.Enqueue(Stop);
+    while Waiting.Count > 0 do
+    begin
+      Stop:= Waiting.Dequeue;
+      if not pTell(Stop.Unit_, Stop.Body) then Exit;
+      if Stop.Level = FOptions.Depth then Continue;
+      if (Stop.Level > 0) and Assigned(Stop.Unit_) and IsDelphiSource(Stop.Unit_.FileName) then Continue;
+      for var Action: TCodeAction in (if Assigned(Stop.Unit_) then Stop.Unit_.Code else FProgramCode).Actions(Stop.Body) do
+      begin
+        if (Action.Kind <> caCall) or not FindCalled(Stop.Unit_, Stop.Name, Action.Target, Next.Unit_, Routine) then Continue;
+        Next.Body:= Routine.Body;
+        Next.Name:= Routine.Name;
+        Next.Level:= Stop.Level + 1;
+        if Seen.TryAdd(BodyKey(Next.Unit_, Next.Body), True) then Waiting.Enqueue(Next);
+      end;
+    end;
+  finally
+    Seen.Free;
+    Waiting.Free;
+  end;
+end;
 end.

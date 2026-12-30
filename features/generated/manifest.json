@@ -23318,7 +23318,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n897 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n898 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -24362,6 +24362,52 @@
         "by": "ENGINE",
         "build": "2.4.0",
         "surfaceHash": "229e058d9cc088420cae5a6a4f3978daf67b815c330c5f746be8604d03701022"
+      }
+    },
+    {
+      "id": "thread-not-waited-for",
+      "title": "Threads nobody waits for",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.14.0",
+      "summary": "Reports a thread or task that is started and that nobody waits for before the program ends, with what can happen and what to do",
+      "intro": "Read this when a program crashes or hangs now and then while it ends. The page shows the six ways to lose a thread, what the rule accepts as a wait, and what it found in real code.",
+      "help": {
+        "what": "The lint rule thread-not-waited-for, OFF by default and without an automatic fix. It reports BeginThread and CreateThread with a handle that is dropped or closed, a TThread object nobody keeps or frees, a wait with a time limit that then lets go, FreeOnTerminate and anonymous threads that nothing counts, and TTask.Run without Wait. The same threads are marked in `drag-lint run-order end`.",
+        "when": "Use it when a program gives an access violation or does not end after its window was closed, and before you ship a program that starts threads of its own.",
+        "example": "drag-lint lint-all --db App.sqlite --rule thread-not-waited-for",
+        "flags": "--enable `<id>` adds the rule to the default set; --rule `<id>` runs only this one. --db names the index; with it the thread classes of other units are known. --json prints the findings as JSON."
+      },
+      "wikiPage": "thread-not-waited-for",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule thread-not-waited-for"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint Mailer.pas --db <db> --rule thread-not-waited-for"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which threads of my program does nobody wait for?",
+          "command": "drag-lint lint-all --db <db> --rule thread-not-waited-for"
+        },
+        {
+          "ask": "My program gives an access violation after its window was closed. Is a thread the reason?",
+          "command": "drag-lint run-order end --project <App.dproj>"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-30",
+        "by": "ENGINE",
+        "build": "2.14.0",
+        "surfaceHash": "5c7eb12cd82cd6492d749c48f5f372c5523b27a56f8780d6463dbad4f170e739"
       }
     },
     {
@@ -35973,10 +36019,10 @@
       "summary": "Shows what a program runs before Application.Run and after it returns, in the true order, with links to the source and marks for likely crashes",
       "intro": "Read this when a program crashes while it starts or while it ends. run-order lists every step before Application.Run, or every step after it returns: initialization and finalization of each unit, class constructors and destructors, exit procedures, the release of unit variables, the memory manager. It follows the uses clauses as the compiler does, for the platform, configuration and defines you name, and says what each step calls and frees. Threads nobody waits for, units used after their finalization and hooks nobody takes back get a warning or a note.",
       "help": {
-        "what": "`drag-lint run-order end --project <x.dproj>` lists everything that happens after `Application.Run` returns, in the order of the run; `run-order start` lists everything before it. Each step names the unit, the file and the line, and what it calls or frees, followed one level deep. It reads the source files and needs no index.",
+        "what": "`drag-lint run-order end --project <x.dproj>` lists everything that happens after `Application.Run` returns, in the order of the run; `run-order start` lists everything before it. Each step names the unit, the file and the line, and what it calls or frees; calls are followed three deep, or as deep as `--depth` says. It reads the source files and needs no index.",
         "when": "Use it when a program crashes, hangs or reports a leak while it starts or ends, or before you move code into an `initialization` or `finalization` section.",
         "example": "```text\ndrag-lint run-order end --project App.dproj --platform win64 --html --output end.html\n```\n\nwrites two pages that link to each other: `end.html`, the program end, and `end-start.html`, the program start. Each has the steps as a graph, as a chart and as text. Every unit, class and line opens the source in the IDE. In RAD Studio, **drag-lint > Reports > Program start** and **Program end** show the same pages.",
-        "flags": "`--platform`, `--config` and `--define` choose the build whose conditional uses count. `--own` leaves out the steps of library units. `--json` or `--html` choose another format; `--output <file>` writes to a file. `--html` needs it."
+        "flags": "`--platform`, `--config` and `--define` choose the build whose conditional uses count. `--depth N` follows calls N deep (1 to 10). `--own` leaves out the steps of library units. `--json` or `--html` choose another format; `--output <file>` writes to a file. `--html` needs it."
       },
       "wikiPage": "run-order",
       "surfaces": [
@@ -35993,7 +36039,7 @@
         {
           "type": "cli",
           "verb": "run-order",
-          "usage": "drag-lint run-order start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--own] [--json | --html] [--output <file>]",
+          "usage": "drag-lint run-order start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--depth N] [--own] [--json | --html] [--output <file>]",
           "flags": [
             {
               "name": "--project",
@@ -36016,6 +36062,11 @@
               "summary": "more conditional symbols, for example those a build passes to the compiler or a library was built with."
             },
             {
+              "name": "--depth",
+              "arg": "N",
+              "summary": "how many calls deep the content of a step is followed, 1 to 10; without it 3."
+            },
+            {
               "name": "--own",
               "summary": "leave out the steps of library units; the order numbers stay."
             },
@@ -36034,7 +36085,11 @@
             }
           ],
           "helpOrder": 147,
-          "help": ["  drag-lint run-order          start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--own] [--json | --html] [--output <file>]", "                               what a program runs before Application.Run (start) or after it returns (end), in the order of the run (read-only, no index)", "                               Steps: initialization and finalization of each unit, class constructors and destructors, the main block, exit procedures,", "                               unit variables, the memory manager, the end of the process. Each with file(line) and what it calls and frees, one level deep.", "                               Order: the uses clauses as the compiler walks them, with the conditional code of the platform, the configuration and --define.", "                               Marks: thread-not-waited-for, used-after-finalization, hook-not-removed: places to look at first, not proved faults.", "                               A step with ? is not certain: the program has a class constructor only for a class it uses.", "                               --html writes the page and beside it <name>-start.html or <name>-end.html; they link to each other. Places open in the IDE.", "                               Not followed: units without source (order known, content not), packages and DLLs loaded at run time, Halt in the middle.", "                               A console program without Application.Run: the main block counts as a whole. Exit 0 = written; 1 = the output cannot be written;", "                               2 = usage, or no such program; 3 = unknown flag."]
+          "help": ["  drag-lint run-order          start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--depth N] [--own] [--json | --html] [--output <file>]", "                               what a program runs before Application.Run (start) or after it returns (end), in the order of the run (read-only, no index)", "                               Steps: initialization and finalization of each unit, class constructors and destructors, the main block, exit procedures,", "                               unit variables, the memory manager, the end of the process. Each with file(line) and what it calls and frees.", "                               --depth N follows calls N deep, 1 to 10, default 3. The report counts and names the calls it did not follow.", "                               Order: the uses clauses as the compiler walks them, with the conditional code of the platform, the configuration and --define.", "                               Marks: thread-not-waited-for, used-after-finalization, hook-not-removed: places to look at first, not proved faults.", "                               A step with ? is not certain: the program has a class constructor only for a class it uses.", "                               --html writes the page and beside it <name>-start.html or <name>-end.html; they link to each other. Places open in the IDE.", "                               Not followed: units without source (order known, content not), packages and DLLs loaded at run time, Halt in the middle.", "                               A console program without Application.Run: the main block counts as a whole. Exit 0 = written; 1 = the output cannot be written;", "                               2 = usage, or no such program; 3 = unknown flag."]
+        },
+        {
+          "type": "mcp",
+          "tool": "run_order"
         }
       ],
       "audience": "both",
@@ -36042,6 +36097,10 @@
         {
           "ask": "My program crashes when it ends. What runs then, and in which order?",
           "command": "drag-lint run-order end --project <App.dproj>"
+        },
+        {
+          "ask": "Which threads of my program does nobody wait for at the end?",
+          "command": "drag-lint run-order end --project <App.dproj>   (marks thread-not-waited-for)"
         },
         {
           "ask": "What runs before my main form is there?",
@@ -36056,7 +36115,7 @@
         "date": "2026-12-30",
         "by": "ENGINE",
         "build": "2.14.0",
-        "surfaceHash": "ce4bdda520c9bc19fca903f02ed863f0e5281ec7eb502cbd2712c2e6443cae68"
+        "surfaceHash": "0ed50b7bd60772fdafdf26781c5af168b4564b6d7ce5932fce378c97b867c769"
       }
     },
     {
@@ -40934,7 +40993,7 @@
       "summary": "MCP tools: find unit, text search, outline, callees, call tree, uses audit, cycles, index status, reindex and refactoring previews",
       "intro": "An assistant connected over MCP can ask which unit to add to uses, where a message, caption or SQL text comes from, what a file contains, who uses a unit, what a routine calls and whether the index is up to date, and can bring the index up to date. Seven more tools (safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper) show what a refactoring would change as a refactor-preview/1 document and never apply it. Each tool returns the JSON of its command-line verb, bounded, so nobody has to open the index file.",
       "help": {
-        "what": "Started with `drag-lint serve --db <index>`, the MCP server offers these tools of the command line: find_unit (which unit to add to uses), search_text (where a message, caption or SQL text comes from), outline (what a file contains), get_unit_usage (who uses a unit), find_callees (what a routine calls), index_status, reindex, and plan-only refactoring previews safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper and create_overload; since 2.7 also the read-only uses_audit, unit_cycles, call_tree, type_ancestors, helpers_of, happens_before and flow, since 2.8 repair_order, and since 2.9 find_deadcode and metrics.",
+        "what": "Started with `drag-lint serve --db <index>`, the MCP server offers these tools of the command line: find_unit (which unit to add to uses), search_text (where a message, caption or SQL text comes from), outline (what a file contains), get_unit_usage (who uses a unit), find_callees (what a routine calls), index_status, reindex, and plan-only refactoring previews safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper and create_overload; since 2.7 also the read-only uses_audit, unit_cycles, call_tree, type_ancestors, helpers_of, happens_before and flow, since 2.8 repair_order, since 2.9 find_deadcode and metrics, and since 2.15 run_order (what a program runs before its window is there or after it is closed).",
         "when": "Use it from an AI client when it should answer these questions from the index instead of grepping, or should bring a stale index up to date. The refactoring tools only plan: they never write a source file.",
         "example": "```text\ndrag-lint serve --db _D-RAG\\drag-lint.sqlite\n```\n\nStart the server, then call `find_callers` with `{\"name\": \"ApplyEditsGated\"}`: the reply lists `DRagLint.CLI.ApplyCreateOverloadEdits`, `DoCreateEnumHelper`, `DoExtractMethod`, `DoMoveMember`, `WriteFixerEdits`, each with file:line and `[certain]` (run on 2.3.0). `find_unit` needs a library index: in the connected server used here none was configured and `find_unit` with `TStringList` answered `[]`. If a tool answers short or stale, call `index_status`, then `reindex` with the .dproj."
       },
@@ -41039,6 +41098,10 @@
         {
           "type": "mcp",
           "tool": "metrics"
+        },
+        {
+          "type": "mcp",
+          "tool": "run_order"
         }
       ],
       "audience": "both",
@@ -41054,10 +41117,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "d6252764c8ceae782c7ca2b1a739e12fbd8c47d3ec3d9ffd21f63e1db03b5a65"
+        "build": "2.14.0",
+        "surfaceHash": "9f249824dfbd8edffb35aec1eef7d00aace84acc0427e20cc1646a5ef35c46a9"
       }
     },
     {
@@ -64924,6 +64987,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "thread-loop-without-terminated"
+      },
+      {
+        "id": "rule.thread-not-waited-for",
+        "title": "thread-not-waited-for",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A thread is started and nobody waits for it before the program ends: it can use what is freed already, or begin after the memory manag... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule thread-not-waited-for"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "thread-not-waited-for"
       },
       {
         "id": "rule.thread-resume-suspend",

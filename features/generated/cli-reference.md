@@ -2071,6 +2071,7 @@ Described in:
 * [Lint rules on SQL text: NULL, INSERT, joined words, LIKE wildcard](../../docs/wiki/sql-text-rules.md)
 * [Target compiler (--target-compiler)](../../docs/wiki/target-compiler.md)
 * [Text, message and nil-test rules: calls and tests that do nothing](../../docs/wiki/text-and-nil-rules.md)
+* [Threads nobody waits for](../../docs/wiki/thread-not-waited-for.md)
 * [Thread safety rules](../../docs/wiki/thread-safety-rules.md)
 * [type-name-prefix: expected letter from the ancestor chain](../../docs/wiki/Type-Name-Prefix-Origin.md)
 * [Lint rule: typed text between quotes of an SQL text (typed-text-in-sql-literal)](../../docs/wiki/typed-text-in-sql.md)
@@ -2247,6 +2248,7 @@ Described in:
 * [Taint analysis (SQL, command, path, deserialization, HTML, log)](../../docs/wiki/taint-analysis.md)
 * [Target compiler (--target-compiler)](../../docs/wiki/target-compiler.md)
 * [Text, message and nil-test rules: calls and tests that do nothing](../../docs/wiki/text-and-nil-rules.md)
+* [Threads nobody waits for](../../docs/wiki/thread-not-waited-for.md)
 * [Thread safety rules](../../docs/wiki/thread-safety-rules.md)
 * [type-name-prefix: expected letter from the ancestor chain](../../docs/wiki/Type-Name-Prefix-Origin.md)
 * [Application-level lint rules](../../docs/wiki/application-level-rules.md)
@@ -3453,7 +3455,7 @@ Described in:
 Shows what a program runs before Application.Run and after it returns, in the true order, with links to the source and marks for likely crashes.
 
 ```text
-drag-lint run-order start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--own] [--json | --html] [--output <file>]
+drag-lint run-order start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--depth N] [--own] [--json | --html] [--output <file>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -3462,6 +3464,7 @@ drag-lint run-order start|end --project <x.dproj|x.dpr> [--platform win32|win64]
 | `--platform` | `win32\|win64` | the platform whose conditional code counts. |  |
 | `--config` | `<name>` | the build configuration, for example Debug. |  |
 | `--define` | `A;B` | more conditional symbols, for example those a build passes to the compiler or a library was built with. |  |
+| `--depth` | `N` | how many calls deep the content of a step is followed, 1 to 10; without it 3. |  |
 | `--own` |  | leave out the steps of library units; the order numbers stay. |  |
 | `--json` |  | print the steps as JSON (schema run-order/1) instead of the text form. |  |
 | `--html` |  | write two linked pages, program start and program end, each with graph, chart and text. |  |

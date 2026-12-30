@@ -16,7 +16,7 @@
 > or "I wish it could...".
 
 **Code intelligence for Delphi: explains, checks, documents and refactors your projects.**
-It keeps an index of your code (897 lint rules, 433 on by default, 168 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
+It keeps an index of your code (898 lint rules, 433 on by default, 168 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -1071,7 +1071,7 @@ step 3), or build it from source:
 |---|---:|---|
 | [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 46 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
-| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 197 (+ 897 rules, 168 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
+| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 198 (+ 898 rules, 168 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 18 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
 | [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 38 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
@@ -1280,7 +1280,7 @@ Win64 build.
 | `datamodule split (<module> \| --name <module>) (--plan \| --part N (--preview-json \| --apply)) [--threshold N] (--db <project.sqlite> \| --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <bat>] [--platform win32\|win64] [--json]` | 2.2: how to cut one data module into smaller modules, and move one part out. `--plan` writes nothing: parts with their components, handlers, routines and the consumers to rewrite, the core that stays, refusals (single-part, shared-handler, cross-part-code, inherited-module, has-descendants, not-a-datamodule); a refused plan is still printed; exit 0 a plan that can be applied, 1 refused. `--part N --preview-json` (needs `--project`): every edit of moving part N into a new module as a refactor-preview/1 document, nothing written. `--part N --apply --project`: builds, writes all files or none, builds again, restores the tree when that fails; exit 0 applied, 1 the compile gate refused, 2 a named refusal | --name, --plan, --threshold, --part, --preview-json, --apply, --plan-hash, --no-backup, --rsvars, --platform, --db, --project, --json |
 | `data modules\|probe\|list\|export\|resume\|discard [--kind <k>] [--conn-file <file.json> \| --conn-env <VAR>] [--password-stdin] [--table <T>[,...]]... [--describe <table>] [--output <new folder>] [--to csv\|excel] [--job-dir <folder>] [--batch-rows N] [--timeouts <name=ms,...>] [--apply] [--verbose] [--json]` | (1.67, experimental) The plug-in data modules `dl-data-<kind>.exe` (protocol dl-data 1): `modules` lists every module found (manifest `data.modules.<kind>`, then `<engine>\modules\`, then `modules\x86\`) with version, bitness and capabilities; `probe` starts one; `list` shows the tables (`--describe` one table's columns); `export` writes every (or each `--table`) table of a source into a NEW folder of CSV files through the CSV module, in journaled batches of `--batch-rows` (default 1000), checking counts and checksum chains of both ends (dry run without `--apply`; `--timeouts` overrides the host waits; `--verbose` echoes module stderr); `resume` continues an interrupted export from its last committed batch; `discard` deletes only a job-owned export folder. No credential on the command line: `--conn` and `--password` are refused; give `--conn-file` / `--conn-env` and `--password-stdin`. See [data-modules](docs/wiki/data-modules.md) |
 | `happens-before (--a <event> --b <event> \| --preset randomize\|format-settings\|before-app-run\|before-login [--a <event>]) --db <db> [--json]` | Has event A (a write, a read, a call, a source line, an Application.Run) happened before event B on every execution? YES / NO (proven) / MAY (with a reason per judged site). Events: `write:<QName>`, `read:<QName>`, `call:<QName>`, `extcall:<Name>`, `extwrite:<Name>`, `app-run:<program>\|*`, `site:<file>:<line>[:<col>]`; in-force events `use:`, `free:` / `final-free:` / `held:` (a state that lasts from a site of A until a re-assignment or another mention); presets `randomize`, `format-settings`, `before-app-run`, `use-after-free`, `finalization`, `lock-held-when`. Read-only, on demand. Exit 0 YES, 1 NO or MAY, 2 usage / unknown target / missing or stale `--db`, 3 unknown flag | `--a`, `--b`, `--preset randomize`, `--max-routines N` (default 2000), `--max-seconds S` (default 60, 0 = none), `--json` |
-| `run-order start\|end --project <x.dproj\|x.dpr> [--platform win32\|win64] [--config <name>] [--define A;B] [--own] [--json \| --html] [--output <file>]` | What the program runs before `Application.Run` (`start`) or after it returns (`end`), step by step in the true order: units, class constructors and destructors, exit procedures, what each step calls and frees. Warnings and notes for threads nobody waits for, units used after their finalization and hooks nobody takes back. Text, JSON, or two linked pages with graph and chart; `--own` leaves out library units. Reads the source, needs no index |
+| `run-order start\|end --project <x.dproj\|x.dpr> [--platform win32\|win64] [--config <name>] [--define A;B] [--depth N] [--own] [--json \| --html] [--output <file>]` | What the program runs before `Application.Run` (`start`) or after it returns (`end`), step by step in the true order: units, class constructors and destructors, exit procedures, what each step calls and frees. Warnings and notes for threads nobody waits for, units used after their finalization and hooks nobody takes back. Text, JSON, or two linked pages with graph and chart; `--own` leaves out library units. Reads the source, needs no index |
 | [`ask`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/ask) `<question> --target <T> [--project <P.dproj>\|--in <U.pas>\|--db <idx>]` | Ask one report question (the 39 formal questions) and print the answer: the DocInsight remarks block the Reports menu copies, or the plain answer. All 39 questions answer in-process in the engine (exit 0 answered, 1 refused, 2 setup, 3 stale index) | `--to <B>`, `--server-db`, `--sql-db`, `--counterpart-db`, `--depth N`, `--cap N`, `--surface-cap N`, `--control <C>`, `--mode write\|read\|both`, `--max-rows N`, `--since <rev\|YYYY-MM-DD>`, `--min-support N`, `--coverage-db <idx>`, `--out-root <dir>`, `--pairs-file <f>`, `--allow-stale`, `--plain`, `--open`, `--resolve-only` |
 | `describe --bundle <folder>` (or `ask ... --describe`, `--describe-dry-run`) | Add an opt-in, labelled **AI-written** paragraph beside an existing chart bundle (`description.ai.md`, a grey box in `index.html`, `meta.json` `aiDescription`), written from its `facts.json` only -- never source text. **Off by default** (`aiDescribe.enabled` in `settings.json`); one OpenAI-compatible endpoint (default local Ollama); `--dry-run` prints exactly what would be sent. The answer is validated (every cited id exists, 120 words) or nothing is written. `document --qname X --describe-in-remarks <bundle> [--apply]` copies it into X's DocInsight block as an `<ai-description>` element, one `AI-written (model, date, facts sha):` line per sentence; `document --apply` and `--strip` never touch those lines | `--bundle`, `--dry-run`, `--describe-in-remarks` |
 | `ai-credential set\|clear\|status` | The shared AI credential of every drag-lint AI feature, in **Windows Credential Manager** (`drag-lint/ai/<integration>/<host>`); `set` reads the key from a prompt or stdin, never from the command line; `DRAGLINT_AI_KEY` is only the headless fallback | `--integration describe`, `--endpoint <url>` |
@@ -1301,7 +1301,7 @@ Win64 build.
 
 #### Lint
 
-**897 rules across 23 categories -- 735 built-in + 157 external `.scm` + 5 sample query rules (off), 433
+**898 rules across 23 categories -- 736 built-in + 157 external `.scm` + 5 sample query rules (off), 433
 enabled by default, 168 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1649,16 +1649,17 @@ CLI-only verbs).
 | `type_ancestors` | What a class or interface descends from or implements: the JSON of `query ancestors --json` |
 | `helpers_of` | The class and record helpers of a type: the JSON of `helpers-of --json` |
 | `border_links` | Which program sends a command constant and which one handles it, over a group of projects: the JSON of `query border-links --json` |
+| `run_order` | What a program runs before `Application.Run` or after it, in order, with marks for threads nobody waits for and for units used after their end: the JSON of `run-order --json` |
 | `find_deadcode` | Routines, methods and fields nothing in the index uses, candidates only (optional `kind`, `include_private`): the JSON of `find-deadcode --json` |
 | `metrics` | Size and complexity of the project, its folders, units, classes and routines (optional `level`, `in`, `halstead`): the JSON of `metrics --json` |
 | `happens_before` | Has event A happened before event B on every execution (`a`, `b` or `preset`): the JSON of `happens-before --json` |
 | `flow` | What can run after a routine (`from`), also through window messages, timers and event properties; with `to` the shortest way there: the JSON of `flow --json` |
 | `repair_order` | Where to start with many lint findings (optional `findings`, `top`, `in`, `since`, `coverage_db`): the JSON of `metrics --repair-order --json` |
 
-### Lint rule pack (897 rules)
+### Lint rule pack (898 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). Today: **897 rules across 23 categories -- 735
+external `.scm`). Today: **898 rules across 23 categories -- 736
 built-in, 157 external `.scm` and 5 sample query rules (off), 433 enabled by default, and 168 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
