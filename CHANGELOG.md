@@ -14,6 +14,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `character-of-empty-string` and `unsigned-loop-wraps-at-zero` (both off by default) say nothing about a parameter when every caller is known and passes a value it has tested, or a constant one.
 
 ## v2.13.0 -- 2026-12-30
+
 ### Read this first
 - **The first index run after the update reads every file again.** What the index stores has changed; `index` does it by itself, for a project and for the platform libraries.
 - 890 rules in 23 categories, 433 on by default (2.12.0: 882 rules, 449 on). No rule was removed. Three of the new rules are on; twenty older rules are off now and one is on: see "Fewer wrong findings".
