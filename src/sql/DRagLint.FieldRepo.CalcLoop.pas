@@ -90,16 +90,18 @@ end;
 function TLoopFinder.TextOf(pFirst: Integer): string;
 var
   VStart, VI, VCount: Integer;
+  VNames: TArray<string>;
 begin
   VStart := pFirst;
   for VI := pFirst + 1 to FPath.Count - 1 do
     if CompareText(FFields[FPath[VI]].FieldName, FFields[FPath[VStart]].FieldName) < 0 then
       VStart := VI;
-  Result := '';
   VCount := FPath.Count - pFirst;
+  SetLength(VNames, VCount + 1);
   for VI := 0 to VCount - 1 do
-    Result := Result + FFields[FPath[pFirst + (VStart - pFirst + VI) mod VCount]].FieldName + ARROW;
-  Result := Result + FFields[FPath[VStart]].FieldName;
+    VNames[VI] := FFields[FPath[pFirst + (VStart - pFirst + VI) mod VCount]].FieldName;
+  VNames[VCount] := VNames[0];
+  Result := string.Join(ARROW, VNames);
 end;
 
 procedure TLoopFinder.Visit(pIndex: Integer);

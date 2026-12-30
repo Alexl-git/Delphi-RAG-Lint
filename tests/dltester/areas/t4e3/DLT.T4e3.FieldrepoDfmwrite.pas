@@ -507,7 +507,7 @@ begin
   GSeq.Add(Cut = pWant, Cut);
   // ---- round trip ----
   var Rr: TDLProcResult:= Rd([], pDfm, GY);
-  GSeq.Add((Rr.ExitCode = 0) and Has(Rr, 'direction dfm-to-repo, 3 changes, 0 blocked, 0 unchecked')  // dl:ok boolean-expression-complexity@1dcf -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
+  GSeq.Add((Rr.ExitCode = 0) and Has(Rr, 'direction dfm-to-repo, 3 changes, 0 blocked, 0 unchecked')  // dl:ok boolean-expression-complexity@cf19 -- REVIEWED 2026-12-30 FIELDCLASS314 (first 2026-12-08 DTEST4E-LINT): test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and Has(Rr, '[1] update DL_FIELDS_INFO ORDERS|DESCR FIELD_PROPS:  -> BlobType = ftMemo')
     and (TRegEx.Matches(Rr.StdOut, '^\[\d+\] update DL_FIELDS_INFO ', [roMultiLine]).Count = 1)
     and (TRegEx.Matches(Rr.StdOut, '^\[\d+\] insert DL_GRID_COLUMNS frmAllKinds\|GridView\|', [roMultiLine]).Count = 2)

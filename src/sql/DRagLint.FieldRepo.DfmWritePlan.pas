@@ -1340,18 +1340,17 @@ end;
 { One warning per dataset for the changes of PlanClass. }
 procedure TDfmWritePlanner.WarnClasses;
 var
-  VFields: string;
+  VFields: TArray<string>;
   VI: Integer;
 begin
-  VFields := '';
+  VFields := nil;
   for VI := 0 to FItems.Count - 1 do
     if (FItems[VI].Action = dwaClass) and (FItems[VI].FileIndex = FFileIndex) and SameText(FItems[VI].Dataset, FDataset.Name) then
-      VFields := VFields + (if VFields = '' then '' else ', ') + Format('%s %s -> %s [%d]', [FItems[VI].Component, FChanges[VI].OldValue,
-        FChanges[VI].NewValue, VI + 1]);
-  if VFields <> '' then
+      VFields := VFields + [Format('%s %s -> %s [%d]', [FItems[VI].Component, FChanges[VI].OldValue, FChanges[VI].NewValue, VI + 1])];
+  if Length(VFields) > 0 then
     FWarnings.Add(Format('%s %s: field classes that FireDAC refuses when the dataset is opened (Type mismatch for field), as write-dfm wrote '
       + 'them before 2.14: %s. Select these changes, unless FormatOptions of the connection or the dataset maps the types',
-      [ExtractFileName(FForm.FileName), FDataset.Name, VFields]));
+      [ExtractFileName(FForm.FileName), FDataset.Name, string.Join(', ', VFields)]));
 end;
 
 { The column behind a dataset field; '' = the dataset does not state it. }

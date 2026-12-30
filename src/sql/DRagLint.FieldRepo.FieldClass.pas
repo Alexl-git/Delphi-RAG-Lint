@@ -216,13 +216,15 @@ end;
 function WithFieldClass(const pProps, pClass: string): string;
 var
   VLine: string;
+  VLines: TArray<string>;
 begin
-  Result := '';
+  VLines := nil;
   for VLine in pProps.Replace(#13, '').Split([#10]) do
     if (VLine <> '') and not StartsText(CLASS_LINE_START, VLine) then
-      Result := Result + (if Result = '' then '' else LINE_BREAK) + VLine;
+      VLines := VLines + [VLine];
   if pClass <> '' then
-    Result := Result + (if Result = '' then '' else LINE_BREAK) + CLASS_LINE_START + pClass;
+    VLines := VLines + [CLASS_LINE_START + pClass];
+  Result := string.Join(LINE_BREAK, VLines);
 end;
 
 end.

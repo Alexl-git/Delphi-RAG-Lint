@@ -102,12 +102,12 @@ end;
   one: '*NAME TClass'. pCalcCode = the statements of OnCalcFields. }
 procedure TDLV314ClassTest.Make(const pName, pDataset: string; const pFields: TArray<string>; const pCalcCode: string);
 var
-  VField, VName, VClass, VLine, VObjects, VDecls, VDfm, VPas: string;
-  VParts, VHead: TArray<string>;
+  VField, VName, VClass, VLine, VDfm, VPas: string;
+  VParts, VHead, VObjects, VDecls: TArray<string>;
   VIsCalc: Boolean;
 begin
-  VObjects := '';
-  VDecls := '';
+  VObjects := nil;
+  VDecls := nil;
   for VField in pFields do
   begin
     VParts := VField.Split(['|']);
@@ -115,23 +115,23 @@ begin
     VIsCalc := VHead[0].StartsWith('*');
     VName := VHead[0].Replace('*', '');
     VClass := VHead[1];
-    VDecls := VDecls + '    q' + VName + ': ' + VClass + ';' + NL;
-    VObjects := VObjects + '    object q' + VName + ': ' + VClass + NL;
+    VDecls := VDecls + ['    q' + VName + ': ' + VClass + ';' + NL];
+    VObjects := VObjects + ['    object q' + VName + ': ' + VClass + NL];
     if VIsCalc then
-      VObjects := VObjects + '      FieldKind = fkCalculated' + NL;
-    VObjects := VObjects + '      FieldName = ' + QuotedStr(VName) + NL;
+      VObjects := VObjects + ['      FieldKind = fkCalculated' + NL];
+    VObjects := VObjects + ['      FieldName = ' + QuotedStr(VName) + NL];
     if VIsCalc then
-      VObjects := VObjects + '      Calculated = True' + NL;
+      VObjects := VObjects + ['      Calculated = True' + NL];
     for VLine in Copy(VParts, 1) do
-      VObjects := VObjects + '      ' + VLine + NL;
-    VObjects := VObjects + '    end' + NL;
+      VObjects := VObjects + ['      ' + VLine + NL];
+    VObjects := VObjects + ['    end' + NL];
   end;
   VDfm := 'object dm' + pName + ': Tdm' + pName + NL + '  Height = 150' + NL + '  Width = 215' + NL + '  object q: ' + pDataset + NL
     + (if pCalcCode = '' then '' else '    OnCalcFields = qCalcFields' + NL)
     + (if pDataset = 'TFDQuery' then '    UpdateOptions.UpdateTableName = ''T''' + NL else '')
-    + '    SQL.Strings = (' + NL + '      ''SELECT * FROM T'')' + NL + VObjects + '  end' + NL + 'end' + NL;
+    + '    SQL.Strings = (' + NL + '      ''SELECT * FROM T'')' + NL + string.Join('', VObjects) + '  end' + NL + 'end' + NL;
   VPas := 'unit ' + pName + ';' + NL + 'interface' + NL + 'uses' + NL + '  System.Classes, Data.DB, FireDAC.Comp.Client;' + NL + 'type' + NL
-    + '  Tdm' + pName + ' = class(TDataModule)' + NL + '    q: ' + pDataset + ';' + NL + VDecls
+    + '  Tdm' + pName + ' = class(TDataModule)' + NL + '    q: ' + pDataset + ';' + NL + string.Join('', VDecls)
     + (if pCalcCode = '' then '' else '    procedure qCalcFields(DataSet: TDataSet);' + NL) + '  end;' + NL + 'implementation' + NL + '{$R *.dfm}' + NL
     + (if pCalcCode = '' then '' else 'procedure Tdm' + pName + '.qCalcFields(DataSet: TDataSet);' + NL + 'begin' + NL + '  ' + pCalcCode + NL + 'end;' + NL)
     + 'end.' + NL;
@@ -226,21 +226,22 @@ const
   DEFAULT_SIZES: array[0..4] of string = ('TBCDField=4', 'TBytesField=16', 'TVarBytesField=16', 'TStringField=20', 'TWideStringField=20');
 var
   VTypes: TArray<TArray<string>>;
-  VDdl, VNames, VText, VBlock, VClass, VSize, VWrong, VSizeLine: string;
+  VText, VBlock, VClass, VSize, VWrong, VSizeLine: string;
+  VColumns, VNames: TArray<string>;
   VI: Integer;
 begin
   VTypes := Measured;
   Assert.AreEqual<Integer>(173, Length(VTypes), 'control');
-  VDdl := 'CREATE TABLE T (ID INTEGER NOT NULL';
-  VNames := 'ID';
+  VColumns := ['  ID INTEGER NOT NULL'];
+  VNames := ['ID'];
   for VI := 0 to High(VTypes) do
   begin
-    VDdl := VDdl + ',' + NL + '  C' + VI.ToString + ' ' + VTypes[VI][0];
-    VNames := VNames + ',C' + VI.ToString;
+    VColumns := VColumns + ['  C' + VI.ToString + ' ' + VTypes[VI][0]];
+    VNames := VNames + ['C' + VI.ToString];
   end;
-  Start(VDdl + ',' + NL + '  PRIMARY KEY (ID));');
+  Start('CREATE TABLE T (' + NL + string.Join(',' + NL, VColumns) + ',' + NL + '  PRIMARY KEY (ID));');
   Make('uAll', 'TFDQuery', ['ID TIntegerField']);
-  VText := Write('uAll', VNames);
+  Write('uAll', string.Join(',', VNames));
   VText := TextOf('uAll.dfm');
   VWrong := '';
   for VI := 0 to High(VTypes) do
@@ -425,7 +426,8 @@ end;
 
 procedure TDLV314ClassTest.O1_OlderFormIsRepaired;
 var
-  VText, VPlan, VPick: string;
+  VText, VPlan: string;
+  VPick: TArray<string>;
   VMatch: TMatch;
   VR: TDLRunResult;
 begin
@@ -438,10 +440,10 @@ begin
   Assert.Contains(TextOf('uOld.dfm'), 'object qPRICE: TBCDField', '--apply does not change a class');
   VR := RunRepo(['write-dfm', '--dfm', 'uOld.dfm', '--dataset', 'q', '--direction', 'repo-to-dfm']);
   VPlan := TRegEx.Match(VR.Both, '(?m)^# plan \w+').Value;
-  VPick := VPlan;
+  VPick := [VPlan];
   for VMatch in TRegEx.Matches(VR.Both, '(?m)^\[(\d+)\][^\r\n]* class: TBCDField -> ') do
-    VPick := VPick + NL + VMatch.Groups[1].Value;
-  TFile.WriteAllText(TPath.Combine(FDir, 'pick.txt'), VPick + NL, TEncoding.ASCII);
+    VPick := VPick + [VMatch.Groups[1].Value];
+  TFile.WriteAllText(TPath.Combine(FDir, 'pick.txt'), string.Join(NL, VPick) + NL, TEncoding.ASCII);
   VR := RunRepo(['write-dfm', '--dfm', 'uOld.dfm', '--dataset', 'q', '--direction', 'repo-to-dfm', '--select', 'pick.txt']);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   VText := TextOf('uOld.dfm');
