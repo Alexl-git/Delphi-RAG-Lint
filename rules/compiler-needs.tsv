@@ -677,10 +677,12 @@ repo-enum-drift	0	any
 repo-field-unused	0	any
 repo-generator-drift	0	any
 repo-grid-column-unknown-field	0	any
+repo-handler-drift	0	any
 repo-handler-orphan	0	any
 repo-key-field-drift	0	any
 repo-lookup-dataset-missing	0	any
 repo-lookup-keyfields-drift	0	any
+repo-orm-unit-drift	0	any
 repo-persistent-field-unknown	0	any
 repo-required-not-honoured	0	any
 repo-size-drift	0	any
@@ -708,11 +710,13 @@ rule-skipped-budget	0	any
 same-call-twice-in-a-row	0	any
 same-variable-two-var-params	0	any
 schema-computed-column-written	0	any
+schema-join-not-on-key	0	any
 schema-length-bound	0	any
 schema-maxlen-drift	0	any
 schema-precision-loss	0	any
 schema-required-not-set	0	any
 schema-required-set-null	0	any
+schema-search-without-index	0	any
 schema-type-mismatch	0	any
 schema-unknown-column	0	any
 schema-value-not-in-check	0	any

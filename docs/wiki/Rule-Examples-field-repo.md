@@ -366,6 +366,108 @@ DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, PRIMARY_KEY=1
 DL_DATASETS_INFO: DS_ID=1, UPDATE_TABLE_NAME=ORDERS, KEY_FIELD=ID, NAME_GENERATOR=GEN_ORDERS_ID
 ```
 
+## repo-handler-drift
+
+The handler of a field event in a form is not the code the field repository stores for it
+
+The repository stores one code for the field, and this form has another one. The same column looks different on two forms.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+    OrdersSHIP_NAME: TStringField;
+    procedure OrdersSHIP_NAMEGetText(Sender: TField; var Text: string; DisplayText: Boolean);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.OrdersSHIP_NAMEGetText(Sender: TField; var Text: string; DisplayText: Boolean);
+begin
+  Text := Trim(Sender.AsString);
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    SQL.Strings = (
+      'select SHIP_NAME from ORDERS')
+    object OrdersSHIP_NAME: TStringField
+      FieldName = 'SHIP_NAME'
+      OnGetText = OrdersSHIP_NAMEGetText
+      Size = 60
+    end
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIP_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60, ONGETTEXT_BODY=Text := Sender.AsString.ToUpper;
+```
+
+**Right**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+    OrdersSHIP_NAME: TStringField;
+    procedure OrdersSHIP_NAMEGetText(Sender: TField; var Text: string; DisplayText: Boolean);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.OrdersSHIP_NAMEGetText(Sender: TField; var Text: string; DisplayText: Boolean);
+begin
+  Text := Sender.AsString.ToUpper;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    SQL.Strings = (
+      'select SHIP_NAME from ORDERS')
+    object OrdersSHIP_NAME: TStringField
+      FieldName = 'SHIP_NAME'
+      OnGetText = OrdersSHIP_NAMEGetText
+      Size = 60
+    end
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIP_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60, ONGETTEXT_BODY=Text := Sender.AsString.ToUpper;
+```
+
 ## repo-handler-orphan
 
 Field repository handler body without its DFM event binding, or a DFM handler on a field whose repository body is empty
@@ -583,6 +685,75 @@ end
 DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CUSTOMER, FIELD_KIND=3, ISLOOKUP=1, DESTTABLE=CUSTOMER, SOURCEKEY=CUSTOMER_ID, DESTKEY=ID, DESTVALUE=NAME, LOOKUP_DATASET=Customers
 ```
 
+## repo-orm-unit-drift
+
+A generated ORM unit does not have the properties the field repository generates today
+
+The table got a column, and the generated unit was not written again. The program loads and saves the row without that value, and nothing says so.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit iORDERS;
+
+interface
+
+type
+  ImcORDERS = interface
+    ['{5C7A0E6B-5E0B-4B1A-9C55-0A6A2B1D7F10}']
+    {$REGION 'DB-RAD 1'}
+    function GetID: Int64;
+    procedure SetID(const pValue: Int64);
+    {$ENDREGION 'DB-RAD 1'}
+    {$REGION 'DB-RAD 2'}
+    property ID : Int64 read GetID write SetID;
+    {$ENDREGION 'DB-RAD 2'}
+  end;
+
+implementation
+
+end.
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIP_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60
+```
+
+**Right**
+
+```pascal
+unit iORDERS;
+
+interface
+
+type
+  ImcORDERS = interface
+    ['{5C7A0E6B-5E0B-4B1A-9C55-0A6A2B1D7F10}']
+    {$REGION 'DB-RAD 1'}
+    function GetID: Int64;
+    procedure SetID(const pValue: Int64);
+    function GetSHIP_NAME: string;
+    procedure SetSHIP_NAME(const pValue: string);
+    {$ENDREGION 'DB-RAD 1'}
+    {$REGION 'DB-RAD 2'}
+    property ID : Int64 read GetID write SetID;
+    property SHIP_NAME : string read GetSHIP_NAME write SetSHIP_NAME;
+    {$ENDREGION 'DB-RAD 2'}
+  end;
+
+implementation
+
+end.
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIP_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60
+```
+
 ## repo-visible-drift
 
 Visible of a field or grid column disagrees with the VISIBLE flag of the field repository
@@ -726,6 +897,112 @@ DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=QTY, FIELD_KIND=1, FIELD_TYPE=8
 DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=TOTAL, FIELD_KIND=1, FIELD_TYPE=27, COMPUTED_SOURCE=(QTY * PRICE)
 ```
 
+## schema-join-not-on-key
+
+SQL joins two tables on other columns than their foreign key, or on a part of it (field repository)
+
+The tables are linked by a foreign key, and the query compares two other columns. Two customers with one name each get the orders of the other.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure ShowOrders;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.ShowOrders;
+begin
+  Orders.SQL.Text := 'select O.ID, C.NAME from ORDERS O join CUSTOMERS C on C.NAME = O.SHIP_NAME';
+  Orders.Open;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CUSTOMER_ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIP_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60
+DL_FIELDS_INFO: TABLE_NAME=CUSTOMERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=CUSTOMERS, FIELD_NAME=NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60
+DL_CONSTRAINTS: CONSTRAINT_NAME=PK_CUSTOMERS, TABLE_NAME=CUSTOMERS, KIND=PK
+DL_CONSTRAINT_COLUMNS: CONSTRAINT_NAME=PK_CUSTOMERS, POSITION=0, COLUMN_NAME=ID
+DL_CONSTRAINTS: CONSTRAINT_NAME=FK_ORDERS_CUSTOMERS, TABLE_NAME=ORDERS, KIND=FK, REF_TABLE=CUSTOMERS, REF_CONSTRAINT=PK_CUSTOMERS
+DL_CONSTRAINT_COLUMNS: CONSTRAINT_NAME=FK_ORDERS_CUSTOMERS, POSITION=0, COLUMN_NAME=CUSTOMER_ID
+```
+
+**Right**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure ShowOrders;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.ShowOrders;
+begin
+  Orders.SQL.Text := 'select O.ID, C.NAME from ORDERS O join CUSTOMERS C on C.ID = O.CUSTOMER_ID';
+  Orders.Open;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CUSTOMER_ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIP_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60
+DL_FIELDS_INFO: TABLE_NAME=CUSTOMERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=CUSTOMERS, FIELD_NAME=NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60
+DL_CONSTRAINTS: CONSTRAINT_NAME=PK_CUSTOMERS, TABLE_NAME=CUSTOMERS, KIND=PK
+DL_CONSTRAINT_COLUMNS: CONSTRAINT_NAME=PK_CUSTOMERS, POSITION=0, COLUMN_NAME=ID
+DL_CONSTRAINTS: CONSTRAINT_NAME=FK_ORDERS_CUSTOMERS, TABLE_NAME=ORDERS, KIND=FK, REF_TABLE=CUSTOMERS, REF_CONSTRAINT=PK_CUSTOMERS
+DL_CONSTRAINT_COLUMNS: CONSTRAINT_NAME=FK_ORDERS_CUSTOMERS, POSITION=0, COLUMN_NAME=CUSTOMER_ID
+```
+
 ## schema-required-set-null
 
 Clear, Null or a NULL in SQL that reaches a NOT NULL column which the database does not fill (field repository)
@@ -822,6 +1099,106 @@ end
 
 ```text
 DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CUSTOMER, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=20, NULL_FLAG=1
+```
+
+## schema-search-without-index
+
+SQL searches a table by a column that no index of it starts with (field repository)
+
+No index of the table starts with the column, so the database reads every row to find a few. With a small test database nobody notices.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure ShowOrders;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.ShowOrders;
+begin
+  Orders.SQL.Text := 'select ID from ORDERS where SHIP_NAME = :NAME';
+  Orders.Open;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CUSTOMER_ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIP_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60
+DL_TABLES_INFO: TABLE_NAME=ORDERS, RELATION_KIND=PERSISTENT
+DL_INDICES: INDEX_NAME=IX_ORDERS_CUSTOMER, TABLE_NAME=ORDERS
+DL_INDEX_SEGMENTS: INDEX_NAME=IX_ORDERS_CUSTOMER, POSITION=0, COLUMN_NAME=CUSTOMER_ID
+```
+
+**Right**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure ShowOrders;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.ShowOrders;
+begin
+  Orders.SQL.Text := 'select ID from ORDERS where CUSTOMER_ID = :CUSTOMER and SHIP_NAME = :NAME';
+  Orders.Open;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CUSTOMER_ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIP_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60
+DL_TABLES_INFO: TABLE_NAME=ORDERS, RELATION_KIND=PERSISTENT
+DL_INDICES: INDEX_NAME=IX_ORDERS_CUSTOMER, TABLE_NAME=ORDERS
+DL_INDEX_SEGMENTS: INDEX_NAME=IX_ORDERS_CUSTOMER, POSITION=0, COLUMN_NAME=CUSTOMER_ID
 ```
 
 ## schema-value-not-in-check
