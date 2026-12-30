@@ -234,6 +234,7 @@ uses
   DRagLint.FieldRepo.GridViewEvents,
   DRagLint.FieldRepo.GridWrite,
   DRagLint.FieldRepo.GridWrite.Untangle,
+  DRagLint.Sql.WideBind,
   DRagLint.Refactor.UndoJournal;
 
 const
@@ -522,9 +523,9 @@ end;
 
 procedure TSetupLike.ClearStated(pRepo: TFDConnection);
 begin
-  pRepo.ExecSQL(SQL_CLEAR, [FTable]);
+  ExecWide(pRepo, SQL_CLEAR, [FTable]);
   if RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_PROVENANCE then
-    pRepo.ExecSQL(SQL_CLEAR_PROVENANCE, [FTable]);
+    ExecWide(pRepo, SQL_CLEAR_PROVENANCE, [FTable]);
   SetRepoMeta(pRepo, REPO_META_VISIBLE_STATED, '1');
 end;
 
