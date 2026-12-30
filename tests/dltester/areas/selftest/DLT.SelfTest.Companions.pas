@@ -20,6 +20,8 @@ type
     [Test] procedure DllsFitTheTester;
     /// <summary>A 32-bit child gets the x86 half of the private Firebird, a 64-bit child the root; the tester keeps its own values. Control: a root without the x86 engine changes nothing.</summary>
     [Test] procedure ChildGetsItsFirebird;
+    /// <summary>No area makes a private Firebird of its own: only TDLFbScratch.Embed knows what the 32-bit engine needs. Control: DLT.FbScratch itself is found.</summary>
+    [Test] procedure OneUnitMakesTheFirebird;
     /// <summary>A file that is held for a moment is copied; a held target with the same bytes is left; one held for longer, a held target with other bytes, and one that is not there, is an error that names it.</summary>
     [Test] procedure HeldFileIsCopiedOrNamed;
     /// <summary>Only a program that prints the version of this tree counts; an older one, a longer number and one that does not know --version do not.</summary>
@@ -109,6 +111,26 @@ begin
   finally
     SetEnvironmentVariable('FIREBIRD', if OldRoot = '' then nil else PChar(OldRoot));
   end;
+end;
+
+{ The units below pDir with the engine's DLL in code; a comment does not count. }
+function MakersOfAFirebird(const pDir: string): TArray<string>;
+begin
+  Result:= nil;
+  for var F: string in TDirectory.GetFiles(pDir, '*.pas', TSearchOption.soAllDirectories) do
+    for var L: string in TFile.ReadAllLines(F) do
+      if L.Contains('engine13.dll''') and not L.TrimLeft.StartsWith('//') then
+      begin
+        Result:= Result + [ExtractFileName(F)];
+        Break;
+      end;
+end;
+
+procedure TDLCompanionCases.OneUnitMakesTheFirebird;
+begin
+  Assert.AreEqual('DLT.SelfTest.Companions.pas', string.Join(' ', MakersOfAFirebird(TDLPaths.Repo('tests\dltester\areas'))),
+    'use TDLFbScratch.Embed: a copy of the installed Firebird serves the 64-bit engine only');
+  Assert.IsTrue(string.Join(' ', MakersOfAFirebird(TDLPaths.Repo('tests\dltester\common'))).Contains('DLT.FbScratch.pas'), 'control');
 end;
 
 procedure TDLCompanionCases.HeldFileIsCopiedOrNamed;

@@ -128,7 +128,7 @@ begin
         try
           TFile.AppendAllText(F, Entry('T' + N.ToString, 'EDuring', 1), TEncoding.ASCII);
         except
-          on E: EInOutError do Continue;  { DLBattery reads the file at this moment }
+          on E: Exception do Continue;  { DLBattery reads the file at this moment }
         end;
       end;
     end);

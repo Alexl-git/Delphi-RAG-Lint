@@ -226,7 +226,7 @@ begin
     for var D: string in WorkFolders(pCase.WorkDir) do Work.Take(D, TPath.Combine(TPath.Combine(Result, 'work'), ExtractFileName(D)));
     TFile.WriteAllText(TPath.Combine(Result, 'run.txt'), string.Join(sLineBreak, ['test: ' + CurrentTest, 'engine: ' + pCase.Exe,
       'command line: ' + pCase.CommandLine, 'working folder: ' + pCase.WorkDir, Format('exit code: %d (0x%.8x)', [pCase.ExitCode, Cardinal(pCase.ExitCode)]),
-      'time: ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Now), 'TEMP: ' + GetEnvironmentVariable('TEMP'), 'work folders of the run: ' + TDLWorkDir.Root, Work.Notes.Text]),
+      'time: ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Now), 'TEMP: ' + GetEnvironmentVariable('TEMP'), 'work folders of the run: ' + TDLWorkDir.Root, Work.Notes.Text]),  // dl-hyg:ok TEMP is a line of text in run.txt, no place to write
       TEncoding.UTF8);
   finally
     Work.Free;
