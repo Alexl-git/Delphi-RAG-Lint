@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 882. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 889. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -25,12 +25,14 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`begin-end-pair-not-in-finally`](begin-end-pair-not-in-finally.md) - BeginUpdate/EndUpdate style pair whose closing call is missing or not in a finally -- an exception leaves the resource held
 * [`blocking-call-in-main-thread`](blocking-call-in-main-thread.md) - Form or frame method waits with no time limit (WaitFor, WaitForSingleObject INFINITE, TTask.WaitForAll, TThread.Sleep) -- the UI freezes
 * [`boolean-comparison-precedence`](boolean-comparison-precedence.md) - Boolean comparison whose and / or binds tighter than the comparison
+* [`buffer-length-in-bytes`](buffer-length-in-bytes.md) - SizeOf of an array of Char given to a routine that counts characters (GetModuleFileName, StrPLCopy): the buffer is only half as long as the routine believes
 * [`case-magic-numbers`](case-magic-numbers.md) - Case label is a literal -- consider naming the constant
 * [`cast-before-free`](cast-before-free.md) - Free is TObject's own method (Destroy is virtual): the cast adds nothing -- a wrong hard cast is not checked, and `as` raises EInvalidCast BEFORE freeing (the object leaks). Write X.Free.
 * [`catch-all-not-handled`](catch-all-not-handled.md) - `on E: Exception do` whose statement neither raises, logs nor reads the exception. An empty handler is try-except-swallowed's; a specific exception class is not reported
 * [`char-count-as-bytes`](char-count-as-bytes.md) - Character count used as a byte count
 * [`char-range-almost-complete`](char-range-almost-complete.md) - Character range misses the last of its class: a..y, A..Y, 0..8
 * [`char-to-pchar`](char-to-pchar.md) - PChar of a Char variable: the character code becomes the address. Cast a one-character string instead: PChar(string(C)).
+* [`character-of-empty-string`](character-of-empty-string.md) - S\[1] or S\[Length(S)] of a text that the routine never tested for being empty: an access violation for an empty string
 * [`classname-string-compare`](classname-string-compare.md) - Comparing ClassName (or ClassNameIs) to a string literal is fragile -- use 'is' or InheritsFrom().
 * [`closure-captures-loop-local`](closure-captures-loop-local.md) - Anonymous method captures a local assigned inside the loop and runs later -- every closure sees the last value
 * [`code-after-exit`](code-after-exit.md) - Unreachable code after a statement that always leaves (Exit/raise/Break/Continue/Halt)
@@ -154,6 +156,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`implicit-ansi-string-conversion`](implicit-ansi-string-conversion.md) - A variable declared string / UnicodeString assigned to a name declared AnsiString / RawByteString / ShortString, or passed to such a value / const parameter of a routine of the same unit: the compiler converts to the ANSI code page and every character the page lacks becomes '?'. Needs --db; declared types only (bare identifiers, no inference); explicit casts are unicode-to-ansi-cast. Convert explicitly (UTF8Encode, TEncoding) or use one string type
 * [`inconsistent-lock-protection`](inconsistent-lock-protection.md) - A field written inside a TCriticalSection Enter / Leave (Acquire / Release) or TMonitor.Enter / Exit region in one method and written outside any such region in another method of the same class (per unit; constructors, destructors, AfterConstruction and BeforeDestruction not counted). Needs --db. Take the same lock on every write
 * [`index-before-bounds-check`](index-before-bounds-check.md) - The element access comes before the test that bounds its index in this and/or chain -- put the bound test first (it short-circuits left to right).
+* [`index-check-admits-count`](index-check-admits-count.md) - An index check that lets the count itself through (`if I > L.Count then Exit`) before L\[I]: the last index is Count - 1
 * [`index-possibly-out-of-range`](index-possibly-out-of-range.md) - Array index not proven within the array's range on both sides (proof-failure sweep, OFF from 2.4: enable for an audit) -- ERangeError is only the last resort
 * [`indexof-result-unchecked`](indexof-result-unchecked.md) - IndexOf/Pos result used directly as an index -- it is -1 (0 for Pos) when the item is absent; store it and test it first.
 * [`indexof-skips-first`](indexof-skips-first.md) - IndexOf of a list compared with > 0: the first entry has the index 0 and counts as not found
@@ -206,6 +209,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`modal-result-ignored`](modal-result-ignored.md) - A dialog has OK and Cancel, and no code looks which one was pressed; lint-all only
 * [`modal-window-in-synchronize`](modal-window-in-synchronize.md) - Code given to TThread.Synchronize or TThread.Queue opens a window that waits for the user, directly or through calls: other waiting calls and their threads stand still; lint-all only
 * [`money-as-float`](money-as-float.md) - Money amount held as floating point
+* [`move-one-element-too-many`](move-one-element-too-many.md) - Move closes the gap of a deleted entry with Count - I instead of Count - I - 1 entries: the last one is read from beyond the end
 * [`multiple-loop-jumps`](multiple-loop-jumps.md) - A loop with more than one Break or Continue (Sonar S135)
 * [`mutable-dictionary-key`](mutable-dictionary-key.md) - Dictionary key whose GetHashCode reads a field that can change after the key was added
 
@@ -324,6 +328,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`unrelated-class-cast`](unrelated-class-cast.md) - Hard cast between two classes neither of which descends from the other
 * [`unsafe-typecast-without-is`](unsafe-typecast-without-is.md) - Hard cast TFoo(x) of an object reference with no guarding 'x is TFoo'; with a 1.44 index (ref\_types) also T(a.b) and T(F(x)), and only when the index and the library prove both ends are classes and the cast narrows (no record casts, no upcasts)
 * [`unsigned-compare-always-true`](unsigned-compare-always-true.md) - Unsigned value compared with 0 or with its own type maximum (>= 0 / \<= 255 on a Byte are always true, \< 0 / > 255 always false) -- the test can never decide anything; check for a signed/unsigned mix-up.
+* [`unsigned-loop-wraps-at-zero`](unsigned-loop-wraps-at-zero.md) - A for loop with an unsigned counter that ends at X - 1: for X = 0 it runs through the whole range of the type
 * [`uppercase-compare-always-false`](uppercase-compare-always-false.md) - UpperCase/LowerCase(...) compared to a literal in the opposite case -- the two can NEVER be equal, so '=' is always False and '\<>' always True. Correct the literal's case to match the conversion (or use SameText if a case-insensitive match was intended).
 * [`uppercase-compare`](uppercase-compare.md) - UpperCase/LowerCase(...) compared to a string literal allocates a new string on every evaluation -- SameText compares in place and is clearer. (The literal's case agrees with the conversion here, so the comparison is correct; a literal in the OPPOSITE case is reported separately as uppercase-compare-always-false.)
 * [`user-input-inside-transaction`](user-input-inside-transaction.md) - Application.ProcessMessages or a dialog lets the user click while a database transaction is open, directly or through calls
@@ -935,6 +940,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-input-no-label`](dfm-input-no-label.md) - An edit, combo box or similar input has no label beside or above it and no TextHint; lint-all only
 * [`dfm-label-overlap`](dfm-label-overlap.md) - The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only
 * [`dfm-mixed-fonts`](dfm-mixed-fonts.md) - The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
+* [`dfm-old-bevel`](dfm-old-bevel.md) - A control has the raised or lowered 3D border of old Windows: a bevel, or a panel with BevelOuter, also when the form does not say so because it is the default of the class; lint-all only
 * [`dfm-radio-count`](dfm-radio-count.md) - A single radio button, or more than seven in one group; lint-all only
 * [`dfm-radio-none-selected`](dfm-radio-none-selected.md) - A radio group opens without a selected option, and no code selects one; lint-all only
 * [`dfm-resize-leaves-empty`](dfm-resize-leaves-empty.md) - The window can be made larger, but its grid, list or memo keeps its size; lint-all only
@@ -950,6 +956,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-text-cut`](dfm-text-cut.md) - The text of a label or static text is wider or higher than the control, or an edit or data field is lower than a line of its font, so the user sees a part of it; lint-all only
 * [`dfm-text-low-contrast`](dfm-text-low-contrast.md) - The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
 * [`dfm-window-too-big`](dfm-window-too-big.md) - A window of fixed size does not fit on a screen of 1366 x 768; lint-all only
+* [`font-not-allowed`](font-not-allowed.md) - A form or code sets a font that is not in the list "allowed\_fonts" of drag-lint-lint.json; without this list the rule reports nothing
 * [`font-not-made-for-size`](font-not-made-for-size.md) - A font made for headings at the size of a text, one made for small texts in a large size, or a light font so small that its strokes turn grey; lint-all only
 * [`font-not-on-this-pc`](font-not-on-this-pc.md) - A form names a font that is not on this PC, so Windows draws another one and the developer does not see the real form: one finding per font; the result depends on the PC, so leave it off on a build server; lint-all only
 * [`font-size-not-in-font`](font-size-not-in-font.md) - A form uses a bitmap font (MS Sans Serif, Small Fonts, Courier) in a size the font does not have: Windows takes another size or enlarges the letters; lint-all only

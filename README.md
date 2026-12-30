@@ -16,7 +16,7 @@
 > or "I wish it could...".
 
 **Code intelligence for Delphi: explains, checks, documents and refactors your projects.**
-It keeps an index of your code (883 lint rules, 430 on by default, 168 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
+It keeps an index of your code (890 lint rules, 433 on by default, 168 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -1014,7 +1014,7 @@ Or add it to your MCP config by hand (e.g. `~/.claude/claude_desktop_config.json
 }
 ```
 
-56 tools are then available to Claude: `find_symbol`, `find_callers`,
+57 tools are then available to Claude: `find_symbol`, `find_callers`,
 `get_symbol_doc`, `get_context_bundle`, `rename_symbol`, `run_compile_check`,
 and more (see [MCP tools](#mcp-tools-56) below).
 
@@ -1071,9 +1071,9 @@ step 3), or build it from source:
 |---|---:|---|
 | [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 46 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
-| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 193 (+ 883 rules, 168 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
+| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 195 (+ 890 rules, 168 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 18 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
-| [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 37 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
+| [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 38 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
 | [Graphs and reports](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#graphs-and-reports) | 52 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#graphs-and-reports) |
 | [Diagrams and charts](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#diagrams-and-charts) | 9 (+ 47 questions) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#diagrams-and-charts) |
@@ -1300,7 +1300,7 @@ Win64 build.
 
 #### Lint
 
-**883 rules across 23 categories -- 721 built-in + 157 external `.scm` + 5 sample query rules (off), 430
+**890 rules across 23 categories -- 728 built-in + 157 external `.scm` + 5 sample query rules (off), 433
 enabled by default, 168 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1407,6 +1407,7 @@ back (2.12): your exe, bpl, dcp and dcu files stay as they are. A project that n
 | Command | What it does | Notable flags |
 |---|---|---|
 | `rename --kind symbol --name <q> --to <new> --db <db>` | Cross-unit rename (declaration + every reference). Refuses (exit 2, naming the file) when the old name is used in an indexed `.inc` include: refs inside `{$I}` text are not indexed until extractor 1.22. Renaming an event handler also rewrites its `OnClick = Name` binding in the form's text `.dfm`; a binary `.dfm` that holds the name refuses (exit 2, naming the `.dfm`). `--json` reports each edit at the identifier it replaces **`--apply` is proved and gated (1.44.1):** every identifier token of the old name is decided as an edit, another symbol's (binding, or the receiver's static type via `ref_types` + `ref_receivers`), or a named refusal (exit 2, nothing written); every token of the new name is checked for capture, because a rename that compiles can still bind differently. A method renames with its overloads, overrides and implementers. `--plan [--json]` reports it all, exit 0. A write needs `--project <X.dproj>` (or a DB at `<folder>\_D-RAG\<base>.sqlite`, whose project it is) and passes the compile gate: baseline build, all-or-nothing write, after build, rollback. `--no-compile` is refused with `--apply`. A form component (a published field of a form class) renames with its text `.dfm` (`object` / `inherited` headers, `Prop = Name`) and its descendants' forms; a string that names it (`FindComponent('Name')`) refuses `[name-in-string]`, a frame's component overridden in a host form under `inline` refuses `[dfm-name-unbound]`; `--apply` prints the `compile gate:` lines of both builds on stderr (1.51). | `--apply`, `--no-backup`, `--json` |
+| `rename --kind unit --name <Unit> --to <New> --project <X.dproj> --db <db>` | Rename of a whole unit, also to another unit scope: the `.pas` with its form and include files, the heading, every uses entry with its path, the `.dpr` / `.dpk` / `.dproj` entries, unit aliases and the unit name before a dot, in every project whose index holds it and each `--also-project <Y.dproj>`. All places or none; refuses with file and line; projects are built before and after; `undo-change` takes it back | `--apply` |
 | `rename --kind param --in <f> --line <L> --col <C> --to <new>` | Routine-local rename (parameter/variable), a parameter also from its heading in the class or interface section. An occurrence under a `with` is decided by the index (`--db`), else refused; a routine already using the new name refuses; `--apply` passes the compile gate like `--kind symbol` | `--apply` |
 | `rename ... --apply --verify-edits`, `lint <f> --fix --apply --verify-edits` | DelphiLSP checks the new texts and the units that depend on them in memory before anything is written. A new compile error: nothing written, file and line shown, exit 1. Old errors do not stop it. Not verifiable (no `.delphilsp.json`, no answer): said, and written as before | `--verify-strict` (an edit not fully verified is not written, exit 2), `--timeout-ms`, `--max-dependants`, `--delphi-lsp-config` |
 | `find-unit --name <X> --in <file> --apply` | Add the declaring unit to `uses` (gated by default) | `--project`, `--no-compile-gate`, `--rsvars`, `--build-timeout` |
@@ -1634,6 +1635,7 @@ CLI-only verbs).
 | `narrow_param` | Preview narrowing a parameter type (plan only, never applies); returns the refactor-preview/1 JSON of `narrow-param` (preview) |
 | `unwith` | Preview removing with blocks (plan only, never applies); returns the refactor-preview/1 JSON of `unwith` (preview) |
 | `create_enum_helper` | Preview a record helper for an enum (plan only, never applies); returns the refactor-preview/1 JSON of `create-enum-helper` (preview) |
+| `rename_unit` | Preview renaming a whole unit with its files, uses entries and project entries (plan only, never applies); returns the refactor-preview/1 JSON of `rename --kind unit` |
 | `move_member` | Preview moving a unit-level routine, constant or type to another unit (plan only, never applies); returns the refactor-preview/1 JSON of `move-member` (preview) |
 | `create_overload` | Preview an overload of a routine whose body calls the original (plan only, never applies); returns the refactor-preview/1 JSON of `create-overload` (preview) |
 | `extract_superclass` | Preview a base class extracted from members of a class (plan only, never applies); returns the refactor-preview/1 JSON of `extract-superclass` (preview) |
@@ -1652,11 +1654,11 @@ CLI-only verbs).
 | `flow` | What can run after a routine (`from`), also through window messages, timers and event properties; with `to` the shortest way there: the JSON of `flow --json` |
 | `repair_order` | Where to start with many lint findings (optional `findings`, `top`, `in`, `since`, `coverage_db`): the JSON of `metrics --repair-order --json` |
 
-### Lint rule pack (883 rules)
+### Lint rule pack (890 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). Today: **883 rules across 23 categories -- 721
-built-in, 157 external `.scm` and 5 sample query rules (off), 430 enabled by default, and 168 with an
+external `.scm`). Today: **890 rules across 23 categories -- 728
+built-in, 157 external `.scm` and 5 sample query rules (off), 433 enabled by default, and 168 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
 | Rule id | Severity | Description |

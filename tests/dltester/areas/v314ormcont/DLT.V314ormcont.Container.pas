@@ -183,6 +183,9 @@ type
     /// <summary>The field shares its line with another one.</summary>
     [Test]
     procedure SharedFieldRefuses;
+    /// <summary>A comment on the line of the field would go with it.</summary>
+    [Test]
+    procedure CommentOfTheFieldRefuses;
     /// <summary>Another panel has no field, so Delphi finds TPanel only through the field that would go.</summary>
     [Test]
     procedure LastFieldOfTheClassRefuses;
@@ -612,6 +615,12 @@ procedure TDLTV314ContainerTest.SharedFieldRefuses;
 begin
   Change(UNIT_FILE, FIELD, '    Box, Second: TPanel;'#13#10);
   RefusedWith('shares its type with other fields');
+end;
+
+procedure TDLTV314ContainerTest.CommentOfTheFieldRefuses;
+begin
+  Change(UNIT_FILE, FIELD, FIELD.Replace(#13#10, ' // the frame'#13#10));
+  RefusedWith('shares its line with other text');
 end;
 
 procedure TDLTV314ContainerTest.LastFieldOfTheClassRefuses;

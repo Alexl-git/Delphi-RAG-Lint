@@ -152,7 +152,7 @@ procedure TDLTV290lintspeed29bAnsiSourceTest.SarifIsWritten(const pKind: string)
 begin
   SarifHasAFingerprintForEachResult(['lint-all', '--no-reindex', '--no-stand-down'], pKind);
   SarifHasAFingerprintForEachResult(['lint', FFx.P(pKind + '\src\uA.pas')], pKind);
-  SarifHasAFingerprintForEachResult(['lint-project'], pKind);
+  SarifHasAFingerprintForEachResult(['lint-project', '--enable', 'unused-public-symbol'], pKind);
 end;
 
 procedure TDLTV290lintspeed29bAnsiSourceTest.BaselineRoundTrip(const pVerb: TArray<string>; const pKind: string);

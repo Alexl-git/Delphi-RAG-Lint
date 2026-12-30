@@ -48,6 +48,7 @@ verb:register-project	case	register-project
 verb:rename --apply	case	rename symbol
 verb:rename --kind param	case	rename param; rename local
 verb:rename --kind symbol	case	rename symbol; rename symbol to a word outside ASCII; rename event handler
+verb:rename --kind unit	case	rename unit; rename unit to a word outside ASCII
 verb:rename --qname	case	rename --qname
 verb:repo adopt-regions	case	repo adopt-regions
 verb:repo alter-table	no-source	writes SQL scripts into a folder of its own and a database

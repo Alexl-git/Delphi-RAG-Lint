@@ -1,6 +1,6 @@
 unit DRagLint.Refactor.RemoveContainerCode;
 
-{ drag-lint 2.13: what the code says about a container that is to leave its form. The controls inside it get another parent, so three things in the
+{ drag-lint 2.14: what the code says about a container that is to leave its form. The controls inside it get another parent, so three things in the
   code matter: a use of the container itself, a use of the place, the parent or the order of a control inside it, and code that goes through the
   controls of a form without naming them. The text of the units is read from the disk, not from the index: comments and strings are set apart, every
   branch of a conditional counts. When in doubt the answer is an obstacle. Nothing is written. }

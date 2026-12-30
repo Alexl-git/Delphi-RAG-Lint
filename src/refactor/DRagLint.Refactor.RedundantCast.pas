@@ -357,6 +357,7 @@ uses
 
 const
   CMaskString  = #1;     // a string literal's characters in the masked text
+  CLongQuotes  = 3;      // a literal of several lines opens with at least so many quotes
   CMaxChain    = 64;     // an ancestor chain longer than this is a cycle, and unproved
   CExitOk      = 0;
   CExitRefused = 1;
@@ -505,6 +506,23 @@ var
       if Text[K] = #10 then NewLine(K + 1);
   end;
 
+  // The last quote of a literal of several lines (three or more quotes, an odd number, at the end of a line) that starts at pFrom; 0 = none starts here.
+  function LongLiteralEnd(pFrom: Integer): Integer;
+  begin
+    var Quotes:= 0;
+    while (pFrom + Quotes <= Length(Text)) and (Text[pFrom + Quotes] = '''') do Inc(Quotes);
+    if (Quotes < CLongQuotes) or not Odd(Quotes) or (pFrom + Quotes > Length(Text)) or not CharInSet(Text[pFrom + Quotes], [#13, #10]) then Exit(0);
+    var Fence:= StringOfChar('''', Quotes);
+    Result:= pFrom + Quotes;
+    repeat
+      Result:= PosEx(#10, Text, Result);
+      if Result = 0 then Exit;
+      Inc(Result);
+      while (Result <= Length(Text)) and CharInSet(Text[Result], [' ', #9]) do Inc(Result);
+    until Copy(Text, Result, Quotes) = Fence;
+    Inc(Result, Quotes - 1);
+  end;
+
 begin
   Masked:= Text;
   UniqueString(Masked);
@@ -523,6 +541,14 @@ begin
       var Stop:= I;
       while (Stop < Length(Text)) and not CharInSet(Text[Stop + 1], [#13, #10]) do Inc(Stop);
       Blank(I, Stop, ' ');
+      I:= Stop;
+    end
+    else if (C = '''') and (LongLiteralEnd(I) > 0) then
+    begin
+      var Stop:= LongLiteralEnd(I);
+      Blank(I, Stop, CMaskString);
+      for var K:= I to Stop do
+        if Text[K] = #10 then NewLine(K + 1);
       I:= Stop;
     end
     else if C = '''' then

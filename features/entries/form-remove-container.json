@@ -4,7 +4,7 @@
   "group": "refactoring",
   "owner": "ENGINE",
   "status": "experimental",
-  "since": "2.13.0",
+  "since": "2.14.0",
   "summary": "Takes a panel or a group box off a form and leaves its controls where they stand on the screen, with a preview and an undo",
   "intro": "Use this when a panel or a group box is only a frame that you no longer want. form-remove-container takes the object out of the form file and its field out of the class, and gives the controls inside the numbers they need to stand at the same place on the screen. It does this only when nothing it can see depends on the container. Every other case is refused, and the answer names the file and the line.",
   "help": {

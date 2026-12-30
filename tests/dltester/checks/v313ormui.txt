@@ -1,5 +1,13 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV313AllowedFontTest.AnyRest
+TDLTV313AllowedFontTest.Explain
+TDLTV313AllowedFontTest.OffByDefault
+TDLTV313AllowedFontTest.OneFile
+TDLTV313AllowedFontTest.PlacesOutsideTheList
+@TDLTV313AllowedFontTest.WithoutList
+	.EmptyList
+	.NoSetting
 @TDLTV313ComponentNamesTest.Messages
 	.Element
 	.Frame
@@ -53,3 +61,14 @@ TDLTV313NamedInStringsTest.SafeDelete
 @TDLTV313NamedInStringsTest.UnusedComponentRules
 	.DataModule
 	.Form
+TDLTV313OldBevelTest.Frame
+TDLTV313OldBevelTest.InheritedForm
+TDLTV313OldBevelTest.MainForm
+@TDLTV313OldBevelTest.Messages
+	.Default
+	.Kind
+	.Line
+	.Raize
+	.Written
+TDLTV313OldBevelTest.OffByDefault
+TDLTV313OldBevelTest.WithoutLibrary

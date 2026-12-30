@@ -199,7 +199,7 @@ begin
   Assert.AreEqual(0, Run.ExitCode, Run.Both);
   Run:= TDLEngine.Run(['rename', '--kind', 'symbol', '--name', 'Heads', '--to', NEW_NAME, '--db', Db, '--apply'], FWork);
   Assert.AreEqual(2, Run.ExitCode, Run.Both);
-  Assert.Contains(Run.Both, 'rename does not rename files');
+  Assert.Contains(Run.Both, 'rename --kind unit');
 end;
 
 initialization

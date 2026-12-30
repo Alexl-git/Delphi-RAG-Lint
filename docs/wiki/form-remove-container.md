@@ -9,7 +9,7 @@ drag-lint form-remove-container --project App.dproj --form uOrder.dfm --name Pan
 drag-lint form-remove-container --project App.dproj --undo                                        take it back
 ```
 
-Without `--apply` nothing is written. New in 2.13.
+Without `--apply` nothing is written. New in 2.14.
 
 ## What changes
 

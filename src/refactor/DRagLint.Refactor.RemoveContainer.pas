@@ -1,6 +1,6 @@
 unit DRagLint.Refactor.RemoveContainer;
 
-{ drag-lint 2.13: takes a container (TPanel, TGroupBox) off a form and leaves its controls where they stand on the screen. This unit reads and plans;
+{ drag-lint 2.14: takes a container (TPanel, TGroupBox) off a form and leaves its controls where they stand on the screen. This unit reads and plans;
   DRagLint.Refactor.RemoveContainerWrite makes and writes the new files.
 
   WHAT CHANGES. The object and its field go. Its controls take its place in the file, so what lies above what stays the same, and get

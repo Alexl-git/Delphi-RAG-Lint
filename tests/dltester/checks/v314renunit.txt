@@ -1,0 +1,60 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV314RenameUnitPlanTest.ByFile
+@TDLV314RenameUnitPlanTest.DeclaredCodePage
+	.another page
+	.the page of this PC
+TDLV314RenameUnitPlanTest.EditorFollows
+TDLV314RenameUnitPlanTest.EveryPlace
+TDLV314RenameUnitPlanTest.FilesThatMove
+TDLV314RenameUnitPlanTest.LongLiteral
+TDLV314RenameUnitPlanTest.McpTool
+@TDLV314RenameUnitPlanTest.NoSuchUnit
+	.a library unit
+	.the program
+	.unknown
+TDLV314RenameUnitPlanTest.PathOfAnotherUnit_IsNoNote
+@TDLV314RenameUnitPlanTest.PlatformOfTheProject
+	.the other one
+	.the platform of the project
+TDLV314RenameUnitPlanTest.PluginDialog
+@TDLV314RenameUnitPlanTest.Proved
+	.a compiled branch
+	.a directive for another name
+	.no change
+	.one word
+TDLV314RenameUnitPlanTest.ReadOnlyFile
+@TDLV314RenameUnitPlanTest.Refused
+	.a branch nobody compiles
+	.a global of another unit has it
+	.a lookup by text
+	.a name asked for in a directive
+	.a unit elsewhere has it
+	.an entry in such a branch
+	.an entry would mean it
+	.its first word means something
+	.new name is no name
+	.new name is reserved
+	.the file exists
+	.the form file exists
+	.the same name
+@TDLV314RenameUnitPlanTest.SecondProject
+	.named
+	.not named
+TDLV314RenameUnitPlanTest.SharedPreview
+@TDLV314RenameUnitPlanTest.SomethingElse
+	.a local variable
+	.a longer unit name
+TDLV314RenameUnitPlanTest.SymbolRenamePointsHere
+TDLV314RenameUnitPlanTest.TextAndCommentStay
+TDLV314RenameUnitPlanTest.UnitAlias
+@TDLV314RenameUnitWriteTest.ApplyAndUndo
+	.another scope, undo by the new file
+	.no scope, undo by the old file
+	.only upper and lower case
+TDLV314RenameUnitWriteTest.FailedBuild_PutsEverythingBack
+TDLV314RenameUnitWriteTest.Package
+TDLV314RenameUnitWriteTest.TwoProjects
+@TDLV314RenameUnitWriteTest.UndoRefused
+	.a changed file
+	.the old name exists

@@ -1,6 +1,6 @@
 unit DRagLint.Refactor.RemoveContainerWrite;
 
-{ drag-lint 2.13: makes the new form file and the new unit from a plan of DRagLint.Refactor.RemoveContainer, proves them, writes both or none, and takes
+{ drag-lint 2.14: makes the new form file and the new unit from a plan of DRagLint.Refactor.RemoveContainer, proves them, writes both or none, and takes
   the last run back. Bytes that are not part of the plan stay as they are: line ends, code page and layout. }
 
 interface

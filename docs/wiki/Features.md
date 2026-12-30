@@ -161,11 +161,11 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**883 rules. 168 have an auto-fix. 430 are on by default.** 721 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
+**890 rules. 168 have an auto-fix. 433 are on by default.** 728 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 322 | 48 |
+| bug-patterns | 327 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 9 | - |
 | data-flow | 16 | 3 |
@@ -187,8 +187,8 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 78 | 2 |
 | structure | 43 | 18 |
 | ui | 1 | 1 |
-| visual | 64 | - |
-| **Total** | **883** | **168** |
+| visual | 66 | - |
+| **Total** | **890** | **168** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -213,6 +213,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Copy All Diagnostics](Copy-All-Diagnostics) | Structure form: Copy All Diagnostics |  |
 | [Copy Diagnostics (Current File)](Copy-Diagnostics-Current-File) | About window: Copy Diagnostics (Current File); `lint` |  |
 | [Copy Selected Diagnostics](Copy-Selected-Diagnostics) | Structure form: Copy |  |
+| [Counts and borders: five rules](off-by-one-rules) | `lint-all`; `lint` |  |
 | [Credentials in URLs, logs and errors; SQL macro text](v200-credential-rules) | `lint-all`; `lint` |  |
 | [Crypto and web Sonar rules: weak hash, seeded RNG, short keys, IV, routes](v170-sonar-crypto) | `lint-all`; `lint` |  |
 | [Cycle edge written in an include (lint rule)](cycle-edge-in-include) | `lint-all`; `lint` |  |
@@ -302,7 +303,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint` |  |
-| [Lint rules](rules) | 883 rules, 168 fixable; `rules` |  |
+| [Lint rules](rules) | 890 rules, 168 fixable; `rules` |  |
 | [lint-all in several processes (--jobs)](lint-all-jobs) | `lint-all` |  |
 | [lint-all says where its time went (--timings)](lint-all-speed) | `lint-all` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
@@ -321,6 +322,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [New findings only (Structure form)](Structure-New-Only) | drag-lint > Show Structure |  |
 | [Nil-use, property-field, bare-Free and hidden-member lint rules (all OFF)](nil-use-and-hiding-rules) | `lint` |  |
 | [Object-model lint rules (Equals/hash, events, GUIDs, exports)](object-model-rules) | `lint-all` |  |
+| [Old 3D borders and fonts outside your list (OFF)](old-forms) | `lint-all`; `lint` |  |
 | [Opaque to analysis (lint rule)](opaque-to-analysis) | `lint-all` |  |
 | [Overflow tests, floating-point counters, NaN and random ranges](v210-number-rules) | `lint` |  |
 | [Override with another default value (lint rule, OFF)](override-changes-default-param) | `lint-all` |  |
@@ -446,6 +448,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [Reconcile Project Members (.dpr/.dproj)](Reconcile-Project-Members-dpr-dproj) | drag-lint > Uses & Dependencies > Reconcile Project Members (.dpr/.dproj)...; `reconcile-project` |  |
 | [Refactoring overview](Refactoring) | drag-lint > Refactor |  |
 | [Remove redundant casts (compile-gated)](redundant-cast-fix) | `lint` |  |
+| [Rename a whole unit](Rename-Unit) | drag-lint > Refactor > Rename Unit...; `rename`; `mcp rename_unit` |  |
 | [Rename Symbol](Rename-Symbol) | drag-lint > Refactor > Rename Symbol...; `rename` |  |
 | [safe-delete](safe-delete) | `safe-delete`; drag-lint > Refactor > Safe Delete Symbol... |  |
 | [undo-change](undo-change) | `undo-change` | experimental |
