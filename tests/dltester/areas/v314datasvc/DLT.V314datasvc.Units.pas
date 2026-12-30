@@ -48,7 +48,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.JSON, System.RegularExpressions, DLT.Process, DLT.T3s1.Common, DLT.T3s5b.Common, DLT.V270ormbin27.Common,
+  System.SysUtils, System.IOUtils, System.JSON, System.RegularExpressions, DLT.Compiler, DLT.Process, DLT.T3s1.Common, DLT.T3s5b.Common, DLT.V270ormbin27.Common,
   DLT.V314datasvc.Rows;
 
 const
@@ -56,7 +56,6 @@ const
   UNITS = 'orm';
   SHARED = 'shared';
   SCRIPT = 'rows.sql';
-  BDS_BIN = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\';
   COMPILE_TIMEOUT_MS = 300000;
   LINES_OF_STORAGE = 19;
   LINT_TIMEOUT_MS = 600000;
@@ -96,7 +95,7 @@ end;
 function TDLV314Units.CompilerText(pBits: Integer; const pProgram, pUnits: string): string;
 begin
   TDirectory.CreateDirectory(FRig.Fx.P('hints'));
-  var R: TDLProcResult:= TDLProcess.Run(Format('%sdcc%d.exe', [BDS_BIN, pBits]), ['-Q', '-B', '-CC', '-H+', '-W+', '-GD',
+  var R: TDLProcResult:= TDLProcess.Run(Format('%sdcc%d.exe', [STUDIO_BIN64, pBits]), ['-Q', '-B', '-CC', '-H+', '-W+', '-GD',
     '-NSSystem;System.Win;Winapi;Vcl;Data;FireDAC;Xml', '-U' + pUnits, '-NU' + FRig.Fx.P('hints'), '-E' + FRig.Fx.P('hints'), pProgram + '.dpr'],
     FRig.Fx.Work, COMPILE_TIMEOUT_MS);
   Assert.AreEqual(0, R.ExitCode, Copy(R.Both, 1, SHOWN_LEN));

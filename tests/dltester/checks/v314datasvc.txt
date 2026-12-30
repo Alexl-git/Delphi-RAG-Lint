@@ -25,4 +25,5 @@ TDLV314Units.ListUnitIsClean
 	.Object, storage and base
 TDLV314Units.OldStorageIsNamed
 TDLV314Units.PipeClientHasNoFireDAC
+TDLV314Units.ServerFolderIsEnough
 TDLV314Units.ServerHasNoHint
