@@ -22,7 +22,8 @@ const
   /// 2.12 four rules for the size of fonts and a font that is not on the PC, all OFF; typed-text-in-sql-literal, OFF.
   /// 2.12 with-takes-newer-member, thread-resume-suspend.
   /// 2.13 findcomponent-name-not-on-form, OFF.
-  /// 2.13 five rules about counts and borders.</summary>
+  /// 2.13 five rules about counts and borders.
+  /// 2.13 findcomponent-name-not-on-form, dfm-old-bevel, font-not-allowed, all OFF.</summary>
   RULES_EXPECT_TOTAL = 888;
   /// <summary>Rules with fixable = true. 1.68.1: 161; 2.0.0 freeze: 161; 2.1 simplification rules: 166.</summary>
   RULES_EXPECT_FIXABLE = 168;

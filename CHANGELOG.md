@@ -33,9 +33,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`lint` and `lint-all` name their settings file** (`lint: settings: <file>`, on stderr) and say when it stands in a folder above the project. Where they look has not changed.
 - `uses-movable-to-implementation` no longer judges a unit that was edited in the same second as the index run.
 - **New rule `findcomponent-name-not-on-form`** (off by default): `FindComponent` gets a name, also one from a constant array, that no form has.
+- **New rule `dfm-old-bevel`** (off by default): controls with the raised or lowered border of old Windows, also when the form does not say so because it is the default of the class, as for a new panel.
+- **New rule `font-not-allowed`** (off by default): name the fonts of your project in `allowed_fonts`, and every other font in forms and code is reported where it is set. Without the list the rule reports nothing.
 - `datamodule-component-unused` no longer reports a component that is named in a constant or a constant array.
 - **Three new rules, on by default.** `index-check-admits-count`: `if I > L.Count then Exit` before `L[I]` lets the count itself through. `buffer-length-in-bytes`: `SizeOf` of an array of `Char` given to a routine that counts characters, such as `GetModuleFileName` or `StrPLCopy`. `move-one-element-too-many`: a `Move` that closes the gap of a deleted entry with `Count - I` instead of `Count - I - 1` entries.
 - **Two new rules, off by default.** `character-of-empty-string`: `S[1]` or `S[Length(S)]` when nothing before looks whether the text is empty. `unsigned-loop-wraps-at-zero`: `for I := 0 to Count - 1` with an unsigned counter.
+- 885 rules in 23 categories, 430 on by default (2.12.0: 882 rules, 449 on). No rule was removed. Twenty rules are off now and one is on: see "Fewer wrong findings".
 
 ### Refactorings
 - **`change-signature` no longer drops or moves an argument that may do more than give a value:** a property, a call without brackets, or a name the index does not know. It stops and names the file and the line.

@@ -1924,8 +1924,8 @@
     "version": "2.11.0"
   },
   "features/v280-font-rules.md": {
-    "hash": "fcac97a65e9a836d1396726d9cbc405d1f282674c0e20f6ad8401be586572d47",
-    "version": "2.12.0"
+    "hash": "99a0bc06e42e12a4408ba597b29ac505ed9bc96481556379d9cb25406555b7a8",
+    "version": "2.13.0"
   },
   "features/v280-main-thread-deadlock.md": {
     "hash": "da759d482dae78fccb16a4282bdca597d2e2a05f7200255d31e58312493d3f4e",

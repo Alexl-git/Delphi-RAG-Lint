@@ -8,10 +8,21 @@ uses
   System.Classes, Vcl.Controls, Vcl.StdCtrls;
 
 type
+  TPanelBevel = (bvNone, bvLowered, bvRaised, bvSpace);
+
   TCustomPanel = class(TWinControl)
+  private
+    FBevelInner: TPanelBevel;
+    FBevelOuter: TPanelBevel;
+  public
+    property BevelInner: TPanelBevel read FBevelInner write FBevelInner default bvNone;
+    property BevelOuter: TPanelBevel read FBevelOuter write FBevelOuter default bvRaised;
   end;
 
   TPanel = class(TCustomPanel)
+  published
+    property BevelInner;
+    property BevelOuter;
   end;
 
   TCustomRadioGroup = class(TWinControl)

@@ -1832,6 +1832,7 @@ uses
   DLT.V312fontsize.Rules in 'areas\v312fontsize\DLT.V312fontsize.Rules.pas',
   DLT.Area.V312fontsize in 'areas\v312fontsize\DLT.Area.V312fontsize.pas',
   DLT.V313ormui.ComponentNames in 'areas\v313ormui\DLT.V313ormui.ComponentNames.pas',
+  DLT.V313ormui.OldForms in 'areas\v313ormui\DLT.V313ormui.OldForms.pas',
   DLT.V313ormui.Values in 'areas\v313ormui\DLT.V313ormui.Values.pas',
   DLT.V313ormui.DeleteComponent in 'areas\v313ormui\DLT.V313ormui.DeleteComponent.pas',
   DLT.V313ormui.FontReplace in 'areas\v313ormui\DLT.V313ormui.FontReplace.pas',
