@@ -276,6 +276,8 @@
         <DCCReference Include="DragLint.Plugin.FormApply.pas"/>
         <DCCReference Include="DragLint.Plugin.FormApplyOta.pas"/>
         <DCCReference Include="DragLint.Plugin.FieldSelectDialog.pas"/>
+        <DCCReference Include="DragLint.Plugin.SetupLikeModel.pas"/>
+        <DCCReference Include="DragLint.Plugin.SetupLikeDialog.pas"/>
         <DCCReference Include="DragLint.Plugin.GridPropDiff.Model.pas"/>
         <DCCReference Include="DragLint.Plugin.GridPropDiff.Form.pas">
             <Form>GridPropDiffForm</Form>

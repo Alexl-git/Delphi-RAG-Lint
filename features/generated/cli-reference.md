@@ -3103,6 +3103,7 @@ drag-lint repo regen-plan (--repo <file> | --project <project file>) [--source "
 drag-lint repo regen-verify --plan-dir <plan dir> --source "<connection>" --target "<connection>" [--for-swap [--backup-manifest <file>]] [--json]
 drag-lint repo regen-build --plan-dir <plan dir> --target "<connection of a NEW local file>" [--source "<connection>"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--via-modules] [--json]
 drag-lint repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--none-record "<TABLE>:<COLUMN>=<value>;..." [--save]] [--json]
+drag-lint repo setup-like --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo sync-events --from <form.dfm> [--dataset <name>] [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo verify-preserve (--before <folder|file> --after <folder|file> | --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>]) [--json]
 drag-lint repo write-dfm --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
@@ -3221,6 +3222,9 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--phase` | `1\|2\|3` | write only that phase file (1 tables and primary keys, 2 sequences, 3 the other constraints, indices and comments) | `all three` |
 | `--constraints-late` |  | NOT NULL, DEFAULT and domain CHECKs leave phase 1 and open phase 3 as ALTER statements (a primary-key column keeps NOT NULL) |  |
 | `--none-record` | `"<TABLE>:<COLUMN>=<value>;..."` | the none record of a parent table (key 0 or 'N/A'), written as an INSERT at the end of phase 2; repeatable, one per table; `<TABLE>:off` takes a saved one away (2.6) |  |
+| `--to-dataset` | `<name>` | the dataset to set up; it must be on the same table. |  |
+| `--to-view` | `<grid view>` | the grid to set up, needed when several grids show the dataset. |  |
+| `--undo` |  | give the form and its unit the bytes they had before the last run; refused when one was changed since. |  |
 | `--to-server` | `<dm.dfm>[;...]` | data modules or forms of the server; they get the events of side server and both. |  |
 | `--targets` | `<file>` | a list of targets: lines `client <file>`, `server <file>`, `server-project <file>`; # is a comment. |  |
 | `--server-project` | `<X.dproj>` | the server project: its units count as server, and its index is searched for assignments that skip a client-only event. |  |
@@ -3265,6 +3269,7 @@ Described in:
 * [Memory tables: record which table fills them](../../docs/wiki/repo-read-origins.md)
 * [Field repository: read hand-edited ORM units back](../../docs/wiki/repo-read-orm.md)
 * [Database regeneration: plan, build and verify](../../docs/wiki/repo-regen-db.md)
+* [Field repository: set up a dataset and its grid like another one](../../docs/wiki/repo-setup-like.md)
 * [Field repository: the events of one form in every form and server module](../../docs/wiki/repo-sync-events.md)
 * [Field repository: ORM preservation proof and run rollback](../../docs/wiki/repo-verify-preserve.md)
 * [Write the field repository into a form](../../docs/wiki/repo-write-dfm.md)
