@@ -4674,7 +4674,7 @@
       "about": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)",
       "wikiPage": "Rename-Symbol",
       "usage": "rename --kind symbol --name <QName> --to <New> [--json] [--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--no-compile] --db <db>",
-      "summary": "- cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library). A unit is never renamed (its name is its file name; the verb changes text, it does not move files).",
+      "summary": "- cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library). A unit is renamed with --kind unit.",
       "params": [
         {
           "name": "--kind",
