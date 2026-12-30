@@ -869,6 +869,8 @@ begin
   if (pRepo <> '') or (pProject <> '') then ResolveRepoPath(pRepo, pProject, VPath);
   if (VPath <> '') and not FileExists(VPath) then
   begin
+    if pRepo = '' then Exit(RunRepoSetupLikeVerb('', pJson)); // a project without a repository
+
     Writeln(ErrOutput, 'repo setup-like: the repository does not exist: ', VPath, '. Without --repo and --project the source form alone is read');
     Exit(EXIT_FAIL);
   end;

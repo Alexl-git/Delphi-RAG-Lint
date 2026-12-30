@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
+  DLT.V314like.Dialog,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-30 LIKETHAT314: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V314like.SetupLike;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-30 LIKETHAT314: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

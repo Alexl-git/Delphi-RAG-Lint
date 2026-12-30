@@ -117,7 +117,6 @@ type
     FChosen: TDictionary<string, Boolean>; // nil = the default of each change
     FPlanId: string;
     FBackups: TArray<string>;
-    procedure Refuse(const pText: string; const pArgs: array of const); noreturn;
     procedure Note(const pText: string);
     function TargetPas: string;
     procedure CheckFiles;
@@ -132,7 +131,6 @@ type
     procedure ResetWork;
     procedure RunSteps;
     function WorkForm: TGridCopyForm;
-    procedure Save(const pOutputs: TArray<TDfmwOutput>);
     function Add(const pChange: TFrChange; pPart: TFslPart; const pKey, pNote: string): Boolean;
     function InsertOf(pPart: TFslPart; const pTarget: string): Integer;
     procedure Require(pId: Integer);
@@ -182,6 +180,24 @@ type
     property Backups: TArray<string> read FBackups;
   end;
 
+  /// <summary>One dataset of a form, to choose from.</summary>
+  TFslDataset = record
+    /// <summary>Component name.</summary>
+    Name: string;
+    /// <summary>Class, e.g. TFDQuery.</summary>
+    DatasetClass: string;
+    /// <summary>Number of its persistent fields.</summary>
+    FieldCount: Integer;
+    /// <summary>The grid views of the form that show it.</summary>
+    Views: TArray<string>;
+  end;
+
+/// <summary>The datasets of a form with the grids that show them.</summary>
+/// <param name="pForm">The .dfm file; it is only read.</param>
+/// <returns>In the order of the form.</returns>
+/// <exception cref="EDfmReadError">The form cannot be read.</exception>
+function SetupLikeDatasets(const pForm: string): TArray<TFslDataset>;
+
 /// <summary>The word for a part, in the text and in the JSON.</summary>
 /// <param name="pPart">The part.</param>
 /// <returns>field, property, column, column-property, event, grid-event or order.</returns>
@@ -206,6 +222,7 @@ uses
   System.Hash,
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.Kinds,
+  DRagLint.FieldRepo.Migrate,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.DfmReadInherit,
   DRagLint.FieldRepo.EventGen,
@@ -248,6 +265,29 @@ begin
   Result := PART_NAMES[pPart];
 end;
 
+function SetupLikeDatasets(const pForm: string): TArray<TFslDataset>;
+var
+  VDataset: TDfmrDataset;
+  VOne: TFslDataset;
+  VView: TFrGridReadView;
+  VViews: TArray<TFrGridReadView>;
+  VIsBinary: Boolean;
+begin
+  Result := nil;
+  VViews := ReadGridForm(DfmTextBytes(pForm, VIsBinary), pForm, '').Views;
+  for VDataset in LoadDfmForm(pForm).Datasets do
+  begin
+    VOne.Name := VDataset.Name;
+    VOne.DatasetClass := VDataset.DatasetClass;
+    VOne.FieldCount := Length(VDataset.Fields);
+    VOne.Views := nil;
+    for VView in VViews do
+      if SameText(VView.Dataset, VDataset.Name) then
+        VOne.Views := VOne.Views + [VView.ViewName];
+    Result := Result + [VOne];
+  end;
+end;
+
 function SetupLikeJournal(const pForm: string): string;
 begin
   Result := ExpandFileName(pForm) + JOURNAL_EXTENSION;
@@ -259,7 +299,7 @@ begin
     Result := UndoFromJournal(SetupLikeJournal(pForm), JOURNAL_SCHEMA);
   except
     on E: EUndoJournal do
-      raise EFslRefused.Create(E.Message);
+      Exception.RaiseOuterException(EFslRefused.Create(E.Message));
   end;
 end;
 
@@ -287,6 +327,20 @@ begin
   Result := nil;
   for VGroup in FrFieldPropGroups(pProps) do
     Result := Result + [Trim(VGroup.Split(['='])[0])];
+end;
+
+procedure Refuse(const pText: string; const pArgs: array of const);
+begin
+  raise EFslRefused.CreateFmt(pText, pArgs);
+end;
+
+{ The bytes of a step into the private copies. }
+procedure Save(const pOutputs: TArray<TDfmwOutput>);
+var
+  VOutput: TDfmwOutput;
+begin
+  for VOutput in pOutputs do
+    TFile.WriteAllBytes(VOutput.FileName, VOutput.NewBytes);
 end;
 
 { TSetupLike }
@@ -318,11 +372,6 @@ begin
   if (FFolder <> '') and TDirectory.Exists(FFolder) then
     TDirectory.Delete(FFolder, True);
   inherited;
-end;
-
-procedure TSetupLike.Refuse(const pText: string; const pArgs: array of const);
-begin
-  raise EFslRefused.CreateFmt(pText, pArgs);
 end;
 
 procedure TSetupLike.Note(const pText: string);
@@ -401,7 +450,10 @@ begin
   if FOptions.RepoPath = '' then
     CreateRepository(FRepo)
   else
+  begin
     TFile.WriteAllBytes(FRepo, TFile.ReadAllBytes(FOptions.RepoPath)); // not Copy: it may be read-only
+    MigrateRepository(FRepo, True); // the user's file keeps its version
+  end;
 end;
 
 { ---- the grid views ---- }
@@ -648,14 +700,6 @@ begin
   Result.UnitBytes := TFile.ReadAllBytes(Result.UnitFile);
 end;
 
-procedure TSetupLike.Save(const pOutputs: TArray<TDfmwOutput>);
-var
-  VOutput: TDfmwOutput;
-begin
-  for VOutput in pOutputs do
-    TFile.WriteAllBytes(VOutput.FileName, VOutput.NewBytes);
-end;
-
 { Adds a change with the next id. True = this run carries it out. }
 function TSetupLike.Add(const pChange: TFrChange; pPart: TFslPart; const pKey, pNote: string): Boolean;
 var
@@ -891,7 +935,7 @@ var
   VColumn: TFrGridColumnInfo;
   VShown, VNote, VKey, VField: string;
   VIds: TArray<Integer>;
-  VI, VNeeded: Integer;
+  VI, VNeeded, VStart: Integer;
   VPart: TFslPart;
   VChange: TFrChange;
   VStarts: TDictionary<Integer, Integer>;
@@ -960,8 +1004,8 @@ begin
       for VProp in VPlan.PropRows do
         if VProp.Id = VPlan.Changes[VI].Id then
           for VNeeded in VProp.Requires do
-            if VStarts.ContainsKey(VNeeded) then
-              Require(VStarts[VNeeded]);
+            if VStarts.TryGetValue(VNeeded, VStart) then
+              Require(VStart);
     end;
   finally
     VStarts.Free;

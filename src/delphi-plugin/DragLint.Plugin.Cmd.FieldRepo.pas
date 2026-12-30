@@ -145,6 +145,8 @@ uses
   DragLint.Plugin.FieldSelectDialog,
   DragLint.Plugin.GridRepoModel,
   DragLint.Plugin.GridPropDiff.Form,
+  DragLint.Plugin.SetupLikeModel,
+  DragLint.Plugin.SetupLikeDialog,
   DragLint.Plugin.FormApplyOta,
   {$ENDIF}
   DragLint.Plugin.Cmd.GridCopy,
@@ -173,6 +175,7 @@ const
   READ_GRID_CMD_ID = 'field-repository-11-read-grid';
   READ_ALL_GRIDS_CMD_ID = 'field-repository-12-read-all-grids';
   WRITE_GRID_CMD_ID = 'field-repository-13-write-grid';
+  SETUP_LIKE_CMD_ID = 'field-repository-17-setup-like'; { 2.14 LIKETHAT314 }
   { v162 FR3-MENU: the lookup report row }
   LOOKUP_SOURCE_CMD_ID = 'field-repository-16-lookup-source';
 
@@ -700,7 +703,7 @@ begin
         var
           Notice: string;
         begin
-          Notice:= if (SubVerb = SUB_WRITE_DFM) or (SubVerb = SUB_WRITE_GRID) then AfterWrite(Form, pExitCode, Before) else '';
+          Notice:= if (SubVerb = SUB_WRITE_DFM) or (SubVerb = SUB_WRITE_GRID) or (SubVerb = SUB_SETUP_LIKE) then AfterWrite(Form, pExitCode, Before) else '';
           if Notice = '' then ShowRunResult(Form.Title, pExitCode, ApplyLog(pOutput, SUMMARY_LINES))
           else IdeShowMessage(Form.Title + (if pExitCode = 0 then '' else ' -- exit ' + IntToStr(pExitCode)) + sLineBreak + sLineBreak + Notice + sLineBreak + sLineBreak + ApplyLog(pOutput, SUMMARY_LINES));
         end);
@@ -1147,6 +1150,77 @@ begin
       ShowRunResult(Form.Title, 0, pOutput);
     end);
 end;
+
+{ ---- 2.14 LIKETHAT314: repo setup-like ---- }
+
+{ Takes the last run on the form back and shows the form as it is on disk then. }
+procedure UndoSetupLike(const pForm: TFormContext);
+var
+  Form: TFormContext;
+  Before: string;
+begin
+  Form:= pForm;
+  Before:= DiskStamp(Form.Dfm);
+  RunCliAsync(FieldRepoCommandLine(Form.Exe, SUB_SETUP_LIKE, Form.Project, SlUndoArgs(Form.Dfm)),
+    procedure(pExitCode: Integer; const pOutput: string)
+    begin
+      Form.Guarded(
+        procedure
+        var
+          Notice: string;
+        begin
+          Notice:= AfterWrite(Form, pExitCode, Before);
+          if Notice <> '' then Form.Show(Notice);
+          ShowRunResult(Form.Title, pExitCode, ApplyLog(pOutput, SUMMARY_LINES));
+        end);
+    end, REPO_STALL_MS);
+end;
+
+{ The plan, the changes the user keeps, the run that writes them. }
+procedure PlanSetupLike(const pForm: TFormContext; const pRequest: TSlRequest);
+var
+  Form: TFormContext;
+  Args: string;
+begin
+  Form:= pForm;
+  Args:= pRequest.Args;
+  if ModuleIsDirty(OpenModuleOf(pRequest.Source.Dfm)) then
+  begin
+    Form.Show(ExtractFileName(pRequest.Source.Dfm) + ' has unsaved changes: save it first, it is read from disk.');
+    Exit;
+  end;
+  RunFormStep(Form, SUB_SETUP_LIKE, Args + ' ' + JSON_FLAG,
+    procedure(const pOutput: string)
+    var
+      Plan: TFsPlan;
+    begin
+      if not PlanOf(Form, pOutput, Plan) or not Confirmed(Form, Plan) then Exit;
+      if ModuleIsDirty(OpenModuleOf(Form.Dfm)) then Form.Show(NOT_WRITTEN_DIRTY)
+      else ApplySelection(Form, SUB_SETUP_LIKE, Args, Plan);
+    end);
+end;
+
+procedure InvokeSetupLike(Sender: TObject);
+var
+  Form: TFormContext;
+  Request: TSlRequest;
+  Lister: TSlLister;
+begin
+  if not ResolveForm('Set Up Dataset and Grid Like Another One', Form) then Exit;
+  Lister:= function(const pDfm: string; out pDatasets: TArray<TSlDataset>): string
+    var
+      Output: string;
+    begin
+      pDatasets:= nil;
+      if RunCaptureStdout(FieldRepoCommandLine(Form.Exe, SUB_SETUP_LIKE, Form.Project, SlListArgs(pDfm)), Output, INFO_TIMEOUT_MS) = 0 then
+        Result:= ParseSlDatasets(Output, pDatasets)
+      else Result:= 'the form cannot be read: ' + Trim(Output);
+    end;
+  case AskSetupLike(Form.Dfm, Form.Selected, Lister, ApplyIdeTheme, Request) of
+    slaPlan: PlanSetupLike(Form, Request);
+    slaUndo: UndoSetupLike(Form);
+  end;
+end;
 {$ELSE}
 
 procedure InvokeGenCalc(Sender: TObject);
@@ -1177,6 +1251,11 @@ end;
 procedure InvokeLookupSource(Sender: TObject);
 begin
   Cmd152NotYetAvailable(LOOKUP_SOURCE_CMD_ID);
+end;
+
+procedure InvokeSetupLike(Sender: TObject);
+begin
+  Cmd152NotYetAvailable(SETUP_LIKE_CMD_ID);
 end;
 
 procedure InvokeReadDataset(Sender: TObject);
@@ -1263,6 +1342,7 @@ begin
   RegisterRow('field-repository-15-gen-events', 'Generate Grid Column Events...', True, InvokeGenEvents);
   { v162 FR3-MENU: the lookup report (same literal rule) }
   RegisterRow('field-repository-16-lookup-source', 'Lookup Sources of This Form...', True, InvokeLookupSource);
+  RegisterRow('field-repository-17-setup-like', 'Set Up Dataset and Grid Like Another One...', True, InvokeSetupLike);  { 2.14; same literal rule }
 end;
 
 initialization

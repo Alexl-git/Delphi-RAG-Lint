@@ -23,6 +23,8 @@ dry run: nothing written (add --apply, or --select <file> with the # plan line a
 
 Source and target can be on the same form. No repository is needed and none is changed.
 
+`--list --to OrderList.dfm` names the datasets of a form and the grids that show them.
+
 ## What is taken over
 
 | part | what the target gets |
@@ -61,6 +63,13 @@ The command is **refused** (exit code 1, nothing written) when it is not clear w
 
 Write the `# plan` line and the ids to a file and give `--select <file>`. A change that `needs` another one is refused without it.
 When a form or a unit changed since the dry run, the ids are refused.
+
+## In RAD Studio
+
+Open the form to set up and choose **drag-lint > Field Repository > Set Up Dataset and Grid Like Another One...**. Choose the
+finished dataset and its grid, on this form or with **Browse...** on another one, and the dataset to set up; a dataset you
+selected in the designer is chosen already. **Show Plan...** lists the changes; only the checked ones are written, and the form is
+loaded again. **Undo Last Run** in the same dialog takes the last run on this form back. Both forms must be saved.
 
 ## Take it back
 

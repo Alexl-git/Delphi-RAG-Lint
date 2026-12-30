@@ -285,6 +285,9 @@ begin
   Cases:= Cases + [NewCase('repo sync-events', FilesOf(['SrcForm.pas', EVENT_SRC_PAS, 'SrcForm.dfm', 'object SrcForm: TSrcForm' + EVENT_FIELD + '      OnValidate = Query1QTYValidate~' + EVENT_FIELD_END,
     'DstForm.pas', EVENT_DST_PAS, 'DstForm.dfm', 'object DstForm: TDstForm' + EVENT_FIELD + EVENT_FIELD_END]),
     ['repo|init|--repo|{D}\e.dlrepo', 'repo|sync-events|--from|{D}\SrcForm.dfm|--to|{D}\DstForm.dfm|--apply|--repo|{D}\e.dlrepo'])];
+  Cases:= Cases + [NewCase('repo setup-like', FilesOf(['SrcForm.pas', EVENT_SRC_PAS, 'SrcForm.dfm', 'object SrcForm: TSrcForm' + EVENT_FIELD + '      OnValidate = Query1QTYValidate~' + EVENT_FIELD_END,
+    'DstForm.pas', EVENT_DST_PAS, 'DstForm.dfm', 'object DstForm: TDstForm' + EVENT_FIELD + EVENT_FIELD_END]),
+    ['repo|setup-like|--from|{D}\SrcForm.dfm|--dataset|Query1|--to|{D}\DstForm.dfm|--to-dataset|Query1|--apply'])];
   Add('datamodule split', FolderFiles(pRepo, 'v220\DMSPLIT-APPLY'), 'datamodule/split/DmFat/--part/1/--project/{D}\App.dproj/--platform/win64' + WRITE);
   Cases:= Cases + [NewCase('register-project', FilesOf(['DemoU.pas', DEMO_PAS, 'DemoUse.pas', USE_PAS, 'Demo.dpr', DEMO_DPR, 'Demo.dproj', DEMO_DPROJ,
     'm.json', '{~  "note": "old Qzqjx text",~  "indexes": {~    "sources": [~      { "name": "Other", "path": "C:/none/Qzqjx", "note": "Qzqjx" }~    ]~  }~}~']),

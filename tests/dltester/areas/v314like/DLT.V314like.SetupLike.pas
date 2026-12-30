@@ -64,8 +64,13 @@ type
     [Test] procedure R1_Refusals;
     /// <summary>--view none leaves the grid alone.</summary>
     [Test] procedure R2_WithoutGrid;
+    /// <summary>--list names the datasets of a form with the number of fields and the grids; a project without a repository is no
+    /// error.</summary>
+    [Test] procedure L1_ListAndProjectWithoutRepository;
     /// <summary>With a repository: it is not changed, and what it holds about captions from elsewhere does not matter.</summary>
     [Test] procedure D1_RepositoryIsOnlyRead;
+    /// <summary>A repository of an older version works and keeps its version.</summary>
+    [Test] procedure D2_OlderRepository;
   end;
 
 implementation
@@ -75,6 +80,8 @@ uses
   System.StrUtils,
   System.IOUtils,
   System.JSON,
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.Schema,
   DLT.Paths,
   DLT.WorkDir;
 
@@ -456,6 +463,30 @@ begin
   Assert.AreEqual('', Fields(TextOf(NEW_FORM), 'DataBinding.FieldName'));
 end;
 
+procedure TDLV314LikeTest.L1_ListAndProjectWithoutRepository;
+var
+  VR: TDLRunResult;
+  VRoot: TJSONValue;
+begin
+  VR := TDLEngine.Run(['repo', 'setup-like', '--list', '--to', SOURCE_FORM], FDir);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.Contains(VR.StdOut, 'qryCust (TFDQuery), 0 fields, grids: -');
+  Assert.Contains(VR.StdOut, 'qA (TFDQuery), 10 fields, grids: tvqA');
+  VR := TDLEngine.Run(['repo', 'setup-like', '--list', '--to', SOURCE_FORM, '--json'], FDir);
+  VRoot := TJSONObject.ParseJSONValue(VR.StdOut);
+  try
+    Assert.IsNotNull(VRoot, VR.StdOut);
+    Assert.AreEqual('tvqB', VRoot.GetValue<string>('datasets[2].views[0]'));
+    Assert.AreEqual<Integer>(6, VRoot.GetValue<Integer>('datasets[2].fields'));
+  finally
+    VRoot.Free;
+  end;
+  TFile.WriteAllText(Path('App.dproj'), '<Project/>');
+  VR := Like(NEW_FORM, 'qN', ['--project', 'App.dproj']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.Contains(VR.Both, '21 changes');
+end;
+
 { A repository with another caption for QTY. }
 procedure TDLV314LikeTest.MakeRepository;
 var
@@ -487,6 +518,25 @@ begin
   Assert.AreEqual<Integer>(Length(VOld), Length(TFile.ReadAllBytes(Path('r.sqlite'))));
   Assert.IsTrue(CompareMem(Pointer(VOld), Pointer(TFile.ReadAllBytes(Path('r.sqlite'))), Length(VOld)), 'the repository is unchanged');
   Refused(Like(NEW_FORM, 'qN', ['--repo', 'none.sqlite']), 'the repository does not exist');
+end;
+
+procedure TDLV314LikeTest.D2_OlderRepository;
+const
+  OLD_VERSION = 6; // before FIELD_PROPS
+var
+  VR: TDLRunResult;
+  VConn: TFDConnection;
+begin
+  CreateRepository(Path('old.sqlite'), OLD_VERSION);
+  VR := Like(NEW_FORM, 'qN', ['--repo', 'old.sqlite', '--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.Contains(BlockOf(TextOf(NEW_FORM), 'qNPRICE'), 'Precision = 15');
+  VConn := OpenRepository(Path('old.sqlite'), True);
+  try
+    Assert.AreEqual<Integer>(OLD_VERSION, RepoSchemaVersion(VConn));
+  finally
+    VConn.Free;
+  end;
 end;
 
 initialization

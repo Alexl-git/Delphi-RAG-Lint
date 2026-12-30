@@ -35,7 +35,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
   `"applied": false`.
 
 ### Field Repository
-- **One command sets up a dataset and its grid like another one:** `repo setup-like --from <form> --dataset <name> --to <form> --to-dataset <name>`. Fields in the order of the source with captions, formats and `Visible`, grid columns in the order of the source grid with captions and widths, event code, and `OnCalcFields` in the right order: one plan, one `--apply`, and `--undo` takes it back. No repository is needed. What the other query does not return is blocked with the reason. [Wiki](docs/wiki/repo-setup-like.md)
+- **One command sets up a dataset and its grid like another one:** `repo setup-like --from <form> --dataset <name> --to <form> --to-dataset <name>`. Fields in the order of the source with captions, formats and `Visible`, grid columns in the order of the source grid with captions and widths, event code, and `OnCalcFields` in the right order: one plan, one `--apply`, and `--undo` takes it back. No repository is needed. What the other query does not return is blocked with the reason. In RAD Studio: Field Repository > Set Up Dataset and Grid Like Another One. [Wiki](docs/wiki/repo-setup-like.md)
 
 ### Index and links
 - **Form files of Delphi 2007 and older are read in the code page of the project.** With a declared page, `Caption = #207#235#224#242` and the letters

@@ -15,7 +15,7 @@ const
 function IsRepoSetupLikeSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo setup-like --from FORM.dfm --dataset NAME [--view NAME] --to FORM.dfm --to-dataset NAME
-/// [--to-view NAME] [--apply | --select FILE]`, or `--undo --to FORM.dfm`.</summary>
+/// [--to-view NAME] [--apply | --select FILE]`, `--undo --to FORM.dfm`, or `--list --to FORM.dfm`.</summary>
 /// <param name="pRepoPath">The repository file; '' = none, the source form alone is enough.</param>
 /// <param name="pJson">One JSON document instead of text.</param>
 /// <returns>0 = done, a dry run included; 1 = refused, or a file that cannot be read or written (nothing is written then);
@@ -43,6 +43,7 @@ const
   FLAG_DRY_RUN = '--dry-run';
   FLAG_UNDO = '--undo';
   FLAG_TO = '--to';
+  FLAG_LIST = '--list';
   PLAN_MARK = '# plan ';
   DRY_RUN_LINE = 'dry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)';
 
@@ -89,15 +90,6 @@ begin
   Result := TJSONArray.Create;
   for VLine in pLines do
     Result.Add(VLine);
-end;
-
-procedure PrintJson(pRoot: TJSONObject);
-begin
-  try
-    Writeln(pRoot.ToJSON);
-  finally
-    pRoot.Free;
-  end;
 end;
 
 function PlaceText(const pPlace: TFslPlace): string;
@@ -192,19 +184,23 @@ var
   VRoot: TJSONObject;
 begin
   VRoot := TJSONObject.Create;
-  VRoot.AddPair('verb', SUB_NAME);
-  VRoot.AddPair('table', pPlan.Table);
-  VRoot.AddPair('source', PlaceJson(pPlan.Options.Source));
-  VRoot.AddPair('target', PlaceJson(pPlan.Options.Target));
-  VRoot.AddPair('bde', StringsJson(pBde));
-  VRoot.AddPair('changeSet', TJSONObject.ParseJSONValue(RenderChangeSetJson(pPlan.ChangeSet)));
-  VRoot.AddPair('rows', RowsJson(pPlan));
-  VRoot.AddPair('plan', pPlan.PlanId);
-  VRoot.AddPair('warnings', StringsJson(pPlan.Notes));
-  VRoot.AddPair('applied', TJSONNumber.Create(pWritten.Count));
-  VRoot.AddPair('written', StringsJson(pWritten.Files));
-  VRoot.AddPair('backups', StringsJson(pPlan.Backups));
-  PrintJson(VRoot);
+  try
+    VRoot.AddPair('verb', SUB_NAME);
+    VRoot.AddPair('table', pPlan.Table);
+    VRoot.AddPair('source', PlaceJson(pPlan.Options.Source));
+    VRoot.AddPair('target', PlaceJson(pPlan.Options.Target));
+    VRoot.AddPair('bde', StringsJson(pBde));
+    VRoot.AddPair('changeSet', TJSONObject.ParseJSONValue(RenderChangeSetJson(pPlan.ChangeSet)));
+    VRoot.AddPair('rows', RowsJson(pPlan));
+    VRoot.AddPair('plan', pPlan.PlanId);
+    VRoot.AddPair('warnings', StringsJson(pPlan.Notes));
+    VRoot.AddPair('applied', TJSONNumber.Create(pWritten.Count));
+    VRoot.AddPair('written', StringsJson(pWritten.Files));
+    VRoot.AddPair('backups', StringsJson(pPlan.Backups));
+    Writeln(VRoot.ToJSON);
+  finally
+    VRoot.Free;
+  end;
 end;
 
 procedure RunUndo(pJson: Boolean);
@@ -227,15 +223,56 @@ begin
   if pJson then
   begin
     VRoot := TJSONObject.Create;
-    VRoot.AddPair('verb', SUB_NAME);
-    VRoot.AddPair('undone', StringsJson(VFiles));
-    PrintJson(VRoot);
+    try
+      VRoot.AddPair('verb', SUB_NAME);
+      VRoot.AddPair('undone', StringsJson(VFiles));
+      Writeln(VRoot.ToJSON);
+    finally
+      VRoot.Free;
+    end;
     Exit;
   end;
   for VLine in VFiles do
     Writeln('restored: ', VLine);
   if VFiles = nil then
     Writeln('dry run: nothing written; without ', FLAG_DRY_RUN, ' the files named in ', SetupLikeJournal(VForm), ' get their old bytes back');
+end;
+
+{ The datasets of one form and their grids: what the dialog in RAD Studio offers. }
+procedure RunList(pJson: Boolean);
+var
+  VForm: string;
+  VDataset: TFslDataset;
+  VRoot, VItem: TJSONObject;
+  VItems: TJSONArray;
+begin
+  VForm := TPath.GetFullPath(Needed(FLAG_TO, 'the form to list'));
+  if not pJson then
+  begin
+    for VDataset in SetupLikeDatasets(VForm) do
+      Writeln(VDataset.Name, ' (', VDataset.DatasetClass, '), ', VDataset.FieldCount, ' fields, grids: ',
+        if VDataset.Views = nil then '-' else string.Join(', ', VDataset.Views));
+    Exit;
+  end;
+  VRoot := TJSONObject.Create;
+  try
+    VRoot.AddPair('verb', SUB_NAME);
+    VRoot.AddPair('file', VForm);
+    VItems := TJSONArray.Create;
+    VRoot.AddPair('datasets', VItems);
+    for VDataset in SetupLikeDatasets(VForm) do
+    begin
+      VItem := TJSONObject.Create;
+      VItems.AddElement(VItem);
+      VItem.AddPair('name', VDataset.Name);
+      VItem.AddPair('class', VDataset.DatasetClass);
+      VItem.AddPair('fields', TJSONNumber.Create(VDataset.FieldCount));
+      VItem.AddPair('views', StringsJson(VDataset.Views));
+    end;
+    Writeln(VRoot.ToJSON);
+  finally
+    VRoot.Free;
+  end;
 end;
 
 function ReadOptions(const pRepoPath: string): TFslOptions;
@@ -290,6 +327,8 @@ begin
   try
     if CommandLineFlag(FLAG_UNDO) then
       RunUndo(pJson)
+    else if CommandLineFlag(FLAG_LIST) then
+      RunList(pJson)
     else
       RunPlan(pRepoPath, pJson);
   except

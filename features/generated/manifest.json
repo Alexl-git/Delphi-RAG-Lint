@@ -44581,6 +44581,124 @@
       }
     },
     {
+      "id": "repo-setup-like",
+      "title": "Field repository: set up a dataset and its grid like another one",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.14.0",
+      "summary": "repo setup-like: gives one dataset and its grid the fields, captions, events, calculated fields and columns of another one, as one plan with undo",
+      "intro": "Read this when one form is finished and the next one shows the same table. repo setup-like gives the second dataset the persistent fields, captions, formats, event code and calculated fields of the first one, and its grid the same columns in the same order. It shows one plan, writes it in one step and can take it back.",
+      "help": {
+        "what": "`drag-lint repo setup-like --from <form.dfm> --dataset <name> --to <form.dfm> --to-dataset <name>` prints one plan: new persistent fields in the order of the source, the captions, formats and visibility of fields that are there, the grid columns with captions and widths in the order of the source grid, and the event code under names of the target, `OnCalcFields` with each field computed before it is read. `--apply` writes the form and its unit, both or neither, with backups; `--undo` takes the run back. No field repository is needed and none is changed. What the SQL of the target does not return is blocked with the reason, a handler written by hand stays, and the command is refused when it is not clear which table or grid is meant. In RAD Studio the menu item Field Repository > Set Up Dataset and Grid Like Another One shows the same plan and has the undo.",
+        "when": "Use it when a second query on the same table needs the fields, the code and the grid columns of a dataset that is finished.",
+        "example": "```text\ndrag-lint repo setup-like --from OrderList.dfm --dataset qOrders --to OrderPick.dfm --to-dataset qPick\n[11] insert OrderPick.dfm tvPickQTY:  -> TcxGridDBColumn QTY\n  note: caption 'Pieces', width 50\n  needs change 3\n```\n\nshows that the grid of the second dataset gets the column QTY; repeat with `--apply` to write the whole plan.",
+        "flags": "`--from <form.dfm>` and `--dataset <name>` name the finished dataset, `--to <form.dfm>` and `--to-dataset <name>` the one to set up. `--view <grid view>` and `--to-view <grid view>` name the grids when there are several, `--view none` leaves the grid out. `--repo <file>` or `--project <project file>` adds what a field repository knows. `--apply`, `--select <id file>`, `--undo` or `--dry-run`; `--json`."
+      },
+      "wikiPage": "repo-setup-like",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "setup-like",
+          "example": "drag-lint repo setup-like --from OrderList.dfm --dataset qOrders --to OrderPick.dfm --to-dataset qPick",
+          "usage": "drag-lint repo setup-like --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--apply | --select <id file>] [--dry-run] [--json]",
+          "flags": [
+            {
+              "name": "--from",
+              "arg": "<form.dfm>",
+              "summary": "the finished form; it is only read, unless it is the target too."
+            },
+            {
+              "name": "--dataset",
+              "arg": "<name>",
+              "summary": "the dataset to be like."
+            },
+            {
+              "name": "--view",
+              "arg": "<grid view>|none",
+              "summary": "the grid to be like, needed when several grids show the dataset; none leaves the grid out."
+            },
+            {
+              "name": "--to",
+              "arg": "<form.dfm>",
+              "summary": "the form to set up; its unit is the .pas beside it. With --undo: the form to take back."
+            },
+            {
+              "name": "--to-dataset",
+              "arg": "<name>",
+              "summary": "the dataset to set up; it must be on the same table."
+            },
+            {
+              "name": "--to-view",
+              "arg": "<grid view>",
+              "summary": "the grid to set up, needed when several grids show the dataset."
+            },
+            {
+              "name": "--repo",
+              "arg": "<file>",
+              "summary": "a field repository, only read: adds what a form does not say; optional."
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>",
+              "summary": "finds the repository of the project instead of --repo; optional."
+            },
+            {
+              "name": "--apply",
+              "summary": "write every checked change; without it the command is a dry run."
+            },
+            {
+              "name": "--select",
+              "arg": "<id file>",
+              "summary": "write the changes of this file only: the # plan line of the dry run and one id per line."
+            },
+            {
+              "name": "--undo",
+              "summary": "give the form and its unit the bytes they had before the last run; refused when one was changed since."
+            },
+            {
+              "name": "--list",
+              "summary": "name the datasets of the form --to, their fields and the grids that show them; nothing else happens."
+            },
+            {
+              "name": "--dry-run",
+              "summary": "print the plan and write nothing, whatever else is given."
+            },
+            {
+              "name": "--json",
+              "summary": "one JSON document: table, source, target, bde, changeSet, rows, plan, warnings, applied, written, backups."
+            }
+          ],
+          "helpOrder": 122,
+          "help": ["  drag-lint repo setup-like     --from <form.dfm> --dataset <name> [--view <grid view>|none] --to <form.dfm> --to-dataset <name> [--to-view <grid view>] [--repo <file> | --project <project file>] [--apply | --select <id file>] [--dry-run] [--json]   (2.14; sets up one dataset and its grid like another one on the same table, as one plan: persistent fields in the order of the source with captions, formats and Visible, grid columns in the order of the source grid with captions and widths, events of fields, grid columns and dataset, OnCalcFields with each field computed before it is read; the source form alone decides, a repository is optional and only read; what the SQL of the target does not return is BLOCKED and with it what needs it, a handler written by hand stays, and the run is refused when the two datasets are on different tables or when it is not clear which grid is meant; dry run unless --apply or --select; the form and its unit are written both or not at all, with backups; repo setup-like --undo --to <form.dfm> [--dry-run] [--json] takes the last run on that form back; repo setup-like --list --to <form.dfm> [--json] names its datasets and their grids; exit 1 refused or failed, 2 usage)"]
+        },
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Field Repository > Set Up Dataset and Grid Like Another One...",
+          "steps": ["Open the form to set up; select the dataset in the designer, or choose it in the dialog", "Choose drag-lint > Field Repository > Set Up Dataset and Grid Like Another One...", "Choose the finished dataset and its grid, on this form or with Browse... on another one, and press Show Plan...", "Check the changes you want and press Apply (repo setup-like --select); the form is loaded again", "Undo Last Run in the same dialog takes it back (repo setup-like --undo)"]
+        }
+      ],
+      "audience": "both",
+      "related": ["repo-sync-events", "repo-write-dfm"],
+      "questions": [
+        {
+          "ask": "How do I give a second query the same fields, events and grid columns as the first one?",
+          "command": "drag-lint repo setup-like --from <form.dfm> --dataset <name> --to <form.dfm> --to-dataset <name>"
+        },
+        {
+          "ask": "How do I take back what setup-like wrote?",
+          "command": "drag-lint repo setup-like --undo --to <form.dfm>"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-30",
+        "by": "ENGINE",
+        "build": "2.14.0",
+        "surfaceHash": "4247bceaec625674de6f2fce3e7902c35b370990e0133559fe78592b49f2fcd2"
+      }
+    },
+    {
       "id": "repo-sync-events",
       "title": "Field repository: the events of one form in every form and server module",
       "group": "maintenance",
