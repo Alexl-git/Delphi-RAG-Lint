@@ -321,6 +321,8 @@ uses
   , DRagLint.V311.WordingRules
   , DRagLint.V312.FontSizeRules
   , DRagLint.V313.ComponentNames
+  , DRagLint.V313.OldBevels
+  , DRagLint.V313.AllowedFonts
   , DRagLint.V300.StyleCode
   , DRagLint.V300.VisualRun
   , DRagLint.V290.NewbRules
@@ -554,6 +556,9 @@ begin
     Lane('VISUALIDEAS', TV300VisualIdeasRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualIdeasRules.CheckProject),
     Lane('FONTSIZE', TV312FontSizeRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV312FontSizeRules.CheckProject),
     Lane('COMPNAMES', TV313ComponentNameRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV313ComponentNameRules.CheckProject),
+    // 2.13: forms that are modernised: 3D borders, one list of fonts; both OFF.
+    Lane('OLDBEVELS', TV313OldBevelRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV313OldBevelRules.CheckProject),
+    Lane('ALLOWEDFONTS', TV313AllowedFontRules.Catalog, TV313AllowedFontRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('UIGUIDE', TV311UiRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311UiRules.CheckProject),
     Lane('UIGUIDE2', TV311UiRulesB.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311UiRulesB.CheckProject),
     Lane('UIWORDING', TV311WordingRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311WordingRules.CheckProject),

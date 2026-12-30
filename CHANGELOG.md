@@ -7,7 +7,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Read this first
 - **The first index run after the update reads every file again.** What the index stores has changed; `index` does it by itself, for a project and for the platform libraries.
-- 883 rules in 23 categories, 449 on by default (2.12.0: 882 rules, 449 on). No rule was removed.
+- 885 rules in 23 categories, 449 on by default (2.12.0: 882 rules, 449 on). No rule was removed.
 
 ### Index and links
 - **A name in the condition of an `{$IF}` or `{$ELSEIF}` is a reference now.** `usages`, the rules for unused symbols and `safe-delete` see it. A constant that only a directive uses is no longer called unused.
@@ -33,6 +33,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`lint` and `lint-all` name their settings file** (`lint: settings: <file>`, on stderr) and say when it stands in a folder above the project. Where they look has not changed.
 - `uses-movable-to-implementation` no longer judges a unit that was edited in the same second as the index run.
 - **New rule `findcomponent-name-not-on-form`** (off by default): `FindComponent` gets a name, also one from a constant array, that no form has.
+- **New rule `dfm-old-bevel`** (off by default): controls with the raised or lowered border of old Windows, also when the form does not say so because it is the default of the class, as for a new panel.
+- **New rule `font-not-allowed`** (off by default): name the fonts of your project in `allowed_fonts`, and every other font in forms and code is reported where it is set. Without the list the rule reports nothing.
 - `datamodule-component-unused` no longer reports a component that is named in a constant or a constant array.
 
 ### Refactorings
