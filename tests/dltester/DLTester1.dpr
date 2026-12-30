@@ -1505,6 +1505,8 @@ uses
   DLT.V312idelook.FontNotice in 'areas\v312idelook\DLT.V312idelook.FontNotice.pas',
   DLT.V312idelook.LooseCard in 'areas\v312idelook\DLT.V312idelook.LooseCard.pas',
   DLT.V312idelook.Scaling in 'areas\v312idelook\DLT.V312idelook.Scaling.pas',
+  DLT.Area.V314ormalign in 'areas\v314ormalign\DLT.Area.V314ormalign.pas',
+  DLT.V314ormalign.Realign in 'areas\v314ormalign\DLT.V314ormalign.Realign.pas',
   DLT.Area.V314treerep in 'areas\v314treerep\DLT.Area.V314treerep.pas',
   DLT.V314treerep.Meaning in 'areas\v314treerep\DLT.V314treerep.Meaning.pas',
   DLT.V314treerep.Picture in 'areas\v314treerep\DLT.V314treerep.Picture.pas',

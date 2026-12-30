@@ -63,6 +63,40 @@ type
     Ink: TRect;
   end;
 
+  /// <summary>What the AnchorX or AnchorY of a DevExpress label does when the form is loaded.</summary>
+  /// <remarks>auNone: the form file has none. auStored: Left or Top counts, the anchor is only written along. auLive: the label takes its place from the
+  /// anchor and the size of its text. auNotSure: with the values of the form file this cannot be told.</remarks>
+  TAnchorUse = (auNone, auStored, auLive, auNotSure);
+
+  /// <summary>AnchorX or AnchorY of a label.</summary>
+  TAnchorPoint = record
+    /// <summary>What it does.</summary>
+    Use: TAnchorUse;
+    /// <summary>The point as written.</summary>
+    At: Integer;
+    /// <summary>Is it the middle of the label? False: its right or bottom edge.</summary>
+    Centred: Boolean;
+    /// <summary>auNotSure: why, without a full stop.</summary>
+    Why: string;
+    /// <summary>Where a label of a size starts that hangs on the point.</summary>
+    /// <param name="pSize">Its width or height.</param>
+    /// <returns>Left or Top.</returns>
+    function StartOf(pSize: Integer): Integer;
+    /// <summary>The point that Delphi writes for a label.</summary>
+    /// <param name="pStart">Its Left or Top.</param>
+    /// <param name="pSize">Its Width or Height.</param>
+    /// <returns>AnchorX or AnchorY.</returns>
+    function PointOf(pStart, pSize: Integer): Integer;
+  end;
+
+/// <summary>Reads what AnchorX or AnchorY of an object does.</summary>
+/// <param name="pObj">The object, after TVisualForm.Calculate.</param>
+/// <param name="pAcross">True: AnchorX; False: AnchorY.</param>
+/// <returns>The answer; Use = auNone when the property is not written.</returns>
+/// <remarks>As TcxCustomEdit.DoSetSize does it: the anchor sets the place of a label that takes the size of its text along both axes, does not break its lines and is
+/// not tied to two sides of its parent.</remarks>
+function AnchorPointOf(const pObj: TVisualObject; pAcross: Boolean): TAnchorPoint;
+
 /// <summary>The font of a form that stores none.</summary>
 /// <param name="pCompilerVersion">CompilerVersion of the Delphi the project belongs to (37 = Delphi 13); 0 = not known.</param>
 /// <returns>Delphi 13: Segoe UI 9 points. For all others the font is assumed and Why says so.</returns>
@@ -376,6 +410,61 @@ begin
     end;
 end;
 
+{ ---------- AnchorX, AnchorY ---------- }
+
+function TAnchorPoint.StartOf(pSize: Integer): Integer;
+begin
+  Result:= At - (if Centred then (pSize + 1) div 2 else pSize);
+end;
+
+function TAnchorPoint.PointOf(pStart, pSize: Integer): Integer;
+begin
+  Result:= pStart + (if Centred then (pSize + 1) div 2 else pSize);
+end;
+
+function AnchorPointOf(const pObj: TVisualObject; pAcross: Boolean): TAnchorPoint;
+const
+  DEVEXPRESS = 'Tcx';
+  NAMES: array[Boolean] of string = ('AnchorY', 'AnchorX');
+  ALIGNMENTS: array[Boolean] of string = ('Properties.Alignment.Vert', 'Properties.Alignment.Horz');
+  CENTRES: array[Boolean] of string = ('taVCenter', 'taCenter');
+  ENDS: array[Boolean] of string = ('taBottomJustify', 'taRightJustify');
+begin
+  Result:= Default(TAnchorPoint);
+  var Written: TVisualProp;
+  if not pObj.Find(NAMES[pAcross], Written) then
+    Exit;
+  var Point:= 0;
+  var Tied:= pObj.Text(ALIGNMENTS[pAcross]);
+  var AcrossTied: Boolean:= [anLeft, anRight] <= pObj.Anchors;
+  var DownTied: Boolean:= [anTop, anBottom] <= pObj.Anchors;
+  var Stored: Boolean:= (pObj.Flag('AutoSize') = vaNo) or not SameText(pObj.Align, 'alNone') or AcrossTied;
+  var Doubt:= '';
+  if (pObj.Facts.Role <> vrLabel) or not StartsText(DEVEXPRESS, pObj.ClsName) then
+    Doubt:= 'what ' + pObj.ClsName + ' does with it was not measured'
+  else if not TryStrToInt(Written.Text, Point) then
+    Doubt:= 'is no whole number'
+  else if pObj.Has('RepositoryItem') then
+    Doubt:= 'the alignment can come from ' + pObj.Text('RepositoryItem')
+  else if not MatchText(Tied, [CENTRES[pAcross], ENDS[pAcross]]) then
+    Doubt:= 'the text is not set to that side, so the point is an old one'
+  else if not Stored and (pObj.Flag('AutoSize') <> vaYes) then
+    Doubt:= 'whether the label takes the size of its text is not known'
+  else if not Stored and ((pObj.Flag('Properties.WordWrap') <> vaNo) or DownTied) then
+    Doubt:= 'the label takes a part of its size from its text';
+  if Doubt = '' then
+  begin
+    Result.At:= Point;
+    Result.Centred:= SameText(Tied, CENTRES[pAcross]);
+    Result.Use:= if Stored then auStored else auLive;
+  end
+  else
+  begin
+    Result.Why:= NAMES[pAcross] + ' is written and ' + Doubt;
+    Result.Use:= auNotSure;
+  end;
+end;
+
 { The size an AutoSize control takes; the right edge stays when the text is set to the right. }
 function AutoBounds(const pMeter: TVisualTextMeter; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pPadding: TRect): TRect;
 begin
@@ -391,8 +480,14 @@ begin
     Height:= Line.Height + STATIC_TEXT_BORDERS;
   end;
   Result:= TRect.Create(TPoint.Create(pObj.Left.Value, pObj.Top.Value), Width, Height);
-  if (pPlace.Style.Alignment = taRightJustify) and (pObj.Facts.Role = vrLabel) and pObj.Width.Known then
+  var Across:= AnchorPointOf(pObj, True);
+  if Across.Use = auLive then
+    Result.SetLocation(Across.StartOf(Width), Result.Top)
+  else if (pPlace.Style.Alignment = taRightJustify) and (pObj.Facts.Role = vrLabel) and pObj.Width.Known then
     Result.Offset(pObj.Width.Value - Width, 0);
+  var Down:= AnchorPointOf(pObj, False);
+  if Down.Use = auLive then
+    Result.SetLocation(Result.Left, Down.StartOf(Height));
 end;
 
 { Puts the text box into the room. A text wider than the room leaves it on the side it is not tied to. }

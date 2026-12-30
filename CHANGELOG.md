@@ -48,6 +48,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.13.1 -- 2026-12-30
 
 - An update from 2.13.0 reads no file again: the index stays as it is.
+- **`form-realign` handles DevExpress labels with `AnchorX` and `AnchorY`.** When it moves a label or makes it larger, it writes the point that Delphi would write. A label whose point
+  can not be told is refused as before, now with the reason.
+- **`form-realign` knows tables made of panels:** when a text in one row needs room, its column gets wider in every row. Text cells that are docked in a row grow as well. A row with other columns is refused.
+- **How far both are proved:** the new moves of `form-realign` (labels with an anchor, tables made of panels) were proved on only 4 real form files, 3 different forms.
+  Look at the preview before you use `--apply`, and keep the undo (`--undo`) until you have seen the form.
+- Code that only gives a frame a larger plain size than the form file no longer stops the repairs inside that frame, when the form has `Scaled = False`.
+- `form-check` takes the place of a DevExpress label that sizes itself from its `AnchorX` and `AnchorY`, as the running program does.
 
 ### Field Repository: calculated fields from one query to the next
 - **Generated calculations stand in the right place.** `repo gen-calc` wrote its code at the end of the `OnCalcFields` handler, also when code of your own above it read the fields it calculates: they were empty there. It now goes before the first such statement and behind the ones that set what it reads. A region an older version wrote in the wrong place is moved by the next run; your own lines stay as they are. When no place is right, nothing is written and the plan names both lines. The same holds for `gen-handlers`, `write-dfm` and `sync-events`.

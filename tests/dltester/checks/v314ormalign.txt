@@ -1,0 +1,26 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV314RealignTest.Anchors
+	.Docked
+	.Down
+	.MiddleStays
+	.PushesAnchors
+	.RightEdgeStays
+TDLTV314RealignTest.CodeMakesTheFrameLarger
+@TDLTV314RealignTest.Columns
+	.DockedCells
+	.LooseCells
+	.NarrowStep
+TDLTV314RealignTest.PlaceComesFromTheAnchor
+@TDLTV314RealignTest.Refusals
+	.CodeAndScaledForm
+	.CodeCounts
+	.CodeMakesItSmaller
+	.CutsTheMiddle
+	.FilledByAnEdit
+	.HeirHasItsOwnPoint
+	.OldPoint
+	.Repository
+	.RowWithOtherEdges
+	.WrapsAndGrows
+TDLTV314RealignTest.WrittenAsShownAndTakenBack

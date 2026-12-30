@@ -40,6 +40,27 @@ It takes the first step that is enough:
 
 What is docked or anchored to the right or to the bottom follows, as it does in the running program.
 
+## How far the new moves of 2.14 are proved
+
+The two parts below, labels with an anchor and tables made of panels, are new in 2.14. They were proved on only **4 real form files, 3 different forms**: each was loaded with its real components, and every control stood where the preview said. That is not much. Look at the preview of each form before you use `--apply`, and keep the undo (`--undo`) until you have seen the form in the form designer.
+
+## Labels with AnchorX and AnchorY
+
+A DevExpress label whose text stands to the right, at the bottom or in the middle stores one more point, `AnchorX` or `AnchorY`.
+
+- **The label sizes itself (`AutoSize`, no `WordWrap`):** the point decides where it stands when the form is loaded, and `Left` or `Top` in the file does not count. form-realign takes the place from the point and moves both numbers by the same amount.
+- **The label has a fixed size:** `Left` and `Top` count. form-realign writes the point that Delphi would write.
+
+It is not sure where a label stands, and form-realign refuses with `tied-by-anchor`, when the text is not set to that side, when the alignment can come from a `RepositoryItem`, or when the label both sizes itself and wraps its text.
+
+## Tables made of panels
+
+Panels or group boxes of one parent are the rows of a table when they have the same class, left edge and width, stand one below the other, and have a control with the same left and right edge in them. When a text in such a column needs room, the column gets wider in **every** row.
+
+- Cells that are docked to the left or right grow into the empty middle of the row, or take the room from a label that fills the middle.
+- When a row has no room left, the frame around the table grows once.
+- A row with a control across the column that has other edges stops the repair: `across-the-line`.
+
 ## Buttons at the window border
 
 A form can store its outer size, `Width` and `Height`. The frame of a window is wider and its title higher on Windows 10 and 11 than on Windows XP, so such a form has less room inside than it was drawn with, and a button at the right or lower edge is cut off ([why and how much](visual-outside#buttons-at-the-window-border)). form-realign adds the lost pixels to the two numbers, for example `Width` 640 to 648 and `Height` 427 to 439. No control moves.
@@ -67,7 +88,7 @@ If a plan does not hold, its changes are taken back and the finding is listed as
 
 | Reason | Meaning |
 |---|---|
-| `code-sets-place` | Code sets the place or the size of the control, of one beside it, or of a frame around it, so the numbers of the form are not the last word there. When it cannot be told which control the code means, the whole form is refused. |
+| `code-sets-place` | Code sets the place or the size of the control, of one beside it, or of a frame around it, so the numbers of the form are not the last word there. When it cannot be told which control the code means, the whole form is refused. Not counted: code that only gives a frame a plain size, not smaller than the one in the file, on a form with `Scaled = False`. |
 | `index-old` | A unit is newer than the index. Run `drag-lint index` first. |
 | `heir` | An inherited form, or a form with this frame, sets a place of its own or puts its own control there. |
 | `frame-file` | The frame gets its size from the forms it lies on. |
@@ -77,8 +98,8 @@ If a plan does not hold, its changes are taken back and the finding is listed as
 | `parent-places-children` | The parent places its children itself, for example `TFlowPanel`. |
 | `parent-kind` | The parent would have to grow and is not a group box, a panel or a grid panel. |
 | `across-the-line` | A control lies across the line where the form would be pulled apart. |
-| `docked` | The control is docked: its parent gives it its size. |
-| `tied-by-anchor` | A label is held by `AnchorX` or `AnchorY`. |
+| `docked` | The control is docked and its parent gives it its size; or it is a docked cell, and what fills the middle of the row is no label. |
+| `tied-by-anchor` | A label has an `AnchorX` or `AnchorY`, and where it stands when the form is loaded is not sure. |
 | `form-too-small` | The form would have to grow and no limit was given, the limit is too small, or the form sets its own largest size. |
 | `not-solved` | No step was enough. |
 | `new-finding` | The repair would cut or cover something else. 
