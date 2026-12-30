@@ -109,7 +109,7 @@ implementation
 
 uses
   System.Classes, System.IOUtils, System.RegularExpressions,
-  DRagLint.Core.Encoding, DRagLint.Core.UnitOrder, DRagLint.Index.Closure, DRagLint.Preprocess, DRagLint.Preprocess.Profile,
+  DRagLint.Core.DelphiName, DRagLint.Core.Encoding, DRagLint.Core.UnitOrder, DRagLint.Index.Closure, DRagLint.Preprocess, DRagLint.Preprocess.Profile,
   DRagLint.Project.DefineProfile, DRagLint.Project.LegacyOptions, DRagLint.Project.Resolver, DRagLint.Project.TargetStudio;
 
 const
@@ -191,7 +191,7 @@ begin
   FProgramFile:= FOptions.ProjectFile;
   if SameText(ExtractFileExt(FProgramFile), '.dproj') then
   begin
-    var Main: TMatch:= TRegEx.Match(TSourceFile.TextOrSkip(FProgramFile), '<MainSource>\s*([^<]+?)\s*</MainSource>', [roIgnoreCase]);
+    var Main: TMatch:= TNameRegEx.Match(TSourceFile.TextOrSkip(FProgramFile), '<MainSource>\s*([^<]+?)\s*</MainSource>', [roIgnoreCase]);
     FProgramFile:= if Main.Success then TPath.GetFullPath(TPath.Combine(ExtractFilePath(FOptions.ProjectFile), Main.Groups[1].Value))
       else ChangeFileExt(FOptions.ProjectFile, '.dpr');
   end;

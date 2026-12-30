@@ -155,6 +155,9 @@ type
 
 implementation
 
+uses
+  DRagLint.Core.Encoding;
+
 const
   VALUE_WORDS = 12;
   TYPE_WORDS_KEPT = 3; { of a variable's type, enough for "TList<TFoo" }
@@ -215,8 +218,6 @@ end;
 
 procedure TRunCode.Tokenize;
 const
-  NAME_START = ['A'..'Z', 'a'..'z', '_', '&'];
-  NAME_REST  = ['A'..'Z', 'a'..'z', '_', '0'..'9'];
   FIRST_ROOM = 256;
   LONG_QUOTE = 3;
 var
@@ -308,16 +309,16 @@ begin
       SkipString;
       Add(ctString, Start, P - Start, StartLine);
     end
-    else if CharInSet(C, NAME_START) or (C > #127) then
+    else if (C = '&') or IsNameStart(C) then
     begin
-      while CharInSet(At(P), NAME_REST) or (At(P) > #127) or (P = Start) do Inc(P);
+      while IsNameChar(At(P)) or (P = Start) do Inc(P);
       if C = '&' then Inc(Start);
       Add(ctName, Start, P - Start, StartLine);
     end
     else if CharInSet(C, ['0'..'9', '$', '#', '%']) then
     begin
       Inc(P);
-      while CharInSet(At(P), NAME_REST) or ((At(P) = '.') and CharInSet(At(P + 1), ['0'..'9'])) do Inc(P);
+      while IsNameChar(At(P)) or ((At(P) = '.') and CharInSet(At(P + 1), ['0'..'9'])) do Inc(P);
       Add(ctNumber, Start, P - Start, StartLine);
     end
     else
