@@ -104,3 +104,4 @@ file as UTF-8 with a mark, or use a Windows with the page of the project.
 
 * The rules editor for conversions asks you for the page of a file it converts; it does not read the declaration.
 * In a form of Delphi 2009 or newer the field repository writes some letters of the pages 1253 and 1257 as they stand, not as numbers.
+* In lists of texts of a form (`Items.Strings`) with letters as numbers, a search does not find the words yet; each letter is read for itself.
