@@ -345,7 +345,7 @@ begin
   Result:= '';
   var Letters: string:= '';
   if APage = nil then
-    for var I: Integer:= AFirst to ALast do Result:= Result + (if ACodes[I].IsMarked then '#' else '#0') + IntToStr(ACodes[I].Number)
+    for var I: Integer:= AFirst to ALast do Result:= Result + (if ACodes[I].IsMarked then '#' else '#0') + IntToStr(ACodes[I].Number) // dl:ok concat-in-loop@b57c -- the numbers of one value of a form
   else
   begin
     var Bytes: TBytes:= nil;
@@ -357,7 +357,7 @@ begin
     Letters:= Page.Text(Bytes, FirstBad);
     if FirstBad >= 0 then Exit;
   end;
-  for var Letter: Char in Letters do Result:= Result + '#0' + IntToStr(Ord(Letter));
+  for var Letter: Char in Letters do Result:= Result + '#0' + IntToStr(Ord(Letter)); // dl:ok concat-in-loop@70fb -- the letters of one value of a form
 end;
 
 function CodesToCharacters(const ABytes: TBytes; APage: TEncoding): TBytes;
@@ -397,7 +397,7 @@ end;
 function CharactersToCodes(const AText: string; APage: TEncoding; out AMissing: Integer): string;
 begin
   AMissing:= 0;
-  Result:= '';
+  var Parts: TArray<string>:= nil;
   var Bytes: TBytes:= TEncoding.ASCII.GetBytes(AText);
   var Values: TFormCodes:= TFormCodes.Create(Bytes);
   var Codes: TArray<TFormCode>;
@@ -418,12 +418,12 @@ begin
         Continue;
       end;
       if IsSameNumber then Continue;
-      Result:= Result + AText.Substring(Done, Code.Start - Done);
-      for var B: Byte in Written do Result:= Result + '#' + IntToStr(B);
+      Parts:= Parts + [AText.Substring(Done, Code.Start - Done)];
+      for var B: Byte in Written do Parts:= Parts + ['#' + IntToStr(B)];
       Done:= Code.Finish;
     end;
   end;
-  Result:= Result + AText.Substring(Done);
+  Result:= string.Join('', Parts) + AText.Substring(Done);
 end;
 
 { ---- the binary form ---- }

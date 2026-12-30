@@ -474,10 +474,7 @@ begin
   end;
   Result := string.Join(CRLF, VLines);
   { as a whole: a value can go over several lines }
-  VLine := '';
-  for var VItem: string in pItems do
-    VLine := VLine + CRLF + ITEM_STEP + VItem;
-  Result := Result + pDoc.NewText(VLine);
+  if pItems <> nil then Result := Result + pDoc.NewText(CRLF + ITEM_STEP + string.Join(CRLF + ITEM_STEP, pItems));
   Result := Result + '>';
 end;
 

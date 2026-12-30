@@ -2329,9 +2329,10 @@ begin
   var VSource: string := pSource;
   if FHasByteCodes then
   begin
-    VSource := '';
-    for var VByte: Byte in CodesToCharacters(OneBytePerChar(pSource), FPage) do
-      VSource := VSource + Char(VByte);
+    var VBytes: TBytes := CodesToCharacters(OneBytePerChar(pSource), FPage);
+    VSource := StringOfChar(#0, Length(VBytes));
+    for var VAt: Integer := 0 to High(VBytes) do
+      VSource[VAt + 1] := Char(VBytes[VAt]);
   end;
   Result := DecodeLiteral(VSource, FUtf8, FPage);
 end;

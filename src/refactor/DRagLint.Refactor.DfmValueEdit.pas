@@ -282,9 +282,9 @@ begin
   if IsRaw and IsPlain then
     Exit(RawLiteral(Bytes));
   { one character a byte: its number is the number of the byte }
-  var Numbers:= '';
-  for var B in Bytes do
-    Numbers:= Numbers + Char(B);
+  var Numbers:= StringOfChar(#0, Length(Bytes));
+  for var I:= 0 to High(Bytes) do
+    Numbers[I + 1]:= Char(Bytes[I]);
   Result:= Ascii(DfmStringLiteral(Numbers).Trim);
 end;
 
@@ -333,7 +333,7 @@ begin
     inherited Create(pBytes, pStart);
   except
     on E: EFormDamaged do
-      raise EDfmValueEdit.Create(E.Message);
+      Exception.RaiseOuterException(EDfmValueEdit.Create(E.Message));
   end;
 end;
 

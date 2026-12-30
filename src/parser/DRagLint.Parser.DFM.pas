@@ -445,7 +445,7 @@ begin
     end
     else if (Atom.NodeType = 'char_code') and NodeText(Atom, ASource).StartsWith('#0') and TryStrToInt(NodeText(Atom, ASource).Substring(1), Code)
             and (Code > Ord(' ')) and (Code <= DfmBmpMax) then
-      Result:= Result + Char(Code)  // dl:ok concat-in-loop -- one char_code atom per iteration, same bounded loop
+      Result:= Result + Char(Code)  // dl:ok concat-in-loop@fc61 -- one char_code atom per iteration, same bounded loop
     else if Atom.NodeType = 'char_code' then
       Result:= Result + ' ';  // dl:ok concat-in-loop@9c4f -- one char_code atom per iteration, same bounded loop
   end;
