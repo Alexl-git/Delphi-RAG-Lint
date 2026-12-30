@@ -1821,8 +1821,14 @@ Servers table in section 2), or `drag-lint init --project <X.dproj>` to register
 It speaks **JSON-RPC 2.0 over stdio**. The MCP surface is a **curated subset**
 of the CLI -- exactly **57 tools**:
 
-> **Like the CLI's read verbs**, the server opens every index READ-ONLY (the
-> `--db` of `serve` and a per-call `"db"` argument alike) and never migrates it:
+> **Three tools do more than read.** `rename_symbol` changes source files unless
+> `dry_run` is true (the default is false; it then needs `project` and passes the
+> compile gate). `reindex` writes the index of one project, never a source file.
+> `run_compile_check` starts a compiler. Every other tool only answers; the
+> refactoring tools marked PLAN ONLY return their edits and write nothing.
+
+> **Like the CLI's read verbs**, the other tools open every index READ-ONLY (the
+> `--db` of `serve` and a per-call `"db"` argument alike) and never migrate it:
 > an index at an older schema is refused, and the error names the schema and the
 > rebuild command. When files changed since the index was built, the answer
 > carries the freshness note as a SECOND text item, so the first stays the plain

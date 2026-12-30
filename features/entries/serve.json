@@ -44,7 +44,7 @@
         }
       ],
       "helpOrder": 25,
-      "help": ["  drag-lint serve              --db <file.sqlite> [--json]   (MCP stdio server; --db repeatable, every one is opened; none = project + every library section)"]
+      "help": ["  drag-lint serve              --db <file.sqlite> [--json]   (MCP stdio server; --db repeatable, every one is opened; none = project + every library section; the tools only read, except rename_symbol (changes source unless dry_run), reindex (writes the index) and run_compile_check (starts a compiler))"]
     }
   ],
   "audience": "both",
@@ -61,9 +61,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-25",
+    "date": "2026-12-30",
     "by": "ENGINE",
-    "build": "2.6.0",
-    "surfaceHash": "fa96c66270070b9a25eef4c41eceb5ff347dd0b7d32bba5f00d9fdbb851acda7"
+    "build": "2.13.0",
+    "surfaceHash": "1b137fb4209e9ea429c8c88a0e7bb5d6dd89089d48fa38c42724080405e55553"
   }
 }

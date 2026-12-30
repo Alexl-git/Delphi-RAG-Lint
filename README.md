@@ -1016,7 +1016,7 @@ Or add it to your MCP config by hand (e.g. `~/.claude/claude_desktop_config.json
 
 57 tools are then available to Claude: `find_symbol`, `find_callers`,
 `get_symbol_doc`, `get_context_bundle`, `rename_symbol`, `run_compile_check`,
-and more (see [MCP tools](#mcp-tools-56) below).
+and more (see [MCP tools](#mcp-tools-57) below).
 
 ### Click-to-source links (draglint://)
 
@@ -1586,7 +1586,7 @@ A verb's usage line names the canonical flag only. Each alias is accepted wherev
 
 <!-- dl:registry:end flag-aliases -->
 
-### MCP tools (56)
+### MCP tools (57)
 
 Verified against `src\mcp\DRagLint.MCP.Server.pas` (`HandleToolsList`) -- this
 is the complete set the server registers; it does not expose `import_log`,
@@ -1615,7 +1615,7 @@ CLI-only verbs).
 | `get_slice` | Minimal self-contained source slice (header + class decl + method bodies) for a class |
 | `get_context_bundle` | Curated context bundle for a task on a symbol -- the counts plus the doc, surface, slice, callers and impact themselves (JSON); `max_body_tokens` caps a whole type's method bodies (default 20000, 0 = every body); a served library binds the Library calls count by default (library_calls.via oracle), `library_db: none` opts out |
 | `get_type_at_position` | Resolve the identifier at file/line/col to a symbol |
-| `rename_symbol` | Preview (`dry_run`) or apply a cross-unit rename of a symbol |
+| `rename_symbol` | Rename a symbol in every unit: writes the source files unless `dry_run` is true |
 | `run_ast_checks` | Compiler-less AST diagnostics on a file (unbalanced begin/end, undeclared identifiers) |
 | `run_compile_check` | Spawn dcc/msbuild against a file or project; return H/W/E/F diagnostics as JSON |
 | `check_init` | Is a unit variable or field set before it is used: SET, NEVER-SET or MAY-BE-UNSET (scaffold answer in 1.52 until the happens-before solver lands) |

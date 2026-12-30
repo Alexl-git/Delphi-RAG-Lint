@@ -12,6 +12,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Rules
 - `font-too-small-to-read`, `font-not-on-this-pc` and the font report: inside `with FActiveFont do`, `FFont.Size := 7` belongs to the object itself, and `with Label1 do with Font do Size := 7` to Label1.
 - `character-of-empty-string` and `unsigned-loop-wraps-at-zero` (both off by default) say nothing about a parameter when every caller is known and passes a value it has tested, or a constant one.
+- **32-bit engine, `lint-all` with several processes:** `--jobs 2` and more ended with "the scan processes cannot be tied to this one", and without `--jobs` a large project was linted by one process only. Both work now.
+- **MCP help corrected:** three tools of the server do more than read. `rename_symbol` changes source files unless `dry_run` is true, `reindex` writes the index, `run_compile_check` starts a compiler. The help, the wiki pages and AI-USAGE.md say so.
 
 ## v2.13.0 -- 2026-12-30
 
