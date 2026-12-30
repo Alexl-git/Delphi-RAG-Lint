@@ -45,6 +45,8 @@ type
     [Test] procedure B1_InputBlocked;
     /// <summary>The same fields in a query that returns the input are added.</summary>
     [Test] procedure B2_InputThere;
+    /// <summary>write-grid --apply writes the columns of the dataset only; the others are listed unchecked and can be selected.</summary>
+    [Test] procedure G1_ColumnsOfTheDataset;
   end;
 
 implementation
@@ -293,6 +295,37 @@ begin
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   for VField in ['PRICE', 'AMOUNT', 'GROSS', 'REBATE'] do
     Assert.Contains(TextOf('uPart.dfm'), 'object qP' + VField, VR.Both);
+end;
+
+procedure TDLV3131FlowTest.G1_ColumnsOfTheDataset;
+var
+  VR: TDLRunResult;
+  VText, VPlan, VId, VLine: string;
+begin
+  Start('d.sql', 'uSrc.dfm');
+  Repo_(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', 'ORDER_ID,QTY', '--direction', WRITE_ON, '--apply']);
+  VR := Repo_(['write-grid', '--dfm', 'uPart.dfm', '--to', 'tvqP', '--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  VText := TextOf('uPart.dfm');
+  Assert.Contains(VText, 'DataBinding.FieldName = ''ORDER_ID''', VR.Both);
+  Assert.Contains(VText, 'DataBinding.FieldName = ''QTY''', VR.Both);
+  Assert.AreEqual<Integer>(2, Length(VText.Split(['DataBinding.FieldName'])) - 1, 'only the fields of qP: ' + VR.Both);
+  VR := Repo_(['write-grid', '--dfm', 'uPart.dfm', '--to', 'tvqP']);
+  VPlan := '';
+  VId := '';
+  for VLine in VR.Both.Replace(#13, '').Split([#10]) do
+    if VLine.StartsWith('# plan ') then
+      VPlan := VLine
+    else if VLine.StartsWith('[') and VLine.Contains('PRICE') then
+    begin
+      Assert.Contains(VLine, '(unchecked)');
+      VId := VLine.Substring(1, VLine.IndexOf(']') - 1);
+    end;
+  Assert.IsTrue(VId <> '', 'PRICE is still a choice: ' + VR.Both);
+  TFile.WriteAllText(TPath.Combine(FDir, 'pick.txt'), VPlan + NL + VId + NL, TEncoding.ASCII);
+  VR := Repo_(['write-grid', '--dfm', 'uPart.dfm', '--to', 'tvqP', '--select', 'pick.txt']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  Assert.Contains(TextOf('uPart.dfm'), 'DataBinding.FieldName = ''PRICE''', VR.Both);
 end;
 
 initialization
