@@ -401,6 +401,8 @@ begin
     VRoot.AddPair('changeSet', TJSONObject.ParseJSONValue(RenderChangeSetJson(pPlan.ChangeSet)));
     VRoot.AddPair('warnings', StringsJson(pPlan.Warnings));
     VRoot.AddPair('applied', TJSONNumber.Create(pApplied));
+    if pPlan.Unreadable <> nil then
+      VRoot.AddPair('unreadable', StringsJson(pPlan.Unreadable));
     Writeln(VRoot.ToJSON);
   finally
     VRoot.Free;
@@ -419,7 +421,8 @@ begin
       Result := Result + [VChange];
 end;
 
-procedure ReadOnRepo(const pPath: string; const pOptions: TRunOptions);
+{ False when a form could not be read; each of them is named on stderr, the others are read. }
+function ReadOnRepo(const pPath: string; const pOptions: TRunOptions): Boolean;
 var
   VRepo: TFDConnection;
   VPlan: TDfmrPlan;
@@ -429,7 +432,10 @@ begin
   VLog := nil;
   VRepo := OpenRepository(pPath, not pOptions.Write);
   try
-    VPlan := PlanDfmRead(VRepo, pOptions.Files, pOptions.Dataset);
+    VPlan := PlanDfmReadSkipping(VRepo, pOptions.Files, pOptions.Dataset);
+    for VLine in VPlan.Unreadable do
+      Writeln(ErrOutput, 'repo ', SUB_READ_DFM, ': not read: ', VLine);
+    Result := VPlan.Unreadable = nil;
     if not pOptions.Json then
       PrintText(VPlan);
     if pOptions.Write then
@@ -523,11 +529,12 @@ begin
   Result := EXIT_USAGE;
   if VError = '' then
     try
+      var VAllRead: Boolean := False;
       if TFile.Exists(pPath) then
-        ReadOnRepo(pPath, VOptions)
+        VAllRead := ReadOnRepo(pPath, VOptions)
       else
         VError := 'the repository does not exist (run repo init first): ' + pPath;
-      Result := if VError = '' then EXIT_OK else EXIT_FAIL;
+      Result := if VAllRead then EXIT_OK else EXIT_FAIL;
     except
       on E: Exception do
       begin

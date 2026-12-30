@@ -203,6 +203,8 @@ type
     /// <summary>2.9: every dataset event of the read that has code, stored already or not; one with Blocked cannot be stored.
     /// Empty below repository schema 14.</summary>
     DatasetEvents: TArray<TFrDatasetEvent>;
+    /// <summary>2.15: PlanDfmReadSkipping only: `file: why` for each form it could not read.</summary>
+    Unreadable: TArray<string>;
   end;
 
   /// <summary>Where the fields of a dataset come from (SourceOf).</summary>
@@ -625,6 +627,16 @@ procedure RegisterDfmrPlanExtension(const pExtension: TDfmrPlanExtension);
 /// </remarks>
 function PlanDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
 
+/// <summary>PlanDfmRead that leaves out a form it cannot read and plans from the others (2.15, repo read-dfm).</summary>
+/// <param name="pRepo">Open repository connection, schema 4; only SELECTs run.</param>
+/// <param name="pFiles">DFM files.</param>
+/// <param name="pDataset">Dataset component name (case-insensitive); '' = every dataset of every file.</param>
+/// <returns>The plan of the readable forms; Unreadable names the others, one `file: why` line each.</returns>
+/// <exception cref="EDfmReadError">No readable file holds the dataset pDataset.</exception>
+/// <exception cref="ERepoError">The repository is schema 1, 2 or 3 (run repo migrate first).</exception>
+/// <remarks>A caller that needs every form of its list uses PlanDfmRead.</remarks>
+function PlanDfmReadSkipping(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
+
 /// <summary>The fields the repository has for a table, as the field selection of a dataset sees them.</summary>
 /// <param name="pRepo">Open repository connection, schema 3; only a SELECT runs.</param>
 /// <param name="pTable">Table name (case-insensitive).</param>
@@ -935,6 +947,7 @@ type
     FAncestry: IDfmrAncestry; // 1.56 ANCDFM: datasets of an inherited form or module, completed from the ancestor DFM
     FModules: IDfmrModuleFinder; // 1.56 GCR-2: a module that is not in the folder of the form
     FFiles: TArray<string>;      // the files of the read (TDfmrPlanHost.Files)
+    FSkipUnreadable: Boolean;    // 2.15: a form that cannot be read is listed in the plan, not raised
     FCross: TDfmrCrossTotals;
     FUnchecked: TDictionary<string, string>;      // KeyOf(table, field) of a placed field whose input needs an offer -> why
     FFactSource: TDfmrFactSource; // the component whose facts are being read (fact observer, 1.69 TT-RECON-ENG)
@@ -984,6 +997,7 @@ type
     procedure JoinOrigins(const pForm: TDfmrForm; const pDataset: TDfmrDataset; const pSource: TDatasetSource;
       const pContext: TDfmrCodeContext; pOrigins: TOrigins; pBodies: TDictionary<string, TDfmrBody>);
     function Form(const pFile: string): TDfmrForm;
+    function ReadableFiles(const pFiles: TArray<string>): TArray<string>;
     function UnitOf(const pFile: string): TDfmrUnit;
     function SiblingForm(const pFile, pRoot: string): string;
     function CodeForm(const pForm: TDfmrForm; const pDataset, pField: string): TDfmrForm;
@@ -1046,6 +1060,7 @@ type
     constructor Create(pRepo: TFDConnection);
     destructor Destroy; override;
     function Execute(const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
+    property SkipUnreadable: Boolean write FSkipUnreadable;
     function Repo: TFDConnection; override;
     function Files: TArray<string>; override;
     function FormOf(const pFile: string): TDfmrForm; override;
@@ -4545,8 +4560,25 @@ begin
   end;
 end;
 
+{ pFiles without those that cannot be read; FPlan.Unreadable gets `file: why` for each of these. }
+function TDfmRead.ReadableFiles(const pFiles: TArray<string>): TArray<string>;
+var
+  VFile: string;
+begin
+  Result := nil;
+  for VFile in pFiles do
+    try
+      Form(VFile.Replace('/', PathDelim));
+      Result := Result + [VFile];
+    except
+      on E: Exception do
+        FPlan.Unreadable := FPlan.Unreadable + [VFile + ': ' + E.Message];
+    end;
+end;
+
 function TDfmRead.Execute(const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
 var
+  VFiles: TArray<string>;
   VFile: string;
   VForm: TDfmrForm;
   VDataset: TDfmrDataset;
@@ -4555,8 +4587,11 @@ var
 begin
   FPlan := Default(TDfmrPlan);
   FPlan.ChangeSet.Direction := fdDfmToRepo;
+  VFiles := pFiles;
+  if FSkipUnreadable then
+    VFiles := ReadableFiles(pFiles);
   FFiles := nil;
-  for VFile in pFiles do
+  for VFile in VFiles do
     FFiles := FFiles + [VFile.Replace('/', PathDelim)]; // a forward-slash --dfm names the file like a backslash one
   LoadRows;
   LoadCrossTable;
@@ -4582,10 +4617,11 @@ begin
     FWarnings.Add(Format('the repository is schema %d: the fields of %d datasets with no table are not read (run repo ' +
       'migrate --apply)', [RepoSchemaVersion(FRepo), FHomesLeftOut]));
   if (pDataset <> '') and (Length(FPlan.Datasets) = 0) then
-    raise EDfmReadError.CreateFmt('no dataset %s in the DFM', [pDataset]);
+    raise EDfmReadError.CreateFmt('no dataset %s in the DFM%s', [pDataset,
+      if FPlan.Unreadable = nil then '' else '; not read: ' + string.Join('; ', FPlan.Unreadable)]);
   for VFile in FFiles do
     ReadShown(Form(VFile), pDataset);
-  PlanAll(pFiles, pDataset = '');
+  PlanAll(VFiles, pDataset = '');
   if Assigned(GPlanExtension) then
     GPlanExtension(Self); { v156 GCR-2: the LIN-2 call line (DRagLint.FieldRepo.DfmReadDerived registers) }
   UncheckOffered;
@@ -4603,7 +4639,7 @@ begin
   Result := FPlan;
 end;
 
-function PlanDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
+function RunDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string; pSkipUnreadable: Boolean): TDfmrPlan;
 var
   VRead: TDfmRead;
 begin
@@ -4611,10 +4647,21 @@ begin
     raise ERepoError.CreateFmt('the repository is schema %d: run repo migrate first', [RepoSchemaVersion(pRepo)]);
   VRead := TDfmRead.Create(pRepo);
   try
+    VRead.SkipUnreadable := pSkipUnreadable;
     Result := VRead.Execute(pFiles, pDataset);
   finally
     VRead.Free;
   end;
+end;
+
+function PlanDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
+begin
+  Result := RunDfmRead(pRepo, pFiles, pDataset, False);
+end;
+
+function PlanDfmReadSkipping(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
+begin
+  Result := RunDfmRead(pRepo, pFiles, pDataset, True);
 end;
 
 function TableFieldsOf(pRepo: TFDConnection; const pTable: string): TArray<TFrSelectionField>;

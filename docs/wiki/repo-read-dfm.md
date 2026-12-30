@@ -224,3 +224,5 @@ Still BLOCKED, with the reason: another class (`TAutoIncField`, `TGuidField`, `T
 name that is no plain Firebird name, a dataset that takes its rows from another one, and a dataset whose SQL is not read. A
 calculated or lookup field is never offered as a column.
 With `--dataset`, `--json` also lists the persistent fields and the repository fields of the table: the [field selection in the IDE](field-repository-forms) reads them.
+
+**A form that cannot be read (2.15).** It is named (`repo read-dfm: not read: <file>: <why>`; `--json`: `unreadable`), the other forms of the run are read and, with `--apply`, stored. The exit code is 1. The warning about different captions says who differs: `datasets disagree`, `grids disagree`, `labels disagree`, or `forms disagree` for a mix.
