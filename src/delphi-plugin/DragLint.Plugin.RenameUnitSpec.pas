@@ -33,6 +33,12 @@ function RenameUnitArgs(const pValues: TArray<string>; out pArgs: TArray<string>
 /// <returns>The path in the same folder.</returns>
 function RenamedUnitFile(const pUnitFile, pNewName: string): string;
 
+/// <summary>The line in Messages after a rename: what to do when the Project Manager is behind, and how to take the rename back.</summary>
+/// <param name="pNewFile">The path of the unit under its new name.</param>
+/// <returns>One line of text.</returns>
+/// <remarks>RAD Studio still has the project in memory when the undo runs on disk: it asks for each open file, and the tab of the new name stays.</remarks>
+function RenamedNote(const pNewFile: string): string;
+
 implementation
 
 uses
@@ -41,6 +47,8 @@ uses
 const
   FIELD_NAME = 0;
   FIELD_PROJECTS = 1;
+  AFTER_RENAME = 'drag-lint: the unit is %s now. If the Project Manager still shows the old name, reopen the project: File > Reopen. ' +
+    'To take the rename back, close the project first, then run: drag-lint undo-change --in "%s"';
 
 function RenameUnitFields(const pUnitFile: string; const pOtherProjects: TArray<string>): TArray<TRefactorField>;
 begin
@@ -68,6 +76,11 @@ end;
 function RenamedUnitFile(const pUnitFile, pNewName: string): string;
 begin
   Result:= ExtractFilePath(pUnitFile) + pNewName.Trim + ExtractFileExt(pUnitFile);
+end;
+
+function RenamedNote(const pNewFile: string): string;
+begin
+  Result:= Format(AFTER_RENAME, [ChangeFileExt(ExtractFileName(pNewFile), ''), pNewFile]);
 end;
 
 end.

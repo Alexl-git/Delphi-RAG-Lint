@@ -91,9 +91,13 @@ begin
   if (Result = nil) and SameText(ExtractFileExt(pPath), DFM_EXT) then Result:= MS.FindModule(ChangeFileExt(pPath, PAS_EXT));
 end;
 
+{ Unsaved options of a project are in no editor, and a reload of the project drops them. }
 function ModuleIsModified(const pModule: IOTAModule): Boolean;
+var
+  Project: IOTAProject;
 begin
-  Result:= False;
+  Result:= Supports(pModule, IOTAProject, Project) and (Project.ProjectOptions <> nil) and Project.ProjectOptions.ModifiedState;
+  if Result then Exit;
   for var I: Integer:= 0 to pModule.ModuleFileCount - 1 do
     if (pModule.ModuleFileEditors[I] <> nil) and pModule.ModuleFileEditors[I].Modified then Exit(True);
 end;

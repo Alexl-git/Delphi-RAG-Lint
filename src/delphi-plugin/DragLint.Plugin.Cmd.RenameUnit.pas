@@ -27,8 +27,6 @@ uses
 const
   COMMAND_ID = 'change-name-of-unit'; { the table is laid out by id, and Change Signature is placed after this item: this id has to come first }
   EXT_PAS = '.pas';
-  AFTER_RENAME = 'drag-lint: the unit is %s now. If the Project Manager still shows the old name, reopen the project: File > Reopen. ' +
-    'To take the rename back, run: drag-lint undo-change --in "%s"';
 
 { The other projects of the open group. }
 function OtherGroupProjects(const pActive: string): TArray<string>;
@@ -58,7 +56,7 @@ begin
           Services.FindModule(pOld).CloseModule(True); { forced: the engine refused while it had unsaved text }
         if Supports(BorlandIDEServices, IOTAActionServices, Actions) then Actions.OpenFile(pNew);
         if Supports(BorlandIDEServices, IOTAMessageServices, Messages) then
-          Messages.AddTitleMessage(Format(AFTER_RENAME, [ChangeFileExt(ExtractFileName(pNew), ''), pNew]));
+          Messages.AddTitleMessage(RenamedNote(pNew));
       except
         on E: Exception do DLT(COMMAND_ID, 'cannot follow ' + pNew + ': ' + E.ClassName + ': ' + E.Message); { nothing may be thrown into the message loop }
       end;

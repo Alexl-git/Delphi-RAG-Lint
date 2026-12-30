@@ -375,6 +375,9 @@ begin
   Assert.AreEqual('--to|Store.Orders|--also-project|C:\p\Tool.dproj|--also-project|C:\p\Two.dproj', string.Join('|', Args));
   Assert.AreNotEqual('', RenameUnitArgs(['', ''], Args));
   Assert.AreEqual('C:\p\Store.Orders.pas', RenamedUnitFile('C:\p\Shop.Orders.pas', 'Store.Orders'));
+  var Note:= RenamedNote('C:\p\Store.Orders.pas');
+  Assert.Contains(Note, 'close the project first, then run: drag-lint undo-change --in "C:\p\Store.Orders.pas"');
+  Assert.Contains(Note, 'the unit is Store.Orders now');
   var Doc:= ParseRefactorPreview('{"schema":"refactor-preview/1","verb":"rename","target":"x","files":[{"path":"C:\\p\\Old.dfm","moved_to":"C:\\p\\New.dfm","encoding":"ansi",' +
     '"line_break":"crlf","hunks":[]}],"notes":[{"possible_reason":"NOT changed: Two.dproj"}],"apply_cmd":"x"}');
   Assert.IsTrue(Doc.Valid, Doc.ParseError);
