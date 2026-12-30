@@ -804,8 +804,8 @@
     "version": "2.12.0"
   },
   "features/lazy-init.md": {
-    "hash": "5c24f9c2b6d202f3342260706f4b71cebc7245b808ee119027cd88df5a8e30c2",
-    "version": "2.13.0"
+    "hash": "710b35abc1326d07f793ba4bb4904776d80b70eec943c0d2cbd2dd6eb2f3c244",
+    "version": "2.14.0"
   },
   "features/library-drift-check.md": {
     "hash": "be3664f25cf97db01eabeeb77c532ba80a7bb8ad412165050ff792dba82547e9",
@@ -832,7 +832,7 @@
     "version": "2.8.0"
   },
   "features/lint-fix-compile-gate.md": {
-    "hash": "74dd7a2910c31675d7e6a22c8cae23b4023428a7a0f6c9e9222d13726bd4e261",
+    "hash": "42f17a92db1400e884b3e09f2dc67416e1367fce92443af00ff4a58939dc6119",
     "version": "2.14.0"
   },
   "features/lint-project.md": {
@@ -1156,8 +1156,8 @@
     "version": "2.11.0"
   },
   "features/refactoring-overview.md": {
-    "hash": "13efb59f1db2064acd9cca92671fc95061517ea0be1ce322e380a1fec49fa9a9",
-    "version": "2.13.0"
+    "hash": "58bb57aca0bdb101d393f8a10c6a40eecbc00a457a44eb9c080b560e116a39a4",
+    "version": "2.14.0"
   },
   "features/register-project.md": {
     "hash": "b4db093f50552d369bc621efb9bb5816806d43342279e8bfb75da0b0a4213e80",
@@ -1168,8 +1168,8 @@
     "version": "2.13.0"
   },
   "features/rename-unit.md": {
-    "hash": "97ce105fb3737c0b5410c057cc2d268586810bd1a4ade9ebf9b9c9576052d5d6",
-    "version": "2.13.0"
+    "hash": "66172e29f9cc98d24452c35c2ad106629f8636259e56a5547efee493ee062f19",
+    "version": "2.14.0"
   },
   "features/repair-order.md": {
     "hash": "e7e2c340ea2725c3fc1f2386822f5b674d76f07f59f0a6144da63a0d781bcf63",

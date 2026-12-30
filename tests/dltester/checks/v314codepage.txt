@@ -1,18 +1,5 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
-	.German
-	.Japanese
-	.Japanese
-	.Polish
-	.Polish
-	.PolishOnAJapanesePc
-	.Russian
-	.Russian
-	.RussianDos
-	.RussianIntoAscii
-	.RussianOnARussianPc
-@TDLTV314WritersTest.ARepairKeepsTheBytes
-@TDLTV314WritersTest.NewLettersAreWrittenInThePage
 TDLTV314ClientsTest.Bundle_McpAsCommandLine
 TDLTV314ClientsTest.ExtractConstant_AName
 TDLTV314ClientsTest.FontReplace_WithoutAnIndex
@@ -30,7 +17,20 @@ TDLTV314FormsTest.Undeclared_AsBefore
 TDLTV314WritersTest.AByteThatIsNoneOfThePage
 TDLTV314WritersTest.ALetterThatAnotherProgramChanged
 TDLTV314WritersTest.ALetterThatIsNotInThePage
+@TDLTV314WritersTest.ARepairKeepsTheBytes
+	.German
+	.Japanese
+	.Polish
+	.PolishOnAJapanesePc
+	.Russian
+	.RussianDos
+	.RussianOnARussianPc
 TDLTV314WritersTest.ATextThatDependsOnThePc
+@TDLTV314WritersTest.NewLettersAreWrittenInThePage
+	.Japanese
+	.Polish
+	.Russian
+	.RussianIntoAscii
 TDLTV314WritersTest.TheOtherWriters
 TDLTV314WritersTest.TheRuleOfAnIndex
 TDLTV314WritersTest.TheTextOfAnEditor

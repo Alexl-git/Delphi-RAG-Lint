@@ -1,0 +1,98 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV314ContainerTest.BinaryRefuses
+@TDLTV314ContainerTest.BytesOutsideStay
+	.ByteOrderMark
+	.LineFeeds
+@TDLTV314ContainerTest.CodeRefuses
+	.BareInWith
+	.BaseClassPlace
+	.ChildBounds
+	.ChildHanded
+	.ChildParent
+	.ChildPlace
+	.ChildWith
+	.ClassAsked
+	.Container
+	.Count
+	.Drawing
+	.FormColour
+	.FormHanded
+	.Include
+	.Loop
+	.Name
+	.OtherBranch
+	.ParentRead
+	.Scaled
+	.SelectNext
+	.SenderPlace
+	.TabOrder
+@TDLTV314ContainerTest.CodeThatDoesNotMatter
+	.Comment
+	.Compared
+	.FormPlace
+	.NewControl
+	.OtherColour
+	.OtherMember
+	.OwnPlace
+	.RectangleLeft
+	.SelectNext
+	.Self
+TDLTV314ContainerTest.CommentOfTheFieldRefuses
+TDLTV314ContainerTest.ControlsStandWhereTheyStood
+TDLTV314ContainerTest.EmptyPanelGoes
+TDLTV314ContainerTest.FailedBuildWritesNothing
+@TDLTV314ContainerTest.FormRefuses
+	.AtTheEdge
+	.ChildAlign
+	.ChildOutside
+	.Clicks
+	.Group
+	.HalfAFont
+	.Inherited
+	.Link
+	.Mirror
+	.Overlap
+	.Paints
+	.Scale
+	.Scrolls
+	.Stored
+	.TabTwice
+	.TabTwiceBeside
+	.Unknown
+TDLTV314ContainerTest.HeirRefuses
+TDLTV314ContainerTest.InnerContainerGoes
+TDLTV314ContainerTest.JsonNamesFileAndLine
+TDLTV314ContainerTest.LastFieldOfTheClassRefuses
+TDLTV314ContainerTest.ListOfAllContainers
+TDLTV314ContainerTest.ObjectAndFieldGo
+TDLTV314ContainerTest.OldIndexRefuses
+@TDLTV314ContainerTest.OtherUnitRefuses
+	.ChildPlace
+	.Components
+	.Container
+	.FormColour
+	.Heir
+	.With
+TDLTV314ContainerTest.OwnPanelClassRefuses
+TDLTV314ContainerTest.PreviewWritesNothing
+TDLTV314ContainerTest.ProjectIsBuilt
+@TDLTV314ContainerTest.PropertyRefuses
+	.Align
+	.Anchors
+	.Border
+	.Colour
+	.Cursor
+	.Disabled
+	.Event
+	.Hidden
+	.Hint
+	.Kind
+	.ShowHint
+	.TabStop
+	.Tag
+TDLTV314ContainerTest.RadioButtonRefuses
+TDLTV314ContainerTest.SharedFieldRefuses
+TDLTV314ContainerTest.UndoAfterAChangeIsRefused
+TDLTV314ContainerTest.UndoGivesTheOldBytes
+TDLTV314ContainerTest.WrongFlags
