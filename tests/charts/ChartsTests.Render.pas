@@ -45,7 +45,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.RegularExpressions,
+  System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.NetEncoding, System.RegularExpressions,
   DRagLint.Charts.Diff, DRagLint.Charts.ReportHeader, DRagLint.Charts.Adapters,
   DRagLint.Charts.Adapter.Graph, DRagLint.Charts.DocInsight, DRagLint.Charts.Compare,
   DRagLint.Charts.Render;
@@ -346,6 +346,17 @@ begin
   Assert.AreEqual(0, Pos('{{', H), 'every template marker is filled');
 end;
 
+{ The SVG text of the first picture of a page (R27: a chart is an image, its text is base64). }
+function PictureText(const pHtml: string): string;
+const
+  DATA_URI = 'data:image/svg+xml;base64,';
+begin
+  var From:= Pos(DATA_URI, pHtml);
+  Assert.IsTrue(From > 0, 'the page has a picture');
+  Inc(From, Length(DATA_URI));
+  Result:= TNetEncoding.Base64.Decode(Copy(pHtml, From, Pos('"', pHtml, From) - From));
+end;
+
 procedure TRenderTests.HtmlMarksAddedNodeAndEdgeInSvg;
 begin
   // old = b (no btnAddOperationClick), new = a: the node and its edge nw:p3 -> focus are ADDED.
@@ -355,7 +366,9 @@ begin
   Assert.AreEqual(0, Pos('<?xml', H), 'prolog stripped');
   Assert.AreEqual(0, Pos('<!DOCTYPE svg', H), 'svg doctype stripped');
   Assert.IsTrue(Pos('<section class="chart">', H) > 0, 'chart section');
-  Assert.IsTrue(Pos('.dl-added text{font-weight:bold}', H) > 0, 'marking CSS');
+  var Picture:= PictureText(H);
+  Assert.IsTrue(Pos('.dl-added text{font-weight:bold}', Picture) > 0, 'marking CSS inside the image');
+  Assert.IsTrue(Pos(CLASS_ADDED, Picture) > 0, 'a node is marked inside the image');
   var Anchor:= Pos(CLASS_ADDED, H);
   Assert.IsTrue(Anchor > 0, 'a node anchor is marked');
   var NodeText:= Pos(ADDED_NODE, H);
@@ -388,7 +401,9 @@ begin
   Assert.IsTrue(Pos('Before (removed shown faded)', H) > Det, 'summary text');
   Assert.IsTrue(Pos(CLASS_REMOVED, H) > Det, 'removed anchor faded inside the details: ');
   Assert.IsTrue(Pos(EDGE_REMOVED, H) > Det, 'removed edge faded');
-  Assert.IsTrue(Pos('.dl-removed{opacity:.35}', H) > 0, 'fade CSS');
+  var Picture:= PictureText(H);
+  Assert.IsTrue(Pos('.dl-removed{opacity:.35}', Picture) > 0, 'fade CSS inside the image');
+  Assert.IsTrue(Pos(CLASS_REMOVED, Picture) > 0, 'a node is faded inside the image');
   Assert.AreEqual(0, Pos(CLASS_ADDED, H), 'no new svg, nothing added is drawn: ');
   Assert.IsTrue(Pos('Nodes removed (1)', H) > 0, 'text list of changes');
 end;

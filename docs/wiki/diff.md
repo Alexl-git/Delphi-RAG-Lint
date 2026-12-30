@@ -53,7 +53,7 @@ The two states can also be two folders, each with its own index.
 
 ### Limits
 
-* Units are compared by their name, routines by their full name. A renamed unit or routine counts as new, and its calls are not compared.
+* Units are compared by their name, routines by their full name, overloads also by their parameters. A renamed unit or routine counts as new, and its calls are not compared.
 * When a routine calls the same name several times and one more call was added, the line that is named can be the added one. The routine is right.
 * A name that is not certain in one of the indexes is counted as "not known" and never reported. That happens most often when an index was built without the index of the component
   libraries; the answer says so in a note.
