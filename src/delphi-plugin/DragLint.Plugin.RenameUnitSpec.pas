@@ -33,6 +33,13 @@ function RenameUnitArgs(const pValues: TArray<string>; out pArgs: TArray<string>
 /// <returns>The path in the same folder.</returns>
 function RenamedUnitFile(const pUnitFile, pNewName: string): string;
 
+/// <summary>Whether the unit has its new name on disk, so that the editor has to follow it.</summary>
+/// <param name="pUnitFile">Its path before the rename.</param>
+/// <param name="pNewFile">Its path after it.</param>
+/// <returns>True also when only upper and lower case changed; False when the rename was not written.</returns>
+/// <remarks>An editor that keeps the old spelling gives the file its old name back when it saves.</remarks>
+function IsRenamedOnDisk(const pUnitFile, pNewFile: string): Boolean;
+
 /// <summary>The line in Messages after a rename: what to do when the Project Manager is behind, and how to take the rename back.</summary>
 /// <param name="pNewFile">The path of the unit under its new name.</param>
 /// <returns>One line of text.</returns>
@@ -76,6 +83,11 @@ end;
 function RenamedUnitFile(const pUnitFile, pNewName: string): string;
 begin
   Result:= ExtractFilePath(pUnitFile) + pNewName.Trim + ExtractFileExt(pUnitFile);
+end;
+
+function IsRenamedOnDisk(const pUnitFile, pNewFile: string): Boolean;
+begin
+  Result:= FileExists(pNewFile) and not FileExists(pUnitFile);
 end;
 
 function RenamedNote(const pNewFile: string): string;

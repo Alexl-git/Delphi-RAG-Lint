@@ -97,9 +97,9 @@ begin
       Result:= RenameUnitArgs(pValues, pArgs);
       if Result = '' then NewName:= pArgs[1];
     end;
-  if not RunIdeRefactorDialog(Spec) or FileExists(UnitFile) then Exit;
+  if not RunIdeRefactorDialog(Spec) then Exit;
   var NewFile:= RenamedUnitFile(UnitFile, NewName);
-  if FileExists(NewFile) then FollowFile(UnitFile, NewFile);
+  if IsRenamedOnDisk(UnitFile, NewFile) then FollowFile(UnitFile, NewFile);
 end;
 
 procedure RegisterCommand;

@@ -102,6 +102,8 @@ type
     [Test] procedure PathOfAnotherUnit_IsNoNote;
     /// <summary>The dialog of the plugin: its command line, the new path, and how it shows a file that moves and the notes.</summary>
     [Test] procedure PluginDialog;
+    /// <summary>The editor follows the file after a rename, also after a change of upper and lower case, and not when nothing was written.</summary>
+    [Test] procedure EditorFollows;
     /// <summary>The MCP tool passes unit, new name, project and further projects on.</summary>
     [Test] procedure McpTool;
     /// <summary>A literal of several lines is text, whatever quotes it has.</summary>
@@ -384,6 +386,19 @@ begin
   Assert.AreEqual('Old.dfm -> New.dfm  (0 hunk(s), +0 -0)', PreviewFileCaption(Doc.Files[0]));
   Assert.Contains(PreviewHunkText(Doc.Files[0]), 'gets the name C:\p\New.dfm');
   Assert.EndsWith('NOT changed: Two.dproj', PreviewBanner(Doc, 0));
+end;
+
+procedure TDLV314RenameUnitPlanTest.EditorFollows;
+begin
+  var OldPath:= FLab.P('Buyer.pas');
+  Assert.IsFalse(IsRenamedOnDisk(OldPath, FLab.P('Client.pas')), 'nothing written');
+  Assert.IsFalse(IsRenamedOnDisk(OldPath, FLab.P('BUYER.pas')), 'nothing written, upper case');
+  TFile.Copy(OldPath, FLab.P('Client.pas'));
+  Assert.IsFalse(IsRenamedOnDisk(OldPath, FLab.P('Client.pas')), 'the old file is there');
+  TFile.Delete(OldPath);
+  Assert.IsTrue(IsRenamedOnDisk(OldPath, FLab.P('Client.pas')));
+  Assert.IsTrue(RenameFile(FLab.P('Client.pas'), FLab.P('CLIENT.pas')));
+  Assert.IsTrue(IsRenamedOnDisk(FLab.P('Client.pas'), FLab.P('CLIENT.pas')), 'only the case changed');
 end;
 
 procedure TDLV314RenameUnitPlanTest.McpTool;
