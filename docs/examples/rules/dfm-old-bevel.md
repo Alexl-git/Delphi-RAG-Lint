@@ -18,7 +18,7 @@ unit Orders.Form;
 interface
 
 uses
-  System.Classes, Vcl.Controls, Vcl.ExtCtrls, Vcl.Forms;
+  Vcl.ExtCtrls, Vcl.Forms;
 
 type
   TOrdersForm = class(TForm)
@@ -50,7 +50,7 @@ unit Orders.Form;
 interface
 
 uses
-  System.Classes, Vcl.Controls, Vcl.ExtCtrls, Vcl.Forms;
+  Vcl.ExtCtrls, Vcl.Forms;
 
 type
   TOrdersForm = class(TForm)
