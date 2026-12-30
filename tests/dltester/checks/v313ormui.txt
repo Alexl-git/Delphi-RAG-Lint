@@ -61,6 +61,14 @@ TDLTV313NamedInStringsTest.SafeDelete
 @TDLTV313NamedInStringsTest.UnusedComponentRules
 	.DataModule
 	.Form
+@TDLTV313OldBevelTest.ForeignConstant
+	.Alias, Raize with its raised default
+	.Alias, Raize without a border
+	.Alias, TPanel with its raised default
+	.Alias, TPanel without a border
+	.Number, Raize with its raised default
+	.Number, Raize without a border
+	.Number, TPanel with its raised default
 TDLTV313OldBevelTest.Frame
 TDLTV313OldBevelTest.InheritedForm
 TDLTV313OldBevelTest.MainForm
@@ -68,6 +76,7 @@ TDLTV313OldBevelTest.MainForm
 	.Default
 	.Kind
 	.Line
+	.Named
 	.Raize
 	.Written
 TDLTV313OldBevelTest.OffByDefault

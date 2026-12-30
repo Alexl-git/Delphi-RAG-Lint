@@ -3,9 +3,14 @@
 TDLV300ClassFactsTest.AliasBeside_OfAnotherUnit
 TDLV300ClassFactsTest.Alias_IsFollowed
 @TDLV300ClassFactsTest.DefaultValue
+	.colour
 	.constant
+	.constant of a record
 	.constant of a unit no index has
+	.constant of the same name
 	.constant that only an unused unit has
+	.enumeration value of a used unit, constant of a stranger
+	.enumeration value with its type
 	.inherited
 	.no clause
 	.nodefault
