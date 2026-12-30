@@ -35905,6 +35905,86 @@
       }
     },
     {
+      "id": "run-order",
+      "title": "run-order",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.14.0",
+      "summary": "Shows what a program runs before Application.Run and after it returns, in the true order, with links to the source and marks for likely crashes",
+      "intro": "Read this when a program crashes while it starts or while it ends. run-order lists every step before Application.Run, or every step after it returns: initialization and finalization of each unit, class constructors and destructors, exit procedures, the release of unit variables, the memory manager and what Windows does last. It follows the uses clauses as the compiler does, for the platform, configuration and defines you name, and says what each step calls and frees. It marks threads that nobody waits for, units used after their finalization, and hooks that stay.",
+      "help": {
+        "what": "`drag-lint run-order end --project <x.dproj>` lists everything that happens after `Application.Run` returns, in the order of the run; `run-order start` lists everything before it. Each step names the unit, the file and the line, and what it calls or frees, followed one level deep. It reads the source files and needs no index.",
+        "when": "Use it when a program crashes, hangs or reports a leak while it starts or ends, or before you move code into an `initialization` or `finalization` section.",
+        "example": "```text\ndrag-lint run-order end --project App.dproj --platform win64 --html --output end.html\n```\n\nwrites two pages that link to each other: `end.html`, the program end, and `end-start.html`, the program start. Each has the steps as a graph, as a chart and as text. Every unit, class and line opens the source in the IDE.",
+        "flags": "`--platform`, `--config` and `--define` choose the build whose conditional uses count. `--own` leaves out the steps of library units. `--json` or `--html` choose another format; `--output <file>` writes to a file. `--html` needs it."
+      },
+      "wikiPage": "run-order",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "run-order",
+          "usage": "drag-lint run-order start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--own] [--json | --html] [--output <file>]",
+          "flags": [
+            {
+              "name": "--project",
+              "arg": "<x.dproj|x.dpr>",
+              "summary": "the program; a .dpr needs no .dproj."
+            },
+            {
+              "name": "--platform",
+              "arg": "win32|win64",
+              "summary": "the platform whose conditional code counts."
+            },
+            {
+              "name": "--config",
+              "arg": "<name>",
+              "summary": "the build configuration, for example Debug."
+            },
+            {
+              "name": "--define",
+              "arg": "A;B",
+              "summary": "more conditional symbols, for example those a build passes to the compiler or a library was built with."
+            },
+            {
+              "name": "--own",
+              "summary": "leave out the steps of library units; the order numbers stay."
+            },
+            {
+              "name": "--json",
+              "summary": "print the steps as JSON (schema run-order/1) instead of the text form."
+            },
+            {
+              "name": "--html",
+              "summary": "write two linked pages, program start and program end, each with graph, chart and text."
+            },
+            {
+              "name": "--output",
+              "arg": "<file>",
+              "summary": "write to a file instead of stdout; --html needs it."
+            }
+          ],
+          "helpOrder": 147,
+          "help": ["  drag-lint run-order          start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--own] [--json | --html] [--output <file>]", "                               what a program runs before Application.Run (start) or after it returns (end), in the order of the run (read-only, no index)", "                               Steps: initialization and finalization of each unit, class constructors and destructors, the main block, exit procedures,", "                               unit variables, the memory manager, the end of the process. Each with file(line) and what it calls and frees, one level deep.", "                               Order: the uses clauses as the compiler walks them, with the conditional code of the platform, the configuration and --define.", "                               Marks: thread-not-waited-for, used-after-finalization, hook-not-removed: places to look at first, not proved faults.", "                               A step with ? is not certain: the program has a class constructor only for a class it uses.", "                               --html writes the page and beside it <name>-start.html or <name>-end.html; they link to each other. Places open in the IDE.", "                               Not followed: units without source (order known, content not), packages and DLLs loaded at run time, Halt in the middle.", "                               A console program without Application.Run: the main block counts as a whole. Exit 0 = written; 1 = the output cannot be written;", "                               2 = usage, or no such program; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "My program crashes when it ends. What runs then, and in which order?",
+          "command": "drag-lint run-order end --project <App.dproj>"
+        },
+        {
+          "ask": "What runs before my main form is there?",
+          "command": "drag-lint run-order start --project <App.dproj>"
+        },
+        {
+          "ask": "Which of my own units are finalized before the unit they still use?",
+          "command": "drag-lint run-order end --project <App.dproj> --own   (section MARKS: used-after-finalization)"
+        }
+      ]
+    },
+    {
       "id": "sbom",
       "title": "sbom",
       "group": "graphs-reports",

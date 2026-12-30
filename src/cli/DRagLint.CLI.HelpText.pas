@@ -1255,6 +1255,17 @@ begin
   Writeln('                               --max-files = files read in one run (default 500, 0 = all); the next run goes on. --no-names = letters instead of names.');
   Writeln('                               What was read goes to stderr. --json = schema routine-history/1.');
   Writeln('                               Exit 0 = answered; 1 = no routine with a history (no repository, not tracked, or the index is older than the files); 2 = usage; 3 = unknown flag.');
+  Writeln('  drag-lint run-order          start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--own] [--json | --html] [--output <file>]');
+  Writeln('                               what a program runs before Application.Run (start) or after it returns (end), in the order of the run (read-only, no index)');
+  Writeln('                               Steps: initialization and finalization of each unit, class constructors and destructors, the main block, exit procedures,');
+  Writeln('                               unit variables, the memory manager, the end of the process. Each with file(line) and what it calls and frees, one level deep.');
+  Writeln('                               Order: the uses clauses as the compiler walks them, with the conditional code of the platform, the configuration and --define.');
+  Writeln('                               Marks: thread-not-waited-for, used-after-finalization, hook-not-removed: places to look at first, not proved faults.');
+  Writeln('                               A step with ? is not certain: the program has a class constructor only for a class it uses.');
+  Writeln('                               --html writes the page and beside it <name>-start.html or <name>-end.html; they link to each other. Places open in the IDE.');
+  Writeln('                               Not followed: units without source (order known, content not), packages and DLLs loaded at run time, Halt in the middle.');
+  Writeln('                               A console program without Application.Run: the main block counts as a whole. Exit 0 = written; 1 = the output cannot be written;');
+  Writeln('                               2 = usage, or no such program; 3 = unknown flag.');
   Writeln('  drag-lint ask round-trip --target <Form>.<Control> --mode full|data-flow (which picture of the trace is drawn; full is the default, the text answer is the same)');
   Writeln('       see wiki page: round-trip-data-flow');
   Writeln('  drag-lint bookmarks --in <file.pas|dir> [--name <code>] [--format text|json] [--json] (list / find the // dl:bk<N> and // dl:bk:<CODE> comment anchors; read-only; exit 3 = none)');
@@ -3435,6 +3446,21 @@ begin
     Writeln('                               Exit 0 = answered; 1 = no routine with a history (no repository, not tracked, or the index is older than the files); 2 = usage; 3 = unknown flag.');
     Exit;
   end;
+  if pVerb = 'run-order' then
+  begin
+    Writeln('  drag-lint run-order          start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--own] [--json | --html] [--output <file>]');
+    Writeln('                               what a program runs before Application.Run (start) or after it returns (end), in the order of the run (read-only, no index)');
+    Writeln('                               Steps: initialization and finalization of each unit, class constructors and destructors, the main block, exit procedures,');
+    Writeln('                               unit variables, the memory manager, the end of the process. Each with file(line) and what it calls and frees, one level deep.');
+    Writeln('                               Order: the uses clauses as the compiler walks them, with the conditional code of the platform, the configuration and --define.');
+    Writeln('                               Marks: thread-not-waited-for, used-after-finalization, hook-not-removed: places to look at first, not proved faults.');
+    Writeln('                               A step with ? is not certain: the program has a class constructor only for a class it uses.');
+    Writeln('                               --html writes the page and beside it <name>-start.html or <name>-end.html; they link to each other. Places open in the IDE.');
+    Writeln('                               Not followed: units without source (order known, content not), packages and DLLs loaded at run time, Halt in the middle.');
+    Writeln('                               A console program without Application.Run: the main block counts as a whole. Exit 0 = written; 1 = the output cannot be written;');
+    Writeln('                               2 = usage, or no such program; 3 = unknown flag.');
+    Exit;
+  end;
   if pVerb = 'bookmarks' then
   begin
     Writeln('  drag-lint bookmarks --in <file.pas|dir> [--name <code>] [--format text|json] [--json] (list / find the // dl:bk<N> and // dl:bk:<CODE> comment anchors; read-only; exit 3 = none)');
@@ -3974,6 +4000,9 @@ begin
     Result := ['--json', '--category', '--standard', '--rule', '--rules-dir', '--target-compiler',
       '--project', '--scope', '--in', '--line', '--reason', '--config',
       '--format'];
+  if pName = 'run-order' then
+    Result := ['--project', '--platform', '--config', '--define', '--own', '--json',
+      '--html', '--output'];
   if pName = 'safe-delete' then
     Result := ['--preview-json', '--name', '--json', '--apply', '--no-backup', '--project',
       '--no-compile-gate', '--rsvars', '--build-timeout', '--build-in-project', '--db'];

@@ -3435,6 +3435,27 @@ Described in:
 * [Superseded rules report one finding per site](../../docs/wiki/superseded-rules.md)
 * [Form rules in one category: visual](../../docs/wiki/visual-rules.md)
 
+### run-order
+
+Shows what a program runs before Application.Run and after it returns, in the true order, with links to the source and marks for likely crashes.
+
+```text
+drag-lint run-order start|end --project <x.dproj|x.dpr> [--platform win32|win64] [--config <name>] [--define A;B] [--own] [--json | --html] [--output <file>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj\|x.dpr>` | the program; a .dpr needs no .dproj. |  |
+| `--platform` | `win32\|win64` | the platform whose conditional code counts. |  |
+| `--config` | `<name>` | the build configuration, for example Debug. |  |
+| `--define` | `A;B` | more conditional symbols, for example those a build passes to the compiler or a library was built with. |  |
+| `--own` |  | leave out the steps of library units; the order numbers stay. |  |
+| `--json` |  | print the steps as JSON (schema run-order/1) instead of the text form. |  |
+| `--html` |  | write two linked pages, program start and program end, each with graph, chart and text. |  |
+| `--output` | `<file>` | write to a file instead of stdout; --html needs it. |  |
+
+Described in [run-order](../../docs/wiki/run-order.md).
+
 ### safe-delete
 
 Deletes a symbol if and only if it has zero references in the index.

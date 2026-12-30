@@ -662,6 +662,14 @@ uses
   DRagLint.Charts.TestShow in '..\charts\DRagLint.Charts.TestShow.pas', { v210 N21 }
   DRagLint.CLI.Sbom in 'DRagLint.CLI.Sbom.pas',
   DRagLint.CLI.HappensBefore in 'DRagLint.CLI.HappensBefore.pas',
+  DRagLint.CLI.RunOrder in 'DRagLint.CLI.RunOrder.pas', { v314 STARTEND314 }
+  DRagLint.Core.UnitOrder in '..\core\DRagLint.Core.UnitOrder.pas',
+  DRagLint.Report.RunOrder.Code in '..\report\DRagLint.Report.RunOrder.Code.pas',
+  DRagLint.Report.RunOrder.Units in '..\report\DRagLint.Report.RunOrder.Units.pas',
+  DRagLint.Report.RunOrder in '..\report\DRagLint.Report.RunOrder.pas',
+  DRagLint.Report.RunOrder.Marks in '..\report\DRagLint.Report.RunOrder.Marks.pas',
+  DRagLint.Report.RunOrder.Text in '..\report\DRagLint.Report.RunOrder.Text.pas',
+  DRagLint.Report.RunOrder.Html in '..\report\DRagLint.Report.RunOrder.Html.pas',
   DRagLint.CLI.MapReport in 'DRagLint.CLI.MapReport.pas',
   DRagLint.CLI.FontReport in 'DRagLint.CLI.FontReport.pas',
   DRagLint.CLI.ComponentReport in 'DRagLint.CLI.ComponentReport.pas',

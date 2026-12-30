@@ -197,7 +197,7 @@ const
   CHOSEN_FILE = 'font-replace-chosen.txt';
   FLAG_APPLY = '--apply';
   GROUP_NAMES: array[TReportTargetKind] of string = ('Routine', 'Field', 'Type', 'Unit', 'Project', 'Table');
-  PAGES: array[0..9] of TPageCommand = (
+  PAGES: array[0..11] of TPageCommand = (
     (Caption: 'Project: Unit graph (interactive)'; Args: 'graph --format html --interactive --output %s'; Page: 'unit-graph.html'; ToFolder: False; FromFiles: False),
     (Caption: 'Project: Project explorer'; Args: 'explorer --output %s'; Page: 'explorer.html'; ToFolder: False; FromFiles: False),
     (Caption: 'Project: Health report (folder map)'; Args: 'report --render %s'; Page: 'index.html'; ToFolder: True; FromFiles: False),
@@ -205,6 +205,8 @@ const
     (Caption: 'Project: Reference site'; Args: 'site --output %s'; Page: 'index.html'; ToFolder: True; FromFiles: False),
     (Caption: 'Project: Fonts'; Args: 'font-report --html --output %s'; Page: 'fonts.html'; ToFolder: False; FromFiles: True),
     (Caption: 'Project: Components'; Args: 'component-report --html --output %s'; Page: 'components.html'; ToFolder: False; FromFiles: True),
+    (Caption: 'Project: Program start'; Args: 'run-order start --html --output %s'; Page: 'program-start.html'; ToFolder: False; FromFiles: True),
+    (Caption: 'Project: Program end'; Args: 'run-order end --html --output %s'; Page: 'program-end.html'; ToFolder: False; FromFiles: True),
     (Caption: 'Project: Replace a font'; Args: FONT_REPLACE + ' --html --output %s'; Page: 'font-replace.html'; ToFolder: False; FromFiles: True; TwoFonts: True),
     (Caption: 'Project: Code lists'; Args: 'code-list all --html --output %s'; Page: 'code-lists.html'; ToFolder: False; FromFiles: False),
     (Caption: 'Project: Maps'; Args: 'codemap list --html --output %s'; Page: 'codemaps.html'; ToFolder: False; FromFiles: False));
