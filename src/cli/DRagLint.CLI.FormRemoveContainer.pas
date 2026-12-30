@@ -31,14 +31,12 @@ uses
   DRagLint.CLI.FormProject,
   DRagLint.CLI.HelpText,
   DRagLint.CLI.LooseFix, { NotCompiledLine }
-  DRagLint.CLI.Support,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the unknown-flag text every verb uses
   DRagLint.Core.JsonFile,
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.Refactor.CompileGate,  // dl:unit DRagLint.Refactor.CompileGate accepted -- the settings of the build travel with the verbs that write through it
   DRagLint.Refactor.Preview,
   DRagLint.Refactor.RemoveContainer,
-  DRagLint.Refactor.RemoveContainerCode,
   DRagLint.Refactor.RemoveContainerWrite,
   DRagLint.Report.FormSource;
 
@@ -71,7 +69,7 @@ type
     Plans: TArray<TContainerPlan>;
     Gaps: TArray<TFormGap>;
     Backups: TArray<string>;
-    function CanGo: Integer;
+    function GoCount: Integer;
   end;
 
 function TContainerArgs.Journal: string;
@@ -79,7 +77,7 @@ begin
   Result:= Home.DbPath + JOURNAL_EXTENSION;
 end;
 
-function TRunResult.CanGo: Integer;
+function TRunResult.GoCount: Integer;
 begin
   Result:= 0;
   for var Plan in Plans do
@@ -142,7 +140,7 @@ begin
 end;
 
 { '' when the flags fit together. }
-function ArgsProblem(var pArgs: TContainerArgs): string;
+function ArgsProblem(var pArgs: TContainerArgs): string;  // dl:ok too-many-exit-points@28e8 -- REVIEWED 2026-12-29 ORMCONT314: guard clauses, one per pair of flags that does not fit
 begin
   if [cfApply, cfUndo] <= pArgs.Given then
     Exit('--apply and --undo exclude each other');
@@ -194,7 +192,7 @@ begin
   var Text:= TStringBuilder.Create;
   try
     Text.AppendFormat('%s: %s', [VERB_NAME, pArgs.Home.Source]).AppendLine;
-    Text.AppendFormat('containers: %d, %d can go, %d refused', [Length(pRun.Plans), pRun.CanGo, Length(pRun.Plans) - pRun.CanGo]).AppendLine;
+    Text.AppendFormat('containers: %d, %d can go, %d refused', [Length(pRun.Plans), pRun.GoCount, Length(pRun.Plans) - pRun.GoCount]).AppendLine;
     for var Gap in pRun.Gaps do
       Text.AppendFormat('%s: %s: %s', [if Gap.Partly then 'not read to its end' else 'could not be read', Gap.Path, Gap.Why]).AppendLine;
     for var Plan in pRun.Plans do
@@ -240,7 +238,7 @@ begin
     var Containers:= TJSONArray.Create;
     var Backups:= TJSONArray.Create;
     Root.AddPair('schema', SCHEMA).AddPair('source', pArgs.Home.Source).AddPair('applied', TJSONBool.Create(pRun.Backups <> nil));
-    Root.AddPair('can_go', TJSONNumber.Create(pRun.CanGo)).AddPair('refused', TJSONNumber.Create(Length(pRun.Plans) - pRun.CanGo));
+    Root.AddPair('can_go', TJSONNumber.Create(pRun.GoCount)).AddPair('refused', TJSONNumber.Create(Length(pRun.Plans) - pRun.GoCount));
     Root.AddPair('containers', Containers).AddPair('backups', Backups);
     for var Plan in pRun.Plans do
       Containers.AddElement(PlanToJson(Plan));
@@ -321,7 +319,7 @@ begin
     Writeln(ErrOutput, 'REFUSED (', Gate.Refusal, '): ', VERB_NAME, ': ', Gate.Detail);
 end;
 
-function Execute(var pArgs: TContainerArgs): Integer;
+function Execute(var pArgs: TContainerArgs): Integer;  // dl:ok too-many-exit-points@f886 -- REVIEWED 2026-12-29 ORMCONT314: each way out has its exit code, before anything is written
 begin
   Result:= EXIT_OK;
   try
@@ -359,7 +357,7 @@ begin
         Exit(EXIT_FAIL);
     end;
     Write(if cfJson in pArgs.Given then PlanJson(pArgs, Run) else PlanText(pArgs, Run));
-    if (cfName in pArgs.Given) and (Run.CanGo < Length(Run.Plans)) then
+    if (cfName in pArgs.Given) and (Run.GoCount < Length(Run.Plans)) then
       Result:= EXIT_USAGE;
   except
     on E: Exception do

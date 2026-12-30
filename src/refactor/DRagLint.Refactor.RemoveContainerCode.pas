@@ -39,10 +39,12 @@ type
     Container, ContainerClass: string;
     /// <summary>The controls directly inside the container.</summary>
     Children: TArray<string>;
-    /// <summary>Their classes.</summary>
-    ChildClasses: TArray<string>;
     /// <summary>All components of the form file.</summary>
     Components: TArray<string>;
+    /// <summary>The object the container stands in; '' = the form.</summary>
+    Around: string;
+    /// <summary>Does the container keep its colour when the one around it changes?</summary>
+    OwnColour: Boolean;
   end;
 
   /// <summary>One word, number or sign of a unit; comments and strings are not there.</summary>
@@ -113,6 +115,7 @@ type
     procedure LookAtChild(const pText: TCodeText; pAt: Integer);
     procedure LookAtPlace(const pText: TCodeText; pAt: Integer);
     procedure LookAtSelf(const pText: TCodeText; pAt: Integer);
+    procedure LookAtLook(const pText: TCodeText; pAt: Integer);
     procedure LookAtWalk(const pText: TCodeText; pAt: Integer);
     function WhatIsPlaced(const pText: TCodeText; pAt: Integer): string;
     procedure Take(const pNames: TContainerNames);
@@ -143,6 +146,7 @@ uses
   System.Character,
   System.IOUtils,
   System.RegularExpressions,
+  System.Math,
   System.StrUtils;
 
 const
@@ -152,6 +156,10 @@ const
   WORD_SELECT = 'selectnext';
   WORD_PAINT = 'paint';
   WORD_ONPAINT = 'onpaint';
+  WORD_COLOUR = 'color';
+  WORD_CANVAS = 'canvas';
+  { of the canvas of the form: these draw nothing }
+  MEASURES: array[0..5] of string = ('textwidth', 'textheight', 'textextent', 'font', 'pen', 'brush');
   WORD_ASSIGN = ':=';
   MAX_INCLUDES = 20; { a file that includes itself would never end }
   { of a control inside the container: another parent gives them another meaning }
@@ -164,9 +172,8 @@ const
     'taborder', 'broadcast', 'notifycontrols', 'flipchildren', 'aligncontrols', 'containscontrol', 'insertcontrol', 'removecontrol', 'enumchildwindows');
   SCALERS: array[0..3] of string = ('scaleby', 'scalecontrols', 'changescale', 'scaleforppi');
   LISTS: array[0..1] of string = ('controls', 'components');
-  { a variable of these can stand for any control }
-  ANY_CONTROL: array[0..7] of string = ('tcontrol', 'twincontrol', 'tgraphiccontrol', 'tcustomcontrol', 'tobject', 'tcomponent', 'tpersistent', 'array');
-  RECTANGLES: array[0..5] of string = ('trect', 'trectf', 'tgridrect', 'tsmallrect', 'tpoint', 'tcxrect');
+  { a variable of these is no control of the container; one of any other type can be }
+  NO_CHILD: array[0..11] of string = ('trect', 'trectf', 'tgridrect', 'tsmallrect', 'tpoint', 'tcxrect', 'tform', 'tcustomform', 'tframe', 'tmonitor', 'tscreen', 'tbitmap');
 
 class function TContainerObstacle.Make(const pPath: string; pLine: Integer; const pText: string): TContainerObstacle;
 begin
@@ -239,7 +246,7 @@ end;
 
 function TCodeText.GetWord(pAt: Integer): string;
 begin
-  Result:= if (pAt >= 0) and (pAt <= High(FWords)) then FWords[pAt].Text else '';
+  Result:= if InRange(pAt, 0, High(FWords)) then FWords[pAt].Text else '';
 end;
 
 function TCodeText.Has(const pWord: string): Boolean;
@@ -334,6 +341,7 @@ begin
   FNames.ContainerClass:= LowerCase(pNames.ContainerClass);
   FNames.FormClass:= LowerCase(pNames.FormClass);
   FNames.FormName:= LowerCase(pNames.FormName);
+  FNames.Around:= LowerCase(pNames.Around);
   FChildren.Clear;
   FComponents.Clear;
   FFound.Clear;
@@ -429,26 +437,12 @@ begin
   var Name:= pText[pAt - 2];
   if (Name = WORD_SELF) or FChildren.ContainsKey(Name) or FComponents.ContainsKey(Name) or (Name = FNames.Container) then
     Exit; { of a control of the container: LookAtChild says it }
-  Result:= Format('the code uses %s of %s, which may be a control of the container', [pText[pAt], if MatchStr(Name, [')', ']', '^']) then 'an object without a name' else Name]);
   var Types:= pText.TypesOf(Name);
-  if Types = nil then
-    Exit;
+  var IsSafe:= (Types <> nil) or (Name = 'screen');
   for var TypeName in Types do
-    if MatchStr(TypeName, ANY_CONTROL) or MatchText(TypeName, FNames.ChildClasses) or TypeName.StartsWith('tcustom') then
-      Exit;
-  { b:= Sender as TButton }
-  for var I in pText.PlacesOf(Name) do
-    if pText[I + 1] = WORD_ASSIGN then
-    begin
-      var J:= I + 2;
-      while (J <= High(pText.Words)) and (pText[J] <> ';') do
-      begin
-        if MatchStr(pText[J], ['sender', 'activecontrol']) or MatchStr(pText[J], WALKERS) then
-          Exit;
-        Inc(J);
-      end;
-    end;
-  Result:= '';
+    IsSafe:= IsSafe and MatchStr(TypeName, NO_CHILD);
+  if not IsSafe then
+    Result:= Format('the code uses %s of %s, which may be a control of the container', [pText[pAt], if MatchStr(Name, [')', ']', '^']) then 'an object without a name' else Name]);
 end;
 
 { Is there a with statement before the word in its routine? }
@@ -495,6 +489,21 @@ begin
   Add(pText, pAt, Format('the form is handed to %s, which may go through its controls', [if pText[I] = '' then 'other code' else pText[I]]));
 end;
 
+{ The colour around the container, or a drawing on the form: the container hid both from its controls. }
+procedure TContainerCode.LookAtLook(const pText: TCodeText; pAt: Integer);
+begin
+  var Owner:= if pText[pAt - 1] = '.' then pText[pAt - 2] else '';
+  if (Owner = '') and pText.IsDeclared(pAt) then
+    Exit;
+  var IsAround:= MatchStr(Owner, ['', WORD_SELF, ')', FNames.FormName, FNames.Around]);
+  if not IsAround then
+    Exit;
+  if (pText[pAt] = WORD_COLOUR) and (pText[pAt + 1] = WORD_ASSIGN) and FNames.OwnColour then
+    Add(pText, pAt, 'the code sets the colour around the container, which keeps its own now')
+  else if (pText[pAt] = WORD_CANVAS) and MatchStr(Owner, ['', WORD_SELF, FNames.FormName]) and not MatchStr(pText[pAt + 2], MEASURES) then
+    Add(pText, pAt, 'the form draws on itself, perhaps under the container');
+end;
+
 { Words that stand for controls without a name. }
 procedure TContainerCode.LookAtWalk(const pText: TCodeText; pAt: Integer);
 begin
@@ -538,7 +547,8 @@ begin
   try
     for var Name in FChildren.Keys do
       Names.AddOrSetValue(Name, True);
-    for var Group in [TArray<string>.Create(FNames.Container, FNames.ContainerClass, WORD_SELF, WORD_PARENT, WORD_SELECT, WORD_PAINT, WORD_ONPAINT), ListOf(CONTAINER_PLACE_MEMBERS),
+    for var Group in [TArray<string>.Create(FNames.Container, FNames.ContainerClass, WORD_SELF, WORD_PARENT, WORD_SELECT, WORD_PAINT, WORD_ONPAINT, WORD_COLOUR,
+      WORD_CANVAS), ListOf(CONTAINER_PLACE_MEMBERS),
       ListOf(WALKERS), ListOf(SCALERS), ListOf(LISTS)] do
       for var Name in Group do
         Names.AddOrSetValue(Name, True);
@@ -571,6 +581,8 @@ begin
       LookAtPlace(pText, I)
     else if Name = WORD_SELF then
       LookAtSelf(pText, I)
+    else if MatchStr(Name, [WORD_COLOUR, WORD_CANVAS]) then
+      LookAtLook(pText, I)
     else if Name = FNames.ContainerClass then
     begin
       if MatchStr(pText[I - 1], ['is', 'as']) or MatchStr(pText[I + 1], ['(', '.']) then
@@ -609,6 +621,11 @@ begin
       if Through then
         LookAtChild(pText, I);
     end
+    else if Through and MatchStr(Name, [WORD_COLOUR, WORD_CANVAS]) then
+    begin
+      if MatchStr(pText[I - 2], [FNames.FormName, FNames.Around]) then
+        LookAtLook(pText, I);
+    end
     else if Name = WORD_WITH then
     begin
       if NamesForm(pText, I, FNames) then
@@ -618,9 +635,12 @@ begin
       Add(pText, I, 'a class inherits from the class of the form')
     else if (Name = FNames.FormClass) and (pText[I - 1] = 'for') then
       Add(pText, I, 'a class helper extends the class of the form')
-    else if Through and (MatchStr(Name, WALKERS) or MatchStr(Name, LISTS) or MatchStr(Name, SCALERS)) and
-      ((pText[I - 2] = FNames.FormName) or (pText[I - 2] = ')') and pText.Has(FNames.FormClass)) then
-      Add(pText, I, Format('the code uses %s of the form', [Name]));
+    else if Through and (MatchStr(Name, WALKERS) or MatchStr(Name, LISTS) or MatchStr(Name, SCALERS)) then
+    begin
+      var IsCast:= (pText[I - 2] = ')') and pText.Has(FNames.FormClass);
+      if IsCast or (pText[I - 2] = FNames.FormName) then
+        Add(pText, I, Format('the code uses %s of the form', [Name]));
+    end;
   end;
 end;
 

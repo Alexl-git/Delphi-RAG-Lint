@@ -28556,7 +28556,13 @@
           "ask": "Why can a panel not be removed?",
           "command": "drag-lint form-remove-container --project <App.dproj>   (every refused container has its reasons)"
         }
-      ]
+      ],
+      "verified": {
+        "date": "2026-12-29",
+        "by": "ENGINE",
+        "build": "2.13.0",
+        "surfaceHash": "7ba30d51b13fcff21f6731b64eda668f786531d2e26118754c1e91d34a052a6d"
+      }
     },
     {
       "id": "format-method",

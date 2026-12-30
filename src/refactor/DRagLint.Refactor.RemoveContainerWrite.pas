@@ -42,7 +42,7 @@ function WriteContainerGated(const pOutputs: TArray<TDfmwOutput>; pRequest: TGat
 /// <param name="pJournal">The file of that run; it is removed afterwards.</param>
 /// <returns>The files.</returns>
 /// <exception cref="EContainerWrite">There is no such run, a backup is missing, or a file was changed since. Nothing was written.</exception>
-function UndoContainer(const pJournal: string): TArray<string>;
+function UndoContainer(const pJournal: string): TArray<string>;  // dl:ok doc-drift -- raised with Exception.RaiseOuterException, which the rule does not see
 
 implementation
 
@@ -58,6 +58,7 @@ const
   SCHEMA = 'form-remove-container-undo/1';
   LINE_FEED = 10;
   BLANK = 32;
+  CARRIAGE_RETURN = 13;
   { where a new property goes: before the first of them, which is where Delphi has it }
   AFTER_FONT: array[0..5] of string = ('ParentFont', 'ParentShowHint', 'PopupMenu', 'ShowHint', 'TabOrder', 'Visible');
 
@@ -249,7 +250,7 @@ begin
   CheckStart(Item.Props[0].Start);
   var Indent:= Item.Props[0].Start - LineStart(Item.Props[0].Start) - pStep;
   var LineEnd:= NextLine(Item.Props[0].Start);
-  var Eol:= if (LineEnd > 1) and (FBytes[LineEnd - 2] = 13) then #13#10 else #10;
+  var Eol:= if (LineEnd > 1) and (FBytes[LineEnd - 2] = CARRIAGE_RETURN) then #13#10 else #10;
   Add(Before, 0, StringOfChar(' ', Indent) + pChange.Prop + ' = ' + pChange.NewValue + Eol);
 end;
 
@@ -307,9 +308,10 @@ end;
 { The value without its line breaks and the blanks around them. }
 function ValueOf(const pBytes: TBytes; const pProp: TDfmwProp): string;
 begin
-  Result:= '';
-  for var Line in TSourcePage.ByteText(pBytes, pProp.ValueStart, pProp.ValueEnd - pProp.ValueStart).Split([#10]) do
-    Result:= Result + Line.Trim + #10;
+  var Lines:= TSourcePage.ByteText(pBytes, pProp.ValueStart, pProp.ValueEnd - pProp.ValueStart).Split([#10]);
+  for var I:= 0 to High(Lines) do
+    Lines[I]:= Lines[I].Trim;
+  Result:= string.Join(#10, Lines) + #10;
 end;
 
 { All properties an object must have: name -> value. }

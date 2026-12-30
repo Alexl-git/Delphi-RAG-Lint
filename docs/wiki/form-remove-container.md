@@ -41,6 +41,7 @@ Every reason is shown with file and line. Only `TPanel` and `TGroupBox` themselv
 | code uses the container, or its name stands in a string | |
 | code uses the place, the size or the parent of one of its controls, or hands the control on | the numbers are different afterwards |
 | code goes through `Controls` or `Components`, or gives the form to a routine that could do so | |
+| code sets the colour of the form or draws on its canvas | the container keeps its own colour, and hides the drawing |
 | another component names the container | |
 | the form inherits from another form, or another form inherits it or holds it as a frame | what comes from there, or goes there, is not judged |
 | a control inside has `Align`, is a radio button, or has a `GroupIndex` | it takes its place or its group from its parent |
@@ -56,6 +57,7 @@ Every reason is shown with file and line. Only `TPanel` and `TGroupBox` themselv
 - On a screen with a scale of 125 or 150 % Windows rounds places. A control can stand one pixel beside its old place there, because its place was rounded inside the container before.
 - The arrow keys move among the controls of one parent. The controls now share a parent with those beside the container.
 - A routine in another unit that goes through the controls of every form of the program (`Screen.Forms`) is not noticed.
+- Files outside the project that name the container, such as the files of a translation tool, are not read.
 - One container per run.
 
 See also: [form-realign](form-realign), [Refactoring overview](Refactoring).

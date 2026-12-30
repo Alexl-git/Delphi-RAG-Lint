@@ -81,6 +81,8 @@ type
     [TestCase('Self', 'Lines.Clear;|TTimer.Create(Self);', '|')]
     [TestCase('OwnPlace', 'Lines.Clear;|Left:= 3; Self.Top:= 5;', '|')]
     [TestCase('RectangleLeft', 'begin' + #13#10 + '  { the Box|var R: TRect;' + #13#10 + 'begin' + #13#10 + '  R.Left:= 1;' + #13#10 + '  { the Box', '|')]
+    [TestCase('FormPlace', 'Lines.Clear;|var F: TForm:= Pick; F.Left:= Screen.Width - F.Width;', '|')]
+    [TestCase('OtherColour', 'Lines.Clear;|Code.Color:= clRed; Tag:= Canvas.TextWidth(Caption);', '|')]
     [TestCase('NewControl', 'Lines.Clear;|TButton.Create(Self).Parent:= Self;', '|')]
     [TestCase('SelectNext', 'Lines.Clear;|SelectNext(ActiveControl, True, True);', '|')]
     procedure CodeThatDoesNotMatter(const pOld, pNew: string);
@@ -99,6 +101,9 @@ type
     [TestCase('ChildWith', 'with Code do Clear;|uMain.pas:38  the code hands on code', '|')]
     [TestCase('BareInWith', 'with TButton(Sender) do Left:= 4;|uMain.pas:38  the code uses left without a name', '|')]
     [TestCase('SenderPlace', '(Sender as TControl).Top:= 4;|uMain.pas:38  the code uses top of an object without a name', '|')]
+    [TestCase('BaseClassPlace', 'var B: TButtonControl:= Pick; B.Left:= 3;|uMain.pas:38  the code uses left of b', '|')]
+    [TestCase('FormColour', 'Color:= clRed;|uMain.pas:38  the code sets the colour around the container', '|')]
+    [TestCase('Drawing', 'Self.Canvas.MoveTo(1, 2);|uMain.pas:38  the form draws on itself', '|')]
     [TestCase('ParentRead', 'Tag:= Before.Parent.Tag;|uMain.pas:38  the code asks for the Parent', '|')]
     [TestCase('FormHanded', 'Translate(Self);|uMain.pas:38  the form is handed to translate', '|')]
     [TestCase('ClassAsked', 'if Sender is TPanel then Exit;|uMain.pas:38  the code asks for the class tpanel', '|')]
@@ -115,6 +120,7 @@ type
     [TestCase('Container', 'MainForm.Box.Hide;|uOther.pas:15  the code uses the container', '|')]
     [TestCase('ChildPlace', 'MainForm.Code.Left:= 1;|uOther.pas:15  the code uses left of code', '|')]
     [TestCase('Components', 'MainForm.Components[0].Free;|uOther.pas:15  the code uses components of the form', '|')]
+    [TestCase('FormColour', 'MainForm.Color:= clRed;|uOther.pas:15  the code sets the colour around', '|')]
     [TestCase('With', 'with MainForm do Show;|uOther.pas:15  a with statement names the form', '|')]
     [TestCase('Heir', 'end; type THeir = class(TMainForm) end; begin|uOther.pas:15  a class inherits', '|')]
     procedure OtherUnitRefuses(const pNew, pReason: string);
@@ -290,9 +296,10 @@ end;
 { One character per byte, so a byte order mark and line ends count. }
 function BytesOf(const pFile: string): string;
 begin
-  Result:= '';
-  for var Item in TFile.ReadAllBytes(pFile) do
-    Result:= Result + Char(Item);
+  var Bytes:= TFile.ReadAllBytes(pFile);
+  SetLength(Result, Length(Bytes));
+  for var I:= 0 to High(Bytes) do
+    Result[I + 1]:= Char(Bytes[I]);
 end;
 
 function TDLTV314ContainerTest.Path(const pName: string): string;
@@ -423,15 +430,14 @@ end;
 
 procedure TDLTV314ContainerTest.FailedBuildWritesNothing;
 const
-  HIDDEN = 'more\uHidden.pas';
+  HIDDEN_FILE = 'more\uHidden.pas';
 begin
   Change(OTHER_FILE, '  uMain;', '  uMain, uHidden;');
-  Change(HIDDEN, 'Box.Hide', 'Hide');
+  var Hidden:= TFile.ReadAllText(Path(HIDDEN_FILE));
+  TFile.Delete(Path(HIDDEN_FILE)); { the index never sees it }
   TDirectory.CreateDirectory(Path('src\_D-RAG'));
   TDLEngine.Run(['index', '--project', Path(PROJECT_FILE), '--db', Path(PROJECT_DB), '--library-db', 'none'], FWork);
-  var Written:= TFile.GetLastWriteTimeUtc(Path(HIDDEN));
-  Change(HIDDEN, 'MainForm.Hide;', 'MainForm.Box;');
-  TFile.SetLastWriteTimeUtc(Path(HIDDEN), Written);
+  TFile.WriteAllText(Path(HIDDEN_FILE), Hidden, TEncoding.ASCII);
   var Form:= BytesOf(Path(FORM_FILE));
   var Source:= BytesOf(Path(UNIT_FILE));
   Assert.Contains(ApplyWithBuild(1), 'REFUSED (');

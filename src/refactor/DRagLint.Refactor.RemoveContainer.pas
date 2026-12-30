@@ -14,7 +14,6 @@ interface
 
 uses
   System.SysUtils,
-  DRagLint.FieldRepo.DfmWrite,
   DRagLint.Refactor.RemoveContainerCode,
   DRagLint.Report.FormSource,
   DRagLint.V151.Api;
@@ -82,8 +81,8 @@ uses
   System.Types,
   Winapi.Windows,
   DRagLint.Core.Encoding,
-  DRagLint.Core.Interfaces,
   DRagLint.Core.Model,
+  DRagLint.FieldRepo.DfmWrite,
   DRagLint.Index.Freshness,
   DRagLint.Query.NamedInStrings,
   DRagLint.Refactor.DeleteComponent,
@@ -153,7 +152,7 @@ type
     function VisualOf(pObject: Integer): TVisualObject;
   end;
 
-  TPlanner = class
+  TPlanner = class  // dl:ok high-response@8062 -- REVIEWED 2026-12-29 ORMCONT314: one method per group of refusals; the responses are the questions they ask about the form
   strict private
     FCtx: TV151ProjectCtx;
     FRun: TVisualRun;
@@ -805,6 +804,10 @@ begin
   Result.FormClass:= Doc.Objects[0].ObjClass;
   Result.FormName:= Doc.Objects[0].Name;
   Result.Container:= Doc.Objects[pObject].Name;
+  Result.Around:= if Doc.Objects[pObject].Parent = 0 then '' else Doc.Objects[Doc.Objects[pObject].Parent].Name;
+  { a panel keeps its colour unless the form file says something else, a group box follows }
+  var Follows:= FFacts.Value(pObject, 'ParentColor');
+  Result.OwnColour:= SameText(Follows, 'False') or (Follows = '') and ((FFacts.PropAt(pObject, 'Color') >= 0) or SameText(Doc.Objects[pObject].ObjClass, 'TPanel'));
   Result.ContainerClass:= Doc.Objects[pObject].ObjClass;
   for var I:= 1 to High(Doc.Objects) do
     if Doc.Objects[I].Name <> '' then
@@ -812,7 +815,6 @@ begin
   for var Child in FFacts.ChildrenOf(pObject) do
   begin
     Result.Children:= Result.Children + [Doc.Objects[Child].Name];
-    Result.ChildClasses:= Result.ChildClasses + [Doc.Objects[Child].ObjClass];
   end;
 end;
 
