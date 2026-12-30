@@ -624,7 +624,7 @@ end;
 { Writes the caption unless somebody else wrote one since the plan was made. }
 procedure ApplyCaption(pConn: TFDConnection; const pCaption: TFrFieldCaptionChange);
 begin
-  pConn.ExecSQL('UPDATE "DL_FIELDS_INFO" SET "DISPLAY_LABEL" = :NEWCAPTION WHERE "TABLE_NAME" = :T AND "FIELD_NAME" = :F '
+  ExecWide(pConn, 'UPDATE "DL_FIELDS_INFO" SET "DISPLAY_LABEL" = :NEWCAPTION WHERE "TABLE_NAME" = :T AND "FIELD_NAME" = :F '
     + 'AND COALESCE("DISPLAY_LABEL", '''') = :OLDCAPTION', [pCaption.NewValue, pCaption.TableName, pCaption.FieldName, pCaption.OldValue]);
 end;
 
