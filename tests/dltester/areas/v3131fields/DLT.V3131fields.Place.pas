@@ -40,6 +40,9 @@ type
     [Test] procedure P4_WrongRegionMoves;
     /// <summary>A region that stands right stays there although a later place would be right too; code behind it may change its fields.</summary>
     [Test] procedure P5_RightRegionStays;
+    /// <summary>Inherited code may read every field: when nothing else is needed from it, the region stands before it. When a field
+    /// the region reads is set nowhere in the unit, the region stands behind it and the run names the line to check.</summary>
+    [Test] procedure P6_InheritedCode;
     /// <summary>Needed on both sides: refused with both lines, nothing written.</summary>
     [Test] procedure R1_BothSides;
     /// <summary>One statement that reads a generated field and sets one the generated code reads: refused.</summary>
@@ -111,9 +114,9 @@ const
     (Name: 'comment'; Body: 'Inc(Calls);|// the sum|{ of both }|' + USE_BOTH; Before: '// the sum'; Values: ALL_VALUES),
     (Name: 'noreader'; Body: 'Inc(Calls);|memAMOUNT.AsFloat := 7'; Before: ''; Values: 'net=30 tax=6 amount=7 margin=30'),
     (Name: 'textonly'; Body: '// memNET.AsFloat|memAMOUNT.AsFloat := Length(''memNET.AsFloat'');'; Before: ''; Values: 'net=30 tax=6 amount=14 margin=30'),
-    (Name: 'inherited'; Body: 'inherited;|memAMOUNT.AsFloat := 7;'; Before: 'inherited;'; Values: 'net=30 tax=6 amount=7 margin=30'),
-    (Name: 'unknown'; Body: 'SetOrdProp(DataSet, ''Tag'', 1);|memAMOUNT.AsFloat := 7;'; Before: 'SetOrdProp(DataSet, ''Tag'', 1);';
-      Values: 'net=30 tax=6 amount=7 margin=30'),
+    (Name: 'inherited'; Body: 'inherited;|memAMOUNT.AsFloat := 7;'; Before: ''; Values: 'net=30 tax=6 amount=7 margin=30'), // it may set DISC, which MARGIN reads
+    (Name: 'unknown'; Body: 'memDISC.AsFloat := 5;|SetOrdProp(DataSet, ''Tag'', 1);|memAMOUNT.AsFloat := 7;'; Before: 'SetOrdProp(DataSet, ''Tag'', 1);';
+      Values: 'net=30 tax=6 amount=7 margin=25'),
     (Name: 'oneline'; Body: 'Inc(Calls); ' + USE_BOTH; Before: USE_BOTH; Values: ALL_VALUES));
 
 function Lines(const pBody: string): string;
@@ -295,6 +298,22 @@ begin
   VR := Generate;
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
   Assert.AreEqual(VText, FKit.PasText, VR.Both);
+end;
+
+procedure TDLV3131PlaceTest.P6_InheritedCode;
+const
+  BODY_TEXT = 'inherited;|memAMOUNT.AsFloat := 7;';
+var
+  VR: TDLRunResult;
+begin
+  PutBody(BODY_TEXT);
+  VR := FKit.Repo_('gen-calc', ['--dataset', 'mem', '--apply']);
+  Assert.Contains(VR.Both, 'check line 68, it runs before the generated code: inherited code may read or set every field');
+  Assert.Contains(VR.Both, 'reads memDISC, and nothing in this unit calculates it');
+  FKit.Sql(['UPDATE "DL_FIELDS_INFO" SET "CALC_BODY" = NULL WHERE "FIELD_NAME" = ''MARGIN''']);
+  PutBody(BODY_TEXT);
+  VR := FKit.Repo_('gen-calc', ['--dataset', 'mem', '--apply']);
+  Assert.StartsWith('inherited;', BehindRegion(FKit.PasText), VR.Both);
 end;
 
 procedure TDLV3131PlaceTest.R1_BothSides;

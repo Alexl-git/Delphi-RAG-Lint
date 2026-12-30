@@ -105,8 +105,9 @@ begin
   VTarget.Side := pSide;
   if not TFile.Exists(VTarget.FileName) then
     raise EUsage.Create('the target does not exist: ' + VTarget.FileName);
-  if SameText(VTarget.FileName, pOptions.Sync.Source) then
-    raise EUsage.Create('the source form is among the targets: ' + VTarget.FileName);
+  if SameText(VTarget.FileName, pOptions.Sync.Source) and (pOptions.Sync.Dataset = '') then
+    raise EUsage.Create('the source form is among the targets: ' + VTarget.FileName +
+      '. Name the dataset the events are read from (--dataset <name>): the other datasets of the form get them');
   for VOther in pOptions.Sync.Targets do
     if SameText(VOther.FileName, VTarget.FileName) then
       raise EUsage.Create('the target is given twice: ' + VTarget.FileName);
@@ -168,6 +169,7 @@ begin
   Result.Sync.Source := TPath.GetFullPath(CommandLineValue('--from'));
   if not TFile.Exists(Result.Sync.Source) then
     raise EUsage.Create('the source form does not exist: ' + Result.Sync.Source);
+  Result.Sync.Dataset := CommandLineValue('--dataset');
   SetServerProject(Result, CommandLineValue('--server-project'));
   ReadTargetsFile(Result, CommandLineValue('--targets'));
   for VPart in CommandLineValue('--to').Split([LIST_SEPARATOR]) do

@@ -66,6 +66,9 @@ type
   TFesOptions = record
     /// <summary>The form the events are read from.</summary>
     Source: string;
+    /// <summary>The dataset of the source form the events are read from; '' = all of them. With one the source form can be a
+    /// target too: its other datasets get the events.</summary>
+    Dataset: string;
     Targets: TArray<TFesTarget>;
     /// <summary>The BDE policy of the targets.</summary>
     Bde: TDfmwBdeRules;
@@ -110,12 +113,15 @@ type
     FErrors: TArray<string>;
     FAppliedCount: Integer;
     FSource: TFrFormCode;
+    FSourceNames: TArray<string>; // the source dataset and its fields when the source form is a target: they get nothing
     procedure CopyRepository;
     procedure ReadSource;
     procedure Observe(const pFact: TDfmrFact);
     procedure CarryDatasetEvents;
     procedure CarryGenerated;
     function DatasetOwner(pIndex: Integer; const pDataset: string): string;
+    function IsSourceForm(pIndex: Integer): Boolean;
+    procedure ReadSourceNames;
     procedure MapDatasets(pIndex: Integer);
     procedure NoteUnplaced(pIndex: Integer; const pTargets: TArray<TDfmrDatasetReport>);
     function IsEventChange(const pItem: TDfmrChangeItem): Boolean;
@@ -178,6 +184,7 @@ type
 implementation
 
 uses
+  System.Math,
   System.StrUtils,
   System.IOUtils,
   System.Hash,
@@ -240,6 +247,7 @@ begin
   FCarried := TDictionary<string, TCarried>.Create;
   FSides := TDictionary<string, TFrEventSide>.Create;
   FSource := TFrFormCode.Create(pOptions.Source, pOptions.Index);
+  ReadSourceNames;
   CopyRepository;
   ReadSource;
   SetLength(FPlans, Length(FOptions.Targets));
@@ -428,6 +436,31 @@ begin
       Result := Result + [VOther];
 end;
 
+function TEventSync.IsSourceForm(pIndex: Integer): Boolean;
+begin
+  Result := SameText(FOptions.Targets[pIndex].FileName, FOptions.Source);
+end;
+
+{ The names no event is written to: those of the source dataset. }
+procedure TEventSync.ReadSourceNames;
+var
+  VDataset: TDfmrDataset;
+  VField: TDfmrField;
+begin
+  FSourceNames := nil;
+  if FOptions.Dataset = '' then
+    Exit;
+  for VDataset in LoadDfmForm(FOptions.Source).Datasets do
+    if SameText(VDataset.Name, FOptions.Dataset) then
+    begin
+      FSourceNames := FSourceNames + [VDataset.Name];
+      for VField in VDataset.Fields do
+        FSourceNames := FSourceNames + [VField.CompName];
+    end;
+  if FSourceNames = nil then
+    raise EFesError.CreateFmt('%s has no dataset %s', [ExtractFileName(FOptions.Source), FOptions.Dataset]);
+end;
+
 { Whose dataset events each dataset of a target can get. }
 procedure TEventSync.MapDatasets(pIndex: Integer);
 var
@@ -435,7 +468,10 @@ var
   VTarget: TDfmrDatasetReport;
   VPair: TDfmrPair;
 begin
-  VTargets := PlanDfmRead(FCopy, [FOptions.Targets[pIndex].FileName], '').Datasets;
+  VTargets := nil;
+  for VTarget in PlanDfmRead(FCopy, [FOptions.Targets[pIndex].FileName], '').Datasets do
+    if not (IsSourceForm(pIndex) and SameText(VTarget.Dataset, FOptions.Dataset)) then
+      VTargets := VTargets + [VTarget];
   for VTarget in VTargets do
   begin
     VPair.Name := VTarget.Dataset;
@@ -580,7 +616,7 @@ begin
         Observe(pFact);
       end);
     try
-      FRead := PlanDfmRead(VReal, [FOptions.Source], '');
+      FRead := PlanDfmRead(VReal, [FOptions.Source], FOptions.Dataset);
     finally
       RegisterDfmrFactObserver(nil);
     end;
@@ -691,7 +727,7 @@ begin
   for VI := 0 to High(VPlan.Items) do
   begin
     VItem := VPlan.Items[VI];
-    if (VItem.Action <> dwaEvent) or (VItem.Requires <> nil) then
+    if (VItem.Action <> dwaEvent) or (VItem.Requires <> nil) or (IsSourceForm(pIndex) and MatchText(VItem.Component, FSourceNames)) then
       Continue;
     VRow := Default(TFesRow);
     VRow.Kind := fesNew;
@@ -777,6 +813,8 @@ begin
   VForm := LoadDfmForm(FOptions.Targets[pIndex].FileName);
   for VItem in VPlan.Items do
   begin
+    if IsSourceForm(pIndex) and MatchText(VItem.RegionId.Substring(0, Max(0, VItem.RegionId.LastIndexOf('.'))), FSourceNames) then
+      Continue; // the handlers the events are read from
     if VItem.State not in [fhsInserted, fhsUpdated, fhsRefused] then
     begin
       if (VItem.State = fhsSkipped) and VItem.Target.Contains('.') then // a handler or unit; `assign one` names a component
@@ -877,6 +915,7 @@ var
 begin
   VText := TStringBuilder.Create;
   try
+    VText.Append(FOptions.Dataset).Append(#10);
     for VFile in [FOptions.Source, ChangeFileExt(FOptions.Source, PAS_EXT)] do
       if TFile.Exists(VFile) then
         VText.Append(THashSHA2.GetHashStringFromFile(VFile)).Append(#10);

@@ -47,6 +47,12 @@ type
     [Test] procedure B2_InputThere;
     /// <summary>write-grid --apply writes the columns of the dataset only; the others are listed unchecked and can be selected.</summary>
     [Test] procedure G1_ColumnsOfTheDataset;
+    /// <summary>sync-events --dataset: the events of one dataset go to another dataset of the same form; the source dataset stays as
+    /// it is.</summary>
+    [Test] procedure S1_SameForm;
+    /// <summary>The source form as a target without --dataset, and a dataset the form does not have: usage errors, nothing
+    /// written.</summary>
+    [Test] procedure S2_UsageErrors;
   end;
 
 implementation
@@ -301,6 +307,7 @@ procedure TDLV3131FlowTest.G1_ColumnsOfTheDataset;
 var
   VR: TDLRunResult;
   VText, VPlan, VId, VLine: string;
+  VIsPrice: Boolean;
 begin
   Start('d.sql', 'uSrc.dfm');
   Repo_(['write-dfm', '--dfm', 'uPart.dfm', '--dataset', 'qP', '--names', 'ORDER_ID,QTY', '--direction', WRITE_ON, '--apply']);
@@ -313,14 +320,17 @@ begin
   VR := Repo_(['write-grid', '--dfm', 'uPart.dfm', '--to', 'tvqP']);
   VPlan := '';
   VId := '';
+  VIsPrice := False;
   for VLine in VR.Both.Replace(#13, '').Split([#10]) do
+  begin
     if VLine.StartsWith('# plan ') then
-      VPlan := VLine
-    else if VLine.StartsWith('[') and VLine.Contains('PRICE') then
-    begin
-      Assert.Contains(VLine, '(unchecked)');
+      VPlan := VLine;
+    if VIsPrice then
+      Assert.AreEqual('(unchecked)', VLine.Trim, 'the line behind the change');
+    VIsPrice := VLine.StartsWith('[') and VLine.Contains('PRICE');
+    if VIsPrice then
       VId := VLine.Substring(1, VLine.IndexOf(']') - 1);
-    end;
+  end;
   Assert.IsTrue(VId <> '', 'PRICE is still a choice: ' + VR.Both);
   TFile.WriteAllText(TPath.Combine(FDir, 'pick.txt'), VPlan + NL + VId + NL, TEncoding.ASCII);
   VR := Repo_(['write-grid', '--dfm', 'uPart.dfm', '--to', 'tvqP', '--select', 'pick.txt']);
@@ -328,6 +338,45 @@ begin
   Assert.Contains(TextOf('uPart.dfm'), 'DataBinding.FieldName = ''PRICE''', VR.Both);
 end;
 
+procedure TDLV3131FlowTest.S1_SameForm;
+var
+  VR: TDLRunResult;
+  VPas, VOld, VCalc: string;
+begin
+  Repo_(['init']);
+  Repo_(['seed-fb', '--ddl', 'd.sql', '--apply']);
+  VOld := TextOf('uSrc.pas');
+  VR := Repo_(['sync-events', '--from', 'uSrc.dfm', '--dataset', 'qA', '--to', 'uSrc.dfm', '--apply']);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  VPas := TextOf('uSrc.pas');
+  Assert.Contains(VPas, 'procedure TfrmSrc.qBQTYValidate(Sender: TField);', VR.Both);
+  Assert.Contains(VPas, 'if qBQTY.AsInteger < 0 then', VR.Both);
+  Assert.Contains(VPas, 'procedure TfrmSrc.qBSTATUSGetText(', VR.Both);
+  Assert.Contains(FieldBlock(TextOf('uSrc.dfm'), 'qBQTY'), 'OnValidate = qBQTYValidate');
+  VCalc := VOld.Substring(VOld.IndexOf('procedure TfrmSrc.qACalcFields'), VOld.IndexOf('procedure TfrmSrc.qAQTYValidate') - VOld.IndexOf('procedure TfrmSrc.qACalcFields'));
+  Assert.Contains(VPas, VCalc, 'the source dataset stays as it is');
+  Assert.DoesNotContain(VR.Both, 'update uSrc.dfm qA', 'nothing is offered to the source dataset');
+  VR := Repo_(['sync-events', '--from', 'uSrc.dfm', '--dataset', 'qA', '--to', 'uSrc.dfm', '--apply']);
+  Assert.AreEqual(VPas, TextOf('uSrc.pas'), 'second run: ' + VR.Both);
+end;
+
+procedure TDLV3131FlowTest.S2_UsageErrors;
+const
+  EXIT_USAGE = 2;
+var
+  VR: TDLRunResult;
+  VOld: string;
+begin
+  Repo_(['init']);
+  VOld := TextOf('uSrc.pas');
+  VR := Repo_(['sync-events', '--from', 'uSrc.dfm', '--to', 'uSrc.dfm', '--apply']);
+  Assert.AreEqual<Integer>(EXIT_USAGE, VR.ExitCode, VR.Both);
+  Assert.Contains(VR.Both, '--dataset <name>');
+  VR := Repo_(['sync-events', '--from', 'uSrc.dfm', '--dataset', 'qNone', '--to', 'uSrc.dfm', '--apply']);
+  Assert.AreEqual<Integer>(EXIT_USAGE, VR.ExitCode, VR.Both);
+  Assert.Contains(VR.Both, 'uSrc.dfm has no dataset qNone');
+  Assert.AreEqual(VOld, TextOf('uSrc.pas'));
+end;
 initialization
   TDUnitX.RegisterTestFixture(TDLV3131FlowTest);
 
