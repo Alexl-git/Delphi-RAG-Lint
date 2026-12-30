@@ -177,6 +177,8 @@ function NamedFieldsOf(const pDataset: TDfmrDataset): TArray<TFrhField>;
 const
   /// <summary>Region id of the MAXLEN constants.</summary>
   FRH_MAXLEN_ID = '2a';
+  /// <summary>The end of a note: the handler has the stored code without a region.</summary>
+  SAME_BY_HAND = ': the handler holds the same code by hand, not generated';
 
 /// <summary>Text of an OnCalcFields region: one block per field with a body, after the fields it reads.</summary>
 /// <param name="pFields">Every persistent field of the dataset, in DFM order.</param>
@@ -507,7 +509,6 @@ const
   PAS_EXT = '.pas';
   OPEN_DIRECTIVE = '{$';
   OPEN_PAREN_DIRECTIVE = '(*$';
-  SAME_BY_HAND = ': the handler holds the same code by hand, not generated';
   NOTHING_LEFT = 'the repository has nothing for this region any more; it was left (delete it by hand)';
   NOT_WANTED = 'this event does not belong here (or the repository has no code for it any more); the region was left';
   HAND_WRITTEN = 'the handler is written by hand: it is left as it is (repo gen-handlers adds the stored code to its end)';

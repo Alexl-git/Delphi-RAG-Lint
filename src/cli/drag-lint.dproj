@@ -732,6 +732,14 @@
         <DCCReference Include="..\lint\v314\DRagLint.V314.ComputedColumns.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.RequiredNull.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.RepoValueRules.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.SchemaKeys.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.SqlSearch.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.KeyJoins.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.UnindexedSearch.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.HandlerCode.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.HandlerDrift.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.OrmDrift.pas"/>
+        <DCCReference Include="..\lint\v314\DRagLint.V314.RepoQueryRules.pas"/>
         <DCCReference Include="..\lint\v312\DRagLint.V312.StyleProof.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V312.Style.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RecordFacts.pas"/>

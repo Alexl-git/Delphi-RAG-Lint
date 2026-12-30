@@ -62,6 +62,33 @@ type
     Notes: TArray<string>;
   end;
 
+type
+  /// <summary>How a property of a unit differs from the repository (2.14).</summary>
+  /// <remarks>odMissing: the generator writes it, the unit has none of that name. odType: the column has a type the declared one does not fit.
+  /// odNoColumn: the unit declares it for writing and the repository has no such column.</remarks>
+  TFrOrmDriftKind = (odMissing, odType, odNoColumn);
+
+  /// <summary>One difference between a unit and the repository (2.14).</summary>
+  TFrOrmDrift = record
+    Kind: TFrOrmDriftKind;
+    /// <summary>The property.</summary>
+    Name: string;
+    /// <summary>Its type in the unit; '' for odMissing.</summary>
+    Declared: string;
+    /// <summary>The type the generator writes; '' for odNoColumn.</summary>
+    Generated: string;
+    /// <summary>1-based line in the unit; 0 for odMissing.</summary>
+    Line: Integer;
+  end;
+
+/// <summary>Compares the properties of one unit i&lt;T&gt;.PAS or u&lt;T&gt;.PAS with what the repository generates today (2.14).</summary>
+/// <param name="pRepo">Open repository; only read.</param>
+/// <param name="pFile">The unit. The other one of the pair is read too when it stands beside it.</param>
+/// <param name="pTable">Receives the table as the repository writes it; '' when the unit belongs to none.</param>
+/// <returns>The differences in the order of the unit, missing ones last; nil when the unit belongs to no table of the repository.</returns>
+/// <remarks>A type the column fits (Currency or TBCD for one NUMERIC) is no difference, and neither is a calculated field.</remarks>
+function OrmUnitDrift(pRepo: TFDConnection; const pFile: string; out pTable: string): TArray<TFrOrmDrift>;
+
 /// <summary>Compares the units of a folder with the repository.</summary>
 /// <param name="pRepo">Open repository; only read.</param>
 /// <param name="pCodeDir">Folder of the i and u units; sub folders are not read.</param>
@@ -400,6 +427,7 @@ type
     FEnums: TArray<string>;
     FIntf: TOrmSide;
     FClass: TOrmSide;
+    FDrift: TArray<TFrOrmDrift>;
     procedure Note(const pText: string);
     procedure ReadSide(var pSide: TOrmSide; const pUnitPrefix, pTypePrefix: string; pGenerated: TStrings);
     procedure ReadTable(const pTable: string);
@@ -411,10 +439,13 @@ type
     procedure NoteRemoved(const pSide: TOrmSide);
     function DeclaredColumn(const pField, pTypeName: string): TFrNewColumn;
     procedure AddChange(pOp: TFrChangeOp; const pField, pOld: string; const pColumn: TFrNewColumn; const pBlocked: string);
+    procedure AddDrift(pKind: TFrOrmDriftKind; const pProperty: TFrOrmProperty; const pGenerated: string);
+    function CompareSide(const pSide: TOrmSide): TArray<TFrOrmDrift>;
   public
     constructor Create(pRepo: TFDConnection; const pCodeDir: string; const pSizes: TArray<TFrOrmSize>);
     destructor Destroy; override;
     function Execute(const pTables: TArray<string>): TFrOrmReadPlan;
+    function Drift(const pFile: string; out pTable: string): TArray<TFrOrmDrift>;
   end;
 
 function FindProperty(const pList: TArray<TFrOrmProperty>; const pName: string; out pProperty: TFrOrmProperty): Boolean;
@@ -691,6 +722,7 @@ begin
   if VBlocked = '' then
     VBlocked := NewColumnNameProblem(VField);
   AddChange(fcoAddColumn, VField, '', VColumn, VBlocked);
+  AddDrift(odNoColumn, pProperty, '');
 end;
 
 procedure TOrmReader.ChangeProperty(const pProperty, pWas: TFrOrmProperty; const pSide: TOrmSide);
@@ -729,6 +761,58 @@ begin
   if (VBlocked = '') and MatchText(VStored.Name, FEnums) then
     VBlocked := 'the repository says the column holds an enumeration: change that first';
   AddChange(fcoUpdate, VStored.Name, FirebirdDialect.TypeClause(VStored.DataType, True), VColumn, VBlocked);
+  AddDrift(odType, pProperty, pWas.TypeName);
+end;
+
+procedure TOrmReader.AddDrift(pKind: TFrOrmDriftKind; const pProperty: TFrOrmProperty; const pGenerated: string);
+var
+  VDrift: TFrOrmDrift;
+begin
+  VDrift.Kind := pKind;
+  VDrift.Name := pProperty.Name;
+  VDrift.Declared := pProperty.TypeName;
+  VDrift.Generated := pGenerated;
+  VDrift.Line := pProperty.Line;
+  FDrift := FDrift + [VDrift];
+end;
+
+{ What one unit of the pair has differently; the other one can be right. }
+function TOrmReader.CompareSide(const pSide: TOrmSide): TArray<TFrOrmDrift>;
+var
+  VProperty, VWas, VNow: TFrOrmProperty;
+begin
+  FDrift := nil;
+  for VProperty in pSide.Properties do
+    if not pSide.Was(VProperty.Name, VWas) then
+      AddProperty(VProperty, pSide)
+    else if pSide.Changed(VProperty) then
+      ChangeProperty(VProperty, VWas, pSide);
+  for VWas in pSide.Generated do
+    if not pSide.Find(VWas.Name, VNow) then
+    begin
+      VNow.Name := VWas.Name;
+      AddDrift(odMissing, VNow, VWas.TypeName);
+    end;
+  Result := FDrift;
+end;
+
+function TOrmReader.Drift(const pFile: string; out pTable: string): TArray<TFrOrmDrift>;
+var
+  VName, VTable: string;
+begin
+  Result := nil;
+  pTable := '';
+  VName := ExtractFileName(pFile);
+  for VTable in FGenerator.TableNames do
+    if MatchText(VName, [ORM_INTF_PREFIX + OrmIdentifier(VTable) + ORM_FILE_EXT, CLASS_UNIT_PREFIX + OrmIdentifier(VTable) + ORM_FILE_EXT]) then
+      pTable := VTable;
+  if pTable = '' then
+    Exit;
+  ReadTable(pTable);
+  if FIntf.Found and SameText(VName, FIntf.FileName) then
+    Result := CompareSide(FIntf)
+  else if FClass.Found and SameText(VName, FClass.FileName) then
+    Result := CompareSide(FClass);
 end;
 
 function TOrmReader.Execute(const pTables: TArray<string>): TFrOrmReadPlan;
@@ -760,6 +844,18 @@ begin
   VReader := TOrmReader.Create(pRepo, pCodeDir, pSizes);
   try
     Result := VReader.Execute(pTables);
+  finally
+    VReader.Free;
+  end;
+end;
+
+function OrmUnitDrift(pRepo: TFDConnection; const pFile: string; out pTable: string): TArray<TFrOrmDrift>;
+var
+  VReader: TOrmReader;
+begin
+  VReader := TOrmReader.Create(pRepo, ExtractFileDir(pFile), nil);
+  try
+    Result := VReader.Drift(pFile, pTable);
   finally
     VReader.Free;
   end;

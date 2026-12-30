@@ -1,0 +1,106 @@
+---
+rule: schema-join-not-on-key
+scope: project
+---
+
+# schema-join-not-on-key
+
+The tables are linked by a foreign key, and the query compares two other columns. Two customers with one name each get the orders of the other.
+
+## Wrong
+
+```pascal Orders.Data.pas
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure ShowOrders;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.ShowOrders;
+begin
+  Orders.SQL.Text := 'select O.ID, C.NAME from ORDERS O join CUSTOMERS C on C.NAME = O.SHIP_NAME';
+  Orders.Open;
+end;
+
+end.
+```
+
+```dfm Orders.Data.dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+  end
+end
+```
+
+```text Repository.txt
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CUSTOMER_ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIP_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60
+DL_FIELDS_INFO: TABLE_NAME=CUSTOMERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=CUSTOMERS, FIELD_NAME=NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60
+DL_CONSTRAINTS: CONSTRAINT_NAME=PK_CUSTOMERS, TABLE_NAME=CUSTOMERS, KIND=PK
+DL_CONSTRAINT_COLUMNS: CONSTRAINT_NAME=PK_CUSTOMERS, POSITION=0, COLUMN_NAME=ID
+DL_CONSTRAINTS: CONSTRAINT_NAME=FK_ORDERS_CUSTOMERS, TABLE_NAME=ORDERS, KIND=FK, REF_TABLE=CUSTOMERS, REF_CONSTRAINT=PK_CUSTOMERS
+DL_CONSTRAINT_COLUMNS: CONSTRAINT_NAME=FK_ORDERS_CUSTOMERS, POSITION=0, COLUMN_NAME=CUSTOMER_ID
+```
+
+## Right
+
+```pascal Orders.Data.pas
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure ShowOrders;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.ShowOrders;
+begin
+  Orders.SQL.Text := 'select O.ID, C.NAME from ORDERS O join CUSTOMERS C on C.ID = O.CUSTOMER_ID';
+  Orders.Open;
+end;
+
+end.
+```
+
+```dfm Orders.Data.dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+  end
+end
+```
+
+```text Repository.txt
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CUSTOMER_ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIP_NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60
+DL_FIELDS_INFO: TABLE_NAME=CUSTOMERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=16
+DL_FIELDS_INFO: TABLE_NAME=CUSTOMERS, FIELD_NAME=NAME, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=60
+DL_CONSTRAINTS: CONSTRAINT_NAME=PK_CUSTOMERS, TABLE_NAME=CUSTOMERS, KIND=PK
+DL_CONSTRAINT_COLUMNS: CONSTRAINT_NAME=PK_CUSTOMERS, POSITION=0, COLUMN_NAME=ID
+DL_CONSTRAINTS: CONSTRAINT_NAME=FK_ORDERS_CUSTOMERS, TABLE_NAME=ORDERS, KIND=FK, REF_TABLE=CUSTOMERS, REF_CONSTRAINT=PK_CUSTOMERS
+DL_CONSTRAINT_COLUMNS: CONSTRAINT_NAME=FK_ORDERS_CUSTOMERS, POSITION=0, COLUMN_NAME=CUSTOMER_ID
+```

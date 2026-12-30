@@ -372,7 +372,8 @@ uses
   DRagLint.V312.CallTarget in '..\..\src\lint\v312\DRagLint.V312.CallTarget.pas',
   DRagLint.V312.TypeFit in '..\..\src\lint\v312\DRagLint.V312.TypeFit.pas',
   DRagLint.Refactor.ChangeSignature.Family in '..\..\src\refactor\DRagLint.Refactor.ChangeSignature.Family.pas',
-  DRagLint.Refactor.UnitGap in '..\..\src\refactor\DRagLint.Refactor.UnitGap.pas';
+  DRagLint.Refactor.UnitGap in '..\..\src\refactor\DRagLint.Refactor.UnitGap.pas',
+  DRagLint.FieldRepo.SchemaKeys in '..\..\src\sql\DRagLint.FieldRepo.SchemaKeys.pas';
 
 const
   EXIT_FAILED = 1;

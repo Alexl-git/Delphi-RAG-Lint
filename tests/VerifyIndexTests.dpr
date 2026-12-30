@@ -334,7 +334,8 @@ uses
   DRagLint.Convert.UnitRules in '..\src\report\DRagLint.Convert.UnitRules.pas',
   DRagLint.Report.CycleEdge in '..\src\report\DRagLint.Report.CycleEdge.pas',
   DRagLint.Report.CyclePlan in '..\src\report\DRagLint.Report.CyclePlan.pas',
-  DRagLint.Report.UntangleCatalog in '..\src\report\DRagLint.Report.UntangleCatalog.pas';
+  DRagLint.Report.UntangleCatalog in '..\src\report\DRagLint.Report.UntangleCatalog.pas',
+  DRagLint.FieldRepo.SchemaKeys in '..\src\sql\DRagLint.FieldRepo.SchemaKeys.pas';
 
 var
   Failed: Integer = 0;
