@@ -62,7 +62,7 @@ The two states can also be two folders, each with its own index.
 
 ## Measured
 
-Nine open source code bases, an old and a new state of each, about 838,000 uses: 25 findings. 20 are right, 1 is wrong (generic and plain type, see above), 4 are right only for an index without the defines of the project.
+Nine open source code bases, an old and a new state of each, 836,512 uses: 21 findings, each read in the source. 18 are right. 1 names the right place and the right new routine, but the wrong old one. 2 stand there only because the index was built from the folder without the defines of the project.
 
 ## What it needs
 

@@ -7563,9 +7563,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-28",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.11.0",
+        "build": "2.13.0",
         "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
@@ -23875,9 +23875,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-28",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.11.0",
+        "build": "2.13.0",
         "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
       }
     },
@@ -42619,7 +42619,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "0.13.0-alpha",
-      "summary": "Compares two index databases and reports what changed between them -- for example an index snapshot taken before and after a refactor. With --meaning it names the calls that now lead to another declaration although nobody changed them",
+      "summary": "Compares two index databases: what was added, removed or changed. With --meaning: calls that now lead to another declaration although nobody edited them",
       "intro": "Read this when you want to know what changed between two index snapshots, for example before and after a refactor. diff compares two index databases and lists the symbols added, removed or changed in signature between them. With --meaning it finds the calls whose text is the same but whose meaning changed: a new name hides the old one, or another order of the uses list takes the name from another unit.",
       "help": {
         "what": "`drag-lint diff --db <old.sqlite> --db <new.sqlite>` compares two index databases and lists what changed between them: symbols added, removed, or changed in signature. Give the older index first.",
@@ -42671,10 +42671,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-30",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "5cccca9c2dd1c3abe3265486df5df48fa0a5edee9295f2bbc6894cd11d4dae72"
+        "build": "2.13.0",
+        "surfaceHash": "79c518da606193acdb233edee3c3569866a5ae6cb3d9ec8768df7b63b1edc9d2"
       }
     },
     {

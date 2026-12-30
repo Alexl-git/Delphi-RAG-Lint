@@ -93,7 +93,6 @@ uses
   System.JSON,
   System.Generics.Collections,
   System.Generics.Defaults,
-  Data.DB,
   FireDAC.Comp.Client,
   FireDAC.Stan.Param,
   DRagLint.Storage.FileMembership;
@@ -204,7 +203,6 @@ type
     procedure Add(pCause: TMeaningCause; const pOld, pNew: TUse; const pPath: string);
     function IsNewOverload(const pBefore, pAfter: TTarget): Boolean;
     function IsNewName(const pOld, pNew: TUse): Boolean;
-    function UsesDecided(const pOld, pNew: TUse; const pOldUses, pNewUses: TArray<TUsedUnit>; out pCause: TMeaningCause): Boolean;
     function CauseOf(const pOld, pNew: TUse; const pOldUses, pNewUses: TArray<TUsedUnit>; out pCause: TMeaningCause): Boolean;
     function CannotBeMeant(const pOld, pNew: TTarget): Boolean;
     procedure Judge(const pOld, pNew: TUse; const pOldUses, pNewUses: TArray<TUsedUnit>; const pPath: string);
@@ -358,21 +356,21 @@ begin
   var Query: TFDQuery:= TFDQuery.Create(nil);
   try
     Query.Connection:= pConn;
-    { all columns: an older index has none for the type parameters }
-    Query.SQL.Text:= 'SELECT * FROM symbols WHERE qualified_name = :q COLLATE NOCASE';
+    { an older index has no column for the type parameters }
+    Query.Open('SELECT 1 FROM pragma_table_info(''symbols'') WHERE name = ''generic_params''');
+    var Parameters: string:= if Query.Eof then '''''' else 'COALESCE(generic_params, '''')';
+    Query.Close;
+    Query.SQL.Text:= 'SELECT kind, COALESCE(section, ''''), ' + Parameters + ' FROM symbols WHERE qualified_name = :q COLLATE NOCASE';
     Query.ParamByName('q').AsString:= pQName;
     Query.Open;
-    var Kind: TField:= Query.FieldByName('kind');
-    var Section: TField:= Query.FieldByName('section');
-    var Parameters: TField:= Query.FindField('generic_params');
-    Result.IsGeneric:= Parameters <> nil;
+    Result.IsGeneric:= True;
     Result.IsHidden := True;
     while not Query.Eof do
     begin
       Result.Found:= True;
-      if MatchText(Kind.AsString, TYPES) then Result.IsType:= True;
-      if (Parameters <> nil) and (Parameters.AsString = '') then Result.IsGeneric:= False;
-      if Section.AsString <> 'implementation' then Result.IsHidden:= False;
+      if MatchText(Query.Fields[0].AsString, TYPES) then Result.IsType:= True;
+      if Query.Fields[1].AsString <> 'implementation' then Result.IsHidden:= False;
+      if Query.Fields[2].AsString = '' then Result.IsGeneric:= False;
       Query.Next;
     end;
   finally
@@ -784,7 +782,7 @@ begin
 end;
 
 { Two old names: only the uses list can have decided, and only for a name that stands alone. }
-function TMeaningComparer.UsesDecided(const pOld, pNew: TUse; const pOldUses, pNewUses: TArray<TUsedUnit>; out pCause: TMeaningCause): Boolean;
+function UsesDecided(const pOld, pNew: TUse; const pOldUses, pNewUses: TArray<TUsedUnit>; out pCause: TMeaningCause): Boolean;
 begin
   Result:= False;
   var Before: TTarget:= pOld.Target;
@@ -831,7 +829,8 @@ begin
   var Before: TShape:= if pOld.IsLibrary then FLibrary.ShapeOf(pOld.QName) else FOld.ShapeOf(pOld.QName);
   var After: TShape:= if pNew.IsLibrary then FLibrary.ShapeOf(pNew.QName) else FNew.ShapeOf(pNew.QName);
   if not Before.Found or not After.Found then Exit(False);
-  Result:= (pOld.IsLibrary and Before.IsHidden) or (pNew.IsLibrary and After.IsHidden) or (Before.IsType and After.IsType and (Before.IsGeneric <> After.IsGeneric));
+  if (pOld.IsLibrary and Before.IsHidden) or (pNew.IsLibrary and After.IsHidden) then Exit(True);
+  Result:= Before.IsType and After.IsType and (Before.IsGeneric <> After.IsGeneric);
 end;
 
 procedure TMeaningComparer.Judge(const pOld, pNew: TUse; const pOldUses, pNewUses: TArray<TUsedUnit>; const pPath: string);

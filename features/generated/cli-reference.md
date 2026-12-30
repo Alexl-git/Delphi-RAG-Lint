@@ -845,7 +845,7 @@ Described in [AI chart description](../../docs/wiki/ai-chart-description.md).
 
 ### diff
 
-Compares two index databases and reports what changed between them -- for example an index snapshot taken before and after a refactor. With --meaning it names the calls that now lead to another declaration although nobody changed them.
+Compares two index databases: what was added, removed or changed. With --meaning: calls that now lead to another declaration although nobody edited them.
 
 ```text
 drag-lint diff --db <old.sqlite> --db <new.sqlite> [--meaning] [--json]
