@@ -623,7 +623,7 @@ begin
 end;
 
 { Gives a control room for pPixels more, and with pResize the size. Moves 1 to 4. }
-function TPlanner.Extend(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer; pResize: Boolean): Boolean; // dl:ok too-many-exit-points@a9e8 -- REVIEWED 2026-12-27 FORM-V14: every exit is a refusal with its own sentence
+function TPlanner.Extend(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer; pResize: Boolean): Boolean; // dl:ok too-many-exit-points@60e5 -- REVIEWED 2026-12-30 ORMALIGN314: every exit is a refusal with its own sentence
 begin
   if pObj.Parent = nil then
     Exit(GrowForm(pAxis, pPixels));
@@ -787,7 +787,7 @@ end;
 
 { Move 7. A control docked to the near or far side becomes larger: what is docked further in moves, and the middle becomes smaller. What the middle does not have
   the parent has to give. }
-function TPlanner.GrowDocked(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean; // dl:ok too-many-exit-points@0000 -- REVIEWED 2026-12-29 ORMALIGN314: every exit is a refusal with its own sentence
+function TPlanner.GrowDocked(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;  // dl:ok too-many-exit-points@e7d2 -- REVIEWED 2026-12-30 ORMALIGN314: every exit is a refusal with its own sentence
 begin
   if (pObj.Facts.Role in [vrLabel, vrStaticText]) and (pObj.Flag('AutoSize') <> vaNo) then
     Exit(Refuse(rrDocked, '%s has Align = %s and takes its size from its text', [NameOf(pObj), pObj.Align]));
@@ -832,9 +832,18 @@ begin
     Exit;
   var Box:= FBefore[pRow].Rect;
   for var Child in pRow.Parent.Children do
-    if (Child = pRow) or IsPlaced(Child) and FBefore[Child].Known and SameText(Child.ClsName, pRow.ClsName) and SameText(Child.Align, pRow.Align) and
-      (FBefore[Child].Rect.Left = Box.Left) and (FBefore[Child].Rect.Right = Box.Right) and not FBefore[Child].Rect.IntersectsWith(Box) then
+  begin
+    var IsRow: Boolean:= SameText(Child.ClsName, pRow.ClsName) and SameText(Child.Align, pRow.Align);
+    if (Child <> pRow) and IsRow and IsPlaced(Child) and FBefore[Child].Known then
+    begin
+      var Other:= FBefore[Child].Rect;
+      IsRow:= (Other.Left = Box.Left) and (Other.Right = Box.Right) and not Other.IntersectsWith(Box);
+    end
+    else
+      IsRow:= Child = pRow;
+    if IsRow then
       Result:= Result + [Child];
+  end;
 end;
 
 { The cells of the column of a table that pCell is in, pCell first. nil and True: pCell is in no table. False: refused, because a row does not fit to the column. }
@@ -902,7 +911,7 @@ begin
 end;
 
 { Move 4. }
-function TPlanner.GrowParent(const pParent: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
+function TPlanner.GrowParent(const pParent: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;  // dl:ok too-many-exit-points@762c -- REVIEWED 2026-12-30 ORMALIGN314: every exit is a refusal with its own sentence
 begin
   if (pAxis = raAcross) and TArray.Contains<TVisualObject>(FRows, pParent) then
   begin
@@ -925,7 +934,7 @@ begin
   Result:= FollowParent(pParent, pAxis, pPixels);
 end;
 
-function TPlanner.GrowForm(pAxis: TRealignAxis; pPixels: Integer): Boolean;
+function TPlanner.GrowForm(pAxis: TRealignAxis; pPixels: Integer): Boolean;  // dl:ok too-many-exit-points@5a15 -- REVIEWED 2026-12-30 ORMALIGN314: every exit is a refusal with its own sentence
 begin
   var Root:= FForm.Root;
   if FForm.RootKind <> rkForm then

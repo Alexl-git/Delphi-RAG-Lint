@@ -186,11 +186,9 @@ end;
 procedure TDLTV314RealignTest.Anchors(const pControl, pMoves, pChanged: string);
 begin
   Assert.AreEqual('||' + pMoves, FindingOf(FPlan, pControl));
-  var Names: TArray<string>:= ['HitRight', 'HitCentre', 'HitDock', 'HitDown'];
+  var Names: TArray<string>:= [pControl];
   if pControl = 'HitPush' then
-    Names:= ['HitPush', 'EdPush', 'LiveRight', 'LiveCentre', 'StoredMid']
-  else
-    Names:= [pControl];
+    Names:= Names + ['EdPush', 'LiveRight', 'LiveCentre', 'StoredMid'];
   Assert.AreEqual(pChanged, ChangedOf(FPlan, Names));
   if pControl = 'HitPush' then
     for var Item in ['LiveRight', 'LiveCentre', 'StoredMid'] do

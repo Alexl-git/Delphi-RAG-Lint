@@ -429,38 +429,40 @@ const
   ALIGNMENTS: array[Boolean] of string = ('Properties.Alignment.Vert', 'Properties.Alignment.Horz');
   CENTRES: array[Boolean] of string = ('taVCenter', 'taCenter');
   ENDS: array[Boolean] of string = ('taBottomJustify', 'taRightJustify');
-
-  function NotSure(const pWhy: string): TAnchorPoint;
-  begin
-    Result:= Default(TAnchorPoint);
-    Result.Use:= auNotSure;
-    Result.Why:= NAMES[pAcross] + ' is written and ' + pWhy;
-  end;
-
 begin
   Result:= Default(TAnchorPoint);
   var Written: TVisualProp;
   if not pObj.Find(NAMES[pAcross], Written) then
     Exit;
-  if (pObj.Facts.Role <> vrLabel) or not StartsText(DEVEXPRESS, pObj.ClsName) then
-    Exit(NotSure('what ' + pObj.ClsName + ' does with it was not measured'));
-  if not TryStrToInt(Written.Text, Result.At) then
-    Exit(NotSure('is no whole number'));
-  if pObj.Has('RepositoryItem') then
-    Exit(NotSure('the alignment can come from ' + pObj.Text('RepositoryItem')));
+  var Point:= 0;
   var Tied:= pObj.Text(ALIGNMENTS[pAcross]);
-  if not MatchText(Tied, [CENTRES[pAcross], ENDS[pAcross]]) then
-    Exit(NotSure('the text is not set to that side, so the point is an old one'));
-  Result.Centred:= SameText(Tied, CENTRES[pAcross]);
-  Result.Use:= auStored;
-  var TiedToBoth: Boolean:= ([anLeft, anRight] <= pObj.Anchors) or ([anTop, anBottom] <= pObj.Anchors);
-  if (pObj.Flag('AutoSize') = vaNo) or not SameText(pObj.Align, 'alNone') or ([anLeft, anRight] <= pObj.Anchors) then
-    Exit;
-  if pObj.Flag('AutoSize') <> vaYes then
-    Exit(NotSure('whether the label takes the size of its text is not known'));
-  if (pObj.Flag('Properties.WordWrap') <> vaNo) or TiedToBoth then
-    Exit(NotSure('the label takes a part of its size from its text'));
-  Result.Use:= auLive;
+  var AcrossTied: Boolean:= [anLeft, anRight] <= pObj.Anchors;
+  var DownTied: Boolean:= [anTop, anBottom] <= pObj.Anchors;
+  var Stored: Boolean:= (pObj.Flag('AutoSize') = vaNo) or not SameText(pObj.Align, 'alNone') or AcrossTied;
+  var Doubt:= '';
+  if (pObj.Facts.Role <> vrLabel) or not StartsText(DEVEXPRESS, pObj.ClsName) then
+    Doubt:= 'what ' + pObj.ClsName + ' does with it was not measured'
+  else if not TryStrToInt(Written.Text, Point) then
+    Doubt:= 'is no whole number'
+  else if pObj.Has('RepositoryItem') then
+    Doubt:= 'the alignment can come from ' + pObj.Text('RepositoryItem')
+  else if not MatchText(Tied, [CENTRES[pAcross], ENDS[pAcross]]) then
+    Doubt:= 'the text is not set to that side, so the point is an old one'
+  else if not Stored and (pObj.Flag('AutoSize') <> vaYes) then
+    Doubt:= 'whether the label takes the size of its text is not known'
+  else if not Stored and ((pObj.Flag('Properties.WordWrap') <> vaNo) or DownTied) then
+    Doubt:= 'the label takes a part of its size from its text';
+  if Doubt = '' then
+  begin
+    Result.At:= Point;
+    Result.Centred:= SameText(Tied, CENTRES[pAcross]);
+    Result.Use:= if Stored then auStored else auLive;
+  end
+  else
+  begin
+    Result.Why:= NAMES[pAcross] + ' is written and ' + Doubt;
+    Result.Use:= auNotSure;
+  end;
 end;
 
 { The size an AutoSize control takes; the right edge stays when the text is set to the right. }
