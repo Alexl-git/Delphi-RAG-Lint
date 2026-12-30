@@ -7538,7 +7538,7 @@
       "summary": "Reports labels whose text lies under another control, controls that overlap by a narrow strip, and controls in the same place, with the cause",
       "intro": "Read this to see what the three rules call an overlap, what they leave out, and what they found in real forms.",
       "help": {
-        "what": "Three lint rules in the category visual; dfm-label-overlap is on, the two others are off. dfm-label-overlap compares the drawn letters of a label with the controls and texts above it, dfm-control-overlap finds strips of 3 to 12 pixels between two controls, dfm-controls-same-place finds a control that lies inside another or in its place.",
+        "what": "Three lint rules in the category visual; dfm-label-overlap is on, the two others are off. dfm-label-overlap compares the drawn letters of a label with the controls and texts above it, dfm-control-overlap finds strips of 3 to 12 pixels between two controls, dfm-controls-same-place finds a control that lies inside another or in its place. Since 2.14 a DevExpress edit without a stored height counts with the smallest height of all looks.",
         "when": "Use them after a change of the font, after a translation, and when you take over old forms: a control that lies wholly under another one is often forgotten. No form has to be opened.",
         "example": "drag-lint lint-all --db App.sqlite --enable dfm-control-overlap,dfm-controls-same-place",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a control is unknown and the rules are silent. --json prints the findings as JSON."
@@ -23850,7 +23850,7 @@
       "summary": "Reports labels, buttons, check boxes and group boxes whose text does not fit the size stored in the form file, with the pixels that are lost and the cause",
       "intro": "Read this to see how the two rules measure a text, what they leave out, and what they found in real forms.",
       "help": {
-        "what": "Two lint rules, both off, in the category visual. dfm-text-cut reads labels and static texts, dfm-caption-cut reads buttons, check boxes, radio buttons and group boxes. Both measure the text with the font the control really gets (its own, or the one of its parents) and compare it with the room inside the control.",
+        "what": "Two lint rules, both off, in the category visual. dfm-text-cut reads labels and static texts, dfm-caption-cut reads buttons, check boxes, radio buttons and group boxes. Both measure the text with the font the control really gets (its own, or the one of its parents) and compare it with the room inside the control. They also read edits, column titles and grid rows, since 2.14 those of TJvDBGrid, TJvStringGrid and TValueListEditor too.",
         "when": "Use them after a change of the font or the size of a form, after a translation, and before a release. No form has to be opened.",
         "example": "drag-lint lint-all --db App.sqlite --enable dfm-text-cut,dfm-caption-cut",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a control is unknown and the rules say less. --json prints the findings as JSON."
@@ -42619,20 +42619,20 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "0.13.0-alpha",
-      "summary": "Compares two index databases and reports what changed between them -- for example an index snapshot taken before and after a refactor",
-      "intro": "Read this when you want to know what changed between two index snapshots, for example before and after a refactor. diff compares two index databases and lists the symbols added, removed or changed in signature between them.",
+      "summary": "Compares two index databases and reports what changed between them -- for example an index snapshot taken before and after a refactor. With --meaning it names the calls that now lead to another declaration although nobody changed them",
+      "intro": "Read this when you want to know what changed between two index snapshots, for example before and after a refactor. diff compares two index databases and lists the symbols added, removed or changed in signature between them. With --meaning it finds the calls whose text is the same but whose meaning changed: a new name hides the old one, or another order of the uses list takes the name from another unit.",
       "help": {
         "what": "`drag-lint diff --db <old.sqlite> --db <new.sqlite>` compares two index databases and lists what changed between them: symbols added, removed, or changed in signature. Give the older index first.",
-        "when": "Use it to see what a refactoring or a merge did at the symbol level: take an index copy before, reindex after, and diff the two. It answers 'what public surface changed' without reading the source diff.",
+        "when": "Use it to see what a refactoring or a merge did at the symbol level: take an index copy before, reindex after, and diff the two. It answers 'what public surface changed' without reading the source diff. Add `--meaning` before you merge: the compiler accepts such a change without a word, and the program does something else.",
         "example": "```text\ncopy _D-RAG\\Shop.sqlite out\\before.sqlite\ndrag-lint index --project Shop.dproj --db _D-RAG\\Shop.sqlite\ndrag-lint diff --db out\\before.sqlite --db _D-RAG\\Shop.sqlite --json\n```\n\ncompares the two indexes; with nothing changed between them it prints `Summary: 0 added, 0 removed, 0 changed`, otherwise one row per added, removed or changed symbol (changed ones with what differs).",
-        "flags": "`--db` is given twice, old first and new second. `--json` prints the three lists as JSON for scripts."
+        "flags": "`--db` is given twice, old first and new second. `--json` prints the lists as JSON for scripts. `--meaning` lists the calls that change their meaning instead; its exit code is 1 when there is one."
       },
       "wikiPage": "diff",
       "surfaces": [
         {
           "type": "cli",
           "verb": "diff",
-          "usage": "drag-lint diff --db <old.sqlite> --db <new.sqlite> [--json]",
+          "usage": "drag-lint diff --db <old.sqlite> --db <new.sqlite> [--meaning] [--json]",
           "flags": [
             {
               "name": "--db",
@@ -42640,12 +42640,16 @@
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
             },
             {
+              "name": "--meaning",
+              "summary": "list the calls and names whose text is the same but that now lead to another declaration, with the reason. Exit code 0 = none, 1 = at least one, 2 = could not compare."
+            },
+            {
               "name": "--json",
               "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
             }
           ],
           "helpOrder": 36,
-          "help": ["  drag-lint diff               --db <old.sqlite> --db <new.sqlite>  [--json]"]
+          "help": ["  drag-lint diff               --db <old.sqlite> --db <new.sqlite>  [--meaning] [--json]"]
         }
       ],
       "audience": "both",
@@ -42654,6 +42658,10 @@
         {
           "ask": "What changed between two index snapshots, e.g. before and after a refactor?",
           "command": "drag-lint diff --db <old.sqlite> --db <new.sqlite>"
+        },
+        {
+          "ask": "Which existing calls change their meaning because of a new name or another order of the uses list?",
+          "command": "drag-lint diff --db <old.sqlite> --db <new.sqlite> --meaning"
         }
       ],
       "notes": "seed: group guessed",

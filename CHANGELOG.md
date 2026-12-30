@@ -3,6 +3,16 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.14.0 -- unreleased
+
+### Search and answers
+- **Calls that change their meaning:** `diff --db <old> --db <new> --meaning` names the calls that lead to another declaration although nobody changed them. The reasons: a new name hides the old one, a new overload takes the call, a unit was added to a uses list, or the order of the list changed. Another order alone is only a note. The exit code is 1 when there is at least one.
+- **Chart pages show the drawing as an image** (`ask`, `compare`, `graph --render`, the project site), so nothing inside an SVG file can run in the browser. Links, tooltips, search and zoom work as before. An SVG file that somebody changed is shown without links and with a warning; before, it was left out.
+
+### Rules
+- **Form Check judges the grids of the JEDI library and `TValueListEditor`:** titles of a `TJvDBGrid`, rows of a `TJvStringGrid`, rows and first title of a value list. `TwwDBGrid`, `TdxDBGrid`, `TdxDBTreeList`, `TdxTreeList` and `TJvDBUltimGrid` are named as not judged.
+- **DevExpress edits without a stored height take part in the overlap checks.** They count with the smallest height that any look gives them. Before, such an edit was "not judged".
+
 ## v2.13.0 -- 2026-12-30
 
 ### Read this first

@@ -207,8 +207,8 @@ const
     'TRzGroupBox', 'TRzRadioGroup', 'TRzDBRadioGroup',
     'TDBCheckBox', 'TDBRadioGroup', 'TcxLabel', 'TcxButton', 'TcxCheckBox', 'TcxGroupBox');
   { what decides the text, its font and its room }
-  DECIDING: array[0..15] of string = ('Caption', 'Width', 'Height', 'Align', 'AutoSize', 'WordWrap', 'Alignment', 'Layout', 'ParentFont',
-    'Font.', 'Style.', 'Properties.', 'ShowAccelChar', 'GroupStyle', 'ShowCheckBox', 'CaptionFont.');
+  DECIDING: array[0..16] of string = ('Caption', 'Width', 'Height', 'Align', 'AutoSize', 'WordWrap', 'Alignment', 'Layout', 'ParentFont',
+    'Font.', 'Style.', 'Properties.', 'ShowAccelChar', 'GroupStyle', 'ShowCheckBox', 'CaptionFont.', 'TitleCaptions.');
   SQL_WRITES = 'SELECT f.path, COALESCE(r.receiver_text, ''''), LOWER(r.name_text), r.start_line, COALESCE(s.impl_start_line, 0) FROM refs r ' +
     'JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
     'WHERE COALESCE(r.receiver_text, '''') <> '''' AND ' +

@@ -42,6 +42,8 @@ NameLabel (TLabel, AutoSize): 53 x 9 px of the text 'Name of the customer' lie u
   A text that code gives a label is measured as in [dfm-text-cut](visual-cut).
 * A control that also has a deep overlap is left out of `dfm-control-overlap`: two controls on one place are often shown in turn. [Form Check](form-check) names it under
   "not judged".
+* Since 2.14 a DevExpress edit of one line whose form file stores no `Height` (`AutoSize`) is judged. It counts as high as its font and 8 pixels, the smallest height in 8 looks and 15 skins; the skin WXI makes it 4 pixels higher.
+  An edit with a border style of its own, images or `AutoHeight` stays unknown.
 * Each control has its own finding. When it covers several others, the finding names the first one and says how many more.
 * A control on a panel or group box is meant to be there. A control wholly under one is reported by `dfm-controls-same-place`.
 * An overlap that an ancestor form has too is reported in the ancestor only.

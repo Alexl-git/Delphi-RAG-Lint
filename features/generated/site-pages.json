@@ -100,8 +100,8 @@
     "version": "2.8.0"
   },
   "features/charts-and-the-ide.md": {
-    "hash": "7451b6d8628d3ce8e48706d61c5660800837123aa1a7a0b65cb428b4596ae4b9",
-    "version": "2.8.0"
+    "hash": "498988f3e29ff700655bb5adea5d684999b93d55e0f2eb7cdd5b7660f79a93ec",
+    "version": "2.13.0"
   },
   "features/check-init.md": {
     "hash": "bd3579994dfa92e9a60acfb0d5160bb48fdd636d2fa387e7bffa21708ce3a466",
@@ -140,8 +140,8 @@
     "version": "2.8.0"
   },
   "features/compare.md": {
-    "hash": "34ef2a396fb84ee2ae655f7ff535e9445eeb5d5ed37b5dd9e016b3e582d69035",
-    "version": "2.4.0"
+    "hash": "cf1a576a0d8e326661512053f9e1a23fa7c7b1ae1ba37bfe082b12e296934bdf",
+    "version": "2.13.0"
   },
   "features/compile-buffer-unsaved.md": {
     "hash": "b0f86eec12f2f2cc2fa788db6267d7f85b1f25bca498759f275242ff409bddc6",
@@ -356,8 +356,8 @@
     "version": "2.9.0"
   },
   "features/diff.md": {
-    "hash": "5a37767b9aedc085866134c1b13ce2aa5d0bc268b6a81861773830a09b4ad26b",
-    "version": "2.4.0"
+    "hash": "062c4f3c18e9a977ca018905773b93bf60a3bd450ecb59f286cdd880ce99e801",
+    "version": "2.13.0"
   },
   "features/dl-console-mcp-tab.md": {
     "hash": "8b89040a797d080b1d0e5830201815cad5ac787264d184d530f18e1d34e9abcd",
@@ -1348,8 +1348,8 @@
     "version": "2.11.0"
   },
   "features/show-as-graph.md": {
-    "hash": "350abe71315fa850354a12b922f2aa7da49c78e38a9f89861427ffab6b95cfc1",
-    "version": "2.12.0"
+    "hash": "6de6b7801cf20c4d1613541ecfd6fd015642cc44970184d3176a90cb7dbef8df",
+    "version": "2.13.0"
   },
   "features/show-completion.md": {
     "hash": "236aed07268819aad7d231b2144c4575760717d1181389f71d3a48179b53ea8a",
@@ -1984,8 +1984,8 @@
     "version": "2.11.0"
   },
   "features/v300-visual-cut.md": {
-    "hash": "5556012c8f0e771c2ace02a998943a0537ec5928ad0f24c13e3a0fb66609230f",
-    "version": "2.12.0"
+    "hash": "116514778200dee050d2cb8b3ee4a3376c3e8fb829de848262181d0ee24e8f8d",
+    "version": "2.13.0"
   },
   "features/v300-visual-ideas.md": {
     "hash": "a3b2fa180806540c010917115dca50f3b9b4626cce81f2b256f4c62d0529e0ba",
@@ -1996,8 +1996,8 @@
     "version": "2.12.0"
   },
   "features/v300-visual-overlap.md": {
-    "hash": "800ab0fdce3a6bffddcb5248570a6746cd48240be98964b0cce2cb94b7a68b3d",
-    "version": "2.12.0"
+    "hash": "68a11bb5fa4ead867d03df992f31736c641f7fdbcfd11c4d59278cf50d877657",
+    "version": "2.13.0"
   },
   "features/v311-class-contract-rules.md": {
     "hash": "b066b96383a1eb79c1201227cffc62d4ee5a5ebcdbc9ab5c9b3839695a926e07",

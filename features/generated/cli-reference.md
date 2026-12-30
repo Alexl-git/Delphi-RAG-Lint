@@ -845,15 +845,16 @@ Described in [AI chart description](../../docs/wiki/ai-chart-description.md).
 
 ### diff
 
-Compares two index databases and reports what changed between them -- for example an index snapshot taken before and after a refactor.
+Compares two index databases and reports what changed between them -- for example an index snapshot taken before and after a refactor. With --meaning it names the calls that now lead to another declaration although nobody changed them.
 
 ```text
-drag-lint diff --db <old.sqlite> --db <new.sqlite> [--json]
+drag-lint diff --db <old.sqlite> --db <new.sqlite> [--meaning] [--json]
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--db` | `<old.sqlite>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
+| `--meaning` |  | list the calls and names whose text is the same but that now lead to another declaration, with the reason. Exit code 0 = none, 1 = at least one, 2 = could not compare. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 
 Described in [diff](../../docs/wiki/diff.md).
