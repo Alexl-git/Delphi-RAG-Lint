@@ -6,9 +6,10 @@ unit DRagLint.FieldRepo.Handlers;
   Handlers: the bodies of a dataset's calculated fields go into the OnCalcFields handler the DFM names, the stored code
   of a field event (OnGetText, OnSetText, OnValidate, OnChange) into the handler of that event. A macro names the field
   COMPONENT of the dataset; the body carries the member (QTY macro + .AsFloat, ID macro + .IsNull). A new region goes to
-  the END of the handler; an existing one is replaced where it stands, so hand code before and after it survives. A
-  handler is never created and an event never assigned: both are reported. Code the handler already holds by hand,
-  statement for statement, is not generated again.
+  the END of the handler, a calculation before the first hand-written statement that reads one of its fields and behind
+  those that set a field it reads (2.13.1, DRagLint.FieldRepo.CalcPlace); an existing one is replaced where it stands,
+  a calculation in a wrong place is moved. Hand code survives. A handler is never created and an event never assigned:
+  both are reported. Code the handler already holds by hand, statement for statement, is not generated again.
 
   MAXLEN: the declared lengths of a table's string columns go into region 2a of its interface unit, behind section 2.
 
@@ -20,6 +21,7 @@ interface
 uses
   System.SysUtils,
   FireDAC.Comp.Client,
+  DRagLint.FieldRepo.CalcPlace,
   DRagLint.FieldRepo.DfmRead;
 
 type
@@ -81,6 +83,9 @@ type
     /// (1.69): no hash, rewritten on every run, a hashed region of the same id is converted; False for every hashed region
     /// of repo gen-handlers.</summary>
     Volatile: Boolean;
+    /// <summary>2.13.1: the calculated fields of the content one by one, for the place of the region among hand code; no Blocks
+    /// = a new region goes to the end of the handler and an existing one stays where it is.</summary>
+    Place: TFrPlaceJob;
   end;
 
   /// <summary>What happens to one region.</summary>
@@ -219,6 +224,14 @@ function CalcFieldOrder(const pFields: TArray<TFrhField>; out pCycle: string): T
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EventRegionContent(const pFields: TArray<TFrhField>; const pBody: string; out pContent, pReason: string): Boolean;
+
+/// <summary>Why the stored code of one whole OnCalcFields handler must not be written.</summary>
+/// <param name="pFields">The persistent fields a macro can name.</param>
+/// <param name="pDataset">The dataset component.</param>
+/// <param name="pEvent">The event; only OnCalcFields is looked at.</param>
+/// <param name="pBody">The stored code.</param>
+/// <returns>'' or `calc cycle A -> B -> A`, or why a macro has no field.</returns>
+function WholeCalcProblem(const pFields: TArray<TFrhField>; const pDataset, pEvent, pBody: string): string;
 
 /// <summary>The DLFR region of a field-event handler that does not exist yet, as `repo handlers` would write it into an
 /// empty method at column 0.</summary>
@@ -1294,9 +1307,125 @@ begin
     else '';
 end;
 
+{ ---- the place of the calculated fields (2.13.1) ---- }
+
+{ The unit without the region, its lines gone as a whole. A region that starts with the semicolon the hand code before it
+  lacks leaves that semicolon when hand code follows. }
+function WithoutCalcRegion(const pText, pFile: string; pState: TDlfrRegionState; const pRegion: TDlfrRegion): TFrPlaceText;
+var
+  VFirst, VLast: Integer;
+  VCode, VGlue: string;
+begin
+  Result := Default(TFrPlaceText);
+  Result.FileName := pFile;
+  Result.Text := pText;
+  if pState <> drsIntact then
+    Exit;
+  VFirst := pRegion.Start.Start - Length(LineIndent(pText, pRegion.Start.Start));
+  VLast := pRegion.Finish.Finish;
+  while (VLast <= Length(pText)) and CharInSet(pText[VLast], [' ', #9, CR]) do
+    Inc(VLast);
+  if (VLast <= Length(pText)) and (pText[VLast] = LF) and ((VFirst = 1) or (pText[VFirst - 1] = LF)) then
+    Inc(VLast)
+  else
+  begin
+    VFirst := pRegion.Start.Start;
+    VLast := pRegion.Finish.Finish;
+  end;
+  VGlue := '';
+  VCode := ScanPascal(pText).Code;
+  if Rx(PAT_EMPTY_FIRST_LINE).IsMatch(pRegion.Content(pText)) and not Rx(PAT_NO_SEMICOLON_AFTER).IsMatch(Copy(VCode, 1, VFirst - 1).TrimRight)
+    and not Rx('^\s*' + KW_END + '\b').IsMatch(Copy(VCode, VLast)) then
+    VGlue := INDENT + EMPTY_STATEMENT + EolOf(pText);
+  Result.Text := Copy(pText, 1, VFirst - 1) + VGlue + Copy(pText, VLast);
+  Result.Current := VFirst + Length(VGlue);
+  Result.Lines := Copy(pText, VFirst, VLast - VFirst).CountChar(LF) - VGlue.CountChar(LF);
+end;
+
+{ The region in front of the statement at pPos, above the comment lines that belong to it. }
+function InsertRegionAt(const pText: string; const pJob: TFrhJob; pPos: Integer): string;
+var
+  VEol, VIndent, VContent, VLine: string;
+  VFirst, VAbove: Integer;
+begin
+  VEol := EolOf(pText);
+  VIndent := LineIndent(pText, pPos);
+  VFirst := pPos - Length(VIndent);
+  if (VFirst > 1) and (pText[VFirst - 1] <> LF) then
+  begin
+    VIndent := VIndent + INDENT; // other code stands before it on its line
+    VContent := IndentLines(pJob.Content, VIndent, VEol);
+    VContent := if pJob.Volatile then RenderVolatileRegion(pJob.RegionId, VContent, VIndent, VEol)
+      else RenderDlfrRegion(pJob.RegionId, VContent, VIndent, VEol);
+    Exit(Copy(pText, 1, pPos - 1) + VEol + VContent + VIndent + Copy(pText, pPos));
+  end;
+  repeat
+    VAbove := VFirst - 1;
+    while (VAbove > 1) and (pText[VAbove - 1] <> LF) do
+      Dec(VAbove);
+    VLine := Trim(Copy(pText, VAbove, VFirst - VAbove));
+    if not (VLine.StartsWith('//') or (VLine.StartsWith('{') and not VLine.StartsWith(OPEN_DIRECTIVE) and (VLine.IndexOf('}') = Length(VLine) - 1))) then
+      Break;
+    VFirst := VAbove;
+  until False;
+  VContent := IndentLines(pJob.Content, VIndent, VEol);
+  VContent := if pJob.Volatile then RenderVolatileRegion(pJob.RegionId, VContent, VIndent, VEol)
+    else RenderDlfrRegion(pJob.RegionId, VContent, VIndent, VEol);
+  Result := Copy(pText, 1, VFirst - 1) + VContent + Copy(pText, VFirst);
+end;
+
+{ '' or why the new text must not be kept: hand code changed, or the region does not stand right. }
+function PlaceProblem(const pOld: TFrPlaceText; const pNew: string; const pJob: TFrhJob): string;
+var
+  VRegion: TDlfrRegion;
+  VText: TFrPlaceText;
+  VPlace: TFrPlace;
+begin
+  VRegion := Default(TDlfrRegion);
+  if FindDlfrRegion(pNew, pJob.RegionId, VRegion, Result) = drsAbsent then
+    Exit('the region is lost');
+  VText := WithoutCalcRegion(pNew, pOld.FileName, drsIntact, VRegion);
+  if Rx('\s+').Replace(VText.Text, '') <> Rx('\s+').Replace(pOld.Text, '') then
+    Exit('the hand-written code would change');
+  VPlace := PlaceCalcRegion(VText, pJob.Place);
+  Result := if VPlace.Keep then '' else if VPlace.Reason <> '' then VPlace.Reason else 'a second run would move the region again';
+end;
+
+{ A region of calculated fields: among the hand code where its values are right. }
+function EditCalc(const pText, pFile: string; const pJob: TFrhJob; pState: TDlfrRegionState; const pRegion: TDlfrRegion;
+  const pScan: TPasScan; const pSpot: TMethodSpot; out pReason: string; var pNotes: TArray<string>): string;
+var
+  VOld: TFrPlaceText;
+  VPlace: TFrPlace;
+  VSpot: TMethodSpot;
+begin
+  VOld := WithoutCalcRegion(pText, pFile, pState, pRegion);
+  VPlace := PlaceCalcRegion(VOld, pJob.Place);
+  pReason := VPlace.Reason;
+  pNotes := VPlace.Notes;
+  if pReason <> '' then
+    Exit('');
+  if VPlace.Keep then
+    Exit(UpdateRegion(pText, pJob, pRegion));
+  if VPlace.Position > 0 then
+    Result := InsertRegionAt(VOld.Text, pJob, VPlace.Position)
+  else if pState <> drsIntact then
+    Result := InsertRegion(pText, pJob, pScan, pSpot)
+  else
+  begin
+    pReason := FindMethodSpot(VOld.Text, pFile, pJob.Method, ScanPascal(VOld.Text), VSpot);
+    if pReason <> '' then
+      Exit('');
+    Result := InsertRegion(VOld.Text, pJob, ScanPascal(VOld.Text), VSpot);
+  end;
+  if pState = drsIntact then
+    pNotes := pNotes + ['moved: the region stood where its values, or the ones it reads, were not calculated yet'];
+  pReason := PlaceProblem(VOld, Result, pJob);
+end;
+
 { The edited text, or '' with the reason. }
 function EditHandler(const pText, pFile: string; const pJob: TFrhJob; pState: TDlfrRegionState; const pRegion: TDlfrRegion;
-  out pReason: string): string;
+  out pReason: string; var pNotes: TArray<string>): string;
 var
   VScan: TPasScan;
   VSpot: TMethodSpot;
@@ -1314,8 +1443,12 @@ begin
     pReason := 'the region is not inside ' + pJob.Method;
   if pReason <> '' then
     Exit;
-  Result := if pState = drsIntact then UpdateRegion(pText, pJob, pRegion) else InsertRegion(pText, pJob, VScan, VSpot);
-  pReason := ResultProblem(Result, pFile, pJob, VSpot.MethodCount);
+  if pJob.Place.Blocks <> nil then
+    Result := EditCalc(pText, pFile, pJob, pState, pRegion, VScan, VSpot, pReason, pNotes)
+  else
+    Result := if pState = drsIntact then UpdateRegion(pText, pJob, pRegion) else InsertRegion(pText, pJob, VScan, VSpot);
+  if pReason = '' then
+    pReason := ResultProblem(Result, pFile, pJob, VSpot.MethodCount);
 end;
 
 procedure FillNotes(const pText, pFile: string; const pJob: TFrhJob; var pItem: TFrhItem);
@@ -1361,8 +1494,10 @@ var
   VState: TDlfrRegionState;
   VNew: string;
   VConverted: Boolean;
+  VPlaceNotes: TArray<string>;
 begin
   Result := pText;
+  VPlaceNotes := nil;
   pItem := Default(TFrhItem);
   pItem.RegionId := pJob.RegionId;
   pItem.Target := pJob.Method;
@@ -1397,7 +1532,7 @@ begin
       if pJob.Content = '' then
         pItem.Reason := NOTHING_LEFT
       else
-        VNew := EditHandler(pText, pFile, pJob, VState, VRegion, pItem.Reason);
+        VNew := EditHandler(pText, pFile, pJob, VState, VRegion, pItem.Reason, VPlaceNotes);
   end
   else
     pItem.Reason := 'the unit is not 7-bit ASCII';
@@ -1410,6 +1545,7 @@ begin
     pItem.Notes := pItem.Notes + [CONVERTED_NOTE]
   else if pJob.Volatile and (VState = drsIntact) then
     VolatileNote(pText, Result, pJob.RegionId, VRegion, pItem);
+  pItem.Notes := pItem.Notes + VPlaceNotes;
 end;
 
 { ---- MAXLEN ---- }
@@ -1771,6 +1907,49 @@ begin
         pJob.Assigns := pJob.Assigns + [pFields[VI].CompName];
 end;
 
+function PlaceFieldsOf(const pFields: TArray<TFrhField>): TArray<TFrPlaceField>;
+var
+  VField: TFrhField;
+  VOut: TFrPlaceField;
+begin
+  Result := nil;
+  for VField in pFields do
+  begin
+    VOut.Component := VField.CompName;
+    VOut.FieldName := VField.Column;
+    VOut.IsCalc := VField.IsCalc;
+    Result := Result + [VOut];
+  end;
+end;
+
+{ What PlaceCalcRegion needs; the fields the handler calculates by hand have no body any more. }
+function PlaceJobOf(const pMethod, pDataset: string; const pFields: TArray<TFrhField>): TFrPlaceJob;
+var
+  VField: TFrhField;
+  VBlock: TFrPlaceBlock;
+  VCycle, VReason: string;
+begin
+  Result := Default(TFrPlaceJob);
+  Result.Method := pMethod;
+  Result.Dataset := pDataset;
+  Result.Fields := PlaceFieldsOf(pFields);
+  for VField in CalcFieldOrder(pFields, VCycle) do
+    if ExpandBody(pFields, VField.Body, VBlock.Code, VReason) then
+    begin
+      VBlock.Component := VField.CompName;
+      Result.Blocks := Result.Blocks + [VBlock];
+    end;
+end;
+
+function WholeCalcProblem(const pFields: TArray<TFrhField>; const pDataset, pEvent, pBody: string): string;
+var
+  VCode: string;
+begin
+  Result := '';
+  if SameText(pEvent, EVENT_CALC) and ExpandBody(pFields, pBody, VCode, Result) then
+    Result := CalcCodeCycle(VCode, pDataset, PlaceFieldsOf(pFields));
+end;
+
 { TFormPlan }
 
 function NamedFieldsOf(const pDataset: TDfmrDataset): TArray<TFrhField>;
@@ -1880,7 +2059,10 @@ begin
   if not CalcRegionContent(pFields, VJob.Content, VReason) then
     Report(VJob.RegionId, VJob.Method, fhsRefused, VReason)
   else if pWanted > 0 then
-    Run(VJob, VNotes)
+  begin
+    VJob.Place := PlaceJobOf(VJob.Method, LeftStr(VJob.RegionId, Length(VJob.RegionId) - Length(EVENT_CALC) - 1), pFields);
+    Run(VJob, VNotes);
+  end
   else
     ReportLeftover(VJob.RegionId);
 end;
@@ -1975,6 +2157,8 @@ begin
     Run(VJob, [pDataset.Name + SAME_BY_HAND])
   else if IsHandWritten(FPlan.NewText, FPlan.FileName, VJob) then
     Report(VJob.RegionId, VJob.Method, if FOptions.KeepHandCode then fhsRefused else fhsSkipped, DATASET_HAND_WRITTEN)
+  else if WholeCalcProblem(pFields, pDataset.Name, pRow.Event, pRow.Code) <> '' then
+    Report(VJob.RegionId, VJob.Method, fhsRefused, WholeCalcProblem(pFields, pDataset.Name, pRow.Event, pRow.Code))
   else if not EventRegionContent(pFields, pRow.Code, VJob.Content, VReason) then
     Report(VJob.RegionId, VJob.Method, fhsRefused, VReason)
   else

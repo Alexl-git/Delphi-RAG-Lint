@@ -13,6 +13,7 @@ uses
   System.StrUtils,
   DRagLint.FieldRepo.OrmNames in '..\..\src\sql\DRagLint.FieldRepo.OrmNames.pas',
   DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
+  DRagLint.FieldRepo.CalcPlace in '..\..\src\sql\DRagLint.FieldRepo.CalcPlace.pas',
   DRagLint.FieldRepo.HandlersRegions in '..\..\src\sql\DRagLint.FieldRepo.HandlersRegions.pas',
   DRagLint.Core.SourcePages in '..\..\src\core\DRagLint.Core.SourcePages.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',

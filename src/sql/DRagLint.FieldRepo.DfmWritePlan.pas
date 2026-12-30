@@ -2157,6 +2157,12 @@ begin
   VItem.MethodParams := DatasetEventParams(pRow.Event);
   if not NewHandlerRegion(pFields, FDataset.Name, pRow.Event, pRow.Code, sLineBreak, VItem.MethodBody, VReason) then
     VItem.MethodBody := '';
+  if VItem.MethodBody <> '' then
+  begin
+    VReason := WholeCalcProblem(pFields, FDataset.Name, pRow.Event, pRow.Code); // 2.13.1: two fields that need each other
+    if VReason <> '' then
+      VItem.MethodBody := '';
+  end;
   VIndex := AddItem(VItem, fcoInsert, '', VItem.Literal);
   FChanges.List[VIndex].Checked := False;
   Block(VIndex, BdeBlockReason);
