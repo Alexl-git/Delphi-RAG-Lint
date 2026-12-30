@@ -79,7 +79,7 @@ type
     procedure LoadBelow;
     function ConditionOf(ARoutine: TPathRoutine; const ANode: TTSNode): string;
     function BaseOf(ARoutine: TPathRoutine; AKind: TFlowKind; const ANode: TTSNode): TFlowLink;
-    function EdgesOf(ARoutineId: Int64): TArray<TEdge>;
+    function EdgesOf(ARoutine: TPathRoutine): TArray<TEdge>;
     function BelowOf(ARoutineId: Int64): TArray<Int64>;
     procedure AddTarget(const ABase: TFlowLink; ATargetId: Int64; AWithOverrides: Boolean; ALinks: TList<TFlowLink>);
     procedure AddCall(ARoutine: TPathRoutine; const ANode: TPathNode; const AEdges: TArray<TEdge>; ALinks: TList<TFlowLink>;
@@ -133,9 +133,9 @@ const
   SQL_PATHS = 'SELECT path FROM files';
   SQL_BELOW = 'SELECT base_symbol_id, impl_symbol_id FROM dispatch_edges ORDER BY base_symbol_id, impl_symbol_id';
   SQL_EDGES = 'SELECT ce.target_symbol_id, ce.confidence, %s, r.start_line, r.start_col FROM refs r JOIN call_edges ce ON ce.ref_id = r.id ' +
-    'WHERE r.enclosing_symbol_id = %d';
+    'WHERE %s';
   SQL_ACCESSORS = 'SELECT m.accessor_symbol_id, m.mode, r.name_text, r.start_line, r.start_col FROM refs r JOIN member_accesses m ON ' +
-    'm.ref_id = r.id WHERE r.enclosing_symbol_id = %d AND m.accessor_kind = ''method'' AND m.accessor_symbol_id IS NOT NULL';
+    'm.ref_id = r.id WHERE %s AND m.accessor_kind = ''method'' AND m.accessor_symbol_id IS NOT NULL';
   SQL_PLACE = 'SELECT s.qualified_name, f.path, s.start_line FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.id = %d';
 
   INTRINSICS: array[0..11] of string = ('Exit', 'Break', 'Continue', 'Assigned', 'Inc', 'Dec', 'Length', 'SizeOf', 'Ord', 'Low', 'High', 'Integer');
@@ -178,6 +178,7 @@ constructor TFlowGraph.Create(const AStore: ISymbolStore);
 begin
   inherited Create;
   FPaths:= ProjectPaths(AStore);
+  FPaths.AddMainBlocks;
   FScope:= TFlowScope.Create(FPaths);
   FMessages:= TFlowMessages.Create(FScope);
   FEvents:= TFlowEvents.Create(FScope);
@@ -223,6 +224,7 @@ begin
     end);
   for var LRoutine: TPathRoutine in FPaths.Routines do
   begin
+    if LRoutine.IsMainBlock then Continue;
     var LName: string:= LowerCase(BareNameOf(LRoutine));
     if not FNames.TryGetValue(LName, LCount) then LCount:= 0;
     FNames.AddOrSetValue(LName, LCount + 1);
@@ -266,12 +268,13 @@ begin
   Result.Condition:= ConditionOf(ARoutine, ANode);
 end;
 
-function TFlowGraph.EdgesOf(ARoutineId: Int64): TArray<TEdge>;
+function TFlowGraph.EdgesOf(ARoutine: TPathRoutine): TArray<TEdge>;
 var
   LEdges: TArray<TEdge>;
 begin
   LEdges:= nil;
-  PathQuery(FPaths.Ctx, Format(SQL_EDGES, [if (FPaths.Ctx.Store as TSQLiteSymbolStore).HasCallEdgeKind then 'COALESCE(ce.edge_kind, '''')' else '''''', ARoutineId]),
+  PathQuery(FPaths.Ctx, Format(SQL_EDGES, [if (FPaths.Ctx.Store as TSQLiteSymbolStore).HasCallEdgeKind then 'COALESCE(ce.edge_kind, '''')' else '''''',
+    PathRefsSql(ARoutine.Id, ARoutine.IsMainBlock)]),
     procedure(ARow: TArray<string>)
     var
       LEdge: TEdge;
@@ -437,7 +440,7 @@ end;
 
 procedure TFlowGraph.AddAccessors(ARoutine: TPathRoutine; ALinks: TList<TFlowLink>);
 begin
-  PathQuery(FPaths.Ctx, Format(SQL_ACCESSORS, [ARoutine.Id]),
+  PathQuery(FPaths.Ctx, Format(SQL_ACCESSORS, [PathRefsSql(ARoutine.Id, ARoutine.IsMainBlock)]),
     procedure(ARow: TArray<string>)
     begin
       var LNode: TTSNode:= FPaths.NodeAt(ARoutine, StrToInt(ARow[3]), StrToInt(ARow[4]));
@@ -538,7 +541,7 @@ begin
   var LLinks: TList<TFlowLink>:= TList<TFlowLink>.Create;
   try
     var LOutside: TFlowOutside:= Default(TFlowOutside);
-    var LEdges: TArray<TEdge>:= EdgesOf(AId);
+    var LEdges: TArray<TEdge>:= EdgesOf(LRoutine);
     var LTarget: TFlowTarget:=
       procedure(const ABase: TFlowLink; ATargetId: Int64; AWithOverrides: Boolean)
       begin

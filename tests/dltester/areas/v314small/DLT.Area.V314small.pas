@@ -8,6 +8,7 @@ implementation
 
 uses
   DLT.V314small.FrozenEngine,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V314small.MainBlock,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V314small.WithFonts;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

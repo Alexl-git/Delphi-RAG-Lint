@@ -6,6 +6,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.14.0 -- unreleased
 
 ### Search and answers
+- **`flow` starts at a program:** `flow --from MyApp` follows the main block of the .dpr: `CreateForm` to `OnCreate`, `Application.Run` to the handlers of `Application.OnMessage`. `call-path --run-time --from MyApp` does the same.
 - **`flow` says when a call goes to an object of unknown class** and how many routines of the project have the name. This line was missing for methods.
 
 ### Rules

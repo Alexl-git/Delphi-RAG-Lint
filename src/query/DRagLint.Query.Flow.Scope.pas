@@ -60,6 +60,7 @@ type
     TGlobal = record
       TypeName: string;
       FileId: Int64;
+      IsOfProgram: Boolean;     // no unit sees it
     end;
   strict private
     FPaths: TCallPaths;
@@ -190,8 +191,8 @@ const
   SQL_CLASSES = 'SELECT id, name, file_id FROM symbols WHERE kind = ''class'' ORDER BY id';
   SQL_ANCESTORS = 'SELECT symbol_id, ancestor_name, COALESCE(ancestor_symbol_id, 0) FROM type_ancestors ' +
     'WHERE COALESCE(ancestor_kind, '''') <> ''interface'' ORDER BY symbol_id, ordinal';
-  SQL_GLOBALS = 'SELECT v.name, COALESCE(v.signature, ''''), v.file_id FROM symbols v JOIN symbols u ON u.id = v.parent_id ' +
-    'WHERE v.kind = ''var'' AND u.kind = ''unit''';
+  SQL_GLOBALS = 'SELECT v.name, COALESCE(v.signature, ''''), v.file_id, u.kind = ''program'' FROM symbols v JOIN symbols u ON u.id = v.parent_id ' +
+    'WHERE v.kind = ''var'' AND u.kind IN (''unit'', ''program'')';
   SQL_UNITS = 'SELECT name FROM symbols WHERE kind = ''unit''';
   SQL_FILES = 'SELECT path, id FROM files';
   SQL_MEMBERS = 'SELECT id, kind, name, COALESCE(signature, '''') FROM symbols WHERE parent_id = %d ORDER BY id';
@@ -295,6 +296,7 @@ begin
     begin
       LGlobal.TypeName:= DeclaredType(ARow[1]);
       LGlobal.FileId:= StrToInt64(ARow[2]);
+      LGlobal.IsOfProgram:= ARow[3] = '1';
       if not FGlobals.TryGetValue(LowerCase(ARow[0]), LList) then
       begin
         LList:= TList<TGlobal>.Create;
@@ -486,8 +488,11 @@ begin
   for var LGlobal: TGlobal in LList do
     if LGlobal.FileId = AFileId then Exit(LGlobal.TypeName);
   for var LGlobal: TGlobal in LList do
-    if not SameText(LGlobal.TypeName, LList[0].TypeName) then Exit;
-  Result:= LList[0].TypeName;
+    if not LGlobal.IsOfProgram then
+    begin
+      if (Result <> '') and not SameText(LGlobal.TypeName, Result) then Exit('');
+      Result:= LGlobal.TypeName;
+    end;
 end;
 
 function TFlowScope.WithsAround(ARoutine: TPathRoutine; const ANode: TTSNode): TArray<TTSNode>;
