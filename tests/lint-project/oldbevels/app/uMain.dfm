@@ -36,6 +36,16 @@ object MainForm: TMainForm
   object HitPlain: TPlainPanel
     Left = 8
   end
+  object HitLoud: TLoudPanel
+    Left = 8
+  end
+  object HitNamed: TNamedPanel
+    Left = 8
+  end
+  object QuietNamed: TNamedFrame
+    Left = 8
+    BorderOuter = fsNone
+  end
   object QuietFlat: TFlatPanel
     Left = 8
   end

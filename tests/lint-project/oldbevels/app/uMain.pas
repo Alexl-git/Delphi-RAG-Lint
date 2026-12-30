@@ -16,6 +16,9 @@ type
     QuietThinLine: TPanel;
     QuietInCode: TPanel;
     HitPlain: TPlainPanel;
+    HitLoud: TLoudPanel;
+    HitNamed: TNamedPanel;
+    QuietNamed: TNamedFrame;
     QuietFlat: TFlatPanel;
     QuietFlatter: TFlatterPanel;
     HitFlatRaised: TFlatPanel;

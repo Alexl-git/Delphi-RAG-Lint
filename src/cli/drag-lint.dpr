@@ -836,6 +836,7 @@ uses
   DRagLint.FieldRepo.DfmWrite in '..\sql\DRagLint.FieldRepo.DfmWrite.pas',
   DRagLint.FieldRepo.DfmWritePlan in '..\sql\DRagLint.FieldRepo.DfmWritePlan.pas',
   DRagLint.FieldRepo.Handlers in '..\sql\DRagLint.FieldRepo.Handlers.pas',
+  DRagLint.FieldRepo.CalcPlace in '..\sql\DRagLint.FieldRepo.CalcPlace.pas',
   DRagLint.FieldRepo.HandlersRegions in '..\sql\DRagLint.FieldRepo.HandlersRegions.pas',
   DRagLint.FieldRepo.FbTypes in '..\sql\DRagLint.FieldRepo.FbTypes.pas',
   DRagLint.FieldRepo.CsvMemTable in '..\sql\DRagLint.FieldRepo.CsvMemTable.pas',

@@ -11319,7 +11319,7 @@
       "about": "Writes a dataset's stored calculated-field bodies into one volatile OnCalcFields region, in dependency order",
       "wikiPage": "field-repository-calc-gen",
       "usage": "repo gen-calc --dfm <file.dfm> [--unit <file.pas>] [--dataset <Name>] [--apply | --select <file>] [--dry-run] [--json] (--repo <file> | --project <project file>)",
-      "summary": "(writes the stored calc bodies of a dataset into ONE volatile DLFR OnCalcFields region at the end of the handler, in dependency order, macros expanded; a calc cycle is refused; a hashed region is converted; --select takes a file with a # plan <id> line and region ids; no --apply = dry run; exit 1 a region refused or not written, 2 usage) A dataset with no table writes / generates from its dataset home (@<Form>.<Dataset>, schema 9, 1.67).",
+      "summary": "(writes the stored calc bodies of a dataset into ONE volatile DLFR OnCalcFields region, before the hand code that reads its fields and behind the hand code that sets its inputs, in dependency order, macros expanded; a calc cycle is refused; a hashed region is converted; --select takes a file with a # plan <id> line and region ids; no --apply = dry run; exit 1 a region refused or not written, 2 usage) A dataset with no table writes / generates from its dataset home (@<Form>.<Dataset>, schema 9, 1.67).",
       "params": [
         {
           "name": "--dfm",
@@ -11724,15 +11724,21 @@
       "title": "Field repository: the events of one form in every form and server module",
       "about": "repo sync-events: takes the field event code of one form into the field repository and writes it to other forms and server data modules, as one plan",
       "wikiPage": "repo-sync-events",
-      "usage": "repo sync-events --from <form.dfm> [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
+      "usage": "repo sync-events --from <form.dfm> [--dataset <name>] [--to <form.dfm>[;...]] [--to-server <dm.dfm>[;...]] [--targets <file>] [--server-project <X.dproj>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
       "summary": "(2.9; the field events of one form into the repository and into other forms and server data modules, as one plan, text and binary DFM; a client target gets the events of side client and both, a server target those of side server and both (repo event-side); new handlers, a missing OnCalcFields and generated regions whose code changed; a handler written by hand, an edited region and an event assigned in code are BLOCKED and stay; --targets has lines client <file>, server <file>, server-project <file>; with --server-project the assignments in the server code that skip a client-only OnValidate / OnChange are listed from the index of that project; dry run unless --apply or --select; backups; exit 1 failure or a plan that changed, 2 usage)",
       "params": [
         {
           "name": "--from",
           "arg": "<form.dfm>",
-          "help": "the form whose field events are taken; it is only read.",
+          "help": "the form whose field events are taken; it is only read, unless --dataset is given and it is a target too.",
           "kind": "path-file",
           "required": true
+        },
+        {
+          "name": "--dataset",
+          "arg": "<name>",
+          "help": "take the events of this dataset only; the source form can then be a target, and its other datasets get them.",
+          "kind": "value"
         },
         {
           "name": "--to",

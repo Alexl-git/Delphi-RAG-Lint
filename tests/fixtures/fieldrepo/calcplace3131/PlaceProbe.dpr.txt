@@ -1,0 +1,29 @@
+program PlaceProbe;
+
+{ Runs the generated handlers; DLT.V3131fields.Place fills in the units and compares the output. }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, Data.DB, FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.DApt, FireDAC.ConsoleUI.Wait, FireDAC.Comp.Client,
+  { UNITS };
+
+procedure Show(const pName: string; pTable, pOther: TFDMemTable);
+begin
+  pTable.CreateDataSet;
+  pTable.AppendRecord([3, 10]);
+  pOther.CreateDataSet;
+  pOther.AppendRecord([3, 10]);
+  Writeln(pName, ' net=', pTable.FieldByName('NET').AsString, ' tax=', pTable.FieldByName('TAX').AsString, ' amount=',
+    pTable.FieldByName('AMOUNT').AsString, ' margin=', pTable.FieldByName('MARGIN').AsString, ' other=', pOther.FieldByName('AMOUNT').AsString);
+end;
+
+begin
+  FormatSettings.DecimalSeparator := '.';
+  try
+    { CALLS }
+  except
+    on E: Exception do
+      Writeln('EXCEPTION ', E.ClassName, ': ', E.Message);
+  end;
+end.

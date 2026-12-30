@@ -167,6 +167,7 @@ uses
   DRagLint.FieldRepo.GridWrite.Untangle in '..\..\src\sql\DRagLint.FieldRepo.GridWrite.Untangle.pas',
   DRagLint.FieldRepo.GridWriteProps in '..\..\src\sql\DRagLint.FieldRepo.GridWriteProps.pas',
   DRagLint.FieldRepo.Handlers in '..\..\src\sql\DRagLint.FieldRepo.Handlers.pas',
+  DRagLint.FieldRepo.CalcPlace in '..\..\src\sql\DRagLint.FieldRepo.CalcPlace.pas',
   DRagLint.FieldRepo.HandlersRegions in '..\..\src\sql\DRagLint.FieldRepo.HandlersRegions.pas',
   DRagLint.FieldRepo.Locate in '..\..\src\sql\DRagLint.FieldRepo.Locate.pas',
   DRagLint.FieldRepo.RelationGraph in '..\..\src\sql\DRagLint.FieldRepo.RelationGraph.pas',

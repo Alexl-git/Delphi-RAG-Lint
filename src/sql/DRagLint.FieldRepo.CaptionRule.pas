@@ -1,7 +1,7 @@
 unit DRagLint.FieldRepo.CaptionRule;
 
 { drag-lint 1.62 OC5 (lane ORM3-FILL): the OQ3 caption rule as a pure function. The repository caption wins,
-  EXCEPT when it is a default caption (empty, or the field name compared trimmed and case-insensitive) and another
+  EXCEPT when it is a default caption (empty, or the field name compared trimmed, with case) and another
   source states a better one. Used by Describe (FR3-CLI), import-fb and the read-dfm planner. No I/O. }
 
 interface
@@ -35,9 +35,9 @@ type
 /// <summary>True when pCaption tells a user nothing beyond the field name: empty, or equal to pFieldName.</summary>
 /// <param name="pFieldName">The field (column) name.</param>
 /// <param name="pCaption">The caption to test.</param>
-/// <returns>True when Trim(pCaption) is empty or equals Trim(pFieldName) ignoring case.</returns>
+/// <returns>True when Trim(pCaption) is empty or equals Trim(pFieldName), case included.</returns>
 /// <remarks>
-/// OQ3: compared TRIMMED and CASE-INSENSITIVE. Spaces and underscores are NOT folded: 'ORDER NO' for
+/// OQ3: compared TRIMMED and, since 2.13.1, WITH CASE: a form that says Net for the field NET says something. Spaces and underscores are NOT folded: 'ORDER NO' for
 /// ORDER_NO is a real caption (ORM3-FILL.0 counted 50 such labels as real).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.CaptionRule.BestCaption (DRagLint.FieldRepo.CaptionRule.pas), DRagLint.FieldRepo.CaptionRule.ChooseCaption (DRagLint.FieldRepo.CaptionRule.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanCaption (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadField (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.ReconcileRun.BuildReconcileReport (DRagLint.FieldRepo.ReconcileRun.pas)</para>
@@ -115,7 +115,7 @@ uses
 
 function IsDefaultCaption(const pFieldName, pCaption: string): Boolean;
 begin
-  Result := (Trim(pCaption) = '') or SameText(Trim(pCaption), Trim(pFieldName));
+  Result := (Trim(pCaption) = '') or SameStr(Trim(pCaption), Trim(pFieldName));
 end;
 
 function NormaliseCaption(const pCaption: string): string;

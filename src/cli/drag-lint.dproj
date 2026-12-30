@@ -1163,6 +1163,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmWrite.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmWritePlan.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Handlers.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.CalcPlace.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.HandlersRegions.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.FbTypes.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.CsvMemTable.pas"/>

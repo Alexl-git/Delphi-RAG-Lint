@@ -8,7 +8,7 @@
   "summary": "Writes a dataset's stored calculated-field bodies into one volatile OnCalcFields region, in dependency order",
   "intro": "Read this when the OnCalcFields code of a form should come from the field repository. The plan is shown first (a dry run); a calc cycle or a shared or missing handler is refused, and a region you edited by hand is replaced only after a backup is kept.",
   "help": {
-    "what": "`drag-lint repo gen-calc --dfm <form.dfm> --repo <file>` writes the stored calculated-field bodies of a dataset into one volatile OnCalcFields region of the form's unit, in dependency order. Without --apply it is a dry run that shows the plan; `drag-lint repo check` is the read-only check that finds calc cycles and missing handlers first.",
+    "what": "`drag-lint repo gen-calc --dfm <form.dfm> --repo <file>` writes the stored calculated-field bodies of a dataset into one volatile OnCalcFields region of the form's unit, in dependency order and before the hand-written code that reads its fields; when no place is right, or the calculations form a loop, it refuses and says why. Without --apply it is a dry run that shows the plan; `drag-lint repo check` is the read-only check that finds calc cycles and missing handlers first.",
     "when": "Use it when the OnCalcFields code of a form should come from the field repository rather than be typed by hand. A calc cycle or a shared or missing handler is refused, and a region you edited by hand is replaced only after a backup is kept.",
     "example": "```text\ndrag-lint repo gen-calc --dfm src\\uOrders.dfm --unit src\\uOrders.pas --dataset qryOrders --repo orders.dlrepo\n```\n\nprints the calc fields in the order they will be assigned. Re-run with --apply to write the region.",
     "flags": "--dfm names the form; --unit the .pas (default: beside the dfm); --dataset `<Name>` limits to one dataset; --repo or --project picks the repository; --apply writes (default is a dry run), --select `<file>` writes only the checked rows; --dry-run, --json print the plan. Check: --repo, --project, --dfm, --json."
@@ -62,7 +62,7 @@
         }
       ],
       "helpOrder": 122,
-      "help": ["  drag-lint repo gen-calc       --dfm <file.dfm> [--unit <file.pas>] [--dataset <Name>] [--apply | --select <file>] [--dry-run] [--json] (--repo <file> | --project <project file>)   (writes the stored calc bodies of a dataset into ONE volatile DLFR OnCalcFields region at the end of the handler, in dependency order, macros expanded; a calc cycle is refused; a hashed region is converted; --select takes a file with a # plan <id> line and region ids; no --apply = dry run; exit 1 a region refused or not written, 2 usage) A dataset with no table writes / generates from its dataset home (@<Form>.<Dataset>, schema 9, 1.67)."]
+      "help": ["  drag-lint repo gen-calc       --dfm <file.dfm> [--unit <file.pas>] [--dataset <Name>] [--apply | --select <file>] [--dry-run] [--json] (--repo <file> | --project <project file>)   (writes the stored calc bodies of a dataset into ONE volatile DLFR OnCalcFields region, before the hand code that reads its fields and behind the hand code that sets its inputs, in dependency order, macros expanded; a calc cycle is refused; a hashed region is converted; --select takes a file with a # plan <id> line and region ids; no --apply = dry run; exit 1 a region refused or not written, 2 usage) A dataset with no table writes / generates from its dataset home (@<Form>.<Dataset>, schema 9, 1.67)."]
     },
     {
       "type": "cli",
@@ -169,9 +169,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-26",
+    "date": "2026-12-30",
     "by": "ENGINE",
-    "build": "2.8.0",
-    "surfaceHash": "24b68ca098c14d567a6d782ceb1818fc7694f901ffd08537df199609902e9389"
+    "build": "2.13.1",
+    "surfaceHash": "0bb2108bf2a7a67fe063a5aacee335ce6598c00768ce5ebe25e51128535fc4da"
   }
 }

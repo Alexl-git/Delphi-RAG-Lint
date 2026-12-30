@@ -378,7 +378,7 @@ const
     (ClassName: 'TLongWordField'; Accessor: 'AsLongWord'; VarType: 'Cardinal'),
     (ClassName: 'TLargeintField'; Accessor: 'AsLargeInt'; VarType: 'Int64'),
     (ClassName: 'TFloatField'; Accessor: 'AsFloat'; VarType: 'double'),
-    (ClassName: 'TCurrencyField'; Accessor: 'AsFloat'; VarType: 'double'),
+    (ClassName: 'TCurrencyField'; Accessor: 'AsFloat'; VarType: 'Currency'),
     (ClassName: 'TSingleField'; Accessor: 'AsSingle'; VarType: 'double'),
     (ClassName: 'TExtendedField'; Accessor: 'AsExtended'; VarType: 'Extended'),
     (ClassName: 'TBCDField'; Accessor: 'AsCurrency'; VarType: 'Currency'),

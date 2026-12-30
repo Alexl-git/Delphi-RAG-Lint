@@ -148,6 +148,7 @@ uses
   DRagLint.FieldRepo.GridViewEvents in '..\..\..\src\sql\DRagLint.FieldRepo.GridViewEvents.pas',
   DRagLint.FieldRepo.GridWriteProps in '..\..\..\src\sql\DRagLint.FieldRepo.GridWriteProps.pas',
   DRagLint.FieldRepo.Handlers in '..\..\..\src\sql\DRagLint.FieldRepo.Handlers.pas',
+  DRagLint.FieldRepo.CalcPlace in '..\..\..\src\sql\DRagLint.FieldRepo.CalcPlace.pas',
   DRagLint.FieldRepo.HandlersRegions in '..\..\..\src\sql\DRagLint.FieldRepo.HandlersRegions.pas',
   DRagLint.FieldRepo.Locate in '..\..\..\src\sql\DRagLint.FieldRepo.Locate.pas',
   DRagLint.FieldRepo.RelationGraph in '..\..\..\src\sql\DRagLint.FieldRepo.RelationGraph.pas',
@@ -395,7 +396,7 @@ begin
   VAgain := FormWith(VAgain, QTY_EDITOR, '        PropertiesClassName = ''TcxTextEditProperties''' + NL
     + '        Properties.MaxLength = 5' + NL + '        Width = 64' + NL);
   VPlan := Plan(VAgain, 'tvOrders', [Stored('QTY', 'Qty', 0, 'TcxSpinEditProperties', 'Properties.ValueType = vtFloat'),
-    Row('NOTE', 'Note', 0)], ['tvOrdersQTY']);
+    Row('STATUS_ID', 'Status', 0)], ['tvOrdersQTY']);
   VModel := TGridPropDiffModel.Create('engine banner' + NL + RenderGridWriteJson(VPlan));
   try
     VClass := -1;
@@ -420,6 +421,14 @@ begin
       VModel.SelectFileText = '# plan ' + VPlan.PlanId + NL + '1' + NL + IntToStr(VClass) + NL + IntToStr(VLine) + NL, VModel.SelectFileText);
     Check('M5 a column page holds its property rows, the "New columns" page the inserts',
       (Length(VModel.IdsOfColumn('tvOrdersQTY')) = 3) and (Length(VModel.IdsOfColumn('')) = 1));
+  finally
+    VModel.Free;
+  end;
+  VModel := TGridPropDiffModel.Create(RenderGridWriteJson(Plan(VForm, 'tvOrders', [Row('NOTE', 'Note', 0)], nil)));
+  try
+    Check('M5b a column of a field the dataset does not have is a choice, not ticked (2.13.1)', not VModel.Ticked(1));
+    VModel.SetTicked(1, True);
+    Check('M5c and can be ticked', VModel.Ticked(1));
   finally
     VModel.Free;
   end;
@@ -459,7 +468,7 @@ var
 begin
   VForm := LoadForm('gridwrite', 'uGridWrite');
   VPlan := Plan(FormWith(VForm, QTY_EDITOR, QTY_LINES), 'tvOrders', [Stored('QTY', 'Qty', 80, 'TcxSpinEditProperties',
-    'Properties.ValueType = vtInteger'), Row('NOTE', 'Note', 0)], ['tvOrdersQTY']);
+    'Properties.ValueType = vtInteger'), Row('STATUS_ID', 'Status', 0)], ['tvOrdersQTY']);
   VModel := TGridPropDiffModel.Create(RenderGridWriteJson(VPlan));
   try
     VDialog := TGridPropDiffForm.CreateFor(nil, VModel);

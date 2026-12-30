@@ -267,12 +267,12 @@ type
     /// <summary>The changes in id order (ids 1..n), one per new column: op insert; cxGrid: Target `FILE.dfm COLUMN`,
     /// NewValue `TcxGridDBColumn FIELD` (an unbound entry: `TcxGridDBColumn (graphic ENTRY)`); TDBGrid: Target
     /// `FILE.dfm GRID`, Prop `Columns[i]`, NewValue the field. Blocked = why it can never be applied. Every change
-    /// that is not blocked is checked. 1.69, an unbound entry the view shows already: op update, Target `FILE.dfm COLUMN`,
+    /// that is not blocked is checked, except a column of a field the dataset does not have (2.13.1). 1.69, an unbound entry the view shows already: op update, Target `FILE.dfm COLUMN`,
     /// Prop the event, OldValue = NewValue = its handler: the volatile region in the unit is rewritten (Updates).</summary>
     Changes: TArray<TFrChange>;
     /// <summary>One entry per change, same index: what the user should know ('' = nothing).</summary>
     Notes: TArray<string>;
-    /// <summary>The columns the view has after the default apply: its columns as the DFM has them (New = False), then
+    /// <summary>The columns the view can have after an apply: its columns as the DFM has them (New = False), then
     /// the column of every change that is not blocked (New = True), COLUMN_INDEX = position.</summary>
     Columns: TArray<TFrGridColumnInfo>;
     /// <summary>Same index as Columns: True for a column the plan adds.</summary>
@@ -792,7 +792,9 @@ type
     function StandingColumn(const pRow: TGridWriteRow): Integer;
     procedure PlanEntryUpdates(pColumn: Integer; const pRow: TGridWriteRow);
     function EditorUsed(const pClass: string): Boolean;
+    function LacksField(const pRow: TGridWriteRow): Boolean;
     function FieldNote(const pRow: TGridWriteRow): string;
+    procedure UncheckLacking(pChangeId: Integer; const pRow: TGridWriteRow);
     function AddChange(const pTarget, pProp, pNew, pBlocked, pNote: string): Integer;
     procedure AddColumnInfo(const pName: string; const pRow: TGridWriteRow; const pEvents: TArray<TFrColumnEvent>;
       const pEditorClass, pEditor: string);
@@ -1425,18 +1427,27 @@ begin
   Result := False;
 end;
 
-function TGridWritePlanner.FieldNote(const pRow: TGridWriteRow): string;
+{ The dataset has persistent fields and this is none of them: at run time it has no other. }
+function TGridWritePlanner.LacksField(const pRow: TGridWriteRow): Boolean;
 var
   VField: TFrhField;
 begin
-  Result := '';
-  if pRow.IsUnbound or (FFields = nil) then
-    Exit;
+  Result := not pRow.IsUnbound and (FFields <> nil);
   for VField in FFields do
-    if SameText(VField.Column, pRow.FieldName) then
-      Exit;
-  Result := FDatasetName + ' has no persistent field ' + pRow.FieldName
-    + ': the column shows nothing until it has (Write Field Info into Dataset)';
+    Result := Result and not SameText(VField.Column, pRow.FieldName);
+end;
+
+function TGridWritePlanner.FieldNote(const pRow: TGridWriteRow): string;
+begin
+  Result := if LacksField(pRow) then FDatasetName + ' has no persistent field ' + pRow.FieldName
+    + ': the column shows nothing until it has (Write Field Info into Dataset)' else '';
+end;
+
+{ A column of a field the dataset does not have is a choice, never the default (2.13.1). }
+procedure TGridWritePlanner.UncheckLacking(pChangeId: Integer; const pRow: TGridWriteRow);
+begin
+  if LacksField(pRow) then
+    FPlan.Changes[pChangeId - 1].Checked := False;
 end;
 
 function TGridWritePlanner.AddChange(const pTarget, pProp, pNew, pBlocked, pNote: string): Integer;
@@ -1645,6 +1656,7 @@ begin
   VBlocked := Joined(VBlocked, VWhy);
   VStep.Lines := VStep.Lines + ['end'];
   VStep.ChangeId := AddChange(VStep.Name, '', VNew, VBlocked, VNote);
+  UncheckLacking(VStep.ChangeId, pRow);
   if VBlocked <> '' then
     Exit;
   FPlan.Steps := FPlan.Steps + [VStep];
@@ -1661,6 +1673,7 @@ begin
   VStep := Default(TGridWriteStep);
   VStep.ChangeId := AddChange(FPlan.Request.View, VProp, pRow.FieldName + KIND_SUFFIX[pRow.Kind], VBlocked,
     if pRow.Kind = frkAggregate then Joined(FieldNote(pRow), NOTE_AGGREGATE) else FieldNote(pRow));
+  UncheckLacking(VStep.ChangeId, pRow);
   if VBlocked <> '' then
     Exit;
   VStep.Lines := ['item', STEP + PROP_FIELD + ' =' + DfmStringLiteral(pRow.FieldName)];
@@ -2303,7 +2316,7 @@ var
 begin
   Result := nil;
   for VChange in pPlan.Changes do
-    if (VChange.Blocked = '') and not IsPropId(pPlan, VChange.Id) then
+    if VChange.Checked and (VChange.Blocked = '') and not IsPropId(pPlan, VChange.Id) then
       Result := Result + [VChange.Id];
 end;
 

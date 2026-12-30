@@ -18,6 +18,7 @@ type
     FWork: string;
     FFound: string;
     function LintAll(const pLibrary: string; const pMore: TArray<string>): string;
+    procedure MakeLibrary(const pFolder, pDb: string);
   public
     /// <summary>Indexes the library and the project once and runs the rule.</summary>
     [SetupFixture]
@@ -42,8 +43,24 @@ type
     [TestCase('Written', 'HitLowered (TPanel) has the 3D border of old Windows: BevelOuter = bvLowered. BevelOuter = bvNone removes it.', '|')]
     [TestCase('Kind', 'HitMemo (TMemo) has the 3D border of old Windows: BevelKind = bkTile. BevelKind = bkNone removes it.', '|')]
     [TestCase('Raize', 'HitRaizeDefault (TRzPanel) has the 3D border of old Windows: the form does not set BorderOuter, and fsRaised is the default of the class. BorderOuter = fsNone removes it.', '|')]
+    [TestCase('Named', 'HitNamed (TNamedPanel) has the 3D border of old Windows: the form does not set BevelOuter, and bvRaised is the default of the class. BevelOuter = bvNone removes it.', '|')]
     [TestCase('Line', 'HitOwnLine (TOwnBevel) draws a 3D line of old Windows.', '|')]
     procedure Messages(const pText: string);
+    /// <summary>Constants of the name of a panel's default in a unit that no form and no panel uses change nothing: the same findings, and no
+    /// message names the stranger.</summary>
+    /// <param name="pFolder">The folder of oldbevels\foreign: alias has `fsNone = TGridStretch.fsNone`, number has `fsNone = 20`.</param>
+    /// <param name="pStranger">What a wrong message would show.</param>
+    /// <param name="pControl">The control that shows the fault.</param>
+    /// <param name="pReported">Is the control reported?</param>
+    [Test]
+    [TestCase('Alias, Raize without a border', 'alias,TGridStretch,QuietRaize,False')]
+    [TestCase('Alias, Raize with its raised default', 'alias,TGridStretch,HitRaizeDefault,True')]
+    [TestCase('Alias, TPanel with its raised default', 'alias,TGridStretch,HitDefault,True')]
+    [TestCase('Alias, TPanel without a border', 'alias,TGridStretch,QuietFlat,False')]
+    [TestCase('Number, Raize without a border', 'number, 20 is,QuietRaize,False')]
+    [TestCase('Number, Raize with its raised default', 'number, 23 is,HitRaizeDefault,True')]
+    [TestCase('Number, TPanel with its raised default', 'number, 12 is,HitDefault,True')]
+    procedure ForeignConstant(const pFolder, pStranger, pControl: string; pReported: Boolean);
     /// <summary>Without the index of the library the classes are not known: no finding.</summary>
     [Test]
     procedure WithoutLibrary;
@@ -143,13 +160,23 @@ begin
   Result:= TDLEngine.Run(Arguments + pMore, FWork).StdOut;
 end;
 
+{ The library with the units of a folder of oldbevels\foreign; '' = without. }
+procedure TDLTV313OldBevelTest.MakeLibrary(const pFolder, pDb: string);
+begin
+  var Lib:= ChangeFileExt(pDb, '');
+  TDirectory.Copy(TPath.Combine(FWork, 'src\lib'), Lib);
+  if pFolder <> '' then
+    TDirectory.Copy(TPath.Combine(FWork, 'src\foreign\' + pFolder), TPath.Combine(Lib, pFolder));
+  Assert.AreEqual(0, TDLEngine.Run(['index', Lib, '--db', pDb], FWork).ExitCode, 'library indexed');
+end;
+
 procedure TDLTV313OldBevelTest.SetupFixture;
 begin
   FWork:= TDLWorkDir.New(AREA);
   TDirectory.Copy(TDLPaths.Repo('tests\lint-project\oldbevels'), TPath.Combine(FWork, 'src'));
   TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{}', TEncoding.ASCII);
   var LibraryDb:= TPath.Combine(FWork, 'lib.sqlite');
-  TDLEngine.Run(['index', TPath.Combine(FWork, 'src\lib'), '--db', LibraryDb], FWork);
+  MakeLibrary('', LibraryDb);
   TDLEngine.Run(['index', TPath.Combine(FWork, 'src\app'), '--db', TPath.Combine(FWork, 'app.sqlite'), '--library-db', LibraryDb], FWork);
   FFound:= LintAll(LibraryDb, ['--enable', RULE_BEVEL]);
 end;
@@ -172,7 +199,7 @@ end;
 
 procedure TDLTV313OldBevelTest.MainForm;
 begin
-  Assert.AreEqual('HitBar HitDefault HitFlatRaised HitFramed HitInner HitKindOfPanel HitLine HitLowered HitMemo HitOwnLine HitPlain HitRaize HitRaizeDefault',
+  Assert.AreEqual('HitBar HitDefault HitFlatRaised HitFramed HitInner HitKindOfPanel HitLine HitLoud HitLowered HitMemo HitNamed HitOwnLine HitPlain HitRaize HitRaizeDefault',
     BevelsIn(FFound, 'uMain.dfm'));
 end;
 
@@ -189,6 +216,19 @@ end;
 procedure TDLTV313OldBevelTest.Messages(const pText: string);
 begin
   Assert.Contains(FFound, pText);
+end;
+
+procedure TDLTV313OldBevelTest.ForeignConstant(const pFolder, pStranger, pControl: string; pReported: Boolean);
+begin
+  var LibraryDb:= TPath.Combine(FWork, 'foreign-' + pFolder + '.sqlite');
+  if not FileExists(LibraryDb) then
+    MakeLibrary(pFolder, LibraryDb);
+  Assert.Contains(TDLEngine.Run(['query', '--name', 'fsNone', '--db', LibraryDb], FWork).StdOut, if pFolder = 'alias' then 'uGridForm' else 'uOldHeader',
+    'control: the library has the stranger');
+  var Found:= LintAll(LibraryDb, ['--enable', RULE_BEVEL]);
+  Assert.AreEqual(pReported, MatchText(pControl, BevelsIn(Found, 'uMain.dfm').Split([' '])), pControl + ' is reported');
+  Assert.DoesNotContain(Found, pStranger);
+  Assert.AreEqual(BevelsIn(FFound, 'uMain.dfm'), BevelsIn(Found, 'uMain.dfm'), 'the same findings as without the stranger');
 end;
 
 procedure TDLTV313OldBevelTest.WithoutLibrary;
