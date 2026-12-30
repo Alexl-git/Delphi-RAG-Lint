@@ -1136,7 +1136,7 @@
     "version": "2.11.0"
   },
   "features/reconcile-project-members-dpr-dproj.md": {
-    "hash": "37f271a89b0bd714df715f189c85b72167c848318efc861b77af561277d6cece",
+    "hash": "d4ef48f79aeb0668b98b13321d12dfe317d723ce03bf7d10bcf5f982229f35fe",
     "version": "2.13.0"
   },
   "features/recover-buffer-compile-files.md": {
@@ -1388,7 +1388,7 @@
     "version": "2.9.0"
   },
   "features/source-code-page.md": {
-    "hash": "4e125d2cb9ecf7375b35d897a8e56acff360fb33a12007d9ca46726c94695d73",
+    "hash": "c24894a49cbd73e02ec8037c776703676e6247eea647bfafb3f8ad725365645f",
     "version": "2.13.0"
   },
   "features/speculative-generality.md": {
@@ -1516,7 +1516,7 @@
     "version": "2.11.0"
   },
   "features/unused-files.md": {
-    "hash": "dc6fc841a7aeeefd68277c650cd016d12f8978c8fe26f976a41578da887a60ae",
+    "hash": "a89950f2708d3c4ccafc1500e19c873ea8f6619603cef5f32900792402d643c0",
     "version": "2.13.0"
   },
   "features/unwith.md": {
@@ -2016,7 +2016,7 @@
     "version": "2.11.0"
   },
   "features/v312-font-sizes.md": {
-    "hash": "fd3820eb8ae9a190428d88573f72eb19a15ed303274c90fc62efb4fd88ead405",
+    "hash": "f07670a573829d181c8686cb2babedb36792de2224f17ac07d9cb156f69898b9",
     "version": "2.13.0"
   },
   "features/v313-component-names.md": {
