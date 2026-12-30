@@ -76,14 +76,26 @@ type
     procedure EditHeight(const pLines: string; pHeight: Integer);
     /// <summary>An edit of another library keeps the reason.</summary>
     [Test] procedure OtherEditsStayUnknown;
+    /// <summary>lint-all on a form with a value list and its descendant, which only moves the list: one finding, in the file where the title is written.
+    /// Control: a descendant that writes the titles itself has its own finding.</summary>
+    /// <param name="pHeir">Lines of the list in the descendant.</param>
+    /// <param name="pInHeir">Findings in the descendant.</param>
+    [Test]
+    [TestCase('MovedOnly', 'Left = 20|0', '|')]
+    [TestCase('NarrowerOnly', 'Width = 200|0', '|')]
+    [TestCase('OwnTitles', 'TitleCaptions.Strings = (;  ''Another hallway number'';  ''B'')|1', '|')]
+    procedure AnAncestorIsJudgedOnce(const pHeir: string; pInHeir: Integer);
   end;
 
 implementation
 
 uses
   System.IOUtils,
+  System.JSON,
   System.SysUtils,
   System.Types,
+  DLT.Paths,
+  DLT.Process,
   DLT.V300FormV1.Classes,
   DLT.WorkDir,
   DRagLint.Visual.FieldText,
@@ -206,6 +218,40 @@ begin
       Assert.IsFalse(pField.Bounds.Known);
       Assert.Contains(pField.Bounds.Why, 'Height');
     end);
+end;
+
+procedure TDLV314treerepGridsTest.AnAncestorIsJudgedOnce(const pHeir: string; pInHeir: Integer);
+const
+  UNIT_TEXT = 'unit %0:s;' + EOL + 'interface' + EOL + 'uses Vcl.Controls, Vcl.Forms, Vcl.ValEdit%3:s;' + EOL + 'type' + EOL + '  %1:s = class(%2:s)' + EOL + '%4:s  end;' + EOL + 'implementation' + EOL + '{$R *.dfm}' + EOL + 'end.' + EOL;
+  VALEDIT = 'unit Vcl.ValEdit;' + EOL + 'interface' + EOL + 'uses Vcl.Controls;' + EOL + 'type' + EOL + '  TValueListEditor = class(TCustomControl)' + EOL + '  end;' + EOL + 'implementation' + EOL + 'end.' + EOL;
+begin
+  var Folder: string:= TPath.Combine(FWork, TPath.GetGUIDFileName);
+  var Source: string:= TPath.Combine(Folder, 'app');
+  TDirectory.CreateDirectory(Source);
+  TDirectory.Copy(TDLPaths.Repo('tests\lint-project\visualcut\lib'), TPath.Combine(Folder, 'lib'));
+  TFile.WriteAllText(TPath.Combine(Folder, 'lib\Vcl.ValEdit.pas'), VALEDIT);
+  TFile.WriteAllText(TPath.Combine(Source, 'uBase.pas'), Format(UNIT_TEXT, ['uBase', 'TBaseForm', 'TForm', '', '    List: TValueListEditor;' + EOL]));
+  TFile.WriteAllText(TPath.Combine(Source, 'uHeir.pas'), Format(UNIT_TEXT, ['uHeir', 'THeirForm', 'TBaseForm', ', uBase', '']));
+  TFile.WriteAllText(TPath.Combine(Source, 'uBase.dfm'), 'object BaseForm: TBaseForm' + EOL + '  Left = 0' + EOL + '  Top = 0' + EOL + '  ClientHeight = 400' + EOL + '  ClientWidth = 600' + EOL + '  Font.Height = -11' + EOL +
+    '  Font.Name = ''Tahoma''' + EOL + '  Font.Style = []' + EOL + '  PixelsPerInch = 96' + EOL + '  TextHeight = 13' + EOL + '  object List: TValueListEditor' + EOL + '    Left = 8' + EOL + '    Top = 8' + EOL +
+    '    Width = 300' + EOL + '    Height = 100' + EOL + '    TitleCaptions.Strings = (' + EOL + '      ''' + WORDS + '''' + EOL + '      ''B'')' + EOL + '    ColWidths = (' + EOL + '      40' + EOL + '      200)' + EOL + '  end' + EOL + 'end' + EOL);
+  TFile.WriteAllText(TPath.Combine(Source, 'uHeir.dfm'), 'inherited HeirForm: THeirForm' + EOL + '  PixelsPerInch = 96' + EOL + '  TextHeight = 13' + EOL + '  inherited List: TValueListEditor' + EOL + '    ' + pHeir.Replace(';', EOL + '    ') + EOL + '  end' + EOL + 'end' + EOL);
+  for var Part: string in ['lib', 'app'] do
+    TDLProcess.Run(TDLPaths.EngineExe, ['index', TPath.Combine(Folder, Part), '--db', TPath.Combine(Folder, Part + '.sqlite')], Folder);
+  var Text: string:= TDLProcess.Run(TDLPaths.EngineExe, ['lint-all', '--quiet', '--json', '--db', TPath.Combine(Folder, 'app.sqlite'), '--library-db', TPath.Combine(Folder, 'lib.sqlite'), '--rule', 'dfm-caption-cut'], Folder).StdOut;
+  var InBase: Integer:= 0;
+  var InHeir: Integer:= 0;
+  var Doc: TJSONValue:= TJSONObject.ParseJSONValue(Text);
+  try
+    Assert.IsTrue(Doc is TJSONArray, Text);
+    for var Item: TJSONValue in TJSONArray(Doc) do
+      if Item.ToJSON.Contains('uHeir.dfm') then Inc(InHeir)
+      else if Item.ToJSON.Contains('uBase.dfm') then Inc(InBase);
+  finally
+    Doc.Free;
+  end;
+  Assert.AreEqual<Integer>(1, InBase, 'control: the ancestor has its finding. ' + Text);
+  Assert.AreEqual<Integer>(pInHeir, InHeir, Text);
 end;
 
 initialization

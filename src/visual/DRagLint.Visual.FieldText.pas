@@ -64,7 +64,7 @@ type
     class function OfPicture(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer; const pListPicture: string = ''): TVisualTextLoss; static;
     /// <summary>Has this object titles, although its form file has no property Columns?</summary>
     /// <param name="pObj">Any object.</param>
-    /// <returns>True for a TValueListEditor and for the grids that were not measured.</returns>
+    /// <returns>True for the grids that were not measured.</returns>
     class function HasTitles(const pObj: TVisualObject): Boolean; static;
     /// <summary>The titles of a grid, of a list view or of a header that are wider than their columns.</summary>
     /// <param name="pMeter">Measures texts.</param>
@@ -490,7 +490,7 @@ begin
   if not pObj.Find('TitleCaptions.Strings', Prop) then Exit; { Key and Value }
   var Loss: TVisualTextLoss:= Default(TVisualTextLoss);
   var Font: TVisualFontAnswer;
-  if not FontOf(pObj, pPixelsPerInch, Loss, Font) then Exit([Loss]);
+  if not FontOf(pObj, pPixelsPerInch, Loss, Font) then Exit(TArray<TVisualTextLoss>.Create(Loss));
   var Texts: TArray<string>:= Prop.Text.Split([sLineBreak]);
   var Widths: TArray<string>:= pObj.Text('ColWidths').Split([' ']);
   { the second title needs the width of the grid without its scroll bar, which the number of rows decides }
@@ -512,7 +512,7 @@ end;
 
 class function TVisualFieldText.HasTitles(const pObj: TVisualObject): Boolean;
 begin
-  Result:= SameText(pObj.ClsName, VALUE_LIST) or MatchText(pObj.ClsName, NOT_MEASURED);
+  Result:= MatchText(pObj.ClsName, NOT_MEASURED);
 end;
 
 class function TVisualFieldText.OfTitles(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TArray<TVisualTextLoss>;

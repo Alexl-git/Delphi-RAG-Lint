@@ -452,7 +452,7 @@ begin
     AddLoss(RULE_CAPTION_CUT, pForm, pObj, Format('%s (%s, fixed size,', [Name, pObj.ClsName]), TVisualFieldText.OfPicture(FRun.Meter, pObj, Pixels.Value, Limit, ListPicture(pForm, pObj)), pLook, Why);
   var Columns: TVisualProp;
 
-  if TVisualFieldText.HasTitles(pObj) or (pObj.Find('Columns', Columns) or pObj.Find('Sections', Columns)) and SameText(Columns.Path, pForm.Path) then
+  if TVisualFieldText.HasTitles(pObj) or (pObj.Find('Columns', Columns) or pObj.Find('Sections', Columns) or pObj.Find('TitleCaptions.Strings', Columns)) and SameText(Columns.Path, pForm.Path) then
     for var Loss in TVisualFieldText.OfTitles(FRun.Meter, pObj, Pixels.Value, Limit) do
       AddLoss(RULE_CAPTION_CUT, pForm, pObj, Name, Loss, pLook, Why);
 end;

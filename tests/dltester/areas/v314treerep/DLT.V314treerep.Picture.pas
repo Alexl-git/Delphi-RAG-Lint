@@ -136,7 +136,8 @@ end;
 
 procedure TDLV314treerepPictureTest.ASiteKeepsItsPages;
 const
-  LINKS = '<a xlink:href="../units/uA.html"><text>a</text></a><a xlink:href="//evil/x"><text>b</text></a><a xlink:href="http://evil/y"><text>c</text></a>';
+  LINKS = '<a xlink:href="../units/uA.html"><text>a</text></a><a xlink:href="//evil/x"><text>b</text></a><a xlink:href="http://evil/y"><text>c</text></a>' +
+    '<a xlink:href="java&#9;script:evil()"><text>d</text></a><a xlink:href="java&#x0A;script:evil()"><text>e</text></a><a xlink:href="&#1;javascript:evil()"><text>f</text></a>';
 begin
   var Page: string:= WithoutImage(LinkedPicture(HEAD + LINKS + TAIL, '', True));
   Assert.Contains(Page, 'xlink:href="../units/uA.html"');

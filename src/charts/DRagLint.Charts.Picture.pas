@@ -42,6 +42,7 @@ const
   RE_VIEW_BOX = '^\s*(-?[\d.]+)[\s,]+(-?[\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*$';
   RE_SIZE = '^[\d.]+(pt|px)?$';
   RE_SCHEME = '^[A-Za-z][A-Za-z0-9+.-]*:';
+  RE_CONTROL = '[\x00-\x1F]';
   G_END = 1;
   G_NAME = 2;
   G_ATTRS = 3;
@@ -105,11 +106,13 @@ begin
     if Item.Key = pName then Exit(Item.Value);
 end;
 
-{ draglint: opens a source line in the IDE, # stays in the page. A link without a scheme is a page beside this one. }
+{ draglint: opens a source line in the IDE, # stays in the page. A link without a scheme is a page beside this one.
+  A browser drops tabs and line ends inside an address, so java<tab>script: is a scheme for it: an address with one is no link. }
 function LinkAllowed(const pUrl: string; pLocalPages: Boolean): Boolean;
 begin
+  if TRegEx.IsMatch(pUrl, RE_CONTROL) then Exit(False);
   if pUrl.StartsWith(DRAG_LINT_LINK) or pUrl.StartsWith('#') then Exit(True);
-  Result:= pLocalPages and (pUrl <> '') and not TRegEx.IsMatch(pUrl, RE_SCHEME) and not CharInSet(pUrl.Chars[0], ['/', '\', #0..' ']);
+  Result:= pLocalPages and (pUrl <> '') and not TRegEx.IsMatch(pUrl, RE_SCHEME) and not CharInSet(pUrl.Chars[0], ['/', '\', ' ']);
 end;
 
 function StartTag(const pName: string; const pAttrs: TArray<TPictureAttr>; pLocalPages: Boolean): string;

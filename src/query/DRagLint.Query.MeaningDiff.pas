@@ -242,6 +242,7 @@ begin
   ArgumentRange(pAfter, NewLeast, NewMost);
   Result:= (NewLeast > OldMost) or (NewMost < OldLeast);
 end;
+
 { TTarget }
 
 function TTarget.Known: Boolean;

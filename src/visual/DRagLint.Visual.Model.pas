@@ -945,8 +945,8 @@ begin
   pObj.Scrolls:= (pObj.Flag(PROP_AUTO_SCROLL) = vaYes) or (FKind = rkForm) and not ClientStored and pObj.Has(PROP_WIDTH);
 end;
 
-{ A one-line edit of DevExpress takes the height of its font and a frame, and its form file has no Height then. Measured for each look and 14 skins, in five fonts: the
-  smallest frame of all is used, so that what is too close here is too close everywhere. A look with a larger frame makes the edit up to EDIT_SPREAD pixels higher. }
+{ A one-line edit of DevExpress takes the height of its font and a frame, and its form file has no Height then. Measured with 20 classes in 8 looks and 15 skins, in five fonts: the
+  smallest frame of all is used, so that what is too close here is too close everywhere. Only the skin WXI has a larger frame, 12 pixels. }
 function TVisualCalculator.EditHeight(const pObj: TVisualObject): TVisualValue;
 const
   EDITS: array[0..30] of string = ('TcxTextEdit', 'TcxDBTextEdit', 'TcxMaskEdit', 'TcxDBMaskEdit', 'TcxComboBox', 'TcxDBComboBox', 'TcxSpinEdit', 'TcxDBSpinEdit', 'TcxDateEdit',
