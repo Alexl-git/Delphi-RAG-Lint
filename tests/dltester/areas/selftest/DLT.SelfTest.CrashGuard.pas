@@ -28,14 +28,22 @@ type
     [Test] procedure HelpTextIsNotACrash;
     /// <summary>A stub engine printing FATAL and exiting 3 fails an absence check; pAllowCrash opts out; a healthy stub passes.</summary>
     [Test] procedure StubCrashFailsTheTest;
+    /// <summary>An engine that ends with 0xC0000005 leaves its command line, both outputs and its work folder in the store, and the run names the place; exit 3 and another program leave nothing.</summary>
+    [Test] procedure AccessViolationIsKept;
+    /// <summary>The same for an engine started with TDLAsyncProcess, also when nobody asks for its result.</summary>
+    [Test] procedure AccessViolationIsKeptOfAnAsyncRun;
+    /// <summary>The store holds at most its number of cases (the oldest goes), at most its share of one process, and no work file over the size limit; what was left out is named.</summary>
+    [Test] procedure StoreIsLimited;
   end;
 
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
   DUnitX.Exceptions,
+  DLT.CrashKeep,
   DLT.Process,
   DLT.WorkDir;
 
@@ -116,6 +124,122 @@ begin
     Assert.AreEqual(0, Ok.ExitCode, 'healthy stub exit 0');
   finally
     TDirectory.Delete(Dir, True);
+  end;
+end;
+
+{ A folder of the run with a stub engine, a file in it and a store of its own. }
+function StubFolder: string;
+begin
+  Result:= TDLWorkDir.New('crashkeep');
+  TFile.Copy(TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32\cmd.exe'), TPath.Combine(Result, 'drag-lint-stub.exe'));
+  TFile.WriteAllText(TPath.Combine(Result, 'input.pas'), 'unit input;');
+  SetEnvironmentVariable('DL_CRASH_KEEP', PChar(Result + '-store'));
+end;
+
+{ Ends the use of StubFolder; pSaved = the variable as it was. }
+procedure DropStub(const pDir, pSaved: string);
+begin
+  SetEnvironmentVariable('DL_CRASH_KEEP', if pSaved = '' then nil else PChar(pSaved));
+  TDLWorkDir.Drop(pDir);
+  TDLWorkDir.Drop(pDir + '-store');
+end;
+
+function CasesIn(const pStore: string): TArray<string>;
+begin
+  Result:= if TDirectory.Exists(pStore) then TDirectory.GetDirectories(pStore) else nil;
+end;
+
+const
+  AV_EXIT = '-1073741819';
+
+procedure CheckKept(const pDir: string);
+begin
+  var Cases: TArray<string>:= CasesIn(pDir + '-store');
+  Assert.AreEqual(1, Integer(Length(Cases)), 'one case kept');
+  var Info: string:= TFile.ReadAllText(TPath.Combine(Cases[0], 'run.txt'));
+  Assert.Contains(Info, 'marker-of-this-run', 'the command line');
+  Assert.Contains(Info, '0xC0000005', 'the exit code');
+  Assert.Contains(Info, 'TDLCrashGuardCases', 'the test');
+  Assert.Contains(TFile.ReadAllText(TPath.Combine(Cases[0], 'stdout.txt')), 'marker-of-this-run', 'stdout');
+  Assert.Contains(TFile.ReadAllText(TPath.Combine(Cases[0], 'stderr.txt')), 'second-marker', 'stderr');
+  Assert.AreEqual('unit input;', TFile.ReadAllText(TPath.Combine(Cases[0], 'work\' + ExtractFileName(pDir) + '\input.pas')), 'the work folder');
+end;
+
+procedure TDLCrashGuardCases.AccessViolationIsKept;
+begin
+  var Saved: string:= GetEnvironmentVariable('DL_CRASH_KEEP');
+  var Dir: string:= StubFolder;
+  try
+    var Stub: string:= TPath.Combine(Dir, 'drag-lint-stub.exe');
+    var R: TDLProcResult:= TDLProcess.Run(Stub, ['/c', 'exit', '3'], Dir);
+    Assert.AreEqual(3, R.ExitCode, 'control: another code comes back');
+    Assert.AreEqual('', R.StdErr, 'control: nothing is said about it');
+    TFile.Copy(Stub, TPath.Combine(Dir, 'other.exe'));
+    R:= TDLProcess.Run(TPath.Combine(Dir, 'other.exe'), ['/c', 'exit', AV_EXIT], Dir);
+    Assert.AreEqual(StrToInt(AV_EXIT), R.ExitCode, 'control: another program with that code');
+    Assert.AreEqual(0, Integer(Length(CasesIn(Dir + '-store'))), 'neither is kept');
+    R:= TDLProcess.Run(Stub, ['/c', 'echo', 'marker-of-this-run', '&', 'echo', 'second-marker', '1>&2', '&', 'exit', AV_EXIT], Dir);
+    Assert.AreEqual(StrToInt(AV_EXIT), R.ExitCode, 'the exit code is not changed');
+    Assert.Contains(R.StdErr, Dir + '-store', 'the run names the place');
+    CheckKept(Dir);
+  finally
+    DropStub(Dir, Saved);
+  end;
+end;
+
+procedure TDLCrashGuardCases.AccessViolationIsKeptOfAnAsyncRun;
+begin
+  var Saved: string:= GetEnvironmentVariable('DL_CRASH_KEEP');
+  var Dir: string:= StubFolder;
+  try
+    var P: TDLAsyncProcess:= TDLAsyncProcess.Start(TPath.Combine(Dir, 'drag-lint-stub.exe'),
+      ['/c', 'echo', 'marker-of-this-run', '&', 'echo', 'second-marker', '1>&2', '&', 'exit', AV_EXIT], Dir);
+    try
+      Assert.IsTrue(P.WaitFor(60000), 'the stub ends');
+    finally
+      P.Free;
+    end;
+    CheckKept(Dir);
+  finally
+    DropStub(Dir, Saved);
+  end;
+end;
+
+procedure TDLCrashGuardCases.StoreIsLimited;
+const
+  OLD_CASE = 'av-20000101-000000-000-p0-00000000';
+begin
+  var Dir: string:= TDLWorkDir.New('crashkeep');
+  var Store: string:= Dir + '-store';
+  try
+    TFile.WriteAllText(TPath.Combine(Dir, 'small.txt'), 'small');
+    TFile.WriteAllText(TPath.Combine(Dir, 'large.txt'), StringOfChar('x', 5000));
+    TDirectory.CreateDirectory(TPath.Combine(Store, OLD_CASE));
+    TDirectory.CreateDirectory(TPath.Combine(Store, 'not-a-case'));
+    var Limits: TDLCrashLimits;
+    Limits.Cases:= 2;
+    Limits.PerRun:= 3;
+    Limits.Bytes:= 1000;
+    var One: TDLCrashCase:= Default(TDLCrashCase);
+    One.Exe:= 'drag-lint.exe';
+    One.WorkDir:= Dir;
+    var First: string:= TDLCrashKeep.SaveTo(Store, One, Limits);
+    Assert.IsTrue(TDirectory.Exists(TPath.Combine(Store, OLD_CASE)), 'two cases fit');
+    var Work: string:= TPath.Combine(TPath.Combine(First, 'work'), ExtractFileName(Dir));
+    Assert.IsTrue(TFile.Exists(TPath.Combine(Work, 'small.txt')), 'a small file is kept');
+    Assert.IsFalse(TFile.Exists(TPath.Combine(Work, 'large.txt')), 'a file over the limit is not');
+    Assert.Contains(TFile.ReadAllText(TPath.Combine(First, 'run.txt')), 'large.txt (5000 bytes)', 'and it is named');
+    Sleep(2); { the name holds milliseconds }
+    var Second: string:= TDLCrashKeep.SaveTo(Store, One, Limits);
+    Assert.IsFalse(TDirectory.Exists(TPath.Combine(Store, OLD_CASE)), 'the oldest case makes room');
+    Assert.IsTrue(TDirectory.Exists(First) and TDirectory.Exists(Second), 'the two newest stay');
+    Assert.IsTrue(TDirectory.Exists(TPath.Combine(Store, 'not-a-case')), 'another folder is never deleted');
+    Limits.PerRun:= 2;
+    Assert.AreEqual('', TDLCrashKeep.SaveTo(Store, One, Limits), 'the share of one process');
+    Assert.IsTrue(TDirectory.Exists(First), 'and nothing was pushed out for it');
+  finally
+    TDLWorkDir.Drop(Dir);
+    TDLWorkDir.Drop(Store);
   end;
 end;
 

@@ -1574,6 +1574,8 @@ uses
   DLT.V270viewer27.Viewers in 'areas\v270viewer27\DLT.V270viewer27.Viewers.pas',
   DLT.Area.V280testprojects in 'areas\v280testprojects\DLT.Area.V280testprojects.pas',
   DLT.V280testprojects.Projects in 'areas\v280testprojects\DLT.V280testprojects.Projects.pas',
+  DLT.CrashKeep in 'common\DLT.CrashKeep.pas',
+  DLT.Companions in 'common\DLT.Companions.pas',
   DLT.FbScratch in 'common\DLT.FbScratch.pas',
   DLT.Area.Ps2602a in 'areas\ps2602a\DLT.Area.Ps2602a.pas',
   DLT.Ps2602a.Common in 'areas\ps2602a\DLT.Ps2602a.Common.pas',

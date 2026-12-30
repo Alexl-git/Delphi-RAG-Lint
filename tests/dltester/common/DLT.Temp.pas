@@ -168,7 +168,12 @@ type
     /// open -- an in-process engine's DB -- is only released when the tester exits, so callers
     /// on the test path try briefly and leave the rest to the run end / the exit cleaner).</param>
     /// <returns>True when the folder is gone afterwards.</returns>
+    /// <remarks>A run root that could not go keeps its marker (it is written again), so the next tester's sweep still knows it as one.</remarks>
     class function DeleteTree(const pDir: string; pTries: Integer = DLT_DELETE_TRIES): Boolean;
+    /// <summary>Writes a line to stderr when there is one.</summary>
+    /// <param name="pText">The line.</param>
+    /// <remarks>The exit cleaner is started without a console and without handles; a plain Writeln ended it with "I/O error 105" (2.13, seven times).</remarks>
+    class procedure Say(const pText: string);
     /// <summary>Names what is still inside a folder a delete could not remove (what holds it).</summary>
     /// <param name="pDir">The folder.</param>
     /// <returns>Up to three files or folders (a folder ends in `\`), relative to pDir and
@@ -208,6 +213,8 @@ const
   LONG_PATH_PREFIX = '\\?\';  // dl:ok hardcoded-absolute-path@938a -- REVIEWED 2026-12-09 HYGFIX: the Win32 extended-length prefix, not a location
   CLEANUP_SWITCH = '--dltester-cleanup';
   CLEANUP_WAIT_MS = 600000;
+  { The exit cleaner has time: 30 s, for a file a virus scanner or a child's child lets go late. }
+  CLEANUP_TRIES = 150;
   CLEANUP_DIR_ARG = 3;
   SEC_PER_DAY = 86400;
   PROCESS_QUERY_LIMITED_INFORMATION = $1000; { not declared by Winapi.Windows }
@@ -534,9 +541,20 @@ begin
   end;
 end;
 
+procedure KeepMarker(const pMarker: string);
+begin
+  try
+    TFile.WriteAllText(pMarker, 'left over');
+  except
+    on E: Exception do TDLTemp.Say('DLT.Temp: ' + pMarker + ': ' + E.Message);  // the folder may have gone this moment; a delete never raises
+  end;
+end;
+
 class function TDLTemp.DeleteTree(const pDir: string; pTries: Integer): Boolean;
 begin
   if (pDir = '') or not TDirectory.Exists(pDir) then Exit(True);
+  var Marker: string:= TPath.Combine(pDir, DLT_RUN_MARKER);
+  var IsRunRoot: Boolean:= TFile.Exists(Marker);
   var LastError: string:= '';
   for var I: Integer:= 1 to pTries do
   begin
@@ -555,7 +573,16 @@ begin
   end;
   Result:= False;
   { Brief callers (a test end, the run end) leave the rest to a later pass and say nothing. }
-  if pTries >= DLT_DELETE_TRIES then Writeln(ErrOutput, 'DLT.Temp: could not delete ', pDir, ' -- ', LastError);
+  if pTries >= DLT_DELETE_TRIES then Say('DLT.Temp: could not delete ' + pDir + ' -- ' + LastError);
+  if IsRunRoot and not TFile.Exists(Marker) then KeepMarker(Marker);
+end;
+
+class procedure TDLTemp.Say(const pText: string);
+begin
+  {$I-}
+  Writeln(ErrOutput, pText);
+  {$I+}
+  IOResult; { no stderr: nobody to tell }
 end;
 
 class function TDLTemp.Remnant(const pDir: string): string;
@@ -629,7 +656,7 @@ begin
     finally
       CloseHandle(H);
     end;
-  pExitCode:= if DeleteTree(Dir) then 0 else 1;
+  pExitCode:= if DeleteTree(Dir, CLEANUP_TRIES) then 0 else 1;
 end;
 
 { True for a run-id name yyyymmdd-hhnnss-<pid> (NewRunId); backup-2024 or a tool's work-12345 is not one }

@@ -37,6 +37,7 @@ uses
   System.RegularExpressions,
   System.Generics.Collections,
   DLT.Process,
+  DLT.FbScratch,
   DLT.Paths,
   DLT.T4e.Dcc,
   DLT.T4e10.Common;
@@ -257,8 +258,8 @@ begin
       var EngDir: string:= TPath.GetDirectoryName(Bin);
       for var F: string in TDirectory.GetFiles(EngDir) do
         if SameText(TPath.GetExtension(F), '.dll') or SameText(TPath.GetFileName(F), 'drag-lint.exe') then
-          TFile.Copy(F, TPath.Combine(Embed, TPath.GetFileName(F)), True);
-      var EBin: string:= TPath.Combine(Embed, 'drag-lint.exe');
+          TFile.Copy(F, TPath.Combine(TDLFbScratch.EngineDir(Embed), TPath.GetFileName(F)), True);
+      var EBin: string:= TPath.Combine(TDLFbScratch.EngineDir(Embed), 'drag-lint.exe');
       var Fdb: string:= TPath.Combine(Work, 'fib.fdb');
       var Cs: string:= TPath.Combine(Work, 'create.sql');
       TFile.WriteAllText(Cs, TFile.ReadAllText(TPath.Combine(Src, 'fib-import.sql')).Replace('$FDB$', Fdb));

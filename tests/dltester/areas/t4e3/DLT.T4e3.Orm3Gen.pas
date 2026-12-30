@@ -46,6 +46,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLT.Compiler,
+  DLT.Companions,
   DLT.Paths,
   DLT.T4e.Dcc;  // dl:unit DLT.T4e.Dcc accepted
 
@@ -73,7 +74,7 @@ begin
   if not TFile.Exists(TPath.Combine(Dir, 'sqlite3.dll')) then
     Exit;
   for var N: string in ['sqlite3.dll', 'tree-sitter.dll', 'tree-sitter-delphi13.dll', 'tree-sitter-dfm.dll'] do
-    TFile.Copy(TPath.Combine(Dir, N), TPath.Combine(TPath.GetDirectoryName(pExe), N), True);
+    TDLCompanions.CopyShared(TPath.Combine(Dir, N), TPath.Combine(TPath.GetDirectoryName(pExe), N));
 end;
 
 procedure CopyFlat(const pFrom, pTo: string);

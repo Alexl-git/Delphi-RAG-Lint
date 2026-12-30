@@ -38,6 +38,7 @@ uses
   Winapi.Windows,
   DLT.OwnHosts,
   DLT.Process,
+  DLT.FbScratch,
   DLT.Paths,
   DLT.T4as5.Common;
 
@@ -59,39 +60,6 @@ begin
     'B2a the default name', 'B2b --backup-name mine -> mine.fbk beside the database, recorded as chosen', 'B2c the same name again -> exit 1, the file is untouched, nothing more recorded',
     'B2d --backup-dir still picks the folder', 'B3 purge deletes the old-form, the default-named and the chosen-name backups; the newest stays (purge is per database, whatever the folder)',
     'B4 alter-table --apply --backup-name makes before-alter.fbk'];
-end;
-
-// A private embedded Firebird 4 in pTarget (client + engine13 + data); empty when no Firebird 4 is installed.
-function NewFirebirdEmbed(const pTarget: string): string;
-begin
-  Result:= '';
-  var Src: string:= '';
-  for var C: string in ['C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0'] do  // dl:ok hardcoded-absolute-path@f426 -- REVIEWED 2026-12-07 DTEST4A: JSON text of the fixture manifest holding the scratch folder, not a file-system path used by the twin
-    if TFile.Exists(TPath.Combine(C, 'plugins\engine13.dll')) then
-    begin
-      Src:= C;
-      Break;
-    end;
-  if Src = '' then
-    Exit;
-  for var D: string in [pTarget, pTarget + '\plugins', pTarget + '\intl', pTarget + '\tzdata'] do
-    TDirectory.CreateDirectory(D);
-  for var N: string in ['fbclient.dll', 'firebird.msg', 'ib_util.dll', 'plugins.conf', 'isql.exe'] do
-    TFile.Copy(TPath.Combine(Src, N), TPath.Combine(pTarget, N), True);
-  for var F: string in TDirectory.GetFiles(Src) do
-  begin
-    var N: string:= LowerCase(ExtractFileName(F));
-    if N.StartsWith('icu') or N.StartsWith('msvcp') or N.StartsWith('vcruntime') or N.StartsWith('zlib') then
-      TFile.Copy(F, TPath.Combine(pTarget, ExtractFileName(F)), True);
-  end;
-  TFile.Copy(TPath.Combine(Src, 'plugins\engine13.dll'), TPath.Combine(pTarget, 'plugins\engine13.dll'), True);
-  for var F: string in TDirectory.GetFiles(TPath.Combine(Src, 'intl')) do
-    TFile.Copy(F, TPath.Combine(pTarget, 'intl\' + ExtractFileName(F)), True);
-  for var F: string in TDirectory.GetFiles(TPath.Combine(Src, 'tzdata')) do
-    TFile.Copy(F, TPath.Combine(pTarget, 'tzdata\' + ExtractFileName(F)), True);
-  TFile.WriteAllText(TPath.Combine(pTarget, 'firebird.conf'), 'Providers = Engine13'#13#10'ServerMode = Super'#13#10'DefaultDbCachePages = 256'#13#10, TEncoding.ASCII);
-  TFile.WriteAllText(TPath.Combine(pTarget, 'databases.conf'), '', TEncoding.ASCII);
-  Result:= pTarget;
 end;
 
 // The last stdout/stderr line that starts with a brace, parsed; nil when none.
@@ -195,7 +163,7 @@ begin
       (R.ExitCode = 1) and TT45.Rx(R.Both, '--verify quick') and NotPw(R.Both), R.Both);
     R:= Run(['repo', 'backup', 'list']);
     FRec.Add('B5d list works with no remote entries', R.ExitCode = 0, R.Both);
-    var Embed: string:= NewFirebirdEmbed(Fx.P('fb'));
+    var Embed: string:= TDLFbScratch.Embed(Fx.P('fb'));
     var Ids: TArray<string>:= ['B2a the default name', 'B2b --backup-name mine -> mine.fbk beside the database, recorded as chosen', 'B2c the same name again -> exit 1, the file is untouched, nothing more recorded',
       'B2d --backup-dir still picks the folder', 'B3 purge deletes the old-form, the default-named and the chosen-name backups; the newest stays (purge is per database, whatever the folder)',
       'B4 alter-table --apply --backup-name makes before-alter.fbk'];
@@ -208,8 +176,8 @@ begin
     SetEnvironmentVariable('FIREBIRD', PChar(Embed));
     for var F: string in TDirectory.GetFiles(ExtractFileDir(Bin)) do
       if SameText(ExtractFileExt(F), '.dll') or SameText(ExtractFileName(F), 'drag-lint.exe') then
-        TFile.Copy(F, TPath.Combine(Embed, ExtractFileName(F)), True);
-    Bin:= TPath.Combine(Embed, 'drag-lint.exe');
+        TFile.Copy(F, TPath.Combine(TDLFbScratch.EngineDir(Embed), ExtractFileName(F)), True);
+    Bin:= TPath.Combine(TDLFbScratch.EngineDir(Embed), 'drag-lint.exe');
     var DbDir: string:= Fx.P('db');
     TDirectory.CreateDirectory(DbDir);
     var Fdb: string:= TPath.Combine(DbDir, 'scratch.fdb');

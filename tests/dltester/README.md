@@ -69,6 +69,24 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
 * Progress: `<root>\progress.json` after every test; `DLTester1.exe --status [--pid N]` asks `\\.\pipe\dltester-<pid>`
   (exit 1 = nothing running); the pipe request `stop` ends the run after the test in flight (exit 4).
 
+## Crash evidence, and the 32-bit engine (2.14)
+
+* **An engine that ends with 0xC0000005** leaves its command line, exit code, stdout, stderr and work folder in
+  `%ProgramData%\drag-lint-tests\crashes\av-<time>-p<pid>-<tag>\` (`DL_CRASH_KEEP=<folder>` for another place); the red
+  check names it. At most 20 cases (the oldest goes), 3 per tester process, 50 MB of work files per case; `run.txt` names
+  what was left out. Unit `DLT.CrashKeep`.
+* **`--exe <32-bit drag-lint.exe>` works.** The tester is a 64-bit program, so it reads an index with its own
+  `sqlite3.dll` (`TDLCompanions.Sqlite64`), never with the one beside a 32-bit engine. A new test that loads a DLL, or gives
+  one to a 64-bit test program, takes the folder from `TDLCompanions.Folder64`.
+* **Firebird:** `TDLFbScratch.Embed` makes the private root and, for a 32-bit engine, a second one in its folder `x86` (from
+  the `WOW64` folder of the installed Firebird 4). `TDLProcess` gives a 32-bit child that one and a 64-bit child
+  (isql, a test program) the root. An engine copy that stands beside its client goes into `TDLFbScratch.EngineDir`.
+  Do not make your own root. Without `WOW64\plugins\engine13.dll` these tests skip and stderr says `MISSING-INPUT`.
+* **Copying a DLL of the tree:** `TDLCompanions.CopyShared` waits while another part of the battery holds the file.
+* **A built program of the tree** (a data module, the conformance suite): use it only when
+  `TDLCompanions.IsOfThisVersion` says so, else build it again.
+* The end of a battery run names every new entry of EurekaLog's `.el` files of this account (`DLB.ELog`). It is
+  information and does not turn the run red: other programs write there too.
 ## Area registration guard (AREAREG25)
 
 `areas\selftest\DLT.SelfTest.AreaReg.pas` (category selftest): an area folder that declares a fixture must have its `DLT.Area.*` unit listed in `DLTester1.dpr`; every fixture unit of an area folder must be named in its area unit; and in a full run (no filter, exe mode) every area folder must have run at least one test, unless `AREAREG-ALLOW.tsv` lists it with a reason. Without these a folder or fixture that is not wired in is silently found 0 times. Data-only folders (PARITY.tsv ...) are not areas.

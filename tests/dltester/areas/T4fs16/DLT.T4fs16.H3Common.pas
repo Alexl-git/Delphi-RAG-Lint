@@ -60,6 +60,7 @@ implementation
 uses
   System.JSON,
   Winapi.Windows,
+  DLT.Companions,
   DLT.T3s1.Common,
   DLT.T4f.Common;
 
@@ -97,7 +98,7 @@ procedure LoadSqlite;
 begin
   if GLib <> 0 then
     Exit;
-  var Dll: string:= ExtractFilePath(TT3.Exe) + 'sqlite3.dll';
+  var Dll: string:= TDLCompanions.Sqlite64;
   GLib:= LoadLibrary(PChar(Dll));
   if GLib = 0 then
     raise EInOutError.Create('cannot load ' + Dll);

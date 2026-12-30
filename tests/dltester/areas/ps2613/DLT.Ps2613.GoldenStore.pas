@@ -141,6 +141,7 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   System.Hash,
+  DLT.Companions,
   System.IOUtils,
   System.Math,
   System.RegularExpressions,
@@ -623,7 +624,7 @@ begin
   FRoot:= pWork + '\corpus';
   FExeA:= pExeA;
   FExeB:= pExeB;
-  FDll:= TPath.Combine(TPath.GetDirectoryName(pExeA), 'sqlite3.dll');
+  FDll:= TDLCompanions.Sqlite64(pExeA);
 end;
 
 function TGoldenHarness.UnpackCorpus(const pZip: string): string;
