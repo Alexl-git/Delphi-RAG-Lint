@@ -55,8 +55,8 @@ const
   NEW_OVERLOAD: array[0..0] of string = ('new_overload');
   ADDED: array[0..0] of string = ('added_unit');
   ORDER: array[0..3] of string = ('order_function', 'order_type', 'order_project', 'order_section');
-  SILENT: array[0..11] of string = ('same_function', 'moved_function', 'alias_type', 'alias_value', 'rest_name', 'calm_name', 'new_call', 'override_member', 'local_name',
-    'same_overload', 'empty_brackets', 'edited_call');
+  SILENT: array[0..19] of string = ('same_function', 'moved_function', 'alias_type', 'alias_value', 'rest_name', 'calm_name', 'new_call', 'override_member', 'local_name',
+    'same_overload', 'empty_brackets', 'edited_call', 'alias_twice', 'alias_moved', 'own_type', 'twin_old', 'twin_new', 'more_arguments', 'generic_name', 'hidden_routine');
 
 { Whether a finding names the line that ends in the mark, and its cause. }
 function TDLTV314treerepMeaningTest.Hit(const pMark: string; out pCause: string): Boolean;
@@ -154,7 +154,7 @@ end;
 initialization
   TC4Registry.Add('V314treerepMeaningCheck', ['exit_findings', 'new_function', 'new_project_function', 'new_member_bare', 'new_member_function', 'new_member',
     'moved_line', 'new_overload', 'added_unit', 'order_function', 'order_type', 'order_project', 'order_section', 'same_function', 'moved_function', 'alias_type',
-    'alias_value', 'rest_name', 'calm_name', 'new_call', 'override_member', 'local_name', 'same_overload', 'empty_brackets', 'edited_call', 'with_name', 'text_names_the_call',
+    'alias_value', 'rest_name', 'calm_name', 'new_call', 'override_member', 'local_name', 'same_overload', 'empty_brackets', 'edited_call', 'alias_twice', 'alias_moved', 'own_type', 'twin_old', 'twin_new', 'more_arguments', 'generic_name', 'hidden_routine', 'with_name', 'text_names_the_call',
     'order_only_is_a_note', 'order_with_finding_no_note', 'same_state_is_clean', 'no_library_no_guess', 'unknown_is_counted']);
   TDUnitX.RegisterTestFixture(TDLTV314treerepMeaningTest);
 

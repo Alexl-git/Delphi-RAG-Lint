@@ -93,14 +93,16 @@ uses
   System.JSON,
   System.Generics.Collections,
   System.Generics.Defaults,
+  Data.DB,
   FireDAC.Comp.Client,
   FireDAC.Stan.Param,
   DRagLint.Storage.FileMembership;
 
 const
   { more cells than this and the middle part of two very different routines is not compared }
-  MAX_ALIGN_CELLS = 16000000;
+  MAX_ALIGN_CELLS = 16_000_000;
   OVERRIDE_WORD = 'override';
+  ROUTINES: array[0..4] of string = ('function', 'procedure', 'method', 'constructor', 'destructor');
 
 type
   TTarget = record
@@ -126,6 +128,9 @@ type
     Name: string;
     Receiver: string;
     Routine: string;
+    RoutineSignature: string;
+    { arguments in the brackets; -1 = no brackets or not known }
+    Arguments: Integer;
     Line: Integer;
     Col: Integer;
     Target: TTarget;
@@ -136,6 +141,16 @@ type
     Section: string;
   end;
 
+  { What the declarations of one full name have in common. }
+  TShape = record
+    Found: Boolean;
+    IsType: Boolean;
+    { all of them have type parameters }
+    IsGeneric: Boolean;
+    { all of them stand in an implementation section: no other unit can mean them }
+    IsHidden: Boolean;
+  end;
+
   { One index. Owns its connection and its queries. }
   TSide = class
   strict private
@@ -144,9 +159,11 @@ type
     FRefs: TFDQuery;
     FFind: TFDQuery;
     FAncestors: TFDQuery;
+    FKinds: TFDQuery;
     FKnown: TDictionary<string, string>;
     FFiles: TObjectDictionary<string, TList<TPair<Int64, string>>>;
     function NewQuery(const pSql: string): TFDQuery;
+    function HasTable(const pName: string): Boolean;
     procedure LoadFiles;
   public
     constructor Create(const pDb: string);
@@ -156,7 +173,9 @@ type
     function UsedUnits(pFileId: Int64): TArray<TUsedUnit>;
     function Signatures(const pQName: string): string;
     function Declares(const pTarget: TTarget): Boolean;
+    function HasKind(const pQName, pKind: string): Boolean;
     function DescendsFrom(const pClass, pAncestor: string): Boolean;
+    function ShapeOf(const pQName: string): TShape;
     property Files: TObjectDictionary<string, TList<TPair<Int64, string>>> read FFiles;
   end;
 
@@ -170,6 +189,7 @@ type
     constructor Create(const pStores: string);
     destructor Destroy; override;
     function SameThing(const pOld, pNew: TTarget): Boolean;
+    function ShapeOf(const pQName: string): TShape;
   end;
 
   TMeaningComparer = class
@@ -182,7 +202,11 @@ type
     FSites: TObjectList<TList<TMeaningSite>>;
     FAnswer: TMeaningDiff;
     procedure Add(pCause: TMeaningCause; const pOld, pNew: TUse; const pPath: string);
+    function IsNewOverload(const pBefore, pAfter: TTarget): Boolean;
+    function IsNewName(const pOld, pNew: TUse): Boolean;
+    function UsesDecided(const pOld, pNew: TUse; const pOldUses, pNewUses: TArray<TUsedUnit>; out pCause: TMeaningCause): Boolean;
     function CauseOf(const pOld, pNew: TUse; const pOldUses, pNewUses: TArray<TUsedUnit>; out pCause: TMeaningCause): Boolean;
+    function CannotBeMeant(const pOld, pNew: TTarget): Boolean;
     procedure Judge(const pOld, pNew: TUse; const pOldUses, pNewUses: TArray<TUsedUnit>; const pPath: string);
     procedure CompareRoutine(const pOld, pNew: TArray<TUse>; const pOldUses, pNewUses: TArray<TUsedUnit>; const pPath: string);
     procedure CompareFile(pOldId, pNewId: Int64; const pPath: string);
@@ -279,11 +303,15 @@ const
   SQL_USES = 'SELECT unit_name, section FROM unit_uses WHERE file_id = :f ORDER BY id';
   SQL_REFS = 'SELECT r.start_line, r.start_col, r.name_text, COALESCE(r.receiver_text, ''''), COALESCE(r.external_target, ''''), ' +
     'COALESCE(e.qualified_name, ''''), s.qualified_name, COALESCE(s.signature, ''''), s.kind, COALESCE(s.directives, ''''), f.path, s.start_line, ' +
-    'COALESCE(p.qualified_name, ''''), COALESCE(p.kind, ''''), COALESCE(p.is_helper, 0), COALESCE(c.confidence, ''certain''), COALESCE(r.external_kind, '''') ' +
+    'COALESCE(p.qualified_name, ''''), COALESCE(p.kind, ''''), COALESCE(p.is_helper, 0), COALESCE(c.confidence, ''certain''), COALESCE(r.external_kind, ''''), COALESCE(e.signature, ''''), COALESCE(a.arg_count, -1) ' +
     'FROM refs r LEFT JOIN symbols e ON e.id = r.enclosing_symbol_id LEFT JOIN symbols s ON s.id = r.symbol_id LEFT JOIN files f ON f.id = s.file_id ' +
     'LEFT JOIN symbols p ON p.id = s.parent_id LEFT JOIN call_edges c ON c.ref_id = r.id ' +
+    'LEFT JOIN %s a ON a.file_id = r.file_id AND a.call_line = r.start_line AND a.call_col = r.start_col ' +
     'WHERE r.file_id = :f AND COALESCE(r.external_kind, '''') <> ''intrinsic'' ORDER BY r.start_line, r.start_col, r.id';
   SQL_FIND = 'SELECT COALESCE(signature, '''') FROM symbols WHERE qualified_name = :q COLLATE NOCASE';
+  ARGUMENT_COUNTS = 'call_arg_counts';
+  NO_COUNTS = '(SELECT 0 AS file_id, 0 AS call_line, 0 AS call_col, 0 AS arg_count)';
+  SQL_KINDS = 'SELECT 1 FROM symbols WHERE qualified_name = :q COLLATE NOCASE AND kind = :k LIMIT 1';
   SQL_ANCESTORS = 'SELECT a.ancestor_name, s.qualified_name FROM type_ancestors a JOIN symbols c ON c.id = a.symbol_id ' +
     'LEFT JOIN symbols s ON s.id = a.ancestor_symbol_id WHERE c.qualified_name = :q COLLATE NOCASE';
 begin
@@ -293,14 +321,16 @@ begin
   FConn := TFDConnection.Create(nil);
   ConnectReadOnly(FConn, pDb);
   FUses     := NewQuery(SQL_USES);
-  FRefs     := NewQuery(SQL_REFS);
+  FRefs     := NewQuery(Format(SQL_REFS, [if HasTable(ARGUMENT_COUNTS) then ARGUMENT_COUNTS else NO_COUNTS]));
   FFind     := NewQuery(SQL_FIND);
   FAncestors:= NewQuery(SQL_ANCESTORS);
+  FKinds    := NewQuery(SQL_KINDS);
   LoadFiles;
 end;
 
 destructor TSide.Destroy;
 begin
+  FKinds.Free;
   FAncestors.Free;
   FFind.Free;
   FRefs.Free;
@@ -317,6 +347,49 @@ begin
   Result.Connection:= FConn;
   Result.FetchOptions.Unidirectional:= True;
   Result.SQL.Text:= pSql;
+end;
+
+{ An older index may lack a table. }
+function ReadShape(const pConn: TFDConnection; const pQName: string): TShape;
+const
+  TYPES: array[0..6] of string = ('class', 'record', 'interface', 'type', 'enum', 'classref', 'dispinterface');
+begin
+  Result:= Default(TShape);
+  var Query: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Query.Connection:= pConn;
+    { all columns: an older index has none for the type parameters }
+    Query.SQL.Text:= 'SELECT * FROM symbols WHERE qualified_name = :q COLLATE NOCASE';
+    Query.ParamByName('q').AsString:= pQName;
+    Query.Open;
+    var Kind: TField:= Query.FieldByName('kind');
+    var Section: TField:= Query.FieldByName('section');
+    var Parameters: TField:= Query.FindField('generic_params');
+    Result.IsGeneric:= Parameters <> nil;
+    Result.IsHidden := True;
+    while not Query.Eof do
+    begin
+      Result.Found:= True;
+      if MatchText(Kind.AsString, TYPES) then Result.IsType:= True;
+      if (Parameters <> nil) and (Parameters.AsString = '') then Result.IsGeneric:= False;
+      if Section.AsString <> 'implementation' then Result.IsHidden:= False;
+      Query.Next;
+    end;
+  finally
+    Query.Free;
+  end;
+end;
+
+function TSide.HasTable(const pName: string): Boolean;
+begin
+  var Query: TFDQuery:= NewQuery('SELECT 1 FROM sqlite_master WHERE type = ''table'' AND name = :n');
+  try
+    Query.ParamByName('n').AsString:= pName;
+    Query.Open;
+    Result:= not Query.Eof;
+  finally
+    Query.Free;
+  end;
 end;
 
 procedure TSide.LoadFiles;
@@ -374,6 +447,8 @@ begin
       Item.Name    := FRefs.Fields[2].AsString;
       Item.Receiver:= FRefs.Fields[3].AsString;
       Item.Routine := FRefs.Fields[5].AsString;
+      Item.RoutineSignature:= PlainSignature(FRefs.Fields[17].AsString);
+      Item.Arguments:= FRefs.Fields[18].AsInteger;
       Item.Key     := (Item.Name + '|' + Item.Receiver).ToLowerInvariant;
       if not FRefs.Fields[6].IsNull and (FRefs.Fields[15].AsString = 'certain') then
       begin
@@ -432,15 +507,16 @@ function TSide.Signatures(const pQName: string): string;
 begin
   var Key: string:= pQName.ToLowerInvariant;
   if FKnown.TryGetValue(Key, Result) then Exit;
-  Result:= '';
+  var Found: TArray<string>:= [];
   FFind.Close;
   FFind.ParamByName('q').AsString:= pQName;
   FFind.Open;
   while not FFind.Eof do
   begin
-    Result:= Result + #10 + PlainSignature(FFind.Fields[0].AsString).ToLowerInvariant + #10;
+    Found:= Found + [#10 + PlainSignature(FFind.Fields[0].AsString).ToLowerInvariant + #10];
     FFind.Next;
   end;
+  Result:= string.Join('', Found);
   FKnown.Add(Key, Result);
 end;
 
@@ -450,12 +526,22 @@ begin
   Result:= pTarget.IsLibrary or (Signatures(pTarget.QName) <> '');
 end;
 
+function TSide.HasKind(const pQName, pKind: string): Boolean;
+begin
+  FKinds.Close;
+  FKinds.ParamByName('q').AsString:= pQName;
+  FKinds.ParamByName('k').AsString:= pKind;
+  FKinds.Open;
+  Result:= not FKinds.Eof;
+end;
+
 { Whether pAncestor is above pClass. Where the chain leaves the project, a library class (the caller asks with its name) counts as reached. }
 function TSide.DescendsFrom(const pClass, pAncestor: string): Boolean;
 begin
   Result:= False;
   var Seen: TArray<string>:= [];
   var Open_: TArray<string>:= [pClass];
+  var ClassParam: TFDParam:= FAncestors.ParamByName('q');
   while Length(Open_) > 0 do
   begin
     var Current: string:= Open_[0];
@@ -463,7 +549,7 @@ begin
     if MatchText(Current, Seen) then Continue;
     Seen:= Seen + [Current];
     FAncestors.Close;
-    FAncestors.ParamByName('q').AsString:= Current;
+    ClassParam.AsString:= Current;
     FAncestors.Open;
     while not FAncestors.Eof do
     begin
@@ -476,6 +562,11 @@ begin
       FAncestors.Next;
     end;
   end;
+end;
+
+function TSide.ShapeOf(const pQName: string): TShape;
+begin
+  Result:= ReadShape(FConn, pQName);
 end;
 
 { TLibraryNames }
@@ -532,6 +623,24 @@ end;
 
 { `TColor = System.UITypes.TColor`: another unit, the same type. True also when both declarations name the same source. }
 function TLibraryNames.SameThing(const pOld, pNew: TTarget): Boolean;
+const
+  MOST_STEPS = 4;
+  NAMESPACES: array[0..3] of string = ('', 'Winapi.', 'System.', 'Vcl.');
+
+  { `TRect = Windows.TRect` where `Winapi.Windows.TRect = System.Types.TRect` }
+  function Source(const pText: string): string;
+  begin
+    Result:= pText;
+    for var Step: Integer:= 1 to MOST_STEPS do
+    begin
+      var Next: string:= '';
+      if Result.Contains('.') then
+        for var Prefix: string in NAMESPACES do
+          if Next = '' then Next:= DeclText(Prefix + Result);
+      if not Next.Contains('.') then Break;
+      Result:= Next;
+    end;
+  end;
 
   function Text(const pTarget: TTarget): string;
   begin
@@ -547,7 +656,18 @@ function TLibraryNames.SameThing(const pOld, pNew: TTarget): Boolean;
 begin
   var Before: string:= Text(pOld);
   var After: string:= Text(pNew);
-  Result:= Names(Before, pNew) or Names(After, pOld) or ((Before <> '') and SameText(Before, After));
+  if (Before <> '') and SameText(Before, After) then Exit(True);
+  Result:= Names(Before, pNew) or Names(After, pOld) or Names(Source(Before), pNew) or Names(Source(After), pOld);
+end;
+
+function TLibraryNames.ShapeOf(const pQName: string): TShape;
+begin
+  Result:= Default(TShape);
+  for var Conn: TFDConnection in FConns do
+  begin
+    Result:= ReadShape(Conn, pQName);
+    if Result.Found then Exit;
+  end;
 end;
 
 { ---- the comparison ---- }
@@ -560,6 +680,23 @@ begin
   for var I: Integer:= High(pUnits) downto 0 do
     if ContainsText(pQName, '.' + pUnits[I].Name + '.') then Exit(I);
   Result:= -1;
+end;
+
+{ A member of a library class. The index does not say so: the place has no kind, and between the unit and the name stands a class. }
+function IsLibraryMember(const pTarget: TTarget; const pUnits: TArray<TUsedUnit>): Boolean;
+begin
+  if not pTarget.IsLibrary or MatchText(pTarget.Kind, ['type', 'value']) then Exit(False);
+  var At: Integer:= UnitPlace(pUnits, pTarget.QName);
+  if At < 0 then Exit(False);
+  var Start: Integer:= pTarget.QName.ToLowerInvariant.IndexOf(pUnits[At].Name.ToLowerInvariant + '.');
+  Result:= pTarget.QName.Substring(Start + pUnits[At].Name.Length + 1).Contains('.');
+end;
+
+{ Is one of the signatures only the name pQName, as in `TEnum = Spring.TEnum deprecated`? }
+function SaysTheSame(const pSignatures, pQName: string): Boolean;
+begin
+  var Name: string:= #10 + pQName.ToLowerInvariant;
+  Result:= pSignatures.Contains(Name + #10) or pSignatures.Contains(Name + ' ');
 end;
 
 constructor TMeaningComparer.Create(const pOldDb, pNewDb: string);
@@ -622,37 +759,38 @@ begin
   FSites[At].Add(Site);
 end;
 
-{ The cause of a changed target, or False for a plain change that hides nothing. }
-function TMeaningComparer.CauseOf(const pOld, pNew: TUse; const pOldUses, pNewUses: TArray<TUsedUnit>; out pCause: TMeaningCause): Boolean;
+{ One name, another declaration of it: both overloads exist now, and the one that is called did not exist. A changed signature is no new overload. }
+function TMeaningComparer.IsNewOverload(const pBefore, pAfter: TTarget): Boolean;
+begin
+  if not MatchText(pAfter.Kind, ROUTINES) or not MatchText(pBefore.Kind, ROUTINES) or CallWasEdited(pBefore.Signature, pAfter.Signature) then Exit(False);
+  Result:= FNew.Signatures(pBefore.QName).Contains(#10 + pBefore.Signature.ToLowerInvariant + #10)
+    and not FOld.Signatures(pAfter.QName).Contains(#10 + pAfter.Signature.ToLowerInvariant + #10);
+end;
+
+{ The called name did not exist in the old state: does it stand where the old one was found? }
+function TMeaningComparer.IsNewName(const pOld, pNew: TUse): Boolean;
 begin
   Result:= False;
   var Before: TTarget:= pOld.Target;
   var After: TTarget:= pNew.Target;
-  if After.IsLocal or Before.IsLocal or not FNew.Declares(Before) then Exit;
+  if not After.IsMember then Exit(not After.QName.EndsWith('.Create', True) and (pOld.Receiver = ''));
+  { an override answers where its ancestor did; a property that only moves to another visibility is the same property }
+  if ContainsText(After.Directives, OVERRIDE_WORD) or ((After.Kind = 'property') and (After.Signature = '')) then Exit;
+  { a new type, or one that was only another name for a type of the library: its members came with it }
+  if not FOld.HasKind(After.ParentName, After.ParentKind) then Exit;
+  if After.ParentHelper then Exit(True);
+  if (pNew.Receiver = '') and (Before.IsLibrary or not Before.IsMember) then Exit(True);
+  Result:= FNew.DescendsFrom(After.ParentName, Before.OwnerName);
+end;
 
-  if SameText(Before.QName, After.QName) then
-  begin
-    { both overloads exist now, and the one that is called did not exist: a changed signature is no new overload }
-    pCause:= mcNewOverload;
-    if CallWasEdited(Before.Signature, After.Signature) then Exit;
-    Exit(FNew.Signatures(Before.QName).Contains(#10 + Before.Signature.ToLowerInvariant + #10)
-      and not FOld.Signatures(After.QName).Contains(#10 + After.Signature.ToLowerInvariant + #10));
-  end;
-
-  if not FOld.Declares(After) then
-  begin
-    pCause:= mcNewName;
-    if not After.IsMember then Exit(not After.QName.EndsWith('.Create', True) and (pOld.Receiver = ''));
-    { an override answers where its ancestor did; a property that only moves to another visibility is the same property }
-    if ContainsText(After.Directives, OVERRIDE_WORD) or ((After.Kind = 'property') and (After.Signature = '')) then Exit;
-    if FOld.Signatures(After.ParentName) = '' then Exit;
-    if After.ParentHelper then Exit(True);
-    if (pNew.Receiver = '') and (Before.IsLibrary or not Before.IsMember) then Exit(True);
-    Exit(FNew.DescendsFrom(After.ParentName, Before.OwnerName));
-  end;
-
-  { two old names: only the uses list can have decided, and only for a name that stands alone }
+{ Two old names: only the uses list can have decided, and only for a name that stands alone. }
+function TMeaningComparer.UsesDecided(const pOld, pNew: TUse; const pOldUses, pNewUses: TArray<TUsedUnit>; out pCause: TMeaningCause): Boolean;
+begin
+  Result:= False;
+  var Before: TTarget:= pOld.Target;
+  var After: TTarget:= pNew.Target;
   if (pNew.Receiver <> '') or After.IsMember or Before.IsMember then Exit;
+  if IsLibraryMember(After, pNewUses) or IsLibraryMember(Before, pNewUses) then Exit;
   var OldBefore: Integer:= UnitPlace(pOldUses, Before.QName);
   var NewBefore: Integer:= UnitPlace(pNewUses, Before.QName);
   var OldAfter: Integer:= UnitPlace(pOldUses, After.QName);
@@ -660,6 +798,40 @@ begin
   if (OldBefore < 0) or (NewBefore < 0) or (NewAfter < 0) then Exit;
   pCause:= if OldAfter < 0 then mcAddedUnit else mcUsesOrder;
   Result:= (NewAfter > NewBefore) and ((OldAfter < 0) or (OldAfter < OldBefore));
+end;
+
+{ The cause of a changed target, or False for a plain change that hides nothing. }
+function TMeaningComparer.CauseOf(const pOld, pNew: TUse; const pOldUses, pNewUses: TArray<TUsedUnit>; out pCause: TMeaningCause): Boolean;
+begin
+  Result:= False;
+  var Before: TTarget:= pOld.Target;
+  var After: TTarget:= pNew.Target;
+  if After.IsLocal or Before.IsLocal or not FNew.Declares(Before) then Exit;
+  { another number of arguments: somebody edited the call }
+  if (pOld.Arguments >= 0) and (pNew.Arguments >= 0) and (pOld.Arguments <> pNew.Arguments) then Exit;
+  { the old name is another name for the new one now: the declaration was moved. A type inside a type of the same name: generic and plain. }
+  if SaysTheSame(FNew.Signatures(Before.QName), After.QName) or SameText(After.OwnerName, Before.QName) then Exit;
+
+  if SameText(Before.QName, After.QName) then
+  begin
+    pCause:= mcNewOverload;
+    Result:= IsNewOverload(Before, After);
+  end
+  else if not FOld.Declares(After) then
+  begin
+    pCause:= mcNewName;
+    Result:= IsNewName(pOld, pNew);
+  end
+  else Result:= UsesDecided(pOld, pNew, pOldUses, pNewUses, pCause);
+end;
+
+{ The index can name a declaration the code cannot mean: a routine that stands only in the implementation section of a library unit, a generic type for a plain name. }
+function TMeaningComparer.CannotBeMeant(const pOld, pNew: TTarget): Boolean;
+begin
+  var Before: TShape:= if pOld.IsLibrary then FLibrary.ShapeOf(pOld.QName) else FOld.ShapeOf(pOld.QName);
+  var After: TShape:= if pNew.IsLibrary then FLibrary.ShapeOf(pNew.QName) else FNew.ShapeOf(pNew.QName);
+  if not Before.Found or not After.Found then Exit(False);
+  Result:= (pOld.IsLibrary and Before.IsHidden) or (pNew.IsLibrary and After.IsHidden) or (Before.IsType and After.IsType and (Before.IsGeneric <> After.IsGeneric));
 end;
 
 procedure TMeaningComparer.Judge(const pOld, pNew: TUse; const pOldUses, pNewUses: TArray<TUsedUnit>; const pPath: string);
@@ -673,7 +845,8 @@ begin
   end;
   if pOld.Target.SameAs(pNew.Target) then Exit;
   var Cause: TMeaningCause;
-  if CauseOf(pOld, pNew, pOldUses, pNewUses, Cause) and not FLibrary.SameThing(pOld.Target, pNew.Target) then Add(Cause, pOld, pNew, pPath)
+  if CauseOf(pOld, pNew, pOldUses, pNewUses, Cause) and not FLibrary.SameThing(pOld.Target, pNew.Target)
+    and not CannotBeMeant(pOld.Target, pNew.Target) then Add(Cause, pOld, pNew, pPath)
   else Inc(FAnswer.PlainChanges);
 end;
 
@@ -720,14 +893,15 @@ function OrderChanged(const pOld, pNew: TArray<TUsedUnit>): Boolean;
 
   function Common(const pList, pOther: TArray<TUsedUnit>): string;
   begin
-    Result:= '';
+    var Names: TArray<string>:= [];
     for var Item: TUsedUnit in pList do
       for var Other: TUsedUnit in pOther do
         if SameText(Item.Name, Other.Name) then
         begin
-          Result:= Result + Item.Name.ToLowerInvariant + ',';
+          Names:= Names + [Item.Name.ToLowerInvariant];
           Break;
         end;
+    Result:= string.Join(',', Names);
   end;
 
 begin
@@ -742,7 +916,7 @@ procedure TMeaningComparer.CompareFile(pOldId, pNewId: Int64; const pPath: strin
     for var Item: TUse in pUses do
     begin
       var List: TList<TUse>;
-      var Key: string:= Item.Routine.ToLowerInvariant;
+      var Key: string:= (Item.Routine + #1 + Item.RoutineSignature).ToLowerInvariant;
       if not Result.TryGetValue(Key, List) then
       begin
         List:= TList<TUse>.Create;
@@ -750,6 +924,19 @@ procedure TMeaningComparer.CompareFile(pOldId, pNewId: Int64; const pPath: strin
       end;
       List.Add(Item);
     end;
+  end;
+
+  { The only overload of a routine, whatever its parameters are now; nil when there are several. }
+  function OnlyOne(const pGroups: TObjectDictionary<string, TList<TUse>>; const pKey: string): TList<TUse>;
+  begin
+    Result:= nil;
+    var Name: string:= pKey.Substring(0, pKey.IndexOf(#1) + 1);
+    for var Pair: TPair<string, TList<TUse>> in pGroups do
+      if Pair.Key.StartsWith(Name) then
+      begin
+        if Result <> nil then Exit(nil);
+        Result:= Pair.Value;
+      end;
   end;
 
   function OrderSites: Integer;
@@ -770,7 +957,12 @@ begin
     for var Pair: TPair<string, TList<TUse>> in NewGroups do
     begin
       var OldList: TList<TUse>;
-      if OldGroups.TryGetValue(Pair.Key, OldList) then CompareRoutine(OldList.ToArray, Pair.Value.ToArray, OldUses, NewUses, pPath);
+      if not OldGroups.TryGetValue(Pair.Key, OldList) then
+      begin
+        OldList:= nil;
+        if OnlyOne(NewGroups, Pair.Key) <> nil then OldList:= OnlyOne(OldGroups, Pair.Key);
+      end;
+      if OldList <> nil then CompareRoutine(OldList.ToArray, Pair.Value.ToArray, OldUses, NewUses, pPath);
     end;
   finally
     NewGroups.Free;

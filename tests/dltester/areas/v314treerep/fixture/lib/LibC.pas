@@ -2,6 +2,11 @@ unit LibC;
 
 interface
 
+uses LibB;
+
+type
+  TTone = LibB.TTone;
+
 function Weigh(pValue: Integer): Integer;
 
 implementation

@@ -90,11 +90,14 @@ begin
 end;
 
 function Attributes(const pText: string): TArray<TPictureAttr>;
+const
+  IN_DOUBLE_QUOTES = 2;
+  IN_SINGLE_QUOTES = 3;
 begin
   Result:= [];
   for var Found: TMatch in TRegEx.Matches(pText, RE_ATTR) do
   begin
-    var Value: string:= if Found.Groups.Count > 3 then Found.Groups[3].Value else Found.Groups[2].Value;
+    var Value: string:= if Found.Groups.Count > IN_SINGLE_QUOTES then Found.Groups[IN_SINGLE_QUOTES].Value else Found.Groups[IN_DOUBLE_QUOTES].Value;
     Result:= Result + [TPictureAttr.Create(Found.Groups[1].Value, DecodeXml(Value))];
   end;
 end;
@@ -173,8 +176,9 @@ begin
   var Box: TMatch:= TRegEx.Match(ValueOf(Root, 'viewBox'), RE_VIEW_BOX);
   if not Box.Success then Exit(PlainPicture(pSvg));
   var Size: string:= '';
+  var SizeText: TRegEx:= TRegEx.Create(RE_SIZE);
   for var Side: string in ['width', 'height'] do
-    if TRegEx.IsMatch(ValueOf(Root, Side), RE_SIZE) then Size:= Size + ' ' + Side + '="' + ValueOf(Root, Side) + '"';
+    if SizeText.IsMatch(ValueOf(Root, Side)) then Size:= Size + ' ' + Side + '="' + ValueOf(Root, Side) + '"';
   Result:= '<svg class="dl-picture"' + Size + ' viewBox="' + string.Join(' ', [Box.Groups[1].Value, Box.Groups[2].Value, Box.Groups[3].Value, Box.Groups[4].Value]) + '">' + #10 +
     Format('<image x="%s" y="%s" width="%s" height="%s" href="', [Box.Groups[1].Value, Box.Groups[2].Value, Box.Groups[3].Value, Box.Groups[4].Value]) +
     DataUri(ImageText(pSvg, pImageCss)) + '"/>' + #10 + LAYER_CSS + #10 + '<g class="dl-layer">' + #10 + Layer(Body, pLocalPages) + '</g>' + #10 + '</svg>';

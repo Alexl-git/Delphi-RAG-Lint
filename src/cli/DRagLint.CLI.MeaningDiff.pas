@@ -32,6 +32,12 @@ begin
   Result:= if pFile = '' then 'library' else Format('%s:%d', [pFile, pLine]);
 end;
 
+{ The parameters of a routine. The index holds other things for a field, a type or a value: they are left out. }
+function Shown(const pTarget, pSignature: string): string;
+begin
+  Result:= if pSignature.StartsWith('(') or pSignature.StartsWith(':') then pTarget + pSignature else pTarget;
+end;
+
 procedure WriteText(const pDiff: TMeaningDiff);
 begin
   for var Cause: TMeaningCause:= Low(TMeaningCause) to High(TMeaningCause) do
@@ -43,8 +49,8 @@ begin
       if not Headed then Writeln(CAUSE_HEADS[Cause], ':');
       Headed:= True;
       Writeln('  ', Item.Name);
-      Writeln('    before: ', Item.OldTarget, Item.OldSignature);
-      Writeln('    now:    ', Item.NewTarget, Item.NewSignature, '  (', Place(Item.NewFile, Item.NewLine), ')');
+      Writeln('    before: ', Shown(Item.OldTarget, Item.OldSignature));
+      Writeln('    now:    ', Shown(Item.NewTarget, Item.NewSignature), '  (', Place(Item.NewFile, Item.NewLine), ')');
       for var Site: TMeaningSite in Item.Sites do
         Writeln('    use:    ', Site.FilePath, ':', Site.Line, ':', Site.Col, if Site.Routine = '' then '' else '  in ' + Site.Routine);
     end;

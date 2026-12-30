@@ -956,7 +956,8 @@ const
   FRAME = 8;
 begin
   Result:= StoredNumber(pObj, PROP_HEIGHT);
-  if Result.Known or pObj.Incomplete or pObj.Has(PROP_HEIGHT) or not FForm.PixelsPerInch.Known or not MatchText(pObj.ClsName, EDITS) or SameText(pObj.Text('AutoSize'), 'False') then Exit;
+  if Result.Known or pObj.Incomplete or pObj.Has(PROP_HEIGHT) then Exit;
+  if not FForm.PixelsPerInch.Known or not MatchText(pObj.ClsName, EDITS) or SameText(pObj.Text('AutoSize'), 'False') then Exit;
   { these change the frame or the height of the line }
   for var Prop: TVisualProp in pObj.Props do
     if MatchText(Prop.Name, ['Style.BorderStyle', 'Properties.Images', 'Properties.AutoHeight']) then Exit;

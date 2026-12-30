@@ -34,7 +34,7 @@ Summary: 1 findings; 46276 uses compared, 1401 changed for a plain reason (moved
 
 Another order of a uses list alone is only a note.
 
-Not reported, because it is no surprise: the old declaration is gone or was moved to another unit, a new `override` of a method that was called before, a call whose arguments were changed too.
+Not reported, because it is no surprise: the old declaration is gone or was moved to another unit, a new `override` of a method that was called before, a call whose arguments were changed too, a type or a class that is only another name for the new one now.
 
 The exit code is 0 without a finding, 1 with at least one, 2 when the two indexes could not be compared. So a build script can stop on it.
 
@@ -57,7 +57,12 @@ The two states can also be two folders, each with its own index.
 * When a routine calls the same name several times and one more call was added, the line that is named can be the added one. The routine is right.
 * A name that is not certain in one of the indexes is counted as "not known" and never reported. That happens most often when an index was built without the index of the component
   libraries; the answer says so in a note.
+* Index a project (`index --project`), not only its folder: without the conditional defines of the project a branch such as `{$IFDEF VCL}` counts as left out, and two versions of a file can then differ in their uses lists only because of that.
 * Property values in form files are not compared.
+
+## Measured
+
+Nine open source code bases, an old and a new state of each, about 838,000 uses: 25 findings. 20 are right, 1 is wrong (generic and plain type, see above), 4 are right only for an index without the defines of the project.
 
 ## What it needs
 
