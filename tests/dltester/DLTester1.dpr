@@ -1873,6 +1873,8 @@ uses
   DLT.V314renunit.Lab in 'areas\v314renunit\DLT.V314renunit.Lab.pas',
   DLT.V314renunit.Plan in 'areas\v314renunit\DLT.V314renunit.Plan.pas',
   DLT.V314renunit.Write in 'areas\v314renunit\DLT.V314renunit.Write.pas',
+  DLT.Area.V314like in 'areas\v314like\DLT.Area.V314like.pas',
+  DLT.V314like.SetupLike in 'areas\v314like\DLT.V314like.SetupLike.pas',
   DLT.Area.V3131fields in 'areas\v3131fields\DLT.Area.V3131fields.pas',
   DLT.V3131fields.Flow in 'areas\v3131fields\DLT.V3131fields.Flow.pas',
   DLT.V3131fields.Place in 'areas\v3131fields\DLT.V3131fields.Place.pas',

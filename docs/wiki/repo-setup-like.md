@@ -1,0 +1,88 @@
+# Set up a dataset and its grid like another one (`repo setup-like`)
+
+One form is finished: its dataset has captions, formats, checks, calculated fields and a grid with the columns in the right
+order. The next form shows the same table with another `WHERE`. Since 2.14 one command sets up the second dataset and its grid
+like the first one. It shows one plan; nothing is written without `--apply` or `--select`, and `--undo` takes the run back.
+
+```
+drag-lint repo setup-like --from OrderList.dfm --dataset qOrders --to OrderPick.dfm --to-dataset qPick
+table  ORDERS
+like   OrderList.dfm qOrders, grid tvOrders
+set up OrderPick.dfm qPick, grid tvPick
+direction repo-to-dfm, 21 changes, 0 blocked, 0 unchecked
+[1] insert OrderPick.dfm qPickORDER_ID:  -> TIntegerField; DisplayLabel = 'Order no.'; FieldName = 'ORDER_ID'
+...
+[11] insert OrderPick.dfm tvPickQTY:  -> TcxGridDBColumn QTY
+  note: caption 'Pieces', width 50
+  needs change 3
+...
+[20] insert OrderPick.dfm qPick OnCalcFields:  -> qPickCalcFields
+# plan 1902d7261716b74d
+dry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)
+```
+
+Source and target can be on the same form. No repository is needed and none is changed.
+
+## What is taken over
+
+| part | what the target gets |
+|---|---|
+| fields | the persistent fields of the source, in its order, with class, caption, formats, alignment, width, `Visible` and lookup |
+| fields it has already | the values the source states; what only the target states stays, and a warning names it |
+| grid columns | the columns of the source grid in its order, with caption, width and editor |
+| code of fields | `OnValidate`, `OnGetText`, `OnChange`, ... under names of the target |
+| calculated fields | `OnCalcFields`, each field computed before another one reads it |
+| code of the grid | `OnCustomDrawCell` and the other column and view events drag-lint can read |
+| order | columns the target has already are moved to the order of the source; fields only when you choose that change, because code can count them (`Fields[0]`) |
+
+Component names follow the target: `qOrdersQTY` becomes `qPickQTY`, also inside the code. Each handler is a generated region
+(`{$REGION 'DLFR ...'}`), as `repo write-dfm` and `repo sync-events` write it. A second run has nothing to do.
+
+A dataset without persistent fields gets its first ones here. From then on it has only persistent fields at run time: a column of
+its SQL that gets none is gone for code and controls. The plan warns about it.
+
+## Blocked and refused
+
+A **blocked** change stands in the plan with its reason and is not written; the others are.
+
+* The SQL of the target does not return the field. The calculated fields and grid columns that need it are blocked with it.
+* A handler in the target was written by hand, or a generated one was edited. It stays.
+* A lookup names a dataset the target form does not have.
+
+The command is **refused** (exit code 1, nothing written) when it is not clear what is meant:
+
+* the two datasets are on different tables, on several tables, or the table is not known;
+* two grids show the dataset: name one with `--view` or `--to-view`, or leave the grid out with `--view none`;
+* the grids are of different kinds;
+* the target form or dataset is inherited, or the form file is binary;
+* the source has no persistent fields.
+
+## Choose changes
+
+Write the `# plan` line and the ids to a file and give `--select <file>`. A change that `needs` another one is refused without it.
+When a form or a unit changed since the dry run, the ids are refused.
+
+## Take it back
+
+```
+drag-lint repo setup-like --undo --to OrderPick.dfm
+```
+
+The form and its unit get the bytes they had before the last run. When one of them was changed since, nothing is written and the
+message names it. The file `OrderPick.dfm.setup-like-undo.json` beside the form belongs to this; the backups stay.
+
+## With a repository
+
+`--repo <file>` or `--project <project file>` adds what a form does not say, for example the code of a generated handler and
+facts of the table. Captions, formats and visibility always come from the source form.
+
+## Limits
+
+* Bands of a banded view and groups of a layout view are taken over with new columns; columns the target has already keep their
+  places there. In a `TDBGrid` too.
+* Properties of a column that drag-lint does not read (`Styles`, `Options`, `SortOrder`, ...) are named in a warning, not written.
+* The files are read from disk: save the forms first.
+
+Related: [[repo-write-dfm]], [[repo-sync-events]], [[field-repository-forms]].
+
+Exit code 0: done, a dry run included. 1: refused, or a file could not be read or written. 2: a wrong command line or selection.

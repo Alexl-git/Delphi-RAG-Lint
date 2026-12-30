@@ -34,6 +34,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`lint --fix --apply` ends with exit code 1 when nothing was written because every edit was refused.** It was 0. With `--json` such a repair says
   `"applied": false`.
 
+### Field Repository
+- **One command sets up a dataset and its grid like another one:** `repo setup-like --from <form> --dataset <name> --to <form> --to-dataset <name>`. Fields in the order of the source with captions, formats and `Visible`, grid columns in the order of the source grid with captions and widths, event code, and `OnCalcFields` in the right order: one plan, one `--apply`, and `--undo` takes it back. No repository is needed. What the other query does not return is blocked with the reason. [Wiki](docs/wiki/repo-setup-like.md)
+
 ### Index and links
 - **Form files of Delphi 2007 and older are read in the code page of the project.** With a declared page, `Caption = #207#235#224#242` and the letters
   of a binary form are the letters the author typed: search finds them and reports show them. Only the form files of such a project are read again.
