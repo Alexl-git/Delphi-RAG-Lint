@@ -15,6 +15,9 @@ TDLTV315lspendHeldTest.Dirty_PublishOfTheOtherServer
 @TDLTV315lspendHeldTest.Failed_LeavesTheQuickCheck
 	.proxy
 	.server
+@TDLTV315lspendHeldTest.Form_HasItsOwnFindings
+	.proxy
+	.server
 @TDLTV315lspendHeldTest.NewerSave_EndsTheCheck
 	.proxy
 	.server

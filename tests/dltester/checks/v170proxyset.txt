@@ -26,3 +26,36 @@ TDLV170ProxySettingsLiveTest.L5_NoFileIsAPlainRelay
 TDLV170ProxySettingsLiveTest.L6_AStaleFileIsAPlainRelay
 TDLV170ProxySettingsLiveTest.L7_CanBeSwitchedOff
 TDLV170ProxySettingsLiveTest.L8_MergeFlagsKeepTheNativeItems
+TDLV316MadeFeedTest.M1_MissingFileIsMadeOnce
+TDLV316MadeFeedTest.M2_OldFileIsReplacedInMemoryOnly
+TDLV316MadeFeedTest.M3_FailureIsToldAndTriedAgain
+TDLV316MadeFeedTest.M4_TheListingProjectWins
+TDLV316MadeFeedTest.M5_ASavedProjectIsReadAgain
+TDLV316MadeFeedTest.M6_NoGuessAmongSeveral
+TDLV316MadeFeedTest.M7_UnusableFileGivesWay
+TDLV316MadeFeedTest.M8_TimeOutIsTriedAgain
+TDLV316MadeFeedTest.M9_TheReasonStandsAtTheFile
+TDLV316MadeFeedTest.MA_ASingleFileIsNoTrouble
+TDLV316MadeLiveTest.N1_AnswersAsWithTheFile
+TDLV316MadeLiveTest.N2_TheUserIsTold
+TDLV316MadeLiveTest.N3_TheReasonAndTheFindingsStandTogether
+TDLV316MakeTest.P1_OptionsInLog
+@TDLV316MakeTest.P2_OwnSteps
+	.after build
+	.build hook
+	.hook that runs
+	.in a comment
+	.one of two
+	.own import
+	.own task
+	.step list
+	.step replaced
+	.unknown import
+	.way out of BDS
+@TDLV316MakeTest.P3_AttributesOfTheProject
+	.initial targets
+	.local property
+TDLV316MakeTest.P4_Uri
+TDLV316MakeTest.P5_Members
+TDLV316MakeTest.R1_MadeFromTheProject
+TDLV316MakeTest.R2_BrokenProjectSaysWhy

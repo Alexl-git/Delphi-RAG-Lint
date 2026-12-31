@@ -113,6 +113,9 @@ type
     [Test] procedure N1_AnswersAsWithTheFile;
     /// <summary>Settings that cannot be made: one message and a finding at the file, and DelphiLSP still runs.</summary>
     [Test] procedure N2_TheUserIsTold;
+    /// <summary>With the findings of drag-lint in the same editor (--merge-diagnostics) the reason and the findings stand together:
+    /// neither set takes the other away.</summary>
+    [Test] procedure N3_TheReasonAndTheFindingsStandTogether;
   end;
 
 implementation
@@ -485,6 +488,31 @@ begin
     Assert.IsTrue(Length(Shown) > 1, 'a finding, because RAD Studio shows no message');
     Assert.Contains(Shown[1], 'AlphaMain.pas');
     Assert.Contains(Shown[1], 'runs with ResolveFiles');
+  finally
+    S.Free;
+  end;
+end;
+
+procedure TDLV316MadeLiveTest.N3_TheReasonAndTheFindingsStandTogether;
+const
+  REASON = '"code":"project-settings"';
+  FINDING = 'mixed-case-hex';
+begin
+  FDemo.RealProject('Alpha', '<Target Name="Evil" BeforeTargets="ResolveFiles"/>');
+  var Main: string:= FDemo.MainUnit('Alpha');
+  TFile.WriteAllText(Main, TFile.ReadAllText(Main).Replace('implementation', 'const'#13#10'  MASK = $fF;'#13#10#13#10'implementation'));
+  var S: TPsSession:= TPsSession.Proxy(FDemo, ['--merge-diagnostics', '--db', FDemo.P('none.sqlite')]);
+  try
+    S.Open(FDemo, 'Alpha');
+    var Until_: UInt64:= TThread.GetTickCount64 + WARM_MS;
+    while not S.Trace.Contains(FINDING) and (TThread.GetTickCount64 < Until_) do Sleep(200);
+    S.Complete(FDemo, 'Alpha', 'n', 'nil', WARM_MS); { a request for the file: the reason goes out again }
+    Sleep(1000);
+    var Sets: TArray<string>:= S.Trace.Split(['"method":"textDocument/publishDiagnostics"']);
+    var Last: string:= Sets[High(Sets)];
+    Assert.IsTrue(Length(Sets) > 1, 'control: something is shown');
+    Assert.Contains(Last, REASON);
+    Assert.Contains(Last, FINDING);
   finally
     S.Free;
   end;

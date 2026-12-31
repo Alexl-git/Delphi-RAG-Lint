@@ -884,6 +884,14 @@ type
     function  ShownOf(AState: TObject): string;
     procedure SendFormFindings(AState: TObject; const APath, AJson: string; AGen: Integer);
     procedure DocClosed(const APath: string);
+  public
+    /// <summary>Sends the client a set of findings of the proxy itself (2.16: the reason for missing project settings) as if DelphiLSP
+    /// had published it: with the findings of drag-lint attached, now and in every later set, until DelphiLSP publishes its own.</summary>
+    /// <param name="ABody">A textDocument/publishDiagnostics notification, JSON without a header.</param>
+    /// <returns>False when ABody is no such notification; nothing was sent then.</returns>
+    /// <remarks>Any thread; takes the client lock and then the lock of the sets, as every other publish.</remarks>
+    function PublishForServer(const ABody: string): Boolean;
+  private
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
     /// <!-- drag-lint:auto -->C&gt;S: with MergeDiagnostics, didChange marks the document dirty and
@@ -4050,6 +4058,40 @@ begin
 end;
 
 { C>S: the file was closed. A full check of it ends; what is shown of ours goes, on the slow lane: this thread never writes to the client. }
+function TProxyMergeEngine.PublishForServer(const ABody: string): Boolean;
+begin
+  Result:= False;
+  var Uri, Method: string;
+  var Json:= TJSONObject.ParseJSONValue(ABody);
+  try
+    if (Json is not TJSONObject) or not Json.TryGetValue<string>('method', Method) or (Method <> METHOD_PUBLISH_DIAGNOSTICS) or
+      not Json.TryGetValue<string>('params.uri', Uri) then Exit;
+  finally
+    Json.Free;
+  end;
+  var Path: string:= TLSPServer.FileFromUri(Uri);
+  FClientLocker(
+    procedure
+    begin
+      var Obj: TObject;
+      var Frame: TBytes:= nil;
+      FDiagLock.Enter;
+      try
+        if not FDiagStates.TryGetValue(DocKey(Path), Obj) then
+        begin
+          Obj:= TDiagState.Create(Path);
+          FDiagStates.Add(DocKey(Path), Obj);
+        end;
+        TDiagState(Obj).FBody:= ABody;
+        Frame:= ComposePublish(ABody, TDiagState(Obj).FShown);
+      finally
+        FDiagLock.Leave;
+      end;
+      if Frame <> nil then FClientWriter(Frame);
+    end);
+  Result:= True;
+end;
+
 procedure TProxyMergeEngine.DocClosed(const APath: string);
 var
   Obj: TObject;

@@ -282,6 +282,8 @@ var
     pre-P0 path. Assigned once by RunLspProxy before any pump starts, never
     cleared, so the pumps read it without a lock. }
   GInterceptor: TFrameInterceptor = nil;
+  { 2.16: with a merge on, the proxy's own findings go through the engine, which attaches drag-lint's; True = sent }
+  GPublisher  : TFunc<string, Boolean> = nil;
   { Merge plan A5: the C>S answerer. nil unless --merge-definition or --merge-navigation. A frame it
     takes (True) is answered by the merge engine and NOT forwarded. Assigned
     with GInterceptor, never cleared. }
@@ -754,7 +756,8 @@ begin
     on E: Exception do Note:= 'drag-lint lsp --proxy: project settings not sent (' + E.ClassName + ': ' + E.Message + ').';
   end;
   { the user sees no stderr }
-  for var Told in GSettingsFeed.ForClient do WriteToClient(BuildFrame(TEncoding.UTF8.GetBytes(Told)));
+  for var Told in GSettingsFeed.ForClient do
+    if not (Assigned(GPublisher) and GPublisher(Told)) then WriteToClient(BuildFrame(TEncoding.UTF8.GetBytes(Told)));
   if Note <> '' then
   begin
     StdErrLine(Note);
@@ -1135,6 +1138,7 @@ begin
   { A second in-process call with merge OFF must not inherit the first call's
     interceptor. }
   GInterceptor:= nil;
+  GPublisher  := nil;
   GAnswerer   := nil;
   GFinisher   := nil;
   GSettingsFeed:= nil;
@@ -1177,6 +1181,11 @@ begin
         out AReplacement: TBytes): Boolean
       begin
         Result:= MergeEngine.Intercept(ADir, AFrame, ALen, AReplacement);
+      end;
+    GPublisher:=
+      function(ABody: string): Boolean
+      begin
+        Result:= MergeEngine.PublishForServer(ABody);
       end;
     MergeEngine.ClientWriter:= WriteToClient;
     MergeEngine.ClientLocker:=
