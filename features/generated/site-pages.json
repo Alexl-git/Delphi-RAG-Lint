@@ -828,8 +828,8 @@
     "version": "2.4.0"
   },
   "features/lint-all.md": {
-    "hash": "471e92bfea4b04ad8a9fcb1ee6ea15495236609723640e9357bf1a252bbe4f9c",
-    "version": "2.14.0"
+    "hash": "f609eaa25b1cf73303ae6786080823100c22632c270761b024848c03778ecaa0",
+    "version": "2.17.0"
   },
   "features/lint-buffer-unsaved.md": {
     "hash": "e6cac732d66112fbc724535b9bd06cbed5bcf5a277bdda0abe6f605bbd784b51",

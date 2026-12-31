@@ -49,7 +49,8 @@ A cause that one change repairs is reported once, with the number or the names o
 - `used-unit-not-resolvable`: once per missing unit; the other files that use it stand in the message.
 - `duplicate-unit-on-search-path`: once per name. In the index of a folder, copies that each lie beside a program of their own
   (the `Unit1` of every demo) are no conflict.
-- `unused-global`: five or more unused interface constants of one unit are one finding.
+- `unused-global`: five or more unused interface constants of one unit are one finding; so are five or more unused interface types, five or more
+  routines of the implementation that nothing calls, and five or more unused constants of the implementation with the same prefix.
 - `duplicate-code` leaves out two files of the same name: `duplicate-unit-on-search-path` says it already.
 - An unused component of a data module is reported by `datamodule-component-unused` only, not a second time by `dfm-component-unused`.
 
@@ -58,6 +59,32 @@ The text report also prints the same sentence only once per file when it would s
 still hold every finding.
 
 Rules of your own, written as a query on the index, run here too: see [own-rules](own-rules).
+
+## What three rules leave out (2.18)
+`case-same-branches`
+- A `case` that is a table is not reported: one short statement per label, also between `begin` and `end` or on two lines. A branch with only a comment counts as a row.
+- One row stays reported: at least four rows are the same statement with a text of their own, or with the name of their label in it, and a single row
+  repeats another. It looks like a copy that nobody changed. Other copied rows of a table are not found.
+- Branches that differ only in a part under `{$IFDEF}` are not the same.
+
+`try-except-swallowed`: a handler that tells of the error is not reported. It
+- raises, logs, shows a message or reads the exception,
+- calls a routine whose name speaks of an error and hands something over (`SendErrorNotification(x)`, `SSLerr(x)`),
+- writes `Result`, the name of the function, a `var` or an `out` parameter, also by `Inc`, `SetLength`, `VarClear` or `Finalize`,
+- makes the same call as the `try` with the same first argument: `SetStatus(Row, True)` and `SetStatus(Row, False)`.
+
+Two empty handlers hide nothing and are not reported: around `RaiseException` alone, which gives a thread its name in the debugger, and around a clean-up
+inside the `except` part of another `try`. A handler that only sets a field stays reported.
+
+`unused-global` does not report
+- a routine, constant or variable whose name stands in an object file that the unit links with `{$L file.obj}`. When that file is not there, nobody can
+  tell what it calls, and the routines and variables of the implementation are left out,
+- a declaration marked `deprecated`: it is kept for callers outside,
+- a constant in a list of codes (0, 1, 2, 3) or flags ($1, $2, $4) of at least four when two others of the list are used,
+- a constant of the implementation whose neighbours have the same prefix and are partly used: the list is kept whole. The same holds for a routine taken over from a C
+  header: an `external` one or a macro in capitals, with an underscore in its name. An import that is left over among used ones is not found any more.
+
+`--fix` leaves the one finding for a table alone: a person decides what is left over.
 
 ## Per-rule examples
 Pages that show one rule or switch through lint-all (for example the taint rules, secret-files or the

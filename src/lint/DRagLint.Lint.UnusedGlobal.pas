@@ -35,7 +35,10 @@ unit DRagLint.Lint.UnusedGlobal;
   (INBOX-orm3-server-153 item 2): `document --apply` writes symbol names into /// blocks
   (seealso cref, managed facts), and a name only a comment holds is not a use.
   Only ref-less suspects are tokenised, so the cost is one pass over the
-  sources, paid only when a suspect exists. }
+  sources, paid only when a suspect exists.
+
+  2.18 FALSE318: silent are a name in a linked object file, a deprecated declaration and a member of a partly used family
+  (prefix, C header, list of codes or flags); five or more left-over types, routines or constants of one prefix are one finding. }
 
 interface
 
@@ -66,7 +69,8 @@ const
 /// <remarks>
 /// Name-keyed and conservative: a homonym used anywhere in scope keeps
 /// a symbol silent, and so does a mention in a string or a compiler directive
-/// (text fallback); a mention in a comment does not. Not thread-safe. A symbol used only inside an inactive {$IFDEF}
+/// (text fallback); a mention in a comment does not. Since 2.18 a name in a linked object file, a deprecated declaration and a
+/// member of a partly used family are silent too, and a table of left-overs is one finding. Not thread-safe. A symbol used only inside an inactive {$IFDEF}
 /// branch is invisible to the refs but visible to the text fallback.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
@@ -91,7 +95,10 @@ uses
   , System.Classes
   , System.Math
   , System.IOUtils
+  , System.StrUtils
   , System.Generics.Collections
+  , System.Generics.Defaults { TComparer }
+  , System.RegularExpressions
   , DRagLint.Lint.SharedUnit
   , DRagLint.Lint.PackagedUnits
   , DRagLint.Diagnostics.OncePerCause { FewNames }
@@ -110,9 +117,11 @@ const
   { 2.11: this many constants of one interface that nothing names are a table kept whole (messages, codes of an API): one finding }
   TABLE_OF_CONSTS = 5;
   { 2.13: a constant of the implementation is one of a family (the codes of a protocol, the values of a C header) when this many
-    neighbours, line after line, share its prefix and this many of them are used }
+    neighbours share its prefix and this many of them are used. 2.18: several may stand on one line, and comments and empty lines,
+    up to FAMILY_GAP, may stand between two of them. }
   FAMILY_SIZE = 3;
   FAMILY_USED = 2;
+  FAMILY_GAP  = 15;
   MIN_PREFIX  = 2;
   { an unreadable file counts as this many mentions of every suspect: an unopened file is not evidence of absence }
   UNREADABLE_HITS = 1000;
@@ -200,7 +209,11 @@ var
   Findings  : TList<TLintFinding>;
   Packaged  : TPackagedUnits;
   Tables    : TObjectDictionary<Int64, TList<TSymbol>>; { file id -> its interface constants that nothing names }
-  FileConsts: TObjectDictionary<Int64, TDictionary<Integer, TSymbol>>; { file id -> its implementation constants by line }
+  TypeTables: TObjectDictionary<Int64, TList<TSymbol>>; { 2.18: file id -> its interface types that nothing names }
+  ImplTables: TObjectDictionary<string, TList<TSymbol>>; { 2.18: file id and prefix -> implementation constants that nothing names }
+  FileConsts: TObjectDictionary<string, TList<TSymbol>>; { file id and section -> its constants in the order of the text }
+  Sources   : TDictionary<Int64, string>; { file id -> text of a file with a suspect }
+  Objects   : TDictionary<Int64, string>; { file id -> the bytes of the object files it links, one character each }
 
   procedure AddCandidates(const AKind: string; const ASection: string);
   begin
@@ -436,70 +449,202 @@ var
       if (S.FileId = ASym.FileId) and UnitIds.ContainsKey(S.ParentId) then Exit(True);
   end;
 
-  { 'Z_' of Z_NO_FLUSH, 'fc' of fcList; '' for a name without such a prefix. }
+  { 'Z_' of Z_NO_FLUSH, 'fc' of fcList, 'ID' of IDTamil (2.18); '' for a name without such a prefix. }
   function PrefixOf(const AName: string): string;
   begin
     var N: Integer:= Pos('_', AName);
     if N >= MIN_PREFIX then Exit(LowerCase(Copy(AName, 1, N)));
     N:= 0;
     while (N < Length(AName)) and CharInSet(AName[N + 1], ['a'..'z']) do Inc(N);
-    Result:= if (N >= MIN_PREFIX) and (N < Length(AName)) then Copy(AName, 1, N) else '';
+    if (N >= MIN_PREFIX) and (N < Length(AName)) then Exit(Copy(AName, 1, N));
+    N:= 0;
+    while (N < Length(AName)) and CharInSet(AName[N + 1], ['A'..'Z']) do Inc(N);
+    Result:= if (N > MIN_PREFIX) and (N < Length(AName)) and CharInSet(AName[N + 1], ['a'..'z']) then Copy(AName, 1, N - 1) else '';
   end;
 
-  { The constants of the implementation of the file of ASym, by line. }
-  function ConstsAround(const ASym: TSymbol): TDictionary<Integer, TSymbol>;
+  { 2.18: a routine that somebody took over from a C header: imported (sqlite3_step) or a macro (IN4_CLASSA). }
+  function IsOfCHeader(const ASym: TSymbol): Boolean;
   begin
-    if FileConsts.TryGetValue(ASym.FileId, Result) then Exit;
-    Result:= TDictionary<Integer, TSymbol>.Create;
-    FileConsts.Add(ASym.FileId, Result);
+    Result:= MatchStr(KindOf[ASym.Id], ROUTINE_KINDS) and ASym.Name.Contains('_')
+      and (ContainsText(ASym.Directives, 'external') or (ASym.Name = UpperCase(ASym.Name)));
+  end;
+
+  { The constants of the section of ASym in its file and the routines out of a C header, in the order of the text. }
+  function ConstsAround(const ASym: TSymbol): TList<TSymbol>;
+  begin
+    var Key: string:= IntToStr(ASym.FileId) + '|' + LowerCase(ASym.Section);
+    if FileConsts.TryGetValue(Key, Result) then Exit;
+    Result:= TList<TSymbol>.Create;
+    FileConsts.Add(Key, Result);
     for var C: TSymbol in Cands do
-      if (C.FileId = ASym.FileId) and (KindOf[C.Id] = 'const') and SameText(C.Section, SECTION_IMPL) then Result.AddOrSetValue(C.StartLine, C);
+      if (C.FileId = ASym.FileId) and SameText(C.Section, ASym.Section) and ((KindOf[C.Id] = 'const') or IsOfCHeader(C)) then Result.Add(C);
+    Result.Sort(TComparer<TSymbol>.Construct(
+      function(const L, R: TSymbol): Integer
+      begin
+        Result:= L.StartLine - R.StartLine;
+        if Result = 0 then Result:= L.StartCol - R.StartCol;
+      end));
   end;
 
-  { One value of a family whose other values are used: the list is kept whole. }
-  function IsOfUsedFamily(const ASym: TSymbol): Boolean;
+  { 2.18: True when AHigh follows ALow in a list of codes (0, 1, 2, 3) or of flags ($1, $2, $4). }
+  function NextInList(const ALow, AHigh: TSymbol): Boolean;
+  const
+    NO_NUMBER = -1;
+    LARGEST = High(Int64) div 2; { its double still fits }
+
+    function NumberOf(const AConst: TSymbol): Int64;
+    begin
+      Result:= StrToInt64Def(TRegEx.Match(AConst.Signature, '(?<== )(\$[0-9A-Fa-f]+|\d+)$').Value, NO_NUMBER);
+    end;
+
   begin
-    if (KindOf[ASym.Id] <> 'const') or not SameText(ASym.Section, SECTION_IMPL) then Exit(False);
+    var First: Int64:= NumberOf(ALow);
+    var Second: Int64:= NumberOf(AHigh);
+    Result:= (First <> NO_NUMBER) and (First <= LARGEST) and ((Second = First + 1) or (First > 0) and (Second = 2 * First));
+  end;
+
+  { One value of a family whose other values are used: the list is kept whole. A family has a prefix (implementation only) or, with
+    AByNumber, values one after the other. }
+  function IsOfUsedFamily(const ASym: TSymbol; AByNumber: Boolean): Boolean;
+  begin
+    if AByNumber and (KindOf[ASym.Id] <> 'const') then Exit(False);
+    if not AByNumber and (not SameText(ASym.Section, SECTION_IMPL) or not ((KindOf[ASym.Id] = 'const') or IsOfCHeader(ASym))) then Exit(False);
     var Prefix: string:= PrefixOf(ASym.Name);
-    if Prefix = '' then Exit(False);
-    var ByLine: TDictionary<Integer, TSymbol>:= ConstsAround(ASym);
+    if not AByNumber and (Prefix = '') then Exit(False);
+    var Consts: TList<TSymbol>:= ConstsAround(ASym);
+    var Own: Integer:= 0;
+    while (Own < Consts.Count) and (Consts[Own].Id <> ASym.Id) do Inc(Own);
     var Size: Integer:= 0;
     var Used: Integer:= 0;
     for var Step: Integer in [-1, 1] do
     begin
-      var Line: Integer:= ASym.StartLine + Step;
-      var Near: TSymbol;
-      while ByLine.TryGetValue(Line, Near) and (PrefixOf(Near.Name) = Prefix) do
+      var At: Integer:= Own + Step;
+      while (At >= 0) and (At < Consts.Count) and (Abs(Consts[At].StartLine - Consts[At - Step].StartLine) <= FAMILY_GAP) do
       begin
+        if not (if AByNumber then NextInList(Consts[Min(At, At - Step)], Consts[Max(At, At - Step)]) else PrefixOf(Consts[At].Name) = Prefix) then Break;
         Inc(Size);
-        if IsUsed(Near) or NamedInText(Near) then Inc(Used);
-        Inc(Line, Step);
+        if IsUsed(Consts[At]) or NamedInText(Consts[At]) then Inc(Used);
+        Inc(At, Step);
       end;
     end;
     Result:= (Size >= FAMILY_SIZE) and (Used >= FAMILY_USED);
   end;
 
-  { One finding for a table of constants, else one for each. }
-  procedure ReportConsts(const AConsts: TList<TSymbol>);
+  { The text of the file of ASym; '' when it cannot be read. }
+  function SourceOf(const ASym: TSymbol): string;
   begin
-    if AConsts.Count < TABLE_OF_CONSTS then
+    if Sources.TryGetValue(ASym.FileId, Result) then Exit;
+    Result:= '';
+    try
+      Result:= TSourceFile.ReadAllText(AStore.GetFilePath(ASym.FileId), TSourcePage.Machine);
+    except
+      on EInOutError do Result:= ''; { CountSuspects met the same file and kept its names silent }
+    end;
+    Sources.Add(ASym.FileId, Result);
+  end;
+
+  { 2.18: `OneKB: Int64 = 1024 deprecated 'Use COneKB';` is kept for callers outside. }
+  function IsDeprecated(const ASym: TSymbol): Boolean;
+  begin
+    var Lines: TArray<string>:= SourceOf(ASym).Split([#10], ASym.StartLine + 1);
+    if (ASym.StartLine < 1) or (ASym.StartLine > Length(Lines)) then Exit(False);
+    var Rest: string:= Lines[ASym.StartLine - 1].Substring(Max(0, ASym.StartCol - 1));
+    Result:= TRegEx.IsMatch(Rest, '^([^;'']|''[^'']*'')*\bdeprecated\b', [roIgnoreCase]);
+  end;
+
+  { The object files that the file of ASym links with a $L directive, their bytes one after the other; '' without such a directive.
+    An object file that is not there can call anything: #0 says so. }
+  function LinkedObjects(const ASym: TSymbol): string;
+  const
+    UNREAD = #0;
+  begin
+    if Objects.TryGetValue(ASym.FileId, Result) then Exit;
+    var Parts: TArray<string>:= nil;
+    var Folder: string:= ExtractFilePath(AStore.GetFilePath(ASym.FileId));
+    for var M: TMatch in TRegEx.Matches(SourceOf(ASym), '\{\$L(?:INK)?\s+(?:''([^'']+)''|([^}\s]+))\s*\}', [roIgnoreCase]) do
     begin
-      for var C: TSymbol in AConsts do Report(C);
+      var Name: string:= M.Groups[M.Groups.Count - 1].Value.Replace('*', TPath.GetFileNameWithoutExtension(AStore.GetFilePath(ASym.FileId)));
+      if not TPath.HasExtension(Name) then Name:= Name + '.obj';
+      if not TPath.IsPathRooted(Name) then Name:= TPath.Combine(Folder, Name);
+      if not TFile.Exists(Name) then
+      begin
+        Parts:= [UNREAD];
+        Break;
+      end;
+      try
+        Parts:= Parts + [TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(Name))];
+      except
+        on EInOutError do Exit(UNREAD); { not cached: the next question reads it again }
+      end;
+    end;
+    Result:= string.Join(' ', Parts);
+    Objects.Add(ASym.FileId, Result);
+  end;
+
+  { 2.18: True for a routine, a constant or a variable of the implementation whose name stands in an object file of the unit: the
+    linker joins the two (_memset, zcalloc, _fltused), no Pascal line names it. }
+  function IsForTheLinker(const ASym: TSymbol): Boolean;
+  const
+    LINKED_KINDS: array[0..3] of string = ('function', 'procedure', 'const', 'var');
+  begin
+    if not SameText(ASym.Section, SECTION_IMPL) or not MatchStr(KindOf[ASym.Id], LINKED_KINDS) then Exit(False);
+    var Bytes: string:= LinkedObjects(ASym);
+    if Bytes = '' then Exit(False);
+    { without the object file: a constant with a value of its own is no name for the linker }
+    if Bytes = #0 then Exit((KindOf[ASym.Id] <> 'const') or ASym.Name.StartsWith('_'));
+    var Name: string:= ASym.Name.TrimLeft(['_']);
+    Result:= False;
+    var P: Integer:= Pos(Name, Bytes);
+    while (P > 0) and not Result do
+    begin
+      Result:= ((P = 1) or not CharInSet(Bytes[P - 1], ['A'..'Z', 'a'..'z']))
+        and ((P + Length(Name) > Length(Bytes)) or not CharInSet(Bytes[P + Length(Name)], ['A'..'Z', 'a'..'z', '0'..'9', '_']));
+      P:= Pos(Name, Bytes, P + 1);
+    end;
+  end;
+
+  { One finding for a table of constants, types or routines, else one for each. AWhole: the message names all of them. }
+  procedure ReportTable(const ATable: TList<TSymbol>; const AWhat: string; AWhole: Boolean = True);
+  begin
+    if ATable.Count < TABLE_OF_CONSTS then
+    begin
+      for var C: TSymbol in ATable do Report(C);
       Exit;
     end;
     var Names: TArray<string>:= nil;
-    var First: TSymbol:= AConsts[0];
-    for var C: TSymbol in AConsts do
+    var First: TSymbol:= ATable[0];
+    for var C: TSymbol in ATable do
     begin
       Names:= Names + [C.Name];
       if C.StartLine < First.StartLine then First:= C;
     end;
     var Fd: TLintFinding:= TLintFinding.AtSymbol(UNUSED_GLOBAL_RULE, AStore.GetFilePath(First.FileId), First, 'hint');
-    Fd.Message:= Format('%d constants of this unit (interface section) are never named in the project: %s. Remove what is left over; ' +
-      'a table that is kept whole can stay.', [AConsts.Count, FewNames(Names)]);
+    Fd.Message:= Format('%d %s of this unit (%s section) are never named in %s: %s. Remove what is left over; ' +
+      'a table that is kept whole can stay.', [ATable.Count, AWhat, First.Section,
+      if SameText(First.Section, SECTION_IMPL) then 'it' else 'the project', if AWhole then string.Join(', ', Names) else FewNames(Names)]);
     Findings.Add(Fd);
   end;
 
+  procedure AddTo(const ATables: TObjectDictionary<Int64, TList<TSymbol>>; const ASym: TSymbol);
+  begin
+    if not ATables.ContainsKey(ASym.FileId) then ATables.Add(ASym.FileId, TList<TSymbol>.Create);
+    ATables[ASym.FileId].Add(ASym);
+  end;
+
+  { Interface types, routines and constants of a family wait for the rest of their table; everything else is reported at once. }
+  procedure ReportOrKeep(const ASym: TSymbol);
+  begin
+    if IsPointerBesideItsType(ASym) or IsOfUsedFamily(ASym, False) then Exit;
+    if (KindOf[ASym.Id] = 'type') and SameText(ASym.Section, SECTION_INTF) then AddTo(TypeTables, ASym)
+    else if MatchStr(KindOf[ASym.Id], ROUTINE_KINDS) or (KindOf[ASym.Id] = 'const') and (PrefixOf(ASym.Name) <> '') then
+    begin
+      { the routines of one unit wait together }
+      var Key: string:= IntToStr(ASym.FileId) + '|' + (if KindOf[ASym.Id] = 'const' then PrefixOf(ASym.Name) else '');
+      if not ImplTables.ContainsKey(Key) then ImplTables.Add(Key, TList<TSymbol>.Create);
+      ImplTables[Key].Add(ASym);
+    end
+    else Report(ASym);
+  end;
 begin
   Result:= nil;
   if AStore = nil then Exit;
@@ -514,7 +659,11 @@ begin
   Findings := TList<TLintFinding>.Create;
   Packaged := TPackagedUnits.Create(AStore);
   Tables   := TObjectDictionary<Int64, TList<TSymbol>>.Create([doOwnsValues]);
-  FileConsts:= TObjectDictionary<Int64, TDictionary<Integer, TSymbol>>.Create([doOwnsValues]);
+  TypeTables:= TObjectDictionary<Int64, TList<TSymbol>>.Create([doOwnsValues]);
+  ImplTables:= TObjectDictionary<string, TList<TSymbol>>.Create([doOwnsValues]);
+  FileConsts:= TObjectDictionary<string, TList<TSymbol>>.Create([doOwnsValues]);
+  Sources  := TDictionary<Int64, string>.Create;
+  Objects  := TDictionary<Int64, string>.Create;
   try
     for var U in AStore.FindSymbolsByKind(KIND_UNIT, False, MaxInt) do UnitIds.AddOrSetValue(U.Id, True);
     for var K in BOTH_KINDS do
@@ -552,6 +701,7 @@ begin
           TlbOf.Add(C.FileId, IsTlb);
         end;
         if IsTlb then Continue; { v161 FP-SCOPE: generated COM contract }
+        if IsForTheLinker(C) or IsDeprecated(C) or IsOfUsedFamily(C, True) then Continue;
         { an interface symbol of a shared unit may be used by a sibling project }
         if SameText(C.Section, SECTION_INTF) then
         begin
@@ -579,14 +729,12 @@ begin
             if Verdict in [svUsedElsewhere, svUndecided] then Continue;
           end;
         end;
-        if (KindOf[C.Id] = 'const') and SameText(C.Section, SECTION_INTF) then
-        begin
-          if not Tables.ContainsKey(C.FileId) then Tables.Add(C.FileId, TList<TSymbol>.Create);
-          Tables[C.FileId].Add(C);
-        end
-        else if not IsPointerBesideItsType(C) and not IsOfUsedFamily(C) then Report(C);
+        if (KindOf[C.Id] = 'const') and SameText(C.Section, SECTION_INTF) then AddTo(Tables, C)
+        else ReportOrKeep(C);
       end;
-      for var Table: TList<TSymbol> in Tables.Values do ReportConsts(Table);
+      for var Table: TList<TSymbol> in Tables.Values do ReportTable(Table, 'constants', False);
+      for var Table: TList<TSymbol> in TypeTables.Values do ReportTable(Table, 'types');
+      for var Table: TList<TSymbol> in ImplTables.Values do ReportTable(Table, if KindOf[Table[0].Id] = 'const' then 'constants' else 'routines');
     finally
       SibRefs.Free;
       TlbOf.Free;
@@ -595,7 +743,11 @@ begin
     TLintFinding.SortByLocation(Findings);
     Result:= Findings.ToArray;
   finally
+    Objects.Free;
+    Sources.Free;
     FileConsts.Free;
+    ImplTables.Free;
+    TypeTables.Free;
     Tables.Free;
     Packaged.Free;
     Findings.Free;

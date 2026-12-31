@@ -2263,6 +2263,7 @@ var
   Nm              : string         ;
 begin
   Result:= nil;
+  if AFinding.Message.Contains('kept whole') then Exit; { 2.18: one finding for a table; a person decides what is left over }
   if not OpenFx(AFinding.FilePath, ALines, Fx) then Exit;
   N:= Fx.NodeAt(AFinding.StartLine, AFinding.StartCol);
   if (N.NodeType <> 'identifier') or not StartsAt(N, AFinding.StartLine, AFinding.StartCol) then Exit;
