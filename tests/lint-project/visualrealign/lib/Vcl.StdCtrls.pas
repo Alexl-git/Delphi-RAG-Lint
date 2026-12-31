@@ -74,6 +74,10 @@ type
   published
     property Font;
   end;
+  TCustomMemo = class(TCustomEdit)
+  end;
+  TMemo = class(TCustomMemo)
+  end;
 
 implementation
 

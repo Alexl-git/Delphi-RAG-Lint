@@ -16,8 +16,10 @@ TDLTV315ThreadEndRuleTest.ClassOfAnUnusedUnit
 @TDLTV315ThreadEndRuleTest.MarkedLinesOnly
 	.channel
 	.flags
+	.gathered
 	.handles
 	.objects
+	.outside
 	.pumps
 	.session
 	.tasks

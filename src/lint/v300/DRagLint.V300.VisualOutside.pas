@@ -53,6 +53,31 @@ type
     function AtBorder(const pForm: TVisualForm; out pLost: TPoint): TArray<TVisualFinding>;
   end;
 
+  /// <summary>A finding and the room that would cure it.</summary>
+  TVisualRoomWanted = record
+    /// <summary>The rule.</summary>
+    Rule: string;
+    /// <summary>The control the finding stands at. Owned by the form.</summary>
+    Obj: TVisualObject;
+    /// <summary>The container that is too small: the parent of Obj, or Obj itself for a frame placed smaller than its content.</summary>
+    Parent: TVisualObject;
+    /// <summary>The pixels the container is too narrow and too low; 0 = enough.</summary>
+    Across, Down: Integer;
+    /// <summary>What the rule says, without the full stop.</summary>
+    Text: string;
+    /// <summary>Why a larger container does not cure it, or the pixels are not sure; '' = it does.</summary>
+    Why: string;
+  end;
+
+  /// <summary>Finds the containers that are too small.</summary>
+  IVisualRoomSeeker = interface
+    ['{64D99913-E7BA-4F7A-A43E-4EF640A7A11F}']
+    /// <summary>The containers of one form as it is now.</summary>
+    /// <param name="pForm">The form with its layout calculated.</param>
+    /// <returns>One entry for each finding of dfm-control-outside-parent and dfm-control-cut-at-open.</returns>
+    function Wanted(const pForm: TVisualForm): TArray<TVisualRoomWanted>;
+  end;
+
   /// <summary>Entry points that TV151Dispatch calls.</summary>
   /// <remarks>Stateless. The rule needs the ancestor forms, so it runs in lint-all only.</remarks>
   TV300VisualOutsideRules = class
@@ -73,6 +98,10 @@ type
     /// <param name="pRun">See CheckOf. One answer serves all forms: it reads the code of the project once.</param>
     /// <returns>The check.</returns>
     class function WindowButtonsOf(const pRun: TVisualRun): IVisualWindowButtons; static;
+    /// <summary>The findings of both rules with the room each needs, for form-realign; without the buttons at the border of a window.</summary>
+    /// <param name="pRun">See WindowButtonsOf.</param>
+    /// <returns>The check.</returns>
+    class function RoomSeekerOf(const pRun: TVisualRun): IVisualRoomSeeker; static;
   end;
 
 implementation
@@ -85,6 +114,7 @@ uses
   DRagLint.Report.FormTree,
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
+  DRagLint.V300.VisualOutsideCode,
   DRagLint.Visual.ClassFacts,
   DRagLint.Visual.Stacks,
   DRagLint.Visual.WindowSize;
@@ -92,8 +122,6 @@ uses
 const
   CATEGORY_VISUAL = 'visual';
   HINT = 'hint';
-  UNIT_EXTENSION = '.pas';
-  SELF_NAME = 'self';
   DESIGN_SIZE = 'DesignSize';
   { a single column or row is the edge of a border }
   PIXELS_OUTSIDE = 2;
@@ -103,49 +131,30 @@ const
   PAGE_DOUBT = 8;
   { the controls of a frame a message names }
   NAMES_SHOWN = 3;
-  { with these Windows chooses the size of the window }
-  SIZE_BY_WINDOWS: array[0..1] of string = ('poDefault', 'poDefaultSizeOnly');
-  { what code can do to a member of a stack, so that the stack needs another room }
-  STACK_CHANGES = [ccSize, ccPlace, ccShown, ccHanded, ccWith];
-  { what code can do to a parent, so that it has another room; its text, colour and Visible are no reason }
-  ROOM_CHANGES = [ccSize, ccHanded, ccWith];
-  { what code can do to a control, so that it ends elsewhere }
-  PLACE_CHANGES = [ccSize, ccPlace, ccHanded, ccWith];
+
   { the values that say where a control lies }
   PLACING: array[0..7] of string = ('Left', 'Top', 'Width', 'Height', 'ClientWidth', 'ClientHeight', 'Align', 'Anchors');
-  { the third column: 1 when the size changes, 0 when only the place does }
-  SQL_MOVES = 'SELECT f.path, COALESCE(r.receiver_text, ''''), LOWER(r.name_text) NOT IN (''left'', ''top'', ''parent'') FROM refs r ' +
-    'JOIN files f ON f.id = r.file_id WHERE ' +
-    '((r.kind = ''write'' OR r.access_mode = ''write'') AND LOWER(r.name_text) IN (''left'', ''top'', ''width'', ''height'', ''clientwidth'', ' +
-    '''clientheight'', ''boundsrect'', ''align'', ''anchors'', ''autosize'', ''parent'', ''windowstate'', ''borderstyle'')) ' +
-    'OR LOWER(r.name_text) IN (''setbounds'', ''scaleby'', ''changescale'')';
 
 type
-  TOutsideCheck = class(TInterfacedObject, IVisualCheck, IVisualWindowButtons)
+  TOutsideCheck = class(TInterfacedObject, IVisualCheck, IVisualWindowButtons, IVisualRoomSeeker)
   strict private
     FRun: TVisualRun;
     FLook: TVisualLook; { while Look runs, else nil }
-    { the unit in lower case, '|' and the component, '' for the form itself; True when code sets the size, False for the place only }
-    FMoves: TDictionary<string, Boolean>;
+    FCode: TOutsideCode;
     FFindings: TList<TVisualFinding>;
-    procedure LoadMoves;
-    procedure AddMove(const pPath, pReceiver: string; pSize: Boolean);
-    procedure AddName(const pKey: string; pSize: Boolean);
-    function MovedInCode(const pForm: TVisualForm; const pObj: TVisualObject; pSizeOnly: Boolean): Boolean;
-    function SizedByCode(const pForm: TVisualForm; const pParent: TVisualObject; pWide: Boolean): string;
-    function PlacedByCode(const pForm: TVisualForm; const pObj: TVisualObject): string;
+    FWanted: TList<TVisualRoomWanted>; { the same findings, for form-realign }
+    procedure AddWanted(const pParent: TVisualObject; pAcross, pDown: Integer; const pWhy: string);
     procedure AddUnsure(const pObj: TVisualObject; const pWhy: string);
     procedure AddSkipped(const pObj: TVisualObject);
     function SeenPart(const pForm: TVisualForm; const pObj: TVisualObject; out pWholeOnly: Boolean): TRect;
     procedure AddFinding(const pForm: TVisualForm; const pObj: TVisualObject; const pText: string; const pRule: string = RULE_OUTSIDE_PARENT);
-    function OtherSizeWhenOpen(const pForm: TVisualForm): string;
     function RuleForSide(const pForm: TVisualForm; const pParent: TVisualObject; pWide: Boolean; out pWhy: string): string;
-    function ChangedStack(const pForm: TVisualForm; const pStack: TVisualStack): string;
     procedure AddStack(const pForm: TVisualForm; const pParent: TVisualObject; const pStack: TVisualStack; pRoom: Integer);
-    procedure CheckStack(const pForm: TVisualForm; const pParent: TVisualObject; const pStack: TVisualStack; pRoom: Integer);
+    procedure AddStackRoom(const pParent: TVisualObject; pSide: TStackSide; pPixels: Integer; pSure: Boolean);
     procedure CheckOpposite(const pForm: TVisualForm; const pParent: TVisualObject; const pA, pB: TVisualStack; pRoom: Integer);
     procedure CheckStacks(const pForm: TVisualForm; const pParent: TVisualObject);
     procedure CheckForm(const pForm: TVisualForm);
+    procedure CheckPlaces(const pForm: TVisualForm);
     procedure CheckObject(const pForm: TVisualForm; const pObj: TVisualObject);
     function LostInFrame(const pForm: TVisualForm; const pObj: TVisualObject; const pOwn: TPoint): TPoint;
     procedure CheckFrame(const pForm: TVisualForm; const pFrame: TVisualObject);
@@ -154,6 +163,7 @@ type
   public
     constructor Create(const pRun: TVisualRun);
     function AtBorder(const pForm: TVisualForm; out pLost: TPoint): TArray<TVisualFinding>;
+    function Wanted(const pForm: TVisualForm): TArray<TVisualRoomWanted>;
     destructor Destroy; override;
     procedure Look(const pForm: TVisualForm; const pLook: TVisualLook);
     function Run: TArray<TLintFinding>;
@@ -240,128 +250,21 @@ begin
   var Area:= pObj.Parent.Client.Rect;
   Result:= pObj.Parent.DesignSize(Size) and (Size.X = Area.Width) and (Size.Y = Area.Height);
 end;
-{ ---------- code ---------- }
-
 constructor TOutsideCheck.Create(const pRun: TVisualRun);
 begin
   inherited Create;
   FFindings:= TList<TVisualFinding>.Create;
-  FMoves:= TDictionary<string, Boolean>.Create;
+  FWanted:= TList<TVisualRoomWanted>.Create;
   FRun:= pRun;
-  LoadMoves;
+  FCode:= TOutsideCode.Create(pRun);
 end;
 
 destructor TOutsideCheck.Destroy;
 begin
-  FMoves.Free;
+  FCode.Free;
+  FWanted.Free;
   FFindings.Free;
   inherited;
-end;
-
-procedure TOutsideCheck.LoadMoves;
-begin
-  var Index:= TIndexReader.Create(FRun.Project.Store);
-  try
-    if not Index.Ready then
-      Exit;
-    var Query:= Index.Open(SQL_MOVES, []);
-    try
-      while not Query.Eof do
-      begin
-        AddMove(LowerCase(Query.Fields[0].AsString), LowerCase(Query.Fields[1].AsString), Query.Fields[2].AsInteger <> 0);
-        Query.Next;
-      end;
-    finally
-      Query.Free;
-    end;
-  finally
-    Index.Free;
-  end;
-end;
-
-procedure TOutsideCheck.AddName(const pKey: string; pSize: Boolean);
-begin
-  var Known: Boolean;
-  if not FMoves.TryGetValue(pKey, Known) then
-    Known:= False;
-  FMoves.AddOrSetValue(pKey, Known or pSize);
-end;
-
-{ `Panel1.Width:= ..` moves panel1 of the form beside the unit; `Form2.Panel1.Width:= ..` moves a panel1 of any form. Without a receiver it is
-  the form itself. }
-procedure TOutsideCheck.AddMove(const pPath, pReceiver: string; pSize: Boolean);
-begin
-  if pReceiver = '' then
-  begin
-    AddName(pPath + '|', pSize);
-    Exit;
-  end;
-  var Before:= False;
-  for var Part in pReceiver.Split(['.']) do
-  begin
-    var Name:= Part.Trim;
-    if Name = SELF_NAME then
-      Name:= '';
-    AddName(pPath + '|' + Name, pSize);
-    if Before then
-      AddName('|' + Name, pSize);
-    Before:= Name <> '';
-  end;
-end;
-
-function TOutsideCheck.MovedInCode(const pForm: TVisualForm; const pObj: TVisualObject; pSizeOnly: Boolean): Boolean;
-
-  function Moves(const pKey: string): Boolean;
-  begin
-    var Size: Boolean;
-    Result:= FMoves.TryGetValue(pKey, Size) and (Size or not pSizeOnly);
-  end;
-
-begin
-  var Name:= LowerCase(pObj.ObjName);
-  Result:= Moves(LowerCase(ChangeFileExt(pForm.Path, UNIT_EXTENSION)) + '|' + Name) or (Name <> '') and Moves('|' + Name) or
-    (pObj.Parent = nil) and Moves(LowerCase(ChangeFileExt(pForm.Path, UNIT_EXTENSION)) + '|');
-  if not Result then
-    for var Prop in pObj.Props do
-      if Moves(LowerCase(ChangeFileExt(Prop.Path, UNIT_EXTENSION)) + '|' + (if pObj.Parent = nil then '' else Name)) then
-        Exit(True);
-end;
-
-{ Does the size of the parent follow that of the control around it? }
-function Follows(const pObj: TVisualObject; pWide: Boolean): Boolean;
-begin
-  if SameText(pObj.Align, 'alNone') then
-    Result:= if pWide then [anLeft, anRight] <= pObj.Anchors else [anTop, anBottom] <= pObj.Anchors
-  else
-    Result:= if pWide then not MatchText(pObj.Align, ['alLeft', 'alRight']) else not MatchText(pObj.Align, ['alTop', 'alBottom']);
-end;
-
-{ Can code make the parent larger, by its own size or by that of a control it follows? '' or the reason. }
-function TOutsideCheck.SizedByCode(const pForm: TVisualForm; const pParent: TVisualObject; pWide: Boolean): string;
-begin
-  Result:= '';
-  if pParent.Parent <> nil then
-    Result:= TVisualRun.InWords(FRun.ChangesInCode(pForm, pParent, ROOM_CHANGES));
-  if Result <> '' then
-    Exit(Result + ' (' + pParent.ObjName + ')');
-  var Up:= pParent;
-  while Up <> nil do
-  begin
-    if MovedInCode(pForm, Up, True) then
-      Exit(if Up.Parent = nil then 'code sets the size of the form' else 'code sets the size of ' + Up.ObjName);
-    Up:= if Follows(Up, pWide) then Up.Parent else nil;
-  end;
-end;
-
-{ Can code put the control elsewhere? A new text or font changes only what is as large as its text. '' or the reason. }
-function TOutsideCheck.PlacedByCode(const pForm: TVisualForm; const pObj: TVisualObject): string;
-begin
-  var Wanted: TCodeChanges:= PLACE_CHANGES;
-  if pObj.Facts.Role in [vrLabel, vrStaticText, vrDataText, vrCheck, vrGraphic, vrUnknown] then
-    Wanted:= Wanted + [ccText, ccFont];
-  Result:= TVisualRun.InWords(FRun.ChangesInCode(pForm, pObj, Wanted));
-  if (Result = '') and MovedInCode(pForm, pObj, False) then
-    Result:= 'code moves it';
 end;
 
 { For form-check: no finding although the form file says that the control ends outside. }
@@ -431,7 +334,7 @@ begin
   end;
   if (Cut = nil) and (Close = nil) then
     Exit;
-  if FRun.ChangedInCode(pForm, pObj) or MovedInCode(pForm, pObj, False) or (SizedByCode(pForm, pObj.Parent, True) + SizedByCode(pForm, pObj.Parent, False) <> '') then
+  if FCode.Changed(pForm, pObj) or (FCode.SizedByCode(pForm, pObj.Parent, True) + FCode.SizedByCode(pForm, pObj.Parent, False) <> '') then
     Exit;
   var Lost:= pWindow.Lost;
   AddFinding(pForm, pObj, Format('%s %s: %s of %s. The file stores the outer size, %d x %d px, of which Windows 10 and 11 leave %d x %d px inside: %s%d px less in width and %d px less in height ' +
@@ -453,6 +356,12 @@ end;
 procedure TOutsideCheck.CheckForm(const pForm: TVisualForm);
 begin
   CheckWindow(pForm);
+  CheckPlaces(pForm);
+end;
+
+{ Everything but the buttons at the border of a window. }
+procedure TOutsideCheck.CheckPlaces(const pForm: TVisualForm);
+begin
   for var Obj in pForm.Objects do
   begin
     if IsJudged(Obj) and KeepsPlaces(Obj.Parent) and not RoomOf(Obj.Parent).IsEmpty and PlacedHere(pForm, Obj) then
@@ -470,53 +379,32 @@ end;
 procedure TOutsideCheck.AddFinding(const pForm: TVisualForm; const pObj: TVisualObject; const pText: string; const pRule: string);
 begin
   FFindings.Add(TVisualFinding.Make(pRule, pForm, pObj, pText));
+  var Room:= Default(TVisualRoomWanted);
+  Room.Rule:= pRule;
+  Room.Obj:= pObj;
+  Room.Text:= pText.TrimRight(['.']);
+  FWanted.Add(Room);
 end;
 
-{ Why the window opens with another size than that of the file; '' when it opens as stored. }
-function TOutsideCheck.OtherSizeWhenOpen(const pForm: TVisualForm): string;
+{ The room the last finding needs. }
+procedure TOutsideCheck.AddWanted(const pParent: TVisualObject; pAcross, pDown: Integer; const pWhy: string);
 begin
-  var Root:= pForm.Root;
-  if pForm.RootKind <> rkForm then
-    Result:= 'the form around the frame gives it its size'
-  else if not MatchText(Root.Text('WindowState'), ['', 'wsNormal']) then
-    Result:= 'the window opens with ' + Root.Text('WindowState')
-  else if MatchText(Root.Text('Position'), SIZE_BY_WINDOWS) then
-    Result:= 'Windows chooses the size of the window'
-  else if MovedInCode(pForm, Root, False) then
-    Result:= 'code sets the size of the form or puts it into another control'
-  else
-    Result:= '';
+  var Room:= FWanted.Last;
+  Room.Parent:= pParent;
+  Room.Across:= pAcross;
+  Room.Down:= pDown;
+  Room.Why:= pWhy;
+  if (Room.Why = '') and not pParent.Client.Known then
+    Room.Why:= Format('the frame of %s is not known, so how much room is missing is not known either', [NameOf(pParent)]);
+  FWanted[FWanted.Count - 1]:= Room;
 end;
 
-{ Does a container around it give it its size on one axis? '' or the reason. A splitter with two panes (TRzSplitter) does so on the axis it splits; on the other one
-  each pane is as large as the splitter. }
-function SizedAround(const pObj: TVisualObject; pWide: Boolean): string;
-begin
-  var Up:= pObj;
-  while Up.Parent <> nil do
-  begin
-    var Around:= Up.Parent;
-    if Around.Facts.Role = vrLayout then
-    begin
-      if not ContainsText(Around.ClsName, 'Splitter') or (SameText(Around.Text('Orientation'), 'orVertical') <> pWide) then
-        Exit(Around.ClsName + ' gives ' + Up.ObjName + ' its size');
-    end
-    else if not Follows(Up, pWide) then
-      Exit('');
-    Up:= Around;
-  end;
-  Result:= '';
-end;
 
 { The rule for a control that needs more room on one axis; '' and the reason when it cannot be said that the room is missing. }
 function TOutsideCheck.RuleForSide(const pForm: TVisualForm; const pParent: TVisualObject; pWide: Boolean; out pWhy: string): string;
 begin
   var Grows:= if pWide then pParent.GrowsWide else pParent.GrowsHigh;
-  pWhy:= SizedByCode(pForm, pParent, pWide);
-  if (pWhy = '') and (Grows <> vaNo) then
-    pWhy:= OtherSizeWhenOpen(pForm);
-  if (pWhy = '') and (Grows = vaNotKnown) then
-    pWhy:= SizedAround(pParent, pWide);
+  pWhy:= FCode.NotSure(pForm, pParent, pWide);
   if pWhy <> '' then
     Exit('');
   Result:= if Grows = vaNo then RULE_OUTSIDE_PARENT else RULE_CUT_AT_OPEN;
@@ -527,19 +415,6 @@ end;
 const
   STACK_EDGES: array[TStackSide] of string = ('bottom', 'top', 'right', 'left');
 
-{ What code does to a member; '' when it does nothing to the room of the stack. }
-function TOutsideCheck.ChangedStack(const pForm: TVisualForm; const pStack: TVisualStack): string;
-begin
-  Result:= '';
-  for var Member in pStack.Members do
-  begin
-    Result:= TVisualRun.InWords(FRun.ChangesInCode(pForm, Member.Obj, STACK_CHANGES));
-    if (Result = '') and MovedInCode(pForm, Member.Obj, False) then
-      Result:= 'code moves it';
-    if Result <> '' then
-      Exit(Format('of the stack it is in %s: %s', [Member.Obj.ObjName, Result]));
-  end;
-end;
 
 { `Panel1 (TPanel), client area 100 x 50 px`, for a frame that is not known the size with it. }
 function AreaText(const pParent: TVisualObject): string;
@@ -565,6 +440,15 @@ begin
   Result:= if pRule = RULE_CUT_AT_OPEN then
       if (if pDown then pParent.GrowsHigh else pParent.GrowsWide) = vaNotKnown then GROWTH_NOT_KNOWN else ' The user sees that part only after making the window larger.'
     else Format(' That part is never seen, the parent does not become %s with the window.', [if pDown then 'higher' else 'wider']);
+end;
+
+procedure TOutsideCheck.AddStackRoom(const pParent: TVisualObject; pSide: TStackSide; pPixels: Integer; pSure: Boolean);
+begin
+  var Why:= if pSure then '' else 'the size of a control of the stack is not known';
+  if pSide in STACKS_DOWN then
+    AddWanted(pParent, 0, pPixels, Why)
+  else
+    AddWanted(pParent, pPixels, 0, Why);
 end;
 
 procedure TOutsideCheck.AddStack(const pForm: TVisualForm; const pParent: TVisualObject; const pStack: TVisualStack; pRoom: Integer);
@@ -595,7 +479,7 @@ begin
   var Why: string;
   var Rule:= RuleForSide(pForm, pParent, not (pStack.Side in STACKS_DOWN), Why);
   if Why = '' then
-    Why:= ChangedStack(pForm, pStack);
+    Why:= FCode.ChangedStack(pForm, pStack);
   if Why <> '' then
   begin
     AddUnsure(First, Why);
@@ -611,12 +495,7 @@ begin
     Text:= Text + ', when the window opens';
   AddFinding(pForm, First, Text + Format('. The controls with Align = %s in it need %s%d px.', [STACK_ALIGNS[pStack.Side], Least, pStack.Need]) +
     EndOf(Rule, pParent, pStack.Side in STACKS_DOWN), Rule);
-end;
-
-procedure TOutsideCheck.CheckStack(const pForm: TVisualForm; const pParent: TVisualObject; const pStack: TVisualStack; pRoom: Integer);
-begin
-  if pStack.Need - pRoom >= PIXELS_OUTSIDE then
-    AddStack(pForm, pParent, pStack, pRoom);
+  AddStackRoom(pParent, pStack.Side, pStack.Whole - pRoom, pStack.Sure);
 end;
 
 { Both stacks have room, but not together: their last controls lie over each other. }
@@ -635,9 +514,9 @@ begin
   var Why: string;
   var Rule:= RuleForSide(pForm, pParent, not Down, Why);
   if Why = '' then
-    Why:= ChangedStack(pForm, pA);
+    Why:= FCode.ChangedStack(pForm, pA);
   if Why = '' then
-    Why:= ChangedStack(pForm, pB);
+    Why:= FCode.ChangedStack(pForm, pB);
   if Why <> '' then
   begin
     AddUnsure(A, Why);
@@ -646,6 +525,7 @@ begin
   AddFinding(pForm, A, Format('%s and %s lie %s%d px over each other in their parent %s%s. The controls with Align = %s and %s in it need %d px.', [NameOf(A), NameOf(B),
     if pA.AtLeast or pB.AtLeast then 'at least ' else '', Lost, AreaText(pParent), if Rule = RULE_CUT_AT_OPEN then ', when the window opens' else '',
     STACK_ALIGNS[pA.Side], STACK_ALIGNS[pB.Side], pA.Need + pB.Need]) + EndOf(Rule, pParent, Down), Rule);
+  AddStackRoom(pParent, pA.Side, pA.Whole + pB.Whole - pRoom, pA.Sure and pB.Sure);
 end;
 
 procedure TOutsideCheck.CheckStacks(const pForm: TVisualForm; const pParent: TVisualObject);
@@ -659,7 +539,9 @@ begin
   for var Side:= Low(TStackSide) to High(TStackSide) do
   begin
     Stacks[Side]:= TVisualStack.At(pParent, Side);
-    CheckStack(pForm, pParent, Stacks[Side], if Side in STACKS_DOWN then Area.Height else Area.Width);
+    var Room:= if Side in STACKS_DOWN then Area.Height else Area.Width;
+    if Stacks[Side].Need - Room >= PIXELS_OUTSIDE then
+      AddStack(pForm, pParent, Stacks[Side], Room);
   end;
   CheckOpposite(pForm, pParent, Stacks[ssTop], Stacks[ssBottom], Area.Height);
   CheckOpposite(pForm, pParent, Stacks[ssLeft], Stacks[ssRight], Area.Width);
@@ -672,7 +554,8 @@ var
   Sides, Opening: TArray<string>;
   Wide, Tall, Wholly, Away, Open: Boolean;
   Doubt: Integer;
-  Unsure, Least: string;
+  Missing: array[Boolean] of Integer; { True: in width }
+  Unsure, Least, NoHelp: string;
 
   { pTied: the control keeps its distance from this side, so a larger parent does not show it }
   procedure Look(pLost, pSize, pDoubt: Integer; pTied, pWide: Boolean; const pSide: string);
@@ -683,6 +566,10 @@ var
     var Rule:= if pTied then RULE_OUTSIDE_PARENT else RuleForSide(pForm, pObj.Parent, pWide, Why);
     if Why <> '' then
       Unsure:= Why;
+    if pTied then
+      NoHelp:= Format('it is tied to the %s edge, which it passes: more room does not show it, it has to be moved', [pSide])
+    else
+      Missing[pWide]:= Max(Missing[pWide], pLost);
     if Rule = RULE_CUT_AT_OPEN then
     begin
       Open:= Open or ((if pWide then pObj.Parent.GrowsWide else pObj.Parent.GrowsHigh) = vaNotKnown);
@@ -714,6 +601,9 @@ begin
   Away:= False;
   Open:= False;
   Unsure:= '';
+  NoHelp:= '';
+  Missing[True]:= 0;
+  Missing[False]:= 0;
   { larger than its parent on both sides: a border cut off on purpose, such as a combo box in a small panel }
   if (Part.Left <= -PIXELS_OUTSIDE) and (Part.Right >= Area.Right + Doubt + PIXELS_OUTSIDE) or
     (Part.Top <= -PIXELS_OUTSIDE) and (Part.Bottom >= Area.Bottom + Doubt + PIXELS_OUTSIDE) then
@@ -726,7 +616,7 @@ begin
     Exit;
   if (Sides <> nil) or (Opening <> nil) then
     Unsure:= if WholeOnly and not (if Sides = nil then Away else Wholly) then 'what it draws there is not known'
-      else if not StaysWhereStored(pObj) then 'it is tied to the right or bottom, and the parent had another size when it was drawn' else PlacedByCode(pForm, pObj);
+      else if not StaysWhereStored(pObj) then 'it is tied to the right or bottom, and the parent had another size when it was drawn' else FCode.PlacedByCode(pForm, pObj);
   if Unsure <> '' then
   begin
     AddUnsure(pObj, Unsure);
@@ -737,6 +627,7 @@ begin
   begin
     AddFinding(pForm, pObj, Format('%s %s its parent %s, when the window opens.%s', [NameOf(pObj), if Away then 'lies wholly outside' else 'reaches ' + string.Join(' and ', Opening) + ' of',
       Around, if Open then GROWTH_NOT_KNOWN else Format(' The user sees %s only after making the window larger.', [if Away then 'it' else 'that part'])]), RULE_CUT_AT_OPEN);
+    AddWanted(Parent, Missing[True], Missing[False], NoHelp);
     Exit;
   end;
   var Text:= if Wholly then Format('%s lies wholly outside its parent %s: Left = %d, Top = %d. The user never sees it', [NameOf(pObj), Around,
@@ -746,6 +637,7 @@ begin
     Text:= Text + Format(', the parent does not become %s with the window',
       [if Wide and Tall then 'wider or higher' else if Wide then 'wider' else 'higher']);
   AddFinding(pForm, pObj, Text + '.');
+  AddWanted(Parent, Missing[True], Missing[False], NoHelp);
 end;
 
 { Why a control that the check does not look at can be cut all the same; '' when its place is no question. }
@@ -813,7 +705,7 @@ begin
   if not IsJudged(pObj) or SameText(pObj.Path, pForm.Path) then { mentioned here: judged as a control of this form }
     Exit;
   var Part:= SeenPart(pForm, pObj, WholeOnly);
-  if WholeOnly or Part.IsEmpty or FRun.ChangedInCode(pForm, pObj) or MovedInCode(pForm, pObj, False) then
+  if WholeOnly or Part.IsEmpty or FCode.Changed(pForm, pObj) then
     Exit;
   var Area:= pObj.Parent.Client.Rect;
   if (anRight not in pObj.Anchors) and (Part.Right <= pOwn.X) then
@@ -828,8 +720,8 @@ begin
   if (pFrame.Shown <> vsShown) or not OwnSizeOf(FRun.Tree, pForm, pFrame, Own) then
     Exit;
   var Area:= pFrame.Client.Rect;
-  var Wide: Boolean:= (Own.X - Area.Width >= PIXELS_OUTSIDE) and (pFrame.GrowsWide = vaNo) and (SizedByCode(pForm, pFrame, True) = '');
-  var High: Boolean:= (Own.Y - Area.Height >= PIXELS_OUTSIDE) and (pFrame.GrowsHigh = vaNo) and (SizedByCode(pForm, pFrame, False) = '');
+  var Wide: Boolean:= (Own.X - Area.Width >= PIXELS_OUTSIDE) and (pFrame.GrowsWide = vaNo) and (FCode.SizedByCode(pForm, pFrame, True) = '');
+  var High: Boolean:= (Own.Y - Area.Height >= PIXELS_OUTSIDE) and (pFrame.GrowsHigh = vaNo) and (FCode.SizedByCode(pForm, pFrame, False) = '');
   if not (Wide or High) then
     Exit;
   var Names: TArray<string>:= nil;
@@ -855,6 +747,7 @@ begin
   AddFinding(pForm, pFrame, Format('%s is %d x %d px here and %d x %d px in its own file: %s of it %s up to %s. That part is never seen.', [NameOf(pFrame),
     Area.Width, Area.Height, Own.X, Own.Y, string.Join(', ', Copy(Names, 0, NAMES_SHOWN)) + (if Length(Names) > NAMES_SHOWN then Format(' and %d more', [Length(Names) -
     NAMES_SHOWN]) else ''), if Length(Names) = 1 then 'reaches' else 'reach', string.Join(' and ', Sides)]));
+  AddWanted(pFrame, Most.X, Most.Y, '');
 end;
 
 function TOutsideCheck.Run: TArray<TLintFinding>;
@@ -879,6 +772,7 @@ end;
 procedure TOutsideCheck.Look(const pForm: TVisualForm; const pLook: TVisualLook);
 begin
   FFindings.Clear;
+  FWanted.Clear;
   FLook:= pLook;
   try
     CheckForm(pForm);
@@ -900,6 +794,19 @@ begin
   CheckWindow(pForm);
   Result:= FFindings.ToArray;
   FFindings.Clear;
+end;
+
+function TOutsideCheck.Wanted(const pForm: TVisualForm): TArray<TVisualRoomWanted>;
+begin
+  FFindings.Clear;
+  FWanted.Clear;
+  CheckPlaces(pForm);
+  Result:= FWanted.ToArray;
+end;
+
+class function TV300VisualOutsideRules.RoomSeekerOf(const pRun: TVisualRun): IVisualRoomSeeker;
+begin
+  Result:= TOutsideCheck.Create(pRun);
 end;
 
 class function TV300VisualOutsideRules.WindowButtonsOf(const pRun: TVisualRun): IVisualWindowButtons;

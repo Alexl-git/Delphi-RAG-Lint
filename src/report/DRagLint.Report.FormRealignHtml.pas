@@ -125,7 +125,7 @@ begin
       Inc(Changes, Length(Item.Plan.Changes));
     end;
     Text.Append('<!DOCTYPE html>' + LF + '<html lang="en"><head><meta charset="utf-8"><title>Realign forms</title><style>' + LF).Append(PAGE_STYLE);
-    Text.AppendFormat('</style></head>' + LF + '<body><h1>Realign forms</h1><p class="muted">%s: %d findings in %d forms, %d can be repaired. Counted are the rules %s (only buttons at the border of a window); Form Check has more rules, their findings are not repaired here. A preview: nothing is written. ' +
+    Text.AppendFormat('</style></head>' + LF + '<body><h1>Realign forms</h1><p class="muted">%s: %d findings in %d forms, %d can be repaired. Counted are the rules %s; Form Check has more rules, their findings are not repaired here. A preview: nothing is written. ' +
       'Blue: what changes. Texts that code sets are not drawn; a height that the form file does not store is drawn as the usual one.</p>' + LF, [HtmlEscape(pSource), Findings, Length(pPlans), Repaired, string.Join(', ', RealignRules)]);
     for var Gap in pGaps do
       Text.AppendFormat('<p class="bad">%s: %s</p>' + LF, [HtmlEscape(Gap.Path), HtmlEscape((if Gap.Partly then '' else 'not read: ') + Gap.Reason)]);

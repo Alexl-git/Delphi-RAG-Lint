@@ -1118,6 +1118,7 @@
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualRun.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualCut.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualOutside.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.VisualOutsideCode.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualLoad.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualOverlap.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualIdeas.pas"/>

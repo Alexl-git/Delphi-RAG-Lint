@@ -8,6 +8,26 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Translation
 - **`export-texts` writes every text a program can show into one table that Excel opens**: captions, hints and lists of the forms (text and binary, inherited forms, frames, components of other makers), labels, long labels, captions and value texts of the field repository, and the texts in the code. Each text has its place, a key that stays when other texts change, and a hash that shows later that it was changed itself. Names of fields, SQL, fonts and settings are marked, not hidden; passwords are masked in every column, also when only the name beside them says that they are one. The note names what must stay in a translation (`keep %s, %d`). Read-only, without an index, nothing is sent anywhere. Page: docs/wiki/export-texts.md.
 
+### Forms
+- **`form-realign` also repairs controls that their panel or window cuts off** (`dfm-control-outside-parent`, `dfm-control-cut-at-open`): the panel or group box
+  becomes as large as its controls need when there is room around it, and what stands behind it moves. A control that fills the rest gives at most a quarter of its size.
+  The form grows only up to `--max-client-width` / `--max-client-height`. Reports have more findings than before: the ones that cannot be repaired are listed with the reason.
+- Form Check with a changed font also compares `dfm-control-cut-at-open`; it was left out.
+
+### Explorer
+- The start page names the main window again when the program file opens it with `TMainForm.Create(nil).ShowModal`. 2.16.0 left it out.
+
+### Fewer wrong findings
+- `form-unit-not-marked`: a `.dproj` that marks no form at all, beside a `.dpr` that marks them, is a generated file and is passed over. A mark that is missing in the `.dpr` is always
+  reported. A program with a single form whose `.dproj` lost that mark is no longer reported: it looks the same as a generated file.
+- `nested-try-depth` is silent for resources in a row (create, `try .. finally`, create, `try .. finally`).
+- `used-unit-not-resolvable` knows the units of `designide.dcp`, for example `DockForm`.
+- `unit-missing-from-uses` knows the values of an enumeration inside a class, and a `with` statement in the initialization part.
+- `stat-gated-destructive` no longer joins a file check with a deletion in another anonymous method. `double-free`: `TryGetValue` of a library class refills the variable.
+- `thread-not-waited-for` (off by default) knows a list of threads that is waited for. It now also reports a thread that waits without a limit for another program.
+### Field repository
+- **`repo gen-orm-tests`**: a new test unit has no finding of `duplicate-code` (two tables with the same kind of columns had one) and of `grouped-declaration`. Units you have keep their form.
+
 ## v2.16.0 -- 2026-12-31
 
 The index of every project and library is made again once after this update.

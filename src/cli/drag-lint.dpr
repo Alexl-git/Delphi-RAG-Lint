@@ -795,6 +795,7 @@ uses
   DRagLint.V300.VisualRun in '..\lint\v300\DRagLint.V300.VisualRun.pas',
   DRagLint.V300.VisualCut in '..\lint\v300\DRagLint.V300.VisualCut.pas',
   DRagLint.V300.VisualOutside in '..\lint\v300\DRagLint.V300.VisualOutside.pas',
+  DRagLint.V300.VisualOutsideCode in '..\lint\v300\DRagLint.V300.VisualOutsideCode.pas',
   DRagLint.V300.VisualLoad in '..\lint\v300\DRagLint.V300.VisualLoad.pas',
   DRagLint.V300.VisualOverlap in '..\lint\v300\DRagLint.V300.VisualOverlap.pas',
   DRagLint.V300.VisualIdeas in '..\lint\v300\DRagLint.V300.VisualIdeas.pas',

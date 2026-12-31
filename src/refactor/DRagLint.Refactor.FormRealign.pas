@@ -36,6 +36,12 @@ type
   /// <summary>Set of TRealignAxis.</summary>
   TRealignAxes = set of TRealignAxis;
 
+  /// <summary>Code that gives a frame around a control a size, and is no reason to refuse. raLarger: a size that is not smaller than the one of the form file.
+  /// raOnlyWide: only the place across or the width, when the repair needs height. raOnlyHigh: the other way round.</summary>
+  TRealignAllowance = (raLarger, raOnlyWide, raOnlyHigh);
+  /// <summary>Set of TRealignAllowance.</summary>
+  TRealignAllowances = set of TRealignAllowance;
+
   /// <summary>One way to repair a finding.</summary>
   TRealignWay = record
     /// <summary>The axes that need room.</summary>
@@ -67,6 +73,10 @@ type
     Ways: TArray<TRealignWay>;
     /// <summary>What is wrong, for the user.</summary>
     Text: string;
+    /// <summary>A container that is too small: it has to grow by the pixels of the way, and Obj stays. nil: Obj needs the room.</summary>
+    Container: TVisualObject;
+    /// <summary>Without a way: why there is none. '' = it starts on the control it covers.</summary>
+    NoWay: string;
     /// <summary>The same finding in two looks at one form: rule and controls.</summary>
     /// <returns>The identity.</returns>
     function Id: string;
@@ -121,9 +131,9 @@ type
     /// <summary>Why the numbers of a control may not change: another form takes them or sets its own.</summary>
     /// <param name="pForm">The form.</param>
     /// <param name="pObj">The control.</param>
-    /// <param name="pLargerIsFine">True: code that gives a frame around the control a size that is not smaller than the one of the form file is no reason.</param>
+    /// <param name="pAllow">Code around the control that is no reason this time.</param>
     /// <returns>TRealignRefusal.None when they may.</returns>
-    function ControlObstacle(const pForm: TVisualForm; const pObj: TVisualObject; pLargerIsFine: Boolean): TRealignRefusal;
+    function ControlObstacle(const pForm: TVisualForm; const pObj: TVisualObject; pAllow: TRealignAllowances): TRealignRefusal;
     /// <summary>The smallest step to the right that lets a cut text of several lines fit into the height it has.</summary>
     /// <param name="pForm">The form.</param>
     /// <param name="pObj">The control.</param>
@@ -240,7 +250,11 @@ const
   NEAR_DOCK: array[TRealignAxis] of string = ('alLeft', 'alTop');
   FILL_DOCK = 'alClient';
   STRETCH_DOCKS: array[TRealignAxis, 0..2] of string = (('alTop', 'alBottom', 'alClient'), ('alLeft', 'alRight', 'alClient'));
+  LEAST_PROPS: array[TRealignAxis] of string = ('Constraints.MinWidth', 'Constraints.MinHeight');
   LARGER: array[TRealignAxis] of string = ('wider', 'higher');
+  OTHER_AXIS: array[TRealignAxis] of TRealignAllowance = (raOnlyHigh, raOnlyWide);
+  { a control that fills the rest gives a container one part of this many }
+  FILL_GIVES = 4;
   NOT_DOCKED = 'alNone';
   PLACES_CHILDREN = [vrLayout, vrBar, vrPages, vrReport];
   CAN_GROW = [vrGroup, vrPanel, vrRepeater];
@@ -279,6 +293,7 @@ type
     FMoves: TRealignMoves;
     FRefusal: TRealignRefusal;
     FSecond: Boolean;                { the second pass: anchors and tables }
+    FContainer: TVisualObject;       { the attempt makes this container larger; nil: it makes room for a text }
     FAtAnchor: Boolean;              { an attempt of the first pass ended at an anchor }
     FRows: TArray<TVisualObject>;    { while a column grows: the rows, which become larger together }
     FRowsMissing: Integer;           { by how much }
@@ -297,6 +312,7 @@ type
     function ShiftBehind(const pObj: TVisualObject; pAxis: TRealignAxis; pLine, pPixels: Integer; out pMissing: Integer): Boolean;
     function LieAcross(const pObj: TVisualObject; pAxis: TRealignAxis; pLine, pPixels: Integer; const pMoved: TArray<TVisualObject>): Boolean;
     function MiddleOf(const pObj: TVisualObject; pAxis: TRealignAxis; out pInner: TArray<TVisualObject>; out pFill: TVisualObject; out pFree: Integer): Boolean;
+    function PlacesKnownIn(const pObj: TVisualObject): Boolean;
     function GrowDocked(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;
     function RowsOf(const pRow: TVisualObject): TArray<TVisualObject>;
     function ColumnOf(const pCell: TVisualObject; out pCells: TArray<TVisualObject>): Boolean;
@@ -315,6 +331,7 @@ type
     function NewOverlap(const pParent: TVisualObject): Boolean;
     procedure RememberPlaces;
     function MakeRoom(const pNeed: TRealignNeed; const pWay: TRealignWay; pAxis: TRealignAxis): Boolean;
+    function WaysNow(const pNeed: TRealignNeed): TArray<TRealignWay>;
     function TryWay(const pNeed: TRealignNeed; const pWay: TRealignWay; const pKnown: TStrings): Boolean;
     function TryWays(const pNeed: TRealignNeed; const pWays: TArray<TRealignWay>; const pKnown: TStrings; var pItem: TRealignItem): Boolean;
     function InTable(const pObj: TVisualObject): Boolean;
@@ -547,7 +564,10 @@ begin
     Exit(Refuse(rrClassNotKnown, '%s would have to move or grow, and its class %s is not known', [NameOf(pObj), pObj.ClsName]));
   if not AnchorAllows(pObj, pAxis) then
     Exit(False);
-  FRefusal:= FHost.ControlObstacle(FForm, pObj, FSecond);
+  var Allow: TRealignAllowances:= if FSecond then [raLarger] else [];
+  if FContainer <> nil then { a text can need another height in another width, a container does not }
+    Include(Allow, OTHER_AXIS[pAxis]);
+  FRefusal:= FHost.ControlObstacle(FForm, pObj, Allow);
   Result:= not FRefusal.Refused;
 end;
 
@@ -652,7 +672,7 @@ begin
     Exit(False);
   if IsDocked(pObj) then
   begin
-    if FSecond and MatchText(pObj.Align, [NEAR_DOCK[pAxis], FAR_DOCK[pAxis]]) then
+    if (FSecond or (FContainer <> nil)) and MatchText(pObj.Align, [NEAR_DOCK[pAxis], FAR_DOCK[pAxis]]) then
       Exit(GrowDocked(pObj, pAxis, pPixels));
     if not MatchText(pObj.Align, STRETCH_DOCKS[pAxis]) then
       Exit(Refuse(rrDocked, '%s has Align = %s: a larger one takes the room from the controls beside it', [NameOf(pObj), pObj.Align]));
@@ -785,6 +805,8 @@ begin
       pFill:= Child
     else if IsDocked(Child) then
       Exit(Refuse(rrDocked, 'how %s and %s share the room of %s is not sure', [NameOf(pObj), NameOf(Child), NameOf(pObj.Parent)]))
+    else if (FContainer <> nil) and (Child <> pObj) and Box.Contains(Other) then
+      Continue { it lies on or under the container already, and does so afterwards }
     else
       Free:= Free + [Child];
     if (Child <> pObj) and SameText(Child.Align, pObj.Align) and (if AtNear then Near(Other, pAxis) >= Far(Box, pAxis) else Far(Other, pAxis) <= Near(Box, pAxis)) then
@@ -806,6 +828,23 @@ begin
   Result:= True;
 end;
 
+{ Is everything known that decides whether the controls in it still have room when it becomes smaller? }
+function TPlanner.PlacesKnownIn(const pObj: TVisualObject): Boolean;
+begin
+  for var Child in pObj.Children do
+  begin
+    if not IsPlaced(Child) then
+      Continue;
+    if not FRooms[pObj].Known then
+      Exit(Refuse(rrSizeNotKnown, '%s would become smaller, and the room inside it is not known: %s', [NameOf(pObj), FRooms[pObj].Why]));
+    if not FBefore[Child].Known then
+      Exit(Refuse(rrSizeNotKnown, '%s would become smaller, and the place of %s in it is not known: %s', [NameOf(pObj), NameOf(Child), FBefore[Child].Why]));
+    if not PlacesKnownIn(Child) then
+      Exit(False);
+  end;
+  Result:= True;
+end;
+
 { Move 7. A control docked to the near or far side becomes larger: what is docked further in moves, and the middle becomes smaller. What the middle does not have
   the parent has to give. }
 function TPlanner.GrowDocked(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer): Boolean;  // dl:ok too-many-exit-points@e7d2 -- REVIEWED 2026-12-30 ORMALIGN314: every exit is a refusal with its own sentence
@@ -820,12 +859,17 @@ begin
   var Gives:= 0;
   if Fill <> nil then
   begin
-    if not (Fill.Facts.Role in [vrLabel, vrStaticText]) or (Fill.Flag('AutoSize') <> vaNo) then
+    var IsText: Boolean:= (Fill.Facts.Role in [vrLabel, vrStaticText]) and (Fill.Flag('AutoSize') = vaNo);
+    if not IsText and ((FContainer = nil) or (Fill.Facts.Role in [vrLabel, vrStaticText])) then
       Exit(Refuse(rrDocked, '%s fills the rest of %s: a larger %s takes the room from it', [NameOf(Fill), NameOf(pObj.Parent), NameOf(pObj)]));
-    if not MayTouch(Fill, pAxis) then
+    if not MayTouch(Fill, pAxis) or not IsText and not PlacesKnownIn(Fill) then
       Exit(False);
     var Box:= BoxOf(Fill);
-    Gives:= EnsureRange(Far(Box, pAxis) - Near(Box, pAxis) - 1, 0, pPixels);
+    var Size:= Far(Box, pAxis) - Near(Box, pAxis);
+    Gives:= EnsureRange(if IsText then Size - 1 else Size div FILL_GIVES, 0, pPixels);
+    var Least:= Fill.Number(LEAST_PROPS[pAxis]);
+    if Least.Known and (Least.Value > 0) then
+      Gives:= EnsureRange(Size - Least.Value, 0, Gives);
     Add(Fill, pAxis, if SameText(pObj.Align, NEAR_DOCK[pAxis]) then Gives else 0, -Gives, 0);
   end
   else
@@ -941,7 +985,7 @@ begin
   end;
   if pParent.Parent = nil then
     Exit(GrowForm(pAxis, pPixels));
-  if pParent.Facts.Role not in CAN_GROW then
+  if (pParent.Facts.Role not in CAN_GROW) and not SameText(pParent.Kind, 'inline') then
     Exit(Refuse(rrParentKind, '%s (%s) is %d px too small and is no group box, panel or TDBCtrlGrid', [NameOf(pParent), pParent.ClsName, pPixels]));
   Include(FMoves, rmFrame);
   if pParent.Facts.Role <> vrRepeater then
@@ -1173,6 +1217,9 @@ end;
 { The room for one axis of a way. }
 function TPlanner.MakeRoom(const pNeed: TRealignNeed; const pWay: TRealignWay; pAxis: TRealignAxis): Boolean;
 begin
+  FContainer:= pNeed.Container;
+  if FContainer <> nil then
+    Exit(GrowParent(FContainer, pAxis, pWay.Grow[pAxis]));
   if not BoxesKnown(pNeed.Obj.Parent) then
     Exit(False);
   if FSecond and (pAxis = raAcross) then
@@ -1277,11 +1324,23 @@ begin
         pKnown.Add(Left.Id);
       Exit(True);
     end;
-    NameTheUnknown(pNeed.Obj.Parent);
+    if pNeed.Container = nil then
+      NameTheUnknown(pNeed.Obj.Parent);
     if not pItem.Refusal.Refused then
       pItem.Refusal:= FRefusal; { the sentence of the best way }
   end;
   Result:= False;
+end;
+
+{ A container can have become larger for another control already. }
+function TPlanner.WaysNow(const pNeed: TRealignNeed): TArray<TRealignWay>;
+begin
+  Result:= pNeed.Ways;
+  if (pNeed.Container = nil) or (Result = nil) then
+    Exit;
+  for var Now in FHost.Needs(FForm) do
+    if Now.Id = pNeed.Id then
+      Exit(Now.Ways);
 end;
 
 function TPlanner.Plan: TRealignPlan;
@@ -1309,9 +1368,10 @@ begin
       begin
         RememberPlaces;
         if Need.Ways = nil then
-          Item.Refusal:= TRealignRefusal.Make(rrNotSolved, 'it starts on the other control, so no move of that one to the right or down helps');
+          Item.Refusal:= TRealignRefusal.Make(rrNotSolved, if Need.NoWay <> '' then Need.NoWay
+            else 'it starts on the other control, so no move of that one to the right or down helps');
         FAtAnchor:= False;
-        if not TryWays(Need, Need.Ways, Known, Item) and (FAtAnchor or InTable(Need.Obj)) then
+        if not TryWays(Need, WaysNow(Need), Known, Item) and (FAtAnchor or (Need.Container <> nil) or InTable(Need.Obj)) then
           Again:= Again + [Length(Result.Items)];
       end;
       Result.Items:= Result.Items + [Item];
@@ -1324,7 +1384,7 @@ begin
         var Item:= Result.Items[I];
         var First:= Item.Refusal;
         Item.Refusal:= TRealignRefusal.None;
-        if not TryWays(Needs[I], FHost.NarrowWays(FForm, Needs[I].Obj) + Needs[I].Ways, Known, Item) and (First.Reason <> rrTiedByAnchor) then
+        if not TryWays(Needs[I], FHost.NarrowWays(FForm, Needs[I].Obj) + WaysNow(Needs[I]), Known, Item) and (First.Reason <> rrTiedByAnchor) then
           Item.Refusal:= First; { no anchor was in the way: the reason of the first pass stays }
         Result.Items[I]:= Item;
       end

@@ -12,7 +12,8 @@ unit DRagLint.FieldRepo.OrmTestGen;
   unchanged, and NULL columns stay NULL through Load and Save.
   1.67 ORM167 (ORMGEN7, lint-clean output): the fixture values are named constants, doubles / timestamps compare bit
   for bit (CompareMem), the SQL of a SERVER test is constant, and the one finding that is right to stay carries an
-  emitted dl:ok (a routine of a wide table longer than the method-too-long limit: one or two lines per column). }
+  emitted dl:ok (a routine of a wide table longer than the method-too-long limit: one or two lines per column).
+  2.17: a new unit declares one variable per line; a unit on disk keeps the form it has (HasOldForm). }
 
 interface
 
@@ -50,6 +51,9 @@ uses
 /// <returns>One entry per planned unit, new, changed or unchanged against the file on disk (OrmPlanFile).</returns>
 /// <exception cref="EOrmGenError">A name in pTables is not a table of the repository.</exception>
 /// <remarks>
+/// A unit that is not on disk declares one variable per line (2.17, rule grouped-declaration) and its NullSurvivesLoadSave is short enough
+/// for duplicate-code; a unit on disk in the older form is planned in that form, so generating it again changes nothing. Delete the file to
+/// get the new form.
 /// The units name the registry enumerations' unit MSCTYPES (as gen-orm does) when the table has an enumeration
 /// column, uMicBinaryStream, MStreams, i&lt;T&gt; and u&lt;T&gt;; they are 7-bit ASCII and no line is longer than the
 /// SQL wrap width plus its indent. An enumeration is filled with its High value and changed to its Low value by the
@@ -77,6 +81,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
+  DRagLint.Core.Encoding,
   DRagLint.Lint.ReviewMarker,
   DRagLint.Lint.RuleCatalog, // dl:unit DRagLint.Lint.RuleCatalog accepted -- the default limit of method-too-long has one source
   DRagLint.Lint.MarkerHash;
@@ -529,20 +534,47 @@ begin
   MarkLong(pLines, Header);
 end;
 
-{ 1.67 ORM167: the six object tests of a table with stored columns (fixture TOrmObject<T>Tests) }
-procedure AddObjectTests(pLines: TStrings; const pFields: TArray<TOrmBinField>; const pTest, pClass, pIdent: string);
+{ True = pFile is a test unit in the form before 2.17, which has several names in one variable declaration }
+function HasOldForm(const pFile: string): Boolean;
+begin
+  Result:= TFile.Exists(pFile) and TRegEx.IsMatch(TSourceFile.ReadAllText(pFile, TSourcePage.Machine), '(?m)^  \w+(?:, \w+)+: \w+;\r?$');
+end;
+{ 2.17: the test of the MStreams form with the stream in a routine of its own, so that this method of two tables is no duplicate-code finding.
+  OrmTestWithoutMStreams knows the first line of the routine and its length }
+procedure AddMStreamsTest(pLines: TStrings; const pFields: TArray<TOrmBinField>; const pTest, pClass, pFix: string);
+begin
+  AddLines(pLines, [ORM_MSTREAMS_HELPER, Format('function UnreadAfterMStreams(pFrom, pTo: %s): Int64;', [pClass]), 'var',
+    '  S: TABZMemoryStream;', 'begin', '  S:= TABZMemoryStream.Create;', '  try',
+    Format('    Assert.IsTrue(%sAccess(pFrom).Writer(S), ''Writer reported a failure'');', [pClass]), '    S.Position:= 0;',
+    Format('    Assert.IsTrue(%sAccess(pTo).Reader(S), ''Reader reported a failure'');', [pClass]), '    Result:= S.Size - S.Position;',
+    '  finally', '    S.Free;', '  end;', 'end;', '']);
+  AddLines(pLines, [Format('procedure %s.MStreamsRoundTrip;', [pTest]), 'var', Format('  A, B: %s;', [pClass]), '  Unread: Int64;',
+    '  Diff: string;', 'begin', Format('  A:= %s.Create(nil);', [pClass]), Format('  B:= %s.Create(nil);', [pClass]), '  try',
+    Format('    %s.Fill(A);', [pFix]), '    Unread:= UnreadAfterMStreams(A, B);', Format('    Diff:= %s.FirstDiff(A, B);', [pFix]), CHECK_EQUAL_MSG,
+    '    Assert.AreEqual(Int64(0), Unread, ''Reader leaves bytes of the stream unread'');']);
+  AddLines(pLines, ZoneChecks(pFields));
+  AddTestTail(pLines, False, False);
+end;
+
+{ 1.67 ORM167: the six object tests of a table with stored columns (fixture TOrmObject<T>Tests); pFile = the file of the unit }
+procedure AddObjectTests(pLines: TStrings; const pFile: string; const pFields: TArray<TOrmBinField>; const pTest, pClass, pIdent: string);
 var
   Diff, Fix: string;
 begin
   Fix:= 'TOrmFixture' + pIdent;
   Diff:= Format('    Diff:= %s.FirstDiff(A, B);', [Fix]);
   { MStreams: the Writer / Reader of regions 10 / 11 on a TABZMemoryStream }
-  AddTestHead(pLines, pTest, pClass, 'MStreamsRoundTrip', 'TABZMemoryStream', True, False);
-  AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), Format('    Assert.IsTrue(%sAccess(A).Writer(S), ''Writer reported a failure'');',
-    [pClass]), '    S.Position:= 0;', Format('    Assert.IsTrue(%sAccess(B).Reader(S), ''Reader reported a failure'');', [pClass]),
-    Diff, CHECK_EQUAL_MSG, '    Assert.AreEqual(S.Size, S.Position, ''Reader leaves bytes of the stream unread'');']);
-  AddLines(pLines, ZoneChecks(pFields));
-  AddTestTail(pLines, True, False);
+  if HasOldForm(pFile) then
+  begin
+    AddTestHead(pLines, pTest, pClass, 'MStreamsRoundTrip', 'TABZMemoryStream', True, False);
+    AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), Format('    Assert.IsTrue(%sAccess(A).Writer(S), ''Writer reported a failure'');',
+      [pClass]), '    S.Position:= 0;', Format('    Assert.IsTrue(%sAccess(B).Reader(S), ''Reader reported a failure'');', [pClass]),
+      Diff, CHECK_EQUAL_MSG, '    Assert.AreEqual(S.Size, S.Position, ''Reader leaves bytes of the stream unread'');']);
+    AddLines(pLines, ZoneChecks(pFields));
+    AddTestTail(pLines, True, False);
+  end
+  else
+    AddMStreamsTest(pLines, pFields, pTest, pClass, Fix);
   { the TComponent stream: the published properties and DefineProperties (regions 2, 16 / 17) }
   AddTestHead(pLines, pTest, pClass, 'ComponentRoundTrip', 'TMemoryStream', True, False);
   AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), '    S.WriteComponent(A);', '    S.Position:= 0;',
@@ -637,9 +669,38 @@ begin
   end;
 end;
 
+{ 2.17: one variable per declaration, unless the unit on disk has the older form }
+procedure SplitDeclarations(pLines: TStrings; const pFile: string);
+var
+  I: Integer;
+  Name: string;
+  Several: TRegEx;
+  Declared: TMatch;
+  Split: TStringList;
+begin
+  if HasOldForm(pFile) then
+    Exit;
+  Several:= TRegEx.Create('^  (\w+(?:, \w+)+)(: \w+;)$');
+  Split:= TStringList.Create;
+  try
+    for I:= 0 to pLines.Count - 1 do
+    begin
+      Declared:= Several.Match(pLines[I]);
+      if Declared.Success then
+        for Name in Declared.Groups[1].Value.Split([', ']) do
+          Split.Add('  ' + Name + Declared.Groups[2].Value)
+      else
+        Split.Add(pLines[I]);
+    end;
+    pLines.Assign(Split);
+  finally
+    Split.Free;
+  end;
+end;
+
 { the test unit of table pTable (as stored) over the columns pFields (BinFields, none of kind obkUnknown); pExport =
-  the unit exports TOrmFixture<T> (the table gets a SERVER test that uses it) }
-procedure GenerateOrmBinTest(const pTable: string; const pFields: TArray<TOrmBinField>; pExport, pBinaryOnly: Boolean; pLines: TStrings);  // dl:ok boolean-flag-parameter@e556 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: ORM167 test generator: the flag picks one of two emitted variants of the same fixture text; one body, callers pass the variant; two routines would duplicate the emitter text
+  the unit exports TOrmFixture<T> (the table gets a SERVER test that uses it); pFile = its file }
+procedure GenerateOrmBinTest(const pTable, pFile: string; const pFields: TArray<TOrmBinField>; pExport, pBinaryOnly: Boolean; pLines: TStrings);  // dl:ok boolean-flag-parameter@e29c -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: ORM167 test generator: the flag picks one of two emitted variants of the same fixture text; one body, callers pass the variant; two routines would duplicate the emitter text
 var
   Ident, ClassName0, TestClass: string;
 begin
@@ -701,7 +762,7 @@ begin
   else
   begin
     AddColumnTests(pLines, pFields, TestClass, ClassName0, Ident);
-    AddObjectTests(pLines, pFields, 'TOrmObject' + Ident + 'Tests', ClassName0, Ident);
+    AddObjectTests(pLines, pFile, pFields, 'TOrmObject' + Ident + 'Tests', ClassName0, Ident);
   end;
   pLines.Add('initialization');
   pLines.Add(Format('  TDUnitX.RegisterTestFixture(%s);', [TestClass]));
@@ -710,7 +771,6 @@ begin
   AddLines(pLines, ['', 'end.']);
   if pBinaryOnly then
     OrmTestWithoutMStreams(pLines);
-  StampMarkers(pLines);
 end;
 
 { 1.67 ORM167: why table pFields gets no SERVER Load test ('' = it gets one) }
@@ -759,11 +819,11 @@ begin
     pLines.Add(Format('    ''%s''%s', [Chunks[I], if I < High(Chunks) then ' +' else ';']));
 end;
 
-{ 1.67 ORM167: the SERVER Load test unit of table pTable (it has a key, every key column of SERVER_KEY_KINDS) }
-procedure GenerateServerTest(const pTable: string; const pFields: TArray<TOrmBinField>; pGenerator: TOrmGenerator; pLines: TStrings);
+{ 1.67 ORM167: the SERVER Load test unit of table pTable (it has a key, every key column of SERVER_KEY_KINDS); pFile = its file }
+procedure GenerateServerTest(const pTable, pFile: string; const pFields: TArray<TOrmBinField>; pGenerator: TOrmGenerator; pLines: TStrings);
 var
   Ident, ClassName0, TestClass, Service, Fix, Where, Args: string;
-  Keys, KeyArgs, NullSets, NullTests, NullNames: TArray<string>;
+  Keys, KeyArgs, NullSets, NullTests, NullNames, Trip: TArray<string>;
   Field: TOrmBinField;
 begin
   Ident:= OrmIdentifier(pTable);
@@ -840,20 +900,34 @@ begin
     '    Assert.IsFalse(Service.Load(A), ''Load of a key without a row returned True'');',
     Format('    Diff:= %s.FirstDiff(A, Expected);', [Fix]), '    Assert.AreEqual('''', Diff, ''Load of a miss changed column '' + Diff);',
     '  finally', '    Service:= nil;', '    Holder.Free;', '  end;', 'end;', '']);
+  Trip:= ['      Assert.IsTrue(Service.Save(A), ''Save of the filled row failed'');',
+    Format('      OrmTestThreadStorage.DataBase.ExecSQL(SQL_SET_NULL, [%s]);', [Args.Replace('pObj.', 'A.')]),
+    '      Assert.IsTrue(Service.Load(B), ''Load of the row failed'');',
+    '      Assert.IsTrue(Service.Save(B), ''Save of the loaded row failed'');'];
+  if (NullSets <> nil) and not HasOldForm(pFile) then
+  begin
+    { 2.17: a routine of its own, so that this method of two tables is no duplicate-code finding }
+    AddLines(pLines, ['{ saves pFilled, sets the nullable columns of its row NULL, loads the row into pLoaded and saves that }',
+      Format('procedure SaveNullsAndReload(const pService: IDataService<Imc%s>; pFilled, pLoaded: %s);', [Ident, ClassName0]), 'begin',
+      '  Assert.IsTrue(pService.Save(pFilled), ''Save of the filled row failed'');',
+      Format('  OrmTestThreadStorage.DataBase.ExecSQL(SQL_SET_NULL, [%s]);', [Args.Replace('pObj.', 'pFilled.')]),
+      '  Assert.IsTrue(pService.Load(pLoaded), ''Load of the row failed'');',
+      '  Assert.IsTrue(pService.Save(pLoaded), ''Save of the loaded row failed'');', 'end;', '']);
+    Trip:= ['      SaveNullsAndReload(Service, A, B);'];
+  end;
   if NullSets <> nil then
+  begin
     AddLines(pLines, [Format('procedure %s.NullSurvivesLoadSave;', [TestClass]), 'var', '  Holder: TComponent;',
       Format('  A, B: %s;', [ClassName0]), Format('  Service: IDataService<Imc%s>;', [Ident]), '  Lost: string;', 'begin',
       '  Holder:= TComponent.Create(nil);', '  try', Format('    A:= %s.Create(Holder);', [ClassName0]),
       Format('    B:= %s.Create(Holder);', [ClassName0]), Format('    %s.Fill(A);', [Fix]), Format('    %s.Fill(B);', [Fix]),
-      Format('    Service:= %s.Create(OrmTestThreadStorage, OrmTestLog);', [Service]), '    try',
-      '      Assert.IsTrue(Service.Save(A), ''Save of the filled row failed'');',
-      Format('      OrmTestThreadStorage.DataBase.ExecSQL(SQL_SET_NULL, [%s]);', [Args.Replace('pObj.', 'A.')]),
-      '      Assert.IsTrue(Service.Load(B), ''Load of the row failed'');',
-      '      Assert.IsTrue(Service.Save(B), ''Save of the loaded row failed'');', '      Lost:= FirstLostNull(A);',
+      Format('    Service:= %s.Create(OrmTestThreadStorage, OrmTestLog);', [Service]), '    try']);
+    AddLines(pLines, Trip);
+    AddLines(pLines, ['      Lost:= FirstLostNull(A);',
       '      Assert.AreEqual('''', Lost, ''Load + Save wrote a value into the NULL column '' + Lost);',
       '    finally', '      DeleteRow(A);', '    end;', '  finally', '    Service:= nil;', '    Holder.Free;', '  end;', 'end;', '']);
+  end;
   AddLines(pLines, ['initialization', Format('  TDUnitX.RegisterTestFixture(%s);', [TestClass]), '', 'end.']);
-  StampMarkers(pLines);
 end;
 
 function PlanGenOrmTests(pRepo: TFDConnection; const pTestsDir: string; const pTables: TArray<string>;
@@ -889,7 +963,9 @@ begin
       end;
       Gap:= ServerTestGap(Fields);
       Lines.Clear;
-      GenerateOrmBinTest(T, Fields, Gap = '', ofoBinaryObjects in pForm, Lines);
+      GenerateOrmBinTest(T, FileName, Fields, Gap = '', ofoBinaryObjects in pForm, Lines);
+      SplitDeclarations(Lines, FileName);
+      StampMarkers(Lines);
       Gen.EscapeKeywords(Lines);
       Result:= Result + [OrmPlanFile(FileName, Lines)];
       { 1.67 ORM167: the SERVER Load test of a keyed table }
@@ -900,7 +976,9 @@ begin
         Continue;
       end;
       Lines.Clear;
-      GenerateServerTest(T, Fields, Gen, Lines);
+      GenerateServerTest(T, FileName, Fields, Gen, Lines);
+      SplitDeclarations(Lines, FileName);
+      StampMarkers(Lines);
       Gen.EscapeKeywords(Lines);
       Result:= Result + [OrmPlanFile(FileName, Lines)];
     end;

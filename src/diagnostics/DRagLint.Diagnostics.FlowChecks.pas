@@ -7731,28 +7731,40 @@ begin
   Result := not TRegEx.IsMatch(FSource, '(?i)\b(procedure|function)\s+(\w+\.)?' + TRegEx.Escape(ACallee) + '\b');
 end;
 
-{ 2.11: each method AName of the stores that has a parameter number AIndex may give it a new value. Which of them is called
-  needs no answer then. }
-function EveryMethodSets(const AStores: array of ISymbolStore; const AName: string; AIndex: Integer): Boolean;
+{ 2.11: each method AName of the project and the library that has a parameter number AIndex may give it a new value. Which of them is called
+  needs no answer then. 2.17: a library method that sets nothing says so only for a file that uses its unit, unless nothing nearer sets the
+  parameter: TryGetValue(AKey; AValue: Pointer) of one unit of a component library had TryGetValue of TDictionary set nothing. }
+function EveryMethodSets(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const AName: string; AIndex: Integer): Boolean;
 begin
   Result := False;
-  for var St: ISymbolStore in AStores do
+  var SetsNear: Boolean := False;
+  var FarKeeps: Boolean := False;
+  var UsedUnits: TArray<string> := nil;
+  for var U: TUnitUse in AStore.GetUnitUsesForFile(AFileId) do UsedUnits := UsedUnits + [U.UnitName];
+  for var St: ISymbolStore in [AStore, ALibStore] do
     if St <> nil then
       for var Sym: TSymbol in St.FindSymbolsByNameAnyCase(AName) do
       begin
         if not CanBeCallTarget(Sym.Kind) then Continue;
         var Parts: TArray<TParamPart> := ParseSignatureParams(Sym.Signature);
         if AIndex > High(Parts) then Continue;
-        if not MatchText(Parts[AIndex].Modifier, ['var', 'out']) then Exit(False);
-        Result := True;
+        var IsNear: Boolean := (St = AStore) or IsUsedUnit(UsedUnits, ChangeFileExt(ExtractFileName(St.GetFilePath(Sym.FileId)), ''));
+        if MatchText(Parts[AIndex].Modifier, ['var', 'out']) then
+        begin
+          Result := True;
+          SetsNear := SetsNear or IsNear;
+        end
+        else if IsNear then Exit(False)
+        else FarKeeps := True;
       end;
+  if FarKeeps then Result := SetsNear;
 end;
 
 function TUndeclaredHere.SetsAlways(const AMethod: string; AIndex: Integer): Boolean;
 begin
   var Key: string := LowerCase(AMethod) + '#' + AIndex.ToString;
   if FSets.TryGetValue(Key, Result) then Exit;
-  Result := EveryMethodSets([FStore, FLibStore], AMethod, AIndex);
+  Result := EveryMethodSets(FStore, FLibStore, FFileId, AMethod, AIndex);
   FSets.Add(Key, Result);
 end;
 
