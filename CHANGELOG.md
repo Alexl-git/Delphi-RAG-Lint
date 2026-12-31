@@ -5,6 +5,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.17.0 -- unreleased
 
+### Command line
+- **A time of 0 is refused**, also a negative one or a word: `ide-release --seconds` and `--timeout-ms` of `verify-edit`, `verify-index` and `typefacts`. Before, the default time was used without a word.
+
 ### Forms
 - **`form-realign` also repairs controls that their panel or window cuts off** (`dfm-control-outside-parent`, `dfm-control-cut-at-open`): the panel or group box
   becomes as large as its controls need when there is room around it, and what stands behind it moves. A control that fills the rest gives at most a quarter of its size.
