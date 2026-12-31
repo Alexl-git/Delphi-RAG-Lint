@@ -8,6 +8,7 @@ implementation
 
 uses
   DLT.V317texts.Command,
-  DLT.V317texts.Code;
+  DLT.V317texts.Code,
+  DLT.V317texts.Secrets;
 
 end.

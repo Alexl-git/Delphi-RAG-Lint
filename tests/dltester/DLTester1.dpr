@@ -1927,6 +1927,7 @@ uses
   DLT.V316forms.Stacks in 'areas\v316forms\DLT.V316forms.Stacks.pas',
   DLT.Area.V316forms in 'areas\v316forms\DLT.Area.V316forms.pas',
   DLT.V317texts.Code in 'areas\v317texts\DLT.V317texts.Code.pas',
+  DLT.V317texts.Secrets in 'areas\v317texts\DLT.V317texts.Secrets.pas',
   DLT.V314datasvc.Rows in 'areas\v314datasvc\DLT.V314datasvc.Rows.pas',
   DLT.V314datasvc.Units in 'areas\v314datasvc\DLT.V314datasvc.Units.pas',
   DLT.V314datasvc.Files in 'areas\v314datasvc\DLT.V314datasvc.Files.pas',

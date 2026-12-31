@@ -29,7 +29,8 @@ uses
   DRagLint.Diagnostics.ParseCache,
   DRagLint.V154.SqlText,
   DRagLint.V210.Ast,
-  DRagLint.Report.TextsCode.Ends;
+  DRagLint.Report.TextsCode.Ends,
+  DRagLint.Report.TextsSecret;
 
 const
   N_STRING = 'literalString';
@@ -57,6 +58,7 @@ type
     Bare: string; { the text without the marks of the variables }
     Joined: Boolean;
     InTest: Boolean;
+    IsSecret: Boolean; { it is given to something that holds a password }
     StartByte: Cardinal;
   end;
 
@@ -94,6 +96,7 @@ type
     FScope: TScope;
     FRoutines: Integer;
     FInTest: Boolean;
+    FIsSecret: Boolean; { what is read now is given to something that holds a password }
     FDefaults: TDictionary<string, Boolean>; { default values of parameters are written twice }
     function Source(const pNode: TTSNode): string;
     function UnitNames(const pName: string): TArray<string>;
@@ -109,6 +112,7 @@ type
     procedure ReadText(const pNode: TTSNode; const pGoal: TTextEnd; pKind: TTextKind; const pOwner, pProp: string; pItem: Integer);
     procedure ReadChildren(const pNode: TTSNode);
     procedure ReadName(const pName: string; const pGoal: TTextEnd);
+    procedure ReadSecret(const pNode: TTSNode; const pGoal: TTextEnd; pIsSecret: Boolean);
     procedure ReadCall(const pNode: TTSNode; const pGoal: TTextEnd);
     procedure ReadBinary(const pNode: TTSNode; const pGoal: TTextEnd);
     procedure ReadIf(const pNode: TTSNode; const pGoal: TTextEnd);
@@ -232,6 +236,29 @@ begin
   Result:= UnitNames(Name);
 end;
 
+{ `Conn.Password`, `edtPassword.Text`, `Params.Values['Password']`, `Q.ParamByName('PASSWORD').AsString`; not `edtPassword.Caption` }
+function HoldsSecret(const pExpression: string): Boolean;
+begin
+  var Whole:= TRegEx.Replace(pExpression, '\s|\^', '');
+  var IsIndexed:= Whole.EndsWith(']');
+  if IsIndexed then
+    Whole:= TRegEx.Replace(Whole, '\[([^\[\]]*)\]$', '.$1');
+  var Last:= TRegEx.Replace(LastPart(Whole), '\W', '');
+  Result:= NamesSecret(Last) or MatchText(Last, ['Text', 'Value', 'EditValue', 'AsString', 'AsWideString', 'AsAnsiString', 'AsVariant', 'Lines']) and NamesSecret(Whole);
+end;
+
+{ Reads an expression that is, or is not, given to something that holds a password. }
+procedure TCodeFile.ReadSecret(const pNode: TTSNode; const pGoal: TTextEnd; pIsSecret: Boolean);
+begin
+  var Outside:= FIsSecret;
+  FIsSecret:= pIsSecret;
+  try
+    Read(pNode, pGoal);
+  finally
+    FIsSecret:= Outside;
+  end;
+end;
+
 { The left side without index and pointer: `Grid.Cells[0, 1]` is `Grid.Cells`. }
 function TCodeFile.TargetEnd(const pNode: TTSNode): TTextEnd;
 begin
@@ -272,6 +299,7 @@ begin
   Found.Bare:= pJoin.Bare;
   Found.Joined:= pJoin.Variables <> nil;
   Found.InTest:= FInTest;
+  Found.IsSecret:= FIsSecret;
   Found.StartByte:= pJoin.StartByte;
   Found.Row.Kind:= pKind;
   Found.Row.Text:= pJoin.Text;
@@ -295,7 +323,7 @@ procedure TCodeFile.Variable(const pNode: TTSNode; var pJoin: TJoin);
 const
   MOST_LETTERS = 60;
 begin
-  var Name:= TRegEx.Replace(Source(pNode), '\s+', ' ');
+  var Name:= SourceWithoutTexts(Source(pNode));
   pJoin.Variables:= pJoin.Variables + [if Name.Length > MOST_LETTERS then Name.Substring(0, MOST_LETTERS) + '...' else Name];
   pJoin.Text:= pJoin.Text + Format('{%d}', [Length(pJoin.Variables)]);
   pJoin.Rest:= pJoin.Rest + [pNode];
@@ -382,8 +410,10 @@ begin
   var Join:= Default(TJoin);
   Piece(pNode, Join);
   Emit(Join, pGoal, pKind, if pKind = tkLiteral then FScope.Name else pOwner, pProp, pItem);
+  { Format('Password=%s', ['x']) }
+  var IsPair:= TRegEx.IsMatch(Join.Bare, '(?i)(password|passwd|pwd|passwort|secret|token|key)"?\s*[=:]');
   for var Part in Join.Rest do
-    Read(Part, pGoal);
+    ReadSecret(Part, pGoal, FIsSecret or IsPair);
 end;
 
 procedure TCodeFile.ReadChildren(const pNode: TTSNode);
@@ -396,7 +426,11 @@ end;
 procedure TCodeFile.ReadName(const pName: string; const pGoal: TTextEnd);
 begin
   for var Name in NamesOf(pName) do
+  begin
     FWays.Add(Name, pGoal);
+    if FIsSecret then
+      FWays.Add(Name, TTextEnd.Hidden(SECRET_REASON));
+  end;
 end;
 
 procedure TCodeFile.ReadCall(const pNode: TTSNode; const pGoal: TTextEnd);
@@ -420,6 +454,11 @@ begin
   if Entity.NodeType = V210_DOT then
     Read(Entity.ChildByField(V210_F_LHS), if PassesOn(Callee, 0) or MatchText(LastPart(Callee), ['Replace', 'Substring']) then pGoal else TTextEnd.Unknown);
   var Args:= V210Args(pNode);
+  var IsSecret:= NamesSecret(LastPart(Callee));
+  var IsComparing:= TRegEx.IsMatch(LastPart(Callee), '(?i)^(Ansi)?(Same|Compare)(Text|Str)$|^Equals$');
+  if IsComparing then
+    for var Arg in Args do
+      IsSecret:= IsSecret or HoldsSecret(Source(Arg));
   if (pGoal.Kind <> teUnknown) and not PassesOn(Callee, 0) then
     ReadName(LastPart(Callee), pGoal);
   for var I:= 0 to High(Args) do
@@ -431,7 +470,9 @@ begin
       Goal:= pGoal
     else
       Goal:= EndOfArgument(Callee, I, Source(Args[0]));
-    Read(Args[I], Goal);
+    ReadSecret(Args[I], Goal, FIsSecret and PassesOn(Callee, I) or IsSecret and (Goal.Kind <> teShown));
+    { Add('Password', 'x') }
+    IsSecret:= IsSecret or (Args[I].NodeType = N_STRING) and NamesSecret(Source(Args[I])) and not Source(Args[I]).Contains(' ');
     { a var or out parameter brings a text back }
     if (Goal.Kind = teNamed) and (Args[I].NodeType = V210_IDENT) then
       for var Name in Goal.Names do
@@ -455,8 +496,8 @@ begin
   { `if Msg <> ''` says nothing about what Msg is }
   if (Source(Left) <> EMPTY_TEXT) and (Source(Right) <> EMPTY_TEXT) then
   begin
-    Read(Left, Goal);
-    Read(Right, Goal);
+    ReadSecret(Left, Goal, HoldsSecret(Source(Right)));
+    ReadSecret(Right, Goal, HoldsSecret(Source(Left)));
   end
   else
     for var Side in [Left, Right] do
@@ -499,10 +540,10 @@ begin
     Read(Left, TTextEnd.Unknown);
   var Goal:= TargetEnd(Left);
   var First:= FTexts.Count;
-  Read(Right, Goal);
+  ReadSecret(Right, Goal, HoldsSecret(Source(Left)));
   if Goal.Kind <> teShown then
     Exit;
-  var Prop:= TRegEx.Replace(Source(Left), '\s+', ' ');
+  var Prop:= SourceWithoutTexts(Source(Left));
   for var I:= First to FTexts.Count - 1 do
     if (FTexts[I].Row.Kind = tkLiteral) and (FTexts[I].Row.Prop = '') then
     begin
@@ -527,8 +568,15 @@ begin
   end
   else if pNode.NodeType = 'recInitializer' then
   begin
+    { (Name: 'Password'; Value: 'x') }
+    var Outside:= FIsSecret;
+    var OneWord:= TRegEx.Create(':\s*''[^\s'']+''\s*$');
     for var Child in V210Children(pNode) do
+    begin
       ReadValue(Child, pGoal, pKind, pOwner, pItem);
+      FIsSecret:= FIsSecret or OneWord.IsMatch(Source(Child)) and NamesSecret(Source(Child));
+    end;
+    FIsSecret:= Outside;
   end
   else if pNode.NodeType = 'recInitializerField' then
   begin
@@ -575,7 +623,9 @@ begin
         Value:= Values[0];
       end;
       var Goal:= if pKind = tkResourceString then TTextEnd.Shown('resourcestring') else TTextEnd.Named(NamesOf(Name));
+      FIsSecret:= (pKind = tkConst) and NamesSecret(Name);
       ReadValue(Value, Goal, pKind, if FScope.Name = '' then Name else FScope.Name + '.' + Name, NO_ITEM);
+      FIsSecret:= False;
     end;
 end;
 
@@ -605,7 +655,11 @@ begin
         Declare(Name);
     end
     else if (Child.NodeType = N_DEFAULT) and (V210Children(Child) <> nil) then
+    begin
+      FIsSecret:= NamesSecret(Name);
       ReadValue(V210Children(Child)[0], TTextEnd.Named(NamesOf(Name)), tkLiteral, Name, NO_ITEM);
+      FIsSecret:= False;
+    end;
 end;
 
 function TCodeFile.NameOfHead(const pNode: TTSNode): string;
@@ -634,6 +688,8 @@ begin
   for var One in Outside do
   begin
     FWays.Add(One, Inside);
+    if NamesSecret(pName) then
+      FWays.Add(One, TTextEnd.Hidden(SECRET_REASON));
     if pComesBack then
       FWays.Add(Inside.Names[0], TTextEnd.Named([BackName(One)]));
   end;
@@ -647,7 +703,7 @@ begin
   if (Values = nil) or FDefaults.ContainsKey(Mark) then
     Exit;
   FDefaults.Add(Mark, True);
-  Read(Values[0], TTextEnd.Named([ParamName(LastPart(FScope.Name), pPosition)]));
+  ReadSecret(Values[0], TTextEnd.Named([ParamName(LastPart(FScope.Name), pPosition)]), NamesSecret(pName));
 end;
 
 { The parameters: each is known by its place outside and by its name inside. }
@@ -874,15 +930,6 @@ begin
   Result:= TRegEx.IsMatch(pText, '(\b[a-z]+ ){3}[a-z]+\b') and not pText.Contains('\');
 end;
 
-{ %s %d %.2f %0:s %-10s, not the sign in `100 % sure` }
-function Placeholders(const pText: string): string;
-begin
-  var Marks: TArray<string>:= nil;
-  for var Match in TRegEx.Matches(pText, '%(\d+:)?-?(\d+|\*)?(\.(\d+|\*))?[sdnfgmpxueSDNFGMPXUE]') do
-    Marks:= Marks + [Match.Value];
-  Result:= string.Join(', ', Marks);
-end;
-
 { ---------- TCodeTextSource ---------- }
 
 { CalcDisplayString, FTitle, SMsgSaved: the name of what holds the text says that it is shown }
@@ -955,6 +1002,36 @@ begin
     Result:= ReasonOfUnknown(pFound);
 end;
 
+{ Is it a word that is given to something that holds a password, at once or over a constant, a variable or a parameter? }
+function IsSecretWord(const pFound: TFoundText; const pGoal: TTextEnd; pWays: TTextWays): Boolean;
+const
+  MOST_STEPS = 3; { a longer way can go through two things of one name }
+begin
+  Result:= (pFound.Row.Kind <> tkResourceString) and CanBeSecret(pFound.Bare) and
+    (pFound.IsSecret or pWays.ComesTo(pFound.Goal, SECRET_REASON, if pGoal.Kind = teShown then 1 else MOST_STEPS));
+end;
+
+{ Numbers the texts without a name: the hash in the key changes with the text, the number does not. The texts of an array have theirs. }
+procedure NumberTexts(const pTexts: TList<TFoundText>);
+begin
+  var Places:= TDictionary<string, Integer>.Create;
+  try
+    for var I:= 0 to pTexts.Count - 1 do
+    begin
+      var One:= pTexts[I];
+      if (One.Row.Kind <> tkLiteral) and not One.Row.Key.Contains('[][]') then
+        Continue;
+      var Place:= One.Row.Key.Substring(0, One.Row.Key.LastIndexOf('#'));
+      Places.TryGetValue(Place, One.Row.ItemNo);
+      Inc(One.Row.ItemNo);
+      Places.AddOrSetValue(Place, One.Row.ItemNo);
+      pTexts[I]:= One;
+    end;
+  finally
+    Places.Free;
+  end;
+end;
+
 { Decides whether it is a text of the user, when all files are read. }
 procedure TCodeTextSource.Finish(var pFound: TFoundText; pWays: TTextWays);
 
@@ -965,13 +1042,10 @@ procedure TCodeTextSource.Finish(var pFound: TFoundText; pWays: TTextWays);
 
 begin
   var Goal:= GoalOf(pFound, pWays);
-  var Reason:= ReasonOf(pFound, Goal);
+  var Reason:= if IsSecretWord(pFound, Goal, pWays) then SECRET_REASON else ReasonOf(pFound, Goal);
   pFound.Row.NoText:= Reason;
   if Reason <> '' then
     Exit;
-  var Marks:= Placeholders(pFound.Row.Text);
-  if Marks <> '' then
-    AddNote('keep ' + Marks);
   if Goal.Kind = teUnknown then
     AddNote('place on the screen not known')
   else if pFound.Row.Kind <> tkResourceString then
@@ -1001,6 +1075,7 @@ begin
       end;
       TAstParseCache.ClearAbove;
       InFile.Sort;
+      NumberTexts(InFile);
       Found.AddRange(InFile);
     end;
     Ways.Solve;

@@ -39,18 +39,29 @@ answer says how many there are and how many are marked.
 | `place` | `TMainForm > Panel1 > Button1: TButton`, `ORDERS.QTY`, `TMainForm.SaveClick` |
 | `file`, `line` | where it stands; the file relative to the project |
 | `property` | the property, the column of the repository or the constant |
-| `item` | the number in a list |
-| `max_length` | the longest text the place can hold: 40 for the label of a field |
-| `note` | what a translator should know: whose text it replaces, which forms show it too |
+| `item` | the number in a list, or among the texts of a routine; empty when the text has a name |
+| `max_length` | the longest text the origin can hold: 40 for the label of a field. A guide for the translation |
+| `note` | what a translator should know: whose text it replaces, which forms show it too, and what must stay as it is: `keep %s, %d`. `%%` is one percent sign and stays doubled |
 | `text_hash` | changes when the text changes |
 
-A text that Excel would change when it opens the file (`=Price`, `007`, `3/4`) has one apostrophe in front. Take one away when you read the
-file with a program.
+A text that Excel would change when it opens the file (`=Price`, `007`, `3/4`, `Sept 5`) has one apostrophe in front.
+
+## Translate in Excel
+
+1. Write the table with `--output`: on the console, letters outside of ASCII come as codes. Use `--project`: with `--root`, two units of one name share keys.
+2. When everything stands in one column, write the table again with `--separator semicolon`.
+3. Add a column `translation_de` (`translation_` and the language) at the right end. Do not change `key` and `text_hash`. The order of rows
+   and columns is free.
+4. A translation that begins with an apostrophe: type two of them (`''s avonds`). Excel takes one away.
+5. Save as *CSV UTF-8 (Comma delimited)*. *CSV (Comma delimited)* writes `?` for Cyrillic or Chinese letters.
+
+A program that reads the file takes one apostrophe away only when this command would have put it there: `'=Price` is `=Price`, but `'s avonds`
+stays, because Excel has already removed the first one when somebody entered the cell again.
 
 ## A key stays
 
 The key does not change when somebody adds a control, moves a line or puts a new entry into a list. So the translation of an older table
-still finds its text. When the text itself was changed, `text_hash` differs: the translation is outdated.
+still finds its text. When a text with a name was changed, `text_hash` differs: the translation is outdated.
 
 | text | key |
 |---|---|
@@ -62,8 +73,9 @@ still finds its text. When the text itself was changed, `text_hash` differs: the
 | a resourcestring | `res:uTexts/SNoOrder` |
 | a text in a statement | `code:uMain/TMainForm.SaveClick/#h77ab...` |
 
-An entry of a list has no name, so its key holds the hash of its text: a changed entry gets a new key. The second of two equal entries has
-`~2` at its end. A new name for a unit, a component or a field gives a new key.
+An entry of a list and a text in a statement have no name, so their key holds the hash of the text: a changed text gets a **new key**. Its old
+translation can only be offered: the key up to `#` and `item` say which text stood there. The second of two equal texts has `~2` at its end.
+A new name for a unit, a component or a field gives a new key.
 
 ## Inherited forms and frames
 
@@ -74,7 +86,13 @@ Each form lists what its own file writes. A button that `TOrdersForm` takes from
 
 These rows are marked, not left out, because the program can be wrong: names of fields and tables, fonts, SQL, formats, values a control
 stores, settings, addresses, numbers, lines of a log, and the caption `Label1` that RAD Studio wrote. A property it does not know counts as a text unless
-its value looks like a name. A password in a connection is written as `<masked>`.
+its value looks like a name.
+
+## Passwords
+
+A password is written as `<masked>`, in every column: one in a connection or an address, one behind a word like *password*, and what the
+program gives to something with such a name. In the notes a text in quotes is `'...'`. A password under a name that says nothing, or one of
+several words, cannot be recognised: read the table before you give it to somebody.
 
 ## Limits
 

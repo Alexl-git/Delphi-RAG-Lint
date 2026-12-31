@@ -40,7 +40,7 @@ type
     [TestCase('Message', 'It''s done|now;code:uMain/TMainForm.Go/#;shown as: message', ';')]
     [TestCase('OneWordInAMessage', 'done;code:uMain/TMainForm.Go/#;shown as: message', ';')]
     [TestCase('MessageWithTitle', 'Question;code:uMain/TMainForm.Go/#;shown as: message', ';')]
-    [TestCase('Exception', 'No order %s!code:uMain/TMainForm.Go/#!keep %s; shown as: exception', '!')]
+    [TestCase('Exception', 'No order %s!code:uMain/TMainForm.Go/#!shown as: exception; keep %s', '!')]
     [TestCase('Caption', 'Orders;code:uMain/TMainForm.Go/#;shown as: Caption', ';')]
     [TestCase('Hint', 'Opens the list;code:uMain/TMainForm.Go/#;shown as: Hint', ';')]
     [TestCase('Text', 'type here;code:uMain/TMainForm.Go/#;shown as: Text', ';')]
@@ -164,6 +164,7 @@ end;
 { The one row with this text. }
 function TDLTV317CodeTextsTest.Row(const pText: string): TUserText;
 begin
+  Result:= Default(TUserText);
   var Times:= 0;
   for var One in FTexts.Items do
     if One.Text = pText then
@@ -195,7 +196,7 @@ procedure TDLTV317CodeTextsTest.JoinedText;
 begin
   var Found:= Row('Order {1} of %d lines for {2}.');
   Assert.AreEqual('', Found.NoText);
-  Assert.AreEqual('joined from parts: {1} = Msg, {2} = UserOf(''KEY''); keep %d; shown as: message', Found.Note);
+  Assert.AreEqual('joined from parts: {1} = Msg, {2} = UserOf(''...''); shown as: message; keep %d', Found.Note);
   Assert.AreNotEqual('', Row('KEY').NoText, 'a text inside of a part is a row of its own');
 end;
 
@@ -248,12 +249,12 @@ begin
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Moved, 'uMain.pas'), MAIN_UNIT.Replace('begin'#10, 'begin'#10'  ShowMessage(''Something new'');'#10));
   var Later:= TextsOf([TPath.Combine(FWork, 'uTexts.pas'), TPath.Combine(Moved, 'uMain.pas')]);
   try
-    var Keys:= '';
+    var Keys: TArray<string>:= nil;
     for var One in Later.Items do
-      Keys:= Keys + One.Key + #10;
+      Keys:= Keys + [One.Key];
     Assert.IsTrue(FTexts.Items.Count > 0);
     for var One in FTexts.Items do
-      Assert.Contains(Keys, One.Key + #10);
+      Assert.Contains<string>(Keys, One.Key);
   finally
     Later.Free;
   end;

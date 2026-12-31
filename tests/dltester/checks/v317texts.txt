@@ -51,6 +51,44 @@ TDLTV317CodeTextsTest.RowsInOrder
 	.ResultOfAFunction
 	.Text
 	.Variable
+@TDLV317SecretsTest.Code
+	.Address
+	.CommandLine
+	.Compared
+	.ComparedByCall
+	.Constant
+	.ConstantByItsUse
+	.ConstantByParameter
+	.DefaultOfASetting
+	.Formatted
+	.IndexedTarget
+	.NameThenValue
+	.NamedParameter
+	.NoteOfAVariable
+	.NoteWithComment
+	.NoteWithoutTheWord
+	.Pair
+	.ParameterByName
+	.PropertyIndex
+	.RoutineName
+	.Sentence
+	.Target
+	.TextOfAnEdit
+TDLV317SecretsTest.Declarations
+@TDLV317SecretsTest.Form
+	.Caption
+	.Line
+	.NameOfAnItem
+	.Property
+	.ValueOfANamedItem
+	.ValueOfAnItem
+TDLV317SecretsTest.FormsTogether
+TDLV317SecretsTest.KeptPlaceholders
+TDLV317SecretsTest.PlaceInAForm
+TDLV317SecretsTest.PlaceOfATextWithoutName
+TDLV317SecretsTest.ProtectedCells
+TDLV317SecretsTest.ReadBack
+TDLV317SecretsTest.WordsAboutPasswords
 TDLV317TextRulesTest.HashOfAText
 TDLV317TextRulesTest.Keys
 TDLV317TextRulesTest.ReasonsByProperty

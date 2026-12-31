@@ -81,6 +81,12 @@ type
     /// <param name="pWhy">The reason of a hidden end.</param>
     /// <returns>True = one of the names it goes into has such an end directly.</returns>
     function IsHiddenOnce(const pEnd: TTextEnd; const pWhy: string): Boolean;
+    /// <summary>Does a text come to such a hidden end over the names it goes into, one after the other?</summary>
+    /// <param name="pEnd">Where it goes first.</param>
+    /// <param name="pWhy">The reason of a hidden end.</param>
+    /// <param name="pSteps">Over how many names at most.</param>
+    /// <returns>True = one way ends there.</returns>
+    function ComesTo(const pEnd: TTextEnd; const pWhy: string; pSteps: Integer): Boolean;
     /// <summary>The last end of a text.</summary>
     /// <param name="pEnd">Where it goes first.</param>
     /// <returns>Shown when one way shows it, Hidden when every way is hidden, else Unknown.</returns>
@@ -586,6 +592,20 @@ begin
     if FWays.TryGetValue(Name, Ends) then
       for var One in Ends do
         if (One.Kind = teHidden) and (One.Why = pWhy) then
+          Exit(True);
+end;
+
+function TTextWays.ComesTo(const pEnd: TTextEnd; const pWhy: string; pSteps: Integer): Boolean;
+var
+  Ends: TList<TTextEnd>;
+begin
+  Result:= IsHiddenOnce(pEnd, pWhy);
+  if Result or (pSteps <= 1) then
+    Exit;
+  for var Name in pEnd.Names do
+    if FWays.TryGetValue(Name, Ends) then
+      for var One in Ends do
+        if ComesTo(One, pWhy, pSteps - 1) then
           Exit(True);
 end;
 

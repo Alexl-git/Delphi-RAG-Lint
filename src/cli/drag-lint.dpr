@@ -713,6 +713,7 @@ uses
   DRagLint.Report.ChangeHistory in '..\report\DRagLint.Report.ChangeHistory.pas',
   DRagLint.Report.TestReach in '..\report\DRagLint.Report.TestReach.pas',
   DRagLint.Report.Texts in '..\report\DRagLint.Report.Texts.pas',
+  DRagLint.Report.TextsSecret in '..\report\DRagLint.Report.TextsSecret.pas',
   DRagLint.Report.TextsForm in '..\report\DRagLint.Report.TextsForm.pas',
   DRagLint.Report.TextsRepo in '..\report\DRagLint.Report.TextsRepo.pas',
   DRagLint.Report.TextsCode in '..\report\DRagLint.Report.TextsCode.pas',

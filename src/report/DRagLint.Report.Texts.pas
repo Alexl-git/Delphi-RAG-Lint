@@ -9,7 +9,7 @@ interface
 
 uses
   System.Generics.Collections,
-  DRagLint.Parser.SecretMask;
+  DRagLint.Report.TextsSecret;
 
 type
   /// <summary>Where a text comes from.</summary>
@@ -51,7 +51,8 @@ type
     Line: Integer;
     /// <summary>The property, column or constant that holds the text; '' = none.</summary>
     Prop: string;
-    /// <summary>1-based place in a list; 0 = no list. It changes when the list does, so it is no part of the key.</summary>
+    /// <summary>1-based place in a list, or among the texts of a routine; 0 = the text has a name. It changes when a text is added before it, so
+    /// it is no part of the key. The key up to its # and this number name one text.</summary>
     ItemNo: Integer;
     /// <summary>The longest text the origin can hold; 0 = no limit.</summary>
     MaxLength: Integer;
@@ -77,14 +78,15 @@ type
   private
     FItems: TList<TUserText>;
     FKeys: TDictionary<string, Integer>; { how often a key was asked for, lower case }
-    FMask: TSecretMask;
+    FSecrets: TTextSecrets;
   public
     /// <summary>An empty list.</summary>
     constructor Create;
     /// <summary>Frees the list.</summary>
     destructor Destroy; override;
     /// <summary>Adds a text. An empty text is left out. A key that is there already gets ~2, ~3 and so on behind it. The table goes to other
-    /// people, so a text with NoText that holds a password is replaced by MASKED_VALUE, also in the hash of its key.</summary>
+    /// people: a text that holds a password, or has SECRET_REASON as NoText, is replaced by MASKED_VALUE, also in the hash of its key, and a
+    /// password in the key, the place, the property or the note is masked. The note of a text for the user names what Format replaces.</summary>
     /// <param name="pText">The text with its key.</param>
     procedure Add(const pText: TUserText);
     /// <summary>The texts in the order they were added.</summary>
@@ -157,8 +159,21 @@ function LooksLikeName(const pText: string): Boolean;
 /// <param name="pSeparator">Between the cells; a cell that holds it is quoted.</param>
 /// <param name="pSkipMarked">True = leave out what has NoText.</param>
 /// <returns>A line with TEXT_COLUMNS and one record for each text, CRLF behind each. A text that a spreadsheet would change (a formula,
-/// a number, a date) has an apostrophe in front, as has every text that begins with one: a reader removes one leading apostrophe.</returns>
+/// a number, a date) has an apostrophe in front, as has every text that begins with one: TextOfCell takes it away.</returns>
 function TextsToCsv(const pTexts: TTextList; const pBaseDir: string; pSeparator: Char; pSkipMarked: Boolean): string;
+
+/// <summary>The text of a cell of the column `text`, or of a translation somebody typed beside it.</summary>
+/// <param name="pCell">The cell, without the quotes of the file.</param>
+/// <returns>The cell without its first apostrophe when TextsToCsv protects the rest like that, else the cell: a spreadsheet takes the
+/// apostrophe away when somebody enters the cell again, and `'s avonds` then has only its own one.</returns>
+/// <remarks>Pure.</remarks>
+function TextOfCell(const pCell: string): string;
+
+/// <summary>What Format replaces in a text.</summary>
+/// <param name="pText">The decoded text.</param>
+/// <returns>`%s, %.2f, %0:d, %%` in their order; '' = nothing. The sign in `100 % sure` is none.</returns>
+/// <remarks>Pure.</remarks>
+function Placeholders(const pText: string): string;
 
 implementation
 
@@ -167,7 +182,9 @@ uses
   System.StrUtils,
   System.Character,
   System.Hash,
-  DRagLint.Core.Encoding;
+  System.RegularExpressions,
+  DRagLint.Core.Encoding,
+  DRagLint.Parser.SecretMask;
 
 const
   HASH_MARK = 'h';
@@ -181,12 +198,12 @@ begin
   inherited Create;
   FItems:= TList<TUserText>.Create;
   FKeys:= TDictionary<string, Integer>.Create;
-  FMask:= TSecretMask.Create;
+  FSecrets:= TTextSecrets.Create;
 end;
 
 destructor TTextList.Destroy;
 begin
-  FMask.Free;
+  FSecrets.Free;
   FKeys.Free;
   FItems.Free;
   inherited;
@@ -197,11 +214,20 @@ begin
   if pText.Text = '' then
     Exit;
   var Row:= pText;
-  if (Row.NoText <> '') and FMask.IsSecretValue(Row.Text) then
+  if (Row.NoText = SECRET_REASON) or FSecrets.IsSecret(Row.Text, Row.NoText = '') then
   begin
     Row.Text:= MASKED_VALUE;
     Row.Key:= Row.Key.Replace(TextHash(pText.Text), TextHash(MASKED_VALUE));
+    if Row.NoText = '' then
+      Row.NoText:= SECRET_REASON;
   end;
+  Row.Key:= FSecrets.Clean(Row.Key);
+  Row.Place:= FSecrets.Clean(Row.Place);
+  Row.Prop:= FSecrets.Clean(Row.Prop);
+  Row.Note:= FSecrets.Clean(Row.Note);
+  var Marks:= if Row.NoText = '' then Placeholders(Row.Text) else '';
+  if Marks <> '' then
+    Row.Note:= Row.Note + (if Row.Note = '' then '' else '; ') + 'keep ' + Marks;
   var Times:= 0;
   FKeys.TryGetValue(LowerCase(Row.Key), Times);
   Inc(Times);
@@ -284,6 +310,7 @@ begin
     Exit(not Article);
   Result:= Line.StartsWith(' EXECUTE PROCEDURE ') or Line.StartsWith(' CREATE TABLE ') or Line.StartsWith(' ALTER TABLE ');
 end;
+
 function NoTextReason(const pText: string): string;
 begin
   var Text:= pText.Trim;
@@ -317,13 +344,26 @@ begin
   end;
 end;
 
+function Placeholders(const pText: string): string;
+begin
+  var Marks: TArray<string>:= nil;
+  for var Match in TRegEx.Matches(pText, '%%|%(\d+:)?-?(\d+|\*)?(\.(\d+|\*))?[sdnfgmpxueSDNFGMPXUE]') do
+    Marks:= Marks + [Match.Value];
+  Result:= string.Join(', ', Marks);
+end;
+
 { ---------- the table ---------- }
 
 { A cell with a digit whose only words belong to a number or a date. }
 function IsNumberOrDate(const pText: string): Boolean;
 const
-  WORDS: array[0..27] of string = ('e', 'am', 'pm', 'jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec', 'january',
-    'february', 'march', 'april', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'eur', 'usd');
+  { `Sept 5`, `12 a` and, in an Excel of that language, `5 Juni`, `1 mars`, `3 enero` become a date or a time }
+  WORDS: array[0..90] of string = ('a', 'p', 'e', 'am', 'pm', 'eur', 'usd', 'jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec',
+    'january', 'february', 'march', 'april', 'june', 'july', 'august', 'september', 'october', 'november', 'december',
+    'januar', 'februar', 'm'#$E4'rz', 'mrz', 'mai', 'juni', 'juli', 'okt', 'oktober', 'dez', 'dezember', 'januari', 'februari', 'maart', 'mrt', 'mei', 'augustus',
+    'janv', 'janvier', 'f'#$E9'vr', 'f'#$E9'vrier', 'mars', 'avr', 'avril', 'juin', 'juil', 'juillet', 'ao'#$FB't', 'septembre', 'octobre', 'novembre', 'd'#$E9'c', 'd'#$E9'cembre',
+    'ene', 'enero', 'febrero', 'marzo', 'abr', 'abril', 'mayo', 'junio', 'julio', 'ago', 'agosto', 'septiembre', 'octubre', 'noviembre', 'dic', 'diciembre',
+    'gen', 'gennaio', 'febbraio', 'aprile', 'mag', 'maggio', 'giu', 'giugno', 'lug', 'luglio', 'set');
 begin
   Result:= False;
   for var Ch in pText do
@@ -350,6 +390,11 @@ begin
   var Guard:= (pText <> '') and CharInSet(pText.Chars[0], ['=', '+', '-', '@', #9, #13, #10, APOSTROPHE]) or MatchText(pText.Trim, ['TRUE', 'FALSE']) or
     IsNumberOrDate(pText);
   Result:= if Guard then APOSTROPHE + pText else pText;
+end;
+
+function TextOfCell(const pCell: string): string;
+begin
+  Result:= if pCell.StartsWith(APOSTROPHE) and (SafeForSheet(pCell.Substring(1)) = pCell) then pCell.Substring(1) else pCell;
 end;
 
 function Cell(const pText: string; pSeparator: Char): string;

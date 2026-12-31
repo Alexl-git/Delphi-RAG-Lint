@@ -33,7 +33,8 @@ uses
   DRagLint.Core.Encoding,
   DRagLint.Parser.SecretMask,
   DRagLint.Report.FormSource,
-  DRagLint.Report.FormTree;
+  DRagLint.Report.FormTree,
+  DRagLint.Report.TextsSecret;
 
 type
   TFormTextSource = class(TInterfacedObject, ITextSource)
@@ -58,6 +59,9 @@ type
     FItemNos: TArray<Integer>;
     FFound: TList<TFoundText>;
     FByKey: TDictionary<string, string>;
+    FPlaces: TDictionary<string, Integer>; { the texts without a name so far, by the key up to its hash }
+    FSecrets: TTextSecrets;
+    function IsSecretRow(pRow: Integer): Boolean;
     function ItemName(pRow: Integer): string;
     procedure ReadPaths;
     function PlaceOf(pObject: Integer): string;
@@ -78,6 +82,7 @@ type
   strict private
     FTree: TFormTree;
     FTexts: TObjectDictionary<TFormFile, TFormTexts>;
+    FSecrets: TTextSecrets;
     function Replaced(const pForm: TFormFile; const pObjectKey, pPropPath: string; pLevel: Integer; out pFrom, pText: string): Boolean;
     function Heirs(const pForm: TFormFile; const pFound: TFoundText): string;
   public
@@ -111,7 +116,6 @@ const
     'ServiceName', 'LoadedState', 'PasswordChar', 'ColorSchemeName', 'ImageClass', 'Keywords', 'TraceName', 'LogName', 'PreviewDialogStyle', 'Pattern');
   { what a control stores for a choice, not what it shows }
   VALUE_PROPS: array[0..5] of string = ('Value', 'ValueChecked', 'ValueUnchecked', 'ValueGrayed', 'EditValue', 'DefaultExpression');
-  SECRET_REASON = 'password or connection';
   CODE_PROPS: array[0..3] of string = ('ScriptText', 'Script', 'ScriptLanguage', 'Expression');
 
 { ---------- is it a text? ---------- }
@@ -184,12 +188,16 @@ begin
   FUnit:= ChangeFileExt(ExtractFileName(pForm.Path), '');
   FFound:= TList<TFoundText>.Create;
   FByKey:= TDictionary<string, string>.Create;
+  FPlaces:= TDictionary<string, Integer>.Create;
+  FSecrets:= TTextSecrets.Create;
   ReadPaths;
   ReadTexts;
 end;
 
 destructor TFormTexts.Destroy;
 begin
+  FSecrets.Free;
+  FPlaces.Free;
   FByKey.Free;
   FFound.Free;
   inherited;
@@ -200,7 +208,26 @@ begin
   Result:= FByKey.TryGetValue(LowerCase(pObjectKey + '/' + pPropPath), pText);
 end;
 
-{ What names an item of a collection: FieldName=QTY; '' = nothing does. }
+{ The value beside a name that says password: Key = 'Password', Value = 'x'; and the start text of a box for a password. }
+function TFormTexts.IsSecretRow(pRow: Integer): Boolean;
+begin
+  var Row:= FForm.Rows[pRow];
+  Result:= False;
+  if Row.Parent < 0 then
+    Exit(MatchText(Row.Name, ['Text', 'Value', 'EditValue']) and NamesSecret(FForm.Objects[Row.ObjectOrdinal].Name) and CanBeSecret(Row.ValueText));
+  if not MatchText(Row.Name, VALUE_PROPS) and not MatchText(Row.Name, ['Text', 'Data', 'Default']) then
+    Exit;
+  for var I:= Row.Parent + 1 to High(FForm.Rows) do
+  begin
+    var Beside:= FForm.Rows[I];
+    if Beside.Depth <= FForm.Rows[Row.Parent].Depth then
+      Break;
+    if (Beside.Parent = Row.Parent) and (I <> pRow) and (Beside.ValueKind = KIND_STRING) and NamesSecret(Beside.ValueText) then
+      Exit(True);
+  end;
+end;
+
+{ What names an item of a collection: FieldName=QTY; '' = nothing does. A password names nothing: the key goes to other people. }
 function TFormTexts.ItemName(pRow: Integer): string;
 begin
   Result:= '';
@@ -211,7 +238,11 @@ begin
     if Row.Depth <= FForm.Rows[pRow].Depth then
       Break;
     var Rank:= IndexText(Row.Name, ITEM_NAMES);
-    if (Row.Parent <> pRow) or (Rank < 0) or (Rank >= Best) or (Row.ValueText = '') or MatchStr(Row.ValueKind, [KIND_LIST, KIND_COLLECTION, KIND_BINARY]) then
+    var IsBetter:= (Row.Parent = pRow) and (Rank >= 0) and (Rank < Best);
+    if not IsBetter or (Row.ValueText = '') or MatchStr(Row.ValueKind, [KIND_LIST, KIND_COLLECTION, KIND_BINARY]) then
+      Continue;
+    var HasPassword:= if SameText(Row.Name, 'Value') then FSecrets.IsSecret(Row.ValueText, False) else FSecrets.Clean(Row.ValueText) <> Row.ValueText;
+    if HasPassword or IsSecretRow(I) then
       Continue;
     Best:= Rank;
     Result:= Row.Name + '=' + Row.ValueText;
@@ -286,6 +317,14 @@ begin
   One.Row.Line:= Source.StartLine;
   One.Row.Prop:= FPaths[pRow];
   One.Row.ItemNo:= FItemNos[pRow];
+  { inside of an item the number starts again in the next one, so the texts are counted }
+  if (pInList or FNoName[pRow]) and (Length(FPaths[pRow].Split(['['])) + Ord(pInList) > 2) then
+  begin
+    var Place:= One.Row.Key.Substring(0, One.Row.Key.LastIndexOf('#'));
+    FPlaces.TryGetValue(Place, One.Row.ItemNo);
+    Inc(One.Row.ItemNo);
+    FPlaces.AddOrSetValue(Place, One.Row.ItemNo);
+  end;
   FFound.Add(One);
   if not pInList and not FNoName[pRow] then
     FByKey.AddOrSetValue(LowerCase(One.ObjectKey + '/' + One.PropPath), pText);
@@ -327,7 +366,7 @@ begin
     if Row.ValueKind = KIND_LIST then
       AddList(I)
     else if (Row.ValueKind = KIND_STRING) and ((Row.Parent < 0) or (FForm.Rows[Row.Parent].ValueKind = KIND_ITEM)) then
-      AddText(I, Row.ValueText, FormNoText(if Row.Parent < 0 then FForm.Objects[Row.ObjectOrdinal].Name else '', FPaths[I], Row.ValueText), False)
+      AddText(I, Row.ValueText, if IsSecretRow(I) then SECRET_REASON else FormNoText(if Row.Parent < 0 then FForm.Objects[Row.ObjectOrdinal].Name else '', FPaths[I], Row.ValueText), False)
     else if (Row.ValueKind = KIND_BINARY) and MatchText(Row.Name, ['Items.NodeData', 'Items.ItemData', 'Items.Data']) then
       TSourceFile.Report(FForm.Path, Format('only partly read: line %d, the texts of %s are stored in binary and are not in the table',
         [Row.StartLine, PlaceOf(Row.ObjectOrdinal)]));
@@ -341,6 +380,7 @@ begin
   inherited Create;
   FTree:= TFormTree.Create(pFiles);
   FTexts:= TObjectDictionary<TFormFile, TFormTexts>.Create([doOwnsValues]);
+  FSecrets:= TTextSecrets.Create;
   NameFormGaps(FTree.Gaps, nil);
   for var Form in FTree.Forms do
     if Length(Form.Objects) > 0 then
@@ -349,6 +389,7 @@ end;
 
 destructor TFormSet.Destroy;
 begin
+  FSecrets.Free;
   FTexts.Free;
   FTree.Free;
   inherited;
@@ -419,7 +460,7 @@ begin
       var Row:= Found.Row;
       var From, Old: string;
       if (Row.Kind = tkForm) and (Row.NoText = '') and Replaced(Form, Found.ObjectKey, Found.PropPath, 0, From, Old) then
-        Row.Note:= Format('replaces "%s" of %s', [Old, From]);
+        Row.Note:= Format('replaces "%s" of %s', [if FSecrets.IsSecret(Old, True) then MASKED_VALUE else Old, From]);
       if Row.NoText = '' then
       begin
         var Others:= Heirs(Form, Found);
