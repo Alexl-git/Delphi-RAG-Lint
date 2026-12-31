@@ -25,7 +25,8 @@ uses
   System.StrUtils,
   DRagLint.CLI.RepoBackup,
   DRagLint.FieldRepo.CheckAll,
-  DRagLint.FieldRepo.DbCompare;
+  DRagLint.FieldRepo.DbCompare,
+  DRagLint.Sql.FbConnString;
 
 const
   { the name of the sub-verb as featuregen looks for it in this folder }
@@ -106,7 +107,8 @@ begin
     Result := ReadDatabasePicture(pConnection);
   except
     on E: Exception do
-      pProblem := Format('the %s database cannot be read: %s', [pSide, ScrubSecrets(E.Message, pConnection)]);
+      pProblem := Format('the %s database cannot be read: %s', [pSide, ScrubSecrets(
+        if E is EFbOpenError then E.Message else FbPlaceOf(pConnection) + ': ' + E.Message, pConnection)]);
   end;
 end;
 
@@ -119,6 +121,8 @@ begin
   Result := Default(TFrAgreementReport);
   Result.Verb := VERB_COMPARE_DB;
   VSkip := SkippedKinds;
+  Result.Repository := FbPlaceOf(pFirst);
+  Result.Second := FbPlaceOf(pSecond);
   Result.Problem := StartProblem(pFirst, pSecond, VSkip);
   if Result.Problem <> '' then
     Exit;
