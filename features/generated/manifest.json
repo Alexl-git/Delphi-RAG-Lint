@@ -53770,6 +53770,26 @@
         "wikiAnchor": "dfm-resize-leaves-empty"
       },
       {
+        "id": "rule.dfm-scaled-at-load",
+        "title": "dfm-scaled-at-load",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "TextHeight does not fit the font of the form, so the Delphi of the project (Delphi 5 and older) multiplies every control when it loads the... (visual, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-scaled-at-load"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-scaled-at-load"
+      },
+      {
         "id": "rule.dfm-shortcut-alt-letter",
         "title": "dfm-shortcut-alt-letter",
         "group": "linting",
@@ -63908,6 +63928,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "schema-search-without-index"
+      },
+      {
+        "id": "rule.schema-sensitive-field-exposed",
+        "title": "schema-sensitive-field-exposed",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The value of a field marked as sensitive goes into a log, a text file, a list or JSON (field repository) (field-repo, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule schema-sensitive-field-exposed"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "schema-sensitive-field-exposed"
       },
       {
         "id": "rule.schema-type-mismatch",

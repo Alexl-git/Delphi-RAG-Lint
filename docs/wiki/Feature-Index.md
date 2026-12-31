@@ -940,6 +940,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [dfm-radio-none-selected](rules#dfm-radio-none-selected) -- visual, hint
 * [dfm-required-field-without-control](rules#dfm-required-field-without-control) -- bug-patterns, warning
 * [dfm-resize-leaves-empty](rules#dfm-resize-leaves-empty) -- visual, hint
+* [dfm-scaled-at-load](rules#dfm-scaled-at-load) -- visual, warning
 * [dfm-shortcut-alt-letter](rules#dfm-shortcut-alt-letter) -- visual, hint
 * [dfm-shortcut-ctrl-alt](rules#dfm-shortcut-ctrl-alt) -- visual, hint
 * [dfm-shortcut-known-key](rules#dfm-shortcut-known-key) -- visual, hint
@@ -1447,6 +1448,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [schema-required-not-set](rules#schema-required-not-set) -- project-wide, warning
 * [schema-required-set-null](rules#schema-required-set-null) -- field-repo, warning
 * [schema-search-without-index](rules#schema-search-without-index) -- field-repo, hint
+* [schema-sensitive-field-exposed](rules#schema-sensitive-field-exposed) -- field-repo, warning
 * [schema-type-mismatch](rules#schema-type-mismatch) -- project-wide, warning
 * [schema-unknown-column](rules#schema-unknown-column) -- project-wide, warning
 * [schema-value-not-in-check](rules#schema-value-not-in-check) -- field-repo, warning
