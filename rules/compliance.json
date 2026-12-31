@@ -163,6 +163,7 @@
   "dfm-conflicting-shortcut": {},
   "dfm-control-field-type-mismatch": {},
   "dfm-control-never-on": {},
+  "dfm-control-cut-at-open": {},
   "dfm-control-outside-parent": {},
   "dfm-control-overlap": {},
   "dfm-controls-same-place": {},

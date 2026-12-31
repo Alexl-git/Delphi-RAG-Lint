@@ -115,6 +115,9 @@ type
     /// <summary>2.11: on puts one statement behind then, else and do between begin and end (--begin-end on|off); the same verbs.
     /// '' = the repository setting begin_end, else off. SaveSetting saves it.</summary>
     BeginEnd: string;
+    /// <summary>2.16: on writes the labels of the repository as attributes of the row class (--field-labels on|off); gen-orm, update-orm. '' = the
+    /// repository setting field_labels, else each unit keeps what it has. SaveSetting saves it.</summary>
+    FieldLabels: string;
     /// <summary>2.12: True (--new-key-reply; update-orm, gen-dataservice): Save of the _CLIENT units takes the key 0 of a new row and gets the
     /// key from the reply. Not a setting: an updated unit keeps the form by itself.</summary>
     NewKeyReply: Boolean;
@@ -205,6 +208,7 @@ uses
   System.Generics.Collections,
   System.JSON,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-unit names (ORM_SERVER/CLIENT_BASE_UNIT) are one source the ORM generator and this unit share
+  DRagLint.FieldRepo.OrmFieldLabels,
   DRagLint.FieldRepo.OrmNames,
   DRagLint.FieldRepo.OrmNewKey,
   DRagLint.FieldRepo.OrmPublicBase,
@@ -628,6 +632,8 @@ begin
       begin
         for S in C.Regions do
           pOut.Add('  region ' + S + ' line(s) of the body differ');
+        for S in C.LabelChanges do
+          pOut.Add('  ' + S);
         for S in C.FormChanges do
           pOut.Add('  stream form: ' + S);
         if C.FormKept then
@@ -759,6 +765,10 @@ begin
     raise EOrmFormError.CreateFmt('--begin-end takes %s or %s, not %s', [ORM_BASE_UNITS_ON, ORM_BASE_UNITS_OFF, pOptions.BeginEnd]);
   if SameText(pOptions.BeginEnd, ORM_BASE_UNITS_ON) then
     Include(pOptions.Form, ofoBeginEnd);
+  if pOptions.FieldLabels = '' then
+    pOptions.FieldLabels:= GetRepoMeta(pConn, ORM_FIELD_LABELS_META_KEY);
+  if pOptions.FieldLabels <> '' then
+    Include(pOptions.Form, if SameText(pOptions.FieldLabels, ORM_BASE_UNITS_ON) then ofoFieldLabels else ofoNoFieldLabels);
   if pOptions.NewKeyReply then
     Include(pOptions.Form, ofoNewKey);
   if pOptions.ListDelete then
@@ -799,6 +809,7 @@ begin
   Store(ORM_STREAM_FORM_META_KEY, StreamForm, '');
   Store(ORM_BASE_UNITS_META_KEY, pOptions.BaseUnits, ORM_BASE_UNITS_OFF);
   Store(ORM_BEGIN_END_META_KEY, pOptions.BeginEnd, ORM_BASE_UNITS_OFF);
+  Store(ORM_FIELD_LABELS_META_KEY, pOptions.FieldLabels, ORM_BASE_UNITS_OFF);
 end;
 
 { 2.6 ORMBIND26: --save stores what the run was given -- the timestamp routine (update-orm, gen-dataservice) and the domain

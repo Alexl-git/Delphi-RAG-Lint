@@ -126,15 +126,16 @@ begin
     TT2g.RunCase(Fx, 'collision', 'CollisionAutofix.pas', COLLISION_UNIT, CFG_PARAM, 'param-name-prefix', True, Code);  // dl:ok duplicate-code@652f -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
     var AC: string:= Fx.Text('collision\src\CollisionAutofix.pas');
     FRec.Add('COLLISION: index exits 0', TFile.Exists(Fx.P('collision\naming.sqlite')), 'no db');
-    FRec.Add('COLLISION: exit code still 0', Code = 0, 'exit=' + IntToStr(Code));
+    FRec.Add('COLLISION: exit code 1, a rename is refused (0 before 2.16)', Code = 1, 'exit=' + IntToStr(Code));
     FRec.Add('COLLISION: param decl UNCHANGED', TT2g.Cm(AC, 'procedure\s+P\(xv\s*:\s*Integer\);'), AC);
     FRec.Add('COLLISION: existing local pXv untouched', TT2g.Cm(AC, 'pXv\s*:\s*Integer;') and TT2g.Cm(AC, 'pXv\s*:=\s*0;'), AC);
     FRec.Add('COLLISION: body use of xv unchanged', TT2g.Cm(AC, 'xv\s*:=\s*xv\s*\+\s*pXv;'), AC);
 
-    TT2g.RunCase(Fx, 'sameline', 'SameLinePrefixAutofix.pas', SAMELINE_UNIT, CFG_PARAM, 'param-name-prefix', True, Code);
+    var Said: string:= TT2g.RunCase(Fx, 'sameline', 'SameLinePrefixAutofix.pas', SAMELINE_UNIT, CFG_PARAM, 'param-name-prefix', True, Code);
     var AS_: string:= Fx.Text('sameline\src\SameLinePrefixAutofix.pas');
     FRec.Add('SAMELINE: index exits 0', TFile.Exists(Fx.P('sameline\naming.sqlite')), 'no db');
     FRec.Add('SAMELINE: exit code 0', Code = 0, 'exit=' + IntToStr(Code));
+    FRec.Add('SAMELINE: a rename planned twice is not called skipped', TT2g.Cm(Said, 'applied 8 edit') and not TT2g.Cm(Said, 'skipped'), Said);
     FRec.Add('SAMELINE: decl line shows pLo, pHi', TT2g.Cm(AS_, 'RunBoth\(pLo,\s*pHi\s*:\s*Integer\);'), AS_);
     FRec.Add('SAMELINE: first body use renamed', TT2g.Cm(AS_, 'pLo\s*:=\s*pLo\s*\+\s*1;'), AS_);
     FRec.Add('SAMELINE: second body use renamed', TT2g.Cm(AS_, 'pHi\s*:=\s*pHi\s*\+\s*2;'), AS_);
@@ -187,8 +188,8 @@ initialization
   TC4Registry.Add('G1PrefixAutofixCheck', ['CASE1: index exits 0', 'CASE1: db built', 'CASE1: field decl renamed to FClient', 'CASE1: bare use renamed', 'CASE1: no stale lower-case client',
     'CASE2: index exits 0', 'CASE2: interface decl header renamed', 'CASE2: impl header renamed', 'CASE2: body use renamed', 'CASE2: no stale bare xv', 'CASE2: unrelated OtherRoutine param unchanged',
     'CASE3: index exits 0', 'CASE3: type decl renamed to TMyclass', 'CASE3: constructor ref renamed', 'CASE3: no stale myclass declaration', 'GATE: index exits 0',
-    'GATE: exit code 0 even though nothing was fixed', 'GATE: type decl UNCHANGED', 'GATE: file is byte-identical to the fixture', 'COLLISION: index exits 0', 'COLLISION: exit code still 0',
-    'COLLISION: param decl UNCHANGED', 'COLLISION: existing local pXv untouched', 'COLLISION: body use of xv unchanged', 'SAMELINE: index exits 0', 'SAMELINE: exit code 0',
+    'GATE: exit code 0 even though nothing was fixed', 'GATE: type decl UNCHANGED', 'GATE: file is byte-identical to the fixture', 'COLLISION: index exits 0', 'COLLISION: exit code 1, a rename is refused (0 before 2.16)',
+    'COLLISION: param decl UNCHANGED', 'COLLISION: existing local pXv untouched', 'COLLISION: body use of xv unchanged', 'SAMELINE: index exits 0', 'SAMELINE: exit code 0', 'SAMELINE: a rename planned twice is not called skipped',
     'SAMELINE: decl line shows pLo, pHi', 'SAMELINE: first body use renamed', 'SAMELINE: second body use renamed', 'SAMELINE: no stale bare lo/hi', 'SAMELINE: no interleaved garbage',
     'DRYRUN: index exits 0', 'DRYRUN: exit code 0', 'DRYRUN: file unchanged without --apply', 'DRYRUN: preview mentions the fixable finding', 'DETERMINISM: run A and run B are byte-identical',
     'DETERMINISM: both runs applied the fix', 'WARN-A: index exits 0', 'WARN-A: field-name-prefix --fix no longer emits the stale warning', 'WARN POSITIVE CONTROL: the no-warning test rejects a stderr that warns',

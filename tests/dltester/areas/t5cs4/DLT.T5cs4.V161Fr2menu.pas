@@ -1,9 +1,9 @@
 unit DLT.T5cs4.V161Fr2menu;
 
-/// <summary>Twin of tests\plugin\run_v161_FR2MENU.ps1 (FR2-MENU, 1.61): the Field Repository rows of slice 2 (19 TTIDE rows,
+/// <summary>Twin of tests\plugin\run_v161_FR2MENU.ps1 (FR2-MENU, 1.61): the Field Repository rows of slice 2 (21 TTIDE rows,
 /// gen-calc / gen-events visible under Field Repository), their argument builders, the in-process apply verdict, and the source
 /// anchors (package lists FormApply + FormApplyOta, ApplySelection calls ApplyPlanInProcess for write-dfm only, before RunCliAsync).</summary>
-/// <remarks>16 tests: the 10 checks of the runner's generated Fr2MenuCheck.dpr (linked in-process: FormApply + Cmd152 +
+/// <remarks>18 tests: the 12 checks of the runner's generated Fr2MenuCheck.dpr (linked in-process: FormApply + Cmd152 +
 /// Cmd.FieldRepo; they replace the runner's H0 build and H1 summary checks -- the DLTester build is the compile gate) and the
 /// runner's S1-S6 (S5 / S6 run only when S4 matched in the runner; here they fail with S4). Category t5cs4.</remarks>
 
@@ -45,8 +45,8 @@ uses
   DragLint.Plugin.Cmd.FieldRepo;
 
 const
-  CHECKS = 16;
-  TTIDE_ROWS = 19;
+  CHECKS = 18;
+  TTIDE_ROWS = 21;
   PLUG = 'src\delphi-plugin\';
 
 procedure Check(pCond: Boolean; const pWhat: string);
@@ -71,12 +71,14 @@ begin
         if lCmd.Caption = 'Generate Calculated-Field Handlers...' then lHasCalc:= lCmd.Visible and (lCmd.ParentPath = 'Field Repository');
         if lCmd.Caption = 'Generate Grid Column Events...' then lHasEvents:= lCmd.Visible and (lCmd.ParentPath = 'Field Repository');
       end;
-    Check(lCount = TTIDE_ROWS, 'nineteen TTIDE rows, got ' + IntToStr(lCount));
+    Check(lCount = TTIDE_ROWS, 'twenty-one TTIDE rows, got ' + IntToStr(lCount));
     Check(lHasCalc, 'gen-calc row visible under Field Repository');
     Check(lHasEvents, 'gen-events row visible under Field Repository');
     Check(FieldRepoCalcGenArgs('C:\a b\f.dfm', 'qry1', False) = '--dfm "C:\a b\f.dfm" --unit "C:\a b\f.pas" --dataset "qry1"', 'calc dry: ' + FieldRepoCalcGenArgs('C:\a b\f.dfm', 'qry1', False));  // dl:ok hardcoded-absolute-path@1c20 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check(FieldRepoCalcGenArgs('f.dfm', '', True) = '--dfm "f.dfm" --unit "f.pas" --apply', 'calc apply no dataset: ' + FieldRepoCalcGenArgs('f.dfm', '', True));
-    Check(FieldRepoEventGenArgs('f.dfm', 'vw1', False) = '--dfm "f.dfm" --unit "f.pas" --to "vw1"', 'events dry: ' + FieldRepoEventGenArgs('f.dfm', 'vw1', False));
+    Check(FieldRepoFieldEventArgs('f.dfm', '') = '--from-repository --to "f.dfm"', 'field events: ' + FieldRepoFieldEventArgs('f.dfm', ''));
+  Check(FieldRepoFieldEventArgs('f.dfm', 'q1') = '--from-repository --to "f.dfm" --dataset "q1"', 'field events: ' + FieldRepoFieldEventArgs('f.dfm', 'q1'));
+  Check(FieldRepoEventGenArgs('f.dfm', 'vw1', False) = '--dfm "f.dfm" --unit "f.pas" --to "vw1"', 'events dry: ' + FieldRepoEventGenArgs('f.dfm', 'vw1', False));
     Check(FieldRepoEventGenArgs('f.dfm', 'vw1', True) = '--dfm "f.dfm" --unit "f.pas" --to "vw1" --apply', 'events apply: ' + FieldRepoEventGenArgs('f.dfm', 'vw1', True));
     Check(InProcessApplyVerdict(faoApplied, 'T', '', lText) and (Pos('applied to the open form (not saved; File > Revert undoes it)', lText) > 0) and (Pos('T', lText) = 1), 'applied: stop + notice: ' + lText);  // dl:ok pos-for-contains@2f2c -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check(InProcessApplyVerdict(faoFailed, 'T', 'boom', lText) and (lText = 'T: boom'), 'failed: stop + message: ' + lText);

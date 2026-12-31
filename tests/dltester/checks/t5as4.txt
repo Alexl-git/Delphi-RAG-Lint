@@ -168,7 +168,7 @@
 	.stale-guard: bare else line still intact
 	.stale-guard: db built
 	.stale-guard: end. still intact
-	.stale-guard: exit code 0
+	.stale-guard: exit code 1, the stale fix is not written (0 before 2.16)
 	.stale-guard: file differs from the original only in letter case (no corruption)
 	.stale-guard: glyActive still present at both sites (any casing)
 	.stale-guard: if not Err then still intact

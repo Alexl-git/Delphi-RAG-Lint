@@ -171,13 +171,14 @@ end;
 procedure TDLV170ProxySettingsLiveTest.L5_NoFileIsAPlainRelay;
 begin
   TFile.Delete(FDemo.ConfigFile('Alpha'));
+  TFile.Delete(FDemo.P('Alpha\Alpha.dproj')); { 2.16: settings are made from it }
   var S: TPsSession:= TPsSession.Proxy(FDemo, nil);
   try
     S.Open(FDemo, 'Alpha');
     S.Complete(FDemo, 'Alpha', 'n', 'nil', WARM_MS);
     Assert.AreEqual(0, S.Sent);
     Assert.Contains(S.Trace, NO_SETTINGS);
-    Assert.Contains(S.Trace, 'no .delphilsp.json found');
+    Assert.Contains(S.Trace, 'no .delphilsp.json and no .dproj found');
     Assert.Contains(S.StdErr, NO_SETTINGS, 'on stderr too');
     Assert.Contains(S.Trace, '"isIncomplete"', 'DelphiLSP answers');
   finally

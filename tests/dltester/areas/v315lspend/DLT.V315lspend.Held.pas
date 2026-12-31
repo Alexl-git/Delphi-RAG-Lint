@@ -47,6 +47,7 @@ type
     procedure Edit(const AText: string);
     procedure Save(const AText: string; const AAnswer: string = '');
     procedure ServerPublish;
+    function NextOfForm(var AUnit: TArray<string>): string;
     function Next: string;
     function ReadUntil(const AWanted: string): TArray<string>;
     function Rest: TArray<string>;
@@ -79,6 +80,10 @@ type
     /// <summary>The check fails: the quick check stays with a notice, the old findings go.</summary>
     [Test] [TestCase('server', 'False')] [TestCase('proxy', 'True')]
     procedure Failed_LeavesTheQuickCheck(AProxy: Boolean);
+    /// <summary>2.16: what the check finds in the form file is shown at the form file, not at that line of the unit, and goes with the unit.</summary>
+    /// <param name="AProxy">In the proxy.</param>
+    [Test] [TestCase('server', 'False')] [TestCase('proxy', 'True')]
+    procedure Form_HasItsOwnFindings(AProxy: Boolean);
     /// <summary>The server of the IDE publishes while the text is unsaved: ours are at the lines of that text.</summary>
     [Test] procedure Dirty_PublishOfTheOtherServer;
   end;
@@ -420,6 +425,42 @@ begin
   Save(Longer(1));
   Assert.AreEqual('mixed-case-hex@9', Next, 'nothing old comes back');
   ReadUntil('mixed-case-hex@9 zz-full@10');
+end;
+
+{ `uri-extension: set` of the next publish for the form file; what comes for the unit meanwhile is added to AUnit. }
+function TDLTV315lspendHeldTest.NextOfForm(var AUnit: TArray<string>): string;
+begin
+  while True do
+  begin
+    var Frame: TJSONObject:= FPipe.ReadFrame(WAIT_MS);
+    if Frame = nil then Exit('?');
+    try
+      if Frame.GetValue<string>('method', '') <> PUBLISH then Continue;
+      var One: string:= SetOf(Frame.FindValue('params.diagnostics') as TJSONArray);
+      if EndsText('uAct.dfm', Frame.GetValue<string>('params.uri', '')) then Exit(One);
+      AUnit:= AUnit + [One];
+    finally
+      Frame.Free;
+    end;
+  end;
+end;
+
+procedure TDLTV315lspendHeldTest.Form_HasItsOwnFindings(AProxy: Boolean);
+begin
+  var Form: string:= ChangeFileExt(UnitPath, '.dfm');
+  TFile.WriteAllText(Form, 'object F: TF'#13#10'end'#13#10, TEncoding.ASCII);
+  try
+    Open(AProxy, 0);
+    var OfUnit: TArray<string>:= nil;
+    var OfForm: string:= AnswerFor(HEX, Form);
+    Save(TEXT_1 + '// new'#13#10, AnswerFor(TEXT_1, UnitPath).Replace(']', ',') + OfForm.Substring(1));
+    Assert.AreEqual(RULE_HEX + '@0', NextOfForm(OfUnit), 'the form file ' + string.Join('|', OfUnit) + FPipe.StdErr);
+    Assert.DoesNotContain(string.Join('|', OfUnit), '@0', 'not in the unit');
+    Notify('textDocument/didClose', '}');
+    Assert.AreEqual('', NextOfForm(OfUnit), 'closed');
+  finally
+    TFile.Delete(Form);
+  end;
 end;
 
 procedure TDLTV315lspendHeldTest.Dirty_PublishOfTheOtherServer;

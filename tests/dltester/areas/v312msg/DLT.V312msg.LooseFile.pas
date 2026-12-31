@@ -31,7 +31,8 @@ type
     [Test] procedure Fix_ThatBreaksTheUnitIsNotWritten;
     /// <summary>A repair after which it compiles is written, and the result says that only the unit was compiled.</summary>
     [Test] procedure Fix_ThatCompilesIsWritten;
-    /// <summary>The unit does not compile by itself: a needless comment goes, a variable stays, and the result says why.</summary>
+    /// <summary>The unit does not compile by itself: a needless comment goes, a variable stays, the result says why, and the
+    /// exit code is 1 because not everything was repaired (0 before 2.16).</summary>
     [Test] procedure Fix_OfAUnitThatDoesNotCompile_ChangesNoCode;
     /// <summary>Without a compiler it is the same.</summary>
     [Test] procedure Fix_WithoutACompiler_ChangesNoCode;
@@ -149,7 +150,7 @@ procedure TDLTV312msgLooseFileTest.Fix_OfAUnitThatDoesNotCompile_ChangesNoCode;
 begin
   PutUnit('uses uNowhereToBeFound;' + NL, '  N := N + 1;');
   var R: TC4Res:= Fix([]);
-  Assert.AreEqual(0, R.Code, R.Out);
+  Assert.AreEqual(1, R.Code, R.Out);
   Assert.Contains(R.Out, 'not compiled: no project known; backup: ', R.Out);
   Assert.Contains(R.Out, 'not-compiled=1', R.Out);
   Assert.Contains(R.Out, 'uNowhereToBeFound', 'the reason: ' + R.Out);

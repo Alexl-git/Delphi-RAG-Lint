@@ -11,6 +11,7 @@ Alt+letter that does not go where the form suggests. They read the form files; n
 | `dfm-label-overlap` | hint | ON | the text of a label lies under another control ([controls on top of each other](visual-overlap)) |
 | `dfm-controls-same-place` | info | OFF | a control lies inside another or in its place ([controls on top of each other](visual-overlap)) |
 | `dfm-control-outside-parent` | hint | ON | a control reaches past the edge of its parent, or a button is cut off at the border of a resizable window on Windows 10 and 11 ([controls outside their parent](visual-outside)) |
+| `dfm-control-cut-at-open` | hint | ON | a control ends outside its parent at the size the window opens with; the user sees all of it only in a larger window ([cut when the window opens](visual-outside#cut-when-the-window-opens)) |
 | `dfm-scaled-at-load` | warning, error | OFF | Delphi 5 multiplies the controls at loading, because `TextHeight` does not fit the font ([forms that Delphi multiplies](visual-scaled-at-load)) |
 | `dfm-accelerator-twice` | hint | ON | one Alt+letter for two controls in different containers ([letters, colours and fonts](visual-ideas)) |
 | `dfm-text-low-contrast` | hint | ON | the colour of a text is close to its background ([letters, colours and fonts](visual-ideas)) |

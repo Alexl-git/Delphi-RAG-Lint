@@ -19,7 +19,7 @@ type
   strict private
     FFx: TC4Fx;
     function Ask(const pMethod, pParams, pText: string): TJSONValue;
-    function At(const pText, pMark, pWord: string): string;
+    function At(const pText, pMark, pWord: string; pBehind: Integer = 0): string;
     procedure LeadsTo(const pMark, pWord, pDeclMark: string);
     function Names(const pResult: TJSONValue): TArray<string>;
     function Found(const pQuery: string): TArray<string>;
@@ -43,6 +43,14 @@ type
     [Test] procedure Local_InUnsavedText;
     /// <summary>A member after a dot and a name inside a `with` are not taken for the local of the same name.</summary>
     [Test] procedure Member_IsNoLocal;
+    /// <summary>2.16: a member leads to the class of the value in front of it, in the project and in the library, and to nothing else of
+    /// that name; the caret behind the last letter counts too.</summary>
+    /// <param name="pMark">The line of the use.</param>
+    /// <param name="pUnit">The unit it leads to.</param>
+    /// <param name="pLine">The 0-based line there, as it is written in the file.</param>
+    [TestCase('Project class', 'useMember,uOrder.pas,    Item: Integer; { declField }')]
+    [TestCase('Library class', 'useLib,uLib.pas,    Item: Integer;')]
+    procedure Member_LeadsToItsClass(const pMark, pUnit, pLine: string);
     /// <summary>The control: a class leads to its declaration.</summary>
     [Test] procedure Class_LeadsToItsDeclaration;
     /// <summary>Local, own class, ancestor, unit, project, library; nothing that cannot be written there (a private member is open to its unit, a strict one is not).</summary>
@@ -78,7 +86,7 @@ const
     '  TOrderItem = class(TBaseItem)' + CRLF + '  private' + CRLF + '    FQuantity: Integer;' + CRLF + '  public' + CRLF +
     '    function LineTotal: Integer;' + CRLF + '    procedure Walk(Amount: Integer);' + CRLF + '  end;' + CRLF +
     '  TDiscountRule = class { declRule }' + CRLF + '  end;' + CRLF +
-    'var' + CRLF + '  FQUnitLevel: Integer;' + CRLF + '  GBox: TBox;' + CRLF +
+    'var' + CRLF + '  FQUnitLevel: Integer;' + CRLF + '  GBox: TBox;' + CRLF + '  GLib: TLibBox;' + CRLF +
     'implementation' + CRLF +
     'procedure Other;' + CRLF + 'var' + CRLF + '  FQOtherLocal: Integer;' + CRLF + 'begin' + CRLF + '  FQOtherLocal := 1;' + CRLF + 'end;' + CRLF +
     'function TOrderItem.LineTotal: Integer;' + CRLF + 'var' + CRLF + '  FQZLocal: Integer;' + CRLF + 'begin' + CRLF + '  FQZLocal := 1;' + CRLF +
@@ -90,7 +98,7 @@ const
     '  for var Item in List do { decl2 }' + CRLF + '  begin' + CRLF +
     '    var Extra: Integer := 1; { declExtra }' + CRLF + '    Take(Extra + Item); { use2 }' + CRLF + '  end;' + CRLF +
     '  for var Item := 1 to 3 do { decl3 }' + CRLF + '  begin' + CRLF + '    Take(Item); { use3 }' + CRLF +
-    '    Take(GBox.Item); { useMember }' + CRLF +
+    '    Take(GBox.Item); { useMember }' + CRLF + '    Take(GLib.Item); { useLib }' + CRLF +
     '    with GBox do' + CRLF + '      Take(Item); { useWith }' + CRLF + '  end;' + CRLF +
     '  Take(Amount); { useParam }' + CRLF +
     '  Call(procedure(Inner: Integer) { declInner }' + CRLF + '    begin' + CRLF + '      Take(Inner); { useInner }' + CRLF + '    end);' + CRLF +
@@ -152,12 +160,12 @@ begin
 end;
 
 { Request parameters for the last pWord on the marked line, before the comment. }
-function TDLTV313lspNamesTest.At(const pText, pMark, pWord: string): string;
+function TDLTV313lspNamesTest.At(const pText, pMark, pWord: string; pBehind: Integer): string;
 begin
   var Line: Integer:= LineOf(pText, pMark);
   var Code: string:= pText.Split([CRLF])[Line];
   Code:= Copy(Code, 1, Pos('{', Code) - 1);
-  Result:= TT4fRpc.PosParams(TT4fRpc.FileUri(FFx.P('app\' + ORDER_UNIT)), Line, Code.LastIndexOf(pWord));
+  Result:= TT4fRpc.PosParams(TT4fRpc.FileUri(FFx.P('app\' + ORDER_UNIT)), Line, Code.LastIndexOf(pWord) + pBehind);
 end;
 
 procedure TDLTV313lspNamesTest.LeadsTo(const pMark, pWord, pDeclMark: string);
@@ -190,6 +198,22 @@ begin
     Assert.AreEqual(Text.Split([CRLF])[Line].IndexOf('Item'), TJSONArray(Places).Items[0].GetValue<Integer>('range.start.character'));
   finally
     Places.Free;
+  end;
+end;
+
+procedure TDLTV313lspNamesTest.Member_LeadsToItsClass(const pMark, pUnit, pLine: string);
+begin
+  var Target: TArray<string>:= (if pUnit = ORDER_UNIT then ORDER else LibrarySource).Split([CRLF]);
+  for var Behind: Integer in [0, Length('Item')] do
+  begin
+    var Places: TJSONValue:= Ask('textDocument/definition', At(ORDER, pMark, 'Item', Behind), ORDER);
+    try
+      Assert.AreEqual<Integer>(1, TJSONArray(Places).Count, Behind.ToString + ': ' + Places.ToString);
+      Assert.EndsWith(pUnit, Places.GetValue<string>('[0].uri'), True);
+      Assert.AreEqual(pLine.TrimRight, Target[Places.GetValue<Integer>('[0].range.start.line')].TrimRight, Places.ToString);
+    finally
+      Places.Free;
+    end;
   end;
 end;
 

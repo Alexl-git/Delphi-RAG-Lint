@@ -40,3 +40,26 @@ TDLTV316ContainerTest.TakesTheRoomIsRefused
 	.MulDiv
 	.OwnFont
 	.With
+@TDLTV316StacksTest.Messages
+	.Below
+	.Both
+	.Bottom
+	.Column
+	.Far
+	.Framed
+	.Kind
+	.NotKnown
+	.Open
+	.OpenStack
+	.Row
+	.Shown
+@TDLTV316StacksTest.NotJudged
+	.Fits
+	.Hidden
+	.Moved
+	.Mystery
+	.Pane
+	.Scrolls
+	.Sized
+TDLTV316StacksTest.Stacks
+TDLTV316StacksTest.WhenTheWindowOpens
