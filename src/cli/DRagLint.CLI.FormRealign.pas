@@ -240,7 +240,7 @@ begin
   try
     Text.AppendFormat('%s: %s', [VERB_NAME, pArgs.Source]).AppendLine;
     Text.AppendFormat('findings: %d in %d form(s), %d can be repaired, %d not', [pRun.Findings, Length(pRun.Plans), pRun.Repaired, pRun.Findings - pRun.Repaired]).AppendLine;
-    Text.AppendFormat('counted: %s (only buttons at the border of a window); form-check has more rules, their findings are not repaired here', [string.Join(', ', RealignRules)]).AppendLine;
+    Text.AppendFormat('counted: %s; form-check has more rules, their findings are not repaired here', [string.Join(', ', RealignRules)]).AppendLine;
     for var Gap in pRun.Gaps do
       Text.AppendFormat('%s: %s: %s', [if Gap.Partly then 'not read to its end' else 'could not be read', Gap.Path, Gap.Why]).AppendLine;
     for var Form in pRun.Plans do

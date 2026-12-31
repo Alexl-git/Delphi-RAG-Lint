@@ -81,6 +81,10 @@ A splitter with two panes (`TRzSplitter`) decides about the size of a pane only 
 
 Code that sets the text, the colour or `Visible` of a parent is no reason for silence: its room stays the same, and it is seen at some time.
 
+## Repair
+
+`drag-lint form-realign` makes a panel or group box larger when there is room around it: [how](form-realign#containers-that-are-too-small). Since 2.17.
+
 ## Buttons at the window border
 
 Since 2.11. A form that stores its outer size, `Width` and `Height`, has less room inside than it was drawn with, because the frame of a window has become wider and its title higher. A form without
@@ -115,7 +119,7 @@ bar only, and 2 by one pixel. The other 9 were not compared.
 
 ## Before a font change
 
-The rule takes part when a changed font or scale is tried on the forms (`font-replace`): a control or text that would end outside its parent only after the change is listed as new.
+Both rules take part (`dfm-control-cut-at-open` since 2.17) when a changed font or scale is tried on the forms (`font-replace`): a control or text that would end outside its parent only after the change is listed as new.
 
 ## When the rule is silent
 

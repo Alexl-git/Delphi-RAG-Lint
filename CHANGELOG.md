@@ -3,6 +3,14 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.17.0 -- unreleased
+
+### Forms
+- **`form-realign` also repairs controls that their panel or window cuts off** (`dfm-control-outside-parent`, `dfm-control-cut-at-open`): the panel or group box
+  becomes as large as its controls need when there is room around it, and what stands behind it moves. A control that fills the rest gives at most a quarter of its size.
+  The form grows only up to `--max-client-width` / `--max-client-height`. Reports have more findings than before: the ones that cannot be repaired are listed with the reason.
+- `font-replace` and Form Check with a changed font also compare `dfm-control-cut-at-open`; it was left out.
+
 ## v2.16.0 -- 2026-12-31
 
 The index of every project and library is made again once after this update.

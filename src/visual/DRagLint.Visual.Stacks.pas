@@ -32,6 +32,11 @@ type
     Need: Integer;
     /// <summary>Can the need be larger: the size of a member or the frame of the parent is not known?</summary>
     AtLeast: Boolean;
+    /// <summary>The pixels up to the end of the last control with its margin, for a repair. Behind a frame or a member whose size is not known the place counts that the
+    /// form file stores for the next member, because the form designer put it there.</summary>
+    Whole: Integer;
+    /// <summary>Is Whole right? False when the last member has no known size, or when a place stored behind an unknown one is not that of the stack.</summary>
+    Sure: Boolean;
     /// <summary>The stack at one side of a parent.</summary>
     /// <param name="pParent">The parent, with its layout calculated.</param>
     /// <param name="pSide">The side.</param>
@@ -116,6 +121,9 @@ begin
     var Sure: Boolean;
     var Place:= InsetOf(pParent, pSide, Sure);
     Result.AtLeast:= not Sure;
+    Result.Sure:= True;
+    Result.Whole:= Place;
+    var Reached:= Sure; { is Whole the place of the next member? }
     var Gap:= False;
     for var Obj in Docked do
     begin
@@ -124,19 +132,26 @@ begin
       begin
         Result.AtLeast:= True;
         Gap:= True;
+        Reached:= False;
         Continue;
       end;
       var Member: TStackMember;
       Member.Obj:= Obj;
       Member.First:= Place + MarginOf(Obj, MARGIN_BEFORE[pSide]);
+      var Stored:= DistanceOf(Obj.Bounds.Rect, pSide, Area);
       if Gap then
-        Member.First:= Max(Member.First, DistanceOf(Obj.Bounds.Rect, pSide, Area));
+        Member.First:= Max(Member.First, Stored);
       Gap:= False;
+      var Start:= if Reached then Result.Whole + MarginOf(Obj, MARGIN_BEFORE[pSide]) else Stored;
+      Result.Sure:= Result.Sure and (not Result.AtLeast or (Start = Stored));
+      Result.Whole:= Start + Size.Value + MarginOf(Obj, MARGIN_BEHIND[pSide]);
+      Reached:= True;
       Member.Last:= Member.First + Size.Value;
       Place:= Member.Last + MarginOf(Obj, MARGIN_BEHIND[pSide]);
       Result.Members:= Result.Members + [Member];
       Result.Need:= Member.Last;
     end;
+    Result.Sure:= Result.Sure and Reached;
   finally
     Docked.Free;
   end;

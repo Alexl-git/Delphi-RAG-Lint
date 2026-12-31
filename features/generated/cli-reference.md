@@ -1415,7 +1415,7 @@ Described in [form-colours](../../docs/wiki/form-colours.md).
 
 ### form-realign
 
-Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo.
+Gives cut texts, labels under a field and controls cut off by their panel the room they need: moves controls and enlarges the frame, with preview and undo.
 
 ```text
 drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--target-compiler <ver|auto>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]

@@ -1,6 +1,6 @@
 # form-realign
 
-Gives texts that are cut, and labels that run under a field, the room they need. It changes numbers that are already written in the `.dfm`, nothing else.
+Gives texts that are cut, labels that run under a field, and controls that their panel or window cuts off, the room they need. It changes numbers that are already written in the `.dfm`, nothing else.
 
 ```text
 drag-lint form-realign --project App.dproj                                   preview as text
@@ -22,8 +22,8 @@ pixels high, it repaired 96 of 236 findings in 68 forms (2.11). The forms of 26 
 
 - `dfm-text-cut` and `dfm-caption-cut`: a caption that does not fit into its control.
 - `dfm-label-overlap`: a label whose text runs under the field beside it.
-- `dfm-control-outside-parent`, since 2.11 and only for buttons at the border of a window: see [below](#buttons-at-the-window-border).
-
+- `dfm-control-outside-parent`: buttons at the border of a window since 2.11, see [below](#buttons-at-the-window-border); since 2.17 every control or stack of controls that its container cuts off, see [below](#containers-that-are-too-small).
+- `dfm-control-cut-at-open`, since 2.17: the same in a window that the user can enlarge.
 - `dfm-scaled-at-load`, since 2.15: a form that Delphi 5 multiplies when it loads it. See [below](#forms-that-delphi-5-multiplies).
 
 The numbers of a report count these findings. [Form Check](form-check) has more rules, about fonts, colours and the tab order for example: "0 findings" here does not mean that Form Check is silent. Every report names the rules it counts; JSON has them in `rules`.
@@ -62,6 +62,24 @@ Panels or group boxes of one parent are the rows of a table when they have the s
 - Cells that are docked to the left or right grow into the empty middle of the row, or take the room from a label that fills the middle.
 - When a row has no room left, the frame around the table grows once.
 - A row with a control across the column that has other edges stops the repair: `across-the-line`.
+
+## Containers that are too small
+
+Since 2.17. A panel or group box that is lower or narrower than the controls in it cuts them off ([what is found](visual-outside)). form-realign makes the container as large as its controls need, when there is room around it:
+
+```text
+  line 3949  Panel76  [dfm-control-outside-parent]  Panel76 (TRzPanel) lies wholly outside its parent Panel71 (TRzPanel), client area 559 x 200 px, and so does Panel77. ...
+      repaired: free-room, frame
+    Panel71.Height: 200 -> 295
+```
+
+- **A stack of docked controls** (`alTop`, `alBottom`, `alLeft`, `alRight`) gets the sum of their sizes with their margins. When the file does not store the size of one of them, the place stored behind it counts, if all places behind it fit the stack.
+- **A container without `Align`** grows into empty room; what stands behind it moves away.
+- **A docked container** moves the containers docked behind it. The control that fills the rest (`alClient`) gives at most a quarter of its size, and nothing in it may be cut by that.
+- When the parent has no room, the parent grows too, up to the form. The form itself grows only with `--max-client-width` or `--max-client-height`.
+
+Not repaired, with the reason: a control tied to the edge that it passes (a larger container does not show it, it has to be moved), a page of a page control, a container whose frame is not known, and everything code
+sets. On 11 sets of form files of applications, libraries and demos, this step alone repairs few of these findings: most need a larger form, or the control has to be moved.
 
 ## Buttons at the window border
 
@@ -114,7 +132,7 @@ If a plan does not hold, its changes are taken back and the finding is listed as
 | `docked` | The control is docked and its parent gives it its size; or it is a docked cell, and what fills the middle of the row is no label. |
 | `tied-by-anchor` | A label has an `AnchorX` or `AnchorY`, and where it stands when the form is loaded is not sure. |
 | `form-too-small` | The form would have to grow and no limit was given, the limit is too small, or the form sets its own largest size. |
-| `not-solved` | No step was enough. |
+| `not-solved` | No step was enough, or more room does not help: the control is tied to the edge it passes. |
 | `new-finding` | The repair would cut or cover something else. 
 | `form-file` | The form was read only in part, or it is UTF-16, which Delphi cannot load. |
 
