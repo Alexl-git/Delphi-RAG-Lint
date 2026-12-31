@@ -23,7 +23,6 @@ type
     FFound: TDLProcResult;
     function FindArgs: TArray<string>;
     function LintArgs: TArray<string>;
-    procedure Only32;
   public
     /// <summary>Writes and indexes the source: many units, so that the engine runs long enough to be caught.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -73,6 +72,7 @@ const
   LOWEST        = $10000;
   TWO_GB        = $80000000;
   FOUR_GB       = $FFFF0000;
+  UNDISTURBED   = MaxInt; { no run uses so many ms }
   STEP          = $10000; { VirtualAlloc reserves in steps of 64 KB }
   EXIT_NO_MEMORY = 3;
   SAYS_WHY      = 'out of memory -- the answer of this command is not complete. This is the 32-bit engine';
@@ -170,7 +170,7 @@ end;
 
 { TDLTV316MemAddressesTest }
 
-procedure TDLTV316MemAddressesTest.Only32;
+procedure Only32;
 begin
   if not TDLCompanions.EngineIs32Bit then Assert.Pass(NOT_CHECKED);
 end;
@@ -182,7 +182,7 @@ end;
 
 function TDLTV316MemAddressesTest.LintArgs: TArray<string>;
 begin
-  Result:= ['lint-all', '--db', FFx.P('lint.sqlite'), '--library-db', 'none', '--no-reindex', '--jobs', '1', '--json'];
+  Result:= TDLProcess.WithRulesBefore28(['lint-all', '--db', FFx.P('lint.sqlite'), '--library-db', 'none', '--no-reindex', '--jobs', '1', '--json']); { more rules }
 end;
 
 procedure TDLTV316MemAddressesTest.SetupFixture;
@@ -212,7 +212,9 @@ begin
   Assert.AreEqual(0, Made.ExitCode, Made.StdErr);
   Made:= TDLProcess.Run(TT3.Exe, ['index', FFx.P('lint'), '--db', FFx.P('lint.sqlite'), '--library-db', 'none'], FFx.Work, RUN_MS);
   Assert.AreEqual(0, Made.ExitCode, Made.StdErr);
-  FAll  := TDLProcess.Run(TT3.Exe, LintArgs, FFx.Work, RUN_MS);
+  var High: NativeUInt;
+  FAll  := RunSqueezed(LintArgs, FFx.Work, UNDISTURBED, LOWEST, High); { started as the others: TDLProcess.Run changes the report of a lint run }
+  Assert.AreEqual(1, FAll.ExitCode, 'findings, and all of them: ' + FAll.StdErr);
   FFound:= TDLProcess.Run(TT3.Exe, FindArgs, FFx.Work, RUN_MS);
   Assert.AreEqual(0, FFound.ExitCode, FFound.StdErr);
   Assert.Contains(FFound.StdOut, Format('%d match(es)', [UNITS * ROUTINES]));
@@ -298,8 +300,8 @@ begin
   Assert.IsFalse(MemoryRanOut);
   try
     raise EOutOfMemory.Create('planted');
-  except
-    on EOutOfMemory do; { as a reader of one file does that catches everything }
+  except // dl:ok try-except-swallowed@6b3e -- REVIEWED 2026-12-31 MEM316: the planted exception is the test
+    on EOutOfMemory do; // dl:ok empty-on-handler@bd8b -- REVIEWED 2026-12-31 MEM316: swallowed on purpose, as a reader of one file does that catches everything
   end;
   Assert.IsTrue(MemoryRanOut);
   Assert.AreEqual(EXIT_NO_MEMORY, EndMemoryWatch(0));
@@ -311,8 +313,8 @@ begin
   BeginMemoryWatch;
   try
     raise EInOutError.Create('planted');
-  except
-    on EInOutError do;
+  except // dl:ok try-except-swallowed@d59a -- REVIEWED 2026-12-31 MEM316: the planted exception is the test
+    on EInOutError do; // dl:ok empty-on-handler@59cd -- REVIEWED 2026-12-31 MEM316: the planted exception is the test
   end;
   Assert.AreEqual(1, EndMemoryWatch(1));
 end;
