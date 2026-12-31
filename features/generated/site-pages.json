@@ -776,7 +776,7 @@
     "version": "2.14.0"
   },
   "features/index.md": {
-    "hash": "9111a3b1007dbbc38ca5908b40cb8c2e2c03ea6edd1ebc05f594aedb66c0245b",
+    "hash": "1f5a298b8d6980a4ed09079a241802144281774cb49f4576b128646dc55b6758",
     "version": "2.14.0"
   },
   "features/info.md": {
@@ -952,7 +952,7 @@
     "version": "2.10.0"
   },
   "features/mcp-server.md": {
-    "hash": "1e83d03c2a2b2d85e7fb1f3d7933616f763e653a7d94ed9ca651108293cbf99e",
+    "hash": "4f5d33841a8562bb516ee0557c229379668445d97034126ea328f2c799bfae86",
     "version": "2.14.0"
   },
   "features/mcp-shortest-path.md": {
@@ -1255,52 +1255,56 @@
     "hash": "dfc657c8b0255458836e7bb695a486d98705db3d58fa0416439875967f16a860",
     "version": "2.14.0"
   },
+  "features/repo-preview-change.md": {
+    "hash": "f28b7b240e740084d50aa8e24abb9af84d339cfbb9b043db5e62f972efa4f872",
+    "version": "2.14.0"
+  },
   "features/repo-read-dfm-ancestor.md": {
-    "hash": "52ed0ebec890eab9f3bfc9f0f1332e16ebaaac8c1647180c290fe67877269fe0",
+    "hash": "a15e48ac962af4367db0b749d6831467aadedb434906cc9ec2fca614051d6489",
     "version": "2.14.0"
   },
   "features/repo-read-dfm.md": {
-    "hash": "efd7ef94cda54eadda747f6492aac5c13d7797f14e216a80e9b86c647d2b6113",
+    "hash": "58edce14497361e32693a9b9e25d5a3c8e8fe9437a73f62f457cbb7db7f11fb3",
     "version": "2.14.0"
   },
   "features/repo-read-grid.md": {
-    "hash": "690509e541f8b25240190d292d3181ba5a96c11ad6f61b3342a2bf6fca314b5a",
+    "hash": "60f7651774af726f9abf7ee22f015d6f434fef454213054aceee396f0d5b79f0",
     "version": "2.14.0"
   },
   "features/repo-read-origins.md": {
-    "hash": "be45887f2bb61e629f9acd3ac35751a836a44a59821fd122d326c8f6e558547a",
+    "hash": "bafc7564dafc1c72de1c0c1ea969b9212764bb852bb636e5911f73ad806c2b7e",
     "version": "2.14.0"
   },
   "features/repo-read-orm.md": {
-    "hash": "2d87927b52d946906bb1ffb4af1b634b11c82ded318e08f6e1fb3685ab3b82e2",
+    "hash": "92f58f0a9c77d5c8abb5b328935db5e0fb9171049a526dd0ee9bb98fe3aec2a1",
     "version": "2.14.0"
   },
   "features/repo-regen-db.md": {
-    "hash": "5f7898418110a68f371b99f69e962cd3a561aa97abf796fe8994e9f7e5af1783",
+    "hash": "bb6bd6922a6a551c0fae3739d119dc51ffba3982877a395d383141355b5bdbdd",
     "version": "2.14.0"
   },
   "features/repo-setup-like.md": {
-    "hash": "033e9e39dfbada879b4e5149ef8561a9e003a5e45e5b9bc23b2397a129286c02",
+    "hash": "f2d532fa3f6a8ade00565c181dc3e390db5a69359f921014900a3f44e47b3a29",
     "version": "2.14.0"
   },
   "features/repo-suggest-by-name.md": {
-    "hash": "2336db7b4bbe426091ade5ae817832d7416cbebeb85ad8ed503d938649c96ac6",
+    "hash": "129be1ce735b250a46dda2781010dd0942c2bac72d8ddd96313506dd3aea2d1f",
     "version": "2.14.0"
   },
   "features/repo-sync-events.md": {
-    "hash": "0391a94d9623af28e04ca2e3bc36c5ae5a8204ea26809030cba40d9ac1f9e331",
+    "hash": "fae3f8da884cb35f2818bd6289f8c99909d801ae2670cb7770f97b26de7534d9",
     "version": "2.14.0"
   },
   "features/repo-verify-preserve.md": {
-    "hash": "f05692a3f4f28ede9b0c3d38800221756006bf5caf70197c358d39c283107bb3",
+    "hash": "57e2d3184b4f1c0c6e7b4b098a3bd5e5efb89c071ac08b0e8393674087b1da4b",
     "version": "2.14.0"
   },
   "features/repo-write-dfm.md": {
-    "hash": "d438dca15823d1b089747883468131f0a640c8aecd0654acdd3ab6860b09a7ea",
+    "hash": "1c75dd3da7e66338de558993c4d41506d7d6a7bd979fb3dd520a49572fdc028c",
     "version": "2.14.0"
   },
   "features/repo-write-grid.md": {
-    "hash": "6ea9f34b2da77995e11409bdcc22980909cf8ede78645e4e20337e9fe00b3c62",
+    "hash": "5d63ddd8471a6607cd1852325910f3720a69c2ef7982f43a10b9d1f628ceff84",
     "version": "2.14.0"
   },
   "features/rescan-this-unit.md": {
@@ -1408,7 +1412,7 @@
     "version": "2.14.0"
   },
   "features/shutdown.md": {
-    "hash": "4675eef87f95bf7cb724217a4907a4b898b98a7fddeb095831a5dfd429410b94",
+    "hash": "e184cbfd810c6e2a10584865f62ec28feb29b30c680c13739fea17eea6d15c99",
     "version": "2.14.0"
   },
   "features/simplification-rules.md": {
@@ -1444,7 +1448,7 @@
     "version": "2.8.0"
   },
   "features/sql.md": {
-    "hash": "7bbbb059c7f954b1503e9d2c639890f33e105c1b0a510d46afa5d3e6b9c4c20f",
+    "hash": "853840ef26f5b5b5741f914966898dfb4ebbdbcfc2b118deb3bcc323879afa2e",
     "version": "2.14.0"
   },
   "features/stream-buffer-after-free.md": {
@@ -1512,11 +1516,11 @@
     "version": "2.14.0"
   },
   "features/tt-recon-reconcile.md": {
-    "hash": "58ade6b236abab973518d14493905e348e2676d18f81a6c4bba9c4eb6a777eb1",
+    "hash": "fc5893272d38cb2bebd6115dff81f51f207084e0f13d64a3d169a9f2af516f0a",
     "version": "2.14.0"
   },
   "features/tt1-dataset-homes.md": {
-    "hash": "3cd4e9014a1ff3a9eb757603254af693ae1e2817d0e17effa2717386452a125f",
+    "hash": "db68c21eb456c7cc6d4787054785e4d549bc7e62ce2e1eba8d675582d0bdf636",
     "version": "2.14.0"
   },
   "features/type-at-cursor.md": {
@@ -1656,7 +1660,7 @@
     "version": "2.14.0"
   },
   "features/v1511-cli-fixes.md": {
-    "hash": "a0e7abb339b25c516925620e73c1b9f4a17c6524891fdc30cac2d4af00f9863b",
+    "hash": "9ac62dae49e0e26b2d07e3b7cc12279b46deca42d1a804e506ed2e358b41d89a",
     "version": "2.14.0"
   },
   "features/v1511-cyc-fixes.md": {
@@ -1672,7 +1676,7 @@
     "version": "2.14.0"
   },
   "features/v1511-res-fixes.md": {
-    "hash": "0eae718f28ba97193a73baf928da2efca6b4c1e84a850c589537bebf970150eb",
+    "hash": "267bc39f9da01dc94b2dd9b548d46048d7dc842370474241b5838242900387e7",
     "version": "2.14.0"
   },
   "features/v152-atla-rules.md": {
@@ -1704,7 +1708,7 @@
     "version": "2.8.0"
   },
   "features/v152-extr-resolve.md": {
-    "hash": "b69f69d515a6388a569b7ee5f1c558add04d4dc392930a13e07825979ba7fb42",
+    "hash": "4039618d8e19e01205eca18258f16c8f473f01905e6ac9c790715645e1c02a24",
     "version": "2.14.0"
   },
   "features/v152-extract-constant.md": {
@@ -2108,7 +2112,7 @@
     "version": "2.12.0"
   },
   "features/wikigen-gen-wiki.md": {
-    "hash": "9d7d90087ad43af5dd9f68c0876687d51ea000a2ed4ea5310a5a28a60f6456a5",
+    "hash": "dc3821ad3462a55545eb4ef6efbf5029f5f6d0df9f6810112ba43486ab11d5f9",
     "version": "2.14.0"
   },
   "features/workspace-add.md": {
