@@ -293,6 +293,11 @@ const
   HELLO_MS = 60000;
   CANCEL_MS = 10000;
   STALL_READ_MS = 15000;
+  { The cancelled read has more batches than the client (INBOX_DEPTH) and the pipe can hold, so a module whose host reads no further has to wait. }
+  CANCEL_BATCHES = 300;
+  { How long the host reads no further after its cancel. The next one is used when the module had sent everything before its reader thread came to
+    the cancel, which on a full machine is no fault of the module; one that never looks at a cancel fails all of them. }
+  CANCEL_PAUSE_MS: array[0..2] of Cardinal = (100, 2000, 8000);
   CLI_MS = 300000;
   HUGE_FRAME = 16 * 1024 * 1024;
   MIB = 1024 * 1024;
@@ -2132,25 +2137,32 @@ begin
     pSink.Skip('read.cancelled', 'the fixture has no big table')
   else if StartRead(pFaults, VClient, VWhy) then
     try
-      VCancelId := -1;
       VLocal := VClient;
-      VRead := VClient.Read(ReadOf(FFixture.BigTable), rmCount,
-        procedure(pIndex: Integer)
-        begin
-          if pIndex = 0 then
-          begin
-            VCancelId := VLocal.NewId;
-            VMsg := PmMessage(PM_T_CANCEL, VCancelId);
-            try
-              VLocal.Session.SendMsg(VMsg);
-            finally
-              VMsg.Free;
-            end;
-          end;
-        end, STALL_READ_MS);
       VReply := nil;
-      if VCancelId >= 0 then
-        VReply := VClient.WaitFor([PM_T_CANCELLED], VCancelId, CANCEL_MS);
+      for var VPause: Cardinal in CANCEL_PAUSE_MS do
+      begin
+        VCancelId := -1;
+        VRead := VClient.Read(ReadOf(FFixture.BigTable, Max(1, FFixture.Table(FFixture.BigTable).Rows div CANCEL_BATCHES)), rmCount,
+          procedure(pIndex: Integer)
+          begin
+            if pIndex = 0 then
+            begin
+              VCancelId := VLocal.NewId;
+              VMsg := PmMessage(PM_T_CANCEL, VCancelId);
+              try
+                VLocal.Session.SendMsg(VMsg);
+              finally
+                VMsg.Free;
+              end;
+              Sleep(VPause);
+            end;
+          end, STALL_READ_MS);
+        VReply := nil;
+        if VCancelId >= 0 then
+          VReply := VClient.WaitFor([PM_T_CANCELLED], VCancelId, CANCEL_MS);
+        if (VRead.ErrorCode <> '') or (VRead.Failure <> '') or not IsMsg(VReply, PM_T_CANCELLED) then
+          Break; { cancelled, or a fault that another try does not explain }
+      end;
       pSink.Add('read.cancelled', (VRead.ErrorCode = E_CANCELLED) and IsMsg(VReply, PM_T_CANCELLED) and
         (VRead.RowCount < FFixture.Table(FFixture.BigTable).Rows), Format('read: %s %s after %d row(s); cancel: %s',
         [VRead.ErrorCode, VRead.Failure, VRead.RowCount, Why(VReply, VClient)]));

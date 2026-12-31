@@ -13,6 +13,7 @@ implementation
 uses
   DLT.SelfTest.Companions,
   DLT.SelfTest.CrashGuard,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-23 FATALGUARD25: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.SelfTest.GuiWatch,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-31 FLAKY316: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.SelfTest.Harness,  // dl:ok unused-unit-in-uses@5574 -- REVIEWED 2026-12-02 DTEST0: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.SelfTest.JsonRequire,  // dl:ok unused-unit-in-uses@33bd -- REVIEWED 2026-12-18 STUBAV: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.SelfTest.RegistryDuplicate,

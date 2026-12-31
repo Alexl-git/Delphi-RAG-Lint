@@ -28,6 +28,11 @@ type
     /// <param name="pStarted">When it was started: Windows gives the id of an ended program to a later one.</param>
     /// <returns>False for a program that was asked about before.</returns>
     class function IsNew(pProgram: Cardinal; pStarted: Int64): Boolean; static;
+    /// <summary>The program could not be silenced yet: its next window counts as its first again, a limited number of times.</summary>
+    /// <param name="pProgram">Process id.</param>
+    /// <param name="pStarted">Its start time.</param>
+    /// <remarks>On a full machine a program can need longer to load than the watch waits; without this it was never looked at again and rang.</remarks>
+    class procedure TryAgain(pProgram: Cardinal; pStarted: Int64); static;
     /// <summary>The kind of beep that has no sound in the sound scheme of the user.</summary>
     /// <param name="pKind">MB_ICONQUESTION and the like.</param>
     /// <returns>False when each kind has a sound: then nothing may beep.</returns>
@@ -35,6 +40,9 @@ type
     /// <summary>The beeps that were swallowed since the last call.</summary>
     /// <returns>The count.</returns>
     class function TakeSwallowed: Integer; static;
+    /// <summary>Processor time of the thread that watches the desktop of this tester for its whole life; other testers can keep it busy.</summary>
+    /// <returns>Milliseconds; 0 before Start.</returns>
+    class function WatchCpuMs: Int64; static;
     /// <summary>The system sounds that were played since the last call.</summary>
     /// <returns>The count.</returns>
     class function TakeHeard: Integer; static;
@@ -50,6 +58,8 @@ const
   PLANT_ENV = 'DLTESTER_PLANT_BEEP';
   /// <summary>Milliseconds the watching thread takes until it can be told to end, as on a full PC; nobody waits for it longer than half of that.</summary>
   PLANT_SLOW_ENV = 'DLTESTER_PLANT_SLOW_WATCH';
+  /// <summary>Planted fault: the watch finds each started program not ready this many times.</summary>
+  PLANT_MISS_ENV = 'DLTESTER_PLANT_BEEP_MISS';
 
 implementation
 
@@ -142,6 +152,8 @@ var
   GHeard: Integer;
   GMain: TWatcher;
   GSeen: TDictionary<DWORD, Int64>; // process id -> when it was started
+  GRounds: TDictionary<Int64, Integer>; // start time of a program -> how often it was not ready
+  GMissed: TDictionary<DWORD, Integer>; // PLANT_MISS_ENV: process id -> looks so far
   GLock: TCriticalSection;
 
 function SetWinEventHook(pMin, pMax: DWORD; pModule: HMODULE; pProc: Pointer; pProcess, pThread, pFlags: DWORD): THandle; stdcall; external user32;
@@ -312,6 +324,23 @@ begin
   Result:= PutEntry(pProcess, GEntry, @New, SizeOf(New));
 end;
 
+{ Planted fault: the first so many looks at each program find it not ready. }
+function MissPlanted(pPid: DWORD): Boolean;
+var
+  Done: Integer;
+begin
+  var Misses: Integer:= StrToIntDef(GetEnvironmentVariable(PLANT_MISS_ENV), 0);
+  if Misses = 0 then Exit(False);
+  GLock.Enter;
+  try
+    if not GMissed.TryGetValue(pPid, Done) then Done:= 0;
+    Result:= Done < Misses;
+    GMissed.AddOrSetValue(pPid, Done + 1);
+  finally
+    GLock.Leave;
+  end;
+end;
+
 procedure OnEvent(pHook: THandle; pEvent: DWORD; pWnd: HWND; pObject, pChild: Longint; pThread, pTime: DWORD); stdcall;
 var
   Ended, InKernel, InUser, Started: TFileTime;
@@ -340,9 +369,10 @@ begin
     if not GetProcessTimes(Process, Started, Ended, InKernel, InUser) or not TDLBeeps.IsNew(Pid, Int64(Started)) or not IsOurs(Pid) then Exit;
     for var I: Integer:= 1 to TRIES do
     begin
-      if Silence(Process) then Break;
+      if not MissPlanted(Pid) and Silence(Process) then Exit;
       Winapi.Windows.Sleep(AGAIN_MS);
     end;
+    TDLBeeps.TryAgain(Pid, Int64(Started));
   finally
     CloseHandle(Process);
   end;
@@ -415,6 +445,23 @@ begin
   end;
 end;
 
+class procedure TDLBeeps.TryAgain(pProgram: Cardinal; pStarted: Int64);
+const
+  ROUNDS = 50; // a program that Windows never lets us change must not cost time at each of its windows
+var
+  Known: Int64;
+  Round_: Integer;
+begin
+  GLock.Enter;
+  try
+    if not GRounds.TryGetValue(pStarted, Round_) then Round_:= 0;
+    GRounds.AddOrSetValue(pStarted, Round_ + 1);
+    if (Round_ < ROUNDS) and GSeen.TryGetValue(pProgram, Known) and (Known = pStarted) then GSeen.Remove(pProgram);
+  finally
+    GLock.Leave;
+  end;
+end;
+
 class procedure TDLBeeps.Start;
 begin
   if GMain <> nil then Exit;
@@ -455,6 +502,16 @@ begin
   while (GSemaphore <> 0) and (WaitForSingleObject(GSemaphore, 0) = WAIT_OBJECT_0) do Inc(Result);
 end;
 
+class function TDLBeeps.WatchCpuMs: Int64;
+const
+  FILETIME_PER_MS = 10_000;
+var
+  Created, Exited, Kernel, User: TFileTime;
+begin
+  Result:= 0;
+  if (GMain <> nil) and GetThreadTimes(GMain.Handle, Created, Exited, Kernel, User) then Result:= (Int64(Kernel) + Int64(User)) div FILETIME_PER_MS;
+end;
+
 class function TDLBeeps.TakeHeard: Integer;
 begin
   Result:= TInterlocked.Exchange(GHeard, 0);
@@ -470,10 +527,14 @@ end;
 initialization
   GLock:= TCriticalSection.Create;
   GSeen:= TDictionary<DWORD, Int64>.Create;
+  GRounds:= TDictionary<Int64, Integer>.Create;
+  GMissed:= TDictionary<DWORD, Integer>.Create;
 
 finalization
   TWatcher.Close(GMain);
   GSeen.Free;
+  GRounds.Free;
+  GMissed.Free;
   GLock.Free;
 
 end.

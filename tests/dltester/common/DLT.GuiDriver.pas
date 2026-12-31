@@ -98,6 +98,8 @@ type
     /// <summary>Module handle of the program, as its main window reports it.</summary>
     /// <returns>GWLP_HINSTANCE of the main window.</returns>
     function ModuleInstance: HINST;
+    /// <summary>KillTree for every program that is open now: the watch of OnPrivateDesktop ends a test that stands still with it.</summary>
+    class procedure KillAll; static;
     /// <summary>Ends the program and everything it started now, from any thread (a test's watchdog): its windows are closed first, a program that hangs is killed after GUI_CLOSE_MS.</summary>
     /// <remarks>A call that is blocked in SendMessage to the program returns once it is gone. Destroy still cleans up.</remarks>
     procedure KillTree;
@@ -152,6 +154,8 @@ type
     /// <param name="pBody">Creates, drives and frees its TDLGuiApp; runs on a new thread. Its exception is re-raised here.</param>
     /// <exception cref="EOSError">The desktop could not be created or used.</exception>
     /// <exception cref="EDLGuiDriver">Too few global atoms are free (DLT.GuiStop): ask TDLGuiStop.ShortOfAtoms first and book a skip.</exception>
+    /// <exception cref="EDLGuiStuck">The body stood still for TDLGuiWatch.LimitMs (no processor time, no program came or went): pictures and texts of its
+    /// windows were kept and its programs ended. A body that hangs in this process keeps its thread; the run goes on without it.</exception>
     /// <remarks>For tests that open a drop-down: nothing shows on the user's screen and the foreground window stays. Within it
     /// a program started by the driver runs on the same desktop.</remarks>
     class procedure OnPrivateDesktop(const pBody: TProc); static;
@@ -241,11 +245,13 @@ uses
   DLT.Beeps,
   System.Classes,
   System.Diagnostics,
+  System.Generics.Collections,
   Winapi.CommCtrl,
   Winapi.Messages,
   Winapi.TlHelp32,
   DUnitX.TestFramework,
   DLT.GuiStop,
+  DLT.GuiWatch,
   DLT.Process;
 
 const
@@ -273,6 +279,9 @@ const
 
 function CreateDesktop(pName, pDevice, pDevMode: PChar; pFlags, pAccess: DWORD; pSecurity: Pointer): HDESK; stdcall;
   external user32 name 'CreateDesktopW';
+
+var
+  GOpen: TThreadList<TDLGuiApp>; // the programs KillAll ends
 
 type
   TSearch = record
@@ -370,6 +379,7 @@ begin
   Si.lpDesktop := PChar(FDesktop);
   FJob := CreateJobObject(nil, nil);
   Win32Check(FJob <> 0);
+  GOpen.Add(Self);
   if not CreateProcess(PChar(pExe), PChar(Cmd), nil, nil, False, CREATE_SUSPENDED, nil, nil, Si, Pi) then
     RaiseLastOSError;
   TDLProcess.NoteSpawn;
@@ -407,6 +417,7 @@ end;
 
 destructor TDLGuiApp.Destroy;
 begin
+  GOpen.Remove(Self); { waits while KillAll ends it }
   EndTree;
   if FJob <> 0 then
     CloseHandle(FJob);
@@ -563,6 +574,17 @@ begin
   PostMessage(H, WM_LBUTTONUP, 0, MakeLong(CLICK_X, Y));
 end;
 
+class procedure TDLGuiApp.KillAll;
+begin
+  var Open: TList<TDLGuiApp> := GOpen.LockList;
+  try
+    for var App: TDLGuiApp in Open do
+      App.KillTree;
+  finally
+    GOpen.UnlockList;
+  end;
+end;
+
 procedure TDLGuiApp.KillTree;
 begin
   EndTree;
@@ -653,11 +675,48 @@ begin
   Result := (GetMenuState(Sub, pItem, MF_BYPOSITION) and MF_CHECKED) <> 0;
 end;
 
+{ Waits for the thread as TThread.WaitFor does: the main thread goes on with what other threads give it to do. }
+function Ended(pWorker: TThread; pMs: DWORD): Boolean;
+var
+  Handles: array[0..1] of THandle;
+  Msg: TMsg;
+begin
+  Handles[0] := pWorker.Handle;
+  Handles[1] := SyncEvent;
+  if GetCurrentThreadId <> MainThreadID then
+    Exit(WaitForSingleObject(Handles[0], pMs) = WAIT_OBJECT_0);
+  var Code: DWORD := MsgWaitForMultipleObjects(Length(Handles), Handles, False, pMs, QS_SENDMESSAGE);
+  Result := Code = WAIT_OBJECT_0;
+  if Code = WAIT_OBJECT_0 + 1 then
+    CheckSynchronize
+  else if Code = WAIT_OBJECT_0 + 2 then
+    PeekMessage(Msg, 0, 0, 0, PM_NOREMOVE);
+end;
+
+{ Waits for the body of a test. '' = it has ended; else it stood still, and this says what its windows were. }
+function StuckIn(pWorker: TThread; pDesktop: HDESK): string;
+const
+  STEP_MS = 1_000;
+begin
+  Result := '';
+  var Still: TDLStillness := TDLStillness.Start;
+  var Limit: UInt64 := TDLGuiWatch.LimitMs;
+  while not Ended(pWorker, STEP_MS) do
+    if Still.StillMs([GetCurrentProcessId]) >= Limit then
+    begin
+      var Why: string := Format('the test stood still for %d s: no processor time, no program came or went', [Limit div MSecsPerSec]);
+      Exit(Why + '; ' + TDLGuiWatch.Keep(GetCurrentProcessId, pDesktop, Why));
+    end;
+end;
+
 class procedure TDLGuiApp.OnPrivateDesktop(const pBody: TProc);
+const
+  LEAVE_MS = 60_000;
 var
   Desktop: HDESK;
   Worker: TThread;
   Failure: TObject;
+  Stuck: string;
   Why: string;
 begin
   if TDLGuiStop.ShortOfAtoms(Why) then
@@ -680,12 +739,33 @@ begin
     try
       Worker.FreeOnTerminate := False;
       Worker.Start;
-      Worker.WaitFor;
+      Stuck := StuckIn(Worker, Desktop);
+      if Stuck <> '' then
+      begin
+        KillAll; { a call that waits for a window of theirs returns now }
+        var Since: UInt64 := GetTickCount64;
+        while not Ended(Worker, ANSWER_MS) do
+        begin
+          TDLGuiWatch.Clear(Desktop);
+          if GetTickCount64 - Since > LEAVE_MS then
+          begin
+            Worker := nil; { to free it is to wait for it }
+            raise EDLGuiStuck.Create(Stuck + '; its thread hangs in the tester and was left behind');
+          end;
+        end;
+      end;
     finally
       Worker.Free;
     end;
   finally
     CloseDesktop(Desktop);
+  end;
+  if Stuck <> '' then
+  begin
+    if Failure is Exception then
+      Stuck := Stuck + '; then: ' + Exception(Failure).Message;
+    Failure.Free;
+    raise EDLGuiStuck.Create(Stuck);
   end;
   if Assigned(Failure) then
     raise Failure;
@@ -929,5 +1009,11 @@ begin
   GetExitCodeProcess(FProcess, Code);
   Result := Integer(Code);
 end;
+
+initialization
+  GOpen := TThreadList<TDLGuiApp>.Create;
+
+finalization
+  FreeAndNil(GOpen);
 
 end.

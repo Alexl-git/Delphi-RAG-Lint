@@ -44,6 +44,9 @@ type
     /// <summary>A short test on a full PC: its body is done before the watching thread can be told to end. The tester goes on all the same.</summary>
     [Test]
     procedure AWatchThatStartsLateEnds;
+    /// <summary>A program that was not ready when its first window came is silenced at a later one, in 64 and in 32 bits.</summary>
+    [Test]
+    procedure AProgramNotReadyAtFirstIsSwallowed;
   end;
 
 implementation
@@ -178,6 +181,22 @@ begin
   Runner.Free;
   Assert.AreEqual('', Fault);
   Assert.IsTrue(Ran, 'the body ran');
+end;
+
+procedure TV311BeepsTest.AProgramNotReadyAtFirstIsSwallowed;
+const
+  MISSES = 12; // more looks than one window gets
+begin
+  SetEnvironmentVariable(PLANT_MISS_ENV, PChar(MISSES.ToString));
+  try
+    for var Compiler: string in ['dcc64', 'dcc32'] do
+    begin
+      RunChild('box', Compiler);
+      Assert.AreEqual(1, TDLBeeps.TakeSwallowed, Compiler);
+    end;
+  finally
+    SetEnvironmentVariable(PLANT_MISS_ENV, nil);
+  end;
 end;
 
 initialization

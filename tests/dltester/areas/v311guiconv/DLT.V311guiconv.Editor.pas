@@ -42,6 +42,8 @@ type
     class var SharesAtoms: Boolean;
     /// <summary>When a run with a planted fault gives up at its next wait; 0 = never. What it checked before stays, the rest counts as not reached.</summary>
     class var PlantedUntil: UInt64;
+    /// <summary>The editors that are open now, for Wait.</summary>
+    class var Open: TArray<TGuiEditor>;
     /// <summary>Starts the editor and waits for its main window.</summary>
     /// <param name="pArgs">Its command line.</param>
     /// <exception cref="EOSError">It could not be started.</exception>
@@ -52,6 +54,8 @@ type
     /// <param name="pSec">Limit in seconds; 0 looks once.</param>
     /// <param name="pCond">The condition.</param>
     /// <returns>Whether it became true.</returns>
+    /// <exception cref="EDLGuiStuck">In a wait longer than TDLGuiWatch.LimitMs all open editors and their engines did nothing for that long: a dialog nobody
+    /// answers. Pictures and texts of the windows were kept; the driver ends here, and each check it did not reach reports them.</exception>
     class function Wait(pSec: Double; const pCond: TFunc<Boolean>): Boolean; static;
     /// <summary>Waits for a window of a class.</summary>
     /// <param name="pCls">Class name.</param>
@@ -243,6 +247,7 @@ uses
   DLT.GuiDriver,
   DLB.TestXml,
   DLT.GuiStop,
+  DLT.GuiWatch,
   DLT.JobAtoms,
   DLT.OwnStation,
   DLT.Paths,
@@ -312,6 +317,7 @@ begin
   if not SharesAtoms then TDLJobAtoms.OwnTable(FProcess);
   ResumeThread(Pi.hThread);
   CloseHandle(Pi.hThread);
+  Open:= Open + [Self];
   FMain:= if TGuiWin.Planted('nomain') then 0 else WaitCls(CLS_MAIN, STEP_SEC);
 end;
 
@@ -335,6 +341,10 @@ end;
 
 destructor TGuiEditor.Destroy;
 begin
+  var Others: TArray<TGuiEditor>:= [];
+  for var Editor: TGuiEditor in Open do
+    if Editor <> Self then Others:= Others + [Editor];
+  Open:= Others;
   if FProcess <> 0 then
   begin
     Quit;
@@ -350,6 +360,8 @@ class function TGuiEditor.Wait(pSec: Double; const pCond: TFunc<Boolean>): Boole
 begin
   { a planted fault makes waits run to their limit }
   var Stop: UInt64:= GetTickCount64 + Round((if TGuiWin.AnyPlanted then Min(pSec, PLANT_SEC) else pSec) * MS_PER_SEC);
+  var Still: TDLStillness:= TDLStillness.Start;
+  var Watched: Boolean:= (pSec * MS_PER_SEC > TDLGuiWatch.LimitMs) and (Length(Open) > 0) and not TGuiWin.AnyPlanted;
   repeat
     Result:= pCond();
     if Result or (GetTickCount64 >= Stop) then Exit;
@@ -357,6 +369,16 @@ begin
     begin
       PlantedUntil:= 0; // the editor is still closed the ordinary way
       raise EGuiPlantedEnd.Create('the time of a run with a planted fault is up');
+    end;
+    if Watched then
+    begin
+      var Pids: TArray<DWORD>:= [];
+      for var Editor: TGuiEditor in Open do Pids:= Pids + [Editor.Pid];
+      if Still.StillMs(Pids) >= TDLGuiWatch.LimitMs then
+      begin
+        var Why: string:= Format('the editor stood still for %d s: it and its engines used no processor', [TDLGuiWatch.LimitMs div MS_PER_SEC]);
+        raise EDLGuiStuck.Create(Why + '; ' + TDLGuiWatch.Keep(Pids[High(Pids)], 0, Why));
+      end;
     end;
     Sleep(POLL_MS);
   until False;

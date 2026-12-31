@@ -1633,6 +1633,7 @@ uses
   DLT.Ps2604a.BatteryJobsGuard in 'areas\ps2604a\DLT.Ps2604a.BatteryJobsGuard.pas',
   DLT.BdeGate in 'common\DLT.BdeGate.pas',
   DLT.GuiStop in 'common\DLT.GuiStop.pas',
+  DLT.GuiWatch in 'common\DLT.GuiWatch.pas',
   DLT.Beeps in 'common\DLT.Beeps.pas',
   DLT.V311nops.Atoms in 'areas\v311nops\DLT.V311nops.Atoms.pas',
   DLT.V311nops.Beeps in 'areas\v311nops\DLT.V311nops.Beeps.pas',

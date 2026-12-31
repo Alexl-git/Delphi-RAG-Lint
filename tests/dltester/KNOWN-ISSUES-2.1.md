@@ -7,7 +7,7 @@ Full battery 2026-12-21 at 9f368dd9c (INT21h): 42,856 tests, 27 FAIL in one 12-s
 | Date | Test | Reason | Owner / next step |
 |---|---|---|---|
 | 2026-12-21 | v210r21 Gui_* (6), v210r22 Confirm_* (6) | Each test builds dl-console itself; with 12 shards two builds of dl-console.dproj race and BRCC32's temporary .vrc vanishes. Green alone (20/20). | Battery: run these areas in one serial shard. |
-| 2026-12-21 | t4ds1b EngineHeartbeatGuard E1/E2/E4, v171factspeed H1, v220d03 ConformanceHasNoFailure (C-CANCEL), t4ds2 InstalledLayoutV2Phase2 R1 | Load or timing under 12 shards (heartbeat samples, cancel arriving after 3000 rows, another process touching the real manifest). Green alone. | None while green alone. |
+| 2026-12-21 | t4ds1b EngineHeartbeatGuard E1/E2/E4, v171factspeed H1, t4ds2 InstalledLayoutV2Phase2 R1 | Load or timing under 12 shards (heartbeat samples, another process touching the real manifest). Green alone. | None while green alone. |
 | 2026-12-21 | t170a LintDisablePrunes (ratio 0.255 / 0.43 against 0.25) | A timing ratio. It fails alone too, at high CPU. It is not proven a regression. | Re-run on an idle machine before 2.1 ships. |
 | 2026-12-21 | t4fs7 DfmProperties151 C1 / C3 | After the 2.1 hook resolution, P151's triggers take the DFM-nav path. A corrupted dfm_properties row can no longer reach forms-csv. | The controls need a fixture row that still goes through ReadCaption / ReadActionRef. |
 | 2026-12-21 | t4fs19 ReviewmarkerYadfMirror, v169 YadfMirror | The YADF vendor copy of src\lint\DRagLint.Lint.ReviewMarker.pas lives in YADF's own repo. | YADF to re-copy it (docs\CROSS-TEAM-BUGS.md). |
