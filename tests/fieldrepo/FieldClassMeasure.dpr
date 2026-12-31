@@ -4,9 +4,10 @@ program FieldClassMeasure;
 
 { Measures which TField class FireDAC gives each Firebird column type and which classes it accepts when the dataset is opened
   (default FormatOptions, SQL dialect 3, no CharacterSet). Its output is tests\fixtures\fieldrepo\class314\measured.txt, which
-  DLT.V314class.Fields compares with write-dfm.
+  DLT.V314class.Fields compares with write-dfm. With 	ext it measures the text types against the character sets of the connection:
+  tests\fixtures\fieldrepo\class314\textclass.txt.
 
-  FieldClassMeasure <fbclient.dll of a Firebird 4.0 of the same bitness> [new database file]
+  FieldClassMeasure <fbclient.dll of a Firebird 4.0 of the same bitness> [new database file] [text]
   Makes a new database (default: measure.fdb beside the program; an existing file is refused). Not part of the battery: it needs
   a Firebird. }
 
@@ -29,6 +30,16 @@ const
     'VARCHAR(10) CHARACTER SET WIN1252', 'CHAR(16) CHARACTER SET OCTETS', 'CHAR(8) CHARACTER SET OCTETS',
     'VARCHAR(16) CHARACTER SET OCTETS', 'BLOB SUB_TYPE TEXT', 'BLOB SUB_TYPE TEXT CHARACTER SET UTF8', 'BLOB SUB_TYPE BINARY',
     'VARCHAR(10) CHARACTER SET UNICODE_FSS');
+
+  { CharacterSet of the TFDConnection; '' = not stated }
+  CONNECTIONS: array[0..7] of string = ('', 'NONE', 'ASCII', 'UTF8', 'UNICODE_FSS', 'WIN1252', 'WIN1251', 'ISO8859_1');
+  TEXT_TYPES: array[0..19] of string = ('CHAR(10) CHARACTER SET NONE', 'CHAR(10) CHARACTER SET ASCII', 'CHAR(10) CHARACTER SET WIN1252',
+    'CHAR(10) CHARACTER SET WIN1251', 'CHAR(10) CHARACTER SET UTF8', 'CHAR(10) CHARACTER SET UNICODE_FSS', 'CHAR(10) CHARACTER SET OCTETS',
+    'VARCHAR(10) CHARACTER SET NONE', 'VARCHAR(10) CHARACTER SET ASCII', 'VARCHAR(10) CHARACTER SET WIN1252',
+    'VARCHAR(10) CHARACTER SET WIN1251', 'VARCHAR(10) CHARACTER SET UTF8', 'VARCHAR(10) CHARACTER SET UNICODE_FSS',
+    'VARCHAR(10) CHARACTER SET OCTETS', 'BLOB SUB_TYPE TEXT CHARACTER SET NONE', 'BLOB SUB_TYPE TEXT CHARACTER SET ASCII',
+    'BLOB SUB_TYPE TEXT CHARACTER SET WIN1252', 'BLOB SUB_TYPE TEXT CHARACTER SET UTF8', 'BLOB SUB_TYPE TEXT CHARACTER SET UNICODE_FSS',
+    'BLOB SUB_TYPE BINARY');
 
 function AllTypes: TArray<string>;
 var
@@ -69,14 +80,13 @@ begin
   end;
 end;
 
-procedure Measure(pConnection: TFDConnection; const pType: string; pIndex: Integer);
+procedure Measure(pConnection: TFDConnection; const pType: string; pIndex: Integer; const pPrefix: string = '');
 var
   VQuery: TFDQuery;
   VClass: TFieldClass;
   VGiven, VAccepted: string;
   VSize: Integer;
 begin
-  pConnection.ExecSQL(Format('CREATE TABLE T%d (C %s)', [pIndex, pType]));
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pConnection;
@@ -89,17 +99,30 @@ begin
     for VClass in CLASSES do
       if Accepts(VQuery, VClass, VSize) then
         VAccepted := VAccepted + ' ' + VClass.ClassName;
-    Writeln(pType, #9, VGiven, #9, VSize, #9, Trim(VAccepted));
+    Writeln(pPrefix, pType, #9, VGiven, #9, VSize, #9, Trim(VAccepted));
   finally
     VQuery.Free;
   end;
 end;
 
-procedure Run(const pLibrary, pDatabase: string);
+{ Every type with the CharacterSet pCharset of the connection. }
+procedure MeasureWith(pConnection: TFDConnection; const pTypes: TArray<string>; const pCharset: string);
+var
+  VI: Integer;
+begin
+  pConnection.Close;
+  pConnection.Params.Values['CharacterSet'] := pCharset;
+  pConnection.Open;
+  for VI := 0 to High(pTypes) do
+    Measure(pConnection, pTypes[VI], VI, (if pCharset = '' then '-' else pCharset) + #9);
+end;
+
+procedure Run(const pLibrary, pDatabase: string; pText: Boolean);
 var
   VLink: TFDPhysFBDriverLink;
   VConnection: TFDConnection;
   VTypes: TArray<string>;
+  VCharset: string;
   VI: Integer;
 begin
   if TFile.Exists(pDatabase) then
@@ -114,9 +137,22 @@ begin
     VConnection.Params.Values['User_Name'] := 'SYSDBA';
     VConnection.Params.Values['OpenMode'] := 'OpenOrCreate';
     VConnection.Open;
-    VTypes := AllTypes;
+    if pText then
+    begin
+      VTypes := nil;
+      for VI := 0 to High(TEXT_TYPES) do
+        VTypes := VTypes + [TEXT_TYPES[VI]];
+    end
+    else
+      VTypes := AllTypes;
     for VI := 0 to High(VTypes) do
-      Measure(VConnection, VTypes[VI], VI);
+      VConnection.ExecSQL(Format('CREATE TABLE T%d (C %s)', [VI, VTypes[VI]]));
+    if not pText then
+      for VI := 0 to High(VTypes) do
+        Measure(VConnection, VTypes[VI], VI)
+    else
+      for VCharset in CONNECTIONS do
+        MeasureWith(VConnection, VTypes, VCharset);
   finally
     VConnection.Free;
     VLink.Free;
@@ -126,8 +162,8 @@ end;
 begin
   try
     if ParamCount = 0 then
-      raise EArgumentException.Create('FieldClassMeasure <fbclient.dll> [new database file]');
-    Run(ParamStr(1), if ParamCount > 1 then ParamStr(2) else ExtractFilePath(ParamStr(0)) + 'measure.fdb');
+      raise EArgumentException.Create('FieldClassMeasure <fbclient.dll> [new database file] [text]');
+    Run(ParamStr(1), if ParamCount > 1 then ParamStr(2) else ExtractFilePath(ParamStr(0)) + 'measure.fdb', SameText(ParamStr(ParamCount), 'text'));
   except
     on E: Exception do
     begin

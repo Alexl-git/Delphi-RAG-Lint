@@ -85,7 +85,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`repo write-dfm` gives new fields of FireDAC datasets the class FireDAC opens them with.** Since 1.54 every column with 1 to 4 decimals got a
   `TBCDField`; the program compiled and stopped at `Open` with "Type mismatch for field". Now `NUMERIC(15,2)` gets a `TFMTBCDField` and `NUMERIC(5,2)`
   a `TCurrencyField`. The classes are measured with Firebird 4.0 for all sizes of `NUMERIC` and `DECIMAL` and the other types; `TIME WITH TIME ZONE`,
-  `CHAR` / `VARCHAR` in `OCTETS` and in `UTF8` were wrong too. BDE datasets keep their classes.
+  `CHAR` / `VARCHAR` in `OCTETS` were wrong too. BDE datasets keep their classes.
+- **`TStringField` or `TWideStringField`: write-dfm now asks the connection.** FireDAC decides by the character set of the column and of the
+  connection. `repo write-dfm` takes the second one from the `TFDConnection` of the form or data module, or from the new option
+  `--charset <name|none>`, and gives the measured class; a text field FireDAC would refuse is named and offered, unchecked. `repo read-dfm` names
+  the same fields. When the character set is not known, text fields are written as before and one warning says how to state it.
 - **A class that a FireDAC form states is kept.** `repo read-dfm` stores it when it is not the usual one, and `repo write-dfm` uses it in other forms.
 - **Check the forms you have:** `repo write-dfm --dfm <form.dfm> --direction repo-to-dfm` names the fields that an older version wrote with a class
   FireDAC refuses, and offers the right one, unchecked. A class that was right in a form was never changed.

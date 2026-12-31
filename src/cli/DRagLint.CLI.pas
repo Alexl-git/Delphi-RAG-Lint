@@ -2446,6 +2446,7 @@ begin
     else if (Result.Command = 'repo') and (A = '--overwrite-edited') then begin if i < ParamCount then Inc(i); end { 1.55 UPDORM: update-orm; without a value CLI.Repo says what it wants }
     else if (Result.Command = 'repo') and (A = '--include-edited') then { 1.65 ORMT-B: adopt-regions switch, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--project-dfms') then { 1.67 TT-1: read-dfm switch, read by CLI.RepoDfm with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--charset') then begin if i < ParamCount then Inc(i); end { 2.14 FIELDCLASS314: read-dfm and write-dfm, read by their units with ParamStr; without a value they say what they want }
     else if (Result.Command = 'repo') and (A = '--skip') and (i < ParamCount) then Inc(i) { 2.14 REPOCHECK314: repo check-all and compare-db, read by their units with ParamStr }
     else if (Result.Command = 'repo') and (A = '--other-connection') and (i < ParamCount) then Inc(i) { 2.14 REPOCHECK314: repo compare-db, read by CLI.RepoCompareDb with ParamStr }
     { 1.69 TT-RECON-ENG: repo reconcile; DRagLint.CLI.RepoReconcile reads them with ParamStr }
