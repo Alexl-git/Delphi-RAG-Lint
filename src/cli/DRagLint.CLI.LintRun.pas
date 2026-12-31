@@ -5218,6 +5218,13 @@ end;
 /// in every run, index or not: Run is handed no opt-in list for them, so none is evaluated (--rule<id>
 /// excepted) -- except LINT_FILE_OPTIN_ON, which DoLint opts in whenever the store holds the file.</remarks>
 function LintUnjudgedMarkerRules(const AArgs: TArgs; AStoreSeen: Boolean): TArray<string>;
+const
+  { 2.16: rules of one file that ask the index about a called routine, a type or a member. Without it they find less (measured with and without on
+    88 files of four code bases), so a mark of theirs may still be needed. }
+  INDEX_ASKING_RULES: array[0..20] of string = ('query-in-loop', 'argument-equals-default', 'assignment-narrows', 'class-passed-as-interface', 'exhaustive-enum-case', 'explicit-default-property-reference',
+    'identifier-case-mismatch', 'length-zero-compare', 'local-hides-unit-level-name', 'local-only-out-arg', 'lossy-cast', 'manual-min-max', 'member-hides-ancestor-member',
+    'missing-const-param', 'public-writable-field', 'same-variable-two-var-params', 'stream-read-result-ignored', 'unused-parameter', 'var-param-could-be-out',
+    'var-param-never-written', 'variant-record-punning');
 
   procedure AddAll(const AIds: array of string);
   begin
@@ -5248,7 +5255,8 @@ begin
   begin
     AddAll(LINT_GATE_PROJECT_RULES);
     AddAll(LINT_GATE_CLASS_METRICS);
-    AddAll(['used-unit-not-resolvable', 'query-in-loop']); { 2.16: a query behind a call is known from the index only }
+    AddAll(['used-unit-not-resolvable']);
+    AddAll(INDEX_ASKING_RULES);
   end;
 end;
 

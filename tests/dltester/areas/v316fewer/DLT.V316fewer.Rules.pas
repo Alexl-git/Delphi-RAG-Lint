@@ -49,6 +49,8 @@ type
     [TestCase('index', 'True,22 23')]
     [TestCase('no index', 'False,23')]
     procedure MarkOfAQueryInALoop(pWithIndex: Boolean; const pUnused: string);
+    /// <summary>The same for the other rules of one file that ask the index: without one only the mark of a rule that needs none is unused.</summary>
+    [Test] procedure MarksOfRulesThatAskTheIndex;
   end;
 
 implementation
@@ -190,6 +192,26 @@ begin
   for var Finding: string in FindingsIn(TDLEngine.Run(Args, FWork).StdOut, [RULE]) do
     Lines:= Lines + [Finding.Split([':', ' '])[1].TrimLeft(['0'])];
   Assert.AreEqual(pUnused, string.Join(' ', Lines));
+end;
+
+// positive-control: the mark of division-by-zero-literal is reported, a rule that needs no index
+procedure TDLTV316FewerRulesTest.MarksOfRulesThatAskTheIndex;
+const
+  ASKING: array[0..20] of string = ('query-in-loop', 'argument-equals-default', 'assignment-narrows', 'class-passed-as-interface', 'exhaustive-enum-case', 'explicit-default-property-reference',
+    'identifier-case-mismatch', 'length-zero-compare', 'local-hides-unit-level-name', 'local-only-out-arg', 'lossy-cast', 'manual-min-max', 'member-hides-ancestor-member',
+    'missing-const-param', 'public-writable-field', 'same-variable-two-var-params', 'stream-read-result-ignored', 'unused-parameter', 'var-param-could-be-out',
+    'var-param-never-written', 'variant-record-punning');
+  CONTROL = 'division-by-zero-literal';
+begin
+  var Text: string:= 'unit uMarks;'#13#10'interface'#13#10'implementation'#13#10'procedure Go;'#13#10'begin'#13#10;
+  for var Rule: string in ASKING do Text:= Text + '  Writeln(1); // dl:ok ' + Rule + ' -- test'#13#10;
+  Text:= Text + '  Writeln(1); // dl:ok ' + CONTROL + ' -- test'#13#10'end;'#13#10'end.'#13#10;
+  var Path: string:= TPath.Combine(FWork, 'uMarks.pas');
+  TFile.WriteAllText(Path, Text, TEncoding.ASCII);
+  var Json: string:= TDLEngine.Run(['lint', Path, '--json', '--library-db', 'none', '--config', TPath.Combine(FWork, 'empty.json'), '--rules-dir',
+    TDLPaths.Repo('rules'), '--enable', string.Join(',', ASKING) + ',' + CONTROL + ',review-marker-unused'], FWork).StdOut;
+  Assert.AreEqual(1, TRegEx.Matches(Json, 'dl:ok marker for').Count, Json);
+  Assert.Contains(Json, CONTROL);
 end;
 
 initialization

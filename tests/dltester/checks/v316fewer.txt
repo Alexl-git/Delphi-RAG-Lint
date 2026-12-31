@@ -17,5 +17,6 @@ TDLTV316FewerRefactorTest.RedundantCast
 	.outer
 	.table
 	.unseen
+TDLTV316FewerRulesTest.MarksOfRulesThatAskTheIndex
 TDLTV316FewerRulesTest.MissingIncludeFile
 TDLTV316FewerRulesTest.OneFileAgrees
