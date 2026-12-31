@@ -34638,6 +34638,80 @@
       }
     },
     {
+      "id": "export-texts",
+      "title": "export-texts",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.17.0",
+      "summary": "Writes every text a program can show, from forms, field repository and code, into one table that Excel opens, with its place and a key that stays",
+      "intro": "Read this when you want to translate an application, or read all its texts in one go. export-texts reads the text and binary .dfm files, the field repository and the code of a project and writes one CSV file: each text once, with its place, a key that survives changes elsewhere and a hash that shows later that the text was changed. Names of fields, fonts, SQL and settings are in the table too, marked as no text for the user. Nothing is sent anywhere and nothing is written into the project.",
+      "help": {
+        "what": "`drag-lint export-texts --project <x.dproj> --output texts.csv` writes one row for each text of the forms, the field repository and the code. A text that probably is none for the user is marked with the reason, never left out.",
+        "when": "Use it before a translation, to see how many texts there are and where; to check the wording of a whole application; or to compare two versions by their keys and hashes.",
+        "example": "```text\ndrag-lint export-texts --project App.dproj --repo App.dlrepo --output texts.csv\n```\n\nOpen texts.csv in Excel and filter the column no_user_text for empty cells: these are the texts for the translator.",
+        "flags": "Give `--project` (a .dproj, .dpr or .dpk) or `--root <folder>`. `--repo <repository>` adds the labels, hints and value texts of the field repository. `--output <file>` writes the file; without it the table goes to the console. `--separator semicolon` is for an Excel that expects semicolons. `--skip-marked` leaves out what probably is no text for the user."
+      },
+      "wikiPage": "export-texts",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "export-texts",
+          "usage": "drag-lint export-texts (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]",
+          "flags": [
+            {
+              "name": "--project",
+              "arg": "<x.dproj|x.dpr|x.dpk>",
+              "summary": "the project whose own units and forms are read; a .dpr needs no .dproj."
+            },
+            {
+              "name": "--root",
+              "arg": "<folder>",
+              "summary": "read every Delphi file below a folder instead of a project."
+            },
+            {
+              "name": "--repo",
+              "arg": "<repository>",
+              "summary": "also the texts of this field repository; it is opened read-only."
+            },
+            {
+              "name": "--output",
+              "arg": "<file.csv>",
+              "summary": "write to a file (UTF-8 with byte order mark) instead of stdout; a file of the project is refused."
+            },
+            {
+              "name": "--separator",
+              "arg": "comma|semicolon|tab",
+              "summary": "what stands between the cells; comma without it."
+            },
+            {
+              "name": "--skip-marked",
+              "summary": "leave out the texts that probably are none for the user."
+            }
+          ],
+          "helpOrder": 142,
+          "help": ["  drag-lint export-texts       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]", "                               every text a program can show in one table that Excel opens: forms, field repository, code (read-only, no index, nothing is sent)", "                               Columns: key, kind, text, no_user_text, place, file, line, property, item, max_length, note, text_hash.", "                               key names a text for good: it stays when other texts, lines or list items change. text_hash changes with the text: the translation is outdated.", "                               no_user_text says why a text probably is none for the user (font, SQL, name in the database, setting, no letters ..); empty = a text to translate.", "                               A form lists only what its own .dfm writes; what it takes from its ancestor form or a frame is listed there, with the forms that show it too.", "                               A text Excel would change (a formula, a number, a date) has an apostrophe in front. A password in a connection is written as <masked>.", "                               Not read: .fmx forms, report files outside the .dfm, the items of a TTreeView or TListView (binary in the form; each is named).", "                               Exit 0 = written; 1 = the output cannot be written or the repository cannot be read; 2 = usage, or a file was not read to its end: it is named; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which texts of my application must be translated?",
+          "command": "drag-lint export-texts --project <App.dproj> --skip-marked --output texts.csv"
+        },
+        {
+          "ask": "Where does this text on the screen come from?",
+          "command": "drag-lint export-texts --project <App.dproj> --output texts.csv   (search the text; columns place, file and line)"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-31",
+        "by": "ENGINE",
+        "build": "2.16.0",
+        "surfaceHash": "5bfc517a0a7040478d3b892cbd81b66cc427d6b9e1882cb2894d81f91b040bcd"
+      }
+    },
+    {
       "id": "find-dead-code",
       "title": "Find Dead Code",
       "group": "graphs-reports",

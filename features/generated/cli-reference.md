@@ -1118,6 +1118,25 @@ Described in:
 * [Export Enums (Delphi const)](../../docs/wiki/Export-Enums-Delphi-const.md)
 * [Export to Obsidian](../../docs/wiki/Export-to-Obsidian.md)
 
+### export-texts
+
+Writes every text a program can show, from forms, field repository and code, into one table that Excel opens, with its place and a key that stays.
+
+```text
+drag-lint export-texts (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--repo <repository>] [--output <file.csv>] [--separator comma|semicolon|tab] [--skip-marked]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj\|x.dpr\|x.dpk>` | the project whose own units and forms are read; a .dpr needs no .dproj. |  |
+| `--root` | `<folder>` | read every Delphi file below a folder instead of a project. |  |
+| `--repo` | `<repository>` | also the texts of this field repository; it is opened read-only. |  |
+| `--output` | `<file.csv>` | write to a file (UTF-8 with byte order mark) instead of stdout; a file of the project is refused. |  |
+| `--separator` | `comma\|semicolon\|tab` | what stands between the cells; comma without it. |  |
+| `--skip-marked` |  | leave out the texts that probably are none for the user. |  |
+
+Described in [export-texts](../../docs/wiki/export-texts.md).
+
 ### extract-interface
 
 Declares an interface from the members of a class the project uses and adds it to the class; --apply through a scratch build and the compile gate.
