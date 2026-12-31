@@ -46796,7 +46796,7 @@
         "date": "2026-12-30",
         "by": "ENGINE",
         "build": "2.14.0",
-        "surfaceHash": "d8c35e0fea3f98748f31f648d87c4b1380e3830a596e48b3ede664050d7fcb48"
+        "surfaceHash": "276d05410be73cedf21d113fac51cf76e83d7d21973a4dc9138c96e9c9185b34"
       }
     },
     {
@@ -65353,6 +65353,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "thread-loop-without-terminated"
+      },
+      {
+        "id": "rule.thread-not-waited-for",
+        "title": "thread-not-waited-for",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A thread is started and nobody waits for it before the program ends: it can use what is freed already, or begin after the memory manag... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule thread-not-waited-for"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "thread-not-waited-for"
       },
       {
         "id": "rule.thread-resume-suspend",
