@@ -16,7 +16,7 @@
 > or "I wish it could...".
 
 **Code intelligence for Delphi: explains, checks, documents and refactors your projects.**
-It keeps an index of your code (900 lint rules, 433 on by default, 168 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
+It keeps an index of your code (901 lint rules, 434 on by default, 168 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -1071,7 +1071,7 @@ step 3), or build it from source:
 |---|---:|---|
 | [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 28 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 46 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
-| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 200 (+ 900 rules, 168 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
+| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 200 (+ 901 rules, 168 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 18 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
 | [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 38 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
@@ -1168,7 +1168,7 @@ DelphiLSP advertises stays DelphiLSP's.
 
 `drag-lint-switch --vscode --status|--on|--off` toggles the `delphi-lsp` entry in a workspace's `.vscode\mcp.json` (backup on `--off`, restore on `--on`; refuses while VS Code runs).
 
-`drag-lint-switch --delphi --status|--on|--off` selects drag-lint as RAD Studio's language server for Pascal and restores the previous one (off by default; refuses while RAD Studio runs). RAD Studio gives such a server no project settings, so `lsp --proxy` sends DelphiLSP the project's `.delphilsp.json` itself (`--no-project-settings` switches that off; see the wiki page lsp-proxy-merge). `lsp --proxy --typefacts-on-save` (2.2) refreshes the typefacts sidecar for a saved project unit from DelphiLSP, within `--typefacts-budget-ms` per save.
+`drag-lint-switch --delphi --status|--on|--off` selects drag-lint as RAD Studio's language server for Pascal and restores the previous one (off by default; refuses while RAD Studio runs). RAD Studio gives such a server no project settings, so `lsp --proxy` sends DelphiLSP the project's `.delphilsp.json` itself, or settings made from the `.dproj` when that file is missing or old (2.16; no file is written; `--no-project-settings` switches that off; see the wiki page lsp-proxy-merge). `lsp --proxy --typefacts-on-save` (2.2) refreshes the typefacts sidecar for a saved project unit from DelphiLSP, within `--typefacts-budget-ms` per save.
 
 See **[docs/EDITORS.md](docs/EDITORS.md)**.
 
@@ -1302,7 +1302,7 @@ and ends with exit code 3, never with 0 or 1 (2.16).
 
 #### Lint
 
-**900 rules across 23 categories -- 738 built-in + 157 external `.scm` + 5 sample query rules (off), 433
+**901 rules across 23 categories -- 739 built-in + 157 external `.scm` + 5 sample query rules (off), 434
 enabled by default, 168 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1657,11 +1657,11 @@ CLI-only verbs).
 | `flow` | What can run after a routine (`from`), also through window messages, timers and event properties; with `to` the shortest way there: the JSON of `flow --json` |
 | `repair_order` | Where to start with many lint findings (optional `findings`, `top`, `in`, `since`, `coverage_db`): the JSON of `metrics --repair-order --json` |
 
-### Lint rule pack (900 rules)
+### Lint rule pack (901 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). Today: **900 rules across 23 categories -- 738
-built-in, 157 external `.scm` and 5 sample query rules (off), 433 enabled by default, and 168 with an
+external `.scm`). Today: **901 rules across 23 categories -- 739
+built-in, 157 external `.scm` and 5 sample query rules (off), 434 enabled by default, and 168 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
 | Rule id | Severity | Description |

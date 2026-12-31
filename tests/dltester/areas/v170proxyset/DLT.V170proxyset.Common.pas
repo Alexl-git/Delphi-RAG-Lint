@@ -38,6 +38,11 @@ type
     /// <param name="pName">Alpha or Beta.</param>
     /// <returns>{"settings": {...}}</returns>
     function Config(const pName: string): string;
+    /// <summary>Gives a project the .dproj RAD Studio would write (a search path, a namespace list, a define, a build event)
+    /// and takes its settings file away.</summary>
+    /// <param name="pName">Alpha or Beta.</param>
+    /// <param name="pMore">XML for the end of the file.</param>
+    procedure RealProject(const pName: string; const pMore: string = '');
     /// <summary>The main unit of a project (Alpha\AlphaMain.pas).</summary>
     /// <param name="pName">Alpha or Beta.</param>
     /// <returns>The full path.</returns>
@@ -185,6 +190,21 @@ begin
     ',"dllname":"dcc64370.dll","dccOptions":' + TT4fRpc.JStr('--no-config -NSWinapi;System.Win;Data;System;Vcl -U' + Search + ' -I' + Search + ' -CC') +
     ',"projectFiles":[{"name":"' + pName + 'Main","file":' + TT4fRpc.JStr(TT4fRpc.FileUri(MainUnit(pName))) + '}]' +
     ',"includeDCUsInUsesCompletion":true,"enableKeyWordCompletion":true,"browsingPaths":[]}}';
+end;
+
+{ The define carries the name; the build event leaves a file, which shows whether a build step ran. }
+procedure TPsDemo.RealProject(const pName, pMore: string);
+begin
+  Put(pName + '\' + pName + '.dproj', '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">' + LF +
+    '<PropertyGroup><ProjectVersion>20.3</ProjectVersion><FrameworkType>VCL</FrameworkType><Base>True</Base>' +
+    '<Config Condition="''$(Config)''==''''">Debug</Config><Platform Condition="''$(Platform)''==''''">Win64</Platform>' +
+    '<AppType>Application</AppType><MainSource>' + pName + '.dpr</MainSource></PropertyGroup>' + LF +
+    '<PropertyGroup Condition="''$(Base)''!=''''"><DCC_UnitSearchPath>lib;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>' +
+    '<DCC_Namespace>Winapi;System.Win;System;Data;Vcl;$(DCC_Namespace)</DCC_Namespace><DCC_Define>ONLY_' + pName.ToUpper + ';$(DCC_Define)</DCC_Define>' +
+    '<PreBuildEvent>echo x&gt;ran.txt</PreBuildEvent></PropertyGroup>' + LF +
+    '<ItemGroup><DelphiCompile Include="$(MainSource)"><MainSource>MainSource</MainSource></DelphiCompile><DCCReference Include="' + pName + 'Main.pas"/></ItemGroup>' + LF +
+    '<Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists(''$(BDS)\Bin\CodeGear.Delphi.Targets'')"/>' + LF + pMore + '</Project>' + LF);
+  TFile.Delete(ConfigFile(pName));
 end;
 
 function TPsDemo.MainUnit(const pName: string): string;

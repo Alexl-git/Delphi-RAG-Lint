@@ -820,7 +820,7 @@ procedure FailWriteForTests(AWriteNo: Integer; const APath: string);
 /// <exception cref="EWriteProtected">A file cannot be written; no byte was written.</exception>
 /// <exception cref="EWriteStopped">A write failed. Restored says whether every file has its old bytes; if not, the message names the
 /// files that do not.</exception>
-procedure WriteFilesWhole(const APaths: TArray<string>; const AOlds, ANews: TArray<TBytes>; AWriteBackups: Boolean);
+procedure WriteFilesWhole(const APaths: TArray<string>; const AOlds, ANews: TArray<TBytes>; AWriteBackups: Boolean);  // dl:ok doc-drift@d2e6 -- the body raises it through a variable: Exception.RaiseOuterException(Stopped)
 
 /// <summary>The key that ties edits into one all-or-nothing fix.</summary>
 /// <param name="AEdit">An edit.</param>

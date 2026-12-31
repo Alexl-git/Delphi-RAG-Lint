@@ -302,6 +302,7 @@
         <DCCReference Include="..\lsp\DRagLint.LSP.Deferred.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.HeldFindings.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Completion.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.MakeSettings.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.Settings.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.Facts.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.pas"/>
@@ -1105,6 +1106,7 @@
         <DCCReference Include="..\visual\DRagLint.Visual.ClassFacts.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Merge.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.LoadScale.pas"/>
+        <DCCReference Include="..\visual\DRagLint.Visual.Stacks.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Simulate.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualRun.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualCut.pas"/>

@@ -271,7 +271,7 @@ type
       /// <returns>A new array (caller owns), empty for []; nil when AJson is not a JSON array,
       /// so the caller can fall back to BuildDiagnostics.</returns>
       /// <remarks>
-      /// Pure. Findings without a rule id are skipped.
+      /// Pure. Findings without a rule id are skipped, and so are those of a form file (FormFindings has them).
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.FullCheckMissing (DRagLint.LSP.Completion.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FullRulesLoop (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.Report, DRagLint.Lint.RuleCatalog.IsRoutineMetricRule, DRagLint.LSP.Completion.TLspCompletion.DiagnosticsFromLintJson.IntField, DRagLint.LSP.Completion.TLspCompletion.MapLintSeverityToLspSeverity, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONNumber.Create/1 (+9 more)</para>
@@ -285,6 +285,13 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function DiagnosticsFromLintJson(const AJson: string): TJSONArray;
+      /// <summary>The findings a unit's check has for its form file (2.16), as a publishDiagnostics notification for that file:
+      /// their lines are lines of the .dfm / .fmx.</summary>
+      /// <param name="AUnit">The unit that was checked, full path.</param>
+      /// <param name="AJson">The raw stdout of lint <file> --json; '[]' takes the findings away.</param>
+      /// <param name="ACount">The number of findings in it.</param>
+      /// <returns>A new object, the caller owns it; nil when the unit has no form file or AJson is no JSON array.</returns>
+      class function FormFindings(const AUnit, AJson: string; out ACount: Integer): TJSONObject; static;
       /// <summary>The diagnostic at the top of a file whose full check did not answer (2.10).</summary>
       /// <returns>A new object; the caller owns it. Its code is DRagLint.Core.Notices.NOTICE_FULL_CHECK_MISSING.</returns>
       class function FullCheckMissing: TJSONObject; static;
@@ -1633,7 +1640,11 @@ begin
     Rows.Free;
   end;
 end;
-class function TLspCompletion.DiagnosticsFromLintJson(const AJson: string): TJSONArray;
+const
+  FORM_EXTS: array[0..1] of string = ('.dfm', '.fmx');
+
+{ The rows of AJson that belong to the unit, or those that belong to its form file. }
+function FindingsOf(const AJson: string; AOfForm: Boolean): TJSONArray;
 var
   Root    : TJSONValue;
   Item    : TJSONValue;
@@ -1663,6 +1674,7 @@ begin
     begin
       if Item is not TJSONObject then Continue;
       Obj:= TJSONObject(Item);
+      if MatchText(ExtractFileExt(Obj.GetValue<string>('file_path', '')), FORM_EXTS) <> AOfForm then Continue;
       if (not Obj.TryGetValue<string>('rule', Rule)) and (not Obj.TryGetValue<string>('rule_id', Rule)) then Continue;
       if SameText(Rule, NOTICE_UNREADABLE_FILES) then { 2.7 LOCK27: a message to the client, never a finding }
       begin
@@ -1684,7 +1696,7 @@ begin
 
       DiagObj:= TJSONObject.Create;
       DiagObj.AddPair('range'   , RangeObj);
-      DiagObj.AddPair('severity', TJSONNumber.Create(MapLintSeverityToLspSeverity(Sev)));
+      DiagObj.AddPair('severity', TJSONNumber.Create(TLspCompletion.MapLintSeverityToLspSeverity(Sev)));
       DiagObj.AddPair('source'  , 'drag-lint');
       DiagObj.AddPair('code'    , Rule);
       DiagObj.AddPair('message' , Obj.GetValue<string>('message', ''));
@@ -1702,6 +1714,30 @@ begin
     Root.Free;
   end;
 end; // function
+
+class function TLspCompletion.DiagnosticsFromLintJson(const AJson: string): TJSONArray;
+begin
+  Result:= FindingsOf(AJson, False);
+end;
+
+class function TLspCompletion.FormFindings(const AUnit, AJson: string; out ACount: Integer): TJSONObject;
+begin
+  Result:= nil;
+  ACount:= 0;
+  for var Ext in FORM_EXTS do
+  begin
+    var Form: string:= ChangeFileExt(AUnit, Ext);
+    if not TFile.Exists(Form) then Continue;
+    var Rows: TJSONArray:= FindingsOf(AJson, True);
+    if Rows = nil then Exit;
+    ACount:= Rows.Count;
+    Result:= TJSONObject.Create;
+    Result.AddPair('jsonrpc', '2.0');
+    Result.AddPair('method', 'textDocument/publishDiagnostics');
+    Result.AddPair('params', TJSONObject.Create.AddPair('uri', PathToFileUri(Form)).AddPair('diagnostics', Rows));
+    Exit;
+  end;
+end;
 
 class function TLspCompletion.BuildCodeActions(const AFile: string; AStartLine, AStartCol, AEndLine, AEndCol: Integer;  // dl:ok unused-parameter@56a2, data-clump@56a2 -- v167 LOOPZERO-DL: LSP Range contract (line+column); code actions match diagnostics by line today, the columns are kept for the protocol shape; REVIEWED 2026-12-06 INTFIX-167 ITEM2: BuildCodeActions mirrors the LSP codeAction request (file, start/end line and column, diagnostics) and its callers pass the fields as they arrive; a range record is a public-signature refactor, out of scope for a lint pass
   const ADiagnostics: TJSONArray): TJSONArray;

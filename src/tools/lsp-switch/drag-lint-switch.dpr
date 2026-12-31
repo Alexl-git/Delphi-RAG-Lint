@@ -972,8 +972,8 @@ begin
           end;
           if ProfileRoot <> '' then SelectManager;
           Writeln('on: "' + ENTRY_NAME + '" -> ' + ExePath + (if IsSelected then ', selected for Pascal; starts with the next RAD Studio' else ''));
-          Writeln('note: RAD Studio writes <Project>.delphilsp.json only while its own server is selected, and lsp --proxy needs that');
-          Writeln('      file. A new project, or one with new options: --off, open the project once in RAD Studio, close it, --on.');
+          Writeln('note: RAD Studio writes <Project>.delphilsp.json only while its own server is selected. Where that file is missing or');
+          Writeln('      older than the .dproj, lsp --proxy makes the settings from the .dproj (2.16); it writes no file.');
           Halt(EXIT_OK);
         end;
     end;

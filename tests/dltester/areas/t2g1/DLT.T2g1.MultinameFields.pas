@@ -45,9 +45,10 @@ const
     '    FA, FB: Integer;'#10'    FG1, FG2: TArray<string>;'#10'  public'#10'    procedure Run(X1, X2: Integer; const S1, S2: string);'#10'  public'#10'    class var CV1, CV2: Integer;'#10 +
     '  public'#10'    PubA, PubB: string;'#10'  end;'#10#10'  TNoSemi = record'#10'    N1, N2: Integer;'#10'    N3, N4: string'#10'  end;'#10#10'var'#10'  GVar1, GVar2: Integer;'#10#10'implementation'#10#10 +
     'procedure TRec.M;'#10'begin'#10'  A2 := A3;'#10'end;'#10#10'procedure TCls.Run(X1, X2: Integer; const S1, S2: string);'#10'begin'#10'  FB := X2 + FG2[0].Length;'#10'end;'#10#10'end.'#10;
+  FIELD_ROWS = 23; // with Q1 and Q2 behind var in a record: fields since 2.16
   /// <summary>kind|qualified name|line|col|signature of every expected row.</summary>
   EXPECT: array[0..26] of string = ('field|TRec.A1|7|5|string', 'field|TRec.A2|7|9|string', 'field|TRec.A3|7|13|string', 'field|TRec.G1|8|5|TArray<string>', 'field|TRec.G2|8|9|TArray<string>',
-    'field|TRec.P1|11|5|Integer', 'field|TRec.P2|11|9|Integer', 'var|TRec.Q1|13|5|Integer', 'var|TRec.Q2|13|9|Integer', 'field|TRec.V1|15|11|Integer', 'field|TRec.V2|15|15|Integer',
+    'field|TRec.P1|11|5|Integer', 'field|TRec.P2|11|9|Integer', 'field|TRec.Q1|13|5|Integer', 'field|TRec.Q2|13|9|Integer', 'field|TRec.V1|15|11|Integer', 'field|TRec.V2|15|15|Integer',
     'field|TRec.W1|16|11|Double', 'field|TCls.FSingle|21|5|Integer', 'field|TCls.FA|22|5|Integer', 'field|TCls.FB|22|9|Integer', 'field|TCls.FG1|23|5|TArray<string>',
     'field|TCls.FG2|23|10|TArray<string>', 'var|TCls.CV1|27|15|Integer', 'var|TCls.CV2|27|20|Integer', 'field|TCls.PubA|29|5|string', 'field|TCls.PubB|29|11|string',
     'field|TNoSemi.N1|33|5|Integer', 'field|TNoSemi.N2|33|9|Integer', 'field|TNoSemi.N3|34|5|string', 'field|TNoSemi.N4|34|9|string', 'var|GVar1|38|3|Integer', 'var|GVar2|38|10|Integer');
@@ -94,7 +95,7 @@ begin
         FRec.Add(Parts[1], Have and (Got = Parts[0] + '|' + Parts[2] + '|' + Parts[3] + '|' + Parts[4]),
           Format('want %s %s:%s ''%s'' got: %s', [Parts[0], Parts[2], Parts[3], Parts[4], (if Have then Got else 'none')]));
       end;
-      FRec.Add('exactly 21 field rows (no duplicates)', Fields = 21, 'got: ' + IntToStr(Fields));  // dl:ok large-magic-number@9051, magic-literal@9051 -- REVIEWED 2026-12-03 DTEST2g: test fixture value copied from the PowerShell runner; REVIEWED 2026-12-03 DTEST2g: test fixture value copied from the PowerShell runner (a line, column, byte or count the check pins)
+      FRec.Add('exactly 23 field rows (no duplicates)', Fields = FIELD_ROWS, 'got: ' + IntToStr(Fields));
     finally
       Rows.Free;
     end;
@@ -124,7 +125,7 @@ end;
 initialization
   TC4Registry.Add('G1MultinameCheck', ['index exits 0', 'symbol rows were read', 'TRec.A1', 'TRec.A2', 'TRec.A3', 'TRec.G1', 'TRec.G2', 'TRec.P1', 'TRec.P2', 'TRec.Q1', 'TRec.Q2', 'TRec.V1', 'TRec.V2',
     'TRec.W1', 'TCls.FSingle', 'TCls.FA', 'TCls.FB', 'TCls.FG1', 'TCls.FG2', 'TCls.CV1', 'TCls.CV2', 'TCls.PubA', 'TCls.PubB', 'TNoSemi.N1', 'TNoSemi.N2', 'TNoSemi.N3', 'TNoSemi.N4',
-    'GVar1', 'GVar2', 'exactly 21 field rows (no duplicates)', 'params X1,X2,S1,S2 = 4 rows', 'usages A2', 'usages A3', 'usages FB', 'usages FG2']);
+    'GVar1', 'GVar2', 'exactly 23 field rows (no duplicates)', 'params X1,X2,S1,S2 = 4 rows', 'usages A2', 'usages A3', 'usages FB', 'usages FG2']);
   TDUnitX.RegisterTestFixture(TDLT2g1MultinameFieldsTest);
 
 end.
