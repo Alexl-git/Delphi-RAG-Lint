@@ -7,7 +7,8 @@ TDLTV315LibraryLinkTest.NoLibraryWarnsAllThree
 TDLTV315LibraryLinkTest.PathIsOpened
 TDLTV315LibraryLinkTest.SectionNameIsOpenedByIndexAll
 TDLTV315LibraryLinkTest.SectionNameIsOpenedByIndexProject
-TDLTV315LibraryLinkTest.UnknownNameIsAnError.all
-TDLTV315LibraryLinkTest.UnknownNameIsAnError.dry run
-TDLTV315LibraryLinkTest.UnknownNameIsAnError.project
 TDLTV315LibraryLinkTest.UnitWithoutSymbolsHasItsOwnWording
+@TDLTV315LibraryLinkTest.UnknownNameIsAnError
+	.all
+	.dry run
+	.project

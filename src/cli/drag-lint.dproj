@@ -735,6 +735,7 @@
         <DCCReference Include="..\lint\v314\DRagLint.V314.ComputedColumns.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.RequiredNull.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.RepoValueRules.pas"/>
+        <DCCReference Include="..\lint\v315\DRagLint.V315.SensitiveFields.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.SchemaKeys.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.SqlSearch.pas"/>
         <DCCReference Include="..\lint\v314\DRagLint.V314.KeyJoins.pas"/>
@@ -1190,6 +1191,9 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.CacheOriginTrace.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DatasetEvents.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EventSide.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.FieldMarks.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmSensitive.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepoFieldMarks.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.AddColumn.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmReadBack.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EventUiUse.pas"/>

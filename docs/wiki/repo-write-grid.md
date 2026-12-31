@@ -3,7 +3,7 @@
 ```
 drag-lint repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>]
                           (--repo <file> | --project <project file>) [--columns <names>]
-                          [--apply | --select <id file>] [--dry-run] [--json]
+                          [--header-hints] [--apply | --select <id file>] [--dry-run] [--json]
 ```
 
 Gives a grid of a form a column for every field and unbound entry of a repository table that the grid does not
@@ -12,6 +12,10 @@ show yet (IDE: `drag-lint > Field Repository > Write to Grid or Layout...`). `--
 (1.63, see below) or a plain `TDBGrid`. The table is `--table`, else the
 table of the grid's dataset (`UpdateOptions.UpdateTableName`, `UpdateTableName`, `TableName`), else the table the
 repository's `DL_GRID_COLUMNS` rows of that view name.
+
+`--header-hints` (2.15) also puts the long label of a field ([[repo-field-marks]]) into `HeaderHint` of its column, for new columns and for
+those named with `--columns`. The caption stays the short label. The hint of a column that is there already is listed as unchecked and written only when you choose it with `--select`. It works for a table view and a banded view of cxGrid; a layout view and a
+`TDBGrid` have no such property, and the command says so (exit 2). Without the switch no hint is written.
 
 **What is offered.** Every `DL_FIELDS_INFO` row of the table that is a data field (FIELD_KIND NULL or 1), a
 calculated field (2), a lookup field (3), an internal-calculated field (4, 1.65), an aggregate field (5, 1.65) or an

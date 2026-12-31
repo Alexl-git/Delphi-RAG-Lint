@@ -168,6 +168,9 @@ begin
     T:= TRegEx.Replace(T, '^-- end ' + LTable + ' 0\r?\n', '', [roMultiLine]);
   end;
   T:= T.Replace('"DESTTABLE" VARCHAR(68) CHECK (length("DESTTABLE") <= 68)', '"DESTTABLE" VARCHAR(35) CHECK (length("DESTTABLE") <= 35)');
+  { schema 15: two columns more, empty here }
+  T:= TRegEx.Replace(T, ', "(LONG_LABEL|SENSITIVE)" VARCHAR\(\d+\) CHECK \(length\("\1"\) <= \d+\)', '');
+  T:= TRegEx.Replace(T, '^(INSERT INTO "DL_FIELDS_INFO" \([^\n]*), "LONG_LABEL", "SENSITIVE"\) VALUES \(([^\n]*), NULL, NULL\);', '$1) VALUES ($2);', [roMultiLine]);
   T:= TRegEx.Replace(T, 'VALUES \(''schema_version'', ''\d+''\)', 'VALUES (''schema_version'', ''8'')');
   TFile.WriteAllText(LSql, T, TEncoding.ASCII);
   R:= TDLEngine.Run(['repo', 'restore', '--repo', Result, '--in', LSql, '--format', 'sql'], FDir);

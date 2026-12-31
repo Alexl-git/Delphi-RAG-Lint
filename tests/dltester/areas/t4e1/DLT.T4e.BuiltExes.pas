@@ -59,7 +59,8 @@ uses
 const
   WAIT_LIMIT_MS = 1_500_000; // the gate budget (10 min) and one build (15 min) of the holder
   BATTERY_DIR = 'tests\dltester\battery';
-  OUTER_RUN_VARS: array[0..2] of string = ('DLTESTER_P4_RESULTS', 'DLTESTER_RESULTS', 'DLTESTER_AREAREG_REPORT');
+  { not DLTESTER_RESULTS: the logger has pointed it at a file for children, without it the inner run takes the default file, which can be that of this run }
+  OUTER_RUN_VARS: array[0..1] of string = ('DLTESTER_P4_RESULTS', 'DLTESTER_AREAREG_REPORT');
 
 function EnsureBuilt(const pName, pRepo, pExe: string; const pStale, pBuild: TFunc<string>): string;
 begin

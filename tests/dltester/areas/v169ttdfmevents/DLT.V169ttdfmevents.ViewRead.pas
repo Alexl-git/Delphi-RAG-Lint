@@ -212,7 +212,7 @@ begin
   Assert.Contains(VOut, 'insert DL_GRID_COLUMNS frmViewEvents|tvOrders|tvOrdersQTY');
   VR := TDLEngine.Run(['repo', 'migrate', '--repo', FKit.Repo, '--apply'], FKit.Dir);
   Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
-  Assert.Contains(VR.Both, 'v10 -> v14: widen DL_FIELDS_INFO.DESTTABLE 35 to 68, create DL_GRID_VIEW_EVENTS,');
+  Assert.Contains(VR.Both, 'v10 -> v15: add DL_FIELDS_INFO.LONG_LABEL, SENSITIVE, widen DL_FIELDS_INFO.DESTTABLE 35 to 68, create DL_GRID_VIEW_EVENTS,');
   Read(['--apply']);
   Assert.AreEqual<Integer>(READ_EVENTS, StoredCount);
 end;

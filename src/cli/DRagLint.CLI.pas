@@ -180,7 +180,7 @@ const
   /// DLT.T1682.EnvHelpTableRunner (tests\dltester\areas\t1682): every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..149] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..150] of TEnvVarHelp = (
     (Name: 'DRAGLINT_AI_DESCRIBE';                    Purpose: 'organisation kill switch of the AI chart description layer: 0 disables it whatever the settings say'),
     (Name: 'DRAGLINT_AI_KEY';                         Purpose: 'API key the AI chart description layer falls back on when the credential store has none (CI, headless)'),
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
@@ -205,6 +205,7 @@ const
     (Name: 'DRAGLINT_EXCLUDE_ROOTS';                  Purpose: 'extra ;-separated search roots the compile-in-context path skips (like cloud-backed roots)'),
     (Name: 'DRAGLINT_EXE';                            Purpose: 'the engine exe featuregen and the test runners use instead of their default (a git worktree must name one)'),
     (Name: 'DRAGLINT_FIXDOC_TRACE';                   Purpose: 'traces doc-drift fix edits on stderr'),
+    (Name: 'DRAGLINT_FONT_AS';                        Purpose: 'visual rules: fonts that stand in for others, Old=New, several with ; between them; beats the option font_as and is what form-check --font-as sets'),
     (Name: 'DRAGLINT_FORIN_INTRINSIC_OFF';            Purpose: 'test hook: 1 = index binds no for-in over an array / string / set to System.@intrinsic.ForIn.* (positive control)'),
     (Name: 'DRAGLINT_FRESH_MB_PER_JOB';               Purpose: 'library fresh: free-memory budget per parallel job in MB (default 3072; a value below 1 uses the default)'),
     (Name: 'DRAGLINT_FULLRULES_CHILD_EXE';            Purpose: 'test hook: the LSP full-rules child exe'),
@@ -2220,6 +2221,8 @@ begin
     else if (A = '--size') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i) { 2.9 FEV29-D: repo read-orm }
     else if (A = '--derive') and (Result.Command = 'repo') then { switch, read from ParamStr }
     else if (A = '--event-sides') and (Result.Command = 'repo') then { switch, read from ParamStr }
+    else if (A = '--field-marks') and (Result.Command = 'repo') then { 2.15 SCHEMA315: repo describe; switch, read from ParamStr }
+    else if (A = '--header-hints') and (Result.Command = 'repo') then { 2.15 SCHEMA315: repo write-grid; switch, read from ParamStr }
     else if (A = '--mode') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i) // repo gen-fib-consumer (v163 RG-FIB): DRagLint.CLI.RepoFibConsumer reads it from ParamStr
     else if (A = '--form') and (i < ParamCount) then Inc(i) // repo describe (v162 FR3-CLI): DRagLint.FieldRepo.Describe reads it from ParamStr
     else if (A = '--view') and (i < ParamCount) then Inc(i) // repo describe: ditto
