@@ -123,7 +123,6 @@ uses
 
 const
   THREAD_CLASS = 'tthread';
-  TASK_CLASS = 'ttask';
   TASK_PREFIXES: array [0..1] of string = ('ttask.', 'system.threading.ttask.');
   TASK_STARTERS: array [0..2] of string = ('run', 'create', 'future');
   API_STARTERS: array [0..2] of string = ('beginthread', 'createthread', '_beginthreadex');
@@ -478,7 +477,7 @@ end;
 { In a method of the class itself (a constructor that calls another one), or the constructor hands the thread to somebody. }
 function TLooseThreadScan.IsHeldByItsClass(const pStart: TTSNode; const pClass: string): Boolean;
 begin
-  Result:= (FWaits.ClassOf(OuterRoutine(pStart)) = pClass) or FClasses.HandsItselfOut(pClass);
+  Result:= (pClass <> '') and ((FWaits.ClassOf(OuterRoutine(pStart)) = pClass) or FClasses.HandsItselfOut(pClass));
 end;
 
 { The thread is kept in pTarget. False: something waits for it, or other code may. }
@@ -515,16 +514,15 @@ begin
   Thread:= Default(TLooseThread);
   if not StartKind(pStart, Kind, Thread.ThreadClass) then Exit;
   var Use: TStartUse:= UseOf(pStart, Target, IsStarted);
-  if Use = suElsewhere then Exit;
-  if (Thread.ThreadClass <> '') and IsHeldByItsClass(pStart, LowerCase(Thread.ThreadClass)) then Exit;
+  { an object that is never started: another rule says so }
+  var IsIdle: Boolean:= (Use = suDropped) and (Kind in [skAnonymous, skTask]) and not IsStarted and not FUnit.Low(pStart.ChildByField(V210_F_ENTITY)).Contains('.run');
+  if (Use = suElsewhere) or IsIdle or IsHeldByItsClass(pStart, LowerCase(Thread.ThreadClass)) then Exit;
   var FreesItself: Boolean:= (Kind = skObject) and FClasses.FreesItself(LowerCase(Thread.ThreadClass));
   if Use = suWith then
   begin
     if not FreesItself and not ((Kind = skObject) and FreesItselfInWith(pStart)) then Exit;
     FreesItself:= True;
   end;
-  { never started: another rule says so }
-  if (Use = suDropped) and (Kind in [skAnonymous, skTask]) and not IsStarted and not FUnit.Low(pStart.ChildByField(V210_F_ENTITY)).Contains('.run') then Exit;
   Thread.Gap:= if FreesItself then tgFreesItself else DROPPED[Kind];
   if (Use = suKept) and not TakeKept(pStart, Target, Kind, FreesItself, Thread) then Exit;
   case AwaitedElsewhere(Kind, pStart, Thread.ThreadClass, Line) of

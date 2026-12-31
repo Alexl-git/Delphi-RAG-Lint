@@ -60,6 +60,7 @@ type
     /// <summary>True when somebody sets FreeOnTerminate of the object to True.</summary>
     /// <param name="pName">Lower-case name of the variable.</param>
     /// <param name="pScope">The routine or the whole unit.</param>
+    /// <returns>True for the assignment itself; what the class does in its constructor is not looked at here.</returns>
     function IsSelfFreeing(const pName: string; const pScope: TTSNode): Boolean;
     /// <summary>The counters and events a stretch of thread code counts down or sets.</summary>
     /// <param name="pBody">The thread routine, or one method of the thread class.</param>
