@@ -230,8 +230,12 @@ begin
     FRec.Add('C2 control: find-callers Foo lists the LibRun site twice again (5)', (Count(FcC, 'LibUnit\.pas:39:7') = 2) and TRegEx.IsMatch(FcC, '(?m)^5 caller\(s\)'), FcC);
     var McC: string:= W.McpText([DbAc, LibDb], 'find_symbol', '{"name":"TLibThing"}');
     FRec.Add('C3 control: MCP find_symbol TLibThing = 2 rows', Count(McC, LibNameRx) = 2, McC);
-    var LsC: TLspAnswer:= LspAt(W, [DbAc, LibDb, LibDb64], ProjAdpr, 15, 6);  // dl:ok magic-literal@0ce9 -- REVIEWED 2026-12-06 DTEST4F: expected fixture literal, line number or LSP request id copied from the runner check
-    FRec.Add('C4 control: LSP definition = 2 locations', LsC.DefCount = 2, 'def=' + IntToStr(LsC.DefCount));
+    { the type name on line 11: T.Foo is found by the type of T since 2.16, with one location in either case }
+    const TYPE_LINE = 11;
+    const TYPE_COL = 6;
+    var LsA: TLspAnswer:= LspAt(W, [DbA, LibDb, LibDb64], ProjAdpr, TYPE_LINE, TYPE_COL);
+    var LsC: TLspAnswer:= LspAt(W, [DbAc, LibDb, LibDb64], ProjAdpr, TYPE_LINE, TYPE_COL);
+    FRec.Add('C4 control: LSP definition = 2 locations', (LsA.DefCount = 1) and (LsC.DefCount = 2), 'with the row ' + IntToStr(LsA.DefCount) + ', without it ' + IntToStr(LsC.DefCount));
     // ---- P: setting off
     W.SetManifest('{ "settings": { "conditionalCopies": "off" } }');
     var DbAo: string:= TPath.Combine(Root, 'projA-off.sqlite');

@@ -8,6 +8,8 @@ drag-lint lint-all --db App.sqlite --library-db library-Win32-D13.sqlite --rule 
 
 A wrong and a right example: `drag-lint explain dfm-control-outside-parent`.
 
+A second rule, `dfm-control-cut-at-open` (since 2.16, hint, **ON**), reports what is cut only at the size the window opens with: [below](#cut-when-the-window-opens).
+
 Windows draws a control only inside its parent. What reaches past the edge of the form, panel, group box, tab sheet or control grid is never seen, and nobody gets an error.
 
 ## What a finding says
@@ -33,6 +35,51 @@ show the rest: the parent does not grow along that axis, or the control is tied 
   Windows breaks them, for tabs, buttons and flat buttons on every side.
 * A control of an ancestor form or a frame is reported there, and in the heir when the heir moves it.
 * A frame that a form makes smaller than its content gives one finding, at the frame: its controls fit in the file of the frame and end outside it here.
+
+## Stacks of controls with Align
+
+Since 2.16. Windows gives each control with `alTop` its height and puts the next one below it, also when the panel ends before. The places in the form file do not show that,
+so the sizes of the stack are added up, with the margins of `AlignWithMargins`:
+
+```text
+Panel76 (TRzPanel) lies wholly outside its parent Panel71 (TRzPanel), client area 559 x 200 px, and so does Panel77. The controls with Align = alTop in it need at least 292 px. That part is never seen, the parent does not become higher with the window.
+```
+
+* The same for `alBottom`, `alLeft` and `alRight`. When `alTop` and `alBottom` have room alone but not together, one finding says how far they lie over each other.
+* One finding for a stack, at the first control without room.
+* "At least" stands there when a size is not known: the frame of a panel of another library, or the height of a label that sizes itself. The unknown part counts as nothing, and the next control
+  begins where the file puts it.
+* A last panel that loses only empty room is not reported.
+
+## Cut when the window opens
+
+Since 2.16, rule `dfm-control-cut-at-open`, ON. The user reaches the rest only by making the window larger:
+
+```text
+dxDBEdit1 (TcxDBTextEdit) reaches 13 px past the right edge of its parent frmCADFNotes (TfrmCADFNotes), client area 776 x 72 px, when the window opens. The user sees that part only after making the window larger.
+```
+
+```text
+drag-lint lint-all --db App.sqlite --library-db library-Win32-D13.sqlite --rule dfm-control-cut-at-open
+```
+
+It looks at single controls and at stacks. It is silent when the window opens with another size than that of the file: `WindowState` is `wsMaximized`, Windows chooses the size (`poDefault`,
+`poDefaultSizeOnly`), or code sizes the form or puts it into another control. Frames are left out, because the form around them gives the size. When a control of an unknown class stands
+around the parent, the message says that it is not known whether a larger window helps.
+
+Read in seven sets of form files (an application, component libraries and demos of Delphi and of libraries): 21 different findings, all right. Six of them lose only 2 or 3 pixels.
+
+## Not judged
+
+A control that ends outside its parent by the numbers of the form file and has no finding is named by [form-check](form-check) under "not judged", since 2.16, with the reason:
+
+```text
+NotSized: by the numbers in the form file it ends outside its parent, but code sets its size (Sized)
+```
+
+A splitter with two panes (`TRzSplitter`) decides about the size of a pane only on the axis it splits; on the other one the size is known.
+
+Code that sets the text, the colour or `Visible` of a parent is no reason for silence: its room stays the same, and it is seen at some time.
 
 ## Buttons at the window border
 
@@ -73,7 +120,7 @@ The rule takes part when a changed font or scale is tried on the forms (`font-re
 ## When the rule is silent
 
 * the parent scrolls, sizes itself (`AutoSize`), is rolled up (`Collapsed`), or places its children (layout, flow and grid panels);
-* `Align` places the control, or the control or a page around it is hidden;
+* the control or a page around it is hidden;
 * code moves or sizes the control, or sizes the parent or something the parent follows;
 * the control is tied to the right or bottom and `DesignSize` differs from the size of the parent: it then lies elsewhere than the file says;
 * the control covers its parent from edge to edge, the usual way to hide the border of a combo box;
@@ -82,6 +129,8 @@ The rule takes part when a changed font or scale is tried on the forms (`font-re
 * the class of the parent is not known, for example without a library index.
 
 ## Measured on real forms
+
+The numbers of 2.10, for controls at a fixed place:
 
 25 sets of form files: applications, component libraries with their demos, and the forms of RAD Studio. A copy of a form counts once: 70 different findings in 24 forms from 11 sources; one
 further set, the sources of drag-lint, has none. A first version had 58, and all were read: 57 right, one a gauge drawn larger than its form on purpose. For this version every finding that
