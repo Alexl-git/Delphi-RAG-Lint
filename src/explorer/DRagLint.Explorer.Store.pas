@@ -187,15 +187,19 @@ function WithoutWorkItems(const pText: string): string;
 begin
   Result:= pText;
   var Notes:= TRegEx.Matches(pText, BRACKETS);
+  var Note:= TRegEx.Create(WORK_NOTE);
   for var I:= Notes.Count - 1 downto 0 do
-    if TRegEx.IsMatch(Notes[I].Groups[1].Value, WORK_NOTE) then
+    if Note.IsMatch(Notes[I].Groups[1].Value) then
       Result:= Result.Remove(Notes[I].Index - 1, Notes[I].Length);
   Result:= Result.Trim;
+  var Numbered:= TRegEx.Create('^(?:#\d+|[A-Z]{1,2}\d+,)\s+');
+  var Lead:= TRegEx.Create(LEAD);
+  var Item:= TRegEx.Create(WORK_ITEM);
   for var I:= 1 to MOST_LEADS do
   begin
-    Result:= TRegEx.Replace(Result, '^(?:#\d+|[A-Z]{1,2}\d+,)\s+', '');
-    var Found:= TRegEx.Match(Result, LEAD);
-    if not Found.Success or not TRegEx.IsMatch(Found.Groups[1].Value, WORK_ITEM) then
+    Result:= Numbered.Replace(Result, '');
+    var Found:= Lead.Match(Result);
+    if not Found.Success or not Item.IsMatch(Found.Groups[1].Value) then
       Break;
     Result:= Result.Substring(Found.Length);
   end;
@@ -280,10 +284,11 @@ begin
   if TRegEx.IsMatch(pBlock, LICENCE) then
     Exit;
   var Paragraph:= '';
+  var Mark:= TRegEx.Create(LINT_MARK);
   for var Line in (pBlock.Replace(#13, '') + #10).Split([#10]) do
   begin
     var Text:= Line.Trim(FRAME);
-    if HasLetter(Text) and not TRegEx.IsMatch(Text, LINT_MARK) then
+    if HasLetter(Text) and not Mark.IsMatch(Text) then
       Paragraph:= Paragraph + ' ' + Text
     else if Paragraph <> '' then
     begin
@@ -605,7 +610,7 @@ begin
     for var Entry in Own do
       if not FFiles.ContainsKey(Entry.FileId) then
       begin
-        var U:= Integer(FFiles.Count);  // dl:ok nativeint-truncation@1bcb -- the count or index of a list in memory, far below 2^31
+        var U:= Integer(FFiles.Count);
         pModel.Units[U]:= Entry.Item;
         pModel.Units[U].RelPath:= RelativePath(Entry.Item.Path, pModel.Root);
         FFiles.Add(Entry.FileId, U);
@@ -797,14 +802,16 @@ begin
   var Core:= TRegEx.Replace(pUnit.Name.Substring(pUnit.Name.LastIndexOf('.') + 1), '^[a-z]{1,3}(?=[A-Z])', '');
   var Count:= 0;
   var Only:= EXPLORER_NONE;
+  var ExceptionName:= TRegEx.Create('^E[A-Z]');
+  var Prefix:= TRegEx.Create('^[TI](?:frm|dlg|dm|mc)?');
   for var C:= 0 to High(pUnit.Classes) do
   begin
     var Name:= pUnit.Classes[C].Name;
-    if TRegEx.IsMatch(Name, '^E[A-Z]') then
+    if ExceptionName.IsMatch(Name) then
       Continue;
     Inc(Count);
     Only:= C;
-    if SameText(TRegEx.Replace(Name, '^[TI](?:frm|dlg|dm|mc)?', ''), Core) then
+    if SameText(Prefix.Replace(Name, ''), Core) then
       Exit(C);
     if (Result = EXPLORER_NONE) and (Length(Core) >= LEAST_CORE) and LowerCase(Name).Contains(LowerCase(Core)) then
       Result:= C;
@@ -817,14 +824,16 @@ procedure SummariesFromClasses(var pModel: TExplorerModel);
 const
   INNER_CLASS = '^(?:one|the state of one) (?:run|walk)\b'; { a helper with the name of its unit: 'One run of the question.' }
 begin
+  var WorkLog:= TRegEx.Create(WORK_LOG);
+  var Helper:= TRegEx.Create(INNER_CLASS, [roIgnoreCase]);
   for var U:= 0 to High(pModel.Units) do
   begin
     var C:= MainClass(pModel.Units[U]);
     if (C = EXPLORER_NONE) or (pModel.Units[U].Summary.Kind = eskDoc) then
       Continue;
     var Item:= pModel.Units[U].Classes[C];
-    if (Item.Summary.Kind = eskDoc) and not TRegEx.IsMatch(Item.Summary.Text, WORK_LOG) and
-      not TRegEx.IsMatch(Item.Summary.Text, INNER_CLASS, [roIgnoreCase]) then
+    if (Item.Summary.Kind = eskDoc) and not WorkLog.IsMatch(Item.Summary.Text) and
+      not Helper.IsMatch(Item.Summary.Text) then
       pModel.Units[U].Summary:= MakeSummary(eskClass, Item.Summary.Text, Item.Name);
   end;
 end;
@@ -1015,10 +1024,11 @@ begin
           Exit;
         { since 2.1 a fact names every table; an older index names eight and ends with (+N more) }
         var Names:= TRegEx.Replace(pRow.S('r') + ',' + pRow.S('w'), '\(\+\d+ more\)', '').Split([',']);
+        var Internal:= TRegEx.Create(SYSTEM_TABLE, [roIgnoreCase]);
         for var I:= 0 to High(Names) do
         begin
           Names[I]:= Names[I].Trim;
-          if (Names[I] = '') or TRegEx.IsMatch(Names[I], SYSTEM_TABLE, [roIgnoreCase]) or
+          if (Names[I] = '') or Internal.IsMatch(Names[I]) or
             (TArray.IndexOf<string>(Names, Names[I]) < I) then
             Continue;
           var Units: TDictionary<Integer, Integer>;
