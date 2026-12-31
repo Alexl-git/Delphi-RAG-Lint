@@ -596,6 +596,7 @@ procedure RegisterDfmrPlanExtension(const pExtension: TDfmrPlanExtension);
 /// <param name="pRepo">Open repository connection, schema 4; only SELECTs run.</param>
 /// <param name="pFiles">DFM files; the unit of the same name is read for handler code when it exists.</param>
 /// <param name="pDataset">Dataset component name (case-insensitive); '' = every dataset of every file.</param>
+/// <param name="pCharset">Character set of the FireDAC connection (option --charset), NONE = it has none; '' = as the DFM files state it.</param>
 /// <returns>The plan. 1.71: a lookup whose dataset has no table gets the dataset home as DESTTABLE, the home row and one
 /// DL_DATASET_ORIGINS change that says what fills it (traced in the index --db names; unknown is stored as unknown). Every change is checked, except alternatives that contradict each other, a data field the
 /// repository knows as calc / lookup, a body or lookup wiring of a field that does not become that kind, and the delete
@@ -623,7 +624,7 @@ procedure RegisterDfmrPlanExtension(const pExtension: TDfmrPlanExtension);
 /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function PlanDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
+function PlanDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string; const pCharset: string = ''): TDfmrPlan;
 
 /// <summary>The fields the repository has for a table, as the field selection of a dataset sees them.</summary>
 /// <param name="pRepo">Open repository connection, schema 3; only a SELECT runs.</param>
@@ -717,7 +718,8 @@ uses
   DRagLint.FieldRepo.AddColumn,
   DRagLint.FieldRepo.CalcLoop,
   DRagLint.FieldRepo.DatasetHome,
-  DRagLint.FieldRepo.FieldClass;
+  DRagLint.FieldRepo.FieldClass,
+  DRagLint.FieldRepo.ConnCharset;
 
 const
   COL_DISPLAY_LABEL = 'DISPLAY_LABEL'; // planned with the OQ3 caption rule (v162 ORM3-FILL)
@@ -934,6 +936,8 @@ type
     FUnitLinks: TDictionary<string, TArray<TDfmrLink>>;
     FAncestry: IDfmrAncestry; // 1.56 ANCDFM: datasets of an inherited form or module, completed from the ancestor DFM
     FModules: IDfmrModuleFinder; // 1.56 GCR-2: a module that is not in the folder of the form
+    FConnCharsets: IConnCharsetFinder; // 2.14: the character set of a dataset's connection
+    FTextClasses: TStringList; // orm dataset (connection X)=field A -> B, text fields FireDAC refuses (2.14)
     FFiles: TArray<string>;      // the files of the read (TDfmrPlanHost.Files)
     FCross: TDfmrCrossTotals;
     FUnchecked: TDictionary<string, string>;      // KeyOf(table, field) of a placed field whose input needs an offer -> why
@@ -1024,6 +1028,8 @@ type
     procedure PlanExisting(pFacts: TFieldFacts; const pRow: TRepoRow);
     procedure PlanDoubtfulClass(pFacts: TFieldFacts; const pStored: string; pFirst: Integer);
     procedure WarnCalcLoops;
+    procedure CheckTextClass(const pForm: TDfmrForm; const pDataset: TDfmrDataset; const pField: TDfmrField; pFacts: TFieldFacts);
+    procedure WarnTextClasses;
     function PropsWithClass(const pDataset: TDfmrDataset; const pField: TDfmrField; pFacts: TFieldFacts; const pSource: string): string;
     procedure ListRoots(const pFolder: string);
     function PlanKind(pFacts: TFieldFacts; const pRow: TRepoRow; pQuery: TFDQuery): TFrFieldKind;
@@ -1043,7 +1049,7 @@ type
       const pRow: TFrDatasetEvent);
     procedure PlanDatasetEventChanges;
   public
-    constructor Create(pRepo: TFDConnection);
+    constructor Create(pRepo: TFDConnection; const pCharset: string);
     destructor Destroy; override;
     function Execute(const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
     function Repo: TFDConnection; override;
@@ -1379,7 +1385,7 @@ end;
 
 { TDfmRead }
 
-constructor TDfmRead.Create(pRepo: TFDConnection);
+constructor TDfmRead.Create(pRepo: TFDConnection; const pCharset: string);
 begin
   inherited Create;
   FRepo := pRepo;
@@ -1414,6 +1420,8 @@ begin
   FUnitLinks := TDictionary<string, TArray<TDfmrLink>>.Create;
   FModules := NewDfmrModuleFinder;
   FAncestry := NewDfmrAncestry(Form, FModules);
+  FConnCharsets := NewConnCharsetFinder(pCharset);
+  FTextClasses := TStringList.Create;
   FUnchecked := TDictionary<string, string>.Create;
   FReconciled := TDictionary<string, string>.Create;
 end;
@@ -1428,6 +1436,7 @@ end;
 
 destructor TDfmRead.Destroy;
 begin
+  FTextClasses.Free;
   FCaches.Free;
   FHomeSeen.Free;
   FHomeList.Free;
@@ -2475,6 +2484,50 @@ begin
   else if (Result <> '') and (VStored <> '') then
     Result := WithFieldClass(Result, VStored);
 end;
+
+{ 2.14: a string field whose class FireDAC refuses under the connection the DFM (or --charset) states. The class of a text field
+  is never stored, so there is nothing to change; without a known character set nothing is said. }
+procedure TDfmRead.CheckTextClass(const pForm: TDfmrForm; const pDataset: TDfmrDataset; const pField: TDfmrField; pFacts: TFieldFacts);
+var
+  VRow: TRepoRow;
+  VUsual, VWanted: string;
+  VConn: TConnCharset;
+begin
+  if not (IsStringClass(pField.FieldClass) and IsFireDacQuery(pDataset.DatasetClass))
+    or not FRows.TryGetValue(KeyOf(pFacts.TableName, pFacts.FieldName), VRow) then
+    Exit;
+  VUsual := FireDacFieldClass(VRow.FieldType, VRow.SubType, VRow.Scale, VRow.Charset);
+  if not IsStringClass(VUsual) then
+    Exit;
+  VConn := FConnCharsets.Find(pForm, pDataset.Name);
+  VWanted := TextColumnClass(VUsual, VRow.Charset, VConn);
+  if (VWanted <> '') and not SameText(VWanted, pField.FieldClass) then
+    FTextClasses.Add(Format('%s %s (connection character set %s)=%s %s -> %s', [ExtractFileName(pForm.FileName), pDataset.Name, VConn.Name,
+      pField.CompName, pField.FieldClass, VWanted]));
+end;
+
+{ One warning per dataset. }
+procedure TDfmRead.WarnTextClasses;
+var
+  VI, VJ: Integer;
+  VFields: TArray<string>;
+begin
+  VI := 0;
+  while VI < FTextClasses.Count do
+  begin
+    VFields := nil;
+    VJ := VI;
+    while (VJ < FTextClasses.Count) and (FTextClasses.Names[VJ] = FTextClasses.Names[VI]) do
+    begin
+      VFields := VFields + [FTextClasses.ValueFromIndex[VJ]];
+      Inc(VJ);
+    end;
+    FWarnings.Add(Format('%s: text field classes that FireDAC refuses when the dataset is opened (Type mismatch for field): %s. The class is '
+      + 'not stored; repo write-dfm offers the right one', [FTextClasses.Names[VI], string.Join(', ', VFields)]));
+    VI := VJ;
+  end;
+end;
+
 procedure TDfmRead.ReadField(const pForm: TDfmrForm; const pDataset: TDfmrDataset; const pOwnerSource: TDatasetSource;
   const pField: TDfmrField; const pTable, pColumn: string);
 var
@@ -2503,7 +2556,10 @@ begin
       VFacts.Add(REPO_COL_FIELD_PROPS, VProps, '', VSource); // 1.67 TT-1 part B: Required, EditMask, ReadOnly, ...
   end;
   if pField.Kind = frkData then
+  begin
+    CheckTextClass(pForm, pDataset, pField, VFacts);
     ReadNewColumn(pField, pOwnerSource, VFacts, VSource);
+  end;
   if pField.Kind = frkLookup then
     ReadLookup(pForm, pDataset, pOwnerSource, pField, VFacts, VSource);
   if (pField.Kind = frkAggregate) and (pField.Expression <> '') then
@@ -4593,6 +4649,7 @@ begin
   PlanViewEvents(pDataset = '');
   PlanLayoutEventChanges;
   PlanDatasetEventChanges;
+  WarnTextClasses;
   FWarnings.AddStrings(FAncestry.Notes);
   FWarnings.AddStrings(FModules.Notes);
   FPlan.ChangeSet.Changes := FChanges.ToArray;
@@ -4603,13 +4660,13 @@ begin
   Result := FPlan;
 end;
 
-function PlanDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
+function PlanDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset, pCharset: string): TDfmrPlan;
 var
   VRead: TDfmRead;
 begin
   if RepoSchemaVersion(pRepo) < SCHEMA_WITH_INPUTS then
     raise ERepoError.CreateFmt('the repository is schema %d: run repo migrate first', [RepoSchemaVersion(pRepo)]);
-  VRead := TDfmRead.Create(pRepo);
+  VRead := TDfmRead.Create(pRepo, pCharset);
   try
     Result := VRead.Execute(pFiles, pDataset);
   finally
