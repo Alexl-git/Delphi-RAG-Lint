@@ -33,7 +33,7 @@ function ProgramThreads(pUnits: TRunUnits): TArray<TProgramThread>;
 implementation
 
 uses
-  System.SysUtils, TreeSitter, TreeSitterLib, DRagLint.Report.RunOrder.Code, DRagLint.V151.Api, DRagLint.V210.Ast, DRagLint.V315.ThreadEnds;
+  System.SysUtils, TreeSitter, TreeSitterLib, DRagLint.V151.Api, DRagLint.V210.Ast, DRagLint.V315.ThreadEnds;
 
 function tree_sitter_delphi13: PTSLanguage; cdecl; external 'tree-sitter-delphi13' delayed; // not from the parser unit: it uses the whole engine
 
@@ -61,7 +61,7 @@ begin
           pCount:= Length(Result);
         end, TTSInputEncoding.TSInputEncodingUTF8);
     except
-      on ETreeTooDeep do Exit; { the marks are notes: a unit that no rule can read has none }
+      on ETreeTooDeep do Tree:= nil; { the marks are notes: a unit that no rule can read has none }
     end;
     if not Assigned(Tree) then Exit;
     var Parsed: TV210Unit:= TV210Unit.Create(Default(TV151FileCtx), Source, Tree.RootNode);

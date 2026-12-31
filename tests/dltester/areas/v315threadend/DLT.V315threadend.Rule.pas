@@ -68,7 +68,7 @@ end;
 { The findings in pUnit, or in every unit for '', as `unit:line`; pMessages gets their messages, one per line. }
 function FindingLines(const pJson, pUnit: string; out pMessages: string): string;
 begin
-  pMessages:= '';
+  var Messages: TArray<string>:= nil;
   var Doc: TJSONValue:= TJSONObject.ParseJSONValue(pJson);
   var Lines: TList<string>:= TList<string>.Create;
   try
@@ -77,10 +77,11 @@ begin
     begin
       var Name: string:= TPath.GetFileNameWithoutExtension(F.GetValue<string>('file_path', ''));
       if (F.GetValue<string>('rule', '') <> RULE) or ((pUnit <> '') and not SameText(Name, pUnit)) then Continue;
-      pMessages:= pMessages + F.GetValue<string>('message', '') + sLineBreak;
+      Messages:= Messages + [F.GetValue<string>('message', '')];
       var Line: string:= Format('%s:%.4d', [Name, F.GetValue<Integer>('start_line', 0)]);
       if not Lines.Contains(Line) then Lines.Add(Line);
     end;
+    pMessages:= string.Join(sLineBreak, Messages);
     Result:= Joined(Lines);
   finally
     Lines.Free;

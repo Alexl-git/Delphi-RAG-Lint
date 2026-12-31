@@ -341,6 +341,8 @@ type
     function BodyOf(pKind: TStartKind; const pStart: TTSNode): TTSNode;
     function AwaitedElsewhere(pKind: TStartKind; const pStart: TTSNode; const pClass: string; out pLine: Integer): TThreadWait;
     function FreesItselfInWith(const pStart: TTSNode): Boolean;
+    function IsHeldByItsClass(const pStart: TTSNode; const pClass: string): Boolean;
+    function TakeKept(const pStart, pTarget: TTSNode; pKind: TStartKind; pFreesItself: Boolean; var pThread: TLooseThread): Boolean;
     procedure Check(const pStart: TTSNode);
   public
     constructor Create(const pUnit: TV210Unit; const pClasses: TThreadClasses);
@@ -473,11 +475,36 @@ begin
   Result:= False;
 end;
 
+{ In a method of the class itself (a constructor that calls another one), or the constructor hands the thread to somebody. }
+function TLooseThreadScan.IsHeldByItsClass(const pStart: TTSNode; const pClass: string): Boolean;
+begin
+  Result:= (FWaits.ClassOf(OuterRoutine(pStart)) = pClass) or FClasses.HandsItselfOut(pClass);
+end;
+
+{ The thread is kept in pTarget. False: something waits for it, or other code may. }
+function TLooseThreadScan.TakeKept(const pStart, pTarget: TTSNode; pKind: TStartKind; pFreesItself: Boolean; var pThread: TLooseThread): Boolean;
+const
+  { with a variable and no wait }
+  KEPT: array [TStartKind] of TThreadGap = (tgNoWait, tgNoWait, tgAnonymous, tgTask);
+var
+  Line: Integer;
+begin
+  var Name: string:= FWaits.NameOf(pTarget);
+  var Scope: TTSNode:= ScopeOf(pTarget, pStart);
+  if (Name = '') or (Name = 'result') or Scope.IsNull or IsParameter(FUnit, OuterRoutine(pStart), Name) or FWaits.IsHandedOn(Name, Scope) then Exit(False);
+  var Wait: TThreadWait:= FWaits.WaitFor(Name, Scope, Line);
+  if Wait = twFull then Exit(False);
+  var FreesItself: Boolean:= pFreesItself or ((pKind = skObject) and FWaits.IsSelfFreeing(Name, Scope));
+  pThread.Kept:= FUnit.Text(pTarget);
+  pThread.WaitLine:= if Wait = twLimited then Line else 0;
+  pThread.Gap:= if Wait = twLimited then tgTimeLimit else if FreesItself then tgFreesItself else KEPT[pKind];
+  Result:= True;
+end;
+
 procedure TLooseThreadScan.Check(const pStart: TTSNode);
 const
-  { without a variable; with one and no wait }
+  { without a variable }
   DROPPED: array [TStartKind] of TThreadGap = (tgNotKept, tgNotKept, tgAnonymous, tgTask);
-  KEPT: array [TStartKind] of TThreadGap = (tgNoWait, tgNoWait, tgAnonymous, tgTask);
 var
   Thread: TLooseThread;
   Kind: TStartKind;
@@ -489,12 +516,7 @@ begin
   if not StartKind(pStart, Kind, Thread.ThreadClass) then Exit;
   var Use: TStartUse:= UseOf(pStart, Target, IsStarted);
   if Use = suElsewhere then Exit;
-  if Thread.ThreadClass <> '' then
-  begin
-    { in a method of the class itself: a constructor that calls another one }
-    if FWaits.ClassOf(OuterRoutine(pStart)) = LowerCase(Thread.ThreadClass) then Exit;
-    if FClasses.HandsItselfOut(LowerCase(Thread.ThreadClass)) then Exit;
-  end;
+  if (Thread.ThreadClass <> '') and IsHeldByItsClass(pStart, LowerCase(Thread.ThreadClass)) then Exit;
   var FreesItself: Boolean:= (Kind = skObject) and FClasses.FreesItself(LowerCase(Thread.ThreadClass));
   if Use = suWith then
   begin
@@ -504,18 +526,7 @@ begin
   { never started: another rule says so }
   if (Use = suDropped) and (Kind in [skAnonymous, skTask]) and not IsStarted and not FUnit.Low(pStart.ChildByField(V210_F_ENTITY)).Contains('.run') then Exit;
   Thread.Gap:= if FreesItself then tgFreesItself else DROPPED[Kind];
-  if Use = suKept then
-  begin
-    var Name: string:= FWaits.NameOf(Target);
-    var Scope: TTSNode:= ScopeOf(Target, pStart);
-    if (Name = '') or (Name = 'result') or Scope.IsNull or IsParameter(FUnit, OuterRoutine(pStart), Name) or FWaits.IsHandedOn(Name, Scope) then Exit;
-    var Wait: TThreadWait:= FWaits.WaitFor(Name, Scope, Line);
-    if Wait = twFull then Exit;
-    FreesItself:= FreesItself or ((Kind = skObject) and FWaits.IsSelfFreeing(Name, Scope));
-    Thread.Kept:= FUnit.Text(Target);
-    Thread.WaitLine:= if Wait = twLimited then Line else 0;
-    Thread.Gap:= if Wait = twLimited then tgTimeLimit else if FreesItself then tgFreesItself else KEPT[Kind];
-  end;
+  if (Use = suKept) and not TakeKept(pStart, Target, Kind, FreesItself, Thread) then Exit;
   case AwaitedElsewhere(Kind, pStart, Thread.ThreadClass, Line) of
     twFull: Exit;
     twLimited:
