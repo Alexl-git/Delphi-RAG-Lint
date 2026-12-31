@@ -10,3 +10,4 @@
 	.word
 	.zero
 TDLTV318FreshChildTest.EndedRun_LeavesNoChild
+TDLTV318WriteOrderTest.Pair_IsWritten_DfmThenPas

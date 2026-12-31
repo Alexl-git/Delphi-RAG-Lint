@@ -1561,6 +1561,7 @@ uses
   DLT.Area.V318small in 'areas\v318small\DLT.Area.V318small.pas',
   DLT.V318small.Flags in 'areas\v318small\DLT.V318small.Flags.pas',
   DLT.V318small.FreshChild in 'areas\v318small\DLT.V318small.FreshChild.pas',
+  DLT.V318small.WriteOrder in 'areas\v318small\DLT.V318small.WriteOrder.pas',
   DLT.Area.V316cli in 'areas\v316cli\DLT.Area.V316cli.pas',
   DLT.V316cli.Arguments in 'areas\v316cli\DLT.V316cli.Arguments.pas',
   DLT.V316cli.Sample in 'areas\v316cli\DLT.V316cli.Sample.pas',

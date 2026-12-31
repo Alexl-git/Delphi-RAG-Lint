@@ -8,6 +8,7 @@ implementation
 
 uses
   DLT.V318small.Flags,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.V318small.FreshChild;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V318small.FreshChild,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V318small.WriteOrder;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
