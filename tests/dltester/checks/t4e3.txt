@@ -429,8 +429,8 @@
 	.A1 CrossTableTests SUMMARY fail=0
 	.B0 engine exe exists
 	.B1 repo init creates a current-schema (10) file with the three cross-table tables
-	.B10 v3 -> v14 apply: schema 14, the backup is the schema-3 text, check clean
-	.B11 a second migrate says already at schema 14
+	.B10 v3 -> v15 apply: schema 15, the backup is the schema-3 text, check clean
+	.B11 a second migrate says already at schema 15
 	.B2 restore of the clean fixture
 	.B3 positive control: the IPCHART -> INSPRSLT -> MSCLIST fixture checks clean
 	.B4 backup of the restored #DLREPO 4 fixture differs only by the schema number and the empty trailers
@@ -438,7 +438,7 @@
 	.B6 the planted copy: exit 1, input-path-broken and input-alias-undeclared named
 	.B7 repo check --json lists both codes
 	.B8 a #DLREPO 3 backup into a missing file creates schema 3
-	.B9 v3 -> v14 dry run: the schema-5, -6 and -7 columns, four CREATEs, nothing else, no byte changed
+	.B9 v3 -> v15 dry run: the schema-5, -6 and -7 columns, four CREATEs, nothing else, no byte changed
 	.C0 RelationGraphTests build
 	.C1 RelationGraphTests SUMMARY fail=0
 	.D1 two paths IPCHART -> MSCLIST: listed with aliases MSCLIST / MSCLIST_2, ambiguous, exit 0

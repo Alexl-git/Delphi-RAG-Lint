@@ -394,7 +394,7 @@ begin
   VBefore := TFile.ReadAllBytes(FRepo);
   VR := Engine(['migrate']);
   Ok(VR);
-  Assert.Contains(VR.StdOut, 'v12 -> v14: create DL_EVENT_SIDES, DL_DATASET_EVENTS, ');
+  Assert.Contains(VR.StdOut, 'v12 -> v15: add DL_FIELDS_INFO.LONG_LABEL, SENSITIVE, create DL_EVENT_SIDES, DL_DATASET_EVENTS, ');
   Assert.Contains(VR.StdOut, 'derive the side of 7 events');
   Assert.AreEqual(TEncoding.ANSI.GetString(VBefore), TEncoding.ANSI.GetString(TFile.ReadAllBytes(FRepo)));
 end;
@@ -407,7 +407,7 @@ begin
   Assert.IsTrue(VBefore.Contains('0D0A09'), 'the control: the sample has the odd bytes');
   Migrate;
   Assert.AreEqual(VBefore, EventBytes);
-  Assert.AreEqual('14', Scalar('PRAGMA user_version'));
+  Assert.AreEqual('15', Scalar('PRAGMA user_version'));
   Assert.AreEqual('7', Scalar('SELECT COUNT(*) FROM "DL_EVENT_SIDES" WHERE "SIDE_SOURCE" = ''derived'''));
   Assert.AreEqual<Integer>(1, Length(TDirectory.GetFiles(FDir, '*.before-migrate-*.txt')), 'the backup');
 end;

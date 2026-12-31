@@ -10005,8 +10005,8 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo migrate (--repo <file> | --project <project file>) [--apply]",
-      "summary": "(schema 1 .. 13 -> 14: 14 adds DL_DATASET_EVENTS (the events of a dataset such as BeforePost, 2.9); 13 adds DL_EVENT_SIDES (which side runs a stored event, 2.9) with the sides of the rule; 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-14 file prints already at schema 14)",
+      "usage": "repo migrate (--repo <file> | --project <project file>) [--undo] [--apply]",
+      "summary": "(schema 1 .. 14 -> 15: 15 adds DL_FIELDS_INFO.LONG_LABEL and SENSITIVE (repo long-label, repo sensitive, 2.15); 14 adds DL_DATASET_EVENTS (the events of a dataset such as BeforePost, 2.9); 13 adds DL_EVENT_SIDES (which side runs a stored event, 2.9) with the sides of the rule; 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-15 file prints already at schema 15; the rows of every table are counted before and after, a difference writes nothing; --undo takes a schema-15 file back to schema 14 for a drag-lint before 2.15 and says how many long labels and marks get lost, dry run unless --apply, <repo>.before-undo-<yyyymmdd-hhnnss>.txt first; no other command changes the schema of a file)",
       "params": [
         {
           "name": "--repo",
@@ -10023,6 +10023,11 @@
           "kind": "path-file",
           "required": true,
           "alternative": true
+        },
+        {
+          "name": "--undo",
+          "help": "take a schema-15 file back to schema 14; the long labels and marks are lost, a text backup is written first. A dry run without --apply.",
+          "kind": "switch"
         },
         {
           "name": "--apply",
@@ -10728,8 +10733,8 @@
       "title": "Write grid columns from the field repository",
       "about": "Adds the columns a cxGrid view, an FDGridProvider TFDGPGridTableView or a TDBGrid lacks for the fields of a repository table; add only, dry run by default",
       "wikiPage": "repo-write-grid",
-      "usage": "repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]",
-      "summary": "(adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, FDGridProvider TFDGPGridTableView or TDBGrid a column for every data / calculated / internal-calculated / aggregate / lookup field and unbound graphic / text entry of the table (computed kinds and unbound entries read-only) that it lacks, in repository order after the existing columns; --columns <names|*> (comma-separated component, Columns[i] or field names) also lists every property of those existing columns that differs from the repository (Caption, Width, editor class and Properties lines, banded Position) as unchecked changes after the inserts, written only when a --select file names them -- --apply alone still only adds; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler in a volatile DLFR region -- 1.69: for an entry the view shows already a region with other code than the stored one is an update change (--apply rewrites it, hand edits inside it are lost and the dry run says so, code outside stays; a handler without the region is left alone); a banded column gets its band (missing Bands items are made; a field with no stored band goes after the last column of the last band) and a layout item its layout item and group (missing groups are made), both from a schema-7 repository; a TFDGPGridTableView gets TFDGPGridColumn items and its handler macros in the provider dialect (FieldValue of the drawn row, Null-safe; a field write is blocked); the new column of a calculated field is read-only (1.64: Options.Editing = False; TDBGrid ReadOnly = True); table = --table, else the dataset's (FDGP: DescribeKey TABLE=); every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage) 1.67: else what repo read-dfm resolves for the dataset -- the one table of a query with SQL only, the table a CopyDataSet / AttachedTo link reaches, or on a schema-9 repository the dataset home @<Form>.<Dataset> of a dataset with no table, whose data, calculated, internal-calculated, lookup and aggregate fields then become columns.",
+      "usage": "repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--header-hints] [--apply | --select <id file>] [--dry-run] [--json]",
+      "summary": "(--header-hints, 2.15, puts the long label of a field (repo long-label) into HeaderHint of its cxGrid column, a new one, or one named with --columns when --select chooses it; without it no hint is written; adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, FDGridProvider TFDGPGridTableView or TDBGrid a column for every data / calculated / internal-calculated / aggregate / lookup field and unbound graphic / text entry of the table (computed kinds and unbound entries read-only) that it lacks, in repository order after the existing columns; --columns <names|*> (comma-separated component, Columns[i] or field names) also lists every property of those existing columns that differs from the repository (Caption, Width, editor class and Properties lines, banded Position) as unchecked changes after the inserts, written only when a --select file names them -- --apply alone still only adds; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler in a volatile DLFR region -- 1.69: for an entry the view shows already a region with other code than the stored one is an update change (--apply rewrites it, hand edits inside it are lost and the dry run says so, code outside stays; a handler without the region is left alone); a banded column gets its band (missing Bands items are made; a field with no stored band goes after the last column of the last band) and a layout item its layout item and group (missing groups are made), both from a schema-7 repository; a TFDGPGridTableView gets TFDGPGridColumn items and its handler macros in the provider dialect (FieldValue of the drawn row, Null-safe; a field write is blocked); the new column of a calculated field is read-only (1.64: Options.Editing = False; TDBGrid ReadOnly = True); table = --table, else the dataset's (FDGP: DescribeKey TABLE=); every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage) 1.67: else what repo read-dfm resolves for the dataset -- the one table of a query with SQL only, the table a CopyDataSet / AttachedTo link reaches, or on a schema-9 repository the dataset home @<Form>.<Dataset> of a dataset with no table, whose data, calculated, internal-calculated, lookup and aggregate fields then become columns.",
       "params": [
         {
           "name": "--dfm",
@@ -10778,6 +10783,11 @@
           "arg": "<names>",
           "help": "comma list of the grid columns.",
           "kind": "value"
+        },
+        {
+          "name": "--header-hints",
+          "help": "put the long label of each field into HeaderHint of its column, in a cxGrid table view or banded view; needs repository schema 15.",
+          "kind": "switch"
         },
         {
           "name": "--apply",
@@ -11624,6 +11634,134 @@
       ]
     },
     {
+      "verb": "repo long-label",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "repo-field-marks",
+      "title": "Field repository: long labels and sensitive fields",
+      "about": "A long caption for a field, and a mark for fields with personal or secret data that warns where such data leaves the program",
+      "wikiPage": "repo-field-marks",
+      "usage": "repo long-label (--repo <file> | --project <project file>) --list [--table <T>] [--json] | --set <TABLE.FIELD>=<text> [--set ...]",
+      "summary": "(2.15; the long caption of a field, up to 220 characters, beside the short DISPLAY_LABEL that forms and grids keep using; an empty text takes it away; nothing falls back to the short one; several --set are written together or not at all; --set needs repository schema 15 (repo migrate --apply); exit 1 repository missing or older, 2 usage, unknown field or a text that is too long)",
+      "writes": true,
+      "params": [
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "help": "the repository file; give this or --project.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "help": "the project file the repository is found from; give this or --repo.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--list",
+          "help": "print every field that has a long label, with its short one.",
+          "kind": "switch",
+          "required": true
+        },
+        {
+          "name": "--table",
+          "arg": "<T>",
+          "help": "with --list: only the fields of this table.",
+          "kind": "value"
+        },
+        {
+          "name": "--json",
+          "help": "with --list: one JSON document with the list fields.",
+          "kind": "switch"
+        },
+        {
+          "name": "--set",
+          "arg": "<TABLE.FIELD>=<text>",
+          "help": "store the long label, one line of at most 220 characters; an empty text takes it away. Repeatable; all or none.",
+          "kind": "value",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--repo"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "repo sensitive",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "repo-field-marks",
+      "title": "Field repository: long labels and sensitive fields",
+      "about": "A long caption for a field, and a mark for fields with personal or secret data that warns where such data leaves the program",
+      "wikiPage": "repo-field-marks",
+      "usage": "repo sensitive (--repo <file> | --project <project file>) --list [--table <T>] [--json] | --set <TABLE.FIELD>=<kind> [--set ...]",
+      "summary": "(2.15; marks a field as personal | health | financial | secret | other, none takes the mark away; gen-dataservice and update-orm then name each unit whose List returns the field and each that writes it to the log, the lint rule schema-sensitive-field-exposed finds it in your own code; generated code does not change; several --set are written together or not at all; --set needs repository schema 15 (repo migrate --apply); exit 1 repository missing or older, 2 usage, unknown field or kind)",
+      "writes": true,
+      "params": [
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "help": "the repository file; give this or --project.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "help": "the project file the repository is found from; give this or --repo.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--list",
+          "help": "print every marked field with its kind.",
+          "kind": "switch",
+          "required": true
+        },
+        {
+          "name": "--table",
+          "arg": "<T>",
+          "help": "with --list: only the fields of this table.",
+          "kind": "value"
+        },
+        {
+          "name": "--json",
+          "help": "with --list: one JSON document with the list fields.",
+          "kind": "switch"
+        },
+        {
+          "name": "--set",
+          "arg": "<TABLE.FIELD>=<kind>",
+          "help": "mark the field: personal, health, financial, secret or other; none takes the mark away. Repeatable; all or none.",
+          "kind": "value",
+          "required": true,
+          "repeatable": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--repo"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "repo lookup-source",
       "group": "Maintenance and diagnostics",
       "groupId": "maintenance",
@@ -12161,8 +12299,8 @@
       "title": "Field repository: describe a table's fields",
       "about": "Prints the per-field attributes of one repository table (kind, type, size, caption, width, events) as JSON or text, with an optional form/view overlay",
       "wikiPage": "repo-describe",
-      "usage": "repo describe --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json [--event-sides]]",
-      "summary": "(the per-field attributes of one table: kind, type, size, caption, width, editor class, events, each with its source; --form + --view overlay the grid rows; --kinds default data,calc,lookup,unbound; 2.9: one EVENT line per stored event with the side that runs it, with --json the list event_sides when --event-sides is given; read-only; exit 1 repository missing, 2 usage or unknown table)",
+      "usage": "repo describe --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--field-marks] [--json [--event-sides]]",
+      "summary": "(the per-field attributes of one table: kind, type, size, caption, width, editor class, events, each with its source; --form + --view overlay the grid rows; --kinds default data,calc,lookup,unbound; 2.9: one EVENT line per stored event with the side that runs it, with --json the list event_sides when --event-sides is given; 2.15: --field-marks adds LONG_LABEL and SENSITIVE of a field that has them; read-only; exit 1 repository missing, 2 usage or unknown table)",
       "params": [
         {
           "name": "--table",
@@ -12204,6 +12342,11 @@
           "arg": "<list>",
           "help": "comma list of kinds.",
           "kind": "value"
+        },
+        {
+          "name": "--field-marks",
+          "help": "add the attributes LONG_LABEL and SENSITIVE of a schema 15 repository; without it the output is the one readers of older versions know.",
+          "kind": "switch"
         },
         {
           "name": "--json",

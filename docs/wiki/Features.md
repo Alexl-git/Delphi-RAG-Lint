@@ -161,7 +161,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**897 rules. 168 have an auto-fix. 433 are on by default.** 735 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
+**898 rules. 168 have an auto-fix. 433 are on by default.** 736 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -172,7 +172,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | dead-code | 29 | 16 |
 | dependency-injection | 13 | - |
 | documentation | 12 | 6 |
-| field-repo | 18 | - |
+| field-repo | 19 | - |
 | firedac | 8 | 3 |
 | metrics | 8 | - |
 | modernize | 14 | 10 |
@@ -188,7 +188,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | structure | 43 | 18 |
 | ui | 1 | 1 |
 | visual | 66 | - |
-| **Total** | **897** | **168** |
+| **Total** | **898** | **168** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -279,6 +279,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint Buffer (Unsaved)](Lint-Buffer-Unsaved) | About window: Lint Buffer (Unsaved); `lint` |  |
 | [Lint only what changed since a revision](lint-changed-since) | `lint-all` |  |
 | [Lint rule for calls that never return (noreturn)](v156-noreturn-contract) | `lint` |  |
+| [Lint rule for sensitive data in logs, files, lists and JSON](schema-sensitive-field-exposed) | `lint-all`; `lint` |  |
 | [Lint rule nullable-read-as-value](nullable-read-as-value) | procedure: `docs\wiki\nullable-read-as-value.md` |  |
 | [Lint rule schema-precision-loss and lint --repo](schema-precision-loss) | `lint-all`; `lint` |  |
 | [Lint rule: form no menu or click reaches (form-no-ui-path)](form-no-ui-path) | `lint-all`; `lint-all` |  |
@@ -305,7 +306,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint` |  |
-| [Lint rules](rules) | 897 rules, 168 fixable; `rules` |  |
+| [Lint rules](rules) | 898 rules, 168 fixable; `rules` |  |
 | [lint-all in several processes (--jobs)](lint-all-jobs) | `lint-all` |  |
 | [lint-all says where its time went (--timings)](lint-all-speed) | `lint-all` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
@@ -687,6 +688,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Field repository: fields of a form in the IDE](field-repository-forms) | drag-lint > Field Repository > Read Field Info from Dataset; drag-lint > Field Repository > Read Field Info from All Datasets on Form; drag-lint > Field Repository > Write Field Info into Dataset...; drag-lint > Field Repository > Copy Grid Columns to Grid...; drag-lint > Field Repository > Read from Grid or Layout; drag-lint > Field Repository > Read from All Grids on This Form; drag-lint > Field Repository > Write to Grid or Layout...; drag-lint > Field Repository > Generate Calculated-Field Handlers...; drag-lint > Field Repository > Generate Grid Column Events...; drag-lint > Field Repository > Lookup Sources of This Form... |  |
 | [Field repository: generated calc fields](field-repository-calc-gen) | `repo gen-calc`; `lint`; `repo check` |  |
 | [Field repository: generated handlers](field-repository-handlers) | `repo gen-handlers`; `repo gen-maxlen`; `repo renumber-regions` |  |
+| [Field repository: long labels and sensitive fields](repo-field-marks) | `repo long-label`; `repo sensitive` |  |
 | [Field repository: ORM preservation proof and run rollback](repo-verify-preserve) | `repo verify-preserve`; `repo restore` |  |
 | [Field repository: read hand-edited ORM units back](repo-read-orm) | `repo read-orm` |  |
 | [Field repository: set up a dataset and its grid like another one](repo-setup-like) | `repo setup-like`; drag-lint > Field Repository > Set Up Dataset and Grid Like Another One... |  |

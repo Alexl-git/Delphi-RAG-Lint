@@ -79,6 +79,7 @@ const
   // 1.70 INT-170: --max-dependants and --stdin are parsed by verify-edit itself (DRagLint.CLI.VerifyEdit), not into TArgs.
   KNOWN_NO_FIELD: TArray<string> = ['--build-in-project', '--sites', '--sites-file', '--budget-s', '--in-flight', '--facts', '--max-dependants', '--case-sensitive', '--clientProcessId', '--manifest', '--output-encoding',
     '--stdio', '--ctor-wide', '--prepare-queries', '--dfm', '--project-dfms', '--table', '--step-size', '--progress-form',
+    '--field-marks', '--header-hints', { 2.15 SCHEMA315: repo describe and repo write-grid read them from the command line }
     '--code-dir', '--server-dir', '--client-dir', '--save-form', '--timestamp-bind', '--domain-bind', '--stream-form', '--base-units', '--begin-end', '--field-events', '--datamodule', '--backup-name', '--event', '--from-column',
     '--to-column', '--fields', '--per-field', '--property', '--only-status', '--include-agree', '--absent-votes', '--skip', '--other-connection', '--links', '--overwrite-edited', '--stats', '--unit-file', '--dataset',
     '--workers', '--hook', '--safe-path', '--backup-dir', '--verify', '--keep', '--ddl', '--select', '--local', '--sample',

@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 896. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 897. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -478,6 +478,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`schema-join-not-on-key`](schema-join-not-on-key.md) - SQL joins two tables on other columns than their foreign key, or on a part of it (field repository)
 * [`schema-required-set-null`](schema-required-set-null.md) - Clear, Null or a NULL in SQL that reaches a NOT NULL column which the database does not fill (field repository)
 * [`schema-search-without-index`](schema-search-without-index.md) - SQL searches a table by a column that no index of it starts with (field repository)
+* [`schema-sensitive-field-exposed`](schema-sensitive-field-exposed.md) - The value of a field marked as sensitive goes into a log, a text file, a list or JSON (field repository)
 * [`schema-value-not-in-check`](schema-value-not-in-check.md) - A literal or a combo box item that the CHECK or the value list of its column does not allow (field repository)
 
 ## firedac

@@ -705,6 +705,7 @@
   "schema-required-not-set": {"type": "maintainability"},
   "schema-required-set-null": {"type": "reliability"},
   "schema-search-without-index": {"type": "maintainability"},
+  "schema-sensitive-field-exposed": {"type": "security", "owasp": ["A09:2021"]},
   "schema-type-mismatch": {"type": "maintainability"},
   "schema-unknown-column": {"type": "maintainability"},
   "schema-value-not-in-check": {"type": "reliability"},

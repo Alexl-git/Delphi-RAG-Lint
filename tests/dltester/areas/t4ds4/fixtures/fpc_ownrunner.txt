@@ -54,6 +54,7 @@ repo-handler-drift	tests\dltester\areas\v314repoquery\DLT.V314repoquery.Rules.pa
 repo-orm-unit-drift	tests\dltester\areas\v314repoquery\DLT.V314repoquery.Rules.pas
 schema-join-not-on-key	tests\dltester\areas\v314repoquery\DLT.V314repoquery.Rules.pas
 schema-search-without-index	tests\dltester\areas\v314repoquery\DLT.V314repoquery.Rules.pas
+schema-sensitive-field-exposed	tests\dltester\areas\v315marks\DLT.V315marks.Rule.pas
 unit-missing-from-uses	tests\dltester\areas\t4ds5\DLT.T4ds5.UnitMissingFromUses.pas
 read-never-assigned	tests\dltester\areas\t210psf14\DLT.T210psf14.ReadNeverAssigned.pas
 opaque-to-analysis	tests\dltester\areas\t170d\DLT.T170d.OpaqueToAnalysis.pas

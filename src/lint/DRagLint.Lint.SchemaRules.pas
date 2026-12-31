@@ -1256,8 +1256,9 @@ begin
   VInfo := SchemaInfo(pRepo);
   Result := Format('schema facts %s (%s) from %s', [VInfo.ReadAtUtc, VInfo.Source, ExtractFileName(pRepoFile)]);
   VVersion := RepoSchemaVersion(pRepo);
-  { 2.2 S2: an old repository still serves its facts, but says so once, with the fix }
-  if VVersion < REPO_SCHEMA_VERSION then
+  { 2.2 S2: an old repository still serves its facts, but says so once, with the fix. Not for schema 14: these rules miss nothing
+    in it, and the step to 15 shuts older engines out }
+  if VVersion < REPO_SCHEMA_VERSION_DATASET_EVENTS then
     Result := Result + sLineBreak + 'drag-lint: ' + Format(NOTE_OLD_SCHEMA, [ExtractFileName(pRepoFile), VVersion, REPO_SCHEMA_VERSION, pRepoFile]);
 end;
 

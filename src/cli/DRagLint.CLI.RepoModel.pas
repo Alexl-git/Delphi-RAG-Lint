@@ -92,12 +92,39 @@ begin
   Result := MatchText(pSub, [SUB_MIGRATE, SUB_CHECK]);
 end;
 
+function RunUndo(const pPath: string; pApply: Boolean): Integer;
+var
+  VRes: TFrMigrateResult;
+begin
+  VRes := UndoMigration(pPath, pApply);
+  Result := EXIT_OK;
+  if VRes.NothingToUndo > 0 then
+  begin
+    Writeln('nothing to undo: the repository is schema ', VRes.NothingToUndo);
+    Exit;
+  end;
+  Writeln(VRes.Plan);
+  if VRes.LongLabels + VRes.SensitiveFields > 0 then
+    Writeln(Format('schema 14 has no place for %d long labels and %d sensitive marks: they stay in the backup file only', [VRes.LongLabels,
+      VRes.SensitiveFields]));
+  if VRes.Applied then
+  begin
+    Writeln('before-undo backup: ', VRes.BackupFile);
+    Writeln(Format('rows kept: %d in %d tables', [VRes.KeptRows, VRes.KeptTables]));
+    Writeln('back at schema 14: ', pPath);
+  end
+  else
+    Writeln('dry run: nothing written (use --undo --apply)');
+end;
+
 function RunMigrate(const pPath: string): Integer;
 var
   VRes: TFrMigrateResult;
   VApply: Boolean;
 begin
   VApply := CommandLineFlag('--apply');
+  if CommandLineFlag('--undo') then
+    Exit(RunUndo(pPath, VApply));
   VRes := MigrateRepository(pPath, VApply);
   if VRes.AlreadyCurrent then
   begin
@@ -108,7 +135,9 @@ begin
   if VRes.Applied then
   begin
     Writeln('before-migrate backup: ', VRes.BackupFile);
+    Writeln(Format('rows kept: %d in %d tables', [VRes.KeptRows, VRes.KeptTables]));
     Writeln('migrated: ', pPath);
+    Writeln('a drag-lint before 2.15 refuses this file; repo migrate --undo --apply takes it back to schema 14');
   end
   else
     Writeln('dry run: nothing written (use --apply)');

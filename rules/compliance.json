@@ -705,6 +705,7 @@
   "schema-required-not-set": {},
   "schema-required-set-null": {},
   "schema-search-without-index": {},
+  "schema-sensitive-field-exposed": {"cwe": ["CWE-532", "CWE-359"]},
   "schema-type-mismatch": {},
   "schema-unknown-column": {},
   "schema-value-not-in-check": {},

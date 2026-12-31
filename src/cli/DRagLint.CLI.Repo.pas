@@ -108,6 +108,7 @@ uses
   DRagLint.CLI.RepoPreserve, { v166 ORMT2-B: verify-preserve, restore --run } // dl:unit DRagLint.CLI.RepoPreserve accepted -- the sub-verb list is the dispatch table of the repo verb RepoPreserve implements
   DRagLint.CLI.RepoSetupLike, { 2.14 LIKETHAT314: setup-like }
   DRagLint.CLI.RepoEventSync, { 2.9 FEV29-C: sync-events } // dl:unit DRagLint.CLI.RepoEventSync accepted -- the sub-verb list is the dispatch table of the repo verb RepoEventSync implements
+  DRagLint.CLI.RepoFieldMarks, { 2.15 SCHEMA315: long-label, sensitive } // dl:unit DRagLint.CLI.RepoFieldMarks accepted -- the sub-verb list is the dispatch table of the repo verb
   DRagLint.CLI.RepoEventSide, { 2.9 FEV29-A: event-side } // dl:unit DRagLint.CLI.RepoEventSide accepted -- the sub-verb list is the dispatch table of the repo verb RepoEventSide implements
   DRagLint.FieldRepo.EventSide,
   DRagLint.FieldRepo.FieldEvents,
@@ -138,7 +139,7 @@ const
     + REPO_FIBCONSUMER_SUBS { v163 RG-FIB }
     + REPO_LOOKUP_SUBS + REPO_LOOKUPLAYER_SUBS + REPO_DESCRIBE_SUBS { v162 scaffolds }
     + REPO_ENUMCAND_SUBS + REPO_ENUMGEN_SUBS + REPO_REGEN_SUBS { v164 ENUMCAND, ENUMGEN, RG-A }
-    + REPO_FIELDUSAGE_SUBS + REPO_PRESERVE_SUBS + REPO_ORIGINS_SUBS + REPO_EVENTSIDE_SUBS + REPO_ORMREAD_SUBS + REPO_EVENTSYNC_SUBS + REPO_SETUPLIKE_SUBS; { v156 FUSAGE: field-usage; v166 ORMT2-B: verify-preserve } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
+    + REPO_FIELDUSAGE_SUBS + REPO_PRESERVE_SUBS + REPO_ORIGINS_SUBS + REPO_EVENTSIDE_SUBS + REPO_ORMREAD_SUBS + REPO_EVENTSYNC_SUBS + REPO_SETUPLIKE_SUBS + REPO_FIELDMARK_SUBS; { v156 FUSAGE: field-usage; v166 ORMT2-B: verify-preserve } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
 
 function CommandLineFlag(const pFlag: string): Boolean;
 var
@@ -387,8 +388,13 @@ begin
     FileVersion:= BackupFileVersion(ExpandFileName(pInFile)); { a missing repository gets the backup's own schema version }
     { FR-BUGS B3: a schema-7 backup is restored INTO the current schema (the rows are migrated by the restore); older
       backups keep their own schema as before (the FR3 reader fixtures of schema 4 and 6 depend on it). 1.67 TT-1: a
-      schema-8 text backup too (schema 9 only adds an empty table); a schema-8 FILE is made from a `--format sql` backup }
-    CreateRepository(Work, if (FileVersion = 0) or (FileVersion >= REPO_SCHEMA_VERSION_SLICE2) then REPO_SCHEMA_VERSION else FileVersion);
+      schema-8 text backup too (schema 9 only adds an empty table); a schema-8 FILE is made from a `--format sql` backup.
+      2.15: into schema 14, not 15: the step to 15 shuts older engines out, so only repo migrate --apply makes it }
+    if FileVersion = 0 then
+      FileVersion:= REPO_SCHEMA_VERSION
+    else if (FileVersion >= REPO_SCHEMA_VERSION_SLICE2) and (FileVersion < REPO_SCHEMA_VERSION_DATASET_EVENTS) then
+      FileVersion:= REPO_SCHEMA_VERSION_DATASET_EVENTS;
+    CreateRepository(Work, FileVersion);
   end;
   try
     Conn:= OpenRepository(Work, False);
@@ -835,6 +841,7 @@ begin
   if IsRepoDfmSub(pSub) then Exit(RunRepoDfmVerb(Path, pJson)); // 1.54 TT-DFMREAD: read-dfm
   if IsRepoReconcileSub(pSub) then Exit(RunRepoReconcileVerb(Path, pJson)); // 1.69 TT-RECON-ENG: reconcile
   if IsRepoEventSideSub(pSub) then Exit(RunRepoEventSideVerb(Path, pJson)); // 2.9 FEV29-A: event-side
+  if IsRepoFieldMarkSub(pSub) then Exit(RunRepoFieldMarkVerb(pSub, Path, pJson)); // 2.15 SCHEMA315: long-label, sensitive
   if IsRepoOrmReadSub(pSub) then Exit(RunRepoOrmReadVerb(Path, pJson)); // 2.9 FEV29-D: read-orm
   if IsRepoEventSyncSub(pSub) then Exit(RunRepoEventSyncVerb(Path, pJson)); // 2.9 FEV29-C: sync-events
   if IsRepoOriginsSub(pSub) then Exit(RunRepoOriginsVerb(Path)); // 2.2 LSPSORIG: read-origins
@@ -882,7 +889,7 @@ end;
 function IsLaneSub(const pSub: string): Boolean;
 begin
   Result:= IsRepoDfmSub(pSub) or IsRepoReconcileSub(pSub) or IsRepoDfmWriteSub(pSub) or IsRepoHandlersSub(pSub)
-    or IsRepoWikiSub(pSub) or IsRepoOriginsSub(pSub) or IsRepoEventSideSub(pSub) or IsRepoOrmReadSub(pSub) or IsRepoEventSyncSub(pSub); { 2.2 LSPSORIG; 2.9 FEV29-A, FEV29-D, FEV29-C }
+    or IsRepoWikiSub(pSub) or IsRepoOriginsSub(pSub) or IsRepoEventSideSub(pSub) or IsRepoOrmReadSub(pSub) or IsRepoEventSyncSub(pSub) or IsRepoFieldMarkSub(pSub); { 2.2 LSPSORIG; 2.9 FEV29-A, FEV29-D, FEV29-C; 2.15 SCHEMA315 }
   Result:= Result or IsGridLaneSub(pSub) or IsV162LaneSub(pSub) or IsRepoFibConsumerSub(pSub); { v163 RG-FIB }
   Result:= Result or IsRepoRegenPlanSub(pSub) or IsRepoDdlSub(pSub) or IsRepoRegenVerifySub(pSub) or IsRepoRegenBuildSub(pSub); { v164 RG-A, v165 RG-B }
   Result:= Result or IsRepoImportFieldsSub(pSub) or IsRepoCheckAllSub(pSub) or IsRepoCompareDbSub(pSub); { 2.4 FIELDIMP24; 2.14 REPOCHECK314 }

@@ -211,6 +211,13 @@ begin
     (Length(RepoTablesFor(13)) = Length(RepoTablesFor(12)) + 1) and (RepoTablesFor(13)[High(RepoTablesFor(13))].Name = 'DL_EVENT_SIDES'));
   Check('12g7 schema 14 adds exactly DL_DATASET_EVENTS, last; schema 13 has no such table (2.9, FEV29-C)',
     (Length(RepoTablesFor(14)) = Length(RepoTablesFor(13)) + 1) and (RepoTablesFor(14)[High(RepoTablesFor(14))].Name = 'DL_DATASET_EVENTS'));
+  var vNoMarksIn14: Boolean := not (RepoTablesFor(14)[1].FindColumn('LONG_LABEL', vCol) or RepoTablesFor(14)[1].FindColumn('SENSITIVE', vCol));
+  var vLabelIn15: Boolean := RepoTablesFor(15)[1].FindColumn('LONG_LABEL', vCol) and (vCol.MaxLen = 220);
+  var vMarkIn15: Boolean := RepoTablesFor(15)[1].FindColumn('SENSITIVE', vCol) and (vCol.MaxLen = 20);
+  var vOnlyTwoMore: Boolean := (Length(RepoTablesFor(15)) = Length(RepoTablesFor(14)))
+    and (Length(RepoTablesFor(15)[1].Columns) = Length(RepoTablesFor(14)[1].Columns) + 2);
+  Check('12g8 schema 15 adds no table, and LONG_LABEL (220 characters) and SENSITIVE (20) to DL_FIELDS_INFO; schema 14 has neither (2.15, SCHEMA315)',
+    vNoMarksIn14 and vLabelIn15 and vMarkIn15 and vOnlyTwoMore);
   Check('12h FindRepoTable finds a schema-2 table', FindRepoTable('dl_exceptions', vTab));
 
   vFile := NewPath('v2new');
@@ -237,7 +244,7 @@ begin
   finally
     vV1.Free;
   end;
-  Check('14e CreateRepository version 15 raises ERepoError (2.9: schema 14 = FEV29-C is the last defined)',
+  Check('14e CreateRepository version 16 raises ERepoError (2.15: schema 15 = SCHEMA315 is the last defined)',
     RaisedClass(procedure begin CreateRepository(NewPath('v13'), REPO_SCHEMA_VERSION + 1); end) = 'ERepoError');
 
   vRaw := RawConn(vFile, 'ReadWrite');

@@ -19,6 +19,7 @@ const
   ITEM_OPEN_LINE = '^\s*<?\s*item\s*$';
   PROP_CAPTION = 'Caption';
   PROP_TITLE_CAPTION = 'Title.Caption';
+  PROP_HEADER_HINT = 'HeaderHint';
   PROP_WIDTH = 'Width';
   PROP_COLUMNS = 'Columns';
   PROP_FIELD = 'FieldName';
@@ -263,7 +264,7 @@ end;
 { Where SetProp puts a property a column block does not state yet. }
 function CxPropOrder: TArray<string>;
 begin
-  Result := [PROP_CAPTION, PROP_FIELD_NAME, PROP_EDITOR_CLASS, PROP_WIDTH, PROP_BAND_INDEX, PROP_COL_INDEX, PROP_ROW_INDEX];
+  Result := [PROP_CAPTION, PROP_FIELD_NAME, PROP_EDITOR_CLASS, PROP_HEADER_HINT, PROP_WIDTH, PROP_BAND_INDEX, PROP_COL_INDEX, PROP_ROW_INDEX];
 end;
 
 { The lines of a text, CR removed; none for ''. }

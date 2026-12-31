@@ -9,9 +9,9 @@ autotest__run_v155_XTABLE	B5 the planted copy differs from the fixture (positive
 autotest__run_v155_XTABLE	B6 the planted copy: exit 1, input-path-broken and input-alias-undeclared named	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
 autotest__run_v155_XTABLE	B7 repo check --json lists both codes	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
 autotest__run_v155_XTABLE	B8 a #DLREPO 3 backup into a missing file creates schema 3	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
-autotest__run_v155_XTABLE	B9 v3 -> v14 dry run: the schema-5, -6 and -7 columns, four CREATEs, nothing else, no byte changed	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
-autotest__run_v155_XTABLE	B10 v3 -> v14 apply: schema 14, the backup is the schema-3 text, check clean	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
-autotest__run_v155_XTABLE	B11 a second migrate says already at schema 14	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B9 v3 -> v15 dry run: the schema-5, -6 and -7 columns, four CREATEs, nothing else, no byte changed	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B10 v3 -> v15 apply: schema 15, the backup is the schema-3 text, check clean	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
+autotest__run_v155_XTABLE	B11 a second migrate says already at schema 15	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
 autotest__run_v155_XTABLE	C0 RelationGraphTests build	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
 autotest__run_v155_XTABLE	C1 RelationGraphTests SUMMARY fail=0	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
 autotest__run_v155_XTABLE	D1 two paths IPCHART -> MSCLIST: listed with aliases MSCLIST / MSCLIST_2, ambiguous, exit 0	TDLT4e3V155XtableTest.T4e3V155XtableCheck	exe	check-for-check
