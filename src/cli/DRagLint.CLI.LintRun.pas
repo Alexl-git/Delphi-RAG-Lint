@@ -4253,8 +4253,8 @@ begin
     { 2.16: --apply ends with 1 when a change it was asked for is not written: a refused or dropped rename, a repair of a stale index,
       one the unit does not compile with. It ended with 0, which a script reads as "repaired". }
     var RefusedFix: string:= if FixCount = 0 then LastFixRefusal else '';
-    var LeftUndone: Boolean:= AArgs.Apply and ((Rename.Refusal <> '') or (RefusedFix <> '') or (NamingRefusals <> nil) or (DeclinedOwners <> nil)
-      or (NFStaleTotal + NFSkippedTotal + LooseHeld + DroppedRenames(Rename.Plans) > 0));
+    var Refusals: string:= Rename.Refusal + RefusedFix + string.Join('', NamingRefusals + DeclinedOwners);
+    var LeftUndone: Boolean:= AArgs.Apply and ((Refusals <> '') or (NFStaleTotal + NFSkippedTotal + LooseHeld + DroppedRenames(Rename.Plans) > 0));
     if AArgs.AsJson or SameText(AArgs.Format, 'json') then
     begin
       { Structured per-finding output so an AI orchestrator can drive fixes

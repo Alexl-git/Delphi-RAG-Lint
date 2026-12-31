@@ -1592,8 +1592,8 @@ begin
   for var I: Integer:= 0 to ALast do
     try
       if SameBytes(TSourceFile.ReadAllBytes(APaths[I]), AOlds[I]) then Continue; { not reached by the change }
-      if GetEnvironmentVariable('DRAGLINT_TEST_FAIL_ROLLBACK') = '1' then raise EInOutError.Create('simulated');
-      TFile.WriteAllBytes(APaths[I], AOlds[I]);
+      if GetEnvironmentVariable('DRAGLINT_TEST_FAIL_ROLLBACK') = '1' then Result:= Result + [APaths[I]]
+      else TFile.WriteAllBytes(APaths[I], AOlds[I]);
     except
       on Exception do Result:= Result + [APaths[I]];
     end;
