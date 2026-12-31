@@ -356,7 +356,8 @@ var
   Pid: DWORD;
 begin
   Result:= True;
-  if OfWindows(pWnd) or not TDLGuiStop.Shown(pWnd) then Exit;
+  { TDLGuiStop.Shown asks for the desktop of this thread, and the window is on another one; it is a top window, so its own style says it }
+  if OfWindows(pWnd) or ((GetWindowLongPtr(pWnd, GWL_STYLE) and WS_VISIBLE) = 0) then Exit;
   GetWindowThreadProcessId(pWnd, Pid);
   if Pid = GetCurrentProcessId then
   begin
