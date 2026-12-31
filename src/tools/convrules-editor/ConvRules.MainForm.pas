@@ -3087,6 +3087,9 @@ end;
 
 destructor TConvRulesForm.Destroy;
 begin
+  // First, while the fields below still live: a run that is still going is waited for, and the wait runs procedures
+  // that this form has queued.
+  FreeAndNil(FConvertTab);
   // Application outlives this form: a hint after the free must not call AppHint.
   if TMethod(Application.OnHint).Data = Self then
     Application.OnHint:= nil;

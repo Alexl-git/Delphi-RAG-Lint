@@ -107,6 +107,7 @@
         <DCCReference Include="Config.EngineRunner.pas"/>
         <DCCReference Include="..\common\DRagLint.UI.CmdHelp.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.DirWalk.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.ThreadEnd.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.JsonFile.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.Glob.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.LegacyOptions.pas"/>

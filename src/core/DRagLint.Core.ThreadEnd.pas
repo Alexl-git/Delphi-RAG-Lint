@@ -33,10 +33,21 @@ procedure EndWhenThreadLeft;
 /// <remarks>The call-off is repeated: one that comes between two reads has no effect. Not for a thread that writes to a database or a file.</remarks>
 function CallOffAndWait(AThread: THandle; AQuietMs, ALimitMs: Cardinal): Boolean;
 
+/// <summary>Waits for a thread, but not longer than the limit, and meanwhile does for it what it needs the main thread for.</summary>
+/// <param name="AThread">Handle of the thread. It was told to end already, and its object does not free itself.</param>
+/// <param name="ALimitMs">The longest wait.</param>
+/// <returns>True when the thread has ended. False: keep alive what it uses and call ThreadLeftBehind.</returns>
+/// <remarks>On the main thread it runs what threads have handed over with TThread.Synchronize or TThread.Queue and lets messages sent to its
+/// windows through, as TThread.WaitFor does: otherwise a thread that wants to draw would wait for the main thread and the main thread for it.
+/// So a queued procedure may run during this wait: one that belongs to an object that is being freed has to see that itself. On another thread it
+/// only waits.</remarks>
+function WaitForThread(AThread: THandle; ALimitMs: Cardinal): Boolean;
+
 implementation
 
 uses
   Winapi.Windows,
+  System.Classes,
   System.SysUtils;
 
 const
@@ -96,6 +107,33 @@ begin
     CancelSynchronousIo(AThread);
     Result:= WaitForSingleObject(AThread, STEP_MS) = WAIT_OBJECT_0;
   end;
+end;
+
+function WaitForThread(AThread: THandle; ALimitMs: Cardinal): Boolean;
+const
+  THREAD_ENDED = WAIT_OBJECT_0;
+  WORK_CAME    = WAIT_OBJECT_0 + 1;
+  MESSAGE_CAME = WAIT_OBJECT_0 + 2;
+var
+  Handles: array[0..1] of THandle;
+  Msg    : TMsg;
+begin
+  if GetCurrentThreadId <> MainThreadID then Exit(WaitForSingleObject(AThread, ALimitMs) = WAIT_OBJECT_0);
+  Handles[0]:= AThread;
+  Handles[1]:= SyncEvent;
+  var Start: UInt64:= GetTickCount64;
+  var Past : UInt64:= 0;
+  repeat
+    var Woken: DWORD:= MsgWaitForMultipleObjects(Length(Handles), Handles, False, ALimitMs - Cardinal(Past), QS_SENDMESSAGE);
+    case Woken of
+      THREAD_ENDED: Exit(True);
+      WORK_CAME   : CheckSynchronize;
+      MESSAGE_CAME: PeekMessage(Msg, 0, 0, 0, PM_NOREMOVE); { delivers the sent message; takes none out of the queue }
+      else Break; { the limit, or a handle that is none }
+    end;
+    Past:= GetTickCount64 - Start;
+  until Past >= ALimitMs;
+  Result:= WaitForSingleObject(AThread, 0) = WAIT_OBJECT_0;
 end;
 
 end.

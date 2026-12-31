@@ -27,6 +27,7 @@ type
     FParentProcess: THandle;
     FWeb: TEdgeBrowser;
     FUserData: TUserDataSlot;
+    FLeftovers: TThread; { removes the folders of killed viewers; nil until the page starts }
     FWatch: TTimer;
     FWinEventHook: THandle;
     FHostExitCode: Integer;
@@ -49,7 +50,9 @@ type
     /// starts the parent watch and starts creating the WebView, which then opens pArgs.BundleFile.</summary>
     /// <param name="pArgs">A command line ParseViewHostArgs accepted.</param>
     constructor CreateHost(const pArgs: TViewHostArgs);
-    /// <summary>Stops the watch, unhooks and closes the parent process handle.</summary>
+    /// <summary>Stops the watch, unhooks and closes the parent process handle; ends the thread that removes old folders.</summary>
+    /// <remarks>Waits LEFTOVER_END_MS at most for that thread. When it is in the middle of a large folder the program ends without the end of the
+    /// RTL (DRagLint.Core.ThreadEnd); a later start removes the rest.</remarks>
     destructor Destroy; override;
     /// <summary>Called by the out-of-context WinEvent hook when the parent window moved or was resized.</summary>
     /// <param name="pHwnd">The window that changed.</param>
@@ -62,11 +65,13 @@ type
 implementation
 
 uses
-  Winapi.ActiveX, Winapi.EdgeUtils, System.SysUtils, System.JSON, Vcl.Controls, DRagLint.ViewHost.Bridge, DRagLint.ViewHost.Trace, DRagLint.UI.Theme;
+  Winapi.ActiveX, Winapi.EdgeUtils, System.SysUtils, System.JSON, System.SyncObjs, Vcl.Controls, DRagLint.ViewHost.Bridge, DRagLint.ViewHost.Trace, DRagLint.UI.Theme,
+  DRagLint.Core.ThreadEnd;
 
 const
   LEFTOVER_PASSES = 3;
   LEFTOVER_PAUSE_MS = 5000;
+  LEFTOVER_END_MS = 300;  { with the 1200 ms for the browser no more than the 1500 ms after which the parent ends the viewer by force }
   WATCH_INTERVAL_MS = 1000;
   TOP_LEVEL_LEFT = 60;
   TOP_LEVEL_TOP = 60;
@@ -87,23 +92,46 @@ begin
   TThread.ForceQueue(nil, pProc);
 end;
 
-{ The folders of killed viewers; a file task, so it does not hold up the page. More than one pass: helper processes of a browser that
-  was just killed hold files for some seconds. }
-procedure StartRemovingLeftovers;
+type
+  { Removes the folders of killed viewers; a file task, so it does not hold up the page. More than one pass: helper processes of a browser that
+    was just killed hold files for some seconds. }
+  TLeftoverThread = class(TThread)
+  strict private
+    FStop: TEvent;
+  protected
+    procedure Execute; override;
+    procedure TerminatedSet; override;
+  public
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
+constructor TLeftoverThread.Create;
 begin
-  TThread.CreateAnonymousThread(
-    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-25 CONSOLE27: TUserDataSlot handles the file errors itself
-    var
-      Pass: Integer;
-    begin
-      for Pass := 1 to LEFTOVER_PASSES do  // dl:ok unused-loop-variable@feb7 -- REVIEWED 2026-12-25 CONSOLE27: repeats the pass, the number is not needed
-      begin
-        TUserDataSlot.RemoveLeftovers(UserDataBase);
-        TThread.Sleep(LEFTOVER_PAUSE_MS);
-      end;
-    end).Start;
+  FStop := TEvent.Create(nil, True, False, '');
+  inherited Create(False);
 end;
 
+destructor TLeftoverThread.Destroy;
+begin
+  inherited Destroy; { waits for Execute }
+  FStop.Free;
+end;
+
+procedure TLeftoverThread.TerminatedSet;
+begin
+  FStop.SetEvent;
+end;
+
+{ TUserDataSlot handles the file errors itself }
+procedure TLeftoverThread.Execute;
+begin
+  var Pass: Integer := 0;
+  repeat
+    TUserDataSlot.RemoveLeftovers(UserDataBase);
+    Inc(Pass);
+  until (Pass = LEFTOVER_PASSES) or (FStop.WaitFor(LEFTOVER_PAUSE_MS) <> wrTimeout);
+end;
 { '' never comes here: RunViewHost has asked for the version before it made this window }
 function WebView2Version: string;
 var
@@ -178,12 +206,20 @@ end;
 destructor TViewHostForm.Destroy;
 begin
   GHost := nil;
+  if FLeftovers <> nil then
+    FLeftovers.Terminate; { waited for at the end: it has the time of the browser too }
   if FWinEventHook <> 0 then
     UnhookWinEvent(FWinEventHook);
   if FParentProcess <> 0 then
     CloseHandle(FParentProcess);
   inherited Destroy;
   FUserData.Free; { after the WebView, which the inherited part closes }
+  if FLeftovers = nil then
+    Exit;
+  if WaitForThread(FLeftovers.Handle, LEFTOVER_END_MS) then
+    FLeftovers.Free
+  else
+    ThreadLeftBehind; { its object stays: the thread uses it }
 end;
 
 procedure TViewHostForm.Quit(pCode: Integer);
@@ -252,7 +288,8 @@ begin
   var Url := BundleFileUrl(FArgs.BundleFile);
   if not FileExists(GetEnvironmentVariable(ENV_VIEW_NO_PAGE)) then
     Later(procedure begin Trace('navigate ' + BoolToStr(FWeb.Navigate(Url), True)); end);
-  StartRemovingLeftovers;
+  if FLeftovers = nil then
+    FLeftovers := TLeftoverThread.Create;
 end;
 
 { spec 3.2 safety net: a draglint: navigation (an old bundle, or a page with no bridge) is cancelled and
