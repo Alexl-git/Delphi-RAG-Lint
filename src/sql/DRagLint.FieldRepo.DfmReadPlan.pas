@@ -937,7 +937,7 @@ type
     FAncestry: IDfmrAncestry; // 1.56 ANCDFM: datasets of an inherited form or module, completed from the ancestor DFM
     FModules: IDfmrModuleFinder; // 1.56 GCR-2: a module that is not in the folder of the form
     FConnCharsets: IConnCharsetFinder; // 2.14: the character set of a dataset's connection
-    FTextClasses: TStringList; // orm dataset (connection X)=field A -> B, text fields FireDAC refuses (2.14)
+    FTextClasses: TStringList; // form dataset (connection X)=field A -> B, text fields FireDAC refuses (2.14)
     FFiles: TArray<string>;      // the files of the read (TDfmrPlanHost.Files)
     FCross: TDfmrCrossTotals;
     FUnchecked: TDictionary<string, string>;      // KeyOf(table, field) of a placed field whose input needs an offer -> why
