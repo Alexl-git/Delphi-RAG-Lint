@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.15.0 -- unreleased
+## v2.15.0 -- 2026-12-31
 
 ### Forms
 - `dfm-input-no-label` (off) no longer reports a field with a label whose size is not in the form file, as DevExpress labels and labels made by code have it. 2.14.0 reported many of them wrongly. The label now has the size of its text.
