@@ -343,6 +343,7 @@ uses
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.SchemaFacts,
   DRagLint.FieldRepo.DfmRead,
+  DRagLint.FieldRepo.DfmReadInherit,
   DRagLint.FieldRepo.DfmReadSql,
   DRagLint.FieldRepo.DfmReadSelection,
   DRagLint.FieldRepo.DatasetHome,
@@ -1591,14 +1592,20 @@ end;
 function TDfmWritePlanner.ModuleTargets: TArray<TLookupTarget>;
 var
   VFile, VUnit: string;
+  VUsed: TArray<string>;
 begin
   if (FUnit <> nil) and not FModulesRead then
+  begin
+    { the tokens of FUnit are bytes: a unit name with letters outside ASCII is found in the uses clauses only }
+    VUsed := UsedUnitsOf(TSourceFile.DecodeText(FPlan.Files[FFileIndex].PasBytes, FPlan.Files[FFileIndex].PasName));
     for VFile in TDirectory.GetFiles(ExtractFilePath(FForm.FileName), '*' + DFM_EXT) do
     begin
       VUnit := TPath.GetFileNameWithoutExtension(VFile);
-      if (not SameText(VFile, FForm.FileName)) and (FUnit.Mentions(VUnit.Substring(VUnit.LastIndexOf('.') + 1)) > 0) then
+      if (not SameText(VFile, FForm.FileName)) and
+        ((FUnit.Mentions(VUnit.Substring(VUnit.LastIndexOf('.') + 1)) > 0) or MatchText(VUnit, VUsed)) then
         AddModule(VFile);
     end;
+  end;
   FModulesRead := True;
   Result := FModuleTargets;
 end;
