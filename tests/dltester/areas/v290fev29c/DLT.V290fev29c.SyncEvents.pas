@@ -1226,10 +1226,14 @@ var
 begin
   Change('ClientForm.pas', VALIDATE_CODE, VALIDATE_CODE + #13#10'  edtQty.Text := UpperCase('''');');
   ReadForm;
-  MakeProject('Client', ['ClientForm', 'SecondForm']);
+  Put('Other.pas', 'unit Other;'#13#10'interface'#13#10'type'#13#10'  TOther = class'#13#10'    function UpperCase: string;'#13#10'  end;'#13#10'implementation'#13#10 +
+    'function TOther.UpperCase: string;'#13#10'begin'#13#10'end;'#13#10'end.'#13#10);
+  MakeProject('Client', ['ClientForm', 'SecondForm', 'Other']);
   Assert.Contains(FromRepository([]), 'the names in the stored code are not checked');
   VOut := FromRepository(['--project', 'Client.dproj', '--apply']);
   Assert.Contains(VOut, 'the target does not declare edtQty');
+  Assert.DoesNotContain(VOut, 'edtQty, UpperCase', 'a method of a class that is no form');
+  Assert.DoesNotContain(VOut, 'declare UpperCase');
   Assert.AreEqual<Integer>(0, CountOf('EVMARK_VALIDATE', Text('SecondForm.pas')));
   Assert.AreEqual<Integer>(1, CountOf('EVMARK_SETTEXT', Text('SecondForm.pas')), 'UpperCase is no name of the project');
   Change('SecondForm.dfm', '  object Query1: TFDQuery'#13#10, EDIT_QTY + '  object Query1: TFDQuery'#13#10);

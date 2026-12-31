@@ -132,7 +132,9 @@ const
 
   { what the project declares under a name: members and components of a class or form, and the names of a unit }
   SQL_DECLARED = 'SELECT DISTINCT U."kind", F."path" FROM "symbols" S JOIN "files" F ON F."id" = S."file_id" JOIN "symbols" U ON U."id" = S."parent_id" ' +
-    'WHERE S."name" = :N COLLATE NOCASE AND (S."kind" IN (''component'', ''field'', ''method'') OR U."kind" = ''unit'') ORDER BY 1, 2';
+    'WHERE S."name" = :N COLLATE NOCASE AND (U."kind" = ''unit'' OR S."kind" = ''component'' OR (S."kind" IN (''field'', ''method'') ' +
+    { a member of another class says nothing: a class can have a method Exit or Format }
+    'AND U."name" COLLATE NOCASE IN (SELECT O."class_name" FROM "dfm_objects" O WHERE O."ordinal" = 0))) ORDER BY 1, 2';
   KIND_UNIT = 'unit';
   { the parameters of the field events are names of the handler itself }
   EVENT_PARAMS: array[0..3] of string = ('Sender', 'Text', 'DisplayText', 'DataSet');

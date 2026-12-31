@@ -32,7 +32,7 @@ type
     [TestCase('own', 'dsrOwn.DataSet := mtOwn  [its own]')]
     [TestCase('parameter', 'dsrOwn.DataSet := pAny  [a parameter or local variable]')]
     [TestCase('nil', 'dsrOne.DataSet := nil  [taken away]')]
-    [TestCase('call', 'dsrOne.DataSet := FModel.Find(1)  [not clear]')]
+    [TestCase('call', 'dsrOne.DataSet := FModel.Find(''one {1}'')  [not clear]')]
     procedure S1_Kinds(const pText: string);
     /// <summary>S2: the counts, the data source nobody connects; the one the form designer connects is not listed.</summary>
     [Test] procedure S2_CountsAndOpen;
@@ -62,12 +62,12 @@ const
     'implementation'#10'{$R *.dfm}'#10'uses uMain;'#10'procedure TfrmOrders.Connect(pAny: TFDMemTable);'#10'var F: TStringField; R: TORDER_ROW;'#10'begin'#10 +
     '  dsrOne.DataSet := FModel.OrdersMT; // := not this'#10'  dsrTwo .DataSet := FModel.'#10'    LinesMT;'#10'  dsrModule.DataSet := dmMain.qryMain;'#10 +
     '  dsrModule.DataSet := FView.NotesMT;'#10'  dsrOwn.DataSet := mtOwn;'#10'  F := TStringField.Create(nil);'#10'  F.DataSet := mtOwn;'#10'  R.DATASOURCE := 5;'#10'  dsrOwn.DataSet := pAny;'#10 +
-    '  if pAny = nil then dsrOne.DataSet := nil else dsrOne.DataSet := FModel.Find(1);'#10'end;'#10'end.'#10;
+    '  if pAny = nil then dsrOne.DataSet := nil else dsrOne.DataSet := FModel{ not nil }.Find(''one {1}'');'#10'end;'#10'end.'#10;
   MODEL_PAS = 'unit uOrdersModel;'#10'interface'#10'uses Data.DB, FireDAC.Comp.Client;'#10'type'#10'  TORDER_ROW = class'#10'    DATASOURCE: Integer;'#10'  end;'#10'  IOrdersView = interface'#10'    function GetNotes: TFDMemTable;'#10 +
     '    property NotesMT: TFDMemTable read GetNotes;'#10'  end;'#10'  TOrdersModel = class'#10'  private'#10 +
-    '    FOrders: TFDMemTable;'#10'    FLines: TFDMemTable;'#10'  public'#10'    function Find(pId: Integer): TFDMemTable;'#10 +
+    '    FOrders: TFDMemTable;'#10'    FLines: TFDMemTable;'#10'  public'#10'    function Find(const pId: string): TFDMemTable;'#10 +
     '    property OrdersMT: TFDMemTable read FOrders;'#10'    property LinesMT: TFDMemTable read FLines;'#10'  end;'#10'implementation'#10 +
-    'function TOrdersModel.Find(pId: Integer): TFDMemTable;'#10'begin'#10'  Result := FOrders;'#10'end;'#10'end.'#10;
+    'function TOrdersModel.Find(const pId: string): TFDMemTable;'#10'begin'#10'  Result := FOrders;'#10'end;'#10'end.'#10;
   MAIN_PAS = 'unit uMain;'#10'interface'#10'uses System.Classes, FireDAC.Comp.Client;'#10'type'#10'  TdmMain = class(TDataModule)'#10'    qryMain: TFDQuery;'#10'  end;'#10 +
     'var dmMain: TdmMain;'#10'implementation'#10'{$R *.dfm}'#10'end.'#10;
   MAIN_DFM = 'object dmMain: TdmMain'#10'  object qryMain: TFDQuery'#10'  end'#10'end'#10;

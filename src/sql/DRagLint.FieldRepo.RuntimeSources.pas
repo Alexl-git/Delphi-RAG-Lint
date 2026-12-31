@@ -77,6 +77,7 @@ uses
 
 const
   MAX_VALUE = 300; // characters of a right side that are read
+  { read by position: file id, path, line, column, end column, member, receiver, class }
   SQL_PLACES = 'SELECT F."id" AS "fid", F."path", R."start_line", R."start_col", R."end_col", R."name_text", R."receiver_text", ' +
     'COALESCE(C."name", '''') AS "cls" FROM "refs" R JOIN "files" F ON F."id" = R."file_id" LEFT JOIN "symbols" E ON E."id" = R."enclosing_symbol_id" ' +
     'LEFT JOIN "symbols" C ON C."id" = E."parent_id" AND C."kind" = ''class'' LEFT JOIN "symbols" M ON M."id" = R."symbol_id" ' +
@@ -95,6 +96,7 @@ const
     'JOIN "dfm_objects" R ON R."file_id" = O."file_id" AND R."ordinal" = 0 WHERE O."class_name" LIKE ''%DataSource'' AND O."obj_kind" <> ''inherited'' ' +
     'AND NOT EXISTS (SELECT 1 FROM "dfm_properties" P WHERE P."file_id" = O."file_id" AND P."object_ordinal" = O."ordinal" AND P."name" = ''DataSet'') ' +
     'ORDER BY F."path", O."start_line"';
+  PAT_COMMENT = '(''[^''\n]*'')|\{[^}]*\}|//[^\n]*|\(\*.*?\*\)';
   PAT_PATH = '^[A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)*$';
   PAT_ASSIGN = '^\s*:=\s*';
   NIL_WORD = 'nil';
@@ -105,6 +107,7 @@ type
   { The code of one unit, comments and texts blanked, by offset. }
   TUnitCode = record
     FileName: string;
+    Raw: string; // as it is in the file, same offsets
     Code: string;
     Starts: TArray<Integer>; // 0-based offset of each line
     procedure Load(const pFileName: string);
@@ -117,11 +120,13 @@ var
   VI: Integer;
 begin
   FileName := pFileName;
+  Raw := '';
   Code := '';
   Starts := [0];
   if not TFile.Exists(pFileName) then
     Exit;
-  Code := ScanPascal(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(pFileName))).Code;
+  Raw := TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(pFileName));
+  Code := ScanPascal(Raw).Code;
   for VI := 1 to Length(Code) do
     if Code[VI] = #10 then
       Starts := Starts + [VI];
@@ -144,7 +149,7 @@ begin
 end;
 
 { The right side of the assignment that starts at pOffset, and the offset of its last name; -1 = it is no plain path. }
-function RightSide(const pCode: string; pOffset: Integer; out pLastName: Integer): string;
+function RightSide(const pRaw, pCode: string; pOffset: Integer; out pLastName: Integer): string;
 var
   VText: string;
   VAssign: TMatch;
@@ -163,7 +168,8 @@ begin
     pLastName := pOffset + VAssign.Length + Result.LastIndexOf('.') + 1;
   while (pLastName > 0) and CharInSet(pCode.Chars[pLastName], [' ', #9, #13, #10]) do
     Inc(pLastName);
-  Result := TRegEx.Replace(Result, '\s+', ' ');
+  Result := pRaw.Substring(pOffset + VAssign.Length, Length(Result)); // with its texts, without its comments
+  Result := TRegEx.Replace(TRegEx.Replace(Result, PAT_COMMENT, '$1', [roSingleLine]), '\s+', ' ').Trim;
 end;
 
 { Fills Owner and Kind from the symbol the last name stands for. }
@@ -210,24 +216,24 @@ begin
     begin
       VSource := Default(TRuntimeSource);
       VSource.Kind := rskUnclear;
-      VSource.FileName := VPlaces.FieldByName('path').AsString;
-      VSource.Line := VPlaces.FieldByName('start_line').AsInteger;
-      VSource.ClassName := VPlaces.FieldByName('cls').AsString;
-      VSource.Component := VPlaces.FieldByName('receiver_text').AsString;
-      VSource.Member := VPlaces.FieldByName('name_text').AsString;
+      VSource.FileName := VPlaces.Fields[1].AsString;
+      VSource.Line := VPlaces.Fields[2].AsInteger;
+      VSource.ClassName := VPlaces.Fields[7].AsString;
+      VSource.Component := VPlaces.Fields[6].AsString;
+      VSource.Member := VPlaces.Fields[5].AsString;
       if not SameText(VUnit.FileName, VSource.FileName) then
         VUnit.Load(VSource.FileName);
-      VOffset := VUnit.Offset(VSource.Line, VPlaces.FieldByName('start_col').AsInteger);
+      VOffset := VUnit.Offset(VSource.Line, VPlaces.Fields[3].AsInteger);
       { the member has to stand where the index says: else the file changed since }
       if (VOffset >= 0) and SameText(VUnit.Code.Substring(VOffset, Length(VSource.Member)), VSource.Member) then
       begin
-        VSource.Value := RightSide(VUnit.Code, VOffset + Length(VSource.Member), VLast);
+        VSource.Value := RightSide(VUnit.Raw, VUnit.Code, VOffset + Length(VSource.Member), VLast);
         if SameText(VSource.Value, NIL_WORD) then
           VSource.Kind := rskCleared
         else if VLast >= 0 then
         begin
           VUnit.Position(VLast, VLine, VCol);
-          Classify(VValue, VPlaces.FieldByName('fid').AsLargeInt, VLine, VCol, VSource);
+          Classify(VValue, VPlaces.Fields[0].AsLargeInt, VLine, VCol, VSource);
         end;
       end;
       Result := Result + [VSource];
