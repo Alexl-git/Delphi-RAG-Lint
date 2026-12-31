@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV316threadsEndsTest.Config_Held
+TDLTV316threadsEndsTest.Config_Often
+TDLTV316threadsEndsTest.Editor_Held
+TDLTV316threadsEndsTest.Editor_Often
+TDLTV316threadsEndsTest.LintAll_Held
+TDLTV316threadsEndsTest.LintAll_Often
+TDLTV316threadsEndsTest.Viewer_Held
+TDLTV316threadsEndsTest.Viewer_Often
+TDLTV316threadsEndsTest.Wait_ServesTheThread
