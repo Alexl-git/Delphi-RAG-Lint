@@ -161,7 +161,8 @@ end;
 
 procedure TBinRoundTripCUSTOMERTests.FilledRoundTrip;
 var
-  A, B: TmcCUSTOMER;
+  A: TmcCUSTOMER;
+  B: TmcCUSTOMER;
   S: TMemoryStream;
   Diff: string;
 begin
@@ -185,7 +186,8 @@ end;
 
 procedure TBinRoundTripCUSTOMERTests.DefaultsOverwriteFilled;
 var
-  A, B: TmcCUSTOMER;
+  A: TmcCUSTOMER;
+  B: TmcCUSTOMER;
   S: TMemoryStream;
   Diff: string;
 begin
@@ -209,7 +211,8 @@ end;
 
 procedure TBinRoundTripCUSTOMERTests.TruncatedStreamRaises;
 var
-  A, B: TmcCUSTOMER;
+  A: TmcCUSTOMER;
+  B: TmcCUSTOMER;
   S: TMemoryStream;
 begin
   A:= TmcCUSTOMER.Create(nil);
@@ -235,7 +238,8 @@ end;
 
 procedure TBinRoundTripCUSTOMERTests.FirstDiffNamesEachColumn;
 var
-  A, B: TmcCUSTOMER;
+  A: TmcCUSTOMER;
+  B: TmcCUSTOMER;
 
   { B differs from A in column pColumn only: FirstDiff names it; B is filled again for the next column }
   procedure Expect(const pColumn: string);
@@ -271,7 +275,8 @@ end;
 
 procedure TOrmObjectCUSTOMERTests.ComponentRoundTrip;
 var
-  A, B: TmcCUSTOMER;
+  A: TmcCUSTOMER;
+  B: TmcCUSTOMER;
   S: TMemoryStream;
   Diff: string;
 begin
@@ -294,7 +299,8 @@ end;
 
 procedure TOrmObjectCUSTOMERTests.AssignCopiesEveryColumn;
 var
-  A, B: TmcCUSTOMER;
+  A: TmcCUSTOMER;
+  B: TmcCUSTOMER;
   Diff: string;
 begin
   A:= TmcCUSTOMER.Create(nil);
@@ -312,7 +318,9 @@ end;
 
 procedure TOrmObjectCUSTOMERTests.AssignSharesNoObject;
 var
-  A, B, C: TmcCUSTOMER;
+  A: TmcCUSTOMER;
+  B: TmcCUSTOMER;
+  C: TmcCUSTOMER;
   Diff: string;
 begin
   A:= TmcCUSTOMER.Create(nil);
@@ -335,7 +343,9 @@ end;
 procedure TOrmObjectCUSTOMERTests.AssignInterfaceIsDeepCopy;
 var
   Holder: TComponent;
-  A, B, C: TmcCUSTOMER;
+  A: TmcCUSTOMER;
+  B: TmcCUSTOMER;
+  C: TmcCUSTOMER;
   Source: ImcCUSTOMER;
   Diff: string;
 begin
@@ -361,7 +371,8 @@ end;
 
 procedure TOrmObjectCUSTOMERTests.InitializeResetsEveryColumn;
 var
-  A, B: TmcCUSTOMER;
+  A: TmcCUSTOMER;
+  B: TmcCUSTOMER;
   Diff: string;
 begin
   A:= TmcCUSTOMER.Create(nil);

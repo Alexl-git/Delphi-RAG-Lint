@@ -5,6 +5,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.17.0 -- unreleased
 
+### Field repository
+- **`repo gen-orm-tests`**: a new test unit has no finding of `duplicate-code` (two tables with the same kind of columns had one) and of `grouped-declaration`. Units you have keep their form.
+
 ## v2.16.0 -- 2026-12-31
 
 The index of every project and library is made again once after this update.

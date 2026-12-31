@@ -130,7 +130,8 @@ end;
 
 function SamePicture(pA, pB: TPicture): Boolean;
 var
-  BytesA, BytesB: TMemoryStream;
+  BytesA: TMemoryStream;
+  BytesB: TMemoryStream;
 begin
   BytesA:= TMemoryStream.Create;
   BytesB:= TMemoryStream.Create;
@@ -294,7 +295,8 @@ end;
 
 procedure TBinRoundTripBINALLTests.FilledRoundTrip;
 var
-  A, B: TmcBINALL;
+  A: TmcBINALL;
+  B: TmcBINALL;
   S: TMemoryStream;
   Diff: string;
 begin
@@ -319,7 +321,8 @@ end;
 
 procedure TBinRoundTripBINALLTests.DefaultsOverwriteFilled;
 var
-  A, B: TmcBINALL;
+  A: TmcBINALL;
+  B: TmcBINALL;
   S: TMemoryStream;
   Diff: string;
 begin
@@ -344,7 +347,8 @@ end;
 
 procedure TBinRoundTripBINALLTests.TruncatedStreamRaises;
 var
-  A, B: TmcBINALL;
+  A: TmcBINALL;
+  B: TmcBINALL;
   S: TMemoryStream;
 begin
   A:= TmcBINALL.Create(nil);
@@ -370,7 +374,8 @@ end;
 
 procedure TBinRoundTripBINALLTests.FirstDiffNamesEachColumn;
 var
-  A, B: TmcBINALL;
+  A: TmcBINALL;
+  B: TmcBINALL;
 
   { B differs from A in column pColumn only: FirstDiff names it; B is filled again for the next column }
   procedure Expect(const pColumn: string);
@@ -424,26 +429,39 @@ begin
   end;
 end;
 
+{ sends pFrom through Writer and Reader into pTo; the result is the number of bytes Reader left }
+function UnreadAfterMStreams(pFrom, pTo: TmcBINALL): Int64;
+var
+  S: TABZMemoryStream;
+begin
+  S:= TABZMemoryStream.Create;
+  try
+    Assert.IsTrue(TmcBINALLAccess(pFrom).Writer(S), 'Writer reported a failure');
+    S.Position:= 0;
+    Assert.IsTrue(TmcBINALLAccess(pTo).Reader(S), 'Reader reported a failure');
+    Result:= S.Size - S.Position;
+  finally
+    S.Free;
+  end;
+end;
+
 procedure TOrmObjectBINALLTests.MStreamsRoundTrip;
 var
-  A, B: TmcBINALL;
-  S: TABZMemoryStream;
+  A: TmcBINALL;
+  B: TmcBINALL;
+  Unread: Int64;
   Diff: string;
 begin
   A:= TmcBINALL.Create(nil);
   B:= TmcBINALL.Create(nil);
-  S:= TABZMemoryStream.Create;
   try
     TOrmFixtureBINALL.Fill(A);
-    Assert.IsTrue(TmcBINALLAccess(A).Writer(S), 'Writer reported a failure');
-    S.Position:= 0;
-    Assert.IsTrue(TmcBINALLAccess(B).Reader(S), 'Reader reported a failure');
+    Unread:= UnreadAfterMStreams(A, B);
     Diff:= TOrmFixtureBINALL.FirstDiff(A, B);
     Assert.AreEqual('', Diff, 'first column that differs: ' + Diff);
-    Assert.AreEqual(S.Size, S.Position, 'Reader leaves bytes of the stream unread');
+    Assert.AreEqual(Int64(0), Unread, 'Reader leaves bytes of the stream unread');
     Assert.IsTrue(SameZone(A.STAMPZ, B.STAMPZ), 'the offset of STAMPZ differs');
   finally
-    S.Free;
     B.Free;
     A.Free;
   end;
@@ -451,7 +469,8 @@ end;
 
 procedure TOrmObjectBINALLTests.ComponentRoundTrip;
 var
-  A, B: TmcBINALL;
+  A: TmcBINALL;
+  B: TmcBINALL;
   S: TMemoryStream;
   Diff: string;
 begin
@@ -475,7 +494,8 @@ end;
 
 procedure TOrmObjectBINALLTests.AssignCopiesEveryColumn;
 var
-  A, B: TmcBINALL;
+  A: TmcBINALL;
+  B: TmcBINALL;
   Diff: string;
 begin
   A:= TmcBINALL.Create(nil);
@@ -494,7 +514,9 @@ end;
 
 procedure TOrmObjectBINALLTests.AssignSharesNoObject;
 var
-  A, B, C: TmcBINALL;
+  A: TmcBINALL;
+  B: TmcBINALL;
+  C: TmcBINALL;
   Diff: string;
 begin
   A:= TmcBINALL.Create(nil);
@@ -517,7 +539,9 @@ end;
 procedure TOrmObjectBINALLTests.AssignInterfaceIsDeepCopy;
 var
   Holder: TComponent;
-  A, B, C: TmcBINALL;
+  A: TmcBINALL;
+  B: TmcBINALL;
+  C: TmcBINALL;
   Source: ImcBINALL;
   Diff: string;
 begin
@@ -543,7 +567,8 @@ end;
 
 procedure TOrmObjectBINALLTests.InitializeResetsEveryColumn;
 var
-  A, B: TmcBINALL;
+  A: TmcBINALL;
+  B: TmcBINALL;
   Diff: string;
 begin
   A:= TmcBINALL.Create(nil);
