@@ -790,6 +790,7 @@
   "thread-configured-after-start": {"cwe": ["CWE-362"]},
   "thread-execute-called-directly": {"cwe": ["CWE-572"]},
   "thread-loop-without-terminated": {"cwe": ["CWE-835"]},
+  "thread-not-waited-for": {"cwe": ["CWE-404"]},
   "thread-resume-suspend": {"cwe": ["CWE-477"]},
   "thread-start-in-constructor": {"cwe": ["CWE-362"]},
   "thread-unsafe-increment": {"cwe": ["CWE-366"]},

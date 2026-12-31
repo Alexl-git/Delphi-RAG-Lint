@@ -18,7 +18,7 @@ procedure MarkRisks(pUnits: TRunUnits; var pEnd: TArray<TRunStep>);
 implementation
 
 uses
-  System.SysUtils, System.Generics.Collections, DRagLint.Report.RunOrder.Code, DRagLint.Report.RunOrder.Hooks;
+  System.SysUtils, System.Generics.Collections, DRagLint.Report.RunOrder.Code, DRagLint.Report.RunOrder.Hooks, DRagLint.Report.RunOrder.Threads;
 
 type
   TFreedVariable = record
@@ -36,21 +36,20 @@ type
     FJudge: TLateRunJudge;
     procedure Add(pStep: Integer; pKind: TRunMarkKind; pIsWarning: Boolean; const pText, pFile: string; pLine: Integer);
     function StepOfUnit(pUnit: TRunUnit): Integer;
+    function PoolStep(pUnit: TRunUnit): Integer;
     function SystemStep(const pPart: string): Integer;
     procedure NoteFreed(pUnit: TRunUnit);
+    procedure CheckBody(pStep: Integer; const pFile: string; const pCall: TCodeAction; pReached: TRunUnit; const pBody: TCodeRange);
+    procedure CheckCall(pStep: Integer; pUnit: TRunUnit; const pCall: TCodeAction);
     procedure CheckUse(pStep: Integer; pUnit: TRunUnit);
     procedure MarkUsesAfterFinal;
     procedure MarkHooks(pUnit: TRunUnit);
-    procedure MarkThreads(pUnit: TRunUnit; const pCode: TRunCode; const pFile: string; const pClasses: TArray<string>);
+    procedure MarkThreads;
   public
     constructor Create(pUnits: TRunUnits; const pEnd: TArray<TRunStep>);
     destructor Destroy; override;
     function Run: TArray<TRunStep>;
   end;
-
-const
-  THREAD_STARTS: array [0..3] of string = ('CreateAnonymousThread', 'BeginThread', 'CreateThread', '_beginthreadex');
-  WAIT_NAMES: array [0..3] of string = ('WaitFor', 'WaitForSingleObject', 'WaitForMultipleObjects', 'WaitForAll');
 
 constructor TRiskMarker.Create(pUnits: TRunUnits; const pEnd: TArray<TRunStep>);
 begin
@@ -97,6 +96,13 @@ begin
   Result:= SystemStep('FinalizeUnits');
 end;
 
+function TRiskMarker.PoolStep(pUnit: TRunUnit): Integer;
+begin
+  for var I: Integer:= 0 to High(FEnd) do
+    if (FEnd[I].Kind = rkClassFinal) and SameText(FEnd[I].Subject, 'TThreadPool') then Exit(I);
+  Result:= StepOfUnit(pUnit);
+end;
+
 procedure TRiskMarker.NoteFreed(pUnit: TRunUnit);
 var
   Freed: TFreedVariable;
@@ -116,11 +122,21 @@ begin
   end;
 end;
 
+{ One body that a call of a finalization reaches. }
+procedure TRiskMarker.CheckBody(pStep: Integer; const pFile: string; const pCall: TCodeAction; pReached: TRunUnit; const pBody: TCodeRange);
+var
+  Line: Integer;
+begin
+  if not Assigned(pReached) then Exit;
+  for var Freed: TFreedVariable in FFreed do
+    if (Freed.Owner = pReached) and pReached.Code.Mentions(pBody, Freed.Name, Line) and not TLateRunJudge.Guarded(pReached.Code, pBody, Freed.Name) then
+      Add(pStep, rmUsedAfterFinal, True, Format('calls %s, which uses %s (%s(%d)); the finalization of %s has freed it before (line %d)',
+        [pCall.Target, Freed.Name, pReached.FileName, Line, pReached.Name, Freed.Line]), pFile, pCall.Line);
+end;
+
 procedure TRiskMarker.CheckUse(pStep: Integer; pUnit: TRunUnit);
 var
   Used, Line: Integer;
-  Target: TRunUnit;
-  Routine: TCodeRoutine;
 
   function HasOwn(const pName: string): Boolean;
   begin
@@ -142,16 +158,24 @@ begin
         [Freed.Name, Freed.Owner.Name, Freed.Owner.FileName, Freed.Line]), pUnit.FileName, Line);
   end;
   for var Action: TCodeAction in pUnit.Code.Actions(pUnit.Code.Final) do
-  begin
-    if (Action.Kind <> caCall) or not FUnits.FindRoutine(pUnit, Action.Target, Target, Routine) then Continue;
-    if not Assigned(Target) then Continue;
-    for var Freed: TFreedVariable in FFreed do
-      if (Freed.Owner = Target) and Target.Code.Mentions(Routine.Body, Freed.Name, Line) and not TLateRunJudge.Guarded(Target.Code, Routine.Body, Freed.Name) then
-        Add(pStep, rmUsedAfterFinal, True, Format('calls %s, which uses %s (%s(%d)); the finalization of %s has freed it before (line %d)',
-          [Action.Target, Freed.Name, Target.FileName, Line, Target.Name, Freed.Line]), pUnit.FileName, Action.Line);
-  end;
+    if Action.Kind = caCall then CheckCall(pStep, pUnit, Action);
 end;
 
+{ One call of a finalization, with what it reaches. }
+procedure TRiskMarker.CheckCall(pStep: Integer; pUnit: TRunUnit; const pCall: TCodeAction);
+var
+  Target: TRunUnit;
+  Routine: TCodeRoutine;
+begin
+  if not FUnits.FindRoutine(pUnit, pCall.Target, Target, Routine) then Exit;
+  var Call: TCodeAction:= pCall;
+  FUnits.Reach(Target, Routine.Body, Routine.Name,
+    function(pReached: TRunUnit; const pBody: TCodeRange): Boolean
+    begin
+      CheckBody(pStep, pUnit.FileName, Call, pReached, pBody);
+      Result:= True;
+    end);
+end;
 procedure TRiskMarker.MarkUsesAfterFinal;
 begin
   for var I: Integer:= 0 to High(FEnd) do
@@ -171,71 +195,44 @@ begin
     Add(Step, Mark.Kind, Mark.IsWarning, Mark.Text, Mark.FileName, Mark.Line);
 end;
 
-procedure TRiskMarker.MarkThreads(pUnit: TRunUnit; const pCode: TRunCode; const pFile: string; const pClasses: TArray<string>);
+procedure TRiskMarker.MarkThreads;
 var
-  Step: Integer;
   Used: string;
 
-  function UseText(pUse: TLateUse; const pUsed: string): string;
+  function UseText(const pThread: TProgramThread; pUse: TLateUse): string;
   begin
+    if pThread.ThreadClass = '' then Exit('what the thread uses is not looked at');
     case pUse of
-      luFreed: Result:= 'its Execute uses ' + pUsed;
-      luNothing: Result:= 'its Execute, looked at one level deep, uses no unit variable that a finalization frees';
+      luFreed: Result:= 'its Execute uses ' + Used;
+      luNothing: Result:= Format('its Execute, %s, uses no unit variable that a finalization frees', [FJudge.DepthText]);
     else
       Result:= 'what its Execute uses is not known';
     end;
   end;
 
-  function Waits: Boolean;
-  begin
-    for var Name: string in WAIT_NAMES do
-      if pCode.Places(Name) <> nil then Exit(True);
-    Result:= False;
-  end;
-
-  function IsFreed(const pVariable: string): Boolean;
-  begin
-    for var Action: TCodeAction in pCode.Actions(pCode.WholeFile) do
-      if (Action.Kind = caFree) and SameText(Action.Target, pVariable) then Exit(True);
-    Result:= False;
-  end;
-
 begin
-  if Waits then Exit;
-  Step:= SystemStep('ExitProcess stops');
-  for var Name: string in THREAD_STARTS do
-    for var At: Integer in pCode.Places(Name) do
-      if pCode.IsWord(At + 1, '(') and not pCode.IsWord(At - 1, 'function') then
-        Add(Step, rmThread, False, Format('thread started with %s; this unit never waits for it; what the thread uses is not looked at', [Name]), pFile, pCode.LineAt(At));
-  for var Name: string in pClasses do
-    for var At: Integer in pCode.Places(Name) do
-    begin
-      if not pCode.IsWord(At + 1, '.') or not pCode.IsWord(At + 2, 'Create') or pCode.IsWord(At - 1, 'constructor') then Continue;
-      if pCode.IsWord(At - 1, ':=') and IsFreed(pCode.Word(At - 2)) then Continue; { TThread.Destroy waits }
-      var Use: TLateUse:= FJudge.UseOf(pUnit, Name + '.Execute', Used);
-      Add(Step, rmThread, Use = luFreed, Format('thread %s is created; this unit neither waits for it nor frees it; %s', [Name, UseText(Use, Used)]), pFile, pCode.LineAt(At));
-    end;
+  for var Thread: TProgramThread in ProgramThreads(FUnits) do
+  begin
+    var Use: TLateUse:= if Thread.ThreadClass = '' then luUnknown else FJudge.UseOf(Thread.Unit_, Thread.ThreadClass + '.Execute', Used);
+    var Start: string:= if Thread.ThreadClass = '' then 'thread started with ' + Thread.Starter else Format('thread %s is created', [Thread.ThreadClass]);
+    var Pool: TRunUnit:= FUnits.Find('System.Threading');
+    { the class destructor of TThreadPool waits for the tasks that are still at work }
+    if Thread.IsTask and Assigned(Pool) then
+      Add(PoolStep(Pool), rmThread, False, Format('task started with %s; %s before this step, where the thread pool waits for it; the units finalized before this step are gone by then',
+        [Thread.Starter, Thread.Gap]), Thread.FileName, Thread.Line)
+    else
+      Add(SystemStep('ExitProcess stops'), rmThread, Use = luFreed, Format('%s; %s; %s', [Start, Thread.Gap, UseText(Thread, Use)]), Thread.FileName, Thread.Line);
+  end;
 end;
-
 function TRiskMarker.Run: TArray<TRunStep>;
-var
-  Classes: TArray<string>;
 begin
   MarkUsesAfterFinal;
-  Classes:= FUnits.ProgramCode.ThreadClasses.ToArray;
   for var Unit_: TRunUnit in FUnits.Order do
-    if Unit_.IsOwn and Assigned(Unit_.Code) then Classes:= Classes + Unit_.Code.ThreadClasses.ToArray;
-  for var Unit_: TRunUnit in FUnits.Order do
-  begin
-    if not Assigned(Unit_.Code) or TLateRunJudge.IsDelphiSource(Unit_.FileName) then Continue;
-    MarkHooks(Unit_);
-    if Unit_.IsOwn then MarkThreads(Unit_, Unit_.Code, Unit_.FileName, Classes);
-  end;
+    if Assigned(Unit_.Code) and not IsDelphiSource(Unit_.FileName) then MarkHooks(Unit_);
   MarkHooks(nil);
-  MarkThreads(nil, FUnits.ProgramCode, FUnits.ProgramFile, Classes);
+  MarkThreads;
   Result:= FEnd;
 end;
-
 procedure MarkRisks(pUnits: TRunUnits; var pEnd: TArray<TRunStep>);
 begin
   var Marker: TRiskMarker:= TRiskMarker.Create(pUnits, pEnd);
