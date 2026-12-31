@@ -1,6 +1,6 @@
 unit DRagLint.Refactor.RemoveContainerPlace;
 
-{ drag-lint 2.15: where the VCL puts controls with Align and Anchors, calculated without a form. The rules are those of TWinControl.AlignControls and
+{ drag-lint 2.16: where the VCL puts controls with Align and Anchors, calculated without a form. The rules are those of TWinControl.AlignControls and
   ArrangeControl of Delphi 13: alTop, alBottom, alLeft, alRight, alClient, each time in the order of the places, then what is left with its anchors.
   Numbers only; no form file, no class and no code is known here. }
 

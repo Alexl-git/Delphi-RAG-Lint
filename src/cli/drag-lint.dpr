@@ -795,6 +795,7 @@ uses
   DRagLint.V311.LayoutRules in '..\lint\v311\DRagLint.V311.LayoutRules.pas',
   DRagLint.V311.UiRulesB in '..\lint\v311\DRagLint.V311.UiRulesB.pas',
   DRagLint.V312.LoadedFonts in '..\lint\v312\DRagLint.V312.LoadedFonts.pas',
+  DRagLint.V312.FontSizeInCode in '..\lint\v312\DRagLint.V312.FontSizeInCode.pas',
   DRagLint.V312.FontSizeRules in '..\lint\v312\DRagLint.V312.FontSizeRules.pas',
   DRagLint.V313.ComponentNames in '..\lint\v313\DRagLint.V313.ComponentNames.pas',
   DRagLint.V313.OldBevels in '..\lint\v313\DRagLint.V313.OldBevels.pas',

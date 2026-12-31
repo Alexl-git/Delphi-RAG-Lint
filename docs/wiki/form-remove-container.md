@@ -9,7 +9,7 @@ drag-lint form-remove-container --project App.dproj --form uOrder.dfm --name Pan
 drag-lint form-remove-container --project App.dproj --undo                                        take it back
 ```
 
-Without `--apply` nothing is written. New in 2.14; `Align` and `Anchors` since 2.15.
+Without `--apply` nothing is written. New in 2.14; `Align` and `Anchors` since 2.16.
 
 ## What changes
 
@@ -25,7 +25,7 @@ In the unit only the line of the field goes. The caption and the border of the c
 
 ## Align and Anchors
 
-Since 2.15 the container and its controls may have `Align` and `Anchors`. The place of every control is calculated by the rules of the VCL, with and without the container, at several sizes of the parent. The first of these ways that gives the same numbers is taken:
+Since 2.16 the container and its controls may have `Align` and `Anchors`. The place of every control is calculated by the rules of the VCL, with and without the container, at several sizes of the parent. The first of these ways that gives the same numbers is taken:
 
 | Way | Example |
 |---|---|

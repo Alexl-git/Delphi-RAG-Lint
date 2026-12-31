@@ -3,6 +3,13 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.16.0 -- unreleased
+
+### Forms
+- **form-remove-container** takes away containers with `Align` and `Anchors`, and containers whose controls have them: the controls get the values that keep them at the same pixels at every size of the form. When a place cannot be calculated, the answer says why. `TRzPanel` of Raize is new.
+- **Font sizes that code works out.** `font-too-small-to-read` follows `Label1.Font.Size := Label1.Font.Size - 2`, `Font.Size + 2` and `MulDiv(..)`: the first size comes from the form file. `dfm-text-cut` and `dfm-caption-cut` judge a text in the size that code sets, when it is the one statement that changes the font; before, they said that the font is not known.
+- The titles of a `TJvDBUltimGrid` (JEDI) are judged like those of a `TJvDBGrid`: measured, the column needs the same 4 pixels more than its text.
+
 ## v2.15.0 -- 2026-12-31
 
 ### Forms
@@ -11,7 +18,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **form-check draws and judges the form after loading** for a project of Delphi 5 or older (the index knows it, or `--target-compiler 5`), and says by how much it is multiplied. `--font-as "Missing=Installed"` measures an installed font in the place of a missing one. The rules for cut texts, overlaps and controls outside their parent judge the loaded form in `lint-all` too.
 - **form-realign** writes `Scaled = False` into a form that Delphi 5 multiplies, text or binary, and then repairs its cut texts; `--target-compiler` is new. A text that has its room after loading is left alone.
 - **font-replace** warns when the `TextHeight` that stays makes the Delphi of the project multiply the form.
-- **form-remove-container** takes away containers with `Align` and `Anchors`, and containers whose controls have them: the controls get the values that keep them at the same pixels at every size of the form. When a place cannot be calculated, the answer says why. `TRzPanel` of Raize is new.
 - `form-check --scale` no longer changes the stored outer size of a form (`Width`, `Height`): measured with Delphi 13.
 
 ### Editor and engine

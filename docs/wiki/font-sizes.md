@@ -51,6 +51,10 @@ code is looked at instead); a caption in capitals that are as high as those of T
 **Constants in code (since 2.13).** `Label1.Font.Size := SMALL_SIZE` counts like a number, and so do `BASE_SIZE - 2` and `-(PIXEL_SIZE)`. The constant can stand in the unit
 itself or in one that it uses, and may be built from other constants. The message says where the value comes from: `The size is BASE_SIZE - 2, with BASE_SIZE = 9 (uSizes.pas, line 10)`.
 A name that is also a variable, a parameter, a field or a property of the unit, that is assigned to, or that two used units declare with different values is not known, and the rule stays silent.
+**Sizes that code works out (since 2.16).** `Label1.Font.Size := Label1.Font.Size - 2` and `Label1.Font.Size := Font.Size - 2` start from the size in the form file, and `MulDiv(-12, 3, 4)` is
+calculated: `The size is Label1.Font.Size - 2, with Label1.Font.Size = 9 (uMain.dfm, line 14)`. The size of the form file counts only when this statement is the one place that changes that font and the
+fonts it comes from, and when the control is not handed to a routine. If the statement runs more than once, the size of the first time is judged. `Round`, a member and the size of a font in another form are not known.
+
 A form that sets its own `Font.Size` in code is not judged by its form file, because the file no longer says which size its controls get.
 
 ## Bitmap fonts

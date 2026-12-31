@@ -33,6 +33,8 @@ type
     [TestCase('JediWraps', 'TJvDBGrid,-20,WordWrap = True,False')]
     [TestCase('JediFills', 'TJvDBGrid,-20,AutoSizeColumns = True,False')]
     [TestCase('JediNoTitles', 'TJvDBGrid,-20,Options = [dgColLines],False')]
+    [TestCase('JediUltimCut', 'TJvDBUltimGrid,3,TabOrder = 0,True')]
+    [TestCase('JediUltimFits', 'TJvDBUltimGrid,4,TabOrder = 0,False')]
     [TestCase('ControlVcl', 'TDBGrid,-8,TabOrder = 0,True')]
     procedure Titles(const pClass: string; pExtra: Integer; const pLine: string; pCut: Boolean);
     /// <summary>A grid that nobody could draw is named, and nothing is said about its titles.</summary>
@@ -40,7 +42,7 @@ type
     [Test]
     [TestCase('InfoPower', 'TwwDBGrid')]
     [TestCase('OldDevExpress', 'TdxDBGrid')]
-    [TestCase('JediUltim', 'TJvDBUltimGrid')]
+    [TestCase('OldDevExpressTree', 'TdxDBTreeList')]
     procedure NotMeasured(const pClass: string);
     /// <summary>The first title of a value list against the real control: a column of the text and 4 pixels shows it whole, a narrower one does not.</summary>
     /// <param name="pExtra">Pixels beside the text.</param>
