@@ -610,6 +610,20 @@ begin
     end;
   end;
 end;
+{ 2.17: True when a `with` stands above a line of the initialization or finalization part, which belongs to no routine; False when no such part begins
+  above the line. }
+function PartHasWith(const ALines: TArray<string>; ALine: Integer): Boolean;
+begin
+  Result:= False;
+  for var L: Integer:= Min(ALine, Length(ALines)) downto 1 do
+  begin
+    var Word: string:= (CodeOfLine(ALines[L - 1]).Trim + ';').Split([' ', ';'])[0];
+    if MatchText(Word, ['initialization', 'finalization']) then Exit;
+    if SameText(Word, 'with') then Result:= True;
+  end;
+  Result:= False;
+end;
+
 class function TMissingUsesChecker.CyclePath(const AStore: ISymbolStore; AFromFid: Int64;
   const AFromUnit, AToUnit: string; AInterfaceOnly: Boolean): string;
 var
@@ -681,7 +695,7 @@ begin
   end;
 end;
 
-class function TMissingUsesChecker.Analyze(const AFile: string;  // dl:ok cyclomatic-complexity@d92c -- REVIEWED 2026-12-27 INT29: now cyclomatic-complexity 57, more branches of the same kind, the reason stands; REVIEWED 2026-11-29 (39 with the AfterDot guard): the body is the rule's ordered list of precision guards, one Continue each; splitting it scatters the contract the unit header states
+class function TMissingUsesChecker.Analyze(const AFile: string;  // dl:ok cyclomatic-complexity@2403 -- REVIEWED 2026-12-31 FALSE317: now 60, two more guards; REVIEWED 2026-12-27 INT29: now cyclomatic-complexity 57, more branches of the same kind, the reason stands; REVIEWED 2026-11-29 (39 with the AfterDot guard): the body is the rule's ordered list of precision guards, one Continue each; splitting it scatters the contract the unit header states
   const AFileStore: ISymbolStore; AFileId: Int64;
   const ALookup: TArray<ISymbolStore>; AMemo: TMissingUsesMemo): TArray<TMissingUsesFinding>;
 var
@@ -940,18 +954,6 @@ var
     WithCache.Add(ARoutine.Id, Result);
   end;
 
-  { 2.17: the same for a line of the initialization or finalization part, which belongs to no routine. }
-  function PartHasWith(ALine: Integer): Boolean;
-  begin
-    Result:= False;
-    for var L: Integer:= Min(ALine, Length(Lines)) downto ImplLine + 1 do
-    begin
-      var T: string:= CodeOfLine(Lines[L - 1]);
-      if TRegEx.IsMatch(T, '^\s*(initialization|finalization)\b', [roIgnoreCase]) then Exit;
-      if TRegEx.IsMatch(T, '^\s*with\s', [roIgnoreCase]) then Result:= True;
-    end;
-    Result:= False; { no such part above the line }
-  end;
 
   { A used unit of the project declares AKey under $IF DECLARED. Asked for the few names that are about to be reported. }
   function IsHiddenInUsedUnit(const AKey: string): Boolean;
@@ -1142,7 +1144,7 @@ begin
         var IsMethod: Boolean;
         var Outer: TSymbol:= OuterRoutine(R.EnclosingSymbolId, IsMethod);
         if IsMethod and (Info.HasClassMember or ((Info.NestedIn <> nil) and InheritsFromAny(Outer, Info.NestedIn))) then Continue;
-        if Info.HasAnyMember and (RoutineHasWith(Outer) or (Outer.Id <= 0) and PartHasWith(R.StartLine)) then Continue;
+        if Info.HasAnyMember and (RoutineHasWith(Outer) or (Outer.Id <= 0) and PartHasWith(Lines, R.StartLine)) then Continue;
       end;
       var O: TOccurrence;
       O.Ref       := R;

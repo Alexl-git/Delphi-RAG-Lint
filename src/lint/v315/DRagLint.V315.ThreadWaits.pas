@@ -507,7 +507,8 @@ function TThreadWaits.IsGiven(const pName: string; const pScope: TTSNode; pAsksL
       var IsIndexed: Boolean:= (Up.NodeType = N_SUBSCRIPT) and V210Same(Up.ChildByField(V210_F_ENTITY), Node);
       var IsAddress: Boolean:= (Up.NodeType = V210_UNARY) and (Up.ChildByField(F_OPERATOR).NodeType = N_ADDRESS);
       var IsSum: Boolean:= (Up.NodeType = V210_BINARY) and (IsAdded or (Node.NodeType = N_BRACKETS)) and (FUnit.Low(Up.ChildByField(F_OPERATOR)) = '+');
-      if not (IsRight or IsHandle or IsIndexed or IsAddress or IsSum or MatchStr(Up.NodeType, ['exprParens', 'exprAs', N_BRACKETS])) then Break;
+      var IsWrapped: Boolean:= IsSum or MatchStr(Up.NodeType, ['exprParens', 'exprAs', N_BRACKETS]);
+      if not (IsRight or IsHandle or IsIndexed or IsAddress or IsWrapped) then Break;
       IsAdded:= IsAdded or IsSum;
       Node:= Up;
       Up:= Node.Parent;
