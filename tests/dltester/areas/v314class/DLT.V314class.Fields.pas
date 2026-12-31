@@ -53,6 +53,8 @@ type
     /// <summary>TMyQuery = class(TFDQuery) and TMyMem = class(TFDMemTable), known from the index of the project, get the classes of
     /// FireDAC; without an index the dataset is planned as before.</summary>
     [Test] procedure O2_OwnDescendant;
+    /// <summary>read-dfm stores the class a form states on an own descendant of TFDQuery, once the index of the project knows it (2.15).</summary>
+    [Test] procedure O3_OwnDescendantIsRead;
     /// <summary>Two calculated fields that need each other are named, also when the repository has one of them.</summary>
     [Test] procedure L1_LoopIsNamed;
     /// <summary>Calculated fields that read each other in one direction give no warning.</summary>
@@ -423,6 +425,26 @@ begin
   Make('uOldQ', 'TMyQuery', ['ID TIntegerField', 'PRICE TBCDField|Size = 2'], '');
   Assert.Contains(Write('uOldQ', 'ID,PRICE'), 'uOldQ.dfm q: field classes that FireDAC refuses');
 end;
+
+procedure TDLV314ClassTest.O3_OwnDescendantIsRead;
+const
+  OWN_UNIT = 'unit uOwn;' + NL + 'interface' + NL + 'uses FireDAC.Comp.Client;' + NL + 'type' + NL + '  TMyQuery = class(TFDQuery)' + NL + '  end;' + NL
+    + 'implementation' + NL + 'end.' + NL;
+var
+  VR: TDLRunResult;
+begin
+  Start(DDL_MONEY);
+  TFile.WriteAllText(TPath.Combine(FDir, 'uOwn.pas'), OWN_UNIT, TEncoding.ASCII);
+  Make('uRead', 'TMyQuery', ['ID TIntegerField', 'RATE TFloatField'], '');
+  ReadForm('uRead');
+  Assert.DoesNotContain(Cell('RATE', 'FIELD_PROPS'), 'ClassName', 'control: no index');
+  TDirectory.CreateDirectory(TPath.Combine(FDir, '_D-RAG'));
+  VR := TDLEngine.Run(['index', FDir, '--db', TPath.Combine(FDir, '_D-RAG\own.sqlite')], FDir);
+  Assert.AreEqual<Integer>(0, VR.ExitCode, VR.Both);
+  ReadForm('uRead');
+  Assert.AreEqual('ClassName = TFloatField', Cell('RATE', 'FIELD_PROPS'));
+end;
+
 
 procedure TDLV314ClassTest.O1_OlderFormIsRepaired;
 var

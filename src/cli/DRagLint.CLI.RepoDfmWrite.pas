@@ -65,6 +65,13 @@ function RunRepoDfmWriteVerb(const pSub, pPath: string; pJson: Boolean): Integer
 /// <exception cref="EDfmWriteError">The project setting is not one of the policies.</exception>
 function DfmWriteBdeRules(const pFiles: TArray<string>; const pRepoPath: string; out pLines: TArray<string>): TDfmwBdeRules;
 
+/// <summary>The classes that the projects of the forms declare as descendants of a FireDAC query or table.</summary>
+/// <param name="pFiles">DFM files.</param>
+/// <param name="pRepoPath">The repository file; its folder is an anchor too.</param>
+/// <returns>Class names from the indexes of the project folders; nil without an index.</returns>
+/// <remarks>Reads the indexes only.</remarks>
+function DfmOwnFireDacQueries(const pFiles: TArray<string>; const pRepoPath: string): TArray<string>;
+
 /// <summary>The changes a run writes: those a --select file names, else every checked one that is not blocked.</summary>
 /// <param name="pSet">The plan's changes.</param>
 /// <param name="pPlanId">The plan's id; a --select file has to carry it in a `# plan` line.</param>
@@ -470,6 +477,23 @@ begin
     VSeen.Free;
     VPolicies.Free;
   end;
+end;
+
+function DfmOwnFireDacQueries(const pFiles: TArray<string>; const pRepoPath: string): TArray<string>;
+var
+  VFile: string;
+  VSeen: TStringList;
+  VRules: TDfmwBdeRules;
+begin
+  VRules := Default(TDfmwBdeRules);
+  VSeen := TStringList.Create;
+  try
+    for VFile in pFiles do
+      AddFireDacClasses(VFile, pRepoPath, VSeen, VRules);
+  finally
+    VSeen.Free;
+  end;
+  Result := VRules.FireDacQueries;
 end;
 
 function DfmWriteBdeRules(const pFiles: TArray<string>; const pRepoPath: string; out pLines: TArray<string>): TDfmwBdeRules;

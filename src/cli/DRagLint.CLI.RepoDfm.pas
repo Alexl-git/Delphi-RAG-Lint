@@ -432,7 +432,7 @@ begin
   VLog := nil;
   VRepo := OpenRepository(pPath, not pOptions.Write);
   try
-    VPlan := PlanDfmReadSkipping(VRepo, pOptions.Files, pOptions.Dataset);
+    VPlan := PlanDfmReadSkipping(VRepo, pOptions.Files, pOptions.Dataset, DfmOwnFireDacQueries(pOptions.Files, pPath));
     for VLine in VPlan.Unreadable do
       Writeln(ErrOutput, 'repo ', SUB_READ_DFM, ': not read: ', VLine);
     Result := VPlan.Unreadable = nil;

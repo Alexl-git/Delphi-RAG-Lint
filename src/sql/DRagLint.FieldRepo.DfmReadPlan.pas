@@ -631,11 +631,14 @@ function PlanDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const p
 /// <param name="pRepo">Open repository connection, schema 4; only SELECTs run.</param>
 /// <param name="pFiles">DFM files.</param>
 /// <param name="pDataset">Dataset component name (case-insensitive); '' = every dataset of every file.</param>
+/// <param name="pOwnQueries">Classes of the project that descend from a FireDAC query or table: a form states field classes on
+/// them as on a TFDQuery. nil = only the TFD* names count.</param>
 /// <returns>The plan of the readable forms; Unreadable names the others, one `file: why` line each.</returns>
 /// <exception cref="EDfmReadError">No readable file holds the dataset pDataset.</exception>
 /// <exception cref="ERepoError">The repository is schema 1, 2 or 3 (run repo migrate first).</exception>
 /// <remarks>A caller that needs every form of its list uses PlanDfmRead.</remarks>
-function PlanDfmReadSkipping(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
+function PlanDfmReadSkipping(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string;
+  const pOwnQueries: TArray<string> = nil): TDfmrPlan;
 
 /// <summary>The fields the repository has for a table, as the field selection of a dataset sees them.</summary>
 /// <param name="pRepo">Open repository connection, schema 3; only a SELECT runs.</param>
@@ -956,6 +959,7 @@ type
     FModules: IDfmrModuleFinder; // 1.56 GCR-2: a module that is not in the folder of the form
     FFiles: TArray<string>;      // the files of the read (TDfmrPlanHost.Files)
     FSkipUnreadable: Boolean;    // 2.15: a form that cannot be read is listed in the plan, not raised
+    FOwnQueries: TArray<string>; // 2.15: the project's descendants of a FireDAC query or table
     FCross: TDfmrCrossTotals;
     FUnchecked: TDictionary<string, string>;      // KeyOf(table, field) of a placed field whose input needs an offer -> why
     FFactSource: TDfmrFactSource; // the component whose facts are being read (fact observer, 1.69 TT-RECON-ENG)
@@ -1069,6 +1073,7 @@ type
     destructor Destroy; override;
     function Execute(const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
     property SkipUnreadable: Boolean write FSkipUnreadable;
+    property OwnQueries: TArray<string> write FOwnQueries;
     function Repo: TFDConnection; override;
     function Files: TArray<string>; override;
     function FormOf(const pFile: string): TDfmrForm; override;
@@ -2488,7 +2493,7 @@ begin
   VStored := StoredFieldClass(VRow.Props);
   VStates := '';
   VUsual := FireDacFieldClass(VRow.FieldType, VRow.SubType, VRow.Scale, VRow.Charset);
-  if IsFireDacQuery(pDataset.DatasetClass) and IsSameFieldSort(pField.FieldClass, VUsual) and not SameText(pField.FieldClass, VStored) then
+  if (IsFireDacQuery(pDataset.DatasetClass) or MatchText(pDataset.DatasetClass, FOwnQueries)) and IsSameFieldSort(pField.FieldClass, VUsual) and not SameText(pField.FieldClass, VStored) then
     if IsDoubtfulClass(pField.FieldClass, VRow.FieldType, VRow.SubType, VRow.Scale, VRow.Charset) then
     begin
       pFacts.DoubtfulClass := pField.FieldClass;
@@ -4669,7 +4674,8 @@ begin
   Result := FPlan;
 end;
 
-function RunDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string; pSkipUnreadable: Boolean): TDfmrPlan;
+function RunDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string; pSkipUnreadable: Boolean;
+  const pOwnQueries: TArray<string>): TDfmrPlan;
 var
   VRead: TDfmRead;
 begin
@@ -4678,6 +4684,7 @@ begin
   VRead := TDfmRead.Create(pRepo);
   try
     VRead.SkipUnreadable := pSkipUnreadable;
+    VRead.OwnQueries := pOwnQueries;
     Result := VRead.Execute(pFiles, pDataset);
   finally
     VRead.Free;
@@ -4686,12 +4693,13 @@ end;
 
 function PlanDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
 begin
-  Result := RunDfmRead(pRepo, pFiles, pDataset, False);
+  Result := RunDfmRead(pRepo, pFiles, pDataset, False, nil);
 end;
 
-function PlanDfmReadSkipping(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
+function PlanDfmReadSkipping(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string;
+  const pOwnQueries: TArray<string>): TDfmrPlan;
 begin
-  Result := RunDfmRead(pRepo, pFiles, pDataset, True);
+  Result := RunDfmRead(pRepo, pFiles, pDataset, True, pOwnQueries);
 end;
 
 function TableFieldsOf(pRepo: TFDConnection; const pTable: string): TArray<TFrSelectionField>;

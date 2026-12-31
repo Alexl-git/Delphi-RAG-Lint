@@ -172,7 +172,6 @@ const
     sLineBreak + 'Preview shows every change; nothing is written before you apply it.';
   HINT_CHANGES = 'Only the checked changes are written. A blocked change cannot be written.';
   CAPTION_CANCEL = 'Cancel';
-  NOTE_BLOCKED = 'BLOCKED: ';
 
 { ---- base ---- }
 
@@ -438,12 +437,12 @@ begin
   AddColumn('Property', COL_KIND);
   AddColumn('Old', COL_OLD);
   AddColumn('New', COL_NAME);
-  AddColumn('Note', COL_NAME);
+  AddColumn('Note', COL_WIDE);
   FUpdating := True;
   try
     for VChange in FPlan.Changes do
       AddRow([VChange.Op, VChange.Target, VChange.Prop, VChange.OldText, VChange.NewText,
-        if VChange.Blocked = '' then '' else NOTE_BLOCKED + VChange.Blocked]);
+        VChange.NoteText]);
   finally
     FUpdating := False;
   end;
