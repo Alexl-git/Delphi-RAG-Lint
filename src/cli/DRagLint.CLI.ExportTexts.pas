@@ -29,10 +29,13 @@ uses
   System.Generics.Collections,
   DRagLint.CLI.FontReport, // dl:unit DRagLint.CLI.FontReport accepted -- the files of a project or folder are found the same way
   DRagLint.CLI.HelpText,
+  DRagLint.CLI.LintRun, // dl:unit DRagLint.CLI.LintRun accepted -- the defines of a project are found the way lint finds them
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the shared answer to an unknown flag
   DRagLint.Core.CmdArgs,
   DRagLint.Core.DirWalk,
+  DRagLint.Diagnostics.ParseCache,
   DRagLint.Report.Texts,
+  DRagLint.Report.TextsCode,
   DRagLint.Report.TextsForm,
   DRagLint.Report.TextsRepo;
 
@@ -183,7 +186,9 @@ begin
       Input.Files:= OneEach(FontSourceFiles(pArgs.Project, pArgs.Root));
       if (pArgs.OutFile <> '') and MatchText(pArgs.OutFile, Input.Files + [pArgs.Project, pArgs.Repo]) then
         Exit(Usage('--output names a file of the project: ' + pArgs.OutFile));
-      for var Source in [FormTextSource, RepoTextSource] do
+      { a text in a branch this build does not compile is not shown }
+      TAstParseCache.SetPreprocess(True, ResolveIndexProfile(pArgs.Project, '', ''));
+      for var Source in [FormTextSource, CodeTextSource, RepoTextSource] do
         Source.Collect(Input, Texts);
       var Table:= TextsToCsv(Texts, Input.BaseDir, SEPARATORS[pArgs.Separator], pArgs.SkipMarked);
       if pArgs.OutFile = '' then

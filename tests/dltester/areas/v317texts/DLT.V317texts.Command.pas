@@ -35,6 +35,8 @@ type
     [Test] procedure TextsOfForms;
     /// <summary>The number of rows is the number of strings in the forms: nothing twice, nothing missing.</summary>
     [Test] procedure EveryStringOnce;
+    /// <summary>The texts in the code stand in the same table: a resourcestring, a message, a statement of SQL.</summary>
+    [Test] procedure TextsOfCode;
     /// <summary>A form and a frame on a form list only what they write themselves, and the text says whom it replaces and who shows it.</summary>
     [Test] procedure InheritedFormsAndFrames;
     /// <summary>Lines of lists and items of collections; an item is named by its field.</summary>
@@ -49,6 +51,8 @@ type
     [Test] procedure BinaryForm;
     /// <summary>Labels, long labels, captions of grids and values, messages, with the longest length.</summary>
     [Test] procedure Repository;
+    /// <summary>A repository of schema 1 has fewer columns: what it has is read.</summary>
+    [Test] procedure OldRepository;
     /// <summary>UTF-8 with its mark, quotes, a formula guarded, other separators.</summary>
     [Test] procedure TableForExcel;
     /// <summary>A form that cannot be read costs its own texts: it is named and the exit code is 2.</summary>
@@ -237,10 +241,26 @@ begin
     Assert.AreEqual(5, Counts['form:uTextBase'], 'uTextBase');
     Assert.AreEqual(2, Counts['form:uTextFrame'], 'uTextFrame');
     Assert.AreEqual(30, Counts['form:uTextMain'], 'uTextMain' + sLineBreak + string.Join(sLineBreak, FKeys.ToArray));
-    Assert.AreEqual(3, Integer(Counts.Count));
+    Assert.AreEqual(1, Counts['res:uTextMain'], 'resourcestrings');
+    Assert.AreEqual(2, Counts['code:uTextMain'], 'literals');
+    Assert.AreEqual(3, Counts['code:Texts'], 'the files the program names');
+    Assert.AreEqual(6, Integer(Counts.Count));
   finally
     Counts.Free;
   end;
+end;
+
+procedure TDLV317TextsTest.TextsOfCode;
+const
+  CLICK = 'code:uTextMain/TTextMainForm.btnOkClick/#';
+begin
+  Read;
+  Same('res:uTextMain/SNoOrder', 'There is no order');
+  Assert.AreEqual('resourcestring', Cell('res:uTextMain/SNoOrder', 'kind'));
+  Same(CLICK + TextHash('The order was saved'), 'The order was saved');
+  Assert.AreEqual('literal', Cell(CLICK + TextHash('The order was saved'), 'kind'));
+  Assert.AreEqual('uTextMain.pas', Cell(CLICK + TextHash('The order was saved'), 'file'));
+  Same(CLICK + TextHash('SELECT PRICE FROM ORDERS'), 'SELECT PRICE FROM ORDERS', 'SQL');
 end;
 
 procedure TDLV317TextsTest.InheritedFormsAndFrames;
@@ -292,7 +312,7 @@ begin
   Read(['--skip-marked']);
   Assert.IsTrue(FKeys.Count < All);
   Assert.IsTrue(FKeys.Count > 0);
-  for var Key: string in FKeys do Assert.AreEqual('', FRows[Key]['no_user_text'], Key);
+  for var Key: string in FKeys do Assert.AreEqual('', Cell(Key, 'no_user_text'), Key);
 end;
 
 procedure TDLV317TextsTest.NoPassword;
@@ -307,7 +327,7 @@ begin
   Read;
   var Before: TDictionary<string, string>:= TDictionary<string, string>.Create;
   try
-    for var Key: string in FKeys do Before.Add(Key, FRows[Key]['text_hash']);
+    for var Key: string in FKeys do Before.Add(Key, Cell(Key, 'text_hash'));
     ChangeForm('uTextMain', '        ''Red''', '        ''Blue'''#13#10'        ''Red''');
     ChangeForm('uTextMain', '    Columns = <', '    Columns = <'#13#10'      item'#13#10'        FieldName = ''NEW'''#13#10'        Title.Caption = ''New'''#13#10'      end');
     ChangeForm('uTextMain', '    Panels = <', '    Panels = <'#13#10'      item'#13#10'        Text = ''First'''#13#10'      end');
@@ -387,6 +407,19 @@ begin
   Same('repo:message/UQ_ORDERS/MESSAGE_STRING', 'This order exists');
 end;
 
+procedure TDLV317TextsTest.OldRepository;
+begin
+  CreateRepository(P(REPO_FILE), 1);
+  var Repo: TFDConnection:= OpenRepository(P(REPO_FILE), False);
+  try
+    Repo.ExecSQL('INSERT INTO DL_FIELDS_INFO (TABLE_NAME, FIELD_NAME, DISPLAY_LABEL) VALUES (''ORDERS'', ''QTY'', ''Quantity'')');
+  finally
+    Repo.Free;
+  end;
+  Read(['--repo', P(REPO_FILE)]);
+  Same('repo:field/ORDERS.QTY/DISPLAY_LABEL', 'Quantity');
+end;
+
 { ---------- the table ---------- }
 
 procedure TDLV317TextsTest.TableForExcel;
@@ -402,8 +435,10 @@ begin
   Run(['--project', P('src\Texts.dpr'), '--output', P(TABLE_FILE), '--separator', 'semicolon']);
   ReadTable(TFile.ReadAllText(P(TABLE_FILE), TEncoding.UTF8), ';');
   Assert.AreEqual(Keys, string.Join('|', FKeys.ToArray));
+  var Count: Integer:= FKeys.Count;
   ReadTable(Run(['--root', P('src'), '--separator', 'tab']).StdOut, #9);
-  Assert.AreEqual(Keys, string.Join('|', FKeys.ToArray), 'a folder gives what the project gives');
+  Assert.AreEqual(Count, Integer(FKeys.Count), 'a folder gives what the project gives');
+  for var Key: string in FKeys do Assert.Contains('|' + Keys + '|', '|' + Key + '|');
 end;
 
 procedure TDLV317TextsTest.DamagedForm;

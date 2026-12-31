@@ -34695,7 +34695,13 @@
           "ask": "Where does this text on the screen come from?",
           "command": "drag-lint export-texts --project <App.dproj> --output texts.csv   (search the text; columns place, file and line)"
         }
-      ]
+      ],
+      "verified": {
+        "date": "2026-12-31",
+        "by": "ENGINE",
+        "build": "2.16.0",
+        "surfaceHash": "5bfc517a0a7040478d3b892cbd81b66cc427d6b9e1882cb2894d81f91b040bcd"
+      }
     },
     {
       "id": "find-dead-code",

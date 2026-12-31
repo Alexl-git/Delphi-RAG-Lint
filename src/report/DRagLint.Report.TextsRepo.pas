@@ -17,7 +17,6 @@ implementation
 
 uses
   System.SysUtils,
-  System.StrUtils,
   Data.DB,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema;
@@ -81,7 +80,7 @@ begin
   try
     Query.Connection:= pRepo;
     { the names are constants of this unit }
-    Query.Open(Format('SELECT %0:s, %1:s FROM %2:s WHERE %0:s <> '''' ORDER BY %1:s', [pColumn.Column, pColumn.Owner, pColumn.Table]));
+    Query.Open(Format('SELECT %0:s, %1:s FROM %2:s WHERE %0:s <> '''' ORDER BY %1:s', [pColumn.Column, pColumn.Owner, pColumn.Table]));  // dl:ok sql-injection-format@2b64 -- REVIEWED 2026-12-31 TRANSA317: names of tables and columns from a constant of this unit; a name cannot be a parameter
     while not Query.Eof do
     begin
       var Names: TArray<string>:= nil;

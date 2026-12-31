@@ -268,16 +268,20 @@ begin
       '.csv', '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.rtf', '.log', '.dat', '.db', '.fdb', '.gdb', '.fr3', '.chm', '.hlp']);
 end;
 
-{ `Select a customer from the list` is a text: English has an article there, SQL a comma, a dot, a star or none of them. }
+{ `Select a customer from the list` is a text: English has an article there, SQL a star, a WHERE or none of them. }
 function IsSql(const pText: string): Boolean;
 begin
   var Line:= ' ' + pText.Replace(#13, ' ').Replace(#10, ' ').Replace(#9, ' ').Trim.ToUpper + ' ';
   var Article:= Line.Contains(' THE ') or Line.Contains(' A ') or Line.Contains(' AN ');
-  Result:= Line.StartsWith(' SELECT ') and Line.Contains(' FROM ') and (not Article or Line.Contains('*') or Line.Contains(' WHERE ')) or
-    Line.StartsWith(' INSERT INTO ') and (Line.Contains(' VALUES') or Line.Contains(' SELECT ')) or
-    Line.StartsWith(' UPDATE ') and Line.Contains(' SET ') and Line.Contains('=') or
-    Line.StartsWith(' DELETE FROM ') and not Article or
-    Line.StartsWith(' EXECUTE PROCEDURE ') or Line.StartsWith(' CREATE TABLE ') or Line.StartsWith(' ALTER TABLE ');
+  if Line.StartsWith(' SELECT ') then
+    Exit(Line.Contains(' FROM ') and (not Article or Line.Contains('*') or Line.Contains(' WHERE ')));
+  if Line.StartsWith(' INSERT INTO ') then
+    Exit(Line.Contains(' VALUES') or Line.Contains(' SELECT '));
+  if Line.StartsWith(' UPDATE ') then
+    Exit(Line.Contains(' SET ') and Line.Contains('='));
+  if Line.StartsWith(' DELETE FROM ') then
+    Exit(not Article);
+  Result:= Line.StartsWith(' EXECUTE PROCEDURE ') or Line.StartsWith(' CREATE TABLE ') or Line.StartsWith(' ALTER TABLE ');
 end;
 function NoTextReason(const pText: string): string;
 begin

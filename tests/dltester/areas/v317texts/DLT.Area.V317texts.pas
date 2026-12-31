@@ -1,6 +1,6 @@
 unit DLT.Area.V317texts;  // dl:ok unit-used-by-no-unit -- area manifest, listed by the tester program only
 
-/// <summary>Area manifest "v317texts": export-texts, every text a program can show in one table (2.17).</summary>
+/// <summary>Area manifest "v317texts": export-texts, every text a program can show in one table, and the texts written in the code (2.17).</summary>
 
 interface
 
