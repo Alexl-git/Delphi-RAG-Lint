@@ -10,6 +10,7 @@ TDLV315SuggestCommandTest.P1_Plan
 TDLV315SuggestCommandTest.P2_Json
 TDLV315SuggestCommandTest.U1_UndoTwice
 TDLV315SuggestCommandTest.U2_ChangedSince
+TDLV315SuggestCommandTest.U3_ForeignProperty
 TDLV315SuggestDialogTest.D1_Parsed
 TDLV315SuggestDialogTest.D2_OneValuePerColumn
 TDLV315SuggestDialogTest.D3_CheckAll

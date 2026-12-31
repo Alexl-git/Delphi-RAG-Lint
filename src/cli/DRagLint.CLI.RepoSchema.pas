@@ -280,7 +280,7 @@ begin
     if (VMode = ssmSeed) and (pModel.Source = 'live') then
       SetRepoMeta(VRepo, 'source_database', pModel.Database);
     PrintApplied(VRes, VMode = ssmSeed, pJson);
-    VLine := NameSuggestionHint(VRepo, VChosen); { 2.15 SUGGEST315 }
+    VLine := NameSuggestionHint(VRepo, VChosen); { 2.14 SUGGEST315 }
     if VLine <> '' then
       Say(pJson, VLine);
     KeepNoneRecords(VRepo, pExtras.NoneRecords, pSelectFile, pJson);

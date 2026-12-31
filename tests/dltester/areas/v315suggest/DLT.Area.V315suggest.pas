@@ -1,6 +1,6 @@
 unit DLT.Area.V315suggest;
 
-/// <summary>Area manifest "v315suggest": `repo suggest-by-name`, a first caption and width taken from columns of the same name (2.15).</summary>
+/// <summary>Area manifest "v315suggest": `repo suggest-by-name`, a first caption and width taken from columns of the same name (2.14).</summary>
 /// <remarks>New tests, not twins of a PowerShell runner.</remarks>
 
 interface

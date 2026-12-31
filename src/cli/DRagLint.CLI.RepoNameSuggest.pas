@@ -1,6 +1,6 @@
 unit DRagLint.CLI.RepoNameSuggest;
 
-{ drag-lint 2.15 -- lane SUGGEST315: `repo suggest-by-name`. The rule and the writing are DRagLint.FieldRepo.NameSuggest; here are
+{ drag-lint 2.14 -- lane SUGGEST315: `repo suggest-by-name`. The rule and the writing are DRagLint.FieldRepo.NameSuggest; here are
   the command line, the text and the JSON. }
 
 interface

@@ -1,6 +1,6 @@
 unit DLT.V315suggest.Dialog;
 
-/// <summary>2.15: the plan of `repo suggest-by-name` in the select dialog of the plugin: nothing is checked at the start, one value per column,
+/// <summary>2.14: the plan of `repo suggest-by-name` in the select dialog of the plugin: nothing is checked at the start, one value per column,
 /// `Check all` takes the offered values only, and the file it writes is taken by the engine.</summary>
 /// <remarks>The form is built and never shown. Category v315suggest.</remarks>
 

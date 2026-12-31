@@ -1,6 +1,6 @@
 unit DLT.V315suggest.Rule;
 
-/// <summary>2.15: the rule of `repo suggest-by-name`: when a value of a column of the same name is offered, when it is only shown, and
+/// <summary>2.14: the rule of `repo suggest-by-name`: when a value of a column of the same name is offered, when it is only shown, and
 /// what is no evidence.</summary>
 /// <remarks>In-process, no repository. Spec: docs\wiki\repo-suggest-by-name.md. Category v315suggest.</remarks>
 

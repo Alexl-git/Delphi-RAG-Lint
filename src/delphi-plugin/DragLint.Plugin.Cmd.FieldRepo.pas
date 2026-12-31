@@ -193,7 +193,7 @@ const
   READ_ALL_GRIDS_CMD_ID = 'field-repository-12-read-all-grids';
   WRITE_GRID_CMD_ID = 'field-repository-13-write-grid';
   SETUP_LIKE_CMD_ID = 'field-repository-17-setup-like'; { 2.14 LIKETHAT314 }
-  SUGGEST_CMD_ID = 'field-repository-18-suggest-by-name'; { 2.15 SUGGEST315 }
+  SUGGEST_CMD_ID = 'field-repository-18-suggest-by-name'; { 2.14 SUGGEST315 }
   SUB_SUGGEST = 'suggest-by-name';
   { v162 FR3-MENU: the lookup report row }
   LOOKUP_SOURCE_CMD_ID = 'field-repository-16-lookup-source';
@@ -1276,7 +1276,7 @@ begin
     slaUndo: UndoSetupLike(Form);
   end;
 end;
-{ ---- 2.15 SUGGEST315: repo suggest-by-name ---- }
+{ ---- 2.14 SUGGEST315: repo suggest-by-name ---- }
 
 { Captions and widths other tables have for a column of the same name; nothing is checked until the user checks it. The empty
   form file is no form: ApplySelection then has nothing to reload. }
@@ -1427,7 +1427,7 @@ begin
   { v162 FR3-MENU: the lookup report (same literal rule) }
   RegisterRow('field-repository-16-lookup-source', 'Lookup Sources of This Form...', True, InvokeLookupSource);
   RegisterRow('field-repository-17-setup-like', 'Set Up Dataset and Grid Like Another One...', True, InvokeSetupLike);  { 2.14; same literal rule }
-  RegisterRow('field-repository-18-suggest-by-name', 'Suggest Captions and Widths by Column Name...', True, InvokeSuggestByName);  { 2.15; same literal rule }
+  RegisterRow('field-repository-18-suggest-by-name', 'Suggest Captions and Widths by Column Name...', True, InvokeSuggestByName);  { 2.14; same literal rule }
 end;
 
 initialization

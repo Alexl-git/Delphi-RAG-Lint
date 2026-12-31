@@ -1,6 +1,6 @@
 unit DRagLint.FieldRepo.NameSuggest;
 
-{ drag-lint 2.15 -- lane SUGGEST315: a first caption and width for a column that has none, taken from the columns of the same
+{ drag-lint 2.14 -- lane SUGGEST315: a first caption and width for a column that has none, taken from the columns of the same
   name in other tables. A column name only SUGGESTS a value: nothing is inherited or shared, nothing is written that nobody
   chose, and formats are never suggested. NameSuggestions is the rule and does no I/O; the rest reads and writes the repository. }
 
@@ -599,15 +599,15 @@ begin
   BackupRepository(pRepo, Result);
 end;
 
-procedure WriteValue(pRepo: TFDConnection; const pTable, pField, pProp: string; const pValue: Variant);
+procedure WriteValue(pRepo: TFDConnection; const pTable, pField: string; pProp: TNsProp; const pValue: Variant);
 begin
-  if pRepo.ExecSQL(Format(SQL_UPDATE, [pProp]), [pValue, pTable, pField], [ftWideMemo, ftWideString, ftWideString]) <> 1 then
+  if pRepo.ExecSQL(Format(SQL_UPDATE, [PROP_NAMES[pProp]]), [pValue, pTable, pField], [ftWideMemo, ftWideString, ftWideString]) <> 1 then
     raise ERepoError.CreateFmt('%s|%s: the column is not in the repository', [pTable, pField]);
 end;
 
-function CurrentValue(pRepo: TFDConnection; const pTable, pField, pProp: string): Variant;
+function CurrentValue(pRepo: TFDConnection; const pTable, pField: string; pProp: TNsProp): Variant;
 begin
-  Result := ScalarWide(pRepo, Format(SQL_CURRENT, [pProp]), [pTable, pField]);
+  Result := ScalarWide(pRepo, Format(SQL_CURRENT, [PROP_NAMES[pProp]]), [pTable, pField]);
 end;
 
 procedure WriteOne(pRepo: TFDConnection; const pRow: TNsRow; const pStamp, pPlanId: string);
@@ -615,9 +615,9 @@ var
   VOld: Variant;
   VOrigin: string;
 begin
-  VOld := CurrentValue(pRepo, pRow.TableName, pRow.FieldName, pRow.PropName);
+  VOld := CurrentValue(pRepo, pRow.TableName, pRow.FieldName, pRow.Prop);
   VOrigin := Copy('the same column name in ' + TableList(pRow.Tables + pRow.OtherTypeTables), 1, ORIGIN_LENGTH);
-  WriteValue(pRepo, pRow.TableName, pRow.FieldName, pRow.PropName, pRow.Value);
+  WriteValue(pRepo, pRow.TableName, pRow.FieldName, pRow.Prop, pRow.Value);
   pRepo.ExecSQL(SQL_PROVENANCE, [pRow.TableName, pRow.FieldName, pRow.PropName, pRow.Value, NS_ORIGIN_KIND, VOrigin,
     Length(pRow.Tables) + Length(pRow.OtherTypeTables), pRow.ValueCount, DECIDED_OWNER, pStamp, VOld, pPlanId],
     [ftWideString, ftWideString, ftWideString, ftWideMemo, ftWideString, ftWideString, ftInteger, ftInteger, ftWideString,
@@ -652,9 +652,20 @@ end;
 type
   { One provenance row of the run to take back. }
   TStored = record
-    TableName, FieldName, Prop, Value: string;
+    TableName, FieldName, Value: string;
+    Prop: TNsProp;
     Previous: Variant;
   end;
+
+{ The property of a provenance row. Its text comes from the file, so it is compared and never put into a statement. }
+function StoredProp(const pText: string): TNsProp;
+begin
+  for Result := Low(TNsProp) to High(TNsProp) do
+    if PROP_NAMES[Result] = pText then
+      Exit;
+  raise ERepoError.CreateFmt('DL_FIELD_PROVENANCE: the property "%s" is neither %s nor %s; nothing taken back',
+    [pText, PROP_NAMES[nspCaption], PROP_NAMES[nspWidth]]);
+end;
 
 function LastRun(pRepo: TFDConnection): TArray<TStored>;
 var
@@ -678,7 +689,7 @@ begin
     begin
       VOne.TableName := VTable.AsString;
       VOne.FieldName := VField.AsString;
-      VOne.Prop := VProp.AsString;
+      VOne.Prop := StoredProp(VProp.AsString);
       VOne.Value := VValue.AsString;
       VOne.Previous := VPrevious.AsVariant;
       Result := Result + [VOne];
@@ -699,7 +710,7 @@ begin
   SetLength(Result, Length(VRun));
   for VI := 0 to High(VRun) do
   begin
-    Result[VI].Key := string.Join(KEY_SEP, [VRun[VI].TableName, VRun[VI].FieldName, VRun[VI].Prop]);
+    Result[VI].Key := string.Join(KEY_SEP, [VRun[VI].TableName, VRun[VI].FieldName, PROP_NAMES[VRun[VI].Prop]]);
     Result[VI].Value := VRun[VI].Value;
     Result[VI].TakenBack := VarToStr(CurrentValue(pRepo, VRun[VI].TableName, VRun[VI].FieldName, VRun[VI].Prop)) = VRun[VI].Value;
   end;
@@ -712,7 +723,7 @@ begin
     begin
       if Result[VI].TakenBack then
         WriteValue(pRepo, VRun[VI].TableName, VRun[VI].FieldName, VRun[VI].Prop, VRun[VI].Previous);
-      ExecWide(pRepo, SQL_DROP_PROVENANCE, [VRun[VI].TableName, VRun[VI].FieldName, VRun[VI].Prop]);
+      ExecWide(pRepo, SQL_DROP_PROVENANCE, [VRun[VI].TableName, VRun[VI].FieldName, PROP_NAMES[VRun[VI].Prop]]);
     end;
     pRepo.Commit;
   except

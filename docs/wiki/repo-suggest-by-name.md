@@ -1,7 +1,7 @@
 # Suggest captions and widths by column name (`repo suggest-by-name`)
 
 A new table is in the field repository and its columns have no caption yet. Other tables often have a column of the same name
-that has one. Since 2.15 one command suggests that value as a first one. The same name is no guarantee for the same meaning, so
+that has one. Since 2.14 one command suggests that value as a first one. The same name is no guarantee for the same meaning, so
 **nothing is chosen for you**: you accept a value, or you do not.
 
 ```

@@ -44927,7 +44927,7 @@
       "group": "maintenance",
       "owner": "ENGINE",
       "status": "shipped",
-      "since": "2.15.0",
+      "since": "2.14.0",
       "summary": "repo suggest-by-name: suggests a first caption and width for columns that have none, from columns of the same name in other tables; you choose what is written",
       "intro": "Read this when a new table or column is in the field repository and has no caption or width yet. repo suggest-by-name looks at the columns of the same name in other tables and suggests their value. A column name is no guarantee, so nothing is chosen for you, and an accepted value belongs to that one column.",
       "help": {
@@ -44992,7 +44992,7 @@
             }
           ],
           "helpOrder": 122,
-          "help": ["  drag-lint repo suggest-by-name (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--offers-only] [--select <id file> [--apply]] [--dry-run] [--json]   (2.15; a first caption (DISPLAY_LABEL) and width (DISPLAY_WIDTH) for columns that have none, from columns of the same name in other tables; a value is offered when at least two other tables have it on a column of the same type and no table differs, everything else is only shown with its tables; formats are never suggested; no value is chosen by default, so --apply needs --select; --select <id file> has the # plan line of the dry run and the ids, or all for every offered value; a written value belongs to the column, nothing is inherited or shared, and DL_FIELD_PROVENANCE keeps its source (ORIGIN_KIND name); a text backup first; repo suggest-by-name --undo (--repo <file> | --project <project file>) [--dry-run] [--json] takes the last run back, again the one before it; a value changed since stays; repository schema 10 to write; exit 1 repository missing, too old or no run to take back, 2 usage or a bad --select file)"]
+          "help": ["  drag-lint repo suggest-by-name (--repo <file> | --project <project file>) [--table <T,...>] [--field <F,...>] [--offers-only] [--select <id file> [--apply]] [--dry-run] [--json]   (2.14; a first caption (DISPLAY_LABEL) and width (DISPLAY_WIDTH) for columns that have none, from columns of the same name in other tables; a value is offered when at least two other tables have it on a column of the same type and no table differs, everything else is only shown with its tables; formats are never suggested; no value is chosen by default, so --apply needs --select; --select <id file> has the # plan line of the dry run and the ids, or all for every offered value; a written value belongs to the column, nothing is inherited or shared, and DL_FIELD_PROVENANCE keeps its source (ORIGIN_KIND name); a text backup first; repo suggest-by-name --undo (--repo <file> | --project <project file>) [--dry-run] [--json] takes the last run back, again the one before it; a value changed since stays; repository schema 10 to write; exit 1 repository missing, too old or no run to take back, 2 usage or a bad --select file)"]
         },
         {
           "type": "ide-menu",

@@ -1,6 +1,6 @@
 unit DLT.V315suggest.Command;
 
-/// <summary>2.15: `repo suggest-by-name` over a small repository: the plan, --select, --undo, JSON, the source of an accepted value, and the
+/// <summary>2.14: `repo suggest-by-name` over a small repository: the plan, --select, --undo, JSON, the source of an accepted value, and the
 /// line `repo refresh-schema` prints for new columns.</summary>
 /// <remarks>Spec: docs\wiki\repo-suggest-by-name.md. Category v315suggest.</remarks>
 
@@ -22,11 +22,11 @@ type
     function Select(const pLines: string; const pMore: array of string): TDLRunResult;
     function Value(const pSql: string): string;
     procedure Exec(const pSql: string);
+    procedure Fill(const pName: string; pVersion: Integer);
     function Dump: string;
     function Backups: Integer;
   public
     /// <summary>ORDERS and PARTS agree on OPERID and differ on REASON; NEWTAB has neither caption nor width.</summary>
-    procedure Fill(const pName: string; pVersion: Integer);
     [Setup] procedure Setup;
     /// <summary>Drops the work folder.</summary>
     [TearDown] procedure TearDown;
@@ -47,6 +47,8 @@ type
     [Test] procedure U1_UndoTwice;
     /// <summary>A value changed since stays; --undo --dry-run writes nothing.</summary>
     [Test] procedure U2_ChangedSince;
+    /// <summary>A property text that is neither caption nor width is refused; it never becomes a part of a statement.</summary>
+    [Test] procedure U3_ForeignProperty;
     /// <summary>A repository older than schema 10 shows the plan and refuses to be written.</summary>
     [Test] procedure O1_OldRepository;
     /// <summary>refresh-schema names the command when a new column has an offered value, and only then; it sets nothing.</summary>
@@ -333,6 +335,22 @@ begin
   Assert.AreEqual('Worker', Value(CAPTION_OF_NEW));
   Assert.AreEqual('0', Value(WIDTH_OF_NEW));
   Assert.AreEqual('0', Value(SOURCES));
+end;
+
+procedure TDLV315SuggestCommandTest.U3_ForeignProperty;
+const
+  SET_PROPERTY = 'UPDATE "DL_FIELD_PROVENANCE" SET "PROPERTY" = ''DISPLAY_FORMAT" = ''''hit'''', "DISPLAY_LABEL''';
+  FORMAT_HIT = 'SELECT COUNT(*) FROM "DL_FIELDS_INFO" WHERE "DISPLAY_FORMAT" = ''hit''';
+var
+  VR: TDLRunResult;
+begin
+  Assert.AreEqual<Integer>(0, Select(ID_CAPTION, []).ExitCode);
+  Exec(SET_PROPERTY);
+  VR := Run(['--undo']);
+  Assert.AreEqual('0', Value(FORMAT_HIT));
+  Assert.AreEqual<Integer>(1, VR.ExitCode, VR.Both);
+  Assert.Contains(VR.StdErr, 'neither DISPLAY_LABEL nor DISPLAY_WIDTH');
+  Assert.AreEqual('Operator', Value(CAPTION_OF_NEW));
 end;
 
 procedure TDLV315SuggestCommandTest.O1_OldRepository;
