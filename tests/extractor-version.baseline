@@ -1461,7 +1461,10 @@
 #   2026-12-30 CODEPAGE314 (no version step): #128..#255 of a form of Delphi 2007 or older with a declared code page are letters of that page. files.code_page of such a form changes, so the next index run parses just these forms anew; index made by the 2.13.0 engine, then run with this one: 2 of 7 files (Delphi 7 project with a page), 0 of 7 (without a page), 1 of 7 (Delphi 13 project, a binary form with letters).
 #   2026-12-30 LIBLINK315 (same unreleased 2.14.0, no version step): Index.Manifest and Index.Plan take a section name or a path in "libraryResolve". It chooses which library index is opened; what is read from a source file does not change.
 # superseded: 2.14.0|3d7ea0fcd6b8233b370c22cafc347ca2b3e9b501040570db73c97eec2c4f9adf
-2.14.0|de8b90e318e3e32924fc59337d04d17de760c3152ce498754c569909950e49f9
+#   2026-12-30 INT35 (2.15.0, hash only, no version step): Core.Indexer and Index.NonUnit word the lines about an include with a syntax error in another way; nothing that is extracted changes.
+#   The same sources (tests\lint-project and broken includes) indexed by the 2.14.0 code and by this one: 86 of 86 tables equal, 20 of them empty; files and schema_meta (times) left out.
+# superseded: 2.14.0|de8b90e318e3e32924fc59337d04d17de760c3152ce498754c569909950e49f9
+2.14.0|df84b2840ce19f42ca1779c423446c673bb191f9325623a4401489b5ed514fd2
 # superseded: 2.11.0|b8ba82ef8ff4cec7694fe0eb5b58f2be900736c392ea58cc6abb16d51452d384
 #   no version step: only the helper chosen for a cast changed in Index.CallResolver (resolver 2.12.0); src\index indexed with the engine before and after holds the same rows in every table but files and schema_meta.
 # superseded: 2.11.0|c2064105ca1bf91e8c5f202778de8d468a77226d45e079caa387036b56d33988
