@@ -52,6 +52,8 @@ type
 
 implementation
 
+// positive-control: dfm-scaled-at-load
+
 uses
   System.Classes,
   System.IOUtils,
