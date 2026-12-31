@@ -772,10 +772,12 @@ uses
   DRagLint.Visual.WindowSize in '..\visual\DRagLint.Visual.WindowSize.pas',
   DRagLint.Visual.ClassFacts in '..\visual\DRagLint.Visual.ClassFacts.pas',
   DRagLint.Visual.Merge in '..\visual\DRagLint.Visual.Merge.pas',
+  DRagLint.Visual.LoadScale in '..\visual\DRagLint.Visual.LoadScale.pas',
   DRagLint.Visual.Simulate in '..\visual\DRagLint.Visual.Simulate.pas',
   DRagLint.V300.VisualRun in '..\lint\v300\DRagLint.V300.VisualRun.pas',
   DRagLint.V300.VisualCut in '..\lint\v300\DRagLint.V300.VisualCut.pas',
   DRagLint.V300.VisualOutside in '..\lint\v300\DRagLint.V300.VisualOutside.pas',
+  DRagLint.V300.VisualLoad in '..\lint\v300\DRagLint.V300.VisualLoad.pas',
   DRagLint.V300.VisualOverlap in '..\lint\v300\DRagLint.V300.VisualOverlap.pas',
   DRagLint.V300.VisualIdeas in '..\lint\v300\DRagLint.V300.VisualIdeas.pas',
   DRagLint.V311.FormCode in '..\lint\v311\DRagLint.V311.FormCode.pas',
@@ -938,6 +940,7 @@ uses
   DRagLint.MCP.ClientConfig in '..\mcp\DRagLint.MCP.ClientConfig.pas',
   DRagLint.LSP.Server in '..\lsp\DRagLint.LSP.Server.pas',
   DRagLint.LSP.Deferred in '..\lsp\DRagLint.LSP.Deferred.pas',
+  DRagLint.LSP.HeldFindings in '..\lsp\DRagLint.LSP.HeldFindings.pas',
   DRagLint.Core.LiveDocs in '..\core\DRagLint.Core.LiveDocs.pas',
   DRagLint.LSP.Completion in '..\lsp\DRagLint.LSP.Completion.pas',
   DRagLint.LSP.Proxy.Settings in '..\lsp\DRagLint.LSP.Proxy.Settings.pas',
@@ -1461,7 +1464,8 @@ uses
   DRagLint.Report.CodeLists in '..\report\DRagLint.Report.CodeLists.pas',
   DRagLint.Report.CodeListsHtml in '..\report\DRagLint.Report.CodeListsHtml.pas',
   DRagLint.CLI.CodeList in 'DRagLint.CLI.CodeList.pas',
-  DRagLint.Core.EditorArgs in '..\core\DRagLint.Core.EditorArgs.pas';
+  DRagLint.Core.EditorArgs in '..\core\DRagLint.Core.EditorArgs.pas',
+  DRagLint.Core.ThreadEnd in '..\core\DRagLint.Core.ThreadEnd.pas';
 
 begin
   {$IFDEF DL_EUREKALOG}

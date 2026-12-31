@@ -312,6 +312,7 @@ uses
   , DRagLint.V290.NewaRules
   , DRagLint.V300.VisualCut
   , DRagLint.V300.VisualOutside
+  , DRagLint.V300.VisualLoad
   , DRagLint.V300.VisualOverlap
   , DRagLint.V300.VisualIdeas
   , DRagLint.V311.FaultRules
@@ -563,6 +564,7 @@ begin
     Lane('OWNFAULT', TV300OwnFaultRules.Catalog, NoFileCheck, NoFileCheck, TV300OwnFaultRules.CheckRawBytes, TV300OwnFaultRules.CheckProject),
     Lane('VISUAL', TV300VisualCutRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualCutRules.CheckProject),
     Lane('VISUALOUTSIDE', TV300VisualOutsideRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOutsideRules.CheckProject),
+    Lane('VISUALLOAD', TV300VisualLoadRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualLoadRules.CheckProject),
     Lane('VISUALOVERLAP', TV300VisualOverlapRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOverlapRules.CheckProject),
     Lane('VISUALIDEAS', TV300VisualIdeasRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualIdeasRules.CheckProject),
     Lane('FONTSIZE', TV312FontSizeRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV312FontSizeRules.CheckProject),

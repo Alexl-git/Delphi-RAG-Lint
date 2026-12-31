@@ -43,3 +43,5 @@ nofile	refactor\DRagLint.Refactor.DfmValueEdit.pas	1	a value of a form whose pag
 nofile	core\DRagLint.Core.FormText.pas	1	names of properties and components of a binary form
 nofile	refactor\DRagLint.Refactor.DmSplitApply.pas	1	asks only whether the mark is one of UTF-16
 nofile	core\DRagLint.Core.Indexer.pas	2	the text of an include as its host saw it, UTF-8 already
+page	lint\v314\DRagLint.V314.HandlerDrift.pas	1	asks only whether one of five event names stands in the form, text or binary; they are 7-bit letters in every page
+nofile	report\DRagLint.Report.RunOrder.Units.pas	1	text that TSourceFile decoded already and is UTF-8 here

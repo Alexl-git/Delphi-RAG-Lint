@@ -1344,9 +1344,9 @@
   ],
   "notes": "Since 1.70 OrmGen writes reviewed dl:ok markers into the units it generates (RegisterComponents; streamed TBcd / TSQLTimeStamp columns), so they lint clean without a filter.",
   "verified": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "by": "ENGINE",
-    "build": "2.14.0",
-    "surfaceHash": "f4e0c034b08887201855f9df73411885d7a3107b08f52382c66c26d03d4e710f"
+    "build": "2.15.0",
+    "surfaceHash": "4694f2dd85152ca647d130c353c9b39ba4c08735e4c0e69f04adda27db47578e"
   }
 }

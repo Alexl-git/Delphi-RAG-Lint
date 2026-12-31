@@ -104,6 +104,7 @@ const
   TESTS = 'DLT.V300formv9.Simulate.TDLTV300SimulateTest.';
   RULE = 'under-edit';
   DELPHI_13 = 37;
+  DELPHI_5 = 13;
   DELPHI_12 = 36;
   LIVE_CONTROLS = 23;
 
@@ -497,6 +498,7 @@ begin
   Assert.AreEqual('TextHeight = 13 stays: Delphi 13 reads it and does not use it, so the form keeps its size', TextHeightNote(FForm, DELPHI_13));
   Assert.Contains(TextHeightNote(FForm, DELPHI_12), 'was not measured');
   Assert.DoesNotContain(TextHeightNote(FForm, DELPHI_12), 'Delphi 13');
+  Assert.Contains(TextHeightNote(FForm, DELPHI_5), 'Delphi 5 and older multiply every control');
   Assert.Contains(TextHeightNote(FForm, 0), 'Delphi 13 reads it and does not use it');
   Assert.Contains(TextHeightNote(FForm, 0), 'older Delphi');
   FForm.Root.RemoveProp('TextHeight');
