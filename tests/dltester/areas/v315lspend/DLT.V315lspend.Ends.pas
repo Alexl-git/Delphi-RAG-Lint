@@ -131,6 +131,7 @@ begin
   State.Dr7:= if AAt = nil then 0 else ENABLE_FIRST;
   Win32Check(SetThreadContext(AThread, State));
 end;
+
 { One debug event; the answer is the continue status. }
 function Handle(var ARun: TDbgRun; const AEvent: TDebugEvent): Cardinal;
 const
@@ -314,6 +315,7 @@ procedure TDLTV315lspendEndsTest.Proxy_LanesAtTheirEnd;
 begin
   HoldEach(MergedSession, 5, True);
 end;
+
 procedure TDLTV315lspendEndsTest.Proxy_ServerThatStays;
 const
   SHUTDOWN = '{"jsonrpc":"2.0","id":1,"method":"shutdown"}';
