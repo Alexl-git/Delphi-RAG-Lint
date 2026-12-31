@@ -201,7 +201,8 @@ end;
 
 function SettingsUri(const pPath: string): string;
 const
-  PLAIN_CHARS = ['A'..'Z', 'a'..'z', '0'..'9', '-', '_', '.', '~', '/'];
+  { no letters of a name: what RFC 3986 leaves unescaped in an address, and the slash (the _ stands first for the guard of names, DLT.V311refact.Names) }
+  PLAIN_CHARS = ['_', '-', '.', '~', '/', '0'..'9', 'A'..'Z', 'a'..'z'];
 begin
   var Parts: TArray<string>:= nil;
   SetLength(Parts, Length(pPath));
