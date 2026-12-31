@@ -1020,8 +1020,8 @@
     "version": "2.6.0"
   },
   "features/output-encoding.md": {
-    "hash": "08d09afe18687e4ba25883ce7f1aeaf60436520cfe07b2608dee1b23cb228db3",
-    "version": "2.11.0"
+    "hash": "0d6d3fbf495f07b315185ce612106f08c4ea53178c4021ed01bd59cf3a18cab4",
+    "version": "2.17.0"
   },
   "features/own-rules.md": {
     "hash": "3587dd2f6193dd6af8621b11c33b4a49618b463ddaaf60c5360ac004236ef0fd",
@@ -1696,8 +1696,8 @@
     "version": "2.14.0"
   },
   "features/v152-attributes-fact.md": {
-    "hash": "1dcbbd3f4a3a898c34958c2ac196a8e3c8b664778b1d919a663cdd5919d184aa",
-    "version": "2.15.0"
+    "hash": "eae402b31f6d8ad1b100958f31977b924374b32d92ee7e936850891c7a98ec26",
+    "version": "2.17.0"
   },
   "features/v152-attrrules.md": {
     "hash": "ad97a1a1c51cdd255ceb0ecec32d2a00e66809eea3621b88b00642facc373457",
