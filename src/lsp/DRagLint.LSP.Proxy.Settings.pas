@@ -91,7 +91,7 @@ type
     FSentDproj : TDateTime; { write time of the .dproj the settings in force belong to }
     FMaker     : TSettingsMaker;
     FTrouble   : string;
-    FNoProject : Boolean;          { the last search met neither a settings file nor a project }
+    FOwnFails  : Boolean;          { the last search met the project of the file, not only a bad file of others on the way up }
     FToldReason: string;           { the last reason the client got as a message }
     FWarned    : TList<string>;    { the documents (URI as the client writes it) that carry the reason as a finding }
     FForClient : TArray<string>;
@@ -154,7 +154,7 @@ type
     /// default): only files RAD Studio wrote count.</summary>
     property Maker: TSettingsMaker read FMaker write FMaker;
     /// <summary>After Observe: what the user should be told, because the file he is in has no settings and DelphiLSP
-    /// will answer next to nothing. '' when there is nothing to tell, also for a single file with no project around it.</summary>
+    /// will answer next to nothing. '' when there is nothing to tell, also for a single file: no project, or only an unusable settings file of another one in a folder above.</summary>
     property Trouble: string read FTrouble;
     /// <summary>After Observe: the notifications to write to the client, as JSON bodies without a header; empty when there is
     /// nothing new.</summary>
@@ -420,6 +420,7 @@ begin
     if Config.Problem = '' then Exit(Config);
     if not ADecided then AddProblem(Config, AWhyNot);
     Failed:= True;
+    FOwnFails:= True;
   end;
   if (ANearest <> nil) or ADecided or Failed or (Length(Projects) = 0) then Exit;
   if Length(Projects) = 1 then ANearest:= Load(Projects[0])
@@ -473,8 +474,7 @@ begin
   if IsProjectSource(AFile) then Result:= nil
   else if FSentPath <> '' then Result:= Current
   else Result:= Nearest;
-  FNoProject:= (Result = nil) and (AWhyNot = '');
-  if FNoProject then AWhyNot:= 'no ' + CONFIG_EXT + (if Assigned(FMaker) then ' and no .dproj' else '') + ' found for it';
+  if (Result = nil) and (AWhyNot = '') then AWhyNot:= 'no ' + CONFIG_EXT + (if Assigned(FMaker) then ' and no .dproj' else '') + ' found for it';
 end;
 
 { AConfig when it can be used, else nil with the reason. }
@@ -488,7 +488,9 @@ end;
 
 function TProxySettingsFeed.ConfigFor(const AFile: string; out AWhyNot: string): TProxyProjectConfig;
 begin
+  FOwnFails:= False;
   Result:= Pick(AFile, AWhyNot);
+  FOwnFails:= FOwnFails or (Result <> nil);
   { an old file of RAD Studio is kept for the case that the .dproj gives nothing }
   if (Result <> nil) and Result.OlderThanProject and Assigned(FMaker) then
   begin
@@ -533,7 +535,7 @@ begin
             (if FSentPath = '' then 'It answers without the project''s search path'
              else 'It keeps the settings of ' + FSentPath) +
             '. RAD Studio writes the file when its Code Insight option "Generate LSP Config" is on AND its own server is the one selected for Pascal, not this one.';
-    if (FSentPath = '') and not FNoProject then
+    if (FSentPath = '') and FOwnFails then
       FTrouble:= 'drag-lint: no code completion from Delphi here, because the settings of the project are not known: ' + WhyNot +
                  '. Save the unit in a project, or let RAD Studio write the settings file once (wiki page lsp-proxy-merge).';
     Exit;
