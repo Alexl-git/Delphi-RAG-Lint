@@ -2863,7 +2863,7 @@ end;
 
 { True when ACond coming out as AValue proves that the local is not nil: `S <> nil`, Assigned(S) and `S = nil`, each with
   its sign, through brackets, not, and, or. }
-function ProvesNotNil(const ACond: TTSNode; const ASrc: TBytes; const AVar: string; AValue: Boolean): Boolean;  // dl:ok boolean-flag-parameter@cbb0 -- REVIEWED 2026-12-26 GUARDS28: the truth value the condition is taken to have: it is the question, not a mode // dl:ok too-many-exit-points@fda3 -- REVIEWED 2026-12-26 GUARDS28: each Exit answers one kind of condition
+function ProvesNotNil(const ACond: TTSNode; const ASrc: TBytes; const AVar: string; AValue: Boolean): Boolean;  // dl:ok too-many-exit-points@fda3 -- REVIEWED 2026-12-26 GUARDS28: each Exit answers one kind of condition
 begin
   Result := False;
   if ACond.IsNull or (ACond.NamedChildCount = 0) then Exit;
@@ -4047,7 +4047,7 @@ end;
   not entered): ASeen counts the declarations, ABad is set by a non-enum declaration or an explicit
   ordinal (`(a = 1)`). }
 procedure CollectEnumMembers(const N: TTSNode; const ATypeName: string; const ASrc: TBytes;
-  AOut: TList<string>; var ASeen: Integer; var ABad: Boolean);  // dl:ok boolean-flag-parameter@4074 -- REVIEWED 2026-12-10 FP168-FLOW: var accumulator of a recursive walk (set once a bad declaration is seen), not a mode switch
+  AOut: TList<string>; var ASeen: Integer; var ABad: Boolean);
 var
   I  : Integer;
   TyN: TTSNode;

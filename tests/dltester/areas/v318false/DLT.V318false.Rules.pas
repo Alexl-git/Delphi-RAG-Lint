@@ -73,6 +73,14 @@ begin
   Result:= string.Join(' ', Lines);
 end;
 
+{ pCount lines, the text pLine with 1, 2 .. for %0:d. }
+function Numbered(pCount: Integer; const pLine: string): string;
+begin
+  var Lines: TArray<string>:= nil;
+  for var I: Integer:= 1 to pCount do Lines:= Lines + [Format(pLine, [I]) + sLineBreak];
+  Result:= string.Join('', Lines);
+end;
+
 function TDLTV318FalseRulesTest.LintAll(const pFolder, pRule: string): string;
 begin
   var Db: string:= TPath.Combine(FWork, pFolder + '.sqlite');
@@ -108,24 +116,12 @@ const
   REPUBLISHED = 61;
   METHODS = 61;
 begin
-  var Row: string:= '';
-  var Getters: string:= '';
-  var Props: string:= '';
-  for var I: Integer:= 1 to COLUMNS do
-  begin
-    Row:= Row + Format('    fCol%0:d: Integer;'#13#10, [I]);
-    Getters:= Getters + Format('    function GetCol%0:d: Integer; virtual; abstract;'#13#10'    procedure SetCol%0:d(pValue: Integer); virtual; abstract;'#13#10, [I]);
-    Props:= Props + Format('    property Col%0:d: Integer read GetCol%0:d write SetCol%0:d;'#13#10, [I]);
-  end;
-  var Base: string:= '';
-  var Again: string:= '';
-  for var I: Integer:= 1 to REPUBLISHED do
-  begin
-    Base:= Base + Format('    property P%0:d: Integer read FValue;'#13#10, [I]);
-    Again:= Again + Format('    property P%0:d;'#13#10, [I]);
-  end;
-  var Many: string:= '';
-  for var I: Integer:= 1 to METHODS do Many:= Many + Format('    procedure Do%0:d; virtual; abstract;'#13#10, [I]);
+  var Row: string:= Numbered(COLUMNS, '    fCol%0:d: Integer;');
+  var Getters: string:= Numbered(COLUMNS, '    function GetCol%0:d: Integer; virtual; abstract;'#13#10'    procedure SetCol%0:d(pValue: Integer); virtual; abstract;');
+  var Props: string:= Numbered(COLUMNS, '    property Col%0:d: Integer read GetCol%0:d write SetCol%0:d;');
+  var Base: string:= Numbered(REPUBLISHED, '    property P%0:d: Integer read FValue;');
+  var Again: string:= Numbered(REPUBLISHED, '    property P%0:d;');
+  var Many: string:= Numbered(METHODS, '    procedure Do%0:d; virtual; abstract;');
   var Folder: string:= TPath.Combine(FWork, 'members');
   TDirectory.CreateDirectory(Folder);
   TFile.WriteAllText(TPath.Combine(Folder, 'uMembers.pas'), 'unit uMembers;'#13#10'interface'#13#10'type'#13#10 +
@@ -133,9 +129,9 @@ begin
     '  TBase = class'#13#10'  private'#13#10'    FValue: Integer;'#13#10'  protected'#13#10 + Base + '  end;'#13#10 +
     '  TAgain = class(TBase)'#13#10'  published'#13#10 + Again + '  end;'#13#10 +
     '  TMany = class'#13#10'  public'#13#10 + Many + '  end;'#13#10'implementation'#13#10'end.'#13#10, TEncoding.ASCII);
-  var Texts: string:= '';
-  for var Found: TMatch in TRegEx.Matches(LintAll('members', 'own-class-member-count'), '\w+ has \d+ members') do Texts:= Texts + Found.Value + '; ';
-  Assert.AreEqual('TBase has 61 members; TMany has 61 members; ', Texts);
+  var Texts: TArray<string>:= nil;
+  for var Found: TMatch in TRegEx.Matches(LintAll('members', 'own-class-member-count'), '\w+ has \d+ members') do Texts:= Texts + [Found.Value];
+  Assert.AreEqual('TBase has 61 members; TMany has 61 members', string.Join('; ', Texts));
 end;
 
 initialization

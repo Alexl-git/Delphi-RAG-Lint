@@ -75,10 +75,11 @@ implementation
 uses
   DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.DelphiName, { TNameRegEx }
   System.SysUtils
   , System.StrUtils
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions { roIgnoreCase }
   , System.Generics.Collections
   , FireDAC.Comp.Client
   , DRagLint.Storage.SQLite { GetConnection: the direct heirs of one type }
@@ -220,7 +221,7 @@ begin
   if LastLine > Length(FText) then Exit(False);
   var Text: string:= FText[LastLine - 1];
   if LastLine < Length(FText) then Text:= Text + ' ' + FText[LastLine];
-  Result:= TRegEx.IsMatch(Text, EMPTY_CLASS, [roIgnoreCase]);
+  Result:= TNameRegEx.IsMatch(Text, EMPTY_CLASS, [roIgnoreCase]);
 end;
 
 { True when code casts to the class and otherwise at most declares a variable of it. A routine that has it as a parameter
@@ -231,6 +232,7 @@ begin
   var HeirId: Int64:= SymbolAt(AHeir);
   if HeirId <= 0 then Exit;
   var Name: string:= ShortName(AHeir.Name);
+  var DeclaresVariable: TNameRegEx:= TNameRegEx.Create(DECLARES_VARIABLE, [roIgnoreCase]);
   for var Ref: TReference in FStore.FindReferencesTo(HeirId) do
   begin
     var Path: string:= FStore.GetFilePath(Ref.FileId);
@@ -240,7 +242,7 @@ begin
     var Line: string:= Lines[Ref.StartLine - 1];
     if not SameText(Copy(Line, Ref.StartCol, Length(Name)), Name) then Exit(False);
     if Copy(Line, Ref.StartCol + Length(Name), MaxInt).TrimLeft.StartsWith('(') then Result:= True
-    else if not TRegEx.IsMatch(Copy(Line, 1, Ref.StartCol - 1), DECLARES_VARIABLE, [roIgnoreCase]) then Exit(False);
+    else if not DeclaresVariable.IsMatch(Copy(Line, 1, Ref.StartCol - 1)) then Exit(False);
   end;
 end;
 

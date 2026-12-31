@@ -246,7 +246,7 @@ begin
   FFound.Add(F);
 end;
 
-procedure TFreedWalk.ReportUses(const ANode, ALeaf: TTSNode; const AState: TFreedSet; var ATold: Boolean);  // dl:ok boolean-flag-parameter@97c2 -- REVIEWED 2026-12-24 RULEFIX27: a result of the walk, not a mode
+procedure TFreedWalk.ReportUses(const ANode, ALeaf: TTSNode; const AState: TFreedSet; var ATold: Boolean);
 var
   Target: TTSNode;
 begin
