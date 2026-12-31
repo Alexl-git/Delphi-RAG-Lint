@@ -9,21 +9,16 @@ uses
   System.SysUtils,
   DRagLint.Index.Closure;
 
-/// <summary>Sorts the listed units nothing was found for on disk into "missing" and "in the library with no symbols".</summary>
+/// <summary>The lines for the listed units nothing was found for on disk, without those a library of the run knows.</summary>
 /// <param name="pUnits">The units without a file (MissingListedUnits).</param>
 /// <param name="pLibraryDbs">The library indexes of this run; a file that is not there or cannot be read counts as not holding anything.</param>
 /// <param name="pPrefix">Put before each line.</param>
-/// <param name="pMissing">Gets a line for each unit that no library has.</param>
-/// <param name="pNoSymbols">Gets a line for each unit whose file a library has, but without one symbol. A unit with symbols gets no line.</param>
-/// <param name="pUnreadable">The file of a unit in the library that nothing could be read from, '' = none. Such a unit gets the line of
-/// MissingUnitLine for it, in pMissing.</param>
+/// <param name="pLines">Gets MissingUnitLine of each such unit. A unit a library has with symbols gets no line; one whose file a library
+/// has without a symbol is named as found and not readable.</param>
+/// <param name="pUnreadable">Asked when pLibraryDbs do not have the file: the file of that unit in the library that nothing could be
+/// read from, '' = none.</param>
 procedure AddListedUnitLines(const pUnits: TArray<TListedUnit>; const pLibraryDbs: TArray<string>; const pPrefix: string;
-  var pMissing, pNoSymbols: TArray<string>; const pUnreadable: TFunc<string, string>);
-
-/// <summary>Writes the warning for the units in the library with no symbols and forgets them, so a watch says it once.</summary>
-/// <param name="pLines">The lines of AddListedUnitLines; nothing is written for nil.</param>
-procedure WriteNoSymbolUnits(var pLines: TArray<string>);
-
+  var pLines: TArray<string>; const pUnreadable: TFunc<string, string>);
 implementation
 
 uses
@@ -36,7 +31,7 @@ uses
 type
   TLibraryHit = record
     HasSymbols: Boolean;
-    Text      : string; { the file and the index it is in }
+    Path      : string; { the file; '' = no library has it }
   end;
 
 procedure ReadHits(const pDb: string; const pWanted: TDictionary<string, TLibraryHit>);
@@ -60,7 +55,7 @@ begin
         if pWanted.TryGetValue(Name, Hit) and not Hit.HasSymbols then
         begin
           Hit.HasSymbols:= Query.Fields[1].AsInteger <> 0;
-          Hit.Text:= Format('its file %s is in the library index %s', [Path, pDb]);
+          Hit.Path:= Path;
           pWanted[Name]:= Hit;
         end;
         Query.Next;
@@ -76,7 +71,7 @@ begin
 end;
 
 procedure AddListedUnitLines(const pUnits: TArray<TListedUnit>; const pLibraryDbs: TArray<string>; const pPrefix: string;
-  var pMissing, pNoSymbols: TArray<string>; const pUnreadable: TFunc<string, string>);
+  var pLines: TArray<string>; const pUnreadable: TFunc<string, string>);
 begin
   if pUnits = nil then Exit;
   var Wanted: TDictionary<string, TLibraryHit>:= TDictionary<string, TLibraryHit>.Create;
@@ -87,22 +82,13 @@ begin
     begin
       var Hit: TLibraryHit:= Wanted[Listed.UnitName.ToLower];
       if Hit.HasSymbols then Continue;
-      var Unreadable: string:= pUnreadable(Listed.UnitName);
-      if (Unreadable <> '') or (Hit.Text = '') then pMissing:= pMissing + [pPrefix + MissingUnitLine(Listed, Unreadable)]
-      else
-        pNoSymbols:= pNoSymbols + [Format('%sunit %s: %s with 0 symbols, so nothing of it can be looked up', [pPrefix, Listed.UnitName, Hit.Text])];
+      var Unreadable: string:= Hit.Path;
+      if Unreadable = '' then Unreadable:= pUnreadable(Listed.UnitName);
+      pLines:= pLines + [pPrefix + MissingUnitLine(Listed, Unreadable)];
     end;
   finally
     Wanted.Free;
   end;
-end;
-
-procedure WriteNoSymbolUnits(var pLines: TArray<string>);
-begin
-  if pLines = nil then Exit;
-  Writeln(Format('WARNING: %d unit(s) that the program lists are in the library index with 0 symbols:', [Length(pLines)]));
-  for var Line: string in pLines do Writeln('  ', Line);
-  pLines:= nil;
 end;
 
 end.

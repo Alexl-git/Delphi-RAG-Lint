@@ -33,7 +33,7 @@ type
     [Test] procedure NoLibraryWarnsAllThree;
     /// <summary>With --library-db a unit of that library is not missing; a unit nobody has still is.</summary>
     [Test] procedure LibraryDbUnitIsNotMissing;
-    /// <summary>A unit whose file is in the library with no symbols has its own wording.</summary>
+    /// <summary>A unit whose file is in the library with no symbols is not called missing: found, but not readable.</summary>
     [Test] procedure UnitWithoutSymbolsHasItsOwnWording;
     /// <summary>The dry run says the same as the run.</summary>
     [Test] procedure DryRunLooksIntoTheLibraryToo;
@@ -66,7 +66,7 @@ uses
 const
   MISSING = 'unit %s: not found in the project, on its search path or in the library';
   EXT_COUNT = 'select count(*) from refs where external_target is not null and external_target <> ''''';
-  NO_SYMBOLS = 'with 0 symbols';
+  NO_SYMBOLS = 'unit lempty: found in the library, but nothing could be read from it';
 
 procedure TDLTV315LibraryLinkTest.SetupFixture;
 begin
@@ -135,14 +135,13 @@ begin
   var Text: string:= IndexProject('withlib.sqlite', ['--library-db', FLibDb]);
   Assert.DoesNotContain(Text, Format(MISSING, ['lbase']));
   Assert.Contains(Text, Format(MISSING, ['lgone']));
-  Assert.Contains(Text, 'WARNING: 1 unit(s) that the program lists are missing');
+  Assert.Contains(Text, 'WARNING: 2 unit(s) that the program lists are missing'); { lempty and lgone }
 end;
 
 procedure TDLTV315LibraryLinkTest.UnitWithoutSymbolsHasItsOwnWording;
 begin
   var Text: string:= IndexProject('empty.sqlite', ['--library-db', FLibDb]);
   Assert.DoesNotContain(Text, Format(MISSING, ['lempty']));
-  Assert.Contains(Text, 'unit lempty: ');
   Assert.Contains(Text, NO_SYMBOLS);
 end;
 

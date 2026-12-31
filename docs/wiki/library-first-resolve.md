@@ -48,7 +48,7 @@ library is not checked; its other readiness stamps are.
 A unit that the program or package lists, whose file is found neither in the project nor on its
 search path, is looked up in the library of the run (`--library-db`, else the section's
 `libraryResolve`). A unit that is there is not reported. A unit whose file is there with 0 symbols
-is reported in a warning of its own.
+is reported as "found in the library, but nothing could be read from it".
 
 ## The marker
 

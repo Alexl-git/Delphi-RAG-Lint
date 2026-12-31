@@ -2155,7 +2155,6 @@ var
     section: the section still indexes what it can, then fails. }
   DeadProjects   : TArray<string>                            ;
   MissingUnits   : TArray<string>                            ; { 2.12: listed units without a file, named after the summary line }
-  NoSymbolUnits  : TArray<string>                            ; { listed units the library has with 0 symbols }
   { The section's in-scope set and the roots eviction is bounded to. For a
     closure section both are accumulated across the section's project files; for
     a folder/library section the walk itself answers the first (VisitedFiles). }
@@ -2491,7 +2490,7 @@ begin
               var SectionLibDbs: TArray<string>:= nil; { a unit of the library this section resolves against is not missing }
               if PreGate.Active then SectionLibDbs:= [PreGate.LibDb];
               AddListedUnitLines(MissingListedUnits(CR, Resolver.ReadPlatformLibraryPaths(SectionBuild.Platform)), SectionLibDbs,
-                ExtractFileName(F) + ': ', MissingUnits, NoSymbolUnits,
+                ExtractFileName(F) + ': ', MissingUnits,
                 function(pName: string): string
                 begin
                   Result:= UnreadableLibraryUnit(SectionLibrary, pName);
@@ -2836,7 +2835,6 @@ begin
     WriteLeftOut(SectionLeftOut);
     WriteIndexPages(Store, AItem.DbPath, '    ');
     WriteMissingUnits(MissingUnits);
-    WriteNoSymbolUnits(NoSymbolUnits);
     { F1: a section with a file that failed to store is a FAILED section -- the
       failed file keeps its old rows. Read the count before the warm below
       releases the indexer. The rule cache is still warmed: the rows that did
@@ -5117,7 +5115,6 @@ begin
   IdxStudio:= Default(TTargetStudio); { read by the summary only when --project resolved it below }
   var IdxSearchPaths: TArray<string>:= nil; { 1.67 COND-SEL: the closure's search path, for the copies' includes }
   var MissingUnits: TArray<string>:= nil; { 2.12: listed units without a file, named after the Done line }
-  var NoSymbolUnits: TArray<string>:= nil;
   var LostUnits: TArray<TListedUnit>:= nil; { judged when the library of the run is known }
   // Resolve target folders once (--scan-libraries / --project) or fall back
   // to the explicit path. The watch loop re-walks these on every tick;
@@ -5347,16 +5344,12 @@ begin
   var MissingLibDbs: TArray<string>:= AArgs.LibraryDbs;
   if (MissingLibDbs = nil) and IdxGate.Active then MissingLibDbs:= [IdxGate.LibDb];
   var UnreadableDb: string:= if (IdxNamedDb <> '') and (Length(AArgs.LibraryDbs) = 0) then IdxNamedDb else LintLibraryDb(AArgs);
-  AddListedUnitLines(LostUnits, MissingLibDbs, '', MissingUnits, NoSymbolUnits,
+  AddListedUnitLines(LostUnits, MissingLibDbs, '', MissingUnits,
     function(pName: string): string
     begin
       Result:= UnreadableLibraryUnit(UnreadableDb, pName);
     end);
-  if AArgs.DryRun then
-  begin
-    WriteMissingUnits(MissingUnits);
-    WriteNoSymbolUnits(NoSymbolUnits);
-  end;
+  if AArgs.DryRun then WriteMissingUnits(MissingUnits);
   if AArgs.DryRun then
   begin
     Writeln('--dry-run: NOT indexing. Re-run without --dry-run to index.');
@@ -6025,7 +6018,6 @@ begin
     WriteLeftOut(LeftOut);
     WriteIndexPages(Store, ResolvedDb, '');
     WriteMissingUnits(MissingUnits);
-    WriteNoSymbolUnits(NoSymbolUnits);
     if (AArgs.ProjectPath <> '') or AArgs.AsJson then WriteIndexStudioSummary(IdxStudio, AArgs.AsJson, Store); { 2.8 JSON28: --json has a document for a folder too }
     AnyFileFailed:= AnyFileFailed or (TickFailed > 0);
     if not AArgs.Watch then Break;
