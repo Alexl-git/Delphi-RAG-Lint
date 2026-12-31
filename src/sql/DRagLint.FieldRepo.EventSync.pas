@@ -88,7 +88,7 @@ function EventSyncJournal(const pForm: string): string;
 /// <param name="pForm">The .dfm file of the target.</param>
 /// <returns>The files.</returns>
 /// <exception cref="EFesError">There is no such run, a backup is missing, or a file was changed since.</exception>
-function UndoEventSync(const pForm: string): TArray<string>;  // dl:ok doc-drift@a45e -- REVIEWED 2026-12-31 FIELDREPO316: raised through Exception.RaiseOuterException, which the rule does not follow
+function UndoEventSync(const pForm: string): TArray<string>;
 
 type
 
