@@ -8,6 +8,7 @@ TDLV314ClassTest.M1_EveryTypeAsMeasured
 TDLV314ClassTest.M2_TheTableHasBothNumericCases
 TDLV314ClassTest.O1_OlderFormIsRepaired
 TDLV314ClassTest.O2_OwnDescendant
+TDLV314ClassTest.O3_OwnDescendantIsRead
 TDLV314ClassTest.S1_StatedClassIsKept
 TDLV314ClassTest.S2_UsualClassIsNotStored
 TDLV314ClassTest.S3_BdeFormSaysNothing

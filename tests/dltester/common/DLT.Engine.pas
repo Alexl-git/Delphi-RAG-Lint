@@ -157,6 +157,8 @@ uses
   DLT.Process,
   DRagLint.CLI,
   DRagLint.Core.ControlChannel,
+  DRagLint.Diagnostics.ParseCache,
+  DRagLint.Preprocess.Types,
   DRagLint.Lint.QueryRules;
 
 type
@@ -424,6 +426,8 @@ begin
       { The CLI dpr's two lines before Run (drag-lint.dpr): one number format. }
       FormatSettings.DecimalSeparator:= '.';  // dl:ok global-formatsettings-modified@b707 -- REVIEWED 2026-12-02 DTEST0: the in-process twin of drag-lint.dpr's own first statement; the engine prints through the global
       FormatSettings.ThousandSeparator:= ',';  // dl:ok global-formatsettings-modified@5da9 -- REVIEWED 2026-12-02 DTEST0: the in-process twin of drag-lint.dpr's own second statement
+      { A new process parses without preprocessing until its verb asks for it; `index` or `lint` of an earlier run must not decide for this one. }
+      TAstParseCache.SetPreprocess(False, Default(TDefineProfile));
       Sw:= TStopwatch.StartNew;
       { PREVIEWJSON24: a fix's proof step spawns the engine exe; in this process ParamStr(0) is the tester, so name the engine }
       var OldEngineEnv: string:= GetEnvironmentVariable('DRAGLINT_EXE');

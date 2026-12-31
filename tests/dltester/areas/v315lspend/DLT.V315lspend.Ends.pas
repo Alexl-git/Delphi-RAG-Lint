@@ -59,6 +59,7 @@ uses
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
+  DLT.Companions,
   DLT.Paths,
   DLT.Process,
   DLT.T3s1.Common,
@@ -240,6 +241,7 @@ end;
 { Holds one thread after the other, each in a run of its own; AMin = so many there are at least. }
 procedure TDLTV315lspendEndsTest.HoldEach(const AArgs: string; AMin: Integer);
 begin
+  if TDLCompanions.EngineIs32Bit then Assert.Pass('SKIP: this debugger stops a 64-bit engine only, kernel32 of a 32-bit process is at another address');
   var Red: TArray<string>:= nil;
   var All: TArray<string>:= nil;
   var Count: Integer:= 0;
@@ -259,7 +261,7 @@ end;
 
 procedure TDLTV315lspendEndsTest.Proxy_Pumps;
 begin
-  HoldEach('lsp --proxy --delphi-lsp "' + TPath.Combine(GetEnvironmentVariable('WINDIR'), 'System32\hostname.exe') + '"', 2);
+  HoldEach('lsp --proxy --delphi-lsp "' + TPath.Combine(TDLPaths.ExeDir, 'stub-engine.exe') + '"', 2);
 end;
 
 procedure TDLTV315lspendEndsTest.Control_Listeners;

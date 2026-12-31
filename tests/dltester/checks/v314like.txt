@@ -6,10 +6,10 @@ TDLV314LikeDialogTest.D3_TwoGrids
 TDLV314LikeDialogTest.D4_NoPlan
 TDLV314LikeDialogTest.D5_Undo
 @TDLV314LikeDialogTest.D6_Layout
-TDLV314LikeDialogTest.D7_ApplyWrites
 	.144
 	.192
 	.96
+TDLV314LikeDialogTest.D7_ApplyWrites
 TDLV314LikeTest.A1_ApplyOnAnEmptyDataset
 TDLV314LikeTest.A2_SecondRunIsEmpty
 TDLV314LikeTest.A3_CalcOrder

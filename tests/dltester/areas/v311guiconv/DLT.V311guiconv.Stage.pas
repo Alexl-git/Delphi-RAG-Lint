@@ -1,7 +1,8 @@
 unit DLT.V311guiconv.Stage;
 
 /// <summary>What the rule editor needs to run without anything of this computer: a folder with the editor, an engine and a small platform library.</summary>
-/// <remarks>Made once per tester process. The library holds the real units of the installed Delphi that the tests convert between (Vcl.StdCtrls,
+/// <remarks>Made once per tester process; the library is indexed once per run (TDLSharedFixture)
+/// and copied for each process, because the programs under test write into it. It holds the real units of the installed Delphi that the tests convert between (Vcl.StdCtrls,
 /// FireDAC.Comp.Client ...) and the written units of tests\fixtures\v311\guiconv for BDE and DevExpress names; the PowerShell drivers read the
 /// library of the developer instead. Beside the editor stands EngineShim (tests\tools\checkers) in the name of the engine: it can make a verb
 /// slow and writes down every call. Not thread-safe.</remarks>
@@ -90,6 +91,7 @@ uses
   System.SysUtils,
   DLT.Paths,
   DLT.Process,
+  DLT.SharedFixture,
   DLT.T2c4.Common,
   DLT.WorkDir;
 
@@ -102,6 +104,8 @@ const
     'data\Data.DB.pas', 'data\firedac\FireDAC.Comp.Client.pas', 'data\firedac\FireDAC.Comp.DataSet.pas', 'data\firedac\FireDAC.Stan.Option.pas',
     'data\firedac\FireDAC.Stan.Intf.pas');
   LIB_NAME = 'library-Win64-D13';
+  LIB_FIXTURE = 'guiconv-library';
+  LIB_FOLDER = 'lib';
   INDEX_MS = 1_800_000;
   LOG_NAME = 'calls.log';
   DELAY_NAME = 'delay.txt';
@@ -128,9 +132,10 @@ begin
     if MatchText(TPath.GetExtension(F), ['.dll']) then Link(F, TPath.Combine(Real, TPath.GetFileName(F)));
   Link(Source, TPath.Combine(Real, 'drag-lint.exe'));
   if TDirectory.Exists(TPath.Combine(From, 'rules')) then TDirectory.Copy(TPath.Combine(From, 'rules'), TPath.Combine(Real, 'rules'));
-  var Lib: string:= TPath.Combine(FDir, 'lib').Replace('\', '\\');
+  var Lib: string:= TPath.Combine(FDir, LIB_FOLDER).Replace('\', '\\');
+  var LibSrc: string:= TPath.Combine(TDLSharedFixture.PathOf(LIB_FIXTURE), 'src').Replace('\', '\\');
   TFile.WriteAllText(TPath.Combine(Real, 'drag-lint.json'), Format('{"settings":{"defaultPlatform":"Win64"},"indexes":{"outDir":"%s","sections":[{"name":"%s","platform":"Win64","include":["%s"]}]}}',
-    [Lib, LIB_NAME, Lib + '\\src']), TEncoding.ASCII);
+    [Lib, LIB_NAME, LibSrc]), TEncoding.ASCII);
   var Shim: string:= TC4Fx.CheckerExe('EngineShim', 'System;Winapi');
   if Shim = '' then raise EInvalidOperation.Create('EngineShim did not compile');
   Link(Shim, TPath.Combine(FDir, 'drag-lint.exe'));
@@ -138,11 +143,16 @@ end;
 
 class procedure TGuiStage.MakeLibrary;
 begin
-  var Src: string:= TPath.Combine(FDir, 'lib\src');
-  TDirectory.CreateDirectory(Src);
-  for var U: string in UNITS do TFile.Copy(TPath.Combine(STUDIO_SOURCE, U), TPath.Combine(Src, TPath.GetFileName(U)));
-  for var F: string in TDirectory.GetFiles(TDLPaths.Repo(FIXTURES + '\lib')) do TFile.Copy(F, TPath.Combine(Src, TPath.GetFileName(F)));
-  RunEngine(['index', Src, '--db', TPath.Combine(FDir, 'lib\' + LIB_NAME + '.sqlite')], 'index of the small platform library');
+  var Made: string:= TDLSharedFixture.Folder(LIB_FIXTURE, procedure(pDir: string)
+    begin
+      var Src: string:= TPath.Combine(pDir, 'src');
+      TDirectory.CreateDirectory(Src);
+      for var U: string in UNITS do TFile.Copy(TPath.Combine(STUDIO_SOURCE, U), TPath.Combine(Src, TPath.GetFileName(U)));
+      for var F: string in TDirectory.GetFiles(TDLPaths.Repo(FIXTURES + '\lib')) do TFile.Copy(F, TPath.Combine(Src, TPath.GetFileName(F)));
+      RunEngine(['index', Src, '--db', TPath.Combine(pDir, LIB_NAME + '.sqlite')], 'index of the small platform library');
+    end);
+  TDirectory.CreateDirectory(TPath.Combine(FDir, LIB_FOLDER));
+  TFile.Copy(TPath.Combine(Made, LIB_NAME + '.sqlite'), TPath.Combine(FDir, LIB_FOLDER + '\' + LIB_NAME + '.sqlite'));
 end;
 
 class procedure TGuiStage.Build;
@@ -181,7 +191,8 @@ end;
 
 class function TGuiStage.LibraryUnits: Integer;
 begin
-  Result:= Length(TDirectory.GetFiles(TPath.Combine(Dir, 'lib\src')));
+  Dir;
+  Result:= Length(TDirectory.GetFiles(TPath.Combine(TDLSharedFixture.PathOf(LIB_FIXTURE), 'src')));
 end;
 
 class procedure TGuiStage.Slow(const pVerb: string; pMs: Integer);

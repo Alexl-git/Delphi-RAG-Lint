@@ -234,6 +234,7 @@ uses
 
 const
   GO_ON = -1;
+  SHARED_FOLDER = 'shared';
   EXIT_GREEN = 0;
   EXIT_RED = 1;
   EXIT_FATAL = 2;
@@ -1031,7 +1032,7 @@ end;
 function TDLBTesterRun.CleanUp(pExit: Integer): Integer;
 begin
   Result:= pExit;
-  var Gone: TArray<string>:= [TPath.Combine(FWork, 'hermetic-engine')];
+  var Gone: TArray<string>:= [TPath.Combine(FWork, 'hermetic-engine'), TPath.Combine(FWork, SHARED_FOLDER)];
   if (FOpt.WorkDir = '') and (GetEnvironmentVariable('DL_KEEP_WORKDIR') <> '1') then Gone:= [FWork];
   if FP4Dir <> '' then
     if (pExit = EXIT_GREEN) or TDLBChild.Closed then Gone:= Gone + [FP4Dir]
@@ -1064,6 +1065,8 @@ begin
   try
     { every index a test builds leaves one entry in the rule cache: not in the user's own folder (2.8) }
     if GetEnvironmentVariable('DRAGLINT_RULE_CACHE_DIR') = '' then SetEnv('DRAGLINT_RULE_CACHE_DIR', TPath.Combine(FWork, 'rule-cache'));
+    { what the shards of this run make once and only read (DLT.SharedFixture) }
+    SetEnv('DLTESTER_SHARED_DIR', TPath.Combine(FWork, SHARED_FOLDER));
     SetEnv('DLTESTER_ENGINE_EXE', TDLBEngine.Hermetic(FOpt.Exe, FWork));
     Say(Format('NOTE: global atoms of this window station: %d of 16384 used', [TDLJobAtoms.Used]));
     Say(Format('NOTE: process-route engine: %s; mode=%s%s', [GetEnvironmentVariable('DLTESTER_ENGINE_EXE'), FMode,

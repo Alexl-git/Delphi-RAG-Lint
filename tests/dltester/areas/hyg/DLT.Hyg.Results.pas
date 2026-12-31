@@ -32,11 +32,14 @@ type
     [Test] procedure RunEndCarriesCounts;
     /// <summary>Past the threshold the file is renamed results-&lt;date&gt;.tsv; only 3 are kept.</summary>
     [Test] procedure RotationKeepsLastThree;
+    /// <summary>After the start of a run DLTESTER_RESULTS names another file: a tester that a test starts writes no rows into this run's file.</summary>
+    [Test] procedure ResultsPathStaysWithTheRun;
   end;
 
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -74,6 +77,29 @@ begin
   Result:= [];
   for var L: string in TFile.ReadAllLines(pPath) do
     if L <> '' then Result:= Result + [L];
+end;
+
+procedure THygResultsTests.ResultsPathStaysWithTheRun;
+const
+  VAR_NAME = 'DLTESTER_RESULTS';
+begin
+  var Base: string:= TDLTemp.NewTestDir('HygResults', 'taken');
+  var Mine: string:= TDLResultsWriter.DefaultPath(Base);
+  var Children: string:= GetEnvironmentVariable(VAR_NAME);
+  Assert.AreNotEqual('', Children, 'set by the logger of this run');
+  Assert.AreNotEqual(Mine, Children, 'the file of this run');
+  var Given: string:= TPath.Combine(Base, 'given.tsv');
+  var Others: string:= TPath.Combine(Base, 'others.tsv');
+  SetEnvironmentVariable(VAR_NAME, PChar(Given));
+  try
+    Assert.AreEqual(Given, TDLResultsWriter.TakePath(Base, Others));
+    Assert.AreEqual(Others, GetEnvironmentVariable(VAR_NAME), 'what a child inherits');
+    Assert.AreEqual(Given, TDLResultsWriter.DefaultPath(Base), 'the run itself still knows its file');
+  finally
+    SetEnvironmentVariable(VAR_NAME, PChar(Mine));
+    TDLResultsWriter.TakePath(Base, Children);
+  end;
+  Assert.AreEqual(Mine, TDLResultsWriter.DefaultPath(Base));
 end;
 
 procedure THygResultsTests.LineHasEightColumnsInOrder;

@@ -8128,6 +8128,57 @@ var
     end;
   end;
 
+  { 2.15 --list-delete: the server units of the tables of the run that have no List and Delete get them; the class with both is
+    written once, when the folder has none }
+  procedure AddListDelete;
+  begin
+    var Needed: Boolean:= False;
+    for var Name: string in RunIdents do
+    begin
+      var FileName: string:= TPath.Combine(pServerDir, ORM_PAS_PREFIX + Name + '_SERVER' + ORM_FILE_EXT);
+      if not TFile.Exists(FileName) then
+        Continue;
+      var At: Integer:= L.Count - 1;
+      while (At >= 0) and not SameText(ExpandFileName(L[At].FileName), ExpandFileName(FileName)) do
+        Dec(At);
+      var Before: string:= ReadUnitText(FileName);
+      var Text: string:= OrmTextToPlan(if At < 0 then Before else L[At].NewText);
+      if OrmHasListService(Text) then
+        Continue;
+      var NewText: string;
+      var Why: string:= if IsAsciiText(Text) then OrmAddListService(Text, Name, NewText) else 'the unit holds a character above 127';
+      if Why <> '' then
+      begin
+        pSkipped.Add(FileName + ': REFUSED List and Delete, ' + Why);
+        Continue;
+      end;
+      Needed:= True;
+      var Change: TOrmFileChange:= ChangeOf(FileName, Before, OrmWithOwnLineEnds(Before, NewText), True);
+      if At < 0 then
+        L.Add(Change)
+      else
+      begin
+        { the kind of the change (new / changed / unchanged) is that of the new text; what UpdateRegions said of it stays }
+        Change.Regions:= L[At].Regions;
+        Change.UsesChanges:= L[At].UsesChanges;
+        Change.FormChanges:= L[At].FormChanges;
+        Change.FormKept:= L[At].FormKept;
+        L[At]:= Change;
+      end;
+    end;
+    var ListUnit: string:= TPath.Combine(pServerDir, ORM_LIST_UNIT + ORM_FILE_EXT);
+    if not Needed or TFile.Exists(ListUnit) or (Assigned(pResolver) and (pResolver(ORM_LIST_CLASS) <> '')) then
+      Exit;
+    var Lines: TStringList:= TStringList.Create;
+    try
+      Gen.StorageUnit:= OrmStorageUnit([pServerDir, pCodeDir], pResolver, ofoPublicBase in pForm);
+      Gen.GenerateListUnit(Lines);
+      L.Add(OrmPlanFile(ListUnit, Lines));
+    finally
+      Lines.Free;
+    end;
+  end;
+
   { 2.12: NextID of a server unit written up to 2.11 reads a row the command has not fetched. It stands outside the regions, so every unit
     in the folders gets the repair, also one whose regions stay as they are; with --table only the units of these tables }
   procedure RepairNumbers;
@@ -8312,6 +8363,8 @@ begin
     for var Name: string in Gen.TableNames do
       RepoIdents:= RepoIdents + [OrmIdentifier(Name)];
     RepairNumbers;
+    if (ofoListDelete in pForm) and (pServerDir <> '') then
+      AddListDelete;
     OrmListOtherSelfCopies([pCodeDir, pServerDir, pClientDir], AllFiles, RepoIdents, RunIdents, pSkipped);
     { 2.7 ORMBIN27: the shared base units follow the form too; whoever calls Writer / Reader is named }
     if [ofoBinaryServices, ofoKeepOld] * pForm = [ofoBinaryServices] then
