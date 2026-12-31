@@ -494,7 +494,7 @@ var
 
     function NumberOf(const AConst: TSymbol): Int64;
     begin
-      Result:= StrToInt64Def(TRegEx.Match(AConst.Signature, '(?<== )(\$[0-9A-Fa-f]+|\d+)$').Value, NO_NUMBER);
+      Result:= StrToInt64Def(Trim(AConst.Signature.Substring(AConst.Signature.LastIndexOf('=') + 1)), NO_NUMBER);
     end;
 
   begin
