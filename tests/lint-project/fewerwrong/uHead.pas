@@ -12,6 +12,7 @@ const
 
 function UsedHereOnly: Integer; // HIT unused-public-symbol
 function UsedElsewhere: Integer;
+procedure Refresh; // HIT unused-public-symbol
 procedure Go; // HIT unused-public-symbol
 
 implementation
@@ -27,6 +28,11 @@ end;
 function UsedElsewhere: Integer;
 begin
   Result := 2;
+end;
+
+procedure Refresh;
+begin
+  Writeln('a method of uKeep has the same name');
 end;
 
 procedure Go;

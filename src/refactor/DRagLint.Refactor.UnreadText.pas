@@ -46,6 +46,7 @@ type
     procedure LoadBranches;
     procedure NoteWords(const pCode: string; pLine: Integer);
     function LinesOf(const pPath: string): TSourceLines;
+    function CanSee(const pPath, pUnitFile: string): Boolean;
     function IsMention(const pCode, pName: string; pKind: TUnreadMention; pAt: Integer): Boolean;
     function InIncludes(const pTexts: TArray<string>; pFirst: Integer; const pFolder, pName: string; pKind: TUnreadMention; pDepth: Integer): string;
   public
@@ -57,9 +58,11 @@ type
     /// <param name="pName">The bare name.</param>
     /// <param name="pKind">Which uses count.</param>
     /// <param name="pNotIn">A file whose own text does not count; '' = every file counts.</param>
+    /// <param name="pUnitFile">The unit that declares the name; '' = not asked. A Pascal file that does not name this unit cannot mean the
+    /// name with it and does not count; an include file counts always.</param>
     /// <returns>'' when there is none, else the name, the file, the line and why the index does not hold it.</returns>
     /// <remarks>The first call reads every Pascal file of the index.</remarks>
-    function InProject(const pName: string; pKind: TUnreadMention; const pNotIn: string = ''): string;
+    function InProject(const pName: string; pKind: TUnreadMention; const pNotIn: string = ''; const pUnitFile: string = ''): string;
     /// <summary>The first use of a name in unread text within some lines of one file, the include files taken in there included.</summary>
     /// <param name="pConn">The index that holds the file: the one of the project or a library index.</param>
     /// <param name="pFileId">files.id in that index.</param>
@@ -192,7 +195,16 @@ begin
   Result:= IsDeclared = (pKind = umDeclared);
 end;
 
-function TUnreadText.InProject(const pName: string; pKind: TUnreadMention; const pNotIn: string): string;
+{ Can this file see what the unit declares? }
+function TUnreadText.CanSee(const pPath, pUnitFile: string): Boolean;
+begin
+  if (pUnitFile = '') or SameText(pPath, pUnitFile) or SameText(ExtractFileExt(pPath), INCLUDE_EXT) then Exit(True);
+  var UnitName: string:= TPath.GetFileNameWithoutExtension(pUnitFile);
+  UnitName:= UnitName.Substring(UnitName.LastIndexOf('.') + 1); { a namespace may be left out }
+  Result:= TNameRegEx.IsMatch(string.Join(#10, LinesOf(pPath).Code), '(?<!\w)' + TNameRegEx.Escape(UnitName) + '(?!\w)', [roIgnoreCase]);
+end;
+
+function TUnreadText.InProject(const pName: string; pKind: TUnreadMention; const pNotIn, pUnitFile: string): string;
 begin
   Result:= '';
   LoadProject;
@@ -209,7 +221,8 @@ begin
       if not IsMention(Line.Code, pName, pKind, Hit.Index) then Continue;
       if Line.Place.FileId <> KnownOf then LoadKnownPlaces(FConn, Line.Place.FileId, pName, FKnown);
       KnownOf:= Line.Place.FileId;
-      if not FKnown.ContainsKey(IntToStr(Line.Place.Line)) and not FKnown.ContainsKey(Format('%d:%d', [Line.Place.Line, Hit.Index])) then
+      if not FKnown.ContainsKey(IntToStr(Line.Place.Line)) and not FKnown.ContainsKey(Format('%d:%d', [Line.Place.Line, Hit.Index])) and
+        CanSee(Line.Place.Path, pUnitFile) then
         Exit(Format('%s at %s:%d %s', [pName, ExtractFileName(Line.Place.Path), Line.Place.Line, Line.Place.Why]));
     end;
   end;

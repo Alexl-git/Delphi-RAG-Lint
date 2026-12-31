@@ -41,6 +41,9 @@ end;
 procedure TBoard.Fill;
 begin
   Take(TShape.Create);
+  {$IFDEF WIRED}
+  Refresh; { a method of another build, not the routine of uHead: this unit does not use uHead }
+  {$ENDIF}
 end;
 
 procedure DrawKept(const pShape: IShape);

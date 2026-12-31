@@ -11,7 +11,7 @@ type
   /// an include directive, or a branch of a conditional that this build leaves out.</summary>
   /// <remarks>Rules: unused-parameter, write-only-local, overwrite-before-read, method-could-be-static, empty-procedure-body (the text of the
   /// routine counts); unused-global, unused-private-member (the text of the unit); unused-public-symbol and unused-global for a name of the
-  /// interface section (every file of the index; a routine that "is only referenced within its own unit": every other file). A finding
+  /// interface section (every file of the index that names the unit; a routine that "is only referenced within its own unit": every other file). A finding
   /// whose name does not stand there is kept, so an include file alone silences nothing, except for method-could-be-static and
   /// empty-procedure-body: they speak of the whole body. An include file that is not found can name anything, but not one in front of the
   /// interface section: that is a file of defines.</remarks>
@@ -160,7 +160,8 @@ begin
         Continue;
       end;
       if Project = nil then Project:= TUnreadText.Create((AStore as TSQLiteSymbolStore).GetConnection);
-      if Project.InProject(Source.NameIn(Finding), umUse, if Finding.Message.Contains(OWN_UNIT_ONLY) then Finding.FilePath else '') = '' then Kept.Add(Finding);
+      var OwnFile: string:= if Finding.Message.Contains(OWN_UNIT_ONLY) then Finding.FilePath else '';
+      if Project.InProject(Source.NameIn(Finding), umUse, OwnFile, Finding.FilePath) = '' then Kept.Add(Finding);
     end;
     Result:= Kept.ToArray;
   finally
