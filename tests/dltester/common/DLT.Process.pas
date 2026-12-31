@@ -456,10 +456,11 @@ end;
 function DatabasesOf(const pArgs: array of string): TArray<string>;
 begin
   Result:= [];
+  var Named: TRegEx:= TRegEx.Create('[a-z]:\\[^;"|<>*?]+?\.fdb', [roIgnoreCase]);
   for var A: string in pArgs do
     if TDirectory.Exists(A) then Result:= Result + TDirectory.GetFiles(A, '*.fdb')
     else
-      for var M: TMatch in TRegEx.Matches(A, '[a-z]:\\[^;"|<>*?]+?\.fdb', [roIgnoreCase]) do
+      for var M: TMatch in Named.Matches(A) do
         if TFile.Exists(M.Value) then Result:= Result + [M.Value];
 end;
 
