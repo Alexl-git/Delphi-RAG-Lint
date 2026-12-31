@@ -39,9 +39,11 @@ type
     /// <param name="pEngine">As Folder64.</param>
     /// <returns>Full path; existence is not checked.</returns>
     class function Sqlite64(const pEngine: string = ''): string;
-    /// <summary>Gives a 32-bit child the 32-bit half of the private Firebird: FIREBIRD names its x86 folder and PATH begins with it. Any other child gets what the test set.</summary>
+    /// <summary>Gives a 32-bit child the 32-bit half of the private Firebird: FIREBIRD names its x86 folder and PATH begins with it. Any other child gets what the test set.
+    /// While FIREBIRD names a private Firebird, this waits for the Firebird turn of the PC first (2.17).</summary>
     /// <param name="pExe">The program that is about to be started.</param>
     /// <returns>For LeaveChild, right after the start.</returns>
+    /// <exception cref="EDLFbTurn">The turn did not come within its limit.</exception>
     /// <remarks>One root cannot serve both: Firebird loads plugins\engine13.dll from it, and a program can load only the DLL of its own width.
     /// A test starts the 32-bit engine and the 64-bit isql in turn, so the choice is made at each start and not in the tests.</remarks>
     class function EnterChild(const pExe: string): TDLChildEnv;
@@ -75,12 +77,14 @@ uses
   System.IOUtils,
   System.SyncObjs,
   System.RegularExpressions,
+  DLT.FbTurn,
   DLT.Paths,
   DLT.Process;
 
 const
   SQLITE = 'sqlite3.dll';
   FIREBIRD = 'FIREBIRD';
+  ENGINE_DLL = 'plugins\engine13.dll';
   RETRY_MS = 100;
   VERSION_MS = 60_000;
   VERSION_SOURCE = 'src\core\DRagLint.Core.Model.pas';
@@ -130,12 +134,14 @@ end;
 
 class function TDLCompanions.EnterChild(const pExe: string): TDLChildEnv;
 begin
+  { TDLFbScratch.Embed took the turn, but the end of a fixture gives it back, and the next fixture may use the same copy }
+  if TFile.Exists(TPath.Combine(GetEnvironmentVariable(FIREBIRD), ENGINE_DLL)) then TDLFbTurn.Take;
   { two test threads may start an engine at once; the environment is one for the process }
   GChildLock.Enter;
   Result:= Default(TDLChildEnv);
   Result.Firebird:= GetEnvironmentVariable(FIREBIRD);
   var Half: string:= TPath.Combine(Result.Firebird, FB_X86);
-  if (Result.Firebird = '') or not TFile.Exists(TPath.Combine(Half, 'plugins\engine13.dll')) or not Is32Bit(pExe) then Exit;
+  if (Result.Firebird = '') or not TFile.Exists(TPath.Combine(Half, ENGINE_DLL)) or not Is32Bit(pExe) then Exit;
   Result.Changed:= True;
   Result.Path:= GetEnvironmentVariable('PATH');
   SetEnvironmentVariable(FIREBIRD, PChar(Half));
