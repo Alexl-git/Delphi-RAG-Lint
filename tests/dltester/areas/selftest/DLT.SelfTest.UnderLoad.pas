@@ -29,6 +29,8 @@ type
     procedure Measured(const pLoad: Double; pReds, pRuns, pNotes: Integer; pRed: Boolean);
     /// <summary>The hold doubles until enough was seen, and the answer is False when it never is.</summary>
     [Test] procedure HoldDoubles;
+    /// <summary>A wait ends with True at the first look that is good, and with False when none is.</summary>
+    [Test] procedure WaitUntilLooks;
     /// <summary>The span of a busy thread is above 0 and never above 100.</summary>
     [Test] procedure LoadIsAPercentage;
   end;
@@ -86,6 +88,25 @@ begin
       Result:= False;
     end), 'control: never enough');
   Assert.AreEqual('10 20 40 80 160 ', Holds);
+end;
+
+procedure TDLUnderLoadCases.WaitUntilLooks;
+const
+  LIMIT_MS = 60;
+  STEP_MS = 5;
+  GOOD_LOOK = 3;
+begin
+  var Looks: Integer:= 0;
+  Assert.IsTrue(TDLUnderLoad.WaitUntil('planted',
+    function: Boolean
+    begin
+      Inc(Looks);
+      Result:= Looks = GOOD_LOOK;
+    end, LIMIT_MS * LIMIT_MS, STEP_MS));
+  Assert.AreEqual(GOOD_LOOK, Looks, 'no look after the good one');
+  var Began: UInt64:= GetTickCount64;
+  Assert.IsFalse(TDLUnderLoad.WaitUntil('planted', function: Boolean begin Result:= False; end, LIMIT_MS, STEP_MS), 'control: never true');
+  Assert.IsTrue(GetTickCount64 - Began >= LIMIT_MS, 'the limit is waited for');
 end;
 
 procedure TDLUnderLoadCases.LoadIsAPercentage;

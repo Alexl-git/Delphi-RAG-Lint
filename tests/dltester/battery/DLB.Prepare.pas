@@ -1,7 +1,7 @@
 unit DLB.Prepare;
 
 /// <summary>Makes the untracked artifacts the battery needs, so a fresh git worktree does not fail on files that were merely never built.</summary>
-/// <remarks>Port of tests\autotest\prepare_battery.ps1. An artifact that exists is left alone. The ENGINE is not built here (build\build_draglint_win64.bat
+/// <remarks>Port of tests\autotest\prepare_battery.ps1. An artifact that exists is left alone; an index whose last run did not finish is finished first. The ENGINE is not built here (build\build_draglint_win64.bat
 /// does that); without it the artifacts it makes are reported as missing. Not thread-safe.</remarks>
 
 interface
@@ -44,6 +44,7 @@ type
     procedure GlyphChecker;
     procedure TestExes;
     procedure Inputs;
+    function Unfinished(const pDb: string): Boolean;
     procedure SelfIndex;
   public
     /// <summary>A preparation with pOpt.</summary>
@@ -56,8 +57,10 @@ type
   end;
 
 const
+  /// <summary>The step that makes the indexes of the engine and of the plugin.</summary>
+  STEP_SELF_INDEX = 'selfindex';
   /// <summary>The steps Only can name.</summary>
-  DLB_PREPARE_STEPS: array[0..6] of string = ('calls', 'stub', 'switch', 'console', 'viewhost', 'tools', 'glyph');
+  DLB_PREPARE_STEPS: array[0..7] of string = ('calls', 'stub', 'switch', 'console', 'viewhost', 'tools', 'glyph', STEP_SELF_INDEX);
 
 implementation
 
@@ -97,7 +100,7 @@ begin
   inherited Create;
   FOpt:= pOpt;
   if FOpt.Exe = '' then FOpt.Exe:= Repo(DLB_BUILT_ENGINE);
-  if Length(FOpt.Only) > 0 then FOpt.SkipSelfIndex:= True;
+  if not Wants(STEP_SELF_INDEX) then FOpt.SkipSelfIndex:= True;
   FWork:= TPath.Combine(TPath.GetTempPath, Format('dlb-prepare-%d', [GetCurrentProcessId]));
 end;
 
@@ -293,24 +296,45 @@ begin
   else Say(Format('MISSING-INPUT %s: owner-supplied frozen clone, put it in %s (checks that need it will SKIP)', [CLONE, Root]));
 end;
 
+{ True when a run of the index was cut off, or when it cannot be read: it answers, but short. The engine keeps the mark in the file. }
+function TDLBPrepare.Unfinished(const pDb: string): Boolean;
+begin
+  if not (TFile.Exists(FOpt.Exe) and TFile.Exists(pDb)) then Exit(False);
+  Engine(['info', '--db', pDb, '--json']);
+  Result:= TRegEx.IsMatch(TDLBChild.ReadLog(FLastLog), '"incomplete"\s*:\s*true|"verdict"\s*:\s*"unreadable"');
+end;
+
 procedure TDLBPrepare.SelfIndex;
 const
   CLI_DB = 'src\cli\_D-RAG\drag-lint.sqlite';
   PLUGIN_DB = 'src\delphi-plugin\_D-RAG\dclDragLintWizard.sqlite';
 begin
-  Need(CLI_DB,
-    procedure
-    begin
-      TDirectory.CreateDirectory(ExtractFileDir(Repo(CLI_DB)));
-      Engine(['index', '--project', Repo('src\cli\drag-lint.dproj'), '--db', Repo(CLI_DB)]);
-    end);
+  var Make: TProc:= procedure
+  begin
+    TDirectory.CreateDirectory(ExtractFileDir(Repo(CLI_DB)));
+    Engine(['index', '--project', Repo('src\cli\drag-lint.dproj'), '--db', Repo(CLI_DB)]);
+  end;
+  if not FOpt.Force and Unfinished(Repo(CLI_DB)) then
+  begin
+    Say('cut off ' + CLI_DB + ': its last index run did not finish, it goes on now');
+    Make();
+  end;
+  Need(CLI_DB, Make);
   { refreshed on EVERY run, incrementally: with a stale index the menu guard refuses }
   Say('refreshing ' + PLUGIN_DB + ' (plugin self-index, incremental)');
   TDirectory.CreateDirectory(ExtractFileDir(Repo(PLUGIN_DB)));
   Engine(['index', '--project', Repo('src\delphi-plugin\dclDragLintWizard.dproj'), '--db', Repo(PLUGIN_DB)]);
-  if TFile.Exists(Repo(PLUGIN_DB)) then Exit;
-  Say('MISSING plugin self-index');
-  FMissing:= FMissing + ['plugin self-index'];
+  if not TFile.Exists(Repo(PLUGIN_DB)) then
+  begin
+    Say('MISSING plugin self-index');
+    FMissing:= FMissing + ['plugin self-index'];
+  end;
+  for var Db: string in [CLI_DB, PLUGIN_DB] do
+    if Unfinished(Repo(Db)) then
+    begin
+      Say('NOT WHOLE ' + Db + ': the index run did not finish');
+      FMissing:= FMissing + [ExtractFileName(Db) + ' (not whole)'];
+    end;
 end;
 
 function TDLBPrepare.Run: Integer;

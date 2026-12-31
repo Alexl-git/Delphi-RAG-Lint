@@ -3047,6 +3047,9 @@ begin
         Check('Help.QuestionsMarkIsGone', not lE.Help.Example.Contains('{{questions}}'), 'the mark is replaced');
       end;
     Check('Help.VerbOptionsOfFontReport', Pos('if pName = ''font-report'' then'#10'    Result := [''--project''', lGen) > 0, 'VerbOptions lists the flags of the registry');
+    var lValued := lGen.Substring(lGen.LastIndexOf('function ValueOptions'));
+    Check('Help.ValueOptionsHasDb', lValued.Contains('''--db'''), 'an option with a value is listed');
+    Check('Help.ValueOptionsHasNoJson', not lValued.Contains('''--json'''), 'an option without a value is not');
   finally
     lReg.Free;
   end;

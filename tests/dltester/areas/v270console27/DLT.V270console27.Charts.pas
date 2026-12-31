@@ -58,6 +58,7 @@ uses
   DLT.Paths,
   DLT.Process,
   DLT.Temp,
+  DLT.UnderLoad,
   DLT.GuiDriver,
   DLT.T4e.BuiltExes,
   DRagLint.Console.ChartsTab;
@@ -84,16 +85,8 @@ begin
 end;
 
 function WaitFor(const pCondition: TFunc<Boolean>): Boolean;
-var
-  Until_: UInt64;
 begin
-  Until_ := GetTickCount64 + CHART_MS;
-  repeat
-    if pCondition() then
-      Exit(True);
-    Sleep(STEP_MS);
-  until GetTickCount64 > Until_;
-  Result := False;
+  Result := TDLUnderLoad.WaitUntil('chart of DL Console', pCondition, CHART_MS, STEP_MS);
 end;
 
 { The console may be writing the file: an open that denies nothing, and '' when it cannot be read now. }

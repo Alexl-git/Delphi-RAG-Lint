@@ -6,6 +6,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.17.0 -- unreleased
 
 ### Command line
+- **An empty value is refused**, for example `--members ""`: exit code 3 (`repo` commands 1), and the message names the option. Before, the empty value was dropped and the option behind it became the value. `--enable ""` and `--disable ""` still mean none.
+- **`check-init --max-seconds` keeps its limit** for a field with many readers. One walk over the callers did not look at the clock and took more than a second longer on a large index.
+- **`lint-all --jobs` leaves no scan process behind** when it is ended at the moment it starts one.
 - **`sql` stopped by its time cap** says `stopped after 10 s, no complete answer` (exit code 2 as before). With `--json`, stdout now has an object with `error` and
   `message` and no `rows`; it was empty, which a script could read as "no rows".
 - **`stop-now --wait 0`** (also `shutdown --wait 0`) asks once and does not wait; it silently meant 5 seconds. An engine at work answers BUSY, exit code 1.

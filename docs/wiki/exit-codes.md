@@ -7,6 +7,10 @@ compares it with this table.
 A word without a flag before it that the command does not read is `3` too (2.16). `drag-lint lint-all C:\Src` used to ignore the folder
 and check the whole index.
 
+An empty value (`--members ""`) is `3` as well, for the `repo` commands `1` (2.17): `error[unknown-flag]: option --members of extract-superclass
+needs a value: the one given is empty`. Nothing is done. Before, Delphi left the empty value out and the option behind it became the value, so a
+script with an empty variable could run another command than the one it meant. `--enable ""` and `--disable ""` still mean "no rule".
+
 Commands that write: a change that is refused never ends with `0`.
 
 | code | command with `--apply` |
