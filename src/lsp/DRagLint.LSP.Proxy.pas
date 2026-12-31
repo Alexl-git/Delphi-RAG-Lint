@@ -314,6 +314,7 @@ var
     lock, so EVERY access goes through TInterlocked (Exchange to write / reset, CompareExchange(x, 0, 0)
     to read -- a full-barrier atomic read); never read or assign it plainly. 0 = not seen, 1 = seen. }
   GShutdownSeen: Integer = 0;
+  GClientEnded: Boolean = False;    { the client closed its end; set and read by the pump that reads it }
   GJobStillRuns: Boolean = False;   { LspProxyJobStillRuns }
   { Serialises whole-frame writes to the client while an interceptor is set:
     the S>C pump and the merge worker (a proxy-answered request) both write
@@ -343,6 +344,10 @@ const
     exit. It is a courtesy, not a contract: whatever is still running after it
     is terminated, because the relay has nothing left to relay. }
   CHILD_REAP_TIMEOUT_MS = 5000;
+  { So long DelphiLSP may go on after the client has closed its end; what it still answers is relayed. One that has not ended then is ended: the
+    proxy waited for it without a limit until 2.14. }
+  SERVER_END_AFTER_SHUTDOWN_MS = 30 * 1000;
+  SERVER_END_MS                = 120 * 1000;
   PUMP_END_TIMEOUT_MS = 2000;    { a pump that has not ended then is left, and the process ends without its finalization }
   ERR_PUMP_QUIET_MS = 50;        { what the child wrote to stderr at its end is still relayed }
   WATCHER_END_TIMEOUT_MS = 10000; { a stand-down it has taken ends the process sooner }
@@ -374,11 +379,13 @@ type
     FCloseDst: Boolean;
     FFramed  : Boolean;
     FDir     : string ;
+    FServer  : THandle;
+    procedure WaitForServerEnd;
   protected
     procedure Execute; override;
   public
     constructor Create(ASrc, ADst: THandle; ACloseSrc, ACloseDst, AFramed: Boolean;
-      const ADir: string = '');
+      const ADir: string = ''; AServer: THandle = 0);
   end;
 
 { Copies bytes from ASrc to ADst until either end closes. Returns when the
@@ -925,11 +932,13 @@ begin
     anyway. It is the client's data, and a silently swallowed tail is
     indistinguishable from a server that stopped talking. }
   if Len > 0 then WritePassThrough(ADst, Acc, Len, ADir);
+  if ADir = 'C>S' then GClientEnded:= True;
 end;
 
 constructor TPumpThread.Create(ASrc, ADst: THandle; ACloseSrc, ACloseDst, AFramed: Boolean;
-  const ADir: string = '');
+  const ADir: string = ''; AServer: THandle = 0);
 begin
+  FServer  := AServer;
   FDir     := ADir;
   FSrc     := ASrc;
   FDst     := ADst;
@@ -938,6 +947,15 @@ begin
   FFramed  := AFramed;
   FreeOnTerminate:= False; { RunLspProxy waits for it }
   inherited Create(False);
+end;
+
+{ The client is gone and DelphiLSP's stdin is closed: it ends by itself, or it is ended. The main thread then reads the end of its stdout. }
+procedure TPumpThread.WaitForServerEnd;
+begin
+  var Limit: Cardinal:= if TInterlocked.CompareExchange(GShutdownSeen, 0, 0) <> 0 then SERVER_END_AFTER_SHUTDOWN_MS else SERVER_END_MS;
+  if WaitForSingleObject(FServer, Limit) <> WAIT_TIMEOUT then Exit;
+  StdErrLine(Format('drag-lint lsp --proxy: DelphiLSP did not end within %d s after the client had closed the session; it is ended.', [Limit div 1000]));
+  TerminateProcess(FServer, 0);
 end;
 
 procedure TPumpThread.Execute;
@@ -965,6 +983,7 @@ begin
       if FCloseDst and (FDst <> 0) then CloseHandle(FDst);
       if FCloseSrc and (FSrc <> 0) then CloseHandle(FSrc);
     end;
+    if (FServer <> 0) and GClientEnded then WaitForServerEnd;
   except
     { a TThread swallows what escapes Execute: say it, or the pump just goes quiet }
     on E: Exception do StdErrLine('drag-lint proxy: pump stopped: ' + E.ClassName + ': ' + E.Message);
@@ -1136,6 +1155,7 @@ begin
   GFinisher   := nil;
   GSettingsFeed:= nil;
   TInterlocked.Exchange(GShutdownSeen, 0);
+  GClientEnded:= False;
   GFacts:= nil;
   GChildOpen:= True;
   MergeEngine := nil;
@@ -1313,7 +1333,7 @@ begin
         Result:= WriteToChild(ToChild, AFrame, 0, Length(AFrame));
       end);
   end;
-  FromClient:= TPumpThread.Create(GetStdHandle(STD_INPUT_HANDLE), ChildInWr , False, True , True , 'C>S');
+  FromClient:= TPumpThread.Create(GetStdHandle(STD_INPUT_HANDLE), ChildInWr , False, True , True , 'C>S', PI.hProcess);
   ChildErrors:= TPumpThread.Create(ChildErrRd, GetStdHandle(STD_ERROR_HANDLE), True , False, False);
   WatchQuit:= TEvent.Create(nil, {ManualReset=}True, False, '');
   if AOptions.ControlChannel <> nil then
