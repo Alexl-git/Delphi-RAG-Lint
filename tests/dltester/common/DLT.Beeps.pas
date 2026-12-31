@@ -48,6 +48,8 @@ const
   BEEP_PREFIX = 'DLTester: BEEP ';
   /// <summary>Set to 1: the beeps are not swallowed, so that the tests of this unit are seen to fail.</summary>
   PLANT_ENV = 'DLTESTER_PLANT_BEEP';
+  /// <summary>Milliseconds the watching thread takes until it can be told to end, as on a full PC; nobody waits for it longer than half of that.</summary>
+  PLANT_SLOW_ENV = 'DLTESTER_PLANT_SLOW_WATCH';
 
 implementation
 
@@ -97,12 +99,14 @@ type
   strict private
     FDesktop: HDESK;
     FReady: TEvent;
+    FSlowMs: Integer; { PLANT_SLOW_ENV; 0 = nothing planted }
   protected
     procedure Execute; override;
   public
     constructor Create(pDesktop: HDESK);
     destructor Destroy; override;
     procedure Finish;
+    class procedure Close(var pWatcher: TWatcher); static;
   end;
 
 const
@@ -125,6 +129,7 @@ const
   PROCESS_QUERY_LIMITED = $1000; // winnt.h; not in Winapi.Windows
   THREAD_QUERY_LIMITED = $800;
   READY_MS = 10_000;
+  END_MS = 120_000;
   SETTLE_MS = 50;
   TRIES = 5; // the program may still be loading
   AGAIN_MS = 20;
@@ -347,8 +352,9 @@ constructor TWatcher.Create(pDesktop: HDESK);
 begin
   FDesktop:= pDesktop;
   FReady:= TEvent.Create(nil, True, False, '');
+  FSlowMs:= StrToIntDef(GetEnvironmentVariable(PLANT_SLOW_ENV), 0);
   inherited Create(False);
-  FReady.WaitFor(READY_MS);
+  FReady.WaitFor(if FSlowMs > 0 then FSlowMs div 2 else READY_MS); // not ready in time: the body runs without a watch, Finish waits
 end;
 
 destructor TWatcher.Destroy;
@@ -365,6 +371,7 @@ begin
   Priority:= tpTimeCritical; // it works for a moment per program, and must be done before that program rings, also on a full machine
   var Sounds: THandle:= SetWinEventHook(EVENT_SYSTEM_SOUND, EVENT_SYSTEM_SOUND, 0, @OnEvent, 0, 0, WINEVENT_OUTOFCONTEXT);
   var Windows_: THandle:= SetWinEventHook(EVENT_OBJECT_CREATE, EVENT_OBJECT_CREATE, 0, @OnEvent, 0, 0, WINEVENT_OUTOFCONTEXT);
+  if FSlowMs > 0 then Winapi.Windows.Sleep(FSlowMs);
   PeekMessage(Msg, 0, 0, 0, PM_NOREMOVE); // from here on Finish can post
   FReady.SetEvent;
   while GetMessage(Msg, 0, 0, 0) do DispatchMessage(Msg);
@@ -372,11 +379,27 @@ begin
   UnhookWinEvent(Windows_);
 end;
 
+{ Posted again until the thread has ended: Windows drops a message for a thread that has no message queue yet, and on a full PC the thread may
+  not have got that far when a short body is done. After one dropped WM_QUIT the tester waited for ever, without CPU use. }
 procedure TWatcher.Finish;
 begin
   Winapi.Windows.Sleep(SETTLE_MS); // the last announcements are on their way
-  PostThreadMessage(ThreadID, WM_QUIT, 0, 0);
-  WaitFor;
+  var Since: UInt64:= GetTickCount64;
+  repeat
+    PostThreadMessage(ThreadID, WM_QUIT, 0, 0);
+    if WaitForSingleObject(Handle, AGAIN_MS) = WAIT_OBJECT_0 then Exit;
+  until GetTickCount64 - Since > END_MS;
+  raise EInvalidOpException.CreateFmt('DLT.Beeps: the thread that watches the desktop did not end within %d s', [END_MS div MSecsPerSec]);
+end;
+
+{ Ends and frees; a thread that does not end is left alone, because to free it is to wait for it. }
+class procedure TWatcher.Close(var pWatcher: TWatcher);
+begin
+  var Watcher: TWatcher:= pWatcher;
+  pWatcher:= nil;
+  if Watcher = nil then Exit;
+  Watcher.Finish;
+  Watcher.Free;
 end;
 
 class function TDLBeeps.IsNew(pProgram: Cardinal; pStarted: Int64): Boolean;
@@ -408,8 +431,7 @@ begin
   try
     pBody();
   finally
-    Watcher.Finish;
-    Watcher.Free;
+    TWatcher.Close(Watcher);
   end;
 end;
 
@@ -450,8 +472,7 @@ initialization
   GSeen:= TDictionary<DWORD, Int64>.Create;
 
 finalization
-  if GMain <> nil then GMain.Finish;
-  GMain.Free;
+  TWatcher.Close(GMain);
   GSeen.Free;
   GLock.Free;
 

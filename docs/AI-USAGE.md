@@ -155,9 +155,13 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 >
 > Rule isolation (2.4, wider in 2.7): a rule that raises costs only its own findings for that unit; see
 > `rule-skipped-error` under the exit codes below. The test seam: env `DRAGLINT_TEST_FAULT` holds the rule ids that raise,
-> comma separated (`<id>/<exception class>` picks the class). `internal-test-crash` in it turns on an internal project rule
+> comma separated (`<id>/<exception class>` picks the class; `EStackOverflow` fills the stack, `EStackOverflow.Small` with small
+> frames, `EStackOverflow.Lost` so that it cannot be repaired). `internal-test-crash` in it turns on an internal project rule
 > that commits one deliberate access violation; that id is no catalogue rule: it is absent from `rules --json`, the rule
 > counts and every `--enable` sweep. Never set the variable outside a test.
+> A stack overflow inside a rule is such a failure too (2.15: in the 32-bit engine as well; before, it ended the run with
+> `FATAL: EStackOverflow` and no report). When the stack cannot be repaired, the run starts again without that rule, or its
+> group, on that file, and says so on stderr.
 > A rule that runs in a small group is recorded the same way; when the whole group fails, one line and one row name all its rules.
 >
 > Engine isolation (1.70): `"isolated": true` at the top of the engine's own `drag-lint.json`
@@ -2341,7 +2345,7 @@ a named pipe). Separate and even-more-experimental -- feedback welcome there too
 
 ## 7. Report questions (charts)
 
-Pictures (`ask`, `site`) run Graphviz `dot.exe`, found in this order: env `DRAGLINT_DOT`, the settings.json `dot` key, `dot.exe` on PATH, `%ProgramFiles%\Graphviz\bin`. The tests (DLT.DotExe) use the same order, then a Graphviz folder of the test machine, and SKIP when none is found.
+Pictures (`ask`, `site`) run Graphviz `dot.exe`, found in this order: env `DRAGLINT_DOT`, the settings.json `dot` key, `dot.exe` on PATH, `%ProgramFiles%\Graphviz\bin` (the 64-bit folder in both engines), `%ProgramFiles(x86)%\Graphviz\bin`. The tests (DLT.DotExe) use the same order, then a Graphviz folder of the test machine, and SKIP when none is found.
 
 The report verbs answer a PATH or a SET: what happens when a grid field is edited and saved, who
 writes or reads a field, who calls a routine, what a change breaks, which tables it touches. Each row

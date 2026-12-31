@@ -98,13 +98,21 @@ type
     /// <summary>Is this error no fault of the rule, so that it must end the run (or the file) as it always did?</summary>
     /// <param name="AError">The exception.</param>
     /// <param name="AFile">The source file being checked.</param>
-    /// <returns>True for: out of memory, a stack overflow whose guard page cannot be set again, Ctrl+C and a cancelled run (EAbort), an index that is too old, damaged,
+    /// <returns>True for: out of memory, Ctrl+C and a cancelled run (EAbort), an index that is too old, damaged,
     /// locked or unreadable, a settings file that cannot be read, and AFile itself when it cannot be read.</returns>
+    /// <remarks>2.15: never for a stack overflow. It costs the rule on this file; whoever asks here inside an except block calls MendStack behind it.</remarks>
     class function MustPass(const AError: Exception; const AFile: string): Boolean; static;
+    /// <summary>2.15: makes the stack of the calling thread usable again after a stack overflow that MustPass has seen.</summary>
+    /// <remarks>Call it behind the except block, never in it: a handler of a 32-bit program runs on top of the full stack, where the guard page cannot
+    /// be set, and the next overflow without that page ends the process. Costs nothing when no stack overflowed. When the page cannot be set even
+    /// here, a watched run is done again without the rule on this file (RuleWatchGiveUp); a run nobody watches goes on without the page.
+    /// NextPass, Start and Call do it themselves.</remarks>
+    class procedure MendStack; static;
     /// <summary>Test seam: raises when the environment variable DRAGLINT_TEST_FAULT names one of the rules.</summary>
     /// <param name="ARules">The rules of a call that is about to be made.</param>
     /// <remarks>The variable is a comma list of rule ids, read when the program starts; 'id/EOutOfMemory' (or EAbort, ESettingsUnreadable, ESourceUnreadable,
-    /// EFDDBEngineException) chooses the class, else EInvalidOpException.</remarks>
+    /// EFDDBEngineException) chooses the class, else EInvalidOpException. EStackOverflow is a real one with large frames; EStackOverflow.Small has the frames
+    /// of a rule, about 2 KB (minutes in an engine with EurekaLog); EStackOverflow.Lost has a guard page that cannot be set again.</remarks>
     class procedure TestFault(const ARules: array of string); static;
   end;
 
@@ -197,14 +205,19 @@ const
   STORE_FAULTS = [SQLITE_BUSY, SQLITE_LOCKED, SQLITE_NOMEM, SQLITE_INTERRUPT, SQLITE_IOERR, SQLITE_CORRUPT, SQLITE_FULL,
     SQLITE_CANTOPEN, SQLITE_NOTADB];
   PRIMARY_CODE = $FF; { an extended result code holds the primary one in its low byte }
+  { DRAGLINT_TEST_FAULT, beside the exception classes }
+  FAULT_SMALL_FRAMES = 'EStackOverflow.Small';
+  FAULT_STACK_LOST   = 'EStackOverflow.Lost';
 
 threadvar
   GStackKept: Boolean; { KeepStackForHandlers has run on this thread }
+  GStackSpent: Boolean; { a stack overflow was caught and the guard page is not set again yet }
 
 var
   GLock : TCriticalSection;
   GSkips: TArray<TRuleSkip>;
   GFault: string; { the planted fault, read once: this is asked at every gate }
+  GStackLost: Boolean; { test seam: the guard page cannot be set again }
 
 function IdsOf(const ARules: array of string): TArray<string>;
 begin
@@ -483,6 +496,7 @@ end;
 class function TRuleGuard.Start(const AFile: string): TRuleGuard;
 begin
   KeepStackForHandlers;
+  MendStack;
   Result:= Default(TRuleGuard);
   Result.FFile := AFile;
   Result.FAgain:= True;
@@ -491,6 +505,7 @@ end;
 
 function TRuleGuard.NextPass: Boolean;
 begin
+  MendStack; { behind the except block of the last pass, with the mark of the rule still set }
   Result := FAgain;
   if not Result then RuleWatchRestore(FBefore);
   FAgain := False;
@@ -544,6 +559,7 @@ begin
   except
     on E: Exception do NoteRuleSkipped(ARules, AFile, E);
   end;
+  MendStack;
 end;
 
 { SQLite says the index cannot be read (or the run was interrupted); a wrong statement of a rule is not that. }
@@ -558,14 +574,28 @@ end;
   0 = it could not be set. }
 function _resetstkoflw: Integer; cdecl; external 'ucrtbase.dll' name '_resetstkoflw';
 
+{ The guard page is set again: True. In the handler of a 32-bit program it is not: RtlUnwind leaves the stack pointer below the
+  handler, and Delphi moves it up only when the except block ends. }
+function GuardPageIsBack: Boolean;
+begin
+  Result:= not GStackLost and (_resetstkoflw <> 0);
+end;
+
+class procedure TRuleGuard.MendStack;
+begin
+  if not GStackSpent then Exit;
+  if GuardPageIsBack then GStackSpent:= False
+  else RuleWatchGiveUp('after its calls had used up the stack');
+end;
+
 class function TRuleGuard.MustPass(const AError: Exception; const AFile: string): Boolean;
 begin
   if AError is ESourceUnreadable then
     Exit((AError is ESettingsUnreadable) or ((AFile <> '') and SameText(ExpandFileName(ESourceUnreadable(AError).Path), ExpandFileName(AFile))));
   if AError is EFDDBEngineException then Exit(IsStoreFault(EFDDBEngineException(AError)));
-  { the handler that asks runs after the unwinding, so the deep part of the stack is free again: one rule on one file is lost, not the run }
-  var StackIsLost: Boolean:= (AError is EStackOverflow) and (_resetstkoflw = 0);
-  Result:= StackIsLost or (AError is EOutOfMemory) or (AError is EControlC) or (AError is EAbort) or (AError is EIndexTooOld);
+  { one rule on one file is lost, not the run; what the page needs beyond this is done in MendStack }
+  if (AError is EStackOverflow) and not GuardPageIsBack then GStackSpent:= True;
+  Result:= (AError is EOutOfMemory) or (AError is EControlC) or (AError is EAbort) or (AError is EIndexTooOld);
 end;
 
 { Fills the stack: ADepth never gets to the end of it. Frames of 1 MB: EurekaLog traces every frame of an
@@ -577,6 +607,17 @@ begin
   Pad[Word(ADepth)].D1:= ADepth;
   if ADepth < MaxInt then Pad[Word(ADepth)].D1:= Deeper(ADepth + 1);
   Result:= Integer(Pad[Word(ADepth)].D1);
+end;
+
+{ The same with the frames of a rule: about 2 KB, as the walk over a syntax tree has them, each with a string that the unwinding has to free. }
+function DeeperInSmallSteps(ADepth: Integer): Integer;
+var
+  Pad: array[Byte] of Int64;
+begin
+  Pad[Byte(ADepth)]:= ADepth;
+  var Text: string:= IntToStr(Pad[Byte(ADepth)]);
+  Result:= Length(Text);
+  if ADepth < MaxInt then Inc(Result, DeeperInSmallSteps(ADepth + 1) and 1);
 end;
 
 { The exception DRAGLINT_TEST_FAULT asks for. }
@@ -603,7 +644,9 @@ begin
     var Parts: TArray<string>:= Item.Split(['/']);
     if not MatchText(Parts[0], ARules) then Continue;
     var Wanted: string:= if Length(Parts) > 1 then Parts[1] else '';
-    if SameText(Wanted, EStackOverflow.ClassName) then Deeper(0); { raises a real one }
+    if SameText(Wanted, FAULT_STACK_LOST) then GStackLost:= True;
+    if SameText(Wanted, EStackOverflow.ClassName) or GStackLost then Deeper(0); { raises a real one }
+    if SameText(Wanted, FAULT_SMALL_FRAMES) then DeeperInSmallSteps(0);
     raise FaultOf(Wanted, Parts[0]);
   end;
 end;
